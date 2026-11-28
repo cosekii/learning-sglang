@@ -47,6 +47,9 @@
   }, {
     caption: 'One request owns this AuK offload path while its components wake one at a time. Each old component sleeps before the next wakes.',
     captionZh: '一个请求持有 AuK offload 路线，组件一次只唤醒一件。旧组件先休眠，下一组件再唤醒。',
+  }, {
+    caption: "This chapter's objects answer four questions. What is declared, who owns it, what runs it, where its bytes live.",
+    captionZh: '本章的对象都要回答四个问题。申报了什么、归谁持有、谁在执行、字节此刻在哪。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -54,7 +57,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 4, 4, 6, 7, 11];
+  const PHASE_COUNTS = [4, 4, 4, 6, 7, 11, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -83,7 +86,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [480, 690, 730, 730, 710, 660][step] : [440, 470, 460, 480, 480, 540][step]);
+  const H = $derived(phone ? [480, 690, 730, 730, 710, 660, 520][step] : [440, 470, 460, 480, 480, 540, 420][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -185,6 +188,39 @@
     t('owner = B · scope = this AuK offload path', 'owner = B · 范围 = 这条 AuK offload 路线'),
     t('VAE.sleep() · next: conditioning.wake()', 'VAE.sleep() · 下一步：conditioning.wake()'),
     t('conditioning.wake() · B begins', 'conditioning.wake() · B 开始'),
+  ][phase]);
+  const mapLayers = $derived([
+    {
+      name: 'declare',
+      gloss: t('declare · what a stage says it needs before it starts', 'declare · 申报：启动前说清要多少'),
+      refs: t('Step 1: 75% + 25% fractions · Step 2: 60 and 92 GiB declared · Step 3: 2 GiB KV', '第 1 步：75% + 25% 比例 · 第 2 步：60 和 92 GiB 申报 · 第 3 步：2 GiB KV'),
+      refsPhone: [t('Step 1: 75% + 25% · Step 2: 60 & 92 GiB', '第 1 步：75% + 25% · 第 2 步：60 和 92 GiB'), t('Step 3: 2 GiB KV', '第 3 步：2 GiB KV')],
+    },
+    {
+      name: 'ownership',
+      gloss: t('ownership · who may consume it or hold it', 'ownership · 归属：谁能领取、谁持有'),
+      refs: t('Step 3: exactly one engine · Step 5: one pipeline lease · Step 6: A, then B', '第 3 步：恰好一个 engine · 第 5 步：一份 pipeline 租约 · 第 6 步：先 A 后 B'),
+      refsPhone: [t('Step 3: one engine · Step 5: one lease', '第 3 步：一个 engine · 第 5 步：一份租约'), t('Step 6: A, then B', '第 6 步：先 A 后 B')],
+    },
+    {
+      name: 'execution',
+      gloss: t('execution · what runs on the GPU', 'execution · 执行：谁在 GPU 上跑'),
+      refs: t('Step 5: two processes share the card via MPS · Step 6: one component at a time', '第 5 步：两个进程经 MPS 共享这张卡 · 第 6 步：一次一件组件'),
+      refsPhone: [t('Step 5: two processes share via MPS', '第 5 步：两个进程经 MPS 共享'), t('Step 6: one component at a time', '第 6 步：一次一件组件')],
+    },
+    {
+      name: 'residency',
+      gloss: t('residency · where the bytes are right now', 'residency · 驻留：字节此刻在哪'),
+      refs: t('Step 4: one aliased W + two private KV pools · Step 6: resident vs sleeping', '第 4 步：一份共享 W + 两个私有 KV 池 · 第 6 步：常驻与休眠'),
+      refsPhone: [t('Step 4: 1 W + 2 KV pools', '第 4 步：1 W + 2 KV'), t('Step 6: resident vs sleeping', '第 6 步：常驻与休眠')],
+    },
+  ]);
+  const mapNow = $derived([
+    t('four questions, one map', '四个问题，一张地图'),
+    t('1 of 4 · declare: said before startup', '1 of 4 · declare：启动前申报'),
+    t('2 of 4 · ownership: who consumes or holds', '2 of 4 · ownership：谁领取、谁持有'),
+    t('3 of 4 · execution: what runs', '3 of 4 · execution：谁在跑'),
+    t('4 of 4 · residency: where bytes live', '4 of 4 · residency：字节在哪'),
   ][phase]);
 </script>
 
@@ -424,6 +460,25 @@
         <text data-auk="counts" x={W / 2} y={phone ? 560 : 454} text-anchor="middle" class="mono strong">{AUK_OFFLOAD_COMPONENT_COUNT} components · {aukResidentCount} resident · {aukSleepingCount} sleeping</text>
         <text x={W / 2} y={phone ? 590 : 480} text-anchor="middle" class="tag">declare: max_batch_size = {AUK_OFFLOAD_MAX_BATCH_SIZE} · process_replicas = {AUK_OFFLOAD_PROCESS_REPLICA_COUNT} · tp_size = 1</text>
         <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Two sleeping boxes do not prove two-thirds byte savings', '两件休眠不等于省三分之二字节') : t('Component sizes differ: 2 sleeping boxes do not prove a two-thirds byte saving', '三件组件大小不同：两件休眠不等于省三分之二字节')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: the map of these four layers', '下一步：这四层的地图') : t('Next: one map of the four layers these steps used', '下一步：把这几步用到的四层画成一张地图')}</text>
+      {:else if step === 6}
+        <text x="20" y="22" class="tag strong">{phone ? t('four layers · map', '四层 · 地图') : t('four layers · the map of this chapter', '四层 · 本章的地图')}</text>
+        <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+        <text x="20" y="46" class="tag">{phone ? t('not four alternatives', '不是四选一') : t('not four alternatives: every object answers all four questions', '不是四选一：每个对象四个问题都要答')}</text>
+        {#each mapLayers as layer, i}
+          {@const rowY = (phone ? 88 : 84) + i * (phone ? 88 : 70)}
+          <rect data-map="row" data-layer={layer.name} x={phone ? 15 : 20} y={rowY} width={phone ? 270 : 680} height={phone ? 78 : 58} rx="10" fill="var(--bg)" stroke={phase === i + 1 ? 'var(--accent)' : phase > i + 1 ? 'var(--line)' : 'var(--faint)'} stroke-width={phase === i + 1 ? 2 : 1} stroke-dasharray={phase >= i + 1 ? 'none' : '4 3'} style="transition: stroke 300ms" />
+          <g opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms">
+            <text data-map="gloss" data-layer={layer.name} x={phone ? 29 : 34} y={rowY + 22} class="tag strong">{layer.gloss}</text>
+            {#if phone}
+              <text data-map="refs" data-layer={layer.name} x="29" y={rowY + 44} class="tag">{layer.refsPhone[0]}</text>
+              <text data-map="refs2" data-layer={layer.name} x="29" y={rowY + 64} class="tag">{layer.refsPhone[1]}</text>
+            {:else}
+              <text data-map="refs" data-layer={layer.name} x="34" y={rowY + 46} class="tag">{layer.refs}</text>
+            {/if}
+          </g>
+        {/each}
+        <text data-map="now" x={W / 2} y={phone ? 468 : 382} text-anchor="middle" class="tag strong">now: {mapNow}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: measure the waiting these choices cause', '下一章：测量这些选择带来的等待') : t('Next chapter: measure the waits these budget choices introduce', '下一章：测量这些显存选择带来的等待')}</text>
       {/if}
     </svg>

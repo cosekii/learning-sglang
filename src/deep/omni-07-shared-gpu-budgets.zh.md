@@ -379,4 +379,40 @@ serial offload 要求标准线性 pipeline、同一 CUDA GPU、同一 process、
 
 ### 接下来
 
-本章已经给出比例、reserve、KV、共享权重、MPS 和串行 offload 的预算边界。下一章把这些配置变化放回时间线，测量首音与卡顿究竟改变在哪一段。
+第 7 步把这六步用到的四层——declare、ownership、execution、residency——画成本章对象的一张地图。
+
+## 第 7 步 · 一张地图：declare、ownership、execution、residency
+
+> **一句话：** 本章的每个显存对象都要回答四个问题——申报了什么、归谁持有、谁在执行、字节此刻在哪。
+
+### 图上画了什么
+
+- 四行一次出现一行。每行给出一层的名字、一句白话定义和使用过它的步骤。蓝边表示刚出现的那行，虚线行还没有出现。
+- `declare`：启动前申报要多少——第 1 步的 75% 和 25% 比例、第 2 步的 60 和 92 GiB 合并申报、第 3 步的 2 GiB KV 字节。第 6 步的底行也申报 batch、副本和 TP 上限。
+- `ownership`：谁能领取或持有——第 3 步的恰好一个 engine、第 5 步的一份 pipeline 租约、第 6 步的路线持有者，先 A 后 B。
+- `execution`：谁在 GPU 上跑——第 5 步共享一张卡的两个 MPS client，和第 6 步一次一件组件的切换。
+- `residency`：字节此刻在哪——第 4 步的一份共享 W 加两个私有 KV 池，和第 6 步的常驻与休眠组件。
+- 四层是四个正交的问题，不是四选一。同一个 2 GiB KV 池在第 2 步申报、第 3 步被恰好一个 engine 领取、第 5 步的执行共享不改变它。每个对象四个问题都要答。
+
+### 四层在代码里的落点
+
+- 申报在配置里：`gpu_memory_fraction`、`engine.kv_cache_bytes` 或 `max_total_tokens`、`total_reserve_bytes`，以及 AuK 强制的 `max_batch_size=1`、单进程副本和 `tp_size=1`。
+- 持有关系在运行时记录：`StageKvBudget.consumed`、pipeline 在每块 GPU 上的 MPS 租约、AuK coordinator 的 `owner_request_id`。
+- 执行是 GPU 实际在跑的东西：MPS 在一张卡上交错两个进程的工作，offload scheduler 一次只跑一件常驻组件。
+- 驻留是物理状态：leader 的 W 经 CUDA IPC 被 alias、KV 池私有；一件组件常驻，休眠组件的副本在运行时权重缓存里。
+
+### 边界与出处
+
+本步只把前几步建立的概念画成地图，不引入新的数字或机制。四层的名字沿用第 6 步的舞台词汇，第 6 步已把它们画在同一幅图里。
+
+- `sglang_omni/config/placement.py:73-119`：配置的比例和比例上限检查（declare）。
+- <code>sglang_omni/scheduling/<wbr>stage_kv_budget.py:20-88</code>：预算申报和它的唯一领取者（declare 和 ownership）。
+- <code>sglang_omni/mps/<wbr>runtime.py:81-279,390-492</code>：合格进程和 pipeline 的租约（ownership 和 execution）。
+- <code>sglang_omni/models/auk/<wbr>serial_offload.py:27-172</code>：路线所有权和先 sleep 后 wake 的切换（ownership、execution 和 residency）。
+- `sglang_omni/utils/ipc_weights.py:1-35` 与 <code>sglang_omni/scheduling/<wbr>stage_residency.py:78-168</code>：被 alias 的权重和常驻与休眠状态（residency）。
+
+行号对应 <code>origin/main@<wbr>db7cbf39<wbr>ccffde7f<wbr>95b81c2d<wbr>cc7da1b5<wbr>2a5c0bb6</code>。
+
+### 接下来
+
+本章已经给出比例、reserve、KV、共享权重、MPS 和串行 offload 的预算边界，并把它们映射到四层。下一章把这些配置变化放回时间线，测量首音与卡顿究竟改变在哪一段。
