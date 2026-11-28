@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
@@ -36,6 +37,25 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
+  const PHASE_COUNTS = [3, 3, 3, 3];
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
+      const ms = count * 1400 + 1800;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
   let phone = $state(false);
   onMount(() => {
     const query = window.matchMedia('(max-width: 900px)');
@@ -61,17 +81,19 @@
   })));
 </script>
 
-<figure class="viz">
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('A chunk is one small piece of a result. Talker_ar accepts early thinker chunks and stores them in arrival order before the whole result arrives. The example shows one, two, then three stored chunks. Storage does not imply computation has started.', 'chunk 是一小段结果。整份结果还没到，talker_ar 也允许接收 thinker 的 chunk，并按到达顺序存下。本例依次存下 1、2、3 段；存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : t('Feedback is input produced by the current talker step for the next step. While the thinker text stream is open, the next decode waits if either feedback or the next text is missing. With feedback but no text it still waits. With both, feedback and text combine into the next talker input. After the text stream ends, a pad input can replace missing text.', 'feedback 是当前 talker 步为下一步准备的输入。本例 thinker 文字流未结束，feedback 或下一段文字任意一个缺失，下一步 decode 都等待；两份都到才合成下一步输入。文字流结束后，pad 输入可代替缺失文字。')}>
       {#if step === 0}
       <text x={phone ? 15 : 20} y="20" class="tag strong">one-shot handoff = {t('each source delivers one whole result', '每个来源一次交来整份结果')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{t('Blue border = whole result arrived · gray dashes = not yet', '蓝框 = 整份结果已到 · 灰虚线 = 还没到')}</text>
       <text x={phone ? 15 : 20} y="68" class="tag">{t('A: image only · needs both · early results wait at thinker', 'A 只有图，需要两份；先到的留在 thinker 收件格')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 76 : 16} />
 
       {#if !phone}
         {#each panels as panel, i}
           {@const canDispatch = panel.arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
+        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
           <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={canDispatch ? 'var(--accent)' : 'var(--line)'} stroke-width={canDispatch ? 2 : 1} />
           <text x={panel.x + 12} y={panel.y + 23} class="rowlabel">{i + 1} · {panel.arrived} / {READINESS_ONE_SHOT_REQUIRED_COUNT} {t('ARRIVED', '份已到')}</text>
           {#each READINESS_ONE_SHOT_INPUTS as input, j}
@@ -82,6 +104,7 @@
           {/each}
           <rect x={panel.x + 12} y={panel.y + 132} width={panel.w - 24} height="28" rx="6" fill="white" stroke={canDispatch ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={canDispatch ? '0' : '4 3'} />
           <text x={panel.x + panel.w / 2} y={panel.y + 151} text-anchor="middle" class="legend strong">{canDispatch ? 'thinker → scheduler' : `thinker · ${t('WAIT', '等待')}`}</text>
+        </g>
         {/each}
       {:else}
         <text x="55" y="94" text-anchor="middle" class="mono">image_encoder</text>
@@ -90,6 +113,7 @@
         {#each READINESS_ONE_SHOT_ARRIVED_COUNTS as arrived, i}
           {@const canDispatch = arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
           {@const y = 104 + i * 80}
+        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
           <rect x="10" y={y} width="280" height="68" rx="9" fill="var(--bg)" stroke={canDispatch ? 'var(--accent)' : 'var(--line)'} stroke-width={canDispatch ? 2 : 1} />
           <text x="18" y={y + 15} class="rowlabel">{i + 1} · {arrived} / {READINESS_ONE_SHOT_REQUIRED_COUNT} {t('ARRIVED', '份已到')}</text>
           {#each [0, 1, 2] as column}
@@ -97,6 +121,7 @@
             <rect x={15 + column * 95} y={y + 23} width="80" height="34" rx="6" fill="white" stroke={ready ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={ready ? '0' : '4 3'} />
             <text x={55 + column * 95} y={y + 45} text-anchor="middle" class="tag strong">{column === 2 ? (canDispatch ? '→ scheduler' : t('WAIT', '等待')) : (ready ? t('✓ at thinker', '✓ 到 thinker') : t('— not yet', '— 未到'))}</text>
           {/each}
+        </g>
         {/each}
       {/if}
 
@@ -110,10 +135,12 @@
       <text x={phone ? 134 : 146} y="42" class="tag">{t('new chunk', '新到的小段')}</text>
       <text x={phone ? 15 : 20} y="64" class="tag">thinker → talker_ar · {t('chunk numbers start at 0', 'chunk 编号从 0 开始')}</text>
       <text x={phone ? 15 : 20} y="86" class="tag">{t('Early chunks: save in order before whole result', '整份结果还没到，也能按到达顺序先存')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 95 : 16} />
 
       {#if !phone}
         {#each streamPanels as panel, i}
           {@const wholeArrived = i === streamPanels.length - 1}
+        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
           <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x={panel.x + 12} y={panel.y + 23} class="rowlabel">{t(`picture ${i + 1}`, `第 ${i + 1} 张`)} · {panel.count} {t(panel.count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
           <text x={panel.x + 12} y={panel.y + 48} class="mono">thinker → talker_ar</text>
@@ -124,11 +151,13 @@
           {/each}
           <rect x={panel.x + 12} y={panel.y + 113} width={panel.w - 24} height="32" rx="6" fill="white" stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} />
           <text x={panel.x + panel.w / 2} y={panel.y + 134} text-anchor="middle" class="tag strong">{wholeArrived ? t('whole result · arrived', '整份结果 · 已到') : t('whole result · not yet', '整份结果 · 还未到')}</text>
+        </g>
         {/each}
       {:else}
         {#each READINESS_STREAM_STORED_COUNTS as count, i}
           {@const wholeArrived = i === READINESS_STREAM_STORED_COUNTS.length - 1}
           {@const y = 104 + i * 80}
+        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
           <rect x="10" y={y} width="280" height="68" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="18" y={y + 15} class="rowlabel">{t(`picture ${i + 1}`, `第 ${i + 1} 张`)} · {count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
           {#each READINESS_STREAM_CHUNK_IDS.slice(0, count) as chunkId, j}
@@ -138,6 +167,7 @@
           {/each}
           <rect x="150" y={y + 25} width="130" height="32" rx="6" fill="white" stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} />
           <text x="215" y={y + 46} text-anchor="middle" class="tag strong">{wholeArrived ? t('whole · arrived', '整份 · 已到') : t('whole · not yet', '整份 · 还未到')}</text>
+        </g>
         {/each}
       {/if}
 
@@ -151,10 +181,12 @@
       <text x={phone ? 31 : 36} y="90" class="tag">{t('condition met', '条件满足')}</text>
       <rect x={phone ? 137 : 140} y="81" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
       <text x={phone ? 153 : 156} y="90" class="tag">{t('not met', '未满足')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
 
       {#each READINESS_BUILD_SNAPSHOTS as snapshot, i}
         {@const buildReady = snapshot.done || snapshot.usable >= READINESS_BUILD_MIN_CHUNKS}
         {@const panel = phone ? { x: 10, y: 110 + i * 110, w: 280, h: 96 } : { x: 20 + i * 235, y: 116, w: 210, h: 188 }}
+        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={buildReady ? 'var(--accent)' : 'var(--line)'} stroke-width={buildReady ? 2 : 1} />
         <text x={panel.x + 10} y={panel.y + (phone ? 16 : 24)} class="rowlabel">{i + 1} · {snapshot.usable} / {READINESS_BUILD_MIN_CHUNKS} {t('usable', '段可用')}</text>
         {#each Array.from({ length: READINESS_BUILD_MIN_CHUNKS }, (_, j) => j) as j}
@@ -173,6 +205,7 @@
           <rect x={panel.x + 12} y={panel.y + 140} width={panel.w - 24} height="32" rx="6" fill="white" stroke={buildReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={buildReady ? '0' : '4 3'} />
           <text x={panel.x + panel.w / 2} y={panel.y + 161} text-anchor="middle" class="tag strong">{buildReady ? t('→ build request', '→ 构建请求') : t('WAIT', '等待')}</text>
         {/if}
+        </g>
       {/each}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Build readiness only; admission and GPU work come later.', '只讲能否构建；准入和 GPU 计算还在后面。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: why does one decode step wait for the previous step?', '下一步：为什么下一步 decode 要等上一步？')}</text>
@@ -184,10 +217,12 @@
       <text x={phone ? 31 : 36} y="90" class="tag">{t('input ready', '输入已到')}</text>
       <rect x={phone ? 137 : 140} y="81" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
       <text x={phone ? 153 : 156} y="90" class="tag">{t('not yet', '还没到')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
 
       {#each READINESS_FEEDBACK_SNAPSHOTS as snapshot, i}
         {@const nextReady = snapshot.feedback && snapshot.text}
         {@const panel = phone ? { x: 10, y: 116 + i * 150, w: 280, h: 140 } : { x: 20 + i * 235, y: 116, w: 210, h: 235 }}
+        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={nextReady ? 'var(--accent)' : 'var(--line)'} stroke-width={nextReady ? 2 : 1} />
         <text x={panel.x + 10} y={panel.y + (phone ? 16 : 24)} class="rowlabel">{i + 1} · {i === 0 ? t('FEEDBACK MISSING', '等 feedback') : i === 1 ? t('TEXT MISSING', '等下一段文字') : t('BOTH READY', '两份都到')}</text>
         <rect x={panel.x + 10} y={panel.y + (phone ? 26 : 45)} width={panel.w - 20} height={phone ? 30 : 56} rx="6" fill={snapshot.feedback ? 'var(--accent-soft)' : 'white'} stroke={snapshot.feedback ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={snapshot.feedback ? '0' : '4 3'} />
@@ -208,9 +243,10 @@
         {/if}
         <rect x={panel.x + 10} y={panel.y + (phone ? 100 : 185)} width={panel.w - 20} height={phone ? 28 : 36} rx="6" fill="white" stroke={nextReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={nextReady ? '0' : '4 3'} />
         <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 119 : 208)} text-anchor="middle" class="tag strong">{nextReady ? t('feedback + text → next step', 'feedback + 文字 → 下一步') : t('NEXT STEP · WAIT', '下一步 · 等待')}</text>
+        </g>
       {/each}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After text ends, a fixed pad input can replace it; not drawn.', '文字流结束后，固定的 pad 输入可代替文字；本图不展开。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next chapter: where does this data live, and when is it released?', '下一章：这些数据在哪里，何时释放？')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next chapter: where this data lives, when released.', '下一章：这些数据在哪里，何时释放？') : t('Next chapter: where does this data live, and when is it released?', '下一章：这些数据在哪里，何时释放？')}</text>
       {/if}
     </svg>
   </div>
