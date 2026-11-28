@@ -1,5 +1,7 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
@@ -43,6 +45,25 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
+  const PHASE_COUNTS = [4, 4, 4, 4];
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
+      const ms = count * 1400 + 1800;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
   let phone = $state(false);
   $effect(() => {
     const query = window.matchMedia('(max-width: 900px)');
@@ -104,30 +125,36 @@
   };
 </script>
 
-<figure class="viz">
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes`}>
       {#if step === 0}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
       <text x={phone ? 20 : 35} y="50" class="tag">{t(phone ? 'config file = startup list' : 'config file = the program’s startup list', '配置文件 = 程序启动时读的清单')}</text>
       <rect x={phone ? 12 : 25} y="64" width={phone ? 276 : 350} height={phone ? 174 : 200} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 20 : 35} y="82" class="tag">gpu_memory_fraction = {t('memory share', '显存占比')}</text>
-      {#each COLOCATED_STAGE_SHARES as stage, i}
-        <text x={phone ? 20 : 35} y={rowY(i) + 13} class="mono">{stage.name}</text>
-        <text x={phone ? 278 : 365} y={rowY(i) + 13} text-anchor="end" class="mono strong">{stage.percent / 100} = {stage.percent}%</text>
-      {/each}
-
-      <text x={gridX + cell * 5} y={phone ? 250 : 35} text-anchor="middle" class="rowlabel">{t('one GPU · memory budget', '一块 GPU · 显存预算')}</text>
-      <text x={gridX + cell * 5} y={phone ? 270 : 58} text-anchor="middle" class="legend">{t('100 squares · 1% each · five shares together', '100 格 · 每格 1% · 五项合起来')}</text>
-      {#each cells as square, i}
-        <rect x={gridX + (i % 10) * cell} y={gridY + Math.floor(i / 10) * cell} width={cell - 2} height={cell - 2} rx="2"
-          fill={square.used ? 'var(--accent)' : 'white'} stroke={square.used ? 'var(--accent)' : 'var(--faint)'} />
-      {/each}
-      <text x={gridX + cell * 5} y={phone ? 435 : 322} text-anchor="middle" class="legend strong">2 + 2 + 78 + 10 + 2 = {COLOCATED_USED_PERCENT}%</text>
-      <rect x={gridX} y={phone ? 455 : 340} width="12" height="12" rx="2" fill="var(--accent)" />
-      <text x={gridX + 18} y={phone ? 465 : 350} class="tag strong">{t(`assigned: ${COLOCATED_USED_PERCENT}%`, `已分：${COLOCATED_USED_PERCENT}%`)}</text>
-      <rect x={gridX + cell * 5 + 12} y={phone ? 455 : 340} width="12" height="12" rx="2" fill="white" stroke="var(--faint)" />
-      <text x={gridX + cell * 5 + 30} y={phone ? 465 : 350} class="tag strong">{t(`unassigned: ${COLOCATED_FREE_PERCENT}%`, `未分：${COLOCATED_FREE_PERCENT}%`)}</text>
+      <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        {#each COLOCATED_STAGE_SHARES as stage, i}
+          <text x={phone ? 20 : 35} y={rowY(i) + 13} class="mono">{stage.name}</text>
+          <text x={phone ? 278 : 365} y={rowY(i) + 13} text-anchor="end" class="mono strong">{stage.percent / 100} = {stage.percent}%</text>
+        {/each}
+      </g>
+      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <text x={gridX + cell * 5} y={phone ? 250 : 35} text-anchor="middle" class="rowlabel">{t('one GPU · memory budget', '一块 GPU · 显存预算')}</text>
+        <text x={gridX + cell * 5} y={phone ? 270 : 58} text-anchor="middle" class="legend">{t('100 squares · 1% each · five shares together', '100 格 · 每格 1% · 五项合起来')}</text>
+        {#each cells as square, i}
+          <rect x={gridX + (i % 10) * cell} y={gridY + Math.floor(i / 10) * cell} width={cell - 2} height={cell - 2} rx="2"
+            fill={square.used ? 'var(--accent)' : 'white'} stroke={square.used ? 'var(--accent)' : 'var(--faint)'} />
+        {/each}
+        <text x={gridX + cell * 5} y={phone ? 435 : 322} text-anchor="middle" class="legend strong">2 + 2 + 78 + 10 + 2 = {COLOCATED_USED_PERCENT}%</text>
+      </g>
+      <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={gridX} y={phone ? 455 : 340} width="12" height="12" rx="2" fill="var(--accent)" />
+        <text x={gridX + 18} y={phone ? 465 : 350} class="tag strong">{t(`assigned: ${COLOCATED_USED_PERCENT}%`, `已分：${COLOCATED_USED_PERCENT}%`)}</text>
+        <rect x={gridX + cell * 5 + 12} y={phone ? 455 : 340} width="12" height="12" rx="2" fill="white" stroke="var(--faint)" />
+        <text x={gridX + cell * 5 + 30} y={phone ? 465 : 350} class="tag strong">{t(`unassigned: ${COLOCATED_FREE_PERCENT}%`, `未分：${COLOCATED_FREE_PERCENT}%`)}</text>
+      </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Unassigned in this file, not measured free memory.', '配置文件未分配，不代表实际空闲。')}</text>
       {:else if step === 1}
       <defs>
@@ -136,29 +163,39 @@
         </marker>
       </defs>
       {#if !phone}
+        <LoopProgress ms={lapMs} {lap} x={640} y={16} />
         <text x="20" y="26" class="rowlabel">{t('Same config as Step 1 · review Ch.17 Step 3', '接着第 1 步 · 同一份配置 · 复习 Ch.17 Step 3')}</text>
         <text x="20" y="55" class="tag strong">{COLOCATED_STAGE_COUNT} {t('stages', '个 stage')}</text>
         <text x="340" y="55" class="tag strong">{COLOCATED_PROCESS_COUNT} {t('stage processes', '个 stage 进程')}</text>
         <rect x="20" y="66" width="260" height="276" rx="10" fill="var(--bg)" stroke="var(--line)" />
         {#each runtimeStages as name, i}
           <text x="40" y={stageY(i)} class="mono">{name}</text>
-          <line x1="280" y1={stageY(i) - 4} x2="330" y2={i < 5 ? stageY(i) - 4 : i === 5 ? 296 : 320} stroke="var(--muted)" marker-end="url(#process-arrow)" />
         {/each}
+        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+          {#each runtimeStages as name, i}
+            <line x1="280" y1={stageY(i) - 4} x2="330" y2={i < 5 ? stageY(i) - 4 : i === 5 ? 296 : 320} stroke="var(--muted)" marker-end="url(#process-arrow)" />
+          {/each}
+        </g>
         {#each COLOCATED_PROCESS_GROUPS as group, i}
           {#if i < 5}
-            <rect x="340" y={stageY(i) - 20} width="340" height="30" rx="7" fill="var(--bg)" stroke="var(--line)" />
-            <text x="355" y={stageY(i)} class="tag">{t('process', '进程')}: {group.name}</text>
-            <text x="660" y={stageY(i)} text-anchor="end" class="tag strong">{group.device}</text>
+            <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+              <rect x="340" y={stageY(i) - 20} width="340" height="30" rx="7" fill="var(--bg)" stroke="var(--line)" />
+              <text x="355" y={stageY(i)} class="tag">{t('process', '进程')}: {group.name}</text>
+              <text x="660" y={stageY(i)} text-anchor="end" class="tag strong">{group.device}</text>
+            </g>
           {:else}
-            <rect x="340" y="262" width="340" height="80" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-            <text x="355" y="280" class="tag strong">{t('shared process', '共用进程')}: {group.name}</text>
-            <text x="660" y="280" text-anchor="end" class="tag strong">{group.device}</text>
-            <text x="365" y="304" class="mono">stage: {group.stages[0]}</text>
-            <text x="365" y="328" class="mono">stage: {group.stages[1]}</text>
+            <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+              <rect x="340" y="262" width="340" height="80" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+              <text x="355" y="280" class="tag strong">{t('shared process', '共用进程')}: {group.name}</text>
+              <text x="660" y="280" text-anchor="end" class="tag strong">{group.device}</text>
+              <text x="365" y="304" class="mono">stage: {group.stages[0]}</text>
+              <text x="365" y="328" class="mono">stage: {group.stages[1]}</text>
+            </g>
           {/if}
         {/each}
-        <text x={W / 2} y="366" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage processes + 1 shared process = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
+        <text x={W / 2} y="366" text-anchor="middle" class="legend strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t(`${singleStageProcessCount} one-stage processes + 1 shared process = ${COLOCATED_PROCESS_COUNT} processes`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程 = ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
       {:else}
+        <LoopProgress ms={lapMs} {lap} x={230} y={16} />
         <text x="16" y="24" class="rowlabel">{t('Same config as Step 1', '接着第 1 步 · 同一份配置')}</text>
         <text x="16" y="43" class="tag">{t('Ch.17 Step 3: stages can share a process', 'Ch.17 Step 3：stage 可共用进程')}</text>
         <rect x="12" y="56" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -166,45 +203,58 @@
         {#each runtimeStages as name, i}
           <text x={i < 4 ? 24 : 160} y={102 + (i % 4) * 24} class="mono">{name}</text>
         {/each}
-        <line x1="150" y1="202" x2="150" y2="226" stroke="var(--muted)" marker-end="url(#process-arrow)" />
-        <text x="166" y="218" class="tag strong">{t(`start ${COLOCATED_PROCESS_COUNT} processes`, `启动 ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
+        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+          <line x1="150" y1="202" x2="150" y2="226" stroke="var(--muted)" marker-end="url(#process-arrow)" />
+          <text x="166" y="218" class="tag strong">{t(`start ${COLOCATED_PROCESS_COUNT} processes`, `启动 ${COLOCATED_PROCESS_COUNT} 个进程`)}</text>
+        </g>
         {#each COLOCATED_PROCESS_GROUPS as group, i}
           {#if i < 5}
-            <rect x="12" y={processY(i)} width="276" height="28" rx="7" fill="var(--bg)" stroke="var(--line)" />
-            <text x="24" y={processY(i) + 19} class="tag">{t('process', '进程')}: {group.name}</text>
-            <text x="276" y={processY(i) + 19} text-anchor="end" class="tag strong">{group.device}</text>
+            <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+              <rect x="12" y={processY(i)} width="276" height="28" rx="7" fill="var(--bg)" stroke="var(--line)" />
+              <text x="24" y={processY(i) + 19} class="tag">{t('process', '进程')}: {group.name}</text>
+              <text x="276" y={processY(i) + 19} text-anchor="end" class="tag strong">{group.device}</text>
+            </g>
           {:else}
-            <rect x="12" y={processY(i)} width="276" height="74" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
-            <text x="24" y={processY(i) + 17} class="tag strong">{t('shared process', '共用进程')}: {group.name}</text>
-            <text x="276" y={processY(i) + 17} text-anchor="end" class="tag strong">{group.device}</text>
-            <text x="34" y={processY(i) + 42} class="mono">stage: {group.stages[0]}</text>
-            <text x="34" y={processY(i) + 64} class="mono">stage: {group.stages[1]}</text>
+            <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+              <rect x="12" y={processY(i)} width="276" height="74" rx="9" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+              <text x="24" y={processY(i) + 17} class="tag strong">{t('shared process', '共用进程')}: {group.name}</text>
+              <text x="276" y={processY(i) + 17} text-anchor="end" class="tag strong">{group.device}</text>
+              <text x="34" y={processY(i) + 42} class="mono">stage: {group.stages[0]}</text>
+              <text x="34" y={processY(i) + 64} class="mono">stage: {group.stages[1]}</text>
+            </g>
           {/if}
         {/each}
-        <text x={W / 2} y="516" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage + 1 shared`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程`)}</text>
-        <text x={W / 2} y="538" text-anchor="middle" class="legend strong">{singleStageProcessCount} + 1 = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
+        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+          <text x={W / 2} y="516" text-anchor="middle" class="legend strong">{t(`${singleStageProcessCount} one-stage + 1 shared`, `${singleStageProcessCount} 个单 stage 进程 + 1 个共用进程`)}</text>
+          <text x={W / 2} y="538" text-anchor="middle" class="legend strong">{singleStageProcessCount} + 1 = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
+        </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`This counts only the ${COLOCATED_PROCESS_COUNT} stage processes above.`, `这里只数上面 ${COLOCATED_PROCESS_COUNT} 个 stage 进程。`)}</text>
       {:else if step === 2}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'Step 2 · device = GPU or CPU' : `Same ${COLOCATED_PROCESS_COUNT} processes as Step 2 · device = GPU or CPU`, phone ? `第 2 步 · 设备 = GPU 或 CPU` : `第 2 步的 ${COLOCATED_PROCESS_COUNT} 个进程 · 设备 = GPU 或 CPU`)}</text>
       <rect x={phone ? 12 : 20} y={phone ? 48 : 52} width={phone ? 276 : 420} height={phone ? 282 : 278} rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
       <text x={phone ? 24 : 36} y={phone ? 72 : 78} class="rowlabel">GPU 0 · {t('one card', '同一张卡')}</text>
-      <text x={phone ? 276 : 424} y={phone ? 72 : 78} text-anchor="end" class="tag strong">{COLOCATED_GPU_PROCESS_COUNT} {t('processes', '个进程')}</text>
-      {#each COLOCATED_GPU_PROCESS_GROUPS as group, i}
-        <rect x={phone ? 24 : 36} y={(phone ? 86 : 92) + i * (phone ? 58 : 56)} width={phone ? 252 : 388} height="46" rx="7" fill="var(--bg)" stroke="var(--accent)" />
-        <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
-        <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 36} class="mono">{group.stages.length > 1 ? 'stages' : 'stage'}: {group.stages.join(' + ')}</text>
-      {/each}
       <rect x={phone ? 12 : 460} y={phone ? 346 : 52} width={phone ? 276 : 240} height={phone ? 160 : 278} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 24 : 476} y={phone ? 370 : 78} class="rowlabel">{t('CPU only', '只用 CPU')}</text>
-      <text x={phone ? 276 : 684} y={phone ? 370 : 78} text-anchor="end" class="tag strong">{COLOCATED_CPU_PROCESS_COUNT} {t('processes', '个进程')}</text>
-      {#each COLOCATED_CPU_PROCESS_GROUPS as group, i}
-        <rect x={phone ? 24 : 476} y={(phone ? 386 : 110) + i * (phone ? 52 : 80)} width={phone ? 252 : 208} height="46" rx="7" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
-        <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 36} class="mono">stage: {group.stages[0]}</text>
-      {/each}
-      <text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('One box is one process; the shared process still counts once.', '一框一个进程；共用进程仍只算一次。')}</text>
+      <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <text x={phone ? 276 : 424} y={phone ? 72 : 78} text-anchor="end" class="tag strong">{COLOCATED_GPU_PROCESS_COUNT} {t('processes', '个进程')}</text>
+        {#each COLOCATED_GPU_PROCESS_GROUPS as group, i}
+          <rect x={phone ? 24 : 36} y={(phone ? 86 : 92) + i * (phone ? 58 : 56)} width={phone ? 252 : 388} height="46" rx="7" fill="var(--bg)" stroke="var(--accent)" />
+          <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
+          <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 36} class="mono">{group.stages.length > 1 ? 'stages' : 'stage'}: {group.stages.join(' + ')}</text>
+        {/each}
+      </g>
+      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <text x={phone ? 276 : 684} y={phone ? 370 : 78} text-anchor="end" class="tag strong">{COLOCATED_CPU_PROCESS_COUNT} {t('processes', '个进程')}</text>
+        {#each COLOCATED_CPU_PROCESS_GROUPS as group, i}
+          <rect x={phone ? 24 : 476} y={(phone ? 386 : 110) + i * (phone ? 52 : 80)} width={phone ? 252 : 208} height="46" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
+          <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 36} class="mono">stage: {group.stages[0]}</text>
+        {/each}
+      </g>
+      <text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One box = one process; shared counts once.' : 'One box is one process; the shared process still counts once.', '一框一个进程；共用进程仍只算一次。')}</text>
       {:else}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -214,27 +264,34 @@
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
         </marker>
       </defs>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t('Example: image + audio in; text + sound out', '例：图像和音频输入，文本和声音输出')}</text>
       <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('arrow = data hand-off · dashed box = one process', '箭头 = 交接数据 · 虚线框 = 一个进程')}</text>
-      {#each COLOCATED_MAIN_REQUEST_EDGES as edge}
-        <path d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#route-inside-arrow)' : 'url(#route-arrow)'} />
-      {/each}
-      {#each routeNodes.filter((node) => node.name !== 'talker_ar' && node.name !== 'code2wav') as node}
-        <rect x={node.x - 6} y={node.y - 20} width={node.w + 12} height={node.h + 28} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
-        {#if !phone}<text x={node.x + 2} y={node.y - 7} class="tag">{t('process', '进程')} · {node.device}</text>{/if}
-      {/each}
-      <rect x={sharedRouteBox.x} y={sharedRouteBox.y} width={sharedRouteBox.w} height={sharedRouteBox.h} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
-      {#if !phone}<text x={sharedRouteBox.x + 6} y={sharedRouteBox.y + 17} class="tag strong">{t('shared process', '共用进程')} · GPU 0</text>{/if}
+      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        {#each COLOCATED_MAIN_REQUEST_EDGES as edge}
+          <path d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#route-inside-arrow)' : 'url(#route-arrow)'} />
+        {/each}
+      </g>
+      <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        {#each routeNodes.filter((node) => node.name !== 'talker_ar' && node.name !== 'code2wav') as node}
+          <rect x={node.x - 6} y={node.y - 20} width={node.w + 12} height={node.h + 28} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
+          {#if !phone}<text x={node.x + 2} y={node.y - 7} class="tag">{t('process', '进程')} · {node.device}</text>{/if}
+        {/each}
+        <rect x={sharedRouteBox.x} y={sharedRouteBox.y} width={sharedRouteBox.w} height={sharedRouteBox.h} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
+        {#if !phone}<text x={sharedRouteBox.x + 6} y={sharedRouteBox.y + 17} class="tag strong">{t('shared process', '共用进程')} · GPU 0</text>{/if}
+      </g>
       {#each routeNodes as node}
         <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="8" fill="white" stroke="var(--line)" />
         <text x={node.x + node.w / 2} y={node.y + (phone ? 14 : 32)} text-anchor="middle" class="mono strong">{node.name}</text>
         {#if phone}<text x={node.x + node.w / 2} y={node.y + 28} text-anchor="middle" class="tag">{node.device}</text>{/if}
       {/each}
-      <text x={W / 2} y={phone ? 405 : 300} text-anchor="middle" class="legend strong">{t(`${COLOCATED_MAIN_REQUEST_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below = ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs`, `主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT} 条 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 条 = ${COLOCATED_REQUEST_EDGE_COUNT} 次交接`)}</text>
-      <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 429 : 325} y2={phone ? 429 : 325} stroke="var(--muted)" stroke-width="1.4" />
-      <text x={phone ? 65 : 210} y={phone ? 433 : 329} class="legend">{t(`${COLOCATED_CROSS_PROCESS_EDGE_COUNT} cross processes = ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below`, `${COLOCATED_CROSS_PROCESS_EDGE_COUNT} 次跨进程 = 主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} 次 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 次`)}</text>
-      <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 452 : 350} y2={phone ? 452 : 350} stroke="var(--gen)" stroke-width="2" />
-      <text x={phone ? 65 : 210} y={phone ? 456 : 354} class="legend">{t(`${COLOCATED_INTERNAL_EDGE_COUNT} inside the shared talker_ar process`, `${COLOCATED_INTERNAL_EDGE_COUNT} 次留在 talker_ar 进程内`)}</text>
+      <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <text x={W / 2} y={phone ? 405 : 300} text-anchor="middle" class="legend strong">{t(`${COLOCATED_MAIN_REQUEST_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below = ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs`, `主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT} 条 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 条 = ${COLOCATED_REQUEST_EDGE_COUNT} 次交接`)}</text>
+        <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 429 : 325} y2={phone ? 429 : 325} stroke="var(--muted)" stroke-width="1.4" />
+        <text x={phone ? 65 : 210} y={phone ? 433 : 329} class="legend">{t(`${COLOCATED_CROSS_PROCESS_EDGE_COUNT} cross processes = ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below`, `${COLOCATED_CROSS_PROCESS_EDGE_COUNT} 次跨进程 = 主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} 次 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 次`)}</text>
+        <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 452 : 350} y2={phone ? 452 : 350} stroke="var(--gen)" stroke-width="2" />
+        <text x={phone ? 65 : 210} y={phone ? 456 : 354} class="legend">{t(`${COLOCATED_INTERNAL_EDGE_COUNT} inside the shared talker_ar process`, `${COLOCATED_INTERNAL_EDGE_COUNT} 次留在 talker_ar 进程内`)}</text>
+      </g>
       {#if phone}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar:', '另外 3 条输入交接都到 talker_ar：')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">preprocessing · image_encoder · audio_encoder</text>
