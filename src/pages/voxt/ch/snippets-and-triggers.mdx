@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: snippets-and-triggers
+---
+import SnippetsTriggers from '../../../components/voxt/SnippetsTriggers.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-snippets-and-triggers');
+
+<SnippetsTriggers client:load {...voxtNeighbors('snippets-and-triggers')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 saves one. A snippet is a trigger and the text it stands for (`Voxt/internal/snippet/snippet.go:48-53`), kept in a document of its own (`snippet.go:33-35`); the page they live on is Resources → Snippets (`Voxt/snippets_page.go:3-6`, `Voxt/CHANGELOG.md:44`). What a save checks — a trigger and a text, at most 80 and 10,000 characters, no twin trigger — is `Check` (`snippet.go:79-97`).
+
+Step 2 says the trigger alone. A dictation that is only a trigger is delivered as the snippet's text, without the language model (`Voxt/internal/session/snippets.go:14-28`, dispatched for a Transcribe at `Voxt/internal/session/run.go:302-312`): the whole dictation must be one sentence and exactly the trigger (`snippet.go:124-141`), and the text lands with the white space at its ends dropped (`snippet.go:115-121`). The history keeps the speech as recognised (`Voxt/internal/session/snippets_test.go:16-52`).
+
+Step 3 matches. A trigger is matched by its letters and digits, lowercase (`snippet.go:371-379`), so case, spaces and punctuation fall away ("my LinkedIn" matches "My linked in."); Traditional and Simplified Chinese fold to one (`snippet.go:383-397`). The longest trigger at each place wins, left to right, never inside another's replacement (`snippet.go:144-155`, `snippet.go:299-369`).
+
+Step 4 draws the three borders. A trigger in a script that spaces its words matches whole words only (`snippet.go:428-433`, the check at `snippet.go:335-337`); one in Chinese, Japanese or Korean matches anywhere, so it takes at least 3 characters (`snippet.go:42-44`, `snippet.go:99-112`); and a trigger never runs over the end of a sentence (`snippet.go:399-413`, `snippet.go:338-340`).
+
+Step 5 goes through the model. The triggers you said are wrapped in ⟦ ⟧ with a rule to keep them exactly as written (`snippet.go:229-252`, the rule's text `Voxt/internal/compose/templates/en/snippets.txt`), and after the clean-up each marked trigger becomes its snippet (`snippet.go:254-297`, `Voxt/internal/session/snippets.go:31-44`). Only a trigger you said is replaced: one the model wrote stays as written (`snippets_test.go:34-36`). Where a snippet meets the text its ends are trimmed, its closing punctuation gives way to the sentence's own, and a space separates it from Chinese next to it (`snippet.go:158-226`, `Voxt/CHANGELOG.md:44`).
+
+Step 6 is the page and imports. The page searches and sorts the snippets and checks each save (`snippets_page.go:3-6`, `snippet.go:79-97`). An import reads a JSON file of at most 3 MB and 1,000 items — a trigger is its "trigger", "keyword" or "name" (Wispr Flow's), its text its "text", "expansion", "content" or "snippet" — and skips and counts what does not fit (`Voxt/internal/snippet/import.go:11-51`); a merge updates the text of a trigger you already have and adds the rest (`import.go:64-80`). What an import did shows for 2 s, 3 s when it skipped some (`Voxt/snippets_import.go:99-100`). Retrying a dictation from History applies the snippets too, and snippets are Transcribe only for now (`Voxt/CHANGELOG.md:44`).
+
+Constructed parts: the "my LinkedIn" variant and the meeting sentence are invented; the two example snippets (`my email address → ruiling@example.com`, `我的邮箱 → zhao@example.com`) are the code's own test fixtures (`snippets_test.go:12-15`, `snippets_place_test.go:14-16`). No app or language model was run.
+
+Source revision: `sglang-omni origin/main@7ac7e3f22bb73ad3e50e9cbe4e6ae343d9c463d6` (fetch refused in the sandbox; this is the local checkout's current `origin/main`). The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步存一个片段。片段是一个暗号和它代表的文字（`Voxt/internal/snippet/snippet.go:48-53`），存在自己的文档里（`snippet.go:33-35`）；它们住的页面是 Resources → Snippets（`Voxt/snippets_page.go:3-6`，`Voxt/CHANGELOG.md:44`）。保存时检查什么——要有暗号和文字、最多 80 和 10,000 个字符、不能和已有暗号重复——是 `Check`（`snippet.go:79-97`）。
+
+第 2 步单独说暗号。整段口述只是一个暗号时，交付的是片段的文字，不经过语言模型（`Voxt/internal/session/snippets.go:14-28`，Transcribe 的分发在 `Voxt/internal/session/run.go:302-312`）：整段必须是一个句子且正好是暗号（`snippet.go:124-141`），文字落下时去掉首尾空白（`snippet.go:115-121`）。历史里留的是识别出来的原话（`Voxt/internal/session/snippets_test.go:16-52`）。
+
+第 3 步讲命中。暗号按它的字母和数字匹配，转成小写（`snippet.go:371-379`），所以大小写、空格和标点都不计较（"my LinkedIn" 命中 "My linked in."）；繁体和简体中文折成同一个字（`snippet.go:383-397`）。每个位置取最长的暗号，从左到右，不在另一个的替换结果里再命中（`snippet.go:144-155`，`snippet.go:299-369`）。
+
+第 4 步画三条边界。用词间有空格的文字写的暗号只命中完整的词（`snippet.go:428-433`，检查在 `snippet.go:335-337`）；中文、日文或韩文的暗号哪里都能命中，所以至少三个字（`snippet.go:42-44`，`snippet.go:99-112`）；暗号也不跨过句子的结尾（`snippet.go:399-413`，`snippet.go:338-340`）。
+
+第 5 步经过模型。你说出的暗号被 ⟦ ⟧ 包住，带一条保持原样的规则（`snippet.go:229-252`，规则原文 `Voxt/internal/compose/templates/en/snippets.txt`），整理之后每个带记号的暗号变成它的片段（`snippet.go:254-297`，`Voxt/internal/session/snippets.go:31-44`）。只有你说出的暗号被替换：模型自己写的保持原样（`snippets_test.go:34-36`）。片段和文字相接的地方会去掉首尾空格、结尾标点让位给句子的标点，并在它和中文之间加一个空格（`snippet.go:158-226`，`Voxt/CHANGELOG.md:44`）。
+
+第 6 步是片段页和导入。页面能搜索、排序，保存时逐条检查（`snippets_page.go:3-6`，`snippet.go:79-97`）。导入读一个最多 3 MB、1,000 条的 JSON 文件——暗号取 "trigger"、"keyword" 或 "name"（Wispr Flow 的），文字取 "text"、"expansion"、"content" 或 "snippet"——不合要求的跳过并计数（`Voxt/internal/snippet/import.go:11-51`）；合并时已有暗号更新文字，其余新增（`import.go:64-80`）。导入结果显示 2 秒，有跳过时 3 秒（`Voxt/snippets_import.go:99-100`）。从历史里重试一次听写也会应用片段；片段目前只用于 Transcribe（`Voxt/CHANGELOG.md:44`）。
+
+构造的部分："my LinkedIn" 的变体和开会的句子是编的；两个例子片段（`my email address → ruiling@example.com`、`我的邮箱 → zhao@example.com`）是代码自己的测试用例（`snippets_test.go:12-15`，`snippets_place_test.go:14-16`）。没有真的运行 app 或语言模型。
+
+本章源码版本：`sglang-omni origin/main@7ac7e3f22bb73ad3e50e9cbe4e6ae343d9c463d6`（沙箱拒绝 fetch，这是本地 checkout 当前的 `origin/main`）。精确文件和行号见深入讲解。
+
+</details>

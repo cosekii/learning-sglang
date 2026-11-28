@@ -415,3 +415,21 @@ export const VOXT_SELECTION_RETRY_MS = 100;
 // Streaming answer publish rate (Voxt/internal/session/write.go:17-18): a
 // streaming answer is published at most every 40 ms.
 export const VOXT_DRAFT_EVERY_MS = 40;
+
+// Snippet limits (Voxt/internal/snippet/snippet.go:42-44 @ 7ac7e3f2): a
+// trigger is at most 80 characters, a snippet's text at most 10,000, and a
+// trigger only in Chinese, Japanese or Korean takes at least 3 characters,
+// because it matches inside longer words too.
+export const VOXT_SNIPPET_MAX_TRIGGER = 80;
+export const VOXT_SNIPPET_MAX_TEXT = 10000;
+export const VOXT_SNIPPET_MIN_WORDLESS = 3;
+
+// Snippet import limits (Voxt/internal/snippet/import.go:11-12): a file is
+// at most 3 MB and at most 1,000 items are read from it.
+export const VOXT_SNIPPET_MAX_IMPORT_MB = 3;
+export const VOXT_SNIPPET_MAX_IMPORT_ITEMS = 1000;
+
+// Snippet import notice (Voxt/snippets_import.go:99-100): what an import
+// did shows in the middle of the list for 2 s, or 3 s when it skipped some.
+export const VOXT_SNIPPET_NOTICE_S = 2;
+export const VOXT_SNIPPET_NOTICE_SKIPPED_S = 3;
