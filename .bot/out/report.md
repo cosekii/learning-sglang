@@ -4016,3 +4016,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 ## 遗留
 
 本章 GO 与否由协调固定复审决定，不提前核销；Voxt-03～10 与第 17 章全部 queued 未返工。第 19–20 章已入 plan-voxt 与 chapters.ts（ready:false）；下一单元按序为第 19 章 `answer-cards-and-sessions`（回答本章末步问题）。收尾检查：dev server 已停，pgrep 无 PPID 1 的 headless Chrome 残留。
+
+## 2026-11-28 15:10 PST · lane k1 · Omni-07 修复轮（Omni 03 Steps 1–3 机制动画）
+
+- **单元**（direction.md 派的 Omni-21／31 与上轮自排的 Omni-05 均已完成并推；按 owner 规则取本书最老无 queued 修复的开放 P0）：Omni-07「P0 · 03/1–3 静态 binding／abort；写入、记录清理和双副本 abort 仍须播放」。Omni-11（Steps 2–3 已推等审）、Omni-68（`8a3cdd1` queued）与共享 ML-21／22 不动。提交 `5f509d1`，已推 origin/tutorials。
+- **改动**（2 文件，+38 −4）：沿用同书已 GO 的相位脚手架（`PHASE_COUNTS [4,3,3]`、1400 ms 相位 + 1800 ms 间歇循环、LoopProgress、`data-animation-step/phase/final-phase`、reduced-motion 直跳末相；Omni 01 `b726657`、Omni 06／07 同型）。所有相位只做显隐，不重排、不改文案：Step 1（4 相）到达 A→0、B→1、C→0 逐相形成并各存绑定，末相出现「A 再发消息 · 照绑定去第 0 份」两面板；Step 2（3 相）WORKING→RESULT READY→RESULT COLLECTED 逐相播放，工作记录先清、等结果记录后清、名字才释放；Step 3（3 相）WORKING→两份都留取消标记→同名被拒／D 通过逐相播放。transcript diff 仅三行 `loops`。
+- **门**（dev server 自起在 4321，收尾已 `astro dev stop`）：`npm run build` 67 页 rc=0；`BOOK=omni ONLY=3` transcript 静默（无 CLIPPED／OVERLAP／RULE），重生成随提交入库；readability 3 全 3 步 0 机械问题；`BOOK=omni node scripts/deep-check.mjs 03` ok（3 节 == 3 步）；`BOOK=omni ONLY=3 zh-check` all clear；mobile 英 + `LANG=zh` 中 360/390/430 均 no layout breaks；`git diff --check` 干净。
+- **机制矩阵**（`.bot/out/omni07-steps1-3-audit.mjs`，report.json 与 30 张 PNG 在 `.bot/out/omni07-steps1-3-audit/`；模型无图像输入，未肉眼读图，PNG 主人可直接看）：3 步 × {英桌面、中桌面、中 390 px} × {direct `?step=N`、前步 `?step=N-1`→ArrowRight}（Step 1 无前步入口，只 direct）共 **15 状态、0 失败**：counter 全为 `0N / 03`、`data-animation-step/final` 身份全对，相位 0→final 可见文字逐相增加（如 Step 1 英桌面 16→39、Step 3 中 390 16→35），桌面最低 **14.806 CSS px**、中文 390 px **11.760**，文字重叠、SVG 出界、页面横溢均为 0。
+- **评分卡**（自评，文本冷读；本轮只加动画，文字内容分不动）：三步机制 R6 自评 2/2 ×3（每相形成一组机制对象、累加不回退、循环可重看；held reveal 展示的是本步记录状态本身：绑定逐到达写入、记录逐格清理、取消标记逐副本形成）。R1 复述：s1「两个副本轮流接，A 的记录在第 0 份，再去还找那里」；s2「做完只删工作记录，取走结果才删等结果记录，名字这才能再用」；s3「两份都记住 A 被取消，旧活晚到不会算给新 A」。易读 12/12 ×3（无新词；`loops` 为全站通用标记）。原十二项 24/24 ×3（自评）。冷读洞 0（无新文字）。
+- **环境**：本目录 node_modules 又是指向协调 checkout 的符号链接，照旧只删本目录符号链接并本地 `npm install`（lockfile 无 diff），未进入或修改协调 checkout。探针与 mobile 走 scripts/lib/browser.mjs 自开自关（端口 9463）。
+- **遗留**：Omni-07 的关闭由协调固定复审决定，不提前核销。本 lane Omni 书下一个最老无 queued 修复的开放 P0：Omni-08（04/1–4 静态 readiness：三路结果、chunk 阈值和 feedback 等待仍须解锁）；其余 P0 为 Omni-03／12／13／14／16 与 Omni-02 的剩余章小字。
