@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
@@ -28,6 +29,25 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
+  const PHASE_COUNTS = [4, 3, 3];
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
+      const ms = count * 1400 + 1800;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
   let phone = $state(false);
   onMount(() => {
     const query = window.matchMedia('(max-width: 900px)');
@@ -61,7 +81,7 @@
     : { ...panel, x: 20 + i * 240, y: 100, w: 200, h: 310 }));
 </script>
 
-<figure class="viz">
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : t('After both copies handle A’s abort, its work record clears and both keep an abort marker. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记，旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。')}>
       {#if step === 0}
@@ -76,8 +96,10 @@
       <text x={phone ? 15 : 30} y="42" class="tag">{t('An arrow shows which copy receives the request.', '箭头表示请求去了哪一份。')}</text>
       <text x={phone ? 5 : 20} y="64" class="pt">·</text>
       <text x={phone ? 15 : 30} y="64" class="tag">{t('The counter starts at 0; the two copies take turns.', '计数从 0 开始，两个副本轮流接。')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 76 : 16} />
 
       {#each panels as panel, i}
+      <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x={panel.x + 15} y={panel.y + 22} class="rowlabel">{arrival(i)}</text>
         {#if phone}
@@ -102,8 +124,10 @@
           <text x={panel.x + 107} y={panel.y + 220} text-anchor="middle" class="tag">{t('binding saved', '记住绑定')}</text>
           <text x={panel.x + 107} y={panel.y + 237} text-anchor="middle" class="mono strong">{panel.id} → {REQUEST_BINDING_PROCESS_NAME}: {panel.copy}</text>
         {/if}
+      </g>
       {/each}
 
+      <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
       <text x={phone ? 15 : 30} y={phone ? 620 : 375} class="rowlabel">{t('REQUEST A SENDS AGAIN · ITS WORK IS IN COPY 0', '请求 A 再发消息 · 算到一半的记录在第 0 份')}</text>
       {#each laterPanels as panel}
         {@const saved = panel.copy === REQUEST_BINDING_ASSIGNMENTS[0]}
@@ -116,6 +140,7 @@
         <text x={panel.x + (phone ? 182 : 220)} y={panel.y + 58} text-anchor="middle" class="legend strong">{t('copy', '第')} {panel.copy} {t('', '份')}</text>
         <text x={panel.x + (phone ? 182 : 220)} y={panel.y + 79} text-anchor="middle" class="tag strong">{saved ? t('A\'s record is here', '有 A 的记录') : t('no record for A', '没有 A 的记录')}</text>
       {/each}
+      </g>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('This step covers binding, not completion or abort.', '本步只讲绑定，不讲完成或取消。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when can another request use the name A?', '下一步：名字 A 什么时候能给新请求用？')}</text>
       {:else if step === 1}
@@ -126,8 +151,10 @@
       </defs>
       <text x={phone ? 15 : 30} y="20" class="tag strong">request id = {t(`the request's name; ${releaseId} in this example`, `请求的名字；本例叫 ${releaseId}`)}</text>
       <text x={phone ? 15 : 30} y="48" class="tag">{t('Each row is a record under A’s name. — means cleared.', '每一行都是以 A 的名字登记的一条记录；— 表示已清空。')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 70 : 16} />
 
       {#each releasePanels as panel, i}
+      <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.title}</text>
         <rect x={panel.x + 12} y={panel.y + (phone ? 40 : 62)} width={panel.w - 24} height={phone ? 38 : 48} rx="7" fill="white" stroke={panel.work === '—' ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={panel.work === '—' ? '4 3' : '0'} />
@@ -138,8 +165,9 @@
         <text x={panel.x + panel.w - 22} y={panel.y + (phone ? 108 : 151)} text-anchor="end" class="legend strong">{panel.waiting}</text>
         <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 146 : 204)} text-anchor="middle" class="legend strong">{panel.status}</text>
         {#if i < releasePanels.length - 1}
-          <line x1={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 7} y1={phone ? panel.y + panel.h + 5 : panel.y + 115} x2={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 33} y2={phone ? panel.y + panel.h + 20 : panel.y + 115} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#release-arrow)" />
+          <line x1={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 7} y1={phone ? panel.y + panel.h + 5 : panel.y + 115} x2={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 33} y2={phone ? panel.y + panel.h + 20 : panel.y + 115} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#release-arrow)" opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms" />
         {/if}
+      </g>
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Normal completion only; memory cleanup is not drawn.', '只讲正常做完；不画显存清理。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: what changes if A is cancelled?', '下一步：如果 A 没做完就被取消，会怎样？')}</text>
@@ -154,8 +182,10 @@
       <text x={phone ? 5 : 20} y="48" class="pt">·</text>
       <text x={phone ? 15 : 30} y="48" class="tag">{t('Blue border = record remains.', '蓝框 = 记录还在。')}</text>
       <text x={phone ? 15 : 30} y="70" class="tag">{t('— = no record now: not created yet, or cleared.', '— = 现在没记录：还没建立，或已经清掉。')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 78 : 16} />
 
       {#each abortPanels as panel, i}
+      <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.title}</text>
         <rect x={panel.x + 12} y={panel.y + (phone ? 38 : 55)} width={panel.w - 24} height={phone ? 34 : 42} rx="7" fill="white" stroke={panel.work === '—' ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={panel.work === '—' ? '4 3' : '0'} />
@@ -170,8 +200,9 @@
         <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 174 : 242)} text-anchor="middle" class="tag">{panel.note}</text>
         <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 202 : 282)} text-anchor="middle" class="legend strong">{panel.status}</text>
         {#if i < abortPanels.length - 1}
-          <line x1={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 7} y1={phone ? panel.y + panel.h + 5 : panel.y + 155} x2={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 33} y2={phone ? panel.y + panel.h + 25 : panel.y + 155} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#abort-arrow)" />
+          <line x1={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 7} y1={phone ? panel.y + panel.h + 5 : panel.y + 155} x2={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 33} y2={phone ? panel.y + panel.h + 25 : panel.y + 155} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#abort-arrow)" opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms" />
         {/if}
+      </g>
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Work and abort markers only; GPU cleanup is not drawn.', '只画工作记录和取消标记，不画显存清理。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when may the bound copy start computing?', '下一章：绑定后，下游什么时候才能开始算？')}</text>
