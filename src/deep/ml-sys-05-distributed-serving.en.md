@@ -209,7 +209,7 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`; `launch
 ### On the stage
 
 - The blue input path starts with Step 5's `stream:true` request. Node 0 turns text into token IDs, then local ZMQ carries them to rank 0's scheduler. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
-- `Leader` names rank 0's scheduler role, not a ninth worker. The cross-rank handoff reaches node 0's workers r0–r3 and node 1's workers r4–r7. The workers exchange tensors as they compute, as Chapter 4 Steps 4 and 6 showed.
+- The TP group box is drawn open: one row of four workers per node, r0–r3 on node 0 and r4–r7 on node 1. `Leader` names rank 0's scheduler role, not a ninth worker; that box sits on node 0, before the group. The cross-rank handoff carries work from the leader to node 1's workers over torch distributed, and the workers exchange tensors as they compute, as Chapter 4 Steps 4 and 6 showed.
 - The orange output path carries new token IDs back through rank 0. Local ZMQ feeds node 0's response path, which turns token IDs into text and sends SSE deltas to the client.
 - The two rows show the same nodes and workers at input and output time. The figure omits serialization, socket buffering, cancellation and error paths.
 

@@ -367,18 +367,38 @@
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="440" y1="136" x2="458" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <rect x="465" y="96" width="235" height="116" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="582" y="122" text-anchor="middle" class="small strong">TP GROUP · 8</text>
-            <text x="582" y="149" text-anchor="middle" class="small">NODE 0 · workers r0…r3</text>
-            <text x="582" y="174" text-anchor="middle" class="small">NODE 1 · workers r4…r7</text>
-            <text x="582" y="198" text-anchor="middle" class="small">{t('Ch. 4 tensor exchange', '第 4 章：交换张量')}</text>
+            <text x="582" y="111" text-anchor="middle" class="small strong">TP GROUP · 8</text>
+            <text x="473" y="136" class="tiny">N0</text>
+            {#each [0, 1, 2, 3] as r, i}
+              <rect x={497 + i * 48} y="122" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={519 + i * 48} y="139" text-anchor="middle" class="tiny">r{r}</text>
+            {/each}
+            <line x1="505" y1="150" x2="505" y2="164" stroke="var(--accent)" stroke-width="2" marker-end="url(#serve-arrow-blue)" />
+            <text x="515" y="161" class="tiny">torch distributed</text>
+            <text x="473" y="186" class="tiny">N1</text>
+            {#each [4, 5, 6, 7] as r, i}
+              <rect x={497 + i * 48} y="172" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={519 + i * 48} y="189" text-anchor="middle" class="tiny">r{r}</text>
+            {/each}
+            <text x="582" y="207" text-anchor="middle" class="tiny">{t('workers exchange tensors · Ch. 4', '计算中交换张量 · 第 4 章')}</text>
           </g>
           <text x="20" y="238" class="small strong">{t('RESPONSE · SSE deltas', '回答 · SSE delta')}</text>
           <text x="452" y="238" text-anchor="middle" class="small">{t('new token', '新 token')}</text>
           <text x="282" y="238" text-anchor="middle" class="small">local ZMQ</text>
           <g opacity={phase >= 4 ? 1 : 0}>
             <rect x="465" y="247" width="235" height="105" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="582" y="281" text-anchor="middle" class="small strong">TP GROUP · 8</text>
-            <text x="582" y="317" text-anchor="middle" class="small">{t('new token IDs', '新 token')}</text>
+            <text x="582" y="262" text-anchor="middle" class="small strong">TP GROUP · 8</text>
+            <text x="473" y="286" class="tiny">N0</text>
+            {#each [0, 1, 2, 3] as r, i}
+              <rect x={497 + i * 48} y="272" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={519 + i * 48} y="289" text-anchor="middle" class="tiny">r{r}</text>
+            {/each}
+            <text x="473" y="320" class="tiny">N1</text>
+            {#each [4, 5, 6, 7] as r, i}
+              <rect x={497 + i * 48} y="306" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={519 + i * 48} y="323" text-anchor="middle" class="tiny">r{r}</text>
+            {/each}
+            <text x="582" y="345" text-anchor="middle" class="tiny">{t('8 workers send new token IDs', '8 个 worker 送出新 token ID')}</text>
             <line x1="465" y1="292" x2="447" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
             <rect x="295" y="247" width="145" height="105" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="367" y="281" text-anchor="middle" class="small strong">RANK 0 · LEADER</text>
@@ -415,10 +435,20 @@
             <line x1="150" y1="395" x2="150" y2="425" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <text x="165" y="417" class="small">{t('cross-rank handoff', '跨 rank 交接')}</text>
             <rect x="35" y="435" width="230" height="125" rx="11" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="462" text-anchor="middle" class="small strong">TP GROUP · 8</text>
-            <text x="150" y="490" text-anchor="middle" class="small">NODE 0 · r0…r3</text>
-            <text x="150" y="517" text-anchor="middle" class="small">NODE 1 · r4…r7</text>
-            <text x="150" y="545" text-anchor="middle" class="small">{t('Ch. 4 tensor exchange', '第 4 章：交换张量')}</text>
+            <text x="150" y="451" text-anchor="middle" class="small strong">TP GROUP · 8</text>
+            <text x="43" y="474" class="tiny">N0</text>
+            {#each [0, 1, 2, 3] as r, i}
+              <rect x={62 + i * 48} y="460" width="44" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={84 + i * 48} y="475" text-anchor="middle" class="tiny">r{r}</text>
+            {/each}
+            <line x1="70" y1="486" x2="70" y2="500" stroke="var(--accent)" stroke-width="2" marker-end="url(#serve-arrow-blue)" />
+            <text x="80" y="497" class="tiny">torch distributed</text>
+            <text x="43" y="522" class="tiny">N1</text>
+            {#each [4, 5, 6, 7] as r, i}
+              <rect x={62 + i * 48} y="508" width="44" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={84 + i * 48} y="523" text-anchor="middle" class="tiny">r{r}</text>
+            {/each}
+            <text x="150" y="547" text-anchor="middle" class="tiny">{t('tensor exchange · Ch. 4', '交换张量 · 第 4 章')}</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0}>
             <line x1="150" y1="560" x2="150" y2="590" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
@@ -503,6 +533,7 @@
   .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
   .label { font-size: 13px; fill: var(--fg); }
   .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 11px; fill: var(--fg); }
   .section { font-family: var(--mono); font-size: 16px; font-weight: 700; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 14px; fill: var(--fg); }
   .strong { font-weight: 650; }
@@ -512,6 +543,7 @@
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
+    .tiny { font-size: 10px; }
     .timestamp { font-size: 12px; }
     .section { font-size: 14px; }
     .code { font-size: 12px; }
