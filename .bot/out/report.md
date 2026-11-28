@@ -3971,3 +3971,48 @@ npx astro dev stop
 - **评分卡**（自评，文本冷读；本轮只加动画，文字内容分不动）：四步机制 R6 自评 2/2 ×4（每相形成一组机制对象、累加不回退、循环可重看）。R1 复述：s1「五个 stage 的预算合占一张卡的 94%，6% 未分」；s2「7 个 stage 装进 6 个进程，两个共用一个」；s3「4 个进程上 GPU 0，2 个只用 CPU，合起来 6 个」；s4「一次请求在 6 个进程间交接 11 次，2 次留在共用进程内」。易读 12/12 ×4（无新词；`loops` 为全站通用标记）。原十二项 24/24 ×4（自评）。冷读洞 0（无新文字）。
 - **环境**：本目录 node_modules 又是指向协调 checkout 的符号链接，照旧只删本目录符号链接并本地 `npm install`（lockfile 无 diff），未进入或修改协调 checkout。探针走 scripts/lib/browser.mjs 自开自关（端口 9462）。
 - **遗留**：Omni-05 的关闭由协调固定复审决定，不提前核销。本 lane Omni 书下一个最老无 queued 修复的开放 P0：Omni-07（03/1–3 静态 binding／abort：写入、记录清理和双副本 abort 仍须播放）；其余 P0 为 Omni-03／08／12／13／14／16 与 Omni-02 的剩余章小字。
+
+---
+
+# lane d 本轮报告 · Voxt 18 `snippets-and-triggers` 新章轮（beyond 第 2 章，6 步）
+
+日期：2026-11-28。
+
+## 单元
+
+direction.md 在派的 Voxt-05 修复 `1ecc458` 与 Voxt-03～10 全部 queued 未返工；review.md 本书开放项均有已推修复在队（含 Voxt 08 报告措辞修正，现文已分两笔提交），不重写。plan-voxt `beyond` 部分按序：第 17 章 `2127ef8` 已完成并 queued，本轮写第 18 章 `snippets-and-triggers` 全章 6 步并置 `ready: true`，回答第 17 章末步问题「说一句暗号，怎样打出存好的一整段？」。教程提交 `fd4cf4d`（rebase 后 `74ce879`），已推 origin/tutorials。
+
+## 六步
+
+相位脚手架沿用第 17 章先例（PHASE_COUNTS [5,5,5,5,6,5]、900 ms 相位、2.2 s 间歇循环、LoopProgress、`data-animation-*`、motion-focus 红框逐相指路）：
+
+- Step 1（5 相）：问题（同一地址反复打）→ 存一次（暗号 `my email address` → `ruiling@example.com`，Resources → Snippets）→ 两扇门（单独说／混在句子里）→ 本章六步地图 → 首问「怎样算说出了这个暗号」。
+- Step 2（5 相）：口述 `My email address.` → 检查（一个句子、正好是暗号）→ 交付（原样、去首尾空白）→ 变灰打叉的整理框（模型不用跑，它会改写地址，第 6 章）→ 历史留原话（第 9 章）。
+- Step 3（5 相）：`My linked in.` → 规则（只留字母和数字、转小写，两边都成 `mylinkedin`）→ 相等命中 → 繁简折叠（資料 → 资料）→ 最长优先、从左到右。
+- Step 4（5 相）：边界一拉丁整词（`my emailed` ✗）→ 边界二中文任意位置（`地址` 会在 `收货地址` 走火）→ 所以中文暗号 ≥ 3 字（`我的邮箱` ✓）→ 边界三不跨句（`my. Email me` ✗；。！？／换行／`. ! ?` 加空格）→ 小结带。
+- Step 5（6 相）：`send it to my email address please` → 到模型之前包 `⟦ ⟧` 加保持原样规则 → 模型围着记号整理 → 整理后替换成地址 → 模型自己写的暗号保留不替换（你说 `my mail` 的情形）→ 三条相接规则（去首尾空格、`Best,`+`.`→`Best.`、挨着中文加空格）。
+- Step 6（5 相）：片段页（搜索／排序／添加，保存检查 ≤80／≤10,000、不重复）→ 导入 JSON（≤3 MB、≤1,000 条、trigger/keyword/name 与 text/expansion/content/snippet 字段、跳过计数）→ 合并（已有暗号更新文字，结果显示 2 s／3 s）→ 两行（历史重试也应用、目前只用于 Transcribe）→ 收尾问题「第 17 章的每个答案被下一个盖住时会留住吗？」（第 19 章，仍 ready:false，与 17→18 同型接缝，留协调裁定）。
+
+## 事实来源
+
+pin `sglang-omni origin/main@7ac7e3f22bb73ad3e50e9cbe4e6ae343d9c463d6`（fetch 仍被沙箱拒绝，这是本地 checkout 当前 origin/main；第 17 章 pin 的 `96e99a8c` 是它的祖先）。行号逐条对该 ref 核对：snippet.go:33-35/42-44/48-53/79-97/99-112/115-121/124-141/144-155/158-226/229-252/254-297/299-369/335-337/338-340/371-379/383-397/399-413/423/428-433、run.go:302-312、snippets.go:14-28/31-44/46-60、import.go:11-51/64-80、snippets_import.go:99-100、snippets_page.go:3-6、templates/en/snippets.txt、CHANGELOG.md:44。测试用例片段（`my email address → ruiling@example.com`、`我的邮箱 → zhao@example.com`）取自代码自己的 snippets_test.go:12-15 与 snippets_place_test.go:14-16；`My linked in.` 变体与开会句子在 MDX 标为构造。新数字全部进 `src/voxt/numbers.ts`（80／10,000／3／3 MB／1,000／2 s／3 s），组件从它推导。
+
+## 门
+
+dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），收尾已 `astro dev stop`。`npm run build` 67 页 rc=0；`BOOK=voxt ONLY=18` transcript 静默（无 CLIPPED／OVERLAP／RULE），连续三次重生成一致（PINNED-IDENTICAL）；readability 18 全 6 步 0 机械问题；`BOOK=voxt node scripts/deep-check.mjs 18` ok（6 节 == 6 步，双语）；zh-check 18 all clear；mobile 英 + `LANG=zh` 中 360/390/430 均 no layout breaks；`git diff --check` 干净。zh-check 把 BASE 位置参数误当输出目录在仓库根留下 `http:/…home-zh.png`，已删，属采集产物不入库。
+
+## 机制矩阵
+
+`.bot/out/voxt18-audit.mjs`（沿用第 17 章探针）：6 步 × {英桌面、中桌面、中 390 px} × direct ＋中桌面 × 前步 ArrowRight 入口，每组合采 2000 ms 与 6200 ms 两个机制状态，共 **46 状态、0 失败**：counter 与 `data-animation-step/final-phase` 身份全对、相位 2000 ms ≥1 且 6200 ms 到 final、无重叠、无 SVG 出界；桌面 1440×900 逐可见 SVG 文字实测最低 **10.851 CSS px**。report.json 与 5 张代表图随教程提交入库（`.bot/out/voxt18-audit/`）；模型无图像输入，未肉眼读图，PNG 主人可直接看。
+
+## 评分卡（自评，文本冷读）
+
+易读 12/12 ×6（R1 复述：s1「重复打的文字存一次，说暗号就打出来」；s2「只说暗号就不用模型，地址原样落下」；s3「大小写空格标点都不计较，繁简算同一个字」；s4「拉丁要整词、中文哪里都行所以至少三个字、不跨句」；s5「暗号带记号过模型，回来才换成存好的文字；模型自己写的不换」；s6「片段页能搜能排能导入，重试也会替换」）。原十二项 24/24 ×6（自评：#1 动机为反复打的地址；#3 数字有出处；#6 单独说原样 vs 混句经模型两扇门同屏；#7 末步问题接第 19 章；#10 逐条 pinned 行号）。机制 R6 自评 2/2 ×6（每相形成一组机制对象、累加不回退、红框即新增对象）。冷读洞 0（⟦ ⟧ 首现即注「记号」；CJK 在台上写中文 ≥ 3 字；`wordRune` 不上台，台上说「完整的词」）。
+
+## 环境
+
+本目录 node_modules 是指向协调 checkout 的符号链接，照旧只删本目录符号链接并本地 `npm install`（lockfile 无 diff），未进入或修改协调 checkout。探针与 mobile 走 scripts/lib/browser.mjs 自开自关。
+
+## 遗留
+
+本章 GO 与否由协调固定复审决定，不提前核销；Voxt-03～10 与第 17 章全部 queued 未返工。第 19–20 章已入 plan-voxt 与 chapters.ts（ready:false）；下一单元按序为第 19 章 `answer-cards-and-sessions`（回答本章末步问题）。收尾检查：dev server 已停，pgrep 无 PPID 1 的 headless Chrome 残留。
