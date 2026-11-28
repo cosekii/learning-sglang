@@ -3956,3 +3956,18 @@ npx astro dev stop
 - **环境**：本目录 node_modules 又是指向协调 checkout 的符号链接（`.vite` 在链接目标里、EPERM），照旧只删本目录符号链接并本地 `npm install`（lockfile 无 diff），未进入或修改协调 checkout。探针走 scripts/lib/browser.mjs 自开自关；收尾 pgrep 余 1 个 headless Chrome（profile 在沙箱外 `T/cdp-oybnLv`，非本轮产物，`ps` 被沙箱拒绝无法核 PPID，未动）；本轮自产 5 个 cdp-* profile 已删，dev server 已停。
 - **开树状态**：本轮开始时工作树有上轮半途的 ML 14 新章草稿（`src/ml-sys/numbers.ts` 尾部 PROFILE_* 常量 + 未跟踪 `ProfileRlSystems.svelte`），已 `git stash` 保存为 `stash@{0}`「k2 wip: ML 14 ProfileRlSystems chapter draft」，未丢未提交；下一新章轮从 stash 继续。
 - **遗留**：ML-26 的关闭由协调固定复审决定，不提前核销。本书开放项：P1 余共享 ML-21／22（跨书，不动）；P2 候选 ML-27／31／32／36／38／56–59 等排在新步之后；ML-47（`fc56935`）、ML-63/64（`6fcb7d0`）queued。下一单元：按 SOUL 顺序为 ML 14 新章（stash 中的 ProfileRlSystems 草稿，对应多轮 RL profiling 文）或等 direction.md 新指示。
+
+## 2026-11-28 14:50 PST · lane k1 · Omni-05 修复轮（Omni 01 Steps 1–4 机制动画）
+
+- **单元**（direction.md 派的 Omni-21／31 均已完成并推；按 owner 规则取本书最老无 queued 修复的开放 P0）：Omni-05「P0 · 01/1–4 静态；配置格、进程、GPU 和 11 条交接仍须逐步形成」。Omni-11（Steps 2–3 动画已在 `b875a3d`／`8aeecc1` 推入等审）、Omni-68（`8a3cdd1` queued）与共享 ML-21／22 不动。提交 `b726657`，已推 origin/tutorials（rebase 过 k2 `160a5e0`）。
+- **改动**（2 文件，+129 −68）：沿用同书已 GO 的相位脚手架（`PHASE_COUNTS [4,4,4,4]`、1400 ms 相位 + 1800 ms 间歇循环、LoopProgress、`data-animation-step/phase/final-phase`、reduced-motion 直跳末相；Omni 06 `98a4d31` 等、Omni 07 `7b1c881` 等同型）。所有相位只做显隐，不重排、不改文案：
+  - Step 1（4 相）：复习行 + 配置框 + `gpu_memory_fraction` → 五行配置格 → 100 格卡 + `2+2+78+10+2=94%` → assigned／unassigned 图例。
+  - Step 2（4 相）：7 个 stage 名单 → 5 个单 stage 进程框 → talker_ar+code2wav 共用进程框 → 7 条连线 + `5+1=6` 汇总。
+  - Step 3（4 相）：GPU 0 与 CPU 两面板框 → 4 个 GPU 进程框 + `4 processes` → 2 个 CPU 进程框 + `2 processes` → `4+2=6` 汇总。
+  - Step 4（4 相）：7 个 stage 节点 → 虚线进程框（5 单 + 1 共用）→ 8 条主图交接箭头 → `8+3=11` 计数与跨进程／进程内图例。
+- **顺带修一处既有 EN 手机出界**：Step 3 脚注「One box is one process; the shared process still counts once.」在 360/390/430 px 出 SVG 3–4 px（`git stash` 对照确认改动前完全相同）；EN 手机短句替换，中文不动。
+- **门**（dev server 自起在 4326；4321 是他线服务，未动）：`npm run build` 66 页 rc=0；`BOOK=omni ONLY=1` transcript 静默（diff 仅四行 `loops` 与一处 CPU only 行序），重生成随提交入库；readability 1 全 4 步 0 机械问题；`BOOK=omni node scripts/deep-check.mjs 01` ok（4 节 == 4 步）；`BOOK=omni ONLY=1 zh-check` all clear；mobile 英 + `LANG=zh` 中 360/390/430 均 no layout breaks；`git diff --check` 干净。
+- **机制矩阵**（`.bot/out/omni05-steps1-4-audit.mjs`，report.json 与 42 张 PNG 在 `.bot/out/omni05-steps1-4-audit/`；模型无图像输入，未肉眼读图，PNG 主人可直接看）：4 步 × {英桌面、中桌面、中 390 px} × {direct `?step=N`、前步 `?step=N-1`→ArrowRight}（Step 1 无前步入口，只 direct）共 **21 状态、0 失败**：counter 全为 `0N / 04`、`data-animation-step/final` 身份全对，相位 0→3 可见文字逐相增加（如 Step 2 英桌面 5→27、Step 4 中 390 5→23），桌面最低 **14.806 CSS px**、中文 390 px **11.760**，文字重叠、SVG 出界、页面横溢均为 0。首轮 3 条 s1 previous 失败是探针对 Step 1 误用 `?step=0` 入口（无效参数落在 Step 1，ArrowRight 进到 Step 2），修探针后重跑全绿，非教程缺陷。
+- **评分卡**（自评，文本冷读；本轮只加动画，文字内容分不动）：四步机制 R6 自评 2/2 ×4（每相形成一组机制对象、累加不回退、循环可重看）。R1 复述：s1「五个 stage 的预算合占一张卡的 94%，6% 未分」；s2「7 个 stage 装进 6 个进程，两个共用一个」；s3「4 个进程上 GPU 0，2 个只用 CPU，合起来 6 个」；s4「一次请求在 6 个进程间交接 11 次，2 次留在共用进程内」。易读 12/12 ×4（无新词；`loops` 为全站通用标记）。原十二项 24/24 ×4（自评）。冷读洞 0（无新文字）。
+- **环境**：本目录 node_modules 又是指向协调 checkout 的符号链接，照旧只删本目录符号链接并本地 `npm install`（lockfile 无 diff），未进入或修改协调 checkout。探针走 scripts/lib/browser.mjs 自开自关（端口 9462）。
+- **遗留**：Omni-05 的关闭由协调固定复审决定，不提前核销。本 lane Omni 书下一个最老无 queued 修复的开放 P0：Omni-07（03/1–3 静态 binding／abort：写入、记录清理和双副本 abort 仍须播放）；其余 P0 为 Omni-03／08／12／13／14／16 与 Omni-02 的剩余章小字。
