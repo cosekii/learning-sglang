@@ -1,0 +1,176 @@
+[
+  {
+    "combo": "en-desktop",
+    "entry": "direct",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "phase": "0",
+      "rows": 0
+    },
+    "final": {
+      "step": "6",
+      "phase": "4",
+      "final": "4",
+      "counter": "07 / 07",
+      "caption": "This chapter's objects answer four questions. What is declared, who owns it, what runs it, where its bytes live.",
+      "revealedRows": 4,
+      "glosses": [
+        "declare · what a stage says it needs before it starts",
+        "ownership · who may consume it or hold it",
+        "execution · what runs on the GPU",
+        "residency · where the bytes are right now"
+      ],
+      "now": "now: 4 of 4 · residency: where bytes live",
+      "minFont": 14.806,
+      "outOfSvg": 0,
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "combo": "en-desktop",
+    "entry": "previous",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "phase": "0",
+      "rows": 0
+    },
+    "final": {
+      "step": "6",
+      "phase": "4",
+      "final": "4",
+      "counter": "07 / 07",
+      "caption": "This chapter's objects answer four questions. What is declared, who owns it, what runs it, where its bytes live.",
+      "revealedRows": 4,
+      "glosses": [
+        "declare · what a stage says it needs before it starts",
+        "ownership · who may consume it or hold it",
+        "execution · what runs on the GPU",
+        "residency · where the bytes are right now"
+      ],
+      "now": "now: 4 of 4 · residency: where bytes live",
+      "minFont": 14.806,
+      "outOfSvg": 0,
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "phase": "0",
+      "rows": 0
+    },
+    "final": {
+      "step": "6",
+      "phase": "4",
+      "final": "4",
+      "counter": "07 / 07",
+      "caption": "本章的对象都要回答四个问题。申报了什么、归谁持有、谁在执行、字节此刻在哪。",
+      "revealedRows": 4,
+      "glosses": [
+        "declare · 申报：启动前说清要多少",
+        "ownership · 归属：谁能领取、谁持有",
+        "execution · 执行：谁在 GPU 上跑",
+        "residency · 驻留：字节此刻在哪"
+      ],
+      "now": "now: 4 of 4 · residency：字节在哪",
+      "minFont": 14.806,
+      "outOfSvg": 0,
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "phase": "0",
+      "rows": 0
+    },
+    "final": {
+      "step": "6",
+      "phase": "4",
+      "final": "4",
+      "counter": "07 / 07",
+      "caption": "本章的对象都要回答四个问题。申报了什么、归谁持有、谁在执行、字节此刻在哪。",
+      "revealedRows": 4,
+      "glosses": [
+        "declare · 申报：启动前说清要多少",
+        "ownership · 归属：谁能领取、谁持有",
+        "execution · 执行：谁在 GPU 上跑",
+        "residency · 驻留：字节此刻在哪"
+      ],
+      "now": "now: 4 of 4 · residency：字节在哪",
+      "minFont": 14.806,
+      "outOfSvg": 0,
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "combo": "zh-390",
+    "entry": "direct",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "phase": "0",
+      "rows": 0
+    },
+    "final": {
+      "step": "6",
+      "phase": "4",
+      "final": "4",
+      "counter": "07 / 07",
+      "caption": "本章的对象都要回答四个问题。申报了什么、归谁持有、谁在执行、字节此刻在哪。",
+      "revealedRows": 4,
+      "glosses": [
+        "declare · 申报：启动前说清要多少",
+        "ownership · 归属：谁能领取、谁持有",
+        "execution · 执行：谁在 GPU 上跑",
+        "residency · 驻留：字节此刻在哪"
+      ],
+      "now": "now: 4 of 4 · residency：字节在哪",
+      "minFont": 11.76,
+      "outOfSvg": 0,
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "combo": "zh-390",
+    "entry": "previous",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "phase": "0",
+      "rows": 0
+    },
+    "final": {
+      "step": "6",
+      "phase": "4",
+      "final": "4",
+      "counter": "07 / 07",
+      "caption": "本章的对象都要回答四个问题。申报了什么、归谁持有、谁在执行、字节此刻在哪。",
+      "revealedRows": 4,
+      "glosses": [
+        "declare · 申报：启动前说清要多少",
+        "ownership · 归属：谁能领取、谁持有",
+        "execution · 执行：谁在 GPU 上跑",
+        "residency · 驻留：字节此刻在哪"
+      ],
+      "now": "now: 4 of 4 · residency：字节在哪",
+      "minFont": 11.76,
+      "outOfSvg": 0,
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  }
+]
