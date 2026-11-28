@@ -108,6 +108,7 @@ $$S_t=U(S_{t-1},x_t)$$
 - 蓝线是新旧请求相同的 5,514 个 token。橙色段是新 prompt 末尾前的重算范围，红色旧尾部副本越过了匹配位置，不能使用。
 - 5,514 是理想的续算位置，但这里没有 state 副本。最新可用副本在 4,536，所以引擎先恢复该点，再处理到 5,558。
 - 重算箭头先停在 M，显示 978 个位置，再走 44 个位置到 E。箭头按 P、M、E 三个地标移动，不把示意间距当成按 token 数计算的线性比例。
+- 副本打在哪些位置是这条链路的固定规则：深点约在 prompt 末尾前 1,024 个 token（`min(n_batch, 4 + n_ubatch)`；Ollama 令 `n_batch == n_ubatch == num_batch`），浅点在末尾前 4 个 token。位置与内容在哪里分叉无关；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 `message_delimiters`）上不生效，本步不展开。
 - 位置间距不按 token 数成比例。1,022 是图上位置相减的结果；原文日志写「约 1,020 个重算 token」，两者口径不同，本步不把约数改成精确等式。
 
 ### 公式与符号
@@ -130,13 +131,13 @@ $$978+44=1{,}022\ \text{个位置}\quad\Longrightarrow\quad C\approx1{,}020\ \te
 
 因此约 1,020 个重算 token 中只有 44 个属于新尾部，约 $1{,}020-44=976$ 个是已经走过的位置。llama.cpp 恢复时从后往前找 checkpoint，并拒绝 `cur.pos_max > pos_next` 的点；这就是旧尾部副本不能用的源码依据。
 
-原文对 `num_batch` 与回退距离的精确关系保留了两处未解释之处。本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。
+副本位置按同一个 prompt 末尾计算：深点 $5{,}558-1{,}024=4{,}534$，日志实际落在 $4{,}536$；浅点 $5{,}558-4=5{,}554$，越过匹配位置被否决。原文对 `num_batch` 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 `num_batch` 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。
 
 ### 接下来
 
 全注意力本来可以在 5,514 裁剪，recurrent state 却要到 4,536 恢复。下一步看 hybrid 模型怎样让两类 layer 对齐。
 
-来源：`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,385-458`；llama.cpp `7e4c0a96880dae4fc4268ad441f8a6446bd5460a` 的 `tools/server/server-context.cpp:3253-3288`。
+来源：`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458`；llama.cpp `7e4c0a96880dae4fc4268ad441f8a6446bd5460a` 的 `tools/server/server-context.cpp:3253-3288,3462-3481`。
 
 ## 第 5 步 · hybrid 请求对齐到同一个恢复点
 
@@ -182,6 +183,7 @@ $$R=5{,}558-4{,}536=1{,}022$$
 - 蓝色路径从更早前缀 $P$ 到共同前缀 $M$。$P=4{,}536$ 仍有 state；$M=5{,}514$ 的 `mamba_value` 已置为 `None`，所以画成红色虚线墓碑。
 - 旧 user 的叶节点仍可有 state，但它已经包含不同尾部，不能服务新请求。橙色新尾部 $E=5{,}558$ 必须计算。
 - token 匹配仍能沿树到 $M$，恢复候选却跳过 $M$、停回 $P$。因此重算覆盖 $P\rightarrow M\rightarrow E$，不是只算 $M\rightarrow E$。
+- 两种打点方式对照：llama.cpp 按位置打，点在离 prompt 末尾固定距离处，不看内容（第 4 步）；SGLang 的候选点按内容打，radix 树节点在请求开始分叉的位置形成——本例就是所有请求共享 system 的末尾。
 
 ### 公式与符号
 
@@ -215,4 +217,4 @@ $$R=5{,}558-4{,}536=1{,}022$$
 
 本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。下一章把状态分到多张卡，继续看卡与卡怎样交换张量。
 
-来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-709`。
+来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`。

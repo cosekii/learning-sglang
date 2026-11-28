@@ -108,6 +108,7 @@ Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:93-165`
 - The blue line marks 5,514 matching tokens. Orange marks recomputation to the new prompt end. The red old-tail checkpoint passes the match and cannot be used.
 - Position 5,514 would be the ideal resume point, but no state copy exists there. The newest usable copy is at 4,536, so processing resumes there and continues to 5,558.
 - The replay first stops at M with 978 positions, then covers 44 more positions to E. The arrow follows the P, M and E landmarks rather than treating their schematic gaps as a linear token scale.
+- Where copies sit is a fixed rule on this chain: the deep one about 1,024 tokens before the prompt end (`min(n_batch, 4 + n_ubatch)`; Ollama sets `n_batch == n_ubatch == num_batch`), the shallow one 4 tokens before it. Positions ignore where the content forks; the shallow copy carries the old tail and is rejected at restore. The article notes llama.cpp also has a message-boundary checkpoint path, but it is inactive on this chain (Ollama sends a flat prompt without `message_delimiters`), and this step does not expand it.
 - Distances are schematic. Subtracting positions gives 1,022, while the article's log says about 1,020 recomputed tokens. This step keeps the logged value approximate.
 
 ### Formula and symbols
@@ -130,13 +131,13 @@ $$978+44=1{,}022\ \text{positions}\quad\Longrightarrow\quad C\approx1{,}020\ \te
 
 Only 44 of the roughly 1,020 recomputed tokens belong to the new tail. About $1{,}020-44=976$ revisit earlier positions. During restore, llama.cpp searches checkpoints in reverse and rejects any with `cur.pos_max > pos_next`, which rules out the old-tail copy.
 
-The article documents two unresolved gaps in its exact `num_batch` reconstruction. This step uses only the log, position subtraction and the verified restore condition; it does not turn “about one batch” into a universal law.
+Copy positions are computed from the same prompt end: the deep one gives $5{,}558-1{,}024=4{,}534$, while the log lands at $4{,}536$; the shallow one sits at $5{,}558-4=5{,}554$ and is rejected for passing the match. The article documents two unresolved gaps in its exact `num_batch` reconstruction (checkpoints are created before decode, and the small-`num_batch` rows do not fit). This step uses only the log, position subtraction and the verified restore condition; it does not turn “about one batch” into a universal law.
 
 ### Next
 
 Full attention could truncate at 5,514, while recurrent state must restore at 4,536. The next step aligns both layer kinds in one hybrid model.
 
-Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,385-458`; llama.cpp `7e4c0a96880dae4fc4268ad441f8a6446bd5460a`, `tools/server/server-context.cpp:3253-3288`.
+Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458`; llama.cpp `7e4c0a96880dae4fc4268ad441f8a6446bd5460a`, `tools/server/server-context.cpp:3253-3288,3462-3481`.
 
 ## Step 5 · A hybrid request aligns on one resume point
 
@@ -182,6 +183,7 @@ Sources: SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598`, `python/sglang/srt/m
 - The blue path runs from earlier prefix $P$ to shared prefix $M$. State survives at $P=4{,}536$; at $M=5{,}514$, `mamba_value` is `None`, shown as a red dashed tombstone.
 - The old-user leaf can retain state, but that state includes a different tail and cannot serve the new request. The orange new tail ends at $E=5{,}558$ and must be computed.
 - Token matching still reaches $M$. Restore candidates skip $M$ and stop at $P$, so recomputation spans $P\rightarrow M\rightarrow E$, not only $M\rightarrow E$.
+- Two placement rules side by side: llama.cpp places points by position, at fixed distances from the prompt end, ignoring content (Step 4); SGLang's candidate points are placed by content — radix-tree nodes form where requests start to fork, here the end of the system prompt every request shares.
 
 ### Formula and symbols
 
@@ -215,4 +217,4 @@ There is another important boundary: `_split_node` sets `new_node.mamba_value = 
 
 The chapter's answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. The next chapter distributes state across GPUs and follows tensor exchange between them.
 
-Sources: SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598`, `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`; `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-709`.
+Sources: SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598`, `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`; `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`.
