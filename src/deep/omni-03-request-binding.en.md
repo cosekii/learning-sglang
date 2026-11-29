@@ -222,4 +222,58 @@ Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
 
 ### Next
 
+The next step opens a numbered session on fixed owners. It follows the reverse close and explains why an old opening number becomes stale.
+
+## Step 5 · A session closes owners and expires its old ticket
+
+> **In one sentence:** A session closes its fixed owners in reverse order and deletes its record after every owner confirms; a later opening makes the old ticket stale.
+
+### What the picture shows
+
+- A **session** lets a sequence of inputs use one fixed route. Its **owners** are the resolved stage copies that the route opens. This example uses `thinker:0`, `talker_ar:0` and `code2wav:0`, opened in that order.
+- `S#7` combines session name `S` with opening number 7. The opening number distinguishes this opening from a later session that reuses the name S.
+- Closing first drops queued outputs and clears pending inputs. It then closes owner 3, owner 2 and owner 1. The counter advances from 0 to 3 confirmed closes.
+- After all three confirmations, `sessions[S]` is empty and the reserved capacity is free. A later `S#8` opening reserves capacity again.
+- The old `S#7` ticket cannot append to `S#8`: 7 does not equal 8, so the reference is stale and rejected.
+- Blue marks an open owner or current ticket. A grey dashed card is closed. Orange marks the stale ticket.
+
+### Formula
+
+Let $O$ be the ordered owner tuple and $r=(id,k)$ a session identity with name $id$ and opening number $k$:
+
+$$O=(1,2,3),\qquad \operatorname{close}(O)=\operatorname{reverse}(O)=(3,2,1)$$
+
+$$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identity}=r$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $O$ | Fixed owners in opening order | The three owners on the stage |
+| $r$ | One session ticket | `S#7` or `S#8` on the stage |
+| $id$ | Session name | `S` |
+| $k$ | Opening number | 7 for the old opening, 8 for the replacement |
+
+### The numbers on the stage
+
+The three owners close in the order 3, 2, 1. The confirmed-close count is 0 before closing, then 1, 2 and 3. Only count 3 removes `sessions[S]` and frees this example's capacity.
+
+For $r=(S,7)$, the current identity is $(S,8)$. Since $(S,7)\ne(S,8)$, $\operatorname{valid}(r)$ is false and the old append is rejected.
+
+### Source behavior and failure boundaries
+
+`open_route` resolves the route once and records each owner before awaiting its open operation. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
+
+The coordinator deletes `sessions[S]` only when cleanup has no error. If an owner does not confirm, the unconfirmed owners become unavailable and their capacity stays reserved. `close_session` also reports incomplete cleanup. These failure states are why the stage shows `capacity = reserved` until every close succeeds.
+
+`get_session` rejects both an unknown identity and a mismatch with the current opening. Closing an unknown id is a no-op, but closing a mismatched old opening raises `stale session reference`. Output-consumer disconnect also starts session cleanup. Graph node sessions and their extra forwarding tasks are not drawn.
+
+### Sources
+
+Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
+
+- [Unknown and stale identity checks: `sglang_omni/pipeline/sessions.py:269-275,938-951`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L269-L275).
+- [Fixed owner resolution and upstream opening: `sglang_omni/pipeline/sessions.py:328-389`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L328-L389).
+- [Output fencing, reverse close, deletion and failure reservation: `sglang_omni/pipeline/sessions.py:955-1032`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L955-L1032).
+
+### Next
+
 The next chapter asks when a bound copy may start computing and when upstream must wait.

@@ -10,6 +10,9 @@
     REQUEST_BINDING_REQUEST_IDS,
     REQUEST_BINDING_ASSIGNMENTS,
     REQUEST_BINDING_TERMINAL_RESULTS,
+    REQUEST_BINDING_SESSION_ID,
+    REQUEST_BINDING_SESSION_OPEN_INDEX,
+    REQUEST_BINDING_SESSION_OWNERS,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -26,6 +29,9 @@
   }, {
     caption: 'partial_results holds the first of two terminal results. A second result merges the pair; abort clears the wait instead.',
     captionZh: 'partial_results 存第一份末端结果。第二份到齐就合并；取消则清空等待。',
+  }, {
+    caption: 'A session closes its fixed owners in reverse order. An old opening number cannot operate a later session with the same name.',
+    captionZh: 'session 按相反顺序关闭固定 owner。同名的新 session 不收旧开场编号。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -33,7 +39,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 3, 3, 5];
+  const PHASE_COUNTS = [4, 3, 3, 5, 7];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -60,9 +66,15 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 940 : step === 1 ? 720 : step === 2 ? 900 : 950) : (step === 0 ? 560 : step === 1 ? 450 : step === 2 ? 500 : 650));
+  const PHONE_HEIGHTS = [940, 720, 900, 950, 1000];
+  const DESKTOP_HEIGHTS = [560, 450, 500, 650, 590];
+  const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
+  const sessionId = REQUEST_BINDING_SESSION_ID;
+  const oldOpenIndex = REQUEST_BINDING_SESSION_OPEN_INDEX;
+  const newOpenIndex = oldOpenIndex + 1;
+  const closedOwnerCount = $derived(Math.max(0, Math.min(REQUEST_BINDING_SESSION_OWNERS.length, phase - 1)));
   const panels = $derived(REQUEST_BINDING_REQUEST_IDS.map((id, i) => phone
     ? { id, copy: REQUEST_BINDING_ASSIGNMENTS[i], x: 15, y: 85 + i * 175, w: 270, h: 160 }
     : { id, copy: REQUEST_BINDING_ASSIGNMENTS[i], x: 20 + i * 235, y: 85, w: 215, h: 260 }));
@@ -89,7 +101,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 2 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记，旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 2 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记，旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 3 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -212,7 +224,7 @@
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Work and abort markers only; GPU cleanup is not drawn.', '只画工作记录和取消标记，不画显存清理。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
-      {:else}
+      {:else if step === 3}
       <text x={phone ? 15 : 30} y="20" class="tag strong">partial_results = {t('terminal results waiting for the rest', '先到的末端结果在这里等其余结果')}</text>
       <rect x={phone ? 15 : 30} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 31 : 46} y={phone ? 47 : 43} class="tag">{t('result arrived', '结果到了')}</text>
@@ -256,6 +268,44 @@
         <text x={recordX + 12} y={recordY + 87} class="tag strong">{normal && phase >= 2 ? `merged = {${firstResult.key}: ${firstResult.value}, ${secondResult.key}: ${secondResult.value}}` : !normal && phase >= 4 ? t('late result ignored', '晚到结果不收') : !normal && phase >= 3 ? t('wait cleared', '等待记录清空') : 'merged = —'}</text>
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Two terminals · same first result', '两个末端 · 第一份相同') : t('Constructed terminals: audio and text. Both branches share the same first result.', '构造两个末端：audio 和 text；两条分支的第一份结果相同。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: how does a session close?', '下一步：session 怎样关闭？') : t('Next: how does a session close its owners and reject an old ticket?', '下一步：session 怎样关闭 owner，并拒绝旧票号？')}</text>
+      {:else}
+      <text x={phone ? 5 : 20} y="20" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="20" class="tag strong">owners = {t('fixed stage copies · open 1 → 2 → 3', '固定的 stage 副本 · 打开顺序 1 → 2 → 3')}</text>
+      <text x={phone ? 5 : 20} y="46" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="46" class="tag">{sessionId}#{oldOpenIndex} = {t('name + opening number · close in reverse', '名字 + 开场编号 · 倒序关闭')}</text>
+      <rect x={phone ? 15 : 30} y="62" width="10" height="10" rx="2" fill="var(--accent)" />
+      <text x={phone ? 31 : 46} y="71" class="tag">{t('open', '开着')}</text>
+      <rect x={phone ? 85 : 125} y="62" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+      <text x={phone ? 101 : 141} y="71" class="tag">{t('closed', '已关')}</text>
+      <rect x={phone ? 175 : 230} y="62" width="10" height="10" rx="2" fill="var(--gen)" />
+      <text x={phone ? 191 : 246} y="71" class="tag">{t('stale ticket', '旧票号')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 82 : 16} />
+
+      {#each REQUEST_BINDING_SESSION_OWNERS as owner, i}
+        {@const closed = (i === 2 && phase >= 2) || (i === 1 && phase >= 3) || (i === 0 && phase >= 4)}
+        {@const x = phone ? 15 : 20 + i * 235}
+        {@const y = phone ? 100 + i * 145 : 100}
+        <rect x={x} y={y} width={phone ? 270 : 215} height={phone ? 125 : 160} rx="10" fill="white" stroke={closed ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={closed ? '4 3' : '0'} />
+        <text x={x + 15} y={y + 26} class="rowlabel">owner {i + 1}</text>
+        <text x={x + 15} y={y + 54} class="mono strong">{owner}</text>
+        <text x={x + 15} y={y + (phone ? 88 : 105)} class="legend strong">{closed ? `close ${REQUEST_BINDING_SESSION_OWNERS.length - i} · done` : t('open', '开着')}</text>
+        <text x={x + 15} y={y + (phone ? 110 : 135)} class="tag">{closed ? t('close confirmed', '关闭已确认') : t('waiting for reverse close', '等倒序关闭')}</text>
+      {/each}
+
+      {@const statusY = phone ? 550 : 290}
+      <rect x={phone ? 15 : 20} y={statusY} width={phone ? 270 : 680} height={phone ? 240 : 170} rx="12" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 30 : 35} y={statusY + 28} class="rowlabel">CLOSE SESSION {sessionId}#{oldOpenIndex}</text>
+      <text x={phone ? 30 : 35} y={statusY + 60} class="legend strong">confirmed closes = {closedOwnerCount} / {REQUEST_BINDING_SESSION_OWNERS.length}</text>
+      <text x={phone ? 30 : 35} y={statusY + 94} class="tag">{phase >= 1 ? t('outputs dropped · pending inputs cleared', '排队输出丢弃 · 待处理输入清空') : t('outputs queued · pending inputs waiting', '输出在排队 · 输入待处理')}</text>
+      <text x={phone ? 30 : 35} y={statusY + 128} class="mono">sessions[{sessionId}] = {phase >= 5 ? `opening ${newOpenIndex}` : phase >= 4 ? '—' : `opening ${oldOpenIndex}`}</text>
+      <text x={phone ? 30 : 35} y={statusY + 158} class="tag strong">capacity = {phase >= 5 ? t(`reserved for ${sessionId}#${newOpenIndex}`, `为 ${sessionId}#${newOpenIndex} 保留`) : phase === 4 ? t('free', '已释放') : t('reserved', '仍保留')}</text>
+
+      {@const staleY = phone ? 820 : 480}
+      <rect x={phone ? 15 : 20} y={staleY} width={phone ? 270 : 680} height={phone ? 120 : 70} rx="10" fill="white" stroke={phase >= 6 ? 'var(--gen)' : phase >= 5 ? 'var(--accent)' : 'var(--line)'} />
+      <text x={phone ? 30 : 35} y={staleY + (phone ? 38 : 30)} class="legend strong">{phase >= 6 ? t(`old ticket ${sessionId}#${oldOpenIndex} · append`, `旧票号 ${sessionId}#${oldOpenIndex} · append`) : phase >= 5 ? t(`new ticket ${sessionId}#${newOpenIndex} · current`, `新票号 ${sessionId}#${newOpenIndex} · 当前开场`) : t(`name ${sessionId} may open again later`, `名字 ${sessionId} 之后可能再次开场`)}</text>
+      <text x={phone ? 30 : 35} y={staleY + (phone ? 78 : 55)} class="tag strong">{phase >= 6 ? `${oldOpenIndex} ≠ ${newOpenIndex} → stale · rejected` : phase >= 5 ? t('the new opening is current', '当前是这次新开场') : t('closing finished before reopening', '先关闭，再重新开场')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Unconfirmed owner → capacity stays reserved', 'owner 未确认 → 容量仍保留') : t('If an owner does not confirm, its capacity stays reserved.', '如果有 owner 没有确认关闭，它的容量仍然保留。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when may the bound copy start computing?', '下一章：绑定后，下游什么时候才能开始算？')}</text>
       {/if}
     </svg>

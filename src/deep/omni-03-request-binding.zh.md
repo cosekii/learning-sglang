@@ -222,4 +222,58 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 ### 接下来
 
+下一步打开有编号的 session，固定使用一组 owner，看它们怎样倒序关闭，以及旧开场编号为什么失效。
+
+## 第 5 步 · session 关闭 owner，旧票号失效
+
+> **一句话：** session 按相反顺序关闭固定 owner，全部确认后才删除记录；同名的新开场会让旧票号失效。
+
+### 图上是什么
+
+- **session** 让一串输入使用同一条固定路线。**owner** 是这条路线固定打开的 stage 副本。本例依次打开 `thinker:0`、`talker_ar:0` 和 `code2wav:0`。
+- `S#7` 由 session 名 `S` 和开场编号 7 组成。之后同名 S 再次开场时，编号用来区分新旧两次。
+- 关闭时先丢弃排队输出、清空待处理输入，再依次关闭 owner 3、owner 2、owner 1。确认关闭的计数从 0 增至 3。
+- 三次确认全部完成后，`sessions[S]` 清空，保留的容量释放。之后 `S#8` 开场，再次占用容量。
+- 旧票号 `S#7` 不能向 `S#8` 追加输入：7 不等于 8，旧引用已过期，因此被拒。
+- 蓝色表示开着的 owner 或当前票号。灰色虚线卡表示已关闭。橙色表示旧票号。
+
+### 公式
+
+令 $O$ 为按打开顺序排列的 owner 元组，$r=(id,k)$ 为由名字 $id$ 和开场编号 $k$ 组成的 session 身份：
+
+$$O=(1,2,3),\qquad \operatorname{close}(O)=\operatorname{reverse}(O)=(3,2,1)$$
+
+$$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identity}=r$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $O$ | 按打开顺序排列的固定 owner | 图上的三个 owner |
+| $r$ | 一张 session 票号 | 图上的 `S#7` 或 `S#8` |
+| $id$ | session 名 | `S` |
+| $k$ | 开场编号 | 旧开场为 7，新开场为 8 |
+
+### 代入图上的数
+
+三个 owner 按 3、2、1 的顺序关闭。确认关闭数从 0 开始，依次变成 1、2、3。只有到 3 时，`sessions[S]` 才删除，本例容量才释放。
+
+对旧票号 $r=(S,7)$，当前身份是 $(S,8)$。因为 $(S,7)\ne(S,8)$，所以 $\operatorname{valid}(r)$ 不成立，旧票号的 append 被拒。
+
+### 源码行为与失败边界
+
+`open_route` 只解析一次路线，并在等待每个 open 操作前先记录对应 owner。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
+
+只有清理没有错误时，协调器才删除 `sessions[S]`。如果某个 owner 没有确认，未确认的 owner 会标成不可用，容量继续保留。`close_session` 也会报告清理未完成。因此图上在全部关闭成功前一直显示 `capacity = reserved`。
+
+`get_session` 会拒绝未知身份和与当前开场不符的身份。关闭未知 id 会直接返回；用不符的旧开场关闭则报 `stale session reference`。输出消费者断开也会启动 session 清理。图节点 session 和额外的转发任务没有画出。
+
+### 出处
+
+以下来源位于 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`：
+
+- [未知和旧身份检查：`sglang_omni/pipeline/sessions.py:269-275,938-951`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L269-L275)。
+- [固定 owner 解析与顺序打开：`sglang_omni/pipeline/sessions.py:328-389`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L328-L389)。
+- [输出隔离、倒序关闭、删除及失败保留：`sglang_omni/pipeline/sessions.py:955-1032`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L955-L1032)。
+
+### 接下来
+
 下一章问绑定的副本什么时候可以开始算，上游什么时候必须等结果。

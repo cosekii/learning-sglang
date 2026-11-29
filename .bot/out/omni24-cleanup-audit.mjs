@@ -4,9 +4,9 @@ import { launch, sleep } from '/Users/shuohuang/code/hmz-work/ls-k1-1129-130001/
 
 const base = 'http://localhost:4361/learning-sglang/omni/ch/03-request-binding/';
 const outDir = '/Users/shuohuang/code/hmz-work/ls-k1-1129-130001/.bot/out/omni24-cleanup-audit';
-const STEPS = [4];
+const STEPS = [5];
 const FINALS = { 4: 4, 5: 6, 6: 5 };
-const TOTAL = 4;
+const TOTAL = 5;
 mkdirSync(outDir, { recursive: true });
 
 const STATE = `(() => {
@@ -99,7 +99,8 @@ writeFileSync(`${outDir}/report.json`, JSON.stringify(results, null, 2));
 let fail = 0;
 for (const r of results) {
   const f = r.final;
-  const required = r.step === 4 ? ['merged = {audio: A0, text: A1}', 'partial_results[A]=—'] : [];
+  const required = r.step === 4 ? ['merged = {audio: A0, text: A1}', 'partial_results[A]=—']
+    : r.step === 5 ? ['confirmed closes = 3 / 3', 'sessions[S] = opening 8', '7 ≠ 8 → stale · rejected'] : [];
   const mechanism = required.every((text) => f.stageText.includes(text)) && f.stageText !== r.early.stageText;
   const counter = `${String(r.step).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
   const pass = f.counter === counter && f.step === String(r.step - 1) && f.final === String(FINALS[r.step])

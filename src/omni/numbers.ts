@@ -160,6 +160,9 @@ export const REQUEST_BINDING_TERMINAL_RESULTS = [
   { key: 'audio', value: 'A0' },
   { key: 'text', value: 'A1' },
 ] as const;
+export const REQUEST_BINDING_SESSION_ID = 'S';
+export const REQUEST_BINDING_SESSION_OPEN_INDEX = 7;
+export const REQUEST_BINDING_SESSION_OWNERS = ['thinker:0', 'talker_ar:0', 'code2wav:0'] as const;
 
 // One image-only speech request; the image result arrives before preprocessing.
 export const READINESS_ONE_SHOT_INPUTS = ['image_encoder', 'preprocessing'] as const;
