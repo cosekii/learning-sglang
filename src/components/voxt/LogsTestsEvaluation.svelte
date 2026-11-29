@@ -51,20 +51,20 @@
     captionZh: '每站都有测试，样本覆盖识别，真机覆盖人的部分。剩下的仍是空白。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time: code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac. A last line lists the chapter\'s six steps.',
-    zh: '画面按顺序形成：第 15 章关于证据的问题，然后是本书从你按一下到保存文字的六站路线。三张标签卡逐个出现：代码测试，app 自己考自己；样本评测，固定录音打分；真机检查，人在真机上做。最后一行列出本章六步。',
+    en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s six steps.',
+    zh: '画面按顺序形成：第 15 章关于证据的问题，然后是本书从你按一下到保存文字的六站路线。三张标签卡逐个出现——代码测试，app 自己考自己；样本评测，固定录音打分；真机检查，人在真机上做——每出现一张，它的色点落到问题条上。最后一行列出本章六步。',
   }, {
-    en: 'The picture builds in order: test files counted by home, root package 258, session 53, meeting 36, then asr 16, omni 13, llm 10, compose 8 and everywhere else 121. The sum 515 test files appears, then three pinned examples: the nine-second split fixture, a fake helper crashing on cue, and a test watching that keys never reach the log.',
-    zh: '画面按顺序形成：按归属数出的测试文件，root 包 258、session 53、meeting 36，再是 asr 16、omni 13、llm 10、compose 8 和其余 121。出现合计 515 份测试，然后是三个钉住的例子：9 秒切分的测试夹具、一个按指令崩溃的假 helper，以及一个盯着钥匙不进日志的测试。',
+    en: 'The picture builds in order: test files counted by home, root package 258, session 53, meeting 36, then asr 16, omni 13, llm 10, compose 8 and everywhere else 121. The sum panel adds the rows up — the formula lands first, the result 515 test files follows — then three pinned examples: the nine-second split fixture, a fake helper crashing on cue, and a test watching that keys never reach the log.',
+    zh: '画面按顺序形成：按归属数出的测试文件，root 包 258、session 53、meeting 36，再是 asr 16、omni 13、llm 10、compose 8 和其余 121。合计面板把各行加起来——先落算式，再落结果 515 份测试——然后是三个钉住的例子：9 秒切分的测试夹具、一个按指令崩溃的假 helper，以及一个盯着钥匙不进日志的测试。',
   }, {
-    en: 'The picture builds in order: 29 short clip tiles and 2 long bars, the sum 29 plus 2 equals 31 fixed recordings with a note that the voices are synthetic. A score card shows the dictionary test, 7 of 10 terms with the dictionary against 4 of 10 without. Warnings follow: real dictation scores worse, the speaker 11 of 11 was the old scoring, and the cleanup evals no longer run.',
-    zh: '画面按顺序形成：29 个短录音格和 2 条长录音，出现算式 29 加 2 等于 31 段固定录音，并注明嗓音是合成的。一张记分卡展示词典测试：有词典 10 个词中 7 个，没有词典 4 个。随后是警示：真人听写分数更差，分人的 11/11 是旧口径，整理的评测不再跑了。',
+    en: 'The picture builds in order: 29 short clip tiles and 2 long bars, the sum 29 plus 2 equals 31 fixed recordings with a note that the voices are synthetic. A score card shows the dictionary test — 7 of 10 terms with the dictionary first, then 4 of 10 without lands under it, three fewer. Warnings follow: real dictation scores worse, the speaker 11 of 11 was the old scoring, and the cleanup evals no longer run.',
+    zh: '画面按顺序形成：29 个短录音格和 2 条长录音，出现算式 29 加 2 等于 31 段固定录音，并注明嗓音是合成的。一张记分卡展示词典测试——先有词典 10 个词中 7 个，随后没有词典 4 个落在下面，少 3 个。随后是警示：真人听写分数更差，分人的 11/11 是旧口径，整理的评测不再跑了。',
   }, {
-    en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear: real microphone, permission dialogs, the key listener, reading other apps. A line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
-    zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡出现：真麦克风、权限弹窗、按键监听、读别的 app。一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
+    en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear untried, then a green check lands on each in turn: real microphone, permission dialogs, the key listener, reading other apps. A line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
+    zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡先以未试的状态出现，随后绿勾依次落在每张上：真麦克风、权限弹窗、按键监听、读别的 app。一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
   }, {
-    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line struck through with the rule that keys never reach the log, and a diagnostics bundle with no words you said, its issue text cut to 5,000 runes.',
-    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条被划掉的授权行和钥匙不进日志的规则，以及一个不含你说的话的诊断包，issue 正文裁到 5,000 字。',
+    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, with the rule that keys never reach the log, and a diagnostics bundle with no words you said, its issue text cut to 5,000 runes.',
+    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙不进日志的规则，以及一个不含你说的话的诊断包，issue 正文裁到 5,000 字。',
   }, {
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, dark real-check tags land on you press, helper and you see text. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, the open parts stay on the map.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，深色真机标签落到你按一下、helper 和看到文字。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，空白留在图上。',
@@ -87,7 +87,7 @@
   const H = $derived((phone ? [700, 660, 640, 560, 700, 780] : [470, 460, 470, 430, 500, 530])[step]);
   const LP_PHONE = [664, 624, 604, 528, 664, 744];
 
-  const PHASE_COUNTS = [6, 5, 4, 4, 5, 6];
+  const PHASE_COUNTS = [6, 6, 5, 6, 6, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -110,17 +110,17 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 13, y: 60, w: 274, h: 60 }, { x: 13, y: 140, w: 274, h: 150 }, { x: 13, y: 326, w: 274, h: 86 }, { x: 13, y: 428, w: 274, h: 86 }, { x: 13, y: 530, w: 274, h: 86 }, { x: 13, y: 612, w: 274, h: 50 }],
-    [{ x: 13, y: 60, w: 274, h: 210 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
-    [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
-    [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 402, w: 274, h: 50 }, { x: 13, y: 470, w: 274, h: 50 }],
-    [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }],
+    [{ x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
+    [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
+    [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 402, w: 274, h: 50 }, { x: 13, y: 470, w: 274, h: 50 }],
+    [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
-    [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
-    [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 92 }, { x: 20, y: 390, w: 680, h: 46 }],
-    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 316, w: 680, h: 40 }, { x: 20, y: 366, w: 680, h: 32 }],
-    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 76 }],
+    [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
+    [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
+    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 316, w: 680, h: 40 }, { x: 20, y: 366, w: 680, h: 32 }],
+    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 76 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -181,6 +181,11 @@
         {:else}
           <text x={W / 2} y="88" text-anchor="middle" class="detail">{t('Ch. 15 Step 6 asks: which claims have tests or evaluation evidence?', '第 15 章第 6 步问：哪些结论有测试或评测证据？')}</text>
         {/if}
+        {#each kinds as kind, k}
+          {#if phase >= 2 + k}
+            <circle cx={phone ? 244 + k * 15 : 636 + k * 18} cy={phone ? 90 : 82} r="6" fill={kind.color} in:fade={{ duration: 250 }} />
+          {/if}
+        {/each}
         {#if phase >= 1}
           {#each route as station, i}
             {@const x = phone ? 13 + (i % 3) * 94 : 30 + i * 112}
@@ -233,18 +238,22 @@
             <rect x="13" y="406" width="274" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="430" class="label blue">{t('IN ALL', '合计')}</text>
             <text x="30" y="458" class="formula">{VOXT_TEST_ROOT_FILES}+{VOXT_TEST_SESSION_FILES}+{VOXT_TEST_MEETING_FILES}+{VOXT_TEST_ASR_FILES}+{VOXT_TEST_OMNI_FILES}+{VOXT_TEST_LLM_FILES}+{VOXT_TEST_COMPOSE_FILES}+{VOXT_TEST_OTHER_FILES}</text>
-            <text x="30" y="482" class="formula">= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
+            {#if phase >= 4}
+              <text x="30" y="482" class="formula" in:fade={{ duration: 250 }}>= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
+            {/if}
           {:else}
             <rect x="390" y="66" width="310" height="250" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="410" y="96" class="label blue">{t('IN ALL', '合计')}</text>
             <text x="410" y="140" class="formula">{VOXT_TEST_ROOT_FILES} + {VOXT_TEST_SESSION_FILES} + {VOXT_TEST_MEETING_FILES}</text>
             <text x="410" y="168" class="formula">+ {VOXT_TEST_ASR_FILES} + {VOXT_TEST_OMNI_FILES} + {VOXT_TEST_LLM_FILES} + {VOXT_TEST_COMPOSE_FILES} + {VOXT_TEST_OTHER_FILES}</text>
-            <text x="410" y="212" class="formula">= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
-            <text x="410" y="250" class="detail">{t('each pins one behavior', '每份钉住一个行为')}</text>
-            <text x="410" y="278" class="detail">{t('and runs again after each change', '每次改动后再跑')}</text>
+            {#if phase >= 4}
+              <text x="410" y="212" class="formula" in:fade={{ duration: 250 }}>= {VOXT_TEST_FILE_COUNT} {t('test files', '份测试')}</text>
+              <text x="410" y="250" class="detail" in:fade={{ duration: 250 }}>{t('each pins one behavior', '每份钉住一个行为')}</text>
+              <text x="410" y="278" class="detail" in:fade={{ duration: 250 }}>{t('and runs again after each change', '每次改动后再跑')}</text>
+            {/if}
           {/if}
         {/if}
-        {#if phase >= 4}
+        {#if phase >= 5}
           {#if phone}
             <text x="20" y="534" class="pt">·</text>
             <text x="30" y="534" class="detail">{t('Ch. 4 Step 4\'s 9 s split is one test\'s fixture', '第 4 章第 4 步的 9 秒切分是测试夹具')}</text>
@@ -288,13 +297,15 @@
           <text x={W / 2} y={phone ? 288 : 240} text-anchor="middle" class="formula">{VOXT_EVAL_SHORT_CLIPS} + {VOXT_EVAL_LONG_CLIPS} = {VOXT_EVAL_CLIP_COUNT} {t('fixed recordings · the same ones every run', '段固定录音 · 每次都重放这几段')}</text>
         {/if}
         {#if phase >= 2}
-          <rect x={phone ? 13 : 20} y={phone ? 352 : 284} width={phone ? 274 : 680} height={phone ? 120 : 92} rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+          <rect x={phone ? 13 : 20} y={phone ? 352 : 284} width={phone ? 274 : 680} height={phone ? 120 : 108} rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
           <text x={phone ? 30 : 40} y={phone ? 378 : 310} class="label blue">{t('ONE SCORE · THE DICTIONARY TEST (Ch. 8)', '一次打分 · 词典测试（第 8 章）')}</text>
-          <text x={phone ? 30 : 40} y={phone ? 408 : 340} class="formula">{VOXT_EVAL_DICT_TERMS} {t('terms dictated', '个术语')}</text>
-          <text x={phone ? 30 : 40} y={phone ? 434 : 364} class="formula">{t('with the dictionary', '有词典')} {VOXT_EVAL_DICT_WITH} / {VOXT_EVAL_DICT_TERMS} · {t('without', '没有')} {VOXT_EVAL_DICT_WITHOUT} / {VOXT_EVAL_DICT_TERMS}</text>
-          {#if phone}<text x="30" y="460" class="detail">{t('the right word lands more often', '对的词更容易落上')}</text>{/if}
+          <text x={phone ? 30 : 40} y={phone ? 408 : 338} class="formula">{VOXT_EVAL_DICT_TERMS} {t('terms dictated', '个术语')}</text>
+          <text x={phone ? 30 : 40} y={phone ? 434 : 360} class="formula">{t('with the dictionary', '有词典')} {VOXT_EVAL_DICT_WITH} / {VOXT_EVAL_DICT_TERMS}</text>
         {/if}
         {#if phase >= 3}
+          <text x={phone ? 30 : 40} y={phone ? 460 : 382} class="formula" in:fade={{ duration: 250 }}>{t('without', '没有')} {VOXT_EVAL_DICT_WITHOUT} / {VOXT_EVAL_DICT_TERMS} · {t('the dictionary lands', '有词典多落上')} +{VOXT_EVAL_DICT_WITH - VOXT_EVAL_DICT_WITHOUT} {t('more', '个')}</text>
+        {/if}
+        {#if phase >= 4}
           {#if phone}
             <text x="20" y="510" class="pt">·</text>
             <text x="30" y="510" class="detail">{t('the doc itself: real dictation scores worse', '文档自己写：真人听写分数更差')}</text>
@@ -325,13 +336,15 @@
           ] as item, i}
             {@const x = phone ? 13 : 20 + (i % 2) * 350}
             {@const y = phone ? 146 + i * 62 : 136 + Math.floor(i / 2) * 86}
-            <rect {x} {y} width={phone ? 274 : 330} height={phone ? 54 : 78} rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            {@const ticked = phase >= 2 + Math.floor(i / 2)}
+            <rect {x} {y} width={phone ? 274 : 330} height={phone ? 54 : 78} rx="10" fill="var(--bg)" stroke={ticked ? 'var(--gen)' : 'var(--fg)'} style="transition: stroke 0.3s" />
             <text x={x + 16} y={y + 24} class="label">{t(item.name, item.nameZh)}</text>
+            <text x={x + (phone ? 252 : 300)} y={y + 26} class="label" fill={ticked ? 'var(--gen)' : 'var(--muted)'}>{ticked ? '✓' : '□'}</text>
             <text x={x + 16} y={y + (phone ? 44 : 48)} class="detail">{t(item.note, item.noteZh)}</text>
             {#if !phone}<text x={x + 16} y={y + 66} class="detail">{t('automation cannot fake it', '自动化伪造不了')}</text>{/if}
           {/each}
         {/if}
-        {#if phase >= 2}
+        {#if phase >= 4}
           {#if phone}
             <text x="30" y="422" class="detail">{t('a fake helper crashes on cue (Step 2);', '假 helper 能按指令崩溃（第 2 步）；')}</text>
             <text x="30" y="442" class="detail">{t('a real key press exists only on a real Mac', '真的按键只存在于真 Mac 上')}</text>
@@ -339,7 +352,7 @@
             <text x="38" y="340" class="detail">{t('a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac', '假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上')}</text>
           {/if}
         {/if}
-        {#if phase >= 3}
+        {#if phase >= 5}
           {#if phone}
             <text x="30" y="490" class="detail">{t('mac-e2e.sh and mac-regress.sh run parts', 'mac-e2e.sh 和 mac-regress.sh')}</text>
             <text x="30" y="510" class="detail">{t('of the list — still on a real Mac', '跑清单的一部分 —— 仍在真 Mac 上')}</text>
@@ -373,17 +386,19 @@
           <text x={W / 2} y={phone ? 330 : 292} text-anchor="middle" class="detail">{t(`each capped at 5 MB · ${VOXT_LOG_KEEP_FILES} old ones kept`, `每个不超过 5 MB · 留 ${VOXT_LOG_KEEP_FILES} 个旧的`)}</text>
         {/if}
         {#if phase >= 3}
-          <rect x={phone ? 13 : 20} y={phone ? 368 : 312} width={phone ? 274 : 680} height={phone ? 120 : 66} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
-          <text x={phone ? 30 : 40} y={phone ? 394 : 338} class="mono" text-decoration="line-through">Authorization: Bearer sk-demo…1234</text>
-          {#if phone}
-            <text x="30" y="424" class="detail">{t('keys, tokens and passwords', '钥匙、令牌和密码')}</text>
-            <text x="30" y="444" class="detail">{t('never reach the diary', '永远进不了日记')}</text>
-            <text x="30" y="472" class="detail">{t('your words: off by default', '你说的话：默认不记')}</text>
-          {:else}
-            <text x="40" y="364" class="detail">{t('keys, tokens and passwords never reach the diary · your words: off by default', '钥匙、令牌和密码永远进不了日记 · 你说的话：默认不记')}</text>
-          {/if}
+          <rect x={phone ? 13 : 20} y={phone ? 368 : 312} width={phone ? 274 : 680} height={phone ? 120 : 66} rx="10" fill={phase >= 4 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
+          <text x={phone ? 30 : 40} y={phone ? 394 : 338} class="mono" text-decoration={phase >= 4 ? 'line-through' : undefined}>Authorization: Bearer sk-demo…1234</text>
         {/if}
         {#if phase >= 4}
+          {#if phone}
+            <text x="30" y="424" class="detail" in:fade={{ duration: 250 }}>{t('keys, tokens and passwords', '钥匙、令牌和密码')}</text>
+            <text x="30" y="444" class="detail" in:fade={{ duration: 250 }}>{t('never reach the diary', '永远进不了日记')}</text>
+            <text x="30" y="472" class="detail" in:fade={{ duration: 250 }}>{t('your words: off by default', '你说的话：默认不记')}</text>
+          {:else}
+            <text x="40" y="364" class="detail" in:fade={{ duration: 250 }}>{t('keys, tokens and passwords never reach the diary · your words: off by default', '钥匙、令牌和密码永远进不了日记 · 你说的话：默认不记')}</text>
+          {/if}
+        {/if}
+        {#if phase >= 5}
           <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 140 : 76} rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
           <text x={phone ? 30 : 40} y={phone ? 530 : 420} class="label blue">{t('REPORT A BUG → a diagnostics .zip', '报告问题 → 一个诊断 .zip')}</text>
           {#if phone}

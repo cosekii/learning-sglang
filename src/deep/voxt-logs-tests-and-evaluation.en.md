@@ -6,7 +6,7 @@
 
 - The question bar quotes Ch. 15 Step 6's closing question: which claims have tests or evaluation evidence?
 - The six-station route returns with the names from Ch. 1 Step 2: YOU PRESS → HELPER → SOUND → WORDS → TIDY WORDS → YOU SEE TEXT → SAVE TEXT.
-- Three tag cards appear one at a time, each with its colour and a one-line gloss: **CODE TEST** (blue) — the app checks itself and can re-run any time; **SAMPLE EVAL** (amber) — fixed recordings, scored, the same ones every run; **REAL CHECK** (dark) — a person on a real Mac, which cannot be faked.
+- Three tag cards appear one at a time, each with its colour and a one-line gloss: **CODE TEST** (blue) — the app checks itself and can re-run any time; **SAMPLE EVAL** (amber) — fixed recordings, scored, the same ones every run; **REAL CHECK** (dark) — a person on a real Mac, which cannot be faked. As each card appears, its coloured dot lands on the question bar.
 - The chapter map: tests (2), samples (3), a real Mac (4), the diary (5), the whole map (6).
 
 ### The map, in this book
@@ -26,7 +26,7 @@ The first kind: 515 test files, and what three of them pin down.
 ### On the stage
 
 - The left panel counts test files by home: root package 258, session 53, meeting 36, then asr 16, omni 13, llm 10, compose 8 and everywhere else 121.
-- The sum panel: 258 + 53 + 36 + 16 + 13 + 10 + 8 + 121 = 515 test files, each pinning one behavior and re-run after each change.
+- The sum panel adds the rows on stage: the formula 258 + 53 + 36 + 16 + 13 + 10 + 8 + 121 lands first, then the result = 515 test files, each pinning one behavior and re-run after each change.
 - Three pinned examples: the 9 s limit and 300 ms pause from Ch. 4 Step 4 are one test's fixture; a fake helper crashes and restarts on cue (Ch. 2); a test watches that keys never reach the log (Step 5).
 
 ### The counts, in the tree
@@ -48,7 +48,7 @@ The second kind: 31 fixed recordings, scored the same way every run.
 ### On the stage
 
 - 29 short clips (169 s in all) and 2 long ones (95 s and 104 s): 29 + 2 = 31 fixed recordings, the same ones every run. The voices are synthetic — a model reading lines, not a person.
-- One score as an example: the dictionary test (Ch. 8). Of 10 dictated terms, 7 land with the dictionary as context, 4 without.
+- One score as an example: the dictionary test (Ch. 8). Of 10 dictated terms, 7 land with the dictionary as context; the 4 without then lands under it — 3 fewer.
 - Three warnings: the eval doc itself says real dictation scores worse; the speaker 11 / 11 was the old scoring (Ch. 14 Step 6); the cleanup evaluations are a kept record and no longer run.
 
 ### The set, in the doc
@@ -82,7 +82,7 @@ The third kind: what only a person on a real Mac can check.
 ### On the stage
 
 - One person, one real Mac, about 80 minutes.
-- Four checklist cards: REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window) — automation cannot fake these.
+- Four checklist cards appear untried, then a green check lands on each in turn: REAL MICROPHONE (your voice, your room), PERMISSION DIALOGS (the Mac asks, you answer), THE KEY LISTENER (a real finger presses), READING OTHER APPS (the real front window) — automation cannot fake these.
 - Why a fake is not enough: Step 2's fake helper crashes on cue, but a real key press exists only on a real Mac.
 - `mac-e2e.sh` and `mac-regress.sh` run parts of the list — still on a real Mac.
 
@@ -105,7 +105,7 @@ Where the app writes down what it did — and what it never writes down.
 - Three diary lines arrive, newest first: a session saved, a slow helper answer, a session started (constructed; the format is the code's).
 - The newest 2,000 lines stay in memory; older ones roll off.
 - Three files — `voxtnew.log`, `.1`, `.2` — each capped at 5 MB, two old ones kept.
-- A struck-through Authorization line: keys, tokens and passwords never reach the diary; your words are off by default.
+- An Authorization line lands whole, and the strike then lands on it: keys, tokens and passwords never reach the diary; your words are off by default.
 - REPORT A BUG packs a diagnostics .zip: diagnostics.txt + settings + the logs, no words you said; the issue text is cut to 5,000 runes.
 
 ### The diary, in code
