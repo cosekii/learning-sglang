@@ -37,6 +37,7 @@
       { en: 'same weights after Ch. 7 Step 6’s complete update', zh: '第 7 章第 6 步完整更新后，两边权重相同' },
       { en: `gap = |${N.TIM_ROLLOUT_LOGPROB} − (${N.TIM_TRAINING_LOGPROB})| = ${N.TIM_LOGPROB_DIFF}`, zh: `差距 = |${N.TIM_ROLLOUT_LOGPROB} − (${N.TIM_TRAINING_LOGPROB})| = ${N.TIM_LOGPROB_DIFF}` },
       { en: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}` },
+      { en: 'exp(x) = e^x · turns a log value back into a probability', zh: 'exp(x) = e^x · 把对数还原成概率' },
       { en: 'Next: why can the two log probs differ?', zh: '下一步：两个 log prob 为什么不同？' },
     ],
     mobile: {
@@ -48,6 +49,7 @@
         { en: 'Same weights: Ch. 7 Step 6', zh: '同一权重：第 7 章第 6 步' },
         { en: `gap = ${N.TIM_LOGPROB_DIFF}`, zh: `差距 = ${N.TIM_LOGPROB_DIFF}` },
         { en: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}` },
+        { en: 'exp(x) = e^x · log value → probability', zh: 'exp(x) = e^x · 对数 → 概率' },
         { en: 'Next: why are they different?', zh: '下一步：为什么不同？' },
       ],
     },
@@ -98,7 +100,7 @@
     ],
     formulas: [
       { en: '--get-mismatch-metrics: reports metrics without changing the loss', zh: '--get-mismatch-metrics：只报指标，不改变 loss' },
-      { en: `0.000025 = 25 × the ${N.SLIME_LOGPROB_GATE} reference gate`, zh: `0.000025 = 参考门槛 ${N.SLIME_LOGPROB_GATE} 的 25 倍` },
+      { en: `constructed 0.000025 = 25 × slime’s GLM-5.2 EP8 regression limit ${N.SLIME_LOGPROB_GATE}`, zh: `构造差距 0.000025 = slime 的 GLM-5.2 EP8 回归上限 ${N.SLIME_LOGPROB_GATE} 的 25 倍` },
       { en: 'Next: two ways to handle the gap', zh: '下一步：两种处理差距的办法' },
     ],
     mobile: {
@@ -108,7 +110,8 @@
       legend: [{ tone: 'blue', en: 'rollout', zh: 'rollout' }, { tone: 'orange', en: 'training', zh: '训练' }, { tone: 'plain', en: 'metrics', zh: '指标' }],
       formulas: [
         { en: '--get-mismatch-metrics: measure only', zh: '--get-mismatch-metrics：只测量' },
-        { en: `0.000025 = 25 × ${N.SLIME_LOGPROB_GATE}`, zh: `0.000025 = ${N.SLIME_LOGPROB_GATE} 的 25 倍` },
+        { en: `GLM-5.2 EP8 regression limit: ${N.SLIME_LOGPROB_GATE}`, zh: `GLM-5.2 EP8 回归上限：${N.SLIME_LOGPROB_GATE}` },
+        { en: 'constructed gap 0.000025 = 25 × limit', zh: '构造差距 0.000025 = 上限的 25 倍' },
         { en: 'Next: two ways to handle it', zh: '下一步：两种处理办法' },
       ],
     },
@@ -176,7 +179,7 @@
     foot: 'Choice guide from slime; no local benchmark.', footZh: '选择建议来自 slime；非本机实测。',
     legend: [{ tone: 'blue', en: 'align', zh: '对齐' }, { tone: 'orange', en: 'correct', zh: '修正' }],
     nodes: [
-      { title: 'GOAL', titleZh: '目标', result: 'exact scores', resultZh: '分数一致', body: 'one goal at a time', bodyZh: '一次选一个目标', tone: 'plain', compact: true },
+      { title: 'GOAL', titleZh: '目标', result: 'exact scores', resultZh: '分数一致', body: 'exact → align · fast → correct', bodyZh: '一致 → 对齐 · 快速 → 修正', tone: 'plain', compact: true },
       { title: 'ALIGN ENGINES', titleZh: '对齐引擎', result: 'selected', resultZh: '选中', body: 'exact · slower kernels', bodyZh: '精确 · kernel 更慢', tone: 'blue', compact: true },
       { title: 'CORRECT UPDATE', titleZh: '修正更新', result: 'score gap remains', resultZh: '分数差仍在', body: 'fast kernels stay', bodyZh: '保留快速 kernel', tone: 'orange', compact: true },
       { title: 'NEXT · ROLLOUT', titleZh: '下一章 · ROLLOUT', result: '1 rollout pass / token', resultZh: '每 token 1 次 rollout 前向', body: 'Can a helper guess several?', bodyZh: 'helper 能一次猜几个吗？', tone: 'plain', compact: true },
@@ -257,15 +260,6 @@
       if (i === 2 && phase < 2) return 'log prob = ?';
       if (i === 3) return phase >= 3 ? `w = ${N.TIM_PROB_RATIO_TEXT}` : 'w = ?';
     }
-    if (step === 1 && i === 1) {
-      if (phase === 1) return '0.30000000000000004 + 0.3';
-      if (phase >= 2) return '= 0.6000000000000001';
-    }
-    if (step === 1 && i === 2) {
-      if (phase <= 2) return node.result;
-      if (phase === 3) return '0.1 + 0.5';
-      return t('= 0.6 (printed)', '= 0.6（打印）');
-    }
     if (step === 2 && i === 1 && phase < 1) return 'log prob = ?';
     if (step === 2 && i === 2) return phase < 2 ? 'abs diff = ?' : `abs diff = ${N.TIM_LOGPROB_DIFF}`;
     if (step === 3 && i === 0) return phase >= 1 ? 'batch 32: split 1' : 'batch 1: split 4';
@@ -280,16 +274,16 @@
   };
   const bodyFor = (i: number) => {
     const node = cur.nodes[i];
-    if (step === 1 && i === 1 && phase === 1) return t('left pair rounded', '左边两个先舍入');
-    if (step === 1 && i === 1 && phase >= 2) return t('then add 0.3', '再加上 0.3');
-    if (step === 1 && i === 2 && phase === 3) return t('right pair is 0.5', '右边两个是 0.5');
-    if (step === 1 && i === 2 && phase >= 4) return t('prints as 0.6', '打印为 0.6');
+    if (step === 1 && i === 1 && phase === 1) return t('left pair = 0.30000000000000004', '左边两个 = 0.30000000000000004');
+    if (step === 1 && i === 1 && phase >= 2) return t('prints 0.6000000000000001', '打印 0.6000000000000001');
+    if (step === 1 && i === 2 && phase === 3) return t('right pair = 0.5', '右边两个 = 0.5');
+    if (step === 1 && i === 2 && phase >= 4) return t('prints 0.6', '打印 0.6');
     if (step === 2 && i === 2) {
       if (phase < 2) return t('waiting for two scores', '等待两个分数');
       return 'train_rollout_logprob_abs_diff';
     }
-    if (step === 3 && i === 0 && phase >= 1) return t(`${N.TML_UNIQUE_DEFAULT} distinct answers / ${N.TML_COMPLETIONS}`, `${N.TML_COMPLETIONS} 条里 ${N.TML_UNIQUE_DEFAULT} 种答案`);
-    if (step === 3 && i === 1 && phase >= 2) return t(`${N.TML_UNIQUE_ALIGNED} distinct answer / ${N.TML_COMPLETIONS}`, `${N.TML_COMPLETIONS} 条里 ${N.TML_UNIQUE_ALIGNED} 种答案`);
+    if (step === 3 && i === 0 && phase >= 1) return t(`reported: ${N.TML_UNIQUE_DEFAULT} / ${N.TML_COMPLETIONS.toLocaleString('en-US')} answers`, `实测：${N.TML_COMPLETIONS.toLocaleString('en-US')} 条里 ${N.TML_UNIQUE_DEFAULT} 种`);
+    if (step === 3 && i === 1 && phase >= 2) return t(`reported: ${N.TML_UNIQUE_ALIGNED} / ${N.TML_COMPLETIONS.toLocaleString('en-US')} answers`, `实测：${N.TML_COMPLETIONS.toLocaleString('en-US')} 条里 ${N.TML_UNIQUE_ALIGNED} 种`);
     if (step === 5 && i === 2 && phase === 0) return t('fast kernels stay', '保留快速 kernel');
     return t(node.body, node.bodyZh);
   };
@@ -300,13 +294,7 @@
     if (i === 3) return phase >= 2 ? 1 : 0.45;
     return 1;
   };
-  const aria = $derived([
-    $lang === 'zh' ? cur.captionZh : cur.caption,
-    phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
-    ...cur.nodes.map((node, i) => `${t(node.title, node.titleZh)}: ${resultFor(i)}. ${bodyFor(i)}`),
-    ...formulas.map((line) => t(line.en, line.zh)),
-    phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh),
-  ].join(' '));
+
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>

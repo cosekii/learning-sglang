@@ -43,8 +43,8 @@ The next step isolates one reason for the gap: floating-point addition can chang
 ### On the stage
 
 - Both order cards start from the same three binary64 literals: 0.1, 0.2 and 0.3.
-- Order A first changes `(0.1 + 0.2) + 0.3` into `0.30000000000000004 + 0.3`, then prints `0.6000000000000001`.
-- Order B then changes `0.1 + (0.2 + 0.3)` into `0.1 + 0.5`, and finally prints `0.6`. “Printed” matters: binary64 does not store the mathematical decimal 0.6 exactly.
+- Order A keeps `(0.1 + 0.2) + 0.3` visible while its body first computes the left pair as `0.30000000000000004`, then prints `0.6000000000000001`.
+- Order B keeps `0.1 + (0.2 + 0.3)` visible while its body computes the right pair as `0.5`, then prints `0.6`. The operands remain on both settled cards. “Printed” matters: binary64 does not store the mathematical decimal 0.6 exactly.
 - The final lines connect the example to GPU kernels. A kernel is a GPU math routine that combines many numbers into one result, and matrix shape can change its addition order. Rollout decode and training prefill can therefore add in different orders.
 
 ### Formula and symbols
@@ -87,7 +87,7 @@ The next step calculates an absolute difference from one saved pair of scores.
 
 - The blue card carries Step 1's rollout log prob into a sample record. The orange card changes from `log prob = ?` to `−2.318442` after training recomputes it.
 - The metrics card changes from `abs diff = ?` to `abs diff = 0.000025`, labelled `train_rollout_logprob_abs_diff`.
-- The comparison line gives the value a scale: `0.000025 = 25 × 0.000001`. The `0.000001` reference gate is explained below, not presented as a universal threshold.
+- The comparison line names slime's GLM-5.2 EP8 regression limit: the constructed `0.000025` is 25 times its `0.000001` threshold. The line labels the gap as constructed and the threshold as that test's limit, not a universal gate.
 
 ### Formula and symbols
 
@@ -136,7 +136,7 @@ The next two steps handle the gap in different ways: align the engines, or corre
 
 - A split is a group of partial sums that are joined later. The default card starts with the constructed pair `batch 1: split 4`, then changes to `batch 32: split 1`. Small batches can need split additions for lack of parallel work; these exact counts are illustrations, not reported measurements.
 - The batch-invariant card keeps `every batch: split 4`. Fixed split 4 is one possible invariant implementation, not the definition or the only choice.
-- The default card then reports 80 distinct answers among 1,000 requests. The invariant card reports 1 distinct answer among the same requests. The final formula preserves the required experimental input: temperature 0.
+- The default card then adds `reported: 80 / 1,000 answers`; the invariant card adds `reported: 1 / 1,000 answers`. The `reported` label separates those measured outcomes from the constructed split values on the result lines. The final formula preserves the required experimental input: temperature 0.
 
 ### The reported completion experiment
 

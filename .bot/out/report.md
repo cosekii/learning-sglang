@@ -1,6 +1,22 @@
+# lane k2 追加报告 · ML Systems 11 复审五项修复
+
+日期：2026-11-29。承接 `16320d2` 的五条复审意见与两个可选 nit，未改其他章或其他书。
+
+- Step 2 的两张 ORDER 卡收尾保留完整操作数，body 分别显示 `prints 0.6000000000000001` 和 `prints 0.6`；中间相加仍逐相上演。
+- Step 3 在台上点名 slime 的 GLM-5.2 EP8 regression limit，并标明 `0.000025` 是构造差距；手机拆成门槛与比较两行，修复中文 390 px 出界。
+- Step 4 把构造 split 与 `reported`／「实测」答案结果分行标记；删除未使用的 `aria` derive；补 `exp(x)=e^x` 白话，并把 GOAL 卡装饰句换成 `exact → align · fast → correct` 规则。
+- 双语 MDX 增加规划覆盖矩阵：定义、float 顺序、abs diff、batch invariance、TIS、选择各自落步；K3／RS 标为 deep 代入、台上省略；`Awesome/rlhf/slime/fp8/readme.md` 的精度与量化不一致指向 Ch. 9 Step 8；TODO 曲线与 config 1–4 标为 omitted。
+- 旧报告中「`6fcb7d0` 有核验记录」已更正为：review.md 只登记 queued、尚未复审，不写已有 verdict。
+
+**给协调人复制的当前状态与分数：** ML 11 的来源闸门已解、roster 为 `ready:true`，作者 EVAL 为 GO、待协调固定复审；`.bot/memory/progress.md` 的「待补源」是旧状态。六步保持 R1–R5 **60/60**、机制 R6 **12/12**、易读 **72/72**、原十二项 **144/144**、新内容洞 **0**。独立 `explore` 对五项修复和覆盖矩阵终审 **GO**，没有新增开放项。
+
+硬门：`npm run build` **73 页**；transcript 两次一致，**1,539 词**，SHA-256 `83895e3b60d305e0ab7ac8c006d7d01fbcb9c34a3c12b1c3fc14d7c34d2885c9`，无 clipped／overlap／rule；英中 `ONLY=11` mobile 与中文 Steps 1–6 字号门全过；readability **0**、deep-check ok、zh-check all clear、source assertions 通过。`.bot/out/ml11-audit.mjs` 最终 **33 个机制状态、18 个 deep 状态、`failures=[]`**。未跑真实训练／GPU，未作图像或协调视觉 verdict。
+
+---
+
 # lane k2 本轮报告 · ML Systems 11 全章机制与来源收尾
 
-日期：2026-11-29。类型：续作与修旧。本轮开始 HEAD 与 `origin/tutorials` 均为 `fb476e9`，工作树干净。direction 指定的 ML-63／64 已由 queued `6fcb7d0` 实现并有核验记录，本轮不回改、不提前核销。开始位置还有已提交但未完成质量收尾的 ML 11（`4cfe6bd`、`fb476e9`），因此继续这个现有单元。范围只有本章组件、双语 deep、MDX、`src/ml-sys/numbers.ts`、生成 transcript 和 `.bot/out/` 证据；其他章、其他书、`.bot/memory/` 与第 1 本受保护英文原文均未改。
+日期：2026-11-29。类型：续作与修旧。本轮开始 HEAD 与 `origin/tutorials` 均为 `fb476e9`，工作树干净。direction 指定的 ML-63／64 在 `6fcb7d0` 有作者修复，review.md 只登记为 queued、尚未复审；本轮不回改、不提前核销，也不把它写成已有复审记录。开始位置还有已提交但未完成质量收尾的 ML 11（`4cfe6bd`、`fb476e9`），因此继续这个现有单元。范围只有本章组件、双语 deep、MDX、`src/ml-sys/numbers.ts`、生成 transcript 和 `.bot/out/` 证据；其他章、其他书、`.bot/memory/` 与第 1 本受保护英文原文均未改。
 
 ## 修复与评分
 
