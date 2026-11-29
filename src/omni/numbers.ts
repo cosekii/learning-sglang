@@ -432,6 +432,11 @@ export const OPT_SINGLE_FLIGHT_FOLLOWER_COUNT = OPT_REFERENCE_REQUEST_COUNT - OP
 export const OPT_SINGLE_FLIGHT_COLD_HIT_COUNT = 0;
 export const OPT_SINGLE_FLIGHT_GPU_TOTAL_MS = OPT_SINGLE_FLIGHT_LEADER_COUNT * OPT_REFERENCE_ENCODE_MS;
 
+// Bounded cache defaults from pinned sglang-omni reference_encoder.py:144-168 and speaker_cache.py:13.
+export const OPT_REF_CACHE_MAX_ITEMS = 256;
+export const OPT_REF_CACHE_MAX_MB = 64;
+export const OPT_SPEAKER_CACHE_MAX_MB = 512;
+
 // Qwen3-Omni audio-layer graph buckets and a constructed 300-token replay.
 export const OPT_AUDIO_TOKEN_BUCKETS = [128, 256, 512, 1024, 2048, 4096] as const;
 export const OPT_AUDIO_REAL_TOKENS = 300;
