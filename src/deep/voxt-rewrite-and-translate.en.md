@@ -28,7 +28,7 @@ Before any request can be sent, Voxt needs the text you pointed at. Step 2 shows
 - **Path 1 · Accessibility read**: the system lets apps share their text (the permission from Ch. 2), and the read returns the sentence.
 - The guard strip: a read of blanks or one placeholder counts as nothing — `""`, `"   "`, or `U+FFFC`, the marker editors put in a selection to stand for a picture.
 - The settle box: a selection made with ⌘A in the same motion as the shortcut can lag its reading, so a caret-only read waits out a settle — 600 ms, checking every 60 ms.
-- **Path 2 · copy with ⌘C**, in four beats: held shortcut keys lift first (up to 800 ms), the clipboard is snapshotted, ⌘C waits up to 300 ms for a change, the text is read and the snapshot is put back. The four beats light one at a time left to right: a passed beat turns green, the current one takes the blue border.
+- **Path 2 · copy with ⌘C**, in four beats: held shortcut keys lift first (up to 800 ms), the clipboard is snapshotted, ⌘C waits up to 300 ms for a change, the text is read and the snapshot is put back. The four beats light one at a time left to right: a passed beat turns green, the current one takes the blue border, and at the end all four are green. A clipboard line under them reports the value at each step: the old text `Dear Ann,`, the copied selection `i might be able to come friday…`, then the old text put back, with a check once the snapshot is restored.
 - Two lines: while the shortcut's keys stay down the helper skips ⌘C and Voxt reads again every 100 ms, the last time when the recording ends; a long selection's copy gets 1,500 ms.
 
 ### In code
@@ -84,7 +84,7 @@ The request is away. Step 5 brings the answer back — into the card first, then
 
 ### On the stage
 
-- The card with the streaming answer (constructed): `I can come Friday, at 3 pm.` — published at most every 40 ms, so the text grows word by word from `I` to the whole sentence.
+- The card with the answer (constructed): `I can come Friday, at 3 pm.` The step shows it arriving in pieces, word by word from `I` to the whole sentence, and the answer is complete before the INSERT panel appears. In the client, updates are published at most every 40 ms (`draftEvery`); the stage does not claim that cadence.
 - Two shapes: writing from scratch → a JSON answer `{title, content}`, a card with a title; a follow-up → plain text, as a conversation does.
 - A follow-up replays the earlier turns as the conversation: user → assistant → user.
 - **INSERT**: activate the original app first (the Ch. 7 checks), then paste the answer there.
@@ -104,7 +104,7 @@ Step 6 walks the same route with one word changed: the instruction is a language
 
 ### On the stage
 
-- Two entries: you speak → translate what you said (`明天见 → See you tomorrow.`); you select → the selection translates directly, no speech needed. The right entry's answer is replaced in place: no speech needed, then `See you tomorrow.`, then the answer looks like the source, then asking again firmly, then `See you tomorrow. ✓`.
+- Two entries: you speak → translate what you said (`明天见 → See you tomorrow.`); you select → the selection translates directly, no speech needed. On the right entry the stage shows the selected source `see you tomorrow`; the first answer is the same line, so it looks untranslated — the equality check rejects it (the answer and status turn red), the Strict retry asks again, and the answer becomes `明天见`. A failed retry keeps the first answer.
 - The rule: no language picked for this text — the answer comes back in your main language (`see you tomorrow → 明天见`).
 - **Looks untranslated? Three signs**: the answer is the source again; the whole source sits beside its translation; it is mostly in the wrong script. 〈指令〉tags around a real translation are ignored.
 - The retry: ask again, more firmly (Strict); the retry fails → keep the first answer.

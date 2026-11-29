@@ -31,8 +31,8 @@
     caption: 'One request carries the parts in a fixed order: selection, typed text, spoken instruction.',
     captionZh: '一个请求按固定顺序装三部分：选中文字、补打的字、指令。',
   }, {
-    caption: 'The answer streams into the card. Inserting activates the original app before pasting; a failure stays in the card.',
-    captionZh: '答案流进卡片。插入会先激活原来的 app 再粘贴；失败留在卡片里，可以重试。',
+    caption: 'The answer arrives in the card piece by piece. Inserting activates the original app before pasting; a failure stays in the card.',
+    captionZh: '答案一段一段落进卡片。插入会先激活原来的 app 再粘贴；失败留在卡片里，可以重试。',
   }, {
     caption: 'Translate walks the same route with a language as the instruction. An answer that looks untranslated is asked again, more firmly.',
     captionZh: '翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。',
@@ -41,8 +41,8 @@
     en: 'The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at.',
     zh: '画面按顺序形成：左侧面板回顾 Transcribe 路线，从声音到光标处的文字。右侧面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。下方一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，先说两条路都送进来、再说改写和翻译都用它，两个小牌分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。',
   }, {
-    en: 'The picture builds in order: an app window with a selected sentence. Path 1 appears, an Accessibility read that returns the sentence. A guard strip says blanks or one placeholder count as nothing. A settle box says a fresh command-A selection can lag, waited out with 600 milliseconds, checking every 60. Path 2 appears as four beats: held shortcut keys lift within 800 milliseconds, snapshot the clipboard, command-C with 300 milliseconds for a change, read it and put the snapshot back; the beats light one at a time in that order, a finished beat turning green and the current one blue. Two lines add Rewrite\'s retries while the keys stay down.',
-    zh: '画面按顺序形成：一个 app 窗口里有一句选中的话。第一条路出现：辅助功能读取，拿回这句话。一条守卫带说全空白或一个占位符等于没读到。一个等候框说刚按下的 command-A 选区可能还没出现，等 600 毫秒、每 60 毫秒看一次。第二条路出现，共四拍：按着的快捷键在 800 毫秒内松开、给剪贴板拍照、按 command-C 等 300 毫秒的变化、读出来并把照片放回去。四拍按顺序一拍一拍亮起，走过的一拍变绿，正在走的一拍是蓝色。最后两行补充改写时键还按着会怎样重读。',
+    en: 'The picture builds in order: an app window with a selected sentence. Path 1 appears, an Accessibility read that returns the sentence. A guard strip says blanks or one placeholder count as nothing. A settle box says a fresh command-A selection can lag, waited out with 600 milliseconds, checking every 60. Path 2 appears as four beats: held shortcut keys lift within 800 milliseconds, snapshot the clipboard, command-C with 300 milliseconds for a change, read it and put the snapshot back; the beats light one at a time in that order, a finished beat turning green and the current one blue, and a clipboard line reports the value the clipboard holds: the old text, then the copied selection, then the old text put back, with a check when the restore is done. Two lines add Rewrite\'s retries while the keys stay down.',
+    zh: '画面按顺序形成：一个 app 窗口里有一句选中的话。第一条路出现：辅助功能读取，拿回这句话。一条守卫带说全空白或一个占位符等于没读到。一个等候框说刚按下的 command-A 选区可能还没出现，等 600 毫秒、每 60 毫秒看一次。第二条路出现，共四拍：按着的快捷键在 800 毫秒内松开、给剪贴板拍照、按 command-C 等 300 毫秒的变化、读出来并把照片放回去。四拍按顺序一拍一拍亮起，走过的一拍变绿，正在走的一拍是蓝色；一条剪贴板行写出它当时装的值：先是最初那段文字，然后是被复制下来的选区，最后把最初那段放回去，恢复好了打勾。最后两行补充改写时键还按着会怎样重读。',
   }, {
     en: 'The picture builds in order: a pill for the Rewrite shortcut, a box saying the microphone starts, and a card panel. The selection lands in the card as a block, a typed line grows from add to add the time and a row of up to four picture slots appears, a send strip says the shortcut again or Enter sends and Esc closes without sending, and a failure strip says a failed send comes back with everything kept and Enter sends again.',
     zh: '画面按顺序形成：一个改写快捷键的牌子、一个写着麦克风启动的框和一个卡片面板。选中的文字落成卡片里的一个块，补打的那行字从 add 长成 add the time，出现一排最多四张图的格子，发送条说再按快捷键或回车发送、Esc 不发送就关闭，失败条说发送失败会带着错误回来、所有内容保留、回车再发。',
@@ -50,11 +50,11 @@
     en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the cases where typed text takes the source place and where the request is the speech alone, and two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
     zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出没有选区时补打的字顶上的情况和只有语音的情况，最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
   }, {
-    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm., published at most every 40 milliseconds. A panel splits the two answer shapes, a JSON object with a title when writing from scratch and plain text for a follow-up. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
-    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，最多每 40 毫秒发布一次。一个面板分开两种答案形态：从头写起时是带标题的 JSON 对象，追问时是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
+    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm. and is complete before the insert panel appears. A panel splits the two answer shapes, a JSON object with a title when writing from scratch and plain text for a follow-up. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
+    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，长完整之后才出现插入面板。一个面板分开两种答案形态：从头写起时是带标题的 JSON 对象，追问时是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
   }, {
-    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the answer is replaced in place: no speech needed, then See you tomorrow, then the answer = the source, then asking again firmly, then See you tomorrow with a check. A check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A retry strip says Voxt asks again more firmly and keeps the first answer when the retry fails. The closing question asks how one spoken trigger types a whole saved passage.',
-    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边那行答案原地替换：不需要说话，然后是 See you tomorrow，然后发现答案和原文一样，再更坚决地问一次，最后是打勾的 See you tomorrow。一个检查面板列出答案看着没译的三种迹象，并说指令标签不算数。一条重试带说 Voxt 会更坚决地再问一次、重试失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
+    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the selected source, see you tomorrow, comes back as the first answer, exactly the same line, so the equality check rejects it as untranslated; the Strict retry asks again and the answer becomes 明天见. A check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A retry strip says Voxt asks again more firmly and keeps the first answer when the retry fails. The closing question asks how one spoken trigger types a whole saved passage.',
+    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边入口先显示选中的原文 see you tomorrow，第一次答案一字不差还是这一句，于是相等检查判定没译、拒绝它；Strict 重试再问一次，答案变成 明天见。一个检查面板列出答案看着没译的三种迹象，并说指令标签不算数。一条重试带说 Voxt 会更坚决地再问一次、重试失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -74,7 +74,7 @@
   const H = $derived((phone ? [706, 886, 766, 746, 786, 806] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE = [592, 842, 722, 702, 742, 762];
 
-  const PHASE_COUNTS = [5, 8, 5, 5, 5, 5];
+  const PHASE_COUNTS = [5, 9, 5, 5, 5, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -97,18 +97,18 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 60, w: 270, h: 170 }, { x: 15, y: 246, w: 270, h: 170 }, { x: 15, y: 432, w: 270, h: 52 }, { x: 15, y: 500, w: 270, h: 88 }, { x: 15, y: 600, w: 270, h: 78 }],
-    [{ x: 15, y: 58, w: 270, h: 74 }, { x: 15, y: 148, w: 270, h: 120 }, { x: 15, y: 410, w: 270, h: 110 }, { x: 15, y: 284, w: 270, h: 110 }, { x: 15, y: 536, w: 270, h: 240 }, { x: 15, y: 792, w: 270, h: 44 }],
+    [{ x: 15, y: 58, w: 270, h: 74 }, { x: 15, y: 148, w: 270, h: 120 }, { x: 15, y: 410, w: 270, h: 110 }, { x: 15, y: 284, w: 270, h: 110 }, { x: 30, y: 576, w: 240, h: 40 }, { x: 30, y: 624, w: 240, h: 40 }, { x: 30, y: 672, w: 240, h: 40 }, { x: 30, y: 720, w: 240, h: 40 }, { x: 15, y: 800, w: 270, h: 44 }],
     [{ x: 15, y: 52, w: 270, h: 104 }, { x: 30, y: 192, w: 240, h: 64 }, { x: 30, y: 268, w: 240, h: 128 }, { x: 30, y: 408, w: 240, h: 88 }, { x: 15, y: 528, w: 270, h: 76 }],
     [{ x: 15, y: 52, w: 270, h: 204 }, { x: 15, y: 272, w: 270, h: 84 }, { x: 15, y: 392, w: 270, h: 64 }, { x: 15, y: 468, w: 270, h: 64 }, { x: 15, y: 548, w: 270, h: 64 }],
-    [{ x: 15, y: 52, w: 270, h: 150 }, { x: 15, y: 218, w: 270, h: 150 }, { x: 15, y: 384, w: 270, h: 90 }, { x: 15, y: 490, w: 270, h: 80 }, { x: 15, y: 588, w: 270, h: 64 }],
-    [{ x: 15, y: 52, w: 270, h: 180 }, { x: 15, y: 248, w: 270, h: 72 }, { x: 15, y: 336, w: 270, h: 160 }, { x: 15, y: 512, w: 270, h: 72 }, { x: 15, y: 610, w: 270, h: 110 }],
+    [{ x: 15, y: 52, w: 270, h: 150 }, { x: 15, y: 218, w: 270, h: 150 }, { x: 15, y: 384, w: 270, h: 90 }, { x: 15, y: 52, w: 270, h: 150 }, { x: 15, y: 490, w: 270, h: 80 }],
+    [{ x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 572, w: 270, h: 72 }],
   ] : [
     [{ x: 20, y: 70, w: 320, h: 200 }, { x: 380, y: 70, w: 320, h: 200 }, { x: 160, y: 306, w: 400, h: 52 }, { x: 130, y: 384, w: 460, h: 46 }, { x: 20, y: 456, w: 680, h: 62 }],
-    [{ x: 20, y: 70, w: 680, h: 86 }, { x: 20, y: 166, w: 330, h: 118 }, { x: 20, y: 294, w: 680, h: 70 }, { x: 370, y: 166, w: 330, h: 118 }, { x: 20, y: 374, w: 680, h: 112 }, { x: 20, y: 492, w: 680, h: 42 }],
+    [{ x: 20, y: 70, w: 680, h: 86 }, { x: 20, y: 166, w: 330, h: 118 }, { x: 20, y: 294, w: 680, h: 70 }, { x: 370, y: 166, w: 330, h: 118 }, { x: 36, y: 414, w: 152, h: 58 }, { x: 202, y: 414, w: 152, h: 58 }, { x: 368, y: 414, w: 152, h: 58 }, { x: 534, y: 414, w: 152, h: 58 }, { x: 20, y: 498, w: 680, h: 34 }],
     [{ x: 20, y: 110, w: 170, h: 164 }, { x: 250, y: 100, w: 430, h: 56 }, { x: 250, y: 172, w: 430, h: 120 }, { x: 250, y: 308, w: 430, h: 48 }, { x: 20, y: 462, w: 680, h: 56 }],
     [{ x: 20, y: 86, w: 300, h: 224 }, { x: 380, y: 150, w: 320, h: 120 }, { x: 20, y: 380, w: 680, h: 44 }, { x: 20, y: 436, w: 680, h: 44 }, { x: 20, y: 492, w: 680, h: 42 }],
-    [{ x: 20, y: 70, w: 330, h: 190 }, { x: 370, y: 70, w: 330, h: 190 }, { x: 20, y: 280, w: 680, h: 60 }, { x: 20, y: 356, w: 680, h: 60 }, { x: 20, y: 432, w: 680, h: 62 }],
-    [{ x: 20, y: 70, w: 680, h: 80 }, { x: 20, y: 170, w: 680, h: 44 }, { x: 20, y: 234, w: 680, h: 120 }, { x: 20, y: 374, w: 680, h: 54 }, { x: 20, y: 452, w: 680, h: 78 }],
+    [{ x: 20, y: 70, w: 330, h: 190 }, { x: 370, y: 70, w: 330, h: 190 }, { x: 20, y: 280, w: 680, h: 60 }, { x: 20, y: 70, w: 330, h: 190 }, { x: 20, y: 356, w: 680, h: 60 }],
+    [{ x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 20, y: 420, w: 680, h: 44 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -141,16 +141,37 @@
     'I',
     'I can come',
     'I can come Friday,',
-    'I can come Friday, at',
+    answer,
     answer,
   ][Math.min(phase, 4)]);
+  const sourceLine = t('see you tomorrow', 'see you tomorrow');
+  const translated = t('明天见', '明天见');
   const translateAnswer = $derived([
-    t('no speech needed', '不需要说话'),
-    t('See you tomorrow.', 'See you tomorrow.'),
-    t('the answer = the source?', '答案和原文一样？'),
-    t('asking again, firmly…', '更坚决再问一次…'),
-    t('See you tomorrow. ✓', 'See you tomorrow. ✓'),
+    t('—', '—'),
+    sourceLine,
+    sourceLine,
+    sourceLine,
+    translated,
   ][Math.min(phase, 4)]);
+  const translateStatus = $derived([
+    t('waiting for the answer', '等答案'),
+    t('answer = the source?', '答案和原文一样？'),
+    t('same as the source → rejected', '和原文一样 → 拒绝'),
+    t('Strict retry · asking again', 'Strict 重试 · 再问一次'),
+    t('translated ✓', '译好了 ✓'),
+  ][Math.min(phase, 4)]);
+
+  // Step 2's clipboard: the snapshot value, the copied selection, then the
+  // old value put back. The line reports the value at each phase.
+  const clipOld = t('Dear Ann,', 'Dear Ann,');
+  const clipNew = $derived(phone ? t('i might be…', 'i might be…') : selShort);
+  const clipboardLine = $derived(
+    phase >= 8 ? t(`clipboard back: "${clipOld}" ✓`, `剪贴板放回："${clipOld}" ✓`)
+    : phase >= 7 ? t(`clipboard back: "${clipOld}"`, `剪贴板放回："${clipOld}"`)
+    : phase >= 6 ? t(`clipboard now: "${clipNew}"`, `剪贴板现在是："${clipNew}"`)
+    : phase >= 5 ? t(`snapshot taken: "${clipOld}"`, `拍了照："${clipOld}"`)
+    : t(`clipboard now: "${clipOld}"`, `剪贴板现在是："${clipOld}"`),
+  );
 
   // Step 2 fixes the copy's four beats in order; each phase lights the beat
   // the helper is in, so the walk through them is the animation.
@@ -271,7 +292,7 @@
             <text x="390" y="256" class="formula">{`wait out a settle: ${VOXT_SELECTION_SETTLE_MS} ms · every ${VOXT_SELECTION_POLL_MS} ms`}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="20" y="374" width="680" height="112" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="20" y="374" width="680" height="126" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="400" class="label blue">{t('PATH 2 · copy with ⌘C (only in apps that allow it)', '第二条路 · 用 ⌘C 复制（只在允许的 app 里）')}</text>
             <rect x="36" y="414" width="152" height="58" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
             <text x="48" y="436" class="detail">{t('1 · held shortcut', '1 · 按着的快捷键')}</text>
@@ -288,8 +309,9 @@
             <rect x="534" y="414" width="152" height="58" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
             <text x="546" y="436" class="detail">{t('4 · read it · put the', '4 · 读出来 · 把照片')}</text>
             <text x="546" y="456" class="detail">{t('snapshot back', '放回去')}</text>
+            <text x="40" y="486" class="mono">{clipboardLine}</text>
           {/if}
-          {#if phase >= 7}
+          {#if phase >= 8}
             <text x="28" y="506" class="pt">·</text>
             <text x="38" y="506" class="detail">{`keys still down → the helper skips ⌘C and reads again every ${VOXT_SELECTION_RETRY_MS} ms (Rewrite reads while you speak)`}</text>
             <text x="28" y="528" class="pt">·</text>
@@ -333,8 +355,9 @@
             <text x="42" y="696" class="detail">{`3 · ⌘C · wait · ≤ ${VOXT_SELECTION_COPY_MS} ms`}</text>
             <rect x="30" y="720" width="240" height="40" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
             <text x="42" y="744" class="detail">{t('4 · read · put it back', '4 · 读出 · 把照片放回')}</text>
+            <text x="30" y="772" class="mono">{clipboardLine}</text>
           {/if}
-          {#if phase >= 7}
+          {#if phase >= 8}
             <text x="22" y="806" class="pt">·</text>
             <text x="32" y="806" class="detail">{`keys down → skip ⌘C, retry every ${VOXT_SELECTION_RETRY_MS} ms`}</text>
             <text x="22" y="828" class="pt">·</text>
@@ -506,8 +529,7 @@
           <text x="40" y="96" class="label">{t('THE CARD', '这张卡片')}</text>
           <rect x="40" y="110" width="290" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="56" y="142" class="mono">{answerShown}</text>
-          <text x="40" y="196" class="detail">{t('the answer streams in', '答案流进来')}</text>
-          <text x="40" y="222" class="formula">{`at most every ${VOXT_DRAFT_EVERY_MS} ms (0.04 s)`}</text>
+          <text x="40" y="206" class="detail">{t('the answer arrives piece by piece', '答案一段一段出现')}</text>
           {#if phase >= 1}
             <rect x="370" y="70" width="330" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="390" y="96" class="label">{t('TWO SHAPES', '两种形态')}</text>
@@ -521,12 +543,10 @@
             <text x="40" y="304" class="label">{t('a follow-up replays the earlier turns as the conversation', '追问会把之前的轮次重放进对话')}</text>
             <text x="40" y="328" class="mono">{t('user: make it sound sure → assistant: I can come Friday… → user: shorter', '用户：make it sound sure → 助手：I can come Friday… → 用户：shorter')}</text>
           {/if}
-          {#if phase >= 3}
-            <rect x="20" y="356" width="680" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="40" y="380" class="label blue">{t('INSERT', '插入')}</text>
-            <text x="40" y="404" class="detail">{t('activate the original app first (the Ch. 7 checks), then paste the answer there', '先激活原来的 app（第 7 章的检查），再把答案粘贴进去')}</text>
-          {/if}
           {#if phase >= 4}
+            <rect x="20" y="356" width="680" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="40" y="380" class="label blue">{t('INSERT · the answer is complete', '插入 · 答案已经完整')}</text>
+            <text x="40" y="404" class="detail">{t('activate the original app first (the Ch. 7 checks), then paste the answer there', '先激活原来的 app（第 7 章的检查），再把答案粘贴进去')}</text>
             <text x="28" y="446" class="pt">·</text>
             <text x="38" y="446" class="detail">{t('over a full-screen app the card is a panel — an ordinary window cannot show there', '在全屏 app 上，卡片是一个面板 —— 普通窗口在那里显示不出来')}</text>
             <text x="28" y="468" class="pt">·</text>
@@ -540,8 +560,7 @@
           <text x="30" y="76" class="label">{t('THE CARD', '这张卡片')}</text>
           <rect x="30" y="88" width="240" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="42" y="117" class="mono">{answerShown}</text>
-          <text x="30" y="162" class="detail">{t('streams in', '流进来')}</text>
-          <text x="30" y="186" class="formula">{`every ${VOXT_DRAFT_EVERY_MS} ms (0.04 s)`}</text>
+          <text x="30" y="186" class="detail">{t('arrives piece by piece', '一段一段出现')}</text>
           {#if phase >= 1}
             <rect x="15" y="218" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="242" class="label">{t('TWO SHAPES', '两种形态')}</text>
@@ -556,13 +575,11 @@
             <text x="30" y="432" class="label">{t('the earlier turns', '之前的轮次')}</text>
             <text x="30" y="460" class="mono">{t('user → assistant → user', '用户 → 助手 → 用户')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="15" y="490" width="270" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="514" class="label blue">{t('INSERT', '插入')}</text>
+            <text x="30" y="514" class="label blue">{t('INSERT · answer complete', '插入 · 答案已完整')}</text>
             <text x="30" y="538" class="detail">{t('activate the app first (Ch. 7)', '先激活原 app（第 7 章）')}</text>
             <text x="30" y="560" class="detail">{t('then paste the answer there', '再把答案粘贴进去')}</text>
-          {/if}
-          {#if phase >= 4}
             <text x="22" y="602" class="pt">·</text>
             <text x="32" y="602" class="detail">{t('full-screen app → the card is a panel', '全屏 app → 卡片变成面板')}</text>
             <text x="22" y="624" class="pt">·</text>
@@ -581,66 +598,70 @@
           <rect x="20" y="70" width="330" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="98" class="detail">{t('you speak → translate what you said', '你说话 → 翻译你说的')}</text>
           <text x="40" y="128" class="mono">{t('明天见 → See you tomorrow.', '明天见 → See you tomorrow.')}</text>
-          <rect x="370" y="70" width="330" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="390" y="98" class="detail">{t('you select → translate directly · no speech', '你选中 → 直接翻译选区 · 不需要说话')}</text>
-          <text x="390" y="128" class="mono">{translateAnswer}</text>
+          <rect x="370" y="70" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="390" y="96" class="label">{t('SELECTION · NO SPEECH NEEDED', '选中 · 不需要说话')}</text>
+          <text x="390" y="122" class="mono">{`source: ${sourceLine}`}</text>
+          <text x="390" y="148" class="mono" class:eos={phase === 2}>{`answer: ${translateAnswer}`}</text>
+          <text x="390" y="176" class="detail" class:eos={phase === 2}>{translateStatus}</text>
           {#if phase >= 1}
-            <rect x="20" y="170" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="197" class="detail">{t('no language picked for this text? the answer comes back in your main language · see you tomorrow → 明天见', '没给这段文字挑语言？答案译回你的主要语言 · see you tomorrow → 明天见')}</text>
+            <rect x="20" y="232" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="259" class="detail">{t('no language picked? the answer comes back in your main language', '没挑语言？答案译回你的主要语言')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="20" y="234" width="680" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="260" class="label">{t('LOOKS UNTRANSLATED? THREE SIGNS', '看着没译？三种迹象')}</text>
-            <text x="48" y="288" class="pt">·</text>
-            <text x="58" y="288" class="detail">{t('the answer is the source again', '答案和原文一模一样')}</text>
-            <text x="48" y="310" class="pt">·</text>
-            <text x="58" y="310" class="detail">{t('the whole source sits beside its translation', '原文整段摆在译文旁边')}</text>
-            <text x="48" y="332" class="pt">·</text>
-            <text x="58" y="332" class="detail">{t('it is mostly in the wrong script · 〈指令〉tags around a real translation are ignored', '大部分不是目标文字 · 真译文外的〈指令〉标签不算数')}</text>
+            <rect x="20" y="288" width="680" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="314" class="label">{t('LOOKS UNTRANSLATED? THREE SIGNS', '看着没译？三种迹象')}</text>
+            <text x="48" y="340" class="pt">·</text>
+            <text x="58" y="340" class="detail">{t('the answer is the source again', '答案和原文一模一样')}</text>
+            <text x="48" y="362" class="pt">·</text>
+            <text x="58" y="362" class="detail">{t('the whole source sits beside its translation', '原文整段摆在译文旁边')}</text>
+            <text x="48" y="384" class="pt">·</text>
+            <text x="58" y="384" class="detail">{t('it is mostly in the wrong script · 〈指令〉tags around a real translation are ignored', '大部分不是目标文字 · 真译文外的〈指令〉标签不算数')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="20" y="374" width="680" height="54" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="40" y="398" class="label blue">{t('ask again, more firmly (Strict)', '更坚决地再问一次（Strict）')}</text>
-            <text x="40" y="420" class="detail">{t('the retry fails? keep the first answer', '再问也失败？保留第一个答案')}</text>
+            <rect x="20" y="420" width="680" height="44" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="40" y="444" class="label blue">{t('ask again, more firmly (Strict)', '更坚决地再问一次（Strict）')}</text>
+            <text x="40" y="466" class="detail">{t('the retry fails? keep the first answer', '再问也失败？保留第一个答案')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="472" text-anchor="middle" class="cut">{t('Text can be rewritten and translated —', '文字能改、能译 ——')}</text>
-            <text x={W / 2} y="496" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
-            <text x={W / 2} y="520" text-anchor="middle" class="cut">{t('type a whole saved passage?', '怎样打出存好的一整段？')}</text>
+            <text x={W / 2} y="492" text-anchor="middle" class="cut">{t('Text can be rewritten and translated —', '文字能改、能译 ——')}</text>
+            <text x={W / 2} y="514" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
+            <text x={W / 2} y="536" text-anchor="middle" class="cut">{t('type a whole saved passage?', '怎样打出存好的一整段？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/session/write.go; internal/compose/translate.go.', '出处：internal/session/write.go；internal/compose/translate.go。')}</text>
         {:else}
           <rect x="15" y="52" width="270" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="30" y="76" class="detail">{t('you speak → translate it', '你说话 → 翻译它')}</text>
           <text x="30" y="106" class="mono">{t('明天见 → See you…', '明天见 → See you…')}</text>
-          <rect x="15" y="148" width="270" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="172" class="detail">{t('you select → translate · no speech', '你选中 → 直接翻译 · 不需要说话')}</text>
-          <text x="30" y="202" class="mono">{translateAnswer}</text>
+          <rect x="15" y="148" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="172" class="label">{t('SELECTION · NO SPEECH', '选中 · 不需要说话')}</text>
+          <text x="30" y="198" class="mono">{`source: ${sourceLine}`}</text>
+          <text x="30" y="224" class="mono" class:eos={phase === 2}>{`answer: ${translateAnswer}`}</text>
+          <text x="30" y="252" class="detail" class:eos={phase === 2}>{translateStatus}</text>
           {#if phase >= 1}
-            <rect x="15" y="248" width="270" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="272" class="detail">{t('no language picked? back into', '没挑语言？译回你的')}</text>
-            <text x="30" y="296" class="detail">{t('your main language', '主要语言')}</text>
+            <rect x="15" y="312" width="270" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="336" class="detail">{t('no language picked? back into', '没挑语言？译回你的')}</text>
+            <text x="30" y="358" class="detail">{t('your main language', '主要语言')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="336" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="360" class="label">{t('LOOKS UNTRANSLATED?', '看着没译？')}</text>
-            <text x="34" y="388" class="pt">·</text>
-            <text x="44" y="388" class="detail">{t('= the source again', '和原文一样')}</text>
-            <text x="34" y="410" class="pt">·</text>
-            <text x="44" y="410" class="detail">{t('whole source beside it', '原文整段在旁边')}</text>
-            <text x="34" y="432" class="pt">·</text>
-            <text x="44" y="432" class="detail">{t('mostly the wrong script', '大多不是目标文字')}</text>
-            <text x="30" y="470" class="detail">{t('〈指令〉tags are ignored', '〈指令〉标签不算数')}</text>
+            <rect x="15" y="398" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="422" class="label">{t('LOOKS UNTRANSLATED?', '看着没译？')}</text>
+            <text x="34" y="450" class="pt">·</text>
+            <text x="44" y="450" class="detail">{t('= the source again', '和原文一样')}</text>
+            <text x="34" y="472" class="pt">·</text>
+            <text x="44" y="472" class="detail">{t('whole source beside it', '原文整段在旁边')}</text>
+            <text x="34" y="494" class="pt">·</text>
+            <text x="44" y="494" class="detail">{t('mostly the wrong script', '大多不是目标文字')}</text>
+            <text x="30" y="532" class="detail">{t('〈指令〉tags are ignored', '〈指令〉标签不算数')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="512" width="270" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="536" class="label blue">{t('ask again, more firmly', '更坚决地再问一次')}</text>
-            <text x="30" y="562" class="detail">{t('retry fails → keep the first', '再失败 → 保留第一个')}</text>
+            <rect x="15" y="572" width="270" height="72" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="596" class="label blue">{t('ask again, more firmly', '更坚决地再问一次')}</text>
+            <text x="30" y="618" class="detail">{t('retry fails → keep the first', '再失败 → 保留第一个')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="630" text-anchor="middle" class="cut">{t('Text can be rewritten —', '文字能改、能译 ——')}</text>
-            <text x={W / 2} y="654" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
-            <text x={W / 2} y="678" text-anchor="middle" class="cut">{t('type a saved passage?', '怎样打出存好的一整段？')}</text>
+            <text x={W / 2} y="656" text-anchor="middle" class="cut">{t('Text can be rewritten —', '文字能改、能译 ——')}</text>
+            <text x={W / 2} y="678" text-anchor="middle" class="cut">{t('how does one spoken trigger', '说一句暗号，')}</text>
+            <text x={W / 2} y="700" text-anchor="middle" class="cut">{t('type a saved passage?', '怎样打出存好的一整段？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: write.go; translate.go.', '出处：write.go；translate.go。')}</text>
         {/if}
@@ -664,6 +685,7 @@
   .formula { font-family: var(--mono); font-size: 12px; font-weight: 650; fill: var(--fg); }
   .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
   .blue { fill: var(--accent); }
+  .eos { fill: var(--eos); }
   .footnote { font-size: 10.5px; }
   .pt { font-size: 11px; fill: var(--muted); }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }

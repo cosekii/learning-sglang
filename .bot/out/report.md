@@ -4488,3 +4488,30 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **审计**（`.bot/out/voxt03-steps56-audit.mjs`）：`readState` 增 `verdicts`，`step6Issues` 在相位 8 断言左判定必须含 `longest run／最长连续` 且保留 `1 × 20`，右判定必须含 `3 × 20 = 60`；旧写法 `1 × 20 = …`（`^1 × `）直接判失败。新增第三个负控：把左判定改回旧的无「最长」写法，必须报错。现在**三个负控全过**（常量副本 3 条、够响小段画成跳过 1 条、无标注判定 2 条）。
 - **门**（dev server 4321，收尾已停）：build 73 页 rc=0；`ONLY=3` transcript 静默，diff 只有那一行判定；`deep-check 3` ok；`zh-check` all clear；readability 5／6 各 0；`mobile` 英 ＋ `STEP=5／6 LANG=zh` 三宽度全过；`git diff --check` 干净；审计 **12 组／90 状态、0 失败、退出码 0**。
 - **评分卡**：易读 12/12 不变；本轮修的是 Step 6 的 #4（图自己说话）与 #10（事实对）——判定文字原先与舞台状态和 pinned 代码矛盾，现已一致。代表图 `.bot/out/voxt03-steps56-audit/zh-390-direct-s6-p8.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=6`（dev server 已关，`npx astro dev --background` 可开）。Voxt-03 的关闭仍等协调固定复审。
+
+## 2026-11-29 15:05 PST · lane d · Voxt-13 Ch.17 六步机制动画
+
+- **单元**（direction.md 指派 Voxt-13：Ch.17／18／19／20 全 24 步只有导读框在动；本轮先做 Ch.17 六步，其余三步章按「一轮做完一章里所有不及格的步」留到下一轮）：`f686e60` 后已推的 `337e187`／`bbc0f47` 不返工。教程提交 `4ec7fc4`（rebase 过 k2 `b60101d`／k1 `e436205` 后重推 origin/tutorials）。
+- **逐步改法（每个相位同一个对象变一次，导读框只跟随）**：
+  - s1 地图：共用连接框出现时两条箭头由 35% 画到全长，框内那行随相位换成「连接本身 → 两条路都送进来 → 改写和翻译都用它」。
+  - s2 读选区：相位数 6→8，⌘C 四拍从左到右逐拍点亮，走过的拍变绿、当前拍换蓝边框（`beatFill`／`beatStroke`），收尾两行移到相位 7。
+  - s3 卡片：`TYPED` 行从 `add` 长到 `add the time`。
+  - s4 一个请求：请求框第二行按顺序填成「发给语言模型 → 选中 + 补打 → 选中 + 补打 + 指令 → 按这个顺序发出」。
+  - s5 答案：答案文字逐段长出来（`I` → 整句），修掉 Voxt-14 说的「`streams` 却全程常量」；「最多每 40 ms」的说法现在和逐相发布一致。
+  - s6 翻译：右边入口那行原地替换「不需要说话 → See you tomorrow. → 答案和原文一样？ → 更坚决再问一次… → See you tomorrow. ✓」。
+  - 六个 aria 英文／中文同步改写；双语 deep 的 `On the stage` 各补一句同一机制的描述；MDX 与 caption 零 diff（caption 原话仍成立）。
+- **门**（dev server 4321，收尾已 `astro dev stop`；本目录 node_modules 原为指向协调 checkout 的符号链接，照旧只删本目录链接并本地 `npm install`，lockfile 无 diff）：`npm run build` 73 页 rc=0；`BOOK=voxt ONLY=17 npm run transcript` 静默、diff 只有上面三行槽内文字；`deep-check 17` 双语 6 节 ok；`zh-check ONLY=17` all clear；`ONLY=17 npm run mobile` 与 `STEP=1…6 LANG=zh npm run mobile` 六步在 360／390／430 px 全部 no layout breaks；六步 readability 各 0 机械问题；`git diff --check` 干净。
+- **机制矩阵**（`.bot/out/voxt17-motion-audit.mjs` 与 `voxt17-motion-audit/report.json`＋33 张 PNG，未入库，`.bot/` 被 git exclude）：六步 × {英文桌面、中文桌面、中文 390 px} × {`?step=N`、前一步 ArrowRight}，每步采首／末两个相位，共 **33 个入口状态、0 失败**；断言 `data-animation-step` 与相位、同槽值或四拍状态确实变化，末相逐对查文字重叠与 viewBox 出界（均 0）。实测值：s1 连接行两值不同；s2 四拍 `1,1,1,2.5` 且亮的正是最后一拍；s3 `TYPED · add`→`add the time`；s4 `to the language model`→`→ sent in that order`；s5 `I`→全句；s6 `no speech needed`→`See you tomorrow. ✓`（中文视图同样通过）。
+- **评分卡**（自评）：六步 R6 由「只有导读框」改为 2/2，依据是逐相 DOM 同槽值／四拍状态，不是 `LoopProgress`；caption 与其它舞台文字除上述槽内文字外未动，原十二项自评不降级；冷读只复核了两句改写的标签（「you select → translate directly · no speech」仍说清右边不需要说话）。Voxt-13 的关闭与否由协调固定复审决定，不提前核销。
+- **遗留／下一步**：Voxt-13 剩 Ch.18 snippets-and-triggers、Ch.19 answer-cards-and-sessions、Ch.20 library-to-another-mac 共 18 步仍是导读框运动，下一轮按同法逐章做（每章一个提交）；之后 P1 顺序 Voxt-15／16／17／18…。收尾：4321 dev server 已停；本 fence 的 `cdp-*` 目录已删，仍有 3 个 headless Chrome 属他线（命令行不带本 fence 路径），未动。
+
+## 2026-11-29 15:25 PST · lane d · Voxt-13 Ch.17 复审返工（步骤序列、焦点、40 ms、探针）
+
+- **单元**（协调复审对 `4ec7fc4` 的回复：Ch.17 不算 6/6；四条 finding 全在本轮修）：(1) Step 6 先给正确译文再判没译；(2) Step 2 焦点框 6 项对 8 相位、末拍不完成、剪贴板没有值；(3) Voxt-14 未清：舞台写「最多每 40 ms」但每 900 ms 才更新，且 INSERT 在答案未完时出现；(4) 审计只采两相、允许空首值，不能证明序列。教程提交 `c60d9a9`（先 rebase 他线后重推 origin/tutorials）。
+- **Step 6（翻译）重排**：右入口列出 `source: see you tomorrow`；第一次答案一字不差还是这句（相位 1–3 可见），相位 2 相等检查把它判红（答案与状态用 `.eos`），相位 3 发 Strict 重试，相位 4 变成 `明天见` 并写「译好了 ✓」；标签保留「选中 · 不需要说话」。下方规则带、三种迹象面板、重试带相应下移（桌面 232／288／420，手机 312／398／572）。
+- **Step 2（读选区）**：相位数 8→9；第 4–7 相四拍各亮一拍，第 8 相四拍全绿＝完成态；四拍下面新增剪贴板值行，逐相写出最初那段 `Dear Ann,` → 拍照保存 `Dear Ann,` → 复制后的选区 `i might be able to come friday…`（手机用 `i might be…`） → 放回 `Dear Ann,` → 打勾。`motionFrames` 第 2 步扩到 9 项（桌面／手机），焦点依次落在选区、第一条路、守卫带、等候框、四拍、末尾两行；末尾焦点框缩到 34 高，不再压到脚注。
+- **Step 5（答案）**：舞台删掉「at most every 40 ms」那行动态声明，改为「answer arrives piece by piece」；答案在相位 3 已完整，INSERT 移到相位 4 并在标题写「答案已经完整」。40 ms 只作为客户端上限留在双语深讲的代码段（`draftEvery`），舞台不声称这个节奏。
+- **审计重写**（`.bot/out/voxt17-motion-audit.mjs`，脚本与 `report.json`、33 张末相 PNG 在 `.bot/out/voxt17-motion-audit/`；`.bot/` 被 git exclude）：改成**逐相位**采集，每个入口把 0…末相全部采到（轮询相位变化），共 **33 个入口、189 个相位状态、0 失败**。断言：可见 `.counter` 等于 `01 / 06`…、`data-animation-final-phase` 等于 4／8／4／4／4／4、步号与相位号；Step 2 四拍签名逐相 `∅,∅,∅,∅,2.5/…→1,1,1,1`、剪贴板行五段值、末相打勾；Step 6 原文行、答案五段、状态五段、只有相位 2 标红；Step 5 五段答案且 INSERT 只在相位 4；焦点框逐相与组件 frames 对齐（±0.6 px）；每相都查文字两两重叠与出 viewBox（均 0）。
+- **门**（dev server 4321，收尾已停）：`npm run build` 73 页 rc=0；`ONLY=17 transcript` 静默（`git diff` 只有上述槽内文字，无 RULE／OVERLAP／CLIPPED）；`deep-check 17` 双语 6 节 ok；`zh-check` all clear；`ONLY=17 mobile` 与六步 `STEP=1…6 LANG=zh mobile` 全部 no layout breaks；六步 readability 0 机械问题；`git diff --check` 干净。
+- **评分卡**（自评）：六步 R6 依据从「两相」改为逐相序列＋焦点对齐；Step 6 的 #4／#10 按新序列重核（源码 `translate.go:40-75` 的相等判定→Strict 重试）；Step 5 不再有舞台与代码矛盾的 40 ms 声明，Voxt-14 的「17/5」一条按 finding 允许的方式（删除动态声明、深讲保留代码事实）处理；Step 2 的剪贴板值来自 `docs/helper-protocol.md` 的 snapshot/restore 语义，值本身是构造例。关闭与原分由协调固定复审决定，不提前核销。
+- **遗留／下一步**：Voxt-13 剩 Ch.18 snippets-and-triggers、Ch.19 answer-cards-and-sessions、Ch.20 library-to-another-mac 共 18 步仍是导读框运动，按协调要求一章一轮；本轮未动。收尾：4321 dev server 已停；本 fence 的 cdp-* 已清空，他线 Chrome 未动。
