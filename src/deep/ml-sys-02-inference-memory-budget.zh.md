@@ -134,7 +134,7 @@ $$M+K+R\approx60+6.3+11.7=78\ \mathrm{GB}$$
 - `G.input` 表示已经预留的输入空间。capture 按顺序记录 GPU 步骤，但不执行它们，也不写出输出 token。
 - 因此 `G.output` 写的是 `filled on replay`；记录的是计算步骤，不是保存一个输出 token。
 - capture 后，`G.input` 和 `G.output` 的名字与位置都不变。它们继续保留，供之后的 replay 复用。
-- 本步只跟随一张示意 graph。第 1 本 Ch. 11 Steps 2–4 已讲真实服务为什么按选定的 batch 形状分别 capture。
+- 本步只跟随一张示意 graph。第 1 本 Ch. 11 Steps 6–7 讲 capture 与 replay 本身，Steps 9–12 已讲真实服务为什么按选定的 batch 形状分别 capture。
 
 ### 公式与符号
 

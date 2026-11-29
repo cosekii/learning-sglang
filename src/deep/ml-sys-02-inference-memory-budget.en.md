@@ -134,7 +134,7 @@ The next step records one graph and shows which buffers the recording uses.
 - `G.input` shows the reserved input space. Capture records the ordered GPU steps, but does not execute them or write an output token.
 - `G.output` therefore says `filled on replay`; the recording is not a saved copy of an output token.
 - `G.input` and `G.output` keep the same identities and positions after capture. They stay reserved so a later replay can reuse them.
-- This step follows one schematic graph. The first book's Ch. 11 Steps 2–4 explains why a real server captures graphs for selected batch shapes.
+- This step follows one schematic graph. The first book's Ch. 11 Steps 6–7 show capture and replay themselves, and Steps 9–12 explain why a real server captures graphs for selected batch shapes.
 
 ### Formula and symbols
 
