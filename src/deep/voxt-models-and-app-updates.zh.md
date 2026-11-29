@@ -182,7 +182,7 @@ $$ \text{启动 180 秒仍不能接受识别} \Rightarrow \text{启动失败并�
 
 ### 源码出处
 
-公开启动证据（第一次识别要等模型服务器、VAD 和 Metal kernel 初始化；设置页和麦克风启停还会卡住 UI；每条保留 PR、测量 setup 与边界；每个对比结果（箭头两边、加速倍数或有符号差值）都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐个核对；不来自 pinned 代码基线）：
+公开启动证据（第一次识别要等模型服务器、VAD 和 Metal kernel 初始化；设置页和麦克风启停还会卡住 UI；每条保留 PR、测量 setup 与边界；这些证据块里印出的每个性能对比（箭头两边、加速倍数、有符号差值、百分比列表、更快条数和单点计数）都绑定到 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对；不来自 pinned 代码基线）：
 
 - 就绪链：[PR #3784](https://github.com/sgl-project/sglang-omni/pull/3784)（已关闭 `aec99d95a68e`，未合并；机制经 #3826 等集合落地）提前加载语音模型，并在服务器死掉时保住一次听写 → [PR #4602](https://github.com/sgl-project/sglang-omni/pull/4602)（已合并 `379d799d8bc1` / `3a31bd72e034`）把 ASR 启动与 LLM 整理的初始化解开 → [PR #4700](https://github.com/sgl-project/sglang-omni/pull/4700)（已合并 `d906bc979de2` / `bf02a6a962d4`）用 claim fence 去掉 ASR Final 交接里失效的 piece planning 等待。
 - [PR #4407](https://github.com/sgl-project/sglang-omni/pull/4407)：预热 Silero 的 Metal kernel，8 GB Apple silicon Mac、95.394 秒公开音频、ABABAB、每组 3 次取中位数。server ready 0.099 → 0.882 s，暖就绪请求 1.928 → 1.203 s，冷启动合计 2.027 → 2.085 s：首个请求变快，合计没有变快。PR 没有给每组单独的测量 commit。测量在服务器与 Metal kernel 层，不是完整真实 App；PR 已关闭（`d1160e01baf5`），没有合并记录。
