@@ -7,6 +7,13 @@
 - **机制与 deep 矩阵**：`.bot/out/omni71-boundary-audit.mjs` 和 `.bot/out/omni71-boundary-audit/report.json` 覆盖英桌面、中桌面、中文 390 px × direct／前步入口，共 **6 组合、24 相位、0 failures**。逐相核对 300→512、212 补零、replay 和 crop；`On the stage` 与数字段无 segment，边界段保留全部五项规则。首轮 deep 横溢为桌面 1 px、手机 100 px，定位到既有测试源码长路径；加 `<wbr>` 后六组均为 0。桌面／中文 390 px 最低 **14.806／11.76 CSS px**，重叠、SVG 出界、页面横溢均为 0。
 - **证据边界**：代表图 `.bot/out/omni71-boundary-audit/en-desktop-direct-p3.png`。当前模型不支持图像输入，未声称视觉通过；英文 Tesseract、DOM、transcript 和几何结果作为本轮证据。未跑全站回归、真实 SGLang-Omni、模型、GPU 或新性能测量。下一单元为 **Omni-72**；之后先清开放的 P0，再考虑 P2。本轮 4322 dev server（pid 21506）已停止，审计浏览器已关闭。
 
+# lane k2 证据补正 · ML 01 Goodput audit
+
+日期：2026-11-29。开始 HEAD 与 `origin/tutorials` 均为 `b60101d`，工作树干净。复审指出已提交 audit 早于最后一次 deep 文案编辑；本轮在 **4323** 服务重跑 `node .bot/out/ml01-goodput-audit.mjs`，**18 状态、`failures=[]`**。`report.json` 的英文 deep Next 现已与 `src/deep/ml-sys-01-measure-inference.en.md:213` 一致，为 `the memory used by the model and saved token history`，旧的所有格表述已消失。中文 deep 同步保持第 213 行的「模型和已存 token 历史各占多少显存」。重生成 report.json 与两张代表 PNG 一并提交；**PNG 字节会随 LoopProgress 的采样时刻变化，不声称逐字节一致**。
+
+`docs/ideas.md` 的 Z26 尾句已由「改动中」改为「已改」，Step 8 仍只标作者完成、待协调固定复审，不自行关闭。后续所有门都显式指定本 clone 的 base：transcript／mobile 使用位置参数 `http://localhost:4323/learning-sglang`，zh-check 使用 `BASE=http://localhost:4323`；不使用会指向其他 checkout 的默认 4321。
+
+
 ---
 
 # lane k2 本轮报告 · ML Systems 01 新增 Goodput Step 8（Z26）
