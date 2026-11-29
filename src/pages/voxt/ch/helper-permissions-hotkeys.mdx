@@ -27,3 +27,27 @@ Source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc
 源码版本：`sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`。精确文件和行号见深入讲解。
 
 </details>
+
+<details class="i18n-en">
+<summary>What this chapter leaves out, and why</summary>
+
+Three steps compare two permission gates with one constructed tap, changing one setting at a time. The chapter stays thin on purpose; everything it leaves out sits behind a gate the stage already draws, pinned in the named deep dive.
+
+- The retry clock. Without Accessibility, the helper does not count its key listener as installed and retries every 2 seconds; granting permission needs no helper restart. Step 2's deep dive pins this. It stays off the stage because the panels compare the two steady states; the retry only decides when OFF can become ON.
+- The rest of a real hotkey event: `behavior`, the monotonic timestamp `t`, `heldMs`, the front app and the configuration `generation`. Step 1's deep dive lists them; the stage reads only the three fields that decide the route. The same deep dive also names the Carbon fallback for plain key combinations, which this default Right Option route never uses.
+- The remaining failure doors: Input Monitoring and other permissions, permission prompts and listener failures (Step 2's deep dive); the undetermined microphone state and its prompt, and the other capture errors — an unavailable device, missing audio callbacks, a duplicate capture (Step 3's). None of them changes a drawn outcome.
+- What the sound messages look like after permission succeeds: `capture.started`, then `capture.pcm`. Step 3's deep dive names them; Chapter 3 draws their format.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章少讲了什么，为什么</summary>
+
+三步用同一次构造的按键对照两道权限门，一次只改一个设置。本章有意保持薄；少讲的每一样都在舞台已经画出的门后面，钉在指明的深入讲解里。
+
+- 重试的钟。没有辅助功能权限时，helper 不算装上了按键监听，每 2 秒重试一次；给了权限不需要重启 helper。第 2 步的深入讲解钉了出处。不上舞台，因为两个面板比较的是两种稳定状态；重试只决定 OFF 什么时候能变成 ON。
+- 真实按键消息里的其他字段：`behavior`、helper 单调时钟上的 `t`、`heldMs`、前台 app 和配置的 `generation`。第 1 步的深入讲解列出了它们；舞台只读决定路线的三个字段。同一节还提到普通组合键的 Carbon 退路，这条默认右 Option 路线用不到它。
+- 其余的失败门：Input Monitoring 和其他权限、权限弹窗和监听失败（第 2 步的深入讲解）；麦克风权限的未决定状态和它的弹窗，以及其他录音错误——设备不可用、缺少音频回调、同类录音已在进行（第 3 步的）。它们都不改变画出的结果。
+- 权限通过后声音消息的样子：先是 `capture.started`，再是 `capture.pcm`。第 3 步的深入讲解点了名；第 3 章画它们的格式。
+
+</details>

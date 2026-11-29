@@ -27,3 +27,29 @@ Source revision: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`. The dee
 源码版本：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`。精确文件和行号见深入讲解。
 
 </details>
+
+<details class="i18n-en">
+<summary>What this chapter leaves out, and why</summary>
+
+Five steps follow one request on one route: the ordinary OpenAI-compatible Chat Completions route. The chapter stays thin on purpose; what it leaves out is named here, with its home.
+
+- The other request routes. A Responses API setup converts the body differently, and the signed-in ChatGPT route has its own rules (the deep dives of Steps 1 and 4). This chapter draws the Chat Completions route because every boundary it shows — body fields, the header, empty-key behavior — comes from that route.
+- The other address classes. Voxt also distinguishes internet, private-network and local-name destinations, without a DNS lookup (Step 2's deep dive). The two-panel comparison needs only loopback against external.
+- How a key gets into the Keychain. The dialog writes the Keychain item first and then updates the setup, and `Set` sends the secret to `/usr/bin/security` on standard input, not in the process arguments (Step 3's deep dive). The chapter needs only where the key is read from when a connection opens.
+- The other body fields. Generation and other request settings can join the same map (Step 4's deep dive); the roles, instructions and clean-up inputs inside `messages` are Chapter 6's subject.
+- Error redaction. A server can quote a key in its error response; `Chat` scrubs known secrets to `[key]` before the session records that error (Step 5's deep dive).
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章少讲了什么，为什么</summary>
+
+五步只跟一个请求走一条路：普通的 OpenAI 兼容 Chat Completions 路线。本章有意保持薄；少讲的部分在这里点名，并写明去向。
+
+- 其他请求路线。Responses API 的 body 换法不同，登录版 ChatGPT 路线有自己的规则（第 1、4 步的深入讲解）。本章画 Chat Completions 路线，因为台上每条边界——body 字段、请求头、空钥匙的行为——都来自这条路线。
+- 其他地址类别。Voxt 还区分互联网、内网和本地名目的地，不做 DNS 查询（第 2 步的深入讲解）。两格对照只需要回环地址对外部地址。
+- 钥匙怎么进钥匙串。对话框先写钥匙串条目、再更新设置，`Set` 把密钥从标准输入送给 `/usr/bin/security`，不走进程参数（第 3 步的深入讲解）。本章只需要打开连接时从哪里读钥匙。
+- body 里的其他字段。生成参数和其他请求设置可以进同一个 map（第 4 步的深入讲解）；`messages` 里面的角色、指令和整理输入是第 6 章的内容。
+- 错误打码。服务器可能在错误响应里引用钥匙；`Chat` 在 session 记录错误前把已知密钥打成 `[key]`（第 5 步的深入讲解）。
+
+</details>
