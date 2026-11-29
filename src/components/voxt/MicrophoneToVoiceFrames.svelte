@@ -72,11 +72,11 @@
     en: 'The audio frames from the helper appear first, then split two ways: the kept history box keeps the original sound unchanged, and the model copy box holds the copy that processing changes.',
     zh: '先出现 helper 送来的音频帧，再分成两路：保留的历史录音框原样保存，识别模型副本框装的是处理会修改的副本。',
   }, {
-    en: 'The 50 Hz hum row plays first: its wave before processing, then the smaller wave after. Then the 200 Hz row plays the same way, and its wave stays the same.',
-    zh: '先播放 50 Hz 嗡声这一行：处理前的波形，再是处理后变小的波形。随后 200 Hz 这一行同样播放，它的波形保持不变。',
+    en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height. Then the 200 Hz row appears, and its copy keeps the same height.',
+    zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度。随后出现 200 Hz 这一行，它的副本保持同样高。',
   }, {
-    en: 'The one-key-click panel plays first: one louder slice rises above the noise line, and 20 milliseconds is not enough. Then the speech panel plays three louder slices rising one at a time, reaching 60 milliseconds and starting a speech segment.',
-    zh: '先播放一次按键声这幅图：一个较响的小段高过噪声线，但 20 毫秒还不够。随后说话图里三个较响的小段逐个升起，凑够 60 毫秒，开始一个说话段。',
+    en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight visits the slices in order: slices below the threshold turn faint and are skipped, slices above turn blue and a bracket over them grows 20, 40, then 60 milliseconds. The one-click panel keeps one slice; the speech panel reaches three.',
+    zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮按顺序扫过小段：低于门槛的变淡、跳过；高于门槛的变蓝，上面的括号从 20 长到 40、再到 60 毫秒。按键声那块只保住一个，说话那块保住三个。',
   }, {
     en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain.',
     zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。',
@@ -99,7 +99,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(step === 0 ? (phone ? 590 : 380) : step === 1 ? (phone ? 510 : 320) : step === 2 ? (phone ? 450 : 340) : step === 3 ? (phone ? 475 : 370) : step === 4 ? (phone ? 480 : 420) : step === 5 ? (phone ? 445 : 335) : step === 6 ? (phone ? 320 : 300) : (phone ? 340 : 320));
+  const H = $derived(step === 0 ? (phone ? 590 : 380) : step === 1 ? (phone ? 510 : 320) : step === 2 ? (phone ? 450 : 340) : step === 3 ? (phone ? 475 : 370) : step === 4 ? (phone ? 480 : 420) : step === 5 ? (phone ? 478 : 360) : step === 6 ? (phone ? 320 : 300) : (phone ? 340 : 320));
   const frames = Array.from({ length: VOXT_CAPTURE_FRAME_COUNT }, (_, i) => ({
     seq: i,
     start: i * VOXT_CAPTURE_FRAME_MS,
@@ -117,13 +117,36 @@
     return `${i ? 'L' : 'M'}${(x * width).toFixed(1)},${y.toFixed(1)}`;
   }).join(' ');
   const spike = (width: number, base: number, height: number) => `M0,${base} L${width / 2 - 18},${base} L${width / 2},${base - height} L${width / 2 + 18},${base} L${width},${base}`;
-  const vadPanels = $derived([1, VOXT_VAD_ONSET_FRAMES].map((count, i) => ({
-    count,
-    x: phone ? 25 : 40 + i * 350,
-    y: phone ? 90 + i * 155 : 100,
-    width: phone ? 250 : 290,
-    height: phone ? 125 : 160,
-  })));
+  const vadPanels = $derived([0, 1].map((pi) => {
+    const x = phone ? 15 : 40 + pi * 340;
+    const y = phone ? 94 + pi * 170 : 92;
+    const width = phone ? 270 : 300;
+    const height = phone ? 162 : 190;
+    const base = y + (phone ? 122 : 158);
+    const barW = phone ? 40 : 44;
+    const gap = phone ? 24 : 26;
+    const start = x + (width - (barW * 3 + gap * 2)) / 2;
+    const levels = pi === 0 ? [true, false, false] : [true, true, true];
+    return {
+      x,
+      y,
+      width,
+      height,
+      base,
+      bracketY: y + (phone ? 44 : 46),
+      labelY: y + (phone ? 36 : 38),
+      msY: y + (phone ? 140 : 180),
+      verdictY: y + (phone ? 153 : 208),
+      noiseY: y + (phone ? 98 : 122),
+      thresholdY: y + (phone ? 82 : 104),
+      levels,
+      bars: levels.map((isLoud, j) => {
+        const h = isLoud ? (phone ? 68 : 86) : phone ? 20 : 24;
+        const bx = start + j * (barW + gap);
+        return { x: bx, y: base - h, width: barW, height: h, cx: bx + barW / 2 };
+      }),
+    };
+  }));
   const partialLayout = $derived(Array.from({ length: VOXT_DEMO_FULL_FRAME_COUNT + 1 }, (_, i) => {
     const full = i < VOXT_DEMO_FULL_FRAME_COUNT;
     const width = phone ? 220 : 240;
@@ -142,11 +165,14 @@
   // wave 100 ms at a time and drops one frame per finished piece; Step 2
   // walks the number into the split and then the two bytes in storage order;
   // Step 3 fills two full frames, stops, and flushes the tail; Step 4 splits
-  // the frames into kept history and model copy; Steps 5, 7 and 8 play
-  // before then after on each row; Step 6 raises one slice, then three.
-  const PHASE_COUNTS = [12, 7, 6, 4, 6, 8, 4, 4];
+  // the frames into kept history and model copy; Step 5 copies the wave to
+  // the after side and turns its height down to the filtered value (or leaves
+  // it, for the frequency the filter keeps); Steps 7 and 8 play before then
+  // after on each row; Step 6 scans the slices against a fixed threshold,
+  // skips the quiet ones and grows the kept run.
+  const PHASE_COUNTS = [12, 7, 6, 4, 6, 6, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, legends and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 548], [222, 499], [230, 56], [225, 430], [225, 430], [230, 410], [225, 265], [225, 284]];
+  const LP_PHONE: [number, number][] = [[225, 548], [222, 499], [230, 56], [225, 430], [225, 430], [233, 82], [225, 265], [225, 284]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -172,8 +198,16 @@
   // Step 1: the wave is revealed up to the current 100 ms piece.
   const waveW = $derived(phone ? 240 : 620);
   const revealW = $derived(Math.min(Math.max(phase, 0), VOXT_CAPTURE_FRAME_COUNT) / VOXT_CAPTURE_FRAME_COUNT * waveW);
-  // Step 6: how many slices have risen in each panel at this phase.
-  const vadActive = (panel: number) => panel === 0 ? (phase >= 1 ? 1 : 0) : Math.min(Math.max(phase - 3, 0), VOXT_VAD_ONSET_FRAMES);
+  // Step 5: the after copy keeps full height, then drops to the filtered ratio.
+  const humAfter = (full: number) => phase >= 3 ? full * VOXT_HIGH_PASS_HUM_RATIO : phase === 2 ? full * Math.sqrt(VOXT_HIGH_PASS_HUM_RATIO) : full;
+  // Step 6: the scan judges one slice per phase, from the first.
+  const vadJudged = $derived(phase >= 2 ? Math.min(phase - 1, 3) : 0);
+  const vadState = (pi: number, j: number) => j >= vadJudged ? 'open' : vadPanels[pi].levels[j] ? 'kept' : 'skipped';
+  const vadRun = (pi: number) => {
+    let run = 0;
+    for (let j = 0; j < vadJudged; j++) { if (vadPanels[pi].levels[j]) run++; else break; }
+    return run;
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -374,24 +408,22 @@
       <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('HIGH-PASS REDUCES LOW HUM', '高通滤波减弱低沉嗡声')}</text>
       <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('high-pass = reduces slow vibrations', '高通 = 减弱振动慢的声音')}</text>
       <text x={W / 2} y={phone ? 68 : 75} text-anchor="middle" class="definition">{t('Hz = vibrations each second', 'Hz = 每秒振动多少次')}</text>
-      <g in:fade={{ duration: 250 }}>
       <text x={W / 2} y={phone ? 96 : 103} text-anchor="middle" class="label">{VOXT_HIGH_PASS_HUM_HZ} Hz {t('hum', '低沉嗡声')}</text>
       <text x={phone ? 75 : 190} y={phone ? 119 : 126} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
       <line x1={phone ? 20 : 80} y1={phone ? 161 : 168} x2={phone ? 130 : 300} y2={phone ? 161 : 168} stroke="var(--line)" />
       <g transform={`translate(${phone ? 20 : 80} 0)`}><path d={sine(phone ? 110 : 220, phone ? 161 : 168, 34, 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
-      </g>
       {#if phase >= 1}
+      <line in:fade={{ duration: 250 }} x1={phone ? 137 : 330} y1={phone ? 161 : 168} x2={phone ? 158 : 390} y2={phone ? 161 : 168} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
       <g in:fade={{ duration: 250 }}>
       <text x={phone ? 225 : 530} y={phone ? 119 : 126} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
       <line x1={phone ? 170 : 420} y1={phone ? 161 : 168} x2={phone ? 280 : 640} y2={phone ? 161 : 168} stroke="var(--line)" />
-      <g transform={`translate(${phone ? 170 : 420} 0)`}><path d={sine(phone ? 110 : 220, phone ? 161 : 168, 34 * VOXT_HIGH_PASS_HUM_RATIO, 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
-      <line x1={phone ? 137 : 330} y1={phone ? 161 : 168} x2={phone ? 158 : 390} y2={phone ? 161 : 168} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <g transform={`translate(${phone ? 170 : 420} 0)`}><path d={sine(phone ? 110 : 220, phone ? 161 : 168, humAfter(34), 3)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       </g>
       {/if}
-      {#if phase >= 2}
+      {#if phase >= 3}
       <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y={phone ? 211 : 218} text-anchor="middle" class="cut">{t('hum becomes smaller', '嗡声变小')}</text>
       {/if}
-      {#if phase >= 3}
+      {#if phase >= 4}
       <g in:fade={{ duration: 250 }}>
       <text x={W / 2} y={phone ? 280 : 263} text-anchor="middle" class="label">{VOXT_HIGH_PASS_CLEAR_HZ} Hz {t('sound', '声音')}</text>
       <text x={phone ? 75 : 190} y={phone ? 303 : 286} text-anchor="middle" class="detail">{t('BEFORE', '处理前')}</text>
@@ -399,48 +431,56 @@
       <g transform={`translate(${phone ? 20 : 80} 0)`}><path d={sine(phone ? 110 : 220, phone ? 355 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
       </g>
       {/if}
-      {#if phase >= 4}
+      {#if phase >= 5}
       <g in:fade={{ duration: 250 }}>
+      <line x1={phone ? 137 : 330} y1={phone ? 355 : 328} x2={phone ? 158 : 390} y2={phone ? 355 : 328} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
       <text x={phone ? 225 : 530} y={phone ? 303 : 286} text-anchor="middle" class="detail">{t('AFTER', '处理后')}</text>
       <line x1={phone ? 170 : 420} y1={phone ? 355 : 328} x2={phone ? 280 : 640} y2={phone ? 355 : 328} stroke="var(--line)" />
       <g transform={`translate(${phone ? 170 : 420} 0)`}><path d={sine(phone ? 110 : 220, phone ? 355 : 328, 25, 10)} fill="none" stroke="var(--accent)" stroke-width="2.5" /></g>
-      <line x1={phone ? 137 : 330} y1={phone ? 355 : 328} x2={phone ? 158 : 390} y2={phone ? 355 : 328} stroke="var(--muted)" stroke-width="2" marker-end="url(#byte-arrow)" />
+      <text x={phone ? 225 : 530} y={phone ? 410 : 378} text-anchor="middle" class="cut">{t('same sound', '声音不变')}</text>
       </g>
-      {/if}
-      {#if phase >= 5}
-      <text in:fade={{ duration: 250 }} x={phone ? 225 : 530} y={phone ? 410 : 378} text-anchor="middle" class="cut">{t('same sound', '声音不变')}</text>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public response; both sides share one scale.', '按公开响应绘制；处理前后同一尺度。')}</text>
       {:else if step === 5}
-      <text x={W / 2} y={phone ? 25 : 30} text-anchor="middle" class="title">{t('VOICE DETECTION WAITS FOR 60 MS', '语音检测要等连续 60 ms')}</text>
-      <text x={W / 2} y={phone ? 47 : 53} text-anchor="middle" class="subtitle">{t('VAD = voice activity detection · finds speech', 'VAD = 语音活动检测，找出说话声')}</text>
-      <text x={W / 2} y={phone ? 69 : 75} text-anchor="middle" class="definition">{t('grey line = room noise · blue = louder slices', '灰线 = 房间噪声 · 蓝柱 = 更响的小段')}</text>
+      <text x={W / 2} y={phone ? 24 : 30} text-anchor="middle" class="title">{t('VOICE DETECTION COUNTS 60 MS IN A ROW', '语音检测要连续数到 60 ms')}</text>
+      <text x={W / 2} y={phone ? 41 : 53} text-anchor="middle" class="subtitle">{t('VAD = voice activity detection · finds speech', 'VAD = 语音活动检测，找出说话声')}</text>
+      {#if phone}
+      <text x={W / 2} y="55" text-anchor="middle" class="definition">{t('grey dotted = room noise · amber dashed = must pass', '灰点线 = 噪声 · 琥珀虚线 = 门槛')}</text>
+      <text x={W / 2} y="68" text-anchor="middle" class="definition">{t('blue = counted · faint = skipped', '蓝色 = 算数 · 淡框 = 跳过')}</text>
+      {:else}
+      <text x={W / 2} y="75" text-anchor="middle" class="definition">{t('grey dotted = room noise · amber dashed = must pass · blue = counted · faint = skipped', '灰点线 = 房间噪声 · 琥珀虚线 = 必须越过 · 蓝色 = 算数 · 淡框 = 跳过')}</text>
+      {/if}
       {#each vadPanels as panel, pi}
-        {@const panelAt = pi === 0 ? 0 : 3}
-        {@const verdictAt = pi === 0 ? 2 : 7}
-        {@const active = vadActive(pi)}
-        {@const base = panel.y + (phone ? 75 : 87)}
-        {#if phase >= panelAt}
+        {@const run = vadRun(pi)}
         <g in:fade={{ duration: 250 }}>
-        <rect x={panel.x} y={panel.y} width={panel.width} height={panel.height} rx="10" fill="var(--bg)" stroke={panel.count === 1 ? 'var(--line)' : 'var(--accent)'} stroke-width={panel.count === 1 ? 1 : 2} />
-        <text x={panel.x + panel.width / 2} y={panel.y + 22} text-anchor="middle" class="label">{panel.count === 1 ? t('ONE KEY CLICK', '一次按键声') : t('THREE VOICE SLICES', '连续三个说话小段')}</text>
-        <line x1={panel.x + 20} y1={base - 25} x2={panel.x + panel.width - 20} y2={base - 25} stroke="var(--muted)" stroke-dasharray="4 3" />
-        {#each Array.from({ length: VOXT_VAD_ONSET_FRAMES }, (_, j) => j) as j}
-          {@const on = j < active}
-          {@const barX = panel.x + panel.width / 2 + (j - 1) * 60 - 22}
-          {#key on}
-          <rect in:fade={{ duration: 250 }} x={barX} y={on ? base - (phone ? 42 : 52) : base - 14} width="44" height={on ? (phone ? 42 : 52) : 14} rx="4" fill={on ? 'var(--accent-soft)' : 'var(--bg)'} stroke={on ? 'var(--accent)' : 'var(--line)'} stroke-width={on ? 2 : 1} />
-          {/key}
-          <text x={barX + 22} y={base + 17} text-anchor="middle" class="detail">{VOXT_VAD_FRAME_MS} ms</text>
+        <rect x={panel.x} y={panel.y} width={panel.width} height={panel.height} rx="10" fill="var(--bg)" stroke={pi === 0 ? 'var(--line)' : 'var(--accent)'} stroke-width={pi === 0 ? 1 : 2} />
+        <text x={panel.x + panel.width / 2} y={panel.y + (phone ? 18 : 20)} text-anchor="middle" class="label">{pi === 0 ? t('ONE KEY CLICK', '一次按键声') : t('THREE VOICE SLICES', '连续三个说话小段')}</text>
+        <line x1={panel.x + 16} y1={panel.noiseY} x2={panel.x + panel.width - 16} y2={panel.noiseY} stroke="var(--muted)" stroke-dasharray="2 4" />
+        {#if phase >= 1}
+        <line in:fade={{ duration: 250 }} x1={panel.x + 16} y1={panel.thresholdY} x2={panel.x + panel.width - 16} y2={panel.thresholdY} stroke="var(--gen)" stroke-dasharray="6 4" />
+        {/if}
+        {#if phase >= 2 && phase <= 4}
+        {@const cursor = panel.bars[phase - 2]}
+        <rect in:fade={{ duration: 200 }} x={cursor.x - 8} y={panel.y + (phone ? 26 : 30)} width={cursor.width + 16} height={panel.base - panel.y - (phone ? 22 : 26)} rx="6" fill="var(--accent)" opacity="0.08" stroke="var(--accent)" stroke-dasharray="4 3" />
+        {/if}
+        {#each panel.bars as bar, j}
+          {@const state = vadState(pi, j)}
+          <rect x={bar.x} y={bar.y} width={bar.width} height={bar.height} rx="4" fill={state === 'kept' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'kept' ? 'var(--accent)' : 'var(--line)'} stroke-width={state === 'kept' ? 2 : 1} stroke-dasharray={state === 'skipped' ? '3 3' : 'none'} opacity={state === 'skipped' ? 0.55 : 1} />
+          <text x={bar.cx} y={panel.msY} text-anchor="middle" class="detail">{VOXT_VAD_FRAME_MS} ms</text>
         {/each}
-        {#if phase >= verdictAt}
-        <text in:fade={{ duration: 250 }} x={panel.x + panel.width / 2} y={panel.y + (phone ? 110 : 143)} text-anchor="middle" class={panel.count === 1 ? 'detail' : 'cut'}>{panel.count === 1 ? t(`${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · NOT YET`, `${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · 还不够`) : t(`${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · SPEECH`, `${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · 说话段`)}</text>
+        {#if run > 0}
+        {@const x0 = panel.bars[0].x + 2}
+        {@const x1 = panel.bars[run - 1].x + panel.bars[run - 1].width - 2}
+        <path d={`M${x0},${panel.bracketY - 8} L${x0},${panel.bracketY} L${x1},${panel.bracketY} L${x1},${panel.bracketY - 8}`} fill="none" stroke="var(--accent)" stroke-width="2" />
+        <text x={(x0 + x1) / 2} y={panel.labelY} text-anchor="middle" class="cut">{run * VOXT_VAD_FRAME_MS} ms</text>
+        {/if}
+        {#if phase >= 5}
+        <text in:fade={{ duration: 250 }} x={panel.x + panel.width / 2} y={panel.verdictY} text-anchor="middle" class={pi === 0 ? 'detail' : 'cut'}>{pi === 0 ? t(`${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · NOT YET`, `${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · 还不够`) : t(`${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · SPEECH`, `${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · 说话段`)}</text>
         {/if}
         </g>
-        {/if}
       {/each}
-      {#if phase >= 7}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 400 : 290} text-anchor="middle" class="formula">{VOXT_VAD_ONSET_MS} ms ÷ {VOXT_VAD_FRAME_MS} ms = {VOXT_VAD_ONSET_FRAMES} {t('slices in a row', '个连续小段')}</text>
+      {#if phase >= 5}
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 442 : 320} text-anchor="middle" class="formula">{VOXT_VAD_ONSET_MS} ms ÷ {VOXT_VAD_FRAME_MS} ms = {VOXT_VAD_ONSET_FRAMES} {t('slices in a row', '个连续小段')}</text>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Constructed slices; public detector defaults.', '构造示例；采用公开检测器默认值。')}</text>
       {:else if step === 6}

@@ -222,7 +222,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 
 - `Hz` counts vibrations each second. A 50 Hz wave vibrates slowly and can represent mains hum. A 200 Hz wave vibrates faster.
 - A high-pass does not delete every frequency below a hard boundary. It reduces slower vibrations by a frequency-dependent response. The default corner's numbers are derived below, not drawn.
-- Before and after waves share the same time and amplitude scales. The 50 Hz after-wave is drawn smaller by the public test's response ratio, derived below. The 200 Hz response is close to 1, so the stage draws the same wave.
+- Before and after waves share the same time and amplitude scales. The 50 Hz after-wave starts as a copy at the input's height, then its height drops to the public test's response ratio, derived below. The 200 Hz copy keeps the input's height because its response is close to 1.
 - Both blue waves belong to Step 4's model copy. The amber history recording does not enter this processing path.
 
 ### Formula
@@ -275,8 +275,8 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 ### On the stage
 
 - These 20 ms analysis slices differ from the helper's 100 ms audio frames in Step 1. How many slices one audio frame yields is derived below.
-- The dashed grey line is the room-noise estimate, which follows quiet slices. A blue bar rises above it to represent a sufficiently loud slice. The stage focuses on the time condition; the real onset also requires an absolute minimum level.
-- At left, one louder 20 ms slice does not reach 60 ms in a row, so it says “not yet.” At right, three sufficiently loud slices arrive consecutively, and speech starts when the third arrives.
+- The dotted grey line is the room-noise estimate, which follows quiet slices. The dashed amber line is the level a slice must pass. The stage visits the slices in time order: a slice below the line turns faint and is skipped, a slice above it turns blue and counts. A bracket over the counted slices shows the run in a row, 20, then 40, then 60 ms.
+- The stage focuses on the time condition; the real onset also requires an absolute minimum level. At left, one louder 20 ms slice followed by quiet slices that are skipped does not reach 60 ms in a row, so it says “not yet.” At right, three sufficiently loud slices arrive consecutively, and speech starts when the third arrives.
 
 ### Formula
 
