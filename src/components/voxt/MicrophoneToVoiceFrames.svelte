@@ -233,7 +233,7 @@
         <g in:fade={{ duration: 250 }}>
         <rect {x} {y} width={phone ? 130 : 60} height={phone ? 40 : 52} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x={x + (phone ? 65 : 30)} y={y + (phone ? 16 : 20)} text-anchor="middle" class="frame-title">{t(`frame ${frame.seq}`, `第 ${frame.seq} 帧`)}</text>
-        <text x={x + (phone ? 65 : 30)} y={y + (phone ? 32 : 40)} text-anchor="middle" class="frame-time">{frame.start}–{frame.end} ms</text>
+        <text x={x + (phone ? 65 : 30)} y={y + (phone ? 32 : 40)} text-anchor="middle" class="frame-time">{frame.start}–{frame.end}</text>
         </g>
         {/if}
       {/each}
@@ -506,7 +506,7 @@
   .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
   .formula { font-family: var(--mono); font-size: 12px; font-weight: 650; fill: var(--fg); }
   .frame-title { font-size: 11px; font-weight: 650; fill: var(--fg); }
-  .frame-time { font-family: var(--mono); font-size: 9px; fill: var(--fg); }
+  .frame-time { font-family: var(--mono); font-size: 10px; fill: var(--fg); }
   .definition { font-size: 13px; font-weight: 600; fill: var(--muted); }
   .small-formula { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .number { font-family: var(--mono); font-size: 27px; font-weight: 700; fill: var(--fg); }
