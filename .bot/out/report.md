@@ -1,3 +1,43 @@
+# lane k2 本轮报告 · ML Systems 11 全章机制与来源收尾
+
+日期：2026-11-29。类型：续作与修旧。本轮开始 HEAD 与 `origin/tutorials` 均为 `fb476e9`，工作树干净。direction 指定的 ML-63／64 已由 queued `6fcb7d0` 实现并有核验记录，本轮不回改、不提前核销。开始位置还有已提交但未完成质量收尾的 ML 11（`4cfe6bd`、`fb476e9`），因此继续这个现有单元。范围只有本章组件、双语 deep、MDX、`src/ml-sys/numbers.ts`、生成 transcript 和 `.bot/out/` 证据；其他章、其他书、`.bot/memory/` 与第 1 本受保护英文原文均未改。
+
+## 修复与评分
+
+- **六步都改为真实数值或状态变化，不再只照亮摘要卡。** Step 1 从同一上下文和 token 算出两个 log prob 与概率 ratio；Step 2 逐相形成两种加法的中间值和结果；Step 3 从保存／重算的分数得到 abs diff；Step 4 用 `batch 1: split 4 → batch 32: split 1` 对照固定 `split 4`；Step 5 从原始 ratio 形成 TIS 输出；Step 6 切换目标与所选办法。
+- **事实边界已回查 pinned source。** ratio 使用 `exp(训练 log prob − rollout log prob)`；binary64 示例限定 Python／JavaScript；K3 只在 deep 用未舍入指数直接代入；`--get-mismatch-metrics` 补 `custom_tis_function_path`；GLM-5.2 门槛、completion／RL／服务实验、SGLang 34.35% 都保留各自配置。
+- **概念负担按小学生冷读收窄。** 台上 Step 3 只留 abs diff 和 `0.000025 = 25 × 0.000001`，K3／EP8 放图外；Step 4 只讲 batch invariance，RL 结果放图外；Step 5 只讲 TIS，RS、batch normalize、veto 和 bypass 放图外验算；Step 6 用 helper／rollout 的直白称呼，再在 deep 接到 draft／target。
+- **TIS／RS 数字闭合。** 台上 `[0.4,1.2,2.7] → TIS [0.4,1.2,2.0]` 明确是后续规则前的输出。deep 另算 RS mask `[0,1,0]` 和 batch normalize：均值 `(0.4+1.2+2.0)/3=1.2`，归一化 `[1/3,1,5/3]`，RS 后留下的中间 token 权重为 1.0。
+- 比较卡使用同一输入与布局，补上颜色色块、statement dots、中文动态文本和手机短标签。MDX 说明 1,424 词 transcript 少讲 kernel 实现、完整 RL 曲线与调参扫描的原因。没有新增 coordinator finding 编号；ML-63／64 与共享 ML-21／22 保持原状。
+
+| 步 | R1–R5 | 机制 R6 | 易读 | 原十二项 | 新内容洞 | R1 小学生复述 |
+|---|---:|---:|---:|---:|---:|---|
+| 1 | 10/10 | 2/2 | 12/12 | 24/24 | 0 | 同样输入得到两个分数，所以更新 ratio 一开始就小于 1。 |
+| 2 | 10/10 | 2/2 | 12/12 | 24/24 | 0 | 同一批数换顺序相加，可能打印两个结果。 |
+| 3 | 10/10 | 2/2 | 12/12 | 24/24 | 0 | 保存和重算的两个分数可以算出一个差距。 |
+| 4 | 10/10 | 2/2 | 12/12 | 24/24 | 0 | 默认加法分组随 batch 改变，特殊 kernel 保持不变。 |
+| 5 | 10/10 | 2/2 | 12/12 | 24/24 | 0 | TIS 只把太大的权重截回上限。 |
+| 6 | 10/10 | 2/2 | 12/12 | 24/24 | 0 | 要一致分数就对齐，要快速 kernel 就修正，但分数差仍在。 |
+
+作者合计：R1–R5 **60/60**、机制 R6 **12/12**、易读 **72/72**、原十二项 **144/144**、新内容洞 **0**。独立 `explore` 冷读与独立 source 复核最终均 **GO**；这不是协调 verdict，也不自行把 queued finding 核销。
+
+## 硬门与证据
+
+- 最终 `npm run build`：**73 页**通过。`BOOK=ml-sys ONLY=11 npm run readability`：六步 **0 机械问题**；`deep-check 11`：ok；`zh-check`：all clear；`git diff --check`：干净。
+- transcript 连续两次逐字一致：**1,424 词**，SHA-256 `aa05bc5d0f5adc03785be6acbeabea27a26a534f71a3b89ebc26411d01c6ef60`；无 caption、文字出界、重叠或文本规则报告。
+- 英中全章 360／390／430 px `mobile` 均 **no layout breaks**；中文 Steps 1–6 逐步字号门也全部通过。
+- 可重跑 `.bot/out/ml11-audit.mjs`，最终 `.bot/out/ml11-audit/report.json`：六步 × 英中桌面／中文 390 px × direct／前步入口共 **33 个机制状态、18 个 deep 状态，`failures=[]`**。逐组合核对 phase 0 与末相的实际对象和数值、counter、入口一致性、重叠、SVG／页面／deep 横溢。普通舞台最低 **12.348 CSS px**，上述溢出均为 0。
+- 可重跑 `.bot/out/ml11-source-assertions.mjs`：abs diff `0.000025`、ratio `0.999975`、K3 `3.1249736132110684e-10`、binary64 两个结果、TIS 和归一化数组全部通过。
+- 代表图：`.bot/out/ml11-audit/s4-zh-390-direct-final.png`。当前模型不支持图像输入，Read 已明确返回不支持；未声称看过 PNG、视觉通过或主人验收通过，结论来自源码、transcript、DOM、几何和两轮独立冷读。deep 打开后的共享舞台字号与焦点归 ML-21／22，本单元未改也不声称该项通过。
+
+## 剩余与清理
+
+- 未跑全站回归、真实训练、rollout、GPU benchmark 或故障注入。协调固定复审和主人最终视觉验收仍待；ML-63／64 不提前核销。
+- 本 clone 的 `node_modules` 起初指向协调 checkout；只删除本目录符号链接并在本目录 `npm install`，package 文件无 diff，未写协调人的 checkout。
+- 检查地址：`http://localhost:4362/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=1`。审计标签页和浏览器均已关闭；失败探针留下的一个 Chrome 也已停止并删除对应 `cdp-ODShNC`。dev server 在收尾停止，查看时可在本目录重新运行 `npx astro dev --background --port 4362`。
+
+---
+
 # lane k1 本轮报告 · Omni 07 Step 6 pinned-source 边界（Omni-68）
 
 日期：2026-11-27。类型：修旧。本轮开始 HEAD 与 `origin/tutorials` 均为 `7d941f6`，工作树干净；该提交已完成 Omni-26，因此按 direction 直接修 Omni-68，不返工 queued Omni 02 或 Omni-26。范围为 Step 6 双语组件、MDX、deep、生成 transcript、定向审计和本报告；其他章、其他书、`.bot/memory/` 与第 1 本受保护英文原文均未改。

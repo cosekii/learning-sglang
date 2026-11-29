@@ -1,126 +1,229 @@
 ## 第 1 步 · 同一个 token，两个分数
 
-**一句话。** rollout 引擎和训练引擎装的是同一版权重，却可能给同一个 token 打出不同的分数，所以还没开始学习，PPO 的 ratio 就不是 1。
+**一句话。** 权重、前面的 token 和所选 token 都相同，两边仍可能算出不同的 log prob，所以更新里的概率 ratio 一开始就不等于 1。
 
-### 图上有什么
+### 图上是什么
 
-- 灰色卡是采样出的一个 token，`" York"`。蓝卡是 rollout 引擎给它的 log prob，`−2.318417`；橙卡是训练引擎给出的，`−2.318442`。两个分数都是构造教学值，脚注已说明。
-- 差距行由两张卡算出：`|−2.318417 − (−2.318442)| = 0.000025`。
-- 第 7 章讲过新权重怎样从训练端送到 rollout 端，所以两条引擎可以装着完全相同的权重字节。第 8 章第 4 步讲过 actor loss 要除以行为策略的概率（ratio）。如果采样时的分数和训练端的分数不一样，即使策略没有更新，ratio 一开始就偏离 1。
+- 第一张卡给两条引擎相同输入：前文 token `"New"`，再选 `" York"`。token 的概率取决于前文，所以只看所选 token 相同还不够。
+- 第 1 相写入 rollout 的构造 log prob `−2.318417`，第 2 相写入训练端的 `−2.318442`。第 7 章第 6 步的完整更新结束后，两边装着同一版权重。
+- 第 3 相把 PPO ratio 卡从 `w = ?` 变成 `w = 0.999975`。第 8 章第 4 步已在 actor loss 里讲过这个 ratio。它比较的是概率，不是 log prob。
 
-### log prob 是什么
+### 公式与符号
 
-语言模型会给每个候选的下一个 token 一个概率。log prob 是被选 token 概率的对数：总是负数，越接近 0 表示模型越有把握。训练和 rollout 各自对同一段 token 序列做一次前向，读出这个分数。
+$$d=|\ell_r-\ell_t|,\qquad w=\frac{p_t}{p_r}=\exp(\ell_t-\ell_r)$$
 
-### 为什么一点差距也要紧
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\ell_r$ | rollout 给所选 token 的 log prob | 本步蓝卡 |
+| $\ell_t$ | 训练端给相同上下文和 token 的 log prob | 本步橙卡 |
+| $p_r,p_t$ | 两条引擎给这个 token 的概率 | $p_r=e^{\ell_r}$，$p_t=e^{\ell_t}$ |
+| $d$ | log prob 的绝对差 | 本步 |
+| $w$ | 训练概率除以 rollout 概率 | 第 8 章第 4 步的 ratio |
 
-`Awesome-ML-SYS-Tutorial/rlhf/slime/mismatch/blog-cn.md` 就是这样定义训推不一致的：权重相同，两条引擎对同一 token 序列给出的 log prob 仍有细微差别。PPO 更新假设采样数据的分布和 loss 里的分布是同一个策略；两条引擎之间的差距悄悄破坏了这条假设，让名义上的 on-policy 训练变得略微 off-policy。本章不引用该文仍带 TODO 标记的实验小节；Thinking Machines 的 RL 检查（第 4 步）是经过核实的演示，说明无视差距可能让训练失稳。
+### 代入图上的数
 
-### 下一步
+$$d=|-2.318417-(-2.318442)|=0.000025$$
 
-差距在任何修正之前就存在。下一步讲它从哪里来：加法发生的顺序。
+$$w=\exp(-2.318442+2.318417)=\exp(-0.000025)\approx0.999975$$
+
+log prob 是概率的对数，所以最大为 0。越接近 0，概率越高。ratio 比较 $p_t$ 和 $p_r$；直接相除图上的两个 log prob 是另一种算法，得不出这个 ratio。
+
+### 为什么差距要紧
+
+`Awesome-ML-SYS-Tutorial/rlhf/slime/mismatch/blog-cn.md` 这样定义训推不一致：即使权重相同，两条引擎给出的 log prob 也可能不同。actor 更新假设采样器和 loss 指的是同一个策略。两个分数不同，会让 ratio 在任何训练更新之前就偏离 1。本章不使用该文带 TODO 的实验小节。
+
+### 接下来
+
+下一步只讲差距的一个来源：浮点加法换顺序，结果可能改变。
 
 ## 第 2 步 · 同一批数，两种相加顺序
 
-**一句话。** 浮点加法每一步都要舍入，同一批数换两种顺序加，可能得到两个结果——而两条引擎用的正是不同的顺序。
+**一句话。** binary64 会舍入无法表示的和，所以两种相加顺序可能打印出不同结果。
 
-### 图上有什么
+### 图上是什么
 
-- 灰卡是三个数：0.1、0.2、0.3。蓝卡先加左边两个，`(0.1 + 0.2) + 0.3`，得到 `0.6000000000000001`。橙卡先加右边两个，`0.1 + (0.2 + 0.3)`，正好得到 `0.6`。这是真实的 IEEE-754 运算，任何编程控制台都能复现。
-- 公式行给出机制：float 只保留约 16 位有效数字，其余舍掉；kernel（执行一步数学运算的 GPU 例程）会按矩阵形状选择不同的拆分；rollout 一次 decode 一个 token，矩阵很小，训练对整批做 prefill，矩阵很大；形状不同导致拆分不同、相加顺序不同，分数也就差一点。
+- 两张顺序卡都从相同的三个 binary64 字面量开始：0.1、0.2、0.3。
+- 顺序 A 先把 `(0.1 + 0.2) + 0.3` 变成 `0.30000000000000004 + 0.3`，再打印 `0.6000000000000001`。
+- 顺序 B 随后把 `0.1 + (0.2 + 0.3)` 变成 `0.1 + 0.5`，最后打印 `0.6`。这里强调“打印”：binary64 并没有精确保存数学上的十进制 0.6。
+- 最后的文字把例子接到 GPU kernel。kernel 是把许多数算成一个结果的 GPU 例程，矩阵形状可以改变它的相加顺序。rollout decode 和训练 prefill 因此可能按不同顺序相加。
 
-### 原始分析
+### 公式与符号
 
-Thinking Machines Lab 的 “Defeating Nondeterminism in LLM Inference”（2025-09-10，https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/）为这一步提供两条准确结论。第一，单次 kernel 运行是确定的：同一个 matmul 重复 1,000 次，输出逐位相同。第二，kernel 内部的归约顺序依赖 batch 大小——比如单独计算的一行（matvec）可能和放在大 batch 里算出的同一行不同。服务器负载在变，batch 大小就在变，输出就跟着变。`blog-cn.md` 转述了同一根源，并补充了 RL 负载的不对称：rollout 是 decode 过程，一次一个 token；训练是 prefill 过程，整批一起算。
+$$(a+b)+c\;\text{不一定等于}\;a+(b+c)$$
 
-### 本步没有声称什么
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $a,b,c$ | binary64 数值 0.1、0.2、0.3 | 本步输入卡 |
+| $+$ | binary64 加法；精确结果无法表示时，舍入到可表示的值 | 本步 |
 
-0.1 + 0.2 + 0.3 的例子只证明相加顺序能改变结果，它不是模型计算。真实的 log prob 差距来自层层累加的大量舍入，大小要按每次运行实测（第 3 步），不是常数。
+### 代入图上的数
 
-### 下一步
+Python 或 JavaScript 的 binary64 可以复现这组打印结果：
 
-下一步看真实运行怎样把差距量出来，而不是靠猜。
+```text
+0.1 + 0.2                  → 0.30000000000000004
+(0.1 + 0.2) + 0.3          → 0.6000000000000001
+0.2 + 0.3                  → 0.5
+0.1 + (0.2 + 0.3)          → 0.6
+```
+
+binary64 有 53 位 significand，约有 15–17 位十进制有效数字。这个例子不代表 bf16、fp16 或 fp32 的精度。只有精确结果无法表示时才需要舍入，不是每次加法都会改变数值。
+
+### 范围
+
+这是真实的算术例子，不是模型计算。它只证明相加顺序能改变结果，不能预测模型 log prob 差距的大小。
+
+来源：[Thinking Machines 的浮点与 batch-invariance 分析](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)，以及 `blog-cn.md` 对 rollout decode 和训练 prefill 的对照。
+
+### 接下来
+
+下一步用同一对保存下来的分数计算绝对差。
 
 ## 第 3 步 · 先量出差距
 
-**一句话。** slime 把 rollout 引擎的 log prob 随每个样本保存，训练端重新算自己的分数，`--get-mismatch-metrics` 报告两者距离而不改动 loss。
+**一句话。** rollout 保存自己的 log prob，训练端重新计算，slime 再算绝对差。
 
-### 图上有什么
+### 图上是什么
 
-- 蓝卡是 rollout 侧：`--use-rollout-logprobs` 保存采样器实际使用的分数，随样本存下。橙卡是训练侧，对整批做一次前向重算分数。灰卡列出报出的指标：`train_rollout_logprob_abs_diff`、`mismatch_kl` 和 `mismatch_k3_kl`。
-- 公式行说明：`--get-mismatch-metrics` 只测量、不改变 loss；KL 是衡量两个概率列表距离的一种分数（0 表示完全一致）；slime 的 GLM-5 对齐检查要求 abs diff 小于 `0.000001` 才通过。
+- 蓝卡把第 1 步的 rollout log prob 随样本保存。橙卡从 `log prob = ?` 变成训练端重算的 `−2.318442`。
+- 指标卡从 `abs diff = ?` 变成 `abs diff = 0.000025`，对应 `train_rollout_logprob_abs_diff`。
+- 对照行给出数值尺度：`0.000025 = 25 × 0.000001`。`0.000001` 的参考门槛在下面解释，它不是所有运行共用的门槛。
+
+### 公式与符号
+
+$$d=|\ell_r-\ell_t|$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\ell_r,\ell_t$ | 同一个采样 token 在 rollout 和训练端的 log prob | 第 1 步 |
+| $d$ | log prob 的绝对差 | 本步 |
+
+### 代入图上的数
+
+$$d=|-2.318417-(-2.318442)|=0.000025=25\times0.000001$$
+
+本步只讲一种测量：log prob 的绝对差。对照说明构造差距是参考门槛的 25 倍，不表示这个构造例来自那项门槛测试。
+
+### 图外推导
+
+slime 还报告 `mismatch_k3_kl`，本步没有画。对从 rollout 采样的 token，它的 K3 数值估计 $\mathrm{KL}(p_r\|p_t)$：
+
+$$r=\exp(\ell_t-\ell_r),\qquad k_3=r-\log r-1$$
+
+沿用同一对分数，直接代入指数，不对中间值舍入：
+
+$$k_3=\exp(-0.000025)+0.000025-1\approx3.125\times10^{-10}$$
+
+两个分数一致时 K3 为 0，每个采样 token 的 K3 都非负。台上的绝对差不依赖这个第二个指标。
 
 ### 固定版名称
 
-所有开关与指标名来自 `THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501` 的 `examples/train_infer_mismatch_helper/README.md`：`--use-rollout-logprobs` 保存 rollout 引擎的 log prob，`--get-mismatch-metrics` 只开指标，指标列表包括 `mismatch_kl`（forward-KL 估计）、`mismatch_k3_kl`、`mismatch_training_ppl`、`mismatch_rollout_ppl` 和 `train_rollout_logprob_abs_diff`。GLM-5 门槛来自 `THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7` 的 `docs/en/advanced/reproducibility.md`：端到端测试断言 `train_rollout_logprob_abs_diff < 1e-6`。
+`--get-mismatch-metrics` 只报告 mismatch 指标，不改变 loss。它要求设置 `custom_tis_function_path`，训练端也仍会重算 log prob。`--use-rollout-logprobs` 是另一个开关：它让 loss 的重要性 ratio 使用 rollout log prob，不负责保存分数，并且与 `--use-tis` 互斥。
 
-### K3 这个分数
+参考门槛属于 slime 的 6 层 GLM-5.2 单节点 EP8 回归测试。EP8 表示把 expert 层分给 8 个 worker 的 expert parallelism，具体布局不在本章展开。指标列表还包括 `mismatch_kl`、`mismatch_k3_kl`、`mismatch_training_ppl` 和 `mismatch_rollout_ppl`，都没有画在本步。
 
-`mismatch_k3_kl` 使用 John Schulman 的 KL 近似笔记（http://joschu.net/blog/kl-approx.html）里的 k3 估计量：对每个 token 计算 `r − log r − 1`，其中 `r = exp(logp_rollout − logp_train)`；这个量逐 token 非负，且正好在两个分数一致时为 0。它只需要两条引擎对已采样 token 的 log prob，所以 slime 不用额外前向就能报出。
+来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>README.md:20-22,179-192</code>、`mis.py:349-353` 和 <code>slime/<wbr>utils/<wbr>arguments.py:750-763,1324-1335</code>；`THUDM/slime@859938dc` 的 <code>docs/<wbr>en/<wbr>advanced/<wbr>reproducibility.md:74</code>。
 
-### 下一步
+### 接下来
 
-量出差距之后，接下来两步用两种办法弥合它：让两条引擎一致，或者在更新里修正。
+接下来两步用不同办法处理差距：对齐两条引擎，或者修正更新。
 
-## 第 4 步 · 对齐 kernel
+## 第 4 步 · batch 改变时保持一种相加顺序
 
-**一句话。** batch-invariant kernel 对任何 batch 大小都只用一种相加顺序，相同请求因此不再分叉——Thinking Machines 实测 1,000 个请求里 80 种答案降到 1 种，代价是速度。
+**一句话。** batch-invariant kernel 在不同 batch 大小下保持同一组部分和，相同请求因此不再分叉。
 
-### 图上有什么
+### 图上是什么
 
-- 蓝卡是默认情况：1,000 个 temperature 0 的相同请求给出 80 种不同答案，每批 26 秒。橙卡是 batch-invariant 版：只剩 1 种答案，每批 42–55 秒。灰卡是 RL 检查：对齐后 rollout 与训练之间的 KL 保持在 0，而只用重要性加权时约为 0.001。
-- 公式行补充：默认 kernel 下，答案在前 102 个 token 一致，第 103 个分叉；对齐的算子是 RMSNorm、matmul 和 attention；SGLang 用 `--enable-deterministic-inference` 暴露这个能力；他们设置上的代价是每批 26 秒 → 42–55 秒。
+- split 是一组稍后再合并的部分和。默认卡从构造的 `batch 1: split 4` 变成 `batch 32: split 1`。小 batch 可能因并行工作不足而拆开相加；这些确切数量只是示意，不是实测值。
+- batch-invariant 卡保持 `every batch: split 4`。固定 split 4 只是一种可能的 invariant 实现，不是定义，也不是唯一选择。
+- 默认卡随后给出 1,000 条请求中有 80 种不同答案，invariant 卡给出同样的请求只剩 1 种。最后的公式保留了理解实验所需的 temperature 0。
 
-### 报告的数字
+### 报告的 completion 实验
 
-本步所有数字都来自 Thinking Machines（与第 2 步同一篇）：用 Qwen3-235B-A22B-Instruct-2507 在 temperature 0 下生成 1,000 条各 1,000 token 的 completion，vLLM 默认 kernel 给出 80 种不同结果（最常见的一条出现 78 次），他们的 batch-invariant kernel 下全部一致；这些答案前 102 个 token 相同，在第 103 个分叉。他们在 BigMath 上的 RLVR 运行不做 off-policy 修正会崩溃，做重要性加权时 KL 保持在 0.001 附近，采样器与训练器逐位对齐时 KL 恒为 0。Qwen3-8B 的服务计时从默认的每批 26 秒变成 55 秒（未优化的确定性版）或 42 秒（改进 attention kernel 后）。SGLang 的 “Towards Deterministic Inference in SGLang and Reproducible RL Training”（2025-09-22，https://lmsys.org/blog/2025-09-22-sglang-deterministic/）报告了 SGLang 中的同类做法，平均减慢约 34%。
+Thinking Machines 使用 Qwen3-235B-A22B-Instruct-2507、同一个 prompt 和 1,000 条 temperature 0 的 completion，每条 1,000 token。默认 kernel 产生 80 种不同答案序列，batch-invariant kernel 只产生 1 种。答案前 102 个 token 相同，第 103 个分叉。这些实测结果放在构造的 split 示意旁边；split 数量不是实验报告的数字。
 
-### 一个搬了家的例子
+### 图外数字
 
-`blog-cn.md` 把 slime 的 `examples/true_on_policy` 目录链为这种模式。该目录在固定版 slime 中已不存在；当前做法写在 `docs/en/advanced/reproducibility.md`（`@859938dc`）：SGLang deterministic inference 加 Megatron 的 deterministic 模式，对 GLM-5 结构再加 batch-invariant 的 DeepGEMM 构建，用第 3 步的 `1e-6` logprob 门槛做回归检查。本章改引当前做法，不重复文章里的过时路径。
+RL 结果是背景，不是本步舞台上的另一套机制。Thinking Machines 另一组 BigMath RLVR 实验使用 Qwen2.5-VL Instruct 8B，最长 rollout 为 4,096。采样器与训练器逐位对齐时 KL 恒为 0，重要性加权约在 0.001 并偶有尖峰。只让 rollout 使用 batch-invariant kernel，不能证明另一条训练引擎与它逐位一致。
 
-### 下一步
+Thinking Machines 另一组服务实验使用一张 GPU 运行 Qwen3-8B，请求 1,000 条、每条输出 90–110 个 token 的序列。默认 vLLM 用时 **26 秒**，未优化的 deterministic vLLM 用时 **55 秒**，改进 deterministic attention kernel 后用时 **42 秒**。这些数字是整组服务实验的总秒数，不是“每批秒数”，也没有画在本步。
 
-对齐是精确的，但 kernel 会变慢。下一步保留快速 kernel，改在更新里修正。
+SGLang 用 `--enable-deterministic-inference` 开启 deterministic rollout。另一组离线 Qwen3-8B TP1 H200 测量中，FlashInfer 和 FA3 平均减慢 34.35%，这不是所有设置的固定开销。slime 当前做法还让 Megatron trainer 使用 deterministic 模式；只有 SGLang 开关不足以让采样器和训练器逐位对齐。
+
+来源：[Thinking Machines 的 completion、RL 和性能小节](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)、[SGLang 的 deterministic-inference 报告](https://lmsys.org/blog/2025-09-22-sglang-deterministic/)，以及 `THUDM/slime@859938dc` 的 `docs/en/advanced/reproducibility.md`。
+
+### 接下来
+
+下一步保留快速 kernel，改为截断 token 权重。
 
 ## 第 5 步 · 改在更新里修正
 
-**一句话。** 重要性采样给每个 token 的更新乘上「训练 ÷ rollout」的权重，slime 的 TIS/MIS 规则把跑出信任区间的权重截断、屏蔽或整条否决。
+**一句话。** TIS `truncate` 把大于 2 的权重截到 2，并且不使用下限。
 
-### 图上有什么
+### 图上是什么
 
-- 蓝卡逐 token 计算权重：`w = 训练 ÷ rollout`（概率的比值；`w = 1` 表示两条引擎一致）。三张橙卡是 slime 示例配置里的三条修正规则：TIS 把 `w` 截断进 `[0.5, 2.0]`；MIS 把超界 token 屏蔽为 `w = 0`，不参与学习；veto 在任何 token 的比值低于 `0.0001` 时弃掉整条序列。
-- 公式行补充：开关是 `--use-tis` 加 `mis.yaml`；权重可以按 token、sequence 或 geometric 层级聚合；batch normalize 把权重在整个 batch 上归一到平均 1；bypassing 变体直接复用 rollout 分数当旧策略，省掉训练端的一次重算；Thinking Machines 的 RL 检查里这类修正把 KL 保持在约 0.001。
+- 蓝卡先给三个构造的原始 token ratio：`[0.4, 1.2, 2.7]`。
+- TIS 卡从 `capped w = ?` 变成 `[0.4, 1.2, 2.0]`，只有 2.7 改变。`truncate` 模式不使用配置的 0.5 下限。
+- 最后一行说明这些只是 **TIS 输出，后续规则还没执行**，不把它们当成最终归一化权重。
 
-### 固定版配置
+### 公式与符号
 
-`THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501` 的 `mis.yaml` 设置了 `use_tis: true`、`use_rs: true`、`tis_level: "token"`、`tis_mode: "truncate"`、`tis_lower_bound: 0.5`、`tis_upper_bound: 2.0`、`tis_batch_normalize: true` 和 `rs_veto_threshold: 1.0e-4`。helper README 记录了三个层级（token 简单但有偏；sequence 无偏方差大；geometric 是折中）、省掉重算的 bypassing-PPO 变体和三策略的 decoupled 变体。这些是一个示例文件的默认值，不是通用常数。
+$$w_i=\frac{p_t(x_i)}{p_r(x_i)}=\exp(\ell_t(x_i)-\ell_r(x_i))$$
 
-### 为什么屏蔽是信任域
+$$t_i=\min(w_i,2)$$
 
-Yingru Li 和 Jiacai Liu 的 “Part 3: Trust Region Optimization via Sequence Masking”（https://richardli.xyz/post/rl-collapse-part3/）给出 MIS 背后的读法：行为概率与训练端概率相差太远的 token 落在修正可信的区域之外，裁剪仍会以大权重收下它，所以屏蔽把它从梯度里彻底去掉。他们对序列层的分析也解释了 geometric 层级：逐 token 比值的连乘会随序列长度膨胀，而几何平均与长度无关。
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $w_i$ | token $i$ 的原始训练概率与 rollout 概率之比 | 本步 |
+| $t_i$ | 经过 TIS `truncate`、尚未做 batch normalize 的 ratio | `mis.py` |
+| $\ell_t(x_i),\ell_r(x_i)$ | token $x_i$ 在训练端和 rollout 的 log prob | 第 1 步的定义 |
 
-### 下一步
+### 代入图上的数
 
-两种办法都摆上了台面。最后一步按目标选办法。
+| 原始 $w_i$ | 尚未做 batch normalize 的 TIS $t_i$ |
+|---:|---:|
+| 0.4 | 0.4 |
+| 1.2 | 1.2 |
+| 2.7 | 2.0 |
+
+台上只讲这一条修正规则。另外启用的规则和最终归一化放在下面的图外验算。
+
+### 本步没有画的示例配置
+
+RS 是另一条 rejection-sampling 规则。它读取**原始** ratio，给 `[0.4, 1.2, 2.7]` 标出 loss mask `[0, 1, 0]`，因为只有 1.2 落在 `[0.5, 2]` 里。mask 改的是 loss mask，不是保存的原始 ratio。被 mask 的 token 梯度贡献为 0，也不参与 loss 平均值计算。
+
+同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 `(0.4 + 1.2 + 2.0) / 3 = 1.2`。归一化后的 TIS 权重是 `[1/3, 1, 5/3]`。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。
+
+配置还启用 veto：任一有效 token 的原始 ratio 小于 `0.0001`，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合和 bypassing-PPO 变体不在这个代入例展开。`--use-rollout-logprobs` 与 `--use-tis` 互斥。
+
+rl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。
+
+来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>、`README.md:131-134`、`mis.py:58-82,98-112,213-245`，以及 [rl-collapse 第 3 篇](https://richardli.xyz/post/rl-collapse-part3/)。
+
+### 接下来
+
+最后一步按目标选对齐或修正，再回到 rollout 还要做的生成工作。
 
 ## 第 6 步 · 按目标选办法
 
-**一句话。** slime 的使用指南按目标选办法：要精确消除差距就对齐后端，要保住吞吐就在更新里修正——两种办法都需要未加工的 rollout 分数。
+**一句话。** 对齐用于得到一致分数，修正用于保留快速 kernel，但它不会消除数值分数差。
 
-### 图上有什么
+### 图上是什么
 
-- 蓝卡是对齐：精确，KL = 0，但 kernel 更慢，后端选择受限。橙卡是修正：近似，在 Thinking Machines 的 RL 检查里 KL ≈ 0.001，但快速 kernel 保留，只需要调区间。
-- 公式行给出 slime 的指南（消除差距 → 对齐；保住吞吐 → 修正），指出两种办法都需要未加工的 rollout 分数，并以章末问题收尾：数值对上了，下一章问 rollout 本身还能少生成些什么——RL 中的投机解码。
+- 目标卡先写 `exact scores`，对齐卡写 `selected`。对齐需要 rollout 和 trainer 都使用 deterministic 计算。
+- 目标随后变成 `fast kernels`，修正卡变成 `selected`。caption 和副标题继续说明：修正改变的是更新，两条引擎的分数差仍在。
+- 最后一张卡给出下一章要减少的工作：每生成一个 token，rollout 模型做一次前向。它问 helper 模型能否一次猜几个 token，再由 rollout 模型一起验证。
 
-### 使用指南
+### 选择与证据边界
 
-`blog-cn.md` 的指南小节建议：目标是消除不一致时选 Truly-On-Policy 式的对齐，目标是保住吞吐时选 MIS 这类算法修正。这是 slime 团队的设计建议；本章不重复该文仍带 TODO 标记的实测曲线。台上经过核实的取舍对照来自第 4 步的来源：KL = 0 配每批 42–55 秒，KL ≈ 0.001 配默认 kernel 的速度。
+slime 的使用指南建议：要消除不一致就对齐后端，要保留快速 kernel 就做算法修正。修正需要逐 token 对应、未经裁剪的 rollout log prob 来算 ratio。对齐本身不依赖这些分数才能运行，但测量或验证差距仍要读取两边的分数。
+
+RL 来源中的 KL = 0 属于逐位对齐，约 0.001 属于另一组重要性加权设置。它们没有与服务实验的 26、42、55 秒组成一组实测取舍。本章也没有本地 benchmark 证明修正后的端到端吞吐。
 
 ### 后处理注意事项
 
-两种办法都要把采样器的分数和训练端的分数逐 token 对应，所以采样出的 token 必须原样进入训练。`blog-cn.md` 指出智能体流水线常会加工响应——Search-R1 在 `search_r1/llm_agent/generation.py` 里裁剪，slime 的 retool 示例在 `examples/retool/generate_with_retool.py` 里同样裁剪——任何裁剪都会破坏 token 与分数的对应。文章报告说，在强基座模型上去掉这些后处理仍拿到相近的 reward；若一定要裁剪，在 rollout 引擎上对裁过的响应重做一次前向可以补回分数，但要多花一整次前向。第 13 章第 8 步那种 padding 后未经裁剪的训练 batch，正是本章两种办法假设的形状。
+修正要求采样出的 token 原样进入训练，让每个 rollout log prob 对应正确的 token。`blog-cn.md` 指出 Search-R1 和 slime 的 retool 示例会裁剪响应，裁剪会破坏这种对应。在 rollout 引擎上对裁过的响应重做一次前向可以补回分数，但要多花一次前向。这个注意事项属于修正，不属于 kernel 对齐的算术机制。
 
-### 下一步
+### 接下来
 
-第 12 章接着讲 rollout 的另一种节省：让 draft 模型一次猜出几个 token，由 target 一次验证；而在 RL 中 target 自己一直在变，这又是新的代价。
+第 12 章把 helper 叫作 draft 模型，把 rollout 模型叫作 target。draft 一次猜几个 token，target 再一起验证。最后一张卡里的 `1 rollout pass / token`，就是这种做法想减少的工作。

@@ -525,28 +525,25 @@ export const SNAP_REQS_PER_WORKER_RULE = 20;
 // Step 1's two log probs are constructed teaching values, not a measured run.
 export const TIM_ROLLOUT_LOGPROB = -2.318417;
 export const TIM_TRAINING_LOGPROB = -2.318442;
-export const TIM_LOGPROB_DIFF = Math.abs(TIM_ROLLOUT_LOGPROB - TIM_TRAINING_LOGPROB);
+export const TIM_LOG_RATIO = TIM_TRAINING_LOGPROB - TIM_ROLLOUT_LOGPROB;
+export const TIM_LOGPROB_DIFF = Number(Math.abs(TIM_LOG_RATIO).toFixed(6));
+export const TIM_PROB_RATIO = Math.exp(TIM_LOG_RATIO);
+export const TIM_PROB_RATIO_TEXT = TIM_PROB_RATIO.toFixed(6);
 
 // Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference" (2025-09-10).
-// 1,000 identical Qwen3-235B completions at temperature 0.
+// 1,000 completions from one Qwen3-235B prompt at temperature 0.
 export const TML_COMPLETIONS = 1000;
 export const TML_UNIQUE_DEFAULT = 80;
 export const TML_UNIQUE_ALIGNED = 1;
 export const TML_SHARED_TOKENS = 102;
 export const TML_DIVERGE_TOKEN = 103;
-// Their RL check: importance weighting holds KL near 0.001; bitwise alignment holds it at 0.
-export const TML_KL_REWEIGHTED = 0.001;
-export const TML_KL_ALIGNED = 0;
-// Their Qwen3-8B serving timing per batch: default vs deterministic kernels.
-export const TML_BATCH_DEFAULT_S = 26;
-export const TML_BATCH_ALIGNED_SLOW_S = 55;
-export const TML_BATCH_ALIGNED_FAST_S = 42;
 
 // THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501 examples/train_infer_mismatch_helper/mis.yaml.
-export const MIS_TIS_LOWER = 0.5;
 export const MIS_TIS_UPPER = 2.0;
-export const MIS_VETO = 0.0001;
+// Constructed ratios before batch normalization; truncate caps only above 2.
+export const MIS_EXAMPLE_WEIGHTS = [0.4, 1.2, 2.7];
+export const MIS_EXAMPLE_TIS = MIS_EXAMPLE_WEIGHTS.map((weight) => Math.min(weight, MIS_TIS_UPPER));
 
 // THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7 docs/en/advanced/reproducibility.md:
-// the GLM-5 end-to-end check requires train/rollout logprob abs diff below this gate.
+// the six-layer GLM-5.2 single-node EP8 regression gate.
 export const SLIME_LOGPROB_GATE = 0.000001;

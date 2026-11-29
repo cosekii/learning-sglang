@@ -1,126 +1,229 @@
 ## Step 1 · One token, two scores
 
-**One sentence.** The rollout engine and the training engine hold the same weights, yet they can score the same token differently, so the PPO ratio is not 1 before any learning happens.
+**One sentence.** The same weights, preceding tokens and chosen token can still produce two log probs, so the probability ratio in the update starts away from 1.
 
 ### On the stage
 
-- The plain card is one sampled token, `" York"`. The blue card is the rollout engine's log prob for it, `−2.318417`; the orange card is the training engine's, `−2.318442`. Both log probs are constructed teaching values, as the footnote says.
-- The gap line derives `|−2.318417 − (−2.318442)| = 0.000025` from the two cards.
-- Chapter 7 showed new weights travelling from training to rollout, so both engines can hold identical weight bytes. Chapter 8 Step 4 showed the actor loss dividing by the behaviour policy's probability (the ratio). If the sampler's score and the trainer's score differ, that ratio starts off-centre even when the policy has not moved.
+- The first card gives the same input to both engines: preceding token `"New"`, then chosen token `" York"`. The token's probability depends on that preceding context, so the context must match too.
+- Phase 1 writes rollout's constructed log prob, `−2.318417`. Phase 2 writes training's constructed log prob, `−2.318442`. Both engines hold the same weights after Ch. 7 Step 6's complete update.
+- Phase 3 changes the PPO ratio card from `w = ?` to `w = 0.999975`. Ch. 8 Step 4 introduced this ratio in the actor loss. It compares probabilities, not log probs.
 
-### What a log prob is
+### Formula and symbols
 
-A language model outputs a probability for every candidate next token. The log prob is the logarithm of the chosen token's probability: always negative, and closer to 0 means the model was more confident. Training and rollout each run a forward pass over the same token sequence and read off this score.
+$$d=|\ell_r-\ell_t|,\qquad w=\frac{p_t}{p_r}=\exp(\ell_t-\ell_r)$$
 
-### Why a small gap matters
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\ell_r$ | Rollout log prob for the chosen token | This step's blue card |
+| $\ell_t$ | Training log prob for the same context and token | This step's orange card |
+| $p_r,p_t$ | The two engines' probabilities for that token | $p_r=e^{\ell_r}$, $p_t=e^{\ell_t}$ |
+| $d$ | Absolute log-prob gap | This step |
+| $w$ | Training probability divided by rollout probability | Ch. 8 Step 4's ratio |
 
-`Awesome-ML-SYS-Tutorial/rlhf/slime/mismatch/blog-cn.md` defines the mismatch this way: with identical weights, the two engines still produce slightly different log probs for the same token sequence. The PPO update assumes the distribution that sampled the data and the distribution inside the loss are the same policy. A gap between the engines quietly breaks that assumption, turning nominally on-policy training slightly off-policy. This chapter does not reuse the article's experiment sections, which still carry TODO markers; Thinking Machines' RL check (Step 4) is the verified demonstration that the gap can destabilize training if it is ignored.
+### The numbers on the stage
+
+$$d=|-2.318417-(-2.318442)|=0.000025$$
+
+$$w=\exp(-2.318442+2.318417)=\exp(-0.000025)\approx0.999975$$
+
+A log prob is the logarithm of a probability, so it is non-positive. A value closer to 0 means a higher probability. The ratio compares $p_t$ with $p_r$; dividing the two displayed log probs would be a different and incorrect calculation.
+
+### Why the gap matters
+
+`Awesome-ML-SYS-Tutorial/rlhf/slime/mismatch/blog-cn.md` defines the mismatch this way: identical weights do not guarantee identical log probs across two engines. The actor update expects the sampler and the loss to refer to the same policy. Different scores move the ratio away from 1 before any training update. This chapter does not use the article's TODO experiment sections.
 
 ### Next
 
-The gap exists before any fix. The next step shows where it comes from: the order in which additions happen.
+The next step isolates one reason for the gap: floating-point addition can change with its order.
 
 ## Step 2 · The same sum in two orders
 
-**One sentence.** Floating-point addition rounds every step, so the same numbers added in two orders can give two different results — and the two engines add in different orders.
+**One sentence.** Binary64 rounds an unrepresentable sum, so two addition orders can print different results.
 
 ### On the stage
 
-- The plain card holds three numbers: 0.1, 0.2, 0.3. The blue card adds the left pair first, `(0.1 + 0.2) + 0.3`, and gets `0.6000000000000001`. The orange card adds the right pair first, `0.1 + (0.2 + 0.3)`, and gets exactly `0.6`. This is real IEEE-754 arithmetic, reproducible in any programming console.
-- The formula lines give the mechanism: a float keeps about 16 significant digits and rounds the rest; a kernel (the GPU routine that performs one math step) splits long sums differently depending on matrix shape; rollout decodes one token at a time with tiny matrices while training prefills a whole batch with large ones; different shapes lead to different split choices, different addition orders and slightly different scores.
+- Both order cards start from the same three binary64 literals: 0.1, 0.2 and 0.3.
+- Order A first changes `(0.1 + 0.2) + 0.3` into `0.30000000000000004 + 0.3`, then prints `0.6000000000000001`.
+- Order B then changes `0.1 + (0.2 + 0.3)` into `0.1 + 0.5`, and finally prints `0.6`. “Printed” matters: binary64 does not store the mathematical decimal 0.6 exactly.
+- The final lines connect the example to GPU kernels. A kernel is a GPU math routine that combines many numbers into one result, and matrix shape can change its addition order. Rollout decode and training prefill can therefore add in different orders.
 
-### The original analysis
+### Formula and symbols
 
-Thinking Machines Lab's "Defeating Nondeterminism in LLM Inference" (2025-09-10, https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) makes two precise claims behind this step. First, a single kernel run is deterministic: repeating the same matmul 1,000 times gives bitwise-identical output. Second, the reduction order inside a kernel depends on batch size — for example a matrix row computed alone (as a matvec) can differ from the same row computed inside a large batched matmul. Since server load varies, batch size varies, so outputs vary. `blog-cn.md` retells the same root cause and adds the RL workload asymmetry: rollout is a decode process, one token at a time, while training is a prefill process over the full batch.
+$$(a+b)+c\;\text{need not equal}\;a+(b+c)$$
 
-### What this step does not claim
+| Symbol | Meaning | Source |
+|---|---|---|
+| $a,b,c$ | Binary64 values 0.1, 0.2 and 0.3 | This step's input card |
+| $+$ | Binary64 addition, rounded to a representable result when needed | This step |
 
-The 0.1 + 0.2 + 0.3 example proves only that addition order can change a result; it is not a model computation. Real log-prob gaps come from long chains of such roundings across layers, and their size is a per-run measurement (Step 3), not a constant.
+### The numbers on the stage
+
+Python or JavaScript binary64 reproduces the displayed sequence:
+
+```text
+0.1 + 0.2                  → 0.30000000000000004
+(0.1 + 0.2) + 0.3          → 0.6000000000000001
+0.2 + 0.3                  → 0.5
+0.1 + (0.2 + 0.3)          → 0.6
+```
+
+Binary64 has a 53-bit significand, roughly 15–17 decimal digits. This example does not describe bf16, fp16 or fp32 precision. Rounding occurs when the exact result cannot be represented, not on every addition.
+
+### Scope
+
+This is a real arithmetic example, not a model computation. It proves that addition order can change a result. It does not predict the size of a model's log-prob gap.
+
+Sources: [Thinking Machines' floating-point and batch-invariance analysis](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/), and `blog-cn.md`'s rollout-decode versus training-prefill section.
 
 ### Next
 
-The next step shows how a real run measures the gap instead of guessing it.
+The next step calculates an absolute difference from one saved pair of scores.
 
 ## Step 3 · Measure the gap first
 
-**One sentence.** slime saves the rollout engine's log probs with every sample, the training side recomputes its own, and `--get-mismatch-metrics` reports the distance between them without touching the loss.
+**One sentence.** Rollout saves its log prob, training recomputes its own, and slime calculates their absolute difference.
 
 ### On the stage
 
-- The blue card is the rollout side: `--use-rollout-logprobs` stores the score the sampler actually used, saved with each sample. The orange card is the training side, recomputing scores with one forward over the batch. The plain card names the reported metrics: `train_rollout_logprob_abs_diff`, `mismatch_kl` and `mismatch_k3_kl`.
-- The formula lines state that `--get-mismatch-metrics` only measures and does not change the loss, gloss KL as one distance score between two probability lists (0 means identical), and cite slime's GLM-5 alignment gate: the check passes only below an abs diff of `0.000001`.
+- The blue card carries Step 1's rollout log prob into a sample record. The orange card changes from `log prob = ?` to `−2.318442` after training recomputes it.
+- The metrics card changes from `abs diff = ?` to `abs diff = 0.000025`, labelled `train_rollout_logprob_abs_diff`.
+- The comparison line gives the value a scale: `0.000025 = 25 × 0.000001`. The `0.000001` reference gate is explained below, not presented as a universal threshold.
 
-### Pinned names
+### Formula and symbols
 
-All flag and metric names come from `THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501`, `examples/train_infer_mismatch_helper/README.md`: `--use-rollout-logprobs` keeps the rollout engine's log probabilities, `--get-mismatch-metrics` turns on metrics only, and the metric list includes `mismatch_kl` (a forward-KL estimator), `mismatch_k3_kl`, `mismatch_training_ppl`, `mismatch_rollout_ppl` and `train_rollout_logprob_abs_diff`. The GLM-5 gate comes from `THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7`, `docs/en/advanced/reproducibility.md`: the end-to-end test asserts `train_rollout_logprob_abs_diff < 1e-6`.
+$$d=|\ell_r-\ell_t|$$
 
-### The K3 score
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\ell_r,\ell_t$ | Rollout and training log probs for the same sampled token | Step 1 |
+| $d$ | Absolute log-prob difference | This step |
 
-`mismatch_k3_kl` uses the k3 estimator from John Schulman's KL-approximation notes (http://joschu.net/blog/kl-approx.html): for each token it computes `r − log r − 1` with `r = exp(logp_rollout − logp_train)`, a per-token quantity that is always non-negative and equals 0 exactly when the two scores agree. It needs only the two engines' log probs for the sampled tokens, which is why slime can report it without extra forward passes.
+### The numbers on the stage
+
+$$d=|-2.318417-(-2.318442)|=0.000025=25\times0.000001$$
+
+This step teaches one measurement: absolute log-prob difference. The comparison says the constructed gap is 25 times the reference gate; it does not say this constructed example came from the gated test.
+
+### Worked numbers behind the stage
+
+Slime also reports `mismatch_k3_kl`, which is not drawn on this slide. For samples drawn from rollout, its K3 values estimate $\mathrm{KL}(p_r\|p_t)$:
+
+$$r=\exp(\ell_t-\ell_r),\qquad k_3=r-\log r-1$$
+
+Using the same two scores without rounding an intermediate value:
+
+$$k_3=\exp(-0.000025)+0.000025-1\approx3.125\times10^{-10}$$
+
+K3 is zero when the scores match and non-negative for every sampled token. The absolute-difference card does not depend on this second metric.
+
+### Pinned implementation names
+
+`--get-mismatch-metrics` reports mismatch metrics without changing the loss. It requires `custom_tis_function_path`, and the training engine still recomputes log probs for those metrics. `--use-rollout-logprobs` is a separate switch: it selects rollout log probs for the loss's importance ratios; it is not a switch for saving scores, and it is mutually exclusive with `--use-tis`.
+
+The reference gate belongs to slime's six-layer GLM-5.2 single-node EP8 regression test. EP8 assigns expert layers to eight workers; that layout is outside this chapter. The metric list also includes `mismatch_kl`, `mismatch_k3_kl`, `mismatch_training_ppl` and `mismatch_rollout_ppl`, none of which is drawn on this slide.
+
+Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>README.md:20-22,179-192</code>, `mis.py:349-353`, and <code>slime/<wbr>utils/<wbr>arguments.py:750-763,1324-1335</code>; `THUDM/slime@859938dc`, <code>docs/<wbr>en/<wbr>advanced/<wbr>reproducibility.md:74</code>.
 
 ### Next
 
-With the gap measured, the next two steps close it in two different ways: make the engines agree, or correct the update.
+The next two steps handle the gap in different ways: align the engines, or correct the update.
 
-## Step 4 · Align the kernels
+## Step 4 · Keep one addition order as batch changes
 
-**One sentence.** Batch-invariant kernels keep one addition order for every batch size, so identical requests stop diverging — Thinking Machines measured 80 distinct answers out of 1,000 dropping to 1, at a speed cost.
+**One sentence.** Batch-invariant kernels keep the same grouping of partial sums across batch sizes, so identical requests stop diverging.
 
 ### On the stage
 
-- The blue card is the default: of 1,000 identical temperature-0 requests, 80 distinct answers, at 26 s per batch. The orange card is the batch-invariant version: 1 distinct answer, at 42–55 s per batch. The plain card is the RL check: with alignment, KL between rollout and training stays at 0, versus about 0.001 with importance weighting alone.
-- The formula lines add: default kernels hold the same answer for 102 tokens and split at token 103; the aligned operators are RMSNorm, matmul and attention; SGLang exposes this as `--enable-deterministic-inference`; the cost on their setup is 26 s → 42–55 s per batch.
+- A split is a group of partial sums that are joined later. The default card starts with the constructed pair `batch 1: split 4`, then changes to `batch 32: split 1`. Small batches can need split additions for lack of parallel work; these exact counts are illustrations, not reported measurements.
+- The batch-invariant card keeps `every batch: split 4`. Fixed split 4 is one possible invariant implementation, not the definition or the only choice.
+- The default card then reports 80 distinct answers among 1,000 requests. The invariant card reports 1 distinct answer among the same requests. The final formula preserves the required experimental input: temperature 0.
 
-### The reported numbers
+### The reported completion experiment
 
-All numbers in this step are reported by Thinking Machines (same post as Step 2): 1,000 completions of 1,000 tokens from Qwen3-235B-A22B-Instruct-2507 at temperature 0 produced 80 unique completions under vLLM's default kernels (the most common appearing 78 times), all identical under their batch-invariant kernels; the answers agreed for the first 102 tokens and split at token 103. Their RLVR run on BigMath collapsed without off-policy correction, held KL near 0.001 with importance weighting, and held KL flat at 0 with a bitwise-aligned sampler and trainer. Serving cost on Qwen3-8B moved from 26 s (default) to 55 s (unoptimized deterministic) or 42 s (improved attention kernel) per batch. SGLang's "Towards Deterministic Inference in SGLang and Reproducible RL Training" (2025-09-22, https://lmsys.org/blog/2025-09-22-sglang-deterministic/) reports the same approach in SGLang with an average slowdown of about 34%.
+Thinking Machines used Qwen3-235B-A22B-Instruct-2507, one prompt and 1,000 temperature-0 completions of 1,000 tokens. Default kernels produced 80 distinct answer sequences; batch-invariant kernels produced one. The answers shared the first 102 tokens and diverged at token 103. These measured outcomes sit beside the constructed split illustration; the split counts did not come from the experiment.
 
-### A moved example
+### Worked numbers behind the stage
 
-`blog-cn.md` links slime's `examples/true_on_policy` directory for this mode. That directory no longer exists at the pinned slime revision; the current recipe is `docs/en/advanced/reproducibility.md` (`@859938dc`), which combines SGLang deterministic inference with Megatron's deterministic mode and, for the GLM-5 structure, a batch-invariant DeepGEMM build, gated by the `1e-6` logprob check from Step 3. This chapter cites the current recipe and does not repeat the article's stale path.
+The RL result is background, not another mechanism on this slide. In Thinking Machines' separate BigMath RLVR run with Qwen2.5-VL Instruct 8B and maximum rollout length 4,096, KL stayed flat at 0 with bitwise sampler–trainer alignment. Importance weighting stayed around 0.001 with occasional spikes. Batch-invariant rollout alone does not prove bitwise agreement with a different training engine.
+
+Thinking Machines' separate serving experiment used one GPU with Qwen3-8B and 1,000 requested sequences of 90–110 output tokens. It reported **26 seconds** with default vLLM, **55 seconds** with unoptimized deterministic vLLM, and **42 seconds** after improving the deterministic attention kernel. These are total times for that serving experiment, not “seconds per batch,” and they are not drawn on this slide.
+
+SGLang exposes deterministic rollout with `--enable-deterministic-inference`. Its separate offline Qwen3-8B TP1 H200 measurements reported a 34.35% average slowdown across FlashInfer and FA3, not a universal overhead. Slime's current recipe also makes the Megatron trainer deterministic; the SGLang flag alone is insufficient for bitwise sampler–trainer alignment.
+
+Sources: [Thinking Machines' completion, RL and performance sections](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/), [SGLang's deterministic-inference report](https://lmsys.org/blog/2025-09-22-sglang-deterministic/), and `THUDM/slime@859938dc`, `docs/en/advanced/reproducibility.md`.
 
 ### Next
 
-Alignment is exact but slows the kernels down. The next step keeps the fast kernels and fixes the update instead.
+The next step keeps the fast kernels and caps token weights instead.
 
 ## Step 5 · Correct the update instead
 
-**One sentence.** Importance sampling reweights each token's update by trainer ÷ rollout, and slime's TIS/MIS rules truncate, mask or veto the weights that leave a trusted range.
+**One sentence.** TIS `truncate` caps weights above 2 and leaves its lower bound unused.
 
 ### On the stage
 
-- The blue card computes one weight per token: `w = train ÷ rollout` (a ratio of probabilities; `w = 1` means the engines agree). The orange cards are three correction rules from slime's example config: TIS truncates `w` into `[0.5, 2.0]`, MIS masks an out-of-range token to `w = 0` so it teaches nothing, and the veto drops the whole sequence if any token's ratio falls below `0.0001`.
-- The formula lines add: the switch is `--use-tis` with `mis.yaml`; weights can aggregate at token, sequence or geometric level; batch normalization rescales the weights to average 1 across the batch; the bypassing variant reuses rollout scores as the old policy and skips one training-engine re-forward; Thinking Machines' RL check held KL at about 0.001 with this kind of reweighting.
+- The blue card starts with three constructed raw token ratios: `[0.4, 1.2, 2.7]`.
+- The TIS card changes from `capped w = ?` to `[0.4, 1.2, 2.0]`. Only 2.7 changes. In `truncate` mode, the configured 0.5 lower bound is unused.
+- The final line labels these as TIS outputs **before later correction rules**, so they are not presented as final normalized weights.
 
-### The pinned config
+### Formula and symbols
 
-`mis.yaml` at `THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501` sets `use_tis: true`, `use_rs: true`, `tis_level: "token"`, `tis_mode: "truncate"` with `tis_lower_bound: 0.5` and `tis_upper_bound: 2.0`, `tis_batch_normalize: true`, and `rs_veto_threshold: 1.0e-4`. The helper README documents the three levels (token is simple but biased; sequence is unbiased with high variance; geometric is the compromise), the bypassing-PPO variant that skips the re-forward, and the decoupled three-policy variant. These are defaults of one example file, not universal constants.
+$$w_i=\frac{p_t(x_i)}{p_r(x_i)}=\exp(\ell_t(x_i)-\ell_r(x_i))$$
 
-### Why masking is a trust region
+$$t_i=\min(w_i,2)$$
 
-Yingru Li and Jiacai Liu's "Part 3: Trust Region Optimization via Sequence Masking" (https://richardli.xyz/post/rl-collapse-part3/) gives the reading behind MIS: a token whose behaviour probability is far from the trainer's sits outside the region where the correction is trustworthy, and clipping still admits it with a large weight, so masking removes it from the gradient entirely. Their sequence-level analysis also motivates the geometric level: a product of per-token ratios grows with sequence length, while the geometric mean stays length-invariant.
+| Symbol | Meaning | Source |
+|---|---|---|
+| $w_i$ | Raw training-to-rollout probability ratio for token $i$ | This step |
+| $t_i$ | Ratio after TIS `truncate`, before batch normalization | `mis.py` |
+| $\ell_t(x_i),\ell_r(x_i)$ | Training and rollout log probs for token $x_i$ | Step 1's definition |
+
+### The numbers on the stage
+
+| Raw $w_i$ | TIS $t_i$ before batch normalization |
+|---:|---:|
+| 0.4 | 0.4 |
+| 1.2 | 1.2 |
+| 2.7 | 2.0 |
+
+This is one correction rule on the stage. The other enabled rules and the final normalization are worked below, outside the slide.
+
+### Example config outside this slide
+
+RS is a separate rejection-sampling rule. It reads the **raw** ratios and gives `[0.4, 1.2, 2.7]` the loss mask `[0, 1, 0]` because only 1.2 lies inside `[0.5, 2]`. Masking changes the loss mask, not the stored raw ratio. A masked token has zero gradient contribution and is excluded from the loss average.
+
+The same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean `(0.4 + 1.2 + 2.0) / 3 = 1.2`. The normalized TIS weights are `[1/3, 1, 5/3]`. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.
+
+The config also enables a veto: if any valid token's raw ratio is below `0.0001`, the helper masks the whole sequence. Token, sequence and geometric aggregation and the bypassing-PPO variant stay outside this worked example. `--use-rollout-logprobs` and `--use-tis` are mutually exclusive.
+
+The rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime's two-sided token mask is an additional implementation detail.
+
+Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>, `README.md:131-134`, `mis.py:58-82,98-112,213-245`, and [rl-collapse Part 3](https://richardli.xyz/post/rl-collapse-part3/).
 
 ### Next
 
-Both fixes are now on the table. The last step matches each one to a goal.
+The last step selects alignment or correction by goal, then returns to rollout's remaining work.
 
 ## Step 6 · Pick by goal
 
-**One sentence.** slime's usage guide matches the fix to the goal: align the backends to eliminate the gap exactly, or correct the update to keep throughput — and both need the rollout score saved without post-processing.
+**One sentence.** Alignment targets exact scores, while correction keeps fast kernels and leaves the numerical score gap in place.
 
 ### On the stage
 
-- The blue card is alignment: exact, KL = 0, but the kernels run slower and the backend choices are constrained. The orange card is correction: approximate, KL ≈ 0.001 in Thinking Machines' RL check, but the fast kernels stay and only the bounds need tuning.
-- The formula lines state slime's guide (eliminate → align; keep throughput → correct), note that both fixes need unprocessed rollout scores, and close the chapter: with the numbers checked, the next chapter asks whether rollout itself can generate less — speculative decoding in RL.
+- The goal card first reads `exact scores`, and the alignment card reads `selected`. Alignment needs deterministic computation on both rollout and trainer.
+- The goal then changes to `fast kernels`, and the correction card changes to `selected`. The caption and subtitle keep the warning that correction changes the update while the engines' score gap remains.
+- The final card introduces the next chapter's visible workload: one rollout-model pass per generated token. It asks whether a helper model can guess several tokens for the rollout model to verify together.
 
-### The usage guide
+### Choice and evidence boundaries
 
-`blog-cn.md`'s guide section recommends Truly-On-Policy-style alignment when the goal is to eliminate the mismatch, and an algorithmic correction such as MIS when the goal is to keep throughput. That recommendation is design guidance from the slime team; this chapter does not repeat the article's own measured curves, which still carry TODO markers. The verified trade-off pair on the stage is from Step 4's sources: KL = 0 at 42–55 s per batch against KL ≈ 0.001 with the default kernels' speed.
+Slime's usage guide recommends backend alignment to eliminate mismatch and algorithmic correction to preserve fast kernels. Correction needs matching, unprocessed rollout log probs for its ratios. Alignment does not need those scores to function, although measuring or validating the mismatch still requires scores from both sides.
+
+The RL source's zero KL belongs to bitwise alignment. Its roughly 0.001 KL belongs to importance weighting in a separate RL setup. Neither value is paired with the serving experiment's 26, 42 or 55 seconds as a measured trade-off. No local benchmark establishes correction's end-to-end throughput here.
 
 ### The post-processing caveat
 
-Both fixes compare the sampler's score with the trainer's score token by token, so the sampled tokens must reach training untouched. `blog-cn.md` points out that agent pipelines often post-process responses — Search-R1 trims them in `search_r1/llm_agent/generation.py` and slime's retool example does the same in `examples/retool/generate_with_retool.py` — and any such trimming breaks the token-to-score match. The article reports that removing the post-processing still reached similar rewards on strong base models; re-forwarding a trimmed response on the rollout engine would restore scores but adds a full extra pass. Chapter 13 Step 8's padded, untrimmed training batch is the shape this chapter's fixes assume.
+For correction, sampled tokens must reach training untouched so each rollout log prob matches the right token. `blog-cn.md` notes response trimming in Search-R1 and slime's retool example. Trimming breaks that correspondence. Re-forwarding a trimmed response on the rollout engine can restore matching scores at the cost of another pass. This caveat belongs to correction, not to the arithmetic mechanism of kernel alignment.
 
 ### Next
 
-Chapter 12 follows one more rollout saving: a draft model that guesses several tokens so the target verifies them in one pass, and what that costs when the target itself keeps changing during RL.
+Chapter 12 calls the helper a draft model and the rollout model the target. The draft guesses several tokens and the target verifies them together. The last card's `1 rollout pass / token` is the work that approach tries to reduce.
