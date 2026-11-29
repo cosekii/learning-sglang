@@ -1,0 +1,407 @@
+[
+  {
+    "step": 1,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 17,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 1,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 17,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 1,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 16,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 2,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 26,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 2,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 26,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 2,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 26,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 2,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 26,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 2,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 21,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 2,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 21,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 3,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 32,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 3,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 32,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 3,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 32,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 3,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 32,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 3,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 21,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 3,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 21,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 4,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 7,
+    "visibleF": 17,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 4,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 7,
+    "visibleF": 17,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 4,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 7,
+    "visibleF": 17,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 4,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 7,
+    "visibleF": 17,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 4,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 7,
+    "visibleF": 18,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 4,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 7,
+    "visibleF": 18,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 5,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 5,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 5,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 5,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 5,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 19,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 5,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 19,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 6,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 6,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 6,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 6,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 24,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 6,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 19,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 6,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 19,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 7,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 20,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 7,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 20,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 7,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 20,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 7,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 20,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 7,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 5,
+    "visibleF": 17,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 7,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 5,
+    "visibleF": 17,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 8,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "visible0": 6,
+    "visibleF": 28,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 8,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "visible0": 6,
+    "visibleF": 28,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 8,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "visible0": 6,
+    "visibleF": 28,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 8,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "visible0": 6,
+    "visibleF": 28,
+    "minFont": 14.806,
+    "failures": []
+  },
+  {
+    "step": 8,
+    "combo": "zh-390",
+    "entry": "direct",
+    "visible0": 6,
+    "visibleF": 19,
+    "minFont": 11.76,
+    "failures": []
+  },
+  {
+    "step": 8,
+    "combo": "zh-390",
+    "entry": "previous",
+    "visible0": 6,
+    "visibleF": 19,
+    "minFont": 11.76,
+    "failures": []
+  }
+]
