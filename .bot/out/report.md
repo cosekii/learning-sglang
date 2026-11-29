@@ -4366,6 +4366,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分卡**（自评）：两步易读 **12/12**；机制 R6 各 **2/2**（滤波是同一副本高度随相位下降，VAD 是同一组小段被逐个判定、跳过段变样、括号随连续长度增长）；原十二项不降级（#6 处理前后同屏同尺、#4 图自己说话、#9 少讲部分仍在深讲的「范围」里）。R1 复述：Step 5「高通把同一份声音里低沉的嗡声调小，旁边 200 Hz 的声音不变」；Step 6「检测器一个个看 20 ms 的小段，太轻的跳过，连够三个才算开始说话」。Voxt-03 的关闭与否由协调固定复审决定，不提前核销。
 - **遗留**：按 direction.md 下一单元是 Voxt-13（Ch.17／18／19／20 导读框只有运动），随后 P1 Voxt-14～21；Voxt-03 的 Steps 7／8 维持对抗复核结论不返工。收尾 4321 dev server 已停，本 fence 无残留 headless Chrome。
 
+
 ## 2026-11-29 14:18 PST · lane d · Voxt-03 Steps 5／6 复审返工（连续计数归零、顺序扫描、审计假通过）
 
 - **单元**（协调对 `bbc0f47` 的复审：Voxt-03 仍 NO-GO，三条 finding 全部在本轮修）：(1) `vadRun()` 遇到第一个安静小段就 break，左面板相位 3／4 判完安静段后仍留着 `20 ms` 括号，与 pinned `Voxt/internal/vad/vad.go:239-278` 的 `d.run = 0` 不符；(2) 两块面板的扫描高亮由同一 `phase` 推出，同时移动、同时变色，违反 EVAL 第 0 节 R6「一次只有一个对象在动」；(3) 审计假通过：Step 5 只比 `d` 不等、`copyFull`/`shrink` 硬编码、失败仍 exit 0、没有 final-phase 校验和负控。
@@ -4377,3 +4378,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **门**（dev server 自起在 4321，收尾已停）：`npm run build` 73 页 rc=0；`BOOK=voxt ONLY=3 npm run transcript` 静默，diff 只含 Step 6 图例、判定与消失的左括号行；`deep-check 3` 双语 8 节 ok；`zh-check` all clear；`STEP=5／6 readability` 各 0 机械问题；`mobile` 英 ＋ `STEP=5／6 LANG=zh` 在 360／390／430 px 均 no layout breaks（含 SVG 字号门）；`git diff --check` 干净。审计 **12 组／90 状态、0 失败**，负控 2／2 按预期报错，退出码 0（负控模式下坏机制会让它非零）。
 - **评分卡**：易读分两步仍 **12/12**；Step 6 的 R6 之前名义 2/2 实为两块面板同时动，本轮返工后每次只有一个对象在动，R6 依据改为逐相 DOM 断言；Step 5 的 R6 依据改为实测振幅 34→13.2→5.13，不再只看 `d` 不等。原十二项不降级。Voxt-03 的关闭仍由协调固定复审决定。
 - **证据／地址**：代表图 `.bot/out/voxt03-steps56-audit/zh-390-previous-s6-p8.png`（中 390 px 前步入口、末相）；本地 `http://localhost:4321/learning-sglang/voxt/ch/microphone-to-voice-frames/?step=6`（dev server 已关，开用 `npx astro dev --background`）。
+
+## 2026-11-29 14:22 PST · lane k1 · Omni-05 全章五步对象变化返工
+
+- **当前单元交接**：direction 要求保留的 Omni-24 后续提交 `a893017`／`64c06f2` 已是本轮开始 HEAD 的祖先，工作树干净；本轮未回写固定 `f9af60e`，未返工 queued 后续提交，也未把 Omni-23 的关闭扩到 Omni 03。随后完成指定的下一新单元：Omni 01 Steps 1–5 的 Omni-05。
+- **五步教程改动**：Step 1 的同一百格随五行配置由 0→2→4→82→92→94 格变蓝；Step 2 逐相形成六个进程框，`talker_ar` 与 `code2wav` 先后进入同一蓝框；Step 3 将六张进程卡逐个放入 GPU／CPU 组并更新计数；Step 4 的请求路线逐条形成 0→8 条主图箭头，再列下方三条，形成顺序不冒充运行顺序；Step 5 先拒绝并划掉错名，再让同一个 `0.78` 依次经过第 1、2、3 关，最后进入工厂调用。双语组件与 deep 同步；MDX 的事实与出处无需改动。提交 `34c88e2`、`d32e843`、`b804dba`、`7af157a`、`3c5ef07`，均已推 `origin/tutorials`；Step 3／5 首次推送被拒后均 `git pull --rebase origin tutorials` 再推成功，未 force-push。
+- **门**：rebase 后 `npm run build` **73 页**通过；五步 `readability` 全过；`deep-check 01` 与 `zh-check` 通过；英中全章 360／390／430 px `mobile` 及中文逐步字号门全过；transcript 连续两次生成一致且无布局告警，**868 词**，SHA-256 `43849edfce2e7fae140ff7ec166e9dcc6595487c9be53f95e163630d28a97a43`；`git diff --check` 通过。本目录 `node_modules` 原是指向协调 checkout 的符号链接，只删除本目录链接并本地 `npm install`，package 文件无 diff，未进入或修改协调 checkout。
+- **机制矩阵**：`.bot/out/omni05-held-reveal-audit.mjs` 与 `report.json` 覆盖五步 × 英桌面／中桌面／中文 390 px × direct／前步入口（Step 1 只 direct），共 **27 个入口组合、207 个相位状态、54 张 PNG、0 failures**。每相核对 counter、step、phase、对象数量或字段：百格、进程卡、共用框成员、设备卡、请求边都按预期变化；Step 5 的 `gate=null,null,1,2,3`、错名删除线和工厂值顺序全过。最终文字重叠、SVG 出界、页面横溢均为 **0**；桌面最低 **14.806 CSS px**，中文 390 px 最低 **11.76 CSS px**。首轮采集因 `Page.loadEventFired` 等待超过 10 分钟且无结果作废；给 goto 加 15 秒上限并加入口日志后，同一教程树完整重跑通过。
+- **评分与证据边界**：主线程按组件、transcript、双语 deep 和逐相 DOM 冷读，五步 R1–R5 各 **10/10**、机制 R6 自评 **2/2**、原十二项自评 **24/24**、新内容洞 **0**。R1 分别为：预算逐份填到 94%；七 stage 合成六进程；四进程用 GPU、两进程用 CPU；主图八条加下方三条，十跨一内；错名先拒，正确的值过三关。独立 reviewer 因配置模型 `qweneval/qwen-latest-series-invite-1102#high` 不存在未启动，未计证据。当前模型不能读取 PNG，未声称视觉通过；代表图 `.bot/out/omni05-held-reveal-audit/s5-zh-390-direct-p4.png`，主人与协调可直接查看。
+- **剩余**：Omni-05 只记作者修复完成，关闭与整章 verdict 仍由协调固定复审决定；固定 `f9af60e` 的 Step 5 GO 不扩大成本轮新 verdict。下一单元按 direction 从 Omni-69～75 的 P1 开始，queued 后续提交不返工。未跑全站回归、真实 SGLang-Omni、模型或 GPU。查看地址 `http://localhost:4322/learning-sglang/omni/ch/01-config-to-runtime/?step=5`；本轮 4322 dev server 在收尾关闭。
