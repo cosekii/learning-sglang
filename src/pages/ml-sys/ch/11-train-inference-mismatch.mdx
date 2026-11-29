@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 11-train-inference-mismatch
+---
+import TrainInferenceMismatch from '../../../components/ml-sys/TrainInferenceMismatch.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-11-train-inference-mismatch');
+
+<TrainInferenceMismatch client:load {...mlSysNeighbors('11-train-inference-mismatch')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter follows the completed sections of `Awesome-ML-SYS-Tutorial/rlhf/slime/mismatch/blog-cn.md` (what the mismatch is, why it happens and the two fix families). That article's own experiment sections still carry TODO markers, so this chapter does not reuse its measured curves or collapse claims. Mechanisms and numbers are instead pinned to their original sources: Thinking Machines Lab's "Defeating Nondeterminism in LLM Inference" (2025-09-10), the SGLang team's "Towards Deterministic Inference in SGLang and Reproducible RL Training" (2025-09-22), `THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501` for `examples/train_infer_mismatch_helper/README.md` and `mis.yaml`, `THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7` for `docs/en/advanced/reproducibility.md`, and Yingru Li and Jiacai Liu's "Part 3: Trust Region Optimization via Sequence Masking" (rl-collapse series). This chapter has no direct zero-to-sglang mapping. Step 1's two log probs are constructed teaching values, not a measured run.
+
+Step 1 follows the mismatch definition in `blog-cn.md`: identical weights on both engines can still give different log probs for the same token sequence. The displayed scores are constructed; the foot says so on the stage.
+
+Step 2 follows Thinking Machines' batch-invariance analysis: floating-point addition is not associative, and kernels change their reduction order with batch size. The 0.1 + 0.2 + 0.3 example is real IEEE-754 arithmetic, reproducible in any console. Rollout-is-decode and training-is-prefill come from the same `blog-cn.md` section.
+
+Step 3 follows the pinned helper README's flag and metric names (`--use-rollout-logprobs`, `--get-mismatch-metrics`, `train_rollout_logprob_abs_diff`, `mismatch_kl`, `mismatch_k3_kl`) and the pinned reproducibility guide's GLM-5 gate of `train_rollout_logprob_abs_diff < 1e-6`.
+
+Step 4 follows Thinking Machines' reported results: 1,000 identical temperature-0 completions gave 80 distinct outputs with default kernels and 1 with batch-invariant kernels, diverging at token 103; their RL check held KL flat at 0 with alignment versus about 0.001 with importance weighting; their Qwen3-8B serving timing moved from 26 s to 42–55 s per batch. The SGLang switch name comes from the deterministic-inference post. The `examples/true_on_policy` directory linked by `blog-cn.md` no longer exists at the pinned slime revision; the current recipe lives in `docs/en/advanced/reproducibility.md`, which Step 3 and this step cite instead.
+
+Step 5 follows the pinned `mis.yaml` defaults (`tis_mode: truncate` with bounds 0.5 and 2.0, `tis_batch_normalize: true`, `rs_veto_threshold: 1.0e-4`) and the helper README's three levels (token, sequence, geometric) and bypassing-PPO variant. The trust-region reading of masking follows the rl-collapse Part 3 post.
+
+Step 6 follows the usage guide in `blog-cn.md`: align the backends to eliminate the gap, or apply algorithmic correction to keep throughput. Both fixes need unprocessed rollout log probs; the post-processing caveat (Search-R1 and retool trim responses) is recounted in this step's deep dive.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章依据 `Awesome-ML-SYS-Tutorial/rlhf/slime/mismatch/blog-cn.md` 已完成的小节（什么是训推不一致、为什么发生、两类解决办法）。该文实验小节仍带 TODO 标记，本章不引用它的实测曲线和崩溃结论。机制与数字改回原始来源核对：Thinking Machines Lab 的 “Defeating Nondeterminism in LLM Inference”（2025-09-10）、SGLang 团队的 “Towards Deterministic Inference in SGLang and Reproducible RL Training”（2025-09-22）、`examples/train_infer_mismatch_helper/README.md` 与 `mis.yaml`（固定到 `THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501`）、`docs/en/advanced/reproducibility.md`（固定到 `THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7`），以及 Yingru Li 和 Jiacai Liu 的 “Part 3: Trust Region Optimization via Sequence Masking”（rl-collapse 系列）。本章没有直接的 zero-to-sglang 对照章。第 1 步的两个分数是构造教学值，不是实测运行。
+
+第 1 步依据 `blog-cn.md` 对训推不一致的定义：两条引擎装同样的权重，对同一 token 序列也可能给出不同的 log prob。展示的分数是构造的，台上脚注已说明。
+
+第 2 步依据 Thinking Machines 的 batch-invariance 分析：浮点加法不满足结合律，kernel 会随 batch 大小改变归约顺序。0.1 + 0.2 + 0.3 的例子是真实的 IEEE-754 运算，任何控制台都能复现。rollout 是 decode、训练是 prefill 的说法来自 `blog-cn.md` 同一小节。
+
+第 3 步依据固定版 helper README 的开关与指标名（`--use-rollout-logprobs`、`--get-mismatch-metrics`、`train_rollout_logprob_abs_diff`、`mismatch_kl`、`mismatch_k3_kl`），以及固定版 reproducibility 指南的 GLM-5 门槛 `train_rollout_logprob_abs_diff < 1e-6`。
+
+第 4 步依据 Thinking Machines 报告的结果：1,000 个 temperature 0 的相同请求，默认 kernel 给出 80 种不同输出，batch-invariant kernel 给出 1 种，分叉在第 103 个 token；他们的 RL 检查中，对齐把 KL 保持在 0，重要性加权约为 0.001；他们的 Qwen3-8B 服务计时从每批 26 秒变成 42–55 秒。SGLang 开关名来自 deterministic-inference 文章。`blog-cn.md` 链接的 `examples/true_on_policy` 目录在固定版 slime 中已不存在；当前做法写在 `docs/en/advanced/reproducibility.md`，第 3 步与本步改引该文。
+
+第 5 步依据固定版 `mis.yaml` 默认值（`tis_mode: truncate`、区间 0.5 与 2.0、`tis_batch_normalize: true`、`rs_veto_threshold: 1.0e-4`）、helper README 的三个层级（token、sequence、geometric）和 bypassing PPO 变体。把屏蔽理解为信任域的读法来自 rl-collapse 第 3 篇。
+
+第 6 步依据 `blog-cn.md` 的使用指南：要消除差距就对齐后端，要保住吞吐就做算法修正。两种办法都需要未加工的 rollout log prob；后处理注意事项（Search-R1 与 retool 会裁剪响应）在本步深入讲解里转述。
+
+</details>

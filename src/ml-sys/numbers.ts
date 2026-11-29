@@ -520,3 +520,33 @@ export const SNAP_MEM_FRAC_LLM = 0.85;
 export const SNAP_MEM_FRAC_VLM = 0.8;
 export const SNAP_MEM_FRAC_LOW = 0.65;
 export const SNAP_REQS_PER_WORKER_RULE = 20;
+
+// Chapter 11: training–inference numerical mismatch.
+// Step 1's two log probs are constructed teaching values, not a measured run.
+export const TIM_ROLLOUT_LOGPROB = -2.318417;
+export const TIM_TRAINING_LOGPROB = -2.318442;
+export const TIM_LOGPROB_DIFF = Math.abs(TIM_ROLLOUT_LOGPROB - TIM_TRAINING_LOGPROB);
+
+// Thinking Machines Lab, "Defeating Nondeterminism in LLM Inference" (2025-09-10).
+// 1,000 identical Qwen3-235B completions at temperature 0.
+export const TML_COMPLETIONS = 1000;
+export const TML_UNIQUE_DEFAULT = 80;
+export const TML_UNIQUE_ALIGNED = 1;
+export const TML_SHARED_TOKENS = 102;
+export const TML_DIVERGE_TOKEN = 103;
+// Their RL check: importance weighting holds KL near 0.001; bitwise alignment holds it at 0.
+export const TML_KL_REWEIGHTED = 0.001;
+export const TML_KL_ALIGNED = 0;
+// Their Qwen3-8B serving timing per batch: default vs deterministic kernels.
+export const TML_BATCH_DEFAULT_S = 26;
+export const TML_BATCH_ALIGNED_SLOW_S = 55;
+export const TML_BATCH_ALIGNED_FAST_S = 42;
+
+// THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501 examples/train_infer_mismatch_helper/mis.yaml.
+export const MIS_TIS_LOWER = 0.5;
+export const MIS_TIS_UPPER = 2.0;
+export const MIS_VETO = 0.0001;
+
+// THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7 docs/en/advanced/reproducibility.md:
+// the GLM-5 end-to-end check requires train/rollout logprob abs diff below this gate.
+export const SLIME_LOGPROB_GATE = 0.000001;

@@ -27,7 +27,7 @@
 | 07 | `rl` | `weight-updates` | 权重更新通道 | 对照从磁盘重读与进程间直接传输，并标出每份权重何时可被替换。 | 新权重怎样从训练端安全到达推理端，等待花在哪里？ | 第 4、6 章 | `Awesome/rlhf/sys-design/readme-1.md`；`Awesome/sglang/latency-accelerate-for-weight-updates/readme.md` | 权重传得再快，训练端装不下完整状态时怎么办？ |
 | 08 | `rl` | `fsdp2-training-backend` | FSDP2 训练后端 | 把参数、梯度和优化器状态分片，再看 rollout 前怎样收齐权重。 | FSDP2 怎样省训练显存，又怎样与 slime 的 rollout 接口接上？ | 第 6、7 章 | `Awesome/rlhf/slime/fsdp/readme.md`；`Awesome/rlhf/sys-design/readme-2.md` | 分片省下状态显存后，每个数本身还能占更少位吗？ |
 | 09 | `rl` | `fp8-rollout-training` | FP8 采样与训练 | 把 FP8 张量放在 rollout 和训练两条路上，标出精度转换与反量化位置。 | 两边都用 FP8 时，哪些计算省空间或时间，哪些差异仍要测量？ | 第 6、8 章 | `Awesome/rlhf/slime/fp8/readme.md` | FP8 之外继续压到 INT4，怎样让训练知道量化带来的变化？ |
-| 10 | `rl` | `int4-qat-rollout` | INT4 QAT 与 rollout | 把量化感知训练、INT4 权重和 rollout 显存放进同一轮 RL。 | 低精度 rollout 怎样把超大模型装进单机，训练又怎样补偿量化误差？ | 第 2、9 章 | `Awesome/rlhf/slime/int4/readme.md` | target 每轮 RL 都会更新，draft 怎样跟着变化中的 target 学习？ |
+| 10 | `rl` | `int4-qat-rollout` | INT4 QAT 与 rollout | 把量化感知训练、INT4 权重和 rollout 显存放进同一轮 RL。 | 低精度 rollout 怎样把超大模型装进单机，训练又怎样补偿量化误差？ | 第 2、9 章 | `Awesome/rlhf/slime/int4/readme.md` | 同样的权重、同样的 token，训练和推理打出的分数真的一样吗？ |
 | 11 | `rl` | `train-inference-mismatch` | 训练与推理的数值差 | 给同一权重和同一 token 序列画上两条计算路，再比较 log probability。 | 差异从哪些算子和归约顺序产生，后端对齐与算法修正各自改变什么？ | 第 6、9 章；第 1 本 Ch. 4 Steps 1–4 | `Awesome/rlhf/slime/mismatch/blog-cn.md` 已完成小节；`Awesome/rlhf/slime/fp8/readme.md`；文内链接的原始代码与算法出处 | 数值路径查清以后，rollout 本身还能少做哪些生成工作？ |
 | 12 | `rl` | `rl-speculative-decoding` | RL 中的投机解码 | 让 draft 随训练更新，对照 rollout 吞吐与新增训练秒数。 | draft model 也更新时，投机解码怎样影响采样速度和接受长度？ | 第 6、11 章；第 1 本 Ch. 15 Steps 3–8 只回指 draft–verify | `Awesome/rlhf/slime/spec/readme.md` | 一次生成变成多轮工具调用后，哪些状态要跨轮保留？ |
 | 13 | `practice` | `multi-turn-agent-rl` | 多轮智能体 RL | 跟着一个任务走过模型、工具、再进模型，并标出每轮的训练归属。 | 多轮消息、工具结果和图像怎样进入同一条 rollout，训练时又怎样区分？ | 第 6、12 章 | `Awesome/rlhf/slime/vlm-multi-turn/readme.md`；`Awesome/rlhf/verl/multi-turn/code-walk-through/readme-6.md`；`Awesome/rlhf/verl/server-based/veRL-server-based-rollout.md` | 多轮链路变长后，等待究竟落在哪一段？ |
@@ -37,7 +37,7 @@
 
 ## 来源限制
 
-- `Awesome/rlhf/slime/mismatch/blog-cn.md` 仍有实质 TODO，部分实验配置和结果也未对齐。制作第 11 章前必须另核原始代码、配置和算法出处；补齐前不使用该文的实验数字支撑 TIS、MIS 或 bitwise 对齐结论，也不把该章标成可制作。缺源时可以跳过本章，先做后续章节。
+- `Awesome/rlhf/slime/mismatch/blog-cn.md` 仍有实质 TODO，部分实验配置和结果也未对齐。第 11 章已于 2026-11-28 解闸制作：机制与数字改回原始来源核对（Thinking Machines 的 batch-invariance 文章、SGLang deterministic-inference 文章、`THUDM/slime@9bbe3377` 的 train_infer_mismatch_helper README 与 mis.yaml、`THUDM/slime@859938dc` 的 reproducibility.md、rl-collapse 第 3 篇）；该文带 TODO 的实验小节（K3 KL 曲线、MoE 崩溃、config 1–4 结果）一律不用，`examples/true_on_policy` 链接已失效，改引 reproducibility.md。
 - `Awesome/sglang/nvidia-dynamo/dynamo.md` 主要支撑启动、请求和 debug 操作。第 5 章不从这篇操作记录推出架构性能结论，分布式概念另核 `IE` 列出的章节。
 - 规划表中的 `Pending Review` 文章只列已经公开、可回查的内容。写章时若找不到支撑某一结论的原文或代码，就删掉该结论，不补写猜测。
 - `Awesome/engineer/hybrid-prefix-cache/learn-plan.md` 是写作草稿，不作事实来源。第 3 章只从公开成文文章和文章链接的固定版本源码取事实，不使用本机配置、日志或个人信息。
