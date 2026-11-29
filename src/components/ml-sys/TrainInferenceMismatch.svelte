@@ -36,9 +36,9 @@
     formulas: [
       { en: 'same weights after Ch. 7 Step 6’s complete update', zh: '第 7 章第 6 步完整更新后，两边权重相同' },
       { en: `gap = |${N.TIM_ROLLOUT_LOGPROB} − (${N.TIM_TRAINING_LOGPROB})| = ${N.TIM_LOGPROB_DIFF}`, zh: `差距 = |${N.TIM_ROLLOUT_LOGPROB} − (${N.TIM_TRAINING_LOGPROB})| = ${N.TIM_LOGPROB_DIFF}` },
-      { en: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}` },
       { en: 'e ≈ 2.71828, a fixed number', zh: 'e ≈ 2.71828，一个固定数值' },
       { en: 'exp(x) = e^x · turns a log value back into a probability', zh: 'exp(x) = e^x · 把对数还原成概率' },
+      { en: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(${N.TIM_TRAINING_LOGPROB} − (${N.TIM_ROLLOUT_LOGPROB})) = ${N.TIM_PROB_RATIO_TEXT}` },
       { en: 'Next: why can the two log probs differ?', zh: '下一步：两个 log prob 为什么不同？' },
     ],
     mobile: {
@@ -49,9 +49,9 @@
       formulas: [
         { en: 'Same weights: Ch. 7 Step 6', zh: '同一权重：第 7 章第 6 步' },
         { en: `gap = ${N.TIM_LOGPROB_DIFF}`, zh: `差距 = ${N.TIM_LOGPROB_DIFF}` },
-        { en: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}` },
         { en: 'e ≈ 2.71828, a fixed number', zh: 'e ≈ 2.71828，一个固定数值' },
         { en: 'exp(x) = e^x · log value → probability', zh: 'exp(x) = e^x · 对数 → 概率' },
+        { en: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}`, zh: `w = exp(logpₜ − logpᵣ) = ${N.TIM_PROB_RATIO_TEXT}` },
         { en: 'Next: why are they different?', zh: '下一步：为什么不同？' },
       ],
     },

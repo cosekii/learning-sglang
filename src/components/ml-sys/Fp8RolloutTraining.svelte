@@ -190,8 +190,8 @@
     title: 'Compare · 4 of 4: measured gains are uneven', titleZh: '对照 · 4/4：实测收益并不一致',
     subtitle: 'non-RL = not a reinforcement-learning run · same model and settings',
     subtitleZh: '非 RL = 不是强化学习训练 · 两边使用同一模型和设置',
-    foot: 'InfiR2 public non-RL row; exact configuration is in the deep dive.',
-    footZh: 'InfiR2 公开非 RL 一行；精确配置见深入讲解。',
+    foot: 'micro-batch 2 · UE8M0 scales · efficiency-test GPU unspecified.',
+    footZh: 'micro-batch 2 · UE8M0 scale · 效率测试 GPU 未注明。',
     legend: 'Orange = BF16 · blue = FP8 · time and memory each use one shared scale', legendZh: '橙 = BF16 · 蓝 = FP8 · 时间和显存各自使用同一比例',
     measure: true, costs: true, desktopH: 540,
     nodes: [
@@ -211,7 +211,7 @@
     mobile: {
       title: 'Compare · 4/4: uneven gains', titleZh: '对照 · 4/4：实测收益不一致',
       subtitle: 'non-RL = not reinforcement learning', subtitleZh: '非 RL = 不是强化学习',
-      foot: 'InfiR2 public non-RL row; settings in the deep dive.', footZh: 'InfiR2 公开非 RL 一行；设置见深入讲解。',
+      foot: 'micro-batch 2 · UE8M0 · GPU unspecified.', footZh: 'micro-batch 2 · UE8M0 · GPU 未注明。',
       legend: 'Orange = BF16 · blue = FP8 · shared scales', legendZh: '橙 = BF16 · 蓝 = FP8 · 各自同一比例',
       formulas: [
         { en: `${N.FP8_PUBLIC_TOTAL_BF16_MS.toLocaleString('en-US')} − ${N.FP8_PUBLIC_TOTAL_FP8_MS.toLocaleString('en-US')} = ${N.FP8_PUBLIC_TIME_SAVED_MS} ms`, zh: `${N.FP8_PUBLIC_TOTAL_BF16_MS.toLocaleString('en-US')} − ${N.FP8_PUBLIC_TOTAL_FP8_MS.toLocaleString('en-US')} = ${N.FP8_PUBLIC_TIME_SAVED_MS} ms` },
@@ -451,6 +451,9 @@
           {/each}
           <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
         </g>
+      {/if}
+      {#if step === 5}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Qwen2.5-1.5B · 8k · TP 1 · CP 1 · non-RL', 'Qwen2.5-1.5B · 8k · TP 1 · CP 1 · 非 RL') : t('InfiR2 Qwen2.5-1.5B non-RL · 8k context · TP 1 · CP 1', 'InfiR2 Qwen2.5-1.5B 非 RL · 8k 上下文 · TP 1 · CP 1')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

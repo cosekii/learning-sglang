@@ -1,3 +1,23 @@
+# lane k2 本轮报告 · ML-38 配置脚注与 ML 11 定义顺序
+
+日期：2026-11-29。类型：P2 修旧。开始 HEAD 与 `origin/tutorials` 均为 `73e2e77`，工作树干净。前一轮自选改进有主人「take a fresh, self-chosen improvement」的明确记录；本轮按主人重新指明的 P0 → P1 → 新步 → P2 顺序执行，不再自选题。范围只有 ML 09 Step 6、ML 11 Step 1、生成 transcript 和本报告；其他章、其他书、`.bot/memory/` 均未改。
+
+## 逐项核对与实际修改
+
+- **ML-31／32 不重写。** 独立源码核对确认 `728394c` 已把 ML 03 的 Next 收窄为 ML 04 开场的「更多卡反而更晚」，`e4a3c8e` 已把 ML 04 尾问改成 worker 怎样启动，ML 05 Step 1 直接回答 readiness 与 HTTP 顺序。两项在当前读者界面已满足原 finding，无新增教程改动。
+- 继续核对 ML-36、ML-56～59，现有提交也已分别删除 long-tail 扩展、补历史动机、修正回指、buffer 卡和虚线框措辞，没有为凑第二个 P2 制造返工。**ML-38 仍有一处真实缺陷**：Step 6 脚注写「精确配置见深入讲解」，但 `9d0fbd5` 已删除该配置段。
+- **ML-38 作者修复完成，待协调固定复审。** 舞台改为两行居中脚注，桌面和手机都直接给出 Qwen2.5-1.5B、非 RL、8k context、TP 1、CP 1、micro-batch 2、UE8M0 和效率测试 GPU 未注明；删除四处失效 deep 指针。`340 → 376` 仍不恢复，双语 deep 保持只讲图上时间／显存测量。独立 explore 终审 **GO**，这不是协调 verdict，也不自行核销。
+- 主人指出的 ML 11 顺序问题同时修正：桌面和手机的 `e`、`exp(x)=e^x` 定义都移到 `w=exp(...)` 之前，没有改算式、caption 或 deep。
+
+## 硬门与证据
+
+- `npm run build` **73 页**通过。ML 09／11 的 transcript 均无 clipped／overlap／rule，readability 各 **0** 机械问题，deep-check、zh-check、英中三宽度 mobile 和各自改动中文字号门全过；`git diff --check` 干净。
+- ML 09 transcript **2,032 词**，SHA-256 `e04563b716a4b755cdf91950846c57108ad0e94b961e315fadc382f55279384d`；Step 6 明列两行完整配置。ML 11 transcript **1,547 词**，SHA-256 `1a5664237e54498e18afa253c0f66fd89f881007e581a20746c280fd106c16ed`，定义顺序为 `e → exp → w`。
+- 代表图：`.bot/out/ml38-config/ml09-s6-en.png`、`.bot/out/ml38-config-zh/ml09-s6-zh-bottom.png`、`.bot/out/ml38-config/ml11-s1-en.png`。中文手机图采集时确认 counter `06 / 08`、phase `4 = final`。Tesseract 能读出配置、两个定义先于 `w` 的顺序；当前模型不支持图像输入，不声称视觉通过。
+- ML-65／66、ML-63／64、ML-21／22 继续 queued，未触碰、未自行关闭。未跑全站回归、真实训练、GPU 或主人最终视觉验收。本轮 4362 dev server（pid 17449）已停止，浏览器和标签页均已关闭；`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/09-fp8-rollout-training/?step=6`，查看前运行 `npx astro dev --background --port 4362`。
+
+---
+
 # lane k2 本轮报告 · ML Systems 11 Step 1 的 e 白话补充
 
 日期：2026-11-29。类型：自主易读改进。开始 HEAD 与 `origin/tutorials` 均为 `086c651`，工作树干净。主人验收后指定自选一个本书改进；本轮只做 **Ch. 11 Step 1**，不改 queued 批次、共享 drawer 或其他书，也不核销 ML-21／22、ML-65／66。
