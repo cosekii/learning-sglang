@@ -36,8 +36,11 @@
     caption: `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0; ${COLOCATED_CPU_PROCESS_COUNT} use only CPU. ${COLOCATED_GPU_PROCESS_COUNT} + ${COLOCATED_CPU_PROCESS_COUNT} = ${COLOCATED_PROCESS_COUNT} processes.`,
     captionZh: `${COLOCATED_GPU_PROCESS_COUNT} 个进程用 GPU 0，另外 ${COLOCATED_CPU_PROCESS_COUNT} 个只用 CPU。${COLOCATED_GPU_PROCESS_COUNT} + ${COLOCATED_CPU_PROCESS_COUNT} = ${COLOCATED_PROCESS_COUNT} 个进程。`,
   }, {
-    caption: `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes. What if talker_ar and code2wav first run separately, then get copies?`,
-    captionZh: `${COLOCATED_STAGE_COUNT} 个 stage 跑在 ${COLOCATED_PROCESS_COUNT} 个进程里，共交接 ${COLOCATED_REQUEST_EDGE_COUNT} 次。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
+    caption: `The route's ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs all come from one file. What stops a typo in that file?`,
+    captionZh: `这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接都来自同一份文件。写错一个名字会怎样？`,
+  }, {
+    caption: `Three checks guard every line: the field exists, the value fits, the factory accepts it. What if talker_ar and code2wav first run separately, then get copies?`,
+    captionZh: `每一行都要过三关：字段存在、值装得下、工厂接受。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -45,7 +48,8 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 4, 4, 4];
+  const PHASE_COUNTS = [4, 4, 4, 4, 4];
+  const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -72,7 +76,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 4 ? 660 : 520) : 400);
   const cells = Array.from({ length: 100 }, (_, i) => ({ used: i < COLOCATED_USED_PERCENT }));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
   const gridX = $derived(phone ? 90 : 460), gridY = $derived(phone ? 280 : 80);
@@ -127,7 +131,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes`}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes` : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -255,7 +259,7 @@
       </g>
       <text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One box = one process; shared counts once.' : 'One box is one process; the shared process still counts once.', '一框一个进程；共用进程仍只算一次。')}</text>
-      {:else}
+      {:else if step === 3}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -299,6 +303,83 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar: preprocessing, image_encoder, audio_encoder', '另外 3 条输入交接都到 talker_ar：preprocessing、image_encoder、audio_encoder')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show data flow, not strict timing.', '箭头表示数据流向，不代表严格先后。')}</text>
+      {:else}
+      <defs>
+        <marker id="check-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Before start · three checks' : 'Before anything starts · every file line faces three checks', phone ? '启动之前 · 每行过三关' : '启动之前 · 文件每一行都要过三关')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'factory = builds a stage' : 'one correct line · one with a wrong name · factory = the function that builds a stage', phone ? 'factory = 搭 stage 的函数' : '一行写对 · 一行写错名字 · factory = 搭建一个 stage 的函数')}</text>
+      <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('edited config file', '改过的配置文件')}</text>
+      <text x={phone ? 24 : 28} y={phone ? 98 : 106} class="mono">thinker:</text>
+      <rect x={phone ? 20 : 24} y={phone ? 104 : 112} width={phone ? 268 : 184} height="20" rx="4" fill="var(--accent-soft)" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms" />
+      <rect x={phone ? 20 : 24} y={phone ? 126 : 134} width={phone ? 268 : 184} height="20" rx="4" fill="var(--eos-soft)" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms" />
+      <text x={phone ? 28 : 32} y={phone ? 118 : 126} class="mono">gpu_memory_fraction: {THINKER_FRACTION}</text>
+      <text x={phone ? 28 : 32} y={phone ? 140 : 148} class="mono">gpu_memory_fractions: {THINKER_FRACTION}</text>
+      {#if !phone}
+        {#each [
+          { x: 232, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
+          { x: 392, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
+          { x: 552, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+        ] as gate}
+          <rect x={gate.x} y="62" width={gate.x === 552 ? 152 : 140} height="64" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={gate.x + (gate.x === 552 ? 76 : 70)} y="82" text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x={gate.x + (gate.x === 552 ? 76 : 70)} y="100" text-anchor="middle" class="tag">{gate.sub}</text>
+        {/each}
+        <line x1="374" y1="94" x2="390" y2="94" stroke="var(--muted)" stroke-width="1.4" />
+        <line x1="534" y1="94" x2="550" y2="94" stroke="var(--muted)" stroke-width="1.4" />
+        <text x="302" y="118" text-anchor="middle" class="tag strong" style="fill: var(--eos); transition: opacity 300ms" opacity={phase >= 1 ? 1 : 0}>✗</text>
+        <text x="302" y="142" text-anchor="middle" class="tag" style="fill: var(--eos); transition: opacity 300ms" opacity={phase >= 1 ? 1 : 0}>{t('✗ wrong name · refused', '✗ 写错名字 · 拒绝')}</text>
+        <text x="302" y="158" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 2 ? 1 : 0}>{t('✓ right name · found', '✓ 写对 · 字段存在')}</text>
+        <text x="462" y="158" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 2 ? 1 : 0}>{t(`✓ ${THINKER_FRACTION} stays ${THINKER_FRACTION}`, `✓ ${THINKER_FRACTION} 还是 ${THINKER_FRACTION}`)}</text>
+        <text x="628" y="158" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 3 ? 1 : 0}>{t('✓ factory has it', '✓ 工厂有它')}</text>
+        <text x="628" y="174" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 3 ? 1 : 0}>total_gpu_memory_fraction</text>
+        <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x="16" y="224" width="356" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="28" y="244" class="tag strong" style="fill: var(--eos)">{t('start stops · error:', '启动停止 · 报错：')}</text>
+          <text x="28" y="266" class="mono">no field 'gpu_memory_fractions'</text>
+          <text x="28" y="288" class="mono">did you mean: stages.thinker.gpu_memory_fraction</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+          <line x1="628" y1="180" x2="628" y2="216" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#check-arrow)" />
+          <rect x="392" y="224" width="312" height="88" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="404" y="244" class="tag strong" style="fill: var(--accent)">{t("the value joins thinker's factory call:", '值进入 thinker 的工厂调用：')}</text>
+          <text x="404" y="268" class="mono">total_gpu_memory_fraction = {THINKER_FRACTION}</text>
+          <text x="404" y="288" class="tag">{t('injected because the factory declares it', '工厂声明了这个参数，值才被注入')}</text>
+        </g>
+      {:else}
+        {#each [
+          { y: 178, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
+          { y: 268, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
+          { y: 358, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+        ] as gate}
+          <rect x="12" y={gate.y} width="276" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y={gate.y + 20} text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x="150" y={gate.y + 38} text-anchor="middle" class="tag">{gate.sub}</text>
+        {/each}
+        <text x="150" y="248" text-anchor="middle" class="tag" style="fill: var(--eos); transition: opacity 300ms" opacity={phase >= 1 ? 1 : 0}>{t('✗ wrong name · refused', '✗ 写错名字 · 拒绝')}</text>
+        <text x="150" y="262" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 2 ? 1 : 0}>{t('✓ right name · found', '✓ 写对 · 字段存在')}</text>
+        <text x="150" y="338" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 2 ? 1 : 0}>{t(`✓ ${THINKER_FRACTION} stays ${THINKER_FRACTION}`, `✓ ${THINKER_FRACTION} 还是 ${THINKER_FRACTION}`)}</text>
+        <text x="150" y="428" text-anchor="middle" class="tag" style="fill: var(--accent); transition: opacity 300ms" opacity={phase >= 3 ? 1 : 0}>{t('✓ factory has it · total_gpu_memory_fraction', '✓ 工厂有它 · total_gpu_memory_fraction')}</text>
+        <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x="12" y="440" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="24" y="458" class="tag strong" style="fill: var(--eos)">{t('start stops · error:', '启动停止 · 报错：')}</text>
+          <text x="24" y="478" class="mono">no field 'gpu_memory_fractions'</text>
+          <text x="24" y="496" class="mono">did you mean:</text>
+          <text x="24" y="514" class="mono">stages.thinker.gpu_memory_fraction</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x="12" y="538" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="24" y="556" class="tag strong" style="fill: var(--accent)">{t("the value joins thinker's factory call:", '值进入 thinker 的工厂调用：')}</text>
+          <text x="24" y="578" class="mono">total_gpu_memory_fraction = {THINKER_FRACTION}</text>
+          <text x="24" y="598" class="tag">{t('injected because the factory declares it', '工厂声明了这个参数，值才被注入')}</text>
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'A name the factory does not declare is refused too.' : 'A name the factory does not declare is refused too; no value is dropped quietly.', '工厂没声明的参数同样被拒绝，不会悄悄丢掉。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
       {/if}
     </svg>
   </div>

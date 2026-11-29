@@ -167,3 +167,39 @@ $$10 + 1 = 11\ \text{次交接}$$
 ### 接下来
 
 第 2 章先把共用的 `talker_ar` 和 `code2wav` 拆成两个进程，从 6 个变成 7 个，默认语音配置的 GPU 编号为 0、1；再各复制一份，变成 9 个进程，GPU 编号为 0、1、2。
+
+## 第 5 步 · 一行配置生效前的三关
+
+> **一句话：** 任何东西启动之前，配置里的每一行都要过三关——字段名必须存在、值必须无损装得进声明的类型、stage 工厂必须声明这个参数——任何一关不过，启动就带着报错停下。
+
+### 图上是什么
+
+- 左框是和第 1 步同一份文件里的两行改动：`gpu_memory_fraction: 0.78`（写对了）和 `gpu_memory_fractions: 0.78`（名字写错了，多了一个 `s`）。
+- 三个关卡就是三关检查。第 1、2 关在读文件时运行；第 3 关在 stage worker 里、stage 启动前运行。
+- 写错的名字停在第 1 关。红色面板是启动中止时的报错，里面有建议的相近字段。
+- 写对的行三关全过。蓝色面板里，这个值以 `total_gpu_memory_fraction = 0.78` 进入 `thinker` 的工厂调用——因为工厂声明了这个参数，值才被注入。
+- 工厂没声明的名字同样会在第 3 关被拒；舞台上只画了通过的情形。
+
+### 三关检查
+
+1. **字段存在（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）标为内部的路径（如 `stages.*.next`）也在这一关失败：面向用户的来源根本不能写它们。
+2. **值装得下（读文件时）。** patch 的值按字段声明的类型转换，只许无损：int 字段拒收 float（`tp_size: 32.0` 报 `expects an integer, got a float`），数值字段拒收布尔。`0.78` 符合 `float | None`，原样通过。
+3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。`gpu_id`、`total_gpu_memory_fraction` 这类 placement 持有的值只在工厂声明时才注入——`0.78` 正是这样进入调用的——而在 `factory.*` 下写这些名字会更早被拒，就在配置校验时。
+
+### 代入图上的数
+
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数、交接次数和第 2–4 步相同；本步不给拓扑加任何新东西，只讲每次改动都要过的三关。
+
+### 边界与出处
+
+舞台上的报错文字是缩写：完整信息带配置类名（`EngineStageConfig has no field … at 'stages.thinker'`），`did you mean:` 最多列出三个相近路径。本步只读加载和 worker 代码，没有启动模型。以下来源位于 `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`：
+
+- YAML 的 stage 条目变成 patch：`sglang_omni/config/sources.py:380-404`。
+- 每个 patch 编译路径、检查可写性、转换值：`sglang_omni/config/patch.py:137-163`；可写性检查：`sglang_omni/config/path.py:359-373`；内部路径：`sglang_omni/config/path.py:78-170`。
+- 禁止多余字段、未知字段报错与建议：`sglang_omni/config/schema.py:427`、`sglang_omni/config/path.py:503-578`、`sglang_omni/config/path.py:200-217`、`sglang_omni/config/path.py:888-898`。thinker 按 `EngineStageConfig` 编译：`sglang_omni/models/qwen3_omni/config.py:428-431`、`sglang_omni/config/schema.py:594`。
+- 无损转换与被拒的情形：`sglang_omni/config/path.py:375-436`、`sglang_omni/config/path.py:438-452`；`tp_size: 32.0` 的例子：`sglang_omni/config/sources.py:399-403`。
+- `factory.*` 与 `engine.*` 的类型化 kwargs：`sglang_omni/config/runtime.py:64-90`；按签名叠加与其拒绝：`sglang_omni/config/runtime.py:103-146`；按签名注入 placement 默认值：`sglang_omni/config/runtime.py:149-212`；worker 调用点：`sglang_omni/pipeline/stage_workers.py:1309-1322`；`factory.*` 下拒收 placement 持有的名字：`sglang_omni/config/schema.py:1156-1166`。
+
+### 接下来
+
+第 2 章故意改这份文件：先把 `talker_ar` 和 `code2wav` 拆成两个进程，再各复制一份。每一次这样的改动，都要过了同样这三关才能生效。

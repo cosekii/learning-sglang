@@ -167,3 +167,39 @@ This step reads static configuration and request-building code; it does not run 
 ### Next
 
 Chapter 2 first separates the shared `talker_ar` and `code2wav` stages into two processes, moving from six total processes to seven with GPU ids 0 and 1 in the default speech configuration. It then adds one copy of each, making nine total processes with GPU ids 0, 1, and 2.
+
+## Step 5 · Three checks before a line takes effect
+
+> **In one sentence:** Before anything starts, every configuration line must pass three checks — the field name must exist, the value must fit its declared type without loss, and the stage factory must declare the parameter — and a line that fails any of them stops the start with an error.
+
+### On the stage
+
+- The left card holds two edited lines from the same file as Step 1: `gpu_memory_fraction: 0.78` (correct) and `gpu_memory_fractions: 0.78` (a wrong name, one `s` too many).
+- The three gates are the three checks. Gates 1 and 2 run when the file loads; gate 3 runs in the stage worker just before the stage starts.
+- The wrong name stops at gate 1. The red panel shows the error the start aborts with, including the suggested nearby field.
+- The correct line passes all three gates. The blue panel shows its value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
+- A name the factory does not declare is refused at gate 3 as well; the stage shows only the passing case there.
+
+### The three checks
+
+1. **Real field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Paths marked internal, such as `stages.*.next`, fail here too: user-facing sources may not write them at all.
+2. **Value fits, at file load.** The patch value is coerced to the field's declared type, losslessly only: a float is refused for an int field (`tp_size: 32.0` raises `expects an integer, got a float`), and a boolean is refused for a numeric field. `0.78` fits `float | None`, so it passes unchanged.
+3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values such as `gpu_id` and `total_gpu_memory_fraction` are injected only when the factory declares them — which is how `0.78` reaches the call — and writing them under `factory.*` is rejected earlier, at configuration validation.
+
+### The numbers on the stage
+
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4; this step adds nothing to the topology, only the checks every edit must pass.
+
+### Scope and sources
+
+The error text on the stage is shortened: the full message names the config class (`EngineStageConfig has no field … at 'stages.thinker'`), and `did you mean:` can list up to three nearby paths. This step reads the loading and worker code; it did not start the model. Sources on `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`:
+
+- YAML stage entries become patches: `sglang_omni/config/sources.py:380-404`.
+- Each patch compiles its path, requires writability and coerces the value: `sglang_omni/config/patch.py:137-163`; writability check: `sglang_omni/config/path.py:359-373`; internal paths: `sglang_omni/config/path.py:78-170`.
+- Extra fields forbidden, the unknown-field error and its suggestions: `sglang_omni/config/schema.py:427`, `sglang_omni/config/path.py:503-578`, `sglang_omni/config/path.py:200-217`, `sglang_omni/config/path.py:888-898`. The thinker stage compiles against `EngineStageConfig`: `sglang_omni/models/qwen3_omni/config.py:428-431`, `sglang_omni/config/schema.py:594`.
+- Lossless coercion and the refused cases: `sglang_omni/config/path.py:375-436`, `sglang_omni/config/path.py:438-452`; the `tp_size: 32.0` example: `sglang_omni/config/sources.py:399-403`.
+- Typed `factory.*` and `engine.*` kwargs: `sglang_omni/config/runtime.py:64-90`; the signature overlay and its refusal: `sglang_omni/config/runtime.py:103-146`; placement defaults injected by signature: `sglang_omni/config/runtime.py:149-212`; the worker call site: `sglang_omni/pipeline/stage_workers.py:1309-1322`; placement-owned names refused under `factory.*`: `sglang_omni/config/schema.py:1156-1166`.
+
+### Next
+
+Chapter 2 edits this file on purpose: it first gives `talker_ar` and `code2wav` separate processes, then adds one copy of each. Every such edit passes the same three checks before it can take effect.
