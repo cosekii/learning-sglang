@@ -1,3 +1,14 @@
+## 2026-11-29 15:19 PST · lane k1 · Omni-71 第 9 章图外拒绝规则
+
+- **单元**：开始 HEAD 为 `1f81964`，工作树干净。按指定顺序只做 **Omni-71**，范围为 Omni 09 Step 6 的双语 deep、MDX 和生成 transcript；Omni-69／70 等 queued 批次未回写，`.bot/memory/` 未改。
+- **修复**：`On the stage`／「图上是什么」只保留六个 bucket、300→512、212 个补零、replay、`output[:300]` 和图上已有的 token 上限／无匹配回退。segment、segment slot、buffer 与分段边界更新，以及五种 decline 条件移到 `Implementation boundaries · not drawn`／「实现边界 · 未画出」。`The numbers on the stage` 只保留可见算式。双语 MDX 同步注明这些规则在图外，组件和动画无需改动。
+- **来源与评分**：固定 `sglang-omni@3a31bd72` 的 `audio_layer_graph.py` 逐项核对五类拒绝：超过最大 bucket、segment 总和或范围无效、真实加补零 slots 不足、device／owner process 不符、capture 不可用；均返回 `None` 并由调用方走 eager。独立 `explore` 对台上对象、图外边界、五项规则和 MDX 终审 **PASS**、剩余洞 0。Step 6 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**，原 #4/#5 仍待视觉复审；总分保持 **22/24**。Omni-71 只记作者修复完成，待协调固定复审，不自行核销。
+- **硬门**：`npm run build` **73 页**通过；全章 readability **0** 机械问题；deep-check、指定 4322 的 zh-check 通过；英中全章 360／390／430 px mobile 和中文 Step 6 字号门全过；`git diff --check` 干净。transcript 连续两次一致且无布局告警，**1,957 词**，SHA-256 `dda5bb87a6fcc685e105ee7058e05d614fe948c419f6b70b568a55f7da0f2abe`。
+- **机制与 deep 矩阵**：`.bot/out/omni71-boundary-audit.mjs` 和 `.bot/out/omni71-boundary-audit/report.json` 覆盖英桌面、中桌面、中文 390 px × direct／前步入口，共 **6 组合、24 相位、0 failures**。逐相核对 300→512、212 补零、replay 和 crop；`On the stage` 与数字段无 segment，边界段保留全部五项规则。首轮 deep 横溢为桌面 1 px、手机 100 px，定位到既有测试源码长路径；加 `<wbr>` 后六组均为 0。桌面／中文 390 px 最低 **14.806／11.76 CSS px**，重叠、SVG 出界、页面横溢均为 0。
+- **证据边界**：代表图 `.bot/out/omni71-boundary-audit/en-desktop-direct-p3.png`。当前模型不支持图像输入，未声称视觉通过；英文 Tesseract、DOM、transcript 和几何结果作为本轮证据。未跑全站回归、真实 SGLang-Omni、模型、GPU 或新性能测量。下一单元为 **Omni-72**；之后先清开放的 P0，再考虑 P2。本轮 4322 dev server（pid 21506）已停止，审计浏览器已关闭。
+
+---
+
 # lane k2 本轮报告 · ML Systems 01 新增 Goodput Step 8（Z26）
 
 日期：2026-11-29。类型：下一规划步。开始 HEAD 与 `origin/tutorials` 均为 `2294603`，工作树干净。direction 指定的共享 drawer 已由 `086c651` 落树并保留；ML-21／22、ML-26、ML-47、ML-49、ML-63／64、ML-65／66 等修复继续 queued，不返工、不自行核销。本书原 16 章已全部 ready，因此按 owner 顺序做 `docs/ideas.md` 的下一规划步 Z26。范围只有 ML 01、对应记录与审计证据；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮未用 P2 名额。

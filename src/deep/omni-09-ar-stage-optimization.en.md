@@ -181,12 +181,16 @@ Sources: Learning SGLang Ch. 11 Step 1; `sglang_omni/models/qwen3_omni/component
 
 ### On the stage
 
-- A `token bucket` is one captured input size. The six default graphs have 128, 256, 512, 1024, 2048 and 4096 tokens. The selector picks the smallest available graph that can fit the real tokens and required segment slots.
-- Blue positions are the 300 real tokens. Grey positions are the 212 zero-filled padding positions. Orange marks the selected 512-token graph.
-- The replay copies real hidden states into the captured buffer, zeros the remainder and updates the segment boundaries. Padding forms its own attention windows, so real tokens do not attend to it.
+- A `token bucket` is one captured input size. The six default graphs have 128, 256, 512, 1024, 2048 and 4096 tokens. This 300-token example selects the 512-token graph.
+- Blue positions are the 300 real tokens. Grey positions are the 212 zero-filled padding positions. Orange marks the selected graph.
+- The input becomes `300 real + 212 zeros = 512 positions`, then replays. Real and padded positions are processed apart, so real outputs cannot read padding.
 - The returned slice is `output[:300]`. Padding computes extra positions, but those positions do not become outputs for this request.
-- A `segment` is one contiguous attention window. A `segment slot` is one captured space for such a window. The graph needs enough slots for the real windows and the padding windows.
-- Inputs above 4096 tokens, invalid segments, insufficient segment slots, a device or process mismatch, and unavailable capture all decline replay. The caller then uses the eager layer stack.
+- The stage shows two eager-fallback cases: no matching graph, or more than 4096 tokens.
+
+### Implementation boundaries · not drawn
+
+- A `segment` is one contiguous attention window. A `segment slot` is one captured space for such a window. The implementation copies real hidden states into the captured buffer, zeros the remainder, and updates segment boundaries. Padding forms its own attention windows. The selector also checks that the real and padding windows fit the captured slots.
+- The implementation declines replay for five cases: inputs above 4096 tokens, invalid segments, insufficient segment slots, a device or process mismatch, and unavailable capture. Only the token-limit case and the generic `no matching graph` outcome appear on this slide; the other rules are implementation background, not visible objects.
 
 ### Formula and symbols
 
@@ -205,7 +209,7 @@ $$b=\min\{512,1024,2048,4096\}=512$$
 
 $$p=512-300=212$$
 
-The bucket must also have enough segment slots for the real segments and the window-bounded padding segments. This example assumes valid segments with sufficient slots, so token count determines the choice. The arithmetic describes shape, not a latency measurement.
+These equations cover only the visible token-size choice. The other eligibility checks stay in `Implementation boundaries · not drawn`. The arithmetic describes shape, not a latency measurement.
 
 ### Next
 
@@ -213,8 +217,8 @@ The four mechanisms now have distinct jobs and limits. The last step places them
 
 Sources:
 
-- `sglang_omni/models/qwen3_omni/components/`: `audio_layer_graph.py:22-23,223-275`
-- `tests/unit_test/qwen3_omni/test_audio_layer_graph.py:105-154`
+- <code>sglang_omni/models/qwen3_omni/<wbr>components/</code>: <code>audio_layer_graph.py:22-23,223-275</code>
+- <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_audio_layer_graph.py:105-154</code>
 
 ## Step 7 · Follow the frames into the vocoder
 

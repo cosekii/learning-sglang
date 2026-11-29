@@ -181,12 +181,16 @@ graph 的输入大小在 capture 时固定。下一步看 300 个真实 token �
 
 ### 图上是什么
 
-- `token bucket` 是一种已 capture 的输入大小。六个默认 graph 分别是 128、256、512、1024、2048、4096 token。selector 选择能装下真实 token 和所需 segment slots 的最小 graph。
-- 蓝色位置是 300 个真实 token，灰色位置是 212 个补零位置，橙色是选中的 512-token graph。
-- replay 把真实 hidden states 拷进已 capture 的 buffer，剩余位置补零，再更新分段边界。padding 有自己的 attention window，真实 token 不会注意到它。
+- `token bucket` 是一种已 capture 的输入大小。六个默认 graph 分别是 128、256、512、1024、2048、4096 token。本例 300 个 token 选择 512-token graph。
+- 蓝色位置是 300 个真实 token，灰色位置是 212 个补零位置，橙色是选中的 graph。
+- 输入变成 `300 真实 + 212 补零 = 512 个位置`，然后重放。真实和补零位置分开处理，真实输出读不到 padding。
 - 返回切片是 `output[:300]`。padding 也参与计算，但不会成为这次请求的输出。
-- `segment` 是一段连续的 attention window，`segment slot` 是 graph 为这种 window 预留的一个位置。真实 window 和 padding window 都必须有足够的 slots。
-- 超过 4096 token、segment 无效、segment slots 不足、device 或进程不匹配、capture 不可用，都会拒绝 replay。调用方随后使用 eager 层序列。
+- 舞台只展示两种 eager 回退情况：无匹配 graph，或超过 4096 token。
+
+### 实现边界 · 未画出
+
+- `segment` 是一段连续的 attention window，`segment slot` 是 graph 为这种 window 预留的位置。实现会把真实 hidden states 拷进已 capture 的 buffer，剩余位置补零，再更新分段边界。padding 有自己的 attention window。selector 还检查真实和补零 window 能否装进已 capture 的 slots。
+- 实现会在五种情况下拒绝 replay：超过 4096 token、segment 无效、segment slots 不足、device 或进程不匹配、capture 不可用。此页只出现 token 上限和概括的「无匹配 graph」结果；其余规则属于实现背景，不是图上对象。
 
 ### 公式与符号
 
@@ -205,7 +209,7 @@ $$b=\min\{512,1024,2048,4096\}=512$$
 
 $$p=512-300=212$$
 
-bucket 还必须有足够的 segment slots，容纳真实分段和按 window 上限拆开的 padding 分段。本例假设 segment 有效且 slots 足够，所以 token 数决定选择。这些算式只描述形状，不是延迟测量。
+这些算式只覆盖图上的 token 大小选择，其余资格检查留在「实现边界 · 未画出」。算式描述形状，不是延迟测量。
 
 ### 接下来
 
@@ -213,8 +217,8 @@ bucket 还必须有足够的 segment slots，容纳真实分段和按 window 上
 
 来源：
 
-- `sglang_omni/models/qwen3_omni/components/`：`audio_layer_graph.py:22-23,223-275`
-- `tests/unit_test/qwen3_omni/test_audio_layer_graph.py:105-154`
+- <code>sglang_omni/models/qwen3_omni/<wbr>components/</code>：<code>audio_layer_graph.py:22-23,223-275</code>
+- <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_audio_layer_graph.py:105-154</code>
 
 ## 第 7 步 · 跟着 frames 进入 vocoder
 
