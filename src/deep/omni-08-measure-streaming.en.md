@@ -6,6 +6,7 @@
 
 - `First sound` is the first audio the client receives. Learning SGLang Ch. 20 Step 1 already separated this first chunk from later gaps.
 - `P90` means that 9 in 10 requests received their first sound within this time. The blue bars share one scale; they do not show individual requests inside either run.
+- The dark vertical line is a clock sweeping the seconds ruler. Each bar grows with the clock and stops when the clock reaches that placement's mean, so both bars read on the same scale.
 - The two shared-placement results are 2.697 and 2.663 seconds. Their mean is 2.68 seconds, displayed as 2.7 seconds.
 - The two own-GPU results are 1.463 and 1.415 seconds. Their mean is 1.439 seconds, rounded to 1.44 seconds in the arithmetic and 1.4 seconds on the bar.
 - `+1.2 s` subtracts the unrounded means, giving about 1.241 seconds before rounding to one decimal. The roughly 46% improvement uses two-decimal means.
@@ -33,7 +34,7 @@ The test used H200s and 8 concurrent requests, with the thinker split across two
 
 ### Next
 
-The numbers show a changed wait without locating it. The next step fixes when the timer starts and which event stops it.
+The numbers show a changed wait without locating it: two aggregate p90 runs cannot say which part of the wait moved. The next step fixes when the timer starts and which event stops it, and Step 8 answers what can locate the moved wait.
 
 Sources: Learning SGLang Ch. 19 Step 5; the PR #1235 measurement notes in `src/pages/ch/19-sharing-gpus.mdx`.
 
@@ -43,6 +44,7 @@ Sources: Learning SGLang Ch. 19 Step 5; the PR #1235 measurement notes in `src/p
 
 ### On the stage
 
+- These events belong to one constructed request R on one clock. The dark cursor sweeps the clock; each event appears when the cursor reaches it, the orange TTFT bar freezes at 1.4 seconds, and the blue total bar keeps growing until 3.2 seconds. Steps 3 to 5 place their own events on this same clock.
 - `POST` is request submission, set to 0.0 seconds in this constructed example.
 - A `text delta` carries no audio data, so it cannot stop the TTFT timer.
 - `First audio delta` is the first streaming event with nonempty `audio.data`, set to 1.4 seconds here. The orange TTFT interval stops there.
@@ -81,6 +83,7 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:73-82,148-205,259-275
 
 ### On the stage
 
+- The dark cursor is request R's clock from Step 2, zoomed to 1.0–3.3 seconds. The playing and silence blocks fill as the cursor passes them.
 - The two blue dots above mark chunk arrivals: chunk 1 at 1.4 seconds and chunk 2 at 2.5 seconds.
 - The blue blocks below are playing sound. Chunk 1 plays from 1.4 seconds to $1.4+0.8=2.2$ seconds.
 - The orange block runs from 2.2 to 2.5 seconds. The player has no next chunk, so it stays silent for 0.3 seconds.
@@ -130,9 +133,10 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:179-205`; `benchmarks
 ### On the stage
 
 - `SGLANG_OMNI_COMM_TRACE=1` enables the records. With no value, 0, false or another disabled value, `emit` returns without logging.
-- This step shows one `comm_stream_read`, which reads one chunk. `Obj-17` is a constructed object identifier that needs no mapping to another event.
-- `Ns` means nanoseconds. `Ts_ns` is the event timestamp at emission, while `elapsed_ms` measures this read's local duration.
-- `Start_ns` is the reading when this read starts, and `end_ns` is the reading when it ends. `Elapsed_ms: <read>` describes the field without inventing a zero duration.
+- This step shows one `comm_stream_read`, which reads one chunk. `obj-17` is a constructed object identifier that needs no mapping to another event.
+- The record attaches to chunk 2's read at 2.5 seconds on request R's clock from Steps 2 and 3; the dark cursor rides the clock to that arrival. Joining records from two processes into one true cross-process timeline is not covered here.
+- `ns` means nanoseconds. `ts_ns` is the event timestamp at emission, while `elapsed_ms` measures this read's local duration.
+- `start_ns` is the reading when this read starts, and `end_ns` is the reading when it ends. `elapsed_ms: <read>` describes the field without inventing a zero duration.
 
 ### Formula and symbols
 
@@ -140,8 +144,8 @@ $$d=\frac{\mathrm{end\_ns}-\mathrm{start\_ns}}{1{,}000{,}000}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\mathrm{start\_ns}$ | `Perf_counter_ns()` before the operation | `now_ns()` |
-| $\mathrm{end\_ns}$ | `Perf_counter_ns()` after the operation | `elapsed_ms()` |
+| $\mathrm{start\_ns}$ | `perf_counter_ns()` before the operation | `now_ns()` |
+| $\mathrm{end\_ns}$ | `perf_counter_ns()` after the operation | `elapsed_ms()` |
 | $d$ | Duration of this operation in milliseconds | Calculated and converted here |
 | $1{,}000{,}000$ | Nanoseconds in one millisecond | Unit conversion |
 
@@ -149,7 +153,7 @@ $$d=\frac{\mathrm{end\_ns}-\mathrm{start\_ns}}{1{,}000{,}000}$$
 
 This step invents no duration. A local interval of 20,000 nanoseconds would give $d=20{,}000\div1{,}000{,}000=0.020$ milliseconds. This arithmetic example is not a new measurement or a value on the stage.
 
-`Comm_stream_read` is emitted after reading and measures that read, not the whole request. In the implementation, `time.time_ns()` gives the wall-clock timestamp, while `perf_counter_ns()` supplies readings suited to duration subtraction.
+`comm_stream_read` is emitted after reading and measures that read, not the whole request. In the implementation, `time.time_ns()` gives the wall-clock timestamp, while `perf_counter_ns()` supplies readings suited to duration subtraction.
 
 ### Next
 
@@ -159,11 +163,12 @@ Sources: `sglang_omni/profiler/comm_trace.py:14-34`; `sglang_omni/comm/engine.py
 
 ## Step 5 · Separate host waiting from the GPU-event interval
 
-**One sentence.** `Cuda_ipc_get_wait_copy` reports both total host-side waiting and a GPU-event interval, whose difference locates time elsewhere on the host path.
+**One sentence.** `cuda_ipc_get_wait_copy` reports both total host-side waiting and a GPU-event interval, whose difference locates time elsewhere on the host path.
 
 ### On the stage
 
-- `Host` is the CPU side of this hand-off. The constructed `elapsed_ms=12.0` is its total wait.
+- The stage zooms into the same 2.5-second read from Step 4: the dark cursor sweeps a millisecond ruler, the blue GPU-event segment fills to 5 ms, and the orange remainder fills to 12 ms.
+- `host` is the CPU side of this hand-off. The constructed `elapsed_ms=12.0` is its total wait.
 - A `GPU event` places start and done marks on the GPU. The blue 5 ms block is `receiver_gpu_wait_copy_ms` between those marks.
 - The orange 7 ms block is `host_minus_receiver_gpu_ms`. Together, the two blocks make the 12 ms host wait.
 - The 7 ms difference can include queues, thread blocking, resume scheduling or other host work. It does not prove 7 ms of CPU compute or GPU copying.
@@ -183,7 +188,7 @@ $$r=h-g$$
 
 $$r=12-5=7\ \text{ms}$$
 
-The code writes $g$ and $r$ only when GPU start and done events exist. On the thread-synchronize path, the record can also include `worker_queue_ms`, `worker_block_ms` and `worker_done_to_resume_ms` to locate the host difference. `Completion_mode=query_ready` does not produce those worker fields. Missing events do not become a fake zero difference.
+The code writes $g$ and $r$ only when GPU start and done events exist. On the thread-synchronize path, the record can also include `worker_queue_ms`, `worker_block_ms` and `worker_done_to_resume_ms` to locate the host difference. `completion_mode=query_ready` does not produce those worker fields. Missing events do not become a fake zero difference.
 
 ### Next
 
@@ -198,6 +203,7 @@ Sources: `sglang_omni/relay/cuda_ipc.py:526-581`; `sglang_omni/profiler/comm_tra
 ### On the stage
 
 - `Partial-start` starts the talker when part of the prefix is ready, without waiting for the whole thinker input. B sets the threshold to 5 chunks; A disables the feature.
+- The two labels are two server launches on the same host and model: launch 1 runs A's flags, the server restarts, and launch 2 runs B's flags. The flag never flips inside a running server.
 - Blue marks unchanged work, and orange marks B's changed setting. Both sides also keep the same sampling method and generated-token limit, detailed below.
 - The stage's practice runs are the script's `warmup`: uncounted requests that fill caches and finish first-run setup. Each prompt gets 2 practice runs and then 5 measured repeats.
 - The short prompt has 7 English words, and the medium prompt has 34. Each label uses both, so it discards $2\times2=4$ warmups and keeps $2\times5=10$ measured results.
@@ -219,7 +225,7 @@ $$N_{\mathrm{warm}}=p\times w,\qquad N_{\mathrm{kept}}=p\times r$$
 
 $$N_{\mathrm{warm}}=2\times2=4,\qquad N_{\mathrm{kept}}=2\times5=10$$
 
-Warmup and measured requests reuse seed 1000, reducing cold-start and sampling differences between A and B. `Max_tokens 256` caps generated tokens rather than input length. The seed controls sampling choices but does not guarantee identical outputs under concurrent scheduling. Every measured result remains in the JSON instead of leaving only an average. The output also records the label, base URL, sampling parameters and available fingerprint fields for checking conditions.
+Warmup and measured requests reuse seed 1000, reducing cold-start and sampling differences between A and B. `max_tokens 256` caps generated tokens rather than input length. The seed controls sampling choices but does not guarantee identical outputs under concurrent scheduling. Every measured result remains in the JSON instead of leaving only an average. The output also records the label, base URL, sampling parameters and available fingerprint fields for checking conditions.
 
 ### Next
 
@@ -234,7 +240,8 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:11-25,59-69,73-95,126
 ### On the stage
 
 - The five bars share one time scale. The four faster runs are 1.3, 1.4, 1.3 and 1.4 seconds, and the orange run is 2.6 seconds.
-- Their sum is 8.0 seconds, giving a mean of 1.60 seconds. The four faster runs average $5.4\div4=1.35$ seconds, which the overall mean alone cannot show.
+- One clock sweeps up the shared scale; each bar stops when the clock reaches its run, so the 2.6-second run keeps growing after the other four stop.
+- Their sum is 8.0 seconds, giving a mean of 1.60 seconds. The distances on the stage show all four faster runs below that mean.
 - `Min=1.30` and `max=2.60` show the endpoints. The maximum is twice the minimum.
 - `Stdev`, also written σ, describes spread around the mean. Population means all 5 runs are included. The values 0.3, 0.2, 0.3, 0.2 and 1.0 seconds are the runs' distances from the 1.60-second mean. The script uses `statistics.pstdev`, giving about 0.502 seconds.
 - These are five constructed results for one prompt, not a mixture of Step 6's two prompts and not measurements.
@@ -258,6 +265,8 @@ The deviations are $-0.3,-0.2,-0.3,-0.2,1.0$ seconds, with squared deviations su
 
 $$\sigma=\sqrt{\frac{1.26}{5}}=\sqrt{0.252}\approx0.502\ \text{s}$$
 
+Derived · not drawn: the four faster runs average $5.4\div4=1.35$ seconds, which the overall mean alone cannot show.
+
 Mean, min, max and stdev do not replace individual `per_run` records. These five constructed values provide no confidence interval or significance test. A real comparison also keeps each run's conditions and variability.
 
 ### Next
@@ -272,8 +281,9 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:245-296,354-365`; `Aw
 
 ### On the stage
 
+- The opening statements answer Step 1's question. Two p90 runs are aggregates over many requests, so they cannot say which part of the wait moved; per-run waits on one clock, measured under the same conditions, can.
 - `SAME INPUT` preserves prompts, sampling and input/output lengths so the two sides perform the same work. The source uses a seed to control sampling choices.
-- `SAME CONDITIONS` preserves hardware, configuration and practice runs so an environment change cannot hide inside the switch's effect. Practice runs are the script's warmup.
+- `SAME CONDITIONS` preserves hardware, configuration and practice runs so an environment change cannot hide inside the switch's effect. Practice runs are the script's warmup. Step 6 restarts the server between labels, so the conditions are two launches on one host, not a live flip.
 - `PER-RUN WAITS` aligns TTFT, chunk gaps and host/GPU fields for every run, locating the wait that changed.
 - `VALID RESULTS` first checks completion, then transcribes the generated audio and counts word errors. Voice match compares the speaker with the input reference audio. Other workloads can check answer accuracy. Performance numbers do not replace these checks, and the mean and spread remain beside them.
 - `AR` is the loop that generates tokens one by one. The `encoder` turns reference audio into numeric features the model can read. They are two places to inspect in the next chapter, not a new sequential pipeline in this picture.

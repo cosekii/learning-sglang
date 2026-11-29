@@ -334,12 +334,16 @@ export const QWEN_PLACEMENT_CONCURRENCY = 8;
 export const QWEN_EXAMPLE_UNALLOCATED_TALKER_SLOTS = QWEN_TALKER_MAX_RUNNING_REQUESTS - QWEN_PLACEMENT_CONCURRENCY;
 export const QWEN_SINGLE_STREAM_ISOLATION_E2E_INCREASE_PERCENT = [14, 17] as const;
 
-// Constructed request for timer boundaries, not a measured response.
+// Constructed request R for timer boundaries, not a measured response.
+// Steps 2-5 of 08-measure-streaming place their events on this one clock.
 export const STREAM_TEACHING_SUBMIT_S = 0;
 export const STREAM_TEACHING_FIRST_AUDIO_S = 1.4;
+export const STREAM_TEACHING_TEXT_DELTA_S = STREAM_TEACHING_FIRST_AUDIO_S / 2;
 export const STREAM_TEACHING_DONE_S = 3.2;
 export const STREAM_TEACHING_TTFT_S = STREAM_TEACHING_FIRST_AUDIO_S - STREAM_TEACHING_SUBMIT_S;
 export const STREAM_TEACHING_TOTAL_S = STREAM_TEACHING_DONE_S - STREAM_TEACHING_SUBMIT_S;
+// The p90 ruler runs from 0 to the next whole second above the slower mean.
+export const STREAM_P90_RULER_S = Math.ceil(STREAM_P90_SHARED_S);
 
 // Constructed two-chunk playback example; chunk duration follows Learning SGLang Ch. 20.
 export const STREAM_CHUNK_DURATION_S = 0.8;
@@ -350,6 +354,9 @@ export const STREAM_STALL_S = Math.max(0, STREAM_CHUNK2_ARRIVAL_S - STREAM_CHUNK
 export const STREAM_CHUNK2_END_S = STREAM_CHUNK2_ARRIVAL_S + STREAM_CHUNK_DURATION_S;
 export const STREAM_STALL_CHUNK_PERCENT = STREAM_STALL_S / STREAM_CHUNK_DURATION_S * 100;
 export const STREAM_CONTINUITY_THRESHOLDS_MS = [50, 100, 200] as const;
+// Request R's clock ends when chunk 2 finishes playing; the traced read is chunk 2's arrival.
+export const STREAM_CLOCK_END_S = STREAM_CHUNK2_END_S;
+export const STREAM_TRACE_READ_S = STREAM_CHUNK2_ARRIVAL_S;
 
 // Constructed router examples; health thresholds are the shipped defaults.
 export const ROUTER_WORKER_COUNT = 2;
