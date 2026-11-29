@@ -122,6 +122,8 @@ $$P_{\text{shared}}=|\{\texttt{talker\_ar}\}|=1$$
 
 本步只讲非 TP 进程分组，不讲张量并行或 GPU placement。真实的默认语音配置和 colocated 配置还改变了 GPU 位置，所以本图有意不画 GPU，避免把设备变化算到进程分组头上。
 
+**选择边界 · 未画出：** Learning SGLang 第 18 章第 5 步展示同进程交接、不复制和接收方只读的约束，并给出 Qwen3-Omni 纯文字全 stage 共用进程流水线平均延迟下降 33% 的结果。这个结果没有测量 `talker_ar` 和 `code2wav`，也没有单独改变进程分组。本书第 8 章第 6–8 步讲单变量 A/B 方法。本步没有这两个语音 stage 的进程内存或排队实测，所以不选哪种摆法更好。
+
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef0583f8ea789cf50f316be</code>：
 
 - [同名非 TP stage 共用 OS 进程和本地路径：<code>docs/basic_usage/<wbr>process_topology.md:30-42</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/docs/basic_usage/process_topology.md#L30-L42)。

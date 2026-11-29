@@ -122,6 +122,8 @@ Non-TP stages in one process share a Python heap, an asyncio event loop, and a l
 
 This step covers only non-TP process grouping, not tensor parallelism or GPU placement. The real default and colocated speech configurations also change GPU positions, so this picture intentionally omits GPUs instead of attributing those changes to grouping.
 
+**Selection boundary · not drawn:** Learning SGLang Ch. 18 Step 5 shows the local hand-off, its no-copy and read-only boundary, and a 33% mean-latency reduction for Qwen3-Omni's all-stage text-only pipeline. That result does not measure `talker_ar` and `code2wav` or isolate process grouping. Ch. 8 Steps 6–8 explain the one-change A/B method. This step has no process-memory or queueing measurement for this speech pair, so it does not pick a winning layout.
+
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef0583f8ea789cf50f316be</code>:
 
 - [Same-name non-TP stages share an OS process and local path: <code>docs/basic_usage/<wbr>process_topology.md:30-42</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/docs/basic_usage/process_topology.md#L30-L42).

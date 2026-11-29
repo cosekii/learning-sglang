@@ -238,7 +238,7 @@
         t('one shared boundary keeps both stages and schedulers', '一个共用边界仍装两个 stage 和 scheduler'),
         t('one process · the hand-off can stay inside', '一个进程 · 交接可留在内部'),
       ][phase]}</text>
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Grouping changes process boundaries, not the stage list.', '分组只改进程边界，stage 名单不变。')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Layout only · measure sharing: Ch. 8 Steps 6–8', '只讲怎么摆 · 共用进程怎么测：第 8 章第 6–8 步')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how can one stage use more than one GPU?', '下一步：一个 stage 怎样用多张 GPU？')}</text>
       {:else}
       <defs>

@@ -1,3 +1,13 @@
+## 2026-11-29 15:49 PST · lane k1 · Omni-72 第 2 章 Step 2 共用进程选择边界
+
+- **单元**：开始 HEAD 为 `fc49a1c`，Step 1 已推 origin，工作树干净。本提交只改 Omni 02 Step 2 的双语组件、MDX、deep、生成 transcript 与评分记录。
+- **修复**：舞台写明「只讲怎么摆 · 共用进程怎么测：第 8 章第 6–8 步」。双语 MDX 与 deep 另指向 Learning SGLang Ch. 18 Step 5 的同进程交接、免复制与只读边界和 33% 结果；该结果明确只属于 Qwen3-Omni 纯文字全 stage 共用进程流水线，不是 `talker_ar`／`code2wav` 实测，也没有单独改变分组。本步没有这两个 stage 的进程内存或排队实测，所以不选获胜布局。
+- **评分与冷读**：独立 `explore` 终审 **PASS**、剩余洞 0。Step 2 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。
+- **硬门**：`npm run build` **73 页**通过；Step 2 readability、deep-check、指定 4322 的 zh-check、英中全章三宽度 mobile、中文 Step 2 字号门和 `git diff --check` 全过。累计 transcript 连续两次一致，**1,124 词**，SHA-256 `17413f51db11c98e6b0bb5d3542a47bf6e34f72ecc7ac01a5f5de7cbb80ea366`，无布局告警。
+- **机制与 deep 矩阵**：Step 2 为 **6 组合、24 相位 + 3 deep、0 failures**。首次前步入口在 hydration 前发送 ArrowRight，三次采集超时；等待 hydration 后完整重跑通过，不记教程缺陷。桌面／中文 390 px 最低 **11.257／11.760 CSS px**，SVG 出界、页面与 deep 横溢均为 0。代表图 `.bot/out/omni72-selection-audit/en-desktop-direct-s2-final.png`。当前模型不支持图像输入，英文 OCR、DOM、transcript 与几何结果作为证据，未声称视觉通过。下一提交为 **Omni-72 Step 3**。
+
+---
+
 ## 2026-11-29 15:45 PST · lane k1 · Omni-72 第 2 章 Step 1 副本选择边界
 
 - **单元**：开始 HEAD 为 `5be99db`，工作树干净。按报告中的下一单元处理 **Omni-72**，本提交只改 Omni 02 Step 1 的双语组件、MDX、deep、生成 transcript 与评分记录；Omni-69～71 等 queued 批次未回写，`.bot/memory/` 未改。
