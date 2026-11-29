@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- The dashed strip at the top is the question Ch. 11 Step 6 left open: "microphone ? · system audio ?". This step answers it.
+- The dashed strip at the top is the question Ch. 11 Step 6 left open: "microphone ? · system audio ?". This step answers it. The strip appears only at the start of the loop; the settled picture does not have it.
 - Three cards fill in one by one: **FULL MEETING** (the default) → a mic chip and a system-audio chip, 2 tracks; **SUBTITLES** → system audio only, 1 track; **RECORDING** → mic only, 1 track.
 - Legend: blue is the microphone track, amber the system-audio track, for the whole chapter.
 - Two formulas at the bottom: one track-hour is 115.2 MB; a full-meeting hour is 2 × 115.2 MB = 230.4 MB.

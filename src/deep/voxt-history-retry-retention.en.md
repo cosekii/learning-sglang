@@ -415,9 +415,9 @@ $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text
 
 Voxt is not sandboxed and keeps its data in `~/Library/Application Support/VoxtNew`. Any non-sandboxed program running under the same account can open `voxtnew.db` directly, and that read is not logged (`Voxt/docs/history-access.md`). The switch makes the documented way opt-in and visible; it does not protect the history from software already running as you. Program names in the log are best effort and can be forged.
 
-### Parallel cleanup
+### Parallel cleanup — not drawn in this chapter
 
-Clear the history removes every row and its recording, then compacts the database (`sqlitestore/history.go:216-243`, `DeleteAll`). The compaction is there so the deleted text does not stay in free pages; a failed compaction is logged, not returned. That is a different action from the two clocks and runs only when the user asks.
+No step's stage draws the objects in this section; it stays as a chapter-level note for completeness. Clear the history removes every row and its recording, then compacts the database (`sqlitestore/history.go:216-243`, `DeleteAll`). The compaction is there so the deleted text does not stay in free pages; a failed compaction is logged, not returned. That is a different action from the two clocks and runs only when the user asks.
 
 ### Next
 
