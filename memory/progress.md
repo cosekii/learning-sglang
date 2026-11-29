@@ -297,7 +297,7 @@
 | 11 | 11-train-inference-mismatch | 待补源 | — |
 | 12 | 12-rl-speculative-decoding | ML-12 静态机制返工待协调复审：协调内容 R1–R5 80/80、作者 DOM 机制 R6 16/16；34 个桌面相位与全部目标硬门通过，最低 10.8425625 CSS px，原十二项总分与最终视觉验收待；ML-18／20 保持开放 | — |
 | 13 | 13-multi-turn-agent-rl | 协调基线 NO-GO：R1–R5 79/80、非视觉原项 159/160、机制 R6 16/16、原十二项 191/192、未决内容洞 1；本轮已补第 4 步字段边界并修默认 transcript，待协调复审，不记 complete-under-EVAL；主人视觉验收待 | — |
-| 14 | 14-profile-rl-systems | 规划 | — |
+| 14 | 14-profile-rl-systems | 新章 6 步已上线（`9d30344`）：长尾动机→事件计时器→事件账→慢 step 解剖→cap 单变量对照→定点 trace，收尾接第 15 章；作者自评易读 12/12、原十二项 24/24 ×6、洞 0（评分卡 `memory/scores/learning-ml-systems/14-profile-rl-systems.md`）；目标硬门与 33 状态入口矩阵通过，最低 10.0 CSS px；GO 与否待协调固定复审，不自行核销 | — |
 | 15 | 15-memory-snapshot-debugging | 规划 | — |
 | 16 | 16-engineering-practice | 规划 | — |
 
