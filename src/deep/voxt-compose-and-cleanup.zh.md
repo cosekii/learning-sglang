@@ -235,11 +235,11 @@ $$
 - 远端最多四片并行、草稿按序发布：`Voxt/internal/session/cleanup_together.go:14-21,42-103`。
 - 流式发布间隔：`Voxt/internal/session/write.go:17-18`；`Voxt/internal/session/cleanup_together.go:67-74`。
 
-公开性能证据（保留 PR、测量 head、setup 与边界；每个数值都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量；不来自 pinned 代码基线）：
+公开性能证据（保留 PR、测量 head、setup 与边界；每个对比结果（箭头两边、加速倍数或有符号差值）都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐个核对；不来自 pinned 代码基线）：
 
 - [PR #4295](https://github.com/sgl-project/sglang-omni/pull/4295)（已关闭；经 [PR #4324](https://github.com/sgl-project/sglang-omni/pull/4324) 集成）：长听写在录音继续时就开始清理。Apple M5 Max、Qwen3-ASR 0.6B 4bit、脚本假 LLM 每答 3 秒、4 分 13 秒英文输入：停止前清理 19 次、停止后 1 次，结果栏显示 Clean-up 4.0 s。评论对真实 App 测量 head 说法不一，不能无争议绑定；这只证明提前调度，不是 remote provider 收益。该行为随 2.1.2 发布（[PR #4338](https://github.com/sgl-project/sglang-omni/pull/4338)）。
 
-公开「停止到出字」证据（按下停止后，会话依次等 ASR Final、整理和投递；每条保留 PR、测量 setup 与边界；每个数值都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量）：
+公开「停止到出字」证据（按下停止后，会话依次等 ASR Final、整理和投递；每条保留 PR、测量 setup 与边界；每个对比结果（箭头两边、加速倍数或有符号差值）都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐个核对）：
 
 - 基线 [PR #2214](https://github.com/sgl-project/sglang-omni/pull/2214)：第一条本地 streaming ASR 加 LLM 整理的桌面路径。公开 smoke 在 Apple M4/16 GB、Qwen3-ASR 0.6B 4bit 加独立本地 MLX-LM `default_model` 上：一次合成语音的首个非空 live hypothesis 为 2.573 s；另一次 API smoke 测得含启动的 batch ASR 12.531 s、英文整理 1.386 s。测量 head 未记录，统计量为单次值，证据等级 C。
 - [PR #3720](https://github.com/sgl-project/sglang-omni/pull/3720)（已合并 `a8625fffd20e` / `ad39fc4f8408`）：去掉首字期限；答案卡随回答变长，可以拖动。
@@ -249,7 +249,7 @@ $$
 - [PR #4727](https://github.com/sgl-project/sglang-omni/pull/4727)（仍 OPEN、REVIEW_REQUIRED）：共享一次 PCM WAV 解码。测量 head `cd6a3afb5bc7`、baseline `0f70d9c7c41c`；Apple M5 arm64、macOS 26.5、Python 3.12.16、NumPy 2.2.6，单线程、采样率一致；666 个不同 reference path、10 次交替 AB/BA、取 10 个 cohort 均值的中位：24 kHz 45.60 → 32.91 µs/clip，离线转 16 kHz 31.30 → 22.57 µs/clip，60 秒拼接 clip 369.54 → 264.44 µs/clip；peak traced bytes 9,600,706 → 3,874,819；waveform 与 fingerprint 逐位一致。这些数字只覆盖 `load_audio` 的 CPU 微基准，不证明 serving 吞吐、WER、GPU、完整 App 延迟或 RSS；float32 分支仍显式复制。
 - 未闭环：#4727／#4728 的 same-head 验证、真实 App 与人工 review。两个 PR 仍 OPEN，以上数字都不是已发布结果。
 
-公开「边说边整理」证据（整理曾经要等整段说完才开始，长录音的整理全部堆到停止之后；每条保留 PR、测量 setup 与边界；每个数值都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量；链上各环节的收益不能累加）：
+公开「边说边整理」证据（整理曾经要等整段说完才开始，长录音的整理全部堆到停止之后；每条保留 PR、测量 setup 与边界；每个对比结果（箭头两边、加速倍数或有符号差值）都存成 `src/voxt/numbers.ts` 里同名的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐个核对；链上各环节的收益不能累加）：
 
 - 这条链从上面 #4295 一条开始。[PR #4324](https://github.com/sgl-project/sglang-omni/pull/4324)（已合并 `779ca5d740af` / `822266d2a19d`）随后重做 early cleanup 的 backlog 与尾部排空。
 - [PR #4551](https://github.com/sgl-project/sglang-omni/pull/4551)（已合并 `4e79a66a4ed8` / `34961b7df8fb`）：ASR Final 不再等一个用不上的 Early Cleanup 结果。
