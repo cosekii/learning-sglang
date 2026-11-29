@@ -59,7 +59,7 @@ helper 要能看见全局按键，需要 macOS 允许。下一步把权限检查
 
 ### 图上是什么
 
-- 两幅图先只出现标题；左图再分相演示被拦下的路线：按键、Mac 设置、红叉、零条消息，随后右图演示消息送达的路线。
+- 两幅图先只出现标题；左图再分相演示被拦下的路线：按键、按键到达中立的 Mac 设置、`OFF` 答案落在设置上、前路变红打叉、零条消息；随后右图演示同一个按键、`ON` 答案、路线变蓝进入 helper 和消息送达。
 - 两幅图使用同一个 `Right ⌥ Option`，Go app 起初都空闲；只改变 Accessibility。
 - Accessibility：Mac 的「辅助功能」权限。它允许 helper 看见你在其他 app 里按的键，不是麦克风权限。
 - 左图 `OFF`：没有这项权限，helper 的全局按键监听没有装上，所以它看不见这次按键，发出 **0 条** `hotkey.event`，Go app 仍空闲。红色叉号表示这条路线断开。
@@ -117,7 +117,7 @@ helper 用 `AXIsProcessTrusted()` 读取 Accessibility 状态。macOS 把它归�
 
 ### 图上是什么
 
-- 两幅图先只出现标题；左图再分相演示被拒绝的请求，随后右图演示声音送回 Go app。
+- 两幅图先只出现标题；左图再分相演示被拒绝的请求：请求、请求到达中立的麦克风、被挡的答案落在它上面并给出 `permission_denied`；随后右图演示同一个请求、允许的答案和声音送回 Go app。
 - 两幅图都保持 Accessibility 开启，所以 helper 能看见按键；这一步只改变麦克风权限。
 - `capture.start`：Go app 发给 helper 的请求，意思是「请开始录音」。蓝色箭头表示请求从 Go app 到 helper。
 - 左图麦克风权限未开启：Mac 挡住声音，helper 返回 `permission_denied`，意思是「权限被拒绝」；录音没有开始。

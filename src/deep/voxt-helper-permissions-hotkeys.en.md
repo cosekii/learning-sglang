@@ -59,7 +59,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 
 ### On the stage
 
-- Both panels appear with their titles first. The OFF panel then plays the blocked route in phases: tap, Mac setting, red cross, zero messages. The ON panel plays the delivered route after it.
+- Both panels appear with their titles first. The OFF panel then plays the blocked route in phases: the tap, the tap reaching a neutral Mac setting, the `OFF` answer landing on the setting, the onward route turning red with a cross, zero messages. The ON panel plays the same tap, the `ON` answer, the route turning blue into the helper and the delivery after it.
 - Both panels use the same `Right ⌥ Option` tap, and both Go apps start idle. Only Accessibility changes.
 - Accessibility: the Mac permission that lets the helper see keys you press in other apps. It is not microphone permission.
 - Left, `OFF`: without this permission, the helper's global key listener is not installed. It cannot see this tap, emits **0** `hotkey.event` messages, and leaves the Go app idle. The red cross marks the broken route.
@@ -117,7 +117,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 
 ### On the stage
 
-- Both panels appear with their titles first. The OFF panel then plays the refused request, and the ON panel plays the sound returning to the Go app.
+- Both panels appear with their titles first. The OFF panel then plays the refused request in phases: the request, the request reaching a neutral microphone, the blocked answer landing on it with `permission_denied`. The ON panel plays the same request, the allowed answer, and the sound returning to the Go app.
 - Accessibility stays on in both panels, so the helper can see keys. Only Microphone permission changes here.
 - `capture.start`: the request from the Go app to the helper, meaning "please start recording." The blue arrow shows that request.
 - Left, Microphone permission is off: macOS blocks sound, the helper returns `permission_denied`, meaning "permission was refused," and recording does not start.

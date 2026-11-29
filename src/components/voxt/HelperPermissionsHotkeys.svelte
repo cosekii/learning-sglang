@@ -24,11 +24,11 @@
     en: 'The picture builds in order: you tap Right Option, the Swift helper recognizes it, one JSON message box appears and its three fields arrive one row at a time, then the Go app appears idle, and the message switches it to START.',
     zh: '画面按顺序形成：你按右 Option，Swift helper 认出它，一条 JSON 消息框出现，三个字段逐行到达，随后 Go app 以空闲出现，消息到达后把它变成开始。',
   }, {
-    en: 'Both panels appear with only their titles first. The OFF panel plays the tap reaching the Mac setting, the red cross, no key seen, zero messages and an idle Go app; then the ON panel plays the same tap passing the setting, one message reaching the Go app, which starts.',
-    zh: '两幅图先只出现标题。左图演示按键到达 Mac 设置、红叉拦下、看不见按键、零条消息、Go app 仍空闲；随后右图演示同一个按键通过开启的设置，一条消息到达 Go app，开始听写。',
+    en: 'Both panels appear with only their titles first. The OFF panel plays the tap reaching a neutral Mac setting, the OFF answer landing on it, the onward route turning red with a cross, no key seen, zero messages and an idle Go app; then the ON panel plays the same tap, the ON answer landing, the route turning blue into the helper, one message and the Go app starting.',
+    zh: '两幅图先只出现标题。左图演示按键到达中立的 Mac 设置、OFF 答案落在它上面、前路变红打叉、看不见按键、零条消息、Go app 仍空闲；随后右图演示同一个按键、ON 答案落下、前路变蓝进入 helper、一条消息、Go app 开始。',
   }, {
-    en: 'Both panels appear with only their titles first. The OFF panel plays the capture.start request, the blocked microphone, permission_denied and no recording; then the ON panel plays the same request, sound entering through the helper, and recording starting.',
-    zh: '两幅图先只出现标题。左图演示 capture.start 请求、被挡住的麦克风、permission_denied 和录音未开始；随后右图演示同一个请求、声音经 helper 进入、录音开始。',
+    en: 'Both panels appear with only their titles first. The OFF panel plays the capture.start request reaching a neutral microphone, the blocked answer landing on it with permission_denied and no recording; then the ON panel plays the same request, the allowed answer landing, sound entering through the helper, and recording starting.',
+    zh: '两幅图先只出现标题。左图演示 capture.start 请求到达中立的麦克风、被挡的答案落在它上面、permission_denied、录音未开始；随后右图演示同一个请求、允许的答案落下、声音经 helper 进入、录音开始。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -69,11 +69,13 @@
   ]);
   // All three steps build as a process: Step 1 walks the tap into the helper,
   // the message box and its three field rows, then the Go app appears idle
-  // and the message switches it to START; Step 2 plays the OFF panel's
-  // blocked route, then the ON panel's delivery; Step 3 plays the OFF
-  // panel's refused request, then the ON panel's sound.
+  // and the message switches it to START; Step 2 plays each tap into a
+  // neutral Mac setting, then the OFF/ON answer lands on the gate and the
+  // onward route turns red with a cross or blue into the helper; Step 3
+  // plays each request into a neutral microphone, then the blocked/allowed
+  // answer lands on it.
   const ANIMATED = [true, true, true];
-  const PHASE_COUNTS = [8, 9, 5];
+  const PHASE_COUNTS = [8, 11, 7];
   // Phone LoopProgress spot per step, kept clear of titles, panels and footnotes.
   const LP_PHONE: [number, number][] = [[225, 489], [225, 271], [225, 489]];
   const PHASE_MS = 900;
@@ -206,7 +208,7 @@
       <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('After Start, Go asks helper for microphone audio.', '开始后，Go app 请 helper 采集麦克风。')}</text>
       {:else if step === 1}
         {#each permissionPanels as panel, pi}
-          {@const base = pi === 0 ? 1 : 5}
+          {@const base = pi === 0 ? 1 : 6}
           {@const keyX = phone ? 12 : 16}
           {@const keyW = phone ? 68 : 82}
           {@const gateX = phone ? 99 : 119}
@@ -229,16 +231,21 @@
             {#if phase >= base + 1}
             <g in:fade={{ duration: 250 }}>
             <line x1={keyX + keyW} y1="82" x2={gateX - 4} y2="82" stroke="var(--muted)" stroke-width="2" marker-end="url(#key-arrow)" />
-            <rect x={gateX} y="48" width={gateW} height="68" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <rect x={gateX} y="48" width={gateW} height="68" rx="9" fill="var(--bg)" stroke={phase >= base + 2 ? (panel.allowed ? 'var(--accent)' : 'var(--eos)') : 'var(--line)'} />
             <text x={gateX + gateW / 2} y="70" text-anchor="middle" class="label">MAC</text>
             <text x={gateX + gateW / 2} y="91" text-anchor="middle" class="detail">{t('setting', '设置')}</text>
-            <text x={gateX + gateW / 2} y="110" text-anchor="middle" class={panel.allowed ? 'action' : 'blocked'}>{panel.allowed ? 'ON' : 'OFF'}</text>
             </g>
             {/if}
 
             {#if phase >= base + 2}
             <g in:fade={{ duration: 250 }}>
-            <line x1={gateX + gateW} y1="82" x2={helperX - 5} y2="82" stroke={panel.allowed ? 'var(--accent)' : 'var(--eos)'} stroke-width="2" marker-end={panel.allowed ? 'url(#message-arrow)' : undefined} />
+            <text x={gateX + gateW / 2} y="110" text-anchor="middle" class={panel.allowed ? 'action' : 'blocked'}>{panel.allowed ? 'ON' : 'OFF'}</text>
+            <line x1={gateX + gateW} y1="82" x2={helperX - 5} y2="82" stroke={phase >= base + 3 ? (panel.allowed ? 'var(--accent)' : 'var(--eos)') : 'var(--muted)'} stroke-width="2" marker-end={phase >= base + 3 && panel.allowed ? 'url(#message-arrow)' : undefined} />
+            </g>
+            {/if}
+
+            {#if phase >= base + 3}
+            <g in:fade={{ duration: 250 }}>
             {#if !panel.allowed}<text x={(gateX + gateW + helperX) / 2} y="77" text-anchor="middle" class="blocked-x">×</text>{/if}
             <rect x={helperX} y="48" width={helperW} height="68" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x={helperX + helperW / 2} y="70" text-anchor="middle" class="label">HELPER</text>
@@ -246,7 +253,7 @@
             </g>
             {/if}
 
-            {#if phase >= base + 3}
+            {#if phase >= base + 4}
             <g in:fade={{ duration: 250 }}>
             <text x={(phone ? 280 : 330) / 2} y={phone ? 150 : 158} text-anchor="middle" class={panel.allowed ? 'message' : 'blocked'}>{panel.allowed
               ? t(`${HOTKEY_MESSAGE_COUNT} key message`, `${HOTKEY_MESSAGE_COUNT} 条按键消息`)
@@ -260,7 +267,7 @@
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('The Go app starts idle.', 'Go app 起初都空闲。')}</text>
       {:else}
         {#each permissionPanels as panel, pi}
-          {@const base = pi === 0 ? 1 : 3}
+          {@const base = pi === 0 ? 1 : 4}
           {@const panelW = phone ? 280 : 330}
           <g transform={`translate(${panel.x} ${panel.y})`}>
             <rect width={panelW} height={phone ? 200 : 210} rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -278,8 +285,13 @@
 
             {#if phase >= base + 1}
             <g in:fade={{ duration: 250 }}>
-            <rect x="25" y="108" width={panelW - 50} height="48" rx="9" fill={panel.allowed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={panel.allowed ? 'var(--accent)' : 'var(--eos)'} />
+            <rect x="25" y="108" width={panelW - 50} height="48" rx="9" fill={phase >= base + 2 && panel.allowed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= base + 2 ? (panel.allowed ? 'var(--accent)' : 'var(--eos)') : 'var(--line)'} />
             <text x={panelW / 2} y="127" text-anchor="middle" class="label">{t('MAC MICROPHONE', 'Mac 麦克风')}</text>
+            </g>
+            {/if}
+
+            {#if phase >= base + 2}
+            <g in:fade={{ duration: 250 }}>
             <text x={panelW / 2} y="147" text-anchor="middle" class={panel.allowed ? 'message' : 'blocked'}>{panel.allowed ? t('sound may enter', '允许声音进入') : t('sound is blocked', '声音被挡住')}</text>
 
             {#if panel.allowed}
