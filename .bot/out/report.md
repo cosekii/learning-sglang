@@ -1,3 +1,14 @@
+# lane k2 本轮报告 · ML Systems 11 Step 1 的 e 白话补充
+
+日期：2026-11-29。类型：自主易读改进。开始 HEAD 与 `origin/tutorials` 均为 `086c651`，工作树干净。主人验收后指定自选一个本书改进；本轮只做 **Ch. 11 Step 1**，不改 queued 批次、共享 drawer 或其他书，也不核销 ML-21／22、ML-65／66。
+
+- 台上在 `exp(x) = e^x` 前新增 `e ≈ 2.71828, a fixed number`／「e ≈ 2.71828，一个固定数值」。双语 deep 的符号表同步定义自然指数函数的固定底数，保留原有 ratio 算式和动画。
+- 教程净增 **5 行**：组件桌面／手机各一行、双语 deep 各一行、生成 transcript 一行。transcript 为 **1,547 词**，SHA-256 `94c373879f60a62446064efdb12ac33d25ed362b0b50767e133eb6738fe0b79a`，无 clipped／overlap／rule。
+- `npm run build` **73 页**通过；六步 readability **0** 机械问题；deep-check、zh-check、英中三宽度 mobile 和中文 Step 1 字号门全过；`git diff --check` 干净。代表图 `.bot/out/ml11-e-gloss/ml11-s1-en.png` 的 Tesseract 输出包含完整 `e = 2.71828, a fixed number` 和 `exp(x) = e^x` 行；当前模型不支持图像输入，不声称视觉通过。
+- 分数不变：这是同一已验收 Step 1 的新白话补充，待下一轮协调固定复审，不继承旧 verdict。未跑全站回归、真实模型、GPU 或主人最终视觉验收。本轮 4362 dev server（pid 86026）已停止，浏览器和标签页均已关闭；`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=1`，查看前运行 `npx astro dev --background --port 4362`。
+
+---
+
 # lane k2 本轮报告 · ML 11 复核与共享 deep drawer（ML-21／22）
 
 日期：2026-11-29。类型：修旧。开始 HEAD 与 `origin/tutorials` 均为 `637d45e`，工作树干净。`16320d2` 已改 ML 11 Step 1 的两句英文 caption 和 Step 5 的舞台，本轮先复核 ML-65／66，没有回退或重写该批；随后完成 direction 指定的下一独立单元，共享 ML-21／22。教程改动只有 `StepControls.svelte` 与 `global.css`，四本书共用；没有改任何章节正文、第 1 本受保护英文原文或 `.bot/memory/`。

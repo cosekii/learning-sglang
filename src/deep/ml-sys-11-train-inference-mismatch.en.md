@@ -16,6 +16,7 @@ $$d=|\ell_r-\ell_t|,\qquad w=\frac{p_t}{p_r}=\exp(\ell_t-\ell_r)$$
 |---|---|---|
 | $\ell_r$ | Rollout log prob for the chosen token | This step's blue card |
 | $\ell_t$ | Training log prob for the same context and token | This step's orange card |
+| $e$ | The fixed base of the natural exponential, approximately 2.71828 | The stage's $\exp(x)=e^x$ line |
 | $p_r,p_t$ | The two engines' probabilities for that token | $p_r=e^{\ell_r}$, $p_t=e^{\ell_t}$ |
 | $d$ | Absolute log-prob gap | This step |
 | $w$ | Training probability divided by rollout probability | Ch. 8 Step 4's ratio |

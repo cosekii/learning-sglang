@@ -16,6 +16,7 @@ $$d=|\ell_r-\ell_t|,\qquad w=\frac{p_t}{p_r}=\exp(\ell_t-\ell_r)$$
 |---|---|---|
 | $\ell_r$ | rollout 给所选 token 的 log prob | 本步蓝卡 |
 | $\ell_t$ | 训练端给相同上下文和 token 的 log prob | 本步橙卡 |
+| $e$ | 自然指数函数的固定底数，约为 2.71828 | 台上的 $\exp(x)=e^x$ 一行 |
 | $p_r,p_t$ | 两条引擎给这个 token 的概率 | $p_r=e^{\ell_r}$，$p_t=e^{\ell_t}$ |
 | $d$ | log prob 的绝对差 | 本步 |
 | $w$ | 训练概率除以 rollout 概率 | 第 8 章第 4 步的 ratio |
