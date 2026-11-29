@@ -1,0 +1,185 @@
+## 第 1 步 · 请求结束了，有个数却不回来
+
+**一句话。** 500 条带图请求全部结束后，allocated 回到 145 GB 基线；但不定期回收时，reserved 总量一直涨，直到进程被杀。
+
+### 图上是什么
+
+- 水平的虚线是请求来之前的基线：一张 B200 上的 145 GB。
+- 蓝线是 allocated：此刻 tensor 真正占用的字节。橙线是 reserved：caching allocator 的池子从驱动手里拿到的总量。reserved 至少等于 allocated；池子把释放的字节留着复用，不还回驱动。
+- 500 条带图请求同时到达，两条线都陡增 30 GB：图像处理把图片变成 tensor，这部分显存不归任何 KV 预算管。
+- 请求全部结束后，两条曲线里 allocated 都回到基线。每秒回收的那次，reserved 也回来了；不回收的那次，橙色虚线一直涨，直到 OOM——显存耗尽，进程被杀。
+
+### 公式与符号
+
+$$\Delta M_{\text{alloc}}=0,\quad \Delta M_{\text{res}}>0 \;\Rightarrow\; \text{有东西占着池子不放}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $M_{\text{alloc}}$ | allocated：存活 tensor 占用的字节 | 图上蓝线 |
+| $M_{\text{res}}$ | reserved：池子从驱动拿到的总量 | 图上橙线 |
+| $\Delta$ | 请求结束后相对基线的变化 | 本步 |
+
+### 代入图上的数
+
+高峰是同时发出的 500 条请求，每条 3 张 720p 图片：峰值 +30 GB。基线是 B200 上约 145 GB。这些是公开实验的报告数值；曲线是概括，不是重新逐点测量。
+
+### 接下来
+
+总数只能说显存少了，说不出是哪块 tensor 占着。下一步挑能叫出 tensor 名字的工具，并看清它为什么只盯一个进程。
+
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:466-493`；池子行为见第 22-31 行。
+
+## 第 2 步 · 两件工具，两种视野
+
+**一句话。** `memory_summary` 汇总整卡所有进程，但叫不出一块 tensor；`_dump_snapshot` 认识每块 tensor，却只看得见调用它的那个进程。
+
+### 图上是什么
+
+- 大框是一张 GPU 卡（rank）。里面四个进程：verl（第 13 章跟过的那个 RL 训练框架）的 FSDP worker，以及一个 SGLang engine 启动的三个——scheduler、tokenizer manager、detokenizer manager。显存大头在 scheduler 手里。
+- 橙色虚线圈是 `torch.cuda.memory_summary`：覆盖整卡所有进程，但只给总数。它能说 reserved 是 144 GB，说不出是哪些 tensor 占的。
+- 蓝圈是 `torch.cuda.memory._dump_snapshot`：只看一个进程，但记录这个进程里每块 tensor 的创建、大小和销毁，每块都带创建它的调用栈。
+- 眼睛和箭头是 verl 真实踩过的坑：FSDP worker 和 SGLang scheduler 是两个进程，只监控 worker 就永远看不到 scheduler 的泄露。这个泄露因此藏了很久。
+
+### 公式与符号
+
+$$S_{\text{summary}}=\{\text{整卡所有进程}\},\quad S_{\text{snap}}=\{\text{调用它的进程}\}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $S_{\text{summary}}$ | `memory_summary` 看得到的东西 | 图上橙圈 |
+| $S_{\text{snap}}$ | `_dump_snapshot` 看得到的东西 | 图上蓝圈 |
+
+### 代入图上的数
+
+一个 SGLang engine 就是三个进程：带 tokenizer manager 的主进程、scheduler、detokenizer manager。verl 的 FSDP worker 进程里启动这个 engine，所以 worker 和 scheduler 不在一个进程；在 worker 里 dump 的快照，一块 scheduler 的 tensor 也不会有。
+
+### 接下来
+
+选对工具还不够：不让它开始录，它什么都不记。下一步开录像、照跑、存出查看器能画的文件。
+
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:166-177`；SGLang 三个进程见第 168 行。
+
+## 第 3 步 · 先开录像，再跑，再存盘
+
+**一句话。** 在大块分配之前用 `_record_memory_history` 开一个有上限的录像机，训练照跑，`_dump_snapshot` 给每个进程存一份 pickle，交给 memory_viz 画图。
+
+### 图上是什么
+
+- 橙色卡开录像：`_record_memory_history`，上限 200,000 条记录、每条 32 层栈。上限管住文件大小；录得越久，事件越多，文件越大。
+- 第二张卡照常训练：本进程里每一次分配和释放都被记一条。
+- 第三张卡存盘：`_dump_snapshot` 每个进程写一份 pickle，文件名带 rank 和 pid。
+- 最后一张卡上传：pickle 传到 PyTorch 的 memory_viz 网站，画出后两步要用的两种图：Active Memory Timeline 和 Allocator State History。
+- 底部面板是时机坑：录像机开启之前创建的 tensor 它看不到，所以要在大块分配之前开。
+
+### 公式与符号
+
+$$E \le 200{,}000,\quad d \le 32,\quad F = \{\text{每个进程一份 pickle}\}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $E$ | 记录的分配条数 | 录像卡上的上限 |
+| $d$ | 每条记录的栈层数 | 录像卡上的上限 |
+| $F$ | 存盘得到的文件 | 存盘卡 |
+
+### 代入图上的数
+
+上限来自文章作者交给 verl 的 PR 3099 辅助代码：`trace_alloc_max_entries = 200,000`、`stack_depth = 32`。文件名带 rank 和 pid，同一时刻各进程的文件放进同一个目录。
+
+### 接下来
+
+查看器的第一种图按时间画出存活显存。下一步读三张这样的图——每个训练 step 结束各一张，盯住一块不肯待在原地的显存。
+
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:179-336`；开启时机警告见第 334 行。
+
+## 第 4 步 · 同一块显存，每步都在往上挪
+
+**一句话。** 在训练第 2、3、4 步结束各拍一张快照，同一块 512 MB 优化器状态每次都高出 1 GB，因为漏掉的碎片在它下面越堆越多。
+
+### 图上是什么
+
+- 每张面板是同一地址段（7.0 到 10.0 GB）在一个训练 step 结束时的快照。
+- 块 A 是 7.2 GB 处的 512 MB：三张面板里颜色、大小、位置都不变。块 B 是同用途的 512 MB：第 2 步末在 7.6 GB，第 3 步末在 8.6 GB，第 4 步末在 9.6 GB 以上。
+- 用途相同的块在各快照里颜色、大小一致，所以能认出 A 和 B 是第 8 章的优化器状态，每步重建。
+- 灰点是小碎片，一张比一张密；B 每步升高 1.0 GB，给下面越堆越多的碎片让位。一直没被释放的碎片就是泄露。
+
+### 公式与符号
+
+$$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $p_B(k)$ | 块 B 在第 $k$ 步末的地址 | 三张面板 |
+| $\lvert A\rvert,\lvert B\rvert$ | 块大小，各快照不变 | 图例 |
+
+### 代入图上的数
+
+第 2 步的快照里有三块 512 MB，分别在 7.2、7.6 和 7.8 GB；第三块没有画出。到第 3 步末，7.2 GB 的块原地不动，7.6 GB 的块出现在 8.6 GB；到第 4 步末已在 9.6 GB 以上。漂移量是 $8.6-7.6=1.0$ GB 一步。
+
+### 接下来
+
+漂移说明有碎片在漏，但说不出是谁漏的。下一步读一块碎片的调用栈，顺便看记录破坏现场的 allocator 视图。
+
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:352-358`。
+
+## 第 5 步 · 调用栈说出主人是谁
+
+**一句话。** Allocator State History 里，allocated 块之间露出 reserved 白洞；每块碎片记下的调用栈，都指向 fast tokenizer 的图像处理。
+
+### 图上是什么
+
+- 左卡是 Allocator State History 里的一个 reserved 段。彩色块是 allocated 字节；虚线白洞是 reserved 但没被占用——池子留下待复用的释放字节。
+- 白洞越多越碎就是碎片化：空闲总量还在，但连不成一块够大的连续空间，新的大 tensor 放不进去，分配失败，OOM。
+- 右卡打开一块碎片记下的调用栈，精简到三层：`image_processing_qwen2_vl_fast.py` 的 `preprocess`，经过 SGLang `base_processor.py` 的 `process_mm_data`，到 `tokenizer_manager.py` 的 `generate_request`。主人是 fast tokenizer 里的图像处理——把图片变成 tensor 的代码。
+- 结论卡是修复和对照。升级 SGLang 后这条泄露消失（verl PR 3183）。512 MB 块自己的栈通向 `adam.py`：已知主人，各 518.8 MiB，原地不动——调用栈分得清合法持有者和泄露。
+
+### 公式与符号
+
+$$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $M_{\text{holes}}$ | reserved 里没有 tensor 用的字节：白洞 | 左卡 |
+| $M_{\text{alloc}}, M_{\text{res}}$ | 同第 1 步 | 第 1 步 |
+
+### 代入图上的数
+
+合法持有者的记录是真实的：518.8 MiB（543,956,992 字节），由 `adam.py` 的 `step` 里 `zeros_like` 分配，与第 4 步的 512 MB 块对应。碎片栈是报告的原栈，从约十二层精简到三层；保留的每层都在报告路径上。
+
+### 接下来
+
+知道了主人，治病还要看时机：有个看起来对的时刻其实是错的。下一步把回收放到真正够得着碎片的地方。
+
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:396-434`；SGLang 升级见第 394 行。
+
+## 第 6 步 · 在对的时刻回收
+
+**一句话。** `gc.collect` 加 `empty_cache` 要在 rollout 结束时调，而不是 sleep 或 wake_up 时；VLM 场景还要调低 KV 预算，因为图像处理不归它管。
+
+### 图上是什么
+
+- 顶行是进行中的 rollout：带图请求来来去去。
+- 橙色卡是对的时机：rollout 结束时跑 `gc.collect()` 和 `torch.cuda.empty_cache()`，每 10 秒或每 10 个请求一次，而不是每秒。
+- 虚线卡是真实试过的错时机（verl PR 3136）：在 `sleep`／`wake_up` 时回收。worker 和 engine 不同进程，那时 engine 已经换了一池新显存，rollout 的碎片够不着。把同样的调用挪到 rollout 结束，问题解决。
+- 底部面板是第二个旋钮。`mem-fraction-static`——第 2 章的 KV 预算——从来不管图像处理的显存，所以 VLM 从 0.85 降到 0.8，甚至 0.65。每 worker 请求数——batch size × group size ÷ worker 数——低于 20 时，KV 空间不紧张，调低预算代价很小。
+- 收尾一行是下一章的问题：原因找到了，修改怎样交给别人复现和评审？
+
+### 公式与符号
+
+$$R=\frac{B \times g}{W}<20$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $B$ | 训练 batch 的 prompt 数 | 文章的经验法则 |
+| $g$ | 每个 prompt 的采样数（GRPO group size） | 文章的经验法则 |
+| $W$ | rollout worker 数 | 文章的经验法则 |
+| $R$ | 每个 worker 服务的请求数；低于 20 时 KV 预算可缩 | 本步 |
+
+### 代入图上的数
+
+文章最初每秒跑一次回收，泄露的增长确实消失，但性能代价真实；定稿建议是每 10 秒或每 10 个请求一次，并把定期回收限定在 RL 场景，不用于线上 serving。mem-fraction 取值为：LLM 0.85，VLM 建议约 0.8，文章自己的回调值 0.65。
+
+### 接下来
+
+本章接完第 14 章开头的链条：时间线找到慢的事件，快照找到没释放的 tensor。下一章把找到的原因变成别人能检查的贡献：复现、定位、最小修改、评审。
+
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:495-569`。

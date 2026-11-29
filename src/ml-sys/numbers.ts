@@ -485,3 +485,35 @@ export const PROFILE_MEAN_RESPONSE_TOKENS = 500;
 export const PROFILE_CAP_LOWEST = 400;
 export const PROFILE_LOWEST_STEP0_REWARD_DROP = 0.1;
 export const PROFILE_LOWEST_FINAL_REWARD = 0.95;
+
+// Reported memory-leak investigation in Awesome-ML-SYS torch/mem-snapshot/readme.md.
+// Curves and block layouts that use these values are illustrative summaries of the report.
+export const SNAP_BENCH_REQUESTS = 500;
+export const SNAP_SPIKE_GB = 30;
+export const SNAP_BASELINE_GB = 145;
+export const SNAP_GPU_NAME = 'B200';
+export const SNAP_SGLANG_PROCESSES = 3;
+
+// Recording caps from the article's verl PR 3099 helper.
+export const SNAP_TRACE_MAX_ENTRIES = 200_000;
+export const SNAP_STACK_DEPTH = 32;
+
+// The drift test across three training-step-end snapshots (VLM RL run).
+export const SNAP_OPT_BLOCK_MB = 512;
+export const SNAP_BLOCK_STAY_GB = 7.2;
+export const SNAP_BLOCK_START_GB = 7.6;
+export const SNAP_BLOCK_THIRD_GB = 7.8;
+export const SNAP_BLOCK_STEP3_GB = 8.6;
+export const SNAP_BLOCK_STEP4_GB = 9.6;
+export const SNAP_DRIFT_PER_STEP_GB = Number((SNAP_BLOCK_STEP3_GB - SNAP_BLOCK_START_GB).toFixed(1));
+
+// One known holder's allocator record from the same article.
+export const SNAP_OPT_ALLOC_MIB = 518.8;
+
+// The fix: periodic reclaim timing and the VLM memory-fraction knob.
+export const SNAP_RECLAIM_EVERY_S = 10;
+export const SNAP_RECLAIM_EVERY_REQUESTS = 10;
+export const SNAP_MEM_FRAC_LLM = 0.85;
+export const SNAP_MEM_FRAC_VLM = 0.8;
+export const SNAP_MEM_FRAC_LOW = 0.65;
+export const SNAP_REQS_PER_WORKER_RULE = 20;

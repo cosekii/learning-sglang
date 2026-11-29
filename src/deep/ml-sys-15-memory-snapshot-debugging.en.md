@@ -1,0 +1,185 @@
+## Step 1 · Requests end; one number does not come back
+
+**One sentence.** After five hundred image requests finish, allocated memory returns to the 145 GB baseline, but without periodic reclaim the reserved total keeps growing until the process dies.
+
+### On the stage
+
+- The dashed horizontal line is the rank's 145 GB baseline before the burst, on one B200.
+- The blue line is allocated memory: bytes live tensors are using right now. The orange line is reserved memory: the total the caching allocator's pool holds from the driver. Reserved is always at least allocated; the pool keeps freed bytes for reuse instead of returning them.
+- Both lines spike by 30 GB when 500 image requests arrive at once, because the image processor turns pictures into tensors outside any KV budget.
+- After every request ends, allocated returns to the baseline in both runs. With a one-second reclaim, reserved returns too. Without it, the dashed orange line keeps climbing until OOM — out of memory, the process is killed.
+
+### Formula and symbols
+
+$$\Delta M_{\text{alloc}}=0,\quad \Delta M_{\text{res}}>0 \;\Rightarrow\; \text{something holds pool memory}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M_{\text{alloc}}$ | Allocated memory: bytes held by live tensors | The blue line |
+| $M_{\text{res}}$ | Reserved memory: the pool's total from the driver | The orange line |
+| $\Delta$ | Change after the burst ends, per run | This step |
+
+### The numbers on the stage
+
+The burst is 500 requests, each with 3 images at 720p, sent together: $+30$ GB at the peak. The baseline is about 145 GB on a B200. These are reported values from one public experiment; the curves summarize them and are not replotted measurements.
+
+### Next
+
+The totals can say that memory is missing, never which tensor holds it. The next step picks the tool that can name tensors — and shows why it watches only one process.
+
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:466-493`; pool behaviour at lines 22-31.
+
+## Step 2 · Two tools, two scopes
+
+**One sentence.** `memory_summary` totals every process on the rank but names no tensor; `_dump_snapshot` names every tensor but sees only the process that calls it.
+
+### On the stage
+
+- The large box is one GPU rank. Inside it are four processes: the FSDP worker of verl — the RL training framework whose agent loop Ch. 13 followed — and the three an SGLang engine starts: scheduler, tokenizer manager and detokenizer manager. The scheduler holds most of the GPU memory.
+- The orange dashed ring is `torch.cuda.memory_summary`: it covers the whole rank, every process, but returns totals only. It can say reserved is 144 GB, never which tensors make it up.
+- The blue ring is `torch.cuda.memory._dump_snapshot`: it covers one process, and inside that process it records every tensor's birth, size and free, each with the call stack that created it.
+- The eye and arrow are verl's actual trap: the FSDP worker and the SGLang scheduler are different processes, so monitoring the worker never sees the scheduler's leak. That is why this leak hid for a long time.
+
+### Formula and symbols
+
+$$S_{\text{summary}}=\{\text{all processes on the rank}\},\quad S_{\text{snap}}=\{\text{the calling process}\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $S_{\text{summary}}$ | What `memory_summary` observes | The orange ring |
+| $S_{\text{snap}}$ | What `_dump_snapshot` observes | The blue ring |
+
+### The numbers on the stage
+
+One SGLang engine means three processes: the main process with the tokenizer manager, the scheduler, and the detokenizer manager. verl's FSDP worker starts that engine, so worker and scheduler live in different processes; a snapshot dumped in the worker contains no scheduler tensor.
+
+### Next
+
+Choosing the snapshot tool is not enough — it records nothing until told to start. The next step turns the recorder on, runs, and dumps files a viewer can draw.
+
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:166-177`; SGLang's three processes at line 168.
+
+## Step 3 · Record first, then run, then dump
+
+**One sentence.** `_record_memory_history` starts a capped recorder before the big allocations, training runs as usual, and `_dump_snapshot` writes one pickle per process for the memory_viz viewer.
+
+### On the stage
+
+- The orange card starts recording with `_record_memory_history`, capped at 200,000 entries and 32 stack frames per entry. The caps bound the file size; a longer recording means more events and larger files.
+- The second card is the run itself: every allocation and free in this process is logged while training proceeds unchanged.
+- The third card dumps: `_dump_snapshot` writes one pickle per process, named by rank and pid.
+- The last card uploads the pickles to PyTorch's memory_viz site, which draws the two views the next steps use: the Active Memory Timeline and the Allocator State History.
+- The bottom panel is the timing trap: tensors created before the recorder starts are invisible to it, so recording begins before the big allocations.
+
+### Formula and symbols
+
+$$E \le 200{,}000,\quad d \le 32,\quad F = \{\text{one pickle per process}\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $E$ | Recorded allocation entries | The recorder card's cap |
+| $d$ | Stack frames per entry | The recorder card's cap |
+| $F$ | The dump's output files | The dump card |
+
+### The numbers on the stage
+
+The caps come from the article's helper, contributed to verl as PR 3099: `trace_alloc_max_entries = 200,000` and `stack_depth = 32`. The dump filename carries the rank and pid, so one directory holds every process's file for the same moment.
+
+### Next
+
+The viewer's first view plots live memory over time. The next step reads three such timelines — one at each training step's end — and watches one block that will not sit still.
+
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:179-336`; the late-start warning is line 334.
+
+## Step 4 · One block climbs at every step
+
+**One sentence.** Across snapshots taken at the end of training steps 2, 3 and 4, the same 512 MB optimizer-state block sits 1 GB higher each time, because leaked fragments pile up below it.
+
+### On the stage
+
+- Each panel is one snapshot of the same address range, 7.0 to 10.0 GB, taken at a training step's end.
+- Block A is the 512 MB piece at 7.2 GB; it keeps the same colour, size and position in all three panels. Block B is the same-purpose 512 MB piece: 7.6 GB at step 2's end, 8.6 GB at step 3's, above 9.6 GB at step 4's.
+- Same-purpose blocks keep one colour and size across snapshots, so A and B are recognizable as the optimizer state from Ch. 8, rebuilt every step.
+- The grey specks are small fragments. They grow denser from panel to panel, and B climbs by 1.0 GB per step to make room above them. Fragments that are never freed are the leak.
+
+### Formula and symbols
+
+$$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $p_B(k)$ | Block B's address at the end of step $k$ | The three panels |
+| $\lvert A\rvert,\lvert B\rvert$ | Block sizes, constant across snapshots | The legend |
+
+### The numbers on the stage
+
+Step 2's snapshot held three 512 MB blocks, at 7.2, 7.6 and 7.8 GB; the third is not drawn. By step 3's end the 7.2 GB block had not moved while the 7.6 GB block appeared at 8.6 GB; by step 4's end it sat above 9.6 GB. The drift is $8.6-7.6=1.0$ GB per step.
+
+### Next
+
+The drift says fragments leak, not who leaks them. The next step reads one fragment's call stack, and the allocator view that shows the damage.
+
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:352-358`.
+
+## Step 5 · The stack names the owner
+
+**One sentence.** The Allocator State History shows reserved holes between allocated pieces, and each fragment's recorded stack points to the fast tokenizer's image processing.
+
+### On the stage
+
+- The left card is one reserved segment in the Allocator State History. Coloured pieces are allocated bytes; the dashed white holes are reserved but not allocated — freed bytes the pool keeps.
+- More and smaller holes mean fragmentation: free memory exists in total, but no continuous piece is large enough for a big new tensor, and the allocation fails with OOM.
+- The right card opens one fragment's recorded stack, shortened to three frames: `preprocess` in `image_processing_qwen2_vl_fast.py`, through `process_mm_data` in SGLang's `base_processor.py`, down to `generate_request` in `tokenizer_manager.py`. The image processor — the code turning pictures into tensors — inside the fast tokenizer is the owner.
+- The verdict card holds the fix and the contrast. Bumping SGLang removed this leak (verl PR 3183). The 512 MB blocks' own stacks lead to `adam.py`: known owners holding 518.8 MiB each, sitting still — the stack tells a legitimate holder from a leak.
+
+### Formula and symbols
+
+$$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M_{\text{holes}}$ | Reserved bytes no tensor uses: the white holes | The left card |
+| $M_{\text{alloc}}, M_{\text{res}}$ | As in Step 1 | Step 1 |
+
+### The numbers on the stage
+
+The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `zeros_like` inside `adam.py`'s `step`, which matches the 512 MB blocks of Step 4. The fragment stack is the reported one, shortened from about a dozen frames to three; every kept frame is on the reported path.
+
+### Next
+
+Knowing the owner suggests the cure, but the cure has a wrong moment that looks right. The next step places the reclaim where it actually reaches the fragments.
+
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:396-434`; the SGLang bump is line 394.
+
+## Step 6 · Reclaim at the right moment
+
+**One sentence.** `gc.collect` plus `empty_cache` works when rollout ends, not at sleep or wake_up, and VLM serving lowers the KV budget because the image processor lives outside it.
+
+### On the stage
+
+- The top row is the rollout: image requests come and go while it runs.
+- The orange card is the right moment: when rollout ends, run `gc.collect()` and `torch.cuda.empty_cache()`, every 10 seconds or every 10 requests rather than every second.
+- The dashed card is the wrong moment that was actually tried (verl PR 3136): reclaiming at `sleep` or `wake_up`. The worker and the engine are different processes, and by then the engine has swapped in a fresh memory pool, so the rollout fragments are unreachable. Moving the same calls to rollout's end fixed it.
+- The bottom panel is the second knob. `mem-fraction-static` — Ch. 2's KV budget — never governed the image processor's memory, so VLM lowers it from 0.85 toward 0.8, even 0.65. When requests per worker — batch size × group size ÷ workers — stay under 20, the KV space is not tight and the smaller budget costs little.
+- The closing line is the next chapter's question: the cause is found; how is the fix handed over for others to reproduce and review?
+
+### Formula and symbols
+
+$$R=\frac{B \times g}{W}<20$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B$ | Training batch size in prompts | The article's rule |
+| $g$ | Samples per prompt (GRPO group size) | The article's rule |
+| $W$ | Rollout workers | The article's rule |
+| $R$ | Requests each worker serves; below 20 the KV budget can shrink | This step |
+
+### The numbers on the stage
+
+The reclaim pair ran every second in the article's first try and removed the leak's growth, at a real performance cost; the settled advice is every 10 seconds or every 10 requests, and the article limits periodic reclaim to RL runs rather than online serving. The memory-fraction values are 0.85 for LLM runs, about 0.8 recommended for VLM, and 0.65 as the article's own rollback value.
+
+### Next
+
+This chapter ends the chain that began in Ch. 14: a timeline finds the slow event, a snapshot finds the unfreed tensor. The next chapter turns a found cause into a contribution others can check: reproduce, locate, minimal change, review.
+
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:495-569`.

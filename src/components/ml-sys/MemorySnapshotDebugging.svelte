@@ -1,0 +1,532 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { SNAP_BENCH_REQUESTS, SNAP_SPIKE_GB, SNAP_BASELINE_GB, SNAP_GPU_NAME, SNAP_TRACE_MAX_ENTRIES, SNAP_STACK_DEPTH, SNAP_OPT_BLOCK_MB, SNAP_BLOCK_STAY_GB, SNAP_BLOCK_START_GB, SNAP_BLOCK_THIRD_GB, SNAP_BLOCK_STEP3_GB, SNAP_BLOCK_STEP4_GB, SNAP_DRIFT_PER_STEP_GB, SNAP_OPT_ALLOC_MIB, SNAP_RECLAIM_EVERY_S, SNAP_RECLAIM_EVERY_REQUESTS, SNAP_MEM_FRAC_LLM, SNAP_MEM_FRAC_VLM, SNAP_MEM_FRAC_LOW, SNAP_REQS_PER_WORKER_RULE } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const entries = `${(SNAP_TRACE_MAX_ENTRIES / 1000).toFixed(0)},000`;
+  const steps = [{
+    caption: `Five hundred requests end; allocated returns to ${SNAP_BASELINE_GB} GB. Without reclaim, reserved keeps growing.`,
+    captionZh: `${SNAP_BENCH_REQUESTS} 条请求结束，allocated 回到 ${SNAP_BASELINE_GB} GB。不回收，reserved 一直涨。`,
+  }, {
+    caption: 'memory_summary totals the whole rank but names no tensor. A snapshot names every tensor, in one process only.',
+    captionZh: 'memory_summary 只有整卡总数，叫不出一块 tensor。快照认识每块 tensor，只看一个进程。',
+  }, {
+    caption: 'Start recording before the big allocations, then dump one pickle per process. memory_viz draws the views.',
+    captionZh: '大块分配前先开录像，每个进程存一份 pickle。memory_viz 把记录画成图。',
+  }, {
+    caption: `The same ${SNAP_OPT_BLOCK_MB} MB block sits higher at every training step's end. The piling fragments are the leak.`,
+    captionZh: `同一个 ${SNAP_OPT_BLOCK_MB} MB 块，每个训练步结束都更高。堆起来的碎片就是泄露。`,
+  }, {
+    caption: 'Every fragment carries the stack that created it. These stacks point to the fast image processor.',
+    captionZh: '每块碎片都带着创建它的调用栈。这些栈指向 fast tokenizer 的图像处理。',
+  }, {
+    caption: 'Reclaim when rollout ends, not at sleep. The image processor sits outside the KV budget, so lower it.',
+    captionZh: '在 rollout 结束时回收，不在 sleep 时。图像处理不归 KV 预算管，预算调低。',
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update();
+    updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => {
+      query.removeEventListener('change', update);
+      motion.removeEventListener('change', updateMotion);
+    };
+  });
+  const PHASE_COUNTS = [5, 5, 5, 4, 4, 6];
+  const PHASE_MS = 1000, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? [560, 640, 700, 730, 700, 730][step] : [460, 430, 430, 480, 470, 480][step]);
+  // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
+  const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
+  const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
+  // Step 4 address bar: 7.0..10.0 GB inside a 190 px panel bar (desktop) or 240 px (phone).
+  const ax = (gb: number, x0: number) => x0 + ((gb - 7.0) / 3.0) * 190;
+  const blockW = (SNAP_OPT_BLOCK_MB / 1024 / 3.0) * 190;
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <defs>
+        <marker id="snap-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
+        </marker>
+        <marker id="snap-arrow-orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" />
+        </marker>
+      </defs>
+      {#if step === 0}
+        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'One number does not come back' : 'Requests end; one number does not come back', '请求结束了，有个数却不回来')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'allocated = in use · reserved = pool total' : 'allocated = in use by tensors · reserved = held by the memory pool', phone ? 'allocated = 在用 · reserved = 池子总量' : 'allocated = tensor 正在用 · reserved = 显存池占着的总量')}</text>
+        {#if !phone}
+          {#if phase >= 1}
+            <line x1="70" y1="90" x2="70" y2="300" stroke="var(--line)" stroke-width="2" />
+            <line x1="70" y1="300" x2="690" y2="300" stroke="var(--line)" stroke-width="2" />
+            <text x="62" y={gy(190) + 4} text-anchor="end" class="tiny">190</text>
+            <text x="62" y={gy(SNAP_BASELINE_GB) + 4} text-anchor="end" class="tiny">{SNAP_BASELINE_GB}</text>
+            <text x="62" y={gy(120) + 4} text-anchor="end" class="tiny">120</text>
+            <text x="40" y="80" class="tiny">GB · {SNAP_GPU_NAME} rank</text>
+            <text x="690" y="318" text-anchor="end" class="tiny">{t('time →', '时间 →')}</text>
+            <line x1="70" y1={gy(SNAP_BASELINE_GB)} x2="690" y2={gy(SNAP_BASELINE_GB)} stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <text x="686" y={gy(SNAP_BASELINE_GB) - 6} text-anchor="end" class="tiny">{SNAP_BASELINE_GB} GB · {t('before the burst', '请求来之前')}</text>
+            <line x1="90" y1="345" x2="114" y2="345" stroke="var(--accent)" stroke-width="3" />
+            <text x="122" y="349" class="small">allocated</text>
+            <line x1="330" y1="345" x2="354" y2="345" stroke="var(--gen)" stroke-width="3" />
+            <text x="362" y="349" class="small">reserved</text>
+          {/if}
+          {#if phase >= 2}
+            <path d="M 70 {gy(SNAP_BASELINE_GB)} L 200 {gy(SNAP_BASELINE_GB)} L 300 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB)}" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <path d="M 70 {gy(SNAP_BASELINE_GB)} L 200 {gy(SNAP_BASELINE_GB)} L 300 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB)}" fill="none" stroke="var(--gen)" stroke-width="3" />
+            <text x="300" y={gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB) - 10} text-anchor="middle" class="small strong">+{SNAP_SPIKE_GB} GB</text>
+            <text x="300" y={gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB) + 16} text-anchor="middle" class="tiny">{SNAP_BENCH_REQUESTS} {t('image requests at once', '条带图请求同时到')}</text>
+          {/if}
+          {#if phase >= 3}
+            <path d="M 300 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 500 {gy(SNAP_BASELINE_GB)}" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <line x1="90" y1="377" x2="114" y2="377" stroke="var(--accent)" stroke-width="3" />
+            <text x="122" y="381" class="small">{t('all requests done · allocated back ✓', '请求全部结束 · allocated 回来 ✓')}</text>
+          {/if}
+          {#if phase >= 4}
+            <path d="M 300 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 500 {gy(SNAP_BASELINE_GB)}" fill="none" stroke="var(--gen)" stroke-width="3" />
+            <line x1="90" y1="403" x2="114" y2="403" stroke="var(--gen)" stroke-width="3" />
+            <text x="122" y="407" class="small">{t('reclaim every 1 s · reserved back ✓', '每秒回收 · reserved 也回来 ✓')}</text>
+            <path d="M 300 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 500 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB - 8)} L 660 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 10)}" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 5" />
+            <line x1="330" y1="403" x2="354" y2="403" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 5" />
+            <text x="362" y="407" class="small strong">{t('no reclaim · climbs → OOM (process killed)', '不回收 · 一直涨 → OOM（进程被杀）')}</text>
+            <text x="360" y="432" text-anchor="middle" class="result">{t('Who holds the extra reserved? The totals cannot say.', '多出的 reserved 被谁占着？总数说不出来。')}</text>
+          {/if}
+        {:else}
+          {#if phase >= 1}
+            <line x1="52" y1="100" x2="52" y2="430" stroke="var(--line)" stroke-width="2" />
+            <line x1="52" y1="430" x2="284" y2="430" stroke="var(--line)" stroke-width="2" />
+            <text x="46" y={gyp(190) + 4} text-anchor="end" class="tiny">190</text>
+            <text x="46" y={gyp(SNAP_BASELINE_GB) + 4} text-anchor="end" class="tiny">{SNAP_BASELINE_GB}</text>
+            <text x="46" y={gyp(120) + 4} text-anchor="end" class="tiny">120</text>
+            <text x="20" y="90" class="tiny">GB · {SNAP_GPU_NAME}</text>
+            <line x1="52" y1={gyp(SNAP_BASELINE_GB)} x2="284" y2={gyp(SNAP_BASELINE_GB)} stroke="var(--line)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <rect x="60" y="452" width="12" height="12" rx="3" fill="var(--accent)" />
+            <text x="78" y="463" class="small">allocated</text>
+            <rect x="170" y="452" width="12" height="12" rx="3" fill="var(--gen)" />
+            <text x="188" y="463" class="small">reserved</text>
+          {/if}
+          {#if phase >= 2}
+            <path d="M 52 {gyp(SNAP_BASELINE_GB)} L 110 {gyp(SNAP_BASELINE_GB)} L 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)}" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <path d="M 52 {gyp(SNAP_BASELINE_GB)} L 110 {gyp(SNAP_BASELINE_GB)} L 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)}" fill="none" stroke="var(--gen)" stroke-width="3" />
+            <text x="166" y={gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB) - 6} class="tiny">+{SNAP_SPIKE_GB} GB · {SNAP_BENCH_REQUESTS} {t('requests', '条请求')}</text>
+          {/if}
+          {#if phase >= 3}
+            <path d="M 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 250 {gyp(SNAP_BASELINE_GB)}" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <text x="168" y={gyp(SNAP_BASELINE_GB + 10)} class="tiny">allocated ✓</text>
+          {/if}
+          {#if phase >= 4}
+            <path d="M 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 250 {gyp(SNAP_BASELINE_GB)}" fill="none" stroke="var(--gen)" stroke-width="3" />
+            <text x="252" y={gyp(SNAP_BASELINE_GB + 22)} class="tiny" text-anchor="end">{t('1 s reclaim ✓', '每秒回收 ✓')}</text>
+            <path d="M 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 240 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB - 6)} L 278 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 8)}" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 5" />
+            <text x="168" y={gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 4)} class="tiny">{t('no reclaim → OOM', '不回收 → OOM')}</text>
+            <text x="150" y="500" text-anchor="middle" class="small strong">{t('Who holds the extra reserved?', '多出的 reserved 被谁占着？')}</text>
+            <text x="150" y="528" text-anchor="middle" class="tiny">OOM = {t('out of memory; process killed', '显存耗尽，进程被杀')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One public B200 experiment, summarized.' : 'One public B200 experiment; the curves summarize its reported values.', '一次公开的 B200 实验；曲线是报告数值的概括。')}</text>
+      {:else if step === 1}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Two tools, two scopes', '两件工具，两种视野')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'process = a program of its own' : 'process = a program of its own; it cannot see another’s variables', phone ? '进程 = 各自独立的程序' : '进程 = 各自独立的程序，互相看不到变量')}</text>
+        {#if !phone}
+          {#if phase >= 1}
+            <rect x="40" y="82" width="640" height="172" rx="13" fill="var(--bg)" stroke="var(--line)" />
+            <text x="60" y="111" class="section">ONE GPU RANK · {t('one real RL setup', '一套真实 RL 配置')}</text>
+            {#each [
+              { x: 60, name: 'FSDP WORKER', nameZh: 'FSDP WORKER', note: 'training process', noteZh: '训练进程' },
+              { x: 225, name: 'SCHEDULER', nameZh: 'SCHEDULER', note: 'holds most GPU memory', noteZh: '占最多显存' },
+              { x: 390, name: 'TOKENIZER MGR', nameZh: 'TOKENIZER MGR', note: 'SGLang engine', noteZh: 'SGLang engine' },
+              { x: 555, name: 'DETOKENIZER', nameZh: 'DETOKENIZER', note: 'SGLang engine', noteZh: 'SGLang engine' },
+            ] as p}
+              <rect x={p.x} y="128" width="125" height="104" rx="10" fill={p.name === 'SCHEDULER' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={p.name === 'SCHEDULER' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={p.x + 62} y="160" text-anchor="middle" class="tiny strong">{t(p.name, p.nameZh)}</text>
+              <text x={p.x + 62} y="190" text-anchor="middle" class="tiny">{t(p.note, p.noteZh)}</text>
+              <text x={p.x + 62} y="212" text-anchor="middle" class="tiny">{t('one process', '一个进程')}</text>
+            {/each}
+          {/if}
+          {#if phase >= 2}
+            <rect x="40" y="82" width="640" height="172" rx="13" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="8 5" />
+            <rect x="40" y="272" width="310" height="76" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="195" y="300" text-anchor="middle" class="small strong">memory_summary · {t('whole rank', '整卡')}</text>
+            <text x="195" y="326" text-anchor="middle" class="tiny">{t('totals only · which tensor? cannot say', '只有总数 · 哪块 tensor？说不出')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="218" y="121" width="139" height="118" rx="12" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <rect x="370" y="272" width="310" height="76" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="525" y="300" text-anchor="middle" class="small strong">_dump_snapshot · {t('one process', '一个进程')}</text>
+            <text x="525" y="326" text-anchor="middle" class="tiny">{t('every tensor: birth, size, free + call stack', '每块 tensor：创建、大小、销毁 + 调用栈')}</text>
+          {/if}
+          {#if phase >= 4}
+            <circle cx="122" cy="68" r="9" fill="none" stroke="var(--gen)" stroke-width="2.5" />
+            <circle cx="122" cy="68" r="3" fill="var(--gen)" />
+            <line x1="147" y1="150" x2="205" y2="150" stroke="var(--gen)" stroke-width="3" marker-end="url(#snap-arrow-orange)" />
+            <text x="360" y="383" text-anchor="middle" class="result">{t('Watching only the worker never sees the scheduler leak.', '只盯 worker，永远看不到 scheduler 的泄露。')}</text>
+            <text x="360" y="407" text-anchor="middle" class="tiny">{t('call stack = the list of functions that created the tensor', '调用栈 = 创建这块 tensor 的函数名单')}</text>
+          {/if}
+        {:else}
+          {#if phase >= 1}
+            <rect x="20" y="76" width="260" height="260" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="103" text-anchor="middle" class="section">ONE RANK</text>
+            {#each [
+              { y: 118, name: 'FSDP WORKER', note: 'training', noteZh: '训练进程' },
+              { y: 172, name: 'SCHEDULER', note: 'most memory', noteZh: '占最多显存' },
+              { y: 226, name: 'TOKENIZER MGR', note: 'SGLang', noteZh: 'SGLang engine' },
+              { y: 280, name: 'DETOKENIZER', note: 'SGLang', noteZh: 'SGLang engine' },
+            ] as p}
+              <rect x="35" y={p.y} width="230" height="46" rx="9" fill={p.name === 'SCHEDULER' ? 'var(--accent-soft)' : 'var(--panel)'} stroke={p.name === 'SCHEDULER' ? 'var(--accent)' : 'var(--line)'} />
+              <text x="150" y={p.y + 20} text-anchor="middle" class="tiny strong">{p.name}</text>
+              <text x="150" y={p.y + 38} text-anchor="middle" class="tiny">{t(p.note, p.noteZh)}</text>
+            {/each}
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="76" width="260" height="260" rx="12" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="8 5" />
+            <rect x="20" y="352" width="260" height="64" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="378" text-anchor="middle" class="small strong">memory_summary · {t('rank totals', '整卡总数')}</text>
+            <text x="150" y="401" text-anchor="middle" class="tiny">{t('which tensor? cannot say', '哪块 tensor？说不出')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="31" y="168" width="238" height="54" rx="10" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <rect x="20" y="430" width="260" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="456" text-anchor="middle" class="small strong">_dump_snapshot · {t('one process', '一个进程')}</text>
+            <text x="150" y="479" text-anchor="middle" class="tiny">{t('every tensor + call stack', '每块 tensor + 调用栈')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="150" y="536" text-anchor="middle" class="small strong">{t('Watching only the worker', '只盯 worker，')}</text>
+            <text x="150" y="562" text-anchor="middle" class="small strong">{t('never sees the scheduler leak.', '永远看不到 scheduler 的泄露。')}</text>
+            <text x="150" y="594" text-anchor="middle" class="tiny">{t('call stack = functions that created the tensor', '调用栈 = 创建 tensor 的函数名单')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'worker and engine: different processes.' : 'verl’s FSDP worker starts the SGLang engine, so they live in different processes.', phone ? 'worker 和 engine 在不同进程。' : 'verl 的 FSDP worker 进程里启动 SGLang engine，两边不同进程。')}</text>
+      {:else if step === 2}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Record first, then run, then dump', '先开录像，再跑，再存盘')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'a camera on every allocation' : 'the recorder is a camera on every allocation in this process', '录像机盯着本进程每一次显存分配')}</text>
+        {#if !phone}
+          {#each [
+            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: `≤ ${entries} entries · stack ≤ ${SNAP_STACK_DEPTH}`, bodyZh: `≤ ${entries} 条 · 栈 ≤ ${SNAP_STACK_DEPTH} 层`, warn: 'start before big allocations', warnZh: '大块分配之前开', tone: 'orange' },
+            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'every alloc / free is logged', bodyZh: '每次创建、销毁都记一条', warn: 'longer recording, larger files', warnZh: '录得越久文件越大', tone: 'blue' },
+            { title: 'DUMP', titleZh: '存盘', code: '_dump_snapshot', body: 'one pickle per process', bodyZh: '每个进程一份 pickle', warn: 'pickle = a Python data file', warnZh: 'pickle = Python 数据文件', tone: 'blue' },
+            { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload the pickles', bodyZh: '上传 pickle 文件', warn: 'timeline · allocator state', warnZh: 'timeline · allocator state', tone: 'blue' },
+          ] as card, i}
+            {@const x = 30 + i * 175}
+            {#if phase > i}
+              {#if i > 0}<line x1={x - 22} y1="160" x2={x - 5} y2="160" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />{/if}
+              <rect x={x} y="90" width="155" height="150" rx="12" fill={card.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={card.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
+              <text x={x + 77} y="120" text-anchor="middle" class="small strong">{t(card.title, card.titleZh)}</text>
+              <text x={x + 77} y="148" text-anchor="middle" class="tiny code">{card.code}</text>
+              <text x={x + 77} y="176" text-anchor="middle" class="tiny">{t(card.body, card.bodyZh)}</text>
+              <text x={x + 77} y="204" text-anchor="middle" class="tiny">{t(card.warn, card.warnZh)}</text>
+            {/if}
+          {/each}
+          {#if phase >= 4}
+            <rect x="30" y="272" width="645" height="86" rx="12" fill="var(--panel)" stroke="var(--line)" />
+            <text x="352" y="306" text-anchor="middle" class="result">{t('Started late? Tensors created earlier stay invisible.', '开晚了？更早创建的 tensor 就看不到。')}</text>
+            <text x="352" y="336" text-anchor="middle" class="small">{t('caps keep files small: 200,000 entries, 32 stack frames each', '限制条数和栈深，文件才不会爆')}</text>
+          {/if}
+        {:else}
+          {#each [
+            { title: 'RECORDER ON', titleZh: '开录像', code: '_record_memory_history', body: `≤ ${entries} · stack ≤ ${SNAP_STACK_DEPTH}`, bodyZh: `≤ ${entries} 条 · 栈 ≤ ${SNAP_STACK_DEPTH} 层`, warn: 'before big allocations', warnZh: '大块分配之前开', tone: 'orange' },
+            { title: 'RUN', titleZh: '照跑', code: 'training as usual', body: 'every alloc / free logged', bodyZh: '每次创建销毁都记', warn: 'longer run, larger files', warnZh: '越久文件越大', tone: 'blue' },
+            { title: 'DUMP', titleZh: '存盘', code: '_dump_snapshot', body: 'one pickle per process', bodyZh: '每个进程一份 pickle', warn: 'pickle = Python data file', warnZh: 'pickle = Python 数据文件', tone: 'blue' },
+            { title: 'VIEW', titleZh: '看图', code: 'memory_viz', body: 'upload the pickles', bodyZh: '上传 pickle', warn: 'timeline · allocator state', warnZh: '两种图', tone: 'blue' },
+          ] as card, i}
+            {@const y = 76 + i * 118}
+            {#if phase > i}
+              {#if i > 0}<line x1="150" y1={y - 42} x2="150" y2={y - 8} stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />{/if}
+              <rect x="30" y={y} width="240" height="76" rx="11" fill={card.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={card.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
+              <text x="150" y={y + 23} text-anchor="middle" class="small strong">{t(card.title, card.titleZh)} · <tspan class="code tiny">{card.code}</tspan></text>
+              <text x="150" y={y + 46} text-anchor="middle" class="tiny">{t(card.body, card.bodyZh)}</text>
+              <text x="150" y={y + 65} text-anchor="middle" class="tiny">{t(card.warn, card.warnZh)}</text>
+            {/if}
+          {/each}
+          {#if phase >= 4}
+            <rect x="20" y="560" width="260" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="588" text-anchor="middle" class="small strong">{t('Started late? Earlier tensors stay invisible.', '开晚了，早建的 tensor 看不到。')}</text>
+            <text x="150" y="614" text-anchor="middle" class="tiny">{t('caps: 200,000 entries · 32 frames', '上限：200,000 条 · 32 层栈')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('The helper the article contributed to verl as PR 3099.', '文章作者交给 verl 的 PR 3099 的写法。')}</text>
+      {:else if step === 3}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('One block climbs at every step', '同一块显存，每步都在往上挪')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'same purpose = same colour and size' : 'same-purpose blocks keep one colour and size across snapshots', '用途相同的块，在各快照里颜色、大小一致')}</text>
+        {#if !phone}
+          {#each [
+            { tag: 'TRAINING STEP 2 END', tagZh: '训练第 2 步结束', b: SNAP_BLOCK_START_GB, frag: 1 },
+            { tag: 'TRAINING STEP 3 END', tagZh: '训练第 3 步结束', b: SNAP_BLOCK_STEP3_GB, frag: 2 },
+            { tag: 'TRAINING STEP 4 END', tagZh: '训练第 4 步结束', b: SNAP_BLOCK_STEP4_GB, frag: 3 },
+          ] as panel, i}
+            {@const x = 30 + i * 235}
+            {@const aX = ax(SNAP_BLOCK_STAY_GB, x + 12)}
+            {@const bX = ax(panel.b, x + 12)}
+            {#if phase > i}
+              <rect x={x} y="82" width="215" height="180" rx="12" fill="var(--bg)" stroke="var(--line)" />
+              <text x={x + 107} y="109" text-anchor="middle" class="small strong">{t(panel.tag, panel.tagZh)}</text>
+              <text x={x + 12} y="130" class="tiny">7.0 GB</text>
+              <text x={x + 203} y="130" text-anchor="end" class="tiny">10.0</text>
+              <rect x={x + 12} y="136" width="191" height="86" rx="6" fill="var(--panel)" stroke="var(--line)" />
+              <rect x={aX} y="142" width={blockW} height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={aX + blockW + 5} y="157" class="tiny">A · {SNAP_OPT_BLOCK_MB} MB @ {SNAP_BLOCK_STAY_GB}</text>
+              <rect x={bX} y="168" width={blockW} height="20" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+              {#if bX + blockW + 90 < x + 203}
+                <text x={bX + blockW + 5} y="183" class="tiny">B · {SNAP_OPT_BLOCK_MB} MB @ {panel.b}</text>
+              {:else}
+                <text x={bX - 5} y="183" text-anchor="end" class="tiny">B · {SNAP_OPT_BLOCK_MB} MB @ {panel.b}</text>
+              {/if}
+              {#each Array(panel.frag * 3) as _, f}
+                <rect x={x + 20 + f * 18} y={196 + (f % 2) * 10} width="9" height="8" rx="2" fill="var(--muted)" opacity="0.55" />
+              {/each}
+              <text x={x + 107} y="246" text-anchor="middle" class="tiny strong">{i === 0 ? t('two known blocks among fragments', '碎片中间有两块认得出的块') : t(`B climbed +${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB since last step`, `B 比上一步又高了 ${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} GB`)}</text>
+            {/if}
+          {/each}
+          {#if phase >= 3}
+            <rect x="30" y="284" width="685" height="100" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="372" y="317" text-anchor="middle" class="result">A · B = {t('optimizer state, rebuilt each step · Ch. 8', '优化器状态，每步重建 · 第 8 章')}</text>
+            <text x="372" y="346" text-anchor="middle" class="small">{t('B climbs because grey fragments below are never freed', 'B 往上挪，因为下面的灰碎片一直没被释放')}</text>
+            <text x="372" y="370" text-anchor="middle" class="small strong">{t('the piling fragments are the leak', '越堆越多的碎片 = 泄露')}</text>
+          {/if}
+        {:else}
+          {#each [
+            { tag: 'TRAIN STEP 2 END', tagZh: '训练第 2 步结束', b: SNAP_BLOCK_START_GB, frag: 1 },
+            { tag: 'TRAIN STEP 3 END', tagZh: '训练第 3 步结束', b: SNAP_BLOCK_STEP3_GB, frag: 2 },
+            { tag: 'TRAIN STEP 4 END', tagZh: '训练第 4 步结束', b: SNAP_BLOCK_STEP4_GB, frag: 3 },
+          ] as panel, i}
+            {@const y = 76 + i * 138}
+            {#if phase > i}
+              <rect x="20" y={y} width="260" height="118" rx="11" fill="var(--bg)" stroke="var(--line)" />
+              <text x="150" y={y + 22} text-anchor="middle" class="small strong">{t(panel.tag, panel.tagZh)}</text>
+              <text x="32" y={y + 44} class="tiny">7.0</text>
+              <text x="268" y={y + 44} text-anchor="end" class="tiny">10.0 GB</text>
+              <rect x="32" y={y + 50} width="236" height="40" rx="5" fill="var(--panel)" stroke="var(--line)" />
+              <rect x={32 + ((SNAP_BLOCK_STAY_GB - 7.0) / 3.0) * 236} y={y + 55} width="30" height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {#each Array(panel.frag * 4) as _, f}
+                <rect x={60 + f * 12} y={y + 59 + (f % 2) * 13} width="8" height="9" rx="2" fill="var(--muted)" opacity="0.55" />
+              {/each}
+              <rect x={32 + ((panel.b - 7.0) / 3.0) * 236} y={y + 55} width="30" height="30" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="150" y={y + 106} text-anchor="middle" class="tiny">A @ {SNAP_BLOCK_STAY_GB} ✓ · B @ {panel.b}{i > 0 ? ` · +${SNAP_DRIFT_PER_STEP_GB.toFixed(1)} ↑` : ''}</text>
+            {/if}
+          {/each}
+          {#if phase >= 3}
+            <rect x="20" y="500" width="260" height="106" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="528" text-anchor="middle" class="small strong">A · B = {t('optimizer state · Ch. 8', '优化器状态 · 第 8 章')}</text>
+            <text x="150" y="554" text-anchor="middle" class="tiny">{t('B climbs: grey fragments below are never freed', 'B 往上挪：下面的灰碎片没被释放')}</text>
+            <text x="150" y="580" text-anchor="middle" class="small strong">{t('the piling fragments are the leak', '越堆越多的碎片 = 泄露')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`Step 2 held a third ${SNAP_OPT_BLOCK_MB} MB block at ${SNAP_BLOCK_THIRD_GB} GB, not drawn.`, `第 2 步还有第三个 ${SNAP_OPT_BLOCK_MB} MB 块在 ${SNAP_BLOCK_THIRD_GB} GB，未画出。`)}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Three real snapshots; reported addresses.' : 'Three real snapshots from one VLM RL run; addresses as reported.', '一次 VLM RL 运行的三份真实快照；地址按报告。')}</text>
+      {:else if step === 4}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('The stack names the owner', '调用栈说出主人是谁')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'image processor = picture → tensors' : 'image processor = the code that turns a picture into tensors', 'image processor = 把图片变成 tensor 的代码')}</text>
+        {#if !phone}
+          {#if phase >= 1}
+            <rect x="30" y="82" width="310" height="180" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="185" y="110" text-anchor="middle" class="small strong">ALLOCATOR STATE</text>
+            <rect x="50" y="128" width="270" height="40" rx="6" fill="var(--panel)" stroke="var(--line)" />
+            {#each [
+              { x: 54, w: 52, c: 'var(--accent)' }, { x: 116, w: 34, c: 'var(--gen)' }, { x: 180, w: 58, c: 'var(--accent)' }, { x: 262, w: 24, c: 'var(--gen)' },
+            ] as b}
+              <rect x={b.x} y="133" width={b.w} height="30" rx="4" fill={b.c} opacity="0.75" />
+            {/each}
+            <rect x="108" y="133" width="6" height="30" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="152" y="133" width="26" height="30" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="240" y="133" width="20" height="30" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="288" y="133" width="26" height="30" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="50" y="182" width="12" height="12" rx="3" fill="var(--accent)" opacity="0.75" />
+            <text x="68" y="193" class="tiny">allocated</text>
+            <rect x="150" y="182" width="12" height="12" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <text x="168" y="193" class="tiny">reserved, {t('not allocated', '没被占用')}</text>
+            <text x="185" y="228" text-anchor="middle" class="tiny">{t('one reserved segment; the white holes stay empty', '一个 reserved 段；白洞一直空着')}</text>
+            <text x="185" y="248" text-anchor="middle" class="tiny">{t('more, smaller holes = harder to fit a big block', '白洞越碎，大块越难放进去')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="360" y="82" width="330" height="180" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="525" y="110" text-anchor="middle" class="small strong">{t('ONE FRAGMENT’S STACK', '一块碎片的调用栈')}</text>
+            {#each [
+              { fn: 'preprocess', file: 'image_processing_qwen2_vl_fast.py' },
+              { fn: 'process_mm_data', file: 'base_processor.py' },
+              { fn: 'generate_request', file: 'tokenizer_manager.py' },
+            ] as frame, i}
+              {#if phase >= 3 || i < phase - 1}
+                <rect x="380" y={126 + i * 40} width="290" height="32" rx="7" fill="var(--panel)" stroke="var(--line)" />
+                <text x="390" y={147 + i * 40} class="tiny code">{frame.fn}</text>
+                <text x="660" y={147 + i * 40} text-anchor="end" class="tiny">{frame.file}</text>
+              {/if}
+            {/each}
+          {/if}
+          {#if phase >= 3}
+            <rect x="360" y="284" width="330" height="100" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="525" y="314" text-anchor="middle" class="small strong">{t('owner: the fast tokenizer’s image processor', '主人：fast tokenizer 的图像处理')}</text>
+            <text x="525" y="342" text-anchor="middle" class="small">{t('fix: upgrade SGLang · leak gone (verl PR 3183)', '修复：升级 SGLang 就不再漏（verl PR 3183）')}</text>
+            <text x="525" y="368" text-anchor="middle" class="tiny">{t(`the 512 MB blocks’ stack → adam.py: known owners, ${SNAP_OPT_ALLOC_MIB} MiB each`, `512 MB 块的栈 → adam.py：已知主人，各 ${SNAP_OPT_ALLOC_MIB} MiB`)}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="185" y="330" text-anchor="middle" class="small strong">{t('holes scattered = fragmentation → OOM', '白洞碎一地 = 碎片化 → OOM')}</text>
+            <text x="185" y="360" text-anchor="middle" class="tiny">{t('free memory exists, but no big continuous piece', '总量够，却连不成一大块')}</text>
+          {/if}
+        {:else}
+          {#if phase >= 1}
+            <rect x="20" y="76" width="260" height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="102" text-anchor="middle" class="small strong">ALLOCATOR STATE</text>
+            <rect x="34" y="114" width="232" height="34" rx="5" fill="var(--panel)" stroke="var(--line)" />
+            {#each [{ x: 38, w: 44, c: 'var(--accent)' }, { x: 96, w: 30, c: 'var(--gen)' }, { x: 158, w: 50, c: 'var(--accent)' }, { x: 230, w: 20, c: 'var(--gen)' }] as b}
+              <rect x={b.x} y="118" width={b.w} height="26" rx="4" fill={b.c} opacity="0.75" />
+            {/each}
+            <rect x="86" y="118" width="8" height="26" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="130" y="118" width="24" height="26" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="212" y="118" width="14" height="26" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <rect x="34" y="160" width="11" height="11" rx="3" fill="var(--accent)" opacity="0.75" />
+            <text x="51" y="170" class="tiny">allocated</text>
+            <rect x="130" y="160" width="11" height="11" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+            <text x="147" y="170" class="tiny">reserved, {t('not allocated', '没占用')}</text>
+            <text x="150" y="202" text-anchor="middle" class="tiny">{t('scattered holes = fragmentation → OOM', '白洞碎一地 = 碎片化 → OOM')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="242" width="260" height="168" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="268" text-anchor="middle" class="small strong">{t('ONE FRAGMENT’S STACK', '一块碎片的调用栈')}</text>
+            {#each [
+              { fn: 'preprocess', file: 'image_processing_qwen2_vl_fast.py' },
+              { fn: 'process_mm_data', file: 'base_processor.py' },
+              { fn: 'generate_request', file: 'tokenizer_manager.py' },
+            ] as frame, i}
+              {#if phase >= 3 || i < phase - 1}
+                <rect x="34" y={282 + i * 40} width="232" height="32" rx="7" fill="var(--panel)" stroke="var(--line)" />
+                <text x="44" y={297 + i * 40} class="tiny code">{frame.fn}</text>
+                <text x="44" y={309 + i * 40} class="tiny">{frame.file}</text>
+              {/if}
+            {/each}
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="428" width="260" height="118" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="456" text-anchor="middle" class="small strong">{t('owner: fast tokenizer image processor', '主人：fast tokenizer 的图像处理')}</text>
+            <text x="150" y="484" text-anchor="middle" class="small">{t('fix: upgrade SGLang (PR 3183)', '修复：升级 SGLang（verl PR 3183）')}</text>
+            <text x="150" y="510" text-anchor="middle" class="tiny">{t(`512 MB blocks → adam.py: known owners`, `512 MB 块 → adam.py：已知主人`)}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Stacks shortened; sizes stay exact.' : 'Stack frames shortened to three; the reported sizes stay exact.', '调用栈精简到三层；报告的尺寸照原样。')}</text>
+      {:else if step === 5}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Reclaim at the right moment', '在对的时刻回收')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t('mem-fraction-static = the KV budget from Ch. 2', 'mem-fraction-static = 第 2 章的 KV 预算')}</text>
+        {#if !phone}
+          {#if phase >= 1}
+            <rect x="40" y="86" width="300" height="64" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="190" y="112" text-anchor="middle" class="small strong">ROLLOUT {t('running', '进行中')}</text>
+            <text x="190" y="136" text-anchor="middle" class="tiny">{t('image requests come and go', '带图请求来来去去')}</text>
+            <line x1="340" y1="118" x2="380" y2="118" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />
+          {/if}
+          {#if phase >= 2}
+            <rect x="390" y="86" width="290" height="64" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="535" y="112" text-anchor="middle" class="small strong">✓ {t('when rollout ends', 'rollout 结束时')}</text>
+            <text x="535" y="136" text-anchor="middle" class="tiny">gc.collect + empty_cache · {t(`every ${SNAP_RECLAIM_EVERY_S} s or ${SNAP_RECLAIM_EVERY_REQUESTS} requests`, `每 ${SNAP_RECLAIM_EVERY_S} 秒或 ${SNAP_RECLAIM_EVERY_REQUESTS} 个请求`)}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="40" y="182" width="640" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
+            <text x="360" y="210" text-anchor="middle" class="small strong">✗ {t('reclaim at sleep / wake_up instead', '改成 sleep / wake_up 时回收')}</text>
+            <text x="360" y="236" text-anchor="middle" class="tiny">{t('different process, memory pool already swapped: fragments unreachable (PR 3136)', '进程不同、显存池已换，收不到 rollout 碎片（PR 3136 的教训）')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="40" y="286" width="640" height="96" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="360" y="316" text-anchor="middle" class="result">mem-fraction-static · LLM {SNAP_MEM_FRAC_LLM} → VLM {SNAP_MEM_FRAC_VLM}{t(` (even ${SNAP_MEM_FRAC_LOW})`, `（甚至 ${SNAP_MEM_FRAC_LOW}）`)}</text>
+            <text x="360" y="346" text-anchor="middle" class="small">{t('the image processor’s memory is outside that budget', '图像处理的显存不归这个预算管')}</text>
+            <text x="360" y="368" text-anchor="middle" class="tiny">{t(`requests per worker = batch × group ÷ workers < ${SNAP_REQS_PER_WORKER_RULE}: KV space is not tight`, `每 worker 请求 = batch × group ÷ worker 数 < ${SNAP_REQS_PER_WORKER_RULE}：KV 空间不紧张`)}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x="360" y="424" text-anchor="middle" class="result">{t('Cause found. How is the fix handed over for review?', '原因找到了。修改怎样交给别人复现、评审？')}</text>
+            <text x="360" y="450" text-anchor="middle" class="small">{t('Next chapter: reproduce, locate, minimal change, review', '下一章：复现、定位、最小修改、评审')}</text>
+          {/if}
+        {:else}
+          {#if phase >= 1}
+            <rect x="20" y="80" width="260" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="104" text-anchor="middle" class="small strong">ROLLOUT {t('running', '进行中')}</text>
+            <text x="150" y="126" text-anchor="middle" class="tiny">{t('image requests come and go', '带图请求来来去去')}</text>
+          {/if}
+          {#if phase >= 2}
+            <line x1="150" y1="138" x2="150" y2="166" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />
+            <rect x="20" y="176" width="260" height="70" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="202" text-anchor="middle" class="small strong">✓ {t('when rollout ends', 'rollout 结束时')}</text>
+            <text x="150" y="224" text-anchor="middle" class="tiny">gc.collect + empty_cache</text>
+            <text x="150" y="240" text-anchor="middle" class="tiny">{t(`every ${SNAP_RECLAIM_EVERY_S} s or ${SNAP_RECLAIM_EVERY_REQUESTS} requests`, `每 ${SNAP_RECLAIM_EVERY_S} 秒或 ${SNAP_RECLAIM_EVERY_REQUESTS} 个请求`)}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="266" width="260" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
+            <text x="150" y="292" text-anchor="middle" class="small strong">✗ {t('at sleep / wake_up instead', '改成 sleep 时回收')}</text>
+            <text x="150" y="316" text-anchor="middle" class="tiny">{t('different process, memory pool swapped:', '进程不同、显存池已换：')}</text>
+            <text x="150" y="336" text-anchor="middle" class="tiny">{t('rollout fragments unreachable (PR 3136)', '收不到 rollout 碎片（PR 3136）')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="20" y="372" width="260" height="116" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="400" text-anchor="middle" class="small strong">mem-fraction-static</text>
+            <text x="150" y="426" text-anchor="middle" class="small">LLM {SNAP_MEM_FRAC_LLM} → VLM {SNAP_MEM_FRAC_VLM}（{SNAP_MEM_FRAC_LOW}）</text>
+            <text x="150" y="452" text-anchor="middle" class="tiny">{t('image processor memory is outside it', '图像处理不归它管')}</text>
+            <text x="150" y="474" text-anchor="middle" class="tiny">{t(`reqs/worker < ${SNAP_REQS_PER_WORKER_RULE}: KV not tight`, `每 worker 请求 < ${SNAP_REQS_PER_WORKER_RULE}：KV 不紧张`)}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x="150" y="532" text-anchor="middle" class="small strong">{t('Cause found. How is the fix', '原因找到了。修改怎样')}</text>
+            <text x="150" y="558" text-anchor="middle" class="small strong">{t('handed over for review?', '交给别人复现、评审？')}</text>
+            <text x="150" y="590" text-anchor="middle" class="tiny">{t('Next chapter: reproduce → minimal change → review', '下一章：复现 → 最小修改 → 评审')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Every-second reclaim hurts serving; RL can do it.' : 'Reclaiming every second hurts online serving; periodic reclaim fits RL for now.', '每秒回收太伤线上 serving；定期回收目前只适合 RL。')}</text>
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .label { font-size: 13px; fill: var(--fg); }
+  .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 11px; fill: var(--fg); }
+  .section { font-family: var(--mono); font-size: 16px; font-weight: 700; fill: var(--fg); }
+  .code { font-family: var(--mono); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 12px; }
+    .tiny { font-size: 10px; }
+    .section { font-size: 14px; }
+    .result { font-size: 12px; }
+  }
+</style>
