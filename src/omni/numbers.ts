@@ -156,6 +156,10 @@ export const REQUEST_BINDING_PROCESS_NAME = 'talker_ar';
 export const REQUEST_BINDING_REPLICA_COUNT = 2;
 export const REQUEST_BINDING_REQUEST_IDS = ['A', 'B', 'C'] as const;
 export const REQUEST_BINDING_ASSIGNMENTS = REQUEST_BINDING_REQUEST_IDS.map((_, index) => index % REQUEST_BINDING_REPLICA_COUNT);
+export const REQUEST_BINDING_TERMINAL_RESULTS = [
+  { key: 'audio', value: 'A0' },
+  { key: 'text', value: 'A1' },
+] as const;
 
 // One image-only speech request; the image result arrives before preprocessing.
 export const READINESS_ONE_SHOT_INPUTS = ['image_encoder', 'preprocessing'] as const;

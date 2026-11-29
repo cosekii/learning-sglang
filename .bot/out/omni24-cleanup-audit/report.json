@@ -1,0 +1,188 @@
+[
+  {
+    "step": 4,
+    "combo": "en-desktop",
+    "entry": "direct",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "step": "3",
+      "phase": "0",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = terminal results waiting for the rest|result arrived|merge stopped|— = empty|loops|NORMAL · THE SECOND RESULT ARRIVES|1 · audio|—|not yet|2 · text|—|not yet|COORDINATOR RECORDS|partial_results[A]={}|requests[A] = A|merged = —|ABORT BEFORE THE SECOND RESULT|1 · audio|—|not yet|2 · text|—|not yet|COORDINATOR RECORDS|partial_results[A]={}|requests[A] = A|merged = —|Constructed terminals: audio and text. Both branches share the same first result.|Next: when may the bound copy start computing?",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    },
+    "final": {
+      "step": "3",
+      "phase": "4",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = terminal results waiting for the rest|result arrived|merge stopped|— = empty|loops|NORMAL · THE SECOND RESULT ARRIVES|1 · audio|A0|arrived|2 · text|A1|arrived|COORDINATOR RECORDS|partial_results[A]=—|requests[A] = —|merged = {audio: A0, text: A1}|ABORT BEFORE THE SECOND RESULT|1 · audio|A0|arrived|LATE · text|A1|ignored|COORDINATOR RECORDS|partial_results[A]=—|requests[A] = —|late result ignored|Constructed terminals: audio and text. Both branches share the same first result.|Next: when may the bound copy start computing?",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "step": 4,
+    "combo": "en-desktop",
+    "entry": "previous",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "step": "3",
+      "phase": "0",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = terminal results waiting for the rest|result arrived|merge stopped|— = empty|loops|NORMAL · THE SECOND RESULT ARRIVES|1 · audio|—|not yet|2 · text|—|not yet|COORDINATOR RECORDS|partial_results[A]={}|requests[A] = A|merged = —|ABORT BEFORE THE SECOND RESULT|1 · audio|—|not yet|2 · text|—|not yet|COORDINATOR RECORDS|partial_results[A]={}|requests[A] = A|merged = —|Constructed terminals: audio and text. Both branches share the same first result.|Next: when may the bound copy start computing?",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    },
+    "final": {
+      "step": "3",
+      "phase": "4",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = terminal results waiting for the rest|result arrived|merge stopped|— = empty|loops|NORMAL · THE SECOND RESULT ARRIVES|1 · audio|A0|arrived|2 · text|A1|arrived|COORDINATOR RECORDS|partial_results[A]=—|requests[A] = —|merged = {audio: A0, text: A1}|ABORT BEFORE THE SECOND RESULT|1 · audio|A0|arrived|LATE · text|A1|ignored|COORDINATOR RECORDS|partial_results[A]=—|requests[A] = —|late result ignored|Constructed terminals: audio and text. Both branches share the same first result.|Next: when may the bound copy start computing?",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "step": 4,
+    "combo": "zh-desktop",
+    "entry": "direct",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "step": "3",
+      "phase": "0",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|第二份没到就取消|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|构造两个末端：audio 和 text；两条分支的第一份结果相同。|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    },
+    "final": {
+      "step": "3",
+      "phase": "4",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|A0|到了|2 · text|A1|到了|协调器记录|partial_results[A]=—|requests[A] = —|merged = {audio: A0, text: A1}|第二份没到就取消|1 · audio|A0|到了|晚到 · text|A1|不收|协调器记录|partial_results[A]=—|requests[A] = —|晚到结果不收|构造两个末端：audio 和 text；两条分支的第一份结果相同。|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "step": 4,
+    "combo": "zh-desktop",
+    "entry": "previous",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "step": "3",
+      "phase": "0",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|第二份没到就取消|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|构造两个末端：audio 和 text；两条分支的第一份结果相同。|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    },
+    "final": {
+      "step": "3",
+      "phase": "4",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|A0|到了|2 · text|A1|到了|协调器记录|partial_results[A]=—|requests[A] = —|merged = {audio: A0, text: A1}|第二份没到就取消|1 · audio|A0|到了|晚到 · text|A1|不收|协调器记录|partial_results[A]=—|requests[A] = —|晚到结果不收|构造两个末端：audio 和 text；两条分支的第一份结果相同。|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "step": 4,
+    "combo": "zh-390",
+    "entry": "direct",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "step": "3",
+      "phase": "0",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|第二份没到就取消|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|两个末端 · 第一份相同|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    },
+    "final": {
+      "step": "3",
+      "phase": "4",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|A0|到了|2 · text|A1|到了|协调器记录|partial_results[A]=—|requests[A] = —|merged = {audio: A0, text: A1}|第二份没到就取消|1 · audio|A0|到了|晚到 · text|A1|不收|协调器记录|partial_results[A]=—|requests[A] = —|晚到结果不收|两个末端 · 第一份相同|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  },
+  {
+    "step": 4,
+    "combo": "zh-390",
+    "entry": "previous",
+    "ok0": true,
+    "okFinal": true,
+    "early": {
+      "step": "3",
+      "phase": "0",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|第二份没到就取消|1 · audio|—|还没到|2 · text|—|还没到|协调器记录|partial_results[A]={}|requests[A] = A|merged = —|两个末端 · 第一份相同|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    },
+    "final": {
+      "step": "3",
+      "phase": "4",
+      "final": "4",
+      "counter": "04 / 04",
+      "visibleTexts": 29,
+      "stageText": "partial_results = 先到的末端结果在这里等其余结果|结果到了|合不上了|— = 空|循环|正常 · 第二份结果到了|1 · audio|A0|到了|2 · text|A1|到了|协调器记录|partial_results[A]=—|requests[A] = —|merged = {audio: A0, text: A1}|第二份没到就取消|1 · audio|A0|到了|晚到 · text|A1|不收|协调器记录|partial_results[A]=—|requests[A] = —|晚到结果不收|两个末端 · 第一份相同|下一章：绑定后，下游什么时候才能开始算？",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0
+    }
+  }
+]

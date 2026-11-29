@@ -162,4 +162,64 @@ Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
 
 ### Next
 
-The request has a bound replica and two taught exit paths. The next chapter asks when downstream may start computing and when upstream must wait.
+The next step gives A two terminal results. It shows where the first result waits, how the second completes the merged answer, and what abort clears.
+
+## Step 4 · Two terminal results merge or clear
+
+> **In one sentence:** The first terminal result waits in `partial_results`; the second completes a merged dictionary, while abort clears the partial result instead.
+
+### What the picture shows
+
+- A **terminal stage** returns one of the results that the caller waits for. This constructed example has two terminal stages named `audio` and `text`, with result values `A0` and `A1`.
+- **`partial_results`** is the coordinator's dictionary for terminal results still waiting for the other terminals. Both branches begin with `partial_results[A] = {audio: A0}` and `requests[A] = A`.
+- In the normal branch, `text: A1` arrives. The coordinator returns `{audio: A0, text: A1}`, then removes the partial result and work record.
+- In the abort branch, `abort(A)` removes both records before `text` arrives. The late `A1` is ignored because A is no longer active.
+- Blue marks an arrived result. Orange marks an abort or a late result that cannot complete a merged answer. A dash marks an empty record.
+
+### Formula
+
+Let $P$ be `partial_results[A]`, and let $E$ be the set of terminal stages this request expects:
+
+$$E=\{\mathrm{audio},\mathrm{text}\},\qquad P_0=\varnothing,\qquad P_1=\{\mathrm{audio}:A0\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $E$ | Terminal stages required for this constructed request | The two stage names on the stage |
+| $P$ | Saved terminal results keyed by terminal stage | `partial_results[A]` |
+| $P_0$ | Empty partial-result dictionary before any arrival | Initial state on the stage |
+| $P_1$ | Partial-result dictionary after `audio` arrives | First result on the stage |
+
+The normal completion condition and merged result are:
+
+$$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatorname{dict}(P)$$
+
+Abort instead performs $P\mapsto\varnothing$ and removes `requests[A]`. A later completion for that inactive id is ignored.
+
+### The numbers on the stage
+
+| Branch | Saved after the first result | Second event | Final caller result |
+|---|---|---|---|
+| Normal | $\{\mathrm{audio}:A0\}$ | $\mathrm{text}:A1$ arrives | $\{\mathrm{audio}:A0,\mathrm{text}:A1\}$ |
+| Abort | $\{\mathrm{audio}:A0\}$ | `abort(A)`, then late $\mathrm{text}:A1$ | No merged result; the late result is ignored |
+
+The two keys come from the two constructed terminal names. The merge makes a dictionary from the saved entries; it does not concatenate `A0` and `A1`.
+
+### Source behavior beyond the drawing
+
+For a request with multiple expected terminals, `handle_completion` stores each successful result by its logical terminal name. It resolves the caller only after the saved keys include every expected terminal. `run_abort` broadcasts the abort before removing `requests[A]` and `partial_results[A]`.
+
+A completion for an inactive request is ignored. If that dropped result names saved media files, the coordinator also removes those files. The stage does not draw media files or their deletion.
+
+### Scope and sources
+
+This is a constructed two-terminal example, not a claim that every pipeline has `audio` and `text` terminals. A single-terminal request follows the earlier direct-completion path. Failures and stream-backlog handling are outside this step.
+
+Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
+
+- [Inactive completions and saved-media cleanup: `sglang_omni/pipeline/coordinator.py:47-70,881-908`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L47-L70).
+- [Multi-terminal collection, merge and work-record removal: `sglang_omni/pipeline/coordinator.py:984-1029`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L984-L1029).
+- [Abort clears work and partial results: `sglang_omni/pipeline/coordinator.py:802-835`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L802-L835).
+
+### Next
+
+The next chapter asks when a bound copy may start computing and when upstream must wait.

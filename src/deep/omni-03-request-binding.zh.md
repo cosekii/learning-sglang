@@ -162,4 +162,64 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 ### 接下来
 
-请求已经绑定到副本，也知道怎样退出。下一章问下游什么时候可以开始算，上游什么时候必须等结果。
+下一步给 A 两个末端结果，看第一份先存在哪里、第二份怎样凑成合并结果，以及取消会清掉什么。
+
+## 第 4 步 · 两份末端结果合并或清空
+
+> **一句话：** 第一份末端结果先存进 `partial_results`；第二份到齐后合成一个字典，取消则把部分结果清空。
+
+### 图上是什么
+
+- **末端 stage** 负责交出调用方要等的一份结果。本例构造两个末端 stage，名叫 `audio` 和 `text`，结果值分别是 `A0` 和 `A1`。
+- **`partial_results`** 是协调器保存部分结果的字典：其他末端还没交齐时，先到的结果放在这里。两条分支都从 `partial_results[A] = {audio: A0}` 和 `requests[A] = A` 开始。
+- 正常分支里，`text: A1` 到达。协调器交出 `{audio: A0, text: A1}`，再删除部分结果和工作记录。
+- 取消分支里，`abort(A)` 在 `text` 到达前删掉两张记录。晚到的 `A1` 找不到活跃的 A，因此被忽略。
+- 蓝色表示结果已到。橙色表示取消或晚到结果，合并无法完成。— 表示记录为空。
+
+### 公式
+
+令 $P$ 表示 `partial_results[A]`，$E$ 表示这个请求等待的末端 stage 集合：
+
+$$E=\{\mathrm{audio},\mathrm{text}\},\qquad P_0=\varnothing,\qquad P_1=\{\mathrm{audio}:A0\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $E$ | 本例要求交结果的末端 stage | 图上的两个 stage 名 |
+| $P$ | 按末端 stage 名保存的部分结果 | `partial_results[A]` |
+| $P_0$ | 没有结果到达时的空字典 | 图上的初始状态 |
+| $P_1$ | `audio` 到达后的部分结果 | 图上的第一份结果 |
+
+正常完成条件和合并结果是：
+
+$$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatorname{dict}(P)$$
+
+取消则执行 $P\mapsto\varnothing$，并删除 `requests[A]`。之后到达的非活跃请求结果会被忽略。
+
+### 代入图上的数
+
+| 分支 | 第一份后保存什么 | 第二个事件 | 调用方最后得到什么 |
+|---|---|---|---|
+| 正常 | $\{\mathrm{audio}:A0\}$ | $\mathrm{text}:A1$ 到达 | $\{\mathrm{audio}:A0,\mathrm{text}:A1\}$ |
+| 取消 | $\{\mathrm{audio}:A0\}$ | 先 `abort(A)`，再晚到 $\mathrm{text}:A1$ | 没有合并结果，晚到结果被忽略 |
+
+两个字典键来自构造的两个末端名。合并是把已保存条目变成字典，不是把 `A0` 和 `A1` 拼接起来。
+
+### 图外的源码行为
+
+请求等待多个末端时，`handle_completion` 按逻辑末端名保存每个成功结果。只有保存的键覆盖全部预期末端，协调器才把合并结果交给调用方。`run_abort` 先广播取消，再删除 `requests[A]` 和 `partial_results[A]`。
+
+非活跃请求的完成消息会被忽略。如果被丢结果列出了已保存的媒体文件，协调器还会删除这些文件。图上没有画媒体文件或删除动作。
+
+### 边界与出处
+
+这是两个末端的构造例，不表示每条 pipeline 都有 `audio` 和 `text` 末端。单末端请求走前面的直接完成路径。失败和流式积压处理不在本步展开。
+
+以下来源位于 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`：
+
+- [非活跃完成消息与已保存媒体清理：`sglang_omni/pipeline/coordinator.py:47-70,881-908`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L47-L70)。
+- [多末端收集、合并及工作记录删除：`sglang_omni/pipeline/coordinator.py:984-1029`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L984-L1029)。
+- [取消清掉工作和部分结果：`sglang_omni/pipeline/coordinator.py:802-835`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L802-L835)。
+
+### 接下来
+
+下一章问绑定的副本什么时候可以开始算，上游什么时候必须等结果。

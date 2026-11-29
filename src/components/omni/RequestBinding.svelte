@@ -9,6 +9,7 @@
     REQUEST_BINDING_PROCESS_NAME,
     REQUEST_BINDING_REQUEST_IDS,
     REQUEST_BINDING_ASSIGNMENTS,
+    REQUEST_BINDING_TERMINAL_RESULTS,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -22,6 +23,9 @@
   }, {
     caption: 'Both copies remember A, so late old work cannot be mistaken for a new A. Use a fresh id.',
     captionZh: '两份都记着 A，旧活晚到也不会算给新 A。要换新 id。',
+  }, {
+    caption: 'partial_results holds the first of two terminal results. A second result merges the pair; abort clears the wait instead.',
+    captionZh: 'partial_results 存第一份末端结果。第二份到齐就合并；取消则清空等待。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -29,7 +33,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 3, 3];
+  const PHASE_COUNTS = [4, 3, 3, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -56,7 +60,9 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 940 : step === 1 ? 720 : 900) : (step === 0 ? 560 : step === 1 ? 450 : 500));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 940 : step === 1 ? 720 : step === 2 ? 900 : 950) : (step === 0 ? 560 : step === 1 ? 450 : step === 2 ? 500 : 650));
+  const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
+  const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
   const panels = $derived(REQUEST_BINDING_REQUEST_IDS.map((id, i) => phone
     ? { id, copy: REQUEST_BINDING_ASSIGNMENTS[i], x: 15, y: 85 + i * 175, w: 270, h: 160 }
     : { id, copy: REQUEST_BINDING_ASSIGNMENTS[i], x: 20 + i * 235, y: 85, w: 215, h: 260 }));
@@ -83,7 +89,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : t('After both copies handle A’s abort, its work record clears and both keep an abort marker. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记，旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 2 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记，旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -171,7 +177,7 @@
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Normal completion only; memory cleanup is not drawn.', '只讲正常做完；不画显存清理。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: what changes if A is cancelled?', '下一步：如果 A 没做完就被取消，会怎样？')}</text>
-      {:else}
+      {:else if step === 2}
       <defs>
         <marker id="abort-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
@@ -205,6 +211,51 @@
       </g>
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Work and abort markers only; GPU cleanup is not drawn.', '只画工作记录和取消标记，不画显存清理。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
+      {:else}
+      <text x={phone ? 15 : 30} y="20" class="tag strong">partial_results = {t('terminal results waiting for the rest', '先到的末端结果在这里等其余结果')}</text>
+      <rect x={phone ? 15 : 30} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--accent)" />
+      <text x={phone ? 31 : 46} y={phone ? 47 : 43} class="tag">{t('result arrived', '结果到了')}</text>
+      <rect x={phone ? 115 : 160} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--gen)" />
+      <text x={phone ? 131 : 176} y={phone ? 47 : 43} class="tag">{t('merge stopped', '合不上了')}</text>
+      <text x={phone ? 235 : 300} y={phone ? 47 : 43} class="tag">— = {t('empty', '空')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 70 : 16} />
+
+      {#each ['normal', 'abort'] as branch}
+        {@const normal = branch === 'normal'}
+        {@const panelX = phone ? 15 : 20}
+        {@const panelY = phone ? (normal ? 100 : 510) : (normal ? 105 : 350)}
+        {@const panelW = phone ? 270 : 680}
+        {@const panelH = phone ? (normal ? 380 : 400) : (normal ? 215 : 230)}
+        {@const firstX = panelX + 15}
+        {@const secondX = panelX + (phone ? 15 : 225)}
+        {@const recordX = panelX + (phone ? 15 : 435)}
+        {@const firstY = panelY + 45}
+        {@const secondY = panelY + (phone ? 145 : 45)}
+        {@const recordY = panelY + (phone ? 245 : 45)}
+        {@const cardW = phone ? 240 : 190}
+        {@const recordW = phone ? 240 : 225}
+        {@const done = normal ? phase >= 2 : phase >= 3}
+        <rect x={panelX} y={panelY} width={panelW} height={panelH} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={panelX + 15} y={panelY + 24} class="rowlabel">{normal ? t('NORMAL · THE SECOND RESULT ARRIVES', '正常 · 第二份结果到了') : t('ABORT BEFORE THE SECOND RESULT', '第二份没到就取消')}</text>
+
+        <rect x={firstX} y={firstY} width={cardW} height={phone ? 85 : 125} rx="8" fill="white" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? '0' : '4 3'} />
+        <text x={firstX + 12} y={firstY + 22} class="tag">1 · {firstResult.key}</text>
+        <text x={firstX + 12} y={firstY + 49} class="legend strong">{phase >= 1 ? firstResult.value : '—'}</text>
+        <text x={firstX + 12} y={firstY + 73} class="tag">{phase >= 1 ? t('arrived', '到了') : t('not yet', '还没到')}</text>
+
+        <rect x={secondX} y={secondY} width={cardW} height={phone ? 85 : 125} rx="8" fill="white" stroke={normal && phase >= 2 ? 'var(--accent)' : !normal && phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={(normal ? phase >= 2 : phase >= 3) ? '0' : '4 3'} />
+        <text x={secondX + 12} y={secondY + 22} class="tag">{normal ? `2 · ${secondResult.key}` : phase >= 4 ? t('LATE · text', '晚到 · text') : phase >= 3 ? 'abort(A)' : `2 · ${secondResult.key}`}</text>
+        <text x={secondX + 12} y={secondY + 49} class="legend strong">{normal ? (phase >= 2 ? secondResult.value : '—') : (phase >= 4 ? secondResult.value : phase >= 3 ? 'stop' : '—')}</text>
+        <text x={secondX + 12} y={secondY + 73} class="tag">{normal ? (phase >= 2 ? t('arrived', '到了') : t('not yet', '还没到')) : (phase >= 4 ? t('ignored', '不收') : phase >= 3 ? t('merge stopped', '合不上了') : t('not yet', '还没到'))}</text>
+
+        <rect x={recordX} y={recordY} width={recordW} height={phone ? 100 : 125} rx="8" fill="white" stroke="var(--line)" />
+        <text x={recordX + 12} y={recordY + 20} class="tag">{t('COORDINATOR RECORDS', '协调器记录')}</text>
+        <text x={recordX + 12} y={recordY + 43} class="mono">partial_results[A]={phase === 0 ? '{}' : phase === 1 ? `{${firstResult.key}:${firstResult.value}}` : '—'}</text>
+        <text x={recordX + 12} y={recordY + 65} class="mono">requests[A] = {done ? '—' : 'A'}</text>
+        <text x={recordX + 12} y={recordY + 87} class="tag strong">{normal && phase >= 2 ? `merged = {${firstResult.key}: ${firstResult.value}, ${secondResult.key}: ${secondResult.value}}` : !normal && phase >= 4 ? t('late result ignored', '晚到结果不收') : !normal && phase >= 3 ? t('wait cleared', '等待记录清空') : 'merged = —'}</text>
+      {/each}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Two terminals · same first result', '两个末端 · 第一份相同') : t('Constructed terminals: audio and text. Both branches share the same first result.', '构造两个末端：audio 和 text；两条分支的第一份结果相同。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when may the bound copy start computing?', '下一章：绑定后，下游什么时候才能开始算？')}</text>
       {/if}
     </svg>
