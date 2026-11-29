@@ -4563,3 +4563,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **机制证据**（本模型无图像输入，不写「已看图」；用 DOM 文本两点对照）：`/tmp/ls-d-probe.mjs` 对六步各取相位 1 与末相，`step 1 chg=1（…→地址）`、`step 2` 另测相位 2→4 的 `ruiling@… → ruiling@example.com`、`step 3 chg=2（My linked in./my LinkedIn → mylinkedin）`、`step 4 chg=2（正在试的样本随相变化）`、`step 5 chg=3（标记句 → 替换句）`、`step 6 chg=1（reading… → 第二行/跳过）`。
 - **评分卡**（自评）：六步 R6 由「只有导读框」改为 2/2，依据是同一对象随相位的值／内容变化；caption 与新增槽内文字篇幅不变，原十二项不降级。小字与重叠由 transcript／mobile 机械门覆盖。关闭与整章 verdict 仍由协调固定复审决定。
 - **遗留／下一步**：Voxt-13 剩 Ch.19 `answer-cards-and-sessions`（6 步，卡片实体下沉再浮回）、Ch.20 `library-to-another-mac`（6 步，导出文件逐行生长），按一章一轮继续；之后按 P1 顺序 Voxt-14～22。收尾：4321 dev server 已停，`/tmp/ls-d-*` 探针与截图留在临时目录。
+
+## 2026-11-29 15:52 PST · lane d · Voxt-13 Ch.18 复审返工
+
+- **单元**（协调复审对 `853f25d` 的五条意见；`853f25d` 仍是 HEAD、origin 一致、树干净）：逐条修，未动 caption 与双语 deep 结构，R6 在矩阵过之前记 1/2，现矩阵过才回 2/2。
+- **1 焦点帧**（`motionFrames`）：Step 3 手机／桌面在第 2 相改指中文折叠框、第 3 相才指 `EQUAL`（桌面第 4 相改指常驻小结框）；Step 5 手机 6 帧改成相位 0–3 指同一句子框、相位 4 指 `ONE THE MODEL WROTE STAYS`、相位 5 指三条相接规则，桌面同理，手机 `H=450` 下不再有 y=456／582 的出界帧。Step 6 手机帧同步到变高的导入框（`234,210`）和新的跳过行。
+- **2 相位顺序**：新增显式 `borderRule = [1,2,2,3,0]`，Step 4 的 `我的邮箱` 属于规则 2，第 3 相不再错写成 `rule 3 of 3`；Step 5 手机 `phoneLine1` 只在相位 ≥2（整理后）才 `Send it to`，相位 1 保持小写；Step 3 手机 `→ both mylinkedin` 只在相位 ≥2 出现，不再在未归一化的相位 1 先给结果。
+- **3 交付不做打字机**：删掉 `deliveredShown` 的 `ruiling@…` 半截，`DELIVERED` 一次性给出完整 `ruiling@example.com`；改成动画真实的 `THE CHECK`：相位 1 写 `checking: one sentence, one trigger…`，相位 2 写 `"My email address." → "my email address" = trigger ✓`（手机用短句 `"my email address" = trigger ✓`／`delivered as saved`），与 deep 的 `Whole` 规则一致。
+- **4 手机导入恢复跳过**：手机导入框加高到 210，相位 1 先读，相位 2 落第二行并写 `坏行 → 跳过并计数`，与桌面和 deep `import.go` 的跳过计数一致；合并框随之下移，不再只剩两个有效行。
+- **5 动画矩阵**（`.bot/out/voxt18-audit.mjs`，结果 `.bot/out/voxt18-audit/report.json`，`OUT` 未改）：**33 个入口**（6 步 × 英桌面／中桌面／中文 390 × direct，步 2–6 再加 previous）、**171 个相位状态、0 failures**，共 71 张 PNG。逐相位断言：counter `0N /`、`data-animation-step`、`data-animation-final-phase`、语言、0–末相全部采到、同一入口首机制相与末相至少一个可见文字值不同、`.motion-focus` 每相都在 viewBox 内、Step 3 第 2／3 相与 Step 5 第 4／5 相的焦点顶部落在对应框（±10 px）、文字两两不重叠、SVG 文字不出左右边、桌面最小字号 **10.851 CSS px**。
+- **门**（本轮用 `astro preview --port 4321` 跑矩阵；transcript／mobile／zh／deep／readability 在修复后已过）：`npm run build` 73 页 rc=0；`BOOK=voxt ONLY=18 npm run transcript` 静默，diff 只有 `THE CHECK` 那一行；`deep-check 18`、`zh-check`、`ONLY=18 mobile` 三宽度、六步 readability 全过；`git diff --check` 干净。矩阵 PNG 与脚本是 GIT 跟踪文件，随本轮提交。
+- **代表图与地址**：`.bot/out/voxt18-audit/zh-390-direct-s5-p5.png`（中文 390、Step 5 末相）与 `.bot/out/voxt18-audit/en-desktop-direct-s3-p4.png`（英文桌面、Step 3 末相）；本地 `http://localhost:4321/learning-sglang/voxt/ch/snippets-and-triggers/?step=5`（收尾已关 preview，`npx astro preview --port 4321` 可再开）。本模型不能读图，未写「已看图」，焦点正确性由 report.json 的坐标断言给出。
+- **遗留**：Voxt-13 剩 Ch.19 `answer-cards-and-sessions`、Ch.20 `library-to-another-mac` 共 12 步，按一章一轮继续；关闭与整章 verdict 仍由协调固定复审决定。
