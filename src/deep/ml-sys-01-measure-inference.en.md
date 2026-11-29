@@ -25,7 +25,7 @@ The 250 ms is a constructed teaching value from zero-to-sglang Part I Chapter 5 
 
 **One sentence.** ITL is the difference between the times when two neighboring output tokens appear, measured separately for each gap.
 
-**What the picture shows.** The animation reveals tokens 2, 3 and 4 one at a time, with the gap before each token. Measured from when the request was sent, the four tokens appear at 250, 275, 295 and 325 ms. Each timestamp records when the client reads that token's SSE delta. Three blue arrows mark gaps of 25, 20 and 30 ms. Blue represents only ITL, not the TTFT before the first token.
+**What the picture shows.** The animation reveals tokens 2, 3 and 4 one at a time, with the gap before each token. Measured from when the request was sent, the four tokens appear at 250, 275, 295 and 325 ms. Each timestamp records when the client reads that token's SSE delta. Three blue arrows mark gaps of 25, 20 and 30 ms. The cards sit at their measured times on one shared scale, so the 30 ms arrow is the longest. Blue represents only ITL, not the TTFT before the first token.
 
 **Formula and symbols.**
 

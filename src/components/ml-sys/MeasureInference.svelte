@@ -98,6 +98,8 @@
   };
   const batchComplete = (i: number) => Math.round(batchClock(i) / batches[i].windowSeconds * DEMO_PERCENTILE_REQUEST_COUNT);
   const throughputShown = (i: number) => i === 0 ? phase >= A_RESULT_PHASE : phase >= PHASE_COUNTS[6] - 1;
+  const DESKTOP_TIME_SCALE = (720 - 35 - 35 - 110) / (DEMO_LAST_TOKEN_MS - DEMO_FIRST_TOKEN_MS);
+  const PHONE_TIME_SCALE = (385 - 42 - 48) / (DEMO_LAST_TOKEN_MS - DEMO_FIRST_TOKEN_MS);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? [390, 500, 550, 500, 740, 740, 820][step] : [400, 400, 400, 400, 500, 500, 520][step]);
 </script>
@@ -197,16 +199,17 @@
       {#if !phone}
         <text x="35" y="34" class="rowlabel">{step === 1 ? t('ITL = inter-token latency · from request sent', 'ITL = 相邻 token 的间隔 · 从请求发出计时') : t('TPOT = time per output token · from request sent', 'TPOT = 每个输出 token 的平均时间 · 从请求发出计时')}</text>
         {#each DEMO_OUTPUT_TOKEN_TIMES_MS as time, i}
-          {@const x = 35 + i * 180}
+          {@const x = 35 + (time - DEMO_FIRST_TOKEN_MS) * DESKTOP_TIME_SCALE}
           <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
             <rect x={x} y="95" width="110" height="80" rx="11" fill="var(--bg)" stroke={phase === i ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === i ? 3 : 1} />
             <text x={x + 55} y="123" text-anchor="middle" class="legend strong">token {i + 1}</text>
             <text x={x + 55} y="154" text-anchor="middle" class="time">{time} ms</text>
           </g>
           {#if i < DEMO_ITL_GAPS_MS.length}
+            {@const nx = 35 + (DEMO_OUTPUT_TOKEN_TIMES_MS[i + 1] - DEMO_FIRST_TOKEN_MS) * DESKTOP_TIME_SCALE}
             <g opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms">
-              <line x1={x + 110} y1="135" x2={x + 170} y2="135" stroke="var(--accent)" stroke-width="5" marker-end="url(#ttft-arrow)" />
-              <text x={x + 145} y="75" text-anchor="middle" class="tag strong">{DEMO_ITL_GAPS_MS[i]} ms</text>
+              <line x1={x + 110} y1="135" x2={nx} y2="135" stroke="var(--accent)" stroke-width="5" marker-end="url(#ttft-arrow)" />
+              <text x={(x + 110 + nx) / 2} y="75" text-anchor="middle" class="tag strong">{DEMO_ITL_GAPS_MS[i]} ms</text>
             </g>
           {/if}
         {/each}
@@ -221,20 +224,21 @@
         {/if}
         </g>
         <line x1="190" y1="351" x2="240" y2="351" stroke="var(--accent)" stroke-width="5" />
-        <text x="255" y="356" class="legend">{step === 1 ? t('blue = each gap called ITL', '蓝色 = 每段叫 ITL 的间隔') : t('blue = gaps after token 1; average does not mean equal', '蓝色 = 首个 token 后的间隔；平均不代表每段相同')}</text>
+        <text x="255" y="356" class="legend">{step === 1 ? t('blue = each gap called ITL · arrows to scale', '蓝色 = 每段叫 ITL 的间隔 · 箭头长按比例') : t('blue = gaps after token 1; average does not mean equal', '蓝色 = 首个 token 后的间隔；平均不代表每段相同')}</text>
       {:else}
         <text x="20" y="25" class="rowlabel">{step === 1 ? t('ITL = inter-token latency · from sent', 'ITL = 相邻 token 间隔 · 从发出计时') : t('TPOT = time per output token', 'TPOT = 输出 token 平均间隔')}</text>
         {#each DEMO_OUTPUT_TOKEN_TIMES_MS as time, i}
-          {@const y = 42 + i * 90}
+          {@const y = 42 + (time - DEMO_FIRST_TOKEN_MS) * PHONE_TIME_SCALE}
           <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
             <rect x="45" y={y} width="170" height="48" rx="10" fill="var(--bg)" stroke={phase === i ? 'var(--fg)' : 'var(--line)'} stroke-width={phase === i ? 3 : 1} />
             <text x="130" y={y + 20} text-anchor="middle" class="legend strong">token {i + 1}</text>
             <text x="130" y={y + 40} text-anchor="middle" class="time">{time} ms</text>
           </g>
           {#if i < DEMO_ITL_GAPS_MS.length}
+            {@const ny = 42 + (DEMO_OUTPUT_TOKEN_TIMES_MS[i + 1] - DEMO_FIRST_TOKEN_MS) * PHONE_TIME_SCALE}
             <g opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms">
-              <line x1="130" y1={y + 48} x2="130" y2={y + 82} stroke="var(--accent)" stroke-width="5" marker-end="url(#ttft-arrow)" />
-              <text x="147" y={y + 71} class="tag strong">{DEMO_ITL_GAPS_MS[i]} ms</text>
+              <line x1="130" y1={y + 48} x2="130" y2={ny} stroke="var(--accent)" stroke-width="5" marker-end="url(#ttft-arrow)" />
+              <text x="147" y={(y + 48 + ny) / 2 + 4} class="tag strong">{DEMO_ITL_GAPS_MS[i]} ms</text>
             </g>
           {/if}
         {/each}
@@ -242,7 +246,7 @@
         {#if step === 1}
           <text x="150" y="405" text-anchor="middle" class="legend strong">{t('ITL = next time − previous time', 'ITL = 后一个时刻 − 前一个时刻')}</text>
           <text x="150" y="435" text-anchor="middle" class="legend">{t('Gap 3:', '第 3 段：')} {DEMO_OUTPUT_TOKEN_TIMES_MS[3]} − {DEMO_OUTPUT_TOKEN_TIMES_MS[2]} = {DEMO_ITL_GAPS_MS[2]} ms</text>
-          <text x="150" y="465" text-anchor="middle" class="legend">{t('blue = each gap called ITL', '蓝色 = 每段叫 ITL 的间隔')}</text>
+          <text x="150" y="465" text-anchor="middle" class="legend">{t('blue = each gap · arrows to scale', '蓝色 = 各段间隔 · 箭头长按比例')}</text>
         {:else}
           <text x="150" y="400" text-anchor="middle" class="legend strong">{t('TPOT = average gap after token 1', 'TPOT = 首个 token 后的平均间隔')}</text>
           <text x="150" y="432" text-anchor="middle" class="legend">({DEMO_ITL_GAPS_MS.join(' + ')}) ÷ {DEMO_POST_FIRST_GAP_COUNT} = {DEMO_TPOT_MS} ms</text>
