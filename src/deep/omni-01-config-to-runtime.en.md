@@ -87,7 +87,7 @@ The next diagram groups Step 2's six processes into GPU and CPU-only groups.
 ### On the stage
 
 - Here, a device means a GPU or CPU; this step groups Step 2's six processes by that one distinction.
-- The blue group contains four processes using the same GPU 0 as Step 1. `GPU 0` identifies that one card; it does not mean four cards.
+- Each phase adds one of Step 2's process cards to its device group, and the group counters rise with the cards. The blue group ends with four processes using the same GPU 0 as Step 1. `GPU 0` identifies that one card; it does not mean four cards.
 - `preprocessing` and `decode` in the gray group have no GPU setting and run only on CPU.
 - One box still represents one process. The `talker_ar` box lists both `talker_ar` and `code2wav`, but counts once.
 - Blue marks the group and processes using GPU 0; gray marks the CPU-only group and processes.

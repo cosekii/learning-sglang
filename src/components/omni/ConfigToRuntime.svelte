@@ -48,7 +48,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 4, 4, 4];
+  const PHASE_COUNTS = [7, 8, 8, 4, 4];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -85,6 +85,8 @@
   const runtimeStages = COLOCATED_PROCESS_GROUPS.flatMap((group) => group.stages);
   const stageFormation = COLOCATED_PROCESS_GROUPS.flatMap((group, groupIndex) => group.stages.map((name, memberIndex) => ({ name, phase: groupIndex + memberIndex + 1 })));
   const formedProcessCount = $derived(Math.min(phase, COLOCATED_PROCESS_COUNT));
+  const placedGpuCount = $derived(Math.max(0, Math.min(COLOCATED_GPU_PROCESS_COUNT, phase)));
+  const placedCpuCount = $derived(Math.max(0, Math.min(COLOCATED_CPU_PROCESS_COUNT, phase - COLOCATED_GPU_PROCESS_COUNT)));
   const singleStageProcessCount = COLOCATED_PROCESS_GROUPS.filter((group) => group.stages.length === 1).length;
   const stageY = (i: number) => 82 + i * 40;
   const processY = (i: number) => 230 + i * 34;
@@ -248,23 +250,27 @@
       <text x={phone ? 24 : 36} y={phone ? 72 : 78} class="rowlabel">GPU 0 · {t('one card', '同一张卡')}</text>
       <rect x={phone ? 12 : 460} y={phone ? 346 : 52} width={phone ? 276 : 240} height={phone ? 160 : 278} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 24 : 476} y={phone ? 370 : 78} class="rowlabel">{t('CPU only', '只用 CPU')}</text>
-      <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-        <text x={phone ? 276 : 424} y={phone ? 72 : 78} text-anchor="end" class="tag strong">{COLOCATED_GPU_PROCESS_COUNT} {t('processes', '个进程')}</text>
-        {#each COLOCATED_GPU_PROCESS_GROUPS as group, i}
-          <rect x={phone ? 24 : 36} y={(phone ? 86 : 92) + i * (phone ? 58 : 56)} width={phone ? 252 : 388} height="46" rx="7" fill="var(--bg)" stroke="var(--accent)" />
-          <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
-          <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 36} class="mono">{group.stages.length > 1 ? 'stages' : 'stage'}: {group.stages.join(' + ')}</text>
-        {/each}
-      </g>
-      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-        <text x={phone ? 276 : 684} y={phone ? 370 : 78} text-anchor="end" class="tag strong">{COLOCATED_CPU_PROCESS_COUNT} {t('processes', '个进程')}</text>
-        {#each COLOCATED_CPU_PROCESS_GROUPS as group, i}
-          <rect x={phone ? 24 : 476} y={(phone ? 386 : 110) + i * (phone ? 52 : 80)} width={phone ? 252 : 208} height="46" rx="7" fill="var(--bg)" stroke="var(--line)" />
-          <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
-          <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 36} class="mono">stage: {group.stages[0]}</text>
-        {/each}
-      </g>
-      <text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>
+      <text x={phone ? 276 : 424} y={phone ? 72 : 78} text-anchor="end" class="tag strong">{placedGpuCount} {t('processes', '个进程')}</text>
+      {#each COLOCATED_GPU_PROCESS_GROUPS as group, i}
+        {#if i < placedGpuCount}
+          <g data-device-process>
+            <rect x={phone ? 24 : 36} y={(phone ? 86 : 92) + i * (phone ? 58 : 56)} width={phone ? 252 : 388} height="46" rx="7" fill="var(--bg)" stroke="var(--accent)" />
+            <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
+            <text x={phone ? 36 : 50} y={(phone ? 86 : 92) + i * (phone ? 58 : 56) + 36} class="mono">{group.stages.length > 1 ? 'stages' : 'stage'}: {group.stages.join(' + ')}</text>
+          </g>
+        {/if}
+      {/each}
+      <text x={phone ? 276 : 684} y={phone ? 370 : 78} text-anchor="end" class="tag strong">{placedCpuCount} {t('processes', '个进程')}</text>
+      {#each COLOCATED_CPU_PROCESS_GROUPS as group, i}
+        {#if i < placedCpuCount}
+          <g data-device-process>
+            <rect x={phone ? 24 : 476} y={(phone ? 386 : 110) + i * (phone ? 52 : 80)} width={phone ? 252 : 208} height="46" rx="7" fill="var(--bg)" stroke="var(--line)" />
+            <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 18} class="tag strong">{t('process', '进程')}: {group.name}</text>
+            <text x={phone ? 36 : 490} y={(phone ? 386 : 110) + i * (phone ? 52 : 80) + 36} class="mono">stage: {group.stages[0]}</text>
+          </g>
+        {/if}
+      {/each}
+      {#if phase >= 7}<text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One box = one process; shared counts once.' : 'One box is one process; the shared process still counts once.', '一框一个进程；共用进程仍只算一次。')}</text>
       {:else if step === 3}
       <defs>
