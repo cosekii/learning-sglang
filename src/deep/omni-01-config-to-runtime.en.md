@@ -128,7 +128,7 @@ The next step follows one request along the stage connections to show how these 
 
 - The example has both image and audio input and asks for sound output. That choice activates all eleven stage connections shown or listed here.
 - A solid box is a stage; a dashed box is one of Step 2's six processes. The shared `talker_ar` process contains both `talker_ar` and `code2wav`.
-- The main drawing shows eight hand-offs. The footnote names three more input hand-offs into `talker_ar`: one each from `preprocessing`, `image_encoder` and `audio_encoder`.
+- The request route forms one arrow at a time, and its counter rises from 0 to 8 main hand-offs. The footnote then adds three more input hand-offs into `talker_ar`: one each from `preprocessing`, `image_encoder` and `audio_encoder`. This formation order explains the diagram; it is not an execution order.
 - Ten gray hand-offs cross a process boundary: seven in the main drawing and the three listed below it. The orange `talker_ar → code2wav` hand-off stays inside their shared process.
 - An arrow is a data dependency, not a promise about strict timing. One arrow can cover both final data and pieces sent while a stage is still generating; this step does not count messages.
 

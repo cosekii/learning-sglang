@@ -128,7 +128,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 - 本例同时有图像和音频输入，并要求输出声音，所以主图和下方列出的 11 条 stage 连接都会用到。
 - 实线框是 stage，虚线框是第 2 步的六个进程。`talker_ar` 共用进程里装着 `talker_ar` 和 `code2wav` 两个 stage。
-- 主图画出 8 次交接。下方另列进入 `talker_ar` 的 3 次输入交接，分别来自 `preprocessing`、`image_encoder` 和 `audio_encoder`。
+- 请求路线每一相形成一条箭头，计数从 0 增至主图的 8 次交接。下方再列进入 `talker_ar` 的 3 次输入交接，分别来自 `preprocessing`、`image_encoder` 和 `audio_encoder`。这里的形成顺序只用于讲图，不是运行顺序。
 - 10 次灰色交接跨进程：主图 7 次，加上下方 3 次。橙色的 `talker_ar → code2wav` 留在它们的共用进程里。
 - 箭头表示数据依赖，不承诺严格先后。一条箭头可以同时代表完成后的数据和生成中逐片送出的数据；本步不数消息条数。
 

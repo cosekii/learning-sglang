@@ -48,7 +48,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 4, 4];
+  const PHASE_COUNTS = [7, 8, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -76,7 +76,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 4 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 560 : step === 4 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -87,6 +87,7 @@
   const formedProcessCount = $derived(Math.min(phase, COLOCATED_PROCESS_COUNT));
   const placedGpuCount = $derived(Math.max(0, Math.min(COLOCATED_GPU_PROCESS_COUNT, phase)));
   const placedCpuCount = $derived(Math.max(0, Math.min(COLOCATED_CPU_PROCESS_COUNT, phase - COLOCATED_GPU_PROCESS_COUNT)));
+  const formedEdgeCount = $derived(Math.min(phase, COLOCATED_MAIN_REQUEST_EDGE_COUNT));
   const singleStageProcessCount = COLOCATED_PROCESS_GROUPS.filter((group) => group.stages.length === 1).length;
   const stageY = (i: number) => 82 + i * 40;
   const processY = (i: number) => 230 + i * 34;
@@ -284,31 +285,30 @@
       <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t('Example: image + audio in; text + sound out', '例：图像和音频输入，文本和声音输出')}</text>
       <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('arrow = data hand-off · dashed box = one process', '箭头 = 交接数据 · 虚线框 = 一个进程')}</text>
-      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-        {#each COLOCATED_MAIN_REQUEST_EDGES as edge}
-          <path d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#route-inside-arrow)' : 'url(#route-arrow)'} />
-        {/each}
-      </g>
-      <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-        {#each routeNodes.filter((node) => node.name !== 'talker_ar' && node.name !== 'code2wav') as node}
-          <rect x={node.x - 6} y={node.y - 20} width={node.w + 12} height={node.h + 28} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
-          {#if !phone}<text x={node.x + 2} y={node.y - 7} class="tag">{t('process', '进程')} · {node.device}</text>{/if}
-        {/each}
-        <rect x={sharedRouteBox.x} y={sharedRouteBox.y} width={sharedRouteBox.w} height={sharedRouteBox.h} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
-        {#if !phone}<text x={sharedRouteBox.x + 6} y={sharedRouteBox.y + 17} class="tag strong">{t('shared process', '共用进程')} · GPU 0</text>{/if}
-      </g>
+      {#each COLOCATED_MAIN_REQUEST_EDGES as edge, i}
+        {#if phase > i}
+          <path data-request-edge d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#route-inside-arrow)' : 'url(#route-arrow)'} />
+        {/if}
+      {/each}
+      {#each routeNodes.filter((node) => node.name !== 'talker_ar' && node.name !== 'code2wav') as node}
+        <rect x={node.x - 6} y={node.y - 20} width={node.w + 12} height={node.h + 28} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
+        {#if !phone}<text x={node.x + 2} y={node.y - 7} class="tag">{t('process', '进程')} · {node.device}</text>{/if}
+      {/each}
+      <rect x={sharedRouteBox.x} y={sharedRouteBox.y} width={sharedRouteBox.w} height={sharedRouteBox.h} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
+      {#if !phone}<text x={sharedRouteBox.x + 6} y={sharedRouteBox.y + 17} class="tag strong">{t('shared process', '共用进程')} · GPU 0</text>{/if}
       {#each routeNodes as node}
         <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="8" fill="white" stroke="var(--line)" />
         <text x={node.x + node.w / 2} y={node.y + (phone ? 14 : 32)} text-anchor="middle" class="mono strong">{node.name}</text>
         {#if phone}<text x={node.x + node.w / 2} y={node.y + 28} text-anchor="middle" class="tag">{node.device}</text>{/if}
       {/each}
-      <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
-        <text x={W / 2} y={phone ? 405 : 300} text-anchor="middle" class="legend strong">{t(`${COLOCATED_MAIN_REQUEST_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below = ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs`, `主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT} 条 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 条 = ${COLOCATED_REQUEST_EDGE_COUNT} 次交接`)}</text>
-        <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 429 : 325} y2={phone ? 429 : 325} stroke="var(--muted)" stroke-width="1.4" />
-        <text x={phone ? 65 : 210} y={phone ? 433 : 329} class="legend">{t(`${COLOCATED_CROSS_PROCESS_EDGE_COUNT} cross processes = ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below`, `${COLOCATED_CROSS_PROCESS_EDGE_COUNT} 次跨进程 = 主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} 次 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 次`)}</text>
-        <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 452 : 350} y2={phone ? 452 : 350} stroke="var(--gen)" stroke-width="2" />
-        <text x={phone ? 65 : 210} y={phone ? 456 : 354} class="legend">{t(`${COLOCATED_INTERNAL_EDGE_COUNT} inside the shared talker_ar process`, `${COLOCATED_INTERNAL_EDGE_COUNT} 次留在 talker_ar 进程内`)}</text>
-      </g>
+      <text x={W / 2} y={phone ? 398 : 282} text-anchor="middle" class="legend strong">{t(`request route = ${formedEdgeCount} / ${COLOCATED_MAIN_REQUEST_EDGE_COUNT} main hand-offs`, `请求路线 · 主图交接形成 = ${formedEdgeCount} / ${COLOCATED_MAIN_REQUEST_EDGE_COUNT}`)}</text>
+      {#if phase > COLOCATED_MAIN_REQUEST_EDGE_COUNT}
+        <text x={W / 2} y={phone ? 424 : 306} text-anchor="middle" class="legend strong">{t(`${COLOCATED_MAIN_REQUEST_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below = ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs`, `主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT} 条 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 条 = ${COLOCATED_REQUEST_EDGE_COUNT} 次交接`)}</text>
+        <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 449 : 325} y2={phone ? 449 : 325} stroke="var(--muted)" stroke-width="1.4" />
+        <text x={phone ? 65 : 210} y={phone ? 453 : 329} class="legend">{t(`${COLOCATED_CROSS_PROCESS_EDGE_COUNT} cross processes = ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} shown + ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} below`, `${COLOCATED_CROSS_PROCESS_EDGE_COUNT} 次跨进程 = 主图 ${COLOCATED_MAIN_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT} 次 + 下列 ${COLOCATED_OMITTED_REQUEST_EDGE_COUNT} 次`)}</text>
+        <line x1={phone ? 30 : 170} x2={phone ? 55 : 200} y1={phone ? 474 : 350} y2={phone ? 474 : 350} stroke="var(--gen)" stroke-width="2" />
+        <text x={phone ? 65 : 210} y={phone ? 478 : 354} class="legend">{t(`${COLOCATED_INTERNAL_EDGE_COUNT} inside the shared talker_ar process`, `${COLOCATED_INTERNAL_EDGE_COUNT} 次留在 talker_ar 进程内`)}</text>
+      {/if}
       {#if phone}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar:', '另外 3 条输入交接都到 talker_ar：')}</text>
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">preprocessing · image_encoder · audio_encoder</text>
