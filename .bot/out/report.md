@@ -1,3 +1,14 @@
+## 2026-11-29 15:45 PST · lane k1 · Omni-72 第 2 章 Step 1 副本选择边界
+
+- **单元**：开始 HEAD 为 `5be99db`，工作树干净。按报告中的下一单元处理 **Omni-72**，本提交只改 Omni 02 Step 1 的双语组件、MDX、deep、生成 transcript 与评分记录；Omni-69～71 等 queued 批次未回写，`.bot/memory/` 未改。
+- **修复**：舞台以既有 `copy` 词汇写明「只讲怎么摆 · 要几份：第 13 章第 7–10 步」，避免 `replica choice` 同时指请求选份和副本数。双语 MDX 与 deep 把请求路由、排队等待、容量与申报显存、单变量 A/B 分别指向 ready 的第 3、6、13、8 章，并明确本章不替读者选副本数、不声称 Qwen 副本已经提速。deep 同步改正对已替换脚注的旧归属。
+- **评分与冷读**：独立 `explore` 首轮指出上述两个洞，修正后终审 **PASS**。Step 1 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。Omni-72 只记作者逐步修复，待整章完成与协调固定复审，不自行核销。
+- **硬门**：`npm run build` **73 页**通过；Step 1 readability、deep-check、指定 4322 的 zh-check、英中全章三宽度 mobile、中文 Step 1 字号门和 `git diff --check` 全过。transcript 连续两次一致，**1,052 词**，SHA-256 `8a99dd6ae81bceab8679da58f1e9b97dd310f5ac9ea75a88cb6370ca56e3aea6`，无布局告警。
+- **机制与 deep 矩阵**：`.bot/out/omni72-selection-audit.mjs` 的 Step 1 结果为 **6 组合、36 相位 + 3 deep、0 failures**，覆盖英中桌面、中文 390 px 与 direct／前步入口；Step 1 的前步入口实际从第 1 章末步点击下一章。桌面／中文 390 px 最低 **11.257／11.760 CSS px**，SVG 出界、页面与 deep 横溢均为 0。代表图 `.bot/out/omni72-selection-audit/en-desktop-direct-s1-final.png`。
+- **证据边界**：当前模型不支持图像输入，英文 OCR、DOM、transcript 与几何结果作为证据，未声称视觉通过。未跑全站回归、真实 SGLang-Omni、模型、GPU 或新性能测量。下一提交为 **Omni-72 Step 2**；4322 dev server 与审计浏览器在整章收尾关闭。
+
+---
+
 ## 2026-11-29 15:19 PST · lane k1 · Omni-71 第 9 章图外拒绝规则
 
 - **单元**：开始 HEAD 为 `1f81964`，工作树干净。按指定顺序只做 **Omni-71**，范围为 Omni 09 Step 6 的双语 deep、MDX 和生成 transcript；Omni-69／70 等 queued 批次未回写，`.bot/memory/` 未改。

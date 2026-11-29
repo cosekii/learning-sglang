@@ -171,7 +171,7 @@
           {/if}
         </text>
       {/each}
-      <text x={W / 2} y={H - 25} text-anchor="middle" class="footnote">{phone ? t('Copied stages can run in parallel; thinker stays shared.', '副本 stage 可并行；thinker 仍共用。') : t('Two requests can use different copies of these two stages; both still share one thinker.', '两个请求可用这两个 stage 的不同副本；thinker 仍只有一份。')}</text>
+      <text x={W / 2} y={H - 25} text-anchor="middle" class="footnote">{t('Layout only · how many copies: Ch. 13 Steps 7–10', '只讲怎么摆 · 要几份：第 13 章第 7–10 步')}</text>
       <text x={W / 2} y={H - 9} text-anchor="middle" class="footnote">{t('Next: what changes when stages share a process?', '下一步：两个 stage 共用进程会怎样？')}</text>
       {:else if step === 1}
       <defs>
