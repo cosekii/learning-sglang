@@ -38,23 +38,23 @@
     captionZh: '翻译走同一条路，指令换成目标语言。看着没译的答案，会更坚决地再问一次。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, two pills say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at.',
-    zh: '画面按顺序形成：左侧面板回顾 Transcribe 路线，从声音到光标处的文字。右侧面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。下方一个共用的框说两条路用同一个语言模型连接，两个小牌分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。',
+    en: 'The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter\'s six steps with the question how Voxt gets the text you point at.',
+    zh: '画面按顺序形成：左侧面板回顾 Transcribe 路线，从声音到光标处的文字。右侧面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。下方一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，先说两条路都送进来、再说改写和翻译都用它，两个小牌分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。',
   }, {
-    en: 'The picture builds in order: an app window with a selected sentence. Path 1 appears, an Accessibility read that returns the sentence. A guard strip says blanks or one placeholder count as nothing. A settle box says a fresh command-A selection can lag, waited out with 600 milliseconds, checking every 60. Path 2 appears as four beats: held shortcut keys lift within 800 milliseconds, snapshot the clipboard, command-C with 300 milliseconds for a change, read it and put the snapshot back. Two lines add Rewrite\'s retries while the keys stay down.',
-    zh: '画面按顺序形成：一个 app 窗口里有一句选中的话。第一条路出现：辅助功能读取，拿回这句话。一条守卫带说全空白或一个占位符等于没读到。一个等候框说刚按下的 command-A 选区可能还没出现，等 600 毫秒、每 60 毫秒看一次。第二条路出现，共四拍：按着的快捷键在 800 毫秒内松开、给剪贴板拍照、按 command-C 等 300 毫秒的变化、读出来并把照片放回去。最后两行补充改写时键还按着会怎样重读。',
+    en: 'The picture builds in order: an app window with a selected sentence. Path 1 appears, an Accessibility read that returns the sentence. A guard strip says blanks or one placeholder count as nothing. A settle box says a fresh command-A selection can lag, waited out with 600 milliseconds, checking every 60. Path 2 appears as four beats: held shortcut keys lift within 800 milliseconds, snapshot the clipboard, command-C with 300 milliseconds for a change, read it and put the snapshot back; the beats light one at a time in that order, a finished beat turning green and the current one blue. Two lines add Rewrite\'s retries while the keys stay down.',
+    zh: '画面按顺序形成：一个 app 窗口里有一句选中的话。第一条路出现：辅助功能读取，拿回这句话。一条守卫带说全空白或一个占位符等于没读到。一个等候框说刚按下的 command-A 选区可能还没出现，等 600 毫秒、每 60 毫秒看一次。第二条路出现，共四拍：按着的快捷键在 800 毫秒内松开、给剪贴板拍照、按 command-C 等 300 毫秒的变化、读出来并把照片放回去。四拍按顺序一拍一拍亮起，走过的一拍变绿，正在走的一拍是蓝色。最后两行补充改写时键还按着会怎样重读。',
   }, {
-    en: 'The picture builds in order: a pill for the Rewrite shortcut, a box saying the microphone starts, and a card panel. The selection lands in the card as a block, a typed line and a row of up to four picture slots appear, a send strip says the shortcut again or Enter sends and Esc closes without sending, and a failure strip says a failed send comes back with everything kept and Enter sends again.',
-    zh: '画面按顺序形成：一个改写快捷键的牌子、一个写着麦克风启动的框和一个卡片面板。选中的文字落成卡片里的一个块，出现一行补打的字和一排最多四张图的格子，发送条说再按快捷键或回车发送、Esc 不发送就关闭，失败条说发送失败会带着错误回来、所有内容保留、回车再发。',
+    en: 'The picture builds in order: a pill for the Rewrite shortcut, a box saying the microphone starts, and a card panel. The selection lands in the card as a block, a typed line grows from add to add the time and a row of up to four picture slots appears, a send strip says the shortcut again or Enter sends and Esc closes without sending, and a failure strip says a failed send comes back with everything kept and Enter sends again.',
+    zh: '画面按顺序形成：一个改写快捷键的牌子、一个写着麦克风启动的框和一个卡片面板。选中的文字落成卡片里的一个块，补打的那行字从 add 长成 add the time，出现一排最多四张图的格子，发送条说再按快捷键或回车发送、Esc 不发送就关闭，失败条说发送失败会带着错误回来、所有内容保留、回车再发。',
   }, {
-    en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box. A formula line fixes the order, two strips give the cases where typed text takes the source place and where the request is the speech alone, and two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
-    zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框。一行算式固定顺序，两条带子分别给出没有选区时补打的字顶上的情况和只有语音的情况，最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
+    en: 'The picture builds in order: three tagged blocks, selected text, typed text and the spoken instruction, merge into one request box whose second line changes from to the language model to selection + typed to selection + typed + instruction and finally to sent in that order. A formula line fixes the order, two strips give the cases where typed text takes the source place and where the request is the speech alone, and two lines say the card\'s latest text and pictures are read at send and win over the clipboard picture.',
+    zh: '画面按顺序形成：三个带标签的块——选中的文字、补打的字和口述的指令——汇入一个请求框，框里的第二行从发给语言模型变成选中 + 补打、再变成选中 + 补打 + 指令，最后变成按这个顺序发出。一行算式固定顺序，两条带子分别给出没有选区时补打的字顶上的情况和只有语音的情况，最后两行说发送时才读卡片上最新的文字和图片，并且它们盖过剪贴板里的图。',
   }, {
-    en: 'The picture builds in order: a card with the streaming answer I can come Friday, published at most every 40 milliseconds. A panel splits the two answer shapes, a JSON object with a title when writing from scratch and plain text for a follow-up. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
-    zh: '画面按顺序形成：一张卡片里答案 I can come Friday 流进来，最多每 40 毫秒发布一次。一个面板分开两种答案形态：从头写起时是带标题的 JSON 对象，追问时是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
+    en: 'The picture builds in order: a card whose answer grows word by word from I to I can come Friday, at 3 pm., published at most every 40 milliseconds. A panel splits the two answer shapes, a JSON object with a title when writing from scratch and plain text for a follow-up. A strip shows a follow-up replaying the earlier turns, an insert strip says the original app is activated first and the answer pasted there, and three lines add the full-screen panel, the repeated checks and a failure staying in the card.',
+    zh: '画面按顺序形成：一张卡片里答案一段一段长出来，从 I 长到 I can come Friday, at 3 pm.，最多每 40 毫秒发布一次。一个面板分开两种答案形态：从头写起时是带标题的 JSON 对象，追问时是纯文本。一条带子展示追问会重放之前的轮次，插入条说先激活原来的 app 再把答案粘贴进去，最后三行补充全屏时的面板、插入前再跑一遍检查和失败留在卡片里。',
   }, {
-    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. A check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A retry strip says Voxt asks again more firmly and keeps the first answer when the retry fails. The closing question asks how one spoken trigger types a whole saved passage.',
-    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。一个检查面板列出答案看着没译的三种迹象，并说指令标签不算数。一条重试带说 Voxt 会更坚决地再问一次、重试失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
+    en: 'The picture builds in order: two entry rows, translate what you said and translate the selection directly with no speech. A rule strip says an answer comes back in your main language when no language is picked. On the right entry the answer is replaced in place: no speech needed, then See you tomorrow, then the answer = the source, then asking again firmly, then See you tomorrow with a check. A check panel lists three signs an answer looks untranslated and says the instruction tags are ignored. A retry strip says Voxt asks again more firmly and keeps the first answer when the retry fails. The closing question asks how one spoken trigger types a whole saved passage.',
+    zh: '画面按顺序形成：两行入口，翻译你说的话和直接翻译选区不需要说话。一条规则带说没挑语言时答案译回你的主要语言。右边那行答案原地替换：不需要说话，然后是 See you tomorrow，然后发现答案和原文一样，再更坚决地问一次，最后是打勾的 See you tomorrow。一个检查面板列出答案看着没译的三种迹象，并说指令标签不算数。一条重试带说 Voxt 会更坚决地再问一次、重试失败就保留第一个答案。收尾问题问一句暗号怎样打出存好的一整段。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -74,7 +74,7 @@
   const H = $derived((phone ? [706, 886, 766, 746, 786, 806] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE = [592, 842, 722, 702, 742, 762];
 
-  const PHASE_COUNTS = [5, 6, 5, 5, 5, 5];
+  const PHASE_COUNTS = [5, 8, 5, 5, 5, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -120,6 +120,43 @@
   const typedText = t('add the time', 'add the time');
   const instruction = t('make it sound sure', 'make it sound sure');
   const answer = t('I can come Friday, at 3 pm.', 'I can come Friday, at 3 pm.');
+
+  // Each step changes one object with the phase, so the mechanism is visible
+  // without stepping: arrows grow, the connection line grows, the answer is
+  // published piece by piece, and the Translate answer is replaced in place.
+  const grow = $derived(phase >= 3 ? 1 : 0.35);
+  const connection = $derived(phase >= 4
+    ? t('one connection · Rewrite and Translate', '同一个连接 · 改写和翻译都用')
+    : phase >= 3
+      ? t('one connection · both routes send here', '同一个连接 · 两条路都送进来')
+      : t('one language-model connection (Ch. 5)', '同一个语言模型连接（第 5 章）'));
+  const typedShown = $derived(phase >= 3 ? typedText : t('add', 'add'));
+  const requestLine = $derived([
+    t('to the language model', '发给语言模型'),
+    t('selection + typed', '选中 + 补打'),
+    t('selection + typed + instruction', '选中 + 补打 + 指令'),
+    t('→ sent in that order', '→ 按这个顺序发出'),
+  ][Math.min(Math.max(phase - 1, 0), 3)]);
+  const answerShown = $derived([
+    'I',
+    'I can come',
+    'I can come Friday,',
+    'I can come Friday, at',
+    answer,
+  ][Math.min(phase, 4)]);
+  const translateAnswer = $derived([
+    t('no speech needed', '不需要说话'),
+    t('See you tomorrow.', 'See you tomorrow.'),
+    t('the answer = the source?', '答案和原文一样？'),
+    t('asking again, firmly…', '更坚决再问一次…'),
+    t('See you tomorrow. ✓', 'See you tomorrow. ✓'),
+  ][Math.min(phase, 4)]);
+
+  // Step 2 fixes the copy's four beats in order; each phase lights the beat
+  // the helper is in, so the walk through them is the animation.
+  const beatState = (i: number) => (phase - 4 > i ? 'done' : phase - 4 === i ? 'now' : 'next');
+  const beatFill = (i: number) => (beatState(i) === 'done' ? 'var(--gen-soft)' : 'var(--accent-soft)');
+  const beatStroke = (i: number) => (beatState(i) === 'now' ? 'var(--accent)' : beatState(i) === 'done' ? 'var(--gen)' : 'var(--muted)');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -151,10 +188,10 @@
             <text x="400" y="208" class="detail">{t('text goes back into that app', '文字放回那个 app')}</text>
           {/if}
           {#if phase >= 2}
-            <line x1="180" y1="270" x2="280" y2="306" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <line x1="540" y1="270" x2="440" y2="306" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <line x1="180" y1="270" x2={180 + 100 * grow} y2={270 + 36 * grow} stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <line x1="540" y1="270" x2={540 - 100 * grow} y2={270 + 36 * grow} stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
             <rect x="160" y="306" width="400" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="360" y="337" text-anchor="middle" class="label blue">{t('one language-model connection (Ch. 5)', '同一个语言模型连接（第 5 章）')}</text>
+            <text x="360" y="337" text-anchor="middle" class="label blue">{connection}</text>
           {/if}
           {#if phase >= 3}
             <rect x="130" y="384" width="220" height="46" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -186,8 +223,7 @@
           {/if}
           {#if phase >= 2}
             <rect x="15" y="432" width="270" height="52" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
-            <text x="150" y="454" text-anchor="middle" class="label blue">{t('one model connection', '同一个模型连接')}</text>
-            <text x="150" y="474" text-anchor="middle" class="label blue">{t('(Ch. 5)', '（第 5 章）')}</text>
+            <text x="150" y="463" text-anchor="middle" class="label blue">{connection}</text>
           {/if}
           {#if phase >= 3}
             <rect x="15" y="500" width="270" height="40" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -237,23 +273,23 @@
           {#if phase >= 4}
             <rect x="20" y="374" width="680" height="112" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="400" class="label blue">{t('PATH 2 · copy with ⌘C (only in apps that allow it)', '第二条路 · 用 ⌘C 复制（只在允许的 app 里）')}</text>
-            <rect x="36" y="414" width="152" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="36" y="414" width="152" height="58" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
             <text x="48" y="436" class="detail">{t('1 · held shortcut', '1 · 按着的快捷键')}</text>
             <text x="48" y="456" class="detail">{`keys lift · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`}</text>
             <line x1="190" y1="461" x2="198" y2="461" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="202" y="414" width="152" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="202" y="414" width="152" height="58" rx="8" fill={beatFill(1)} stroke={beatStroke(1)} stroke-width={beatState(1) === 'now' ? 2.5 : 1} />
             <text x="214" y="436" class="detail">{t('2 · snapshot', '2 · 给剪贴板')}</text>
             <text x="214" y="456" class="detail">{t('the clipboard', '拍一张照')}</text>
             <line x1="356" y1="461" x2="364" y2="461" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="368" y="414" width="152" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="368" y="414" width="152" height="58" rx="8" fill={beatFill(2)} stroke={beatStroke(2)} stroke-width={beatState(2) === 'now' ? 2.5 : 1} />
             <text x="380" y="436" class="detail">{t('3 · ⌘C · wait for', '3 · ⌘C · 等变化')}</text>
             <text x="380" y="456" class="detail">{`a change · ≤ ${VOXT_SELECTION_COPY_MS} ms`}</text>
             <line x1="522" y1="461" x2="530" y2="461" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="534" y="414" width="152" height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="534" y="414" width="152" height="58" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
             <text x="546" y="436" class="detail">{t('4 · read it · put the', '4 · 读出来 · 把照片')}</text>
             <text x="546" y="456" class="detail">{t('snapshot back', '放回去')}</text>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 7}
             <text x="28" y="506" class="pt">·</text>
             <text x="38" y="506" class="detail">{`keys still down → the helper skips ⌘C and reads again every ${VOXT_SELECTION_RETRY_MS} ms (Rewrite reads while you speak)`}</text>
             <text x="28" y="528" class="pt">·</text>
@@ -289,16 +325,16 @@
           {#if phase >= 4}
             <rect x="15" y="536" width="270" height="240" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="560" class="label blue">{t('PATH 2 · ⌘C (if allowed)', '第二条路 · ⌘C（若允许）')}</text>
-            <rect x="30" y="576" width="240" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="30" y="576" width="240" height="40" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
             <text x="42" y="600" class="detail">{`1 · held keys lift · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`}</text>
-            <rect x="30" y="624" width="240" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="30" y="624" width="240" height="40" rx="8" fill={beatFill(1)} stroke={beatStroke(1)} stroke-width={beatState(1) === 'now' ? 2.5 : 1} />
             <text x="42" y="648" class="detail">{t('2 · snapshot the clipboard', '2 · 给剪贴板拍照')}</text>
-            <rect x="30" y="672" width="240" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="30" y="672" width="240" height="40" rx="8" fill={beatFill(2)} stroke={beatStroke(2)} stroke-width={beatState(2) === 'now' ? 2.5 : 1} />
             <text x="42" y="696" class="detail">{`3 · ⌘C · wait · ≤ ${VOXT_SELECTION_COPY_MS} ms`}</text>
-            <rect x="30" y="720" width="240" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="30" y="720" width="240" height="40" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
             <text x="42" y="744" class="detail">{t('4 · read · put it back', '4 · 读出 · 把照片放回')}</text>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 7}
             <text x="22" y="806" class="pt">·</text>
             <text x="32" y="806" class="detail">{`keys down → skip ⌘C, retry every ${VOXT_SELECTION_RETRY_MS} ms`}</text>
             <text x="22" y="828" class="pt">·</text>
@@ -331,7 +367,7 @@
           {/if}
           {#if phase >= 2}
             <rect x="250" y="178" width="430" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="266" y="206" class="detail">{`TYPED · ${typedText}`}</text>
+            <text x="266" y="206" class="detail">{`TYPED · ${typedShown}`}</text>
             <rect x="250" y="240" width="430" height="60" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             {#each Array(VOXT_BOX_MAX_IMAGES) as _, i}
               <rect x={266 + i * 58} y="252" width="44" height="36" rx="6" fill="none" stroke="var(--fg)" stroke-dasharray="4 3" />
@@ -364,7 +400,7 @@
           {/if}
           {#if phase >= 2}
             <rect x="30" y="280" width="240" height="44" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="42" y="306" class="detail">{`TYPED · ${typedText}`}</text>
+            <text x="42" y="306" class="detail">{`TYPED · ${typedShown}`}</text>
             <rect x="30" y="340" width="240" height="56" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             {#each Array(VOXT_BOX_MAX_IMAGES) as _, i}
               <rect x={42 + i * 46} y="350" width="36" height="30" rx="6" fill="none" stroke="var(--fg)" stroke-dasharray="4 3" />
@@ -406,7 +442,7 @@
             <line x1="320" y1="278" x2="390" y2="230" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
             <rect x="396" y="150" width="304" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="548" y="196" text-anchor="middle" class="label">{t('ONE REQUEST', '一个请求')}</text>
-            <text x="548" y="224" text-anchor="middle" class="detail">{t('to the language model', '发给语言模型')}</text>
+            <text x="548" y="224" text-anchor="middle" class="detail">{requestLine}</text>
             <text x={W / 2} y="346" text-anchor="middle" class="formula">{t('selection → typed → instruction · always this order', '选中文字 → 补打的字 → 指令 · 永远这个顺序')}</text>
           {/if}
           {#if phase >= 2}
@@ -437,7 +473,7 @@
           {#if phase >= 1}
             <rect x="15" y="272" width="270" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="150" y="298" text-anchor="middle" class="label">{t('ONE REQUEST', '一个请求')}</text>
-            <text x="150" y="322" text-anchor="middle" class="detail">{t('to the language model', '发给语言模型')}</text>
+            <text x="150" y="322" text-anchor="middle" class="detail">{requestLine}</text>
             <text x={W / 2} y="366" text-anchor="middle" class="formula">{t('selected → typed → instruction', '选中 → 补打 → 指令')}</text>
           {/if}
           {#if phase >= 2}
@@ -469,7 +505,7 @@
           <rect x="20" y="70" width="330" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="96" class="label">{t('THE CARD', '这张卡片')}</text>
           <rect x="40" y="110" width="290" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="56" y="142" class="mono">{answer}</text>
+          <text x="56" y="142" class="mono">{answerShown}</text>
           <text x="40" y="196" class="detail">{t('the answer streams in', '答案流进来')}</text>
           <text x="40" y="222" class="formula">{`at most every ${VOXT_DRAFT_EVERY_MS} ms (0.04 s)`}</text>
           {#if phase >= 1}
@@ -503,7 +539,7 @@
           <rect x="15" y="52" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="30" y="76" class="label">{t('THE CARD', '这张卡片')}</text>
           <rect x="30" y="88" width="240" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="42" y="117" class="mono">{answer}</text>
+          <text x="42" y="117" class="mono">{answerShown}</text>
           <text x="30" y="162" class="detail">{t('streams in', '流进来')}</text>
           <text x="30" y="186" class="formula">{`every ${VOXT_DRAFT_EVERY_MS} ms (0.04 s)`}</text>
           {#if phase >= 1}
@@ -546,8 +582,8 @@
           <text x="40" y="98" class="detail">{t('you speak → translate what you said', '你说话 → 翻译你说的')}</text>
           <text x="40" y="128" class="mono">{t('明天见 → See you tomorrow.', '明天见 → See you tomorrow.')}</text>
           <rect x="370" y="70" width="330" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="390" y="98" class="detail">{t('you select → the selection translates directly', '你选中 → 直接翻译选区')}</text>
-          <text x="390" y="128" class="mono">{t('no speech needed', '不需要说话')}</text>
+          <text x="390" y="98" class="detail">{t('you select → translate directly · no speech', '你选中 → 直接翻译选区 · 不需要说话')}</text>
+          <text x="390" y="128" class="mono">{translateAnswer}</text>
           {#if phase >= 1}
             <rect x="20" y="170" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="197" class="detail">{t('no language picked for this text? the answer comes back in your main language · see you tomorrow → 明天见', '没给这段文字挑语言？答案译回你的主要语言 · see you tomorrow → 明天见')}</text>
@@ -578,8 +614,8 @@
           <text x="30" y="76" class="detail">{t('you speak → translate it', '你说话 → 翻译它')}</text>
           <text x="30" y="106" class="mono">{t('明天见 → See you…', '明天见 → See you…')}</text>
           <rect x="15" y="148" width="270" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="172" class="detail">{t('you select → translate directly', '你选中 → 直接翻译')}</text>
-          <text x="30" y="202" class="mono">{t('no speech needed', '不需要说话')}</text>
+          <text x="30" y="172" class="detail">{t('you select → translate · no speech', '你选中 → 直接翻译 · 不需要说话')}</text>
+          <text x="30" y="202" class="mono">{translateAnswer}</text>
           {#if phase >= 1}
             <rect x="15" y="248" width="270" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="272" class="detail">{t('no language picked? back into', '没挑语言？译回你的')}</text>

@@ -6,7 +6,7 @@
 
 - The left panel is the route from Ch. 1–6: you speak, the microphone, recognition and clean-up run, and text lands at the cursor.
 - The right panel appears: you select text in any app, an answer card opens, and text goes back into that app. This chapter opens it.
-- The shared box below: both routes send their requests through one language-model connection (Ch. 5).
+- The shared box below: both routes send their requests through one language-model connection (Ch. 5). Its arrows draw in and its line changes as it fills: first the connection itself, then both routes send here, then Rewrite and Translate both use it.
 - Two pills say what each feature does: **REWRITE** changes what you wrote; **TRANSLATE** says it in another language.
 - The chapter map: the map (1), reading the selection (2), the card (3), one request (4), the answer back (5), Translate (6).
 
@@ -28,7 +28,7 @@ Before any request can be sent, Voxt needs the text you pointed at. Step 2 shows
 - **Path 1 · Accessibility read**: the system lets apps share their text (the permission from Ch. 2), and the read returns the sentence.
 - The guard strip: a read of blanks or one placeholder counts as nothing — `""`, `"   "`, or `U+FFFC`, the marker editors put in a selection to stand for a picture.
 - The settle box: a selection made with ⌘A in the same motion as the shortcut can lag its reading, so a caret-only read waits out a settle — 600 ms, checking every 60 ms.
-- **Path 2 · copy with ⌘C**, in four beats: held shortcut keys lift first (up to 800 ms), the clipboard is snapshotted, ⌘C waits up to 300 ms for a change, the text is read and the snapshot is put back.
+- **Path 2 · copy with ⌘C**, in four beats: held shortcut keys lift first (up to 800 ms), the clipboard is snapshotted, ⌘C waits up to 300 ms for a change, the text is read and the snapshot is put back. The four beats light one at a time left to right: a passed beat turns green, the current one takes the blue border.
 - Two lines: while the shortcut's keys stay down the helper skips ⌘C and Voxt reads again every 100 ms, the last time when the recording ends; a long selection's copy gets 1,500 ms.
 
 ### In code
@@ -47,7 +47,7 @@ The selection is read. Step 3 opens the card it lands in.
 
 - Two boxes appear from one press: **you press the Rewrite shortcut**, and **the microphone starts**.
 - The card panel: the selection lands as a labelled block, `SELECTED TEXT`.
-- Below it: a `TYPED` line you can add to, and a row of picture slots — paste or drop up to 4.
+- Below it: a `TYPED` line you can add to, and a row of picture slots — paste or drop up to 4. The `TYPED` line grows as you type: `add`, then `add the time`.
 - The send strip: the shortcut again or Enter sends; Esc closes without sending.
 - The failure strip: a send that fails comes back with the error, everything kept; Enter sends again.
 
@@ -66,7 +66,7 @@ Step 4 packs what the card holds into one request.
 ### On the stage
 
 - Three tagged blocks: `<selected_text>` (the sentence), `<typed_text>` (what you added), `<instruction>` (what you said).
-- They merge into **ONE REQUEST** to the language model; the formula fixes the order: selection → typed → instruction.
+- They merge into **ONE REQUEST** to the language model; the formula fixes the order: selection → typed → instruction. The request's second line is filled in the same order: to the language model, selection + typed, selection + typed + instruction, sent in that order.
 - Two cases: nothing selected — the typed text takes the source's place, the order stays; nothing selected or typed — the request is the speech alone.
 - Two lines: the card's latest text and pictures are read when the answer is asked for, and they win over the clipboard's picture; a window that will not be sent is never shot.
 
@@ -84,7 +84,7 @@ The request is away. Step 5 brings the answer back — into the card first, then
 
 ### On the stage
 
-- The card with the streaming answer (constructed): `I can come Friday, at 3 pm.` — published at most every 40 ms.
+- The card with the streaming answer (constructed): `I can come Friday, at 3 pm.` — published at most every 40 ms, so the text grows word by word from `I` to the whole sentence.
 - Two shapes: writing from scratch → a JSON answer `{title, content}`, a card with a title; a follow-up → plain text, as a conversation does.
 - A follow-up replays the earlier turns as the conversation: user → assistant → user.
 - **INSERT**: activate the original app first (the Ch. 7 checks), then paste the answer there.
@@ -104,7 +104,7 @@ Step 6 walks the same route with one word changed: the instruction is a language
 
 ### On the stage
 
-- Two entries: you speak → translate what you said (`明天见 → See you tomorrow.`); you select → the selection translates directly, no speech needed.
+- Two entries: you speak → translate what you said (`明天见 → See you tomorrow.`); you select → the selection translates directly, no speech needed. The right entry's answer is replaced in place: no speech needed, then `See you tomorrow.`, then the answer looks like the source, then asking again firmly, then `See you tomorrow. ✓`.
 - The rule: no language picked for this text — the answer comes back in your main language (`see you tomorrow → 明天见`).
 - **Looks untranslated? Three signs**: the answer is the source again; the whole source sits beside its translation; it is mostly in the wrong script. 〈指令〉tags around a real translation are ignored.
 - The retry: ask again, more firmly (Strict); the retry fails → keep the first answer.
