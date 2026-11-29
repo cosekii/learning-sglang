@@ -1,10 +1,13 @@
 // Reverse, metric-associated check for the Voxt deep dives.
 //
 // Two layers:
-//  1. A coverage floor scans every `src/deep/voxt-*.{en,zh}.md`, every line that
-//     names a PR, and extracts each comparison token (arrow sides, speedups,
-//     signed deltas, slash percentage lists, faster counts). Every token must be
-//     a VOXT_PERF_* value, so a new handwritten comparison with no constant fails.
+//  1. A coverage floor scans every `src/deep/voxt-*.{en,zh}.md` line that names a
+//     PR and extracts each comparison token (arrow sides, speedups, signed % and
+//     ms deltas, intervals, slash percentage lists, a/b faster counts). On a
+//     covered line every token must be a value of that line's own PRs, not a
+//     global set; a line whose PRs have no SPEC fails when it carries a
+//     comparison token or a unit-suffixed number (a standalone result such as
+//     `took 123.456 s`), so a new handwritten comparison cannot slip in.
 //  2. Metric SPECs bind a PR line and a label-anchored regex to named constants.
 //     Every candidate line that carries this PR's comparison is checked, so a
 //     duplicated line, a swapped label or a value borrowed from another PR fails.
@@ -126,16 +129,19 @@ const SPECS = [
 const pickRe = (re, lang) => (re instanceof RegExp ? re : re[lang]);
 const num = (s) => Number(String(s).replace(/[−–—]/g, '-').replace(/,/g, ''));
 const eq = (a, b) => Math.round(a * 1e6) === Math.round(b * 1e6);
-const resultTokens = (line) => {
+const comparisonTokens = (line) => {
   const out = [];
-  const keep = (s) => s.split('/').filter(Boolean).forEach((t) => out.push(t));
-  for (const m of line.matchAll(/(?<![#\w])(\d[\d.,/]*)\s*(?:→|->)\s*(\d[\d.,/]*)/g)) { keep(m[1]); keep(m[2]); }
+  const addSide = (s) => s.split('/').filter(Boolean).forEach((t) => out.push(t));
+  for (const m of line.matchAll(/(?<![#\w])(\d[\d.,/]*)\s*(?:→|->)\s*(\d[\d.,/]*)/g)) { addSide(m[1]); addSide(m[2]); }
   for (const m of line.matchAll(/([\d.]+)×/g)) out.push(m[1]);
-  for (const m of line.matchAll(/([\d.]+)\/([\d.]+)\/([\d.]+)%/g)) keep(`${m[1]}/${m[2]}/${m[3]}`);
-  for (const m of line.matchAll(/([−+\-]\s*[\d.]+)\s*%/g)) out.push(m[1]);
-  for (const m of line.matchAll(/([−]\s*\d+(?:\.\d+)?)/g)) out.push(m[1]);
+  for (const m of line.matchAll(/([\d.]+)\/([\d.]+)\/([\d.]+)%/g)) out.push(m[1], m[2], m[3]);
+  for (const m of line.matchAll(/([−+\-]\s*[\d.]+)\s*%/g)) out.push(m[1].replace(/\s+/g, ''));
+  for (const m of line.matchAll(/([−+\-]\s*[\d.]+)\s*ms/g)) out.push(m[1].replace(/\s+/g, ''));
+  for (const m of line.matchAll(/\[([−+\-]\s*\d+(?:\.\d+)?),\s*([−+\-]\s*\d+(?:\.\d+)?)\]/g)) out.push(m[1].replace(/\s+/g, ''), m[2].replace(/\s+/g, ''));
+  for (const m of line.matchAll(/(\d+)\/(\d+)\s*(?:faster|更快)/g)) out.push(m[1], m[2]);
   return out;
 };
+const cleanLine = (line) => line.replace(/https?:\/\/\S+/g, '').replace(/`[^`]*`/g, '').replace(/#\d+/g, '');
 
 function loadValues(numsFile) {
   const nums = readFileSync(numsFile, 'utf8');
@@ -159,14 +165,46 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
   let floorChecks = 0;
   let metricChecks = 0;
 
-  // Layer 1: exhaustive floor over every PR line in every deep file.
+  // Per-PR values and the PRs each file's specs cover.
+  const byPr = new Map();
+  for (const [name, v] of values) {
+    const m = name.match(/^VOXT_PERF_(\d+)_/);
+    if (!m) continue;
+    const pr = Number(m[1]);
+    if (!byPr.has(pr)) byPr.set(pr, new Set());
+    byPr.get(pr).add(Math.round(v * 1e6));
+  }
+  const covered = new Map();
+  for (const spec of SPECS) {
+    const pr = Number(spec.pr.slice(1));
+    for (const base of spec.files) {
+      if (!covered.has(base)) covered.set(base, new Set());
+      covered.get(base).add(pr);
+    }
+  }
+
+  // Layer 1: exhaustive floor. A line whose PRs have no SPEC must not carry any
+  // result (comparison token or bare number). On a covered line every comparison
+  // token must belong to the values of that line's own PRs, not a global set.
   for (const file of files) {
+    const base = file.replace(/\.(en|zh)\.md$/, '');
+    const coveredHere = covered.get(base) || new Set();
     const lines = readFileSync(join(deepDir, file), 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (!line.includes('PR #')) return;
-      for (const tok of resultTokens(line)) {
-        floorChecks++;
-        if (!known.has(Math.round(num(tok) * 1e6))) failures.push(`${file}:${i + 1} comparison ${tok} has no VOXT_PERF_* constant`);
+      const prs = [...line.matchAll(/#(\d{3,4})\b/g)].map((m) => Number(m[1]));
+      const toks = comparisonTokens(line);
+      floorChecks += toks.length;
+      const unitResult = /\d[\d.,]*\s*(?:ms|µs|s|tok\/s|audio-s\/s|B\/op|×|%)/.test(cleanLine(line));
+      if (!prs.some((p) => coveredHere.has(p))) {
+        const shown = toks[0] || (cleanLine(line).match(/\d[\d.,]*\s*(?:ms|µs|s|tok\/s|audio-s\/s|B\/op|×|%)/) || cleanLine(line).match(/\d+(?:\.\d+)?/) || [''])[0];
+        if (toks.length || unitResult) failures.push(`${file}:${i + 1} unlisted PR line (${prs.map((p) => `#${p}`).join(',') || 'no PR'}) result ${shown} has no SPEC`);
+        return;
+      }
+      const allowed = new Set();
+      for (const p of prs) for (const v of byPr.get(p) || []) allowed.add(v);
+      for (const tok of toks) {
+        if (!allowed.has(Math.round(num(tok) * 1e6))) failures.push(`${file}:${i + 1} comparison ${tok} is not a value of line PRs ${prs.map((p) => `#${p}`).join(',')}`);
       }
     });
   }
@@ -184,7 +222,7 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
         lines.forEach((line, i) => {
           if (!line.includes(spec.pr)) return;
           const stepMatches = spec.steps.map((s) => line.match(new RegExp(pickRe(s.re, lang).source, 'g')));
-          const isActive = resultTokens(line).length > 0 || stepMatches.some((m) => m && m.length);
+          const isActive = comparisonTokens(line).length > 0 || stepMatches.some((m) => m && m.length);
           if (!isActive) return;
           active++;
           spec.steps.forEach((s, k) => {
@@ -229,6 +267,26 @@ if (process.argv.includes('--self-test')) {
       const dir = mk();
       mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) latency 123 → 456 ms\n');
       return { dir, expect: '123' };
+    }],
+    ['unlisted PR reusing another PR\'s values', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) latency 194 → 279 ms\n');
+      return { dir, expect: '194' };
+    }],
+    ['unlisted PR with a/b faster', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) 123/456 faster\n');
+      return { dir, expect: '123' };
+    }],
+    ['unlisted PR with a standalone result', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) first result took 123.456 s\n');
+      return { dir, expect: '123.456' };
+    }],
+    ['unlisted PR with a positive signed delta', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) paired median +395 ms\n');
+      return { dir, expect: '+395' };
     }],
     ['duplicate PR line with a wrong value', () => {
       const dir = mk();
