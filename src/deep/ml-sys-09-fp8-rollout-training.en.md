@@ -214,8 +214,6 @@ $$440/2{,}030=21.7\%$$
 $$68.1-58.3=9.8\ \text{GB}$$
 $$9.8/68.1=14.4\%$$
 
-Throughput rises from 340 to 376 TFLOP/s, a 376 / 340 − 1 = 10.6% increase. This is Qwen2.5-1.5B with 8k context, TP 1, CP 1, and micro-batch 2 in InfiR2's non-RL experiment. A micro-batch is a smaller slice of a training batch processed before the next slice. The paper's efficiency section does not identify the GPU. Its recipe uses UE8M0 scales, which store only an exponent and therefore represent powers of two. This row is not a measurement of slime's FP32-scale RL configuration.
-
 The conversion code can write an additional transposed FP8 output, while higher-precision activation copies remain live for backward. Quantization also adds work to forward. The paper does not report separate bytes or milliseconds for these objects, so this step does not attribute the forward regression to CPU execution or any other single cause.
 
 ### Next
