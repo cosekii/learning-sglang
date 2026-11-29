@@ -465,3 +465,165 @@ export const VOXT_LIBRARY_EXPORT_TIMEOUT_MIN = 5;
 // 001–013 at ff251f73): an import is refused unless its schema version is
 // between 1 and this build's migration count.
 export const VOXT_LIBRARY_SCHEMA_MAX = 13;
+
+// Public performance measurements quoted in the deep dives (docs/plan-voxt.md:
+// "数字进 src/voxt/numbers.ts，组件从它推导"). One block per PR; the deep text
+// keeps the measurement head, machine, sample and boundary, while the values
+// below are the source of record. A deep number that drifts from these is a
+// defect. Chapters: compose-and-cleanup, speech-recognition-routes,
+// models-and-app-updates, logs-tests-and-evaluation.
+
+// Ch. 6, stop-to-text #2214: one synthetic voice, single shots, evidence C.
+export const VOXT_PERF_2214_FIRST_LIVE_HYPOTHESIS_S = 2.573;
+export const VOXT_PERF_2214_BATCH_ASR_S = 12.531;
+export const VOXT_PERF_2214_CLEANUP_S = 1.386;
+
+// Ch. 6, request construction #4728: allocations per request, 3-run median.
+export const VOXT_PERF_4728_PCM60_ALLOC_BEFORE_B = 3861533;
+export const VOXT_PERF_4728_PCM60_ALLOC_AFTER_B = 9881;
+export const VOXT_PERF_4728_PCM120_ALLOC_BEFORE_B = 7695096;
+export const VOXT_PERF_4728_PCM120_ALLOC_AFTER_B = 9877;
+
+// Ch. 6, shared PCM decode #4727: microseconds per clip, median of 10 cohorts.
+export const VOXT_PERF_4727_US_24K_BEFORE = 45.60;
+export const VOXT_PERF_4727_US_24K_AFTER = 32.91;
+export const VOXT_PERF_4727_US_16K_BEFORE = 31.30;
+export const VOXT_PERF_4727_US_16K_AFTER = 22.57;
+export const VOXT_PERF_4727_US_60S_BEFORE = 369.54;
+export const VOXT_PERF_4727_US_60S_AFTER = 264.44;
+export const VOXT_PERF_4727_PEAK_BYTES_BEFORE = 9600706;
+export const VOXT_PERF_4727_PEAK_BYTES_AFTER = 3874819;
+
+// Ch. 4, segmented recognition #2549: Final p50/p95 and preview p50/p95 in ms,
+// plus throughput in audio-seconds per second.
+export const VOXT_PERF_2549_FINAL_P50_BEFORE_MS = 194;
+export const VOXT_PERF_2549_FINAL_P95_BEFORE_MS = 279;
+export const VOXT_PERF_2549_FINAL_P50_AFTER_MS = 111;
+export const VOXT_PERF_2549_FINAL_P95_AFTER_MS = 145;
+export const VOXT_PERF_2549_THROUGHPUT_BEFORE = 21.0;
+export const VOXT_PERF_2549_THROUGHPUT_AFTER = 49.8;
+export const VOXT_PERF_2549_PREVIEW_P50_BEFORE_MS = 202;
+export const VOXT_PERF_2549_PREVIEW_P95_BEFORE_MS = 1207;
+export const VOXT_PERF_2549_PREVIEW_P50_AFTER_MS = 197;
+export const VOXT_PERF_2549_PREVIEW_P95_AFTER_MS = 2518;
+
+// Ch. 4, speculative decode #3285: tokens per second for 1.7B 8bit and 0.6B
+// 4bit, and the 18-minute single-chunk regression in seconds.
+export const VOXT_PERF_3285_DECODE_1_7B_BEFORE = 57;
+export const VOXT_PERF_3285_DECODE_1_7B_AFTER = 189;
+export const VOXT_PERF_3285_DECODE_0_6B_BEFORE = 244;
+export const VOXT_PERF_3285_DECODE_0_6B_AFTER = 402;
+export const VOXT_PERF_3285_LONG_CHUNK_BEFORE_S = 30.4;
+export const VOXT_PERF_3285_LONG_CHUNK_AFTER_S = 34.6;
+
+// Ch. 4, Ming3 MTP #3580: total seconds, and #3604's extra speedup on
+// total/median/P95 in percent.
+export const VOXT_PERF_3580_TOTAL_BEFORE_S = 328.42;
+export const VOXT_PERF_3580_TOTAL_AFTER_S = 302.88;
+export const VOXT_PERF_3604_TOTAL_GAIN_PERCENT = 3.5;
+export const VOXT_PERF_3604_MEDIAN_GAIN_PERCENT = 2.1;
+export const VOXT_PERF_3604_P95_GAIN_PERCENT = 4.7;
+
+// Ch. 4, prefill and reuse #4589: Final ms with no dictionary, 30 terms and
+// 463 terms.
+export const VOXT_PERF_4589_FINAL_NONE_BEFORE_MS = 535;
+export const VOXT_PERF_4589_FINAL_NONE_AFTER_MS = 290;
+export const VOXT_PERF_4589_FINAL_30_BEFORE_MS = 643;
+export const VOXT_PERF_4589_FINAL_30_AFTER_MS = 304;
+export const VOXT_PERF_4589_FINAL_463_BEFORE_MS = 2769;
+export const VOXT_PERF_4589_FINAL_463_AFTER_MS = 382;
+
+// Ch. 4, long-audio reuse #4593: Final ms and the measured speedup.
+export const VOXT_PERF_4593_NONE_BEFORE_MS = 1262;
+export const VOXT_PERF_4593_NONE_AFTER_MS = 716;
+export const VOXT_PERF_4593_NONE_SPEEDUP = 1.76;
+export const VOXT_PERF_4593_463_BEFORE_MS = 3618;
+export const VOXT_PERF_4593_463_AFTER_MS = 879;
+export const VOXT_PERF_4593_463_SPEEDUP = 4.12;
+
+// Ch. 6, early cleanup #4295: cleanups before and after the stop, and the
+// result bar's clean-up time.
+export const VOXT_PERF_4295_CLEANUPS_BEFORE_STOP = 19;
+export const VOXT_PERF_4295_CLEANUPS_AFTER_STOP = 1;
+export const VOXT_PERF_4295_RESULT_BAR_S = 4.0;
+
+// Ch. 6, fake-clock presentation #4612: Stop to first cleaned presentation,
+// three scenarios, in ms.
+export const VOXT_PERF_4612_SCENARIO_A_BEFORE_MS = 1000;
+export const VOXT_PERF_4612_SCENARIO_A_AFTER_MS = 300;
+export const VOXT_PERF_4612_SCENARIO_B_BEFORE_MS = 1000;
+export const VOXT_PERF_4612_SCENARIO_B_AFTER_MS = 400;
+export const VOXT_PERF_4612_SCENARIO_C_BEFORE_MS = 400;
+export const VOXT_PERF_4612_SCENARIO_C_AFTER_MS = 300;
+
+// Ch. 6, whole-dictation HeadStart #4618: Stop-to-insert p50/p90 in ms, the
+// paired median delta, its 95% interval and the faster-clip count.
+export const VOXT_PERF_4618_P50_BEFORE_MS = 1199;
+export const VOXT_PERF_4618_P90_BEFORE_MS = 2425;
+export const VOXT_PERF_4618_P50_AFTER_MS = 804;
+export const VOXT_PERF_4618_P90_AFTER_MS = 1543;
+export const VOXT_PERF_4618_PAIRED_MEDIAN_DELTA_MS = -395;
+export const VOXT_PERF_4618_INTERVAL_LOW_MS = -515;
+export const VOXT_PERF_4618_INTERVAL_HIGH_MS = -288;
+export const VOXT_PERF_4618_FASTER_CLIPS = 94;
+export const VOXT_PERF_4618_TOTAL_CLIPS = 150;
+
+// Ch. 6, local clean-up while speaking #4643: Stop-to-text median and P90 in
+// seconds, plus the shared-resource cost for ASR Final and first preview.
+export const VOXT_PERF_4643_STOP_TEXT_BEFORE_S = 1.69;
+export const VOXT_PERF_4643_STOP_TEXT_AFTER_S = 0.94;
+export const VOXT_PERF_4643_P90_BEFORE_S = 4.04;
+export const VOXT_PERF_4643_P90_AFTER_S = 3.14;
+export const VOXT_PERF_4643_ASR_FINAL_BEFORE_S = 0.44;
+export const VOXT_PERF_4643_ASR_FINAL_AFTER_S = 0.48;
+export const VOXT_PERF_4643_PREVIEW_BEFORE_S = 0.45;
+export const VOXT_PERF_4643_PREVIEW_AFTER_S = 0.51;
+
+// Ch. 6, fallback in pieces #4722: Stop-to-first-cleaned-text and
+// Stop-to-cleanup-done in seconds, the request count, text similarity, the
+// evaluation diff and the third pair's saving.
+export const VOXT_PERF_4722_FIRST_CLEANED_BEFORE_S = 11.41;
+export const VOXT_PERF_4722_FIRST_CLEANED_AFTER_S = 1.90;
+export const VOXT_PERF_4722_CLEANUP_DONE_BEFORE_S = 27.13;
+export const VOXT_PERF_4722_CLEANUP_DONE_AFTER_S = 15.84;
+export const VOXT_PERF_4722_REQUESTS_BEFORE = 5;
+export const VOXT_PERF_4722_REQUESTS_AFTER = 12;
+export const VOXT_PERF_4722_SIMILARITY_LOW = 0.980;
+export const VOXT_PERF_4722_SIMILARITY_HIGH = 0.986;
+export const VOXT_PERF_4722_EVAL_DIFF_LOW_PERCENT = 0.91;
+export const VOXT_PERF_4722_EVAL_DIFF_HIGH_PERCENT = 2.46;
+export const VOXT_PERF_4722_THIRD_PAIR_SAVED_S = 1.75;
+
+// Ch. 11, startup. #2231: calls per 10 s idle, before and after. #2304:
+// warm key-to-inserted seconds. #4407: server ready, warm-ready request and
+// cold total. #4497: cold and warm first-text ms. #2833: the activation index
+// that first failed and the count that passed after the VAD fix.
+export const VOXT_PERF_2231_CALLS_BEFORE = 10;
+export const VOXT_PERF_2231_CALLS_AFTER = 1;
+export const VOXT_PERF_2304_VERBATIM_S = 0.20;
+export const VOXT_PERF_2304_CLEAN_S = 0.65;
+export const VOXT_PERF_4407_SERVER_READY_BEFORE_S = 0.099;
+export const VOXT_PERF_4407_SERVER_READY_AFTER_S = 0.882;
+export const VOXT_PERF_4407_WARM_READY_BEFORE_S = 1.928;
+export const VOXT_PERF_4407_WARM_READY_AFTER_S = 1.203;
+export const VOXT_PERF_4407_COLD_TOTAL_BEFORE_S = 2.027;
+export const VOXT_PERF_4407_COLD_TOTAL_AFTER_S = 2.085;
+export const VOXT_PERF_4497_COLD_FIRST_TEXT_BEFORE_MS = 3353.2;
+export const VOXT_PERF_4497_COLD_FIRST_TEXT_AFTER_MS = 2799.1;
+export const VOXT_PERF_4497_WARM_FIRST_TEXT_BEFORE_MS = 2396.0;
+export const VOXT_PERF_4497_WARM_FIRST_TEXT_AFTER_MS = 1851.5;
+export const VOXT_PERF_2833_FIRST_FAILED_ACTIVATION = 65;
+export const VOXT_PERF_2833_PASSING_ACTIVATIONS = 70;
+
+// Ch. 16, measurement caliber. #3807: root-package CI wall median in seconds
+// and its percent change. #4697: Claude scores and Stop-to-insert p50 in ms on
+// two different replay batches.
+export const VOXT_PERF_3807_WALL_MEDIAN_BEFORE_S = 91.89;
+export const VOXT_PERF_3807_WALL_MEDIAN_AFTER_S = 82.12;
+export const VOXT_PERF_3807_WALL_DELTA_PERCENT = -10.6;
+export const VOXT_PERF_4697_HAIKU_SCORE = 80.4;
+export const VOXT_PERF_4697_HAIKU_P50_MS = 879;
+export const VOXT_PERF_4697_SECOND_HAIKU_MS = 800;
+export const VOXT_PERF_4697_SECOND_HAIKU_SCORE = 74.2;
+export const VOXT_PERF_4697_SONNET_MS = 1435;
+export const VOXT_PERF_4697_SONNET_SCORE = 76.6;
