@@ -238,8 +238,6 @@ $$g_{a:b}=\frac{T_a-T_b}{T_b}$$
 $$g_{frozen:no}=1464/1219-1=20.1\%$$
 $$g_{online:frozen}=1667/1464-1=13.9\%,\qquad g_{online:no}=1667/1219-1=36.8\%$$
 
-The article also reports long-tail throughput of 47, 57 and 65 tokens/s for no, frozen and online. Online is $65/57-1=14.0\%$ above frozen there. Long tail means most requests have finished while a few slow responses are still generating. It is a separate metric from whole-batch rollout throughput.
-
 The article describes improved draft acceptance and falling MTP loss in plots. This step extracts no exact values from those images and does not convert tokens committed per target pass into time. The summary table lacks a common rollout token count and whole-round timeline. Its 36.8% figure is not an end-to-end RL speedup and does not prove unchanged rewards for every workload.
 
 ### Next
