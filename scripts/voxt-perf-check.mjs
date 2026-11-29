@@ -3,15 +3,18 @@
 // Two layers:
 //  1. A coverage floor scans every `src/deep/voxt-*.{en,zh}.md` line that names a
 //     PR and extracts each comparison token (arrow sides, speedups, signed % and
-//     ms deltas, intervals, slash percentage lists, a/b faster counts, written
-//     from X to Y). A token inside a SPEC match span must equal that SPEC's
-//     metric; a comparison outside every captured or setup span fails even when
-//     its number occurs elsewhere under the same PR. A line whose PRs have no
-//     SPEC fails when it carries a comparison token or a unit-suffixed number
-//     (time, memory, plain bytes, Chinese 毫秒, ×, %). On a covered line every
-//     unit-suffixed number must lie inside a captured span or a setup span whose
-//     declared value matches the line text, so an extra `p99 24 ms`, `999 GB` or
-//     `123 B` cannot slip in.
+//     ms deltas, intervals, slash percentage lists, standalone slash counts like
+//     65/70, a/b faster counts, written from X to Y). A token inside a SPEC match
+//     span must equal that SPEC's metric, and the match only counts when the
+//     nearest covered PR before it is the SPEC's own PR, so an unlisted PR cannot
+//     borrow a metric by adding an unrelated cross-reference. A comparison
+//     outside every captured or setup span fails even when its number occurs
+//     elsewhere under the same PR. A line whose PRs have no SPEC fails when it
+//     carries a comparison token or a unit-suffixed number (time, memory, plain
+//     bytes, Chinese 毫秒, ×, %). On a covered line every unit-suffixed number
+//     must lie inside a captured span or a setup span whose declared value
+//     matches the line text, so an extra `p99 24 ms`, `999 GB` or `123 B` cannot
+//     slip in.
 //  2. Metric SPECs bind a PR line and a label-anchored regex to named constants.
 //     Every candidate line that carries this PR's comparison is checked, so a
 //     duplicated line, a swapped label or a value borrowed from another PR fails.
@@ -145,6 +148,7 @@ const comparisonTokens = (line) => {
   for (const m of line.matchAll(/([−+\-]\s*[\d.]+)\s*ms/g)) out.push({ tok: m[1].replace(/\s+/g, ''), at: m.index });
   for (const m of line.matchAll(/\[([−+\-]\s*\d+(?:\.\d+)?),\s*([−+\-]\s*\d+(?:\.\d+)?)\]/g)) out.push({ tok: m[1].replace(/\s+/g, ''), at: m.index }, { tok: m[2].replace(/\s+/g, ''), at: m.index });
   for (const m of line.matchAll(/(\d+)\/(\d+)\s*(?:faster|更快)/g)) out.push({ tok: m[1], at: m.index }, { tok: m[2], at: m.index });
+  for (const m of line.matchAll(/(?<![A-Za-z0-9])(\d[\d,.]*)\/(\d[\d,.]*)/g)) out.push({ tok: m[1], at: m.index }, { tok: m[2], at: m.index });
   for (const m of line.matchAll(/\bfrom\s+(\d[\d.,/]*)\s+to\s+(\d[\d.,/]*)/g)) addSide(m[1], m.index), addSide(m[2], m.index);
   for (const m of line.matchAll(/从\s*(\d[\d.,/]*)\s*次?\s*(?:降为|降到|到)\s*(\d[\d.,/]*)/g)) addSide(m[1], m.index), addSide(m[2], m.index);
   return out;
@@ -210,6 +214,7 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
         let text;
         try { text = readFileSync(join(deepDir, file), 'utf8'); } catch { failures.push(`${file}: missing`); continue; }
         const lines = text.split('\n');
+        const coveredHere = covered.get(base) || new Set();
         let active = 0;
         lines.forEach((line, i) => {
           if (!line.includes(spec.pr)) return;
@@ -230,6 +235,13 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
             const re = pickRe(s.re, ext);
             const m = line.match(new RegExp(re.source, re.flags.replace('g', '')));
             if (!m) { failures.push(`${file}:${i + 1} ${spec.pr}: missing metric ${s.names[0]}`); return; }
+            const wantPr = Number(spec.pr.slice(1));
+            const owner = [...line.matchAll(/#(\d{3,4})\b/g)]
+              .map((x) => ({ pr: Number(x[1]), at: x.index }))
+              .filter((x) => coveredHere.has(x.pr))
+              .reverse()
+              .find((x) => x.at <= m.index);
+            if (!owner || owner.pr !== wantPr) { failures.push(`${file}:${i + 1} ${spec.pr}: metric owner is ${owner ? `#${owner.pr}` : 'none'}, not #${wantPr}`); return; }
             const spanValues = new Set();
             s.names.forEach((n, j) => {
               const full = `VOXT_PERF_${n}`;
@@ -432,6 +444,32 @@ if (process.argv.includes('--self-test')) {
         return lines.join('\n');
       });
       return { dir, expect: 'comparison 111' };
+    }],
+    ['metric line led by an unlisted PR', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
+        const lines = s.split('\n');
+        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
+        lines[i] = lines[i].replace('[PR #2549](https://github.com/sgl-project/sglang-omni/pull/2549)', '[PR #9999](https://example/9999)')
+          + ' [PR #2549](https://github.com/sgl-project/sglang-omni/pull/2549)';
+        return lines.join('\n');
+      });
+      return { dir, expect: 'metric owner is none' };
+    }],
+    ['unlisted PR with a standalone slash count', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) regression 65/70 activations passed\n');
+      return { dir, expect: 'result 65' };
+    }],
+    ['covered line with a standalone slash count', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
+        const lines = s.split('\n');
+        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
+        lines[i] += ' unregistered regression 65/70 activations passed';
+        return lines.join('\n');
+      });
+      return { dir, expect: 'comparison 65' };
     }],
     ['duplicate PR line with a wrong value', () => {
       const dir = mk();
