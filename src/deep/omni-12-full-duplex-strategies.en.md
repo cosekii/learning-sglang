@@ -270,6 +270,7 @@ Sources: `sglang_omni/profiler/duplex_metrics.py:150-157,282-337`; `docs/develop
 - S = 3.0 seconds starts the user's correction. R = 4.5 seconds ends it.
 - L = 4.3 seconds is the end of the old model-speech segment covering S.
 - N = 5.6 seconds is the first new ASR word at or after R.
+- The grey dashed segment between R and N is waiting: no new ASR word has arrived yet. Blue marks only the new reply from N onward.
 - The three small cards recall the same history cut: Qwen keeps 18 rows, the cascade keeps sentence 1 and MiniCPM-o keeps unit 0.
 
 ### Formula
