@@ -1,0 +1,131 @@
+{
+  "rows": [
+    {
+      "name": "en-desktop-direct-s5",
+      "step": 5,
+      "copyFull": true,
+      "shrink": [
+        true
+      ],
+      "finalPaths": 4
+    },
+    {
+      "name": "en-desktop-previous-s5",
+      "step": 5,
+      "copyFull": true,
+      "shrink": [
+        true
+      ],
+      "finalPaths": 4
+    },
+    {
+      "name": "zh-desktop-direct-s5",
+      "step": 5,
+      "copyFull": true,
+      "shrink": [
+        true
+      ],
+      "finalPaths": 4
+    },
+    {
+      "name": "zh-desktop-previous-s5",
+      "step": 5,
+      "copyFull": true,
+      "shrink": [
+        true
+      ],
+      "finalPaths": 4
+    },
+    {
+      "name": "zh-390-direct-s5",
+      "step": 5,
+      "copyFull": true,
+      "shrink": [
+        true
+      ],
+      "finalPaths": 4
+    },
+    {
+      "name": "zh-390-previous-s5",
+      "step": 5,
+      "copyFull": true,
+      "shrink": [
+        true
+      ],
+      "finalPaths": 4
+    },
+    {
+      "name": "en-desktop-direct-s6",
+      "step": 6,
+      "kept": 4,
+      "skipped": 2,
+      "bracketSpans": [
+        40,
+        110,
+        180
+      ],
+      "minFont": 15.546
+    },
+    {
+      "name": "en-desktop-previous-s6",
+      "step": 6,
+      "kept": 4,
+      "skipped": 2,
+      "bracketSpans": [
+        40,
+        110,
+        180
+      ],
+      "minFont": 15.546
+    },
+    {
+      "name": "zh-desktop-direct-s6",
+      "step": 6,
+      "kept": 4,
+      "skipped": 2,
+      "bracketSpans": [
+        40,
+        110,
+        180
+      ],
+      "minFont": 15.546
+    },
+    {
+      "name": "zh-desktop-previous-s6",
+      "step": 6,
+      "kept": 4,
+      "skipped": 2,
+      "bracketSpans": [
+        40,
+        110,
+        180
+      ],
+      "minFont": 15.546
+    },
+    {
+      "name": "zh-390-direct-s6",
+      "step": 6,
+      "kept": 4,
+      "skipped": 2,
+      "bracketSpans": [
+        36,
+        100,
+        164
+      ],
+      "minFont": 12.936
+    },
+    {
+      "name": "zh-390-previous-s6",
+      "step": 6,
+      "kept": 4,
+      "skipped": 2,
+      "bracketSpans": [
+        36,
+        100,
+        164
+      ],
+      "minFont": 12.936
+    }
+  ],
+  "failures": []
+}
