@@ -275,8 +275,8 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 ### On the stage
 
 - These 20 ms analysis slices differ from the helper's 100 ms audio frames in Step 1. How many slices one audio frame yields is derived below.
-- The dotted grey line is the room-noise estimate, which follows quiet slices. The dashed amber line is the level a slice must pass. The stage visits the slices in time order: a slice below the line turns faint and is skipped, a slice above it turns blue and counts. A bracket over the counted slices shows the run in a row, 20, then 40, then 60 ms.
-- The stage focuses on the time condition; the real onset also requires an absolute minimum level. At left, one louder 20 ms slice followed by quiet slices that are skipped does not reach 60 ms in a row, so it says “not yet.” At right, three sufficiently loud slices arrive consecutively, and speech starts when the third arrives.
+- The dotted grey line is the room-noise estimate, which follows quiet slices. The dashed amber line is the level a slice must pass. The stage scans one panel at a time, in time order: a slice below the line turns faint and is skipped, a slice above it turns blue. A bracket over the consecutive loud slices shows the current run in a row.
+- A slice that fails the line resets the run to zero, so the bracket clears when the next quiet slice arrives. That is why the one-click panel grows one 20 ms bracket and then loses it. The stage focuses on the time condition; the real onset also requires an absolute minimum level. The left example ends with a run of one 20 ms slice, so it says “not yet.” The right example reaches three loud slices in a row, and speech starts when the third arrives.
 
 ### Formula
 
@@ -328,7 +328,7 @@ Detection finds the speech before level processing measures its strength. Gain f
 Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add428636c</code>; paths are relative to that repository.
 
 - Twenty-millisecond analysis frames, the 60 ms onset, thresholds and 300 ms hangover: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:21-57</code>.
-- Consecutive onset thresholds and segment start at the first qualifying frame: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:239-278</code>.
+- Consecutive onset thresholds, a failed slice resetting the run to zero, and segment start at the first qualifying frame: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>vad.go:239-278</code>.
 - Level formula and conservative detection rationale: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>doc.go:1-31</code>.
 - Speech found in either original or filtered audio is kept: <code>Voxt/<wbr>internal/<wbr>vad/<wbr>doc.go:54-62</code>; streaming wiring: <code>Voxt/<wbr>internal/<wbr>session/<wbr>run_audio.go:128-145</code>; file merge: <code>Voxt/<wbr>internal/<wbr>dsp/<wbr>level.go:144-148</code>.
 
