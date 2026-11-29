@@ -171,12 +171,12 @@ Step 7 shows who each track's words belong to.
 
 ## Step 7 · The track already knows who spoke
 
-> **In one line:** The microphone track is all you, so every line is labeled me; the system track mixes several voices, so the after-meeting pass splits it into Speaker 1 and Speaker 2; only the full meeting has both tracks, so only it gets speaker labels.
+> **In one line:** The microphone track is all you, so every line is labeled me; the system track mixes several voices, so who said each line is only settled by the after-meeting pass (how it splits them is Chapter 14); only the full meeting has both tracks, so only it gets speaker labels.
 
 ### On the stage
 
 - Left blue panel **MIC TRACK**: three lines, each carrying a me tag; below, "the whole track is you — every line: me, no model".
-- Right amber panel **SYSTEM TRACK**: three lines first carry "?", and the after-meeting pass turns them into Speaker 1, Speaker 2, Speaker 1; below, "several voices in one track — the after-meeting pass splits it".
+- Right amber panel **SYSTEM TRACK**: three lines carry "?" and keep it; below, "several voices in one track — the after-meeting pass splits it", then the line "who said each line is settled then — how, in Ch. 14". The labels themselves stay in Chapter 14.
 - One line in the middle: speaker labels need the MOSS-Transcribe-Diarize model.
 - The mode map at the bottom: **FULL MEETING** → mic = me, system = split, a labeled transcript ✓; **SUBTITLES** → no mic track, no me to set apart; **RECORDING** → no system track, nothing to split.
 - The closing lines: live words now, final words after the meeting — and the question they leave: live serves the moment, the transcript stays, so what does each pass do?

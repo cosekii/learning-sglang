@@ -62,8 +62,8 @@
     en: 'Writing and keeping are separate decisions. With keep audio off, a full meeting that ended normally deletes its folder right away. A recording-mode meeting always keeps its WAVs. A failed or interrupted meeting keeps its recording seven days, 168 hours, and then the hourly sweep from Chapter 9 Step 5 deletes it.',
     zh: '写录音和留录音是两个决定。保留音频关闭时，正常结束的完整会议马上删掉文件夹。录音模式的会议总是留下 WAV。失败或中断的会议把录音留 7 天，168 小时，然后由第 9 章第 5 步的每小时清扫删掉。',
   }, {
-    en: 'The microphone track needs no speaker model: the whole track is you, so every line is labeled me. The system track mixes several voices, so the after-meeting pass splits it into Speaker 1 and Speaker 2. Only the full meeting has both tracks, so only it gets a labeled transcript. Both tracks are read again after the meeting: live words first, final words later.',
-    zh: '麦克风音轨不需要分人模型：整条都是你，每行都标 me。系统音轨混了几个人的声音，会后那遍把它分成 Speaker 1 和 Speaker 2。只有完整会议两条音轨都有，所以只有它得到带标签的终稿。两条音轨会后都会再读一遍：先有直播的字，后有终稿。',
+    en: 'The microphone track needs no speaker model: the whole track is you, so every line is labeled me. The system track mixes several voices, so each line keeps a question mark; who said it is only settled by the after-meeting pass, and Chapter 14 shows how. Only the full meeting has both tracks, so only it gets a labeled transcript. Both tracks are read again after the meeting: live words first, final words later.',
+    zh: '麦克风音轨不需要分人模型：整条都是你，每行都标 me。系统音轨混了几个人的声音，每行先挂着问号；是谁说的要会后那遍才定，怎么定是第 14 章。只有完整会议两条音轨都有，所以只有它得到带标签的终稿。两条音轨会后都会再读一遍：先有直播的字，后有终稿。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -110,7 +110,7 @@
     [{ x: 15, y: 64, w: 270, h: 60 }, { x: 15, y: 136, w: 270, h: 190 }, { x: 15, y: 340, w: 270, h: 190 }, { x: 15, y: 136, w: 270, h: 394 }],
     [{ x: 15, y: 64, w: 270, h: 220 }, { x: 15, y: 64, w: 270, h: 220 }, { x: 15, y: 64, w: 270, h: 220 }, { x: 15, y: 300, w: 270, h: 120 }],
     [{ x: 15, y: 64, w: 270, h: 350 }, { x: 15, y: 64, w: 270, h: 108 }, { x: 15, y: 184, w: 270, h: 108 }, { x: 15, y: 304, w: 270, h: 108 }, { x: 15, y: 304, w: 270, h: 108 }],
-    [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 244, w: 270, h: 170 }, { x: 15, y: 244, w: 270, h: 170 }, { x: 15, y: 424, w: 270, h: 240 }],
+    [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 244, w: 270, h: 170 }, { x: 15, y: 244, w: 270, h: 200 }, { x: 15, y: 424, w: 270, h: 240 }],
   ] : [
     [{ x: 180, y: 70, w: 360, h: 42 }, { x: 20, y: 124, w: 680, h: 88 }, { x: 20, y: 228, w: 680, h: 88 }, { x: 20, y: 332, w: 680, h: 88 }, { x: 100, y: 470, w: 520, h: 60 }],
     [{ x: 20, y: 84, w: 680, h: 230 }, { x: 20, y: 84, w: 330, h: 320 }, { x: 370, y: 84, w: 330, h: 320 }, { x: 20, y: 420, w: 680, h: 50 }],
@@ -134,11 +134,7 @@
     { name: t('RECORDING', '录音'), dflt: false, note: t('your own voice', '自己的声音'), records: t('microphone only', '仅麦克风'), tracks: 1 },
   ];
   const meLines = ['00:01  hi everyone', '00:14  sounds good', '00:31  let me check'];
-  const sysLines = [
-    { text: '00:03  morning all', who: 'Speaker 1' },
-    { text: '00:14  agree', who: 'Speaker 2' },
-    { text: '00:40  next steps', who: 'Speaker 1' },
-  ];
+  const sysLines = ['00:03  morning all', '00:14  agree', '00:40  next steps'];
   const frameX = (i: number) => 90 + i * 44;
 </script>
 
@@ -610,18 +606,17 @@
           <rect x="365" y="76" width="335" height="200" rx="12" fill="var(--bg)" stroke="var(--gen)" />
           <text x="385" y="102" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
           {#each sysLines as line, i}
-            <text x="385" y={132 + i * 24} class="mono">{line.text}</text>
-            {#if phase >= 1 && phase < 2}
+            <text x="385" y={132 + i * 24} class="mono">{line}</text>
+            {#if phase >= 1}
               <rect x="600" y={118 + i * 24} width="44" height="20" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 3" />
               <text x="622" y={132 + i * 24} text-anchor="middle" class="tag">?</text>
-            {/if}
-            {#if phase >= 2}
-              <rect x="600" y={118 + i * 24} width="80" height="20" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x="640" y={132 + i * 24} text-anchor="middle" class="tag">{line.who}</text>
             {/if}
           {/each}
           <text x="385" y="216" class="detail">{t('several voices in one track', '一条音轨里有几个人')}</text>
           <text x="385" y="240" class="detail">{t('the after-meeting pass splits it', '会后那一遍把它分开')}</text>
+          {#if phase >= 2}
+            <text x="385" y="264" class="detail">{t('who said each line is settled then — how, in Ch. 14', '每句是谁说的会后那遍才定 —— 怎么定，第 14 章')}</text>
+          {/if}
           <text x={W / 2} y="300" text-anchor="middle" class="detail">{t('speaker labels need the MOSS-Transcribe-Diarize model', '分人标签需要 MOSS-Transcribe-Diarize 模型')}</text>
           {#if phase >= 3}
             <rect x="20" y="316" width="680" height="56" rx="8" fill="var(--bg)" stroke="var(--line)" />
@@ -653,19 +648,18 @@
           <rect x="15" y="244" width="270" height="170" rx="12" fill="var(--bg)" stroke="var(--gen)" />
           <text x="30" y="268" class="label amber">{t('SYSTEM TRACK', '系统音轨')}</text>
           {#each sysLines as line, i}
-            <text x="30" y={294 + i * 22} class="mono">{line.text}</text>
-            {#if phase >= 1 && phase < 2}
+            <text x="30" y={294 + i * 22} class="mono">{line}</text>
+            {#if phase >= 1}
               <rect x="228" y={280 + i * 22} width="42" height="20" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 3" />
               <text x="249" y={294 + i * 22} text-anchor="middle" class="tag">?</text>
-            {/if}
-            {#if phase >= 2}
-              <rect x="190" y={280 + i * 22} width="80" height="20" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x="230" y={294 + i * 22} text-anchor="middle" class="tag">{line.who}</text>
             {/if}
           {/each}
           <text x="30" y="376" class="detail">{t('several voices in one track', '一条音轨里有几个人')}</text>
           <text x="30" y="398" class="detail">{t('the after-meeting pass splits it', '会后那一遍把它分开')}</text>
-          <text x={W / 2} y="434" text-anchor="middle" class="detail">{t('labels need MOSS-Transcribe-Diarize', '分人标签需要 MOSS-Transcribe-Diarize')}</text>
+          <text x={W / 2} y="420" text-anchor="middle" class="detail">{t('labels need MOSS-Transcribe-Diarize', '分人标签需要 MOSS-Transcribe-Diarize')}</text>
+          {#if phase >= 2}
+            <text x={W / 2} y="440" text-anchor="middle" class="detail">{t('who said what: settled after the meeting (Ch. 14)', '每句谁说的：会后那遍才定（第 14 章）')}</text>
+          {/if}
           {#if phase >= 3}
             <rect x="15" y="452" width="270" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
             <text x="30" y="476" class="label">{t('FULL MEETING', '完整会议')}</text>

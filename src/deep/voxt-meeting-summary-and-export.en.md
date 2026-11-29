@@ -29,7 +29,7 @@ Correction first: Step 2 shows how the lines reach the language model, and what 
 - **The stored transcript** (constructed): five lines, line 1 with the mishearing `can Preeya join Thursday`.
 - **One batch holds** at most 250 lines and 20,000 runes: `5 ≤ 250 lines · 106 ≤ 20,000 runes → 1 request`.
 - **The request · one JSON list**: `[{"i":1,"text":"can Preeya join Thursday"}, …]`, with the dictionary riding along (Ch. 8): Preeya → Priya.
-- **The answer → stored**: line 1 comes back as `can Priya join Thursday` (fixed); line 4 is missing from the answer and stays as recognised; times, speakers and order never change — only words.
+- **The answer → stored**: line 1 comes back as `can Priya join Thursday` (fixed), and the stored line 1 on the panel switches to the corrected text in green; line 4 is missing from the answer and stays as recognised; times, speakers and order never change — only words.
 - One boundary line: a failed batch keeps its lines; the rest land in one save (Ch. 6's per-part fallback).
 
 ### Formula

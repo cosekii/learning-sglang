@@ -25,7 +25,7 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 
 - Blue squares at the top: PCM frames arriving (Ch. 3).
 - The dashed blue box is the **WORKING LINE**: empty at first ("listening"), then the partial grows — "the next" → "the next release" → "the next release is Friday".
-- The amber **quiet 0.75 s** tag appears; the line moves into the solid **STORED** box as `00:02–00:05 · the next release is Friday`, and the working line starts empty again.
+- The amber **quiet 0.75 s** tag appears; the line moves into the solid **STORED** box as `00:21–00:25 · the next release is Friday`, and the working line starts empty again.
 - The formula: quiet 0.75 s → commit · one line is cut at 8 s at most.
 - A footnote: a live stream also restarts after 10 min, or 30 s without updates.
 

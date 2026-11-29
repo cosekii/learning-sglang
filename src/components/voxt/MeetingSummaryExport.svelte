@@ -43,8 +43,8 @@
     en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself, a failed correction still leads to a summary, and two lines list the chapter\'s six steps.',
     zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，纠正失败也照常总结，最后两行列出本章六步。',
   }, {
-    en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 107 runes against the limits 250 lines and 20,000 runes. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
-    zh: '画面按顺序形成：五行存稿打进一批，5 行、107 字对照上限 250 行、20,000 字。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
+    en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 106 runes against the limits 250 lines and 20,000 runes. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
+    zh: '画面按顺序形成：五行存稿打进一批，5 行、106 字对照上限 250 行、20,000 字。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
     en: 'The picture builds in order: the summary re-reads the stored transcript as speaker and text lines, 148 runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row. A second panel shows the same call at full length: 100,000 runes become 9 windows, 9 short summaries, then 3, then 1.',
     zh: '画面按顺序形成：总结把存好的终稿重读成说话人加文字的行，148 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、9 段小总结，再合成 3 段、最后 1 段。',
@@ -241,7 +241,8 @@
           <rect x="20" y="70" width="680" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="94" class="label">{t('THE STORED TRANSCRIPT (constructed)', '存好的终稿（构造例）')}</text>
           {#each meet as line, i}
-            <text x="40" y={118 + i * 20} class="mono">{line.span} · {spName(line.sp)} · {line.raw}</text>
+            {@const landed = phase >= 3 && line.fixed !== line.raw}
+            <text x="40" y={118 + i * 20} class="mono">{line.span} · {spName(line.sp)} · {#if landed}<tspan font-weight="700" fill="var(--gen)">{line.fixed}</tspan>{:else}{phase >= 3 ? line.fixed : line.raw}{/if}</text>
           {/each}
           {#if phase >= 1}
             <rect x="20" y="236" width="680" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -269,7 +270,9 @@
           <rect x="15" y="64" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="30" y="88" class="label">{t('STORED TRANSCRIPT', '存好的终稿')}</text>
           {#each meet as line, i}
-            <text x="30" y={114 + i * 25} class="mono">{line.span} · {line.raw.length > 24 ? line.raw.slice(0, 23) + '…' : line.raw}</text>
+            {@const landed = phase >= 3 && line.fixed !== line.raw}
+            {@const shown = phase >= 3 ? line.fixed : line.raw}
+            <text x="30" y={114 + i * 25} class="mono">{line.span} · {#if landed}<tspan font-weight="700" fill="var(--gen)">{shown.length > 24 ? shown.slice(0, 23) + '…' : shown}</tspan>{:else}{shown.length > 24 ? shown.slice(0, 23) + '…' : shown}{/if}</text>
           {/each}
           {#if phase >= 1}
             <rect x="15" y="260" width="270" height="96" rx="10" fill="var(--bg)" stroke="var(--line)" />

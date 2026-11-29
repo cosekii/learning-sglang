@@ -1,0 +1,56 @@
+{
+  "rows": [
+    {
+      "name": "meeting-capture-modes-en-desktop-direct-s7",
+      "phase1": "2",
+      "phase2": "3",
+      "minFont": 9.782
+    },
+    {
+      "name": "meeting-capture-modes-zh-desktop-direct-s7",
+      "phase1": "2",
+      "phase2": "3",
+      "minFont": 10.477
+    },
+    {
+      "name": "meeting-capture-modes-zh-desktop-previous-s7",
+      "phase1": "2",
+      "phase2": "3",
+      "minFont": 10.477
+    },
+    {
+      "name": "meeting-capture-modes-zh-390-direct-s7",
+      "phase1": "2",
+      "phase2": "3",
+      "minFont": 12.348
+    },
+    {
+      "name": "meeting-summary-and-export-en-desktop-direct-s2",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 10.131
+    },
+    {
+      "name": "meeting-summary-and-export-zh-desktop-direct-s2",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-summary-and-export-zh-desktop-previous-s2",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-summary-and-export-zh-390-direct-s2",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 12.348
+    }
+  ],
+  "failures": [
+    "meeting-capture-modes-en-desktop-direct-s7@2000: minFont 9.782",
+    "meeting-capture-modes-en-desktop-direct-s7@4700: minFont 9.782"
+  ]
+}
