@@ -4515,3 +4515,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **门**（dev server 4321，收尾已停）：`npm run build` 73 页 rc=0；`ONLY=17 transcript` 静默（`git diff` 只有上述槽内文字，无 RULE／OVERLAP／CLIPPED）；`deep-check 17` 双语 6 节 ok；`zh-check` all clear；`ONLY=17 mobile` 与六步 `STEP=1…6 LANG=zh mobile` 全部 no layout breaks；六步 readability 0 机械问题；`git diff --check` 干净。
 - **评分卡**（自评）：六步 R6 依据从「两相」改为逐相序列＋焦点对齐；Step 6 的 #4／#10 按新序列重核（源码 `translate.go:40-75` 的相等判定→Strict 重试）；Step 5 不再有舞台与代码矛盾的 40 ms 声明，Voxt-14 的「17/5」一条按 finding 允许的方式（删除动态声明、深讲保留代码事实）处理；Step 2 的剪贴板值来自 `docs/helper-protocol.md` 的 snapshot/restore 语义，值本身是构造例。关闭与原分由协调固定复审决定，不提前核销。
 - **遗留／下一步**：Voxt-13 剩 Ch.18 snippets-and-triggers、Ch.19 answer-cards-and-sessions、Ch.20 library-to-another-mac 共 18 步仍是导读框运动，按协调要求一章一轮；本轮未动。收尾：4321 dev server 已停；本 fence 的 cdp-* 已清空，他线 Chrome 未动。
+
+## 2026-11-29 15:40 PST · lane d · Voxt-13 Ch.18 六步机制动画
+
+- **单元**（direction.md：Voxt-13 续做 Ch.17／18／19／20；`f686e60` 后已推的 `5be99db` Ch.17 不返工，按「一章一轮」本轮做 Ch.18 `snippets-and-triggers` 6 步）：修 `{#if phase>=N}` 只让新解说框渐现、整步唯一运动是 `.motion-focus` 的问题，让每步的中心对象随相位改值或换内容，导读框只跟随。
+- **逐步改法**：
+  - s1 地图：SAVE 卡的 `→ types:` 回答由 `…` 长成 `ruiling@example.com`，即「说暗号 → 打出存好的文字」在同一个槽里变化；`SAY IT ALONE/IN A SENTENCE` 与地图仍按相位补上。
+  - s2 单独说：`DELIVERED` 槽由 `…` → `ruiling@…` → `ruiling@example.com` 逐相长全，替代原先一次性出现的常量。
+  - s3 命中：`you said:` 与 `the trigger:` 两行由原样 `My linked in.`／`my LinkedIn` 在同一位置改成折叠后的 `mylinkedin`；`EQUAL → IT FIRES` 移到相位 3，中文折叠框移到相位 2。
+  - s4 三条边界：底部小结框常驻，前四相在同一个框里依次写出正在试的样本（`my emailed` → `收货地址` → `我的邮箱` → `my. Email me`），末相换成三条规则汇总。
+  - s5 经过模型：四个分开的框合并成一个常驻句子框，同一行原地依次是 `send it to my email address please` → `send it to ⟦my email address⟧ please` → `Send it to ⟦my email address⟧, please.` → `Send it to ruiling@example.com, please.`；标题随相变成「加记号／围着记号整理／记号被替换」，实现 finding 要求的「标记原地替换」。
+  - s6 片段页与导入：导入面板先写一行 `my email address → ruiling@…`，下一相再落 `我的邮箱 → zhao@example.com` 和「第三行不合要求 → 跳过并计数」，用真实测试用例里的两个片段作数据行。
+- **门**（dev server 4321，收尾已 `astro dev stop`；本目录 `node_modules` 原为指向协调 checkout 的只读符号链接，只删本目录链接并从该目录复制一份到本目录，package／lockfile 无 diff，未进入或修改协调 checkout）：`npm run build` 73 页 rc=0；`BOOK=voxt ONLY=18 npm run transcript` 静默（diff 只有上述槽内文字）；`BOOK=voxt node scripts/deep-check.mjs 18` 双语 6 节 ok；`BOOK=voxt ONLY=18 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=18 npm run mobile` 三宽度 no layout breaks；六步 readability 0 机械问题；`git diff --check` 待提交前跑。
+- **机制证据**（本模型无图像输入，不写「已看图」；用 DOM 文本两点对照）：`/tmp/ls-d-probe.mjs` 对六步各取相位 1 与末相，`step 1 chg=1（…→地址）`、`step 2` 另测相位 2→4 的 `ruiling@… → ruiling@example.com`、`step 3 chg=2（My linked in./my LinkedIn → mylinkedin）`、`step 4 chg=2（正在试的样本随相变化）`、`step 5 chg=3（标记句 → 替换句）`、`step 6 chg=1（reading… → 第二行/跳过）`。
+- **评分卡**（自评）：六步 R6 由「只有导读框」改为 2/2，依据是同一对象随相位的值／内容变化；caption 与新增槽内文字篇幅不变，原十二项不降级。小字与重叠由 transcript／mobile 机械门覆盖。关闭与整章 verdict 仍由协调固定复审决定。
+- **遗留／下一步**：Voxt-13 剩 Ch.19 `answer-cards-and-sessions`（6 步，卡片实体下沉再浮回）、Ch.20 `library-to-another-mac`（6 步，导出文件逐行生长），按一章一轮继续；之后按 P1 顺序 Voxt-14～22。收尾：4321 dev server 已停，`/tmp/ls-d-*` 探针与截图留在临时目录。
