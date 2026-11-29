@@ -17,11 +17,21 @@
   // The deep-dive drawer stays open across steps and pages, so a reader can follow it through a chapter.
   let open = $state(false);
   let body: HTMLElement | undefined = $state();
+  let panel: HTMLDialogElement | undefined = $state();
+  let launcher: HTMLButtonElement | undefined = $state();
   $effect(() => { open = localStorage.getItem('deep') === '1'; });
   function toggle(v = !open) { open = v; localStorage.setItem('deep', v ? '1' : '0'); }
-  // html.deep-open makes room for the drawer (global.css); a new step starts at the top of its text.
-  $effect(() => { document.documentElement.classList.toggle('deep-open', open && !!shownDeep); });
-  $effect(() => { step; if (body) body.scrollTop = 0; });
+  // A modal dialog keeps the stage at its full size and supplies focus containment and inert background content.
+  $effect(() => {
+    if (!panel) return;
+    if (open && shownDeep && !panel.open) panel.showModal();
+    else if ((!open || !shownDeep) && panel.open) panel.close();
+  });
+  $effect(() => {
+    step;
+    if (body) body.scrollTop = 0;
+    if (panel?.open && !panel.contains(document.activeElement)) panel.querySelector<HTMLButtonElement>('.close')?.focus();
+  });
   const atStart = $derived(step === 0);
   const atEnd = $derived(step === total - 1);
   const prevLink = $derived(atStart && prev?.ready ? prev : undefined);
@@ -41,7 +51,7 @@
     if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     else if ((e.key === 'd' || e.key === 'D') && shownDeep) toggle();
-    else if (e.key === 'Escape' && open) toggle(false);
+    else if (e.key === 'Escape' && open) { e.preventDefault(); toggle(false); }
   }
   const pad = (n: number) => String(n).padStart(2, '0');
 </script>
@@ -56,7 +66,7 @@
       <button class="icon" onclick={() => go(-1)} disabled={atStart} title={t('Previous', '上一步')}>←</button>
       <button class="icon" onclick={() => go(1)} disabled={atEnd} title={t('Next', '下一步')}>→</button>
       {#if shownDeep}
-        <button class="deep" class:on={open} onclick={() => toggle()} aria-expanded={open} title={t('Deep dive (D)', '深入讲解（D）')}>{t('Deep dive', '深入讲解')} <kbd>D</kbd></button>
+        <button class="deep" class:on={open} bind:this={launcher} onclick={() => toggle()} aria-expanded={open} aria-haspopup="dialog" aria-controls="deep-panel" title={t('Deep dive (D)', '深入讲解（D）')}>{t('Deep dive', '深入讲解')} <kbd>D</kbd></button>
       {/if}
       {#if prevLink}
         <a class="chapter" href={prevLink.href}><span>← {t(prevLink.title, prevLink.titleZh ?? prevLink.title)}</span></a>
@@ -74,27 +84,24 @@
   </div>
 </div>
 
-{#if open && shownDeep}
-  <aside class="deep-panel" aria-label={t('Deep dive', '深入讲解')}>
+{#if shownDeep}
+  <dialog id="deep-panel" class="deep-panel" bind:this={panel} aria-labelledby="deep-title" onclose={() => { open = false; localStorage.setItem('deep', '0'); launcher?.focus(); }}>
     <header>
-      <span>{t('Deep dive', '深入讲解')} · {t(`step ${step + 1} of ${total}`, `第 ${step + 1} / ${total} 步`)}</span>
-      <button class="close" onclick={() => toggle(false)} title={t('Close (Esc)', '关闭（Esc）')}>×</button>
+      <span id="deep-title">{t('Deep dive', '深入讲解')} · {t(`step ${step + 1} of ${total}`, `第 ${step + 1} / ${total} 步`)}</span>
+      <button class="close" autofocus onclick={() => toggle(false)} title={t('Close (Esc)', '关闭（Esc）')}>×</button>
     </header>
     <div class="deep-body" bind:this={body}>{@html shownDeep}</div>
     <footer>
       <button onclick={() => go(-1)} disabled={atStart}>← {t('Previous step', '上一步')}</button>
       <button onclick={() => go(1)} disabled={atEnd}>{t('Next step', '下一步')} →</button>
     </footer>
-  </aside>
+  </dialog>
 {/if}
 
 <style>
   .controls { font-family: var(--sans); flex: 0 0 auto; }
   /* Fixed height (3 lines) so the canvas above never shifts when a caption wraps differently. Keep captions to 3 lines at 60ch. */
   .caption { --lh: 1.45; height: calc(1.3rem * var(--lh) * 3); margin: 0.6rem auto; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.3rem; line-height: var(--lh); letter-spacing: -0.01em; }
-  /* with the deep-dive drawer open the column is narrower; a smaller size keeps a 60ch caption within its 3 lines */
-  :global(html.deep-open) .caption { font-size: 1.08rem; }
-  :global(html.deep-open) .progress { gap: 3px; }
   .caption span { max-width: 60ch; text-align: center; text-wrap: balance; }
   .caption :global(b) { font-weight: 650; }
   .caption :global(code) { font-family: var(--mono); font-size: 0.82em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; }
@@ -121,8 +128,10 @@
   .deep kbd { font-family: var(--mono); font-size: 0.7rem; border: 1px solid var(--line); border-radius: 4px; padding: 0.05em 0.35em; color: var(--muted); background: var(--bg); }
   .deep.on { background: var(--accent-soft); border-color: transparent; color: var(--accent); font-weight: 550; }
   .deep.on kbd { border-color: transparent; color: var(--accent); background: white; }
-  /* A drawer on the right, full height; html.deep-open in global.css narrows the stage to make room. */
-  .deep-panel { position: fixed; top: 0; right: 0; bottom: 0; width: var(--deep-w); z-index: 20; display: flex; flex-direction: column; background: white; border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.04); font-family: var(--sans); }
+  /* The native modal overlays a full-size stage on desktop and becomes a bottom sheet on phones. */
+  .deep-panel { position: fixed; inset: 0 0 0 auto; box-sizing: border-box; width: var(--deep-w); max-width: 100vw; height: 100vh; height: 100dvh; max-height: 100vh; max-height: 100dvh; margin: 0; padding: 0; overflow: hidden; flex-direction: column; background: white; color: var(--fg); border: 0; border-left: 1px solid var(--line); box-shadow: -8px 0 24px rgba(0, 0, 0, 0.04); font-family: var(--sans); }
+  .deep-panel[open] { display: flex; }
+  .deep-panel::backdrop { background: rgba(15, 23, 42, 0.08); }
   .deep-panel header, .deep-panel footer { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 1.25rem; }
   .deep-panel header { border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
   .deep-panel footer { border-top: 1px solid var(--line); }
@@ -156,5 +165,7 @@
     .progress { flex: 1 1 0; min-width: 0; gap: 3px; }
     .seg { flex: 1 1 26px; width: auto; min-width: 3px; max-width: 26px; height: 8px; }
     .icon { flex: 0 0 40px; }
+    .deep-panel { inset: auto 0 0; width: 100vw; height: 60vh; height: 60dvh; max-height: calc(100vh - 160px); max-height: calc(100dvh - 160px); border-left: 0; border-top: 1px solid var(--line); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08); }
+    .deep-panel footer { padding-bottom: calc(0.7rem + env(safe-area-inset-bottom)); }
   }
 </style>

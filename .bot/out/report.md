@@ -1,3 +1,29 @@
+# lane k2 本轮报告 · ML 11 复核与共享 deep drawer（ML-21／22）
+
+日期：2026-11-29。类型：修旧。开始 HEAD 与 `origin/tutorials` 均为 `637d45e`，工作树干净。`16320d2` 已改 ML 11 Step 1 的两句英文 caption 和 Step 5 的舞台，本轮先复核 ML-65／66，没有回退或重写该批；随后完成 direction 指定的下一独立单元，共享 ML-21／22。教程改动只有 `StepControls.svelte` 与 `global.css`，四本书共用；没有改任何章节正文、第 1 本受保护英文原文或 `.bot/memory/`。
+
+## ML-65／66 复核
+
+- Step 1 英文 caption 现在是 9 词和 8 词两句；六步 readability 均为 0 机械问题。Step 5 末相保留 `[0.4,1.2,2.7] → [0.4,1.2,2]`、`TIS: 2.7 → 2.0` 与两条后续说明，transcript 无 clipped、overlap 或文本规则报告。
+- 最终检查显式使用本轮 **4362** 服务；默认 4321 的首次采集指向既有服务，结果作废，没有计入证据。`BOOK=ml-sys ONLY=11` 的英中 360／390／430 px mobile、中文 Step 5 字号门、deep-check、zh-check 全过；build 为 **73 页**。
+- 当前 transcript 为 **1,539 词**，SHA-256 `83895e3b60d305e0ab7ac8c006d7d01fbcb9c34a3c12b1c3fc14d7c34d2885c9`，与已提交文件一致。Step 5 的 2,500 ms 末相图是 `.bot/out/ml65-66-final/ml11-s5-en.png`；Tesseract 能读出完整 TIS 输入、输出和规则。当前模型不支持图像输入，不能声称已实读图片或给出视觉 verdict。ML-65／66 仍待协调固定复审，不自行核销。
+
+## ML-21／22 修复
+
+- 桌面 drawer 改为原生 modal `<dialog>`，从右侧覆盖舞台；删除 `html.deep-open` 的舞台 margin 和 caption 缩小规则。开 drawer 前后 `.stage` 的几何不变，桌面可见 SVG 文字最低 **10.194575 CSS px**。
+- 手机 drawer 改为底部 **60dvh** sheet，最高留下 160 px 空间；844 px 视口的 sheet 顶边为 **337.609375 px**。12 个手机场景都保留可见 canvas，不再全屏盖住 slide。
+- `showModal()` 提供背景 inert 和 Tab 圈定。打开时聚焦 close，外部按钮不能夺走焦点；Escape、D 和 close 都经同一状态关闭，保存 `deep=0` 并恢复 Deep dive 按钮焦点。`deep=1` 刷新后仍打开。
+- 独立 explore 初审发现：焦点位于 deep 正文链接时，ArrowRight 替换 HTML 会把焦点落到 modal 外。现已在 step DOM 更新后修复焦点，footer 的稳定焦点不受影响；同脚本加入该原始复现。独立终审 **GO**，这不是协调 verdict。`pstack-reviewer` 因模型配置不存在未运行，未计证据。
+
+## 跨书硬门与证据
+
+- 可重跑 `.bot/out/deep-drawer-audit.mjs`，结果 `.bot/out/deep-drawer-audit/report.json`：Learning SGLang Ch.2、Omni Ch.14 Step 7、ML Ch.6、Voxt logs-tests-and-evaluation，覆盖英中桌面、中文 360／390／430 px，共 **20 场景、5 个 deep-link 换步焦点检查、`failures=[]`**。逐场景检查 stage 不变、桌面字号、手机 sheet 与露出 canvas、modal、初始焦点、外部聚焦失败、8 次 Tab、ArrowRight 换步、Escape／D／close、焦点恢复与刷新持久化。
+- 四章目标 transcript 重生成均无 diff、无规则报告；四章英中三宽度 mobile 均无 layout break。Learning SGLang Ch.2 只有既有 FONT AUDIT，按脚本定义不计失败。最终 build **73 页**通过，`git diff --check` 干净。
+- 内容步分数不变；ML-21／22 作者修复完成，待协调固定复审，不自行销项。代表图：`.bot/out/deep-drawer-audit/omni-en-1440.png` 与 `.bot/out/deep-drawer-audit/omni-zh-390.png`。未跑全站回归、真实模型、GPU 或主人最终视觉验收；当前模型不支持读图，共享 drawer 也只申报 DOM、几何、OCR 和独立代码复核。
+- 本 clone 的 `node_modules` 起初是指向协调 checkout 的符号链接；只删除本目录符号链接并在本目录 `npm install`，package 文件无 diff，未写协调 checkout。本轮 4362 dev server（pid 72966）已停止，审计标签页和浏览器均已关闭；`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址为 `http://localhost:4362/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=7`，查看前在本目录运行 `npx astro dev --background --port 4362`。
+
+---
+
 # lane k2 追加报告 · ML Systems 11 复审五项修复
 
 日期：2026-11-29。承接 `16320d2` 的五条复审意见与两个可选 nit，未改其他章或其他书。

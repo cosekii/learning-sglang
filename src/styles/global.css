@@ -73,9 +73,8 @@ html[data-lang='zh'] .i18n-zh { display: revert; }
 .sidebar .hints { margin-top: auto; padding-top: 1.5rem; font-family: var(--mono); font-size: 0.7rem; color: var(--faint); line-height: 1.8; }
 .sidebar .hints kbd { font: inherit; border: 1px solid var(--line); border-radius: 4px; padding: 0 0.3em; background: var(--bg); }
 
-/* the deep-dive drawer (StepControls) sits on the right; the stage gives it the room */
+/* the deep-dive drawer (StepControls) overlays the stage at this width */
 :root { --deep-w: clamp(380px, 34vw, 540px); }
-html.deep-open .stage { margin-right: var(--deep-w); }
 .stage { display: flex; flex-direction: column; height: 100vh; padding: 1.5rem 2.5rem 1.1rem; gap: 0.75rem; }
 .stage-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem; }
 .chapter-nav { display: flex; gap: 1.5rem; font-size: 0.85rem; padding-bottom: 0.35rem; white-space: nowrap; }
@@ -166,5 +165,4 @@ html.deep-open .stage { margin-right: var(--deep-w); }
   .chapter-nav { white-space: normal; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; padding-bottom: 0; font-size: 0.8rem; }
   .stage .viz .canvas { padding: 0.35rem; border-radius: 12px; }
   :root { --deep-w: 100vw; }
-  html.deep-open .stage { margin-right: 0; }
 }
