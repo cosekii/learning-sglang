@@ -7,7 +7,7 @@
 This step reviews the stage names from the first book's Ch.17 and the five memory shares from Ch.19 Step 3; it does not introduce their model roles again.
 
 - The left box copies the five `gpu_memory_fraction` fields from the YAML file.
-- On the right, each of the 100 squares is 1% of one GPU's declared budget. Blue squares are assigned to these five stages; white squares are unassigned.
+- On the right, each of the 100 squares is 1% of one GPU's declared budget. The grid starts unassigned. Each phase adds one YAML row and turns that stage's share blue in the same grid.
 - `preprocessing` and `decode` are CPU stages in the same seven-stage topology. They are not missing from the GPU budget; they do not declare a GPU fraction here.
 
 ### The arithmetic

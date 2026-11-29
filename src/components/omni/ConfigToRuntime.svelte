@@ -48,7 +48,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 4, 4, 4, 4];
+  const PHASE_COUNTS = [7, 4, 4, 4, 4];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -77,7 +77,8 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 4 ? 660 : 520) : 400);
-  const cells = Array.from({ length: 100 }, (_, i) => ({ used: i < COLOCATED_USED_PERCENT }));
+  const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
+  const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
   const gridX = $derived(phone ? 90 : 460), gridY = $derived(phone ? 280 : 80);
   const cell = $derived(phone ? 12 : 20);
@@ -138,27 +139,27 @@
       <text x={phone ? 20 : 35} y="50" class="tag">{t(phone ? 'config file = startup list' : 'config file = the program’s startup list', '配置文件 = 程序启动时读的清单')}</text>
       <rect x={phone ? 12 : 25} y="64" width={phone ? 276 : 350} height={phone ? 174 : 200} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 20 : 35} y="82" class="tag">gpu_memory_fraction = {t('memory share', '显存占比')}</text>
-      <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-        {#each COLOCATED_STAGE_SHARES as stage, i}
+      {#each COLOCATED_STAGE_SHARES as stage, i}
+        {#if phase > i}
           <text x={phone ? 20 : 35} y={rowY(i) + 13} class="mono">{stage.name}</text>
           <text x={phone ? 278 : 365} y={rowY(i) + 13} text-anchor="end" class="mono strong">{stage.percent / 100} = {stage.percent}%</text>
-        {/each}
-      </g>
-      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-        <text x={gridX + cell * 5} y={phone ? 250 : 35} text-anchor="middle" class="rowlabel">{t('one GPU · memory budget', '一块 GPU · 显存预算')}</text>
-        <text x={gridX + cell * 5} y={phone ? 270 : 58} text-anchor="middle" class="legend">{t('100 squares · 1% each · five shares together', '100 格 · 每格 1% · 五项合起来')}</text>
-        {#each cells as square, i}
-          <rect x={gridX + (i % 10) * cell} y={gridY + Math.floor(i / 10) * cell} width={cell - 2} height={cell - 2} rx="2"
-            fill={square.used ? 'var(--accent)' : 'white'} stroke={square.used ? 'var(--accent)' : 'var(--faint)'} />
-        {/each}
+        {/if}
+      {/each}
+      <text x={gridX + cell * 5} y={phone ? 250 : 35} text-anchor="middle" class="rowlabel">{t('one GPU · memory budget', '一块 GPU · 显存预算')}</text>
+      <text x={gridX + cell * 5} y={phone ? 270 : 58} text-anchor="middle" class="legend">{t('100 squares · 1% each · five shares together', '100 格 · 每格 1% · 五项合起来')}</text>
+      {#each cells as square, i}
+        <rect data-budget-cell data-assigned={square.assigned} x={gridX + (i % 10) * cell} y={gridY + Math.floor(i / 10) * cell} width={cell - 2} height={cell - 2} rx="2"
+          fill={square.assigned ? 'var(--accent)' : 'white'} stroke={square.assigned ? 'var(--accent)' : 'var(--faint)'} />
+      {/each}
+      {#if phase >= 5}
         <text x={gridX + cell * 5} y={phone ? 435 : 322} text-anchor="middle" class="legend strong">2 + 2 + 78 + 10 + 2 = {COLOCATED_USED_PERCENT}%</text>
-      </g>
-      <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+      {/if}
+      {#if phase >= 6}
         <rect x={gridX} y={phone ? 455 : 340} width="12" height="12" rx="2" fill="var(--accent)" />
         <text x={gridX + 18} y={phone ? 465 : 350} class="tag strong">{t(`assigned: ${COLOCATED_USED_PERCENT}%`, `已分：${COLOCATED_USED_PERCENT}%`)}</text>
         <rect x={gridX + cell * 5 + 12} y={phone ? 455 : 340} width="12" height="12" rx="2" fill="white" stroke="var(--faint)" />
         <text x={gridX + cell * 5 + 30} y={phone ? 465 : 350} class="tag strong">{t(`unassigned: ${COLOCATED_FREE_PERCENT}%`, `未分：${COLOCATED_FREE_PERCENT}%`)}</text>
-      </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Unassigned in this file, not measured free memory.', '配置文件未分配，不代表实际空闲。')}</text>
       {:else if step === 1}
       <defs>
