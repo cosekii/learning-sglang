@@ -177,7 +177,7 @@ Chapter 2 first separates the shared `talker_ar` and `code2wav` stages into two 
 - The left card holds two edited lines from the same file as Step 1: `gpu_memory_fraction: 0.78` (correct) and `gpu_memory_fractions: 0.78` (a wrong name, one `s` too many).
 - The three gates are the three checks. Gates 1 and 2 run when the file loads; gate 3 runs in the stage worker just before the stage starts.
 - The wrong name stops at gate 1. The red panel shows the error the start aborts with, including the suggested nearby field.
-- The correct line passes all three gates. The blue panel shows its value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
+- After the wrong name is refused, the correct `0.78` moves through gates 1, 2 and 3 in order. The blue panel then shows that same value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
 - A name the factory does not declare is refused at gate 3 as well; the stage shows only the passing case there.
 
 ### The three checks
