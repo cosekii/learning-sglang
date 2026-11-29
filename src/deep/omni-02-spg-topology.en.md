@@ -197,4 +197,4 @@ The following sources use sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f
 
 ### Next
 
-Chapter 3 returns to Step 1's independent replicas: how a request selects one, remains bound to it, and releases that binding after completion or cancellation.
+The closing caption asks which Step 1 copy takes the next request. Chapter 3 Step 1 answers with two copies taking turns: A and C use copy 0, B uses copy 1, and each request saves its binding. Later steps show completion, cancellation and release.

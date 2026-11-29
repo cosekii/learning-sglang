@@ -56,3 +56,9 @@
 - 独立冷读者从首页连续读完 Omni 第 1 章四步，再进入本章第 1 步；既定先修为第 1 本 Ch.17 Step 3、Ch.19 Step 3。本步 R1–R6 均为 2、易读 **12/12**、**0 洞**。上一章结尾的问题与本步「先拆开得到 7 个进程和 GPU 0、1，再复制得到 9 个进程和 GPU 0、1、2」直接相接。
 - 本轮未重新提供源码与深入讲解，原 12 项不在限定复核中重打，保留此前完整材料评出的 **24/24**。没有内容洞需要修，教程未改，分数和洞数不变。
 - 桌面和 390 px 手机路径均走通；手机实际点击上一章三次「下一步」和一次「下一章」进入本步。`build`、本章 `transcript`、本步 `readability` 与中文 `mobile`、`deep-check`、两章 `zh-check` 和路径断言均通过。截图与日志：`/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-autonomous-20261124-2100/final/` 和 `checks/`。
+
+## Omni-69 尾问接缝（2026-11-29）
+
+- Step 3 caption 第二句改问「第 1 步的多个副本中，下个请求去哪份」；舞台脚注指向第 3 章第 1 步的 A、B、C。双语 MDX 与 deep 写出 A、C 去第 0 份，B 去第 1 份，并保存每个请求的绑定，与实际下一章 caption 一致。R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新内容洞 **0**；R1：「两个进程用两张 GPU 一起做一个 stage；有多个副本时，接下来要知道谁接新请求。」
+- 独立 `explore` 冷读 **PASS**。build（73 页）、三步 readability、deep-check、zh-check、英中三宽度 mobile、中文 Step 3 字号门和双次 transcript 全过；transcript **1,000 词**，SHA-256 `edb2375ea7ea54c2b34afb6ccac0547bde8e038ece19144e456b352dd65bcd6a`。`.bot/out/omni69-seam-audit/report.json` 为 **6 组合、30 相位、0 failures**，桌面／中文 390 px 最低 **14.806／11.76 CSS px**，重叠、出界、页面与 deep 横溢均为 0。
+- 当前模型不支持图像输入，未声称视觉通过。Omni-69 只记作者修复完成，待协调固定复审，不自行核销。

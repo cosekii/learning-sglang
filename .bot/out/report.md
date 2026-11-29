@@ -1,3 +1,14 @@
+## 2026-11-29 14:47 PST · lane k1 · Omni-69 第 2 章尾问接缝
+
+- **单元**：开始 HEAD 为 `2294603`，工作树干净。direction 指定的 Omni 01 Steps 1–5 已由 `34c88e2`、`d32e843`、`b804dba`、`7af157a`、`3c5ef07` 完成，本轮不回写、不重复返工；按其后顺序只做 **Omni-69**，范围为 Omni 02 Step 3 的双语组件、MDX、deep 和生成 transcript。
+- **修复**：Step 3 caption 保留两个 TP 进程共用两张 GPU 的机制，第二句改问「第 1 步的多个副本中，下个请求去哪份」。舞台脚注明确由第 3 章第 1 步的 A、B、C 回答；双语 MDX 和 deep 同步写出 A、C 去第 0 份，B 去第 1 份，每个请求保存绑定。实际下一章 caption 与这些分配逐字核对一致。
+- **评分**：Step 3 作者复评为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新内容洞 **0**。R1：「两个进程用两张 GPU 一起做一个 stage；有多个副本时，接下来要知道谁接新请求。」独立 `explore` 冷读 **PASS**，无剩余接缝或事实洞；这不是协调 verdict，Omni-69 只记作者修复完成、待固定复审，不自行核销。
+- **硬门**：`npm run build` **73 页**通过；三步 readability **0** 机械问题；deep-check、指定本轮 4322 服务的 zh-check 通过；英中全章 360／390／430 px mobile 及中文 Step 3 字号门全过；`git diff --check` 干净。transcript 连续生成一致、无布局告警，**1,000 词**，SHA-256 `edb2375ea7ea54c2b34afb6ccac0547bde8e038ece19144e456b352dd65bcd6a`。默认 4321 的首次 transcript／zh-check 指向既有服务，结果作废并已用 4322 重跑。
+- **机制与接缝矩阵**：`.bot/out/omni69-seam-audit.mjs` 和 `.bot/out/omni69-seam-audit/report.json` 覆盖英桌面、中桌面、中文 390 px × direct／前步入口，共 **6 组合、30 相位、0 failures**。TP2 进程为 **0→0→1→2→2**，其中请求为 **0→0→0→0→2**；末相 caption、脚注、下一章链接、双语 deep 答案和实际 Chapter 3 Step 1 caption 均通过。桌面／中文 390 px 最低 **14.806／11.76 CSS px**，文字重叠、SVG 出界、页面与 deep 横溢均为 **0**。
+- **证据边界**：代表图 `.bot/out/omni69-seam-audit/en-desktop-direct-p4.png` 与 `zh-390-direct-p4.png`。当前模型不支持图像输入，未声称视觉通过；英文 Tesseract 可读出完整尾问，中文以 DOM、transcript 和几何检查为准。未跑全站回归、真实 SGLang-Omni、模型或 GPU。下一单元为 **Omni-70**。本轮 4322 dev server（pid 94523）已停止，审计浏览器已关闭。
+
+---
+
 # lane k2 单元报告 · ML-26 的 rank 0 输出边界
 
 日期：2026-11-29。类型：P1 修旧，三个指定单元的第 1 个。开始 HEAD 与 `origin/tutorials` 均为 `69b9c88`，工作树干净。范围只有 ML 05 Step 6、生成 transcript 和本报告；上一报告中 ML-31／32、ML-36、ML-56～59 的措辞已改为 **fix queued、等待协调固定复审**，不再写成 satisfied。

@@ -35,8 +35,8 @@
     caption: `Put talker_ar and code2wav in one process. Keep two stages and two schedulers; their hand-off can stay inside.`,
     captionZh: `把 talker_ar 和 code2wav 放进同一个进程。stage 和 scheduler 仍各有两个，交接可留在进程内。`,
   }, {
-    caption: `tp_size = ${TP_EXAMPLE_SIZE} and gpu = [0, 1] make two processes share one stage's work. Each uses one GPU on the same request.`,
-    captionZh: `tp_size = ${TP_EXAMPLE_SIZE}、gpu = [0, 1] 让两个进程一起做一个 stage 的活儿。它们各用一张 GPU，处理同一个请求。`,
+    caption: `tp_size = ${TP_EXAMPLE_SIZE} and gpu = [0, 1] make two processes share one stage's work. Each uses one GPU; which Step 1 copy takes the next request?`,
+    captionZh: `tp_size = ${TP_EXAMPLE_SIZE}、gpu = [0, 1] 让两个进程一起做一个 stage 的活儿。它们各用一张 GPU；下个请求去哪份？`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -301,7 +301,7 @@
         t('request A enters process 1; both processes compute', '请求 A 进入进程 1，两个进程一起算'),
       ][phase]}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Same request on every GPU; not different request copies.', '每张 GPU 都算同一个请求，不是各算不同请求。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: Step 1 made copies; which copy takes a request?', '下一步：第 1 步有多份进程，请求该去哪一份？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: Chapter 3 Step 1 answers with requests A, B and C.', '下一章第 1 步用请求 A、B、C 回答。')}</text>
       {/if}
     </svg>
   </div>
