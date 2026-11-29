@@ -70,6 +70,7 @@ const readState = `(() => {
   const brackets = [...svg.querySelectorAll('path')]
     .filter((el) => el.getAttribute('fill') === 'none' && el.getAttribute('stroke') === 'var(--accent)' && /^M[\\d.]+,[\\d.]+ L[\\d.]+,[\\d.]+ L[\\d.]+,[\\d.]+ L[\\d.]+,[\\d.]+$/.test(el.getAttribute('d') || ''))
     .map((el) => { const n = nums(el); return { x0: Math.min(n[0], n[4]), x1: Math.max(n[0], n[4]), y: n[1] }; });
+  const verdicts = texts.map((el) => el.textContent.trim()).filter((t) => /NOT YET|SPEECH|还不够|说话段/.test(t));
   return {
     step: Number(root.getAttribute('data-animation-step')),
     phase: Number(root.getAttribute('data-animation-phase')),
@@ -77,7 +78,7 @@ const readState = `(() => {
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     lang: document.documentElement.dataset.lang,
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
-    overlaps, overflow, waveAmps, bars, cursors, brackets,
+    overlaps, overflow, waveAmps, bars, cursors, brackets, verdicts,
   };
 })()`;
 
@@ -150,6 +151,13 @@ const step6Issues = (sts) => {
     const sp = right.slice(0, 3).map((b) => span(b[0]));
     if (!(sp[1] > sp[0] && sp[2] > sp[1])) issues.push(`right bracket spans ${JSON.stringify(sp)}, want growing`);
   }
+  // The left run ends at zero, so its verdict must name the earlier longest run, not claim a current one.
+  const leftVerdict = sts[8].verdicts.find((v) => /NOT YET|还不够/.test(v)) ?? '';
+  const rightVerdict = sts[8].verdicts.find((v) => /SPEECH|说话段/.test(v)) ?? '';
+  if (!/longest run|最长连续/.test(leftVerdict)) issues.push(`left verdict "${leftVerdict}" does not label the 20 ms as the longest run`);
+  if (!/1 × 20/.test(leftVerdict)) issues.push(`left verdict "${leftVerdict}" lost the one-slice count`);
+  if (/^1 × /.test(leftVerdict)) issues.push(`left verdict "${leftVerdict}" reads as the current run`);
+  if (!/3 × 20 = 60/.test(rightVerdict)) issues.push(`right verdict "${rightVerdict}" lost 3 × 20 = 60 ms`);
   return issues;
 };
 
@@ -158,6 +166,12 @@ const mutateWave = `(() => {
   if (waves.length < 2) return 'no pair';
   waves[1].setAttribute('d', waves[0].getAttribute('d'));
   return 'copied input height onto the copy';
+})()`;
+const mutateVerdict = `(() => {
+  const t = [...document.querySelectorAll('.viz svg text')].find((el) => /NOT YET/.test(el.textContent));
+  if (!t) return 'no verdict';
+  t.textContent = '1 × 20 = 20 ms < 60 ms · NOT YET';
+  return 'restored the unlabelled verdict';
 })()`;
 const mutateBar = `(() => {
   const bars = [...document.querySelectorAll('.viz svg rect')].filter((el) => el.getAttribute('rx') === '4');
@@ -252,6 +266,11 @@ try {
     else if (c6.baseline !== 0) failures.push(`negative control: baseline step 6 fails (${c6.baseline})`);
     else if (c6.issues.length === 0) failures.push('negative control: a loud slice drawn as skipped passed the run check');
     else console.log(`negative control ok: loud slice drawn as skipped rejected (${c6.issues.length} issue(s): ${c6.issues[0]})`);
+    const c7 = await control(6, 8, mutateVerdict, step6Issues, base6);
+    if (c7 === null) failures.push('negative control: could not pin step 6 phase 8');
+    else if (c7.baseline !== 0) failures.push(`negative control: baseline step 6 fails (${c7.baseline})`);
+    else if (c7.issues.length === 0) failures.push('negative control: an unlabelled one-slice verdict passed the verdict check');
+    else console.log(`negative control ok: unlabelled verdict rejected (${c7.issues.length} issue(s): ${c7.issues[0]})`);
   }
 } finally {
   clearInterval(keepAlive);

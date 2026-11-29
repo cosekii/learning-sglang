@@ -276,7 +276,7 @@ Public baseline: <code>sglang-omni@<wbr>6d8ed2dcf70da1b0<wbr>21bb14b62239a3add42
 
 - These 20 ms analysis slices differ from the helper's 100 ms audio frames in Step 1. How many slices one audio frame yields is derived below.
 - The dotted grey line is the room-noise estimate, which follows quiet slices. The dashed amber line is the level a slice must pass. The stage scans one panel at a time, in time order: a slice below the line turns faint and is skipped, a slice above it turns blue. A bracket over the consecutive loud slices shows the current run in a row.
-- A slice that fails the line resets the run to zero, so the bracket clears when the next quiet slice arrives. That is why the one-click panel grows one 20 ms bracket and then loses it. The stage focuses on the time condition; the real onset also requires an absolute minimum level. The left example ends with a run of one 20 ms slice, so it says “not yet.” The right example reaches three loud slices in a row, and speech starts when the third arrives.
+- A slice that fails the line resets the run to zero, so the bracket clears when the next quiet slice arrives. That is why the one-click panel grows one 20 ms bracket and then loses it. The stage focuses on the time condition; the real onset also requires an absolute minimum level. The left example's current run ends at zero; its longest run was one 20 ms slice, and its verdict says “longest run 1 × 20 = 20 ms < 60 ms · not yet.” The right example reaches three loud slices in a row, and speech starts when the third arrives.
 
 ### Formula
 

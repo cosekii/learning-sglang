@@ -75,8 +75,8 @@
     en: 'The 50 Hz wave appears first, then a copy appears beside it at the same height and drops to the smaller filtered height. Then the 200 Hz row appears, and its copy keeps the same height.',
     zh: '先出现 50 Hz 的波形，旁边再出现一份同样高的副本，然后副本降到滤波后更小的高度。随后出现 200 Hz 这一行，它的副本保持同样高。',
   }, {
-    en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel ends with a run of one; the speech panel reaches three.',
-    zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后只有一段，说话那块凑够三段。',
+    en: 'Both panels show three measured slices under a dotted room-noise line. A dashed threshold line appears. A highlight scans the one-click panel first: the loud slice turns blue with a bracket of 20 milliseconds, then the next quiet slice turns faint and the bracket clears. Then the same scan runs on the speech panel, where the bracket stays and grows to 20, 40, then 60 milliseconds. The one-click panel has a current run of zero; its longest run was one 20 millisecond slice. The speech panel reaches three in a row.',
+    zh: '两块面板各画出三个测量的小段，还有一条点线表示房间噪声。随后出现一条虚线门槛。高亮先扫过按键声那块：较响的小段变蓝，上面出现 20 毫秒的括号；下一个安静小段变淡，括号也就消失。然后同样的扫描在说话那块进行，括号一路留着，从 20 长到 40、再到 60 毫秒。按键声那块最后的当前连续段是 0，最长只连过 1 个 20 毫秒小段；说话那块凑够三段。',
   }, {
     en: 'The quiet wave appears before processing, then the same wave 2.24 times taller after 7 decibels of gain.',
     zh: '先出现处理前较轻的波形，增加 7 分贝增益后，同一波形变成约 2.24 倍高。',
@@ -476,7 +476,7 @@
         <text x={(x0 + x1) / 2} y={panel.labelY} text-anchor="middle" class="cut">{run * VOXT_VAD_FRAME_MS} ms</text>
         {/if}
         {#if phase >= 8}
-        <text in:fade={{ duration: 250 }} x={panel.x + panel.width / 2} y={panel.verdictY} text-anchor="middle" class={pi === 0 ? 'detail' : 'cut'}>{pi === 0 ? t(`1 × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · NOT YET`, `1 × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · 还不够`) : t(`${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · SPEECH`, `${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · 说话段`)}</text>
+        <text in:fade={{ duration: 250 }} x={panel.x + panel.width / 2} y={panel.verdictY} text-anchor="middle" class={pi === 0 ? 'detail' : 'cut'}>{pi === 0 ? t(`longest run 1 × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · NOT YET`, `最长连续 1 × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_FRAME_MS} ms < ${VOXT_VAD_ONSET_MS} ms · 还不够`) : t(`${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · SPEECH`, `${VOXT_VAD_ONSET_FRAMES} × ${VOXT_VAD_FRAME_MS} = ${VOXT_VAD_ONSET_MS} ms · 说话段`)}</text>
         {/if}
         </g>
       {/each}
