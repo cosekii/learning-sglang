@@ -108,9 +108,9 @@ Public baseline: <code>sglang-omni@<wbr>14014b833299c6158a5d<wbr>aa88e1e0740cf7e
 
 ### On the stage
 
-- The picture builds in order: the setup (A starts first, B later; A's result arrives late), late A's box, the same-session check answered `A ≠ B` (no), the block with A's own route, then B's result, the same check answered `B = B` (yes) and the write into B.
+- The picture builds in order: the setup (A starts first, B later; A's result arrives late), late A's box, the same-session check showing only its question, the answer `A ≠ B` landing on it (no) and the block with A's own route, then B's result, the same check unanswered, the answer `B = B` landing (yes) and the write into B.
 - Time order: A starts first, B starts later; A is tidying text, and its result arrives late.
-- Amber marks the accepted result: session B's boxes, `B = B` and the write into B. Blue only highlights the box that appears in the current phase.
+- Amber marks the accepted result: session B's boxes turn amber when its check answers, together with `B = B` and the write into B. Blue only highlights the box that appears in the current phase.
 - First row: `A ≠ B`, so A does not write into B. A appears in its own result window and its saved results.
 - Second row: `B = B`, so B writes into its own result.
 - Both rows show B's result on the right. You can choose the result window. Text also stays there if insertion where you type fails.
@@ -166,9 +166,9 @@ Public baseline: <code>sglang-omni@<wbr>48ee40b2563492de95ef<wbr>c952a0c7470db08
 
 ### On the stage
 
-- The picture builds in order: you press cancel, A is marked cancelled, then each possible late result arrives in turn — the recognized words, then the cleaned words — meets the cancelled check and is not delivered; the screen shows nothing, and the saved record writes `cancelled` with an empty result.
+- The picture builds in order: you press cancel, A is marked cancelled, then each possible late result arrives in turn — the recognized words, then the cleaned words — its card travels on, the cancelled mark lands on its path, and it is not delivered; the screen shows nothing, and the saved record writes `cancelled` with an empty result.
 - You cancel A: this step covers cancellation only during recognition or clean-up.
-- The two late results are alternatives, not two events in one run: the stage says only one of the two arrives late, and the cases appear one at a time — a late recognition result, then a late clean-up result. Each meets its own check — two separate checks, not one shared one.
+- The two late results are alternatives, not two events in one run: the stage says only one of the two arrives late, and the cases play in turn and then stay side by side for comparison — a late recognition result, then a late clean-up result. Each meets its own check — two separate checks, not one shared one.
 - The red box marks A cancelled before any late result arrives; every late result checks this flag first.
 - Not delivered means no insertion and nothing in the result window; the late result is still checked, and the cancellation is still recorded.
 - On the right, no late A result appears where you type or in the result window.

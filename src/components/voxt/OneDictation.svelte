@@ -30,11 +30,11 @@
     en: 'One key press starts session A, and the blue A tag walks the six stops in order: key press, helper, sound to words, tidy words, you see text, save text. Each stop, with its name and product, appears as the tag arrives and stays; no stop gets a new tag.',
     zh: '按一下键启动 session A，蓝色的 A 标签按顺序走过六站：按键、helper、声音变文字、整理文字、看到文字、保存文字。标签走到哪一站，哪一站才带着名字和产物出现并留下；没有一站换新标签。',
   }, {
-    en: 'A starts first and B later. Late A arrives, the check asks “same session?” — A ≠ B, no — and A is kept out of B, going to A’s own result window and saved results; B’s own result — B = B, yes — is written into B.',
-    zh: 'A 先开始，B 后开始。晚到的 A 到达后，检查问「同一个 session 吗？」——A ≠ B，不是——A 被挡在 B 外，回到 A 自己的结果小窗和保存记录；B 自己的结果——B = B，是——写进 B。',
+    en: 'A starts first and B later. Late A arrives at the same-session check, which first shows only its question; the answer A ≠ B then lands on it, and A is kept out of B, going to A’s own result window and saved results; B’s own result meets the same unanswered check, the answer B = B lands, and B is written into B.',
+    zh: 'A 先开始，B 后开始。晚到的 A 到达「同一个 session 吗？」的检查，检查先只有问题；随后答案 A ≠ B 落在它上面，A 被挡在 B 外，回到 A 自己的结果小窗和保存记录；B 自己的结果遇到同一条还没答案的检查，答案 B = B 落下，B 写进 B。',
   }, {
-    en: 'You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases appear one at a time; each meets the cancelled check and is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
-    zh: '你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形一个一个上演；各自遇到取消检查，都不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
+    en: 'You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
+    zh: '你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
   }];
   const route = [
     { name: 'YOU PRESS', nameZh: '你按一下', detail: 'one key', detailZh: '一个键' },
@@ -68,11 +68,13 @@
 
   // All four steps build as a process: Step 1 adds dictation → tag → results
   // for A then B, then A ≠ B; Step 2 walks one A tag through the six stops;
-  // Step 3 plays late A through the same-session check, then B through B = B;
-  // Step 4 plays cancel → cancelled state → two separate late-result checks
-  // → nothing on screen → record.
+  // Step 3 plays late A into an unanswered same-session check, the verdict
+  // lands on it (A ≠ B, bounced), then B's result meets the same check and
+  // its verdict (B = B, written) turns B's boxes green; Step 4 plays cancel →
+  // cancelled state → each late result arrives and travels, then the
+  // cancelled mark lands on its path → nothing on screen → record.
   const ANIMATED = [true, true, true, true];
-  const PHASE_COUNTS = [7, 6, 8, 6];
+  const PHASE_COUNTS = [7, 6, 8, 8];
   // Phone LoopProgress spot per step, kept clear of each step's titles.
   const LP_PHONE: [number, number][] = [[227, 14], [220, 46], [220, 46], [230, 52]];
   const PHASE_MS = 900;
@@ -239,8 +241,8 @@
             {@const y = 100 + i * 125}
             {#if phase >= base}
               <g in:fade={{ duration: 250 }}>
-                <rect x="20" {y} width="180" height="88" rx="12" fill={row.ok ? 'var(--gen-soft)' : phase === base ? 'var(--accent-soft)' : 'var(--bg)'} stroke={row.ok ? 'var(--gen)' : phase === base ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === base ? 2.5 : 1} />
-                <text x="110" y={y + 28} text-anchor="middle" class={row.ok ? 'session ok' : 'label'}>session {row.id}</text>
+                <rect x="20" {y} width="180" height="88" rx="12" fill={row.ok && phase >= base + 2 ? 'var(--gen-soft)' : phase === base ? 'var(--accent-soft)' : 'var(--bg)'} stroke={row.ok && phase >= base + 2 ? 'var(--gen)' : phase === base ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === base ? 2.5 : 1} />
+                <text x="110" y={y + 28} text-anchor="middle" class={row.ok && phase >= base + 2 ? 'session ok' : 'label'}>session {row.id}</text>
                 <text x="110" y={y + 52} text-anchor="middle" class="route-detail">{row.ok ? t('current result', '当前结果') : t('late result', '晚到的结果')}</text>
               </g>
             {/if}
@@ -249,11 +251,11 @@
                 <line x1="200" y1={y + 44} x2="245" y2={y + 44} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
                 <rect x="255" {y} width="210" height="88" rx="12" fill={phase === base + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === base + 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === base + 1 ? 2.5 : 1} />
                 <text x="360" y={y + 23} text-anchor="middle" class="route-name">{t('SAME SESSION?', '同一个 session 吗？')}</text>
-                <text x="360" y={y + 50} text-anchor="middle" class={row.ok ? 'check yes' : 'check no'}>{row.id} {row.ok ? '=' : '≠'} B</text>
               </g>
             {/if}
             {#if phase >= base + 2}
               <g in:fade={{ duration: 250 }}>
+                <text x="360" y={y + 50} text-anchor="middle" class={row.ok ? 'check yes' : 'check no'}>{row.id} {row.ok ? '=' : '≠'} B</text>
                 <text x="360" y={y + 73} text-anchor="middle" class={row.ok ? 'check yes' : 'check no'}>{row.ok ? t('write into B', '写进 B') : t('keep out of B', '不写进 B')}</text>
                 {#if row.ok}
                   <line x1="465" y1={y + 44} x2="515" y2={y + 44} stroke="var(--gen)" stroke-width="3" marker-end="url(#accept-arrow)" />
@@ -274,21 +276,21 @@
             {@const y = 105 + i * 245}
             {#if phase >= base}
               <g in:fade={{ duration: 250 }}>
-                <rect x="35" {y} width="230" height="46" rx="11" fill={row.ok ? 'var(--gen-soft)' : phase === base ? 'var(--accent-soft)' : 'var(--bg)'} stroke={row.ok ? 'var(--gen)' : phase === base ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === base ? 2.5 : 1} />
-                <text x="150" y={y + 18} text-anchor="middle" class={row.ok ? 'session ok' : 'label'}>session {row.id}</text>
+                <rect x="35" {y} width="230" height="46" rx="11" fill={row.ok && phase >= base + 2 ? 'var(--gen-soft)' : phase === base ? 'var(--accent-soft)' : 'var(--bg)'} stroke={row.ok && phase >= base + 2 ? 'var(--gen)' : phase === base ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === base ? 2.5 : 1} />
+                <text x="150" y={y + 18} text-anchor="middle" class={row.ok && phase >= base + 2 ? 'session ok' : 'label'}>session {row.id}</text>
                 <text x="150" y={y + 37} text-anchor="middle" class="route-detail">{row.ok ? t('current result', '当前结果') : phase >= base + 2 ? t('late → result window + saved results', '晚到 → 结果小窗 + 保存记录') : t('late result', '晚到的结果')}</text>
               </g>
             {/if}
             {#if phase >= base + 1}
               <g in:fade={{ duration: 250 }}>
-                <line x1="150" y1={y + 46} x2="150" y2={y + 58} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
+                <line x1="150" y1={y + 46} x2={150} y2={y + 58} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
                 <rect x="35" y={y + 62} width="230" height="64" rx="11" fill={phase === base + 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === base + 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === base + 1 ? 2.5 : 1} />
                 <text x="150" y={y + 84} text-anchor="middle" class="route-name">{t('SAME SESSION?', '同一个 session 吗？')}</text>
-                <text x="150" y={y + 101} text-anchor="middle" class={row.ok ? 'check yes' : 'check no'}>{row.id} {row.ok ? '=' : '≠'} B</text>
               </g>
             {/if}
             {#if phase >= base + 2}
               <g in:fade={{ duration: 250 }}>
+                <text x="150" y={y + 101} text-anchor="middle" class={row.ok ? 'check yes' : 'check no'}>{row.id} {row.ok ? '=' : '≠'} B</text>
                 <text x="150" y={y + 118} text-anchor="middle" class={row.ok ? 'check yes' : 'check no'}>{row.ok ? t('write into B', '写进 B') : t('keep out of B', '不写进 B')}</text>
                 {#if row.ok}
                   <line x1="150" y1={y + 126} x2="150" y2={y + 146} stroke="var(--gen)" stroke-width="3" marker-end="url(#accept-arrow)" />
@@ -341,32 +343,37 @@
           {/if}
           {#each cancelSources as source, i}
             {@const y = 186 + i * 66}
-            {#if phase >= 2 + i}
+            {@const arrive = 2 + i * 2}
+            {#if phase >= arrive}
               <g in:fade={{ duration: 250 }}>
-                <rect x="20" {y} width="190" height="54" rx="12" fill={phase === 2 + i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 + i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 + i ? 2.5 : 1} />
+                <rect x="20" {y} width="190" height="54" rx="12" fill={phase === arrive ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === arrive ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === arrive ? 2.5 : 1} />
                 <text x="115" y={y + 22} text-anchor="middle" class="route-name">{t(source.name, source.nameZh)}</text>
                 <text x="115" y={y + 41} text-anchor="middle" class="route-detail">{t(source.detail, source.detailZh)}</text>
-                <line x1="210" y1={y + 27} x2="244" y2={y + 27} stroke="var(--muted)" stroke-width="2" />
+                <line x1="210" y1={y + 27} x2="244" y2={y + 27} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
+              </g>
+            {/if}
+            {#if phase >= arrive + 1}
+              <g in:fade={{ duration: 250 }}>
                 <path d="M248 {y + 19} l14 14 M262 {y + 19} l-14 14" stroke="var(--eos)" stroke-width="3" />
                 <text x="272" y={y + 31} class="route-detail" fill="var(--eos)">{t('cancelled', '已取消')}</text>
               </g>
             {/if}
           {/each}
-          {#if phase >= 4}
+          {#if phase >= 6}
             <g in:fade={{ duration: 250 }}>
               <line x1="326" y1="213" x2="348" y2="226" stroke="var(--muted)" stroke-width="2" />
               <line x1="326" y1="279" x2="348" y2="266" stroke="var(--muted)" stroke-width="2" />
-              <rect x="350" y="204" width="200" height="88" rx="12" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2.5 : 1} />
+              <rect x="350" y="204" width="200" height="88" rx="12" fill={phase === 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 6 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 6 ? 2.5 : 1} />
               <text x="450" y="228" text-anchor="middle" class="route-name">{t('YOU SEE TEXT', '看到文字')}</text>
               <text x="450" y="250" text-anchor="middle" class="route-detail">{t('typing spot or result window', '打字位置或结果小窗')}</text>
               <text x="450" y="274" text-anchor="middle" class="check no">{t('× no late A result', '× 没有晚到的 A 结果')}</text>
             </g>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 7}
             <g in:fade={{ duration: 250 }}>
               <path d="M450 129 H585 V329 H574" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <text x="517" y="121" text-anchor="middle" class="route-detail">{t('save cancellation', '保存取消状态')}</text>
-              <rect x="350" y="306" width="220" height="46" rx="12" fill={phase === 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2.5 : 1} />
+              <rect x="350" y="306" width="220" height="46" rx="12" fill={phase === 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 7 ? 2.5 : 1} />
               <text x="460" y="325" text-anchor="middle" class="route-name">{t('SAVED RECORD', '保存记录')}</text>
               <text x="460" y="342" text-anchor="middle" class="route-detail">{t('A · cancelled · result: empty', 'A · 已取消 · 结果文字：空')}</text>
             </g>
@@ -394,30 +401,35 @@
           {/if}
           {#each cancelSources as source, i}
             {@const y = 206 + i * 90}
-            {#if phase >= 2 + i}
+            {@const arrive = 2 + i * 2}
+            {#if phase >= arrive}
               <g in:fade={{ duration: 250 }}>
-                <rect x="60" {y} width="180" height="54" rx="12" fill={phase === 2 + i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 + i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 + i ? 2.5 : 1} />
+                <rect x="60" {y} width="180" height="54" rx="12" fill={phase === arrive ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === arrive ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === arrive ? 2.5 : 1} />
                 <text x="150" y={y + 22} text-anchor="middle" class="route-name">{t(source.name, source.nameZh)}</text>
                 <text x="150" y={y + 41} text-anchor="middle" class="route-detail">{t(source.detail, source.detailZh)}</text>
-                <line x1="150" y1={y + 54} x2="150" y2={y + 68} stroke="var(--muted)" stroke-width="2" />
+                <line x1="150" y1={y + 54} x2={150} y2={y + 68} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
+              </g>
+            {/if}
+            {#if phase >= arrive + 1}
+              <g in:fade={{ duration: 250 }}>
                 <path d="M143 {y + 72} l14 14 M157 {y + 72} l-14 14" stroke="var(--eos)" stroke-width="3" />
                 <text x="170" y={y + 82} class="route-detail" fill="var(--eos)">{t('cancelled', '已取消')}</text>
               </g>
             {/if}
           {/each}
-          {#if phase >= 4}
+          {#if phase >= 6}
             <g in:fade={{ duration: 250 }}>
               <line x1="150" y1="388" x2="150" y2="400" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
-              <rect x="60" y="404" width="180" height="80" rx="12" fill={phase === 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 ? 2.5 : 1} />
+              <rect x="60" y="404" width="180" height="80" rx="12" fill={phase === 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 6 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 6 ? 2.5 : 1} />
               <text x="150" y="428" text-anchor="middle" class="route-name">{t('YOU SEE TEXT', '看到文字')}</text>
               <text x="150" y="448" text-anchor="middle" class="route-detail">{t('typing spot or window', '打字位置或小窗')}</text>
               <text x="150" y="472" text-anchor="middle" class="check no">{t('× no late result', '× 没有晚到的结果')}</text>
             </g>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 7}
             <g in:fade={{ duration: 250 }}>
               <text x="150" y="510" text-anchor="middle" class="route-detail">{t('A ends → saved record', 'A 结束 → 保存记录')}</text>
-              <rect x="60" y="524" width="180" height="72" rx="12" fill={phase === 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2.5 : 1} />
+              <rect x="60" y="524" width="180" height="72" rx="12" fill={phase === 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 7 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 7 ? 2.5 : 1} />
               <text x="150" y="546" text-anchor="middle" class="route-name">{t('SAVED RECORD', '保存记录')}</text>
               <text x="150" y="566" text-anchor="middle" class="route-detail">{t('A: cancelled', 'A：已取消')}</text>
               <text x="150" y="584" text-anchor="middle" class="route-detail">{t('result: empty', '结果文字：空')}</text>
