@@ -1,0 +1,191 @@
+{
+  "rows": [
+    {
+      "name": "meeting-speaker-labels-en-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-desktop-previous-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-390-direct-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 12.348
+    },
+    {
+      "name": "meeting-speaker-labels-en-desktop-direct-s4",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-desktop-direct-s4",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-desktop-previous-s4",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-390-direct-s4",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 12.348
+    },
+    {
+      "name": "meeting-speaker-labels-en-desktop-direct-s5",
+      "phase1": "1",
+      "phase2": "4",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-desktop-direct-s5",
+      "phase1": "1",
+      "phase2": "4",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-desktop-previous-s5",
+      "phase1": "1",
+      "phase2": "4",
+      "minFont": 10.851
+    },
+    {
+      "name": "meeting-speaker-labels-zh-390-direct-s5",
+      "phase1": "1",
+      "phase2": "4",
+      "minFont": 12.348
+    },
+    {
+      "name": "logs-tests-and-evaluation-en-desktop-direct-s1",
+      "phase1": "2",
+      "phase2": "5",
+      "minFont": 12.071
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-direct-s1",
+      "phase1": "2",
+      "phase2": "5",
+      "minFont": 12.928
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-390-direct-s1",
+      "phase1": "2",
+      "phase2": "5",
+      "minFont": 12.936
+    },
+    {
+      "name": "logs-tests-and-evaluation-en-desktop-direct-s2",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 12.333
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-direct-s2",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 13.21
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-previous-s2",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 13.21
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-390-direct-s2",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 12.348
+    },
+    {
+      "name": "logs-tests-and-evaluation-en-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 12.071
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 12.928
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-previous-s3",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 12.928
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-390-direct-s3",
+      "phase1": "2",
+      "phase2": "4",
+      "minFont": 12.936
+    },
+    {
+      "name": "logs-tests-and-evaluation-en-desktop-direct-s4",
+      "phase1": "1",
+      "phase2": "5",
+      "minFont": 13.194
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-direct-s4",
+      "phase1": "1",
+      "phase2": "5",
+      "minFont": 14.131
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-previous-s4",
+      "phase1": "1",
+      "phase2": "5",
+      "minFont": 14.131
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-390-direct-s4",
+      "phase1": "1",
+      "phase2": "5",
+      "minFont": 12.936
+    },
+    {
+      "name": "logs-tests-and-evaluation-en-desktop-direct-s5",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 11.347
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-direct-s5",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 12.153
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-desktop-previous-s5",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 12.153
+    },
+    {
+      "name": "logs-tests-and-evaluation-zh-390-direct-s5",
+      "phase1": "3",
+      "phase2": "5",
+      "minFont": 12.348
+    }
+  ],
+  "failures": []
+}

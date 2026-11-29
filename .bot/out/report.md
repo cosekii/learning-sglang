@@ -4193,3 +4193,22 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分卡**（自评，文本冷读）：Step 5 机制 R6 自评 2/2（每相形成机制对象：错名拒绝链与对值通过链分别逐相成立、累加不回退、循环可重看）。R1 复述：「写错一个名字，启动直接停下并告诉你改哪个；写对的值要过名字、类型、工厂三关才生效。」易读 12/12（新词仅 factory，台上即注「搭建一个 stage 的函数」；`float` 不上台，台上说「0.78 还是 0.78」）。原十二项 24/24（自评：#3 的 0.78 回指第 1 步；#6 写对／写错同屏同布局；#7 末句接第 2 章原问题；#10 deep 逐条 pinned 行号）。Steps 1–4 仅 Step 4 caption 末句改动，既有内容分不动。冷读洞 0。
 - **环境**：探针与 mobile 走 scripts/lib/browser.mjs 自开自关（端口 9471）。
 - **遗留**：Omni-23 的关闭由协调固定复审决定，不提前核销。本书无 queued 修复的开放项：P1 为 Omni-24（03 session／multi-terminal／comm cleanup）、Omni-25（04 StreamQueue／state 序列化）、Omni-28（12 realtime 连接层）、Omni-51（13/9 replica2 warmup）、Omni-32（04 三类等待地图）；P2 每轮最多两个、排在新步之后。下一单元：Omni-24。收尾：dev server 4360 已停。
+## 2026-11-28 19:05 PST · lane d · Voxt 判决步第二轮（quality.md P1 判决步剩余：ch14 S3–S5 ＋ ch16 全章机制）
+
+- **单元**（协调上轮验收指定的下一单元：quality.md `0aea6ab` P1「全书/动画密度」的剩余两半——ch14 S3–S5 切块/carry/anchor 与 ch16 全章 0 机制；Voxt-03～10 与上轮 ch1/ch2 修复均 queued 不返工）：8 步返工，同一原则——被检查对象自身从「未判」迁移到「已判」，不再预置结果。教程提交 `4c59080`（ch14）、`27ff275`（ch16，rebase 过 k2 `fe60822`），均已推 origin/tutorials。本轮未用 P2 名额。
+- **改动**（最终画面文字除注明外不变，相位只做显隐、位移与变色，不重排）：
+  - ch14 Step 3（6→7 相）：请求 2 的括号先顶在 2:00–3:00（桌面 x460 w200），提前一秒重来的规则把起点拉回 1:59（x456 w204，CSS transition 位移），标签文字同步从 `2:00–3:00` 换成 `1:59–3:00`，重叠阴影与注释随后落。顺带修手机括号几何错误：原为 x105 w180（＝1:00 起点，与自带标签 1:59 矛盾），改与桌面同规则（195→192，w90→93）。
+  - ch14 Step 4（5→6 相）：交回的两行先全亮出现，下一相丢弃才落在重复行上——`[S02] sounds right` 变暗并长出 `· heard before`（手机 `· 听过`），不再随框预置变暗。
+  - ch14 Step 5（相数不变 5）：顶部答案框的 `[S01]` 标签在锚点相就地折成 `s2`（tspan 变绿、重复行变暗、框标题换成「锚点把编号折回」），绿色存稿框保持为最终结果。
+  - ch16 Step 1：三张证据卡出现的同时，各自色点落到 Ch. 15 问题条上（0→1→2→3 个 circle，「挂上路线」发生在对象上）。
+  - ch16 Step 2（5→6 相）：合计面板先落算式（桌面两行、手机一行），下一相 `= 515 份测试` 与「每份钉住一个行为」才落在同一面板上。
+  - ch16 Step 3（4→5 相）：词典打分先落 `有词典 7 / 10`，下一相 `没有 4 / 10 · 有词典多落上 +3 个` 落在它下面（+3 从 numbers 常量推导），桌面记分框加高 92→108。
+  - ch16 Step 4（4→6 相）：四张清单卡先以 `□` 未试出现，绿勾分两相落到卡上（卡边同时变绿），fake-helper 行与脚本行顺延。
+  - ch16 Step 5（5→6 相）：Authorization 行先完整落在中立框里，下一相删除线落在它上面、框变绿、规则文字出现。
+  - ch16 Step 6 未动：测试／样本／真机标签分相落到路线各站，站点对象本身在变，已符合「被检查对象变态」，报告中说明，不计返工。
+  - 双语 aria 八处、双语 deep 的 On the stage（ch14 三步、ch16 五步）同步为新相位顺序；motionFrames 同步补相。transcript 重生成入库：ch14 仅 Step 5 标题与标签翻转有 diff（修掉一处 Svelte 吞空格 `sounds right· heard before`），ch16 为打分行拆分、四个 ✓、删除线相位。
+- **门**（dev server 自起在 4341；4321 是他线服务未动，收尾已 `astro dev stop`。base 传法备忘：transcript／mobile 读 `process.argv[2]` 位置参数，zh-check 读 `BASE` 环境变量）：rebase 后全量 `npm run build` 72 页 rc=0；`BOOK=voxt ONLY=14/16` transcript 静默（无 CLIPPED／OVERLAP／RULE）；readability 14／16 全 6 步 0 机械问题；`BOOK=voxt node scripts/deep-check.mjs 14 16` 全 ok（节数＝步数，双语）；`BOOK=voxt ONLY=14,16 BASE=… zh-check` all clear；mobile 英＋`LANG=zh` 中 360/390/430 两章均 no layout breaks；中文逐步字号门 `STEP=3/4/5`（ch14）、`STEP=1/2/3/4/5`（ch16）全过；`git diff --check` 干净。
+- **机制矩阵**（`.bot/out/voxt-verdict2-audit.mjs`，report.json 与 8 张代表 PNG 随提交入库，其余 PNG 已剪；模型无图像输入，未肉眼读图，PNG 主人可直接看）：8 步 × {英桌面、中桌面、中 390 px} × direct ＋中桌面 × 前步 ArrowRight 入口（ch16 S1 无前步，跳过），各采早相与末相，共 **62 状态、0 失败**：counter 与 `data-animation-step/final-phase` 身份全对、相位推进到 final、无重叠、无 SVG 出界；桌面逐可见 SVG 文字实测最低 **10.851 CSS px**。机制断言全过——ch14 S3 早相 `2:00–3:00` 且无 `1:59–3:00`、末相翻转；S4 早相 `heard before`／`听过` 计数 0、末相 ≥1；S5 早相 `[S01] sounds right` 且无 `s2 sounds right`、末相翻转；ch16 S1 circle 1→3；S2 `= 515` 0→1；S3 早相无 `without`/`+3`、末相齐；S4 `✓` 0→4、`□` 4→0；S5 早相 `text-decoration` 无 line-through、规则文字计数 0，末相 strike=true。首轮 4 条失败为探针把「□ 应当减少」误判为未落地（land:false 修正），教程无返工。
+- **评分卡**（自评，文本冷读）：八步机制 R6 自评 2/2 ×8（括号位移、重复行变暗、标签就地折回、色点累积、算式得数、对照落位、逐卡打勾、删除线落下均为对象自身的状态迁移；累加不回退、循环可重看）。R1 复述：ch14 S3「读满两分钟就切，下一请求往前挪一秒」；S4「新请求带上旧标签，模型接着编号，重复的行被丢掉」；S5「模型换号时，听两遍的行把号钉回去」；ch16 S1「三种证据挂上这条路线」；S2「515 份测试一行一行加出来」；S3「有词典对 7 个，没有对 4 个」；S4「四个检查项逐个打勾」；S5「钥匙想进日记，被划掉」。易读 12/12 ×8（无新词；□/✓ 为通用符号）。原十二项自评不降级（#6 with/without 同屏同尺对照、S3 括号 before/after 同一坐标系）。quality.md 该 P1 的关闭与否由协调固定复审决定，不提前核销。
+- **环境**：探针与 mobile 走 scripts/lib/browser.mjs 自开自关。fence 内 `ps` 不可用（PPID 字段被重写），存活 headless Chrome 的 user-data-dir 均不在本 fence，按先例不动他线进程；本 fence 无对应存活 Chrome。
+- **遗留**：quality.md 剩余开放项——P1 薄章理由（ch1/2/5）、P1 numbers.ts 无 perf 常量、P2 五条（缝问题、ch9 Step 9 deep 章级内容、ch11 Step 4 文字状态机、ch10 计划来源行、ch12 Step 1 deep 虚线条只在开场）与上轮记录的 ch12 Step 7 footnote 9.782 px（备协调编号）。下一单元按 owner 规则为 P1 薄章理由（写明少讲了什么、为什么，或把 deep 独有机制提为舞台步），P2 每轮至多两个。收尾检查：4341 dev server 已 `astro dev stop`。
