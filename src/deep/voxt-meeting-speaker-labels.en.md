@@ -46,7 +46,7 @@ MTD reads the system track in pieces. Step 3 shows how big one piece is and what
 
 ### On the stage
 
-- A three-minute `system.wav` timeline (constructed). **Request 1** brackets 0:00–2:00; **request 2** brackets 1:59–3:00, and the one-second overlap 1:59–2:00 is shaded: a cut at the cap restarts 1 s early.
+- A three-minute `system.wav` timeline (constructed). **Request 1** brackets 0:00–2:00; **request 2**'s bracket first sits flush at 2:00–3:00, and the restart rule then pulls its start back to 1:59, shading the one-second overlap 1:59–2:00: a cut at the cap restarts 1 s early.
 - The shared instruction, shortened: "start each segment with a timestamp and a speaker label ([S01], [S02], …)".
 - Request 1's answer: `[S01] 00:05 · let's review the budget`, `[S02] 00:40 · sure, starting with March`, `[S02] 01:59 · sounds right`.
 - The stored form: S01 → `s1`, S02 → `s2` (the leading zero drops), and the reason for two minutes: a dictation waits at most one request, and the model's own split is 20 min.
@@ -84,7 +84,7 @@ The model numbers the voices it hears from S01 every request. Step 4 shows how t
 
 - **Request 2** (audio 1:59–3:00 + the instruction): it hears "sounds right" first, the voice request 1 called S02 — but every request numbers voices from S01.
 - **The carry** appears inside request 2: the last labeled lines — `[S01] let's review the budget`, `[S02] sure, starting with March`, `[S02] sounds right` — with the note "the same voices keep their labels".
-- Request 2's answer continues the numbers: `[S02] sounds right` (heard before) and `[S02] 02:30 · I'll send the file`.
+- Request 2's answer continues the numbers with both lines at full strength; the drop then lands on the repeated line — `[S02] sounds right` dims and is marked heard before — while `[S02] 02:30 · I'll send the file` is kept.
 - Three lines: the twice-heard line is dropped (request 1 already stored it), the new line stores as `s2 02:30 · I'll send the file`, and the carry is the last labeled lines, at most a 300-rune screen.
 
 ### Formula
@@ -112,7 +112,7 @@ The carry asks nicely; Step 5 shows the safety net for when the model renumbers 
 
 - Request 2's answer comes back **numbered from scratch**: `[S01] sounds right`, `[S01] 02:30 · I'll send the file` — the same voice request 1 called S02.
 - **The overlap check**: "sounds right" was heard twice — request 1 already stored it as `s2`; the words match: "sounds right" = "sounds right" (2 ≥ 2).
-- **The anchor**: this request's S01 = the earlier s2. Both lines fold back: `s2 sounds right` dropped as heard before, `s2 02:30 · I'll send the file` stored.
+- **The anchor**: this request's S01 = the earlier s2 — the answer's own tags fold from `[S01]` to `s2` on those lines, the repeated one dimming. The stored result: `s2 sounds right` dropped as heard before, `s2 02:30 · I'll send the file` stored.
 - Two lines: only a twice-heard line can anchor — a voice missing from the overlap keeps the model's number, so the carry (Step 4) does the main work; a one-word line anchors nothing.
 
 ### Formula
