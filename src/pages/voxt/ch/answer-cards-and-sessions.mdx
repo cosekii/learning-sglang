@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: answer-cards-and-sessions
+---
+import AnswerCardsSessions from '../../../components/voxt/AnswerCardsSessions.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-answer-cards-and-sessions');
+
+<AnswerCardsSessions client:load {...voxtNeighbors('answer-cards-and-sessions')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 opens one card. Opening the answer card shows the session's result — or why it failed — what it worked on, and a Rewrite conversation's turns (`Voxt/session_answer.go:23-27`). The buttons: copy shows its mark for 2 s (`session_answer.go:307-308`); insert pastes into the app the session started in, or a text field in the app in front, the card hiding while it pastes and coming back if that failed (`session_answer.go:310-313`); try again starts the card's session again, into another language (`session_answer.go:124-127`, `166-169`); a follow-up continues the card's conversation, a translation's too (`session_answer.go:50-53`, `243-246`); close cancels a follow-up or another language on its way (`session_answer.go:254-257`). A card rebuilt from the history is the history's only copy (`Voxt/session_restore.go:3-6`).
+
+Step 2 parks one card. With an answer card open, a new session that is not its follow-up sets the card aside: it waits underneath and comes back once no card shows and no session runs; only one waits, a newer one takes its place, and a Try clears it (`session_answer.go:275-288`, the `resurface` condition at `session_answer.go:289-292`). This arrived with #4013 (`Voxt/CHANGELOG.md:518`).
+
+Step 3 turns sessions on. Sessions are experimental and off by default; with the switch off there is one session and everything behaves as before (`Voxt/session_slots.go:3-11`, `Voxt/CHANGELOG.md:54`). With them on, a Rewrite shortcut press starts a new session once the current one has been used, and the last one keeps its card (`session_slots.go:146-152`, `CHANGELOG.md:14`); Rewrite, Translate and Transcribe run in the current session, each keeping its own answer card, waiting card and conversation (`session_slots.go:3-11`). The card's session row has one chip per session — the only one too — the current one standing out with "×", "+" adding a session, a click switching and a double click renaming (`Voxt/overlay_session_row.go:3-8`, `session_slots.go:213-219`). The recording pill shows the session's number with two or more (`session_slots.go:239-243`, `CHANGELOG.md:15`), and the menu bar lists the sessions (`session_slots.go:246-256`).
+
+Step 4 switches. Option+Tab is the default next-session shortcut, cycling through the list, rebindable (`Voxt/internal/settings/features.go:216`, `Voxt/docs/settings.md:209`, `CHANGELOG.md:54`). A switch parks the current session's cards and restores the chosen one's, and a session without a card shows the empty card (`session_slots.go:59-66`). While a session records or works, a switch does nothing; an insert in pasting holds it too (`session_slots.go:59-60`, `68-69`). Only a streaming answer keeps going meanwhile: it finishes in the background in its own session, and its card waits there (`session_slots.go:60-62`, `78-83`, `Voxt/session_background.go`). Deleting the current session removes it with its cards and lands on the neighbour; deleting the only one makes a new empty session, and its streaming answer is cancelled (`session_slots.go:178-186`, `205`).
+
+Step 5 titles. A session is titled after its first instruction — said, typed, or the selected text — and the head shows at once (`session_slots.go:292-297`); the current chip shows at most 18 columns, the others 8, a wide (CJK) character taking two (`session_slots.go:265-283`). Rewrite's language model is then asked for a title of at most five words, in the message's language; the request runs outside the session with the instruction's first 1,000 runes and a 15 s timeout, and a failure, a timeout or no model leaves the head (`Voxt/session_title.go:3-9`, `21-25`, `41-42`, `45`). A double click renames: the field starts empty, at most 40 characters, and an empty name brings the automatic title back (`session_title.go:89-90`, `105-113`; `overlay_session_row.go:71-78`); a name you gave is never replaced (`session_slots.go:30-33`).
+
+Step 6 restarts. With Keep a history on, the sessions — order, titles, names, the current one, and which conversation each card holds — are saved in the store's "sessions" document, and the cards are rebuilt from the history, which stays the only copy (`Voxt/session_keep.go:3-8`, `22-37`, `39-42`). No card comes on screen by itself at start, and an answer still being written is not resumed (`session_keep.go:8`, `120-123`). With history off, or sessions off, nothing is written and the document is deleted at once, so those sessions end when Voxt quits (`session_keep.go:3-8`, `39-42`); Settings says so (`CHANGELOG.md:54`, `66`). Clear history ends the other sessions; the current one stays, untitled (`session_keep.go:186-190`).
+
+Constructed parts: the Mail and Slack apps, "Reply to Ann", "Tuesday reply" and the dictation detour are invented examples. No app or language model was run.
+
+Source revision: `sglang-omni origin/main@ff251f7397d276345ba9ce2f497efd521a62d0ba` (fetch refused in the sandbox; this is the local checkout's current `origin/main`). The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步打开一张卡。打开答案卡时显示这个会话的结果——或失败原因——它加工过的文字，以及一段改写对话的轮次（`Voxt/session_answer.go:23-27`）。按钮：复制的勾亮 2 秒（`session_answer.go:307-308`）；插入把文字粘贴进会话开始的 app，或此刻前台 app 的文本框，粘贴时卡片先藏起来，失败再回来（`session_answer.go:310-313`）；再问一次用同样的文字重开这个会话，可以换成另一种语言（`session_answer.go:124-127`，`166-169`）；追问接着这张卡的对话继续，翻译的卡也一样（`session_answer.go:50-53`，`243-246`）；关闭会顺带取消追问或换语言的请求（`session_answer.go:254-257`）。从历史重建的卡片，历史是唯一的一份（`Voxt/session_restore.go:3-6`）。
+
+第 2 步收起一张卡。答案卡开着时，一个不是追问的新会话会把卡片先收起来：它在下面等着，等屏幕上没有卡片、也没有会话在跑时自己回来；只留一张，更新的顶掉它，试一试会清掉它（`session_answer.go:275-288`，`resurface` 的条件在 `session_answer.go:289-292`）。这个行为来自 #4013（`Voxt/CHANGELOG.md:518`）。
+
+第 3 步打开会话。会话是实验功能，默认关闭；开关关着时只有一个会话，一切和原来一样（`Voxt/session_slots.go:3-11`，`Voxt/CHANGELOG.md:54`）。打开后，当前会话用过之后，每次按改写快捷键都开一个新会话，上一个留着它的卡（`session_slots.go:146-152`，`CHANGELOG.md:14`）；改写、翻译和转录都在当前会话里跑，每个会话留自己的答案卡、等待的卡和对话（`session_slots.go:3-11`）。卡片上的会话行每个会话一个标签——只有一个会话时也有——当前的高亮并带「×」，「+」新建，点击切换，双击改名（`Voxt/overlay_session_row.go:3-8`，`session_slots.go:213-219`）。有两个以上会话时录音条显示会话序号（`session_slots.go:239-243`，`CHANGELOG.md:15`），菜单栏列出所有会话（`session_slots.go:246-256`）。
+
+第 4 步切换。Option+Tab 是默认的下一个会话快捷键，按列表顺序轮换，可以改绑（`Voxt/internal/settings/features.go:216`，`Voxt/docs/settings.md:209`，`CHANGELOG.md:54`）。切换会把当前会话的卡片收起，把选中会话的卡片原样取回；没有卡的会话显示一张空卡（`session_slots.go:59-66`）。会话在录音或工作时切换无效；正在粘贴插入时也不行（`session_slots.go:59-60`，`68-69`）。只有还在流式写入的回答能继续：它转去后台，在自己的会话里写完，卡片在那里等（`session_slots.go:60-62`，`78-83`，`Voxt/session_background.go`）。删除当前会话会连同它的卡一起删掉，落到相邻的会话；删掉唯一的一个会换成新的空会话，它正在写的回答被取消（`session_slots.go:178-186`，`205`）。
+
+第 5 步起标题。会话用它的第一条指令起标题——说的话、打的字，或选中的文字——开头立刻显示（`session_slots.go:292-297`）；当前标签最多显示 18 列，其他标签 8 列，一个汉字占两列（`session_slots.go:265-283`）。然后请改写的语言模型概括一个最多五个词的标题，用消息的语言；请求在会话之外跑，只带指令的前 1,000 个字符，15 秒超时，失败、超时或没有模型就留下开头（`Voxt/session_title.go:3-9`，`21-25`，`41-42`，`45`）。双击改名：输入框从空开始，最多 40 字，留空就回到自动标题（`session_title.go:89-90`，`105-113`；`overlay_session_row.go:71-78`）；你改的名字不会被替换（`session_slots.go:30-33`）。
+
+第 6 步重启。「保存历史」开着时，会话——顺序、标题、改的名字、当前是哪一个，以及每张卡属于哪段对话——存进数据库的 sessions 文档；卡片本身从历史里重建，历史仍是唯一的一份（`Voxt/session_keep.go:3-8`，`22-37`，`39-42`）。启动时没有卡片自己弹出，写了一半的回答不会续写（`session_keep.go:8`，`120-123`）。历史关着（或会话关着）时不写盘，已存的立刻删除，所以退出 Voxt 后会话结束（`session_keep.go:3-8`，`39-42`）；设置里会说明（`CHANGELOG.md:54`，`66`）。清除历史会结束其他会话；当前的留下，去掉标题（`session_keep.go:186-190`）。
+
+构造的部分：Mail 和 Slack 两个 app、「回复 Ann」、「Tuesday reply」和那次听写岔路都是编的例子。没有真的运行 app 或语言模型。
+
+本章源码版本：`sglang-omni origin/main@ff251f7397d276345ba9ce2f497efd521a62d0ba`（沙箱拒绝 fetch，这是本地 checkout 当前的 `origin/main`）。精确文件和行号见深入讲解。
+
+</details>

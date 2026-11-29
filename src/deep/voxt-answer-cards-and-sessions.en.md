@@ -1,0 +1,120 @@
+## Step 1 · One card per answer
+
+> **In one line:** Every Rewrite or Translate answer keeps a card of its own — the result or why it failed, what it worked on, the conversation's turns, and buttons to copy, insert, try again, follow up or close.
+
+### On the stage
+
+- The question from Ch. 18: a good Rewrite answer, then the next thing — where does the card go?
+- **The card**: a Rewrite in Mail, holding the result, the paragraph it worked on, and turn 1 (the instruction and its answer). A failed session's card shows why instead.
+- What it holds: result (or why) · input · turns.
+- **Its buttons**: copy (the ✓ shows 2 s) · insert (back into the app it started in) · try again (another language) · follow-up (on this conversation) · close.
+- The chapter map: a covered card waits (2) · sessions (3) · switching (4) · titles (5) · restart and the history switch (6).
+
+### In code
+
+`openAnswer` fills the card from an ended session's snapshot: its result (or why it failed), what it worked on, and a Rewrite conversation's turns (`Voxt/session_answer.go:23-27`; a failure carries its problem, `session_answer.go:38-40`). The copy button's mark lasts `copyMark = 2 * time.Second` (`session_answer.go:307-308`). `insertAnswer` pastes into the app the session started in — or a text field in the app now in front — the card hiding while it pastes and coming back if that did not work (`session_answer.go:310-313`). `retryAnswer` starts the card's session again with the text it worked on, into another language when one is chosen (`session_answer.go:124-127`), and `redoAnswer` keeps the answer in the card until the new one comes (`session_answer.go:166-169`). A follow-up continues the card's conversation; a translation's card turns into a Rewrite conversation's first turn (`session_answer.go:50-53`, `243-246`). `closeAnswer` cancels a follow-up, another language, or the backgrounded answer on its way (`session_answer.go:254-257`). A card can also be rebuilt from the history alone — the history is the only copy (`Voxt/session_restore.go:3-6`). Numbers on the stage: the 2 s copy mark, from `numbers.ts` (`VOXT_CARD_COPY_MARK_S`).
+
+### Next
+
+The card exists. Step 2 answers the opening question: a new task covers it — where does it go?
+
+## Step 2 · A covered card waits
+
+> **In one line:** A new session that is not the card's follow-up sets the card aside untouched; it comes back on its own once no card shows and no session runs — and only one card waits.
+
+### On the stage
+
+- **Card A**: a rewrite answer, not inserted yet. You start a dictation — a new session needs the screen.
+- Card A steps aside into a dashed box: **waits underneath**, untouched — result, input, turns, no button lost.
+- The dictation leaves no card → the way is clear → **card A comes back on its own**.
+- The rule: **only one waits** — a newer one takes its place; a Try in Settings clears it.
+- The question: one waiter covers a detour — but two conversations at once, one in Mail, one in Slack?
+
+### In code
+
+`setAside` runs when a new session that is not the card's follow-up starts: a card holding an answer — a Rewrite with turns, or a translation with text, no problem, not inserting — waits under the new session, and comes back when that session leaves no card (`Voxt/session_answer.go:275-288`, #4013). One waits: a newer one takes its place, and a Try clears it, as before. `resurface` brings the waiting card back once no card shows and no session runs — foreground or background (`session_answer.go:289-292`). This behaviour arrived in two steps: #4013 stopped a transcription from throwing the card away, and the streaming case keeps writing in the background (`Voxt/CHANGELOG.md:518`, `335`). Numbers on the stage: none — this step is one rule and its limit.
+
+### Next
+
+One waiting card covers a detour. Step 3 opens the answer to two conversations at once: sessions.
+
+## Step 3 · Sessions: a row of chips
+
+> **In one line:** Sessions are experimental and off by default; with them on, every Rewrite shortcut starts a new session, and each session keeps its own card, waiting card and conversation.
+
+### On the stage
+
+- **The switch**: Settings → Experimental → Sessions (experimental), off by default → one session, everything as before (Ch. 17).
+- **On**: each Rewrite shortcut press starts a new session once this one was used; the last one keeps its card.
+- **The session row** on the card: one chip per session — `1 Reply to Ann ✕` current, `2 New session`, `+` at the end; click to switch, ✕ deletes, + adds.
+- **What runs where**: Rewrite · Translate · Transcribe run in the current session; each keeps its own card, waiting card and conversation.
+- The recording pill says "Session 2" with two or more; the menu bar lists every session, the current one checked.
+
+### In code
+
+Sessions are the multi-session prototype (#4005), off by default; with the switch off there is one session and everything behaves as before (`Voxt/session_slots.go:3-11`, `Voxt/CHANGELOG.md:54`). `freshSession` gives a new Rewrite conversation a session of its own when the current one has been used — titled after its own instruction, the last one keeping its card (`session_slots.go:146-152`; also `CHANGELOG.md:14`, #4799). A `parkedSlot` is a session: an id that never changes — its number on the card is its place in the list — its title, the name you gave it, and its cards while another session is current (`session_slots.go:30-44`). `sessionChips` draws one chip per session, the only one too; the current one stands out with the delete button, "+" adds a session, a click switches, a double click renames (`session_slots.go:213-219`, `Voxt/overlay_session_row.go:3-8`, `91-98`). `sessionNumber` puts the session's number on the recording pill with two or more (`session_slots.go:239-243`, `CHANGELOG.md:15`), and `sessionsMenu` lists them in the menu bar (`session_slots.go:246-256`). Numbers on the stage: none — this step names the parts.
+
+### Next
+
+Three features, one row of chips. Step 4 plays a switch: what parks, what restores, and what refuses to move.
+
+## Step 4 · Switching sessions
+
+> **In one line:** Option+Tab (or a chip, or the menu bar) parks the current session's cards and restores the chosen one's — never while recording, recognizing or pasting; a streaming answer finishes in the background in its own session.
+
+### On the stage
+
+- **The ways to switch**: Option+Tab — the default, cycles, rebindable · click a chip · the menu bar.
+- **The switch**: session 1's card and waiting card park, untouched; session 2's own cards come back, unchanged. One current session at a time.
+- **A session without a card** shows the empty card: the next Rewrite, Translate or Transcribe runs here.
+- **No switch while**: recording · recognizing · a paste inserting.
+- **An answer still streaming** switches anyway → it finishes in the background, in its own session; its card waits there for you.
+- **✕ deletes the current session**, with its cards → the neighbour; deleting the only one makes a new empty one; its streaming answer is cancelled.
+
+### In code
+
+Option+Tab is the default next-session shortcut — a tap, cycling through the list, rebindable in Settings (`Voxt/internal/settings/features.go:216`, `Voxt/docs/settings.md:209`, `Voxt/CHANGELOG.md:54`). `switchSlot` parks the current session's cards — the answer card and the one waiting under it — and restores the chosen session's, and a session without a card shows the empty card so the session row stays in reach (`Voxt/session_slots.go:59-66`). While a session records or works it does nothing; an insert pasting holds the switch too, because its callback must find its card in place (`session_slots.go:59-60`, `68-69`). Only a streaming answer can keep going meanwhile: it finishes in the background in its own session (wall 116), its card waiting there until the session comes back (`session_slots.go:60-62`, `78-83`, `Voxt/session_background.go`). `deleteSession` removes a session with its cards; the current one leaves for its neighbour, the last one for a new empty session, and an answer of its own still streaming is cancelled (`session_slots.go:178-186`, `205`). A switch the user makes counts in Settings' use counts (`session_slots.go:124-133`). Numbers on the stage: none — this step is the switch's rules.
+
+### Next
+
+The switch restores each session's card. Step 5 shows how a session gets the title on its chip.
+
+## Step 5 · A session gets a title
+
+> **In one line:** A session is titled after its first instruction — the head shows at once, then Rewrite's language model sums it up in a few words; a name you give it yourself is never replaced.
+
+### On the stage
+
+- **The first instruction, at once**: `reply to Ann about Tuesday…` — its head is the title. The current chip shows at most 18 columns, the others 8; a Chinese character takes two.
+- **Rewrite's model sums it up**: at most five words, in the message's language → "Tuesday reply" replaces the head; later instructions never change it.
+- **The ask, bounded**: runs outside the session · only the instruction goes out, its first 1,000 characters · 15 s at most · a failure or no model leaves the head.
+- **Double-click to rename**: the field starts empty, the automatic title its placeholder · at most 40 characters · an empty Return brings the automatic title back.
+- A name you gave is never replaced by the automatic title; a session without a title shows "New session".
+
+### In code
+
+`titleSession` names the session an ended session ran in after its first instruction — what you said or typed, else the text you selected; the head shows at once, one line, cut to 18 columns, a wide (CJK) character taking two (`Voxt/session_slots.go:292-297`, `265-283`). Beside that, `askSessionTitle` asks the language model Rewrite uses for a title of at most five words, in the language of the message — the message is not for it: not to answer, follow or summarise, only to name (`Voxt/session_title.go:3-9`, `27`). The request runs after the session's own ended and outside it: it never waits on or joins the session's conversation, and only the instruction goes out, cut to the first 1,000 runes, with a 15 s timeout (`session_title.go:21-25`, `41-42`, `45`). A failure, a timeout or no model leaves the head as the title (`session_title.go:8-9`), and only that instruction's own answer may replace it (`session_title.go:73-79`). A double click renames: the field starts empty over the automatic title as its placeholder, at most 40 characters, and an empty Return brings the automatic title back (`session_title.go:89-90`, `105-113`; `overlay_session_row.go:71-78`). A name the user gave shows instead of the title, and nothing replaces it (`session_slots.go:30-33`). Numbers on the stage: 18 and 8 columns, 1,000 characters, 15 s, 40 characters — all from `numbers.ts`.
+
+### Next
+
+Sessions and their titles are in place. Step 6 asks what survives a restart — and what the history switch has to do with it.
+
+## Step 6 · Restart and the history switch
+
+> **In one line:** With Keep a history on, the session list and each card's conversation id are saved and the cards are rebuilt from the history; with it off, nothing is written and sessions end when Voxt quits.
+
+### On the stage
+
+- **Saved** (history on): the "sessions" document — the order of the sessions · titles and your names · which one is current · each card's conversation id.
+- **Rebuilt**: a card's text is not saved again — history stays the only copy; delete the entry and the card cannot come back.
+- **At start**: no card pops up — it waits in its session until you call it; a half-written answer is not resumed.
+- **History off** (or sessions off): nothing is written, saved sessions are deleted at once · sessions end when Voxt quits — Settings says so · Clear history ends the other sessions; the current one stays, untitled.
+- The closing question: cards and history live on this Mac — move to another Mac, what travels, what stays?
+
+### In code
+
+`sessionsKept` is the sessions switch and Privacy's Keep a history together (`Voxt/session_keep.go:39-42`). When they are on, `keepSessions` saves the list — order, titles, names, the current session, and which conversation each session's card and waiting card hold — in the store's "sessions" document (`session_keep.go:22-37`, `44-47`); the cards themselves are rebuilt from the history at start, which stays the only copy of their text (`session_keep.go:3-8`, `loadSessions` at `88-93`). With history off, or sessions off, nothing is written and the document is deleted at once, so those sessions end when Voxt quits (`session_keep.go:3-8`, `39-42`), and Settings says so (`Voxt/CHANGELOG.md:54`, `66`). `restoreSessions` puts the saved sessions back unless you are already at work; no card comes on screen by itself — it waits in its session until called — and an answer that was still being written is not resumed (`session_keep.go:8`, `120-123`). A session whose card is gone from the history loses its automatic title too (`session_keep.go:120-123`, `193-197`). `endSessions` is Clear history's part: the other sessions' cards are history too, so only the current session stays, untitled (`session_keep.go:186-190`). The menu bar's "Reopen card" is the same history, listed without sessions: the newest 5 conversations whose current answer was not inserted and is under 24 hours old (`Voxt/session_restore.go:21-24`, `101-105`). Numbers on the stage: none — this step draws the save/rebuild boundary.
+
+### Next
+
+The closing question belongs to Ch. 20: one file carries settings, history, meetings, dictionary and snippets to another Mac — and what stays behind, and why.

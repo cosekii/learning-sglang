@@ -26,7 +26,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'meetings', slug: 'logs-tests-and-evaluation', title: 'A magnifying glass for the book', hook: 'Mark code tests, sample evaluations and unchecked ground.', titleZh: '给整本书装上放大镜', hookZh: '标出代码测试、样本评测和未验证范围。', ready: true },
   { part: 'beyond', slug: 'rewrite-and-translate', title: 'There and back with selected text', hook: 'Read the selection, send one request, put the answer back.', titleZh: '选中文字的来回', hookZh: '读到选区、发出一个请求、把答案放回原处。', ready: true },
   { part: 'beyond', slug: 'snippets-and-triggers', title: 'Snippets and triggers', hook: 'Say a trigger, type the saved text.', titleZh: '片段与暗号', hookZh: '说一句暗号，打出存好的文字。', ready: true },
-  { part: 'beyond', slug: 'answer-cards-and-sessions', title: 'Answer cards and sessions', hook: 'Every result keeps a card; sessions keep the cards apart.', titleZh: '答案卡与会话', hookZh: '每个结果有一张卡，会话把卡分开。', ready: false },
+  { part: 'beyond', slug: 'answer-cards-and-sessions', title: 'Answer cards and sessions', hook: 'Every result keeps a card; sessions keep the cards apart.', titleZh: '答案卡与会话', hookZh: '每个结果有一张卡，会话把卡分开。', ready: true },
   { part: 'beyond', slug: 'library-to-another-mac', title: 'Take your library to another Mac', hook: 'One file carries settings, history, meetings, dictionary and snippets.', titleZh: '把资料库搬到另一台 Mac', hookZh: '一个文件带走设置、历史、会议、词典和片段。', ready: false },
 ];
 

@@ -1,0 +1,610 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    VOXT_CARD_COPY_MARK_S,
+    VOXT_SESSION_TITLE_MAX,
+    VOXT_SESSION_SHORT_MAX,
+    VOXT_SESSION_TITLE_INPUT,
+    VOXT_SESSION_TITLE_TIMEOUT_S,
+    VOXT_SESSION_NAME_MAX,
+  } from '../../voxt/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: 'Every answer keeps a card. It holds the result, what it worked on, and its buttons.',
+    captionZh: '每个答案都留一张卡。卡里有结果、加工过的文字和按钮。',
+  }, {
+    caption: 'A covered card waits underneath and comes back on its own. Only one card waits.',
+    captionZh: '被盖住的卡在下面等，路空了自己回来。只留一张。',
+  }, {
+    caption: 'Each session keeps its own card. Every Rewrite shortcut starts a new one; the old card stays.',
+    captionZh: '每个会话各留一张卡。每次按改写快捷键开新会话，旧卡留下。',
+  }, {
+    caption: 'Option+Tab switches sessions. A streaming answer finishes in the background, in its own session.',
+    captionZh: 'Option+Tab 切换会话。还在写的回答转去后台，在自己的会话里写完。',
+  }, {
+    caption: 'A session is titled after its first instruction. The model sums it up; your own name stays.',
+    captionZh: '会话用第一条指令起标题。模型会概括它；你改的名字一直在。',
+  }, {
+    caption: 'With history on, sessions survive a restart. With it off, they end when Voxt quits.',
+    captionZh: '历史开着，重启后会话还在。历史关着，退出 Voxt 时会话结束。',
+  }];
+  const ariaLabels = [{
+    en: 'The picture builds in order: a question strip recalls chapter 18, you rewrote and got a good answer, then started the next thing, so where does the card go. An answer card appears, a Rewrite in Mail, holding the result, the text it worked on, and the conversation turns. Its contents are labelled: the result or why it failed, what it worked on, the turns. A panel lists the five things its buttons do: copy with a two-second mark, insert back into the app it started in, try again in another language, follow up on this conversation, close. A chapter map lists the five steps to come, and the first question asks where a covered card goes.',
+    zh: '画面按顺序形成：一个问题条回顾第 18 章，你改写出一个好答案，然后去做下一件事，卡片去哪儿了。一张答案卡出现，是在 Mail 里的一次改写，装着结果、它加工的文字和对话轮次。卡里的内容被标出来：结果或失败原因、加工过的文字、轮次。一个面板列出按钮能做的五件事：复制并亮勾两秒、插回开始的 app、换个语言再问、就这段对话追问、关闭。一张本章地图列出后面五步，第一个问题问：被盖住的卡片去哪儿。',
+  }, {
+    en: 'The picture builds in order: card A, a rewrite answer, sits open; you start a dictation. Card A steps aside into a dashed grey box that waits underneath, untouched. The dictation ends leaving no card, and card A comes back on its own. A rule box says only one card waits: a newer one takes its place, and a Try clears it. A question strip asks how to keep two conversations at once, in Mail and in Slack.',
+    zh: '画面按顺序形成：卡片 A 是一个改写答案，开着；你开始一次听写。卡片 A 让到一边，进入一个虚线灰框，在下面等着，原样不动。听写结束没有留下卡片，卡片 A 自己回来。一条规则说只留一张等待的卡：新的顶掉旧的，试一试会清掉它。一个问题条问：怎样同时留住 Mail 和 Slack 里的两段对话。',
+  }, {
+    en: 'The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, every Rewrite shortcut starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: chips numbered one and two with titles, the current one highlighted with a delete mark, and a plus at the end. A strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. A recording pill reads Session 2, the menu bar lists the sessions, and a question asks what moves when you switch.',
+    zh: '画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，这个会话用过之后，每次按改写快捷键都开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话行：编号 1 和 2 的标签带着标题，当前的高亮并带删除叉，行尾一个加号。一条带子说改写、翻译、转录都在当前会话里跑，每个会话留自己的卡、等待的卡 和对话。录音条写着 Session 2，菜单栏列出所有会话，一个问题问：切换时什么跟着动。',
+  }, {
+    en: 'The picture builds in order: the ways to switch, Option+Tab by default, a click on a chip, or the menu bar. A diagram shows the current session parking its cards while the chosen session restores its own, unchanged. A note says a session without a card shows the empty card, where the next Rewrite, Translate or Transcribe will run. A strip lists when switching does nothing: recording, recognizing, a paste inserting. A strip says a streaming answer keeps going in the background in its own session, its card waiting there until you come back. A last strip says the delete mark removes the current session with its cards, the only one becomes a new empty one, and its streaming answer is cancelled.',
+    zh: '画面按顺序形成：切换的办法，默认 Option+Tab、点一个标签、或菜单栏。一张图显示当前会话收起它的卡，选中的会话原样取回自己的卡。一条说明说没有卡的会话显示一张空卡，下一次改写、翻译或转录就在这里跑。一条带子列出不切换的时刻：录音、识别、粘贴插入中。一条带子说还在写的回答转去后台，在自己的会话里写完，卡在那里等你回来。最后一条说删除叉删掉当前会话和它的卡，删唯一的一个会换成新的空会话，它正在写的回答被取消。',
+  }, {
+    en: 'The picture builds in order: a first instruction arrives, and its head becomes the chip title at once, eighteen columns on the current chip, eight on the others, a Chinese character taking two. Rewrite\'s language model is asked for a few words, at most five, in the message\'s language, and its answer replaces the head. The boundaries of that ask: it runs outside the session, only the instruction goes out, the first thousand characters, fifteen seconds at most, and a failure or no model leaves the head. A rename strip says a double click starts an empty field, at most forty characters, and an empty Return brings the automatic title back. A last line says a name you gave is never replaced, and an untitled session shows New session.',
+    zh: '画面按顺序形成：第一条指令到达，它的开头立刻成为标签标题，当前标签最多十八列，其他标签八列，一个汉字占两列。改写的语言模型被要求概括几个词，最多五个，用消息的语言，它的回答替换掉开头。这个请求的边界：在会话之外跑，只把指令发出去，取前一千个字符，最多十五秒，失败或没有模型就留下开头。一条改名带说双击标签出现一个空输入框，最多四十字，直接回车就回到自动标题。最后一行说你改的名字不会被替换，没有标题的会话显示「新会话」。',
+  }, {
+    en: 'The picture builds in order: a box lists what is saved with history on, the sessions document holding the order, the titles, your names, the current one, and each card\'s conversation id. A second box says the cards\' text is rebuilt from History, which stays the only copy. A strip says no card pops up at start, it waits in its session until called, and a half-written answer is not resumed. A strip says that with history off, or sessions off, nothing is written and saved sessions are deleted at once, sessions end when Voxt quits, Settings says so, and Clear history ends the other sessions. The closing question asks what travels to another Mac and what stays.',
+    zh: '画面按顺序形成：一个框列出历史开着时存下的东西，sessions 文档装着顺序、标题、你改的名字、当前是哪一个，以及每张卡属于哪段对话。第二个框说卡片的文字从历史里重建，历史仍是唯一的一份。一条带子说启动时没有卡片自己弹出，它在会话里等你叫它，写了一半的回答不会续写。一条带子说历史关着或会话关着时，什么都不写，已存的立刻删除，退出 Voxt 时会话结束，设置里会说明，清除历史会结束其他会话。收尾问题问：换一台 Mac，什么跟着走，什么留下。',
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived((phone ? [806, 726, 806, 946, 846, 846] : [560, 560, 560, 560, 560, 560])[step]);
+  const LP_PHONE = [746, 682, 762, 902, 802, 802];
+
+  const PHASE_COUNTS = [5, 5, 5, 6, 5, 5];
+  const PHASE_MS = 900;
+  const REST_MS = 2200;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const s = step;
+    phase = 0;
+    const count = PHASE_COUNTS[s];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
+    [{ x: 15, y: 58, w: 270, h: 70 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 340, w: 270, h: 110 }, { x: 15, y: 466, w: 270, h: 190 }, { x: 15, y: 676, w: 270, h: 104 }],
+    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 204, w: 270, h: 130 }, { x: 15, y: 350, w: 270, h: 100 }, { x: 15, y: 466, w: 270, h: 110 }, { x: 15, y: 592, w: 270, h: 84 }],
+    [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 100 }, { x: 15, y: 290, w: 270, h: 190 }, { x: 15, y: 496, w: 270, h: 130 }, { x: 15, y: 642, w: 270, h: 114 }],
+    [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 340, w: 270, h: 100 }, { x: 15, y: 456, w: 270, h: 100 }, { x: 15, y: 572, w: 270, h: 130 }, { x: 15, y: 718, w: 270, h: 130 }],
+    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 204, w: 270, h: 110 }, { x: 15, y: 330, w: 270, h: 130 }, { x: 15, y: 476, w: 270, h: 130 }, { x: 15, y: 622, w: 270, h: 100 }],
+    [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 234, w: 270, h: 110 }, { x: 15, y: 360, w: 270, h: 130 }, { x: 15, y: 506, w: 270, h: 160 }, { x: 15, y: 682, w: 270, h: 110 }],
+  ] : [
+    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 440, y: 136, w: 260, h: 220 }, { x: 20, y: 380, w: 680, h: 116 }],
+    [{ x: 20, y: 66, w: 680, h: 150 }, { x: 20, y: 240, w: 320, h: 100 }, { x: 370, y: 240, w: 330, h: 100 }, { x: 20, y: 380, w: 680, h: 60 }, { x: 20, y: 460, w: 680, h: 70 }],
+    [{ x: 20, y: 66, w: 680, h: 64 }, { x: 20, y: 146, w: 680, h: 64 }, { x: 20, y: 226, w: 680, h: 140 }, { x: 20, y: 382, w: 680, h: 64 }, { x: 20, y: 462, w: 680, h: 70 }],
+    [{ x: 20, y: 66, w: 680, h: 56 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 270, w: 680, h: 52 }, { x: 20, y: 334, w: 680, h: 52 }, { x: 20, y: 398, w: 680, h: 64 }, { x: 20, y: 474, w: 680, h: 52 }],
+    [{ x: 20, y: 66, w: 680, h: 90 }, { x: 20, y: 172, w: 680, h: 80 }, { x: 20, y: 268, w: 680, h: 80 }, { x: 20, y: 364, w: 680, h: 80 }, { x: 20, y: 460, w: 680, h: 60 }],
+    [{ x: 20, y: 66, w: 330, h: 180 }, { x: 370, y: 66, w: 330, h: 180 }, { x: 20, y: 262, w: 680, h: 60 }, { x: 20, y: 338, w: 680, h: 80 }, { x: 20, y: 450, w: 680, h: 80 }],
+  ])[s];
+  const frames = $derived(motionFrames(phone, step));
+  const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
+      <defs>
+        <marker id="ac-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
+        </marker>
+      </defs>
+
+      {#if step === 0}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('ONE CARD PER ANSWER', '每个答案一张卡')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what a card holds, and what its buttons do', '卡里装什么，按钮做什么')}</text>
+        {#if !phone}
+          <rect x="20" y="66" width="680" height="54" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="88" class="label">{t('FROM CH. 18', '从第 18 章来')}</text>
+          <text x="40" y="108" class="detail">{t('a good Rewrite answer, then the next thing — where does the card go?', '改写出一个好答案，然后做下一件事 —— 卡片去哪儿了？')}</text>
+          {#if phase >= 1}
+            <rect x="20" y="136" width="400" height="220" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="162" class="label">{t('ANSWER CARD · REWRITE IN MAIL', '答案卡 · 在 Mail 里改写')}</text>
+            <rect x="40" y="178" width="360" height="20" rx="5" fill="var(--accent-soft)" />
+            <rect x="40" y="206" width="300" height="12" rx="5" fill="var(--accent-soft)" />
+            <text x="40" y="246" class="detail">{t('worked on: the paragraph you selected', '加工过：你选中的那一段')}</text>
+            <text x="40" y="276" class="detail">{t('turn 1 · make this shorter → the answer', '第 1 轮 · 缩短一点 → 答案')}</text>
+            <text x="40" y="330" class="detail">{t('a failed one shows why instead', '失败的卡则写明原因')}</text>
+          {/if}
+          {#if phase >= 2}
+            <text x="40" y="306" class="label blue">{t('result (or why) · input · turns', '结果（或原因）· 输入 · 轮次')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="440" y="136" width="260" height="220" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="460" y="162" class="label">{t('ITS BUTTONS', '它的按钮')}</text>
+            <text x="460" y="192" class="detail">{t(`copy · the ✓ shows ${VOXT_CARD_COPY_MARK_S} s`, `复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`)}</text>
+            <text x="460" y="220" class="detail">{t('insert · back into its app', '插入 · 回到开始的 app')}</text>
+            <text x="460" y="248" class="detail">{t('try again · another language', '再问一次 · 换个语言')}</text>
+            <text x="460" y="276" class="detail">{t('follow-up · on this conversation', '追问 · 接着这段对话')}</text>
+            <text x="460" y="304" class="detail">{t('close', '关闭')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="398" class="pt">·</text>
+            <text x="38" y="398" class="detail">{t('this chapter: a covered card waits (2) · sessions (3) · switching (4)', '本章：被盖住的卡会等（2）· 会话（3）· 切换（4）')}</text>
+            <text x="28" y="420" class="pt">·</text>
+            <text x="38" y="420" class="detail">{t('titles (5) · restart and the history switch (6)', '标题（5）· 重启与历史开关（6）')}</text>
+            <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('first: a new task covers the card —', '先看：新任务盖住卡片 ——')}</text>
+            <text x={W / 2} y="490" text-anchor="middle" class="cut">{t('where does it go?', '它去哪儿了？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_answer.go; session_restore.go.', '出处：session_answer.go；session_restore.go。')}</text>
+        {:else}
+          <rect x="15" y="58" width="270" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="80" class="label">{t('FROM CH. 18', '从第 18 章来')}</text>
+          <text x="30" y="104" class="detail">{t('a good answer, then the next', '一个好答案，然后做下一件事')}</text>
+          <text x="30" y="122" class="detail">{t('thing — where does the card go?', '—— 卡片去哪儿了？')}</text>
+          {#if phase >= 1}
+            <rect x="15" y="144" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="168" class="label">{t('ANSWER CARD · REWRITE', '答案卡 · 在 Mail 里改写')}</text>
+            <rect x="30" y="184" width="240" height="18" rx="5" fill="var(--accent-soft)" />
+            <rect x="30" y="210" width="200" height="12" rx="5" fill="var(--accent-soft)" />
+            <text x="30" y="248" class="detail">{t('worked on: the paragraph', '加工过：你选中的那一段')}</text>
+            <text x="30" y="276" class="detail">{t('turn 1 · shorter → the answer', '第 1 轮 · 缩短 → 答案')}</text>
+            <text x="30" y="306" class="detail">{t('a failed one shows why', '失败的卡写明原因')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="340" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="366" class="label blue">{t('WHAT IT HOLDS', '卡里装着')}</text>
+            <text x="30" y="394" class="detail">{t('the result, or why it failed', '结果，或失败原因')}</text>
+            <text x="30" y="418" class="detail">{t('what it worked on', '它加工过的文字')}</text>
+            <text x="30" y="440" class="detail">{t("the conversation's turns", '对话的轮次')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="466" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="490" class="label">{t('ITS BUTTONS', '它的按钮')}</text>
+            <text x="30" y="516" class="detail">{t(`copy · the ✓ shows ${VOXT_CARD_COPY_MARK_S} s`, `复制 · 勾亮 ${VOXT_CARD_COPY_MARK_S} 秒`)}</text>
+            <text x="30" y="540" class="detail">{t('insert · back into its app', '插入 · 回到开始的 app')}</text>
+            <text x="30" y="564" class="detail">{t('try again · another language', '再问一次 · 换个语言')}</text>
+            <text x="30" y="588" class="detail">{t('follow-up · this conversation', '追问 · 接着这段对话')}</text>
+            <text x="30" y="612" class="detail">{t('close', '关闭')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="22" y="692" class="pt">·</text>
+            <text x="32" y="692" class="detail">{t('waits (2) · sessions (3)', '等待（2）· 会话（3）')}</text>
+            <text x="22" y="714" class="pt">·</text>
+            <text x="32" y="714" class="detail">{t('switching (4) · titles (5)', '切换（4）· 标题（5）')}</text>
+            <text x="32" y="736" class="detail">{t('· restart and history (6)', '· 重启与历史（6）')}</text>
+            <text x={W / 2} y="778" text-anchor="middle" class="cut">{t('a new task covers the card — where?', '新任务盖住卡片，它去哪儿？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_answer.go.', '出处：session_answer.go。')}</text>
+        {/if}
+      {/if}
+
+      {#if step === 1}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('A COVERED CARD WAITS', '被盖住的卡会等着')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('one waits underneath, and comes back', '一张在下面等，路空了就回来')}</text>
+        {#if !phone}
+          <rect x="20" y="66" width="320" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="92" class="label">{t('CARD A · REWRITE ANSWER', '卡片 A · 改写答案')}</text>
+          <rect x="40" y="108" width="280" height="18" rx="5" fill="var(--accent-soft)" />
+          <rect x="40" y="134" width="220" height="12" rx="5" fill="var(--accent-soft)" />
+          <text x="40" y="196" class="detail">{t('a good answer, not inserted yet', '一个好答案，还没插入')}</text>
+          <rect x="370" y="66" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="390" y="92" class="label">{t('YOU START A DICTATION', '你开始一次听写')}</text>
+          <text x="390" y="122" class="detail">{t('a new session needs the screen', '新任务要占屏幕')}</text>
+          {#if phase >= 1}
+            <line x1="180" y1="216" x2="180" y2="234" stroke="var(--muted)" stroke-width="2" marker-end="url(#ac-arrow)" />
+            <rect x="20" y="240" width="320" height="100" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="40" y="266" class="label muted">{t('WAITS UNDERNEATH · CARD A', '在下面等着 · 卡片 A')}</text>
+            <text x="40" y="294" class="detail">{t('untouched: result, input, turns', '原样不动：结果、输入、轮次')}</text>
+            <text x="40" y="322" class="detail">{t('no button is lost','一个按钮也没丢')}</text>
+          {/if}
+          {#if phase >= 2}
+            <line x1="535" y1="234" x2="535" y2="216" stroke="var(--accent)" stroke-width="2" marker-end="url(#ac-arrow)" />
+            <rect x="370" y="240" width="330" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="390" y="266" class="label blue">{t('THE DICTATION LEAVES NO CARD', '听写没有留下卡片')}</text>
+            <text x="390" y="294" class="detail">{t('the way is clear → card A comes', '路空了 → 卡片 A 自己回来，')}</text>
+            <text x="390" y="318" class="detail">{t('back on its own', '回到原来的位置')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="380" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="404" class="label">{t('ONLY ONE WAITS', '只留一张')}</text>
+            <text x="40" y="426" class="detail">{t('a newer one takes its place · a Try in Settings clears it', '更新的会顶掉它 · 设置里的试一试会清掉它')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="486" text-anchor="middle" class="cut">{t('One waiter covers a detour. Two conversations at once —', '一张等着的卡够应付临时离开。要同时留住两段对话 ——')}</text>
+            <text x={W / 2} y="510" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack 呢？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_answer.go (setAside, resurface).', '出处：session_answer.go（setAside、resurface）。')}</text>
+        {:else}
+          <rect x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('CARD A · REWRITE ANSWER', '卡片 A · 改写答案')}</text>
+          <rect x="30" y="98" width="240" height="18" rx="5" fill="var(--accent-soft)" />
+          <rect x="30" y="124" width="190" height="12" rx="5" fill="var(--accent-soft)" />
+          <text x="30" y="168" class="detail">{t('a good answer, not inserted yet', '好答案，还没插入')}</text>
+          {#if phase >= 1}
+            <line x1="150" y1="188" x2="150" y2="200" stroke="var(--muted)" stroke-width="2" marker-end="url(#ac-arrow)" />
+            <rect x="15" y="204" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <text x="30" y="228" class="label muted">{t('WAITS UNDERNEATH', '在下面等着')}</text>
+            <text x="30" y="254" class="detail">{t('you started a dictation;', '你开始了一次听写；')}</text>
+            <text x="30" y="276" class="detail">{t('card A is untouched:', '卡片 A 原样不动：')}</text>
+            <text x="30" y="298" class="detail">{t('result, input, turns', '结果、输入、轮次')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="350" width="270" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="374" class="label blue">{t('NO CARD LEFT → IT COMES BACK', '没留下卡片 → 它自己回来')}</text>
+            <text x="30" y="400" class="detail">{t('the dictation left no card,', '听写没留下卡片，')}</text>
+            <text x="30" y="422" class="detail">{t('card A returns on its own', '卡片 A 回到原位置')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="466" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="490" class="label">{t('ONLY ONE WAITS', '只留一张')}</text>
+            <text x="30" y="516" class="detail">{t('a newer one takes its place', '更新的会顶掉它')}</text>
+            <text x="30" y="540" class="detail">{t('· a Try in Settings clears it', '· 设置里的试一试清掉它')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="616" text-anchor="middle" class="cut">{t('Two conversations at once —', '要同时留住两段对话 ——')}</text>
+            <text x={W / 2} y="640" text-anchor="middle" class="cut">{t('one in Mail, one in Slack?', '一段在 Mail，一段在 Slack？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_answer.go.', '出处：session_answer.go。')}</text>
+        {/if}
+      {/if}
+
+      {#if step === 2}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('SESSIONS · A ROW OF CHIPS', '会话 · 卡片上的一行标签')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('each session keeps its own card', '每个会话各留各的卡')}</text>
+        {#if !phone}
+          <rect x="20" y="66" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="90" class="label">{t('SETTINGS → EXPERIMENTAL · SESSIONS (EXPERIMENTAL)', '设置 → 实验功能 · 会话（实验功能）')}</text>
+          <text x="40" y="114" class="detail">{t('off by default → one session, everything as before (Ch. 17)', '默认关闭 → 一个会话，一切和原来一样（第 17 章）')}</text>
+          {#if phase >= 1}
+            <rect x="20" y="146" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="170" class="label">{t('ON → EACH REWRITE SHORTCUT STARTS A NEW SESSION', '打开 → 每次按改写快捷键都开新会话')}</text>
+            <text x="40" y="194" class="detail">{t('once this one was used; the last one keeps its card', '在这个会话用过之后；上一个留着它的卡')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="226" width="680" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="40" y="242" width="150" height="30" rx="15" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="58" y="262" class="detail">{t('1 Reply to Ann ✕', '1 回复 Ann ✕')}</text>
+            <rect x="200" y="242" width="140" height="30" rx="15" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="218" y="262" class="detail">{t('2 New session', '2 新会话')}</text>
+            <rect x="350" y="242" width="30" height="30" rx="15" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="359" y="262" class="detail">+</text>
+            <text x="400" y="262" class="detail">{t('← one chip per session · click to switch · ✕ deletes · + adds', '← 每个会话一个标签 · 点击切换 · ✕ 删除 · + 新建')}</text>
+            <rect x="40" y="292" width="360" height="18" rx="5" fill="var(--accent-soft)" />
+            <rect x="40" y="318" width="300" height="12" rx="5" fill="var(--accent-soft)" />
+            <text x="40" y="354" class="detail">{t("this session's card, under the session row", '这个会话自己的卡，在会话行下面')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="382" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="406" class="label">{t('WHAT RUNS WHERE', '什么在哪里跑')}</text>
+            <text x="40" y="428" class="detail">{t('Rewrite · Translate · Transcribe run in the current session; each keeps its own card, waiting card and conversation', '改写 · 翻译 · 转录都在当前会话里跑；各留各的卡、等待的卡和对话')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="20" y="462" width="330" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="486" class="label">{t('THE RECORDING PILL', '录音条')}</text>
+            <text x="40" y="508" class="detail">{t('says "Session 2" with two or more', '有两个以上时写着「Session 2」')}</text>
+            <rect x="370" y="462" width="330" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="390" y="486" class="label">{t('THE MENU BAR', '菜单栏')}</text>
+            <text x="390" y="508" class="detail">{t('lists every session, the current one checked', '列出所有会话，当前的打勾')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_slots.go; overlay_session_row.go; CHANGELOG.md (#4005).', '出处：session_slots.go；overlay_session_row.go；CHANGELOG.md（#4005）。')}</text>
+        {:else}
+          <rect x="15" y="58" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('SETTINGS → EXPERIMENTAL', '设置 → 实验功能')}</text>
+          <text x="30" y="106" class="detail">{t('Sessions (experimental), off by default', '会话（实验功能），默认关闭')}</text>
+          <text x="30" y="130" class="detail">{t('→ one session, as before (Ch. 17)', '→ 一个会话，和原来一样（第 17 章）')}</text>
+          {#if phase >= 1}
+            <rect x="15" y="174" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="198" class="label">{t('ON → A NEW SESSION PER PRESS', '打开 → 每次快捷键开新会话')}</text>
+            <text x="30" y="222" class="detail">{t('each Rewrite shortcut, once this', '这个会话用过之后，每次按改写')}</text>
+            <text x="30" y="244" class="detail">{t('one was used; the last keeps its card', '快捷键都开一个；上一个留着卡')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="290" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="30" y="306" width="120" height="28" rx="14" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="44" y="324" class="detail">{t('1 Reply… ✕', '1 回复… ✕')}</text>
+            <rect x="160" y="306" width="80" height="28" rx="14" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="172" y="324" class="detail">{t('2 New…', '2 新…')}</text>
+            <rect x="248" y="306" width="26" height="28" rx="13" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="256" y="324" class="detail">+</text>
+            <text x="30" y="362" class="detail">{t('one chip per session · click to switch', '每个会话一个标签 · 点击切换')}</text>
+            <text x="30" y="386" class="detail">{t('✕ deletes · + adds', '✕ 删除 · + 新建')}</text>
+            <rect x="30" y="404" width="220" height="16" rx="5" fill="var(--accent-soft)" />
+            <rect x="30" y="428" width="180" height="11" rx="5" fill="var(--accent-soft)" />
+            <text x="30" y="466" class="detail">{t("this session's own card", '这个会话自己的卡')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="496" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="520" class="label">{t('WHAT RUNS WHERE', '什么在哪里跑')}</text>
+            <text x="30" y="546" class="detail">{t('Rewrite · Translate · Transcribe', '改写 · 翻译 · 转录')}</text>
+            <text x="30" y="568" class="detail">{t('run in the current session;', '都在当前会话里跑；')}</text>
+            <text x="30" y="590" class="detail">{t('each keeps its own card, waiting', '各留各的卡、等待的卡')}</text>
+            <text x="30" y="612" class="detail">{t('card and conversation', '和对话')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="15" y="642" width="270" height="114" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="666" class="label">{t('THE PILL AND THE MENU BAR', '录音条和菜单栏')}</text>
+            <text x="30" y="692" class="detail">{t('the pill says "Session 2"', '录音条写着「Session 2」')}</text>
+            <text x="30" y="716" class="detail">{t('the menu bar lists every session,', '菜单栏列出所有会话，')}</text>
+            <text x="30" y="738" class="detail">{t('the current one checked', '当前的打勾')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_slots.go; CHANGELOG.md.', '出处：session_slots.go；CHANGELOG.md。')}</text>
+        {/if}
+      {/if}
+
+      {#if step === 3}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('SWITCHING SESSIONS', '切换会话')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('park here, restore there', '这边收起，那边原样回来')}</text>
+        {#if !phone}
+          <rect x="20" y="66" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="90" class="label">{t('THE WAYS TO SWITCH', '切换的办法')}</text>
+          <text x="40" y="112" class="detail">{t('Option+Tab — the default, cycles, rebindable · click a chip · the menu bar', 'Option+Tab —— 默认、轮换、可改 · 点一个标签 · 菜单栏')}</text>
+          {#if phase >= 1}
+            <rect x="20" y="138" width="320" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="164" class="label">{t('SESSION 1 · LEAVING', '会话 1 · 离开')}</text>
+            <text x="40" y="192" class="detail">{t('its card and waiting card park here', '它的卡和等待的卡收在这里')}</text>
+            <text x="40" y="238" class="detail">{t('untouched until you come back', '原样留到你回来')}</text>
+            <rect x="380" y="138" width="320" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="400" y="164" class="label blue">{t('SESSION 2 · ARRIVING', '会话 2 · 到达')}</text>
+            <text x="400" y="192" class="detail">{t('its own cards come back, unchanged', '它自己的卡原样回来')}</text>
+            <line x1="345" y1="198" x2="375" y2="198" stroke="var(--muted)" stroke-width="2" marker-end="url(#ac-arrow)" />
+            <text x="400" y="238" class="detail">{t('one current session at a time', '同一时刻只有一个当前会话')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="270" width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="292" class="label">{t('A SESSION WITHOUT A CARD', '没有卡的会话')}</text>
+            <text x="40" y="312" class="detail">{t('shows the empty card: the next Rewrite, Translate or Transcribe runs here', '显示一张空卡：下一次改写、翻译或转录在这里跑')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="334" width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="356" class="label">{t('NO SWITCH WHILE', '这些时刻不切换')}</text>
+            <text x="40" y="376" class="detail">{t('recording · recognizing · a paste inserting', '录音中 · 识别中 · 粘贴插入中')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="20" y="398" width="680" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="40" y="422" class="label blue">{t('AN ANSWER STILL STREAMING', '还在写的回答')}</text>
+            <text x="40" y="446" class="detail">{t('switches anyway → it finishes in the background, in its own session; its card waits there', '照常切换 → 它转去后台，在自己的会话里写完；卡在那里等你回来')}</text>
+          {/if}
+          {#if phase >= 5}
+            <rect x="20" y="474" width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="496" class="label">{t('✕ DELETES THE CURRENT SESSION, WITH ITS CARDS', '✕ 删掉当前会话和它的卡')}</text>
+            <text x="40" y="516" class="detail">{t('you land on the neighbour · deleting the only one makes a new empty one · its streaming answer is cancelled', '落到相邻的会话 · 删掉唯一的一个会换成新的空会话 · 它正在写的回答被取消')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_slots.go; internal/settings/features.go.', '出处：session_slots.go；internal/settings/features.go。')}</text>
+        {:else}
+          <rect x="15" y="58" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('THE WAYS TO SWITCH', '切换的办法')}</text>
+          <text x="30" y="106" class="detail">{t('Option+Tab — default, cycles,', 'Option+Tab —— 默认、轮换、')}</text>
+          <text x="30" y="128" class="detail">{t('rebindable · click a chip · menu bar', '可改 · 点标签 · 菜单栏')}</text>
+          {#if phase >= 1}
+            <rect x="15" y="174" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="198" class="label">{t('SESSION 1 → SESSION 2', '会话 1 → 会话 2')}</text>
+            <text x="30" y="224" class="detail">{t("session 1's cards park, untouched", '会话 1 的卡收起，原样不动')}</text>
+            <text x="30" y="248" class="detail">{t("session 2's own cards come back,", '会话 2 自己的卡回来，')}</text>
+            <text x="30" y="270" class="detail">{t('unchanged', '一个按钮也没少')}</text>
+            <text x="30" y="304" class="detail">{t('one current session at a time', '同一时刻只有一个当前会话')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="340" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="364" class="label">{t('A SESSION WITHOUT A CARD', '没有卡的会话')}</text>
+            <text x="30" y="390" class="detail">{t('shows the empty card: the next', '显示一张空卡：下一次改写、')}</text>
+            <text x="30" y="412" class="detail">{t('Rewrite, Translate or Transcribe here', '翻译或转录就在这里跑')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="456" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="480" class="label">{t('NO SWITCH WHILE', '这些时刻不切换')}</text>
+            <text x="30" y="506" class="detail">{t('recording · recognizing', '录音中 · 识别中')}</text>
+            <text x="30" y="528" class="detail">{t('· a paste inserting', '· 粘贴插入中')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="15" y="572" width="270" height="130" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="596" class="label blue">{t('AN ANSWER STILL STREAMING', '还在写的回答')}</text>
+            <text x="30" y="622" class="detail">{t('switches anyway → it finishes in the', '照常切换 → 它转去后台，')}</text>
+            <text x="30" y="644" class="detail">{t('background, in its own session;', '在自己的会话里写完；')}</text>
+            <text x="30" y="666" class="detail">{t('its card waits there for you', '卡在那里等你回来')}</text>
+          {/if}
+          {#if phase >= 5}
+            <rect x="15" y="718" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="742" class="label">{t('✕ DELETES THE CURRENT ONE', '✕ 删掉当前会话')}</text>
+            <text x="30" y="768" class="detail">{t('with its cards → the neighbour;', '和它的卡 → 落到相邻会话；')}</text>
+            <text x="30" y="790" class="detail">{t('the only one → a new empty one;', '删唯一的一个 → 换成新空会话；')}</text>
+            <text x="30" y="812" class="detail">{t('its streaming answer is cancelled', '它正在写的回答被取消')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_slots.go.', '出处：session_slots.go。')}</text>
+        {/if}
+      {/if}
+
+      {#if step === 4}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('A SESSION GETS A TITLE', '会话的标题')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the first instruction, then the model', '先是指令开头，再是模型概括')}</text>
+        {#if !phone}
+          <rect x="20" y="66" width="680" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="90" class="label">{t('THE FIRST INSTRUCTION, AT ONCE', '第一条指令，立刻')}</text>
+          <text x="40" y="114" class="mono">{t('reply to Ann about Tuesday…', 'reply to Ann about Tuesday…')}</text>
+          <text x="40" y="142" class="detail">{t(`its head is the title · the current chip shows ≤ ${VOXT_SESSION_TITLE_MAX} columns, the others ${VOXT_SESSION_SHORT_MAX} · a Chinese character takes two`, `开头就是标题 · 当前标签最多 ${VOXT_SESSION_TITLE_MAX} 列，其他 ${VOXT_SESSION_SHORT_MAX} 列 · 一个汉字占两列`)}</text>
+          {#if phase >= 1}
+            <rect x="20" y="172" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="196" class="label">{t("REWRITE'S MODEL SUMS IT UP", '改写的模型概括它')}</text>
+            <text x="40" y="222" class="detail">{t('asked for at most five words, in the message\'s language → "Tuesday reply"', '要求最多五个词、用消息的语言 →「Tuesday reply」')}</text>
+            <text x="40" y="242" class="detail">{t('its answer replaces the head; later instructions never change it', '它的回答替换掉开头；之后的指令不改标题')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="268" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="292" class="label">{t('THE ASK, BOUNDED', '这个请求的边界')}</text>
+            <text x="40" y="316" class="detail">{t(`runs outside the session · only the instruction goes out, its first ${VOXT_SESSION_TITLE_INPUT} characters`, `在会话之外跑 · 只把指令发出去，取前 ${VOXT_SESSION_TITLE_INPUT} 个字符`)}</text>
+            <text x="40" y="338" class="detail">{t(`${VOXT_SESSION_TITLE_TIMEOUT_S} s at most · a failure or no model leaves the head`, `最多 ${VOXT_SESSION_TITLE_TIMEOUT_S} 秒 · 失败或没有模型就留下开头`)}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="364" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="388" class="label">{t('DOUBLE-CLICK TO RENAME', '双击改名')}</text>
+            <text x="40" y="412" class="detail">{t(`the field starts empty, the automatic title its placeholder · at most ${VOXT_SESSION_NAME_MAX} characters`, `输入框从空开始，自动标题做占位 · 最多 ${VOXT_SESSION_NAME_MAX} 字`)}</text>
+            <text x="40" y="434" class="detail">{t('an empty Return brings the automatic title back', '什么都不打就回车，回到自动标题')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="20" y="460" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="484" class="detail">{t('a name you gave is never replaced by the automatic title', '你改的名字不会被自动标题盖掉')}</text>
+            <text x="40" y="506" class="detail">{t('a session without a title shows "New session"', '还没有标题的会话显示「新会话」')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_title.go; session_slots.go.', '出处：session_title.go；session_slots.go。')}</text>
+        {:else}
+          <rect x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('THE FIRST INSTRUCTION', '第一条指令，立刻')}</text>
+          <text x="30" y="108" class="mono">{t('reply to Ann about…', 'reply to Ann about…')}</text>
+          <text x="30" y="136" class="detail">{t(`its head is the title · ≤ ${VOXT_SESSION_TITLE_MAX} columns`, `开头就是标题 · 当前标签 ≤ ${VOXT_SESSION_TITLE_MAX} 列，`)}</text>
+          <text x="30" y="158" class="detail">{t(`on the current chip, ${VOXT_SESSION_SHORT_MAX} on the others`, `其他 ${VOXT_SESSION_SHORT_MAX} 列`)}</text>
+          <text x="30" y="180" class="detail">{t('· a Chinese character takes two', '· 一个汉字占两列')}</text>
+          {#if phase >= 1}
+            <rect x="15" y="204" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="228" class="label">{t("THE MODEL SUMS IT UP", '模型概括它')}</text>
+            <text x="30" y="254" class="detail">{t('at most five words, in the', '最多五个词，用消息的语言')}</text>
+            <text x="30" y="276" class="detail">{t("message's language → the answer", '→ 它的回答替换掉开头；')}</text>
+            <text x="30" y="298" class="detail">{t('replaces the head, once', '之后的指令不再改标题')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="330" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="354" class="label">{t('THE ASK, BOUNDED', '请求的边界')}</text>
+            <text x="30" y="380" class="detail">{t('outside the session · only the', '在会话之外 · 只发指令，')}</text>
+            <text x="30" y="402" class="detail">{t(`instruction, its first ${VOXT_SESSION_TITLE_INPUT} chars`, `取前 ${VOXT_SESSION_TITLE_INPUT} 个字符`)}</text>
+            <text x="30" y="424" class="detail">{t(`${VOXT_SESSION_TITLE_TIMEOUT_S} s at most · a failure or no model`, `最多 ${VOXT_SESSION_TITLE_TIMEOUT_S} 秒 · 失败或没有模型`)}</text>
+            <text x="30" y="444" class="detail">{t('leaves the head', '就留下开头')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="476" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="500" class="label">{t('DOUBLE-CLICK TO RENAME', '双击改名')}</text>
+            <text x="30" y="526" class="detail">{t('the field starts empty, the title', '输入框从空开始，自动标题做占位')}</text>
+            <text x="30" y="548" class="detail">{t(`its placeholder · ≤ ${VOXT_SESSION_NAME_MAX} characters`, `· 最多 ${VOXT_SESSION_NAME_MAX} 字`)}</text>
+            <text x="30" y="570" class="detail">{t('an empty Return brings the', '什么都不打就回车，')}</text>
+            <text x="30" y="590" class="detail">{t('automatic title back', '回到自动标题')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="15" y="622" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="646" class="detail">{t('a name you gave is never replaced', '你改的名字不会被盖掉')}</text>
+            <text x="30" y="672" class="detail">{t('· untitled shows "New session"', '· 没标题的显示「新会话」')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_title.go.', '出处：session_title.go。')}</text>
+        {/if}
+      {/if}
+
+      {#if step === 5}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('RESTART AND THE HISTORY SWITCH', '重启与历史开关')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what is saved, what is rebuilt', '存下什么，重建什么')}</text>
+        {#if !phone}
+          <rect x="20" y="66" width="330" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="92" class="label">{t('SAVED · THE "sessions" DOCUMENT', '存下 · sessions 文档')}</text>
+          <text x="40" y="122" class="detail">{t('the order of the sessions', '会话的顺序')}</text>
+          <text x="40" y="146" class="detail">{t('titles and your names', '标题和你改的名字')}</text>
+          <text x="40" y="170" class="detail">{t('which one is current', '当前是哪一个')}</text>
+          <text x="40" y="194" class="detail">{t("each card's conversation id", '每张卡属于哪段对话')}</text>
+          <text x="40" y="226" class="detail">{t('(with history on)', '（历史开着时）')}</text>
+          {#if phase >= 1}
+            <rect x="370" y="66" width="330" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="390" y="92" class="label">{t('REBUILT · FROM HISTORY (CH. 9)', '重建 · 从历史（第 9 章）')}</text>
+            <text x="390" y="122" class="detail">{t("a card's text is not saved again", '卡片的文字不再另存')}</text>
+            <text x="390" y="146" class="detail">{t('history stays the only copy', '历史仍是唯一的一份')}</text>
+            <text x="390" y="178" class="detail">{t('delete the history entry,', '删掉历史记录，')}</text>
+            <text x="390" y="202" class="detail">{t('and the card cannot come back', '卡片就回不来了')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="20" y="262" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="286" class="label">{t('AT START', '启动时')}</text>
+            <text x="40" y="308" class="detail">{t('no card pops up — it waits in its session until you call it · a half-written answer is not resumed', '没有卡片自己弹出 —— 它在会话里等你叫它 · 写了一半的回答不会续写')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="20" y="338" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="362" class="label">{t('HISTORY OFF (OR SESSIONS OFF)', '历史关着（或会话关着）')}</text>
+            <text x="40" y="386" class="detail">{t('nothing is written, saved sessions are deleted at once · sessions end when Voxt quits — Settings says so', '什么都不写，已存的立刻删除 · 退出 Voxt 时会话结束 —— 设置里会说明')}</text>
+            <text x="40" y="408" class="detail">{t('Clear history ends the other sessions; the current one stays, untitled', '清除历史会结束其他会话；当前的留下，去掉标题')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="476" text-anchor="middle" class="cut">{t('Cards and history live on this Mac. Move to another Mac —', '卡片和历史都在这台 Mac 上。换一台 Mac ——')}</text>
+            <text x={W / 2} y="500" text-anchor="middle" class="cut">{t('what travels, what stays?', '什么跟着走，什么留下？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: session_keep.go; session_restore.go.', '出处：session_keep.go；session_restore.go。')}</text>
+        {:else}
+          <rect x="15" y="58" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('SAVED · "sessions" DOCUMENT', '存下 · sessions 文档')}</text>
+          <text x="30" y="108" class="detail">{t('the order of the sessions', '会话的顺序')}</text>
+          <text x="30" y="130" class="detail">{t('titles and your names', '标题和你改的名字')}</text>
+          <text x="30" y="152" class="detail">{t('which one is current', '当前是哪一个')}</text>
+          <text x="30" y="174" class="detail">{t("each card's conversation id", '每张卡属于哪段对话')}</text>
+          <text x="30" y="204" class="detail">{t('(with history on)', '（历史开着时）')}</text>
+          {#if phase >= 1}
+            <rect x="15" y="234" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="258" class="label">{t('REBUILT · FROM HISTORY', '重建 · 从历史')}</text>
+            <text x="30" y="284" class="detail">{t("a card's text is not saved again;", '卡片的文字不再另存；')}</text>
+            <text x="30" y="306" class="detail">{t('history stays the only copy', '历史仍是唯一的一份')}</text>
+            <text x="30" y="330" class="detail">{t('delete it, and the card is gone', '删掉它，卡片就回不来了')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="15" y="360" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="384" class="label">{t('AT START', '启动时')}</text>
+            <text x="30" y="410" class="detail">{t('no card pops up — it waits in its', '没有卡片自己弹出 —— 它在会话里')}</text>
+            <text x="30" y="432" class="detail">{t('session until you call it', '等你叫它')}</text>
+            <text x="30" y="458" class="detail">{t('a half-written answer', '写了一半的回答')}</text>
+            <text x="30" y="478" class="detail">{t('is not resumed', '不会续写')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="15" y="506" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="530" class="label">{t('HISTORY OFF', '历史关着（或会话关着）')}</text>
+            <text x="30" y="556" class="detail">{t('nothing is written, saved sessions', '什么都不写，已存的立刻删除')}</text>
+            <text x="30" y="578" class="detail">{t('are deleted at once · sessions end', '· 退出 Voxt 时会话结束')}</text>
+            <text x="30" y="600" class="detail">{t('when Voxt quits — Settings says so', '—— 设置里会说明')}</text>
+            <text x="30" y="626" class="detail">{t('Clear history ends the other', '清除历史结束其他会话；')}</text>
+            <text x="30" y="648" class="detail">{t('sessions; the current stays, untitled', '当前的留下，去掉标题')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="706" text-anchor="middle" class="cut">{t('Move to another Mac —', '换一台 Mac ——')}</text>
+            <text x={W / 2} y="730" text-anchor="middle" class="cut">{t('what travels, what stays?', '什么跟着走，什么留下？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_keep.go.', '出处：session_keep.go。')}</text>
+        {/if}
+      {/if}
+      {#if focus}
+        <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
+      {/if}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 16px; font-weight: 650; fill: var(--fg); }
+  .subtitle { font-size: 13px; font-weight: 600; fill: var(--accent); }
+  .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .label.muted { fill: var(--muted); }
+  .detail { font-size: 11px; fill: var(--fg); }
+  .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
+  .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
+  .blue { fill: var(--accent); }
+  .footnote { font-size: 10.5px; }
+  .pt { font-size: 11px; fill: var(--muted); }
+  .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
+  @media (max-width: 600px) {
+    .title { font-size: 13px; }
+    .subtitle, .label, .detail, .cut, .footnote { font-size: 11px; }
+    .mono { font-size: 10.5px; }
+  }
+</style>

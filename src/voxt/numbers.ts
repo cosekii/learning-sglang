@@ -433,3 +433,26 @@ export const VOXT_SNIPPET_MAX_IMPORT_ITEMS = 1000;
 // did shows in the middle of the list for 2 s, or 3 s when it skipped some.
 export const VOXT_SNIPPET_NOTICE_S = 2;
 export const VOXT_SNIPPET_NOTICE_SKIPPED_S = 3;
+
+// Answer card (Voxt/session_answer.go:307-308 @ ff251f73): Copy's mark shows
+// for 2 s.
+export const VOXT_CARD_COPY_MARK_S = 2;
+
+// Session chips (Voxt/session_slots.go:265-267): the current session's chip
+// shows at most 18 columns of its title, the other sessions' chips 8; a
+// wide (CJK) character takes two columns.
+export const VOXT_SESSION_TITLE_MAX = 18;
+export const VOXT_SESSION_SHORT_MAX = 8;
+
+// Session title request (Voxt/session_title.go:21-25): Rewrite's language
+// model is asked for a title with the instruction's first 1,000 runes and
+// 15 s at most; a name the user types is at most 40 characters
+// (session_title.go:89-90).
+export const VOXT_SESSION_TITLE_INPUT = 1000;
+export const VOXT_SESSION_TITLE_TIMEOUT_S = 15;
+export const VOXT_SESSION_NAME_MAX = 40;
+
+// Reopen card menu (Voxt/session_restore.go:21-24): up to 5 conversations,
+// the newest turn under 24 hours old and not inserted.
+export const VOXT_REOPEN_CARD_LIMIT = 5;
+export const VOXT_REOPEN_CARD_MAX_AGE_H = 24;
