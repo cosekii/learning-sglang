@@ -1,0 +1,119 @@
+{
+  "rows": [
+    {
+      "name": "one-dictation-en-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 15.546
+    },
+    {
+      "name": "one-dictation-zh-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 15.546
+    },
+    {
+      "name": "one-dictation-zh-desktop-previous-s3",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 15.546
+    },
+    {
+      "name": "one-dictation-zh-390-direct-s3",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 14.112
+    },
+    {
+      "name": "one-dictation-en-desktop-direct-s4",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 15.546
+    },
+    {
+      "name": "one-dictation-zh-desktop-direct-s4",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 15.546
+    },
+    {
+      "name": "one-dictation-zh-desktop-previous-s4",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 15.546
+    },
+    {
+      "name": "one-dictation-zh-390-direct-s4",
+      "phase1": "2",
+      "phase2": "7",
+      "minFont": 14.112
+    },
+    {
+      "name": "helper-permissions-hotkeys-en-desktop-direct-s2",
+      "phase1": "2",
+      "phase2": "10",
+      "minFont": 15.546
+    },
+    {
+      "name": "helper-permissions-hotkeys-zh-desktop-direct-s2",
+      "phase1": "2",
+      "phase2": "10",
+      "minFont": 15.546
+    },
+    {
+      "name": "helper-permissions-hotkeys-zh-desktop-previous-s2",
+      "phase1": "2",
+      "phase2": "10",
+      "minFont": 15.546
+    },
+    {
+      "name": "helper-permissions-hotkeys-zh-390-direct-s2",
+      "phase1": "2",
+      "phase2": "10",
+      "minFont": 14.112
+    },
+    {
+      "name": "helper-permissions-hotkeys-en-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 14.806
+    },
+    {
+      "name": "helper-permissions-hotkeys-zh-desktop-direct-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 14.806
+    },
+    {
+      "name": "helper-permissions-hotkeys-zh-desktop-previous-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 14.806
+    },
+    {
+      "name": "helper-permissions-hotkeys-zh-390-direct-s3",
+      "phase1": "2",
+      "phase2": "6",
+      "minFont": 14.112
+    },
+    {
+      "name": "microphone-to-voice-frames-en-desktop-direct-s1",
+      "phase1": "2",
+      "phase2": "11",
+      "minFont": 14.219
+    },
+    {
+      "name": "microphone-to-voice-frames-zh-desktop-direct-s1",
+      "phase1": "2",
+      "phase2": "11",
+      "minFont": 14.806
+    },
+    {
+      "name": "microphone-to-voice-frames-zh-390-direct-s1",
+      "phase1": "2",
+      "phase2": "11",
+      "minFont": 12.936
+    }
+  ],
+  "failures": []
+}
