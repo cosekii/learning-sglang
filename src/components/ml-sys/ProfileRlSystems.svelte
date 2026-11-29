@@ -1,0 +1,427 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import { fade, fly } from 'svelte/transition';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import * as N from '../../ml-sys/numbers';
+
+  type Tone = 'plain' | 'blue' | 'orange';
+  type Line = { en: string; zh: string };
+  type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; tone: Tone };
+  type MobileText = { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; formulas?: Line[] };
+  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; compare?: boolean; mobile?: MobileText };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const fill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)';
+  const stroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : 'var(--line)';
+  const steps: Step[] = [{
+    caption: 'One rollout step ends when its slowest request ends. 80% of requests finish in the first 40% of the time.',
+    captionZh: '一步 rollout 等到最慢的请求才结束。80% 的请求在前 40% 的时间里就完成了。',
+    title: 'Open one step on the dashboard', titleZh: '打开训练面板上的一步',
+    subtitle: 'the dashboard records one time per training step', subtitleZh: '训练面板只给每一步训练记一个时间',
+    foot: 'Reported on a GSM8K multi-turn run; bar lengths are illustrative.', footZh: '来自 GSM8K 多轮训练的报告；条形长度是示意。',
+    legend: 'Blue = early requests · orange = the tail · red = current', legendZh: '蓝 = 早结束的请求 · 橙 = 长尾 · 红 = 当前',
+    nodes: [
+      { title: 'DASHBOARD', titleZh: '训练面板', result: 'one time per step', resultZh: '每步一个时间', body: 'no detail inside the step', bodyZh: '看不到这一步里面', tone: 'plain' },
+      { title: 'INSIDE ONE STEP', titleZh: '展开一步', result: '80% done by 40%', resultZh: '80% 在前 40% 完成', body: 'most requests end early', bodyZh: '大多数请求早结束', tone: 'blue' },
+      { title: 'THE TAIL', titleZh: '长尾', result: 'last 20% stretch it', resultZh: '最后 20% 拉长时间', body: 'the step waits for them', bodyZh: '这一步在等它们', tone: 'orange' },
+    ],
+    formulas: [
+      { en: '80% of requests finish in the first 40% of the time', zh: '80% 的请求在前 40% 的时间里完成' },
+      { en: 'the step ends when its slowest request ends', zh: '这一步等到最慢的请求才结束' },
+      { en: 'one number per step cannot say which part is slow', zh: '每步一个数字，说不出慢在哪一段' },
+      { en: 'Next: time every event inside the step', zh: '下一步：给这一步里的每个事件计时' },
+    ],
+    mobile: {
+      title: 'Open one training step', titleZh: '打开一步训练',
+      subtitle: 'the dashboard keeps one time per step', subtitleZh: '面板每步只记一个时间',
+      foot: 'Reported values; bars are illustrative.', footZh: '报告数值；条形是示意。',
+      legend: 'Blue = early · orange = tail · red = current', legendZh: '蓝 = 早结束 · 橙 = 长尾 · 红 = 当前',
+      formulas: [
+        { en: '80% finish in the first 40% of time', zh: '80% 在前 40% 的时间里完成' },
+        { en: 'the step ends with its slowest request', zh: '这一步等到最慢的请求才结束' },
+        { en: 'one number cannot say which part is slow', zh: '一个数字说不出慢在哪一段' },
+        { en: 'Next: time every event', zh: '下一步：给每个事件计时' },
+      ],
+    },
+  }, {
+    caption: 'Time each event between two GPU-synchronized clocks. Each worker writes one JSON line per event per step.',
+    captionZh: '在两次 GPU 同步之间给每个事件计时。每个 worker 每步给每个事件写一行 JSON。',
+    title: 'Time every event as it happens', titleZh: '给每个事件当场计时',
+    subtitle: `about ${N.PROFILE_LOGGER_MAX_LINES} added lines · one JSON line per event`, subtitleZh: `约 ${N.PROFILE_LOGGER_MAX_LINES} 行新代码 · 每个事件一行 JSON`,
+    foot: 'Read time.time() only after torch.cuda.synchronize(), or the GPU is still running.', footZh: '先调 torch.cuda.synchronize() 再读 time.time()，否则 GPU 还没算完。',
+    legend: 'Orange = clock handling · blue = event and record · red = current', legendZh: '橙 = 时钟处理 · 蓝 = 事件与记录 · 红 = 当前',
+    flow: true,
+    nodes: [
+      { title: 'SYNC THE CLOCK', titleZh: '同步时钟', result: 'synchronize → start', resultZh: '先同步 → 记起点', body: 'wait for the GPU first', bodyZh: '先等 GPU 算完', tone: 'orange' },
+      { title: 'RUN THE EVENT', titleZh: '运行事件', result: 'end − start = duration', resultZh: '终点 − 起点 = 时长', body: 'sync again, read the end', bodyZh: '再同步，读终点', tone: 'blue' },
+      { title: 'WRITE ONE LINE', titleZh: '写一行记录', result: 'step_N/worker_M.jsonl', resultZh: 'step_N/worker_M.jsonl', body: 'one file per worker per step', bodyZh: '每个 worker 每步一个文件', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'duration = end − start; both clocks follow a GPU sync', zh: '时长 = 终点 − 起点；两个时钟都先同步 GPU' },
+      { en: `the example logs ${N.PROFILE_LOGGER_CALLS} events along the rollout path`, zh: `示例在 rollout 路径上记了 ${N.PROFILE_LOGGER_CALLS} 处事件` },
+      { en: 'every line: timestamp, event, duration_sec, workid, step', zh: '每行含 timestamp、event、duration_sec、workid、step' },
+      { en: 'Next: add up one step — which events cost the most?', zh: '下一步：把一步加起来，哪些事件最花时间？' },
+    ],
+    mobile: {
+      title: 'Time every event', titleZh: '给每个事件计时',
+      subtitle: 'one JSON line per event', subtitleZh: '每个事件一行 JSON',
+      foot: 'Sync the GPU before reading the clock.', footZh: '读时钟前先同步 GPU。',
+      legend: 'Orange = clock · blue = event · red = current', legendZh: '橙 = 时钟 · 蓝 = 事件 · 红 = 当前',
+      formulas: [
+        { en: 'duration = end − start, both after a sync', zh: '时长 = 终点 − 起点，都先同步' },
+        { en: `the example logs ${N.PROFILE_LOGGER_CALLS} events`, zh: `示例记了 ${N.PROFILE_LOGGER_CALLS} 处事件` },
+        { en: 'one file per worker per step', zh: '每个 worker 每步一个文件' },
+        { en: 'Next: which events cost the most?', zh: '下一步：哪些事件最花时间？' },
+      ],
+    },
+  }, {
+    caption: 'Generation takes 74% of the time. Preprocessing takes 19%, and it barely changes with response length.',
+    captionZh: '生成占 74% 的时间。预处理占 19%，而且几乎不随响应长度变化。',
+    title: 'Three events hold 99% of the time', titleZh: '三个事件占了 99% 的时间',
+    subtitle: 'average share of the run’s total time, per event', subtitleZh: '各事件占这次运行总时间的平均比例',
+    foot: `The other eight events together hold about ${N.PROFILE_EVENT_OTHERS_SHARE}%.`, footZh: `其余八个事件合计约 ${N.PROFILE_EVENT_OTHERS_SHARE}%。`,
+    legend: 'Blue = per-event share · orange = the wait · red = current', legendZh: '蓝 = 各事件占比 · 橙 = 等待 · 红 = 当前',
+    nodes: [
+      { title: 'ASYNC GENERATE', titleZh: '异步生成', result: `${N.PROFILE_EVENT_GENERATE_SHARE}%`, resultZh: `${N.PROFILE_EVENT_GENERATE_SHARE}%`, body: 'the model writing tokens', bodyZh: '模型在写 token', tone: 'blue' },
+      { title: 'PREPROCESSING', titleZh: '预处理', result: `${N.PROFILE_EVENT_PREPROCESS_SHARE}%`, resultZh: `${N.PROFILE_EVENT_PREPROCESS_SHARE}%`, body: 'readying requests; near-constant', bodyZh: '生成前准备请求；接近常数', tone: 'blue' },
+      { title: 'BARRIER WAIT', titleZh: 'BARRIER 等待', result: `${N.PROFILE_EVENT_BARRIER_SHARE}%`, resultZh: `${N.PROFILE_EVENT_BARRIER_SHARE}%`, body: 'waiting for the slowest worker', bodyZh: '等最慢的 worker', tone: 'orange' },
+    ],
+    formulas: [
+      { en: `${N.PROFILE_EVENT_GENERATE_SHARE} + ${N.PROFILE_EVENT_PREPROCESS_SHARE} + ${N.PROFILE_EVENT_BARRIER_SHARE} ≈ 99% of total time`, zh: `${N.PROFILE_EVENT_GENERATE_SHARE} + ${N.PROFILE_EVENT_PREPROCESS_SHARE} + ${N.PROFILE_EVENT_BARRIER_SHARE} ≈ 总时间的 99%` },
+      { en: 'preprocessing is near-constant per step, whatever the response length', zh: '预处理每步接近常数，与响应长度关系不大' },
+      { en: 'it can be computed when the dataset is built', zh: '它可以在构造数据集时就先算好' },
+      { en: 'Next: averages hide a single slow step — open one', zh: '下一步：平均数会盖住单个慢 step，打开一个看看' },
+    ],
+    mobile: {
+      title: 'Three events hold 99%', titleZh: '三个事件占 99%',
+      subtitle: 'share of total time, per event', subtitleZh: '各事件占总时间的比例',
+      foot: 'Eight other events share about 1%.', footZh: '其余八个事件合计约 1%。',
+      legend: 'Blue = share · orange = wait · red = current', legendZh: '蓝 = 占比 · 橙 = 等待 · 红 = 当前',
+      formulas: [
+        { en: '74.05 + 18.57 + 6.39 ≈ 99% of total time', zh: '74.05 + 18.57 + 6.39 ≈ 总时间的 99%' },
+        { en: 'preprocessing is near-constant per step', zh: '预处理每步接近常数' },
+        { en: 'it can be precomputed with the dataset', zh: '它可以在构造数据集时算好' },
+        { en: 'Next: open one slow step', zh: '下一步：打开一个慢 step' },
+      ],
+    },
+  }, {
+    caption: 'Worker 0 finishes 400 requests, then goes silent for 150 seconds. Seven workers wait at the barrier.',
+    captionZh: '0 号 worker 先完成约 400 条请求，然后 150 秒没有动静。其余 7 个 worker 在 barrier 等它。',
+    title: 'One slow step holds seven workers waiting', titleZh: '一个慢 step 让七个 worker 空等',
+    subtitle: `step 67 · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests per worker`, subtitleZh: `第 67 步 · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条`,
+    foot: `Approximate counts from the article; the peak did not return in ${N.PROFILE_PEAK_REPEATS} repeats.`, footZh: `数量是原文约数；之后 ${N.PROFILE_PEAK_REPEATS} 次重复实验没再出现。`,
+    legend: 'Blue = finished work · orange = silence or waiting · red = current', legendZh: '蓝 = 已完成 · 橙 = 静默或等待 · 红 = 当前',
+    nodes: [
+      { title: 'WORKER 0', titleZh: '0 号 worker', result: `~${N.PROFILE_PEAK_EARLY_REQS_APPROX} in ${N.PROFILE_PEAK_EARLY_S} s → silent`, resultZh: `${N.PROFILE_PEAK_EARLY_S} 秒约 ${N.PROFILE_PEAK_EARLY_REQS_APPROX} 条 → 静默`, body: `a ${N.PROFILE_PEAK_GAP_S} s gap with no completions`, bodyZh: `${N.PROFILE_PEAK_GAP_S} 秒没有一条完成`, tone: 'orange' },
+      { title: '7 OTHER WORKERS', titleZh: '其余 7 个 worker', result: 'done, then waiting', resultZh: '做完了，只能等', body: 'the barrier holds them all', bodyZh: 'barrier 拦住所有人', tone: 'plain' },
+      { title: 'TWO OUTLIER REQS', titleZh: '两条异常请求', result: `${N.PROFILE_PEAK_TURN_TWO_S} s vs ${N.PROFILE_PEAK_TURN_ONE_S} s`, resultZh: `${N.PROFILE_PEAK_TURN_TWO_S} 秒 vs ${N.PROFILE_PEAK_TURN_ONE_S} 秒`, body: 'one slow turn 2 · one slow reward', bodyZh: '一条第 2 轮慢 · 一条 reward 慢', tone: 'orange' },
+    ],
+    formulas: [
+      { en: `${N.PROFILE_PEAK_TRAIN_BATCH} prompts × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} samples ÷ ${N.PROFILE_PEAK_WORKERS} workers = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests each`, zh: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条` },
+      { en: `worker 0: ~${N.PROFILE_PEAK_EARLY_REQS_APPROX} done in ${N.PROFILE_PEAK_EARLY_S} s → ${N.PROFILE_PEAK_GAP_S} s silence → the rest`, zh: `0 号：${N.PROFILE_PEAK_EARLY_S} 秒约 ${N.PROFILE_PEAK_EARLY_REQS_APPROX} 条 → 静默 ${N.PROFILE_PEAK_GAP_S} 秒 → 其余才完成` },
+      { en: `one request: turn 1 generates ${N.PROFILE_PEAK_TURN_ONE_S} s, turn 2 generates ${N.PROFILE_PEAK_TURN_TWO_S} s`, zh: `一条请求：第 1 轮生成 ${N.PROFILE_PEAK_TURN_ONE_S} 秒，第 2 轮 ${N.PROFILE_PEAK_TURN_TWO_S} 秒` },
+      { en: 'the reward check is a CPU string compare, yet one call was slow', zh: 'reward 只是 CPU 字符串比较，却有一次很慢' },
+      { en: 'Next: if the tail is the problem, shorten it — changing one thing', zh: '下一步：既然是长尾拖慢，就只改一个变量砍掉它' },
+    ],
+    mobile: {
+      title: 'One slow step, seven waiting', titleZh: '一个慢 step，七个空等',
+      subtitle: `step 67 · ${N.PROFILE_PEAK_REQS_PER_WORKER} requests per worker`, subtitleZh: `第 67 步 · 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条`,
+      foot: `Approximate counts; absent in ${N.PROFILE_PEAK_REPEATS} repeats.`, footZh: `约数；${N.PROFILE_PEAK_REPEATS} 次重复没再出现。`,
+      legend: 'Blue = done · orange = waiting · red = current', legendZh: '蓝 = 已完成 · 橙 = 等待 · 红 = 当前',
+      formulas: [
+        { en: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests each`, zh: `${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条` },
+        { en: `worker 0: ${N.PROFILE_PEAK_EARLY_S} s → ${N.PROFILE_PEAK_GAP_S} s silence`, zh: `0 号：${N.PROFILE_PEAK_EARLY_S} 秒 → 静默 ${N.PROFILE_PEAK_GAP_S} 秒` },
+        { en: `one req: turn 1 = ${N.PROFILE_PEAK_TURN_ONE_S} s, turn 2 = ${N.PROFILE_PEAK_TURN_TWO_S} s`, zh: `一条请求：第 1 轮 ${N.PROFILE_PEAK_TURN_ONE_S} 秒，第 2 轮 ${N.PROFILE_PEAK_TURN_TWO_S} 秒` },
+        { en: 'one reward call was slow on CPU', zh: '一次 reward 计算在 CPU 上很慢' },
+        { en: 'Next: shorten the tail, changing one thing', zh: '下一步：只改一个变量砍长尾' },
+      ],
+    },
+  }, {
+    caption: 'Cutting the length cap from 1,000 to 600 keeps the same reward. Each step gets faster.',
+    captionZh: '长度上限从 1,000 降到 600，reward 收敛不变。每一步都更快了。',
+    title: 'Cut the cap, keep the reward', titleZh: '砍长度上限，保住 reward',
+    subtitle: 'one variable changes: the max response length', subtitleZh: '只改一个变量：响应长度上限',
+    foot: 'Reported on the same GSM8K run; curves are summarized, not replotted.', footZh: '来自同一 GSM8K 运行的报告；曲线是概括，不是重画。',
+    legend: 'Blue = reward · orange = time per step', legendZh: '蓝 = reward · 橙 = 每步时间',
+    compare: true,
+    nodes: [
+      { title: `CAP ${N.PROFILE_CAP_ORIGINAL}`, titleZh: `上限 ${N.PROFILE_CAP_ORIGINAL}`, result: `mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}, max at cap`, resultZh: `平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}，最大顶到上限`, body: 'slower step, same reward', bodyZh: '每步更慢，reward 一样', tone: 'plain' },
+      { title: `CAP ${N.PROFILE_CAP_TUNED}`, titleZh: `上限 ${N.PROFILE_CAP_TUNED}`, result: 'same reward curve', resultZh: 'reward 曲线相同', body: 'faster step, a stable gain', bodyZh: '每步更快，稳定变快', tone: 'blue' },
+    ],
+    formulas: [
+      { en: `mean response length ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}; the max always hits the cap`, zh: `响应平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；最大值总是顶到上限` },
+      { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: reward converges the same, time per step drops`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：reward 收敛相同，每步时间下降` },
+      { en: `even ${N.PROFILE_CAP_LOWEST} converges: step-0 reward −${N.PROFILE_LOWEST_STEP0_REWARD_DROP}, finally ${N.PROFILE_LOWEST_FINAL_REWARD}`, zh: `甚至 ${N.PROFILE_CAP_LOWEST} 也收敛：第 0 步 reward 跌 ${N.PROFILE_LOWEST_STEP0_REWARD_DROP}，最终 ${N.PROFILE_LOWEST_FINAL_REWARD}` },
+      { en: `but ${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST} brings no further speedup`, zh: `但 ${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST} 没有继续变快` },
+      { en: 'Next: the timeline names the slow event; kernel proof needs a trace', zh: '下一步：时间线指出慢的事件；要看 kernel 得抓 trace' },
+    ],
+    mobile: {
+      title: 'Cut the cap, keep the reward', titleZh: '砍上限，保住 reward',
+      subtitle: 'one variable: the length cap', subtitleZh: '只改长度上限',
+      foot: 'Reported curves, summarized.', footZh: '报告曲线的概括。',
+      legend: 'Blue = reward · orange = step time', legendZh: '蓝 = reward · 橙 = 每步时间',
+      formulas: [
+        { en: `mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}; max always at cap`, zh: `平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；最大顶到上限` },
+        { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: same reward, faster`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：reward 相同，更快` },
+        { en: `${N.PROFILE_CAP_LOWEST} also converges: −${N.PROFILE_LOWEST_STEP0_REWARD_DROP} → ${N.PROFILE_LOWEST_FINAL_REWARD}`, zh: `${N.PROFILE_CAP_LOWEST} 也收敛：跌 ${N.PROFILE_LOWEST_STEP0_REWARD_DROP} → ${N.PROFILE_LOWEST_FINAL_REWARD}` },
+        { en: `${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST}: no further speedup`, zh: `${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST}：没有继续变快` },
+        { en: 'Next: kernel proof needs a trace', zh: '下一步：看 kernel 要抓 trace' },
+      ],
+    },
+  }, {
+    caption: 'Two HTTP calls capture a trace while the server keeps running. No timeline shows memory that was never freed.',
+    captionZh: '服务不重启，两次 HTTP 调用就抓到一段 trace。但没释放的显存不会出现在时间线上。',
+    title: 'Capture a trace without a restart', titleZh: '不重启服务抓一段 trace',
+    subtitle: 'torch profiler over HTTP · nsys start/stop works alike', subtitleZh: 'HTTP 控制 torch profiler · nsys start/stop 同理',
+    foot: 'Trace files get large; capture only the window you need.', footZh: 'trace 文件很大，只抓需要的那一段。',
+    legend: 'Orange = your two calls · blue = the server · red = current', legendZh: '橙 = 你的两次调用 · 蓝 = 服务 · 红 = 当前',
+    flow: true,
+    nodes: [
+      { title: 'START', titleZh: '开始', result: 'POST /start_profile', resultZh: 'POST /start_profile', body: 'pick CPU, GPU, MEM', bodyZh: '可选 CPU、GPU、MEM', tone: 'orange' },
+      { title: 'SERVER KEEPS SERVING', titleZh: '服务继续跑', result: 'N steps or until stopped', resultZh: '抓 N 步或手动停', body: 'num_steps stops by itself', bodyZh: '设了 num_steps 会自动停', tone: 'blue' },
+      { title: 'STOP → TRACE FILE', titleZh: '停止得 trace', result: 'POST /end_profile', resultZh: 'POST /end_profile', body: 'one file per rank, mergeable', bodyZh: '每个 rank 一个文件，可合并', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'no restart, no preset window: start and stop when you choose', zh: '不用重启、不用预设窗口：想抓就抓，想停就停' },
+      { en: 'nsys: launch with --start-later, then nsys start / nsys stop', zh: 'nsys：启动加 --start-later，再 nsys start / nsys stop' },
+      { en: 'pin a row in the viewer to compare ranks side by side', zh: '在查看器里 pin 住一行，方便对照各个 rank' },
+      { en: 'the timeline shows where the wait is — not which memory never freed', zh: '时间线指出等待在哪，但看不出哪块显存没释放' },
+      { en: 'Next chapter: how do you find memory that was never freed?', zh: '下一章：怎样找到没释放的显存？' },
+    ],
+    mobile: {
+      title: 'Trace without a restart', titleZh: '不重启抓 trace',
+      subtitle: 'HTTP start/stop the profiler', subtitleZh: 'HTTP 启停 profiler',
+      foot: 'Capture only the window you need.', footZh: '只抓需要的那一段。',
+      legend: 'Orange = your calls · blue = server · red = current', legendZh: '橙 = 调用 · 蓝 = 服务 · 红 = 当前',
+      formulas: [
+        { en: 'start and stop when you choose', zh: '想抓就抓，想停就停' },
+        { en: 'nsys: --start-later, then start / stop', zh: 'nsys：--start-later，再 start / stop' },
+        { en: 'pin a row to compare ranks', zh: 'pin 住一行对照各 rank' },
+        { en: 'no timeline shows unfreed memory', zh: '时间线看不出没释放的显存' },
+        { en: 'Next chapter: find unfreed memory', zh: '下一章：找没释放的显存' },
+      ],
+    },
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update();
+    updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => {
+      query.removeEventListener('change', update);
+      motion.removeEventListener('change', updateMotion);
+    };
+  });
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const s = step;
+    phase = 0;
+    const count = steps[s].nodes.length + 1;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
+      const ms = count * 1400 + 4500;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const start = 80;
+  const phoneStride = 136;
+  const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
+  const formulaStart = 315;
+  const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
+  const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * 29 + 45);
+  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const nodeW = (count: number) => count === 2 ? 260 : 200;
+  const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : 35 + i * 225;
+  const shown = (i: number) => cur.compare || i <= phase;
+  const aria = $derived([
+    $lang === 'zh' ? cur.captionZh : cur.caption,
+    phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
+    ...cur.nodes.map((node) => `${t(node.title, node.titleZh)}: ${t(node.result, node.resultZh)}. ${t(node.body, node.bodyZh)}`),
+    ...formulas.map((line) => t(line.en, line.zh)),
+    phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh),
+  ].join(' '));
+</script>
+
+{#snippet hbar(x: number, y: number, w: number, frac: number, tone: Tone, dashed = false)}
+  <rect {x} {y} width={Math.max(3, w * frac)} height="10" rx="3" fill={fill(tone)} stroke={stroke(tone)} stroke-dasharray={dashed ? '4 3' : '0'} />
+{/snippet}
+
+{#snippet track(x: number, y: number, w: number)}
+  <rect {x} {y} width={w} height="10" rx="3" fill="none" stroke="var(--line)" stroke-dasharray="2 3" />
+{/snippet}
+
+{#snippet pill(x: number, y: number, w: number, label: string, tone: Tone)}
+  <g in:fly={{ y: -6, duration: 350 }} out:fade={{ duration: 120 }}>
+    <rect {x} {y} width={w} height="24" rx="7" fill={fill(tone)} stroke={stroke(tone)} stroke-width="2" />
+    <text x={x + w / 2} y={y + 16} text-anchor="middle" class="tiny strong">{label}</text>
+  </g>
+{/snippet}
+
+{#snippet mechanism(i: number, x: number, y: number, w: number)}
+  <g data-mechanism={step + 1} data-node={i}>
+  {#if step === 0}
+    {#if i === 0}
+      {@render hbar(x + 20, y + 72, w - 40, 1, 'plain')}
+      <text x={x + w / 2} y={y + 98} text-anchor="middle" class="tiny">{t('one step = one number', '一步 = 一个数字')}</text>
+    {:else if i === 1}
+      {@const fracs = [0.32, 0.38, 0.25, 0.4, 0.3, 0.36, 0.22, 0.34]}
+      {@const dashedX = x + 14 + (w - 28) * 0.4}
+      {#each fracs as frac, j}
+        <rect x={x + 14} y={y + 56 + j * 6} width={(w - 28) * frac} height="5" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.75" />
+      {/each}
+      <line x1={dashedX} y1={y + 54} x2={dashedX} y2={y + 108} stroke="var(--fg)" stroke-width="1" stroke-dasharray="3 3" />
+      <text x={dashedX + 6} y={y + 84} class="tiny">40%</text>
+    {:else}
+      {@render hbar(x + 14, y + 64, w - 28, 1, 'orange')}
+      {@render hbar(x + 14, y + 84, w - 28, 0.94, 'orange')}
+    {/if}
+  {:else if step === 1}
+    {#if i === 0}
+      {@render pill(x + 14, y + 64, (w - 36) / 2, t('sync GPU', '同步 GPU'), 'orange')}
+      {@render pill(x + 22 + (w - 36) / 2, y + 64, (w - 36) / 2, t('start', '起点'), 'orange')}
+    {:else if i === 1}
+      <line x1={x + 20} y1={y + 60} x2={x + 20} y2={y + 88} stroke="var(--fg)" stroke-width="1.5" />
+      <line x1={x + w - 24} y1={y + 60} x2={x + w - 24} y2={y + 88} stroke="var(--fg)" stroke-width="1.5" />
+      {@render hbar(x + 22, y + 68, w - 48, 1, 'blue')}
+      <text x={x + w / 2} y={y + 98} text-anchor="middle" class="tiny">{t('duration', '时长')}</text>
+    {:else}
+      <text x={x + 12} y={y + 64} class="celltext">{'{"event":"async_generate",'}</text>
+      <text x={x + 12} y={y + 80} class="celltext">{'"duration_sec":d,"step":N}'}</text>
+      <text x={x + 12} y={y + 96} class="celltext">→ step_N/worker_M.jsonl</text>
+    {/if}
+  {:else if step === 2}
+    {@const share = i === 0 ? N.PROFILE_EVENT_GENERATE_SHARE : i === 1 ? N.PROFILE_EVENT_PREPROCESS_SHARE : N.PROFILE_EVENT_BARRIER_SHARE}
+    {@render track(x + 14, y + 70, w - 28)}
+    {@render hbar(x + 14, y + 70, w - 28, share / 100, i === 2 ? 'orange' : 'blue')}
+    <text x={x + w / 2} y={y + 100} text-anchor="middle" class="tiny">{t('track = 100% of total time', '轨道 = 总时间的 100%')}</text>
+  {:else if step === 3}
+    {#if i === 0}
+      {@const left = x + 14}
+      {@const span = w - 28}
+      {@const earlyEnd = N.PROFILE_PEAK_EARLY_S / (N.PROFILE_PEAK_EARLY_S + N.PROFILE_PEAK_GAP_S + 25)}
+      {@const gapEnd = (N.PROFILE_PEAK_EARLY_S + N.PROFILE_PEAK_GAP_S) / (N.PROFILE_PEAK_EARLY_S + N.PROFILE_PEAK_GAP_S + 25)}
+      <rect x={left + span * earlyEnd} y={y + 52} width={span * (gapEnd - earlyEnd)} height="34" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" stroke-dasharray="4 3" />
+      {#each Array(5) as _, j}
+        <rect x={left + 2 + j * (span * earlyEnd - 8) / 4} y={y + 56} width="3" height="26" rx="1.5" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.75" />
+      {/each}
+      <rect x={left + span * 0.93} y={y + 56} width="5" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.75" />
+      <rect x={left + span * 0.97} y={y + 56} width="5" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.75" />
+      <text x={left + span * earlyEnd / 2} y={y + 100} text-anchor="middle" class="tiny">{N.PROFILE_PEAK_EARLY_S} s</text>
+      <text x={left + span * (earlyEnd + gapEnd) / 2} y={y + 100} text-anchor="middle" class="tiny">{N.PROFILE_PEAK_GAP_S} s</text>
+    {:else if i === 1}
+      {#each Array(7) as _, j}
+        <rect x={x + 14} y={y + 54 + j * 8} width={(w - 28) * 0.45} height="5" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="0.75" />
+        <line x1={x + 14 + (w - 28) * 0.45} y1={y + 56.5 + j * 8} x2={x + w - 14} y2={y + 56.5 + j * 8} stroke="var(--gen)" stroke-width="1.5" stroke-dasharray="3 3" />
+      {/each}
+    {:else}
+      {@render track(x + 14, y + 60, w - 28)}
+      {@render hbar(x + 14, y + 60, w - 28, N.PROFILE_PEAK_TURN_ONE_S / N.PROFILE_PEAK_TURN_TWO_S, 'blue')}
+      {@render hbar(x + 14, y + 86, w - 28, 1, 'orange')}
+      <text x={x + 20 + (w - 28) * N.PROFILE_PEAK_TURN_ONE_S / N.PROFILE_PEAK_TURN_TWO_S} y={y + 69} class="tiny">{t(`turn 1 · ${N.PROFILE_PEAK_TURN_ONE_S} s`, `第 1 轮 · ${N.PROFILE_PEAK_TURN_ONE_S} 秒`)}</text>
+      <text x={x + w - 16} y={y + 84} text-anchor="end" class="tiny">{t(`turn 2 · ${N.PROFILE_PEAK_TURN_TWO_S} s`, `第 2 轮 · ${N.PROFILE_PEAK_TURN_TWO_S} 秒`)}</text>
+    {/if}
+  {:else if step === 4}
+    <path d={`M${x + 18} ${y + 92} C${x + w * 0.45} ${y + 68} ${x + w * 0.6} ${y + 62} ${x + w - 18} ${y + 60}`} fill="none" stroke="var(--accent)" stroke-width="2" />
+    <text x={x + w - 14} y={y + 74} text-anchor="end" class="tiny">{t('reward', 'reward')}</text>
+    {#if phase >= 1}
+      {@render hbar(x + 18, y + 100, w - 36, i === 0 ? 1 : 0.68, 'orange')}
+      <text x={x + w - 14} y={y + 96} text-anchor="end" class="tiny">{t('time per step', '每步时间')}</text>
+    {/if}
+  {:else if step === 5}
+    {#if i === 0}
+      {@render pill(x + 10, y + 68, w - 20, 'POST /start_profile', 'orange')}
+    {:else if i === 1}
+      <rect x={x + 20} y={y + 58} width={w - 40} height="30" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+      {#each Array(3) as _, j}
+        <circle cx={x + w / 2 - 14 + j * 14} cy={y + 73} r="3.5" fill="var(--accent)" />
+      {/each}
+      <text x={x + w / 2} y={y + 100} text-anchor="middle" class="tiny">{t('serving + recording', '服务中 + 记录中')}</text>
+    {:else}
+      {@render pill(x + 10, y + 54, w - 20, 'POST /end_profile', 'orange')}
+      <text x={x + w / 2} y={y + 96} text-anchor="middle" class="celltext">merged-N.trace.json.gz</text>
+    {/if}
+  {/if}
+  </g>
+{/snippet}
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
+      <defs><marker id="profile-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
+      <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
+      {#if phone}
+        {#each cur.nodes as node, i}
+          {@const y = start + i * phoneStride}
+          <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
+            <rect x="25" y={y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x="150" y={y + 43} text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
+            {#if cur.compare || phase >= i}{@render mechanism(i, 25, y, 250)}{/if}
+            <text x="150" y={y + 114} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
+          </g>
+        {/each}
+        {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+        <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
+      {:else}
+        {#each cur.nodes as node, i}
+          {@const w = nodeW(cur.nodes.length)}
+          {@const x = nodeX(i, cur.nodes.length)}
+          <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
+            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <text x={x + w / 2} y="129" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x={x + w / 2} y="155" text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
+            {#if cur.compare || phase >= i}{@render mechanism(i, x, 105, w)}{/if}
+            <text x={x + w / 2} y="250" text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
+          </g>
+        {/each}
+        {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 29} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+        <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh} deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 11px; fill: var(--fg); }
+  .celltext { font-family: var(--mono); font-size: 10px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
+  .reveal { transition: opacity 450ms; }
+  @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
+</style>

@@ -452,3 +452,36 @@ export const AGENT_SHORT_RESPONSE_TOKENS = AGENT_CONTEXT_BEFORE_SECOND_TOKENS;
 export const AGENT_SHORT_PADDING_TOKENS = AGENT_RESPONSE_TOKENS - AGENT_SHORT_RESPONSE_TOKENS;
 
 export const AGENT_CONFIGURED_RESPONSE_LENGTH = AGENT_RESPONSE_TOKENS;
+
+// Reported multi-turn rollout profile in Awesome-ML-SYS verl/multi-turn/tool_examples/profile.md.
+// Bar layouts that use these shares are illustrative, not replotted measurements.
+export const PROFILE_TAIL_REQUEST_SHARE = 0.8;
+export const PROFILE_TAIL_TIME_SHARE = 0.4;
+export const PROFILE_LOGGER_MAX_LINES = 50;
+export const PROFILE_LOGGER_CALLS = 36;
+export const PROFILE_EVENT_GENERATE_SHARE = 74.05;
+export const PROFILE_EVENT_PREPROCESS_SHARE = 18.57;
+export const PROFILE_EVENT_BARRIER_SHARE = 6.39;
+export const PROFILE_EVENT_OTHERS_SHARE = Number((100 - PROFILE_EVENT_GENERATE_SHARE - PROFILE_EVENT_PREPROCESS_SHARE - PROFILE_EVENT_BARRIER_SHARE).toFixed(2));
+
+// One anomalous step in the same article: step 67, worker 0 against seven waiting workers.
+export const PROFILE_PEAK_WORKERS = 8;
+export const PROFILE_PEAK_TRAIN_BATCH = 256;
+export const PROFILE_PEAK_SAMPLES_PER_PROMPT = 16;
+export const PROFILE_PEAK_TOTAL_REQS = PROFILE_PEAK_TRAIN_BATCH * PROFILE_PEAK_SAMPLES_PER_PROMPT;
+export const PROFILE_PEAK_REQS_PER_WORKER = PROFILE_PEAK_TOTAL_REQS / PROFILE_PEAK_WORKERS;
+// The article says "大概 400 条": an approximate count, not an exact one.
+export const PROFILE_PEAK_EARLY_REQS_APPROX = 400;
+export const PROFILE_PEAK_EARLY_S = 25;
+export const PROFILE_PEAK_GAP_S = 150;
+export const PROFILE_PEAK_TURN_ONE_S = 20;
+export const PROFILE_PEAK_TURN_TWO_S = 150;
+export const PROFILE_PEAK_REPEATS = 6;
+
+// The controlled fix in the same article: only the response-length cap changes.
+export const PROFILE_CAP_ORIGINAL = 1000;
+export const PROFILE_CAP_TUNED = 600;
+export const PROFILE_MEAN_RESPONSE_TOKENS = 500;
+export const PROFILE_CAP_LOWEST = 400;
+export const PROFILE_LOWEST_STEP0_REWARD_DROP = 0.1;
+export const PROFILE_LOWEST_FINAL_REWARD = 0.95;
