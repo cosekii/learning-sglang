@@ -1,0 +1,1683 @@
+{
+  "failures": [],
+  "stateCount": 22,
+  "targetStateCount": 16,
+  "regressionStateCount": 6,
+  "states": [
+    {
+      "name": "voxt03-s5-en-desktop-direct",
+      "counter": "05/08",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-en-desktop-previous",
+      "counter": "05/08",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-zh-desktop-direct",
+      "counter": "05/08",
+      "language": "zh",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-zh-desktop-previous",
+      "counter": "05/08",
+      "language": "zh",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-en-390-direct",
+      "counter": "05/08",
+      "language": "en",
+      "stage": [
+        0,
+        57.375,
+        390,
+        995.609375
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-en-390-previous",
+      "counter": "05/08",
+      "language": "en",
+      "stage": [
+        0,
+        57.375,
+        390,
+        995.609375
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 5 · High-pass reduces low hum\n\nIn one line: The default",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-zh-390-direct",
+      "counter": "05/08",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        973.53125
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s5-zh-390-previous",
+      "counter": "05/08",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        973.53125
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 5 步 · 高通减弱低频嗡声\n\n一句话： 默认高通把模型副本中的 50 Hz 嗡声减弱约 16.4 dB，而 200",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-en-desktop-direct",
+      "counter": "06/08",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-en-desktop-previous",
+      "counter": "06/08",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-zh-desktop-direct",
+      "counter": "06/08",
+      "language": "zh",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-zh-desktop-previous",
+      "counter": "06/08",
+      "language": "zh",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-en-390-direct",
+      "counter": "06/08",
+      "language": "en",
+      "stage": [
+        0,
+        57.375,
+        390,
+        993.25
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-en-390-previous",
+      "counter": "06/08",
+      "language": "en",
+      "stage": [
+        0,
+        57.375,
+        390,
+        993.25
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-zh-390-direct",
+      "counter": "06/08",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        971.171875
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "voxt03-s6-zh-390-previous",
+      "counter": "06/08",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        971.171875
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "PR #2833",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "ch-s1-en-desktop",
+      "counter": "01/14",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 15.545833333333334,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 1 · Opening one layer of the model\n\nIn one line: chapte",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 1 · Opening one layer of the model\n\nIn one line: chapte",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 1 · Opening one layer of the model\n\nIn one line: chapte",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "ch-s1-zh-390",
+      "counter": "01/14",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        897.234375
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "A",
+          "className": "",
+          "text": "Meta 官方 Llama 3 代码",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "Meta 官方 Llama 3 代码",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "A",
+          "className": "",
+          "text": "Meta 官方 Llama 3 代码",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": {
+        "focusInside": true,
+        "title": "深入讲解 · 第 2 / 14 步"
+      }
+    },
+    {
+      "name": "omni-s7-en-desktop",
+      "counter": "07/08",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 19.9875,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 7 · Failure output before and after the response starts",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 7 · Failure output before and after the response starts",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← Previous step",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "omni-s7-zh-390",
+      "counter": "07/08",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        1430.734375
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 7 步 · 响应开始前后，失败输出不同\n\n一句话： 首个声音前，HTTP SSE 和 raw audio 返回 JS",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 7 步 · 响应开始前后，失败输出不同\n\n一句话： 首个声音前，HTTP SSE 和 raw audio 返回 JS",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "← 上一步",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "ml-sys-s1-en-desktop",
+      "counter": "01/08",
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "minFont": 14.805555555555557,
+      "dialogOpen": true,
+      "dialogTop": 0,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": false,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 1 · Prepare 256 answers before training\nOne sentence. T",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 1 · Prepare 256 answers before training\nOne sentence. T",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "Step 1 · Prepare 256 answers before training\nOne sentence. T",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "Next step →",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    },
+    {
+      "name": "ml-sys-s1-zh-390",
+      "counter": "01/08",
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        1242.71875
+      ],
+      "minFont": 11.760416666666666,
+      "dialogOpen": true,
+      "dialogTop": 337.609375,
+      "ariaExpanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "canvasVisible": true,
+      "focusInside": true,
+      "tabs": [
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 1 步 · 一轮先准备 256 个回答\n一句话。 自带配置让模型给 32 道题各写 8 个回答，收齐 256 个回答",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 1 步 · 一轮先准备 256 个回答\n一句话。 自带配置让模型给 32 道题各写 8 个回答，收齐 256 个回答",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "close svelte-fsbqf0",
+          "text": "×",
+          "inside": true
+        },
+        {
+          "tag": "DIV",
+          "className": "deep-body svelte-fsbqf0",
+          "text": "第 1 步 · 一轮先准备 256 个回答\n一句话。 自带配置让模型给 32 道题各写 8 个回答，收齐 256 个回答",
+          "inside": true
+        },
+        {
+          "tag": "BUTTON",
+          "className": "svelte-fsbqf0",
+          "text": "下一步 →",
+          "inside": true
+        }
+      ],
+      "wrapped": {
+        "tag": "BUTTON",
+        "className": "close svelte-fsbqf0",
+        "text": "×",
+        "inside": true
+      },
+      "stepChange": null
+    }
+  ]
+}

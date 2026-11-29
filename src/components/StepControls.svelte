@@ -42,6 +42,14 @@
     if (next !== step) onchange(next);
   }
   function jump(s: number) { if (s !== step) onchange(s); }
+  function trapFocus(e: KeyboardEvent) {
+    if (e.key !== 'Tab' || !panel) return;
+    const items = [...panel.querySelectorAll<HTMLElement>('button:not(:disabled), a[href], [tabindex="0"]')];
+    const first = items[0], last = items.at(-1);
+    if (!first || !last) return;
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 
   // One viz per page, so the whole window drives it: ← → step.
   function onkey(e: KeyboardEvent) {
@@ -85,7 +93,7 @@
 </div>
 
 {#if shownDeep}
-  <dialog id="deep-panel" class="deep-panel" bind:this={panel} aria-labelledby="deep-title" onclose={() => { open = false; localStorage.setItem('deep', '0'); launcher?.focus(); }}>
+  <dialog id="deep-panel" class="deep-panel" bind:this={panel} aria-labelledby="deep-title" onkeydown={trapFocus} onclose={() => { open = false; localStorage.setItem('deep', '0'); launcher?.focus(); }}>
     <header>
       <span id="deep-title">{t('Deep dive', '深入讲解')} · {t(`step ${step + 1} of ${total}`, `第 ${step + 1} / ${total} 步`)}</span>
       <button class="close" autofocus onclick={() => toggle(false)} title={t('Close (Esc)', '关闭（Esc）')}>×</button>

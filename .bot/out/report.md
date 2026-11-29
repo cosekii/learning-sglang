@@ -9,6 +9,18 @@
 
 ---
 
+# lane k2 本轮报告 · ML-22 deep drawer 焦点圈定
+
+日期：2026-11-29。类型：P1 修旧。开始 HEAD 与 `origin/tutorials` 均为 `5be99db`，工作树干净。direction 指定的 ML 01 Step 8 已由 `b60101d` 和 `5d2ee2e` 完成，本轮不回写；接着只修共享 `StepControls.svelte` 的 Tab 圈定。没有改任何章节正文、其他书的内容、第 1 本受保护英文或 `.bot/memory/`。
+
+- **复现与根因**：Voxt 03 Step 5 中文 390 px 打开 deep 后，焦点顺序为 close → deep-body → Previous → Next → **BODY**，第 4 次 Tab 离开 modal。原生 `<dialog>` 在当前 Chrome 中仍让这个边界落到 `BODY`，所以只在 dialog 上补首尾循环：最后一个可聚焦对象按 Tab 回到 close，close 按 Shift+Tab 回到最后一个对象。生产代码净增 9 行。
+- **定点矩阵**：`.bot/out/ml22-focus-audit.mjs` 重跑 Voxt 03 Steps 5／6，覆盖英中桌面、英中 390 px、direct／前步入口，共 **16 状态**。每状态连续 8 次 Tab 均在 dialog 内，并显式验证最后一个对象回到 close；Esc 均关闭且焦点回到 Deep dive。**16／16 通过，BODY 次数 0**。
+- **跨书回归**：Learning SGLang Ch.2、Omni Ch.14 Step 7、ML Ch.6 各跑英文桌面和中文 390 px，加上述 16 状态共 **22 状态、`failures=[]`**。开 drawer 前后 stage 几何不变；桌面最低可见 SVG 字 **14.806 CSS px**；手机 sheet 顶边 **337.609 px** 且 canvas 保持可见；页面和 deep 横溢均为 0。Ch.2 中文 Step 1 的正文链接聚焦后按 ArrowRight，标题进入第 2 步且焦点仍在 dialog 内。
+- **硬门**：`npm run build` **73 页**通过；Voxt 03、Omni 14、ML 06、Learning SGLang 02 的 transcript 重生成均零 diff，无规则告警；四章英中 360／390／430 px mobile 均无 layout break，Ch.2 只有既有 FONT AUDIT。四章 deep-check、zh-check 全过；Voxt 03、Omni 14、ML 06 readability 各 **0** 机械问题。Ch.2 readability 仍报 **9** 个既有受保护英文问题，本轮未改英文，也不记为回归。`git diff --check` 干净。
+- **证据与边界**：报告为 `.bot/out/ml22-focus-audit/report.json`，代表图为 `.bot/out/ml22-focus-audit/voxt03-s5-zh-390-direct-deep.png` 和 `ml-sys-s1-zh-390-deep.png`。当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过；结论来自真实 Tab 操作、DOM、几何和上述硬门。ML-22 只记作者修复完成，待协调固定复审，不自行核销；ML-21、Voxt-22 和其他 queued 项未改。未跑全站回归、真实模型、GPU 或主人最终视觉验收。本轮 4323 dev server（pid 18360）已停止，审计标签页和浏览器均已关闭；收尾 `pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。
+
+---
+
 ## 2026-11-29 15:19 PST · lane k1 · Omni-71 第 9 章图外拒绝规则
 
 - **单元**：开始 HEAD 为 `1f81964`，工作树干净。按指定顺序只做 **Omni-71**，范围为 Omni 09 Step 6 的双语 deep、MDX 和生成 transcript；Omni-69／70 等 queued 批次未回写，`.bot/memory/` 未改。
