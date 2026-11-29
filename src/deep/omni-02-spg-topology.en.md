@@ -186,6 +186,8 @@ Step 1 copied whole independent processes so different replicas could handle dif
 
 The picture does not claim exactly half the memory or twice the speed. Model structure constrains weight partitioning, other state and buffers need not divide evenly, and TP adds communication between its processes. This step covers topology without measuring memory or latency.
 
+**Selection boundary · not drawn:** ML Systems Ch. 4 Step 1 uses constructed values: four GPUs spend $8+2=10$ ms, while eight GPUs spend $4+7=11$ ms. Saving 4 ms of compute adds 5 ms of communication, so more GPUs finish 1 ms later. These are teaching values, not a Qwen benchmark. Ch. 8 Steps 6–8 explain the one-change A/B method. Ch. 13 Steps 4–5 cover TP1 one-card budget constraints, not per-process TP2 memory accounting. Use those comparisons to choose a TP size; this step does not pick a winner.
+
 ### Scope and sources
 
 The configuration first gives a TP stage its own logical process, then expands that logical process into $T$ OS processes. With `tp_size > 1`, `gpu` must list $T$ distinct GPU ids. The topology accepts a TP declaration only when the stage's model implementation also supports it. This example uses Qwen3-Omni's `thinker`, which exposes a TP path; it does not assume every stage supports TP.

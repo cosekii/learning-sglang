@@ -23,6 +23,8 @@ This step covers layout only. Learning SGLang Ch. 18 Step 5 explains the local h
 
 Step 3 uses a minimal `thinker` example with `tp_size = 2` and `gpu = [0, 1]`. It first sends request A through one TP1 process. The TP2 panel forms process 1 on GPU 0 and process 2 on GPU 1 before any request enters. Only then does request A enter process 1, which distributes work so both processes compute on the same request. The animation counts logical stages, TP processes and GPUs without measuring memory or latency. Its closing question returns to Step 1's copies. Chapter 3 Step 1 answers with A and C using copy 0, B using copy 1, and a saved binding for each request.
 
+This step covers layout only. ML Systems Ch. 4 Step 1 gives a constructed selection example: moving from four to eight GPUs saves 4 ms of compute but adds 5 ms of communication, so the total rises from 10 to 11 ms. These teaching values are not a Qwen benchmark. Ch. 8 Steps 6–8 explain the one-change A/B method. Ch. 13 Steps 4–5 cover TP1 one-card budget constraints, not per-process TP2 memory accounting. This chapter does not choose a TP size or claim half the memory or twice the speed.
+
 Step 1 source revision: `sglang-omni origin/main@48ee40b2563492de95efc952a0c7470db087d8a9`. Step 2 source revision: `sglang-omni origin/main@92d72512197f9a0a4ef0583f8ea789cf50f316be`. Step 3 source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`. The deep dive lists the exact files and lines.
 
 </details>
@@ -39,6 +41,8 @@ Step 1 source revision: `sglang-omni origin/main@48ee40b2563492de95efc952a0c7470
 本步只讲怎么摆。Learning SGLang 第 18 章第 5 步讲同进程交接、不复制和接收方只读的约束，并给出 Qwen3-Omni 纯文字全 stage 共用进程流水线平均延迟下降 33% 的结果。这个结果没有测量 `talker_ar` 和 `code2wav`，也没有单独改变进程分组。本书第 8 章第 6–8 步讲单变量 A/B 方法。本步没有这两个语音 stage 的进程内存或排队实测，所以不选哪种摆法更好。
 
 第 3 步使用 `tp_size = 2`、`gpu = [0, 1]` 的最小 `thinker` 例子。动画先让请求 A 进入一个 TP1 进程。TP2 图先形成 GPU 0 上的进程 1 和 GPU 1 上的进程 2，此时还没有请求进入。随后请求 A 才进入进程 1，由进程 1 分活，让两个进程一起处理同一个请求。图中数逻辑 stage、TP 进程和 GPU，不测量显存或延迟。收尾问题回到第 1 步的多个副本。第 3 章第 1 步用 A、C 去第 0 份，B 去第 1 份来回答，并给每个请求记下绑定。
+
+本步只讲怎么摆。ML Systems 第 4 章第 1 步给出构造的选择例子：从 4 张 GPU 加到 8 张，计算少了 4 ms，通信多了 5 ms，总时间从 10 ms 变成 11 ms。这些是教学数字，不是 Qwen 实测。本书第 8 章第 6–8 步讲单变量 A/B 方法，第 13 章第 4–5 步只给 TP1 单卡预算约束，不给 TP2 每个进程的显存账。本章不替读者选 TP 大小，也不声称显存减半或速度翻倍。
 
 第 1 步源码版本：`sglang-omni origin/main@48ee40b2563492de95efc952a0c7470db087d8a9`。第 2 步源码版本：`sglang-omni origin/main@92d72512197f9a0a4ef0583f8ea789cf50f316be`。第 3 步源码版本：`sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`。精确文件和行号见深入讲解。
 

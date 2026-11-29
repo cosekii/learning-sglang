@@ -1,3 +1,14 @@
+## 2026-11-29 15:54 PST · lane k1 · Omni-72 第 2 章三步选择边界完成
+
+- **单元**：Step 3 开始 HEAD 为 `0ac29db`，前两步已推 origin，工作树干净。本提交完成 Omni-72 的 Step 3，并汇总整章证据；范围为 Omni 02 双语组件、MDX、deep、生成 transcript、评分与进度记录。未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：Step 3 舞台写明「只讲怎么摆 · TP 代价规则：ML Systems 第 4 章第 1 步」。双语 MDX 与 deep 用该章的图外构造例给出 $8+2=10$ 与 $4+7=11$ ms：计算少 4 ms、通信多 5 ms，更多卡反而晚 1 ms。数字不是 Qwen 实测；第 8 章给单变量 A/B，第 13 章第 4–5 步只给 TP1 单卡预算，不给 TP2 每进程显存账。同一请求与独立副本仍由请求卡和 deep 区分，不选 TP 获胜配置。
+- **评分与冷读**：Step 3 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。独立 `explore` 单步与整章终审均 **PASS**、剩余洞 0，认为可 queued 等协调复审。**Omni-72 三步作者修复完成，不自行核销。**
+- **最终硬门**：`npm run build` **73 页**通过；全章 readability **0** 机械问题；deep-check、指定 4322 的 zh-check、英中全章三宽度 mobile、中文 Step 3 字号门和 `git diff --check` 全过。transcript 连续两次一致，**1,217 词**，SHA-256 `01e83201a93762acda210f4e8b116f66f0d366591b9053b8e96d00643f7f18a5`，无布局告警。
+- **整章矩阵**：`.bot/out/omni72-selection-audit/report.json` 为 **18 组合、90 相位 + 9 deep = 99 状态、0 failures**。每步覆盖英中桌面、中文 390 px × direct／前步入口；Step 1 前步入口从第 1 章末步点击下一章，其余用 ArrowRight。英中桌面与中文 390 px 各 30 相位，最低字号分别为英文桌面 **11.257**、中文桌面 **12.056**、中文 390 px **11.760 CSS px**；SVG 出界、页面与 deep 横溢均为 0。代表图 `.bot/out/omni72-selection-audit/en-desktop-direct-s3-final.png`。
+- **证据边界与剩余**：当前模型不支持图像输入，英文 OCR、DOM、transcript 与几何结果作为证据，未声称视觉通过。未跑全站回归、真实 SGLang-Omni、模型、GPU 或新性能测量；TP2 每进程显存账仍明确未提供，不用 TP1 账代替。下一单元按 direction 与 owner order 先核本书未 queued 的开放 P0，再做 **Omni-73**，P2 后移。4322 dev server（pid 37192）已停止，审计浏览器已关闭，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4322/learning-sglang/omni/ch/02-spg-topology/?step=3`，查看前在本目录运行 `npx astro dev --background --port 4322`。
+
+---
+
 ## 2026-11-29 15:49 PST · lane k1 · Omni-72 第 2 章 Step 2 共用进程选择边界
 
 - **单元**：开始 HEAD 为 `fc49a1c`，Step 1 已推 origin，工作树干净。本提交只改 Omni 02 Step 2 的双语组件、MDX、deep、生成 transcript 与评分记录。
