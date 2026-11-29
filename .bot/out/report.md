@@ -4228,3 +4228,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **ML-59**（2 文件）：Step 3 图上段「hatched 40-token old user／斜线是旧 40 token user」改为「dashed-outline／虚线框」。对照组件 `HybridStateCache.svelte:228,262`（step index 2）：旧 user 为 `fill="var(--bg)" stroke-dasharray="5 3"` 的普通填充虚线框，无 pattern fill；`released-tail` 斜线 pattern 只在 Step 2（displayed）用于释放槽位，其 deep 既有「hatching／斜线」表述正确未动。Step 3 另一条「dashed box／虚线框」指 eos 需求的摘要框（`stroke-dasharray="6 4"`），本就正确。
 - **门**：dev server 4340（内联 cacheDir＋fs.allow，同上轮）；`astro build` 编程调用 72 页 rc=0；`deep-check 02/03` ok；readability 两章全步 0 机械问题；`zh-check ONLY=2,3` all clear。deep 探针实读 DOM：英中 02/s3 渲染新卡片名、03/s3 渲染 dashed-outline／虚线框且无残留 hatch／斜线，deep clientWidth=scrollWidth=489、页面横溢 0、KaTeX 错误 0；deep-shot 四张（02/s3、03/s3 英中）存 fence tmp。transcript 无需重生成（deep 与组件均无 diff 来源变化）。
 - **遗留**：ML-58/59 的关闭由协调固定复审决定，不提前核销。本书开放项清零（除 queued 修复与共享 ML-21/22）；下一单元等 direction.md 新指示或按 SOUL 取自主优化项。收尾：4340 dev server 与探针 Chrome 已关。
+
+## 2026-11-28 19:35 PST · lane d · Voxt 薄章理由轮（quality.md P1 薄章 ch1/2/5 ＋ P2 两条）
+
+- **单元**（上轮报告自排的下一单元：quality.md `0aea6ab` P1「one-dictation・helper-permissions-hotkeys・language-model-connection/全章薄且无薄的理由」。direction.md 派的 Voxt-05 `1ecc458` 与 Voxt-03～10、上轮 ch1/ch2 判决步修复均 queued 不返工；该 P1 的另一半——判决步 held-reveal——已由 queued `74cf061`／`7b91a92` 覆盖，本轮交付剩下的一半：MDX 散文写明少讲了什么、为什么）。取 finding 给的「写明薄的理由」一支（EVAL §6 厚度条的原文要求），未把 deep 机制提为新舞台步——本章 ch1/ch2/ch5 组件均有 queued 修复在等固定复审，不在同文件里再加步。教程提交 `a7a7604`（rebase 过 k2 `733f594`）、`4222dff`，已推 origin/tutorials。
+- **改动**（3 个 MDX，各加一对双语 `<details>`，放在出处块之后；transcript 只采第一个 details，故出处块不动、transcript 零 diff）：
+  - ch1：run 绑定与 `Manager.update` 的身份／结束检查、后台登记（deep Step 1／3 已钉源码行）不上舞台的理由——不改变任何一道门的结果；整理关／跳过／失败与交付失败分支（第 6、7 章画）；取消后录音保留（第 9 章）。
+  - ch2：2 秒重试与免重启（deep Step 2）；真实按键消息的 `behavior`／`t`／`heldMs`／前台 app／`generation` 与 Carbon 退路（deep Step 1）；Input Monitoring、权限弹窗、未决定态与其他录音错误（deep Step 2／3）；`capture.started`／`capture.pcm` 格式（第 3 章）。
+  - ch5：Responses API 与登录版 ChatGPT 路线（deep Step 1／4）；互联网／内网／本地名地址分类（deep Step 2）；`/usr/bin/security` 标准输入写入与保存顺序（deep Step 3）；生成参数与 `messages` 内部（第 6 章）；错误打码 `[key]`（deep Step 5）。
+  - 每条都对照对应章双语 deep 逐句核过，未引入 deep 之外的新说法。
+- **P2 两名额**（quality.md 剩余五条中纯 deep 标注的两条，零舞台改动）：
+  - ch12 Step 1 deep（英中）：顶部虚线问题条补「只在循环开场出现，定稿画面没有它／appears only at the start of the loop」。已对照组件 `MeetingCaptureModes.svelte:154,187` 的 `{#if phase === 0}`。
+  - ch9 Step 9 deep（英中）：「Parallel cleanup／另一件清理」节标题加「not drawn in this chapter／（本章没有画）」，首句标明本章任何一步的舞台都没有这些对象，作为章级备注保留。finding 给的另一支「移到来源说明」未取——标注比搬迁更小的 diff。
+- **门**（dev server 自起在 4352，收尾已 `astro dev stop`；4321 等是他线服务未动；transcript／mobile 用位置参数传 base，zh-check 用 BASE）：`npm run build` 72 页 rc=0；`BOOK=voxt ONLY=1/2/5` transcript 逐章重生成（组合 ONLY=1,2,5 报 no ready chapters matched，按 k2 先例分章跑），零 diff、无 CLIPPED／OVERLAP／RULE；`deep-check 01/02/05/09/12` 全 ok（节数＝步数，双语）；`zh-check ONLY=1/2/5` all clear；mobile 英＋`LANG=zh` 中 360/390/430 三章均 no layout breaks；readability 三章全步 0 机械问题；`git diff --check` 干净。node_modules 又是指向协调 checkout 的符号链接，照旧只删本目录符号链接并本地 `npm install`（lockfile 无 diff），未进入或修改协调 checkout。
+- **实图与渲染证据**：curl SSR 页面 grep 确认三章各有「What this chapter leaves out, and why／本章少讲了什么，为什么」各一条，ch9 中文渲染「另一件清理（本章没有画）」、英文渲染新节题，ch12 英中渲染新注句；`.bot/out/voxt-thin-prose/shot.mjs`（走 scripts/lib/browser.mjs，自开自关）展开 ch1 新 details 截图两张（`ch1-leaves-out-en.png` 270 KB、`ch1-leaves-out-zh.png` 192 KB，evaluate 均返回 ok）。模型无图像输入，未肉眼读图，PNG 主人可直接看。
+- **评分卡**（自评，纯散文改动，舞台与 caption 零 diff，各步分数不变）：薄章理由硬门（EVAL §6「明显更薄的，要写明少讲了什么、为什么」）三章由无理由变为有理由；#9 深度说明自评不降级（少讲清单逐条指明去向：deep 节或后续章）。中文说人话自评：术语保留英文，长句已拆。quality.md 该 P1 与两条 P2 的关闭与否由协调固定复审决定，不提前核销。
+- **环境**：截图脚本首轮遗留一个 headless Chrome（pid 17593，user-data-dir 在本 fence 的 cdp-RaXKtm），已 kill 并删目录；收尾 pgrep 确认本 fence 无残留 Chrome。另一存活 Chrome（/T/cdp-RHz07a）不在本 fence，属他线，未动。
+- **遗留**：quality.md 剩余开放项——P1 numbers.ts 无 perf 常量（数字仍手写 deep）、P2 三条（三处章末缝问题、ch11 Step 4 文字状态机、ch10 计划来源行）与两轮前记录的 ch12 Step 7 英桌面 footnote 9.782 px（备协调编号）。下一单元按 owner 规则为 P1 numbers.ts perf 常量（排在新步之后；本书 20 章全 ready，无新章可写，故按序就是它），P2 每轮至多两个。本轮回归 `state/regress/latest.md` 测的是 a10d67f（HEAD 的祖先），唯一失败行为 `(exit 13)`、无布局行，按 SOUL 跳过。
