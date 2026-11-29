@@ -215,6 +215,6 @@ $$R=5{,}558-4{,}536=1{,}022$$
 
 ### 接下来
 
-本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。下一章把状态分到多张卡，继续看卡与卡怎样交换张量。
+本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。下一章另起一条线：把一份工作的张量分到更多卡上，完成可能更晚而不是更早，因为搬运张量要花时间。
 
 来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`。

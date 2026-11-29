@@ -215,6 +215,6 @@ There is another important boundary: `_split_node` sets `new_node.mamba_value = 
 
 ### Next
 
-The chapter's answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. The next chapter distributes state across GPUs and follows tensor exchange between them.
+The chapter's answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. The next chapter starts a new line: splitting one job's tensors across more GPUs can finish later, not sooner, because moving tensors between GPUs costs time.
 
 Sources: SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598`, `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`; `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`.
