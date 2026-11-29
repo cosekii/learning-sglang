@@ -381,18 +381,17 @@ Line numbers refer to <code>origin/main@<wbr>db7cbf39<wbr>ccffde7f<wbr>95b81c2d<
 
 Step 7 draws the four layers these six steps used — declare, ownership, execution and residency — as one map of the chapter's objects.
 
-## Step 7 · One map: declare, ownership, execution, residency
+## Step 7 · Recap the layers, then measure the GPU move
 
-> **In one sentence:** Every memory object in this chapter answers four questions — what is declared, who owns it, what runs it, and where its bytes live.
+> **In one sentence:** Every memory object answers four questions; the closing p90 comparison asks whether moving the talker shortened first-sound wait from 2.7 to 1.4 seconds.
 
 ### What the picture shows
 
-- Four rows appear one at a time. Each names one layer, gives a plain definition, and lists the steps that exercised it. The blue edge marks the row that just appeared; dashed rows have not arrived yet.
-- `declare`: what a stage says it needs before startup — Step 1's 75% and 25% fractions, Step 2's 60- and 92-GiB combined declarations, and Step 3's two-GiB KV bytes. Step 6's bottom line also declares batch, replica and TP limits.
-- `ownership`: who may consume or hold it — Step 3's exactly one engine, Step 5's one pipeline lease, and Step 6's path owner, first A and then B.
-- `execution`: what runs on the GPU — Step 5's two MPS clients sharing one card, and Step 6's one-component-at-a-time switches.
-- `residency`: where the bytes are right now — Step 4's one aliased W beside two private KV pools, and Step 6's resident versus sleeping components.
-- The layers are orthogonal questions, not alternatives. The same two-GiB KV pool is declared in Step 2, consumed by exactly one engine in Step 3, and left unchanged by Step 5's execution sharing. Every object answers all four questions.
+- Four compact rows stay visible as a recap. They name `declare`, `ownership`, `execution` and `residency`, with the earlier examples compressed beside them. The rows are orthogonal questions, not alternatives.
+- `declare`: needs before startup — 75% and 25%, 60 and 92 GiB, and two-GiB KV. `ownership`: who consumes or holds — one engine, one pipeline lease, then A and B.
+- `execution`: what runs on the GPU — two MPS processes and one component at a time. `residency`: where bytes live — one W with two KV pools, and resident versus sleeping components.
+- Below the recap, two empty bars form in sequence on one 0–3 s scale. The shared-placement bar reaches 2.7 s in the second phase, the own-GPU bar reaches 1.4 s in the third, and the last phase derives their roughly 1.2 s difference. Their widths change; the animation does not merely reveal recap cards.
+- `First sound` is the first audio returned to the client. `p90` means 9 in 10 first sounds arrived within that time. The two results are means of two PR #1235 runs on H200s with eight concurrent requests, not measurements from this chapter's constructed memory examples.
 
 ### How the layers meet in the code
 
@@ -401,9 +400,27 @@ Step 7 draws the four layers these six steps used — declare, ownership, execut
 - Execution is what the GPU actually runs: MPS interleaves two processes' work on one card, and the offload scheduler runs one resident component at a time.
 - Residency is physical state: a leader's W aliased through CUDA IPC with private KV pools, and one resident component whose sleeping peers keep copies in the runtime-weight cache.
 
+### Worked numbers behind the stage · Derived · not drawn
+
+The stage displays the rounded means and their difference, not the four raw runs. Those inputs come from Chapter 8 Step 1 and are derived here off stage. Each displayed p90 is the mean of two runs for one placement:
+
+$$\bar t_{shared}=(2.697+2.663)\div2=2.680\ \text{s}\approx2.7\ \text{s}$$
+
+$$\bar t_{alone}=(1.463+1.415)\div2=1.439\ \text{s}\approx1.44\ \text{s}$$
+
+The final difference is:
+
+$$\Delta t=2.680-1.439=1.241\ \text{s}\approx1.2\ \text{s}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\bar t_{shared}$ | Mean p90 first sound beside the thinker | Two PR #1235 placement runs |
+| $\bar t_{alone}$ | Mean p90 first sound on the talker's own GPU | Two PR #1235 placement runs |
+| $\Delta t$ | Shared-placement wait minus own-GPU wait | The two means above |
+
 ### Boundaries and sources
 
-This step maps concepts the earlier steps established; it introduces no new numbers or mechanisms. The layer names reuse Step 6's stage vocabulary, which draws all four on one figure.
+The recap introduces no new mechanism. The p90 panel reuses Chapter 8 Step 1's public H200 measurements at eight concurrent requests. It is not a local benchmark, does not identify which internal wait changed, and does not promise the same result for another workload.
 
 - `sglang_omni/config/placement.py:73-119`: configured fractions and the fraction-limit check (declare).
 - <code>sglang_omni/scheduling/<wbr>stage_kv_budget.py:20-88</code>: the budget declaration and its single consumer (declare and ownership).
@@ -415,4 +432,4 @@ Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5
 
 ### Next
 
-This chapter has established the budget boundaries for fractions, reserves, KV, shared weights, MPS and serial offload, and mapped them onto four layers. The next chapter puts configuration changes back on a timeline to measure where first sound and stalls actually change.
+Chapter 8 Step 1 answers the closing question: the talker's own GPU gave p90 first sound in 1.4 seconds, against 2.7 seconds beside the thinker. It then asks which part of that wait the move removed.

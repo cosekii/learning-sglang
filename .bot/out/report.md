@@ -21,6 +21,16 @@
 
 ---
 
+## 2026-11-29 15:05 PST · lane k1 · Omni-70 第 7 章收尾计时验证
+
+- **单元**：开始 HEAD 为 `e436205`，工作树干净。按指定顺序只做 **Omni-70**，范围为 Omni 07 Step 7 的双语组件、MDX、deep 和生成 transcript；Omni-05、Omni-68 与刚完成的 Omni-69 均未回写，`.bot/memory/` 未改。
+- **修复**：四层 recap 压成始终可见的四个紧凑行，不再逐行渐亮。下方在同一根 0–3 秒尺上先形成同卡 `2.7 s`、再形成独占 `1.4 s` 的平均 p90 首音长条，最后形成 `2.68 − 1.44 ≈ 1.2 s`。caption 直接问 talker 换卡后首音 p90 是否从 2.7 秒降到 1.4 秒；第 8 章第 1 步的实际 caption 用同一组数回答。双语 MDX 与 deep 同步，原始四次运行和未取整计算显式放进 `Derived · not drawn`／「图外推导」。
+- **冷读与评分**：独立 `explore` 首轮指出原始运行值误放在「图上数字」且舞台未标均值；补 `MEAN p90`／「平均 p90」并改标图外推导后，终审 **PASS**、剩余洞 0。Step 7 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审。R1：「四层回顾不动，两个首音长条依次从零长到 2.7 和 1.4 秒，用它们问换卡是否更快。」Omni-70 只记作者修复完成，待协调固定复审，不自行核销。
+- **硬门**：`npm run build` **73 页**通过；七步 readability **0** 机械问题；deep-check、指定 4322 的 zh-check 通过；英中全章 360／390／430 px mobile 与中文 Step 7 字号门全过；`git diff --check` 干净。英文手机首轮检出 PR 脚注出界 15／17／19 px，缩短手机脚注后复跑通过。transcript 连续两次一致且无布局告警，**2,259 词**，SHA-256 `5d09af92a11e9f93ef0bea7938a9535de22df6a87e6ac5439453013c41d66a80`。
+- **机制与接缝矩阵**：`.bot/out/omni70-measure-audit.mjs` 和 `.bot/out/omni70-measure-audit/report.json` 覆盖英桌面、中桌面、中文 390 px × direct／前步入口，共 **6 组合、24 相位、0 failures**。桌面同卡宽度 **0→536**、独占 **0→0→287.8**；中文手机分别为 **0→210.8**、**0→0→113.2**，均与 `seconds ÷ 3 × trackWidth` 相符。桌面／中文 390 px 最低 **14.806／11.76 CSS px**，重叠、SVG 出界、页面与 deep 横溢均为 **0**；双语 deep 接缝和实际 Chapter 8 Step 1 caption 均通过。
+- **证据边界**：代表图 `.bot/out/omni70-measure-audit/en-desktop-direct-p3.png`。当前模型不支持图像输入，未声称视觉通过；英文 Tesseract、DOM、transcript 和几何结果作为本轮证据。未跑全站回归、真实 SGLang-Omni、模型、GPU 或新性能测量。下一单元为 **Omni-71**。本轮 4322 dev server（pid 44640）已停止，审计浏览器已关闭。
+---
+
 ## 2026-11-29 14:47 PST · lane k1 · Omni-69 第 2 章尾问接缝
 
 - **单元**：开始 HEAD 为 `2294603`，工作树干净。direction 指定的 Omni 01 Steps 1–5 已由 `34c88e2`、`d32e843`、`b804dba`、`7af157a`、`3c5ef07` 完成，本轮不回写、不重复返工；按其后顺序只做 **Omni-69**，范围为 Omni 02 Step 3 的双语组件、MDX、deep 和生成 transcript。
