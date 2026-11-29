@@ -1,3 +1,26 @@
+# lane k2 本轮报告 · ML Systems 01 新增 Goodput Step 8（Z26）
+
+日期：2026-11-29。类型：下一规划步。开始 HEAD 与 `origin/tutorials` 均为 `2294603`，工作树干净。direction 指定的共享 drawer 已由 `086c651` 落树并保留；ML-21／22、ML-26、ML-47、ML-49、ML-63／64、ML-65／66 等修复继续 queued，不返工、不自行核销。本书原 16 章已全部 ready，因此按 owner 顺序做 `docs/ideas.md` 的下一规划步 Z26。范围只有 ML 01、对应记录与审计证据；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮未用 P2 名额。
+
+## 新步与接缝
+
+- 新增 Step 8，原七步教学内容与动画不改。A 批 100 个请求先全部用中性色，橙色目标线随后出现；51 个 200 ms 请求变蓝，48 个 300 ms 与 1 个 2000 ms 请求变灰；先核对 `51 + 49 = 100`，再形成 Goodput `51 ÷ 20 = 2.55 requests/s`，与 Throughput `100 ÷ 20 = 5 requests/s` 同分母对照。
+- `src/ml-sys/numbers.ts` 从既有 E2E 数组和 20 s 窗口推导 51、49 与 2.55。250 ms 是构造 E2E 目标，不是课程或 SGLang 默认；双语 MDX 与 deep 明确范围，SLA 只在 deep 说明。课程依据为零课第 1 部分第 5 章 §3.2、§5.1–5.2，已读中英在线正文。
+- 第 7 步的下一章预告移到新步。收尾画出 GPU 小卡，以「model + saved token history = ?」提问，避免未解释的 `KV`；第 2 章第 1 步用 model load 与 KV cache 的显存账回答。双语 deep、roster hook、规划、z2s-map、ideas、评分卡和 progress 同步。
+- 独立 `explore` 冷读先后指出图例早于对象、收尾没有可见 GPU 锚点、`KV` 未解释及中文探针误用 query 参数；全部修正后终审 **GO**。这是窄步独立代码／DOM 复核，不是协调 verdict，也不自行核销任何 finding。
+
+## 作者评分与硬门
+
+- Step 8：R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新内容洞 **0**。R1 复述：「100 个请求都完成了，但只有 51 个不超过 250 ms，所以有效吞吐是 51 ÷ 20 = 2.55，不是 5。」原七步固定 verdict 不继承给新步。
+- 最终 `npm run build`：**73 页**通过；全章 readability：**0 机械问题**；`deep-check 01`：8 节 ok；`zh-check`：all clear；`git diff --check`：干净。
+- transcript 连续两次逐字一致：**1,533 词**，SHA-256 `77a3c7c5cd8a363d04cd45ac38d833420fd6251ec91c8aaf53b04ed0b118c8fe`，无 clipped／overlap／layout-rule 报告。`transcript/README.md` 同步为 8 步。
+- 英中全章 360／390／430 px mobile 与中文 Step 8 字号门均 **no layout breaks**。
+- 可重跑 `.bot/out/ml01-goodput-audit.mjs`，结果 `.bot/out/ml01-goodput-audit/report.json`：英桌面、中桌面、中 390 px × direct／前步入口 × 早相／末相／deep，共 **18 状态、`failures=[]`**。探针先写 `localStorage.lang` 并核对实际语言；检查 100 个中性柱到 51 蓝／49 灰、图例相位、算式与 GPU 收尾、direct／前步末态一致、重叠／SVG／页面横溢为 0。桌面最低 **14.806 CSS px**，中文手机最低 **11.760 CSS px**；deep 打开后舞台几何不变、焦点进入 modal、关闭后回到 Deep dive，手机 canvas 保持可见。
+- 代表图：`.bot/out/ml01-goodput-audit/en-desktop-direct-final.png` 与 `.bot/out/ml01-goodput-audit/zh-390-direct-final.png`。当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过；结论来自源码、transcript、独立冷读、DOM 与几何检查。
+- 未跑全站回归、真实 SGLang、GPU benchmark 或主人最终视觉验收。本 clone 的 `node_modules` 初始为指向协调 checkout 的符号链接；只删除本目录符号链接并在本目录 `npm install`，package 文件无 diff，未写协调 checkout。本轮 4323 dev server（pid 99528）已停止，审计标签页和浏览器均已关闭；`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4323/learning-sglang/ml-sys/ch/01-measure-inference/?step=8`，查看前在本目录运行 `npx astro dev --background`。
+
+---
+
 ## 2026-11-29 14:47 PST · lane k1 · Omni-69 第 2 章尾问接缝
 
 - **单元**：开始 HEAD 为 `2294603`，工作树干净。direction 指定的 Omni 01 Steps 1–5 已由 `34c88e2`、`d32e843`、`b804dba`、`7af157a`、`3c5ef07` 完成，本轮不回写、不重复返工；按其后顺序只做 **Omni-69**，范围为 Omni 02 Step 3 的双语组件、MDX、deep 和生成 transcript。

@@ -3,6 +3,15 @@
 日期：2026-11-24。评分办法：`EVAL.md` 易读性 R1–R6 与原 12 项，每项 0 / 1 / 2。
 材料：每步的最终中英桌面截图、中文手机截图、深入讲解截图和逐步 transcript；第 1 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s01/`，第 2 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s02/`，第 3 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s03/`，第 4 步最新复核位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-repair-20261124-1622/mlsys/`，第 5 步位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s05-20261124-1711/`；第 5 步本轮修旧材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s05-repair-20261124-1851/final/`，检查日志在相邻的 `checks/`；第 6 步材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-mlsys-ch01-s06-20261124-1901/final/`，检查日志在相邻的 `checks/`；第 7 步材料位于 `/private/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/opencode/ls-ml-sys-ch01-s07-20261124-2130/final/`，检查日志在相邻的 `checks/`。冷读者只带 request、token、prefill 和毫秒的前置知识；后续步骤另带前面步骤的 TTFT、ITL、TPOT、E2E、P50、P99。
 
+## 2026-11-29 k2 新增第 8 步 · 作者自评，待协调固定复审
+
+| 步 | R1–R5 /10 | 机制 R6 /2 | 易读 /12 | R1 小学生复述 | 原十二项 /24 | 新内容洞 |
+|---|---:|---:|---:|---|---:|---:|
+| 8 | 10 | 2 | 12 | 100 个请求都完成了，但只有 51 个不超过 250 ms，所以有效吞吐是 51 ÷ 20 = 2.55，不是 5。 | 24 | 0 |
+
+- 新步只引入 Goodput：橙色目标线先出现，49 个超标请求随后变灰，51 个达标请求进入 `51 ÷ 20 = 2.55 requests/s`，与 `100 ÷ 20 = 5 requests/s` 同分母对照。250 ms 是构造 E2E 目标，不是课程或 SGLang 默认；SLA 只在深入讲解说明。
+- 原七步教学内容、动画和固定 `7887a2d` 的协调 verdict 不改；第 7 步只把下一章预告移到第 8 步，并让其深入讲解指向 Goodput。新步分数不继承旧 verdict，最终 GO 由协调固定复审决定。
+
 ## 2026-11-26 k2 机制返工 · 协调复审 verdict
 
 材料：协调人在固定 `7887a2d` 快照完成独立冷读、源码和相位审查、目标硬门、双语 deep 对齐、桌面／手机字号和实图复审。默认 transcript 两次 SHA-256 均为 `bf32ad2fa2867ffbac2f151cc154570be4dda61e977fc69a8d257730c2d10ff5`；协调人读取 24 张接触表，审计 154 张 PNG、140 个普通测量状态和 14 个 deep 视图。证据与结论见只读 `.bot/memory/review.md`。

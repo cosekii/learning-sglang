@@ -180,6 +180,34 @@ $$Q_A=\frac{100\ \mathrm{requests}}{20\ \mathrm{s}}=5\ \mathrm{requests/s}$$
 
 $$Q_B=\frac{100\ \mathrm{requests}}{25\ \mathrm{s}}=4\ \mathrm{requests/s}$$
 
-Zero-to-sglang Part I Chapter 5 §3.2 defines Throughput as output per unit time, allows `request/s` as its unit, and asks readers to observe it alongside latency. The 20 s and 25 s windows in `src/ml-sys/numbers.ts` are constructed teaching values. The same file derives both results from 100 completed requests. These are not local measurements and make no claim about actual SGLang performance. Each throughput is an average over its full window. This step covers request throughput only; `token/s`, Goodput, SLA, workload selection, warm-up and changing concurrency are left out. Chapter 14 addresses controlled profiling.
+Zero-to-sglang Part I Chapter 5 §3.2 defines Throughput as output per unit time, allows `request/s` as its unit, and asks readers to observe it alongside latency. The 20 s and 25 s windows in `src/ml-sys/numbers.ts` are constructed teaching values. The same file derives both results from 100 completed requests. These are not local measurements and make no claim about actual SGLang performance. Each throughput is an average over its full window. This step covers request throughput only; `token/s`, workload selection, warm-up, changing concurrency and a general SLA framework are left out. Chapter 14 addresses controlled profiling.
 
-**Next.** The chapter has measured individual waits and completed work in two batches. The next chapter returns to the time before requests start to inspect what already occupies the GPU and how much space each part uses.
+**Next.** Throughput counts all 100 completed requests. The next step keeps only those that meet one E2E target and calculates Goodput.
+
+## Step 8 · Count only requests that meet the latency target
+
+**One sentence.** Goodput divides only the completed requests that meet a chosen latency target by the whole-test duration.
+
+**What the picture shows.** Batch A keeps Step 5's sorted E2E bars and Step 7's 20 s window. All 100 bars first use the neutral completed-request colour. An orange dashed line then marks the constructed target, E2E ≤ 250 ms. The 51 bars at 200 ms turn blue and stay in the count; the 48 bars at 300 ms and one bar at 2000 ms turn grey and leave it. The next line checks $51+49=100$. The two result cards use the same 20 s denominator: Throughput counts all 100 completions and reaches 5 requests/s, while Goodput counts only the 51 on-target completions and reaches 2.55 requests/s. Blue marks on-target requests, grey marks over-target requests and orange marks the target. The closing GPU chip asks how much space the model and saved token history (the KV cache) occupy before requests start.
+
+**Formula and symbols.** For this batch:
+
+$$G=\frac{N_{\mathrm{on\ target}}}{T},\qquad N_{\mathrm{on\ target}}=\sum_{i=1}^{N}\mathbf{1}[L_i\le L_{\mathrm{target}}]$$
+
+- $G$: Goodput, completed on-target requests per second.
+- $N_{\mathrm{on\ target}}$: completed requests whose E2E latency meets the target, 51 here.
+- $N$: all completed requests, 100 here.
+- $L_i$: request $i$'s E2E latency from Step 4.
+- $L_{\mathrm{target}}$: the constructed E2E upper limit, 250 ms here.
+- $\mathbf{1}[L_i\le L_{\mathrm{target}}]$: 1 when request $i$ meets the target and 0 otherwise.
+- $T$: the whole-test window from Step 7, 20 s here.
+
+**Substitute the picture's numbers.**
+
+$$N_{\mathrm{on\ target}}=51\times1+48\times0+1\times0=51$$
+
+$$G=\frac{51\ \mathrm{requests}}{20\ \mathrm{s}}=2.55\ \mathrm{requests/s},\qquad Q=\frac{100\ \mathrm{requests}}{20\ \mathrm{s}}=5\ \mathrm{requests/s}$$
+
+Zero-to-sglang Part I Chapter 5 §3.2 defines Goodput as throughput subject to latency constraints; §§5.1–5.2 tell readers to set the latency target first and exclude requests beyond it. The course's example uses a TTFT limit. This slide instead uses one constructed E2E limit of 250 ms so it can reuse Steps 5–7's batch. That value is not a course default or an SGLang default. A service-level agreement (SLA) is a broader latency goal and can include separate TTFT and TPOT limits; those alternatives are not drawn. If no completed request met the chosen target, Goodput would be 0 even when Throughput was nonzero.
+
+**Next.** The next chapter answers the GPU chip's question by measuring the memory used by the model and saved token history before requests start.

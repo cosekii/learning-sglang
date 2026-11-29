@@ -18,7 +18,7 @@
 
 | 章 | part | slug | 标题 | 一句 hook | 回答的问题 | 前置 | 事实来源 | 章末引出 |
 |---|---|---|---|---|---|---|---|---|
-| 01 | `inference` | `measure-inference` | 测量一次推理 | 把同一批请求画成首 token 等待、后续 token 间隔、延迟百分位和吞吐量。 | 怎样比较两次推理实验，而不让一个平均数遮住慢请求？ | 第 1 本 Ch. 4 Steps 1–4、Ch. 9 Steps 2–4 | `Awesome/sglang/sglang-omni/batch.md`；`Awesome/sglang/sglang-omni/cpu-first-class-citizen-zh.md`；`IE §1.4, §4.5` | 延迟可以测量了，请求还没开始时，显存先被谁占走？ |
+| 01 | `inference` | `measure-inference` | 测量一次推理 | 把同一批请求画成首 token 等待、后续 token 间隔、延迟百分位、吞吐量和 Goodput。 | 怎样比较两次推理实验，而不让一个平均数遮住慢请求？ | 第 1 本 Ch. 4 Steps 1–4、Ch. 9 Steps 2–4 | `Awesome/sglang/sglang-omni/batch.md`；`Awesome/sglang/sglang-omni/cpu-first-class-citizen-zh.md`；`IE §1.4, §4.5` | 延迟可以测量了，请求还没开始时，显存先被谁占走？ |
 | 02 | `inference` | `inference-memory-budget` | 启动与运行时显存账 | 跟着模型装入、KV 尺寸、graph 缓冲和激活走完一张卡的预算。 | `mem-fraction-static` 改变哪几格，为什么剩下的显存仍可能不够？ | 第 1 章；第 1 本 Ch. 7 Step 1、Ch. 11 Steps 6–7、9–12 | `Awesome/sglang/kvcache-code-walk-through/mem-fraction-static.md` | hybrid 请求有共同前缀时，num_batch 1024 与 64 怎样改变短请求等待和重算 token 数？ |
 | 03 | `inference` | `hybrid-state-cache` | Hybrid 模型的前缀状态 | 对照全注意力的逐 token KV 与 recurrent state 的快照、重放。 | 为什么共同前缀相同，不等于能从共同前缀的末尾继续算？ | 第 2 章；第 1 本 Ch. 3 Steps 1–3、Ch. 8 Steps 1–5 | `Awesome/engineer/hybrid-prefix-cache/readme.md`；文内链接的固定版本源码 | 一份工作的张量分到更多卡上，为什么完成可能反而更晚？ |
 | 04 | `inference` | `gpu-communication` | GPU 之间的张量路 | 沿着一份张量看进程、通信库、链路和 all-reduce。 | 多张 GPU 怎样集齐同一份结果，拓扑为什么会改变等待？ | 第 1 章 | `Awesome/torch/nccl/readme.md`；`Awesome/torch/torch-distributed/readme.md`；`IE §3.3, §5.4` | GPU 组成服务前，worker 怎样启动并就绪？ |

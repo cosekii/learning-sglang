@@ -37,6 +37,10 @@ export const DEMO_SLOWEST_OVER_P99_MS = DEMO_SLOWEST_E2E_MS - DEMO_P99_MS;
 // The same constructed 100-request batch completes within one 20-second test window.
 export const DEMO_MEASUREMENT_WINDOW_SECONDS = 20;
 export const DEMO_REQUEST_THROUGHPUT_PER_SECOND = DEMO_PERCENTILE_REQUEST_COUNT / DEMO_MEASUREMENT_WINDOW_SECONDS;
+export const DEMO_GOODPUT_E2E_TARGET_MS = 250;
+export const DEMO_GOODPUT_REQUEST_COUNT = DEMO_SORTED_E2E_MS.filter((latency) => latency <= DEMO_GOODPUT_E2E_TARGET_MS).length;
+export const DEMO_GOODPUT_OVER_TARGET_COUNT = DEMO_PERCENTILE_REQUEST_COUNT - DEMO_GOODPUT_REQUEST_COUNT;
+export const DEMO_GOODPUT_PER_SECOND = DEMO_GOODPUT_REQUEST_COUNT / DEMO_MEASUREMENT_WINDOW_SECONDS;
 
 // A second constructed 100-request batch uses the same latency scale for an A/B comparison.
 export const DEMO_COMPARISON_E2E_GROUPS = [
