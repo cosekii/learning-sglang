@@ -456,3 +456,12 @@ export const VOXT_SESSION_NAME_MAX = 40;
 // the newest turn under 24 hours old and not inserted.
 export const VOXT_REOPEN_CARD_LIMIT = 5;
 export const VOXT_REOPEN_CARD_MAX_AGE_H = 24;
+
+// Library export (Voxt/settings_storage_library.go:32 @ ff251f73): the export
+// runs with a 5-minute timeout.
+export const VOXT_LIBRARY_EXPORT_TIMEOUT_MIN = 5;
+
+// Library schema check (Voxt/internal/datadir/library.go:68; migrations
+// 001–013 at ff251f73): an import is refused unless its schema version is
+// between 1 and this build's migration count.
+export const VOXT_LIBRARY_SCHEMA_MAX = 13;

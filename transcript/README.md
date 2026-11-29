@@ -74,3 +74,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 17 | [There and back with selected text](voxt/rewrite-and-translate.md) | 6 |
 | voxt | 18 | [Snippets and triggers](voxt/snippets-and-triggers.md) | 6 |
 | voxt | 19 | [Answer cards and sessions](voxt/answer-cards-and-sessions.md) | 6 |
+| voxt | 20 | [Take your library to another Mac](voxt/library-to-another-mac.md) | 6 |

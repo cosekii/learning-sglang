@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: library-to-another-mac
+---
+import LibraryAnotherMac from '../../../components/voxt/LibraryAnotherMac.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-library-to-another-mac');
+
+<LibraryAnotherMac client:load {...voxtNeighbors('library-to-another-mac')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 names the two rows. Settings → Storage → Another Mac has Export library — "Your settings, history, meetings, dictionary and snippets in one file. Recordings, models and API keys stay on this Mac." — and Import library — "Replaces this Mac's library with the file's, then restarts." (`Voxt/settings_storage.go:59-69`). The feature arrived in 2.1.4 as #4651 (`Voxt/CHANGELOG.md:50`). The database the file carries is `voxtnew.db` in the data folder (`Voxt/internal/store/sqlitestore/sqlitestore.go:46`, `Voxt/docs/settings.md:15`). Cards and sessions ride inside: the cards are rebuilt from the history and the sessions are a document in the same store (Ch. 19, `Voxt/session_keep.go:3-8`).
+
+Step 2 plays the export. Export… suggests `Voxt-<date>.voxtlibrary` and runs with a 5-minute timeout (`Voxt/settings_storage_library.go:28-32`), then toasts the file's name (`settings_storage_library.go:40`). The snapshot is macOS's own `/usr/bin/sqlite3` running `.backup`, a consistent copy while the app keeps writing (`Voxt/internal/datadir/library.go:33-35`, `45`). The snapshot's paths are rewritten from the data folder to the stand-in `/voxt-exported-library` (`library.go:28-30`, `49`), the snapshot is checked (`library.go:52`), and the copy to the chosen place is verified byte for byte against the original's SHA-256 (`library.go:55`, `Voxt/internal/datadir/datadir.go:182-186`).
+
+Step 3 draws the line. The file is the one database; recordings are audio files beside it — `audio/` in the data folder by default (`Voxt/docs/settings.md:134`) — models live in a separate model folder (`Voxt/settings_storage_erase.go:12-16`, Ch. 11), and API keys live in the Keychain (Ch. 5, `Voxt/internal/datadir/library.go:6-7`). All three stay on each Mac (`Voxt/CHANGELOG.md:50`).
+
+Step 4 stages the import. Import… first asks: "Import a library? Voxt restarts with the file's settings, history, meetings, dictionary and snippets in place of this Mac's. This Mac's library is kept in the data folder as voxtnew.db.before-import." — Cancel or Choose file… (`Voxt/settings_storage.go:129-141`, the kept name from `Voxt/settings_storage_view_state.go:88`). The chosen file is copied into the data folder as `import.voxtlibrary`, a verified copy (`Voxt/internal/datadir/library.go:62-65`). The checks: SQLite's integrity check, the first migration's tables (`documents`, `history`, `dictionary_terms`), and a schema version between 1 and this build's 13 migrations (`Voxt/internal/store/sqlitestore/maintenance.go:41-74`, `sqlitestore.go:113`; `library.go:67-69`). Only then is the marker `import.json` written (`library.go:22-24`, `72`); a failed check deletes the staged copy and nothing changes (`library.go:74-76`), with a "Could not import" toast (`settings_storage_library.go:53`). Then Voxt relaunches (`settings_storage_library.go:56`).
+
+Step 5 swaps at the next start. At start, a present `import.json` runs the swap before the database opens (`Voxt/internal/datadir/datadir.go:114-115`). The staged file's paths are rewritten from the stand-in to this Mac's data folder and it is checked again (`Voxt/internal/datadir/library.go:91-95`). Then two renames: the current `voxtnew.db` becomes `voxtnew.db.before-import`, and `import.voxtlibrary` becomes `voxtnew.db` (`library.go:99-108`). Any failure along the way keeps the current library (`library.go:82-83`, `87-89`).
+
+Step 6 lands on the new Mac. B opens with A's settings, history, meetings, dictionary and snippets — the cards and sessions inside too. The API keys are pasted again into B's own Keychain, B downloads its own models, and the recordings stay on A (`Voxt/CHANGELOG.md:50`). B's replaced library stays in the data folder as `voxtnew.db.before-import` (`Voxt/internal/datadir/library.go:26-27`).
+
+Constructed parts: the two Macs "A" and "B" and the date in the file name are this chapter's example; the name's date format is real (`settings_storage_library.go:28`). No app was run for this chapter; `Voxt/scripts/library-e2e.sh` runs the whole transfer — A exports, B imports and restarts, then B's library is A's — as a smoke test in the app binary (Ch. 16 marks what is tested).
+
+Source revision: `sglang-omni origin/main@ff251f7397d276345ba9ce2f497efd521a62d0ba` (fetch refused in the sandbox; this is the local checkout's current `origin/main`). The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步命名两行设置。设置 → 存储 → 换到另一台 Mac 有「导出资料库」——「把设置、历史、会议、词典和片段打包成一个文件。录音、模型和 API key 留在这台 Mac 上。」——和「导入资料库」——「用文件里的资料库替换这台 Mac 的资料库，然后重启。」（`Voxt/settings_storage.go:59-69`）。这个功能在 2.1.4 到来，编号 #4651（`Voxt/CHANGELOG.md:109`）。文件携带的数据库是数据文件夹里的 `voxtnew.db`（`Voxt/internal/store/sqlitestore/sqlitestore.go:46`，`Voxt/docs/settings.md:15`）。卡片和会话也在里面：卡片从历史重建，会话是同一个数据库里的一个文档（第 19 章，`Voxt/session_keep.go:3-8`）。
+
+第 2 步上演导出。导出… 建议文件名 `Voxt-<日期>.voxtlibrary`，以 5 分钟超时运行（`Voxt/settings_storage_library.go:28-32`），完成后提示文件名（`settings_storage_library.go:40`）。快照由 macOS 自带的 `/usr/bin/sqlite3` 执行 `.backup` 得到，app 继续写入时也是一致的一份（`Voxt/internal/datadir/library.go:33-35`，`45`）。快照里的路径从数据文件夹改写成替身 `/voxt-exported-library`（`library.go:28-30`，`49`），快照经过检查（`library.go:52`），复制到所选位置时按原文件的 SHA-256 逐字节核对（`library.go:55`，`Voxt/internal/datadir/datadir.go:182-186`）。
+
+第 3 步画出分界。文件就是这一个数据库；录音是它旁边的音频文件——默认在数据文件夹的 `audio/`（`Voxt/docs/settings.md:134`）——模型住在单独的模型文件夹（`Voxt/settings_storage_erase.go:12-16`，第 11 章），API key 在钥匙串里（第 5 章，`Voxt/internal/datadir/library.go:6-7`）。三样都留在各自的 Mac 上（`Voxt/CHANGELOG.md:109`）。
+
+第 4 步放好导入。导入… 先询问：「导入资料库？Voxt 会重启，用文件里的设置、历史、会议、词典和片段替换这台 Mac 的。原来的资料库留在数据文件夹里，文件名是 voxtnew.db.before-import。」——取消或选择文件…（`Voxt/settings_storage.go:129-141`，保留的文件名来自 `Voxt/settings_storage_view_state.go:88`）。选中的文件被复制进数据文件夹，名为 `import.voxtlibrary`，是核对过的副本（`Voxt/internal/datadir/library.go:62-65`）。三道检查：SQLite 完整性检查、第一个迁移的表（`documents`、`history`、`dictionary_terms`），以及结构版本在 1 到这个版本的 13 个迁移之间（`Voxt/internal/store/sqlitestore/maintenance.go:41-74`，`sqlitestore.go:113`；`library.go:67-69`）。全部通过才写上标记 `import.json`（`library.go:22-24`，`72`）；检查不过就删掉放好的副本，什么都不变（`library.go:74-76`），并提示「无法导入」（`settings_storage_library.go:53`）。然后 Voxt 重启（`settings_storage_library.go:56`）。
+
+第 5 步在下一次启动时交换。启动时，`import.json` 存在就先执行交换，再打开数据库（`Voxt/internal/datadir/datadir.go:114-115`）。放好文件里的路径从替身改写成这台 Mac 的数据文件夹，并再检查一遍（`Voxt/internal/datadir/library.go:91-95`）。然后两次改名：现在的 `voxtnew.db` 变成 `voxtnew.db.before-import`，`import.voxtlibrary` 变成 `voxtnew.db`（`library.go:99-108`）。途中任何失败都保住现在的资料库（`library.go:82-83`，`87-89`）。
+
+第 6 步落到新 Mac。B 打开的是 A 的设置、历史、会议、词典和片段——里面的卡片和会话也一样。API key 要重新贴进 B 自己的钥匙串，B 自己下载模型，录音留在 A 上（`Voxt/CHANGELOG.md:109`）。B 被替换的资料库留在数据文件夹里，名为 `voxtnew.db.before-import`（`Voxt/internal/datadir/library.go:26-27`）。
+
+构造的部分：两台 Mac「A」和「B」以及文件名里的日期是本章的例子；名字的日期格式是真的（`settings_storage_library.go:28`）。本章没有运行 app；`Voxt/scripts/library-e2e.sh` 在 app 二进制里把整次搬运跑成冒烟测试——A 导出，B 导入并重启，然后 B 的资料库就是 A 的（第 16 章标出了哪些东西有测试）。
+
+本章源码版本：`sglang-omni origin/main@ff251f7397d276345ba9ce2f497efd521a62d0ba`（沙箱拒绝 fetch，这是本地 checkout 当前的 `origin/main`）。精确文件和行号见深入讲解。
+
+</details>
