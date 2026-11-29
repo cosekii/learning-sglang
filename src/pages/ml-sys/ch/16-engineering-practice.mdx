@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 16-engineering-practice
+---
+import EngineeringPractice from '../../../components/ml-sys/EngineeringPractice.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-16-engineering-practice');
+
+<EngineeringPractice client:load {...mlSysNeighbors('16-engineering-practice')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter follows two public records, pinned at `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`: `sglang/latency-accelerate-for-weight-updates/readme.md` and `rlhf/OpenRLHF/develop-log.md`. The 7.047 s full 1B update, the 0.001 s versus 0.033 s layer split, the three 10 ms sleeps, the 2.202 s run without them, the slow first broadcast, the warm-up barrier and the final roughly 0.5 s (1B) and 0.6 s (8B) come from the weight-update log's `Test Results` and `Where Did All the Time Go?` sections; the mechanism itself is chapter 7's Steps 1, 5 and 7, which this chapter cites without retelling.
+
+Step 2's unit test is the log's `TestResults` code: `mp.spawn` over two processes, at least two GPUs, rank 0 broadcasting named tensors and rank 1 applying `update_parameter_from_distributed`. Step 3's five files are `develop-log.md` sections on `openrlhf/cli/batch_inference.py` (line 265), `openrlhf/cli/train_ppo_ray.py` (line 440), `openrlhf/trainer/ppo_utils/experience_maker.py` (line 451), `openrlhf/trainer/ray/ppo_actor.py` (line 517) and `openrlhf/trainer/ray/vllm_engine.py` (line 523); the engine-side chain comes from the weight-update log's suspect list. Step 5's head-to-head is `develop-log.md`'s comparison section (line 683): the same PPO recipe with `max_samples 100000`, run once per backend; the log compares reward curves and claims no winner. Step 6's CI boundary is the log's closing note that `dist.barrier()` without `device_ids` hangs in CI, so it uses `dist.barrier(device_ids=[0], group=pg)`. This chapter has no direct zero-to-sglang mapping.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章依据两份公开记录，固定在 `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`：`sglang/latency-accelerate-for-weight-updates/readme.md` 和 `rlhf/OpenRLHF/develop-log.md`。7.047 秒的完整 1B 更新、0.001 秒对 0.033 秒的分层差、三个 10 ms sleep、去掉后的 2.202 秒、首次广播偏慢、warm-up barrier 和最终约 0.5 秒（1B）／0.6 秒（8B），都来自权重更新记录的 `Test Results` 与 `Where Did All the Time Go?` 两节；机制本身是第 7 章第 1、5、7 步的内容，本章只引用不重讲。
+
+第 2 步的单元测试来自记录的 `Test Results` 代码：`mp.spawn` 起两个进程、至少两张 GPU、rank 0 广播具名张量、rank 1 执行 `update_parameter_from_distributed`。第 3 步的五个文件见 `develop-log.md` 对应小节：`openrlhf/cli/batch_inference.py`（第 265 行）、`openrlhf/cli/train_ppo_ray.py`（第 440 行）、`openrlhf/trainer/ppo_utils/experience_maker.py`（第 451 行）、`openrlhf/trainer/ray/ppo_actor.py`（第 517 行）、`openrlhf/trainer/ray/vllm_engine.py`（第 523 行）；引擎内部链路来自权重更新记录的嫌疑清单。第 5 步的对拍见 `develop-log.md` 的对拍指令（第 683 行）：同一 PPO 配方、`max_samples 100000`，每个后端各跑一次；记录只对照 reward 曲线，不评胜负。第 6 步的 CI 边界是记录结尾的提醒：`dist.barrier()` 不带 `device_ids` 会在 CI 挂住，所以写成 `dist.barrier(device_ids=[0], group=pg)`。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>

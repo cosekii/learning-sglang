@@ -22,7 +22,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'practice', slug: '13-multi-turn-agent-rl', title: 'Multi-turn agent RL', hook: 'Follow model calls and tool results through one training rollout.', titleZh: '多轮智能体 RL', hookZh: '跟着模型调用和工具结果走完一条训练 rollout。', ready: true },
   { part: 'practice', slug: '14-profile-rl-systems', title: 'Profile a multi-turn training run', hook: 'Time each event inside one rollout step, find its long tail and cut it by changing one variable.', titleZh: '测量多轮训练链路', hookZh: '给一步 rollout 里的每个事件计时，找到长尾，只改一个变量砍掉它。', ready: true },
   { part: 'practice', slug: '15-memory-snapshot-debugging', title: 'Find a memory leak with snapshots', hook: 'Compare tensors, stack traces and live references at two times.', titleZh: '用快照寻找显存泄漏', hookZh: '对比两个时间点的张量、调用栈和仍在持有的引用。', ready: true },
-  { part: 'practice', slug: '16-engineering-practice', title: 'From source reading to public contribution', hook: 'Turn one public engineering case into a reproducible, reviewable change.', titleZh: '从源码阅读到公开贡献', hookZh: '用一个公开案例串起复现、定位、修改、测试和评审。', ready: false },
+  { part: 'practice', slug: '16-engineering-practice', title: 'From source reading to public contribution', hook: 'Turn one public engineering case into a reproducible, reviewable change.', titleZh: '从源码阅读到公开贡献', hookZh: '用一个公开案例串起复现、定位、修改、测试和评审。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

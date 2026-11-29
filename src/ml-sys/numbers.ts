@@ -240,6 +240,12 @@ export const UPDATE_DEBUG_FULL_YARDSTICK_RATIO = Math.round((UPDATE_DEBUG_INITIA
 // Approximate sleep-block repetitions inferred from rounded full-update times, not an exact tensor count.
 export const UPDATE_DEBUG_SLEEP_CALLS = UPDATE_DEBUG_SAVED_S * 1000 / UPDATE_DEBUG_SLEEP_TOTAL_MS;
 
+// Chapter 16 engineering-practice case: the same public weight-update debug log as chapter 7.
+export const ENG_PRACTICE_SAMPLES = 100_000;
+export const ENG_SOURCE_FILES = 5;
+export const ENG_FIRST_BROADCAST_MIN_S = 1.4;
+export const ENG_FIRST_BROADCAST_MAX_S = 1.8;
+
 // Constructed FSDP2 memory example, using the source's mixed-precision convention.
 export const FSDP_EXAMPLE_PARAMS = 4_000_000_000;
 export const FSDP_EXAMPLE_PARAMS_B = FSDP_EXAMPLE_PARAMS / 1_000_000_000;

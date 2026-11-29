@@ -1,0 +1,304 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { UPDATE_DEBUG_INITIAL_S, UPDATE_DEBUG_NO_SLEEP_S, UPDATE_DEBUG_WARMUP_1B_S, UPDATE_DEBUG_WARMUP_8B_S, UPDATE_DEBUG_INNER_S, UPDATE_DEBUG_OUTER_S, UPDATE_DEBUG_SLEEP_COUNT, UPDATE_DEBUG_SLEEP_MS, UPDATE_DEBUG_SLEEP_TOTAL_MS, UPDATE_DEBUG_OUTER_MS, ENG_PRACTICE_SAMPLES, ENG_SOURCE_FILES, ENG_FIRST_BROADCAST_MIN_S, ENG_FIRST_BROADCAST_MAX_S } from '../../ml-sys/numbers';
+
+  type Tone = 'plain' | 'blue' | 'orange';
+  type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; body2?: string; body2Zh?: string; tone: Tone };
+  type Step = {
+    caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string;
+    foot: string; footZh: string; legend: string; legendZh: string;
+    nodes: Node[]; formulas: { en: string; zh: string }[];
+    mobile?: { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; formulas: { en: string; zh: string }[] };
+  };
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const fill = (tone: Tone) => tone === 'blue' ? 'var(--accent-soft)' : tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)';
+  const stroke = (tone: Tone) => tone === 'blue' ? 'var(--accent)' : tone === 'orange' ? 'var(--gen)' : 'var(--line)';
+  const steps: Step[] = [{
+    caption: `One public debug log starts with a ${UPDATE_DEBUG_INITIAL_S} s weight update. Six moves turn it into a change others can check.`,
+    captionZh: `一份公开调试记录从 ${UPDATE_DEBUG_INITIAL_S} 秒的权重更新开始。六步把它变成别人能复查的修改。`,
+    title: 'Six moves make a change checkable', titleZh: '六步让修改可以被复查',
+    subtitle: 'checkable = anyone can rerun it and see the same numbers', subtitleZh: '可复查 = 任何人重跑都能看到同样的数字',
+    foot: 'Mechanism details live in Ch. 7 Steps 1, 5 and 7; this chapter follows the method.', footZh: '机制细节见第 7 章第 1、5、7 步；本章跟着方法走。',
+    legend: 'Blue = the six moves · steps 2–6 walk through them', legendZh: '蓝 = 六步做法 · 第 2–6 步逐个走一遍',
+    nodes: [
+      { title: 'REPRODUCE · STEP 2', titleZh: '复现 · 第 2 步', result: `${UPDATE_DEBUG_INITIAL_S} s`, resultZh: `${UPDATE_DEBUG_INITIAL_S} 秒`, body: 'one public test', bodyZh: '一个公开测试', tone: 'blue' },
+      { title: 'MAP + MEASURE · 3–4', titleZh: '画图测量 · 第 3–4 步', result: '5 suspects', resultZh: '5 个嫌疑', body: 'time each layer', bodyZh: '给每层计时', tone: 'blue' },
+      { title: 'VERIFY · STEP 5', titleZh: '验证 · 第 5 步', result: 'one variable', resultZh: '一个变量', body: 'one thing differs', bodyZh: '只变一件事', tone: 'blue' },
+      { title: 'HAND OFF · STEP 6', titleZh: '交付 · 第 6 步', result: `≈${UPDATE_DEBUG_WARMUP_1B_S} s`, resultZh: `约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒`, body: 'test + numbers + diff', bodyZh: '测试+数字+改动', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'six moves: reproduce → map → suspect → measure → change → hand off', zh: '六步：复现 → 画图 → 猜想 → 测量 → 修改 → 交付' },
+      { en: `the case: full 1B update ${UPDATE_DEBUG_INITIAL_S} s (Ch. 7 Step 1)`, zh: `案例：完整 1B 更新 ${UPDATE_DEBUG_INITIAL_S} 秒（第 7 章第 1 步）` },
+      { en: `the result: ≈${UPDATE_DEBUG_WARMUP_1B_S} s for 1B, ≈${UPDATE_DEBUG_WARMUP_8B_S} s for 8B (Ch. 7 Step 7)`, zh: `结果：1B 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒、8B 约 ${UPDATE_DEBUG_WARMUP_8B_S} 秒（第 7 章第 7 步）` },
+    ],
+    mobile: {
+      title: 'Six checkable moves', titleZh: '六步可复查做法',
+      subtitle: 'checkable = rerun, same numbers', subtitleZh: '可复查 = 重跑看到同数',
+      foot: 'Mechanism: Ch. 7 Steps 1, 5, 7.', footZh: '机制见第 7 章第 1、5、7 步。',
+      legend: 'Blue = one move', legendZh: '蓝 = 一步做法',
+      formulas: [
+        { en: 'reproduce → measure → hand off', zh: '复现 → 测量 → 交付' },
+        { en: `${UPDATE_DEBUG_INITIAL_S} s → ≈${UPDATE_DEBUG_WARMUP_1B_S} s for 1B`, zh: `1B 从 ${UPDATE_DEBUG_INITIAL_S} 秒到约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒` },
+      ],
+    },
+  }, {
+    caption: `The log ships one public unit test. Two processes on two GPUs replay the same ${UPDATE_DEBUG_INITIAL_S} s update.`,
+    captionZh: `这份记录附带一个公开单元测试。两个进程在两卡上重演同样的 ${UPDATE_DEBUG_INITIAL_S} 秒更新。`,
+    title: 'Move 1 of 6 · reproduce with a public test', titleZh: '第 1 步做法 · 用公开测试复现',
+    subtitle: 'unit test = a small program that checks one behavior', subtitleZh: '单元测试 = 检查一个行为的小程序',
+    foot: 'The test asserts at least two GPUs; parameter names come from the model state dict.', footZh: '该测试要求至少两张 GPU；参数名来自模型的 state dict。',
+    legend: 'Orange = the two test processes · blue = the measured result', legendZh: '橙 = 两个测试进程 · 蓝 = 测出的结果',
+    nodes: [
+      { title: 'RANK 0 · SENDER', titleZh: 'RANK 0 · 发送方', result: 'broadcast', resultZh: 'broadcast', body: 'sends named tensors', bodyZh: '广播具名张量', tone: 'orange' },
+      { title: 'RANK 1 · ENGINE', titleZh: 'RANK 1 · 引擎', result: 'update weights', resultZh: '更新权重', body: 'applies each update', bodyZh: '逐个应用更新', tone: 'orange' },
+      { title: 'MEASURED', titleZh: '测得', result: `${UPDATE_DEBUG_INITIAL_S} s`, resultZh: `${UPDATE_DEBUG_INITIAL_S} 秒`, body: 'anyone reruns this', bodyZh: '任何人都能重跑', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'mp.spawn starts 2 processes: rank 0 and rank 1', zh: 'mp.spawn 起 2 个进程：rank 0 与 rank 1' },
+      { en: 'rank 0 broadcasts every named tensor to the group', zh: 'rank 0 把每个具名张量广播到组里' },
+      { en: 'rank 1 calls update_parameter_from_distributed per tensor', zh: 'rank 1 对每个张量调用 update_parameter_from_distributed' },
+      { en: `rank 1 applies each update; the full 1B run took ${UPDATE_DEBUG_INITIAL_S} s`, zh: `rank 1 逐个应用更新；完整 1B 花了 ${UPDATE_DEBUG_INITIAL_S} 秒` },
+    ],
+    mobile: {
+      title: '1 of 6 · reproduce', titleZh: '第 1 步 · 复现',
+      subtitle: 'unit test = one small check', subtitleZh: '单元测试 = 一个小检查',
+      foot: 'The test needs at least two GPUs.', footZh: '该测试至少需要两张 GPU。',
+      legend: 'Orange = test processes · blue = result', legendZh: '橙 = 测试进程 · 蓝 = 结果',
+      formulas: [
+        { en: 'rank 0 broadcasts; rank 1 updates', zh: 'rank 0 广播；rank 1 更新' },
+        { en: `full 1B update: ${UPDATE_DEBUG_INITIAL_S} s`, zh: `完整 1B 更新：${UPDATE_DEBUG_INITIAL_S} 秒` },
+      ],
+    },
+  }, {
+    caption: `Before editing, the author maps five files the request travels. Editing starts where the path is clear.`,
+    captionZh: `动手前，作者先画清请求经过的五个文件。路径清楚了才开始改。`,
+    title: 'Move 2 of 6 · map the source first', titleZh: '第 2 步做法 · 先画源码地图',
+    subtitle: 'a request travels entry → glue → engine wrapper', subtitleZh: '请求走过入口 → 粘合层 → 引擎包装',
+    foot: 'File names follow the public OpenRLHF development log.', footZh: '文件名来自公开的 OpenRLHF 开发记录。',
+    legend: 'Blue = files on the request path', legendZh: '蓝 = 请求路径上的文件',
+    nodes: [
+      { title: 'ENTRY', titleZh: '入口', result: 'train_ppo_ray.py', resultZh: 'train_ppo_ray.py', body: 'starts the PPO run', bodyZh: '启动 PPO 训练', tone: 'blue' },
+      { title: 'ROLLOUT GLUE', titleZh: '粘合层', result: 'experience_maker.py', resultZh: 'experience_maker.py', body: 'asks engine for samples', bodyZh: '向引擎要样本', tone: 'blue' },
+      { title: 'ENGINE WRAPPER', titleZh: '引擎包装', result: 'vllm_engine.py', resultZh: 'vllm_engine.py', body: 'picks the backend', bodyZh: '选择后端', tone: 'blue' },
+    ],
+    formulas: [
+      { en: `${ENG_SOURCE_FILES} files: cli/batch_inference.py · cli/train_ppo_ray.py`, zh: `${ENG_SOURCE_FILES} 个文件：cli/batch_inference.py · cli/train_ppo_ray.py` },
+      { en: 'trainer/ppo_utils/experience_maker.py · trainer/ray/ppo_actor.py', zh: 'trainer/ppo_utils/experience_maker.py · trainer/ray/ppo_actor.py' },
+      { en: 'trainer/ray/vllm_engine.py wraps the inference engine', zh: 'trainer/ray/vllm_engine.py 包装推理引擎' },
+      { en: 'PPO = the RL training recipe this run follows', zh: 'PPO = 这次运行所用的 RL 训练配方' },
+      { en: 'inside the engine: Runtime → tokenizer manager → scheduler → tp worker → model runner', zh: '引擎内部：Runtime → tokenizer manager → scheduler → tp worker → model runner' },
+    ],
+    mobile: {
+      title: '2 of 6 · map the source', titleZh: '第 2 步 · 画源码地图',
+      subtitle: 'entry → glue → engine wrapper', subtitleZh: '入口 → 粘合层 → 引擎包装',
+      foot: 'File names from the public dev log.', footZh: '文件名来自公开开发记录。',
+      legend: 'Blue = files on the path', legendZh: '蓝 = 路径上的文件',
+      formulas: [
+        { en: `${ENG_SOURCE_FILES} files on the request path`, zh: `请求路径上 ${ENG_SOURCE_FILES} 个文件` },
+        { en: 'engine: Runtime → … → model runner', zh: '引擎：Runtime → … → model runner' },
+        { en: 'PPO = the RL recipe of this run', zh: 'PPO = 本次运行的 RL 配方' },
+      ],
+    },
+  }, {
+    caption: `Five suspects, then one timer per layer. Model code took ${UPDATE_DEBUG_INNER_S} s; the whole call took ${UPDATE_DEBUG_OUTER_S} s.`,
+    captionZh: `先列五个嫌疑，再逐层计时。模型代码本身 ${UPDATE_DEBUG_INNER_S} 秒，整个调用 ${UPDATE_DEBUG_OUTER_S} 秒。`,
+    title: 'Moves 3–4 of 6 · suspect, then measure', titleZh: '第 3–4 步做法 · 先猜想，再测量',
+    subtitle: 'a suspect list turns guessing into experiments', subtitleZh: '嫌疑清单把瞎猜变成实验',
+    foot: 'Layer timings and the sleep finding are Ch. 7 Steps 5 and 7; only the method repeats here.', footZh: '逐层计时和 sleep 的定论见第 7 章第 5、7 步；这里只重述方法。',
+    legend: 'Orange = suspects and waits · blue = measurements', legendZh: '橙 = 嫌疑与等待 · 蓝 = 测量结果',
+    nodes: [
+      { title: '5 SUSPECTS', titleZh: '5 个嫌疑', result: 'list first', resultZh: '先列清单', body: 'https · call cost · no async', bodyZh: 'https 分层 · 调用开销', body2: 'blocking · NCCL', body2Zh: '没异步 · 阻塞 · NCCL', tone: 'orange' },
+      { title: 'TIME EVERY LAYER', titleZh: '逐层计时', result: `${UPDATE_DEBUG_INNER_S} vs ${UPDATE_DEBUG_OUTER_S} s`, resultZh: `${UPDATE_DEBUG_INNER_S} 对 ${UPDATE_DEBUG_OUTER_S} 秒`, body: 'model runner fast, interface slow', bodyZh: 'model runner 很快，接口很慢', tone: 'blue' },
+      { title: 'FOUND', titleZh: '定位', result: `${UPDATE_DEBUG_SLEEP_COUNT} × sleep(${UPDATE_DEBUG_SLEEP_MS} ms)`, resultZh: `${UPDATE_DEBUG_SLEEP_COUNT} × sleep(${UPDATE_DEBUG_SLEEP_MS} ms)`, body: `${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms of every ${UPDATE_DEBUG_OUTER_MS} ms call`, bodyZh: `每次 ${UPDATE_DEBUG_OUTER_MS} ms 里占 ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms`, tone: 'blue' },
+    ],
+    formulas: [
+      { en: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms of every ${UPDATE_DEBUG_OUTER_MS} ms call`, zh: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = 每次 ${UPDATE_DEBUG_OUTER_MS} ms 调用里的 ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms` },
+      { en: `${UPDATE_DEBUG_OUTER_S} ÷ ${UPDATE_DEBUG_INNER_S} ≈ 33×, rounded`, zh: `${UPDATE_DEBUG_OUTER_S} ÷ ${UPDATE_DEBUG_INNER_S} ≈ 33 倍，均为舍入值` },
+      { en: `first broadcast ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} s → warm-up barrier (Ch. 7 Step 7)`, zh: `首次广播 ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} 秒 → warm-up barrier（第 7 章第 7 步）` },
+    ],
+    mobile: {
+      title: '3–4 of 6 · measure', titleZh: '第 3–4 步 · 测量',
+      subtitle: 'suspects become experiments', subtitleZh: '嫌疑变成实验',
+      foot: 'Findings: Ch. 7 Steps 5 and 7.', footZh: '定论见第 7 章第 5、7 步。',
+      legend: 'Orange = suspects · blue = measurements', legendZh: '橙 = 嫌疑 · 蓝 = 测量',
+      formulas: [
+        { en: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms per call`, zh: `每次调用 ${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms` },
+        { en: `first broadcast ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} s`, zh: `首次广播 ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} 秒` },
+      ],
+    },
+  }, {
+    caption: `After the fix, one head-to-head run changes only the backend flag. Same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts, two engines.`,
+    captionZh: `改完之后，一次对拍只改后端开关。同一配方、${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt、两个引擎。`,
+    title: 'Move 5 of 6 · verify with one variable', titleZh: '第 5 步做法 · 只变一个变量验证',
+    subtitle: 'head-to-head = two runs that differ in exactly one thing', subtitleZh: '对拍 = 两次运行只有一处不同',
+    foot: 'The log compares reward curves; it does not claim one backend learns better.', footZh: '记录对照 reward 曲线；不声称哪个后端学得更好。',
+    legend: 'Blue = the unchanged recipe · orange = the one changed flag', legendZh: '蓝 = 不变的配方 · 橙 = 唯一改动的开关',
+    nodes: [
+      { title: 'SAME RECIPE', titleZh: '同一配方', result: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, resultZh: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt`, body: 'same model, data, config', bodyZh: '同一模型、数据、配置', tone: 'blue' },
+      { title: 'RUN A', titleZh: '运行 A', result: '--backend sglang', resultZh: '--backend sglang', body: 'the new path', bodyZh: '新接的路径', tone: 'orange' },
+      { title: 'RUN B', titleZh: '运行 B', result: '--backend vllm', resultZh: '--backend vllm', body: 'the existing path', bodyZh: '原有路径', tone: 'orange' },
+    ],
+    formulas: [
+      { en: `max_samples ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} on both runs`, zh: `两次运行 max_samples 都是 ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')}` },
+      { en: 'only the backend flag differs between A and B', zh: 'A 与 B 之间只有后端开关不同' },
+      { en: 'curves drifting apart would mean the integration changed learning', zh: '曲线若分叉，说明接入方式改变了学习本身' },
+    ],
+    mobile: {
+      title: '5 of 6 · one variable', titleZh: '第 5 步 · 一个变量',
+      subtitle: 'two runs, one difference', subtitleZh: '两次运行一处不同',
+      foot: 'The log compares reward curves only.', footZh: '记录只对照 reward 曲线。',
+      legend: 'Blue = unchanged · orange = changed flag', legendZh: '蓝 = 不变 · 橙 = 改动的开关',
+      formulas: [
+        { en: `same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, zh: `同一配方 ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt` },
+        { en: 'only the backend flag differs', zh: '只有后端开关不同' },
+      ],
+    },
+  }, {
+    caption: 'The handoff ships the test, the numbers and the smallest diff. The book closes on its four threads.',
+    captionZh: '交付物里有测试、数字和最小改动。全书用四条线收尾。',
+    title: 'Move 6 of 6 · hand off something checkable', titleZh: '第 6 步做法 · 交付可复查的东西',
+    subtitle: 'review = a stranger reruns your evidence', subtitleZh: '评审 = 陌生人重跑你的证据',
+    foot: 'The CI barrier lesson comes from the same log: local success is not the whole check.', footZh: 'CI 的 barrier 教训来自同一份记录：本机通过不算验完。',
+    legend: 'Blue = evidence that ships · orange = one boundary', legendZh: '蓝 = 交付的证据 · 橙 = 一条边界',
+    nodes: [
+      { title: 'THE TEST', titleZh: '测试', result: 'rerunnable', resultZh: '可重跑', body: 'unit test ships too', bodyZh: '单测随改动交付', tone: 'blue' },
+      { title: 'BEFORE / AFTER', titleZh: '前后数字', result: `${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, resultZh: `${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒`, body: `1B · 8B ≈ ${UPDATE_DEBUG_WARMUP_8B_S} s`, bodyZh: `1B；8B 约 ${UPDATE_DEBUG_WARMUP_8B_S} 秒`, tone: 'blue' },
+      { title: 'BOUNDARY', titleZh: '边界', result: 'CI ≠ local', resultZh: 'CI ≠ 本机', body: 'device_ids=[0] in CI', bodyZh: 'CI 要加 device_ids', tone: 'orange' },
+      { title: 'FOUR THREADS', titleZh: '四条线', result: '4 threads', resultZh: '四条线', body: 'data · weights', bodyZh: '数据 · 权重', body2: 'waits · memory', body2Zh: '等待 · 显存', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'data: Ch. 1 and Ch. 13 · weights: Ch. 6–8', zh: '数据：第 1、13 章 · 权重：第 6–8 章' },
+      { en: 'waits: Ch. 1 and Ch. 14 · memory: Ch. 2 and Ch. 15', zh: '等待：第 1、14 章 · 显存：第 2、15 章' },
+      { en: 'one system, four ways to look at it', zh: '同一个系统，四种看法' },
+    ],
+    mobile: {
+      title: '6 of 6 · hand off', titleZh: '第 6 步 · 交付',
+      subtitle: 'review = rerun the evidence', subtitleZh: '评审 = 重跑证据',
+      foot: 'Local success is not the whole check.', footZh: '本机通过不算验完。',
+      legend: 'Blue = evidence · orange = boundary', legendZh: '蓝 = 证据 · 橙 = 边界',
+      formulas: [
+        { en: 'data · weights · waits · memory', zh: '数据 · 权重 · 等待 · 显存' },
+        { en: 'one system, four views', zh: '同一系统，四种看法' },
+      ],
+    },
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update();
+    updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => {
+      query.removeEventListener('change', update);
+      motion.removeEventListener('change', updateMotion);
+    };
+  });
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const s = step;
+    phase = 0;
+    const count = steps[s].nodes.length + 1;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
+      const ms = count * 1400 + 4500;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const start = 80;
+  const phoneStride = 136;
+  const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
+  const formulaStart = 315;
+  const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
+  const legendY = $derived(phone ? phoneFormulaStart + (formulas.length - 1) * 27 + 30 : formulaStart + (cur.formulas.length - 1) * 29 + 45);
+  const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 55));
+  const nodeW = (count: number) => count === 2 ? 260 : count === 3 ? 200 : 155;
+  const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : count === 3 ? 35 + i * 225 : 25 + i * 175;
+  const aria = $derived([
+    $lang === 'zh' ? cur.captionZh : cur.caption,
+    phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
+    ...cur.nodes.map((node) => `${t(node.title, node.titleZh)}: ${t(node.result, node.resultZh)}. ${t(node.body, node.bodyZh)}${node.body2 ? ` ${t(node.body2, node.body2Zh ?? node.body2)}` : ''}`),
+    ...formulas.map((line) => t(line.en, line.zh)),
+    phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh),
+  ].join(' '));
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
+      <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
+      <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
+      {#if phone}
+        {#each cur.nodes as node, i}
+          {@const y = start + i * phoneStride}
+          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
+            <rect x="25" {y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <text x="150" y={y + 24} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x="150" y={y + 51} text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
+            <text x="150" y={y + (node.body2 ? 76 : 84)} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            {#if node.body2}<text x="150" y={y + 100} text-anchor="middle" class="small">{t(node.body2, node.body2Zh ?? node.body2)}</text>{/if}
+            {#if i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
+          </g>
+        {/each}
+        {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+        <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
+      {:else}
+        {#each cur.nodes as node, i}
+          {@const w = nodeW(cur.nodes.length)}
+          {@const x = nodeX(i, cur.nodes.length)}
+          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
+            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <text x={x + w / 2} y="131" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
+            <text x={x + w / 2} y="163" text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
+            <text x={x + w / 2} y={node.body2 ? 196 : 205} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            {#if node.body2}<text x={x + w / 2} y="222" text-anchor="middle" class="small">{t(node.body2, node.body2Zh ?? node.body2)}</text>{/if}
+            {#if i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
+          </g>
+        {/each}
+        {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 29} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
+        <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobile?.foot ?? cur.foot, cur.mobile?.footZh ?? cur.footZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh} deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
+  .reveal { transition: opacity 450ms; }
+  @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .result { font-size: 12px; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
+</style>
