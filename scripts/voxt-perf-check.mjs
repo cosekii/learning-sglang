@@ -3,15 +3,15 @@
 // Two layers:
 //  1. A coverage floor scans every `src/deep/voxt-*.{en,zh}.md` line that names a
 //     PR and extracts each comparison token (arrow sides, speedups, signed % and
-//     ms deltas, intervals, slash percentage lists, a/b faster counts). A token
-//     inside a SPEC match span must equal that SPEC's metric; otherwise it is
-//     bound to the nearest preceding PR and must be a value of that PR. A line
-//     whose PRs have no SPEC fails when it carries a comparison token or a
-//     unit-suffixed number (time, memory, plain bytes, Chinese 毫秒, ×, %).
-//     On a covered line every unit-suffixed number must lie inside a captured
-//     metric span or a declared setup span, so an extra `p99 24 ms` (reusing a
-//     setup value) or an unlisted `123 B` cannot slip in. Written `from X to Y`
-//     comparisons are extracted too.
+//     ms deltas, intervals, slash percentage lists, a/b faster counts, written
+//     from X to Y). A token inside a SPEC match span must equal that SPEC's
+//     metric; a comparison outside every captured or setup span fails even when
+//     its number occurs elsewhere under the same PR. A line whose PRs have no
+//     SPEC fails when it carries a comparison token or a unit-suffixed number
+//     (time, memory, plain bytes, Chinese 毫秒, ×, %). On a covered line every
+//     unit-suffixed number must lie inside a captured span or a setup span whose
+//     declared value matches the line text, so an extra `p99 24 ms`, `999 GB` or
+//     `123 B` cannot slip in.
 //  2. Metric SPECs bind a PR line and a label-anchored regex to named constants.
 //     Every candidate line that carries this PR's comparison is checked, so a
 //     duplicated line, a swapped label or a value borrowed from another PR fails.
@@ -23,73 +23,73 @@ import { tmpdir } from 'node:os';
 
 const S = (re, names) => ({ re, names });
 const SPECS = [
-  { pr: '#2214', files: ['voxt-compose-and-cleanup'], setup: [/([\d.]+) GB/], steps: [
+  { pr: '#2214', files: ['voxt-compose-and-cleanup'], setup: [{ re: /([\d.]+) GB/, values: [16] }], steps: [
     S(/live hypothesis (?:in|为)\s*([\d.]+)\s*s/, ['2214_FIRST_LIVE_HYPOTHESIS_S']),
     S(/batch ASR[^0-9]*([\d.]+)\s*s/, ['2214_BATCH_ASR_S']),
     S(/(?:cleanup at|英文整理)\s*([\d.]+)\s*s/, ['2214_CLEANUP_S']),
   ]},
-  { pr: '#4728', files: ['voxt-compose-and-cleanup'], setup: [/([\d.]+) ms/, /([\d.]+) s and ([\d.]+) s/, /([\d.]+) s PCM/g, /([\d.]+) 秒 PCM/g, /([\d.]+) 秒和 ([\d.]+) 秒/], steps: [
+  { pr: '#4728', files: ['voxt-compose-and-cleanup'], setup: [{ re: /([\d.]+) ms/, values: [250] }, { re: /([\d.]+) s and ([\d.]+) s/, values: [52, 156] }, { re: /([\d.]+) s PCM/g, values: [60, 120] }, { re: /([\d.]+) 秒 PCM/g, values: [60, 120] }, { re: /([\d.]+) 秒和 ([\d.]+) 秒/, values: [52, 156] }], steps: [
     S(/(?:60 s|60 秒) PCM\s*([\d,]+)\s*→\s*([\d,]+)\s*B\/op/, ['4728_PCM60_ALLOC_BEFORE_B','4728_PCM60_ALLOC_AFTER_B']),
     S(/(?:120 s|120 秒) PCM\s*([\d,]+)\s*→\s*([\d,]+)\s*B\/op/, ['4728_PCM120_ALLOC_BEFORE_B','4728_PCM120_ALLOC_AFTER_B']),
   ]},
-  { pr: '#4727', files: ['voxt-compose-and-cleanup'], setup: [/([\d.]+) s concatenated/, /([\d.]+) 秒拼接/], steps: [
+  { pr: '#4727', files: ['voxt-compose-and-cleanup'], setup: [{ re: /([\d.]+) s concatenated/, values: [60] }, { re: /([\d.]+) 秒拼接/, values: [60] }], steps: [
     S(/24 kHz\s*([\d.]+)\s*→\s*([\d.]+)\s*µs\/clip/, ['4727_US_24K_BEFORE','4727_US_24K_AFTER']),
     S(/(?:conversion to )?16 kHz\s*([\d.]+)\s*→\s*([\d.]+)\s*µs\/clip/, ['4727_US_16K_BEFORE','4727_US_16K_AFTER']),
     S(/(?:60 s concatenated clips|60 秒拼接 clip)\s*([\d.]+)\s*→\s*([\d.]+)\s*µs\/clip/, ['4727_US_60S_BEFORE','4727_US_60S_AFTER']),
     S(/peak traced bytes ([\d,]+)\s*→\s*([\d,]+)/, ['4727_PEAK_BYTES_BEFORE','4727_PEAK_BYTES_AFTER']),
   ]},
-  { pr: '#2549', files: ['voxt-speech-recognition-routes'], setup: [/([\d.]+) GB/], steps: [
+  { pr: '#2549', files: ['voxt-speech-recognition-routes'], setup: [{ re: /([\d.]+) GB/, values: [24] }], steps: [
     S({ en: /Final short p50\/p95\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/, zh: /短录音 Final p50\/p95\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/ }, ['2549_FINAL_P50_BEFORE_MS','2549_FINAL_P95_BEFORE_MS','2549_FINAL_P50_AFTER_MS','2549_FINAL_P95_AFTER_MS']),
     S(/first-preview p50\/p95\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/, ['2549_PREVIEW_P50_BEFORE_MS','2549_PREVIEW_P95_BEFORE_MS','2549_PREVIEW_P50_AFTER_MS','2549_PREVIEW_P95_AFTER_MS']),
     S(/(?:throughput|吞吐)\s*([\d.]+)\s*→\s*([\d.]+)\s*audio-s\/s/, ['2549_THROUGHPUT_BEFORE','2549_THROUGHPUT_AFTER']),
   ]},
-  { pr: '#3285', files: ['voxt-speech-recognition-routes'], setup: [/([\d.]+) GiB/, /\(([\d,]+) s\)/, /([\d,]+) s,/, /([\d.]+) 分钟/, /([\d,]+) 秒/], steps: [
+  { pr: '#3285', files: ['voxt-speech-recognition-routes'], setup: [{ re: /([\d.]+) GiB/, values: [16] }, { re: /\(([\d,]+) s\)/, values: [5225] }, { re: /([\d,]+) s,/, values: [1040] }, { re: /([\d.]+) 分钟/, values: [18] }, { re: /([\d,]+) 秒/, values: [5225, 1040] }], steps: [
     S({ en: /Decode ([\d.]+) → ([\d.]+) tok\/s for 1\.7B 8bit/, zh: /1\.7B 8bit decode ([\d.]+) → ([\d.]+) tok\/s/ }, ['3285_DECODE_1_7B_BEFORE','3285_DECODE_1_7B_AFTER']),
     S({ en: /and ([\d.]+) → ([\d.]+) tok\/s for 0\.6B 4bit/, zh: /0\.6B 4bit ([\d.]+) → ([\d.]+) tok\/s/ }, ['3285_DECODE_0_6B_BEFORE','3285_DECODE_0_6B_AFTER']),
     S(/([\d.]+)\s*→\s*([\d.]+)\s*s\s*[（(]/, ['3285_LONG_CHUNK_BEFORE_S','3285_LONG_CHUNK_AFTER_S']),
     S(/([\d.]+)×/, ['3285_LONG_CHUNK_SPEEDUP']),
   ]},
-  { pr: '#3580', files: ['voxt-speech-recognition-routes'], setup: [/([\d.]+) GB/, /间隔 ([\d.]+) 分钟/], steps: [
+  { pr: '#3580', files: ['voxt-speech-recognition-routes'], setup: [{ re: /([\d.]+) GB/, values: [64] }, { re: /间隔 ([\d.]+) 分钟/, values: [10] }], steps: [
     S(/([\d.]+)\s*→\s*([\d.]+)\s*s\s*[（(]/, ['3580_TOTAL_BEFORE_S','3580_TOTAL_AFTER_S']),
     S(/([\d.]+)×/, ['3580_TOTAL_SPEEDUP']),
   ]},
   { pr: '#3604', files: ['voxt-speech-recognition-routes'], steps: [
     S({ en: /#3604 another ([\d.]+)\/([\d.]+)\/([\d.]+)% faster than #3580/, zh: /#3604.*?比 #3580 再快 ([\d.]+)\/([\d.]+)\/([\d.]+)%/ }, ['3604_TOTAL_GAIN_PERCENT','3604_MEDIAN_GAIN_PERCENT','3604_P95_GAIN_PERCENT']),
   ]},
-  { pr: '#4589', files: ['voxt-speech-recognition-routes'], setup: [/([\d.]+)–([\d.]+) s\b/g, /([\d.]+)–([\d.]+) 秒/g], steps: [
+  { pr: '#4589', files: ['voxt-speech-recognition-routes'], setup: [{ re: /([\d.]+)–([\d.]+) s\b/g, values: [2, 38, 31.5, 59.5] }, { re: /([\d.]+)–([\d.]+) 秒/g, values: [2, 38, 31.5, 59.5] }], steps: [
     S({ en: /Final ([\d.]+) → ([\d.]+) ms without a dictionary/, zh: /无词典(?: Final)? ([\d.]+) → ([\d.]+) ms/ }, ['4589_FINAL_NONE_BEFORE_MS','4589_FINAL_NONE_AFTER_MS']),
     S({ en: /([\d.]+) → ([\d.]+) ms with 30 prompt terms/, zh: /30 个 prompt terms ([\d.]+) → ([\d.]+) ms/ }, ['4589_FINAL_30_BEFORE_MS','4589_FINAL_30_AFTER_MS']),
     S({ en: /([\d.]+) → ([\d.]+) ms with 463 terms/, zh: /463 terms ([\d.]+) → ([\d.]+) ms/ }, ['4589_FINAL_463_BEFORE_MS','4589_FINAL_463_AFTER_MS']),
   ]},
-  { pr: '#4589', files: ['voxt-personal-dictionary'], setup: [/([\d.]+)–([\d.]+) s\b/g, /([\d.]+)–([\d.]+) 秒/g], steps: [
+  { pr: '#4589', files: ['voxt-personal-dictionary'], setup: [{ re: /([\d.]+)–([\d.]+) s\b/g, values: [2, 38, 31.5, 59.5] }, { re: /([\d.]+)–([\d.]+) 秒/g, values: [2, 38, 31.5, 59.5] }], steps: [
     S({ en: /Without a dictionary ([\d.]+) → ([\d.]+) ms/, zh: /无词典 ([\d.]+) → ([\d.]+) ms/ }, ['4589_FINAL_NONE_BEFORE_MS','4589_FINAL_NONE_AFTER_MS']),
     S({ en: /with 30 terms ([\d.]+) → ([\d.]+) ms/, zh: /30 个词条 ([\d.]+) → ([\d.]+) ms/ }, ['4589_FINAL_30_BEFORE_MS','4589_FINAL_30_AFTER_MS']),
     S({ en: /with 463 terms ([\d.]+) → ([\d.]+) ms/, zh: /463 个词条 ([\d.]+) → ([\d.]+) ms/ }, ['4589_FINAL_463_BEFORE_MS','4589_FINAL_463_AFTER_MS']),
   ]},
-  { pr: '#4593', files: ['voxt-speech-recognition-routes'], setup: [/([\d.]+)–([\d.]+) s\b/g, /([\d.]+)–([\d.]+) 秒/g], steps: [
+  { pr: '#4593', files: ['voxt-speech-recognition-routes'], setup: [{ re: /([\d.]+)–([\d.]+) s\b/g, values: [64, 77, 28, 44] }, { re: /([\d.]+)–([\d.]+) 秒/g, values: [64, 77, 28, 44] }], steps: [
     S({ en: /([\d.]+) → ([\d.]+) ms \(([\d.]+)×\) without a dictionary/, zh: /无词典 ([\d.]+) → ([\d.]+) ms（([\d.]+)×）/ }, ['4593_NONE_BEFORE_MS','4593_NONE_AFTER_MS','4593_NONE_SPEEDUP']),
     S({ en: /([\d.]+) → ([\d.]+) ms \(([\d.]+)×\) with 463 terms/, zh: /463 terms ([\d.]+) → ([\d.]+) ms（([\d.]+)×）/ }, ['4593_463_BEFORE_MS','4593_463_AFTER_MS','4593_463_SPEEDUP']),
   ]},
-  { pr: '#4295', files: ['voxt-compose-and-cleanup'], setup: [/in ([\d.]+) s,/, /([\d.]+) min ([\d.]+) s/, /每答 ([\d.]+) 秒/, /([\d.]+) 分 ([\d.]+) 秒/], steps: [
+  { pr: '#4295', files: ['voxt-compose-and-cleanup'], setup: [{ re: /in ([\d.]+) s,/, values: [3] }, { re: /([\d.]+) min ([\d.]+) s/, values: [4, 13] }, { re: /每答 ([\d.]+) 秒/, values: [3] }, { re: /([\d.]+) 分 ([\d.]+) 秒/, values: [4, 13] }], steps: [
     S({ en: /(\d+) cleanups before the stop and (\d+) after/, zh: /停止前清理 (\d+) 次、停止后 (\d+) 次/ }, ['4295_CLEANUPS_BEFORE_STOP','4295_CLEANUPS_AFTER_STOP']),
     S(/Clean-up ([\d.]+) s/, ['4295_RESULT_BAR_S']),
   ]},
   { pr: '#4612', files: ['voxt-compose-and-cleanup'], steps: [
     S(/(\d+)\s*→\s*(\d+)[，,、]\s*(\d+)\s*→\s*(\d+)[，,、]\s*(\d+)\s*→\s*(\d+)\s*ms/, ['4612_SCENARIO_A_BEFORE_MS','4612_SCENARIO_A_AFTER_MS','4612_SCENARIO_B_BEFORE_MS','4612_SCENARIO_B_AFTER_MS','4612_SCENARIO_C_BEFORE_MS','4612_SCENARIO_C_AFTER_MS']),
   ]},
-  { pr: '#4618', files: ['voxt-compose-and-cleanup'], setup: [/([\d.]+)% (?:interval|区间)/], steps: [
+  { pr: '#4618', files: ['voxt-compose-and-cleanup'], setup: [{ re: /([\d.]+)% (?:interval|区间)/, values: [95] }], steps: [
     S(/p50\/p90\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/, ['4618_P50_BEFORE_MS','4618_P90_BEFORE_MS','4618_P50_AFTER_MS','4618_P90_AFTER_MS']),
     S(/([−+\-]\s*\d+)\s*ms/, ['4618_PAIRED_MEDIAN_DELTA_MS']),
     S(/\[([−+\-]\s*\d+),\s*([−+\-]\s*\d+)\]/, ['4618_INTERVAL_LOW_MS','4618_INTERVAL_HIGH_MS']),
     S({ en: /(\d+)\/(\d+)\s*faster/, zh: /(\d+)\/(\d+)\s*更快/ }, ['4618_FASTER_CLIPS','4618_TOTAL_CLIPS']),
   ]},
-  { pr: '#4643', files: ['voxt-compose-and-cleanup'], setup: [/([\d.]+) GB/, /([\d.]+)–([\d.]+) s\b/g, /([\d.]+)–([\d.]+) 秒/g], steps: [
+  { pr: '#4643', files: ['voxt-compose-and-cleanup'], setup: [{ re: /([\d.]+) GB/, values: [16] }, { re: /([\d.]+)–([\d.]+) s\b/g, values: [7, 39] }, { re: /([\d.]+)–([\d.]+) 秒/g, values: [7, 39] }], steps: [
     S({ en: /Stop → text median ([\d.]+) → ([\d.]+) s/, zh: /Stop→text 中位 ([\d.]+)→([\d.]+) s/ }, ['4643_STOP_TEXT_BEFORE_S','4643_STOP_TEXT_AFTER_S']),
     S(/P90 ([\d.]+)\s*→\s*([\d.]+)\s*s/, ['4643_P90_BEFORE_S','4643_P90_AFTER_S']),
     S({ en: /ASR Final median ([\d.]+) → ([\d.]+) s/, zh: /ASR Final 中位 ([\d.]+)→([\d.]+) s/ }, ['4643_ASR_FINAL_BEFORE_S','4643_ASR_FINAL_AFTER_S']),
     S(/first preview ([\d.]+)\s*→\s*([\d.]+)\s*s/, ['4643_PREVIEW_BEFORE_S','4643_PREVIEW_AFTER_S']),
   ]},
-  { pr: '#4722', files: ['voxt-compose-and-cleanup'], setup: [/([\d.]+) s Chinese/, /([\d.]+) 秒中文/, /([\d.]+) GB/], steps: [
+  { pr: '#4722', files: ['voxt-compose-and-cleanup'], setup: [{ re: /([\d.]+) s Chinese/, values: [95] }, { re: /([\d.]+) 秒中文/, values: [95] }, { re: /([\d.]+) GB/, values: [8] }], steps: [
     S({ en: /first cleaned text ([\d.]+) → ([\d.]+) s/, zh: /首段清理文字 ([\d.]+)→([\d.]+) s/ }, ['4722_FIRST_CLEANED_BEFORE_S','4722_FIRST_CLEANED_AFTER_S']),
     S({ en: /cleanup done ([\d.]+) → ([\d.]+) s/, zh: /清理完成 ([\d.]+)→([\d.]+) s/ }, ['4722_CLEANUP_DONE_BEFORE_S','4722_CLEANUP_DONE_AFTER_S']),
     S({ en: /requests (\d+) → (\d+)/, zh: /requests (\d+)→(\d+)/ }, ['4722_REQUESTS_BEFORE','4722_REQUESTS_AFTER']),
@@ -97,13 +97,13 @@ const SPECS = [
     S(/([\d.]+)%\s*[–-]\s*([\d.]+)%/, ['4722_EVAL_DIFF_LOW_PERCENT','4722_EVAL_DIFF_HIGH_PERCENT']),
     S({ en: /saved only ([\d.]+) s in total/, zh: /只省 ([\d.]+) s/ }, ['4722_THIRD_PAIR_SAVED_S']),
   ]},
-  { pr: '#2231', files: ['voxt-models-and-app-updates'], setup: [/([\d.]+) s idle/, /([\d.]+) 秒 idle/], steps: [
+  { pr: '#2231', files: ['voxt-models-and-app-updates'], setup: [{ re: /([\d.]+) s idle/, values: [10] }, { re: /([\d.]+) 秒 idle/, values: [10] }], steps: [
     S({ en: /drop from (\d+) calls to (\d+)/, zh: /从 (\d+) 次降为 (\d+) 次/ }, ['2231_CALLS_BEFORE','2231_CALLS_AFTER']),
   ]},
   { pr: '#2304', files: ['voxt-models-and-app-updates'], steps: [
     S(/verbatim ([\d.]+) s(?:\s+and|、|,)\s*clean ([\d.]+) s/, ['2304_VERBATIM_S','2304_CLEAN_S']),
   ]},
-  { pr: '#4407', files: ['voxt-models-and-app-updates'], setup: [/([\d.]+) GB/, /([\d.]+) s public clip/, /([\d.]+) 秒公开音频/], steps: [
+  { pr: '#4407', files: ['voxt-models-and-app-updates'], setup: [{ re: /([\d.]+) GB/, values: [8] }, { re: /([\d.]+) s public clip/, values: [95.394] }, { re: /([\d.]+) 秒公开音频/, values: [95.394] }], steps: [
     S(/server ready ([\d.]+)\s*→\s*([\d.]+)\s*s/i, ['4407_SERVER_READY_BEFORE_S','4407_SERVER_READY_AFTER_S']),
     S({ en: /warm-ready request ([\d.]+) → ([\d.]+) s/, zh: /暖就绪请求 ([\d.]+) → ([\d.]+) s/ }, ['4407_WARM_READY_BEFORE_S','4407_WARM_READY_AFTER_S']),
     S({ en: /cold total ([\d.]+) → ([\d.]+) s/, zh: /冷启动合计 ([\d.]+) → ([\d.]+) s/ }, ['4407_COLD_TOTAL_BEFORE_S','4407_COLD_TOTAL_AFTER_S']),
@@ -217,9 +217,13 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
           if (!activeHere) return;
           active++;
           const st = stateFor(file, i);
-          for (const re of spec.setup || []) {
-            const g = new RegExp(re.source, re.flags.includes('g') ? re.flags : `${re.flags}g`);
-            for (const m of line.matchAll(g)) st.setupSpans.push({ start: m.index, end: m.index + m[0].length });
+          for (const su of spec.setup || []) {
+            const g = new RegExp(su.re.source, su.re.flags.includes('g') ? su.re.flags : `${su.re.flags}g`);
+            const want = su.values.map((x) => Math.round(num(String(x)) * 1e6));
+            for (const m of line.matchAll(g)) {
+              const caps = m.slice(1).filter((x) => x !== undefined).map((x) => Math.round(num(x) * 1e6));
+              if (caps.length && caps.every((v) => want.includes(v))) st.setupSpans.push({ start: m.index, end: m.index + m[0].length });
+            }
           }
           spec.steps.forEach((s) => {
             metricChecks++;
@@ -268,6 +272,7 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
       }
       const st = state.get(`${file}:${i}`);
       const spans = st ? st.spans : [];
+      const setupSpans = st ? st.setupSpans : [];
       for (const { tok, at } of toks) {
         const v = Math.round(num(tok) * 1e6);
         const span = spans.find((sp) => at >= sp.start && at < sp.end);
@@ -275,13 +280,10 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
           if (!span.values.has(v)) failures.push(`${file}:${i + 1} comparison ${tok} is inside a metric span but not one of its constants`);
           continue;
         }
-        const owner = [...prs].reverse().find((p) => p.at <= at);
-        if (!owner) { failures.push(`${file}:${i + 1} comparison ${tok} precedes any PR mention`); continue; }
-        if (!coveredHere.has(owner.pr)) { failures.push(`${file}:${i + 1} comparison ${tok} is attributed to unlisted #${owner.pr}`); continue; }
-        if (!(byPr.get(owner.pr) || new Set()).has(v)) failures.push(`${file}:${i + 1} comparison ${tok} is not a value of its PR #${owner.pr}`);
+        if (setupSpans.some((sp) => at >= sp.start && at < sp.end)) continue;
+        failures.push(`${file}:${i + 1} comparison ${tok} is outside any metric or setup span`);
       }
-      const capturedSpans = st ? st.spans : [];
-      const setupSpans = st ? st.setupSpans : [];
+      const capturedSpans = spans;
       for (const { tok, at } of units) {
         const v = Math.round(num(tok) * 1e6);
         const inCaptured = capturedSpans.some((sp) => at >= sp.start && at < sp.end && sp.values.has(v));
@@ -400,6 +402,36 @@ if (process.argv.includes('--self-test')) {
       const dir = mk();
       mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n- [PR #9999](https://example/9999) activations improved from 3 to 10\n');
       return { dir, expect: 'result 3' };
+    }],
+    ['extra p99 reusing a generic ms setup pattern', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => {
+        const lines = s.split('\n');
+        const i = lines.findIndex((l) => l.includes('#4728') && l.includes('B/op'));
+        lines[i] += ' unregistered p99 999 ms';
+        return lines.join('\n');
+      });
+      return { dir, expect: 'result 999' };
+    }],
+    ['extra memory result reusing a generic GB setup pattern', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
+        const lines = s.split('\n');
+        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
+        lines[i] += ' unregistered memory result 999 GB';
+        return lines.join('\n');
+      });
+      return { dir, expect: 'result 999' };
+    }],
+    ['written comparison borrowing same-PR values', () => {
+      const dir = mk();
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
+        const lines = s.split('\n');
+        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
+        lines[i] += ' unregistered activations improved from 111 to 145';
+        return lines.join('\n');
+      });
+      return { dir, expect: 'comparison 111' };
     }],
     ['duplicate PR line with a wrong value', () => {
       const dir = mk();
