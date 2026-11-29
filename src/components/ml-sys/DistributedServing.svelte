@@ -398,7 +398,7 @@
               <rect x={497 + i * 48} y="306" width="44" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x={519 + i * 48} y="323" text-anchor="middle" class="tiny">r{r}</text>
             {/each}
-            <text x="582" y="345" text-anchor="middle" class="tiny">{t('8 workers send new token IDs', '8 个 worker 送出新 token ID')}</text>
+            <text x="582" y="345" text-anchor="middle" class="tiny">{t('rank 0 sends new token IDs', 'rank 0 送出新 token ID')}</text>
             <line x1="465" y1="292" x2="447" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
             <rect x="295" y="247" width="145" height="105" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="367" y="281" text-anchor="middle" class="small strong">RANK 0 · LEADER</text>

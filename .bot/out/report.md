@@ -1,11 +1,23 @@
+# lane k2 单元报告 · ML-26 的 rank 0 输出边界
+
+日期：2026-11-29。类型：P1 修旧，三个指定单元的第 1 个。开始 HEAD 与 `origin/tutorials` 均为 `69b9c88`，工作树干净。范围只有 ML 05 Step 6、生成 transcript 和本报告；上一报告中 ML-31／32、ML-36、ML-56～59 的措辞已改为 **fix queued、等待协调固定复审**，不再写成 satisfied。
+
+- `160a5e0` 已补上 rank 0 scheduler、8 个 TP worker、本地 ZMQ 和跨 rank 输入交接。独立对抗复核发现剩余事实错误：输出卡写「8 workers send new token IDs」，暗示 8 个 rank 都向 detokenizer 发送输出。
+- pinned SGLang 0.4.2 的 nonzero TP ranks 使用 no-op `send_to_detokenizer`，只有 rank 0 发出 scheduler output。现将双语标签改为 **rank 0 sends new token IDs**／「rank 0 送出新 token ID」，与既有 caption 和 deep 的「8 个 worker 都计算，rank 0 返回输出」一致。deep 和 MDX 无需修改。
+- **ML-26 作者补充修复完成，继续 fix queued、等待协调固定复审，不自行核销。** ML-21／22、ML-63／64、ML-65／66 未触碰。
+- `npm run build` **73 页**通过；ML 05 transcript 无 clipped／overlap／rule，readability **0** 机械问题，deep-check、zh-check、英中三宽度 mobile 和中文 Step 6 字号门全过；`git diff --check` 干净。transcript **1,587 词**，SHA-256 `0c4d12921621a5b3868bd073eb235702c1557602cc7e3d7e7c476fedafe869e3`。
+- 代表图 `.bot/out/ml26-rank0/ml05-s6-en.png` 的 Tesseract 输出包含 `rank 0 sends new token IDs`；当前模型不支持图像输入，不声称视觉通过。未跑全站回归、真实 Dynamo、SGLang、GPU 或主人最终视觉验收。
+
+---
+
 # lane k2 本轮报告 · ML-38 配置脚注与 ML 11 定义顺序
 
 日期：2026-11-29。类型：P2 修旧。开始 HEAD 与 `origin/tutorials` 均为 `73e2e77`，工作树干净。前一轮自选改进有主人「take a fresh, self-chosen improvement」的明确记录；本轮按主人重新指明的 P0 → P1 → 新步 → P2 顺序执行，不再自选题。范围只有 ML 09 Step 6、ML 11 Step 1、生成 transcript 和本报告；其他章、其他书、`.bot/memory/` 均未改。
 
 ## 逐项核对与实际修改
 
-- **ML-31／32 不重写。** 独立源码核对确认 `728394c` 已把 ML 03 的 Next 收窄为 ML 04 开场的「更多卡反而更晚」，`e4a3c8e` 已把 ML 04 尾问改成 worker 怎样启动，ML 05 Step 1 直接回答 readiness 与 HTTP 顺序。两项在当前读者界面已满足原 finding，无新增教程改动。
-- 继续核对 ML-36、ML-56～59，现有提交也已分别删除 long-tail 扩展、补历史动机、修正回指、buffer 卡和虚线框措辞，没有为凑第二个 P2 制造返工。**ML-38 仍有一处真实缺陷**：Step 6 脚注写「精确配置见深入讲解」，但 `9d0fbd5` 已删除该配置段。
+- **ML-31／32 不重写。** 独立源码核对确认 `728394c` 已把 ML 03 的 Next 收窄为 ML 04 开场的「更多卡反而更晚」，`e4a3c8e` 已把 ML 04 尾问改成 worker 怎样启动，ML 05 Step 1 直接回答 readiness 与 HTTP 顺序。两项只记为 **fix queued、等待协调固定复审**，不写成 satisfied，也不重复返工。
+- 继续核对 ML-36、ML-56～59，现有提交已分别删除 long-tail 扩展、补历史动机、修正回指、buffer 卡和虚线框措辞；这些同样只记为 **fix queued、等待协调固定复审**，没有为凑第二个 P2 制造返工。**ML-38 仍有一处真实缺陷**：Step 6 脚注写「精确配置见深入讲解」，但 `9d0fbd5` 已删除该配置段。
 - **ML-38 作者修复完成，待协调固定复审。** 舞台改为两行居中脚注，桌面和手机都直接给出 Qwen2.5-1.5B、非 RL、8k context、TP 1、CP 1、micro-batch 2、UE8M0 和效率测试 GPU 未注明；删除四处失效 deep 指针。`340 → 376` 仍不恢复，双语 deep 保持只讲图上时间／显存测量。独立 explore 终审 **GO**，这不是协调 verdict，也不自行核销。
 - 主人指出的 ML 11 顺序问题同时修正：桌面和手机的 `e`、`exp(x)=e^x` 定义都移到 `w=exp(...)` 之前，没有改算式、caption 或 deep。
 
