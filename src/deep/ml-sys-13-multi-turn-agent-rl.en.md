@@ -233,6 +233,8 @@ Source: `THUDM/slime@f68dc4a25f362fc0335165a17ff976f5b6f675e1`, `examples/geo3k_
 
 **One sentence.** This step switches to verl: `ToolAgentLoop` decides when to call the model and tools, while `server_manager.generate` only accepts tokens and returns action tokens.
 
+**Why this boundary exists (background, not drawn).** A trajectory can wait a long time at each tool call. If one blocking `engine.generate` owned the whole interaction, the engine would idle through every tool wait and continuous batching could not form. That is why the historical server-based rollout design moved generation behind a server interface: the interaction side can await tools while other requests keep generating (`Awesome-ML-SYS-Tutorial/rlhf/verl/server-based/veRL-server-based-rollout.md:11-15`). This is historical motivation for the separation only. The pinned `ToolAgentLoop` reaches generation through `server_manager.generate`, and this chapter does not equate that call with the historical HTTP transport.
+
 ### On the stage
 
 - The blue `ToolAgentLoop` sends accumulated `prompt_ids` `P` and the same `request_id` `u` to the server manager.

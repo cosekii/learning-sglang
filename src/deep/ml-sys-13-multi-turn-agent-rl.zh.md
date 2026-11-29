@@ -233,6 +233,8 @@ $$b_{\text{next}}=12-(4+3+5)=0\Rightarrow\text{TRUNCATED}$$
 
 **一句话。** 本步改用 verl：`ToolAgentLoop` 决定何时调用模型和工具，`server_manager.generate` 只接收 token 并返回动作 token。
 
+**为什么这样分界（背景，不在图上）。** 一条 trajectory 每次等工具都可能等很久。如果整个交互由一次阻塞的 `engine.generate` 持有，引擎在每次工具等待里都空转，连 continuous batching 都组不起来。这就是历史上 server-based rollout 把生成挪到 server 接口后面的原因：交互一侧可以等工具，其他请求继续生成（`Awesome-ML-SYS-Tutorial/rlhf/verl/server-based/veRL-server-based-rollout.md:11-15`）。这只是分界的来由。pinned `ToolAgentLoop` 经 `server_manager.generate` 触达生成，本章不把这个调用等同历史上的 HTTP transport。
+
 ### 图上是什么
 
 - 蓝色 `ToolAgentLoop` 把累积 `prompt_ids` `P` 和同一个 `request_id` `u` 交给 server manager。
