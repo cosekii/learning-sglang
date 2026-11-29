@@ -48,7 +48,7 @@ The next steps connect more configuration fields to the stage, process, device a
 ### On the stage
 
 - The left side lists the model topology's seven stages in their source construction order.
-- Each box on the right is one stage process. The first five processes hold one stage each; the blue `talker_ar` process holds two.
+- Each phase forms one process box on the right. The first five hold one stage each. The blue `talker_ar` box forms with `talker_ar`, then `code2wav` joins that same box in the last phase.
 - `CPU` means no stage in that process has a GPU assignment. `GPU 0` means every stage in the box uses the same GPU as Step 1.
 - The count covers stage processes only, not their parent launcher. This reading did not start the model locally.
 
