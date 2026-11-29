@@ -151,7 +151,7 @@ $$\Gamma=\operatorname{record}(F,I,O)$$
 
 ### 代入图上的数
 
-本例只记录一张 graph，所以 capture 次数是 1。第 2 步的预算边界仍然成立：$G\le11.7\ \mathrm{GB}$，但没有 $I$、$O$ 的分项实测值。token 卡片只是示意，不带字节数。
+本例只记录一张 graph，所以 capture 次数是 1。第 2 步的预算边界仍然成立：$G\le11.7\ \mathrm{GB}$，但没有 $I$、$O$ 的分项实测值。`G.input` 和 `G.output` 卡片只是示意，不带字节数。
 
 ### 源码与边界
 

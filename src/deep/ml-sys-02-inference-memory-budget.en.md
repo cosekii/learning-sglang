@@ -151,7 +151,7 @@ $$\Gamma=\operatorname{record}(F,I,O)$$
 
 ### Substitute the diagram's numbers
 
-This example records one graph, so its capture count is 1. Step 2's budget boundary still holds: $G\le11.7\ \mathrm{GB}$, with no measured split between $I$ and $O$. The token cards are schematic and carry no byte count.
+This example records one graph, so its capture count is 1. Step 2's budget boundary still holds: $G\le11.7\ \mathrm{GB}$, with no measured split between $I$ and $O$. The `G.input` and `G.output` cards are schematic and carry no byte count.
 
 ### Source and scope
 
