@@ -52,6 +52,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 08 | [The FSDP2 training backend](ml-sys/08-fsdp2-training-backend.md) | 7 |
 | ml-sys | 09 | [FP8 rollout and training](ml-sys/09-fp8-rollout-training.md) | 8 |
 | ml-sys | 10 | [INT4 QAT and rollout](ml-sys/10-int4-qat-rollout.md) | 9 |
+| ml-sys | 11 | [Training–inference numerical mismatch](ml-sys/11-train-inference-mismatch.md) | 6 |
 | ml-sys | 12 | [Speculative decoding in RL](ml-sys/12-rl-speculative-decoding.md) | 8 |
 | ml-sys | 13 | [Multi-turn agent RL](ml-sys/13-multi-turn-agent-rl.md) | 8 |
 | ml-sys | 14 | [Profile a multi-turn training run](ml-sys/14-profile-rl-systems.md) | 6 |
