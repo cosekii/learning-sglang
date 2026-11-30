@@ -333,14 +333,15 @@
           {#each [{ id: 'A', b: 3 }, { id: 'B', b: 2 }] as call, i}
             {@const y = 242 + i * 120}
             {@const hit = call.b === 3}
-            <g opacity={show(2 + i)} style="transition: opacity 300ms">
+            {@const resolved = phase >= 2 + i}
+            <g>
               <rect x="30" y={y} width="660" height="99" rx="10" fill="var(--bg)" stroke="var(--line)" />
               <text x="48" y={y + 29} class="small strong">{t('incoming call', 'incoming 调用')} {call.id}</text>
               <text x="48" y={y + 65} class="code">B={call.b} · T=10 · kind=first</text>
-              <text x="350" y={y + 29} class="small strong">{hit ? t('exact key found', '找到完全匹配的 key') : t('no matching key here', '此目录没有匹配 key')}</text>
-              <text x="350" y={y + 61} class="small">{hit ? t('same B, T and kind', 'B、T、类型都相同') : t('B changes 3 → 2', 'B 从 3 变成 2')}</text>
-              <rect x="550" y={y + 20} width="120" height="59" rx="8" fill={hit ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={hit ? 'var(--gen)' : 'var(--accent)'} />
-              <text x="610" y={y + 56} text-anchor="middle" class="small strong">{hit ? 'REPLAY' : 'EAGER'}</text>
+              <text x="350" y={y + 29} class="small strong">{resolved ? (hit ? t('exact key found', '找到完全匹配的 key') : t('no matching key here', '此目录没有匹配 key')) : t('checking the key', '正在检查 key')}</text>
+              <text x="350" y={y + 61} class="small">{resolved ? (hit ? t('B, T and kind all match', 'B、T、kind 都相等') : t('B: 3 ≠ 2 · key miss', 'B：3 ≠ 2 · key 不匹配')) : t('B · T · kind unchecked', 'B · T · kind 未检查')}</text>
+              <rect x="550" y={y + 20} width="120" height="59" rx="8" fill={resolved ? (hit ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={resolved ? (hit ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
+              <text x="610" y={y + 56} text-anchor="middle" class="small strong">{resolved ? (hit ? 'REPLAY' : 'EAGER') : 'WAIT'}</text>
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">
@@ -357,13 +358,14 @@
           {#each [{ id: 'A', b: 3 }, { id: 'B', b: 2 }] as call, i}
             {@const y = 294 + i * 157}
             {@const hit = call.b === 3}
-            <g opacity={show(2 + i)} style="transition: opacity 300ms">
+            {@const resolved = phase >= 2 + i}
+            <g>
               <rect x="18" y={y} width="264" height="139" rx="10" fill="var(--bg)" stroke="var(--line)" />
-              <text x="32" y={y + 25} class="small strong">{t('incoming', 'incoming')} {call.id} · {hit ? t('key found', '找到 key') : t('no key here', '此目录无 key')}</text>
+              <text x="32" y={y + 25} class="small strong">{t('incoming', 'incoming')} {call.id} · {resolved ? (hit ? t('key found', '找到 key') : t('no key here', '此目录无 key')) : t('checking key', '检查 key')}</text>
               <text x="32" y={y + 54} class="code">B={call.b} · T=10 · kind=first</text>
-              <text x="32" y={y + 82} class="small">{hit ? t('same B, T and kind', 'B、T、类型都相同') : t('B changes 3 → 2', 'B 从 3 变成 2')}</text>
-              <rect x="32" y={y + 96} width="236" height="29" rx="6" fill={hit ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={hit ? 'var(--gen)' : 'var(--accent)'} />
-              <text x="150" y={y + 116} text-anchor="middle" class="small strong">{hit ? 'REPLAY' : 'EAGER'}</text>
+              <text x="32" y={y + 82} class="small">{resolved ? (hit ? t('B, T and kind all match', 'B、T、kind 都相等') : t('B: 3 ≠ 2 · key miss', 'B：3 ≠ 2 · key 不匹配')) : t('B · T · kind unchecked', 'B · T · kind 未检查')}</text>
+              <rect x="32" y={y + 96} width="236" height="29" rx="6" fill={resolved ? (hit ? 'var(--gen-soft)' : 'var(--accent-soft)') : 'white'} stroke={resolved ? (hit ? 'var(--gen)' : 'var(--accent)') : 'var(--faint)'} />
+              <text x="150" y={y + 116} text-anchor="middle" class="small strong">{resolved ? (hit ? 'REPLAY' : 'EAGER') : 'WAIT'}</text>
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">

@@ -150,7 +150,7 @@ PR #2909 还报告 64 个并发请求时，端到端每秒完成请求数提升 
 
 - Learning SGLang 第 11 章第 1 步讲过 `CUDA graph`：先录 kernel launches，再重放。本步看 Code2Wav 怎样选择录好的 graph。
 - `B` 是请求行数，`T` 是帧数，`kind` 是窗口路径。`window` 是无状态，`first` 是 slot 首个窗口，`next` 是 slot 后续窗口。
-- 示例目录只有一个 key `(3,10,first)`。调用 A 完全匹配，所以 replay。调用 B 把 `B` 改成 2，此目录没有匹配 key，所以 eager 运行。
+- 示例目录只有一个 key `(3,10,first)`。两张 incoming 卡都从 `WAIT` 和「B · T · kind 未检查」开始。调用 A 随后变成「B、T、kind 都相等」和 `REPLAY`。调用 B 变成「B：3 ≠ 2 · key 不匹配」和 `EAGER`。
 - 单 key 目录是为说明匹配而构造的。真实 runner 有许多 key。不同的 incoming key 可能有自己的 graph；只有没有已发布 graph 匹配时才走 eager。
 - 橙色表示已 capture graph 和 replay，蓝色表示 eager。graph 改变 kernel 提交方式，不改变模型的数学计算。
 

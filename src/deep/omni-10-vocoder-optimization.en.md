@@ -150,7 +150,7 @@ Sources: [public PR #2909, mechanism and results](https://github.com/sgl-project
 
 - Learning SGLang Ch. 11 Step 1 introduced `CUDA graph`: record kernel launches, then replay them. This step shows how Code2Wav chooses a recorded graph.
 - `B` is the number of request rows, `T` is the frame count, and `kind` is the window path. `window` means stateless, `first` means a slot-backed first window, and `next` means a slot-backed later window.
-- The example catalogue contains one key, `(3,10,first)`. Call A has that exact key and replays. Call B changes `B` to 2, so this catalogue has no matching key and runs eagerly.
+- The example catalogue contains one key, `(3,10,first)`. Both incoming cards start at `WAIT` with `B · T · kind unchecked`. Call A then changes to `B, T and kind all match` and `REPLAY`. Call B changes to `B: 3 ≠ 2 · key miss` and `EAGER`.
 - The one-key catalogue is constructed to make matching visible. The real runner holds many keys. A different incoming key can use another captured graph; it runs eagerly only if no published graph has that key.
 - Orange marks the captured graph and replay, while blue marks eager execution. The graph changes kernel submission, not the model's mathematical function.
 
