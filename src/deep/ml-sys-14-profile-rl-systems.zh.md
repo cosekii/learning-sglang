@@ -170,8 +170,52 @@ $$\text{cap}: 1000 \rightarrow 600,\quad \bar{L}\approx 500$$
 
 ### 接下来
 
-本章的每件工具测的都是时间。申请了却没释放的显存在任何时间线上都看不到——下一章用显存快照找它。
+只有说清楚 trace 来自哪套配置、哪份负载，别人才能复查。下一步把这些证据放进同一份 benchmark 记录。
 
 出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`sglang/interactive-profiling/Interactive_Profiling_cn.md:21-133,175-214`。
 
 延伸阅读：[zero-to-sglang 第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html)。
+
+## 第 7 步 · 记下精确重跑需要的信息
+
+**一句话。** benchmark 记录把问题、配置、负载、逐次结果和正确性检查放在一起，没记录的字段就留白。
+
+### 图上是什么
+
+- 第一张卡先说明要回答什么。本章的训练运行比较 reward 和每步时间，没有报告服务的 TTFT 或 Goodput；那是另一种测量目标。
+- 第二张卡把本章已经展示的事实填进记录。蓝色两行是报告的负载和概括结果，橙色一行是本章没记的配置与逐次证据。
+- 最后一张卡回答别人现在能否精确重跑。配置、确切输入和每次结果仍有问号，所以还不能。
+- 蓝色表示本章已报告的事实，橙色表示精确重跑需要、但本章没记的字段。空白不是 0，也不表示原作者在别处没有记录。
+
+### 公式
+
+$$R=(Q,S,W,M,C)$$
+
+这个元组表示「把这些字段放在一起」，不是算术加法。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 一份可复现的 benchmark 记录 | 本步 |
+| $Q$ | 问题和测量目标 | 模型能力、服务性能、事件或 trace |
+| $S$ | 运行配置 | run commit（确切的代码版本）、完整命令、硬件、模型、精度、并发、warm-up 和 seed（固定随机选择） |
+| $W$ | 负载 | 请求集及其输入、输出长度分布 |
+| $M$ | 测量结果 | 成功次数和每次指标，包括波动 |
+| $C$ | 正确性证据 | reward、期望回答或其他输出检查 |
+
+### 代入图上的数
+
+报告的配置给出 $256\times16=4{,}096$ 份响应，分给 8 个 worker 就是 $4{,}096÷8=512$ 份。第 4 步已用同一组输入得到每个 worker 512 份。报告比较响应上限 1,000 和 600，并把它称为只改一个变量的对照；报告说 reward 收敛相同、每步更快。本章没有逐次时间，画不出结果的波动。
+
+完整记录还要检查这些字段：
+
+- **目标和层次。** 模型能力、端到端服务、事件计时和 kernel trace 分开记。服务运行按第 1 章的定义记录 TTFT、TPOT、ITL、E2E 百分位，以及 Throughput 和 Goodput；事件日志或 trace 不能替代这些测量。
+- **配置和负载。** 记下代码 commit、完整命令、硬件、模型、精度、并发或请求速率、warm-up 和 seed。两边使用同一个请求集，并固定输入、输出长度分布。
+- **逐次结果和正确性。** 记下成功次数、每次测量和波动，不只报平均数。使用 profiler 做对照后，关闭 profiler 再测端到端结果。速度旁边还要保留 reward 或期望回答检查。
+
+橙色空白只表示本章没记这些字段，提醒读者还要补什么；空白不把未报告的值变成 0，也不表示实验失败。
+
+### 接下来
+
+这份记录分清了计时证据和缺失证据。下一章先让一批请求结束：allocated 回到原值，reserved 却一直涨，再问多出的内存池空间归谁持有。
+
+出处：[zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§2、4–5；[第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html) §2。GSM8K 报告数值来自 [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7)，`rlhf/verl/multi-turn/tool_examples/profile.md:187-259`。

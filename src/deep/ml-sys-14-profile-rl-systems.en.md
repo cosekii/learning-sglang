@@ -170,8 +170,52 @@ Step 2's event log answers *which event, which request, which turn* is slow. Thi
 
 ### Next
 
-Every tool in this chapter measures time. None of them shows GPU memory that was allocated and never freed — the next chapter finds that with memory snapshots.
+A trace is useful only when another reader can tell which setup and workload produced it. The next step keeps that evidence in one benchmark record.
 
 Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/interactive-profiling/Interactive_Profiling_cn.md:21-133,175-214`.
 
 Further reading: [zero-to-sglang Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html).
+
+## Step 7 · Record what an exact rerun needs
+
+**One sentence.** A benchmark record keeps the question, setup, workload, per-run results and correctness checks together, and leaves unrecorded fields blank.
+
+### On the stage
+
+- The first card names the question. This chapter's training run compares reward and time per step; it does not report serving TTFT or Goodput. Those belong to a different benchmark target.
+- The second card turns facts already shown in this chapter into a record. Blue rows hold the reported load and the summarized result. The orange row marks setup and per-run evidence that this chapter has not recorded.
+- The last card answers whether another person can exactly rerun the comparison yet. The question marks remain because the record does not contain the full setup, exact inputs and every run's result.
+- Blue means a fact reported in this chapter. Orange means a field needed for an exact rerun but not recorded here. A blank is not zero and does not claim that the original authors never logged the field elsewhere.
+
+### Formula and symbols
+
+$$R=(Q,S,W,M,C)$$
+
+Here the tuple means “keep these fields together,” not arithmetic addition.
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | One reproducible benchmark record | This step |
+| $Q$ | Question and measurement target | Capability, service performance, an event or a trace |
+| $S$ | Runtime setup | Run commit (the exact code version), full command, hardware, model, precision, concurrency, warm-up and seed (fixed random choices) |
+| $W$ | Workload | Request set and its input/output length distribution |
+| $M$ | Measurements | Success count and every run's metrics, including variation |
+| $C$ | Correctness evidence | Reward, expected answers or another output check |
+
+### The numbers on the stage
+
+The reported configuration gives $256\times16=4{,}096$ responses across 8 workers, or $4{,}096÷8=512$ responses per worker. Step 4 used the same inputs to derive 512. The report compares response caps 1,000 and 600 and describes this as its one-variable comparison. It reports the same reward convergence and faster steps, but this chapter has no per-run times to show their spread.
+
+A complete record also checks these fields:
+
+- **Target and layer.** Keep model capability, end-to-end serving, event timing and kernel traces separate. A serving run records TTFT, TPOT, ITL and E2E percentiles together with Throughput and Goodput, using the definitions from Chapter 1. An event log or trace does not replace those measurements.
+- **Setup and workload.** Record the code commit, full command, hardware, model, precision, concurrency or request rate, warm-up and seed. Keep the exact request set and both length distributions fixed between the two sides.
+- **Runs and correctness.** Record successful runs, every run's measurements and their spread rather than only a mean. For a profiling comparison, repeat the end-to-end measurement with profiling disabled. Keep the reward or expected-answer check beside the speed result.
+
+The orange blanks cover fields not recorded in this chapter. They identify what a reader still needs; they do not convert an unreported value into a zero or a failed experiment.
+
+### Next
+
+The record now separates timing evidence from missing evidence. The next chapter starts with requests whose allocated memory returns to its baseline while reserved memory keeps growing, then asks who holds the extra pool memory.
+
+Sources: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§2, 4–5; [Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html), §2. The reported GSM8K values come from [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7), `rlhf/verl/multi-turn/tool_examples/profile.md:187-259`.

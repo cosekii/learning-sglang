@@ -306,6 +306,8 @@ Step 7's `0`, `250` and `325` ms stay out of this record because they are constr
 
 Zero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.
 
+When a change claims a speedup, Chapter 14 Step 7 extends this record with the exact request set, input/output length distributions, seed and per-run spread. Keep those fields blank until a real benchmark supplies them.
+
 ### Next
 
 Chapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime's loop of answers, training and new weights.

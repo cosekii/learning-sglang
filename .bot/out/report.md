@@ -43,7 +43,14 @@
 - **基线与修复**：全章基线覆盖英中桌面 direct 的全部 **106 相位**，发现 Steps 2–8 共 **87 个**字号失败；Step 1 通过。Step 2 英文／中文最低分别为 **9.158／9.809 CSS px**，失败对象是 `loops`。为该步加入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.905**、中文 **12.751**，中文 390 px 保持 **11.760**。
 - **门与矩阵**：build **73 页**、Step 2 readability、中文三宽度字号门、Omni 12 deep-check、zh-check、英中全章三宽度 mobile、`git diff --check` 全过；transcript 零 diff。英中桌面 direct 全相位 **10 状态**，以及英中桌面、中文 390 px × direct／前步入口首末相 **12 状态**，均 **0 failures**。
 - **证据边界**：代表图 `.bot/out/omni02-ch12-s2-matrix/s2-en-desktop-direct-final.png`；英文 OCR 读出三种策略、服务边界和完整 caption。当前模型不支持图像输入，不声称视觉通过；源码与 transcript 冷读没有新增内容洞，内容分不变。Step 2 只记作者修复完成，待协调固定复审；继续 Step 3。
+## 2026-11-29 22:06 PST · lane k2 · Z07 · ML 14 Step 7 可复现 benchmark 记录
 
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `30cc33b`，工作树干净。ML-67、ML-47 的教程修复已在树内，保持 queued 不返工；候选 ML-32 也已由 `e4a3c8eb` 修好，因此按顺序做下一项 ML Systems 改进 Z07。范围只有 ML 14 的新 Step 7 与 Step 6→7 接缝、ML 5／16 的复用说明、对应双语 deep／MDX／transcript、规划记录和审计证据；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **教程改动**：Step 6 改问别人重跑 trace 需要哪些证据，Step 7 把测量目标、已报告的 GSM8K 负载、cap 对照和结果逐相填进一份记录，再把缺失证据留白。`run commit` 解释为确切代码版本，`seed` 解释为固定随机选择；空白只表示本章没记录，不是 0，也不断言原作者在别处没记。收尾改问「请求结束后 reserved 为什么还涨」，与 ML 15 Step 1 的 allocated 回落／reserved 增长直接相接。ML 5 Step 8 与 ML 16 Step 6 的双语 deep 复用该模板，明确它不是既有实测。
+- **独立冷读与评分**：`general` reviewer 首轮给 **9/12、暂定 21/24**，指出新字段未解释、第三卡提前出现、章末问题不由下一章首步回答和单变量断言越界。逐项修复后，同一 reviewer 终审为 R1–R6 **12/12**、原十二项暂定 **24/24**、剩余洞 **0**；R6 是带数据变化的 **H（held reveal）**，不冒记 A。R1：「把怎么跑和每次结果记下来，别人才能重跑同一对照。」这不是协调固定 verdict，也不宣告 ML 14 全章 GO。
+- **机制与呈现矩阵**：`.bot/out/z07-benchmark-record-audit-final3/report.json` 覆盖英中桌面、中文 390 px × direct／前步入口的全部五相，共 **30 舞台状态、24/24 个变化相位、8 个 Step 7 deep 状态、12 个 ML 5／16 复用 deep 状态，`failures=[]`**。最低可见字号 **10.2096 CSS px**，重叠、SVG／卡片越界和页面横溢均为 0。探针单独断言 Step 7 没有 `loops` 徽标，第三卡的三个问题在第 4 相之前连淡入状态也不出现；direct 与前步入口末相文本一致。
+- **硬门**：`npm run build` **73 页**通过；ML 14 七步 transcript 和 readability 全过；ML 14／05／16 的 transcript、deep-check、zh-check 全过；ML 14 英中 360／390／430 px mobile 与中文 Step 7 字号门全过。四个 zero-to-sglang 课程链接均返回 **200**。`git diff --check` 干净。ML 14 transcript 为 **1,619 词**，SHA-256 `9ece78693b496e9c285d6f1ef51acf5d7d8e1622714e6fa72e09a14101e8787e`。
+- **证据边界与剩余**：代表图 `.bot/out/z07-benchmark-record-audit-final3/s7-en-1440-direct-p4.png`；当前模型不支持图像输入，未声称看过 PNG 或视觉通过。英文 OCR 能读出记录字段、缺失项和 reserved 收尾问题，中文与布局结论来自真实浏览器 DOM、相位和几何。未跑全站回归、真实训练、真实 serving benchmark、GPU 或主人最终视觉验收；Z24 的同阶段 trace 对照仍未做。4362 dev server 已停止，超时检查留下的自有 Chrome 已关闭，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=7`，查看前在本目录运行 `npx astro dev --background --port 4362`。
 ---
 
 ## 2026-11-29 20:20 PST · lane k1 · Omni-02 第 10 章 Step 8 与全章桌面字号收尾

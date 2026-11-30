@@ -12,7 +12,7 @@
   type Line = { en: string; zh: string };
   type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; tone: Tone };
   type MobileText = { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; formulas?: Line[] };
-  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; compare?: boolean; mobile?: MobileText };
+  type Step = { caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; nodes: Node[]; formulas: Line[]; flow?: boolean; compare?: boolean; phases?: number; mobile?: MobileText };
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -174,8 +174,8 @@
       ],
     },
   }, {
-    caption: 'Two HTTP calls capture a trace while the server keeps running. No timeline shows memory that was never freed.',
-    captionZh: '服务不重启，两次 HTTP 调用就抓到一段 trace。但没释放的显存不会出现在时间线上。',
+    caption: 'Two HTTP calls capture a trace while the server keeps running. What would another person need to rerun it?',
+    captionZh: '服务不重启，两次 HTTP 调用就抓到一段 trace。别人要重跑，需要哪些证据？',
     title: 'Capture a trace without a restart', titleZh: '不重启服务抓一段 trace',
     subtitle: 'torch profiler over HTTP · nsys start/stop works alike', subtitleZh: 'HTTP 控制 torch profiler · nsys start/stop 同理',
     foot: 'Trace files get large; capture only the window you need.', footZh: 'trace 文件很大，只抓需要的那一段。',
@@ -191,7 +191,7 @@
       { en: 'nsys: launch with --start-later, then nsys start / nsys stop', zh: 'nsys：启动加 --start-later，再 nsys start / nsys stop' },
       { en: 'pin a row in the viewer to compare ranks side by side', zh: '在查看器里 pin 住一行，方便对照各个 rank' },
       { en: 'the timeline shows where the wait is — not which memory never freed', zh: '时间线指出等待在哪，但看不出哪块显存没释放' },
-      { en: 'Next chapter: how do you find memory that was never freed?', zh: '下一章：怎样找到没释放的显存？' },
+      { en: 'Next: what does an exact rerun need?', zh: '下一步：精确重跑需要哪些证据？' },
     ],
     mobile: {
       title: 'Trace without a restart', titleZh: '不重启抓 trace',
@@ -203,7 +203,43 @@
         { en: 'nsys: --start-later, then start / stop', zh: 'nsys：--start-later，再 start / stop' },
         { en: 'pin a row to compare ranks', zh: 'pin 住一行对照各 rank' },
         { en: 'no timeline shows unfreed memory', zh: '时间线看不出没释放的显存' },
-        { en: 'Next chapter: find unfreed memory', zh: '下一章：找没释放的显存' },
+        { en: 'Next: what does an exact rerun need?', zh: '下一步：精确重跑需要什么？' },
+      ],
+    },
+  }, {
+    caption: 'Keep the setup, workload and every run in one record. This chapter leaves the command and times for each run blank.',
+    captionZh: '把配置、负载和每次结果记在一起。本章没记完整命令和逐次时间。',
+    title: 'Write down what a rerun needs', titleZh: '记下重跑需要的信息',
+    subtitle: 'a benchmark record = the evidence needed to repeat one comparison', subtitleZh: 'benchmark 记录 = 重跑同一次对照需要的证据',
+    foot: 'Blank = not recorded in this chapter, not zero.', footZh: '空白 = 本章没记录，不是 0。',
+    legend: 'Blue = reported facts · orange = missing evidence · red = current', legendZh: '蓝 = 已报告的事实 · 橙 = 还缺的证据 · 红 = 当前',
+    flow: true,
+    phases: 4,
+    nodes: [
+      { title: 'QUESTION', titleZh: '要回答什么', result: 'training ≠ serving', resultZh: '训练 ≠ 服务', body: 'reward + step time here', bodyZh: '这里看 reward 和每步时间', tone: 'blue' },
+      { title: 'EVIDENCE RECORD', titleZh: '证据记录', result: 'facts in, gaps blank', resultZh: '事实填入，空缺留白', body: 'blank = not recorded', bodyZh: '空白 = 没记录', tone: 'plain' },
+      { title: 'EXACT RERUN?', titleZh: '能精确重跑吗', result: 'not yet', resultZh: '还不能', body: 'fill the blanks first', bodyZh: '先补齐空白', tone: 'orange' },
+    ],
+    formulas: [
+      { en: `reported: GSM8K · ${N.PROFILE_PEAK_TRAIN_BATCH} prompts × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} samples · ${N.PROFILE_PEAK_WORKERS} workers`, zh: `已报告：GSM8K · ${N.PROFILE_PEAK_TRAIN_BATCH} 个 prompt × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} 份采样 · ${N.PROFILE_PEAK_WORKERS} 个 worker` },
+      { en: `reported: cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED} · same reward · faster steps`, zh: `已报告：上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED} · reward 相同 · 每步更快` },
+      { en: 'missing: run commit (exact code version) · full command · seed (fixed random choices) · time per run', zh: '没记：run commit（代码版本）· 完整命令 · seed（固定随机选择）· 逐次时间' },
+      { en: 'serving runs also record TTFT / TPOT / ITL / E2E and Throughput / Goodput', zh: '服务运行还要记 TTFT / TPOT / ITL / E2E 和 Throughput / Goodput' },
+      { en: 'Next chapter: requests finish, so why does reserved memory keep growing?', zh: '下一章：请求都结束了，reserved 为什么还一直涨？' },
+    ],
+    mobile: {
+      title: 'Record what a rerun needs', titleZh: '记下重跑需要的信息',
+      subtitle: 'evidence for the same comparison', subtitleZh: '重跑同一对照需要的证据',
+      foot: 'Blank = not recorded, not zero.', footZh: '空白 = 没记录，不是 0。',
+      legend: 'Blue = reported · orange = missing · red = current', legendZh: '蓝 = 已报告 · 橙 = 还缺 · 红 = 当前',
+      formulas: [
+        { en: `${N.PROFILE_PEAK_WORKERS} workers · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} · cap ${N.PROFILE_CAP_ORIGINAL}→${N.PROFILE_CAP_TUNED}`, zh: `${N.PROFILE_PEAK_WORKERS} 个 worker · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} · 上限 ${N.PROFILE_CAP_ORIGINAL}→${N.PROFILE_CAP_TUNED}` },
+        { en: 'same reward · faster steps', zh: 'reward 相同 · 每步更快' },
+        { en: 'missing: commit · command · seed · each run', zh: '没记：commit · 命令 · seed · 逐次结果' },
+        { en: 'commit = code version · seed = fixed choices', zh: 'commit = 代码版本 · seed = 固定随机选择' },
+        { en: 'serving: TTFT / TPOT / ITL / E2E', zh: '服务：TTFT / TPOT / ITL / E2E' },
+        { en: '+ Throughput / Goodput', zh: '+ Throughput / Goodput' },
+        { en: 'Next chapter: why does reserved keep growing?', zh: '下一章：reserved 为什么还涨？' },
       ],
     },
   }];
@@ -234,7 +270,7 @@
   $effect(() => {
     const s = step;
     phase = 0;
-    const count = steps[s].nodes.length + 1;
+    const count = (steps[s].phases ?? steps[s].nodes.length) + 1;
     if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
@@ -251,7 +287,8 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const start = 80;
-  const phoneStride = 136;
+  const phoneStride = $derived(step === 6 ? 166 : 136);
+  const phoneCardH = $derived(step === 6 ? 150 : 120);
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 315;
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
@@ -259,7 +296,9 @@
   const H = $derived(phone ? legendY + 55 : Math.max(500, legendY + 55));
   const nodeW = (count: number) => count === 2 ? 260 : 200;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : 35 + i * 225;
-  const shown = (i: number) => cur.compare || i <= phase;
+  const finalPhase = $derived(cur.phases ?? cur.nodes.length);
+  const shown = (i: number) => cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : i <= phase);
+  const currentNode = (i: number) => step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : phase === i;
   const aria = $derived([
     $lang === 'zh' ? cur.captionZh : cur.caption,
     phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
@@ -367,27 +406,49 @@
       {@render pill(x + 10, y + 54, w - 20, 'POST /end_profile', 'orange')}
       <text x={x + w / 2} y={y + 96} text-anchor="middle" class="celltext">merged-N.trace.json.gz</text>
     {/if}
+  {:else if step === 6}
+    {#if i === 0}
+      {@render pill(x + 12, y + 52, w - 24, `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}`, 'blue')}
+      <text x={x + w / 2} y={y + 98} text-anchor="middle" class="tiny">GSM8K · reward + step time</text>
+    {:else if i === 1}
+      {#if phase >= 1}
+        <rect x={x + 12} y={y + 62} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-record="load" x={x + w / 2} y={y + 75} text-anchor="middle" class="recordtext">{N.PROFILE_PEAK_TRAIN_BATCH} × {N.PROFILE_PEAK_SAMPLES_PER_PROMPT} · {N.PROFILE_PEAK_WORKERS} workers</text>
+      {/if}
+      {#if phase >= 2}
+        <rect x={x + 12} y={y + 86} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-record="result" x={x + w / 2} y={y + 99} text-anchor="middle" class="recordtext">{t('same reward · faster steps', 'reward 相同 · 每步更快')}</text>
+      {/if}
+      {#if phase >= 3}
+        <rect x={x + 12} y={y + 110} width={w - 24} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text data-record="missing" x={x + w / 2} y={y + 123} text-anchor="middle" class="recordtext">{t('command / each run: ____', '命令 / 逐次：____')}</text>
+      {/if}
+    {:else}
+      <text x={x + 24} y={y + 72} class="tiny">{t('same setup ?', '配置相同？')}</text>
+      <text x={x + 24} y={y + 92} class="tiny">{t('same inputs ?', '输入相同？')}</text>
+      <text x={x + 24} y={y + 112} class="tiny">{t('every run ?', '每次结果？')}</text>
+    {/if}
   {/if}
   </g>
 {/snippet}
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="profile-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
+      {#if !reduceMotion && step !== 6}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
-            <rect x="25" y={y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <rect x="25" y={y} width="250" height={phoneCardH} rx="11" fill={fill(node.tone)} stroke={currentNode(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={currentNode(i) ? 3 : 1} />
             <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x="150" y={y + 43} text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
-            {#if cur.compare || phase >= i}{@render mechanism(i, 25, y, 250)}{/if}
-            <text x="150" y={y + 114} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
-            {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
+            {#if shown(i)}{@render mechanism(i, 25, y, 250)}{/if}
+            <text x="150" y={y + phoneCardH - 6} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + phoneCardH} x2="150" y2={y + phoneStride - 4} stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
           </g>
         {/each}
         {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
@@ -397,10 +458,10 @@
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
-            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={currentNode(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={currentNode(i) ? 3 : 1} />
             <text x={x + w / 2} y="129" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x={x + w / 2} y="155" text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
-            {#if cur.compare || phase >= i}{@render mechanism(i, x, 105, w)}{/if}
+            {#if shown(i)}{@render mechanism(i, x, 105, w)}{/if}
             <text x={x + w / 2} y="250" text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
             {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
           </g>
@@ -419,6 +480,7 @@
   .label, .small { font-size: 13px; fill: var(--fg); }
   .tiny { font-size: 11px; fill: var(--fg); }
   .celltext { font-family: var(--mono); font-size: 10px; fill: var(--fg); }
+  .recordtext { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 450ms; }

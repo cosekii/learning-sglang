@@ -128,6 +128,6 @@ $$7.047\text{ s}\rightarrow\approx 0.5\text{ s (1B)},\quad\approx 0.6\text{ s (8
 
 ### Next
 
-This is the book's last chapter. The four threads stay open questions in any real system: pick one, measure it, and hand off something checkable. For a service change, attach Ch. 5 Step 8's verification record: configuration, hardware, entry, logs, warm-up, successful runs, per-run metrics, output check and untested items. It is a template, not evidence from this weight-update case.
+This is the book's last chapter. The four threads stay open questions in any real system: pick one, measure it, and hand off something checkable. For a service change, attach Ch. 5 Step 8's verification record: configuration, hardware, entry, logs, warm-up, successful runs, per-run metrics, output check and untested items. For a claimed speedup, also attach Ch. 14 Step 7's benchmark record with the exact request set, length distributions, seed and per-run spread. They are templates, not evidence from this weight-update case.
 
 Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, closing notes on the warm-up barrier and the CI `device_ids` lesson.
