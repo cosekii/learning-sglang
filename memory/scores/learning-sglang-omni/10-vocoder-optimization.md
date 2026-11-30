@@ -34,3 +34,5 @@
 - Step 5 英文／中文最低分别为 **8.442／9.042 CSS px**。沿用桌面 13px 小字规则后分别为 **10.975／11.755 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、30 相位、0 failures**。内容分与洞数不变，修复待协调复审。
 - Step 6 英文最低 **9.479 CSS px**，中文原已合格。沿用桌面 13px 小字规则后英文／中文最低为 **12.323／13.198 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、24 相位、0 failures**。内容分与洞数不变，修复待协调复审。
 - Step 7 英文最低 **9.648 CSS px**，中文原已合格。沿用桌面 13px 小字规则后英文／中文最低为 **12.543／13.434 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、30 相位、0 failures**。内容分与洞数不变，修复待协调复审。
+- Step 8 英文／中文最低分别为 **9.005／9.645 CSS px**。沿用桌面 13px 小字规则后分别为 **11.707／12.539 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、30 相位、0 failures**。
+- 全章八步英中桌面 direct 全相位共 **92 状态、0 failures**，英文／中文最低 **10.975／11.755 CSS px**。build、全章 readability、deep-check、zh-check、英中全章三宽度 mobile 与 transcript 零 diff 全过。内容分与洞数不变，Omni-02 的第 10 章部分只记作者修复完成，待协调固定复审。
