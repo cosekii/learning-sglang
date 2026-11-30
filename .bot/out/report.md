@@ -1,3 +1,13 @@
+## 2026-11-29 16:53 PST · lane k1 · Omni-02 第 3 章 Step 5 与全章桌面字号收尾
+
+- **单元**：开始 HEAD 为 `612490a`，Steps 1／4 已推 origin。只改 Omni 03 Step 5 的桌面几何，五步文字、机制、MDX 和双语 deep 均不变。
+- **修复**：Step 5 桌面 viewBox 高度 **590→510**，owner、关闭状态与旧票号面板同步压缩空白。英文桌面最低字号 **9.158→10.594 CSS px**，中文桌面 **9.809→11.347**，中文 390 px 保持 **11.760**。全章英文桌面最低现为 **10.195**。
+- **全章硬门**：build **73 页**、五步 readability、deep-check、zh-check、英中三宽度 mobile 与 `git diff --check` 全过。transcript 连续重生成零 diff，**1,297 词**，SHA-256 `9ff69f00c73faf3082909891294940d55861e343691781fc3840e3a50d9f2e60`。
+- **全章矩阵**：`.bot/out/omni02-desktop-font-final/report.json` 覆盖五步 × 英中桌面／中文 390 px × direct／前步入口，共 **30 组合、60 相位、0 failures**；Step 1 前步入口实际从 Omni 02 末步点击下一章。`.bot/out/omni02-deep-font-final/report.json` 另覆盖 Steps 1／4／5 英中桌面 deep-open **6 个末相**，舞台字号、caption 行数与 deep 横溢检查全过。独立 `explore` 对五步源码和报告终审 **PASS**；`pstack-reviewer` 因模型配置不存在未运行，未计证据。
+- **证据边界与剩余**：代表图 `.bot/out/omni02-desktop-font-final/s5-en-desktop-direct-p6.png`。当前模型不支持图像输入，未声称视觉通过或主人验收通过；未跑全站回归、真实 SGLang-Omni、模型或 GPU。内容分不变，Omni-02 的第 3 章部分只记作者修复完成，待协调复审；该 finding 的 08–10／12 章部分和其他 P0 继续开放，下一轮按 owner order 先处理它们。
+
+---
+
 ## 2026-11-29 16:48 PST · lane k1 · Omni-02 第 3 章 Step 4 桌面字号
 
 - **单元**：开始 HEAD 为 `ba5374b`，Step 1 已推 origin。只改 Omni 03 Step 4 的桌面几何，手机布局和五步机制不变。
