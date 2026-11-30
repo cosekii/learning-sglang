@@ -47,6 +47,7 @@ Sources: `sglang_omni/pipeline/session_delivery.py:112-128`; `sglang_omni/proto/
 - The streaming cascade joins three services: ASR turns sound into text, an LLM writes reply text, and TTS turns that text into sound.
 - Native MiniCPM-o 4.5 consumes one-second audio units. One model chooses whether to listen or speak.
 - The orange card supplies the same correction to every design: “No, I meant London.”
+- Each card's small input pill changes from empty to London when that alternative receives the correction. The one-at-a-time updates order the explanation; they do not join the alternatives into one pipeline.
 
 ### State each design owns
 

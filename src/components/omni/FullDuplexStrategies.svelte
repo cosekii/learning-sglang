@@ -72,7 +72,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 7, 6, 7, 7, 7, 8];
+  const PHASE_COUNTS = [6, 8, 7, 6, 7, 7, 7, 8];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -177,8 +177,11 @@
             { x: 265, n: '2 of 3', name: 'streaming cascade', model: 'ASR → LLM → TTS', lines: ['ASR: sound → text', 'LLM: text → reply', 'TTS: reply → sound'], linesZh: ['ASR：声音 → 文字', 'LLM：文字 → 回答', 'TTS：回答 → 声音'], ref: 'separate services', refZh: '不同服务接力', at: 2 },
             { x: 500, n: '3 of 3', name: 'native full-duplex', model: 'MiniCPM-o 4.5', lines: [`${DUPLEX_NATIVE_UNIT_MS / 1000} s audio units`, 'one model listens or speaks'], linesZh: [`每份声音 ${DUPLEX_NATIVE_UNIT_MS / 1000} 秒`, '同一模型选择听或说'], ref: 'Ch. 21 Steps 1–2', refZh: '第 21 章第 1–2 步', at: 3 },
           ] as card}
+            {@const received = phase >= card.at + 3}
             <g opacity={show(card.at)} style="transition: opacity 300ms">
               <rect x={card.x} y="112" width="190" height="294" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x={card.x + 98} y="124" width="76" height="24" rx="6" fill={received ? 'var(--gen-soft)' : 'var(--bg)'} stroke={received ? 'var(--gen)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
+              <text x={card.x + 136} y="141" text-anchor="middle" class="code">{received ? t('“London”', '「伦敦」') : t('input: —', '输入：—')}</text>
               <text x={card.x + 16} y="140" class="small strong">{card.n}</text>
               <text x={card.x + 16} y="174" class="small strong">{card.name}</text>
               <text x={card.x + 16} y="204" class="code">{card.model}</text>
@@ -191,6 +194,8 @@
           <g opacity={show(4)} style="transition: opacity 300ms">
             <rect x="120" y="438" width="480" height="56" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="360" y="472" text-anchor="middle" class="small strong">{t('same interruption: “No, I meant London.”', '同一次打断：「不对，我说的是伦敦。」')}</text>
+          </g>
+          <g opacity={show(7)} style="transition: opacity 300ms">
             <text x="360" y="538" text-anchor="middle" class="result">{t('Which old outputs can the graph delete first?', '修改对话记录前，图能先删掉哪些旧输出？')}</text>
           </g>
         {:else}
@@ -199,8 +204,11 @@
             { y: 282, n: '2 of 3', name: 'streaming cascade', lines: ['ASR: sound → text', 'LLM: text → reply', 'TTS: reply → sound'], linesZh: ['ASR：声音 → 文字', 'LLM：文字 → 回答', 'TTS：回答 → 声音'], at: 2 },
             { y: 456, n: '3 of 3', name: 'native full-duplex · MiniCPM-o', lines: [`${DUPLEX_NATIVE_UNIT_MS / 1000} s units · listen or speak`, 'Ch. 21 Steps 1–2'], linesZh: [`每份 ${DUPLEX_NATIVE_UNIT_MS / 1000} 秒 · 选择听或说`, '第 21 章第 1–2 步'], at: 3 },
           ] as card}
+            {@const received = phase >= card.at + 3}
             <g opacity={show(card.at)} style="transition: opacity 300ms">
               <rect x="18" y={card.y} width="264" height="150" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x="190" y={card.y + 12} width="78" height="24" rx="6" fill={received ? 'var(--gen-soft)' : 'var(--bg)'} stroke={received ? 'var(--gen)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
+              <text x="229" y={card.y + 29} text-anchor="middle" class="code">{received ? t('“London”', '「伦敦」') : t('input: —', '输入：—')}</text>
               <text x="32" y={card.y + 27} class="small strong">{card.n}</text>
               <text x="32" y={card.y + 55} class="small strong">{card.name}</text>
               {#each card.lines as line, i}
@@ -212,6 +220,8 @@
             <rect x="18" y="630" width="264" height="62" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="150" y="656" text-anchor="middle" class="small strong">{t('same interruption', '同一次打断')}</text>
             <text x="150" y="680" text-anchor="middle" class="small">“No, I meant London.”</text>
+          </g>
+          <g opacity={show(7)} style="transition: opacity 300ms">
             <text x="150" y="733" text-anchor="middle" class="small strong">{t('Which old outputs can be deleted?', '哪些旧输出能先删掉？')}</text>
           </g>
         {/if}
