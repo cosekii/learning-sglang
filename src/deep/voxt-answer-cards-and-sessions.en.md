@@ -46,7 +46,7 @@ One waiting card covers a detour. Step 3 opens the answer to two conversations a
 
 - **The switch**: Settings → Experimental → Sessions (experimental), off by default → one session, everything as before (Ch. 17).
 - **On**: each Rewrite shortcut press starts a new session once this one was used; the last one keeps its card.
-- **The session row** on the card: one chip per session — `1 Reply to Ann ✕` current, `2 New session`, `+` at the end; click to switch, ✕ deletes, + adds.
+- **The session row** on the card: one chip per session — `1 Reply to Ann`, then a Rewrite press adds `2 New session ✕` and makes it current, `+` at the end; click to switch, ✕ deletes, + adds.
 - **What runs where**: Rewrite · Translate · Transcribe run in the current session; each keeps its own card, waiting card and conversation.
 - The recording pill says "Session 2" with two or more; the menu bar lists every session, the current one checked.
 
