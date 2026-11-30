@@ -1,3 +1,12 @@
+## 2026-11-29 22:08 PST · lane k1 · Omni-02 第 12 章 Step 8 与全章桌面字号收尾
+
+- **修复**：开始 HEAD 为 `8e3e5cc`，Steps 2–7 已逐步推 origin。Step 8 英文／中文最低分别为 **8.442／9.042 CSS px**，失败对象都是 `loops`。把该步纳入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **10.975**、中文 **11.755**，中文 390 px 保持 **11.760**。
+- **Step 8 与全章硬门**：build **73 页**、全章 readability、中文三宽度字号门、Omni 12 deep-check、zh-check、英中全章三宽度 mobile、`git diff --check` 全过。transcript 连续两次零 diff，**2,336 词**，SHA-256 `99612ec4abcd775ba3163e5e61c5bc6e69fb76d83a652fe43c2c458ec114c853`。
+- **全章矩阵**：英中桌面 direct 全相位 **106 状态、0 failures**，最低 **10.006 CSS px**；八步英中桌面、中文 390 px × direct／前步入口共 **48 入口、96 个首末状态、0 failures**。deep drawer 打开后的英中桌面首末相另有 **32 状态、0 failures**，`aria-expanded=true`，caption ≤3 行。基线的 **87 个字号失败**降为 **0**。
+- **冷读与证据边界**：独立 `explore` 对组件、transcript 和两份矩阵 **PASS**，确认仅桌面 `.tag`／`.footnote` 改字号，Step 1、手机规则、文字和机制顺序不变，无新增内容洞；内容分不变。代表图 `.bot/out/omni02-ch12-matrix/s8-en-desktop-direct-final.png`，英文 OCR 读出 1.3 秒停答、1.1 秒回应、三种历史切点和完整尾问。当前模型不支持图像输入，不声称视觉通过；未跑真实模型、FDB、GPU、全站回归或主人最终视觉验收。Omni-02 的第 12 章部分只记作者修复完成，待协调固定复审；下一单元按 direction 处理 **Omni-54**。
+
+---
+
 ## 2026-11-29 21:55 PST · lane k1 · Omni-02 第 12 章 Step 7 桌面字号
 
 - **修复**：开始 HEAD 为 `4db166f`。Step 7 英文／中文最低分别为 **9.158／9.809 CSS px**，失败对象都是 `loops`。把该步纳入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.905**、中文 **12.751**，中文 390 px 保持 **11.760**。
