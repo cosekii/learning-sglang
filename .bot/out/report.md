@@ -8,6 +8,20 @@
 
 ---
 
+# lane k2 本轮报告 · ML-26 收尾与 Z23 服务验证记录
+
+日期：2026-11-29。类型：P1 收尾 + 下一规划步。开始 HEAD 与 `origin/tutorials` 均为 `9e813e2`，工作树干净。范围只有 ML 05、ML 16 的复用 deep、Z23 记录和审计证据；未改其他书、第 1 本受保护英文或 `.bot/memory/`。本提交同时修改组件、双语 deep、MDX 和 transcript，不是 audit-only 或 score-only 提交。
+
+- **ML-26 两个剩余洞**：英文 caption 改为 `Local ZMQ carries token IDs to node 0's rank 0 leader. After 8 workers compute, node 0's HTTP path sends SSE deltas.`，明确 HTTP 路径才是 SSE 发送者；中文同步。英文舞台和 caption 不再出现未解释的 `scheduler`，改为 `leader = assigns work`、`rank 0 · assigns work` 和 `rank 0 · token output`，中文保留已有白话「调度器」。双语 deep 与 MDX 保留固定源码里的 scheduler 术语。上一轮 R1 已同步改为 HTTP 路径送回回答。
+- **Z23 新增 ML 05 Step 8**：一张服务验证记录分列已记录配置与缺失证据，依次出现日志、warmup、成功数、逐次 TTFT／ITL／E2E、期望回答和未验证边界。配置含 Dynamo `670661f6`、2 节点 TP 8、HTTP `:8080`；硬件和测量字段留空，空白不等于 0，构造时间不冒充实测。Step 7 改问「这一条流证明了什么」，Step 8 回答后再接 Ch. 6。ML 16 Step 6 双语 deep 把同一模板列为服务修改的 PR 附件。
+- **来源**：已读 zero-to-sglang Part 0.2 的启动与首次请求、Part IV Chapter 1 §§4–5 的日志、warmup、成功数、指标和质量边界。新增中英四个课程链接均 `curl` 返回 **200**。`docs/ideas.md` 的 Z23 标为已改，`docs/z2s-map.md` 同步覆盖与剩余 Z02 边界。
+- **作者评分**：Steps 6／8 各为 R1–R5 **10/10**、机制 R6 **2/2（held reveal，DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，各记 **22/24**。Step 8 R1：「验证记录把跑过的配置和还缺的证据分开，一条流不能证明质量或速度。」ML-26 与 Z23 都待协调固定复审，不自行关闭 finding。
+- **机制与 deep 矩阵**：ML-26 重跑 **12 状态、`failures=[]`**，新增 caption HTTP 发送者与英文舞台无 scheduler 的断言。Z23 审计覆盖英中桌面、中文 390 px × direct／前步入口 × 早相／末相／deep，共 **18 状态、`failures=[]`**；逐步检查记录字段形成顺序、构造时间未混入、两条课程链接、KaTeX、deep 焦点、stage 不变、caption ≤3 行和横溢为 0。桌面／手机最低 **14.806／11.760 CSS px**。
+- **硬门**：`npm run build` **73 页**通过；Steps 6／8 readability 均 **0** 机械问题；ML 05／16 deep-check、ML 05 zh-check、英中全章三宽度 mobile、中文 Steps 6／8 字号门全过。transcript 连续两次一致，**1,832 词**，SHA-256 `65a5b964ae7825f6b901e156001a74593b8a4d484830b5a4268993de1ebbe391`，无 clipped／overlap／rule；`transcript/README.md` 已改为 8 步。`git diff --check` 干净。
+- **证据边界**：代表图 `.bot/out/z23-verification-record-audit/en-desktop-direct-final.png` 与 `en-desktop-direct-deep.png`。英文 Tesseract 可读出验证记录字段；当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过。未跑全站回归、真实 Dynamo、SGLang、GPU、真实服务 benchmark 或主人最终视觉验收。本轮 4325 dev server（pid 19584）已停止，审计标签页和浏览器均已关闭；`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4325/learning-sglang/ml-sys/ch/05-distributed-serving/?step=8`，查看前在本目录运行 `npx astro dev --background --port 4325`。
+
+---
+
 ## 2026-11-29 15:54 PST · lane k1 · Omni-72 第 2 章三步选择边界完成
 
 - **单元**：Step 3 开始 HEAD 为 `0ac29db`，前两步已推 origin，工作树干净。本提交完成 Omni-72 的 Step 3，并汇总整章证据；范围为 Omni 02 双语组件、MDX、deep、生成 transcript、评分与进度记录。未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
@@ -34,7 +48,7 @@
 日期：2026-11-29。类型：P1 修旧。开始 HEAD 与 `origin/tutorials` 均为 `e197674`，工作树干净。范围只有 ML 05 Step 6、共享 drawer 审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
 
 - **ML-26 教程改动**：既有 `160a5e0` 已画出 8 个 worker、本地 ZMQ 和跨 rank 交接，`2294603` 已收窄 rank 0 输出。本轮补上尚未落在舞台上的 leader 节点归属：输入与输出的 `RANK 0 · LEADER` 改为 **`NODE 0 · LEADER`**，下排直接写 `rank 0 scheduler`；caption、双语 deep 与 MDX 同步说明 leader 在 node 0。worker、local ZMQ、cross-rank handoff 和 torch distributed 保持原机制，不重复造一套图。
-- **评分**：Step 6 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（held reveal，DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。R1：「node 0 的 rank 0 调度器收到 token 后交给两节点的 8 个 worker，再把回答按 SSE delta 送回。」ML-26 只记作者补充修复完成，待协调固定复审，不自行核销。
+- **评分**：Step 6 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（held reveal，DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。R1：「node 0 的 rank 0 调度器把活交给两节点的 8 个 worker；计算后，node 0 的 HTTP 路径把回答按 SSE delta 送回。」ML-26 只记作者补充修复完成，待协调固定复审，不自行核销。
 - **ML-26 矩阵**：`.bot/out/ml26-step6-matrix.mjs` 覆盖英中桌面、中文 390 px × direct／前步入口 × 早相／末相，共 **12 状态、`failures=[]`**。早相没有 leader，末相逐一断言 `NODE 0 · LEADER`、rank 0 scheduler、r0–r7、local ZMQ、cross-rank handoff、torch distributed 和正确的 rank 0 输出。桌面／手机最低 **14.806／11.760 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。
 - **目标硬门**：`npm run build` **73 页**通过；`BOOK=ml-sys ONLY=5 STEP=6 npm run readability` **0** 机械问题；chapter-5 deep-check、zh-check、英中全章 360／390／430 px mobile 和中文 Step 6 字号门全过。transcript 连续两次一致，**1,597 词**，SHA-256 `2d42c53d07769ddbd471eadb3fa6d267329619a26b8854aa6f6ab1f9f96db8e1`，无 clipped／overlap／rule。
 - **ML-21／22 证据补全**：`ml22-focus-audit.mjs` 新增 open-drawer 的 `captionLines`、`captionHeight`、`captionLineHeight`，桌面组合把 **caption ≤3 行**纳入硬断言。重跑仍为 **22 状态、`failures=[]`**，桌面 caption 实测 1 或 2 行。上一轮报告已明确把 stage 几何不变和最低 **14.806 CSS px** 记作 **ML-21 的 fix-review 支持证据**，不自行关闭 ML-21 或 ML-22。

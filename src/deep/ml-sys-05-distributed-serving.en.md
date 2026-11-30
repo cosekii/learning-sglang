@@ -204,12 +204,12 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`; `launch
 
 ## Step 6 · Rank 0 hands work to the TP group
 
-**One sentence.** Local ZMQ carries token IDs to node 0's rank 0 scheduler, which hands work to all eight TP workers before SSE deltas return.
+**One sentence.** Local ZMQ carries token IDs to node 0's rank 0 leader, which hands work to all eight TP workers before the HTTP path sends SSE deltas.
 
 ### On the stage
 
 - The blue input path starts with Step 5's `stream:true` request. Node 0 turns text into token IDs, then local ZMQ carries them to rank 0's scheduler. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
-- The TP group box is drawn open: one row of four workers per node, r0–r3 on node 0 and r4–r7 on node 1. `NODE 0 · LEADER` names rank 0's scheduler role, not a ninth worker, and places that scheduler before the group. The cross-rank handoff carries work from the leader to node 1's workers over torch distributed, and the workers exchange tensors as they compute, as Chapter 4 Steps 4 and 6 showed.
+- The TP group box is drawn open: one row of four workers per node, r0–r3 on node 0 and r4–r7 on node 1. `NODE 0 · LEADER` and `rank 0 · assigns work` identify the leader's role, not a ninth worker. The pinned source calls this process a scheduler. The cross-rank handoff carries work from the leader to node 1's workers over torch distributed, and the workers exchange tensors as they compute, as Chapter 4 Steps 4 and 6 showed.
 - The orange output path carries new token IDs back through rank 0. Local ZMQ feeds node 0's response path, which turns token IDs into text and sends SSE deltas to the client.
 - The two rows show the same nodes and workers at input and output time. The figure omits serialization, socket buffering, cancellation and error paths.
 
@@ -275,3 +275,35 @@ The one-token-per-delta assumption applies only to this constructed example. The
 The service can now start, stream an answer and report client-side waits. The next chapter adds a training process beside it to show how answers, training and new weights form one slime loop.
 
 Sources: Chapter 1 Steps 1, 2 and 4 in this book; `DEMO_*` and `DYNAMO_SMOKE_MAX_TOKENS` in `src/ml-sys/numbers.ts`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`; the generation, training and weight-update sequence in `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81`.
+
+## Step 8 · Record what the service actually proved
+
+**One sentence.** A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.
+
+### On the stage
+
+- Blue setup fields record the pinned Dynamo version `670661f6`, two nodes with TP 8, and the HTTP `:8080` streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.
+- Orange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.
+- The final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.
+
+### The numbers on the stage
+
+$$N_{\mathrm{TP}}=N_{\mathrm{nodes}}\times N_{\mathrm{workers/node}}=2\times4=8$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $N_{\mathrm{TP}}$ | TP workers in the configuration | Step 3 |
+| $N_{\mathrm{nodes}}$ | Machines in the public example | Step 2: 2 |
+| $N_{\mathrm{workers/node}}$ | TP workers on each machine | Step 3: 4 |
+
+The blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7's `0`, `250` and `325` ms stay out of this record because they are constructed teaching times, not measurements from this service.
+
+### Why these fields
+
+Zero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.
+
+### Next
+
+Chapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime's loop of answers, training and new weights.
+
+Sources: [zero-to-sglang Part 0.2: Deploy Your First SGLang Server](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Deploy-Your-First-SGLang-Server.html), especially startup and the first request; [Part IV Chapter 1: Deploying SGLang with the Cookbook](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter1_Deploying-SGLang-with-the-Cookbook.html), §§4–5. The chapter's configuration and pinned Dynamo commit come from Steps 2–6.

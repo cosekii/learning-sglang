@@ -25,7 +25,9 @@ Step 5 deliberately switches from the public non-streaming example at `dynamo.md
 
 Step 6 follows the fixed request pipeline rather than inferring an architecture from the guide's performance claim. `launch/dynamo-run/src/input/http.rs:85-108` links preprocessing, the backend and engine. `worker.rs:425-443,588-758` creates local ZMQ sockets, sends token IDs to rank 0's scheduler with internal `stream=true`, and returns new token IDs to the response path. Nonzero nodes receive work from the leader through PyTorch distributed (`launch/dynamo-run/src/lib.rs:235-250`). The figure places rank 0's leader scheduler on node 0, draws each node's four workers inside the TP group, and shows the cross-rank handoff to node 1 over torch distributed. It deliberately omits serialization, socket buffering, cancellation and error paths.
 
-Step 7 reuses Chapter 1's constructed timestamps and formulas on the same streaming request. TTFT ends at the first content delta, and E2E ends at the last content delta. The constructed stream carries one token per delta, so four deltas fit the eight-token cap; real SSE event boundaries may differ. These are not Dynamo measurements. Without internal timestamps or tracing, the client measurements cannot assign time to network, queue, prefill or TP communication. The closing question follows slime's generation, training and weight-update sequence at `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81`.
+Step 7 reuses Chapter 1's constructed timestamps and formulas on the same streaming request. TTFT ends at the first content delta, and E2E ends at the last content delta. The constructed stream carries one token per delta, so four deltas fit the eight-token cap; real SSE event boundaries may differ. These are not Dynamo measurements. Without internal timestamps or tracing, the client measurements cannot assign time to network, queue, prefill or TP communication.
+
+Step 8 follows zero-to-sglang Part 0.2 and Part IV Chapter 1 §§4–5: record the configuration and hardware, inspect logs, keep warm-up consistent, count successful runs, keep per-run metrics and check the output. The chapter's stream and times are constructed, so those measurement and correctness fields stay blank rather than becoming fake results. One returned stream does not prove multi-node readiness, answer quality or speed. Chapter 16 Step 6's deep dive reuses this record as a service-change PR attachment. The closing question follows slime's generation, training and weight-update sequence at `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81`.
 
 The command and log examples describe an old guide. This chapter keeps their version boundary and replaces machine-specific paths and addresses with placeholders rather than presenting them as reusable defaults.
 
@@ -46,7 +48,9 @@ The command and log examples describe an old guide. This chapter keeps their ver
 
 第 6 步沿固定版本的请求管线画图，不从指南的性能描述反推架构。`launch/dynamo-run/src/input/http.rs:85-108` 串联 preprocessor、backend 和 engine；`worker.rs:425-443,588-758` 创建本地 ZMQ socket，以内部 `stream=true` 把 token ID 交给 rank 0 的 scheduler，再把新增 token ID 送回响应路径。非 0 节点通过 leader 的 PyTorch distributed 路径接收工作（`launch/dynamo-run/src/lib.rs:235-250`）。图上把 rank 0 的 leader scheduler 标在 node 0，把每台节点的 4 个 worker 画进 TP 组内，并画出经 torch distributed 到 node 1 的跨 rank 交接；不展开序列化、socket 缓冲、取消和错误路径。
 
-第 7 步在同一条流式请求上复用第 1 章的构造时刻和公式。TTFT 到首个内容 delta 结束，E2E 到末个内容 delta 结束。构造流让每个 delta 携带一个 token，所以 4 个 delta 没超过上限 8；真实 SSE 事件边界可以不同。这些都不是 Dynamo 实测。没有内部时间戳或 tracing，客户端测量不能把耗时分给网络、排队、prefill 或 TP 通信。章末问题沿用 `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81` 的生成、训练和权重更新顺序。
+第 7 步在同一条流式请求上复用第 1 章的构造时刻和公式。TTFT 到首个内容 delta 结束，E2E 到末个内容 delta 结束。构造流让每个 delta 携带一个 token，所以 4 个 delta 没超过上限 8；真实 SSE 事件边界可以不同。这些都不是 Dynamo 实测。没有内部时间戳或 tracing，客户端测量不能把耗时分给网络、排队、prefill 或 TP 通信。
+
+第 8 步按 zero-to-sglang 第 0 部分第 0.2 章和第 4 部分第 1 章 §§4–5 列出验证记录：配置、硬件、日志、warmup、成功运行数、逐次指标和输出核对。本章的流和时刻都是构造例，所以测量与正确性字段留空，不伪造结果。一条返回流不能证明多节点就绪、回答质量或速度。第 16 章第 6 步的深入讲解把这份记录复用为服务修改的 PR 附件。章末问题沿用 `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81` 的生成、训练和权重更新顺序。
 
 这些命令和日志来自旧版操作记录。本章保留版本边界，把机器相关路径和地址换成占位符，不把它们写成可照搬的默认值。
 

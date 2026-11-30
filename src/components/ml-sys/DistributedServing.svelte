@@ -26,11 +26,14 @@
     caption: 'Stream:true returns answer pieces as SSE deltas. The cap still limits generation to 8 tokens.',
     captionZh: 'stream:true 让回答按 SSE delta 逐段返回。最多仍生成 8 个 token。',
   }, {
-    caption: "Local ZMQ carries token IDs to node 0's rank 0 scheduler. All 8 TP workers compute; rank 0 returns SSE deltas.",
-    captionZh: '本地 ZMQ 把 token 交给 node 0 的 rank 0 调度器。8 个 worker 计算后，rank 0 返回 SSE delta。',
+    caption: "Local ZMQ carries token IDs to node 0's rank 0 leader. After 8 workers compute, node 0's HTTP path sends SSE deltas.",
+    captionZh: '本地 ZMQ 把 token 交给 node 0 的 rank 0 调度器。8 个 worker 计算后，node 0 的 HTTP 路径发送 SSE delta。',
   }, {
     caption: 'For this streaming request, TTFT ends when delta 1 arrives. Add three later gaps to get E2E.',
     captionZh: '这条流式请求收到第 1 个 delta，TTFT 就结束。再加 3 段间隔，就是 E2E。',
+  }, {
+    caption: 'A verification record lists what ran and what stayed unchecked. One returned stream proves neither quality nor speed.',
+    captionZh: '验证记录写清跑过什么、没查什么。一条返回流不能证明质量或速度。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -53,7 +56,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [4, 3, 3, 5, 4, 6, 6];
+  const PHASE_COUNTS = [4, 3, 3, 5, 4, 6, 6, 5];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -80,7 +83,7 @@
   const arrivalTopZh = $derived(['收到第 1 个 delta', '收到第 2 个 delta', '收到第 3 个 delta', '收到末个 delta'][arrivalIndex]);
   const gapsSoFar = $derived(DEMO_ITL_GAPS_MS.slice(0, arrivalIndex).reduce((sum, gap) => sum + gap, 0));
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 650 : step === 4 ? 640 : step === 5 ? 790 : step === 6 ? 630 : 520) : (step === 3 ? 460 : step === 4 ? 460 : step === 5 ? 440 : 400));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 650 : step === 4 ? 640 : step === 5 ? 790 : step === 6 ? 630 : step === 7 ? 760 : 520) : (step === 3 || step === 7 ? 460 : step === 4 ? 460 : step === 5 ? 440 : 400));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -342,7 +345,7 @@
         {#if phone}
           <text x="18" y="55" class="label">{t('ZMQ = local messages · blue in · orange out', 'ZMQ = 本机消息 · 蓝进 · 橙出')}</text>
         {:else}
-          <text x="36" y="55" class="label">{t('local ZMQ = local messages · leader = rank 0 scheduler', 'local ZMQ = 本机消息 · leader = rank 0 调度器')}</text>
+          <text x="36" y="55" class="label">{t('local ZMQ = local messages · leader = assigns work', 'local ZMQ = 本机消息 · leader = 给 worker 派活')}</text>
           <text x="684" y="55" text-anchor="end" class="label">{t('blue = input · orange = output', '蓝 = 输入 · 橙 = 输出')}</text>
         {/if}
         {#if !phone}
@@ -362,7 +365,7 @@
             <line x1="270" y1="136" x2="288" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <rect x="295" y="96" width="145" height="116" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="367" y="130" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
-            <text x="367" y="166" text-anchor="middle" class="small">{t('rank 0 scheduler', 'rank 0 调度器')}</text>
+            <text x="367" y="166" text-anchor="middle" class="small">{t('rank 0 · assigns work', 'rank 0 调度器')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="440" y1="136" x2="458" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
@@ -402,7 +405,7 @@
             <line x1="465" y1="292" x2="447" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
             <rect x="295" y="247" width="145" height="105" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="367" y="281" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
-            <text x="367" y="317" text-anchor="middle" class="small">{t('rank 0 · scheduler output', 'rank 0 · scheduler 输出')}</text>
+            <text x="367" y="317" text-anchor="middle" class="small">{t('rank 0 · token output', 'rank 0 · token 输出')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0}>
             <line x1="295" y1="292" x2="277" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
@@ -429,7 +432,7 @@
             <text x="165" y="292" class="small">local ZMQ</text>
             <rect x="35" y="310" width="230" height="85" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="339" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
-            <text x="150" y="370" text-anchor="middle" class="small">{t('rank 0 scheduler', 'rank 0 调度器')}</text>
+            <text x="150" y="370" text-anchor="middle" class="small">{t('rank 0 · assigns work', 'rank 0 调度器')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="150" y1="395" x2="150" y2="425" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
@@ -520,8 +523,68 @@
             <text x="150" y="496" text-anchor="middle" class="small">{DEMO_ITL_TOTAL_MS} ms = {DEMO_ITL_GAPS_MS.join(' + ')} ms · 4 {t('deltas', '个 delta')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Next: slime repeats answers → training → new weights' : 'Next: how does slime connect answers, training and new weights in a loop?', phone ? '下一章：slime 怎样重复回答 → 训练 → 新权重？' : '下一章：slime 怎样连成回答、训练和新权重的循环？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('What did this one stream actually prove?', '这一条流到底证明了什么？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Ch. 1 times · 1 token per delta here.' : 'Chapter 1 constructed times; one token per delta here, but real SSE events may differ.', phone ? '第 1 章构造时间；本例 1 delta = 1 token。' : '第 1 章构造时间；本例每个 delta 一个 token，真实 SSE 事件未必如此。')}</text>
+      {:else if step === 7}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('A service verification record', '服务验证记录')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'blue = recorded · orange = missing' : 'record = evidence to recheck · blue = recorded · orange = missing', '蓝 = 已记录 · 橙 = 还缺')}</text>
+        {#if !phone}
+          <rect x="30" y="82" width="320" height="278" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="46" y="110" class="section">SETUP · RECORDED</text>
+          {#each [
+            { y: 140, text: 'VERSION · Dynamo 670661f6', textZh: '版本 · Dynamo 670661f6' },
+            { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · TP ${DYNAMO_TP_SIZE} · <model>`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · TP ${DYNAMO_TP_SIZE} · <model>` },
+            { y: 220, text: 'HARDWARE · GPU + memory: ______', textZh: '硬件 · GPU + 显存：______', missing: true },
+            { y: 260, text: `ENTRY · HTTP :${DYNAMO_HTTP_PORT} · stream:true`, textZh: `入口 · HTTP :${DYNAMO_HTTP_PORT} · stream:true` },
+          ] as row}
+            <text x="46" y={row.y} class="small" style:fill={row.missing ? 'var(--gen)' : 'var(--accent)'}>{t(row.text, row.textZh)}</text>
+          {/each}
+          <rect x="370" y="82" width="320" height="278" rx="12" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="386" y="110" class="section">EVIDENCE · FILL ON A REAL RUN</text>
+          <g opacity={phase >= 1 ? 1 : 0}>
+            <text x="386" y="140" class="small" style:fill="var(--gen)">{t('LOGS · startup + errors: ______', '日志 · 启动 + 错误：______')}</text>
+            <text x="386" y="180" class="small" style:fill="var(--gen)">{t('WARMUP · practice requests: ______', '预热 · 计时前练习请求：______')}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0}>
+            <text x="386" y="220" class="small" style:fill="var(--gen)">{t('RUNS · success: ___ / ___', '运行 · 成功：___ / ___')}</text>
+            <text x="386" y="260" class="small" style:fill="var(--gen)">EACH RUN · TTFT · ITL · E2E</text>
+          </g>
+          <text x="386" y="300" class="small" style:fill="var(--gen)" opacity={phase >= 3 ? 1 : 0}>{t('OUTPUT · expected answer: ______', '输出 · 期望回答：______')}</text>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            <rect x="30" y="376" width="660" height="44" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="395" text-anchor="middle" class="tiny strong">{t('NOT VERIFIED HERE', '本实验未验证')}</text>
+            <text x="360" y="412" text-anchor="middle" class="tiny">{t('multi-node readiness · quality · speed', '多节点就绪 · 质量 · 速度')}</text>
+          </g>
+        {:else}
+          <rect x="20" y="82" width="260" height="220" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="36" y="110" class="section">SETUP · RECORDED</text>
+          {#each [
+            { y: 140, text: 'VERSION · Dynamo 670661f6', textZh: '版本 · Dynamo 670661f6' },
+            { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · TP ${DYNAMO_TP_SIZE}`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · TP ${DYNAMO_TP_SIZE}` },
+            { y: 220, text: 'HARDWARE · GPU + memory: ______', textZh: '硬件 · GPU + 显存：______', missing: true },
+            { y: 260, text: `ENTRY · HTTP :${DYNAMO_HTTP_PORT} · stream:true`, textZh: `入口 · HTTP :${DYNAMO_HTTP_PORT} · stream:true` },
+          ] as row}
+            <text x="36" y={row.y} class="tiny" style:fill={row.missing ? 'var(--gen)' : 'var(--accent)'}>{t(row.text, row.textZh)}</text>
+          {/each}
+          <rect x="20" y="320" width="260" height="270" rx="12" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="36" y="346" class="section">EVIDENCE · FILL ON A REAL RUN</text>
+          <g opacity={phase >= 1 ? 1 : 0}>
+            <text x="36" y="380" class="tiny" style:fill="var(--gen)">{t('LOGS · startup + errors: ______', '日志 · 启动 + 错误：______')}</text>
+            <text x="36" y="420" class="tiny" style:fill="var(--gen)">{t('WARMUP · practice requests: ______', '预热 · 计时前练习请求：______')}</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0}>
+            <text x="36" y="460" class="tiny" style:fill="var(--gen)">{t('RUNS · success: ___ / ___', '运行 · 成功：___ / ___')}</text>
+            <text x="36" y="500" class="tiny" style:fill="var(--gen)">EACH RUN · TTFT · ITL · E2E</text>
+          </g>
+          <text x="36" y="540" class="tiny" style:fill="var(--gen)" opacity={phase >= 3 ? 1 : 0}>{t('OUTPUT · expected answer: ______', '输出 · 期望回答：______')}</text>
+          <g opacity={phase >= 4 ? 1 : 0}>
+            <rect x="20" y="610" width="260" height="56" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="634" text-anchor="middle" class="small strong">{t('NOT VERIFIED HERE', '本实验未验证')}</text>
+            <text x="150" y="656" text-anchor="middle" class="tiny">{t('multi-node readiness · quality · speed', '多节点就绪 · 质量 · 速度')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Blanks are unrecorded, not zero.', '空白表示没记录，不表示 0。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? "Next: slime's answers → training → new weights" : 'Next: how does slime connect answers, training and new weights in a loop?', phone ? '下一章：slime 怎样重复回答 → 训练 → 新权重？' : '下一章：slime 怎样连成回答、训练和新权重的循环？')}</text>
       {/if}
     </svg>
   </div>

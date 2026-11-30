@@ -204,12 +204,12 @@ curl --fail-with-body --no-buffer http://<node0-ip>:8080/v1/chat/completions \
 
 ## 第 6 步 · rank 0 把工作交给 TP 组
 
-**一句话。** 本地 ZMQ 把 token ID 交给 node 0 的 rank 0 scheduler，再由它交给 8 个 TP worker，最后按 SSE delta 返回答案。
+**一句话。** 本地 ZMQ 把 token ID 交给 node 0 的 rank 0 调度器，再由它交给 8 个 TP worker，最后由 node 0 的 HTTP 路径按 SSE delta 返回答案。
 
 ### 图上是什么
 
 - 蓝色输入路接着第 5 步的 `stream:true` 请求。node 0 把文本转成 token ID，本地 ZMQ 再把这些 ID 交给 rank 0 的 scheduler。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
-- TP 组的盒子画成打开的：每台节点一行 4 个 worker，node 0 是 r0–r3，node 1 是 r4–r7。`NODE 0 · LEADER` 指 node 0 上 rank 0 的 scheduler 角色，不是第 9 个 worker；这个盒子排在 TP 组之前。跨 rank 交接由 leader 经 torch distributed 把活交给 node 1 的 worker。worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
+- TP 组的盒子画成打开的：每台节点一行 4 个 worker，node 0 是 r0–r3，node 1 是 r4–r7。`NODE 0 · LEADER` 和 `rank 0 · assigns work` 标明 leader 给 worker 派活，不是第 9 个 worker；固定源码把这个进程叫 scheduler。跨 rank 交接由 leader 经 torch distributed 把活交给 node 1 的 worker。worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
 - 橙色输出路把新 token ID 送回 rank 0。本地 ZMQ 把它交给 node 0 的返回路径，转成文本后再按 SSE delta 发给客户端。
 - 两排画的是同一组节点和 worker 的输入、输出时刻。本图不展开序列化、socket 缓冲、取消和错误路径。
 
@@ -275,3 +275,35 @@ $$\mathrm{E2E}=325-0=250+75=325\ \mathrm{ms}$$
 这条服务路径已经能启动、流式回答并计时。下一章在服务旁边加入训练进程，看回答、训练和新权重怎样组成 slime 的一轮循环。
 
 来源：本书第 1 章第 1、2、4 步；`src/ml-sys/numbers.ts` 的 `DEMO_*` 与 `DYNAMO_SMOKE_MAX_TOKENS`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`；`Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81` 的生成、训练和权重更新顺序。
+
+## 第 8 步 · 记录服务到底证明了什么
+
+**一句话。** 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。
+
+### 图上是什么
+
+- 蓝色配置格记录固定 Dynamo 版本 `670661f6`、两节点 TP 8 和 HTTP `:8080` 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。
+- 橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。
+- 最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。
+
+### 代入图上的数
+
+$$N_{\mathrm{TP}}=N_{\mathrm{nodes}}\times N_{\mathrm{workers/node}}=2\times4=8$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N_{\mathrm{TP}}$ | 配置中的 TP worker 数 | 第 3 步 |
+| $N_{\mathrm{nodes}}$ | 公开例子中的机器数 | 第 2 步，2 |
+| $N_{\mathrm{workers/node}}$ | 每台机器上的 TP worker 数 | 第 3 步，4 |
+
+空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 `0`、`250`、`325` ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。
+
+### 为什么记这些字段
+
+zero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。
+
+### 接下来
+
+第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。
+
+来源：[zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E9%83%A8%E7%BD%B2%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AASGLang%E6%9C%8D%E5%8A%A1.html) 的启动与首次请求；[第 4 部分第 1 章：用 Cookbook 部署 SGLang](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.html) §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。

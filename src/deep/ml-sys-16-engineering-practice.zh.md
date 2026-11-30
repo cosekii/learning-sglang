@@ -128,6 +128,6 @@ $$7.047\text{ 秒}\rightarrow\approx 0.5\text{ 秒（1B）},\quad\approx 0.6\tex
 
 ### 接下来
 
-这是本书最后一章。四条线在真实系统里永远是开放问题：挑一条，测量它，交付一份别人能复查的东西。
+这是本书最后一章。四条线在真实系统里永远是开放问题：挑一条，测量它，交付一份别人能复查的东西。修改服务时，附上第 5 章第 8 步的验证记录：配置、硬件、入口、日志、warmup、成功运行数、逐次指标、输出核对和未测项。它是模板，不是这次权重更新案例的已有证据。
 
 来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 结尾关于 warm-up barrier 和 CI `device_ids` 的说明。
