@@ -41,3 +41,12 @@
 - Step 6 英文四相最低 **8.605 CSS px**，失败对象是 `loops`。该步沿用桌面 13px 小字规则后，英文／中文最低为 **11.187／12.539 CSS px**，中文 390 px 为 **11.760 CSS px**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；英中桌面、中文 390 px × direct／前步入口共 **6 组合、24 相位、0 failures**。内容分与洞数不变，修复待协调复审。
 - Step 7 英文最低 **8.328 CSS px**，失败对象是 `loops`。该步沿用桌面 13px 小字规则后，英文／中文最低为 **10.826／12.134 CSS px**，中文 390 px 为 **11.760 CSS px**；direct／前步入口 **6 组合、30 相位、0 failures**。
 - 全章七步英中桌面 direct 全相位共 **58 状态、0 failures**，英文／中文最低 **10.124／11.347 CSS px**。build、全章 readability、deep-check、zh-check、英中全章三宽度 mobile 与 transcript 零 diff 全过。内容分与洞数不变，Omni-02 的第 9 章部分只记作者修复完成，待协调固定复审。
+
+## 2026-11-29 · Omni-13 机制动画返工
+
+- Steps 1–5、7 改成同一对象的状态变化：三次 encode 分别产出 codes；A 先写 `cache[K] = codes`，B、C 再复制；B、C 先加入 future，A 存好后才读取；`launch(N)` 与 `resolve N−1` 同屏重叠后产生 `RequestOutput`；eager 逐个 dispatch 后才 capture 和 replay；frames 交出后 vocoder 从 waiting→decoding→decoded，再产出 800 ms sound。Step 6 未改。另给 Step 4 deep 的长源码路径补断行，并缩短 Step 3 英文手机图例。
+- 提交：Steps 1–5、7 分别为 `10fcc37b`、`2f0e2da7`、`09731fa2`、`5b4e22a6`、`2afbf0c5`、`89abb61d`；deep 路径 `57452f09`，手机图例 `b22a591d`。
+- 作者复评：R1–R5 **70/70**、机制 R6 **14/14**、易读 **84/84**、冷读洞 **0**。逐步均为 **10/10、2/2、12/12**。R1 复述沿用上表。原十二项沿用固定 `6b44f6bb` 的 **168/168**，本轮没有新增视觉评分。机制分由真实 DOM 状态变化支持，不把 reveal 数量当机制证据，也不冒充协调 verdict。
+- `.bot/out/omni13-mechanism-matrix-final/report.json` 覆盖 **152 状态、0 failures**，其中英中桌面 direct 全相位 **82**、双语 deep **14**，最低可见字号 **11.76 CSS px**。手机图例修改后 Step 3 再跑 **22 状态、0 failures**。每条 direct／前步入口均验证 counter、phase、机制签名变化、终态对象、重叠、SVG 出界、页面和 deep 横溢。
+- build **73 页**、七步 readability、deep-check、zh-check、英中 360／390／430 px mobile 全过。transcript 连续重生成零 diff，**1,974 词**，SHA-256 `874387d80192c9dc6c1f3127ad475646af9f5f8b0baca925cbb42ca75e0b3a14`。
+- 独立 `pstack-explorer` 因模型配置不存在未运行，不计证据。当前模型不支持图像输入；只用英文 OCR 和真实 DOM／几何检查，不声称视觉通过。未跑真实模型、GPU、全站回归或主人最终视觉验收。Omni-13 只记作者修复完成，待协调固定复审；下一开放 P0 为 Omni-14。

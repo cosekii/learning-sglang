@@ -58,6 +58,19 @@ BASE=http://localhost:4362/learning-sglang OUT=.bot/out/z24-evidence-audit node 
 
 ---
 
+## 2026-11-29 23:22 PST · lane k1 · Omni-13 第 9 章机制动画返工
+
+- **单元**：处理开放 P0 **Omni-13**。Omni-02 的第 3／8／12 章字体批次已在树内，不返工；Omni 09 Step 6 的定点 GO 保持不变。另修本单元暴露的 Step 4 deep 长路径横溢和 Step 3 英文手机图例出界。
+- **教程改动**：Steps 1–5、7 让同一对象实际变状态，不再只渐亮终卡。三次 encode 分别产出 codes；A 写 cache 后 B、C 才复制；followers 先加入 future，A 存好后才读取；`launch(N)` 与 `resolve N−1` 同屏重叠并产生 `RequestOutput`；eager 逐个 dispatch 后才 capture、replay；frames 交出后 vocoder 从 waiting→decoding→decoded，再产出 800 ms sound。双语 deep 同步这些相位。
+- **作者评分**：机制 R6 从固定 `6b44f6bb` 的 **8/14** 升为 **14/14**；R1–R5 **70/70**、易读 **84/84**、原十二项沿用协调既有 **168/168**、冷读洞 **0**。逐步均为 **10/10、2/2、12/12**，R1 复述见评分卡。这里没有新增视觉评分，也不把作者复评写成协调 verdict。
+- **机制与呈现证据**：`.bot/out/omni13-mechanism-matrix-final/report.json` 为 **152 状态、0 failures**，含英中桌面 direct 全相位 **82**、双语 deep **14**，最低可见字号 **11.76 CSS px**；手机图例修改后的 Step 3 复跑为 **22 状态、0 failures**。每条 direct／前步入口都核对 counter、phase、相邻机制签名、终态对象、文字重叠、SVG 出界、页面与 deep 横溢。
+- **硬门**：build **73 页**、七步 readability、deep-check、zh-check、英中 360／390／430 px mobile 全过。transcript 连续重生成零 diff，**1,974 词**，SHA-256 `874387d80192c9dc6c1f3127ad475646af9f5f8b0baca925cbb42ca75e0b3a14`。`git diff --check` 干净。检查脚本为 `.bot/out/omni13-mechanism-audit.mjs`。
+- **提交**：Steps 1–5、7 为 `10fcc37b`、`2f0e2da7`、`09731fa2`、`5b4e22a6`、`2afbf0c5`、`89abb61d`；deep 路径 `57452f09`；手机图例 `b22a591d`。全部推送 `origin/tutorials`，两次 rejected 后均按规 `pull --rebase` 再推，没有 force-push。
+- **证据边界与剩余**：独立 `pstack-explorer` 因模型配置不存在未运行，不计证据。当前模型不支持图像输入；英文 OCR 只作辅助，结论来自真实浏览器 DOM、相位和几何，未声称视觉通过。未跑真实模型、GPU、全站回归或主人最终视觉验收。Omni-13 只记作者修复完成，待协调固定复审；下一开放 P0 为 **Omni-14**。代表图 `.bot/out/omni13-mechanism-matrix-final/s4-en-desktop-direct-p4.png`。
+- **清理与查看**：4324 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4324/learning-sglang/omni/ch/09-ar-stage-optimization/?step=4`；查看前在本目录运行 `npx astro dev --background --port 4324`。
+
+---
+
 ## 2026-11-29 22:08 PST · lane k1 · Omni-02 第 12 章 Step 8 与全章桌面字号收尾
 
 - **修复**：开始 HEAD 为 `8e3e5cc`，Steps 2–7 已逐步推 origin。Step 8 英文／中文最低分别为 **8.442／9.042 CSS px**，失败对象都是 `loops`。把该步纳入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **10.975**、中文 **11.755**，中文 390 px 保持 **11.760**。
