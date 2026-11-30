@@ -100,6 +100,11 @@
     { name: 'MiniCPM-o · full duplex', batch: 'next chunk per session', kept: 'saved decoder work', graph: 'one chunk-making loop', batchZh: '每个 session 的下个 chunk', keptZh: '已存的解码工作', graphZh: '一个生成 chunk 的循环' },
     { name: 'Fish S2 Pro', batch: 'completed requests only', kept: 'codes + sound tail', graph: 'not connected here', batchZh: '只 batch 已完成请求', keptZh: 'codes + 声音尾巴', graphZh: '这里没有接入' },
   ]);
+  const oldFrameState = $derived(phase === 0 ? t('decoded before', '之前解码过') : phase < 4 ? t('decoded again', '再次解码') : t('decoded again · not emitted', '再次解码 · 不输出'));
+  const newFrameState = $derived(phase < 2 ? t('waiting', '等待') : phase < 4 ? t('decoded', '已解码') : t('decoded + emitted', '解码并输出'));
+  const statelessVocoder = $derived(phase < 3 ? t('waiting', '等待') : phase < 4 ? `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')}` : `${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
+  const statelessOutput = $derived(phase < 4 ? `0 ${t('new frames out', '帧新内容输出')}` : `${VOC_NEW_FRAMES} ${t('new frames', '帧新内容')}`);
+  const statelessOutputNote = $derived(phase < 4 ? t('waiting', '等待') : `= ${OPT_VOCODER_CHUNK_MS} ms ${t('sound', '声音')}`);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -117,27 +122,28 @@
         {#if !phone}
           <rect x="30" y="88" width="660" height="224" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="115" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
-          <g opacity={show(1)} style="transition: opacity 300ms">
+          <g>
             <rect x="48" y="137" width="360" height="67" rx="8" fill="white" stroke="var(--faint)" />
             <text x="228" y="165" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
-            <text x="228" y="188" text-anchor="middle" class="small">{t('decoded again · not emitted again', '再次解码 · 不再次输出')}</text>
+            <text x="228" y="188" text-anchor="middle" class="small">{oldFrameState}</text>
           </g>
-          <g opacity={show(2)} style="transition: opacity 300ms">
+          <g>
             <rect x="416" y="137" width="144" height="67" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="488" y="165" text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="488" y="188" text-anchor="middle" class="small">{t('decode + emit', '解码并输出')}</text>
-            <text x="304" y="231" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
+            <text x="488" y="188" text-anchor="middle" class="small">{newFrameState}</text>
+            <text x="304" y="231" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
           </g>
-          <g opacity={show(3)} style="transition: opacity 300ms">
-            <line x1="570" y1="170" x2="595" y2="170" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="603" y="137" width="70" height="67" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="638" y="176" text-anchor="middle" class="small strong">vocoder</text>
+          <g>
+            <line x1="570" y1="170" x2="595" y2="170" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="603" y="137" width="70" height="67" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="638" y="160" text-anchor="middle" class="small strong">vocoder</text>
+            <text x="638" y="187" text-anchor="middle" class="small">{statelessVocoder}</text>
           </g>
-          <g opacity={show(4)} style="transition: opacity 300ms">
-            <line x1="638" y1="205" x2="638" y2="231" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="500" y="239" width="173" height="54" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="586" y="261" text-anchor="middle" class="small strong">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="586" y="281" text-anchor="middle" class="small">= {OPT_VOCODER_CHUNK_MS} ms {t('sound', '声音')}</text>
+          <g>
+            <line x1="638" y1="205" x2="638" y2="231" stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="500" y="239" width="173" height="54" rx="8" fill={phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="586" y="261" text-anchor="middle" class="small strong">{statelessOutput}</text>
+            <text x="586" y="281" text-anchor="middle" class="small">{statelessOutputNote}</text>
           </g>
           {#each roadmap as item, i}
             {@const x = 30 + i * 225}
@@ -154,24 +160,24 @@
         {:else}
           <rect x="18" y="86" width="264" height="344" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="32" y="112" class="small strong">{t('INPUT TO THIS WINDOW', '这个窗口的输入')}</text>
-          <g opacity={show(1)} style="transition: opacity 300ms">
+          <g>
             <rect x="32" y="130" width="236" height="69" rx="8" fill="white" stroke="var(--faint)" />
             <text x="150" y="157" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} {t('old frames', '帧旧内容')}</text>
-            <text x="150" y="181" text-anchor="middle" class="small">{t('decoded again · not emitted', '再次解码 · 不再次输出')}</text>
+            <text x="150" y="181" text-anchor="middle" class="small">{oldFrameState}</text>
           </g>
-          <g opacity={show(2)} style="transition: opacity 300ms">
+          <g>
             <rect x="32" y="209" width="236" height="67" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="237" text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')}</text>
-            <text x="150" y="260" text-anchor="middle" class="small">{t('decode + emit', '解码并输出')}</text>
-            <text x="150" y="304" text-anchor="middle" class="result">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
+            <text x="150" y="260" text-anchor="middle" class="small">{newFrameState}</text>
+            <text x="150" y="304" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_LEFT_CONTEXT_FRAMES} + {VOC_NEW_FRAMES} = {VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')}</text>
           </g>
-          <g opacity={show(3)} style="transition: opacity 300ms">
-            <rect x="32" y="323" width="236" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="350" text-anchor="middle" class="small strong">vocoder</text>
+          <g>
+            <rect x="32" y="323" width="236" height="42" rx="7" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="150" y="350" text-anchor="middle" class="small strong">vocoder · {statelessVocoder}</text>
           </g>
-          <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x="32" y="375" width="236" height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="401" text-anchor="middle" class="small strong">{VOC_NEW_FRAMES} {t('new frames', '帧新内容')} = {OPT_VOCODER_CHUNK_MS} ms {t('sound', '声音')}</text>
+          <g>
+            <rect x="32" y="375" width="236" height="42" rx="7" fill={phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="150" y="401" text-anchor="middle" class="small strong">{statelessOutput}{phase >= 4 ? ' ' : ' · '}{statelessOutputNote}</text>
           </g>
           {#each roadmap as item, i}
             {@const y = 486 + i * 86}

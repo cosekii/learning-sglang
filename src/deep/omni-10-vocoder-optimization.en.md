@@ -5,8 +5,8 @@
 ### On the stage
 
 - A `vocoder` turns codec frames into sound. Chapter 9 Step 7 established this hand-off, and Learning SGLang Ch. 20 Steps 1–3 established the 10-frame, 800 ms chunk.
-- The grey input box holds 25 frames that an earlier window already decoded. The blue box holds 10 frames that have not been decoded. This window reads all 35 frames.
-- Only the 10 blue frames leave as the new chunk. The 25 old frames supply earlier context; they do not become a second copy of old sound.
+- The grey input box starts with 25 frames marked `decoded before`, then changes to `decoded again`. The blue box changes its 10 new frames from `waiting` to `decoded`. This window reads all 35 frames.
+- The vocoder changes from `waiting` to `35 in`, then `10 out`. Only the 10 blue frames leave as the new chunk. The grey box ends as `decoded again · not emitted`: those 25 old frames supply context but do not become a second copy of old sound.
 - The three map entries preview the chapter: combine ready windows, retain earlier decoder work, and replay recorded kernels for an exact shape. They are separate mechanisms, not three names for one trick.
 - Blue marks new frames and their sound. Grey marks old input. The map uses neutral outlines because this step has not removed the repeated work.
 
