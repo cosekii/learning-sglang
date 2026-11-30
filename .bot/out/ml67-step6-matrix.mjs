@@ -1,21 +1,25 @@
-// ML-67: all 33 entries and 108 animation phases in ML 11, plus a negative control for card overflow.
+// ML-67: 33 main entries, 108 phases, and English-phone card margins at 360/390/430 px.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const origin = process.env.BASE ?? 'http://localhost:4362';
 const base = `${origin}/learning-sglang/ml-sys/ch/11-train-inference-mismatch/`;
-const out = new URL('./ml67-step6-matrix/', import.meta.url).pathname;
+const out = new URL(`./${process.env.OUT ?? 'ml67-step6-matrix'}/`, import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
 const combos = [
   { name: 'en-desktop', lang: 'en', tab: {} },
   { name: 'zh-desktop', lang: 'zh', tab: {} },
   { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
+  { name: 'en-360', lang: 'en', tab: { width: 360, height: 780, mobile: true }, steps: [6] },
+  { name: 'en-390', lang: 'en', tab: { width: 390, height: 844, mobile: true }, steps: [6] },
+  { name: 'en-430', lang: 'en', tab: { width: 430, height: 900, mobile: true }, steps: [6] },
 ];
 const phaseCounts = [4, 5, 3, 3, 2, 3];
 
 const probe = `(() => {
   const fig = document.querySelector('figure.viz');
-  const svg = fig.querySelector('svg');
+  const svg = fig?.querySelector('svg');
+  if (!fig || !svg) return null;
   const visible = (el) => {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) return false;
@@ -85,20 +89,18 @@ const check = (condition, message) => { if (!condition) failures.push(message); 
 async function waitPhase(page, step, phase) {
   const deadline = Date.now() + 15000;
   while (Date.now() < deadline) {
-    const current = await page.evaluate(`(() => {
-      const fig = document.querySelector('figure.viz');
-      return fig ? { step: Number(fig.dataset.animationStep) + 1, phase: Number(fig.dataset.animationPhase) } : null;
-    })()`);
-    if (current?.step === step && current.phase === phase) return;
+    const state = await page.evaluate(probe);
+    if (state?.step === step && state.phase === phase) return state;
     await sleep(40);
   }
   throw new Error(`step ${step} phase ${phase} did not arrive`);
 }
 
 try {
-  for (let step = 1; step <= 6; step++) {
-    const entries = step === 1 ? ['direct'] : ['direct', 'previous'];
-    for (const combo of combos) {
+  for (const combo of combos) {
+    for (let step = 1; step <= 6; step++) {
+      if (combo.steps && !combo.steps.includes(step)) continue;
+      const entries = step === 1 ? ['direct'] : ['direct', 'previous'];
       for (const entry of entries) {
         const page = await browser.tab(combo.tab);
         const name = `s${step}-${combo.name}-${entry}`;
@@ -111,9 +113,7 @@ try {
           await page.press('ArrowRight');
         }
         for (let phase = 0; phase < phaseCounts[step - 1]; phase++) {
-          await waitPhase(page, step, phase);
-          await sleep(120);
-          const state = await page.evaluate(probe);
+          const state = await waitPhase(page, step, phase);
           states.push({ name, entry, ...state });
           check(state.step === step && state.phase === phase, `${name}: wrong identity step=${state.step} phase=${state.phase}`);
           check(state.counter === `${String(step).padStart(2, '0')}/06`, `${name}: wrong counter ${state.counter}`);
@@ -151,7 +151,12 @@ try {
 } finally {
   await browser.close();
 }
-const report = { failures, entryCount: 33, phaseCount: states.length, phaseCounts, negativeControl, states };
+const entryCount = new Set(states.map((state) => `${state.name}:${state.entry}`)).size;
+const englishPhoneCardMargins = Object.fromEntries(combos.filter((combo) => combo.steps).map((combo) => [
+  combo.name,
+  Math.min(...states.filter((state) => state.name.includes(combo.name)).map((state) => state.minCardMargin)),
+]));
+const report = { failures, mainEntryCount: 33, englishPhoneEntryCount: 6, entryCount, mainPhaseCount: 108, englishPhonePhaseCount: 18, phaseCount: states.length, phaseCounts, englishPhoneCardMargins, negativeControl, states };
 writeFileSync(`${out}report.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ failures, entryCount: 33, phaseCount: states.length, negativeControl: negativeControl && { cardOverflow: negativeControl.cardOverflow, overflowingTexts: negativeControl.overflowingTexts } }, null, 2));
-process.exit(failures.length || states.length !== 108 ? 1 : 0);
+console.log(JSON.stringify({ failures, entryCount, phaseCount: states.length, englishPhoneCardMargins, negativeControl: negativeControl && { cardOverflow: negativeControl.cardOverflow, overflowingTexts: negativeControl.overflowingTexts } }, null, 2));
+process.exit(failures.length || states.length !== 126 || entryCount !== 39 ? 1 : 0);

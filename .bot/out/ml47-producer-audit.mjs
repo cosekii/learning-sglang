@@ -123,8 +123,6 @@ async function capture(page, cfg, combo, phase) {
     if (state.step === cfg.step && state.phase === phase && state.counter === cfg.counter) break;
     await sleep(50);
   }
-  await sleep(200);
-  state = await page.evaluate(inspect);
   check(!state.missing, `${name}: viz missing`);
   if (state.missing) return null;
   check(state.step === cfg.step && state.phase === phase && state.finalPhase === cfg.phases - 1 && state.counter === cfg.counter, `${name}: bad identity ${JSON.stringify({ step: state.step, phase: state.phase, finalPhase: state.finalPhase, counter: state.counter })}`);
@@ -174,6 +172,7 @@ async function captureDeep(page, cfg, lang, width) {
   const stage = await page.evaluate(inspect);
   const name = `s${cfg.step}-${lang}-${width}-deep`;
   check(deep.expanded === 'true' && deep.counter === cfg.counter, `${name}: wrong open state`);
+  check(stage.minFont >= 10, `${name}: drawer-open stage font ${stage.minFont} on ${stage.minFontText}`);
   check(deep.text && !deep.katexErrors && !deep.rawMath && deep.overflow <= 1 && !deep.pageOverflow, `${name}: rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
   check(deep.text.includes('draft_hidden_state'), `${name}: deep dive lost the draft hidden state`);
   if (cfg.step === 3) {

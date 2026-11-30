@@ -69,7 +69,17 @@
 - **Step 7 门与矩阵**：build **73 页**、全章 readability、中文三宽度字号门、Omni 09 deep-check、zh-check、`git diff --check` 全过；transcript 零 diff，**1,957 词**，SHA-256 `dda5bb87a6fcc685e105ee7058e05d614fe948c419f6b70b568a55f7da0f2abe`。英中桌面、中文 390 px × direct／前步入口共 **6 组合、30 相位、0 failures**。
 - **全章复核**：七步英中桌面 direct 全相位共 **58 状态、0 failures**，每次相位转变都有机制变化；英文最低 **10.124**、中文最低 **11.347 CSS px**。英中全章 360／390／430 px mobile 均无 layout break。代表图 `.bot/out/omni02-ar-s7-after-en-desktop-direct/s7-p4.png`，英文 OCR 读出四种机制、AR→vocoder、800 ms 期限和完整尾问。
 - **证据边界与剩余**：当前模型不支持图像输入，不声称视觉通过；独立 `pstack-explorer` 因模型配置不存在未运行，不计证据。源码与 transcript 冷读没有新增内容洞，内容分不变。Omni-02 的第 9 章部分只记作者修复完成，待协调固定复审；下一单元处理第 10 章的同一 finding。
+---
 
+## 2026-11-29 20:26 PST · lane k2 · ML-67 采样收尾与 ML-47 生产者链复核
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `219c829`，工作树干净。ML-67 的教程修复已由 `479768a` 落树并推送，本轮只收尾它的审计采样和证据，随后复核 `fc56935` 已实现的 ML-47；当前提交只改 `.bot/out/` 的审计脚本、证据和本报告，没有重写已通过的教程内容。ML-49 与 ML-54 也分别已有 `49322cc`、`9029472` 的源码修复，不返工。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **ML-67 采样根因**：`waitPhase` 原来先读相位，等待 120 ms 后再读 DOM，相位可能已前进。现在相位、counter、文字和几何在同一次 `page.evaluate` 中读取，只有整份状态匹配目标相位才返回。连续两次报告逐字节相同，SHA-256 均为 `f3cd73efb61b4d125a15850250903a2badc161baa53f4c444329ccc5d1125890`。
+- **ML-67 矩阵**：每轮 **39 入口／126 相位、`failures=[]`**，含主矩阵 **33／108** 与英文 360／390／430 px 的 Step 6 direct／前步入口 **6／18**。最低可见字号 **11.298 CSS px**，卡片越界、文字重叠、SVG 出界和页面横溢均为 0。三种英文手机宽度的最小卡片净边距分别为 **45.560／49.794／55.437 CSS px**；负控仍检出原两处跨卡文字。报告位于 `.bot/out/ml67-step6-matrix-r1/report.json` 和 `.bot/out/ml67-step6-matrix-r2/report.json`。
+- **ML-67 硬门与作者复评**：build **73 页**、全章 readability、deep-check、zh-check、英中三宽度 mobile、中文 Step 6 字号门和 `git diff --check` 全过。transcript 重生成零 diff，**1,548 词**，SHA-256 `02b53faf5f2a9b24a69125550551e487e5f7f3733128a60a1914d8d8a1f2bb04`。Step 6 作者复评为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新内容洞 **0**；R1 复述：「要分数一致就对齐引擎，要保留快速 kernel 就修正更新。」ML-67 待协调固定复审，不自行核销。
+- **ML-47 当前源码复核**：Step 3 已由 `MTP layer` 产生 `draft_hidden_state`，Step 4 由共享 `LM head` 读取它并产生 draft scores，Step 5 复用同一前向链并展示 detach 边界。审计采集也改为单次原子读取后重跑：**90 舞台状态、72/72 个机制转变、24 deep 状态、`failures=[]`**；普通舞台与 drawer-open 舞台最低字号均为 **10.843 CSS px**，重叠、SVG／卡片越界和 deep 横溢均为 0。报告与全部 PNG 位于 `.bot/out/ml47-producer-audit-r1/`。
+- **ML-47 硬门与作者复评**：全章 readability、deep-check、zh-check、英中三宽度 mobile、Steps 3–5 中文字号门和 `git diff --check` 全过。transcript 重生成零 diff，**2,221 词**，SHA-256 `2f16ae974fa74ca46af28fcfd0dd02464a6952070235607fc6ef033dcf03b8ea`。Steps 3–5 均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、剩余 ML-47 内容洞 **0**。R1 分别为「MTP 层做出预测下一个 token 的笔记」「共享 LM head 把这份笔记变成 draft 分数」「detach 挡住 draft CE 传给 target 和共享表，主 RL 更新仍继续」。ML-47 待协调固定复审，不自行核销。
+- **证据边界与剩余**：代表图 `.bot/out/ml67-step6-matrix-r1/s6-en-desktop-direct-final.png` 与 `.bot/out/ml47-producer-audit-r1/s3-en-1440-direct-p4.png`。当前模型不支持图像输入；英文 Tesseract 能读出分两行的选择规则、helper 问题和 MTP 前向链，中文与全部布局结论来自真实浏览器 DOM 和几何，未声称看过 PNG、视觉通过或主人验收通过。未跑全站回归、真实训练、GPU 或主人最终视觉验收。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=6`；查看前在本目录运行 `npx astro dev --background --port 4362`。
 ---
 
 ## 2026-11-29 19:54 PST · lane k1 · Omni-02 第 9 章 Step 6 桌面字号
