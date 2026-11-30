@@ -115,7 +115,7 @@ encoder 不再重复同一份工作。AR loop 有另一种等待：CPU 收尾这
 
 - `N` 是下一个 decode step，`N−1` 是它前面的一步。`launch` 让 GPU 工作进入队列，发布 resolve 需要的数据并记录完成 event，不等待 GPU。它不表示两个 GPU step 同时执行。
 - `resolve` 检查 event，收集每个请求的新 token 或 frame，完成采样并向下游发出输出。在 SGLang 后端，output processor 把每个请求的新 token 包成该请求的 `RequestOutput(request_id, data=token_id, finished, extra)`，发往下游的就是这个对象。event 尚未就绪时，resolve 会同步等待，不再重叠。
-- `SYNC` 把一步的 launch、resolve 都做完才启动下一步。`ASYNC` 先启动第 N 步，再收尾第 N−1 步。两幅图使用相同的蓝色 GPU 块和橙色 CPU 块。
+- `SYNC` 把一步的 launch、resolve 都做完才启动下一步。`ASYNC` 先画出 `launch(N−1)`，再把 `launch(N)` 和 `resolve N−1` 同时放在两行。event 就绪后，图上生成携带 `token N−1` 的 `RequestOutput` 并发往下游，然后才出现 `resolve N`。两幅图使用相同的蓝色 GPU 块和橙色 CPU 块。
 - 第 N 步仍按 GPU stream 顺序使用第 N−1 步的输出。异步 decode 只把 CPU 的结果处理推迟，不颠倒模型依赖。event 告诉 CPU 何时可以安全 resolve 较早的结果。
 - 重叠区域只表示一种可行顺序，不是实测时长。图中没有画 D2H 拷贝：MOSS-TTS-Local 从 device 侧快照 resolve，Higgs 则可以使用 pinned host staging buffer。
 - 异步 decode 改的是调度顺序，不改模型数学。MOSS-TTS-Local 当前默认关闭它；公开测量只报告跨会话噪声内的表现，不保证加速。

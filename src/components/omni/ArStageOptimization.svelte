@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 6, 6, 4, 4, 4, 5];
+  const PHASE_COUNTS = [5, 6, 6, 5, 4, 4, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -115,6 +115,9 @@
       <defs>
         <marker id="opt-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
+        </marker>
+        <marker id="opt-arrow-gen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" />
         </marker>
       </defs>
       {#if step === 0}
@@ -322,21 +325,32 @@
           <g opacity={phase >= 1 ? 1 : 0} style={fade}>
             <text x="45" y="359" class="small strong">GPU</text>
             <rect x="110" y="332" width="130" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="175" y="362" text-anchor="middle" class="small strong">GPU N−1</text>
-            <rect x="240" y="332" width="130" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="305" y="362" text-anchor="middle" class="small strong">GPU N</text>
-            <line x1="240" y1="324" x2="240" y2="456" stroke="var(--line)" stroke-dasharray="4 3" />
+            <text x="175" y="362" text-anchor="middle" class="small strong">launch(N−1)</text>
+            <line x1="240" y1="332" x2="240" y2="456" stroke="var(--line)" stroke-dasharray="4 3" />
           </g>
           <g opacity={phase >= 2 ? 1 : 0} style={fade}>
+            <rect x="240" y="332" width="130" height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="305" y="362" text-anchor="middle" class="small strong">launch(N)</text>
             <text x="45" y="424" class="small strong">CPU</text>
             <rect x="240" y="397" width="110" height="50" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="295" y="427" text-anchor="middle" class="small strong">CPU N−1</text>
-            <rect x="350" y="397" width="110" height="50" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="405" y="427" text-anchor="middle" class="small strong">CPU N</text>
-            <line x1="370" y1="324" x2="370" y2="390" stroke="var(--line)" stroke-dasharray="4 3" />
+            <text x="295" y="427" text-anchor="middle" class="small strong">resolve N−1</text>
+            <text x="295" y="391" text-anchor="middle" class="small strong">overlap</text>
           </g>
-          <text x="360" y="482" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0} style={fade}>{t('GPU N and CPU N−1 can run at the same time', 'GPU N 和 CPU N−1 可以同时运行')}</text>
           <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+            <text x="175" y="391" text-anchor="middle" class="code">event ready</text>
+            {#if phase === 3}
+              <line x1="350" y1="422" x2="478" y2="422" stroke="var(--gen)" stroke-width="2" marker-end="url(#opt-arrow-gen)" />
+            {/if}
+            <rect x="480" y="397" width="185" height="50" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="572" y="417" text-anchor="middle" class="small strong">RequestOutput</text>
+            <text x="572" y="438" text-anchor="middle" class="small">token N−1 → downstream</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} style={fade}>
+            <rect x="350" y="397" width="110" height="50" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="405" y="427" text-anchor="middle" class="small strong">resolve N</text>
+          </g>
+          <text x="360" y="482" text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0} style={fade}>{t('GPU N and CPU N−1 ran at the same time', 'GPU N 和 CPU N−1 同时运行了')}</text>
+          <g opacity={phase >= 4 ? 1 : 0} style={fade}>
             <text x="360" y="537" text-anchor="middle" class="small">{t('GPU order preserves N−1 → N; only CPU output handling lags.', 'GPU 仍按 N−1 → N 的顺序；只有 CPU 输出处理晚一步。')}</text>
             <text x="360" y="566" text-anchor="middle" class="small">{t('The ready mark tells the CPU when N−1 is safe to send.', '就绪标记告诉 CPU 何时可以发出 N−1。')}</text>
             <text x="360" y="595" text-anchor="middle" class="small">{t('resolve packs each new token into a RequestOutput and emits it downstream', 'resolve 把每个新 token 包成 RequestOutput 发往下游')}</text>
@@ -361,29 +375,34 @@
           <g opacity={phase >= 1 ? 1 : 0} style={fade}>
             <text x="32" y="360" class="small strong">GPU</text>
             <rect x="78" y="337" width="60" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="108" y="364" text-anchor="middle" class="small strong">GPU</text>
-            <text x="108" y="386" text-anchor="middle" class="small">N−1</text>
-            <rect x="138" y="337" width="60" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="168" y="364" text-anchor="middle" class="small strong">GPU</text>
-            <text x="168" y="386" text-anchor="middle" class="small">N</text>
+            <text x="108" y="364" text-anchor="middle" class="small strong">launch</text>
+            <text x="108" y="386" text-anchor="middle" class="small">(N−1)</text>
           </g>
           <g opacity={phase >= 2 ? 1 : 0} style={fade}>
+            <rect x="138" y="337" width="60" height="62" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="168" y="364" text-anchor="middle" class="small strong">launch</text>
+            <text x="168" y="386" text-anchor="middle" class="small">(N)</text>
             <text x="32" y="464" class="small strong">CPU</text>
             <rect x="138" y="441" width="60" height="62" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="168" y="468" text-anchor="middle" class="small strong">CPU</text>
+            <text x="168" y="468" text-anchor="middle" class="small strong">resolve</text>
             <text x="168" y="490" text-anchor="middle" class="small">N−1</text>
-            <rect x="198" y="441" width="60" height="62" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="228" y="468" text-anchor="middle" class="small strong">CPU</text>
-            <text x="228" y="490" text-anchor="middle" class="small">N</text>
+            <text x="168" y="424" text-anchor="middle" class="small strong">overlap</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} style={fade}>
-            <text x="150" y="548" text-anchor="middle" class="small strong">{t('GPU N starts before CPU N−1 ends', 'GPU N 先于 CPU N−1 完成')}</text>
-            <text x="150" y="580" text-anchor="middle" class="small">{t('GPU and CPU can overlap', 'GPU 和 CPU 可以重叠')}</text>
-            <text x="150" y="608" text-anchor="middle" class="small">{t('same work, new order', '工作相同，顺序不同')}</text>
+            <text x="108" y="424" text-anchor="middle" class="code">event ready</text>
+            <rect x="32" y="520" width="236" height="52" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="541" text-anchor="middle" class="small strong">RequestOutput</text>
+            <text x="150" y="561" text-anchor="middle" class="small">token N−1 → downstream</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} style={fade}>
+            <rect x="198" y="441" width="60" height="62" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="228" y="468" text-anchor="middle" class="small strong">resolve</text>
+            <text x="228" y="490" text-anchor="middle" class="small">N</text>
+            <text x="150" y="600" text-anchor="middle" class="small strong">{t('GPU N and CPU N−1 overlapped', 'GPU N 和 CPU N−1 重叠了')}</text>
+            <text x="150" y="630" text-anchor="middle" class="small">{t('same work, new order', '工作相同，顺序不同')}</text>
             <text x="150" y="660" text-anchor="middle" class="small">{t('GPU keeps N−1 → N in order.', 'GPU 仍按 N−1 → N 排序。')}</text>
             <text x="150" y="689" text-anchor="middle" class="small">{t('Only CPU output handling lags.', '只有 CPU 输出处理晚一步。')}</text>
             <text x="150" y="718" text-anchor="middle" class="small">{t('The ready mark makes N−1 safe to send.', '就绪标记让 N−1 可以发出。')}</text>
-            <text x="150" y="746" text-anchor="middle" class="small">{t('resolve packs tokens into RequestOutput', 'resolve 把 token 包成 RequestOutput')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Ordering only · MOSS default off' : 'Constructed ordering; no speedup claimed. MOSS-TTS-Local defaults async decode off.', phone ? '只看顺序 · MOSS 默认关闭' : '构造顺序，不声称加速。MOSS-TTS-Local 默认关闭异步 decode。')}</text>
