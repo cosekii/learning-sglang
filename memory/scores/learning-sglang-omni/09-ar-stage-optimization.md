@@ -38,3 +38,4 @@
 - 全章基线在 1440×900、deep drawer 打开时共有 **58 个采样状态、50 个失败**。Step 1 英文四相最低 **9.561 CSS px**；桌面 viewBox **540→500**，本章地图卡同步压缩空白，手机与文字不变。修后英文 **10.326**、中文 **11.574**。
 - Step 1 的 build、readability、中文三宽度字号门、deep-check、zh-check 和 transcript 零 diff 全过；全相位 **8 个采样状态**与 direct／前章入口 **6 组合、12 个首末采样状态**均 0 failures。内容分与洞数不变，修复待协调复审。
 - Step 2 英文／中文四相最低分别为 **7.593／8.510 CSS px**。桌面 viewBox **680→510**，cache 身份、请求、GPU 对照与 LRU 说明同步压缩，手机与文字不变；修后英文 **10.124**、中文 **11.347**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；全相位 **8 个采样状态**及 direct／前步入口 **6 组合、12 个首末采样状态**均 0 failures。
+- Step 6 英文四相最低 **8.605 CSS px**，失败对象是 `loops`。该步沿用桌面 13px 小字规则后，英文／中文最低为 **11.187／12.539 CSS px**，中文 390 px 为 **11.760 CSS px**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；英中桌面、中文 390 px × direct／前步入口共 **6 组合、24 相位、0 failures**。内容分与洞数不变，修复待协调复审。

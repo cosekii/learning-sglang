@@ -1,3 +1,11 @@
+## 2026-11-29 19:54 PST · lane k1 · Omni-02 第 9 章 Step 6 桌面字号
+
+- **修复**：开始 HEAD 为 `c981052`。Step 6 英文四相最低 **8.605 CSS px**，失败对象是 `loops`。把该步纳入既有桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.187**、中文 **12.539**，中文 390 px 保持 **11.760**。
+- **门与矩阵**：build **73 页**、Step 6 readability、中文三宽度字号门、Omni 09 deep-check、zh-check、`git diff --check` 全过；transcript 零 diff，**1,957 词**，SHA-256 不变。英中桌面、中文 390 px × direct／前步入口共 **6 组合、24 相位、0 failures**，每次相位转变都有机制变化。
+- **证据边界**：代表图 `.bot/out/omni02-ar-s6-after-en-desktop-direct/s6-p3.png`，英文 OCR 读出 300→512、212 个补零、replay、crop 和完整 caption。当前模型不支持图像输入，不声称视觉通过；内容分不变，Step 6 只记作者修复完成，待协调复审。继续 Step 7。
+
+---
+
 ## 2026-11-29 17:44 PST · lane k1 · Omni-02 第 9 章 Step 5 桌面字号
 
 - **修复**：开始 HEAD 为 `a0cb975`。Step 5 英文最低 **9.220 CSS px**，失败对象是 `loops`；中文原已合格。沿用桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.986**、中文 **13.434**，中文 390 px 保持 **11.760**。
