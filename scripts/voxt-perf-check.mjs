@@ -1,7 +1,8 @@
 // Reverse, metric-associated check for the Voxt deep dives.
 //
 // Two layers:
-//  1. A coverage floor scans every `src/deep/voxt-*.{en,zh}.md` line that names a
+//  1. A coverage floor scans every `src/deep/voxt-*.{en,zh}.md` line, plus the
+//     chapter-level performance bullets in the four NOTES pages, that names a
 //     PR and extracts each comparison token (arrow sides, speedups, signed % and
 //     ms deltas, intervals, slash percentage lists, standalone slash counts like
 //     65/70, a/b faster counts, written from X to Y). A token inside a SPEC match
@@ -18,6 +19,9 @@
 //  2. Metric SPECs bind a PR line and a label-anchored regex to named constants.
 //     Every candidate line that carries this PR's comparison is checked, so a
 //     duplicated line, a swapped label or a value borrowed from another PR fails.
+//     A chapter-level ledger that was moved out of a step deep dive sits in the
+//     page's leaves-out <details>; NOTES maps that page, and only its bullet
+//     lines are scanned.
 //
 // usage: node scripts/voxt-perf-check.mjs [--self-test]
 import { readFileSync, readdirSync, mkdtempSync, copyFileSync, writeFileSync, rmSync } from 'node:fs';
@@ -174,6 +178,31 @@ function loadValues(numsFile) {
   return values;
 }
 
+const NOTES = {
+  'voxt-speech-recognition-routes': 'src/pages/voxt/ch/speech-recognition-routes.mdx',
+  'voxt-compose-and-cleanup': 'src/pages/voxt/ch/compose-and-cleanup.mdx',
+  'voxt-models-and-app-updates': 'src/pages/voxt/ch/models-and-app-updates.mdx',
+  'voxt-logs-tests-and-evaluation': 'src/pages/voxt/ch/logs-tests-and-evaluation.mdx',
+};
+function notesLines(base, ext) {
+  const path = NOTES[base];
+  if (!path) return null;
+  let text;
+  try { text = readFileSync(path, 'utf8'); } catch { return null; }
+  const marker = ext === 'en' ? '<details class="i18n-en">' : '<details class="i18n-zh">';
+  const lines = [];
+  const lineNos = [];
+  let inDetails = false;
+  text.split('\n').forEach((line, no) => {
+    if (line.includes(marker)) { inDetails = true; return; }
+    if (inDetails && line.includes('</details>')) { inDetails = false; return; }
+    if (inDetails && /^-\s/.test(line) && line.includes('PR #')) { lines.push(line); lineNos.push(no); }
+  });
+  if (!lines.length) return null;
+  lines.lineNos = lineNos;
+  return lines;
+}
+
 function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
   const values = loadValues(numsFile);
   const files = readdirSync(deepDir).filter((f) => /^voxt-.*\.(en|zh)\.md$/.test(f));
@@ -206,55 +235,62 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
   };
 
   // Layer 2: metric specs. Every active candidate line is checked; captures and
-  // declared setup inputs are remembered for the remainder check.
+  // declared setup inputs are remembered for the remainder check. A chapter's
+  // performance record may live in its page-level leaves-out notes (NOTES);
+  // those lines are scanned alongside the step deep dives.
   for (const spec of SPECS) {
     for (const base of spec.files) {
       for (const ext of ['en', 'zh']) {
         const file = `${base}.${ext}.md`;
         let text;
         try { text = readFileSync(join(deepDir, file), 'utf8'); } catch { failures.push(`${file}: missing`); continue; }
-        const lines = text.split('\n');
+        const chunks = [{ name: file, lines: text.split('\n') }];
+        const extra = notesLines(base, ext);
+        if (extra) chunks.push({ name: `${base}.${ext}#notes`, lines: extra, lineNos: extra.lineNos });
         const coveredHere = covered.get(base) || new Set();
         let active = 0;
-        lines.forEach((line, i) => {
-          if (!line.includes(spec.pr)) return;
-          const activeHere = comparisonTokens(line).length > 0 || spec.steps.some((s) => new RegExp(pickRe(s.re, ext).source, 'g').test(line));
-          if (!activeHere) return;
-          active++;
-          const st = stateFor(file, i);
-          for (const su of spec.setup || []) {
-            const g = new RegExp(su.re.source, su.re.flags.includes('g') ? su.re.flags : `${su.re.flags}g`);
-            const want = su.values.map((x) => Math.round(num(String(x)) * 1e6));
-            for (const m of line.matchAll(g)) {
-              const caps = m.slice(1).filter((x) => x !== undefined).map((x) => Math.round(num(x) * 1e6));
-              if (caps.length && caps.every((v) => want.includes(v))) st.setupSpans.push({ start: m.index, end: m.index + m[0].length });
+        for (const chunk of chunks) {
+          chunk.lines.forEach((line, i) => {
+            const lineNo = (chunk.lineNos ? chunk.lineNos[i] : i) + 1;
+            if (!line.includes(spec.pr)) return;
+            const activeHere = comparisonTokens(line).length > 0 || spec.steps.some((s) => new RegExp(pickRe(s.re, ext).source, 'g').test(line));
+            if (!activeHere) return;
+            active++;
+            const st = stateFor(chunk.name, i);
+            for (const su of spec.setup || []) {
+              const g = new RegExp(su.re.source, su.re.flags.includes('g') ? su.re.flags : `${su.re.flags}g`);
+              const want = su.values.map((x) => Math.round(num(String(x)) * 1e6));
+              for (const m of line.matchAll(g)) {
+                const caps = m.slice(1).filter((x) => x !== undefined).map((x) => Math.round(num(x) * 1e6));
+                if (caps.length && caps.every((v) => want.includes(v))) st.setupSpans.push({ start: m.index, end: m.index + m[0].length });
+              }
             }
-          }
-          spec.steps.forEach((s) => {
-            metricChecks++;
-            const re = pickRe(s.re, ext);
-            const m = line.match(new RegExp(re.source, re.flags.replace('g', '')));
-            if (!m) { failures.push(`${file}:${i + 1} ${spec.pr}: missing metric ${s.names[0]}`); return; }
-            const wantPr = Number(spec.pr.slice(1));
-            const owner = [...line.matchAll(/#(\d{3,4})\b/g)]
-              .map((x) => ({ pr: Number(x[1]), at: x.index }))
-              .filter((x) => coveredHere.has(x.pr))
-              .reverse()
-              .find((x) => x.at <= m.index);
-            if (!owner || owner.pr !== wantPr) { failures.push(`${file}:${i + 1} ${spec.pr}: metric owner is ${owner ? `#${owner.pr}` : 'none'}, not #${wantPr}`); return; }
-            const spanValues = new Set();
-            s.names.forEach((n, j) => {
-              const full = `VOXT_PERF_${n}`;
-              if (!values.has(full)) { failures.push(`${file}:${i + 1} ${spec.pr}: unknown constant ${full}`); return; }
-              used.add(full);
-              const v = Math.round(num(m[j + 1]) * 1e6);
-              st.captured.add(v);
-              spanValues.add(v);
-              if (!eq(num(m[j + 1]), values.get(full))) failures.push(`${file}:${i + 1} ${spec.pr}: ${n} prints ${m[j + 1]} but constant is ${values.get(full)}`);
+            spec.steps.forEach((s) => {
+              metricChecks++;
+              const re = pickRe(s.re, ext);
+              const m = line.match(new RegExp(re.source, re.flags.replace('g', '')));
+              if (!m) { failures.push(`${chunk.name}:${lineNo} ${spec.pr}: missing metric ${s.names[0]}`); return; }
+              const wantPr = Number(spec.pr.slice(1));
+              const owner = [...line.matchAll(/#(\d{3,4})\b/g)]
+                .map((x) => ({ pr: Number(x[1]), at: x.index }))
+                .filter((x) => coveredHere.has(x.pr))
+                .reverse()
+                .find((x) => x.at <= m.index);
+              if (!owner || owner.pr !== wantPr) { failures.push(`${chunk.name}:${lineNo} ${spec.pr}: metric owner is ${owner ? `#${owner.pr}` : 'none'}, not #${wantPr}`); return; }
+              const spanValues = new Set();
+              s.names.forEach((n, j) => {
+                const full = `VOXT_PERF_${n}`;
+                if (!values.has(full)) { failures.push(`${chunk.name}:${lineNo} ${spec.pr}: unknown constant ${full}`); return; }
+                used.add(full);
+                const v = Math.round(num(m[j + 1]) * 1e6);
+                st.captured.add(v);
+                spanValues.add(v);
+                if (!eq(num(m[j + 1]), values.get(full))) failures.push(`${chunk.name}:${lineNo} ${spec.pr}: ${n} prints ${m[j + 1]} but constant is ${values.get(full)}`);
+              });
+              st.spans.push({ start: m.index, end: m.index + m[0].length, values: spanValues });
             });
-            st.spans.push({ start: m.index, end: m.index + m[0].length, values: spanValues });
           });
-        });
+        }
         if (!active) failures.push(`${file} ${spec.pr}: no line carries this metric`);
       }
     }
@@ -264,11 +300,23 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
   // its line; its value must be a constant under that PR. On a covered line any
   // unit-suffixed number must be a captured SPEC result or a declared setup
   // input; on an unlisted line any comparison token or unit number fails.
+  const sources = [];
   for (const file of files) {
     const base = file.replace(/\.(en|zh)\.md$/, '');
+    const ext = file.endsWith('.en.md') ? 'en' : 'zh';
+    sources.push({ base, ext, name: file, lines: readFileSync(join(deepDir, file), 'utf8').split('\n') });
+  }
+  for (const base of Object.keys(NOTES)) {
+    for (const ext of ['en', 'zh']) {
+      const lines = notesLines(base, ext);
+      if (lines) sources.push({ base, ext, name: `${base}.${ext}#notes`, lines, lineNos: lines.lineNos });
+    }
+  }
+  for (const source of sources) {
+    const { base, name, lines } = source;
     const coveredHere = covered.get(base) || new Set();
-    const lines = readFileSync(join(deepDir, file), 'utf8').split('\n');
     lines.forEach((line, i) => {
+      const lineNo = (source.lineNos ? source.lineNos[i] : i) + 1;
       if (!line.includes('PR #')) return;
       const prs = [...line.matchAll(/#(\d{3,4})\b/g)].map((m) => ({ pr: Number(m[1]), at: m.index }));
       const toks = comparisonTokens(line);
@@ -278,29 +326,29 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
       if (!isCovered) {
         if (toks.length || units.length) {
           const shown = toks[0]?.tok || units[0]?.tok || '';
-          failures.push(`${file}:${i + 1} unlisted PR line (${prs.map((p) => `#${p.pr}`).join(',') || 'no PR'}) result ${shown} has no SPEC`);
+          failures.push(`${name}:${lineNo} unlisted PR line (${prs.map((p) => `#${p.pr}`).join(',') || 'no PR'}) result ${shown} has no SPEC`);
         }
         return;
       }
-      const st = state.get(`${file}:${i}`);
+      const st = state.get(`${name}:${i}`);
       const spans = st ? st.spans : [];
       const setupSpans = st ? st.setupSpans : [];
       for (const { tok, at } of toks) {
         const v = Math.round(num(tok) * 1e6);
         const span = spans.find((sp) => at >= sp.start && at < sp.end);
         if (span) {
-          if (!span.values.has(v)) failures.push(`${file}:${i + 1} comparison ${tok} is inside a metric span but not one of its constants`);
+          if (!span.values.has(v)) failures.push(`${name}:${lineNo} comparison ${tok} is inside a metric span but not one of its constants`);
           continue;
         }
         if (setupSpans.some((sp) => at >= sp.start && at < sp.end)) continue;
-        failures.push(`${file}:${i + 1} comparison ${tok} is outside any metric or setup span`);
+        failures.push(`${name}:${lineNo} comparison ${tok} is outside any metric or setup span`);
       }
       const capturedSpans = spans;
       for (const { tok, at } of units) {
         const v = Math.round(num(tok) * 1e6);
         const inCaptured = capturedSpans.some((sp) => at >= sp.start && at < sp.end && sp.values.has(v));
         const inSetup = setupSpans.some((sp) => at >= sp.start && at < sp.end);
-        if (!inCaptured && !inSetup) failures.push(`${file}:${i + 1} result ${tok} has no VOXT_PERF_* constant or SPEC`);
+        if (!inCaptured && !inSetup) failures.push(`${name}:${lineNo} result ${tok} has no VOXT_PERF_* constant or SPEC`);
       }
     });
   }
@@ -324,6 +372,7 @@ if (process.argv.includes('--self-test')) {
     const p = join(dir, file);
     writeFileSync(p, fn(readFileSync(p, 'utf8')));
   };
+  const ledger = (base, pr, needle, ext = 'en') => (notesLines(base, ext) || []).find((l) => l.includes(pr) && l.includes(needle));
   const cases = [
     ['unlisted PR line', () => {
       const dir = mk();
@@ -357,47 +406,27 @@ if (process.argv.includes('--self-test')) {
     }],
     ['unlisted PR reusing values on a covered line', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' [PR #9999](https://example/9999) reused latency 194 → 279 ms';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' [PR #9999](https://example/9999) reused latency 194 → 279 ms\n');
       return { dir, expect: '194' };
     }],
     ['reversed #3580/#3604 direction', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s.replace('had #3604 another 3.5/2.1/4.7% faster than #3580', 'had #3580 another 3.5/2.1/4.7% faster than #3604'));
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#3580', 'Ming3').replace('had #3604 another 3.5/2.1/4.7% faster than #3580', 'had #3580 another 3.5/2.1/4.7% faster than #3604') + '\n');
       return { dir, expect: '3604_TOTAL_GAIN_PERCENT' };
     }],
     ['unregistered p99 on a covered line', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' unregistered p99 999 ms';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' unregistered p99 999 ms\n');
       return { dir, expect: '999' };
     }],
     ['extra p99 reusing a setup number', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' unregistered p99 24 ms';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' unregistered p99 24 ms\n');
       return { dir, expect: 'result 24' };
     }],
     ['extra p99 reusing a captured number', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' unregistered p99 111 ms';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' unregistered p99 111 ms\n');
       return { dir, expect: 'result 111' };
     }],
     ['unlisted PR with plain bytes', () => {
@@ -417,43 +446,22 @@ if (process.argv.includes('--self-test')) {
     }],
     ['extra p99 reusing a generic ms setup pattern', () => {
       const dir = mk();
-      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#4728') && l.includes('B/op'));
-        lines[i] += ' unregistered p99 999 ms';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-compose-and-cleanup.en.md', (s) => s + '\n' + ledger('voxt-compose-and-cleanup', '#4728', 'B/op') + ' unregistered p99 999 ms\n');
       return { dir, expect: 'result 999' };
     }],
     ['extra memory result reusing a generic GB setup pattern', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' unregistered memory result 999 GB';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' unregistered memory result 999 GB\n');
       return { dir, expect: 'result 999' };
     }],
     ['written comparison borrowing same-PR values', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' unregistered activations improved from 111 to 145';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' unregistered activations improved from 111 to 145\n');
       return { dir, expect: 'comparison 111' };
     }],
     ['metric line led by an unlisted PR', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] = lines[i].replace('[PR #2549](https://github.com/sgl-project/sglang-omni/pull/2549)', '[PR #9999](https://example/9999)')
-          + ' [PR #2549](https://github.com/sgl-project/sglang-omni/pull/2549)';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short').replace('[PR #2549](https://github.com/sgl-project/sglang-omni/pull/2549)', '[PR #9999](https://example/9999)') + ' [PR #2549](https://github.com/sgl-project/sglang-omni/pull/2549)\n');
       return { dir, expect: 'metric owner is none' };
     }],
     ['unlisted PR with a standalone slash count', () => {
@@ -463,38 +471,22 @@ if (process.argv.includes('--self-test')) {
     }],
     ['covered line with a standalone slash count', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] += ' unregistered regression 65/70 activations passed';
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short') + ' unregistered regression 65/70 activations passed\n');
       return { dir, expect: 'comparison 65' };
     }],
     ['duplicate PR line with a wrong value', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const line = s.split('\n').find((l) => l.includes('#2549') && l.includes('Final short'));
-        return s + '\n' + line.replace('111/145', '111/999') + '\n';
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short').replace('111/145', '111/999') + '\n');
       return { dir, expect: '999' };
     }],
     ['wrong value that exists under another PR', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const line = s.split('\n').find((l) => l.includes('#2549') && l.includes('Final short'));
-        return s + '\n' + line.replace('111/145', '111/150') + '\n';  // 150 is VOXT_PERF_4618_TOTAL_CLIPS
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short').replace('111/145', '111/150') + '\n');  // 150 is VOXT_PERF_4618_TOTAL_CLIPS
       return { dir, expect: '2549_FINAL_P95_AFTER_MS' };
     }],
     ['swapped metric labels', () => {
       const dir = mk();
-      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => {
-        const lines = s.split('\n');
-        const i = lines.findIndex((l) => l.includes('#2549') && l.includes('Final short'));
-        lines[i] = lines[i].replace('Final short', 'TMP').replace('first-preview', 'Final short').replace('TMP', 'first-preview');
-        return lines.join('\n');
-      });
+      mutate(dir, 'voxt-speech-recognition-routes.en.md', (s) => s + '\n' + ledger('voxt-speech-recognition-routes', '#2549', 'Final short').replace('Final short', 'TMP').replace('first-preview', 'Final short').replace('TMP', 'first-preview') + '\n');
       return { dir, expect: '2549_FINAL_P50_BEFORE_MS' };
     }],
     ['uncovered constant', () => {

@@ -27,3 +27,75 @@ Source revision: `sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be`. The dee
 源码版本：`sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be`。精确文件和行号见深入讲解。
 
 </details>
+
+<details class="i18n-en">
+<summary>What this chapter leaves out, and why</summary>
+
+The public performance record for long dictation is chapter-level evidence, not the one picture in Step 5: it spans several PRs and the whole stop-to-text chain. After the stop, the session waits for ASR Final, then cleanup, then delivery, in series. Cleanup once waited for the whole dictation, so a long recording piled all of it after the stop. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. The gains along the chain are not additive, and none of it comes from the pinned code baseline. The stage draws splitting and joining; the entries below record what the measurements showed and what they left open.
+
+**Performance record**
+
+- [PR #4295](https://github.com/sgl-project/sglang-omni/pull/4295) (closed; integrated through [PR #4324](https://github.com/sgl-project/sglang-omni/pull/4324)): long dictations are cleaned up while recording continues. Apple M5 Max, Qwen3-ASR 0.6B 4bit, a scripted fake LLM answering in 3 s, a 4 min 13 s English input: 19 cleanups before the stop and 1 after, with the result bar showing Clean-up 4.0 s. The comments disagree about the real-app measurement head, so it cannot be bound without dispute; this proves early scheduling only, not a remote-provider gain. The behaviour shipped with release 2.1.2 ([PR #4338](https://github.com/sgl-project/sglang-omni/pull/4338)).
+
+**Stop to text**
+
+- Baseline [PR #2214](https://github.com/sgl-project/sglang-omni/pull/2214): the first desktop path with local streaming ASR and LLM cleanup. Public smoke on Apple M4/16 GB, Qwen3-ASR 0.6B 4bit plus a separate local MLX-LM `default_model`: one synthetic voice reached its first non-empty live hypothesis in 2.573 s; a separate API smoke measured batch ASR including startup at 12.531 s and English cleanup at 1.386 s. The measurement head is not recorded and the values are single shots, evidence level C.
+- [PR #3720](https://github.com/sgl-project/sglang-omni/pull/3720) (merged `a8625fffd20e` / `ad39fc4f8408`): removes the first-token deadline; the answer card grows as the answer arrives and can be dragged.
+- [PR #3822](https://github.com/sgl-project/sglang-omni/pull/3822) (closed, not merged): a Raw fallback for a slow language model. Kept as an unlanded branch, not a current path.
+- The dictionary half of this wait — a large dictionary no longer holds up cleanup for alias replacement ([PR #3795](https://github.com/sgl-project/sglang-omni/pull/3795), landed through [PR #3826](https://github.com/sgl-project/sglang-omni/pull/3826)) — is covered with its numbers in Chapter 8's deep dive.
+- [PR #4728](https://github.com/sgl-project/sglang-omni/pull/4728) (open, review required): the HTTP Final request is built without copying the PCM. M5 Pro, Go 1.27.4, `BenchmarkFinalMultipart`, 250 ms, 3 runs median: 60 s PCM 3,861,533 → 9,881 B/op, 120 s PCM 7,695,096 → 9,877 B/op; 52 s and 156 s inputs transcribe byte-identically on the same Qwen3-ASR 0.6B 4-bit runtime. Neither the measurement head nor the baseline SHA of the before numbers is given, so the allocations cannot be bound to a specific commit. The evidence covers request-construction allocations and text equality only: not full-app peak RSS, GUI end-to-end, upload time or Stop-to-text.
+- [PR #4727](https://github.com/sgl-project/sglang-omni/pull/4727) (open, review required): one shared PCM WAV decode. Measurement head `cd6a3afb5bc7`, baseline `0f70d9c7c41c`; Apple M5 arm64, macOS 26.5, Python 3.12.16, NumPy 2.2.6, single thread, matching rates; 666 distinct reference paths, 10 alternating AB/BA runs, median of the 10 cohort means: 24 kHz 45.60 → 32.91 µs/clip, offline conversion to 16 kHz 31.30 → 22.57 µs/clip, 60 s concatenated clips 369.54 → 264.44 µs/clip; peak traced bytes 9,600,706 → 3,874,819; waveforms and fingerprints bit-identical. These numbers cover only the `load_audio` CPU microbenchmark — not serving throughput, WER, GPU, full-app latency or RSS — and the float32 branch still copies explicitly.
+- Still open: same-head verification of #4727 and #4728, a real-app run and human review. Both PRs remain open, so none of these numbers is a shipped result.
+
+**Cleanup while speaking**
+
+- The chain starts from the #4295 entry above. [PR #4324](https://github.com/sgl-project/sglang-omni/pull/4324) (merged `779ca5d740af` / `822266d2a19d`) then reworked the early-cleanup backlog and the tail drain.
+- [PR #4551](https://github.com/sgl-project/sglang-omni/pull/4551) (merged `4e79a66a4ed8` / `34961b7df8fb`): ASR finalization no longer blocks on an Early Cleanup result it cannot use.
+- [PR #4552](https://github.com/sgl-project/sglang-omni/pull/4552) (merged `5fe39451a4ec` / `2659ce5b5f9d`): an opt-in stop-relative soft deadline bounds the wait; numbers with a real provider are still open.
+- [PR #4592](https://github.com/sgl-project/sglang-omni/pull/4592) (merged `76822d084505` / `52aab78e85f1`): Transcribe is cleaned up while the user speaks; real-model numbers after the change are still open.
+- [PR #4612](https://github.com/sgl-project/sglang-omni/pull/4612) (merged `9675a7963a34` / `31808c318bb7`): speculative cleanup streams show an early cleaned presentation. Candidate `4f675f06eab5`, baseline `09dc7839e93c`; fake ASR and LLM with a fake clock, 6 scenarios 10 times each, metric Stop → first cleaned presentation in the session snapshot: 1000 → 300, 1000 → 400, 400 → 300 ms. Not wall-clock, not a real provider, not the UI and not Stop-to-paste; the final head was not re-measured.
+- [PR #4618](https://github.com/sgl-project/sglang-omni/pull/4618) (merged `f1a4ab43bef4` / `65d2b58193e2`): a whole-dictation HeadStart asks the language model while the user speaks. Candidate `2fabbaa86add`, earlier than the final head: M4 Air, 150 AASR-Bench clips × 4 = 600 sessions, 8 concurrent, replayed ASR plus the real Claude Haiku 5.5 with thinking off: Stop-to-insert p50/p90 1199/2425 → 804/1543 ms, paired median −395 ms, 95% interval [−515, −288], 94/150 faster. Not the full real app; the final head was not re-measured.
+- [PR #4643](https://github.com/sgl-project/sglang-omni/pull/4643) (open, off by default): clean-up-while-you-speak can run with a language model on this Mac. Measurement head `1468412f5530`: M1 Pro/16 GB, Qwen3-ASR 0.6B 4bit Faster plus llama.cpp Qwen3-4B Q4_0, 5 replayed Chinese clips of 7–39 s, two batches of 30 sessions per arm: Stop → text median 1.69 → 0.94 s, P90 4.04 → 3.14 s; the shared-resource cost is measured alongside — ASR Final median 0.44 → 0.48 s, first preview 0.45 → 0.51 s.
+- [PR #4655](https://github.com/sgl-project/sglang-omni/pull/4655) (merged `ae0ab9500644` / `6f68205867bb`): HeadStart candidates survive the ASR Final handoff. Still open: the late-candidate rate, the reuse rate, the extra request cost and Stop-to-text/insert.
+- [PR #4709](https://github.com/sgl-project/sglang-omni/pull/4709) (merged `9e0504c830f6` / `84ba2fa96f15`, approved; 25 SUCCESS / 19 SKIPPED / 2 FAILURE, the two early mac-ci-gate failures kept on record): when at least two Early Cleanup jobs are unpublished, it stops waiting on the finalized worker's join. Real backlog, cancellation and stop-to-TTLC workloads are unmeasured; merged is not performance acceptance.
+- [PR #4063](https://github.com/sgl-project/sglang-omni/pull/4063) (merged `b6517f081313` / `c49c4328241c`): Transcribe and Translate answers stream into the card as they arrive.
+- Fallback: [PR #4722](https://github.com/sgl-project/sglang-omni/pull/4722) (open, review required; current head `9f5c7edc72c8`) cleans the whole dictation in smaller pieces after the live cleanup fails. A = main `84ba2fa96f`, B = main plus the change, both arms Remote and concurrent with max in flight 4; the same 95 s Chinese dictation with the first live cleanup failure injected, an idle M1 8 GB MacBook Air, ABABAB, 3 pairs, median, stop-button reference: Stop → first cleaned text 11.41 → 1.90 s, Stop → cleanup done 27.13 → 15.84 s, requests 5 → 12; full-text similarity 0.980–0.986, evaluation diff 0.91%–2.46%, and the third pair saved only 1.75 s in total. B's exact measurement SHA, provider and model are not given, so this is not a same-head benchmark on the current head.
+- Still open: real-model numbers for #4592, a real provider for #4552, a real backlog for #4709, and same-head and real-app runs for #4722; #4643 remains open and off by default.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章少讲了什么，为什么</summary>
+
+长听写的公开性能记录是整章的证据，不是第 5 步那一张图：它跨多个 PR，覆盖整条停止到出字的链。按下停止后，会话依次等 ASR Final、整理和投递，再串行交付；整理曾经要等整段说完才开始，长录音的整理全部堆到停止之后。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。链上各环节的收益不能累加，它们也都不来自 pinned 代码基线。舞台画分片与合回，下面记录测量看到了什么、还有什么没闭环。
+
+**性能记录**
+
+- [PR #4295](https://github.com/sgl-project/sglang-omni/pull/4295)（已关闭；经 [PR #4324](https://github.com/sgl-project/sglang-omni/pull/4324) 集成）：长听写在录音继续时就开始清理。Apple M5 Max、Qwen3-ASR 0.6B 4bit、脚本假 LLM 每答 3 秒、4 分 13 秒英文输入：停止前清理 19 次、停止后 1 次，结果栏显示 Clean-up 4.0 s。评论对真实 App 测量 head 说法不一，不能无争议绑定；这只证明提前调度，不是 remote provider 收益。该行为随 2.1.2 发布（[PR #4338](https://github.com/sgl-project/sglang-omni/pull/4338)）。
+
+**停止到出字**
+
+- 基线 [PR #2214](https://github.com/sgl-project/sglang-omni/pull/2214)：第一条本地 streaming ASR 加 LLM 整理的桌面路径。公开 smoke 在 Apple M4/16 GB、Qwen3-ASR 0.6B 4bit 加独立本地 MLX-LM `default_model` 上：一次合成语音的首个非空 live hypothesis 为 2.573 s；另一次 API smoke 测得含启动的 batch ASR 12.531 s、英文整理 1.386 s。测量 head 未记录，统计量为单次值，证据等级 C。
+- [PR #3720](https://github.com/sgl-project/sglang-omni/pull/3720)（已合并 `a8625fffd20e` / `ad39fc4f8408`）：去掉首字期限；答案卡随回答变长，可以拖动。
+- [PR #3822](https://github.com/sgl-project/sglang-omni/pull/3822)（已关闭，未合并）：语言模型太慢时的 Raw 回退。作为未落地分支保留，不是当前路径。
+- 这段等待的词典半边——大词典不再为别名替换拖住整理（[PR #3795](https://github.com/sgl-project/sglang-omni/pull/3795)，经 [PR #3826](https://github.com/sgl-project/sglang-omni/pull/3826) 落地）——连同数字见第 8 章深入讲解。
+- [PR #4728](https://github.com/sgl-project/sglang-omni/pull/4728)（仍 OPEN、REVIEW_REQUIRED）：构造 HTTP Final 请求时不再复制 PCM。M5 Pro、Go 1.27.4、`BenchmarkFinalMultipart`、250 ms、3 次取中位：60 秒 PCM 3,861,533 → 9,881 B/op，120 秒 PCM 7,695,096 → 9,877 B/op；52 秒和 156 秒输入在同一 Qwen3-ASR 0.6B 4-bit runtime 上转写逐字节一致。测量 head 和 Before 的 baseline SHA 均未给，这些 allocation 数字不能绑定到具体 commit；证据只覆盖请求构造的 allocation 和文本一致性，不覆盖完整 App 峰值 RSS、GUI 端到端、上传耗时或 Stop-to-text。
+- [PR #4727](https://github.com/sgl-project/sglang-omni/pull/4727)（仍 OPEN、REVIEW_REQUIRED）：共享一次 PCM WAV 解码。测量 head `cd6a3afb5bc7`、baseline `0f70d9c7c41c`；Apple M5 arm64、macOS 26.5、Python 3.12.16、NumPy 2.2.6，单线程、采样率一致；666 个不同 reference path、10 次交替 AB/BA、取 10 个 cohort 均值的中位：24 kHz 45.60 → 32.91 µs/clip，离线转 16 kHz 31.30 → 22.57 µs/clip，60 秒拼接 clip 369.54 → 264.44 µs/clip；peak traced bytes 9,600,706 → 3,874,819；waveform 与 fingerprint 逐位一致。这些数字只覆盖 `load_audio` 的 CPU 微基准，不证明 serving 吞吐、WER、GPU、完整 App 延迟或 RSS；float32 分支仍显式复制。
+- 未闭环：#4727／#4728 的 same-head 验证、真实 App 与人工 review。两个 PR 仍 OPEN，以上数字都不是已发布结果。
+
+**边说边整理**
+
+- 这条链从上面 #4295 一条开始。[PR #4324](https://github.com/sgl-project/sglang-omni/pull/4324)（已合并 `779ca5d740af` / `822266d2a19d`）随后重做 early cleanup 的 backlog 与尾部排空。
+- [PR #4551](https://github.com/sgl-project/sglang-omni/pull/4551)（已合并 `4e79a66a4ed8` / `34961b7df8fb`）：ASR Final 不再等一个用不上的 Early Cleanup 结果。
+- [PR #4552](https://github.com/sgl-project/sglang-omni/pull/4552)（已合并 `5fe39451a4ec` / `2659ce5b5f9d`）：可选的相对停止软期限给等待加了上界；真实 provider 的数字仍未闭环。
+- [PR #4592](https://github.com/sgl-project/sglang-omni/pull/4592)（已合并 `76822d084505` / `52aab78e85f1`）：用户还在说话时就开始整理 Transcribe；改后真实模型的数字仍未闭环。
+- [PR #4612](https://github.com/sgl-project/sglang-omni/pull/4612)（已合并 `9675a7963a34` / `31808c318bb7`）：speculative cleanup streams 提前展示清理结果。candidate `4f675f06eab5`、baseline `09dc7839e93c`；假 ASR／LLM 加假时钟，6 个场景各 10 次，指标为 Stop→session snapshot 首个 cleaned presentation：1000→300、1000→400、400→300 ms。不是 wall-clock、不是真实 provider、不是 UI，也不是 Stop-to-paste；最终 head 未重测。
+- [PR #4618](https://github.com/sgl-project/sglang-omni/pull/4618)（已合并 `f1a4ab43bef4` / `65d2b58193e2`）：整段 HeadStart 在用户说话时就问语言模型。candidate `2fabbaa86add`，早于最终 head：M4 Air、150 条 AASR-Bench clip × 4 = 600 个 session、8 并发、回放 ASR 加真实 Claude Haiku 5.5（thinking off）：Stop-to-insert p50/p90 1199/2425→804/1543 ms，配对中位 −395 ms，95% 区间 [−515, −288]，94/150 更快。不是完整真实 App；最终 head 未重测。
+- [PR #4643](https://github.com/sgl-project/sglang-omni/pull/4643)（仍 OPEN、默认关闭）：「边说边整理」可以用本机语言模型跑。测量 head `1468412f5530`：M1 Pro/16 GB、Qwen3-ASR 0.6B 4bit Faster 加 llama.cpp Qwen3-4B Q4_0、5 段 7–39 秒中文回放、两批各 30 sessions/arm：Stop→text 中位 1.69→0.94 s、P90 4.04→3.14 s；共享资源成本同画——ASR Final 中位 0.44→0.48 s、first preview 0.45→0.51 s。
+- [PR #4655](https://github.com/sgl-project/sglang-omni/pull/4655)（已合并 `ae0ab9500644` / `6f68205867bb`）：HeadStart candidate 在 ASR Final 交接后保留。仍未闭环：late candidate 出现率、复用率、额外请求成本和 Stop-to-text/insert。
+- [PR #4709](https://github.com/sgl-project/sglang-omni/pull/4709)（已合并 `9e0504c830f6` / `84ba2fa96f15`，APPROVED；25 SUCCESS / 19 SKIPPED / 2 FAILURE，两个早期 mac-ci-gate FAILURE 保留在案）：至少两个 Early Cleanup job 未发布时，不再等 finalized worker 的 join。真实 backlog、cancellation 和 stop-to-TTLC workload 未测；合入不等于性能验收。
+- [PR #4063](https://github.com/sgl-project/sglang-omni/pull/4063)（已合并 `b6517f081313` / `c49c4328241c`）：Transcribe 和 Translate 的回答边到边流进答案卡。
+- 失败回退：[PR #4722](https://github.com/sgl-project/sglang-omni/pull/4722)（仍 OPEN、REVIEW_REQUIRED；当前 head `9f5c7edc72c8`）在 live 整理失败后把整段听写切成小块重清。A＝main `84ba2fa96f`，B＝main 加本改动，两臂均 Remote、concurrent、max in flight 4；同一 95 秒中文听写、注入首次 live cleanup 失败、idle M1 8 GB MacBook Air、ABABAB、3 pairs 取中位、stop-button 参考：Stop→首段清理文字 11.41→1.90 s、Stop→清理完成 27.13→15.84 s、requests 5→12；全文相似度 0.980–0.986、评测差 0.91%–2.46%，第三 pair 总时间只省 1.75 s。B 的精确测量 SHA、provider 和模型名未给，不能写成当前 head 的 same-head benchmark。
+- 未闭环：#4592 改后真实模型、#4552 真实 provider、#4709 真实 backlog、#4722 的 same-head 与真实 App；#4643 仍 OPEN 且默认关闭。
+
+</details>
