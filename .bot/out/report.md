@@ -1,3 +1,11 @@
+## 2026-11-29 20:08 PST · lane k1 · Omni-02 第 10 章 Step 1 桌面字号
+
+- **先测与修复**：开始 HEAD 为 `61efe17`。全章基线八步英文均低于 10 px，中文 Steps 2／3／5／8 低于 10 px；Step 4 首次采集遇到 Node 26 unsettled-await，单独重采成功。Step 1 英文最低 **9.479 CSS px**，失败对象是 `loops`。为该步新增桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **12.323**、中文 **13.198**，中文 390 px 保持 **11.760**。
+- **门与矩阵**：build **73 页**、Step 1 readability、中文三宽度字号门、Omni 10 deep-check、zh-check、`git diff --check` 全过；transcript 零 diff，**2,032 词**，SHA-256 `f77f36b8f5a9d150eb8fd2f58cc107e95d0a398e67d918620cc7db35b61ddbe3`。英中桌面、中文 390 px × direct／前章入口共 **6 组合、48 相位、0 failures**，前章入口实际点击第 9 章末步的下一章链接。
+- **证据边界**：代表图 `.bot/out/omni02-ch10-s1-en-desktop-direct/s1-p7.png`，英文 OCR 读出 25+10=35、三种机制和完整 caption。当前模型不支持图像输入，不声称视觉通过；内容分不变，Step 1 只记作者修复完成，待协调复审。继续 Step 2。
+
+---
+
 ## 2026-11-29 19:57 PST · lane k1 · Omni-02 第 9 章 Step 7 与全章桌面字号收尾
 
 - **修复**：开始 HEAD 为 `219c829`，Step 6 已推 origin。Step 7 英文最低 **8.328 CSS px**，失败对象是 `loops`。把该步纳入既有桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **10.826**、中文 **12.134**，中文 390 px 保持 **11.760**。

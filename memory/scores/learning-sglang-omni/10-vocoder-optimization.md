@@ -24,3 +24,7 @@
 - 深入讲解浏览器检查另发现长源码路径和一行长 KaTeX 元组溢出。用已声明的路径缩写和独立公式行修复，16 个双语视图最终均无横向溢出。
 - 2026-11-26 返修复审：第 5 步符号表改为 pinned `GraphKey.decode`；第 7 步图卡和双语元组补 `pending_tail` 声音尾巴。独立 reviewer 对两项均判 PASS，原 #10 恢复 2/2，内容洞均为 0；未评 R6、原 #4/#5 或视觉总分。
 - 最终 `build`、本章 `transcript`、全章 `readability`、中英三种宽度 `mobile`、中文逐步字号、`deep-check 10`、`zh-check`、16 个深入讲解渲染视图和 `git diff --check` 均通过。只运行目标章检查，没有运行全站回归、真实模型、GPU benchmark 或音频质量评测。
+
+## Omni-02 桌面字号返工（2026-11-29）
+
+- 全章基线八步英文均低于 10 px，中文 Steps 2／3／5／8 低于 10 px。Step 1 英文最低 **9.479 CSS px**，失败对象是 `loops`。该步新增桌面 13px 小字规则后，英文／中文最低为 **12.323／13.198 CSS px**，中文 390 px 为 **11.760 CSS px**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；英中桌面、中文 390 px × direct／前章入口共 **6 组合、48 相位、0 failures**。内容分与洞数不变，修复待协调复审。
