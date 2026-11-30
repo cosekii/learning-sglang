@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [4, 4, 4, 4, 4, 4, 5];
+  const PHASE_COUNTS = [5, 4, 4, 4, 4, 4, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -123,18 +123,18 @@
         {#if !phone}
           {#each requests as request, i}
             {@const x = 30 + i * 230}
-            <g opacity={phase >= i ? 1 : 0} style={fade}>
+            <g>
               <rect x={x} y="82" width="200" height="91" rx="11" fill="var(--bg)" stroke="var(--line)" />
               <text x={x + 15} y="108" class="small strong">{request.id} · {t(`prompt: ${request.prompt}`, `prompt：${request.promptZh}`)}</text>
               <text x={x + 15} y="136" class="code">voice.wav</text>
               <text x={x + 15} y="158" class="small">{t('same reference voice', '同一段参考音频')}</text>
-              <line x1={x + 100} y1="174" x2={x + 100} y2="197" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
-              <rect x={x} y="204" width="200" height="63" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <line x1={x + 100} y1="174" x2={x + 100} y2="197" stroke={phase > i ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#opt-arrow)" />
+              <rect x={x} y="204" width="200" height="63" rx="9" fill={phase > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i ? 'var(--accent)' : 'var(--line)'} style={fade} />
               <text x={x + 100} y="230" text-anchor="middle" class="small strong">encoder</text>
-              <text x={x + 100} y="253" text-anchor="middle" class="result">≈ {OPT_REFERENCE_ENCODE_MS} ms</text>
+              <text x={x + 100} y="253" text-anchor="middle" class="result">{phase > i ? t(`codes ${request.id} · ≈${OPT_REFERENCE_ENCODE_MS} ms`, `codes ${request.id} · 约${OPT_REFERENCE_ENCODE_MS} ms`) : t('waiting', '等待编码')}</text>
             </g>
           {/each}
-          <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+          <g opacity={phase >= 4 ? 1 : 0} style={fade}>
             <text x="360" y="309" text-anchor="middle" class="result">{OPT_REFERENCE_REQUEST_COUNT} × ≈{OPT_REFERENCE_ENCODE_MS} ms = ≈{OPT_REFERENCE_TOTAL_MS} ms {t('of encoder work', 'encoder 工作')}</text>
             <text x="30" y="340" class="small strong">{t('THIS CHAPTER · FOUR PLACES WHERE WORK CAN WAIT', '本章地图 · 四处可能等待的工作')}</text>
             {#each roadmap as item, i}
@@ -148,16 +148,16 @@
         {:else}
           {#each requests as request, i}
             {@const y = 82 + i * 143}
-            <g opacity={phase >= i ? 1 : 0} style={fade}>
+            <g>
               <rect x="18" y={y} width="264" height="124" rx="11" fill="var(--bg)" stroke="var(--line)" />
               <text x="32" y={y + 25} class="small strong">{request.id} · {t(`prompt: ${request.prompt}`, `prompt：${request.promptZh}`)}</text>
               <text x="32" y={y + 50} class="code">voice.wav</text>
-              <rect x="32" y={y + 65} width="150" height="41" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x="32" y={y + 65} width="150" height="41" rx="7" fill={phase > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i ? 'var(--accent)' : 'var(--line)'} style={fade} />
               <text x="107" y={y + 91} text-anchor="middle" class="small strong">encoder</text>
-              <text x="264" y={y + 91} text-anchor="end" class="result">≈{OPT_REFERENCE_ENCODE_MS} ms</text>
+              <text x="264" y={y + 91} text-anchor="end" class="result">{phase > i ? `codes ${request.id}` : t('waiting', '等待')}</text>
             </g>
           {/each}
-          <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+          <g opacity={phase >= 4 ? 1 : 0} style={fade}>
             <text x="150" y="526" text-anchor="middle" class="result">{OPT_REFERENCE_REQUEST_COUNT} × ≈{OPT_REFERENCE_ENCODE_MS} = ≈{OPT_REFERENCE_TOTAL_MS} ms</text>
             <text x="18" y="564" class="small strong">{t('CHAPTER MAP · FOUR WAITS', '本章地图 · 四处等待')}</text>
             {#each roadmap as item, i}

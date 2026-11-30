@@ -5,7 +5,7 @@
 ### On the stage
 
 - A `reference encoder` turns the example voice into codes that the model can read. The three prompt texts differ, but all three cards name the same `voice.wav`.
-- Each blue encoder bar represents one approximately 250 ms pass. Three passes make approximately 750 ms of encoder work. The prompt texts and their order are constructed for this comparison.
+- Each blue encoder bar represents one approximately 250 ms pass. A finished pass changes its `waiting` label to `codes A`, `codes B` or `codes C`. Three passes make approximately 750 ms of encoder work. The prompt texts and their order are constructed for this comparison.
 - The bottom map names four waiting points in plain language: reusing a finished result, sharing a running encode, overlapping GPU and CPU work, and replaying recorded kernels. Later steps replace these descriptions with the implementation names.
 - Blue marks encoder work. The map uses neutral outlines because it does not claim that any wait has been removed yet.
 

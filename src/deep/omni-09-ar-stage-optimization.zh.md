@@ -5,7 +5,7 @@
 ### 图上是什么
 
 - `reference encoder` 把示例声音变成模型能读取的 codes。三张卡的 prompt 文本不同，但都写着同一个 `voice.wav`。
-- 每条蓝色 encoder 横条表示一次约 250 ms 的编码，三次合计约 750 ms。prompt 文本和到达顺序是为比较构造的。
+- 每条蓝色 encoder 横条表示一次约 250 ms 的编码。每次完成后，框里的 `waiting` 变成 `codes A`、`codes B` 或 `codes C`，三次合计约 750 ms。prompt 文本和到达顺序是为比较构造的。
 - 下方地图先用大白话标出四处等待：复用已完成的结果、共享正在做的编码、让 GPU 和 CPU 同时工作、重放录下的 kernels。后面的步骤再给出实现里的名字。
 - 蓝色表示 encoder 工作。地图只用中性边框，因为本步还没有省掉任何等待。
 
