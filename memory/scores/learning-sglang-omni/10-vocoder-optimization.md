@@ -29,3 +29,4 @@
 
 - 全章基线八步英文均低于 10 px，中文 Steps 2／3／5／8 低于 10 px。Step 1 英文最低 **9.479 CSS px**，失败对象是 `loops`。该步新增桌面 13px 小字规则后，英文／中文最低为 **12.323／13.198 CSS px**，中文 390 px 为 **11.760 CSS px**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；英中桌面、中文 390 px × direct／前章入口共 **6 组合、48 相位、0 failures**。内容分与洞数不变，修复待协调复审。
 - Step 2 英文／中文最低分别为 **8.576／9.186 CSS px**。沿用桌面 13px 小字规则后分别为 **11.149／11.941 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、42 相位、0 failures**。内容分与洞数不变，修复待协调复审。
+- Step 3 英文／中文最低分别为 **8.442／9.042 CSS px**。沿用桌面 13px 小字规则后分别为 **10.975／11.755 CSS px**，中文 390 px 为 **11.760 CSS px**。目标门与 transcript 零 diff 全过；direct／前步入口 **6 组合、36 相位、0 failures**。内容分与洞数不变，修复待协调复审。
