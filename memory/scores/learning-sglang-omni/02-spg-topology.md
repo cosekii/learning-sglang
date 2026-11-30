@@ -74,3 +74,9 @@
 - Step 3 的舞台写明「只讲怎么摆 · TP 代价规则：ML Systems 第 4 章第 1 步」。双语 MDX 与 deep 用该章构造例解释选择标准：4 卡 $8+2=10$ ms，8 卡 $4+7=11$ ms，计算少 4 ms 却通信多 5 ms。数字显式标为图外教学值，不是 Qwen 实测；第 8 章给 A/B 方法，第 13 章第 4–5 步只给 TP1 单卡预算，不给 TP2 每进程显存账。同一请求与独立副本的区别仍由请求卡和 deep 保留，不选 TP 获胜配置。
 - 作者复评 Step 3 为 R1–R5 **10/10**、机制 R6 **2/2（DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。R1：「两个进程用两张 GPU 一起算同一个请求；更多卡可能少算时间，也会多等通信，所以要只改 TP 再量一次，不能只看进程数选配置。」独立 `explore` 单步与整章终审均 **PASS**，剩余洞 0，认为可 queued 等协调复审。
 - 最终 build（73 页）、全章 readability、deep-check、zh-check、英中三宽度 mobile、中文 Step 3 字号门和双次 transcript 全过；transcript **1,217 词**，SHA-256 `01e83201a93762acda210f4e8b116f66f0d366591b9053b8e96d00643f7f18a5`，无重叠或布局告警。整章矩阵为 **18 组合、90 相位 + 9 deep = 99 状态、0 failures**，英中桌面与中文 390 px 各 30 相位，桌面最低 **11.257 CSS px**，中文 390 px 最低 **11.760 CSS px**，SVG 出界、页面与 deep 横溢均为 0。当前模型不支持图像输入，英文 OCR 与 DOM／几何结果作为证据，未声称视觉通过。**Omni-72 三步作者修复完成，待协调固定复审，不自行核销。**
+
+## Omni-72 复审三处补正（2026-11-29）
+
+- Step 1 双语 MDX 与 deep 将泛指的「容量」收窄为 **codec 状态容量**，不再让读者把 `codec_state_slots = 64` 误读成部署请求容量。Step 3 将 `TP cost rule` 改为 `TP cost example`，明确引用的是构造计时例子；桌面脚注恢复「每个 GPU 都算同一个请求，不是各算不同请求」，手机用短句保留同一对比。
+- build（73 页）、全章 readability、deep-check、zh-check、英中三宽度 mobile、中文逐步字号门和双次 transcript 全过；transcript **1,224 词**，SHA-256 `be434a8335c748a188e763cb3795e0299e00dcfab681cc68ad714b7e6f69339f`。Step 1／3 定向复跑合计 **66 相位 + 6 deep、0 failures**；独立 `explore` 对三处补正终审 **PASS**。分数不变，Omni-72 继续 queued，不自行核销。
+- 审计清理改为隔离启动时捕获的唯一 Chrome profile，正常 `browser.close()` 后再按该 profile 兜底终止并删除；最终单步复跑只清理 `cdp-jQxJvU`，不再扫入并行检查创建的 profile。先前确认的残留 `cdp-S9ybWn` 已停止并删除。

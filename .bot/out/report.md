@@ -1,3 +1,13 @@
+## 2026-11-29 16:07 PST · lane k1 · Omni-72 复审三处补正与 Chrome 清理
+
+- **复审范围**：开始 HEAD 为 `fff5348`，工作树干净。只改 Omni 02 Step 1 的容量措辞、Step 3 的 TP 例子与同一请求脚注，以及同步 transcript 和记录；Omni-72 继续 queued，不自行核销。
+- **补正**：双语 MDX 与 deep 把泛称 capacity／容量收窄为 **codec-state capacity／codec 状态容量**，不再把 `codec_state_slots = 64` 读成部署请求容量。Step 3 把 `TP cost rule` 改为 `TP cost example`；桌面恢复「每个 GPU 都算同一个请求，不是各算不同请求」，手机用「同一请求，不是两个请求」保留对比。
+- **门与矩阵**：`npm run build` **73 页**通过；全章 readability、deep-check、指定 4322 的 zh-check、英中三宽度 mobile、中文逐步字号门和 `git diff --check` 全过。transcript 显式传入 4322 base，连续两次均输出 `02-spg-topology: 3 steps` 且内容一致，**1,224 词**，SHA-256 `be434a8335c748a188e763cb3795e0299e00dcfab681cc68ad714b7e6f69339f`。Step 1／3 复跑合计 **66 相位 + 6 deep、0 failures**；独立 `explore` 对三处补正 **PASS**。
+- **Chrome 残留**：确认 `cdp-S9ybWn` 使用本轮审计启动参数后，停止主进程 **9561**，确认无剩余进程并删除 profile。审计脚本改为启动后立即捕获唯一新 profile，正常 `browser.close()` 后只按该 profile 兜底终止和删除，不再扫描并行检查后来创建的 profile；最终单步复跑只清理 `cdp-jQxJvU`。
+- **证据边界与下一步**：当前模型不支持图像输入，英文 OCR、DOM、transcript 与几何结果作为证据，未声称视觉通过。未跑全站回归、真实 SGLang-Omni、模型或 GPU。下一步按复审 direction 做 **Omni-73**，P2 的 Omni-74／75 后移。4322 dev server（pid 63077）暂供本单元检查，最迟在 Omni-73 收尾关闭。
+
+---
+
 ## 2026-11-29 15:54 PST · lane k1 · Omni-72 第 2 章三步选择边界完成
 
 - **单元**：Step 3 开始 HEAD 为 `0ac29db`，前两步已推 origin，工作树干净。本提交完成 Omni-72 的 Step 3，并汇总整章证据；范围为 Omni 02 双语组件、MDX、deep、生成 transcript、评分与进度记录。未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

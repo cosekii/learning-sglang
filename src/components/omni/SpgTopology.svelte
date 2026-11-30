@@ -300,7 +300,7 @@
         t('process 2 forms on GPU 1; no request has entered', '进程 2 在 GPU 1 上形成；请求尚未进入'),
         t('request A enters process 1; both processes compute', '请求 A 进入进程 1，两个进程一起算'),
       ][phase]}</text>
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Layout only · TP cost rule: ML Systems Ch. 4 Step 1', '只讲怎么摆 · TP 代价规则：ML Systems 第 4 章第 1 步')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('One request, not two · TP example: ML Ch. 4 Step 1', '同一请求，不是两个请求 · TP 代价例子：ML 第 4 章第 1 步') : t('Same request on every GPU, not different requests · TP cost example: ML Systems Ch. 4 Step 1', '每个 GPU 都算同一个请求，不是各算不同请求 · TP 代价例子：ML Systems 第 4 章第 1 步')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: Chapter 3 Step 1 answers with requests A, B and C.', '下一章第 1 步用请求 A、B、C 回答。')}</text>
       {/if}
     </svg>
