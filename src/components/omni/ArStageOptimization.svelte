@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 940, 860, 830, 810, 800, 900][step] : [500, 680, 590, 650, 560, 600, 620][step]);
+  const H = $derived(phone ? [790, 940, 860, 830, 810, 800, 900][step] : [500, 510, 590, 650, 560, 600, 620][step]);
   const fade = 'transition: opacity 300ms';
   // Step 2: the service stats line counts misses and hits as each request resolves.
   const cacheStats = $derived(`stats: misses ${phase >= 1 ? 1 : 0} · hits ${phase >= 3 ? 2 : phase >= 2 ? 1 : 0}`);
@@ -176,39 +176,39 @@
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'cache = saved output found by a key' : 'cache = saved output · exact key = every identity field matches', phone ? 'cache = 按 key 找已存结果' : 'cache = 已存结果 · 完整 key = 每个身份字段都匹配')}</text>
         <text x={phone ? 18 : 30} y="79" class="label">{t('blue = GPU encode · orange = cached codes', '蓝 = GPU encode · 橙 = 已存 codes')}</text>
         {#if !phone}
-          <rect x="30" y="102" width="660" height="112" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="45" y="126" class="small strong">{t('K = CACHE IDENTITY · ALL PARTS MUST MATCH', 'K = cache 身份 · 所有部分都必须匹配')}</text>
-          <text x="45" y="151" class="code">model + version + encoder settings + result type</text>
-          <text x="45" y="174" class="code">audio content + encode choices</text>
-          <text x="45" y="198" class="small">{t('choices can change codes · prompt text is not in K', 'choices 会改变 codes · prompt 文本不在 K 里')}</text>
+          <rect x="30" y="80" width="660" height="96" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="45" y="100" class="small strong">{t('K = CACHE IDENTITY · ALL PARTS MUST MATCH', 'K = cache 身份 · 所有部分都必须匹配')}</text>
+          <text x="45" y="124" class="code">model + version + encoder settings + result type</text>
+          <text x="45" y="146" class="code">audio content + encode choices</text>
+          <text x="45" y="168" class="small">{t('choices can change codes · prompt text is not in K', 'choices 会改变 codes · prompt 文本不在 K 里')}</text>
           {#each requests as request, i}
-            {@const y = 229 + i * 61}
+            {@const y = 180 + i * 40}
             <g opacity={phase > i ? 1 : 0} style={fade}>
-              <text x="30" y={y + 25} class="small strong">{request.id}</text>
-              <rect x="62" y={y} width="48" height="35" rx="7" fill="var(--bg)" stroke="var(--line)" />
-              <text x="86" y={y + 23} text-anchor="middle" class="code">K</text>
-              <text x="126" y={y + 24} class="small strong">{i === 0 ? 'miss' : 'hit'}</text>
-              <line x1="174" y1={y + 18} x2="207" y2={y + 18} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
-              <rect x="215" y={y - 4} width="190" height="44" rx="8" fill={i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
-              <text x="310" y={y + 23} text-anchor="middle" class="small strong">{i === 0 ? t(`encode ≈${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ≈${OPT_REFERENCE_ENCODE_MS} ms`) : t('load a copy', '读取副本')}</text>
-              <text x="430" y={y + 23} class="small">{i === 0 ? t('→ store codes in cache', '→ codes 存入 cache') : t('→ same codes, no GPU encode', '→ 相同 codes，不做 GPU encode')}</text>
+              <text x="30" y={y + 22} class="small strong">{request.id}</text>
+              <rect x="62" y={y} width="48" height="30" rx="7" fill="var(--bg)" stroke="var(--line)" />
+              <text x="86" y={y + 21} text-anchor="middle" class="code">K</text>
+              <text x="126" y={y + 22} class="small strong">{i === 0 ? 'miss' : 'hit'}</text>
+              <line x1="174" y1={y + 15} x2="207" y2={y + 15} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
+              <rect x="215" y={y - 2} width="190" height="34" rx="8" fill={i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+              <text x="310" y={y + 20} text-anchor="middle" class="small strong">{i === 0 ? t(`encode ≈${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ≈${OPT_REFERENCE_ENCODE_MS} ms`) : t('load a copy', '读取副本')}</text>
+              <text x="430" y={y + 20} class="small">{i === 0 ? t('→ store codes in cache', '→ codes 存入 cache') : t('→ same codes, no GPU encode', '→ 相同 codes，不做 GPU encode')}</text>
             </g>
           {/each}
-          <text x="30" y="404" class="code" opacity={phase >= 1 ? 1 : 0} style={fade}>{cacheStats}</text>
+          <text x="30" y="305" class="code" opacity={phase >= 1 ? 1 : 0} style={fade}>{cacheStats}</text>
           <g opacity={phase >= 3 ? 1 : 0} style={fade}>
-            <text x="30" y="430" class="small strong">{t('GPU ENCODE WORK · ONE SCALE', 'GPU ENCODE 工作 · 同一比例')}</text>
-            <text x="30" y="462" class="small">{t('WITHOUT CACHE', '不用 cache')}</text>
-            <rect x="165" y="442" width="487.5" height="29" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="660" y="463" text-anchor="end" class="result">≈{OPT_REFERENCE_TOTAL_MS} ms</text>
-            <text x="30" y="507" class="small">{t('WITH CACHE', '使用 cache')}</text>
-            <rect x="165" y="487" width="162.5" height="29" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="340" y="508" class="result">≈{OPT_CACHED_TOTAL_MS} ms</text>
-            <text x="505" y="508" class="result">−≈{OPT_CACHE_SAVED_MS} ms</text>
-            <text x="360" y="557" text-anchor="middle" class="small">{t('one miss + two hits · copies protect cached codes from edits', '一次 miss + 两次 hit · 副本保护已存 codes 不被修改')}</text>
-            <text x="30" y="585" class="small strong">{t('THE CACHE IS BOUNDED · LRU = THE LONGEST-UNTOUCHED ENTRY LEAVES FIRST', 'cache 有上限 · LRU = 最久没用的条目先走')}</text>
-            <text x="30" y="609" class="small">{t(`reference service ≤ ${OPT_REF_CACHE_MAX_ITEMS} entries / ≤ ${OPT_REF_CACHE_MAX_MB} MB · shared voice cache ≤ ${OPT_SPEAKER_CACHE_MAX_MB} MB`, `reference 服务 ≤ ${OPT_REF_CACHE_MAX_ITEMS} 条 / ≤ ${OPT_REF_CACHE_MAX_MB} MB · 共享 voice cache ≤ ${OPT_SPEAKER_CACHE_MAX_MB} MB`)}</text>
-            <text x="30" y="633" class="small">{t('voice deleted or replaced → clear_voice removes all of its entries', 'voice 被删除或替换 → clear_voice 删掉它的全部条目')}</text>
-            <text x="30" y="657" class="small">{t('stats() reports entries, bytes, hits, misses and evictions', 'stats() 报告 entries、bytes、hits、misses 和 evictions')}</text>
+            <text x="30" y="325" class="small strong">{t('GPU ENCODE WORK · ONE SCALE', 'GPU ENCODE 工作 · 同一比例')}</text>
+            <text x="30" y="350" class="small">{t('WITHOUT CACHE', '不用 cache')}</text>
+            <rect x="165" y="330" width="487.5" height="29" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="660" y="351" text-anchor="end" class="result">≈{OPT_REFERENCE_TOTAL_MS} ms</text>
+            <text x="30" y="380" class="small">{t('WITH CACHE', '使用 cache')}</text>
+            <rect x="165" y="360" width="162.5" height="29" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="340" y="381" class="result">≈{OPT_CACHED_TOTAL_MS} ms</text>
+            <text x="505" y="381" class="result">−≈{OPT_CACHE_SAVED_MS} ms</text>
+            <text x="360" y="400" text-anchor="middle" class="small">{t('one miss + two hits · copies protect cached codes from edits', '一次 miss + 两次 hit · 副本保护已存 codes 不被修改')}</text>
+            <text x="30" y="420" class="small strong">{t('THE CACHE IS BOUNDED · LRU = THE LONGEST-UNTOUCHED ENTRY LEAVES FIRST', 'cache 有上限 · LRU = 最久没用的条目先走')}</text>
+            <text x="30" y="440" class="small">{t(`reference service ≤ ${OPT_REF_CACHE_MAX_ITEMS} entries / ≤ ${OPT_REF_CACHE_MAX_MB} MB · shared voice cache ≤ ${OPT_SPEAKER_CACHE_MAX_MB} MB`, `reference 服务 ≤ ${OPT_REF_CACHE_MAX_ITEMS} 条 / ≤ ${OPT_REF_CACHE_MAX_MB} MB · 共享 voice cache ≤ ${OPT_SPEAKER_CACHE_MAX_MB} MB`)}</text>
+            <text x="30" y="460" class="small">{t('voice deleted or replaced → clear_voice removes all of its entries', 'voice 被删除或替换 → clear_voice 删掉它的全部条目')}</text>
+            <text x="30" y="480" class="small">{t('stats() reports entries, bytes, hits, misses and evictions', 'stats() 报告 entries、bytes、hits、misses 和 evictions')}</text>
           </g>
         {:else}
           <rect x="18" y="102" width="264" height="134" rx="11" fill="var(--bg)" stroke="var(--line)" />
