@@ -27,3 +27,10 @@
 - 独立冷读 subagent 连续复审上述问题，最终回复 Steps 1–8 均无必须修内容项。它和主模型都不支持图像输入，因此没有把截图目测标成已做。
 - 2026-11-26 返修复审：第 3 步补每请求最长 underrun、跨请求最大值、c50/c100/c200 和单 chunk N/A 口径，并分开构造 0.3 秒与真实指标。独立 reviewer 判 PASS，原 #10 为 2/2、内容洞 0；未新增视觉评分。
 - 最终 `build`、本章 `transcript`、全章 `readability`、中英三种宽度 `mobile`、中文目标步字号、`deep-check 08`、`zh-check`、16 个深入讲解渲染视图和 `git diff --check` 均通过。只运行目标章检查，没有运行全站回归、真实服务、GPU benchmark 或音频质量评测。
+
+## Omni-02 桌面字号返工（2026-11-29）
+
+- 先在 1440×900、deep drawer 打开时逐相测量八步英中 **60 个采样状态**。只有 Step 3 的四个相位低于 10 px，英中最低均 **8.768 CSS px**；其余七步通过。
+- Step 3 桌面 viewBox 高度 **660→560**，算式与真实 benchmark 面板同步压缩空白。手机分支、机制与全部舞台文字不变，before／final 的 60 组 `stageText` 完全一致。Step 3 最低升为 **10.334 CSS px**，全章最低为 Step 4 的 **10.153**。
+- build（73 页）、八步 readability、deep-check、zh-check、英中三宽度 mobile、中文 Step 3 字号门与 transcript 零 diff 全过；transcript **2,069 词**，SHA-256 `ce49abcedb8fde0769310aa5baca27084bb2f99050af3cce9b39812c1f2e5c4a`。最终全相位 **60 个采样状态、0 failures**，Step 3 direct／前步入口另有 **6 组合、12 个首末采样状态、0 failures**；独立 `explore` 终审 PASS。
+- 当前模型不支持图像输入，原视觉项不重新打分，内容分与洞数不变。第 8 章部分只记作者修复完成，待协调固定复审；Omni-03／12 与 Omni-02 其他章部分继续开放。

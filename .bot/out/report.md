@@ -1,9 +1,19 @@
+## 2026-11-29 17:10 PST · lane k1 · Omni-02 第 8 章全相位桌面字号
+
+- **单元**：开始 HEAD 为 `136460d`，工作树干净。按复审顺序只处理 Omni 08 的 Omni-02；第 3 章定点 verdict 不返写，Omni-03／12 等其他 P0 不在本单元改动。上一轮的 **30 组合**已更正为 **60 个首末采样状态（phase 0 与末相）**，不再写成 60 phases。
+- **先测**：`.bot/out/omni02-ch08-all-phase-before/report.json` 在 1440×900、deep drawer 打开时逐相覆盖八步英中 **60 个采样状态**。只有 Step 3 低于 10 px：四个相位英中最低均 **8.768 CSS px**，共 8 个失败状态；其余七步通过。
+- **修复**：Step 3 桌面 viewBox 高度 **660→560**，三个算式移至 **360／390／420**，真实 benchmark 面板压为 **y=430、h=100**。手机分支和全部舞台文字不变；before／final 的 60 组 `stageText` 逐相完全相同。Step 3 最低升为 **10.334**，全章最低为 Step 4 的 **10.153 CSS px**。
+- **门与矩阵**：build **73 页**、八步 readability、deep-check、zh-check、英中三宽度 mobile、中文 Step 3 字号门和 `git diff --check` 全过。transcript 重生成零 diff，**2,069 词**，SHA-256 `ce49abcedb8fde0769310aa5baca27084bb2f99050af3cce9b39812c1f2e5c4a`。最终全相位 **60 个采样状态、0 failures**；Step 3 direct／前步入口另有 **6 组合、12 个首末采样状态、0 failures**。独立 `explore` 终审 **PASS**。
+- **证据边界与剩余**：代表图 `.bot/out/omni02-ch08-all-phase-final/en-s3-p3.png`。当前模型不支持图像输入，未声称视觉通过或主人验收通过；未跑全站回归、真实 SGLang-Omni、模型、GPU 或新性能测量。内容分不变，Omni-02 的第 8 章部分只记作者修复完成，报协调固定复审，不自行关闭。下一单元按序处理 Omni 09 的同一 finding。
+
+---
+
 ## 2026-11-29 16:53 PST · lane k1 · Omni-02 第 3 章 Step 5 与全章桌面字号收尾
 
 - **单元**：开始 HEAD 为 `612490a`，Steps 1／4 已推 origin。只改 Omni 03 Step 5 的桌面几何，五步文字、机制、MDX 和双语 deep 均不变。
 - **修复**：Step 5 桌面 viewBox 高度 **590→510**，owner、关闭状态与旧票号面板同步压缩空白。英文桌面最低字号 **9.158→10.594 CSS px**，中文桌面 **9.809→11.347**，中文 390 px 保持 **11.760**。全章英文桌面最低现为 **10.195**。
 - **全章硬门**：build **73 页**、五步 readability、deep-check、zh-check、英中三宽度 mobile 与 `git diff --check` 全过。transcript 连续重生成零 diff，**1,297 词**，SHA-256 `9ff69f00c73faf3082909891294940d55861e343691781fc3840e3a50d9f2e60`。
-- **全章矩阵**：`.bot/out/omni02-desktop-font-final/report.json` 覆盖五步 × 英中桌面／中文 390 px × direct／前步入口，共 **30 组合、60 相位、0 failures**；Step 1 前步入口实际从 Omni 02 末步点击下一章。`.bot/out/omni02-deep-font-final/report.json` 另覆盖 Steps 1／4／5 英中桌面 deep-open **6 个末相**，舞台字号、caption 行数与 deep 横溢检查全过。独立 `explore` 对五步源码和报告终审 **PASS**；`pstack-reviewer` 因模型配置不存在未运行，未计证据。
+- **全章矩阵**：`.bot/out/omni02-desktop-font-final/report.json` 覆盖五步 × 英中桌面／中文 390 px × direct／前步入口，共 **30 组合、60 个首末采样状态（phase 0 与末相）、0 failures**；Step 1 前步入口实际从 Omni 02 末步点击下一章。`.bot/out/omni02-deep-font-final/report.json` 另覆盖 Steps 1／4／5 英中桌面 deep-open **6 个末相**，舞台字号、caption 行数与 deep 横溢检查全过。独立 `explore` 对五步源码和报告终审 **PASS**；`pstack-reviewer` 因模型配置不存在未运行，未计证据。
 - **证据边界与剩余**：代表图 `.bot/out/omni02-desktop-font-final/s5-en-desktop-direct-p6.png`。当前模型不支持图像输入，未声称视觉通过或主人验收通过；未跑全站回归、真实 SGLang-Omni、模型或 GPU。内容分不变，Omni-02 的第 3 章部分只记作者修复完成，待协调复审；该 finding 的 08–10／12 章部分和其他 P0 继续开放，下一轮按 owner order 先处理它们。
 
 ---

@@ -87,7 +87,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 660, 750, 600, 640, 700, 700, 750][step] : [450, 460, 660, 570, 470, 530, 540, 550][step]);
+  const H = $derived(phone ? [590, 660, 750, 600, 640, 700, 700, 750][step] : [450, 460, 560, 570, 470, 530, 540, 550][step]);
   const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
   // Step 1: one seconds ruler for both p90 bars; the clock cursor sweeps it.
   const p90X = (s: number) => (phone ? 32 : 60) + (s / STREAM_P90_RULER_S) * (phone ? 236 : 600);
@@ -252,19 +252,19 @@
           <g style={fade}>
             <text x={(playX(STREAM_CHUNK2_ARRIVAL_S) + playX(STREAM_CLOCK_END_S)) / 2} y="280" text-anchor="middle" class="small strong">chunk 2</text>
             <text x={(playX(STREAM_CHUNK1_END_S) + playX(STREAM_CHUNK2_ARRIVAL_S)) / 2} y="331" text-anchor="middle" class="result">{STREAM_STALL_S.toFixed(1)} s {t('silent', '静音')}</text>
-            <text x={W / 2} y="370" text-anchor="middle" class="result">chunk 1 {t('ends', '结束')} = {STREAM_CHUNK1_ARRIVAL_S.toFixed(1)} + {STREAM_CHUNK_DURATION_S.toFixed(1)} = {STREAM_CHUNK1_END_S.toFixed(1)} s</text>
-            <text x={W / 2} y="407" text-anchor="middle" class="result">stall = max(0, {STREAM_CHUNK2_ARRIVAL_S.toFixed(1)} − {STREAM_CHUNK1_END_S.toFixed(1)}) = {STREAM_STALL_S.toFixed(1)} s</text>
-            <text x={W / 2} y={phone ? 449 : 450} text-anchor="middle" class="small strong">{STREAM_STALL_S.toFixed(1)} ÷ {STREAM_CHUNK_DURATION_S.toFixed(1)} = {STREAM_STALL_CHUNK_PERCENT.toFixed(1)}% {t('of one chunk', '一个 chunk')}</text>
+            <text x={W / 2} y={phone ? 370 : 360} text-anchor="middle" class="result">chunk 1 {t('ends', '结束')} = {STREAM_CHUNK1_ARRIVAL_S.toFixed(1)} + {STREAM_CHUNK_DURATION_S.toFixed(1)} = {STREAM_CHUNK1_END_S.toFixed(1)} s</text>
+            <text x={W / 2} y={phone ? 407 : 390} text-anchor="middle" class="result">stall = max(0, {STREAM_CHUNK2_ARRIVAL_S.toFixed(1)} − {STREAM_CHUNK1_END_S.toFixed(1)}) = {STREAM_STALL_S.toFixed(1)} s</text>
+            <text x={W / 2} y={phone ? 449 : 420} text-anchor="middle" class="small strong">{STREAM_STALL_S.toFixed(1)} ÷ {STREAM_CHUNK_DURATION_S.toFixed(1)} = {STREAM_STALL_CHUNK_PERCENT.toFixed(1)}% {t('of one chunk', '一个 chunk')}</text>
           </g>
         {/if}
         {#if phase >= 3 && !phone}
           <g style={fade}>
-            <rect x="36" y="480" width="648" height="150" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x="56" y="507" class="small strong">REAL BENCHMARK · playback_continuity.py</text>
-            <text x="56" y="535" class="small">{t('one request → longest underrun = its longest silent gap', '一个请求 → 最长 underrun = 它最长的静音空档')}</text>
-            <text x="56" y="563" class="small">{t('all requests → max underrun = the worst of those values', '全部请求 → max underrun = 这些值里最大的一个')}</text>
-            <text x="56" y="591" class="small">c{STREAM_CONTINUITY_THRESHOLDS_MS.join(' / c')} = % {t('with longest gap ≤', '最长空档 ≤')} {STREAM_CONTINUITY_THRESHOLDS_MS.join(' / ')} ms</text>
-            <text x="56" y="617" class="small">{t('multi-chunk requests only · one chunk = N/A', '只统计多 chunk 请求 · 单 chunk = N/A')}</text>
+            <rect x="36" y="430" width="648" height="100" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="56" y="447" class="small strong">REAL BENCHMARK · playback_continuity.py</text>
+            <text x="56" y="466" class="small">{t('one request → longest underrun = its longest silent gap', '一个请求 → 最长 underrun = 它最长的静音空档')}</text>
+            <text x="56" y="485" class="small">{t('all requests → max underrun = the worst of those values', '全部请求 → max underrun = 这些值里最大的一个')}</text>
+            <text x="56" y="504" class="small">c{STREAM_CONTINUITY_THRESHOLDS_MS.join(' / c')} = % {t('with longest gap ≤', '最长空档 ≤')} {STREAM_CONTINUITY_THRESHOLDS_MS.join(' / ')} ms</text>
+            <text x="56" y="523" class="small">{t('multi-chunk requests only · one chunk = N/A', '只统计多 chunk 请求 · 单 chunk = N/A')}</text>
           </g>
         {:else if phase >= 3 && phone}
           <g style={fade}>
