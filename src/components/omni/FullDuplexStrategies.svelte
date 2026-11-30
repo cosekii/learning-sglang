@@ -106,6 +106,8 @@
   const replyBarWidth = (ms: number, at: number, full: number) => phase >= at ? (ms / DUPLEX_GENERATED_MS) * full : 0;
   const profilerClockX = $derived(phase >= 3 ? 570 : phase >= 2 ? 450 : 90);
   const profilerPhoneClockY = $derived(phase >= 3 ? 325 : phase >= 2 ? 229 : 133);
+  const listenerClockX = $derived(phase >= 4 ? 600 : phase >= 3 ? 380 : phase >= 2 ? 340 : 80);
+  const listenerPhoneClockY = $derived(phase >= 3 ? 337 : phase >= 2 ? 235 : 140);
   const listenerX = (ms: number) => 80 + (ms - DUPLEX_INTERRUPTION_START_MS) * 0.2;
   // Step 4: the row cut happens at phase 4; before it, every generated row is still present.
   const qwenKept = $derived(phase >= 4 ? DUPLEX_QWEN_HEARD_ROWS : DUPLEX_QWEN_GENERATED_ROWS);
@@ -601,19 +603,23 @@
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
             <text x="30" y="222" class="small strong">{t('OLD REPLY', '旧回答')}</text>
-            <rect x="80" y="203" width={(DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS) * 0.2} height="45" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <rect x="80" y="203" width={phase >= 2 ? (DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS) * 0.2 : 0} height="45" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" style="transition: width 900ms" />
             <text x="340" y="190" text-anchor="middle" class="result">L · {seconds(DUPLEX_OLD_REPLY_STOP_MS)}</text>
             <text x="340" y="232" text-anchor="middle" class="small strong">{t('old speech segment ends', '旧语音段结束')}</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
             <text x="30" y="322" class="small strong">{t('NEW REPLY', '新回答')}</text>
-            <rect x="380" y="303" width={(DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS) * 0.2} height="45" rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 3" />
-            <text x="490" y="331" text-anchor="middle" class="small">{t('no new ASR word yet', '还没有新 ASR 词')}</text>
+            <rect x="380" y="303" width={phase >= 4 ? (DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS) * 0.2 : 0} height="45" rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 3" style="transition: width 900ms" />
+            <text x={phase >= 4 ? 490 : 380} y="331" text-anchor={phase >= 4 ? 'middle' : 'start'} class="small">{t('no new ASR word yet', '还没有新 ASR 词')}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
             <rect x="600" y="303" width="90" height="45" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="600" y="290" text-anchor="middle" class="result">N · {seconds(DUPLEX_NEW_REPLY_WORD_MS)}</text>
             <text x="645" y="332" text-anchor="middle" class="small strong">{t('first ASR word', '首个 ASR 词')}</text>
+          </g>
+          <g opacity={show(1)} style="transition: opacity 300ms">
+            <line x1="80" y1="92" x2="80" y2="358" stroke="var(--fg)" stroke-width="2" transform={`translate(${listenerClockX - 80} 0)`} style="transition: transform 900ms" />
+            <text x={listenerClockX} y="371" text-anchor="middle" class="small">{t('recorded clock', '录音时钟')}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
             <rect x="50" y="384" width="295" height="70" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />
@@ -652,6 +658,10 @@
             <rect x="18" y="296" width="264" height="82" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="323" text-anchor="middle" class="small strong">{t(`NEW ASR WORD AT N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`, `新 ASR 词在 N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)} 出现`)}</text>
             <text x="150" y="353" text-anchor="middle" class="result">N − R = {seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
+          </g>
+          <g opacity={show(1)} style="transition: opacity 300ms">
+            <circle cx="30" cy={listenerPhoneClockY} r="11" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" style="transition: cy 900ms" />
+            <text x="150" y="744" text-anchor="middle" class="small">{t('ring = recorded clock', '圆环 = 录音时钟')}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
             <rect x="18" y="407" width="264" height="119" rx="10" fill="var(--bg)" stroke="var(--line)" />
