@@ -67,7 +67,7 @@
     return () => query.removeEventListener('change', update);
   });
   const PHONE_HEIGHTS = [940, 720, 900, 950, 1000];
-  const DESKTOP_HEIGHTS = [530, 450, 500, 650, 590];
+  const DESKTOP_HEIGHTS = [530, 450, 500, 520, 590];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
@@ -236,9 +236,9 @@
       {#each ['normal', 'abort'] as branch}
         {@const normal = branch === 'normal'}
         {@const panelX = phone ? 15 : 20}
-        {@const panelY = phone ? (normal ? 100 : 510) : (normal ? 105 : 350)}
+        {@const panelY = phone ? (normal ? 100 : 510) : (normal ? 85 : 280)}
         {@const panelW = phone ? 270 : 680}
-        {@const panelH = phone ? (normal ? 380 : 400) : (normal ? 215 : 230)}
+        {@const panelH = phone ? (normal ? 380 : 400) : (normal ? 180 : 190)}
         {@const firstX = panelX + 15}
         {@const secondX = panelX + (phone ? 15 : 225)}
         {@const recordX = panelX + (phone ? 15 : 435)}
@@ -251,17 +251,17 @@
         <rect x={panelX} y={panelY} width={panelW} height={panelH} rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x={panelX + 15} y={panelY + 24} class="rowlabel">{normal ? t('NORMAL · THE SECOND RESULT ARRIVES', '正常 · 第二份结果到了') : t('ABORT BEFORE THE SECOND RESULT', '第二份没到就取消')}</text>
 
-        <rect x={firstX} y={firstY} width={cardW} height={phone ? 85 : 125} rx="8" fill="white" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? '0' : '4 3'} />
+        <rect x={firstX} y={firstY} width={cardW} height={phone ? 85 : 105} rx="8" fill="white" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? '0' : '4 3'} />
         <text x={firstX + 12} y={firstY + 22} class="tag">1 · {firstResult.key}</text>
         <text x={firstX + 12} y={firstY + 49} class="legend strong">{phase >= 1 ? firstResult.value : '—'}</text>
         <text x={firstX + 12} y={firstY + 73} class="tag">{phase >= 1 ? t('arrived', '到了') : t('not yet', '还没到')}</text>
 
-        <rect x={secondX} y={secondY} width={cardW} height={phone ? 85 : 125} rx="8" fill="white" stroke={normal && phase >= 2 ? 'var(--accent)' : !normal && phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={(normal ? phase >= 2 : phase >= 3) ? '0' : '4 3'} />
+        <rect x={secondX} y={secondY} width={cardW} height={phone ? 85 : 105} rx="8" fill="white" stroke={normal && phase >= 2 ? 'var(--accent)' : !normal && phase >= 3 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={(normal ? phase >= 2 : phase >= 3) ? '0' : '4 3'} />
         <text x={secondX + 12} y={secondY + 22} class="tag">{normal ? `2 · ${secondResult.key}` : phase >= 4 ? t('LATE · text', '晚到 · text') : phase >= 3 ? 'abort(A)' : `2 · ${secondResult.key}`}</text>
         <text x={secondX + 12} y={secondY + 49} class="legend strong">{normal ? (phase >= 2 ? secondResult.value : '—') : (phase >= 4 ? secondResult.value : phase >= 3 ? 'stop' : '—')}</text>
         <text x={secondX + 12} y={secondY + 73} class="tag">{normal ? (phase >= 2 ? t('arrived', '到了') : t('not yet', '还没到')) : (phase >= 4 ? t('ignored', '不收') : phase >= 3 ? t('merge stopped', '合不上了') : t('not yet', '还没到'))}</text>
 
-        <rect x={recordX} y={recordY} width={recordW} height={phone ? 100 : 125} rx="8" fill="white" stroke="var(--line)" />
+        <rect x={recordX} y={recordY} width={recordW} height={phone ? 100 : 105} rx="8" fill="white" stroke="var(--line)" />
         <text x={recordX + 12} y={recordY + 20} class="tag">{t('COORDINATOR RECORDS', '协调器记录')}</text>
         <text x={recordX + 12} y={recordY + 43} class="mono">partial_results[A]={phase === 0 ? '{}' : phase === 1 ? `{${firstResult.key}:${firstResult.value}}` : '—'}</text>
         <text x={recordX + 12} y={recordY + 65} class="mono">requests[A] = {done ? '—' : 'A'}</text>

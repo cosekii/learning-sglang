@@ -28,3 +28,4 @@
 
 - Step 1 只压缩桌面空白，viewBox 高度 **560→530**，下方对照区随之上移；机制、文字和手机布局不变。`getScreenCTM()` 实测英文桌面最低 **9.648→10.195 CSS px**，中文桌面 **10.334→10.919**，中文 390 px 保持 **11.760**。
 - build（73 页）、Step 1 readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过。英中桌面、中文 390 px × direct／前步入口共 **6 组合、12 相位、0 failures**。当前模型不支持图像输入，原 #4／#5 不重新打分，内容分与洞数不变；Step 1 修复待协调复审，不自行关闭 Omni-02。
+- Step 4 桌面 viewBox 高度 **650→520**，两个分支面板和结果卡同步压缩空白。英文桌面最低 **8.3125→10.391 CSS px**，中文桌面 **8.903→11.129**，中文 390 px 保持 **11.760**。build、Step 4 readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；direct／前步入口 **6 组合、12 相位、0 failures**。内容分与洞数不变，修复待协调复审。

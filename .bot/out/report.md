@@ -1,3 +1,12 @@
+## 2026-11-29 16:48 PST · lane k1 · Omni-02 第 3 章 Step 4 桌面字号
+
+- **单元**：开始 HEAD 为 `ba5374b`，Step 1 已推 origin。只改 Omni 03 Step 4 的桌面几何，手机布局和五步机制不变。
+- **修复**：桌面 viewBox 高度 **650→520**；两个分支面板和结果卡同步压缩空白，所有相位、记录字段与合并结果保留。英文桌面最低字号 **8.3125→10.391 CSS px**，中文桌面 **8.903→11.129**，中文 390 px 保持 **11.760**。
+- **门与矩阵**：build **73 页**、Step 4 readability、中文三宽度字号门、deep-check、zh-check、`git diff --check` 全过；transcript 重生成零 diff，**1,297 词**，SHA-256 仍为 `9ff69f00c73faf3082909891294940d55861e343691781fc3840e3a50d9f2e60`。`.bot/out/omni02-step4-font/report.json` 为 **6 组合、12 相位、0 failures**，direct／前步入口均核对 `partial_results`、合并与晚到结果路径。
+- **证据边界**：代表图 `.bot/out/omni02-step4-font/s4-en-desktop-direct-p4.png`。当前模型不支持图像输入，未声称视觉通过；内容分不变，Step 4 修复待协调复审。下一步修 Step 5。
+
+---
+
 ## 2026-11-29 16:45 PST · lane k1 · Omni-02 第 3 章 Step 1 桌面字号
 
 - **单元**：开始 HEAD 为 `e56c138`，工作树干净。`f32ff42` 已完成 Omni-72 三步选择边界，本轮不返写该 queued 单元；按 direction 接着修开放 P0，只改 Omni 03 Step 1 的桌面几何。
