@@ -221,6 +221,7 @@ Sources: [public PR #1101 and its H200 protocol](https://github.com/sgl-project/
 
 ### On the stage
 
+- All three cards start with `?` in their BATCH, KEEP and GRAPH fields. The BATCH row fills first, then KEEP, then GRAPH, so each column can be compared across the three paths.
 - Qwen3-Omni batches matching ready windows, retains per-stream codec-state slots and captures exact Code2Wav graph keys. Steps 2–6 showed those mechanisms and two public measurements.
 - MiniCPM-o's full-duplex path batches the next chunk from each ready session, keeps saved decoder work in per-session caches, and graphs one repeated chunk-making loop. The code names the cached components Flow and HiFT; their internal layouts and the rest of the synthesis path are deliberately not covered.
 - Fish S2 Pro batches completed non-streaming requests, padding rows to the longest code sequence and trimming each output. Its streaming chunks still run one request at a time through `build_stream_vocoder_chunk`.

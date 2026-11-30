@@ -401,20 +401,20 @@
           {@const x = phone ? 18 : 30 + i * 225}
           {@const y = phone ? 102 + i * 158 : 102}
           {@const pw = phone ? 264 : 210}
-          <g opacity={show(1 + i)} style="transition: opacity 300ms">
+          <g>
             <rect x={x} y={y} width={pw} height={phone ? 140 : 230} rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x={x + 15} y={y + 29} class="small strong">{model.name}</text>
             {#if !phone}
               <text x={x + 15} y={y + 68} class="small strong">BATCH</text>
-              <text x={x + 15} y={y + 94} class="small">{t(model.batch, model.batchZh)}</text>
+              <text x={x + 15} y={y + 94} class="small">{phase >= 1 ? t(model.batch, model.batchZh) : '?'}</text>
               <text x={x + 15} y={y + 132} class="small strong">{t('KEEP BETWEEN WINDOWS', '窗口之间保留')}</text>
-              <text x={x + 15} y={y + 158} class="small">{t(model.kept, model.keptZh)}</text>
+              <text x={x + 15} y={y + 158} class="small">{phase >= 2 ? t(model.kept, model.keptZh) : '?'}</text>
               <text x={x + 15} y={y + 194} class="small strong">GRAPH</text>
-              <text x={x + 15} y={y + 218} class="small">{t(model.graph, model.graphZh)}</text>
+              <text x={x + 15} y={y + 218} class="small">{phase >= 3 ? t(model.graph, model.graphZh) : '?'}</text>
             {:else}
-              <text x={x + 15} y={y + 57} class="small">BATCH · {t(model.batch, model.batchZh)}</text>
-              <text x={x + 15} y={y + 86} class="small">KEEP · {t(model.kept, model.keptZh)}</text>
-              <text x={x + 15} y={y + 115} class="small">GRAPH · {t(model.graph, model.graphZh)}</text>
+              <text x={x + 15} y={y + 57} class="small">BATCH · {phase >= 1 ? t(model.batch, model.batchZh) : '?'}</text>
+              <text x={x + 15} y={y + 86} class="small">KEEP · {phase >= 2 ? t(model.kept, model.keptZh) : '?'}</text>
+              <text x={x + 15} y={y + 115} class="small">GRAPH · {phase >= 3 ? t(model.graph, model.graphZh) : '?'}</text>
             {/if}
           </g>
         {/each}

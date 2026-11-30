@@ -221,6 +221,7 @@ Qwen 示例已经覆盖三种机制。下一步对照 MiniCPM-o 和 Fish S2 Pro�
 
 ### 图上是什么
 
+- 三张卡的 BATCH、KEEP、GRAPH 字段都从 `?` 开始。先填 BATCH 列，再填 KEEP 列，最后填 GRAPH 列，方便逐列对照三条路径。
 - Qwen3-Omni 合并匹配的就绪窗口，保留每流 codec-state slot，并按精确 Code2Wav key capture graph。第 2–6 步展示了这些机制和两项公开测量。
 - MiniCPM-o 全双工路径把每个就绪 session 的下一个 chunk 组成 batch，在每 session 的 cache 里保留解码工作，并把一个反复生成 chunk 的循环录成 graph。代码把缓存组件叫作 Flow 和 HiFT；它们的内部布局和合成链路的其他部分故意不展开。
 - Fish S2 Pro 只 batch 已完成的非流式请求，把较短 rows 补到最长 codes 长度，再分别裁切输出。它的流式 chunks 仍通过 `build_stream_vocoder_chunk` 逐请求运行。
