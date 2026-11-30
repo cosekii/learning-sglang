@@ -77,10 +77,10 @@ $$S=750-250=500\ \text{ms}$$
 
 ### 图上是什么
 
-- `single-flight` 指相同 key 的调用共享一次尚未完成的编码。`leader` 负责执行，每个 `follower` 等 leader 存好结果，再读取自己的副本。
+- `single-flight` 指相同 key 的调用共享一次尚未完成的编码。`leader` 负责执行。B、C 分两相加入 A 的 future；A 随后写入 `cache[K] = codes`，之后两个 follower 才从等待变成读取各自的副本。
 - 三个请求到达时 cache 都为空，没有可命中的已完成结果。最终计数是 `misses=1`、`merged=2`、`hits=0`。`merged` 数的是加入 leader 的两个 follower。右侧面板的 stats 行随每个调用者的到达逐项变化：A 的 miss，然后 B 的 merge，再 C 的。
 - 左图是关闭 batching 后三次独立调用的反事实对照，右图使用 single-flight。两边使用同一个 250 ms 比例。
-- 蓝条是 GPU encode 工作，橙条是 follower 等待，不是额外 GPU 工作。GPU 工作总量只累加蓝条，不代表并发 batch 的实际墙钟延迟。
+- 蓝条是 GPU encode 工作，橙条是 follower 等待并随后复制 A 的结果，不是额外 GPU 工作。GPU 工作总量只累加蓝条，不代表并发 batch 的实际墙钟延迟。
 - MOSS 自己的 batch encoder 也能在一个 batch 内合并相同标识。本步关闭这条独立路径，只隔离通用 service 的 single-flight 规则。
 
 ### 公式与符号

@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 6, 4, 4, 4, 4, 5];
+  const PHASE_COUNTS = [5, 6, 6, 4, 4, 4, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -249,7 +249,7 @@
       {:else if step === 2}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Share one encode · 2/4' : 'Share a running encode · 2 of 4', '共享正在做的编码 · 2 / 4')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'single-flight = share one unfinished encode' : 'single-flight = callers with one key share one unfinished encode', phone ? 'single-flight = 共享一次未完成编码' : 'single-flight = 相同 key 的调用共享一次未完成编码')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('blue = GPU encode · orange = waiting for A', '蓝 = GPU encode · 橙 = 等待 A')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{t('blue = GPU encode · orange = wait for A, then copy', '蓝 = GPU encode · 橙 = 等 A，再复制')}</text>
         {#if !phone}
           {#each [false, true] as shared}
             {@const x = shared ? 375 : 30}
@@ -262,14 +262,14 @@
             {#each requests as request, i}
               {@const y = 176 + i * 76}
               <g opacity={!shared || phase > i ? 1 : 0} style={fade}>
-                <text x={x + 15} y={y + 22} class="small strong">{request.id} · {shared ? (i === 0 ? t('does the work', '负责编码') : t('waits for A', '等待 A')) : t('caller', '调用')}</text>
+                <text x={x + 15} y={y + 22} class="small strong">{request.id} · {shared ? (i === 0 ? (phase >= 4 ? t('stores the result', '存好结果') : t('does the work', '负责编码')) : (phase >= 5 ? t('loads a copy', '读取副本') : t('joins A’s future', '加入 A 的 future'))) : t('caller', '调用')}</text>
                 <rect x={x + 15} y={y + 34} width="200" height="28" rx="6" fill={shared && i > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={shared && i > 0 ? 'var(--gen)' : 'var(--accent)'} />
-                <text x={x + 115} y={y + 54} text-anchor="middle" class="small">{shared && i > 0 ? t(`wait ${OPT_REFERENCE_ENCODE_MS} → copy`, `等 ${OPT_REFERENCE_ENCODE_MS} → 副本`) : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)}</text>
+                <text x={x + 115} y={y + 54} text-anchor="middle" class="small">{shared ? (i === 0 ? (phase >= 4 ? 'cache[K] = codes' : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)) : (phase >= 5 ? t('copy A’s codes', '复制 A 的 codes') : t(`wait ${OPT_REFERENCE_ENCODE_MS} for A`, `等 A ${OPT_REFERENCE_ENCODE_MS}`))) : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)}</text>
               </g>
             {/each}
-            <text x={x + 15} y="426" class="result" opacity={!shared || phase >= 3 ? 1 : 0} style={fade}>GPU {t('work', '工作')} = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
+            <text x={x + 15} y="426" class="result" opacity={!shared || phase >= 4 ? 1 : 0} style={fade}>GPU {t('work', '工作')} = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
           {/each}
-          <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+          <g opacity={phase >= 5 ? 1 : 0} style={fade}>
             <text x="360" y="493" text-anchor="middle" class="result">A {t('encodes once', '编码一次')} · B + C {t('share that result', '共享这个结果')}</text>
             <text x="360" y="526" text-anchor="middle" class="small">{t('A stores the codes; B and C then load copies.', 'A 存好 codes；B、C 随后读取副本。')}</text>
             <text x="360" y="554" text-anchor="middle" class="small">{t('Later matching requests can hit this cache entry.', '后来的相同请求可以命中这个 cache 条目。')}</text>
@@ -286,14 +286,14 @@
             {#each requests as request, i}
               {@const rowY = y + (shared ? 78 : 62) + i * 56}
               <g opacity={!shared || phase > i ? 1 : 0} style={fade}>
-                <text x="32" y={rowY + 15} class="small strong">{request.id} · {shared ? (i === 0 ? t('does the work', '负责编码') : t('waits for A', '等待 A')) : t('caller', '调用')}</text>
+                <text x="32" y={rowY + 15} class="small strong">{request.id} · {shared ? (i === 0 ? (phase >= 4 ? t('stores result', '存好结果') : t('does the work', '负责编码')) : (phase >= 5 ? t('loads copy', '读取副本') : t('joins A', '加入 A'))) : t('caller', '调用')}</text>
                 <rect x="32" y={rowY + 23} width="160" height="23" rx="5" fill={shared && i > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={shared && i > 0 ? 'var(--gen)' : 'var(--accent)'} />
-                <text x="202" y={rowY + 40} class="small">{shared && i > 0 ? t('wait→copy', '等→副本') : `${OPT_REFERENCE_ENCODE_MS} ms`}</text>
+                <text x="202" y={rowY + 40} class="small">{shared ? (i === 0 ? (phase >= 4 ? t('codes stored', 'codes 已存') : `${OPT_REFERENCE_ENCODE_MS} ms`) : (phase >= 5 ? t('copy codes', '复制 codes') : t('wait for A', '等待 A'))) : `${OPT_REFERENCE_ENCODE_MS} ms`}</text>
               </g>
             {/each}
-            <text x="32" y={y + (shared ? 275 : 259)} class="result" opacity={!shared || phase >= 3 ? 1 : 0} style={fade}>GPU = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
+            <text x="32" y={y + (shared ? 275 : 259)} class="result" opacity={!shared || phase >= 4 ? 1 : 0} style={fade}>GPU = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
           {/each}
-          <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+          <g opacity={phase >= 5 ? 1 : 0} style={fade}>
             <text x="150" y="740" text-anchor="middle" class="result">A {t('encodes once', '编码一次')} · B + C {t('share it', '共享结果')}</text>
             <text x="150" y="771" text-anchor="middle" class="small">{t('A stores; B and C load copies.', 'A 存好；B、C 读取副本。')}</text>
             <text x="150" y="802" text-anchor="middle" class="small">{t('Later requests can hit this entry.', '后来请求可命中此条目。')}</text>

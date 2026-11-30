@@ -77,10 +77,10 @@ Sources: `sglang_omni/scheduling/reference_encoder.py:24-35,84-119,144-168,344-4
 
 ### On the stage
 
-- `Single-flight` means that callers with the same key share one unfinished encode. The `leader` runs it. Each `follower` waits for the leader's stored result and then loads its own copy.
+- `Single-flight` means that callers with the same key share one unfinished encode. The `leader` runs it. B and C join A's future in separate phases. A then writes `cache[K] = codes`, and only after that do the followers' labels change from waiting to loading their own copies.
 - All three requests arrive while the cache is empty. There is no finished result to hit, so the final counters are `misses=1`, `merged=2`, `hits=0`. `Merged` counts the two followers that joined the leader. The right panel's stats line shows these counters changing as each caller arrives: A's miss, then B's merge, then C's.
 - The left panel is a counterfactual with three independent calls and batching off. The right panel uses single-flight. Both use the same 250 ms scale.
-- Blue bars are GPU encode work. Orange bars are followers waiting, not extra GPU work. The GPU-work totals sum the blue bars; they do not claim a wall-clock latency for a concurrent batch.
+- Blue bars are GPU encode work. Orange bars are followers waiting and then copying A's result, not extra GPU work. The GPU-work totals sum the blue bars; they do not claim a wall-clock latency for a concurrent batch.
 - MOSS's own batch encoder can also deduplicate identical identifiers within one batch. This step isolates the generic service's single-flight rule by turning that separate batch path off.
 
 ### Formula and symbols
