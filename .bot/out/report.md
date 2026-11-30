@@ -1,3 +1,12 @@
+## 2026-11-29 19:57 PST · lane k1 · Omni-02 第 9 章 Step 7 与全章桌面字号收尾
+
+- **修复**：开始 HEAD 为 `219c829`，Step 6 已推 origin。Step 7 英文最低 **8.328 CSS px**，失败对象是 `loops`。把该步纳入既有桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **10.826**、中文 **12.134**，中文 390 px 保持 **11.760**。
+- **Step 7 门与矩阵**：build **73 页**、全章 readability、中文三宽度字号门、Omni 09 deep-check、zh-check、`git diff --check` 全过；transcript 零 diff，**1,957 词**，SHA-256 `dda5bb87a6fcc685e105ee7058e05d614fe948c419f6b70b568a55f7da0f2abe`。英中桌面、中文 390 px × direct／前步入口共 **6 组合、30 相位、0 failures**。
+- **全章复核**：七步英中桌面 direct 全相位共 **58 状态、0 failures**，每次相位转变都有机制变化；英文最低 **10.124**、中文最低 **11.347 CSS px**。英中全章 360／390／430 px mobile 均无 layout break。代表图 `.bot/out/omni02-ar-s7-after-en-desktop-direct/s7-p4.png`，英文 OCR 读出四种机制、AR→vocoder、800 ms 期限和完整尾问。
+- **证据边界与剩余**：当前模型不支持图像输入，不声称视觉通过；独立 `pstack-explorer` 因模型配置不存在未运行，不计证据。源码与 transcript 冷读没有新增内容洞，内容分不变。Omni-02 的第 9 章部分只记作者修复完成，待协调固定复审；下一单元处理第 10 章的同一 finding。
+
+---
+
 ## 2026-11-29 19:54 PST · lane k1 · Omni-02 第 9 章 Step 6 桌面字号
 
 - **修复**：开始 HEAD 为 `c981052`。Step 6 英文四相最低 **8.605 CSS px**，失败对象是 `loops`。把该步纳入既有桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.187**、中文 **12.539**，中文 390 px 保持 **11.760**。

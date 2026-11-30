@@ -39,3 +39,5 @@
 - Step 1 的 build、readability、中文三宽度字号门、deep-check、zh-check 和 transcript 零 diff 全过；全相位 **8 个采样状态**与 direct／前章入口 **6 组合、12 个首末采样状态**均 0 failures。内容分与洞数不变，修复待协调复审。
 - Step 2 英文／中文四相最低分别为 **7.593／8.510 CSS px**。桌面 viewBox **680→510**，cache 身份、请求、GPU 对照与 LRU 说明同步压缩，手机与文字不变；修后英文 **10.124**、中文 **11.347**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；全相位 **8 个采样状态**及 direct／前步入口 **6 组合、12 个首末采样状态**均 0 failures。
 - Step 6 英文四相最低 **8.605 CSS px**，失败对象是 `loops`。该步沿用桌面 13px 小字规则后，英文／中文最低为 **11.187／12.539 CSS px**，中文 390 px 为 **11.760 CSS px**。build、readability、中文三宽度字号门、deep-check、zh-check 与 transcript 零 diff 全过；英中桌面、中文 390 px × direct／前步入口共 **6 组合、24 相位、0 failures**。内容分与洞数不变，修复待协调复审。
+- Step 7 英文最低 **8.328 CSS px**，失败对象是 `loops`。该步沿用桌面 13px 小字规则后，英文／中文最低为 **10.826／12.134 CSS px**，中文 390 px 为 **11.760 CSS px**；direct／前步入口 **6 组合、30 相位、0 failures**。
+- 全章七步英中桌面 direct 全相位共 **58 状态、0 failures**，英文／中文最低 **10.124／11.347 CSS px**。build、全章 readability、deep-check、zh-check、英中全章三宽度 mobile 与 transcript 零 diff 全过。内容分与洞数不变，Omni-02 的第 9 章部分只记作者修复完成，待协调固定复审。
