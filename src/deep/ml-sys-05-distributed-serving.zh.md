@@ -204,12 +204,12 @@ curl --fail-with-body --no-buffer http://<node0-ip>:8080/v1/chat/completions \
 
 ## 第 6 步 · rank 0 把工作交给 TP 组
 
-**一句话。** 本地 ZMQ 把 token ID 交给 rank 0 的 scheduler，再由它交给 8 个 TP worker，最后按 SSE delta 返回答案。
+**一句话。** 本地 ZMQ 把 token ID 交给 node 0 的 rank 0 scheduler，再由它交给 8 个 TP worker，最后按 SSE delta 返回答案。
 
 ### 图上是什么
 
 - 蓝色输入路接着第 5 步的 `stream:true` 请求。node 0 把文本转成 token ID，本地 ZMQ 再把这些 ID 交给 rank 0 的 scheduler。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
-- TP 组的盒子画成打开的：每台节点一行 4 个 worker，node 0 是 r0–r3，node 1 是 r4–r7。`leader` 指 rank 0 的 scheduler 角色，不是第 9 个 worker；这个盒子在 node 0 上，排在 TP 组之前。跨 rank 交接由 leader 经 torch distributed 把活交给 node 1 的 worker。worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
+- TP 组的盒子画成打开的：每台节点一行 4 个 worker，node 0 是 r0–r3，node 1 是 r4–r7。`NODE 0 · LEADER` 指 node 0 上 rank 0 的 scheduler 角色，不是第 9 个 worker；这个盒子排在 TP 组之前。跨 rank 交接由 leader 经 torch distributed 把活交给 node 1 的 worker。worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
 - 橙色输出路把新 token ID 送回 rank 0。本地 ZMQ 把它交给 node 0 的返回路径，转成文本后再按 SSE delta 发给客户端。
 - 两排画的是同一组节点和 worker 的输入、输出时刻。本图不展开序列化、socket 缓冲、取消和错误路径。
 

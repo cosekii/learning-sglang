@@ -15,6 +15,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -91,6 +94,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -167,6 +173,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 1,
+      "captionHeight": 30.140625,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -243,6 +252,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 1,
+      "captionHeight": 30.140625,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -319,6 +331,9 @@
         995.609375
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 3,
+      "captionHeight": 73.03125,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -395,6 +410,9 @@
         995.609375
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 3,
+      "captionHeight": 73.03125,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -471,6 +489,9 @@
         973.53125
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 2,
+      "captionHeight": 48.6875,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -547,6 +568,9 @@
         973.53125
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 2,
+      "captionHeight": 48.6875,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -623,6 +647,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -699,6 +726,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -775,6 +805,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 1,
+      "captionHeight": 30.140625,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -851,6 +884,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 1,
+      "captionHeight": 30.140625,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -927,6 +963,9 @@
         993.25
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 3,
+      "captionHeight": 73.03125,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -1003,6 +1042,9 @@
         993.25
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 3,
+      "captionHeight": 73.03125,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -1079,6 +1121,9 @@
         971.171875
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 2,
+      "captionHeight": 48.6875,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -1155,6 +1200,9 @@
         971.171875
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 2,
+      "captionHeight": 48.6875,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -1231,6 +1279,9 @@
         900
       ],
       "minFont": 15.545833333333334,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -1307,6 +1358,9 @@
         897.234375
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 2,
+      "captionHeight": 48.6875,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -1386,6 +1440,9 @@
         900
       ],
       "minFont": 19.9875,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -1462,6 +1519,9 @@
         1430.734375
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 4,
+      "captionHeight": 97.375,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",
@@ -1538,6 +1598,9 @@
         900
       ],
       "minFont": 14.805555555555557,
+      "captionLines": 2,
+      "captionHeight": 60.28125,
+      "captionLineHeight": 30.16,
       "dialogOpen": true,
       "dialogTop": 0,
       "ariaExpanded": "true",
@@ -1614,6 +1677,9 @@
         1242.71875
       ],
       "minFont": 11.760416666666666,
+      "captionLines": 2,
+      "captionHeight": 48.6875,
+      "captionLineHeight": 24.36,
       "dialogOpen": true,
       "dialogTop": 337.609375,
       "ariaExpanded": "true",

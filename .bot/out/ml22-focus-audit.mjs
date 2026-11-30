@@ -31,11 +31,18 @@ const probe = `(() => {
   const stage = document.querySelector('.stage').getBoundingClientRect();
   const canvas = document.querySelector('.canvas').getBoundingClientRect();
   const body = dialog?.querySelector('.deep-body');
+  const caption = document.querySelector('.caption');
+  const captionSpan = caption?.querySelector('span');
+  const captionLineHeight = caption ? parseFloat(getComputedStyle(caption).lineHeight) : 0;
+  const captionHeight = captionSpan?.getBoundingClientRect().height ?? 0;
   return {
     counter: document.querySelector('.counter')?.textContent?.replace(/\\s/g, '') ?? '',
     language: document.documentElement.dataset.lang,
     stage: [stage.x, stage.y, stage.width, stage.height],
     minFont: Math.min(...texts.map((el) => parseFloat(getComputedStyle(el).fontSize) * scale)),
+    captionLines: captionLineHeight ? Math.round(captionHeight / captionLineHeight) : null,
+    captionHeight,
+    captionLineHeight,
     dialogOpen: dialog?.open ?? false,
     dialogTop: dialog?.getBoundingClientRect().top ?? null,
     ariaExpanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
@@ -65,7 +72,10 @@ async function audit(page, name, lang, phone, screenshot) {
   check(JSON.stringify(opened.stage) === JSON.stringify(before.stage), `${name}: drawer resized the stage`);
   check(opened.pageOverflow <= 0, `${name}: page overflow ${opened.pageOverflow}`);
   if (phone) check(opened.dialogTop > 0 && opened.canvasVisible, `${name}: drawer covers the whole slide`);
-  else check(opened.minFont >= 10, `${name}: minimum visible SVG font ${opened.minFont}`);
+  else {
+    check(opened.minFont >= 10, `${name}: minimum visible SVG font ${opened.minFont}`);
+    check(opened.captionLines !== null && opened.captionLines <= 3, `${name}: open-drawer caption has ${opened.captionLines} lines`);
+  }
 
   const tabs = [];
   for (let i = 0; i < 8; i++) {

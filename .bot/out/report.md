@@ -19,6 +19,19 @@
 
 ---
 
+# lane k2 本轮报告 · ML-26 node leader 与 ML-21／22 证据补全
+
+日期：2026-11-29。类型：P1 修旧。开始 HEAD 与 `origin/tutorials` 均为 `e197674`，工作树干净。范围只有 ML 05 Step 6、共享 drawer 审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+
+- **ML-26 教程改动**：既有 `160a5e0` 已画出 8 个 worker、本地 ZMQ 和跨 rank 交接，`2294603` 已收窄 rank 0 输出。本轮补上尚未落在舞台上的 leader 节点归属：输入与输出的 `RANK 0 · LEADER` 改为 **`NODE 0 · LEADER`**，下排直接写 `rank 0 scheduler`；caption、双语 deep 与 MDX 同步说明 leader 在 node 0。worker、local ZMQ、cross-rank handoff 和 torch distributed 保持原机制，不重复造一套图。
+- **评分**：Step 6 作者复评为 R1–R5 **10/10**、机制 R6 **2/2（held reveal，DOM）**、易读 **12/12**、原十个非视觉项 **20/20**、新内容洞 **0**；原 #4/#5 待视觉复审，当前记 **22/24**。R1：「node 0 的 rank 0 调度器收到 token 后交给两节点的 8 个 worker，再把回答按 SSE delta 送回。」ML-26 只记作者补充修复完成，待协调固定复审，不自行核销。
+- **ML-26 矩阵**：`.bot/out/ml26-step6-matrix.mjs` 覆盖英中桌面、中文 390 px × direct／前步入口 × 早相／末相，共 **12 状态、`failures=[]`**。早相没有 leader，末相逐一断言 `NODE 0 · LEADER`、rank 0 scheduler、r0–r7、local ZMQ、cross-rank handoff、torch distributed 和正确的 rank 0 输出。桌面／手机最低 **14.806／11.760 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。
+- **目标硬门**：`npm run build` **73 页**通过；`BOOK=ml-sys ONLY=5 STEP=6 npm run readability` **0** 机械问题；chapter-5 deep-check、zh-check、英中全章 360／390／430 px mobile 和中文 Step 6 字号门全过。transcript 连续两次一致，**1,597 词**，SHA-256 `2d42c53d07769ddbd471eadb3fa6d267329619a26b8854aa6f6ab1f9f96db8e1`，无 clipped／overlap／rule。
+- **ML-21／22 证据补全**：`ml22-focus-audit.mjs` 新增 open-drawer 的 `captionLines`、`captionHeight`、`captionLineHeight`，桌面组合把 **caption ≤3 行**纳入硬断言。重跑仍为 **22 状态、`failures=[]`**，桌面 caption 实测 1 或 2 行。上一轮报告已明确把 stage 几何不变和最低 **14.806 CSS px** 记作 **ML-21 的 fix-review 支持证据**，不自行关闭 ML-21 或 ML-22。
+- **证据边界**：代表图 `.bot/out/ml26-step6-matrix/en-desktop-direct-final.png`；英文 Tesseract 可读出 node leader、8 个 worker、本地 ZMQ、跨 rank 交接与 rank 0 输出。当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过。未跑全站回归、真实 Dynamo、SGLang、GPU 或主人最终视觉验收。本轮 4323 dev server（pid 21312）已停止，审计标签页和浏览器均已关闭；`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4323/learning-sglang/ml-sys/ch/05-distributed-serving/?step=6`，查看前在本目录运行 `npx astro dev --background --port 4323`。
+
+---
+
 ## 2026-11-29 15:45 PST · lane k1 · Omni-72 第 2 章 Step 1 副本选择边界
 
 - **单元**：开始 HEAD 为 `5be99db`，工作树干净。按报告中的下一单元处理 **Omni-72**，本提交只改 Omni 02 Step 1 的双语组件、MDX、deep、生成 transcript 与评分记录；Omni-69～71 等 queued 批次未回写，`.bot/memory/` 未改。
@@ -36,9 +49,9 @@
 
 - **复现与根因**：Voxt 03 Step 5 中文 390 px 打开 deep 后，焦点顺序为 close → deep-body → Previous → Next → **BODY**，第 4 次 Tab 离开 modal。原生 `<dialog>` 在当前 Chrome 中仍让这个边界落到 `BODY`，所以只在 dialog 上补首尾循环：最后一个可聚焦对象按 Tab 回到 close，close 按 Shift+Tab 回到最后一个对象。生产代码净增 9 行。
 - **定点矩阵**：`.bot/out/ml22-focus-audit.mjs` 重跑 Voxt 03 Steps 5／6，覆盖英中桌面、英中 390 px、direct／前步入口，共 **16 状态**。每状态连续 8 次 Tab 均在 dialog 内，并显式验证最后一个对象回到 close；Esc 均关闭且焦点回到 Deep dive。**16／16 通过，BODY 次数 0**。
-- **跨书回归**：Learning SGLang Ch.2、Omni Ch.14 Step 7、ML Ch.6 各跑英文桌面和中文 390 px，加上述 16 状态共 **22 状态、`failures=[]`**。开 drawer 前后 stage 几何不变；桌面最低可见 SVG 字 **14.806 CSS px**；手机 sheet 顶边 **337.609 px** 且 canvas 保持可见；页面和 deep 横溢均为 0。Ch.2 中文 Step 1 的正文链接聚焦后按 ArrowRight，标题进入第 2 步且焦点仍在 dialog 内。
+- **跨书回归与 ML-21 支持证据**：Learning SGLang Ch.2、Omni Ch.14 Step 7、ML Ch.6 各跑英文桌面和中文 390 px，加上述 16 状态共 **22 状态、`failures=[]`**。开 drawer 前后 stage 几何不变；桌面最低可见 SVG 字 **14.806 CSS px**，drawer 打开时 caption 均 **≤3 行**，`report.json` 记录每个桌面状态的 `captionLines`、`captionHeight` 和 `captionLineHeight`。这些数据同时支持 **ML-21** 的定点 fix-review，不自行关闭。手机 sheet 顶边 **337.609 px** 且 canvas 保持可见；页面和 deep 横溢均为 0。Ch.2 中文 Step 1 的正文链接聚焦后按 ArrowRight，标题进入第 2 步且焦点仍在 dialog 内。
 - **硬门**：`npm run build` **73 页**通过；Voxt 03、Omni 14、ML 06、Learning SGLang 02 的 transcript 重生成均零 diff，无规则告警；四章英中 360／390／430 px mobile 均无 layout break，Ch.2 只有既有 FONT AUDIT。四章 deep-check、zh-check 全过；Voxt 03、Omni 14、ML 06 readability 各 **0** 机械问题。Ch.2 readability 仍报 **9** 个既有受保护英文问题，本轮未改英文，也不记为回归。`git diff --check` 干净。
-- **证据与边界**：报告为 `.bot/out/ml22-focus-audit/report.json`，代表图为 `.bot/out/ml22-focus-audit/voxt03-s5-zh-390-direct-deep.png` 和 `ml-sys-s1-zh-390-deep.png`。当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过；结论来自真实 Tab 操作、DOM、几何和上述硬门。ML-22 只记作者修复完成，待协调固定复审，不自行核销；ML-21、Voxt-22 和其他 queued 项未改。未跑全站回归、真实模型、GPU 或主人最终视觉验收。本轮 4323 dev server（pid 18360）已停止，审计标签页和浏览器均已关闭；收尾 `pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。
+- **证据与边界**：报告为 `.bot/out/ml22-focus-audit/report.json`，代表图为 `.bot/out/ml22-focus-audit/voxt03-s5-zh-390-direct-deep.png` 和 `ml-sys-s1-zh-390-deep.png`。当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过；结论来自真实 Tab 操作、DOM、几何和上述硬门。ML-22 只记作者修复完成，待协调固定复审，不自行核销；ML-21 已记录上述 stage 与字号支持证据，同样待协调固定复审；Voxt-22 和其他 queued 项未改。未跑全站回归、真实模型、GPU 或主人最终视觉验收。本轮 4323 dev server（pid 18360）已停止，审计标签页和浏览器均已关闭；收尾 `pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。
 
 ---
 

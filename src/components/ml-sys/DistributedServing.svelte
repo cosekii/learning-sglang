@@ -26,8 +26,8 @@
     caption: 'Stream:true returns answer pieces as SSE deltas. The cap still limits generation to 8 tokens.',
     captionZh: 'stream:true 让回答按 SSE delta 逐段返回。最多仍生成 8 个 token。',
   }, {
-    caption: 'Local ZMQ carries token IDs to rank 0, the leader scheduler. All 8 TP workers compute; rank 0 returns SSE deltas.',
-    captionZh: '本地 ZMQ 把 token 交给 rank 0 调度器。8 个 worker 计算后，rank 0 返回 SSE delta。',
+    caption: "Local ZMQ carries token IDs to node 0's rank 0 scheduler. All 8 TP workers compute; rank 0 returns SSE deltas.",
+    captionZh: '本地 ZMQ 把 token 交给 node 0 的 rank 0 调度器。8 个 worker 计算后，rank 0 返回 SSE delta。',
   }, {
     caption: 'For this streaming request, TTFT ends when delta 1 arrives. Add three later gaps to get E2E.',
     captionZh: '这条流式请求收到第 1 个 delta，TTFT 就结束。再加 3 段间隔，就是 E2E。',
@@ -361,8 +361,8 @@
           <g opacity={phase >= 2 ? 1 : 0}>
             <line x1="270" y1="136" x2="288" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <rect x="295" y="96" width="145" height="116" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="367" y="130" text-anchor="middle" class="small strong">RANK 0 · LEADER</text>
-            <text x="367" y="166" text-anchor="middle" class="small">{t('scheduler role', 'scheduler 角色')}</text>
+            <text x="367" y="130" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
+            <text x="367" y="166" text-anchor="middle" class="small">{t('rank 0 scheduler', 'rank 0 调度器')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="440" y1="136" x2="458" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
@@ -401,8 +401,8 @@
             <text x="582" y="345" text-anchor="middle" class="tiny">{t('rank 0 sends new token IDs', 'rank 0 送出新 token ID')}</text>
             <line x1="465" y1="292" x2="447" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
             <rect x="295" y="247" width="145" height="105" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="367" y="281" text-anchor="middle" class="small strong">RANK 0 · LEADER</text>
-            <text x="367" y="317" text-anchor="middle" class="small">{t('scheduler output', 'scheduler 输出')}</text>
+            <text x="367" y="281" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
+            <text x="367" y="317" text-anchor="middle" class="small">{t('rank 0 · scheduler output', 'rank 0 · scheduler 输出')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0}>
             <line x1="295" y1="292" x2="277" y2="292" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" />
@@ -428,8 +428,8 @@
             <line x1="150" y1="270" x2="150" y2="300" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <text x="165" y="292" class="small">local ZMQ</text>
             <rect x="35" y="310" width="230" height="85" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="339" text-anchor="middle" class="small strong">RANK 0 · LEADER</text>
-            <text x="150" y="370" text-anchor="middle" class="small">{t('scheduler role', 'scheduler 角色')}</text>
+            <text x="150" y="339" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
+            <text x="150" y="370" text-anchor="middle" class="small">{t('rank 0 scheduler', 'rank 0 调度器')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="150" y1="395" x2="150" y2="425" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
