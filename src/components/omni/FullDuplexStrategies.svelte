@@ -104,6 +104,8 @@
   const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 800][step] : [540, 590, 570, 610, 640, 640, 590, 640][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const replyBarWidth = (ms: number, at: number, full: number) => phase >= at ? (ms / DUPLEX_GENERATED_MS) * full : 0;
+  const profilerClockX = $derived(phase >= 3 ? 570 : phase >= 2 ? 450 : 90);
+  const profilerPhoneClockY = $derived(phase >= 3 ? 325 : phase >= 2 ? 229 : 133);
   const listenerX = (ms: number) => 80 + (ms - DUPLEX_INTERRUPTION_START_MS) * 0.2;
   // Step 4: the row cut happens at phase 4; before it, every generated row is still present.
   const qwenKept = $derived(phase >= 4 ? DUPLEX_QWEN_HEARD_ROWS : DUPLEX_QWEN_GENERATED_ROWS);
@@ -519,16 +521,20 @@
             <text x="90" y="150" class="small">{t('all required input present', '需要的输入都到齐')}</text>
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <rect x="90" y="184" width={DUPLEX_PROFILER_READY_TO_ADMITTED_MS * 2.4} height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="90" y="184" width={phase >= 2 ? DUPLEX_PROFILER_READY_TO_ADMITTED_MS * 2.4 : 0} height="58" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
             <text x={90 + DUPLEX_PROFILER_READY_TO_ADMITTED_MS * 1.2} y="219" text-anchor="middle" class="result">{DUPLEX_PROFILER_READY_TO_ADMITTED_MS} ms</text>
             <text x="450" y="126" text-anchor="middle" class="small strong">admitted</text>
             <text x="450" y="150" text-anchor="middle" class="small">{t('coordinator accepts', 'coordinator 接纳')}</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
-            <rect x={90 + DUPLEX_PROFILER_READY_TO_ADMITTED_MS * 2.4} y="184" width={DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS * 2.4} height="58" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x={90 + DUPLEX_PROFILER_READY_TO_ADMITTED_MS * 2.4} y="184" width={phase >= 3 ? DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS * 2.4 : 0} height="58" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 900ms" />
             <text x={90 + DUPLEX_PROFILER_READY_TO_ADMITTED_MS * 2.4 + DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS * 1.2} y="219" text-anchor="middle" class="result">{DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} ms</text>
             <text x="570" y="126" text-anchor="middle" class="small strong">first output</text>
             <text x="570" y="150" text-anchor="middle" class="small">{t('output buffer', '输出缓冲')}</text>
+          </g>
+          <g opacity={show(1)} style="transition: opacity 300ms">
+            <line x1="90" y1="174" x2="90" y2="252" stroke="var(--fg)" stroke-width="2" transform={`translate(${profilerClockX - 90} 0)`} style="transition: transform 900ms" />
+            <text x={profilerClockX} y="270" text-anchor="middle" class="small">{t('Unit clock', 'Unit 时钟')}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
             <text x="360" y="298" text-anchor="middle" class="result">ready_to_first_output = {DUPLEX_PROFILER_READY_TO_ADMITTED_MS} + {DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} = {DUPLEX_PROFILER_READY_TO_OUTPUT_MS} ms</text>
@@ -555,15 +561,19 @@
             <circle cx="38" cy="229" r="7" fill="var(--gen)" />
             <text x="58" y="225" class="small strong">{t('admitted', '接纳')}</text>
             <text x="58" y="249" class="small">{t('coordinator accepts', 'coordinator 接纳')}</text>
-            <rect x="18" y="386" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="18" y="386" width={phase >= 2 ? 264 : 0} height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
             <text x="150" y="420" text-anchor="middle" class="result">ready → admitted = {DUPLEX_PROFILER_READY_TO_ADMITTED_MS} ms</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
             <circle cx="38" cy="325" r="7" fill="var(--fg)" />
             <text x="58" y="321" class="small strong">{t('first output', '首个输出')}</text>
             <text x="58" y="345" class="small">{t('content enters output buffer', '内容进入输出缓冲')}</text>
-            <rect x="18" y="453" width="264" height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <rect x="18" y="453" width={phase >= 3 ? 264 : 0} height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 900ms" />
             <text x="150" y="487" text-anchor="middle" class="result">admitted → output = {DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} ms</text>
+          </g>
+          <g opacity={show(1)} style="transition: opacity 300ms">
+            <circle cx="38" cy={profilerPhoneClockY} r="11" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" style="transition: cy 900ms" />
+            <text x="150" y="724" text-anchor="middle" class="small">{t('ring = Unit clock', '圆环 = Unit 时钟')}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
             <text x="150" y="550" text-anchor="middle" class="result">total = {DUPLEX_PROFILER_READY_TO_ADMITTED_MS} + {DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} = {DUPLEX_PROFILER_READY_TO_OUTPUT_MS} ms</text>

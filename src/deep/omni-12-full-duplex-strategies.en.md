@@ -228,6 +228,7 @@ Sources: `sglang_omni/models/minicpm_o/session_adapters.py:118-179,219-236,469-5
 - A Unit is the work done for one append through the Session stages.
 - Ready means every required input is present. Admitted means the coordinator accepted the append.
 - The blue interval is 150 ms from ready to admitted. The orange interval is 50 ms from admitted to first output.
+- The vertical marker on desktop, or the ring on a phone, is the Unit clock. It moves from ready to admitted to first output while the two intervals grow to their measured durations.
 - First output enters the coordinator output buffer. It may be text, so it is not necessarily audio.
 
 ### Formula
