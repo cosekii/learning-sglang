@@ -29,7 +29,7 @@ The two rows exist. Step 2 presses Export…: how five things become one file wh
 - **1 · A consistent snapshot**: macOS's own sqlite3 `.backup` copies the database while Voxt keeps writing — you can keep dictating · a 5-minute budget.
 - **2 · Paths rewritten**: the database remembers where its files live; A's folder becomes the stand-in `/voxt-exported-library`, so the file works wherever it lands.
 - **3 · Checked, then copied**: the snapshot is opened and read through (integrity ok); the copy to your chosen place is checked byte for byte (SHA-256); a note says "Exported the library to Voxt-2026-11-28.voxtlibrary".
-- **The file**: settings · history · meetings · dictionary · snippets — one `.voxtlibrary`.
+- **The file**: one `.voxtlibrary` that fills in one line at a time — settings · history · meetings · dictionary · snippets, and the cards and sessions inside.
 
 ### In code
 
@@ -67,9 +67,8 @@ The file is on Mac B. Step 4 stages the import: a copy into the data folder, thr
 ### On the stage
 
 - **Mac B · Import… → "Import a library?"**: the file's library replaces this Mac's; Voxt then restarts. This Mac's library is kept as `voxtnew.db.before-import`. Buttons: Cancel · Choose file….
-- **1 · Staged**: the file is copied into B's data folder as `import.voxtlibrary`; the copy is checked byte for byte.
-- **2 · Three checks**: opens and reads clean (integrity) · is a Voxt library (its first tables) · a schema (the database's layout version) this Voxt reads: 1–13.
-- **3 · Marked, then restart**: `import.json` asks the next start to swap the library in → Voxt restarts. A failed check deletes the staged copy — nothing changes.
+- **1 · Staged, then checked**: the file is copied into B's data folder as `import.voxtlibrary`, checked byte for byte; then three checks land on that same file, one at a time — it opens and reads clean (integrity) · it is a Voxt library (its first tables) · a schema (the database's layout version) this Voxt reads: 1–13.
+- **2 · Marked, then restart**: `import.json` asks the next start to swap the library in → Voxt restarts. A failed check deletes the staged copy — nothing changes.
 
 ### In code
 

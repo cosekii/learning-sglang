@@ -4907,3 +4907,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **门**（本目录，收尾已 `astro dev stop`）：`npm run build` **73 页** rc=0；`BOOK=voxt ONLY=17 npm run transcript` 静默并重生成入库（diff 只在该句）；`BOOK=voxt ONLY=17 npm run mobile` 360／390／430 无布局破坏；`BOOK=voxt ONLY=17 npm run readability` 六步 0 机械问题；`git diff --check` 干净。本 clone 没有 `deep-check`／`zh-check` 脚本。
 - **环境**：本目录 `node_modules` 是指向协调 checkout 的符号链接，Vite 拒绝服务其中的客户端模块且只读；本轮**临时**在 `astro.config.mjs` 加 `cacheDir` 与 `server.fs.allow` 跑检查，提交前已原样还原（无 diff），没有在 `~/code/learning-sglang` 写任何文件，也没有重装依赖。
 - **遗留／下一步**：Voxt-23 是否关闭、Ch.17 整章 verdict 归协调固定复审。之后按 P1 顺序 Voxt-15～22；Voxt-22 只修指定两处中文手机 deep 横溢；做到 Voxt-17 时纳入新公开资料 #4819／#4820／#4821 与 Beta 152。
+
+## 2026-11-29 21:55 PST · lane d · Voxt-13 Ch.20 卡片与导出文件随相位变化
+
+- **单元**（direction：继续当前 Ch.19–20；Ch.19 已推，本轮做最后一章 Ch.20 `library-to-another-mac` 6 步，要求「卡片和导出文件须随相位变化，不得只移动 `.motion-focus`」）：每步让同一步的中心对象逐相改值、换状态或原地换名；导读框只跟随。
+- **逐步改法**（`src/components/voxt/LibraryAnotherMac.svelte`，caption／MDX 零 diff）：
+  - s1（相 6）：A 卡的 `voxtnew.db` 逐相长出 `settings · history` → `meetings · dictionary` → `snippets`＋卡片和会话；第 5 相才出现两扇门，第 6 相出本章地图。
+  - s2（相 5）：「THE FILE」常驻并逐行生长，计数 `1/3/5/5 of 5`，末相 `· checked`；快照／改路径／核对三个过程框仍逐相出现，收尾问题压在下面。
+  - s3（相 5）：文件面板逐相写出 `not in the file · recordings → models → API keys`，末相换成 `the file is one database`；右侧标签同步 `1/3 → 3/3`，三个「留下」框仍逐相出现。
+  - s4（相 7）：`import.voxtlibrary` 是同一张文件卡：第 1 相复制并逐字节核对，第 2／3／4 相依次落下 `✓ integrity`、`✓ first tables`、`✓ schema 1–13`，第 5 相写 `import.json` 并重启，第 6 相提问。
+  - s5（相 6）：启动前的数据文件夹就是动画对象：第 3 相 `voxtnew.db` 原地变成 `voxtnew.db.before-import`，第 4 相 `import.voxtlibrary` 原地变成 `voxtnew.db`、`import.json` 消失；路径／再检查框与两次改名条逐相配合，末相给出失败保底与新问题。
+  - s6（相 7）：B 打开的库逐相填 `settings · history` → `meetings · dictionary` → `snippets`＋卡片和会话；再出现 B 自己的待办、`NOTHING LOST`、整本书地图与收尾两行。
+  - 双语 deep 只改两处 `On the stage`：s2 的「这个文件」写明逐行装满，s4 的 1／2 编号改成「放好，再检查」「写上标记」；其余 `文件:行号` 不动。
+- **机制矩阵**（`.bot/out/voxt20-audit.mjs`／`report.json`，脚本与 json 跟踪）：**36 个入口**（6 步 × 英桌面／中桌面／中文 390 × direct，加每一步的 previous 入口；Step 1 的 previous 从 Ch.19 末步点 Next），逐相采样 **216 个相位状态、0 failures**。逐相断言：counter、`data-animation-step/phase/final-phase`、语言、hydrate（`viewBox` 720／300 与 `.lp-fill` 时长）、每步每相机制文字与上一相旧值消失、焦点在 viewBox 内且包含该相变化对象、焦点描边带不穿文字、文字两两不重叠、SVG 不出左右边、桌面最小字号 **10.131 CSS px**。冻结负控把每步所有相位冻成末相，**1–6 全部被拒**；`process.exitCode` 非零表示有失败。
+- **门**（本目录 dev server 4321，收尾已 `astro dev stop`）：`npm run build` **73 页** rc=0；`BOOK=voxt ONLY=20 npm run transcript` 静默并重生成入库；`BOOK=voxt node scripts/deep-check.mjs 20` 双语 6 节 ok；`BOOK=voxt ONLY=20 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=20 npm run readability` 六步 0 机械问题；`BOOK=voxt ONLY=20 npm run mobile` 360／390／430 无布局破坏；六步 `STEP=1…6 LANG=zh npm run mobile` 全过；`git diff --check` 干净。可见字号只是机械门，本模型不能读图，未写「已看图」。
+- **环境**：`node_modules` 原为指向协调 checkout 的只读符号链接，删掉本目录链接并从该目录复制一份到本目录（package／lockfile 无 diff，未进入或修改协调 checkout）。
+- **遗留／下一步**：Ch.20 与 Voxt-13 全章是否关闭归协调固定复审。按 direction，接下来按 P1 顺序处理 **Voxt-15～22**（Voxt-15 的 Ch.19 Step 2 已在前轮同一卡下移／回位修过，等复审）；**Voxt-22 只修指定两处中文手机 deep 横溢**；做到 **Voxt-17** 时纳入新的公开资料 **117,316 bytes**／SHA-256 `00adaf18…01234` 与 #4819／#4820／#4821、Beta 152，连同 #4747／#4750／#4800 进 shown／named only／omitted／deferred 矩阵与舞台落点。

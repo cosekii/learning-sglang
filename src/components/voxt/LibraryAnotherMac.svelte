@@ -62,10 +62,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [806, 806, 806, 846, 866, 866] : [560, 560, 560, 560, 560, 560])[step]);
-  const LP_PHONE: [number, number][] = [[236, 750], [236, 766], [236, 750], [236, 700], [236, 756], [236, 742]];
+  const H = $derived((phone ? [806, 806, 820, 700, 780, 866] : [560, 560, 560, 560, 560, 560])[step]);
+  const LP_PHONE: [number, number][] = [[236, 750], [236, 766], [236, 770], [96, 656], [236, 736], [236, 824]];
 
-  const PHASE_COUNTS = [5, 5, 5, 5, 5, 5];
+  const PHASE_COUNTS = [6, 5, 5, 7, 6, 7];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -89,19 +89,19 @@
     return () => timers.forEach(clearTimeout);
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
-    [{ x: 15, y: 58, w: 270, h: 84 }, { x: 15, y: 158, w: 270, h: 200 }, { x: 15, y: 158, w: 270, h: 200 }, { x: 15, y: 460, w: 270, h: 160 }, { x: 15, y: 636, w: 270, h: 110 }],
-    [{ x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 184, w: 270, h: 130 }, { x: 15, y: 330, w: 270, h: 130 }, { x: 15, y: 476, w: 270, h: 150 }, { x: 15, y: 642, w: 270, h: 80 }],
-    [{ x: 15, y: 58, w: 270, h: 150 }, { x: 30, y: 268, w: 240, h: 84 }, { x: 30, y: 366, w: 240, h: 84 }, { x: 30, y: 464, w: 240, h: 84 }, { x: 15, y: 580, w: 270, h: 110 }],
-    [{ x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 224, w: 270, h: 110 }, { x: 15, y: 350, w: 270, h: 150 }, { x: 15, y: 516, w: 270, h: 120 }, { x: 15, y: 516, w: 270, h: 120 }],
-    [{ x: 15, y: 58, w: 270, h: 140 }, { x: 15, y: 214, w: 270, h: 100 }, { x: 15, y: 330, w: 270, h: 90 }, { x: 15, y: 436, w: 270, h: 150 }, { x: 15, y: 602, w: 270, h: 100 }],
-    [{ x: 15, y: 58, w: 270, h: 140 }, { x: 15, y: 214, w: 270, h: 140 }, { x: 15, y: 370, w: 270, h: 100 }, { x: 15, y: 486, w: 270, h: 190 }, { x: 15, y: 692, w: 270, h: 60 }],
+    [{ x: 11, y: 54, w: 278, h: 92 }, { x: 11, y: 154, w: 278, h: 208 }, { x: 11, y: 154, w: 278, h: 208 }, { x: 11, y: 154, w: 278, h: 208 }, { x: 11, y: 456, w: 278, h: 168 }, { x: 11, y: 636, w: 278, h: 82 }],
+    [{ x: 11, y: 54, w: 278, h: 118 }, { x: 11, y: 638, w: 278, h: 110 }, { x: 11, y: 638, w: 278, h: 110 }, { x: 11, y: 638, w: 278, h: 110 }, { x: 11, y: 638, w: 278, h: 110 }],
+    [{ x: 11, y: 54, w: 278, h: 166 }, { x: 11, y: 228, w: 278, h: 348 }, { x: 11, y: 228, w: 278, h: 348 }, { x: 11, y: 228, w: 278, h: 348 }, { x: 11, y: 584, w: 278, h: 118 }],
+    [{ x: 11, y: 54, w: 278, h: 158 }, { x: 11, y: 220, w: 278, h: 228 }, { x: 11, y: 220, w: 278, h: 228 }, { x: 11, y: 220, w: 278, h: 228 }, { x: 11, y: 220, w: 278, h: 228 }, { x: 11, y: 436, w: 278, h: 108 }, { x: 11, y: 548, w: 278, h: 70 }],
+    [{ x: 11, y: 54, w: 278, h: 168 }, { x: 11, y: 230, w: 278, h: 108 }, { x: 11, y: 346, w: 278, h: 98 }, { x: 11, y: 54, w: 278, h: 512 }, { x: 11, y: 54, w: 278, h: 512 }, { x: 11, y: 578, w: 278, h: 108 }],
+    [{ x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 260, w: 278, h: 158 }, { x: 11, y: 426, w: 278, h: 98 }, { x: 11, y: 532, w: 278, h: 170 }],
   ] : [
-    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 200 }, { x: 20, y: 136, w: 330, h: 200 }, { x: 20, y: 352, w: 680, h: 80 }, { x: 20, y: 448, w: 680, h: 80 }],
-    [{ x: 20, y: 66, w: 680, h: 76 }, { x: 20, y: 158, w: 330, h: 130 }, { x: 370, y: 158, w: 330, h: 130 }, { x: 20, y: 304, w: 680, h: 100 }, { x: 20, y: 420, w: 680, h: 56 }],
-    [{ x: 20, y: 66, w: 330, h: 330 }, { x: 386, y: 106, w: 298, h: 76 }, { x: 386, y: 196, w: 298, h: 76 }, { x: 386, y: 286, w: 298, h: 76 }, { x: 20, y: 412, w: 680, h: 64 }],
-    [{ x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 192, w: 330, h: 110 }, { x: 370, y: 192, w: 330, h: 110 }, { x: 20, y: 318, w: 680, h: 84 }, { x: 20, y: 318, w: 680, h: 84 }],
-    [{ x: 20, y: 66, w: 680, h: 80 }, { x: 20, y: 162, w: 330, h: 100 }, { x: 370, y: 162, w: 330, h: 100 }, { x: 20, y: 278, w: 680, h: 110 }, { x: 20, y: 404, w: 680, h: 60 }],
-    [{ x: 20, y: 66, w: 330, h: 130 }, { x: 370, y: 66, w: 330, h: 130 }, { x: 20, y: 212, w: 680, h: 60 }, { x: 20, y: 288, w: 680, h: 128 }, { x: 20, y: 452, w: 680, h: 50 }],
+    [{ x: 16, y: 62, w: 688, h: 62 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 348, w: 688, h: 88 }, { x: 16, y: 440, w: 688, h: 60 }],
+    [{ x: 16, y: 62, w: 688, h: 84 }, { x: 16, y: 408, w: 688, h: 102 }, { x: 16, y: 408, w: 688, h: 102 }, { x: 16, y: 408, w: 688, h: 102 }, { x: 16, y: 408, w: 688, h: 102 }],
+    [{ x: 16, y: 62, w: 338, h: 338 }, { x: 366, y: 62, w: 338, h: 338 }, { x: 366, y: 62, w: 338, h: 338 }, { x: 366, y: 62, w: 338, h: 338 }, { x: 16, y: 408, w: 688, h: 72 }],
+    [{ x: 16, y: 62, w: 688, h: 118 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 362, w: 688, h: 98 }, { x: 16, y: 470, w: 688, h: 56 }],
+    [{ x: 16, y: 62, w: 688, h: 118 }, { x: 16, y: 188, w: 338, h: 108 }, { x: 366, y: 188, w: 338, h: 108 }, { x: 16, y: 62, w: 688, h: 340 }, { x: 16, y: 62, w: 688, h: 340 }, { x: 16, y: 408, w: 688, h: 72 }],
+    [{ x: 16, y: 62, w: 338, h: 178 }, { x: 16, y: 62, w: 338, h: 178 }, { x: 16, y: 62, w: 338, h: 178 }, { x: 16, y: 62, w: 338, h: 178 }, { x: 366, y: 62, w: 338, h: 178 }, { x: 16, y: 244, w: 688, h: 64 }, { x: 16, y: 312, w: 688, h: 146 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -129,23 +129,25 @@
           {#if phase >= 1}
             <rect x="40" y="202" width="150" height="22" rx="6" fill="var(--accent-soft)" />
             <text x="52" y="218" class="mono">voxtnew.db</text>
-            <text x="40" y="250" class="detail">{t('one database holds five things:', '一个数据库装着五样：')}</text>
-            <text x="40" y="274" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
-            <text x="40" y="298" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>
+            <text x="40" y="250" class="detail">{t('settings · history', '设置 · 历史')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="40" y="324" class="detail">{t('cards and sessions ride inside (Ch. 19)', '卡片和会话也装在里面（第 19 章）')}</text>
+            <text x="40" y="274" class="detail">{t('meetings · dictionary', '会议 · 词典')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="40" y="298" class="detail">{t('snippets', '片段')}</text>
+            <text x="40" y="322" class="detail">{t('cards and sessions inside (Ch. 19)', '卡片和会话也装在里面（第 19 章）')}</text>
           {/if}
           <rect x="370" y="136" width="330" height="200" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
           <text x="390" y="162" class="label muted">{t('THE NEW MAC · B', '新 Mac · B')}</text>
           <text x="390" y="186" class="detail">{t('nothing of yours yet', '还没有你的东西')}</text>
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="20" y="352" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="376" class="label">{t('SETTINGS → STORAGE → ANOTHER MAC', '设置 → 存储 → 换到另一台 Mac')}</text>
             <text x="40" y="400" class="detail">{t('Export library · the five things in one file — recordings, models, API keys stay', '导出资料库 · 五样装进一个文件 —— 录音、模型、API key 留下')}</text>
             <text x="40" y="422" class="detail">{t("Import library · replaces this Mac's library with the file's, then restarts", '导入资料库 · 用文件里的替换这台 Mac 的，然后重启')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <text x="28" y="462" class="pt">·</text>
             <text x="38" y="462" class="detail">{t('this chapter: one file out (2) · what stays, and why (3) · staged and checked (4)', '本章：装进一个文件（2）· 留下的与为什么（3）· 先放好再检查（4）')}</text>
             <text x="28" y="484" class="pt">·</text>
@@ -164,17 +166,19 @@
           {#if phase >= 1}
             <rect x="30" y="222" width="130" height="22" rx="6" fill="var(--accent-soft)" />
             <text x="42" y="238" class="mono">voxtnew.db</text>
-            <text x="30" y="270" class="detail">{t('one database holds five things:', '一个数据库装着五样：')}</text>
-            <text x="30" y="294" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
-            <text x="30" y="318" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>
+            <text x="30" y="270" class="detail">{t('settings · history', '设置 · 历史')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="30" y="344" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
+            <text x="30" y="294" class="detail">{t('meetings · dictionary', '会议 · 词典')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="30" y="318" class="detail">{t('snippets', '片段')}</text>
+            <text x="30" y="342" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
           {/if}
           <rect x="15" y="374" width="270" height="70" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
           <text x="30" y="398" class="label muted">{t('THE NEW MAC · B', '新 Mac · B')}</text>
           <text x="30" y="422" class="detail">{t('nothing of yours yet', '还没有你的东西')}</text>
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="15" y="460" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="484" class="label">{t('SETTINGS → ANOTHER MAC', '设置 → 换到另一台 Mac')}</text>
             <text x="30" y="508" class="detail">{t('Export library · the five things in', '导出资料库 · 五样装进')}</text>
@@ -183,7 +187,7 @@
             <text x="30" y="578" class="detail">{t("Import library · replaces this Mac's,", '导入资料库 · 用文件里的')}</text>
             <text x="30" y="600" class="detail">{t("with the file's, then restarts", '替换这台 Mac 的，然后重启')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <text x="22" y="652" class="pt">·</text>
             <text x="32" y="652" class="detail">{t('one file out (2) · what stays (3)', '一个文件（2）· 留下的（3）')}</text>
             <text x="22" y="674" class="pt">·</text>
@@ -225,11 +229,14 @@
             <text x="40" y="374" class="detail">{t('the copy to your chosen place is checked byte for byte (SHA-256)', '复制到你选的位置，逐字节核对（SHA-256）')}</text>
             <text x="40" y="396" class="detail">{t('a note says: "Exported the library to Voxt-2026-11-28.voxtlibrary"', '提示：「资料库已导出到 Voxt-2026-11-28.voxtlibrary」')}</text>
           {/if}
+          <rect x="20" y="408" width="680" height="102" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="40" y="428" class="label blue">{t(`THE FILE · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]} of 5${phase >= 4 ? ' · checked' : ''}`, `这个文件 · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]}/5${phase >= 4 ? ' · 已核对' : ''}`)}</text>
+          {#if phase >= 1}<text x="40" y="446" class="detail">{t('settings', '设置')}</text>{/if}
+          {#if phase >= 2}<text x="40" y="464" class="detail">{t('history · meetings', '历史 · 会议')}</text>{/if}
+          {#if phase >= 3}<text x="40" y="482" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>{/if}
           {#if phase >= 4}
-            <rect x="20" y="420" width="680" height="56" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="40" y="444" class="label blue">{t('THE FILE', '这个文件')}</text>
-            <text x="40" y="466" class="detail">{t('settings · history · meetings · dictionary · snippets — one .voxtlibrary', '设置 · 历史 · 会议 · 词典 · 片段 —— 一个 .voxtlibrary')}</text>
-            <text x={W / 2} y="522" text-anchor="middle" class="cut">{t('the file is the database — what about everything beside it?', '文件装的是数据库 —— 旁边的东西呢？')}</text>
+            <text x="40" y="500" class="detail">{t('+ cards and sessions (Ch. 19)', '+ 卡片和会话（第 19 章）')}</text>
+            <text x={W / 2} y="534" text-anchor="middle" class="cut">{t('the file is the database — what about everything beside it?', '文件装的是数据库 —— 旁边的东西呢？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/datadir/library.go (ExportLibrary); settings_storage_library.go.', '出处：internal/datadir/library.go（ExportLibrary）；settings_storage_library.go。')}</text>
         {:else}
@@ -262,12 +269,14 @@
             <text x="30" y="592" class="detail">{t('(SHA-256) → toast:', '（SHA-256）→ 提示：')}</text>
             <text x="30" y="614" class="detail">{t('"Exported the library"', '「资料库已导出」')}</text>
           {/if}
+          <rect x="15" y="642" width="270" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="30" y="664" class="label blue">{t(`THE FILE · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]} of 5`, `这个文件 · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]}/5`)}</text>
+          {#if phase >= 1}<text x="30" y="684" class="detail">{t('settings', '设置')}</text>{/if}
+          {#if phase >= 2}<text x="30" y="702" class="detail">{t('history · meetings', '历史 · 会议')}</text>{/if}
+          {#if phase >= 3}<text x="30" y="720" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>{/if}
           {#if phase >= 4}
-            <rect x="15" y="642" width="270" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="666" class="label blue">{t('THE FILE', '这个文件')}</text>
-            <text x="30" y="690" class="detail">{t('the five things, one', '五样东西，一个')}</text>
-            <text x="30" y="712" class="mono">.voxtlibrary</text>
-            <text x={W / 2} y="764" text-anchor="middle" class="cut">{t('what about everything beside it?', '旁边的东西呢？')}</text>
+            <text x="30" y="738" class="detail">{t('+ cards and sessions', '+ 卡片和会话')}</text>
+            <text x={W / 2} y="772" text-anchor="middle" class="cut">{t('what about everything beside it?', '旁边的东西呢？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/datadir/library.go.', '出处：internal/datadir/library.go。')}</text>
         {/if}
@@ -285,8 +294,10 @@
           <text x="40" y="196" class="detail">{t('snippets', '片段')}</text>
           <text x="40" y="232" class="detail">{t('cards and sessions ride inside (Ch. 19)', '卡片和会话也装在里面（第 19 章）')}</text>
           <text x="40" y="268" class="detail">{t('exported as one .voxtlibrary', '导出为一个 .voxtlibrary')}</text>
+          {#if phase >= 1 && phase < 4}<text x="40" y="306" class="detail">{t(`not in the file · ${phase === 1 ? 'recordings' : phase === 2 ? 'models' : 'API keys'}`, `不在文件里 · ${phase === 1 ? '录音' : phase === 2 ? '模型' : 'API key'}`)}</text>{/if}
+          {#if phase >= 4}<text x="40" y="306" class="detail">{t('the file is one database', '文件就是一个数据库')}</text>{/if}
           <rect x="370" y="66" width="330" height="330" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
-          <text x="390" y="92" class="label muted">{t('STAYS ON THIS MAC', '留在这台 Mac')}</text>
+          <text x="390" y="92" class="label muted">{t(`STAYS ON THIS MAC · ${Math.min(Math.max(phase, 1), 3)} of 3`, `留在这台 Mac · ${Math.min(Math.max(phase, 1), 3)}/3`)}</text>
           {#if phase >= 1}
             <rect x="386" y="106" width="298" height="76" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="402" y="130" class="label">{t('RECORDINGS', '录音')}</text>
@@ -313,14 +324,16 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: CHANGELOG.md (#4651); settings_storage.go.', '出处：CHANGELOG.md（#4651）；settings_storage.go。')}</text>
         {:else}
-          <rect x="15" y="58" width="270" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="15" y="58" width="270" height="152" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="30" y="82" class="label blue">{t('INTO THE FILE', '装进文件')}</text>
           <text x="30" y="106" class="mono">voxtnew.db</text>
           <text x="30" y="130" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
           <text x="30" y="152" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>
-          <text x="30" y="178" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
-          <rect x="15" y="224" width="270" height="340" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
-          <text x="30" y="248" class="label muted">{t('STAYS ON THIS MAC', '留在这台 Mac')}</text>
+          <text x="30" y="176" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
+          {#if phase >= 1 && phase < 4}<text x="30" y="199" class="detail">{t(`not in the file · ${phase === 1 ? 'recordings' : phase === 2 ? 'models' : 'API keys'}`, `不在文件里 · ${phase === 1 ? '录音' : phase === 2 ? '模型' : 'API key'}`)}</text>{/if}
+          {#if phase >= 4}<text x="30" y="199" class="detail">{t('the file is one database', '文件就是一个数据库')}</text>{/if}
+          <rect x="15" y="232" width="270" height="340" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+          <text x="30" y="256" class="label muted">{t(`STAYS ON THIS MAC · ${Math.min(Math.max(phase, 1), 3)} of 3`, `留在这台 Mac · ${Math.min(Math.max(phase, 1), 3)}/3`)}</text>
           {#if phase >= 1}
             <rect x="30" y="268" width="240" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="45" y="292" class="label">{t('RECORDINGS', '录音')}</text>
@@ -361,29 +374,22 @@
           <text x="40" y="136" class="detail">{t("this Mac's library is kept as voxtnew.db.before-import", '这台 Mac 的资料库留作 voxtnew.db.before-import')}</text>
           <text x="40" y="160" class="detail">{t('buttons: Cancel · Choose file…', '按钮：取消 · 选择文件…')}</text>
           {#if phase >= 1}
-            <rect x="20" y="192" width="330" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="216" class="label">{t('1 · STAGED', '1 · 放好')}</text>
-            <text x="40" y="240" class="detail">{t("the file is copied into B's data folder", '文件被复制进 B 的数据文件夹')}</text>
-            <text x="40" y="264" class="mono">import.voxtlibrary</text>
-            <text x="40" y="288" class="detail">{t('the copy checked byte for byte', '复制逐字节核对')}</text>
+            <rect x="20" y="192" width="680" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="216" class="label">{t('1 · STAGED, THEN CHECKED', '1 · 放好，再检查')}</text>
+            <text x="40" y="240" class="mono">import.voxtlibrary</text>
+            <text x="40" y="264" class="detail">{t('copied · checked byte for byte (SHA-256)', '复制 · 逐字节核对（SHA-256）')}</text>
+            {#if phase >= 2}<text x="40" y="288" class="detail">{t('✓ integrity · opens and reads clean', '✓ 完整性 · 能打开、通读无误')}</text>{/if}
+            {#if phase >= 3}<text x="40" y="312" class="detail">{t('✓ first tables · it is a Voxt library', '✓ 最初的表 · 它是 Voxt 资料库')}</text>{/if}
+            {#if phase >= 4}<text x="40" y="336" class="detail">{t(`✓ schema (layout) this Voxt reads: 1–${VOXT_LIBRARY_SCHEMA_MAX}`, `✓ 这个 Voxt 读得了的版本：1–${VOXT_LIBRARY_SCHEMA_MAX}`)}</text>{/if}
           {/if}
-          {#if phase >= 2}
-            <rect x="370" y="192" width="330" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="390" y="216" class="label">{t('2 · THREE CHECKS', '2 · 三道检查')}</text>
-            <text x="390" y="240" class="detail">{t('opens and reads clean (integrity)', '能打开、通读无误（完整性）')}</text>
-            <text x="390" y="262" class="detail">{t('is a Voxt library (its first tables)', '是 Voxt 资料库（最初的表）')}</text>
-            <text x="390" y="284" class="detail">{t(`a schema (layout) this Voxt reads: 1–${VOXT_LIBRARY_SCHEMA_MAX}`, `这个 Voxt 读得了的版本：1–${VOXT_LIBRARY_SCHEMA_MAX}`)}</text>
+          {#if phase >= 5}
+            <rect x="20" y="366" width="680" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="390" class="label">{t('2 · MARKED, THEN RESTART', '2 · 写上标记，然后重启')}</text>
+            <text x="40" y="414" class="mono">import.json</text>
+            <text x="40" y="438" class="detail">{t('asks the next start to swap → Voxt restarts · a failed check deletes the copy', '请下次启动换入 → 重启 · 检查不过就删掉副本')}</text>
           {/if}
-          {#if phase >= 3}
-            <rect x="20" y="318" width="680" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="342" class="label">{t('3 · MARKED, THEN RESTART', '3 · 写上标记，然后重启')}</text>
-            <text x="40" y="366" class="mono">import.json</text>
-            <text x="140" y="366" class="detail">{t('asks the next start to swap the library in → Voxt restarts', '请下一次启动换入资料库 → Voxt 重启')}</text>
-            <text x="40" y="390" class="detail">{t('a failed check deletes the staged copy — nothing changes', '检查不过就删掉放好的副本 —— 什么都不变')}</text>
-          {/if}
-          {#if phase >= 4}
-            <text x={W / 2} y="446" text-anchor="middle" class="cut">{t('the restart comes — what happens', '重启之后 —— 数据库关闭时，')}</text>
-            <text x={W / 2} y="470" text-anchor="middle" class="cut">{t('while the database is closed?', '发生了什么？')}</text>
+          {#if phase >= 6}
+            <text x={W / 2} y="490" text-anchor="middle" class="cut">{t('the restart comes — what happens while the database is closed?', '重启之后 —— 数据库关闭时发生了什么？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/datadir/library.go (StageImport); settings_storage.go.', '出处：internal/datadir/library.go（StageImport）；settings_storage.go。')}</text>
         {:else}
@@ -394,29 +400,23 @@
           <text x="30" y="150" class="detail">{t('kept as voxtnew.db.before-import', '原来的留作 voxtnew.db.before-import')}</text>
           <text x="30" y="178" class="detail">{t('buttons: Cancel · Choose file…', '按钮：取消 · 选择文件…')}</text>
           {#if phase >= 1}
-            <rect x="15" y="224" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="248" class="label">{t('1 · STAGED', '1 · 放好')}</text>
-            <text x="30" y="272" class="detail">{t("copied into B's data folder:", '复制进 B 的数据文件夹：')}</text>
-            <text x="30" y="296" class="mono">import.voxtlibrary</text>
-            <text x="30" y="320" class="detail">{t('checked byte for byte', '复制逐字节核对')}</text>
+            <rect x="15" y="224" width="270" height="200" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="248" class="label">{t('1 · STAGED, THEN CHECKED', '1 · 放好，再检查')}</text>
+            <text x="30" y="272" class="mono">import.voxtlibrary</text>
+            <text x="30" y="296" class="detail">{t('copied · checked byte for byte', '复制 · 逐字节核对')}</text>
+            {#if phase >= 2}<text x="30" y="320" class="detail">{t('✓ integrity · reads clean', '✓ 完整性 · 通读无误')}</text>{/if}
+            {#if phase >= 3}<text x="30" y="344" class="detail">{t('✓ first tables · a Voxt library', '✓ 最初的表 · 是 Voxt 资料库')}</text>{/if}
+            {#if phase >= 4}<text x="30" y="368" class="detail">{t(`✓ schema this Voxt reads: 1–${VOXT_LIBRARY_SCHEMA_MAX}`, `✓ 这个 Voxt 读得了：1–${VOXT_LIBRARY_SCHEMA_MAX}`)}</text>{/if}
+            {#if phase >= 4}<text x="30" y="392" class="detail">{t('a failed check deletes the copy', '检查不过就删掉副本')}</text>{/if}
           {/if}
-          {#if phase >= 2}
-            <rect x="15" y="350" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="374" class="label">{t('2 · THREE CHECKS', '2 · 三道检查')}</text>
-            <text x="30" y="398" class="detail">{t('opens and reads clean', '能打开、通读无误')}</text>
-            <text x="30" y="420" class="detail">{t('(integrity) · is a Voxt library', '（完整性）· 是 Voxt 资料库')}</text>
-            <text x="30" y="442" class="detail">{t('(its first tables) · a schema (layout)', '（最初的表）· 结构版本')}</text>
-            <text x="30" y="464" class="detail">{t(`this Voxt reads: 1–${VOXT_LIBRARY_SCHEMA_MAX}`, `这个 Voxt 读得了：1–${VOXT_LIBRARY_SCHEMA_MAX}`)}</text>
+          {#if phase >= 5}
+            <rect x="15" y="440" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="464" class="label">{t('2 · MARKED → RESTART', '2 · 标记 → 重启')}</text>
+            <text x="30" y="488" class="mono">import.json</text>
+            <text x="30" y="512" class="detail">{t('asks the next start to swap → restarts', '请下次启动换入 → 重启')}</text>
           {/if}
-          {#if phase >= 3}
-            <rect x="15" y="516" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="540" class="label">{t('3 · MARKED → RESTART', '3 · 标记 → 重启')}</text>
-            <text x="30" y="564" class="mono">import.json</text>
-            <text x="30" y="588" class="detail">{t('asks the next start to swap → restarts', '请下次启动换入 → 重启')}</text>
-            <text x="30" y="610" class="detail">{t('· a failed check deletes the copy', '· 检查不过就删掉副本')}</text>
-          {/if}
-          {#if phase >= 4}
-            <text x={W / 2} y="680" text-anchor="middle" class="cut">{t('what happens while it is closed?', '数据库关闭时发生了什么？')}</text>
+          {#if phase >= 6}
+            <text x={W / 2} y="566" text-anchor="middle" class="cut">{t('what happens while it is closed?', '数据库关闭时发生了什么？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/datadir/library.go.', '出处：internal/datadir/library.go。')}</text>
         {/if}
@@ -426,33 +426,35 @@
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('THE SWAP · WHILE THE DATABASE IS CLOSED', '交换 · 在数据库关闭时')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('two renames; a failure keeps the current library', '两次改名；任何失败都保住现在的资料库')}</text>
         {#if !phone}
-          <rect x="20" y="66" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <rect x="20" y="66" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="90" class="label">{t("MAC B · THE DATA FOLDER, BEFORE THE START", 'Mac B · 启动前的数据文件夹')}</text>
-          <text x="40" y="122" class="mono">voxtnew.db</text>
-          <text x="148" y="122" class="detail">{t("(B's library)", '（B 的资料库）')}</text>
-          <text x="310" y="122" class="mono">import.voxtlibrary</text>
-          <text x="440" y="122" class="detail">{t("(A's, staged)", '（A 的，放好了）')}</text>
-          <text x="600" y="122" class="mono">import.json</text>
+          <text x="40" y="118" class="mono">{phase >= 3 ? 'voxtnew.db.before-import' : 'voxtnew.db'}</text>
+          <text x="260" y="118" class="detail">{phase >= 3 ? t("(B's old, kept)", '（B 原来的，留着）') : t("(B's library)", '（B 的资料库）')}</text>
+          <text x="40" y="142" class="mono">{phase >= 4 ? 'voxtnew.db' : 'import.voxtlibrary'}</text>
+          <text x="260" y="142" class="detail">{phase >= 4 ? t("(A's, now open)", '（A 的，现在打开）') : t("(A's, staged)", '（A 的，放好了）')}</text>
+          {#if phase < 3}
+            <text x="40" y="166" class="mono">import.json</text>
+            <text x="260" y="166" class="detail">{t('(the marker)', '（标记）')}</text>
+          {/if}
           {#if phase >= 1}
-            <rect x="20" y="162" width="330" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="186" class="label">{t('1 · PATHS, AGAIN', '1 · 再改路径')}</text>
-            <text x="40" y="210" class="detail">{t("the stand-in → B's own folder", '替身 → B 自己的文件夹')}</text>
-            <text x="40" y="234" class="detail">{t("the file now points at B's files", '文件现在指向 B 的文件')}</text>
+            <rect x="20" y="192" width="330" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="216" class="label">{t('1 · PATHS, AGAIN', '1 · 再改路径')}</text>
+            <text x="40" y="240" class="detail">{t("the stand-in → B's own folder", '替身 → B 自己的文件夹')}</text>
+            <text x="40" y="264" class="detail">{t("the file now points at B's files", '文件现在指向 B 的文件')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="370" y="162" width="330" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="390" y="186" class="label">{t('2 · CHECKED AGAIN', '2 · 再查一遍')}</text>
-            <text x="390" y="210" class="detail">{t('the same three checks as the import', '和导入时一样的三道检查')}</text>
-            <text x="390" y="234" class="detail">{t('integrity · a Voxt library · a readable schema', '完整性 · Voxt 资料库 · 读得了的版本')}</text>
+            <rect x="370" y="192" width="330" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="390" y="216" class="label">{t('2 · CHECKED AGAIN', '2 · 再查一遍')}</text>
+            <text x="390" y="240" class="detail">{t('the same three checks as the import', '和导入时一样的三道检查')}</text>
+            <text x="390" y="264" class="detail">{t('integrity · a Voxt library · a readable schema', '完整性 · Voxt 资料库 · 读得了的版本')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="20" y="278" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="302" class="label">{t('3 · TWO RENAMES', '3 · 两次改名')}</text>
-            <text x="40" y="328" class="mono">voxtnew.db → voxtnew.db.before-import</text>
-            <text x="40" y="352" class="mono">import.voxtlibrary → voxtnew.db</text>
-            <text x="40" y="376" class="detail">{t("B's old library stays in the data folder", 'B 原来的资料库留在数据文件夹里')}</text>
+            <rect x="20" y="308" width="680" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="332" class="label">{t(`3 · TWO RENAMES · ${phase >= 4 ? '2' : '1'} of 2`, `3 · 两次改名 · ${phase >= 4 ? '2' : '1'}/2`)}</text>
+            <text x="40" y="358" class="mono">voxtnew.db → voxtnew.db.before-import</text>
+            {#if phase >= 4}<text x="40" y="384" class="mono">import.voxtlibrary → voxtnew.db</text>{/if}
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <rect x="20" y="404" width="680" height="60" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="40" y="428" class="label blue">{t('ANY FAILURE KEEPS THE CURRENT LIBRARY', '任何失败都保住现在的资料库')}</text>
             <text x="40" y="450" class="detail">{t("Voxt opens with A's library · B's old one stays beside it", 'Voxt 打开的是 A 的资料库 · B 原来的留在旁边')}</text>
@@ -460,40 +462,41 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/datadir/library.go (finishImport); internal/datadir/datadir.go (Resolve).', '出处：internal/datadir/library.go（finishImport）；internal/datadir/datadir.go（Resolve）。')}</text>
         {:else}
-          <rect x="15" y="58" width="270" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="80" class="label">{t('THE DATA FOLDER, BEFORE START', '启动前的数据文件夹')}</text>
-          <text x="30" y="108" class="mono">voxtnew.db</text>
-          <text x="132" y="108" class="detail">{t("(B's)", '（B 的）')}</text>
-          <text x="30" y="134" class="mono">import.voxtlibrary</text>
-          <text x="156" y="134" class="detail">{t("(A's, staged)", '（A 的，放好了）')}</text>
-          <text x="30" y="160" class="mono">import.json</text>
-          <text x="122" y="160" class="detail">{t('(the marker)', '（标记）')}</text>
+          <rect x="15" y="58" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('THE DATA FOLDER, BEFORE START', '启动前的数据文件夹')}</text>
+          <text x="30" y="108" class="mono">{phase >= 3 ? 'voxtnew.db.before-import' : 'voxtnew.db'}</text>
+          <text x="190" y="108" class="detail">{phase >= 3 ? t("(B's old)", '（B 原来的）') : t("(B's)", '（B 的）')}</text>
+          <text x="30" y="134" class="mono">{phase >= 4 ? 'voxtnew.db' : 'import.voxtlibrary'}</text>
+          <text x="190" y="134" class="detail">{phase >= 4 ? t("(A's)", '（A 的）') : t("(A's, staged)", '（A 的，放好了）')}</text>
+          {#if phase < 3}
+            <text x="30" y="160" class="mono">import.json</text>
+            <text x="150" y="160" class="detail">{t('(the marker)', '（标记）')}</text>
+          {/if}
           {#if phase >= 1}
-            <rect x="15" y="214" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="238" class="label">{t('1 · PATHS, AGAIN', '1 · 再改路径')}</text>
-            <text x="30" y="262" class="detail">{t("the stand-in → B's own folder", '替身 → B 自己的文件夹')}</text>
-            <text x="30" y="284" class="detail">{t("the file points at B's files", '文件指向 B 的文件')}</text>
+            <rect x="15" y="224" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="248" class="label">{t('1 · PATHS, AGAIN', '1 · 再改路径')}</text>
+            <text x="30" y="272" class="detail">{t("the stand-in → B's own folder", '替身 → B 自己的文件夹')}</text>
+            <text x="30" y="294" class="detail">{t("the file points at B's files", '文件指向 B 的文件')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="330" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="354" class="label">{t('2 · CHECKED AGAIN', '2 · 再查一遍')}</text>
-            <text x="30" y="378" class="detail">{t('the same three checks:', '同样的三道检查：')}</text>
-            <text x="30" y="400" class="detail">{t('integrity · library · schema', '完整性 · 资料库 · 版本')}</text>
+            <rect x="15" y="340" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="364" class="label">{t('2 · CHECKED AGAIN', '2 · 再查一遍')}</text>
+            <text x="30" y="388" class="detail">{t('integrity · library · schema', '完整性 · 资料库 · 版本')}</text>
+            <text x="30" y="410" class="detail">{t('the same three checks as the import', '和导入时一样的三道检查')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="436" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="460" class="label">{t('3 · TWO RENAMES', '3 · 两次改名')}</text>
-            <text x="30" y="486" class="mono">voxtnew.db →</text>
-            <text x="30" y="508" class="mono">voxtnew.db.before-import</text>
-            <text x="30" y="536" class="mono">import.voxtlibrary →</text>
-            <text x="30" y="558" class="mono">voxtnew.db</text>
+            <rect x="15" y="456" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="480" class="label">{t(`3 · TWO RENAMES · ${phase >= 4 ? '2' : '1'} of 2`, `3 · 两次改名 · ${phase >= 4 ? '2' : '1'}/2`)}</text>
+            <text x="30" y="506" class="mono">voxtnew.db →</text>
+            <text x="30" y="528" class="mono">voxtnew.db.before-import</text>
+            {#if phase >= 4}<text x="30" y="550" class="mono">import.voxtlibrary → voxtnew.db</text>{/if}
           {/if}
-          {#if phase >= 4}
-            <rect x="15" y="602" width="270" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="626" class="label blue">{t('FAILURE KEEPS THE CURRENT ONE', '失败就保住现在的')}</text>
-            <text x="30" y="650" class="detail">{t("Voxt opens with A's library;", 'Voxt 打开 A 的资料库；')}</text>
-            <text x="30" y="672" class="detail">{t("B's old one stays beside it", 'B 原来的留在旁边')}</text>
-            <text x={W / 2} y="740" text-anchor="middle" class="cut">{t("what is still B's own to do?", '还有什么要 B 自己来？')}</text>
+          {#if phase >= 5}
+            <rect x="15" y="572" width="270" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="596" class="label blue">{t('FAILURE KEEPS THE CURRENT ONE', '失败就保住现在的')}</text>
+            <text x="30" y="620" class="detail">{t("Voxt opens with A's library;", 'Voxt 打开 A 的资料库；')}</text>
+            <text x="30" y="640" class="detail">{t("B's old one stays beside it", 'B 原来的留在旁边')}</text>
+            <text x={W / 2} y="676" text-anchor="middle" class="cut">{t("what is still B's own to do?", '还有什么要 B 自己来？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: library.go (finishImport); datadir.go.', '出处：library.go（finishImport）；datadir.go。')}</text>
         {/if}
@@ -503,69 +506,70 @@
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('THE NEW MAC, AND THE WHOLE BOOK', '新 Mac，和整本书')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('what comes over, what each Mac does itself', '什么跟过来了，什么各机自备')}</text>
         {#if !phone}
-          <rect x="20" y="66" width="330" height="130" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="20" y="66" width="330" height="170" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="40" y="90" class="label blue">{t("MAC B OPENS WITH A'S LIBRARY", 'Mac B 打开的是 A 的资料库')}</text>
-          <text x="40" y="114" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
-          <text x="40" y="136" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>
-          <text x="40" y="168" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
-          {#if phase >= 1}
-            <rect x="370" y="66" width="330" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="390" y="90" class="label">{t("B'S OWN TO-DOS", 'B 自己要做的')}</text>
-            <text x="390" y="114" class="detail">{t("paste the API keys into B's Keychain (Ch. 5)", '把 API key 贴进 B 的钥匙串（第 5 章）')}</text>
-            <text x="390" y="136" class="detail">{t("download B's models (Ch. 11)", '下载 B 的模型（第 11 章）')}</text>
-            <text x="390" y="168" class="detail">{t('recordings stay on A (Ch. 9)', '录音留在 A 上（第 9 章）')}</text>
-          {/if}
-          {#if phase >= 2}
-            <rect x="20" y="212" width="680" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="236" class="label">{t('NOTHING LOST', '没有东西丢失')}</text>
-            <text x="40" y="258" class="detail">{t("A's library is untouched · B's old one kept as voxtnew.db.before-import", 'A 的资料库没动过 · B 原来的留作 voxtnew.db.before-import')}</text>
-          {/if}
+          {#if phase >= 1}<text x="40" y="118" class="detail">{t('settings · history', '设置 · 历史')}</text>{/if}
+          {#if phase >= 2}<text x="40" y="142" class="detail">{t('meetings · dictionary', '会议 · 词典')}</text>{/if}
           {#if phase >= 3}
-            <rect x="20" y="288" width="680" height="128" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="312" class="label">{t("THE WHOLE BOOK · ONE SENTENCE'S WORLD", '整本书 · 一句话的世界')}</text>
-            <text x="40" y="340" class="detail">{t('1–6 · one dictation: hotkey → sound → text → polished → placed', '1–6 · 一次听写：快捷键 → 声音 → 文字 → 整理好 → 落进 app')}</text>
-            <text x="40" y="364" class="detail">{t('7–11 · the desktop around it: delivery, dictionary, history, files, models', '7–11 · 桌面上的文字：交付、词典、历史、文件、模型')}</text>
-            <text x="40" y="388" class="detail">{t('12–16 · meetings and evidence: two tracks, then check the evidence', '12–16 · 会议与证据：两条音轨，再核对证据')}</text>
-            <text x="40" y="410" class="detail">{t('17–20 · beyond dictation: rewrite, snippets, cards, this move', '17–20 · 口述之外：改写、片段、卡片、这次搬家')}</text>
+            <text x="40" y="166" class="detail">{t('snippets', '片段')}</text>
+            <text x="40" y="188" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="464" text-anchor="middle" class="cut">{t('Ch. 1 followed one sentence from a hotkey to finished text.', '第 1 章跟着一句话，从快捷键走到文字。')}</text>
-            <text x={W / 2} y="490" text-anchor="middle" class="cut">{t('What you taught Voxt along the way now travels in one file.', '一路上你教给 Voxt 的，现在一个文件就能带走。')}</text>
+            <rect x="370" y="66" width="330" height="170" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="390" y="90" class="label">{t("B'S OWN TO-DOS", 'B 自己要做的')}</text>
+            <text x="390" y="118" class="detail">{t("paste the API keys into B's Keychain (Ch. 5)", '把 API key 贴进 B 的钥匙串（第 5 章）')}</text>
+            <text x="390" y="142" class="detail">{t("download B's models (Ch. 11)", '下载 B 的模型（第 11 章）')}</text>
+            <text x="390" y="166" class="detail">{t('recordings stay on A (Ch. 9)', '录音留在 A 上（第 9 章）')}</text>
+          {/if}
+          {#if phase >= 5}
+            <rect x="20" y="248" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="272" class="label">{t('NOTHING LOST', '没有东西丢失')}</text>
+            <text x="40" y="294" class="detail">{t("A's library is untouched · B's old one kept as voxtnew.db.before-import", 'A 的资料库没动过 · B 原来的留作 voxtnew.db.before-import')}</text>
+          {/if}
+          {#if phase >= 6}
+            <rect x="20" y="316" width="680" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="340" class="label">{t("THE WHOLE BOOK · ONE SENTENCE'S WORLD", '整本书 · 一句话的世界')}</text>
+            <text x="40" y="368" class="detail">{t('1–6 · one dictation: hotkey → sound → text → polished → placed', '1–6 · 一次听写：快捷键 → 声音 → 文字 → 整理好 → 落进 app')}</text>
+            <text x="40" y="392" class="detail">{t('7–11 · the desktop around it: delivery, dictionary, history, files, models', '7–11 · 桌面上的文字：交付、词典、历史、文件、模型')}</text>
+            <text x="40" y="416" class="detail">{t('12–16 · meetings and evidence: two tracks, then check the evidence', '12–16 · 会议与证据：两条音轨，再核对证据')}</text>
+            <text x="40" y="438" class="detail">{t('17–20 · beyond dictation: rewrite, snippets, cards, this move', '17–20 · 口述之外：改写、片段、卡片、这次搬家')}</text>
+            <text x={W / 2} y="486" text-anchor="middle" class="cut">{t('Ch. 1 followed one sentence from a hotkey to finished text.', '第 1 章跟着一句话，从快捷键走到文字。')}</text>
+            <text x={W / 2} y="508" text-anchor="middle" class="cut">{t('What you taught Voxt along the way now travels in one file.', '一路上你教给 Voxt 的，现在一个文件就能带走。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/datadir/library.go; CHANGELOG.md (#4651).', '出处：internal/datadir/library.go；CHANGELOG.md（#4651）。')}</text>
         {:else}
-          <rect x="15" y="58" width="270" height="140" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="15" y="58" width="270" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="30" y="82" class="label blue">{t("B OPENS WITH A'S LIBRARY", 'B 打开的是 A 的资料库')}</text>
-          <text x="30" y="106" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
-          <text x="30" y="128" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>
-          <text x="30" y="152" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
-          <text x="30" y="178" class="detail">{t('recordings stay on A (Ch. 9)', '录音留在 A 上（第 9 章）')}</text>
-          {#if phase >= 1}
-            <rect x="15" y="214" width="270" height="140" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="238" class="label">{t("B'S OWN TO-DOS", 'B 自己要做的')}</text>
-            <text x="30" y="262" class="detail">{t('paste the API keys into', '把 API key 贴进')}</text>
-            <text x="30" y="284" class="detail">{t("B's Keychain (Ch. 5)", 'B 的钥匙串（第 5 章）')}</text>
-            <text x="30" y="308" class="detail">{t("download B's models (Ch. 11)", '下载 B 的模型（第 11 章）')}</text>
-            <text x="30" y="332" class="detail">{t('recordings stay on A (Ch. 9)', '录音留在 A 上（第 9 章）')}</text>
-          {/if}
-          {#if phase >= 2}
-            <rect x="15" y="370" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="394" class="label">{t('NOTHING LOST', '没有东西丢失')}</text>
-            <text x="30" y="418" class="detail">{t("A's library is untouched · B's old", 'A 的资料库没动过 · B 原来的')}</text>
-            <text x="30" y="440" class="detail">{t('one: voxtnew.db.before-import', '留作 voxtnew.db.before-import')}</text>
-          {/if}
+          {#if phase >= 1}<text x="30" y="106" class="detail">{t('settings · history', '设置 · 历史')}</text>{/if}
+          {#if phase >= 2}<text x="30" y="130" class="detail">{t('meetings · dictionary', '会议 · 词典')}</text>{/if}
           {#if phase >= 3}
-            <rect x="15" y="486" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="510" class="label">{t('THE WHOLE BOOK', '整本书')}</text>
-            <text x="30" y="534" class="detail">{t('1–6 · one dictation', '1–6 · 一次听写')}</text>
-            <text x="30" y="556" class="detail">{t('7–11 · the desktop around it', '7–11 · 桌面上的文字')}</text>
-            <text x="30" y="578" class="detail">{t('12–16 · meetings and evidence', '12–16 · 会议与证据')}</text>
-            <text x="30" y="600" class="detail">{t('17–20 · beyond dictation:', '17–20 · 口述之外：')}</text>
-            <text x="30" y="622" class="detail">{t('rewrite, snippets, cards, this move', '改写、片段、卡片、这次搬家')}</text>
+            <text x="30" y="154" class="detail">{t('snippets', '片段')}</text>
+            <text x="30" y="178" class="detail">{t('cards and sessions too (Ch. 19)', '卡片和会话也在（第 19 章）')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="700" text-anchor="middle" class="cut">{t('Ch. 1: one sentence, hotkey → text.', '第 1 章：一句话，快捷键 → 文字。')}</text>
-            <text x={W / 2} y="724" text-anchor="middle" class="cut">{t('What you taught Voxt travels in one file.', '你教给 Voxt 的，一个文件带走。')}</text>
+            <rect x="15" y="264" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="288" class="label">{t("B'S OWN TO-DOS", 'B 自己要做的')}</text>
+            <text x="30" y="312" class="detail">{t('paste the API keys into', '把 API key 贴进')}</text>
+            <text x="30" y="334" class="detail">{t("B's Keychain (Ch. 5)", 'B 的钥匙串（第 5 章）')}</text>
+            <text x="30" y="356" class="detail">{t("download B's models (Ch. 11)", '下载 B 的模型（第 11 章）')}</text>
+            <text x="30" y="378" class="detail">{t('recordings stay on A (Ch. 9)', '录音留在 A 上（第 9 章）')}</text>
+          {/if}
+          {#if phase >= 5}
+            <rect x="15" y="430" width="270" height="90" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="454" class="label">{t('NOTHING LOST', '没有东西丢失')}</text>
+            <text x="30" y="478" class="detail">{t("A's library is untouched · B's old", 'A 的资料库没动过 · B 原来的')}</text>
+            <text x="30" y="500" class="detail">{t('one kept as voxtnew.db.before-import', '留作 voxtnew.db.before-import')}</text>
+          {/if}
+          {#if phase >= 6}
+            <rect x="15" y="536" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="560" class="label">{t('THE WHOLE BOOK', '整本书')}</text>
+            <text x="30" y="584" class="detail">{t('1–6 · one dictation', '1–6 · 一次听写')}</text>
+            <text x="30" y="606" class="detail">{t('7–11 · the desktop around it', '7–11 · 桌面上的文字')}</text>
+            <text x="30" y="628" class="detail">{t('12–16 · meetings and evidence', '12–16 · 会议与证据')}</text>
+            <text x="30" y="650" class="detail">{t('17–20 · beyond dictation:', '17–20 · 口述之外：')}</text>
+            <text x="30" y="672" class="detail">{t('rewrite, snippets, cards, this move', '改写、片段、卡片、这次搬家')}</text>
+            <text x={W / 2} y="758" text-anchor="middle" class="cut">{t('Ch. 1: one sentence, hotkey → text.', '第 1 章：一句话，快捷键 → 文字。')}</text>
+            <text x={W / 2} y="782" text-anchor="middle" class="cut">{t('What you taught Voxt travels in one file.', '你教给 Voxt 的，一个文件带走。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: library.go; CHANGELOG.md.', '出处：library.go；CHANGELOG.md。')}</text>
         {/if}
