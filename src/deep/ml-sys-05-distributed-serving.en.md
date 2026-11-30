@@ -272,7 +272,7 @@ The one-token-per-delta assumption applies only to this constructed example. The
 
 ### Next
 
-The service can now start, stream an answer and report client-side waits. The next chapter adds a training process beside it to show how answers, training and new weights form one slime loop.
+The service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 8 separates the recorded evidence from the unchecked claims.
 
 Sources: Chapter 1 Steps 1, 2 and 4 in this book; `DEMO_*` and `DYNAMO_SMOKE_MAX_TOKENS` in `src/ml-sys/numbers.ts`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`; the generation, training and weight-update sequence in `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81`.
 
@@ -282,7 +282,7 @@ Sources: Chapter 1 Steps 1, 2 and 4 in this book; `DEMO_*` and `DYNAMO_SMOKE_MAX
 
 ### On the stage
 
-- Blue setup fields record the pinned Dynamo version `670661f6`, two nodes with TP 8, and the HTTP `:8080` streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.
+- Blue setup fields record the pinned Dynamo version `670661f6`, two nodes with 4 workers per node and TP 8, and the HTTP `:8080` streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.
 - Orange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.
 - The final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.
 
@@ -296,7 +296,11 @@ $$N_{\mathrm{TP}}=N_{\mathrm{nodes}}\times N_{\mathrm{workers/node}}=2\times4=8$
 | $N_{\mathrm{nodes}}$ | Machines in the public example | Step 2: 2 |
 | $N_{\mathrm{workers/node}}$ | TP workers on each machine | Step 3: 4 |
 
-The blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7's `0`, `250` and `325` ms stay out of this record because they are constructed teaching times, not measurements from this service.
+The blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.
+
+### Derived · not drawn
+
+Step 7's `0`, `250` and `325` ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.
 
 ### Why these fields
 

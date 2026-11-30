@@ -27,7 +27,7 @@
     captionZh: 'stream:true 让回答按 SSE delta 逐段返回。最多仍生成 8 个 token。',
   }, {
     caption: "Local ZMQ carries token IDs to node 0's rank 0 leader. After 8 workers compute, node 0's HTTP path sends SSE deltas.",
-    captionZh: '本地 ZMQ 把 token 交给 node 0 的 rank 0 调度器。8 个 worker 计算后，node 0 的 HTTP 路径发送 SSE delta。',
+    captionZh: '本地 ZMQ 把 token 交给 node 0 的 rank 0。8 个 worker 计算后，node 0 的 HTTP 路径发送 SSE delta。',
   }, {
     caption: 'For this streaming request, TTFT ends when delta 1 arrives. Add three later gaps to get E2E.',
     captionZh: '这条流式请求收到第 1 个 delta，TTFT 就结束。再加 3 段间隔，就是 E2E。',
@@ -89,7 +89,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion && step !== 7}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <defs>
         <marker id="serve-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
@@ -341,7 +341,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Placeholders replace local names; 8 is a teaching cap.', '占位符代替本机名称；8 是教学上限。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('One stream does not test quality, speed or concurrency.', '一条流不检验质量、速度或并发。')}</text>
       {:else if step === 5}
-        <text x={phone ? 18 : 36} y="30" class="title">{t('Rank 0 leads the TP workers', 'rank 0 调度器派发工作')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('Rank 0 leads the TP workers', 'rank 0 给 worker 派活')}</text>
         {#if phone}
           <text x="18" y="55" class="label">{t('ZMQ = local messages · blue in · orange out', 'ZMQ = 本机消息 · 蓝进 · 橙出')}</text>
         {:else}
@@ -365,7 +365,7 @@
             <line x1="270" y1="136" x2="288" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
             <rect x="295" y="96" width="145" height="116" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="367" y="130" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
-            <text x="367" y="166" text-anchor="middle" class="small">{t('rank 0 · assigns work', 'rank 0 调度器')}</text>
+            <text x="367" y="166" text-anchor="middle" class="small">{t('rank 0 · assigns work', 'rank 0 给 worker 派活')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="440" y1="136" x2="458" y2="136" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
@@ -432,7 +432,7 @@
             <text x="165" y="292" class="small">local ZMQ</text>
             <rect x="35" y="310" width="230" height="85" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="339" text-anchor="middle" class="small strong">NODE 0 · LEADER</text>
-            <text x="150" y="370" text-anchor="middle" class="small">{t('rank 0 · assigns work', 'rank 0 调度器')}</text>
+            <text x="150" y="370" text-anchor="middle" class="small">{t('rank 0 · assigns work', 'rank 0 给 worker 派活')}</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0}>
             <line x1="150" y1="395" x2="150" y2="425" stroke="var(--accent)" stroke-width="3" marker-end="url(#serve-arrow-blue)" />
@@ -530,10 +530,10 @@
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'blue = recorded · orange = missing' : 'record = evidence to recheck · blue = recorded · orange = missing', '蓝 = 已记录 · 橙 = 还缺')}</text>
         {#if !phone}
           <rect x="30" y="82" width="320" height="278" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="46" y="110" class="section">SETUP · RECORDED</text>
+          <text x="46" y="110" class="section">SETUP</text>
           {#each [
             { y: 140, text: 'VERSION · Dynamo 670661f6', textZh: '版本 · Dynamo 670661f6' },
-            { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · TP ${DYNAMO_TP_SIZE} · <model>`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · TP ${DYNAMO_TP_SIZE} · <model>` },
+            { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · 4 / node · TP ${DYNAMO_TP_SIZE} · <model>`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · 4 / node · TP ${DYNAMO_TP_SIZE} · <model>` },
             { y: 220, text: 'HARDWARE · GPU + memory: ______', textZh: '硬件 · GPU + 显存：______', missing: true },
             { y: 260, text: `ENTRY · HTTP :${DYNAMO_HTTP_PORT} · stream:true`, textZh: `入口 · HTTP :${DYNAMO_HTTP_PORT} · stream:true` },
           ] as row}
@@ -557,10 +557,10 @@
           </g>
         {:else}
           <rect x="20" y="82" width="260" height="220" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="36" y="110" class="section">SETUP · RECORDED</text>
+          <text x="36" y="110" class="section">SETUP</text>
           {#each [
             { y: 140, text: 'VERSION · Dynamo 670661f6', textZh: '版本 · Dynamo 670661f6' },
-            { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · TP ${DYNAMO_TP_SIZE}`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · TP ${DYNAMO_TP_SIZE}` },
+            { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · 4 / node · TP ${DYNAMO_TP_SIZE}`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · 4 / node · TP ${DYNAMO_TP_SIZE}` },
             { y: 220, text: 'HARDWARE · GPU + memory: ______', textZh: '硬件 · GPU + 显存：______', missing: true },
             { y: 260, text: `ENTRY · HTTP :${DYNAMO_HTTP_PORT} · stream:true`, textZh: `入口 · HTTP :${DYNAMO_HTTP_PORT} · stream:true` },
           ] as row}

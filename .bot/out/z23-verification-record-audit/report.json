@@ -1,6 +1,6 @@
 {
   "failures": [],
-  "stateCount": 18,
+  "stateCount": 21,
   "states": [
     {
       "name": "en-desktop-direct",
@@ -18,18 +18,19 @@
         1172,
         900
       ],
-      "texts": "loops|A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP · RECORDED|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
-      "minFont": 14.806,
+      "texts": "A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · 4 / node · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with 4 workers per node and TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.\nDerived · not drawn\nStep 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "en-desktop-direct",
@@ -47,18 +48,19 @@
         1172,
         900
       ],
-      "texts": "loops|A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP · RECORDED|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
-      "minFont": 14.806,
+      "texts": "A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · 4 / node · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with 4 workers per node and TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.\nDerived · not drawn\nStep 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "en-desktop-direct",
@@ -76,7 +78,37 @@
         1172,
         900
       ],
-      "texts": "loops|A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP · RECORDED|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "texts": "A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · 4 / node · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "minFont": 15.546,
+      "overlap": 0,
+      "out": 0,
+      "pageOverflow": 0,
+      "dialogOpen": true,
+      "ariaExpanded": "true",
+      "focusInside": true,
+      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with 4 workers per node and TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.\nDerived · not drawn\nStep 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepOverflow": 0,
+      "deepLinks": 2,
+      "mathNodes": 4,
+      "loopTextCount": 0
+    },
+    {
+      "name": "en-desktop-previous",
+      "moment": "step7-deep",
+      "step": "6",
+      "phase": "1",
+      "finalPhase": "5",
+      "counter": "07/08",
+      "caption": "For this streaming request, TTFT ends when delta 1 arrives. Add three later gaps to get E2E.",
+      "captionLines": 2,
+      "language": "en",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "texts": "loops|Put the timers at the client|same stream:true request · orange = SSE delta arrivals · blue = time spans|REQUEST SENT|0 ms|DELTA 1 ARRIVES|250 ms|TTFT|+250 ms|What did this one stream actually prove?|Chapter 1 constructed times; one token per delta here, but real SSE events may differ.",
       "minFont": 14.806,
       "overlap": 0,
       "out": 0,
@@ -84,10 +116,11 @@
       "dialogOpen": true,
       "ariaExpanded": "true",
       "focusInside": true,
-      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepText": "Step 7 · Measure the same stream at the client\nOne sentence. The client measures TTFT from request submission to delta 1, then adds three later delta gaps to get E2E.\nOn the stage\n\nThe client sends Step 5’s stream:true request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.\nThe first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.\nThis constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.\nBoth timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.\n\nFormula and symbols\nE2E=t4−t0=TTFT+∑i=24ITLi\\mathrm{E2E}=t_4-t_0=\\mathrm{TTFT}+\\sum_{i=2}^{4}\\mathrm{ITL}_iE2E=t4​−t0​=TTFT+∑i=24​ITLi​\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourcet0t_0t0​Time when the client sends the requestChapter 1 constructed example: 0 mst4t_4t4​Time when the client receives content delta 4Chapter 1 constructed example: 325 msTTFT\\mathrm{TTFT}TTFTWait from request submission to content delta 1Chapter 1 Step 1: 250 msITLi\\mathrm{ITL}_iITLi​Gap between adjacent content delta arrivalsChapter 1 Step 2: 25, 20 and 30 msE2E\\mathrm{E2E}E2EWhole wait from request submission to the last content deltaChapter 1 Step 4\nThe numbers on the stage\nTTFT=250−0=250 ms\\mathrm{TTFT}=250-0=250\\ \\mathrm{ms}TTFT=250−0=250 ms\n∑i=24ITLi=25+20+30=75 ms\\sum_{i=2}^{4}\\mathrm{ITL}_i=25+20+30=75\\ \\mathrm{ms}∑i=24​ITLi​=25+20+30=75 ms\nE2E=325−0=250+75=325 ms\\mathrm{E2E}=325-0=250+75=325\\ \\mathrm{ms}E2E=325−0=250+75=325 ms\nThe one-token-per-delta assumption applies only to this constructed example. The final [DONE] marker ends the SSE stream after the last content delta; this E2E boundary excludes later cleanup, as in Chapter 1. Locating a wait inside the service requires timestamps or tracing at the relevant boundaries.\nNext\nThe service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 8 separates the recorded evidence from the unchecked claims.\nSources: Chapter 1 Steps 1, 2 and 4 in this book; DEMO_* and DYNAMO_SMOKE_MAX_TOKENS in src/ml-sys/numbers.ts; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299; the generation, training and weight-update sequence in Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81.\n",
       "deepOverflow": 0,
-      "deepLinks": 2,
-      "mathNodes": 4
+      "deepLinks": 0,
+      "mathNodes": 9,
+      "loopTextCount": 1
     },
     {
       "name": "en-desktop-previous",
@@ -105,18 +138,19 @@
         1172,
         900
       ],
-      "texts": "loops|A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP · RECORDED|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
-      "minFont": 14.806,
+      "texts": "A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · 4 / node · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with 4 workers per node and TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.\nDerived · not drawn\nStep 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "en-desktop-previous",
@@ -134,18 +168,19 @@
         1172,
         900
       ],
-      "texts": "loops|A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP · RECORDED|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
-      "minFont": 14.806,
+      "texts": "A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · 4 / node · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with 4 workers per node and TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.\nDerived · not drawn\nStep 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "en-desktop-previous",
@@ -163,18 +198,19 @@
         1172,
         900
       ],
-      "texts": "loops|A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP · RECORDED|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
-      "minFont": 14.806,
+      "texts": "A service verification record|record = evidence to recheck · blue = recorded · orange = missing|SETUP|VERSION · Dynamo 670661f6|CONFIG · 2 nodes · 4 / node · TP 8 · <model>|HARDWARE · GPU + memory: ______|ENTRY · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|LOGS · startup + errors: ______|WARMUP · practice requests: ______|RUNS · success: ___ / ___|EACH RUN · TTFT · ITL · E2E|OUTPUT · expected answer: ______|NOT VERIFIED HERE|multi-node readiness · quality · speed|Blanks are unrecorded, not zero.|Next: how does slime connect answers, training and new weights in a loop?",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": true,
       "ariaExpanded": "true",
       "focusInside": true,
-      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements. Step 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
+      "deepText": "Step 8 · Record what the service actually proved\nOne sentence. A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.\nOn the stage\n\nBlue setup fields record the pinned Dynamo version 670661f6, two nodes with 4 workers per node and TP 8, and the HTTP :8080 streaming entry. The hardware field stays orange because this chapter did not record the GPU model or memory.\nOrange evidence fields appear in order: startup and error logs, warm-up practice requests, successful runs and per-run TTFT / ITL / E2E, then an expected answer for an output check. Warm-up means practice requests before timing.\nThe final orange box names three unverified claims: multi-node readiness, answer quality and speed. Blue marks recorded setup; orange marks missing evidence.\n\nThe numbers on the stage\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nSymbolMeaningSourceNTPN_{\\mathrm{TP}}NTP​TP workers in the configurationStep 3NnodesN_{\\mathrm{nodes}}Nnodes​Machines in the public exampleStep 2: 2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​TP workers on each machineStep 3: 4\nThe blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.\nDerived · not drawn\nStep 7’s 0, 250 and 325 ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.\nWhy these fields\nZero-to-sglang first checks a response and the logs, then keeps warm-up consistent, counts successful requests and examines timing metrics. It also separates random-text performance from answer quality. A real record therefore needs the model, hardware and version beside the command and evidence. A single curl response can show that one request reached inference; it cannot establish multi-node readiness, output quality or performance under load.\nNext\nChapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime’s loop of answers, training and new weights.\nSources: zero-to-sglang Part 0.2: Deploy Your First SGLang Server, especially startup and the first request; Part IV Chapter 1: Deploying SGLang with the Cookbook, §§4–5. The chapter’s configuration and pinned Dynamo commit come from Steps 2–6.",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-desktop-direct",
@@ -192,18 +228,19 @@
         1172,
         900
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
-      "minFont": 14.806,
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-desktop-direct",
@@ -221,18 +258,19 @@
         1172,
         900
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
-      "minFont": 14.806,
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-desktop-direct",
@@ -250,7 +288,37 @@
         1172,
         900
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "minFont": 15.546,
+      "overlap": 0,
+      "out": 0,
+      "pageOverflow": 0,
+      "dialogOpen": true,
+      "ariaExpanded": "true",
+      "focusInside": true,
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepOverflow": 0,
+      "deepLinks": 2,
+      "mathNodes": 4,
+      "loopTextCount": 0
+    },
+    {
+      "name": "zh-desktop-previous",
+      "moment": "step7-deep",
+      "step": "6",
+      "phase": "1",
+      "finalPhase": "5",
+      "counter": "07/08",
+      "caption": "这条流式请求收到第 1 个 delta，TTFT 就结束。再加 3 段间隔，就是 E2E。",
+      "captionLines": 1,
+      "language": "zh",
+      "stage": [
+        268,
+        0,
+        1172,
+        900
+      ],
+      "texts": "循环|在客户端放计时点|同一条 stream:true 请求 · 橙 = SSE delta 到达 · 蓝 = 时间段|请求发出|0 ms|收到第 1 个 delta|250 ms|TTFT|+250 ms|这一条流到底证明了什么？|第 1 章构造时间；本例每个 delta 一个 token，真实 SSE 事件未必如此。",
       "minFont": 14.806,
       "overlap": 0,
       "out": 0,
@@ -258,10 +326,11 @@
       "dialogOpen": true,
       "ariaExpanded": "true",
       "focusInside": true,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 7 步 · 在客户端测量同一条流\n一句话。 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。\n图上是什么\n\n客户端在 0 ms 发出第 5 步的 stream:true 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。\n第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。\n这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。\n计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。\n\n公式与符号\nE2E=t4−t0=TTFT+∑i=24ITLi\\mathrm{E2E}=t_4-t_0=\\mathrm{TTFT}+\\sum_{i=2}^{4}\\mathrm{ITL}_iE2E=t4​−t0​=TTFT+∑i=24​ITLi​\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来t0t_0t0​客户端发出请求的时刻第 1 章构造例，0 mst4t_4t4​客户端收到第 4 个内容 delta 的时刻第 1 章构造例，325 msTTFT\\mathrm{TTFT}TTFT请求发出到收到第 1 个内容 delta 的等待第 1 章第 1 步，250 msITLi\\mathrm{ITL}_iITLi​相邻两个内容 delta 到达客户端的间隔第 1 章第 2 步，25、20、30 msE2E\\mathrm{E2E}E2E请求发出到收到末个内容 delta 的全程耗时第 1 章第 4 步\n代入图上的数\nTTFT=250−0=250 ms\\mathrm{TTFT}=250-0=250\\ \\mathrm{ms}TTFT=250−0=250 ms\n∑i=24ITLi=25+20+30=75 ms\\sum_{i=2}^{4}\\mathrm{ITL}_i=25+20+30=75\\ \\mathrm{ms}∑i=24​ITLi​=25+20+30=75 ms\nE2E=325−0=250+75=325 ms\\mathrm{E2E}=325-0=250+75=325\\ \\mathrm{ms}E2E=325−0=250+75=325 ms\n每个 delta 携带一个 token 只适用于这条构造流。最后的 [DONE] 在末个内容 delta 之后结束 SSE 流；E2E 不计入后续清理，边界与第 1 章相同。若要定位等待落在服务内部的哪一段，需要在相应边界另加时间戳或 tracing。\n接下来\n这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 8 步把已经记录的证据和没查的说法分开。\n来源：本书第 1 章第 1、2、4 步；src/ml-sys/numbers.ts 的 DEMO_* 与 DYNAMO_SMOKE_MAX_TOKENS；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299；Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81 的生成、训练和权重更新顺序。\n",
       "deepOverflow": 0,
-      "deepLinks": 2,
-      "mathNodes": 4
+      "deepLinks": 0,
+      "mathNodes": 9,
+      "loopTextCount": 1
     },
     {
       "name": "zh-desktop-previous",
@@ -279,18 +348,19 @@
         1172,
         900
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
-      "minFont": 14.806,
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-desktop-previous",
@@ -308,18 +378,19 @@
         1172,
         900
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
-      "minFont": 14.806,
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-desktop-previous",
@@ -337,18 +408,19 @@
         1172,
         900
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
-      "minFont": 14.806,
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8 · <model>|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样连成回答、训练和新权重的循环？",
+      "minFont": 15.546,
       "overlap": 0,
       "out": 0,
       "pageOverflow": 0,
       "dialogOpen": true,
       "ariaExpanded": "true",
       "focusInside": true,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-390-direct",
@@ -366,7 +438,7 @@
         390,
         1372.078125
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
       "minFont": 11.76,
       "overlap": 0,
       "out": 0,
@@ -374,10 +446,11 @@
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-390-direct",
@@ -395,7 +468,7 @@
         390,
         1372.078125
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
       "minFont": 11.76,
       "overlap": 0,
       "out": 0,
@@ -403,10 +476,11 @@
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-390-direct",
@@ -424,7 +498,7 @@
         390,
         1372.078125
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
       "minFont": 11.76,
       "overlap": 0,
       "out": 0,
@@ -432,10 +506,41 @@
       "dialogOpen": true,
       "ariaExpanded": "true",
       "focusInside": true,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
+    },
+    {
+      "name": "zh-390-previous",
+      "moment": "step7-deep",
+      "step": "6",
+      "phase": "1",
+      "finalPhase": "5",
+      "counter": "07/08",
+      "caption": "这条流式请求收到第 1 个 delta，TTFT 就结束。再加 3 段间隔，就是 E2E。",
+      "captionLines": 2,
+      "language": "zh",
+      "stage": [
+        0,
+        57.375,
+        390,
+        1172.015625
+      ],
+      "texts": "循环|在客户端放计时点|橙 = delta 到达 · 蓝 = 时间段|请求发出|0 ms|TTFT +250 ms|收到第 1 个 delta|250 ms|这一条流到底证明了什么？|第 1 章构造时间；本例 1 delta = 1 token。",
+      "minFont": 11.76,
+      "overlap": 0,
+      "out": 0,
+      "pageOverflow": 0,
+      "dialogOpen": true,
+      "ariaExpanded": "true",
+      "focusInside": true,
+      "deepText": "第 7 步 · 在客户端测量同一条流\n一句话。 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。\n图上是什么\n\n客户端在 0 ms 发出第 5 步的 stream:true 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。\n第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。\n这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。\n计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。\n\n公式与符号\nE2E=t4−t0=TTFT+∑i=24ITLi\\mathrm{E2E}=t_4-t_0=\\mathrm{TTFT}+\\sum_{i=2}^{4}\\mathrm{ITL}_iE2E=t4​−t0​=TTFT+∑i=24​ITLi​\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来t0t_0t0​客户端发出请求的时刻第 1 章构造例，0 mst4t_4t4​客户端收到第 4 个内容 delta 的时刻第 1 章构造例，325 msTTFT\\mathrm{TTFT}TTFT请求发出到收到第 1 个内容 delta 的等待第 1 章第 1 步，250 msITLi\\mathrm{ITL}_iITLi​相邻两个内容 delta 到达客户端的间隔第 1 章第 2 步，25、20、30 msE2E\\mathrm{E2E}E2E请求发出到收到末个内容 delta 的全程耗时第 1 章第 4 步\n代入图上的数\nTTFT=250−0=250 ms\\mathrm{TTFT}=250-0=250\\ \\mathrm{ms}TTFT=250−0=250 ms\n∑i=24ITLi=25+20+30=75 ms\\sum_{i=2}^{4}\\mathrm{ITL}_i=25+20+30=75\\ \\mathrm{ms}∑i=24​ITLi​=25+20+30=75 ms\nE2E=325−0=250+75=325 ms\\mathrm{E2E}=325-0=250+75=325\\ \\mathrm{ms}E2E=325−0=250+75=325 ms\n每个 delta 携带一个 token 只适用于这条构造流。最后的 [DONE] 在末个内容 delta 之后结束 SSE 流；E2E 不计入后续清理，边界与第 1 章相同。若要定位等待落在服务内部的哪一段，需要在相应边界另加时间戳或 tracing。\n接下来\n这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 8 步把已经记录的证据和没查的说法分开。\n来源：本书第 1 章第 1、2、4 步；src/ml-sys/numbers.ts 的 DEMO_* 与 DYNAMO_SMOKE_MAX_TOKENS；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299；Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81 的生成、训练和权重更新顺序。\n",
+      "deepOverflow": 0,
+      "deepLinks": 0,
+      "mathNodes": 9,
+      "loopTextCount": 1
     },
     {
       "name": "zh-390-previous",
@@ -449,11 +554,11 @@
       "language": "zh",
       "stage": [
         0,
-        57.375,
+        -327.625,
         390,
         1372.078125
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
       "minFont": 11.76,
       "overlap": 0,
       "out": 0,
@@ -461,10 +566,11 @@
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-390-previous",
@@ -478,11 +584,11 @@
       "language": "zh",
       "stage": [
         0,
-        57.375,
+        -327.625,
         390,
         1372.078125
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
       "minFont": 11.76,
       "overlap": 0,
       "out": 0,
@@ -490,10 +596,11 @@
       "dialogOpen": false,
       "ariaExpanded": "false",
       "focusInside": false,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     },
     {
       "name": "zh-390-previous",
@@ -507,11 +614,11 @@
       "language": "zh",
       "stage": [
         0,
-        57.375,
+        -327.625,
         390,
         1372.078125
       ],
-      "texts": "循环|服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP · RECORDED|版本 · Dynamo 670661f6|配置 · 2 节点 · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
+      "texts": "服务验证记录|蓝 = 已记录 · 橙 = 还缺|SETUP|版本 · Dynamo 670661f6|配置 · 2 节点 · 4 / node · TP 8|硬件 · GPU + 显存：______|入口 · HTTP :8080 · stream:true|EVIDENCE · FILL ON A REAL RUN|日志 · 启动 + 错误：______|预热 · 计时前练习请求：______|运行 · 成功：___ / ___|EACH RUN · TTFT · ITL · E2E|输出 · 期望回答：______|本实验未验证|多节点就绪 · 质量 · 速度|空白表示没记录，不表示 0。|下一章：slime 怎样重复回答 → 训练 → 新权重？",
       "minFont": 11.76,
       "overlap": 0,
       "out": 0,
@@ -519,10 +626,11 @@
       "dialogOpen": true,
       "ariaExpanded": "true",
       "focusInside": true,
-      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点 TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
+      "deepText": "第 8 步 · 记录服务到底证明了什么\n一句话。 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。\n图上是什么\n\n蓝色配置格记录固定 Dynamo 版本 670661f6、两节点各 4 个 worker、TP 8 和 HTTP :8080 流式入口。硬件格是橙色，因为本章没有记录 GPU 型号和显存。\n橙色证据格依次出现：启动与错误日志、计时前的 warmup 练习请求、成功运行数、每次运行的 TTFT / ITL / E2E，以及用于输出核对的期望回答。warmup 指正式计时前先跑几次请求。\n最后的橙框列出三项未验证内容：多节点就绪、回答质量和速度。蓝色表示已经记录的配置，橙色表示还缺的证据。\n\n代入图上的数\nNTP=Nnodes×Nworkers/node=2×4=8N_{\\mathrm{TP}}=N_{\\mathrm{nodes}}\\times N_{\\mathrm{workers/node}}=2\\times4=8NTP​=Nnodes​×Nworkers/node​=2×4=8\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n符号是什么从哪来NTPN_{\\mathrm{TP}}NTP​配置中的 TP worker 数第 3 步NnodesN_{\\mathrm{nodes}}Nnodes​公开例子中的机器数第 2 步，2Nworkers/nodeN_{\\mathrm{workers/node}}Nworkers/node​每台机器上的 TP worker 数第 3 步，4\n空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。\n图外推导\n第 7 步的 0、250、325 ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。\n为什么记这些字段\nzero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请求并查看计时指标，同时把随机文本性能与回答质量分开。真实记录还要把模型、硬件和版本放在命令与证据旁边。一条 curl 回答只能说明一个请求走过推理，不能证明多节点就绪、输出质量或负载下的性能。\n接下来\n第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。\n来源：zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务 的启动与首次请求；第 4 部分第 1 章：用 Cookbook 部署 SGLang §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。",
       "deepOverflow": 0,
       "deepLinks": 2,
-      "mathNodes": 4
+      "mathNodes": 4,
+      "loopTextCount": 0
     }
   ]
 }
