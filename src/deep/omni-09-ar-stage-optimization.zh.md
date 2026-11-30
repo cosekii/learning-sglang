@@ -231,7 +231,7 @@ $$p=512-300=212$$
 - `异步 decode` 可以让 launch N 和 resolve N−1 重叠，改变的是顺序，不是模型工作量。
 - `CUDA graph` 对固定 bucket 重放已录层序列，没有合适 graph 就回退 eager。
 - 这些机制不保证同时出现在一个模型配置里。第 1–4 步使用 MOSS-TTS 和通用 reference service，第 5–6 步使用 Qwen3-Omni 的 audio encoder。
-- `vocoder` 把 codec frames 变成声音。Learning SGLang 第 20 章第 1–3 步已经给出：十个 Qwen frames 组成一段 800 ms chunk。播放器要在当前 chunk 播完前拿到下一段。
+- `vocoder` 把 codec frames 变成声音。AR 先产生十帧；随后 frames 变成 `sent`，vocoder 从 `waiting` 变成 `decoding`。下一相才把 vocoder 标为 `decoded`，并产出 `800 ms sound · ready`。Learning SGLang 第 20 章第 1–3 步已经给出：十个 Qwen frames 组成一段 800 ms chunk。播放器要在当前 chunk 播完前拿到下一段。
 - 蓝色表示 frames 和声音，橙色表示播放期限。最后的问题问 vocoder 怎样赶上期限，本章不声称它已经赶上。
 
 ### 公式与符号

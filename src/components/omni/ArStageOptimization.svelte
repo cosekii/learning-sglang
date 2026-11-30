@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 6, 6, 5, 7, 4, 5];
+  const PHASE_COUNTS = [5, 6, 6, 5, 7, 4, 8];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -564,16 +564,25 @@
             <text x="65" y="457" text-anchor="middle" class="small strong">AR</text>
             <line x1="106" y1="451" x2="132" y2="451" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
             <rect x="140" y="422" width="160" height="57" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="220" y="457" text-anchor="middle" class="small strong">{OPT_VOCODER_FRAMES_PER_CHUNK} codec frames</text>
-            <line x1="301" y1="451" x2="337" y2="451" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
-            <rect x="345" y="422" width="130" height="57" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="410" y="457" text-anchor="middle" class="small strong">vocoder</text>
-            <line x1="476" y1="451" x2="512" y2="451" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
-            <rect x="520" y="422" width="170" height="57" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="605" y="457" text-anchor="middle" class="small strong">{OPT_VOCODER_CHUNK_MS} ms {t('sound', '声音')}</text>
-            <text x="360" y="514" text-anchor="middle" class="result">{OPT_VOCODER_FRAMES_PER_CHUNK} × {OPT_VOCODER_FRAME_MS} ms = {OPT_VOCODER_CHUNK_MS} ms</text>
-            <text x="360" y="546" text-anchor="middle" class="small strong" style="fill:var(--gen)">{t('orange deadline = next chunk before the current one ends', '橙色期限 = 当前 chunk 播完前拿到下一段')}</text>
-            <text x="360" y="583" text-anchor="middle" class="result">{t('How can the vocoder keep sound ahead of playback?', 'vocoder 怎样让声音赶在播放前到达？')}</text>
+            <text x="220" y="446" text-anchor="middle" class="small strong">{OPT_VOCODER_FRAMES_PER_CHUNK} codec frames</text>
+            <text x="220" y="466" text-anchor="middle" class="small">{phase >= 5 ? t('sent', '已交出') : t('ready', '已生成')}</text>
+            {#if phase >= 5}
+              <line x1="301" y1="451" x2="337" y2="451" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
+            {/if}
+            <rect x="345" y="422" width="130" height="57" rx="8" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+            <text x="410" y="446" text-anchor="middle" class="small strong">vocoder</text>
+            <text x="410" y="466" text-anchor="middle" class="small">{phase >= 6 ? t('decoded', '已解码') : phase >= 5 ? t('decoding', '解码中') : t('waiting', '等待')}</text>
+            {#if phase >= 6}
+              <line x1="476" y1="451" x2="512" y2="451" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
+              <rect x="520" y="422" width="170" height="57" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="605" y="446" text-anchor="middle" class="small strong">{OPT_VOCODER_CHUNK_MS} ms {t('sound', '声音')}</text>
+              <text x="605" y="466" text-anchor="middle" class="small">{t('ready', '已就绪')}</text>
+              <text x="360" y="514" text-anchor="middle" class="result">{OPT_VOCODER_FRAMES_PER_CHUNK} × {OPT_VOCODER_FRAME_MS} ms = {OPT_VOCODER_CHUNK_MS} ms</text>
+              <text x="360" y="546" text-anchor="middle" class="small strong" style="fill:var(--gen)">{t('orange deadline = next chunk before the current one ends', '橙色期限 = 当前 chunk 播完前拿到下一段')}</text>
+            {/if}
+            {#if phase >= 7}
+              <text x="360" y="583" text-anchor="middle" class="result">{t('How can the vocoder keep sound ahead of playback?', 'vocoder 怎样让声音赶在播放前到达？')}</text>
+            {/if}
           </g>
         {:else}
           {#each summary as item, i}
@@ -589,16 +598,25 @@
             <text x="18" y="476" class="small strong">{t('NEXT HAND-OFF', '下一次交接')}</text>
             <text x="18" y="501" class="label">{t('vocoder = frames → sound', 'vocoder = frames → 声音')}</text>
             <rect x="18" y="519" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="553" text-anchor="middle" class="small strong">AR → {OPT_VOCODER_FRAMES_PER_CHUNK} codec frames</text>
-            <line x1="150" y1="575" x2="150" y2="594" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
-            <rect x="18" y="601" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="635" text-anchor="middle" class="small strong">vocoder</text>
-            <line x1="150" y1="657" x2="150" y2="676" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
-            <rect x="18" y="683" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="717" text-anchor="middle" class="small strong">{OPT_VOCODER_CHUNK_MS} ms {t('sound', '声音')}</text>
-            <text x="150" y="767" text-anchor="middle" class="result">{OPT_VOCODER_FRAMES_PER_CHUNK} × {OPT_VOCODER_FRAME_MS} = {OPT_VOCODER_CHUNK_MS} ms</text>
-            <text x="150" y="800" text-anchor="middle" class="small strong" style="fill:var(--gen)">{t('deadline: before the current chunk ends', '期限：当前 chunk 播完前')}</text>
-            <text x="150" y="837" text-anchor="middle" class="small strong">{t('How can vocoder stay ahead?', 'vocoder 怎样赶在播放前？')}</text>
+            <text x="150" y="544" text-anchor="middle" class="small strong">AR → {OPT_VOCODER_FRAMES_PER_CHUNK} codec frames</text>
+            <text x="150" y="563" text-anchor="middle" class="small">{phase >= 5 ? t('sent to vocoder', '交给 vocoder') : t('ready', '已生成')}</text>
+            {#if phase >= 5}
+              <line x1="150" y1="575" x2="150" y2="594" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
+            {/if}
+            <rect x="18" y="601" width="264" height="55" rx="8" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+            <text x="150" y="626" text-anchor="middle" class="small strong">vocoder</text>
+            <text x="150" y="645" text-anchor="middle" class="small">{phase >= 6 ? t('decoded', '已解码') : phase >= 5 ? t('decoding', '解码中') : t('waiting', '等待')}</text>
+            {#if phase >= 6}
+              <line x1="150" y1="657" x2="150" y2="676" stroke="var(--accent)" stroke-width="2" marker-end="url(#opt-arrow)" />
+              <rect x="18" y="683" width="264" height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="150" y="708" text-anchor="middle" class="small strong">{OPT_VOCODER_CHUNK_MS} ms {t('sound', '声音')}</text>
+              <text x="150" y="727" text-anchor="middle" class="small">{t('ready', '已就绪')}</text>
+              <text x="150" y="767" text-anchor="middle" class="result">{OPT_VOCODER_FRAMES_PER_CHUNK} × {OPT_VOCODER_FRAME_MS} = {OPT_VOCODER_CHUNK_MS} ms</text>
+              <text x="150" y="800" text-anchor="middle" class="small strong" style="fill:var(--gen)">{t('deadline: before the current chunk ends', '期限：当前 chunk 播完前')}</text>
+            {/if}
+            {#if phase >= 7}
+              <text x="150" y="837" text-anchor="middle" class="small strong">{t('How can vocoder stay ahead?', 'vocoder 怎样赶在播放前？')}</text>
+            {/if}
           </g>
         {/if}
         {#if phone}

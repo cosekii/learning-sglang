@@ -231,7 +231,7 @@ Sources:
 - `Async decode` can overlap launch N with resolve N−1. It changes ordering, not the amount of model work.
 - `CUDA graph` replays a recorded layer stack for a fixed bucket and falls back to eager execution when no graph fits.
 - These mechanisms are not promised as one combined model configuration. Steps 1–4 use MOSS-TTS and the generic reference service; Steps 5–6 use Qwen3-Omni's audio encoder.
-- A `vocoder` turns codec frames into sound. Learning SGLang Ch. 20 Steps 1–3 established that ten Qwen frames make one 800 ms chunk. The player needs the next chunk before the current chunk ends.
+- A `vocoder` turns codec frames into sound. AR first produces ten frames. The frames then change to `sent` while the vocoder changes from `waiting` to `decoding`; only the next phase marks the vocoder `decoded` and produces `800 ms sound · ready`. Learning SGLang Ch. 20 Steps 1–3 established that ten Qwen frames make one 800 ms chunk. The player needs the next chunk before the current chunk ends.
 - Blue marks frames and sound. Orange marks the playback deadline. The final question asks how the vocoder meets that deadline; this chapter does not claim it already does.
 
 ### Formula and symbols
