@@ -289,6 +289,12 @@
     if (step === 5 && i === 2 && phase === 0) return t('fast kernels stay', '保留快速 kernel');
     return t(node.body, node.bodyZh);
   };
+  const bodyLinesFor = (i: number) => {
+    if (step === 1 && i === 1 && phase === 1) return [t('left pair =', '左边两个 ='), '0.30000000000000004'];
+    if (step === 5 && i === 0) return [t('exact → align', '一致 → 对齐'), t('fast → correct', '快速 → 修正')];
+    if (step === 5 && i === 3) return [t('Can a helper', 'helper 能一次'), t('guess several?', '猜几个吗？')];
+    return [bodyFor(i)];
+  };
   const opacityFor = (i: number) => {
     if (step !== 5) return 1;
     if (i === 1) return phase === 0 ? 1 : 0.45;
@@ -332,11 +338,14 @@
         {#each cur.nodes as node, i}
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
+          {@const bodyLines = bodyLinesFor(i)}
           <g opacity={opacityFor(i)}>
             <rect x={x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={stroke(node.tone)} />
             <text x={x + w / 2} y="137" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x={x + w / 2} y="180" text-anchor="middle" class={node.compact ? 'small' : 'result'}>{resultFor(i)}</text>
-            <text x={x + w / 2} y="222" text-anchor="middle" class="small">{bodyFor(i)}</text>
+            {#each bodyLines as line, j}
+              <text x={x + w / 2} y={bodyLines.length === 1 ? 222 : 211 + j * 22} text-anchor="middle" class="small">{line}</text>
+            {/each}
             {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#tim-arrow)" opacity={phase > i ? 1 : 0} />{/if}
           </g>
         {/each}

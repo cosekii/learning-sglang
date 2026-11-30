@@ -14,6 +14,17 @@
 - **修复**：桌面 viewBox 高度 **650→520**；两个分支面板和结果卡同步压缩空白，所有相位、记录字段与合并结果保留。英文桌面最低字号 **8.3125→10.391 CSS px**，中文桌面 **8.903→11.129**，中文 390 px 保持 **11.760**。
 - **门与矩阵**：build **73 页**、Step 4 readability、中文三宽度字号门、deep-check、zh-check、`git diff --check` 全过；transcript 重生成零 diff，**1,297 词**，SHA-256 仍为 `9ff69f00c73faf3082909891294940d55861e343691781fc3840e3a50d9f2e60`。`.bot/out/omni02-step4-font/report.json` 为 **6 组合、12 相位、0 failures**，direct／前步入口均核对 `partial_results`、合并与晚到结果路径。
 - **证据边界**：代表图 `.bot/out/omni02-step4-font/s4-en-desktop-direct-p4.png`。当前模型不支持图像输入，未声称视觉通过；内容分不变，Step 4 修复待协调复审。下一步修 Step 5。
+---
+
+# lane k2 本轮报告 · ML-22 跨书回归与 ML-67 卡片文字修复
+
+日期：2026-11-29 17:09 PST。类型：P1 修旧。开始 HEAD 为 `ba5374b`，工作树干净。保留 `e197674` 的共享 drawer 修复，本轮教程改动只涉及 ML 11 的卡片文字换行和生成 transcript；未改其他章、第 1 本受保护英文或 `.bot/memory/`。
+
+- **ML-22 跨书回归**：重跑 `.bot/out/ml22-focus-audit.mjs`，Voxt 03 的 16 个目标状态与 Learning SGLang、Omni、ML Systems 的 6 个跨书状态共 **22 状态、`failures=[]`**。每状态连续 8 次 Tab 均留在 dialog 内，末对象回到 close，Esc 关闭后焦点回到 Deep dive；`BODY` 逃逸为 0。开 drawer 前后 stage 几何不变，桌面 caption 均不超过 3 行，最低可见 SVG 字 **14.806 CSS px**；手机 bottom sheet 保留可见 canvas。ML-22 只记作者回归完成，待协调固定复审，不自行核销。
+- **ML-67 教程修复**：Step 6 桌面 GOAL 卡把 `exact → align · fast → correct` 分成两行，NEXT 卡把 helper 问题分成两行；中文同步。完整矩阵另发现 Step 2 中间相加值越出 ORDER A 卡，现将 `left pair =` 与 `0.30000000000000004` 分两行，中文同步。手机布局、数值、caption 和机制顺序不变。Step 6 作者复评为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新内容洞 **0**，较固定复审的 **23/24** 恢复原 #4 的一分；ML-67 待协调固定复审，不自行核销。
+- **33 入口／108 相位**：`.bot/out/ml67-step6-matrix.mjs` 覆盖六步英中桌面、中文 390 px、direct／前步入口与全部相位，共 **33 入口、108 相位、33 个末相截图、`failures=[]`**。direct 与前步入口的末相文本一致；全部相位最低 **12.348 CSS px**，卡片文字最小净边距 **4.022 px**，文字重叠、卡片越界、SVG 出界和页面横溢均为 0。Step 6 英文桌面、中文桌面、中文 390 px 末相最小卡片净边距分别为 **11.756／4.027／63.841 px**。负控恢复原两条长文本后检出 **2** 张越界卡片，证明检查能拒绝 ML-67 原缺陷。
+- **硬门**：`npm run build` **73 页**通过；ML 11 全章 readability **0** 机械问题；deep-check、zh-check、英中 360／390／430 px mobile 和中文 Step 6 字号门全过；`git diff --check` 干净。transcript 连续两次一致，**1,548 词**，SHA-256 `02b53faf5f2a9b24a69125550551e487e5f7f3733128a60a1914d8d8a1f2bb04`，无 clipped／overlap／rule。
+- **证据边界**：代表图 `.bot/out/ml67-step6-matrix/s6-en-desktop-direct-final.png`；英文 Tesseract 能读出分两行的选择规则和 helper 问题。当前模型不支持图像输入，未声称看过 PNG、视觉通过或主人验收通过；结论来自真实浏览器相位、DOM、几何、OCR 和硬门。未跑全站回归、真实训练、GPU 或主人最终视觉验收。本轮 4362 dev server 已停止，审计浏览器已关闭，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=6`，查看前在本目录运行 `npx astro dev --background --port 4362`。
 
 ---
 
