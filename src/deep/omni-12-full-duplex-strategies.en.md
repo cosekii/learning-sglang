@@ -43,7 +43,7 @@ Sources: `sglang_omni/pipeline/session_delivery.py:112-128`; `sglang_omni/proto/
 
 ### On the stage
 
-- Turn-based Qwen3-Omni uses VAD to find turn boundaries. Speech onset can interrupt its answer; the 800 ms silence rule ends the preceding user turn instead of delaying that interruption.
+- Turn-based Qwen3-Omni uses VAD to find turn boundaries. Speech onset can interrupt its answer.
 - The streaming cascade joins three services: ASR turns sound into text, an LLM writes reply text, and TTS turns that text into sound.
 - Native MiniCPM-o 4.5 consumes one-second audio units. One model chooses whether to listen or speak.
 - The orange card supplies the same correction to every design: “No, I meant London.”
@@ -57,13 +57,15 @@ Sources: `sglang_omni/pipeline/session_delivery.py:112-128`; `sglang_omni/proto/
 | Streaming cascade | ASR state, dialog messages, current LLM reply and TTS progress |
 | MiniCPM-o | One native session's listen/speak units, model history and delivered units |
 
+Background from Learning SGLang Ch. 21 Step 1, not redrawn on this slide: its 800 ms silence rule ends the preceding user turn; it does not delay interruption by another 800 ms.
+
 This is a mechanism map, not a speed ranking. The systems differ in both model and implementation.
 
 ### Next
 
 Before any design changes its history, the Session graph removes old reply work that has not reached the delivery ledger.
 
-Sources: `docs/developer_reference/full_duplex_guide.md:391-397,1582-1591,1622-1645`; Learning SGLang Ch. 21 Steps 1–2.
+Sources: <code>docs/developer_reference/<wbr>full_duplex_guide.md:391-397,1582-1591,1622-1645</code>; Learning SGLang Ch. 21 Steps 1–2.
 
 ## Step 3 · The interruption fence
 
@@ -228,7 +230,7 @@ Sources: `sglang_omni/models/minicpm_o/session_adapters.py:118-179,219-236,469-5
 - A Unit is the work done for one append through the Session stages.
 - Ready means every required input is present. Admitted means the coordinator accepted the append.
 - The blue interval is 150 ms from ready to admitted. The orange interval is 50 ms from admitted to first output.
-- The vertical marker on desktop, or the ring on a phone, is the Unit clock. It moves from ready to admitted to first output while the two intervals grow to their measured durations.
+- The vertical marker on desktop, or the ring on a phone, is the Unit clock. It moves from ready to admitted to first output while the two intervals grow to their measured durations. Both phone bars use one scale, so the 150 ms bar is three times the 50 ms bar.
 - First output enters the coordinator output buffer. It may be text, so it is not necessarily audio.
 
 ### Formula
@@ -261,7 +263,7 @@ This clock explains server admission and output production. It has no endpoint f
 
 The listener-side evaluation measures the old reply's stop and the new reply's response from the recorded speech.
 
-Sources: `sglang_omni/profiler/duplex_metrics.py:150-157,282-337`; `docs/developer_reference/profiler.md:144-196`; `tests/unit_test/profiler/test_duplex_metrics.py:318-344`.
+Sources: `sglang_omni/profiler/duplex_metrics.py:150-157,282-337`; `docs/developer_reference/profiler.md:144-196`; <code>tests/unit_test/profiler/<wbr>test_duplex_metrics.py:318-344</code>.
 
 ## Step 8 · Two listener-side clocks
 
@@ -272,7 +274,7 @@ Sources: `sglang_omni/profiler/duplex_metrics.py:150-157,282-337`; `docs/develop
 - S = 3.0 seconds starts the user's correction. R = 4.5 seconds ends it.
 - L = 4.3 seconds is the end of the old model-speech segment covering S.
 - N = 5.6 seconds is the first new ASR word at or after R.
-- The vertical marker is the recording clock. It moves from S to L, R and N while the old-speech interval grows from S to L and the dashed wait grows from R to N. On a phone, the ring visits the correction, old-reply stop and new-word cards as those measurements appear.
+- The vertical marker on desktop, or the ring on a phone, is the recording clock. It moves from S to L, R and N while the old-speech interval grows from S to L and the dashed wait grows from R to N. The phone keeps the same compact timeline and all four endpoints; its two measurement cards appear only after the intervals have grown.
 - The grey dashed segment between R and N is waiting: no new ASR word has arrived yet. Blue marks only the new reply from N onward.
 - The three small cards recall the same history cut: Qwen keeps 18 rows, the cascade keeps sentence 1 and MiniCPM-o keeps unit 0.
 

@@ -101,14 +101,18 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 800][step] : [540, 590, 570, 610, 640, 640, 590, 640][step]);
+  const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 850][step] : [540, 590, 570, 610, 640, 640, 590, 640][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
   const replyBarWidth = (ms: number, at: number, full: number) => phase >= at ? (ms / DUPLEX_GENERATED_MS) * full : 0;
   const profilerClockX = $derived(phase >= 3 ? 570 : phase >= 2 ? 450 : 90);
   const profilerPhoneClockY = $derived(phase >= 3 ? 325 : phase >= 2 ? 229 : 133);
+  const profilerPhoneMsScale = 264 / DUPLEX_PROFILER_READY_TO_OUTPUT_MS;
   const listenerClockX = $derived(phase >= 4 ? 600 : phase >= 3 ? 380 : phase >= 2 ? 340 : 80);
-  const listenerPhoneClockY = $derived(phase >= 3 ? 337 : phase >= 2 ? 235 : 140);
   const listenerX = (ms: number) => 80 + (ms - DUPLEX_INTERRUPTION_START_MS) * 0.2;
+  const listenerPhoneScale = 228 / (DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_START_MS);
+  const listenerPhoneX = (ms: number) => 36 + (ms - DUPLEX_INTERRUPTION_START_MS) * listenerPhoneScale;
+  const listenerPhoneClockX = $derived(listenerPhoneX(phase >= 4 ? DUPLEX_NEW_REPLY_WORD_MS : phase >= 3 ? DUPLEX_INTERRUPTION_END_MS : phase >= 2 ? DUPLEX_OLD_REPLY_STOP_MS : DUPLEX_INTERRUPTION_START_MS));
+  const listenerPhoneClockY = $derived(phase >= 3 ? 325 : phase >= 2 ? 233 : 141);
   // Step 4: the row cut happens at phase 4; before it, every generated row is still present.
   const qwenKept = $derived(phase >= 4 ? DUPLEX_QWEN_HEARD_ROWS : DUPLEX_QWEN_GENERATED_ROWS);
   // Steps 5–6: each panel's cards appear whole, then the cut greys what the position drops.
@@ -296,19 +300,23 @@
             </g>
           {/each}
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <line x1="18" y1="492" x2="282" y2="492" stroke="var(--eos)" stroke-width="3" stroke-dasharray="7 5" />
-            <text x="150" y="516" text-anchor="middle" class="small strong">{phase >= 6 ? t('FENCE · late old chunks BLOCK', '边界 · 迟到旧 chunks 挡住') : t('FENCE · late old chunk APPROACHING', '边界 · 迟到旧 chunk 正在靠近')}</text>
-            <rect x="18" y="537" width="264" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="565" text-anchor="middle" class="small strong">{t('delivered = D · CANNOT RECALL', '已交付 = D · 收不回来')}</text>
-            <text x="150" y="591" text-anchor="middle" class="result">reply.delivered = {seconds(DUPLEX_DELIVERED_MS)} s</text>
+            <line x1="18" y1="520" x2="282" y2="520" stroke="var(--eos)" stroke-width="3" stroke-dasharray="7 5" />
+            <text x="150" y="544" text-anchor="middle" class="small strong">{phase >= 6 ? t('FENCE · late old chunks BLOCK', '边界 · 迟到旧 chunks 挡住') : t('FENCE · late old chunk APPROACHING', '边界 · 迟到旧 chunk 正在靠近')}</text>
+            <g transform={`translate(0 ${phase >= 6 ? 19 : 0})`} style="transition: transform 600ms">
+              <rect x="18" y="477" width="190" height="24" rx="6" fill="var(--accent-soft)" stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} style="transition: stroke 300ms" />
+              <text x="103" y="494" text-anchor="middle" class="small">{t('late old chunk', '迟到的旧 chunk')}</text>
+            </g>
+            <rect x="18" y="557" width="264" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="585" text-anchor="middle" class="small strong">{t('delivered = D · CANNOT RECALL', '已交付 = D · 收不回来')}</text>
+            <text x="150" y="611" text-anchor="middle" class="result">reply.delivered = {seconds(DUPLEX_DELIVERED_MS)} s</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <rect x="18" y="627" width="264" height="62" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="653" text-anchor="middle" class="small strong">{t('client input · KEEP', '客户端输入 · 保留')}</text>
-            <text x="150" y="676" text-anchor="middle" class="small">“No, I meant London.”</text>
-            <text x="150" y="731" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms</text>
-            <text x="150" y="761" text-anchor="middle" class="small">{t('outside the graph queues', '已在图的队列之外')}</text>
-            <text x="150" y="813" text-anchor="middle" class="small strong">{t('Next: Qwen history rows', '下一步：Qwen 保留多少行？')}</text>
+            <rect x="18" y="647" width="264" height="62" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="673" text-anchor="middle" class="small strong">{t('client input · KEEP', '客户端输入 · 保留')}</text>
+            <text x="150" y="696" text-anchor="middle" class="small">“No, I meant London.”</text>
+            <text x="150" y="751" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms</text>
+            <text x="150" y="781" text-anchor="middle" class="small">{t('outside the graph queues', '已在图的队列之外')}</text>
+            <text x="150" y="833" text-anchor="middle" class="small strong">{t('Next: Qwen history rows', '下一步：Qwen 保留多少行？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'D uses Step 1 · no global undo' : 'D reuses Step 1. The graph fences old work; it does not undo client playback.', phone ? 'D 来自第 1 步 · 不是全局撤销' : 'D 沿用第 1 步。图隔离旧工作，不会撤销客户端已经播放的声音。')}</text>
@@ -563,15 +571,15 @@
             <circle cx="38" cy="229" r="7" fill="var(--gen)" />
             <text x="58" y="225" class="small strong">{t('admitted', '接纳')}</text>
             <text x="58" y="249" class="small">{t('coordinator accepts', 'coordinator 接纳')}</text>
-            <rect x="18" y="386" width={phase >= 2 ? 264 : 0} height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
-            <text x="150" y="420" text-anchor="middle" class="result">ready → admitted = {DUPLEX_PROFILER_READY_TO_ADMITTED_MS} ms</text>
+            <rect x="18" y="386" width={phase >= 2 ? DUPLEX_PROFILER_READY_TO_ADMITTED_MS * profilerPhoneMsScale : 0} height="55" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
+            <text x={18 + DUPLEX_PROFILER_READY_TO_ADMITTED_MS * profilerPhoneMsScale / 2} y="420" text-anchor="middle" class="result">{DUPLEX_PROFILER_READY_TO_ADMITTED_MS} ms</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
             <circle cx="38" cy="325" r="7" fill="var(--fg)" />
             <text x="58" y="321" class="small strong">{t('first output', '首个输出')}</text>
             <text x="58" y="345" class="small">{t('content enters output buffer', '内容进入输出缓冲')}</text>
-            <rect x="18" y="453" width={phase >= 3 ? 264 : 0} height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 900ms" />
-            <text x="150" y="487" text-anchor="middle" class="result">admitted → output = {DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} ms</text>
+            <rect x="18" y="453" width={phase >= 3 ? DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS * profilerPhoneMsScale : 0} height="55" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" style="transition: width 900ms" />
+            <text x={18 + DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS * profilerPhoneMsScale / 2} y="487" text-anchor="middle" class="result">{DUPLEX_PROFILER_ADMITTED_TO_OUTPUT_MS} ms</text>
           </g>
           <g opacity={show(1)} style="transition: opacity 300ms">
             <circle cx="38" cy={profilerPhoneClockY} r="11" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" style="transition: cy 900ms" />
@@ -645,39 +653,44 @@
           </g>
         {:else}
           <g opacity={show(1)} style="transition: opacity 300ms">
-            <rect x="18" y="106" width="264" height="68" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="133" text-anchor="middle" class="small strong">{t('USER CORRECTION', '用户纠正')}</text>
-            <text x="150" y="158" text-anchor="middle" class="result">S = {seconds(DUPLEX_INTERRUPTION_START_MS)} · R = {seconds(DUPLEX_INTERRUPTION_END_MS)}</text>
+            <text x="150" y="112" text-anchor="middle" class="small strong">{t(`USER · S = ${seconds(DUPLEX_INTERRUPTION_START_MS)} · R = ${seconds(DUPLEX_INTERRUPTION_END_MS)}`, `用户 · S = ${seconds(DUPLEX_INTERRUPTION_START_MS)} · R = ${seconds(DUPLEX_INTERRUPTION_END_MS)}`)}</text>
+            <rect x={listenerPhoneX(DUPLEX_INTERRUPTION_START_MS)} y="124" width={(DUPLEX_INTERRUPTION_END_MS - DUPLEX_INTERRUPTION_START_MS) * listenerPhoneScale} height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <rect x="18" y="194" width="264" height="82" rx="9" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="150" y="221" text-anchor="middle" class="small strong">{t(`OLD REPLY STOPS AT L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`, `旧回答在 L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)} 停止`)}</text>
-            <text x="150" y="251" text-anchor="middle" class="result">L − S = {seconds(DUPLEX_STOP_WAIT_MS)} s</text>
+            <text x="150" y="204" text-anchor="middle" class="small strong">{t(`OLD REPLY · L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`, `旧回答 · L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`)}</text>
+            <rect x={listenerPhoneX(DUPLEX_INTERRUPTION_START_MS)} y="216" width={phase >= 2 ? (DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS) * listenerPhoneScale : 0} height="34" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" style="transition: width 900ms" />
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
-            <rect x="18" y="296" width="264" height="82" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="323" text-anchor="middle" class="small strong">{t(`NEW ASR WORD AT N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`, `新 ASR 词在 N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)} 出现`)}</text>
-            <text x="150" y="353" text-anchor="middle" class="result">N − R = {seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
+            <text x="150" y="296" text-anchor="middle" class="small strong">{phase >= 4 ? t(`NEW REPLY · N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`, `新回答 · N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`) : t('NEW REPLY · no new ASR word yet', '新回答 · 还没有新 ASR 词')}</text>
+            <rect x={listenerPhoneX(DUPLEX_INTERRUPTION_END_MS)} y="308" width={phase >= 4 ? (DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS) * listenerPhoneScale : 0} height="34" rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 3" style="transition: width 900ms" />
+            {#if phase >= 4}
+              <rect x={listenerPhoneX(DUPLEX_NEW_REPLY_WORD_MS) - 8} y="308" width="8" height="34" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/if}
           </g>
           <g opacity={show(1)} style="transition: opacity 300ms">
-            <circle cx="30" cy={listenerPhoneClockY} r="11" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" style="transition: cy 900ms" />
-            <text x="150" y="744" text-anchor="middle" class="small">{t('ring = recorded clock', '圆环 = 录音时钟')}</text>
+            <circle cx={listenerPhoneClockX} cy={listenerPhoneClockY} r="7" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" style="transition: cx 900ms, cy 900ms" />
+            <text x="150" y="380" text-anchor="middle" class="small">{t('ring = recorded clock', '圆环 = 录音时钟')}</text>
           </g>
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x="18" y="407" width="264" height="119" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="438" text-anchor="middle" class="small strong">{t('SAME HISTORY CUT AS STEPS 4–6', '与第 4–6 步相同的历史切点')}</text>
-            <text x="150" y="470" text-anchor="middle" class="result">Qwen {DUPLEX_QWEN_HEARD_ROWS} · cascade {DUPLEX_CASCADE_HEARD_SENTENCES}</text>
-            <text x="150" y="501" text-anchor="middle" class="result">MiniCPM-o unit {DUPLEX_NATIVE_LAST_HEARD_UNIT}</text>
+            <rect x="18" y="397" width="264" height="119" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="428" text-anchor="middle" class="small strong">{t('SAME HISTORY CUT AS STEPS 4–6', '与第 4–6 步相同的历史切点')}</text>
+            <text x="150" y="460" text-anchor="middle" class="result">Qwen {DUPLEX_QWEN_HEARD_ROWS} · cascade {DUPLEX_CASCADE_HEARD_SENTENCES}</text>
+            <text x="150" y="491" text-anchor="middle" class="result">MiniCPM-o unit {DUPLEX_NATIVE_LAST_HEARD_UNIT}</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="150" y="582" text-anchor="middle" class="small">{t('The two clocks use recorded speech.', '两个时钟都使用录下的语音。')}</text>
+            <rect x="18" y="533" width="264" height="62" rx="9" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="150" y="559" text-anchor="middle" class="small strong">{t('old reply stops', '旧回答停止')}</text>
+            <text x="150" y="585" text-anchor="middle" class="result">L − S = {seconds(DUPLEX_OLD_REPLY_STOP_MS)} − {seconds(DUPLEX_INTERRUPTION_START_MS)} = {seconds(DUPLEX_STOP_WAIT_MS)} s</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
-            <text x="150" y="610" text-anchor="middle" class="small">{t('They do not reuse the server clock.', '不复用服务器时钟。')}</text>
+            <rect x="18" y="611" width="264" height="62" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="637" text-anchor="middle" class="small strong">{t('new reply responds', '新回答回应')}</text>
+            <text x="150" y="663" text-anchor="middle" class="result">N − R = {seconds(DUPLEX_NEW_REPLY_WORD_MS)} − {seconds(DUPLEX_INTERRUPTION_END_MS)} = {seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
+            <text x="150" y="711" text-anchor="middle" class="small">{t('recorded speech · not the server clock', '录下的语音 · 不是服务器时钟')}</text>
           </g>
           <g opacity={show(7)} style="transition: opacity 300ms">
-            <text x="150" y="680" text-anchor="middle" class="small strong">{t('Next: Qwen3-Omni deployment', '下一步：Qwen3-Omni 部署调优')}</text>
-            <text x="150" y="710" text-anchor="middle" class="small">{t('Which deployment belongs on these clocks?', '哪种部署该放上这些时钟？')}</text>
+            <text x="150" y="755" text-anchor="middle" class="small strong">{t('Next: Qwen3-Omni deployment', '下一步：Qwen3-Omni 部署调优')}</text>
+            <text x="150" y="785" text-anchor="middle" class="small">{t('Which deployment belongs on these clocks?', '哪种部署该放上这些时钟？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Full-Duplex Bench (FDB) v1.0 scores recorded speech.', 'Full-Duplex Bench (FDB) v1.0 给录下的语音评分。')}</text>

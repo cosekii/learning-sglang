@@ -25,6 +25,20 @@
 
 ---
 
+## 2026-11-30 15:05 PST · lane k1 · Omni-16 第 12 章机制动画与手机同机制收尾
+
+- **单元与范围**：开始 HEAD=origin=`318d836`，工作树干净。保留并验证本单元已推的五个提交 `519813d6`、`e1adcdac`、`04e32ac3`、`79929b78`、`d4f5b908`，只收尾 **Omni-16** 的 Steps 1–3、7–8。Steps 4–6 和已关闭的 Omni-20／56／57 未返工，其他书、第 1 本受保护英文与 `.bot/memory/` 均未改。
+- **独立冷读先发现的四个缺口**：Step 3 手机只换 BLOCK 文本，没有迟到 chunk 的移动对象；Step 7 手机把 150 ms 和 50 ms 画成等长；Step 8 手机直接亮出两项测量，录音圆环没有经过独立 R 端点；Step 2 把第 21 章的 800 ms VAD 规则写成当前舞台内容。逐项返工后，同一 reviewer 确认五个目标步的桌面和手机 R6 均为 **2/2**，没有剩余源码级机制阻塞。
+- **教程修复**：Step 3 手机的同一迟到 chunk 从 `y=477…501` 移到 `y=496…520`，底边到达 `y=520` 的 FENCE，并同步变色和 APPROACHING→BLOCK。Step 7 手机统一用 `264 ÷ 200 = 1.32 px/ms`，两段分别为 **198 px／66 px**，保持 **3:1**。Step 8 手机用 `228 ÷ (5600−3000)` 的同一时间尺，S／L／R／N 分别落在 **36／150／167.54／264**；旧回答段长到 **114 px**，R→N 等待从 0 长到 **96.46 px**，圆环依次经过四个端点，两个公式分别在第 5／6 相才出现。Step 2 的 800 ms 规则改为明确标成「本步没有重画」的第 21 章背景。双语 deep 同步。
+- **本轮顺带修掉的两个 deep 横溢**：真实 drawer 探针发现 Step 2 和 Step 7 的中文 390 px 长来源路径分别溢出 **26／42 px**。给两条 inline-code 路径加入 `<wbr>` 后复测均为 **0**。Step 4 的既有 **Omni-77** 不在本单元，未借本报告核销；Step 5 的 **Omni-55** 也未动。
+- **机制与呈现矩阵**：`.bot/out/omni16-steps1-8-audit/report.json` 记录 **60 个入口、168 个舞台状态、15 个 deep 状态、0 failures**。八个 ready 步覆盖英中桌面、中文 390 px、direct 和前一步 ArrowRight；目标五步在 direct 下逐相检查。断言覆盖 D−H 端点、三种策略各自收到 London、DROP 数量和迟到 chunk 位移、150:50 同尺、S/L/R/N 端点、两个等待区间及公式出现顺序。最低可见 SVG 字号 **11.76 CSS px**，文字重叠、SVG 文字出界、页面横溢和目标 deep 横溢均为 **0**。15 个目标 deep 状态均通过展开、焦点进入、Escape 关闭和焦点返回。
+- **硬门**：`npm run build` **73 页**；Omni 12 八步 transcript、readability、deep-check、zh-check、英中 360／390／430 px mobile，以及中文 Steps 3／7／8 字号门全部通过；`git diff --check` 干净。transcript 连续两次一致，**2,348 词**，SHA-256 `297c68a11d8ba7eb26d86992cd3a9ec2cc0805374dc00ae7885cafe49ebfa1fa`。首轮矩阵暴露的前步入口水合等待和两个 deep 长路径均已修正后完整重跑；一次 Node 26 unsettled-await 中断没有计为通过结果。
+- **作者复评，非协调 verdict**：协调基线 R1–R5 **80/80**、原十二项 **192/192** 保持；机制 R6 从 **11/16** 升为 **16/16**，易读从 **91/96** 升为 **96/96**，新增冷读内容洞 **0**。八步的 R1 复述依次为：「交付 2.0 秒、只播 1.2 秒，余下 800 ms 已交付未播放」「三种系统各自收到同一句伦敦纠正」「删除边界清掉旧工作并挡住迟到输出，但收不回已交付声音」「Qwen 按较小切点留下 18 行」「cascade 只留下切点前说完的句子」「MiniCPM-o 只留完整的一秒单元」「200 ms 是服务器接纳和首输出，不是播放测量」「旧回答 1.3 秒后停，新 ASR 词在打断结束后 1.1 秒出现」。是否关闭 Omni-16 由协调固定复审决定；Omni-77／55 仍使整章不能宣告完整 GO。
+- **证据边界与下一步**：代表图 `.bot/out/omni16-steps1-8-audit/s8-zh-390-direct-p4.png`。当前模型不能读取 PNG，未声称看过图或视觉通过；结论来自独立源码冷读、真实浏览器逐相 DOM、几何和交互探针，PNG 供主人最终检查。未跑全站回归、真实 SGLang-Omni、FDB、模型或 GPU。按 direction 下一单元为 **Omni-14**。
+- **清理与查看**：4324 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4324/learning-sglang/omni/ch/12-full-duplex-strategies/?step=8`；查看前在本目录运行 `npx astro dev --background --port 4324`。
+
+---
+
 ## 2026-11-30 00:08 PST · lane k2 · ML 16 循环标识与图例对象回归修复
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `105b1251`，工作树干净。只修本轮指出的三个缺陷，教程、transcript、审计和报告放在同一个提交，不再单推 audit-only 提交；Z01 和整章仍不宣告 GO。

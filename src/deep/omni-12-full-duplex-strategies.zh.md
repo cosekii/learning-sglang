@@ -43,7 +43,7 @@ $$
 
 ### 图上是什么
 
-- turn-based Qwen3-Omni 用 VAD 找到说话轮次边界。回答时一开口就能打断；800 ms 静音规则用来结束前一段用户说话，不会让打断多等 800 ms。
+- turn-based Qwen3-Omni 用 VAD 找到说话轮次边界。回答时一开口就能打断。
 - streaming cascade 把三个服务接起来：ASR 把声音变成文字，LLM 写回答文字，TTS 把回答文字变成声音。
 - native MiniCPM-o 4.5 每次读取一秒声音，由同一个模型选择听或说。
 - 橙色卡片给三种设计同一句纠正：「不对，我说的是伦敦。」
@@ -57,13 +57,15 @@ $$
 | Streaming cascade | ASR 状态、对话消息、当前 LLM 回答和 TTS 进度 |
 | MiniCPM-o | 同一个 native session 的听／说单元、模型记录和已交付单元 |
 
+背景回指 Learning SGLang 第 21 章第 1 步，本步没有重画：800 ms 静音规则用来结束前一段用户说话，不会让打断多等 800 ms。
+
 这是一张机制地图，不是速度排名。三种系统的模型和实现都不同。
 
 ### 接下来
 
 三种设计修改对话记录以前，Session graph 先删掉尚未进入交付记录的旧回答工作。
 
-出处：`docs/developer_reference/full_duplex_guide.md:391-397,1582-1591,1622-1645`；Learning SGLang 第 21 章第 1–2 步。
+出处：<code>docs/developer_reference/<wbr>full_duplex_guide.md:391-397,1582-1591,1622-1645</code>；Learning SGLang 第 21 章第 1–2 步。
 
 ## 第 3 步 · 删除边界
 
@@ -228,7 +230,7 @@ unit 1 里被听过的片段是 `1,200 − 1,000 = 200 ms`。output converter �
 - 一个 Unit 是一个 append 经过各个 Session stage 时完成的工作。
 - 就绪表示需要的输入到齐，接纳表示 coordinator 接受这个 append。
 - 蓝色间隔是就绪到接纳的 150 ms，橙色间隔是接纳到首个输出的 50 ms。
-- 桌面的竖线、手机的圆环是同一个 Unit 时钟。它依次走到就绪、接纳、首个输出，两段间隔同时长到各自的测量时长。
+- 桌面的竖线、手机的圆环是同一个 Unit 时钟。它依次走到就绪、接纳、首个输出，两段间隔同时长到各自的测量时长。手机上的两条柱也用同一把尺，150 ms 的柱长是 50 ms 的三倍。
 - 首个输出进入 coordinator 输出缓冲。它可能是文字，所以不一定是声音。
 
 ### 公式
@@ -261,7 +263,7 @@ $$
 
 听者侧评测根据录下的语音，测量旧回答何时停止和新回答何时开始。
 
-出处：`sglang_omni/profiler/duplex_metrics.py:150-157,282-337`；`docs/developer_reference/profiler.md:144-196`；`tests/unit_test/profiler/test_duplex_metrics.py:318-344`。
+出处：`sglang_omni/profiler/duplex_metrics.py:150-157,282-337`；`docs/developer_reference/profiler.md:144-196`；<code>tests/unit_test/profiler/<wbr>test_duplex_metrics.py:318-344</code>。
 
 ## 第 8 步 · 两个听者侧时钟
 
@@ -272,7 +274,7 @@ $$
 - S = 3.0 秒，用户开始纠正；R = 4.5 秒，用户说完。
 - L = 4.3 秒，覆盖 S 的旧模型语音段结束。
 - N = 5.6 秒，不早于 R 的新回答首个 ASR 词出现。
-- 竖线是录音时钟。它依次走到 S、L、R、N，旧语音间隔从 S 长到 L，虚线等待从 R 长到 N。手机上，圆环依次走到用户纠正、旧回答停止和新词三张卡，对应的测量随它出现。
+- 桌面的竖线、手机的圆环是录音时钟。它依次走到 S、L、R、N，旧语音间隔从 S 长到 L，虚线等待从 R 长到 N。手机保留同一条紧凑时间线和全部四个端点，两段间隔长成后才出现两张测量卡。
 - R 到 N 之间的灰色虚线段是等待：还没有新 ASR 词。蓝色只标 N 之后的新回答。
 - 三张小卡回顾同一个历史切点：Qwen 留 18 行，cascade 留第 1 句，MiniCPM-o 留 unit 0。
 
