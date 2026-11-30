@@ -4623,3 +4623,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **门**（本轮用 `astro preview --port 4321` 跑矩阵；transcript／mobile／zh／deep／readability 在修复后已过）：`npm run build` 73 页 rc=0；`BOOK=voxt ONLY=18 npm run transcript` 静默，diff 只有 `THE CHECK` 那一行；`deep-check 18`、`zh-check`、`ONLY=18 mobile` 三宽度、六步 readability 全过；`git diff --check` 干净。矩阵 PNG 与脚本是 GIT 跟踪文件，随本轮提交。
 - **代表图与地址**：`.bot/out/voxt18-audit/zh-390-direct-s5-p5.png`（中文 390、Step 5 末相）与 `.bot/out/voxt18-audit/en-desktop-direct-s3-p4.png`（英文桌面、Step 3 末相）；本地 `http://localhost:4321/learning-sglang/voxt/ch/snippets-and-triggers/?step=5`（收尾已关 preview，`npx astro preview --port 4321` 可再开）。本模型不能读图，未写「已看图」，焦点正确性由 report.json 的坐标断言给出。
 - **遗留**：Voxt-13 剩 Ch.19 `answer-cards-and-sessions`、Ch.20 `library-to-another-mac` 共 12 步，按一章一轮继续；关闭与整章 verdict 仍由协调固定复审决定。
+
+## 2026-11-29 16:12 PST · lane d · Voxt-13 Ch.18 第二轮复审返工
+
+- **单元**（协调复审对 `5c91454`）：`853f25d`／`5c91454` 都在、树干净、HEAD=origin。逐条修 R6 相位、计数、手机导入、深讲、审计矩阵；一律一章一轮，本轮仍是 Ch.18。
+- **1 计数与措辞**：Step 4 的相 3 例子改成 `我的邮箱 · 4 ≥ 3 ✓`（四个字，4≥3），不再写 “three characters”；中文暗号命中的措辞改为 `地址 → 收货地址 · would fire ✗`，不再像“不命中”。
+- **2 一相一物**：六步全部改成 6 相（`PHASE_COUNTS=[6,6,6,6,6,6]`），每相只改一个机制对象，焦点跟到该对象。Step 1：存卡片 `…→地址`、再分别出现两扇门、最后地图+问题。Step 2：检查带 `checking→= trigger ✓`、再交付、再跳过整理、再历史。Step 3：规则带出现、两把钥匙归一化、中文折叠、`EQUAL`、最长规则。Step 4：三张边界卡逐相出现（1→2→≥3→3），最后一相汇总。Step 6：导入框第一行、第二行+跳过、`MERGE`、重试说明、收尾问题。Step 5 原本已是每相一句子状态，保留。`ariaLabels[2]` 改成先折叠后等号。
+- **3 审计**（`.bot/out/voxt18-audit.mjs`／`report.json`，GIT 跟踪脚本与 json）：矩阵扩到 **36 个入口**（6 步 × en/zh 桌面 × zh-390 × direct，加 **Step 1 从 Ch.17 末步点 Next 链接** 的 previous），**216 个相位状态、0 failures**。逐相位断言：counter、step、final-phase、语言、hydrate（`.lp-fill` 动画时长 >0 且 viewBox 期望 720/300）、每步每相机制文字与“上一相旧值消失”、焦点在 viewBox 内且包含该相变化对象、无重叠/出界、桌面字号 ≥10（最小 **10.851**）。负控：把每步所有相位冻结成末相，同一检查器必须失败，**1–6 全部被拒**；`process.exitCode=failures.length?1:0`。
+- **4 深讲与手机导入**：Step 6 桌面/手机恢复 `Wispr Flow` 和 `Raycast` 字样，深讲 `On the stage` 再次对得上；手机文字别名补 `/ snippet`；合并说明改成短句 `2 s · 3 s with skips`／`2 秒 · 有跳过 3 秒`，不再 `2 s (3)`。
+- **5 PNG**：旧目录先清空再采；**36 入口 × 2 = 72 张 first/final PNG**，旧的 5 张 `p2` 已 `git rm`，当前 **0 张 PNG 被 git 跟踪**（新 PNG 落在 `.bot/out` 的 exclude 下）；`report.json` 跟踪。上一条报告里的 33／171／71 已作废，以本条为准。
+- **门**（`astro preview` 在 4321 跑矩阵，收尾已 `astro preview stop`）：73 页 build rc=0；`BOOK=voxt ONLY=18 npm run transcript` 静默；`ONLY=18 mobile` 三宽度、`deep-check 18`、`zh-check`、六步 readability、`git diff --check` 全过。代表图 `.bot/out/voxt18-audit/zh-390-direct-s5-final.png` 与 `.../en-desktop-direct-s4-final.png`；本地 `http://localhost:4321/learning-sglang/voxt/ch/snippets-and-triggers/?step=5`。本模型不能读图，未写“已看图”。
+- **遗留**：Ch.18 R6 自评回到 2/2 仅在这套 36 入口矩阵通过之后；最终 verdict 仍归协调。下一章 Ch.19 `answer-cards-and-sessions`，之后 Ch.20。

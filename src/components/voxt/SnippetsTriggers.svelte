@@ -43,8 +43,8 @@
     en: 'The picture builds in order: you dictate the sentence My email address. A check strip says the whole dictation is one sentence and exactly the trigger. The saved address lands as saved, ends trimmed. A greyed clean-up box with a cross says the language model never runs because it would rewrite the address. A history row keeps what you said.',
     zh: '画面按顺序形成：你口述 My email address 这一句。一条检查带说整段口述是一个句子、正好是暗号。存好的地址原样落下，去掉首尾空白。一个变灰打叉的整理框说语言模型不用跑，因为它会改写地址。一行历史留下你说的话。',
   }, {
-    en: 'The picture builds in order: you say My linked in with varied case and a period. A rule strip keeps only letters and digits, lowercase, turning both the saying and the trigger my LinkedIn into mylinkedin. An equal sign says it fires. A fold strip turns traditional Chinese into simplified, counting them as the same. A line adds the longest trigger wins, left to right.',
-    zh: '画面按顺序形成：你说 My linked in，大小写和句号都不同。一条规则带只留字母和数字并转小写，把这句话和暗号 my LinkedIn 都变成 mylinkedin。一个等号说命中了。一条折叠带把繁体中文折成简体，算同一个字。最后一行补充：最长的暗号先命中，从左到右。',
+    en: 'The picture builds in order: you say My linked in with varied case and a period. A rule strip keeps only letters and digits, lowercase, turning both the saying and the trigger my LinkedIn into mylinkedin. A fold strip turns traditional Chinese into simplified, counting them as the same. An equal sign then says it fires. A line adds the longest trigger wins, left to right.',
+    zh: '画面按顺序形成：你说 My linked in，大小写和句号都不同。一条规则带只留字母和数字并转小写，把这句话和暗号 my LinkedIn 都变成 mylinkedin。一条折叠带把繁体中文折成简体，算同一个字。然后一个等号说命中了。最后一行补充：最长的暗号先命中，从左到右。',
   }, {
     en: 'The picture builds in order: border one, the Latin trigger my email does not fire inside my emailed, it matches whole words only. Border two, a Chinese trigger matches anywhere, so 地址 would fire inside 收货地址, and that is why one takes at least 3 characters, like 我的邮箱. Border three, a trigger never crosses a sentence end, my period Email me holds no my email. A recap strip lists the three borders.',
     zh: '画面按顺序形成：边界一，拉丁暗号 my email 在 my emailed 里不命中，它只命中完整的词。边界二，中文暗号哪里都能命中，所以「地址」会在「收货地址」里走火，这就是为什么中文暗号至少三个字，比如「我的邮箱」。边界三，暗号不跨过句子结尾，my 句号 Email me 里没有 my email。一条小结带列出三条边界。',
@@ -73,7 +73,7 @@
   const H = $derived((phone ? [726, 726, 686, 846, 450, 826] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE = [682, 682, 642, 802, 410, 782];
 
-  const PHASE_COUNTS = [5, 5, 5, 5, 6, 5];
+  const PHASE_COUNTS = [6, 6, 6, 6, 6, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -95,19 +95,19 @@
     return () => timers.forEach(clearTimeout);
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
-    [{ x: 15, y: 60, w: 270, h: 120 }, { x: 15, y: 196, w: 270, h: 140 }, { x: 15, y: 352, w: 270, h: 110 }, { x: 15, y: 478, w: 270, h: 110 }, { x: 15, y: 604, w: 270, h: 72 }],
-    [{ x: 15, y: 58, w: 270, h: 80 }, { x: 15, y: 154, w: 270, h: 90 }, { x: 15, y: 260, w: 270, h: 100 }, { x: 15, y: 376, w: 270, h: 120 }, { x: 15, y: 512, w: 270, h: 100 }],
-    [{ x: 15, y: 58, w: 270, h: 70 }, { x: 15, y: 144, w: 270, h: 130 }, { x: 15, y: 386, w: 270, h: 100 }, { x: 15, y: 290, w: 270, h: 80 }, { x: 15, y: 502, w: 270, h: 90 }],
-    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 204, w: 270, h: 120 }, { x: 15, y: 340, w: 270, h: 90 }, { x: 15, y: 446, w: 270, h: 130 }, { x: 15, y: 592, w: 270, h: 120 }],
+    [{ x: 15, y: 60, w: 270, h: 120 }, { x: 15, y: 196, w: 270, h: 140 }, { x: 15, y: 196, w: 270, h: 140 }, { x: 15, y: 352, w: 270, h: 50 }, { x: 15, y: 412, w: 270, h: 50 }, { x: 15, y: 486, w: 270, h: 180 }],
+    [{ x: 15, y: 58, w: 270, h: 80 }, { x: 15, y: 154, w: 270, h: 90 }, { x: 15, y: 154, w: 270, h: 90 }, { x: 15, y: 260, w: 270, h: 100 }, { x: 15, y: 376, w: 270, h: 120 }, { x: 15, y: 512, w: 270, h: 100 }],
+    [{ x: 15, y: 58, w: 270, h: 70 }, { x: 15, y: 144, w: 270, h: 130 }, { x: 15, y: 144, w: 270, h: 130 }, { x: 15, y: 386, w: 270, h: 100 }, { x: 15, y: 290, w: 270, h: 80 }, { x: 15, y: 502, w: 270, h: 90 }],
+    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 204, w: 270, h: 120 }, { x: 15, y: 340, w: 270, h: 90 }, { x: 15, y: 446, w: 270, h: 130 }, { x: 15, y: 592, w: 270, h: 120 }],
     [{ x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 176, w: 270, h: 120 }, { x: 15, y: 310, w: 270, h: 90 }],
-    [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 234, w: 270, h: 210 }, { x: 15, y: 234, w: 270, h: 210 }, { x: 15, y: 560, w: 270, h: 60 }, { x: 15, y: 620, w: 270, h: 100 }],
+    [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 234, w: 270, h: 210 }, { x: 15, y: 234, w: 270, h: 210 }, { x: 15, y: 458, w: 270, h: 116 }, { x: 15, y: 588, w: 270, h: 50 }, { x: 15, y: 650, w: 270, h: 80 }],
   ] : [
-    [{ x: 20, y: 70, w: 320, h: 130 }, { x: 380, y: 70, w: 320, h: 180 }, { x: 20, y: 280, w: 680, h: 60 }, { x: 20, y: 356, w: 680, h: 60 }, { x: 20, y: 440, w: 680, h: 66 }],
-    [{ x: 20, y: 70, w: 680, h: 70 }, { x: 20, y: 156, w: 680, h: 62 }, { x: 20, y: 234, w: 680, h: 80 }, { x: 20, y: 330, w: 680, h: 80 }, { x: 20, y: 426, w: 680, h: 62 }],
-    [{ x: 20, y: 70, w: 680, h: 62 }, { x: 20, y: 148, w: 680, h: 120 }, { x: 20, y: 362, w: 680, h: 80 }, { x: 20, y: 284, w: 680, h: 62 }, { x: 20, y: 426, w: 680, h: 62 }],
-    [{ x: 20, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 236, w: 330, h: 62 }, { x: 20, y: 236, w: 330, h: 150 }, { x: 20, y: 426, w: 680, h: 62 }],
+    [{ x: 20, y: 70, w: 320, h: 130 }, { x: 380, y: 70, w: 320, h: 180 }, { x: 380, y: 70, w: 320, h: 180 }, { x: 20, y: 280, w: 330, h: 60 }, { x: 370, y: 280, w: 330, h: 60 }, { x: 20, y: 360, w: 680, h: 140 }],
+    [{ x: 20, y: 70, w: 680, h: 70 }, { x: 20, y: 156, w: 680, h: 62 }, { x: 20, y: 156, w: 680, h: 62 }, { x: 20, y: 234, w: 680, h: 80 }, { x: 20, y: 330, w: 680, h: 80 }, { x: 20, y: 426, w: 680, h: 62 }],
+    [{ x: 20, y: 70, w: 680, h: 62 }, { x: 20, y: 148, w: 680, h: 120 }, { x: 20, y: 148, w: 680, h: 120 }, { x: 20, y: 362, w: 680, h: 80 }, { x: 20, y: 284, w: 680, h: 62 }, { x: 20, y: 458, w: 680, h: 44 }],
+    [{ x: 20, y: 70, w: 330, h: 150 }, { x: 20, y: 70, w: 330, h: 150 }, { x: 370, y: 70, w: 330, h: 150 }, { x: 370, y: 236, w: 330, h: 62 }, { x: 20, y: 236, w: 330, h: 150 }, { x: 20, y: 426, w: 680, h: 62 }],
     [{ x: 20, y: 66, w: 680, h: 100 }, { x: 20, y: 66, w: 680, h: 100 }, { x: 20, y: 66, w: 680, h: 100 }, { x: 20, y: 66, w: 680, h: 100 }, { x: 20, y: 182, w: 680, h: 62 }, { x: 20, y: 264, w: 680, h: 80 }],
-    [{ x: 20, y: 66, w: 330, h: 190 }, { x: 370, y: 66, w: 330, h: 190 }, { x: 20, y: 272, w: 680, h: 56 }, { x: 20, y: 352, w: 680, h: 50 }, { x: 20, y: 446, w: 680, h: 60 }],
+    [{ x: 20, y: 66, w: 330, h: 190 }, { x: 370, y: 66, w: 330, h: 210 }, { x: 370, y: 66, w: 330, h: 210 }, { x: 20, y: 288, w: 680, h: 56 }, { x: 20, y: 362, w: 680, h: 50 }, { x: 20, y: 452, w: 680, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -131,15 +131,6 @@
     : t('checking…', '检查中…'));
   const saidKey = $derived(['My linked in.', 'My linked in.', 'mylinkedin', 'mylinkedin', 'mylinkedin'][Math.min(phase, 4)]);
   const trigKey = $derived(['my LinkedIn', 'my LinkedIn', 'mylinkedin', 'mylinkedin', 'mylinkedin'][Math.min(phase, 4)]);
-  const borderTry = $derived([
-    t('my emailed · not a whole word ✗', 'my emailed · 不是一个完整的词 ✗'),
-    t('收货地址 · inside a word ✗', '收货地址 · 在词里面 ✗'),
-    t('我的邮箱 · three characters ✓', '我的邮箱 · 三个字 ✓'),
-    t('my. Email me · across a sentence ✗', 'my. Email me · 跨过句子 ✗'),
-    t('all three rules hold', '三条规则都成立'),
-  ][Math.min(phase, 4)]);
-  // Rule 2 has two beats: the Chinese match anywhere, then its three-character floor.
-  const borderRule = $derived([1, 2, 2, 3, 0][Math.min(phase, 4)]);
   const sentenceLabel = $derived([
     t('YOU SAY', '你说'),
     t('BEFORE THE MODEL · MARKS ADDED', '到模型之前 · 加记号'),
@@ -195,21 +186,21 @@
             <text x="400" y="222" class="mono">{typeOut}</text>
             <text x="400" y="244" class="detail">{t('saved in Resources → Snippets', '存在 Resources → Snippets')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="20" y="280" width="330" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="185" y="305" text-anchor="middle" class="detail">{t('SAY IT ALONE', '单独说')}</text>
             <text x="185" y="327" text-anchor="middle" class="detail">{t('→ the saved text, as saved', '→ 存好的文字，原样')}</text>
+          {/if}
+          {#if phase >= 4}
             <rect x="370" y="280" width="330" height="60" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="535" y="305" text-anchor="middle" class="detail">{t('SAY IT IN A SENTENCE', '混在句子里说')}</text>
             <text x="535" y="327" text-anchor="middle" class="detail">{t('→ replaced after clean-up', '→ 整理之后替换')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 5}
             <text x="28" y="372" class="pt">·</text>
             <text x="38" y="372" class="detail">{t('this chapter: alone (2) · a match (3) · three borders (4)', '本章：单独说（2）· 命中（3）· 三条边界（4）')}</text>
             <text x="28" y="394" class="pt">·</text>
             <text x="38" y="394" class="detail">{t('through the model (5) · the page and imports (6)', '经过模型（5）· 片段页与导入（6）')}</text>
-          {/if}
-          {#if phase >= 4}
             <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('first: what counts as saying', '先看：怎样算说出了')}</text>
             <text x={W / 2} y="490" text-anchor="middle" class="cut">{t('"my email address"?', '"my email address"？')}</text>
           {/if}
@@ -229,21 +220,21 @@
             <text x="30" y="306" class="mono">{`→ ${typeOut}`}</text>
             <text x="30" y="328" class="detail">{t('Resources → Snippets', 'Resources → Snippets')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="15" y="352" width="270" height="50" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="150" y="374" text-anchor="middle" class="detail">{t('SAY IT ALONE → as saved', '单独说 → 原样打出')}</text>
+          {/if}
+          {#if phase >= 4}
             <rect x="15" y="412" width="270" height="50" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="150" y="434" text-anchor="middle" class="detail">{t('IN A SENTENCE → after clean-up', '混在句子里 → 整理后替换')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 5}
             <text x="22" y="498" class="pt">·</text>
             <text x="32" y="498" class="detail">{t('alone (2) · a match (3)', '单独说（2）· 命中（3）')}</text>
             <text x="22" y="520" class="pt">·</text>
             <text x="32" y="520" class="detail">{t('borders (4) · the model (5)', '边界（4）· 模型（5）')}</text>
             <text x="22" y="542" class="pt">·</text>
             <text x="32" y="542" class="detail">{t('the page and imports (6)', '片段页与导入（6）')}</text>
-          {/if}
-          {#if phase >= 4}
             <text x={W / 2} y="626" text-anchor="middle" class="cut">{t('first: what counts as saying', '先看：怎样算说出了')}</text>
             <text x={W / 2} y="650" text-anchor="middle" class="cut">{t('"my email address"?', '"my email address"？')}</text>
           {/if}
@@ -263,18 +254,18 @@
             <text x="40" y="182" class="label">{t('THE CHECK', '检查')}</text>
             <text x="40" y="206" class="detail">{checkLine}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="20" y="234" width="680" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="40" y="262" class="label blue">{t('DELIVERED', '交付')}</text>
             <text x="40" y="292" class="mono">{text1}</text>
             <text x="420" y="292" class="detail">{t('as saved · ends trimmed', '原样 · 去掉首尾空白')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="20" y="330" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="40" y="358" class="label muted">{t('CLEAN-UP · the language model (Ch. 6)', '整理 · 语言模型（第 6 章）')}</text>
             <text x="40" y="388" class="detail">{t('✗ never runs — it would rewrite the address', '✗ 不用跑 —— 它会把地址改写掉')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <rect x="20" y="426" width="680" height="62" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="452" class="label">{t('HISTORY (Ch. 9)', '历史（第 9 章）')}</text>
             <text x="40" y="476" class="detail">{t('keeps what you said:', '留下你说的话：')}</text>
@@ -291,19 +282,19 @@
             <text x="30" y="204" class="detail">{checkShort}</text>
             <text x="30" y="226" class="detail">{phase >= 2 ? t('delivered as saved', '原样交付') : t('one sentence, one trigger', '一个句子，一个暗号')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="15" y="260" width="270" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="284" class="label blue">{t('DELIVERED', '交付')}</text>
             <text x="30" y="314" class="mono">{text1}</text>
             <text x="30" y="342" class="detail">{t('as saved · ends trimmed', '原样 · 去掉首尾空白')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="15" y="376" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="30" y="400" class="label muted">{t('CLEAN-UP (Ch. 6)', '整理（第 6 章）')}</text>
             <text x="30" y="428" class="detail">{t('✗ never runs — it would', '✗ 不用跑 —— 它会')}</text>
             <text x="30" y="450" class="detail">{t('rewrite the address', '把地址改写掉')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <rect x="15" y="512" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="536" class="label">{t('HISTORY (Ch. 9)', '历史（第 9 章）')}</text>
             <text x="30" y="562" class="detail">{t('keeps what you said:', '留下你说的话：')}</text>
@@ -327,17 +318,17 @@
             <text x="40" y="208" class="mono">{`${t('you said: ', '你说的：')}${saidKey}`}</text>
             <text x="40" y="240" class="mono">{`${t('the trigger: ', '暗号：')}${trigKey}`}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="20" y="284" width="680" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="40" y="310" class="label blue">{t('EQUAL → IT FIRES', '相等 → 命中')}</text>
             <text x="40" y="334" class="detail">{t('case, spaces and punctuation all ignored', '大小写、空格和标点都不计较')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="20" y="362" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="388" class="label">{t('CHINESE FOLDS TOO', '中文也会折叠')}</text>
             <text x="40" y="418" class="mono">{t('資料 → 资料 · traditional and simplified count as the same', '資料 → 资料 · 繁体和简体算同一个字')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <text x="20" y="476" class="detail">{t('the longest trigger at each place wins, left to right', '每个位置取最长的暗号，从左到右')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/snippet/snippet.go (normalize, foldScript).', '出处：internal/snippet/snippet.go（normalize、foldScript）。')}</text>
@@ -354,19 +345,19 @@
               <text x="30" y="252" class="mono">{t('→ both mylinkedin', '→ 都成 mylinkedin')}</text>
             {/if}
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="15" y="290" width="270" height="80" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="314" class="label blue">{t('EQUAL → IT FIRES', '相等 → 命中')}</text>
             <text x="30" y="340" class="detail">{t('case, spaces, punctuation', '大小写、空格、')}</text>
             <text x="30" y="360" class="detail">{t('all ignored', '标点都不计较')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="15" y="386" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="410" class="label">{t('CHINESE FOLDS TOO', '中文也会折叠')}</text>
             <text x="30" y="438" class="mono">{t('資料 → 资料', '資料 → 资料')}</text>
             <text x="30" y="464" class="detail">{t('traditional = simplified', '繁体 = 简体')}</text>
           {/if}
-          {#if phase >= 4}
+          {#if phase >= 5}
             <text x="22" y="522" class="pt">·</text>
             <text x="32" y="522" class="detail">{t('the longest trigger wins,', '最长的暗号先命中，')}</text>
             <text x="32" y="544" class="detail">{t('left to right', '从左到右')}</text>
@@ -379,63 +370,71 @@
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('THREE BORDERS', '三条边界')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('where a match must stop', '命中必须停下的地方')}</text>
         {#if !phone}
-          <rect x="20" y="70" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="96" class="label">{t('1 · LATIN: WHOLE WORDS', '1 · 拉丁字母：完整的词')}</text>
-          <text x="40" y="128" class="detail">{t('trigger: my email', '暗号：my email')}</text>
-          <text x="40" y="158" class="mono">{t('my emailed ✗', 'my emailed ✗')}</text>
-          <text x="40" y="186" class="detail">{t('a match never cuts a word', '命中不把词切开')}</text>
-          <rect x="370" y="70" width="330" height="150" rx="10" fill="none" stroke="var(--fg)" stroke-dasharray="6 5" />
           {#if phase >= 1}
+            <rect x="20" y="70" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="96" class="label">{t('1 · LATIN: WHOLE WORDS', '1 · 拉丁字母：完整的词')}</text>
+            <text x="40" y="128" class="detail">{t('trigger: my email', '暗号：my email')}</text>
+            <text x="40" y="158" class="mono">{t('my emailed ✗', 'my emailed ✗')}</text>
+            <text x="40" y="186" class="detail">{t('a match never cuts a word', '命中不把词切开')}</text>
+          {/if}
+          <rect x="370" y="70" width="330" height="150" rx="10" fill="none" stroke="var(--fg)" stroke-dasharray="6 5" />
+          {#if phase >= 2}
             <rect x="370" y="70" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="390" y="96" class="label">{t('2 · CHINESE: ANYWHERE', '2 · 中文：哪里都行')}</text>
             <text x="390" y="128" class="detail">{t('a trigger fires inside longer words', '暗号在更长的词里也走火')}</text>
             <text x="390" y="158" class="mono">{t('地址 → 收货地址 · would fire ✗', '地址 → 收货地址 也会命中 ✗')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="370" y="236" width="330" height="62" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="390" y="262" class="label blue">{`so it takes ≥ ${VOXT_SNIPPET_MIN_WORDLESS} characters`}</text>
-            <text x="390" y="286" class="mono">{t('我的邮箱 ✓', '我的邮箱 ✓')}</text>
+            <text x="390" y="286" class="mono">{t('我的邮箱 · 4 ≥ 3 ✓', '我的邮箱 · 4 ≥ 3 ✓')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="20" y="236" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="262" class="label">{t('3 · NEVER ACROSS A SENTENCE', '3 · 不跨过句子结尾')}</text>
             <text x="40" y="294" class="mono">{t('my. Email me ✗', 'my. Email me ✗')}</text>
             <text x="40" y="322" class="detail">{t('holds no my email', '里面没有 my email')}</text>
             <text x="40" y="352" class="detail">{t('。！？ · a line break · . ! ? + space', '。！？ · 换行 · . ! ? 加空格')}</text>
           {/if}
-          <rect x="20" y="426" width="680" height="62" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x={W / 2} y="452" text-anchor="middle" class="label">{phase >= 4 ? t('whole words · anywhere (CJK, ≥ 3) · never across a sentence', '完整的词 · 哪里都行（中文，≥ 3 字）· 不跨句') : borderTry}</text>
-          <text x={W / 2} y="476" text-anchor="middle" class="detail">{phase >= 4 ? t('every trigger obeys all three', '每个暗号都受这三条约束') : t(`rule ${borderRule} of 3 · trying the trigger`, `第 ${borderRule} 条规则 · 正在试这个暗号`)}</text>
+          {#if phase >= 5}
+            <rect x="20" y="426" width="680" height="62" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x={W / 2} y="452" text-anchor="middle" class="label">{t('whole words · anywhere (CJK, ≥ 3) · never across a sentence', '完整的词 · 哪里都行（中文，≥ 3 字）· 不跨句')}</text>
+            <text x={W / 2} y="476" text-anchor="middle" class="detail">{t('every trigger obeys all three', '每个暗号都受这三条约束')}</text>
+          {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/snippet/snippet.go (wordRune, tooShort, sentenceEnd).', '出处：internal/snippet/snippet.go（wordRune、tooShort、sentenceEnd）。')}</text>
         {:else}
-          <rect x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="82" class="label">{t('1 · LATIN: WHOLE WORDS', '1 · 拉丁：完整的词')}</text>
-          <text x="30" y="110" class="detail">{t('trigger: my email', '暗号：my email')}</text>
-          <text x="30" y="138" class="mono">{t('my emailed ✗', 'my emailed ✗')}</text>
-          <text x="30" y="166" class="detail">{t('a match never cuts a word', '命中不把词切开')}</text>
           {#if phase >= 1}
+            <rect x="15" y="58" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="82" class="label">{t('1 · LATIN: WHOLE WORDS', '1 · 拉丁：完整的词')}</text>
+            <text x="30" y="110" class="detail">{t('trigger: my email', '暗号：my email')}</text>
+            <text x="30" y="138" class="mono">{t('my emailed ✗', 'my emailed ✗')}</text>
+            <text x="30" y="166" class="detail">{t('a match never cuts a word', '命中不把词切开')}</text>
+          {/if}
+          {#if phase >= 2}
             <rect x="15" y="204" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="228" class="label">{t('2 · CHINESE: ANYWHERE', '2 · 中文：哪里都行')}</text>
             <text x="30" y="256" class="detail">{t('fires inside longer words', '在更长的词里也走火')}</text>
             <text x="30" y="286" class="mono">{t('地址 → 收货地址', '地址 → 收货地址')}</text>
             <text x="30" y="312" class="detail">{t('would fire ✗', '也会命中 ✗')}</text>
           {/if}
-          {#if phase >= 2}
+          {#if phase >= 3}
             <rect x="15" y="340" width="270" height="90" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="366" class="label blue">{`so it takes ≥ ${VOXT_SNIPPET_MIN_WORDLESS} characters`}</text>
-            <text x="30" y="396" class="mono">{t('我的邮箱 ✓', '我的邮箱 ✓')}</text>
+            <text x="30" y="396" class="mono">{t('我的邮箱 · 4 ≥ 3 ✓', '我的邮箱 · 4 ≥ 3 ✓')}</text>
           {/if}
-          {#if phase >= 3}
+          {#if phase >= 4}
             <rect x="15" y="446" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="470" class="label">{t('3 · NEVER ACROSS', '3 · 不跨句子结尾')}</text>
             <text x="30" y="498" class="mono">{t('my. Email me ✗', 'my. Email me ✗')}</text>
             <text x="30" y="524" class="detail">{t('holds no my email', '里面没有 my email')}</text>
             <text x="30" y="552" class="detail">{t('。！？ · line break · . ! ? + space', '。！？ · 换行 · . ! ? 加空格')}</text>
           {/if}
-          <rect x="15" y="592" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="150" y="620" text-anchor="middle" class="label">{phase >= 4 ? t('whole words · anywhere (≥ 3)', '完整的词 · 哪里都行（≥ 3 字）') : borderTry}</text>
-          <text x="150" y="648" text-anchor="middle" class="label">{phase >= 4 ? t('· never across a sentence', '· 不跨句') : ''}</text>
-          <text x="150" y="682" text-anchor="middle" class="detail">{phase >= 4 ? t('every trigger obeys all three', '每个暗号都受这三条约束') : t(`rule ${borderRule} of 3`, `第 ${borderRule} 条规则`)}</text>
+          {#if phase >= 5}
+            <rect x="15" y="592" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="150" y="620" text-anchor="middle" class="label">{t('whole words · anywhere (≥ 3)', '完整的词 · 哪里都行（≥ 3 字）')}</text>
+            <text x="150" y="648" text-anchor="middle" class="label">{t('· never across a sentence', '· 不跨句')}</text>
+            <text x="150" y="682" text-anchor="middle" class="detail">{t('every trigger obeys all three', '每个暗号都受这三条约束')}</text>
+          {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: snippet.go (sentenceEnd).', '出处：snippet.go（sentenceEnd）。')}</text>
         {/if}
       {/if}
@@ -504,33 +503,34 @@
           <text x="52" y="186" class="detail">{t('a trigger and a text · no twin', '要有暗号和文字 · 不重复')}</text>
           <text x="52" y="210" class="mono">{`≤ ${VOXT_SNIPPET_MAX_TRIGGER} / ≤ ${VOXT_SNIPPET_MAX_TEXT} chars`}</text>
           {#if phase >= 1}
-            <rect x="370" y="66" width="330" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <rect x="370" y="66" width="330" height="210" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="390" y="92" class="label">{t('IMPORT A JSON FILE', '导入一个 JSON 文件')}</text>
             <text x="390" y="120" class="detail">{`≤ ${VOXT_SNIPPET_MAX_IMPORT_MB} MB · ≤ ${VOXT_SNIPPET_MAX_IMPORT_ITEMS} items`}</text>
-            <text x="390" y="150" class="detail">{t('trigger = trigger / keyword / name', '暗号 = trigger / keyword / name')}</text>
-            <text x="390" y="174" class="detail">{t('text = text / expansion / content / snippet', '文字 = text / expansion / content / snippet')}</text>
-            <text x="390" y="204" class="mono">{t('my email address → ruiling@…', 'my email address → ruiling@…')}</text>
+            <text x="390" y="148" class="detail">{t('trigger = trigger / keyword / name', '暗号 = trigger / keyword / name')}</text>
+            <text x="390" y="170" class="detail">{t('text = text / expansion / content / snippet', '文字 = text / expansion / content / snippet')}</text>
+            <text x="390" y="192" class="detail">{t("Wispr Flow's and Raycast's exports also fit", 'Wispr Flow 和 Raycast 的导出也行')}</text>
+            <text x="390" y="214" class="mono">{t('my email address → ruiling@…', 'my email address → ruiling@…')}</text>
             {#if phase >= 2}
-              <text x="390" y="228" class="mono">{t('我的邮箱 → zhao@example.com', '我的邮箱 → zhao@example.com')}</text>
-              <text x="390" y="250" class="detail">{t('a third row does not fit → skipped, counted', '第三行不合要求 → 跳过并计数')}</text>
+              <text x="390" y="236" class="mono">{t('我的邮箱 → zhao@example.com', '我的邮箱 → zhao@example.com')}</text>
+              <text x="390" y="258" class="detail">{t('a third row does not fit → skipped, counted', '第三行不合要求 → 跳过并计数')}</text>
             {:else}
-              <text x="390" y="228" class="detail">{t('reading the file…', '正在读文件…')}</text>
+              <text x="390" y="236" class="detail">{t('reading the file…', '正在读文件…')}</text>
             {/if}
           {/if}
-          {#if phase >= 2}
-            <rect x="20" y="272" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="296" class="label">{t('MERGE', '合并')}</text>
-            <text x="40" y="320" class="detail">{t(`a trigger you have updates its text, the rest are added · the notice lasts ${VOXT_SNIPPET_NOTICE_S} s, ${VOXT_SNIPPET_NOTICE_SKIPPED_S} s with skips`, `已有暗号更新文字，其余新增 · 结果显示 ${VOXT_SNIPPET_NOTICE_S} 秒，有跳过时 ${VOXT_SNIPPET_NOTICE_SKIPPED_S} 秒`)}</text>
-          {/if}
           {#if phase >= 3}
-            <text x="28" y="362" class="pt">·</text>
-            <text x="38" y="362" class="detail">{t('retrying a dictation from History applies the snippets too', '从历史里重试一次听写，也会应用片段')}</text>
-            <text x="28" y="384" class="pt">·</text>
-            <text x="38" y="384" class="detail">{t('Transcribe only for now', '目前只用于 Transcribe')}</text>
+            <rect x="20" y="288" width="680" height="56" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="312" class="label">{t('MERGE', '合并')}</text>
+            <text x="40" y="336" class="detail">{t(`a trigger you have updates its text, the rest are added · the notice lasts ${VOXT_SNIPPET_NOTICE_S} s, ${VOXT_SNIPPET_NOTICE_SKIPPED_S} s with skips`, `已有暗号更新文字，其余新增 · 结果显示 ${VOXT_SNIPPET_NOTICE_S} 秒，有跳过时 ${VOXT_SNIPPET_NOTICE_SKIPPED_S} 秒`)}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="456" text-anchor="middle" class="cut">{t('A snippet lands as saved. And each Ch. 17 answer —', '片段原样落下。那第 17 章的每个答案 ——')}</text>
-            <text x={W / 2} y="480" text-anchor="middle" class="cut">{t('is it kept when the next one covers it?', '被下一个盖住时，会留住吗？')}</text>
+            <text x="28" y="368" class="pt">·</text>
+            <text x="38" y="368" class="detail">{t('retrying a dictation from History applies the snippets too', '从历史里重试一次听写，也会应用片段')}</text>
+            <text x="28" y="390" class="pt">·</text>
+            <text x="38" y="390" class="detail">{t('Transcribe only for now', '目前只用于 Transcribe')}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x={W / 2} y="460" text-anchor="middle" class="cut">{t('A snippet lands as saved. And each Ch. 17 answer —', '片段原样落下。那第 17 章的每个答案 ——')}</text>
+            <text x={W / 2} y="484" text-anchor="middle" class="cut">{t('is it kept when the next one covers it?', '被下一个盖住时，会留住吗？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: snippets_page.go; internal/snippet/import.go; CHANGELOG.md.', '出处：snippets_page.go；internal/snippet/import.go；CHANGELOG.md。')}</text>
         {:else}
@@ -543,31 +543,33 @@
           {#if phase >= 1}
             <rect x="15" y="234" width="270" height="210" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="258" class="label">{t('IMPORT A JSON FILE', '导入 JSON 文件')}</text>
-            <text x="30" y="284" class="detail">{`≤ ${VOXT_SNIPPET_MAX_IMPORT_MB} MB · ≤ ${VOXT_SNIPPET_MAX_IMPORT_ITEMS}`}</text>
-            <text x="30" y="312" class="detail">{t('trigger / keyword / name', 'trigger / keyword / name')}</text>
-            <text x="30" y="336" class="detail">{t('text / expansion / content', 'text / expansion / content')}</text>
-            <text x="30" y="362" class="mono">{t('my email → ruiling@…', 'my email → ruiling@…')}</text>
-            <text x="30" y="384" class="mono">{phase >= 2 ? t('我的邮箱 → zhao@…', '我的邮箱 → zhao@…') : t('reading…', '正在读…')}</text>
+            <text x="30" y="282" class="detail">{`≤ ${VOXT_SNIPPET_MAX_IMPORT_MB} MB · ≤ ${VOXT_SNIPPET_MAX_IMPORT_ITEMS}`}</text>
+            <text x="30" y="304" class="detail">{t('trigger / keyword / name', 'trigger / keyword / name')}</text>
+            <text x="30" y="326" class="detail">{t('text / expansion / content / snippet', 'text / expansion / content / snippet')}</text>
+            <text x="30" y="348" class="detail">{t('Wispr Flow · Raycast fit', 'Wispr Flow · Raycast 也行')}</text>
+            <text x="30" y="370" class="mono">{t('my email → ruiling@…', 'my email → ruiling@…')}</text>
+            <text x="30" y="392" class="mono">{phase >= 2 ? t('我的邮箱 → zhao@…', '我的邮箱 → zhao@…') : t('reading…', '正在读…')}</text>
             {#if phase >= 2}
-              <text x="30" y="408" class="detail">{t('a bad row → skipped, counted', '坏行 → 跳过并计数')}</text>
+              <text x="30" y="414" class="detail">{t('a bad row → skipped, counted', '坏行 → 跳过并计数')}</text>
             {/if}
           {/if}
-          {#if phase >= 2}
-            <rect x="15" y="458" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          {#if phase >= 3}
+            <rect x="15" y="458" width="270" height="116" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="482" class="label">{t('MERGE', '合并')}</text>
             <text x="30" y="508" class="detail">{t('a twin updates its text,', '已有暗号更新文字，')}</text>
-            <text x="30" y="530" class="detail">{t(`the rest are added · ${VOXT_SNIPPET_NOTICE_S} s (${VOXT_SNIPPET_NOTICE_SKIPPED_S})`, `其余新增 · ${VOXT_SNIPPET_NOTICE_S} 秒（${VOXT_SNIPPET_NOTICE_SKIPPED_S} 秒）`)}</text>
-          {/if}
-          {#if phase >= 3}
-            <text x="22" y="572" class="pt">·</text>
-            <text x="32" y="572" class="detail">{t('retry from History applies them too', '从历史重试也应用片段')}</text>
-            <text x="22" y="594" class="pt">·</text>
-            <text x="32" y="594" class="detail">{t('Transcribe only for now', '目前只用于 Transcribe')}</text>
+            <text x="30" y="530" class="detail">{t('the rest are added', '其余新增')}</text>
+            <text x="30" y="552" class="detail">{t(`· ${VOXT_SNIPPET_NOTICE_S} s · ${VOXT_SNIPPET_NOTICE_SKIPPED_S} s with skips`, `· ${VOXT_SNIPPET_NOTICE_S} 秒 · 有跳过 ${VOXT_SNIPPET_NOTICE_SKIPPED_S} 秒`)}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="636" text-anchor="middle" class="cut">{t('A snippet lands as saved.', '片段原样落下。')}</text>
-            <text x={W / 2} y="660" text-anchor="middle" class="cut">{t('Is each Ch. 17 answer kept', '第 17 章的每个答案，')}</text>
-            <text x={W / 2} y="684" text-anchor="middle" class="cut">{t('when the next one covers it?', '被下一个盖住时会留住吗？')}</text>
+            <text x="22" y="600" class="pt">·</text>
+            <text x="32" y="600" class="detail">{t('retry from History applies them too', '从历史重试也应用片段')}</text>
+            <text x="22" y="622" class="pt">·</text>
+            <text x="32" y="622" class="detail">{t('Transcribe only for now', '目前只用于 Transcribe')}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x={W / 2} y="664" text-anchor="middle" class="cut">{t('A snippet lands as saved.', '片段原样落下。')}</text>
+            <text x={W / 2} y="688" text-anchor="middle" class="cut">{t('Is each Ch. 17 answer kept', '第 17 章的每个答案，')}</text>
+            <text x={W / 2} y="712" text-anchor="middle" class="cut">{t('when the next one covers it?', '被下一个盖住时会留住吗？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: snippets_page.go; import.go.', '出处：snippets_page.go；import.go。')}</text>
         {/if}

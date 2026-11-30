@@ -2,170 +2,194 @@
   "rows": [
     {
       "name": "en-desktop-direct-s1",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
+      "changed": 10,
+      "minFont": 10.851
+    },
+    {
+      "name": "en-desktop-previous-s1",
+      "phases": 6,
+      "first": 1,
+      "final": 5,
       "changed": 10,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-direct-s1",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
+      "changed": 10,
+      "minFont": 10.851
+    },
+    {
+      "name": "zh-desktop-previous-s1",
+      "phases": 6,
+      "first": 1,
+      "final": 5,
       "changed": 10,
       "minFont": 10.851
     },
     {
       "name": "zh-390-direct-s1",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 10,
-      "minFont": 5.145
+      "minFont": 12.348
+    },
+    {
+      "name": "zh-390-previous-s1",
+      "phases": 6,
+      "first": 1,
+      "final": 5,
+      "changed": 10,
+      "minFont": 12.348
     },
     {
       "name": "en-desktop-direct-s2",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "en-desktop-previous-s2",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-direct-s2",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-previous-s2",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "zh-390-direct-s2",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 12,
       "minFont": 12.348
     },
     {
       "name": "zh-390-previous-s2",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 12,
       "minFont": 12.348
     },
     {
       "name": "en-desktop-direct-s3",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "en-desktop-previous-s3",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-direct-s3",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-previous-s3",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 9,
       "minFont": 10.851
     },
     {
       "name": "zh-390-direct-s3",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 14,
       "minFont": 12.348
     },
     {
       "name": "zh-390-previous-s3",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 14,
       "minFont": 12.348
     },
     {
       "name": "en-desktop-direct-s4",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 10,
+      "final": 5,
+      "changed": 11,
       "minFont": 10.851
     },
     {
       "name": "en-desktop-previous-s4",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 10,
+      "final": 5,
+      "changed": 11,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-direct-s4",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 10,
+      "final": 5,
+      "changed": 11,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-previous-s4",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 10,
+      "final": 5,
+      "changed": 11,
       "minFont": 10.851
     },
     {
       "name": "zh-390-direct-s4",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 11,
+      "final": 5,
+      "changed": 13,
       "minFont": 12.348
     },
     {
       "name": "zh-390-previous-s4",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 11,
+      "final": 5,
+      "changed": 13,
       "minFont": 12.348
     },
     {
@@ -218,52 +242,60 @@
     },
     {
       "name": "en-desktop-direct-s6",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 10,
       "minFont": 10.851
     },
     {
       "name": "en-desktop-previous-s6",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 10,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-direct-s6",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 10,
       "minFont": 10.851
     },
     {
       "name": "zh-desktop-previous-s6",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
+      "final": 5,
       "changed": 10,
       "minFont": 10.851
     },
     {
       "name": "zh-390-direct-s6",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 12,
+      "final": 5,
+      "changed": 13,
       "minFont": 12.348
     },
     {
       "name": "zh-390-previous-s6",
-      "phases": 5,
+      "phases": 6,
       "first": 1,
-      "final": 4,
-      "changed": 12,
+      "final": 5,
+      "changed": 13,
       "minFont": 12.348
     }
   ],
-  "failures": []
+  "failures": [],
+  "frozenCaught": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ]
 }
