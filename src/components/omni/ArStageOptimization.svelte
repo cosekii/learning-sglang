@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 4, 4, 4, 4, 4, 5];
+  const PHASE_COUNTS = [5, 6, 4, 4, 4, 4, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -86,7 +86,7 @@
   const H = $derived(phone ? [790, 940, 860, 830, 810, 800, 900][step] : [500, 510, 590, 650, 560, 600, 620][step]);
   const fade = 'transition: opacity 300ms';
   // Step 2: the service stats line counts misses and hits as each request resolves.
-  const cacheStats = $derived(`stats: misses ${phase >= 1 ? 1 : 0} · hits ${phase >= 3 ? 2 : phase >= 2 ? 1 : 0}`);
+  const cacheStats = $derived(`stats: misses ${phase >= 1 ? 1 : 0} · hits ${phase >= 4 ? 2 : phase >= 3 ? 1 : 0}`);
   // Step 3: the service stats line counts one leader miss and each joined follower.
   const flightStats = $derived(`stats: misses ${phase >= 1 ? 1 : 0} · merged ${phase >= 3 ? 2 : phase >= 2 ? 1 : 0} · hits 0`);
   const requests = [
@@ -183,19 +183,19 @@
           <text x="45" y="168" class="small">{t('choices can change codes · prompt text is not in K', 'choices 会改变 codes · prompt 文本不在 K 里')}</text>
           {#each requests as request, i}
             {@const y = 180 + i * 40}
-            <g opacity={phase > i ? 1 : 0} style={fade}>
+            <g opacity={phase >= (i === 0 ? 1 : i + 2) ? 1 : 0} style={fade}>
               <text x="30" y={y + 22} class="small strong">{request.id}</text>
               <rect x="62" y={y} width="48" height="30" rx="7" fill="var(--bg)" stroke="var(--line)" />
               <text x="86" y={y + 21} text-anchor="middle" class="code">K</text>
               <text x="126" y={y + 22} class="small strong">{i === 0 ? 'miss' : 'hit'}</text>
               <line x1="174" y1={y + 15} x2="207" y2={y + 15} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
               <rect x="215" y={y - 2} width="190" height="34" rx="8" fill={i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
-              <text x="310" y={y + 20} text-anchor="middle" class="small strong">{i === 0 ? t(`encode ≈${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ≈${OPT_REFERENCE_ENCODE_MS} ms`) : t('load a copy', '读取副本')}</text>
-              <text x="430" y={y + 20} class="small">{i === 0 ? t('→ store codes in cache', '→ codes 存入 cache') : t('→ same codes, no GPU encode', '→ 相同 codes，不做 GPU encode')}</text>
+              <text x="310" y={y + 20} text-anchor="middle" class="small strong">{i === 0 ? t(`encode ≈${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ≈${OPT_REFERENCE_ENCODE_MS} ms`) : t('copy cache[K]', '复制 cache[K]')}</text>
+              <text x="430" y={y + 20} class="small">{i === 0 ? (phase >= 2 ? t('→ cache[K] = codes', '→ cache[K] = codes') : t('→ encoding…', '→ 编码中…')) : t('→ same codes, no GPU encode', '→ 相同 codes，不做 GPU encode')}</text>
             </g>
           {/each}
           <text x="30" y="305" class="code" opacity={phase >= 1 ? 1 : 0} style={fade}>{cacheStats}</text>
-          <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+          <g opacity={phase >= 5 ? 1 : 0} style={fade}>
             <text x="30" y="325" class="small strong">{t('GPU ENCODE WORK · ONE SCALE', 'GPU ENCODE 工作 · 同一比例')}</text>
             <text x="30" y="350" class="small">{t('WITHOUT CACHE', '不用 cache')}</text>
             <rect x="165" y="330" width="487.5" height="29" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -219,16 +219,16 @@
           <text x="32" y="219" class="small">{t('prompt text is not in K', 'prompt 文本不在 K 里')}</text>
           {#each requests as request, i}
             {@const y = 254 + i * 82}
-            <g opacity={phase > i ? 1 : 0} style={fade}>
+            <g opacity={phase >= (i === 0 ? 1 : i + 2) ? 1 : 0} style={fade}>
               <rect x="18" y={y} width="264" height="76" rx="9" fill="var(--bg)" stroke="var(--line)" />
               <text x="32" y={y + 24} class="small strong">{request.id} · K · {i === 0 ? 'miss' : 'hit'}</text>
               <rect x="32" y={y + 36} width="115" height="29" rx="6" fill={i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
-              <text x="89" y={y + 56} text-anchor="middle" class="small">{i === 0 ? 'encoder' : t('load copy', '读取副本')}</text>
+              <text x="89" y={y + 56} text-anchor="middle" class="small">{i === 0 ? (phase >= 2 ? 'cache[K]=codes' : 'encoder') : t('copy cache[K]', '复制 cache[K]')}</text>
               <text x="264" y={y + 56} text-anchor="end" class="result">{i === 0 ? `≈${OPT_REFERENCE_ENCODE_MS} ms` : t('no encode', '不编码')}</text>
             </g>
           {/each}
           <text x="18" y="518" class="code" opacity={phase >= 1 ? 1 : 0} style={fade}>{cacheStats}</text>
-          <g opacity={phase >= 3 ? 1 : 0} style={fade}>
+          <g opacity={phase >= 5 ? 1 : 0} style={fade}>
             <text x="18" y="543" class="small strong">{t('GPU ENCODE · ONE SCALE', 'GPU ENCODE · 同一比例')}</text>
             <text x="18" y="573" class="small">{t('WITHOUT CACHE', '不用 cache')}</text>
             <rect x="18" y="585" width="240" height="29" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />

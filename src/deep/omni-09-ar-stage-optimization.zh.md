@@ -39,7 +39,7 @@ $$T_{\mathrm{uncached}}=3\times250\ \text{ms}=750\ \text{ms}$$
 
 - `cache` 指能按 key 找到的已存结果。`K` 就是这个完整 key：模型、模型版本、encoder 设置、结果类型、音频内容和 encode choices 都必须匹配。encode choices 是会改变输出 codes 的选项。
 - prompt 文本不在参考 encoder 的 key 里。A、B、C 可以有不同 prompt，因为缓存对象只描述共用的参考音频和转换它的 encoder。
-- A 是 `miss`：还没有已存结果，所以 encoder 跑一次并保存 codes。B、C 是 `hit`：直接读取 codes，不再做 GPU encode。`stats:` 行随每个请求的完成逐个计数：`misses 1`，然后 `hits 1`，再 `hits 2`。这些是服务自己的计数器，`stats()` 把它们和 `merged`、`entries`、`bytes`、`evictions` 一起报出。
+- A 是 `miss`：还没有已存结果，所以 encoder 跑一次，A 行随后变成 `cache[K] = codes`。之后 B、C 才作为 `hit` 出现：复制 `cache[K]`，不再做 GPU encode。`stats:` 行随每个请求的完成逐个计数：`misses 1`，然后 `hits 1`，再 `hits 2`。这些是服务自己的计数器，`stats()` 把它们和 `merged`、`entries`、`bytes`、`evictions` 一起报出。
 - 蓝色表示 GPU encoder 工作，橙色表示已存 codes 的路径。读取仍有 host 和传输成本；横条只比较 GPU encode 时间，不是整个请求的延迟。
 - 每次读取都返回副本。调用方改自己的输出，不会改到另一个调用方看到的缓存 tensor。
 - 底部说明 cache 的上限。每个 stage cache 都是 `StageOutputCache`，一条 LRU 列表：读写都把条目移到最新一端，写入超出条数或字节上限时，从最久没用的一端先淘汰。`LRU` 就是最久没用的条目先走。reference encode 服务默认 256 条、64 MB；进程级共享 voice cache（存上传 voice 的 artifacts）默认 512 MB。
