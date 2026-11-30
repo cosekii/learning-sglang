@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HYBRID_SYSTEM_TOKENS, HYBRID_NUM_BATCH_DEFAULT, HYBRID_NUM_BATCH_TUNED, HYBRID_SHORT_WAIT_DEFAULT_S, HYBRID_SHORT_WAIT_TUNED_S, HYBRID_WAIT_SAVED_S, HYBRID_WAIT_RATIO, HYBRID_RECOMPUTE_DEFAULT_MIN, HYBRID_RECOMPUTE_DEFAULT_MAX, HYBRID_RECOMPUTE_TUNED_MIN, HYBRID_RECOMPUTE_TUNED_MAX, HYBRID_COLD_DEFAULT_S, HYBRID_COLD_TUNED_S, HYBRID_COLD_EXTRA_S, HYBRID_USER_TOKENS, HYBRID_PROMPT_TOKENS, HYBRID_FULL_ATTENTION_NEW_TOKENS, HYBRID_LOG_MATCH_TOKENS, HYBRID_LOG_END_TOKENS, HYBRID_LOG_CHECKPOINT_TOKENS, HYBRID_LOG_PREFIX_REPLAY_POSITIONS, HYBRID_LOG_REPLAY_POSITIONS, HYBRID_LOG_RECOMPUTE_APPROX, HYBRID_LOG_NEW_TOKENS, HYBRID_LOG_EXTRA_APPROX } from '../../ml-sys/numbers';
+  import { HYBRID_SYSTEM_TOKENS, HYBRID_NUM_BATCH_DEFAULT, HYBRID_NUM_BATCH_TUNED, HYBRID_SHORT_WAIT_DEFAULT_S, HYBRID_SHORT_WAIT_TUNED_S, HYBRID_WAIT_SAVED_S, HYBRID_WAIT_RATIO, HYBRID_RECOMPUTE_DEFAULT_MIN, HYBRID_RECOMPUTE_DEFAULT_MAX, HYBRID_RECOMPUTE_TUNED_MIN, HYBRID_RECOMPUTE_TUNED_MAX, HYBRID_COLD_DEFAULT_S, HYBRID_COLD_TUNED_S, HYBRID_COLD_EXTRA_S, HYBRID_USER_TOKENS, HYBRID_PROMPT_TOKENS, HYBRID_FULL_ATTENTION_NEW_TOKENS, HYBRID_LOG_MATCH_TOKENS, HYBRID_LOG_END_TOKENS, HYBRID_LOG_CHECKPOINT_TOKENS, HYBRID_LOG_PREFIX_REPLAY_POSITIONS, HYBRID_LOG_REPLAY_POSITIONS, HYBRID_LOG_RECOMPUTE_APPROX, HYBRID_LOG_NEW_TOKENS, HYBRID_LOG_EXTRA_APPROX, HYBRID_CHECKPOINT_DEEP_OFFSET, HYBRID_CHECKPOINT_SHALLOW_OFFSET } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -19,8 +19,8 @@
     caption: `A recurrent state is one fixed-size summary, updated by every token. Once the old tail joins it, token ${HYBRID_SYSTEM_TOKENS.toLocaleString()}’s version was not saved.`,
     captionZh: `recurrent state 是一份定长摘要，每个 token 都更新它。旧 user 并入后，第 ${HYBRID_SYSTEM_TOKENS.toLocaleString()} 个 token 时的摘要没有另存。`,
   }, {
-    caption: `Here, copies sit at fixed distances from the prompt end, not at content forks. Restore falls to ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} and recomputes about ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} tokens.`,
-    captionZh: `这里的副本打在离 prompt 末尾固定距离处，不看内容在哪里分叉。恢复落到 ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()}，再重算约 ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} 个 token。`,
+    caption: `Copies sit at fixed distances from the previous prompt end, not at content forks. The log restores at ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} and recomputes about ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} tokens.`,
+    captionZh: `副本离上一条 prompt 末尾固定距离，不看内容在哪里分叉。日志从 ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} 恢复，再重算约 ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} 个 token。`,
   }, {
     caption: 'A hybrid request needs one resume point for both layer kinds. SGLang truncates reusable KV to the newest node that still has Mamba state.',
     captionZh: 'hybrid 请求要为两类 layer 选一个共同恢复点。SGLang 把可复用 KV 截到最新仍存 Mamba state 的节点。',
@@ -286,7 +286,7 @@
       {:else if step === 3}
         {#if !phone}
           <text x="38" y="30" class="title">{t('Checkpoint · copy the whole state at one position', 'checkpoint · 抄下某个位置的整份 state')}</text>
-          <text x="38" y="55" class="label">{t('copies sit at fixed offsets from the prompt end · restore the newest before the match', '副本离 prompt 末尾固定距离 · 恢复不越过匹配的最新一份')}</text>
+          <text x="38" y="55" class="label">{t(`O = previous prompt end · fixed copies: O − ${HYBRID_CHECKPOINT_DEEP_OFFSET.toLocaleString()}, O − ${HYBRID_CHECKPOINT_SHALLOW_OFFSET}`, `O = 上一条 prompt 末尾 · 固定副本：O − ${HYBRID_CHECKPOINT_DEEP_OFFSET.toLocaleString()}、O − ${HYBRID_CHECKPOINT_SHALLOW_OFFSET}`)}</text>
           <line x1="50" y1="140" x2="430" y2="140" stroke="var(--accent)" stroke-width="7" />
           <line x1="430" y1="140" x2="670" y2="140" stroke="var(--gen)" stroke-width="7" />
           <text x="50" y="169" text-anchor="middle" class="small">0</text>
@@ -294,14 +294,15 @@
           <path d="M192 103 h16 v25 l-8 -5 -8 5 z" fill="var(--fg)" />
           <text x="200" y="89" text-anchor="middle" class="small strong">{t('saved state', '已存 state')}</text>
           <line x1="200" y1="129" x2="200" y2="151" stroke="var(--fg)" stroke-width="2" />
-          <text x="200" y="169" text-anchor="middle" class="batch">{HYBRID_LOG_END_TOKENS.toLocaleString()} − {HYBRID_NUM_BATCH_DEFAULT.toLocaleString()} ≈ {HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()}</text>
+          <text x="200" y="169" text-anchor="middle" class="batch">P = {HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()}</text>
+          <text x="200" y="190" text-anchor="middle" class="small">O − {HYBRID_CHECKPOINT_DEEP_OFFSET.toLocaleString()}</text>
 
           <g opacity={phase >= 1 ? 1 : 0} >
             <line x1="430" y1="104" x2="430" y2="153" stroke="var(--accent)" stroke-width="3" />
             <text x="430" y="89" text-anchor="middle" class="small strong">{t('match ends · no copy', '匹配结束 · 没有副本')}</text>
             <text x="430" y="169" text-anchor="middle" class="batch">{HYBRID_LOG_MATCH_TOKENS.toLocaleString()}</text>
             <line x1="660" y1="119" x2="660" y2="153" stroke="var(--fg)" stroke-width="2" />
-            <text x="660" y="99" text-anchor="middle" class="small strong">{t('new end', '新末尾')}</text>
+            <text x="660" y="99" text-anchor="middle" class="small strong">{t('new end E', '新末尾 E')}</text>
             <text x="660" y="169" text-anchor="middle" class="batch">{HYBRID_LOG_END_TOKENS.toLocaleString()}</text>
           </g>
 
@@ -310,7 +311,7 @@
             <path d="M563 122 l14 14 M577 122 l-14 14" stroke="var(--eos)" stroke-width="3" />
             <text x="570" y="99" text-anchor="middle" class="small unavailable">{t('old-tail copy', '旧尾部副本')}</text>
             <text x="570" y="169" text-anchor="middle" class="small unavailable">{t('rejected', '不可用')}</text>
-            <text x="570" y="190" text-anchor="middle" class="small">{HYBRID_LOG_END_TOKENS.toLocaleString()} − 4 = {(HYBRID_LOG_END_TOKENS - 4).toLocaleString()}</text>
+            <text x="570" y="190" text-anchor="middle" class="small">O − {HYBRID_CHECKPOINT_SHALLOW_OFFSET}</text>
           </g>
 
           {#if phase >= 3}
@@ -326,7 +327,7 @@
           </g>
         {:else}
           <text x="18" y="27" class="title">{t('Checkpoint', 'checkpoint')}</text>
-          <text x="18" y="51" class="small">{t('fixed offsets from the prompt end', '副本离 prompt 末尾固定距离')}</text>
+          <text x="18" y="51" class="small">{t('O = previous prompt end', 'O = 上一条 prompt 末尾')}</text>
           <text x="18" y="76" class="small strong">{t('match: first 5,514 tokens same', '匹配：前 5,514 个 token 相同')}</text>
 
           <line x1="25" y1="136" x2="175" y2="136" stroke="var(--accent)" stroke-width="6" />
@@ -334,8 +335,8 @@
           <text x="25" y="160" text-anchor="middle" class="small">0</text>
           <path d="M63 104 h14 v22 l-7 -5 -7 5 z" fill="var(--fg)" />
           <text x="70" y="94" text-anchor="middle" class="small">{t('saved', '已存')}</text>
-          <text x="70" y="181" text-anchor="middle" class="batch">{HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()}</text>
-          <text x="70" y="203" text-anchor="middle" class="small">≈ {HYBRID_LOG_END_TOKENS.toLocaleString()} − {HYBRID_NUM_BATCH_DEFAULT.toLocaleString()}</text>
+          <text x="70" y="181" text-anchor="middle" class="batch">P = {HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()}</text>
+          <text x="70" y="203" text-anchor="middle" class="small">O − {HYBRID_CHECKPOINT_DEEP_OFFSET.toLocaleString()}</text>
           <g opacity={phase >= 1 ? 1 : 0} >
             <line x1="175" y1="107" x2="175" y2="148" stroke="var(--accent)" stroke-width="3" />
             <text x="165" y="98" text-anchor="middle" class="small">{t('no copy', '无副本')}</text>
@@ -346,7 +347,7 @@
             <text x="230" y="105" text-anchor="middle" class="small">{HYBRID_LOG_NEW_TOKENS} {t('new', '新增')}</text>
             <path d="M218 127 l14 14 M232 127 l-14 14" stroke="var(--eos)" stroke-width="3" />
             <text x="225" y="181" text-anchor="middle" class="small unavailable">{t('old copy ×', '旧副本 ×')}</text>
-            <text x="225" y="202" text-anchor="middle" class="small">{HYBRID_LOG_END_TOKENS.toLocaleString()} − 4 = {(HYBRID_LOG_END_TOKENS - 4).toLocaleString()}</text>
+            <text x="225" y="202" text-anchor="middle" class="small">O − {HYBRID_CHECKPOINT_SHALLOW_OFFSET}</text>
           </g>
 
           {#if phase >= 3}

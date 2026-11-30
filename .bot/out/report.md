@@ -1,3 +1,16 @@
+## 2026-11-30 14:39 PST · lane k2 · ML-49 上一条 prompt 末尾的 checkpoint 位置修正
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `318d836`，工作树干净。现有 `49322cc` 已补固定位置与内容分叉对照，本轮没有重写 Steps 4–6；独立冷读发现 Step 4 仍把旧请求的 checkpoint 错算自新末尾 `E=5,558`。只修 ML 03 Step 4 的位置来源，以及目标审计发现的 Steps 5／6 中文手机 deep 长路径横溢。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **教程改动**：$O$ 现在明确表示上一条 prompt 末尾，两个候选点保留为 $O-\min(n_{\text{batch}},4+n_{\text{ubatch}})=O-1{,}024$ 与 $O-4$；$P=4{,}536$ 只标为日志恢复点。删除无来源的 `5,558−1,024≈4,536`、`5,558−4=5,554` 和 deep 的 `4,534／5,554`。stage、双语 deep、MDX 都说明原文未给 $O$ 数值，也未证明新旧 user 等长。偏移常量进入 `numbers.ts`。Steps 5／6 保留并复核内容分叉候选点、`mamba_value=None` 和「候选位置不保证 state 存活」；其长源码路径按既有 `<wbr>` 写法断行。
+- **独立冷读**：`general` reviewer 首轮指出 same-end 计算的 P1 来源错误；修正后，同一范围终审为 **GO**。评审只覆盖 ML-49，不扩张为整章或协调 verdict。
+- **作者评分卡**（不是协调 verdict）：Steps 4／5／6 均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。R1 分别为「副本按上一条末尾的固定距离摆放；引擎从日志中的 4,536 恢复，再算到 5,558」「两类 layer 共用一个恢复点，KV 截到最新仍有 Mamba state 的位置」「内容分叉给出候选位置，但 state 可能已淘汰，匹配会回退到更早存留的 state」。
+- **机制与呈现矩阵**：`.bot/out/ml49-checkpoint-audit/report.json` 为 **45 状态、`failures=[]`**：Steps 4–6 × 英中桌面／中文 390 px × direct／前步入口 × 首末相，共 **36 个舞台状态、18 个 A 类机制转变**，另有 **9 个 deep 状态**。direct／前步入口末相逐字一致；最低可见字号 **11.76 CSS px**，文字重叠、SVG 出界、页面横溢和 deep 横溢均为 **0**。负控能抓住旧 same-end 算式。Steps 5／6 的中文 390 px deep 横溢降为 **0**（Step 5 修复前实测 **57 px**）；9 个 deep 状态均通过展开、焦点圈定、Esc 关闭与焦点返回。
+- **硬门**：`npm run build` **73 页**通过；ML 03 六步 transcript 和 readability 全过；deep-check、zh-check、英中 360／390／430 px mobile、中文 Steps 4／5／6 字号门全过；`git diff --check` 干净。transcript 连续重生成逐字一致，**1,456 词**，SHA-256 `71cfed6d06d869273c295fc04a3ada5dcd77bbfb4da7da87458154c784c6ac19`。
+- **证据与边界**：审计脚本为 `.bot/out/ml49-checkpoint-audit.mjs`；代表图 `.bot/out/ml49-final-shots/s4-en.png`、`.bot/out/ml49-final-phone/s4-zh.png`。当前模型不支持图像输入，未声称看过 PNG 或视觉通过；布局结论来自真实浏览器 DOM、相位和几何。未跑全站回归、真实 llama.cpp／SGLang、模型、GPU 或主人最终视觉验收。ML-49 是否关闭由协调固定复审决定，本轮未核销其他 finding。
+- **清理与查看**：4362 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/03-hybrid-state-cache/?step=4`；查看前在本目录运行 `npx astro dev --background --port 4362`。
+
+---
+
 ## 2026-11-30 00:08 PST · lane k2 · ML 16 循环标识与图例对象回归修复
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `105b1251`，工作树干净。只修本轮指出的三个缺陷，教程、transcript、审计和报告放在同一个提交，不再单推 audit-only 提交；Z01 和整章仍不宣告 GO。

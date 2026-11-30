@@ -108,15 +108,18 @@ $$S_t=U(S_{t-1},x_t)$$
 - 蓝线是新旧请求相同的 5,514 个 token。橙色段是新 prompt 末尾前的重算范围，红色旧尾部副本越过了匹配位置，不能使用。
 - 5,514 是理想的续算位置，但这里没有 state 副本。最新可用副本在 4,536，所以引擎先恢复该点，再处理到 5,558。
 - 重算箭头先停在 M，显示 978 个位置，再走 44 个位置到 E。箭头按 P、M、E 三个地标移动，不把示意间距当成按 token 数计算的线性比例。
-- 副本打在哪些位置是这条链路的固定规则：深点约在 prompt 末尾前 1,024 个 token（`min(n_batch, 4 + n_ubatch)`；Ollama 令 `n_batch == n_ubatch == num_batch`），浅点在末尾前 4 个 token。位置与内容在哪里分叉无关；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 `message_delimiters`）上不生效，本步不展开。
+- 这条链路以上一条 prompt 的末尾为 $O$，在深点 $O-\min(n_{\text{batch}},4+n_{\text{ubatch}})$ 和浅点 $O-4$ 保存副本；这里的深点就是 $O-1{,}024$。$E$ 则是新 prompt 的末尾。这些固定距离不看内容在哪里分叉；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 `message_delimiters`）上不生效，本步不展开。
 - 位置间距不按 token 数成比例。1,022 是图上位置相减的结果；原文日志写「约 1,020 个重算 token」，两者口径不同，本步不把约数改成精确等式。
 
 ### 公式与符号
 
 $$D=E-M,\qquad C\approx E-P,\qquad P\le M$$
 
+$$\text{深点}=O-\min(n_{\text{batch}},4+n_{\text{ubatch}})=O-1{,}024,\qquad \text{浅点}=O-4$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| $O$ | 上一条 prompt 的末尾，已有副本以它为基准 | 原文的副本位置规则；未给数值 |
 | $E$ | 新 prompt 的末尾位置 | 日志例，5,558 |
 | $M$ | 新旧请求的共同前缀末尾 | 日志例，5,514 |
 | $P$ | 最新可用 checkpoint 的位置 | 日志例，4,536 |
@@ -131,7 +134,7 @@ $$978+44=1{,}022\ \text{个位置}\quad\Longrightarrow\quad C\approx1{,}020\ \te
 
 因此约 1,020 个重算 token 中只有 44 个属于新尾部，约 $1{,}020-44=976$ 个是已经走过的位置。llama.cpp 恢复时从后往前找 checkpoint，并拒绝 `cur.pos_max > pos_next` 的点；这就是旧尾部副本不能用的源码依据。
 
-副本位置按同一个 prompt 末尾计算：深点 $5{,}558-1{,}024=4{,}534$，日志实际落在 $4{,}536$；浅点 $5{,}558-4=5{,}554$，越过匹配位置被否决。原文对 `num_batch` 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 `num_batch` 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。
+原文没有给出 $O$ 的数值，也没有证明新旧 user 的尾部长度相同。因此图上用符号标出两个副本位置，$P=4{,}536$ 直接取自日志，不用 $E=5{,}558$ 反推 $O$。原文对 `num_batch` 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 `num_batch` 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。
 
 ### 接下来
 
@@ -172,7 +175,7 @@ $$R=5{,}558-4{,}536=1{,}022$$
 
 最后一个问题是谁来保存这些节点，以及 state 被淘汰后 token 路径是否还在。下一步看同一棵树上的墓碑节点。
 
-来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 `python/sglang/srt/mem_cache/mamba_radix_cache.py:1086-1126,1137-1206`；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:624-658`。
+来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 <code>python/sglang/srt/<wbr>mem_cache/<wbr>mamba_radix_cache.py:1086-1126,<wbr>1137-1206</code>；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:624-658`。
 
 ## 第 6 步 · 墓碑留下路径，拿走恢复能力
 
@@ -217,4 +220,4 @@ $$R=5{,}558-4{,}536=1{,}022$$
 
 本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。下一章另起一条线：把一份工作的张量分到更多卡上，完成可能更晚而不是更早，因为搬运张量要花时间。
 
-来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 `python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357`；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`。
+来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 <code>python/sglang/srt/<wbr>mem_cache/<wbr>mamba_radix_cache.py:861-919,<wbr>1086-1126,<wbr>1208-1241,<wbr>1354-1357</code>；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`。
