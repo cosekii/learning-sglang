@@ -147,7 +147,7 @@ Sources: `sglang_omni/model_runner/base.py:137-166,502-516,577-605`; `sglang_omn
 ### On the stage
 
 - Learning SGLang Ch. 11 Step 1 introduced `CUDA graph`: record a kernel sequence once, then replay it. This step applies that idea to Qwen3-Omni's audio encoder.
-- Both panels contain the same attention and MLP kernels. `Eager` dispatches them on every call. The graph panel records the layer stack and submits one graph replay for a matching call.
+- Both panels contain the same attention and MLP kernels. `Eager` turns one kernel blue at a time as the grey dispatch arrow reaches it. The graph panel then forms its orange boundary during `capture: record the stack`. Only the next phase changes the submission label to `replay once → whole stack`, which submits one graph replay for a matching call.
 - Blue boxes are GPU kernels. Orange marks the graph boundary and its replay path. Grey arrows are CPU dispatch. The kernels and model math do not change inside the graph.
 - `One graph` does not mean one kernel, and it does not cover the whole request. Input copies and metadata updates still surround the layer-stack replay.
 - This path is opt-in through `enable_layer_cuda_graph`. It needs CUDA and supported packed attention. If capture fails or no graph matches, `GraphedLayerStack.forward` runs the original layers eagerly.

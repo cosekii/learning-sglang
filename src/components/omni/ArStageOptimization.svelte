@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 6, 6, 5, 4, 4, 5];
+  const PHASE_COUNTS = [5, 6, 6, 5, 7, 4, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -416,53 +416,60 @@
             <rect x={x} y="102" width="315" height="389" rx="12" fill="var(--bg)" stroke={graphed ? 'var(--gen)' : 'var(--line)'} />
             <text x={x + 15} y="128" class="small strong">{graphed ? t('CUDA GRAPH', 'CUDA GRAPH') : t('EAGER · EVERY CALL', 'EAGER · 每次调用')}</text>
             <rect x={x + 45} y="143" width="225" height="35" rx="7" fill="white" stroke={graphed ? 'var(--gen)' : 'var(--faint)'} />
-            <text x={x + 157} y="166" text-anchor="middle" class="small">{graphed ? t('capture once · replay per match', '录一次 · 匹配时重放') : t('CPU dispatches every kernel', 'CPU 逐个 dispatch kernels')}</text>
+            <text x={x + 157} y="166" text-anchor="middle" class="small">{graphed ? (phase >= 6 ? t('replay once → whole stack', '重放一次 → 整层序列') : phase >= 5 ? t('capture: record the stack', 'capture：录下层序列') : t('waiting for a matching call', '等待匹配的调用')) : (phase >= 1 && phase <= 4 ? t('one dispatch at a time', '一次 dispatch 一个') : t('CPU dispatches every kernel', 'CPU 逐个 dispatch kernels'))}</text>
             {#if graphed}
-              <g opacity={phase >= 2 ? 1 : 0} style={fade}>
+              <g opacity={phase >= 5 ? 1 : 0} style={fade}>
                 <rect x={x + 24} y="190" width="267" height="250" rx="10" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" stroke-width="2" />
                 <text x={x + 39} y="210" class="small strong">GRAPH</text>
-                <line x1={x + 157} y1="179" x2={x + 157} y2="189" stroke="var(--gen)" stroke-width="3" />
               </g>
+              {#if phase >= 6}
+                <line x1={x + 157} y1="179" x2={x + 157} y2="189" stroke="var(--gen)" stroke-width="3" />
+              {/if}
             {/if}
             {#each [t('attention', '注意力'), 'MLP', t('attention', '注意力'), 'MLP', '…'] as kernel, i}
               {@const y = 222 + i * 43}
-              <g opacity={(graphed ? phase >= 2 : phase >= (i === 0 ? 0 : 1)) ? 1 : 0} style={fade}>
-                <rect x={x + 52} y={y} width="211" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {@const executed = graphed ? phase >= 5 : phase > i && i < 4}
+              <g opacity={graphed && phase < 5 ? 0 : 1} style={fade}>
+                <rect x={x + 52} y={y} width="211" height="30" rx="5" fill={executed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={executed ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
                 <text x={x + 157} y={y + 21} text-anchor="middle" class="small">{kernel}</text>
-                {#if !graphed}
-                  <line x1={x + 157} y1={y - 11} x2={x + 157} y2={y - 3} stroke="var(--faint)" stroke-width="2" />
+                {#if !graphed && phase === i + 1 && i < 4}
+                  <line x1={x + 157} y1={y - 11} x2={x + 157} y2={y - 3} stroke="var(--faint)" stroke-width="3" />
                 {/if}
               </g>
             {/each}
-            <text x={x + 157} y="469" text-anchor="middle" class="small strong" opacity={(graphed ? phase >= 3 : phase >= 1) ? 1 : 0} style={fade}>{graphed ? t('one graph replay for the stack', '整层序列一次 graph replay') : t('one dispatch per kernel', '每个 kernel 一次 dispatch')}</text>
+            <text x={x + 157} y="469" text-anchor="middle" class="small strong" opacity={(graphed ? phase >= 6 : phase >= 4) ? 1 : 0} style={fade}>{graphed ? t('one graph replay for the stack', '整层序列一次 graph replay') : t('one dispatch per kernel', '每个 kernel 一次 dispatch')}</text>
           {/each}
-          <text x="360" y="522" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0} style={fade}>{t('Same kernels and math; only the CPU submission path changes.', 'kernels 和数学不变；改变的是 CPU 提交路径。')}</text>
+          <text x="360" y="522" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0} style={fade}>{t('Same kernels and math; only the CPU submission path changes.', 'kernels 和数学不变；改变的是 CPU 提交路径。')}</text>
         {:else}
-          {#each [false, true] as graphed, panel}
+          {#each [false, true] as graphed}
             {@const y = graphed ? 423 : 98}
             <rect x="18" y={y} width="264" height="303" rx="11" fill="var(--bg)" stroke={graphed ? 'var(--gen)' : 'var(--line)'} />
             <text x="32" y={y + 24} class="small strong">{graphed ? 'CUDA GRAPH' : 'EAGER'}</text>
             <rect x="32" y={y + 37} width="236" height="32" rx="6" fill="white" stroke={graphed ? 'var(--gen)' : 'var(--faint)'} />
-            <text x="150" y={y + 58} text-anchor="middle" class="small">{graphed ? t('capture once · replay', '录一次 · 重放') : t('CPU dispatches each kernel', 'CPU 逐个 dispatch')}</text>
+            <text x="150" y={y + 58} text-anchor="middle" class="small">{graphed ? (phase >= 6 ? t('replay once → stack', '重放一次 → 层序列') : phase >= 5 ? t('capture: record stack', 'capture：录下层序列') : t('waiting for a match', '等待匹配调用')) : (phase >= 1 && phase <= 4 ? t('one dispatch at a time', '一次 dispatch 一个') : t('CPU dispatches each kernel', 'CPU 逐个 dispatch'))}</text>
             {#if graphed}
-              <g opacity={phase >= 2 ? 1 : 0} style={fade}>
+              <g opacity={phase >= 5 ? 1 : 0} style={fade}>
                 <rect x="27" y={y + 78} width="246" height="181" rx="8" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" />
                 <text x="39" y={y + 97} class="small strong">GRAPH</text>
               </g>
+              {#if phase >= 6}
+                <line x1="150" y1={y + 70} x2="150" y2={y + 77} stroke="var(--gen)" stroke-width="3" />
+              {/if}
             {/if}
             {#each [t('attention', '注意力'), 'MLP', t('attention', '注意力'), 'MLP', '…'] as kernel, i}
               {@const ky = y + 105 + i * 31}
-              <g opacity={(graphed ? phase >= 2 : phase >= (i === 0 ? 0 : 1)) ? 1 : 0} style={fade}>
-                <rect x="58" y={ky} width="184" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+              {@const executed = graphed ? phase >= 5 : phase > i && i < 4}
+              <g opacity={graphed && phase < 5 ? 0 : 1} style={fade}>
+                <rect x="58" y={ky} width="184" height="24" rx="5" fill={executed ? 'var(--accent-soft)' : 'var(--bg)'} stroke={executed ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
                 <text x="150" y={ky + 17} text-anchor="middle" class="small">{kernel}</text>
-                {#if !graphed}
-                  <line x1="150" y1={ky - 7} x2="150" y2={ky - 2} stroke="var(--faint)" stroke-width="2" />
+                {#if !graphed && phase === i + 1 && i < 4}
+                  <line x1="150" y1={ky - 7} x2="150" y2={ky - 2} stroke="var(--faint)" stroke-width="3" />
                 {/if}
               </g>
             {/each}
-            <text x="150" y={y + 282} text-anchor="middle" class="small strong" opacity={(graphed ? phase >= 3 : phase >= 1) ? 1 : 0} style={fade}>{graphed ? t('one graph replay', '一次 graph replay') : t('dispatch per kernel', '逐个 dispatch')}</text>
+            <text x="150" y={y + 282} text-anchor="middle" class="small strong" opacity={(graphed ? phase >= 6 : phase >= 4) ? 1 : 0} style={fade}>{graphed ? t('one graph replay', '一次 graph replay') : t('dispatch per kernel', '逐个 dispatch')}</text>
           {/each}
-          <text x="150" y="754" text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0} style={fade}>{t('Same kernels; new submission path.', 'kernels 不变；提交路径改变。')}</text>
+          <text x="150" y="754" text-anchor="middle" class="small strong" opacity={phase >= 6 ? 1 : 0} style={fade}>{t('Same kernels; new submission path.', 'kernels 不变；提交路径改变。')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Opt-in · eager fallback remains' : 'Opt-in audio-layer graphs; eager fallback remains. No timing win claimed.', phone ? '可选开启 · 保留 eager 回退' : '可选 audio 层 graph；保留 eager 回退，不声称耗时收益。')}</text>
       {:else if step === 5}

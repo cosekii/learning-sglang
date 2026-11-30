@@ -147,7 +147,7 @@ $$I_{\mathrm{overlap}}=I_{\mathrm{launch},N}\cap I_{\mathrm{resolve},N-1}$$
 ### 图上是什么
 
 - Learning SGLang 第 11 章第 1 步讲过 `CUDA graph`：先录下一串 kernel，再重放。本步把这个办法用到 Qwen3-Omni 的 audio encoder。
-- 两幅图都有相同的 attention 和 MLP kernels。`Eager` 每次调用都逐个 dispatch。graph 图先录下层序列，匹配调用时提交一次 graph replay。
+- 两幅图都有相同的 attention 和 MLP kernels。`Eager` 的灰色 dispatch 箭头每到一个 kernel，那个框就变蓝。随后 graph 图在 `capture: record the stack` 相位形成橙色边界。下一相才把提交标签改成 `replay once → whole stack`，为匹配调用提交一次 graph replay。
 - 蓝框是 GPU kernels，橙色是 graph 边界和重放路径，灰箭头是 CPU dispatch。graph 里的 kernels 和模型数学不变。
 - `一张 graph` 不等于一个 kernel，也不覆盖整个请求。输入拷贝和 metadata 更新仍在层序列 replay 前后进行。
 - 这条路径由 `enable_layer_cuda_graph` 主动打开，需要 CUDA 和受支持的 packed attention。capture 失败或没有匹配 graph 时，`GraphedLayerStack.forward` 会按原层序列 eager 运行。
