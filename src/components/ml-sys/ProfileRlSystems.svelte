@@ -250,11 +250,11 @@
     foot: 'Constructed comparison plan; the report supplies no before/after trace files.', footZh: '这是构造的对照计划；原文没有提供前后 trace 文件。',
     legend: 'Blue = matching window fields · orange = final checks · red = current', legendZh: '蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前',
     flow: true,
-    phases: 4,
+    phases: 5,
     nodes: [
-      { title: 'WINDOW A', titleZh: '窗口 A', result: 'request A · worker 0', resultZh: '请求 A · worker 0', body: `step ${N.PROFILE_PEAK_STEP} · turn 2`, bodyZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮`, tone: 'blue' },
-      { title: 'WINDOW B', titleZh: '窗口 B', result: 'request A · worker 0', resultZh: '请求 A · worker 0', body: `step ${N.PROFILE_PEAK_STEP} · turn 2`, bodyZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮`, tone: 'blue' },
-      { title: 'COMPARE', titleZh: '对照', result: 'same window ✓', resultZh: '同一窗口 ✓', body: 'then verify outside the trace', bodyZh: '再到 trace 外验证', tone: 'plain' },
+      { title: 'RUN 1 · WINDOW', titleZh: '第 1 次运行 · 窗口', result: 'request A · worker 0', resultZh: '请求 A · worker 0', body: `step ${N.PROFILE_PEAK_STEP} · turn 2`, bodyZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮`, tone: 'blue' },
+      { title: 'RUN 2 · WINDOW', titleZh: '第 2 次运行 · 窗口', result: 'request A · worker 0', resultZh: '请求 A · worker 0', body: `step ${N.PROFILE_PEAK_STEP} · turn 2`, bodyZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮`, tone: 'blue' },
+      { title: 'COMPARE', titleZh: '对照', result: `config: cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}`, resultZh: `config: cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}`, body: 'the only planned change', bodyZh: '唯一计划改动', tone: 'plain' },
     ],
     formulas: [
       { en: `same request A · worker 0 · step ${N.PROFILE_PEAK_STEP} · turn 2 · async_generate`, zh: `同一请求 A · worker 0 · 第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮 · async_generate` },
@@ -313,8 +313,10 @@
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
       const ms = count * 1400 + 4500;
-      timers.push(setTimeout(run, ms));
-      nextLap(ms);
+      if (s < 6) {
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
     };
     run();
     return () => timers.forEach(clearTimeout);
@@ -463,24 +465,18 @@
       <text x={x + 24} y={y + 92} class="tiny">{t('same inputs ?', '输入相同？')}</text>
       <text x={x + 24} y={y + 112} class="tiny">{t('every run ?', '每次结果？')}</text>
     {/if}
-  {:else if step === 7}
-    {#if i === 0}
-      {@render pill(x + 12, y + 66, w - 24, `cap ${N.PROFILE_CAP_ORIGINAL}`, 'plain')}
-    {:else if i === 1}
-      {@render pill(x + 12, y + 66, w - 24, `cap ${N.PROFILE_CAP_TUNED}`, 'plain')}
-    {:else}
-      {#if phase >= 2}
-        <rect x={x + 12} y={y + 62} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text data-trace="match" x={x + w / 2} y={y + 75} text-anchor="middle" class="recordtext">{t('request + window ✓', '请求 + 窗口 ✓')}</text>
-      {/if}
-      {#if phase >= 3}
-        <rect x={x + 12} y={y + 86} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text data-trace="event" x={x + w / 2} y={y + 99} text-anchor="middle" class="recordtext">{t('event + code ✓', '事件 + 代码 ✓')}</text>
-      {/if}
-      {#if phase >= 4}
-        <rect x={x + 12} y={y + 110} width={w - 24} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text data-trace="final" x={x + w / 2} y={y + 123} text-anchor="middle" class="recordtext">{t('profiler OFF + reward', '关闭 profiler + reward')}</text>
-      {/if}
+  {:else if step === 7 && i === 2}
+    {#if phase >= 3}
+      <rect x={x + 12} y={y + 62} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text data-trace="match" x={x + w / 2} y={y + 75} text-anchor="middle" class="tiny">{t('request, worker, step, turn ✓', '请求、worker、step、turn ✓')}</text>
+    {/if}
+    {#if phase >= 4}
+      <rect x={x + 12} y={y + 86} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text data-trace="event" x={x + w / 2} y={y + 99} text-anchor="middle" class="recordtext">{t('event + code ✓', '事件 + 代码 ✓')}</text>
+    {/if}
+    {#if phase >= 5}
+      <rect x={x + 12} y={y + 110} width={w - 24} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text data-trace="final" x={x + w / 2} y={y + 123} text-anchor="middle" class="recordtext">{t('profiler OFF + reward', '关闭 profiler + reward')}</text>
     {/if}
   {/if}
   </g>

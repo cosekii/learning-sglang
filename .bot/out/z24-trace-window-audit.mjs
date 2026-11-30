@@ -9,6 +9,7 @@ const base = (process.env.BASE || 'http://localhost:4362/learning-sglang').repla
 const out = process.env.OUT || '.bot/out/z24-trace-window-audit';
 const states = [];
 const deepStates = [];
+const steadyStates = [];
 const failures = [];
 mkdirSync(out, { recursive: true });
 const hash = (value) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -61,6 +62,7 @@ const inspect = `(() => {
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     deepExpanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
     visibleTexts: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
+    runCardTexts: [svg.querySelector('[data-card="0"]'), svg.querySelector('[data-card="1"]')].map((el) => el?.textContent.replace(/\\s+/g, ' ').trim() || ''),
     traceFields: [...svg.querySelectorAll('[data-trace]')].filter((el) => opacity(el) >= 0.05).map((el) => el.getAttribute('data-trace')),
     loopBadge: texts.some((el) => /^(loops|循环)/.test(el.textContent.trim())),
     mechanism: { texts: texts.map((el) => el.textContent.trim()), shapes: shapes.map((el) => el.outerHTML) },
@@ -88,15 +90,17 @@ async function openStep(page, lang, entry) {
 function checkWindow(combo, phase, state, name) {
   const has = (text) => state.visibleTexts.includes(text);
   const zh = combo.lang === 'zh';
-  check(has(zh ? '窗口 A' : 'WINDOW A'), `${name}: window A missing`);
-  check(has(zh ? '窗口 B' : 'WINDOW B') === (phase >= 1), `${name}: window B appears in the wrong phase`);
+  check(has(zh ? '第 1 次运行 · 窗口' : 'RUN 1 · WINDOW'), `${name}: run 1 window missing`);
+  check(has(zh ? '第 2 次运行 · 窗口' : 'RUN 2 · WINDOW') === (phase >= 1), `${name}: run 2 window appears in the wrong phase`);
   check(has(zh ? '对照' : 'COMPARE') === (phase >= 2), `${name}: comparison card appears in the wrong phase`);
-  check(state.traceFields.includes('match') === (phase >= 2), `${name}: matching-window check appears in the wrong phase`);
-  check(state.traceFields.includes('event') === (phase >= 3), `${name}: event/code check appears in the wrong phase`);
-  check(state.traceFields.includes('final') === (phase >= 4), `${name}: profiler-off check appears in the wrong phase`);
+  check(has('config: cap 1000 → 600') === (phase >= 2), `${name}: controlled cap appears in the wrong phase`);
+  check(state.traceFields.includes('match') === (phase >= 3), `${name}: matching-window check appears in the wrong phase`);
+  check(state.traceFields.includes('event') === (phase >= 4), `${name}: event/code check appears in the wrong phase`);
+  check(state.traceFields.includes('final') === (phase >= 5), `${name}: profiler-off check appears in the wrong phase`);
   check(!state.loopBadge, `${name}: held reveal must not carry a loops badge`);
-  if (phase === 4) {
-    check(has(`cap ${1000}`) && has(`cap ${600}`), `${name}: the two cap settings are missing`);
+  if (phase === 5) {
+    check(has(zh ? '请求、worker、step、turn ✓' : 'request, worker, step, turn ✓'), `${name}: explicit matching fields missing`);
+    check(state.runCardTexts.every((text) => !text.includes('cap')), `${name}: cap leaked into a run window card`);
     check(state.visibleTexts.some((text) => text.includes('async_generate')), `${name}: target event missing`);
     check(state.visibleTexts.some((text) => text.includes('sglang_rollout.py')), `${name}: code location missing`);
     const missing = combo.width === 390 ? (zh ? '没有文件和逐次结果' : 'no trace files or run results') : (zh ? '没有真实 trace 文件和逐次结果' : 'missing: actual trace files and per-run results');
@@ -111,13 +115,13 @@ async function capture(page, combo, phase) {
   let state;
   for (let i = 0; i < 200; i++) {
     state = await page.evaluate(inspect);
-    const markerReady = phase === 0 || (phase === 1 ? state.visibleTexts?.includes(combo.lang === 'zh' ? '窗口 B' : 'WINDOW B') : phase === 2 ? state.visibleTexts?.includes(combo.lang === 'zh' ? '对照' : 'COMPARE') : phase === 3 ? state.traceFields?.includes('event') : state.traceFields?.includes('final'));
+    const markerReady = phase === 0 || (phase === 1 ? state.visibleTexts?.includes(combo.lang === 'zh' ? '第 2 次运行 · 窗口' : 'RUN 2 · WINDOW') : phase === 2 ? state.visibleTexts?.includes(combo.lang === 'zh' ? '对照' : 'COMPARE') : phase === 3 ? state.traceFields?.includes('match') : phase === 4 ? state.traceFields?.includes('event') : state.traceFields?.includes('final'));
     if (state.step === 8 && state.phase === phase && state.counter === '08 / 08' && markerReady) break;
     await sleep(40);
   }
   check(!state.missing, `${name}: viz missing`);
   if (state.missing) return null;
-  check(state.step === 8 && state.phase === phase && state.finalPhase === 4 && state.counter === '08 / 08', `${name}: bad identity`);
+  check(state.step === 8 && state.phase === phase && state.finalPhase === 5 && state.counter === '08 / 08', `${name}: bad identity`);
   check(state.deepExpanded === 'false', `${name}: deep drawer covered the stage`);
   check(state.minFont >= 10, `${name}: minimum font ${state.minFont} on ${state.minFontText}`);
   check(state.captionLines <= 3, `${name}: caption has ${state.captionLines} lines`);
@@ -135,7 +139,7 @@ async function captureDeep(page, lang, width) {
   await openStep(page, lang, 'direct');
   for (let i = 0; i < 200; i++) {
     const current = await page.evaluate(`document.querySelector('.viz')?.getAttribute('data-animation-phase')`);
-    if (current === '4') break;
+    if (current === '5') break;
     await sleep(40);
   }
   await page.evaluate(`(() => { const b = document.querySelector('button.deep'); if (b?.getAttribute('aria-expanded') !== 'true') b.click(); })()`);
@@ -191,6 +195,29 @@ async function captureDeep(page, lang, width) {
   deepStates.push({ name, lang, width, ...deep, text: undefined, stageMinFont: stage.minFont, stageMinFontText: stage.minFontText, focusInitial, tabs, closed, pngMd5: createHash('md5').update(png).digest('hex') });
 }
 
+async function captureSteady(page, step) {
+  const url = `${base}/ml-sys/ch/14-profile-rl-systems/?step=${step}`;
+  await page.goto(url);
+  await page.evaluate(`localStorage.setItem('lang', 'en'); localStorage.setItem('deep', '0')`);
+  await page.goto(url);
+  const expectedFinal = step === 7 ? 4 : 5;
+  const expectedCounter = step === 7 ? '07 / 08' : '08 / 08';
+  let before;
+  for (let i = 0; i < 250; i++) {
+    before = await page.evaluate(inspect);
+    if (before.step === step && before.phase === expectedFinal && before.counter === expectedCounter) break;
+    await sleep(40);
+  }
+  await sleep(14000);
+  const after = await page.evaluate(inspect);
+  const name = `s${step}-steady-after-14000ms`;
+  check(before.step === step && before.phase === expectedFinal && before.counter === expectedCounter, `${name}: never reached final phase`);
+  check(after.step === step && after.phase === expectedFinal && after.counter === expectedCounter && !after.loopBadge, `${name}: silent loop restarted ${JSON.stringify({ before: { phase: before.phase, counter: before.counter }, after: { phase: after.phase, counter: after.counter } })}`);
+  const png = await page.screenshot();
+  writeFileSync(join(out, `${name}.png`), png);
+  steadyStates.push({ name, step, expectedFinal, waitedMs: 14000, before: { phase: before.phase, counter: before.counter }, after: { phase: after.phase, counter: after.counter }, loopBadge: after.loopBadge, pngMd5: createHash('md5').update(png).digest('hex') });
+}
+
 let browser;
 try {
   browser = await launch({ width: 1440, height: 900 });
@@ -199,7 +226,7 @@ try {
       const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 1400 : 900, mobile: combo.width === 390 });
       await openStep(page, combo.lang, entry);
       let previous = null;
-      for (let phase = 0; phase < 5; phase++) {
+      for (let phase = 0; phase < 6; phase++) {
         const record = await capture(page, { ...combo, entry }, phase);
         if (record && previous) check(record.signature !== previous.signature, `${record.name}: mechanism did not change`);
         if (record) previous = record;
@@ -212,12 +239,17 @@ try {
     await captureDeep(page, lang, width);
     await page.close();
   }
+  for (const step of [7, 8]) {
+    const page = await browser.tab({ width: 1440, height: 900 });
+    await captureSteady(page, step);
+    await page.close();
+  }
 } finally {
   browser?.close();
 }
 
-for (const direct of states.filter((state) => state.entry === 'direct' && state.phase === 4)) {
-  const previous = states.find((state) => state.entry === 'previous' && state.phase === 4 && state.lang === direct.lang && state.width === direct.width);
+for (const direct of states.filter((state) => state.entry === 'direct' && state.phase === 5)) {
+  const previous = states.find((state) => state.entry === 'previous' && state.phase === 5 && state.lang === direct.lang && state.width === direct.width);
   check(previous && JSON.stringify(previous.visibleTexts) === JSON.stringify(direct.visibleTexts), `${direct.name}: direct and previous final text differ`);
 }
 const transitions = states.filter((state) => state.phase > 0);
@@ -227,12 +259,13 @@ const changedTransitions = transitions.filter((state) => {
 }).length;
 const summary = {
   states: states.length,
-  expectedStates: 30,
+  expectedStates: 36,
   transitions: transitions.length,
   changedTransitions,
   deepStates: deepStates.length,
   focusStates: deepStates.filter((state) => state.focusInitial?.modal && state.focusInitial?.inside && state.tabs?.every((tab) => tab.inside) && state.closed?.focusReturned).length,
-  uniquePngHashes: new Set([...states, ...deepStates].map((state) => state.pngMd5)).size,
+  steadyStates: steadyStates.length,
+  uniquePngHashes: new Set([...states, ...deepStates, ...steadyStates].map((state) => state.pngMd5)).size,
   minFont: states.length ? Math.min(...states.map((state) => state.minFont)) : 0,
   deepStageMinFont: deepStates.length ? Math.min(...deepStates.map((state) => state.stageMinFont)) : 0,
   overlaps: states.reduce((sum, state) => sum + state.overlaps.length, 0),
@@ -240,6 +273,6 @@ const summary = {
   cardOverflow: states.reduce((sum, state) => sum + state.cardOverflow.length, 0),
   failures,
 };
-writeFileSync(join(out, 'report.json'), JSON.stringify({ base, summary, states, deepStates }, null, 2) + '\n');
+writeFileSync(join(out, 'report.json'), JSON.stringify({ base, summary, states, deepStates, steadyStates }, null, 2) + '\n');
 console.log(JSON.stringify({ summary, report: join(out, 'report.json') }, null, 2));
-if (failures.length || states.length !== 30 || changedTransitions !== 24 || deepStates.length !== 8 || summary.focusStates !== 8) process.exit(1);
+if (failures.length || states.length !== 36 || changedTransitions !== 30 || deepStates.length !== 8 || summary.focusStates !== 8 || steadyStates.length !== 2) process.exit(1);

@@ -1,3 +1,26 @@
+## 2026-11-29 22:49 PST · lane k2 · ML 14 Step 8 运行／窗口与 cap 语义修正
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2bad0cf1`，工作树干净。只修 Step 8 的运行标签、受控 cap 与匹配字段，以及 Steps 7／8 的静默重复；ML-47／ML-67 queued 批次不动，ML 14 不宣告 GO。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：两张卡改为 `RUN 1 · WINDOW`／`RUN 2 · WINDOW`，只含请求 A、worker 0、第 67 步、第 2 轮，不再把 request A 当成窗口 A，也不在窗口卡内放 cap。对照卡单独写 `config: cap 1000 → 600` 和「唯一计划改动」。六相依次为运行 1、运行 2、受控 cap、请求／worker／step／turn 逐项匹配、事件／代码、关闭 profiler 后的检查。双语 deep 同步。Steps 7／8 到末相后不再调度下一轮，不再无声重播。
+- **独立复核与矩阵**：`general` reviewer 确认读者混淆消失，R1–R6 **12/12**、原十二项暂定 **24/24**、剩余洞 **0**，不是协调 verdict。`.bot/out/z24-run-window-audit/report.json` 为 **36 舞台状态、30/30 个变化相位、8 deep 状态、8 焦点状态、2 个 14 秒末相保持状态，`failures=[]`**。探针逐项检查 cap 不在运行卡、四个匹配字段独立出现、direct／前步入口末相相同，以及 Steps 7／8 在 14 秒后仍停在末相。最低可见字号 **10.2096 CSS px**，重叠、SVG／卡片越界和页面横溢均为 0。
+- **硬门**：build **73 页**；八步 transcript 和 readability 全过；deep-check、zh-check、英中三宽度 mobile 和中文字号门全过；四个课程链接和 logger raw URL 均返回 **200**。`git diff --check` 干净。transcript 为 **1,868 词**，SHA-256 `3b1f731f79ca6b697af969841bc5ac3d207367247649c89e5e859c09b22dcd9a`。本轮浏览器门继续使用显式 4362：
+
+```sh
+npm run build
+BOOK=ml-sys ONLY=14 node scripts/transcript.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=14 npm run readability
+BOOK=ml-sys node scripts/deep-check.mjs 14
+BOOK=ml-sys ONLY=14 BASE=http://localhost:4362/learning-sglang node scripts/zh-check.mjs
+BOOK=ml-sys ONLY=14 node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=14 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=14 STEP=8 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BASE=http://localhost:4362/learning-sglang OUT=.bot/out/z24-run-window-audit node .bot/out/z24-trace-window-audit.mjs
+```
+
+- **证据边界**：代表图 `.bot/out/z24-run-window-audit/s8-en-1440-direct-p5.png`；当前模型不支持图像输入，未声称看过 PNG 或视觉通过。英文 OCR 能读出两个 RUN、受控 cap 和缺失证据，中文与全部布局结论来自真实浏览器 DOM、相位、几何和焦点操作。真实 trace 文件、真实 serving benchmark 和主人最终视觉验收仍未做。4362 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=8`，查看前在本目录运行 `npx astro dev --background --port 4362`。
+
+---
+
 ## 2026-11-29 22:08 PST · lane k1 · Omni-02 第 12 章 Step 8 与全章桌面字号收尾
 
 - **修复**：开始 HEAD 为 `8e3e5cc`，Steps 2–7 已逐步推 origin。Step 8 英文／中文最低分别为 **8.442／9.042 CSS px**，失败对象都是 `loops`。把该步纳入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **10.975**、中文 **11.755**，中文 390 px 保持 **11.760**。
