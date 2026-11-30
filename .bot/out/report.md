@@ -1,3 +1,11 @@
+## 2026-11-29 21:46 PST · lane k1 · Omni-02 第 12 章 Step 2 桌面字号
+
+- **基线与修复**：全章基线覆盖英中桌面 direct 的全部 **106 相位**，发现 Steps 2–8 共 **87 个**字号失败；Step 1 通过。Step 2 英文／中文最低分别为 **9.158／9.809 CSS px**，失败对象是 `loops`。为该步加入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.905**、中文 **12.751**，中文 390 px 保持 **11.760**。
+- **门与矩阵**：build **73 页**、Step 2 readability、中文三宽度字号门、Omni 12 deep-check、zh-check、英中全章三宽度 mobile、`git diff --check` 全过；transcript 零 diff。英中桌面 direct 全相位 **10 状态**，以及英中桌面、中文 390 px × direct／前步入口首末相 **12 状态**，均 **0 failures**。
+- **证据边界**：代表图 `.bot/out/omni02-ch12-s2-matrix/s2-en-desktop-direct-final.png`；英文 OCR 读出三种策略、服务边界和完整 caption。当前模型不支持图像输入，不声称视觉通过；源码与 transcript 冷读没有新增内容洞，内容分不变。Step 2 只记作者修复完成，待协调固定复审；继续 Step 3。
+
+---
+
 ## 2026-11-29 20:20 PST · lane k1 · Omni-02 第 10 章 Step 8 与全章桌面字号收尾
 
 - **修复**：开始 HEAD 为 `ffa1bb3`，Steps 1–7 已逐步推 origin。Step 8 英文／中文最低分别为 **9.005／9.645 CSS px**，失败对象都是 `loops`。把该步纳入桌面 13px 小字规则，viewBox、舞台文字、动画和手机样式不变。修后英文 **11.707**、中文 **12.539**，中文 390 px 保持 **11.760**。
