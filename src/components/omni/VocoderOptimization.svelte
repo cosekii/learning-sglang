@@ -107,6 +107,10 @@
   const statelessOutputNote = $derived(phase < 4 ? t('waiting', '等待') : `= ${OPT_VOCODER_CHUNK_MS} ms ${t('sound', '声音')}`);
   const sharedCount = $derived(Math.max(0, Math.min(VOC_BATCH_REQUEST_COUNT, phase - 3)));
   const sharedMember = (index: number, id: string) => phase >= 7 ? `→ ${id} ${t('sound', '声音')}` : sharedCount > index ? t('joined the group', '已加入共享组') : t('waiting', '等待');
+  const slotTitle = $derived(phase < 1 ? t('empty slot', '空 slot') : t('saved work', '已存工作'));
+  const slotState = $derived(phase < 1 ? t('no saved work', '没有已存工作') : phase === 1 ? t('first window writes', '首窗口写入') : phase === 2 ? t('saved in the slot', '已存入 slot') : t('later window reads', '后续窗口读取'));
+  const slotNewState = $derived(phase < 3 ? t('waiting', '等待') : phase === 3 ? t('decode', '解码') : t('decode + emit', '解码并输出'));
+  const slotVocoder = $derived(phase < 3 ? `vocoder · ${t('waiting', '等待')}` : phase === 3 ? `vocoder · ${VOC_NEW_FRAMES} ${t('in', '帧入')}` : `vocoder · ${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -252,23 +256,23 @@
           {@const ph = phone ? 340 : 405}
           <rect x={x} y={y} width={pw} height={ph} rx="12" fill="var(--bg)" stroke={slot ? 'var(--gen)' : 'var(--line)'} />
           <text x={x + 15} y={y + 28} class="small strong">{slot ? t('WITH A SLOT', '使用 SLOT') : t('WITHOUT A SLOT', '不用 SLOT')}</text>
-          <text x={x + 15} y={y + 52} class="small">{t('the same later window', '同一个后续窗口')}</text>
-          <g opacity={show(slot ? 3 : 1)} style="transition: opacity 300ms">
-            <rect x={x + 15} y={y + 76} width="132" height="80" rx="8" fill={slot ? 'var(--gen-soft)' : 'white'} stroke={slot ? 'var(--gen)' : 'var(--faint)'} />
-            <text x={x + 81} y={y + 107} text-anchor="middle" class="result">{slot ? t('saved work', '已存工作') : `${VOC_LEFT_CONTEXT_FRAMES} ${t('old frames', '帧旧内容')}`}</text>
-            <text x={x + 81} y={y + 135} text-anchor="middle" class="small">{slot ? t('read from the slot', '从 slot 读取') : t('decode again', '再次解码')}</text>
+          <text x={x + 15} y={y + 52} class="small">{slot ? t('one request · first → later', '同一个请求 · 首窗口 → 后续') : t('the same later window', '同一个后续窗口')}</text>
+          <g opacity={slot ? 1 : show(1)} style="transition: opacity 300ms">
+            <rect x={x + 15} y={y + 76} width="132" height="80" rx="8" fill={slot && phase >= 1 ? 'var(--gen-soft)' : 'white'} stroke={slot && phase >= 1 ? 'var(--gen)' : 'var(--faint)'} />
+            <text x={x + 81} y={y + 107} text-anchor="middle" class="result">{slot ? slotTitle : `${VOC_LEFT_CONTEXT_FRAMES} ${t('old frames', '帧旧内容')}`}</text>
+            <text x={x + 81} y={y + 135} text-anchor="middle" class="small">{slot ? slotState : t('decode again', '再次解码')}</text>
             <rect x={x + 155} y={y + 76} width={pw - 170} height="80" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x={x + 155 + (pw - 170) / 2} y={y + 107} text-anchor="middle" class="result">{VOC_NEW_FRAMES} {t('new', '帧新内容')}</text>
-            <text x={x + 155 + (pw - 170) / 2} y={y + 135} text-anchor="middle" class="small">{t('decode + emit', '解码并输出')}</text>
+            <text x={x + 155 + (pw - 170) / 2} y={y + 135} text-anchor="middle" class="small">{slot ? slotNewState : t('decode + emit', '解码并输出')}</text>
           </g>
-          <g opacity={show(slot ? 4 : 2)} style="transition: opacity 300ms">
-            <line x1={x + pw / 2} y1={y + 158} x2={x + pw / 2} y2={y + 183} stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x={x + 45} y={y + 191} width={pw - 90} height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={x + pw / 2} y={y + 221} text-anchor="middle" class="small strong">vocoder</text>
-            <rect x={x + 45} y={y + 255} width={pw - 90} height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={x + pw / 2} y={y + 283} text-anchor="middle" class="small strong">{VOC_NEW_FRAMES} {t('new frames out', '帧新内容输出')}</text>
+          <g opacity={slot ? 1 : show(2)} style="transition: opacity 300ms">
+            <line x1={x + pw / 2} y1={y + 158} x2={x + pw / 2} y2={y + 183} stroke={!slot || phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x={x + 45} y={y + 191} width={pw - 90} height="48" rx="8" fill={!slot || phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={!slot || phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x={x + pw / 2} y={y + 221} text-anchor="middle" class="small strong">{slot ? slotVocoder : 'vocoder'}</text>
+            <rect x={x + 45} y={y + 255} width={pw - 90} height="44" rx="8" fill={!slot || phase >= 4 ? 'var(--accent-soft)' : 'white'} stroke={!slot || phase >= 4 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x={x + pw / 2} y={y + 283} text-anchor="middle" class="small strong">{slot && phase < 4 ? 0 : VOC_NEW_FRAMES} {t('new frames out', '帧新内容输出')}</text>
           </g>
-          <g opacity={show(slot ? 5 : 2)} style="transition: opacity 300ms">
+          <g opacity={slot ? 1 : show(2)} style="transition: opacity 300ms">
             <text x={x + 15} y={y + 330} class="result">{t('input', '输入')} = {slot ? VOC_NEW_FRAMES : VOC_STATELESS_INPUT_FRAMES} {t('frames', '帧')}</text>
             {#if !phone}
               <text x={x + 15} y={y + 370} class="small">{slot ? t('the slot supplies earlier context', 'slot 提供旧上下文') : `${VOC_LEFT_CONTEXT_FRAMES} + ${VOC_NEW_FRAMES} = ${VOC_STATELESS_INPUT_FRAMES}`}</text>

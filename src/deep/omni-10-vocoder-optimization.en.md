@@ -75,9 +75,9 @@ Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_schedul
 ### On the stage
 
 - A `codec-state slot` is storage for one request's saved decoder work. It holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered.
-- The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. The right panel reads earlier work from the slot and gives the vocoder only the 10 new frames.
-- Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output.
-- The first window creates the state and writes it into the slot. Only later windows can reuse it. A stream claims its slot when its first codes arrive and releases it on completion or abort.
+- The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from `empty slot` to `saved work` when the first window writes it. The later window then changes the same slot to `later window reads` and gives the vocoder only 10 new frames.
+- The right vocoder changes from `waiting` to `10 in` and `10 out`; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output.
+- A stream claims its slot when its first codes arrive and releases it on completion or abort. Only later windows can reuse the state that the first window wrote.
 - Slots are finite. If none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state.
 
 ### Formula and symbols
