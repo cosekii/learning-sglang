@@ -216,6 +216,55 @@ The orange blanks cover fields not recorded in this chapter. They identify what 
 
 ### Next
 
-The record now separates timing evidence from missing evidence. The next chapter starts with requests whose allocated memory returns to its baseline while reserved memory keeps growing, then asks who holds the extra pool memory.
+The record now separates timing evidence from missing evidence. The next step asks which fields two trace windows must share before their local durations can be compared.
 
 Sources: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§2, 4–5; [Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html), §2. The reported GSM8K values come from [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7), `rlhf/verl/multi-turn/tool_examples/profile.md:187-259`.
+
+## Step 8 · Compare the same trace window
+
+**One sentence.** Two traces can be compared only after their request and execution window match, and the final speed and correctness checks happen outside the profiler.
+
+### On the stage
+
+- Windows A and B are constructed comparison labels, not files supplied by the report. Here, an execution window is one request's selected event on one worker, in one step and turn. Both name request A, worker 0, step 67 and turn 2. Their intended configuration difference is the response cap from Step 5: 1,000 versus 600.
+- The comparison card appears after both windows. Its first blue row confirms the request and execution window. The second blue row names the target event and its code location. The orange row then moves outside the trace: disable the profiler and recheck reward.
+- The formulas name `async_generate` and `sglang_rollout.py`, so the compared event has an identity and a producer. The report supplies no actual before/after trace files or per-run results, so the stage makes no speed claim.
+- Blue marks fields held fixed. Orange marks the final checks. The cap pills use the neutral card style because the legend does not assign them a separate colour meaning.
+
+### Formula and symbols
+
+$$W=(q,r,s,u,e),\qquad W_A=W_B$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $W$ | Execution window being compared | This step |
+| $q$ | Request identity | Constructed label: request A |
+| $r$ | Worker or rank running the request | Step 4: worker 0 |
+| $s$ | Training step | Step 4: step 67 |
+| $u$ | Model/tool turn inside the request | Step 4's outlier: turn 2 |
+| $e$ | Target event | `async_generate`, logged by the Step 2 logger |
+
+The cap is the intended experimental difference, not part of the fields used to identify the same execution window. A real comparison would also keep the request payload and every other setting fixed.
+
+### The numbers on the stage
+
+Step 4 supplies worker 0, step 67 and turn 2. Step 5 supplies cap 1,000 and cap 600. Request A is a placeholder for one chosen request, not an identifier from the report. No durations are assigned to these windows, so there is no local or end-to-end speedup to calculate.
+
+The comparison record has four checks:
+
+1. Match the request, worker or rank, training step, turn and target event. `async_generate` maps to the event logger in `sglang_rollout.py` from Step 2.
+2. Compare that local event only inside the same window. A shorter local event does not prove a faster whole run.
+3. Disable the profiler, then repeat the end-to-end measurement with per-run times. Keep the reward or expected-answer check beside those times.
+4. Name missing evidence. This chapter has no before/after trace files and no per-run results, so it cannot claim a measured improvement from this constructed plan.
+
+### Tool map · background, not all drawn
+
+- A **benchmark** measures end-to-end behavior. A **profiler** records execution. A **trace** contains the recorded events. A **viewer** displays those events. The stage shows benchmark checks and the profiler/trace workflow; the viewer is background from Step 6 and has no stage object.
+- This profiler trace is not Dynamo's request tracing. That separate system is not drawn or used in this step.
+- Step 7's full setup fields — commit, command, hardware, model, precision, concurrency, warm-up and seed — belong to the benchmark record but are not redrawn on this slide. The same record must accompany both windows.
+
+### Next
+
+Even a well-controlled trace comparison measures time, not which tensor still holds memory. The next chapter starts with requests whose allocated memory returns to its baseline while reserved memory keeps growing, then asks who holds the extra pool memory.
+
+Sources: [zero-to-sglang Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html), §§2.1–2.3; [Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§4–5. The window labels reuse [`profile.md:187-259`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/rlhf/verl/multi-turn/tool_examples/profile.md); the logger location is [`sglang_rollout.py`](https://raw.githubusercontent.com/PrinsYin/verl/f1c6ee60ae701789875b00616e45bd0ae5cb171c/verl/workers/rollout/sglang_rollout/sglang_rollout.py) at `PrinsYin/verl@f1c6ee60`.

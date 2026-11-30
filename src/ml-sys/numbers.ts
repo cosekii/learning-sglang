@@ -472,6 +472,7 @@ export const PROFILE_EVENT_BARRIER_SHARE = 6.39;
 export const PROFILE_EVENT_OTHERS_SHARE = Number((100 - PROFILE_EVENT_GENERATE_SHARE - PROFILE_EVENT_PREPROCESS_SHARE - PROFILE_EVENT_BARRIER_SHARE).toFixed(2));
 
 // One anomalous step in the same article: step 67, worker 0 against seven waiting workers.
+export const PROFILE_PEAK_STEP = 67;
 export const PROFILE_PEAK_WORKERS = 8;
 export const PROFILE_PEAK_TRAIN_BATCH = 256;
 export const PROFILE_PEAK_SAMPLES_PER_PROMPT = 16;

@@ -113,7 +113,7 @@
     caption: 'Worker 0 finishes 400 requests, then goes silent for 150 seconds. Seven workers wait at the barrier.',
     captionZh: '0 号 worker 先完成约 400 条请求，然后 150 秒没有动静。其余 7 个 worker 在 barrier 等它。',
     title: 'One slow step holds seven workers waiting', titleZh: '一个慢 step 让七个 worker 空等',
-    subtitle: `step 67 · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests per worker`, subtitleZh: `第 67 步 · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条`,
+    subtitle: `step ${N.PROFILE_PEAK_STEP} · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = ${N.PROFILE_PEAK_REQS_PER_WORKER} requests per worker`, subtitleZh: `第 ${N.PROFILE_PEAK_STEP} 步 · ${N.PROFILE_PEAK_TRAIN_BATCH} × ${N.PROFILE_PEAK_SAMPLES_PER_PROMPT} ÷ ${N.PROFILE_PEAK_WORKERS} = 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条`,
     foot: `Approximate counts from the article; the peak did not return in ${N.PROFILE_PEAK_REPEATS} repeats.`, footZh: `数量是原文约数；之后 ${N.PROFILE_PEAK_REPEATS} 次重复实验没再出现。`,
     legend: 'Blue = finished work · orange = silence or waiting · red = current', legendZh: '蓝 = 已完成 · 橙 = 静默或等待 · 红 = 当前',
     nodes: [
@@ -130,7 +130,7 @@
     ],
     mobile: {
       title: 'One slow step, seven waiting', titleZh: '一个慢 step，七个空等',
-      subtitle: `step 67 · ${N.PROFILE_PEAK_REQS_PER_WORKER} requests per worker`, subtitleZh: `第 67 步 · 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条`,
+      subtitle: `step ${N.PROFILE_PEAK_STEP} · ${N.PROFILE_PEAK_REQS_PER_WORKER} requests per worker`, subtitleZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 每个 worker ${N.PROFILE_PEAK_REQS_PER_WORKER} 条`,
       foot: `Approximate counts; absent in ${N.PROFILE_PEAK_REPEATS} repeats.`, footZh: `约数；${N.PROFILE_PEAK_REPEATS} 次重复没再出现。`,
       legend: 'Blue = done · orange = waiting · red = current', legendZh: '蓝 = 已完成 · 橙 = 等待 · 红 = 当前',
       formulas: [
@@ -225,7 +225,7 @@
       { en: `reported: cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED} · same reward · faster steps`, zh: `已报告：上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED} · reward 相同 · 每步更快` },
       { en: 'missing: run commit (exact code version) · full command · seed (fixed random choices) · time per run', zh: '没记：run commit（代码版本）· 完整命令 · seed（固定随机选择）· 逐次时间' },
       { en: 'serving runs also record TTFT / TPOT / ITL / E2E and Throughput / Goodput', zh: '服务运行还要记 TTFT / TPOT / ITL / E2E 和 Throughput / Goodput' },
-      { en: 'Next chapter: requests finish, so why does reserved memory keep growing?', zh: '下一章：请求都结束了，reserved 为什么还一直涨？' },
+      { en: 'Next: how can two traces form a fair comparison?', zh: '下一步：两段 trace 怎样做公平对照？' },
     ],
     mobile: {
       title: 'Record what a rerun needs', titleZh: '记下重跑需要的信息',
@@ -239,6 +239,41 @@
         { en: 'commit = code version · seed = fixed choices', zh: 'commit = 代码版本 · seed = 固定随机选择' },
         { en: 'serving: TTFT / TPOT / ITL / E2E', zh: '服务：TTFT / TPOT / ITL / E2E' },
         { en: '+ Throughput / Goodput', zh: '+ Throughput / Goodput' },
+        { en: 'Next: what makes two traces comparable?', zh: '下一步：两段 trace 怎样比较？' },
+      ],
+    },
+  }, {
+    caption: 'Match the request, worker, step and turn before comparing traces. Recheck speed with profiling off.',
+    captionZh: '对齐请求、worker、step 和 turn，再比 trace。关闭 profiler 再测速度。',
+    title: 'Compare the same trace window', titleZh: '比较同一段 trace 窗口',
+    subtitle: "window = one request's selected event on one worker, in one step and turn", subtitleZh: '窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件',
+    foot: 'Constructed comparison plan; the report supplies no before/after trace files.', footZh: '这是构造的对照计划；原文没有提供前后 trace 文件。',
+    legend: 'Blue = matching window fields · orange = final checks · red = current', legendZh: '蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前',
+    flow: true,
+    phases: 4,
+    nodes: [
+      { title: 'WINDOW A', titleZh: '窗口 A', result: 'request A · worker 0', resultZh: '请求 A · worker 0', body: `step ${N.PROFILE_PEAK_STEP} · turn 2`, bodyZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮`, tone: 'blue' },
+      { title: 'WINDOW B', titleZh: '窗口 B', result: 'request A · worker 0', resultZh: '请求 A · worker 0', body: `step ${N.PROFILE_PEAK_STEP} · turn 2`, bodyZh: `第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮`, tone: 'blue' },
+      { title: 'COMPARE', titleZh: '对照', result: 'same window ✓', resultZh: '同一窗口 ✓', body: 'then verify outside the trace', bodyZh: '再到 trace 外验证', tone: 'plain' },
+    ],
+    formulas: [
+      { en: `same request A · worker 0 · step ${N.PROFILE_PEAK_STEP} · turn 2 · async_generate`, zh: `同一请求 A · worker 0 · 第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮 · async_generate` },
+      { en: 'code location: sglang_rollout.py (the event logger from Step 2)', zh: '代码位置：sglang_rollout.py（第 2 步的事件计时器）' },
+      { en: 'inside trace ≠ whole run: profiler OFF, then compare reward + time for each run', zh: 'trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间' },
+      { en: 'missing: actual trace files and per-run results — no speed claim', zh: '没有真实 trace 文件和逐次结果，就不能声称提速' },
+      { en: 'Next chapter: requests finish, so why does reserved memory keep growing?', zh: '下一章：请求都结束了，reserved 为什么还一直涨？' },
+    ],
+    mobile: {
+      title: 'Compare the same window', titleZh: '比较同一窗口',
+      subtitle: 'window = one event on one worker, step and turn', subtitleZh: '窗口 = 一个 worker、step、turn 里的事件',
+      foot: 'Constructed plan; no trace files supplied.', footZh: '构造计划；没有提供 trace 文件。',
+      legend: 'Blue = same · orange = checks · red = current', legendZh: '蓝 = 相同 · 橙 = 最后检查 · 红 = 当前',
+      formulas: [
+        { en: `request A · worker 0 · step ${N.PROFILE_PEAK_STEP} · turn 2`, zh: `请求 A · worker 0 · 第 ${N.PROFILE_PEAK_STEP} 步 · 第 2 轮` },
+        { en: 'event: async_generate', zh: '事件：async_generate' },
+        { en: 'code: sglang_rollout.py', zh: '代码：sglang_rollout.py' },
+        { en: 'profiler OFF → reward + time per run', zh: '关闭 profiler → reward + 逐次时间' },
+        { en: 'no trace files or run results = no speed claim', zh: '没有文件和逐次结果，不能声称提速' },
         { en: 'Next chapter: why does reserved keep growing?', zh: '下一章：reserved 为什么还涨？' },
       ],
     },
@@ -287,8 +322,8 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const start = 80;
-  const phoneStride = $derived(step === 6 ? 166 : 136);
-  const phoneCardH = $derived(step === 6 ? 150 : 120);
+  const phoneStride = $derived(step >= 6 ? 166 : 136);
+  const phoneCardH = $derived(step >= 6 ? 150 : 120);
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 315;
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
@@ -297,8 +332,8 @@
   const nodeW = (count: number) => count === 2 ? 260 : 200;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : 35 + i * 225;
   const finalPhase = $derived(cur.phases ?? cur.nodes.length);
-  const shown = (i: number) => cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : i <= phase);
-  const currentNode = (i: number) => step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : phase === i;
+  const shown = (i: number) => cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : step === 7 ? i <= Math.min(phase, 2) : i <= phase);
+  const currentNode = (i: number) => step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : step === 7 ? i === Math.min(phase, 2) : phase === i;
   const aria = $derived([
     $lang === 'zh' ? cur.captionZh : cur.caption,
     phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
@@ -428,6 +463,25 @@
       <text x={x + 24} y={y + 92} class="tiny">{t('same inputs ?', '输入相同？')}</text>
       <text x={x + 24} y={y + 112} class="tiny">{t('every run ?', '每次结果？')}</text>
     {/if}
+  {:else if step === 7}
+    {#if i === 0}
+      {@render pill(x + 12, y + 66, w - 24, `cap ${N.PROFILE_CAP_ORIGINAL}`, 'plain')}
+    {:else if i === 1}
+      {@render pill(x + 12, y + 66, w - 24, `cap ${N.PROFILE_CAP_TUNED}`, 'plain')}
+    {:else}
+      {#if phase >= 2}
+        <rect x={x + 12} y={y + 62} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-trace="match" x={x + w / 2} y={y + 75} text-anchor="middle" class="recordtext">{t('request + window ✓', '请求 + 窗口 ✓')}</text>
+      {/if}
+      {#if phase >= 3}
+        <rect x={x + 12} y={y + 86} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-trace="event" x={x + w / 2} y={y + 99} text-anchor="middle" class="recordtext">{t('event + code ✓', '事件 + 代码 ✓')}</text>
+      {/if}
+      {#if phase >= 4}
+        <rect x={x + 12} y={y + 110} width={w - 24} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text data-trace="final" x={x + w / 2} y={y + 123} text-anchor="middle" class="recordtext">{t('profiler OFF + reward', '关闭 profiler + reward')}</text>
+      {/if}
+    {/if}
   {/if}
   </g>
 {/snippet}
@@ -436,7 +490,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="profile-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
-      {#if !reduceMotion && step !== 6}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
+      {#if !reduceMotion && step < 6}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone}

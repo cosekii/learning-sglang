@@ -4,7 +4,29 @@
 - **Step 8 与全章硬门**：build **73 页**、全章 readability、中文三宽度字号门、Omni 12 deep-check、zh-check、英中全章三宽度 mobile、`git diff --check` 全过。transcript 连续两次零 diff，**2,336 词**，SHA-256 `99612ec4abcd775ba3163e5e61c5bc6e69fb76d83a652fe43c2c458ec114c853`。
 - **全章矩阵**：英中桌面 direct 全相位 **106 状态、0 failures**，最低 **10.006 CSS px**；八步英中桌面、中文 390 px × direct／前步入口共 **48 入口、96 个首末状态、0 failures**。deep drawer 打开后的英中桌面首末相另有 **32 状态、0 failures**，`aria-expanded=true`，caption ≤3 行。基线的 **87 个字号失败**降为 **0**。
 - **冷读与证据边界**：独立 `explore` 对组件、transcript 和两份矩阵 **PASS**，确认仅桌面 `.tag`／`.footnote` 改字号，Step 1、手机规则、文字和机制顺序不变，无新增内容洞；内容分不变。代表图 `.bot/out/omni02-ch12-matrix/s8-en-desktop-direct-final.png`，英文 OCR 读出 1.3 秒停答、1.1 秒回应、三种历史切点和完整尾问。当前模型不支持图像输入，不声称视觉通过；未跑真实模型、FDB、GPU、全站回归或主人最终视觉验收。Omni-02 的第 12 章部分只记作者修复完成，待协调固定复审；下一单元按 direction 处理 **Omni-54**。
+---
 
+## 2026-11-29 22:33 PST · lane k2 · Z24 · ML 14 Step 8 同窗口 trace 对照
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `13787c40`，工作树干净。`13787c40`／`2c62e53f`／`479768a4` 保持 queued，Step 7 只改接到新 Step 8 的前向问题，没有返工冻结批次或宣称 ML 14 GO。范围只有 ML 14 的新 Step 8、对应双语 deep／MDX／transcript、`PROFILE_PEAK_STEP` 常量、Z24 规划记录和审计证据；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **教程改动**：两个构造窗口都写请求 A、worker 0、第 67 步、第 2 轮和 `async_generate`，cap 分别为 1,000／600。舞台先定义 window 是一个请求在一个 worker、一个 step、一个 turn 里选的事件，再逐相核对请求／窗口、事件／代码位置、关闭 profiler 后的 reward 与逐次验证。deep 分开 benchmark／profiler／trace／viewer，标明 viewer、完整配置和 Dynamo tracing 不在图上。原文没有前后 trace 文件和逐次结果，舞台明确禁止据此声称提速。
+- **独立冷读与评分**：`general` reviewer 首轮为 **11/12、暂定 22/24、2 洞**，指出 window 没有白话定义和工具分工把台上的 benchmark 检查漏掉。补齐定义、收窄工具说明并补焦点证据后，同一 reviewer 终审为 R1–R6 **12/12**、原十二项暂定 **24/24**、剩余洞 **0**。R6 是带字段变化的 **H（held reveal）**，无 `loops` 徽标，不冒记 A。R1：「比较同一请求在同一 worker、step、turn 里的同一事件，再关掉 profiler 检查回答和逐次时间。」这不是协调 verdict。
+- **机制、deep 与焦点矩阵**：`.bot/out/z24-trace-window-audit-final2/report.json` 覆盖英中桌面、中文 390 px × direct／前步入口的全部五相，共 **30 舞台状态、24/24 个变化相位、8 deep 状态、8 焦点状态，`failures=[]`**。最低可见字号 **10.2096 CSS px**，重叠、SVG／卡片越界和页面横溢均为 0。八个 deep 状态都实测 modal 与初始焦点在 dialog 内、连续 8 次 Tab 不离开、Esc 关闭和焦点返回 Deep dive；direct 与前步入口末相文本一致。一次 Node unsettled-await 后完整重跑通过，留下的自有 Chrome 已关闭。
+- **硬门与可复现命令**：build **73 页**；八步 transcript 和 readability 全过；deep-check、zh-check、英中三宽度 mobile 和中文字号门全过；四个课程链接与 logger 的 pinned raw URL 均返回 **200**。`git diff --check` 干净。transcript 为 **1,868 词**，SHA-256 `4eea5a978725b082658c45c0893326fded813f9d404b48de2744da6a526d9ed4`。本轮所有浏览器门都显式使用 4362，未使用默认 4321：
+
+```sh
+npm run build
+BOOK=ml-sys ONLY=14 node scripts/transcript.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=14 npm run readability
+BOOK=ml-sys node scripts/deep-check.mjs 14
+BOOK=ml-sys ONLY=14 BASE=http://localhost:4362/learning-sglang node scripts/zh-check.mjs
+BOOK=ml-sys ONLY=14 node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=14 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=14 STEP=8 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BASE=http://localhost:4362/learning-sglang OUT=.bot/out/z24-trace-window-audit-final2 node .bot/out/z24-trace-window-audit.mjs
+```
+
+- **证据边界与剩余**：代表图 `.bot/out/z24-trace-window-audit-final2/s8-en-1440-direct-p4.png`；当前模型不支持图像输入，未声称看过 PNG 或视觉通过。英文 OCR 能读出两个窗口、事件／代码位置、缺失证据和 reserved 收尾问题；中文与布局结论来自真实浏览器 DOM、相位、几何和焦点操作。未跑全站回归、真实训练、真实 serving benchmark、GPU 或主人最终视觉验收；实际前后 trace 文件和逐次结果仍未提供。4362 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=8`，查看前在本目录运行 `npx astro dev --background --port 4362`。
 ---
 
 ## 2026-11-29 21:55 PST · lane k1 · Omni-02 第 12 章 Step 7 桌面字号

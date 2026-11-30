@@ -216,6 +216,55 @@ $$R=(Q,S,W,M,C)$$
 
 ### 接下来
 
-这份记录分清了计时证据和缺失证据。下一章先让一批请求结束：allocated 回到原值，reserved 却一直涨，再问多出的内存池空间归谁持有。
+这份记录分清了计时证据和缺失证据。下一步先看两段 trace 窗口要对齐哪些字段，才能比较其中的局部时长。
 
 出处：[zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§2、4–5；[第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html) §2。GSM8K 报告数值来自 [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7)，`rlhf/verl/multi-turn/tool_examples/profile.md:187-259`。
+
+## 第 8 步 · 比较同一段 trace 窗口
+
+**一句话。** 两段 trace 的请求和执行窗口一致后才能比较，最后的速度和正确性检查要在 profiler 外完成。
+
+### 图上是什么
+
+- 窗口 A 和 B 是构造的对照标签，不是原文提供的文件。这里的执行窗口是一个请求在一个 worker、一个训练步、一个轮次里选的事件。两边都写请求 A、worker 0、第 67 步和第 2 轮；有意改变的配置是第 5 步的响应上限 1,000 和 600。
+- 两个窗口出现后，对照卡才出现。第一行蓝字确认请求和执行窗口，第二行蓝字写出目标事件和代码位置。橙色一行随后走到 trace 外：关闭 profiler，再检查 reward。
+- 图上的算式写出 `async_generate` 和 `sglang_rollout.py`，让被比较的事件有名字和来源。原文没有提供前后 trace 文件和逐次结果，所以舞台不声称提速。
+- 蓝色表示保持相同的字段，橙色表示最后检查。cap 胶囊使用中性的卡片样式，图例没有给它们另一种颜色含义。
+
+### 公式
+
+$$W=(q,r,s,u,e),\qquad W_A=W_B$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $W$ | 被比较的执行窗口 | 本步 |
+| $q$ | 请求身份 | 构造标签：请求 A |
+| $r$ | 运行请求的 worker 或 rank | 第 4 步：worker 0 |
+| $s$ | 训练步 | 第 4 步：第 67 步 |
+| $u$ | 请求里的模型／工具轮次 | 第 4 步的异常请求：第 2 轮 |
+| $e$ | 目标事件 | 第 2 步计时器记录的 `async_generate` |
+
+cap 是有意改变的实验条件，不属于识别同一执行窗口的字段。真实对照还要固定请求正文和其他所有配置。
+
+### 代入图上的数
+
+第 4 步给出 worker 0、第 67 步和第 2 轮，第 5 步给出上限 1,000 和 600。请求 A 只是选一个请求的占位符，不是原文的请求编号。两个窗口没有时长，因此算不出局部或端到端加速比。
+
+这份对照记录有四道检查：
+
+1. 对齐请求、worker 或 rank、训练步、轮次和目标事件。`async_generate` 对应第 2 步 `sglang_rollout.py` 里的事件计时器。
+2. 只在同一窗口里比较局部事件。局部事件变短，不等于整次运行变快。
+3. 关闭 profiler，再测端到端结果并保留逐次时间。时间旁边保留 reward 或期望回答检查。
+4. 写清缺失证据。本章没有前后 trace 文件和逐次结果，不能根据这个构造计划声称实测提速。
+
+### 工具分工 · 背景，未全部画出
+
+- **benchmark** 测端到端行为，**profiler** 记录执行过程，**trace** 保存记录下来的事件，**viewer** 把事件显示出来。舞台展示了 benchmark 检查和 profiler／trace 流程；viewer 是第 6 步的背景，没有台上对象。
+- 这里的 profiler trace 不是 Dynamo 的请求 tracing。后者不在本步使用，也没有画出。
+- 第 7 步的完整配置字段——commit、命令、硬件、模型、精度、并发、warm-up 和 seed——属于 benchmark 记录，本步没有重画。两个窗口都要带上同一份记录。
+
+### 接下来
+
+受控的 trace 对照量的是时间，看不出哪块 tensor 仍占着显存。下一章先让一批请求结束：allocated 回到原值，reserved 却一直涨，再问多出的内存池空间归谁持有。
+
+出处：[zero-to-sglang 第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html) §§2.1–2.3；[第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§4–5。窗口标签复用 [`profile.md:187-259`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/rlhf/verl/multi-turn/tool_examples/profile.md)；计时器位置为 `PrinsYin/verl@f1c6ee60` 的 [`sglang_rollout.py`](https://raw.githubusercontent.com/PrinsYin/verl/f1c6ee60ae701789875b00616e45bd0ae5cb171c/verl/workers/rollout/sglang_rollout/sglang_rollout.py)。
