@@ -265,8 +265,8 @@ Sources: `models/minicpm_o/components/tts_runtime.py:47-76,92-121,240-260`; `mod
 ### On the stage
 
 - A `codebook` is a table of sound-building choices. For one audio frame, each of Fish's ten codebooks contributes one selected entry to the vocoder input.
-- The ten blue rows are those codebook inputs. The orange question marks stand for choices made before the vocoder; this chapter has not yet shown which generation work makes them.
-- The bracket combines the ten rows into one frame's input. The vocoder turns that input into one audio frame. It does not produce ten separate audio frames.
+- All ten rows start at `waiting`. Rows 1–5 then change to `e1 ready · ?` through `e5 ready · ?`; rows 6–10 follow. Each `eᵢ` is one selected entry, and the orange `?` keeps its producer unknown because this chapter has not shown the generation loops.
+- The counter changes from 0 ready to 5 ready and then 10 inputs. After all ten arrive, the vocoder changes from `waiting` to `10 in`, then `1 frame out`. The output counter changes from 0 audio frames to 1, not 10.
 - This is a constructed one-frame view. It does not assign a playback duration or claim that every codebook contains the same number of possible entries.
 
 ### Formula and symbols

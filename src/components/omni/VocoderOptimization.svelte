@@ -111,6 +111,7 @@
   const slotState = $derived(phase < 1 ? t('no saved work', '没有已存工作') : phase === 1 ? t('first window writes', '首窗口写入') : phase === 2 ? t('saved in the slot', '已存入 slot') : t('later window reads', '后续窗口读取'));
   const slotNewState = $derived(phase < 3 ? t('waiting', '等待') : phase === 3 ? t('decode', '解码') : t('decode + emit', '解码并输出'));
   const slotVocoder = $derived(phase < 3 ? `vocoder · ${t('waiting', '等待')}` : phase === 3 ? `vocoder · ${VOC_NEW_FRAMES} ${t('in', '帧入')}` : `vocoder · ${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
+  const fishVocoder = $derived(phase < 2 ? t('waiting', '等待') : phase === 2 ? `${VOC_FISH_CODEBOOK_ROWS} ${t('in', '条入')}` : `1 ${t('frame out', '帧出')}`);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -430,42 +431,45 @@
         {#if !phone}
           {#each Array.from({ length: VOC_FISH_CODEBOOK_ROWS }, (_, i) => i + 1) as row, i}
             {@const y = 105 + i * 33}
-            <g opacity={show(i < 5 ? 1 : 2)} style="transition: opacity 300ms">
-              <rect x="30" y={y} width="250" height="27" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {@const ready = phase >= (i < 5 ? 1 : 2)}
+            <g>
+              <rect x="30" y={y} width="250" height="27" rx="5" fill={ready ? 'var(--accent-soft)' : 'white'} stroke={ready ? 'var(--accent)' : 'var(--faint)'} />
               <text x="43" y={y + 19} class="small">codebook {row}</text>
-              <text x="259" y={y + 19} text-anchor="end" class="small" style="fill:var(--gen)">entry ?</text>
+              <text x="259" y={y + 19} text-anchor="end" class="small" style={`fill:${ready ? 'var(--gen)' : 'var(--fg)'}`}>{ready ? `e${row} ${t('ready', '就绪')} · ?` : t('waiting', '等待')}</text>
             </g>
           {/each}
-          <g opacity={show(3)} style="transition: opacity 300ms">
+          <g>
             <line x1="295" y1="119" x2="295" y2="414" stroke="var(--accent)" stroke-width="2" />
-            <line x1="295" y1="266" x2="402" y2="266" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="415" y="220" width="115" height="91" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="472" y="270" text-anchor="middle" class="small strong">vocoder</text>
-            <line x1="531" y1="266" x2="572" y2="266" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="585" y="220" width="105" height="91" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="637" y="258" text-anchor="middle" class="small strong">1 audio</text>
-            <text x="637" y="282" text-anchor="middle" class="small strong">frame</text>
+            <line x1="295" y1="266" x2="402" y2="266" stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="415" y="220" width="115" height="91" rx="10" fill={phase >= 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="472" y="255" text-anchor="middle" class="small strong">vocoder</text>
+            <text x="472" y="283" text-anchor="middle" class="small">{fishVocoder}</text>
+            <line x1="531" y1="266" x2="572" y2="266" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="585" y="220" width="105" height="91" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="637" y="258" text-anchor="middle" class="small strong">{phase >= 3 ? 1 : 0} audio</text>
+            <text x="637" y="282" text-anchor="middle" class="small strong">{phase >= 3 ? t('frame', '帧') : t('frames', '帧')}</text>
           </g>
-          <text x="360" y="466" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_FISH_CODEBOOK_ROWS} codebooks × 1 {t('entry', '个条目')} = {VOC_FISH_CODEBOOK_ROWS} {t('inputs for this frame', '个本帧输入')}</text>
+          <text x="360" y="466" text-anchor="middle" class="result">{phase === 0 ? t('0 entries ready', '0 个条目就绪') : phase === 1 ? t('5 entries ready · 5 waiting', '5 个条目就绪 · 5 个等待') : `${VOC_FISH_CODEBOOK_ROWS} codebooks × 1 ${t('entry', '个条目')} = ${VOC_FISH_CODEBOOK_ROWS} ${t('inputs for this frame', '个本帧输入')}`}</text>
           <text x="360" y="521" text-anchor="middle" class="result" style="fill:var(--gen); transition: opacity 300ms" opacity={show(4)}>{t('Which generation loops choose these ten entries?', '哪些生成循环选出这十个条目？')}</text>
         {:else}
           {#each Array.from({ length: VOC_FISH_CODEBOOK_ROWS }, (_, i) => i + 1) as row, i}
             {@const y = 99 + i * 30}
-            <g opacity={show(i < 5 ? 1 : 2)} style="transition: opacity 300ms">
-              <rect x="18" y={y} width="264" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {@const ready = phase >= (i < 5 ? 1 : 2)}
+            <g>
+              <rect x="18" y={y} width="264" height="24" rx="5" fill={ready ? 'var(--accent-soft)' : 'white'} stroke={ready ? 'var(--accent)' : 'var(--faint)'} />
               <text x="30" y={y + 17} class="small">codebook {row}</text>
-              <text x="264" y={y + 17} text-anchor="end" class="small" style="fill:var(--gen)">entry ?</text>
+              <text x="264" y={y + 17} text-anchor="end" class="small" style={`fill:${ready ? 'var(--gen)' : 'var(--fg)'}`}>{ready ? `e${row} ${t('ready', '就绪')} · ?` : t('waiting', '等待')}</text>
             </g>
           {/each}
-          <g opacity={show(3)} style="transition: opacity 300ms">
-            <line x1="150" y1="402" x2="150" y2="427" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="18" y="438" width="264" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="468" text-anchor="middle" class="small strong">vocoder</text>
-            <line x1="150" y1="487" x2="150" y2="512" stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
-            <rect x="18" y="523" width="264" height="48" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="553" text-anchor="middle" class="small strong">1 {t('audio frame', '音频帧')}</text>
+          <g>
+            <line x1="150" y1="402" x2="150" y2="427" stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="18" y="438" width="264" height="48" rx="8" fill={phase >= 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="150" y="468" text-anchor="middle" class="small strong">vocoder · {fishVocoder}</text>
+            <line x1="150" y1="487" x2="150" y2="512" stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
+            <rect x="18" y="523" width="264" height="48" rx="8" fill={phase >= 3 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--faint)'} />
+            <text x="150" y="553" text-anchor="middle" class="small strong">{phase >= 3 ? 1 : 0} {t(phase >= 3 ? 'audio frame' : 'audio frames', '音频帧')}</text>
           </g>
-          <text x="150" y="610" text-anchor="middle" class="result" opacity={show(2)} style="transition: opacity 300ms">{VOC_FISH_CODEBOOK_ROWS} × 1 = {VOC_FISH_CODEBOOK_ROWS} {t('entries', '个条目')}</text>
+          <text x="150" y="610" text-anchor="middle" class="result">{phase === 0 ? t('0 entries ready', '0 个条目就绪') : phase === 1 ? t('5 ready · 5 waiting', '5 个就绪 · 5 个等待') : `${VOC_FISH_CODEBOOK_ROWS} × 1 = ${VOC_FISH_CODEBOOK_ROWS} ${t('entries', '个条目')}`}</text>
           <text x="150" y="658" text-anchor="middle" class="result" style="fill:var(--gen); transition: opacity 300ms" opacity={show(4)}>{t('Which loops choose them?', '哪些循环选出它们？')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fish S2 Pro · codebook rows 1–10 enter vocoder' : 'Fish S2 Pro sends codebook rows 1–10 for this frame to its vocoder.', phone ? 'Fish S2 Pro · codebook 第 1–10 行进入 vocoder' : 'Fish S2 Pro 把这个帧的 codebook 第 1–10 行送入 vocoder。')}</text>
