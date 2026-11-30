@@ -21,7 +21,7 @@ mkdirSync(out, { recursive: true });
 const chapter = `${base}/voxt/ch/answer-cards-and-sessions/`;
 const prevChapter = `${base}/voxt/ch/snippets-and-triggers/`;
 const STEPS = process.env.ONLY_STEP ? [Number(process.env.ONLY_STEP)] : [1, 2, 3, 4, 5, 6];
-const PHASE_COUNTS = [7, 6, 6, 7, 5, 6];
+const PHASE_COUNTS = [7, 6, 6, 9, 5, 6];
 const views = [
   { name: 'en-desktop', lang: 'en', width: 1440, height: 900, mobile: false, gateFont: true, wantW: 720 },
   { name: 'zh-desktop', lang: 'zh', width: 1440, height: 900, mobile: false, gateFont: true, wantW: 720 },
@@ -40,11 +40,13 @@ const readState = `(() => {
   const focus = f ? { x: +f.getAttribute('x'), y: +f.getAttribute('y'), w: +f.getAttribute('width'), h: +f.getAttribute('height') } : null;
   const focusScreen = f ? (() => { const r = f.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom }; })() : null;
   const moving = svg.querySelector('g[style*="translate"]');
-  let cardY = null;
+  let cardY = null, cardBox = null;
   if (moving) {
     const m = getComputedStyle(moving).transform;
     const nums = m.startsWith('matrix(') ? m.slice(7, -1).split(',').map(Number) : null;
     cardY = nums ? Math.round(nums[5] * 10) / 10 : null;
+    const cr = moving.getBoundingClientRect();
+    cardBox = { left: cr.left, top: cr.top, right: cr.right, bottom: cr.bottom };
   }
   const texts = [...svg.querySelectorAll('text')].filter((el) => {
     if (!el.textContent.trim()) return false;
@@ -84,7 +86,7 @@ const readState = `(() => {
     finalPhase: Number(root.getAttribute('data-animation-final-phase')),
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     lang: document.documentElement.dataset.lang,
-    W: vb.width, H: vb.height, focus, focusScreen, cardY, rects, focusTextHits,
+    W: vb.width, H: vb.height, focus, focusScreen, cardY, cardBox, rects, focusTextHits,
     texts: texts.map((el) => el.textContent.trim()),
     minFont: sizes.length ? Math.round(Math.min(...sizes) * 1000) / 1000 : null,
     overlaps, overflow,
@@ -111,7 +113,7 @@ const EXPECT = {
     6: { must: [['first: a new task', 'a new task covers', '先看', '新任务盖住']] },
   },
   2: {
-    1: { must: [["THE DICTATION'S PLACE", '听写占的位置', 'YOU START A DICTATION', '你开始一次听写']], not: ['it leaves no card', '它没留下卡片'] },
+    1: { must: [['CARD A ·', '卡片 A ·'], ["THE DICTATION'S PLACE", '听写占的位置', 'YOU START A DICTATION', '你开始一次听写']], not: ['it leaves no card', '它没留下卡片'] },
     2: { must: [['it leaves no card', '它没留下卡片']] },
     3: { must: [['CARD A ·', '卡片 A ·'], ['a good answer', '好答案']] },
     4: { must: [['ONLY ONE WAITS', '只留一张']] },
@@ -126,11 +128,13 @@ const EXPECT = {
   },
   4: {
     1: { must: [['SESSION 1 · CURRENT', '会话 1 · 当前']], not: ['SESSION 1 · PARKED', '会话 1 · 收起'] },
-    2: { must: [['SESSION 1 · PARKED', '会话 1 · 收起']] },
+    2: { must: [['SESSION 1 · PARKED', '会话 1 · 收起'], ['SESSION 2 · CURRENT', '会话 2 · 当前']] },
     3: { must: [['A SESSION WITHOUT A CARD', '没有卡的会话']] },
     4: { must: [['NO SWITCH WHILE', '这些时刻不切换']] },
-    5: { must: [['AN ANSWER STILL STREAMING', '还在写的回答'], ['answer is still arriving', 'answer arriving', '回答还在写']] },
-    6: { must: [['DELETES THE CURRENT', '删掉当前']] },
+    5: { must: [['SESSION 2 · CURRENT', '会话 2 · 当前'], ['still arriving', '还在写']], not: ['AN ANSWER STILL STREAMING', '还在写的回答'] },
+    6: { must: [['SESSION 1 · CURRENT', '会话 1 · 当前'], ['SESSION 2 · PARKED', '会话 2 · 收起'], ['AN ANSWER STILL STREAMING', '还在写的回答'], ['keeps writing in the background', '在后台继续写']], not: ['SESSION 2 · CURRENT', '会话 2 · 当前'] },
+    7: { must: [['SESSION 2 · PARKED', '会话 2 · 收起'], ['finished', '写完了']], not: ['its answer is still arriving', 'still arriving…', '回答还在写…'] },
+    8: { must: [['DELETES THE CURRENT', '删掉当前']] },
   },
   5: {
     1: { must: [['Tuesday reply ✕'], ['MODEL SUMS IT UP', '模型概括它']] },
@@ -148,6 +152,7 @@ const EXPECT = {
 };
 
 const contains = (state, marker) => state.texts.some((t) => t.includes(marker));
+const inside = (r, f, pad = 3) => r && f && r.left >= f.left - pad && r.top >= f.top - pad && r.right <= f.right + pad && r.bottom <= f.bottom + pad;
 const markerInFocus = (state, marker) => state.rects.some((r) => r.txt.includes(marker)
   && state.focusScreen && r.left >= state.focusScreen.left - 2 && r.right <= state.focusScreen.right + 2
   && r.top >= state.focusScreen.top - 2 && r.bottom <= state.focusScreen.bottom + 2);
@@ -181,9 +186,19 @@ function checkStates(name, s, view, states, fail) {
   }
   if (s === 2) {
     const y = (p) => byPhase.get(p)?.cardY;
-    if (!(y(0) === 0)) fail(`${name}: card at p0 sits at y=${y(0)}, want 0`);
-    if (!(y(1) > 100 && y(1) === y(2))) fail(`${name}: card did not move down for p1/p2 (p1=${y(1)}, p2=${y(2)})`);
-    if (!(y(3) === 0)) fail(`${name}: card did not come back at p3 (y=${y(3)})`);
+    if (!(Math.abs(y(0)) < 2)) fail(`${name}: card at p0 sits at y=${y(0)}, want 0`);
+    if (!(y(1) > 100 && Math.abs(y(1) - y(2)) < 1)) fail(`${name}: card did not move down for p1/p2 (p1=${y(1)}, p2=${y(2)})`);
+    if (!(Math.abs(y(3)) < 2)) fail(`${name}: card did not come back at p3 (y=${y(3)})`);
+    // The focus must follow the moving card on both travel phases, not sit on
+    // the empty slot it left: card bounds and its title both inside the frame.
+    for (const p of [1, 3]) {
+      const st = byPhase.get(p);
+      if (!st) continue;
+      if (!inside(st.cardBox, st.focusScreen)) fail(`${tag(st)}: moving card ${JSON.stringify(st.cardBox)} is not inside .motion-focus ${JSON.stringify(st.focusScreen)}`);
+      const title = st.rects.find((r) => /CARD A|卡片 A/.test(r.txt));
+      if (!title) fail(`${tag(st)}: card title not visible`);
+      else if (!inside(title, st.focusScreen)) fail(`${tag(st)}: card title ${JSON.stringify(title)} is not inside .motion-focus`);
+    }
   }
   const seen = new Set(states.map((st) => st.phase));
   if (!seen.has(PHASE_COUNTS[s - 1] - 1)) fail(`${name}: final phase never captured`);

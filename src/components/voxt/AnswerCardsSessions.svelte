@@ -45,8 +45,8 @@
     en: 'The picture builds in order: a settings strip shows the Sessions switch, experimental and off by default, where one session behaves as before. A rule says that with sessions on, every Rewrite shortcut starts a new session once this one was used, and the last one keeps its card. An answer card appears with a session row under its title: one chip numbered one with a delete mark, and a plus. A Rewrite press adds a second chip and makes it current, as a strip says Rewrite, Translate and Transcribe run in the current session, each keeping its own card, waiting card and conversation. The recording pill reads Session 2, and the menu bar lists both sessions, the current one checked.',
     zh: '画面按顺序形成：一条设置带显示会话开关，实验功能、默认关闭，关闭时一个会话和原来一样。一条规则说打开会话后，这个会话用过之后，每次按改写快捷键都开一个新会话，上一个留着它的卡。一张答案卡出现，标题下面有一行会话：编号 1 一个标签，带删除叉，行尾一个加号。按一次改写就多出第二个标签并成为当前，一条带子说改写、翻译、转录都在当前会话里跑，各留自己的卡、等待的卡和对话。录音条写着 Session 2，菜单栏列出两个会话，当前的打勾。',
   }, {
-    en: 'The picture builds in order: the ways to switch, Option+Tab by default, a click on a chip, or the menu bar. Two session panels appear, session 1 current, each with its own card. The highlight moves to session 2: session 1 parks its card untouched, and session 2 gets its own back. A note says a session without a card shows the empty card, where the next Rewrite, Translate or Transcribe will run, and a strip lists when switching does nothing: recording, recognizing, a paste inserting. A strip says a streaming answer keeps going in the background in its own session, its card waiting there until you come back. A last strip says the delete mark removes the current session with its cards, the only one becomes a new empty one, and its streaming answer is cancelled.',
-    zh: '画面按顺序形成：切换的办法，默认 Option+Tab、点一个标签、或菜单栏。两块会话面板出现，会话 1 是当前，各自带着自己的卡。高亮移到会话 2：会话 1 的卡原样收起，会话 2 拿回自己的卡。一条说明说没有卡的会话显示一张空卡，下一次改写、翻译或转录就在这里跑，一条带子列出不切换的时刻：录音、识别、粘贴插入中。一条带子说还在写的回答转去后台，在自己的会话里写完，卡在那里等你回来。最后一条说删除叉删掉当前会话和它的卡，删唯一的一个会换成新的空会话，它正在写的回答被取消。',
+    en: 'The picture builds in order: the ways to switch, Option+Tab by default, a click on a chip, or the menu bar. Two session panels appear, session 1 current, each with its own card. The highlight moves to session 2: session 1 parks its card untouched, and session 2 gets its own back. A note says a session without a card shows the empty card, where the next Rewrite, Translate or Transcribe will run, and a strip lists when switching does nothing: recording, recognizing, a paste inserting. Session 2 starts an answer and its card says the answer is still arriving. You switch back to session 1 anyway: session 2 is parked but keeps writing in the background, and a strip says so. The answer finishes while session 2 is parked, and its card waits there. A last strip says the delete mark removes the current session with its cards, the only one becomes a new empty one, and its streaming answer is cancelled.',
+    zh: '画面按顺序形成：切换的办法，默认 Option+Tab、点一个标签、或菜单栏。两块会话面板出现，会话 1 是当前，各自带着自己的卡。高亮移到会话 2：会话 1 的卡原样收起，会话 2 拿回自己的卡。一条说明说没有卡的会话显示一张空卡，下一次改写、翻译或转录就在这里跑，一条带子列出不切换的时刻：录音、识别、粘贴插入中。会话 2 开始写一个回答，它的卡写着回答还在写。你照样切回会话 1：会话 2 收起，但在后台继续写，一条带子说明这一点。会话 2 还没回来时回答就写完了，卡在那里等你。最后一条说删除叉删掉当前会话和它的卡，删唯一的一个会换成新的空会话，它正在写的回答被取消。',
   }, {
     en: 'The picture builds in order: a first instruction arrives and a chip shows its head as the title at once, eighteen columns on the current chip, eight on the others, a Chinese character taking two. Rewrite\'s language model is asked for a few words, at most five, in the message\'s language, and its answer replaces the head on the same chip. The boundaries of that ask: it runs outside the session, only the instruction goes out, the first thousand characters, fifteen seconds at most, and a failure or no model leaves the head. A double click turns the chip into an empty field over the title, at most forty characters; it fills with a name you type. A last line says a name you gave is never replaced, and an untitled session shows New session.',
     zh: '画面按顺序形成：第一条指令到达，一个标签立刻把开头显示成标题，当前标签最多十八列，其他标签八列，一个汉字占两列。改写的语言模型被要求概括几个词，最多五个，用消息的语言，它的回答就在同一个标签上替换掉开头。这个请求的边界：在会话之外跑，只把指令发出去，取前一千个字符，最多十五秒，失败或没有模型就留下开头。双击让标签变成一个压在标题上的空输入框，最多四十字，你打的名字填进去。最后一行说你改的名字不会被替换，没有标题的会话显示「新会话」。',
@@ -72,7 +72,7 @@
   const H = $derived((phone ? [726, 600, 806, 946, 846, 846] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE = [682, 566, 762, 902, 792, 792];
 
-  const PHASE_COUNTS = [7, 6, 6, 7, 5, 6];
+  const PHASE_COUNTS = [7, 6, 6, 9, 5, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -95,16 +95,16 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 58, w: 270, h: 70 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 144, w: 270, h: 180 }, { x: 15, y: 340, w: 270, h: 190 }, { x: 15, y: 530, w: 270, h: 120 }],
-    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 350, w: 270, h: 110 }, { x: 15, y: 470, w: 270, h: 84 }],
+    [{ x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 204, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 130 }, { x: 15, y: 350, w: 270, h: 110 }, { x: 15, y: 470, w: 270, h: 84 }],
     [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 100 }, { x: 15, y: 290, w: 270, h: 190 }, { x: 15, y: 290, w: 270, h: 190 }, { x: 15, y: 496, w: 270, h: 130 }, { x: 15, y: 642, w: 270, h: 114 }],
-    [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 340, w: 270, h: 100 }, { x: 15, y: 456, w: 270, h: 100 }, { x: 15, y: 572, w: 270, h: 130 }, { x: 15, y: 718, w: 270, h: 130 }],
+    [{ x: 15, y: 58, w: 270, h: 100 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 15, y: 340, w: 270, h: 100 }, { x: 15, y: 456, w: 270, h: 100 }, { x: 155, y: 174, w: 130, h: 150 }, { x: 15, y: 174, w: 270, h: 150 }, { x: 155, y: 174, w: 130, h: 150 }, { x: 15, y: 718, w: 270, h: 130 }],
     [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 360, w: 270, h: 130 }, { x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 652, w: 270, h: 100 }],
     [{ x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 234, w: 270, h: 110 }, { x: 15, y: 360, w: 270, h: 150 }, { x: 15, y: 360, w: 270, h: 150 }, { x: 15, y: 58, w: 270, h: 160 }, { x: 15, y: 690, w: 270, h: 70 }],
   ] : [
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 20, y: 136, w: 400, h: 220 }, { x: 440, y: 136, w: 260, h: 220 }, { x: 20, y: 448, w: 680, h: 72 }],
-    [{ x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 66, w: 320, h: 150 }, { x: 370, y: 66, w: 330, h: 150 }, { x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 394, w: 680, h: 64 }, { x: 20, y: 454, w: 680, h: 68 }],
+    [{ x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 240, w: 320, h: 150 }, { x: 370, y: 66, w: 330, h: 150 }, { x: 20, y: 66, w: 320, h: 150 }, { x: 20, y: 394, w: 680, h: 64 }, { x: 20, y: 454, w: 680, h: 68 }],
     [{ x: 20, y: 66, w: 680, h: 64 }, { x: 20, y: 146, w: 680, h: 64 }, { x: 20, y: 226, w: 680, h: 140 }, { x: 20, y: 226, w: 680, h: 140 }, { x: 20, y: 382, w: 680, h: 64 }, { x: 20, y: 462, w: 680, h: 60 }],
-    [{ x: 20, y: 66, w: 680, h: 56 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 270, w: 680, h: 52 }, { x: 20, y: 334, w: 680, h: 52 }, { x: 20, y: 398, w: 680, h: 64 }, { x: 20, y: 474, w: 680, h: 52 }],
+    [{ x: 20, y: 66, w: 680, h: 56 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 20, y: 270, w: 680, h: 52 }, { x: 20, y: 334, w: 680, h: 52 }, { x: 380, y: 138, w: 320, h: 120 }, { x: 20, y: 138, w: 680, h: 120 }, { x: 380, y: 138, w: 320, h: 120 }, { x: 20, y: 474, w: 680, h: 52 }],
     [{ x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 288, w: 680, h: 80 }, { x: 20, y: 66, w: 680, h: 110 }, { x: 20, y: 470, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 330, h: 180 }, { x: 370, y: 66, w: 330, h: 180 }, { x: 20, y: 262, w: 680, h: 76 }, { x: 20, y: 262, w: 680, h: 76 }, { x: 20, y: 66, w: 330, h: 180 }, { x: 20, y: 448, w: 680, h: 72 }],
   ])[s];
@@ -112,6 +112,8 @@
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
   const cardDY = $derived(step === 1 ? (phone ? [0, 146, 146, 0, 0, 0] : [0, 174, 174, 0, 0, 0])[Math.min(phase, 5)] : 0);
   const cardWaiting = $derived(step === 1 && phase >= 1 && phase <= 2);
+  const s1Current = $derived(phase < 2 || phase >= 6);
+  const s2Current = $derived(phase >= 2 && phase < 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -387,21 +389,24 @@
           <text x="40" y="90" class="label">{t('THE WAYS TO SWITCH', '切换的办法')}</text>
           <text x="40" y="112" class="detail">{t('Option+Tab — the default, cycles, rebindable · click a chip · the menu bar', 'Option+Tab —— 默认、轮换、可改 · 点一个标签 · 菜单栏')}</text>
           {#if phase >= 1}
-            <rect x="20" y="138" width="320" height="120" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--fg)' : 'var(--accent)'} />
-            <text x="40" y="164" class={phase >= 2 ? 'label muted' : 'label blue'}>{phase >= 2 ? t('SESSION 1 · PARKED', '会话 1 · 收起了') : t('SESSION 1 · CURRENT', '会话 1 · 当前')}</text>
-            <rect x="40" y="176" width="130" height="54" rx="8" fill="var(--bg)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--fg)'} stroke-dasharray={phase >= 2 ? '5 4' : undefined} />
+            <rect x="20" y="138" width="320" height="120" rx="10" fill={s1Current && phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={s1Current ? 'var(--accent)' : 'var(--fg)'} />
+            <text x="40" y="164" class={s1Current ? 'label blue' : 'label muted'}>{s1Current ? t('SESSION 1 · CURRENT', '会话 1 · 当前') : t('SESSION 1 · PARKED', '会话 1 · 收起了')}</text>
+            <rect x="40" y="176" width="130" height="54" rx="8" fill="var(--bg)" stroke={s1Current ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={s1Current ? undefined : '5 4'} />
             <rect x="52" y="188" width="100" height="10" rx="4" fill="var(--accent-soft)" />
             <rect x="52" y="206" width="70" height="8" rx="4" fill="var(--accent-soft)" />
-            <text x="40" y="246" class="detail">{phase >= 2 ? t('its card parks here, untouched', '它的卡收在这里，原样不动') : t('its card and waiting card are here', '它的卡和等待的卡都在这里')}</text>
-            <rect x="380" y="138" width="320" height="120" rx="10" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--fg)'} />
-            <text x="400" y="164" class={phase >= 2 ? 'label blue' : 'label'}>{phase >= 2 ? t('SESSION 2 · CURRENT', '会话 2 · 当前') : t('SESSION 2', '会话 2')}</text>
-            <rect x="400" y="176" width="130" height="54" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="246" class="detail">{s1Current ? (phase >= 6 ? t('its cards come back, unchanged', '它的卡原样回来') : t('its card and waiting card are here', '它的卡和等待的卡都在这里')) : t('its card parks here, untouched', '它的卡收在这里，原样不动')}</text>
+            <rect x="380" y="138" width="320" height="120" rx="10" fill={s2Current ? 'var(--accent-soft)' : 'var(--bg)'} stroke={s2Current ? 'var(--accent)' : 'var(--fg)'} />
+            <text x="400" y="164" class={s2Current ? 'label blue' : phase >= 5 ? 'label muted' : 'label'}>{s2Current ? t('SESSION 2 · CURRENT', '会话 2 · 当前') : phase >= 5 ? t('SESSION 2 · PARKED', '会话 2 · 收起了') : t('SESSION 2', '会话 2')}</text>
+            <rect x="400" y="176" width="130" height="54" rx="8" fill="var(--bg)" stroke={s2Current ? 'var(--fg)' : 'var(--muted)'} stroke-dasharray={s2Current ? undefined : phase >= 5 ? '5 4' : undefined} />
             <rect x="412" y="188" width="100" height="10" rx="4" fill="var(--accent-soft)" />
             <rect x="412" y="206" width="70" height="8" rx="4" fill="var(--accent-soft)" />
-            <text x="400" y="246" class="detail">{phase >= 5 ? t('its answer is still arriving…', '它的回答还在写…') : phase >= 2 ? t('its own cards come back, unchanged', '它的卡原样回来') : t('its own card waits here', '它自己的卡在这里等')}</text>
+            <text x="400" y="246" class="detail">{phase >= 7 ? t('finished ✓ · its card waits here', '写完了 ✓ · 卡在这里等') : phase >= 5 ? t('its answer is still arriving…', '它的回答还在写…') : s2Current ? t('its own cards come back, unchanged', '它的卡原样回来') : t('its own card waits here', '它自己的卡在这里等')}</text>
           {/if}
-          {#if phase >= 1 && phase <= 2}
-            <line x1="344" y1="198" x2="374" y2="198" stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} stroke-width="2" marker-end="url(#ac-arrow)" />
+          {#if phase === 1 || phase === 2}
+            <line x1="344" y1="198" x2="374" y2="198" stroke={phase === 2 ? 'var(--accent)' : 'var(--muted)'} stroke-width="2" marker-end="url(#ac-arrow)" />
+          {/if}
+          {#if phase >= 6}
+            <line x1="374" y1="198" x2="344" y2="198" stroke="var(--accent)" stroke-width="2" marker-end="url(#ac-arrow)" />
           {/if}
           {#if phase >= 3}
             <rect x="20" y="270" width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -413,12 +418,12 @@
             <text x="40" y="356" class="label">{t('NO SWITCH WHILE', '这些时刻不切换')}</text>
             <text x="40" y="376" class="detail">{t('recording · recognizing · a paste inserting', '录音中 · 识别中 · 粘贴插入中')}</text>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 6}
             <rect x="20" y="398" width="680" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="40" y="422" class="label blue">{t('AN ANSWER STILL STREAMING', '还在写的回答')}</text>
-            <text x="40" y="446" class="detail">{t('switches anyway → it finishes in the background, in its own session; its card waits there', '照常切换 → 它转去后台，在自己的会话里写完；卡在那里等你回来')}</text>
+            <text x="40" y="446" class="detail">{t('you switch back anyway → it keeps writing in the background; its card waits there', '照样切回去 → 它在后台继续写；卡在那里等你回来')}</text>
           {/if}
-          {#if phase >= 6}
+          {#if phase >= 8}
             <rect x="20" y="474" width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="496" class="label">{t('✕ DELETES THE CURRENT SESSION, WITH ITS CARDS', '✕ 删掉当前会话和它的卡')}</text>
             <text x="40" y="516" class="detail">{t('you land on the neighbour · deleting the only one makes a new empty one · its streaming answer is cancelled', '落到相邻的会话 · 删掉唯一的一个会换成新的空会话 · 它正在写的回答被取消')}</text>
@@ -430,16 +435,16 @@
           <text x="30" y="106" class="detail">{t('Option+Tab — default, cycles,', 'Option+Tab —— 默认、轮换、')}</text>
           <text x="30" y="128" class="detail">{t('rebindable · click a chip · menu bar', '可改 · 点标签 · 菜单栏')}</text>
           {#if phase >= 1}
-            <rect x="15" y="174" width="130" height="150" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--fg)' : 'var(--accent)'} />
-            <text x="24" y="198" class={phase >= 2 ? 'label muted' : 'label blue'}>{phase >= 2 ? t('SESSION 1 · PARKED', '会话 1 · 收起') : t('SESSION 1 · CURRENT', '会话 1 · 当前')}</text>
-            <rect x="24" y="210" width="80" height="10" rx="4" fill="var(--accent-soft)" />
+            <rect x="15" y="174" width="130" height="150" rx="10" fill={s1Current && phase >= 6 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={s1Current ? 'var(--accent)' : 'var(--fg)'} />
+            <text x="24" y="198" class={s1Current ? 'label blue' : 'label muted'}>{s1Current ? t('SESSION 1 · CURRENT', '会话 1 · 当前') : t('SESSION 1 · PARKED', '会话 1 · 收起')}</text>
+            <rect x="24" y="210" width="80" height="10" rx="4" fill="var(--accent-soft)" stroke={s1Current ? 'none' : 'var(--muted)'} stroke-dasharray={s1Current ? undefined : '4 3'} />
             <rect x="24" y="226" width="56" height="8" rx="4" fill="var(--accent-soft)" />
-            <text x="24" y="274" class="detail">{phase >= 2 ? t('parked, untouched', '收起，原样不动') : t('card + waiter here', '卡和等待的卡在这')}</text>
-            <rect x="155" y="174" width="130" height="150" rx="10" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--fg)'} />
-            <text x="164" y="198" class={phase >= 2 ? 'label blue' : 'label'}>{phase >= 2 ? t('SESSION 2 · CURRENT', '会话 2 · 当前') : t('SESSION 2', '会话 2')}</text>
-            <rect x="164" y="210" width="80" height="10" rx="4" fill="var(--accent-soft)" />
+            <text x="24" y="274" class="detail">{s1Current ? (phase >= 6 ? t('cards come back', '卡原样回来') : t('card + waiter here', '卡和等待的卡在这')) : t('parked, untouched', '收起，原样不动')}</text>
+            <rect x="155" y="174" width="130" height="150" rx="10" fill={s2Current ? 'var(--accent-soft)' : 'var(--bg)'} stroke={s2Current ? 'var(--accent)' : 'var(--fg)'} />
+            <text x="164" y="198" class={s2Current ? 'label blue' : phase >= 5 ? 'label muted' : 'label'}>{s2Current ? t('SESSION 2 · CURRENT', '会话 2 · 当前') : phase >= 5 ? t('SESSION 2 · PARKED', '会话 2 · 收起') : t('SESSION 2', '会话 2')}</text>
+            <rect x="164" y="210" width="80" height="10" rx="4" fill="var(--accent-soft)" stroke={s2Current ? 'none' : 'var(--muted)'} stroke-dasharray={s2Current ? undefined : phase >= 5 ? '4 3' : undefined} />
             <rect x="164" y="226" width="56" height="8" rx="4" fill="var(--accent-soft)" />
-            <text x="164" y="274" class="detail">{phase >= 5 ? t('answer arriving…', '回答还在写…') : t('its own card', '它自己的卡')}</text>
+            <text x="164" y="274" class="detail">{phase >= 7 ? t('finished ✓', '写完了 ✓') : phase >= 5 ? t('still arriving…', '回答还在写…') : t('its own card', '它自己的卡')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="15" y="340" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -453,14 +458,14 @@
             <text x="30" y="506" class="detail">{t('recording · recognizing', '录音中 · 识别中')}</text>
             <text x="30" y="528" class="detail">{t('· a paste inserting', '· 粘贴插入中')}</text>
           {/if}
-          {#if phase >= 5}
+          {#if phase >= 6}
             <rect x="15" y="572" width="270" height="130" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="596" class="label blue">{t('AN ANSWER STILL STREAMING', '还在写的回答')}</text>
-            <text x="30" y="622" class="detail">{t('switches anyway → it finishes in the', '照常切换 → 它转去后台，')}</text>
-            <text x="30" y="644" class="detail">{t('background, in its own session;', '在自己的会话里写完；')}</text>
+            <text x="30" y="622" class="detail">{t('you switch back anyway →', '照样切回去 →')}</text>
+            <text x="30" y="644" class="detail">{t('it keeps writing in the background;', '它在后台继续写；')}</text>
             <text x="30" y="666" class="detail">{t('its card waits there for you', '卡在那里等你回来')}</text>
           {/if}
-          {#if phase >= 6}
+          {#if phase >= 8}
             <rect x="15" y="718" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="742" class="label">{t('✕ DELETES THE CURRENT ONE', '✕ 删掉当前会话')}</text>
             <text x="30" y="768" class="detail">{t('with its cards → the neighbour;', '和它的卡 → 落到相邻会话；')}</text>

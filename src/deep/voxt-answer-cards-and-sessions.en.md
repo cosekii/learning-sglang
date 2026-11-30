@@ -68,7 +68,7 @@ Three features, one row of chips. Step 4 plays a switch: what parks, what restor
 - **The switch**: session 1's card and waiting card park, untouched; session 2's own cards come back, unchanged. One current session at a time.
 - **A session without a card** shows the empty card: the next Rewrite, Translate or Transcribe runs here.
 - **No switch while**: recording · recognizing · a paste inserting.
-- **An answer still streaming** switches anyway → it finishes in the background, in its own session; its card waits there for you.
+- **An answer still streaming**: session 2's card says the answer is still arriving. You switch back to session 1 anyway → session 2 is parked but keeps writing in the background; the answer finishes while it is parked, and its card waits there for you.
 - **✕ deletes the current session**, with its cards → the neighbour; deleting the only one makes a new empty one; its streaming answer is cancelled.
 
 ### In code
