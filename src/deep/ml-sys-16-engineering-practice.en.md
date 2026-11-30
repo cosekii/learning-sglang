@@ -107,7 +107,7 @@ One-variable comparison is the same rule chapter 14 uses for profiling: change o
 
 ### Next
 
-Move 6 packs the evidence so a reviewer can rerun every number, then asks what the author must answer before submitting.
+Move 6 packs the evidence so a reviewer can rerun every number, then asks which evidence a merged PR leaves behind.
 
 Sources: `rlhf/OpenRLHF/develop-log.md`, comparison commands (line 683) with `max_samples 100000` and per-backend runs.
 
@@ -121,7 +121,7 @@ Sources: `rlhf/OpenRLHF/develop-log.md`, comparison commands (line 683) with `ma
 - Before and after sit side by side: 7.047 s to about 0.5 s for 1B, about 0.6 s for 8B (Ch. 7 Step 7).
 - The orange card contrasts a local pass with the project's tests after submission. That separate project run is CI; the code must choose its GPU explicitly there.
 - The first formula keeps only the changed code lines this fix needs. That is what the caption means by the smallest change.
-- The last card asks the next question: before submitting, the author must supply six answers about the change.
+- The last card asks which code, test, CI and review evidence a merged PR leaves behind.
 
 Implementation detail, not drawn on the stage: the log's closing lesson is that `dist.barrier()` without `device_ids` hangs in CI because the device default differs, so it uses `dist.barrier(device_ids=[0], group=pg)`.
 
@@ -131,11 +131,55 @@ $$7.047\text{ s}\rightarrow\approx 0.5\text{ s (1B)},\quad\approx 0.6\text{ s (8
 
 ### Next
 
-Step 7 turns the course's author-responsibility advice into six checks to answer before asking for review. For a service change, attach Ch. 5 Step 8's verification record: configuration, hardware, entry, logs, warm-up, successful runs, per-run metrics, output check and untested items. For a claimed speedup, also attach Ch. 14 Step 7's benchmark record with the exact request set, length distributions, seed and per-run spread. They are templates, not evidence from this weight-update case.
+Step 7 separates the public PR's code, local tests, CI evidence and review outcome. For a service change, attach Ch. 5 Step 8's verification record: configuration, hardware, entry, logs, warm-up, successful runs, per-run metrics, output check and untested items. For a claimed speedup, also attach Ch. 14 Step 7's benchmark record with the exact request set, length distributions, seed and per-run spread. They are templates, not evidence from this weight-update case.
 
 Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, closing notes on the warm-up barrier and the CI `device_ids` lesson.
 
-## Step 7 · Before review: six author answers
+## Step 7 · PR #2279: evidence before outcome
+
+**One sentence.** PR #2279 has public code, local measurements and a final review, but GitHub retains no CI check runs for its head commit, so joining main does not prove which tests ran.
+
+### On the stage
+
+- The code card shows PR version `21fad9b0a398c66fdd9325461394c80850893bdf`, weight-update code and tests across 12 files, with 1,119 additions and 60 deletions. The chapter names that scope but does not call the diff tiny.
+- The local-test card shows the public log's 7.047 s to roughly 0.5 s result for 1B. A formula names the two reported causes: three 10 ms sleeps per update call and a missing warm-up for the slow first broadcast.
+- The CI card shows zero retained check runs and no raw CI log. A merge cannot fill those gaps or prove that CI passed.
+- The review card shows four `CHANGES_REQUESTED` reviews before approval and addition to main on 2024-12-02. The last formula leads to six answers for your own PR.
+
+### Formula and symbols
+
+$$N_{\text{retained checks}}=0,\qquad R_{\text{change requests}}=4$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $N_{\text{retained checks}}$ | Check runs returned for the PR head on 2026-11-30 | GitHub check-runs and workflow-runs APIs: both zero |
+| $R_{\text{change requests}}$ | Reviews that requested changes before approval | PR review history |
+
+### The numbers on the stage
+
+$$\text{scope}=\text{weight-update code}+\text{tests},\quad 12\ \text{files},\quad +1{,}119/-60$$
+
+$$4\times\mathrm{CHANGES\_REQUESTED}\rightarrow1\times\mathrm{APPROVED}\rightarrow\mathrm{ADDED\ TO\ MAIN}$$
+
+The visible local timing comparison is $7.047\rightarrow\approx0.5$ s for 1B. These are before-and-after local timings, not fixed-head test fail/pass evidence.
+
+### Evidence behind the stage · not drawn
+
+The public log is pinned separately at <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>. It also reports about 0.6 s for 8B. Fixed-head fail-before/pass-after test evidence is not retained in the inspected artifacts. The PR adds a test command to `.github/workflows/pr-test.yml`, which proves registration only. Its final test file selects one CI case: small model, TP 1, DP 1 and Engine. The large model, TP 2, DP 2 and Server are outside that selection.
+
+The branch was force-pushed at 02:33:55Z, approved at 07:23:13Z and merged at 07:23:18Z. The merge commit is `983bfcf386861812aeaf1f0495371549a94b01c1`. These records establish a fresh review on the final head, not a fresh CI run. The public note about `dist.barrier()` hanging in CI is a boundary note, not a retained raw CI log.
+
+### Version bridge: current CI rules · not drawn
+
+The current contribution guide at `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` says PR Test Base and Extra require `run-ci`, a non-draft PR and approval of the head commit. Every push needs a new approval. These current rules tell a reader what to record for a new PR; they do not prove which rules ran or which checks passed on the 2024 PR.
+
+### Next
+
+Step 8 turns the course's author-responsibility advice into six answers to prepare before asking for review.
+
+Sources: [zero-to-sglang Part IV Chapter 3: SGLang PR Workflow](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter3_SGLang-PR-Workflow.html), [PR #2279](https://github.com/sgl-project/sglang/pull/2279), [final CI-only test selection](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567), [workflow registration diff](https://github.com/sgl-project/sglang/pull/2279/files), [reviews](https://github.com/sgl-project/sglang/pull/2279/reviews), [check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs), [current contribution guide](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs/developer_guide/contribution_guide.md), and the public weight-update log at <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>.
+
+## Step 8 · Before review: six author answers
 
 **One sentence.** Before asking for review, answer six questions about your own change, then ask what else you can contribute besides code.
 
@@ -155,11 +199,11 @@ The terms count motivation, reproduction, the two code-understanding checks, the
 
 ### Next
 
-Step 8 answers the closing question with four non-code contributions, then closes the book on its four existing threads.
+Step 9 answers the closing question with four non-code contributions, then closes the book on its four existing threads.
 
 Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html), `Coding ethics` §§1–4; `sglang/latency-accelerate-for-weight-updates/readme.md` for the public example.
 
-## Step 8 · More than code: useful things to leave
+## Step 9 · More than code: useful things to leave
 
 **One sentence.** Documentation, translation, reproduction and finding a bug's cause are useful contributions, and the book closes with four ways to inspect one system.
 

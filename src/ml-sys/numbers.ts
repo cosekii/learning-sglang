@@ -252,6 +252,15 @@ export const ENG_PRACTICE_SAMPLES = 100_000;
 export const ENG_SOURCE_FILES = 5;
 export const ENG_FIRST_BROADCAST_MIN_S = 1.4;
 export const ENG_FIRST_BROADCAST_MAX_S = 1.8;
+// Public evidence for sgl-project/sglang PR 2279 at head 21fad9b0 and the current contribution guide.
+export const ENG_PR_NUMBER = 2279;
+export const ENG_PR_HEAD_SHORT = '21fad9b0';
+export const ENG_PR_CHANGED_FILES = 12;
+export const ENG_PR_ADDITIONS = 1119;
+export const ENG_PR_DELETIONS = 60;
+export const ENG_PR_CHANGES_REQUESTED = 4;
+export const ENG_PR_RETAINED_CHECK_RUNS = 0;
+export const ENG_PR_MERGE_DAY = '2024-12-02';
 
 // Constructed FSDP2 memory example, using the source's mixed-precision convention.
 export const FSDP_EXAMPLE_PARAMS = 4_000_000_000;

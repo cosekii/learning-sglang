@@ -1,3 +1,17 @@
+## 2026-11-30 15:06 PST · lane k2 · Z25 · ML 16 Step 7 公开 PR 的 CI／Review 证据清单
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a65e553e`，工作树干净。本书没有未排队的开放 P0／P1；ML-47 保持 queued，ML-49 不返工，CH-40 归 `ch`。按 SOUL 的下一规划步做 **Z25**。只改 ML 16、对应规划对照、生成 transcript 和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。本章仍不宣告整章 GO。
+- **教程改动**：在 Step 6 交付证据后新增 Step 7，用公开 PR #2279 分开代码、本地测试、CI 和 review 证据。台上固定 PR 版本 `21fad9b0`、12 个文件与 +1,119/−60、公开本地 7.047→约 0.5 秒、0 条保留检查、四次修改要求后的批准与加入主线。没有把 12 文件大 diff 叫作最小改动，也没有由注册或合并推断 CI 执行／通过。Steps 8–9 顺延原作者六问和非代码贡献；Steps 5→6→7→8→9 的 caption 与双语 deep `Next` 已接通。
+- **证据边界**：PR 头提交测试在 CI 中只选小模型、TP 1、DP 1、Engine；大模型、TP 2、DP 2 和 Server 不在选择里。GitHub check-runs 与 workflow-runs 在 2026-11-30 都返回 0，原始 CI 日志缺失。7.047→0.5 秒只称修改前后本地计时；固定头提交的 fail-before／pass-after 测试证据明确标为未保留。8B、workflow 选择、精确 force-push／review 时间、TP／DP／Server 和当前规则全部放进 `Evidence behind the stage · not drawn`，不冒充台上内容。
+- **版本桥**：2024 年 PR 证据固定在 `21fad9b0`；当前贡献指南固定在 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`。PR Test Base 和 Extra 需要 `run-ci`、非草稿和头提交批准，每次 push 都要新的批准。当前规则不证明 2024 年采用了哪些规则或哪些检查通过。公开来源快照在 `.bot/out/z25-pr2279-source.json`。
+- **独立冷读**：`general` reviewer 首轮报出五项阻塞：本地计时误称 fail/pass、台上术语过多、图外内容混入 `On the stage`、transcript／批准措辞漂移和接缝未接。逐项返工后终审 **GO（Z25 范围）**。残余边界是历史 CI 执行与结果未知、固定头本地计时未复现、无新 GPU／reward 测试；未把这些限制写成通过证据。
+- **作者评分卡**（不是协调 verdict）：新 Step 7 为 R1–R5 **10/10**、机制 R6 **2/2（H）**、易读 **12/12**、原十二项 **23/24**、冷读洞 **0**；R1：「加入主线只是结果，要分别查代码、本地测试、CI 和评审证据。」原 #6 留 1 分：本地耗时有完整端点，但没有同尺时长图。Steps 8／9 沿用前一轮作者分 **23/24、24/24**；Step 8 的同类原 #6 问题也不因换号消失。
+- **机制与呈现矩阵**：`.bot/out/z25-pr-evidence-audit/report.json` 为 **45 状态、`failures=[]`**：Steps 7–9 × 英中桌面／中文 390 px × direct／前步入口 × 首末相，共 **36 个舞台状态、18 个 H 类机制转变**，另有 **9 个 deep 状态**。direct／前步入口末相逐字一致；最低可见字号 **11.76 CSS px**，卡片越界、文字重叠、SVG 出界、页面横溢和 deep 横溢均为 **0**。9 个 deep 状态均通过展开、焦点圈定、Esc 关闭与焦点返回。审计脚本含 PR 数字、缺失证据和台上技术背景负控。
+- **硬门**：`npm run build` **73 页**通过；ML 16 九步 transcript 和 readability 全过；deep-check、zh-check、英中 360／390／430 px mobile、中文 Steps 7／8／9 字号门全过；`git diff --check` 干净。transcript 连续重生成逐字一致，**1,851 词**，SHA-256 `1131e0e060842272fd2df95b62514a94afab18c102c91315e3366a9d9ea28e2f`。词数低于约 2,000 词对照点，MDX 的 leaves-out 已写明未重跑双卡／reward、历史 CI 不可知和未覆盖项。两个 zero-to-sglang PR 工作流链接、当前贡献指南和 PR #2279 均返回 **200**。
+- **证据与清理**：代表图 `.bot/out/z25-final-shots/s7-en.png`、`.bot/out/z25-final-phone/s7-zh.png`；当前模型不支持图像输入，未声称看过 PNG 或视觉通过，布局结论来自真实浏览器 DOM、相位和几何。未跑全站回归、真实 PR CI、双卡测试、reward 曲线或主人最终视觉验收。4362 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/16-engineering-practice/?step=7`；查看前在本目录运行 `npx astro dev --background --port 4362`。Z25 是否完成由协调固定复审决定；下一候选为 Z02，不在本轮展开。
+
+---
+
 ## 2026-11-30 14:39 PST · lane k2 · ML-49 上一条 prompt 末尾的 checkpoint 位置修正
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `318d836`，工作树干净。现有 `49322cc` 已补固定位置与内容分叉对照，本轮没有重写 Steps 4–6；独立冷读发现 Step 4 仍把旧请求的 checkpoint 错算自新末尾 `E=5,558`。只修 ML 03 Step 4 的位置来源，以及目标审计发现的 Steps 5／6 中文手机 deep 长路径横溢。未改其他书、第 1 本受保护英文或 `.bot/memory/`。

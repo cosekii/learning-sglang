@@ -107,7 +107,7 @@ $$\text{A、B 之间的差异}=1\text{ 个开关}$$
 
 ### 接下来
 
-第 6 步做法把证据打包成评审能重跑的样子，再问提交前作者要答清什么。
+第 6 步做法把证据打包成评审能重跑的样子，再问一个合并的 PR 留下哪些证据。
 
 来源：`rlhf/OpenRLHF/develop-log.md` 的对拍指令（第 683 行），`max_samples 100000`，每个后端各跑一次。
 
@@ -121,7 +121,7 @@ $$\text{A、B 之间的差异}=1\text{ 个开关}$$
 - 前后并排：1B 从 7.047 秒到约 0.5 秒，8B 约 0.6 秒（第 7 章第 7 步）。
 - 橙卡对照本机通过和项目提交后的复测。那次项目复测就是 CI；代码在那里也要明确选择 GPU。
 - 第一行公式只保留这次修复需要的改动行，这就是 caption 说的最小改动。
-- 最后一张卡提出下一个问题：提交前，作者要就这次修改答清六件事。
+- 最后一张卡提出下一个问题：一个合并的 PR 留下哪些代码、测试、CI 和评审证据？
 
 实现细节，不在图上：记录结尾的教训是 `dist.barrier()` 不带 `device_ids` 会因设备默认值不同在 CI 挂住，所以写成 `dist.barrier(device_ids=[0], group=pg)`。
 
@@ -131,11 +131,55 @@ $$7.047\text{ 秒}\rightarrow\approx 0.5\text{ 秒（1B）},\quad\approx 0.6\tex
 
 ### 接下来
 
-第 7 步把课程里的作者责任建议变成六个检查，请人评审前先答清。修改服务时，附上第 5 章第 8 步的验证记录：配置、硬件、入口、日志、warmup、成功运行数、逐次指标、输出核对和未测项。声称提速时，再附第 14 章第 7 步的 benchmark 记录，补上确切请求集、长度分布、seed 和逐次波动。它们都是模板，不是这次权重更新案例的已有证据。
+第 7 步分开核对公开 PR 的代码、本地测试、CI 证据和评审结果。修改服务时，附上第 5 章第 8 步的验证记录：配置、硬件、入口、日志、warmup、成功运行数、逐次指标、输出核对和未测项。声称提速时，再附第 14 章第 7 步的 benchmark 记录，补上确切请求集、长度分布、seed 和逐次波动。它们都是模板，不是这次权重更新案例的已有证据。
 
 来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 结尾关于 warm-up barrier 和 CI `device_ids` 的说明。
 
-## 第 7 步 · 评审前：作者答清六件事
+## 第 7 步 · PR #2279：先看证据，再看结果
+
+**一句话。** PR #2279 有公开代码、本地测量和最终评审，但 GitHub 没有保留其头提交的 CI 检查记录，所以加入主线不能证明跑过哪些测试。
+
+### 图上是什么
+
+- 代码卡显示 PR 版本 `21fad9b0a398c66fdd9325461394c80850893bdf`、权重更新代码和测试，涉及 12 个文件，新增 1,119 行、删除 60 行。本章说明范围，不把它叫作小 diff。
+- 本地测试卡显示公开日志中 1B 从 7.047 秒到约 0.5 秒的结果。公式写出两个已报告原因：每次更新调用中的三个 10 ms sleep，以及首次广播前缺少 warm-up。
+- CI 卡显示保留检查为 0，原始 CI 日志缺失。加入主线不能补上这些证据，也不能证明 CI 通过。
+- 评审卡显示四次 `CHANGES_REQUESTED`，随后于 2024-12-02 获批并加入主线。最后一行引出自己 PR 要答清的六个问题。
+
+### 公式与符号
+
+$$N_{\text{保留检查}}=0,\qquad R_{\text{修改要求}}=4$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N_{\text{保留检查}}$ | 2026-11-30 查询 PR 头提交得到的检查记录数 | GitHub check-runs 与 workflow-runs 都是 0 |
+| $R_{\text{修改要求}}$ | 获批前要求修改的评审次数 | PR 评审记录 |
+
+### 代入图上的数
+
+$$\text{范围}=\text{权重更新代码}+\text{测试},\quad 12\ \text{个文件},\quad +1{,}119/-60$$
+
+$$4\times\mathrm{CHANGES\_REQUESTED}\rightarrow1\times\mathrm{APPROVED}\rightarrow\mathrm{ADDED\ TO\ MAIN}$$
+
+图上可见的本地耗时对照是 1B 从 $7.047$ 秒到约 $0.5$ 秒。这是修改前后的本地计时，不是固定头提交的测试失败／通过证据。
+
+### 图外证据 · 没有画出
+
+公开日志另固定在 <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，其中还有 8B 约 0.6 秒。现有材料没有保留固定头提交的 fail-before／pass-after 测试证据。PR 在 `.github/workflows/pr-test.yml` 增加测试命令，只能证明注册。最终测试文件选择的 CI 组合是小模型、TP 1、DP 1、Engine；大模型、TP 2、DP 2 和 Server 不在选择里。
+
+分支在 02:33:55Z force-push，07:23:13Z 获批，07:23:18Z 合并，合并提交是 `983bfcf386861812aeaf1f0495371549a94b01c1`。这些记录证明最终头提交有新评审，不证明新跑过 CI。公开记录提到 `dist.barrier()` 在 CI 挂住，只是边界说明，不是保留的原始 CI 日志。
+
+### 版本桥：当前 CI 规则 · 没有画出
+
+当前贡献指南固定在 `50ed4c011ffb37e1c16248b99deab7d4dbdde79b`：PR Test Base 和 Extra 需要 `run-ci`、非草稿 PR 和头提交批准，每次 push 都要重新批准。这些当前规则告诉读者新 PR 要记录什么，不能证明 2024 年采用了哪些规则，也不能证明当时哪些检查通过。
+
+### 接下来
+
+第 8 步把课程的作者责任建议变成六个答案，请人评审前先答清。
+
+来源：[zero-to-sglang 第 4 部分第 3 章：SGLang PR 工作流](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC3%E7%AB%A0_SGLangPR%E5%B7%A5%E4%BD%9C%E6%B5%81.html)、[PR #2279](https://github.com/sgl-project/sglang/pull/2279)、[最终 CI 测试选择](https://github.com/sgl-project/sglang/blob/21fad9b0a398c66fdd9325461394c80850893bdf/test/srt/test_update_weights_from_distributed.py#L539-L567)、[workflow 注册 diff](https://github.com/sgl-project/sglang/pull/2279/files)、[reviews](https://github.com/sgl-project/sglang/pull/2279/reviews)、[check-runs API](https://api.github.com/repos/sgl-project/sglang/commits/21fad9b0a398c66fdd9325461394c80850893bdf/check-runs)、[当前贡献指南](https://github.com/sgl-project/sglang/blob/50ed4c011ffb37e1c16248b99deab7d4dbdde79b/docs/developer_guide/contribution_guide.md)，以及 <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code> 的公开权重更新记录。
+
+## 第 8 步 · 评审前：作者答清六件事
 
 **一句话。** 请人评审前，先答清关于这次修改的六个问题，再想想除了代码还能贡献什么。
 
@@ -155,11 +199,11 @@ $$6=1+1+2+1+1$$
 
 ### 接下来
 
-第 8 步用四种非代码贡献回答这个问题，再用全书已有的四条线收尾。
+第 9 步用四种非代码贡献回答这个问题，再用全书已有的四条线收尾。
 
 来源：[zero-to-sglang 第 0 部分第 1 章：编码伦理与开源精神](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E7%BC%96%E7%A0%81%E4%BC%A6%E7%90%86%E4%B8%8E%E5%BC%80%E6%BA%90%E7%B2%BE%E7%A5%9E.html)，`Coding ethics` 第 1–4 节；公开案例数字来自 `sglang/latency-accelerate-for-weight-updates/readme.md`。
 
-## 第 8 步 · 代码以外：留下有用的东西
+## 第 9 步 · 代码以外：留下有用的东西
 
 **一句话。** 文档、翻译、复现和找出 bug 的原因都是有用的贡献；全书最后用四条线复查同一个系统。
 

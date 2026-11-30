@@ -12,7 +12,7 @@
 
 | 课程章 | 对应教程 | 已覆盖 | 课程更清楚的地方与我们的缺口 | 不一致或边界 | 改进 |
 |---|---|---|---|---|---|
-| **P0.1 编码伦理与开源精神** | ML Sys 16 | Steps 1–6 已讲复现、源码定位、最小修改、测试、评审和记录；Step 7 把 motivation、复现、调用路径与其他影响、函数删除自测、最小改动与测试、设计讨论收进作者六问；Step 8 单独列出文档、翻译、复现和定位问题这些非代码贡献。 | §Coding ethics 1–4 的作者责任与 profile 顺序已进入六问和前几步；§Open-source spirit 的非代码贡献已进入 Step 8。真实 PR 的 CI／Review 证据清单仍未制作。 | Steps 7–8 明标为课程建议，项目自己的贡献规则仍然优先。 | Z01 已改、Z25 |
+| **P0.1 编码伦理与开源精神** | ML Sys 16 | Steps 1–6 已讲复现、源码定位、最小修改、测试、评审和记录；Step 7 检查公开 PR 的代码、测试、CI 和 review 证据；Step 8 把 motivation、复现、调用路径与其他影响、函数删除自测、最小改动与测试、设计讨论收进作者六问；Step 9 单独列出文档、翻译、复现和定位问题这些非代码贡献。 | §Coding ethics 1–4 的作者责任与 profile 顺序已进入六问和前几步；§Open-source spirit 的非代码贡献已进入 Step 9。Step 7 已显示历史 CI 证据缺口，不冒充实际运行记录。 | Steps 8–9 明标为课程建议，项目自己的贡献规则仍然优先。 | Z01 已改、Z25 已改 |
 | **P0.2 部署你的第一个 SGLang 服务** | Ch. 9；ML Sys 5、16 | Ch. 9 Steps 1–2、9 已讲启动、HTTP 请求和流式返回；ML Sys 5 Step 8 新增服务验证记录，ML Sys 16 Step 6 deep 复用为 PR 附件。 | §环境要求、§启动 server、§发请求、§常见问题给出 preflight、`/health`、最小请求和分类排障；ML Sys 5 仍缺“先证明单服务可用，再测分布式”的顺序。 | 课程用 `python3 -m sglang.launch_server`，Ch. 9 用 `sglang serve` 并称前者为旧形式；当前 alias 与安装约束待核。 | Z02；Z23 已改 |
 | **P1.1 LLM 入门** | Ch. 1、2 | token/id、logits、softmax、采样、自回归、EOS、Q/K/V、mask、RoPE 脚注和 GQA 头数已讲。 | §4.2.2–4.2.4 清楚串起多头切分、逐头 attention、concat 和 `W^O`；Ch. 2 从单头公式跳到 GQA，缺 `d_model → h×d_k → concat → W^O` 的形状桥。Norm、FFN 由 Z10 补入 forward 边界；RAG、Agent 等应用层词汇不属于这段推理主线，暂不搬入。 | 课程 §2 的“预测下一个字符”与同章 §5.7 及 Ch. 1 的 token/id 机制不一致，应按 token 理解。 | Z03、Z10 |
 | **P1.2 推理入门** | Ch. 1、2、4、8 | 生成循环、attention、prefill/decode、`2Pn`、权重/KV 读取和 H100 交点已讲。 | §4.2–5.2 从 FLOPs/Bytes 推到 arithmetic intensity、Roofline 和 ridge point；Ch. 4 有交点却未给可迁移到其他 GEMM 的通用定义。训练 `6ND` 不搬进本章。 | 课程 §6 容易读成每轮必重算全部历史；Ch. 8 Step 6 已说明前缀命中时只 prefill 新尾部，课程需补“无缓存或未命中”条件。 | Z04 |
@@ -36,7 +36,7 @@
 | **P3.5 Prefill-Decode 分离** | Ch. 28；关联 Ch. 4–6、18 | Ch. 28 未制作；已有两阶段负载、单机调度基线和通用 Mooncake/RDMA，不等于 PD 协议已覆盖。 | §3–5 串起首 token/KV/请求信息交接、有效带宽、双端副本、排队位置和固定资源归因；Ch. 28 缺交接单元、成本式和公平对照。 | chunk 只限制单次工作量，是否插入 decode 取决于调度；不能把 chunking 本身当成干扰已解决。bootstrap、buffer 所有权和失败恢复待核。 | Z22a、Z22b |
 | **P4.1 用 Cookbook 部署 SGLang** | ML Sys 5、16 | ML Sys 5 Step 8 把配置、硬件、入口、日志、warmup、成功数、逐次指标、输出核对和未测项连成验证记录；ML Sys 16 Step 6 deep 复用。recipe 选型与真实 serving benchmark 未覆盖。 | §2–5 的 recipe 适用条件、启动参数、日志/进程/显存/warmup、成功请求数和小 benchmark 已映射到模板；真实负载、输出质量与多节点就绪明确留空，不伪造结果。 | 单卡 recipe 不能替代多节点 Dynamo 实验；随机文本和 BF16/FP8 性能对照不能证明输出质量。启动入口代际差异待核。 | Z02；Z23 已改 |
 | **P4.2 Profiling 与 Trace 分析** | ML Sys 14 | Steps 1–6 已制作事件计时、统一时间线、单变量对照和定点 trace；Step 7 记录测量目标、配置、负载、逐次结果与正确性；Step 8 用构造标签展示同请求／rank／训练步／轮次／事件的对照，并分开局部 trace、关闭 profiler 后的端到端测量和正确性。 | §2–3 的 benchmark/profiler/trace/viewer 分工和同窗口对照已进入 Step 8；原始前后 trace 文件、GPU、commit 和逐次结果仍未提供，不能声称实测收益。 | profiler 的事件 trace≠Ch. 12/13 Dynamo tracing，Step 8 deep 已明确分开。小性能差异未给波动，不能写成稳定收益。 | Z07 已改、Z24 已改 |
-| **P4.3 SGLang PR 工作流** | ML Sys 16 | 仅规划公开工程案例、复现、最小修改、测试、评审和记录。 | §2–4 把 PR scope、问题/变化/验证、受限 GPU CI、失败日志、push 后重验和回归测试变成证据清单；规划缺具体字段和真实案例要求。 | 本地测试与远端 CI 是两层；文档构建不能冒充部署验证。`run-ci` 标签、权限与触发方式待核，课程假设场景不能冒充公开案例。 | Z01、Z25 |
+| **P4.3 SGLang PR 工作流** | ML Sys 16 | Steps 1–6 已讲复现、源码定位、最小修改、测试和交付；Step 7 用 PR #2279 检查固定头提交、根因、范围、修改前后本地计时、缺失的固定头 fail/pass 证据、CI 选择、缺失日志、push 后评审和合并状态。 | §2–4 的 PR scope、问题/变化/验证、受限 GPU CI、失败日志、push 后重验和回归测试已变成证据清单；历史 check runs 和原始 CI 日志没有保留，明确不能由合并推断通过。 | 本地测试与远端 CI 是两层；文档构建不能冒充部署验证。当前 `run-ci`、非草稿、头提交批准和 push 后重验规则固定在 `50ed4c0`，不回填成 2024 年事实。 | Z01、Z25 已改 |
 
 ## 使用顺序
 

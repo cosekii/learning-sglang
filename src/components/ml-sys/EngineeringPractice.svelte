@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { UPDATE_DEBUG_INITIAL_S, UPDATE_DEBUG_NO_SLEEP_S, UPDATE_DEBUG_WARMUP_1B_S, UPDATE_DEBUG_WARMUP_8B_S, UPDATE_DEBUG_INNER_S, UPDATE_DEBUG_OUTER_S, UPDATE_DEBUG_SLEEP_COUNT, UPDATE_DEBUG_SLEEP_MS, UPDATE_DEBUG_SLEEP_TOTAL_MS, UPDATE_DEBUG_OUTER_MS, ENG_PRACTICE_SAMPLES, ENG_SOURCE_FILES, ENG_FIRST_BROADCAST_MIN_S, ENG_FIRST_BROADCAST_MAX_S } from '../../ml-sys/numbers';
+  import { UPDATE_DEBUG_INITIAL_S, UPDATE_DEBUG_NO_SLEEP_S, UPDATE_DEBUG_WARMUP_1B_S, UPDATE_DEBUG_WARMUP_8B_S, UPDATE_DEBUG_INNER_S, UPDATE_DEBUG_OUTER_S, UPDATE_DEBUG_SLEEP_COUNT, UPDATE_DEBUG_SLEEP_MS, UPDATE_DEBUG_SLEEP_TOTAL_MS, UPDATE_DEBUG_OUTER_MS, ENG_PRACTICE_SAMPLES, ENG_SOURCE_FILES, ENG_FIRST_BROADCAST_MIN_S, ENG_FIRST_BROADCAST_MAX_S, ENG_PR_NUMBER, ENG_PR_HEAD_SHORT, ENG_PR_CHANGED_FILES, ENG_PR_ADDITIONS, ENG_PR_DELETIONS, ENG_PR_CHANGES_REQUESTED, ENG_PR_RETAINED_CHECK_RUNS, ENG_PR_MERGE_DAY } from '../../ml-sys/numbers';
 
   type Tone = 'plain' | 'blue' | 'orange';
   type Node = { title: string; titleZh: string; result: string; resultZh: string; body: string; bodyZh: string; body2?: string; body2Zh?: string; tone: Tone };
@@ -161,8 +161,8 @@
       ],
     },
   }, {
-    caption: 'The handoff ships the test, the numbers and the smallest change. What must the author answer before submitting?',
-    captionZh: '交付物里有测试、数字和最小改动。提交前，作者还要答清什么？',
+    caption: 'The handoff ships the test, numbers and smallest change. What evidence does a merged PR leave behind?',
+    captionZh: '交付物里有测试、数字和最小改动。一个合并的 PR 留下哪些证据？',
     title: 'Move 6 of 6 · hand off something checkable', titleZh: '第 6 步做法 · 交付可复查的东西',
     subtitle: 'review = a stranger reruns your evidence', subtitleZh: '评审 = 陌生人重跑你的证据',
     foot: 'The CI lesson comes from the same log: local success is not the whole check.', footZh: 'CI 的教训来自同一份记录：本机通过不算验完。',
@@ -171,12 +171,12 @@
       { title: 'THE TEST', titleZh: '测试', result: 'rerunnable', resultZh: '可重跑', body: 'unit test ships too', bodyZh: '单测随改动交付', tone: 'blue' },
       { title: 'BEFORE / AFTER', titleZh: '前后数字', result: `${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, resultZh: `${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒`, body: `1B · 8B ≈ ${UPDATE_DEBUG_WARMUP_8B_S} s`, bodyZh: `1B；8B 约 ${UPDATE_DEBUG_WARMUP_8B_S} 秒`, tone: 'blue' },
       { title: 'BOUNDARY', titleZh: '边界', result: 'local ≠ retest', resultZh: '本机 ≠ 项目复测', body: 'project tests after submit', bodyZh: '提交后由项目复测', body2: 'choose GPU explicitly', body2Zh: '明确选择 GPU', tone: 'orange' },
-      { title: 'NEXT · AUTHOR CHECK', titleZh: '下一步 · 作者自查', result: '6 answers', resultZh: '6 个答案', body: 'before you submit', bodyZh: '提交前答清', tone: 'blue' },
+      { title: 'NEXT · PR EVIDENCE', titleZh: '下一步 · PR 证据', result: 'CI + review', resultZh: 'CI + review', body: 'what actually ran?', bodyZh: '到底跑过什么？', tone: 'blue' },
     ],
     formulas: [
       { en: 'changed code lines = only what the fix needs', zh: '改动的代码行 = 只留这次修复需要的' },
       { en: 'project tests run after submit; local success is not enough', zh: '项目在提交后复测；本机通过还不够' },
-      { en: 'next: six answers before review', zh: '下一步：评审前的六个答案' },
+      { en: 'next: inspect PR evidence before trusting the outcome', zh: '下一步：先核对 PR 证据，再相信结果' },
     ],
     mobile: {
       title: '6 of 6 · hand off', titleZh: '第 6 步 · 交付',
@@ -185,7 +185,37 @@
       legend: 'Blue = evidence · orange = boundary', legendZh: '蓝 = 证据 · 橙 = 边界',
       formulas: [
         { en: 'changed lines = only what the fix needs', zh: '改动行 = 只留本次修复需要的' },
-        { en: 'next: 6 answers before review', zh: '下一步：评审前答清 6 件事' },
+        { en: 'next: PR evidence before outcome', zh: '下一步：先看 PR 证据再看结果' },
+      ],
+    },
+  }, {
+    caption: `PR #${ENG_PR_NUMBER} has no retained CI checks. Joining main cannot prove which tests ran.`,
+    captionZh: `PR #${ENG_PR_NUMBER} 没有保留 CI 检查记录。加入主线不能证明跑过哪些测试。`,
+    title: `PR #${ENG_PR_NUMBER} · evidence before outcome`, titleZh: `PR #${ENG_PR_NUMBER} · 先看证据，再看结果`,
+    subtitle: 'PR = proposed change to shared code · CI = automatic project checks', subtitleZh: 'PR = 提议修改共享代码 · CI = 项目自动检查',
+    foot: `PR version ${ENG_PR_HEAD_SHORT}; CI records checked 2026-11-30.`, footZh: `PR 版本 ${ENG_PR_HEAD_SHORT}；CI 记录查于 2026-11-30。`,
+    legend: 'Blue = retained public evidence · orange = missing evidence or coverage', legendZh: '蓝 = 保留的公开证据 · 橙 = 缺失证据或覆盖范围',
+    nodes: [
+      { title: 'CODE · RETAINED', titleZh: '代码 · 已留存', result: ENG_PR_HEAD_SHORT, resultZh: ENG_PR_HEAD_SHORT, body: `code + tests · ${ENG_PR_CHANGED_FILES} files`, bodyZh: `代码 + 测试 · ${ENG_PR_CHANGED_FILES} 个文件`, body2: `+${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} · not tiny`, body2Zh: `+${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} · 不是小 diff`, tone: 'blue' },
+      { title: 'LOCAL TESTS', titleZh: '本地测试', result: `${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, resultZh: `${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒`, body: 'public log, not CI', bodyZh: '公开本地日志，不是 CI', body2: 'CI selects small model', body2Zh: 'CI 只选小模型', tone: 'blue' },
+      { title: 'CI · EVIDENCE GAP', titleZh: 'CI · 证据缺口', result: `${ENG_PR_RETAINED_CHECK_RUNS} checks retained`, resultZh: `保留 ${ENG_PR_RETAINED_CHECK_RUNS} 条检查`, body: 'main ≠ CI passed', bodyZh: '加入主线 ≠ CI 通过', body2: 'raw logs unavailable', body2Zh: '没有原始日志', tone: 'orange' },
+      { title: 'REVIEW → MAIN', titleZh: '评审 → 主线', result: `${ENG_PR_CHANGES_REQUESTED}× requests`, resultZh: `${ENG_PR_CHANGES_REQUESTED} 次修改要求`, body: 'approved → main', bodyZh: '批准 → 主线', body2: `${ENG_PR_HEAD_SHORT} · ${ENG_PR_MERGE_DAY}`, body2Zh: `${ENG_PR_HEAD_SHORT} · ${ENG_PR_MERGE_DAY}`, tone: 'blue' },
+    ],
+    formulas: [
+      { en: `scope: weight-update code + tests · ${ENG_PR_CHANGED_FILES} files · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} (not tiny)`, zh: `范围：权重代码 + 测试 · ${ENG_PR_CHANGED_FILES} 个文件 · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS}（不是小 diff）` },
+      { en: 'root cause: 3 sleeps + missing warm-up · public local log', zh: '根因：3 个 sleep + 首次通信未预热 · 公开本地日志' },
+      { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
+    ],
+    mobile: {
+      title: `PR #${ENG_PR_NUMBER} · evidence first`, titleZh: `PR #${ENG_PR_NUMBER} · 先看证据`,
+      subtitle: 'PR = proposed change · CI = project checks', subtitleZh: 'PR = 提议修改 · CI = 项目检查',
+      foot: `PR version ${ENG_PR_HEAD_SHORT}; CI checked 2026-11-30.`, footZh: `PR 版本 ${ENG_PR_HEAD_SHORT}；CI 查于 2026-11-30。`,
+      legend: 'Blue = evidence · orange = gaps', legendZh: '蓝 = 证据 · 橙 = 缺口',
+      formulas: [
+        { en: `${ENG_PR_CHANGED_FILES} files · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} · not tiny`, zh: `${ENG_PR_CHANGED_FILES} 个文件 · +${ENG_PR_ADDITIONS} −${ENG_PR_DELETIONS} · 不是小 diff` },
+        { en: `local: ${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, zh: `本地：${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒` },
+        { en: 'CI selects one small model · 0 checks retained', zh: 'CI 选一个小模型 · 保留 0 条检查' },
+        { en: 'next: six answers for your own PR', zh: '下一步：答清自己 PR 的六个问题' },
       ],
     },
   }, {
