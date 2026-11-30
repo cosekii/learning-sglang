@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 940, 860, 830, 810, 800, 900][step] : [540, 680, 590, 650, 560, 600, 620][step]);
+  const H = $derived(phone ? [790, 940, 860, 830, 810, 800, 900][step] : [500, 680, 590, 650, 560, 600, 620][step]);
   const fade = 'transition: opacity 300ms';
   // Step 2: the service stats line counts misses and hits as each request resolves.
   const cacheStats = $derived(`stats: misses ${phase >= 1 ? 1 : 0} · hits ${phase >= 3 ? 2 : phase >= 2 ? 1 : 0}`);
@@ -136,13 +136,13 @@
           {/each}
           <g opacity={phase >= 3 ? 1 : 0} style={fade}>
             <text x="360" y="309" text-anchor="middle" class="result">{OPT_REFERENCE_REQUEST_COUNT} × ≈{OPT_REFERENCE_ENCODE_MS} ms = ≈{OPT_REFERENCE_TOTAL_MS} ms {t('of encoder work', 'encoder 工作')}</text>
-            <text x="30" y="350" class="small strong">{t('THIS CHAPTER · FOUR PLACES WHERE WORK CAN WAIT', '本章地图 · 四处可能等待的工作')}</text>
+            <text x="30" y="340" class="small strong">{t('THIS CHAPTER · FOUR PLACES WHERE WORK CAN WAIT', '本章地图 · 四处可能等待的工作')}</text>
             {#each roadmap as item, i}
               {@const x = 30 + i * 170}
-              <rect x={x} y="370" width="160" height="111" rx="10" fill="var(--bg)" stroke="var(--line)" />
-              <text x={x + 14} y="394" class="result">{i + 1}</text>
-              <text x={x + 14} y="422" class="small strong">{t(item.title, item.titleZh)}</text>
-              <text x={x + 14} y="451" class="small">{t(item.body, item.bodyZh)}</text>
+              <rect x={x} y="360" width="160" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+              <text x={x + 14} y="384" class="result">{i + 1}</text>
+              <text x={x + 14} y="412" class="small strong">{t(item.title, item.titleZh)}</text>
+              <text x={x + 14} y="441" class="small">{t(item.body, item.bodyZh)}</text>
             {/each}
           </g>
         {:else}

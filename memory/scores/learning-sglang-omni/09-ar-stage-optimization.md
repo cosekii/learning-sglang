@@ -32,3 +32,8 @@
 - 第 6 步用 `DEFAULT_TOKEN_BUCKETS` 标明六个默认大小，说明真实与补零位置分开处理、真实输出读不到 padding，再保留前 300 份输出。
 - 独立文本冷读复审无剩余 MUST_FIX；后续逐条复核又修正 graph 计数、手机跨书引用和深入讲解长路径溢出。
 - 最终 `build`、本章 `transcript`、全章 `readability`、中英三种宽度 `mobile`、中文逐步字号、`deep-check 09`、`zh-check`、14 个深入讲解渲染视图和 `git diff --check` 均通过。只运行目标章检查，没有运行全站回归、真实模型、GPU benchmark 或音频质量评测。
+
+## Omni-02 桌面字号返工（2026-11-29）
+
+- 全章基线在 1440×900、deep drawer 打开时共有 **58 个采样状态、50 个失败**。Step 1 英文四相最低 **9.561 CSS px**；桌面 viewBox **540→500**，本章地图卡同步压缩空白，手机与文字不变。修后英文 **10.326**、中文 **11.574**。
+- Step 1 的 build、readability、中文三宽度字号门、deep-check、zh-check 和 transcript 零 diff 全过；全相位 **8 个采样状态**与 direct／前章入口 **6 组合、12 个首末采样状态**均 0 failures。内容分与洞数不变，修复待协调复审。
