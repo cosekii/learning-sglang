@@ -8,6 +8,14 @@ export const HOTKEY_PROGRAM_COUNT = 2;
 export const HOTKEY_MESSAGE_COUNT = 1;
 // Same constructed key press with Accessibility off: no hotkey message reaches Go.
 export const HOTKEY_BLOCKED_MESSAGE_COUNT = 0;
+// Public routing table: four session states decide what the same key does.
+export const HOTKEY_ROUTE_STATE_COUNT = 4;
+// A tap the helper cannot verify is retried every 2 s.
+export const VOXT_HOTKEY_RETRY_MS = 2000;
+// Three more permission gates beside keys and microphone.
+export const VOXT_EXTRA_PERMISSION_COUNT = 3;
+// permissions.status reads microphone, accessibility, speech and screen.
+export const VOXT_STATUS_PERMISSION_COUNT = 4;
 
 // Public capture default; the one-second waveform is a constructed teaching example.
 export const VOXT_CAPTURE_FRAME_MS = 100;

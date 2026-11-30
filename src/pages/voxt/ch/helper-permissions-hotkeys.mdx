@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-helper-permissions-hotkeys');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 follows the default Right Option shortcut through the public Swift helper, helper protocol and Go hotkey router. Step 2 compares the same constructed tap with Accessibility off and on, assuming the right panel receives the key. Step 3 holds Accessibility on and compares the same `capture.start` request with Microphone permission denied or granted; the granted side also assumes a working input. These are constructed routes, not latency measurements or microphone recordings.
+Step 1 follows the default Right Option shortcut through the public Swift helper, helper protocol and Go hotkey router. Step 2 reads the same router's decision table: the session state and the key decide start, stop, cancel or nothing. Step 3 compares the same constructed tap with Accessibility off and on, assuming the right panel's tap is verified. Step 4 compares the same created tap with Input Monitoring off and on, reading back the granted event mask. Step 5 holds Accessibility on and compares the same `capture.start` request with Microphone permission denied or granted. Step 6 lists the three other permission gates with the helper method that asks for each. These are constructed routes, not latency measurements or microphone recordings.
 
 Source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`. The deep dive lists exact files and lines.
 
@@ -22,7 +22,7 @@ Source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步沿公开源码追踪默认右 Option 快捷键，依次经过 Swift helper、helper 协议和 Go 热键路由。第 2 步用同一次构造的按键比较 Accessibility 关／开，并假设右图收到按键。第 3 步保持 Accessibility 开启，用同一个 `capture.start` 请求比较麦克风权限拒绝／允许；允许的一侧还假设输入设备正常。这些都是构造的路线，没有测量延迟，也没有采集真实声音。
+第 1 步沿公开源码追踪默认右 Option 快捷键，依次经过 Swift helper、helper 协议和 Go 热键路由。第 2 步读同一个路由器的决策表：session 状态和按键一起决定开始、停止、取消还是不动。第 3 步用同一次构造的按键比较辅助功能关／开，并假设右图的监听已经核对通过。第 4 步用同一个建好的监听比较输入监控关／开，读回系统实际放行的事件。第 5 步保持辅助功能开启，用同一个 `capture.start` 请求比较麦克风权限拒绝／允许。第 6 步列出另外三扇权限门和申请它们的 helper 方法。这些都是构造的路线，没有测量延迟，也没有采集真实声音。
 
 源码版本：`sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`。精确文件和行号见深入讲解。
 
@@ -31,23 +31,29 @@ Source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc
 <details class="i18n-en">
 <summary>What this chapter leaves out, and why</summary>
 
-Three steps compare two permission gates with one constructed tap, changing one setting at a time. The chapter stays thin on purpose; everything it leaves out sits behind a gate the stage already draws, pinned in the named deep dive.
+Six steps cover the key route, the routing table, two keys permissions and three more permission gates. The chapter stays thin on purpose; everything it leaves out sits behind a gate the stage already draws, pinned in the named deep dive.
 
-- The retry clock. Without Accessibility, the helper does not count its key listener as installed and retries every 2 seconds; granting permission needs no helper restart. Step 2's deep dive pins this. It stays off the stage because the panels compare the two steady states; the retry only decides when OFF can become ON.
+- The rest of the routing table. Step 2 draws the common dictation key and the cancel key in four session states. Long press (down starts, up stops), Strict shortcuts (only the starting key stops), Return finishing, Paste last, Note and session slots are named in Step 2's deep dive. They change which binding fires, not how the four states read.
+- The retry clock. Without Accessibility, the helper does not count its key listener as installed and retries every 2 seconds; granting permission needs no helper restart. Step 3's deep dive pins this. It stays off the stage because the panels compare the two steady states; the retry only decides when OFF can become ON.
 - The rest of a real hotkey event: `behavior`, the monotonic timestamp `t`, `heldMs`, the front app and the configuration `generation`. Step 1's deep dive lists them; the stage reads only the three fields that decide the route. The same deep dive also names the Carbon fallback for plain key combinations, which this default Right Option route never uses.
-- The remaining failure doors: Input Monitoring and other permissions, permission prompts and listener failures (Step 2's deep dive); the undetermined microphone state and its prompt, and the other capture errors — an unavailable device, missing audio callbacks, a duplicate capture (Step 3's). None of them changes a drawn outcome.
-- What the sound messages look like after permission succeeds: `capture.started`, then `capture.pcm`. Step 3's deep dive names them; Chapter 3 draws their format.
+- What the tap check refuses: another process's tap, a tap at another location, a listen-only tap or a tap that was already there all prove nothing. Step 4's deep dive lists the conditions; the stage keeps the one that matters, a tap created while its keys were stripped.
+- The remaining failure doors: the undetermined microphone state and its prompt, and other capture errors such as an unavailable device, missing audio callbacks or a duplicate capture (Step 5's deep dive). None of them changes a drawn outcome.
+- What each extra permission does not cover: Speech Recognition takes on-device audio only and can lack a model for a language; Screen Recording sends one window picture only when the setting is on; System Audio has no status read and gives no output device when none is set. Step 6's deep dive pins them.
+- What the sound messages look like after permission succeeds: `capture.started`, then `capture.pcm`. Step 5's deep dive names them; Chapter 3 draws their format.
 
 </details>
 
 <details class="i18n-zh">
 <summary>本章少讲了什么，为什么</summary>
 
-三步用同一次构造的按键对照两道权限门，一次只改一个设置。本章有意保持薄；少讲的每一样都在舞台已经画出的门后面，钉在指明的深入讲解里。
+六步覆盖按键路线、路由表、两道按键权限和三扇权限门。本章有意保持薄；少讲的每一样都在舞台已经画出的门后面，钉在指明的深入讲解里。
 
-- 重试的钟。没有辅助功能权限时，helper 不算装上了按键监听，每 2 秒重试一次；给了权限不需要重启 helper。第 2 步的深入讲解钉了出处。不上舞台，因为两个面板比较的是两种稳定状态；重试只决定 OFF 什么时候能变成 ON。
+- 路由表的其余部分。第 2 步只画常见听写键和取消键在四种 session 状态下的结果。长按（按下开始、松开停止）、Strict 快捷键（只有起始的那个键能停）、Return 结束、粘贴上一条、Note 和会话槽位都在第 2 步的深入讲解里点名。它们改变哪个绑定会触发，不改变四种状态的读法。
+- 重试的钟。没有辅助功能权限时，helper 不算装上了按键监听，每 2 秒重试一次；给了权限不需要重启 helper。第 3 步的深入讲解钉了出处。不上舞台，因为两个面板比较的是两种稳定状态；重试只决定 OFF 什么时候能变成 ON。
 - 真实按键消息里的其他字段：`behavior`、helper 单调时钟上的 `t`、`heldMs`、前台 app 和配置的 `generation`。第 1 步的深入讲解列出了它们；舞台只读决定路线的三个字段。同一节还提到普通组合键的 Carbon 退路，这条默认右 Option 路线用不到它。
-- 其余的失败门：Input Monitoring 和其他权限、权限弹窗和监听失败（第 2 步的深入讲解）；麦克风权限的未决定状态和它的弹窗，以及其他录音错误——设备不可用、缺少音频回调、同类录音已在进行（第 3 步的）。它们都不改变画出的结果。
-- 权限通过后声音消息的样子：先是 `capture.started`，再是 `capture.pcm`。第 3 步的深入讲解点了名；第 3 章画它们的格式。
+- 监听检查会拒绝什么：别的进程的监听、别的 tap point、只听不拦的监听、本来就在的监听，都不能证明这次装好了。第 4 步的深入讲解列出条件；舞台只留最要紧的一种，建好监听但按键被系统滤掉。
+- 其余的失败门：麦克风权限的未决定状态和它的弹窗，以及其他录音错误——设备不可用、缺少音频回调、同类录音已在进行（第 5 步的深入讲解）。它们都不改变画出的结果。
+- 另外三项权限各自不管什么：语音识别只收本机音频，某个语言可能没有模型；屏幕录制只在打开「发送窗口」时送一张窗口图；系统声音没有状态读取，没有默认输出设备时会失败。第 6 步的深入讲解钉了这些。
+- 权限通过后声音消息的样子：先是 `capture.started`，再是 `capture.pcm`。第 5 步的深入讲解点了名；第 3 章画它们的格式。
 
 </details>

@@ -6,7 +6,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { HOTKEY_BLOCKED_MESSAGE_COUNT, HOTKEY_MESSAGE_COUNT, HOTKEY_PRESS_COUNT, HOTKEY_PROGRAM_COUNT } from '../../voxt/numbers';
+  import { HOTKEY_BLOCKED_MESSAGE_COUNT, HOTKEY_MESSAGE_COUNT, HOTKEY_PRESS_COUNT, HOTKEY_PROGRAM_COUNT, HOTKEY_ROUTE_STATE_COUNT, VOXT_EXTRA_PERMISSION_COUNT, VOXT_HOTKEY_RETRY_MS, VOXT_STATUS_PERMISSION_COUNT } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -14,21 +14,39 @@
     caption: 'Right Option becomes one JSON message. The Go app reads it and starts dictation.',
     captionZh: '右 Option 变成 JSON 消息。Go app 读后启动听写。',
   }, {
+    caption: 'The same key starts or stops depending on the session. The table lists what it does in each state.',
+    captionZh: '同一个键在 session 的不同状态下开始或停止。这张表列出每种状态下它做什么。',
+  }, {
     caption: 'Accessibility lets the helper see keys you press in other apps. Without it, this route stops.',
     captionZh: 'Accessibility 让 helper 看见你在其他 app 按的键。未开启时，这条路线断开。',
   }, {
+    caption: 'A created tap is not proof it can see keys. The helper reads back the granted events before it counts the tap as installed.',
+    captionZh: '建好监听，不代表它真能看见按键。helper 要读回系统实际放行的事件，才算装好。',
+  }, {
     caption: 'Microphone permission controls sound, not keys. Without it, recording cannot start.',
     captionZh: '麦克风权限只管声音，不管按键。未开启时，录音不能开始。',
+  }, {
+    caption: 'Mac has three more permissions: Speech Recognition, Screen Recording and System Audio. Each is asked only when its feature needs it.',
+    captionZh: 'Mac 还有三项权限：语音识别、屏幕录制和系统声音。每一项只在对应功能用到时才申请。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: you tap Right Option, the Swift helper recognizes it, one JSON message box appears and its three fields arrive one row at a time, then the Go app appears idle, and the message switches it to START.',
     zh: '画面按顺序形成：你按右 Option，Swift helper 认出它，一条 JSON 消息框出现，三个字段逐行到达，随后 Go app 以空闲出现，消息到达后把它变成开始。',
   }, {
+    en: 'A table with four session states as rows and two keys as columns appears. Each row arrives in turn: idle starts a session with a dictation key and lets the cancel key pass; recording stops with any dictation key and cancels with the cancel key; busy waits on a dictation key and cancels with the cancel key; composing starts a new session with a dictation key and cancels with the cancel key.',
+    zh: '一张表出现，四行是 session 的四种状态，两列是两个按键。四行依次到达：空闲时听写键开一个 session、取消键照常放行；录音中听写键停止、取消键放弃 session；忙时听写键先等、取消键放弃 session；答案还在到达时听写键开新 session、取消键放弃 session。',
+  }, {
     en: 'Both panels appear with only their titles first. The OFF panel plays the tap reaching a neutral Mac setting, the OFF answer landing on it, the onward route turning red with a cross, no key seen, zero messages and an idle Go app; then the ON panel plays the same tap, the ON answer landing, the route turning blue into the helper, one message and the Go app starting.',
     zh: '两幅图先只出现标题。左图演示按键到达中立的 Mac 设置、OFF 答案落在它上面、前路变红打叉、看不见按键、零条消息、Go app 仍空闲；随后右图演示同一个按键、ON 答案落下、前路变蓝进入 helper、一条消息、Go app 开始。',
   }, {
+    en: 'Two panels compare the same created tap while only Input Monitoring changes. Both show a tap object created, then the helper reads back the granted events: the left panel gets only modifiers and marks the tap not installed, throwing it away and retrying every two seconds; the right panel gets every event it asked for and marks the tap installed, so a key message arrives.',
+    zh: '两幅图比较同一个建好的监听，只改变输入监控。两边都先显示监听对象已建好，再读回系统放行的事件：左图只放行修饰键，判定未装好、丢掉并每 2 秒重试；右图申请的事件全部放行，判定装好，因此按键消息能到达。',
+  }, {
     en: 'Both panels appear with only their titles first. The OFF panel plays the capture.start request reaching a neutral microphone, the blocked answer landing on it with permission_denied and no recording; then the ON panel plays the same request, the allowed answer landing, sound entering through the helper, and recording starting.',
     zh: '两幅图先只出现标题。左图演示 capture.start 请求到达中立的麦克风、被挡的答案落在它上面、permission_denied、录音未开始；随后右图演示同一个请求、允许的答案落下、声音经 helper 进入、录音开始。',
+  }, {
+    en: 'Three permission cards arrive one at a time beside the helper method that asks for each: Speech Recognition with speech.recognize opens on-device reading of your recording; Screen Recording with screen.window opens one picture of the app window; System Audio with capture.system opens the sound the Mac plays. A closing line says the status call reads four permissions and System Audio is request only.',
+    zh: '三张权限卡依次出现，每张旁边是向系统申请它的 helper 方法：语音识别配 speech.recognize，打开在本机读你的录音；屏幕录制配 screen.window，打开一张 app 窗口图；系统声音配 capture.system，打开 Mac 正在播放的声音。最后一行说明状态调用只读四项权限，系统声音只能申请。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -67,17 +85,78 @@
     { x: 20, y: 78, allowed: false },
     { x: 370, y: 78, allowed: true },
   ]);
-  // All three steps build as a process: Step 1 walks the tap into the helper,
-  // the message box and its three field rows, then the Go app appears idle
-  // and the message switches it to START; Step 2 plays each tap into a
-  // neutral Mac setting, then the OFF/ON answer lands on the gate and the
-  // onward route turns red with a cross or blue into the helper; Step 3
-  // plays each request into a neutral microphone, then the blocked/allowed
-  // answer lands on it.
-  const ANIMATED = [true, true, true];
-  const PHASE_COUNTS = [8, 11, 7];
+  // Step 2: the same key in each session state. One row per phase.
+  const routeRows = $derived([
+    {
+      state: t('IDLE', '空闲'), detail: t('nothing running', '没有 session 在跑'),
+      tap: t('START', '开始'), tapWhy: t('opens a session', '开一个'),
+      cancel: t('none', '没有'), cancelWhy: t('keys pass through', '按键照常放行'),
+    },
+    {
+      state: t('RECORDING', '录音中'), detail: t('microphone on', '麦克风开着'),
+      tap: t('STOP', '停止'), tapWhy: t('recording ends', '录音结束'),
+      cancel: t('CANCEL', '取消'), cancelWhy: t('session dropped', '整个放弃'),
+    },
+    {
+      state: t('BUSY', '忙'), detail: t('recognising or delivering', '识别或交付中'),
+      tap: t('waits', '等'), tapWhy: t('nothing yet', '先不动'),
+      cancel: t('CANCEL', '取消'), cancelWhy: t('session dropped', '整个放弃'),
+    },
+    {
+      state: t('COMPOSING', '答案还在到'), detail: t('answer still arriving', '回答还没写完'),
+      tap: t('START', '开始'), tapWhy: t('opens a session', '开一个'),
+      cancel: t('CANCEL', '取消'), cancelWhy: t('session dropped', '整个放弃'),
+    },
+  ]);
+  // Step 4: the same created tap, only Input Monitoring differs.
+  const tapPanels = $derived([
+    {
+      allowed: false,
+      label: t('INPUT MONITORING: OFF', '输入监控：未开启'),
+      mask: t('granted: modifiers only', '只放行修饰键'),
+      verdict: t('NOT INSTALLED', '未装好'),
+      why: t(`throw the tap away; retry every ${VOXT_HOTKEY_RETRY_MS / 1000} s`, `丢掉监听，每 ${VOXT_HOTKEY_RETRY_MS / 1000} 秒重试`),
+      messages: t(`${HOTKEY_BLOCKED_MESSAGE_COUNT} key messages`, `${HOTKEY_BLOCKED_MESSAGE_COUNT} 条按键消息`),
+    },
+    {
+      allowed: true,
+      label: t('INPUT MONITORING: ON', '输入监控：已开启'),
+      mask: t('granted: everything asked', '申请的事件全部放行'),
+      verdict: t('INSTALLED', '装好了'),
+      why: t('every key it asked for arrives', '申请的按键都会到'),
+      messages: t(`${HOTKEY_MESSAGE_COUNT} key message`, `${HOTKEY_MESSAGE_COUNT} 条按键消息`),
+    },
+  ]);
+  // Step 6: the three permission gates beside keys and microphone.
+  const gateRows = $derived([
+    {
+      name: t('SPEECH RECOGNITION', '语音识别'), method: 'speech.recognize',
+      what: t('reads your recording on this Mac', '在本机读你的录音'),
+      use: t('System dictation and Retry', '系统听写和重试'),
+    },
+    {
+      name: t('SCREEN RECORDING', '屏幕录制'), method: 'screen.window',
+      what: t('one picture of the app window', '只拍一张 app 窗口图'),
+      use: t('only when Send window is on', '只在打开「发送窗口」时'),
+    },
+    {
+      name: t('SYSTEM AUDIO', '系统声音'), method: 'capture.system',
+      what: t('the sound the Mac itself plays', 'Mac 自己播放的声音'),
+      use: t('meetings and live captions', '会议和实时字幕'),
+    },
+  ]);
+  // All steps build as a process. Step 1 walks the tap into the helper, the
+  // message box and its field rows, then the Go app appears idle and the
+  // message switches it to START; Step 2 reveals the routing table one
+  // session state at a time; Step 3 plays each tap into a neutral Mac
+  // setting, then the OFF/ON answer lands and the onward route breaks or
+  // enters the helper; Step 4 compares a created tap whose granted events
+  // are read back; Step 5 plays each request into a neutral microphone;
+  // Step 6 opens the three other permission gates one card at a time.
+  const ANIMATED = [true, true, true, true, true, true];
+  const PHASE_COUNTS = [8, 5, 11, 4, 7, 4];
   // Phone LoopProgress spot per step, kept clear of titles, panels and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 489], [225, 271], [225, 489]];
+  const LP_PHONE: [number, number][] = [[225, 489], [225, 424], [225, 271], [225, 484], [225, 489], [225, 470]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -119,15 +198,22 @@
       <text x={W / 2} y={phone ? 24 : 32} text-anchor="middle" class="title">{step === 0 ? t(
         `${HOTKEY_PRESS_COUNT} KEY · ${HOTKEY_PROGRAM_COUNT} PROGRAMS · ${HOTKEY_MESSAGE_COUNT} MESSAGE`,
         `${HOTKEY_PRESS_COUNT} 次按键 · ${HOTKEY_PROGRAM_COUNT} 个程序 · ${HOTKEY_MESSAGE_COUNT} 条消息`,
-      ) : step === 1 ? t('SAME KEY · TWO SETTINGS', '同一个按键 · 两种设置') : t('SAME REQUEST · MICROPHONE OFF / ON', '同一个请求 · 麦克风权限关 / 开')}</text>
+      ) : step === 1 ? t(`ONE KEY · ${HOTKEY_ROUTE_STATE_COUNT} SESSION STATES`, `同一个键 · ${HOTKEY_ROUTE_STATE_COUNT} 种 session 状态`) : step === 2 ? t('SAME KEY · TWO SETTINGS', '同一个按键 · 两种设置') : step === 3 ? t('CREATED IS NOT INSTALLED', '建好监听，不等于装好') : step === 4 ? t('SAME REQUEST · MICROPHONE OFF / ON', '同一个请求 · 麦克风权限关 / 开') : t('THREE MORE PERMISSION DOORS', '另外三扇权限门')}</text>
       {#if step === 0}
         <text x={W / 2} y={phone ? 45 : 55} text-anchor="middle" class="subtitle">{t('The key becomes a message, not sound', '按键变成消息，不是声音')}</text>
       {:else if step === 1}
+        <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('What the same dictation key does now', '同一个听写键，现在会做什么')}</text>
+      {:else if step === 2}
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Accessibility = a Mac setting', 'Accessibility = Mac 的一项设置')}</text>
         <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('It lets helper see keys from other apps', '让 helper 看见其他 app 的按键')}</text>
-      {:else}
+      {:else if step === 3}
+        <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Accessibility is on in both panels', '两幅图的辅助功能都开着')}</text>
+        <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('Input Monitoring differs', '输入监控不同')}</text>
+      {:else if step === 4}
         <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('Microphone permission = Mac allows sound input', '麦克风权限 = Mac 允许声音进入')}</text>
         <text x={W / 2} y={phone ? 61 : 72} text-anchor="middle" class="subtitle">{t('Accessibility stays on in both panels', '两幅图都保持 Accessibility 开启')}</text>
+      {:else}
+        <text x={W / 2} y={phone ? 43 : 55} text-anchor="middle" class="subtitle">{t('A Mac setting each, asked by a helper method', '各自是 Mac 的一项设置，由 helper 方法申请')}</text>
       {/if}
 
       {#if step === 0}
@@ -207,6 +293,33 @@
       <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Permission already granted; key route only', '本步假设权限已通过，只画按键路线')}</text>
       <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('After Start, Go asks helper for microphone audio.', '开始后，Go app 请 helper 采集麦克风。')}</text>
       {:else if step === 1}
+        {@const colState = phone ? 12 : 30}
+        {@const colTap = phone ? 118 : 200}
+        {@const colCancel = phone ? 204 : 470}
+        {@const tapW = phone ? 78 : 250}
+        {@const cancelW = phone ? 84 : 230}
+        {@const rowY = phone ? [116, 188, 260, 332] : [98, 146, 194, 242]}
+        {@const rowH = phone ? 66 : 42}
+        <text x={colState} y={phone ? 100 : 86} class="label">{t('SESSION', 'session 状态')}</text>
+        <text x={colTap} y={phone ? 100 : 86} class="label">{t('DICTATION KEY', '听写键')}</text>
+        <text x={colCancel} y={phone ? 100 : 86} class="label">{t('CANCEL KEY', '取消键')}</text>
+        {#each routeRows as row, ri}
+          {#if phase >= ri + 1}
+            <g in:fade={{ duration: 250 }}>
+              <text x={colState} y={rowY[ri] + (phone ? 20 : 17)} class="phase">{row.state}</text>
+              <text x={colState} y={rowY[ri] + (phone ? 38 : 33)} class="phasedetail">{row.detail}</text>
+              <rect x={colTap} y={rowY[ri]} width={tapW} height={rowH} rx="9" fill="var(--bg)" stroke={phase === ri + 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === ri + 1 ? 2 : 1} />
+              <text x={colTap + 12} y={rowY[ri] + (phone ? 24 : 18)} class="cell">{row.tap}</text>
+              <text x={colTap + 12} y={rowY[ri] + (phone ? 46 : 34)} class="cellwhy">{row.tapWhy}</text>
+              <rect x={colCancel} y={rowY[ri]} width={cancelW} height={rowH} rx="9" fill="var(--bg)" stroke={phase === ri + 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === ri + 1 ? 2 : 1} />
+              <text x={colCancel + 12} y={rowY[ri] + (phone ? 24 : 18)} class="cell">{row.cancel}</text>
+              <text x={colCancel + 12} y={rowY[ri] + (phone ? 46 : 34)} class="cellwhy">{row.cancelWhy}</text>
+            </g>
+          {/if}
+        {/each}
+        <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Long press: down starts, up stops.', '长按：按下开始，松开停止。')}</text>
+        <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('Return-finish and paste-last are in the deep dive.', 'Return 结束和粘贴上一条在深入讲解里。')}</text>
+      {:else if step === 2}
         {#each permissionPanels as panel, pi}
           {@const base = pi === 0 ? 1 : 6}
           {@const keyX = phone ? 12 : 16}
@@ -265,7 +378,46 @@
         {/each}
         <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Both panels use the same Right Option tap.', '两幅图里，你都按同一个右 Option。')}</text>
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('The Go app starts idle.', 'Go app 起初都空闲。')}</text>
-      {:else}
+      {:else if step === 3}
+        {#each tapPanels as panel, pi}
+          {@const panelX = phone ? 10 : (pi === 0 ? 20 : 370)}
+          {@const panelY = phone ? (pi === 0 ? 76 : 280) : 78}
+          {@const panelW = phone ? 280 : 330}
+          {@const panelH = phone ? 190 : 210}
+          <g transform={`translate(${panelX} ${panelY})`}>
+            <rect width={panelW} height={panelH} rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="16" y={phone ? 22 : 24} class="label">{panel.label}</text>
+
+            {#if phase >= 1}
+            <g in:fade={{ duration: 250 }}>
+            <rect x="16" y={phone ? 30 : 32} width={panelW - 32} height={phone ? 36 : 40} rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panelW / 2} y={phone ? 46 : 50} text-anchor="middle" class="label">{t('MAC CREATES THE TAP', '系统建好监听')}</text>
+            <text x={panelW / 2} y={phone ? 60 : 66} text-anchor="middle" class="detail">{t('a tap object exists', '监听对象出现了')}</text>
+            </g>
+            {/if}
+
+            {#if phase >= 2}
+            <g in:fade={{ duration: 250 }}>
+            <rect x="16" y={phone ? 70 : 80} width={panelW - 32} height={phone ? 56 : 58} rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panelW / 2} y={phone ? 88 : 98} text-anchor="middle" class="label">{t('READ BACK THE GRANTED EVENTS', '读回系统放行的事件')}</text>
+            <text x={panelW / 2} y={phone ? 104 : 114} text-anchor="middle" class="mono">{t('asked: keys + clicks + modifiers', '申请：按键 + 点击 + 修饰键')}</text>
+            <text x={panelW / 2} y={phone ? 122 : 130} text-anchor="middle" class={panel.allowed ? 'message' : 'blocked'}>{panel.mask}</text>
+            </g>
+            {/if}
+
+            {#if phase >= 3}
+            <g in:fade={{ duration: 250 }}>
+            <rect x="16" y={phone ? 130 : 146} width={panelW - 32} height={phone ? 54 : 60} rx="9" fill="var(--bg)" stroke={panel.allowed ? 'var(--accent)' : 'var(--eos)'} />
+            <text x={panelW / 2} y={phone ? 146 : 166} text-anchor="middle" class={panel.allowed ? 'message' : 'blocked'}>{panel.verdict}</text>
+            <text x={panelW / 2} y={phone ? 162 : 182} text-anchor="middle" class="detail">{panel.why}</text>
+            <text x={panelW / 2} y={phone ? 177 : 198} text-anchor="middle" class="detail">{panel.messages}</text>
+            </g>
+            {/if}
+          </g>
+        {/each}
+        <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Both panels have Accessibility on.', '两幅图的辅助功能都开着。')}</text>
+        <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('Reading the tap list needs no permission.', '读取监听列表不需要权限。')}</text>
+      {:else if step === 4}
         {#each permissionPanels as panel, pi}
           {@const base = pi === 0 ? 1 : 4}
           {@const panelW = phone ? 280 : 330}
@@ -307,6 +459,29 @@
         {/each}
         <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t('Both send the same request after the hotkey.', '按键后，两边发出同一个请求。')}</text>
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('Permission unblocks sound; the mic must also work.', '权限只取消阻拦；麦克风还要能收音。')}</text>
+      {:else}
+        {#each gateRows as gate, gi}
+          {@const gy = phone ? [76, 194, 312][gi] : [94, 160, 226][gi]}
+          {@const gw = phone ? 280 : 660}
+          {@const gh = phone ? 112 : 58}
+          <g transform={`translate(${phone ? 10 : 20} ${gy})`}>
+            {#if phase >= gi + 1}
+              <g in:fade={{ duration: 250 }}>
+                <rect width={gw} height={gh} rx="10" fill="var(--bg)" stroke={phase === gi + 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === gi + 1 ? 2 : 1} />
+                <text x="12" y={phone ? 22 : 24} class="label">{gate.name}</text>
+                <text x={phone ? 12 : 200} y={phone ? 42 : 36} class="mono">{gate.method}</text>
+                <text x={phone ? 12 : 340} y={phone ? 64 : 24} class="detail">{gate.what}</text>
+                <text x={phone ? 12 : 340} y={phone ? 84 : 42} class="detail">{gate.use}</text>
+                {#if !phone}<text x="12" y="54" class="phasedetail">{t('a Mac setting', '一项 Mac 设置')}</text>{/if}
+              </g>
+            {/if}
+          </g>
+        {/each}
+        {#if phase >= 3}
+          <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 446 : 300} text-anchor="middle" class="detail">{t(`status reads ${VOXT_STATUS_PERMISSION_COUNT} permissions; System Audio has no read.`, `状态调用读 ${VOXT_STATUS_PERMISSION_COUNT} 项权限；系统声音只能申请。`)}</text>
+        {/if}
+        <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t(`These add ${VOXT_EXTRA_PERMISSION_COUNT} doors to keys and microphone.`, `在按键和麦克风之外，再加 ${VOXT_EXTRA_PERMISSION_COUNT} 扇门。`)}</text>
+        <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('The helper never asks on its own; the app asks.', 'helper 不会自己申请，是 app 去申请。')}</text>
       {/if}
     </svg>
   </div>
@@ -328,10 +503,14 @@
   .meaning { font-size: 10px; fill: var(--fg); }
   .action { font-size: 14px; font-weight: 700; fill: var(--fg); }
   .action.idle { font-weight: 600; fill: var(--muted); }
+  .phase { font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .phasedetail { font-size: 10px; fill: var(--fg); }
+  .cell { font-size: 14px; font-weight: 700; fill: var(--fg); }
+  .cellwhy { font-size: 10px; fill: var(--fg); }
   @media (max-width: 600px) {
     .title { font-size: 14px; }
-    .subtitle, .label, .detail, .mono, .meaning, .footnote { font-size: 12px; }
+    .subtitle, .label, .detail, .mono, .meaning, .footnote, .phasedetail, .cellwhy { font-size: 12px; }
     .compare-key { font-size: 15px; }
-    .action { font-size: 13px; }
+    .action, .cell, .phase { font-size: 13px; }
   }
 </style>

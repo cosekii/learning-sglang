@@ -1,0 +1,558 @@
+{
+  "failures": [],
+  "rows": [
+    {
+      "name": "en-desktop-direct-s1",
+      "phases": 8,
+      "changed": 14,
+      "minFont": 14.064
+    },
+    {
+      "name": "en-desktop-previous-s1",
+      "phases": 8,
+      "changed": 14,
+      "minFont": 14.064
+    },
+    {
+      "name": "zh-desktop-direct-s1",
+      "phases": 8,
+      "changed": 14,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-desktop-previous-s1",
+      "phases": 8,
+      "changed": 14,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-390-direct-s1",
+      "phases": 8,
+      "changed": 13,
+      "minFont": 14.112
+    },
+    {
+      "name": "zh-390-previous-s1",
+      "phases": 8,
+      "changed": 13,
+      "minFont": 14.112
+    },
+    {
+      "name": "en-desktop-direct-s2",
+      "phases": 5,
+      "changed": 12,
+      "minFont": 14.064
+    },
+    {
+      "name": "en-desktop-previous-s2",
+      "phases": 5,
+      "changed": 12,
+      "minFont": 14.064
+    },
+    {
+      "name": "zh-desktop-direct-s2",
+      "phases": 5,
+      "changed": 12,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-desktop-previous-s2",
+      "phases": 5,
+      "changed": 12,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-390-direct-s2",
+      "phases": 5,
+      "changed": 12,
+      "minFont": 14.112
+    },
+    {
+      "name": "zh-390-previous-s2",
+      "phases": 5,
+      "changed": 12,
+      "minFont": 14.112
+    },
+    {
+      "name": "en-desktop-direct-s3",
+      "phases": 11,
+      "changed": 12,
+      "minFont": 14.767
+    },
+    {
+      "name": "en-desktop-previous-s3",
+      "phases": 11,
+      "changed": 12,
+      "minFont": 14.767
+    },
+    {
+      "name": "zh-desktop-direct-s3",
+      "phases": 11,
+      "changed": 12,
+      "minFont": 15.546
+    },
+    {
+      "name": "zh-desktop-previous-s3",
+      "phases": 11,
+      "changed": 12,
+      "minFont": 15.546
+    },
+    {
+      "name": "zh-390-direct-s3",
+      "phases": 11,
+      "changed": 12,
+      "minFont": 14.112
+    },
+    {
+      "name": "zh-390-previous-s3",
+      "phases": 11,
+      "changed": 12,
+      "minFont": 14.112
+    },
+    {
+      "name": "en-desktop-direct-s4",
+      "phases": 4,
+      "changed": 10,
+      "minFont": 14.064
+    },
+    {
+      "name": "en-desktop-previous-s4",
+      "phases": 4,
+      "changed": 10,
+      "minFont": 14.064
+    },
+    {
+      "name": "zh-desktop-direct-s4",
+      "phases": 4,
+      "changed": 10,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-desktop-previous-s4",
+      "phases": 4,
+      "changed": 10,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-390-direct-s4",
+      "phases": 4,
+      "changed": 10,
+      "minFont": 14.112
+    },
+    {
+      "name": "zh-390-previous-s4",
+      "phases": 4,
+      "changed": 10,
+      "minFont": 14.112
+    },
+    {
+      "name": "en-desktop-direct-s5",
+      "phases": 7,
+      "changed": 7,
+      "minFont": 14.064
+    },
+    {
+      "name": "en-desktop-previous-s5",
+      "phases": 7,
+      "changed": 7,
+      "minFont": 14.064
+    },
+    {
+      "name": "zh-desktop-direct-s5",
+      "phases": 7,
+      "changed": 7,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-desktop-previous-s5",
+      "phases": 7,
+      "changed": 7,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-390-direct-s5",
+      "phases": 7,
+      "changed": 7,
+      "minFont": 14.112
+    },
+    {
+      "name": "zh-390-previous-s5",
+      "phases": 7,
+      "changed": 7,
+      "minFont": 14.112
+    },
+    {
+      "name": "en-desktop-direct-s6",
+      "phases": 4,
+      "changed": 9,
+      "minFont": 14.064
+    },
+    {
+      "name": "en-desktop-previous-s6",
+      "phases": 4,
+      "changed": 9,
+      "minFont": 14.064
+    },
+    {
+      "name": "zh-desktop-direct-s6",
+      "phases": 4,
+      "changed": 9,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-desktop-previous-s6",
+      "phases": 4,
+      "changed": 9,
+      "minFont": 14.806
+    },
+    {
+      "name": "zh-390-direct-s6",
+      "phases": 4,
+      "changed": 9,
+      "minFont": 14.112
+    },
+    {
+      "name": "zh-390-previous-s6",
+      "phases": 4,
+      "changed": 9,
+      "minFont": 14.112
+    }
+  ],
+  "expect": {
+    "1": {
+      "1": {
+        "must": [
+          [
+            "SWIFT HELPER"
+          ]
+        ]
+      },
+      "2": {
+        "must": [
+          [
+            "ONE JSON MESSAGE",
+            "一条 JSON 消息"
+          ]
+        ],
+        "not": [
+          "method=hotkey.event"
+        ]
+      },
+      "3": {
+        "must": [
+          [
+            "method=hotkey.event"
+          ]
+        ],
+        "not": [
+          "binding=transcribe/0"
+        ]
+      },
+      "4": {
+        "must": [
+          [
+            "binding=transcribe/0"
+          ]
+        ],
+        "not": [
+          "phase=trigger"
+        ]
+      },
+      "5": {
+        "must": [
+          [
+            "phase=trigger"
+          ]
+        ],
+        "not": [
+          "Transcribe = dictation",
+          "Transcribe = 听写"
+        ]
+      },
+      "6": {
+        "must": [
+          [
+            "GO APP"
+          ]
+        ],
+        "not": [
+          "Transcribe = dictation",
+          "Transcribe = 听写"
+        ]
+      },
+      "7": {
+        "must": [
+          [
+            "START",
+            "开始"
+          ],
+          [
+            "Transcribe = dictation",
+            "Transcribe = 听写"
+          ]
+        ]
+      }
+    },
+    "2": {
+      "1": {
+        "must": [
+          [
+            "IDLE",
+            "空闲"
+          ],
+          [
+            "START",
+            "开始"
+          ],
+          [
+            "none",
+            "没有"
+          ]
+        ],
+        "not": [
+          "RECORDING",
+          "录音中"
+        ]
+      },
+      "2": {
+        "must": [
+          [
+            "RECORDING",
+            "录音中"
+          ],
+          [
+            "STOP",
+            "停止"
+          ]
+        ],
+        "not": [
+          "BUSY",
+          "忙"
+        ]
+      },
+      "3": {
+        "must": [
+          [
+            "BUSY",
+            "忙"
+          ],
+          [
+            "waits",
+            "等"
+          ]
+        ],
+        "not": [
+          "COMPOSING",
+          "答案还在到"
+        ]
+      },
+      "4": {
+        "must": [
+          [
+            "COMPOSING",
+            "答案还在到"
+          ],
+          [
+            "answer still arriving",
+            "回答还没写完"
+          ]
+        ]
+      }
+    },
+    "3": {
+      "1": {
+        "must": [
+          [
+            "ACCESSIBILITY: OFF",
+            "未开启 Accessibility"
+          ],
+          [
+            "YOU TAP",
+            "你按一下"
+          ]
+        ]
+      },
+      "4": {
+        "must": [
+          [
+            "no key",
+            "看不见"
+          ]
+        ]
+      },
+      "5": {
+        "must": [
+          [
+            "0 key messages",
+            "0 条按键消息"
+          ],
+          [
+            "Go app: idle",
+            "Go app：仍空闲"
+          ]
+        ]
+      },
+      "6": {
+        "must": [
+          [
+            "ACCESSIBILITY: ON",
+            "已开启 Accessibility"
+          ]
+        ]
+      },
+      "9": {
+        "must": [
+          [
+            "key seen",
+            "看见按键"
+          ]
+        ]
+      },
+      "10": {
+        "must": [
+          [
+            "1 key message",
+            "1 条按键消息"
+          ],
+          [
+            "Go app: START",
+            "Go app：开始"
+          ]
+        ]
+      }
+    },
+    "4": {
+      "1": {
+        "must": [
+          [
+            "MAC CREATES THE TAP",
+            "系统建好监听"
+          ]
+        ],
+        "not": [
+          "READ BACK THE GRANTED EVENTS",
+          "读回系统放行的事件"
+        ]
+      },
+      "2": {
+        "must": [
+          [
+            "READ BACK THE GRANTED EVENTS",
+            "读回系统放行的事件"
+          ],
+          [
+            "granted: modifiers only",
+            "只放行修饰键"
+          ],
+          [
+            "granted: everything asked",
+            "申请的事件全部放行"
+          ]
+        ],
+        "not": [
+          "throw the tap away",
+          "丢掉监听"
+        ]
+      },
+      "3": {
+        "must": [
+          [
+            "NOT INSTALLED",
+            "未装好"
+          ],
+          [
+            "INSTALLED",
+            "装好了"
+          ],
+          [
+            "0 key messages",
+            "0 条按键消息"
+          ],
+          [
+            "1 key message",
+            "1 条按键消息"
+          ]
+        ]
+      }
+    },
+    "5": {
+      "1": {
+        "must": [
+          [
+            "capture.start"
+          ]
+        ]
+      },
+      "3": {
+        "must": [
+          [
+            "sound is blocked",
+            "声音被挡住"
+          ],
+          [
+            "permission_denied"
+          ]
+        ]
+      },
+      "6": {
+        "must": [
+          [
+            "recording starts",
+            "录音开始"
+          ],
+          [
+            "sound → helper → Go app",
+            "声音 → helper → Go app"
+          ]
+        ]
+      }
+    },
+    "6": {
+      "1": {
+        "must": [
+          [
+            "SPEECH RECOGNITION",
+            "语音识别"
+          ],
+          [
+            "speech.recognize"
+          ]
+        ],
+        "not": [
+          "SCREEN RECORDING",
+          "屏幕录制"
+        ]
+      },
+      "2": {
+        "must": [
+          [
+            "SCREEN RECORDING",
+            "屏幕录制"
+          ],
+          [
+            "screen.window"
+          ]
+        ],
+        "not": [
+          "SYSTEM AUDIO",
+          "系统声音"
+        ]
+      },
+      "3": {
+        "must": [
+          [
+            "SYSTEM AUDIO",
+            "系统声音"
+          ],
+          [
+            "capture.system"
+          ],
+          [
+            "status reads 4 permissions",
+            "状态调用读 4 项权限"
+          ]
+        ]
+      }
+    }
+  }
+}

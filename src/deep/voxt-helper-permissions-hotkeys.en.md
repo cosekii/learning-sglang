@@ -39,7 +39,7 @@ This step assumes the required permission already works and draws only the succe
 
 ### Next
 
-The helper needs macOS permission before it can see global keys. The next step separates that permission check from the key route.
+The tap started dictation because no session was running. The next step keeps the same key but changes the session's state, and the route changes with it.
 
 ### Source
 
@@ -53,7 +53,70 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Transcribe starts in `Recording`: <code>Voxt/internal/session/<wbr>run.go:192-202</code>; `capture.start` goes to the helper: <code>Voxt/internal/session/<wbr>helperio.go:20-35</code>.
 - A public fixture of the same event type: <code>Voxt/helper/Fixtures/<wbr>hotkey.jsonl:3</code>.
 
-## Step 2 · Accessibility decides whether the key route can start
+## Step 2 · One key, four session states
+
+> **In one line:** The Go app reads where the session is before it acts, so the same dictation key starts a session when idle, stops the recording while recording, waits while busy, and starts another session while an answer is still streaming.
+
+### On the stage
+
+- Four rows are the four states the router knows: `IDLE`, `RECORDING`, `BUSY` and `COMPOSING`. The table fills one row per phase, and the row that just arrived has the blue border. Two columns are the two keys: a dictation key and the cancel key.
+- `IDLE`: no session, or one that already ended. A dictation key opens a session (`START`). The cancel key does nothing here; those keys go to the app in front.
+- `RECORDING`: the microphone is on. Any dictation binding stops it (`STOP`) and the session goes on to recognition. The cancel key drops the whole session.
+- `BUSY`: the app is recognising or delivering. A dictation key waits; only the cancel key acts.
+- `COMPOSING`: an answer card is still streaming. A dictation key opens a new session, and the old answer finishes in the background. The cancel key drops the streaming session.
+- Start, stop and cancel are the three actions in this table. Each cell also says what the action does in plain words.
+
+### The mapping
+
+$$
+A=\mathrm{Route}(E,P,H,S,F)
+$$
+
+| Symbol | What it is | Where it comes from |
+|---|---|---|
+| $E$ | The key event: a binding and a phase (`trigger`, `down` or `up`) | `hotkey.event` from the helper |
+| $P$ | The session phase: `Idle`, `Recording`, `Busy` or `Composing` | The Go session |
+| $H$ | The binding whose long press started this session (`""`: none) | The session |
+| $S$ | The feature that started this session with Strict shortcuts on (`""`: off) | Settings |
+| $F$ | Whether Return finishing is live for this recording | The recording plan |
+| $A$ | `start`, `stop`, `cancel` or nothing | Route's `Decision.Action` |
+
+### The numbers on the stage
+
+Four session states and two keys make eight cells in the table.
+
+| $P$: session state | Dictation key tap | Cancel key tap |
+|---|---|---|
+| `IDLE` | `start` | nothing; keys pass through |
+| `RECORDING` | `stop` | `cancel` |
+| `BUSY` | nothing yet | `cancel` |
+| `COMPOSING` | `start` | `cancel` |
+
+The counts describe this constructed table, not how often each state occurs. The same tap is one event; only the session state changes the answer.
+
+### The source checks and omissions
+
+`Route` checks the special keys before the table. Return finishing is bound to a finish id and only stops a `Recording` when the plan has Return finishing live. The cancel key cancels whenever the phase is not `Idle`. `Paste last` pastes in `Idle`, and while recording it only stops when its own chord is Return and Return finishing is live; otherwise it waits. A session slot's key starts or switches that slot in `Idle` or `Composing`. A note key starts a note.
+
+The table also hides parts of the common stop. A tap, a double tap and a long press can all start under `Idle` and `Composing`; a long press starts on `down` and stops on its own `up`. While `Recording`, Strict shortcuts narrow the stop to the key that started the session. Those rules change which binding fires, not how the four rows read, so the stage keeps the two common keys.
+
+Without `active` (nothing recording or showing), the helper does not judge the cancel binding at all, so the cancel key reaches the app in front. That is the `idle` cell's "keys pass through".
+
+### Next
+
+The table can only act on keys the helper receives. Before any key arrives here, the Mac must let the helper see keys typed in other apps. The next step is that gate.
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository.
+
+- The four routing phases and the actions: <code>Voxt/internal/hotkey/<wbr>route.go:5-35</code>.
+- The routing rules in words: <code>Voxt/internal/hotkey/<wbr>route.go:58-77</code>; the table itself: <code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>.
+- Event phases `trigger`, `down` and `up`: <code>Voxt/internal/helper/<wbr>proto/hotkey.go:44-50</code>.
+- Table tests: <code>Voxt/internal/hotkey/<wbr>hotkey_test.go:426,<wbr>476,<wbr>500,<wbr>606</code>.
+- The cancel binding is not judged without `active`: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>.
+
+## Step 3 · Accessibility decides whether the key route can start
 
 > **In one line:** Accessibility is a Mac setting. Without it, the helper cannot receive global keys. With permission and successful key reception, the same Right Option tap follows Step 1's route as one message.
 
@@ -99,7 +162,7 @@ Only Accessibility changes here, and the right panel assumes every other conditi
 
 ### Next
 
-The hotkey message can now reach the Go app. The next step examines microphone permission: whether sound may enter is a separate setting from seeing keys.
+Accessibility alone does not prove the listener works: macOS can create the tap and still strip ordinary keys. The next step reads back the events the system actually granted.
 
 ### Source
 
@@ -111,7 +174,63 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - Recognition and `hotkey.event` delivery: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:240-250,<wbr>269-274</code>.
 - `trigger` while idle returns `Start`: <code>Voxt/internal/hotkey/<wbr>route.go:114-121</code>.
 
-## Step 3 · Microphone permission decides whether sound can enter
+## Step 4 · A created tap is not a working tap
+
+> **In one line:** macOS can hand the helper a tap object and still drop the ordinary keys, so the helper reads back the events it actually got and counts the tap as installed only when every asked event is there.
+
+### On the stage
+
+- Two panels show the same created tap. Accessibility is on in both; only Input Monitoring differs. The first row in each panel says the system created a tap object, which by itself proves nothing.
+- The second row is the check: `asked: keys + clicks + modifiers` is the event mask the helper requested. The left panel reads back `granted: modifiers only`: modifier flags still arrive, ordinary keys never do. The right panel reads back `granted: everything asked`.
+- The left verdict is `NOT INSTALLED`: the helper throws the tap away and retries every 2 s, and **0** key messages reach the Go app.
+- The right verdict is `INSTALLED`: every asked event arrives, and **1** key message reaches the Go app (the same start route as Step 1).
+- Red marks the refused check; blue marks a check that kept every asked event. Both panels describe the same helper; the Mac setting is the only difference.
+
+### The mapping
+
+$$
+\begin{gathered}
+\#\mathrm{candidates}=1\\
+\mathrm{granted}\ \&\ \mathrm{asked}=\mathrm{asked}
+\end{gathered}
+$$
+
+| Symbol | What it is | Where it comes from |
+|---|---|---|
+| $asked$ | The events the helper asks for: keys, clicks, modifier changes | The requested mask |
+| $granted$ | The events the new tap actually kept | Read back from the system |
+| $candidates$ | New taps of this process at this tap location | The tap list before and after |
+| $\mathrm{installed}$ | The tap counts, so no retry runs | `hotkey.status` |
+
+### The numbers on the stage
+
+Two panels compare the same tap. The left panel reports **0** key messages; the right panel reports **1**. A failed check retries every **2 s**.
+
+### The source checks and omissions
+
+`CGEvent.tapCreate` can return a nonnull tap while macOS strips the keyboard events the app may not see; this is Voxt issue #2996. A created tap is therefore not proof of a working one.
+
+Before creating its tap, the helper reads the system's tap list with `CGGetEventTapList`. Reading the list needs no permission and installs no monitor. It remembers the existing tap ids, creates the tap disabled, then reads the list again and accepts the tap only when exactly one new tap of this process sits at `.cgSessionEventTap`, uses `.defaultTap`, and kept every requested event (`eventsOfInterest & mask == mask`). Another process's tap, another location, a listen-only tap, a tap that was already there, missing metadata or more than one candidate all fail the check.
+
+A failed check invalidates the port, records an error that names Input Monitoring, and retries every 2 s. A verified tap is enabled after the check. The status field `installed` is simply whether a verified tap exists.
+
+The check does not read an Input Monitoring permission; it trusts the granted event mask. Input Monitoring is the authorization whose absence produces the stripped tap. Accessibility is still needed to create the tap at all, which is Step 3's gate.
+
+### Next
+
+The helper can now see keys. Sound is a separate gate: Step 5 sends `capture.start` and compares Microphone permission off and on.
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository.
+
+- A created tap may lack its keyboard events; the check reads the granted mask and refuses a partial tap: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:3-19,<wbr>113-152</code>.
+- The requested event mask: <code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyTapEvents.swift:9-12</code>.
+- The tap list read, candidate filter and mask comparison: <code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>EventTapValidation.swift:12-41</code>.
+- The tap is enabled only after the check: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:86-94</code>; the 2 s retry: lines 155-169.
+- The same rule in the protocol notes: <code>Voxt/docs/<wbr>helper-protocol.md:115</code>.
+
+## Step 5 · Microphone permission decides whether sound can enter
 
 > **In one line:** Both panels send the same `capture.start` after the hotkey. If Microphone permission is denied, the helper returns an error. With permission and a working input, sound returns to the Go app.
 
@@ -156,7 +275,7 @@ After permission succeeds, the helper must still start an input. An unavailable 
 
 ### Next
 
-The hotkey and sound routes have separate permission gates. The next chapter divides continuous sound into data chunks that programs can carry.
+Keys and sound are two of the gates. Mac has three more permissions for reading speech, one window picture and the Mac's own sound. The next step maps them.
 
 ### Source
 
@@ -167,3 +286,63 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 - The request method, permission error and wait when permission is undetermined: <code>Voxt/docs/<wbr>helper-protocol.md:32-37,<wbr>63,<wbr>107</code>.
 - A failed start sends no `capture.started`: <code>Voxt/internal/helper/<wbr>proto/capture.go:20-25</code>; first audio and subsequent `capture.pcm`: lines 56-72 and 82-90.
 - The Go session classifies this permission error as `ProblemMicrophone`: <code>Voxt/internal/session/<wbr>session.go:464-483</code>.
+
+## Step 6 · Three more permission doors
+
+> **In one line:** Besides seeing keys and hearing the microphone, the helper has three more permission gates: reading your speech on this Mac, taking one picture of the app window, and recording the sound the Mac plays.
+
+### On the stage
+
+- Three cards arrive one at a time; the newest card has the blue border. Each card names one permission, the helper method that asks for it, and what it opens.
+- `SPEECH RECOGNITION` with `speech.recognize`: macOS's own speech recognition, with the audio kept on this Mac. Both System dictation and Retry use it.
+- `SCREEN RECORDING` with `screen.window`: one picture of the app's front window. The app asks at a session's start only when "Send the window to the language model" is on.
+- `SYSTEM AUDIO` with `capture.system`: a Core Audio tap on the default output, the sound the Mac plays. Meetings and live captions use it; the user still hears the sound, and the helper gets a private copy.
+- The closing line says `status reads 4 permissions; System Audio has no read.` The status call covers microphone, accessibility, speech recognition and screen recording; system audio can only be requested, not read.
+
+### The mapping
+
+$$
+P_{\mathrm{read}}=P_{\mathrm{request}}\setminus\{\mathrm{systemAudio}\},\qquad |P_{\mathrm{read}}|=4
+$$
+
+| Symbol | What it is | Where it comes from |
+|---|---|---|
+| $P_{\mathrm{read}}$ | The four permissions the status call reports | `Permissions.status` |
+| $P_{\mathrm{request}}$ | The five names the app can request | `Permissions.request` |
+| $\mathrm{speech}$ | Speech Recognition, read on this Mac | The speech framework |
+| $\mathrm{screen}$ | Screen Recording, one window picture | The screen preflight check |
+
+### The numbers on the stage
+
+Three permissions appear on the stage, and the status call reads four: those three minus System Audio, plus the microphone and Accessibility from earlier steps.
+
+| Permission | Asked by | What it opens |
+|---|---|---|
+| Speech Recognition | `speech.recognize` | reading your recording on this Mac |
+| Screen Recording | `screen.window` | one picture of the app window |
+| System Audio | `capture.system` | the sound the Mac itself plays |
+
+### The source checks and omissions
+
+`Permissions.status()` returns the microphone, Accessibility, Speech Recognition and Screen Recording. Speech Recognition uses the same four state names as the microphone; Screen Recording is absent while it is not allowed. There is no read call for System Audio, so the status answer never includes it.
+
+`Permissions.request()` asks each one differently. The microphone waits for the user's answer when macOS has not asked. Accessibility opens the system prompt and adds Voxt to the list. Speech Recognition waits for its prompt. Screen Recording calls `CGRequestScreenCaptureAccess`, asks once, adds Voxt to the list and answers at once. System Audio starts a short tap on the default output, reads nothing, stops the tap and answers; macOS lists Voxt under System Audio Recording after that first tap. With no default output the request is `device_unavailable`.
+
+The helper never asks on its own. The app calls `permissions.request`, either when a feature first needs one or from the Permissions page in Settings. `speech.recognize` asks for Speech Recognition when macOS has not asked and returns `permission_denied` when it is not allowed; it also fails `unsupported` when no on-device model exists for the language. `screen.window` returns `permission_denied` without Screen Recording. `capture.system` makes macOS ask on its first tap.
+
+This step leaves out what happens after each door opens. Screen Recording's picture details belong to Chapter 11, the recognizer's language choice and restarts to Chapter 4, and the meeting capture modes to Chapter 12. They change the contents, not which gate opens.
+
+### Next
+
+Every permission in this chapter opens a door into the helper. What comes through the sound door is a continuous stream, not one message. The next chapter cuts that stream into frames.
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>. Paths are relative to that repository.
+
+- The four permissions the status call reads: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Permissions.swift:40-47</code>; the result fields: <code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>WireTypes.swift:73-85</code>.
+- How each request asks: <code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Permissions.swift:49-79</code>.
+- The permission names and their request notes: <code>Voxt/internal/helper/<wbr>proto/apps.go:33-42</code>; the protocol rows: <code>Voxt/docs/<wbr>helper-protocol.md:60-61</code>.
+- System Audio records the Mac's playback and asks on its first tap: <code>Voxt/docs/<wbr>helper-protocol.md:111</code>; the request starts a short tap and reads nothing: same lines.
+- Screen Recording and `screen.window`: <code>Voxt/docs/<wbr>helper-protocol.md:121</code>.
+- Speech Recognition and `speech.recognize`: <code>Voxt/docs/<wbr>helper-protocol.md:135</code>.

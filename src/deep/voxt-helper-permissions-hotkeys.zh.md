@@ -39,7 +39,7 @@ helper 每写一行 stdout，就发送一个 JSON 消息。`hotkey.event` 是通
 
 ### 接下来
 
-helper 要能看见全局按键，需要 macOS 允许。下一步把权限检查和按键路线分开画。
+这一步能开始听写，是因为当时没有 session 在跑。下一步保持同一个键，只改变 session 的状态，看路线怎么跟着变。
 
 ### 源码出处
 
@@ -53,7 +53,70 @@ helper 要能看见全局按键，需要 macOS 允许。下一步把权限检查
 - Transcribe 初始状态为 `Recording`：<code>Voxt/internal/session/<wbr>run.go:192-202</code>；向 helper 发 `capture.start`：<code>Voxt/internal/session/<wbr>helperio.go:20-35</code>。
 - 同类型公开 fixture：<code>Voxt/helper/Fixtures/<wbr>hotkey.jsonl:3</code>。
 
-## 第 2 步 · Accessibility 决定按键路线能否开始
+## 第 2 步 · 一个键，四种 session 状态
+
+> **一句话：** Go app 先看 session 处在什么状态，再决定这个键做什么：空闲时开一个 session，录音时停止，忙时先等，答案还在到达时再开一个 session。
+
+### 图上是什么
+
+- 四行是路由器认识的四种状态：`IDLE`、`RECORDING`、`BUSY`、`COMPOSING`。表格按相位一行一行填，刚出现的那一行有蓝边框。两列是两个键：听写键和取消键。
+- `IDLE`：没有 session，或者上一个已经结束。听写键开一个 session（`START`）。取消键在这里什么都不做，按键照常送给前台 app。
+- `RECORDING`：麦克风开着。任何听写绑定都让它停止（`STOP`），session 接着去识别。取消键放弃整个 session。
+- `BUSY`：app 正在识别或交付。听写键先等，只有取消键有动作。
+- `COMPOSING`：答案卡还在流出。听写键开一个新 session，旧答案在后台自己写完。取消键放弃这个还在流的 session。
+- 开始、停止、取消是这张表里的三个动作；每个格子下面用大白话写这个动作做了什么。
+
+### 对应关系
+
+$$
+A=\mathrm{Route}(E,P,H,S,F)
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $E$ | 按键事件：一个绑定和一个相位（`trigger`、`down` 或 `up`） | helper 发出的 `hotkey.event` |
+| $P$ | session 相位：`Idle`、`Recording`、`Busy` 或 `Composing` | Go session |
+| $H$ | 发起这次 session 的长按绑定（`""`：没有） | session |
+| $S$ | 开着 Strict 快捷键时，发起 session 的那个功能（`""`：关） | 设置 |
+| $F$ | 这次录音计划里的 Return 结束是否开着 | 录音计划 |
+| $A$ | `start`、`stop`、`cancel` 或什么都不做 | Route 的 `Decision.Action` |
+
+### 代入图上的数
+
+四种 session 状态和两个键组成表里的八个格子。
+
+| $P$：session 状态 | 听写键按一下 | 取消键按一下 |
+|---|---|---|
+| `IDLE` | `start` | 什么都不做；按键照常放行 |
+| `RECORDING` | `stop` | `cancel` |
+| `BUSY` | 先不动 | `cancel` |
+| `COMPOSING` | `start` | `cancel` |
+
+这些数量只是这张构造出来的表，不表示每种状态出现多频繁。同一个按键仍然只是一次事件，只有 session 状态改变答案。
+
+### 源码里的检查与省略
+
+`Route` 先处理特殊键。Return 结束绑在一个 finish id 上，只有 `Recording` 且计划里 Return 结束开着时才停止。取消键在状态不是 `Idle` 时都取消。粘贴上一条在 `Idle` 粘贴；录音中只有它自己的组合键是 Return、而且 Return 结束开着时才停止，否则等。会话槽位的键在 `Idle` 或 `Composing` 时开始或切换那个槽位。Note 键开一条笔记。
+
+表里也省略了共同停止的一部分：`Idle` 和 `Composing` 下，按一下、双击、长按都能开始；长按在 `down` 开始，在它自己的 `up` 停止。`Recording` 时打开 Strict 快捷键，只有发起 session 的那个功能的键能停。这些规则改变哪个绑定会触发，不改变四行的读法，所以舞台只留两个常见键。
+
+没有 `active`（既没在录音，也没卡片在显示）时，helper 根本不判断取消键，取消键会送给前台 app。这就是 `idle` 格里写的「按键照常放行」。
+
+### 接下来
+
+这张表只能处理 helper 收到的按键。任何一个键到这里之前，Mac 要先允许 helper 看见你在别的 app 里按的键。下一步就是这道门。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库。
+
+- 四种路由相位和动作：<code>Voxt/internal/hotkey/<wbr>route.go:5-35</code>。
+- 用文字写的路由规则：<code>Voxt/internal/hotkey/<wbr>route.go:58-77</code>；表本身：<code>Voxt/internal/hotkey/<wbr>route.go:83-135</code>。
+- 事件相位 `trigger`、`down`、`up`：<code>Voxt/internal/helper/<wbr>proto/hotkey.go:44-50</code>。
+- 表格测试：<code>Voxt/internal/hotkey/<wbr>hotkey_test.go:426,<wbr>476,<wbr>500,<wbr>606</code>。
+- 没有 `active` 时不判断取消键：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>。
+
+## 第 3 步 · Accessibility 决定按键路线能否开始
 
 > **一句话：** Accessibility 是 Mac 的一项设置；未开启时 helper 收不到全局按键，开启并成功接收后，同一个右 Option 才能沿第 1 步的路线变成一条消息。
 
@@ -99,7 +162,7 @@ helper 用 `AXIsProcessTrusted()` 读取 Accessibility 状态。macOS 把它归�
 
 ### 接下来
 
-快捷键消息已经能到达 Go app。下一步要看麦克风权限：它决定声音能否进入，与看见按键是另一项设置。
+只有辅助功能，不等于监听能用：macOS 可以建好监听，却把普通按键滤掉。下一步读回系统实际放行的事件。
 
 ### 源码出处
 
@@ -111,7 +174,63 @@ helper 用 `AXIsProcessTrusted()` 读取 Accessibility 状态。macOS 把它归�
 - 识别后发送 `hotkey.event`：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:240-250,<wbr>269-274</code>。
 - 空闲状态收到 `trigger` 后返回 `Start`：<code>Voxt/internal/hotkey/<wbr>route.go:114-121</code>。
 
-## 第 3 步 · 麦克风权限决定声音能否进入
+## 第 4 步 · 建好监听，不等于装好
+
+> **一句话：** macOS 可以把监听对象交给 helper，却仍然把普通按键滤掉；所以 helper 要读回系统实际放行的事件，只有申请的事件全在，才算装好。
+
+### 图上是什么
+
+- 两幅图比较同一个建好的监听。两边的辅助功能都开着，只改变输入监控。每幅图第一行都写系统建好了监听对象，但这本身不能证明什么。
+- 第二行是检查：`申请：按键 + 点击 + 修饰键` 是 helper 要的事件集合。左图读回「只放行修饰键」：修饰键的状态还会到，普通按键一个都不到。右图读回「申请的事件全部放行」。
+- 左图判定 `未装好`：helper 丢掉这个监听，每 2 秒重试，到达 Go app 的按键消息是 **0** 条。
+- 右图判定 `装好了`：申请的事件都到，到达 Go app 的按键消息是 **1** 条（和第 1 步同一条开始路线）。
+- 红色表示检查没通过，蓝色表示申请的事件全保住了。两幅图是同一个 helper，只差 Mac 的一项设置。
+
+### 对应关系
+
+$$
+\begin{gathered}
+\#\mathrm{candidates}=1\\
+\mathrm{granted}\ \&\ \mathrm{asked}=\mathrm{asked}
+\end{gathered}
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $asked$ | helper 要的事件：按键、点击、修饰键变化 | 申请的集合 |
+| $granted$ | 新监听实际保住的事件 | 从系统读回 |
+| $candidates$ | 本进程在这个位置新出现的监听 | 调用前后的监听列表 |
+| $\mathrm{installed}$ | 这个监听算数，不再重试 | `hotkey.status` |
+
+### 代入图上的数
+
+两幅图比较同一个监听。左边报告 **0** 条按键消息，右边报告 **1** 条；检查失败时每 **2** 秒重试。
+
+### 源码里的检查与省略
+
+`CGEvent.tapCreate` 可以返回一个非空的监听，同时 macOS 把没权限看的键盘事件滤掉；这是 Voxt 的 #2996。所以「建好了」不等于「能用」。
+
+helper 在创建自己的监听前，先用 `CGGetEventTapList` 读系统的监听列表。读列表不需要权限，也不装任何监听。它记下已有的 tap id，然后创建一个停用状态的监听，再读一次列表，只有同时满足这些条件才接受：本进程、同一个 tap point（`.cgSessionEventTap`）、`.defaultTap`、id 是新的，而且只有一个这样的候选；最后还要 `eventsOfInterest & mask == mask`，也就是申请的事件全在。别的进程的监听、别的位置、只听不拦的监听、本来就有的监听、缺字段，或者候选不止一个，都算失败。
+
+检查失败就作废这个端口，记一条写明输入监控的错误，每 2 秒重试。检查通过才把监听启用。状态里的 `installed` 就是「有没有一个通过检查的监听」。
+
+这项检查不直接读输入监控权限，它只信读回来的事件集合。输入监控是缺了就会让按键被滤掉的那项授权。创建监听仍然需要辅助功能，那是第 3 步的门。
+
+### 接下来
+
+helper 现在能看见按键了。声音是另一道门：第 5 步发出 `capture.start`，比较麦克风权限关和开。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库。
+
+- 建好的监听可能收不到按键；检查读回实际放行的事件，拒绝半残的监听：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:3-19,<wbr>113-152</code>。
+- 申请的按键集合：<code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>HotkeyTapEvents.swift:9-12</code>。
+- 读监听列表、筛选候选、比较事件集合：<code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>EventTapValidation.swift:12-41</code>。
+- 检查通过才启用监听：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Hotkey.swift:86-94</code>；每 2 秒重试：同文件 155-169。
+- 协议说明里的同一条规则：<code>Voxt/docs/<wbr>helper-protocol.md:115</code>。
+
+## 第 5 步 · 麦克风权限决定声音能否进入
 
 > **一句话：** 两边在按键后发出同一个 `capture.start`；麦克风权限拒绝时 helper 返回错误，允许且输入设备正常时声音才送回 Go app。
 
@@ -156,7 +275,7 @@ helper 用 `AVCaptureDevice.authorizationStatus(for: .audio)` 读取麦克风权
 
 ### 接下来
 
-按键和声音分别通过两道权限门。下一章把连续的声音切成能搬运的数据块。
+按键和声音只是其中两道门。Mac 还有三项权限：读语音、拍一张窗口图、录 Mac 自己的声音。下一步把它们画出来。
 
 ### 源码出处
 
@@ -167,3 +286,63 @@ helper 用 `AVCaptureDevice.authorizationStatus(for: .audio)` 读取麦克风权
 - 请求方法、权限错误和未询问时等待回答：<code>Voxt/docs/<wbr>helper-protocol.md:32-37,<wbr>63,<wbr>107</code>。
 - 启动失败不会发送 `capture.started`：<code>Voxt/internal/helper/<wbr>proto/capture.go:20-25</code>；首个音频与后续 `capture.pcm`：同文件 `56-72,82-90`。
 - Go session 把麦克风权限错误归类为 `ProblemMicrophone`：<code>Voxt/internal/session/<wbr>session.go:464-483</code>。
+
+## 第 6 步 · 另外三扇权限门
+
+> **一句话：** 除了看见按键和听见麦克风，helper 还有三扇权限门：在本机读你的语音、拍一张 app 窗口图、录 Mac 自己播放的声音。
+
+### 图上是什么
+
+- 三张卡依次出现，最新的一张有蓝边框。每张卡写一项权限、向系统申请它的 helper 方法，以及它打开什么。
+- `语音识别` 配 `speech.recognize`：macOS 自己的语音识别，声音留在这台 Mac 上。系统听写和重试都用它。
+- `屏幕录制` 配 `screen.window`：只拍 app 前台窗口的一张图。只有打开「把窗口发给语言模型」时，app 才会在一个 session 开始时申请。
+- `系统声音` 配 `capture.system`：在默认输出上装一个 Core Audio tap，录 Mac 播放的声音。会议和实时字幕用它；用户自己还听得见，helper 拿到的是一份私有副本。
+- 最后一行写「状态调用读 4 项权限；系统声音只能申请」。状态调用覆盖麦克风、辅助功能、语音识别和屏幕录制；系统声音没有读取接口。
+
+### 对应关系
+
+$$
+P_{\mathrm{read}}=P_{\mathrm{request}}\setminus\{\mathrm{systemAudio}\},\qquad |P_{\mathrm{read}}|=4
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P_{\mathrm{read}}$ | 状态调用报告的四种权限 | `Permissions.status` |
+| $P_{\mathrm{request}}$ | app 能申请的五个名字 | `Permissions.request` |
+| $\mathrm{speech}$ | 语音识别，在本机读音频 | 语音识别框架 |
+| $\mathrm{screen}$ | 屏幕录制，一张窗口图 | 屏幕预检 |
+
+### 代入图上的数
+
+舞台出现三项权限，状态调用读四项：这三项去掉系统声音，加上前面两步的麦克风和辅助功能。
+
+| 权限 | 谁申请 | 打开什么 |
+|---|---|---|
+| 语音识别 | `speech.recognize` | 在本机读你的录音 |
+| 屏幕录制 | `screen.window` | 一张 app 窗口图 |
+| 系统声音 | `capture.system` | Mac 自己播放的声音 |
+
+### 源码里的检查与省略
+
+`Permissions.status()` 返回麦克风、辅助功能、语音识别和屏幕录制。语音识别用和麦克风一样的四种状态名；屏幕录制没获准时字段不出现。系统声音没有读取接口，所以状态答案里从来没有它。
+
+`Permissions.request()` 每一项问法不同。麦克风在 macOS 还没问过时等用户回答。辅助功能打开系统提示，并把 Voxt 加进列表。语音识别也等自己的提示。屏幕录制调用 `CGRequestScreenCaptureAccess`，只问一次，把 Voxt 加进列表，马上回答。系统声音会在默认输出上起一个短 tap，什么都不读，然后停掉并回答；macOS 就是在这第一次 tap 之后把 Voxt 列进「系统声音录制」。没有默认输出时，这个请求是 `device_unavailable`。
+
+helper 从不自己申请。app 调用 `permissions.request`，要么是某项功能第一次需要它，要么是你在设置的「权限」页按了按钮。`speech.recognize` 在 macOS 还没问过时申请语音识别，没允许就返回 `permission_denied`；这个语言没有本机模型时返回 `unsupported`。`screen.window` 没有屏幕录制就返回 `permission_denied`。`capture.system` 第一次 tap 时由 macOS 发问。
+
+这一步不讲每扇门打开之后的内容。屏幕录制的图片细节在第 11 章，识别器怎么选语言、怎么重启在第 4 章，会议的采集模式在第 12 章。它们改变门后面的内容，不改变哪扇门打开。
+
+### 接下来
+
+这一章每项权限都在 helper 上开一扇门。声音那扇门后面是一条连续的数据流，不是一条消息。下一章把这条流切成帧。
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7cbc84</code>，路径均相对该仓库。
+
+- 状态调用读的四项权限：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Permissions.swift:40-47</code>；结果字段：<code>Voxt/helper/Sources/<wbr>VoxtNewHelperKit/<wbr>WireTypes.swift:73-85</code>。
+- 每一项怎么申请：<code>Voxt/helper/Sources/<wbr>VoxtNewHelper/<wbr>Permissions.swift:49-79</code>。
+- 权限名字和申请说明：<code>Voxt/internal/helper/<wbr>proto/apps.go:33-42</code>；协议里的两行：<code>Voxt/docs/<wbr>helper-protocol.md:60-61</code>。
+- 系统声音录 Mac 的播放，并在第一次 tap 时发问：<code>Voxt/docs/<wbr>helper-protocol.md:111</code>；请求起一个短 tap、什么都不读：同处。
+- 屏幕录制和 `screen.window`：<code>Voxt/docs/<wbr>helper-protocol.md:121</code>。
+- 语音识别和 `speech.recognize`：<code>Voxt/docs/<wbr>helper-protocol.md:135</code>。
