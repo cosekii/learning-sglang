@@ -208,7 +208,7 @@ The picture has no timing or performance numbers. Both texts are constructed exa
 
 ### Next
 
-Step 2's helper receives key events. How does the cancel key reach the helper, and where do permission checks happen?
+Name the state the session is in at each stop, and the three ways it can end.
 
 ### Source
 
@@ -219,3 +219,106 @@ Public baseline: <code>sglang-omni@<wbr>48ee40b2563492de95ef<wbr>c952a0c7470db08
 - The post-clean-up cancellation check before delivery: <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup.go:35-77</code>.
 - Cancellation, minimum recording length and history writes: <code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:398-414,<wbr>446-460,<wbr>510-529</code>.
 - Tests cover cancellation while recording, recognizing and composing. Nothing is pasted; a long enough recording leaves a cancelled entry, while a shorter one leaves none: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session_test.go:294-344</code>.
+
+## Step 5 · The session's name at each stop
+
+> **In one line:** One dictation is one session; it carries a state name at each stop, and it ends as done, cancelled or failed.
+
+### On the stage
+
+- Six boxes appear in order: `idle`, `recording`, `recognizing`, `composing`, `delivering`, `done`.
+- Each box carries two lines: what the session is doing, and the Step 2 stop it belongs to.
+- `idle` is the state before a key press, when no session exists yet.
+- The blue highlight moves box by box; an arrow appears with the box it enters.
+- Below the chain, two red boxes appear: `cancelled` (you press cancel while the session is live) and `failed` (an error ends it).
+- The stages of the chain are the successful path. `done`, `cancelled` and `failed` are the three endings; one session reaches exactly one of them.
+
+### The chain
+
+$$
+\mathrm{idle} \rightarrow \mathrm{recording} \rightarrow \mathrm{recognizing} \rightarrow \mathrm{composing} \rightarrow \mathrm{delivering} \rightarrow \mathrm{done}
+$$
+
+| Name | What it means on this stage | Step 2 stop |
+|---|---|---|
+| `idle` | No session exists yet | Before a key |
+| `recording` | The microphone sound is coming in | Key press and helper |
+| `recognizing` | Sound is becoming words | Speech model |
+| `composing` | The recognized words are being tidied | Clean-up |
+| `delivering` | The text is being put at the cursor or on the card | You see text |
+| `done` | The result is saved | History |
+| `cancelled` | You stopped a live session | Not on the successful path |
+| `failed` | An error ended the session | Not on the successful path |
+
+### The numbers on the stage
+
+Six names on the successful path and two other endings. These are the source's own state names, not a constructed count. The stage shows no timings and no durations; the arrows only show order.
+
+### The states in the source
+
+`State` is a string type with nine constants: `idle`, `reading`, `recording`, `recognizing`, `composing`, `delivering`, `done`, `cancelled`, `failed`. `Live()` is true for `reading`, `recording`, `recognizing`, `composing` and `delivering`. `Ended()` is true for `done`, `cancelled` and `failed`.
+
+`reading` is not on the dictation path. It is the state a Translate session enters while it reads your selected text, before it records. The stage's footnote says so, and the dictation chain leaves it out.
+
+The state is part of the session's snapshot: `Snapshot.State` is set when the session starts and updated as the session moves. This step draws the names; Step 3's identity check and Step 4's cancellation check read the same snapshot.
+
+### Next
+
+What happens if you press the key again while one session is still live?
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec64220675b0a1</code>. Paths are relative to that repository.
+
+- The nine state constants: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:63-72</code>.
+- `Live()` and `Ended()`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:74-85</code>.
+- `reading` belongs to Translate: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:64-65</code>.
+- The state travels in the snapshot: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:154-160</code>.
+
+## Step 6 · One live session gates a new start
+
+> **In one line:** While a session is live, `Start` returns `ErrBusy` and starts nothing; a rewrite or translate answer that is still composing can move to the background, freeing the foreground for a new dictation.
+
+### On the stage
+
+- Left panel: A is `recording`. A second key press reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
+- Right panel: A's answer is still `composing`. `Background` moves A to the background, where it keeps writing its own card. The foreground is now free, so a key press starts a new dictation B.
+- The two panels are the same gate with two different foreground states, not two different mechanisms.
+- The stage's closing note is the remaining limit: a live background answer still refuses a new start that is not a plain Transcribe.
+
+### The gate
+
+| Foreground session | Background answer | New `Start` request | Result |
+|---|---|---|---|
+| live | any | any | `ErrBusy`, nothing starts |
+| none | live | Transcribe, not a retry | starts |
+| none | live | Rewrite, Translate, or a retry | `ErrBusy`, nothing starts |
+| none | none | any | starts |
+
+The gate is the same one that Step 1 used when it said each successful start gets a new tag: a start that returns `ErrBusy` is not a successful start and gets no session ID.
+
+### The numbers on the stage
+
+At most one foreground session and at most one background answer. `ErrBusy` is a returned error, not a wait or a queue; nothing is remembered for later. The stage has no timing numbers.
+
+### The gate in the source
+
+`Start` checks two things before it creates a run. If a current session is live, it returns `ErrBusy`. If a background answer is live and the new request is not a Transcribe, or is a retry, it also returns `ErrBusy`. Otherwise it creates the new run and makes it the current session.
+
+`Background` only succeeds for the current session, only while it is `composing`, and only when there is no background answer yet. It moves the run to the background slot and clears the current slot, so `Start` no longer sees a live foreground session. At the current source, `Background` accepts a Rewrite or Translate answer; Transcribe cannot move back, because its clean-up and delivery still own the foreground.
+
+`StopLLM`, `SkipLLM` and `Rethink` are the language-model exits inside a composing session, not new sessions. The chapter's leaves-out note lists them.
+
+### Next
+
+The key and the cancel key both arrive from another program. How do they reach the helper, and where are permissions checked?
+
+### Source
+
+Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec64220675b0a1</code>. Paths are relative to that repository.
+
+- `Start`'s two `ErrBusy` checks: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-214</code>.
+- `ErrBusy` itself: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>.
+- `Background` moves a composing answer back: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>.
+- `SkipLLM`, `StopLLM` and `Rethink`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>.
+- Background tests: a second start gets `ErrBusy`, and `StopLLM` still reaches the backgrounded answer: <code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>.

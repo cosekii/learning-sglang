@@ -5164,3 +5164,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **deep drawer**（脚本临时探针，未入库）：6 步 × {英桌面、中桌面、中文 390} 打开 drawer，`aria-expanded=true`、焦点在面板、页面与 `.deep-body` 横溢全为 0，桌面可见 SVG 字号最低 **14.064 CSS px**。首轮发现 S4／S6 的「符号表」被长 API 名撑宽，中文 390 横溢 453／579 px，桌面 489 px 也溢出；把表里的 API 全名改成短说明（精确名仍留在下方源码列表）后清零。
 - **截图**（本模型无图像输入，未写「已看图」）：`.bot/out/voxt18-shots/{en-s2,en-s4,zh-s2,zh-s4,zh-s6}.png` 与 `.bot/out/voxt18-shots-phone/{zh-390-s2,zh-390-s4}.png`（桌面用 1440×900、手机 390×844，等 9 s 到末相）。本地 `http://localhost:4321/learning-sglang/voxt/ch/helper-permissions-hotkeys/?step=2`（dev server 收尾已关）。
 - **遗留／下一步**：Voxt-18 是否关闭归协调固定复审。之后按 direction 做 **Voxt-19**（第 1 章 session 状态机）、**Voxt-20**（第 5 章 readiness／SSE／relax）、**Voxt-21**（五处 deep 图外内容标记），再 **Voxt-22** 只修第 6 章第 5 步与第 11 章第 4 步的中文手机 deep 横溢。收尾：4321 dev server 已停；`node_modules` 由指向协调 checkout 的只读符号链接换成本地 `npm install`（package／lockfile 无 diff，未进入或修改协调 checkout）。
+
+---
+
+## 2026-11-30 15:35 PST · lane d · Voxt-19 第 1 章补 session 状态机与开机门
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `881a8246`，工作树干净。固定复审已关闭 Voxt-17／18，本轮按 direction 做 **Voxt-19**，只改第 1 章 `one-dictation`、对应双语 deep、MDX leaves-out 和生成 transcript；未改其他书、其他章或第 1 本受保护英文，未编辑 `.bot/memory/`。
+- **教程改动**：保留原四步，新增 **Step 5「每站一个状态名字」** 与 **Step 6「一个 live session 挡住新的开始」**。Step 5 把第 2 步六站对到 `idle → recording → recognizing → composing → delivering → done`，并画出 `cancelled`（运行中按取消）与 `failed`（出错结束）；脚注说明 `reading` 是翻译专用、不在听写路径。Step 6 左图同一个「开机门」在 A 录音时回答 `yes → ErrBusy`、A 继续录音；右图 A 的答案仍在 composing，`Background` 移到后台，前台空出后新听写 B 开始，并注明后台答案仍挡非听写／重试的开始。MDX leaves-out 补 `SkipLLM`／`StopLLM`／`Rethink` 三个整理内出口，仍不冒充新 session。新增两步 pin `sglang-omni@7b2818129760a5cb105b2ff5f7ec64220675b0a1`。
+- **事实来源**：九状态、`Live()`／`Ended()` 与 `reading` 见 `Voxt/internal/session/session.go:63-85`；`Start` 两道 `ErrBusy` 见 `manager.go:202-214`；`ErrBusy` 见 `session.go:341-342`；`Background` 只移 composing 的改写／翻译答案见 `manager.go:251-268`；三个语言模型出口见 `manager.go:317-372`；后台测试见 `background_test.go:25-56,88-101`。deep 与 MDX 已同步；未把 merge、测试名或作者自评当性能验收。
+- **作者评分卡**（非协调 verdict）：Step 5／6 各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。R1 分别是「一个 session 每一站有个名字，最后以 done 或取消或失败结束」与「一个 session 在跑时，再按一次会被拒绝；只有整理中的答案能让位给下一次听写」。
+- **机制与几何矩阵**（本模型无图像输入，结论来自真实浏览器 DOM／相位，不写「已看图」）：Step 5／6 × {英、中} × {桌面、390 px 手机} 共 **8 个状态**，全部到达源码 final phase；页面横溢 **0**、SVG 文字左右出界 **0**、文字两两重叠 **0**。`BOOK=voxt ONLY=1 node scripts/transcript.mjs` 为 **6 steps**，无 caption／clipped／overlap／footnote／dot 报告；英中 `mobile` 360／390／430 px 均 `no layout breaks`，中文 Step 5／6 字号门通过。
+- **硬门**：`npm run build` **73 页**通过；`BOOK=voxt ONLY=1 node scripts/deep-check.mjs 1` 为 6 steps ok；`BOOK=voxt ONLY=1 node scripts/zh-check.mjs` 为 all clear；`BOOK=voxt ONLY=1 STEP=5/6 npm run readability` 均 0 problems；`git diff --check` 干净。transcript 重生成后 **913 词**、SHA-256 `120c6b66a1c6dfc77cba0c485a277febe534b138050ed54315db90a3a8a502aa`；仍低于约 2,000 词对照点，MDX leaves-out 已写明本章有意保持薄及其去向。
+- **截图与边界**：代表图为 `/tmp/ls-d19/{s5-en,s6-en,s5-zh,s6-zh,s5-en-phone,s6-en-phone,s5-zh-phone,s6-zh-phone}.png`；当前模型不能读取 PNG，布局结论只来自 DOM、相位与几何探针。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。
+- **遗留／下一步**：Voxt-19 是否关闭归协调固定复审；之后按 direction 做 **Voxt-20**（第 5 章 readiness／SSE／relax 降级）、**Voxt-21**（五处 deep 图外内容标记）、**Voxt-22**（只修第 6 章第 5 步与第 11 章第 4 步的中文手机 deep 横溢）。
+- **环境与清理**：本目录的 `node_modules` 原来是指向协调 checkout 的符号链接，沙箱禁止在它里面写（build 报 `EPERM`）；已把链接换成本地克隆副本（`cp -Rc`，gitignored，package／lockfile 无 diff），未进入或修改 `~/code/learning-sglang`。收尾停掉本轮 4321 dev server，并检查无本轮残留 headless Chrome。

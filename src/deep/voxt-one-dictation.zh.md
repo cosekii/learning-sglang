@@ -208,7 +208,7 @@ $$
 
 ### 接下来
 
-第 2 步的 helper 接收按键。取消键怎样到达 helper，权限又在哪些地方检查？
+给 session 在每一站的状态起名字，再看它能怎样结束。
 
 ### 源码出处
 
@@ -219,3 +219,106 @@ $$
 - 整理返回后的取消检查，位于交付之前：<code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup.go:35-77</code>。
 - 取消结束、最小录音长度与历史写入：<code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:398-414,<wbr>446-460,<wbr>510-529</code>。
 - 测试覆盖录音、识别和整理时取消，不粘贴文字；够长的录音留下已取消记录，过短则不留：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session_test.go:294-344</code>。
+
+## 第 5 步 · session 在每一站有一个名字
+
+> **一句话：** 一次听写就是一个 session；它在每一站有一个状态名字，最后以 done、cancelled 或 failed 结束。
+
+### 图上是什么
+
+- 六个框按顺序出现：`idle`、`recording`、`recognizing`、`composing`、`delivering`、`done`。
+- 每个框有两行：session 正在做什么，以及它对应第 2 步的哪一站。
+- `idle` 是按快捷键之前、还没有 session 的状态。
+- 蓝色高亮一格一格移动；箭头随着它进入的框一起出现。
+- 链条下方出现两个红框：`cancelled`（运行中按取消）和 `failed`（出错结束）。
+- 这六个是成功路上的状态；`done`、`cancelled`、`failed` 是三种结束，一个 session 只会走到其中一种。
+
+### 状态链
+
+$$
+\mathrm{idle} \rightarrow \mathrm{recording} \rightarrow \mathrm{recognizing} \rightarrow \mathrm{composing} \rightarrow \mathrm{delivering} \rightarrow \mathrm{done}
+$$
+
+| 名字 | 图上是什么意思 | 对应第 2 步哪一站 |
+|---|---|---|
+| `idle` | 还没有 session | 按键前 |
+| `recording` | 麦克风的声音正在进来 | 按键和 helper |
+| `recognizing` | 声音正在变成文字 | 语音模型 |
+| `composing` | 识别出的文字正在整理 | 整理 |
+| `delivering` | 文字正在放到光标处或卡片上 | 看到文字 |
+| `done` | 结果已经保存 | 历史 |
+| `cancelled` | 你在运行时停掉了它 | 不在成功路上 |
+| `failed` | 一个错误结束了它 | 不在成功路上 |
+
+### 代入图上的数
+
+成功路上有六个名字，另外两种结束。这些是源码自己的状态名，不是构造的数量。图上没有耗时或时长，箭头只表示先后。
+
+### 源码里的状态
+
+`State` 是一个字符串类型，有九个常量：`idle`、`reading`、`recording`、`recognizing`、`composing`、`delivering`、`done`、`cancelled`、`failed`。`Live()` 对 `reading`、`recording`、`recognizing`、`composing`、`delivering` 为真；`Ended()` 对 `done`、`cancelled`、`failed` 为真。
+
+`reading` 不在听写这条路上。翻译会在录音前先读你选中的文字，那时用的是 `reading`。图上的脚注写了这一点，听写状态链则没有画它。
+
+状态放在 session 的 snapshot 里：session 开始时设置 `Snapshot.State`，之后随它移动而更新。本步画的是这些名字；第 3 步的身份检查和第 4 步的取消检查读的是同一份 snapshot。
+
+### 接下来
+
+一个 session 还在运行时又按一次键，会怎样？
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec64220675b0a1</code>，路径均相对该仓库。
+
+- 九个状态常量：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:63-72</code>。
+- `Live()` 与 `Ended()`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:74-85</code>。
+- `reading` 属于翻译：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:64-65</code>。
+- 状态随 snapshot 传递：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:154-160</code>。
+
+## 第 6 步 · 一个 live session 挡住新的开始
+
+> **一句话：** 有 session 在运行时，`Start` 返回 `ErrBusy`，什么都不开始；还在整理的改写或翻译答案可以移到后台，把前台让给一次新的听写。
+
+### 图上是什么
+
+- 左图：A 正在 `recording`。第二次按键到达「开机门」，门问有没有 session 在运行；答案是「有」，所以 `Start` 返回 `ErrBusy`，新 session 不开，A 继续录音。
+- 右图：A 的答案还在 `composing`。`Background` 把 A 移到后台，它继续写自己的卡片；前台空出来，按键就能开始新的听写 B。
+- 两幅图是同一道门配两种前台状态，不是两套机制。
+- 最后的说明是剩下的限制：后台答案还在时，不是普通听写的新开始仍会被挡。
+
+### 开机门
+
+| 前台 session | 后台答案 | 新的 `Start` 请求 | 结果 |
+|---|---|---|---|
+| 运行中 | 任意 | 任意 | `ErrBusy`，什么都不开 |
+| 没有 | 运行中 | 普通听写，不是重试 | 开始 |
+| 没有 | 运行中 | 改写、翻译或重试 | `ErrBusy`，什么都不开 |
+| 没有 | 没有 | 任意 | 开始 |
+
+这道门和第 1 步那句「每次成功开始都有新标签」是同一件事：返回 `ErrBusy` 的开始不算成功开始，也就没有 session ID。
+
+### 代入图上的数
+
+最多一个前台 session，最多一个后台答案。`ErrBusy` 是直接返回的错误，不是等待或排队；不会把它记下来稍后再开。图上没有耗时数字。
+
+### 源码里的开机门
+
+`Start` 创建 run 之前检查两件事。当前 session 还在运行，就返回 `ErrBusy`。后台答案还在运行，而新请求不是听写、或者是重试，也返回 `ErrBusy`。否则它创建新的 run，并把它设为当前 session。
+
+`Background` 只对当前 session、只在 `composing`、并且还没有后台答案时成功。它把 run 移到后台位置、清空前台位置，`Start` 就看不到运行中的前台 session 了。当前源码里，`Background` 接受改写或翻译的答案；听写不能移回后台，因为它的整理和交付仍占着前台。
+
+`StopLLM`、`SkipLLM`、`Rethink` 都是整理中 session 内部的语言模型出口，不是新 session。本章的「少讲了什么」列出了它们。
+
+### 接下来
+
+按键和取消键都来自另一个程序。它们怎样到达 helper，权限又在哪些地方检查？
+
+### 源码出处
+
+公开基线：<code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec64220675b0a1</code>，路径均相对该仓库。
+
+- `Start` 的两道 `ErrBusy` 检查：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-214</code>。
+- `ErrBusy` 本身：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>。
+- `Background` 把整理中的答案移到后台：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>。
+- `SkipLLM`、`StopLLM`、`Rethink`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>。
+- 后台测试：第二次开始得到 `ErrBusy`，`StopLLM` 仍能到达后台答案：<code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>。
