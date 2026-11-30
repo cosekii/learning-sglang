@@ -40,10 +40,10 @@ Sources: `components/code2wav_scheduler.py:79-109,999-1011`; Learning SGLang Ch.
 
 ### On the stage
 
-- `B` counts requests decoded together. `T` counts frames in each request's window. The left panel has three `[B=1,T=10]` calls; the right has one `[B=3,T=10]` call.
+- `B` counts requests decoded together. `T` counts frames in each request's window. The left panel forms three `[B=1,T=10]` calls. On the right, the same shared box fills from `[B=0,T=10]` to `[B=3,T=10]` as A, B and C join one at a time.
 - These are first windows, so every request has 10 new frames and no earlier context. A, B and C are independent requests, not three pieces of one request.
 - This example matches frame count and first/later kind. Real groups also check whether each request uses saved decoder work. The next step explains that saved work. A first window does not share a group with a later window.
-- Blue boxes are model calls and their sound outputs. The shared box has three rows, one per request. Batching does not mix the rows into one output or repeat one request's sound for the others.
+- After all three rows join, the shared call runs once. Its `model calls` and `sound chunks` counters change from 0 to 1 and 3. Each row returns its own request's sound; batching does not mix the rows or copy one request's sound to another.
 - The comparison counts three model calls before and one after. It does not assign milliseconds or claim that every group has three requests.
 
 ### Formula and symbols

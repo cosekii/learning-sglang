@@ -59,7 +59,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [8, 7, 6, 6, 5, 4, 5, 5];
+  const PHASE_COUNTS = [8, 8, 6, 6, 5, 4, 5, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -105,6 +105,8 @@
   const statelessVocoder = $derived(phase < 3 ? t('waiting', '等待') : phase < 4 ? `${VOC_STATELESS_INPUT_FRAMES} ${t('in', '帧入')}` : `${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
   const statelessOutput = $derived(phase < 4 ? `0 ${t('new frames out', '帧新内容输出')}` : `${VOC_NEW_FRAMES} ${t('new frames', '帧新内容')}`);
   const statelessOutputNote = $derived(phase < 4 ? t('waiting', '等待') : `= ${OPT_VOCODER_CHUNK_MS} ms ${t('sound', '声音')}`);
+  const sharedCount = $derived(Math.max(0, Math.min(VOC_BATCH_REQUEST_COUNT, phase - 3)));
+  const sharedMember = (index: number, id: string) => phase >= 7 ? `→ ${id} ${t('sound', '声音')}` : sharedCount > index ? t('joined the group', '已加入共享组') : t('waiting', '等待');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -203,39 +205,37 @@
           {@const pw = phone ? 264 : 315}
           {@const ph = phone ? 340 : 405}
           <rect x={x} y={y} width={pw} height={ph} rx="12" fill="var(--bg)" stroke={shared ? 'var(--accent)' : 'var(--line)'} />
-          <text x={x + 15} y={y + 27} class="small strong">{shared ? t('ONE SHARED CALL', '一次共享调用') : t('THREE SEPARATE CALLS', '三次独立调用')}</text>
+          <text x={x + 15} y={y + 27} class="small strong">{shared ? t(phase >= 7 ? 'ONE SHARED CALL' : 'BUILDING A SHARED GROUP', phase >= 7 ? '一次共享调用' : '正在组成共享组') : t('THREE SEPARATE CALLS', '三次独立调用')}</text>
           <text x={x + 15} y={y + 51} class="small">{VOC_BATCH_REQUEST_COUNT} {t('first windows · 10 new frames each', '个首个窗口 · 各 10 帧新内容')}</text>
           {#if shared}
-            <g opacity={show(4)} style="transition: opacity 300ms">
-              <rect x={x + 91} y={y + 75} width={pw - 108} height="194" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={x + 107} y={y + 98} class="code">[B=3, T=10]</text>
-            </g>
+            <rect x={x + 91} y={y + 75} width={pw - 108} height="194" rx="9" fill={sharedCount ? 'var(--accent-soft)' : 'white'} stroke="var(--accent)" />
+            <text x={x + 107} y={y + 98} class="code">[B={sharedCount}, T=10]</text>
           {/if}
           {#each ['A', 'B', 'C'] as id, i}
             {@const ry = y + 77 + i * 65}
-            {@const rowAt = shared ? 4 + i : 1 + i}
-            <g opacity={show(rowAt)} style="transition: opacity 300ms">
+            {@const rowAt = 1 + i}
+            <g opacity={shared ? 1 : show(rowAt)} style="transition: opacity 300ms">
               <text x={x + 15} y={ry + 23} class="small strong">{id}</text>
-              <line x1={x + 37} y1={ry + 19} x2={x + 78} y2={ry + 19} stroke="var(--accent)" stroke-width="2" marker-end="url(#voc-arrow)" />
+              <line x1={x + 37} y1={ry + 19} x2={x + 78} y2={ry + 19} stroke={!shared || sharedCount > i ? 'var(--accent)' : 'var(--faint)'} stroke-width="2" marker-end="url(#voc-arrow)" />
               {#if !shared}
                 <rect x={x + 91} y={ry} width={pw - 108} height="42" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
                 <text x={x + 102} y={ry + 18} class="code">[B=1, T=10]</text>
                 <text x={x + 102} y={ry + 35} class="small">→ {id} {t('sound', '声音')}</text>
               {:else}
-                <text x={x + 107} y={ry + 42} class="small">→ {id} {t('sound', '声音')}</text>
+                <text x={x + 107} y={ry + 42} class="small">{sharedMember(i, id)}</text>
               {/if}
             </g>
           {/each}
-          <g opacity={show(shared ? 6 : 3)} style="transition: opacity 300ms">
-            <text x={x + 15} y={y + 302} class="result">{t('model calls', '模型调用')} = {shared ? VOC_BATCH_CALLS_AFTER : VOC_BATCH_CALLS_BEFORE}</text>
-            <text x={x + 15} y={y + 331} class="small strong">{t('sound chunks', '声音 chunks')} = {VOC_BATCH_REQUEST_COUNT}</text>
+          <g opacity={shared ? 1 : show(3)} style="transition: opacity 300ms">
+            <text x={x + 15} y={y + 302} class="result">{t('model calls', '模型调用')} = {shared ? (phase >= 7 ? VOC_BATCH_CALLS_AFTER : 0) : VOC_BATCH_CALLS_BEFORE}</text>
+            <text x={x + 15} y={y + 331} class="small strong">{t('sound chunks', '声音 chunks')} = {shared ? (phase >= 7 ? VOC_BATCH_REQUEST_COUNT : 0) : VOC_BATCH_REQUEST_COUNT}</text>
             {#if !phone}
-              <text x={x + 15} y={y + 370} class="small">{shared ? t('three rows inside one call', '一次调用里的三行') : t('one row inside each call', '每次调用里的一行')}</text>
+              <text x={x + 15} y={y + 370} class="small">{shared ? t(`${sharedCount} rows in the group`, `共享组已有 ${sharedCount} 行`) : t('one row inside each call', '每次调用里的一行')}</text>
             {/if}
           </g>
         {/each}
         {#if !phone}
-          <g opacity={show(6)} style="transition: opacity 300ms">
+          <g opacity={show(7)} style="transition: opacity 300ms">
             <text x="360" y="548" text-anchor="middle" class="result">{VOC_BATCH_CALLS_BEFORE} {t('calls', '次调用')} → {VOC_BATCH_CALLS_AFTER} {t('call', '次调用')} · {VOC_BATCH_REQUEST_COUNT} {t('separate outputs', '份独立输出')}</text>
             <text x="360" y="582" text-anchor="middle" class="small">{t('Batching changes the call boundary, not who owns each output.', 'batching 改变调用边界，不改变每份输出的归属。')}</text>
           </g>
