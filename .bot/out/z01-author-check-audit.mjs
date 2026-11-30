@@ -1,8 +1,8 @@
-// Z01: ML 16 Steps 6–7 mechanism, layout, entry, and deep-drawer audit.
+// Z01: ML 16 Steps 6–8 mechanism, loop, legend, layout, entry, and deep-drawer audit.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const origin = process.env.BASE ?? 'http://localhost:4362';
+const origin = process.env.BASE ?? 'http://localhost:4399';
 const base = `${origin}/learning-sglang/ml-sys/ch/16-engineering-practice/`;
 const out = new URL('./z01-author-check-audit/', import.meta.url).pathname;
 mkdirSync(out, { recursive: true });
@@ -48,6 +48,10 @@ const probe = `(() => {
     }
   }
   const cards = [...svg.querySelectorAll('[data-card]')];
+  const colourObjects = (fill) => cards.filter((g) => {
+    const rect = g.querySelector('rect');
+    return rect?.getAttribute('fill') === fill && Number(getComputedStyle(g).opacity) > 0.01 && rect.getBoundingClientRect().width > 0;
+  }).length;
   const dialog = document.querySelector('dialog.deep-panel');
   const body = dialog?.querySelector('.deep-body');
   const stage = document.querySelector('.stage').getBoundingClientRect();
@@ -64,6 +68,9 @@ const probe = `(() => {
     cards: cards.length,
     opaqueCards: cards.filter((g) => Number(getComputedStyle(g).opacity) > 0.95).length,
     currentCard: cards.findIndex((g) => g.querySelector('rect')?.getAttribute('stroke-width') === '3'),
+    blueObjects: colourObjects('var(--accent-soft)'),
+    orangeObjects: colourObjects('var(--gen-soft)'),
+    loopBadge: Boolean(svg.querySelector('.lp-fill')),
     pageOverflow: document.documentElement.scrollWidth - innerWidth,
     stage: [stage.x, stage.y, stage.width, stage.height],
     dialogOpen: dialog?.open ?? false,
@@ -81,6 +88,12 @@ const failures = [];
 const states = [];
 const finals = {};
 const check = (condition, message) => { if (!condition) failures.push(message); };
+const checkSceneRequirements = (state, name, lang) => {
+  const loopLabel = lang === 'zh' ? '循环' : 'loops';
+  check(state.loopBadge && state.texts.includes(loopLabel), `${name}: looping step has no loops bar`);
+  const needsOrange = state.texts.includes(lang === 'zh' ? '橙' : 'orange');
+  check(state.blueObjects > 0 && (!needsOrange || state.orangeObjects > 0), `${name}: legend colour lacks a visible card ${JSON.stringify({ blue: state.blueObjects, orange: state.orangeObjects, needsOrange })}`);
+};
 const read = (page) => page.evaluate(probe);
 const waitState = async (page, step, phase, timeout = 30000) => {
   const start = Date.now();
@@ -116,7 +129,8 @@ try {
         const early = await settled(page, step, 0);
         states.push({ name, moment: 'early', mechanism: 'H', ...early });
         check(early.language === combo.lang, `${name}: wrong language ${early.language}`);
-        check(early.cards === 1 && early.opaqueCards === 1 && early.currentCard === 0, `${name}: early rendered cards ${early.cards}, opaque ${early.opaqueCards}, current ${early.currentCard}`);
+        checkSceneRequirements(early, name, combo.lang);
+        check(early.cards === 4 && early.opaqueCards === 1 && early.currentCard === 0, `${name}: early rendered cards ${early.cards}, opaque ${early.opaqueCards}, current ${early.currentCard}`);
         const lastTitle = step === 6
           ? (combo.lang === 'zh' ? '下一步 · 作者自查' : 'NEXT · AUTHOR CHECK')
           : step === 7
@@ -131,7 +145,7 @@ try {
         check(final.finalPhase === '4' && final.opaqueCards === final.cards, `${name}: final reveal ${final.opaqueCards}/${final.cards}`);
         check(final.opaqueCards > early.opaqueCards, `${name}: no mechanism reveal`);
         check(final.minFont >= 10 && final.overlap === 0 && final.out === 0 && final.cardOverflows.length === 0 && final.pageOverflow <= 0, `${name}: final geometry ${JSON.stringify({ font: final.minFont, overlap: final.overlap, out: final.out, cards: final.cardOverflows, page: final.pageOverflow })}`);
-        check(!final.texts.includes('loops') && !final.texts.includes('循环'), `${name}: H-only step has a loops badge`);
+        checkSceneRequirements(final, name, combo.lang);
         if (step === 6) {
           check(final.texts.includes(combo.lang === 'zh' ? '6 个答案' : '6 answers'), `${name}: missing author-check handoff`);
         } else if (step === 7) {

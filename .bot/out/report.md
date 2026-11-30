@@ -1,3 +1,12 @@
+## 2026-11-30 00:08 PST · lane k2 · ML 16 循环标识与图例对象回归修复
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `105b1251`，工作树干净。只修本轮指出的三个缺陷，教程、transcript、审计和报告放在同一个提交，不再单推 audit-only 提交；Z01 和整章仍不宣告 GO。
+- **修复**：恢复 `LoopProgress`、`untrack`、`lap/lapMs/nextLap` 与 `nextLap(ms)`，所有仍在循环的 Steps 1–8 都显示 loops bar。卡片恢复低透明度常驻，但未展开卡现在显示 `PENDING / ? / not revealed`，到本相才替换成实际字段，因此既保留 H 机制变化，也让每个图例颜色在首相就有可见对象。审计改为要求每个采样状态都有 `.lp-fill` 和 loops／循环文本，并按当前图例检查可见蓝色、橙色卡片；不再用「没有 loops」或「首相只有一张卡」祝福回归。
+- **验证**：用户指定的 transcript、readability、deep-check、zh-check、English mobile、build 和 54 状态矩阵全过，build 为 **73 页**，mobile 在 360／390／430 px 无 layout break。矩阵 `failures=[]`：**54/54** 状态有 loops bar，**18/18** 首相为 **4 张常驻卡、1 张实显**，图例需要橙色时最少 **1 个橙色对象**，最低可见字号 **11.76 CSS px**。transcript 八步均恢复 `loops · red = current`，现为 **1,570 词**，SHA-256 `0166f332b72844654b65e31d82b49413a87c257be54c79a509580c0098dfb6f4`；审计脚本 SHA-256 `522dcbb1e18367d1ae35f1afb4ea691bbf314fac1ef42d0bdfd1932290281edb`，`report.json` SHA-256 `220c388bc428036cf04f44c974839eb3ee2c49c22b109b02df15a6583c75c9c6`。
+- **边界与下一步**：未跑全站回归、真实 PR CI 或主人最终视觉验收；当前模型不能读 PNG，布局证据来自真实浏览器 DOM 和几何。4399 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。按指示下一单元为 **Z25**，本章仍不是 GO。
+
+---
+
 ## 2026-11-29 23:23 PST · lane d · Voxt-16（四个 deep 的章级 PR 台账移出步级小节）
 
 - **单元**（direction：按 P1 顺序处理 Voxt-15～22，Voxt-15 的 Ch.19 Step 2 已在待复审批次修过、不重做）：本轮做 **Voxt-16**，只动四个 deep 的章级性能台账和四个章的页面级 leaves-out；caption、MDX 既有 claims、组件、numbers.ts、第 1 本英文原文均零 diff。开始 HEAD=origin=`5575f741`，工作树干净；提交 `672c3df5` 已推送 origin/tutorials。

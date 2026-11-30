@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
@@ -273,6 +274,8 @@
     };
   });
   let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
     phase = 0;
@@ -285,6 +288,7 @@
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
       const ms = count * 1400 + 4500;
       timers.push(setTimeout(run, ms));
+      nextLap(ms);
     };
     run();
     return () => timers.forEach(clearTimeout);
@@ -313,19 +317,20 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
-          {#if i <= phase}<g data-card={i} class="reveal">
+          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
             <rect x="25" {y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
-            <text x="150" y={y + 24} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x="150" y={y + 51} text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
-            <text x="150" y={y + (node.body2 ? 76 : 84)} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
-            {#if node.body2}<text x="150" y={y + 100} text-anchor="middle" class="small">{t(node.body2, node.body2Zh ?? node.body2)}</text>{/if}
+            <text x="150" y={y + 24} text-anchor="middle" class="small strong">{i <= phase ? t(node.title, node.titleZh) : t('PENDING', '待展开')}</text>
+            <text x="150" y={y + 51} text-anchor="middle" class="result">{i <= phase ? t(node.result, node.resultZh) : '?'}</text>
+            <text x="150" y={y + (node.body2 ? 76 : 84)} text-anchor="middle" class="small">{i <= phase ? t(node.body, node.bodyZh) : t('not revealed', '还没展开')}</text>
+            {#if node.body2}<text x="150" y={y + 100} text-anchor="middle" class="small">{i <= phase ? t(node.body2, node.body2Zh ?? node.body2) : '?'}</text>{/if}
             {#if i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
-          </g>{/if}
+          </g>
         {/each}
         {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
         <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
@@ -333,14 +338,14 @@
         {#each cur.nodes as node, i}
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
-          {#if i <= phase}<g data-card={i} class="reveal">
+          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
             <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
-            <text x={x + w / 2} y="131" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x={x + w / 2} y="163" text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
-            <text x={x + w / 2} y={node.body2 ? 196 : 205} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
-            {#if node.body2}<text x={x + w / 2} y="222" text-anchor="middle" class="small">{t(node.body2, node.body2Zh ?? node.body2)}</text>{/if}
+            <text x={x + w / 2} y="131" text-anchor="middle" class="small strong">{i <= phase ? t(node.title, node.titleZh) : t('PENDING', '待展开')}</text>
+            <text x={x + w / 2} y="163" text-anchor="middle" class="result">{i <= phase ? t(node.result, node.resultZh) : '?'}</text>
+            <text x={x + w / 2} y={node.body2 ? 196 : 205} text-anchor="middle" class="small">{i <= phase ? t(node.body, node.bodyZh) : t('not revealed', '还没展开')}</text>
+            {#if node.body2}<text x={x + w / 2} y="222" text-anchor="middle" class="small">{i <= phase ? t(node.body2, node.body2Zh ?? node.body2) : '?'}</text>{/if}
             {#if i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
-          </g>{/if}
+          </g>
         {/each}
         {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 29} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
         <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>
