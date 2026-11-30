@@ -1,3 +1,16 @@
+## 2026-11-29 23:23 PST · lane d · Voxt-16（四个 deep 的章级 PR 台账移出步级小节）
+
+- **单元**（direction：按 P1 顺序处理 Voxt-15～22，Voxt-15 的 Ch.19 Step 2 已在待复审批次修过、不重做）：本轮做 **Voxt-16**，只动四个 deep 的章级性能台账和四个章的页面级 leaves-out；caption、MDX 既有 claims、组件、numbers.ts、第 1 本英文原文均零 diff。开始 HEAD=origin=`5575f741`，工作树干净；提交 `672c3df5` 已推送 origin/tutorials。
+- **改法**：Ch.4 Step 6、Ch.6 Step 5、Ch.11 Step 4、Ch.16 Step 3 的 `公开…证据` 段落从步级 deep 移到各页新增的双语 `<details>`「What this chapter leaves out, and why / 本章少讲了什么，为什么」。台账 bullet 逐字保留（15／20／8／8 条，英中同数、同序），原先夹在 intro 里的机制句（长录音单次识别的慢与内存、预填重复、停止后 ASR Final→整理→投递、边说边整理、首次识别等模型服务器／VAD／Metal kernel、UI 卡顿、链上收益不能累加、不在 pinned 代码基线）并入新章级 intro；每条 PR、测量 head、setup、边界与负结果都没有删。步级 deep 只留一句指向本页 leaves-out 的说明。
+- **步长变化**（deep 小节字符数，英／中）：Ch.4 Step 6 12,749→**3,661**／7,844→**1,773**；Ch.6 Step 5 11,518→**2,753**／6,880→**1,317**；Ch.11 Step 4 8,614→**4,095**／5,203→**2,208**；Ch.16 Step 3 8,389→**2,288**／5,280→**1,024**。减少的是重复的绑定说明和章级台账，本步图上的数字（0.1／1.1／2.1 s、3 片、10 分钟与 180 s、31 段）仍在各自步内推导。
+- **反向检查器**：`scripts/voxt-perf-check.mjs` 增加 NOTES 映射，只扫描四个 MDX leaves-out 的 `- [PR #…]` 行，并把失败行号改成真实 MDX 行号；deep 帮助文案同步。覆盖量不变：**40 deep 文件、224 个对比 token、23 SPECs／122 metric checks、112 常量、0 failures**，24 个负测试全部按预期拒绝（`--self-test`）。
+- **硬门**（本目录 dev server 跑在 4323，收尾已 `astro dev stop`）：`npm run build` **73 页**；四章 `transcript`、`readability`（各 0 机械问题）、`deep-check`、`zh-check`、英中 360／390／430 px `mobile` 全过；四个改动中文步（4/6、6/5、11/4、16/3）的 `STEP=LANG=zh mobile` 字号门全过；`git diff --check` 干净。transcript 零 diff（生成器只取第一个 details，leaves-out 不进 transcript）。
+- **独立复核**：`explore` 两轮逐条比对 pre-change 的 deep：bullet 数量与内容无丢失；第一轮报出 compose 少「链上收益不能累加」、三章少「不在 pinned 基线」、Ch.16 Step 6 仍指「第 3 步的评测口径块」、notes 行号是过滤后序号，均已修；第二轮确认这些修复、检查器与 24 个负测试通过，notes 行号已改为 MDX 绝对行。
+- **证据边界**：本模型不能读图，未写「已看图」。所有结论来自源码 diff、真实浏览器门、`voxt-perf-check` 和子代理逐条比对；未跑真实 Voxt、模型、GPU 或主人最终视觉验收。
+- **遗留／下一步**：Voxt-16 是否关闭归协调固定复审；Voxt-15 与 Ch.19／20 的待复审批次不动。接下来按 P1 顺序做 **Voxt-17**（六个性能主题与约 90 个 covered PR 的 shown／named only／omitted／deferred 矩阵与舞台落点；纳入新公开资料 117,316 bytes／SHA-256 `00adaf18…01234`、#4819／#4820／#4821、Beta 152，以及 #4747／#4750／#4800），再做 Voxt-18～21；**Voxt-22** 只修指定两处中文手机 deep 横溢。收尾：已停 4323 dev server；只清掉本轮移动门留下的自有 Chrome，未动其他 fence 的浏览器。
+
+---
+
 ## 2026-11-29 22:49 PST · lane k2 · ML 14 Step 8 运行／窗口与 cap 语义修正
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2bad0cf1`，工作树干净。只修 Step 8 的运行标签、受控 cap 与匹配字段，以及 Steps 7／8 的静默重复；ML-47／ML-67 queued 批次不动，ML 14 不宣告 GO。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
