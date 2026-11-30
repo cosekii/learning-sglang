@@ -502,6 +502,13 @@ export const VOXT_PERF_4747_ASR_MEDIAN_BEFORE_MS = 332;
 export const VOXT_PERF_4747_ASR_MEDIAN_AFTER_MS = 238;
 export const VOXT_PERF_4747_ASR_P90_BEFORE_MS = 665;
 export const VOXT_PERF_4747_ASR_P90_AFTER_MS = 386;
+export const VOXT_PERF_4747_CLEANUP_SLOWER_HAIKU_MS = 33;
+export const VOXT_PERF_4747_CLEANUP_SLOWER_DEEPSEEK_MS = 14;
+export const VOXT_PERF_4747_TOTAL_GAIN_HAIKU_MS = 79;
+export const VOXT_PERF_4747_TOTAL_GAIN_DEEPSEEK_MS = 99;
+export const VOXT_PERF_4747_ASR_GAIN_MS = 112;
+export const VOXT_PERF_4747_FINAL_TEXT_MATCH = 144;
+export const VOXT_PERF_4747_FINAL_TEXT_TOTAL = 150;
 
 // Ch. 3, microphone starts at once #4750: first PCM after choosing the default
 // input, ms, built-in 48 kHz mic at 4cab6d9; the PR is closed, landed via #4800.

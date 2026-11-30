@@ -136,12 +136,13 @@ Step 4 turns from the files to the process that reads them.
 
 ## Step 4 · The speech server
 
-> **In one line:** Files stay on disk; using a model starts a separate server process, Automatic mode asks it to stop after ten idle minutes, and Settings can change that lifetime.
+> **In one line:** Files stay on disk; using a model starts a separate server process, the first request waits for that server's ready signal and then gets its first text, and Automatic mode asks an idle server to stop after ten minutes.
 
 ### On the stage
 
 - Left blue panel: **on disk**, the snapshot folder `Qwen3-ASR-1.7B-8bit`, 2.47 GB, stays after the server exits.
 - Right amber panel: **in memory**, `qwen3_asr_server`, loads one ASR model from the folder, and Silero VAD has its own small server. Automatic mode uses ten idle minutes; the next use restarts a stopped server.
+- The in-memory panel's last line is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. The cold and warm first-text times measured for this wait sit in the page's leaves-out record (#4497).
 - Lower panel: **delete model files** requests unload and then file removal. It does not wait for process exit. A busy server stops after its uses end.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.

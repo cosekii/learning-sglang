@@ -47,6 +47,8 @@ const SPECS = [
   ]},
   { pr: '#4747', files: ['voxt-speech-recognition-routes'], setup: [{ re: /(\d+) clips/, values: [150] }, { re: /([\d.]+)–([\d.]+) s\b/g, values: [3.9, 46.4] }, { re: /([\d.]+)–([\d.]+) 秒/g, values: [3.9, 46.4] }], steps: [
     S(/mean\/median\/p90\s*(\d+)\/(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\/(\d+)\s*ms/, ['4747_ASR_MEAN_BEFORE_MS','4747_ASR_MEDIAN_BEFORE_MS','4747_ASR_P90_BEFORE_MS','4747_ASR_MEAN_AFTER_MS','4747_ASR_MEDIAN_AFTER_MS','4747_ASR_P90_AFTER_MS']),
+    S({ en: /clean-up (\d+) and (\d+) ms slower[^.]*?gains (\d+) and (\d+) ms rather than the (\d+) ms ASR alone/, zh: /clean-up 在两个端点分别慢 (\d+) 和 (\d+) ms[^。]*?只快 (\d+) 和 (\d+) ms[^。]*?(\d+) ms/ }, ['4747_CLEANUP_SLOWER_HAIKU_MS','4747_CLEANUP_SLOWER_DEEPSEEK_MS','4747_TOTAL_GAIN_HAIKU_MS','4747_TOTAL_GAIN_DEEPSEEK_MS','4747_ASR_GAIN_MS']),
+    S({ en: /ASR Final text matched on (\d+) of (\d+) clips/, zh: /ASR Final 文字一致的有 (\d+) 条，共 (\d+) 条/ }, ['4747_FINAL_TEXT_MATCH','4747_FINAL_TEXT_TOTAL']),
   ]},
   { pr: '#4750', files: ['voxt-microphone-to-voice-frames'], setup: [{ re: /([\d.]+) GB/, values: [8] }, { re: /macOS ([\d.]+)/, values: [26.5] }], steps: [
     S({ en: /first PCM[^0-9]*([\d.]+)\s*→\s*([\d.]+)\s*ms/, zh: /首个 PCM[^0-9]*([\d.]+)\s*→\s*([\d.]+)\s*ms/ }, ['4750_FIRST_PCM_BEFORE_MS','4750_FIRST_PCM_AFTER_MS']),
@@ -358,6 +360,57 @@ function run({ deepDir = 'src/deep', numsFile = 'src/voxt/numbers.ts' } = {}) {
         if (!inCaptured && !inSetup) failures.push(`${name}:${lineNo} result ${tok} has no VOXT_PERF_* constant or SPEC`);
       }
     });
+  }
+
+  // Layer 3: the six-theme plan rows must all appear in the matching matrix row,
+  // and the matrix's declared counts must match the rows. Removing a label from a
+  // matrix row (as #4407 once was) fails here even when every metric check passes.
+  const planText = readFileSync('docs/plan-voxt.md', 'utf8').split('\n');
+  const planThemes = new Map();
+  for (const line of planText) {
+    const m = line.match(/^- 主题 (\d) /);
+    if (m) planThemes.set(Number(m[1]), new Set([...line.matchAll(/`#(\d+)`/g)].map((x) => Number(x[1]))));
+  }
+  const matrixFile = NOTES['voxt-logs-tests-and-evaluation'];
+  const matrixText = readFileSync(matrixFile, 'utf8').split('\n');
+  const readRows = () => {
+    const rows = [];
+    for (const line of matrixText) {
+      if (!/^  - \*\*/.test(line)) continue;
+      const at = (marker) => line.indexOf(marker);
+      const seg = (from, to) => {
+        const a = at(from); if (a < 0) return '';
+        const b = at(to); return line.slice(a + from.length, b < 0 ? line.length : b);
+      };
+      const prs = (text) => new Set([...text.matchAll(/#(\d+)/g)].map((x) => Number(x[1])));
+      rows.push({
+        all: prs(line.slice(0, at('deferred') < 0 ? line.length : at('deferred'))),
+        shown: prs(seg('shown', 'named only')),
+        named: prs(seg('named only', 'omitted')),
+        omitted: prs(seg('omitted', 'deferred')),
+      });
+      if (rows.length === 6) break;
+    }
+    return rows;
+  };
+  const rows = readRows();
+  if (planThemes.size !== 6) failures.push(`plan: expected six theme rows, found ${planThemes.size}`);
+  if (rows.length !== 6) failures.push(`matrix: expected six theme rows, found ${rows.length}`);
+  for (let i = 0; i < Math.min(6, rows.length); i++) {
+    const planSet = planThemes.get(i + 1);
+    if (!planSet) continue;
+    for (const pr of planSet) if (!rows[i].all.has(pr)) failures.push(`matrix theme ${i + 1}: plan PR #${pr} is missing`);
+  }
+  const declared = matrixText.find((l) => l.startsWith('- **Coverage matrix'));
+  const entryCount = declared?.match(/for (\d+) entries/);
+  const counts = declared?.match(/count is (\d+) shown, (\d+) named only, (\d+) omitted, (\d+) deferred/);
+  if (!entryCount || !counts) {
+    failures.push('matrix: declared entry/class counts are missing');
+  } else {
+    const sum = (k) => rows.reduce((a, r) => a + r[k].size, 0);
+    const actual = { shown: sum('shown'), named: sum('named'), omitted: sum('omitted'), total: rows.reduce((a, r) => a + r.all.size, 0) };
+    const want = { shown: +counts[1], named: +counts[2], omitted: +counts[3], total: +entryCount[1] };
+    for (const k of ['shown', 'named', 'omitted', 'total']) if (actual[k] !== want[k]) failures.push(`matrix: ${k} rows ${actual[k]} do not match the declared ${want[k]}`);
   }
 
   for (const n of [...values.keys()]) if (!used.has(n)) failures.push(`${n}: no deep spec covers this constant`);

@@ -33,7 +33,7 @@
     captionZh: '一个下载任务有四部分：续传、空位、校验和所需模型。',
   }, {
     caption: 'Using a model starts its server. Ten idle minutes request a stop; its files stay.',
-    captionZh: '使用模型会启动服务器。空闲 10 分钟请求停止，文件留着。',
+    captionZh: '第一个请求等到语音服务器就绪，才拿到第一段文字。空闲 10 分钟后再请求停止，文件留着。',
   }, {
     caption: 'A feed updates a release build; without one, a matching DMG, else the release page.',
     captionZh: '有更新源时发布版在应用内更新。无源时，有匹配 DMG 就安装，没有才开发布页。',
@@ -52,7 +52,7 @@
     zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
   }, {
     en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Delete requests unloading and then file removal without waiting; a busy server exits after its uses end.',
-    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在空闲十分钟后请求语音服务器停止，卸载在进程退出时才算完成；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。',
+    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在空闲十分钟后请求语音服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。',
   }, {
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
@@ -356,6 +356,7 @@
           <text x="529" y="172" text-anchor="middle" class="detail">{t('VAD has its own small server', 'VAD 有自己的小服务器')}</text>
           <text x="529" y="196" text-anchor="middle" class="label">{phase === 0 ? t('starting… → ready', '启动中… → 就绪') : phase === 1 ? t(`ready · idle ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} min`, `就绪 · 空闲 ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} 分钟`) : phase === 2 ? t('stop request sent', '已发停止请求') : t('process exits → memory freed', '进程退出 → 内存释放')}</text>
           <text x="529" y="222" text-anchor="middle" class="detail">{phase === 0 ? t('files stay on disk', '文件留在磁盘') : phase === 1 ? t('next use → restart', '下次用 → 再启动') : phase === 2 ? t('the process still runs', '进程还在运行') : t('files stay on disk', '文件留在磁盘')}</text>
+          <text x="529" y="246" text-anchor="middle" class={phase === 0 ? 'detail' : 'label amber'}>{phase === 0 ? t('first request · waits for ready', '第一个请求 · 等就绪') : phase === 1 ? t('ready → first text back', '就绪 → 返回第一段文字') : t('request done · idle again', '请求完成 · 又空闲')}</text>
 
           <rect x="20" y="284" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="308" class="label">{t('DELETE MODEL FILES', '删除模型文件')}</text>
@@ -383,6 +384,7 @@
           <text x="150" y="368" text-anchor="middle" class="detail">{t('VAD has its own small server', 'VAD 有自己的小服务器')}</text>
           <text x="150" y="394" text-anchor="middle" class="label">{phase === 0 ? t('starting… → ready', '启动中… → 就绪') : phase === 1 ? t(`ready · idle ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} min`, `就绪 · 空闲 ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} 分钟`) : phase === 2 ? t('stop request sent', '已发停止请求') : t('process exits → memory freed', '进程退出 → 内存释放')}</text>
           <text x="150" y="420" text-anchor="middle" class="detail">{phase === 0 ? t('files stay on disk', '文件留在磁盘') : phase === 1 ? t('next use → restart', '下次用 → 再启动') : phase === 2 ? t('the process still runs', '进程还在运行') : t('files stay on disk', '文件留在磁盘')}</text>
+          <text x="150" y="444" text-anchor="middle" class={phase === 0 ? 'detail' : 'label amber'}>{phase === 0 ? t('first request · waits for ready', '第一个请求 · 等就绪') : phase === 1 ? t('ready → first text back', '就绪 → 返回第一段文字') : t('request done · idle again', '请求完成 · 又空闲')}</text>
 
           <rect x="15" y="486" width="270" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="510" class="label">{t('DELETE MODEL FILES', '删除模型文件')}</text>

@@ -5099,3 +5099,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **发布行**：第 16 章与 `docs/plan-voxt.md` 都改成「pinned 读取（2026-11-30T00:56Z）记录的最新 prerelease 是 beta 152（#4819 merge）」，并说明更晚的 beta 不在该次读取里；不再写无时点的 latest。`.bot/perf-public.md` 未动（117,316 bytes／`00adaf18…01234`）。
 - **门**（dev server 4321，收尾已停）：`npm run build` **73 页** rc=0；第 3／4／16 章 transcript 静默并重生成入库（第 3 章 transcript 新增该条，随提交）；三章 readability 0 问题、英中 360／390／430 mobile 全过、zh-check all clear；`deep-check 16` ok；`voxt-perf-check` 0 failures、`--self-test` 全过；`git diff --check` 干净。
 - **遗留**：**Voxt-17 仍不因改名关闭**——舞台落点仍未上演任何性能测量；若要关，需按复审给的对象把至少一个主题的机制（第 4 章第 6 步的 native 路径或 Final 复用、第 6 章第 5 步的停止前整理、第 11 章第 4 步的就绪与首个请求）连同 caption／deep／transcript／视觉门补上。之后按 P1 顺序 **Voxt-18～21**，再 **Voxt-22** 两处指定中文手机 deep 横溢。
+
+## 2026-11-30 08:15 PST · lane d · Voxt-17 舞台落地：Ch.11 Step 4 第一个请求
+
+- **复审四点全修**：
+  1. **舞台机制**（`src/components/voxt/ModelStorageUpdates.svelte`，第 4 步）：内存面板新增一行「第一个请求」；相位 0 写 `first request · waits for ready`，相位 1 起变成橙色 `ready → first text back`，之后 `request done · idle again`。这是默认路径的等待与首段文字，不画 Silero 预热，也不声称测量数字。caption 与双语 aria 改成「第一个请求等到服务器就绪才拿到第一段文字；空闲十分钟再停」，双语 deep 的 One line／On the stage 同步；transcript 重生成。
+  2. **矩阵**：#4407 恢复进 Startup 的 `named only`；#4497 从 named only 移到 `shown`（对象就是这条第一个请求行）。计数改为 **1 shown＋97 named only＋48 omitted＋0 deferred＝146**，英中一致；主题 5 文字不再说舞台只有一般生命周期。
+  3. **#4747 反证**：第 4 章说明补上同一次运行的 clean-up 分别慢 **33／14 ms**、整链只快 **79／99 ms**（不是 ASR 的 **112 ms**）、ASR Final 文字一致 **144／150**；常量加 7 个（127），SPEC 加 2 条（130 checks）。**#4750** 文字改为「每臂三次运行的中位数」。
+  4. **防漏检查**：`scripts/voxt-perf-check.mjs` 新增第三层——按规划 `docs/plan-voxt.md` 的六主题 PR 表核对第 16 章矩阵每个主题的成员，并核对声明的 1／97／48／146 与行内实际计数一致。手工删掉 `#4407` 时检查报 3 条失败（缺行、named 96≠97、总数 145≠146），恢复后 0 失败；`--self-test` 24 项仍全过。
+- **两状态动画矩阵**（`.bot/out/voxt17-stage-audit.mjs` → `.bot/out/voxt17-stage-audit/`）：英文桌面、中文桌面、中文 390 × direct 与前一步入口共 **6 个入口 × 2 个状态**，0 failures；request 行从「等就绪」变为「返回第一段文字」，焦点框包住该行，最小字号 **11.076／11.915／12.348 CSS px**。代表图 `en-desktop-direct-s4-p1.png`、`zh-390-direct-s4-p0.png`（本模型无图像输入，未写「已看图」）。
+- **门**（dev server 4321，收尾已停）：`npm run build` 73 页 rc=0；第 11／16 章 transcript 静默并重生成入库，第 3 章随中位数措辞重生成；readability 11／3 0 问题；mobile 11／16 英中 360／390／430 通过（一次 16 章首跑报 1 条后连续两次通过，未改代码）；`deep-check 11`／`16` ok，`zh-check 11`／`16` all clear；perf-check 0 failures、self-test 全过；`git diff --check` 干净。
+- **遗留**：Voxt-17 的舞台落点现在有第 11 章第 4 步这一处真实机制与两状态矩阵；是否关闭仍归协调。之后按 P1 做 Voxt-18～21，再 Voxt-22 两处中文手机 deep 横溢。本地 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=4`。
