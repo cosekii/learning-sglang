@@ -8,7 +8,29 @@
 - **独立复核**：`explore` 两轮逐条比对 pre-change 的 deep：bullet 数量与内容无丢失；第一轮报出 compose 少「链上收益不能累加」、三章少「不在 pinned 基线」、Ch.16 Step 6 仍指「第 3 步的评测口径块」、notes 行号是过滤后序号，均已修；第二轮确认这些修复、检查器与 24 个负测试通过，notes 行号已改为 MDX 绝对行。
 - **证据边界**：本模型不能读图，未写「已看图」。所有结论来自源码 diff、真实浏览器门、`voxt-perf-check` 和子代理逐条比对；未跑真实 Voxt、模型、GPU 或主人最终视觉验收。
 - **遗留／下一步**：Voxt-16 是否关闭归协调固定复审；Voxt-15 与 Ch.19／20 的待复审批次不动。接下来按 P1 顺序做 **Voxt-17**（六个性能主题与约 90 个 covered PR 的 shown／named only／omitted／deferred 矩阵与舞台落点；纳入新公开资料 117,316 bytes／SHA-256 `00adaf18…01234`、#4819／#4820／#4821、Beta 152，以及 #4747／#4750／#4800），再做 Voxt-18～21；**Voxt-22** 只修指定两处中文手机 deep 横溢。收尾：已停 4323 dev server；只清掉本轮移动门留下的自有 Chrome，未动其他 fence 的浏览器。
+## 2026-11-29 23:58 PST · lane k2 · Z01 · ML 16 作者检查与代码以外的贡献
 
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5575f741`，工作树干净。本书开放 P0/P1 均已有 queued 修复，不返工；按 `docs/ideas.md` 取下一未做项 Z01。只改 ML 16、对应规划对照、生成 transcript 和本目录证据；未改其他书、第 1 本受保护英文或 `.bot/memory/`。ML 16 不宣告整章 GO。
+- **教程改动**：Step 6 交付测试、前后数字和最小改动，引出作者自查。Step 7 用四张卡收进六问：为什么改、怎样复现、调用与其他影响、删除函数会坏什么、改动小且有测试、新设计先讨论；台上定义 profile、dependency、abstraction 和 default，不再把 7.047 秒写成任意机器都会复现的结果。Step 8 分开讲文档、翻译、复现和定位原因，翻译卡给出 `update weights → 更新权重`，再用四条全书主线收尾。Steps 6–8 的卡片逐相条件渲染，末相形成完整证据；H-only 步的 loops 徽标已删除。双语 deep、MDX 课程链接、薄章范围说明、Z01 与 z2s-map 已同步。
+- **独立冷读与评分**：`general` reviewer 首轮指出焦点 tour、生产者问题只在 deep、复现措辞和 profile 顺序四个阻塞；修复后又指出函数命名、H-only 徽标、R2/R3 和翻译例缺口。逐项返工后，终审为 Steps 6／7／8 各 R1–R5 **10/10**、机制 R6 **2/2（H）**、易读 **12/12**、原十二项 **23/24、23/24、24/24**、冷读洞 **0／0／0**。Steps 6／7 的原 #6 各留 1 分：有完整同单位端点，但没有同尺时长图。这不是协调 verdict。R1 分别为「把测试和前后耗时交给别人重跑，评审前答清六问」「评审前说清为什么改、怎么复现、影响什么、删掉函数会坏什么，改动要小并测过，新设计先讨论」「写安装笔记、翻译、留下命令和数字、缩小失败案例都能帮助下一个人」。
+- **机制、deep 与焦点矩阵**：`.bot/out/z01-author-check-audit/report.json` 为 **54 状态、`failures=[]`**：Steps 6–8 共 **18 入口 × 首末相 = 36 舞台状态**，另有 **18 deep 状态**。每步英中桌面、中文 390 px、direct／前步入口均从 **1 张实际渲染卡 → 4 张**，共 **18/18 个 H 机制转变**；末相文本在两种入口一致，H-only 步无 loops 徽标。最低可见字号 **12.348 CSS px**，文字重叠、SVG／卡片越界、页面横溢、deep 横溢均为 **0**。18 个 deep 状态均核对 `aria-expanded`、初始焦点、连续 8 次 Tab 圈定、Esc 关闭和焦点返回。
+- **硬门**：`npm run build` **73 页**通过；ML 16 八步 transcript 和 readability 全过；deep-check、zh-check、英中 360／390／430 px mobile、中文 Steps 7／8 字号门全过；两个 zero-to-sglang 课程链接均返回 **200**；`git diff --check` 干净。transcript 连续两次一致，**1,522 词**，SHA-256 `be2fe934854f89ace6ecc60e8599929ccd201def3b82116d787dab558dfe6f64`。1,522 词低于约 2,000 词对照点，MDX 已写明少讲内容、证据边界和原因。
+- **可复现命令**：
+
+```sh
+npm run build
+BOOK=ml-sys ONLY=16 node scripts/transcript.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=16 npm run readability
+BOOK=ml-sys node scripts/deep-check.mjs 16
+BOOK=ml-sys ONLY=16 BASE=http://localhost:4362/learning-sglang node scripts/zh-check.mjs
+BOOK=ml-sys ONLY=16 node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=16 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=16 STEP=7 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BOOK=ml-sys ONLY=16 STEP=8 LANG=zh node scripts/mobile.mjs http://localhost:4362/learning-sglang
+BASE=http://localhost:4362 node .bot/out/z01-author-check-audit.mjs
+```
+
+- **证据边界与剩余**：代表图 `.bot/out/z01-author-check-audit/s8-en-desktop-direct-p4.png`；当前模型不支持图像输入，未声称看过 PNG 或视觉通过。全部布局结论来自真实浏览器 DOM、相位和几何。未跑全站回归、真实双卡测试、reward 曲线、真实 PR CI／Review／合并流程或主人最终视觉验收；Z25 仍未做。Z01 只记作者修复完成，待协调固定复审。4362 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/16-engineering-practice/?step=8`，查看前在本目录运行 `npx astro dev --background --port 4362`。
 ---
 
 ## 2026-11-29 22:49 PST · lane k2 · ML 14 Step 8 运行／窗口与 cap 语义修正
