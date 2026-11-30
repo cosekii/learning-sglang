@@ -59,7 +59,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [8, 8, 6, 6, 5, 4, 5, 5];
+  const PHASE_COUNTS = [8, 8, 6, 6, 5, 4, 7, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -398,28 +398,36 @@
       {:else if step === 6}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Different vocoder paths' : 'Same goals, different implementations', phone ? '不同 vocoder 路径' : '目标相近，实现不同')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'The Qwen steps do not describe every vocoder' : 'The Qwen examples do not describe every model’s vocoder path', phone ? 'Qwen 步骤不适用于所有 vocoder' : 'Qwen 示例并不描述每个模型的 vocoder 路径')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{t('blue = execution · orange = retained work', '蓝 = 执行 · 橙 = 保留的工作')}</text>
         {#each modelRows as model, i}
           {@const x = phone ? 18 : 30 + i * 225}
           {@const y = phone ? 102 + i * 158 : 102}
           {@const pw = phone ? 264 : 210}
+          {@const batchValue = phase === 0 ? 'B=0 · waiting' : phase === 1 ? '2 joined · B=2' : phase < 6 ? '1 call · 2 outputs' : t(model.batch, model.batchZh)}
+          {@const keptValue = phase < 3 ? 'empty' : phase === 3 ? 'write → saved' : phase < 6 ? 'read → next' : t(model.kept, model.keptZh)}
+          {@const graphValue = phase < 5 ? 'WAIT' : phase === 5 ? (i < 2 ? 'REPLAY' : 'EAGER') : t(model.graph, model.graphZh)}
           <g>
             <rect x={x} y={y} width={pw} height={phone ? 140 : 230} rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text x={x + 15} y={y + 29} class="small strong">{model.name}</text>
+            <rect x={x + 15} y={y + (phone ? 43 : 80)} width={phase >= 1 ? 24 : 0} height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x={x + 15} y={y + (phone ? 72 : 144)} width="16" height="14" rx="3" fill={phase >= 3 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 3 ? 'var(--gen)' : 'var(--faint)'} />
+            <line x1={x + 33} y1={y + (phone ? 79 : 151)} x2={x + (phase >= 4 ? 42 : 33)} y2={y + (phone ? 79 : 151)} stroke="var(--gen)" stroke-width="2" />
+            <rect x={x + 15} y={y + (phone ? 101 : 205)} width={phase >= 5 ? 24 : 0} height="14" rx="3" fill={phase >= 5 && i < 2 ? 'var(--accent-soft)' : 'white'} stroke={phase >= 5 && i < 2 ? 'var(--accent)' : 'var(--faint)'} />
             {#if !phone}
               <text x={x + 15} y={y + 68} class="small strong">BATCH</text>
-              <text x={x + 15} y={y + 94} class="small">{phase >= 1 ? t(model.batch, model.batchZh) : '?'}</text>
+              <text x={x + 48} y={y + 94} class="small">{batchValue}</text>
               <text x={x + 15} y={y + 132} class="small strong">{t('KEEP BETWEEN WINDOWS', '窗口之间保留')}</text>
-              <text x={x + 15} y={y + 158} class="small">{phase >= 2 ? t(model.kept, model.keptZh) : '?'}</text>
+              <text x={x + 48} y={y + 158} class="small">{keptValue}</text>
               <text x={x + 15} y={y + 194} class="small strong">GRAPH</text>
-              <text x={x + 15} y={y + 218} class="small">{phase >= 3 ? t(model.graph, model.graphZh) : '?'}</text>
+              <text x={x + 48} y={y + 218} class="small">{graphValue}</text>
             {:else}
-              <text x={x + 15} y={y + 57} class="small">BATCH · {phase >= 1 ? t(model.batch, model.batchZh) : '?'}</text>
-              <text x={x + 15} y={y + 86} class="small">KEEP · {phase >= 2 ? t(model.kept, model.keptZh) : '?'}</text>
-              <text x={x + 15} y={y + 115} class="small">GRAPH · {phase >= 3 ? t(model.graph, model.graphZh) : '?'}</text>
+              <text x={x + 48} y={y + 57} class="small">BATCH · {batchValue}</text>
+              <text x={x + 48} y={y + 86} class="small">KEEP · {keptValue}</text>
+              <text x={x + 48} y={y + 115} class="small">GRAPH · {graphValue}</text>
             {/if}
           </g>
         {/each}
-        <g opacity={show(4)} style="transition: opacity 300ms">
+        <g opacity={show(6)} style="transition: opacity 300ms">
           <text x={W / 2} y={phone ? 594 : 380} text-anchor="middle" class="small strong">{t(phone ? 'Batch shares · state keeps · graph replays' : 'Batch shares work. Retained state avoids repeats. Graphs replay launches.', phone ? 'batch 共享 · state 保留 · graph 重放' : 'batch 共享工作。保留状态避免重复。graph 重放 launches。')}</text>
           <text x={W / 2} y={phone ? 628 : 416} text-anchor="middle" class="small">{t(phone ? 'Fish streams decode one request at a time' : 'Fish streaming windows still decode one request at a time.', phone ? 'Fish 流式窗口仍逐请求解码' : 'Fish 流式窗口仍逐请求解码。')}</text>
         </g>

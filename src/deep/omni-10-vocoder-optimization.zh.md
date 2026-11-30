@@ -221,12 +221,10 @@ Qwen 示例已经覆盖三种机制。下一步对照 MiniCPM-o 和 Fish S2 Pro�
 
 ### 图上是什么
 
-- 三张卡的 BATCH、KEEP、GRAPH 字段都从 `?` 开始。先填 BATCH 列，再填 KEEP 列，最后填 GRAPH 列，方便逐列对照三条路径。
-- Qwen3-Omni 合并匹配的就绪窗口，保留每流 codec-state slot，并按精确 Code2Wav key capture graph。第 2–6 步展示了这些机制和两项公开测量。
-- MiniCPM-o 全双工路径把每个就绪 session 的下一个 chunk 组成 batch，在每 session 的 cache 里保留解码工作，并把一个反复生成 chunk 的循环录成 graph。代码把缓存组件叫作 Flow 和 HiFT；它们的内部布局和合成链路的其他部分故意不展开。
-- Fish S2 Pro 只 batch 已完成的非流式请求，把较短 rows 补到最长 codes 长度，再分别裁切输出。它的流式 chunks 仍通过 `build_stream_vocoder_chunk` 逐请求运行。
-- Fish 保留旧 code frames 作为上下文，还保留一小段旧声音来混合相邻窗口的接缝。这种混合叫作 `crossfade`。这些保留的输入不等于 Qwen 或 MiniCPM-o 保存的执行状态。一个小测试展示了 vocoder graph，但生产 factory 没有接入它。
-- MiniCPM-o 离线调度器和 Fish 的完成请求 batching，不能证明 MiniCPM-o 全双工路径的 session batching 或 Fish 流式窗口 batching。卡片明确写出各自路径。
+- 三张卡都从 `B=0`、空 KEEP slot 和 `WAIT` 开始。两个合格工作项随后加入各自的 batch，变成 `2 joined · B=2`。下一相让同一行变成 `1 call · 2 outputs`。它们分别是两个 Qwen 就绪窗口、两个 MiniCPM-o session chunk 和两个已完成的 Fish 请求。
+- 每个 KEEP slot 再从 `empty` 变成 `write → saved` 和 `read → next`。Qwen 和 MiniCPM-o 保留解码工作。Fish 保留旧 code frames 和一小段声音尾巴；它们是输入，不是等价的执行状态。
+- 每个 GRAPH 字段都从 `WAIT` 开始。Qwen 的精确 Code2Wav 形状和 MiniCPM-o 已接入的 chunk 循环变成 `REPLAY`。Fish 变成 `EAGER`，因为生产 factory 没有接入测试里的 vocoder graph。最后一行单独说明 Fish 流式窗口仍逐请求解码。
+- 蓝框执行调用或 graph，橙框保存保留的工作。最后一相把动画状态替换为下面三项实现元组。
 
 ### 公式与符号
 
@@ -250,7 +248,11 @@ $$V_{\mathrm{MiniCPM}}=(\text{session chunks},\text{已存工作},\text{chunk �
 
 $$V_{\mathrm{Fish}}=(\text{只含已完成请求},\text{旧 code frames + 声音尾巴},\text{未接入 graph})$$
 
-Fish 非流式路径默认最多收集 8 个请求，等待 2 ms。这些默认值不适用于逐请求的流式 chunks，本章也不把它们变成吞吐声明。
+### 本次深入讲解不展开
+
+Fish 非流式路径把较短 rows 补到最长 codes 长度，再分别裁切输出。默认最多收集 8 个请求，等待 2 ms。这些默认值不适用于逐请求的流式 chunks。舞台组成两个已完成请求，但没有重画补位、裁切或这些默认值。
+
+Fish 用 `crossfade` 把保留的声音尾巴混入下个窗口。舞台只标出这段尾巴，没有画出混合过程。MiniCPM-o 把缓存组件叫作 Flow 和 HiFT；它们的内部布局和合成链路的其他部分不在本章展开。MiniCPM-o 离线调度器也不在这次全双工对照里。
 
 ### 接下来
 

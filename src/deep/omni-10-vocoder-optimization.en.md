@@ -221,12 +221,10 @@ Sources: [public PR #1101 and its H200 protocol](https://github.com/sgl-project/
 
 ### On the stage
 
-- All three cards start with `?` in their BATCH, KEEP and GRAPH fields. The BATCH row fills first, then KEEP, then GRAPH, so each column can be compared across the three paths.
-- Qwen3-Omni batches matching ready windows, retains per-stream codec-state slots and captures exact Code2Wav graph keys. Steps 2–6 showed those mechanisms and two public measurements.
-- MiniCPM-o's full-duplex path batches the next chunk from each ready session, keeps saved decoder work in per-session caches, and graphs one repeated chunk-making loop. The code names the cached components Flow and HiFT; their internal layouts and the rest of the synthesis path are deliberately not covered.
-- Fish S2 Pro batches completed non-streaming requests, padding rows to the longest code sequence and trimming each output. Its streaming chunks still run one request at a time through `build_stream_vocoder_chunk`.
-- Fish retains old code frames for context and a short tail of old sound to blend the join between windows. That blending is called `crossfade`. These retained inputs are not equivalent to Qwen's or MiniCPM-o's saved execution state. Its production factory does not install the vocoder graph that a small test demonstrates.
-- MiniCPM-o's offline scheduler and Fish's completed-request batching are not evidence for MiniCPM-o full-duplex session batching or Fish streaming-window batching. The cards deliberately name the paths.
+- Each card starts at `B=0`, an empty KEEP slot and `WAIT`. Two eligible items then join its batch, changing it to `2 joined · B=2`. The next phase changes that same row to `1 call · 2 outputs`. These are two Qwen ready windows, two MiniCPM-o session chunks and two completed Fish requests respectively.
+- Each KEEP slot then changes from `empty` to `write → saved` and `read → next`. Qwen and MiniCPM-o retain decoder work. Fish retains old code frames and a short sound tail, which are inputs rather than equivalent execution state.
+- Each GRAPH field starts at `WAIT`. Qwen's exact Code2Wav shape and MiniCPM-o's connected chunk-making loop change to `REPLAY`. Fish changes to `EAGER` because its production factory does not connect the test-only vocoder graph. The final line separately states that Fish streaming windows still decode one request at a time.
+- Blue boxes execute calls or graphs. Orange boxes hold retained work. The last phase replaces the animated states with the three implementation tuples below.
 
 ### Formula and symbols
 
@@ -250,7 +248,11 @@ $$V_{\mathrm{MiniCPM}}=(\text{session chunks},\text{saved work},\text{chunk loop
 
 $$V_{\mathrm{Fish}}=(\text{completed requests only},\text{old code frames + sound tail},\text{no connected graph})$$
 
-Fish's non-streaming default batch cap is 8 with a 2 ms collection wait. Those defaults do not apply to its per-request streaming chunks, and the chapter does not turn them into a throughput claim.
+### Not expanded in this deep dive
+
+Fish's non-streaming path pads rows to the longest code sequence and trims each output. Its default batch cap is 8 with a 2 ms collection wait. Those defaults do not apply to its per-request streaming chunks. The stage forms two completed requests but does not redraw padding, trimming or these defaults.
+
+Fish blends the retained sound tail into the next window with `crossfade`. The stage names the tail but does not draw that blend. MiniCPM-o names its cached components Flow and HiFT; their internal layouts and the rest of the synthesis path are not covered. MiniCPM-o's offline scheduler is also outside this full-duplex comparison.
 
 ### Next
 
