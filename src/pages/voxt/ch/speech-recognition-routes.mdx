@@ -31,7 +31,7 @@ Source revision: `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`. The dee
 <details class="i18n-en">
 <summary>What this chapter leaves out, and why</summary>
 
-The public performance record for recognition is chapter-level evidence, not the one picture in Step 6: it spans several PRs and the whole route. A long recording recognized in one pass is slow and memory-heavy, and every decoded token costs a full forward pass. Recomputing the audio windows, KV and text a live preview already computed is repeated work, and prefill grows more expensive as prompt terms increase. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. None of it comes from the pinned code baseline. The stage draws preview and Final; the entries below record what the measurements showed and what they left open.
+The public performance record for recognition is chapter-level evidence, not the one picture in Step 6: it spans several PRs and the whole route. A long recording recognized in one pass is slow and memory-heavy, and every decoded token costs a full forward pass. Recomputing the audio windows, KV and text a live preview already computed is repeated work, and prefill grows more expensive as prompt terms increase. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. None of it comes from the pinned code baseline. The stage draws preview and Final; the entries below record what the measurements showed and what they left open. Which PRs land on this step and which stay off the stage is in the six-theme coverage matrix in Ch. 16's notes.
 
 **Segmented recognition**
 
@@ -59,7 +59,7 @@ The public performance record for recognition is chapter-level evidence, not the
 <details class="i18n-zh">
 <summary>本章少讲了什么，为什么</summary>
 
-识别路线的公开性能记录是整章的证据，不是第 6 步那一张图：它跨多个 PR，覆盖整条路线。长录音一次性识别又慢又占内存，decode 每个 token 都要一次完整前向；把 live 预览已经算过的音频窗口、KV 和文本再算一遍是重复工作，prompt terms 增多时 prefill 也更贵。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。它们都不来自 pinned 代码基线。舞台画预览与 Final，下面记录测量看到了什么、还有什么没闭环。
+识别路线的公开性能记录是整章的证据，不是第 6 步那一张图：它跨多个 PR，覆盖整条路线。长录音一次性识别又慢又占内存，decode 每个 token 都要一次完整前向；把 live 预览已经算过的音频窗口、KV 和文本再算一遍是重复工作，prompt terms 增多时 prefill 也更贵。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。它们都不来自 pinned 代码基线。舞台画预览与 Final，下面记录测量看到了什么、还有什么没闭环。哪些 PR 落在这一步、哪些不上舞台，见第 16 章说明里的六主题覆盖矩阵。
 
 **分段识别的公开记录**
 

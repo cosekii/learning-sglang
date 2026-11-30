@@ -55,7 +55,7 @@ Source revision: `sglang-omni origin/main@c2fc0f102c61daee13c73ced280970a7d72ed1
 <details class="i18n-en">
 <summary>What this chapter leaves out, and why</summary>
 
-The public startup and readiness record is chapter-level evidence, not the one picture in Step 4: it spans the server's lifetime and the UI around it. The first recognition waits on the model server, the VAD and Metal-kernel initialization, and Settings or microphone start/stop can stall the UI. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. None of it comes from the pinned code baseline. The stage draws the speech server's lifetime; the entries below record what the measurements showed and what they left open.
+The public startup and readiness record is chapter-level evidence, not the one picture in Step 4: it spans the server's lifetime and the UI around it. The first recognition waits on the model server, the VAD and Metal-kernel initialization, and Settings or microphone start/stop can stall the UI. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. None of it comes from the pinned code baseline. The stage draws the speech server's lifetime; the entries below record what the measurements showed and what they left open. Which PRs land on this step and which stay off the stage is in the six-theme coverage matrix in Ch. 16's notes.
 
 **Startup and readiness**
 
@@ -73,7 +73,7 @@ The public startup and readiness record is chapter-level evidence, not the one p
 <details class="i18n-zh">
 <summary>本章少讲了什么，为什么</summary>
 
-启动与就绪的公开记录是整章的证据，不是第 4 步那一张图：它跨服务器的生命周期和周围的 UI。第一次识别要等模型服务器、VAD 和 Metal kernel 初始化；设置页和麦克风启停还会卡住 UI。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。它们都不来自 pinned 代码基线。舞台画语音服务器的生命周期，下面记录测量看到了什么、还有什么没闭环。
+启动与就绪的公开记录是整章的证据，不是第 4 步那一张图：它跨服务器的生命周期和周围的 UI。第一次识别要等模型服务器、VAD 和 Metal kernel 初始化；设置页和麦克风启停还会卡住 UI。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。它们都不来自 pinned 代码基线。舞台画语音服务器的生命周期，下面记录测量看到了什么、还有什么没闭环。哪些 PR 落在这一步、哪些不上舞台，见第 16 章说明里的六主题覆盖矩阵。
 
 **启动与就绪**
 
