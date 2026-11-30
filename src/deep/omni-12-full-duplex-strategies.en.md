@@ -6,10 +6,10 @@
 
 - Ch. 11 Step 8 hands off this old reply and its queued old work. `D` and `H` keep the delivered and heard positions named there.
 - One constructed reply contains 2.5 seconds of generated audio.
-- Blue bars show three positions of that same reply on one scale.
+- Blue bars grow to three positions of that same reply on one scale: first generated, then delivered, then heard.
 - `D = 2.0 s` is the audio duration handed to the client connection.
 - `H = 1.2 s` is the position the client later reports as played.
-- The red outline marks the interval that was delivered but not played.
+- The red outline grows over the interval that was delivered but not played, between the H and D positions on the same bar.
 
 ### Formula
 

@@ -103,6 +103,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 800][step] : [540, 590, 570, 610, 640, 640, 590, 640][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
+  const replyBarWidth = (ms: number, at: number, full: number) => phase >= at ? (ms / DUPLEX_GENERATED_MS) * full : 0;
   const listenerX = (ms: number) => 80 + (ms - DUPLEX_INTERRUPTION_START_MS) * 0.2;
   // Step 4: the row cut happens at phase 4; before it, every generated row is still present.
   const qwenKept = $derived(phase >= 4 ? DUPLEX_QWEN_HEARD_ROWS : DUPLEX_QWEN_GENERATED_ROWS);
@@ -130,12 +131,12 @@
             <g opacity={show(row.at)} style="transition: opacity 300ms">
               <text x="30" y={row.y + 20} class="small strong">{t(row.name, row.nameZh)}</text>
               <text x="30" y={row.y + 42} class="small">{t(row.sub, row.subZh)}</text>
-              <rect x="240" y={row.y} width={(row.ms / DUPLEX_GENERATED_MS) * 410} height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x="240" y={row.y} width={replyBarWidth(row.ms, row.at, 410)} height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
               <text x="655" y={row.y + 31} text-anchor="end" class="result">{seconds(row.ms)} s</text>
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x={240 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 410} y="205" width={(DUPLEX_DELIVERED_UNPLAYED_MS / DUPLEX_GENERATED_MS) * 410} height="50" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" />
+            <rect x={240 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 410} y="205" width={replyBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS, 4, 410)} height="50" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" style="transition: width 900ms" />
             <text x="360" y="393" text-anchor="middle" class="result">D − H = {seconds(DUPLEX_DELIVERED_MS)} − {seconds(DUPLEX_HEARD_MS)} = {seconds(DUPLEX_DELIVERED_UNPLAYED_MS)} s = {DUPLEX_DELIVERED_UNPLAYED_MS} ms</text>
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
@@ -150,12 +151,12 @@
           ] as row}
             <g opacity={show(row.at)} style="transition: opacity 300ms">
               <text x="18" y={row.y - 14} class="small strong">{t(row.name, row.nameZh)}</text>
-              <rect x="18" y={row.y} width={(row.ms / DUPLEX_GENERATED_MS) * 230} height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x="18" y={row.y} width={replyBarWidth(row.ms, row.at, 230)} height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" style="transition: width 900ms" />
               <text x="278" y={row.y + 30} text-anchor="end" class="result">{seconds(row.ms)} s</text>
             </g>
           {/each}
           <g opacity={show(4)} style="transition: opacity 300ms">
-            <rect x={18 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 230} y="250" width={(DUPLEX_DELIVERED_UNPLAYED_MS / DUPLEX_GENERATED_MS) * 230} height="48" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" />
+            <rect x={18 + (DUPLEX_HEARD_MS / DUPLEX_GENERATED_MS) * 230} y="250" width={replyBarWidth(DUPLEX_DELIVERED_UNPLAYED_MS, 4, 230)} height="48" rx="7" fill="none" stroke="var(--eos)" stroke-width="3" style="transition: width 900ms" />
             <text x="150" y="477" text-anchor="middle" class="result">D − H = {seconds(DUPLEX_DELIVERED_MS)} − {seconds(DUPLEX_HEARD_MS)}</text>
             <text x="150" y="507" text-anchor="middle" class="result">= {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('not played', '还没播放')}</text>
           </g>
