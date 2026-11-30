@@ -33,11 +33,107 @@ The article records one single-node startup. It does not establish a normal star
 
 ### Next
 
-How does the launch configuration join two machines into one service? The next step draws their roles.
+The startup log shows an HTTP entrance, not a successful model run. The next step checks that entrance and requests one answer.
 
 Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:69-88`; `lib/llm/src/engines/sglang/worker.rs:341-343` and `launch/dynamo-run/src/lib.rs:407-410` at `ai-dynamo/dynamo@670661f6`.
 
-## Step 2 · Two nodes use different request inputs
+## Step 2 · Check the entrance, then ask one question
+
+**One sentence.** Record the versions, choose the entrance check for your server and require one whole answer before adding machines.
+
+### On the stage
+
+- The version card is an example, not an installation instruction. It names Dynamo `670661f6` and the old guide's SGLang `0.4.2`; a new experiment records the versions actually installed.
+- Blue marks only the current card. A `?` marks a card the animation has not reached; revealed cards keep their contents.
+- The two entrance rows are alternatives. Direct SGLang uses `/health`, where HTTP 200 means the entrance answered. This fixed Dynamo has no `/health` route. It uses `/v1/models`, where a returned model name means the model is registered. Choose the row for your server. Neither row runs the model.
+- The answer card asks for one whole answer with `stream:false` and a cap of eight tokens. A returned answer means the model ran once. Quality, speed and other machines remain unchecked.
+
+### Formula and symbols
+
+$$B=E_{\mathrm{answered}}\land A_{\mathrm{nonempty}},\qquad N_{\mathrm{req}}=1,\qquad N_{\mathrm{new}}\le8$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B$ | Evidence that the basic service path works | This step's entrance and answer checks |
+| $E_{\mathrm{answered}}$ | The chosen entrance responds: HTTP 200 from direct SGLang `/health`, or a model name from Dynamo `/v1/models` | Routes shown in this step |
+| $A_{\mathrm{nonempty}}$ | One non-empty answer from the non-streaming chat request | This step's answer card |
+| $N_{\mathrm{req}}$ | Requests used for the answer check | This step: 1 |
+| $N_{\mathrm{new}}$ | New tokens allowed in that answer | Teaching cap in `numbers.ts`: at most 8 |
+
+### The numbers on the stage
+
+For direct SGLang, the entrance value is 200. For this fixed Dynamo service, it is the registered model name. Both cases still require $A_{\mathrm{nonempty}}$: the entrance response alone does not prove a model run.
+
+The answer check uses $N_{\mathrm{req}}=1$ and $N_{\mathrm{new}}\le8$. The cap is a teaching choice, not a Dynamo default. This step deliberately uses non-streaming JSON; Step 7 switches to `stream:true` and keeps that mode through the client-timing example.
+
+### Run it · not drawn
+
+For the fixed Dynamo service, replace `<model>` with the startup model name and run the checks after the startup log appears. The POST path, loopback address and response field below are operational details; they are not drawn on the slide.
+
+```bash
+curl --fail-with-body http://127.0.0.1:8080/v1/models
+
+curl --fail-with-body http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "<model>",
+    "messages": [{"role": "user", "content": "What is the capital of South Africa?"}],
+    "max_completion_tokens": 8,
+    "stream": false
+  }'
+```
+
+Check `choices[0].message.content` in the returned JSON. A direct SGLang `/health` response of 200 can bypass generation when <code>SGLANG_<wbr>ENABLE_HEALTH_<wbr>ENDPOINT_GENERATION</code> is off, so it cannot replace this answer check. Dynamo's `/v1/models` likewise lists registration rather than running the model.
+
+### Version bridge · not drawn
+
+At current SGLang commit <code>50ed4c011ffb37e1c162<wbr>48b99deab7d4dbdde79b</code>, <code>python3 -m <wbr>sglang.launch_server</code> remains supported and `sglang serve` is the recommended entrypoint. The old Dynamo guide instead uses `dynamo-run` and pins `sglang[all]==0.4.2`. Do not move flags or routes between those commands without checking their versions. The stage's version card identifies the chapter's Dynamo evidence, while the direct-SGLang `/health` and alias evidence uses the current SGLang commit.
+
+### Next
+
+A missing entrance or answer can have several causes. The next step matches four common error categories to the layer to inspect before changing the service setup.
+
+Sources: <code>Awesome-ML-SYS-Tutorial/<wbr>sglang/<wbr>nvidia-dynamo/<wbr>dynamo.md:24-29,69-95</code>; <code>lib/llm/src/http/service/<wbr>service_v2.rs:96-114</code> and <code>lib/llm/src/http/service/<wbr>openai.rs:514-533</code> at `ai-dynamo/dynamo@670661f6`; <code>python/sglang/<wbr>launch_server.py:55-60</code> and <code>python/sglang/srt/<wbr>entrypoints/<wbr>http_server.py:600-621</code> at `sgl-project/sglang@50ed4c0`; zero-to-sglang Part 0.2 §§Requirements, Installing, Sending requests and Part IV Chapter 1 §4.1.
+
+## Step 3 · Match the error to its layer
+
+**One sentence.** Match a startup error to GPU memory, the CUDA driver, model download or the HTTP port before changing the service setup.
+
+### On the stage
+
+- The four cards are alternative failure categories, not four failures observed in this chapter.
+- `GPU MEMORY FULL` first distinguishes weight loading from answering. The next check is GPU memory.
+- `CUDA / DRIVER ERROR` defines the driver as the GPU's driver software. The next check compares that driver with the installed packages.
+- `MODEL DOWNLOAD STOPS` points to the network, model permission and disk space.
+- `PORT ALREADY BUSY` defines a port as HTTP's numbered door. The remedy changes `--port` and the request address together.
+- Blue marks the current clue; a `?` marks an unreached card. The categories are a checklist, not proof that one error string has only one possible cause.
+
+### Formula and symbols
+
+$$e\mapsto L(e)\mapsto C(e),\qquad |\mathcal L|=4$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $e$ | An error seen during startup or the first request | The reader's own log, not a reproduced failure here |
+| $L(e)$ | The layer associated with that error | One of the four cards in this step |
+| $C(e)$ | The first check or coordinated change for that layer | The same card |
+| $\mathcal L$ | The checklist's four layers: GPU memory, CUDA driver, model download and HTTP port | This step |
+
+### The numbers on the stage
+
+The checklist has four categories. It supplies no failure counts and no timings because this chapter did not inject failures or run a benchmark.
+
+### Checks behind the cards · not drawn
+
+For GPU memory, distinguish weight loading from serving before choosing a smaller model, supported quantization or a different cache budget. For CUDA/driver errors, compare the driver, installed packages, GPU support and worker logs. For downloads, check connectivity, model access and disk space; mirror environment variables must be set in the terminal that launches the server. For a busy port, change `--port` and the request address together.
+
+### Next
+
+With basic failures assigned to concrete layers, the next step adds a second machine and gives each machine a different request-input role.
+
+Sources: zero-to-sglang Part 0.2 §FAQ and Part IV Chapter 1 §4.2. The old guide's silent-initialization warning remains specific to Step 6; these four cards do not claim that every Dynamo failure has one cause.
+
+## Step 4 · Two nodes use different request inputs
 
 **One sentence.** The public config shares one model and `dist-init-addr` across two nodes, with `in=http` on node 0 and `in=none` on node 1.
 
@@ -69,14 +165,14 @@ The two machines have distinct input roles. The next step opens `--tensor-parall
 
 Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; `launch/dynamo-run/src/lib.rs:235-250,407-443`, `lib/llm/src/engines/sglang/subprocess.rs:59-65` and `lib/llm/src/engines/sglang/sglang_inc.py:43-48` at `ai-dynamo/dynamo@670661f6`.
 
-## Step 3 · Eight TP workers span two nodes
+## Step 5 · Eight TP workers span two nodes
 
 **One sentence.** `--tensor-parallel-size 8` assigns eight workers to one model's computation, with four workers launched on each node in this config.
 
 ### On the stage
 
 - `Tensor parallel`, abbreviated TP, splits one model's computation across workers. Each blue box is one TP worker.
-- Node 0 holds TP ranks 0–3 and node 1 holds TP ranks 4–7. These global worker identifiers differ from Step 2's `node-rank` values.
+- Node 0 holds TP ranks 0–3 and node 1 holds TP ranks 4–7. These global worker identifiers differ from Step 4's `node-rank` values.
 - Both nodes use `--tensor-parallel-size 8`. The flag counts the whole TP group, not eight workers per node.
 - The bottom derives four workers per node with $8÷2=4$. This chapter does not repeat TP matrix partitioning; Chapter 4 showed why these workers exchange tensors.
 
@@ -87,9 +183,9 @@ $$W_{\mathrm{node}}=\frac{N_{\mathrm{TP}}}{N_{\mathrm{node}}},\qquad R_r=\{rW_{\
 | Symbol | Meaning | Source |
 |---|---|---|
 | $N_{\mathrm{TP}}$ | Workers in the whole TP group | `--tensor-parallel-size 8` |
-| $N_{\mathrm{node}}$ | Number of nodes | Step 2: 2 |
+| $N_{\mathrm{node}}$ | Number of nodes | Step 4: 2 |
 | $W_{\mathrm{node}}$ | Workers launched on each node | Calculated in this step |
-| $r$ | Current node identifier | Step 2: 0 or 1 |
+| $r$ | Current node identifier | Step 4: 0 or 1 |
 | $R_r$ | Global TP ranks on node $r$ | Expanded from the source formula here |
 
 ### The numbers on the stage
@@ -120,14 +216,14 @@ Where does the HTTP input appear while all eight workers start? The next step co
 
 Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; `lib/llm/src/engines/sglang/worker.rs:283-343` and `lib/llm/src/engines/sglang/sglang_inc.py:79-89` at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`.
 
-## Step 4 · Preflight checks and local readiness
+## Step 6 · Preflight checks and local readiness
 
 **One sentence.** Check the model, versions and meeting address first; each node then waits for four local workers, with worker processes and logs guiding failures.
 
 ### On the stage
 
 - The top row is the `preflight`, checks before startup: use one model, keep software versions compatible and reach the shared `dist-init-addr`. This is an experiment checklist, not a check that Dynamo performs automatically.
-- Each node retains Step 3's four TP workers. Labels `r0 ✓` through `r7 ✓` mark workers that have signaled readiness.
+- Each node retains Step 5's four TP workers. Labels `r0 ✓` through `r7 ✓` mark workers that have signaled readiness.
 - Node 0 enters HTTP input after local readiness. Node 1 stays at `in=none` while its workers join the same TP group.
 - The bottom records the old guide's limitation: if an SGLang worker fails during initialization, `dynamo-run` may exit silently. Without readiness, inspect worker processes and logs instead of watching only the HTTP port.
 
@@ -137,10 +233,10 @@ $$N_{\mathrm{ready},0}=|R_0|=4,\qquad N_{\mathrm{ready},1}=|R_1|=4$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $R_0,R_1$ | TP rank sets on the two nodes | Step 3 |
+| $R_0,R_1$ | TP rank sets on the two nodes | Step 5 |
 | $N_{\mathrm{ready},0}$ | Ready local workers on node 0 | Readiness check in this step |
 | $N_{\mathrm{ready},1}$ | Ready local workers on node 1 | Readiness check in this step |
-| $|R_r|$ | Number of ranks in set $R_r$ | Step 3: four in each set |
+| $|R_r|$ | Number of ranks in set $R_r$ | Step 5: four in each set |
 
 ### The numbers on the stage
 
@@ -156,7 +252,7 @@ After checking processes and readiness logs, send a minimal HTTP request to test
 
 Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:130-132`; `lib/llm/src/engines/sglang/worker.rs:305-343` and `launch/dynamo-run/src/lib.rs:253-270,407-443` at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part4/第1章_用Cookbook部署SGLang.md:17-24,48-98`.
 
-## Step 5 · Send one streaming request
+## Step 7 · Send one streaming request
 
 **One sentence.** Set `stream:true` on the short request so node 0 returns new answer pieces as SSE deltas.
 
@@ -164,7 +260,7 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:130-132`; `lib/
 
 - The client sends a model name, one user question, `max_completion_tokens 8` and `stream: true`. The cap still limits generation to at most eight new tokens.
 - `stream:true` keeps one HTTP response open. Server-Sent Events (SSE) carry `data:` events on that response, and `choices[0].delta.content` holds the new answer piece in each event.
-- The request goes only to node 0 at `HTTP :8080`, Step 2's `in=http out=sglang` entrance. Orange marks the SSE stream returning to the client.
+- The request goes only to node 0 at `HTTP :8080`, Step 4's `in=http out=sglang` entrance. Orange marks the SSE stream returning to the client.
 - `data: [DONE]` is the chat interface's end marker. One stream proves neither answer quality nor speed or concurrency.
 
 ### Formula and symbols
@@ -202,13 +298,13 @@ The stream is returning answer pieces. The next step follows those pieces throug
 
 Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`; `launch/dynamo-run/src/input/http.rs:15-22,85-108` at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`.
 
-## Step 6 · Rank 0 hands work to the TP group
+## Step 8 · Rank 0 hands work to the TP group
 
 **One sentence.** Local ZMQ carries token IDs to node 0's rank 0 leader, which hands work to all eight TP workers before the HTTP path sends SSE deltas.
 
 ### On the stage
 
-- The blue input path starts with Step 5's `stream:true` request. Node 0 turns text into token IDs, then local ZMQ carries them to rank 0's scheduler. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
+- The blue input path starts with Step 7's `stream:true` request. Node 0 turns text into token IDs, then local ZMQ carries them to rank 0's scheduler. ZMQ is a message socket between local processes; Ch. 9 Steps 6–9 in the first book showed these channels.
 - The TP group box is drawn open: one row of four workers per node, r0–r3 on node 0 and r4–r7 on node 1. `NODE 0 · LEADER` and `rank 0 · assigns work` identify the leader's role, not a ninth worker. The pinned source calls this process a scheduler. The cross-rank handoff carries work from the leader to node 1's workers over torch distributed, and the workers exchange tensors as they compute, as Chapter 4 Steps 4 and 6 showed.
 - The orange output path carries new token IDs back through rank 0. Local ZMQ feeds node 0's response path, which turns token IDs into text and sends SSE deltas to the client.
 - The two rows show the same nodes and workers at input and output time. The figure omits serialization, socket buffering, cancellation and error paths.
@@ -220,8 +316,8 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 | Symbol | Meaning | Source |
 |---|---|---|
 | $r_{\mathrm{leader}}$ | TP rank whose scheduler leads this request | Fixed-version configuration: 0 |
-| $R_{\mathrm{compute}}$ | Ranks participating in this TP computation | Step 3 |
-| $R_0,R_1$ | Rank sets on the two nodes | Step 3: four each |
+| $R_{\mathrm{compute}}$ | Ranks participating in this TP computation | Step 5 |
+| $R_0,R_1$ | Rank sets on the two nodes | Step 5: four each |
 
 ### The numbers on the stage
 
@@ -237,13 +333,13 @@ The request and stream now have a visible path. The next step measures delta arr
 
 Sources: `launch/dynamo-run/src/input/http.rs:15-22,85-108`, `launch/dynamo-run/src/lib.rs:235-250` and `lib/llm/src/engines/sglang/worker.rs:305-324,425-443,588-758` at `ai-dynamo/dynamo@670661f6`; Ch. 9 Steps 6–9 in the first book; Chapter 4 Steps 4 and 6 in this book.
 
-## Step 7 · Measure the same stream at the client
+## Step 9 · Measure the same stream at the client
 
 **One sentence.** The client measures TTFT from request submission to delta 1, then adds three later delta gaps to get E2E.
 
 ### On the stage
 
-- The client sends Step 5's `stream:true` request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.
+- The client sends Step 7's `stream:true` request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.
 - The first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.
 - This constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.
 - Both timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.
@@ -272,11 +368,11 @@ The one-token-per-delta assumption applies only to this constructed example. The
 
 ### Next
 
-The service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 8 separates the recorded evidence from the unchecked claims.
+The service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 10 separates the recorded evidence from the unchecked claims.
 
 Sources: Chapter 1 Steps 1, 2 and 4 in this book; `DEMO_*` and `DYNAMO_SMOKE_MAX_TOKENS` in `src/ml-sys/numbers.ts`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`; `zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`; the generation, training and weight-update sequence in `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81`.
 
-## Step 8 · Record what the service actually proved
+## Step 10 · Record what the service actually proved
 
 **One sentence.** A verification record separates the setup and evidence from the checks left blank, so one returned stream is not counted as a quality or speed result.
 
@@ -292,15 +388,15 @@ $$N_{\mathrm{TP}}=N_{\mathrm{nodes}}\times N_{\mathrm{workers/node}}=2\times4=8$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N_{\mathrm{TP}}$ | TP workers in the configuration | Step 3 |
-| $N_{\mathrm{nodes}}$ | Machines in the public example | Step 2: 2 |
-| $N_{\mathrm{workers/node}}$ | TP workers on each machine | Step 3: 4 |
+| $N_{\mathrm{TP}}$ | TP workers in the configuration | Step 5 |
+| $N_{\mathrm{nodes}}$ | Machines in the public example | Step 4: 2 |
+| $N_{\mathrm{workers/node}}$ | TP workers on each machine | Step 5: 4 |
 
 The blanks are unfilled fields for a real run, not zeroes, failed requests or measurements.
 
 ### Derived · not drawn
 
-Step 7's `0`, `250` and `325` ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.
+Step 9's `0`, `250` and `325` ms stay out of this record because they are constructed teaching times from that step, not measurements from this service.
 
 ### Why these fields
 
@@ -312,4 +408,4 @@ When a change claims a speedup, Chapter 14 Step 7 extends this record with the e
 
 Chapter 16 Step 6 reuses this record as a service-change PR attachment. Here, the next chapter moves from one inference service to slime's loop of answers, training and new weights.
 
-Sources: [zero-to-sglang Part 0.2: Deploy Your First SGLang Server](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Deploy-Your-First-SGLang-Server.html), especially startup and the first request; [Part IV Chapter 1: Deploying SGLang with the Cookbook](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter1_Deploying-SGLang-with-the-Cookbook.html), §§4–5. The chapter's configuration and pinned Dynamo commit come from Steps 2–6.
+Sources: [zero-to-sglang Part 0.2: Deploy Your First SGLang Server](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Deploy-Your-First-SGLang-Server.html), especially startup and the first request; [Part IV Chapter 1: Deploying SGLang with the Cookbook](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter1_Deploying-SGLang-with-the-Cookbook.html), §§4–5. The chapter's configuration and pinned Dynamo commit come from Steps 2–8.

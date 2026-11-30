@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { DYNAMO_LOG_READY_US, DYNAMO_LOG_HTTP_US, DYNAMO_READY_TO_HTTP_US, DYNAMO_HTTP_PORT, DYNAMO_NUM_NODES, DYNAMO_DIST_INIT_PORT, DYNAMO_TP_SIZE, DYNAMO_TP_PER_NODE, DYNAMO_TP_RANKS_BY_NODE, DYNAMO_SMOKE_MAX_TOKENS, DEMO_REQUEST_SENT_MS, DEMO_FIRST_TOKEN_MS, DEMO_LAST_TOKEN_MS, DEMO_TTFT_MS, DEMO_ITL_GAPS_MS, DEMO_ITL_TOTAL_MS, DEMO_E2E_MS } from '../../ml-sys/numbers';
+  import { DYNAMO_LOG_READY_US, DYNAMO_LOG_HTTP_US, DYNAMO_READY_TO_HTTP_US, DYNAMO_HTTP_PORT, DYNAMO_VERSION_SHORT, DYNAMO_GUIDE_SGLANG_VERSION, DYNAMO_NUM_NODES, DYNAMO_DIST_INIT_PORT, DYNAMO_TP_SIZE, DYNAMO_TP_PER_NODE, DYNAMO_TP_RANKS_BY_NODE, DYNAMO_SMOKE_MAX_TOKENS, DEMO_REQUEST_SENT_MS, DEMO_FIRST_TOKEN_MS, DEMO_LAST_TOKEN_MS, DEMO_TTFT_MS, DEMO_ITL_GAPS_MS, DEMO_ITL_TOTAL_MS, DEMO_E2E_MS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -13,6 +13,12 @@
   const steps = [{
     caption: `The public log waits ${(DYNAMO_LOG_READY_US / 1_000_000).toFixed(2)} s for SGLang readiness. HTTP starts ${(DYNAMO_READY_TO_HTTP_US / 1_000_000).toFixed(2)} s later, after the worker is ready.`,
     captionZh: `公开日志里，SGLang 就绪等了 ${(DYNAMO_LOG_READY_US / 1_000_000).toFixed(2)} 秒。HTTP 又过 ${(DYNAMO_READY_TO_HTTP_US / 1_000_000).toFixed(2)} 秒才启动。`,
+  }, {
+    caption: 'Check the entrance, then ask one question. A returned answer shows the model ran once.',
+    captionZh: '先查入口，再问一个问题。有回答就说明模型跑了一次。',
+  }, {
+    caption: 'If startup fails, match the error to its layer. Fix that layer before changing the service setup.',
+    captionZh: '启动失败时，先按报错找层。先修那层，再改服务配置。',
   }, {
     caption: 'The public config gives both nodes one model and meeting address. Only node 0 accepts HTTP; node 1 uses in=none.',
     captionZh: '两节点共用模型和会合地址。0 号接 HTTP；1 号写 in=none。',
@@ -56,7 +62,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [4, 3, 3, 5, 4, 6, 6, 5];
+  const PHASE_COUNTS = [4, 3, 4, 3, 3, 5, 4, 6, 6, 5];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -83,13 +89,13 @@
   const arrivalTopZh = $derived(['收到第 1 个 delta', '收到第 2 个 delta', '收到第 3 个 delta', '收到末个 delta'][arrivalIndex]);
   const gapsSoFar = $derived(DEMO_ITL_GAPS_MS.slice(0, arrivalIndex).reduce((sum, gap) => sum + gap, 0));
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 650 : step === 4 ? 640 : step === 5 ? 790 : step === 6 ? 630 : step === 7 ? 760 : 520) : (step === 3 || step === 7 ? 460 : step === 4 ? 460 : step === 5 ? 440 : 400));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 650 : step === 6 ? 640 : step === 7 ? 790 : step === 8 ? 630 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 || step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 440 : 400));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion && step !== 7}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion && step !== 9}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <defs>
         <marker id="serve-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
@@ -148,6 +154,68 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Public single-node log, not a multi-node timing target.', '公开单节点日志，不是多节点耗时目标。')}</text>
       {:else if step === 1}
+        <text x={phone ? 18 : 36} y="30" class="title">{t('One service, one question', '一个服务，一个问题')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t('blue = current card · ? = not reached yet', '蓝 = 当前卡片 · ? = 还没走到')}</text>
+        <rect x={phone ? 20 : 40} y="76" width={phone ? 260 : 640} height={phone ? 70 : 48} rx="11" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y={phone ? 101 : 96} text-anchor="middle" class="small strong">{t('EXAMPLE VERSIONS · RECORD YOUR OWN', '版本示例 · 自己安装的要另记')}</text>
+        {#if phone}
+          <text x="150" y="123" text-anchor="middle" class="tiny">Dynamo {DYNAMO_VERSION_SHORT}</text>
+          <text x="150" y="139" text-anchor="middle" class="tiny">SGLang {DYNAMO_GUIDE_SGLANG_VERSION}</text>
+        {:else}
+          <text x="360" y="117" text-anchor="middle" class="code">Dynamo {DYNAMO_VERSION_SHORT} · SGLang {DYNAMO_GUIDE_SGLANG_VERSION}</text>
+        {/if}
+        {#each [
+          { phase: 1, title: '1 · IS THE SERVICE THERE?', titleZh: '1 · 服务在吗？', lines: [
+            ['SGLang /health → 200 = answered', 'SGLang /health → 200 = 入口有回应'],
+            ['Dynamo /v1/models → model listed', 'Dynamo /v1/models → 模型已登记'],
+            ["choose your server's row", '按你的服务选一行'],
+            ['entrance only · no model run yet', '只查入口 · 还没运行模型'],
+          ] },
+          { phase: 2, title: '2 · CAN IT ANSWER?', titleZh: '2 · 能回答吗？', lines: [
+            ['stream:false = one whole answer', 'stream:false = 一次完整回答'],
+            [`cap: ${DYNAMO_SMOKE_MAX_TOKENS} tokens`, `上限：${DYNAMO_SMOKE_MAX_TOKENS} 个 token`],
+            ['one answer = model ran once', '一个回答 = 模型跑了一次'],
+            ['quality, speed, other machines: unchecked', '质量、速度、其他机器：都没查'],
+          ] },
+        ] as check, i}
+          {@const x = phone ? 20 : i === 0 ? 40 : 370}
+          {@const y = phone ? i === 0 ? 162 : 298 : 140}
+          <rect x={x} y={y} width={phone ? 260 : 310} height="120" rx="11" fill={phase === check.phase ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === check.phase ? 'var(--accent)' : 'var(--line)'} />
+          {#if phase >= check.phase}
+            <text x={x + 16} y={y + 24} class="small strong">{t(check.title, check.titleZh)}</text>
+            {#each check.lines as line, j}
+              <text x={x + 16} y={y + 47 + j * 19} class="tiny">{t(line[0], line[1])}</text>
+            {/each}
+          {:else}
+            <text x={x + (phone ? 130 : 155)} y={y + 69} text-anchor="middle" class="result">?</text>
+          {/if}
+        {/each}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Dynamo: /v1/models, not /health.' : 'Fixed Dynamo has no /health route; /v1/models is its entrance check.', 'Dynamo 查 /v1/models，不查 /health。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Next: match errors to layers.' : 'Next: match a startup failure to the layer to inspect.', '下一步：按报错找到要检查的层。')}</text>
+      {:else if step === 2}
+        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Read the error first' : 'Read the error before changing the service setup', '先看报错，再改服务配置')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t('blue = current clue · ? = not reached yet', '蓝 = 当前线索 · ? = 还没走到')}</text>
+        {#each [
+          { title: 'GPU MEMORY FULL', titleZh: 'GPU 显存已满', lines: [['weights loading or answering?', '加载权重还是回答时？'], ['check GPU memory first', '先检查 GPU 显存']] },
+          { title: 'CUDA / DRIVER ERROR', titleZh: 'CUDA / 驱动报错', lines: [["driver = GPU's driver software", 'driver = GPU 的驱动软件'], ['check driver + installed packages', '检查驱动和已安装的软件包']] },
+          { title: 'MODEL DOWNLOAD STOPS', titleZh: '模型下载停住', lines: [['check network + model permission', '检查网络和模型权限'], ['check disk space', '检查磁盘空间']] },
+          { title: 'PORT ALREADY BUSY', titleZh: '端口已被占用', lines: [["port = HTTP's numbered door", 'port = HTTP 的编号门'], ['change --port + request address', '修改 --port 和请求地址']] },
+        ] as error, i}
+          {@const x = phone ? 20 : i % 2 === 0 ? 40 : 370}
+          {@const y = phone ? 88 + i * 112 : 88 + Math.floor(i / 2) * 108}
+          <rect x={x} y={y} width={phone ? 260 : 310} height="92" rx="11" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} />
+          {#if phase >= i}
+            <text x={x + 16} y={y + 25} class="small strong">{t(error.title, error.titleZh)}</text>
+            {#each error.lines as line, j}
+              <text x={x + 16} y={y + 51 + j * 21} class="tiny">{t(line[0], line[1])}</text>
+            {/each}
+          {:else}
+            <text x={x + (phone ? 130 : 155)} y={y + 55} text-anchor="middle" class="result">?</text>
+          {/if}
+        {/each}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Guide categories, not failures we ran.' : 'These are deployment-guide categories, not failures we ran.', '这些是指南里的故障类别，不是本章实际发生的故障。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Next: two nodes join one service.' : 'Next: two nodes share one model and a meeting address.', '下一步：两个节点加入同一服务。')}</text>
+      {:else if step === 3}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Two nodes, two request roles', '两台节点，两种请求入口')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'node = one machine · one shared address' : 'node = one machine · dist-init-addr = shared meeting address', 'node = 一台机器 · dist-init-addr 是会合地址')}</text>
         {#if !phone}
@@ -190,7 +258,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t("Placeholders replace the article's local path and IP.", '占位符代替原文的本机路径和 IP。')}</text>
-      {:else if step === 2}
+      {:else if step === 4}
         <text x={phone ? 18 : 36} y="30" class="title">{t('The TP flag assigns eight workers', 'TP 参数安排 8 个 worker')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'TP = split model math across workers' : 'tensor parallel (TP) = split one model\'s math across workers', 'TP = 把同一模型的计算分给多个 worker')}</text>
         {#if !phone}
@@ -232,7 +300,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Blue = one TP worker; ranks are unique across nodes.', '蓝色 = 一个 TP worker；rank 跨节点不重复。')}</text>
-      {:else if step === 3}
+      {:else if step === 5}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Check first, then wait for readiness', '先检查配置，再等 worker 就绪')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('preflight = checks before starting the workers', 'preflight = 启动 worker 前的检查')}</text>
         {#if !phone}
@@ -287,7 +355,7 @@
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Old guide: initialization failure may exit silently.', '旧版指南提醒：初始化失败可能静默退出。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Check worker logs; ready is not a response.' : 'Check worker processes and logs; a ready log is not a response.', '检查 worker 进程与日志；就绪不等于请求成功。')}</text>
-      {:else if step === 4}
+      {:else if step === 6}
         <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'One streaming request' : 'Send one streaming request', '发一个流式请求')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'SSE delta = a new answer piece' : 'SSE delta = one new answer piece on the same HTTP response', phone ? 'SSE delta = 新回答片段' : 'SSE delta = 同一次 HTTP 回答里新到的一小段')}</text>
         {#if !phone}
@@ -340,7 +408,7 @@
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Placeholders replace local names; 8 is a teaching cap.', '占位符代替本机名称；8 是教学上限。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('One stream does not test quality, speed or concurrency.', '一条流不检验质量、速度或并发。')}</text>
-      {:else if step === 5}
+      {:else if step === 7}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Rank 0 leads the TP workers', 'rank 0 给 worker 派活')}</text>
         {#if phone}
           <text x="18" y="55" class="label">{t('ZMQ = local messages · blue in · orange out', 'ZMQ = 本机消息 · 蓝进 · 橙出')}</text>
@@ -468,7 +536,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fixed path; buffering is omitted.' : 'Fixed Dynamo path; serialization and socket buffering are omitted.', phone ? '固定路径；不展开缓冲。' : '固定 Dynamo 路径；不展开序列化和 socket 缓冲。')}</text>
-      {:else if step === 6}
+      {:else if step === 8}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Put the timers at the client', '在客户端放计时点')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'orange = SSE deltas · blue = time spans' : 'same stream:true request · orange = SSE delta arrivals · blue = time spans', phone ? '橙 = delta 到达 · 蓝 = 时间段' : '同一条 stream:true 请求 · 橙 = SSE delta 到达 · 蓝 = 时间段')}</text>
         {#if !phone}
@@ -525,14 +593,14 @@
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('What did this one stream actually prove?', '这一条流到底证明了什么？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Ch. 1 times · 1 token per delta here.' : 'Chapter 1 constructed times; one token per delta here, but real SSE events may differ.', phone ? '第 1 章构造时间；本例 1 delta = 1 token。' : '第 1 章构造时间；本例每个 delta 一个 token，真实 SSE 事件未必如此。')}</text>
-      {:else if step === 7}
+      {:else if step === 9}
         <text x={phone ? 18 : 36} y="30" class="title">{t('A service verification record', '服务验证记录')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'blue = recorded · orange = missing' : 'record = evidence to recheck · blue = recorded · orange = missing', '蓝 = 已记录 · 橙 = 还缺')}</text>
         {#if !phone}
           <rect x="30" y="82" width="320" height="278" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="46" y="110" class="section">SETUP</text>
           {#each [
-            { y: 140, text: 'VERSION · Dynamo 670661f6', textZh: '版本 · Dynamo 670661f6' },
+            { y: 140, text: `VERSION · Dynamo ${DYNAMO_VERSION_SHORT}`, textZh: `版本 · Dynamo ${DYNAMO_VERSION_SHORT}` },
             { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · 4 / node · TP ${DYNAMO_TP_SIZE} · <model>`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · 4 / node · TP ${DYNAMO_TP_SIZE} · <model>` },
             { y: 220, text: 'HARDWARE · GPU + memory: ______', textZh: '硬件 · GPU + 显存：______', missing: true },
             { y: 260, text: `ENTRY · HTTP :${DYNAMO_HTTP_PORT} · stream:true`, textZh: `入口 · HTTP :${DYNAMO_HTTP_PORT} · stream:true` },
@@ -559,7 +627,7 @@
           <rect x="20" y="82" width="260" height="220" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="36" y="110" class="section">SETUP</text>
           {#each [
-            { y: 140, text: 'VERSION · Dynamo 670661f6', textZh: '版本 · Dynamo 670661f6' },
+            { y: 140, text: `VERSION · Dynamo ${DYNAMO_VERSION_SHORT}`, textZh: `版本 · Dynamo ${DYNAMO_VERSION_SHORT}` },
             { y: 180, text: `CONFIG · ${DYNAMO_NUM_NODES} nodes · 4 / node · TP ${DYNAMO_TP_SIZE}`, textZh: `配置 · ${DYNAMO_NUM_NODES} 节点 · 4 / node · TP ${DYNAMO_TP_SIZE}` },
             { y: 220, text: 'HARDWARE · GPU + memory: ______', textZh: '硬件 · GPU + 显存：______', missing: true },
             { y: 260, text: `ENTRY · HTTP :${DYNAMO_HTTP_PORT} · stream:true`, textZh: `入口 · HTTP :${DYNAMO_HTTP_PORT} · stream:true` },

@@ -1,3 +1,16 @@
+## 2026-11-30 15:55 PST · lane k2 · Z02 · ML 05 基本服务检查与分类排障
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `ba080c1e`，工作树干净。Z25 已由 `d0be249c` 推送。direction 中的 ML-47／63／67／31／59 在当前树已有 queued 教程修复，保持原状、不返工、不自行销项，也不做零教程 diff 轮；因此取下一未做规划项 **Z02**。只改 ML 05、ML 16 的对应引用、规划对照、生成 transcript、本轮审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **教程改动**：新增 Step 2，把版本记录、两行二选一的入口检查和一个 `stream:false` 的完整回答分开。直接 SGLang 用 `/health → 200`，固定 Dynamo 用 `/v1/models → model listed`；台上明确两行不会都执行、只查入口、8 个 token 是上限、一个回答只证明模型跑了一次，质量、速度和其他机器都没查。新增 Step 3 单独讲 GPU 显存、CUDA 驱动、模型下载和端口四类报错，用 `driver = GPU 的驱动软件`、`port = HTTP 的编号门`解释新词，并标明这些是指南类别，不是本章复现的故障。原 Steps 2–8 顺延为 4–10，Step 7 才切换到 `stream:true`，Step 10 的验证记录及 ML 16 引用同步。
+- **事实与版本边界**：固定 Dynamo `670661f6` 的路由表没有 `/health`，本章没有照搬课程的该路由；当前 SGLang `50ed4c011ffb37e1c16248b99deab7d4dbdde79b` 仍支持 `python3 -m sglang.launch_server`，推荐 `sglang serve`。版本卡只标识教程证据，不要求读者照抄安装。curl、POST 路径、回环地址、响应字段和额外排障建议分别放在 `Run it · not drawn`、`Checks behind the cards · not drawn`／「图外说明」，不冒充台上内容。
+- **独立冷读**：`general` reviewer 首轮报出术语过多、multi-node 边界未上演、图外命令混入图上三段；第二轮又指出 node／cluster 前向术语和图外排障建议未标。把服务检查与排障拆成两步、补齐大白话和图外标记后，终审 **GO（Z02 范围）**。这不是协调 verdict，也不宣告 ML 05 整章 GO。
+- **作者评分卡**（不是协调 verdict）：Steps 2／3 均为 R1–R5 **10/10**、机制 R6 **2/2（H）**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。R1 分别为「先查服务入口，再问一个问题；有回答只说明模型跑了一次」「启动坏了先看报错，先修它指出的那一层」。
+- **机制与呈现矩阵**：`.bot/out/z02-basic-service-audit-v2/report.json` 为 **42 舞台状态、30/30 个 H 类机制转变、16 个 deep 状态、`failures=[]`**。Steps 2／3 × 英中桌面／中文 390 px × direct／前步入口 × 全相位，direct／前步入口末相一致；最低可见字号 **11.760 CSS px**，deep 打开后舞台最低 **10.760 CSS px**，文字重叠、SVG 出界、卡片越界和页面横溢均为 **0**。16 个 deep 状态均通过展开、焦点进入、连续 Tab 圈定、Escape 关闭和焦点返回，deep 横溢为 **0**。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；该配置只把 Vite cache 放到可写目录并允许现有 `node_modules` symlink 的真实路径，因为默认 build 在 unlink `node_modules/.vite` 时得到 EPERM。ML 05 十步 transcript 和 readability 全过；ML 05／16 deep-check、zh-check 全过；ML 05 英中 360／390／430 px mobile 和中文 Steps 2／3 字号门全过；`git diff --check` 干净。transcript 连续重生成逐字一致，**2,250 词**，SHA-256 `2c0be92492b5616ac22df81458f5ef006e4dfcc54b4e32a32218b2887766600d`。四个 zero-to-sglang 部署链接均返回 **200**。
+- **证据与清理**：代表图 `.bot/out/z02-basic-service-audit-v2/s2-en-1440-direct-p2.png`、`.bot/out/z02-basic-service-audit-v2/s3-zh-390-direct-p3.png`；当前模型不支持图像输入，未声称看过 PNG 或视觉通过，布局结论来自真实浏览器 DOM、相位、几何和焦点操作。未跑全站回归、真实 SGLang／Dynamo、模型、GPU、故障注入、benchmark 或主人最终视觉验收。4362 dev server 已停止，本轮临时截图、失败旧审计和 Vite cache 已删除，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/05-distributed-serving/?step=2`；查看前在本目录运行 `npx astro dev --background --port 4362 --config .bot/out/astro-z02.mjs`。Z02 是否完成由协调固定复审决定；其他 queued 与开放 finding 不变。
+
+---
+
 ## 2026-11-30 15:06 PST · lane k2 · Z25 · ML 16 Step 7 公开 PR 的 CI／Review 证据清单
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a65e553e`，工作树干净。本书没有未排队的开放 P0／P1；ML-47 保持 queued，ML-49 不返工，CH-40 归 `ch`。按 SOUL 的下一规划步做 **Z25**。只改 ML 16、对应规划对照、生成 transcript 和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。本章仍不宣告整章 GO。

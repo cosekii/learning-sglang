@@ -33,11 +33,107 @@ $$W_{\mathrm{total}}=21.600474+0.847491=22.447965\ \mathrm{s}$$
 
 ### 接下来
 
-启动命令怎样把两台机器组成同一个服务？下一步先看两节点的分工。
+启动日志只说明 HTTP 入口已经出现，还不证明模型跑过。下一步先查入口，再要一个回答。
 
 来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:69-88`；`ai-dynamo/dynamo@670661f6` 的 `lib/llm/src/engines/sglang/worker.rs:341-343`、`launch/dynamo-run/src/lib.rs:407-410`。
 
-## 第 2 步 · 两个节点使用不同请求入口
+## 第 2 步 · 先查入口，再问一个问题
+
+**一句话。** 记下版本，按你的服务选择入口检查，再拿到一个完整回答，然后才增加机器。
+
+### 图上是什么
+
+- 版本卡只是示例，不是安装指令。它写着 Dynamo `670661f6` 和旧指南的 SGLang `0.4.2`；新实验要记实际安装的版本。
+- 蓝色只标当前卡片。`?` 表示动画还没走到；已经揭示的卡片保留内容。
+- 两行入口检查是二选一。直接 SGLang 用 `/health`，HTTP 200 表示入口有回应。固定 Dynamo 没有 `/health` 路由，改用 `/v1/models`，返回模型名表示模型已登记。按你的服务选一行；两行都不会运行模型。
+- 回答卡用 `stream:false` 要一个完整回答，上限是 8 个 token。有回答说明模型跑了一次；质量、速度和其他机器都没查。
+
+### 公式与符号
+
+$$B=E_{\mathrm{answered}}\land A_{\mathrm{nonempty}},\qquad N_{\mathrm{req}}=1,\qquad N_{\mathrm{new}}\le8$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $B$ | 基本服务路径可用的证据 | 本步的入口与回答检查 |
+| $E_{\mathrm{answered}}$ | 选中的入口有响应：直接 SGLang `/health` 返回 HTTP 200，或 Dynamo `/v1/models` 返回模型名 | 本步画出的路由 |
+| $A_{\mathrm{nonempty}}$ | 非流式对话请求返回的一个非空回答 | 本步回答卡 |
+| $N_{\mathrm{req}}$ | 回答检查发送的请求数 | 本步，1 |
+| $N_{\mathrm{new}}$ | 回答中允许生成的新 token 数 | `numbers.ts` 的教学上限，最多 8 |
+
+### 代入图上的数
+
+直接 SGLang 的入口值是 200；固定 Dynamo 的入口值是已登记的模型名。两种情况下都还需要 $A_{\mathrm{nonempty}}$：只有入口响应，不能证明模型跑过。
+
+回答检查使用 $N_{\mathrm{req}}=1$、$N_{\mathrm{new}}\le8$。8 是教学上限，不是 Dynamo 默认值。本步刻意使用非流式 JSON；第 7 步才改用 `stream:true`，并让后续客户端计时沿用这种模式。
+
+### 运行方法 · 图外说明
+
+对固定 Dynamo 服务，把 `<model>` 换成启动时的模型名，在启动日志出现后运行。下面的 POST 路径、回环地址和返回字段是操作细节，没有画在台上。
+
+```bash
+curl --fail-with-body http://127.0.0.1:8080/v1/models
+
+curl --fail-with-body http://127.0.0.1:8080/v1/chat/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "<model>",
+    "messages": [{"role": "user", "content": "What is the capital of South Africa?"}],
+    "max_completion_tokens": 8,
+    "stream": false
+  }'
+```
+
+检查返回 JSON 里的 `choices[0].message.content`。关闭 <code>SGLANG_<wbr>ENABLE_HEALTH_<wbr>ENDPOINT_GENERATION</code> 时，直接 SGLang 的 `/health` 可以不执行生成就返回 200，所以它不能替代回答检查。Dynamo 的 `/v1/models` 也只列出注册信息，不运行模型。
+
+### 版本桥 · 图外说明
+
+当前 SGLang 提交 <code>50ed4c011ffb37e1c162<wbr>48b99deab7d4dbdde79b</code> 仍支持 <code>python3 -m <wbr>sglang.launch_server</code>，推荐入口是 `sglang serve`。旧 Dynamo 指南使用 `dynamo-run`，并固定 `sglang[all]==0.4.2`。不核版本，就不能在两种命令之间搬参数或路由。台上的版本卡标识本章 Dynamo 证据；直接 SGLang 的 `/health` 和入口别名证据使用当前 SGLang 提交。
+
+### 接下来
+
+入口或回答失败可能有很多原因。下一步把四类常见报错对应到要检查的层，先修那层，再改服务配置。
+
+来源：<code>Awesome-ML-SYS-Tutorial/<wbr>sglang/<wbr>nvidia-dynamo/<wbr>dynamo.md:24-29,69-95</code>；`ai-dynamo/dynamo@670661f6` 的 <code>lib/llm/src/http/service/<wbr>service_v2.rs:96-114</code>、<code>lib/llm/src/http/service/<wbr>openai.rs:514-533</code>；`sgl-project/sglang@50ed4c0` 的 <code>python/sglang/<wbr>launch_server.py:55-60</code>、<code>python/sglang/srt/<wbr>entrypoints/<wbr>http_server.py:600-621</code>；zero-to-sglang 第 0 部分第 0.2 章「环境要求、安装、发请求」和第 4 部分第 1 章 §4.1。
+
+## 第 3 步 · 按报错找到要检查的层
+
+**一句话。** 启动报错时，先对应到 GPU 显存、CUDA 驱动、模型下载或 HTTP 端口，再决定要不要改服务配置。
+
+### 图上是什么
+
+- 四张卡是四种可能的故障类别，不是本章实际遇到的四次故障。
+- `GPU 显存已满`先分清是加载权重还是回答时出问题，下一步检查 GPU 显存。
+- `CUDA / 驱动报错`里的 driver 是 GPU 的驱动软件，下一步对照驱动和已安装的软件包。
+- `模型下载停住`指向网络、模型权限和磁盘空间。
+- `端口已被占用`里的 port 是 HTTP 的编号门。修改 `--port` 时，请求地址也要一起改。
+- 蓝色标当前线索，`?` 表示还没走到。这个清单不表示一个错误字符串只可能有一个原因。
+
+### 公式与符号
+
+$$e\mapsto L(e)\mapsto C(e),\qquad |\mathcal L|=4$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $e$ | 启动或首次请求时看到的错误 | 读者自己的日志，不是本章复现的故障 |
+| $L(e)$ | 这个错误对应的层 | 本步四张卡中的一张 |
+| $C(e)$ | 对这一层先做的检查或同步修改 | 同一张卡 |
+| $\mathcal L$ | 清单里的四层：GPU 显存、CUDA 驱动、模型下载和 HTTP 端口 | 本步 |
+
+### 代入图上的数
+
+清单有 4 类。本章没有注入故障或跑 benchmark，所以没有故障次数，也没有耗时可填。
+
+### 卡片背后的检查 · 图外说明
+
+显存不足时，先分清权重加载和运行阶段，再考虑小模型、受支持的量化或缓存预算。CUDA／驱动报错时，对照驱动、已安装的软件包、GPU 支持和 worker 日志。下载失败时检查网络、模型权限和磁盘空间；镜像环境变量必须设在启动服务的那个终端。端口被占用时，`--port` 和请求地址要一起改。
+
+### 接下来
+
+把基本故障分到具体的层以后，下一步加入第二台机器，并分清两台机器的请求入口。
+
+来源：zero-to-sglang 第 0 部分第 0.2 章「常见问题」和第 4 部分第 1 章 §4.2。旧指南的静默初始化警告仍只归第 6 步；这四张卡不表示每个 Dynamo 故障都只有一个原因。
+
+## 第 4 步 · 两个节点使用不同请求入口
 
 **一句话。** 公开配置让两个节点共用模型与 `dist-init-addr`，node 0 用 `in=http` 接请求，node 1 用 `in=none`。
 
@@ -69,14 +165,14 @@ node 0 使用 `in=http`、`node-rank 0`，node 1 使用 `in=none`、`node-rank 1
 
 来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`；`ai-dynamo/dynamo@670661f6` 的 `launch/dynamo-run/src/lib.rs:235-250,407-443`、`lib/llm/src/engines/sglang/subprocess.rs:59-65`、`lib/llm/src/engines/sglang/sglang_inc.py:43-48`。
 
-## 第 3 步 · 8 个 TP worker 分到两个节点
+## 第 5 步 · 8 个 TP worker 分到两个节点
 
 **一句话。** `--tensor-parallel-size 8` 让 8 个 worker 分担同一模型的计算，这份配置在每个节点启动 4 个。
 
 ### 图上是什么
 
 - `tensor parallel` 缩写为 TP，意思是把同一模型的计算分给多个 worker；每个蓝框是一个 TP worker。
-- node 0 里是 TP rank 0–3，node 1 里是 TP rank 4–7。这里的 TP rank 是 worker 的全局编号，不要与第 2 步的节点编号 `node-rank` 混为一谈。
+- node 0 里是 TP rank 0–3，node 1 里是 TP rank 4–7。这里的 TP rank 是 worker 的全局编号，不要与第 4 步的节点编号 `node-rank` 混为一谈。
 - 两个节点都写 `--tensor-parallel-size 8`，它表示整个 TP 组的 worker 总数，不是每节点 8 个。
 - 底部用 $8÷2=4$ 得到每节点 worker 数。本章不展开 TP 的矩阵切法，第 4 章已经讲过这些 worker 为什么需要交换张量。
 
@@ -87,9 +183,9 @@ $$W_{\mathrm{node}}=\frac{N_{\mathrm{TP}}}{N_{\mathrm{node}}},\qquad R_r=\{rW_{\
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $N_{\mathrm{TP}}$ | 整个 TP 组的 worker 总数 | `--tensor-parallel-size 8` |
-| $N_{\mathrm{node}}$ | 节点数 | 第 2 步，2 |
+| $N_{\mathrm{node}}$ | 节点数 | 第 4 步，2 |
 | $W_{\mathrm{node}}$ | 每个节点启动的 worker 数 | 本步计算 |
-| $r$ | 当前节点编号 | 第 2 步，0 或 1 |
+| $r$ | 当前节点编号 | 第 4 步，0 或 1 |
 | $R_r$ | 节点 $r$ 上的全局 TP rank 集合 | 本步按源码公式展开 |
 
 ### 代入图上的数
@@ -120,14 +216,14 @@ dynamo-run in=none out=sglang --model-path <model> \
 
 来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`；`ai-dynamo/dynamo@670661f6` 的 `lib/llm/src/engines/sglang/worker.rs:283-343`、`lib/llm/src/engines/sglang/sglang_inc.py:79-89`；`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`。
 
-## 第 4 步 · 启动前检查与本机就绪
+## 第 6 步 · 启动前检查与本机就绪
 
 **一句话。** 先核对模型、版本和会合地址；每个节点再等待本机 4 个 worker 就绪，异常时检查 worker 进程和日志。
 
 ### 图上是什么
 
 - 顶部三项是 `preflight`，即启动前检查：两边使用同一模型，软件版本兼容，并且能连到共同的 `dist-init-addr`。这是实验核对单，不是 Dynamo 自动完成的检查。
-- 两台节点各保留第 3 步的 4 个 TP worker。`r0 ✓` 到 `r7 ✓` 表示对应 worker 已发出就绪信号。
+- 两台节点各保留第 5 步的 4 个 TP worker。`r0 ✓` 到 `r7 ✓` 表示对应 worker 已发出就绪信号。
 - node 0 在本机 worker 就绪后进入 HTTP 输入；node 1 保持 `in=none`，其 worker 加入同一个 TP 组。
 - 底部提醒旧版指南的限制：SGLang worker 初始化失败时，`dynamo-run` 可能静默退出。因此没有 ready 时要检查 worker 进程与日志，不能只看 HTTP 端口。
 
@@ -137,10 +233,10 @@ $$N_{\mathrm{ready},0}=|R_0|=4,\qquad N_{\mathrm{ready},1}=|R_1|=4$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $R_0,R_1$ | 两个节点上的 TP rank 集合 | 第 3 步 |
+| $R_0,R_1$ | 两个节点上的 TP rank 集合 | 第 5 步 |
 | $N_{\mathrm{ready},0}$ | node 0 已就绪的本机 worker 数 | 本步就绪检查 |
 | $N_{\mathrm{ready},1}$ | node 1 已就绪的本机 worker 数 | 本步就绪检查 |
-| $|R_r|$ | 集合 $R_r$ 中的 rank 数 | 第 3 步，每集合 4 个 |
+| $|R_r|$ | 集合 $R_r$ 中的 rank 数 | 第 5 步，每集合 4 个 |
 
 ### 代入图上的数
 
@@ -156,7 +252,7 @@ zero-to-sglang 的部署章节建议先核对模型、硬件与版本，再检�
 
 来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:130-132`；`ai-dynamo/dynamo@670661f6` 的 `lib/llm/src/engines/sglang/worker.rs:305-343`、`launch/dynamo-run/src/lib.rs:253-270,407-443`；`zero-to-sglang/course-material/ch/part4/第1章_用Cookbook部署SGLang.md:17-24,48-98`。
 
-## 第 5 步 · 发一个流式请求
+## 第 7 步 · 发一个流式请求
 
 **一句话。** 给短请求加上 `stream:true`，node 0 就会把新增的回答片段按 SSE delta 逐段返回。
 
@@ -164,7 +260,7 @@ zero-to-sglang 的部署章节建议先核对模型、硬件与版本，再检�
 
 - 客户端发出模型名、一个用户问题、`max_completion_tokens 8` 和 `stream: true`。生成上限仍是最多 8 个新 token。
 - `stream:true` 让同一次 HTTP 回答保持打开。服务器用 SSE（Server-Sent Events）持续发送 `data:` 事件，`choices[0].delta.content` 是每个事件新增的回答片段。
-- 请求只发给 node 0 的 `HTTP :8080`，也就是第 2 步的 `in=http out=sglang` 入口。橙色箭头表示返回客户端的 SSE 流。
+- 请求只发给 node 0 的 `HTTP :8080`，也就是第 4 步的 `in=http out=sglang` 入口。橙色箭头表示返回客户端的 SSE 流。
 - `data: [DONE]` 是这个对话接口约定的结束标记。一条流不能证明回答质量，也不能证明速度或并发能力。
 
 ### 公式与符号
@@ -202,13 +298,13 @@ curl --fail-with-body --no-buffer http://<node0-ip>:8080/v1/chat/completions \
 
 来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:85-95`；`ai-dynamo/dynamo@670661f6` 的 `launch/dynamo-run/src/input/http.rs:15-22,85-108`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`。
 
-## 第 6 步 · rank 0 把工作交给 TP 组
+## 第 8 步 · rank 0 把工作交给 TP 组
 
 **一句话。** 本地 ZMQ 把 token ID 交给 node 0 的 rank 0 调度器，再由它交给 8 个 TP worker，最后由 node 0 的 HTTP 路径按 SSE delta 返回答案。
 
 ### 图上是什么
 
-- 蓝色输入路接着第 5 步的 `stream:true` 请求。node 0 把文本转成 token ID，本地 ZMQ 再把这些 ID 交给 rank 0 的 scheduler。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
+- 蓝色输入路接着第 7 步的 `stream:true` 请求。node 0 把文本转成 token ID，本地 ZMQ 再把这些 ID 交给 rank 0 的 scheduler。ZMQ 是本机进程之间传消息的 socket，第 1 本 Ch. 9 Steps 6–9 已画过这种通道。
 - TP 组的盒子画成打开的：每台节点一行 4 个 worker，node 0 是 r0–r3，node 1 是 r4–r7。`NODE 0 · LEADER` 和 `rank 0 · assigns work` 标明 leader 给 worker 派活，不是第 9 个 worker；固定源码把这个进程叫 scheduler。跨 rank 交接由 leader 经 torch distributed 把活交给 node 1 的 worker。worker 计算时交换张量，本书第 4 章第 4、6 步已经讲过。
 - 橙色输出路把新 token ID 送回 rank 0。本地 ZMQ 把它交给 node 0 的返回路径，转成文本后再按 SSE delta 发给客户端。
 - 两排画的是同一组节点和 worker 的输入、输出时刻。本图不展开序列化、socket 缓冲、取消和错误路径。
@@ -220,8 +316,8 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=R_0\cup R_1=\{0,1,\ldots,7\}
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $r_{\mathrm{leader}}$ | 其 scheduler 负责本次请求交接的 TP rank | 固定版本配置，0 |
-| $R_{\mathrm{compute}}$ | 参加本次 TP 计算的 rank 集合 | 第 3 步 |
-| $R_0,R_1$ | 两台节点上的 rank 集合 | 第 3 步，各 4 个 |
+| $R_{\mathrm{compute}}$ | 参加本次 TP 计算的 rank 集合 | 第 5 步 |
+| $R_0,R_1$ | 两台节点上的 rank 集合 | 第 5 步，各 4 个 |
 
 ### 代入图上的数
 
@@ -237,13 +333,13 @@ $$r_{\mathrm{leader}}=0,\qquad R_{\mathrm{compute}}=\{0,1,2,3\}\cup\{4,5,6,7\}$$
 
 来源：`ai-dynamo/dynamo@670661f6` 的 `launch/dynamo-run/src/input/http.rs:15-22,85-108`、`launch/dynamo-run/src/lib.rs:235-250`、`lib/llm/src/engines/sglang/worker.rs:305-324,425-443,588-758`；第 1 本 Ch. 9 Steps 6–9；本书第 4 章第 4、6 步。
 
-## 第 7 步 · 在客户端测量同一条流
+## 第 9 步 · 在客户端测量同一条流
 
 **一句话。** 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。
 
 ### 图上是什么
 
-- 客户端在 0 ms 发出第 5 步的 `stream:true` 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。
+- 客户端在 0 ms 发出第 7 步的 `stream:true` 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。
 - 第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。
 - 这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。
 - 计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。
@@ -272,11 +368,11 @@ $$\mathrm{E2E}=325-0=250+75=325\ \mathrm{ms}$$
 
 ### 接下来
 
-这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 8 步把已经记录的证据和没查的说法分开。
+这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 10 步把已经记录的证据和没查的说法分开。
 
 来源：本书第 1 章第 1、2、4 步；`src/ml-sys/numbers.ts` 的 `DEMO_*` 与 `DYNAMO_SMOKE_MAX_TOKENS`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174`；`zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299`；`Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81` 的生成、训练和权重更新顺序。
 
-## 第 8 步 · 记录服务到底证明了什么
+## 第 10 步 · 记录服务到底证明了什么
 
 **一句话。** 验证记录把配置、已有证据和没查的项目分开，一条返回流就不会被当成质量或速度结论。
 
@@ -292,15 +388,15 @@ $$N_{\mathrm{TP}}=N_{\mathrm{nodes}}\times N_{\mathrm{workers/node}}=2\times4=8$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $N_{\mathrm{TP}}$ | 配置中的 TP worker 数 | 第 3 步 |
-| $N_{\mathrm{nodes}}$ | 公开例子中的机器数 | 第 2 步，2 |
-| $N_{\mathrm{workers/node}}$ | 每台机器上的 TP worker 数 | 第 3 步，4 |
+| $N_{\mathrm{TP}}$ | 配置中的 TP worker 数 | 第 5 步 |
+| $N_{\mathrm{nodes}}$ | 公开例子中的机器数 | 第 4 步，2 |
+| $N_{\mathrm{workers/node}}$ | 每台机器上的 TP worker 数 | 第 5 步，4 |
 
 空白是要在真实运行中填写的字段，不表示 0、失败请求或已有测量。
 
 ### 图外推导
 
-第 7 步的 `0`、`250`、`325` ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。
+第 9 步的 `0`、`250`、`325` ms 不抄进这份记录，因为它们是那一步的教学构造时刻，不是这次服务的实测。
 
 ### 为什么记这些字段
 
@@ -312,4 +408,4 @@ zero-to-sglang 先检查回答和日志，再保持 warmup 一致、数成功请
 
 第 16 章第 6 步把这份记录复用为服务修改的 PR 附件。本章接下来转向 slime 怎样把回答、训练和新权重连成一轮循环。
 
-来源：[zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E9%83%A8%E7%BD%B2%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AASGLang%E6%9C%8D%E5%8A%A1.html) 的启动与首次请求；[第 4 部分第 1 章：用 Cookbook 部署 SGLang](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.html) §§4–5。配置和固定 Dynamo commit 来自本章第 2–6 步。
+来源：[zero-to-sglang 第 0 部分第 0.2 章：部署你的第一个 SGLang 服务](https://zero-to-sglang.datawhale.cc/ch/part0/Part0-%E9%83%A8%E7%BD%B2%E4%BD%A0%E7%9A%84%E7%AC%AC%E4%B8%80%E4%B8%AASGLang%E6%9C%8D%E5%8A%A1.html) 的启动与首次请求；[第 4 部分第 1 章：用 Cookbook 部署 SGLang](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC1%E7%AB%A0_%E7%94%A8Cookbook%E9%83%A8%E7%BD%B2SGLang.html) §§4–5。配置和固定 Dynamo commit 来自本章第 2–8 步。
