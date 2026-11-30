@@ -1,7 +1,6 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onMount } from 'svelte';
   import StepControls from '../StepControls.svelte';
-  import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
@@ -24,7 +23,7 @@
     caption: `One public debug log starts with a ${UPDATE_DEBUG_INITIAL_S} s weight update. Six moves turn it into a change others can check.`,
     captionZh: `一份公开调试记录从 ${UPDATE_DEBUG_INITIAL_S} 秒的权重更新开始。六步把它变成别人能复查的修改。`,
     title: 'Six moves make a change checkable', titleZh: '六步让修改可以被复查',
-    subtitle: 'checkable = anyone can rerun it and see the same numbers', subtitleZh: '可复查 = 任何人重跑都能看到同样的数字',
+    subtitle: 'checkable = anyone can rerun the test and inspect the evidence', subtitleZh: '可复查 = 任何人都能重跑测试、检查证据',
     foot: 'Mechanism details live in Ch. 7 Steps 1, 5 and 7; this chapter follows the method.', footZh: '机制细节见第 7 章第 1、5、7 步；本章跟着方法走。',
     legend: 'Blue = the six moves · steps 2–6 walk through them', legendZh: '蓝 = 六步做法 · 第 2–6 步逐个走一遍',
     nodes: [
@@ -40,7 +39,7 @@
     ],
     mobile: {
       title: 'Six checkable moves', titleZh: '六步可复查做法',
-      subtitle: 'checkable = rerun, same numbers', subtitleZh: '可复查 = 重跑看到同数',
+      subtitle: 'checkable = rerun, inspect evidence', subtitleZh: '可复查 = 重跑测试、检查证据',
       foot: 'Mechanism: Ch. 7 Steps 1, 5, 7.', footZh: '机制见第 7 章第 1、5、7 步。',
       legend: 'Blue = one move', legendZh: '蓝 = 一步做法',
       formulas: [
@@ -49,8 +48,8 @@
       ],
     },
   }, {
-    caption: `The log ships one public unit test. Two processes on two GPUs replay the same ${UPDATE_DEBUG_INITIAL_S} s update.`,
-    captionZh: `这份记录附带一个公开单元测试。两个进程在两卡上重演同样的 ${UPDATE_DEBUG_INITIAL_S} 秒更新。`,
+    caption: `The log ships one public unit test. Two processes on two GPUs replay the update measured at ${UPDATE_DEBUG_INITIAL_S} s.`,
+    captionZh: `这份记录附带一个公开单元测试。两个进程在两卡上重演记录里耗时 ${UPDATE_DEBUG_INITIAL_S} 秒的更新。`,
     title: 'Move 1 of 6 · reproduce with a public test', titleZh: '第 1 步做法 · 用公开测试复现',
     subtitle: 'unit test = a small program that checks one behavior', subtitleZh: '单元测试 = 检查一个行为的小程序',
     foot: 'The test asserts at least two GPUs; parameter names come from the model state dict.', footZh: '该测试要求至少两张 GPU；参数名来自模型的 state dict。',
@@ -161,22 +160,22 @@
       ],
     },
   }, {
-    caption: 'The handoff ships the test, the numbers and the smallest diff. The book closes on its four threads.',
-    captionZh: '交付物里有测试、数字和最小改动。全书用四条线收尾。',
+    caption: 'The handoff ships the test, the numbers and the smallest change. What must the author answer before submitting?',
+    captionZh: '交付物里有测试、数字和最小改动。提交前，作者还要答清什么？',
     title: 'Move 6 of 6 · hand off something checkable', titleZh: '第 6 步做法 · 交付可复查的东西',
     subtitle: 'review = a stranger reruns your evidence', subtitleZh: '评审 = 陌生人重跑你的证据',
-    foot: 'The CI barrier lesson comes from the same log: local success is not the whole check.', footZh: 'CI 的 barrier 教训来自同一份记录：本机通过不算验完。',
-    legend: 'Blue = evidence that ships · orange = one boundary', legendZh: '蓝 = 交付的证据 · 橙 = 一条边界',
+    foot: 'The CI lesson comes from the same log: local success is not the whole check.', footZh: 'CI 的教训来自同一份记录：本机通过不算验完。',
+    legend: 'Blue = evidence and answers · orange = one boundary', legendZh: '蓝 = 证据与答案 · 橙 = 一条边界',
     nodes: [
       { title: 'THE TEST', titleZh: '测试', result: 'rerunnable', resultZh: '可重跑', body: 'unit test ships too', bodyZh: '单测随改动交付', tone: 'blue' },
       { title: 'BEFORE / AFTER', titleZh: '前后数字', result: `${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, resultZh: `${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒`, body: `1B · 8B ≈ ${UPDATE_DEBUG_WARMUP_8B_S} s`, bodyZh: `1B；8B 约 ${UPDATE_DEBUG_WARMUP_8B_S} 秒`, tone: 'blue' },
-      { title: 'BOUNDARY', titleZh: '边界', result: 'CI ≠ local', resultZh: 'CI ≠ 本机', body: 'device_ids=[0] in CI', bodyZh: 'CI 要加 device_ids', tone: 'orange' },
-      { title: 'FOUR THREADS', titleZh: '四条线', result: '4 threads', resultZh: '四条线', body: 'data · weights', bodyZh: '数据 · 权重', body2: 'waits · memory', body2Zh: '等待 · 显存', tone: 'blue' },
+      { title: 'BOUNDARY', titleZh: '边界', result: 'local ≠ retest', resultZh: '本机 ≠ 项目复测', body: 'project tests after submit', bodyZh: '提交后由项目复测', body2: 'choose GPU explicitly', body2Zh: '明确选择 GPU', tone: 'orange' },
+      { title: 'NEXT · AUTHOR CHECK', titleZh: '下一步 · 作者自查', result: '6 answers', resultZh: '6 个答案', body: 'before you submit', bodyZh: '提交前答清', tone: 'blue' },
     ],
     formulas: [
-      { en: 'data: Ch. 1 and Ch. 13 · weights: Ch. 6–8', zh: '数据：第 1、13 章 · 权重：第 6–8 章' },
-      { en: 'waits: Ch. 1 and Ch. 14 · memory: Ch. 2 and Ch. 15', zh: '等待：第 1、14 章 · 显存：第 2、15 章' },
-      { en: 'one system, four ways to look at it', zh: '同一个系统，四种看法' },
+      { en: 'changed code lines = only what the fix needs', zh: '改动的代码行 = 只留这次修复需要的' },
+      { en: 'project tests run after submit; local success is not enough', zh: '项目在提交后复测；本机通过还不够' },
+      { en: 'next: six answers before review', zh: '下一步：评审前的六个答案' },
     ],
     mobile: {
       title: '6 of 6 · hand off', titleZh: '第 6 步 · 交付',
@@ -184,7 +183,70 @@
       foot: 'Local success is not the whole check.', footZh: '本机通过不算验完。',
       legend: 'Blue = evidence · orange = boundary', legendZh: '蓝 = 证据 · 橙 = 边界',
       formulas: [
-        { en: 'data · weights · waits · memory', zh: '数据 · 权重 · 等待 · 显存' },
+        { en: 'changed lines = only what the fix needs', zh: '改动行 = 只留本次修复需要的' },
+        { en: 'next: 6 answers before review', zh: '下一步：评审前答清 6 件事' },
+      ],
+    },
+  }, {
+    caption: 'Before you submit, answer six questions about your change. What else counts as a contribution?',
+    captionZh: '提交前，先答清关于这次修改的六个问题。除了代码，什么也算贡献？',
+    title: 'Before review · six author answers', titleZh: '评审前 · 作者答清六件事',
+    subtitle: 'author check = explain your change before asking for review', subtitleZh: '作者自查 = 请人评审前，先讲清自己的修改',
+    foot: 'Adapted from zero-to-sglang Part 0.1; project rules still apply.', footZh: '改自 zero-to-sglang 第 0.1 章；项目自己的规则仍然有效。',
+    legend: "Blue = this case's evidence · orange = your pre-submit answers", legendZh: '蓝 = 本例已有证据 · 橙 = 你提交前要给的答案',
+    nodes: [
+      { title: '1 · MOTIVATION', titleZh: '1 · 为什么改', result: `${UPDATE_DEBUG_INITIAL_S} s update`, resultZh: `${UPDATE_DEBUG_INITIAL_S} 秒更新`, body: 'name the problem', bodyZh: '说清要解决的问题', tone: 'blue' },
+      { title: '2 · REPRODUCE', titleZh: '2 · 怎样复现', result: 'public 2-GPU test', resultZh: '公开双卡测试', body: `${UPDATE_DEBUG_INITIAL_S} → ≈${UPDATE_DEBUG_WARMUP_1B_S} s`, bodyZh: `${UPDATE_DEBUG_INITIAL_S} → 约 ${UPDATE_DEBUG_WARMUP_1B_S} 秒`, body2: 'profile = time spent', body2Zh: 'profile = 时间花在哪', tone: 'blue' },
+      { title: '3 MAP · 4 EXPLAIN', titleZh: '3 画路径 · 4 讲改动', result: 'your files + edits', resultZh: '你的文件和改动', body: 'calls + other effects', bodyZh: '调用 + 影响什么', body2: 'delete function: breaks?', body2Zh: '删掉一个函数会怎样？', tone: 'orange' },
+      { title: '5 TEST · 6 DISCUSS', titleZh: '5 测试 · 6 先讨论', result: 'small + tested', resultZh: '小而有测试的改动', body: 'new dependency?', bodyZh: '新依赖？', body2: 'abstraction or default?', body2Zh: '新抽象或默认值？', tone: 'orange' },
+    ],
+    formulas: [
+      { en: 'six answers: why · reproduce · map+explain · small+test · discuss', zh: '六个答案：为什么 · 复现 · 路径+讲解 · 小改动+测试 · 讨论' },
+      { en: "dependency = another project's code · abstraction = a shared helper · default = starting value → discuss first", zh: '依赖 = 其他项目的代码 · 抽象 = 多处共用的代码 · 默认值 = 起始值 → 先讨论' },
+      { en: 'next: what can you contribute besides code?', zh: '下一步：除了代码，你还能贡献什么？' },
+    ],
+    mobile: {
+      title: 'Before review · 6 answers', titleZh: '评审前 · 答清 6 件事',
+      subtitle: 'explain your change first', subtitleZh: '先讲清自己的修改',
+      foot: 'Course guidance; project rules still apply.', footZh: '这是课程建议；项目规则仍然有效。',
+      legend: 'Blue = case evidence · orange = your answers', legendZh: '蓝 = 本例证据 · 橙 = 你的答案',
+      formulas: [
+        { en: 'why → reproduce → map + explain', zh: '为什么 → 复现 → 路径 + 讲解' },
+        { en: 'small + tested · discuss before coding', zh: '小改动 + 测试 · 动手前先讨论' },
+        { en: "dependency = another project's code", zh: '依赖 = 其他项目的代码' },
+        { en: 'abstraction = shared helper · default = start value', zh: '抽象 = 多处共用的代码 · 默认值 = 起始值' },
+        { en: 'next: contributions besides code?', zh: '下一步：代码以外的贡献？' },
+      ],
+    },
+  }, {
+    caption: "Code is one contribution. Docs, translation, reproduction and finding a bug's cause count too.",
+    captionZh: '代码只是一种贡献。文档、翻译、复现和找出 bug 原因也算。',
+    title: 'More than code · useful things to leave', titleZh: '代码以外 · 留下有用的东西',
+    subtitle: 'contribution = something useful you leave for the next person', subtitleZh: '贡献 = 留给下一个人有用的东西',
+    foot: 'Adapted from zero-to-sglang Part 0.1; project rules still apply.', footZh: '改自 zero-to-sglang 第 0.1 章；项目自己的规则仍然有效。',
+    legend: 'Blue = useful things left for the next person', legendZh: '蓝 = 留给下一个人的有用东西',
+    nodes: [
+      { title: 'DOCUMENT', titleZh: '写文档', result: 'setup notes', resultZh: '安装笔记', body: 'start faster', bodyZh: '下一个人更快开始', tone: 'blue' },
+      { title: 'TRANSLATE', titleZh: '做翻译', result: 'update weights', resultZh: 'update weights', body: '→ 更新权重', bodyZh: '→ 更新权重', tone: 'blue' },
+      { title: 'REPRODUCE', titleZh: '做复现', result: 'command + numbers', resultZh: '命令 + 数字', body: 'check it again', bodyZh: '下一个人可以核对', tone: 'blue' },
+      { title: 'FIND THE CAUSE', titleZh: '找出原因', result: 'small failing case', resultZh: '小型失败案例', body: 'fix the right thing', bodyZh: '修真正出问题的地方', tone: 'blue' },
+    ],
+    formulas: [
+      { en: 'code is one way; useful records help the next person too', zh: '代码是一种方式；有用的记录也能帮助下一个人' },
+      { en: 'book map: data (Ch. 1, 13) · weights (Ch. 6–8)', zh: '全书地图：数据（第 1、13 章）· 权重（第 6–8 章）' },
+      { en: 'waits (Ch. 1, 14) · memory (Ch. 2, 15)', zh: '等待（第 1、14 章）· 显存（第 2、15 章）' },
+      { en: 'one system, four ways to look at it', zh: '同一个系统，四种看法' },
+    ],
+    mobile: {
+      title: 'More than code', titleZh: '代码以外的贡献',
+      subtitle: 'leave something useful behind', subtitleZh: '留下有用的东西',
+      foot: 'Course guidance; project rules still apply.', footZh: '这是课程建议；项目规则仍然有效。',
+      legend: 'Blue = useful things to leave', legendZh: '蓝 = 留下的有用东西',
+      formulas: [
+        { en: 'docs · translation · reproduction', zh: '文档 · 翻译 · 复现' },
+        { en: "find the bug's cause", zh: '找出 bug 的原因' },
+        { en: 'Ch. 1,13 data · Ch. 6–8 weights', zh: '数据：第 1、13 章 · 权重：第 6–8 章' },
+        { en: 'Ch. 1,14 waits · Ch. 2,15 memory', zh: '等待：第 1、14 章 · 显存：第 2、15 章' },
         { en: 'one system, four views', zh: '同一系统，四种看法' },
       ],
     },
@@ -211,8 +273,6 @@
     };
   });
   let phase = $state(0);
-  let lap = $state(0), lapMs = $state(0);
-  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
     phase = 0;
@@ -225,7 +285,6 @@
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
       const ms = count * 1400 + 4500;
       timers.push(setTimeout(run, ms));
-      nextLap(ms);
     };
     run();
     return () => timers.forEach(clearTimeout);
@@ -254,20 +313,19 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone}
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
-          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
+          {#if i <= phase}<g data-card={i} class="reveal">
             <rect x="25" {y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
             <text x="150" y={y + 24} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x="150" y={y + 51} text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
             <text x="150" y={y + (node.body2 ? 76 : 84)} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
             {#if node.body2}<text x="150" y={y + 100} text-anchor="middle" class="small">{t(node.body2, node.body2Zh ?? node.body2)}</text>{/if}
             {#if i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
-          </g>
+          </g>{/if}
         {/each}
         {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
         <text x="150" y={legendY} text-anchor="middle" class="small">{t(cur.mobile?.legend ?? cur.legend, cur.mobile?.legendZh ?? cur.legendZh)}</text>
@@ -275,14 +333,14 @@
         {#each cur.nodes as node, i}
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
-          <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
+          {#if i <= phase}<g data-card={i} class="reveal">
             <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
             <text x={x + w / 2} y="131" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x={x + w / 2} y="163" text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
             <text x={x + w / 2} y={node.body2 ? 196 : 205} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
             {#if node.body2}<text x={x + w / 2} y="222" text-anchor="middle" class="small">{t(node.body2, node.body2Zh ?? node.body2)}</text>{/if}
             {#if i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
-          </g>
+          </g>{/if}
         {/each}
         {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 29} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
         <text x="360" y={H - 55} text-anchor="middle" class="small">{t(cur.legend, cur.legendZh)}</text>

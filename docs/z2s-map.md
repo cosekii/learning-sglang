@@ -12,7 +12,7 @@
 
 | 课程章 | 对应教程 | 已覆盖 | 课程更清楚的地方与我们的缺口 | 不一致或边界 | 改进 |
 |---|---|---|---|---|---|
-| **P0.1 编码伦理与开源精神** | ML Sys 16 | 仅规划复现、源码定位、最小修改、测试、评审和记录。 | §Coding ethics 1–4 把 motivation、影响面、函数级理解和实验回复变成提交前问题；§Open-source spirit 还承认文档、翻译、复现和定位问题。规划缺这些检查及非代码贡献。 | 与现有规划无冲突；具体社区硬规范待核，不能直接把课程建议写成官方要求。 | Z01、Z25 |
+| **P0.1 编码伦理与开源精神** | ML Sys 16 | Steps 1–6 已讲复现、源码定位、最小修改、测试、评审和记录；Step 7 把 motivation、复现、调用路径与其他影响、函数删除自测、最小改动与测试、设计讨论收进作者六问；Step 8 单独列出文档、翻译、复现和定位问题这些非代码贡献。 | §Coding ethics 1–4 的作者责任与 profile 顺序已进入六问和前几步；§Open-source spirit 的非代码贡献已进入 Step 8。真实 PR 的 CI／Review 证据清单仍未制作。 | Steps 7–8 明标为课程建议，项目自己的贡献规则仍然优先。 | Z01 已改、Z25 |
 | **P0.2 部署你的第一个 SGLang 服务** | Ch. 9；ML Sys 5、16 | Ch. 9 Steps 1–2、9 已讲启动、HTTP 请求和流式返回；ML Sys 5 Step 8 新增服务验证记录，ML Sys 16 Step 6 deep 复用为 PR 附件。 | §环境要求、§启动 server、§发请求、§常见问题给出 preflight、`/health`、最小请求和分类排障；ML Sys 5 仍缺“先证明单服务可用，再测分布式”的顺序。 | 课程用 `python3 -m sglang.launch_server`，Ch. 9 用 `sglang serve` 并称前者为旧形式；当前 alias 与安装约束待核。 | Z02；Z23 已改 |
 | **P1.1 LLM 入门** | Ch. 1、2 | token/id、logits、softmax、采样、自回归、EOS、Q/K/V、mask、RoPE 脚注和 GQA 头数已讲。 | §4.2.2–4.2.4 清楚串起多头切分、逐头 attention、concat 和 `W^O`；Ch. 2 从单头公式跳到 GQA，缺 `d_model → h×d_k → concat → W^O` 的形状桥。Norm、FFN 由 Z10 补入 forward 边界；RAG、Agent 等应用层词汇不属于这段推理主线，暂不搬入。 | 课程 §2 的“预测下一个字符”与同章 §5.7 及 Ch. 1 的 token/id 机制不一致，应按 token 理解。 | Z03、Z10 |
 | **P1.2 推理入门** | Ch. 1、2、4、8 | 生成循环、attention、prefill/decode、`2Pn`、权重/KV 读取和 H100 交点已讲。 | §4.2–5.2 从 FLOPs/Bytes 推到 arithmetic intensity、Roofline 和 ridge point；Ch. 4 有交点却未给可迁移到其他 GEMM 的通用定义。训练 `6ND` 不搬进本章。 | 课程 §6 容易读成每轮必重算全部历史；Ch. 8 Step 6 已说明前缀命中时只 prefill 新尾部，课程需补“无缓存或未命中”条件。 | Z04 |

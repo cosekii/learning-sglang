@@ -57,7 +57,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 13 | [Multi-turn agent RL](ml-sys/13-multi-turn-agent-rl.md) | 8 |
 | ml-sys | 14 | [Profile a multi-turn training run](ml-sys/14-profile-rl-systems.md) | 8 |
 | ml-sys | 15 | [Find a memory leak with snapshots](ml-sys/15-memory-snapshot-debugging.md) | 6 |
-| ml-sys | 16 | [From source reading to public contribution](ml-sys/16-engineering-practice.md) | 6 |
+| ml-sys | 16 | [From source reading to public contribution](ml-sys/16-engineering-practice.md) | 8 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 4 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 3 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |

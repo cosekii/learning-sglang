@@ -6,7 +6,7 @@
 
 - The case is chapter 7's weight-update debug log: a full 1B update measured 7.047 s (Ch. 7 Step 1) and ended near 0.5 s after the fixes (Ch. 7 Step 7).
 - Four cards stand for the six moves in order: reproduce (Step 2), read the source and measure (Steps 3–4), change one thing and verify (Step 5), hand off (Step 6).
-- "Checkable" is defined in the subtitle: a stranger can rerun the evidence and see the same numbers.
+- "Checkable" is defined in the subtitle: a stranger can rerun the test and inspect the evidence. A new machine can produce different timings, so the reproduction target is the same operation and a fresh measurement, not an identical 7.047 s.
 
 ### The numbers on the stage
 
@@ -16,13 +16,13 @@ The 8B model's final update time is about 0.6 s. Both endpoints come from the sa
 
 ### Next
 
-Move 1 builds the evidence base: a public test that reproduces the 7.047 s cost on anyone's machine.
+Move 1 builds the evidence base: a public test that reruns the same update and measures it on the reader's hardware.
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `sglang/latency-accelerate-for-weight-updates/readme.md` (`Test Results`, `Where Did All the Time Go?`).
 
 ## Step 2 · Move 1 of 6: reproduce with a public test
 
-**One sentence.** The log ships a small unit test that starts two processes on two GPUs and replays the same 7.047 s update, so the cost does not depend on one author's machine.
+**One sentence.** The log ships a small unit test that starts two processes on two GPUs and replays the update measured at 7.047 s in the log, so readers can measure the same operation on their own hardware.
 
 ### On the stage
 
@@ -107,7 +107,7 @@ One-variable comparison is the same rule chapter 14 uses for profiling: change o
 
 ### Next
 
-Move 6 packs the evidence so a reviewer can rerun every number, and the book closes on its four threads.
+Move 6 packs the evidence so a reviewer can rerun every number, then asks what the author must answer before submitting.
 
 Sources: `rlhf/OpenRLHF/develop-log.md`, comparison commands (line 683) with `max_samples 100000` and per-backend runs.
 
@@ -119,8 +119,11 @@ Sources: `rlhf/OpenRLHF/develop-log.md`, comparison commands (line 683) with `ma
 
 - The test from Step 2 ships with the change, so reviewers rerun the evidence instead of trusting it.
 - Before and after sit side by side: 7.047 s to about 0.5 s for 1B, about 0.6 s for 8B (Ch. 7 Step 7).
-- The orange card is the log's closing lesson: `dist.barrier()` without `device_ids` hangs in CI because the device default differs, so the fix is `dist.barrier(device_ids=[0], group=pg)`.
-- The last card closes the book: chapters 1–15 looked at one system through four threads — data (Ch. 1, Ch. 13), weights (Ch. 6–8), waits (Ch. 1, Ch. 14) and memory (Ch. 2, Ch. 15).
+- The orange card contrasts a local pass with the project's tests after submission. That separate project run is CI; the code must choose its GPU explicitly there.
+- The first formula keeps only the changed code lines this fix needs. That is what the caption means by the smallest change.
+- The last card asks the next question: before submitting, the author must supply six answers about the change.
+
+Implementation detail, not drawn on the stage: the log's closing lesson is that `dist.barrier()` without `device_ids` hangs in CI because the device default differs, so it uses `dist.barrier(device_ids=[0], group=pg)`.
 
 ### The numbers on the stage
 
@@ -128,6 +131,54 @@ $$7.047\text{ s}\rightarrow\approx 0.5\text{ s (1B)},\quad\approx 0.6\text{ s (8
 
 ### Next
 
-This is the book's last chapter. The four threads stay open questions in any real system: pick one, measure it, and hand off something checkable. For a service change, attach Ch. 5 Step 8's verification record: configuration, hardware, entry, logs, warm-up, successful runs, per-run metrics, output check and untested items. For a claimed speedup, also attach Ch. 14 Step 7's benchmark record with the exact request set, length distributions, seed and per-run spread. They are templates, not evidence from this weight-update case.
+Step 7 turns the course's author-responsibility advice into six checks to answer before asking for review. For a service change, attach Ch. 5 Step 8's verification record: configuration, hardware, entry, logs, warm-up, successful runs, per-run metrics, output check and untested items. For a claimed speedup, also attach Ch. 14 Step 7's benchmark record with the exact request set, length distributions, seed and per-run spread. They are templates, not evidence from this weight-update case.
 
 Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, closing notes on the warm-up barrier and the CI `device_ids` lesson.
+
+## Step 7 · Before review: six author answers
+
+**One sentence.** Before asking for review, answer six questions about your own change, then ask what else you can contribute besides code.
+
+### On the stage
+
+- The first blue card names the motivation: the public case starts with a 7.047 s weight update. A clear problem comes before a patch.
+- The second blue card points to the public two-GPU test and shows 7.047 s becoming about 0.5 s. It defines a profile as time spent, showing where that time goes. Step 4 shows the first profile; Step 6 shows the after numbers.
+- The first orange card combines two code-understanding checks. Map your files, edits, calls and other effects, then ask what fails if you delete a function. That deletion question is the course's concrete function-level self-test. Step 3's five-file map is an earlier example and is not presented as your diff here.
+- The last orange card keeps the edits small and tested. The formula defines a dependency as another project's code, an abstraction as a shared helper, and a default as a starting value. Discuss these design changes before coding and link the discussion. If the change has none of them, record `none`; do not invent a discussion for the public case.
+- The last formula asks what you can contribute besides code.
+
+### The numbers on the stage
+
+$$6=1+1+2+1+1$$
+
+The terms count motivation, reproduction, the two code-understanding checks, the small-and-tested-edits check, and the design-discussion check. The public example supplies the first two answers. The orange cards ask for answers about your own edits; the chapter does not claim the public log answered them.
+
+### Next
+
+Step 8 answers the closing question with four non-code contributions, then closes the book on its four existing threads.
+
+Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html), `Coding ethics` §§1–4; `sglang/latency-accelerate-for-weight-updates/readme.md` for the public example.
+
+## Step 8 · More than code: useful things to leave
+
+**One sentence.** Documentation, translation, reproduction and finding a bug's cause are useful contributions, and the book closes with four ways to inspect one system.
+
+### On the stage
+
+- The document card leaves setup notes so the next person can start faster.
+- The translation card gives a concrete input and output: `update weights → 更新权重`. The mechanism stays the same; the reader gets it in a language they understand.
+- The reproduction card leaves a command and numbers so the next person can check the result.
+- The last card leaves a small failing case and its cause, so the next person can fix the right thing. The course calls this contribution issue isolation.
+- The final formulas revisit the book's four threads: data (Ch. 1, 13), weights (Ch. 6–8), waits (Ch. 1, 14) and memory (Ch. 2, 15).
+
+### The numbers on the stage
+
+$$\text{one system}\rightarrow\text{data}+\text{weights}+\text{waits}+\text{memory}$$
+
+The four terms are review categories, not a new measurement. Their visible chapter references point back to the chapters that developed each thread.
+
+### Next
+
+This is the book's last chapter. Pick one thread in a real system, measure it, apply the six author checks and leave something useful for the next person. Follow the project's own contribution rules where they differ from this course guidance.
+
+Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html), `Open-source spirit`.
