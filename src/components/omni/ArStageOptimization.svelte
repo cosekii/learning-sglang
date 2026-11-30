@@ -252,7 +252,7 @@
       {:else if step === 2}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Share one encode · 2/4' : 'Share a running encode · 2 of 4', '共享正在做的编码 · 2 / 4')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'single-flight = share one unfinished encode' : 'single-flight = callers with one key share one unfinished encode', phone ? 'single-flight = 共享一次未完成编码' : 'single-flight = 相同 key 的调用共享一次未完成编码')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t('blue = GPU encode · orange = wait for A, then copy', '蓝 = GPU encode · 橙 = 等 A，再复制')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = encode · orange = wait → copy' : 'blue = GPU encode · orange = wait for A, then copy', phone ? '蓝 = 编码 · 橙 = 等待 → 复制' : '蓝 = GPU encode · 橙 = 等 A，再复制')}</text>
         {#if !phone}
           {#each [false, true] as shared}
             {@const x = shared ? 375 : 30}
