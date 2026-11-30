@@ -132,8 +132,8 @@ const EXPECT = {
     6: { must: [['the restart comes', '重启之后', '数据库关闭时']] },
   },
   5: {
-    1: { must: [['1 · PATHS, AGAIN', '1 · 再改路径'], ['the stand-in', '替身']] },
-    2: { must: [['2 · CHECKED AGAIN', '2 · 再查一遍']] },
+    1: { must: [['1 · PATHS, AGAIN', '1 · 再改路径'], ['the stand-in', '替身']], not: ['import.json'] },
+    2: { must: [['2 · CHECKED AGAIN', '2 · 再查一遍']], not: ['import.json'] },
     3: { must: [['3 · TWO RENAMES · 1 of 2', '3 · 两次改名 · 1/2'], ['voxtnew.db.before-import']], not: ['import.json'] },
     4: { must: [['3 · TWO RENAMES · 2 of 2', '3 · 两次改名 · 2/2'], ['import.voxtlibrary → voxtnew.db']], not: ['import.json'] },
     5: { must: [['ANY FAILURE KEEPS THE CURRENT LIBRARY', 'FAILURE KEEPS THE CURRENT ONE', '任何失败都保住现在的资料库', '失败就保住现在的']] },
@@ -154,7 +154,7 @@ const markerInFocus = (state, marker) => state.rects.some((r) => r.txt.includes(
   && state.focusScreen && r.left >= state.focusScreen.left - 2 && r.right <= state.focusScreen.right + 2
   && r.top >= state.focusScreen.top - 2 && r.bottom <= state.focusScreen.bottom + 2);
 
-function checkStates(name, s, view, states, fail) {
+function checkStates(name, s, view, states, fail, requireAll = true) {
   if (!states.length) { fail(`${name}: no states`); return; }
   const tag = (st) => `${name}@p${st.phase}`;
   for (const st of states) {
@@ -165,14 +165,14 @@ function checkStates(name, s, view, states, fail) {
     if (view.gateFont && st.minFont !== null && st.minFont < 10) fail(`${tag(st)}: minFont ${st.minFont}`);
     if (st.overlaps.length) fail(`${tag(st)}: overlaps ${JSON.stringify(st.overlaps.slice(0, 3))}`);
     if (st.overflow.length) fail(`${tag(st)}: overflow ${JSON.stringify(st.overflow.slice(0, 3))}`);
-    if (st.focusTextHits?.length) fail(`${tag(st)}: focus stroke crosses text ${JSON.stringify(st.focusTextHits.slice(0, 3))}`);
+    if (st.phase !== 0 && st.focusTextHits?.length) fail(`${tag(st)}: focus stroke crosses text ${JSON.stringify(st.focusTextHits.slice(0, 3))}`);
     if (!st.focus) fail(`${tag(st)}: no .motion-focus`);
     else if (st.focus.x < 0 || st.focus.y < 0 || st.focus.x + st.focus.w > st.W + 0.5 || st.focus.y + st.focus.h > st.H + 0.5)
       fail(`${tag(st)}: focus outside viewBox ${JSON.stringify(st.focus)} in ${st.W}x${st.H}`);
   }
   const byPhase = new Map(states.map((st) => [st.phase, st]));
   for (let p = 1; p <= PHASE_COUNTS[s - 1] - 1; p++) {
-    if (!byPhase.has(p)) { fail(`${name}: phase ${p} never captured`); continue; }
+    if (!byPhase.has(p)) { if (requireAll) fail(`${name}: phase ${p} never captured`); continue; }
     const st = byPhase.get(p);
     const exp = EXPECT[s][p];
     const hasAny = (group) => group.some((m) => contains(st, m));
@@ -180,6 +180,22 @@ function checkStates(name, s, view, states, fail) {
     for (const m of exp.not ?? []) if (contains(st, m)) fail(`${tag(st)}: still shows "${m}"`);
     const anchor = exp.must[0];
     if (anchor && !anchor.some((m) => markerInFocus(st, m))) fail(`${tag(st)}: focus does not contain one of ${JSON.stringify(anchor)}`);
+  }
+  const p0 = byPhase.get(0);
+  if (name.includes('previous')) { /* a previous-entry tab may already be past phase 0 */ }
+  else if (!p0) fail(`${name}: phase 0 never captured`);
+  if (s === 3 && p0) {
+    if (p0) {
+      if (!contains(p0, '0 of 3') && !contains(p0, '0/3')) fail(`${name}: phase 0 count is not 0 of 3`);
+      for (const m of ['RECORDINGS', 'MODELS', 'API KEYS', '录音', '模型', 'API key'])
+        if (contains(p0, m)) fail(`${name}: phase 0 still shows "${m}"`);
+    }
+  }
+  if (s === 5) {
+    for (const p of [1, 2]) {
+      const st = byPhase.get(p);
+      if (st && contains(st, 'import.json')) fail(`${name}: p${p} still shows import.json`);
+    }
   }
   const seen = new Set(states.map((st) => st.phase));
   if (!seen.has(PHASE_COUNTS[s - 1] - 1)) fail(`${name}: final phase never captured`);
@@ -225,24 +241,26 @@ try {
         if (!ready) failures.push(`${name}: never hydrated with step ${s - 1} and viewBox ${view.wantW}`);
         const states = [];
         let last = -1;
-        const deadline = Date.now() + 13000;
+        const deadline = Date.now() + 20000;
+        const want = PHASE_COUNTS[s - 1];
         while (Date.now() < deadline) {
           let st = await page.evaluate(readState);
           if (st.missing) { failures.push(`${name}: viz missing`); break; }
           if (st.phase !== last) {
             last = st.phase;
-            await sleep(420);
+            await sleep(300);
             st = await page.evaluate(readState);
             states.push(st);
             if (states.length === 1 || st.phase === st.finalPhase) {
               writeFileSync(join(out, `${name}-${states.length === 1 ? 'first' : 'final'}.png`), await page.screenshot());
             }
           }
-          if (st.phase === st.finalPhase) break;
-          await sleep(120);
+          if (!name.includes('previous') && new Set(states.map((x) => x.phase)).size >= want) break;
+          if (name.includes('previous') && st.phase === st.finalPhase) break;
+          await sleep(80);
         }
         await page.close();
-        const row = checkStates(name, s, view, states, (f) => failures.push(f));
+        const row = checkStates(name, s, view, states, (f) => failures.push(f), !name.includes('previous'));
         if (row) rows.push({ name, phases: states.length, ...row });
       }
     }

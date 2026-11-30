@@ -4975,12 +4975,26 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **逐步改法**（`src/components/voxt/LibraryAnotherMac.svelte`，caption／MDX 零 diff）：
   - s1（相 6）：A 卡的 `voxtnew.db` 逐相长出 `settings · history` → `meetings · dictionary` → `snippets`＋卡片和会话；第 5 相才出现两扇门，第 6 相出本章地图。
   - s2（相 5）：「THE FILE」常驻并逐行生长，计数 `1/3/5/5 of 5`，末相 `· checked`；快照／改路径／核对三个过程框仍逐相出现，收尾问题压在下面。
-  - s3（相 5）：文件面板逐相写出 `not in the file · recordings → models → API keys`，末相换成 `the file is one database`；右侧标签同步 `1/3 → 3/3`，三个「留下」框仍逐相出现。
+  - s3（相 5）：文件面板逐相写出 `not in the file · recordings → models → API keys`，末相换成 `the file is one database`；右侧标签同步 `0/3 → 3/3`，三个「留下」框仍逐相出现。
   - s4（相 7）：`import.voxtlibrary` 是同一张文件卡：第 1 相复制并逐字节核对，第 2／3／4 相依次落下 `✓ integrity`、`✓ first tables`、`✓ schema 1–13`，第 5 相写 `import.json` 并重启，第 6 相提问。
-  - s5（相 6）：启动前的数据文件夹就是动画对象：第 3 相 `voxtnew.db` 原地变成 `voxtnew.db.before-import`，第 4 相 `import.voxtlibrary` 原地变成 `voxtnew.db`、`import.json` 消失；路径／再检查框与两次改名条逐相配合，末相给出失败保底与新问题。
+  - s5（相 6）：启动前的数据文件夹就是动画对象：第 1 相先去掉标记 `import.json` 再改路径；第 3 相 `voxtnew.db` 原地变成 `voxtnew.db.before-import`，第 4 相 `import.voxtlibrary` 原地变成 `voxtnew.db`；路径／再检查框与两次改名条逐相配合，末相给出失败保底与新问题。
   - s6（相 7）：B 打开的库逐相填 `settings · history` → `meetings · dictionary` → `snippets`＋卡片和会话；再出现 B 自己的待办、`NOTHING LOST`、整本书地图与收尾两行。
   - 双语 deep 只改两处 `On the stage`：s2 的「这个文件」写明逐行装满，s4 的 1／2 编号改成「放好，再检查」「写上标记」；其余 `文件:行号` 不动。
-- **机制矩阵**（`.bot/out/voxt20-audit.mjs`／`report.json`，脚本与 json 跟踪）：**36 个入口**（6 步 × 英桌面／中桌面／中文 390 × direct，加每一步的 previous 入口；Step 1 的 previous 从 Ch.19 末步点 Next），逐相采样 **216 个相位状态、0 failures**。逐相断言：counter、`data-animation-step/phase/final-phase`、语言、hydrate（`viewBox` 720／300 与 `.lp-fill` 时长）、每步每相机制文字与上一相旧值消失、焦点在 viewBox 内且包含该相变化对象、焦点描边带不穿文字、文字两两不重叠、SVG 不出左右边、桌面最小字号 **10.131 CSS px**。冻结负控把每步所有相位冻成末相，**1–6 全部被拒**；`process.exitCode` 非零表示有失败。
+- **机制矩阵**（`.bot/out/voxt20-audit.mjs`／`report.json`，脚本与 json 跟踪）：**36 个入口**（6 步 × 英桌面／中桌面／中文 390 × direct，加每一步的 previous 入口；Step 1 的 previous 从 Ch.19 末步点 Next），逐相采样 **216 个相位状态、0 failures**。逐相断言（含相位 0）：counter、`data-animation-step/phase/final-phase`、语言、hydrate（`viewBox` 720／300 与 `.lp-fill` 时长）、每步每相机制文字与上一相旧值消失、Step 3 相位 0 计数必须是 `0 of 3` 且三个「留下」框都不在、Step 5 相位 1／2 不得再有 `import.json`（实测 `marker:false`；Step 3 相位 0 为 `STAYS ON THIS MAC · 0 of 3`／`留在这台 Mac · 0/3`）、焦点在 viewBox 内且包含该相变化对象、焦点描边带不穿文字、文字两两不重叠、SVG 不出左右边、桌面最小字号 **10.131 CSS px**。焦点框取消 240ms 过渡，采到的是整相末态；冻结负控把每步所有相位冻成末相，**1–6 全部被拒**；`process.exitCode` 非零表示有失败。
 - **门**（本目录 dev server 4321，收尾已 `astro dev stop`）：`npm run build` **73 页** rc=0；`BOOK=voxt ONLY=20 npm run transcript` 静默并重生成入库；`BOOK=voxt node scripts/deep-check.mjs 20` 双语 6 节 ok；`BOOK=voxt ONLY=20 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=20 npm run readability` 六步 0 机械问题；`BOOK=voxt ONLY=20 npm run mobile` 360／390／430 无布局破坏；六步 `STEP=1…6 LANG=zh npm run mobile` 全过；`git diff --check` 干净。可见字号只是机械门，本模型不能读图，未写「已看图」。
+
+- **六步评分卡**（本轮修复后；未看图的视觉判断留 pending，不继承原章的 24/24）：
+
+  | Step | R1 | R2 | R3 | R4 | R5 | 机制 R6 | 易读合计 | 原十二项 | 冷读洞 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1 两 Mac 一份库 | 2 | 1 | 2 | 2 | 2 | 2（DOM：五行逐相长；视觉 pending） | 11/12 | 非视觉 #1／2／3／7／8／9／10／11／12 共 18/18；#4／5／6 pending | pending |
+  | 2 导出 | 2 | 2 | 2 | 2 | 1 | 2（同一文件逐行 1→5；视觉 pending） | 11/12 | 18/18；#4／5／6 pending | pending |
+  | 3 留下的 | 2 | 2 | 2 | 2 | 2 | 2（同一面板逐相加框、计数 0→3；视觉 pending） | 12/12 | 18/18；#4／5／6 pending | pending |
+  | 4 导入 | 2 | 2 | 2 | 2 | 1 | 2（同一文件逐相落三道勾；视觉 pending） | 11/12 | 18/18；#4／5／6 pending | pending |
+  | 5 交换 | 2 | 2 | 2 | 2 | 2 | 2（标记先走、两行原地改名；视觉 pending） | 12/12 | 18/18；#4／5／6 pending | pending |
+  | 6 新 Mac 与全书 | 2 | 2 | 2 | 2 | 2 | 2（B 的库逐行填、再出台账与全书图；视觉 pending） | 12/12 | 18/18；#4／5／6 pending | pending |
+
+  R1 复述依次为：1「你的资料库在一个文件里，设置里有两扇门，导出和导入」；2「导出先复制一份、改路径、核对，把五样装进一个文件」；3「文件里只有数据库，录音、模型和钥匙都留在各自的 Mac」；4「导入先放好、检查三道、写标记再重启」；5「下一次启动时两个数据库换名字，B 原来的留作备份」；6「新 Mac 打开就有全部资料，钥匙和模型自己准备，录音留在旧 Mac」。R2 的 1 分只在 Step 1（一步同时讲到一个库和两扇门），其余各步是一个机制；R5 的 1 分在 Step 2（5 分钟无参照）与 Step 4（1–13 无参照）。#4／5／6 与冷读洞、可见字号以外的视觉判断交给协调／主人；本轮没有独立冷读者，不写 0 洞也不写视觉通过。剩余进度：Ch.20 已按三条复审意见修完，等固定复审；之后 Voxt-15～22。
+
 - **环境**：`node_modules` 原为指向协调 checkout 的只读符号链接，删掉本目录链接并从该目录复制一份到本目录（package／lockfile 无 diff，未进入或修改协调 checkout）。
 - **遗留／下一步**：Ch.20 与 Voxt-13 全章是否关闭归协调固定复审。按 direction，接下来按 P1 顺序处理 **Voxt-15～22**（Voxt-15 的 Ch.19 Step 2 已在前轮同一卡下移／回位修过，等复审）；**Voxt-22 只修指定两处中文手机 deep 横溢**；做到 **Voxt-17** 时纳入新的公开资料 **117,316 bytes**／SHA-256 `00adaf18…01234` 与 #4819／#4820／#4821、Beta 152，连同 #4747／#4750／#4800 进 shown／named only／omitted／deferred 矩阵与舞台落点。

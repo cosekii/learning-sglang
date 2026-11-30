@@ -96,7 +96,7 @@
     [{ x: 11, y: 54, w: 278, h: 168 }, { x: 11, y: 230, w: 278, h: 108 }, { x: 11, y: 346, w: 278, h: 98 }, { x: 11, y: 54, w: 278, h: 512 }, { x: 11, y: 54, w: 278, h: 512 }, { x: 11, y: 578, w: 278, h: 108 }],
     [{ x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 54, w: 278, h: 198 }, { x: 11, y: 260, w: 278, h: 158 }, { x: 11, y: 426, w: 278, h: 98 }, { x: 11, y: 532, w: 278, h: 170 }],
   ] : [
-    [{ x: 16, y: 62, w: 688, h: 62 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 348, w: 688, h: 88 }, { x: 16, y: 440, w: 688, h: 60 }],
+    [{ x: 16, y: 62, w: 688, h: 60 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 132, w: 338, h: 208 }, { x: 16, y: 348, w: 688, h: 88 }, { x: 16, y: 440, w: 688, h: 60 }],
     [{ x: 16, y: 62, w: 688, h: 84 }, { x: 16, y: 408, w: 688, h: 102 }, { x: 16, y: 408, w: 688, h: 102 }, { x: 16, y: 408, w: 688, h: 102 }, { x: 16, y: 408, w: 688, h: 102 }],
     [{ x: 16, y: 62, w: 338, h: 338 }, { x: 366, y: 62, w: 338, h: 338 }, { x: 366, y: 62, w: 338, h: 338 }, { x: 366, y: 62, w: 338, h: 338 }, { x: 16, y: 408, w: 688, h: 72 }],
     [{ x: 16, y: 62, w: 688, h: 118 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 188, w: 688, h: 168 }, { x: 16, y: 362, w: 688, h: 98 }, { x: 16, y: 470, w: 688, h: 56 }],
@@ -297,7 +297,7 @@
           {#if phase >= 1 && phase < 4}<text x="40" y="306" class="detail">{t(`not in the file · ${phase === 1 ? 'recordings' : phase === 2 ? 'models' : 'API keys'}`, `不在文件里 · ${phase === 1 ? '录音' : phase === 2 ? '模型' : 'API key'}`)}</text>{/if}
           {#if phase >= 4}<text x="40" y="306" class="detail">{t('the file is one database', '文件就是一个数据库')}</text>{/if}
           <rect x="370" y="66" width="330" height="330" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
-          <text x="390" y="92" class="label muted">{t(`STAYS ON THIS MAC · ${Math.min(Math.max(phase, 1), 3)} of 3`, `留在这台 Mac · ${Math.min(Math.max(phase, 1), 3)}/3`)}</text>
+          <text x="390" y="92" class="label muted">{t(`STAYS ON THIS MAC · ${Math.min(phase, 3)} of 3`, `留在这台 Mac · ${Math.min(phase, 3)}/3`)}</text>
           {#if phase >= 1}
             <rect x="386" y="106" width="298" height="76" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="402" y="130" class="label">{t('RECORDINGS', '录音')}</text>
@@ -333,7 +333,7 @@
           {#if phase >= 1 && phase < 4}<text x="30" y="199" class="detail">{t(`not in the file · ${phase === 1 ? 'recordings' : phase === 2 ? 'models' : 'API keys'}`, `不在文件里 · ${phase === 1 ? '录音' : phase === 2 ? '模型' : 'API key'}`)}</text>{/if}
           {#if phase >= 4}<text x="30" y="199" class="detail">{t('the file is one database', '文件就是一个数据库')}</text>{/if}
           <rect x="15" y="232" width="270" height="340" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
-          <text x="30" y="256" class="label muted">{t(`STAYS ON THIS MAC · ${Math.min(Math.max(phase, 1), 3)} of 3`, `留在这台 Mac · ${Math.min(Math.max(phase, 1), 3)}/3`)}</text>
+          <text x="30" y="256" class="label muted">{t(`STAYS ON THIS MAC · ${Math.min(phase, 3)} of 3`, `留在这台 Mac · ${Math.min(phase, 3)}/3`)}</text>
           {#if phase >= 1}
             <rect x="30" y="268" width="240" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="45" y="292" class="label">{t('RECORDINGS', '录音')}</text>
@@ -432,7 +432,7 @@
           <text x="260" y="118" class="detail">{phase >= 3 ? t("(B's old, kept)", '（B 原来的，留着）') : t("(B's library)", '（B 的资料库）')}</text>
           <text x="40" y="142" class="mono">{phase >= 4 ? 'voxtnew.db' : 'import.voxtlibrary'}</text>
           <text x="260" y="142" class="detail">{phase >= 4 ? t("(A's, now open)", '（A 的，现在打开）') : t("(A's, staged)", '（A 的，放好了）')}</text>
-          {#if phase < 3}
+          {#if phase < 1}
             <text x="40" y="166" class="mono">import.json</text>
             <text x="260" y="166" class="detail">{t('(the marker)', '（标记）')}</text>
           {/if}
@@ -468,7 +468,7 @@
           <text x="190" y="108" class="detail">{phase >= 3 ? t("(B's old)", '（B 原来的）') : t("(B's)", '（B 的）')}</text>
           <text x="30" y="134" class="mono">{phase >= 4 ? 'voxtnew.db' : 'import.voxtlibrary'}</text>
           <text x="190" y="134" class="detail">{phase >= 4 ? t("(A's)", '（A 的）') : t("(A's, staged)", '（A 的，放好了）')}</text>
-          {#if phase < 3}
+          {#if phase < 1}
             <text x="30" y="160" class="mono">import.json</text>
             <text x="150" y="160" class="detail">{t('(the marker)', '（标记）')}</text>
           {/if}
@@ -597,7 +597,7 @@
   .blue { fill: var(--accent); }
   .footnote { font-size: 10.5px; }
   .pt { font-size: 11px; fill: var(--muted); }
-  .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
+  .motion-focus { pointer-events: none; }
   @media (max-width: 600px) {
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .cut, .footnote { font-size: 11px; }
