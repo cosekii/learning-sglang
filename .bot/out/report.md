@@ -1,3 +1,12 @@
+## 2026-11-29 16:45 PST · lane k1 · Omni-02 第 3 章 Step 1 桌面字号
+
+- **单元**：开始 HEAD 为 `e56c138`，工作树干净。`f32ff42` 已完成 Omni-72 三步选择边界，本轮不返写该 queued 单元；按 direction 接着修开放 P0，只改 Omni 03 Step 1 的桌面几何。
+- **修复**：桌面 viewBox 高度 **560→530**，下方对照区上移并缩短 10 个 SVG 单位，手机布局不变。英文桌面最低字号 **9.648→10.195 CSS px**，中文桌面 **10.334→10.919**，中文 390 px 保持 **11.760**。
+- **门与矩阵**：build **73 页**、Step 1 readability、中文三宽度字号门、deep-check、zh-check、`git diff --check` 全过；transcript 重生成零 diff，**1,297 词**，SHA-256 `9ff69f00c73faf3082909891294940d55861e343691781fc3840e3a50d9f2e60`。`.bot/out/omni02-step1-font/report.json` 为英中桌面、中文 390 px × direct／前步入口 **6 组合、12 相位、0 failures**，包含从 Omni 02 末步进入本章的真实前章入口。
+- **证据边界**：代表图 `.bot/out/omni02-step1-font/s1-en-desktop-direct-p3.png`。当前模型不支持图像输入，未声称视觉通过；结论来自 DOM、`getScreenCTM()`、几何、transcript 与硬门。内容分不变，Omni-02 的 Step 1 只记作者修复完成，待协调复审；Step 4／5 继续下一提交。
+
+---
+
 ## 2026-11-29 16:07 PST · lane k1 · Omni-72 复审三处补正与 Chrome 清理
 
 - **复审范围**：开始 HEAD 为 `fff5348`，工作树干净。只改 Omni 02 Step 1 的容量措辞、Step 3 的 TP 例子与同一请求脚注，以及同步 transcript 和记录；Omni-72 继续 queued，不自行核销。

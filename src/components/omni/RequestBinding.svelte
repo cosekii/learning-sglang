@@ -67,7 +67,7 @@
     return () => query.removeEventListener('change', update);
   });
   const PHONE_HEIGHTS = [940, 720, 900, 950, 1000];
-  const DESKTOP_HEIGHTS = [560, 450, 500, 650, 590];
+  const DESKTOP_HEIGHTS = [530, 450, 500, 650, 590];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
@@ -80,7 +80,7 @@
     : { id, copy: REQUEST_BINDING_ASSIGNMENTS[i], x: 20 + i * 235, y: 85, w: 215, h: 260 }));
   const laterPanels = $derived(phone
     ? [{ x: 15, y: 640, w: 270, copy: 0 }, { x: 15, y: 765, w: 270, copy: 1 }]
-    : [{ x: 20, y: 395, w: 325, copy: 0 }, { x: 375, y: 395, w: 325, copy: 1 }]);
+    : [{ x: 20, y: 380, w: 325, copy: 0 }, { x: 375, y: 380, w: 325, copy: 1 }]);
   const arrival = (i: number) => t(`${i + 1}${['st', 'nd', 'rd'][i]} ARRIVAL`, `第 ${i + 1} 个到达`);
   const releaseId = REQUEST_BINDING_REQUEST_IDS[0];
   const releasePanels = $derived([
@@ -146,10 +146,10 @@
       {/each}
 
       <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
-      <text x={phone ? 15 : 30} y={phone ? 620 : 375} class="rowlabel">{t('REQUEST A SENDS AGAIN · ITS WORK IS IN COPY 0', '请求 A 再发消息 · 算到一半的记录在第 0 份')}</text>
+      <text x={phone ? 15 : 30} y={phone ? 620 : 360} class="rowlabel">{t('REQUEST A SENDS AGAIN · ITS WORK IS IN COPY 0', '请求 A 再发消息 · 算到一半的记录在第 0 份')}</text>
       {#each laterPanels as panel}
         {@const saved = panel.copy === REQUEST_BINDING_ASSIGNMENTS[0]}
-        <rect x={panel.x} y={panel.y} width={panel.w} height="110" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <rect x={panel.x} y={panel.y} width={panel.w} height={phone ? 110 : 100} rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x={panel.x + 15} y={panel.y + 22} class="rowlabel">{saved ? t('USE SAVED BINDING', '照记住的绑定') : t('IF IT SWITCHED', '假如改去另一份')}</text>
         <rect x={panel.x + 15} y={panel.y + 38} width={phone ? 55 : 70} height="52" rx="8" fill="white" stroke="var(--line)" />
         <text x={panel.x + (phone ? 42 : 50)} y={panel.y + 69} text-anchor="middle" class="legend strong">A</text>
