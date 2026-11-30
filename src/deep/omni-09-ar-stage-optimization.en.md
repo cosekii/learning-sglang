@@ -138,7 +138,7 @@ This step assigns no milliseconds. It shows only the order `launch(N)` before `r
 
 Overlap can hide some CPU waiting without removing GPU work. The next mechanism reduces the CPU launches that submit the audio encoder's kernels.
 
-Sources: `sglang_omni/model_runner/base.py:137-166,502-516,577-605`; `sglang_omni/scheduling/omni_scheduler.py:5125-5197`; `sglang_omni/scheduling/sglang_backend/output_processor.py:23-68`; `sglang_omni/models/moss_tts_local/stages.py:326-346`; `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/moss-tts-local-v15-blog-zh.md:210-216`.
+Sources: `sglang_omni/model_runner/base.py:137-166,502-516,577-605`; `sglang_omni/scheduling/omni_scheduler.py:5125-5197`; <code>sglang_omni/scheduling/<wbr>sglang_backend/output_processor.py:23-68</code>; `sglang_omni/models/moss_tts_local/stages.py:326-346`; `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/moss-tts-local-v15-blog-zh.md:210-216`.
 
 ## Step 5 · Capture the audio layer stack, then replay it
 
