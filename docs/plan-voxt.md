@@ -91,7 +91,7 @@
    - `#4697`：M4 MacBook Air、session replay、Anthropic API、thinking off，不同 replay 批次：一批 150 held-out AASR-Bench 的 Haiku 5.5 score 80.4、Stop→insert p50 879 ms；另一批 Haiku 800 ms/74.2、Sonnet 1435 ms/76.6；批次不同，不当作模型净效应；测量 head 未单列。
    - `#3807`：baseline `7b47233fe`，未在最终 head `71ff3b6` 重测；Apple M5 Max 18 cores、macOS 27.0.1、`go test -c` 后 `/usr/bin/time` 前后交替各 3 次、机器有其他负载（load 1.5–4.7）：root package wall median **91.89→82.12 s（−10.6%）**；是 CI wall time，不是产品性能；CLOSED，经 `#3826` 落地。
    - issue #94（公开）：整体 TTLC 未关闭；incremental LogMel 公开记录为 `NO_MATERIAL_GAIN`。
-   发布分层：stable `voxt-v2.1.4`（2026-11-26T23:20:03Z，发布 run head `5e0a40ff4823`、SUCCESS），最新 prerelease `voxt-v2.1.5-beta.20261127.147`；beta 序列和 release 都不替代真实模型或真实 App 验收。
+   发布分层：stable `voxt-v2.1.4`（2026-11-26T23:20:03Z，发布 run head `5e0a40ff4823`、SUCCESS）；pinned 读取（2026-11-30T00:56Z）记录的最新 prerelease 是 `voxt-v2.1.5-beta.20261129.152`（tag target 为 #4819 的 merge `6a95bb4`，正文写明 beta 不像正式版那样测试），这是那次读取的时点状态，不是任意时点的 latest；beta 序列和 release 都不替代真实模型或真实 App 验收。
    未闭环：在同一构建上分别测 ASR Final、first cleaned presentation、Stop-to-text/insert/paste（public.md 公开待办 1），及公开待办 2–5 的各项真实条件复测。
 
 ### 覆盖图（六主题 139 个条目＋公开索引 336 行＋公开 issue #94）

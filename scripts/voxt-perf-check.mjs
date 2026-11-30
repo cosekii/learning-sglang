@@ -45,6 +45,12 @@ const SPECS = [
     S(/(?:60 s concatenated clips|60 秒拼接 clip)\s*([\d.]+)\s*→\s*([\d.]+)\s*µs\/clip/, ['4727_US_60S_BEFORE','4727_US_60S_AFTER']),
     S(/peak traced bytes ([\d,]+)\s*→\s*([\d,]+)/, ['4727_PEAK_BYTES_BEFORE','4727_PEAK_BYTES_AFTER']),
   ]},
+  { pr: '#4747', files: ['voxt-speech-recognition-routes'], setup: [{ re: /(\d+) clips/, values: [150] }, { re: /([\d.]+)–([\d.]+) s\b/g, values: [3.9, 46.4] }, { re: /([\d.]+)–([\d.]+) 秒/g, values: [3.9, 46.4] }], steps: [
+    S(/mean\/median\/p90\s*(\d+)\/(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\/(\d+)\s*ms/, ['4747_ASR_MEAN_BEFORE_MS','4747_ASR_MEDIAN_BEFORE_MS','4747_ASR_P90_BEFORE_MS','4747_ASR_MEAN_AFTER_MS','4747_ASR_MEDIAN_AFTER_MS','4747_ASR_P90_AFTER_MS']),
+  ]},
+  { pr: '#4750', files: ['voxt-microphone-to-voice-frames'], setup: [{ re: /([\d.]+) GB/, values: [8] }, { re: /macOS ([\d.]+)/, values: [26.5] }], steps: [
+    S({ en: /first PCM[^0-9]*([\d.]+)\s*→\s*([\d.]+)\s*ms/, zh: /首个 PCM[^0-9]*([\d.]+)\s*→\s*([\d.]+)\s*ms/ }, ['4750_FIRST_PCM_BEFORE_MS','4750_FIRST_PCM_AFTER_MS']),
+  ]},
   { pr: '#2549', files: ['voxt-speech-recognition-routes'], setup: [{ re: /([\d.]+) GB/, values: [24] }], steps: [
     S({ en: /Final short p50\/p95\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/, zh: /短录音 Final p50\/p95\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/ }, ['2549_FINAL_P50_BEFORE_MS','2549_FINAL_P95_BEFORE_MS','2549_FINAL_P50_AFTER_MS','2549_FINAL_P95_AFTER_MS']),
     S(/first-preview p50\/p95\s*(\d+)\/(\d+)\s*→\s*(\d+)\/(\d+)\s*ms/, ['2549_PREVIEW_P50_BEFORE_MS','2549_PREVIEW_P95_BEFORE_MS','2549_PREVIEW_P50_AFTER_MS','2549_PREVIEW_P95_AFTER_MS']),
@@ -180,6 +186,7 @@ function loadValues(numsFile) {
 
 const NOTES = {
   'voxt-speech-recognition-routes': 'src/pages/voxt/ch/speech-recognition-routes.mdx',
+  'voxt-microphone-to-voice-frames': 'src/pages/voxt/ch/microphone-to-voice-frames.mdx',
   'voxt-compose-and-cleanup': 'src/pages/voxt/ch/compose-and-cleanup.mdx',
   'voxt-models-and-app-updates': 'src/pages/voxt/ch/models-and-app-updates.mdx',
   'voxt-logs-tests-and-evaluation': 'src/pages/voxt/ch/logs-tests-and-evaluation.mdx',

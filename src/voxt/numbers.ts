@@ -494,6 +494,20 @@ export const VOXT_PERF_4727_US_60S_AFTER = 264.44;
 export const VOXT_PERF_4727_PEAK_BYTES_BEFORE = 9600706;
 export const VOXT_PERF_4727_PEAK_BYTES_AFTER = 3874819;
 
+// Ch. 4, faster Finals and pieces #4747: ASR-alone mean/median/p90 in ms on
+// 150 clips; the PR body gives no measurement SHA and was not re-run after merge.
+export const VOXT_PERF_4747_ASR_MEAN_BEFORE_MS = 369;
+export const VOXT_PERF_4747_ASR_MEAN_AFTER_MS = 257;
+export const VOXT_PERF_4747_ASR_MEDIAN_BEFORE_MS = 332;
+export const VOXT_PERF_4747_ASR_MEDIAN_AFTER_MS = 238;
+export const VOXT_PERF_4747_ASR_P90_BEFORE_MS = 665;
+export const VOXT_PERF_4747_ASR_P90_AFTER_MS = 386;
+
+// Ch. 3, microphone starts at once #4750: first PCM after choosing the default
+// input, ms, built-in 48 kHz mic at 4cab6d9; the PR is closed, landed via #4800.
+export const VOXT_PERF_4750_FIRST_PCM_BEFORE_MS = 320.2;
+export const VOXT_PERF_4750_FIRST_PCM_AFTER_MS = 245.7;
+
 // Ch. 4, segmented recognition #2549: Final p50/p95 and preview p50/p95 in ms,
 // plus throughput in audio-seconds per second.
 export const VOXT_PERF_2549_FINAL_P50_BEFORE_MS = 194;
