@@ -80,7 +80,18 @@ async function openStep(page, lang, entry) {
   await page.goto(url);
   await page.evaluate(`localStorage.setItem('lang', '${lang}'); localStorage.setItem('deep', '0')`);
   await page.goto(url);
-  await sleep(800);
+  const expectedCounter = entry === 'direct' ? '08 / 08' : '07 / 08';
+  let hydrated = false;
+  for (let i = 0; i < 250; i++) {
+    const identity = await page.evaluate(`({
+      step: Number(document.querySelector('.viz')?.getAttribute('data-animation-step')) + 1,
+      counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
+    })`);
+    if (identity.step === step && identity.counter === expectedCounter) { hydrated = true; break; }
+    await sleep(40);
+  }
+  check(hydrated, `openStep ${step} ${lang} ${entry}: step identity did not hydrate`);
+  if (!hydrated) return;
   if (entry === 'previous') {
     await page.press('ArrowRight');
     await sleep(100);
@@ -163,6 +174,7 @@ async function captureDeep(page, lang, width) {
   check(stage.captionLines <= 3, `${name}: drawer-open caption has ${stage.captionLines} lines`);
   check(deep.text && !deep.katexErrors && !deep.rawMath && deep.overflow <= 1 && !deep.pageOverflow, `${name}: rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
   check(deep.text.includes('sglang_rollout.py') && deep.text.includes('Dynamo'), `${name}: event producer or tracing boundary missing`);
+  check(deep.text.includes(lang === 'en' ? 'RUN 1 uses cap 1,000; RUN 2 uses cap 600.' : '第 1 次运行对应 cap 1,000，第 2 次运行对应 cap 600。'), `${name}: run-to-cap binding missing`);
   check(deep.text.includes(lang === 'en' ? 'not all drawn' : '未全部画出'), `${name}: off-stage tool map is not marked`);
   check(deep.text.includes(lang === 'en' ? 'no per-run results' : '没有前后 trace 文件和逐次结果'), `${name}: missing-evidence boundary missing`);
   const png = await page.screenshot();
@@ -208,14 +220,20 @@ async function captureSteady(page, step) {
     if (before.step === step && before.phase === expectedFinal && before.counter === expectedCounter) break;
     await sleep(40);
   }
-  await sleep(14000);
+  const samples = [];
+  for (let i = 1; i <= 56; i++) {
+    await sleep(250);
+    const current = await page.evaluate(inspect);
+    samples.push({ elapsedMs: i * 250, step: current.step, phase: current.phase, counter: current.counter, loopBadge: current.loopBadge });
+  }
   const after = await page.evaluate(inspect);
   const name = `s${step}-steady-after-14000ms`;
+  const firstBad = samples.find((sample) => sample.step !== step || sample.phase !== expectedFinal || sample.counter !== expectedCounter || sample.loopBadge);
   check(before.step === step && before.phase === expectedFinal && before.counter === expectedCounter, `${name}: never reached final phase`);
-  check(after.step === step && after.phase === expectedFinal && after.counter === expectedCounter && !after.loopBadge, `${name}: silent loop restarted ${JSON.stringify({ before: { phase: before.phase, counter: before.counter }, after: { phase: after.phase, counter: after.counter } })}`);
+  check(!firstBad, `${name}: silent loop restarted at ${JSON.stringify(firstBad)}`);
   const png = await page.screenshot();
   writeFileSync(join(out, `${name}.png`), png);
-  steadyStates.push({ name, step, expectedFinal, waitedMs: 14000, before: { phase: before.phase, counter: before.counter }, after: { phase: after.phase, counter: after.counter }, loopBadge: after.loopBadge, pngMd5: createHash('md5').update(png).digest('hex') });
+  steadyStates.push({ name, step, expectedFinal, waitedMs: 14000, sampleEveryMs: 250, before: { phase: before.phase, counter: before.counter }, samples, after: { phase: after.phase, counter: after.counter }, loopBadge: after.loopBadge, pngMd5: createHash('md5').update(png).digest('hex') });
 }
 
 let browser;

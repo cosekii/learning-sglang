@@ -1,0 +1,3015 @@
+{
+  "base": "http://localhost:4362/learning-sglang",
+  "summary": {
+    "states": 36,
+    "expectedStates": 36,
+    "transitions": 30,
+    "changedTransitions": 30,
+    "deepStates": 8,
+    "focusStates": 8,
+    "steadyStates": 2,
+    "uniquePngHashes": 34,
+    "minFont": 10.209569209039548,
+    "deepStageMinFont": 10.209569209039548,
+    "overlaps": 0,
+    "overflow": 0,
+    "cardOverflow": 0,
+    "failures": []
+  },
+  "states": [
+    {
+      "name": "s8-en-1440-direct-p0",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 0,
+      "signature": "a22c0728a972f671a6d0236d2a1142090bce9d6120c2c417dd03f8b97233000a",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "5cf94ae332fd5d6258788d12c70f4d2c"
+    },
+    {
+      "name": "s8-en-1440-direct-p1",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 1,
+      "signature": "f6597f6777cb71ef445aa49e95ce75177815ca087ebe8cdb64d5b4a697dfded8",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "af26b6eae819c59326b47003a6dd43a3"
+    },
+    {
+      "name": "s8-en-1440-direct-p2",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 2,
+      "signature": "95b3c0d74e14b372781790437b2bd8bca5b6b3372092157bb2bcb610fab49841",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "6557a290c2d9e2d2dde5193c92d5909c"
+    },
+    {
+      "name": "s8-en-1440-direct-p3",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 3,
+      "signature": "6107d0751935731d4b01b71e6af285dfc6a18147571802a63712cfd3ed464a9c",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "request, worker, step, turn ✓",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [
+        "match"
+      ],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "9133ebb6cfd97b41d3759bf73b08ea45"
+    },
+    {
+      "name": "s8-en-1440-direct-p4",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 4,
+      "signature": "75d5b54be93e450e96fec9f318b598fb3adf39b60379df78d288ac1762b45c32",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "request, worker, step, turn ✓",
+        "event + code ✓",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [
+        "match",
+        "event"
+      ],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "ef795e5444e1d3eaa96629778daaa648"
+    },
+    {
+      "name": "s8-en-1440-direct-p5",
+      "lang": "en",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 5,
+      "signature": "585373fe082a896cc8c54937923eb5fc8d4f43dab96d91284afbeef93129b2e9",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "request, worker, step, turn ✓",
+        "event + code ✓",
+        "profiler OFF + reward",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [
+        "match",
+        "event",
+        "final"
+      ],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "19bb722cbda0e4ee9d9992ede8eda97b"
+    },
+    {
+      "name": "s8-en-1440-previous-p0",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 0,
+      "signature": "a22c0728a972f671a6d0236d2a1142090bce9d6120c2c417dd03f8b97233000a",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "fbecdba0394431863daea7c9b0247223"
+    },
+    {
+      "name": "s8-en-1440-previous-p1",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 1,
+      "signature": "f6597f6777cb71ef445aa49e95ce75177815ca087ebe8cdb64d5b4a697dfded8",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "74d60ca0ffdeb6590765a8f723787da4"
+    },
+    {
+      "name": "s8-en-1440-previous-p2",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 2,
+      "signature": "95b3c0d74e14b372781790437b2bd8bca5b6b3372092157bb2bcb610fab49841",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "4be9875be667ef6c699d5497164ed59e"
+    },
+    {
+      "name": "s8-en-1440-previous-p3",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 3,
+      "signature": "6107d0751935731d4b01b71e6af285dfc6a18147571802a63712cfd3ed464a9c",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "request, worker, step, turn ✓",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [
+        "match"
+      ],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "9133ebb6cfd97b41d3759bf73b08ea45"
+    },
+    {
+      "name": "s8-en-1440-previous-p4",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 4,
+      "signature": "75d5b54be93e450e96fec9f318b598fb3adf39b60379df78d288ac1762b45c32",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "request, worker, step, turn ✓",
+        "event + code ✓",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [
+        "match",
+        "event"
+      ],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "ef795e5444e1d3eaa96629778daaa648"
+    },
+    {
+      "name": "s8-en-1440-previous-p5",
+      "lang": "en",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 5,
+      "signature": "585373fe082a896cc8c54937923eb5fc8d4f43dab96d91284afbeef93129b2e9",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "Compare the same trace window",
+        "window = one request's selected event on one worker, in one step and turn",
+        "RUN 1 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "RUN 2 · WINDOW",
+        "request A · worker 0",
+        "step 67 · turn 2",
+        "COMPARE",
+        "config: cap 1000 → 600",
+        "request, worker, step, turn ✓",
+        "event + code ✓",
+        "profiler OFF + reward",
+        "the only planned change",
+        "same request A · worker 0 · step 67 · turn 2 · async_generate",
+        "code location: sglang_rollout.py (the event logger from Step 2)",
+        "inside trace ≠ whole run: profiler OFF, then compare reward + time for each run",
+        "missing: actual trace files and per-run results — no speed claim",
+        "Next chapter: requests finish, so why does reserved memory keep growing?",
+        "Blue = matching window fields · orange = final checks · red = current",
+        "Constructed comparison plan; the report supplies no before/after trace files."
+      ],
+      "runCardTexts": [
+        "RUN 1 · WINDOWrequest A · worker 0step 67 · turn 2",
+        "RUN 2 · WINDOWrequest A · worker 0step 67 · turn 2"
+      ],
+      "traceFields": [
+        "match",
+        "event",
+        "final"
+      ],
+      "loopBadge": false,
+      "minFont": 10.209569209039548,
+      "minFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "19bb722cbda0e4ee9d9992ede8eda97b"
+    },
+    {
+      "name": "s8-zh-1440-direct-p0",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 0,
+      "signature": "0ef1acc869c26d78004e6de6532bd977bc1bac45d2cf54d28c34e8769cfec66b",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "ab1f944dfea83e3735698f66bd78d798"
+    },
+    {
+      "name": "s8-zh-1440-direct-p1",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 1,
+      "signature": "6d9f73786d4374a539c23b027c194aa8d90ddfff5b2c1974da863384e6599c6d",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "7dc810a2ed90c8bf17d31da0317e38ab"
+    },
+    {
+      "name": "s8-zh-1440-direct-p2",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 2,
+      "signature": "b8b286491c77c83654e11e756cfd46eddfc879d2a950dee42c05fdda50c096b3",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "1593f0953cd3eaae5a7c78d390359eca"
+    },
+    {
+      "name": "s8-zh-1440-direct-p3",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 3,
+      "signature": "06035881bff654f752692c485055c96a184b186082744d844e283ac0d05091e6",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match"
+      ],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "efccf1bfb546771470c14345a453efb2"
+    },
+    {
+      "name": "s8-zh-1440-direct-p4",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 4,
+      "signature": "b396c999dbf380d3dcbdb245f24b680122bdd9c4a1dd314bbeb7b158560821f4",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event"
+      ],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "d41bb7721007c034989c6668ba77c895"
+    },
+    {
+      "name": "s8-zh-1440-direct-p5",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "direct",
+      "phase": 5,
+      "signature": "2918403a68c20020371e1aaa0011d50129ee39f42c262faa85dc63518605cbc6",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "关闭 profiler + reward",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event",
+        "final"
+      ],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "64fd64c535cea4fb4a268ceece531fbf"
+    },
+    {
+      "name": "s8-zh-1440-previous-p0",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 0,
+      "signature": "0ef1acc869c26d78004e6de6532bd977bc1bac45d2cf54d28c34e8769cfec66b",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "f429b13b433f8470f4ab0c36a66a6c28"
+    },
+    {
+      "name": "s8-zh-1440-previous-p1",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 1,
+      "signature": "6d9f73786d4374a539c23b027c194aa8d90ddfff5b2c1974da863384e6599c6d",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "c20ec5e16dfba8a87b0cb1f043c5e741"
+    },
+    {
+      "name": "s8-zh-1440-previous-p2",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 2,
+      "signature": "b8b286491c77c83654e11e756cfd46eddfc879d2a950dee42c05fdda50c096b3",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "23d3bef19987740b3531661890e348ce"
+    },
+    {
+      "name": "s8-zh-1440-previous-p3",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 3,
+      "signature": "06035881bff654f752692c485055c96a184b186082744d844e283ac0d05091e6",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match"
+      ],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "efccf1bfb546771470c14345a453efb2"
+    },
+    {
+      "name": "s8-zh-1440-previous-p4",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 4,
+      "signature": "b396c999dbf380d3dcbdb245f24b680122bdd9c4a1dd314bbeb7b158560821f4",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event"
+      ],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "d41bb7721007c034989c6668ba77c895"
+    },
+    {
+      "name": "s8-zh-1440-previous-p5",
+      "lang": "zh",
+      "width": 1440,
+      "entry": "previous",
+      "phase": 5,
+      "signature": "2918403a68c20020371e1aaa0011d50129ee39f42c262faa85dc63518605cbc6",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一段 trace 窗口",
+        "窗口 = 一个请求在一个 worker、一个 step、一个 turn 里选的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "关闭 profiler + reward",
+        "唯一计划改动",
+        "同一请求 A · worker 0 · 第 67 步 · 第 2 轮 · async_generate",
+        "代码位置：sglang_rollout.py（第 2 步的事件计时器）",
+        "trace 内部 ≠ 整次运行：关闭 profiler，再比较 reward 和逐次时间",
+        "没有真实 trace 文件和逐次结果，就不能声称提速",
+        "下一章：请求都结束了，reserved 为什么还一直涨？",
+        "蓝 = 相同的窗口字段 · 橙 = 最后检查 · 红 = 当前",
+        "这是构造的对照计划；原文没有提供前后 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event",
+        "final"
+      ],
+      "loopBadge": false,
+      "minFont": 11.443282132768362,
+      "minFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 1,
+      "pageOverflow": false,
+      "pngMd5": "64fd64c535cea4fb4a268ceece531fbf"
+    },
+    {
+      "name": "s8-zh-390-direct-p0",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase": 0,
+      "signature": "2fd37429f82822133d0e9493f366a1a2711610b599130e47fe2ed7d27f80009e",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "51356d392cd36a0da0c4130bb2344801"
+    },
+    {
+      "name": "s8-zh-390-direct-p1",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase": 1,
+      "signature": "393bdd8cd072189a89ed14d057172d669c7acfe01768d99658ec76ce730b814e",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "751fec31e46ef41c67fd3c4331a7890f"
+    },
+    {
+      "name": "s8-zh-390-direct-p2",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase": 2,
+      "signature": "13ea611038e3e4685d0fc8676985a4ae09aa470e7dce0817782ade822dc1480c",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "ed81b6e84ea473830755f73d6b0d1cc4"
+    },
+    {
+      "name": "s8-zh-390-direct-p3",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase": 3,
+      "signature": "2b6778238b4e316a1f2c4d5c26abba470f8ef3f5dbbf855c890a0e61ce2c2474",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match"
+      ],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "138fa4881cc76ac3a0262ca24d4a3221"
+    },
+    {
+      "name": "s8-zh-390-direct-p4",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase": 4,
+      "signature": "1ccf94e159b0fc94d844ca7902395bb5fa5435367b9df8ba22e90c1861223296",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event"
+      ],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "6479cf4bd28660c52111cfa5cd07dd93"
+    },
+    {
+      "name": "s8-zh-390-direct-p5",
+      "lang": "zh",
+      "width": 390,
+      "entry": "direct",
+      "phase": 5,
+      "signature": "24790dd41990d93f646810d3ceb0a3fa4b4d021cc467f228f5336f9db56259f0",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "关闭 profiler + reward",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event",
+        "final"
+      ],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "32ba5ad86c180d6ce677f4bde458b212"
+    },
+    {
+      "name": "s8-zh-390-previous-p0",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase": 0,
+      "signature": "2fd37429f82822133d0e9493f366a1a2711610b599130e47fe2ed7d27f80009e",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "51356d392cd36a0da0c4130bb2344801"
+    },
+    {
+      "name": "s8-zh-390-previous-p1",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase": 1,
+      "signature": "393bdd8cd072189a89ed14d057172d669c7acfe01768d99658ec76ce730b814e",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "31667b8780be132c963799ce5a6e3cf8"
+    },
+    {
+      "name": "s8-zh-390-previous-p2",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase": 2,
+      "signature": "13ea611038e3e4685d0fc8676985a4ae09aa470e7dce0817782ade822dc1480c",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "ed81b6e84ea473830755f73d6b0d1cc4"
+    },
+    {
+      "name": "s8-zh-390-previous-p3",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase": 3,
+      "signature": "2b6778238b4e316a1f2c4d5c26abba470f8ef3f5dbbf855c890a0e61ce2c2474",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match"
+      ],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "138fa4881cc76ac3a0262ca24d4a3221"
+    },
+    {
+      "name": "s8-zh-390-previous-p4",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase": 4,
+      "signature": "1ccf94e159b0fc94d844ca7902395bb5fa5435367b9df8ba22e90c1861223296",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event"
+      ],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "6479cf4bd28660c52111cfa5cd07dd93"
+    },
+    {
+      "name": "s8-zh-390-previous-p5",
+      "lang": "zh",
+      "width": 390,
+      "entry": "previous",
+      "phase": 5,
+      "signature": "24790dd41990d93f646810d3ceb0a3fa4b4d021cc467f228f5336f9db56259f0",
+      "step": 8,
+      "finalPhase": 5,
+      "counter": "08 / 08",
+      "deepExpanded": "false",
+      "visibleTexts": [
+        "比较同一窗口",
+        "窗口 = 一个 worker、step、turn 里的事件",
+        "第 1 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口",
+        "请求 A · worker 0",
+        "第 67 步 · 第 2 轮",
+        "对照",
+        "config: cap 1000 → 600",
+        "请求、worker、step、turn ✓",
+        "事件 + 代码 ✓",
+        "关闭 profiler + reward",
+        "唯一计划改动",
+        "请求 A · worker 0 · 第 67 步 · 第 2 轮",
+        "事件：async_generate",
+        "代码：sglang_rollout.py",
+        "关闭 profiler → reward + 逐次时间",
+        "没有文件和逐次结果，不能声称提速",
+        "下一章：reserved 为什么还涨？",
+        "蓝 = 相同 · 橙 = 最后检查 · 红 = 当前",
+        "构造计划；没有提供 trace 文件。"
+      ],
+      "runCardTexts": [
+        "第 1 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮",
+        "第 2 次运行 · 窗口请求 A · worker 0第 67 步 · 第 2 轮"
+      ],
+      "traceFields": [
+        "match",
+        "event",
+        "final"
+      ],
+      "loopBadge": false,
+      "minFont": 12.348342744430694,
+      "minFontText": "构造计划；没有提供 trace 文件。",
+      "overlaps": [],
+      "overflow": [],
+      "cardOverflow": [],
+      "captionLines": 2,
+      "pageOverflow": false,
+      "pngMd5": "32ba5ad86c180d6ce677f4bde458b212"
+    }
+  ],
+  "deepStates": [
+    {
+      "name": "s8-en-1440-deep",
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 10.209569209039548,
+      "stageMinFontText": "Constructed comparison plan; the report supplies no before/after trace files.",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "d4f0dd7ccbbeb26e13d14fcfafdc648f"
+    },
+    {
+      "name": "s8-en-360-deep",
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 11.298383353960396,
+      "stageMinFontText": "Constructed plan; no trace files supplied.",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "b998a4f2cf782bd1b6b52fcca8f77043"
+    },
+    {
+      "name": "s8-en-390-deep",
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 12.348342744430694,
+      "stageMinFontText": "Constructed plan; no trace files supplied.",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "973d15bfca851fa3861f61320df01c04"
+    },
+    {
+      "name": "s8-en-430-deep",
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 13.748356280940595,
+      "stageMinFontText": "Constructed plan; no trace files supplied.",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "40a9be150652e165626a85d7c74adc91"
+    },
+    {
+      "name": "s8-zh-1440-deep",
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 11.443282132768362,
+      "stageMinFontText": "这是构造的对照计划；原文没有提供前后 trace 文件。",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "c870e511ba7bf4a618ab1e3e01fe7888"
+    },
+    {
+      "name": "s8-zh-360-deep",
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 11.298383353960396,
+      "stageMinFontText": "构造计划；没有提供 trace 文件。",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "8cc7ecf49230a95c3027b60e723d6a16"
+    },
+    {
+      "name": "s8-zh-390-deep",
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 12.348342744430694,
+      "stageMinFontText": "构造计划；没有提供 trace 文件。",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "81570971c58280928b3bccf921ef45f7"
+    },
+    {
+      "name": "s8-zh-430-deep",
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "08 / 08",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "pageOverflow": false,
+      "stageMinFont": 13.748356280940595,
+      "stageMinFontText": "构造计划；没有提供 trace 文件。",
+      "focusInitial": {
+        "modal": true,
+        "inside": true,
+        "active": "close svelte-fsbqf0"
+      },
+      "tabs": [
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "close svelte-fsbqf0"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        },
+        {
+          "inside": true,
+          "active": "A"
+        }
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true,
+        "active": "deep svelte-fsbqf0"
+      },
+      "pngMd5": "357a5da88431faed32742303adea2d21"
+    }
+  ],
+  "steadyStates": [
+    {
+      "name": "s7-steady-after-14000ms",
+      "step": 7,
+      "expectedFinal": 4,
+      "waitedMs": 14000,
+      "sampleEveryMs": 250,
+      "before": {
+        "phase": 4,
+        "counter": "07 / 08"
+      },
+      "samples": [
+        {
+          "elapsedMs": 250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13250,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13500,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13750,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 14000,
+          "step": 7,
+          "phase": 4,
+          "counter": "07 / 08",
+          "loopBadge": false
+        }
+      ],
+      "after": {
+        "phase": 4,
+        "counter": "07 / 08"
+      },
+      "loopBadge": false,
+      "pngMd5": "c8c1284f84dd58fdd5409352b0615527"
+    },
+    {
+      "name": "s8-steady-after-14000ms",
+      "step": 8,
+      "expectedFinal": 5,
+      "waitedMs": 14000,
+      "sampleEveryMs": 250,
+      "before": {
+        "phase": 5,
+        "counter": "08 / 08"
+      },
+      "samples": [
+        {
+          "elapsedMs": 250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 1750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 2750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 3750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 4750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 5750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 6750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 7750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 8750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 9750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 10750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 11750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 12750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13250,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13500,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 13750,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        },
+        {
+          "elapsedMs": 14000,
+          "step": 8,
+          "phase": 5,
+          "counter": "08 / 08",
+          "loopBadge": false
+        }
+      ],
+      "after": {
+        "phase": 5,
+        "counter": "08 / 08"
+      },
+      "loopBadge": false,
+      "pngMd5": "19bb722cbda0e4ee9d9992ede8eda97b"
+    }
+  ]
+}

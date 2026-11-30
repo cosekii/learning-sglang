@@ -226,7 +226,7 @@ Sources: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://ze
 
 ### On the stage
 
-- `RUN 1 · WINDOW` and `RUN 2 · WINDOW` are two runs in a constructed comparison plan, not files supplied by the report. Here, an execution window is one request's selected event on one worker, in one step and turn. Both cards name request A, worker 0, step 67 and turn 2. Neither window card contains a cap.
+- `RUN 1 · WINDOW` and `RUN 2 · WINDOW` are two runs in a constructed comparison plan, not files supplied by the report. Here, an execution window is one request's selected event on one worker, in one step and turn. Both cards name request A, worker 0, step 67 and turn 2. Neither window card contains a cap. For this plan, RUN 1 uses cap 1,000; RUN 2 uses cap 600. Those assignments belong to the comparison card's config field, not to the window definition.
 - The comparison card first labels `config: cap 1000 → 600` as the only planned change. Its first blue row then checks request, worker, step and turn explicitly. The second blue row names the target event and its code location. The orange row moves outside the trace: disable the profiler and recheck reward.
 - The formulas name `async_generate` and `sglang_rollout.py`, so the compared event has an identity and a producer. The report supplies no actual before/after trace files or per-run results, so the stage makes no speed claim.
 - Blue marks fields held fixed. Orange marks the final checks. The cap appears only on the comparison card as the planned change, not as a window field or a matching-field colour.

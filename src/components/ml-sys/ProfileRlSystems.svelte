@@ -468,7 +468,7 @@
   {:else if step === 7 && i === 2}
     {#if phase >= 3}
       <rect x={x + 12} y={y + 62} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text data-trace="match" x={x + w / 2} y={y + 75} text-anchor="middle" class="tiny">{t('request, worker, step, turn ✓', '请求、worker、step、turn ✓')}</text>
+      <text data-trace="match" x={x + w / 2} y={y + 75} text-anchor="middle" class="recordtext">{t('request, worker, step, turn ✓', '请求、worker、step、turn ✓')}</text>
     {/if}
     {#if phase >= 4}
       <rect x={x + 12} y={y + 86} width={w - 24} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
