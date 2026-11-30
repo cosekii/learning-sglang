@@ -4844,3 +4844,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **门**（本目录 dev server 4321，收尾已 `astro dev stop`）：`npm run build` 73 页 rc=0；`BOOK=voxt ONLY=19 npm run transcript` 静默并重生成入库；`deep-check 19` 双语 6 节 ok；`zh-check 19` all clear；六步 `readability` 各 0 机械问题；英中三宽度与六步 `STEP=1…6 LANG=zh` mobile 全过；`git diff --check` 干净。
 - **机制矩阵**：重跑全 **36 个入口、234 个相位状态**（Step 4 多两相，+12 状态）、**0 failures**，桌面最低 **10.131 CSS px**；冻结负控 **1–6 全部被拒**。`report.json` 跟踪，新 PNG 不跟踪。
 - **遗留／下一步**：Voxt-13 只剩 Ch.20；Voxt-15 与 Ch.19 整章是否关闭仍归协调固定复审。之后先做 P2 **Voxt-23**（Ch.17 Steps 1／2／6 描边穿字，10 状态／11 处），再按 P1 顺序 Voxt-16～22。收尾：4321 dev server 已停，/tmp 探针保留，未另开 Chrome。
+
+## 2026-11-29 20:35 PST · lane d · Voxt-23（Ch.17 Steps 1／2／6 焦点描边穿字）
+
+- **单元**（direction：「下一小修处理 Voxt-23」，Ch.17 `rewrite-and-translate` 六步）：只改 `src/components/voxt/RewriteTranslate.svelte` 的 `motionFrames` 和两处文字/框高，caption、MDX、deep、numbers 零 diff。提交 `639dfee`，rebase 后推送 `78fd8ca`。
+- **复现**：自建探针 `.bot/out/voxt23-focus.mjs`（未跟踪）。**8 视图 × 6 步 = 48 状态，逐相采样共 272 个相位**（各步 5/9/5/5/5/5 相全部截到），在 SVG 用户坐标里用 `getBBox()` 与焦点矩形的描边带（矩形 ±1.5u）求交。修前 **73 个相／视图状态**命中，包含复审的 10 状态：英 `s1p4`、`s2p2/p4/p5/p6`、`s6p4`，中 `s1p4`、`s2p4/p8`、`s6p4`；其余是同一批帧在 430／390／360 px 和各相上多出来的同一处碰撞。
+- **改法**（逐相缩框／移框，让四个描边带离开文字，帧仍框住该相对象）：
+  - Step 1：桌面末帧 h 62→48、手机 h 78→60，底边收到收尾问题之上（原来压在 `.cut` 字上）。
+  - Step 2：桌面四个节拍帧 h 58→52，底边离开剪贴板行；末帧 `{498,34}`→`{496,36}` 夹在两条重试行与脚注之间。手机节拍帧 h 40→32、末帧 y 800→790，避开剪贴板行和脚注。英文字幕 `U+FFFC = …` 原来**冲出框右边 17 px**（真布局缺陷），缩短为 `U+FFFC = a marker editors put in for a picture`，中文不动。
+  - Step 3：桌面卡片帧 y 100→106（不再切 `THE CARD` 标签）、发送条帧 `{250,308,430,48}`→`{250,316,430,56}`（不再切 `Esc` 行）；手机卡片帧 `{30,192,240,64}`→`{30,204,240,60}`。
+  - Step 4：手机首帧 y 52→58（不再切副标题）、请求帧 h 84→64（不再切公式行）；桌面末帧原来悬在空处并压在脚注上，改 `{20,430,680,80}` 框住三条说明。
+  - Step 5／6（TRANSLATE）：桌面重试条原来 h 44 而第二行基线 466 **落在框外**，框高 44→52、帧同步，文字回到框内；手机末帧 h 72→64，不再切收尾问题。Steps 4／5 手机首帧 y 52→58，避开副标题。
+- **复跑**：同一探针 **272/272 相位、0 处描边穿字**，普通舞台最低字号 **10.131 CSS px**（未降）。探针只断言几何相交，不复算复审的 189 相位主矩阵与 48 状态焦点矩阵；那两套脚本不在本 clone，本模型也不能读图，故未写「已看图」。
+- **门**（本目录，收尾已 `astro dev stop`）：`npm run build` **73 页** rc=0；`BOOK=voxt ONLY=17 npm run transcript` 静默并重生成入库（diff 只在该句）；`BOOK=voxt ONLY=17 npm run mobile` 360／390／430 无布局破坏；`BOOK=voxt ONLY=17 npm run readability` 六步 0 机械问题；`git diff --check` 干净。本 clone 没有 `deep-check`／`zh-check` 脚本。
+- **环境**：本目录 `node_modules` 是指向协调 checkout 的符号链接，Vite 拒绝服务其中的客户端模块且只读；本轮**临时**在 `astro.config.mjs` 加 `cacheDir` 与 `server.fs.allow` 跑检查，提交前已原样还原（无 diff），没有在 `~/code/learning-sglang` 写任何文件，也没有重装依赖。
+- **遗留／下一步**：Voxt-23 是否关闭、Ch.17 整章 verdict 归协调固定复审。之后按 P1 顺序 Voxt-15～22；Voxt-22 只修指定两处中文手机 deep 横溢；做到 Voxt-17 时纳入新公开资料 #4819／#4820／#4821 与 Beta 152。
