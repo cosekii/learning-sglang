@@ -480,7 +480,10 @@
           {/each}
           {#if phase >= 6}
             <g in:fade={{ duration: 250 }}>
-              <path d="M300 186 V206 H245 V220" fill="none" stroke="var(--eos)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#cancel-arrow)" />
+              <path d="M134 196 H582" fill="none" stroke="var(--eos)" stroke-width="2" stroke-dasharray="5 4" />
+              <path d="M134 190 V196 M582 190 V196" fill="none" stroke="var(--eos)" stroke-width="2" stroke-dasharray="5 4" />
+              <path d="M245 196 V220" fill="none" stroke="var(--eos)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#cancel-arrow)" />
+              <text x="360" y="212" text-anchor="middle" class="route-detail" fill="var(--eos)">{t('any live state', '任何 live 状态')}</text>
               <rect x="150" y="222" width="190" height="62" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 6 ? 2.5 : 1} />
               <text x="245" y="246" text-anchor="middle" class="state-name end">cancelled</text>
               <text x="245" y="266" text-anchor="middle" class="route-detail">{t('you press cancel while live', '运行中按取消')}</text>
@@ -488,7 +491,7 @@
           {/if}
           {#if phase >= 7}
             <g in:fade={{ duration: 250 }}>
-              <path d="M420 186 V206 H475 V220" fill="none" stroke="var(--eos)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#cancel-arrow)" />
+              <path d="M475 196 V220" fill="none" stroke="var(--eos)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#cancel-arrow)" />
               <rect x="380" y="222" width="190" height="62" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 7 ? 2.5 : 1} />
               <text x="475" y="246" text-anchor="middle" class="state-name end">failed</text>
               <text x="475" y="266" text-anchor="middle" class="route-detail">{t('an error ends it', '出错结束')}</text>
@@ -541,14 +544,14 @@
             <text x="95" y="116" text-anchor="middle" class="state-name">session A</text>
             <text x="95" y="133" text-anchor="middle" class="route-detail">recording</text>
             <rect x="385" y="96" width="150" height="46" rx="10" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
-            <text x="460" y="116" text-anchor="middle" class="state-name">answer A</text>
+            <text x="460" y="116" text-anchor="middle" class="state-name">{t('answer A', '答案 A')}</text>
             <text x="460" y="133" text-anchor="middle" class="route-detail">composing</text>
           </g>
           {#if phase >= 1}
             <g in:fade={{ duration: 250 }}>
               <rect x="35" y="164" width="120" height="46" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
-              <text x="95" y="184" text-anchor="middle" class="state-name">KEY PRESS 2</text>
-              <text x="95" y="201" text-anchor="middle" class="route-detail">while A live</text>
+              <text x="95" y="184" text-anchor="middle" class="state-name">{t('KEY PRESS 2', '第二次按键')}</text>
+              <text x="95" y="201" text-anchor="middle" class="route-detail">{t('while A live', 'A 正在录音时')}</text>
               <line x1="155" y1="187" x2="183" y2="175" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <line x1="460" y1="142" x2="460" y2="158" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <text x="470" y="155" class="route-detail">Background</text>
@@ -561,7 +564,7 @@
               <text x="257" y="176" text-anchor="middle" class="route-detail">{t('the start gate', '开机门')}</text>
               <rect x="385" y="162" width="150" height="48" rx="10" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2.5 : 1} />
               <text x="460" y="182" text-anchor="middle" class="state-name">A · background</text>
-              <text x="460" y="199" text-anchor="middle" class="route-detail">still writing its card</text>
+              <text x="460" y="199" text-anchor="middle" class="route-detail">{t('still writing its card', '继续写自己的卡片')}</text>
             </g>
           {/if}
           {#if phase >= 3}
@@ -569,17 +572,17 @@
               <text x="257" y="224" text-anchor="middle" class="check no">{t('yes → ErrBusy', '是 → ErrBusy')}</text>
               <text x="257" y="242" text-anchor="middle" class="route-detail">{t('no new session', '不开新 session')}</text>
               <line x1="460" y1="210" x2="460" y2="224" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
-              <text x="470" y="222" class="route-detail">key press</text>
+              <text x="470" y="222" class="route-detail">{t('key press', '按下按键')}</text>
               <rect x="385" y="228" width="150" height="44" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2.5 : 1} />
-              <text x="460" y="248" text-anchor="middle" class="state-name">NEW DICTATION B</text>
-              <text x="460" y="264" text-anchor="middle" class="route-detail">foreground free</text>
+              <text x="460" y="248" text-anchor="middle" class="state-name">{t('NEW DICTATION B', '新听写 B')}</text>
+              <text x="460" y="264" text-anchor="middle" class="route-detail">{t('foreground free', '前台空出')}</text>
             </g>
           {/if}
           {#if phase >= 4}
             <g in:fade={{ duration: 250 }}>
               <text x="95" y="250" text-anchor="middle" class="route-detail">{t('A keeps recording', 'A 继续录音')}</text>
-              <text x="535" y="284" text-anchor="middle" class="route-detail">{t('a background answer still', '后台答案还在时')}</text>
-              <text x="535" y="300" text-anchor="middle" class="route-detail">{t('blocks a non-Transcribe start', '仍挡住非听写的开始')}</text>
+              <text x="535" y="284" text-anchor="middle" class="route-detail">{t('a background answer still blocks', '后台答案还在时')}</text>
+              <text x="535" y="300" text-anchor="middle" class="route-detail">{t('a Try or non-Transcribe start', '挡住 Try 或非听写开始')}</text>
             </g>
           {/if}
           <text x="360" y="364" text-anchor="middle" class="footnote">{t('Background only for an answer still composing (rewrite/translate).', '只有还在整理的答案（改写／翻译）能移到后台。')}</text>
@@ -597,8 +600,8 @@
           {#if phase >= 1}
             <g in:fade={{ duration: 250 }}>
               <rect x="30" y="148" width="110" height="44" rx="9" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
-              <text x="85" y="167" text-anchor="middle" class="state-name">KEY PRESS 2</text>
-              <text x="85" y="183" text-anchor="middle" class="route-detail">while A live</text>
+              <text x="85" y="167" text-anchor="middle" class="state-name">{t('KEY PRESS 2', '第二次按键')}</text>
+              <text x="85" y="183" text-anchor="middle" class="route-detail">{t('while A live', 'A 正在录音时')}</text>
               <line x1="140" y1="170" x2="153" y2="160" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
             </g>
           {/if}
@@ -622,7 +625,7 @@
           <text x="150" y="378" text-anchor="middle" class="panel-title">{t('AN ANSWER STEPS BACK', '答案让位')}</text>
           <g in:fade={{ duration: 250 }}>
             <rect x="30" y="390" width="150" height="46" rx="9" fill={phase === 0 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 0 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 0 ? 2.5 : 1} />
-            <text x="105" y="410" text-anchor="middle" class="state-name">answer A</text>
+            <text x="105" y="410" text-anchor="middle" class="state-name">{t('answer A', '答案 A')}</text>
             <text x="105" y="427" text-anchor="middle" class="route-detail">composing</text>
           </g>
           {#if phase >= 1}
@@ -635,16 +638,16 @@
             <g in:fade={{ duration: 250 }}>
               <rect x="30" y="456" width="150" height="48" rx="9" fill={phase === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 2 ? 2.5 : 1} />
               <text x="105" y="476" text-anchor="middle" class="state-name">A · background</text>
-              <text x="105" y="493" text-anchor="middle" class="route-detail">still writing</text>
+              <text x="105" y="493" text-anchor="middle" class="route-detail">{t('still writing', '继续写')}</text>
             </g>
           {/if}
           {#if phase >= 3}
             <g in:fade={{ duration: 250 }}>
               <line x1="105" y1="504" x2="105" y2="518" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
-              <text x="115" y="515" class="route-detail">key press</text>
+              <text x="115" y="515" class="route-detail">{t('key press', '按下按键')}</text>
               <rect x="30" y="520" width="150" height="46" rx="9" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2.5 : 1} />
-              <text x="105" y="540" text-anchor="middle" class="state-name">NEW B</text>
-              <text x="105" y="557" text-anchor="middle" class="route-detail">foreground free</text>
+              <text x="105" y="540" text-anchor="middle" class="state-name">{t('NEW B', '新听写 B')}</text>
+              <text x="105" y="557" text-anchor="middle" class="route-detail">{t('foreground free', '前台空出')}</text>
             </g>
           {/if}
           {#if phase >= 4}

@@ -284,18 +284,20 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 - Left panel: A is `recording`. A second key press reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
 - Right panel: A's answer is still `composing`. `Background` moves A to the background, where it keeps writing its own card. The foreground is now free, so a key press starts a new dictation B.
 - The two panels are the same gate with two different foreground states, not two different mechanisms.
-- The stage's closing note is the remaining limit: a live background answer still refuses a new start that is not a plain Transcribe.
+- The stage's closing note is the remaining limit: a live background answer still refuses a `Try` or a non-Transcribe start.
 
 ### The gate
 
-| Foreground session | Background answer | New `Start` request | Result |
-|---|---|---|---|
-| live | any | any | `ErrBusy`, nothing starts |
-| none | live | Transcribe, not a retry | starts |
-| none | live | Rewrite, Translate, or a retry | `ErrBusy`, nothing starts |
-| none | none | any | starts |
+| Situation | New `Start` result |
+|---|---|
+| A foreground session is live, with or without a background answer | `ErrBusy`, nothing starts |
+| No foreground session; a background answer is live; the new start is a plain Transcribe, not `Try` | starts |
+| No foreground session; a background answer is live; the new start is `Try`, Rewrite, Translate, or a retry | `ErrBusy`, nothing starts |
+| No foreground session and no background answer | starts |
 
 The gate is the same one that Step 1 used when it said each successful start gets a new tag: a start that returns `ErrBusy` is not a successful start and gets no session ID.
+
+`Try` is a start from a page's Try area: the result stays there, nothing is inserted and nothing is kept. It is not a retry. A retry from the answer card passes `Text` and is a Rewrite or Translate, so the non-Transcribe clause already refuses it while a background answer is live.
 
 ### The numbers on the stage
 
@@ -303,11 +305,11 @@ At most one foreground session and at most one background answer. `ErrBusy` is a
 
 ### The gate in the source
 
-`Start` checks two things before it creates a run. If a current session is live, it returns `ErrBusy`. If a background answer is live and the new request is not a Transcribe, or is a retry, it also returns `ErrBusy`. Otherwise it creates the new run and makes it the current session.
+`Start` checks two things before it creates a run. If a current session is live, it returns `ErrBusy`. If a background answer is live and the new request is not a Transcribe, or carries `Try`, it also returns `ErrBusy`. Otherwise it creates the new run and makes it the current session.
 
 `Background` only succeeds for the current session, only while it is `composing`, and only when there is no background answer yet. It moves the run to the background slot and clears the current slot, so `Start` no longer sees a live foreground session. At the current source, `Background` accepts a Rewrite or Translate answer; Transcribe cannot move back, because its clean-up and delivery still own the foreground.
 
-`StopLLM`, `SkipLLM` and `Rethink` are the language-model exits inside a composing session, not new sessions. The chapter's leaves-out note lists them.
+`SkipLLM` and `Rethink` can end or restart a composing dictation's language-model step. `StopLLM` is only for eligible non-Transcribe answer cards: `CanStop` requires a different kind, a composing answer on a card, no `Try`, and a non-empty draft, because stopping a dictation's clean-up would lose the rest of what was said. None of the three is a new session; the chapter's leaves-out note lists them.
 
 ### Next
 

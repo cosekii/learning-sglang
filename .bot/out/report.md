@@ -5178,3 +5178,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **截图与边界**：代表图为 `/tmp/ls-d19/{s5-en,s6-en,s5-zh,s6-zh,s5-en-phone,s6-en-phone,s5-zh-phone,s6-zh-phone}.png`；当前模型不能读取 PNG，布局结论只来自 DOM、相位与几何探针。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。
 - **遗留／下一步**：Voxt-19 是否关闭归协调固定复审；之后按 direction 做 **Voxt-20**（第 5 章 readiness／SSE／relax 降级）、**Voxt-21**（五处 deep 图外内容标记）、**Voxt-22**（只修第 6 章第 5 步与第 11 章第 4 步的中文手机 deep 横溢）。
 - **环境与清理**：本目录的 `node_modules` 原来是指向协调 checkout 的符号链接，沙箱禁止在它里面写（build 报 `EPERM`）；已把链接换成本地克隆副本（`cp -Rc`，gitignored，package／lockfile 无 diff），未进入或修改 `~/code/learning-sglang`。收尾停掉本轮 4321 dev server，并检查无本轮残留 headless Chrome。
+
+---
+
+## 2026-11-30 15:52 PST · lane d · Voxt-19 修复轮（Try／StopLLM／deep 表／中文标签／cancel 范围）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `929f4a4b`，工作树干净。只修 Voxt-19 的五项复审 finding：组件、双语 deep、MDX leaves-out、transcript。未改其他书、其他章、第 1 本受保护英文或 `.bot/memory/`。
+- **Finding 1（Try 与重试）**：把 `Start` 第二道门改成两列窄表，并在中英 deep 解释 `Try` 是从页面 Try 区开始、结果留在那里、不插入也不保存；它不是重试。答案卡重试走 `Text`，属于非听写的改写／翻译，因此后台答案还在时由「非听写」条件挡住，而不是另有一个 retry 标志。源码段落、stage 说明同步改为 `req.Try`；桌面说明现在是「a background answer still blocks / a Try or non-Transcribe start」。
+- **Finding 2（StopLLM 范围）**：MDX leaves-out 与双语 deep 分开三个出口：整理中的听写可用 `SkipLLM`／`Rethink`；`StopLLM` 只用于符合条件的非听写答案卡，要求 kind 不是听写、答案在卡片上整理、无 `Try`、草稿非空（引用 `session.go:264-270` 的 `CanStop` 与注释）。
+- **Finding 3（英文 Step 6 deep 表手机横溢）**：把原四列表改为两列「情况／新的 Start 结果」。真实 drawer 探针（`aria-expanded=true`、`dialog[open]`）测 Steps 5／6 × 英中 × 360／390／430 共 **12 个状态**：`.deep-body.scrollWidth - clientWidth` 与页面横溢全部 **0**；表格宽度等于正文内容宽 **312／342／382 px**，不再超出。
+- **Finding 4（中文 Step 6 未翻译标签）**：`while A live`、`still writing its card`、`still writing`、`key press`、`NEW DICTATION B`、`NEW B`、`foreground free`、`KEY PRESS 2`、`answer A` 均改走 `t()`；`Background`、`ErrBusy`、`recording`、`composing` 等代码标识保留英文。中文桌面与 390 px DOM 探针确认这些英文串为 0，中文串（第二次按键、A 正在录音时、继续写、按下按键、新听写、前台空出、答案 A）出现。
+- **Finding 5（Step 5 取消／失败范围）**：桌面 `cancel` 与 `failed` 改为从一条覆盖 `recording` 到 `delivering` 的红色虚线括号引出，并标 `any live state`；不再从 `recognizing` 单独出发。手机 Step 5 没有这两条出发路径，保留「cancel while live」与实际状态名一致。
+- **机制与几何**：Steps 5／6 × 英中 × 桌面／390 px 共 **8 个状态** 均到达源码 final phase；页面横溢、SVG 文字出界、文字两两重叠均为 **0**。
+- **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs` 为 6 steps，无 caption／clipped／overlap／footnote／dot 报告；readability Steps 5／6、`deep-check`、`zh-check`、英中 360／390／430 mobile 全过；`git diff --check` 干净。transcript **919 词**、SHA-256 `cce2a3fdc187a2fb7588e1d99e17515e95f95381ae4bb9932fc527b09ca2938a`。
+- **证据边界**：当前模型不能读取 PNG，未声称视觉通过；以上布局结论来自真实浏览器 DOM、相位与几何。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。截图路径沿用 `/tmp/ls-d19/`（本轮未重采 PNG）。下一步仍按 direction 做 **Voxt-20**、**Voxt-21**、**Voxt-22**；Voxt-19 关闭与否待协调复审。
