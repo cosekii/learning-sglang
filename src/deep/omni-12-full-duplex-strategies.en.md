@@ -71,9 +71,9 @@ Sources: `docs/developer_reference/full_duplex_guide.md:391-397,1582-1591,1622-1
 
 ### On the stage
 
-- Blue boxes are copies of the interrupted reply at different positions.
+- Blue boxes are copies of the interrupted reply at different positions. Their status changes from QUEUED or RUNNING to DROP or ABORT as the interrupt reaches them.
 - The target inbox and unsent appends lose matching old chunks. Already submitted appends are aborted when the interrupt preempts.
-- Output still in the pacer or unread client queue is dropped. A late chunk from that reply cannot enter later output.
+- Output still in the pacer or unread client queue is dropped. A late old chunk moves up to the fence, then changes from APPROACHING to BLOCK so it cannot enter later output.
 - The orange client correction stays. Interrupting a reply does not close the session or delete the new input.
 - `reply.delivered` reports `D = 2.0 s`. The 800 ms between D and H is already beyond the graph's queues.
 

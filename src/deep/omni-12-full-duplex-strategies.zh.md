@@ -71,9 +71,9 @@ $$
 
 ### 图上是什么
 
-- 蓝框是被打断回答在不同位置的副本。
+- 蓝框是被打断回答在不同位置的副本。interrupt 到达时，它们的状态从 QUEUED 或 RUNNING 变成 DROP 或 ABORT。
 - 目标 inbox 和未送出的 append 中，匹配的旧 chunk 会被删除。带 preempt 的 interrupt 还会中止已提交的 append。
-- 仍在 pacer 或未读客户端队列里的输出会被删除。这个回答之后迟到的 chunk 不能进入后续输出。
+- 仍在 pacer 或未读客户端队列里的输出会被删除。迟到的旧 chunk 移到边界前，从 APPROACHING 变成 BLOCK，不能进入后续输出。
 - 橙色的客户端纠正会保留。打断回答不会关闭 session，也不会删除新输入。
 - `reply.delivered` 报告 `D = 2.0 s`。D 与 H 之间的 800 ms 已经在图的队列之外。
 

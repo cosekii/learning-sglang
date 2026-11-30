@@ -232,23 +232,23 @@
         <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = old · orange = input · red = fence' : 'blue = old reply · orange = client input · red = fence', phone ? '蓝 = 旧回答 · 橙 = 输入 · 红 = 边界' : '蓝 = 旧回答 · 橙 = 客户端输入 · 红 = 删除边界')}</text>
         {#if !phone}
           {#each [
-            { x: 30, w: 105, name: 'target inbox', name2: '', sub: 'waiting input', action: 'DROP', action2: '', nameZh: '目标 inbox', name2Zh: '', subZh: '等待的输入', actionZh: '删除', action2Zh: '', at: 1 },
-            { x: 145, w: 105, name: 'unsent append', name2: '', sub: 'not submitted', action: 'DROP', action2: '', nameZh: '未送出 append', name2Zh: '', subZh: '还没提交', actionZh: '删除', action2Zh: '', at: 2 },
-            { x: 260, w: 110, name: 'pacer', name2: 'unread queue', sub: 'output not sent', action: 'DROP', action2: '', nameZh: 'pacer', name2Zh: '未读队列', subZh: '没送出的输出', actionZh: '删除', action2Zh: '', at: 3 },
-            { x: 380, w: 100, name: 'submitted', name2: '', sub: 'owners running', action: 'ABORT', action2: 'IF PREEMPTING', nameZh: '已提交', name2Zh: '', subZh: 'owner 仍在运行', actionZh: '带 PREEMPT', action2Zh: '才中止', at: 4 },
+            { x: 30, w: 105, name: 'target inbox', name2: '', sub: 'waiting input', action: 'DROP', action2: '', pending: 'QUEUED', nameZh: '目标 inbox', name2Zh: '', subZh: '等待的输入', actionZh: '删除', action2Zh: '', pendingZh: '排队', at: 1 },
+            { x: 145, w: 105, name: 'unsent append', name2: '', sub: 'not submitted', action: 'DROP', action2: '', pending: 'QUEUED', nameZh: '未送出 append', name2Zh: '', subZh: '还没提交', actionZh: '删除', action2Zh: '', pendingZh: '排队', at: 2 },
+            { x: 260, w: 110, name: 'pacer', name2: 'unread queue', sub: 'output not sent', action: 'DROP', action2: '', pending: 'QUEUED', nameZh: 'pacer', name2Zh: '未读队列', subZh: '没送出的输出', actionZh: '删除', action2Zh: '', pendingZh: '排队', at: 3 },
+            { x: 380, w: 100, name: 'submitted', name2: '', sub: 'owners running', action: 'ABORT', action2: 'IF PREEMPTING', pending: 'RUNNING', nameZh: '已提交', name2Zh: '', subZh: 'owner 仍在运行', actionZh: '带 PREEMPT', action2Zh: '才中止', pendingZh: '运行中', at: 4 },
           ] as box}
-            <g opacity={show(box.at)} style="transition: opacity 300ms">
+            <g opacity={show(0)} style="transition: opacity 300ms">
               <rect x={box.x} y="125" width={box.w} height="86" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x={box.x + box.w / 2} y={box.name2 ? 148 : 156} text-anchor="middle" class="small strong">{t(box.name, box.nameZh)}</text>
               {#if box.name2}
                 <text x={box.x + box.w / 2} y="170" text-anchor="middle" class="small strong">{t(box.name2, box.name2Zh)}</text>
               {/if}
               <text x={box.x + box.w / 2} y="196" text-anchor="middle" class="small">{t(box.sub, box.subZh)}</text>
-              {#if box.action2}
+              {#if box.action2 && phase >= box.at}
                 <text x={box.x + box.w / 2} y="230" text-anchor="middle" class="result">{t(box.action, box.actionZh)}</text>
                 <text x={box.x + box.w / 2} y="250" text-anchor="middle" class="result">{t(box.action2, box.action2Zh)}</text>
               {:else}
-                <text x={box.x + box.w / 2} y="239" text-anchor="middle" class="result">{t(box.action, box.actionZh)}</text>
+                <text x={box.x + box.w / 2} y="239" text-anchor="middle" class="result">{phase >= box.at ? t(box.action, box.actionZh) : t(box.pending, box.pendingZh)}</text>
               {/if}
             </g>
           {/each}
@@ -264,32 +264,36 @@
             <text x="610" y="343" text-anchor="middle" class="result">D = {seconds(DUPLEX_DELIVERED_MS)} s</text>
             <text x="360" y="415" text-anchor="middle" class="result">D − H = {DUPLEX_DELIVERED_UNPLAYED_MS} ms {t('outside the graph queues', '已在图的队列之外')}</text>
           </g>
+          <g opacity={show(5)} style="transition: opacity 300ms">
+            <g transform={`translate(${phase >= 6 ? 60 : 0} 0)`} style="transition: transform 600ms">
+              <rect x="270" y="292" width="160" height="65" rx="10" fill="var(--accent-soft)" stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} style="transition: stroke 300ms" />
+              <text x="350" y="319" text-anchor="middle" class="small strong">{t('late old chunk', '迟到的旧 chunk')}</text>
+              <text x="350" y="343" text-anchor="middle" class="result">{phase >= 6 ? t('BLOCK', '挡住') : t('APPROACHING', '正在靠近')}</text>
+            </g>
+          </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
             <rect x="30" y="292" width="205" height="65" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="132" y="319" text-anchor="middle" class="small strong">{t('client input · KEEP', '客户端输入 · 保留')}</text>
             <text x="132" y="343" text-anchor="middle" class="small">“No, I meant London.”</text>
-            <rect x="270" y="292" width="160" height="65" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="350" y="319" text-anchor="middle" class="small strong">{t('late old chunk', '迟到的旧 chunk')}</text>
-            <text x="350" y="343" text-anchor="middle" class="result">{t('BLOCK', '挡住')}</text>
             <text x="360" y="475" text-anchor="middle" class="small strong">{t('The graph also reports D so history can use the same cut.', '图还报告 D，让对话记录使用同一个切点。')}</text>
             <text x="360" y="522" text-anchor="middle" class="result">{t('How many reply rows does Qwen keep?', 'Qwen 会保留旧回答的多少行？')}</text>
           </g>
         {:else}
           {#each [
-            { y: 112, name: 'target inbox · DROP', sub: 'waiting old input', nameZh: '目标 inbox · 删除', subZh: '等待的旧输入', at: 1 },
-            { y: 207, name: 'unsent append · DROP', sub: 'not submitted', nameZh: '未送出 append · 删除', subZh: '还没提交', at: 2 },
-            { y: 302, name: 'pacer · unread queue · DROP', sub: 'output not sent', nameZh: 'pacer · 未读队列 · 删除', subZh: '没送出的输出', at: 3 },
-            { y: 397, name: 'submitted', sub: 'abort if preempting', nameZh: '已提交', subZh: '带 preempt 才中止', at: 4 },
+            { y: 112, name: 'target inbox', sub: 'waiting old input', drop: true, nameZh: '目标 inbox', subZh: '等待的旧输入', at: 1 },
+            { y: 207, name: 'unsent append', sub: 'not submitted', drop: true, nameZh: '未送出 append', subZh: '还没提交', at: 2 },
+            { y: 302, name: 'pacer · unread queue', sub: 'output not sent', drop: true, nameZh: 'pacer · 未读队列', subZh: '没送出的输出', at: 3 },
+            { y: 397, name: 'submitted', sub: 'abort if preempting', drop: false, nameZh: '已提交', subZh: '带 preempt 才中止', at: 4 },
           ] as box}
-            <g opacity={show(box.at)} style="transition: opacity 300ms">
+            <g opacity={show(0)} style="transition: opacity 300ms">
               <rect x="18" y={box.y} width="264" height="75" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x="150" y={box.y + 30} text-anchor="middle" class="small strong">{t(box.name, box.nameZh)}</text>
-              <text x="150" y={box.y + 56} text-anchor="middle" class="small">{t(box.sub, box.subZh)}</text>
+              <text x="150" y={box.y + 30} text-anchor="middle" class="small strong">{t(box.name, box.nameZh)}{box.drop ? (phase >= box.at ? t(' · DROP', ' · 删除') : t(' · QUEUED', ' · 排队')) : ''}</text>
+              <text x="150" y={box.y + 56} text-anchor="middle" class="small">{!box.drop && phase < box.at ? t('running', '运行中') : t(box.sub, box.subZh)}</text>
             </g>
           {/each}
           <g opacity={show(5)} style="transition: opacity 300ms">
             <line x1="18" y1="492" x2="282" y2="492" stroke="var(--eos)" stroke-width="3" stroke-dasharray="7 5" />
-            <text x="150" y="516" text-anchor="middle" class="small strong">{t('FENCE · late old chunks BLOCK', '边界 · 迟到旧 chunks 挡住')}</text>
+            <text x="150" y="516" text-anchor="middle" class="small strong">{phase >= 6 ? t('FENCE · late old chunks BLOCK', '边界 · 迟到旧 chunks 挡住') : t('FENCE · late old chunk APPROACHING', '边界 · 迟到旧 chunk 正在靠近')}</text>
             <rect x="18" y="537" width="264" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="565" text-anchor="middle" class="small strong">{t('delivered = D · CANNOT RECALL', '已交付 = D · 收不回来')}</text>
             <text x="150" y="591" text-anchor="middle" class="result">reply.delivered = {seconds(DUPLEX_DELIVERED_MS)} s</text>
