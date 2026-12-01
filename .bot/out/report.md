@@ -1,3 +1,14 @@
+## 2026-12-01 08:04 PST · lane k2 · ML-86 Chapter 9 Step 7 舍入损失证据上台
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e090cff`，工作树干净。ML-85 已由主人验收，本轮不重做 Step 9，只处理 **ML-86**。改动限于 ML 9 Step 7 的组件、双语 deep、双语 MDX 出处、生成 transcript、定向审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：保留文章归因，在舞台上补出证据。桌面和手机都列出 `BASELINE ↔ FAKE` 的高 Diff 系列、`REAL ↔ FAKE` 的低 Diff 系列和 `high ≈ 100× low`，并保留 `Diff` 的定义与单位未说明边界；手机另标 `reported`／「文章」，避免把约数读成本章实测。pinned `Awesome-ML-SYS-Tutorial@d1f309b4` 的 `rlhf/slime/fp8/readme.md:225-261` 支持这两条高低系列和两个数量级的文章表述。双语 deep 的 GEMM 表移入 `Derived · not drawn`／「图外推导」，明确它不能替代 real/fake 或 baseline/fake 证据；双语 MDX 同步这一边界。
+- **负控与定点矩阵**：基线在 **6／6 末相**都检出缺少高低系列、约百倍对照，并仍有孤立的 dominance 结论。修复后 `.bot/out/ml86-after/report.json` 为 **6 入口、24 舞台状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和全部 4 相；逐相核对 counter、ARIA、机制变化、高低系列、Diff 边界、重叠、出界和页面横溢，最低 **10.005787037037038 CSS px**。`.bot/out/ml86-deep/report.json` 为 **8 drawer 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px，焦点进入、Escape 返回、正文／页面／KaTeX／表格横溢均通过。可复跑 `BASE=http://localhost:4532/learning-sglang OUT=.bot/out/ml86-after node .bot/out/ml86-diff-evidence-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.9 transcript 连续生成均为 **8 步、0 flags、2,097 词**，SHA-256 `198d538fb5d0da913fae4201f68f10c8e57606f77bcfd339ad70624b49e33552`；Step 7 readability **0 机械问题**；`deep-check 09`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 7 英中三宽度 mobile 及 `git diff --check` 全过。mobile 使用脚本的 positional baseUrl 参数 `http://localhost:4532/learning-sglang`，未拿默认 4321 的结果代替。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO**，确认 dominance 已由台上证据支撑，GEMM 不再误标为图上证据，剩余 must-fix 为 **0**。R1 为「数字转成 FP8 再转回来，造成的差异约是换矩阵乘法路径的 100 倍，所以文章说误差主要来自舍入。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。约百倍只是文章对高低系列的近似表述，没有原始序列可独立重算；ML-86 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml86-after/s7-en-1440-direct-p3.png` 与 `s7-zh-390-direct-p3.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图、Figure 6 或视觉通过，结论来自 pinned 文字来源、最终 transcript、真实 DOM、逐相几何和机械门。未运行真实训练、H800、模型、GPU、CI、全站回归或主人最终视觉验收。自起 preview 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro preview --background --port 4532 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4532/learning-sglang/ml-sys/ch/09-fp8-rollout-training/?step=7`。下一候选按 owner order 为 **ML-87**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 07:52 PST · lane k2 · ML-85 Chapter 5 Step 9 累计 ITL 箭头边界
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `17d1c416`，工作树干净。direction 指定的 ML-71／72 已有 `1f709401／d73cda97`；ML-32／36／54／56／57／58／64 也已有修复，均不返工。按 owner order 取尚无未审修复的最老开放项 **ML-85**，只改 ML 5 Step 9 的组件、双语 deep、生成 transcript、定向审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。

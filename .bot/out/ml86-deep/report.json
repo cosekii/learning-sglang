@@ -1,0 +1,176 @@
+{
+  "slug": "09-fp8-rollout-training",
+  "step": 7,
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "en-1440-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Isolate rounding loss with fake quantization\n\nOne sentence. Real FP8, fake FP8, and a BF16 baseline form two comparisons that separate quantization round-trip loss from the residual FP8 compute-path difference.\n\nOn the stage\nThe baseline keeps weights and inputs in BF16 and runs BF16 matrix multiplications.\nReal FP8 quantizes weights and inputs and runs an FP8 matrix multiplication.\nFake FP8 quantizes to FP8, immediately dequantizes to BF16, and runs a BF16 matrix multiplication. It keeps the rounding loss without using the FP8 kernel.\nReal and fake both include the FP8 rounding step. Their remaining output difference comes from running the multiplication through different compute paths, which can include arithmetic and accumulation-path differences as well as kernel implementation. Baseline versus fake isolates the quantize–dequantize round trip. The article places baseline versus fake in a high Diff series and real versus fake in a low series, about two orders of magnitude apart. It attributes the larger error to the round trip, not to an error-free kernel. A kernel is a GPU routine that performs one operation.\nFormula and symbols\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 baseline matrix-multiplication output\tBaseline path\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\tReal FP8 matrix-multiplication output\tReal FP8 path\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\tFake-quantized BF16 matrix-multiplication output\tFP8 round trip followed by BF16 multiplication\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\tResidual output difference between real FP8 and fake BF16 paths, including arithmetic and accumulation paths\tReal versus fake\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\tOutput difference associated with quantization round-trip loss\tBaseline versus fake\nThe numbers on the stage\n\nThis experiment ran Qwen3-4B on one H800 during RL Steps 0 and 1. Figure 6 places Baseline versus Fake in the high Diff series and Real versus Fake in the low series. The article describes the round-trip difference as two orders of magnitude higher, which the stage abbreviates as high ≈ 100× low. The article does not define a norm or unit for its plotted Diff, so this chapter does not turn it into a percentage, log probability, or KL value. It follows the article’s textual high/low assignment and does not quote Figure 6’s conflicting printed means.\n\nDerived · not drawn\n\nA separate kernel check compared two FP8 implementations against BF16. For \n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128), the reported Diff was 0.00068 for cuBLAS and 0.00036 for DeepGEMM. For \n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024), it was 0.000681 and 0.00065. These values are the same order, so changing the FP8 implementation did not explain the initial KL increase. \n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N are matrix dimensions, and their Diff unit is also unspecified. This separate check supplies neither the real/fake nor the baseline/fake series and cannot establish which error source dominates.\n\nNext\n\nThe round trip explains why BF16 training and FP8 rollout can diverge. The next step aligns those schemes and examines the published change in the log-probability gap.\n\nSources: Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261, especially the experiment definitions at 225-243 and implementation table at 208-219.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-1440-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 用模拟量化分离舍入损失\n\n一句话。 真实 FP8、模拟 FP8 和 BF16 基准组成两组对照，分别看量化往返的舍入损失和 FP8 计算路径的剩余差异。\n\n图上是什么\n基准路的权重和输入都用 BF16，并运行 BF16 矩阵乘法。\n真实 FP8 路量化权重和输入，并运行 FP8 矩阵乘法。\n模拟 FP8 路先量化成 FP8，马上反量化回 BF16，再运行 BF16 矩阵乘法。它保留舍入损失，但不使用 FP8 kernel。\n真实和模拟都经过 FP8 舍入。它们剩下的输出差来自矩阵乘法走过不同的计算路径，可能包括运算、累加路径和 kernel 实现差异。基准与模拟之差隔离量化往返。文章把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列，两者相差约两个数量级。较大的误差来自往返过程，不表示 kernel 没有误差。kernel 是在 GPU 上完成一项操作的程序。\n公式与符号\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 基准的矩阵乘法输出\t基准路径\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\t真实 FP8 的矩阵乘法输出\t真实 FP8 路径\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\t模拟量化后的 BF16 矩阵乘法输出\tFP8 往返后做 BF16 矩阵乘法\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\t真实 FP8 与模拟 BF16 路径的剩余输出差，包括运算和累加路径\t真实对模拟\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\t与量化往返损失相关的输出差\t基准对模拟\n代入图上的数\n\n实验使用 Qwen3-4B、一张 H800，统计 RL 第 0 和 1 步。图 6 把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列。文章说量化往返的差异高出两个数量级，舞台简写为「高 ≈ 100× 低」。文章没有定义图中 Diff 的范数或单位，所以本章不把它改写成百分比、log probability 或 KL。这里按文章正文的高低系列解释，不引用图 6 中相互矛盾的打印均值。\n\n图外推导\n\n另一项 kernel 检查把两种 FP8 实现分别与 BF16 对照。\n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128) 时，cuBLAS 的 Diff 为 0.00068，DeepGEMM 为 0.00036；\n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024) 时为 0.000681 和 0.00065。两者处于同一数量级，因此换 FP8 实现不能解释初始 KL 上升。\n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N 是矩阵维度，这里的 Diff 单位同样未说明。这项独立检查既没有真实对模拟系列，也没有基准对模拟系列，不能用来判断哪种误差占主导。\n\n接下来\n\n量化往返解释了 BF16 训练和 FP8 rollout 为什么可能分叉。下一步对齐两边的方案，看公开实验中的 log probability 差距怎样变化。\n\n来源：Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261，实验定义见 225-243，实现对照表见 208-219。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-360-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Isolate rounding loss with fake quantization\n\nOne sentence. Real FP8, fake FP8, and a BF16 baseline form two comparisons that separate quantization round-trip loss from the residual FP8 compute-path difference.\n\nOn the stage\nThe baseline keeps weights and inputs in BF16 and runs BF16 matrix multiplications.\nReal FP8 quantizes weights and inputs and runs an FP8 matrix multiplication.\nFake FP8 quantizes to FP8, immediately dequantizes to BF16, and runs a BF16 matrix multiplication. It keeps the rounding loss without using the FP8 kernel.\nReal and fake both include the FP8 rounding step. Their remaining output difference comes from running the multiplication through different compute paths, which can include arithmetic and accumulation-path differences as well as kernel implementation. Baseline versus fake isolates the quantize–dequantize round trip. The article places baseline versus fake in a high Diff series and real versus fake in a low series, about two orders of magnitude apart. It attributes the larger error to the round trip, not to an error-free kernel. A kernel is a GPU routine that performs one operation.\nFormula and symbols\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 baseline matrix-multiplication output\tBaseline path\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\tReal FP8 matrix-multiplication output\tReal FP8 path\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\tFake-quantized BF16 matrix-multiplication output\tFP8 round trip followed by BF16 multiplication\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\tResidual output difference between real FP8 and fake BF16 paths, including arithmetic and accumulation paths\tReal versus fake\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\tOutput difference associated with quantization round-trip loss\tBaseline versus fake\nThe numbers on the stage\n\nThis experiment ran Qwen3-4B on one H800 during RL Steps 0 and 1. Figure 6 places Baseline versus Fake in the high Diff series and Real versus Fake in the low series. The article describes the round-trip difference as two orders of magnitude higher, which the stage abbreviates as high ≈ 100× low. The article does not define a norm or unit for its plotted Diff, so this chapter does not turn it into a percentage, log probability, or KL value. It follows the article’s textual high/low assignment and does not quote Figure 6’s conflicting printed means.\n\nDerived · not drawn\n\nA separate kernel check compared two FP8 implementations against BF16. For \n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128), the reported Diff was 0.00068 for cuBLAS and 0.00036 for DeepGEMM. For \n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024), it was 0.000681 and 0.00065. These values are the same order, so changing the FP8 implementation did not explain the initial KL increase. \n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N are matrix dimensions, and their Diff unit is also unspecified. This separate check supplies neither the real/fake nor the baseline/fake series and cannot establish which error source dominates.\n\nNext\n\nThe round trip explains why BF16 training and FP8 rollout can diverge. The next step aligns those schemes and examines the published change in the log-probability gap.\n\nSources: Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261, especially the experiment definitions at 225-243 and implementation table at 208-219.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-360-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 用模拟量化分离舍入损失\n\n一句话。 真实 FP8、模拟 FP8 和 BF16 基准组成两组对照，分别看量化往返的舍入损失和 FP8 计算路径的剩余差异。\n\n图上是什么\n基准路的权重和输入都用 BF16，并运行 BF16 矩阵乘法。\n真实 FP8 路量化权重和输入，并运行 FP8 矩阵乘法。\n模拟 FP8 路先量化成 FP8，马上反量化回 BF16，再运行 BF16 矩阵乘法。它保留舍入损失，但不使用 FP8 kernel。\n真实和模拟都经过 FP8 舍入。它们剩下的输出差来自矩阵乘法走过不同的计算路径，可能包括运算、累加路径和 kernel 实现差异。基准与模拟之差隔离量化往返。文章把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列，两者相差约两个数量级。较大的误差来自往返过程，不表示 kernel 没有误差。kernel 是在 GPU 上完成一项操作的程序。\n公式与符号\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 基准的矩阵乘法输出\t基准路径\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\t真实 FP8 的矩阵乘法输出\t真实 FP8 路径\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\t模拟量化后的 BF16 矩阵乘法输出\tFP8 往返后做 BF16 矩阵乘法\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\t真实 FP8 与模拟 BF16 路径的剩余输出差，包括运算和累加路径\t真实对模拟\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\t与量化往返损失相关的输出差\t基准对模拟\n代入图上的数\n\n实验使用 Qwen3-4B、一张 H800，统计 RL 第 0 和 1 步。图 6 把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列。文章说量化往返的差异高出两个数量级，舞台简写为「高 ≈ 100× 低」。文章没有定义图中 Diff 的范数或单位，所以本章不把它改写成百分比、log probability 或 KL。这里按文章正文的高低系列解释，不引用图 6 中相互矛盾的打印均值。\n\n图外推导\n\n另一项 kernel 检查把两种 FP8 实现分别与 BF16 对照。\n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128) 时，cuBLAS 的 Diff 为 0.00068，DeepGEMM 为 0.00036；\n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024) 时为 0.000681 和 0.00065。两者处于同一数量级，因此换 FP8 实现不能解释初始 KL 上升。\n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N 是矩阵维度，这里的 Diff 单位同样未说明。这项独立检查既没有真实对模拟系列，也没有基准对模拟系列，不能用来判断哪种误差占主导。\n\n接下来\n\n量化往返解释了 BF16 训练和 FP8 rollout 为什么可能分叉。下一步对齐两边的方案，看公开实验中的 log probability 差距怎样变化。\n\n来源：Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261，实验定义见 225-243，实现对照表见 208-219。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-390-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Isolate rounding loss with fake quantization\n\nOne sentence. Real FP8, fake FP8, and a BF16 baseline form two comparisons that separate quantization round-trip loss from the residual FP8 compute-path difference.\n\nOn the stage\nThe baseline keeps weights and inputs in BF16 and runs BF16 matrix multiplications.\nReal FP8 quantizes weights and inputs and runs an FP8 matrix multiplication.\nFake FP8 quantizes to FP8, immediately dequantizes to BF16, and runs a BF16 matrix multiplication. It keeps the rounding loss without using the FP8 kernel.\nReal and fake both include the FP8 rounding step. Their remaining output difference comes from running the multiplication through different compute paths, which can include arithmetic and accumulation-path differences as well as kernel implementation. Baseline versus fake isolates the quantize–dequantize round trip. The article places baseline versus fake in a high Diff series and real versus fake in a low series, about two orders of magnitude apart. It attributes the larger error to the round trip, not to an error-free kernel. A kernel is a GPU routine that performs one operation.\nFormula and symbols\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 baseline matrix-multiplication output\tBaseline path\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\tReal FP8 matrix-multiplication output\tReal FP8 path\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\tFake-quantized BF16 matrix-multiplication output\tFP8 round trip followed by BF16 multiplication\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\tResidual output difference between real FP8 and fake BF16 paths, including arithmetic and accumulation paths\tReal versus fake\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\tOutput difference associated with quantization round-trip loss\tBaseline versus fake\nThe numbers on the stage\n\nThis experiment ran Qwen3-4B on one H800 during RL Steps 0 and 1. Figure 6 places Baseline versus Fake in the high Diff series and Real versus Fake in the low series. The article describes the round-trip difference as two orders of magnitude higher, which the stage abbreviates as high ≈ 100× low. The article does not define a norm or unit for its plotted Diff, so this chapter does not turn it into a percentage, log probability, or KL value. It follows the article’s textual high/low assignment and does not quote Figure 6’s conflicting printed means.\n\nDerived · not drawn\n\nA separate kernel check compared two FP8 implementations against BF16. For \n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128), the reported Diff was 0.00068 for cuBLAS and 0.00036 for DeepGEMM. For \n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024), it was 0.000681 and 0.00065. These values are the same order, so changing the FP8 implementation did not explain the initial KL increase. \n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N are matrix dimensions, and their Diff unit is also unspecified. This separate check supplies neither the real/fake nor the baseline/fake series and cannot establish which error source dominates.\n\nNext\n\nThe round trip explains why BF16 training and FP8 rollout can diverge. The next step aligns those schemes and examines the published change in the log-probability gap.\n\nSources: Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261, especially the experiment definitions at 225-243 and implementation table at 208-219.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-390-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 用模拟量化分离舍入损失\n\n一句话。 真实 FP8、模拟 FP8 和 BF16 基准组成两组对照，分别看量化往返的舍入损失和 FP8 计算路径的剩余差异。\n\n图上是什么\n基准路的权重和输入都用 BF16，并运行 BF16 矩阵乘法。\n真实 FP8 路量化权重和输入，并运行 FP8 矩阵乘法。\n模拟 FP8 路先量化成 FP8，马上反量化回 BF16，再运行 BF16 矩阵乘法。它保留舍入损失，但不使用 FP8 kernel。\n真实和模拟都经过 FP8 舍入。它们剩下的输出差来自矩阵乘法走过不同的计算路径，可能包括运算、累加路径和 kernel 实现差异。基准与模拟之差隔离量化往返。文章把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列，两者相差约两个数量级。较大的误差来自往返过程，不表示 kernel 没有误差。kernel 是在 GPU 上完成一项操作的程序。\n公式与符号\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 基准的矩阵乘法输出\t基准路径\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\t真实 FP8 的矩阵乘法输出\t真实 FP8 路径\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\t模拟量化后的 BF16 矩阵乘法输出\tFP8 往返后做 BF16 矩阵乘法\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\t真实 FP8 与模拟 BF16 路径的剩余输出差，包括运算和累加路径\t真实对模拟\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\t与量化往返损失相关的输出差\t基准对模拟\n代入图上的数\n\n实验使用 Qwen3-4B、一张 H800，统计 RL 第 0 和 1 步。图 6 把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列。文章说量化往返的差异高出两个数量级，舞台简写为「高 ≈ 100× 低」。文章没有定义图中 Diff 的范数或单位，所以本章不把它改写成百分比、log probability 或 KL。这里按文章正文的高低系列解释，不引用图 6 中相互矛盾的打印均值。\n\n图外推导\n\n另一项 kernel 检查把两种 FP8 实现分别与 BF16 对照。\n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128) 时，cuBLAS 的 Diff 为 0.00068，DeepGEMM 为 0.00036；\n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024) 时为 0.000681 和 0.00065。两者处于同一数量级，因此换 FP8 实现不能解释初始 KL 上升。\n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N 是矩阵维度，这里的 Diff 单位同样未说明。这项独立检查既没有真实对模拟系列，也没有基准对模拟系列，不能用来判断哪种误差占主导。\n\n接下来\n\n量化往返解释了 BF16 训练和 FP8 rollout 为什么可能分叉。下一步对齐两边的方案，看公开实验中的 log probability 差距怎样变化。\n\n来源：Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261，实验定义见 225-243，实现对照表见 208-219。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-430-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Isolate rounding loss with fake quantization\n\nOne sentence. Real FP8, fake FP8, and a BF16 baseline form two comparisons that separate quantization round-trip loss from the residual FP8 compute-path difference.\n\nOn the stage\nThe baseline keeps weights and inputs in BF16 and runs BF16 matrix multiplications.\nReal FP8 quantizes weights and inputs and runs an FP8 matrix multiplication.\nFake FP8 quantizes to FP8, immediately dequantizes to BF16, and runs a BF16 matrix multiplication. It keeps the rounding loss without using the FP8 kernel.\nReal and fake both include the FP8 rounding step. Their remaining output difference comes from running the multiplication through different compute paths, which can include arithmetic and accumulation-path differences as well as kernel implementation. Baseline versus fake isolates the quantize–dequantize round trip. The article places baseline versus fake in a high Diff series and real versus fake in a low series, about two orders of magnitude apart. It attributes the larger error to the round trip, not to an error-free kernel. A kernel is a GPU routine that performs one operation.\nFormula and symbols\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 baseline matrix-multiplication output\tBaseline path\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\tReal FP8 matrix-multiplication output\tReal FP8 path\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\tFake-quantized BF16 matrix-multiplication output\tFP8 round trip followed by BF16 multiplication\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\tResidual output difference between real FP8 and fake BF16 paths, including arithmetic and accumulation paths\tReal versus fake\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\tOutput difference associated with quantization round-trip loss\tBaseline versus fake\nThe numbers on the stage\n\nThis experiment ran Qwen3-4B on one H800 during RL Steps 0 and 1. Figure 6 places Baseline versus Fake in the high Diff series and Real versus Fake in the low series. The article describes the round-trip difference as two orders of magnitude higher, which the stage abbreviates as high ≈ 100× low. The article does not define a norm or unit for its plotted Diff, so this chapter does not turn it into a percentage, log probability, or KL value. It follows the article’s textual high/low assignment and does not quote Figure 6’s conflicting printed means.\n\nDerived · not drawn\n\nA separate kernel check compared two FP8 implementations against BF16. For \n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128), the reported Diff was 0.00068 for cuBLAS and 0.00036 for DeepGEMM. For \n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024), it was 0.000681 and 0.00065. These values are the same order, so changing the FP8 implementation did not explain the initial KL increase. \n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N are matrix dimensions, and their Diff unit is also unspecified. This separate check supplies neither the real/fake nor the baseline/fake series and cannot establish which error source dominates.\n\nNext\n\nThe round trip explains why BF16 training and FP8 rollout can diverge. The next step aligns those schemes and examines the published change in the log-probability gap.\n\nSources: Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261, especially the experiment definitions at 225-243 and implementation table at 208-219.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-430-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 用模拟量化分离舍入损失\n\n一句话。 真实 FP8、模拟 FP8 和 BF16 基准组成两组对照，分别看量化往返的舍入损失和 FP8 计算路径的剩余差异。\n\n图上是什么\n基准路的权重和输入都用 BF16，并运行 BF16 矩阵乘法。\n真实 FP8 路量化权重和输入，并运行 FP8 矩阵乘法。\n模拟 FP8 路先量化成 FP8，马上反量化回 BF16，再运行 BF16 矩阵乘法。它保留舍入损失，但不使用 FP8 kernel。\n真实和模拟都经过 FP8 舍入。它们剩下的输出差来自矩阵乘法走过不同的计算路径，可能包括运算、累加路径和 kernel 实现差异。基准与模拟之差隔离量化往返。文章把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列，两者相差约两个数量级。较大的误差来自往返过程，不表示 kernel 没有误差。kernel 是在 GPU 上完成一项操作的程序。\n公式与符号\n\n𝐷\n𝑟\n𝑓\n=\n𝑌\n𝑟\n−\n𝑌\n𝑓\n,\n𝐷\n𝑏\n𝑓\n=\n𝑌\n𝑏\n−\n𝑌\n𝑓\nD\nrf\n\t​\n\n=Y\nr\n\t​\n\n−Y\nf\n\t​\n\n,D\nbf\n\t​\n\n=Y\nb\n\t​\n\n−Y\nf\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑌\n𝑏\nY\nb\n\t​\n\n\tBF16 基准的矩阵乘法输出\t基准路径\n\n𝑌\n𝑟\nY\nr\n\t​\n\n\t真实 FP8 的矩阵乘法输出\t真实 FP8 路径\n\n𝑌\n𝑓\nY\nf\n\t​\n\n\t模拟量化后的 BF16 矩阵乘法输出\tFP8 往返后做 BF16 矩阵乘法\n\n𝐷\n𝑟\n𝑓\nD\nrf\n\t​\n\n\t真实 FP8 与模拟 BF16 路径的剩余输出差，包括运算和累加路径\t真实对模拟\n\n𝐷\n𝑏\n𝑓\nD\nbf\n\t​\n\n\t与量化往返损失相关的输出差\t基准对模拟\n代入图上的数\n\n实验使用 Qwen3-4B、一张 H800，统计 RL 第 0 和 1 步。图 6 把基准对模拟放进高 Diff 系列，把真实对模拟放进低 Diff 系列。文章说量化往返的差异高出两个数量级，舞台简写为「高 ≈ 100× 低」。文章没有定义图中 Diff 的范数或单位，所以本章不把它改写成百分比、log probability 或 KL。这里按文章正文的高低系列解释，不引用图 6 中相互矛盾的打印均值。\n\n图外推导\n\n另一项 kernel 检查把两种 FP8 实现分别与 BF16 对照。\n(\n𝑀\n,\n𝐾\n,\n𝑁\n)\n=\n(\n128\n,\n128\n,\n128\n)\n(M,K,N)=(128,128,128) 时，cuBLAS 的 Diff 为 0.00068，DeepGEMM 为 0.00036；\n(\n1024\n,\n4096\n,\n1024\n)\n(1024,4096,1024) 时为 0.000681 和 0.00065。两者处于同一数量级，因此换 FP8 实现不能解释初始 KL 上升。\n𝑀\n,\n𝐾\n,\n𝑁\nM,K,N 是矩阵维度，这里的 Diff 单位同样未说明。这项独立检查既没有真实对模拟系列，也没有基准对模拟系列，不能用来判断哪种误差占主导。\n\n接下来\n\n量化往返解释了 BF16 训练和 FP8 rollout 为什么可能分叉。下一步对齐两边的方案，看公开实验中的 log probability 差距怎样变化。\n\n来源：Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:204-261，实验定义见 225-243，实现对照表见 208-219。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    }
+  ],
+  "failures": []
+}

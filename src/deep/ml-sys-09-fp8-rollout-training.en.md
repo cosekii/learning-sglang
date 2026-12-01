@@ -237,7 +237,7 @@ Sources: [InfiR2 arXiv:2509.22536v4](https://arxiv.org/html/2509.22536v4), §5.1
 - The baseline keeps weights and inputs in BF16 and runs BF16 matrix multiplications.
 - Real FP8 quantizes weights and inputs and runs an FP8 matrix multiplication.
 - Fake FP8 quantizes to FP8, immediately dequantizes to BF16, and runs a BF16 matrix multiplication. It keeps the rounding loss without using the FP8 kernel.
-- Real and fake both include the FP8 rounding step. Their remaining output difference comes from running the multiplication through different compute paths, which can include arithmetic and accumulation-path differences as well as kernel implementation. Baseline versus fake isolates the quantize–dequantize round trip. The article attributes the larger error to the round trip, not to an error-free kernel. A kernel is a GPU routine that performs one operation.
+- Real and fake both include the FP8 rounding step. Their remaining output difference comes from running the multiplication through different compute paths, which can include arithmetic and accumulation-path differences as well as kernel implementation. Baseline versus fake isolates the quantize–dequantize round trip. The article places baseline versus fake in a high Diff series and real versus fake in a low series, about two orders of magnitude apart. It attributes the larger error to the round trip, not to an error-free kernel. A kernel is a GPU routine that performs one operation.
 
 ### Formula and symbols
 
@@ -253,9 +253,11 @@ $$D_{rf}=Y_r-Y_f,\qquad D_{bf}=Y_b-Y_f$$
 
 ### The numbers on the stage
 
-This experiment ran Qwen3-4B on one H800 during RL Steps 0 and 1. The article does not define a norm or unit for its plotted Diff, so this chapter does not turn it into a percentage, log probability, or KL value. It follows the article's textual high/low assignment and does not quote Figure 6's conflicting printed means.
+This experiment ran Qwen3-4B on one H800 during RL Steps 0 and 1. Figure 6 places Baseline versus Fake in the high Diff series and Real versus Fake in the low series. The article describes the round-trip difference as two orders of magnitude higher, which the stage abbreviates as `high ≈ 100× low`. The article does not define a norm or unit for its plotted Diff, so this chapter does not turn it into a percentage, log probability, or KL value. It follows the article's textual high/low assignment and does not quote Figure 6's conflicting printed means.
 
-A separate kernel check compared two FP8 implementations against BF16. For $(M,K,N)=(128,128,128)$, the reported Diff was 0.00068 for cuBLAS and 0.00036 for DeepGEMM. For $(1024,4096,1024)$, it was 0.000681 and 0.00065. These values are the same order, so changing the FP8 implementation did not explain the initial KL increase. $M,K,N$ are matrix dimensions, and their Diff unit is also unspecified.
+### Derived · not drawn
+
+A separate kernel check compared two FP8 implementations against BF16. For $(M,K,N)=(128,128,128)$, the reported Diff was 0.00068 for cuBLAS and 0.00036 for DeepGEMM. For $(1024,4096,1024)$, it was 0.000681 and 0.00065. These values are the same order, so changing the FP8 implementation did not explain the initial KL increase. $M,K,N$ are matrix dimensions, and their Diff unit is also unspecified. This separate check supplies neither the real/fake nor the baseline/fake series and cannot establish which error source dominates.
 
 ### Next
 

@@ -240,7 +240,8 @@
       { en: 'both paths round first · REAL ↔ FAKE = different multiplication paths', zh: '两条路都先舍入 · 真实 ↔ 模拟 = 矩阵乘法路径不同' },
       { en: 'BASELINE ↔ FAKE → quantization round-trip loss', zh: '基准 ↔ 模拟 → 量化往返的舍入损失' },
       { en: 'Diff = matrix-output difference · unit not specified', zh: 'Diff = 矩阵输出差异 · 单位未说明' },
-      { en: 'reported: rounding loss dominates', zh: '文章结果：舍入损失为主' },
+      { en: 'reported Diff · BASELINE ↔ FAKE: high Diff series', zh: '文章 Diff · BASELINE ↔ FAKE：高 Diff 系列' },
+      { en: 'REAL ↔ FAKE: low Diff series · high ≈ 100× low', zh: 'REAL ↔ FAKE：低 Diff 系列 · 高 ≈ 100× 低' },
     ],
     mobile: {
       title: 'Compare: path versus rounding', titleZh: '对照：计算路径与舍入',
@@ -251,7 +252,8 @@
         { en: 'REAL ↔ FAKE: different paths', zh: '两条路都舍入 · 真实 ↔ 模拟：乘法路径不同' },
         { en: 'BASELINE ↔ FAKE → round-trip loss', zh: '基准 ↔ 模拟 → 往返舍入损失' },
         { en: 'Diff = output difference · unit unspecified', zh: 'Diff = 输出差异 · 单位未说明' },
-        { en: 'reported: rounding loss dominates', zh: '文章结果：舍入损失为主' },
+        { en: 'reported · BASELINE ↔ FAKE: high Diff', zh: '文章 · BASELINE ↔ FAKE：高 Diff' },
+        { en: 'REAL ↔ FAKE: low Diff · high ≈ 100× low', zh: 'REAL ↔ FAKE：低 Diff · 高 ≈ 100× 低' },
       ],
     },
   }, {

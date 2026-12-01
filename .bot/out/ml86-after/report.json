@@ -1,0 +1,222 @@
+{
+  "failures": [],
+  "stateCount": 24,
+  "states": [
+    {
+      "name": "s7-en-1440-direct-p0",
+      "phase": 0,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-direct-p1",
+      "phase": 1,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply REAL FP8 FP8 inputs FP8 matrix multiply Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-direct-p2",
+      "phase": 2,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply REAL FP8 FP8 inputs FP8 matrix multiply FAKE FP8 BF16 → FP8 → BF16 then BF16 multiply Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-direct-p3",
+      "phase": 3,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply REAL FP8 FP8 inputs FP8 matrix multiply FAKE FP8 BF16 → FP8 → BF16 then BF16 multiply both paths round first · REAL ↔ FAKE = different multiplication paths BASELINE ↔ FAKE → quantization round-trip loss Diff = matrix-output difference · unit not specified reported Diff · BASELINE ↔ FAKE: high Diff series REAL ↔ FAKE: low Diff series · high ≈ 100× low Orange = BF16 compute · blue = FP8 compute · dashed = round-trip Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-previous-p0",
+      "phase": 0,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-previous-p1",
+      "phase": 1,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply REAL FP8 FP8 inputs FP8 matrix multiply Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-previous-p2",
+      "phase": 2,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply REAL FP8 FP8 inputs FP8 matrix multiply FAKE FP8 BF16 → FP8 → BF16 then BF16 multiply Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-en-1440-previous-p3",
+      "phase": 3,
+      "minFont": 10.005787037037038,
+      "text": "loops Compare: compute path versus rounding loss fake quantization = BF16 → FP8 → BF16 BF16 BASELINE BF16 inputs BF16 matrix multiply REAL FP8 FP8 inputs FP8 matrix multiply FAKE FP8 BF16 → FP8 → BF16 then BF16 multiply both paths round first · REAL ↔ FAKE = different multiplication paths BASELINE ↔ FAKE → quantization round-trip loss Diff = matrix-output difference · unit not specified reported Diff · BASELINE ↔ FAKE: high Diff series REAL ↔ FAKE: low Diff series · high ≈ 100× low Orange = BF16 compute · blue = FP8 compute · dashed = round-trip Qwen3-4B, one H800, RL Steps 0 and 1; comparison claims follow the article.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-direct-p0",
+      "phase": 0,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-direct-p1",
+      "phase": 1,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-direct-p2",
+      "phase": 2,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-direct-p3",
+      "phase": 3,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 两条路都先舍入 · 真实 ↔ 模拟 = 矩阵乘法路径不同 基准 ↔ 模拟 → 量化往返的舍入损失 Diff = 矩阵输出差异 · 单位未说明 文章 Diff · BASELINE ↔ FAKE：高 Diff 系列 REAL ↔ FAKE：低 Diff 系列 · 高 ≈ 100× 低 橙 = BF16 计算 · 蓝 = FP8 计算 · 虚线 = 往返转换 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-previous-p0",
+      "phase": 0,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-previous-p1",
+      "phase": 1,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-previous-p2",
+      "phase": 2,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-1440-previous-p3",
+      "phase": 3,
+      "minFont": 10.716724537037036,
+      "text": "循环 对照：计算路径与舍入损失 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 两条路都先舍入 · 真实 ↔ 模拟 = 矩阵乘法路径不同 基准 ↔ 模拟 → 量化往返的舍入损失 Diff = 矩阵输出差异 · 单位未说明 文章 Diff · BASELINE ↔ FAKE：高 Diff 系列 REAL ↔ FAKE：低 Diff 系列 · 高 ≈ 100× 低 橙 = BF16 计算 · 蓝 = FP8 计算 · 虚线 = 往返转换 Qwen3-4B，一张 H800，RL 第 0、1 步；对照结论来自文章。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-direct-p0",
+      "phase": 0,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-direct-p1",
+      "phase": 1,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-direct-p2",
+      "phase": 2,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-direct-p3",
+      "phase": 3,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 两条路都舍入 · 真实 ↔ 模拟：乘法路径不同 基准 ↔ 模拟 → 往返舍入损失 Diff = 输出差异 · 单位未说明 文章 · BASELINE ↔ FAKE：高 Diff REAL ↔ FAKE：低 Diff · 高 ≈ 100× 低 橙 = BF16 · 蓝 = FP8 · 虚线 = 往返 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-previous-p0",
+      "phase": 0,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-previous-p1",
+      "phase": 1,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-previous-p2",
+      "phase": 2,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s7-zh-390-previous-p3",
+      "phase": 3,
+      "minFont": 11.760198516579408,
+      "text": "循环 对照：计算路径与舍入 模拟量化 = BF16 → FP8 → BF16 BF16 基准 BF16 输入 BF16 矩阵乘法 真实 FP8 FP8 输入 FP8 矩阵乘法 模拟 FP8 BF16 → FP8 → BF16 再做 BF16 矩阵乘法 两条路都舍入 · 真实 ↔ 模拟：乘法路径不同 基准 ↔ 模拟 → 往返舍入损失 Diff = 输出差异 · 单位未说明 文章 · BASELINE ↔ FAKE：高 Diff REAL ↔ FAKE：低 Diff · 高 ≈ 100× 低 橙 = BF16 · 蓝 = FP8 · 虚线 = 往返 Qwen3-4B，一张 H800，RL 第 0、1 步。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    }
+  ]
+}
