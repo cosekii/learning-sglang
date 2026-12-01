@@ -51,6 +51,21 @@
 
 ---
 
+## 2026-11-30 17:25 PST · lane k1 · Omni-02 基线核对与 Omni-77／55／78
+
+- **范围与提交**：开始 HEAD=origin=`deedac72`，工作树干净。按 direction 先核对 **Omni-02 的 Chapters 3／8**，确认无需改样式后依次修 **Omni-77（P1）→ Omni-55／78（两个 P2）**。只改 Omni 12、目标审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。教程提交为 `469b3e89`（Omni-77）、`108d5a47`（Omni-55）、`8b341c50`（Omni-78），三次 push rejected 后均按规 `pull --rebase origin tutorials` 再推，没有 force-push。
+- **Omni-02 当前基线**：`.bot/out/omni02-ch03-ch08-baseline/report.json` 覆盖 Chapters 3／8 × 英中桌面 × 全部相位，共 **104／104 状态、`failures=[]`**。最低可见字号 **10.153 CSS px**，在 Chapter 8 Step 4 Phase 3 的中文「循环」；文字重叠、SVG 出界和页面横溢均为 0。当前树确无小字，因此没有为旧测量改样式。finding 是否核销由协调固定复审决定。
+- **Omni-77**：Step 4 的三条出处路径和表内长常量加入 `<wbr>`，两条 Qwen 算式改成保持原值的 aligned 换行。修复前英中 360／390／430 px drawer 分别横溢 **72／42／2 px**；修复后 `.bot/out/omni77-after/report.json` 六状态均为 **0**，页面横溢为 0，焦点进入与 Escape 返回通过。独立 reviewer 终审 **GO**。提交 `469b3e89`。
+- **Omni-55**：Step 5 公式改为 `E=max({0}∪{e_i…})`，补 `E=0`、空候选集、零切点和全部缺端点规则：只有 H 用 H，只有 D 用 D，两者都未知用 0。空输入算例明确标为图外；空 assistant 条目只在后面还有消息时由 `join_around` 删除并合并相邻 user 消息，与 pinned `dialog.py:66-78,857-917@97252352` 一致。`.bot/out/omni55-after/report.json` 六状态横溢均为 **0**。reviewer 首轮指出 D 缺失／H 已知未写，补齐后终审 **GO**。提交 `108d5a47`。
+- **Omni-78**：Step 8 英文桌面的 `OLD REPLY` 从 `y=222` 移到 `y=190`，旧回答区间仍保持 `x=80,y=203,width=260,height=45`，1.3 秒时间尺不变。`.bot/out/omni78-before/report.json` 复现覆盖 **17.2412109375 × 14 = 241.376953125 CSS px²**；`.bot/out/omni78-after/report.json` 为 **0**，标签与区间净距 **7.975 CSS px**。`.bot/out/omni78-matrix/report.json` 为 **9 入口、30 舞台状态＋3 deep 状态、`failures=[]`**，覆盖英中桌面、中文 390 px、direct／前步入口，最低 **11.76 CSS px**。独立 reviewer 终审 **GO**。提交 `8b341c50`。
+- **作者复评，非协调 verdict**：Step 4 的 R1 为「Qwen 按较小切点留下 18 行」，Step 5 为「cascade 只留下切点前说完的句子」，两步均保持 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增洞 **0**。Step 8 的 R1 为「旧回答 1.3 秒后停，新 ASR 词在打断结束后 1.1 秒出现」，R1–R5／机制 R6 保持 **10/10／2/2**，易读 **11→12/12**，原十二项 **23→24/24**，新增洞 **0**。全章作者复评为 R1–R5 **80/80**、机制 R6 **16/16**、易读 **95→96/96**、原十二项 **191→192/192**；整章 GO 与三项 finding 关闭仍由协调固定复审决定。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；该配置只把 Vite cache 放在本目录，避免默认命令写入现有 `node_modules` symlink 的目标。Omni 12 transcript **8 步、0 flags**，连续重生成零 diff，**2,348 词**，SHA-256 `297c68a11d8ba7eb26d86992cd3a9ec2cc0805374dc00ae7885cafe49ebfa1fa`。全章 readability **8/8 步 0 机械问题**；deep-check、zh-check、英中 360／390／430 px mobile、中文 Steps 4／5／8 字号门和 `git diff --check` 全过。
+- **独立冷读与证据边界**：`pstack-reviewer` 因模型配置不存在未运行，不计证据；`general` reviewer 对三项分别给出 scoped GO。代表图 `.bot/out/omni77-after/en-360.png`、`.bot/out/omni55-after/en-360.png`、`.bot/out/omni78-after/step8-en-desktop-final.png`。当前模型不支持图像输入，未声称看过 PNG 或视觉通过；布局结论来自真实浏览器 DOM、相位、几何、交互和独立 reviewer 复核，PNG 供主人最终检查。
+- **剩余与下一步**：未跑全站回归、真实 SGLang-Omni、FDB、模型、GPU、音频质量或主人最终视觉验收。按本报告完成的 Omni-02 基线和 Omni-77／55／78 等协调固定复审；Omni-61 未动。下一候选按 owner order 为开放 P0 **Omni-03**（Chapter 8 的统一 request 时间线），不重开已关闭项。
+- **清理与查看**：自起 **4341** dev server（pid 56072）已停止；`astro dev status` 无服务，4341 无监听，`pgrep -P 1 -f 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4341/learning-sglang/omni/ch/12-full-duplex-strategies/?step=8`；查看前在本目录运行 `npx astro dev --background --port 4341 --config .bot/out/astro-z02.mjs`。
+
+---
+
 ## 2026-11-30 16:35 PST · lane d · Voxt-20 第 5 章补可用性、Keychain 账户、400 放宽与 SSE 流
 
 - **单元与范围**：开始 HEAD=origin=`8fed4725`，工作树干净。按 direction 取下一单元 **Voxt-20**（P1）。只改 Voxt 第 5 章 `language-model-connection` 的组件、双语 deep、MDX、`src/voxt/numbers.ts`、生成 transcript，以及第 17 章 deep 的一处回指；未返工已关闭的 Voxt-17／18，未改其他书或第 1 本受保护英文。
