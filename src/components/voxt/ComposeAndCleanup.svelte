@@ -45,8 +45,8 @@
     en: 'The picture builds in order: an empty system box appears, then the role, cleanup, task and output layers stack into it one at a time, then the user card joins with the recognized text inside an input wrapper, and finally the count four plus one equals five parts in one prompt.',
     zh: '画面按顺序形成：先出现空的 system 框，角色、清理规则、任务、输出约定四层说明逐层落入，再是 user 卡带着 input 包裹里的识别文字加入，最后出现 4 加 1 等于一份 prompt 的 5 个部分。',
   }, {
-    en: 'The picture builds in order: three empty contract cards appear, then each task plays its own cleaning. Transcribe’s model answer with output tags appears and becomes only the inner text. Translate’s answer keeps tags that belong to the text. Rewrite’s first new document gains a title Note and content Hi. Finally the count three tasks, three answer contracts appears.',
-    zh: '画面按顺序形成：先出现三张空的约定卡，随后每种任务各演一遍自己的清理。整理听写的模型回答带着 output 标签出现，再变成标签内的文字；翻译的回答保留正文本身的 output 标签；改写的首个新文档得到标题 Note 和正文 Hi。最后出现 3 种任务、3 种输出约定。',
+    en: 'The picture builds in order: three contract cards appear, then each task plays its cleaning on one answer slot. Transcribe’s slot changes from the tagged answer to only its inner text, with the tags removed. Translate’s slot keeps the same text because those tags belong to the text. Rewrite’s slot changes from its title and content fields to one joined value. Finally the count three tasks, three answer contracts appears.',
+    zh: '画面按顺序形成：先出现三张约定卡，随后每种任务在同一个回答格里演自己的清理。整理听写的格子从带标签的回答变成标签内的文字，标签被去掉；翻译的格子保留同一段文字，因为这些标签属于正文；改写的格子从标题和正文字段变成一份拼好的值。最后出现 3 种任务、3 种输出约定。',
   }, {
     en: 'The picture builds in order: one long dictation appears, then three requests form one at a time inside a dashed box, each with the same system and a different user piece, then their answers join into one ordered result one arrow two arrow three, and finally the count three pieces into one ordered dictation.',
     zh: '画面按顺序形成：先出现一段长听写，虚线框里的三个请求逐一形成，每个请求用相同的 system 和不同的 user 分片，随后三份答案按 1、2、3 的顺序合成一份有序结果，最后出现 3 个分片合成 1 段有序听写。',
@@ -243,45 +243,28 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THREE TASKS · THREE ANSWER CONTRACTS', '三种任务 · 三种输出约定')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('answer contract = the shape Voxt expects back', '输出约定 = Voxt 期望收到的回答形状')}</text>
         {#each [
-          { name: 'TRANSCRIBE', nameZh: '整理听写', scope: 'BUILT-IN CLEANUP', scopeZh: '内置清理', answer: '<output>Hi.</output>', answer2: '', kept: 'Hi.' },
-          { name: 'TRANSLATE', nameZh: '翻译', scope: 'TAGS IN THE TEXT', scopeZh: '正文里的标签', answer: '“<output>”', answer2: '', kept: '“<output>”' },
-          { name: 'REWRITE', nameZh: '改写', scope: 'FIRST NEW DOCUMENT', scopeZh: '首次写新文档', answer: 'title: “Note”', answer2: 'content: “Hi.”', kept: '“Note” + “Hi.”' },
+          { name: 'TRANSCRIBE', nameZh: '整理听写', scope: 'BUILT-IN CLEANUP', scopeZh: '内置清理', raw: '<output>Hi.</output>', kept: 'Hi.', action: 'remove the tags', actionZh: '去掉标签' },
+          { name: 'TRANSLATE', nameZh: '翻译', scope: 'TAGS IN THE TEXT', scopeZh: '正文里的标签', raw: '“<output>”', kept: '“<output>”', action: 'tags are text · kept', actionZh: '标签是正文 · 保留' },
+          { name: 'REWRITE', nameZh: '改写', scope: 'FIRST NEW DOCUMENT', scopeZh: '首次写新文档', raw: '{title:“Note”,content:“Hi.”}', kept: '“Note” + “Hi.”', action: 'title + content', actionZh: '取标题 + 正文' },
         ] as contract, i}
           {@const x = phone ? 25 : 25 + i * 230}
-          {@const y = phone ? 70 + i * 145 : 75}
+          {@const y = phone ? 62 + i * 160 : 75}
           {@const w = phone ? 250 : 210}
-          <rect {x} {y} width={w} height={phone ? 125 : 230} rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+          <rect {x} {y} width={w} height={phone ? 150 : 230} rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
           <text x={x + w / 2} y={y + 22} text-anchor="middle" class="label">{t(contract.name, contract.nameZh)}</text>
           <text x={x + w / 2} y={y + 42} text-anchor="middle" class="detail">{t(contract.scope, contract.scopeZh)}</text>
-          {#if phase >= i * 2 + 1}
-            {#if phone && contract.answer2}
-              <text x={x + w / 2} y={y + 59} text-anchor="middle" class="detail" transition:fade>{t('MODEL ANSWER', '模型回答')}</text>
-              <text x={x + w / 2} y={y + 79} text-anchor="middle" class="mono" transition:fade>{contract.answer}</text>
-              <text x={x + w / 2} y={y + 98} text-anchor="middle" class="mono" transition:fade>{contract.answer2}</text>
-            {:else if phone}
-              <text x={x + 14} y={y + 68} class="detail" transition:fade>{t('MODEL ANSWER', '模型回答')}</text>
-              <text x={x + w - 14} y={y + 68} text-anchor="end" class="mono" transition:fade>{contract.answer}</text>
-            {:else}
-              <text x={x + w / 2} y={y + 69} text-anchor="middle" class="detail" transition:fade>{t('MODEL ANSWER', '模型回答')}</text>
-              <text x={x + w / 2} y={y + 94} text-anchor="middle" class="mono" transition:fade>{contract.answer}</text>
-              {#if contract.answer2}<text x={x + w / 2} y={y + 113} text-anchor="middle" class="mono" transition:fade>{contract.answer2}</text>{/if}
-            {/if}
-          {/if}
           {#if phase >= i * 2 + 2}
-            {#if phone && contract.answer2}
-              <text x={x + w / 2} y={y + 119} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('KEEP', '保留')} {contract.kept}</text>
-            {:else if phone}
-              <text x={x + 14} y={y + 103} class="detail" fill="var(--accent)" transition:fade>{t('VOXT KEEPS', 'VOXT 保留')}</text>
-              <text x={x + w - 14} y={y + 103} text-anchor="end" class="value small" fill="var(--accent)" transition:fade>{contract.kept}</text>
-            {:else}
-              <line x1={x + w / 2} y1={y + (contract.answer2 ? 124 : 105)} x2={x + w / 2} y2={y + (contract.answer2 ? 140 : 121)} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" transition:fade />
-              <text x={x + w / 2} y={y + (contract.answer2 ? 161 : 142)} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('VOXT KEEPS', 'VOXT 保留')}</text>
-              <text x={x + w / 2} y={y + (contract.answer2 ? 184 : 165)} text-anchor="middle" class="value small" fill="var(--accent)" transition:fade>{contract.kept}</text>
-            {/if}
+            <text x={x + w / 2} y={y + (phone ? 70 : 78)} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('VOXT KEEPS', 'VOXT 保留')}</text>
+            <text x={x + w / 2} y={y + (phone ? 96 : 108)} text-anchor="middle" class="mono" fill="var(--accent)" transition:fade>{contract.kept}</text>
+            <text x={x + w / 2} y={y + (phone ? 124 : 142)} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t(contract.action, contract.actionZh)}</text>
+          {:else if phase >= i * 2 + 1}
+            <text x={x + w / 2} y={y + (phone ? 70 : 78)} text-anchor="middle" class="detail" transition:fade>{t('MODEL ANSWER', '模型回答')}</text>
+            <text x={x + w / 2} y={y + (phone ? 96 : 108)} text-anchor="middle" class="mono" transition:fade>{contract.raw}</text>
+            <text x={x + w / 2} y={y + (phone ? 124 : 142)} text-anchor="middle" class="detail" fill="var(--muted)" transition:fade>{t('as returned', '模型原样返回')}</text>
           {/if}
         {/each}
         {#if phase >= 7}
-          <text x={W / 2} y={phone ? 535 : 340} text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_TASK_COUNT} {t('TASKS', '种任务')} = {VOXT_COMPOSE_TASK_COUNT} {t('ANSWER CONTRACTS', '种输出约定')}</text>
+          <text x={W / 2} y={phone ? 556 : 340} text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_TASK_COUNT} {t('TASKS', '种任务')} = {VOXT_COMPOSE_TASK_COUNT} {t('ANSWER CONTRACTS', '种输出约定')}</text>
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed answers · later Rewrite turns use plain text.', '构造的回答 · 后续改写轮次使用纯文本。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Only built-in Transcribe removes output tags.', '只有内置整理听写会去掉 output 标签。')}</text>

@@ -141,9 +141,9 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The stage builds in order: each card first shows its model answer, then what Voxt keeps, one task at a time.
-- Each card shows the model answer above and the content Voxt keeps below. Every answer value is constructed.
-- Built-in `Transcribe` turns `<output>Hi.</output>` into `Hi.` without delivering the wrapper.
+- The stage builds one answer slot per task, one task at a time. Each slot first shows the model answer, then the same slot changes to the content Voxt keeps.
+- Every answer value is constructed. The slot's text and its label change together, so the comparison happens on one object rather than in two separate boxes.
+- Built-in `Transcribe` changes `<output>Hi.</output>` in its slot to `Hi.`, so the wrapper never reaches the result.
 - `Translate` preserves `“<output>”` when those characters belong to the text, as they can in HTML.
 - A first `Rewrite` from scratch reads the title and content from `{title, content}`. Follow-ups use plain text. Invalid or absent first-write JSON falls back to cleaned plain text.
 - This picture shows built-in contracts. A custom `TaskPrompt` can define another output shape, so the built-in `<output>` rule does not apply.
