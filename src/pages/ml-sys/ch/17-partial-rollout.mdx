@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-17-partial-rollout');
 
 Step 1 follows `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:72-83`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. Fixed DP assignment can leave one worker with a long decode while others have no assigned work. The four workers, 128-request lists and 2/4/6/10 completion time slots are constructed here. Their 18 empty worker-time slots make $18/40=45\%$ of the four workers' total time slots. This is arithmetic on the example, not a hardware trace or utilization measurement.
 
+Step 2 uses the article's constructed partial-rollout example at lines 85-95: the round needs 128 samples, but 512 requests start so one group can finish early. The first 128 train and 384 stay pending, replacing Step 1's wait-for-all gate. The request grid shows `4 × 32 = 128` complete and `12 × 32 = 384` pending. One finished request supplies one training sample in this constructed example; it does not reuse Chapter 6's eight-answers-per-prompt configuration. Training produces newer weights, and this chapter does not expand the loss or optimizer.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步依据固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:72-83`。固定 DP 分配可能让一名 worker 还在生成长回答，其他 worker 已经没有分配到的任务。四名 worker、每人 128 个请求和 2/4/6/10 的完成时间格都是本章构造值。四名 worker 共有 40 个时间格，18 个空等 worker 时间格占 $18/40=45\%$。这是本例的算术，不是硬件轨迹或利用率测量。
+
+第 2 步使用原文第 85-95 行的 partial rollout 构造例：本轮需要 128 个样本，却启动 512 个请求，让一组先完成。先用完成的 128 个训练，留下 384 个未完成，取代第 1 步的全完成等待。请求网格用 `4 × 32 = 128` 表示完成，用 `12 × 32 = 384` 表示等待。本构造例中，一个完成的请求提供一个训练样本，不复用第 6 章每道 prompt 生成 8 个回答的配置。训练产生新权重；本章不展开 loss 或 optimizer。
 
 </details>

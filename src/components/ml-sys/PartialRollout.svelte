@@ -9,19 +9,30 @@
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  type StageText = { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; foot2?: string; foot2Zh?: string };
+  type Step = StageText & { caption: string; captionZh: string };
   const idleTerms = N.PARTIAL_WORKER_FINISH_TICKS.slice(0, -1).map((tick) => N.PARTIAL_LONGEST_TICK - tick).join(' + ');
   const idlePercent = Math.round(N.PARTIAL_IDLE_SHARE * 100);
-  const steps = [{
+  const steps: Step[] = [{
     title: 'Fixed lists, unequal finish times', titleZh: '固定任务清单，完成时刻不同',
     subtitle: 'DP worker = a generator with its own fixed request list · the axis shows decode time', subtitleZh: 'DP worker = 各自持有固定请求清单的生成器 · 横轴表示生成时间',
     caption: `Worker A finishes at time slot ${N.PARTIAL_WORKER_FINISH_TICKS[0]}. Training waits ${N.PARTIAL_LONGEST_TICK - N.PARTIAL_WORKER_FINISH_TICKS[0]} more slots for worker D.`,
     captionZh: `worker A 第 ${N.PARTIAL_WORKER_FINISH_TICKS[0]} 个时间格完成。训练还要等 worker D ${N.PARTIAL_LONGEST_TICK - N.PARTIAL_WORKER_FINISH_TICKS[0]} 格。`,
     foot: 'Constructed workers · 1 time slot = 1 drawn decode unit, not 1 second.', footZh: '构造的 worker · 1 个时间格 = 1 个图示生成单位，不是 1 秒。',
     foot2: 'Not a trace or a utilization measurement.', foot2Zh: '不是运行轨迹，也不是利用率测量。',
+  }, {
+    title: 'Train before every request finishes', titleZh: '不等全部请求完成，先开始训练',
+    subtitle: 'partial rollout = train on a finished subset while other requests are still writing', subtitleZh: 'partial rollout = 其他请求还在生成时，先用已完成的一部分训练',
+    caption: `The first ${N.PARTIAL_TRAIN_REQUESTS} finished requests enter training. The other ${N.PARTIAL_PENDING_REQUESTS} requests stay unfinished.`,
+    captionZh: `先完成的 ${N.PARTIAL_TRAIN_REQUESTS} 个请求进入训练。其余 ${N.PARTIAL_PENDING_REQUESTS} 个请求还未完成。`,
+    foot: `The ${N.PARTIAL_START_REQUESTS} → ${N.PARTIAL_TRAIN_REQUESTS} + ${N.PARTIAL_PENDING_REQUESTS} split is the article’s constructed example.`, footZh: `${N.PARTIAL_START_REQUESTS} → ${N.PARTIAL_TRAIN_REQUESTS} + ${N.PARTIAL_PENDING_REQUESTS} 是原文的构造例。`,
   }];
-  const mobile = [{
+  const mobile: StageText[] = [{
     title: 'Fixed lists, different finish times', titleZh: '固定清单，完成时刻不同', subtitle: 'DP worker = fixed-list generator', subtitleZh: 'DP worker = 固定清单的生成器',
     foot: 'Constructed · 1 slot = 1 decode unit, not 1 second.', footZh: '构造例 · 1 格 = 1 个生成单位，不是 1 秒。', foot2: 'Not a measurement.', foot2Zh: '不是实测。',
+  }, {
+    title: 'Train a finished subset early', titleZh: '先用已完成部分训练', subtitle: 'partial rollout = train finished requests early', subtitleZh: 'partial rollout = 先用已完成请求训练',
+    foot: `Article’s constructed ${N.PARTIAL_START_REQUESTS} → ${N.PARTIAL_TRAIN_REQUESTS} + ${N.PARTIAL_PENDING_REQUESTS} example.`, footZh: `原文构造例：${N.PARTIAL_START_REQUESTS} → ${N.PARTIAL_TRAIN_REQUESTS} + ${N.PARTIAL_PENDING_REQUESTS}。`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -40,7 +51,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5];
+  const PHASE_COUNTS = [5, 4];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -64,13 +75,14 @@
   const cur = $derived(steps[step]);
   const m = $derived(mobile[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [580][step] : [470][step]);
+  const H = $derived(phone ? [580, 650][step] : [470, 650][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={6} />{/if}
+      <defs><marker id="partial-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" /></marker></defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(m.title, m.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(m.subtitle, m.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if step === 0}
@@ -105,6 +117,41 @@
       {:else}
         <text x={W / 2} y={H - 64} text-anchor="middle" class="small">{t(`time ${currentTick} → ${N.PARTIAL_LONGEST_TICK} · training closed`, `第 ${currentTick} → ${N.PARTIAL_LONGEST_TICK} 格 · 训练未开始`)}</text>
       {/if}
+      {:else if step === 1}
+        {@const cw = phone ? 7 : 19}
+        {@const ch = phone ? 10 : 17}
+        {@const gx = phone ? 19 : 56}
+        {@const gy = phone ? 82 : 88}
+        <text x={W / 2} y="76" text-anchor="middle" class="tiny">{phone ? t(`need ${N.PARTIAL_TRAIN_REQUESTS} samples · start ${N.PARTIAL_START_REQUESTS} requests · early training`, `需要 ${N.PARTIAL_TRAIN_REQUESTS} 样本 · 启动 ${N.PARTIAL_START_REQUESTS} 请求 · 提前训练`) : t(`need ${N.PARTIAL_TRAIN_REQUESTS} samples per round · start ${N.PARTIAL_START_REQUESTS} requests · this split replaces Step 1’s wait-for-all gate`, `每轮需要 ${N.PARTIAL_TRAIN_REQUESTS} 样本 · 启动 ${N.PARTIAL_START_REQUESTS} 请求 · 这个切分取代第 1 步的全完成等待`)}</text>
+        {#each Array(N.PARTIAL_GRID_ROWS) as _, row}
+          {#each Array(N.PARTIAL_GRID_COLUMNS) as _, col}
+            {@const complete = phase >= 1 && row < N.PARTIAL_COMPLETE_ROWS}
+            <rect data-request-cell={`${row}-${col}`} x={gx + col * cw} y={gy + row * ch} width={cw - 2} height={ch - 2} rx="1.5" fill={complete ? 'var(--accent-soft)' : phase >= 1 ? 'var(--bg)' : 'var(--panel)'} stroke={complete ? 'var(--accent)' : 'var(--line)'} />
+          {/each}
+        {/each}
+        <text x={W / 2} y={gy + N.PARTIAL_GRID_ROWS * ch + 22} text-anchor="middle" class="small">{phone ? t(`${N.PARTIAL_COMPLETE_ROWS}×${N.PARTIAL_GRID_COLUMNS}=${N.PARTIAL_TRAIN_REQUESTS} · ${N.PARTIAL_PENDING_ROWS}×${N.PARTIAL_GRID_COLUMNS}=${N.PARTIAL_PENDING_REQUESTS}`, `${N.PARTIAL_COMPLETE_ROWS}×${N.PARTIAL_GRID_COLUMNS}=${N.PARTIAL_TRAIN_REQUESTS} · ${N.PARTIAL_PENDING_ROWS}×${N.PARTIAL_GRID_COLUMNS}=${N.PARTIAL_PENDING_REQUESTS}`) : t(`${N.PARTIAL_COMPLETE_ROWS} × ${N.PARTIAL_GRID_COLUMNS} = ${N.PARTIAL_TRAIN_REQUESTS} complete · ${N.PARTIAL_PENDING_ROWS} × ${N.PARTIAL_GRID_COLUMNS} = ${N.PARTIAL_PENDING_REQUESTS} pending`, `${N.PARTIAL_COMPLETE_ROWS} × ${N.PARTIAL_GRID_COLUMNS} = ${N.PARTIAL_TRAIN_REQUESTS} 完成 · ${N.PARTIAL_PENDING_ROWS} × ${N.PARTIAL_GRID_COLUMNS} = ${N.PARTIAL_PENDING_REQUESTS} 等待`)}</text>
+        {#if phase >= 2}
+          <rect x={phone ? 45 : 210} y={phone ? 350 : 405} width={phone ? 210 : 300} height="60" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y={phone ? 376 : 431} text-anchor="middle" class="small strong">{N.PARTIAL_TRAIN_REQUESTS} → TRAIN</text>
+          <text x={W / 2} y={phone ? 398 : 453} text-anchor="middle" class="tiny">{phone ? t('1 request = 1 sample', '1 请求 = 1 样本') : t('finished records only · 1 request = 1 sample', '只用完成记录 · 1 请求 = 1 样本')}</text>
+          <line x1={W / 2} y1={gy + N.PARTIAL_GRID_ROWS * ch + 34} x2={W / 2} y2={phone ? 342 : 397} stroke="var(--gen)" stroke-width="3" marker-end="url(#partial-arrow)" />
+        {/if}
+        {#if phase >= 3}
+          <rect x={phone ? 45 : 210} y={phone ? 450 : 478} width={phone ? 210 : 300} height="42" rx="9" fill="var(--panel)" stroke="var(--gen)" />
+          <text x={W / 2} y={phone ? 476 : 504} text-anchor="middle" class="small strong">{t('new weights ready', '新权重就绪')}</text>
+          <text x={W / 2} y={phone ? 530 : 550} text-anchor="middle" class="result">{N.PARTIAL_START_REQUESTS} − {N.PARTIAL_TRAIN_REQUESTS} = {N.PARTIAL_PENDING_REQUESTS}</text>
+          <text x={W / 2} y={phone ? 565 : 580} text-anchor="middle" class="small">{t(`${N.PARTIAL_PENDING_REQUESTS} pending = ${N.PARTIAL_PENDING_REQUESTS / N.PARTIAL_TRAIN_REQUESTS} × ${N.PARTIAL_TRAIN_REQUESTS}`, `${N.PARTIAL_PENDING_REQUESTS} 等待 = ${N.PARTIAL_PENDING_REQUESTS / N.PARTIAL_TRAIN_REQUESTS} × ${N.PARTIAL_TRAIN_REQUESTS}`)}</text>
+        {/if}
+        {#if phase >= 1}
+          <rect x={phone ? 25 : 175} y={phone ? 590 : 592} width="12" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 43 : 193} y={phone ? 600 : 602} class="tiny">{t('complete', '完成')}</text>
+          <rect x={phone ? 115 : 345} y={phone ? 590 : 592} width="12" height="8" rx="2" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 133 : 363} y={phone ? 600 : 602} class="tiny">{t('pending', '等待')}</text>
+        {/if}
+        {#if phase >= 2}
+          <rect x={phone ? 205 : 515} y={phone ? 590 : 592} width="12" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 223 : 533} y={phone ? 600 : 602} class="tiny">{t('training', '训练')}</text>
+        {/if}
       {/if}
       {#if cur.foot2}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t(m.foot2, m.foot2Zh) : t(cur.foot2, cur.foot2Zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(m.foot, m.footZh) : t(cur.foot, cur.footZh)}</text>
