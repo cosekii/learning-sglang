@@ -1,9 +1,17 @@
+## 2026-12-01 · lane k2 · ML-101 可见 part 名称跟进
+
+- **范围**：开始 HEAD 为 `6a7eda65`，工作树干净。只改 ML 19 Step 6 双语 `Next` 的 part 名称和本报告，不重做 Steps 2／6、其他接缝或其他书。
+- **修复**：英文改用 sidebar 实际显示的 **RL batch shapes**，中文改用 **RL 批次形状**，对应 `src/ml-sys/chapters.ts:10` 的 `title`／`titleZh`。删除无处显示的 `rl-batch-shapes`，保留新 part、长度 2／3／4 的独立构造例及与 131,072-token 计时例的区分。
+- **验证与边界**：`npm run build` **79 页**通过，`BOOK=ml-sys node scripts/deep-check.mjs 19` 通过，`git diff --check` 通过。未启动 dev server 或浏览器，未跑全站回归。本轮不改 `.katex-display` 的内部滚动，也不声称所有 drawer 公式完整容纳。
+
+---
+
 ## 2026-12-01 13:30 PST · lane k2 · ML-99／100／102／101 定点修复
 
 - **范围**：开始 HEAD 为 `b1c8c935`，工作树干净。按 direction 依次处理 ML-99、ML-100、ML-102，再用一个小提交处理 P2 ML-101。改动只落在 ML 19／20、生成 transcript 和本报告；ML-98 的 carry 材料、其他待审项、其他书和 `.bot/memory/` 均未动。ML-100 推送时远端进入 k1 `8c7c8e74`，按规则 rebase 后为 `2f2b2e5d`。
 - **ML-99**：ML 20 Step 6 手机终态把 `effectiveLengths = [3, 1]` 和「chunk 1 只写入第一个值」拆成两行，桌面文案不变。`.bot/out/ml99-after/report.json` 覆盖英中 360／390／430 px 的 6 个末相，Step 6 均到 phase 8／8，SVG 出界、总结卡出界和页面横溢均为 0。提交 `8e1f6e24`。
 - **ML-100**：Step 2 双语 caption 就地写明 wrapper 是 `get_advantages_and_returns_batch`。手机 rewards 路径绕到 `full_values` 左侧，values 路径走右侧，两条路径分别进入调用框。`.bot/out/ml100-after/report.json` 覆盖英中三宽度全部 6 相，共 36 个状态；末相两条路径无共享段、无文字穿越，SVG 和页面横溢为 0。提交 `2f2b2e5d`。
-- **ML-102**：当前 HEAD 已含 lane d `9ed409de` 的共享 `.deep-body code { overflow-wrap: anywhere; }`，因此不重复改 ML 20。`.bot/out/ml102-current/report.json` 实跑 8 步 × 英中 × 360／390／430 px，共 48 个 drawer 状态：`.deep-body`、document、KaTeX、表格和 `<pre>` 横溢均为 0，drawer 打开、焦点进入、Escape 关闭和焦点返回全过。本项没有 k2 冗余教程提交，是否关闭由协调固定复审决定。
+- **ML-102**：当前 HEAD 已含 lane d `9ed409de` 的共享 `.deep-body code { overflow-wrap: anywhere; }`，因此不重复改 ML 20。`.bot/out/ml102-current/report.json` 实跑 8 步 × 英中 × 360／390／430 px，共 48 个 drawer 状态：`.deep-body` 和 document 横溢均为 0，表格和 `<pre>` 容器未额外撑宽，drawer 打开、焦点进入、Escape 关闭和焦点返回全过。这只核销 ML-102 的 46 px 外层横溢；`.katex-display` 的内部公式仍可横向滚动，不表示所有公式完整容纳。本项没有 k2 冗余教程提交，是否关闭由协调固定复审决定。
 - **ML-101**：ML 19 Step 6 双语 `Next` 现在明确第 20 章开启 `rl-batch-shapes` 新 part，并另起长度 2、3、4 的三条回答构造例，不再沿用第 19 章的 131,072-token 计时例。`.bot/out/ml101-after/report.json` 覆盖英中 1440／360／390／430 px 共 8 个状态，实际 Next 均指向 ML 20，新接缝完整，drawer 和页面横溢为 0。本项与本报告同作一个小提交。
 - **独立冷读与评分**：explore reviewer 对四项均给 scoped **GO**，剩余 must-fix 为 0。Step 2 的 R1 为「helper 把两组数靠左排好，空格补 0，再交给 GAE 一次算完」；Step 6 的 R1 为「一次矩阵乘法算出六个 chunk，多出的灰色结果不使用」。两步均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**。reviewer 未给原十二项新分，因为本轮证据只覆盖定点内容、DOM 和 drawer，不冒充完整章复审；不自行关闭任何 finding。
 - **硬门**：每次教程改动及 rebase 后的 `npm run build` 均通过，最终为 **79 页**。ML 20 transcript 重生成 **8 步、0 flags**，ML 19 为 **6 步、0 flags**；Steps 2／6 和 ML 19 Step 6 readability 均为 **0 机械问题**。两章 deep-check、zh-check、英文三宽度 mobile、相关中文逐步字号门及 `git diff --check` 全过。未跑全站回归。

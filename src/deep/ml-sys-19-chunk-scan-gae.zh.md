@@ -239,6 +239,6 @@ $$M_{\mathrm{chunk}}=131{,}072+256^2=131{,}072+65{,}536=196{,}608$$
 
 ### 接下来
 
-测量确认串行 GAE 是瓶颈时才考虑 Chunk-Scan，再针对实际负载测量显存和完整训练轮次。第 20 章开启新的 `rl-batch-shapes` 部分，另起构造例：把长度 2、3、4 的三条回答补零合批计算 GAE，不再沿用本章 131,072-token 的计时算例。
+测量确认串行 GAE 是瓶颈时才考虑 Chunk-Scan，再针对实际负载测量显存和完整训练轮次。第 20 章开启新的「RL 批次形状」部分，另起构造例：把长度 2、3、4 的三条回答补零合批计算 GAE，不再沿用本章 131,072-token 的计时算例。
 
 来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`；<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:426-565` 和 `tests/test_chunked_gae.py:12-60`。
