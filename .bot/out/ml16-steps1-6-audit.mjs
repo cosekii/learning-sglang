@@ -55,8 +55,8 @@ const STATE = `(() => {
     step: root.getAttribute('data-animation-step'),
     phase: root.getAttribute('data-animation-phase'),
     final: root.getAttribute('data-animation-final-phase'),
-    counter: document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim(),
-    caption: document.querySelector('.caption')?.textContent.replace(/\s+/g, ' ').trim(),
+    counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    caption: document.querySelector('.caption')?.textContent.replace(/\\s+/g, ' ').trim(),
     aria: svg.getAttribute('aria-label'),
     stageText: visible.map((t) => t.textContent),
     visibleTexts: visible.length,
@@ -64,6 +64,8 @@ const STATE = `(() => {
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     cards: svg.parentElement.querySelectorAll('[data-card]').length,
     opaqueCards: [...svg.parentElement.querySelectorAll('[data-card]')].filter((g) => Number(getComputedStyle(g).opacity) > 0.95).length,
+    redLegend: visible.some((t) => /red\\s*=|红\\s*=/.test(t.textContent)),
+    redCards: [...svg.querySelectorAll('[data-card] rect')].filter((rect) => getComputedStyle(rect).stroke.replace(/\\s+/g, '') === 'rgb(220,38,38)').length,
   };
 })()`;
 
@@ -113,9 +115,19 @@ try {
         const early = await page.evaluate(STATE);
         writeFileSync(`${outDir}/s${step}-${combo.name}-${entry}-p0.png`, await page.screenshot());
         const finalPhase = Number(early.final);
-        const okFinal = await waitPhase(page, finalPhase);
-        await sleep(600);
-        const final = await page.evaluate(STATE);
+        const phaseStates = [early];
+        let okFinal = true;
+        for (let target = 1; target <= finalPhase; target++) {
+          const reached = await waitPhase(page, target);
+          if (target === finalPhase) {
+            okFinal = reached;
+            await sleep(600);
+          } else {
+            await sleep(80);
+          }
+          phaseStates.push(await page.evaluate(STATE));
+        }
+        const final = phaseStates[phaseStates.length - 1];
         writeFileSync(`${outDir}/s${step}-${combo.name}-${entry}-p${finalPhase}.png`, await page.screenshot());
         const local = [];
         if (!okStep || !ok0 || !okFinal) local.push('step or phase timeout');
@@ -126,6 +138,9 @@ try {
         if (final.minFont < 10) local.push(`minFont ${final.minFont}`);
         if (final.outOfSvg.length || final.overlaps.length || final.pageOverflow > 1) local.push('layout');
         if (!final.aria.startsWith(expectedCaptions[step][combo.lang])) local.push('aria does not match caption');
+        for (const frame of phaseStates) {
+          if (frame.redLegend && frame.redCards === 0) local.push(`phase ${frame.phase}: red legend without rgb(220,38,38) card`);
+        }
         if (step === 9 && combo.name !== 'zh-390') {
           const loop = final.small.find((item) => item.text.includes('loops') || item.text.includes('循环'));
           if (loop) local.push(`loop font ${loop.font}`);
@@ -141,7 +156,7 @@ try {
           if (combo.lang === 'en' && !joined.includes(combo.name === 'zh-390' ? '32 / batch' : '32 prompts per training batch')) local.push('missing batch definition');
           if (combo.lang === 'zh' && !joined.includes(combo.name === 'zh-390' ? '每批 32 条' : '每个训练 batch 32 条 prompt')) local.push('missing batch definition');
         }
-        stage.push({ step, combo: combo.name, entry, early: { phase: early.phase, opaqueCards: early.opaqueCards }, final, failures: local });
+        stage.push({ step, combo: combo.name, entry, early: { phase: early.phase, opaqueCards: early.opaqueCards }, phases: phaseStates.map((frame) => ({ phase: frame.phase, redLegend: frame.redLegend, redCards: frame.redCards })), final, failures: local });
         failures.push(...local.map((failure) => `s${step} ${combo.name} ${entry}: ${failure}`));
         writeFileSync(`${outDir}/partial-stage.json`, JSON.stringify(stage, null, 2));
         console.log(`stage s${step} ${combo.name} ${entry}: ${local.length ? local.join(', ') : 'PASS'}`);
@@ -202,5 +217,5 @@ try {
 }
 const report = { stage, deep, failures };
 writeFileSync(`${outDir}/report.json`, JSON.stringify(report, null, 2));
-console.log(JSON.stringify({ stageStates: stage.length, deepStates: deep.length, minFont: Math.min(...stage.map((r) => r.final.minFont)), failures }, null, 2));
+console.log(JSON.stringify({ stageEntries: stage.length, phaseStates: stage.reduce((sum, r) => sum + r.phases.length, 0), deepStates: deep.length, minFont: Math.min(...stage.map((r) => r.final.minFont)), failures }, null, 2));
 process.exitCode = failures.length ? 1 : 0;

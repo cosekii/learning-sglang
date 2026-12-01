@@ -1,3 +1,14 @@
+## 2026-12-01 07:16 PST · lane k2 · ML-84 后续：末相红框与图例一致
+
+- **复审 blocker 与根因**：`3b80c83e` 的 Step 5 在 final phase 3 仍显示 `red = current card`，但卡片索引只有 0–2，`phase === i` 使红框在整个末相停留期消失。手机与桌面共用这处条件；其他步的末相也有同样缺口。现改为 `phase === cur.nodes.length` 时继续高亮最后一张已展开的卡，早相顺序不变。Step 5 仍不显示 loops 徽标，约 10 秒的逐相 reveal 继续循环播放；本次不是改成 one-shot。
+- **审计负控**：`.bot/out/ml16-steps1-6-audit.mjs` 现在逐相记录 `redLegend` 和 computed stroke 为 `rgb(220,38,38)` 的卡片数，任何有红色图例却没有红卡的相位都失败。首次负控暴露模板字符串消耗 regex 转义、令 `redLegend=false` 的审计 bug；修正后 `.bot/out/ml84-red-before-r2/report.json` 在 **6／6 入口的 phase 3** 全部检出 `redLegend=true、redCards=0`，证明检查能抓到原问题。
+- **修复后矩阵**：`.bot/out/ml84-stage/report.json` 为 **6 入口、24 相位＋8 deep 状态、`failures=[]`**。Step 5 每个入口的 phases 0–3 均为 `redLegend=true、redCards=1`，最低 **10.088209661354583 CSS px**。`.bot/out/ml83-stage/report.json` 为 **6 入口、30 相位、`failures=[]`**，Step 9 每个相位也有一张红卡，最低保持 **10.335267857142858 CSS px**。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 16 transcript 重生成 **9 步、0 flags**，与已提交文件逐字相同；Steps 5／9 readability 均 **0 机械问题**；`deep-check 16`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 5／9 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **分数恢复依据**：独立 explore 复核负控、组件和最终报告后给出 **blocker closed、scoped GO**，确认 Step 5 的易读 **12/12**、原十二项 **24/24** 再次成立，无剩余 must-fix。ML-83／84 是否关闭仍由协调固定复审决定。
+- **证据边界**：代表图 `.bot/out/ml84-stage/s5-en-desktop-direct-p3.png` 已重新生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自真实 DOM、逐相 computed stroke、CTM 字号、几何、机械门和独立文本复核。未运行真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。
+
+---
+
 ## 2026-12-01 07:03 PST · lane k2 · ML-84 Chapter 16 Step 5 Hyperbolic 实验组边界
 
 - **范围与提交顺序**：ML-83 已推送为 `f0b1e428`，本单元按 direction 只修 **ML-84**。改动限于 Chapter 16 Step 5、Step 4 的双语 `Next`、本章出处、生成 transcript、目标审计和本报告，不进入其他书或 `.bot/memory/`。

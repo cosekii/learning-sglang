@@ -364,7 +364,7 @@
         {#each cur.nodes as node, i}
           {@const y = start + i * phoneStride}
           <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
-            <rect x="25" {y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <rect x="25" {y} width="250" height="120" rx="11" fill={fill(node.tone)} stroke={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 3 : 1} />
             <text x="150" y={y + 24} text-anchor="middle" class="small strong">{i <= phase ? t(node.title, node.titleZh) : t('PENDING', '待展开')}</text>
             <text x="150" y={y + 51} text-anchor="middle" class="result">{i <= phase ? t(node.result, node.resultZh) : '?'}</text>
             <text x="150" y={y + (node.body2 ? 76 : 84)} text-anchor="middle" class="small">{i <= phase ? t(node.body, node.bodyZh) : t('not revealed', '还没展开')}</text>
@@ -379,7 +379,7 @@
           {@const w = nodeW(cur.nodes.length)}
           {@const x = nodeX(i, cur.nodes.length)}
           <g data-card={i} opacity={i <= phase ? 1 : 0.3} class="reveal">
-            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i ? 3 : 1} />
+            <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 'var(--eos)' : stroke(node.tone)} stroke-width={phase === i || (phase === cur.nodes.length && i === cur.nodes.length - 1) ? 3 : 1} />
             <text x={x + w / 2} y="131" text-anchor="middle" class="small strong">{i <= phase ? t(node.title, node.titleZh) : t('PENDING', '待展开')}</text>
             <text x={x + w / 2} y="163" text-anchor="middle" class="result">{i <= phase ? t(node.result, node.resultZh) : '?'}</text>
             <text x={x + w / 2} y={node.body2 ? 196 : 205} text-anchor="middle" class="small">{i <= phase ? t(node.body, node.bodyZh) : t('not revealed', '还没展开')}</text>
