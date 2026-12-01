@@ -497,9 +497,14 @@
         {/if}
         {#if phase >= 8}
           <g class="reveal" data-local-scans="6">
-            <rect x={phone ? 25 : 85} y={phone ? 1220 : 575} width={phone ? 250 : 550} height="72" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x={W / 2} y={phone ? 1250 : 605} text-anchor="middle" class="result">6 {t('logical local scans · one @', '个局部扫描 · 一次 @')}</text>
-            <text x={W / 2} y={phone ? 1276 : 630} text-anchor="middle" class="tiny">effectiveLengths = [3, 1] · {t('second chunk writes only its first value', '第二个 chunk 只写入第一个值')}</text>
+            <rect x={phone ? 25 : 85} y={phone ? 1200 : 575} width={phone ? 250 : 550} height={phone ? 90 : 72} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={W / 2} y={phone ? 1228 : 605} text-anchor="middle" class="result">6 {t('logical local scans · one @', '个局部扫描 · 一次 @')}</text>
+            {#if phone}
+              <text x={W / 2} y="1254" text-anchor="middle" class="tiny">effectiveLengths = [3, 1]</text>
+              <text x={W / 2} y="1280" text-anchor="middle" class="tiny">{t('chunk 1 writes only its first value', 'chunk 1 只写入第一个值')}</text>
+            {:else}
+              <text x={W / 2} y="630" text-anchor="middle" class="tiny">effectiveLengths = [3, 1] · {t('second chunk writes only its first value', '第二个 chunk 只写入第一个值')}</text>
+            {/if}
           </g>
         {/if}
         <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t('Next: what must cross each chunk boundary?', '下一步：每个 chunk 边界要传什么？')}</text>
