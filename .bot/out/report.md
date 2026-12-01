@@ -5438,3 +5438,22 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据边界**：当前模型无图像输入，未声称视觉通过；以上为 DOM、相位、几何与硬门结果。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。截图保存在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-pjwi6ar_/opencode/ls-d-shots/`（s2/s4/s5/s6），供协调复审抽取，本模型未读图。
 - **环境与清理**：本目录 `node_modules` 原本是指向协调 checkout 的符号链接，build 写入 `.vite` 报 `EPERM`；只在本目录删除该链接并本地 `npm install`，package／lockfile 无 diff，未进入或修改 `~/code/learning-sglang`。本轮 4321 dev server 已停，未留 headless Chrome。
 - **遗留／下一步**：Voxt-04 是否关闭归协调固定复审；不改已关闭的 Voxt-17／18／19，下一步按 direction 做 **Voxt-05** 的同一对象返工，再 **Voxt-06／07／08／13 Ch.19–20／Voxt-15**。
+
+---
+
+## 2026-11-30 18:58 PST · lane d · Voxt-05 同对象返工（第 5 章地址选择、文字/模型进正文、钥匙进 Authorization）
+
+- **范围**：开始 HEAD `201a3545`、`origin/tutorials` 在提交前为 `201a3545`（推送前 fetch 到 k1 的 `52116461`，只改 Omni，无冲突），工作树干净。按 direction 做 **Voxt-05**（第 5 章 `language-model-connection`），只改该章组件、双语 deep 与生成 transcript；未改其他书、其他章、第 1 本受保护英文或 `.bot/memory/`。保留 Step 1／3／4／7／8 已发生的对象变化，不加新章、不改 Voxt-06／07／08／13／15。
+- **Step 2（地址选择落到同一张顶卡）**：保留两张地址面板与结果；phase 3 起**同一张顶卡**由中性变 accent、把副标题从 `only the address changes below` 换成 `chosen address → api.example.com`，桌面从卡底引出 accent 折线指向面板 B；面板 B 同时变粗 accent 边框并标 `CHOSEN`，删掉原来 A／B 各一条的 `NOT SELECTED`／`SELECTED · THE ONE DESTINATION` 旁白。手机不画折线（会跨过 A），由同一张卡的目的地文字加 B 的高亮完成选择。
+- **Step 5（文字和模型名以同一张卡进入正文）**：原来左边来源卡与右边正文 `model`／`messages` 行同时重复 `demo-model` 和 `Good morning.`。现在每相只有**一张**模型卡和**一张**文字卡：phase 1 同一张模型卡从来源位移进正文，标签由 `MODEL NAME` 变 `model`；phase 2 同一张文字卡移进正文，标签由 `TEXT` 变 `messages`，值换成 `[ … “Good morning.” … ]`；卡片离开处留下虚线框，phase 3 出现 `API KEY · NOT IN THIS BODY`。正文结构上没有 key 对象。
+- **Step 6（同一把钥匙从钥匙串进入请求头）**：原来钥匙串卡保留钥匙，另有一条 `in:fly` 复制品飞进请求头。现在**只有一个钥匙文本对象**：phase 1 出现 `Authorization`、phase 2 出现 `Bearer`，phase 3 同一个 `sk-demo…1234` 用 CSS transform 从钥匙串卡移到 `Bearer` 后；钥匙串卡原位改成虚线槽并写 `still saved in the item`，说明项目仍保存钥匙，不暗示删除。正文框只写 `model + messages · no key`。
+- **双语 deep／ARIA**：Step 2／5／6 的 `图上是什么` 和 ARIA 改为同一张卡移入字段、虚线留位、同一把钥匙进入请求头；Step 2 把 `箭头是二选一` 改为 `两个面板是二选一`，与删掉的并列箭头一致。没有新增图外数字或来源。
+- **同对象证据**（真实浏览器 DOM，非作者自评；桌面 1440×900 与 390×844 手机逐相位采样）：
+  - Step 5：每个相位的 `demo-model` 文本数均为 **1**；桌面位置从左栏 `x=540,y=316` 移到正文 `x=960,y=327`（phase 1），文字值在同一卡内由 `“Good morning.”`（`x=521,y=454`）变为 `[ … “Good morning.” … ]`（`x=905,y=410`，phase 2）。
+  - Step 6：每个相位的 `sk-demo…1234` 文本数均为 **1**；桌面 `x=540,y=391`→`x=1018,y=349`，手机 `x=129,y=382`→`x=193,y=611`，phase 3 同一节点移动，没有第二份。
+  - Step 2：`only the address changes below`（`x=757,y=268`）在 phase 3 被同一顶卡内的 `chosen address → api.example.com`（`x=746,y=268`）替换；面板 B 边框变 accent 并标 `CHOSEN`。
+  - 三处 5／4／5 个相位在桌面与手机的可见 SVG 文字左右出界、两两重叠均为 **0**。
+- **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=5 node scripts/transcript.mjs http://localhost:4322/learning-sglang` 为 8 steps，无 caption／clipped／overlap／footnote／dot；`BOOK=voxt ONLY=5 npm run readability` 8 步 0 problems；`BOOK=voxt node scripts/deep-check.mjs 5` 为 8 sections ok；`BASE=http://localhost:4322/learning-sglang BOOK=voxt ONLY=5 node scripts/zh-check.mjs` all clear；英中 `BOOK=voxt ONLY=5 mobile` 360／390／430 px `no layout breaks`；改动的 Step 2／5／6 英中各跑 `STEP=M` 手机字号门并通过；`git diff --check` 干净。transcript 连跑两次同 SHA-256 `7b514c49ed72a5609cbbe8a7bd49a6798b6274247d6ed5c9151d1f170bc9b11a`，**1,084 词**。
+- **证据边界**：当前模型无图像输入，未声称视觉通过；以上为 DOM、相位、几何与硬门结果。截图在 `/tmp/ls-d-lmc/{s2,s5,s6}.png` 与 `/tmp/ls-d-lmc-phone/{s2,s5,s6}.png`，供协调复审抽取。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。
+- **环境与清理**：本目录 `node_modules` 原为指向协调 checkout 的符号链接，只在本目录删除后本地 `npm install`，package／lockfile 无 diff，未进入或修改 `~/code/learning-sglang`。本轮 4322 dev server 收尾关闭，headless Chrome 由 `browser.mjs` 自起自关，未留残留。
+- **遗留／下一步**：Voxt-05 是否关闭归协调固定复审；不改已关闭的 Voxt-17／18／19／21／22。按 direction 下一步是 **Voxt-06**，再 07→08→13 Ch.19–20，再做 P1 Voxt-15；Voxt-20 的 readiness／SSE／relax 已在本章较早提交落舞台，保留待审。

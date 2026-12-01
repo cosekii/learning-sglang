@@ -58,12 +58,12 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 
 ### On the stage
 
-- The picture builds in order: the top card, then both address panels with their hosts, then each panel's destination result, then the selection of address B, and finally the `2 · 1` count.
+- The picture builds in order: the top card, then both address panels with their hosts, then each panel's destination result, then the same top card turns blue, writes its chosen address `api.example.com` and points at panel B, and finally the `2 · 1` count.
 - The top card repeats Step 1's text, model name and key. Only the address changes in the two panels.
 - A host is the computer named in an address. The panels show only host portions so this step can focus on the destination.
 - Address A shows `127.0.0.1`, a loopback address: it refers to this same machine. The public Ollama preset is `http://localhost:11434/v1`, also a local address. This constructed panel uses `127.0.0.1` and omits the scheme, port and path.
 - Address B shows `api.example.com`, a constructed host on another computer. Both services are assumed reachable.
-- The arrows are alternatives. One setup selects one address, so the request has one destination; Voxt does not send both copies.
+- The two panels are alternatives. One setup selects one address, so the request has one destination; Voxt does not send both copies.
 - Both examples carry a key to keep the comparison unchanged. A key-optional local service can instead send no key.
 
 ### The numbers on the stage
@@ -208,8 +208,8 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 
 ### On the stage
 
-- The picture builds in order: the two source cards and an empty body, then the model name enters as the `model` field, then the text enters as the `messages` field, and the no-key line appears last.
-- The neutral model card and blue text card repeat Step 1's values. Their arrows point to the fields that receive them.
+- The picture builds in order: the two source cards and an empty body, then the same model card moves into the body and becomes the `model` field, then the same text card moves in and becomes the `messages` field, and the no-key line appears last.
+- The neutral model card and blue text card repeat Step 1's values. Each card keeps its identity as it moves; a dashed outline marks the place it left.
 - The body is the request's main content. `model` contains `demo-model`; `messages` contains “Good morning.” within an abbreviated message list.
 - The orange line excludes the API key from this body. The next step shows its separate location.
 - The brackets and ellipses mark a constructed, abbreviated body, not complete JSON. Generation and other request settings are omitted.
@@ -246,8 +246,8 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 
 ### On the stage
 
-- The picture builds in order: the Keychain item and a request whose body is already finished, then the `Authorization` label, the word `Bearer`, and finally the key flying from the Keychain into the header. The body never holds a key in any phase.
-- The left card repeats Step 3's constructed Keychain item, `llm.demo`. Voxt reads the complete key from this item when it opens the language-model connection.
+- The picture builds in order: the Keychain item and a request whose body is already finished, then the `Authorization` label, the word `Bearer`, and finally the same key leaves the Keychain card and lands after `Bearer` in the header while a dashed slot shows the item still keeps it. The body never holds a key in any phase.
+- The left card repeats Step 3's constructed Keychain item, `llm.demo`. Voxt reads the complete key from this item when it opens the language-model connection, so the item keeps its copy.
 - `Authorization` is the header's name. `Bearer` identifies the authentication scheme. One space separates `Bearer` from the key.
 - The teaching display masks the key. The real header value contains the complete key, not the ellipsis or a shortened key.
 - The same request also has the body from Step 5. Its model and messages remain separate from this header. Both parts go to the one selected address from Step 2.
