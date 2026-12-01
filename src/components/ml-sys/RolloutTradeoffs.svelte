@@ -20,10 +20,10 @@
     subtitleZh: 'prefix maximum = 开头相同的请求去同一个 worker',
     mobileSubtitle: 'same beginning → same worker',
     mobileSubtitleZh: '相同开头 → 同一 worker',
-    foot: 'Constructed request lengths and token counts, not hardware timings.',
-    footZh: '请求长度和 token 数都是构造值，不是硬件耗时。',
-    mobileFoot: 'Constructed values, not hardware timings.',
-    mobileFootZh: '构造数值，不是硬件耗时。',
+    foot: 'Constructed · sequential per worker · decode-only finish · Prefill separate · no wall-clock time.',
+    footZh: '构造例 · worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
+    mobileFoot: 'Serial workers · decode finish · Prefill apart · no wall-clock.',
+    mobileFootZh: 'worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
   }, {
     caption: 'Three choices act on different costs. Follow each one on the same request path.',
     captionZh: '三种选择改变不同成本。沿同一条请求路径逐个看。',
@@ -40,8 +40,8 @@
     mobileFoot: 'Alternatives, not a required sequence.',
     mobileFootZh: '三种选择，不必全部采用。',
   }, {
-    caption: `Balanced decode makes both workers ${N.ROUTE_BALANCED_DECODE[0]}, but prefill rises from ${N.ROUTE_PREFIX_MAX_PREFILL} to ${N.ROUTE_BALANCED_PREFILL} units. Routing changes which cost moves.`,
-    captionZh: `均衡 decode 后，两边都是 ${N.ROUTE_BALANCED_DECODE[0]}。prefill 却从 ${N.ROUTE_PREFIX_MAX_PREFILL} 增到 ${N.ROUTE_BALANCED_PREFILL}。`,
+    caption: `Balanced decode is ${N.ROUTE_BALANCED_DECODE.join(' / ')}; prefill rises ${N.ROUTE_PREFIX_MAX_PREFILL} → ${N.ROUTE_BALANCED_PREFILL}.`,
+    captionZh: `均衡 decode 后是 ${N.ROUTE_BALANCED_DECODE.join(' / ')}，prefill 从 ${N.ROUTE_PREFIX_MAX_PREFILL} 增到 ${N.ROUTE_BALANCED_PREFILL}。`,
     title: 'Follow-ups · 1 of 3: balance the decode',
     titleZh: '后续选择 · 1/3：均衡 decode',
     mobileTitle: '1 of 3 · balanced routing',
@@ -50,10 +50,10 @@
     subtitleZh: 'balanced routing = 把长和短回答分给不同 worker',
     mobileSubtitle: 'spread long + short answers',
     mobileSubtitleZh: '长短回答分开分配',
-    foot: 'Constructed comparison; prefill and decode use separate shared scales.',
-    footZh: '构造对照；prefill 和 decode 各自使用同一刻度。',
-    mobileFoot: 'Constructed; shared scale per metric.',
-    mobileFootZh: '构造例；每项各自同尺。',
+    foot: 'Constructed · sequential per worker · decode-only finish · Prefill separate · no wall-clock time.',
+    footZh: '构造例 · worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
+    mobileFoot: 'Serial workers · decode finish · Prefill apart · no wall-clock.',
+    mobileFootZh: 'worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
   }, {
     caption: `Four microbatches update weights only after all four finish. The full ${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')}-request rollout still comes first.`,
     captionZh: `四个小批次都算完，才更新一次权重。完整 ${N.GRAD_TOTAL_REQUESTS} 请求 rollout 仍排在最前。`,
@@ -125,7 +125,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720, 860, 800, 760][step] : [560, 480, 600, 580, 560][step]);
+  const H = $derived(phone ? [790, 720, 860, 800, 760][step] : [520, 480, 540, 580, 560][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -164,16 +164,16 @@
           </g>
         {/each}
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <rect x="40" y="398" width="640" height="82" rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x="360" y="428" text-anchor="middle" class="result">finish = max({N.ROUTE_PREFIX_MAX_DECODE[0]}, {N.ROUTE_PREFIX_MAX_DECODE[1]}) = {N.ROUTE_PREFIX_MAX_MAKESPAN}</text>
-          <text x="360" y="458" text-anchor="middle" class="result">worker 1 idle = {N.ROUTE_PREFIX_MAX_MAKESPAN} − {N.ROUTE_PREFIX_MAX_DECODE[1]} = {N.ROUTE_PREFIX_MAX_IDLE}</text>
+          <rect x="40" y="378" width="640" height="82" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x="360" y="408" text-anchor="middle" class="result">finish = max({N.ROUTE_PREFIX_MAX_DECODE[0]}, {N.ROUTE_PREFIX_MAX_DECODE[1]}) = {N.ROUTE_PREFIX_MAX_MAKESPAN}</text>
+          <text x="360" y="438" text-anchor="middle" class="result">worker 1 idle = {N.ROUTE_PREFIX_MAX_MAKESPAN} − {N.ROUTE_PREFIX_MAX_DECODE[1]} = {N.ROUTE_PREFIX_MAX_IDLE}</text>
         </g>
-        <rect x="130" y="505" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="150" y="516" class="tiny">decode</text>
-        <rect x="260" y="505" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="280" y="516" class="tiny">prefill</text>
-        <line x1="405" y1="511" x2="430" y2="511" stroke="var(--line)" stroke-dasharray="4 3" />
-        <text x="440" y="516" class="tiny">idle</text>
+        <rect x="130" y="480" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="150" y="491" class="tiny">decode</text>
+        <rect x="260" y="480" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="280" y="491" class="tiny">prefill</text>
+        <line x1="405" y1="486" x2="430" y2="486" stroke="var(--line)" stroke-dasharray="4 3" />
+        <text x="440" y="491" class="tiny">idle</text>
       {:else if step === 0}
         <g opacity={phase === 0 ? 1 : 0} class="reveal">
           <text x="25" y="78" class="tiny strong">A1–A4 · {t('same beginning', '相同开头')}</text>
@@ -264,7 +264,7 @@
           { title: 'BALANCED ROUTING', titleZh: '均衡路由', assignments: ['w0: A1 A2 B1 B2', 'w1: A3 A4 B3 B4'], decode: N.ROUTE_BALANCED_DECODE, prefillEach: N.ROUTE_BALANCED_PREFILL_PER_WORKER, prefill: N.ROUTE_BALANCED_PREFILL },
         ] as panel, i}
           <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-route-panel={i}>
-            <rect x={40 + i * 340} y="160" width="300" height="280" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <rect x={40 + i * 340} y="160" width="300" height="240" rx="12" fill="var(--bg)" stroke="var(--line)" />
             <text x={190 + i * 340} y="190" text-anchor="middle" class="small strong">{t(panel.title, panel.titleZh)}</text>
             <text x={60 + i * 340} y="220" class="tiny">{panel.assignments[0]}</text>
             <text x={60 + i * 340} y="243" class="tiny">{panel.assignments[1]}</text>
@@ -277,13 +277,13 @@
           </g>
         {/each}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x="40" y="465" width="640" height="62" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x="360" y="503" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED}) · finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
+          <rect x="40" y="425" width="640" height="62" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="360" y="463" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED}) · finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
         </g>
-        <rect x="230" y="552" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="250" y="563" class="tiny">decode · 0–32</text>
-        <rect x="390" y="552" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="410" y="563" class="tiny">prefill · 0–40</text>
+        <rect x="230" y="497" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="250" y="508" class="tiny">decode · 0–32</text>
+        <rect x="390" y="497" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="410" y="508" class="tiny">prefill · 0–40</text>
       {:else if step === 2}
         <g>
           <rect x="20" y="76" width="260" height="64" rx="11" fill="var(--bg)" stroke="var(--line)" />

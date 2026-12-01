@@ -1,0 +1,823 @@
+{
+  "base": "http://localhost:4324/learning-sglang",
+  "summary": {
+    "states": 0,
+    "entries": 0,
+    "deepStates": 16,
+    "minFont": 0,
+    "overlaps": 0,
+    "overflow": 0,
+    "failures": []
+  },
+  "states": [],
+  "deepStates": [
+    {
+      "name": "s1-en-1440-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "Step 1 · Shared prefixes can cluster long decodes",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -228.65625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -339.78125
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -443.21875
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -435.9375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -88.25
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -442.4375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -438.6875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "cff0252c9a1374813ff9fc1c1ad2908d"
+    },
+    {
+      "name": "s1-en-360-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "Step 1 · Shared prefixes can cluster long decodes",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "text": "Source: Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76, pinned at d1f309b46f81a23e8b6ca0718c05bc897fafacf7. Chapter 17 Step 1 def",
+          "scroll": 12,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -100.0625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -211.1875
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -314.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -307.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -45.265625
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -313.84375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -310.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "becd319d14197fc4e8d67acd8ca1ea44"
+    },
+    {
+      "name": "s1-en-390-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "Step 1 · Shared prefixes can cluster long decodes",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -130.0625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -241.1875
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -344.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -337.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -55.296875
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -343.84375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -340.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "064a67066c1446dd2300ce44d55a2c66"
+    },
+    {
+      "name": "s1-en-430-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "Step 1 · Shared prefixes can cluster long decodes",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -170.0625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -281.1875
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -384.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -377.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -68.65625
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -383.84375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -380.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "d15c937d7ff6f9f631a49cb6dfcf9bd1"
+    },
+    {
+      "name": "s1-zh-1440-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "第 1 步 · 相同 prefix 可能聚起长 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -228.65625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -339.78125
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -443.21875
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -435.9375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -95.5625
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -442.4375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -438.6875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "6f7c7e11daa031c74a17f7de1bea1926"
+    },
+    {
+      "name": "s1-zh-360-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "第 1 步 · 相同 prefix 可能聚起长 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "text": "来源：固定于 d1f309b46f81a23e8b6ca0718c05bc897fafacf7 的 Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76。固定 worker 清单和图示 decode 单位回指第 17 ",
+          "scroll": 7,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -100.0625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -211.1875
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -314.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -307.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -56.25
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -313.84375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -310.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "f9c473bb0c0a1b4d24c7e0442ab83db5"
+    },
+    {
+      "name": "s1-zh-390-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "第 1 步 · 相同 prefix 可能聚起长 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -130.0625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -241.1875
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -344.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -337.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -65.4375
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -343.84375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -340.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "92e87fcd5edc7ed731bcd32d6f154c83"
+    },
+    {
+      "name": "s1-zh-430-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "01 / 05",
+      "heading": "第 1 步 · 相同 prefix 可能聚起长 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "maxw​Dw​",
+          "scroll": 2,
+          "right": -170.0625
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑r∈w​ur​",
+          "scroll": 2,
+          "right": -281.1875
+        },
+        {
+          "tag": "SPAN",
+          "text": "dr​",
+          "scroll": 2,
+          "right": -384.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -377.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -77.65625
+        },
+        {
+          "tag": "SPAN",
+          "text": "ur​",
+          "scroll": 2,
+          "right": -383.84375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -380.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "f8f924d18bd5058568bf4738174b608a"
+    },
+    {
+      "name": "s3-en-1440-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "Step 3 · Balance decode at a prefill cost",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -417.046875
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -435.9375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -438.6875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "2fc5f8819614b8b690b738598d220937"
+    },
+    {
+      "name": "s3-en-360-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "Step 3 · Balance decode at a prefill cost",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "text": "Source: Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76, pinned at d1f309b46f81a23e8b6ca0718c05bc897fafacf7.",
+          "scroll": 12,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -288.453125
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -307.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -310.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "5f58f0c3aae97d1fa85a1472d61a860f"
+    },
+    {
+      "name": "s3-en-390-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "Step 3 · Balance decode at a prefill cost",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -318.453125
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -337.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -340.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "3c8eb88307a899b84e0b48aa3cf2e040"
+    },
+    {
+      "name": "s3-en-430-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "Step 3 · Balance decode at a prefill cost",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -358.453125
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -377.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -380.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "8d640e2fc6883c52618df6b8e0266cf8"
+    },
+    {
+      "name": "s3-zh-1440-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "第 3 步 · 用更多 prefill 换均衡 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -417.046875
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -435.9375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -438.6875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "7f0e55b3272af9aa69f68c62b7752bca"
+    },
+    {
+      "name": "s3-zh-360-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "第 3 步 · 用更多 prefill 换均衡 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "text": "来源：固定于 d1f309b46f81a23e8b6ca0718c05bc897fafacf7 的 Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76。",
+          "scroll": 7,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -288.453125
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -307.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -310.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "01adaa25820eef404f25b2d4c236bdcb"
+    },
+    {
+      "name": "s3-zh-390-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "第 3 步 · 用更多 prefill 换均衡 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -318.453125
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -337.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -340.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "26a7915d0cf327a93dc2d7cfc40e2231"
+    },
+    {
+      "name": "s3-zh-430-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "03 / 05",
+      "heading": "第 3 步 · 用更多 prefill 换均衡 decode",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "dA​,dB​",
+          "scroll": 2,
+          "right": -358.453125
+        },
+        {
+          "tag": "SPAN",
+          "text": "Dw​",
+          "scroll": 2,
+          "right": -377.34375
+        },
+        {
+          "tag": "SPAN",
+          "text": "Pw​",
+          "scroll": 2,
+          "right": -380.09375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "3bdefe77abbadcf86c3fd57f044207f0"
+    }
+  ]
+}

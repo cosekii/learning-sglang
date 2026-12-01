@@ -10,6 +10,7 @@
 - 蓝柱计算 decode：worker 0 是 $4\times8=32$，worker 1 是 $4\times2=8$。
 - 橙柱按本章的复用规则计算 prefill：每个 worker 先算一段共享的 6-token 开头，再算四个请求各自的 2 个独立 prompt token。
 - 较慢的 worker 完成后，这一轮才结束。worker 1 随后空等 $32-8=24$ 个单位。
+- 一条脚注直接写出构造规则：每个 worker 内顺序处理请求，完成点只算 decode 单位，prefill 另用刻度，不表示墙钟时间。
 
 ### 公式与符号
 
@@ -79,6 +80,7 @@ $$F=\max(32,8)=32,\qquad I_1=32-8=24$$
 - 均衡卡把 A1、A2、B1、B2 分给 worker 0，把 A3、A4、B3、B4 分给 worker 1，两边 decode 都是 20。
 - 均衡分配后，每个 worker 都要处理两段 prefix，prefill 是 $(6+2\times2)+(6+2\times2)=20$，两边合计 40。
 - 蓝色 decode 柱共用 0–32 刻度，橙色 prefill 柱另用共用的 0–40 刻度。变化量是 prefill 多 12，完成点少 12。
+- 一条脚注保留同一构造规则：每个 worker 内顺序处理，完成点只算 decode，prefill 另尺且不表示墙钟时间。
 
 ### 公式与符号
 
