@@ -1,3 +1,17 @@
+## 2026-12-01 05:40 PST · lane k1 · Omni-89 Chapter 1 Step 4 启动就绪链
+
+- **范围与提交**：开始 HEAD 与 `origin/tutorials` 均为 `0ec53e9d`，工作树干净；已推 Omni-82／88 不返工，按 direction 接 **Omni-89**。只改 Chapter 1 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。教程提交 **`a1c54f8c`** 已在 rebase 到 `4d8cb5c7` 后推送 `origin/tutorials`，最终工作树干净。
+- **来源与修复**：pinned `mp_runner.py:792-828@34961b7d` 的顺序是 wave `spawn → wait_wave_ready → register_stage → started = true`；`:809-813,879-916` 在启动等待期间和 wave 后检查进程死亡。设备分组与请求路线之间新增 Step 4：同一六进程 wave 的成功启动逐相走完四步，另一次启动让 `thinker` 进程在等待时退出，随后 `start()` 报错、注册不走、`started = false`、请求路线阻止。Step 5 只在成功启动的 `started = true` 后画 11 次交接；Step 6 保留三关及各自时机，标题改为「每行生效之前」，不再声称三关都发生在任何进程启动之前。
+- **冷读返工**：explore 首轮 **NO-GO**，指出进行中与完成共用蓝色、Step 6 仍写旧 Steps 2–4、手机缺 ready 定义、三关总时机与 Step 4 矛盾。现已把进行中改为独立橙色并加入图例，范围改为 Steps 2–5，手机分两行定义 wave／ready，三关改为每行生效前。终审 **scoped GO**，无剩余 must-fix。
+- **机制与呈现矩阵**：`.bot/out/omni89-after/report.json` 为 **28 入口、63 舞台状态＋16 deep 状态、`failures=[]`**，覆盖 Steps 4／5、English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和目标步全部相位；另覆盖双语 1440／360／390／430 px drawer。逐相断言成功与失败顺序、每种状态的 fill 与图例、request route open／closed／blocked、手机 ready 定义、SVG accessible name、文字重叠、SVG／页面／deep 横溢、焦点进入、Tab 圈定、Escape 关闭和焦点返回。最低可见字号 **11.760296 CSS px**。可复跑 `node .bot/out/omni89-startup-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过，rebase 后再次通过；Chapter 1 transcript 连续生成均为 **6 步、0 flags、1,047 词**，SHA-256 `0aec0330dcc3d8bcc34a959c7d8734b2cc35e085d647c5fa09e49ed198010ed8`；readability **6 步、0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 4／5／6 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 4 复述为「runner 等六个进程都准备好才接请求；thinker 中途退出，请求就进不来。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读内容洞与最终 DOM 显示洞 **0**。Steps 5／6 只作接缝回归，不扩成整章 GO；Omni-89 是否关闭由协调固定复审决定。
+- **证据边界**：代表图 `.bot/out/omni89-after/s4-en-desktop-direct-p6.png`、`.bot/out/omni89-after/s4-zh-390-direct-p6.png` 与 `.bot/out/omni89-shot-s4-en/s4.png` 等已生成；当前模型不支持 PNG 输入，未目检或声称视觉通过。结论来自 pinned 公开源码、真实 DOM、逐相状态与颜色、几何、机械门和独立文本冷读。未跑真实 SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **环境与清理**：默认 Vite cache 的旧文件触发 `EPERM`，改用本目录已有的 `.bot/out/astro-k2.mjs` 与 `.bot/out/vite-cache`，未进入或修改协调 checkout。自起 **4528** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4528 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4528/learning-sglang/omni/ch/01-config-to-runtime/?step=4`。
+- **剩余**：下一单元按 direction 为 **Omni-87**，随后 84→86→85→83；P2 Omni-90 不提前处理。
+
+---
+
 ## 2026-12-01 05:00 PST · lane k2 · ML-81 Chapter 8 Step 2→3 训练记录接缝
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `830cd6c2`，工作树干净。按 direction 的 owner order，已推待审项不返工，取尚无未审修复的最老开放项 **ML-81**。只改 ML 8 Steps 2–3 的 caption、Step 3 双语 deep、Step 2 双语 deep 的源码路径断行、生成 transcript 和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
