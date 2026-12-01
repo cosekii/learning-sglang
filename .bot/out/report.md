@@ -20,6 +20,20 @@
 
 ---
 
+## 2026-11-30 17:37 PST · lane k2 · ML-64 · ML 13 Step 8 原始 padding 前提
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `28c776fa`，工作树干净。按 direction 处理 **ML-64**，只改 ML 13 Step 8 的舞台、双语 deep、生成 transcript、定向审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。旧工作树不在本目录，本轮未进入或修改它。
+- **事实与修复**：pinned `verl-project/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `agent_loop.py:354-365` 先用 `tokenizer.pad` 填充原始 response mask，再乘响应 attention mask。双语 deep 已写明本例 pad ID 为 0，以及非零 pad ID 只改变原始中间行、最终 padding mask 仍为 0；本轮在舞台上补 `raw padding value = 0 in this constructed example`／「本构造例的原始 padding 值 = 0」，让原始 0 不再读成通用事实。双语 `On the stage` 同步这条可见前提。
+- **目标步呈现修复**：首次 deep 审计在英中 360 px 都测到 `.deep-body` 横溢 **11 px**，来源是 `actor_rollout_ref.rollout.response_length`。双语该行改用现有 `<code>/<wbr>` 断行写法后，四宽度 deep 与页面横溢均为 **0**；文字内容未变。
+- **独立冷读**：`general` reviewer 给出 **ML-64 scoped GO**，确认中英一致、raw-zero 前提只限定构造例、最终 mask 推导正确，且 `<wbr>` 没有内容回归。R1–R6 **12/12**、原十二项 **24/24**、冷读洞 **0**；这不是协调 verdict。
+- **作者复评**：Step 8 的 R1–R5 **10/10**、机制 R6 **2/2（A）**、易读 **12/12**、原十二项 **23→24/24**、未决洞 **1→0**。R1：「短响应右侧补空格对齐；本例原始空格填 0，两种 mask 都让模型忽略这些空格。」按既有协调基线，全章原十二项作者候选为 **191→192/192**；整章 GO 与 ML-64 是否关闭仍由协调固定复审决定。
+- **机制与呈现证据**：`.bot/out/ml64-padding-audit/report.json` 记录 **12 个舞台状态＋8 个 deep 状态、6 条入口机制转变、`failures=[]`**。覆盖英桌面、中文桌面、中文 390 px，以及 direct／前步入口的首相与末相；S2 的 padding、response mask、attention mask 依次出现，总单元格 **19→48**、橙色空格 **0→15**，两种入口末相一致。最低可见字号 **10.760 CSS px**，文字重叠、SVG 出界、页面和 deep 横溢均为 **0**。8 个 deep 状态均通过展开、焦点进入、6 次 Tab 圈定、Escape 关闭和焦点返回。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；该配置只把 Vite cache 放到本目录，避免写入现有 `node_modules` symlink 的目标。ML 13 transcript 连续两次生成均为 **8 步、0 flags**，**1,855 词**，SHA-256 `f06f0a4a8d5b2f9a56477d3b6256bdbe2deb124a585760bd8f13b776fae7c34e`。全章 readability **8/8 步 0 机械问题**；deep-check、zh-check、英中 360／390／430 px mobile、中文 Step 8 字号门和 `git diff --check` 全过。
+- **证据边界**：代表图 `.bot/out/ml64-shots/s8-en.png` 与 `.bot/out/ml64-shots/s8-zh.png`。当前模型和独立 reviewer 都不能读取 PNG，未声称看过图或视觉通过；结论来自固定源码、真实浏览器 DOM、相位、几何、焦点操作和独立文本冷读。未跑全站回归、真实 verl、模型、GPU 或主人最终视觉验收。
+- **清理与查看**：自起 **4462** dev server（pid 93492）已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4462/learning-sglang/ml-sys/ch/13-multi-turn-agent-rl/?step=8`；查看前在本目录运行 `npx astro dev --background --port 4462 --config .bot/out/astro-z02.mjs`。其余已推待审工作与开放 finding 保持原状。
+
+---
+
 ## 2026-11-30 17:15 PST · lane d · Voxt-20 复审两处收尾（ARIA 与 Step 8 单独情形）
 
 - **范围**：起于已推 `9ecd75de`，只修 reviewer 指出的两处：Step 7 ARIA 仍写「三个字段」，Step 8 末相把完整与失败放在同一条未标注的事件流里。仍只动 Voxt 第 5 章组件、双语 deep 与生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。

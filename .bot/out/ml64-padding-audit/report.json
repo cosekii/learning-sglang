@@ -1,0 +1,2865 @@
+{
+  "failures": [],
+  "stageStateCount": 12,
+  "deepStateCount": 8,
+  "mechanismTransitions": 6,
+  "minFont": 10.760416666666666,
+  "stageStates": [
+    {
+      "name": "s8-en-1440-direct-p0",
+      "expectedPhase": 0,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 0,
+      "finalPhase": 3,
+      "text": "loops · red = currentPad responses into one training batchconfigured response_length = 12 · padding aligns empty cellsTWO SAMPLESS1: 12 · S2: 7 + 5S1S2AAAAOOOright-pad S2 to configured 12RESPONSE MASKS2: 1×4, 0×8skip O and paddingRESPONSE ATTENTION MASKS2: 1×7, 0×5real responses onlyS2 response: 7 real + 5 pad = 12 cellsS2 response_mask: 1×4 → 0×3 → 0×5S2 attention_mask: 1×7 → 0×5raw padding value = 0 in this constructed exampleresponse_mask = raw mask × response attention maskThis chapter does not time making A, getting O, or training this batch.Blue = real data · orange = padding · red = currentConstructed config, not the longest response in this batch. Padding is not real.",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 565.51171875,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 578.8587646484375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 592.2056884765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 605.552734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 618.8997802734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 632.2467041015625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.59375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 658.9407958984375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 672.2877197265625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 685.634765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 698.9818115234375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 712.3287353515625,
+          "top": 302.70703125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 578.0546875,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 597.3515625,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 616.6484375,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 635.9453125,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 655.2421875,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 674.5390625,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 693.8359375,
+          "top": 327.79296875
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-en-1440-direct-p3",
+      "expectedPhase": 3,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 3,
+      "finalPhase": 3,
+      "text": "loops · red = currentPad responses into one training batchconfigured response_length = 12 · padding aligns empty cellsTWO SAMPLESS1: 12 · S2: 7 + 5S1S2AAAAOOOright-pad S2 to configured 12RESPONSE MASKS2: 1×4, 0×8111100000000skip O and paddingRESPONSE ATTENTION MASKS2: 1×7, 0×5111111100000real responses onlyS2 response: 7 real + 5 pad = 12 cellsS2 response_mask: 1×4 → 0×3 → 0×5S2 attention_mask: 1×7 → 0×5raw padding value = 0 in this constructed exampleresponse_mask = raw mask × response attention maskThis chapter does not time making A, getting O, or training this batch.Blue = real data · orange = padding · red = currentConstructed config, not the longest response in this batch. Padding is not real.",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 565.51171875,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 578.8587646484375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 592.2056884765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 605.552734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 618.8997802734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 632.2467041015625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.59375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 658.9407958984375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 672.2877197265625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 685.634765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 698.9818115234375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 712.3287353515625,
+          "top": 302.70703125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 565.51171875,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 578.8587646484375,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 592.2056884765625,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 605.552734375,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 618.8997802734375,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 632.2467041015625,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 645.59375,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 658.9407958984375,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 672.2877197265625,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 685.634765625,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 698.9818115234375,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 712.3287353515625,
+          "top": 327.79296875
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 767.1640625,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 781.7974853515625,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 796.4310302734375,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 811.064453125,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 825.6978759765625,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 840.3313598632812,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 854.96484375,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 869.5983276367188,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 884.2317504882812,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 898.865234375,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 913.4987182617188,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 928.1321411132812,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 984.25390625,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 998.8873901367188,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1013.5208129882812,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1028.154296875,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1042.787841796875,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1057.421142578125,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1072.0546875,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1086.688232421875,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1101.321533203125,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1115.955078125,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1130.588623046875,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1145.221923828125,
+          "top": 311.390625
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-en-1440-previous-p0",
+      "expectedPhase": 0,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 0,
+      "finalPhase": 3,
+      "text": "loops · red = currentPad responses into one training batchconfigured response_length = 12 · padding aligns empty cellsTWO SAMPLESS1: 12 · S2: 7 + 5S1S2AAAAOOOright-pad S2 to configured 12RESPONSE MASKS2: 1×4, 0×8skip O and paddingRESPONSE ATTENTION MASKS2: 1×7, 0×5real responses onlyS2 response: 7 real + 5 pad = 12 cellsS2 response_mask: 1×4 → 0×3 → 0×5S2 attention_mask: 1×7 → 0×5raw padding value = 0 in this constructed exampleresponse_mask = raw mask × response attention maskThis chapter does not time making A, getting O, or training this batch.Blue = real data · orange = padding · red = currentConstructed config, not the longest response in this batch. Padding is not real.",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 565.51171875,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 578.8587646484375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 592.2056884765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 605.552734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 618.8997802734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 632.2467041015625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.59375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 658.9407958984375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 672.2877197265625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 685.634765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 698.9818115234375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 712.3287353515625,
+          "top": 302.70703125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 578.0546875,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 597.3515625,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 616.6484375,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 635.9453125,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 655.2421875,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 674.5390625,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 693.8359375,
+          "top": 327.79296875
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-en-1440-previous-p3",
+      "expectedPhase": 3,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 3,
+      "finalPhase": 3,
+      "text": "loops · red = currentPad responses into one training batchconfigured response_length = 12 · padding aligns empty cellsTWO SAMPLESS1: 12 · S2: 7 + 5S1S2AAAAOOOright-pad S2 to configured 12RESPONSE MASKS2: 1×4, 0×8111100000000skip O and paddingRESPONSE ATTENTION MASKS2: 1×7, 0×5111111100000real responses onlyS2 response: 7 real + 5 pad = 12 cellsS2 response_mask: 1×4 → 0×3 → 0×5S2 attention_mask: 1×7 → 0×5raw padding value = 0 in this constructed exampleresponse_mask = raw mask × response attention maskThis chapter does not time making A, getting O, or training this batch.Blue = real data · orange = padding · red = currentConstructed config, not the longest response in this batch. Padding is not real.",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 565.51171875,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 578.8587646484375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 592.2056884765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 605.552734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 618.8997802734375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 632.2467041015625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.59375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 658.9407958984375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 672.2877197265625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 685.634765625,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 698.9818115234375,
+          "top": 302.70703125
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 712.3287353515625,
+          "top": 302.70703125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 565.51171875,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 578.8587646484375,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 592.2056884765625,
+          "top": 327.79296875
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 605.552734375,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 618.8997802734375,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 632.2467041015625,
+          "top": 327.79296875
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 645.59375,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 658.9407958984375,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 672.2877197265625,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 685.634765625,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 698.9818115234375,
+          "top": 327.79296875
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 712.3287353515625,
+          "top": 327.79296875
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 767.1640625,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 781.7974853515625,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 796.4310302734375,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 811.064453125,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 825.6978759765625,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 840.3313598632812,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 854.96484375,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 869.5983276367188,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 884.2317504882812,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 898.865234375,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 913.4987182617188,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 928.1321411132812,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 984.25390625,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 998.8873901367188,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1013.5208129882812,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1028.154296875,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1042.787841796875,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1057.421142578125,
+          "top": 311.390625
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1072.0546875,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1086.688232421875,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1101.321533203125,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1115.955078125,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1130.588623046875,
+          "top": 311.390625
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1145.221923828125,
+          "top": 311.390625
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-1440-direct-p0",
+      "expectedPhase": 0,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 0,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12 · padding 用来对齐空格两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5只保留真实响应S2 响应：7 真实 + 5 padding = 12 格S2 response_mask：1×4 → 0×3 → 0×5S2 attention_mask：1×7 → 0×5本构造例的原始 padding 值 = 0response_mask = 原始 mask × 响应 attention mask本章不测量生成 A、得到 O 和训练这个 batch 的等待。蓝 = 真实数据 · 橙 = padding · 红 = 当前构造的配置长度，不是本 batch 的最长响应。padding 不是真 token。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 545.0138549804688,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 559.3092041015625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 573.6045532226562,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 587.89990234375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 602.1952514648438,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 616.4906005859375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 630.7859497070312,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.081298828125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 659.3766479492188,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 673.6719970703125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 687.96728515625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 702.2626953125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 558.4480590820312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 579.1160278320312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 599.7839965820312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 620.4519653320312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 641.1199340820312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 661.7879028320312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 682.4558715820312,
+          "top": 302.35919189453125
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-1440-direct-p3",
+      "expectedPhase": 3,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 3,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12 · padding 用来对齐空格两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8111100000000跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5111111100000只保留真实响应S2 响应：7 真实 + 5 padding = 12 格S2 response_mask：1×4 → 0×3 → 0×5S2 attention_mask：1×7 → 0×5本构造例的原始 padding 值 = 0response_mask = 原始 mask × 响应 attention mask本章不测量生成 A、得到 O 和训练这个 batch 的等待。蓝 = 真实数据 · 橙 = padding · 红 = 当前构造的配置长度，不是本 batch 的最长响应。padding 不是真 token。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 545.0138549804688,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 559.3092041015625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 573.6045532226562,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 587.89990234375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 602.1952514648438,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 616.4906005859375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 630.7859497070312,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.081298828125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 659.3766479492188,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 673.6719970703125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 687.96728515625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 702.2626953125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 545.0138549804688,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 559.3092041015625,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 573.6045532226562,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 587.89990234375,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 602.1952514648438,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 616.4906005859375,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 630.7859497070312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 645.081298828125,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 659.3766479492188,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 673.6719970703125,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 687.96728515625,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 702.2626953125,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 760.994140625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 776.6673583984375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 792.340576171875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 808.0137939453125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 823.68701171875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 839.3602294921875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 855.0333862304688,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 870.7066040039062,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 886.3798217773438,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 902.0530395507812,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 917.7261962890625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 933.3994750976562,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 993.5087890625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1009.1820068359375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1024.855224609375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1040.5284423828125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1056.20166015625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1071.874755859375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1087.548095703125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1103.22119140625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1118.89453125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1134.567626953125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1150.240966796875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1165.9140625,
+          "top": 284.7914123535156
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-1440-previous-p0",
+      "expectedPhase": 0,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 0,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12 · padding 用来对齐空格两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5只保留真实响应S2 响应：7 真实 + 5 padding = 12 格S2 response_mask：1×4 → 0×3 → 0×5S2 attention_mask：1×7 → 0×5本构造例的原始 padding 值 = 0response_mask = 原始 mask × 响应 attention mask本章不测量生成 A、得到 O 和训练这个 batch 的等待。蓝 = 真实数据 · 橙 = padding · 红 = 当前构造的配置长度，不是本 batch 的最长响应。padding 不是真 token。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 545.0138549804688,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 559.3092041015625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 573.6045532226562,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 587.89990234375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 602.1952514648438,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 616.4906005859375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 630.7859497070312,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.081298828125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 659.3766479492188,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 673.6719970703125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 687.96728515625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 702.2626953125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 558.4480590820312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 579.1160278320312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 599.7839965820312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 620.4519653320312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 641.1199340820312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 661.7879028320312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 682.4558715820312,
+          "top": 302.35919189453125
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-1440-previous-p3",
+      "expectedPhase": 3,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 3,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12 · padding 用来对齐空格两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8111100000000跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5111111100000只保留真实响应S2 响应：7 真实 + 5 padding = 12 格S2 response_mask：1×4 → 0×3 → 0×5S2 attention_mask：1×7 → 0×5本构造例的原始 padding 值 = 0response_mask = 原始 mask × 响应 attention mask本章不测量生成 A、得到 O 和训练这个 batch 的等待。蓝 = 真实数据 · 橙 = padding · 红 = 当前构造的配置长度，不是本 batch 的最长响应。padding 不是真 token。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 545.0138549804688,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 559.3092041015625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 573.6045532226562,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 587.89990234375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 602.1952514648438,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 616.4906005859375,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 630.7859497070312,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 645.081298828125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 659.3766479492188,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 673.6719970703125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 687.96728515625,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 702.2626953125,
+          "top": 275.4908142089844
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 545.0138549804688,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 559.3092041015625,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 573.6045532226562,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 587.89990234375,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 602.1952514648438,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 616.4906005859375,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 630.7859497070312,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 645.081298828125,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 659.3766479492188,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 673.6719970703125,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 687.96728515625,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 702.2626953125,
+          "top": 302.35919189453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 760.994140625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 776.6673583984375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 792.340576171875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 808.0137939453125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 823.68701171875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 839.3602294921875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 855.0333862304688,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 870.7066040039062,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 886.3798217773438,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 902.0530395507812,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 917.7261962890625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 933.3994750976562,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 993.5087890625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1009.1820068359375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1024.855224609375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1040.5284423828125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1056.20166015625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1071.874755859375,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 1087.548095703125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1103.22119140625,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1118.89453125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1134.567626953125,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1150.240966796875,
+          "top": 284.7914123535156
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 1165.9140625,
+          "top": 284.7914123535156
+        }
+      ],
+      "minFont": 14.805555555555555,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-390-direct-p0",
+      "expectedPhase": 0,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 0,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5只保留真实响应S2 响应：7 真实 + 5 padding = 12 格response_mask：1×4 → 0×3 → 0×5attention_mask：1×7 → 0×5本例的原始 padding 值 = 0response_mask = 原始 mask × attention本章不测量 A、O 和训练的等待。蓝 = 真实 · 橙 = padding · 红 = 当前构造的配置长度，不是 batch 最大值。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 78.5728759765625,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 99.74144744873047,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 120.9100112915039,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 142.07858276367188,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 163.2471466064453,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 184.41571044921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 205.58428955078125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 226.7528533935547,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 247.92141723632812,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 269.0899658203125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 290.258544921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 311.4271240234375,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 123.26207733154297,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 146.78271484375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 170.3033447265625,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 193.823974609375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 217.3446044921875,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 240.865234375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 264.3858642578125,
+          "top": 396.5254211425781
+        }
+      ],
+      "minFont": 11.760416666666666,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-390-direct-p3",
+      "expectedPhase": 3,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 3,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8111100000000跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5111111100000只保留真实响应S2 响应：7 真实 + 5 padding = 12 格response_mask：1×4 → 0×3 → 0×5attention_mask：1×7 → 0×5本例的原始 padding 值 = 0response_mask = 原始 mask × attention本章不测量 A、O 和训练的等待。蓝 = 真实 · 橙 = padding · 红 = 当前构造的配置长度，不是 batch 最大值。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 78.5728759765625,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 99.74144744873047,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 120.9100112915039,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 142.07858276367188,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 163.2471466064453,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 184.41571044921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 205.58428955078125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 226.7528533935547,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 247.92141723632812,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 269.0899658203125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 290.258544921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 311.4271240234375,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 78.5728759765625,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 99.74144744873047,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 120.9100112915039,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 142.07858276367188,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 163.2471466064453,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 184.41571044921875,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 205.58428955078125,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 226.7528533935547,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 247.92141723632812,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 269.0899658203125,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 290.258544921875,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 311.4271240234375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 59.75637435913086,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 82.49298095703125,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 105.2295913696289,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 127.96620178222656,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 150.70281982421875,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 173.43942260742188,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 196.176025390625,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 218.91262817382812,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 241.64926147460938,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 264.3858642578125,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 287.1224670410156,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 309.85906982421875,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 59.75637435913086,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 82.49298095703125,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 105.2295913696289,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 127.96620178222656,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 150.70281982421875,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 173.43942260742188,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 196.176025390625,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 218.91262817382812,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 241.64926147460938,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 264.3858642578125,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 287.1224670410156,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 309.85906982421875,
+          "top": 696.4134521484375
+        }
+      ],
+      "minFont": 11.760416666666666,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-390-previous-p0",
+      "expectedPhase": 0,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 0,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5只保留真实响应S2 响应：7 真实 + 5 padding = 12 格response_mask：1×4 → 0×3 → 0×5attention_mask：1×7 → 0×5本例的原始 padding 值 = 0response_mask = 原始 mask × attention本章不测量 A、O 和训练的等待。蓝 = 真实 · 橙 = padding · 红 = 当前构造的配置长度，不是 batch 最大值。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 78.5728759765625,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 99.74144744873047,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 120.9100112915039,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 142.07858276367188,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 163.2471466064453,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 184.41571044921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 205.58428955078125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 226.7528533935547,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 247.92141723632812,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 269.0899658203125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 290.258544921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 311.4271240234375,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 123.26207733154297,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 146.78271484375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 170.3033447265625,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 193.823974609375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 217.3446044921875,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 240.865234375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 264.3858642578125,
+          "top": 396.5254211425781
+        }
+      ],
+      "minFont": 11.760416666666666,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    },
+    {
+      "name": "s8-zh-390-previous-p3",
+      "expectedPhase": 3,
+      "counter": "08/08",
+      "step": 7,
+      "phase": 3,
+      "finalPhase": 3,
+      "text": "循环 · 红 = 当前把响应 padding 成训练 batch配置的 response_length = 12两个样本S1：12 · S2：7 + 5S1S2AAAAOOOS2 右侧补齐到配置的 12 格RESPONSE MASKS2：1×4，0×8111100000000跳过 O 和 padding响应 ATTENTION MASKS2：1×7，0×5111111100000只保留真实响应S2 响应：7 真实 + 5 padding = 12 格response_mask：1×4 → 0×3 → 0×5attention_mask：1×7 → 0×5本例的原始 padding 值 = 0response_mask = 原始 mask × attention本章不测量 A、O 和训练的等待。蓝 = 真实 · 橙 = padding · 红 = 当前构造的配置长度，不是 batch 最大值。",
+      "cells": [
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 78.5728759765625,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 99.74144744873047,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 120.9100112915039,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 142.07858276367188,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 163.2471466064453,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 184.41571044921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 205.58428955078125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 226.7528533935547,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 247.92141723632812,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 269.0899658203125,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 290.258544921875,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "",
+          "tone": "blue",
+          "left": 311.4271240234375,
+          "top": 365.9486083984375
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 78.5728759765625,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 99.74144744873047,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 120.9100112915039,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "A",
+          "tone": "blue",
+          "left": 142.07858276367188,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 163.2471466064453,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 184.41571044921875,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "O",
+          "tone": "blue",
+          "left": 205.58428955078125,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 226.7528533935547,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 247.92141723632812,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 269.0899658203125,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 290.258544921875,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "",
+          "tone": "orange",
+          "left": 311.4271240234375,
+          "top": 396.5254211425781
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 59.75637435913086,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 82.49298095703125,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 105.2295913696289,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 127.96620178222656,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 150.70281982421875,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 173.43942260742188,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "blue",
+          "left": 196.176025390625,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 218.91262817382812,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 241.64926147460938,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 264.3858642578125,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 287.1224670410156,
+          "top": 536.47314453125
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 309.85906982421875,
+          "top": 536.47314453125
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 59.75637435913086,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 82.49298095703125,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 105.2295913696289,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 127.96620178222656,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 150.70281982421875,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 173.43942260742188,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "1",
+          "tone": "blue",
+          "left": 196.176025390625,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 218.91262817382812,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 241.64926147460938,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 264.3858642578125,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 287.1224670410156,
+          "top": 696.4134521484375
+        },
+        {
+          "label": "0",
+          "tone": "orange",
+          "left": 309.85906982421875,
+          "top": 696.4134521484375
+        }
+      ],
+      "minFont": 11.760416666666666,
+      "outside": [],
+      "overlaps": [],
+      "pageOverflow": false
+    }
+  ],
+  "deepStates": [
+    {
+      "name": "s8-en-1440-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -424.8125
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 14.805555555555555,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-en-360-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "P",
+          "className": "",
+          "text": "Sources: verl-project/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a, verl/experimental/agent_loop/agent_loop.py:321-385 and tool_agent_loop.py:124-131.",
+          "scroll": 7,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -296.21875
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 10.760416666666666,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-en-390-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -326.21875
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 11.760416666666666,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-en-430-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -366.21875
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 13.09375,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-1440-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -424.8125
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 14.805555555555555,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-360-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "P",
+          "className": "",
+          "text": "来源：verl-project/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a 的 verl/experimental/agent_loop/agent_loop.py:321-385 和 tool_agent_loop.py:124-131。",
+          "scroll": 3,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -296.21875
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 10.760416666666666,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-390-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -326.21875
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 11.760416666666666,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-430-deep",
+      "expanded": "true",
+      "overflow": 0,
+      "pageOverflow": false,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mraw​",
+          "scroll": 2,
+          "right": -366.21875
+        }
+      ],
+      "rawMath": false,
+      "katexErrors": 0,
+      "focusInside": true,
+      "minFont": 13.09375,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}

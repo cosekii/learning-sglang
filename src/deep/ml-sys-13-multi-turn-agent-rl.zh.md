@@ -275,11 +275,12 @@ server 只看到输入 token 和采样参数。`ToolAgentLoop` 保有工具状�
 
 ### 图上是什么
 
-- 本例把 `actor_rollout_ref.rollout.response_length` 配置为 12，不是从当前 batch 的最长响应临时决定。
+- 本例把 <code>actor_rollout_ref.<wbr>rollout.<wbr>response_length</code> 配置为 12，不是从当前 batch 的最长响应临时决定。
 - 第一张卡里，样本 S1 这一行有 12 个蓝色真实响应方块，已经符合配置宽度。
 - 样本 S2 这一行先有 4 个蓝色 `A` 方块和 3 个蓝色 `O` 方块，随后右侧补进 5 个橙色 padding 方块，凑成 12 格。
 - response mask 卡给 4 个动作标 1，给 3 个观察和 5 个 padding 标 0。观察和 padding 都不参与学习。
 - 响应 `attention_mask` 卡给 7 个真实响应标 1，给 padding 标 0。本步不展开其他 batch 字段。
+- 公式行先把原始 mask 的 padding 为 0 限定为本构造例，再把原始 mask 与响应 attention mask 相乘。
 
 ### 公式与符号
 

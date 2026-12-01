@@ -275,11 +275,12 @@ Sources: `verl-project/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exp
 
 ### On the stage
 
-- This example configures `actor_rollout_ref.rollout.response_length` as twelve. It does not choose the width from the longest response in the current batch.
+- This example configures <code>actor_rollout_ref.<wbr>rollout.<wbr>response_length</code> as twelve. It does not choose the width from the longest response in the current batch.
 - In the first card, Sample S1's row has twelve blue real-response cells and already matches the configured width.
 - Sample S2's row starts with four blue `A` cells and three blue `O` cells. Five orange right-side padding cells then bring it to twelve cells.
 - The response-mask card assigns 1 to the four actions and 0 to the three observations and five padding cells. Observations and padding do not teach the model.
 - The response `attention_mask` card assigns 1 to all seven real responses and 0 to padding. Other batch fields stay outside this step.
+- The formula lines limit the raw mask's zero padding values to this constructed example, then multiply the raw mask by the response attention mask.
 
 ### Formula and symbols
 
