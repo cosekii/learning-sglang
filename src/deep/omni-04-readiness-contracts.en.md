@@ -6,6 +6,7 @@
 
 - This example uses the speech topology and isolates `image_encoder → thinker` and `preprocessing → thinker`. Request A contains an image but no audio, so it needs these two sources. The complete image result arrives first, followed by preprocessing.
 - A **one-shot handoff** means that each source delivers its complete result to `thinker` in one piece, not as a sequence of chunks. The sources can arrive separately; “one-shot” does not mean simultaneous arrival.
+- The waiting map labels this rule 1 of 3. Steps 2–3 share rule 2, **buffered stream**, split into `store 1 of 2` and `build 2 of 2`. Step 4 is rule 3, **decode feedback**. Steps 5–6 separately cover stream endings and state transport.
 - One request panel changes as complete results reach `thinker`. At 0/2 and 1/2, the same input slots and dispatch slot wait. At 2/2, the second input arrives, then the dispatch slot changes to `thinker → scheduler`. The early image result stays in thinker's input tray.
 - A blue border and “at thinker” mark a source's complete result as arrived. Gray dashes and “not yet” mark a missing result. `thinker → scheduler` means dispatch to the scheduler, not the start of prefill or GPU work.
 - The counts 0, 1 and 2 come from the constructed arrival order, not a latency or throughput measurement. The denominator 2 is the example's source count shown to the reader, not a numeric progress counter that the implementation always maintains.
@@ -68,6 +69,7 @@ The next step examines a bufferable stream: where early chunks wait, and whether
 
 ### What the picture shows
 
+- This is the buffered stream's `store 1 of 2` stage. A **buffered stream** lets early chunks wait in arrival order before the whole result arrives.
 - A **chunk** is one small piece of a result. The route is `thinker → talker_ar`. The numbers 0, 1 and 2 are the chunk ids in this example.
 - One stream panel grows from one to three received chunks. Every received chunk has a blue fill, and an orange border identifies the newest one. Gray dashes mean the whole result has not arrived yet.
 - The whole-result slot stays visible but dashed during the first two phases. In the third phase, the payload arrives and the same chunk sequence appears as `prefetched_chunks = [0,1,2]`, showing the buffered list being attached without reordering.
@@ -128,6 +130,7 @@ The next step asks when saved chunks become enough to construct and start a requ
 
 ### What the picture shows
 
+- This is the same buffered stream's `build 2 of 2` stage. It uses the chunks stored by Step 2; it is not a third waiting rule.
 - **Build-ready** means the payload may pass the construction check and enter the request builder, which assembles the stored data into a request. It does not mean the request has been admitted or that GPU work has started.
 - A **usable chunk** is a stored chunk that counts toward the construction threshold. A trailing `im_end` marker does not count. A has no marker; B stores `[0,1,im_end]`, so its dashed end marker is excluded and only two chunks are usable.
 - Request A's stream stays open. Its panel changes from four usable chunks waiting to the default five entering the request builder. A separate request B then appears with three stored chunks but only two usable chunks; its finished stream also passes. B's two usable chunks do not replace A's five.
@@ -193,6 +196,7 @@ Once a request can be constructed, each decode step still needs its own inputs. 
 
 ### What the picture shows
 
+- This is the map's `decode feedback · 3 of 3` rule, after one-shot handoff and the two buffered-stream stages.
 - **Feedback** is input prepared by the current step for the same request's next step. The code predictor computes audio codes inside the current `talker_ar` step and also produces a feedback embedding, which enters `pending_feedback_queue`. It is neither the code ids sent to `code2wav` nor a request-completion signal.
 - The top row identifies the two input sources: feedback comes from the current talker step, and the next text comes from the thinker stream. One request panel follows A with its text stream still open. A compact B row shares the same constructed batch and has both inputs ready.
 - A's next text arrives first, but A is excluded from this decode while feedback is missing. The current talker step then produces feedback, so both inputs are ready. In the last phase, the same A panel combines them into the next input.

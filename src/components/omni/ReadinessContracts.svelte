@@ -143,6 +143,12 @@
         {/each}
       {/if}
 
+      {#if phone}
+        <text data-map="rules" x="150" y="205" text-anchor="middle" class="tag strong">{t('WAITING MAP · 1 one-shot', '等待地图 · 1 one-shot')}</text>
+        <text x="150" y="229" text-anchor="middle" class="tag strong">{t('2 buffered stream (Steps 2–3) · 3 decode feedback', '2 buffered stream（第 2–3 步）· 3 decode feedback')}</text>
+      {:else}
+        <text data-map="rules" x="360" y="292" text-anchor="middle" class="tag strong">{t('WAITING MAP · 1 one-shot · 2 buffered stream (Steps 2–3) · 3 decode feedback', '等待地图 · 1 one-shot · 2 buffered stream（第 2–3 步）· 3 decode feedback')}</text>
+      {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t("Example: image_encoder's result arrives first.", '本例：image_encoder 的完整结果先到。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: what if a result arrives in pieces instead?', '下一步：结果分成小段送来，也要全部到齐吗？')}</text>
       {:else if step === 1}
@@ -192,6 +198,12 @@
         {/if}
       {/if}
 
+      {#if phone}
+        <text data-map="buffered-gloss" x="150" y="254" text-anchor="middle" class="tag strong">{t('buffered stream = early chunks wait in order', 'buffered stream = 早到 chunk 按顺序等待')}</text>
+        <text data-map="buffered-store" x="150" y="280" text-anchor="middle" class="tag strong">{t('2 of 3 · store 1 of 2', '2 of 3 · store 1 of 2')}</text>
+      {:else}
+        <text data-map="buffered-store" x="360" y="292" text-anchor="middle" class="tag strong">{t('buffered stream · 2 of 3 · store 1 of 2 = early chunks wait in order', 'buffered stream · 2 of 3 · store 1 of 2 = 早到 chunk 按顺序等待')}</text>
+      {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('This result has 3 chunks; others can have more or fewer.', '本例有 3 小段，别的结果可以更多或更少。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Saving does not start work · Next: when does it start?', '存下不等于开始算。下一步：何时能开始算？')}</text>
       {:else if step === 2}
@@ -266,6 +278,7 @@
           </g>
         {/if}
       {/if}
+      <text data-map="buffered-build" x={W / 2} y={phone ? 370 : 334} text-anchor="middle" class="tag strong">{t('buffered stream · 2 of 3 · build 2 of 2', 'buffered stream · 2 of 3 · build 2 of 2')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Build readiness only; admission and GPU work come later.', '只讲能否构建；准入和 GPU 计算还在后面。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: why does one decode step wait for the previous step?', '下一步：为什么下一步 decode 要等上一步？')}</text>
       {:else if step === 3}
@@ -311,6 +324,7 @@
         <text x="20" y="289" class="rowlabel">B · {t('SAME BATCH', '同一 batch')}</text>
         <text x="20" y="312" class="tag strong">feedback ✓ · text ✓ → {t('decodes', '本轮运行')}</text>
       {/if}
+      <text data-map="decode-feedback" x={W / 2} y={phone ? 350 : 370} text-anchor="middle" class="tag strong">{t('decode feedback · 3 of 3', 'decode feedback · 3 of 3')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After text ends, a fixed pad input can replace it; not drawn.', '文字流结束后，固定的 pad 输入可代替文字；本图不展开。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: how does a stream tell its reader it has ended?', '下一步：流怎样告诉读者已经结束？')}</text>
       {:else if step === 4}

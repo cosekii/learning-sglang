@@ -10,6 +10,17 @@
 
 ---
 
+## 2026-12-01 01:47 PST · lane k1 · Omni-32 Chapter 4 三类等待地图
+
+- **范围**：接已推的 `187e8a5d`，只处理主人指定的 **Omni-32**。改动限于 Omni 4 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；Omni-31／55／51／68／77 保持 queued，其他书和第 1 本受保护英文未动。
+- **地图**：Step 1 明列三类规则：one-shot handoff、buffered stream（Steps 2–3）、decode feedback。Step 2 标为同一 buffered stream 的 `store 1 of 2`，并在台上解释 `buffered stream = early chunks wait in order`；Step 3 标为 `build 2 of 2`，不是第三种规则；Step 4 标为 `decode feedback · 3 of 3`。Steps 5–6 在双语 deep 与 MDX 中单独标为流结束和状态传递。既有机制对象和几何未改，只在空白处加地图文字。
+- **探针修正**：旧 `.bot/out/omni08-steps1-4-audit.mjs` 仍等待 `N / 04`，与当前六步 roster 不符，导致每个入口等待 24 秒，前两次部分运行不计证据。改为实际的 `N / 06`，并新增三类地图、buffered gloss、store/build 和 decode-feedback 断言，没有删除或放宽既有断言。
+- **矩阵与硬门**：修正后 `.bot/out/omni08-final-matrix/report.json` 为 **56 入口：24 舞台入口、60 舞台状态＋32 deep 状态、`failures=[]`**，最低 **11.760416666666666 CSS px**。`npm run build -- --config .bot/out/astro-z02.mjs` **77 页**通过；Chapter 4 transcript 连续生成均为 **6 步、0 flags、1,513 词**，SHA-256 `dcf67e79ed792b854ed1c4b1094fe67816b871d0e5879da1a7b7efd20f16e0f3`；readability **6 步 0 机械问题**、deep-check、zh-check、英文全章 mobile 和中文 Steps 2／3 字号门全过；`git diff --check` 通过。未跑全站回归。
+- **作者复评，非协调 verdict**：独立 explore 对地图范围 **scoped GO**，无 must-fix。Steps 1–4 合计 R1–R5 **40/40**、机制 R6 **8/8**、易读 **48/48**、原十二项 **96/96**、新增冷读洞 **0**。Omni-32 的作者范围已完成，是否关闭由协调固定复审决定。
+- **证据边界与查看**：代表图 `.bot/out/omni08-final-matrix/s2-en-desktop-direct-p2.png` 与 `s3-zh-390-direct-p2.png` 已生成；当前模型不能读 PNG，未声称视觉通过。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。查看 `http://localhost:4361/learning-sglang/omni/ch/04-readiness-contracts/?step=2`；复看前运行 `npx astro dev --background --port 4361 --config .bot/out/astro-z02.mjs`。自起 **4361** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。
+
+---
+
 ## 2026-12-01 01:25 PST · lane k1 · Omni-28 Step 9 复审四项修正
 
 - **范围**：接 `71243eef` 的复审意见，只改 Step 9 的组件、双语 deep、MDX、生成 transcript、定向审计与本报告。其他步、其他书和 queued finding 未动。

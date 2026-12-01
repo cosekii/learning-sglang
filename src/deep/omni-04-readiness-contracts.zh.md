@@ -6,6 +6,7 @@
 
 - 本例使用 speech 路线，抽出 `image_encoder → thinker` 和 `preprocessing → thinker` 两条交接。请求 A 只有图，所以需要这两个来源；image 的完整结果先到，preprocessing 随后到达。
 - **one-shot handoff**：每个来源各自把完整结果一次交给 `thinker`，不是把结果分成一串 chunk。两个来源可以先后到达，「一次」不表示同时到达。
+- 等待地图把本步标为第 1 类规则。第 2–3 步共用第 2 类 **buffered stream**，拆成 `store 1 of 2` 和 `build 2 of 2`；第 4 步是第 3 类 **decode feedback**。第 5–6 步另讲流的结束和状态传递。
 - 同一个请求面板随完整结果到达而变化：0/2 和 1/2 时，相同的输入格和交接格都在等待；2/2 时第二份输入到达，交接格随后变成 `thinker → scheduler`。先到的 image 结果留在 `thinker` 的收件格。
 - 蓝框和「到 thinker」表示这个来源的整份结果已经到达，灰虚线和「未到」表示还没到达。`thinker → scheduler` 只表示请求交给 scheduler，不表示 GPU 或 prefill 已开始。
 - 0、1、2 是本例构造的到达顺序，不是延迟或吞吐量。分母 2 是读者已知的本例来源数，不是实现里始终存在的数字进度条。
@@ -68,6 +69,7 @@ speech 路线的 `thinker` 配置了 `wait_for`、动态 `wait_for_fn` 和 `merg
 
 ### 图上是什么
 
+- 本步是 buffered stream 的 `store 1 of 2` 阶段。**buffered stream** 让早到的 chunk 在整份结果到达前按顺序等待。
 - **chunk** 是一小段结果。交接路线是 `thinker → talker_ar`；0、1、2 是本例的 chunk 编号。
 - 同一个流面板从 1 个 chunk 增长到 3 个。每个已收到的 chunk 都是蓝底，橙框只标最新到的一段；灰虚线表示整份结果还没到。
 - 前两相的整份结果格保留灰虚线。第三相 payload 到达，同一串 chunk 写成 `prefetched_chunks = [0,1,2]`，表示已存列表不重排地附到 payload。
@@ -128,6 +130,7 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 
 ### 图上是什么
 
+- 本步是同一条 buffered stream 的 `build 2 of 2` 阶段，使用第 2 步存下的 chunk，不是第三种等待规则。
 - **build-ready** 表示可以通过构建检查，把 payload 交给请求构建器，由它把已存数据整理成请求；不表示请求已准入，也不表示 GPU 已开始计算。
 - **可用 chunk** 是计入构建阈值的已存 chunk。若最后一段是 `im_end` 结束标记，这一段不计入。A 没有标记；B 存下 `[0,1,im_end]`，虚线末尾标记被排除，只有 2 段可用。
 - 请求 A 的流一直未结束。它的面板从 4 段可用时等待，变到默认的 5 段进入请求构建器。另一个请求 B 存了 3 段，但只有 2 段可用；它的流已结束，也能通过。B 的 2 段可用不是替换 A 的 5 段。
@@ -193,6 +196,7 @@ $$B\iff d\lor\left(p\land u\ge m\right)$$
 
 ### 图上是什么
 
+- 本步是地图的 `decode feedback · 3 of 3` 规则，接在 one-shot handoff 和两个 buffered-stream 阶段之后。
 - **feedback** 是当前步为同一个请求的下一步准备的输入。code predictor 在当前 `talker_ar` 步内算出声音 codes，同时给出反馈向量；反馈向量进入 `pending_feedback_queue`。它不是发给 `code2wav` 的 code 编号，也不是整条请求已经完成的信号。
 - 顶行只标两份输入从哪里来：feedback 来自当前 talker 步，下一段文字来自 thinker 流。请求面板跟踪 A，文字流始终未结束；另一个小行 B 与 A 同属这个构造 batch，两份输入都已就绪。
 - A 的下一段文字先到，但 feedback 未到，所以 A 被排除在本次 decode 外。当前 talker 步随后产出 feedback，两份输入就绪；最后一相，同一个 A 面板把它们合成下一步输入。

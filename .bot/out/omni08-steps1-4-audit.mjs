@@ -110,7 +110,7 @@ async function openEntry(page, step, entry, lang) {
   }
   await waitFor(page, `!!document.documentElement`);
   await setLang(page, lang);
-  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 04'`);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 06'`);
 }
 
 function checkState(result, state, phase, lang) {
@@ -118,8 +118,16 @@ function checkState(result, state, phase, lang) {
   if (result.combo === 'zh-390' && result.step === 1 && phase === 2) expected = '→ scheduler';
   if (result.combo === 'zh-390' && result.step === 2 && phase === 2) expected = 'prefetched = [0,1,2]';
   const failures = [];
-  if (!result.entered || state.counter !== `0${result.step} / 04` || state.step !== String(result.step - 1) || state.final !== '2' || state.phase !== String(phase)) failures.push('identity');
+  if (!result.entered || state.counter !== `0${result.step} / 06` || state.step !== String(result.step - 1) || state.final !== '2' || state.phase !== String(phase)) failures.push('identity');
   if (!state.text.includes(expected)) failures.push(`missing: ${expected}`);
+  const mapTerms = result.step === 1
+    ? ['one-shot', 'buffered stream', 'decode feedback', lang === 'zh' ? '第 2–3 步' : 'Steps 2–3']
+    : result.step === 2
+      ? ['buffered stream', 'store 1 of 2', lang === 'zh' ? '早到 chunk 按顺序等待' : 'early chunks wait in order']
+      : result.step === 3
+        ? ['buffered stream', '2 of 3', 'build 2 of 2']
+        : ['decode feedback', '3 of 3'];
+  for (const term of mapTerms) if (!state.text.includes(term)) failures.push(`missing map term: ${term}`);
   if (result.step === 2) {
     if (state.streamChunks.length !== phase + 1) failures.push(`stream chunk count: ${state.streamChunks.length}`);
     if (state.streamChunks.some((chunk) => chunk.fill !== 'var(--accent-soft)')) failures.push('received chunk lost its blue fill');
