@@ -32,8 +32,8 @@
     caption: 'Today is today’s characters; 30 days is the 30 days ending today. Speed is spoken characters a minute, over the whole log.',
     captionZh: '「今天」就是今天写的字数；「30 天」是到今天就结束的 30 天。速度是每分钟说出的字数，用整份日志来算。',
   }, {
-    caption: 'Clear history keeps the counts; Erase everything removes them too. With history off, nothing new is counted.',
-    captionZh: '清空历史删掉文字、留下计数；清除全部内容两样都删。关闭历史时，新结果什么都不加。',
+    caption: 'Clear history removes the words and keeps the counts. Erase works and both go; a file that will not delete stays with its counts.',
+    captionZh: '清空历史删掉文字、留下计数。顺利时两样都删；删不掉的文件留下，计数也留下。',
   }];
 
   // The constructed log: one entry per active day (src/voxt/numbers.ts).
@@ -69,8 +69,8 @@
     en: `The picture builds in order: today’s day entry shows its characters (${nf(todayChars)}). A bar of the window’s days with results then fills in groups, its running total climbing from the first days to the whole 30 natural days ending today, today included (${nf(monthChars)}). Last, the speed formula appears: spoken characters a minute over every day in the log (${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} ms ≈ ${nf(perMinute)}), not just these 30.`,
     zh: `画面按顺序形成：今天那一条先给出字数（${nf(todayChars)}）。接着一根条按组填出窗口里有结果的日子，运行中的总数从最初几天一路涨到整个到今天就结束的 30 个自然日，含今天（${nf(monthChars)}）。最后出现速度算式：每分钟说出的字数，用日志里每一天来算（${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} 毫秒 ≈ ${nf(perMinute)}），不只用这 30 天。`,
   }, {
-    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything strikes both and marks both gone, because the data folder goes. Last, history off marks a new result as not counted.',
-    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容把两样都划掉、标成没了，因为数据文件夹整个删掉。最后关闭历史，新结果标成不计数。',
+    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything, on its success path, strikes both and marks both gone, because the data folder goes. A file that will not delete stays, with its counts. Last, history off marks a new result as not counted.',
+    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容在成功路径下把两样都划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下，计数也跟着留下。最后关闭历史，新结果标成不计数。',
   }];
 
   let step = $state(0);
@@ -120,14 +120,14 @@
     [{ x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 262, w: 276, h: 190 }, { x: 12, y: 460, w: 276, h: 140 }],
     [{ x: 12, y: 62, w: 276, h: 250 }, { x: 12, y: 62, w: 276, h: 250 }, { x: 12, y: 322, w: 276, h: 210 }, { x: 12, y: 542, w: 276, h: 120 }, { x: 12, y: 542, w: 276, h: 120 }],
     [{ x: 12, y: 62, w: 276, h: 110 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 350, w: 276, h: 190 }],
-    [{ x: 12, y: 82, w: 276, h: 104 }, { x: 12, y: 214, w: 276, h: 98 }, { x: 12, y: 342, w: 276, h: 98 }, { x: 12, y: 514, w: 276, h: 20 }],
+    [{ x: 12, y: 82, w: 276, h: 104 }, { x: 12, y: 214, w: 276, h: 98 }, { x: 12, y: 342, w: 276, h: 170 }, { x: 12, y: 528, w: 276, h: 20 }],
   ] : [
     [{ x: 16, y: 66, w: 320, h: 320 }, { x: 16, y: 66, w: 320, h: 320 }, { x: 16, y: 66, w: 320, h: 320 }, { x: 360, y: 66, w: 344, h: 320 }],
     [{ x: 16, y: 66, w: 360, h: 300 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 396, y: 300, w: 308, h: 140 }],
     [{ x: 16, y: 66, w: 300, h: 260 }, { x: 16, y: 66, w: 300, h: 260 }, { x: 340, y: 66, w: 364, h: 260 }, { x: 340, y: 66, w: 364, h: 260 }],
     [{ x: 16, y: 66, w: 360, h: 300 }, { x: 16, y: 66, w: 360, h: 300 }, { x: 396, y: 66, w: 308, h: 220 }, { x: 396, y: 300, w: 308, h: 140 }, { x: 396, y: 300, w: 308, h: 140 }],
     [{ x: 16, y: 66, w: 688, h: 90 }, { x: 16, y: 166, w: 688, h: 150 }, { x: 16, y: 166, w: 688, h: 150 }, { x: 16, y: 166, w: 688, h: 150 }, { x: 16, y: 326, w: 688, h: 150 }],
-    [{ x: 16, y: 94, w: 688, h: 52 }, { x: 16, y: 184, w: 688, h: 54 }, { x: 16, y: 266, w: 688, h: 54 }, { x: 16, y: 384, w: 688, h: 20 }],
+    [{ x: 16, y: 94, w: 688, h: 52 }, { x: 16, y: 184, w: 688, h: 54 }, { x: 16, y: 266, w: 688, h: 110 }, { x: 16, y: 384, w: 688, h: 20 }],
   ])[step]);
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
@@ -135,11 +135,18 @@
   // three groups so the running total climbs to the same 13,100 the formula gives.
   const monthActiveNewest = VOXT_ACTIVITY_DAYS.filter((d) => d.i > today - 30).sort((a, b) => b.i - a.i);
   const monthShownCount = (p: number) => (p <= 0 ? 0 : p === 1 ? 2 : p === 2 ? 4 : monthActiveNewest.length);
-  const shownMonthChars = $derived(monthActiveNewest.slice(0, monthShownCount(phase)).reduce((n, d) => n + d.chars, 0));
   const monthBar = (maxW: number) => {
     let x = 0;
     return monthActiveNewest.map((d) => { const w = (d.chars / monthChars) * maxW; const seg = { x, w, chars: d.chars }; x += w; return seg; });
   };
+  // The arithmetic behind each running total, from the same five day values.
+  const addLine = $derived.by(() => {
+    const c = monthActiveNewest.map((d) => d.chars);
+    if (phase <= 0) return '';
+    if (phase === 1) return `${f(c[0])} + ${f(c[1])} = ${f(c[0] + c[1])}`;
+    if (phase === 2) return `${f(c[0] + c[1])} + ${f(c[2])} + ${f(c[3])} = ${f(c[0] + c[1] + c[2] + c[3])}`;
+    return `${f(c[0] + c[1] + c[2] + c[3])} + ${f(c[4])} = ${f(monthChars)}`;
+  });
 
   function gridX(col: number) { return 42 + col * (phone ? 10 : 12); }
   function gridY(row: number) { return 118 + row * (phone ? 10 : 12); }
@@ -410,12 +417,12 @@
             <rect x="34" y="208" width="420" height="22" rx="3" fill="none" stroke="var(--line)" />
             {#each monthBar(420) as seg, i}
               {#if i < monthShownCount(phase)}
-                <rect x={34 + seg.x} y={208} width={seg.w} height="22" fill="var(--accent)" fill-opacity={0.45 + i * 0.1} />
+                <rect x={34 + seg.x} y="208" width={seg.w} height="22" fill="var(--accent)" fill-opacity={0.45 + i * 0.1} />
+                <text x={34 + seg.x + seg.w / 2} y="248" text-anchor="middle" class="tag">{f(seg.chars)}</text>
               {/if}
             {/each}
-            <text x="34" y="256" class="formula">{t(`added so far: ${f(shownMonthChars)}`, `已经加上：${f(shownMonthChars)}`)}</text>
-            <text x="34" y="280" class="detail">{t(`each bar is a day with results; the whole window is ${f(monthChars)}`, `每根条是一个有结果的日子；整个窗口是 ${f(monthChars)}`)}</text>
-            <text x="34" y="302" class="detail">{t('30 natural days ending today, today included', '到今天为止的 30 个自然日，含今天')}</text>
+            <text x="34" y="274" class="formula">{addLine}</text>
+            <text x="34" y="298" class="detail">{t('each segment is one day with results; the window ends today, today included', '每一段是一个有结果的日子；窗口到今天为止，含今天')}</text>
           {/if}
           {#if phase >= 4}
             <rect x="16" y="326" width="688" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -439,9 +446,9 @@
                 <rect x={28 + seg.x} y="226" width={seg.w} height="20" fill="var(--accent)" fill-opacity={0.45 + i * 0.1} />
               {/if}
             {/each}
-            <text x="28" y="270" class="formula">{t(`added: ${f(shownMonthChars)}`, `已加：${f(shownMonthChars)}`)}</text>
-            <text x="28" y="294" class="detail">{t(`window = ${f(monthChars)}`, `整个窗口 = ${f(monthChars)}`)}</text>
-            <text x="28" y="318" class="detail">{t('30 days ending today, today included', '到今天为止 30 天，含今天')}</text>
+            <text x="28" y="272" class="mono">{addLine}</text>
+            <text x="28" y="296" class="detail">{t('segments = days with results', '每一段 = 一个有结果的日子')}</text>
+            <text x="28" y="320" class="detail">{t('30 days ending today, today included', '到今天为止 30 天，含今天')}</text>
           {/if}
           {#if phase >= 4}
             <rect x="12" y="350" width="276" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -480,7 +487,8 @@
             <rect x="374" y="276" width="330" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" />
             <text x="392" y="303" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the counts', '计数')}</text>
             <text x="688" y="303" text-anchor="end" class="detail">{t('gone', '没了')}</text>
-            <text x="34" y="344" class="detail">{t('the data folder goes, so both boxes are gone; a file that will not delete is kept', '数据文件夹删掉，两个框都没了；删不掉的文件会保留')}</text>
+            <text x="34" y="340" class="detail">{t('success path: the data folder goes, both boxes go', '成功路径：数据文件夹删掉，两个框都没了')}</text>
+            <text x="34" y="360" class="detail">{t('a file that will not delete stays, with its counts', '删不掉的文件会留下，计数也跟着留')}</text>
           {/if}
           {#if phase >= 3}
             <text x="34" y="392" class="detail">{t('HISTORY OFF · a new result is not counted at all', '关闭历史 · 新结果一个数都不加')}</text>
@@ -509,11 +517,12 @@
             <rect x="12" y="400" width="276" height="40" rx="8" fill="var(--bg)" stroke="var(--muted)" />
             <text x="28" y="425" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the counts', '计数')}</text>
             <text x="272" y="425" text-anchor="end" class="detail">{t('gone', '没了')}</text>
-            <text x="28" y="466" class="detail">{t('data folder gone, both boxes gone;', '数据文件夹删掉，两个框都没了；')}</text>
-            <text x="28" y="486" class="detail">{t('a file that will not delete is kept', '删不掉的文件会保留')}</text>
+            <text x="28" y="462" class="detail">{t('success path: data folder gone,', '成功路径：数据文件夹删掉，')}</text>
+            <text x="28" y="482" class="detail">{t('both boxes gone; a file that will', '两个框都没了；删不掉的')}</text>
+            <text x="28" y="502" class="detail">{t('not delete stays, with its counts', '文件会留下，计数也留')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="28" y="522" class="detail">{t('history off: nothing new counted', '关闭历史：新结果不计数')}</text>
+            <text x="28" y="540" class="detail">{t('history off: nothing new counted', '关闭历史：新结果不计数')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go.', '出处：settings_privacy_controller.go；datadir.go。')}</text>
         {/if}

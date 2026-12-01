@@ -80,7 +80,7 @@ The counts become numbers. Step 5 shows the three formulas.
 ### On the stage
 
 - `TODAY`: today's day entry's characters, 3,200.
-- `30 DAYS`: a bar of the window's days with results fills in groups, and the running total climbs 5,300 → 9,700 → 13,100. That 13,100 is the 30 natural days ending today, today included; it is a calendar window, not the last 30 entries and not the last 30 active days.
+- `30 DAYS`: one segmented bar; each segment is a day with results, labelled with its characters. The running sum shows its work: `3,200 + 2,100 = 5,300`, then `+ 2,800 + 1,600 = 9,700`, then `+ 3,400 = 13,100`. That 13,100 is the 30 natural days ending today, today included; it is a calendar window, not the last 30 entries and not the last 30 active days.
 - `SPEED`: spoken characters × 60,000 ÷ speech milliseconds = 28,000 × 60,000 ÷ 11,630,000 ms ≈ 144. It sums every day in the log, so it is not limited to the 30-day window or the 22 visible weeks. Before any speech was timed, it shows —.
 - A note: latency, the fourth number, comes from the usage log, not this document.
 
@@ -94,18 +94,18 @@ What removes the counts? Step 6 shows the three actions.
 
 ## Step 6 · What clears what
 
-> **In one line:** Clear history removes the words and keeps the counts; Erase everything removes both; with history off, nothing new is counted.
+> **In one line:** Clear history removes the words and keeps the counts; Erase everything removes both on its success path, or keeps what it cannot delete; with history off, nothing new is counted.
 
 ### On the stage
 
 - The same starting pair of boxes: **history** (the words) and **activity:days** (the counts).
 - **Clear history**: the words are struck and marked removed; the counts stay kept.
-- **Erase everything**: both are struck and marked gone, because the data folder goes. A file that will not delete is kept.
+- **Erase everything** (success path): both are struck and marked gone, because the data folder goes. A file that will not delete stays; if it is `activity:days`, its counts stay too.
 - **History off**: a new result is not counted at all.
 
 ### In code
 
-Clear the history calls `History().DeleteAll(ctx, "")`, which deletes the history rows and their recordings, not the documents (`settings_privacy_controller.go:65-84`). Erase everything removes the data folder itself (`internal/datadir/datadir.go:417-433`, `RemoveAll(loc.Dir)`), which holds the store's documents, so the counts go too. `recordActivity` returns early when `KeepHistory` is off (`home_activity_controller.go:119`). The stage shows the success path: the erase code keeps a file it cannot delete and logs it, and Clear history can report an error, so nothing is promised to vanish unconditionally.
+Clear the history calls `History().DeleteAll(ctx, "")`, which deletes the history rows and their recordings, not the documents (`settings_privacy_controller.go:65-84`). Erase everything removes the data folder itself (`internal/datadir/datadir.go:417-433`, `RemoveAll(loc.Dir)`), which holds the store's documents, so the counts go too. `recordActivity` returns early when `KeepHistory` is off (`home_activity_controller.go:119`). The stage shows the success path: the erase code keeps a file it cannot delete and logs it, and Clear history can report an error, so nothing is promised to vanish unconditionally. If the file kept is `activity:days`, the counts stay with it.
 
 ### Next
 
