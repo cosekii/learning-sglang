@@ -351,7 +351,7 @@
   ].join(' '));
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
+<figure class="viz" class:step9-font-floor={step === 8} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
@@ -400,6 +400,7 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 450ms; }
+  @media (min-width: 601px) { .step9-font-floor :global(.tag), .step9-font-floor .footnote { font-size: 12px; } }
   @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .result { font-size: 12px; } }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>

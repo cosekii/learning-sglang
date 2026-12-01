@@ -1,3 +1,13 @@
+## 2026-12-01 06:38 PST · lane k2 · ML-83 Chapter 16 Step 9 桌面小字
+
+- **范围与修复**：开始 HEAD 与 `origin/tutorials` 均为 `aad375cb`，工作树干净。按 direction 只修 **ML-83**，不改其他步、共享 `LoopProgress.svelte`、其他章或其他书。Step 9 的局部桌面规则把 loops 标签和脚注从各自原字号调到 12 px，手机规则不变。真实 `getScreenCTM()` 测得基线分别为 **8.6127／9.0434 CSS px**，修复后均为 **10.3353 CSS px**。
+- **定点矩阵**：`.bot/out/ml83-stage/report.json` 覆盖 English desktop、中文 desktop、中文 390 px 和 direct／previous 两种入口，共 **6 入口、12 舞台时点**，逐相卡片 reveal、`data-animation-step`、counter、ARIA、重叠、出界与页面横溢均通过，`failures=[]`。`.bot/out/ml83-deep/report.json` 覆盖双语 1440／360／390／430 px 共 **8 drawer 状态**，`aria-expanded`、焦点进入、Escape 关闭、焦点返回、正文／页面／KaTeX／表格横溢均通过，`failures=[]`。最终舞台最低 **10.3353 CSS px**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 16 transcript 重生成 **9 步、0 flags、1,995 词**，SHA-256 `f21de84dc9e255a5df432bf69ad92cf46cdfe5a2cebd8d230e847b0eff745bb3`；Step 9 readability **0 机械问题**；`deep-check 16`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 9 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「写文档、翻译、复现和找出 bug 原因，都能给下一个人留下有用的东西。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。这里只修呈现，固定 `f594ea73` 的 ML-76 verdict 不倒改；ML-83 是否关闭由协调固定复审决定。
+- **证据边界与下一步**：代表图 `.bot/out/ml83-stage/s9-en-desktop-direct-p4.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自真实 DOM、逐相状态、CTM 字号、几何和机械门。未运行真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。下一单元按 direction 为 **ML-84**。
+
+---
+
 ## 2026-12-01 06:30 PST · lane k2 · ML-70 Chapter 15 Step 2 分开两个进程视野
 
 - **范围与修复**：开始 HEAD 与 `origin/tutorials` 均为 `00f7e0e2`，工作树干净。按 owner order 取 **ML-70**。`6c8074a8` 已把 `memory_summary` 橙圈缩到 scheduler、`_dump_snapshot` 蓝圈放到 worker，并用 `list_gpu_processes`／NVML 圈出整卡，本单元不重画这些对象。双语 deep 原公式仍写 `S_summary = S_snap = {调用它的进程}`，容易把两个不同进程等成一个集合；现改为 `S_summary={scheduler}`、`S_snap={worker}`，`S_list` 仍是使用这张 GPU 的进程。快照的 per-process 边界、MDX 出处和舞台保持不变。
