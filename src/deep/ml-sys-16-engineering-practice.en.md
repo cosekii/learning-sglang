@@ -48,16 +48,16 @@ Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, `Test Results
 
 ### On the stage
 
-- The orange card is `openrlhf/cli/batch_inference.py`, a standalone generation and reward tool. It is not the entry point for PPO training.
-- The blue path starts at `openrlhf/cli/train_ppo_ray.py`, which starts the PPO run. `openrlhf/trainer/ppo_utils/experience_maker.py` asks the inference engine for rollout samples; `openrlhf/trainer/ray/ppo_actor.py` is the actor-side file inspected next.
-- `openrlhf/trainer/ray/vllm_engine.py` wraps the rollout engine and holds its backend branch. There is no arrow from the standalone batch tool into this PPO path.
+- The orange card is <code>openrlhf/<wbr>cli/<wbr>batch_inference.py</code>, a standalone generation and reward tool. It is not the entry point for PPO training.
+- The blue path starts at <code>openrlhf/<wbr>cli/<wbr>train_ppo_ray.py</code>, which starts the PPO run. <code>openrlhf/<wbr>trainer/<wbr>ppo_utils/<wbr>experience_maker.py</code> asks the inference engine for rollout samples; <code>openrlhf/<wbr>trainer/<wbr>ray/<wbr>ppo_actor.py</code> is the actor-side file inspected next.
+- <code>openrlhf/<wbr>trainer/<wbr>ray/<wbr>vllm_engine.py</code> wraps the rollout engine and holds its backend branch. There is no arrow from the standalone batch tool into this PPO path.
 - The next step changes sources. Its engine-internal weight-update chain comes from the separate weight-update debug log, not from either generation path on this slide.
 
 ### The numbers on the stage
 
-$$5\text{ files}=1\text{ standalone batch tool}+4\text{ PPO rollout files}$$
+$$5\text{ files}=1+4$$
 
-The count covers the files the development log examines, not the whole repository. The two maps have different entry points and jobs.
+The 1 is the standalone batch tool; the 4 are PPO rollout files. The count covers the files the development log examines, not the whole repository. The two maps have different entry points and jobs.
 
 ### Next
 

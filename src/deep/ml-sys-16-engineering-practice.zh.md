@@ -48,16 +48,16 @@ $$\text{rank 数}=2=1\text{ 个发送方}+1\text{ 个引擎}$$
 
 ### 图上是什么
 
-- 橙卡是 `openrlhf/cli/batch_inference.py`，一个独立的生成和 reward 工具。它不是 PPO 训练的入口。
-- 蓝色路径从启动 PPO 的 `openrlhf/cli/train_ppo_ray.py` 开始。`openrlhf/trainer/ppo_utils/experience_maker.py` 在 rollout 时向推理引擎要样本；接着考察的 `openrlhf/trainer/ray/ppo_actor.py` 是 actor 侧文件。
-- `openrlhf/trainer/ray/vllm_engine.py` 包装 rollout 引擎，并按后端分支。独立批量工具没有箭头进入这条 PPO 路径。
+- 橙卡是 <code>openrlhf/<wbr>cli/<wbr>batch_inference.py</code>，一个独立的生成和 reward 工具。它不是 PPO 训练的入口。
+- 蓝色路径从启动 PPO 的 <code>openrlhf/<wbr>cli/<wbr>train_ppo_ray.py</code> 开始。<code>openrlhf/<wbr>trainer/<wbr>ppo_utils/<wbr>experience_maker.py</code> 在 rollout 时向推理引擎要样本；接着考察的 <code>openrlhf/<wbr>trainer/<wbr>ray/<wbr>ppo_actor.py</code> 是 actor 侧文件。
+- <code>openrlhf/<wbr>trainer/<wbr>ray/<wbr>vllm_engine.py</code> 包装 rollout 引擎，并按后端分支。独立批量工具没有箭头进入这条 PPO 路径。
 - 下一步换到另一份记录。引擎内部的权重更新链来自单独的权重更新调试记录，不属于本步任何一条生成路径。
 
 ### 代入图上的数
 
-$$5\text{ 个文件}=1\text{ 个独立批量工具}+4\text{ 个 PPO rollout 文件}$$
+$$5\text{ 个文件}=1+4$$
 
-这个计数只覆盖开发记录里考察过的文件，不是整个仓库。两张地图各有入口和任务。
+1 是独立批量工具，4 是 PPO rollout 文件。这个计数只覆盖开发记录里考察过的文件，不是整个仓库。两张地图各有入口和任务。
 
 ### 接下来
 
