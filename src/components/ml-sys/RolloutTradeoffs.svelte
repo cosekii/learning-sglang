@@ -39,6 +39,21 @@
     footZh: '三张卡对应不同瓶颈，不要求按顺序全部采用。',
     mobileFoot: 'Alternatives, not a required sequence.',
     mobileFootZh: '三种选择，不必全部采用。',
+  }, {
+    caption: `Balanced decode makes both workers ${N.ROUTE_BALANCED_DECODE[0]}, but prefill rises from ${N.ROUTE_PREFIX_MAX_PREFILL} to ${N.ROUTE_BALANCED_PREFILL} units. Routing changes which cost moves.`,
+    captionZh: `均衡 decode 后，两边都是 ${N.ROUTE_BALANCED_DECODE[0]}。prefill 却从 ${N.ROUTE_PREFIX_MAX_PREFILL} 增到 ${N.ROUTE_BALANCED_PREFILL}。`,
+    title: 'Follow-ups · 1 of 3: balance the decode',
+    titleZh: '后续选择 · 1/3：均衡 decode',
+    mobileTitle: '1 of 3 · balanced routing',
+    mobileTitleZh: '1/3 · 均衡路由',
+    subtitle: 'balanced routing = spread long and short answers across workers',
+    subtitleZh: 'balanced routing = 把长和短回答分给不同 worker',
+    mobileSubtitle: 'spread long + short answers',
+    mobileSubtitleZh: '长短回答分开分配',
+    foot: 'Constructed comparison; prefill and decode use separate shared scales.',
+    footZh: '构造对照；prefill 和 decode 各自使用同一刻度。',
+    mobileFoot: 'Constructed; shared scale per metric.',
+    mobileFootZh: '构造例；每项各自同尺。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -57,7 +72,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4];
+  const PHASE_COUNTS = [5, 4, 4];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -80,7 +95,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720][step] : [560, 480][step]);
+  const H = $derived(phone ? [790, 720, 860][step] : [560, 480, 600][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -208,6 +223,70 @@
           </g>
         {/each}
         <text x="150" y="675" text-anchor="middle" class="small">{t('blue = one follow-up', '蓝 = 一种后续选择')}</text>
+      {:else if step === 2 && !phone}
+        <g>
+          <rect x="40" y="76" width="640" height="64" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="360" y="101" text-anchor="middle" class="small strong">{t('same eight requests', '同样八个请求')}</text>
+          <text x="360" y="126" text-anchor="middle" class="tiny">A1–A4: {N.ROUTE_LONG_DECODE} decode · B1–B4: {N.ROUTE_SHORT_DECODE} · prefix {N.ROUTE_SHARED_PREFIX_TOKENS} · unique {N.ROUTE_UNIQUE_PROMPT_TOKENS}</text>
+        </g>
+        {#each [
+          { title: 'PREFIX MAXIMUM', titleZh: 'PREFIX MAXIMUM', assignments: ['w0: A1 A2 A3 A4', 'w1: B1 B2 B3 B4'], decode: N.ROUTE_PREFIX_MAX_DECODE, prefillEach: N.ROUTE_PREFIX_MAX_PREFILL_PER_WORKER, prefill: N.ROUTE_PREFIX_MAX_PREFILL },
+          { title: 'BALANCED ROUTING', titleZh: '均衡路由', assignments: ['w0: A1 A2 B1 B2', 'w1: A3 A4 B3 B4'], decode: N.ROUTE_BALANCED_DECODE, prefillEach: N.ROUTE_BALANCED_PREFILL_PER_WORKER, prefill: N.ROUTE_BALANCED_PREFILL },
+        ] as panel, i}
+          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-route-panel={i}>
+            <rect x={40 + i * 340} y="160" width="300" height="280" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={190 + i * 340} y="190" text-anchor="middle" class="small strong">{t(panel.title, panel.titleZh)}</text>
+            <text x={60 + i * 340} y="220" class="tiny">{panel.assignments[0]}</text>
+            <text x={60 + i * 340} y="243" class="tiny">{panel.assignments[1]}</text>
+            <text x={60 + i * 340} y="277" class="result">decode = {panel.decode.join(' / ')}</text>
+            {#each panel.decode as value, j}
+              <rect x={60 + i * 340} y={290 + j * 28} width={value * 6} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/each}
+            <text x={60 + i * 340} y="375" class="result">prefill = {panel.prefillEach} + {panel.prefillEach} = {panel.prefill}</text>
+            <rect x={60 + i * 340} y="390" width={panel.prefill * 4.8} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          </g>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x="40" y="465" width="640" height="62" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="360" y="503" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED}) · finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
+        </g>
+        <rect x="230" y="552" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="250" y="563" class="tiny">decode · 0–32</text>
+        <rect x="390" y="552" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="410" y="563" class="tiny">prefill · 0–40</text>
+      {:else if step === 2}
+        <g>
+          <rect x="20" y="76" width="260" height="64" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="101" text-anchor="middle" class="small strong">A: {N.ROUTE_LONG_DECODE} each · B: {N.ROUTE_SHORT_DECODE} each</text>
+          <text x="150" y="126" text-anchor="middle" class="tiny">prefix {N.ROUTE_SHARED_PREFIX_TOKENS} · unique {N.ROUTE_UNIQUE_PROMPT_TOKENS}</text>
+        </g>
+        {#each [
+          { title: 'PREFIX MAXIMUM', titleZh: 'PREFIX MAXIMUM', assignments: ['w0: A1 A2 A3 A4', 'w1: B1 B2 B3 B4'], decode: N.ROUTE_PREFIX_MAX_DECODE, prefillEach: N.ROUTE_PREFIX_MAX_PREFILL_PER_WORKER, prefill: N.ROUTE_PREFIX_MAX_PREFILL },
+          { title: 'BALANCED ROUTING', titleZh: '均衡路由', assignments: ['w0: A1 A2 B1 B2', 'w1: A3 A4 B3 B4'], decode: N.ROUTE_BALANCED_DECODE, prefillEach: N.ROUTE_BALANCED_PREFILL_PER_WORKER, prefill: N.ROUTE_BALANCED_PREFILL },
+        ] as panel, i}
+          {@const y = 160 + i * 260}
+          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-route-panel={i}>
+            <rect x="20" {y} width="260" height="240" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y={y + 27} text-anchor="middle" class="small strong">{t(panel.title, panel.titleZh)}</text>
+            <text x="35" y={y + 52} class="tiny">{panel.assignments[0]}</text>
+            <text x="35" y={y + 73} class="tiny">{panel.assignments[1]}</text>
+            <text x="35" y={y + 103} class="result">decode = {panel.decode.join(' / ')}</text>
+            {#each panel.decode as value, j}
+              <rect x="35" y={y + 116 + j * 26} width={value * 6} height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/each}
+            <text x="35" y={y + 187} class="result">prefill = {panel.prefillEach}+{panel.prefillEach}={panel.prefill}</text>
+            <rect x="35" y={y + 201} width={panel.prefill * 4.8} height="16" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          </g>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x="20" y="690" width="260" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="150" y="719" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED})</text>
+          <text x="150" y="746" text-anchor="middle" class="result">finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
+        </g>
+        <rect x="45" y="794" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="63" y="805" class="tiny">decode · 0–32</text>
+        <rect x="170" y="794" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="188" y="805" class="tiny">prefill · 0–40</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

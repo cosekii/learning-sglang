@@ -67,3 +67,43 @@ The numbers are previews, not results from three experiments: $32$ and $8$ come 
 Open card 1 first: keep the same eight requests and compare prefix maximum with a decode-balanced assignment on the same scales.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76,105-111`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 3 · Balance decode at a prefill cost
+
+**One sentence.** Spreading two long and two short answers across each worker makes both decode totals 20, while duplicating both prefixes raises total prefill from 28 to 40.
+
+### On the stage
+
+- Both panels keep the same A1–A4 at 8 decode units each and B1–B4 at 2 each. Every request still has a 6-token shared prefix within its group and 2 unique prompt tokens.
+- The prefix-maximum panel assigns A to worker 0 and B to worker 1. Decode is 32 versus 8 and total prefill is $14+14=28$.
+- The balanced panel assigns A1, A2, B1 and B2 to worker 0, and A3, A4, B3 and B4 to worker 1. Both decode totals are 20.
+- Each balanced worker now handles both prefixes. Its prefill is $(6+2\times2)+(6+2\times2)=20$, so the two workers total 40.
+- Blue decode bars share a 0–32 scale. Orange prefill bars share a separate 0–40 scale. The changed quantities are +12 prefill positions and −12 finish units.
+
+### Formula and symbols
+
+$$D_w=2d_A+2d_B,\qquad P_w=(p+2u)+(p+2u)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $d_A,d_B$ | Decode units per A or B request | Constructed: 8 and 2 |
+| $p$ | Shared prefix positions within one group | Constructed: 6 |
+| $u$ | Unique prompt positions per request | Constructed: 2 |
+| $D_w$ | Decode on either balanced worker | Two A plus two B |
+| $P_w$ | Prefill on either balanced worker | Both prefixes, each with two unique tails |
+
+### The numbers on the stage
+
+$$D_0=D_1=2\times8+2\times2=20$$
+
+$$P_0=P_1=2\times(6+2\times2)=20,\qquad P_{total}=40$$
+
+$$\Delta P=40-28=12,\qquad \Delta F=32-20=12$$
+
+The comparison shows a tradeoff, not a universal winner. Reuse patterns, scheduling and real prefill/decode costs can change the result. The article motivates that tradeoff but does not provide this assignment or a measured 12-unit gain.
+
+### Next
+
+Card 2 asks a different question: can four smaller loss batches remove the wait for a complete rollout before the weight update?
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

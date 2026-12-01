@@ -67,3 +67,43 @@ $$F=\max(32,8)=32,\qquad I_1=32-8=24$$
 先打开第 1 张卡：保持同样八个请求，用同一刻度比较 prefix maximum 和按 decode 均衡的分配。
 
 来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76,105-111`。
+
+## 第 3 步 · 用更多 prefill 换均衡 decode
+
+**一句话。** 每个 worker 分到两个长回答和两个短回答后，decode 都是 20；两段 prefix 都要重复计算，总 prefill 从 28 增到 40。
+
+### 图上是什么
+
+- 两张卡都保留同一批请求：A1–A4 各 8 个 decode 单位，B1–B4 各 2 个。每组内部仍有 6 个共享 prefix token，每个请求有 2 个独立 prompt token。
+- prefix-maximum 卡把 A 分给 worker 0，把 B 分给 worker 1。decode 是 32 对 8，总 prefill 是 $14+14=28$。
+- 均衡卡把 A1、A2、B1、B2 分给 worker 0，把 A3、A4、B3、B4 分给 worker 1，两边 decode 都是 20。
+- 均衡分配后，每个 worker 都要处理两段 prefix，prefill 是 $(6+2\times2)+(6+2\times2)=20$，两边合计 40。
+- 蓝色 decode 柱共用 0–32 刻度，橙色 prefill 柱另用共用的 0–40 刻度。变化量是 prefill 多 12，完成点少 12。
+
+### 公式与符号
+
+$$D_w=2d_A+2d_B,\qquad P_w=(p+2u)+(p+2u)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $d_A,d_B$ | 每个 A 或 B 请求的 decode 单位 | 构造值 8 和 2 |
+| $p$ | 一组内部共享的 prefix 长度 | 构造值 6 |
+| $u$ | 每个请求独有的 prompt 长度 | 构造值 2 |
+| $D_w$ | 均衡分配后任一 worker 的 decode | 两个 A 加两个 B |
+| $P_w$ | 均衡分配后任一 worker 的 prefill | 两段 prefix 各带两个独立尾部 |
+
+### 代入图上的数
+
+$$D_0=D_1=2\times8+2\times2=20$$
+
+$$P_0=P_1=2\times(6+2\times2)=20,\qquad P_{total}=40$$
+
+$$\Delta P=40-28=12,\qquad \Delta F=32-20=12$$
+
+这组对照只说明两笔成本会一起变，不表示均衡分配总是更好。复用方式、调度以及真实 prefill／decode 成本都会改变结果。原文给出取舍动机，没有给这个分配或 12 单位的实测收益。
+
+### 接下来
+
+第 2 张卡问另一件事：四个较小的 loss 批次能否免去权重更新前等待完整 rollout 的时间？
+
+来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`。

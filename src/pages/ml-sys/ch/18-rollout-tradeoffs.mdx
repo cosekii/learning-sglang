@@ -17,6 +17,8 @@ Step 1 follows `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`, pinn
 
 Step 2 is a chapter map. Routing changes both prefill reuse and decode balance, delaying the weight update changes how many records enter each loss batch, and resizing the graph changes capacity. The cards are alternatives for different bottlenecks, not a sequence the article requires.
 
+Step 3 keeps Step 1's eight requests fixed and constructs a decode-balanced alternative. Each worker receives two A and two B requests, so both decode totals are $2\times8+2\times2=20$ instead of 32 and 8. Each worker now computes both 6-token prefixes, so prefill rises from $2\times(6+4\times2)=28$ to $2\times2\times(6+2\times2)=40$. This is a constructed cost comparison, not a routing policy prescribed or measured by the article.
+
 </details>
 
 <details class="i18n-zh">
@@ -25,5 +27,7 @@ Step 2 is a chapter map. Routing changes both prefill reuse and decode balance, 
 第 1 步依据固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`。prefix-maximum routing 把 prefix 相似的请求发给同一 worker，让 prefill 能复用共同开头；相似请求也可能都有长 decode，于是聚到同一 worker。A／B 两组、每 worker 四个请求、6 个共同 prefix token、2 个独立 prompt token 和 8／2 个 decode 单位都是本章构造值，用来同时算清两笔账，不是原文的硬件测量。
 
 第 2 步给出本章地图：路由同时影响 prefill 复用和 decode 均衡，推迟权重更新改变每批 loss 的记录数，扩大计算图改变容量。三张卡对应不同瓶颈，不是原文要求按顺序执行的组合。
+
+第 3 步固定第 1 步的八个请求，构造一个按 decode 均衡的分配。每个 worker 分到两个 A 和两个 B，decode 都变成 $2\times8+2\times2=20$，不再是 32 和 8。每个 worker 现在要计算两段 6-token prefix，因此 prefill 从 $2\times(6+4\times2)=28$ 增到 $2\times2\times(6+2\times2)=40$。这是构造的成本对照，不是原文指定或实测的路由策略。
 
 </details>
