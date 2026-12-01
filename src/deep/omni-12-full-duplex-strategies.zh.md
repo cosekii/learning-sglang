@@ -114,19 +114,25 @@ $$
 | $C$ | 切点后保留的回答行数 | 18 | 本步 |
 | $C_D$ | 交付位置 D 允许的回答行数 | 28 | 本步 |
 | $C_H$ | 播放位置 H 报告后保留的回答行数 | 18 | 本步 |
-| $P$ | talker prefill 读取的文字行数 | 3 | Qwen `PREFILL_TEXT_ROWS` |
+| $P$ | talker prefill 读取的文字行数 | 3 | Qwen <code>PREFILL_<wbr>TEXT_ROWS</code> |
 | $D$ | 已交付声音的位置 | 2,000 ms | 第 1 步 |
 | $H$ | 客户端报告的播放位置 | 1,200 ms | 第 1 步 |
-| $F$ | 一个 codec 帧的时长 | 80 ms | Qwen `CODEC_FRAME_MS` |
+| $F$ | 一个 codec 帧的时长 | 80 ms | Qwen <code>CODEC_<wbr>FRAME_MS</code> |
 
 ### 代入图上的数
 
 $$
-C_D = 3 + \left\lfloor 2{,}000 \div 80 \right\rfloor = 28
+\begin{aligned}
+C_D &= 3 + \left\lfloor 2{,}000 \div 80 \right\rfloor \\
+&= 28
+\end{aligned}
 $$
 
 $$
-C_H = 3 + \left\lfloor 1{,}200 \div 80 \right\rfloor = 18
+\begin{aligned}
+C_H &= 3 + \left\lfloor 1{,}200 \div 80 \right\rfloor \\
+&= 18
+\end{aligned}
 $$
 
 正常 graph 会把 `reply.delivered` 转成 `qwen.truncate`。客户端之后发来的 truncate 只能把切点继续往前挪。如果 D 是零，Qwen 不保留没听过的回答，而把原来的说话内容带入下一单元重新提问。
@@ -135,7 +141,7 @@ $$
 
 streaming cascade 保存文字消息，不保存 Qwen 的 codec 行记录，因此需要一套文字与声音的对齐规则。
 
-出处：`sglang_omni/models/qwen3_omni/thinker_session.py:38-42,87-89,167-223`；`sglang_omni/models/qwen3_omni/session_input.py:184-205,253-260`；`tests/unit_test/qwen3_omni/test_session_input.py:87-138`。
+出处：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>thinker_session.py:38-42,87-89,167-223</code>；<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>session_input.py:184-205,253-260</code>；<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_session_input.py:87-138</code>。
 
 ## 第 5 步 · cascade 对齐句子
 

@@ -114,19 +114,25 @@ $$
 | $C$ | Reply rows retained after the cut | 18 | This step |
 | $C_D$ | Reply rows allowed by delivered position D | 28 | This step |
 | $C_H$ | Reply rows retained after playback position H | 18 | This step |
-| $P$ | Text rows consumed by talker prefill | 3 | Qwen `PREFILL_TEXT_ROWS` |
+| $P$ | Text rows consumed by talker prefill | 3 | Qwen <code>PREFILL_<wbr>TEXT_ROWS</code> |
 | $D$ | Delivered audio position | 2,000 ms | Step 1 |
 | $H$ | Client-reported playback position | 1,200 ms | Step 1 |
-| $F$ | Duration of one codec frame | 80 ms | Qwen `CODEC_FRAME_MS` |
+| $F$ | Duration of one codec frame | 80 ms | Qwen <code>CODEC_<wbr>FRAME_MS</code> |
 
 ### The numbers on the stage
 
 $$
-C_D = 3 + \left\lfloor 2{,}000 \div 80 \right\rfloor = 28
+\begin{aligned}
+C_D &= 3 + \left\lfloor 2{,}000 \div 80 \right\rfloor \\
+&= 28
+\end{aligned}
 $$
 
 $$
-C_H = 3 + \left\lfloor 1{,}200 \div 80 \right\rfloor = 18
+\begin{aligned}
+C_H &= 3 + \left\lfloor 1{,}200 \div 80 \right\rfloor \\
+&= 18
+\end{aligned}
 $$
 
 The normal graph sends `reply.delivered` as `qwen.truncate`. A later client truncate can only move the cut further back. If D is zero, Qwen does not retain an unheard answer: it carries the original utterance into the next unit and asks it again.
@@ -135,7 +141,7 @@ The normal graph sends `reply.delivered` as `qwen.truncate`. A later client trun
 
 The streaming cascade stores text messages rather than Qwen's codec-row history, so it needs a text-to-audio alignment rule.
 
-Sources: `sglang_omni/models/qwen3_omni/thinker_session.py:38-42,87-89,167-223`; `sglang_omni/models/qwen3_omni/session_input.py:184-205,253-260`; `tests/unit_test/qwen3_omni/test_session_input.py:87-138`.
+Sources: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>thinker_session.py:38-42,87-89,167-223</code>; <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>session_input.py:184-205,253-260</code>; <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_session_input.py:87-138</code>.
 
 ## Step 5 · The cascade aligns sentences
 
