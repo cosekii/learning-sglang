@@ -31,6 +31,22 @@ const TARGETS = {
       { t: '架子之外', c: 'cut' },
     ],
   },
+  4: {
+    en: [
+      { t: 'THE OLD MODEL FOLDER', c: 'label' },
+      { t: 'CHECK EACH FILE', c: 'label' },
+      { t: 'THE LINK', c: 'label' },
+      { t: 'A FILE THAT', c: 'label' },
+      { t: 'going back', c: 'cut' },
+    ],
+    zh: [
+      { t: '旧的模型文件夹', c: 'label' },
+      { t: '逐个文件核对', c: 'label' },
+      { t: '这个链接', c: 'label' },
+      { t: '对不上的文件', c: 'label' },
+      { t: '钥匙、权限', c: 'cut' },
+    ],
+  },
 };
 const views = [
   { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
@@ -148,6 +164,7 @@ try {
 }
 
 const bad = states.filter((st) => st.hits.length);
+const gated = bad.filter((st) => st.step === 3 || st.step === 4);
 const targetFailures = states
   .filter((st) => st.target && !st.target.ok)
   .map((st) => ({ view: st.view, step: st.step, phase: st.phase, target: st.target.target, reason: st.target.reason, frame: st.focusAttr }));
@@ -156,10 +173,12 @@ const report = {
   expected: EXPECTED,
   missing,
   targetFailures,
+  gatedCrossingCount: gated.length,
+  openCrossingCount: bad.length - gated.length,
   crossingCount: bad.length,
   crossingStates: bad.map((st) => ({ view: st.view, step: st.step, phase: st.phase, frame: st.focusAttr, hits: st.hits })),
   minFont: states.length ? Math.min(...states.map((st) => st.minFont)) : null,
 };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...report, states }, null, 2));
 console.log(JSON.stringify({ ...report, states: undefined }, null, 2));
-if (missing.length || states.length !== EXPECTED || targetFailures.length) process.exit(1);
+if (missing.length || states.length !== EXPECTED || targetFailures.length || gated.length) process.exit(1);

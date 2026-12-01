@@ -3,7 +3,9 @@
   "expected": 240,
   "missing": [],
   "targetFailures": [],
-  "crossingCount": 50,
+  "gatedCrossingCount": 0,
+  "openCrossingCount": 46,
+  "crossingCount": 46,
   "crossingStates": [
     {
       "view": "en-1440",
@@ -231,20 +233,6 @@
     },
     {
       "view": "en-390",
-      "step": 4,
-      "phase": 0,
-      "frame": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
-      },
-      "hits": [
-        "match the pinned files; skip the download [39.5,34.9,260.5,48.6]"
-      ]
-    },
-    {
-      "view": "en-390",
       "step": 5,
       "phase": 0,
       "frame": {
@@ -353,20 +341,6 @@
       },
       "hits": [
         "macOS 打开文件夹；旧 app 不变 [67.2,34.9,232.8,48.6]"
-      ]
-    },
-    {
-      "view": "zh-390",
-      "step": 4,
-      "phase": 0,
-      "frame": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
-      },
-      "hits": [
-        "对上固定的文件，就省掉下载 [78.5,34.9,221.5,48.6]"
       ]
     },
     {
@@ -483,20 +457,6 @@
     },
     {
       "view": "en-360",
-      "step": 4,
-      "phase": 0,
-      "frame": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
-      },
-      "hits": [
-        "match the pinned files; skip the download [39.5,35.8,260.5,48.8]"
-      ]
-    },
-    {
-      "view": "en-360",
       "step": 5,
       "phase": 0,
       "frame": {
@@ -605,20 +565,6 @@
       },
       "hits": [
         "macOS 打开文件夹；旧 app 不变 [67.2,35.8,232.8,48.8]"
-      ]
-    },
-    {
-      "view": "zh-360",
-      "step": 4,
-      "phase": 0,
-      "frame": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
-      },
-      "hits": [
-        "对上固定的文件，就省掉下载 [78.5,35.8,221.5,48.8]"
       ]
     },
     {
@@ -947,7 +893,11 @@
       "step": 4,
       "phase": 0,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "THE OLD MODEL FOLDER",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 58,
@@ -961,7 +911,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "CHECK EACH FILE",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 148,
@@ -975,7 +929,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "THE LINK",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 362,
         "y": 148,
@@ -989,7 +947,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "A FILE THAT",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 308,
@@ -1003,7 +965,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "going back",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 428,
@@ -1397,7 +1363,11 @@
       "step": 4,
       "phase": 0,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "旧的模型文件夹",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 58,
@@ -1411,7 +1381,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "逐个文件核对",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 148,
@@ -1425,7 +1399,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "这个链接",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 362,
         "y": 148,
@@ -1439,7 +1417,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "对不上的文件",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 308,
@@ -1453,7 +1435,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "钥匙、权限",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 12,
         "y": 428,
@@ -1851,12 +1837,16 @@
       "step": 4,
       "phase": 0,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "THE OLD MODEL FOLDER",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
+        "x": 11,
+        "y": 54,
+        "w": 278,
+        "h": 102
       },
       "minFont": 13.7484375
     },
@@ -1865,7 +1855,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "CHECK EACH FILE",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 156,
@@ -1879,7 +1873,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "THE LINK",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 286,
@@ -1893,7 +1891,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "A FILE THAT",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 406,
@@ -1907,7 +1909,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "going back",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 526,
@@ -2301,12 +2307,16 @@
       "step": 4,
       "phase": 0,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "旧的模型文件夹",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
+        "x": 11,
+        "y": 54,
+        "w": 278,
+        "h": 102
       },
       "minFont": 13.7484375
     },
@@ -2315,7 +2325,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "逐个文件核对",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 156,
@@ -2329,7 +2343,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "这个链接",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 286,
@@ -2343,7 +2361,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "对不上的文件",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 406,
@@ -2357,7 +2379,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "钥匙、权限",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 526,
@@ -2754,15 +2780,17 @@
       "view": "en-390",
       "step": 4,
       "phase": 0,
-      "hits": [
-        "match the pinned files; skip the download [39.5,34.9,260.5,48.6]"
-      ],
-      "target": null,
+      "hits": [],
+      "target": {
+        "target": "THE OLD MODEL FOLDER",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
+        "x": 11,
+        "y": 54,
+        "w": 278,
+        "h": 102
       },
       "minFont": 12.3484375
     },
@@ -2771,7 +2799,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "CHECK EACH FILE",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 156,
@@ -2785,7 +2817,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "THE LINK",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 286,
@@ -2799,7 +2835,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "A FILE THAT",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 406,
@@ -2813,7 +2853,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "going back",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 526,
@@ -3216,15 +3260,17 @@
       "view": "zh-390",
       "step": 4,
       "phase": 0,
-      "hits": [
-        "对上固定的文件，就省掉下载 [78.5,34.9,221.5,48.6]"
-      ],
-      "target": null,
+      "hits": [],
+      "target": {
+        "target": "旧的模型文件夹",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
+        "x": 11,
+        "y": 54,
+        "w": 278,
+        "h": 102
       },
       "minFont": 12.3484375
     },
@@ -3233,7 +3279,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "逐个文件核对",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 156,
@@ -3247,7 +3297,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "这个链接",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 286,
@@ -3261,7 +3315,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "对不上的文件",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 406,
@@ -3275,7 +3333,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "钥匙、权限",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 526,
@@ -3678,15 +3740,17 @@
       "view": "en-360",
       "step": 4,
       "phase": 0,
-      "hits": [
-        "match the pinned files; skip the download [39.5,35.8,260.5,48.8]"
-      ],
-      "target": null,
+      "hits": [],
+      "target": {
+        "target": "THE OLD MODEL FOLDER",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
+        "x": 11,
+        "y": 54,
+        "w": 278,
+        "h": 102
       },
       "minFont": 11.298437499999999
     },
@@ -3695,7 +3759,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "CHECK EACH FILE",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 156,
@@ -3709,7 +3777,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "THE LINK",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 286,
@@ -3723,7 +3795,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "A FILE THAT",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 406,
@@ -3737,7 +3813,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "going back",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 526,
@@ -4140,15 +4220,17 @@
       "view": "zh-360",
       "step": 4,
       "phase": 0,
-      "hits": [
-        "对上固定的文件，就省掉下载 [78.5,35.8,221.5,48.8]"
-      ],
-      "target": null,
+      "hits": [],
+      "target": {
+        "target": "旧的模型文件夹",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
-        "x": 7,
-        "y": 50,
-        "w": 286,
-        "h": 104
+        "x": 11,
+        "y": 54,
+        "w": 278,
+        "h": 102
       },
       "minFont": 11.298437499999999
     },
@@ -4157,7 +4239,11 @@
       "step": 4,
       "phase": 1,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "逐个文件核对",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 156,
@@ -4171,7 +4257,11 @@
       "step": 4,
       "phase": 2,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "这个链接",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 286,
@@ -4185,7 +4275,11 @@
       "step": 4,
       "phase": 3,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "对不上的文件",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 406,
@@ -4199,7 +4293,11 @@
       "step": 4,
       "phase": 4,
       "hits": [],
-      "target": null,
+      "target": {
+        "target": "钥匙、权限",
+        "ok": true,
+        "reason": "contained"
+      },
       "focusAttr": {
         "x": 7,
         "y": 526,
