@@ -316,15 +316,17 @@ $$ \text{row}' = \mathrm{retry}(\text{audio.wav},\ \text{settings now}),\qquad \
 
 ### 图上是什么
 
-- 画面按顺序形成：先出现字段表头，字段一组一组到达——`id`/`created_at`/`kind`，再 `app`/`text`/`heard`，再 `instruction`/`target_lang`，再 `selection`/`typed`——同时表格下面一行 JSON 对象逐键变长，最后收尾。例子是一条 `app = Mail` 的听写记录。
+- 画面按顺序形成：先出现字段表头，字段一组一组到达——`id`/`created_at`/`kind`，再 `app`/`text`/`heard`，再 `instruction`/`target_lang`，再 `selection`/`typed`——同时表格下面一个 JSON 对象逐键变长。例子是一条 `app = Mail` 的听写记录。
 - 表的每一行是 `historyapi.Row` 的一个字段；右列写着它什么时候会进对象。
-- `id`、`created_at`、`kind`、`text`、`heard` 总是有。
-- `app` 只在知道应用时有；`instruction` 只在带口述的改写里有；`target_lang` 只在翻译里有；`selection` 只在「包含选中文字」打开时有；`typed` 还要同时满足该设置、改写和口述。
-- 下面两行说：结构里有十个字段，但空的可选字段不写。
+- `id`、`created_at`、`kind`、`text`、`heard` 总是有键。`heard` 的值可以是空字符串：改写会清空它（`row.go:39-41`）。
+- `app` 只在知道应用时有；`instruction` 只在带口述的改写里有；`target_lang` 只在翻译里有；`selection` 要在「包含选中文字」打开、而且真的有选中文字时才有；`typed` 还要同时满足该设置、改写、口述和输入文字。
+- 对象在六个键处停住：这条记录没有 `instruction`、`target_lang`、`selection` 和 `typed`。它下面的注解说文件里这个对象是一行。
 
 ### 对象和字段
 
 `historyapi.Row` 是结构定义；结构体从 `Voxt/internal/historyapi/row.go:22` 开始。`omitempty` 标在 `app`、`instruction`、`target_lang`、`selection`、`typed` 上（`row.go:26`、`row.go:29-32`）。JSONL 渲染器把整行编码（`render.go:38-42`），所以空的可选字段连键都不出现。
+
+`heard` 是识别写出来的文字；`text` 是最后交付的文字，经过词典和整理。改写没有听写，所以 `heard` 的值是空的，但键还在，因为 `heard` 没有 `omitempty`。
 
 $$
 \begin{aligned}
@@ -344,8 +346,8 @@ $$
 | `heard` | 总是 |
 | `instruction` | 带口述的改写（`omitempty`） |
 | `target_lang` | 翻译（`omitempty`） |
-| `selection` | 包含选中文字打开时（`omitempty`） |
-| `typed` | 该设置 + 改写 + 口述（`omitempty`） |
+| `selection` | 包含选中文字打开，且有选中文字（`omitempty`） |
+| `typed` | 该设置 + 改写 + 口述 + 输入文字（`omitempty`） |
 
 每个字段的出处：
 - `id` → <code>row.go:23</code>
@@ -363,12 +365,14 @@ $$
 
 | 记录 | 对象里的键 |
 |---|---|
-| 听写，应用未知 | 10 个里的 8 个：没有 `app`、`instruction` 或 `target_lang` |
-| 听写，Mail | 10 个里的 9 个：有 `app` |
-| 翻译 | 10 个：有 `app`（`Mail`）和 `target_lang` |
-| 带口述的改写 | 10 个：有 `app`（`Mail`）和 `instruction` |
+| 听写，应用未知 | 10 个里的 5 个：`id`、`created_at`、`kind`、`text`、`heard` |
+| 听写，Mail | 10 个里的 6 个：多一个 `app` |
+| 翻译，Mail，口述 | 10 个里的 7 个：多一个 `target_lang`；没有 `instruction` |
+| 翻译，Mail，有选中文字 | 10 个里的 8 个：多一个 `selection` |
+| 改写，Mail，口述指令 | 10 个里的 7 个：多一个 `instruction`；`heard` 是空字符串 |
+| 改写，Mail，口述指令 + 输入文字，有选中文字 | 10 个里的 9 个：多 `instruction`、`selection`、`typed`；没有 `target_lang` |
 
-`selection` 和 `typed` 还要设置打开才加，所以键数可能更少。重点不是数键，而是上表哪几个字段可能缺席。
+没有哪条记录十个键全有。`instruction` 只属于改写，`target_lang` 只属于翻译，所以最多九个。
 
 ### 参数和范围
 

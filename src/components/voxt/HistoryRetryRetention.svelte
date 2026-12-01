@@ -64,8 +64,8 @@
     en: 'The picture builds in order: the history-row box with its old text appears, then read the file, recognize and run the settings boxes arrive one at a time with their arrows, then the update-the-same-row box shows the old text struck through, the new text flies in to replace it, and the lines about inserting nothing appear.',
     zh: '画面按顺序形成：先出现装着旧文字的历史记录框，读文件、重新识别、跑现在的设置三个框带着箭头依次到达；随后改同一条记录的框里旧文字被划掉，新文字飞入替换，最后出现不插入文字的几行。',
   }, {
-    en: 'The picture builds in order: the field table header appears, then the fields arrive group by group: id, created_at and kind, then app, text and heard, then instruction and target_lang, then selection and typed; at the same time one JSON object line grows below the table, adding its keys as the fields arrive and closing at the end.',
-    zh: '画面按顺序形成：先出现字段表头，字段再一组一组到达：id、created_at、kind，再 app、text、heard，再 instruction、target_lang，再 selection、typed；同时表格下面一行 JSON 对象逐段变长，随字段出现加入对应的键，最后收尾。',
+    en: 'The picture builds in order: the field table header appears, then the fields arrive group by group: id, created_at and kind, then app, text and heard, then instruction and target_lang, then selection and typed. Below the table one JSON object grows key by key and closes at six keys, because this Transcribe row carries no instruction, target_lang, selection or typed.',
+    zh: '画面按顺序形成：先出现字段表头，字段再一组一组到达：id、created_at、kind，再 app、text、heard，再 instruction、target_lang，再 selection、typed。表格下面一个 JSON 对象逐段变长，到六个键就收尾，因为这条听写记录没有 instruction、target_lang、selection 和 typed。',
   }, {
     en: 'The picture builds in order: an empty document box appears, then the day heading, then the first entry line grows in place from its time to its app to its full text, the other two lines arrive, and finally the lines listing what a Markdown file and both formats never write.',
     zh: '画面按顺序形成：先出现空的文档框，再出现日标题，第一行记录在原地从时间加起，再加应用，再到完整文字；另外两行随后到达；最后出现 Markdown 不写和两种格式都不写的几行。',
@@ -88,7 +88,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [720, 700, 700, 700, 760, 720, 470, 450, 800] : [440, 440, 470, 510, 500, 460, 400, 360, 540])[step]);
+  const H = $derived((phone ? [720, 700, 700, 700, 760, 720, 470, 450, 800] : [440, 440, 470, 510, 500, 460, 440, 360, 540])[step]);
   // Every step builds its state instead of showing a finished frame:
   // Step 1: empty row box, then kind/app, then text, then the recording,
   //   then the row count and the no-clock box.
@@ -112,7 +112,7 @@
   //   boundary lines.
   const PHASE_COUNTS = [6, 6, 6, 6, 6, 7, 6, 6, 7];
   // Phone LoopProgress spots per step, kept clear of content and footnotes.
-  const LP_PHONE: [number, number][] = [[228, 660], [228, 646], [228, 646], [228, 640], [228, 700], [228, 660], [228, 412], [228, 404], [228, 736]];
+  const LP_PHONE: [number, number][] = [[228, 660], [228, 646], [228, 646], [228, 640], [228, 700], [228, 660], [228, 432], [228, 404], [228, 736]];
   const PHASE_MS = 900;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -725,7 +725,7 @@
       {:else if step === 6}
         <text x="20" y="22" class="tag strong">{t('EXPORT · JSONL · ONE OBJECT A LINE', '导出 · JSONL · 一行一个对象')}</text>
         {#if phone}
-          <text x="20" y="46" class="tag">{t('Each {…} is one record.', '每个 {…} 是一条记录。')}</text>
+          <text x="20" y="46" class="tag">{t('One record’s object below.', '下面是其中一条记录的对象。')}</text>
           <text x="20" y="66" class="tag">{t('Empty optional fields are left out.', '空的可选字段不写。')}</text>
           {#if phase >= 1}
             <g transition:fade>
@@ -742,8 +742,8 @@
             { name: 'heard', en: 'always', zh: '总是', ph: 3 },
             { name: 'instruction', en: 'Rewrite + words', zh: '改写 + 口述', ph: 4 },
             { name: 'target_lang', en: 'Translate', zh: '翻译', ph: 4 },
-            { name: 'selection', en: 'with the setting', zh: '设置打开时', ph: 5 },
-            { name: 'typed', en: 'setting + Rewrite + words', zh: '设置 + 改写 + 口述', ph: 5 },
+            { name: 'selection', en: 'setting on + text selected', zh: '打开设置 + 有选中文字', ph: 5 },
+            { name: 'typed', en: 'setting + Rewrite + words + typed', zh: '设置 + 改写 + 口述 + 输入文字', ph: 5 },
           ] as f, i}
             {#if phase >= f.ph}
               <text x="34" y={122 + i * 22} class="mono" in:fly={{ y: 8, duration: 300, delay: (i % 3) * 120 }}>{f.name}</text>
@@ -755,15 +755,14 @@
           {/if}
           {#if phase >= 3}
             <text x="20" y="356" class="mono">"2026-11-26T09:14","kind":"transcribe",</text>
-          {/if}
-          {#if phase >= 4}
-            <text x="20" y="374" class="mono">"app":"Mail"{phase >= 5 ? ',"text":"send it to Priya."}' : ','}</text>
+            <text x="20" y="374" class="mono">"app":"Mail","text":"send it to Priya.",</text>
+            <text x="20" y="392" class="mono">"heard":"send it to Priya."}</text>
           {/if}
           {#if phase >= 5}
-            <text x="20" y="398" class="tag">{t('…one object, one line. Empty optional keys are left out.', '……一个对象一行。空的可选键不写。')}</text>
+            <text x="20" y="418" class="tag">{t('One line in the file; wrapped here to fit.', '文件里是一行；这里为排版折开。')}</text>
           {/if}
         {:else}
-          <text x="20" y="46" class="tag">{t('The whole row schema, minus empty optional fields. Each {…} below is one record.', '整份记录结构，去掉空的可选字段。下面每个 {…} 是一条记录。')}</text>
+          <text x="20" y="46" class="tag">{t('The whole row schema, minus empty optional fields. The object below is one record.', '整份记录结构，去掉空的可选字段。下面这个对象是一条记录。')}</text>
           {#if phase >= 1}
             <g transition:fade>
               <text x="40" y="88" class="boxtitle">{t('field', '字段')}</text>
@@ -779,8 +778,8 @@
             { name: 'heard', en: 'always', zh: '总是', ph: 3 },
             { name: 'instruction', en: 'Rewrite with spoken words', zh: '改写且有口述', ph: 4 },
             { name: 'target_lang', en: 'Translate', zh: '翻译', ph: 4 },
-            { name: 'selection', en: 'include selected text on', zh: '包含选中文字打开时', ph: 5 },
-            { name: 'typed', en: 'that setting + Rewrite + spoken words', zh: '该设置 + 改写 + 口述', ph: 5 },
+            { name: 'selection', en: 'setting on + text selected', zh: '打开设置 + 有选中文字', ph: 5 },
+            { name: 'typed', en: 'setting + Rewrite + spoken + typed', zh: '设置 + 改写 + 口述 + 输入文字', ph: 5 },
           ] as f, i}
             {#if phase >= f.ph}
               <text x="40" y={118 + i * 22} class="mono" in:fly={{ y: 8, duration: 300, delay: (i % 3) * 120 }}>{f.name}</text>
@@ -788,10 +787,14 @@
             {/if}
           {/each}
           {#if phase >= 2}
-            <text x="20" y="340" class="mono">{phase >= 3 ? '{"id":"7f3","created_at":"2026-11-26T09:14","kind":"transcribe",' : '{"id":"7f3",'}</text>
+            <text x="20" y="340" class="mono">{phase >= 3 ? '{"id":"7f3","created_at":' : '{"id":"7f3",'}</text>
           {/if}
-          {#if phase >= 4}
-            <text x="20" y="360" class="mono">"app":"Mail"{phase >= 5 ? ',"text":"send it to Priya."}' : ','}</text>
+          {#if phase >= 3}
+            <text x="20" y="360" class="mono">"2026-11-26T09:14","kind":"transcribe",</text>
+            <text x="20" y="380" class="mono">"app":"Mail","text":"send it to Priya.","heard":"send it to Priya."}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x="20" y="404" class="tag">{t('One line in the file; wrapped here to fit.', '文件里是一行；这里为排版折开。')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('historyapi/row.go · FromEntry · render.go', 'historyapi/row.go · FromEntry · render.go') : t('Source: historyapi/row.go Row tags · FromEntry · render.go JSONL', '出处：historyapi/row.go 的 Row 标签 · FromEntry · render.go 的 JSONL')}</text>
