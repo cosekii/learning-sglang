@@ -1,3 +1,13 @@
+## 2026-12-01 05:56 PST · lane k1 · Omni-89 Step 4 逐相图例硬门补修
+
+- **范围**：接已推 `732ccaeb` 的复审意见，只改 Step 4 图例、目标审计、生成 transcript 和本报告；核心启动链、双语 deep、其他章和其他书未动。
+- **修复**：蓝／橙／红／灰图例不再全相位常驻。蓝色只在有 `done` 行时出现，橙色只在有 `current` 行时出现，红色只在有 `failed` 行时出现，灰色只在有 `pending` 行时出现。这样 phase 0 只有灰色，phase 4 只有蓝色，phase 6 没有橙色；phase 4 没有 pending 对象时也不保留灰色空图例。
+- **审计补强**：`.bot/out/omni89-startup-audit.mjs` 现在逐相收集 `data-legend-swatch`，并把四种图例与当前启动行状态做双向断言：有对象必须有色例，有色例必须有对象。最终 `.bot/out/omni89-after/report.json` 仍为 **28 入口、63 舞台状态＋16 deep 状态、`failures=[]`**，最低 **11.760296 CSS px**；报告中的「每种状态的 fill 与图例」现有逐相 DOM 证据。
+- **目标门复跑**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；目标 audit 全过；transcript 连续生成均为 **6 步、0 flags、1,044 词**，SHA-256 `b79c4e8d8a616877b3cf820dedefa5a7495a2040ca99ea8a6563e2bf2d0d55b6`；readability **6 步、0 机械问题**；`deep-check 01`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 4 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **分数与证据边界**：Step 4 作者定点复评保持 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，新增内容洞与最终 DOM 显示洞 **0**；Omni-89 是否关闭仍由协调固定复审决定。当前模型无 PNG 输入，不声称视觉通过。自起 **4528** dev server 留到 Omni-87 收尾统一关闭。下一单元按 direction 为 **Omni-87**。
+
+---
+
 ## 2026-12-01 05:40 PST · lane k1 · Omni-89 Chapter 1 Step 4 启动就绪链
 
 - **范围与提交**：开始 HEAD 与 `origin/tutorials` 均为 `0ec53e9d`，工作树干净；已推 Omni-82／88 不返工，按 direction 接 **Omni-89**。只改 Chapter 1 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。教程提交 **`a1c54f8c`** 已在 rebase 到 `4d8cb5c7` 后推送 `origin/tutorials`，最终工作树干净。

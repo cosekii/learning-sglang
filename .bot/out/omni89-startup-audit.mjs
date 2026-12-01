@@ -47,6 +47,7 @@ function stateInBrowser() {
       events: Object.fromEntries([...panel.querySelectorAll('[data-startup-event]')].map((event) => [event.getAttribute('data-startup-event'), event.getAttribute('data-state')])),
       paint: Object.fromEntries([...panel.querySelectorAll('[data-startup-event]')].map((event) => [event.getAttribute('data-startup-event'), event.querySelector('rect')?.getAttribute('fill')])),
     })),
+    legendSwatches: [...svg.querySelectorAll('[data-legend-swatch]')].map((el) => el.getAttribute('data-legend-swatch')),
     signature: texts.map((el) => `${el.textContent.trim()}:${Math.round(opacity(el) * 100)}`).join('|') + '::' + [...svg.querySelectorAll('rect,line,path')].filter((el) => !el.closest('defs,marker')).map((el) => `${el.tagName}:${el.getAttribute('fill')}:${el.getAttribute('stroke')}:${Math.round(opacity(el) * 100)}`).join('|'),
     minFont: Math.min(...sizes),
     outOfSvg: boxes.filter(({ rect }) => rect.left < srect.left - 1 || rect.right > srect.right + 1).map(({ el }) => el.textContent.trim()),
@@ -93,6 +94,11 @@ const checkState = (entry, s, requested, lang) => {
   if (target === 4) {
     if (!s.aria?.includes('successful start')) fail(entry, `stale aria ${s.aria}`);
     if (!has(s, lang === 'zh' ? 'ready = 启动完成' : 'ready = finished starting')) fail(entry, 'ready definition missing');
+    const objectStates = new Set(s.startup.flatMap((panel) => Object.values(panel.events)));
+    for (const kind of ['done', 'current', 'failed', 'pending']) {
+      const hasObject = objectStates.has(kind), hasSwatch = s.legendSwatches.includes(kind);
+      if (hasObject !== hasSwatch) fail(entry, `swatch ${kind}=${hasSwatch} but object=${hasObject}`);
+    }
     const successStates = {
       0: { spawn: 'pending', wait_wave_ready: 'pending', register_stage: 'pending', started: 'pending' },
       1: { spawn: 'done', wait_wave_ready: 'current', register_stage: 'pending', started: 'pending' },

@@ -112,6 +112,11 @@
     { event: 'register_stage', code: 'register_stage', detail: failurePhase >= 2 ? t('not reached after the error', '报错后不会走到') : t('not reached', '尚未走到'), state: 'pending' },
     { event: 'started', code: 'started = false', detail: failurePhase >= 2 ? t('request route: BLOCKED', '请求路线：阻止') : t('request route: closed', '请求路线：关闭'), state: failurePhase >= 2 ? 'failed' : 'pending' },
   ]);
+  const hasFailurePanel = $derived(phase >= 5);
+  const showDoneLegend = $derived(successStartupRows.some((row) => row.state === 'done') || (hasFailurePanel && failureStartupRows.some((row) => row.state === 'done')));
+  const showCurrentLegend = $derived(successStartupRows.some((row) => row.state === 'current') || (hasFailurePanel && failureStartupRows.some((row) => row.state === 'current')));
+  const showFailedLegend = $derived(hasFailurePanel && failureStartupRows.some((row) => row.state === 'failed'));
+  const showPendingLegend = $derived(successStartupRows.some((row) => row.state === 'pending') || (hasFailurePanel && failureStartupRows.some((row) => row.state === 'pending')));
   const stageY = (i: number) => 82 + i * 40;
   const processY = (i: number) => 230 + i * 34;
   type RouteNode = { name: string; x: number; y: number; w: number; h: number; device: string };
@@ -333,14 +338,30 @@
           {/each}
         </g>
       {/if}
-      <rect x={phone ? 6 : 60} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 22 : 76} y={phone ? 639 : 343} class="tag">{t('finished', '已完成')}</text>
-      <rect x={phone ? 72 : 230} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 88 : 246} y={phone ? 639 : 343} class="tag">{t('in progress', '进行中')}</text>
-      <rect x={phone ? 162 : 410} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
-      <text x={phone ? 178 : 426} y={phone ? 639 : 343} class="tag">{t('failed', '失败')}</text>
-      <rect x={phone ? 218 : 540} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" />
-      <text x={phone ? 234 : 556} y={phone ? 639 : 343} class="tag">{t('not reached', '尚未走到')}</text>
+      {#if showDoneLegend}
+        <g data-legend-swatch="done">
+          <rect x={phone ? 6 : 60} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 22 : 76} y={phone ? 639 : 343} class="tag">{t('finished', '已完成')}</text>
+        </g>
+      {/if}
+      {#if showCurrentLegend}
+        <g data-legend-swatch="current">
+          <rect x={phone ? 72 : 230} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 88 : 246} y={phone ? 639 : 343} class="tag">{t('in progress', '进行中')}</text>
+        </g>
+      {/if}
+      {#if showFailedLegend}
+        <g data-legend-swatch="failed">
+          <rect x={phone ? 162 : 410} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text x={phone ? 178 : 426} y={phone ? 639 : 343} class="tag">{t('failed', '失败')}</text>
+        </g>
+      {/if}
+      {#if showPendingLegend}
+        <g data-legend-swatch="pending">
+          <rect x={phone ? 218 : 540} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" />
+          <text x={phone ? 234 : 556} y={phone ? 639 : 343} class="tag">{t('not reached', '尚未走到')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two separate starts · code order, not a local model launch.', '两次独立启动 · 展示代码顺序，不是本机模型运行。')}</text>
       {:else if step === 4}
       <defs>
