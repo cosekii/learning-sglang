@@ -108,7 +108,7 @@
           {@const y = phone ? 76 + i * 128 : 96}
           {@const w = phone ? 250 : 150}
           {@const h = phone ? 96 : 142}
-          <g opacity={phase > i ? 1 : 0}>
+          <g opacity={phase >= i ? 1 : 0}>
             <rect x={x} y={y} width={w} height={h} rx="12" fill={node.tone === 'blue' ? 'var(--accent-soft)' : node.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={node.tone === 'blue' ? 'var(--accent)' : node.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
             <text x={x + w / 2} y={y + (phone ? 27 : 38)} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x={x + w / 2} y={y + (phone ? 62 : 86)} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>

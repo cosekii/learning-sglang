@@ -1,3 +1,15 @@
+## 2026-12-01 01:49 PST · lane k2 · ML-69 Chapter 6 Step 1 第四张训练卡末相可达
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1f709401`，工作树干净。按 direction 接 ML-69，只改 ML 6 Step 1 的一个 reveal 条件，新增可复跑审计和本报告；未改其他步、其他书、第 1 本受保护英文、ML-77／80 或 `.bot/memory/`。
+- **根因与修复**：Step 1 的 `PHASE_COUNTS[0]=4`，末相是 3；第四张卡 `i=3` 却要求 `phase > i`，因此 `TRAIN → v1`／「训练 → v1」永远不可达。组件只把卡片条件改为 `phase >= i`，箭头条件保持不变。现在四相分别显示 1、2、3、4 张卡。
+- **负控与正控**：新增 `.bot/out/ml69-step1-audit.mjs`，逐相断言实际可见卡名和数量，并在末相明确断言四卡全部可见。修复前 `.bot/out/ml69-step1-before/report.json` 为 **12 状态、`finalCardCounts=[3,3,3]`**，准确报出第四卡缺失；修复后 `.bot/out/ml69-step1/report.json` 为 **12 状态、`finalCardCounts=[4,4,4]`、`failures=[]`**。覆盖 English desktop、中文 desktop、中文 390 px，最低 **11.760336538461537 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=6` transcript **8 步、0 flags**，重生成后逐字不变；readability **8 步 0 机械问题**；`deep-check 06`、`zh-check`、全章英中 360／390／430 px mobile、中文 Step 1 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 1 的 R1 为「32 道题各写 8 个回答，收齐 256 个并打完分，才训练出 v1。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。这只修复局部 reveal，ML-07 的已关闭 verdict 不动，ML-69 是否关闭由协调固定复审决定。
+- **证据边界**：代表图 `.bot/out/ml69-step1/s1-en-1440-p3.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自修复前后真实 DOM、逐相可见卡名、几何和机械门。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4324** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4324 --config .bot/out/astro-k2.mjs`，地址 `http://localhost:4324/learning-sglang/ml-sys/ch/06-slime-rollout-loop/?step=1`。下一单元为 **ML-72（Chapter 7 Step 6 的 happens-before）**，之后 ML-78；P2 不提前处理。
+
+---
+
 ## 2026-12-01 01:25 PST · lane k1 · Omni-28 Step 9 复审四项修正
 
 - **范围**：接 `71243eef` 的复审意见，只改 Step 9 的组件、双语 deep、MDX、生成 transcript、定向审计与本报告。其他步、其他书和 queued finding 未动。
