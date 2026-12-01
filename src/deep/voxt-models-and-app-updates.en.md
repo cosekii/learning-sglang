@@ -151,14 +151,13 @@ Step 4 turns from the files to the process that reads them.
 
 $$ t_{\text{stop request}} = t_{\text{last use}} + T_{\text{idle}} \quad (T_{\text{idle}} \ge 0), \qquad T_{\text{idle}} < 0 \Rightarrow \text{no idle stop} $$
 
-$$ \text{unable to accept recognition after } 180\ \text{s} \Rightarrow \text{start fails and the process stops} $$
+| Symbol | What it is | Size |
+|---|---|---|
+| $t_{\text{last use}}$ | when the last use of the server ends | — |
+| $T_{\text{idle}}$ | the configured unused interval; a negative value disables idle unloading | 10 min in Automatic |
+| $t_{\text{stop request}}$ | when an unused server is asked to stop | $t_{\text{last use}} + T_{\text{idle}}$ |
 
-| Symbol | What it is | Size | Where it comes from |
-|---|---|---|---|
-| $t_{\text{last use}}$ | when the last use of the server ends | — | `server.go:60-64`, `215-229` |
-| $T_{\text{idle}}$ | the configured unused interval; a negative value disables idle unloading | 10 min in Automatic | `settings/models.go:105-135`, `server.go:231-251` |
-| $t_{\text{stop request}}$ | when an unused server is asked to stop | $t_{\text{last use}} + T_{\text{idle}}$ | `DefaultIdleTimeout`, `runtime.go:31` |
-| 180 s | the readiness timeout, not a promised loading time | seconds | `DefaultStartTimeout`, `runtime.go:30`, `44-46` |
+Sources: <code>server.go:<wbr>60-64</code>, <code>215-229</code>; <code>settings/<wbr>models.go:<wbr>105-135</code>, <code>server.go:<wbr>231-251</code>; <code>DefaultIdleTimeout</code>, <code>runtime.go:<wbr>31</code>.
 
 ### The numbers on the stage
 
@@ -167,7 +166,17 @@ $$ \text{unable to accept recognition after } 180\ \text{s} \Rightarrow \text{st
 | Automatic | $T_{\text{idle}} = 10$ min |
 | Settings | 5, 15, 30 or 60 min; keep until quit disables the idle timer |
 | Next use after a stop | start the server again |
-| Unable to accept recognition 180 s = 3 min after starting | fail the start and stop the process |
+
+### Behind the stage · not drawn
+
+The readiness timeout is not on the stage.
+
+$$ \text{unable to accept recognition after } 180\ \text{s} \Rightarrow \text{start fails and the process stops} $$
+
+| Rule | What it is | Where it comes from |
+|---|---|---|
+| 180 s | the readiness timeout, not a promised loading time | <code>DefaultStartTimeout</code>, <code>runtime.go:<wbr>30</code>, <code>44-46</code> |
+| 180 s = 3 min | the same timeout, converted | not drawn |
 
 ### Why a process at all
 

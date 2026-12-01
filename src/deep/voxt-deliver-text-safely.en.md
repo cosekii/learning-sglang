@@ -5,21 +5,25 @@
 ### On the stage
 
 - The stage builds in order: the start app, the switch arrow, the focus owner with an empty focused field, the answer text `send the deck to Priya` landing in that field, then the two bottom lines.
-- Left box: the **start app**, the app in front when you pressed the shortcut. It is `Request.Target`.
+- Left box: the **start app**, the app in front when you pressed the shortcut. It is the request's target app.
 - Right box: the **focus owner**, the process that owns the focused element. That owner is the destination.
 - `focus` is the field where typing goes. A floating window can keep the focus while another app is in front.
 - The bottom lines say the owner can be the start app, another app, or a floating window, and that the start app is not automatically the destination.
 
-### The rule
+### The rule behind the stage · not drawn
+
+`Request.Target`, the returned PID and `deliver` are code names behind the stage · not drawn; the stage labels the boxes in plain words only.
 
 `textio.focus` returns the focused element's own process PID, not the frontmost app's. `deliver` pastes into that process. `PasteCheck.targetReached` accepts a target that is either the app in front or the owner of the focused element, which is how a non-activating panel receives text.
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| start app | app in front at the shortcut; `Request.Target` | `Voxt/internal/deliver/deliver.go:97-98` |
-| focus owner | PID of the focused element's own process | `Voxt/helper/Sources/VoxtNewHelper/TextIO.swift:63-82` |
-| frontmost app | not always the focus owner | `TextIO.swift:63-65, 78-79` |
-| `targetReached` | target in front, or target owns the focus | `Voxt/helper/Sources/VoxtNewHelperKit/PasteCheck.swift:84-88` |
+| Symbol | Meaning |
+|---|---|
+| start app | app in front at the shortcut; `Request.Target` |
+| focus owner | PID of the focused element's own process |
+| frontmost app | not always the focus owner |
+| `targetReached` | target in front, or target owns the focus |
+
+Sources: <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:97-98</code>; <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:63-82</code>; <code>TextIO.swift:63-65,<wbr>78-79</code>; <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:84-88</code>.
 
 ### Why it matters
 

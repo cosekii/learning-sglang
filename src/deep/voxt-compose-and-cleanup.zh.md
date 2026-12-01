@@ -230,10 +230,10 @@ $$
 
 公开基线同第 1 步。
 
-- 只有 `Transcribe` 分片、各片共享 system：`Voxt/internal/compose/pieces.go:72-100`。
-- 分片阈值、语言边界与按序连接：`Voxt/internal/compose/pieces.go:18-27,102-190`。
-- 远端最多四片并行、草稿按序发布：`Voxt/internal/session/cleanup_together.go:14-21,42-103`。
-- 流式发布间隔：`Voxt/internal/session/write.go:17-18`；`Voxt/internal/session/cleanup_together.go:67-74`。
+- 只有 `Transcribe` 分片、各片共享 system：<code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:72-100</code>。
+- 分片阈值、语言边界与按序连接：<code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:18-27,<wbr>102-190</code>。
+- 远端最多四片并行、草稿按序发布：<code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:14-21,<wbr>42-103</code>。
+- 流式发布间隔：<code>Voxt/<wbr>internal/<wbr>session/<wbr>write.go:17-18</code>；<code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:67-74</code>。
 
 这段等待、边说边整理和分片的公开性能谱系收在本页末尾的「本章少讲了什么，为什么」；本步只讲分片与按序合回。
 

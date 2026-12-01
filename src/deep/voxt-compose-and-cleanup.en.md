@@ -230,10 +230,10 @@ Splitting limits a failure to one piece. The next step shows how the other piece
 
 Public baseline: same as Step 1.
 
-- Only Transcribe splits, with a shared system prompt: `Voxt/internal/compose/pieces.go:72-100`.
-- Thresholds, language boundaries and ordered joins: `Voxt/internal/compose/pieces.go:18-27,102-190`.
-- Up to four concurrent remote pieces and ordered drafts: `Voxt/internal/session/cleanup_together.go:14-21,42-103`.
-- Streaming publication interval: `Voxt/internal/session/write.go:17-18`; `Voxt/internal/session/cleanup_together.go:67-74`.
+- Only Transcribe splits, with a shared system prompt: <code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:72-100</code>.
+- Thresholds, language boundaries and ordered joins: <code>Voxt/<wbr>internal/<wbr>compose/<wbr>pieces.go:18-27,<wbr>102-190</code>.
+- Up to four concurrent remote pieces and ordered drafts: <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:14-21,<wbr>42-103</code>.
+- Streaming publication interval: <code>Voxt/<wbr>internal/<wbr>session/<wbr>write.go:17-18</code>; <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:67-74</code>.
 
 The public records for this wait, cleanup while speaking and piece splitting sit in this page's “What this chapter leaves out, and why”; this step stays on splitting and joining.
 

@@ -206,6 +206,8 @@ The start of a cue has one more rule. Step 5 covers the 300 ms lead-in.
 
 `pushFrame` adds the current frame to the ring before it calls `startUtterance` (`cutter.go:51-62`, `95-105`). `startUtterance` copies the whole ring into the cue buffer, then the loop appends the same first speech frame again (`cutter.go:62`). With a full 300 ms ring, the cue therefore holds 290 ms of earlier sound and the first 10 ms speech frame twice. The reported start is still `speech onset − 300 ms`.
 
+The stage draws only the 300 ms lead-in and the 3.40 s / 3.70 s times. The 350 ms minimum, the 800 speech threshold (`cutterSpeechRMS`), and the 290 ms plus duplicated frame are **derived · not drawn**.
+
 A short cue is refused in `finalize(end, true)`: `voicedDur < cutterMinUtterance` (350 ms) returns `false` (`cutter.go:119-127`). This runs on the pause path. When the file ends, `fileasr.Run` calls `c.Flush()` (`fileasr.go:67-68`), and `Flush` emits the remaining buffer directly, without calling `finalize` and without the 350 ms check (`cutter.go:84-92`).
 
 $$ \text{cue start} = \max(0,\ \text{speech onset} - 300\ \text{ms}),\qquad \text{keep}_{\text{pause}} \iff \text{voiced} \ge 350\ \text{ms} $$
@@ -219,14 +221,14 @@ $$ \text{cue start} = \max(0,\ \text{speech onset} - 300\ \text{ms}),\qquad \tex
 | 350 ms | the least speech a pause-ended cue needs | `cutterMinUtterance`, `cutter.go:13` |
 | $\text{keep}_{\text{pause}}$ | whether the pause path keeps the cue | `finalize(end, true)`, `cutter.go:119-127` |
 
-### Plugging in the stage's numbers
+### Worked numbers behind the stage · not drawn
 
 | Quantity | Value | Arithmetic |
 |---|---|---|
-| cue 2 speech starts | 3.70 s | constructed |
-| cue 2 starts | 3.40 s | $3.70 - 0.30$ |
-| a pause-ended cue with 200 ms of speech | dropped | $200 < 350$ |
-| the last 200 ms at EOF | kept | `Flush` skips the check, `cutter.go:84-92` |
+| cue 2 speech starts | 3.70 s | constructed and drawn |
+| cue 2 starts | 3.40 s | $3.70 - 0.30$, drawn |
+| a pause-ended cue with 200 ms of speech | dropped | $200 < 350$, constructed, not drawn |
+| the last 200 ms at EOF | kept | `Flush` skips the check, `cutter.go:84-92`, not drawn |
 
 ### Next
 
@@ -258,20 +260,21 @@ $$ \text{search} = [\,7 - 1,\ 7\,]\ \text{s},\qquad w^* = \arg\min_{w \subset \t
 | RMS | sound energy inside the window | `frameRMS`, `cutter.go:165` |
 | cut | the midpoint of $w^*$ in the buffer | `bestOff + winBytes/2`, `cutter.go:199`; 6.51 s here |
 
-### Plugging in the stage's numbers
+### Worked numbers behind the stage · not drawn
 
 | Quantity | Value | Where it comes from |
 |---|---|---|
-| continuous speech | 9 s | constructed |
-| search range | 6.0–7.0 s | $7 - 1$ to $7$ |
-| input quiet window | 6.45–6.55 s | constructed |
-| buffer at 7 s | 701 frames | 700 input frames plus a second copy of the first speech frame |
-| search start in the buffer | frame 601 | $701 - 100$ |
-| quiet frames in the buffer | 646–655 | input frames 645–654, shifted by the duplicate |
-| best offset | 45 frames | $646 - 601$ |
-| reported cut | 6.51 s | $(601 + 45 + 5) \times 10$ ms |
-| piece 1 | 0–6.51 s | the cut |
-| piece 2 | 6.51–9 s | $9 - 6.51 = 2.49$ |
+| continuous speech | 9 s | constructed and drawn |
+| search range | 6.0–7.0 s | $7 - 1$ to $7$, drawn |
+| input quiet window | 6.45–6.55 s | constructed and drawn |
+| reported cut | 6.51 s | drawn |
+| piece 1 | 0–6.51 s | the cut, drawn |
+| piece 2 | 6.51–9 s | $9 - 6.51 = 2.49$, drawn |
+| buffer at 7 s | 701 frames | 700 input frames plus a second copy of the first speech frame, not drawn |
+| search start in the buffer | frame 601 | $701 - 100$, not drawn |
+| quiet frames in the buffer | 646–655 | input frames 645–654, shifted by the duplicate, not drawn |
+| best offset | 45 frames | $646 - 601$, not drawn |
+| cut arithmetic | $(601 + 45 + 5) \times 10$ ms | the buffer calculation, not drawn |
 
 The first speech frame is stored twice. `pushFrame` adds it to the ring, `startUtterance` copies the whole ring (now holding that frame) into `c.buf`, and `pushFrame` then appends the same frame again (`cutter.go:51-62`). That extra frame shifts every later sample by 10 ms: the input quiet window at 6.45–6.55 s sits at buffer frames 646–655. The buffer holds 701 frames when input time reaches 7 s, so `quietestCutOffset` searches from buffer frame 601. The quiet window's offset is 45 frames, and the function adds half a window, 5 frames (`cutter.go:179-199`). The reported cut is therefore 6.51 s, one frame after the input window's 6.50 s midpoint. The next cue starts at that cut, so 2.49 s remains to 9 s.
 

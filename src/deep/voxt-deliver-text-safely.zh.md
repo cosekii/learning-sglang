@@ -5,21 +5,25 @@
 ### 图上是什么
 
 - 画面按顺序形成：先是 start app，再是切换箭头，再是焦点所属进程和它空着的焦点框，然后答案文字 `send the deck to Priya` 落进框里，最后是底部两行。
-- 左边的框是 **start app**，按快捷键那一刻在前面的 app，也就是 `Request.Target`。
+- 左边的框是 **start app**，按快捷键那一刻在前面的 app，也就是这次请求的目标 app。
 - 右边的框是 **focus owner**，拥有焦点元素的进程。这个所属进程就是目的地。
 - `focus` 是打字会落下的框。一个浮窗可以在别的 app 在前时仍然拿着焦点。
 - 底部两行说所属进程可以是 start app、别的 app，或一个浮窗；start app 不一定是目的地。
 
-### 规则
+### 图外规则 · 未画出
+
+`Request.Target`、返回的 PID 和 `deliver` 都是图外的代码名；图上只用白话标出两个框。
 
 `textio.focus` 返回焦点元素自己的进程 PID，不是最前面 app 的 PID。`deliver` 往那个进程贴。`PasteCheck.targetReached` 接受「在前面的 app」或「拥有焦点的 app」，所以非激活浮窗也能收到文字。
 
-| 符号 | 含义 | 出处 |
-|---|---|---|
-| start app | 按快捷键时的前台 app；`Request.Target` | `Voxt/internal/deliver/deliver.go:97-98` |
-| focus owner | 焦点元素自己进程的 PID | `Voxt/helper/Sources/VoxtNewHelper/TextIO.swift:63-82` |
-| frontmost app | 不一定是焦点所属进程 | `TextIO.swift:63-65, 78-79` |
-| `targetReached` | 目标在前面，或目标拥有焦点 | `Voxt/helper/Sources/VoxtNewHelperKit/PasteCheck.swift:84-88` |
+| 符号 | 含义 |
+|---|---|
+| start app | 按快捷键时的前台 app；`Request.Target` |
+| focus owner | 焦点元素自己进程的 PID |
+| frontmost app | 不一定是焦点所属进程 |
+| `targetReached` | 目标在前面，或目标拥有焦点 |
+
+出处：<code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:97-98</code>；<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:63-82</code>；<code>TextIO.swift:63-65,<wbr>78-79</code>；<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:84-88</code>。
 
 ### 为什么要分开
 

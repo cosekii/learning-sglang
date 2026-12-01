@@ -33,12 +33,17 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 
 $$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase passes}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
 
-| Symbol | What it is | Size | From |
-|---|---|---|---|
-| silence | quiet since the last sound | seconds | the track's speech detector |
-| 0.75 s | the pause that commits a phrase | 750 ms | `committer.go:11` |
-| 4 s | a long phrase, which commits at a shorter 0.3 s pause | 4 s | `committer.go:13` |
-| 8 s | the longest one live segment runs | 8 s | `committer.go:15` |
+The stage draws only the 0.75 s pause and the 8 s cap. The 4 s phrase length and the shorter 0.3 s pause are **derived · not drawn**.
+
+| Symbol | What it is | Size |
+|---|---|---|
+| silence | quiet since the last sound | seconds |
+| 0.75 s | the pause that commits a phrase | 750 ms |
+| 4 s | a long phrase, which commits at a shorter 0.3 s pause | 4 s |
+| 0.3 s | the shorter pause once the phrase passes 4 s | 300 ms |
+| 8 s | the longest one live segment runs | 8 s |
+
+Sources: <code>committer.go:11</code>, <code>committer.go:13</code>, <code>committer.go:15</code>; the speech detector is the track's own.
 
 ### The numbers on the stage
 

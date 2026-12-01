@@ -151,14 +151,13 @@ $$ \text{任务字节} = \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}
 
 $$ t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}} \quad (T_{\text{空闲}} \ge 0), \qquad T_{\text{空闲}} < 0 \Rightarrow \text{不因空闲停止} $$
 
-$$ \text{启动 180 秒仍不能接受识别} \Rightarrow \text{启动失败并停止进程} $$
+| 符号 | 是什么 | 大小 |
+|---|---|---|
+| $t_{\text{最后使用}}$ | 最后一次使用服务器结束 | — |
+| $T_{\text{空闲}}$ | 设置的未使用时长；负数关闭空闲卸载 | 自动模式 10 分钟 |
+| $t_{\text{停止请求}}$ | 未使用的服务器什么时候被请求停止 | $t_{\text{最后使用}} + T_{\text{空闲}}$ |
 
-| 符号 | 是什么 | 大小 | 从哪来 |
-|---|---|---|---|
-| $t_{\text{最后使用}}$ | 最后一次使用服务器结束 | — | `server.go:60-64`、`215-229` |
-| $T_{\text{空闲}}$ | 设置的未使用时长；负数关闭空闲卸载 | 自动模式 10 分钟 | `settings/models.go:105-135`、`server.go:231-251` |
-| $t_{\text{停止请求}}$ | 未使用的服务器什么时候被请求停止 | $t_{\text{最后使用}} + T_{\text{空闲}}$ | `DefaultIdleTimeout`，`runtime.go:31` |
-| 180 秒 | 就绪超时，不是承诺的加载时间 | 秒 | `DefaultStartTimeout`，`runtime.go:30`、`44-46` |
+出处：<code>server.go:<wbr>60-64</code>、<code>215-229</code>；<code>settings/<wbr>models.go:<wbr>105-135</code>、<code>server.go:<wbr>231-251</code>；<code>DefaultIdleTimeout</code>，<code>runtime.go:<wbr>31</code>。
 
 ### 代入图上的数
 
@@ -167,7 +166,17 @@ $$ \text{启动 180 秒仍不能接受识别} \Rightarrow \text{启动失败并�
 | 自动模式 | $T_{\text{空闲}} = 10$ 分钟 |
 | 设置 | 5、15、30 或 60 分钟；留到退出应用会关闭空闲计时器 |
 | 停止后再次使用 | 重新启动服务器 |
-| 启动 180 秒 = 3 分钟后仍不能接受识别 | 启动失败并停止进程 |
+
+### 图外推导 · 未画出
+
+就绪超时不在图上。
+
+$$ \text{启动 180 秒仍不能接受识别} \Rightarrow \text{启动失败并停止进程} $$
+
+| 规则 | 是什么 | 从哪来 |
+|---|---|---|
+| 180 秒 | 就绪超时，不是承诺的加载时间 | <code>DefaultStartTimeout</code>，<code>runtime.go:<wbr>30</code>、<code>44-46</code> |
+| 180 秒 = 3 分钟 | 同一个超时换算成分钟 | 未画出 |
 
 ### 为什么要有进程
 
