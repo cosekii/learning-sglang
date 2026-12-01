@@ -23,7 +23,7 @@ Step 4 follows the chunk decomposition at `ppo-gae-chunk.md:123-183` and `chunke
 
 Step 5 follows `S_global = S_local + s_prev * pow_vec[:Lc]` at `slime/utils/ppo_utils.py:548-557`. In normal time, a value at position $t$ in chunk $c$ receives $L_t+w^{b-t}A_b$, where $b=(c+1)C$ is the next chunk's first position. Here the carry is $A_4=10.75$, and distances 1 through 4 produce weights 0.5 through 0.0625. `src/ml-sys/numbers.ts` derives every value and throws unless all eight joined results equal serial GAE.
 
-Step 6 follows the complexity comparison at `ppo-gae-chunk.md:172-177` and the reported table at lines 240–254. Chunk-Scan has $T/C=512$ boundary carries and model terms $T+C^2=196{,}608$ cells, against $T^2=17{,}179{,}869{,}184$ for the full matrix. These are asymptotic terms, not byte allocations. The pinned function defaults to `chunk_size = 128`; the timing example uses 256. `tests/test_chunked_gae.py:12-60` checks serial and chunked advantages and returns at several sizes with tolerance $10^{-5}$, but this chapter did not rerun the test or benchmark. The chapter closes without claiming a whole-training speedup.
+Step 6 follows the complexity comparison at `ppo-gae-chunk.md:172-177` and the reported table at lines 240–254. Each sequence has $T/C=512$ chunks and $512-1=511$ inter-chunk carries. The model terms are $T+C^2=196{,}608$ cells, against $T^2=17{,}179{,}869{,}184$ for the full matrix. These are asymptotic terms, not byte allocations. The pinned function defaults to `chunk_size = 128`; the timing example uses 256. `tests/test_chunked_gae.py:12-60` checks serial and chunked advantages and returns at several sizes with tolerance $10^{-5}$, but this chapter did not rerun the test or benchmark. The chapter closes without claiming a whole-training speedup.
 
 </details>
 
@@ -40,6 +40,6 @@ Step 6 follows the complexity comparison at `ppo-gae-chunk.md:172-177` and the r
 
 第 5 步依据 `slime/utils/ppo_utils.py:548-557` 的 `S_global = S_local + s_prev * pow_vec[:Lc]`。翻回正常时间后，chunk $c$ 内位置 $t$ 的结果为 $L_t+w^{b-t}A_b$，其中 $b=(c+1)C$ 是下一块的第一个位置。本例传入值是 $A_4=10.75$，距离 1 到 4 对应权重 0.5 到 0.0625。`src/ml-sys/numbers.ts` 推导每个值，八个合并结果只要有一个不等于串行 GAE 就抛出错误。
 
-第 6 步依据 `ppo-gae-chunk.md:172-177` 的复杂度比较和第 240–254 行的报告表格。Chunk-Scan 有 $T/C=512$ 次块间传递，成本模型项为 $T+C^2=196{,}608$ 格；完整矩阵为 $T^2=17{,}179{,}869{,}184$ 格。这些是渐近项，不是字节分配。固定函数默认 `chunk_size = 128`，耗时例子使用 256。`tests/test_chunked_gae.py:12-60` 在多种尺寸下以 $10^{-5}$ 容差核对串行与分块的 advantages 和 returns，本章没有重跑测试或 benchmark。结尾不声称完整训练加速。
+第 6 步依据 `ppo-gae-chunk.md:172-177` 的复杂度比较和第 240–254 行的报告表格。每条序列有 $T/C=512$ 个小块，小块之间有 $512-1=511$ 次传递。成本模型项为 $T+C^2=196{,}608$ 格；完整矩阵为 $T^2=17{,}179{,}869{,}184$ 格。这些是渐近项，不是字节分配。固定函数默认 `chunk_size = 128`，耗时例子使用 256。`tests/test_chunked_gae.py:12-60` 在多种尺寸下以 $10^{-5}$ 容差核对串行与分块的 advantages 和 returns，本章没有重跑测试或 benchmark。结尾不声称完整训练加速。
 
 </details>

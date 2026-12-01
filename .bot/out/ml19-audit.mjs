@@ -8,7 +8,9 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://localhost:4321/learning-sglang').replace(/\/$/, '');
 const steps = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
+const checkStage = process.env.STAGE !== '0';
 const checkDeep = process.env.DEEP !== '0';
+const deepWidths = (process.env.WIDTHS || '1440,360,390,430').split(',').map(Number);
 const out = process.env.OUT || `.bot/out/ml19-audit${steps.length === 6 ? '' : `-${steps.join('-')}`}`;
 const finals = [3, 5, 5, 3, 6, 4];
 const states = [];
@@ -133,14 +135,17 @@ async function capture(page, combo, phase) {
 
 async function captureDeep(page, step, lang, width) {
   await openStep(page, step, lang, 'direct');
+  console.error(`  s${step} ${lang} ${width}: opened`);
   for (let i = 0; i < 220; i++) {
     const phase = await page.evaluate(`document.querySelector('.viz')?.getAttribute('data-animation-phase')`);
     if (phase === String(finals[step - 1])) break;
     await sleep(50);
   }
   await sleep(450);
+  console.error(`  s${step} ${lang} ${width}: final phase`);
   await page.evaluate(`(() => { const b = document.querySelector('button.deep'); if (b?.getAttribute('aria-expanded') !== 'true') b.click(); })()`);
   await sleep(450);
+  console.error(`  s${step} ${lang} ${width}: drawer opened`);
   const readDeep = `(() => {
     const body = document.querySelector('.deep-body');
     const panel = document.querySelector('#deep-panel');
@@ -151,13 +156,22 @@ async function captureDeep(page, step, lang, width) {
       katexErrors: document.querySelectorAll('.deep-body .katex-error').length,
       rawMath: body?.textContent.includes('$$') || false,
       overflow: body ? body.scrollWidth - body.clientWidth : null,
+      wide: body ? [...body.querySelectorAll('*')].filter((el) => !el.closest('.katex-mathml')).map((el) => ({
+        tag: el.tagName, className: String(el.className), text: el.textContent?.replace(/\\s+/g, ' ').trim().slice(0, 140),
+        scroll: el.scrollWidth - el.clientWidth,
+        right: el.getBoundingClientRect().right - body.getBoundingClientRect().right,
+      })).filter((item) => item.scroll > 1 || item.right > 1).sort((a, b) => Math.max(b.scroll, b.right) - Math.max(a.scroll, a.right)).slice(0, 20) : [],
       pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
       focusInside: panel?.contains(document.activeElement) || false,
     };
   })()`;
   const deep = await page.evaluate(readDeep);
+  console.error(`  s${step} ${lang} ${width}: drawer read`);
   for (let i = 0; i < 6; i++) await page.press('Tab');
   deep.focusContainedAfterTabs = await page.evaluate(`document.querySelector('#deep-panel')?.contains(document.activeElement) || false`);
+  console.error(`  s${step} ${lang} ${width}: focus checked`);
+  const png = await page.screenshot();
+  console.error(`  s${step} ${lang} ${width}: screenshot`);
   await page.press('Escape');
   await sleep(200);
   deep.escapeReturnedFocus = await page.evaluate(`document.activeElement === document.querySelector('button.deep')`);
@@ -166,7 +180,6 @@ async function captureDeep(page, step, lang, width) {
   check(deep.heading.includes(lang === 'en' ? `Step ${step}` : `第 ${step} 步`), `${name}: wrong section ${deep.heading}`);
   check(!deep.katexErrors && !deep.rawMath && deep.overflow <= 1 && !deep.pageOverflow, `${name}: rendering failed ${JSON.stringify(deep)}`);
   check(deep.focusInside && deep.focusContainedAfterTabs && deep.escapeReturnedFocus, `${name}: focus failed ${JSON.stringify(deep)}`);
-  const png = await page.screenshot();
   writeFileSync(join(out, `${name}.png`), png);
   deepStates.push({ name, step, lang, width, ...deep, pngMd5: createHash('md5').update(png).digest('hex') });
 }
@@ -174,13 +187,14 @@ async function captureDeep(page, step, lang, width) {
 let browser;
 try {
   browser = await launch({ width: 1440, height: 900 });
-  for (const step of steps) for (const combo of [
+  if (checkStage) for (const step of steps) for (const combo of [
     { lang: 'en', width: 1440 },
     { lang: 'zh', width: 1440 },
     { lang: 'zh', width: 390 },
   ]) {
     for (const entry of step === 1 ? ['direct'] : ['direct', 'previous']) {
       const current = { ...combo, step, entry };
+      console.error(`stage s${step} ${combo.lang} ${combo.width} ${entry}`);
       const page = await browser.tab({ width: combo.width, height: combo.width === 390 ? 1000 : 900, mobile: combo.width === 390 });
       await openStep(page, step, combo.lang, entry);
       let previous = null;
@@ -192,7 +206,8 @@ try {
       await page.close();
     }
   }
-  if (checkDeep) for (const step of steps) for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
+  if (checkDeep) for (const step of steps) for (const lang of ['en', 'zh']) for (const width of deepWidths) {
+    console.error(`deep s${step} ${lang} ${width}`);
     const page = await browser.tab({ width, height: width === 1440 ? 900 : 1000, mobile: width !== 1440 });
     await captureDeep(page, step, lang, width);
     await page.close();

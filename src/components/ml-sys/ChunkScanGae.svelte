@@ -45,8 +45,8 @@
     foot: 'Normal-time view of reversed Chunk-Scan; final values are checked against serial GAE.', footZh: '把反向 Chunk-Scan 画回正常时间；最终结果与串行 GAE 逐项一致。',
     mobileFoot: 'Normal-time view; final values match serial GAE.', mobileFootZh: '正常时间画法；结果与串行 GAE 一致。',
   }, {
-    caption: `Chunk-Scan keeps ${N.GAE_BENCH_CHUNKS} boundary carries, not ${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} token waits. The reported GAE time falls to ${N.GAE_BENCH_CHUNK_S.toFixed(6)} seconds.`,
-    captionZh: `Chunk-Scan 只留下 ${N.GAE_BENCH_CHUNKS} 次块间传递，不再逐 token 等待。报告中的 GAE 时间降到 ${N.GAE_BENCH_CHUNK_S.toFixed(6)} 秒。`,
+    caption: `Chunk-Scan keeps ${N.GAE_BENCH_CARRIES} boundary carries, not ${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} token waits. The reported GAE time falls to ${N.GAE_BENCH_CHUNK_S.toFixed(6)} seconds.`,
+    captionZh: `Chunk-Scan 只留下 ${N.GAE_BENCH_CARRIES} 次块间传递，不再逐 token 等待。报告中的 GAE 时间降到 ${N.GAE_BENCH_CHUNK_S.toFixed(6)} 秒。`,
     title: 'Chunk-Scan moves dependency to chunk boundaries', titleZh: 'Chunk-Scan 把依赖移到块边界',
     mobileTitle: 'Dependency at chunk boundaries', mobileTitleZh: '依赖移到块边界',
     foot: 'Pinned default chunk_size = 128; 256 is the reported test setting. GAE-only result.', footZh: '固定实现默认 chunk_size = 128；256 是报告测试设置。结果仅限 GAE。',
@@ -92,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 600, 600][step]);
+  const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 600, 560][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S : 0);
@@ -271,11 +271,12 @@
         </g>
         <text x={W / 2} y={phone ? 710 : 570} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
       {:else if step === 5}
-        <text x={phone ? 18 : 36} y="57" class="label">T = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} · C = {N.GAE_BENCH_CHUNK_SIZE} · {t('same final advantages', '最终优势分相同')}</text>
+        <text x={phone ? 18 : 36} y="57" class="label">T = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} · C = {N.GAE_BENCH_CHUNK_SIZE}</text>
+        <text x={phone ? 18 : 36} y="80" class="small">T / C = {N.GAE_BENCH_CHUNKS} {t('chunks', '个小块')}</text>
         {#each [
           { title: 'SERIAL', titleZh: '串行', value: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), valueZh: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), body: 'dependent steps · one per token', bodyZh: '次依赖计算 · 每个 token 一次', note: 'no T² matrix', noteZh: '不用 T² 矩阵', tone: 'blue' },
           { title: 'FULL MATRIX', titleZh: '完整矩阵', value: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), valueZh: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), body: 'weight cells · T²', bodyZh: '个权重格 · T²', note: 'all outputs together', noteZh: '同时得到所有输出', tone: 'plain' },
-          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CHUNKS} boundary carries`, valueZh: `${N.GAE_BENCH_CHUNKS} 次块间传递`, body: `${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} + ${N.GAE_CHUNK_KERNEL_CELLS.toLocaleString('en-US')} = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, bodyZh: `${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} + ${N.GAE_CHUNK_KERNEL_CELLS.toLocaleString('en-US')} = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, note: 'local chunks are independent', noteZh: '各块局部计算独立', tone: 'orange' },
+          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CARRIES} boundary carries`, valueZh: `${N.GAE_BENCH_CARRIES} 次块间传递`, body: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, bodyZh: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, note: `${N.GAE_BENCH_CHUNKS} independent local chunks`, noteZh: `${N.GAE_BENCH_CHUNKS} 个局部小块各自独立`, tone: 'orange' },
         ] as card, i}
           {@const show = phase >= i}
           {@const px = phone ? 25 : 25 + i * 235}
@@ -292,14 +293,14 @@
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <text x={barX} y={phone ? 505 : 335} class="small strong">{t('serial GAE', '串行 GAE')} · {N.GAE_BENCH_SERIAL_S.toFixed(6)} s</text>
           <rect x={barX} y={phone ? 520 : 350} width={barW} height="25" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <rect data-final-bar="serial" x={barX} y={phone ? 520 : 350} width={barW} height="25" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect data-final-bar="serial" x={barX} y={phone ? 520 : 350} width={barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S} height="25" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x={barX} y={phone ? 565 : 400} class="small strong">chunk 256 · {N.GAE_BENCH_CHUNK_S.toFixed(6)} s</text>
           <rect x={barX} y={phone ? 580 : 415} width={barW} height="25" rx="6" fill="var(--bg)" stroke="var(--line)" />
-          <rect data-final-bar="chunk" x={barX} y={phone ? 580 : 415} width={barW * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SERIAL_S} height="25" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <rect data-final-bar="chunk" x={barX} y={phone ? 580 : 415} width={barW * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SCALE_S} height="25" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 640 : 485} text-anchor="middle" class="result">{N.GAE_BENCH_SERIAL_S.toFixed(6)} ÷ {N.GAE_BENCH_CHUNK_S.toFixed(6)} = {N.GAE_BENCH_SPEEDUP.toFixed(1)}× · GAE only</text>
-          <text x={W / 2} y={phone ? 705 : 545} text-anchor="middle" class="small strong">{t('same GAE result · measure whole training separately', 'GAE 结果相同 · 完整训练另行测量')}</text>
+          <text x={W / 2} y={phone ? 705 : 525} text-anchor="middle" class="small strong">{t('same GAE result · measure whole training separately', 'GAE 结果相同 · 完整训练另行测量')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

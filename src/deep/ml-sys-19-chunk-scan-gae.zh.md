@@ -33,7 +33,7 @@ $$S=\frac{5.935994}{0.018390}=322.8\times$$
 
 下一步用四个 token 位置展开串行递推，看看每个结果为什么都要等右边的位置。
 
-来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254`。对应实现和正确性测试为 `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py` 和 `tests/test_chunked_gae.py`。
+来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254`。对应实现和正确性测试为 <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py` 和 `tests/test_chunked_gae.py`。
 
 ## 第 2 步 · 串行 GAE 从右往左算
 
@@ -75,7 +75,7 @@ $$A_0=1+0.5\times4.5=3.25$$
 
 下一步把同一个递推展开成矩阵。矩阵能同时算出四个输出，但权重数量随 $T^2$ 增长。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:63-94`；`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:402-423`（`vanilla_gae`）。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:63-94`；<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:402-423`（`vanilla_gae`）。
 
 ## 第 3 步 · 完整矩阵需要 T² 个权重
 
@@ -151,7 +151,7 @@ chunk 1 的右边界给出 $L_7=8$，随后 $L_6=7+0.5\times8=11$、$L_5=6+0.5\t
 
 chunk 0 的局部值还漏掉 chunk 1 的贡献。下一步把一个边界值传进 chunk 0，再对照串行 GAE 检查结果。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:123-183,188-238`；`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:426-538`。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:123-183,188-238`；<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:426-538`。
 
 ## 第 5 步 · 一个传入值连接两个小块
 
@@ -196,39 +196,43 @@ $$A=[3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]$$
 
 下一步比较串行、完整矩阵和 Chunk-Scan 的依赖长度与格子数，再回到报告耗时，不把它当成完整训练收益。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,214-234`；`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:540-565`。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,214-234`；<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:540-565`。
 
 ## 第 6 步 · 依赖移到块边界
 
-**一句话。** Chunk-Scan 保持优势分不变，在本例把 131,072 次串行 token 计算换成 512 次块间传递。
+**一句话。** Chunk-Scan 保持优势分不变，在本例把 131,072 次串行 token 计算换成 512 个小块之间的 511 次块间传递。
 
 ### 图上是什么
 
 - 串行卡有 $T=131{,}072$ 次依赖 token 计算，不需要 $T^2$ 矩阵。
 - 完整矩阵卡同时得到所有输出，但有 $T^2=17{,}179{,}869{,}184$ 个权重格。
-- Chunk-Scan 卡有 $T/C=512$ 次块间传递。成本模型的格子项为 $T+C^2=196{,}608$，其中局部 kernel 占 $C^2=65{,}536$ 格。
+- 舞台先算出 $T/C=512$ 个小块。Chunk-Scan 卡有 511 次块间传递，并注明 512 个局部小块各自独立。成本模型的格子项为 $T+C^2=196{,}608$。
 - 耗时柱沿用第 1 步的 0–6 秒刻度。结果只限 GAE。本章最后要求另行测量完整训练，不从想象的总时长里减掉这两个数。
 
 ### 公式与符号
 
-$$N_{\mathrm{chunks}}=\frac{T}{C},\qquad M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
+$$N_{\mathrm{chunks}}=\frac{T}{C},\qquad N_{\mathrm{carries}}=N_{\mathrm{chunks}}-1$$
+$$M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $T$ | 报告例子的 token 位置数 | 公开表格：131,072 |
-| $C$ | 报告测试的 chunk size | 公开表格：256 |
-| $N_{\mathrm{chunks}}$ | 本例的块数和块间传递数 | $131{,}072/256=512$ |
+| $T$ | 报告例子中每条序列的 token 位置数 | 公开表格：131,072 |
+| $C$ | 报告测试中每块的 token 数 | 公开表格：256 |
+| $N_{\mathrm{chunks}}$ | 每条序列的小块数 | $131{,}072/256=512$ |
+| $N_{\mathrm{carries}}$ | 这些小块之间的传递数 | $512-1=511$ |
 | $M_{\mathrm{full}}$ | 完整矩阵的权重格项 | $T^2$ |
 | $M_{\mathrm{chunk}}$ | 文章成本模型中的 Chunk-Scan 格子项 | $T+C^2$ |
 
 ### 代入图上的数
 
 $$N_{\mathrm{chunks}}=131{,}072/256=512$$
+$$N_{\mathrm{carries}}=512-1=511$$
 $$M_{\mathrm{full}}=131{,}072^2=17{,}179{,}869{,}184$$
 $$M_{\mathrm{chunk}}=131{,}072+256^2=131{,}072+65{,}536=196{,}608$$
-$$M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$$
 
-格子数是渐近成本项，不是实际分配字节。文章给 Chunk-Scan 的复杂度为时间 $O(TC)$、空间 $O(T+C^2)$。固定函数的默认值是 `chunk_size = 128`；256 是报告中的一个测试设置，不是普遍最优值。局部工作随 $C^2$ 增长，块间传递数随 $T/C$ 下降。
+图外推导：$M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$。
+
+固定实现按反向时间依次处理 512 个小块。反向后的第一块从 0 开始，所以后面 511 块各接收一次跨边界的传入值。格子数是渐近成本项，不是实际分配字节。文章给 Chunk-Scan 的复杂度为时间 $O(TC)$、空间 $O(T+C^2)$。固定函数的默认值是 `chunk_size = 128`；256 是报告中的一个测试设置，不是普遍最优值。局部工作随 $C^2$ 增长，块间传递数随 $T/C$ 下降。
 
 固定版本 `tests/test_chunked_gae.py:12-60` 在多种批长度和 chunk size 64、128、256 下比较串行与分块的 advantages 和 returns，容差为 $10^{-5}$。本章没有重跑这个测试或耗时实验。
 
@@ -236,4 +240,4 @@ $$M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$$
 
 本章在这里收尾。测量确认串行 GAE 是瓶颈时才考虑 Chunk-Scan，再针对实际负载测量显存和完整训练轮次。这里没有交给后续 ready 章的新问题。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`；`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:426-565` 和 `tests/test_chunked_gae.py:12-60`。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`；<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:426-565` 和 `tests/test_chunked_gae.py:12-60`。
