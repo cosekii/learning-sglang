@@ -1,3 +1,21 @@
+## 2026-11-30 21:29 PST · lane d · Voxt 07 目的地、两道门与剪贴板改成同对象变值（Voxt-07）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `eabff1b4`，工作树干净；中途远端前进到 `89e502c8`，按规矩 `git pull --rebase` 后提交为 `69ee14a1` 并推送。只改 `DeliverTextSafely.svelte`、本章双语 deep 和生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。direction 里的 Voxt-05／20 已关闭不动，Voxt-24 已在 `eabff1b4` 收尾，本轮接 **Voxt-07**。
+- **返工点（review `Voxt-07`「只有 reveal、M0/R5」）**：原五步只是把卡片逐一 fade/fly 进来。现在每步都有一个对象随相位改值，且是这一步 deep 讲的那一个：
+  - **Step 1**：同一个焦点框分两拍填字，`▏` → `send the deck to` → `send the deck to Priya`；start app 的框始终为空，说明文字跟焦点走。
+  - **Step 2**：框下判定行 `reading the focused element…` → `subrole = AXSecureTextField` → `secure first → stop`；末尾新增剪贴板状态，仍是 `grocery list`、`nothing pasted`，覆盖密码框写剪贴板之前的提前返回。
+  - **Step 3**：同一个 `AXWebArea` 元素的判定 `reading…` → `start app: writable` → `another app: must be editable` → `not writable → stop`，覆盖不可编辑提前返回，再走第 2 步出口。
+  - **Step 4**：一个框从 `send the deck to` → `send the deck to P` → `send the deck to Priya`，光标跟着移动；贴前读数 **16 字 · 光标 16**、贴后 **22 字 · 光标 22**，比较卡 `different → inserted`、`16 → 22`，对应「真实 before/after 文本和光标播放比较」。
+  - **Step 5**：一个剪贴板框按 `grocery list` → `send the deck to Priya` → `grocery list` 改值，再变 `someone else’s note` 并留下；快照小卡保留旧值，颜色图例按当前出现的对象逐段显示，覆盖 other-writer 的 `changeCount` 跳过放回。
+- **机制探针**：`.bot/out/voxt07-mechanism-probe.log`（脚本 `voxt07-mechanism-probe.mjs`）在真实 headless Chrome 里逐步记录 `data-animation-phase` 和同一对象文本。结果：Step 1 `""→send the deck to→send the deck to Priya`；Step 2 判定 `reading→subrole→secure stop`；Step 3 判定 `reading→start app: writable→another app: must be editable→not writable → stop`；Step 4 框 `send the deck to→send the deck to P→send the deck to Priya`、读数 `16→22`、比较 `16 → 22`；Step 5 剪贴板 `grocery list→send the deck to Priya→grocery list→someone else’s note`。五步都至少有两个机制状态，不是整景 fade。
+- **作者复评（不是协调 verdict）**：五步 R1–R5 各 **10/10**、机制 R6 各 **2/2**、易读各 **12/12**、原十二项各 **24/24**，新增冷读洞 **0**。R1 依次为「文字去拥有焦点的那个进程，可能是按快捷键的 app，也可能不是」「焦点是密码框就一个字都不贴，剪贴板也不动」「start app 里网页区域也算能写，换到别的 app 就必须报可编辑」「⌘V 后读同一个框，文字从 16 字变 22 字、光标跟着走，就是贴进去了」「剪贴板这个框先记旧值，贴上答案再放回；别人中间写过就留下别人的」。收敛到协调固定复审。
+- **硬门**：`npm run build` **74 页**通过；`BOOK=voxt ONLY=7` 的 transcript **5 步、0 flags**，readability **5 步 0 机械问题**，mobile **360／390／430 px 无布局断裂**，`zh-check` all clear，`deep-check 7` 通过，中文 Steps 1–5 字号门（最后改动后复跑 Step 5）全过，`git diff --check` 干净。transcript **1,341 词**，SHA-256 `1d1a85ed82296d891145dc33c97d785aae2afc7c3cedc395deab8610ec2441d4`。
+- **证据边界**：当前模型不支持读取 PNG，未声称看过图或视觉通过；结论来自真实浏览器 DOM、相位文本、transcript 几何和机械门。代表查看地址 `http://localhost:4321/learning-sglang/voxt/ch/deliver-text-safely/?step=4`（dev server 已关，复看运行 `npx astro dev --background`）。未跑全站回归、真实 Voxt、模型或主人最终视觉验收。
+- **其他环境改动（不入库）**：本 clone 的 `node_modules` 原是指向主 checkout 的符号链接，Vite dev 的 serving allow list 拒绝该真实路径，导致水合失败、transcript 卡在「animation did not reach final phase」。已把它换成 **204 MB 的本地 clonefile 拷贝**，dev/build 都能写本地 `.vite`；`node_modules` 不受 git 跟踪，提交内容不含此项。
+- **下一步**：按 direction 接 **Voxt-08（第 9 章保留时钟、Retry、导出、socket）**，再 **Voxt-13 的 Ch.19–20 子项**；P1 **Voxt-15** 在后，P2 **Voxt-23**（Ch.17 焦点描边）最后。Voxt-06 已推待固定复审，不自行核销。
+
+---
+
 ## 2026-11-30 21:19 PST · lane k1 · Omni-79 Chapter 8 Step 8 桌面卡片溢出
 
 - **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `cb6f8554`，工作树干净。按 direction 只修 **Omni-79**，教程 diff 为 `MeasureStreaming.svelte` 一行和对应生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。Omni-02 Chapter 3 留给下一单元，Omni-61 未动。
