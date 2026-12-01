@@ -17,8 +17,8 @@
     foot: 'Constructed example; cell counts are per input tensor.', footZh: '构造例；格子数按单个输入 tensor 计算。',
     mobileFoot: 'Constructed; counts per input tensor.', mobileFootZh: '构造例；按单个输入 tensor 计数。',
   }, {
-    caption: 'The wrapper left-aligns rewards and values. It fills the remaining cells with zero, then calls GAE once.',
-    captionZh: 'wrapper 把 reward 和 value 靠左放好，余格填 0，再调用一次 GAE。',
+    caption: 'The get_advantages_and_returns_batch wrapper left-aligns rewards and values. It zero-fills the rest, then calls GAE once.',
+    captionZh: 'wrapper 就是 get_advantages_and_returns_batch。它把 reward 和 value 靠左放好，余格填 0，再调用一次 GAE。',
     title: 'Copy left, zero-fill, then call GAE once', titleZh: '靠左复制，右侧填 0，调用一次 GAE',
     mobileTitle: 'Copy left · zero-fill · one call', mobileTitleZh: '靠左复制 · 填 0 · 一次调用',
     foot: 'Pinned wrapper, CP1 branch; no gather is needed.', footZh: '固定 wrapper 的 CP1 分支；不需要 gather。',
@@ -216,7 +216,11 @@
             {/each}
           {/each}
           {#if phase >= 5}
-            <line x1={phone ? 150 : gx + 115} y1={phone ? (ti === 0 ? 420 : 710) : 410} x2={phone ? 150 : 360} y2={phone ? 785 : 450} stroke="var(--accent)" stroke-width="2" marker-end="url(#gae-batch-arrow)" />
+            {#if phone}
+              <path data-call-path={tensor.key} d={ti === 0 ? 'M 150 420 H 28 V 748 H 110 V 785' : 'M 150 710 V 748 H 190 V 785'} fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#gae-batch-arrow)" />
+            {:else}
+              <line x1={gx + 115} y1="410" x2="360" y2="450" stroke="var(--accent)" stroke-width="2" marker-end="url(#gae-batch-arrow)" />
+            {/if}
           {/if}
         {/each}
         {#if phase >= 5}
