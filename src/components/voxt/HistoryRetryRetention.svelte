@@ -740,10 +740,10 @@
             { name: 'app', en: 'when known', zh: '知道时', ph: 3 },
             { name: 'text', en: 'always', zh: '总是', ph: 3 },
             { name: 'heard', en: 'always', zh: '总是', ph: 3 },
-            { name: 'instruction', en: 'Rewrite + words', zh: '改写 + 口述', ph: 4 },
-            { name: 'target_lang', en: 'Translate', zh: '翻译', ph: 4 },
+            { name: 'instruction', en: 'when it has instruction text', zh: '有指令文字时', ph: 4 },
+            { name: 'target_lang', en: 'when it has a target language', zh: '有目标语言时', ph: 4 },
             { name: 'selection', en: 'setting on + text selected', zh: '打开设置 + 有选中文字', ph: 5 },
-            { name: 'typed', en: 'setting + Rewrite + words + typed', zh: '设置 + 改写 + 口述 + 输入文字', ph: 5 },
+            { name: 'typed', en: 'setting + Rewrite + instruction + typed', zh: '设置 + 改写 + 指令 + 输入文字', ph: 5 },
           ] as f, i}
             {#if phase >= f.ph}
               <text x="34" y={122 + i * 22} class="mono" in:fly={{ y: 8, duration: 300, delay: (i % 3) * 120 }}>{f.name}</text>
@@ -754,7 +754,7 @@
             <text x="20" y="338" class="mono">{phase >= 3 ? '{"id":"7f3","created_at":' : '{"id":"7f3",'}</text>
           {/if}
           {#if phase >= 3}
-            <text x="20" y="356" class="mono">"2026-11-26T09:14","kind":"transcribe",</text>
+            <text x="20" y="356" class="mono">"2026-11-26T09:14:00Z","kind":"transcribe",</text>
             <text x="20" y="374" class="mono">"app":"Mail","text":"send it to Priya.",</text>
             <text x="20" y="392" class="mono">"heard":"send it to Priya."}</text>
           {/if}
@@ -776,10 +776,10 @@
             { name: 'app', en: 'when known', zh: '知道时', ph: 3 },
             { name: 'text', en: 'always', zh: '总是', ph: 3 },
             { name: 'heard', en: 'always', zh: '总是', ph: 3 },
-            { name: 'instruction', en: 'Rewrite with spoken words', zh: '改写且有口述', ph: 4 },
-            { name: 'target_lang', en: 'Translate', zh: '翻译', ph: 4 },
+            { name: 'instruction', en: 'when it has instruction text', zh: '有指令文字时', ph: 4 },
+            { name: 'target_lang', en: 'when it has a target language', zh: '有目标语言时', ph: 4 },
             { name: 'selection', en: 'setting on + text selected', zh: '打开设置 + 有选中文字', ph: 5 },
-            { name: 'typed', en: 'setting + Rewrite + spoken + typed', zh: '设置 + 改写 + 口述 + 输入文字', ph: 5 },
+            { name: 'typed', en: 'setting + Rewrite + instruction + typed', zh: '设置 + 改写 + 指令 + 输入文字', ph: 5 },
           ] as f, i}
             {#if phase >= f.ph}
               <text x="40" y={118 + i * 22} class="mono" in:fly={{ y: 8, duration: 300, delay: (i % 3) * 120 }}>{f.name}</text>
@@ -790,7 +790,7 @@
             <text x="20" y="340" class="mono">{phase >= 3 ? '{"id":"7f3","created_at":' : '{"id":"7f3",'}</text>
           {/if}
           {#if phase >= 3}
-            <text x="20" y="360" class="mono">"2026-11-26T09:14","kind":"transcribe",</text>
+            <text x="20" y="360" class="mono">"2026-11-26T09:14:00Z","kind":"transcribe",</text>
             <text x="20" y="380" class="mono">"app":"Mail","text":"send it to Priya.","heard":"send it to Priya."}</text>
           {/if}
           {#if phase >= 5}

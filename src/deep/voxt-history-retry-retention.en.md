@@ -319,7 +319,7 @@ The row and the recording have their clocks. Step 7 shows what leaves the Mac wh
 - The picture builds in order: the field header, then the fields group by group — `id`/`created_at`/`kind`, then `app`/`text`/`heard`, then `instruction`/`target_lang`, then `selection`/`typed` — while one JSON object below the table grows key by key. The example object is a Transcribe row with `app = Mail`.
 - The rows are the ten fields of `historyapi.Row`; the right column says when each one is in the object.
 - `id`, `created_at`, `kind`, `text` and `heard` are always keys. `heard` can hold an empty string: a Rewrite with a spoken instruction clears it (`row.go:39-41`).
-- `app` is there only when the app is known. `instruction` only for a Rewrite with spoken words. `target_lang` only for a Translate. `selection` only with include selected text on and text actually selected. `typed` needs that setting, a Rewrite, a spoken instruction, and typed text.
+- `app` is there when the app is known, `instruction` when the row's `PromptText` is not empty, and `target_lang` when `TargetLang` is not empty. `FromEntry` copies all three without reading `kind` (`row.go:42-43`); a normal session fills `PromptText` only for a Rewrite (`run.go:519-521`) and `TargetLang` only for a Translate (`write.go:191-192`). `selection` only with include selected text on and text actually selected. `typed` needs that setting, a Rewrite, an instruction, and typed text.
 - The object stops growing at six keys: this row has none of `instruction`, `target_lang`, `selection` or `typed`. The note under it says the file holds the object on one line.
 
 ### The object and its fields
@@ -344,10 +344,10 @@ $$
 | `app` | when the app is known (`omitempty`) |
 | `text` | always |
 | `heard` | always |
-| `instruction` | Rewrite with a spoken instruction (`omitempty`) |
-| `target_lang` | Translate (`omitempty`) |
+| `instruction` | when `PromptText` is not empty (`omitempty`) |
+| `target_lang` | when `TargetLang` is not empty (`omitempty`) |
 | `selection` | include selected text on, and text selected (`omitempty`) |
-| `typed` | that setting, a Rewrite, a spoken instruction, and typed text (`omitempty`) |
+| `typed` | that setting, a Rewrite, an instruction, and typed text (`omitempty`) |
 
 Source for each field:
 - `id` → <code>row.go:23</code>
@@ -356,14 +356,14 @@ Source for each field:
 - `app` → <code>row.go:26</code>
 - `text` → <code>row.go:27</code>
 - `heard` → <code>row.go:28</code>
-- `instruction` → <code>row.go:29</code>, <code>row.go:44-49</code>
-- `target_lang` → <code>row.go:30</code>
+- `instruction` → <code>row.go:29</code>, <code>row.go:42-43</code>
+- `target_lang` → <code>row.go:30</code>, <code>row.go:42-43</code>
 - `selection` → <code>row.go:31</code>, <code>row.go:44-45</code>
 - `typed` → <code>row.go:32</code>, <code>row.go:46-48</code>
 
 ### Plugging in the stage's numbers
 
-| Row (selection off unless it says text selected) | Keys in the object |
+| Row (a normal session write; selection off unless it says text selected) | Keys in the object |
 |---|---|
 | Transcribe, unknown app | 5 of 10: `id`, `created_at`, `kind`, `text`, `heard` |
 | Transcribe, Mail | 6 of 10: adds `app` |
@@ -373,7 +373,7 @@ Source for each field:
 | Rewrite, Mail, spoken instruction | 7 of 10: adds `instruction`; `heard` is an empty string |
 | Rewrite, Mail, spoken instruction + typed text, text selected | 9 of 10: adds `instruction`, `selection`, `typed`; no `target_lang` |
 
-No row carries all ten. `instruction` belongs to a Rewrite and `target_lang` to a Translate, so the most any row holds is nine.
+These counts rely on the writer, not on `FromEntry`: the exporter copies `instruction` and `target_lang` whatever the kind. `TestRowFields` builds a Translate with both `PromptText: "the instruction"` and `TargetLang: "zh"`, and expects `instruction` and `target_lang` in the exported keys (`row_test.go`), so a hand-built row can carry all ten. For rows a session writes, `instruction` comes only from a Rewrite and `target_lang` only from a Translate, and the most is nine.
 
 ### Flags and ranges
 

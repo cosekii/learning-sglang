@@ -319,7 +319,7 @@ $$ \text{row}' = \mathrm{retry}(\text{audio.wav},\ \text{settings now}),\qquad \
 - 画面按顺序形成：先出现字段表头，字段一组一组到达——`id`/`created_at`/`kind`，再 `app`/`text`/`heard`，再 `instruction`/`target_lang`，再 `selection`/`typed`——同时表格下面一个 JSON 对象逐键变长。例子是一条 `app = Mail` 的听写记录。
 - 表的每一行是 `historyapi.Row` 的一个字段；右列写着它什么时候会进对象。
 - `id`、`created_at`、`kind`、`text`、`heard` 总是有键。`heard` 的值可以是空字符串：带口述指令的改写会清空它（`row.go:39-41`）。
-- `app` 只在知道应用时有；`instruction` 只在带口述的改写里有；`target_lang` 只在翻译里有；`selection` 要在「包含选中文字」打开、而且真的有选中文字时才有；`typed` 还要同时满足该设置、改写、口述和输入文字。
+- `app` 在知道应用时有，`instruction` 在这一行的 `PromptText` 非空时有，`target_lang` 在 `TargetLang` 非空时有。`FromEntry` 这三个都直接照抄，不看 `kind`（`row.go:42-43`）；正常会话只在改写时填 `PromptText`（`run.go:519-521`），只在翻译时填 `TargetLang`（`write.go:191-192`）。`selection` 要在「包含选中文字」打开、而且真的有选中文字时才有；`typed` 还要同时满足该设置、改写、有指令和输入文字。
 - 对象在六个键处停住：这条记录没有 `instruction`、`target_lang`、`selection` 和 `typed`。它下面的注解说文件里这个对象是一行。
 
 ### 对象和字段
@@ -344,10 +344,10 @@ $$
 | `app` | 知道应用时（`omitempty`） |
 | `text` | 总是 |
 | `heard` | 总是 |
-| `instruction` | 带口述的改写（`omitempty`） |
-| `target_lang` | 翻译（`omitempty`） |
+| `instruction` | `PromptText` 非空（`omitempty`） |
+| `target_lang` | `TargetLang` 非空（`omitempty`） |
 | `selection` | 包含选中文字打开，且有选中文字（`omitempty`） |
-| `typed` | 该设置 + 改写 + 口述 + 输入文字（`omitempty`） |
+| `typed` | 该设置 + 改写 + 有指令 + 输入文字（`omitempty`） |
 
 每个字段的出处：
 - `id` → <code>row.go:23</code>
@@ -356,14 +356,14 @@ $$
 - `app` → <code>row.go:26</code>
 - `text` → <code>row.go:27</code>
 - `heard` → <code>row.go:28</code>
-- `instruction` → <code>row.go:29</code>、<code>row.go:44-49</code>
-- `target_lang` → <code>row.go:30</code>
+- `instruction` → <code>row.go:29</code>、<code>row.go:42-43</code>
+- `target_lang` → <code>row.go:30</code>、<code>row.go:42-43</code>
 - `selection` → <code>row.go:31</code>、<code>row.go:44-45</code>
 - `typed` → <code>row.go:32</code>、<code>row.go:46-48</code>
 
 ### 代入图上的数
 
-| 记录（除注明外，选中文字设置关着） | 对象里的键 |
+| 记录（正常会话写入；除注明外，选中文字设置关着） | 对象里的键 |
 |---|---|
 | 听写，应用未知 | 10 个里的 5 个：`id`、`created_at`、`kind`、`text`、`heard` |
 | 听写，Mail | 10 个里的 6 个：多一个 `app` |
@@ -373,7 +373,7 @@ $$
 | 改写，Mail，口述指令 | 10 个里的 7 个：多一个 `instruction`；`heard` 是空字符串 |
 | 改写，Mail，口述指令 + 输入文字，有选中文字 | 10 个里的 9 个：多 `instruction`、`selection`、`typed`；没有 `target_lang` |
 
-没有哪条记录十个键全有。`instruction` 只属于改写，`target_lang` 只属于翻译，所以最多九个。
+这些计数靠的是写入方，不是 `FromEntry`：导出器不按 kind 判断，`instruction` 和 `target_lang` 有值就照抄。`TestRowFields` 造了一条同时带 `PromptText: "the instruction"` 和 `TargetLang: "zh"` 的翻译记录，并期望导出键里有 `instruction` 和 `target_lang`（`row_test.go`），所以手工构造的记录可以十个键全有。会话写入的记录里，`instruction` 只来自改写、`target_lang` 只来自翻译，最多九个。
 
 ### 参数和范围
 
