@@ -5674,3 +5674,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分**：Step 6 原 #4 按固定复审保留 **1/2**，本轮不重打机制分，也不改变 Voxt-05／20 的已关闭机制 verdict；无新增 finding。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、相位、几何与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。本地查看：`npx astro dev --background --port 4390 --config .bot/out/astro-z02.mjs`，`http://localhost:4390/learning-sglang/voxt/ch/language-model-connection/?step=6`。
 - **清理与下一步**：自起 **4390** dev server 收尾停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。Voxt-24 是否关闭归协调固定复审；其余已推项保持待审，不自行核销。本书开放项只剩待复审批次，下一轮按复审新增项或 direction 更新处理。
+
+---
+
+## 2026-11-30 23:40 PST · lane d · Voxt-12 第 12 章桌面可见 SVG 小字低于 10 CSS px
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1b7cd7e3`，工作树干净。direction 的 P0／P1（Voxt-04／06／07／08／13 Ch.19–20／15）与 P2 Voxt-23／24／25 都已有修复在队、待固定复审，按「等复审的批次不动」不返工；本轮只修 review.md 记录在案、仍未修的 **第 12 章 `meeting-capture-modes` 桌面小字**（Voxt 10 Step 1 `bd884d2` 复审项与 11-28 quality 台账的 ch12 Step 7 footnote **9.782 CSS px** 同根）。只改 `MeetingCaptureModes.svelte`，另加可复跑探针与本节报告；未改 caption、ARIA、双语 deep、transcript、其他章、其他书或第 1 本受保护英文。
+- **复现（1440×900，末相）**：`.bot/out/voxt12-font-probe.mjs` 逐可见 `<text>` 用 `getScreenCTM()` 求实际 CSS px。修复前英中同值：Step 1 footnote **9.782**、`loops` **9.316**；Step 6 `loops` **9.648**；Step 7 footnote **9.782**、`loops` **9.316**。根因是本章桌面 viewBox 按高度缩到 **0.9316／0.9648**，共享 `.footnote` 10.5 px 与 LoopProgress 的 `.tag` 10 px 被缩小。
+- **修复**：组件 `.footnote` 由 10.5 改为 **11px**；新增 `.viz :global(.tag) { font-size: 11px; }`，只在本章把 LoopProgress 的共享 10px 标签抬到 11px，不改共享 `LoopProgress.svelte` 或其他书。放大后 Step 2 的说明行与聚焦框相交，按 transcript 规则把该条桌面 footnote 从 `H - 12` 下移到 `H - 8`，仍居中在底部且未出界。舞台文字、数字、相位和机制对象未改。
+- **复跑证据**（同一探针，`.bot/out/voxt12-font-probe/report.json`）：7 步 × 全部相位 × 英中桌面与英中 390 px，共 **120 个相位状态、`failures=[]`**；桌面最低 **10.247 CSS px**，手机最低 **12.348 CSS px**；所有状态无可见文字两两重叠、无 SVG 出界。逐相数字示例（en-1440 末相）：Step 1 footnote `11 × 0.9316 = 10.247`；Step 6 `loops` `11 × 0.9648 = 10.613`；Step 7 footnote `11 × 0.9316 = 10.247`。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **76 页**通过；`BOOK=voxt ONLY=12 node scripts/transcript.mjs <base>` 为 **7 steps、0 flags**，重生成零 diff（只改字号与一条 footnote 的 y）；readability **7 步 0 机械问题**；`deep-check 12` 7 sections ok；`zh-check` all clear；英中 360／390／430 px mobile `no layout breaks`；中文 Steps 1–7 的 10 px 字号门逐条通过；`git diff --check` 干净。
+- **评分边界**：本轮只修呈现，不重打机制分，也不改变任何章节的既有 verdict；ch12 Step 7 的桌面字号项是否关闭归协调固定复审，不自行核销。Voxt-25、Voxt-23 与其余待复审批次保持原样。
+- **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getScreenCTM()`、`getBBox()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理与下一步**：自起 **4401** dev server 收尾停止；本 fence 的 headless Chrome 由探针自关。查看：`npx astro dev --background --port 4401 --config .bot/out/astro-z02.mjs`，`http://localhost:4401/learning-sglang/voxt/ch/meeting-capture-modes/?step=7`。下一轮按复审新增项或 direction 更新处理，若仍无新增则继续本书 P2 残留（每轮至多两个）。

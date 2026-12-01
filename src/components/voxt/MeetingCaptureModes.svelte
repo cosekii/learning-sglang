@@ -256,7 +256,7 @@
             <text x="28" y="464" class="pt">·</text>
             <text x="38" y="464" class="detail">{t('you still hear it; the helper holds a private copy', '你照样听得到；副本只在 helper 手里')}</text>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: docs/helper-protocol.md (capture.system).', '出处：docs/helper-protocol.md（capture.system）。')}</text>
+          <text x={W / 2} y={H - 8} text-anchor="middle" class="footnote">{t('Source: docs/helper-protocol.md (capture.system).', '出处：docs/helper-protocol.md（capture.system）。')}</text>
         {:else}
           <rect x="15" y="64" width="130" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="80" y="88" text-anchor="middle" class="label blue">{t('MICROPHONE', '麦克风')}</text>
@@ -699,7 +699,8 @@
   .tag { font-size: 11px; fill: var(--muted); }
   .blue { fill: var(--accent); }
   .amber { fill: var(--gen); }
-  .footnote { font-size: 10.5px; }
+  .footnote { font-size: 11px; }
+  .viz :global(.tag) { font-size: 11px; }
   .pt { font-size: 11px; fill: var(--muted); }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
   @media (max-width: 600px) {
