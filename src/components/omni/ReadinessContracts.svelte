@@ -147,6 +147,9 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('This result has 3 chunks; others can have more or fewer.', '本例有 3 小段，别的结果可以更多或更少。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Saving does not start work · Next: when does it start?', '存下不等于开始算。下一步：何时能开始算？')}</text>
       {:else if step === 2}
+      {@const main = phase === 0 ? READINESS_BUILD_SNAPSHOTS[0] : READINESS_BUILD_SNAPSHOTS[1]}
+      {@const mainReady = main.done || main.usable >= READINESS_BUILD_MIN_CHUNKS}
+      {@const doneCase = READINESS_BUILD_SNAPSHOTS[2]}
       <text x={phone ? 15 : 20} y="20" class="tag strong">build-ready = {t('can build a request from stored data', '能把已存数据构建成请求')}</text>
       <text x={phone ? 15 : 20} y="44" class="tag">{t('Default: 5 usable chunks early · stream done also passes', '默认：5 段可提前构建 · 流结束也通过')}</text>
       <text x={phone ? 15 : 20} y="68" class="tag">{t('usable = stored, except a trailing end marker', '可用 = 已存下，末尾结束标记不算')}</text>
@@ -156,30 +159,65 @@
       <text x={phone ? 153 : 156} y="90" class="tag">{t('not met', '未满足')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 96 : 16} />
 
-      {#each READINESS_BUILD_SNAPSHOTS as snapshot, i}
-        {@const buildReady = snapshot.done || snapshot.usable >= READINESS_BUILD_MIN_CHUNKS}
-        {@const panel = phone ? { x: 10, y: 110 + i * 110, w: 280, h: 96 } : { x: 20 + i * 235, y: 116, w: 210, h: 188 }}
-        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
-        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={buildReady ? 'var(--accent)' : 'var(--line)'} stroke-width={buildReady ? 2 : 1} />
-        <text x={panel.x + 10} y={panel.y + (phone ? 16 : 24)} class="rowlabel">{i + 1} · {snapshot.usable} / {READINESS_BUILD_MIN_CHUNKS} {t('usable', '段可用')}</text>
+      {#if !phone}
+        {@const panel = { x: 140, y: 116, w: 210, h: 188 }}
+        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={mainReady ? 'var(--accent)' : 'var(--line)'} stroke-width={mainReady ? 2 : 1} style="transition: stroke 300ms" />
+        <text x={panel.x + 10} y={panel.y + 24} class="rowlabel">A · {main.usable} / {READINESS_BUILD_MIN_CHUNKS} {t('usable', '段可用')}</text>
         {#each Array.from({ length: READINESS_BUILD_MIN_CHUNKS }, (_, j) => j) as j}
-          {@const arrived = j < snapshot.usable}
-          <rect x={panel.x + 10 + j * (phone ? 25 : 36)} y={panel.y + (phone ? 26 : 43)} width={phone ? 20 : 29} height={phone ? 25 : 32} rx="5" fill={arrived ? 'var(--accent-soft)' : 'white'} stroke={arrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={arrived ? '0' : '4 3'} />
-          <text x={panel.x + 10 + j * (phone ? 25 : 36) + (phone ? 10 : 14.5)} y={panel.y + (phone ? 44 : 64)} text-anchor="middle" class="mono">{arrived ? j : '—'}</text>
+          {@const arrived = j < main.usable}
+          <rect x={panel.x + 10 + j * 36} y={panel.y + 43} width="29" height="32" rx="5" fill={arrived ? 'var(--accent-soft)' : 'white'} stroke={arrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={arrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+          <text x={panel.x + 10 + j * 36 + 14.5} y={panel.y + 64} text-anchor="middle" class="mono">{arrived ? j : '—'}</text>
         {/each}
-        {#if phone}
-          <rect x="154" y={panel.y + 26} width="126" height="25" rx="5" fill={snapshot.done ? 'var(--accent-soft)' : 'white'} stroke={snapshot.done ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={snapshot.done ? '0' : '4 3'} />
-          <text x="217" y={panel.y + 44} text-anchor="middle" class="tag strong">{snapshot.done ? t('stream · done', '流 · 已结束') : t('stream · open', '流 · 未结束')}</text>
-          <rect x="20" y={panel.y + 61} width="260" height="26" rx="6" fill="white" stroke={buildReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={buildReady ? '0' : '4 3'} />
-          <text x="150" y={panel.y + 79} text-anchor="middle" class="tag strong">{buildReady ? t('→ build request', '→ 构建请求') : t('WAIT', '等待')}</text>
-        {:else}
-          <rect x={panel.x + 12} y={panel.y + 94} width={panel.w - 24} height="32" rx="6" fill={snapshot.done ? 'var(--accent-soft)' : 'white'} stroke={snapshot.done ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={snapshot.done ? '0' : '4 3'} />
-          <text x={panel.x + panel.w / 2} y={panel.y + 115} text-anchor="middle" class="tag strong">{snapshot.done ? t('stream · done', '流 · 已结束') : t('stream · open', '流 · 未结束')}</text>
-          <rect x={panel.x + 12} y={panel.y + 140} width={panel.w - 24} height="32" rx="6" fill="white" stroke={buildReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={buildReady ? '0' : '4 3'} />
-          <text x={panel.x + panel.w / 2} y={panel.y + 161} text-anchor="middle" class="tag strong">{buildReady ? t('→ build request', '→ 构建请求') : t('WAIT', '等待')}</text>
+        <rect x={panel.x + 12} y={panel.y + 94} width={panel.w - 24} height="32" rx="6" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
+        <text x={panel.x + panel.w / 2} y={panel.y + 115} text-anchor="middle" class="tag strong">{t('stream · open', '流 · 未结束')}</text>
+        <rect x={panel.x + 12} y={panel.y + 140} width={panel.w - 24} height="32" rx="6" fill={mainReady ? 'var(--accent-soft)' : 'white'} stroke={mainReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={mainReady ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        <text x={panel.x + panel.w / 2} y={panel.y + 161} text-anchor="middle" class="tag strong">{mainReady ? t('→ build request', '→ 构建请求') : t('WAIT', '等待')}</text>
+        {#if phase >= 2}
+          {@const donePanel = { x: 390, y: 116, w: 210, h: 188 }}
+          <g style="transition: opacity 300ms">
+            <rect x={donePanel.x} y={donePanel.y} width={donePanel.w} height={donePanel.h} rx="12" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+            <text x={donePanel.x + 10} y={donePanel.y + 24} class="rowlabel">{t('B · SEPARATE', 'B · 另一例')} · {doneCase.usable} / {READINESS_BUILD_MIN_CHUNKS} {t('usable', '段可用')}</text>
+            {#each Array.from({ length: READINESS_BUILD_MIN_CHUNKS }, (_, j) => j) as j}
+              {@const arrived = j < doneCase.usable}
+              <rect x={donePanel.x + 10 + j * 36} y={donePanel.y + 43} width="29" height="32" rx="5" fill={arrived ? 'var(--accent-soft)' : 'white'} stroke={arrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={arrived ? '0' : '4 3'} />
+              <text x={donePanel.x + 10 + j * 36 + 14.5} y={donePanel.y + 64} text-anchor="middle" class="mono">{arrived ? j : '—'}</text>
+            {/each}
+            <rect x={donePanel.x + 12} y={donePanel.y + 94} width={donePanel.w - 24} height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={donePanel.x + donePanel.w / 2} y={donePanel.y + 115} text-anchor="middle" class="tag strong">{t('stream · done', '流 · 已结束')}</text>
+            <rect x={donePanel.x + 12} y={donePanel.y + 140} width={donePanel.w - 24} height="32" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={donePanel.x + donePanel.w / 2} y={donePanel.y + 161} text-anchor="middle" class="tag strong">{t('→ build request', '→ 构建请求')}</text>
+          </g>
         {/if}
-        </g>
-      {/each}
+      {:else}
+        {@const panel = { x: 10, y: 110, w: 280, h: 96 }}
+        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke={mainReady ? 'var(--accent)' : 'var(--line)'} stroke-width={mainReady ? 2 : 1} style="transition: stroke 300ms" />
+        <text x={panel.x + 10} y={panel.y + 16} class="rowlabel">A · {main.usable} / {READINESS_BUILD_MIN_CHUNKS} {t('usable', '段可用')}</text>
+        {#each Array.from({ length: READINESS_BUILD_MIN_CHUNKS }, (_, j) => j) as j}
+          {@const arrived = j < main.usable}
+          <rect x={panel.x + 10 + j * 25} y={panel.y + 26} width="20" height="25" rx="5" fill={arrived ? 'var(--accent-soft)' : 'white'} stroke={arrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={arrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+          <text x={panel.x + 10 + j * 25 + 10} y={panel.y + 44} text-anchor="middle" class="mono">{arrived ? j : '—'}</text>
+        {/each}
+        <rect x="154" y={panel.y + 26} width="126" height="25" rx="5" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
+        <text x="217" y={panel.y + 44} text-anchor="middle" class="tag strong">{t('stream · open', '流 · 未结束')}</text>
+        <rect x="20" y={panel.y + 61} width="260" height="26" rx="6" fill={mainReady ? 'var(--accent-soft)' : 'white'} stroke={mainReady ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={mainReady ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        <text x="150" y={panel.y + 79} text-anchor="middle" class="tag strong">{mainReady ? t('→ build request', '→ 构建请求') : t('WAIT', '等待')}</text>
+        {#if phase >= 2}
+          {@const donePanel = { x: 10, y: 240, w: 280, h: 96 }}
+          <g style="transition: opacity 300ms">
+            <rect x={donePanel.x} y={donePanel.y} width={donePanel.w} height={donePanel.h} rx="12" fill="var(--bg)" stroke="var(--accent)" stroke-width="2" />
+            <text x={donePanel.x + 10} y={donePanel.y + 16} class="rowlabel">{t('B · SEPARATE', 'B · 另一例')} · {doneCase.usable} / {READINESS_BUILD_MIN_CHUNKS} {t('usable', '段可用')}</text>
+            {#each Array.from({ length: READINESS_BUILD_MIN_CHUNKS }, (_, j) => j) as j}
+              {@const arrived = j < doneCase.usable}
+              <rect x={donePanel.x + 10 + j * 25} y={donePanel.y + 26} width="20" height="25" rx="5" fill={arrived ? 'var(--accent-soft)' : 'white'} stroke={arrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={arrived ? '0' : '4 3'} />
+              <text x={donePanel.x + 10 + j * 25 + 10} y={donePanel.y + 44} text-anchor="middle" class="mono">{arrived ? j : '—'}</text>
+            {/each}
+            <rect x="154" y={donePanel.y + 26} width="126" height="25" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="217" y={donePanel.y + 44} text-anchor="middle" class="tag strong">{t('stream · done', '流 · 已结束')}</text>
+            <rect x="20" y={donePanel.y + 61} width="260" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y={donePanel.y + 79} text-anchor="middle" class="tag strong">{t('→ build request', '→ 构建请求')}</text>
+          </g>
+        {/if}
+      {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Build readiness only; admission and GPU work come later.', '只讲能否构建；准入和 GPU 计算还在后面。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: why does one decode step wait for the previous step?', '下一步：为什么下一步 decode 要等上一步？')}</text>
       {:else}

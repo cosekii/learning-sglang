@@ -130,8 +130,8 @@ The next step asks when saved chunks become enough to construct and start a requ
 
 - **Build-ready** means the payload may pass the construction check and enter the request builder, which assembles the stored data into a request. It does not mean the request has been admitted or that GPU work has started.
 - A **usable chunk** is a stored chunk that counts toward the construction threshold. A trailing `im_end` marker does not count. This example has no trailing marker, so every stored chunk is usable.
-- The stream is open in the first two pictures. Four usable chunks wait, while the default five enter the request builder. The third picture has only two usable chunks, but its finished stream also passes.
-- Blue borders mark satisfied conditions; gray dashes mark missing ones. The three empty slots in the third picture do not require waiting for five, because stream completion already passes the check.
+- Request A's stream stays open. Its panel changes from four usable chunks waiting to the default five entering the request builder. A separate request B then appears with only two usable chunks, but its finished stream also passes; B's two chunks do not replace A's five.
+- Blue borders mark satisfied conditions; gray dashes mark missing ones. The three empty slots in B's panel do not require waiting for five, because stream completion already passes the check.
 
 ### Formula
 
