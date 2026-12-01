@@ -34,8 +34,8 @@
     caption: 'The cache stores the first result under an exact key. The next two matching requests load it instead of encoding again.',
     captionZh: 'cache 按完整 key 保存首次结果。后两个相同请求直接读取，不再编码。',
   }, {
-    caption: 'Three matching requests arrive before any result is cached. Single-flight makes B and C wait for A\'s encode instead of running two more.',
-    captionZh: '三个相同请求同时到达，cache 还是空的。single-flight 让 B、C 等 A 编码，不再各算一次。',
+    caption: 'Single-flight lets B and C share A\'s encode. A leader failure wakes its followers; a follower timeout does not cancel that leader.',
+    captionZh: 'single-flight 让 B、C 共享 A 的编码。leader 失败会唤醒 follower；follower 超时不会取消 leader。',
   }, {
     caption: 'Async decode lets the GPU start step N before the CPU finishes step N−1. Their work can overlap.',
     captionZh: '异步 decode 让 GPU 先开始第 N 步，CPU 后收尾第 N−1 步。两边的工作可以重叠。',
@@ -54,7 +54,7 @@
     const q = Number(new URLSearchParams(window.location.search).get('step'));
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
-  const PHASE_COUNTS = [5, 6, 6, 5, 7, 4, 8];
+  const PHASE_COUNTS = [5, 6, 9, 5, 7, 4, 8];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -252,57 +252,127 @@
       {:else if step === 2}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Share one encode · 2/4' : 'Share a running encode · 2 of 4', '共享正在做的编码 · 2 / 4')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'single-flight = share one unfinished encode' : 'single-flight = callers with one key share one unfinished encode', phone ? 'single-flight = 共享一次未完成编码' : 'single-flight = 相同 key 的调用共享一次未完成编码')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue = encode · orange = wait → copy' : 'blue = GPU encode · orange = wait for A, then copy', phone ? '蓝 = 编码 · 橙 = 等待 → 复制' : '蓝 = GPU encode · 橙 = 等 A，再复制')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{phase >= 6 ? t(phone ? 'blue encode · orange wait/copy · red error' : 'blue = GPU encode · orange = wait/copy · red = failed or timed out', phone ? '蓝 = 编码 · 橙 = 等待/复制 · 红 = 失败' : '蓝 = GPU encode · 橙 = 等待/复制 · 红 = 失败或超时') : t(phone ? 'blue = encode · orange = wait → copy' : 'blue = GPU encode · orange = wait for A, then copy', phone ? '蓝 = 编码 · 橙 = 等待 → 复制' : '蓝 = GPU encode · 橙 = 等 A，再复制')}</text>
         {#if !phone}
           {#each [false, true] as shared}
             {@const x = shared ? 375 : 30}
-            <rect x={x} y="100" width="315" height="357" rx="12" fill="var(--bg)" stroke={shared ? 'var(--accent)' : 'var(--line)'} />
-            <text x={x + 15} y="126" class="small strong">{shared ? t('WITH SINGLE-FLIGHT', '使用 SINGLE-FLIGHT') : t('THREE INDEPENDENT CALLS', '三次独立调用')}</text>
-            <text x={x + 15} y="151" class="small">{t('A, B, C arrive at 0 · cache empty', 'A、B、C 同时到达 · cache 为空')}</text>
-            {#if shared}
-              <text x={x + 15} y="170" class="code">{flightStats}</text>
+            {@const leaderFailure = !shared && phase >= 6}
+            {@const followerTimeout = shared && phase >= 7}
+            <rect data-flight-panel={leaderFailure ? 'leader-failure' : followerTimeout ? 'follower-timeout' : shared ? 'single-flight' : 'independent'} x={x} y="100" width="315" height="357" rx="12" fill="var(--bg)" stroke={shared ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + 15} y="126" class="small strong">{leaderFailure ? t('SEPARATE RUN · LEADER FAILURE', '另一轮 · LEADER 失败') : followerTimeout ? t('SEPARATE RUN · FOLLOWER TIMEOUT', '另一轮 · FOLLOWER 超时') : shared ? t('WITH SINGLE-FLIGHT', '使用 SINGLE-FLIGHT') : t('THREE INDEPENDENT CALLS', '三次独立调用')}</text>
+            <text x={x + 15} y="151" class="small">{leaderFailure || followerTimeout ? t('new constructed run · same K · batching off', '新的构造轮次 · 相同 K · 关闭 batching') : t('A, B, C arrive at 0 · cache empty', 'A、B、C 同时到达 · cache 为空')}</text>
+            {#if leaderFailure}
+              <text data-flight-stats="leader" x={x + 15} y="170" class="code">{phase >= 8 ? 'inflight[K] = D · failed = 1' : phase >= 7 ? 'inflight[K] = — · failed = 1' : 'inflight[K] = A · failed = 0'}</text>
+            {:else if followerTimeout}
+              <text data-flight-stats="follower" x={x + 15} y="170" class="code">{phase >= 8 ? 'cache[K] = codes · B timed out' : 'inflight[K] = A · B timed out'}</text>
+            {:else if shared}
+              <text data-flight-stats="success" x={x + 15} y="170" class="code">{flightStats}</text>
             {/if}
             {#each requests as request, i}
               {@const y = 176 + i * 76}
-              <g opacity={!shared || phase > i ? 1 : 0} style={fade}>
-                <text x={x + 15} y={y + 22} class="small strong">{request.id} · {shared ? (i === 0 ? (phase >= 4 ? t('stores the result', '存好结果') : t('does the work', '负责编码')) : (phase >= 5 ? t('loads a copy', '读取副本') : t('joins A’s future', '加入 A 的 future'))) : t('caller', '调用')}</text>
-                <rect x={x + 15} y={y + 34} width="200" height="28" rx="6" fill={shared && i > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={shared && i > 0 ? 'var(--gen)' : 'var(--accent)'} />
-                <text x={x + 115} y={y + 54} text-anchor="middle" class="small">{shared ? (i === 0 ? (phase >= 4 ? 'cache[K] = codes' : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)) : (phase >= 5 ? t('copy A’s codes', '复制 A 的 codes') : t(`wait ${OPT_REFERENCE_ENCODE_MS} for A`, `等 A ${OPT_REFERENCE_ENCODE_MS}`))) : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)}</text>
-              </g>
+              {#if leaderFailure || followerTimeout}
+                <g data-flight-row={request.id} data-panel={leaderFailure ? 'leader' : 'follower'}>
+                  {#if leaderFailure}
+                    <text x={x + 15} y={y + 22} class="small strong">{request.id} · {i === 0 ? t('fails', '失败') : phase >= 7 ? t('wakes with an error', '被错误唤醒') : t('joins A’s future', '加入 A 的 future')}</text>
+                    <rect x={x + 15} y={y + 34} width="200" height="28" rx="6" fill={i === 0 || phase >= 7 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={i === 0 || phase >= 7 ? 'var(--eos)' : 'var(--gen)'} />
+                    <text x={x + 115} y={y + 54} text-anchor="middle" class="small">{i === 0 ? 'exception' : phase >= 7 ? t('fresh error from A', '由 A 产生的新错误') : t('wait for A', '等待 A')}</text>
+                  {:else}
+                    <text x={x + 15} y={y + 22} class="small strong">{request.id} · {i === 0 ? (phase >= 8 ? t('stores the result', '存好结果') : t('keeps encoding', '继续编码')) : i === 1 ? t('times out', '超时') : phase >= 8 ? t('loads a copy', '读取副本') : t('keeps waiting', '继续等待')}</text>
+                    <rect x={x + 15} y={y + 34} width="200" height="28" rx="6" fill={i === 1 ? 'var(--eos-soft)' : i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 1 ? 'var(--eos)' : i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+                    <text x={x + 115} y={y + 54} text-anchor="middle" class="small">{i === 0 ? (phase >= 8 ? 'cache[K] = codes' : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)) : i === 1 ? 'TimeoutError' : phase >= 8 ? t('copy A’s codes', '复制 A 的 codes') : t('wait for A', '等待 A')}</text>
+                  {/if}
+                </g>
+              {:else}
+                <g data-flight-row={request.id} data-panel={shared ? 'success' : 'independent'} opacity={!shared || phase > i ? 1 : 0} style={fade}>
+                  <text x={x + 15} y={y + 22} class="small strong">{request.id} · {shared ? (i === 0 ? (phase >= 4 ? t('stores the result', '存好结果') : t('does the work', '负责编码')) : (phase >= 5 ? t('loads a copy', '读取副本') : t('joins A’s future', '加入 A 的 future'))) : t('caller', '调用')}</text>
+                  <rect x={x + 15} y={y + 34} width="200" height="28" rx="6" fill={shared && i > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={shared && i > 0 ? 'var(--gen)' : 'var(--accent)'} />
+                  <text x={x + 115} y={y + 54} text-anchor="middle" class="small">{shared ? (i === 0 ? (phase >= 4 ? 'cache[K] = codes' : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)) : (phase >= 5 ? t('copy A’s codes', '复制 A 的 codes') : t(`wait ${OPT_REFERENCE_ENCODE_MS} for A`, `等 A ${OPT_REFERENCE_ENCODE_MS}`))) : t(`encode ${OPT_REFERENCE_ENCODE_MS} ms`, `编码 ${OPT_REFERENCE_ENCODE_MS} ms`)}</text>
+                </g>
+              {/if}
             {/each}
-            <text x={x + 15} y="426" class="result" opacity={!shared || phase >= 4 ? 1 : 0} style={fade}>GPU {t('work', '工作')} = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
+            {#if leaderFailure}
+              <text data-flight-outcome="leader" x={x + 15} y="426" class="result">{phase >= 8 ? t('later caller D = new leader', '后来的调用 D = 新 leader') : phase >= 7 ? t('inflight removed → B + C wake', 'inflight 删除 → B、C 被唤醒') : t('A failed · inflight not removed yet', 'A 失败 · inflight 尚未删除')}</text>
+            {:else if followerTimeout}
+              <text data-flight-outcome="follower" x={x + 15} y="426" class="result">{phase >= 8 ? t('A done · C copied · B timed out', 'A 完成 · C 复制 · B 已超时') : t('B’s timeout does not cancel A', 'B 超时不会取消 A')}</text>
+            {:else}
+              <text x={x + 15} y="426" class="result" opacity={!shared || phase >= 4 ? 1 : 0} style={fade}>GPU {t('work', '工作')} = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
+            {/if}
           {/each}
-          <g opacity={phase >= 5 ? 1 : 0} style={fade}>
+          {#if phase === 5}
+          <g data-flight-summary="success">
             <text x="360" y="493" text-anchor="middle" class="result">A {t('encodes once', '编码一次')} · B + C {t('share that result', '共享这个结果')}</text>
             <text x="360" y="526" text-anchor="middle" class="small">{t('A stores the codes; B and C then load copies.', 'A 存好 codes；B、C 随后读取副本。')}</text>
             <text x="360" y="554" text-anchor="middle" class="small">{t('Later matching requests can hit this cache entry.', '后来的相同请求可以命中这个 cache 条目。')}</text>
           </g>
+          {/if}
+          {#if phase >= 8}
+          <g data-flight-summary="failures">
+            <text x="360" y="493" text-anchor="middle" class="result">{t('success run · A encoded once · B + C shared the result', '成功轮 · A 编码一次 · B、C 共享结果')}</text>
+            <text x="360" y="526" text-anchor="middle" class="small">{t('leader failure · inflight removed · B + C woke with errors · D became a new leader', 'leader 失败 · inflight 删除 · B、C 被错误唤醒 · D 成为新 leader')}</text>
+            <text x="360" y="554" text-anchor="middle" class="small">{t('follower timeout · B stopped waiting · A finished · C loaded a copy', 'follower 超时 · B 停止等待 · A 完成 · C 读取副本')}</text>
+          </g>
+          {/if}
         {:else}
-          {#each [false, true] as shared, panel}
+          {#each [false, true] as shared}
             {@const y = shared ? 409 : 98}
-            <rect x="18" y={y} width="264" height={shared ? 305 : 289} rx="11" fill="var(--bg)" stroke={shared ? 'var(--accent)' : 'var(--line)'} />
-            <text x="32" y={y + 25} class="small strong">{shared ? t('SINGLE-FLIGHT', 'SINGLE-FLIGHT') : t('INDEPENDENT CALLS', '独立调用')}</text>
-            <text x="32" y={y + 47} class="small">{t('all at 0 · cache empty', '同时到达 · cache 为空')}</text>
-            {#if shared}
-              <text x="32" y={y + 65} class="code">{flightStats.replace('stats: ', '')}</text>
+            {@const leaderFailure = !shared && phase >= 6}
+            {@const followerTimeout = shared && phase >= 7}
+            <rect data-flight-panel={leaderFailure ? 'leader-failure' : followerTimeout ? 'follower-timeout' : shared ? 'single-flight' : 'independent'} x="18" y={y} width="264" height={shared ? 305 : 289} rx="11" fill="var(--bg)" stroke={shared ? 'var(--accent)' : 'var(--line)'} />
+            <text x="32" y={y + 25} class="small strong">{leaderFailure ? t('LEADER FAILURE · NEW RUN', 'LEADER 失败 · 新一轮') : followerTimeout ? t('FOLLOWER TIMEOUT · NEW RUN', 'FOLLOWER 超时 · 新一轮') : shared ? t('SINGLE-FLIGHT', 'SINGLE-FLIGHT') : t('INDEPENDENT CALLS', '独立调用')}</text>
+            <text x="32" y={y + 47} class="small">{leaderFailure || followerTimeout ? t('new run · same K', '新一轮 · 相同 K') : t('all at 0 · cache empty', '同时到达 · cache 为空')}</text>
+            {#if leaderFailure}
+              <text data-flight-stats="leader" x="32" y={y + 65} class="code">{phase >= 8 ? 'inflight[K]=D · failed 1' : phase >= 7 ? 'inflight[K]=— · failed 1' : 'inflight[K]=A · failed 0'}</text>
+            {:else if followerTimeout}
+              <text data-flight-stats="follower" x="32" y={y + 65} class="code">{phase >= 8 ? 'cache[K]=codes · B timeout' : 'inflight[K]=A · B timeout'}</text>
+            {:else if shared}
+              <text data-flight-stats="success" x="32" y={y + 65} class="code">{flightStats.replace('stats: ', '')}</text>
             {/if}
             {#each requests as request, i}
-              {@const rowY = y + (shared ? 78 : 62) + i * 56}
-              <g opacity={!shared || phase > i ? 1 : 0} style={fade}>
-                <text x="32" y={rowY + 15} class="small strong">{request.id} · {shared ? (i === 0 ? (phase >= 4 ? t('stores result', '存好结果') : t('does the work', '负责编码')) : (phase >= 5 ? t('loads copy', '读取副本') : t('joins A', '加入 A'))) : t('caller', '调用')}</text>
-                <rect x="32" y={rowY + 23} width="160" height="23" rx="5" fill={shared && i > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={shared && i > 0 ? 'var(--gen)' : 'var(--accent)'} />
-                <text x="202" y={rowY + 40} class="small">{shared ? (i === 0 ? (phase >= 4 ? t('codes stored', 'codes 已存') : `${OPT_REFERENCE_ENCODE_MS} ms`) : (phase >= 5 ? t('copy codes', '复制 codes') : t('wait for A', '等待 A'))) : `${OPT_REFERENCE_ENCODE_MS} ms`}</text>
-              </g>
+              {@const rowY = y + (shared || leaderFailure ? 78 : 62) + i * 56}
+              {#if leaderFailure || followerTimeout}
+                <g data-flight-row={request.id} data-panel={leaderFailure ? 'leader' : 'follower'}>
+                  {#if leaderFailure}
+                    <text x="32" y={rowY + 15} class="small strong">{request.id} · {i === 0 ? t('fails', '失败') : phase >= 7 ? t('wakes with error', '被错误唤醒') : t('joins A', '加入 A')}</text>
+                    <rect x="32" y={rowY + 23} width="160" height="23" rx="5" fill={i === 0 || phase >= 7 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={i === 0 || phase >= 7 ? 'var(--eos)' : 'var(--gen)'} />
+                    <text x="202" y={rowY + 40} class="small">{i === 0 ? 'exception' : phase >= 7 ? t('fresh error', '新错误') : t('wait for A', '等待 A')}</text>
+                  {:else}
+                    <text x="32" y={rowY + 15} class="small strong">{request.id} · {i === 0 ? (phase >= 8 ? t('stores result', '存好结果') : t('keeps encoding', '继续编码')) : i === 1 ? t('times out', '超时') : phase >= 8 ? t('loads copy', '读取副本') : t('keeps waiting', '继续等待')}</text>
+                    <rect x="32" y={rowY + 23} width="160" height="23" rx="5" fill={i === 1 ? 'var(--eos-soft)' : i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 1 ? 'var(--eos)' : i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+                    <text x="202" y={rowY + 40} class="small">{i === 0 ? (phase >= 8 ? t('codes stored', 'codes 已存') : `${OPT_REFERENCE_ENCODE_MS} ms`) : i === 1 ? 'TimeoutError' : phase >= 8 ? t('copy codes', '复制 codes') : t('wait for A', '等待 A')}</text>
+                  {/if}
+                </g>
+              {:else}
+                <g data-flight-row={request.id} data-panel={shared ? 'success' : 'independent'} opacity={!shared || phase > i ? 1 : 0} style={fade}>
+                  <text x="32" y={rowY + 15} class="small strong">{request.id} · {shared ? (i === 0 ? (phase >= 4 ? t('stores result', '存好结果') : t('does the work', '负责编码')) : (phase >= 5 ? t('loads copy', '读取副本') : t('joins A', '加入 A'))) : t('caller', '调用')}</text>
+                  <rect x="32" y={rowY + 23} width="160" height="23" rx="5" fill={shared && i > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={shared && i > 0 ? 'var(--gen)' : 'var(--accent)'} />
+                  <text x="202" y={rowY + 40} class="small">{shared ? (i === 0 ? (phase >= 4 ? t('codes stored', 'codes 已存') : `${OPT_REFERENCE_ENCODE_MS} ms`) : (phase >= 5 ? t('copy codes', '复制 codes') : t('wait for A', '等待 A'))) : `${OPT_REFERENCE_ENCODE_MS} ms`}</text>
+                </g>
+              {/if}
             {/each}
-            <text x="32" y={y + (shared ? 275 : 259)} class="result" opacity={!shared || phase >= 4 ? 1 : 0} style={fade}>GPU = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
+            {#if leaderFailure}
+              <text data-flight-outcome="leader" x="32" y={y + (shared ? 275 : 259)} class="result">{phase >= 8 ? t('D = new leader', 'D = 新 leader') : phase >= 7 ? t('removed → B + C wake', '已删除 → B、C 被唤醒') : t('A failed · not removed', 'A 失败 · 尚未删除')}</text>
+            {:else if followerTimeout}
+              <text data-flight-outcome="follower" x="32" y={y + (shared ? 275 : 259)} class="result">{phase >= 8 ? t('A done · C copied · B timeout', 'A 完成 · C 复制 · B 超时') : t('B timeout does not cancel A', 'B 超时不会取消 A')}</text>
+            {:else}
+              <text x="32" y={y + (shared ? 275 : 259)} class="result" opacity={!shared || phase >= 4 ? 1 : 0} style={fade}>GPU = {shared ? `≈${OPT_SINGLE_FLIGHT_GPU_TOTAL_MS}` : `≈${OPT_REFERENCE_TOTAL_MS}`} ms</text>
+            {/if}
           {/each}
-          <g opacity={phase >= 5 ? 1 : 0} style={fade}>
+          {#if phase === 5}
+          <g data-flight-summary="success">
             <text x="150" y="740" text-anchor="middle" class="result">A {t('encodes once', '编码一次')} · B + C {t('share it', '共享结果')}</text>
             <text x="150" y="771" text-anchor="middle" class="small">{t('A stores; B and C load copies.', 'A 存好；B、C 读取副本。')}</text>
             <text x="150" y="802" text-anchor="middle" class="small">{t('Later requests can hit this entry.', '后来请求可命中此条目。')}</text>
           </g>
+          {/if}
+          {#if phase >= 8}
+          <g data-flight-summary="failures">
+            <text x="150" y="740" text-anchor="middle" class="result">{t('success · A encoded · B + C shared', '成功轮 · A 编码 · B、C 共享')}</text>
+            <text x="150" y="771" text-anchor="middle" class="small">{t('A failed · B + C woke · D new leader', 'A 失败 · B、C 被唤醒 · D 新 leader')}</text>
+            <text x="150" y="802" text-anchor="middle" class="small">{t('B timed out · A finished · C copied', 'B 超时 · A 完成 · C 复制')}</text>
+          </g>
+          {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed example · batching off' : 'Constructed cold-cache comparison; batching is off.', phone ? '构造示例 · 关闭 batching' : '构造冷 cache 对照；关闭 batching。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed runs · batching off' : 'Constructed cold-cache and failure runs; batching is off.', phone ? '构造轮次 · 关闭 batching' : '构造冷 cache 与失败轮次；关闭 batching。')}</text>
       {:else if step === 3}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'GPU·CPU overlap · 3/4' : 'Overlap GPU and CPU · 3 of 4', phone ? 'GPU 与 CPU 重叠 · 3/4' : '让 GPU 和 CPU 同时工作 · 3 / 4')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t('N = next decode step · N−1 = the step before it', 'N = 下一个 decode step · N−1 = 它前面的一步')}</text>

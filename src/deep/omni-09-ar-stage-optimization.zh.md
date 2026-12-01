@@ -73,14 +73,16 @@ $$S=750-250=500\ \text{ms}$$
 
 ## 第 3 步 · 共享正在进行的一次编码
 
-**一句话。** cache 为空时，首个相同请求成为 leader，另外两个等待它的 future，三个调用共享一次编码。
+**一句话。** 三个调用共享一次编码；leader 失败会唤醒 follower，让后来的调用成为新 leader；follower 自己超时则不会取消 leader。
 
 ### 图上是什么
 
 - `single-flight` 指相同 key 的调用共享一次尚未完成的编码。`leader` 负责执行。B、C 分两相加入 A 的 future；A 随后写入 `cache[K] = codes`，之后两个 follower 才从等待变成读取各自的副本。
-- 三个请求到达时 cache 都为空，没有可命中的已完成结果。最终计数是 `misses=1`、`merged=2`、`hits=0`。`merged` 数的是加入 leader 的两个 follower。右侧面板的 stats 行随每个调用者的到达逐项变化：A 的 miss，然后 B 的 merge，再 C 的。
-- 左图是关闭 batching 后三次独立调用的反事实对照，右图使用 single-flight。两边使用同一个 250 ms 比例。
-- 蓝条是 GPU encode 工作，橙条是 follower 等待并随后复制 A 的结果，不是额外 GPU 工作。GPU 工作总量只累加蓝条，不代表并发 batch 的实际墙钟延迟。
+- 三个请求到达时 cache 都为空，没有可命中的已完成结果。成功轮最终计数是 `misses=1`、`merged=2`、`hits=0`。`merged` 数的是加入 leader 的两个 follower。右侧面板的 stats 行随每个调用者的到达逐项变化：A 的 miss，然后 B 的 merge，再 C 的。
+- 第一张左图是关闭 batching 后三次独立调用的反事实对照，第一张右图使用 single-flight。两边使用同一个 250 ms 比例。蓝条是 GPU encode 工作，橙条是 follower 等待并随后复制 A 的结果，不是额外 GPU 工作。GPU 工作总量只累加这次成功对照中的蓝条，不代表并发 batch 的实际墙钟延迟。
+- 成功总结后，左图开始另一个 leader 失败轮次。A 先失败，此时 `inflight[K]` 仍保存 A，B、C 仍在等待。下一相删除 `inflight[K]`、设置 `failed=1`，B、C 被唤醒。随后每个 follower 通过 `fresh_exception(exc)` 抛出由 A 的失败产生的新错误，不是同一个错误对象。末相里，后来的调用 D 成为新 leader，`inflight[K]=D`。D 是新调用，不是 B 或 C 自动重试或替补。
+- 右图随后开始另一个 follower 超时轮次。只有 B 得到 `TimeoutError`，A 继续编码，C 继续等待。此时 `inflight[K]` 仍保存 A。下一相里，A 存好 codes，C 读取副本，B 仍保持超时。B 超时不会取消 A、删除 A 的 in-flight 条目或增加 `failed`。
+- 红条表示 leader 失败、被其错误唤醒的 follower，或 B 自己超时，与橙色等待和复制条分开。
 - MOSS 自己的 batch encoder 也能在一个 batch 内合并相同标识。本步关闭这条独立路径，只隔离通用 service 的 single-flight 规则。
 
 ### 公式与符号
@@ -99,13 +101,13 @@ $$W_{\mathrm{single\!-\!flight}}=l\times t_{\mathrm{encode}},\qquad f=n-l$$
 
 $$f=3-1=2,\qquad W_{\mathrm{single\!-\!flight}}=1\times250=250\ \text{ms}$$
 
-三次独立调用会做 $3\times250=750$ ms 的 GPU encode 工作。single-flight 不会让两个 follower 提前返回，它们仍要等 leader。它减少重复执行，后来的请求再用第 2 步的已完成 cache。
+三次独立调用会做 $3\times250=750$ ms 的 GPU encode 工作。single-flight 不会让两个 follower 提前返回，它们仍要等 leader。它减少重复执行，后来的请求再用第 2 步的已完成 cache。这个公式只覆盖成功的冷 cache 对照，两个失败轮次不显示 GPU 工作总量。
 
 ### 接下来
 
 encoder 不再重复同一份工作。AR loop 有另一种等待：CPU 收尾这一步时，GPU 本可以开始下一步。
 
-来源：`sglang_omni/scheduling/reference_encoder.py:361-413`；`tests/unit_test/scheduling/test_reference_encoder.py:131-179`；`sglang_omni/models/moss_tts/reference_encoder.py:113-143`。
+来源：<code>sglang_omni/scheduling/<wbr>reference_encoder.py:361-413</code>，其中 follower timeout 和 follower 重新抛出新错误在 `:381-390`，leader 失败后的删除、计数和错误设置在 `:404-410`；<code>tests/unit_test/scheduling/<wbr>test_<wbr>reference_encoder.py:<wbr>131-179,210-260,301-327</code>；<code>sglang_omni/models/moss_tts/<wbr>reference_encoder.py:113-143</code>。
 
 ## 第 4 步 · 先启动下一步，再收尾上一步
 

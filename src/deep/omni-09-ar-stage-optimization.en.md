@@ -73,14 +73,16 @@ Sources: `sglang_omni/scheduling/reference_encoder.py:24-35,84-119,144-168,344-4
 
 ## Step 3 · Share one encode already in flight
 
-**One sentence.** With an empty cache, the first matching request becomes the leader and the other two wait on its future, so three callers share one encode.
+**One sentence.** Three callers share one encode, a leader failure wakes its followers and opens the way for a later leader, and a follower timeout leaves that leader running.
 
 ### On the stage
 
 - `Single-flight` means that callers with the same key share one unfinished encode. The `leader` runs it. B and C join A's future in separate phases. A then writes `cache[K] = codes`, and only after that do the followers' labels change from waiting to loading their own copies.
-- All three requests arrive while the cache is empty. There is no finished result to hit, so the final counters are `misses=1`, `merged=2`, `hits=0`. `Merged` counts the two followers that joined the leader. The right panel's stats line shows these counters changing as each caller arrives: A's miss, then B's merge, then C's.
-- The left panel is a counterfactual with three independent calls and batching off. The right panel uses single-flight. Both use the same 250 ms scale.
-- Blue bars are GPU encode work. Orange bars are followers waiting and then copying A's result, not extra GPU work. The GPU-work totals sum the blue bars; they do not claim a wall-clock latency for a concurrent batch.
+- All three requests arrive while the cache is empty. There is no finished result to hit, so the successful run ends with `misses=1`, `merged=2`, `hits=0`. `Merged` counts the two followers that joined the leader. The right panel's stats line shows these counters changing as each caller arrives: A's miss, then B's merge, then C's.
+- The first left panel is a counterfactual with three independent calls and batching off. The first right panel uses single-flight. Both use the same 250 ms scale. Blue bars are GPU encode work. Orange bars are followers waiting and then copying A's result, not extra GPU work. The GPU-work totals sum only the blue bars in this successful comparison.
+- After the successful summary, the left panel starts a separate leader-failure run. A fails while `inflight[K]` still holds A and B and C wait. The next phase removes `inflight[K]`, sets `failed=1`, and wakes B and C. Each follower then raises a fresh exception derived from A's failure through `fresh_exception(exc)`, not the same exception object. In the final phase, later caller D is the new leader and `inflight[K]=D`. D is a new caller, not an automatic retry or promotion of B or C.
+- The right panel then starts a separate follower-timeout run. Only B gets `TimeoutError` while A keeps encoding and C keeps waiting. At that moment, `inflight[K]` still holds A. The next phase shows A storing the codes and C loading a copy while B remains timed out. B's timeout does not cancel A, remove A's in-flight entry, or increment `failed`.
+- Red bars mark a failed leader, followers woken by its exception, or B's own timeout. They are distinct from orange waiting and copying bars.
 - MOSS's own batch encoder can also deduplicate identical identifiers within one batch. This step isolates the generic service's single-flight rule by turning that separate batch path off.
 
 ### Formula and symbols
@@ -99,13 +101,13 @@ $$W_{\mathrm{single\!-\!flight}}=l\times t_{\mathrm{encode}},\qquad f=n-l$$
 
 $$f=3-1=2,\qquad W_{\mathrm{single\!-\!flight}}=1\times250=250\ \text{ms}$$
 
-Three independent calls would do $3\times250=750$ ms of GPU encode work. Single-flight does not make the two followers return early: they still wait for the leader. It removes duplicate execution, and later requests can use Step 2's completed cache entry.
+Three independent calls would do $3\times250=750$ ms of GPU encode work. Single-flight does not make the two followers return early: they still wait for the leader. It removes duplicate execution, and later requests can use Step 2's completed cache entry. This formula covers only the successful cold-cache comparison. The two failure runs do not show GPU-work totals.
 
 ### Next
 
 The encoder no longer repeats the same work. The AR loop has a different wait: the CPU finishes one step while the GPU could begin the next.
 
-Sources: `sglang_omni/scheduling/reference_encoder.py:361-413`; `tests/unit_test/scheduling/test_reference_encoder.py:131-179`; `sglang_omni/models/moss_tts/reference_encoder.py:113-143`.
+Sources: <code>sglang_omni/scheduling/<wbr>reference_encoder.py:361-413</code>, especially follower timeout and fresh follower rethrows at `:381-390`, and leader-failure removal, counter and exception at `:404-410`; <code>tests/unit_test/scheduling/<wbr>test_<wbr>reference_encoder.py:<wbr>131-179,210-260,301-327</code>; <code>sglang_omni/models/moss_tts/<wbr>reference_encoder.py:113-143</code>.
 
 ## Step 4 · Launch the next step before resolving the previous one
 

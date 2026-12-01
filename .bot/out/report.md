@@ -31,6 +31,20 @@
 
 ---
 
+## 2026-12-01 07:25 PST · lane k1 · Omni-84 Chapter 9 Step 3 single-flight 失败边界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `ea41da0e`，工作树干净。按 direction 只修 **Omni-84**，改动限于 Chapter 9 Step 3、双语 deep、MDX、生成 transcript、目标审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：pinned `reference_encoder.py:361-413@3a31bd72` 的 follower 等待和重新抛出在 `:381-390`，leader 失败后的 `inflight.pop`、`failed += 1`、`set_exception` 在 `:404-410`。Step 3 先保留原成功轮，再演两个独立构造轮次。leader A 先失败且 `inflight[K]=A`；下一相删除条目、令 `failed=1`，B、C 被唤醒；末相后来的调用 D 成为新 leader。另一轮只有 B 得到 `TimeoutError`，台上明写 B 超时不会取消 A，随后 A 存好结果、C 读取副本，B 仍超时。成功轮的 250 ms GPU 账不套到失败轮次。
+- **冷读返工**：explore 首轮给 **NO-GO**，指出 `same exception` 错写成同一错误对象，以及 C 的复制条误用蓝色。现按 `fresh_exception(exc)` 改为 `fresh error from A`／「由 A 产生的新错误」，deep 明说每个 follower 抛出新错误对象；A 编码／存结果保持蓝色，B 失败／超时保持红色，C 等待／复制保持橙色。审计新增逐相文字和颜色断言，终审 **scoped GO**，无剩余 must-fix。
+- **抽屉与手机硬门**：首轮 deep 矩阵检出长来源路径横溢，给 `reference_encoder.py` 和测试文件路径补 `<wbr>` 后，英中四宽度 drawer 均无 deep 或页面横溢。首轮手机舞台还检出 leader stats 与 A 行重叠，失败行下移后，英中 Step 3 的 360／390／430 px mobile 和逐相 DOM 检查均通过。
+- **机制与呈现矩阵**：`.bot/out/omni84-after/stage-report.json` 为 **6 入口、42 舞台状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous；direct 采全部 9 相，previous 采成功、leader 失败、删除唤醒、末相等 5 个关键相位。`deep-en-report.json` 与 `deep-zh-report.json` 各 **4 个 deep 状态、`failures=[]`**，覆盖英中 1440／360／390／430 px。逐相断言删除前保留、删除后唤醒、D 在删除后成为新 leader、B 独自超时不取消 A、A／C 后续完成、fresh error、颜色、成功与失败总结、ARIA、重叠、横溢和 drawer 焦点。最低可见字号 **10.760356 CSS px**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 9 transcript **7 步、0 flags、2,091 词**，SHA-256 `ce145fceb4047adc7b792a4783aba0688a25b74fc872992bc58ed8efaf69321f`；readability **7 步、0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 09`、正确 BASE 的 `zh-check`、全章英文 mobile、Step 3 英中三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「A 做共享工作，B、C 等待；A 失败时，B、C 各收到由 A 产生的新错误，旧条目清掉，D 后来能重新开始。另一轮只有 B 等太久，A 继续算，C 仍拿到结果。」Step 3 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读内容洞与最终 DOM 显示洞 **0**。Omni-84 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **证据边界**：最终 `npm run shot` 代表图为 `.bot/out/omni84-shots/s3-en.png` 和 `.bot/out/omni84-shots-phone/s3-zh.png`；目标审计另存成功、两类失败和 drawer 图。当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此未目检或声称视觉通过。结论来自 pinned 公开源码与测试、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未跑真实 SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4528** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4528 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4528/learning-sglang/omni/ch/09-ar-stage-optimization/?step=3`。下一单元按 direction 为 **Omni-86**，随后 85→83；P2 Omni-90 不提前处理。
+
+---
+
 ## 2026-12-01 06:30 PST · lane k2 · ML-70 Chapter 15 Step 2 分开两个进程视野
 
 - **范围与修复**：开始 HEAD 与 `origin/tutorials` 均为 `00f7e0e2`，工作树干净。按 owner order 取 **ML-70**。`6c8074a8` 已把 `memory_summary` 橙圈缩到 scheduler、`_dump_snapshot` 蓝圈放到 worker，并用 `list_gpu_processes`／NVML 圈出整卡，本单元不重画这些对象。双语 deep 原公式仍写 `S_summary = S_snap = {调用它的进程}`，容易把两个不同进程等成一个集合；现改为 `S_summary={scheduler}`、`S_snap={worker}`，`S_list` 仍是使用这张 GPU 的进程。快照的 per-process 边界、MDX 出处和舞台保持不变。
