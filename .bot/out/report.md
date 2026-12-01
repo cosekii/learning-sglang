@@ -14,6 +14,18 @@
 
 ---
 
+## 2026-11-30 22:37 PST · lane k1 · Omni-80 Chapter 8 Step 8 SAME INPUT 卡片溢出
+
+- **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `7f0cafe4`，工作树干净。上一份 k1 报告已完成 Omni-02 Chapter 3 的 **44 状态**复核，最低 **14.805556 CSS px**；Omni-76 修复也已在当前 HEAD 的 `bb37148b／c971b8f5` 中。本轮不返工这两批，只改 Omni 08 Step 8 的一个舞台字符串、生成 transcript 和本报告。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **复现与修复**：英文桌面末相、`counter=08/08` 的 DOM 几何复现 `sampling · input + output` 左右各溢出 **1.4219 CSS px**。桌面英文改用已有手机文案 `sampling · in + out`，仍与下方 `lengths` 一起表示固定采样设置和输入、输出长度；中文、卡片几何、字号、相位和 caption 未改。修复后左右溢出均为 **0**，两侧净距各 **19.500 CSS px**。Omni-79 的 `voice matches input` 仍保持 **0** 溢出和两侧各 **14.023 CSS px** 净距。
+- **呈现与机制矩阵**：`BASE=http://localhost:4353 node .bot/out/omni03-steps1-8-audit.mjs` 最终得到 **120 状态、`failures=[]`**。覆盖八步的英中桌面、中文 390 px、direct／前步入口首末相，以及 Steps 4／5／8 的英中四宽度 drawer；最低可见字号 **10.760 CSS px**，文字重叠、SVG 出界、页面和 deep 横溢均为 0。代表图 `.bot/out/omni80-after/s8-en.png` 已生成；当前模型不支持图像输入，未声称看过图或视觉通过。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **75 页**通过。Chapter 8 transcript 连续两次生成均为 **8 步、0 flags、2,177 词**，SHA-256 `b5c2102836ee346b5a82b5a64dfcc29147762e98acf9091793c15b510b3bf21f`。八步 readability **0 机械问题**，deep-check、zh-check 全过；英文全章与中文 Step 8 的 360／390／430 px mobile 均无布局断裂或 SVG 文字出界。`git diff --check` 通过。未跑全站回归。
+- **独立冷读**：`general` reviewer 给出 **Omni-80 scoped GO**，确认含义保留且无 must-fix；其实测英文桌面文字宽 **118.828 CSS px**、卡片宽 **157.828 CSS px**、两侧净距各 **19.500 CSS px**。这不是协调 verdict。
+- **作者复评**：Step 8 保持 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、新增冷读洞 **0**；原十二项作者候选 **23→24/24**。R1：「两种 GPU 放置要用相同条件重测，并逐次记录等待，才能找出变慢的位置。」全章作者候选为 R1–R5 **80/80**、机制 R6 **16/16**、易读 **96/96**、原十二项 **191→192/192**。Omni-80 是否关闭和整章 GO 均归协调固定复审，其他开放 finding 不变。
+- **清理与下一步**：自起 **4353** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4353/learning-sglang/omni/ch/08-measure-streaming/?step=8`；查看前运行 `npx astro dev --background --port 4353 --config .bot/out/astro-z02.mjs`。未跑真实 SGLang-Omni、模型、GPU、benchmark 或主人最终视觉验收。下一候选按 owner order 核对 Omni-11 尚未定点通过的 Steps 2–3，不返工已推待审批次。
+
+---
+
 ## 2026-11-30 22:05 PST · lane d · 恢复 Voxt 07 deep 的逐符号出处（Voxt-07）
 
 - **范围**：只改 `src/deep/voxt-deliver-text-safely.en.md` 与 `.zh.md`。上一版把三列符号表改成两列、出处并成一句无标签列表，`docs/deep-dive.md:38-43` 和 `.bot/EVAL.md:59` 第 12 项要求的「每个符号从哪来」因此丢失：Step 5 六个符号只剩四个出处，`t_restore` 原来的「下面两种情况」也没了；Step 3 的 `f.Editable` 和 `f.Error` 共用的 `deliver.go:196` 也不再点名。

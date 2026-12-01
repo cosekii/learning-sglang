@@ -518,7 +518,7 @@
           <text x={phone ? 20 : 28} y={phone ? 156 : 170} class="small strong">{t('A new placement A/B with per-run waits could.', '重测两种放置并逐次记录，才能定位。')}</text>
         </g>
         {#each [
-          { title: 'SAME INPUT', body: 'sampling · input + output', foot: 'lengths', titleZh: '相同输入', bodyZh: '采样 · 输入 + 输出', footZh: '长度' },
+          { title: 'SAME INPUT', body: 'sampling · in + out', foot: 'lengths', titleZh: '相同输入', bodyZh: '采样 · 输入 + 输出', footZh: '长度' },
           { title: 'SAME CONDITIONS', body: 'hardware · config', foot: 'practice runs', titleZh: '相同条件', bodyZh: '硬件 · 配置', footZh: '练习运行' },
           { title: 'RECORD EACH RUN', body: 'TTFT · stalls · lengths', foot: 'host / GPU fields', titleZh: '逐次记录', bodyZh: '首音 · 空档 · 长度', footZh: 'host / GPU 字段' },
           { title: 'VALID RESULTS', body: 'complete · audio → text', foot: 'word errors + spread', titleZh: '有效结果', bodyZh: '完成 · 声音转文字', footZh: '错词数 + 离散程度' },
