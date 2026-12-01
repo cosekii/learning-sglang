@@ -54,8 +54,8 @@
     en: 'The picture builds in order: three neutral piece cards appear, then piece one turns cleaned and keeps cleaned one, piece two fails, turns orange and keeps its recognized words, piece three turns cleaned and keeps cleaned three. Then the count two cleaned plus one recognized joins into one ordered result, and the session ends Done with ProblemLLM and Degraded true.',
     zh: '画面按顺序形成：先出现三张中性的分片卡，第一片变为清理成功并保留清理结果 1，第二片失败、变为橙色并保留识别原话 2，第三片变为清理成功并保留清理结果 3。随后出现 2 片清理加 1 片原话合成 1 段有序结果，会话以 Done、ProblemLLM 和 Degraded 为 true 结束。',
   }, {
-    en: 'The picture builds in order: two job cards appear with their inputs. On the Translate card the answer repeats the selection, a retry with a do-not-echo instruction appears, the answer is still an echo with evidence of the wrong language, and the session ends failed with no insert. On the Rewrite card the request fails, and the session ends failed with no insert and zero instructions used as results.',
-    zh: '画面按顺序形成：先出现两张任务卡和各自的输入。翻译卡上回答重复了选区原文，出现一次不要照抄原文的重试，回答仍是回显并有语言不正确的证据，会话失败且不插入。改写卡上请求失败，会话失败且不插入，被当作结果的指令为 0 个。',
+    en: 'The picture builds in order: two job cards appear with their inputs. On the Translate card the answer slot first shows an echo of the selection, the same slot clears while one strict do-not-echo retry runs, then the same slot returns the same echo with evidence of the wrong language, and the session ends failed with no insert. On the Rewrite card the answer slot shows a failed request, and the session ends failed with no insert and zero instructions used as results.',
+    zh: '画面按顺序形成：先出现两张任务卡和各自的输入。翻译卡的回答格先显示照抄选区的回显，同一个格子在一次 strict「不要照抄」重试期间清空，随后同一个格子又回到同样的回显并带语言不正确的证据，会话失败且不插入。改写卡的回答格显示请求失败，会话失败且不插入，被当作结果的指令为 0 个。',
   }, {
     en: 'The picture builds in order: a model answer card appears, then the incomplete text with finish reason length fills it, then the answer moves into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
     zh: '画面按顺序形成：先出现模型回答卡，随后不完整的文字和 length 结束原因填入，回答再进入一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
@@ -96,7 +96,7 @@
   //   the failed exit, then the Rewrite failure and its failed exit.
   // Step 8: the answer card frame, the truncated answer, the move into the
   //   answer card, then Done and the zero unseen inserts.
-  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 7, 5];
+  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -357,35 +357,38 @@
           {@const x = phone ? 25 : 40 + i * 340}
           {@const y = phone ? 70 + i * 285 : 75}
           {@const w = phone ? 250 : 300}
+          {@const cx = x + w / 2}
           <rect {x} {y} width={w} height={phone ? 260 : 300} rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
-          <text x={x + w / 2} y={y + 24} text-anchor="middle" class="label">{t(job.name, job.nameZh)}</text>
-          <text x={x + w / 2} y={y + 58} text-anchor="middle" class="value">{job.input}</text>
-          <text x={x + w / 2} y={y + 82} text-anchor="middle" class="detail">{t(job.role, job.roleZh)}</text>
+          <text x={cx} y={y + 24} text-anchor="middle" class="label">{t(job.name, job.nameZh)}</text>
+          <text x={cx} y={y + 58} text-anchor="middle" class="value">{job.input}</text>
+          <text x={cx} y={y + 82} text-anchor="middle" class="detail">{t(job.role, job.roleZh)}</text>
           {#if i === 0}
             {#if phase >= 1}
-              <line x1={x + w / 2} y1={y + 94} x2={x + w / 2} y2={y + 115} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" transition:fade />
-              <text x={x + w / 2} y={y + 141} text-anchor="middle" class="value small" fill="var(--accent)" transition:fade>{t('RETRY: DO NOT ECHO', '重试：不要照抄原文')} × {VOXT_TRANSLATE_STRICT_RETRY_COUNT}</text>
+              <text x={cx} y={y + (phone ? 100 : 112)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{phase >= 3 ? t('STILL AN ECHO', '仍然是回显') : t('ECHO · REPEATS THE INPUT', '回显 · 照抄输入')}</text>
+              <text x={cx} y={y + (phone ? 124 : 140)} text-anchor="middle" class="value" fill="var(--gen)" transition:fade>{phase >= 2 && phase < 3 ? '…' : '“Good morning.”'}</text>
             {/if}
             {#if phase >= 2}
-              <text x={x + w / 2} y={y + 166} text-anchor="middle" class="detail" transition:fade>{t('STILL AN ECHO', '仍然是回显')}</text>
-              <text x={x + w / 2} y={y + 186} text-anchor="middle" class="detail" transition:fade>+ {t('EVIDENCE OF WRONG LANGUAGE', '语言不正确的证据')}</text>
+              <text x={cx} y={y + (phone ? 150 : 170)} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{t('RETRY × ', '重试 × ')}{VOXT_TRANSLATE_STRICT_RETRY_COUNT}{t(' · strict, do not echo', ' · strict，不要照抄')}</text>
             {/if}
             {#if phase >= 3}
-              <text x={x + w / 2} y={y + 222} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>FAILED · {t('NO INSERT', '不插入')}</text>
+              <text x={cx} y={y + (phone ? 174 : 196)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>+ {t('EVIDENCE OF WRONG LANGUAGE', '语言不正确的证据')}</text>
+            {/if}
+            {#if phase >= 4}
+              <text x={cx} y={y + (phone ? 208 : 248)} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>FAILED · {t('NO INSERT', '不插入')}</text>
             {/if}
           {:else}
-            {#if phase >= 4}
-              <text x={x + w / 2} y={y + 141} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>{t('REQUEST FAILED', '请求失败')}</text>
-              <text x={x + w / 2} y={y + 166} text-anchor="middle" class="detail" transition:fade>{t('THE REQUEST DID NOT FINISH', '请求没有完成')}</text>
-              <text x={x + w / 2} y={y + 186} text-anchor="middle" class="detail" transition:fade>{t('SPEECH IS NOT RESULT TEXT', '口述不是结果正文')}</text>
-            {/if}
             {#if phase >= 5}
-              <text x={x + w / 2} y={y + 222} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>FAILED · {t('NO INSERT', '不插入')}</text>
-              <text x={x + w / 2} y={y + (phone ? 246 : 270)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{VOXT_REWRITE_SPEECH_FALLBACK_COUNT} {t('INSTRUCTIONS USED AS RESULTS', '个指令被当作结果')}</text>
+              <text x={cx} y={y + (phone ? 100 : 112)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{t('MODEL ANSWER', '模型回答')}</text>
+              <text x={cx} y={y + (phone ? 124 : 140)} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>{t('request failed', '请求失败')}</text>
+              <text x={cx} y={y + (phone ? 150 : 170)} text-anchor="middle" class="detail" transition:fade>{t('THE REQUEST DID NOT FINISH', '请求没有完成')}</text>
+            {/if}
+            {#if phase >= 6}
+              <text x={cx} y={y + (phone ? 208 : 248)} text-anchor="middle" class="value small" fill="var(--gen)" transition:fade>FAILED · {t('NO INSERT', '不插入')}</text>
+              <text x={cx} y={y + (phone ? 232 : 272)} text-anchor="middle" class="detail" fill="var(--gen)" transition:fade>{VOXT_REWRITE_SPEECH_FALLBACK_COUNT} {t('INSTRUCTIONS USED AS RESULTS', '个指令被当作结果')}</text>
             {/if}
           {/if}
         {/each}
-        {#if phase >= 6}
+        {#if phase >= 7}
           <text x={W / 2} y={phone ? 655 : 415} text-anchor="middle" class="cut" transition:fade>{VOXT_TRANSLATE_STRICT_RETRY_COUNT} {t('RETRY', '次重试')} · {VOXT_REWRITE_SPEECH_FALLBACK_COUNT} {t('INSTRUCTIONS INSERTED', '个指令被插入')}</text>
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed failures · no real model was called.', '构造的失败路径 · 没有调用真实模型。')}</text>
