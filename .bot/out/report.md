@@ -1,3 +1,14 @@
+## 2026-11-30 16:15 PST · lane k2 · Step 2 易读性补强、ML-31 与 ML-59
+
+- **范围**：开始 HEAD 为 `71b22c0c`，工作树干净。按本轮 verdict 先补 Step 2 的台上白话，再处理两个 P2；没有返工 ML-47／63／67，也没有改其他书、第 1 本受保护英文或 `.bot/memory/`。三个教学提交分别为 `caf50f35`（Step 2）、`f1a4140d`（ML-31）、`07625963`（ML-59），每个单独提交并推送；本报告与 ML-59 的 MDX 出处补充一起提交，不做报告专用空轮。
+- **Step 2 易读性**：`200` 改为 `replied OK／服务器回答 OK`；删掉未解释的 URL 和 entrance，改为 `choose one server address／选一个服务器地址` 与 `it replies before model runs／地址先回应，模型还没跑`。reviewer 首轮仍拒 URL／first 和缺失的 no-model-run 边界，二次终审 **GO，R2／R3 均 2/2，剩余洞 0**。`.bot/out/z02-step2-gloss-final/report.json` 为 **42 舞台状态、30/30 个 H 类转变、16 个 deep 状态、`failures=[]`**，最低 **11.760 CSS px**；`ONLY=5 STEP=2 readability`、deep-check、zh-check、英中三宽度 mobile 全过。
+- **ML-31**：Step 6 的 Next 现在明确指向 **Chapter 4 Step 1** 的构造张量工作：4→8 GPU 时计算 8→4 ms，省 4 ms；通信 2→7 ms，多 5 ms；总时间 10→11 ms，多 1 ms。没有承诺把 Mamba state、tombstone 或 partial tensor 带过去。独立 reviewer **GO**。`.bot/out/ml31-next-audit-final5/report.json` 为 **8 个 deep 状态、`failures=[]`**，英中四宽度均无 deep／页面横溢，Tab、Escape 和焦点返回通过。审计最初发现英文 360 px 的 25 px deep 横溢，缩短该步符号表文字后复测为 0。
+- **ML-59**：Step 3 双语明确旧 user 是「普通填充＋虚线描边」，不是斜线填充；MDX 出处同步写出实际 `stroke-dasharray="5 3"`。桌面与手机矩形均不是 pattern fill，Step 2 released-tail 的真实斜线及说明保持原样。独立 reviewer **GO**。`.bot/out/ml59-dashed-outline-audit/report.json` 为 **8 个 deep 状态、`failures=[]`**。
+- **硬门与环境**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过。字面 `npm run build` 仍因 `node_modules` 是指向协调 checkout 的 symlink，在 unlink `node_modules/.vite/deps/_metadata.json` 时得到 EPERM；本配置只使用可写 cache 和允许该依赖真实路径。所有浏览器检查都显式使用 **4362**，未使用默认 4321 的旧 8 步页面。ML 05 Step 2、ML 03 Steps 3／6 的 transcript、readability、deep-check、zh-check 和英中三宽度 mobile 全过；最终 ML 03 MDX 改动后 transcript 重生成无 flags，`git diff --check` 干净。
+- **证据边界与清理**：代表图 `.bot/out/z02-step2-gloss-final/s2-en-1440-direct-p2.png`、`.bot/out/ml31-next-audit-final5/s6-en-360-deep.png`、`.bot/out/ml59-dashed-outline-audit/s3-zh-390-deep.png`。当前模型不支持图像输入，未声称看过 PNG 或视觉通过。未跑真实 SGLang／Dynamo、模型、GPU、故障注入、全站回归或主人最终视觉验收。4362 dev server 已停止，本轮中间失败审计和 Vite cache 已删除，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4362/learning-sglang/ml-sys/ch/05-distributed-serving/?step=2` 与 `http://localhost:4362/learning-sglang/ml-sys/ch/03-hybrid-state-cache/?step=3`；查看前在本目录运行 `npx astro dev --background --port 4362 --config .bot/out/astro-z02.mjs`。三项是否关闭由协调固定复审决定。
+
+---
+
 ## 2026-11-30 15:55 PST · lane k2 · Z02 · ML 05 基本服务检查与分类排障
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `ba080c1e`，工作树干净。Z25 已由 `d0be249c` 推送。direction 中的 ML-47／63／67／31／59 在当前树已有 queued 教程修复，保持原状、不返工、不自行销项，也不做零教程 diff 轮；因此取下一未做规划项 **Z02**。只改 ML 05、ML 16 的对应引用、规划对照、生成 transcript、本轮审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
