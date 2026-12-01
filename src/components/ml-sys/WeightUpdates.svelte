@@ -54,14 +54,15 @@
     mobileSubtitle: 'checkpoint = saved weights', mobileSubtitleZh: 'checkpoint = 存好的权重',
     mobileFoot: 'Choose one route; no disk time is claimed.', mobileFootZh: '三条选一条；不虚构磁盘时间。',
     mobile: [
-      { title: 'DISK · CHECKPOINT', titleZh: '磁盘 · CHECKPOINT', body: 'save → read → load own part', bodyZh: '保存 → 读取 → 装入自己那份', tone: 'blue' },
-      { title: '2 · SEND VALUES', titleZh: '2 · 传权重数值', body: 'weight values · Step 3 explains', bodyZh: '权重数值 · 第 3 步展开', tone: 'blue' },
-      { title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', body: 'weight locations · Step 4 explains', bodyZh: '权重位置 · 第 4 步展开', tone: 'blue' },
+      { title: 'DISK · CHECKPOINT', titleZh: '磁盘 · CHECKPOINT', body: 'save → read → load own part', bodyZh: '保存 → 读取 → 装入自己那份', body2: 'deployment: co-locate + disaggregated', body2Zh: '部署：co-locate 或 disaggregated', tone: 'blue' },
+      { title: '2 · SEND VALUES', titleZh: '2 · 传权重数值', body: 'weight values · Step 3 explains', bodyZh: '权重数值 · 第 3 步展开', body2: 'deployment: disaggregated only', body2Zh: '部署：仅限 disaggregated', tone: 'blue' },
+      { title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', body: 'weight locations · Step 4 explains', bodyZh: '权重位置 · 第 4 步展开', body2: 'co-locate: may change rollout', body2Zh: 'co-locate：可能要改 rollout', tone: 'blue' },
     ],
     formulas: [
       { en: 'checkpoint = saved weights', zh: 'checkpoint = 存好的权重' },
       { en: 'save → read → load own part', zh: '保存 → 读取 → 装入自己那份' },
-      { en: 'route 2: weight values · route 3: weight locations', zh: '路线 2：权重数值 · 路线 3：权重位置' },
+      { en: 'co-locate = same resource group', zh: 'co-locate = 同一资源组' },
+      { en: 'disaggregated = separate resource groups', zh: 'disaggregated = 不同资源组' },
     ],
   }, {
     caption: 'Training rank 0 broadcasts each full weight tensor. Each inference rank keeps and loads its part.',
@@ -74,7 +75,7 @@
     mobileFoot: 'process group = 1 training + inference TP', mobileFootZh: '通信组 = 1 个训练 rank + 推理 TP',
     mobile: [
       { title: 'TRAINING RANK 0', titleZh: '训练端 RANK 0', body: 'send full weight tensors', bodyZh: '发出完整权重张量', tone: 'orange' },
-      { title: 'PROCESS GROUP', titleZh: 'PROCESS GROUP', body: 'broadcast full tensor', bodyZh: '广播完整张量', tone: 'orange' },
+      { title: 'PROCESS GROUP', titleZh: 'PROCESS GROUP', body: 'broadcast full tensor', bodyZh: '广播完整张量', body2: 'deployment: disaggregated only', body2Zh: '部署：仅限 disaggregated', tone: 'orange' },
       { title: 'INFERENCE RANKS', titleZh: '推理端各 RANK', body: 'keep and load their own parts', bodyZh: '留下并装入各自部分', tone: 'blue' },
     ],
     formulas: [
@@ -351,9 +352,9 @@
         </g>
       {:else if step === 1}
         {#each [
-          { x: 30, at: 0, title: '1 · DISK', titleZh: '1 · 磁盘', name: 'checkpoint', detail: 'saved weights', detailZh: '存好的整套权重', flow: 'save v1 checkpoint', flowZh: '保存 v1 checkpoint', end: 'read checkpoint', endZh: '读取 checkpoint', end2: 'load own part', end2Zh: '装入自己那份' },
-          { x: 265, at: 3, title: '2 · SEND VALUES', titleZh: '2 · 传权重数值', name: 'weight values', detail: 'Step 3 explains this route', detailZh: '第 3 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '' },
-          { x: 500, at: 4, title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', name: 'weight locations', detail: 'Step 4 explains this route', detailZh: '第 4 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '' },
+          { x: 30, at: 0, title: '1 · DISK', titleZh: '1 · 磁盘', name: 'checkpoint', detail: 'saved weights', detailZh: '存好的整套权重', flow: 'save v1 checkpoint', flowZh: '保存 v1 checkpoint', end: 'read checkpoint', endZh: '读取 checkpoint', end2: 'load own part', end2Zh: '装入自己那份', deployment: 'co-locate + disaggregated', deploymentZh: 'co-locate 或 disaggregated' },
+          { x: 265, at: 3, title: '2 · SEND VALUES', titleZh: '2 · 传权重数值', name: 'weight values', detail: 'Step 3 explains this route', detailZh: '第 3 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '', deployment: 'disaggregated only', deploymentZh: '仅限 disaggregated' },
+          { x: 500, at: 4, title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', name: 'weight locations', detail: 'Step 4 explains this route', detailZh: '第 4 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '', deployment: 'co-locate: may change rollout', deploymentZh: 'co-locate：可能要改 rollout' },
         ] as route, i}
           <g opacity={phase >= route.at ? 1 : 0}>
             <rect x={route.x} y="88" width="190" height="282" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -373,11 +374,13 @@
                 <text x={route.x + 95} y="321" text-anchor="middle" class="small">{t(route.end2, route.end2Zh)}</text>
               </g>
             {/if}
+            <text x={route.x + 95} y="341" text-anchor="middle" class="small strong">deployment:</text>
+            <text x={route.x + 95} y="363" text-anchor="middle" class="small">{t(route.deployment, route.deploymentZh)}</text>
           </g>
         {/each}
         <g opacity={phase >= 5 ? 1 : 0}>
           <text x="360" y="405" text-anchor="middle" class="small strong">{t("Disk: save checkpoint → read it → load each worker's own part", '磁盘：保存 checkpoint → 读取 → 各 worker 装入自己那份')}</text>
-          <text x="360" y="434" text-anchor="middle" class="small">{t('Blue = the three alternative weight handoffs', '蓝 = 三条备选权重交接路线')}</text>
+          <text x="360" y="434" text-anchor="middle" class="small">{t('Blue = handoffs · co-locate = same group · disaggregated = separate groups', '蓝 = 权重交接 · co-locate = 同组 · disaggregated = 不同组')}</text>
         </g>
       {:else if step === 2}
         <rect x="35" y="86" width="310" height="235" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -411,7 +414,7 @@
         <text x="360" y="355" text-anchor="middle" class="code" opacity={phase >= 2 ? 1 : 0}>{t('make receiving space → broadcast full tensor → keep own part → load own part', '分配接收空间 → 广播完整张量 → 留下自己的部分 → 装入自己的部分')}</text>
         <g opacity={phase >= 3 ? 1 : 0}>
           <text x="360" y="390" text-anchor="middle" class="small">{t('Orange = sends values · blue = receives values', '橙 = 发出数值 · 蓝 = 接收数值')}</text>
-          <text x="360" y="422" text-anchor="middle" class="small">{t('Distributed channel = broadcast full tensors through this group', 'Distributed 通道 = 通过这个组广播完整张量')}</text>
+          <text x="360" y="422" text-anchor="middle" class="small">{t('deployment: disaggregated only · separate training and inference resource groups', 'deployment: disaggregated only · 训练和推理分放不同资源组')}</text>
         </g>
       {:else if step === 3}
         <text x="360" y="88" text-anchor="middle" class="small strong">{t('ONE PARAMETER · FOUR TRAINING PIECES', '一个参数 · 训练端的四块分片')}</text>

@@ -8,17 +8,19 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.env.BASE || 'http://127.0.0.1:4502/learning-sglang').replace(/\/$/, '');
 const out = process.env.OUT || '.bot/out/ml07-review-audit';
 const selected = (process.env.STEPS || '2,4,5,6,7').split(',').map(Number);
-const counts = { 2: 6, 4: 5, 5: 6, 6: 5, 7: 4 };
+const counts = { 2: 6, 3: 4, 4: 5, 5: 6, 6: 5, 7: 4 };
 const required = {
   en: {
-    2: ['load own part', 'weight values', 'weight locations'],
+    2: ['load own part', 'weight values', 'weight locations', 'co-locate + disaggregated', 'disaggregated only', 'co-locate: may change rollout'],
+    3: ['world size = 1 + 2 = 3', 'deployment: disaggregated only'],
     4: ['FULL_TENSOR()', '1,048,576'],
     5: ['BUCKET 1 · CLEARED', 'BUCKET 2 · ON GPU'],
     6: ['discard the', 'partially updated model'],
     7: ['1 + 30 + 2 = 33 ms', '161.5'],
   },
   zh: {
-    2: ['装入自己那份', '权重数值', '权重位置'],
+    2: ['装入自己那份', '权重数值', '权重位置', 'co-locate 或 disaggregated', '仅限 disaggregated', 'co-locate：可能要改 rollout'],
+    3: ['world size = 1 + 2 = 3', 'deployment: disaggregated only'],
     4: ['FULL_TENSOR()', '1,048,576'],
     5: ['BUCKET 1 · 已清空', 'BUCKET 2 · 在 GPU 上'],
     6: ['失败时，弃用', '部分更新的模型'],
@@ -27,14 +29,16 @@ const required = {
 };
 const deepRequired = {
   en: {
-    2: ['Implementation · not drawn', 'update_weights_from_disk'],
+    2: ['Implementation · not drawn', 'update_weights_from_disk', 'co-locate', 'disaggregated', 'SPMD'],
+    3: ['disaggregated only', 'separate resource groups'],
     4: ['Implementation · not drawn', 'gather_object', '[512,1024]'],
     5: ['Bucket 2 is on the GPU'],
     6: ['partially updated model'],
     7: ['Measurement setup · not drawn', 'torch.cuda.synchronize()'],
   },
   zh: {
-    2: ['图外实现', 'update_weights_from_disk'],
+    2: ['图外实现', 'update_weights_from_disk', 'co-locate', 'disaggregated', 'SPMD'],
+    3: ['仅限 disaggregated', '不同资源组'],
     4: ['图外实现', 'gather_object', '[512,1024]'],
     5: ['第 2 桶在 GPU 上'],
     6: ['部分更新的模型'],
@@ -189,7 +193,9 @@ try {
         if (previous) {
           const finalRequired = step === 5 && width === 390
             ? { en: ['bucket 1 cleared', 'bucket 2 is on the GPU'], zh: ['第 1 桶已清空', '第 2 桶在 GPU 上'] }[lang]
-            : required[lang][step];
+            : step === 3 && width === 390
+              ? { en: ['world size = 1 + inference TP', 'deployment: disaggregated only'], zh: ['组大小 = 1 + 推理 TP', '部署：仅限 disaggregated'] }[lang]
+              : required[lang][step];
           for (const text of finalRequired) check(previous.visibleTexts.some((line) => line.includes(text)), `${previous.name}: missing final text ${text}`);
         }
         await page.close();

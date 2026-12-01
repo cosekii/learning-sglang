@@ -39,14 +39,16 @@ $$R=7.047\ \text{s}/0.000597\ \text{s}\approx11{,}800$$
 
 ## 第 2 步 · 画出三条路线，再走磁盘路线
 
-**一句话。** 三条路线都能交付同一套 v1 权重；磁盘路线先保存并读取 checkpoint，再让每个推理 worker 装入自己那份。
+**一句话。** 三条路线都能交付同一套 v1 权重，但部署限制不同；磁盘路线可用于 co-locate 或 disaggregated，再让每个推理 worker 装入自己那份。
 
 ### 图上是什么
 
-- 三张卡画出备选路线。磁盘卡写出 `checkpoint`，也就是存好的权重；第二张卡传权重数值，第三张卡传权重位置。
-- 磁盘卡依次播放三个动作：把 v1 保存为 checkpoint，读取 checkpoint，再让每个 worker 装入自己那份。
+- 三张卡画出备选路线，每张都有 deployment 行。Co-locate 把训练和推理放进同一资源组，disaggregated 把它们分放不同资源组。
+- 磁盘卡支持两种部署。卡上的 `checkpoint` 是存好的权重，依次播放三个动作：保存 v1、读取 checkpoint、让每个 worker 装入自己那份。
+- 数值路线仅限 disaggregated。位置路线提醒：它的 co-locate 形式可能需要大幅修改 rollout。
+- `SPMD` 是 Single Program, Multiple Data，也就是每个 rank 都运行同一程序。原文说 tensor 路线的 co-locate 形式会为了严格 SPMD 而侵入 rollout，并没有说 tensor 路线仅限 disaggregated。
 - 第二张和第三张卡只标明传什么。第 3 步和第 4 步再命名并展开它们的机制。
-- 三张卡都是蓝色，因为它们都是备选权重交接路线。一次更新只选一条。
+- 三张卡都是蓝色，因为它们都是权重交接路线。部署方式决定一次更新能选哪条。
 
 ### 公式与符号
 
@@ -76,10 +78,11 @@ $$c\in\{\text{disk},\text{values},\text{locations}\},\qquad d:\;v1\rightarrow C\
 
 ## 第 3 步 · 在 process group 里广播数值
 
-**一句话。** Distributed 通道把 1 个训练 rank 和推理端的 TP rank 放进同一个 process group，再从训练 rank 0 逐个广播完整权重张量。
+**一句话。** Distributed 通道仅限 disaggregated：它跨不同资源组连接 1 个训练 rank 和推理端的 TP rank，再从训练 rank 0 逐个广播完整权重张量。
 
 ### 图上是什么
 
+- Deployment 行把这条路线限定为 disaggregated，训练和推理分放不同资源组。它不能用于 co-locate。
 - Process group 是参与这次传输的一组 rank。Rank 是成员编号，不一定对应一个独立的顶层进程。
 - `broadcast` 把相同的权重张量数值发给每个成员。橙色是训练发送方，蓝色是推理接收方。TP 1 有一个推理接收方，TP 2 有两个。
 - 下方顺序对每个权重张量重复：先分配接收空间，从 rank 0 广播完整张量，留下本推理 rank 负责的部分，再装入。

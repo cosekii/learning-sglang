@@ -39,14 +39,16 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/latency-accelerate-for-weight-updates/r
 
 ## Step 2 · Map the routes and follow the disk route
 
-**One sentence.** Three routes can deliver the same `v1` weights; the disk route saves and reads a checkpoint before each inference worker loads its own part.
+**One sentence.** Three routes can deliver the same `v1` weights, but their deployment limits differ; disk works co-located or disaggregated before each inference worker loads its own part.
 
 ### On the stage
 
-- The three cards map alternative routes. The disk card names a `checkpoint`, meaning saved weights. The second card carries weight values, and the third carries weight locations.
-- The disk card plays three actions in order: save `v1` as a checkpoint, read that checkpoint, then load each worker's own part.
-- The second and third cards only identify what they carry. Steps 3 and 4 name and explain their mechanisms.
-- All three cards are blue because all are alternative weight handoffs. One update chooses one route.
+- The three cards map alternative routes and each has a deployment row. Co-locate puts training and inference in one resource group; disaggregated places them in separate resource groups.
+- The disk card supports both deployments. It names a `checkpoint`, meaning saved weights, then plays three actions in order: save `v1`, read the checkpoint and load each worker's own part.
+- The values card is disaggregated only. The locations card warns that its co-located form can require intrusive rollout changes.
+- `SPMD` means Single Program, Multiple Data: every rank runs the same program. The source says the tensor route's co-located form can intrude on rollout to meet strict SPMD. It does not say the tensor route is disaggregated only.
+- The second and third cards identify what they carry. Steps 3 and 4 name and explain their mechanisms.
+- All three cards are blue because they are weight handoffs. Deployment limits which one an update can choose.
 
 ### Formula and symbols
 
@@ -76,10 +78,11 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-1.md:400-409`; `python/
 
 ## Step 3 · Broadcast values inside a process group
 
-**One sentence.** The distributed channel puts one training rank and the inference TP ranks into a process group, then broadcasts each full weight tensor from training rank 0.
+**One sentence.** The distributed channel is disaggregated only: it joins one training rank and the inference TP ranks across separate resource groups, then broadcasts each full weight tensor from training rank 0.
 
 ### On the stage
 
+- The deployment row limits this route to disaggregated deployments, with training and inference in separate resource groups. Co-locate is not an option for this route.
 - A process group is the named set of ranks that participate in this transfer. A rank is one member's number, not necessarily a separate top-level process.
 - `Broadcast` sends the same weight-tensor values to every member. Orange marks the training sender, and blue marks inference receivers. TP 1 has one inference receiver; TP 2 has two.
 - The bottom sequence runs for every weight tensor: allocate the destination, broadcast the full tensor from rank 0, keep the part owned by this inference rank, then load it.

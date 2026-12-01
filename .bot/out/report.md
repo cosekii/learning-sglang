@@ -1,3 +1,15 @@
+## 2026-12-01 02:04 PST · lane k2 · ML-78 Chapter 7 Steps 2–3 部署方式约束
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d73cda97`，工作树干净。按 direction 接 ML-78，只改 ML 7 Steps 2–3 的组件、双语 deep、MDX、生成 transcript、既有审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **来源与修复**：固定 `sys-design/readme-1.md:404` 写明 disk 可用于 co-locate／disaggregated，`:407` 写明 distributed 仅限 disaggregated，`:409` 写明 tensor 的 co-locate 形式可能为了严格 SPMD 而侵入 rollout。路线图为三卡增加 deployment 行，Step 3 增加 `deployment: disaggregated only` 和不同资源组说明，手机专版同步。台上用 `same/separate resource groups`／「同组／不同组」解释部署方式；tensor 行写成 `may change rollout`／「可能要改 rollout」，不夸大成每种部署都必改。SPMD 在 deep 展开为 Single Program, Multiple Data，并明确 tensor 并非仅限 disaggregated。
+- **负控与正控**：扩充 `.bot/out/ml07-review-audit.mjs`，覆盖 Step 3 并逐图断言三种部署约束、deep 来源边界和手机实际公式。修复前 `.bot/out/ml78-steps2-3-before/report.json` 检出所有缺失行；修复后 `.bot/out/ml78-steps2-3/report.json` 为 **60 舞台状态＋4 deep 状态、48／48 机制转移变化、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous，最低 **12.333220108695652 CSS px**，重叠与出界均为 0。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=7` transcript **8 步、0 flags**；readability **8 步 0 机械问题**；`deep-check 07`、`zh-check`、全章英中 360／390／430 px mobile、中文 Steps 2／3 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 2 的 R1 为「磁盘两种部署都能用，数值路线只能分开部署，位置路线同组部署可能要改 rollout。」Step 3 的 R1 为「训练和推理分开部署时，rank 0 广播完整张量，推理 rank 各留自己那份。」两步均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。ML-78 是否关闭由协调固定复审决定，本章其他开放项不变。
+- **证据边界**：代表图 `.bot/out/ml78-steps2-3/en-1440-direct-s2-p5.png` 和 `en-1440-direct-s3-p3.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 来源、修复前后真实 DOM、逐相几何和机械门。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4324** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4324 --config .bot/out/astro-k2.mjs`，地址 `http://localhost:4324/learning-sglang/ml-sys/ch/07-weight-updates/?step=2`。下一步按 direction 处理其余新 P1，ML-88／97 等 P2 仍不提前处理。
+
+---
+
 ## 2026-12-01 01:54 PST · lane k2 · ML-72 Chapter 7 Step 6 完整新版本先于 rollout 1
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c4e5e816`，工作树干净。按 direction 接 ML-72，只改 ML 7 Step 6 桌面的操作卡 reveal 条件，扩充既有审计并写本报告；手机专版、其他步、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
