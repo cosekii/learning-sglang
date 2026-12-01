@@ -23,6 +23,13 @@
     mobileTitle: 'Copy left · zero-fill · one call', mobileTitleZh: '靠左复制 · 填 0 · 一次调用',
     foot: 'Pinned wrapper, CP1 branch; no gather is needed.', footZh: '固定 wrapper 的 CP1 分支；不需要 gather。',
     mobileFoot: 'Pinned wrapper · CP1; no gather.', mobileFootZh: '固定 wrapper · CP1；无需 gather。',
+  }, {
+    caption: `The backward scan meets zero pads first. Their zero advantages leave all ${N.GAE_BATCH.realCells} real advantages unchanged.`,
+    captionZh: `反向扫描先遇到补零格。它们的优势分为 0，${N.GAE_BATCH.realCells} 个真实结果不变。`,
+    title: 'Right pads produce zero advantages', titleZh: '右侧填充格的优势分为 0',
+    mobileTitle: 'Zero pads → zero advantages', mobileTitleZh: '补零格 → 优势分为 0',
+    foot: 'Dependency view, not a default-path execution timeline.', footZh: '这是依赖关系图，不是默认路径的执行时间线。',
+    mobileFoot: 'Dependency view · not an execution timeline.', mobileFootZh: '依赖关系图 · 不是执行时间线。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -41,7 +48,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6];
+  const PHASE_COUNTS = [4, 6, 6];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -64,7 +71,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080][step] : [500, 620][step]);
+  const H = $derived(phone ? [650, 1080, 920][step] : [500, 620, 630][step]);
   const gridX = $derived(phone ? 42 : 62);
   const gridY = $derived(phone ? 150 : 130);
   const cellW = $derived(phone ? 52 : 96);
@@ -183,6 +190,68 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can those zero pads change the result?', '下一步：补零会改变真实结果吗？')}</text>
+      {/if}
+      {#if step === 2}
+        <text x={W / 2} y="57" text-anchor="middle" class="mono">δₜ = rₜ + γVₜ₊₁ − Vₜ · Aₜ = δₜ + 0.5 Aₜ₊₁</text>
+        <text x={W / 2} y="82" text-anchor="middle" class="tiny">{t(phone ? 'δ = one-step difference · A = advantage' : 'δ = one-step difference · A = advantage · dependency view', 'δ = 一步差值 · A = 优势分 · 依赖关系图')}</text>
+        {#if !phone}
+          <text x="60" y="116" class="tiny">A rewards = [0, 4, 0, 0] · values = [1, 2, 0, 0]</text>
+        {:else}
+          <text x="45" y="116" class="tiny">A rewards = [0, 4, 0, 0]</text>
+          <text x="45" y="140" class="tiny">A values = [1, 2, 0, 0]</text>
+        {/if}
+        <rect x={phone ? 45 : 60} y={phone ? 158 : 134} width="14" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 67 : 82} y={phone ? 169 : 145} class="tiny">{t('real δ / A', '真实 δ / A')}</text>
+        <rect x={phone ? 160 : 172} y={phone ? 158 : 134} width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />
+        <text x={phone ? 182 : 194} y={phone ? 169 : 145} class="tiny">{t('zero pad', '补零格')}</text>
+        {#if phase >= 1 && phase <= 4}
+          <rect x={phone ? 248 : 282} y={phone ? 158 : 134} width="14" height="14" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 270 : 304} y={phone ? 169 : 145} class="tiny">{t('scan', '扫描')}</text>
+        {/if}
+
+        {@const gx = phone ? 45 : 60}
+        {@const gy = phone ? 220 : 200}
+        {@const cw = phone ? 44 : 70}
+        {@const rh = phone ? 70 : 75}
+        <text x={gx} y={gy - 27} class="tiny">{t('padded δ → padded A · right to left', '补零后的 δ → 优势分 A · 从右往左')}</text>
+        {#each N.GAE_BATCH.rows as row, r}
+          <text x={gx} y={gy + r * rh - 3} class="tiny strong">{row.id} · L={row.length}</text>
+          {#each Array(N.GAE_BATCH.T) as _, c}
+            {@const real = c < row.length}
+            {@const scanned = phase >= 4 - c}
+            {@const current = phase >= 1 && phase <= 4 && c === 4 - phase}
+            <rect data-scan-cell={`${row.id}-${c}`} x={gx + c * (cw + 10)} y={gy + r * rh + 10} width={cw} height="52" rx="6"
+              fill={current ? 'var(--gen-soft)' : real ? 'var(--accent-soft)' : 'var(--bg)'}
+              stroke={current ? 'var(--gen)' : real ? 'var(--accent)' : 'var(--muted)'}
+              stroke-width={current ? 3 : 1} stroke-dasharray={real ? '0' : '4 3'} />
+            {#if scanned}
+              <text x={gx + c * (cw + 10) + cw / 2} y={gy + r * rh + 30} text-anchor="middle" class="tiny">δ={row.deltas[c]}</text>
+              <text x={gx + c * (cw + 10) + cw / 2} y={gy + r * rh + 51} text-anchor="middle" class="small strong">A={row.paddedAdvantages[c]}</text>
+            {:else}
+              <text x={gx + c * (cw + 10) + cw / 2} y={gy + r * rh + 41} text-anchor="middle" class="small">δ={row.deltas[c]}</text>
+            {/if}
+          {/each}
+        {/each}
+
+        <rect x={phone ? 25 : 445} y={phone ? 460 : 180} width={phone ? 250 : 235} height={phone ? 250 : 250} rx="12" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 150 : 562} y={phone ? 490 : 210} text-anchor="middle" class="small strong">{t('row A proof', 'A 行验算')}</text>
+        {#if phase >= 1}<text x={phone ? 45 : 465} y={phone ? 525 : 245} class="mono">A3 = 0 · pad</text>{/if}
+        {#if phase >= 2}<text x={phone ? 45 : 465} y={phone ? 560 : 280} class="mono">A2 = 0 · pad</text>{/if}
+        {#if phase >= 3}<text x={phone ? 45 : 465} y={phone ? 595 : 315} class="mono">A1 = 2 + 0.5 × 0 = 2</text>{/if}
+        {#if phase >= 4}<text x={phone ? 45 : 465} y={phone ? 630 : 350} class="mono">A0 = 1 + 0.5 × 2 = 2</text>{/if}
+        {#if phase >= 5}
+          <text x={phone ? 45 : 465} y={phone ? 670 : 390} class="tiny">return = advantage + value</text>
+          <text x={phone ? 45 : 465} y={phone ? 700 : 415} class="mono">[2+1, 2+2] = [3, 4]</text>
+        {/if}
+
+        {#if phase >= 5}
+          <g class="reveal" data-reference-match="9">
+            <rect x={phone ? 25 : 95} y={phone ? 745 : 475} width={phone ? 250 : 530} height={phone ? 80 : 72} rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={W / 2} y={phone ? 777 : 505} text-anchor="middle" class="result">9 / 9 {t('real advantages match separate scans', '个真实优势分与单独扫描一致')}</text>
+            <text x={W / 2} y={phone ? 805 : 530} text-anchor="middle" class="tiny">{t('same inputs · same recurrence · no padding contribution', '相同输入和递推 · 填充没有贡献')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: which cells leave the batch?', '下一步：哪些格子离开批次？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

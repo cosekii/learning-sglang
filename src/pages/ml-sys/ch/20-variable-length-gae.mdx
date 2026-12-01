@@ -17,6 +17,8 @@ Step 1 constructs three nonempty responses of lengths 2, 3 and 4. `get_advantage
 
 Step 2 follows the zero-filled allocations, left-aligned copies and single GAE call at `slime/utils/ppo_utils.py:346-370`. The blue zeros are constructed real rewards; only the right-padding cells are grey. The wrapper uses `chunked=True` here and passes no `chunk_size`. CP1 needs no gather.
 
+Step 3 uses the backward recurrence at `slime/utils/ppo_utils.py:402-423` as a dependency view, not as a claim that the default chunked path runs that loop. Trailing zero rewards and values produce zero deltas and preserve a zero carry. The nine-output comparison is an independent constructed check in `src/ml-sys/numbers.ts`, not a pinned test run.
+
 </details>
 
 <details class="i18n-zh">
@@ -25,5 +27,7 @@ Step 2 follows the zero-filled allocations, left-aligned copies and single GAE c
 第 1 步构造三条非空回答，长度分别为 2、3、4。`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:321-355` 中，`get_advantages_and_returns_batch` 从列表长度得到 `B`，从最长回答得到 `max_len`。9、12 和 3 都由这些输入推出，并按单个输入 tensor 计数。这是新的 CP1 算例，不是第 19 章的计时批次。本章没有直接对应的 zero-to-sglang 章节。
 
 第 2 步依据 `slime/utils/ppo_utils.py:346-370` 的零 tensor 分配、靠左复制和单次 GAE 调用。蓝色 0 是构造的真实 reward，只有右侧填充格是灰色。这里的 wrapper 使用 `chunked=True`，不传 `chunk_size`。CP1 不需要 gather。
+
+第 3 步用 `slime/utils/ppo_utils.py:402-423` 的反向递推展示依赖关系，不表示默认 chunked 路径运行这个循环。末尾的零 reward 和零 value 产生零 delta，并保持零传入值。9 个输出的对照由 `src/ml-sys/numbers.ts` 独立验算，不是固定测试的运行记录。
 
 </details>

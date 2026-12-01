@@ -76,3 +76,53 @@ The first zero in every reward row is blue because it belongs to the real input.
 The next step follows the backward dependency view through the grey zeros and checks all nine real advantages against separate per-response scans.
 
 Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:346-370`.
+
+## Step 3 · Right pads produce zero advantages
+
+**One sentence.** The backward scan reaches the right-padding first, so zero reward and value cells produce zero advantages and cannot change the real results.
+
+### On the stage
+
+- The top formulas define the one-step difference $\delta_t=r_t+\gamma V_{t+1}-V_t$ and the advantage recurrence $A_t=\delta_t+0.5A_{t+1}$. Here $\gamma=1$ and $\lambda=0.5$, so the decay is 0.5.
+- Row A's input strip keeps its rewards $[0,4,0,0]$ and values $[1,2,0,0]$ visible. The larger grid starts with padded $\delta$ values.
+- Orange marks the column being scanned. The scan visits columns 3, 2, 1 and 0 from right to left. Each scanned cell keeps its $\delta$ and gains its $A$.
+- Grey cells are response padding. A's A3 and A2 are zero before the scan reaches its real suffix. Blue cells are real inputs and outputs.
+- The row-A proof computes A3, A2, A1 and A0 in that order. It also evaluates `return = advantage + value` as $[2+1,2+2]=[3,4]$.
+- The final card reports that all nine real advantages match independent per-response scans in `numbers.ts`. This is a constructed arithmetic check, not an upstream test run.
+- The picture is a dependency view. `vanilla_gae` makes this order literal; the default chunked path computes the same recurrence through Chunk-Scan instead of running this Python loop.
+
+### Formula and symbols
+
+$$\delta_t=r_t+\gamma V_{t+1}-V_t,\qquad V_T=0$$
+$$A_t=\delta_t+wA_{t+1},\qquad A_T=0,\qquad w=\gamma\lambda=0.5$$
+$$\mathrm{return}_t=A_t+V_t$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r_t,V_t$ | Reward and value at position $t$ | Step 2's constructed tensors |
+| $\gamma$ | Discount for the next value | Constructed: 1 |
+| $\lambda$ | GAE mixing parameter | Constructed: 0.5 |
+| $\delta_t$ | One-step difference | Formula above |
+| $A_t$ | Advantage at position $t$ | Backward recurrence |
+| $w$ | Decay applied to the next advantage | $1\times0.5=0.5$ |
+
+### The numbers on the stage
+
+For row A, the two right pads give $A_3=A_2=0$. The real suffix then gives:
+
+$$A_1=2+0.5\times0=2,\qquad A_0=1+0.5\times2=2$$
+$$\mathrm{returns}_A=[2+1,2+2]=[3,4]$$
+
+| Row | Real advantages | Real returns |
+|---|---|---|
+| A | $[2,2]$ | $[3,4]$ |
+| B | $[2.75,3.5,3]$ | $[3.75,5.5,6]$ |
+| C | $[3.25,4.5,5,4]$ | $[4.25,6.5,8,8]$ |
+
+For any trailing pad, zero reward plus zero next value minus zero value gives zero $\delta$. Starting from the zero terminal advantage, every trailing pad therefore leaves the carried advantage at zero. The first real last token sees the same terminal boundary as an unpadded scan.
+
+### Next
+
+The next step removes the grey output cells and returns two ragged lists with lengths 2, 3 and 4.
+
+Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:402-423` (`vanilla_gae`). The wrapper's default chunked branch is at lines 357–370; the equivalent Chunk-Scan recurrence is at lines 467–476.
