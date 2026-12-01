@@ -66,11 +66,11 @@
     en: 'The picture builds in order: a history of four entries is read, the failed and the empty ones are skipped, the two finished entries with text are counted into a new document (26 characters), and a result that lands during the read waits in pending under an id that is already in seen, so it is skipped and not counted twice.',
     zh: '画面按顺序形成：读四条历史，失败的和空的跳过，两条有文字的完成结果数进新文档（26 字）；读数时新来的结果带着一个 ID 进 pending 等，这个 ID 已经在 seen 里，于是跳过，不会数两遍。',
   }, {
-    en: `The picture builds in order: three formulas appear. Today is today’s day entry’s characters (${nf(todayChars)}). 30 days adds the 30 natural days ending today, today included (${nf(monthChars)}). Speed is spoken characters a minute over every day in the log (${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} ms ≈ ${nf(perMinute)}), not just these 30.`,
-    zh: `画面按顺序形成：三行算式依次出现。「今天」取今天那一条的字数（${nf(todayChars)}）。「30 天」把到今天就结束的 30 个自然日相加，含今天（${nf(monthChars)}）。速度是每分钟说出的字数，用日志里每一天来算（${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} 毫秒 ≈ ${nf(perMinute)}），不只用这 30 天。`,
+    en: `The picture builds in order: today’s day entry shows its characters (${nf(todayChars)}). A bar of the window’s days with results then fills in groups, its running total climbing from the first days to the whole 30 natural days ending today, today included (${nf(monthChars)}). Last, the speed formula appears: spoken characters a minute over every day in the log (${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} ms ≈ ${nf(perMinute)}), not just these 30.`,
+    zh: `画面按顺序形成：今天那一条先给出字数（${nf(todayChars)}）。接着一根条按组填出窗口里有结果的日子，运行中的总数从最初几天一路涨到整个到今天就结束的 30 个自然日，含今天（${nf(monthChars)}）。最后出现速度算式：每分钟说出的字数，用日志里每一天来算（${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} 毫秒 ≈ ${nf(perMinute)}），不只用这 30 天。`,
   }, {
-    en: 'The picture builds in order: the history and the counts document sit side by side. Clear history strikes the words and leaves the counts; then Erase everything strikes the counts too, because the data folder goes; history off then marks a new result as not counted.',
-    zh: '画面按顺序形成：历史框和计数文档并排摆着。清空历史给文字划掉、计数留着；接着清除全部内容把计数也划掉，因为数据文件夹整个删掉；最后关闭历史，新结果标成不计数。',
+    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything strikes both and marks both gone, because the data folder goes. Last, history off marks a new result as not counted.',
+    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容把两样都划掉、标成没了，因为数据文件夹整个删掉。最后关闭历史，新结果标成不计数。',
   }];
 
   let step = $state(0);
@@ -91,14 +91,16 @@
   const H = $derived((phone ? [760, 780, 780, 780, 760, 740] : [560, 560, 560, 560, 560, 540])[step]);
   const LP_PHONE = [716, 736, 736, 736, 716, 696];
 
-  const PHASE_COUNTS = [4, 6, 4, 5, 3, 4];
+  const PHASE_COUNTS = [4, 6, 4, 5, 5, 4];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
-  let lap = $state(0), lapMs = $state(0);
+  let lap = $state(0), lapMs = $state(0), reduced = $state(false);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
+    reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { phase = PHASE_COUNTS[s] - 1; return; }
     phase = 0;
     const count = PHASE_COUNTS[s];
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -117,17 +119,27 @@
     [{ x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 262, w: 276, h: 210 }, { x: 12, y: 482, w: 276, h: 150 }],
     [{ x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 62, w: 276, h: 190 }, { x: 12, y: 262, w: 276, h: 190 }, { x: 12, y: 460, w: 276, h: 140 }],
     [{ x: 12, y: 62, w: 276, h: 250 }, { x: 12, y: 62, w: 276, h: 250 }, { x: 12, y: 322, w: 276, h: 210 }, { x: 12, y: 542, w: 276, h: 120 }, { x: 12, y: 542, w: 276, h: 120 }],
-    [{ x: 12, y: 62, w: 276, h: 110 }, { x: 12, y: 190, w: 276, h: 110 }, { x: 12, y: 318, w: 276, h: 170 }],
-    [{ x: 12, y: 62, w: 276, h: 320 }, { x: 12, y: 402, w: 276, h: 120 }, { x: 12, y: 232, w: 276, h: 160 }, { x: 12, y: 606, w: 276, h: 40 }],
+    [{ x: 12, y: 62, w: 276, h: 110 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 186, w: 276, h: 150 }, { x: 12, y: 350, w: 276, h: 190 }],
+    [{ x: 12, y: 82, w: 276, h: 104 }, { x: 12, y: 214, w: 276, h: 98 }, { x: 12, y: 342, w: 276, h: 98 }, { x: 12, y: 514, w: 276, h: 20 }],
   ] : [
     [{ x: 16, y: 66, w: 320, h: 320 }, { x: 16, y: 66, w: 320, h: 320 }, { x: 16, y: 66, w: 320, h: 320 }, { x: 360, y: 66, w: 344, h: 320 }],
     [{ x: 16, y: 66, w: 360, h: 300 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 250, y: 170, w: 130, h: 140 }, { x: 396, y: 300, w: 308, h: 140 }],
     [{ x: 16, y: 66, w: 300, h: 260 }, { x: 16, y: 66, w: 300, h: 260 }, { x: 340, y: 66, w: 364, h: 260 }, { x: 340, y: 66, w: 364, h: 260 }],
     [{ x: 16, y: 66, w: 360, h: 300 }, { x: 16, y: 66, w: 360, h: 300 }, { x: 396, y: 66, w: 308, h: 220 }, { x: 396, y: 300, w: 308, h: 140 }, { x: 396, y: 300, w: 308, h: 140 }],
-    [{ x: 16, y: 66, w: 688, h: 90 }, { x: 16, y: 166, w: 688, h: 110 }, { x: 16, y: 286, w: 688, h: 150 }],
-    [{ x: 16, y: 66, w: 688, h: 130 }, { x: 16, y: 206, w: 688, h: 90 }, { x: 16, y: 306, w: 688, h: 96 }, { x: 16, y: 410, w: 688, h: 30 }],
+    [{ x: 16, y: 66, w: 688, h: 90 }, { x: 16, y: 166, w: 688, h: 150 }, { x: 16, y: 166, w: 688, h: 150 }, { x: 16, y: 166, w: 688, h: 150 }, { x: 16, y: 326, w: 688, h: 150 }],
+    [{ x: 16, y: 94, w: 688, h: 52 }, { x: 16, y: 184, w: 688, h: 54 }, { x: 16, y: 266, w: 688, h: 54 }, { x: 16, y: 384, w: 688, h: 20 }],
   ])[step]);
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
+
+  // Step 5's aggregation: the window's days with results, newest first, added in
+  // three groups so the running total climbs to the same 13,100 the formula gives.
+  const monthActiveNewest = VOXT_ACTIVITY_DAYS.filter((d) => d.i > today - 30).sort((a, b) => b.i - a.i);
+  const monthShownCount = (p: number) => (p <= 0 ? 0 : p === 1 ? 2 : p === 2 ? 4 : monthActiveNewest.length);
+  const shownMonthChars = $derived(monthActiveNewest.slice(0, monthShownCount(phase)).reduce((n, d) => n + d.chars, 0));
+  const monthBar = (maxW: number) => {
+    let x = 0;
+    return monthActiveNewest.map((d) => { const w = (d.chars / monthChars) * maxW; const seg = { x, w, chars: d.chars }; x += w; return seg; });
+  };
 
   function gridX(col: number) { return 42 + col * (phone ? 10 : 12); }
   function gridY(row: number) { return 118 + row * (phone ? 10 : 12); }
@@ -393,17 +405,24 @@
           <text x="34" y="90" class="label">{t('TODAY', '今天')}</text>
           <text x="34" y="126" class="formula">{t(`today’s day entry: chars = ${f(todayChars)}`, `今天那一条：字数 = ${f(todayChars)}`)}</text>
           {#if phase >= 1}
-            <rect x="16" y="166" width="688" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y="192" class="label">{t('30 DAYS', '30 天')}</text>
-            <text x="34" y="226" class="formula">{t(`30 natural days ending today = ${f(monthChars)}`, `到今天为止的 30 个自然日相加 = ${f(monthChars)}`)}</text>
-            <text x="34" y="254" class="detail">{t('today is included in the 30', '这 30 天里包含今天')}</text>
+            <rect x="16" y="166" width="688" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="192" class="label">{t('30 DAYS · ADD THE WINDOW UP', '30 天 · 把窗口里的日子加起来')}</text>
+            <rect x="34" y="208" width="420" height="22" rx="3" fill="none" stroke="var(--line)" />
+            {#each monthBar(420) as seg, i}
+              {#if i < monthShownCount(phase)}
+                <rect x={34 + seg.x} y={208} width={seg.w} height="22" fill="var(--accent)" fill-opacity={0.45 + i * 0.1} />
+              {/if}
+            {/each}
+            <text x="34" y="256" class="formula">{t(`added so far: ${f(shownMonthChars)}`, `已经加上：${f(shownMonthChars)}`)}</text>
+            <text x="34" y="280" class="detail">{t(`each bar is a day with results; the whole window is ${f(monthChars)}`, `每根条是一个有结果的日子；整个窗口是 ${f(monthChars)}`)}</text>
+            <text x="34" y="302" class="detail">{t('30 natural days ending today, today included', '到今天为止的 30 个自然日，含今天')}</text>
           {/if}
-          {#if phase >= 2}
-            <rect x="16" y="286" width="688" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="34" y="312" class="label blue">{t('SPEED · CHARACTERS A MINUTE', '速度 · 每分钟字数')}</text>
-            <text x="34" y="344" class="formula">{t(`${f(totalSpoken)} × 60,000 ÷ ${f(totalAudioMs)} ms ≈ ${f(perMinute)}`, `${f(totalSpoken)} × 60,000 ÷ ${f(totalAudioMs)} 毫秒 ≈ ${f(perMinute)}`)}</text>
-            <text x="34" y="374" class="detail">{t('spoken characters × 60,000 ÷ speech milliseconds; before any speech, it shows —', '说出的字 × 60,000 ÷ 说话毫秒；还没记过时长时显示 —')}</text>
-            <text x="34" y="400" class="detail">{t('over the whole log, not just these 30 days; latency comes from the usage log', '用整份日志来算，不只用这 30 天；延迟来自用量日志')}</text>
+          {#if phase >= 4}
+            <rect x="16" y="326" width="688" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="34" y="352" class="label blue">{t('SPEED · CHARACTERS A MINUTE', '速度 · 每分钟字数')}</text>
+            <text x="34" y="384" class="formula">{t(`${f(totalSpoken)} × 60,000 ÷ ${f(totalAudioMs)} ms ≈ ${f(perMinute)}`, `${f(totalSpoken)} × 60,000 ÷ ${f(totalAudioMs)} 毫秒 ≈ ${f(perMinute)}`)}</text>
+            <text x="34" y="414" class="detail">{t('spoken characters × 60,000 ÷ speech milliseconds; before any speech, it shows —', '说出的字 × 60,000 ÷ 说话毫秒；还没记过时长时显示 —')}</text>
+            <text x="34" y="440" class="detail">{t('over the whole log, not just these 30 days; latency comes from the usage log', '用整份日志来算，不只用这 30 天；延迟来自用量日志')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/activity/activity.go (Stats).', '出处：internal/activity/activity.go（Stats）。')}</text>
         {:else}
@@ -412,81 +431,99 @@
           <text x="28" y="116" class="detail">{t('today’s entry chars', '今天那一条的字数')}</text>
           <text x="28" y="150" class="formula">{f(todayChars)}</text>
           {#if phase >= 1}
-            <rect x="12" y="190" width="276" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="214" class="label">{t('30 DAYS', '30 天')}</text>
-            <text x="28" y="244" class="detail">{t('30 days ending today', '到今天为止的 30 天')}</text>
-            <text x="28" y="278" class="formula">{f(monthChars)}</text>
+            <rect x="12" y="186" width="276" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="28" y="210" class="label">{t('30 DAYS', '30 天')}</text>
+            <rect x="28" y="226" width="200" height="20" rx="3" fill="none" stroke="var(--line)" />
+            {#each monthBar(200) as seg, i}
+              {#if i < monthShownCount(phase)}
+                <rect x={28 + seg.x} y="226" width={seg.w} height="20" fill="var(--accent)" fill-opacity={0.45 + i * 0.1} />
+              {/if}
+            {/each}
+            <text x="28" y="270" class="formula">{t(`added: ${f(shownMonthChars)}`, `已加：${f(shownMonthChars)}`)}</text>
+            <text x="28" y="294" class="detail">{t(`window = ${f(monthChars)}`, `整个窗口 = ${f(monthChars)}`)}</text>
+            <text x="28" y="318" class="detail">{t('30 days ending today, today included', '到今天为止 30 天，含今天')}</text>
           {/if}
-          {#if phase >= 2}
-            <rect x="12" y="318" width="276" height="170" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="342" class="label blue">{t('SPEED · PER MINUTE', '速度 · 每分钟')}</text>
-            <text x="28" y="372" class="detail">{f(totalSpoken)} × 60,000</text>
-            <text x="28" y="396" class="detail">÷ {f(totalAudioMs)} ms</text>
-            <text x="28" y="424" class="formula">≈ {f(perMinute)}</text>
-            <text x="28" y="452" class="detail">{t('whole log; latency from usage log', '整份日志；延迟来自用量日志')}</text>
+          {#if phase >= 4}
+            <rect x="12" y="350" width="276" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="374" class="label blue">{t('SPEED · PER MINUTE', '速度 · 每分钟')}</text>
+            <text x="28" y="404" class="detail">{f(totalSpoken)} × 60,000</text>
+            <text x="28" y="428" class="detail">÷ {f(totalAudioMs)} ms</text>
+            <text x="28" y="456" class="formula">≈ {f(perMinute)}</text>
+            <text x="28" y="482" class="detail">{t('before any speech → —', '还没说话时 → —')}</text>
+            <text x="28" y="506" class="detail">{t('whole log; latency from usage log', '整份日志；延迟来自用量日志')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: activity.go (Stats).', '出处：activity.go（Stats）。')}</text>
         {/if}
       {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('WHAT CLEARS WHAT', '谁来清掉谁')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('two boxes: words and counts', '两个框：文字和计数')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('two boxes of the same start, two actions', '同样的两个框，两个动作')}</text>
         {#if !phone}
-          <rect x="16" y="66" width="300" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="34" y="90" class="label">{t('HISTORY', '历史')}</text>
-          <text x="34" y="120" class="mono" fill={phase >= 1 ? 'var(--muted)' : 'var(--fg)'} text-decoration={phase >= 1 ? 'line-through' : undefined}>{t('the words', '文字')}</text>
-          <text x="34" y="150" class="detail">{t('Clear history and Erase both remove them', '清空历史和清除全部内容都会删它')}</text>
-          <rect x="404" y="66" width="300" height="130" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="422" y="90" class="label blue">{t('ACTIVITY:DAYS', 'ACTIVITY:DAYS')}</text>
-          <text x="422" y="120" class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'} text-decoration={phase >= 2 ? 'line-through' : undefined}>{t('the counts', '计数')}</text>
-          <text x="422" y="150" class="detail">{t('Clear history keeps it; Erase removes it', '清空历史留着；清除全部内容删掉')}</text>
+          <text x="34" y="86" class="label">{t('SAME START', '同一个起点')}</text>
+          <rect x="16" y="94" width="330" height="52" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="34" y="126" class="mono">{t('HISTORY · the words', '历史 · 文字')}</text>
+          <rect x="374" y="94" width="330" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="392" y="126" class="mono blue">{t('ACTIVITY:DAYS · the counts', 'ACTIVITY:DAYS · 计数')}</text>
           {#if phase >= 1}
-            <rect x="16" y="206" width="688" height="90" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.5" />
-            <text x="34" y="232" class="label">{t('CLEAR HISTORY', '清空历史')}</text>
-            <text x="34" y="260" class="detail">{t('DeleteAll removes every history row and recording; the counts stay', 'DeleteAll 删掉所有历史记录和录音；计数留着')}</text>
+            <text x="34" y="184" class="label">{t('CLEAR HISTORY', '清空历史')}</text>
+            <rect x="16" y="194" width="330" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="34" y="221" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the words', '文字')}</text>
+            <text x="330" y="221" text-anchor="end" class="detail">{t('removed', '删掉')}</text>
+            <rect x="374" y="194" width="330" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="392" y="221" class="mono blue">{t('the counts', '计数')}</text>
+            <text x="688" y="221" text-anchor="end" class="detail">{t('kept', '留着')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="16" y="306" width="688" height="96" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="34" y="332" class="label">{t('ERASE EVERYTHING', '清除全部内容')}</text>
-            <text x="34" y="358" class="detail">{t('the data folder goes, so both boxes go', '整个数据文件夹删掉，两个框一起走')}</text>
-            <text x="34" y="384" class="detail">{t('success path shown; a file that will not delete is kept', '这里只演成功路径；删不掉的文件会保留')}</text>
+            <text x="34" y="266" class="label">{t('ERASE EVERYTHING', '清除全部内容')}</text>
+            <rect x="16" y="276" width="330" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="34" y="303" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the words', '文字')}</text>
+            <text x="330" y="303" text-anchor="end" class="detail">{t('gone', '没了')}</text>
+            <rect x="374" y="276" width="330" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="392" y="303" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the counts', '计数')}</text>
+            <text x="688" y="303" text-anchor="end" class="detail">{t('gone', '没了')}</text>
+            <text x="34" y="344" class="detail">{t('the data folder goes, so both boxes are gone; a file that will not delete is kept', '数据文件夹删掉，两个框都没了；删不掉的文件会保留')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="34" y="426" class="detail">{t('HISTORY OFF · a new result is not counted at all', '关闭历史 · 新结果一个数都不加')}</text>
+            <text x="34" y="392" class="detail">{t('HISTORY OFF · a new result is not counted at all', '关闭历史 · 新结果一个数都不加')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go (eraseEverything).', '出处：settings_privacy_controller.go；datadir.go（eraseEverything）。')}</text>
         {:else}
-          <rect x="12" y="62" width="276" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="28" y="86" class="label">{t('HISTORY', '历史')}</text>
-          <text x="28" y="116" class="mono" fill={phase >= 1 ? 'var(--muted)' : 'var(--fg)'} text-decoration={phase >= 1 ? 'line-through' : undefined}>{t('the words', '文字')}</text>
-          <text x="28" y="146" class="detail">{t('Clear history and Erase everything', '清空历史和清除全部内容')}</text>
-          <text x="28" y="170" class="detail">{t('both remove it', '都会删它')}</text>
-          <rect x="12" y="232" width="276" height="160" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="28" y="256" class="label blue">{t('ACTIVITY:DAYS', 'ACTIVITY:DAYS')}</text>
-          <text x="28" y="286" class="mono" fill={phase >= 2 ? 'var(--muted)' : 'var(--fg)'} text-decoration={phase >= 2 ? 'line-through' : undefined}>{t('the counts', '计数')}</text>
-          <text x="28" y="316" class="detail">{t('Clear history keeps it', '清空历史留着它')}</text>
-          <text x="28" y="340" class="detail">{t('Erase everything removes it', '清除全部内容删掉')}</text>
+          <text x="28" y="82" class="label">{t('SAME START', '同一个起点')}</text>
+          <rect x="12" y="90" width="276" height="44" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="117" class="mono">{t('HISTORY · the words', '历史 · 文字')}</text>
+          <rect x="12" y="142" width="276" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="28" y="169" class="mono blue">{t('ACTIVITY:DAYS · the counts', 'ACTIVITY:DAYS · 计数')}</text>
           {#if phase >= 1}
-            <rect x="12" y="402" width="276" height="120" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.5" />
-            <text x="28" y="428" class="label">{t('CLEAR HISTORY', '清空历史')}</text>
-            <text x="28" y="454" class="detail">{t('DeleteAll: history rows', 'DeleteAll：历史记录')}</text>
-            <text x="28" y="478" class="detail">{t('and recordings go', '和录音都删')}</text>
-            <text x="28" y="502" class="detail">{t('the counts stay', '计数留着')}</text>
+            <text x="28" y="214" class="label">{t('CLEAR HISTORY', '清空历史')}</text>
+            <rect x="12" y="224" width="276" height="40" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="28" y="249" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the words', '文字')}</text>
+            <text x="272" y="249" text-anchor="end" class="detail">{t('removed', '删掉')}</text>
+            <rect x="12" y="272" width="276" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="297" class="mono blue">{t('the counts', '计数')}</text>
+            <text x="272" y="297" text-anchor="end" class="detail">{t('kept', '留着')}</text>
           {/if}
           {#if phase >= 2}
-            <text x="28" y="536" class="detail">{t('Erase everything: the data folder goes,', '清除全部内容：数据文件夹删掉，')}</text>
-            <text x="28" y="560" class="detail">{t('so both boxes go', '两个框一起走')}</text>
-            <text x="28" y="584" class="detail">{t('success path; a file left is kept', '成功路径；删不掉的会保留')}</text>
+            <text x="28" y="342" class="label">{t('ERASE EVERYTHING', '清除全部内容')}</text>
+            <rect x="12" y="352" width="276" height="40" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="28" y="377" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the words', '文字')}</text>
+            <text x="272" y="377" text-anchor="end" class="detail">{t('gone', '没了')}</text>
+            <rect x="12" y="400" width="276" height="40" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="28" y="425" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the counts', '计数')}</text>
+            <text x="272" y="425" text-anchor="end" class="detail">{t('gone', '没了')}</text>
+            <text x="28" y="466" class="detail">{t('data folder gone, both boxes gone;', '数据文件夹删掉，两个框都没了；')}</text>
+            <text x="28" y="486" class="detail">{t('a file that will not delete is kept', '删不掉的文件会保留')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="28" y="616" class="detail">{t('history off: nothing new counted', '关闭历史：新结果不计数')}</text>
+            <text x="28" y="522" class="detail">{t('history off: nothing new counted', '关闭历史：新结果不计数')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go.', '出处：settings_privacy_controller.go；datadir.go。')}</text>
         {/if}
       {/if}
-      {#if focus}
-        <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
+      {#if !reduced}
+        {#if focus}
+          <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
+        {/if}
+        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

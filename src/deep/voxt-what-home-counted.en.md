@@ -80,7 +80,7 @@ The counts become numbers. Step 5 shows the three formulas.
 ### On the stage
 
 - `TODAY`: today's day entry's characters, 3,200.
-- `30 DAYS`: the 30 natural days ending today, today included, added up to 13,100. This is a calendar window, not the last 30 entries and not the last 30 active days.
+- `30 DAYS`: a bar of the window's days with results fills in groups, and the running total climbs 5,300 → 9,700 → 13,100. That 13,100 is the 30 natural days ending today, today included; it is a calendar window, not the last 30 entries and not the last 30 active days.
 - `SPEED`: spoken characters × 60,000 ÷ speech milliseconds = 28,000 × 60,000 ÷ 11,630,000 ms ≈ 144. It sums every day in the log, so it is not limited to the 30-day window or the 22 visible weeks. Before any speech was timed, it shows —.
 - A note: latency, the fourth number, comes from the usage log, not this document.
 
@@ -98,9 +98,9 @@ What removes the counts? Step 6 shows the three actions.
 
 ### On the stage
 
-- Two boxes: **history** (the words) and **activity:days** (the counts).
-- **Clear history** strikes the words and leaves the counts.
-- **Erase everything** removes the data folder, so both boxes go.
+- The same starting pair of boxes: **history** (the words) and **activity:days** (the counts).
+- **Clear history**: the words are struck and marked removed; the counts stay kept.
+- **Erase everything**: both are struck and marked gone, because the data folder goes. A file that will not delete is kept.
 - **History off**: a new result is not counted at all.
 
 ### In code
