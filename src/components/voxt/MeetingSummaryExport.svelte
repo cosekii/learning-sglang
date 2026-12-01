@@ -39,6 +39,21 @@
     caption: 'Four jobs all read the same meeting row. Which of them have tests or evaluation evidence?',
     captionZh: '四个活都读同一行会议记录。哪些有测试或评测证据？',
   }];
+  // The constructed stored meeting: five lines, two speakers (src/voxt/numbers.ts).
+  const meet = [
+    { span: '00:05', sp: 'me', raw: 'can Preeya join Thursday', fixed: 'can Priya join Thursday' },
+    { span: '00:40', sp: 's1', raw: 'she reviews the budget first', fixed: 'she reviews the budget first' },
+    { span: '01:10', sp: 's1', raw: 'then we send the file', fixed: 'then we send the file' },
+    { span: '01:55', sp: 'me', raw: 'sounds right', fixed: 'sounds right' },
+    { span: '02:30', sp: 's1', raw: 'I will send it Friday', fixed: 'I will send it Friday' },
+  ];
+  const spName = (sp: string) => (sp === 'me' ? 'Me' : 'Speaker 1');
+  const spColor = (sp: string) => (sp === 'me' ? 'var(--muted)' : 'var(--gen)');
+  const spSoft = (sp: string) => (sp === 'me' ? 'var(--bg)' : 'var(--gen-soft)');
+  // The batch counts text runes only; the summary's record adds labels and newlines.
+  const textRunes = meet.reduce((n, l) => n + [...l.raw].length, 0);
+  const recordLines = meet.map((l) => `${spName(l.sp)}：${l.fixed}`);
+  const recordRunes = recordLines.reduce((n, l) => n + [...l].length, 0) + recordLines.length - 1;
   const ariaLabels = [{
     en: 'The picture builds in order: a stored transcript of five lines, each with a speaker tag. Two boxes appear one at a time, correct and summarize, then two more marked you click, ask and export. A chain line says transcript to correct to summary runs by itself, a failed correction still leads to a summary, and two lines list the chapter\'s six steps.',
     zh: '画面按顺序形成：一份存好的五行终稿，每行带说话人标签。两个框逐个出现：纠正、总结；再出现两个写着你点的框：追问、导出。一行链说明终稿到纠正到总结自己跑，纠正失败也照常总结，最后两行列出本章六步。',
@@ -46,8 +61,8 @@
     en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 106 runes against the limits 250 lines and 20,000 runes. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：五行存稿打进一批，5 行、106 字对照上限 250 行、20,000 字。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
-    en: 'The picture builds in order: the summary re-reads the stored transcript as speaker and text lines, 148 runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row. A second panel shows the same call at full length: 100,000 runes become 9 windows, 9 short summaries, then 3, then 1.',
-    zh: '画面按顺序形成：总结把存好的终稿重读成说话人加文字的行，148 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、9 段小总结，再合成 3 段、最后 1 段。',
+    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines, ${recordRunes} runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row. A second panel shows the same call at full length: 100,000 runes become 9 windows, 9 short summaries, then 3, then 1.`,
+    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行，${recordRunes} 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、9 段小总结，再合成 3 段、最后 1 段。`,
   }, {
     en: 'The picture builds in order: the question who will send the file appears above a strip of the long call\'s 17 windows. The question\'s words appear, window 12 lights up as the match, and one 6,000-rune window fills the budget alone. The request carries the question, earlier answers, the summary and window 12, the transcript outranks the summary, and the answer Speaker 1 on Friday is saved to the meeting\'s chat.',
     zh: '画面按顺序形成：问题 who will send the file 出现在长会议的 17 个窗的条带上方。问题的词出现，第 12 窗作为命中亮起，一个 6,000 字的窗独自占满预算。请求带着问题、历史问答、总结和第 12 窗，终稿比总结更算数，答案 Speaker 1 周五发存进会议的问答记录。',
@@ -115,21 +130,6 @@
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
-  // The constructed stored meeting: five lines, two speakers (src/voxt/numbers.ts).
-  const meet = [
-    { span: '00:05', sp: 'me', raw: 'can Preeya join Thursday', fixed: 'can Priya join Thursday' },
-    { span: '00:40', sp: 's1', raw: 'she reviews the budget first', fixed: 'she reviews the budget first' },
-    { span: '01:10', sp: 's1', raw: 'then we send the file', fixed: 'then we send the file' },
-    { span: '01:55', sp: 'me', raw: 'sounds right', fixed: 'sounds right' },
-    { span: '02:30', sp: 's1', raw: 'I will send it Friday', fixed: 'I will send it Friday' },
-  ];
-  const spName = (sp: string) => (sp === 'me' ? 'Me' : 'Speaker 1');
-  const spColor = (sp: string) => (sp === 'me' ? 'var(--muted)' : 'var(--gen)');
-  const spSoft = (sp: string) => (sp === 'me' ? 'var(--bg)' : 'var(--gen-soft)');
-  // The batch counts text runes only; the summary's record adds labels and newlines.
-  const textRunes = meet.reduce((n, l) => n + [...l.raw].length, 0);
-  const recordLines = meet.map((l) => `${spName(l.sp)}：${l.fixed}`);
-  const recordRunes = recordLines.reduce((n, l) => n + [...l].length, 0) + recordLines.length - 1;
   const summaryChain = [
     `${(VOXT_LONG_MEETING_RUNES / 1000).toFixed(0)},000 ${t('runes', '字')}`,
     `${VOXT_LONG_SUMMARY_WINDOWS} ${t('windows', '个窗')}`,
