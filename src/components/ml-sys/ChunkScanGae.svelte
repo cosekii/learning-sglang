@@ -92,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 600, 560][step]);
+  const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 560, 560][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S : 0);
@@ -265,11 +265,11 @@
           {/if}
         {/each}
         <g opacity={phase >= 6 ? 1 : 0} class="reveal" data-serial-match={N.GAE_EXAMPLE_MATCH}>
-          <rect x={phone ? 25 : 110} y={phone ? 580 : 480} width={phone ? 250 : 500} height="70" rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 610 : 510} text-anchor="middle" class="result">8 / 8 {t('final values match serial GAE', '个结果都与串行 GAE 一致')}</text>
-          <text x={W / 2} y={phone ? 635 : 535} text-anchor="middle" class="small">A0 = {N.GAE_EXAMPLE_FULL[0]} · A3 = {N.GAE_EXAMPLE_FULL[3]}</text>
+          <rect x={phone ? 25 : 110} y={phone ? 580 : 440} width={phone ? 250 : 500} height="70" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 610 : 470} text-anchor="middle" class="result">8 / 8 {t('final values match serial GAE', '个结果都与串行 GAE 一致')}</text>
+          <text x={W / 2} y={phone ? 635 : 495} text-anchor="middle" class="small">A0 = {N.GAE_EXAMPLE_FULL[0]} · A3 = {N.GAE_EXAMPLE_FULL[3]}</text>
         </g>
-        <text x={W / 2} y={phone ? 710 : 570} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
+        <text x={W / 2} y={phone ? 710 : 530} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 36} y="57" class="label">T = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} · C = {N.GAE_BENCH_CHUNK_SIZE}</text>
         <text x={phone ? 18 : 36} y="80" class="small">T / C = {N.GAE_BENCH_CHUNKS} {t('chunks', '个小块')}</text>

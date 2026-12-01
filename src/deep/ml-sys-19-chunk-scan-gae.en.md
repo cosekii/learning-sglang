@@ -188,7 +188,7 @@ $$A_t=L_t+w^{b-t}A_b$$
 | $t_2$ | 5 | $0.25\times10.75=2.6875$ | 7.6875 |
 | $t_3$ | 4 | $0.5\times10.75=5.375$ | 9.375 |
 
-$$A=[3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]$$
+$$\begin{aligned}A=[&3.921875,5.84375,7.6875,9.375,\\&10.75,11.5,11,8]\end{aligned}$$
 
 The implementation writes $S_{global}=S_{local}+s_{prev}\times\mathrm{pow\_vec}$ on reversed time, then passes the last global value to the next chunk. Reversing that picture gives the normal-time formula above. `GAE_EXAMPLE_MATCH` in `src/ml-sys/numbers.ts` checks all eight values against the serial function before the component can use them.
 
