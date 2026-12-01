@@ -200,13 +200,13 @@ The terms count motivation, reproduction, the two code-understanding checks, the
 
 ### Next
 
-Step 9 answers the closing question with four non-code contributions, then closes the book on its four existing threads.
+Step 9 answers the closing question with four non-code contributions, reviews four existing threads, then hands off to Chapter 17's fixed worker lists.
 
 Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html), `Coding ethics` §§1–4; `sglang/latency-accelerate-for-weight-updates/readme.md` for the public example.
 
 ## Step 9 · More than code: useful things to leave
 
-**One sentence.** Documentation, translation, reproduction and finding a bug's cause are useful contributions, and the book closes with four ways to inspect one system.
+**One sentence.** Documentation, translation, reproduction and finding a bug's cause are useful contributions; four review threads then lead into Chapter 17's fixed DP worker lists.
 
 ### On the stage
 
@@ -214,7 +214,8 @@ Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https:/
 - The translation card gives a concrete input and output: `update weights → 更新权重`. The mechanism stays the same; the reader gets it in a language they understand.
 - The reproduction card leaves a command and numbers so the next person can check the result.
 - The last card leaves a small failing case and its cause, so the next person can fix the right thing. The course calls this contribution issue isolation.
-- The final formulas revisit the book's four threads: data (Ch. 1, 13), weights (Ch. 6–8), waits (Ch. 1, 14) and memory (Ch. 2, 15).
+- The review formulas revisit four existing threads: data (Ch. 1, 13), weights (Ch. 6–8), waits (Ch. 1, 14) and memory (Ch. 2, 15).
+- The last two lines open Chapter 17's separate part. A DP worker is a generator with its own fixed request list. Its Step 1 puts 128 requests on each of four workers; A finishes at slot 2 and D at slot 10, leaving an 8-slot wait.
 
 ### The numbers on the stage
 
@@ -224,6 +225,6 @@ The four terms are review categories, not a new measurement. Their visible chapt
 
 ### Next
 
-This is the book's last chapter. Pick one thread in a real system, measure it, apply the six author checks and leave something useful for the next person. Follow the project's own contribution rules where they differ from this course guidance.
+Chapter 17 starts a separate part, so this chapter does not end with a question. Step 1 fixes 128 requests on each of four DP workers. Worker A finishes at slot 2 and worker D at slot 10; training waits 8 more slots.
 
 Sources: [zero-to-sglang Part 0.1: Coding Ethics and Open-Source Spirit](https://zero-to-sglang.datawhale.cc/eng/part0/Part0-Coding-Ethics-and-Open-Source-Spirit.html), `Open-source spirit`.

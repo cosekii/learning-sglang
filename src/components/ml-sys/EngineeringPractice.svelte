@@ -271,6 +271,8 @@
       { en: 'book map: data (Ch. 1, 13) · weights (Ch. 6–8)', zh: '全书地图：数据（第 1、13 章）· 权重（第 6–8 章）' },
       { en: 'waits (Ch. 1, 14) · memory (Ch. 2, 15)', zh: '等待（第 1、14 章）· 显存（第 2、15 章）' },
       { en: 'one system, four ways to look at it', zh: '同一个系统，四种看法' },
+      { en: 'next · Ch. 17 Step 1: DP worker = a generator with its own fixed request list', zh: '下一步 · 第 17 章第 1 步：DP worker = 持有固定请求列表的生成器' },
+      { en: '512 ÷ 4 = 128 requests per worker · A done at 2, D at 10 → 8-slot wait', zh: '512 ÷ 4 = 每个 worker 128 个请求 · A 第 2 格完成，D 第 10 格 → 等 8 格' },
     ],
     mobile: {
       title: 'More than code', titleZh: '代码以外的贡献',
@@ -283,6 +285,8 @@
         { en: 'Ch. 1,13 data · Ch. 6–8 weights', zh: '数据：第 1、13 章 · 权重：第 6–8 章' },
         { en: 'Ch. 1,14 waits · Ch. 2,15 memory', zh: '等待：第 1、14 章 · 显存：第 2、15 章' },
         { en: 'one system, four views', zh: '同一系统，四种看法' },
+        { en: 'next · Ch. 17: DP worker = fixed-list generator', zh: '下一步 · 第 17 章：DP worker = 固定列表生成器' },
+        { en: '512 ÷ 4 = 128 each · A 2, D 10 → wait 8', zh: '512 ÷ 4 = 每个 128 · A 第 2 格，D 第 10 格 → 等 8 格' },
       ],
     },
   }];
