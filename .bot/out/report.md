@@ -6691,3 +6691,28 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Make Voxt 22 Step 5 aggregate days and Step 6 show erase removal (Voxt-47/48)`，推 `origin/tutorials`。
 - **清理**：自起 dev 已停；探针与截图在 `.bot/out/voxt22-*`（gitignored）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM（相位、段数、运行总数、删除线／gone）与硬门结果。reduced-motion 为实现级核验（代码路径），未用浏览器强制媒体仿真。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+
+---
+
+## 2026-12-01 · lane d · 复审补正四：Step 5 算式可推、Step 6 成功路径、Direct/Previous 入口矩阵与 R1–R6（Voxt-47/48/49）
+
+- **触发**：协调复审对 `b4a82011` 指出：① Step 5 的 5,300／9,700 没有旁边算式、线段没有把日子和值标出来，deep 只重复三个总数；② Step 6 caption／ARIA／舞台仍把删除写成无条件，删不掉的文件与计数保留只在末尾一句；Voxt-49 仍开放；③ 相位矩阵只测直接 `?step=5/6`，没有「前一步→本步」入口，也没有逐步 R1–R6 与冷读记录。
+- **Voxt-47/48 Step 5 算式**：分段条每段标出该日字数（3,200／2,100／2,800／1,600／3,400）；运行总数按相位写出算式：`3,200 + 2,100 = 5,300`、`5,300 + 2,800 + 1,600 = 9,700`、`9,700 + 3,400 = 13,100`（与 `Stats.MonthChars` 同值）。措辞由「each bar」改为「each segment」。桌面与手机都有算式；手机保留窗口终点与零说话时长 `—`。deep 双语 Step 5 写出同一串加法。
+- **Voxt-48/49 Step 6 成功路径**：舞台 Erase 结果写明「success path: the data folder goes, both boxes go」，下一行「a file that will not delete stays, with its counts」；手机三行同义。caption、ARIA、双语 deep 的 `On the stage`／`In code` 与 MDX 全部加同一限定：成功路径下两样才删，删不掉的文件留下、若是 `activity:days` 计数也留。此前 `6b753813` 去掉的 `success path` 标签已恢复并贯穿五处。
+- **入口矩阵（`.bot/out/voxt22-entry-audit.mjs`、`report.json`）**：桌面 1440 与手机 390 × 英中 × 六步，直接 `?step=N` 与「前一步→ArrowRight」两条入口。每条断言 counter=N、`aria-label` 非空且逐步不同（s2–s6 不得等于 s1）、`data-animation-phase==final`、两条入口末相舞台文字完全一致；S5 末相含 `13,100` 且带 `=`，S6 末相 `gone≥2`。结果 **44 状态（(6 直接+5 前一步)×4）、failures=0**；S5 相位加法序列与 S6 删除态在 en/zh、桌面／手机一致（见 `voxt22-phase/report.json`）。
+- **R1–R6 与冷读（作者自评，非协调固定分）**：R1–R6 逐条如下；R4 由 `readability` 六步 0 mechanical problem 支撑，R6 由相位/入口矩阵支撑，R1/R3/R5 由文本冷读判定。
+
+  | 步 | R1 小学生复述 | R1 | R2 | R3 | R4 | R5 | R6 | 合计 | 剩余洞 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | 1 | 每天一个方格，颜色越深，那天做成的结果越多 | 2 | 2 | 2 | 2 | 1 | 2 | 11/12 | R5：3,200／13,100／144 没有生活化比较 |
+  | 2 | 做成一句话，就往今天那格加四个数 | 2 | 1 | 2 | 2 | 2 | 2 | 11/12 | R2：count／chars／spoken／audio 四点同一步 |
+  | 3 | 计数单独存一本账，历史里不写字 | 2 | 1 | 2 | 2 | 2 | 2 | 11/12 | R2：schema 与录音条件同一步 |
+  | 4 | 第一次打开，把已有历史数一遍，新来的先等着 | 2 | 1 | 1 | 2 | 1 | 2 | 9/12 | R2/R3：seen／pending 与回填三件事；R5：26 无比较 |
+  | 5 | 把有结果的日子一天天加起来，得到 30 天的总数 | 2 | 1 | 2 | 2 | 2 | 2 | 11/12 | R2：今天／30 天／速度三个数 |
+  | 6 | 清空历史只删文字，清除全部内容两样都删，删不掉就留下 | 2 | 1 | 2 | 2 | 2 | 2 | 11/12 | R2：Clear／Erase／history off 三件事 |
+
+  合计 **64/72**；最小洞在第 4 步（9/12）。因此本章本轮仍**不宣称满 12 易读**，第 1 步 R5 与第 4 步 R2/R3/R5 留作下一步。
+- **硬门（本地 dev 4321，临时 `astro.config` 局部 `cacheDir`＋`server.fs.allow`，跑完已还原）**：`astro build` **79 页**；`BOOK=voxt ONLY=22 npm run transcript` 6 steps、无 flag；`mobile` 三宽度 `no layout breaks`；`ONLY=22 STEP=4/5/6 LANG=zh npm run mobile` 全过；`deep-check 22` ok；`zh-check 22` all clear；`readability STEP=1..6` 各 0 mechanical problem。
+- **提交**：`[d] Make Voxt 22 Step 5 sums derivable and scope Step 6 erasure`，推 `origin/tutorials`。
+- **清理**：自起 dev 已停；探针与截图在 `.bot/out/voxt22-*`（gitignored）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；分数为作者自评，是否关闭归固定复审。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
