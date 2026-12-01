@@ -182,8 +182,8 @@ $$C_{new}=16,\qquad R=C_{new}$$
 
 The source supplies the startup constraint and restart mechanism, not these caps or a restart time. Its broader RL-framework note also mentions checkpoint handling, but gives no implementation sequence here, so that mechanism stays outside this step. The stage does not show saved generation state; it only shows that the new graph can accept request input.
 
-### Next
+### End
 
-This chapter's closing step ends by separating graph capacity from generation-state restoration. The three tools address different costs, without a universal performance ranking.
+The chapter ends here. A larger graph can accept request input, but it does not restore generation state. The three tools address different costs, without a universal performance ranking.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
