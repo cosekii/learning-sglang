@@ -294,7 +294,7 @@ Public baseline: <code>sglang-omni@<wbr>52aab78e85f15da0e85d<wbr>1dbdee3bfe6ffc7
 ### On the stage
 
 - Three cards arrive one at a time; the newest card has the blue border. Each card names one permission, the helper method that asks for it, and what it opens.
-- `SPEECH RECOGNITION` with `speech.recognize`: macOS's own speech recognition, with the audio kept on this Mac. Both System dictation and Retry use it.
+- `SPEECH RECOGNITION` with `speech.recognize`: macOS's own speech recognition, with the audio kept on this Mac. System dictation asks for it; a Retry asks only when its speech route is System dictation, because Retry resolves its services from the current settings (`Voxt/internal/session/retry.go:141-143`). A Retry on local Omni or an ASR API reads the file without this permission (Ch. 4).
 - `SCREEN RECORDING` with `screen.window`: one picture of the app's front window. The app asks at a session's start only when "Send the window to the language model" is on.
 - `SYSTEM AUDIO` with `capture.system`: a Core Audio tap on the default output, the sound the Mac plays. Meetings and live captions use it; the user still hears the sound, and the helper gets a private copy.
 - The closing line says `status reads 4 permissions; System Audio has no read.` The status call covers microphone, accessibility, speech recognition and screen recording; system audio can only be requested, not read.

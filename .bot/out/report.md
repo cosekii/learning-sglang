@@ -6134,3 +6134,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复审修正**：caption、ARIA 和英中 deep 的「no clean-up request」漏了 `new`。已按 finding 逐处补成 `sends no new clean-up request`／`不发新的整理请求`（caption、ARIA、deep 的 In code 和 In one line），Ch.18 transcript 重生成，本次修正随新提交推送。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
+
+---
+
+## 2026-12-01 · lane d · Voxt 02 Step 6 把 Retry 无条件列为语音识别权限消费者（Voxt-40）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `64547c18`，工作树干净。按 direction 取 **Voxt-40**（Ch.2 `helper-permissions-hotkeys` Step 6）。只改该步：卡片上的消费者标签、双语 deep 的第 6 步说明，以及同一相位下手机状态行的溢出；未改其他步、其他章或第 1 本英文原文。
+- **复现与源码**：旧标签写 `System dictation and Retry`，读起来像任何重试都需要语音识别权限。pinned（本章基线 `52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`）`Voxt/internal/session/retry.go:141-143` 表明重试按当前设置重新 `resolveServices(true)`，所以只有语音这条路还是系统听写时才用这项权限；本机 Omni 或 ASR API 的重试读文件，不需要它（第 4 章已建立该反例）。
+- **修复**：标签改为条件说法 `System dictation; Retry only through it`／`系统听写；重试也走它时`；英中 deep 明写「系统听写会申请；重试只在语音路线是系统听写时申请」，并给 `retry.go:141-143` 与本机 Omni／ASR API 反例。
+- **顺带修同一相位的手机溢出**：末相探针发现英文手机状态行 `status reads 4 permissions; System Audio has no read.` 在 390 px 下左右各越出 **6.8 CSS px**（旧 `mobile` 只等 900 ms，停在 phase 1，没画到它）。只改手机分支，把它拆成两行；`LoopProgress` 的手机位置从 `[225,470]` 下移到 `[225,486]` 让开第二行。桌面分支保持一行。
+- **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=2 npm run transcript` 6 steps、无 flag；`BOOK=voxt ONLY=2 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt ONLY=2 STEP=6 LANG=zh npm run mobile` 中文步字号门通过；`BOOK=voxt node scripts/deep-check.mjs 2` ok；`BOOK=voxt ONLY=2 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=2 STEP=6 npm run readability` 0 机械问题；`git diff --check` 干净。
+- **几何证据（DOM，非视觉）**：英中 × 桌面／390 手机 × 4 个相位共 **16 个状态**，按 `getBoundingClientRect()` 对照 svg 边界并两两比较：文字出界 **0**、两两重叠 **0**；新标签在桌面 `x2=538 < 720`，手机 `x2=228 < 290` 卡片右缘。
+- **评分边界**：只修事实与呈现，不重打整章机制分，不改 Ch.2 既有分数；Voxt-40 是否关闭归协调固定复审。按 direction，后续取 **Voxt-38**（Ch.14→15 承接会议对象）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBoundingClientRect()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。

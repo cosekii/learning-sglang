@@ -132,7 +132,7 @@
     {
       name: t('SPEECH RECOGNITION', '语音识别'), method: 'speech.recognize',
       what: t('reads your recording on this Mac', '在本机读你的录音'),
-      use: t('System dictation and Retry', '系统听写和重试'),
+      use: t('System dictation; Retry only through it', '系统听写；重试也走它时'),
     },
     {
       name: t('SCREEN RECORDING', '屏幕录制'), method: 'screen.window',
@@ -156,7 +156,7 @@
   const ANIMATED = [true, true, true, true, true, true];
   const PHASE_COUNTS = [8, 5, 11, 4, 7, 4];
   // Phone LoopProgress spot per step, kept clear of titles, panels and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 489], [225, 424], [225, 271], [225, 484], [225, 489], [225, 470]];
+  const LP_PHONE: [number, number][] = [[225, 489], [225, 424], [225, 271], [225, 484], [225, 489], [225, 486]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -478,7 +478,12 @@
           </g>
         {/each}
         {#if phase >= 3}
-          <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 446 : 300} text-anchor="middle" class="detail">{t(`status reads ${VOXT_STATUS_PERMISSION_COUNT} permissions; System Audio has no read.`, `状态调用读 ${VOXT_STATUS_PERMISSION_COUNT} 项权限；系统声音只能申请。`)}</text>
+          {#if phone}
+            <text in:fade={{ duration: 250 }} x={W / 2} y="446" text-anchor="middle" class="detail">{t(`status reads ${VOXT_STATUS_PERMISSION_COUNT} permissions;`, `状态调用读 ${VOXT_STATUS_PERMISSION_COUNT} 项权限；`)}</text>
+            <text in:fade={{ duration: 250 }} x={W / 2} y="466" text-anchor="middle" class="detail">{t('System Audio has no read.', '系统声音只能申请。')}</text>
+          {:else}
+            <text in:fade={{ duration: 250 }} x={W / 2} y="300" text-anchor="middle" class="detail">{t(`status reads ${VOXT_STATUS_PERMISSION_COUNT} permissions; System Audio has no read.`, `状态调用读 ${VOXT_STATUS_PERMISSION_COUNT} 项权限；系统声音只能申请。`)}</text>
+          {/if}
         {/if}
         <text x={W / 2} y={H - (phone ? 34 : 38)} text-anchor="middle" class="footnote">{t(`These add ${VOXT_EXTRA_PERMISSION_COUNT} doors to keys and microphone.`, `在按键和麦克风之外，再加 ${VOXT_EXTRA_PERMISSION_COUNT} 扇门。`)}</text>
         <text x={W / 2} y={H - (phone ? 12 : 18)} text-anchor="middle" class="footnote">{t('The helper never asks on its own; the app asks.', 'helper 不会自己申请，是 app 去申请。')}</text>

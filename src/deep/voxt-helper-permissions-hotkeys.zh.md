@@ -294,7 +294,7 @@ helper 用 `AVCaptureDevice.authorizationStatus(for: .audio)` 读取麦克风权
 ### 图上是什么
 
 - 三张卡依次出现，最新的一张有蓝边框。每张卡写一项权限、向系统申请它的 helper 方法，以及它打开什么。
-- `语音识别` 配 `speech.recognize`：macOS 自己的语音识别，声音留在这台 Mac 上。系统听写和重试都用它。
+- `语音识别` 配 `speech.recognize`：macOS 自己的语音识别，声音留在这台 Mac 上。系统听写会申请它；重试只在语音这条路还是系统听写时才申请，因为重试按现在的设置重新解析服务（`Voxt/internal/session/retry.go:141-143`）。走本机 Omni 或 ASR API 的重试读文件，不需要这项权限（第 4 章）。
 - `屏幕录制` 配 `screen.window`：只拍 app 前台窗口的一张图。只有打开「把窗口发给语言模型」时，app 才会在一个 session 开始时申请。
 - `系统声音` 配 `capture.system`：在默认输出上装一个 Core Audio tap，录 Mac 播放的声音。会议和实时字幕用它；用户自己还听得见，helper 拿到的是一份私有副本。
 - 最后一行写「状态调用读 4 项权限；系统声音只能申请」。状态调用覆盖麦克风、辅助功能、语音识别和屏幕录制；系统声音没有读取接口。
