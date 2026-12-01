@@ -39,10 +39,10 @@ The start app still controls three things: the benefit of the doubt, a selection
 
 ### On the stage
 
-- The stage builds in order: the password field, its verdict changing from reading to secure stop, the STOP with reason secure, the two exits one at a time (card on, card off), then a clipboard line that stays `grocery list` and says nothing was pasted.
+- The stage builds in order: the password field, its verdict changing from reading to secure stop, the STOP with reason secure, then the two exits one at a time: card on with its clipboard line still `grocery list`, then card off with its clipboard line holding the copied result `send the deck to Priya`.
 - The focus owner's focused field is drawn as password dots, with the subrole `AXSecureTextField` beside them. The verdict line under the field is the object that changes across the phases.
 - The orange result is STOP: nothing is typed.
-- Nothing is typed. With that feature's card on, the answer card opens; with it off, the app copies the result and shows a one-line notice. The clipboard line shows the old value unchanged, the early return before any clipboard write.
+- Nothing is typed. With that feature's card on, the answer card opens and its clipboard line still holds `grocery list`: the helper returned before its own clipboard write. With the card off, the app's exit copies the result and shows a one-line notice, so that line shows `send the deck to Priya`.
 
 ### The check
 
@@ -108,8 +108,8 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 ### On the stage
 
-- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the ⌘V arrow, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card says different so it was inserted, the other three exits, then the wait line.
-- The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card's evidence line says the text grew from 16 to 22 and the cursor moved.
+- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the `⌘V posted` mark, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card shows text 16 → 22 and cursor 16 → 22, the other three exits, then the wait line.
+- The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card shows text 16 → 22 and cursor 16 → 22.
 - The comparison has four exits: different → inserted; same ordinary field → unconfirmed; same web area or editable web region → inserted; cannot read → inserted.
 - The wait is `DefaultVerifyMS`, 1000 ms.
 
@@ -142,9 +142,9 @@ Some elements tell nothing; a web area container often does not update its value
 
 ### On the stage
 
-- The stage builds in order: one clipboard box holding `grocery list`, a snapshot chip recording it, the same box changing to `send the deck to Priya`, then back to `grocery list`, then to `someone else's note` when another app writes, the timing lines, the unconfirmed exit, then the answer text and the closing question.
-- One clipboard box shows its value at each beat: blue for the old clipboard, orange for the prepared text, blue again after the restore, red for the other app's write that stays. A small chip holds the snapshot so the restore's source is visible.
-- The red `someone else's note` is the other-writer case: `changeCount` differs, so the restore is skipped and that newer write stays.
+- The stage builds two labelled runs. The normal run: one clipboard box holds `grocery list`, a snapshot chip records it, the box changes to `send the deck to Priya`, then back to `grocery list`, with the timing lines under it. The other-writer run: a second clipboard box starts at `send the deck to Priya`, changes to `someone else's note`, and says the restore is skipped. Then the unconfirmed exit, the answer text and the closing question.
+- The clipboard boxes show each value at each beat: blue for the old or restored value, orange for the prepared text, red for the other app's write that stays. A snapshot chip sits under each box so the restore's source is visible.
+- In the other-writer run, `changeCount` differs from the snapshot, so the restore is skipped and that newer write stays; this box never passes through the restored state.
 - The stage says the 150 ms budget starts at ⌘V and checking time is subtracted; the unknown case waits 500 ms after the check.
 
 ### The timing
