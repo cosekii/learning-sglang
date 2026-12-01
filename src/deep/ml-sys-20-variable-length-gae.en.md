@@ -36,3 +36,43 @@ The constructed batch is nonempty and every length is positive. The pinned wrapp
 The next step fills the three empty cells in both input tensors and shows where the wrapper makes one batched GAE call.
 
 Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:321-355`. The historical reason for replacing per-response scans with a padded batch is also described in `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:28-43`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 2 · Copy left, zero-fill, then call GAE once
+
+**One sentence.** The wrapper copies each response to the left of a zero-filled tensor, preserves real zero inputs, and makes one batched GAE call.
+
+### On the stage
+
+- `full_rewards` and `full_values` are separate $3\times4$ tensors. The assignment `row[i, :L] = input[i]` copies each response to the left.
+- A appears first in both tensors, then B and C. Blue cells and blue zeros are real inputs. In particular, reward A0 is a real zero.
+- The three grey dashed cells in each tensor then display zero. Their color distinguishes them from real zero rewards.
+- Both tensors feed one <code>get_<wbr>advantages_<wbr>and_<wbr>returns_<wbr>batch</code> box. The box makes one batched GAE call with `chunked=True` and does not pass `chunk_size`.
+- This is the CP1 branch. Each response stays whole, so no context-parallel gather is needed.
+
+### Formula and symbols
+
+$$R'_{i,:L_i}=R_i,\qquad V'_{i,:L_i}=V_i$$
+$$R'_{i,t}=V'_{i,t}=0\quad\text{for }L_i\le t<T$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R_i,V_i$ | Reward and value lists for response $i$ | Constructed inputs |
+| $R',V'$ | Rectangular `full_rewards` and `full_values` | Zero allocation plus left-aligned copies |
+| $L_i$ | Number of real cells to copy | Step 1: 2, 3, 4 |
+| $T$ | Width of both tensors | Step 1: 4 |
+
+### The numbers on the stage
+
+| Row | `full_rewards` | `full_values` |
+|---|---|---|
+| A | $[0,4,0,0]$ | $[1,2,0,0]$ |
+| B | $[0,1,6,0]$ | $[1,2,3,0]$ |
+| C | $[0,1,2,8]$ | $[1,2,3,4]$ |
+
+The first zero in every reward row is blue because it belongs to the real input. Only the last two cells of A and the last cell of B are grey padding. After the copy loop, the wrapper calls `vanilla_gae` or `chunked_gae` once, not once per response.
+
+### Next
+
+The next step follows the backward dependency view through the grey zeros and checks all nine real advantages against separate per-response scans.
+
+Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:346-370`.
