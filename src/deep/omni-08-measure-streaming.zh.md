@@ -144,14 +144,16 @@ $$d=\frac{\mathrm{end\_ns}-\mathrm{start\_ns}}{1{,}000{,}000}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\mathrm{start\_ns}$ | 操作前的 `perf_counter_ns()` | `now_ns()` |
-| $\mathrm{end\_ns}$ | 操作后的 `perf_counter_ns()` | `elapsed_ms()` |
+| $\mathrm{start\_ns}$ | 操作前的 <code>perf_counter_<wbr>ns()</code> | `now_ns()` |
+| $\mathrm{end\_ns}$ | 操作后的 <code>perf_counter_<wbr>ns()</code> | `elapsed_ms()` |
 | $d$ | 这段操作的毫秒数 | 本步相减并换算 |
 | $1{,}000{,}000$ | 1 毫秒包含的纳秒数 | 单位换算 |
 
 ### 代入图上的数
 
-本步不虚构耗时数值。若某次局部区间是 20,000 纳秒，则 $d=20{,}000\div1{,}000{,}000=0.020$ 毫秒；这只是公式读法示例，不是图上新加的测量结果。
+图外推导：本步不虚构耗时数值。若某次局部区间是 20,000 纳秒，则得到下面的公式读法示例，不是图上新加的测量结果。
+
+$$d=20{,}000\div1{,}000{,}000=0.020\ \text{ms}$$
 
 `comm_stream_read` 在读取结束后记录该次读取耗时，不能当成整个请求的等待。实现中，`time.time_ns()` 给出日历时间戳，`perf_counter_ns()` 给出适合相减的读数；两种时间用途不同。
 
@@ -159,7 +161,7 @@ $$d=\frac{\mathrm{end\_ns}-\mathrm{start\_ns}}{1{,}000{,}000}$$
 
 下一步看这次 server read 内部一段单独的 CUDA IPC wait。这段内部等待有自己的 `elapsed_ms` 范围，以及自己的 host 和 GPU event 测量值。
 
-来源：`sglang_omni/profiler/comm_trace.py:14-34`；`sglang_omni/comm/engine.py:327-393`；`sglang_omni/pipeline/stage/runtime.py:665-682`。
+来源：<code>sglang_omni/profiler/<wbr>comm_trace.py:14-34</code>；<code>sglang_omni/comm/<wbr>engine.py:327-393</code>；<code>sglang_omni/pipeline/stage/<wbr>runtime.py:665-682</code>。
 
 ## 第 5 步 · 读取一段内部等待的两个独立测量值
 
@@ -180,9 +182,9 @@ $$r=h-g$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $h$ | 内部 host 等待，`cuda_ipc_get_wait_copy.elapsed_ms` | 本步构造，12 ms |
-| $g$ | GPU start/done event 区间，`receiver_gpu_wait_copy_ms` | 本步构造，5 ms |
-| $r$ | 标量差额，`host_minus_receiver_gpu_ms` | 本步计算 |
+| $h$ | 内部 host 等待，<code>cuda_ipc_get_<wbr>wait_copy.<wbr>elapsed_ms</code> | 本步构造，12 ms |
+| $g$ | GPU start/done event 区间，<code>receiver_gpu_<wbr>wait_copy_ms</code> | 本步构造，5 ms |
+| $r$ | 标量差额，<code>host_minus_<wbr>receiver_gpu_ms</code> | 本步计算 |
 
 ### 代入图上的数
 
@@ -275,35 +277,35 @@ $$\sigma=\sqrt{\frac{1.26}{5}}=\sqrt{0.252}\approx0.502\ \text{s}$$
 
 来源：`benchmarks/eval/benchmark_omni_streaming_ttft.py:245-296,354-365`；`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md:221-227`。
 
-## 第 8 步 · 保留完整比较证据
+## 第 8 步 · 用新的对照归因 GPU 挪动
 
-**一句话。** 只有在输入、条件和输出检查都可核对时，同一段等待的缩短才能支持优化结论；下一步再减少 AR 或 encoder 的工作。
+**一句话。** 第 1 步需要重新对两种 GPU 放置做 A/B 并逐次记录等待；第 6–7 步只用 partial-start 演示协议，不能解释 PR #1235。
 
 ### 图上是什么
 
-- 开场的三句话回答第 1 步的问题。两次 p90 是许多请求的汇总，说不出哪段等待变了；同一只钟上、相同条件下的逐次等待才能。
-- `SAME INPUT` 保留 prompt、采样方式和输入、输出长度，防止两边实际做了不同工作。源码用 seed 控制采样选择。
-- `SAME CONDITIONS` 保留硬件、配置和练习运行方式，防止环境变化混进开关的效果。练习运行对应脚本的 warmup。第 6 步在两个标签之间重启服务器，所以相同条件是同一主机上的两次启动，不是运行中热切换。
-- `PER-RUN WAITS` 对齐每次 TTFT、chunk 空档和 host／GPU 字段，指出缩短发生在哪段等待。
+- 开场的三句话回答第 1 步的问题。公开 p90 汇总了许多请求，不能归因这次 GPU 挪动。重新对同样的两种放置做 A/B，在相同条件下逐次记录等待，才能定位变化。
+- `SAME INPUT` 固定 prompt、采样方式和输入、输出长度，让两种放置做同样的工作。源码用 seed 控制采样选择。
+- `SAME CONDITIONS` 固定硬件、配置和练习运行方式，防止环境变化混进放置的影响。练习运行对应脚本的 warmup。
+- 橙色 `RECORD EACH RUN` 卡表示还要补的测量，不声称 TTFT 脚本已经保存这些字段。当前 `RunResult` 包括 TTFT、总秒数、audio chunk 数和状态码。放置对照还要逐次记录输入、输出长度，以及实际测量时的空档和 host／GPU 字段。本章仍不对齐跨进程的客户端与 server 记录。
 - `VALID RESULTS` 先确认请求完成，再把生成音频转写为文字并数错词，音色则与输入的参考音频比较。不同 workload 还可检查答案正确率；性能数字不能替代这些质量检查。均值和离散程度也要保留。
 - `AR` 是逐个生成 token 的循环；`encoder` 把参考音频变成模型可读取的数字特征。它们是下一章分别检查的两处工作，不是本图新排的一条先后流水线。
 
 ### 公式与符号
 
-$$\Delta\bar T=\bar T_A-\bar T_B$$
+$$\Delta\bar T_{\mathrm{placement}}=\bar T_{\mathrm{beside}}-\bar T_{\mathrm{own}}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $\bar T_A$ | baseline 的平均 TTFT | 第 6、7 步的 A 组记录 |
-| $\bar T_B$ | partial-start 的平均 TTFT | 第 6、7 步的 B 组记录 |
-| $\Delta\bar T$ | B 相对 A 缩短的平均首音等待 | 实测后计算 |
+| $\bar T_{\mathrm{beside}}$ | talker 与 thinker 同卡时，逐次 TTFT 的均值 | 需要新的放置 A/B，未填值 |
+| $\bar T_{\mathrm{own}}$ | talker 独占 GPU 时，逐次 TTFT 的均值 | 需要新的放置 A/B，未填值 |
+| $\Delta\bar T_{\mathrm{placement}}$ | 独占 GPU 后平均首音等待的缩短量 | 只在新实验后计算 |
 
 ### 代入图上的数
 
-本步不虚构 A/B 输出，所以不填 $\Delta\bar T$。得到真实结果后，先确认第 6 步的条件相同、第 7 步的逐次记录完整，再计算它，并与两组 min、max、stdev 一起阅读。一次运行里的许多请求共享排队和环境，不能当成同样多次独立实验。
+本步不虚构放置 A/B 输出，所以不填 $\Delta\bar T_{\mathrm{placement}}$。第 1 步的公开 p90 汇总不会代入这个公式。第 6–7 步用 partial-start 教固定条件和离散程度，没有测量 GPU 放置，不能归因 PR #1235。一次运行里的许多请求共享排队和环境，不能当成同样多次独立实验。
 
 ### 接下来
 
 下一章检查 AR 与 encoder：cache 能否避免重复工作，异步 decode 能否减少等待，CUDA Graph 能否减少启动开销。本章没有预先宣称这些机制有效。
 
-来源：`benchmarks/eval/benchmark_omni_streaming_ttft.py:354-365`；`docs/developer_reference/omni_offline_bench.md:310-379,435-443`；`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md:221-235`；`docs/plan-omni.md` 第 9 章。
+来源：<code>benchmarks/eval/<wbr>benchmark_omni_streaming_ttft.py:<wbr>73-82,354-365</code>；<code>docs/developer_reference/<wbr>omni_offline_bench.md:<wbr>310-379,435-443</code>；`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md:221-235`；`docs/plan-omni.md` 第 9 章。

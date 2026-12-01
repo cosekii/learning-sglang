@@ -144,14 +144,16 @@ $$d=\frac{\mathrm{end\_ns}-\mathrm{start\_ns}}{1{,}000{,}000}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\mathrm{start\_ns}$ | `perf_counter_ns()` before the operation | `now_ns()` |
-| $\mathrm{end\_ns}$ | `perf_counter_ns()` after the operation | `elapsed_ms()` |
+| $\mathrm{start\_ns}$ | <code>perf_counter_<wbr>ns()</code> before the operation | `now_ns()` |
+| $\mathrm{end\_ns}$ | <code>perf_counter_<wbr>ns()</code> after the operation | `elapsed_ms()` |
 | $d$ | Duration of this operation in milliseconds | Calculated and converted here |
 | $1{,}000{,}000$ | Nanoseconds in one millisecond | Unit conversion |
 
 ### The numbers on the stage
 
-This step invents no duration. A local interval of 20,000 nanoseconds would give $d=20{,}000\div1{,}000{,}000=0.020$ milliseconds. This arithmetic example is not a new measurement or a value on the stage.
+Derived · not drawn: this step invents no duration. A local interval of 20,000 nanoseconds gives this arithmetic example, not a new measurement or a value on the stage.
+
+$$d=20{,}000\div1{,}000{,}000=0.020\ \text{ms}$$
 
 `comm_stream_read` is emitted after reading and measures that read, not the whole request. In the implementation, `time.time_ns()` gives the wall-clock timestamp, while `perf_counter_ns()` supplies readings suited to duration subtraction.
 
@@ -159,7 +161,7 @@ This step invents no duration. A local interval of 20,000 nanoseconds would give
 
 The next step looks inside that server read at a separate CUDA IPC wait. That inner wait has its own `elapsed_ms` scope and its own host and GPU-event measurements.
 
-Sources: `sglang_omni/profiler/comm_trace.py:14-34`; `sglang_omni/comm/engine.py:327-393`; `sglang_omni/pipeline/stage/runtime.py:665-682`.
+Sources: <code>sglang_omni/profiler/<wbr>comm_trace.py:14-34</code>; <code>sglang_omni/comm/<wbr>engine.py:327-393</code>; <code>sglang_omni/pipeline/stage/<wbr>runtime.py:665-682</code>.
 
 ## Step 5 · Read two independent measurements inside one wait
 
@@ -180,9 +182,9 @@ $$r=h-g$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $h$ | Inner host wait, `cuda_ipc_get_wait_copy.elapsed_ms` | Constructed here, 12 ms |
-| $g$ | GPU start/done event interval, `receiver_gpu_wait_copy_ms` | Constructed here, 5 ms |
-| $r$ | Scalar difference, `host_minus_receiver_gpu_ms` | Calculated in this step |
+| $h$ | Inner host wait, <code>cuda_ipc_get_<wbr>wait_copy.<wbr>elapsed_ms</code> | Constructed here, 12 ms |
+| $g$ | GPU start/done event interval, <code>receiver_gpu_<wbr>wait_copy_ms</code> | Constructed here, 5 ms |
+| $r$ | Scalar difference, <code>host_minus_<wbr>receiver_gpu_ms</code> | Calculated in this step |
 
 ### The numbers on the stage
 
@@ -275,35 +277,35 @@ The last step assembles the evidence a fair comparison needs and returns to Step
 
 Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:245-296,354-365`; `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md:221-227`.
 
-## Step 8 · Keep the whole comparison record
+## Step 8 · Attribute the GPU move with a new comparison
 
-**One sentence.** A shorter wait supports an optimization only when inputs, conditions and output checks remain visible; the next step reduces work inside AR or the encoder.
+**One sentence.** Step 1 needs a new A/B of the two GPU placements with per-run waits; Steps 6–7 demonstrate protocol with partial-start and do not explain PR #1235.
 
 ### On the stage
 
-- The opening statements answer Step 1's question. Two p90 runs are aggregates over many requests, so they cannot say which part of the wait moved; per-run waits on one clock, measured under the same conditions, can.
-- `SAME INPUT` preserves prompts, sampling and input/output lengths so the two sides perform the same work. The source uses a seed to control sampling choices.
-- `SAME CONDITIONS` preserves hardware, configuration and practice runs so an environment change cannot hide inside the switch's effect. Practice runs are the script's warmup. Step 6 restarts the server between labels, so the conditions are two launches on one host, not a live flip.
-- `PER-RUN WAITS` aligns TTFT, chunk gaps and host/GPU fields for every run, locating the wait that changed.
+- The opening statements answer Step 1's question. Public p90 runs aggregate many requests and cannot attribute the GPU move. A new A/B of those same two placements, with per-run waits under the same conditions, could locate the changed wait.
+- `SAME INPUT` preserves prompts, sampling and input/output lengths so the two placements perform the same work. The source uses a seed to control sampling choices.
+- `SAME CONDITIONS` preserves hardware, configuration and practice runs so an environment change cannot hide inside the placement's effect. Practice runs are the script's warmup.
+- The orange `RECORD EACH RUN` card is additional required instrumentation, not a claim about fields the TTFT script already stores. Its current `RunResult` contains TTFT, total seconds, audio-chunk count and status code. A placement comparison also needs input/output lengths and, when measured, stalls and host/GPU fields for each run. Aligning client and server records across processes remains outside this chapter.
 - `VALID RESULTS` first checks completion, then transcribes the generated audio and counts word errors. Voice match compares the speaker with the input reference audio. Other workloads can check answer accuracy. Performance numbers do not replace these checks, and the mean and spread remain beside them.
 - `AR` is the loop that generates tokens one by one. The `encoder` turns reference audio into numeric features the model can read. They are two places to inspect in the next chapter, not a new sequential pipeline in this picture.
 
 ### Formula and symbols
 
-$$\Delta\bar T=\bar T_A-\bar T_B$$
+$$\Delta\bar T_{\mathrm{placement}}=\bar T_{\mathrm{beside}}-\bar T_{\mathrm{own}}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\bar T_A$ | Baseline mean TTFT | A records from Steps 6 and 7 |
-| $\bar T_B$ | Partial-start mean TTFT | B records from Steps 6 and 7 |
-| $\Delta\bar T$ | Mean first-audio wait saved by B | Calculated after measurement |
+| $\bar T_{\mathrm{beside}}$ | Mean per-run TTFT with the talker beside the thinker | New placement A/B required; unassigned |
+| $\bar T_{\mathrm{own}}$ | Mean per-run TTFT with the talker on its own GPU | New placement A/B required; unassigned |
+| $\Delta\bar T_{\mathrm{placement}}$ | Mean first-audio wait saved by the own-GPU placement | Calculate only after that new experiment |
 
 ### The numbers on the stage
 
-This step invents no A/B output and leaves $\Delta\bar T$ unassigned. After a real run, verify Step 6's matching conditions and Step 7's complete per-run records before calculating it. Read it beside both groups' min, max and stdev. Requests within one run share queues and the environment, so they do not provide the same number of independent experiment repeats.
+This step invents no placement A/B output and leaves $\Delta\bar T_{\mathrm{placement}}$ unassigned. The public p90 aggregates from Step 1 are not substituted into this formula. Steps 6–7 use partial-start to teach controls and spread; their example does not measure GPU placement and cannot attribute PR #1235. Requests within one run share queues and the environment, so they do not provide the same number of independent experiment repeats.
 
 ### Next
 
 Chapter 9 inspects AR and the encoder: whether a cache avoids repeated work, asynchronous decode removes waiting, and CUDA graphs reduce launch work. This chapter does not claim those mechanisms already help.
 
-Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:354-365`; `docs/developer_reference/omni_offline_bench.md:310-379,435-443`; `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md:221-235`; `docs/plan-omni.md`, Chapter 9.
+Sources: <code>benchmarks/eval/<wbr>benchmark_omni_streaming_ttft.py:<wbr>73-82,354-365</code>; <code>docs/developer_reference/<wbr>omni_offline_bench.md:<wbr>310-379,435-443</code>; `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md:221-235`; `docs/plan-omni.md`, Chapter 9.

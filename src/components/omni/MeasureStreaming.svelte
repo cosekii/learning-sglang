@@ -50,8 +50,8 @@
     caption: `One ${STREAM_EXAMPLE_MAX_S.toFixed(1)}-second run makes the mean ${STREAM_EXAMPLE_MEAN_S.toFixed(2)}. Report min, max and stdev beside it.`,
     captionZh: `一次 ${STREAM_EXAMPLE_MAX_S.toFixed(1)} 秒使均值为 ${STREAM_EXAMPLE_MEAN_S.toFixed(2)}。还要报告 min、max 和 stdev。`,
   }, {
-    caption: 'The two p90 runs cannot say which part moved. Per-run waits under the same conditions can.',
-    captionZh: '两次公开 p90 说不出哪段等待变了。相同条件下的逐次等待才能。',
+    caption: 'The public p90 runs cannot attribute the GPU move. A new A/B of those two placements, with per-run waits, could.',
+    captionZh: '公开 p90 不能归因这次 GPU 挪动。重测两种 GPU 放置，逐次记录等待，才能定位。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -504,32 +504,28 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed five runs, not benchmark output.', '构造的五次运行，不是 benchmark 输出。')}</text>
       {:else}
         <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Keep the comparison honest' : 'Compare the same wait, then locate it', phone ? '把比较条件对齐' : '比较同一段等待，再定位它')}</text>
-        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'blue = evidence · orange = next work' : 'blue = evidence to keep · orange = work to inspect next', phone ? '蓝 = 证据 · 橙 = 下一步工作' : '蓝 = 要保留的证据 · 橙 = 下一步检查的工作')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'blue = keep fixed · orange = add records' : 'blue = conditions to keep · orange = per-run records to add', phone ? '蓝 = 固定条件 · 橙 = 补逐次记录' : '蓝 = 要固定的条件 · 橙 = 要补的逐次记录')}</text>
         <g style={fade}>
           <text x={phone ? 10 : 18} y={phone ? 96 : 100} class="pt">·</text>
-          <text x={phone ? 20 : 28} y={phone ? 96 : 100} class="small">{t(phone ? 'Step 1 asked: which part moved?' : 'Step 1 asked: which part of the wait did the move remove?', '第 1 步问：省掉的是哪一段等待？')}</text>
-          <text x={phone ? 10 : 18} y={phone ? 124 : 130} class="pt">·</text>
-          <text x={phone ? 20 : 28} y={phone ? 124 : 130} class="small">{t(phone ? 'Two p90 runs aggregate many requests:' : 'Two p90 runs are aggregates over many requests —', phone ? '两次 p90 是许多请求的汇总：' : '两次 p90 运行是许多请求的汇总，')}</text>
-          <text x={phone ? 20 : 28} y={phone ? 146 : 160} class="small">{t('they cannot say which part moved.', '说不出哪一段变了。')}</text>
-          <text x={phone ? 10 : 18} y={phone ? 174 : 190} class="pt">·</text>
-          <text x={phone ? 20 : 28} y={phone ? 174 : 190} class="small strong">{t(phone ? 'Per-run waits on one clock, under the' : 'Per-run waits on one clock, under the same conditions, can.', phone ? '同一只钟上的逐次等待，' : '同一只钟上、相同条件下的逐次等待，才能。')}</text>
-          {#if phone}
-            <text x="20" y="196" class="small strong">{t('same conditions, can.', '相同条件下，才能。')}</text>
-          {/if}
+          <text x={phone ? 20 : 28} y={phone ? 96 : 100} class="small">{t('Step 1 asked which wait the GPU move removed.', '第 1 步问：GPU 挪动省掉哪段等待？')}</text>
+          <text x={phone ? 10 : 18} y={phone ? 126 : 135} class="pt">·</text>
+          <text x={phone ? 20 : 28} y={phone ? 126 : 135} class="small">{t('Public p90 aggregates cannot answer it.', '公开 p90 汇总无法回答。')}</text>
+          <text x={phone ? 10 : 18} y={phone ? 156 : 170} class="pt">·</text>
+          <text x={phone ? 20 : 28} y={phone ? 156 : 170} class="small strong">{t('A new placement A/B with per-run waits could.', '重测两种放置并逐次记录，才能定位。')}</text>
         </g>
         {#each [
           { title: 'SAME INPUT', body: 'sampling · input + output', foot: 'lengths', titleZh: '相同输入', bodyZh: '采样 · 输入 + 输出', footZh: '长度' },
           { title: 'SAME CONDITIONS', body: 'hardware · config', foot: 'practice runs', titleZh: '相同条件', bodyZh: '硬件 · 配置', footZh: '练习运行' },
-          { title: 'PER-RUN WAITS', body: 'TTFT · stalls', foot: 'host / GPU', titleZh: '逐次等待', bodyZh: '首音 · 空档', footZh: 'host / GPU' },
+          { title: 'RECORD EACH RUN', body: 'TTFT · stalls · lengths', foot: 'host / GPU fields', titleZh: '逐次记录', bodyZh: '首音 · 空档 · 长度', footZh: 'host / GPU 字段' },
           { title: 'VALID RESULTS', body: 'complete · audio → text', foot: 'word errors + spread', titleZh: '有效结果', bodyZh: '完成 · 声音转文字', footZh: '错词数 + 离散程度' },
         ] as card, i}
           {@const x = phone ? 20 + (i % 2) * 135 : 20 + i * 170}
           {@const y = phone ? 220 + Math.floor(i / 2) * 115 : 215}
           <g opacity={phase >= 1 ? 1 : 0} style={fade}>
-            <rect x={x} y={y} width={phone ? 125 : 150} height={phone ? 105 : 115} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x={x} y={y} width={phone ? 125 : 150} height={phone ? 105 : 115} rx="10" fill={i === 2 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={i === 2 ? 'var(--gen)' : 'var(--accent)'} />
             <text x={x + (phone ? 62.5 : 75)} y={y + 28} text-anchor="middle" class="small strong">{t(card.title, card.titleZh)}</text>
-            <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 52 : 57)} text-anchor="middle" class="small">{phone && i === 0 ? t('sampling · in + out', '采样 · 输入输出') : phone && i === 3 ? t('done · audio → text', '完成 · 声音转文字') : t(card.body, card.bodyZh)}</text>
-            <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 76 : 81)} text-anchor="middle" class="small">{phone && i === 3 ? t('word errors', '错词数') : t(card.foot, card.footZh)}</text>
+            <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 52 : 57)} text-anchor="middle" class="small">{phone && i === 0 ? t('sampling · in + out', '采样 · 输入输出') : phone && i === 2 ? t('TTFT · gaps', '首音 · 空档') : phone && i === 3 ? t('done · audio → text', '完成 · 声音转文字') : t(card.body, card.bodyZh)}</text>
+            <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 76 : 81)} text-anchor="middle" class="small">{phone && i === 2 ? t('lengths · host / GPU', '长度 · host / GPU') : phone && i === 3 ? t('word errors', '错词数') : t(card.foot, card.footZh)}</text>
             {#if i === 3}
               <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 96 : 103)} text-anchor="middle" class="small">{t(phone ? 'voice = input ref' : 'voice match = input reference', phone ? '音色对照输入' : '音色匹配 = 对照输入参考音频')}</text>
             {/if}
@@ -563,7 +559,7 @@
             {/if}
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next chapter: AR and encoder optimization.', '下一章：AR 与编码器优化。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Steps 6–7: protocol only · not PR #1235 attribution' : 'Steps 6–7 demonstrate protocol with partial-start; they do not explain PR #1235.', phone ? '第 6–7 步只教协议 · 不能归因 PR #1235' : '第 6–7 步用 partial-start 演示协议，不能解释 PR #1235。')}</text>
       {/if}
     </svg>
   </div>

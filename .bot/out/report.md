@@ -1,3 +1,19 @@
+## 2026-11-30 19:31 PST · lane k1 · Omni-03 Chapter 8 统一 request 时间线返工
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `201a3545`，工作树干净。Omni-08 的 feedback input 已由 `41c5fecb` 收尾，本轮不反复改写；按 direction 接续 **Omni-03**。Step 4 已推 `52116461`，Step 5 经规定 rebase 后已推 `858aea84`，Step 8 与全章证据在本提交。只改 Omni 08、目标审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **独立冷读**：`pstack-reviewer` 因模型配置不存在未运行，不计证据。`general` 首审判 NO-GO，指出客户端到达与 server read 混同、内外 `elapsed_ms` 混同、GPU/host 被画成先后两段、partial-start 被错用于 GPU 放置归因。前三项返工后复审 GO；Step 8 终审又发现中文把七字段 `RunResult` 写成“只有”四项，删除该限定后给 **Omni-03 scoped GO**，不是协调 verdict。
+- **Step 4**：同一只教学钟明确分开客户端 chunk 到达与 server read 完成；两者只是同一显示时刻的不同构造事件，不拼接真实日志。`ts_ns` 改为写日志时的日历时间戳，`comm_stream_read.elapsed_ms` 只覆盖 server read。
+- **Step 5**：外层 server read 与内层 `cuda_ipc_get_wait_copy.elapsed_ms` 分开命名。host 12 ms 与 GPU event 5 ms 改为同一零点的独立两行柱，`12−5=7 ms` 只是标量差，不是第三段时间，也不证明顺序、包含关系或 CPU 计算；双语保留差额可为负的实现边界。
+- **Step 8**：公开 p90 不能归因 GPU 挪动；必须重新对两种放置做 A/B 并逐次记录。Steps 6–7 的 partial-start 只教协议和离散程度。橙色 `RECORD EACH RUN` 标明要补的测量，当前 `RunResult` 字段不再被夸大，跨进程记录仍不拼接。
+- **deep 呈现**：首轮 drawer 矩阵检出 Step 4 的 21 px 表格／源码横溢、Step 5 最长 110 px 符号表横溢、Step 8 最长 72 px 出处横溢。仅为公式、长字段和出处补断行后，24 个 drawer 状态在英中 × 1440／360／390／430 px 全部通过，Tab 圈定、Escape 和焦点返回均过。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；八步 readability、deep-check、zh-check、英中全章 360／390／430 px mobile、中文 Steps 4／5／8 字号门和 `git diff --check` 全过。transcript 连续两次哈希相同，**8 步、0 flags、2,179 词**，SHA-256 `bec9d009e757020ae08754d8314f466fd19a04c15c92894d85c8807fc0162a3b`。
+- **机制矩阵**：`.bot/out/omni03-final-matrix/report.json` 为 **96 个舞台状态＋24 个 deep 状态、`failures=[]`**。八步覆盖英中桌面、中文 390 px、direct 与前步入口；Step 1 另从 Chapter 7 末步点入。每步首末机制签名变化，两种入口终态文字一致；Step 5 两行柱同尺验算通过。舞台最低 **11.76 CSS px**，drawer 打开最低 **10.76 CSS px**，重叠、SVG 出界和页面横溢均为 0。
+- **作者复评**：Steps 4／5／8 合计 R1–R5 **30/30**、机制 R6 **6/6**、易读 **36/36**、原十二项 **72/72**、新增冷读洞 **0**。R1 依次为「server 记下读取结束时刻和耗时，客户端到达是另一件事」「host 12 ms 减 GPU 5 ms 得 7 ms，这不是第三段等待」「旧汇总说不出哪段变了，要重测两种 GPU 放置并逐次记录」。Omni-03 是否关闭归协调固定复审；Omni-12／18／38／65 不借本单元核销，不宣告整章 GO。
+- **证据与边界**：代表图 `.bot/out/omni03-final-matrix/s5-en-desktop-direct-p3.png` 与 `.bot/out/omni03-final-matrix/s8-zh-390-deep.png`。当前模型不支持读取 PNG，未声称看过图或视觉通过；结论来自固定源码、独立文本冷读、真实浏览器 DOM、相位和几何。未跑全站回归、真实 SGLang-Omni、模型、GPU、benchmark 或主人最终视觉验收。
+- **清理与下一步**：自起 **4343** dev server 已无监听，**4344** preview 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4344/learning-sglang/omni/ch/08-measure-streaming/?step=5`；查看前运行 `npm run build -- --config .bot/out/astro-z02.mjs && npx astro preview --background --port 4344 --config .bot/out/astro-z02.mjs`。下一候选按 owner order 为同章开放 P0 **Omni-12**。
+
+---
+
 ## 2026-11-30 18:35 PST · lane k2 · Z21b · ML Sys 4/5 只借通信动机
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `41c5fecb`，工作树干净。direction 指定的 ML-56→57→58 已分别由 `7f5fa2d9`、`9dd531c5`、`c0c5f90a` 落在当前树，按「不反复改写已推待审批次」只核验，不返工；ML 13 在此 fresh clone 没有额外 dirty，ML-64 的 `6e4b306e` 保持原状。随后取下一未排队项 **Z21b**，只改 ML Sys 5 Step 1 的双语 deep、MDX 出处、对照记录、生成 transcript、定向审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
