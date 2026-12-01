@@ -6449,3 +6449,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门补跑（本地 dev 4321，`--config .bot/out/astro-d.mjs` 局部 `cacheDir`）**：`astro build` **77 页**；`BOOK=voxt node scripts/deep-check.mjs 14`、`8` 均 `ok`；`BOOK=voxt ONLY=14 node scripts/zh-check.mjs`、`BOOK=voxt ONLY=8 node scripts/zh-check.mjs` 均 `all clear`；readability：Ch.14 Step 5／6 与 Ch.8 Step 3／4／5／6 各 `0 mechanical problem(s)`；`BOOK=voxt ONLY=14 npm run transcript` 6 steps、零 diff；`BOOK=voxt ONLY=8 npm run transcript` 7 steps、零 diff；`BOOK=voxt ONLY=14/8 npm run mobile` 均 `no layout breaks`。
 - **清理**：`pgrep -P 1 -fl 'headless=new.*cdp-'` 确认 34963、35398、35458、35544、35811 是 09:07 的孤儿父进程；逐个 `kill` 并按 `user-data-dir` 结束其临时 Chrome，删除对应 `hmz-fence-_j1otsx9/cdp-{5I6RGN,YchrIO,h1ufms,fxVgDU,Kbdu0Y}`；复查 `pgrep -P 1` 已无孤儿。自起的 4321 dev server 收尾停止。
 - **提交补正**：Voxt-37 的已推提交是 `a4f5440b`（非 `6c62ee4b`）；Voxt-32 是 `ac4e6e7f`；本补正只有 `.bot/out` 的探针与报告，不动 `src/`。剩余下一单元仍是 **Voxt-23**，待本轮补正入库后再开。
+
+---
+
+## 2026-12-01 · lane d · 复审补正二：恢复别名条件并收紧表格探针（Voxt-32）
+
+- **触发**：协调复审指出两处：① `src/deep/voxt-personal-dictionary.en.md:205` 的 `terms the text names` 丢了 `n > 30` 时「别名也命中」的条件，和 MDX 出处与符号表不一致；② `.bot/out/voxt37-katex-audit.mjs` 把 `overflow-x:hidden` 当成和 `auto`／`scroll` 一样的自滚例外，宽表被 hidden 裁掉也会误判通过。
+- **修复 1（别名条件）**：Ch.8 Step 5 的 `C` 分段式第二支改为 `\text{term or alias matches}`，保留「词条或别名命中都选入」的原意，同时仍在 360 px 内。矩阵复跑通过。
+- **修复 2（表格例外与负控）**：探针只在祖先 `overflowX` 为 `auto` 或 `scroll` 时把表格当自滚例外；`hidden` 不再豁免。新增负控：在同一步注入一张 2000 px 宽表，分别包进 `overflow-x:hidden` 与 `overflow-x:auto` 的 wrapper，断言 hidden 那张被判 `!wrapped && tableOver`、auto 那张被判 `wrapped && !wrapOver`。两份报告都记录 `negativeControl: {hiddenCaught: true, autoAllowed: true}`。
+- **矩阵复跑（探针同一版本）**：Ch.14 Steps 3–6 **184 相位状态**，before `voxt37-phase-before/report.json` **50 条失败**、after `voxt37-phase-after/report.json` **184/184 all clear**；Ch.8 全部 7 步 **56 步级状态**，before `voxt32-step-before/report.json` **8 条失败**、after `voxt32-step-after/report.json` **56/56 all clear**。before 用固定 `1c873051` 的双语 deep 生成后又还原当前文件。
+- **硬门**：`astro build` **77 页**；`BOOK=voxt ONLY=14/8 npm run transcript` 零 diff；`deep-check 14/8` ok；`zh-check 14/8` all clear；readability Ch.8 Steps 3–6 与 Ch.14 Steps 5–6 各 0 mechanical problem；`mobile 14/8` 三宽度无横溢。
+- **清理**：收尾停 4321 dev；`pgrep -P 1 -fl 'headless=new.*cdp-'` 为空。
+- **提交**：`[d] Restore the alias condition and tighten the table probe (Voxt-32)`；Voxt-37 的公式提交仍是 `a4f5440b`，本轮不改 Voxt-37 内容。仍待协调复审，不开始 Voxt-23。

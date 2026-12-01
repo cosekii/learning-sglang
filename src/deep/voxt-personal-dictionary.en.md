@@ -202,7 +202,7 @@ If no term matches from a large dictionary, or no matched term's line fits the c
 $$
 C = \begin{cases}
 \text{all distinct terms}, & n \le 30\\
-\text{terms the text names}, & n > 30
+\text{term or alias matches}, & n > 30
 \end{cases}
 $$
 
