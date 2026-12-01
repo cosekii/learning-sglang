@@ -436,8 +436,8 @@
   {:else if step === 4}
     {#if i === 0 || phase >= 2}
       <path d={i === 0 ? `M${x + 18} ${y + 82} C${x + w * 0.45} ${y + 64} ${x + w * 0.6} ${y + 60} ${x + w - 18} ${y + 58}` : `M${x + 18} ${y + 82} C${x + w * 0.45} ${y + 70} ${x + w * 0.6} ${y + 56} ${x + w - 18} ${y + 56}`} fill="none" stroke="var(--accent)" stroke-width="2" />
-      <text x={x + 18} y={y + 74} class="small">{t('reward ↑', 'reward ↑')}</text>
-      <text x={x + w / 2} y={y + 90} text-anchor="middle" class="small">{t('training steps →', '训练步 →')}</text>
+      <text x={x + w - 18} y={y + 78} text-anchor="end" class="small">{t('reward ↑', 'reward ↑')}</text>
+      <text x={x + w * 0.42} y={y + 90} text-anchor="middle" class="small">{t('training steps →', '训练步 →')}</text>
       <rect x={x + 18} y={y + 96} width={w - 36} height="24" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={x + w / 2} y={y + 112} text-anchor="middle" class="small strong">{t(i === 0 ? 'time per step · reported slower' : 'time per step · reported faster', i === 0 ? '每步时间 · 报告较慢' : '每步时间 · 报告更快')}</text>
     {/if}
