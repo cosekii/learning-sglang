@@ -318,6 +318,66 @@ $$
 
 ### 接下来
 
-第 13 章选择 Qwen3-Omni 部署。检查配置、显存预算和并发时，要分别写清服务器时钟与听者时钟，不能合并成一个数。
+第 9 步跟随一条 realtime 连接进入 session。第 13 章再选择 Qwen3-Omni 部署。检查配置、显存预算和并发时，要分别写清服务器时钟与听者时钟，不能合并成一个数。
 
 出处：`benchmarks/duplex/unified_v10.py:165-174,193-225,423-442,473-507`。
+
+## 第 9 步 · 一条 realtime 连接，一个 session
+
+> **一句话：** manager 为对话连接创建并保存一个 session，清理后删除它。
+
+### 图上是什么
+
+- 客户端请求 `/v1/realtime`，带 `intent=conversation`。intent 表示请求要做的任务；省略时默认是 `conversation`。
+- endpoint 先检查容量，`manager.open(websocket, intent)` 再创建 `SharedRealtimeSession(websocket, runtime)`。
+- manager 把它存成 `sessions["sess_A"]`。之后 endpoint 才接受连接并调用 `session.run()`。
+- 蓝色标出活跃连接或已保存的 session。虚线空注册表表示还没有存入 session。
+- `run()` 返回后，`finally` 调用 `close(sess_A)`。条目仍在注册表时先完成 teardown，随后 manager 删除它。
+- `active_sessions()` 从 `[]` 变成 `[sess_A]`，再回到 `[]`；数量从 0 变成 1，再回到 0。
+- 容量卡是独立的满员算例，不是 `sess_A` 的注册表。它只适用于共享 deployment。默认上限是 128 条连接；注册表已满时，在 `manager.open()` 前返回 503。
+
+### 公式
+
+$$
+\begin{aligned}
+N_{open} &= N_0 + 1 \\
+N_{closed} &= N_{open} - 1
+\end{aligned}
+$$
+
+| 符号 | 是什么 |
+|---|---|
+| $N_0$ | 这条连接之前保存的 session 数 · 0 |
+| $N_{open}$ | `manager.open()` 后保存的 session 数 · 1 |
+| $N_{closed}$ | close 和删除后保存的 session 数 · 0 |
+
+每个符号的出处：
+
+- $N_0$ → 构造的初始注册表。
+- $N_{open}$ → 一个打开的教学 session。
+- $N_{closed}$ → 同一个 session 被移除。
+
+### 代入图上的数
+
+$$
+\begin{aligned}
+0 + 1 &= 1 \\
+1 - 1 &= 0
+\end{aligned}
+$$
+
+在默认边界上，`128 ≥ 128` 触发 503 拒绝。注册表为空时，`0 < 128`，容量检查通过。0→1→0 的数量描述 `sess_A`；128 拒绝是独立边界算例，不是负载测试。
+
+### 实现边界
+
+固定源码中的 endpoint 先打开 session，再接受 WebSocket，随后在 `try/finally` 中运行它。固定源码中的 manager 先等待 `teardown()`，再删除条目。舞台展示这个顺序，不展开 `session.run()` 发送的事件。
+
+使用共享 deployment 时，`conversation` 创建 `SharedRealtimeSession`。没有共享 deployment 时，改创建 `RealtimeSession`。`transcription` 需要转写配置，并创建 `RealtimeTranscriptionSession`。不支持的 intent 返回 `unsupported_realtime_intent`，以 1008 关闭。这些分支没有画出。
+
+128 只是 `RealtimeDeployment` 的默认值。Qwen 用 `pipeline_config.max_sessions` 替换它，其他模型配置也可以选择别的值。舞台不把 128 说成所有部署通用的上限。
+
+### 接下来
+
+第 13 章在第 7–8 步的服务器时钟和听者时钟上比较 Qwen3-Omni 部署。它开场的 text-only 和 default-speech pipeline 不是这里的共享 realtime session 配置。
+
+出处：<code>sglang_omni/<wbr>serve/<wbr>realtime/<wbr>manager.py:28-40,61-131</code>；<code>sglang_omni/<wbr>serve/<wbr>openai_api.py:1857-1895</code>；<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>realtime.py:12-19</code>。

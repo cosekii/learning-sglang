@@ -590,6 +590,13 @@ export const DUPLEX_NEW_REPLY_WORD_MS = 5600;
 export const DUPLEX_STOP_WAIT_MS = DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS;
 export const DUPLEX_RESPONSE_WAIT_MS = DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS;
 
+// Shared realtime deployment defaults and one constructed connection's registry count.
+export const REALTIME_DEFAULT_MAX_CONNECTIONS = 128;
+export const REALTIME_CAPACITY_EXHAUSTED_STATUS = 503;
+export const REALTIME_SESSION_COUNT_BEFORE_OPEN = 0;
+export const REALTIME_SESSION_COUNT_AFTER_OPEN = REALTIME_SESSION_COUNT_BEFORE_OPEN + 1;
+export const REALTIME_SESSION_COUNT_AFTER_CLOSE = REALTIME_SESSION_COUNT_AFTER_OPEN - 1;
+
 // Chapter 14's constructed slow-reader example and documented delivery defaults.
 export const DELIVERY_AUDIO_SAMPLE_RATE = 24000;
 export const DELIVERY_AUDIO_BYTES_PER_SAMPLE = 4;

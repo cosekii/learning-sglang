@@ -1,3 +1,15 @@
+## 2026-12-01 01:10 PST · lane k1 · Omni-28 Chapter 12 Step 9 realtime 连接生命周期
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `74d14c62`，工作树干净。direction 指定的 Omni-11 Step 6／Omni-68 与 Omni-77 已在 origin 有修复，本轮只核对，没有重写待审批次。实际新工作取同书下一未修 P1 **Omni-28**，只改 Omni 12、realtime 常量、生成 transcript、定向审计和本报告；其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **Step 9**：七相依次上演 `intent=conversation`、容量检查、`SharedRealtimeSession(websocket, runtime)` 创建、按 id 存入、accept/run、finally close/teardown、注册表删除。`active_sessions()` 与计数沿同一 `sess_A` 走 `[]→[sess_A]→[]` 和 `0→1→0`。另一个明确标成 `not sess_A` 的满员算例展示共享 deployment 默认 `max_connections=128`，达到 128 时在 `manager.open()` 前返回 503；模型配置可覆盖默认值。Step 8 的 `Next` 改指实际 Step 9；Step 9 收尾回到 Chapter 13 的部署时钟，并在 deep 写明 Chapter 13 开场的 text-only/default-speech profile 不是这条共享 realtime-session profile。
+- **冷读返工**：独立 explore 初审找到 Chapter 13 对象不一致、构造器少传 websocket、满员例与 `sess_A` 混用、360 px 公式横溢和出处范围缺行。逐项修正并加强探针后，复审只指出 transcript 尚未重生成；重生成后终审 **scoped GO**，无剩余 must-fix。这不是协调 verdict。
+- **机制与呈现矩阵**：`.bot/out/omni28-step9-audit/report.json` 为 **14 入口、27 舞台状态＋8 deep 状态、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／前步入口；direct 采全七相，前步入口采首末相。双语 drawer 覆盖 1440／360／390／430 px，检查 `offenders`、横溢、裸公式、KaTeX、焦点圈定、Escape 与焦点返回。最低可见字号 **11.760416666666666 CSS px**，文字重叠、SVG 出界、页面和 deep 横溢均为 0。可复跑：`BASE=http://localhost:4361/learning-sglang/omni/ch/12-full-duplex-strategies/ node .bot/out/omni28-step9-audit.mjs`。
+- **硬门**：字面 `npm run build` 因本工作区 `node_modules` 符号链接的 Vite cache unlink 得到 EPERM，不记为通过；`npm run build -- --config .bot/out/astro-z02.mjs` **77 页**通过。Chapter 12 transcript 连续生成均为 **9 步、0 flags、2,674 词**，SHA-256 `20028a8d7fa759bbea97c42f99f2c154af75bae449b96eaf57cbbebd182a3c51`；readability **9 步 0 机械问题**；deep-check、zh-check、英文全章 360／390／430 px mobile 与中文 Step 9 字号门均通过；`git diff --check` 通过。未跑全站回归。
+- **作者复评，非协调 verdict**：Step 9 的 R1 为「连上后服务器保存一个 session，关闭清理后就删掉；另一个满员例子到 128 会在 open 前拒绝。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。Omni-28 的作者范围已完成，是否关闭由协调固定复审决定；Omni-11／68／77 与其他 finding 不提前核销。
+- **证据边界与下一步**：代表图 `.bot/out/omni28-step9-audit/s9-en-desktop-direct-final.png` 与 `s9-zh-390-direct-final.png` 已生成；当前模型不能读 PNG，未声称看过图或视觉通过。未跑真实 WebSocket、模型、benchmark、128 连接负载测试或主人最终视觉验收。查看 `http://localhost:4361/learning-sglang/omni/ch/12-full-duplex-strategies/?step=9`；复看前运行 `npx astro dev --background --port 4361 --config .bot/out/astro-z02.mjs`。自起 **4361** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。下一候选按 owner order 核对剩余 P1，先核对 Omni-31／32 与 **Omni-51（Chapter 13 replica2 readiness 的逐副本 warmup）** 在 origin 的材料，只补仍开放的差距。
+
+---
+
 ## 2026-12-01 00:30 PST · lane d · 新章 Voxt 21「把上一版 Voxt 搬过来」
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2f02ff16`，工作树干净。direction 列出的开放项（Voxt-13 Ch.19–20、Voxt-15、Voxt-27、Voxt-26／25／23、Voxt-04）都已有修复在队或刚推、待固定复审；按 owner 顺序「P0／P1 之后做本书下一章」继续本书，写第 21 章，未返工任何待审批次。只改 Voxt 章表、numbers、新组件、新 MDX、新双语 deep、生成 transcript、Ch.20 的衔接文字与本报告；舞台机制、caption 事实与其他书未动；第 1 本受保护英文零 diff。

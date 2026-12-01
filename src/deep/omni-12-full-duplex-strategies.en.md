@@ -318,6 +318,66 @@ These are Full-Duplex Bench (FDB) v1.0 definitions; the bench scores recorded sp
 
 ### Next
 
-Chapter 13 chooses a Qwen3-Omni deployment. Its configuration, memory budget and concurrency should be checked with explicit server and listener clocks rather than one combined number.
+Step 9 follows one realtime connection into a session. Chapter 13 then chooses a Qwen3-Omni deployment, whose configuration, memory budget and concurrency should be checked with explicit server and listener clocks rather than one combined number.
 
 Sources: `benchmarks/duplex/unified_v10.py:165-174,193-225,423-442,473-507`.
+
+## Step 9 · One realtime connection, one session
+
+> **In one line:** The manager opens and stores one session for a conversation socket, then teardown and deletion remove it.
+
+### On the stage
+
+- The client requests `/v1/realtime` with `intent=conversation`. The intent names the requested job; omitting it selects `conversation` by default.
+- The endpoint checks capacity, then `manager.open(websocket, intent)` constructs `SharedRealtimeSession(websocket, runtime)`.
+- The manager stores the session as `sessions["sess_A"]`. Only then does the endpoint accept the socket and call `session.run()`.
+- Blue marks the active socket or stored session. A dashed empty registry has no session stored.
+- When `run()` returns, `finally` calls `close(sess_A)`. Teardown finishes while the entry is still stored, then the manager deletes it.
+- `active_sessions()` changes from `[]` to `[sess_A]` and back to `[]`; the count changes from 0 to 1 to 0.
+- The capacity card is a separate full-capacity example, not `sess_A`'s registry. It applies only to a shared deployment. Its default limit is 128 connections; a full registry returns 503 before `manager.open()`.
+
+### Formula
+
+$$
+\begin{aligned}
+N_{open} &= N_0 + 1 \\
+N_{closed} &= N_{open} - 1
+\end{aligned}
+$$
+
+| Symbol | Meaning |
+|---|---|
+| $N_0$ | Stored sessions before this connection · 0 |
+| $N_{open}$ | Stored sessions after `manager.open()` · 1 |
+| $N_{closed}$ | Stored sessions after close and deletion · 0 |
+
+Source for each symbol:
+
+- $N_0$ → the constructed starting registry.
+- $N_{open}$ → one opened teaching session.
+- $N_{closed}$ → the same session removed.
+
+### The numbers on the stage
+
+$$
+\begin{aligned}
+0 + 1 &= 1 \\
+1 - 1 &= 0
+\end{aligned}
+$$
+
+At the default boundary, `128 ≥ 128` triggers the 503 denial. With zero stored sessions, `0 < 128` lets the capacity check pass. The 0→1→0 counts describe `sess_A`; the 128 denial is a separate boundary case, not a load test.
+
+### Implementation boundaries
+
+The pinned endpoint opens the session before accepting the WebSocket, then runs it inside `try/finally`. The pinned manager awaits `teardown()` before deleting the entry. The slide shows this order; it does not expand the events sent by `session.run()`.
+
+With a shared deployment, `conversation` creates `SharedRealtimeSession`. Without one, it creates `RealtimeSession` instead. `transcription` requires a transcription config and creates `RealtimeTranscriptionSession`. An unsupported intent returns `unsupported_realtime_intent` and closes with 1008. These branches are not drawn.
+
+The 128 value is only `RealtimeDeployment`'s default. Qwen replaces it with `pipeline_config.max_sessions`; other model configs can also choose another value. The slide does not claim a universal 128-connection limit.
+
+### Next
+
+Chapter 13 compares Qwen3-Omni deployment choices on the server and listener clocks from Steps 7–8. Its opening pipelines are text-only and default-speech profiles, not this shared realtime-session profile.
+
+Sources: <code>sglang_omni/<wbr>serve/<wbr>realtime/<wbr>manager.py:28-40,61-131</code>; <code>sglang_omni/<wbr>serve/<wbr>openai_api.py:1857-1895</code>; <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>realtime.py:12-19</code>.
