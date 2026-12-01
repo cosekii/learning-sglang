@@ -1,0 +1,122 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import * as N from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const idleTerms = N.PARTIAL_WORKER_FINISH_TICKS.slice(0, -1).map((tick) => N.PARTIAL_LONGEST_TICK - tick).join(' + ');
+  const idlePercent = Math.round(N.PARTIAL_IDLE_SHARE * 100);
+  const steps = [{
+    title: 'Fixed lists, unequal finish times', titleZh: '固定任务清单，完成时刻不同',
+    subtitle: 'DP worker = a generator with its own fixed request list · the axis shows decode time', subtitleZh: 'DP worker = 各自持有固定请求清单的生成器 · 横轴表示生成时间',
+    caption: `Worker A finishes at time slot ${N.PARTIAL_WORKER_FINISH_TICKS[0]}. Training waits ${N.PARTIAL_LONGEST_TICK - N.PARTIAL_WORKER_FINISH_TICKS[0]} more slots for worker D.`,
+    captionZh: `worker A 第 ${N.PARTIAL_WORKER_FINISH_TICKS[0]} 个时间格完成。训练还要等 worker D ${N.PARTIAL_LONGEST_TICK - N.PARTIAL_WORKER_FINISH_TICKS[0]} 格。`,
+    foot: 'Constructed workers · 1 time slot = 1 drawn decode unit, not 1 second.', footZh: '构造的 worker · 1 个时间格 = 1 个图示生成单位，不是 1 秒。',
+    foot2: 'Not a trace or a utilization measurement.', foot2Zh: '不是运行轨迹，也不是利用率测量。',
+  }];
+  const mobile = [{
+    title: 'Fixed lists, different finish times', titleZh: '固定清单，完成时刻不同', subtitle: 'DP worker = fixed-list generator', subtitleZh: 'DP worker = 固定清单的生成器',
+    foot: 'Constructed · 1 slot = 1 decode unit, not 1 second.', footZh: '构造例 · 1 格 = 1 个生成单位，不是 1 秒。', foot2: 'Not a measurement.', foot2Zh: '不是实测。',
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_COUNTS = [5];
+  const PHASE_MS = 1000, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = PHASE_COUNTS[step];
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const m = $derived(mobile[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? [580][step] : [470][step]);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={6} />{/if}
+      <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(m.title, m.titleZh) : t(cur.title, cur.titleZh)}</text>
+      <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(m.subtitle, m.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
+      {#if step === 0}
+      {@const tickW = phone ? 16 : 45}
+      {@const x0 = phone ? 110 : 190}
+      {@const currentTick = N.PARTIAL_PHASE_TICKS[phase]}
+      <text x={phone ? 18 : 40} y="82" class="tiny">{phone ? t(`${N.PARTIAL_REQUESTS_PER_WORKER} / worker · no request moves`, `每 worker ${N.PARTIAL_REQUESTS_PER_WORKER} · 请求不交换`) : t(`${N.PARTIAL_START_REQUESTS} ÷ ${N.PARTIAL_WORKER_COUNT} = ${N.PARTIAL_REQUESTS_PER_WORKER} requests per worker · requests never move`, `${N.PARTIAL_START_REQUESTS} ÷ ${N.PARTIAL_WORKER_COUNT} = 每 worker ${N.PARTIAL_REQUESTS_PER_WORKER} 个请求 · 请求不交换`)}</text>
+      {#each N.PARTIAL_WORKER_FINISH_TICKS as finish, i}
+        {@const y = (phone ? 120 : 105) + i * (phone ? 82 : 62)}
+        {@const done = phase >= i + 1}
+        <g data-worker={String.fromCharCode(65 + i)}>
+          <text x={phone ? 18 : 40} y={y + 15} class="tiny strong">{String.fromCharCode(65 + i)} · {N.PARTIAL_REQUESTS_PER_WORKER}</text>
+          <rect {x0} {y} width={N.PARTIAL_LONGEST_TICK * tickW} height="24" rx="5" fill="var(--bg)" stroke="var(--line)" />
+          <rect {x0} {y} width={Math.min(currentTick, finish) * tickW} height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={x0 + finish * tickW - 6} y={y + 17} text-anchor="end" class="tiny">{done ? t(`done at ${finish}`, `第 ${finish} 格完成`) : t(`finishes at ${finish}`, `第 ${finish} 格完成`)}</text>
+          {#if i === 3}<text x={phone ? 18 : 40} y={y + 35} class="tiny">{t(`r${N.PARTIAL_TRACKED_REQUEST} is on D · requests ${N.PARTIAL_TRACKED_REQUEST}–${N.PARTIAL_START_REQUESTS}`, `r${N.PARTIAL_TRACKED_REQUEST} 在 D 上 · 请求 ${N.PARTIAL_TRACKED_REQUEST}–${N.PARTIAL_START_REQUESTS}`)}</text>{/if}
+          {#if done && i < 3}<line x1={x0 + finish * tickW} y1={y + 34} x2={x0 + N.PARTIAL_LONGEST_TICK * tickW} y2={y + 34} stroke="var(--line)" stroke-dasharray="4 3" />{/if}
+        </g>
+      {/each}
+      {#if phase >= 1}
+        <rect x={phone ? 25 : 180} y={phone ? 425 : 332} width="12" height="8" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 43 : 198} y={phone ? 435 : 342} class="tiny">{t('assigned work', '分配的工作')}</text>
+        <rect x={phone ? 115 : 360} y={phone ? 425 : 332} width="12" height="8" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="3 2" />
+        <text x={phone ? 133 : 378} y={phone ? 435 : 342} class="tiny">{t('no assigned work', '没有分配的工作')}</text>
+      {/if}
+      {#if phase >= 4}
+        <rect x={phone ? 225 : 540} y={phone ? 425 : 332} width="12" height="8" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 243 : 558} y={phone ? 435 : 342} class="tiny">{t('training', '训练')}</text>
+        <rect x={phone ? 20 : 45} y={phone ? 452 : 356} width={phone ? 260 : 630} height="42" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={W / 2} y={phone ? 478 : 382} text-anchor="middle" class="small strong">{t(`all ${N.PARTIAL_START_REQUESTS} complete → training opens`, `${N.PARTIAL_START_REQUESTS} 个全部完成 → 训练开始`)}</text>
+        <text x={W / 2} y={phone ? 510 : 414} text-anchor="middle" class="result">{t(`idle = ${idleTerms} = ${N.PARTIAL_IDLE_WORKER_TICKS} of ${N.PARTIAL_TOTAL_WORKER_TICKS} = ${idlePercent}%`, `空等 = ${idleTerms} = ${N.PARTIAL_TOTAL_WORKER_TICKS} 中的 ${N.PARTIAL_IDLE_WORKER_TICKS} = ${idlePercent}%`)}</text>
+      {:else}
+        <text x={W / 2} y={H - 64} text-anchor="middle" class="small">{t(`time ${currentTick} → ${N.PARTIAL_LONGEST_TICK} · training closed`, `第 ${currentTick} → ${N.PARTIAL_LONGEST_TICK} 格 · 训练未开始`)}</text>
+      {/if}
+      {/if}
+      {#if cur.foot2}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t(m.foot2, m.foot2Zh) : t(cur.foot2, cur.foot2Zh)}</text>{/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(m.foot, m.footZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh} deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 11px; fill: var(--fg); }
+  .result { font-size: 14px; font-weight: 650; fill: var(--fg); }
+  .strong { font-weight: 650; }
+</style>

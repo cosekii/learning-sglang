@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 17-partial-rollout
+---
+import PartialRollout from '../../../components/ml-sys/PartialRollout.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-17-partial-rollout');
+
+<PartialRollout client:load {...mlSysNeighbors('17-partial-rollout')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 follows `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:72-83`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. Fixed DP assignment can leave one worker with a long decode while others have no assigned work. The four workers, 128-request lists and 2/4/6/10 completion time slots are constructed here. Their 18 empty worker-time slots make $18/40=45\%$ of the four workers' total time slots. This is arithmetic on the example, not a hardware trace or utilization measurement.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步依据固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:72-83`。固定 DP 分配可能让一名 worker 还在生成长回答，其他 worker 已经没有分配到的任务。四名 worker、每人 128 个请求和 2/4/6/10 的完成时间格都是本章构造值。四名 worker 共有 40 个时间格，18 个空等 worker 时间格占 $18/40=45\%$。这是本例的算术，不是硬件轨迹或利用率测量。
+
+</details>

@@ -4,6 +4,7 @@ export const mlSysParts: Part[] = [
   { id: 'inference', title: 'Measure and serve', blurb: 'Measure a request, account for memory, then scale the service.', titleZh: '测量与服务', blurbZh: '先量请求、算显存，再扩展服务。' },
   { id: 'rl', title: 'RL systems', blurb: 'Follow data and weights through rollout and training.', titleZh: 'RL 系统', blurbZh: '跟着数据和权重走完 rollout 与训练。' },
   { id: 'practice', title: 'Engineering practice', blurb: 'Profile real waits, inspect memory and make a reviewable change.', titleZh: '工程实践', blurbZh: '测量等待、检查显存，再做可复核的修改。' },
+  { id: 'rollout', title: 'Rollout scheduling', blurb: 'Train on finished work and account for unfinished requests.', titleZh: 'Rollout 调度', blurbZh: '用已完成请求先训练，再处理未完成请求。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -23,6 +24,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'practice', slug: '14-profile-rl-systems', title: 'Profile a multi-turn training run', hook: 'Time each event inside one rollout step, find its long tail and cut it by changing one variable.', titleZh: '测量多轮训练链路', hookZh: '给一步 rollout 里的每个事件计时，找到长尾，只改一个变量砍掉它。', ready: true },
   { part: 'practice', slug: '15-memory-snapshot-debugging', title: 'Find a memory leak with snapshots', hook: 'Compare tensors, stack traces and live references at two times.', titleZh: '用快照寻找显存泄漏', hookZh: '对比两个时间点的张量、调用栈和仍在持有的引用。', ready: true },
   { part: 'practice', slug: '16-engineering-practice', title: 'From source reading to public contribution', hook: 'Turn one public engineering case into a reproducible, reviewable change.', titleZh: '从源码阅读到公开贡献', hookZh: '用一个公开案例串起复现、定位、修改、测试和评审。', ready: true },
+  { part: 'rollout', slug: '17-partial-rollout', title: 'Partial rollout and unfinished requests', hook: 'Follow request r385 after the first 128 of 512 requests finish.', titleZh: 'Partial rollout 与未完成请求', hookZh: '512 个请求先完成 128 个后，跟着 r385 看清三种处理。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

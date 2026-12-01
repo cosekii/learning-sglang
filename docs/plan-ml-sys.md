@@ -13,6 +13,7 @@
 - `inference`（第 1–5 章）：测量请求，算清显存，跟踪 cache 状态，再扩展到多卡服务。
 - `rl`（第 6–12 章）：跟随权重走过 rollout、训练、更新和低精度路径，最后检查两个引擎是否算出同一个结果。
 - `practice`（第 13–16 章）：把链路扩展到多轮智能体，再用 profiling、显存快照和公开工程记录完成一次可复核的修改。
+- `rollout`（第 17 章）：训练不必等全部请求完成；比较未完成请求的三种处理及其 policy 来源。
 
 ## 章节表
 
@@ -34,6 +35,7 @@
 | 14 | `practice` | `profile-rl-systems` | 测量多轮训练链路 | 把排队、生成、工具调用、训练和通信画到同一条时间线，再抓取定点 trace。 | 一次优化省掉了哪段等待，对照实验是否只改了一个变量？ | 第 1、13 章 | `Awesome/rlhf/verl/multi-turn/tool_examples/profile.md`；`Awesome/sglang/interactive-profiling/Interactive_Profiling_cn.md`；`IE §4.5` | 请求结束后 allocated 已回落，reserved 为什么还一直涨？ |
 | 15 | `practice` | `memory-snapshot-debugging` | 用快照寻找显存泄漏 | 对比两个时间点的张量、调用栈和仍在持有的引用。 | 显存增长来自正常缓存、临时峰值，还是没有释放的张量？ | 第 2、14 章 | `Awesome/torch/mem-snapshot/readme.md` | 找到原因以后，怎样把修改交给别人复现和评审？ |
 | 16 | `practice` | `engineering-practice` | 从源码阅读到公开贡献 | 用一个公开工程案例串起复现、源码定位、最小修改、测试、评审和记录。 | 怎样把一个系统问题变成别人能检查的贡献，并建立自己的知识地图？ | 第 1、6、14、15 章 | `Awesome/rlhf/OpenRLHF/develop-log.md`；`Awesome/sglang/latency-accelerate-for-weight-updates/readme.md`；`Awesome/engineer/uv/readme.md`；`Awesome/README.md` | 回到全书地图，用数据、权重、等待和显存四条线复查同一个系统。 |
+| 17 | `rollout` | `partial-rollout` | Partial rollout 与未完成请求 | 512 个请求先完成 128 个后，跟着 r385 看清三种处理。 | 提前训练后，未完成请求怎样继续、续算或重启，各自保留哪些计算和 policy 版本？ | 第 6、12、14 章 | `Awesome/rlhf/partial-rollout/readme.md:72-103` | 本章闭环：比较保留 token、重复写入和 policy 来源，不留下一章问题。 |
 
 ## 来源限制
 
@@ -44,4 +46,4 @@
 
 ## 制作顺序
 
-按 01 → 16 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 17 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
