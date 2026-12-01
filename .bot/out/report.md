@@ -1,3 +1,15 @@
+## 2026-12-01 00:04 PST · lane k1 · Omni-25 Chapter 4 Step 5 StreamQueue 三种结束
+
+- **范围**：direction 指定的 Omni-08、Omni-11 Steps 2／3／6 与 Omni-77 均已在 origin 有修复，本轮只核对，不重写待审批次。实际新工作取同书下一未修 P1 **Omni-25**；本提交只完成其中的 StreamQueue 部分。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **Step 5**：三个独立面板依次上演 `put_done()`→`get()=None`、`put_error()`→抛出同一异常、`close()`→移除队列并唤醒读者，最后让迟到 chunk 1 找不到队列而被丢弃。舞台定义 ordered queue、signal、虚线和四种色块；双语 deep、MDX、transcript 与 pinned `stream_queue.py@6d8ed2dc` 对齐。收尾指向第 5 章实际的存储覆盖问题。
+- **独立 reviewer**：首轮 NO-GO，指出清理色使用不存在的 `var(--text)`，以及收尾承诺尚不存在的状态序列化步。清理色改为 `var(--fg)`，探针新增实际 stroke 断言；收尾改指 Chapter 5 Step 1 的安全覆盖与 Step 2 的 DataRef。终审 **scoped GO**，无剩余 must-fix。这不是协调 verdict。
+- **机制与呈现矩阵**：`.bot/out/omni25-step5-matrix/report.json` 为 **14 入口、21 舞台状态＋8 deep 状态、`failures=[]`**，覆盖英中桌面、中文 390 px、direct／前步入口和全部五相；done／error／close 与迟到 chunk 的时点均逐相断言。最低 **11.760 CSS px**，文字重叠、SVG 出界、页面与 deep 横溢均为 0；drawer 圈定、Escape 和焦点返回通过。可复跑：`BASE=http://localhost:4355/learning-sglang OUT=.bot/out/omni25-step5-matrix node .bot/out/omni25-readiness-audit.mjs`。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **76 页**通过；Chapter 4 transcript **5 步、0 flags、1,182 词**，SHA-256 `c683c4c28fc5f8260cbea576fbece365c2ab9efa78537129c61a313e3d0451c7`；Step 5 readability **0 机械问题**；deep-check、zh-check、英中 360／390／430 px mobile 与中文字号门均通过；`git diff --check` 通过。未跑全站回归。
+- **作者复评，非协调 verdict**：Step 5 的 R1 为「正常结束就告诉读者没有了，失败就抛出错误，清理后迟到的数据不要了。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。Omni-25 是否关闭须等状态序列化部分及协调固定复审。
+- **证据边界与剩余**：代表图 `.bot/out/omni25-step5-matrix/s5-en-desktop-direct-p4.png` 与 `s5-zh-390-direct-p4.png` 已生成；当前模型不能读 PNG，未声称看过图或视觉通过。下一提交补 Omni-25 的 `state→payload→state`。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。
+
+---
+
 ## 2026-11-30 23:20 PST · lane d · Voxt-25 第 7 章 Step 3 中文手机循环标签与出处重叠
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1caced07`，工作树干净。direction 的 P0／P1（Voxt-04／06／07／08／13 Ch.19–20／Voxt-15）与 Voxt-23 都已有修复在队、待固定复审，按「等复审的批次不动」不返工；本轮只做唯一未修开放项 **Voxt-25**（P2）。只改 `DeliverTextSafely.svelte` 的手机 LoopProgress 位置，另加可复跑探针与本节报告；未改舞台文字、caption、双语 deep、transcript、其他章、其他书或第 1 本受保护英文。

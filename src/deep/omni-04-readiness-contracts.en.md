@@ -263,4 +263,74 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-The chapter has established when a request can be constructed and when its next step can run. The next chapter follows this data through DataRef: where it lives, how another process or device reads it, and when it is released.
+The next step follows the same kind of stream past its last data chunk. A reader needs a different outcome for normal completion, failure and cleanup.
+
+## Step 5 · Done, error and close end a stream differently
+
+> **In one sentence:** `StreamQueue` returns no more chunks after done, raises the stored failure after error, and closes by waking the reader and dropping late chunks.
+
+### What the picture shows
+
+- The three panels are independent alternatives for request A, not three moments in one request's life. Each has already delivered chunk 0 and is waiting for the next item. A **StreamSignal** is a queue event rather than another data chunk.
+- The normal-end panel changes first. `put_done(A)` enqueues `StreamSignal(is_done=true)`, and `get(A)` returns `None`, meaning no more chunks.
+- The failure panel changes second. `put_error(A,E)` enqueues `StreamSignal(error=E)`, and `get(A)` raises the same exception E instead of returning it as data.
+- The cleanup panel changes last. `close(A)` removes `queues[A]`, records A in `closed`, and wakes a blocked reader with a done signal. Its `get(A)` therefore returns `None`. A later attempt to add chunk 1 finds no queue and is dropped.
+- Blue marks normal completion, orange marks failure, and dark marks cleanup. Gray dashes mean that the terminal event has not happened in that panel.
+
+### Formula
+
+Let $G_k$ be the result of `get(A)` after terminal event $k$, and let $P_c$ be the result of `put(A,c)` after close:
+
+$$
+\begin{aligned}
+G_{done}&=\mathrm{None}\\
+G_{error}&=\operatorname{raise}(E)\\
+G_{close}&=\mathrm{None}
+\end{aligned}
+$$
+
+$$P_c=\mathrm{drop}(c)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $A$ | Request id in each independent panel | Ch. 3 |
+| $E$ | Stored exception | `put_error(A,E)` |
+| $G_k$ | Reader outcome after event $k$ | `StreamQueue.get()` |
+| $c$ | Late data chunk | Chunk 1 on the stage |
+| $P_c$ | Late `put()` outcome | `StreamQueue.put()` after close |
+
+### The numbers on the stage
+
+| Phase | Case | Event | Outcome |
+|---:|---|---|---|
+| 1 | All | Chunk 0 read | Wait |
+| 2 | Done | `put_done(A)` | `get(A) → None` |
+| 3 | Error | `put_error(A,E)` | `get(A)` raises E |
+| 4 | Close | `close(A)` | Queue removed; `get(A) → None` |
+| 5 | Close | Late chunk 1 | Dropped: no queue |
+
+The chunk ids continue the numbering from Step 2. They label events, not timings or queue sizes.
+
+### How the source implements the endings
+
+`put_done()` and `put_error()` enqueue different `StreamSignal` values. `get()` raises a signal's exception when present; otherwise a signal ends the read with `None`.
+
+`close()` pops the queue before recording the request id in `closed`. If a queue existed, it adds a done signal to that removed queue so an already blocked reader can wake. A later `get()` also recognizes the id in `closed` and returns `None`. By contrast, calling `get()` for an unknown id that was never opened or closed raises `RuntimeError`; that case is not drawn.
+
+`put()` returns without enqueueing when the queue is absent. Reopening the same request id discards its closed marker and creates a fresh queue; that reuse path is also not drawn.
+
+### Scope and sources
+
+This step covers the queue's local terminal semantics. It does not claim that done, error and close are interchangeable scheduler messages, and it does not expand backpressure, relay transport, abort delivery or the bounded `closed` set. Backpressure belongs to Chapter 6.
+
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
+
+- [`StreamSignal` stores done or an exception: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:22-28</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L22-L28).
+- [`put_done()`, `put_error()` and late `put()` behavior: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:61-87</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L61-L87).
+- [`get()` returns `None` or raises the stored exception: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:89-114</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L89-L114).
+- [`close()` removes the queue, records closure and wakes a blocked reader: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:134-148</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L134-L148).
+- [The cleanup test drops a chunk after close: <code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>stage_<wbr>streaming.py:772-786</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/pipeline/test_stage_streaming.py#L772-L786).
+
+### Next
+
+The next chapter follows stored results into their lifetime. Chapter 5 Step 1 asks when a stored result may be replaced safely; Step 2 then introduces DataRef.

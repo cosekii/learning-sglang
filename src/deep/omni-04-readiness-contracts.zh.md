@@ -263,4 +263,74 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 ### 接下来
 
-现在已经知道请求何时能构建、下一步何时能算。下一章沿着这些数据看 DataRef：数据实际放在哪里，另一个进程或设备怎样读取，又何时释放。
+下一步沿着同一种流看过最后一个数据 chunk。读者需要分清正常结束、失败和清理三种结果。
+
+## 第 5 步 · done、error 和 close 用不同方式结束流
+
+> **一句话：** `StreamQueue` 在 done 后不再返回 chunk，在 error 后抛出保存的失败，close 则唤醒读者并丢弃迟到的 chunk。
+
+### 图上是什么
+
+- 三幅面板是请求 A 的三种独立情况，不是同一个请求先后经历的三件事。它们都已交出 chunk 0，正在等待下一段。**StreamSignal** 是队列里的事件，不是另一段数据。
+- 正常结束的面板先变化。`put_done(A)` 放入 `StreamSignal(is_done=true)`，`get(A)` 返回 `None`，表示没有更多 chunk。
+- 失败面板随后变化。`put_error(A,E)` 放入 `StreamSignal(error=E)`，`get(A)` 抛出同一个异常 E，而不是把它当作数据返回。
+- 清理面板最后变化。`close(A)` 移除 `queues[A]`，把 A 记进 `closed`，并用 done 信号唤醒正在等待的读者，所以 `get(A)` 返回 `None`。随后试图加入 chunk 1 时已经找不到队列，这段被丢弃。
+- 蓝色表示正常结束，橙色表示失败，深色表示清理。灰虚线表示这个面板的终止事件还没有发生。
+
+### 公式
+
+设 $G_k$ 是终止事件 $k$ 后 `get(A)` 的结果，$P_c$ 是 close 后 `put(A,c)` 的结果：
+
+$$
+\begin{aligned}
+G_{done}&=\mathrm{None}\\
+G_{error}&=\operatorname{raise}(E)\\
+G_{close}&=\mathrm{None}
+\end{aligned}
+$$
+
+$$P_c=\mathrm{drop}(c)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $A$ | 三幅面板各自使用的请求 id | 第 3 章的请求 A |
+| $E$ | error 信号保存的异常 | 本构造例的 `put_error(A,E)` |
+| $G_k$ | 事件 $k$ 后的读者结果 | `StreamQueue.get()` |
+| $c$ | 迟到的数据 chunk | 图上的 chunk 1；chunk 0 已读完 |
+| $P_c$ | `put()` 怎样处理这段迟到数据 | 队列移除后的 `StreamQueue.put()` |
+
+### 代入图上的数
+
+| 相位 | 变化的面板 | 输入事件 | 读者或写入结果 |
+|---:|---|---|---|
+| 1 | 三个面板 | chunk 0 已读完 | 等待下一段 |
+| 2 | 正常结束 | `put_done(A)` | `get(A) → None` |
+| 3 | 失败 | `put_error(A,E)` | `get(A)` 抛出 E |
+| 4 | 清理 | `close(A)` | 队列移除；读者返回 `None` |
+| 5 | 清理 | 迟到 chunk 1 | 找不到队列，被丢弃 |
+
+chunk 编号沿用第 2 步，只用来标识事件，不表示时间或队列长度。
+
+### 源码怎样实现三种结束
+
+`put_done()` 和 `put_error()` 放入不同的 `StreamSignal`。`get()` 遇到带异常的信号就抛出它；其他信号让读取以 `None` 结束。
+
+`close()` 先移除队列，再把请求 id 记入 `closed`。如果队列原来存在，它还会向这个已移除的队列放入 done 信号，让已经阻塞的读者醒来。之后调用 `get()` 也会在 `closed` 里认出这个 id 并返回 `None`。若 id 从未 open 或 close，`get()` 则抛出 `RuntimeError`；这种情况没有画出。
+
+队列不存在时，`put()` 直接返回，不再入队。重新 open 同一个请求 id 会清除 closed 标记并创建新队列；这条复用路径也没有画出。
+
+### 边界与出处
+
+本步只讲队列本地的终止语义，不把 done、error 和 close 说成可以互换的 scheduler 消息，也不展开背压、relay 传输、abort 投递或 `closed` 集合的容量上限。背压属于第 6 章。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
+
+- [`StreamSignal` 保存 done 或异常：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:22-28</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L22-L28)。
+- [`put_done()`、`put_error()` 和迟到 `put()` 的行为：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:61-87</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L61-L87)。
+- [`get()` 返回 `None` 或抛出保存的异常：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:89-114</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L89-L114)。
+- [`close()` 移除队列、记录关闭并唤醒等待的读者：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>stream_<wbr>queue.py:134-148</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/pipeline/stage/stream_queue.py#L134-L148)。
+- [清理测试验证 close 后丢弃 chunk：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>stage_<wbr>streaming.py:772-786</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/pipeline/test_stage_streaming.py#L772-L786)。
+
+### 接下来
+
+下一章接着看存下结果的生命周期。第 5 章第 1 步先问何时可以安全覆盖一份结果，第 2 步再介绍 DataRef。

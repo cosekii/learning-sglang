@@ -31,6 +31,9 @@
   }, {
     caption: "Feedback is this step's input for the next step. In this example, the next step needs both feedback and its next text.",
     captionZh: 'feedback 是本步留给下一步的输入。本例中，两份都到，下一步才算就绪。',
+  }, {
+    caption: 'Done ends a stream with no more chunks; error raises the failure. Close wakes the reader and drops late chunks.',
+    captionZh: 'done 表示没有更多 chunk，error 抛出失败。close 唤醒读者，并丢弃迟到的 chunk。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -38,7 +41,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [3, 3, 3, 3];
+  const PHASE_COUNTS = [3, 3, 3, 3, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -65,13 +68,30 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 400 : step === 2 ? 500 : 400) : (step === 3 ? 450 : step === 2 ? 390 : 340));
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? [400, 400, 500, 400, 690][step] : [340, 340, 390, 450, 480][step]);
+  const terminalPanels = $derived([
+    { key: 'done', title: t('NORMAL END', '正常结束'), method: 'put_done(A)', signal: 'StreamSignal(is_done=true)', result: 'get(A) → None', at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
+    { key: 'error', title: t('FAILURE', '失败'), method: 'put_error(A, E)', signal: 'StreamSignal(error=E)', result: 'get(A) raises E', at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
+    { key: 'close', title: t('CLEANUP', '清理'), method: 'close(A)', signal: 'queues[A] removed', result: 'get(A) → None', at: 3, color: 'var(--fg)', soft: 'var(--panel)' },
+  ].map((panel, index) => ({
+    ...panel,
+    x: phone ? 15 : 20 + index * 235,
+    y: phone ? 100 + index * 170 : 110,
+  })));
+  const terminalNow = $derived([
+    t('three separate cases wait after chunk 0', '三个独立情况都已读完 chunk 0，正在等下一段'),
+    t('done adds a signal; get returns None', 'done 放入信号；get 返回 None'),
+    t('error adds a signal; get raises that error', 'error 放入信号；get 抛出同一个错误'),
+    t('close removes the queue and wakes the reader', 'close 移除队列，并唤醒等待的读者'),
+    t('a late chunk finds no queue and is dropped', '迟到的 chunk 找不到队列，被丢弃'),
+  ][phase]);
 
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('A chunk is one small piece of a result. Talker_ar accepts early thinker chunks and stores them in arrival order before the whole result arrives. The example shows one, two, then three stored chunks. Storage does not imply computation has started.', 'chunk 是一小段结果。整份结果还没到，talker_ar 也允许接收 thinker 的 chunk，并按到达顺序存下。本例依次存下 1、2、3 段；存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('A chunk is one small piece of a result. Talker_ar accepts early thinker chunks and stores them in arrival order before the whole result arrives. The example shows one, two, then three stored chunks. Storage does not imply computation has started.', 'chunk 是一小段结果。整份结果还没到，talker_ar 也允许接收 thinker 的 chunk，并按到达顺序存下。本例依次存下 1、2、3 段；存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。') : t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。')}>
       {#if step === 0}
       {@const arrived = READINESS_ONE_SHOT_ARRIVED_COUNTS[Math.min(phase, READINESS_ONE_SHOT_ARRIVED_COUNTS.length - 1)]}
       {@const canDispatch = arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
@@ -231,7 +251,7 @@
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('Build readiness only; admission and GPU work come later.', '只讲能否构建；准入和 GPU 计算还在后面。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: why does one decode step wait for the previous step?', '下一步：为什么下一步 decode 要等上一步？')}</text>
-      {:else}
+      {:else if step === 3}
       {@const snapshot = READINESS_FEEDBACK_SNAPSHOTS[Math.min(phase, READINESS_FEEDBACK_SNAPSHOTS.length - 1)]}
       {@const nextReady = snapshot.feedback && snapshot.text}
       {@const panel = phone ? { x: 10, y: 116, w: 280, h: 140 } : { x: 255, y: 100, w: 210, h: 235 }}
@@ -275,7 +295,40 @@
         <text x="20" y="312" class="tag strong">feedback ✓ · text ✓ → {t('decodes', '本轮运行')}</text>
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After text ends, a fixed pad input can replace it; not drawn.', '文字流结束后，固定的 pad 输入可代替文字；本图不展开。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next chapter: where this data lives, when released.', '下一章：这些数据在哪里，何时释放？') : t('Next chapter: where does this data live, and when is it released?', '下一章：这些数据在哪里，何时释放？')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: how does a stream tell its reader it has ended?', '下一步：流怎样告诉读者已经结束？')}</text>
+      {:else}
+      <text x="20" y="20" class="tag strong">{phone ? t('StreamQueue · 3 separate cases', 'StreamQueue · 三个独立情况') : t('StreamQueue · three independent outcomes', 'StreamQueue · 三个独立的结束结果')}</text>
+      <text x="20" y="44" class="tag">{phone ? t('A’s ordered queue · signal = end · dashed = not yet', 'A 的有序队列 · signal = 结束 · 虚线 = 未到') : t('StreamQueue = one request’s ordered queue · signal = end event · dashed = not yet', 'StreamQueue = 一个请求的有序队列 · signal = 结束事件 · 虚线 = 尚未发生')}</text>
+      <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x="36" y="68" class="tag">done</text>
+      <rect x={phone ? 80 : 120} y="58" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 96 : 136} y="68" class="tag">error</text>
+      <rect data-terminal-swatch="close" x={phone ? 150 : 230} y="58" width="10" height="10" rx="2" fill="var(--panel)" stroke="var(--fg)" />
+      <text x={phone ? 166 : 246} y="68" class="tag">close</text>
+      <rect x={phone ? 220 : 340} y="58" width="10" height="10" rx="2" fill="white" stroke="var(--faint)" stroke-dasharray="3 2" />
+      <text x={phone ? 236 : 356} y="68" class="tag">{t('not yet', '尚未')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      {#each terminalPanels as panel}
+        {@const happened = phase >= panel.at}
+        <rect data-terminal-panel={panel.key} x={panel.x} y={panel.y} width={phone ? 270 : 210} height={phone ? 150 : 220} rx="10" fill="var(--bg)" stroke={happened ? panel.color : 'var(--line)'} stroke-width={happened ? 2 : 1} style="transition: stroke 300ms" />
+        <text x={panel.x + 12} y={panel.y + 23} class="rowlabel">{panel.title}</text>
+        <text x={panel.x + 12} y={panel.y + 43} class="mono strong">{panel.method}</text>
+        <text x={panel.x + 12} y={panel.y + 62} class="tag">chunk {READINESS_STREAM_CHUNK_IDS[0]} · {t('already read', '已读完')}</text>
+        <rect data-terminal-signal={panel.key} x={panel.x + 10} y={panel.y + 72} width={phone ? 250 : 190} height="50" rx="6" fill={happened ? panel.soft : 'white'} stroke={happened ? panel.color : 'var(--faint)'} stroke-dasharray={happened ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        {#if happened}
+          <text x={panel.x + 18} y={panel.y + 91} class="tag strong">{panel.signal}</text>
+          <text data-terminal-result={panel.key} x={panel.x + 18} y={panel.y + 111} class="tag strong">{panel.result}</text>
+        {:else}
+          <text x={panel.x + (phone ? 135 : 105)} y={panel.y + 102} text-anchor="middle" class="tag">{t('waiting for next item', '等待下一段')}</text>
+        {/if}
+        {#if panel.key === 'close' && happened}
+          <text data-terminal-late x={panel.x + 12} y={panel.y + (phone ? 140 : 202)} class="tag strong">closed={'{A}'} · {phase >= 4 ? t(`late chunk ${READINESS_STREAM_CHUNK_IDS[1]} dropped`, `迟到 chunk ${READINESS_STREAM_CHUNK_IDS[1]} 被丢弃`) : t('reader awake', '读者已唤醒')}</text>
+        {/if}
+      {/each}
+      <text x={W / 2} y={phone ? 620 : 390} text-anchor="middle" class="tag strong">now: {terminalNow}</text>
+      <text x={W / 2} y={phone ? 646 : 420} text-anchor="middle" class="tag">{phone ? t('None = no more chunks', 'None = 没有更多 chunk') : t('None = no more chunks · E = the stored exception', 'None = 没有更多 chunk · E = 保存的错误')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After close, put() returns without adding the chunk.', 'close 后，put() 直接返回，不再加入 chunk。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next chapter: when can a stored result be replaced?', '下一章：存下的结果何时可以被覆盖？')}</text>
       {/if}
     </svg>
   </div>
