@@ -53,13 +53,22 @@ MTD reads the system track in pieces. Step 3 shows how big one piece is and what
 
 ### Formula
 
-$$ \text{request}_i \le 2\ \text{min}, \qquad \text{start}_{i+1} = \text{cut}_i - 1\ \text{s} \quad (\text{hard cut}) $$
+$$
+\begin{aligned}
+\text{request}_i &\le 2\ \text{min},\\
+\text{start}_{i+1} &= \text{cut}_i - 1\ \text{s}\quad(\text{hard cut})
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | 2 min | the most one MTD request covers | 120 s | `finalize.go:175-178` (`diarizeChunkMax`) |
 | 1 s | how far before a hard cut the next chunk restarts | 1 s | `chunks.go:26-38` (`HardOverlap`) |
 | 20 min | the native decoder's own split | 20 min | `finalize.go:175-177` (comment) |
+
+</div>
 
 ### The numbers on the stage
 
@@ -89,12 +98,21 @@ The model numbers the voices it hears from S01 every request. Step 4 shows how t
 
 ### Formula
 
-$$ \text{carry} = \text{the last labeled lines, trimmed to} \le 300\ \text{runes} $$
+$$
+\begin{aligned}
+\text{carry} =\ &\text{the last labeled lines,}\\
+&\text{trimmed to} \le 300\ \text{runes}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | carry | the labeled lines riding in the next request's prompt | ≤ 300 runes | `finalize.go:215-222`, `270-272` |
 | 300 runes | about a screen of the most recent lines | 300 | `finalize.go:270-272` |
+
+</div>
 
 ### The carry, in code
 
@@ -117,7 +135,14 @@ The carry asks nicely; Step 5 shows the safety net for when the model renumbers 
 
 ### Formula
 
-$$ \text{anchor}(c) = s \quad \text{if a repeated line labeled}\ c\ \text{matches an earlier line of}\ s,\quad \text{words} \ge 2 $$
+$$
+\begin{aligned}
+\text{anchor}(c) &= s \quad \text{if a repeated line labeled}\ c\\
+&\text{matches an earlier line of}\ s,\quad \text{words} \ge 2
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
@@ -125,6 +150,8 @@ $$ \text{anchor}(c) = s \quad \text{if a repeated line labeled}\ c\ \text{matche
 | $s$ | a speaker the earlier chunks stored | s1, s2 | the earlier chunks |
 | repeated line | a line ending at or before the covered point | ≤ 2:00 here | `finalize.go:321-332` |
 | 2 | the fewest words that anchor anything | 2 words | `finalize.go:333-336` |
+
+</div>
 
 ### The numbers on the stage
 
@@ -155,13 +182,22 @@ Steps 1–5 are the mechanism. Step 6 asks what the public sample proves about h
 
 ### Formula
 
-$$ \text{labels correct} = \frac{11}{11} \quad (2/3/4\ \text{speakers, synthetic, old scoring rule}) $$
+$$
+\begin{aligned}
+\text{labels correct} &= \frac{11}{11}\\
+&(2/3/4\ \text{speakers, synthetic, old scoring rule})
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | 11 | the segments across the 2-, 3- and 4-speaker clips | 2 + 4 + 5 | `MTDEvaluation.zh-CN.md`, multi-speaker table |
 | 1.5 s | the quiet spliced between voices | 1.5 s | `MTDEvaluation.zh-CN.md` |
 | 3 | the timing rounds, all identical | 3 | `MTDEvaluation.zh-CN.md` |
+
+</div>
 
 ### The numbers on the stage
 

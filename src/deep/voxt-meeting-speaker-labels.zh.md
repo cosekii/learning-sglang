@@ -53,13 +53,22 @@ MTD 分块读系统音轨。第 3 步看一块多大、一个请求交回什么�
 
 ### 公式
 
-$$ \text{request}_i \le 2\ \text{min}, \qquad \text{start}_{i+1} = \text{cut}_i - 1\ \text{s} \quad (\text{硬切}) $$
+$$
+\begin{aligned}
+\text{request}_i &\le 2\ \text{min},\\
+\text{start}_{i+1} &= \text{cut}_i - 1\ \text{s}\quad(\text{硬切})
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
 | 2 分钟 | 一个 MTD 请求最多覆盖的音轨 | 120 秒 | `finalize.go:175-178`（`diarizeChunkMax`） |
 | 1 秒 | 硬切后下一块提前多少重来 | 1 秒 | `chunks.go:26-38`（`HardOverlap`） |
 | 20 分钟 | 模型自己的切分 | 20 分钟 | `finalize.go:175-177`（注释） |
+
+</div>
 
 ### 代入图上的数
 
@@ -89,12 +98,21 @@ $$ \text{request}_i \le 2\ \text{min}, \qquad \text{start}_{i+1} = \text{cut}_i 
 
 ### 公式
 
-$$ \text{携带} = \text{最后几行标签，裁到} \le 300\ \text{个字符} $$
+$$
+\begin{aligned}
+\text{携带} =\ &\text{最后几行标签，}\\
+&\text{裁到} \le 300\ \text{个字符}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
 | 携带 | 装进下一个请求提示词里的标签行 | ≤ 300 个字符 | `finalize.go:215-222`、`270-272` |
 | 300 个字符 | 大约一屏最近的行 | 300 | `finalize.go:270-272` |
+
+</div>
 
 ### 代码里的携带
 
@@ -117,7 +135,14 @@ $$ \text{携带} = \text{最后几行标签，裁到} \le 300\ \text{个字符} 
 
 ### 公式
 
-$$ \text{anchor}(c) = s \quad \text{若标成}\ c\ \text{的重复行与}\ s\ \text{的某行词相同，且词数} \ge 2 $$
+$$
+\begin{aligned}
+\text{anchor}(c) &= s \quad \text{若标成}\ c\ \text{的重复行}\\
+&\text{与}\ s\ \text{的某行词相同，且词数} \ge 2
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -125,6 +150,8 @@ $$ \text{anchor}(c) = s \quad \text{若标成}\ c\ \text{的重复行与}\ s\ \t
 | $s$ | 之前各块存下的说话人 | s1、s2 | 之前的块 |
 | 重复行 | 结束不超过已覆盖点的行 | 这里 ≤ 2:00 | `finalize.go:321-332` |
 | 2 | 能当锚点的最少词数 | 2 个词 | `finalize.go:333-336` |
+
+</div>
 
 ### 代入图上的数
 
@@ -155,13 +182,22 @@ $$ \text{anchor}(c) = s \quad \text{若标成}\ c\ \text{的重复行与}\ s\ \t
 
 ### 公式
 
-$$ \text{标签正确率} = \frac{11}{11} \quad (2/3/4\ \text{人，合成，旧评分口径}) $$
+$$
+\begin{aligned}
+\text{标签正确率} &= \frac{11}{11}\\
+&(2/3/4\ \text{人，合成，旧评分口径})
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
 | 11 | 2、3、4 人剪辑的总段数 | 2 + 4 + 5 | `MTDEvaluation.zh-CN.md` 多人表 |
 | 1.5 秒 | 嗓音之间拼接的静音 | 1.5 秒 | `MTDEvaluation.zh-CN.md` |
 | 3 | 计时轮数，完全一致 | 3 | `MTDEvaluation.zh-CN.md` |
+
+</div>
 
 ### 代入图上的数
 
