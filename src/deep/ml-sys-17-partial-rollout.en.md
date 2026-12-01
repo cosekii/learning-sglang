@@ -133,3 +133,36 @@ If r385 enters training while v1 is still the latest policy, this answer has $0/
 The next step pauses after the same three v0 tokens and resumes from saved generation state with v1.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:93-99`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 5 · Resume saved state with v1
+
+**One sentence.** Resuming keeps three v0 tokens and their generation state, then writes five tokens with v1, producing a mixed-policy answer.
+
+### On the stage
+
+- The generation-state card saves the three v0 tokens and resume position 4. This is the article's abstract option, not a specified engine format.
+- After v1 is ready, the same request resumes at token 4. Its identity and old prefix stay in place.
+- Five suffix cells fill with v1. The completed answer contains three v0 cells and five v1 cells.
+- The account keeps three old tokens and writes five after the split.
+
+### Formula and symbols
+
+$$T=P_{v0}+S_{v1}=3+5=8$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P_{v0}$ | Prefix written by v0 | Step 3: 3 tokens |
+| $S_{v1}$ | Suffix written by v1 | Filled here: 5 tokens |
+| $T$ | Completed mixed-policy answer | Sum in this step |
+
+### The numbers on the stage
+
+The final v1 count is $5/8$, compared with $0/8$ in Step 4. Both choices write five post-split tokens, but their writers differ. If r385 enters training while v1 is still latest, this mixed answer fails strict on-policy because three cells came from v0.
+
+Cross-version state reuse needs implementation support. The article gives no cache serialization, KV-reuse rule or engine API, so this picture does not claim that every system can resume this way.
+
+### Next
+
+The next step discards the old prefix instead and restarts r385 from token 1 with v1.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:95,99-101`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

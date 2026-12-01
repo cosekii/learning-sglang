@@ -21,6 +21,8 @@ Step 3 maps the alternatives at lines 93-103 for request r385 and its constructe
 
 Step 4 follows lines 93-99. Finishing with v0 requires generation and training not to interfere, and r385's generator must keep its original policy. The stage writes two suffix tokens while training is active, announces v1, then writes the remaining three with v0. Overlap alone is not presented as sufficient.
 
+Step 5 follows lines 95 and 99-101. Resuming with v1 keeps abstract generation state only when the implementation supports that state across policy versions. The article supplies no serialization, KV-reuse rule or engine API, so the chapter makes no framework-default claim.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 follows lines 93-99. Finishing with v0 requires generation and training n
 第 3 步依据原文第 93-103 行列出 r385 的三种处理。r385 和它的 8-token 回答是构造例，3 个旧 token 加 5 个待写 token 用来数清 policy 版本。三张卡是三种选择，不是连续三轮。
 
 第 4 步依据原文第 93-99 行。用 v0 完成要求生成和训练互不干扰，并且 r385 的生成器继续使用启动时的 policy。舞台先在训练进行中写 2 个后缀 token，再显示 v1 就绪，最后用 v0 写另外 3 个。只有并行条件并不足够。
+
+第 5 步依据原文第 95、99-101 行。用 v1 续算保留抽象的生成状态，但实现必须支持跨版本使用这份状态。原文没有给出序列化格式、KV 复用规则或 engine API，本章不声称任何框架默认支持。
 
 </details>

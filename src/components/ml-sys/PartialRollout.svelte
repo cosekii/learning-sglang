@@ -38,6 +38,12 @@
     caption: `While training runs, r${N.PARTIAL_TRACKED_REQUEST}’s generator keeps v0 and writes ${N.PARTIAL_REMAINING_TOKENS} more tokens. All ${N.PARTIAL_ANSWER_TOKENS} tokens keep the old policy.`,
     captionZh: `训练时，r${N.PARTIAL_TRACKED_REQUEST} 的生成器继续用 v0 写 ${N.PARTIAL_REMAINING_TOKENS} 个 token。最终 ${N.PARTIAL_ANSWER_TOKENS} 个都来自旧 policy。`,
     foot: 'The article requires old-policy generation to overlap training; it is not a framework guarantee.', footZh: '原文要求旧 policy 的生成与训练并行；这不是框架保证。',
+  }, {
+    title: 'Pending options · 2 of 3: resume with v1', titleZh: '未完成请求 · 2/3：用 v1 续算',
+    subtitle: 'generation state = saved partial work and where to continue', subtitleZh: '生成状态 = 保存的已有工作和续算位置',
+    caption: `Resuming keeps ${N.PARTIAL_PREFIX_TOKENS} v0 tokens and their generation state. Policy v1 writes the remaining ${N.PARTIAL_REMAINING_TOKENS}.`,
+    captionZh: `续算保留 ${N.PARTIAL_PREFIX_TOKENS} 个 v0 token 和生成状态。剩下 ${N.PARTIAL_REMAINING_TOKENS} 个由 v1 生成。`,
+    foot: 'Article option; cross-version state reuse needs implementation support.', footZh: '原文选项；跨版本复用生成状态需要实现支持。',
   }];
   const mobile: StageText[] = [{
     title: 'Fixed lists, different finish times', titleZh: '固定清单，完成时刻不同', subtitle: 'DP worker = fixed-list generator', subtitleZh: 'DP worker = 固定清单的生成器',
@@ -51,6 +57,9 @@
   }, {
     title: '1 of 3 · finish with v0', titleZh: '1/3 · 用 v0 完成', subtitle: 'keep the v0 writer during training', subtitleZh: '训练时继续用 v0 写出',
     foot: 'Overlap plus the old writer is a condition, not a guarantee.', footZh: '并行并保留旧写出者是条件，不是保证。',
+  }, {
+    title: '2 of 3 · resume with v1', titleZh: '2/3 · 用 v1 续算', subtitle: 'generation state = saved work + resume point', subtitleZh: '生成状态 = 已有工作 + 续算位置',
+    foot: 'State reuse needs implementation support.', footZh: '复用生成状态需要实现支持。',
   }];
   type Policy = 'v0' | 'v1';
   type Tone = Policy | 'empty' | 'discard';
@@ -87,7 +96,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4, 4, 8];
+  const PHASE_COUNTS = [5, 4, 4, 8, 9];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -111,7 +120,7 @@
   const cur = $derived(steps[step]);
   const m = $derived(mobile[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [580, 650, 750, 610][step] : [470, 650, 470, 470][step]);
+  const H = $derived(phone ? [580, 650, 750, 610, 650][step] : [470, 650, 470, 470, 500][step]);
 </script>
 
 {#snippet tokenStrip(x: number, y: number, w: number, items: Cell[])}
@@ -259,6 +268,21 @@
         {#if phase >= 7}
           {@render accountRows(phone ? 390 : 320, phone ? 92 : 48, options[0], false)}
           <text x={W / 2} y={phone ? 550 : 430} text-anchor="middle" class="small">{phone ? t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · nothing discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃`) : t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · no old token was discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃旧 token`)}</text>
+        {/if}
+      {:else if step === 4}
+        {@const a = topPos(0)}
+        {@const b = topPos(1)}
+        <rect x={a.x} y={a.y} width={a.w} height={a.h} rx="11" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? '0' : '5 4'} />
+        <text x={a.x + a.w / 2} y={a.y + 28} text-anchor="middle" class="small strong">GENERATION STATE</text>
+        <text x={a.x + a.w / 2} y={a.y + 55} text-anchor="middle" class="tiny">{t(phase >= 1 ? `${N.PARTIAL_PREFIX_TOKENS} v0 tokens · resume at ${N.PARTIAL_PREFIX_TOKENS + 1}` : 'save partial work here', phase >= 1 ? `${N.PARTIAL_PREFIX_TOKENS} 个 v0 token · 从第 ${N.PARTIAL_PREFIX_TOKENS + 1} 个续算` : '把已有工作保存在这里')}</text>
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={b.x + b.w / 2} y={b.y + 28} text-anchor="middle" class="small strong">RESUME WITH v1</text>
+        <text x={b.x + b.w / 2} y={b.y + 55} text-anchor="middle" class="tiny">{t(phase >= 2 ? `v1 writes token ${N.PARTIAL_PREFIX_TOKENS + 1} onward` : 'wait for the new weights', phase >= 2 ? `从第 ${N.PARTIAL_PREFIX_TOKENS + 1} 个起由 v1 写出` : '等待新权重')}</text>
+        <text x={W / 2} y={phone ? 300 : 220} text-anchor="middle" class="small">r{N.PARTIAL_TRACKED_REQUEST} · {N.PARTIAL_PREFIX_TOKENS} v0 + {N.PARTIAL_REMAINING_TOKENS} v1 = {N.PARTIAL_ANSWER_TOKENS}</text>
+        {@render tokenStrip(phone ? 30 : 60, phone ? 320 : 240, phone ? 240 : 600, fillingTokens('v1', Math.max(0, Math.min(N.PARTIAL_REMAINING_TOKENS, phase - 2))))}
+        {#if phase >= 8}
+          {@render accountRows(phone ? 390 : 320, phone ? 92 : 48, options[1], false)}
+          <text x={W / 2} y={phone ? 620 : 460} text-anchor="middle" class="small">{phone ? t('two policy versions in one answer', '一个回答跨过两个 policy 版本') : t('one answer now contains two policy versions', '同一个回答现在跨过两个 policy 版本')}</text>
         {/if}
       {/if}
       {#if cur.foot2}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t(m.foot2, m.foot2Zh) : t(cur.foot2, cur.foot2Zh)}</text>{/if}
