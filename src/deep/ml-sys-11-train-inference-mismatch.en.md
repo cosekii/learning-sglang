@@ -195,11 +195,13 @@ RS is a separate rejection-sampling rule. It reads the **raw** ratios and gives 
 
 The same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean `(0.4 + 1.2 + 2.0) / 3 = 1.2`. The normalized TIS weights are `[1/3, 1, 5/3]`. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.
 
-The config also enables a veto: if any valid token's raw ratio is below `0.0001`, the helper masks the whole sequence. Token, sequence and geometric aggregation and the bypassing-PPO variant stay outside this worked example. `--use-rollout-logprobs` and `--use-tis` are mutually exclusive.
+The config also enables a veto: if any valid token's raw ratio is below `0.0001`, the helper masks the whole sequence. Token, sequence and geometric aggregation stay outside this worked example.
+
+Bypassing PPO is a different algorithm, not another TIS rule. Standard PPO recomputes the old policy's log probs with the training engine. Bypassing PPO instead uses the rollout log probs saved with each generated token as the old policy in PPO's importance-ratio denominator. `--use-rollout-logprobs` selects this path, so the training engine skips that old-policy re-forward over the generated trajectories. The current training policy still performs its own forward work for the numerator and update. This flag is mutually exclusive with `--use-tis`: bypass reuses rollout scores as the old policy, while TIS computes a training-to-rollout ratio and corrects it.
 
 The rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime's two-sided token mask is an additional implementation detail.
 
-Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>, `README.md:131-134`, `mis.py:58-82,98-112,213-245`, and [rl-collapse Part 3](https://richardli.xyz/post/rl-collapse-part3/).
+Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>, `mis.py:58-82,98-112,213-245`, the helper README's `Bypassing PPO importance sampling` and `APIs of Algorithms` sections, and [rl-collapse Part 3](https://richardli.xyz/post/rl-collapse-part3/).
 
 ### Next
 
@@ -218,6 +220,8 @@ The last step selects alignment or correction by goal, then returns to rollout's
 ### Choice and evidence boundaries
 
 Slime's usage guide recommends backend alignment to eliminate mismatch and algorithmic correction to preserve fast kernels. Correction needs matching, unprocessed rollout log probs for its ratios. Alignment does not need those scores to function, although measuring or validating the mismatch still requires scores from both sides.
+
+Step 5's bypass is another update-side choice, not a TIS rule. Its visible formula names `--use-rollout-logprobs`: the saved rollout log probs become PPO's old policy, so training skips the old-policy re-forward. It cannot be combined with `--use-tis`; TIS still needs training and rollout scores to form its ratio.
 
 The RL source's zero KL belongs to bitwise alignment. Its roughly 0.001 KL belongs to importance weighting in a separate RL setup. Neither value is paired with the serving experiment's 26, 42 or 55 seconds as a measured trade-off. No local benchmark establishes correction's end-to-end throughput here.
 

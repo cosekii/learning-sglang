@@ -189,6 +189,8 @@
     formulas: [
       { en: 'alignment: deterministic rollout + deterministic trainer', zh: '对齐：deterministic rollout + deterministic trainer' },
       { en: 'correction needs matching, unprocessed rollout log probs', zh: '修正需要逐 token 对应、未经裁剪的 rollout log prob' },
+      { en: 'Step 5 deep · bypass: old policy = saved rollout log probs', zh: '第 5 步 deep · bypass：old policy = 保存的 rollout log prob' },
+      { en: '--use-rollout-logprobs selects it · skips training re-forward', zh: '--use-rollout-logprobs 选择这条路 · 省去训练端重算前向' },
       { en: 'Next: helper guesses → rollout model verifies together', zh: '下一章：helper 猜多个 token → rollout 模型一起验证' },
     ],
     mobile: {
@@ -199,6 +201,9 @@
       formulas: [
         { en: 'Align rollout and trainer', zh: '对齐 rollout 和 trainer' },
         { en: 'Correction needs rollout log probs', zh: '修正需要 rollout log prob' },
+        { en: 'Step 5 deep · old policy = rollout logp', zh: '第 5 步 deep · old policy = rollout logp' },
+        { en: '--use-rollout-logprobs', zh: '--use-rollout-logprobs' },
+        { en: 'skips training re-forward', zh: '省去训练端重算前向' },
         { en: 'Next: helper guesses, rollout verifies', zh: '下一章：helper 猜，rollout 验证' },
       ],
     },

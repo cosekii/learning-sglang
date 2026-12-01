@@ -195,11 +195,13 @@ RS 是另一条 rejection-sampling 规则。它读取**原始** ratio，给 `[0.
 
 同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 `(0.4 + 1.2 + 2.0) / 3 = 1.2`。归一化后的 TIS 权重是 `[1/3, 1, 5/3]`。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。
 
-配置还启用 veto：任一有效 token 的原始 ratio 小于 `0.0001`，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合和 bypassing-PPO 变体不在这个代入例展开。`--use-rollout-logprobs` 与 `--use-tis` 互斥。
+配置还启用 veto：任一有效 token 的原始 ratio 小于 `0.0001`，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合不在这个代入例展开。
+
+bypassing PPO 是另一种算法，不是另一条 TIS 规则。标准 PPO 用训练端重算 old policy 的 log prob；bypassing PPO 把生成每个 token 时保存的 rollout log prob 直接作为 PPO 重要性 ratio 分母里的 old policy。`--use-rollout-logprobs` 选择这条路径，训练端因此省去对生成轨迹重算 old-policy log prob 的前向。当前训练 policy 仍要为分子和更新做自己的前向。这个开关与 `--use-tis` 互斥：bypass 把 rollout 分数复用为 old policy，TIS 则计算训练与 rollout 的 ratio 再修正。
 
 rl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。
 
-来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>、`README.md:131-134`、`mis.py:58-82,98-112,213-245`，以及 [rl-collapse 第 3 篇](https://richardli.xyz/post/rl-collapse-part3/)。
+来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>、`mis.py:58-82,98-112,213-245`、helper README 的 `Bypassing PPO importance sampling` 与 `APIs of Algorithms` 两节，以及 [rl-collapse 第 3 篇](https://richardli.xyz/post/rl-collapse-part3/)。
 
 ### 接下来
 
@@ -218,6 +220,8 @@ rl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会�
 ### 选择与证据边界
 
 slime 的使用指南建议：要消除不一致就对齐后端，要保留快速 kernel 就做算法修正。修正需要逐 token 对应、未经裁剪的 rollout log prob 来算 ratio。对齐本身不依赖这些分数才能运行，但测量或验证差距仍要读取两边的分数。
+
+第 5 步的 bypass 是另一种更新侧选择，不是 TIS 规则。图上公式点名 `--use-rollout-logprobs`：保存的 rollout log prob 成为 PPO 的 old policy，训练端因此省去 old-policy 重算前向。它不能与 `--use-tis` 合用；TIS 仍要训练端和 rollout 两边分数来组成 ratio。
 
 RL 来源中的 KL = 0 属于逐位对齐，约 0.001 属于另一组重要性加权设置。它们没有与服务实验的 26、42、55 秒组成一组实测取舍。本章也没有本地 benchmark 证明修正后的端到端吞吐。
 
