@@ -493,7 +493,7 @@
   </g>
 {/snippet}
 
-<figure class="viz" class:step5-font-floor={step === 4} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+<figure class="viz" class:profile-font-floor={step === 4 || step === 5} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="profile-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
@@ -545,7 +545,7 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 450ms; }
-  @media (min-width: 601px) { .step5-font-floor :global(.tag) { font-size: 11px; } }
+  @media (min-width: 601px) { .profile-font-floor :global(.tag), .profile-font-floor .celltext { font-size: 11px; } }
   @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>

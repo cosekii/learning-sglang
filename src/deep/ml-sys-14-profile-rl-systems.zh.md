@@ -172,11 +172,15 @@ $$\text{cap}: 1000 \rightarrow 600,\quad \bar{L}_{1000}\approx 500$$
 
 第 2 步的事件日志回答*哪个事件、哪条请求、哪一轮*慢。本步的 trace 回答在这段时间窗里 *GPU 执行了什么*。第 1 章第 4 步的 benchmark 数字回答服务端到端*有多快*。三者各测一层；本章第 5 步的对照只改一个变量，前后读的是同一种测量。
 
+### 来源覆盖 · 不在图上
+
+- **turn distribution · 不画到台上。** 固定原文的 `Turn 分析` 一节说，绝大多数请求只有 1–2 轮。这里只记录这个结论，不重画各轮次数占比的图。
+
 ### 接下来
 
 只有说清楚 trace 来自哪套配置、哪份负载，别人才能复查。下一步把这些证据放进同一份 benchmark 记录。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`sglang/interactive-profiling/Interactive_Profiling_cn.md:21-133,175-214`。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，<code>sglang/<wbr>interactive-profiling/<wbr>Interactive_Profiling_cn.md:21-133,175-214</code>。
 
 延伸阅读：[zero-to-sglang 第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html)。
 

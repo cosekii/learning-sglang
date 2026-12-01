@@ -1,19 +1,23 @@
-## 2026-12-01 10:54 PST · lane k2 · ML-95 跟进：来源措辞与 reward 曲线净距
+## 2026-12-01 10:52 PST · lane d · Voxt-23 Chapter 17 focus strokes clear loop labels too
 
-- **来源确认**：pinned `Awesome-ML-SYS-Tutorial@d1f309b4` 的 `rlhf/verl/multi-turn/tool_examples/profile.md:194-213` 明写 cap 600「稳定地比起 1000 更快」、`time per step 稳定降低`，以及 reward「在 80 steps 之后稳定更好」。因此保留中文「每步时间稳定更短」和双语 deep 的 `after step 80`／「第 80 步以后」，无需软化；稳定性只描述报告方向，没有被换算成逐次时间或加速比。
-- **曲线净距修复**：新增 path-vs-text 采样探针，`.bot/out/ml95-path-before/report.json` 在英中桌面和中文 390 px 的六条曲线／`reward ↑` 组合均测得 `minGap=0`，确认旧探针的文字相交检查漏掉了路径穿字。将 reward 标签移到右侧并下移、横轴标签左移后，`.bot/out/ml95-path-after-r2/report.json` 为 `failures=[]`，六组最小净距分别为 **5.356／7.032／4.986／6.664／6.137／7.871 SVG units**。
-- **验证**：最终 `npm run build` **77 页**通过；Ch.14 transcript 重生成 **8 步、0 flags**，SHA-256 仍为 `f095824d78ef86eb34a3ec943029325c0ca580ef919bdf0e1a07322c32361ecd`；Step 5 readability **0 机械问题**，中文三宽度 mobile、`zh-check` 与 `git diff --check` 全过。当前模型不能读取 PNG，净距结论来自真实 SVG path 采样和文字 bounding box，不声称目检。此提交只改 ML 14 Step 5 的标签位置和本报告，随后开始 ML-96。
+- **范围与修正**：起 HEAD `d2452cb7`，上一轮 `a748b18e` 的零穿字结论漏掉了 LoopProgress 的 `loops`／`循环` 标签（旧探针主动过滤它）。本轮把这些标签纳入可见文字集，复现协调指出的两处真实相交：手机 Step 1 phase 4 的框顶边压 `loops`，手机 Step 2 phase 8 的框底边压 `loops`。改动只落在 `src/components/voxt/RewriteTranslate.svelte`（`motionFrames`、`LP_PHONE`）、两个探针脚本和本报告；transcript 重生成后逐字不变。
+- **修复**：Step 1 手机 `LP_PHONE[0]` 由 `592` 移到 `602`，phase 4 焦点框改为与 phase 3 相同的药丸框，循环标签落在框下缘之外；Step 2 手机 phase 8 焦点留在第 4 拍，不再包住底部说明，循环标签 `842` 落在拍框下方；桌面沿用上轮 `h 48→44／52→50／52→51` 与 phase 8 停在第 4 拍的修改。
+- **焦点矩阵（断言版）**：`.bot/out/voxt23-focus.mjs` 现在包含 `loops`／`循环`，逐组合断言达到该步末相，缺失或相交即 `exit 1`。`report.json` 为 **48 组合／272 相位状态、`crossingCount=0`、`incomplete=[]`**；协调点名的 en/zh 390 两处循环标签与框带最近余量为 **4.1 px**（Step 1）、远低于框（Step 2）。
+- **主相位矩阵（精确 189）**：`.bot/out/voxt23-main.mjs` 改为固定 `5be99db` 的同一矩阵：3 视口（en/zh 1440、zh 390）× 6 步 direct + Steps 2–6 前一步进入，`33 入口／189 相位`，并对入口数和相位数断言。`failures=0`、`incomplete=0`，文字重叠（含循环标签）和 SVG 出界均为 0；内容字号最低 **10.130859375 CSS px**，循环标签 `.tag` 另记 **9.6484375 CSS px**（站点既有小标，未计入内容字号门）。
+- **最终截图与硬门**：`.bot/out/voxt23-shots/{en-1440,zh-1440,zh-390}-s{1,2,6}-final.png` 共 **9 张**，采集前逐一验证 `data-animation-phase=finalPhase` 与 counter（如 `en-1440-s2-final.png` 为 step 2 phase 8/8）；`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；transcript 6 步不变；deep-check 通过；Steps 1／2／6 readability 各 **0 机械问题**；`BOOK=voxt ONLY=17` 手机 360／390／430 无断点，中文三步字体门通过；zh-check `all clear`；`git diff --check` 通过。
+- **证据边界与清理**：当前模型不能读取 PNG，截图只作协调/主人复看的最终相证据，未声称我已目检。未跑真实 Voxt、GPU、CI、全站回归或主人最终验收。自起 **4600** dev server 已停止，无残留 headless Chrome。下一候选仍等协调固定复审。
 
 ---
 
-## 2026-12-01 10:40 PST · lane d · Voxt-23 Chapter 17 focus strokes clear every visible text
+## 2026-12-01 11:03 PST · lane k2 · ML-96 Chapter 14 Step 6 turn 分布的图外覆盖声明
 
-- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d2452cb7`，工作树干净。按 direction 处理 **Voxt-23（P2，Ch.17 Steps 1／2／6）**，其他 Voxt finding 不返工、不自关闭。改动只落在 `src/components/voxt/RewriteTranslate.svelte` 的 `motionFrames` 焦点框和本报告；transcript 重生成后逐字不变，未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
-- **现状与修复**：`78fd8ca1` 已把描边移出文字，但实测最近余量只有 **0.63–1.39 px**，字体行框一换就会重新压字。逐相把 Steps 1／2／6 的框收紧或移开：Step 1 桌面末框 `h 48→44`、手机末框 `{y600,h60}→{y596,h40}`；Step 2 桌面四拍 `h 52→50`，末相焦点留在第 4 拍（恢复剪贴板的产出）而不压上方剪贴板行与下方两行说明；Step 6 桌面框 `h 52→51`。Steps 3／4 本轮未动。
-- **焦点矩阵**：`.bot/out/voxt23-focus/report.json` 覆盖 6 步 × 英中 × 1440／430／390／360 共 48 组合、逐相采样 **272 个相位状态**，`crossingCount=0`，最低可见字号 **10.130859375 CSS px**。Steps 1／2／6 的描边带与最近可见文字余量从 **0.63 px** 提升到 **≥3.35 px**（最小在手机 Step 2 phase 7 的剪贴板行）。
-- **主相位矩阵**：新增 `.bot/out/voxt23-main.mjs`，覆盖 6 步 × 5 视口（en/zh 1440、en/zh 390、en 360）加 zh-1440 前一步进入，逐相 **199 个相位状态**，文字重叠、SVG 出界、小于 10 CSS px 均为 **0 失败**，最低字号 **10.130859375 CSS px**。
-- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=voxt ONLY=17` transcript 重生成 **6 步**不变；`BOOK=voxt node scripts/deep-check.mjs 17` 通过；Steps 1／2／6 的 `BOOK=voxt ONLY=17 STEP=M` readability 各 **0 机械问题**；`BOOK=voxt ONLY=17` 手机 360／390／430 无布局断点，中文三步字体门通过；`BOOK=voxt ONLY=17` zh-check `all clear`；`git diff --check` 通过。
-- **证据边界与清理**：当前模型不能读取 PNG，未声称目检或视觉通过；结论来自真实 DOM 几何、逐相探针、生成 transcript 和机械门。自起 **4600** dev server 已停止；未跑真实 Voxt、GPU、CI、全站回归或主人最终视觉验收。下一候选按 direction 仍无新单元，等协调固定复审。
+- **范围**：ML-95 的来源措辞确认和曲线净距修复已推为 `2bc29930`，随后以其为 HEAD 开始本单元，工作树干净。按 direction 只处理一个 P2 **ML-96**，未返工 ML-68～94／97，也未扩写 over-long sampling 或服务监控。改动限于 ML 14 Step 6 的双语 deep、双语 MDX、Step 5／6 的桌面小字、生成 transcript、定向审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未改。
+- **修复**：双语 Step 6 新增 `Source coverage · not drawn`／「来源覆盖 · 不在图上」，明写 `turn distribution · omitted from the stage`／「不画到台上」。两层都记录 pinned `profile.md` 的 `Turn 分析` 结论：绝大多数请求只有 1–2 轮，但不重画 turn-count 分布图；双语 MDX 同步来源边界。没有给舞台添加新数字、比例或机制声称。
+- **呈现返工**：首轮矩阵发现 Step 6 的 `loops` 和 trace 文件名桌面字号最低 **9.723399 CSS px**，将 Step 5／6 的 `.tag` 与 `.celltext` 定向提高到 11 px。双语 Step 6 的长来源标识在 360／390 px drawer 分别造成 **53／23 px（英文）和 64／34 px（中文）横溢**，给 commit 和路径加入 `<wbr>` 后归零。ML-95 的 path-vs-text 探针同步复跑仍为 `failures=[]`，六组最小净距保持 **≥4.986 SVG units**。
+- **负控与定点矩阵**：`.bot/out/ml96-before/report.json` 从固定 HEAD 读出 **8 项失败**，包括双语覆盖声明、来源结论、MDX 边界和桌面小字。`.bot/out/ml96-after-r3/report.json` 为 **18 舞台状态＋8 drawer 状态、`failures=[]`**，最低 **10.209569 CSS px**。覆盖 English desktop、中文 desktop、中文 390 px × direct／previous；direct 采全部 4 相，previous 采初末相，逐相核对 `POST /start_profile` → serving + recording → `POST /end_profile` 和 trace 文件。drawer 覆盖双语 1440／360／390／430 px，turn 声明、焦点进入、Tab 圈定、Escape 返回、正文／页面／公式／表格／代码容纳均通过。可复跑 `MODE=after OUT=.bot/out/ml96-after-r3 node .bot/out/ml96-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；Ch.14 transcript 连续两次生成均为 **8 步、0 flags、1,962 词**，SHA-256 `2baa2b6e780c63bd1c78b96767bcd6b6abcad7346eec13ab419b6d92419baed2`；Step 6 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 14`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 6 三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO**，确认 pinned `Turn 分析` 与双语覆盖声明一致，未新增采样、监控、性能或 trace 结果声称，剩余 must-fix／内容洞均为 **0**。R1 为「服务不用重启：先发开始命令让它一边工作一边记录，再发停止命令拿到 trace 文件。」Step 6 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。ML-96 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml96-shots-en/s6-en.png`、`.bot/out/ml96-shots-zh390/s6-zh.png` 及矩阵截图已生成；当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此主线程和 reviewer 均未声称目检或视觉通过。结论来自 pinned 公开原文、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 verl、profiler、训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4595** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4595`，打开 `http://localhost:4595/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=6`。下轮先重读 direction，再按 owner order 取尚无未审修复的最老开放项。
 
 ---
 
@@ -33,6 +37,17 @@
 - **负控与定点矩阵**：`.bot/out/ml95-before/report.json` 记录 **14 项失败**，包括实际 DOM 宽度 `217.804／148.107 = 0.68`、图外数值归类和桌面小字。`.bot/out/ml95-after-r6/report.json` 为 **15 舞台状态＋8 drawer 状态、`failures=[]`**，最低 **10.760166 CSS px**。覆盖 English desktop、中文 desktop、中文 390 px × direct／previous；direct 采全部三相，previous 采初末相，并断言 phase 1 只有配置变化、phase 2 才出现结果。终态两种橙色标签同宽，文字重叠、SVG 出界、页面横溢和 caption 裁切均为 0。drawer 覆盖双语 1440／360／390／430 px，焦点进入、Tab 圈定、Escape 返回、正文／页面／公式／表格／代码容纳均通过。可复跑 `MODE=after OUT=.bot/out/ml95-after-r6 BASE=http://localhost:4595/learning-sglang node .bot/out/ml95-audit.mjs`。
 - **硬门**：最终 `npm run build` **77 页**通过；Ch.14 transcript 连续两次生成均为 **8 步、0 flags、1,929 词**，SHA-256 `f095824d78ef86eb34a3ec943029325c0ca580ef919bdf0e1a07322c32361ecd`；Step 5 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 14`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 5 三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
 - **证据边界与清理**：代表图 `.bot/out/ml95-shots-final-en/s5-en.png`、`.bot/out/ml95-shots-final-zh390/s5-zh.png` 及矩阵截图已生成；当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此主线程和 reviewer 均未声称目检或视觉通过。结论来自 pinned 公开原文、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 verl、训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4595** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4595`，打开 `http://localhost:4595/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=5`。本轮只取一个 P2，下一候选按 owner order 为 **ML-96**，下轮先重读 direction。
+---
+
+## 2026-12-01 10:51 PST · lane k1 · Omni-86 Chapter 10 Step 3 abort 分相回收返工
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d2452cb7`，工作树干净。`53707fc4` 已收尾 Omni-83，因此按 direction 返工 **Omni-86**。只改 Chapter 10 Step 3 的组件、双语 deep、双语 MDX、生成 transcript 和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **四项复审修复**：`CUDA event.query()` 缩为 `event.query()`，逐卡文本容纳最大出界降为 **0 CSS px**。phase 7 只退役 D2H 复制，phase 8 才释放 `codec_slot`；后续依次记录读取 event、保留 chunks、完成 event、释放 chunks、完成复制查询并归还 D2H slot。桌面 abort 图例随相位去掉隐藏的比较色，末相去掉已无对象的橙色；手机保留看得见的已存工作及橙色图例。舞台和双语 deep 写明 `D2H = GPU → CPU`、`pinned_retired` 仍由复制占用、`pinned_free` 是可再用的空 slot。caption 分开说明 codec slot 先归还、chunks 等 GPU 读完、D2H slot 等复制完。
+- **负控与全相矩阵**：`.bot/out/omni86-after-r2/report.json` 为 **6 入口 × 13 相＝78 舞台状态＋8 drawer 状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 全相位。逐相断言卡片状态与相位、双变化排斥、逐卡 0.1 CSS px 容差、图例与所有可见橙色对象、术语解释、ARIA、文字重叠、出界、页面横溢和末相成功释放行。drawer 覆盖双语 1440／360／390／430 px，检查正文、公式、表格、代码容纳和焦点往返。五个负控分别检出 D2H 与 codec 同相变化、chunks 提前释放、桌面末相静态橙色图例、手机漏掉可见橙色对象、长卡标签。最低可见字号 **10.552979 CSS px**。可复跑 `BASE=http://localhost:4621/learning-sglang OUT=.bot/out/omni86-after-r2 node .bot/out/omni86-audit.mjs`。
+- **独立冷读返工**：同一 explore reviewer 首轮 **NO-GO**，指出橙色和 caption 错把 codec slot 也说成等待 event、手机末相漏掉已存工作的橙色图例，并另找出 `reader may remain` 的 **0.477539 CSS px** 出卡和末相截图未等 300 ms 淡入。逐项修正并扩探针后，终审 **scoped GO，剩余 must-fix 0**。R1 为「小格子记住旧计算，让下一窗只算 10 帧新内容；停止请求后，它先归还，旧数据要等 GPU 读完、复制格要等复制完才能再用。」Step 3 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，独立冷读内容洞和机械显示洞 **0**。Omni-86 是否关闭由协调固定复审决定，不自行核销，也不沿用 `4690f0c1` 的作者分。
+- **硬门**：最终 `npm run build` **77 页**通过；Chapter 10 transcript 连续生成逐字一致，**8 步、0 flags、2,277 词**，SHA-256 `ee5ea569bcac825850a2eb27a65c573a699e51bf600782e7d838a08d74621a17`；Step 3 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 10`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 3 中文三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni86-shots/s3-en-final.png`，分相图在 `.bot/out/omni86-after-r2/`。当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此未目检或声称视觉通过；结论来自最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4621** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4621`，打开 `http://localhost:4621/learning-sglang/omni/ch/10-vocoder-optimization/?step=3`。下一候选为 P2 **Omni-90**，下轮先重读 direction。
+
 
 ---
 

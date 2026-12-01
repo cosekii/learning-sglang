@@ -172,11 +172,15 @@ Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca07
 
 Step 2's event log answers *which event, which request, which turn* is slow. This step's trace answers *what the GPU executed* inside one such window. Ch. 1 Step 4's benchmark numbers answer *how fast the service is* end to end. The three measure different layers; this chapter's comparison in Step 5 changed one variable and read the same kind of measurement before and after.
 
+### Source coverage · not drawn
+
+- **turn distribution · omitted from the stage.** The pinned article's `Turn 分析` section says most requests have only one or two turns. This chapter names that finding here but does not redraw the turn-count plots.
+
 ### Next
 
 A trace is useful only when another reader can tell which setup and workload produced it. The next step keeps that evidence in one benchmark record.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/interactive-profiling/Interactive_Profiling_cn.md:21-133,175-214`.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, <code>sglang/<wbr>interactive-profiling/<wbr>Interactive_Profiling_cn.md:21-133,175-214</code>.
 
 Further reading: [zero-to-sglang Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html).
 
