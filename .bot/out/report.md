@@ -1,3 +1,16 @@
+## 2026-12-01 11:44 PST · lane d · Voxt 22「首页数了什么」新章 + Ch.21 桌面字号底线
+
+- **范围与判断**：direction 派的 **Ch.15 Step 3 ARIA 单元**已在 HEAD 落树（`312d072b`、`f683fc50`，origin 同），英中 ARIA 都读 `recordRunes`（145），未返工；review.md 里 **Voxt-31／33／34／35／38／39／40、Voxt-04／13／15／23** 均为已推送的待固定复审材料，不自行关闭。本书 21 章全 ready、无在写章；按 owner order 取「下一章」，续写 `beyond` 的第 22 章 `what-home-counted`，不进入 Omni／ML／第 1 本。
+- **新章**：6 步。① 22 周日历，一天一格，四档深浅（1–2／3–5／6–10／更多），旁边今天／30 天／每分钟字数；② 一条完成结果按开始那天加 count／chars／spoken／audio_ms，Try、空结果、关闭历史不加；③ 计数存进自己的文档 `activity:days`，与历史分开，无文字；④ 首次打开无文档时按历史回填，读数时新结果进 `pending`，`seen` 防重复；⑤ 三个数：今天取当天条目、30 天取最近 30 条、速度 = 说出的字 × 60,000 ÷ 毫秒；⑥ 清空历史留计数、清除全部内容两样都删、关闭历史不计数。事实按本书既有 pin `origin/main@3ca67c18`（`internal/activity/activity.go:14,19,42,67-95,106-120`；`home_activity_controller.go:70,84-111,119`；`home_activity_view_state.go:13,127-139`；`settings_privacy_controller.go:65-84`；`internal/datadir/datadir.go:417-433`）。构造日志进 `src/voxt/numbers.ts`，组件推导 3,200／13,100／144。
+- **衔接与地图**：Ch.21 Step 6 的收尾改为问句「这些话一共攒下了什么？（第 22 章）」并把双语 deep 的 `Next` 指向 Ch.22；Ch.20／21 的全书地图由 **17–21** 改 **17–22**，`beyond` 部分说明与 `docs/plan-voxt.md` 同步；`transcript/README.md` 与 Ch.20／21／22 的 transcript 重新生成。
+- **Ch.21 桌面字号硬门修复**：本页原有 footnote 在 1440×900 实测 **9.681 CSS px**（低于 EVAL 桌面 ≥10），`.footnote` 由 10.5 提到 11px 后，6 步复测 `failures=0`；新章与 Ch.20 同项 0 失败。
+- **硬门**：`astro build` **79 页** rc=0；`BOOK=voxt ONLY=20／21／22 npm run transcript` 零 flags；Ch.22 readability 6 步 **0 机械问题**；`deep-check 20／21／22` 全 ok；`zh-check` 20／21／22 `all clear`；`mobile` 20／21／22 英中 360／390／430 无断点；Ch.22 中文 6 步字号门全过（改文案后复验 Step 1／5）；桌面字号探针三章 **18 状态、`failures=0`**；`git diff --check` 干净。
+- **证据边界与清理**：当前模型不能读 PNG，未声称目检；未跑全站回归、真实 Voxt、模型或主人最终验收。`origin/main` 已把 Home 卡片改成四个数字（今天／30 天／每分钟／延迟），本章按本书既有 pin `3ca67c18` 写前三个并注明延迟来自 usage log；如协调要求追到当前 origin/main，需整章桥接。证据：`.bot/out/voxt-font-quick.mjs`、`.bot/out/voxt-font-final/report.json`、`.bot/out/voxt-font-ch21-fixed/report.json`、`transcript/voxt/what-home-counted.md`。自起 **4611** dev server 已停，本 fence 无残留 headless Chrome。
+- **提交**：`4ad5a6a6 [d] Add the Inside Voxt chapter on Home's counts`，已推 `origin/tutorials`（rebase 到 `e8232736` 后）。
+- **剩余**：Voxt 待固定复审项不变，本线书内无新的开放 P0／P1；本轮不扫 quality 其余 19 个 P2；下轮先重读 direction 与 review。
+
+---
+
 ## 2026-12-01 11:39 PST · lane k1 · Omni-73 Chapter 2 Step 2 同进程必须同卡
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a9033648`，工作树干净。按复核意见保留 Omni-90，不重改 Omni-86 或其他作者材料。只处理 `.bot/out/report.md:462` 明确留下、尚无修复提交的 **Omni-73 Chapter 2 Step 2 缺口**：non-TP 共享进程不能跨两卡，以及 `talker_ar` 同卡移动。改动限组件、双语 deep、双语 MDX、生成 transcript 和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
