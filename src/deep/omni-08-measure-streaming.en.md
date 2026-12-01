@@ -44,7 +44,7 @@ Sources: Learning SGLang Ch. 19 Step 5; the PR #1235 measurement notes in `src/p
 
 ### On the stage
 
-- These events belong to one constructed request R on one clock. The dark cursor sweeps the clock; each event appears when the cursor reaches it, the orange TTFT bar freezes at 1.4 seconds, and the blue total bar keeps growing until 3.2 seconds. Steps 3 to 5 place their own events on this same clock.
+- These client events belong to one constructed request R on one teaching clock. The dark cursor sweeps the clock; each event appears when the cursor reaches it, the orange TTFT bar freezes at 1.4 seconds, and the blue total bar keeps growing until 3.2 seconds. Steps 3 to 5 align further constructed events on this clock without joining real logs.
 - `POST` is request submission, set to 0.0 seconds in this constructed example.
 - A `text delta` carries no audio data, so it cannot stop the TTFT timer.
 - `First audio delta` is the first streaming event with nonempty `audio.data`, set to 1.4 seconds here. The orange TTFT interval stops there.
@@ -84,7 +84,7 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:73-82,148-205,259-275
 ### On the stage
 
 - The dark cursor is request R's clock from Step 2, zoomed to 1.0–3.3 seconds. The playing and silence blocks fill as the cursor passes them.
-- The two blue dots above mark chunk arrivals: chunk 1 at 1.4 seconds and chunk 2 at 2.5 seconds.
+- The two blue dots above mark client chunk arrivals: chunk 1 at 1.4 seconds and chunk 2 at 2.5 seconds.
 - The blue blocks below are playing sound. Chunk 1 plays from 1.4 seconds to $1.4+0.8=2.2$ seconds.
 - The orange block runs from 2.2 to 2.5 seconds. The player has no next chunk, so it stays silent for 0.3 seconds.
 - Chunk 2 starts at 2.5 seconds and ends at 3.3 seconds. Every block uses one time scale.
@@ -132,10 +132,10 @@ Sources: `benchmarks/eval/benchmark_omni_streaming_ttft.py:179-205`; `benchmarks
 
 ### On the stage
 
-- `SGLANG_OMNI_COMM_TRACE=1` enables the records. With no value, 0, false or another disabled value, `emit` returns without logging.
-- This step shows one `comm_stream_read`, which reads one chunk. `obj-17` is a constructed object identifier that needs no mapping to another event.
-- The record attaches to chunk 2's read at 2.5 seconds on request R's clock from Steps 2 and 3; the dark cursor rides the clock to that arrival. Joining records from two processes into one true cross-process timeline is not covered here.
-- `ns` means nanoseconds. `ts_ns` is the event timestamp at emission, while `elapsed_ms` measures this read's local duration.
+- `SGLANG_OMNI_COMM_TRACE=1` appears in the footnote because it enables the records. With no value, 0, false or another disabled value, `emit` returns without logging.
+- A `server read` here means one stage reading a chunk. This step shows its `comm_stream_read` record; `obj-17` is a constructed object identifier that needs no mapping to another event.
+- The record marks a server read finishing at a constructed 2.5 seconds on request R's teaching clock. Step 3's client chunk-2 arrival is a different constructed event at the same displayed time. The chapter does not equate the events or join records from two processes into a real cross-process timeline.
+- `ns` means nanoseconds. `ts_ns` is the wall-clock timestamp when the record is emitted after the read. `comm_stream_read.elapsed_ms` measures this server read's local duration, not the client arrival time or the whole request.
 - `start_ns` is the reading when this read starts, and `end_ns` is the reading when it ends. `elapsed_ms: <read>` describes the field without inventing a zero duration.
 
 ### Formula and symbols
@@ -157,7 +157,7 @@ This step invents no duration. A local interval of 20,000 nanoseconds would give
 
 ### Next
 
-The log separates local operations. The next step reads CUDA IPC host waiting and GPU-event waiting without calling the entire host interval GPU copying.
+The next step looks inside that server read at a separate CUDA IPC wait. That inner wait has its own `elapsed_ms` scope and its own host and GPU-event measurements.
 
 Sources: `sglang_omni/profiler/comm_trace.py:14-34`; `sglang_omni/comm/engine.py:327-393`; `sglang_omni/pipeline/stage/runtime.py:665-682`.
 

@@ -361,9 +361,10 @@ export const STREAM_STALL_S = Math.max(0, STREAM_CHUNK2_ARRIVAL_S - STREAM_CHUNK
 export const STREAM_CHUNK2_END_S = STREAM_CHUNK2_ARRIVAL_S + STREAM_CHUNK_DURATION_S;
 export const STREAM_STALL_CHUNK_PERCENT = STREAM_STALL_S / STREAM_CHUNK_DURATION_S * 100;
 export const STREAM_CONTINUITY_THRESHOLDS_MS = [50, 100, 200] as const;
-// Request R's clock ends when chunk 2 finishes playing; the traced read is chunk 2's arrival.
+// The clock ends when chunk 2 finishes playing. A separate constructed server read
+// finishes at the same displayed time; this is teaching alignment, not joined logs.
 export const STREAM_CLOCK_END_S = STREAM_CHUNK2_END_S;
-export const STREAM_TRACE_READ_S = STREAM_CHUNK2_ARRIVAL_S;
+export const STREAM_TRACE_READ_FINISH_S = 2.5;
 
 // Constructed router examples; health thresholds are the shipped defaults.
 export const ROUTER_WORKER_COUNT = 2;

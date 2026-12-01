@@ -13,7 +13,7 @@
     STREAM_TEACHING_TTFT_S, STREAM_TEACHING_TOTAL_S,
     STREAM_CHUNK_DURATION_S, STREAM_CHUNK1_ARRIVAL_S, STREAM_CHUNK1_END_S,
     STREAM_CHUNK2_ARRIVAL_S, STREAM_STALL_S, STREAM_STALL_CHUNK_PERCENT,
-    STREAM_CLOCK_END_S, STREAM_TRACE_READ_S,
+    STREAM_CLOCK_END_S, STREAM_TRACE_READ_FINISH_S,
     STREAM_CONTINUITY_THRESHOLDS_MS,
     STREAM_TRACE_OBJECT_ID,
     STREAM_TRACE_HOST_WAIT_MS, STREAM_TRACE_GPU_EVENT_MS, STREAM_TRACE_HOST_REST_MS,
@@ -35,11 +35,11 @@
     caption: 'Request R runs on one clock: TTFT stops at the first audio delta. The total timer runs to [DONE].',
     captionZh: '请求 R 用同一只钟：TTFT 在首个 audio delta 停表。总计时继续到 [DONE]。',
   }, {
-    caption: `Same clock: chunk 2 comes ${STREAM_STALL_S.toFixed(1)} seconds after chunk 1 ends. The player is silent for those ${STREAM_STALL_S.toFixed(1)} seconds.`,
-    captionZh: `同一只钟上，chunk 2 晚了 ${STREAM_STALL_S.toFixed(1)} 秒。播放器因此静音 ${STREAM_STALL_S.toFixed(1)} 秒。`,
+    caption: `Same constructed clock: the client receives chunk 2 ${STREAM_STALL_S.toFixed(1)} seconds after chunk 1 ends. The player is silent for those ${STREAM_STALL_S.toFixed(1)} seconds.`,
+    captionZh: `同一只构造钟上，客户端晚 ${STREAM_STALL_S.toFixed(1)} 秒收到 chunk 2。播放器因此静音 ${STREAM_STALL_S.toFixed(1)} 秒。`,
   }, {
-    caption: `The ${STREAM_TRACE_READ_S.toFixed(1)}-second read on that clock writes one trace record. Its fields carry a timestamp and the read's own duration.`,
-    captionZh: `同一只钟 ${STREAM_TRACE_READ_S.toFixed(1)} 秒的这次读取写下一条记录。字段带时间戳和本次耗时。`,
+    caption: `Request R's constructed clock marks a server read finishing at ${STREAM_TRACE_READ_FINISH_S.toFixed(1)} seconds. Its trace records that event and the read's own duration.`,
+    captionZh: `请求 R 的构造钟上，server read 在 ${STREAM_TRACE_READ_FINISH_S.toFixed(1)} 秒结束。trace 记下这一刻和本次读取耗时。`,
   }, {
     caption: `Zoom into that read: the host waited ${STREAM_TRACE_HOST_WAIT_MS} ms, the GPU event ${STREAM_TRACE_GPU_EVENT_MS} ms. The other ${STREAM_TRACE_HOST_REST_MS} ms sat elsewhere on the host path.`,
     captionZh: `放大这次读取：host 等 ${STREAM_TRACE_HOST_WAIT_MS} ms，GPU event 占 ${STREAM_TRACE_GPU_EVENT_MS} ms。其余 ${STREAM_TRACE_HOST_REST_MS} ms 在 host 路径别处。`,
@@ -100,7 +100,7 @@
   const playX = (s: number) => (phone ? 20 : 40) + (s - 1) * (phone ? 100 : 240);
   const playCursor = $derived([STREAM_CHUNK1_ARRIVAL_S, STREAM_CHUNK1_END_S, STREAM_CHUNK2_ARRIVAL_S, STREAM_CLOCK_END_S][phase]);
   // Step 4: the cursor rides R's clock to chunk 2's read.
-  const traceCursor = $derived(phase === 0 ? STREAM_TEACHING_SUBMIT_S : STREAM_TRACE_READ_S);
+  const traceCursor = $derived(phase === 0 ? STREAM_TEACHING_SUBMIT_S : STREAM_TRACE_READ_FINISH_S);
   // Step 5 zooms that read into a 0-12 ms ruler.
   const msX = (ms: number) => (phone ? 34 : 75) + (ms / STREAM_TRACE_HOST_WAIT_MS) * (phone ? 232 : 600);
   const msCursor = $derived([0, STREAM_TRACE_GPU_EVENT_MS, STREAM_TRACE_HOST_WAIT_MS, STREAM_TRACE_HOST_WAIT_MS][phase]);
@@ -227,7 +227,7 @@
         <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'A late chunk leaves silence' : 'A late chunk opens a silent gap', phone ? 'chunk 来晚就会静音' : '下一个 chunk 来晚，播放器就静音')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('stall = playback waits for a missing chunk', '卡顿 = 播放器等还没到的 chunk')}</text>
         <text x={phone ? 18 : 36} y="79" class="label">{t(phone ? 'request R · blue = playing · orange = silence' : "request R's clock from 1.0 s · blue = playing · orange = silence", phone ? '请求 R · 蓝 = 播放 · 橙 = 静音' : '请求 R 的钟，从 1.0 秒起 · 蓝 = 播放 · 橙 = 静音')}</text>
-        <text x={phone ? 20 : 40} y="104" class="small strong">{t('CHUNK ARRIVALS', 'CHUNK 到达')}</text>
+        <text x={phone ? 20 : 40} y="104" class="small strong">{t('CLIENT CHUNK ARRIVALS', '客户端收到 CHUNK')}</text>
         <g style={fade}>
           <circle cx={playX(STREAM_CHUNK1_ARRIVAL_S)} cy="145" r="8" fill="var(--accent)" />
           <text x={playX(STREAM_CHUNK1_ARRIVAL_S)} y="128" text-anchor="middle" class="result">{STREAM_CHUNK1_ARRIVAL_S.toFixed(1)} s</text>
@@ -279,22 +279,21 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed example above · real chunk durations vary' : 'Constructed example above; the real benchmark uses each chunk’s measured duration.', phone ? '上方是构造例 · 实测每块时长可不同' : '上方是构造例；真实 benchmark 使用每个 chunk 的实测时长。')}</text>
       {:else if step === 3}
-        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'One trace record' : 'A trace puts a read in a log', phone ? '一条 trace 记录' : 'trace 把一次读取写进日志')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'A server read trace' : 'A server read writes its own trace', phone ? 'server read 的 trace' : 'server 的一次读取写下自己的 trace')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t('trace = timestamped event records', 'trace = 带时间戳的事件记录')}</text>
-        <text x={phone ? 18 : 36} y="79" class="code">SGLANG_OMNI_COMM_TRACE=1</text>
-        <text x={phone ? 20 : 60} y={phone ? 98 : 100} class="small strong">{t('request R', '请求 R')}</text>
+        <text x={phone ? 20 : 60} y="79" class="small strong">{t(phone ? 'R · server read = a stage reads a chunk' : 'request R · server read = one stage reads a chunk', phone ? 'R · server read = stage 读取 chunk' : '请求 R · server read = 一个 stage 读取一个 chunk')}</text>
         <line x1={phone ? 20 : 60} y1={phone ? 110 : 115} x2={phone ? 280 : 660} y2={phone ? 110 : 115} stroke="var(--line)" stroke-width="3" />
-        {#each (phone ? [STREAM_TEACHING_SUBMIT_S, STREAM_TEACHING_FIRST_AUDIO_S, STREAM_TRACE_READ_S, STREAM_TEACHING_DONE_S] : [STREAM_TEACHING_SUBMIT_S, STREAM_TEACHING_TEXT_DELTA_S, STREAM_TEACHING_FIRST_AUDIO_S, STREAM_TRACE_READ_S, STREAM_TEACHING_DONE_S]) as tick}
+        {#each (phone ? [STREAM_TEACHING_SUBMIT_S, STREAM_TEACHING_FIRST_AUDIO_S, STREAM_TRACE_READ_FINISH_S, STREAM_TEACHING_DONE_S] : [STREAM_TEACHING_SUBMIT_S, STREAM_TEACHING_TEXT_DELTA_S, STREAM_TEACHING_FIRST_AUDIO_S, STREAM_TRACE_READ_FINISH_S, STREAM_TEACHING_DONE_S]) as tick}
           {@const tx = phone ? 20 + (tick / STREAM_CLOCK_END_S) * 260 : clockX(tick)}
-          <circle cx={tx} cy={phone ? 110 : 115} r="4" fill={tick === STREAM_TRACE_READ_S && phase >= 1 ? 'var(--gen)' : 'var(--muted)'} style={fade} />
+          <circle cx={tx} cy={phone ? 110 : 115} r="4" fill={tick === STREAM_TRACE_READ_FINISH_S && phase >= 1 ? 'var(--gen)' : 'var(--muted)'} style={fade} />
           <text x={tx} y={phone ? 130 : 135} text-anchor="middle" class="small">{tick.toFixed(1)}</text>
         {/each}
         <rect x={(phone ? 20 + (traceCursor / STREAM_CLOCK_END_S) * 260 : clockX(traceCursor)) - 1} y={phone ? 100 : 105} width="2" height="20" fill="var(--fg)" style={grow} />
         {#if phase >= 1}
           <g style={fade}>
-            <circle cx={phone ? 20 + (STREAM_TRACE_READ_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_S)} cy={phone ? 110 : 115} r="8" fill="none" stroke="var(--gen)" stroke-width="2" />
-            <text x={phone ? 20 + (STREAM_TRACE_READ_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_S)} y={phone ? 95 : 100} text-anchor="middle" class="small strong">{t('chunk 2 read', 'chunk 2 的读取')}</text>
-            <line x1={phone ? 20 + (STREAM_TRACE_READ_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_S)} y1={phone ? 138 : 143} x2={phone ? 20 + (STREAM_TRACE_READ_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_S)} y2={phone ? 148 : 190} stroke="var(--gen)" stroke-width="2" marker-end="url(#measure-arrow-gen)" />
+            <circle cx={phone ? 20 + (STREAM_TRACE_READ_FINISH_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_FINISH_S)} cy={phone ? 110 : 115} r="8" fill="none" stroke="var(--gen)" stroke-width="2" />
+            <text x={phone ? 20 + (STREAM_TRACE_READ_FINISH_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_FINISH_S)} y={phone ? 95 : 100} text-anchor="middle" class="small strong">{t('server read done', 'server read 结束')}</text>
+            <line x1={phone ? 20 + (STREAM_TRACE_READ_FINISH_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_FINISH_S)} y1={phone ? 138 : 143} x2={phone ? 20 + (STREAM_TRACE_READ_FINISH_S / STREAM_CLOCK_END_S) * 260 : clockX(STREAM_TRACE_READ_FINISH_S)} y2={phone ? 148 : 190} stroke="var(--gen)" stroke-width="2" marker-end="url(#measure-arrow-gen)" />
           </g>
         {/if}
         {#if !phone}
@@ -311,8 +310,8 @@
           </g>
           <g opacity={phase >= 2 ? 1 : 0} style={fade}>
             <rect x="25" y="405" width="670" height="80" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="45" y="432" class="code">ts_ns = time.time_ns() · {t('wall-clock event time', '日历时间戳')}</text>
-            <text x="45" y="462" class="code">elapsed_ms = (end_ns − start_ns) ÷ 1,000,000</text>
+            <text x="45" y="432" class="code">ts_ns = time.time_ns() · {t('wall-clock emission time', '写日志时的日历时间戳')}</text>
+            <text x="45" y="462" class="code">comm_stream_read.elapsed_ms = (end_ns − start_ns) ÷ 1,000,000</text>
           </g>
           {#if phase >= 3}
             <text x="360" y="520" text-anchor="middle" class="small strong" style={fade}>elapsed_ms {t('covers this read only, not the whole request.', '只覆盖这次读取，不是整个请求。')}</text>
@@ -332,8 +331,8 @@
           <g opacity={phase >= 2 ? 1 : 0} style={fade}>
             <rect x="20" y="345" width="260" height="160" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="34" y="372" class="code">ts_ns = time.time_ns()</text>
-            <text x="34" y="398" class="small">{t('event timestamp', '事件时间戳')}</text>
-            <text x="34" y="424" class="code">elapsed_ms =</text>
+            <text x="34" y="398" class="small">{t('log-emission timestamp', '写日志时的时间戳')}</text>
+            <text x="34" y="424" class="code">comm_stream_read.elapsed_ms =</text>
             <text x="34" y="450" class="code">(end_ns − start_ns) ÷ 1,000,000</text>
             <text x="34" y="476" class="small">start_ns = read start · end_ns = read end</text>
           </g>
@@ -341,8 +340,8 @@
             <text x="150" y="535" text-anchor="middle" class="small strong" style={fade}>{t('this read only · not the whole request', '只计这次读取，不是整个请求')}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Constructed IDs on R’s clock · trace off by default' : 'Constructed identifiers on request R’s clock; tracing is off unless the switch enables it.', phone ? '构造标识 · trace 默认关闭' : '构造标识符，画在请求 R 的钟上；开关未打开时 trace 不记录。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No cross-process stitching here' : 'Records from two processes are not stitched into one timeline here.', phone ? '本章不拼接跨进程时间线' : '本章不把两个进程的记录拼成一条时间线。')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">SGLANG_OMNI_COMM_TRACE=1 · {t('off by default', '默认关闭')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'client ≠ server · constructed · no logs joined' : 'Client arrival and server read are separate constructed events; no logs are joined across processes.', phone ? '客户端 ≠ server · 构造事件 · 不拼接日志' : '客户端到达与 server 读取是两个构造事件，不拼接跨进程日志。')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Two timers in one record' : 'One CUDA IPC record holds two timers', phone ? '一条记录里的两个计时' : '一条 CUDA IPC 记录包含两种计时')}</text>
         <text x={phone ? 18 : 36} y="55" class="code">cuda_ipc_get_wait_copy</text>
