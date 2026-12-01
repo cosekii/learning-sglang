@@ -88,7 +88,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [720, 700, 700, 700, 760, 720, 430, 410, 800] : [440, 440, 470, 510, 500, 460, 400, 360, 540])[step]);
+  const H = $derived((phone ? [720, 700, 700, 700, 760, 720, 470, 450, 800] : [440, 440, 470, 510, 500, 460, 400, 360, 540])[step]);
   // Every step builds its state instead of showing a finished frame:
   // Step 1: empty row box, then kind/app, then text, then the recording,
   //   then the row count and the no-clock box.
@@ -112,7 +112,7 @@
   //   boundary lines.
   const PHASE_COUNTS = [6, 6, 6, 6, 6, 7, 6, 6, 7];
   // Phone LoopProgress spots per step, kept clear of content and footnotes.
-  const LP_PHONE: [number, number][] = [[228, 660], [228, 646], [228, 646], [228, 640], [228, 700], [228, 660], [228, 372], [228, 350], [228, 736]];
+  const LP_PHONE: [number, number][] = [[228, 660], [228, 646], [228, 646], [228, 640], [228, 700], [228, 660], [228, 412], [228, 404], [228, 736]];
   const PHASE_MS = 900;
   const REST_MS = 2400;
   let phase = $state(0);

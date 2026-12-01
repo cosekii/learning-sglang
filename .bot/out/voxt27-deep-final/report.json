@@ -1,0 +1,101 @@
+{
+  "failures": [],
+  "results": [
+    {
+      "view": "desktop",
+      "lang": "en",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 489,
+      "scroll": 489,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "desktop",
+      "lang": "zh",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 489,
+      "scroll": 489,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "360",
+      "lang": "en",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 360,
+      "scroll": 360,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "360",
+      "lang": "zh",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 360,
+      "scroll": 360,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "390",
+      "lang": "en",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 390,
+      "scroll": 390,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "390",
+      "lang": "zh",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 390,
+      "scroll": 390,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "430",
+      "lang": "en",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 430,
+      "scroll": 430,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    },
+    {
+      "view": "430",
+      "lang": "zh",
+      "step": 7,
+      "counter": "07 / 09",
+      "expanded": "true",
+      "client": 430,
+      "scroll": 430,
+      "rawMath": false,
+      "katexError": false,
+      "wide": []
+    }
+  ]
+}

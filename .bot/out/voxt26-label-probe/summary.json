@@ -1,0 +1,149 @@
+{
+  "stateCount": 335,
+  "step7Or8Overlaps": [],
+  "otherOverlaps": [
+    {
+      "view": "en-430",
+      "step": 2,
+      "phase": 4,
+      "hits": [
+        {
+          "a": "RETRY RECORDING",
+          "b": "expires at day 7",
+          "w": 74.5,
+          "h": 0.98
+        }
+      ]
+    },
+    {
+      "view": "en-430",
+      "step": 2,
+      "phase": 5,
+      "hits": [
+        {
+          "a": "RETRY RECORDING",
+          "b": "expires at day 7",
+          "w": 74.5,
+          "h": 0.98
+        }
+      ]
+    },
+    {
+      "view": "en-430",
+      "step": 3,
+      "phase": 3,
+      "hits": [
+        {
+          "a": "91 days old",
+          "b": "OLDER",
+          "w": 33,
+          "h": 12.22
+        },
+        {
+          "a": "2026-08-27",
+          "b": "91 days old · 2026-08-27",
+          "w": 59.99,
+          "h": 12.22
+        }
+      ]
+    },
+    {
+      "view": "zh-430",
+      "step": 2,
+      "phase": 4,
+      "hits": [
+        {
+          "a": "重试录音",
+          "b": "第 7 天到期",
+          "w": 18.5,
+          "h": 0.98
+        }
+      ]
+    },
+    {
+      "view": "zh-430",
+      "step": 2,
+      "phase": 5,
+      "hits": [
+        {
+          "a": "重试录音",
+          "b": "第 7 天到期",
+          "w": 18.5,
+          "h": 0.98
+        }
+      ]
+    },
+    {
+      "view": "en-390",
+      "step": 2,
+      "phase": 4,
+      "hits": [
+        {
+          "a": "RETRY RECORDING",
+          "b": "expires at day 7",
+          "w": 74.52,
+          "h": 0.75
+        }
+      ]
+    },
+    {
+      "view": "en-390",
+      "step": 2,
+      "phase": 5,
+      "hits": [
+        {
+          "a": "RETRY RECORDING",
+          "b": "expires at day 7",
+          "w": 74.52,
+          "h": 0.75
+        }
+      ]
+    },
+    {
+      "view": "zh-390",
+      "step": 2,
+      "phase": 4,
+      "hits": [
+        {
+          "a": "重试录音",
+          "b": "第 7 天到期",
+          "w": 18.5,
+          "h": 0.75
+        }
+      ]
+    },
+    {
+      "view": "zh-390",
+      "step": 2,
+      "phase": 5,
+      "hits": [
+        {
+          "a": "重试录音",
+          "b": "第 7 天到期",
+          "w": 18.5,
+          "h": 0.75
+        }
+      ]
+    },
+    {
+      "view": "en-360",
+      "step": 3,
+      "phase": 3,
+      "hits": [
+        {
+          "a": "91 days old",
+          "b": "OLDER",
+          "w": 32.99,
+          "h": 12.08
+        },
+        {
+          "a": "2026-08-27",
+          "b": "91 days old · 2026-08-27",
+          "w": 60,
+          "h": 12.08
+        }
+      ]
+    }
+  ],
+  "outsideStates": 0
+}

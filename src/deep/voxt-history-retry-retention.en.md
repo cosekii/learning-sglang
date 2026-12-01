@@ -12,16 +12,24 @@
 
 ### What is inside a row
 
-`store.Entry` is one finished session; the struct starts at `Voxt/internal/store/store.go:69`. The fields this chapter needs:
+`store.Entry` is one finished session; the struct starts at <code>Voxt/<wbr>internal/<wbr>store/<wbr>store.go:69</code>. The fields this chapter needs:
 
-| Field | Meaning | Source |
-|---|---|---|
-| `Kind` | `transcribe`, `translate` or `rewrite` | `store.go:71` |
-| `CreatedAt` | the shortcut time; `keep()` copies `s.StartedAt` into it | `store.go:72`, `run.go:512` |
-| `Status` | `done`, `failed` or `cancelled` | `store.go:73` |
-| `RawText`, `Result` | what recognition heard, what was delivered | `store.go:90`, `store.go:94` |
-| `Audio` | the recording's file name in the history's audio folder; `""` for none | `store.go:133` |
-| `AudioUntil` | for a recording kept only for a retry, the time it goes | `store.go:138` |
+| Field | Meaning |
+|---|---|
+| `Kind` | `transcribe`, `translate` or `rewrite` |
+| `CreatedAt` | the shortcut time; `keep()` copies `s.StartedAt` into it |
+| `Status` | `done`, `failed` or `cancelled` |
+| `RawText`, `Result` | what recognition heard, what was delivered |
+| `Audio` | the recording's file name in the history's audio folder; `""` for none |
+| `AudioUntil` | for a recording kept only for a retry, the time it goes |
+
+Source for each field:
+- `Kind` → <code>store.go:71</code>
+- `CreatedAt` → <code>store.go:72</code>, <code>run.go:512</code>
+- `Status` → <code>store.go:73</code>
+- `RawText`, `Result` → <code>store.go:90</code>, <code>store.go:94</code>
+- `Audio` → <code>store.go:133</code>
+- `AudioUntil` → <code>store.go:138</code>
 
 `session/run.go`'s `keep()` writes the row only when history is on (`inHistory`, `run.go:572`). It writes the WAV when `KeepAudio` is on, or when the recognition failed or the session was cancelled (`keepsRecording`, `run.go:583`).
 
@@ -64,12 +72,18 @@ The two clocks do not start at the same event. `keep()` stores `CreatedAt: s.Sta
 
 $$ T_{\text{row}} = 90\ \text{days},\qquad T_{\text{retry}} = 7\ \text{days} = 7 \times 24 = 168\ \text{hours} $$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| $T_{\text{row}}$ | how long a row is kept by age | `settings/history.go:28` |
-| $T_{\text{retry}}$ | how long a retry-only recording is kept | `session/session.go:355` |
-| start of the row clock | `Entry.CreatedAt`, copied from `s.StartedAt` (the shortcut) | `run.go:512`, `session.go:169` |
-| start of the recording clock | when the retry recording is saved, before the row is written | `run.go:550-554`, `run.go:561-564` |
+| Symbol | Meaning |
+|---|---|
+| $T_{\text{row}}$ | how long a row is kept by age |
+| $T_{\text{retry}}$ | how long a retry-only recording is kept |
+| start of the row clock | `Entry.CreatedAt`, copied from `s.StartedAt` (the shortcut) |
+| start of the recording clock | when the retry recording is saved, before the row is written |
+
+Source for each symbol:
+- $T_{\text{row}}$ → <code>settings/<wbr>history.go:28</code>
+- $T_{\text{retry}}$ → <code>session/<wbr>session.go:355</code>
+- start of the row clock → <code>run.go:512</code>, <code>session.go:169</code>
+- start of the recording clock → <code>run.go:550-554</code>, <code>run.go:561-564</code>
 
 ### Plugging in the stage's numbers
 
@@ -101,16 +115,22 @@ Clock 1 has two rules. Step 3 takes the age rule.
 
 ### The cutoff and the delete
 
-`History.Cutoff(now)` returns `now.AddDate(0, 0, -h.Days())`, or the zero time when `CleanupOff` is set (`Voxt/internal/settings/history.go:61`). `pruneWhere` turns that into `created_at < cutoff` (`Voxt/internal/store/sqlitestore/history_retention.go:123`), and `Prune` runs one `DELETE … RETURNING audio` and then removes the files (`history_retention.go:135`).
+`History.Cutoff(now)` returns `now.AddDate(0, 0, -h.Days())`, or the zero time when `CleanupOff` is set (<code>Voxt/<wbr>internal/<wbr>settings/<wbr>history.go:61</code>). `pruneWhere` turns that into `created_at < cutoff` (<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history_retention.go:123</code>), and `Prune` runs one `DELETE … RETURNING audio` and then removes the files (`history_retention.go:135`).
 
 $$ \text{cutoff} = \text{now} - 90\ \text{days},\qquad \text{delete row} \iff \text{created\_at} < \text{cutoff} $$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| `now` | the moment the clean-up runs | `history_settings_ops.go:69` |
-| 90 days | `History.Days()` | `settings/history.go:39` |
-| `created_at` | the row's `CreatedAt`, the shortcut time | `store.go:72`, `run.go:512` |
-| `Prune` | deletes the rows and their audio | `history_retention.go:135` |
+| Symbol | Meaning |
+|---|---|
+| `now` | the moment the clean-up runs |
+| 90 days | `History.Days()` |
+| `created_at` | the row's `CreatedAt`, the shortcut time |
+| `Prune` | deletes the rows and their audio |
+
+Source for each symbol:
+- `now` → <code>history_settings_ops.go:69</code>
+- 90 days → <code>settings/<wbr>history.go:39</code>
+- `created_at` → <code>store.go:72</code>, <code>run.go:512</code>
+- `Prune` → <code>history_retention.go:135</code>
 
 ### Plugging in the stage's numbers
 
@@ -154,12 +174,18 @@ $$ \text{delete row} \iff \text{row} \in \{\, \text{rows with } \mathrm{rank}_{\
 
 `ROW_NUMBER() OVER (PARTITION BY kind ORDER BY created_at DESC, id DESC)` numbers each kind's rows newest first; every row with `n > N` is deleted (`history_retention.go:129`).
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| `kind` | transcribe, translate or rewrite | `store.go:71` |
-| $N$ | rows to keep per kind | `settings/history.go:50` |
-| `n > N` | rows past the newest N of their kind | `history_retention.go:129` |
-| 0 | no limit, the default | `settings/history.go:19` |
+| Symbol | Meaning |
+|---|---|
+| `kind` | transcribe, translate or rewrite |
+| $N$ | rows to keep per kind |
+| `n > N` | rows past the newest N of their kind |
+| 0 | no limit, the default |
+
+Source for each symbol:
+- `kind` → <code>store.go:71</code>
+- $N$ → <code>settings/<wbr>history.go:50</code>
+- `n > N` → <code>history_retention.go:129</code>
+- 0 → <code>settings/<wbr>history.go:19</code>
 
 ### Plugging in the stage's numbers
 
@@ -201,15 +227,20 @@ Clock 1 is done. Step 5 takes the shorter clock and the recording it holds.
 
 $$ \text{AudioUntil} = t_{\text{fail}} + 7\ \text{days} $$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| $t_{\text{fail}}$ | when the retry recording is saved | `run.go:553` |
-| `AudioRetention` | 7 days by default | `session/session.go:355` |
-| `AudioUntil` | the time the retry copy goes | `store.go:138` |
+| Symbol | Meaning |
+|---|---|
+| $t_{\text{fail}}$ | when the retry recording is saved |
+| `AudioRetention` | 7 days by default |
+| `AudioUntil` | the time the retry copy goes |
+
+Source for each symbol:
+- $t_{\text{fail}}$ → <code>run.go:553</code>
+- `AudioRetention` → <code>session/<wbr>session.go:355</code>
+- `AudioUntil` → <code>store.go:138</code>
 
 ### The sweep and the guarded delete
 
-`expireRecordings` starts at app launch and calls `History.ExpireAudio` once immediately, then sleeps one hour before each later call, only while the app runs (`Voxt/history_retry.go:89`, `history_retry.go:91-107`). Expiry is not deletion: the recording goes at the first sweep after `AudioUntil`. The query selects rows with `audio != '' AND audio_until > 0 AND audio_until <= now`; each delete is guarded by `WHERE seq = ? AND audio = ? AND audio_until > 0`, so a row retried meanwhile is not cleared (`Voxt/internal/store/sqlitestore/history.go`, `ExpireAudio`). The files are removed after the rows are updated.
+`expireRecordings` starts at app launch and calls `History.ExpireAudio` once immediately, then sleeps one hour before each later call, only while the app runs (`Voxt/history_retry.go:89`, `history_retry.go:91-107`). Expiry is not deletion: the recording goes at the first sweep after `AudioUntil`. The query selects rows with `audio != '' AND audio_until > 0 AND audio_until <= now`; each delete is guarded by `WHERE seq = ? AND audio = ? AND audio_until > 0`, so a row retried meanwhile is not cleared (<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go</code>, `ExpireAudio`). The files are removed after the rows are updated.
 
 ### Plugging in the stage's numbers
 
@@ -295,29 +326,47 @@ The row and the recording have their clocks. Step 7 shows what leaves the Mac wh
 
 `historyapi.Row` is the schema; the struct starts at `Voxt/internal/historyapi/row.go:22`. The `omitempty` tags are on `app`, `instruction`, `target_lang`, `selection` and `typed` (`row.go:26`, `row.go:29-32`). The JSONL renderer encodes the whole row (`render.go:38-42`), so an empty optional field produces no key.
 
-$$ \text{object} = \{\text{id},\ \text{created\_at},\ \text{kind},\ \text{app}?,\ \text{text},\ \text{heard},\ \text{instruction}?,\ \text{target\_lang}?,\ \text{selection}?,\ \text{typed}?\} $$
+$$
+\begin{aligned}
+\text{object} = \{\, & \text{id},\ \text{created\_at},\ \text{kind},\\
+& \text{app}?,\ \text{text},\ \text{heard},\ \text{instruction}?,\\
+& \text{target\_lang}?,\ \text{selection}?,\ \text{typed}? \}
+\end{aligned}
+$$
 
-| Field | When it is in the object | Source |
-|---|---|---|
-| `id` | always | `row.go:23` |
-| `created_at` | always | `row.go:24` |
-| `kind` | always | `row.go:25` |
-| `app` | when the app is known (`omitempty`) | `row.go:26` |
-| `text` | always | `row.go:27` |
-| `heard` | always | `row.go:28` |
-| `instruction` | Rewrite with a spoken instruction (`omitempty`) | `row.go:29`, `row.go:44-49` |
-| `target_lang` | Translate (`omitempty`) | `row.go:30` |
-| `selection` | include selected text on (`omitempty`) | `row.go:31`, `row.go:44-45` |
-| `typed` | include selected text on, a Rewrite, and spoken words (`omitempty`) | `row.go:32`, `row.go:46-48` |
+| Field | When it is in the object |
+|---|---|
+| `id` | always |
+| `created_at` | always |
+| `kind` | always |
+| `app` | when the app is known (`omitempty`) |
+| `text` | always |
+| `heard` | always |
+| `instruction` | Rewrite with a spoken instruction (`omitempty`) |
+| `target_lang` | Translate (`omitempty`) |
+| `selection` | include selected text on (`omitempty`) |
+| `typed` | include selected text on, a Rewrite, and spoken words (`omitempty`) |
+
+Source for each field:
+- `id` → <code>row.go:23</code>
+- `created_at` → <code>row.go:24</code>
+- `kind` → <code>row.go:25</code>
+- `app` → <code>row.go:26</code>
+- `text` → <code>row.go:27</code>
+- `heard` → <code>row.go:28</code>
+- `instruction` → <code>row.go:29</code>, <code>row.go:44-49</code>
+- `target_lang` → <code>row.go:30</code>
+- `selection` → <code>row.go:31</code>, <code>row.go:44-45</code>
+- `typed` → <code>row.go:32</code>, <code>row.go:46-48</code>
 
 ### Plugging in the stage's numbers
 
-| Row | `app` | `instruction` | `target_lang` | keys in the object |
-|---|---|---|---|---|
-| Transcribe, unknown app | absent | absent | absent | 8 of 10 |
-| Transcribe, Mail | `Mail` | absent | absent | 9 of 10 |
-| Translate | `Mail` | absent | present | 10 of 10 |
-| Rewrite with spoken words | `Mail` | present | absent | 10 of 10 |
+| Row | Keys in the object |
+|---|---|
+| Transcribe, unknown app | 8 of 10: no `app`, `instruction` or `target_lang` |
+| Transcribe, Mail | 9 of 10: `app` is present |
+| Translate | 10 of 10: `app` (`Mail`) and `target_lang` are present |
+| Rewrite with spoken words | 10 of 10: `app` (`Mail`) and `instruction` are present |
 
 `selection` and `typed` add themselves only with the setting, so the count can be lower. The exact key count is not the point; the table above says which fields can be missing.
 
@@ -395,21 +444,27 @@ Both formats need the access switch for the command. Step 9 shows what the switc
 
 $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text{exit 3}, & \text{switch off} \end{cases} $$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| `historyAccess` | the switch, default off | `settings.md` Privacy table |
-| exit 3 | no answer: app not running or switch off | `history_cli.go:27` |
-| audit row | time, op, count, program, no text | `historyapi/server.go:63-70` |
-| mode 0600 | only this account can open the socket | `server.go:101`, `server.go:111` |
+| Symbol | Meaning |
+|---|---|
+| `historyAccess` | the switch, default off |
+| exit 3 | no answer: app not running or switch off |
+| audit row | time, op, count, program, no text |
+| mode 0600 | only this account can open the socket |
+
+Source for each symbol:
+- `historyAccess` → <code>settings.md</code> Privacy table
+- exit 3 → <code>history_cli.go:27</code>
+- audit row → <code>historyapi/<wbr>server.go:63-70</code>
+- mode 0600 → <code>server.go:101</code>, <code>server.go:111</code>
 
 ### Plugging in the stage's numbers
 
-| Path | Switch off | Switch on | Logged? |
-|---|---|---|---|
-| `Voxt history` command | exit 3 | works | yes, when on |
-| `voxtnew.db` by the same user | readable | readable | no |
-| another macOS account | cannot reach the socket | cannot reach the socket | n/a |
-| a web page or another device | no port | no port | n/a |
+| Path | What happens |
+|---|---|
+| `Voxt history` command | switch off: exit 3; switch on: works and logs the read |
+| `voxtnew.db` by the same user | readable either way, not logged |
+| another macOS account | cannot reach the socket, either way |
+| a web page or another device | no port, either way |
 
 ### Why it does not protect the database
 

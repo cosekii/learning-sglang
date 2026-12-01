@@ -1,3 +1,17 @@
+## 2026-12-01 00:07 PST · lane d · Voxt-27 第 9 章 deep 正文横溢 与 Voxt-26 Step 7 手机循环标签相交
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1f5b0f74`，工作树干净。direction 的 Voxt-13 Ch.19–20 与 P1 Voxt-15 都已有修复在队（`563f1f1c／8ffd9e89` 的 Ch.19、`b82358f6／059523e8` 的 Ch.20），按「等复审的批次不动」不返工；本轮做 review.md 固定 `49bb89a5` 新增、仍无修复的 **P1 Voxt-27** 与 **P2 Voxt-26**，两者都在第 9 章 `history-retry-retention`。只改该组件、该章英中 deep 和本报告；舞台文字、caption、ARIA、transcript、其他章、其他书与第 1 本受保护英文未动。
+- **Voxt-27（deep 横溢）**：复现 34 个 deep 状态横溢，根因三类：三列「符号｜含义｜出处」表的 min-width 超出 360/390/430 px，正文里 `Voxt/internal/store/sqlitestore/history_retention.go:123` 等长路径不可断行（实测 443 CSS px），Step 7 的单行 `$$…object…$$` 公式宽 616 CSS px、桌面也横溢。按本书 Voxt-07 已验收的写法修：三步以上的 3 列表全部改成两列「符号｜含义／字段｜何时」，每张表下加「每个符号的出处／每个字段的出处」逐条列表；长路径统一 `<code>` + `<wbr>` 断行；Step 7 的对象公式改成 `$$` 独占行、内部 `\begin{aligned}` 三行。事实、数字、出处条目与含义逐条保留，未删内容。
+- **Voxt-26（Step 7 手机循环标签）**：中文 390 px 的「循环」与 `"app":"Mail","text":"send it to Priya."}` 相交。`LP_PHONE[6]` 由 `[228, 372]` 移到 `[228, 412]`，并把该步手机 `H` 由 430 改为 470，把标签放进说明行（y=398）与底部出处（y=458）之间的空带；JSONL 示例与出处行不动。
+- **同类残留（Step 8）**：同一变量第 8 项原为 `[228, 350]`，手机末相「循环」压到 `Never either: recording, web address,` 约 **2.0×9 CSS px**（360/390/430 英中均复现）。一并把 `LP_PHONE[7]` 移到 `[228, 404]`、该步手机 `H` 由 410 改为 450；这是同一变量、同一类碰撞的既有残留，不另建 finding。
+- **可复跑探针**：`.bot/out/voxt16-deep-overflow.mjs`（`SLUG=history-retry-retention TOTAL=09 STEPS=1,2,3,4,5,6,7,8,9`）改后为 **72 状态、0 横溢**（9 步 × 英中 × 1440/360/390/430，`.katex-error` 与裸 `$$` 均为 0）；`.bot/out/voxt26-label-probe.mjs` 手机全章为 **335 状态、Step 7／8 零文字相交、零出界**（改前 Step 7 中文 390 命中 JSONL，Step 8 六组合均命中）。摘要 `.bot/out/voxt26-label-probe/summary.json`，改后 deep 明细 `.bot/out/voxt27-deep-final/report.json`。探针另记 Step 2 刻度标签与到期字约 **0.75–0.98 CSS px** 相接、Step 3 旧卡飞出的过场重叠，二者是既有、非本轮 finding，未改。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **76 页**通过；`BOOK=voxt ONLY=9` transcript **9 步、0 flags、零 diff**；readability **9 步 0 机械问题**；`deep-check 9` 通过；`zh-check` all clear；英中 360／390／430 mobile `no layout breaks`；`STEP=7`／`STEP=8` 的英中字号门均通过；`git diff --check` 干净。未跑全站回归。
+- **分数边界**：Voxt-27 原扣 34 个 deep 状态、七步各原 #4 一分；Voxt-26 原记 Step 7 原 #4 **1/2**、该步 **23/24**。本轮只修呈现，不重打机制分，是否关闭与整章 GO 归协调固定复审；完整 EVAL 在固定复审前仍 NO-GO。Voxt-13／15 的待复审批次保持原样。
+- **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 `getBBox()`、`scrollWidth`／`clientWidth`、相位与硬门结果。未跑真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理与下一步**：自起 **4397** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看：`npx astro dev --background --port 4397 --config .bot/out/astro-z02.mjs`，`http://localhost:4397/learning-sglang/voxt/ch/history-retry-retention/?step=7`（中文切 `zh`）。下一步按复审新增项；若无新增，继续本书 P2 残留（每轮至多两个），不返工在队的 Voxt-13 Ch.19–20／Voxt-15 批次。
+
+---
+
 ## 2026-12-01 00:04 PST · lane k1 · Omni-25 Chapter 4 Step 5 StreamQueue 三种结束
 
 - **范围**：direction 指定的 Omni-08、Omni-11 Steps 2／3／6 与 Omni-77 均已在 origin 有修复，本轮只核对，不重写待审批次。实际新工作取同书下一未修 P1 **Omni-25**；本提交只完成其中的 StreamQueue 部分。未改其他书、第 1 本受保护英文或 `.bot/memory/`。

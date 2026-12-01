@@ -12,16 +12,24 @@
 
 ### 一条记录里有什么
 
-`store.Entry` 是一次完成的会话；结构体从 `Voxt/internal/store/store.go:69` 开始。这一章用到的字段：
+`store.Entry` 是一次完成的会话；结构体从 <code>Voxt/<wbr>internal/<wbr>store/<wbr>store.go:69</code> 开始。这一章用到的字段：
 
-| 字段 | 含义 | 出处 |
-|---|---|---|
-| `Kind` | `transcribe`、`translate` 或 `rewrite` | `store.go:71` |
-| `CreatedAt` | 快捷键时间；`keep()` 把 `s.StartedAt` 抄进来 | `store.go:72`、`run.go:512` |
-| `Status` | `done`、`failed` 或 `cancelled` | `store.go:73` |
-| `RawText`、`Result` | 识别听到的、最后交付的文字 | `store.go:90`、`store.go:94` |
-| `Audio` | 录音在音频文件夹里的文件名；`""` 表示没有 | `store.go:133` |
-| `AudioUntil` | 只为重试保留的录音到什么时候删 | `store.go:138` |
+| 字段 | 含义 |
+|---|---|
+| `Kind` | `transcribe`、`translate` 或 `rewrite` |
+| `CreatedAt` | 快捷键时间；`keep()` 把 `s.StartedAt` 抄进来 |
+| `Status` | `done`、`failed` 或 `cancelled` |
+| `RawText`、`Result` | 识别听到的、最后交付的文字 |
+| `Audio` | 录音在音频文件夹里的文件名；`""` 表示没有 |
+| `AudioUntil` | 只为重试保留的录音到什么时候删 |
+
+每个字段的出处：
+- `Kind` → <code>store.go:71</code>
+- `CreatedAt` → <code>store.go:72</code>、<code>run.go:512</code>
+- `Status` → <code>store.go:73</code>
+- `RawText`、`Result` → <code>store.go:90</code>、<code>store.go:94</code>
+- `Audio` → <code>store.go:133</code>
+- `AudioUntil` → <code>store.go:138</code>
 
 `session/run.go` 的 `keep()` 只在历史开着时写记录（`inHistory`，`run.go:572`）。它在 `KeepAudio` 开着、或识别失败、或会话被取消时写出 WAV（`keepsRecording`，`run.go:583`）。
 
@@ -64,12 +72,18 @@ $$ \text{row} = \{\text{kind},\ \text{app},\ \text{text},\ \text{audio}?\} $$
 
 $$ T_{\text{row}} = 90\ \text{days},\qquad T_{\text{retry}} = 7\ \text{days} = 7 \times 24 = 168\ \text{hours} $$
 
-| 符号 | 是什么 | 从哪来 |
-|---|---|---|
-| $T_{\text{row}}$ | 记录按年龄留多久 | `settings/history.go:28` |
-| $T_{\text{retry}}$ | 只为重试留的录音留多久 | `session/session.go:355` |
-| 记录钟起点 | `Entry.CreatedAt`，抄自 `s.StartedAt`（快捷键） | `run.go:512`、`session.go:169` |
-| 录音钟起点 | 重试录音保存的时刻，早于记录写下 | `run.go:550-554`、`run.go:561-564` |
+| 符号 | 是什么 |
+|---|---|
+| $T_{\text{row}}$ | 记录按年龄留多久 |
+| $T_{\text{retry}}$ | 只为重试留的录音留多久 |
+| 记录钟起点 | `Entry.CreatedAt`，抄自 `s.StartedAt`（快捷键） |
+| 录音钟起点 | 重试录音保存的时刻，早于记录写下 |
+
+每个符号的出处：
+- $T_{\text{row}}$ → <code>settings/<wbr>history.go:28</code>
+- $T_{\text{retry}}$ → <code>session/<wbr>session.go:355</code>
+- 记录钟起点 → <code>run.go:512</code>、<code>session.go:169</code>
+- 录音钟起点 → <code>run.go:550-554</code>、<code>run.go:561-564</code>
 
 ### 代入图上的数
 
@@ -101,16 +115,22 @@ $$ T_{\text{row}} = 90\ \text{days},\qquad T_{\text{retry}} = 7\ \text{days} = 7
 
 ### 分界线和删除
 
-`History.Cutoff(now)` 返回 `now.AddDate(0, 0, -h.Days())`；`CleanupOff` 开着时返回零时间（`Voxt/internal/settings/history.go:61`）。`pruneWhere` 把它变成 `created_at < cutoff`（`Voxt/internal/store/sqlitestore/history_retention.go:123`），`Prune` 用一条 `DELETE … RETURNING audio` 删行，然后删文件（`history_retention.go:135`）。
+`History.Cutoff(now)` 返回 `now.AddDate(0, 0, -h.Days())`；`CleanupOff` 开着时返回零时间（<code>Voxt/<wbr>internal/<wbr>settings/<wbr>history.go:61</code>）。`pruneWhere` 把它变成 `created_at < cutoff`（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history_retention.go:123</code>），`Prune` 用一条 `DELETE … RETURNING audio` 删行，然后删文件（`history_retention.go:135`）。
 
 $$ \text{cutoff} = \text{now} - 90\ \text{days},\qquad \text{delete row} \iff \text{created\_at} < \text{cutoff} $$
 
-| 符号 | 是什么 | 从哪来 |
-|---|---|---|
-| 今天 | 清理跑的那一刻 | `history_settings_ops.go:69` |
-| 90 天 | `History.Days()` | `settings/history.go:39` |
-| `created_at` | 记录里的 `CreatedAt`，也就是快捷键时间 | `store.go:72`、`run.go:512` |
-| `Prune` | 删记录和录音 | `history_retention.go:135` |
+| 符号 | 是什么 |
+|---|---|
+| 今天 | 清理跑的那一刻 |
+| 90 天 | `History.Days()` |
+| `created_at` | 记录里的 `CreatedAt`，也就是快捷键时间 |
+| `Prune` | 删记录和录音 |
+
+每个符号的出处：
+- 今天 → <code>history_settings_ops.go:69</code>
+- 90 天 → <code>settings/<wbr>history.go:39</code>
+- `created_at` → <code>store.go:72</code>、<code>run.go:512</code>
+- `Prune` → <code>history_retention.go:135</code>
 
 ### 代入图上的数
 
@@ -154,12 +174,18 @@ $$ \text{delete row} \iff \text{row} \in \{\, \text{rows with } \mathrm{rank}_{\
 
 `ROW_NUMBER() OVER (PARTITION BY kind ORDER BY created_at DESC, id DESC)` 把每种功能的记录按从新到旧编号；编号 `n > N` 的行都删（`history_retention.go:129`）。
 
-| 符号 | 是什么 | 从哪来 |
-|---|---|---|
-| `kind` | transcribe、translate 或 rewrite | `store.go:71` |
-| $N$ | 每种功能留几条 | `settings/history.go:50` |
-| `n > N` | 超过该功能最新 N 条的行 | `history_retention.go:129` |
-| 0 | 不限，默认值 | `settings/history.go:19` |
+| 符号 | 是什么 |
+|---|---|
+| `kind` | transcribe、translate 或 rewrite |
+| $N$ | 每种功能留几条 |
+| `n > N` | 超过该功能最新 N 条的行 |
+| 0 | 不限，默认值 |
+
+每个符号的出处：
+- `kind` → <code>store.go:71</code>
+- $N$ → <code>settings/<wbr>history.go:50</code>
+- `n > N` → <code>history_retention.go:129</code>
+- 0 → <code>settings/<wbr>history.go:19</code>
 
 ### 代入图上的数
 
@@ -201,15 +227,20 @@ $$ \text{delete row} \iff \text{row} \in \{\, \text{rows with } \mathrm{rank}_{\
 
 $$ \text{AudioUntil} = t_{\text{fail}} + 7\ \text{days} $$
 
-| 符号 | 是什么 | 从哪来 |
-|---|---|---|
-| $t_{\text{fail}}$ | 重试录音保存的时间 | `run.go:553` |
-| `AudioRetention` | 默认 7 天 | `session/session.go:355` |
-| `AudioUntil` | 重试副本到期的时间 | `store.go:138` |
+| 符号 | 是什么 |
+|---|---|
+| $t_{\text{fail}}$ | 重试录音保存的时间 |
+| `AudioRetention` | 默认 7 天 |
+| `AudioUntil` | 重试副本到期的时间 |
+
+每个符号的出处：
+- $t_{\text{fail}}$ → <code>run.go:553</code>
+- `AudioRetention` → <code>session/<wbr>session.go:355</code>
+- `AudioUntil` → <code>store.go:138</code>
 
 ### 扫描和带守卫的删除
 
-`expireRecordings` 在应用启动时开始，先立刻调一次 `History.ExpireAudio`，之后每次睡 1 小时再调，而且只在应用运行时调（`Voxt/history_retry.go:89`、`history_retry.go:91-107`）。到期不等于删除：`AudioUntil` 过后的第一次清扫才删。查询选 `audio != '' AND audio_until > 0 AND audio_until <= now` 的行；每条删除都带 `WHERE seq = ? AND audio = ? AND audio_until > 0`，所以期间被重试过的行不会被清掉（`Voxt/internal/store/sqlitestore/history.go` 的 `ExpireAudio`）。行更新完再删文件。
+`expireRecordings` 在应用启动时开始，先立刻调一次 `History.ExpireAudio`，之后每次睡 1 小时再调，而且只在应用运行时调（`Voxt/history_retry.go:89`、`history_retry.go:91-107`）。到期不等于删除：`AudioUntil` 过后的第一次清扫才删。查询选 `audio != '' AND audio_until > 0 AND audio_until <= now` 的行；每条删除都带 `WHERE seq = ? AND audio = ? AND audio_until > 0`，所以期间被重试过的行不会被清掉（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go</code> 的 `ExpireAudio`）。行更新完再删文件。
 
 ### 代入图上的数
 
@@ -295,29 +326,47 @@ $$ \text{row}' = \mathrm{retry}(\text{audio.wav},\ \text{settings now}),\qquad \
 
 `historyapi.Row` 是结构定义；结构体从 `Voxt/internal/historyapi/row.go:22` 开始。`omitempty` 标在 `app`、`instruction`、`target_lang`、`selection`、`typed` 上（`row.go:26`、`row.go:29-32`）。JSONL 渲染器把整行编码（`render.go:38-42`），所以空的可选字段连键都不出现。
 
-$$ \text{object} = \{\text{id},\ \text{created\_at},\ \text{kind},\ \text{app}?,\ \text{text},\ \text{heard},\ \text{instruction}?,\ \text{target\_lang}?,\ \text{selection}?,\ \text{typed}?\} $$
+$$
+\begin{aligned}
+\text{object} = \{\, & \text{id},\ \text{created\_at},\ \text{kind},\\
+& \text{app}?,\ \text{text},\ \text{heard},\ \text{instruction}?,\\
+& \text{target\_lang}?,\ \text{selection}?,\ \text{typed}? \}
+\end{aligned}
+$$
 
-| 字段 | 什么时候进对象 | 从哪来 |
-|---|---|---|
-| `id` | 总是 | `row.go:23` |
-| `created_at` | 总是 | `row.go:24` |
-| `kind` | 总是 | `row.go:25` |
-| `app` | 知道应用时（`omitempty`） | `row.go:26` |
-| `text` | 总是 | `row.go:27` |
-| `heard` | 总是 | `row.go:28` |
-| `instruction` | 带口述的改写（`omitempty`） | `row.go:29`、`row.go:44-49` |
-| `target_lang` | 翻译（`omitempty`） | `row.go:30` |
-| `selection` | 包含选中文字打开时（`omitempty`） | `row.go:31`、`row.go:44-45` |
-| `typed` | 该设置 + 改写 + 口述（`omitempty`） | `row.go:32`、`row.go:46-48` |
+| 字段 | 什么时候进对象 |
+|---|---|
+| `id` | 总是 |
+| `created_at` | 总是 |
+| `kind` | 总是 |
+| `app` | 知道应用时（`omitempty`） |
+| `text` | 总是 |
+| `heard` | 总是 |
+| `instruction` | 带口述的改写（`omitempty`） |
+| `target_lang` | 翻译（`omitempty`） |
+| `selection` | 包含选中文字打开时（`omitempty`） |
+| `typed` | 该设置 + 改写 + 口述（`omitempty`） |
+
+每个字段的出处：
+- `id` → <code>row.go:23</code>
+- `created_at` → <code>row.go:24</code>
+- `kind` → <code>row.go:25</code>
+- `app` → <code>row.go:26</code>
+- `text` → <code>row.go:27</code>
+- `heard` → <code>row.go:28</code>
+- `instruction` → <code>row.go:29</code>、<code>row.go:44-49</code>
+- `target_lang` → <code>row.go:30</code>
+- `selection` → <code>row.go:31</code>、<code>row.go:44-45</code>
+- `typed` → <code>row.go:32</code>、<code>row.go:46-48</code>
 
 ### 代入图上的数
 
-| 记录 | `app` | `instruction` | `target_lang` | 对象里的键 |
-|---|---|---|---|---|
-| 听写，应用未知 | 没有 | 没有 | 没有 | 10 个里的 8 个 |
-| 听写，Mail | `Mail` | 没有 | 没有 | 10 个里的 9 个 |
-| 翻译 | `Mail` | 没有 | 有 | 10 个 |
-| 带口述的改写 | `Mail` | 有 | 没有 | 10 个 |
+| 记录 | 对象里的键 |
+|---|---|
+| 听写，应用未知 | 10 个里的 8 个：没有 `app`、`instruction` 或 `target_lang` |
+| 听写，Mail | 10 个里的 9 个：有 `app` |
+| 翻译 | 10 个：有 `app`（`Mail`）和 `target_lang` |
+| 带口述的改写 | 10 个：有 `app`（`Mail`）和 `instruction` |
 
 `selection` 和 `typed` 还要设置打开才加，所以键数可能更少。重点不是数键，而是上表哪几个字段可能缺席。
 
@@ -395,21 +444,27 @@ Markdown 有意丢掉字段：它适合阅读和做笔记，不是完整备份�
 
 $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text{exit 3}, & \text{switch off} \end{cases} $$
 
-| 符号 | 是什么 | 从哪来 |
-|---|---|---|
-| `historyAccess` | 开关，默认关 | `settings.md` 隐私表 |
-| 退出码 3 | 没有回答：应用没跑或开关关 | `history_cli.go:27` |
-| 审计行 | 时间、操作、条数、程序，无文字 | `historyapi/server.go:63-70` |
-| 权限 0600 | 只有这个账户能打开 socket | `server.go:101`、`server.go:111` |
+| 符号 | 是什么 |
+|---|---|
+| `historyAccess` | 开关，默认关 |
+| 退出码 3 | 没有回答：应用没跑或开关关 |
+| 审计行 | 时间、操作、条数、程序，无文字 |
+| 权限 0600 | 只有这个账户能打开 socket |
+
+每个符号的出处：
+- `historyAccess` → <code>settings.md</code> 隐私表
+- 退出码 3 → <code>history_cli.go:27</code>
+- 审计行 → <code>historyapi/<wbr>server.go:63-70</code>
+- 权限 0600 → <code>server.go:101</code>、<code>server.go:111</code>
 
 ### 代入图上的数
 
-| 路径 | 开关关 | 开关开 | 记账？ |
-|---|---|---|---|
-| `Voxt history` 命令 | 退出码 3 | 能用 | 开着时记 |
-| 同一用户读 `voxtnew.db` | 能读 | 能读 | 不记 |
-| 另一个 macOS 账户 | 到不了 socket | 到不了 socket | 不适用 |
-| 网页或另一台设备 | 没有端口 | 没有端口 | 不适用 |
+| 路径 | 会怎样 |
+|---|---|
+| `Voxt history` 命令 | 开关关：退出码 3；开关开：能用，并记下这次读取 |
+| 同一用户读 `voxtnew.db` | 开不开都能读，不记 |
+| 另一个 macOS 账户 | 开不开都到不了 socket |
+| 网页或另一台设备 | 开不开都没有端口 |
 
 ### 为什么它不保护数据库
 
