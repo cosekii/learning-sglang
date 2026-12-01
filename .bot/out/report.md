@@ -1,3 +1,14 @@
+## 2026-12-01 06:30 PST · lane k2 · ML-70 Chapter 15 Step 2 分开两个进程视野
+
+- **范围与修复**：开始 HEAD 与 `origin/tutorials` 均为 `00f7e0e2`，工作树干净。按 owner order 取 **ML-70**。`6c8074a8` 已把 `memory_summary` 橙圈缩到 scheduler、`_dump_snapshot` 蓝圈放到 worker，并用 `list_gpu_processes`／NVML 圈出整卡，本单元不重画这些对象。双语 deep 原公式仍写 `S_summary = S_snap = {调用它的进程}`，容易把两个不同进程等成一个集合；现改为 `S_summary={scheduler}`、`S_snap={worker}`，`S_list` 仍是使用这张 GPU 的进程。快照的 per-process 边界、MDX 出处和舞台保持不变。
+- **定点机制与呈现矩阵**：`.bot/out/ml70-current/report.json` 为 **6 舞台入口、30 舞台状态＋8 deep 状态、4 张截图、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和 Step 2 全部五相；deep 覆盖双语 1440／360／390／430 px。逐相顺序为 `memory_summary`→`_dump_snapshot`→`list_gpu_processes`，最终 scope 分别为 `scheduler／worker／rank`。最低 **11.76 CSS px**，重叠、SVG 出界、页面与 deep 横溢均为 0，drawer 焦点进入、Escape 关闭和焦点返回全过。可复跑 `BASE=http://localhost:4532/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/ STEPS=2 OUT=.bot/out/ml70-current node .bot/out/ml15-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；Chapter 15 transcript 重生成 **6 步、0 flags、1,300 词**，SHA-256 `ce9015d8a795d7f3e28ffdf8fd7177005cd2dd1b42f56b8b331f8308d6b1d993`；Step 2 readability **0 机械问题**；`deep-check 15`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 2 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「memory_summary 和快照各看自己的进程；要看整卡进程，就用 list_gpu_processes。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。ML-70 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界**：代表图 `.bot/out/ml70-current/en-desktop-s2-final.png` 和 `en-1440-s2-deep.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自固定 PyTorch 2.9.1 API 出处、最终双语公式、真实 DOM、逐相 scope、几何和机械门。未运行真实训练、NVML、模型、GPU、CI、全站回归或主人最终视觉验收。本地复看地址为 `http://localhost:4532/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/?step=2`。
+- **提交纪律与下一步**：双语 deep 和本报告进入同一个教程提交，不做无教程改动的记录提交。下一单元按 owner order 核对 **ML-71**。
+
+---
+
 ## 2026-12-01 06:22 PST · lane k2 · ML-69 Chapter 6 Step 1 末相四卡复核与 ML-68 证据修正
 
 - **同批 ML-68 修正**：`79cab446` 的收尾正文曾使 `.bot/out/ml18-audit.mjs` 的旧断言失效。现按选项 (a) 恢复 `1f709401` 的正文，保留 `End`／「收尾」标题，再在该源码树上运行报告原命令。`.bot/out/ml68-current/report.json` 已重新生成，结果为 **30 舞台状态＋8 deep 状态、`failures=[]`**，不是沿用旧文件。ML-68 的作者分更正为 **23/24**，因为原 #7 保持 **1/2**，没有新增收尾问题。这个教程正文修正与 ML-69 验证、本报告放在同一提交，不做 audit-only 或 report-only 提交。

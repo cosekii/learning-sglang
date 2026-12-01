@@ -43,7 +43,7 @@ Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca07
 
 ### Formula and symbols
 
-$$S_{\text{summary}}=S_{\text{snap}}=\{\text{the calling process}\},\quad S_{\text{list}}=\{\text{processes using this GPU}\}$$
+$$S_{\text{summary}}=\{\text{scheduler}\},\quad S_{\text{snap}}=\{\text{worker}\},\quad S_{\text{list}}=\{\text{processes using this GPU}\}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|

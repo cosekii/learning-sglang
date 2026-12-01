@@ -43,7 +43,7 @@ $$\Delta M_{\text{alloc}}=0,\quad \Delta M_{\text{res}}>0 \;\Rightarrow\; \text{
 
 ### 公式与符号
 
-$$S_{\text{summary}}=S_{\text{snap}}=\{\text{调用它的进程}\},\quad S_{\text{list}}=\{\text{使用这张 GPU 的进程}\}$$
+$$S_{\text{summary}}=\{\text{scheduler}\},\quad S_{\text{snap}}=\{\text{worker}\},\quad S_{\text{list}}=\{\text{使用这张 GPU 的进程}\}$$
 
 | 符号 | 含义 | 来源 |
 |---|---|---|
