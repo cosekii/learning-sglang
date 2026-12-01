@@ -157,12 +157,15 @@ streaming cascade 保存文字消息，不保存 Qwen 的 codec 行记录，因�
 ### 公式
 
 $$
-E = \max\{e_i \mid e_i \leq \min(D,H)\}
+\begin{aligned}
+E = \max\bigl(\{0\} \cup \{e_i \mid {}& \\
+& e_i \leq \min(D,H)\}\bigr)
+\end{aligned}
 $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---:|---|
-| $E$ | 最后保留句的声音结束位置 | 1,000 ms | 本步 |
+| $E$ | 最后保留句的声音结束位置；0 表示没有完整句子 | 1,000 ms | 本步 |
 | $i$ | 句子编号 | 1、2、3 | 构造句子列表 |
 | $e_i$ | 第 $i$ 句的声音结束位置 | 1,000；2,000；2,500 ms | 构造进度点 |
 | $D$ | 已交付位置 | 2,000 ms | 第 1 步 |
@@ -174,13 +177,15 @@ $$
 - min(D,H) = 1,200 ms 时，只有 1,000 ms 符合，所以 dialog 保留第 1 句。
 - 听者已经听到第 2 句的 `1,200 − 1,000 = 200 ms`，但句子模式不能保留这句的一部分，因此保留前缀会标成不确定。
 
+**空输入检查，本步未画。** 如果 `min(D,H) = 0`，或者切点前没有说完的句子，候选集为空，`E = 0`，没有完整句子可保留。遇到缺失端点时，只对已知位置取较小值：只有 H 就用 H，只有 D 就用 D，两者都未知就用 0。如果裁切后留下的空 assistant 条目后面还有消息，`join_around` 会删除它，并合并前后两条 user 消息。
+
 默认是 `method: sentence`。`forced` 为完整句子增加词结束位置。`asr`，或配置 `heard_asr_url` 的 `forced`，可以转写被打断句子的声音前缀，再保留严格匹配的文字前缀。ASR 失败、超时或开头不匹配不会给被打断的句子增加更细前缀。forced 对齐仍保留句子结束位置和已经报告的词结束位置。这些变体不进入本步对照图。
 
 ### 接下来
 
 native MiniCPM-o 不裁切文字句子或 80 ms 行。客户端 truncate 保留完整的一秒单元。
 
-出处：`sglang_omni/models/streaming_cascade/dialog.py:66-78,857-917`；`sglang_omni/models/streaming_cascade/alignment.py:98-138,219-229,389-522`；`tests/unit_test/models/test_streaming_cascade.py:320-348`。
+出处：<code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-78,857-917</code>；<code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>alignment.py:98-138,219-229,389-522</code>；<code>tests/<wbr>unit_test/<wbr>models/<wbr>test_streaming_cascade.py:320-348</code>。
 
 ## 第 6 步 · MiniCPM-o 保留完整单元
 

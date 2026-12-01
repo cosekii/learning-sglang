@@ -157,12 +157,15 @@ Sources: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>thinker_session.py:3
 ### Formula
 
 $$
-E = \max\{e_i \mid e_i \leq \min(D,H)\}
+\begin{aligned}
+E = \max\bigl(\{0\} \cup \{e_i \mid {}& \\
+& e_i \leq \min(D,H)\}\bigr)
+\end{aligned}
 $$
 
 | Symbol | Meaning | Value | Source |
 |---|---|---:|---|
-| $E$ | Last retained sentence-ending position | 1,000 ms | This step |
+| $E$ | Last retained sentence-ending position; 0 means no complete sentence | 1,000 ms | This step |
 | $i$ | Sentence number | 1, 2, 3 | Constructed sentence list |
 | $e_i$ | Audio-ending position of sentence $i$ | 1,000; 2,000; 2,500 ms | Constructed progress points |
 | $D$ | Delivered position | 2,000 ms | Step 1 |
@@ -174,13 +177,15 @@ $$
 - At min(D,H) = 1,200 ms, only 1,000 ms qualifies, so the dialog retains sentence 1.
 - The listener heard `1,200 − 1,000 = 200 ms` into sentence 2, but sentence mode cannot retain part of that sentence. The retained prefix is marked uncertain.
 
+**Empty-input check · not drawn.** If `min(D,H) = 0`, or no sentence has ended by the cut, the candidate set is empty, `E = 0`, and no complete sentence remains. For missing endpoints, the minimum ranges over known positions only: H alone gives H, D alone gives D, and neither gives 0. When another message follows an assistant entry left empty by the cut, `join_around` deletes that entry and joins the adjacent user messages.
+
 The default is `method: sentence`. `forced` adds word-ending information for completed sentences. `asr`, or `forced` with `heard_asr_url`, can transcribe the interrupted sentence prefix and retain a strict matching text prefix. ASR failure, timeout or a mismatched beginning adds no finer prefix for the interrupted sentence. Forced alignment still retains its sentence end and any word ends already reported. Those variants are not part of this stage's comparison.
 
 ### Next
 
 Native MiniCPM-o does not cut text sentences or 80 ms rows. Its client truncate keeps complete one-second units.
 
-Sources: `sglang_omni/models/streaming_cascade/dialog.py:66-78,857-917`; `sglang_omni/models/streaming_cascade/alignment.py:98-138,219-229,389-522`; `tests/unit_test/models/test_streaming_cascade.py:320-348`.
+Sources: <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>dialog.py:66-78,857-917</code>; <code>sglang_omni/<wbr>models/<wbr>streaming_cascade/<wbr>alignment.py:98-138,219-229,389-522</code>; <code>tests/<wbr>unit_test/<wbr>models/<wbr>test_streaming_cascade.py:320-348</code>.
 
 ## Step 6 · MiniCPM-o keeps whole units
 
