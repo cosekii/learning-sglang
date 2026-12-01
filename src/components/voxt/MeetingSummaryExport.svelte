@@ -61,8 +61,8 @@
     en: 'The picture builds in order: the five stored lines pack into one batch, five lines and 106 runes against the limits 250 lines and 20,000 runes. The request goes out as a JSON list with the dictionary riding along, the answer fixes Preeya to Priya but leaves line 4 out, and the stored transcript changes only that one word. A last line says a failed batch keeps its lines and the rest land in one save.',
     zh: '画面按顺序形成：五行存稿打进一批，5 行、106 字对照上限 250 行、20,000 字。请求以 JSON 清单发出，词典跟着走；答案把 Preeya 改成 Priya，但漏了第 4 行；存回的终稿只改了那一个词。最后一行说失败的一批保留原文，其余批次一次存回。',
   }, {
-    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines, ${recordRunes} runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row. A second panel shows the same call at full length: 100,000 runes become 9 windows, 9 short summaries, then 3, then 1.`,
-    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行，${recordRunes} 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、9 段小总结，再合成 3 段、最后 1 段。`,
+    en: `The picture builds in order: the summary re-reads the stored transcript as speaker and text lines — the corrected text if correction landed, the recognized text if it failed — and ${recordRunes} runes fit one 12,000-rune window. The answer appears as a JSON object with a title, a body and one to-do, stored on the meeting row, and the summary is written in your main language. A second panel shows the same call at full length: 100,000 runes become 9 windows, each short answer cut to 4,000 runes, then 3, then 1.`,
+    zh: `画面按顺序形成：总结把存好的终稿重读成说话人加文字的行——纠正成功读改好的、失败读识别的——${recordRunes} 字装进一个 12,000 字的窗。答案以一个 JSON 对象出现：标题、正文和一条待办，存到会议行上，总结用你的主要语言写。第二个面板展示同一场会议的完整长度：100,000 字切成 9 个窗、每段小总结裁到 4,000 字，再合成 3 段、最后 1 段。`,
   }, {
     en: 'The picture builds in order: the question who will send the file appears above a strip of the long call\'s 17 windows. The question\'s words appear, window 12 lights up as the match, and one 6,000-rune window fills the budget alone. The request carries the question, earlier answers, the summary and window 12, the transcript outranks the summary, and the answer Speaker 1 on Friday is saved to the meeting\'s chat.',
     zh: '画面按顺序形成：问题 who will send the file 出现在长会议的 17 个窗的条带上方。问题的词出现，第 12 窗作为命中亮起，一个 6,000 字的窗独自占满预算。请求带着问题、历史问答、总结和第 12 窗，终稿比总结更算数，答案 Speaker 1 周五发存进会议的问答记录。',
@@ -115,7 +115,7 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 76 }, { x: 15, y: 362, w: 270, h: 76 }, { x: 15, y: 454, w: 270, h: 76 }, { x: 15, y: 546, w: 270, h: 60 }, { x: 15, y: 622, w: 270, h: 80 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 96 }, { x: 15, y: 372, w: 270, h: 100 }, { x: 15, y: 488, w: 270, h: 140 }, { x: 15, y: 644, w: 270, h: 76 }],
-    [{ x: 15, y: 64, w: 270, h: 190 }, { x: 15, y: 270, w: 270, h: 60 }, { x: 15, y: 346, w: 270, h: 150 }, { x: 15, y: 512, w: 270, h: 160 }, { x: 15, y: 688, w: 270, h: 70 }],
+    [{ x: 15, y: 64, w: 270, h: 216 }, { x: 15, y: 282, w: 270, h: 52 }, { x: 15, y: 346, w: 270, h: 170 }, { x: 15, y: 528, w: 270, h: 160 }, { x: 15, y: 700, w: 270, h: 44 }],
     [{ x: 15, y: 64, w: 270, h: 130 }, { x: 15, y: 210, w: 270, h: 110 }, { x: 15, y: 336, w: 270, h: 76 }, { x: 15, y: 428, w: 270, h: 150 }, { x: 15, y: 594, w: 270, h: 120 }],
     [{ x: 15, y: 64, w: 270, h: 180 }, { x: 15, y: 260, w: 270, h: 160 }, { x: 15, y: 436, w: 270, h: 70 }, { x: 15, y: 522, w: 270, h: 110 }, { x: 15, y: 648, w: 270, h: 60 }],
     [{ x: 15, y: 64, w: 270, h: 120 }, { x: 15, y: 200, w: 270, h: 100 }, { x: 15, y: 316, w: 270, h: 100 }, { x: 15, y: 432, w: 270, h: 100 }, { x: 15, y: 556, w: 270, h: 80 }],
@@ -339,10 +339,10 @@
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/manager_summary.go, summary.go.', '出处：internal/meeting/manager_summary.go、summary.go。')}</text>
         {:else}
-          <rect x="15" y="64" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <rect x="15" y="64" width="270" height="216" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="30" y="88" class="label">{t('THE SUMMARY RE-READS THE STORE', '总结重读存好的终稿')}</text>
           {#each recordLines as line, i}
-            <text x="30" y={114 + i * 25} class="mono">{line.length > 26 ? line.slice(0, 25) + '…' : line}</text>
+            <text x="30" y={114 + i * 25} class="mono">{line}</text>
           {/each}
           <text x="30" y="248" class="detail">{t('corrected if it landed,', '纠正成功读改好的，')}</text>
           <text x="30" y="266" class="detail">{t('recognized if it failed', '失败读识别的')}</text>
@@ -350,20 +350,22 @@
             <text x={W / 2} y="306" text-anchor="middle" class="formula">{recordRunes} ≤ {(VOXT_SUMMARY_WINDOW_MAX_RUNES / 1000).toFixed(0)},000 {t('runes → 1 window', '字 → 1 个窗')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="346" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
+            <rect x="15" y="346" width="270" height="170" rx="10" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5" />
             <text x="30" y="372" class="label blue">{t('THE ANSWER · JSON', '答案 · JSON')}</text>
             <text x="30" y="398" class="mono">title · "Thursday plan"</text>
-            <text x="30" y="422" class="mono">content · "Priya joins…"</text>
-            <text x="30" y="446" class="mono">todo_list · ["Speaker 1…"]</text>
-            <text x="30" y="474" class="detail">{t('stored: title + summary', '存回：标题 + 总结')}</text>
+            <text x="30" y="422" class="mono">content · "Priya joins Thursday;</text>
+            <text x="30" y="442" class="mono">budget first, then the file…"</text>
+            <text x="30" y="466" class="mono">todo_list · ["Speaker 1 sends</text>
+            <text x="30" y="486" class="mono">the file Friday"]</text>
+            <text x="30" y="510" class="detail">{t('stored: title + summary', '存回：标题 + 总结')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="15" y="512" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="30" y="536" class="label">{t('THE FULL-LENGTH CALL', '完整长度的会议')}</text>
-            <text x="30" y="562" class="detail">{(VOXT_LONG_MEETING_RUNES / 1000).toFixed(0)},000 {t('runes (constructed)', '字（构造例）')}</text>
-            <text x="30" y="592" class="formula">9 {t('windows', '个窗')} → 9 {t('short', '段小总结')}</text>
-            <text x="30" y="616" class="formula">→ 3 → 1</text>
-            <text x="30" y="646" class="detail">{t(`each answer cut to ${(VOXT_SUMMARY_INTERMEDIATE_MAX_RUNES / 1000).toFixed(0)},000 runes`, `每段答案裁到 ${(VOXT_SUMMARY_INTERMEDIATE_MAX_RUNES / 1000).toFixed(0)},000 字`)}</text>
+            <rect x="15" y="528" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="552" class="label">{t('THE FULL-LENGTH CALL', '完整长度的会议')}</text>
+            <text x="30" y="578" class="detail">{(VOXT_LONG_MEETING_RUNES / 1000).toFixed(0)},000 {t('runes (constructed)', '字（构造例）')}</text>
+            <text x="30" y="608" class="formula">9 {t('windows', '个窗')} → 9 {t('short', '段小总结')}</text>
+            <text x="30" y="632" class="formula">→ 3 → 1</text>
+            <text x="30" y="662" class="detail">{t(`each answer cut to ${(VOXT_SUMMARY_INTERMEDIATE_MAX_RUNES / 1000).toFixed(0)},000 runes`, `每段答案裁到 ${(VOXT_SUMMARY_INTERMEDIATE_MAX_RUNES / 1000).toFixed(0)},000 字`)}</text>
           {/if}
           {#if phase >= 4}
             <text x="30" y="714" class="detail">{t('written in your main language', '用你的主要语言写')}</text>
