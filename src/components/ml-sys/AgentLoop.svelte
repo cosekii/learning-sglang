@@ -25,6 +25,14 @@
     foot: 'Constructed IDs and counts; assignment count is not active load.', footZh: '构造 ID 和计数；分配计数不是当前负载。',
     mobileFoot: 'Constructed IDs · count ≠ active load.', mobileFootZh: '构造 ID · 计数 ≠ 当前负载。',
     phaseCount: 5, desktopH: 720, phoneH: 1100,
+  }, {
+    caption: "A yields one tool call, released in finally. Any tool exception stops before that iteration's tool responses are appended.",
+    captionZh: 'A 产生一个工具调用，实例在 finally 中释放。任何工具异常都会在工具结果追加前停止循环。',
+    title: 'Execute, release, or stop', titleZh: '执行、释放，或停止',
+    mobileTitle: 'Tool: execute · release · stop', mobileTitleZh: '工具：执行 · 释放 · 停止',
+    foot: 'Constructed success and exception alternatives; no external tool ran.', footZh: '构造成功与异常两种分支；未运行外部工具。',
+    mobileFoot: 'Constructed branches · no external tool ran.', mobileFootZh: '构造分支 · 未运行外部工具。',
+    phaseCount: 5, desktopH: 720, phoneH: 1100,
   }];
   let step = $state(0);
   $effect(() => {
@@ -74,6 +82,7 @@
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <defs>
         <marker id="agent-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" /></marker>
+        <marker id="agent-tool-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" /></marker>
       </defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
@@ -254,6 +263,84 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: what happens when A contains a tool call?', '下一步：A 里有工具调用时会发生什么？')}</text>
+      {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('A stays in the record with mask 1', 'A 已以 mask 1 留在记录里')}</text>
+        {#each N.AGENT_LOOP.A as id, i}
+          <rect x={phone ? 62 + i * 64 : 252 + i * 76} y="84" width={phone ? 54 : 66} height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 89 + i * 64 : 285 + i * 76} y="114" text-anchor="middle" class="small strong">{id}</text>
+          <text x={phone ? 89 + i * 64 : 285 + i * 76} y="151" text-anchor="middle" class="tiny">mask=1</text>
+        {/each}
+        {#if !phone}
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x="34" y="205" width="126" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="97" y="235" text-anchor="middle" class="small strong">parse A</text>
+            <text x="97" y="262" text-anchor="middle" class="tiny">1 FunctionCall</text>
+            <line x1="160" y1="246" x2="182" y2="246" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="187" y="205" width="126" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="250" y="235" text-anchor="middle" class="small strong">tool.create()</text>
+            <text x="250" y="262" text-anchor="middle" class="tiny">instance i</text>
+            <line x1="313" y1="246" x2="335" y2="246" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+            <rect x="340" y="205" width="142" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="411" y="235" text-anchor="middle" class="small strong">tool.execute</text>
+            <text x="411" y="262" text-anchor="middle" class="tiny">(i, arguments)</text>
+            <line x1="482" y1="246" x2="504" y2="246" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <rect data-tool-release="i" x="509" y="205" width="176" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="597" y="235" text-anchor="middle" class="small strong">finally: release(i)</text>
+            <text x="597" y="262" text-anchor="middle" class="tiny">{t('created instance only', '仅限已创建实例')}</text>
+            <rect x="190" y="340" width="340" height="70" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="370" text-anchor="middle" class="small strong">{t('success → tool response', '成功 → 工具结果')}</text>
+            <text x="360" y="394" text-anchor="middle" class="tiny">{t('gathered after release', '释放后汇总结果')}</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect x="36" y="455" width="648" height="170" rx="13" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="6 4" />
+            <text x="58" y="485" class="tiny strong">{t('ALTERNATIVE · execute throws', '另一种情况 · 执行抛出异常')}</text>
+            <text x="58" y="520" class="small">finally {t('still releases created i', '仍释放已创建的 i')}</text>
+            <text x="58" y="550" class="small">return Exception → gather → break</text>
+            <text x="58" y="580" class="small strong">{t('A stays · this iteration’s tool responses never append', 'A 保留 · 本轮工具结果不追加')}</text>
+            <text x="58" y="606" class="tiny">{t('no tool-response tokenization happens on this branch', '这个分支不再编码工具结果')}</text>
+          </g>
+        {:else}
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x="45" y="190" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="218" text-anchor="middle" class="small strong">parse A</text>
+            <text x="150" y="242" text-anchor="middle" class="tiny">1 FunctionCall</text>
+            <line x1="150" y1="256" x2="150" y2="278" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="45" y="283" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="311" text-anchor="middle" class="small strong">tool.create() · i</text>
+            <text x="150" y="335" text-anchor="middle" class="tiny">{t('instance created', '实例已创建')}</text>
+            <line x1="150" y1="349" x2="150" y2="371" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+            <rect x="45" y="376" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="404" text-anchor="middle" class="small strong">tool.execute</text>
+            <text x="150" y="428" text-anchor="middle" class="tiny">(i, arguments)</text>
+            <line x1="150" y1="442" x2="150" y2="464" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <rect data-tool-release="i" x="45" y="469" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="497" text-anchor="middle" class="small strong">finally: release(i)</text>
+            <text x="150" y="521" text-anchor="middle" class="tiny">{t('created instance only', '仅限已创建实例')}</text>
+            <rect x="45" y="560" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="588" text-anchor="middle" class="small strong">{t('success → response', '成功 → 工具结果')}</text>
+            <text x="150" y="612" text-anchor="middle" class="tiny">{t('gathered after release', '释放后汇总结果')}</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect x="25" y="665" width="250" height="300" rx="13" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="6 4" />
+            <text x="43" y="695" class="tiny strong">{t('ALTERNATIVE · execute throws', '另一种情况 · 执行异常')}</text>
+            <text x="43" y="735" class="small">finally {t('still releases i', '仍释放 i')}</text>
+            <text x="43" y="775" class="small">return Exception</text>
+            <text x="43" y="810" class="small">gather → break</text>
+            <text x="43" y="850" class="small strong">{t('A stays · tool responses', 'A 保留 · 本轮工具结果')}</text>
+            <text x="43" y="878" class="small strong">{t('never append on this branch', '在这个分支不追加')}</text>
+            <text x="43" y="920" class="tiny">{t('no tool-response tokenization', '不再编码工具结果')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t(phone ? 'Next: how does T join the IDs?' : 'Next: how does the successful tool response join the IDs?', phone ? '下一步：T 怎样加入 ID？' : '下一步：成功的工具结果怎样加入 ID？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

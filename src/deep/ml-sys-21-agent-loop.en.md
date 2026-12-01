@@ -70,3 +70,38 @@ The response mask gains $[1,1,1]$, one for each A token. The mapping is an LRU c
 A contains one tool call. The next step creates and executes the tool instance, releases it in `finally`, and shows the exception branch.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:43-104` and `tool_agent_loop.py:59-78`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`.
+
+## Step 3 · Execute, release, or stop
+
+**One sentence.** A produces one tool call whose created instance is released in `finally`; a tool exception stops the loop before that iteration's tool responses are appended.
+
+### On the stage
+
+- A is already appended with mask 1. The parser reads this model span and produces one `FunctionCall`.
+- The successful path is `tool.create()` → instance `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → a gathered tool response.
+- Release is conditional on having both a tool and a created instance ID. It is not general loop-exit cleanup.
+- The dashed branch is a separate alternative, not another event in the successful request. If `execute` throws, `finally` still releases the created `i`; `_call_tool` returns the exception, `asyncio.gather` collects it, and `run` breaks.
+- That exception branch does not tokenize or append this iteration's tool responses. A remains in the record.
+
+### Formula and symbols
+
+$$\text{created}(i)\Rightarrow \text{finally: release}(i)$$
+$$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{break before tool-token append}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $i$ | Instance returned by `tool.create()` | Constructed instance |
+| $R$ | Results gathered from this iteration's tool calls | Pinned `asyncio.gather` |
+| A | Model span already in the record | Step 2: 3 IDs, mask 1 |
+
+### The numbers on the stage
+
+This example has one parsed call and one created instance. With parallel calls, any returned `Exception` prevents all of that iteration's tool responses from being appended, including successful sibling responses.
+
+The displayed `finally` covers the success path and the caught-exception path after creation. The chapter does not claim that `release` itself cannot fail. Malformed calls are not shown: the pinned TODO says they are not yet appended back to the prompt.
+
+### Next
+
+The successful tool response now needs token IDs. The next step checks the strict fit, appends T with mask 0, and reuses S1 for B.
+
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-106,136-166`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`.

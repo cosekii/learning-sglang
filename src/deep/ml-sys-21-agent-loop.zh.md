@@ -70,3 +70,38 @@ A 对应追加的 response mask 是 $[1,1,1]$。实现中的映射使用 LRU cac
 A 里有一个工具调用。下一步创建并执行工具实例，在 `finally` 中释放，并展示异常分支。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:43-104` 和 `tool_agent_loop.py:59-78`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`。
+
+## 第 3 步 · 执行、释放，或停止
+
+**一句话。** A 产生一个工具调用，已创建的实例在 `finally` 中释放；工具异常会在本轮工具结果追加前停止循环。
+
+### 图上是什么
+
+- A 已经以 mask 1 加入记录。解析器读取这段模型输出，得到一个 `FunctionCall`。
+- 成功路径是 `tool.create()` → 实例 `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → 汇总工具结果。
+- 只有 tool 和已创建的实例 ID 都存在时才释放。这不是整个 loop 结束时的统一清理。
+- 虚线分支是另一种情况，不是成功请求里的又一个事件。若 `execute` 抛出异常，`finally` 仍释放已创建的 `i`；`_call_tool` 返回异常，`asyncio.gather` 收集它，`run` 停止。
+- 异常分支不再编码或追加本轮工具结果，A 仍保留在记录里。
+
+### 公式与符号
+
+$$\text{created}(i)\Rightarrow \text{finally: release}(i)$$
+$$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token 前停止}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $i$ | `tool.create()` 返回的实例 | 本例构造的实例 |
+| $R$ | 本轮工具调用汇总的结果 | 固定实现的 `asyncio.gather` |
+| A | 已在记录里的模型片段 | 第 2 步：3 个 ID，mask 1 |
+
+### 代入图上的数
+
+本例解析出 1 个调用，创建 1 个实例。并行调用时，只要有一个结果是 `Exception`，本轮所有工具结果都不追加，包括其他成功调用的结果。
+
+图上的 `finally` 覆盖创建后的成功路径和捕获异常路径。本章不声称 `release` 自身不会失败。格式错误的调用不在图中：固定源码的 TODO 写明，它们还没有追加回 prompt。
+
+### 接下来
+
+成功的工具结果需要变成 token ID。下一步检查严格的容量条件，以 mask 0 加入 T，再复用 S1 生成 B。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-106,136-166`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`。
