@@ -37,6 +37,13 @@
     mobileTitle: 'Two independent local scans', mobileTitleZh: '两个小块各算局部结果',
     foot: 'Constructed C = 4. Local scans use no value from outside their own chunk.', footZh: '构造 C = 4。局部扫描不使用本块之外的值。',
     mobileFoot: 'C = 4; local scans use only their own chunk.', mobileFootZh: 'C = 4；局部扫描只用本块的值。',
+  }, {
+    caption: 'The later chunk sends one advantage left. Weighted copies complete every earlier result.',
+    captionZh: '后面的小块往左传一个优势分。按距离加权后，前面的结果就完整了。',
+    title: 'One carry joins the two chunks', titleZh: '一个传入值连接两个小块',
+    mobileTitle: 'One carry joins the chunks', mobileTitleZh: '一个传入值连接小块',
+    foot: 'Normal-time view of reversed Chunk-Scan; final values are checked against serial GAE.', footZh: '把反向 Chunk-Scan 画回正常时间；最终结果与串行 GAE 逐项一致。',
+    mobileFoot: 'Normal-time view; final values match serial GAE.', mobileFootZh: '正常时间画法；结果与串行 GAE 一致。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -55,7 +62,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 4];
+  const PHASE_COUNTS = [4, 6, 6, 4, 7];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -78,7 +85,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 740][step] : [480, 480, 540, 550][step]);
+  const H = $derived(phone ? [540, 680, 700, 740, 780][step] : [480, 480, 540, 550, 600][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW : 0);
@@ -89,7 +96,10 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
-      <defs><marker id="gae-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" /></marker></defs>
+      <defs>
+        <marker id="gae-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" /></marker>
+        <marker id="gae-carry" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" /></marker>
+      </defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 36} y="56" class="label">{t('GAE = one advantage score per token', 'GAE = 每个 token 一个优势分')}</text>
@@ -219,6 +229,40 @@
           <text x={W / 2} y={phone ? 668 : 463} text-anchor="middle" class="small">{t('no dependency arrow between the chunks', '两块之间没有依赖箭头')}</text>
         </g>
         <text x={W / 2} y={phone ? 710 : 515} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Next: what must cross the chunk boundary?', '下一步：块边界必须传什么？')}</text>
+      {:else if step === 4}
+        <text x={phone ? 18 : 36} y="52" class="label">A = L + weight × carry · weight = 0.5ᵈ</text>
+        <text x={phone ? 18 : 36} y="76" class="small">d = {t('token distance to the next chunk', '到下一块的 token 距离')}</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-carry={N.GAE_EXAMPLE_CARRY}>
+          <rect x={phone ? 40 : 250} y="92" width="220" height="72" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y="120" text-anchor="middle" class="small strong">{t('from chunk 1 · one carry', '从 chunk 1 传来一个值')}</text>
+          <text x={W / 2} y="148" text-anchor="middle" class="result">carry = A4 = {N.GAE_EXAMPLE_CARRY}</text>
+          <line x1={W / 2} y1="168" x2={W / 2} y2="190" stroke="var(--gen)" stroke-width="3" marker-end="url(#gae-carry)" />
+        </g>
+        {#each N.GAE_EXAMPLE_LOCAL[0] as local, i}
+          {@const show = phase >= 5 - i}
+          {@const weight = N.GAE_EXAMPLE_CARRY_WEIGHTS[i]}
+          {@const addition = weight * N.GAE_EXAMPLE_CARRY}
+          {#if !phone}
+            <text x="55" y={240 + i * 55} class="small strong">t{i} · d = {4 - i}</text>
+            <text x="160" y={240 + i * 55} class="small">L = {local}</text>
+            <text x="310" y={240 + i * 55} class="small">+ {weight} × {N.GAE_EXAMPLE_CARRY} = {addition}</text>
+            <g opacity={show ? 1 : 0} class="reveal">
+              <rect data-final-index={i} x="535" y={214 + i * 55} width="150" height="38" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="610" y={240 + i * 55} text-anchor="middle" class="small strong">A = {N.GAE_EXAMPLE_FULL[i]}</text>
+            </g>
+          {:else}
+            <rect x="25" y={205 + i * 88} width="250" height="76" rx="10" fill={show ? 'var(--gen-soft)' : 'var(--bg)'} stroke={show ? 'var(--gen)' : 'var(--line)'} />
+            <text x="40" y={227 + i * 88} class="small strong">t{i} · d = {4 - i} · L = {local}</text>
+            <text x="40" y={250 + i * 88} class="tiny">+ {weight} × {N.GAE_EXAMPLE_CARRY} = {addition}</text>
+            <text data-final-index={i} x="40" y={272 + i * 88} class="small strong" opacity={show ? 1 : 0}>A = {N.GAE_EXAMPLE_FULL[i]}</text>
+          {/if}
+        {/each}
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal" data-serial-match={N.GAE_EXAMPLE_MATCH}>
+          <rect x={phone ? 25 : 110} y={phone ? 580 : 480} width={phone ? 250 : 500} height="70" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 610 : 510} text-anchor="middle" class="result">8 / 8 {t('final values match serial GAE', '个结果都与串行 GAE 一致')}</text>
+          <text x={W / 2} y={phone ? 635 : 535} text-anchor="middle" class="small">A0 = {N.GAE_EXAMPLE_FULL[0]} · A3 = {N.GAE_EXAMPLE_FULL[3]}</text>
+        </g>
+        <text x={W / 2} y={phone ? 710 : 570} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

@@ -152,3 +152,48 @@ The pinned implementation reverses time, computes all local scans with a matrix 
 Chunk 0's local values still omit the contribution from chunk 1. The next step carries one boundary value into chunk 0 and checks the result against serial GAE.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:123-183,188-238`; `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:426-538`.
+
+## Step 5 · One carry joins the two chunks
+
+**One sentence.** The first advantage from the later chunk crosses the boundary, and a decay-weighted copy completes each earlier local result.
+
+### On the stage
+
+- Chunk 1 supplies one carry, $A_4=10.75$. This is its full advantage at the first position, immediately to the right of chunk 0.
+- $L$ is the local value from Step 4. The final formula is $A=L+\text{weight}\times\text{carry}$, where the weight is $0.5^d$ and $d$ is the token distance to the next chunk.
+- The final cards form from $t_3$ to $t_0$. Their distances are 1, 2, 3 and 4, so the weights are 0.5, 0.25, 0.125 and 0.0625.
+- Chunk 1 needs no correction because it has no later chunk in this example. All eight final values match the serial recurrence.
+
+### Formula and symbols
+
+For position $t$ in chunk $c$, let $b=(c+1)C$ be the first position of the next chunk:
+
+$$A_t=L_t+w^{b-t}A_b$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $b$ | First position in the next chunk | Here: 4 |
+| $d=b-t$ | Distance from position $t$ to the next chunk | Stage: 1, 2, 3, 4 |
+| $L_t$ | Local advantage at position $t$ | Step 4 |
+| $A_b$ | Full advantage carried from the next chunk | Here: $A_4=10.75$ |
+| $w^{b-t}$ | Decay applied to that carry | $0.5^d$ |
+| $A_t$ | Final advantage at position $t$ | Local value plus weighted carry |
+
+### The numbers on the stage
+
+| Position | Local $L_t$ | Weighted carry | Final $A_t$ |
+|---|---:|---:|---:|
+| $t_0$ | 3.25 | $0.0625\times10.75=0.671875$ | 3.921875 |
+| $t_1$ | 4.5 | $0.125\times10.75=1.34375$ | 5.84375 |
+| $t_2$ | 5 | $0.25\times10.75=2.6875$ | 7.6875 |
+| $t_3$ | 4 | $0.5\times10.75=5.375$ | 9.375 |
+
+$$A=[3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]$$
+
+The implementation writes $S_{global}=S_{local}+s_{prev}\times\mathrm{pow\_vec}$ on reversed time, then passes the last global value to the next chunk. Reversing that picture gives the normal-time formula above. `GAE_EXAMPLE_MATCH` in `src/ml-sys/numbers.ts` checks all eight values against the serial function before the component can use them.
+
+### Next
+
+The next step compares dependency length and cell counts for serial GAE, the full matrix and Chunk-Scan, then returns to the reported timing without treating it as a whole-training result.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,214-234`; `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:540-565`.

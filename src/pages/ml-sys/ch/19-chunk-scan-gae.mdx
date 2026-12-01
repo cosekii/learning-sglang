@@ -21,6 +21,8 @@ Step 3 follows the full-matrix alternative at `ppo-gae-chunk.md:47-57,101-121`. 
 
 Step 4 follows the chunk decomposition at `ppo-gae-chunk.md:123-183` and `chunked_gae` at `slime/utils/ppo_utils.py:426-538` in the pinned revision. The eight deltas and chunk size four are constructed. Each local scan treats its own right edge as having no carried value. The implementation reverses time, computes all local scans together and flips back; the stage shows the equivalent right-to-left recurrence in normal time. Panel reveal order is presentation, not an execution timeline.
 
+Step 5 follows `S_global = S_local + s_prev * pow_vec[:Lc]` at `slime/utils/ppo_utils.py:548-557`. In normal time, a value at position $t$ in chunk $c$ receives $L_t+w^{b-t}A_b$, where $b=(c+1)C$ is the next chunk's first position. Here the carry is $A_4=10.75$, and distances 1 through 4 produce weights 0.5 through 0.0625. `src/ml-sys/numbers.ts` derives every value and throws unless all eight joined results equal serial GAE.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 follows the chunk decomposition at `ppo-gae-chunk.md:123-183` and `chunke
 第 3 步依据 `ppo-gae-chunk.md:47-57,101-121` 的完整矩阵方案。舞台沿用第 2 步的四个 delta，在 $k\ge t$ 时按 $W_{t,k}=0.5^{k-t}$ 推导矩阵元素，对角线以下为 0。所得优势分向量与串行完全一致。最后只数成本模型中的一个共享矩阵，不推成按批大小倍增的实际分配，也不推断数据类型或字节数。
 
 第 4 步依据 `ppo-gae-chunk.md:123-183` 的分块设计和固定版本 `slime/utils/ppo_utils.py:426-538` 的 `chunked_gae`。八个 delta 和 chunk size 4 是本章构造值。每次局部扫描都把本块右边界设为没有传入值。实现先反转时间，一起计算所有局部扫描，再翻回正向；舞台用正常时间展示等价的从右往左递推。面板出现顺序只是展示，不是执行时间线。
+
+第 5 步依据 `slime/utils/ppo_utils.py:548-557` 的 `S_global = S_local + s_prev * pow_vec[:Lc]`。翻回正常时间后，chunk $c$ 内位置 $t$ 的结果为 $L_t+w^{b-t}A_b$，其中 $b=(c+1)C$ 是下一块的第一个位置。本例传入值是 $A_4=10.75$，距离 1 到 4 对应权重 0.5 到 0.0625。`src/ml-sys/numbers.ts` 推导每个值，八个合并结果只要有一个不等于串行 GAE 就抛出错误。
 
 </details>
