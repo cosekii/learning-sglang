@@ -125,7 +125,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720, 860, 800, 760][step] : [520, 480, 540, 580, 560][step]);
+  const H = $derived(phone ? [790, 720, 860, 850, 760][step] : [520, 480, 540, 540, 560][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -332,22 +332,25 @@
           </g>
         {/each}
         <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-weight-update="once">
-          <rect x="220" y="340" width="280" height="70" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="360" y="369" text-anchor="middle" class="small strong">update weights once</text>
-          <text x="360" y="394" text-anchor="middle" class="result">v0 → v1</text>
+          <rect x="220" y="320" width="280" height="70" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="360" y="349" text-anchor="middle" class="small strong">update weights once</text>
+          <text x="360" y="374" text-anchor="middle" class="result">v0 → v1</text>
         </g>
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <rect x="40" y="438" width="300" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="190" y="466" text-anchor="middle" class="small strong">loss batch</text>
-          <text x="190" y="492" text-anchor="middle" class="result">{N.GRAD_MICROBATCH_SIZE} records at a time</text>
-          <rect x="380" y="438" width="300" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="530" y="466" text-anchor="middle" class="small strong">rollout wait</text>
-          <text x="530" y="492" text-anchor="middle" class="result">all {N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')} before loss 1</text>
-        </g>
-        <rect x="220" y="530" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="240" y="541" class="tiny">rollout + loss</text>
-        <rect x="390" y="530" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="410" y="541" class="tiny">one update</text>
+        {#each [
+          { title: 'loss batch', titleZh: 'loss 批次', result: `${N.GRAD_MICROBATCH_SIZE} records at a time`, resultZh: `每次 ${N.GRAD_MICROBATCH_SIZE} 条记录` },
+          { title: 'rollout wait', titleZh: 'rollout 等待', result: `all ${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')} before loss 1`, resultZh: `loss 1 前集齐 ${N.GRAD_TOTAL_REQUESTS} 条` },
+          { title: 'switching cost', titleZh: '切换开销', result: 'possible · not timed', resultZh: '可能增加 · 未计时' },
+        ] as card, i}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal" data-cost-card={i}>
+            <rect x={40 + i * 220} y="410" width="200" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={140 + i * 220} y="438" text-anchor="middle" class="small strong">{t(card.title, card.titleZh)}</text>
+            <text x={140 + i * 220} y="464" text-anchor="middle" class="result">{t(card.result, card.resultZh)}</text>
+          </g>
+        {/each}
+        <rect x="220" y="500" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="240" y="511" class="tiny">rollout + loss</text>
+        <rect x="390" y="500" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="410" y="511" class="tiny">one update</text>
       {:else if step === 3}
         <g data-rollout="complete-records">
           <rect x="20" y="78" width="260" height="92" rx="11" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
@@ -368,18 +371,21 @@
           <text x="150" y="474" text-anchor="middle" class="small strong">update once</text>
           <text x="150" y="499" text-anchor="middle" class="result">v0 → v1</text>
         </g>
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <rect x="20" y="545" width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="571" text-anchor="middle" class="small strong">loss batch</text>
-          <text x="150" y="596" text-anchor="middle" class="result">{N.GRAD_MICROBATCH_SIZE} records at a time</text>
-          <rect x="20" y="630" width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="656" text-anchor="middle" class="small strong">rollout wait</text>
-          <text x="150" y="681" text-anchor="middle" class="result">all {N.GRAD_TOTAL_REQUESTS} before loss 1</text>
-        </g>
-        <rect x="48" y="728" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="66" y="739" class="tiny">rollout + loss</text>
-        <rect x="174" y="728" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="192" y="739" class="tiny">one update</text>
+        {#each [
+          { title: 'loss batch', titleZh: 'loss 批次', result: `${N.GRAD_MICROBATCH_SIZE} records at a time`, resultZh: `每次 ${N.GRAD_MICROBATCH_SIZE} 条记录` },
+          { title: 'rollout wait', titleZh: 'rollout 等待', result: `all ${N.GRAD_TOTAL_REQUESTS} before loss 1`, resultZh: `loss 1 前集齐 ${N.GRAD_TOTAL_REQUESTS} 条` },
+          { title: 'switching cost', titleZh: '切换开销', result: 'possible · not timed', resultZh: '可能增加 · 未计时' },
+        ] as card, i}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal" data-cost-card={i}>
+            <rect x="20" y={535 + i * 78} width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y={535 + i * 78 + 26} text-anchor="middle" class="small strong">{t(card.title, card.titleZh)}</text>
+            <text x="150" y={535 + i * 78 + 51} text-anchor="middle" class="result">{t(card.result, card.resultZh)}</text>
+          </g>
+        {/each}
+        <rect x="48" y="789" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="66" y="800" class="tiny">rollout + loss</text>
+        <rect x="174" y="789" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="192" y="800" class="tiny">one update</text>
       {:else if step === 4 && !phone}
         <g data-context-old="12">
           <rect x="40" y="82" width="300" height="142" rx="12" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />

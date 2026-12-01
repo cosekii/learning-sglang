@@ -121,6 +121,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`, pinned at `
 - Only after all four does the orange update box change weights from v0 to v1.
 - The bottom-left card isolates the memory effect: a loss batch holds 256 records at a time in this schematic account, rather than all 1,024.
 - The bottom-right card isolates the unchanged wait: all 1,024 complete trajectories still precede loss 1.
+- The third bottom card names possible rollout/training switching overhead and marks it not timed. The article gives no elapsed time for this cost.
 - Chapter 17 Step 6 defines strict on-policy by token provenance. Here every training token comes from v0, and v0 remains current until the single update.
 
 ### Formula and symbols

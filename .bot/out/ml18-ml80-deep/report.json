@@ -1,0 +1,323 @@
+{
+  "base": "http://localhost:4324/learning-sglang",
+  "summary": {
+    "states": 0,
+    "entries": 0,
+    "deepStates": 8,
+    "minFont": 0,
+    "overlaps": 0,
+    "overflow": 0,
+    "failures": []
+  },
+  "states": [],
+  "deepStates": [
+    {
+      "name": "s4-en-1440-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "Step 4 · Accumulate four loss batches before one update",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -276.484375
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -445.21875
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -168.203125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "c55047b6d72843dc99774f962152013d"
+    },
+    {
+      "name": "s4-en-360-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "Step 4 · Accumulate four loss batches before one update",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "text": "Source: Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109, pinned at d1f309b46f81a23e8b6ca0718c05bc897fafacf7. Strict on-policy",
+          "scroll": 12,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -147.890625
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -316.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -39.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "434a5baf3428df801376f89a98c5d62c"
+    },
+    {
+      "name": "s4-en-390-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "Step 4 · Accumulate four loss batches before one update",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -177.890625
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -346.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -69.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "6ef8879ad357fcfc7a355938f8b71178"
+    },
+    {
+      "name": "s4-en-430-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "Step 4 · Accumulate four loss batches before one update",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -217.890625
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -386.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -109.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "595ad53e7fe76051859947abe7a8c63b"
+    },
+    {
+      "name": "s4-zh-1440-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "第 4 步 · 累积四个 loss 批次再更新一次",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -276.484375
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -445.21875
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -168.203125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "7c4b5bd39c774d2f1f218327deaac673"
+    },
+    {
+      "name": "s4-zh-360-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "第 4 步 · 累积四个 loss 批次再更新一次",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "text": "来源：固定于 d1f309b46f81a23e8b6ca0718c05bc897fafacf7 的 Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109。strict on-policy 的 token 来源",
+          "scroll": 7,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -147.890625
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -316.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -39.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "b273e1ccbbbe83e0c89ca848049b883c"
+    },
+    {
+      "name": "s4-zh-390-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "第 4 步 · 累积四个 loss 批次再更新一次",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -177.890625
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -346.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -69.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "159eeff522d9df01088adb06084e3869"
+    },
+    {
+      "name": "s4-zh-430-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "04 / 05",
+      "heading": "第 4 步 · 累积四个 loss 批次再更新一次",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "text": "∑i=1K​gi​",
+          "scroll": 2,
+          "right": -217.890625
+        },
+        {
+          "tag": "SPAN",
+          "text": "gi​",
+          "scroll": 2,
+          "right": -386.625
+        },
+        {
+          "tag": "SPAN",
+          "text": "g4​",
+          "scroll": 2,
+          "right": -109.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "7738d27086c5aef6e2f5b948b2b85045"
+    }
+  ]
+}
