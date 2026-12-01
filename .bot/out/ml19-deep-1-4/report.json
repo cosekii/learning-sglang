@@ -1,0 +1,2093 @@
+{
+  "base": "http://localhost:4324/learning-sglang",
+  "summary": {
+    "states": 0,
+    "entries": 0,
+    "deepStates": 32,
+    "minFont": 0,
+    "overlaps": 0,
+    "overflow": 0,
+    "failures": []
+  },
+  "states": [],
+  "deepStates": [
+    {
+      "name": "s1-en-1440-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "Step 1 · A long GAE pass can take seconds",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -404.796875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -404.796875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -404.796875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -406.21875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -426.875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -423.203125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "42947ddcac1645e8825e131f50972509"
+    },
+    {
+      "name": "s1-en-360-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "Step 1 · A long GAE pass can take seconds",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "className": "",
+          "text": "Source: Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254, pinned at d1f309b46f81a23e8b6ca0718c05bc897fafacf7. The corre",
+          "scroll": 12,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -276.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -276.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -276.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -277.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -298.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -294.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "ba87d045804f202f2b66934299b1c686"
+    },
+    {
+      "name": "s1-en-390-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "Step 1 · A long GAE pass can take seconds",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -306.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -306.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -306.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -307.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -328.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -324.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "597f0e1e025c9bda8b5ac0d62acc1e84"
+    },
+    {
+      "name": "s1-en-430-deep",
+      "step": 1,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "Step 1 · A long GAE pass can take seconds",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -346.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -346.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -346.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -347.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -368.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -364.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "5e5a9764e4e03147298f079114d80944"
+    },
+    {
+      "name": "s1-zh-1440-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "第 1 步 · 长序列的 GAE 计算要数秒",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -404.796875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -404.796875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -404.796875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -406.21875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -426.875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -423.203125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "4064612947f0f127c42e3eac6f379974"
+    },
+    {
+      "name": "s1-zh-360-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "第 1 步 · 长序列的 GAE 计算要数秒",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "P",
+          "className": "",
+          "text": "来源：固定于 d1f309b46f81a23e8b6ca0718c05bc897fafacf7 的 Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254。对应实现和正确性测试为 THUDM/sl",
+          "scroll": 7,
+          "right": -24
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -276.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -276.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -276.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -277.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -298.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -294.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "e6db1680f3ba5a0b27b53abe61b78e5a"
+    },
+    {
+      "name": "s1-zh-390-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "第 1 步 · 长序列的 GAE 计算要数秒",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -306.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -306.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -306.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -307.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -328.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -324.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "eef6be122f8f18422f43213a3e6060b1"
+    },
+    {
+      "name": "s1-zh-430-deep",
+      "step": 1,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "01 / 06",
+      "heading": "第 1 步 · 长序列的 GAE 计算要数秒",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "tchunk​tserial​",
+          "scroll": 2,
+          "right": -346.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -346.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -346.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -347.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tserial​",
+          "scroll": 2,
+          "right": -368.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "tchunk​",
+          "scroll": 2,
+          "right": -364.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "4242e8d25e56f0f9f1075cea05fbd3e6"
+    },
+    {
+      "name": "s2-en-1440-deep",
+      "step": 2,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "Step 2 · Serial GAE walks from right to left",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -323.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -195.125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -160.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -328.609375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -445.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -443.5
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -445.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -441.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -439.59375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "26dc3c0823928782b119c3e657b05047"
+    },
+    {
+      "name": "s2-en-360-deep",
+      "step": 2,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "Step 2 · Serial GAE walks from right to left",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -264.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -66.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -31.875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -200.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -316.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -314.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -316.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -312.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -311
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "ac6c072c2eab1e6da8143911d3f2f906"
+    },
+    {
+      "name": "s2-en-390-deep",
+      "step": 2,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "Step 2 · Serial GAE walks from right to left",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -136.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -96.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -61.875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -230.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -346.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -344.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -346.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -342.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -341
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "e921efd94ac0965779584a918a872d43"
+    },
+    {
+      "name": "s2-en-430-deep",
+      "step": 2,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "Step 2 · Serial GAE walks from right to left",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -221.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -136.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -101.875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -270.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -386.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -384.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -386.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -382.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -381
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "b19a4caad226d3d52a619658d2413d4f"
+    },
+    {
+      "name": "s2-zh-1440-deep",
+      "step": 2,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "第 2 步 · 串行 GAE 从右往左算",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -54.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -336.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -285.84375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -328.609375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -445.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -443.5
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -445.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -441.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -439.59375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "9e8c1c7737492a05afa4aa9d466a1788"
+    },
+    {
+      "name": "s2-zh-360-deep",
+      "step": 2,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "第 2 步 · 串行 GAE 从右往左算",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -194.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -208.359375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -157.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -200.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -316.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -314.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -316.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -312.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -311
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "6eaa6f88b527bd1f9368813bffbbd971"
+    },
+    {
+      "name": "s2-zh-390-deep",
+      "step": 2,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "第 2 步 · 串行 GAE 从右往左算",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -263.046875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -238.359375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -187.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -230.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -346.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -344.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -346.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -342.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -341
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "bb8c076e8dabd89683e176589ccc2a5f"
+    },
+    {
+      "name": "s2-zh-430-deep",
+      "step": 2,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "02 / 06",
+      "heading": "第 2 步 · 串行 GAE 从右往左算",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5At+1​",
+          "scroll": 2,
+          "right": -334.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -278.359375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -227.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -270.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "rt​",
+          "scroll": 2,
+          "right": -386.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Vt​",
+          "scroll": 2,
+          "right": -384.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -386.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -382.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A4​",
+          "scroll": 2,
+          "right": -381
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "61e8a0ae0a02965e0e9e693ee4cb9685"
+    },
+    {
+      "name": "s3-en-1440-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "Step 3 · The full matrix needs T² weights",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -429.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -261.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -378.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -263.8125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "86cb16e52bd69fd9da664a1e8d0720e3"
+    },
+    {
+      "name": "s3-en-360-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "Step 3 · The full matrix needs T² weights",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -301
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -252.484375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -163.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -135.21875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "580c638dbe2f7ad3522beb5963a651f2"
+    },
+    {
+      "name": "s3-en-390-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "Step 3 · The full matrix needs T² weights",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -331
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -162.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -210.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -165.21875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "855354aea3a661241a4f2f67114dbdfc"
+    },
+    {
+      "name": "s3-en-430-deep",
+      "step": 3,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "Step 3 · The full matrix needs T² weights",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -371
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -202.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -273.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -205.21875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "9d072181f75388ccd926c448a8bbe1d2"
+    },
+    {
+      "name": "s3-zh-1440-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "第 3 步 · 完整矩阵需要 T² 个权重",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -429.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -357.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -294.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -263.8125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "b45fcd2e47724cc0ce5f995ba667cea0"
+    },
+    {
+      "name": "s3-zh-360-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "第 3 步 · 完整矩阵需要 T² 个权重",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -301
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -237.3125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -174.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -135.21875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "bf14acf81dd1f7392e6f5fc7f4100532"
+    },
+    {
+      "name": "s3-zh-390-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "第 3 步 · 完整矩阵需要 T² 个权重",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -331
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -267.3125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -204.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -165.21875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "c6dfdf84007622414c2dc2a99700d975"
+    },
+    {
+      "name": "s3-zh-430-deep",
+      "step": 3,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "03 / 06",
+      "heading": "第 3 步 · 完整矩阵需要 T² 个权重",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wt,k​",
+          "scroll": 2,
+          "right": -371
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -305.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δk​",
+          "scroll": 2,
+          "right": -242.375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "​1000​0.5100​0.250.510​0.1250.250.51​​",
+          "scroll": 2,
+          "right": -205.21875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "0ba16c7c0fcd0224ac98003c53272aa7"
+    },
+    {
+      "name": "s4-en-1440-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "Step 4 · Two chunks scan in parallel",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -112.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -92.578125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -300.171875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -280.40625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -362.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -442.046875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -445.5625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "81bbcaf97a750ca99e6e21151da6ae09"
+    },
+    {
+      "name": "s4-en-360-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "Step 4 · Two chunks scan in parallel",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -234.671875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -214.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -30.71875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -296.234375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -80.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -313.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -316.96875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "fbc24cce35aaa8041b4b2cfd5cbf9f81"
+    },
+    {
+      "name": "s4-en-390-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "Step 4 · Two chunks scan in parallel",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -333.84375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -314.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -129.890625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -110.125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -171.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -343.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -346.96875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "2ecfb01de20a5ea282d57545984f0859"
+    },
+    {
+      "name": "s4-en-430-deep",
+      "step": 4,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "Step 4 · Two chunks scan in parallel",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -53.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -33.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -210.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -190.703125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -211.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -383.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -386.96875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "f529906480fc8b276649876cfd887d03"
+    },
+    {
+      "name": "s4-zh-1440-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "第 4 步 · 两个小块并行算局部结果",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -250.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -230.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -113.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -94.09375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -63.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -442.046875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -445.5625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "efd93ae04ee0cd9e29b3282e8a65b550"
+    },
+    {
+      "name": "s4-zh-360-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "第 4 步 · 两个小块并行算局部结果",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -121.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -101.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -234.203125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -214.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -197.171875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -313.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -316.96875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "5e276098357e66a7ac2c10c3a2e34b16"
+    },
+    {
+      "name": "s4-zh-390-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "第 4 步 · 两个小块并行算局部结果",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -151.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -131.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -333.84375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -314.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -264.15625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -343.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -346.96875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "ecc591a061045021e2f1b45b38b11ec2"
+    },
+    {
+      "name": "s4-zh-430-deep",
+      "step": 4,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "04 / 06",
+      "heading": "第 4 步 · 两个小块并行算局部结果",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -191.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -171.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t4​",
+          "scroll": 2,
+          "right": -55.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t7​",
+          "scroll": 2,
+          "right": -35.5
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "0.5Lt+1​",
+          "scroll": 2,
+          "right": -335.578125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -383.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "δt​",
+          "scroll": 2,
+          "right": -386.96875
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "d13f09dba62ded8dd326466aea638193"
+    }
+  ]
+}

@@ -1,0 +1,895 @@
+{
+  "base": "http://localhost:4324/learning-sglang",
+  "summary": {
+    "states": 0,
+    "entries": 0,
+    "deepStates": 8,
+    "minFont": 0,
+    "overlaps": 0,
+    "overflow": 0,
+    "failures": []
+  },
+  "states": [],
+  "deepStates": [
+    {
+      "name": "s5-en-1440-deep",
+      "step": 5,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "Step 5 · One carry joins the two chunks",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -245.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -210.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -343.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -442.046875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -440.328125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -441.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -332.875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -54.890625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -207.859375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "bfc65a4b0a855811396931713ec20440"
+    },
+    {
+      "name": "s5-en-360-deep",
+      "step": 5,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "Step 5 · One carry joins the two chunks",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -117.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -82.375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -214.921875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -313.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -311.734375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -312.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -248.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -45.484375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -79.265625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "94b1a7d1486d06d201662a5e777bc981"
+    },
+    {
+      "name": "s5-en-390-deep",
+      "step": 5,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "Step 5 · One carry joins the two chunks",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -147.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -112.375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -244.921875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -343.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -341.734375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -342.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -278.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -45.484375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -109.265625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "e8cdfe47cbc4075f64273d2273d197ef"
+    },
+    {
+      "name": "s5-en-430-deep",
+      "step": 5,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "Step 5 · One carry joins the two chunks",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -187.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -152.375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -284.921875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -383.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -381.734375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -382.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -318.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -45.484375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -149.265625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "63fc43e147ccfd4cd4ba455ab88a9cb1"
+    },
+    {
+      "name": "s5-zh-1440-deep",
+      "step": 5,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "第 5 步 · 一个传入值连接两个小块",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -352.15625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -316.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -343.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -442.046875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -440.328125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -441.03125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -363.65625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -66.3125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -445.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -207.859375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "f374a6c2cfecf08c78c9d7639a4bcb63"
+    },
+    {
+      "name": "s5-zh-360-deep",
+      "step": 5,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "第 5 步 · 一个传入值连接两个小块",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -223.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -187.65625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -214.921875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -313.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -311.734375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -312.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -277.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -49.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -316.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -79.265625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "3a67120797b55d00d3345ec1de9715b1"
+    },
+    {
+      "name": "s5-zh-390-deep",
+      "step": 5,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "第 5 步 · 一个传入值连接两个小块",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -253.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -217.65625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -244.921875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -343.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -341.734375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -342.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -304.90625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -49.3125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -346.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -109.265625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "4c3264a469c4674302deecc78bcd8434"
+    },
+    {
+      "name": "s5-zh-430-deep",
+      "step": 5,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "05 / 06",
+      "heading": "第 5 步 · 一个传入值连接两个小块",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -293.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -257.65625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wb−tAb​",
+          "scroll": 2,
+          "right": -284.921875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -383.453125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ab​",
+          "scroll": 2,
+          "right": -381.734375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -382.4375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Lt​",
+          "scroll": 2,
+          "right": -311.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "At​",
+          "scroll": 2,
+          "right": -53.890625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t0​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t2​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t3​",
+          "scroll": 2,
+          "right": -386.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A=[​3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]​",
+          "scroll": 2,
+          "right": -149.265625
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "9e7b1268cc9c4f5578da5892ce82f56a"
+    }
+  ]
+}

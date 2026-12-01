@@ -1,0 +1,391 @@
+{
+  "base": "http://localhost:4324/learning-sglang",
+  "summary": {
+    "states": 0,
+    "entries": 0,
+    "deepStates": 8,
+    "minFont": 0,
+    "overlaps": 0,
+    "overflow": 0,
+    "failures": []
+  },
+  "states": [],
+  "deepStates": [
+    {
+      "name": "s6-en-1440-deep",
+      "step": 6,
+      "lang": "en",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "Step 6 · Dependency moves to chunk boundaries",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -412.609375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -414.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -426.84375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -414.203125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "d01af12cea6f95ec951ec232a9aadd9e"
+    },
+    {
+      "name": "s6-en-360-deep",
+      "step": 6,
+      "lang": "en",
+      "width": 360,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "Step 6 · Dependency moves to chunk boundaries",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -284.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -285.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -298.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -285.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "0c1c85038af89b04c63a4265848f2fb7"
+    },
+    {
+      "name": "s6-en-390-deep",
+      "step": 6,
+      "lang": "en",
+      "width": 390,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "Step 6 · Dependency moves to chunk boundaries",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -314.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -315.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -328.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -315.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "034ac7e395e521ca86719ec361892224"
+    },
+    {
+      "name": "s6-en-430-deep",
+      "step": 6,
+      "lang": "en",
+      "width": 430,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "Step 6 · Dependency moves to chunk boundaries",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -354.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -355.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -368.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -355.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "8a695443d7ab2f56fe094f21c355aa47"
+    },
+    {
+      "name": "s6-zh-1440-deep",
+      "step": 6,
+      "lang": "zh",
+      "width": 1440,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "第 6 步 · 依赖移到块边界",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -412.609375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -414.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -426.84375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -414.203125
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "4e915364ebd9058e0fd5bcb50bfd1aff"
+    },
+    {
+      "name": "s6-zh-360-deep",
+      "step": 6,
+      "lang": "zh",
+      "width": 360,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "第 6 步 · 依赖移到块边界",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -284.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -285.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -298.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -285.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "db0ca27470c5823536938699f66eb4f8"
+    },
+    {
+      "name": "s6-zh-390-deep",
+      "step": 6,
+      "lang": "zh",
+      "width": 390,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "第 6 步 · 依赖移到块边界",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -314.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -315.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -328.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -315.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "fc627f34b55c67836baeda9552eb2db4"
+    },
+    {
+      "name": "s6-zh-430-deep",
+      "step": 6,
+      "lang": "zh",
+      "width": 430,
+      "expanded": "true",
+      "counter": "06 / 06",
+      "heading": "第 6 步 · 依赖移到块边界",
+      "katexErrors": 0,
+      "rawMath": false,
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Nchunks​",
+          "scroll": 2,
+          "right": -354.015625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ncarries​",
+          "scroll": 2,
+          "right": -355.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mfull​",
+          "scroll": 2,
+          "right": -368.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Mchunk​",
+          "scroll": 2,
+          "right": -355.609375
+        }
+      ],
+      "pageOverflow": false,
+      "focusInside": true,
+      "focusContainedAfterTabs": true,
+      "escapeReturnedFocus": true,
+      "pngMd5": "a82e26c740bb91b71e89982b20e6bbc2"
+    }
+  ]
+}

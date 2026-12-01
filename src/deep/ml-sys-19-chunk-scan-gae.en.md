@@ -41,6 +41,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254`,
 
 ### On the stage
 
+- A tag defines $\delta$ in words: reward plus the discounted next value minus the current value. It also names this the one-step difference and keeps $w=0.5$ as the decay per token.
 - The four constructed inputs are $\delta_0=1$, $\delta_1=2$, $\delta_2=3$ and $\delta_3=4$. A $\delta$ is the one-step difference used by GAE, not the final advantage.
 - The decay is $w=\gamma\lambda=0.5$. The recurrence at the top is $A_t=\delta_t+0.5A_{t+1}$, with $A_4=0$ after the last token.
 - The blue result card moves from $t_3$ to $t_0$. Each new card keeps its own input and shows the advantage carried from the card on its right.

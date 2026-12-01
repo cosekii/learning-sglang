@@ -132,8 +132,15 @@
         </g>
         <text x={W / 2} y="445" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Next: why must the serial scan wait?', '下一步：串行扫描为什么必须等？')}</text>
       {:else if step === 1}
-        <text x={phone ? 18 : 36} y="57" class="label">{t('δ = one-step difference · w = 0.5 decay per token', 'δ = 一步差值 · w = 每个 token 衰减 0.5 倍')}</text>
-        <text x={W / 2} y="91" text-anchor="middle" class="result">Aₜ = δₜ + 0.5 Aₜ₊₁ · A₄ = 0</text>
+        {#if phone}
+          <text x="18" y="52" class="small">{t('δ = reward + discounted next value', 'δ = 奖励 + 折扣后的下一预期')}</text>
+          <text x="18" y="74" class="small">{t('− current value · one-step difference', '− 当前预期 · 一步差值')}</text>
+          <text x="18" y="96" class="small">{t('w = 0.5 decay per token', 'w = 每个 token 衰减 0.5 倍')}</text>
+        {:else}
+          <text x="36" y="53" class="label">{t('δ = reward + discounted next value − current value', 'δ = 奖励 + 折扣后的下一预期 − 当前预期')}</text>
+          <text x="36" y="76" class="small">{t('one-step difference · w = 0.5 decay per token', '一步差值 · w = 每个 token 衰减 0.5 倍')}</text>
+        {/if}
+        <text x={W / 2} y={phone ? 122 : 104} text-anchor="middle" class="result">Aₜ = δₜ + 0.5 Aₜ₊₁ · A₄ = 0</text>
         {#each N.GAE_EXAMPLE_DELTAS.slice(0, 4) as delta, i}
           {@const show = phase >= 4 - i}
           {@const nextAdvantage = i === 3 ? 0 : N.GAE_EXAMPLE_SERIAL_FOUR[i + 1]}
@@ -148,22 +155,22 @@
               <line x1={25 + i * 175 - 5} y1="202" x2={25 + (i - 1) * 175 + 160} y2="202" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gae-arrow)" opacity={phase >= 5 - i ? 1 : 0} />
             {/if}
           {:else}
-            <rect data-serial-index={i} x="45" y={110 + i * 95} width="210" height="80" rx="11" fill={show ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 - i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 - i ? 3 : 1} />
-            <text x="150" y={132 + i * 95} text-anchor="middle" class="small strong">t{i} · δ{i} = {delta}</text>
+            <rect data-serial-index={i} x="45" y={150 + i * 95} width="210" height="80" rx="11" fill={show ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 - i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 - i ? 3 : 1} />
+            <text x="150" y={172 + i * 95} text-anchor="middle" class="small strong">t{i} · δ{i} = {delta}</text>
             <g opacity={show ? 1 : 0} class="reveal">
-              <text x="150" y={169 + i * 95} text-anchor="middle" class="small">A{i}: {delta} + 0.5 × {nextAdvantage} = {N.GAE_EXAMPLE_SERIAL_FOUR[i]}</text>
+              <text x="150" y={209 + i * 95} text-anchor="middle" class="small">A{i}: {delta} + 0.5 × {nextAdvantage} = {N.GAE_EXAMPLE_SERIAL_FOUR[i]}</text>
             </g>
             {#if i > 0}
-              <line x1="150" y1={110 + i * 95 - 5} x2="150" y2={110 + (i - 1) * 95 + 85} stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gae-arrow)" opacity={phase >= 5 - i ? 1 : 0} />
+              <line x1="150" y1={150 + i * 95 - 5} x2="150" y2={150 + (i - 1) * 95 + 85} stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gae-arrow)" opacity={phase >= 5 - i ? 1 : 0} />
             {/if}
           {/if}
         {/each}
         <g opacity={phase >= 5 ? 1 : 0} class="reveal" data-dependent-steps="4">
-          <rect x={phone ? 25 : 110} y={phone ? 520 : 330} width={phone ? 250 : 500} height="74" rx="12" fill="var(--panel)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 550 : 359} text-anchor="middle" class="result">4 {t('tokens → 4 dependent steps', '个 token → 4 次串行计算')}</text>
-          <text x={W / 2} y={phone ? 578 : 384} text-anchor="middle" class="small">{t('no later token can start earlier', '后一个结果不能提前算')}</text>
+          <rect x={phone ? 25 : 110} y={phone ? 540 : 330} width={phone ? 250 : 500} height="74" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 570 : 359} text-anchor="middle" class="result">4 {t('tokens → 4 dependent steps', '个 token → 4 次串行计算')}</text>
+          <text x={W / 2} y={phone ? 598 : 384} text-anchor="middle" class="small">{t('no later token can start earlier', '后一个结果不能提前算')}</text>
         </g>
-        <text x={W / 2} y={phone ? 630 : 440} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can a matrix remove these waits?', '下一步：矩阵能去掉这些等待吗？')}</text>
+        <text x={W / 2} y={phone ? 650 : 440} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can a matrix remove these waits?', '下一步：矩阵能去掉这些等待吗？')}</text>
       {:else if step === 2}
         <text x={phone ? 18 : 36} y="57" class="label">A = δ Wᵀ · {t('same δ and w = 0.5', '同一组 δ 和 w = 0.5')}</text>
         {#each N.GAE_EXAMPLE_MATRIX as row, r}
