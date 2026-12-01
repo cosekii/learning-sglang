@@ -92,7 +92,7 @@
 
 ### 代码里
 
-流式答案最多每 40 ms 发布一次（`internal/session/write.go:17-18`，`draftEvery`）。从头写起——没有来源也没有之前的轮次——要一个 JSON 答案 `{title, content}`（`write.go:20-25`、`write.go:53-56`）；追问回答纯文本，并把之前的轮次重放成 user/assistant 历史（`internal/compose/compose.go:395-400`）。插入前先跑带 Replace 的交付检查；被拒绝的插入把答案连同原因送进卡片（`write.go:199-208`）。插入会先激活用户原来所在的 app（`rewrite_box.go:17-25`）。在别的 app 的全屏之上，macOS 不显示普通窗口，卡片是一个面板（`rewrite_box.go:22-25`）。失败的请求在卡片里结束会话，可以重试（`write.go:62-66`；卡片的按钮——重开、重试、追问、复制、插入、关闭——见 `session_answer.go:3-5`）。
+流式答案最多每 40 ms 发布一次（`internal/session/write.go:17-18`，`draftEvery`），由第 5 章的传输层送来：`[DONE]` 结束回复，在它之前断掉的流会重试（第 5 章第 8 步）。从头写起——没有来源也没有之前的轮次——要一个 JSON 答案 `{title, content}`（`write.go:20-25`、`write.go:53-56`）；追问回答纯文本，并把之前的轮次重放成 user/assistant 历史（`internal/compose/compose.go:395-400`）。插入前先跑带 Replace 的交付检查；被拒绝的插入把答案连同原因送进卡片（`write.go:199-208`）。插入会先激活用户原来所在的 app（`rewrite_box.go:17-25`）。在别的 app 的全屏之上，macOS 不显示普通窗口，卡片是一个面板（`rewrite_box.go:22-25`）。失败的请求在卡片里结束会话，可以重试（`write.go:62-66`；卡片的按钮——重开、重试、追问、复制、插入、关闭——见 `session_answer.go:3-5`）。
 
 ### 接下来
 

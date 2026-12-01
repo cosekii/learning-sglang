@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-language-model-connection');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Steps 1–3 construct a request, compare its destinations and separate saved settings from the Keychain key. Step 4 places the model and text in an abbreviated Chat Completions body. Step 5 puts the complete key after `Bearer` in the `Authorization` header and covers empty-key, HTTP and error-redaction boundaries. The values and masked key are teaching examples, not a real request or measurement. Chapter 6 explains the assembled messages.
+Steps 1–2 count one request's parts and compare its destinations. Step 3 separates saved settings from the Keychain key, including the `llm.<id>` and `asr.<id>` account names. Step 4 checks which saved setups are ready. Step 5 places the model and text in an abbreviated Chat Completions body. Step 6 puts the complete key after `Bearer` in the `Authorization` header and covers empty-key, HTTP and error-redaction boundaries. Step 7 drops a field a server rejects with 400 and resends. Step 8 reads the streamed reply, its `[DONE]` end and a truncated stream. The values and masked key are teaching examples, not a real request or measurement. Chapter 6 explains the assembled messages.
 
 Source revision: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`. The deep dive lists exact files and lines.
 
@@ -22,7 +22,7 @@ Source revision: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`. The dee
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1–3 步构造一个请求、对照目的地，并分开保存的设置与钥匙串钥匙。第 4 步把模型名和文字放进简略的 Chat Completions 正文。第 5 步把完整钥匙放在 `Authorization` 请求头的 `Bearer` 后面，并说明空钥匙、HTTP 和错误打码的边界。图中的值和打码钥匙都是教学示例，不是真实请求或测量。第 6 章讲组装好的消息。
+第 1–2 步数清一次请求的组成部分，并对照它的目的地。第 3 步分开保存的设置与钥匙串钥匙，也画出 `llm.<id>` 和 `asr.<id>` 两种账户名。第 4 步检查哪些保存的配置现在能用。第 5 步把模型名和文字放进简略的 Chat Completions 正文。第 6 步把完整钥匙放在 `Authorization` 请求头的 `Bearer` 后面，并说明空钥匙、HTTP 和错误打码的边界。第 7 步去掉服务器用 400 拒绝的一个字段再发一次。第 8 步读取流式回复、它的 `[DONE]` 结尾，以及截断的流。图中的值和打码钥匙都是教学示例，不是真实请求或测量。第 6 章讲组装好的消息。
 
 源码版本：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`。精确文件和行号见深入讲解。
 
@@ -31,25 +31,29 @@ Source revision: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`. The dee
 <details class="i18n-en">
 <summary>What this chapter leaves out, and why</summary>
 
-Five steps follow one request on one route: the ordinary OpenAI-compatible Chat Completions route. The chapter stays thin on purpose; what it leaves out is named here, with its home.
+Eight steps follow one request on one route: the ordinary OpenAI-compatible Chat Completions route. The chapter stays thin on purpose; what it leaves out is named here, with its home.
 
-- The other request routes. A Responses API setup converts the body differently, and the signed-in ChatGPT route has its own rules (the deep dives of Steps 1 and 4). This chapter draws the Chat Completions route because every boundary it shows — body fields, the header, empty-key behavior — comes from that route.
+- The other request routes. A Responses API setup converts the body differently, and the signed-in ChatGPT route has its own rules (the deep dives of Steps 1, 6 and 8). This chapter draws the Chat Completions route because every boundary it shows — body fields, the header, empty-key behavior, the stream — comes from that route.
 - The other address classes. Voxt also distinguishes internet, private-network and local-name destinations, without a DNS lookup (Step 2's deep dive). The two-panel comparison needs only loopback against external.
 - How a key gets into the Keychain. The dialog writes the Keychain item first and then updates the setup, and `Set` sends the secret to `/usr/bin/security` on standard input, not in the process arguments (Step 3's deep dive). The chapter needs only where the key is read from when a connection opens.
-- The other body fields. Generation and other request settings can join the same map (Step 4's deep dive); the roles, instructions and clean-up inputs inside `messages` are Chapter 6's subject.
-- Error redaction. A server can quote a key in its error response; `Chat` scrubs known secrets to `[key]` before the session records that error (Step 5's deep dive).
+- The other body fields. Generation and other request settings can join the same map (Step 5's deep dive); the roles, instructions and clean-up inputs inside `messages` are Chapter 6's subject.
+- Error redaction. A server can quote a key in its error response; `Chat` scrubs known secrets to `[key]` before the session records that error (Step 6's deep dive).
+- The readiness of the speech list and the signed-in route. `SpeechReady` and the `codex` sign-in have their own missing-check rules (Step 4's deep dive); this chapter reads only the language-model list.
+- The retry itself. Step 8 marks a truncated stream retryable and Step 7 resends a relaxed body, but this chapter does not draw the backoff or the second stream; it shows only how each decision is made.
 
 </details>
 
 <details class="i18n-zh">
 <summary>本章少讲了什么，为什么</summary>
 
-五步只跟一个请求走一条路：普通的 OpenAI 兼容 Chat Completions 路线。本章有意保持薄；少讲的部分在这里点名，并写明去向。
+八步只跟一个请求走一条路：普通的 OpenAI 兼容 Chat Completions 路线。本章有意保持薄；少讲的部分在这里点名，并写明去向。
 
-- 其他请求路线。Responses API 的 body 换法不同，登录版 ChatGPT 路线有自己的规则（第 1、4 步的深入讲解）。本章画 Chat Completions 路线，因为台上每条边界——body 字段、请求头、空钥匙的行为——都来自这条路线。
+- 其他请求路线。Responses API 的 body 换法不同，登录版 ChatGPT 路线有自己的规则（第 1、6、8 步的深入讲解）。本章画 Chat Completions 路线，因为台上每条边界——body 字段、请求头、空钥匙的行为、事件流——都来自这条路线。
 - 其他地址类别。Voxt 还区分互联网、内网和本地名目的地，不做 DNS 查询（第 2 步的深入讲解）。两格对照只需要回环地址对外部地址。
 - 钥匙怎么进钥匙串。对话框先写钥匙串条目、再更新设置，`Set` 把密钥从标准输入送给 `/usr/bin/security`，不走进程参数（第 3 步的深入讲解）。本章只需要打开连接时从哪里读钥匙。
-- body 里的其他字段。生成参数和其他请求设置可以进同一个 map（第 4 步的深入讲解）；`messages` 里面的角色、指令和整理输入是第 6 章的内容。
-- 错误打码。服务器可能在错误响应里引用钥匙；`Chat` 在 session 记录错误前把已知密钥打成 `[key]`（第 5 步的深入讲解）。
+- body 里的其他字段。生成参数和其他请求设置可以进同一个 map（第 5 步的深入讲解）；`messages` 里面的角色、指令和整理输入是第 6 章的内容。
+- 错误打码。服务器可能在错误响应里引用钥匙；`Chat` 在 session 记录错误前把已知密钥打成 `[key]`（第 6 步的深入讲解）。
+- 语音列表和登录路线的可用性。`SpeechReady` 和 `codex` 登录各有自己的缺项检查规则（第 4 步的深入讲解）；本章只读语言模型列表。
+- 重试本身。第 8 步把截断的流标为可重试，第 7 步重发放宽后的正文，但本章不画退避和第二次流，只画每个决定怎么做出。
 
 </details>

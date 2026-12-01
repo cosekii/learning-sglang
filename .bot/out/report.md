@@ -1,3 +1,14 @@
+## 2026-11-30 16:35 PST · lane d · Voxt-20 第 5 章补可用性、Keychain 账户、400 放宽与 SSE 流
+
+- **单元与范围**：开始 HEAD=origin=`8fed4725`，工作树干净。按 direction 取下一单元 **Voxt-20**（P1）。只改 Voxt 第 5 章 `language-model-connection` 的组件、双语 deep、MDX、`src/voxt/numbers.ts`、生成 transcript，以及第 17 章 deep 的一处回指；未返工已关闭的 Voxt-17／18，未改其他书或第 1 本受保护英文。
+- **教程改动（5→8 步）**：完整保留原 Steps 1／2／5／6 的构造请求、地址、正文和请求头；扩展 Step 3，画出 `Account(kind,id)` 同时产生 `llm.demo` 和 `asr.demo` 两个分开的钥匙串项目（同一 ID、不同种类、互不覆盖）。新增 **Step 4**：三套保存配置的 `Missing()` 顺序检查（endpoint／model／key／address）、`MissingKey` 只在预设非 `keyOptional` 时阻挡、`Ready()` 按预设顺序留下 2 套。新增 **Step 7**：服务器用 `400 CodeBadRequest` 点名 `stream_options`，Voxt 去掉该字段、重组正文再发得到 200，`for range 3` 上限、每样最多去一次。新增 **Step 8**：`readSSE` 的 `data` 事件拼成文字，`[DONE]` 结束；无 `[DONE]` 且无结束原因时返回可重试的 `CodeNetwork`「stream ended early」，同一结束槽先显示截断、末相回到 `[DONE]` + COMPLETE。第 17 章 Step 5 deep 补一句回指第 5 章传输层的 `[DONE]`／截断重试。
+- **事实与来源**：全部取自 pinned `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`：`providers/providers.go:35-37,120-157`（Account／Missing／Ready）、`presets.json:6-7`（keyOptional）、`llm/openai.go:187-190,212-237,387-444`（必需钥匙、relax 循环、readStream／`[DONE]`／stream ended early）、`openai_http.go:307-345`（readSSE）。字符与数字未新增无来源结论；构造值标注为教学示例。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过（默认 build 因本目录 `node_modules` 指向协调 checkout 的 symlink 在 unlink Vite cache 时 EPERM，沿用可写 cache 配置）。`BOOK=voxt ONLY=5` 的 transcript 生成 **8 步、0 flags**；readability **8/8 步 0 机械问题**（首轮 Step 3 英文第二句 16 词，改写后通过）；`BOOK=voxt node scripts/deep-check.mjs 5` 与 `17` 通过；`BASE=4387 ONLY=5` 的 zh-check / 英中 mobile 全过；`STEP=2/3/4/7/8 LANG=zh` mobile 字号门全过（首轮 Step 4 手机脚注出界 20／22／24 px，缩短后复测为 0）；`git diff --check` 干净。
+- **证据与边界**：代表图 `.bot/out/voxt20-shots/s3.png`、`s4.png`、`s7.png`、`s8.png`，手机 `.bot/out/voxt20-phone/s4zh.png`、`s8zh.png`（英文视口）。当前模型不支持图像输入，未声称看过 PNG 或视觉通过；布局结论来自真实浏览器 transcript 文本、SVG 几何与 mobile 探针。未跑全站回归、真实 Voxt、模型或 GPU。4387 dev server 与本轮 Chrome 收尾关闭。
+- **剩余／下一步**：Voxt-20 是否关闭归协调固定复审；下一单元按 direction 为 **Voxt-21**（五处 deep 图外内容标记），再 **Voxt-22**（只修 Ch.6 Step 5 长路径与 Ch.11 Step 4 表格）。Voxt-23 是 P2，排在新步之后。
+
+---
+
 ## 2026-11-30 16:15 PST · lane k2 · Step 2 易读性补强、ML-31 与 ML-59
 
 - **范围**：开始 HEAD 为 `71b22c0c`，工作树干净。按本轮 verdict 先补 Step 2 的台上白话，再处理两个 P2；没有返工 ML-47／63／67，也没有改其他书、第 1 本受保护英文或 `.bot/memory/`。三个教学提交分别为 `caf50f35`（Step 2）、`f1a4140d`（ML-31）、`07625963`（ML-59），每个单独提交并推送；本报告与 ML-59 的 MDX 出处补充一起提交，不做报告专用空轮。

@@ -10,6 +10,10 @@
     VOXT_LLM_ADDRESS_OPTION_COUNT,
     VOXT_LLM_DESTINATION_COUNT,
     VOXT_LLM_REQUEST_ITEM_COUNT,
+    VOXT_LLM_SETUP_SAMPLE_COUNT,
+    VOXT_LLM_READY_SETUP_COUNT,
+    VOXT_LLM_MISSING_SETUP_COUNT,
+    VOXT_LLM_RELAX_FIELD_LIMIT,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -21,14 +25,23 @@
     caption: '127.0.0.1 keeps the request on this Mac; another host receives it elsewhere. A setup selects one address.',
     captionZh: '地址用 127.0.0.1 时，请求留在本机；换成别的主机，请求就发到别处。一套配置选定一个地址。',
   }, {
-    caption: 'The address and model stay in saved settings. The full key stays in the Mac Keychain.',
-    captionZh: '地址和模型名留在设置里。完整钥匙留在 Mac 钥匙串。',
+    caption: 'The address and model stay in saved settings; the full key stays in the Keychain. The item name carries its kind, so llm.demo and asr.demo stay separate.',
+    captionZh: '地址和模型名留在设置里；完整钥匙留在钥匙串。项目名带着种类，所以 llm.demo 和 asr.demo 不会互相覆盖。',
+  }, {
+    caption: 'Before use, Voxt checks each saved setup for a missing address, model or key. Ready() keeps only setups with nothing missing.',
+    captionZh: '用之前，Voxt 检查每套配置有没有缺地址、模型名或钥匙。Ready() 只留下什么都不缺的配置。',
   }, {
     caption: 'The model name enters the body as model. The text enters messages.',
     captionZh: '模型名进入正文的 model。文字进入 messages。',
   }, {
     caption: 'The key follows Bearer in the Authorization header. It stays out of the body.',
     captionZh: '钥匙跟在 Bearer 后面，放进 Authorization 请求头。正文里没有钥匙。',
+  }, {
+    caption: 'A server can reject one field with code 400. Voxt drops that field and sends once more, at most three fields.',
+    captionZh: '服务器可以用 400 拒绝一个字段。Voxt 去掉那个字段再发一次，最多去掉三个字段。',
+  }, {
+    caption: 'The reply arrives as a stream of small data events. A final [DONE] closes it, and a stream cut before [DONE] is retried.',
+    captionZh: '回复是一串小的 data 事件流。最后的 [DONE] 结束它，在 [DONE] 之前断掉的流会重试。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: the empty service box appears first, then the text card Good morning arrives, then the model-name card demo-model, then the masked API key card, and finally arrows draw all three into the one configured service with the count one plus one plus one equals three.',
@@ -37,14 +50,23 @@
     en: 'The picture builds in order: the top card with the same text, model and key appears, two address panels arrive with their hosts, each panel shows its destination result, address B api.example.com becomes selected while A is not selected, and the count two addresses, one selected destination appears.',
     zh: '画面按顺序形成：先出现装着同样文字、模型名和钥匙的顶卡，两个地址面板带着主机名到达，每个面板显示各自的目的地结果，地址 B api.example.com 被选定而 A 未选定，最后出现 2 个候选地址、1 个选定目的地。',
   }, {
-    en: 'The picture builds in order: two empty boxes appear, saved setup and Keychain item. The setup name demo, then the address, then the model name fill the settings box, and a no-key line appears. Then the Keychain item gains its name llm.demo and the full masked key, with the name derivation and access boundary.',
-    zh: '画面按顺序形成：先出现两个空框，保存的配置和钥匙串项目。配置名 demo、地址、模型名依次进入设置框，并出现没有钥匙的一行。随后钥匙串项目得到名字 llm.demo 和打码的完整钥匙，并出现名字推导和访问边界。',
+    en: 'The picture builds in order: two empty boxes appear, saved setup and Keychain item. The setup fills with its name, address and model, and a no-key line. The Keychain item gains the name llm.demo and the full masked key, then two derivations show llm.demo and asr.demo as separate items, with the access boundary below.',
+    zh: '画面按顺序形成：先出现两个空框，保存的配置和钥匙串项目。配置框依次填入名字、地址和模型名，并出现没有钥匙的一行。钥匙串项目得到名字 llm.demo 和打码的完整钥匙，随后两条推导显示 llm.demo 与 asr.demo 是两个不同项目，下面是访问边界。',
+  }, {
+    en: 'The picture builds in order: three saved setups arrive by name, each shows its address, model and key lines, a status appears, one setup marked missing a key while two show ready, and the count three saved, two ready, one missing a key appears.',
+    zh: '画面按顺序形成：三套保存的配置先按名字出现，各自显示地址、模型名和钥匙三行，随后出现状态，一套标着缺钥匙，两套显示 ready，最后出现 3 套保存、2 套 ready、1 套缺钥匙的计数。',
   }, {
     en: 'The picture builds in order: the model-name card and text card stand on the left, an empty request body appears on the right. The model name enters the body as the model field, then the text enters as the messages field, and a line appears stating the API key is not in this body.',
     zh: '画面按顺序形成：左边是模型名卡和文字卡，右边出现空的请求正文。模型名先进入正文的 model 字段，文字再进入 messages 字段，最后出现一行说明 API key 不在这个正文里。',
   }, {
     en: 'The picture builds in order: the Keychain item llm.demo with its full masked key stands on the left, a request with its finished body stands on the right with an empty Authorization slot. The Authorization label appears, then the word Bearer, then the key flies from the Keychain into the header after Bearer, and a line appears stating the key is in the header, not the body.',
     zh: '画面按顺序形成：左边是装着完整打码钥匙的钥匙串项目 llm.demo，右边是正文已完成、Authorization 空着的一次请求。先出现 Authorization 标签，再出现 Bearer 一词，随后钥匙从钥匙串飞进请求头跟在 Bearer 后面，最后出现一行说明钥匙在请求头而不在正文。',
+  }, {
+    en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three fields appears.',
+    zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三个字段的限制。',
+  }, {
+    en: 'The picture builds in order: a stream of events appears one row at a time, each data row carrying a text delta, the text box on the right grows to Hello there then Hello there dot; the closing row turns into a broken connection with a truncated retry status; finally the DONE row returns with a complete status.',
+    zh: '画面按顺序形成：事件流逐行出现，每条 data 行带着一段文字增量，右边的文字框长成 Hello there，再长成带句号的 Hello there；结束行先变成断掉的连接和会重试的 truncated 状态；最后 DONE 行回来，状态变成 complete。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -61,23 +83,27 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [570, 640, 620, 590, 640] : [430, 440, 430, 440, 450])[step]);
+  const H = $derived((phone ? [570, 640, 660, 620, 590, 640, 640, 660] : [430, 440, 470, 400, 440, 450, 430, 430])[step]);
   // Every step builds its state instead of highlighting finished boxes:
   // Step 1: service box, then text, model name and key cards, then the arrows
   //   and the 1+1+1 count.
   // Step 2: the shared top card, both address panels, their results, the
   //   selection of address B, then the 2/1 count.
-  // Step 3: two empty boxes, then setup name, address and model fill settings,
-  //   the no-key line, then the Keychain item gains its name and the full key.
-  // Step 4: the two source cards and an empty body, then the model field, then
+  // Step 3: the setup and Keychain boxes fill; then llm.demo and asr.demo show
+  //   that the same ID under two kinds is two separate Keychain items.
+  // Step 4: three saved setups show what each has, then their status: one is
+  //   missing a key, two are ready; Ready() keeps the ready ones in preset order.
+  // Step 5: the two source cards and an empty body, then the model field, then
   //   the messages field, then the no-key line. The body never holds a key.
-  // Step 5: the Keychain item and a request whose body is done and whose
+  // Step 6: the Keychain item and a request whose body is done and whose
   //   Authorization slot is empty; the label, then Bearer, then the key flies
   //   in after Bearer. The body never holds a key in any phase.
-  const ANIMATED = [true, true, true, true, true];
-  const PHASE_COUNTS = [5, 5, 6, 4, 5];
-  // Phone LoopProgress spots per step, kept clear of titles, boxes and footnotes.
-  const LP_PHONE: [number, number][] = [[228, 496], [228, 530], [228, 490], [228, 520], [228, 540]];
+  // Step 7: body and server, a send that gets 400 naming a field, that field
+  //   dropped, a resend that gets 200, and the three-field limit.
+  // Step 8: SSE data rows arrive one at a time; a final [DONE] completes the
+  //   reply; without it the same closing row is a truncated, retried stream.
+  const ANIMATED = [true, true, true, true, true, true, true, true];
+  const PHASE_COUNTS = [5, 5, 6, 5, 4, 5, 5, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -113,7 +139,7 @@
         </marker>
       </defs>
       {#if !reduced}
-        {#if phone}<LoopProgress ms={lapMs} {lap} x={LP_PHONE[step][0]} y={LP_PHONE[step][1]} />{:else}<LoopProgress ms={lapMs} {lap} />{/if}
+        {#if phone}<LoopProgress ms={lapMs} {lap} x={228} y={60} />{:else}<LoopProgress ms={lapMs} {lap} />{/if}
       {/if}
       {#if step === 0}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE REQUEST · TEXT, MODEL NAME AND KEY', '一次请求 · 文字、模型名和钥匙')}</text>
@@ -223,16 +249,53 @@
           <text x={phone ? 150 : 530} y={phone ? 408 : 216} text-anchor="middle" class="value" fill="var(--gen)" in:fly={{ y: 30, duration: 500 }}>sk-demo…1234</text>
           <text x={phone ? 150 : 530} y={phone ? 433 : 241} text-anchor="middle" class="detail" transition:fade>{t('full key · masked on this stage', '完整钥匙 · 图上打码')}</text>
 
-          <text x={W / 2} y={phone ? 510 : 340} text-anchor="middle" class="cut" transition:fade>llm. + demo = llm.demo</text>
+          <text x={W / 2} y={phone ? 500 : 340} text-anchor="middle" class="cut" transition:fade>llm. + demo = llm.demo</text>
+          <text x={W / 2} y={phone ? 523 : 364} text-anchor="middle" class="cut" transition:fade>asr. + demo = asr.demo</text>
+          <text x={W / 2} y={phone ? 546 : 388} text-anchor="middle" class="detail" transition:fade>{t('same id · different kind · separate item', '同一个 ID · 不同种类 · 分开的项目')}</text>
           {#if phone}
-            <text x={W / 2} y="545" text-anchor="middle" class="detail" transition:fade>{t('Programs running as you', '以你身份运行的程序都能读它')}</text>
-            <text x={W / 2} y="565" text-anchor="middle" class="detail" transition:fade>{t('can read this key without another prompt.', '不会再弹窗询问。')}</text>
+            <text x={W / 2} y="574" text-anchor="middle" class="detail" transition:fade>{t('Any program running as you', '以你身份运行的程序都能读它')}</text>
+            <text x={W / 2} y="594" text-anchor="middle" class="detail" transition:fade>{t('can read this key without another prompt.', '不会再弹窗询问。')}</text>
           {:else}
-            <text x={W / 2} y="385" text-anchor="middle" class="detail" transition:fade>{t('Programs running as you can read this key without another prompt.', '以你身份运行的程序都能读它，不会再弹窗询问。')}</text>
+            <text x={W / 2} y="412" text-anchor="middle" class="detail" transition:fade>{t('Programs running as you can read this key without another prompt.', '以你身份运行的程序都能读它，不会再弹窗询问。')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed setup · no real key stored.', '构造的配置 · 没有保存真实钥匙。')}</text>
       {:else if step === 3}
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WHICH SETUPS CAN BE USED NOW', '哪些配置现在能用')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('a missing key blocks only services that need one', '只有要求钥匙的服务，缺钥匙才不能用')}</text>
+        {#each [
+          { id: 'demo', addr: 'api.example.com', model: 'demo-model', key: 'missing', keyZh: '缺少', ok: false },
+          { id: 'ollama', addr: '127.0.0.1', model: 'llama', key: 'optional · none', keyZh: '可选 · 没有', ok: true },
+          { id: 'office', addr: 'api.example.com', model: 'demo-model', key: 'saved', keyZh: '已保存', ok: true },
+        ] as setup, i}
+          {@const x = phone ? 25 : 25 + i * 230}
+          {@const y = phone ? 70 + i * 155 : 80}
+          {@const cx = x + (phone ? 125 : 105)}
+          {#if phase >= 1}
+            <g in:fly={{ y: 30, duration: 450 }}>
+              <rect x={x} y={y} width={phone ? 250 : 210} height={phone ? 150 : 200} rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+              <text x={cx} y={y + 26} text-anchor="middle" class="label">{setup.id}</text>
+              {#if phase >= 2}
+                <text x={cx} y={y + 62} text-anchor="middle" class="detail">{t('address: ok', '地址：有')}</text>
+                <text x={cx} y={y + 90} text-anchor="middle" class="detail">{t('model: ok', '模型名：有')}</text>
+                <text x={cx} y={y + 118} text-anchor="middle" class="detail" fill={setup.ok ? 'var(--fg)' : 'var(--eos)'}>{t(`key: ${setup.key}`, `钥匙：${setup.keyZh}`)}</text>
+              {/if}
+              {#if phase >= 3}
+                <text x={cx} y={y + (phone ? 140 : 172)} text-anchor="middle" class="label" fill={setup.ok ? 'var(--fg)' : 'var(--eos)'} transition:fade>
+                  {setup.ok ? t('READY', 'READY · 可用') : t('MISSING · KEY', 'MISSING · 缺钥匙')}
+                </text>
+              {/if}
+            </g>
+          {/if}
+        {/each}
+        {#if phase >= 3}
+          <text x={W / 2} y={phone ? 558 : 328} text-anchor="middle" class="cut" transition:fade>{VOXT_LLM_SETUP_SAMPLE_COUNT} {t('SAVED', '套保存')} · {VOXT_LLM_READY_SETUP_COUNT} {t('READY', '套 ready')} · {VOXT_LLM_MISSING_SETUP_COUNT} {t('MISSING A KEY', '套缺钥匙')}</text>
+        {/if}
+        {#if phase >= 4}
+          <text x={W / 2} y={phone ? 586 : 356} text-anchor="middle" class="detail" transition:fade>{t('Ready() keeps the ready ones in preset order.', 'Ready() 按预设顺序留下能用的配置。')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed setups · a missing key skips one.', '构造的配置 · 缺钥匙时暂时不能用。')}</text>
+      {:else if step === 4}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('TEXT + MODEL → REQUEST BODY', '文字 + 模型名 → 请求正文')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('body = the request’s main content', '正文 = 请求的主要内容')}</text>
 
@@ -275,7 +338,7 @@
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed, abbreviated body.', '构造的简略正文。')}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Other request settings omitted.', '其他请求设置省略。')}</text>
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('KEYCHAIN KEY → AUTHORIZATION HEADER', '钥匙串钥匙 → Authorization 请求头')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('header = request information beside the body', '请求头 = 正文旁边的请求信息')}</text>
 
@@ -319,6 +382,94 @@
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed request · key masked here.', '构造的请求 · 钥匙在图上打码。')}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('The real request uses the complete key.', '真实请求使用完整钥匙。')}</text>
+      {:else if step === 6}
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('A REJECTED FIELD · DROP AND RESEND', '被拒的字段 · 去掉再发')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('400 = the server will not take this request', '400 = 服务器不接受这次请求')}</text>
+
+        <rect x={phone ? 25 : 25} y={phone ? 95 : 95} width={phone ? 250 : 300} height={phone ? 210 : 210} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.8" />
+        <text x={phone ? 150 : 175} y={phone ? 121 : 121} text-anchor="middle" class="label">{t('REQUEST BODY', '请求正文')}</text>
+        <text x={phone ? 45 : 45} y={phone ? 155 : 152} class="mono" fill="var(--fg)">model</text>
+        <text x={phone ? 45 : 45} y={phone ? 183 : 182} class="mono" fill="var(--fg)">messages</text>
+        <text x={phone ? 45 : 45} y={phone ? 211 : 212} class="mono" fill={phase >= 3 ? 'var(--muted)' : 'var(--fg)'} text-decoration={phase >= 3 ? 'line-through' : 'none'}>stream_options</text>
+        <text x={phone ? 45 : 45} y={phone ? 239 : 242} class="mono" fill="var(--fg)">temperature</text>
+        {#if phase >= 3}
+          <text x={phone ? 230 : 245} y={phone ? 211 : 212} text-anchor="end" class="detail" fill="var(--eos)" transition:fade>{t('DROPPED', '去掉')}</text>
+        {/if}
+
+        <rect x={phone ? 25 : 400} y={phone ? 330 : 120} width={phone ? 250 : 140} height={phone ? 90 : 100} rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--fg)' : 'var(--line)'} stroke-width="1.5" />
+        <text x={phone ? 150 : 470} y={phone ? 356 : 148} text-anchor="middle" class="label">{t('SERVER', '服务器')}</text>
+        {#if phase >= 2 && phase < 4}
+          <text x={phone ? 150 : 470} y={phone ? 392 : 188} text-anchor="middle" class="value" fill="var(--eos)" transition:fade>400</text>
+        {/if}
+        {#if phase >= 4}
+          <text x={phone ? 150 : 470} y={phone ? 392 : 188} text-anchor="middle" class="value" transition:fade>200</text>
+        {/if}
+
+        {#if phase >= 2}
+          <g transition:fade>
+            {#if phone}
+              <line x1="120" y1="305" x2="120" y2="328" stroke="var(--muted)" stroke-width="2" marker-end="url(#llm-arrow)" />
+              {#if phase >= 4}<line x1="185" y1="305" x2="185" y2="328" stroke="var(--muted)" stroke-width="2" marker-end="url(#llm-arrow)" />{/if}
+            {:else}
+              <line x1="325" y1="190" x2="397" y2="165" stroke="var(--muted)" stroke-width="2" marker-end="url(#llm-arrow)" />
+              {#if phase >= 4}<line x1="325" y1="255" x2="397" y2="210" stroke="var(--muted)" stroke-width="2" marker-end="url(#llm-arrow)" />{/if}
+            {/if}
+          </g>
+        {/if}
+
+        {#if phase >= 2}
+          <text x={W / 2} y={phone ? 452 : 300} text-anchor="middle" class="detail" transition:fade>{t('The 400 names the field it rejects.', '400 会点名它拒绝的字段。')}</text>
+        {/if}
+        {#if phase >= 4}
+          <text x={W / 2} y={phone ? 500 : 356} text-anchor="middle" class="cut" transition:fade>{t('Up to', '最多')} {VOXT_LLM_RELAX_FIELD_LIMIT} {t('fields dropped · each once', '个字段 · 每个只去掉一次')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed exchange · a retry happens before the reply.', '构造的往返 · 重发发生在收到回复之前。')}</text>
+      {:else if step === 7}
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE REPLY ARRIVES AS A STREAM', '回复以事件流到达')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('each data row carries a piece of the text', '每条 data 行带着一小段文字')}</text>
+
+        <text x={phone ? 20 : 30} y={phone ? 84 : 84} class="label">{t('EVENTS FROM THE SERVICE', '来自服务的事件')}</text>
+        {#each [
+          { body: 'data: {"delta":"Hello"}', phase: 1 },
+          { body: 'data: {"delta":" there"}', phase: 2 },
+          { body: 'data: {"delta":"."}', phase: 3 },
+          { body: 'data: [DONE]', phase: 4 },
+        ] as event, i}
+          {@const ey = (phone ? 100 : 100) + i * (phone ? 40 : 38)}
+          {#if phase >= event.phase && !(i === 3 && phase === 4)}
+            <g in:fly={{ x: -20, duration: 350 }}>
+              <rect x={phone ? 20 : 30} y={ey} width={phone ? 260 : 320} height={phone ? 32 : 30} rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.3" />
+              <text x={phone ? 32 : 42} y={ey + (phone ? 21 : 20)} class="mono">{event.body}</text>
+            </g>
+          {/if}
+        {/each}
+
+        {#if phase === 4}
+          <g transition:fade>
+            <rect x={phone ? 20 : 30} y={phone ? 220 : 214} width={phone ? 260 : 320} height={phone ? 34 : 30} rx="6" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <text x={phone ? 32 : 42} y={phone ? 242 : 234} class="mono" fill="var(--eos)">{t('connection closed · no [DONE]', '连接关闭 · 没有 [DONE]')}</text>
+          </g>
+        {/if}
+
+        <rect x={phone ? 20 : 390} y={phone ? 300 : 100} width={phone ? 260 : 305} height={phone ? 90 : 120} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+        <text x={phone ? 150 : 542.5} y={phone ? 326 : 126} text-anchor="middle" class="label" fill="var(--accent)">{t('TEXT SO FAR', '目前的文字')}</text>
+        {#if phase >= 2 && phase < 3}
+          <text x={phone ? 150 : 542.5} y={phone ? 372 : 172} text-anchor="middle" class="value" fill="var(--accent)" transition:fade>Hello there</text>
+        {/if}
+        {#if phase >= 3}
+          <text x={phone ? 150 : 542.5} y={phone ? 372 : 172} text-anchor="middle" class="value" fill="var(--accent)" transition:fade>Hello there.</text>
+        {/if}
+
+        {#if phase >= 5}
+          <text x={W / 2} y={phone ? 430 : 270} text-anchor="middle" class="label" transition:fade>{t('COMPLETE · the stream said [DONE]', 'COMPLETE · 流说了 [DONE]')}</text>
+        {/if}
+        {#if phase === 4}
+          <text x={W / 2} y={phone ? 430 : 270} text-anchor="middle" class="label" fill="var(--eos)" transition:fade>{t('TRUNCATED · network error · retried', 'TRUNCATED · 网络错误 · 会重试')}</text>
+        {/if}
+        {#if phase === 4}
+          <text x={W / 2} y={phone ? 470 : 305} text-anchor="middle" class="detail" transition:fade>{t('No [DONE] and no finish reason means an early end.', '没有 [DONE] 也没有结束原因，就是提前结束。')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Reconstructed events · one delta per row.', '重构的事件 · 每行一个小段。')}</text>
       {/if}
     </svg>
   </div>

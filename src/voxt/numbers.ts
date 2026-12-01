@@ -114,6 +114,14 @@ export const VOXT_LLM_REQUEST_ITEM_COUNT = VOXT_LLM_TEXT_COUNT + VOXT_LLM_MODEL_
 export const VOXT_LLM_ADDRESS_OPTION_COUNT = 2;
 export const VOXT_LLM_DESTINATION_COUNT = 1;
 
+// Three constructed saved setups: one is missing a key, two are ready.
+export const VOXT_LLM_SETUP_SAMPLE_COUNT = 3;
+export const VOXT_LLM_READY_SETUP_COUNT = 2;
+export const VOXT_LLM_MISSING_SETUP_COUNT = VOXT_LLM_SETUP_SAMPLE_COUNT - VOXT_LLM_READY_SETUP_COUNT;
+
+// A rejected request can have at most three fields relaxed, each dropped once.
+export const VOXT_LLM_RELAX_FIELD_LIMIT = 3;
+
 // One constructed raw text can be paired with cleanup, translation or rewriting.
 export const VOXT_COMPOSE_TASK_COUNT = 3;
 export const VOXT_COMPOSE_PROMPT_PART_COUNT = 5;
