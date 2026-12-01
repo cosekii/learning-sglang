@@ -101,6 +101,21 @@ for (const step of steps) {
         if (/process killed|进程被杀/.test(final.texts)) failures.push(`${key}: unwitnessed process kill remains`);
         if (/no reclaim[^|]*OOM|不回收[^|]*OOM/.test(final.texts)) failures.push(`${key}: B200 curve still ends at OOM`);
       }
+      if (step === 2) {
+        const expected = { memory_summary: 'scheduler', _dump_snapshot: 'worker', list_gpu_processes: 'rank' };
+        for (const [tool, scope] of Object.entries(expected)) {
+          const actual = final.scopes.find((item) => item.tool === tool)?.scope;
+          if (actual !== scope) failures.push(`${key}: ${tool} scope ${actual}, want ${scope}`);
+        }
+        if (!final.texts.includes('list_gpu_processes')) failures.push(`${key}: missing whole-rank process tool`);
+        if (/memory_summary · (whole rank|rank totals|整卡)/.test(final.texts)) failures.push(`${key}: memory_summary still claims the whole rank`);
+        for (const phase of [2, 3, 4]) {
+          const tools = trace[phase].scopes.map((item) => item.tool);
+          if (phase === 2 && (tools.includes('_dump_snapshot') || tools.includes('list_gpu_processes'))) failures.push(`${key}: later tool visible in phase 2`);
+          if (phase === 3 && (!tools.includes('_dump_snapshot') || tools.includes('list_gpu_processes'))) failures.push(`${key}: wrong phase 3 tools ${tools}`);
+          if (phase === 4 && !tools.includes('list_gpu_processes')) failures.push(`${key}: whole-rank tool missing in phase 4`);
+        }
+      }
       if (finals[vp.name] && finals[vp.name] !== final.texts) failures.push(`${key}: final state differs between entries`);
       finals[vp.name] = finals[vp.name] ?? final.texts;
       if (entry === 'direct' && (vp.name === 'en-desktop' || vp.name === 'zh-390')) {

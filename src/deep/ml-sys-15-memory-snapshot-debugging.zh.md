@@ -30,35 +30,36 @@ $$\Delta M_{\text{alloc}}=0,\quad \Delta M_{\text{res}}>0 \;\Rightarrow\; \text{
 
 出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:466-493`；池子行为见第 22-31 行。
 
-## 第 2 步 · 两件工具，两种视野
+## 第 2 步 · 一个进程，或整卡
 
-**一句话。** `memory_summary` 汇总整卡所有进程，但叫不出一块 tensor；`_dump_snapshot` 认识每块 tensor，却只看得见调用它的那个进程。
+**一句话。** `memory_summary` 和 `_dump_snapshot` 都只看调用它的进程；`list_gpu_processes` 才列出使用整张 GPU 的进程。
 
 ### 图上是什么
 
-- 大框是一张 GPU 卡（rank）。里面四个进程：verl（第 13 章跟过的那个 RL 训练框架）的 FSDP worker，以及一个 SGLang engine 启动的三个——scheduler、tokenizer manager、detokenizer manager。显存大头在 scheduler 手里。
-- 橙色虚线圈是 `torch.cuda.memory_summary`：覆盖整卡所有进程，但只给总数。它能说 reserved 是 144 GB，说不出是哪些 tensor 占的。
-- 蓝圈是 `torch.cuda.memory._dump_snapshot`：只看一个进程，但记录这个进程里每块 tensor 的创建、大小和销毁，每块都带创建它的调用栈。
-- 眼睛和箭头是 verl 真实踩过的坑：FSDP worker 和 SGLang scheduler 是两个进程，只监控 worker 就永远看不到 scheduler 的泄露。这个泄露因此藏了很久。
+- 大框是一张 GPU 卡（rank）。里面四个进程：verl 的 FSDP worker，以及一个 SGLang engine 启动的三个进程：scheduler、tokenizer manager、detokenizer manager。显存大头在 scheduler 手里。
+- 橙色虚线圈是在 scheduler 里调用 `torch.cuda.memory_summary`。它只给 scheduler 这个进程的 caching allocator 总数，不给其他进程的总数，也叫不出 tensor 名字。
+- 蓝圈是在 worker 里调用 `torch.cuda.memory._dump_snapshot`。它记录 worker 进程里 tensor 的创建、大小、销毁和创建栈，一块 scheduler 的 tensor 也不会有。
+- 深色虚线圈是 `torch.cuda.list_gpu_processes`。它通过 NVML（GPU 驱动的进程监视器）列出使用这张 GPU 的进程及各自显存，不列 tensor 调用栈。
 
 ### 公式与符号
 
-$$S_{\text{summary}}=\{\text{整卡所有进程}\},\quad S_{\text{snap}}=\{\text{调用它的进程}\}$$
+$$S_{\text{summary}}=S_{\text{snap}}=\{\text{调用它的进程}\},\quad S_{\text{list}}=\{\text{使用这张 GPU 的进程}\}$$
 
 | 符号 | 含义 | 来源 |
 |---|---|---|
-| $S_{\text{summary}}$ | `memory_summary` 看得到的东西 | 图上橙圈 |
-| $S_{\text{snap}}$ | `_dump_snapshot` 看得到的东西 | 图上蓝圈 |
+| $S_{\text{summary}}$ | `memory_summary` 看到的东西 | scheduler 外的橙圈 |
+| $S_{\text{snap}}$ | `_dump_snapshot` 看到的东西 | worker 外的蓝圈 |
+| $S_{\text{list}}$ | `list_gpu_processes` 看到的东西 | 整卡外的深圈 |
 
 ### 代入图上的数
 
-一个 SGLang engine 就是三个进程：带 tokenizer manager 的主进程、scheduler、detokenizer manager。verl 的 FSDP worker 进程里启动这个 engine，所以 worker 和 scheduler 不在一个进程；在 worker 里 dump 的快照，一块 scheduler 的 tensor 也不会有。
+一个 SGLang engine 就是三个进程：带 tokenizer manager 的主进程、scheduler、detokenizer manager。verl 的 FSDP worker 进程里启动这个 engine，所以 worker 和 scheduler 不在一个进程。舞台只画这四张进程卡，不编造任何一张卡的显存数。
 
 ### 接下来
 
 选对工具还不够：不让它开始录，它什么都不记。下一步开录像、照跑、存出查看器能画的文件。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:166-177`；SGLang 三个进程见第 168 行。
+出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:168,172` 说明进程分离。API 视野见 [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648)：它调用的 [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) 返回当前设备的 allocator 统计；[`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) 使用 NVML。不采用原文第 170 行把 `memory_summary` 说成整卡视野的说法。
 
 ## 第 3 步 · 先开录像，再跑，再存盘
 

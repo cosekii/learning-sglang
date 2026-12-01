@@ -1,3 +1,15 @@
+## 2026-12-01 02:45 PST · lane k2 · ML-70 Chapter 15 Step 2 分清进程与整卡视野
+
+- **范围**：接已推 `52f918f9`，只修 ML 15 Step 2 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；ML-73 已提交，ML-74 尚未改，其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：PyTorch v2.9.1 `torch/cuda/memory.py:630-648` 的 `memory_summary` 调用 `memory_stats`，`:227-277` 把统计限定在当前设备的当前进程 allocator；`:757-782` 的 `list_gpu_processes` 才通过 NVML 列出使用此 GPU 的进程。舞台把 `memory_summary` 橙圈缩到 scheduler，把 `_dump_snapshot` 蓝圈放在 worker，新增 `list_gpu_processes` 整卡圈。caption、双语 deep 和 MDX 同步，明确不采用 pinned 文章 `:170` 的整卡 `memory_summary` 说法。
+- **负控与正控**：修复前 `.bot/out/ml70-step2-before/report.json` 在 **6 个入口**全部报出 scope 缺失和 `memory_summary` 整卡错误；修复后 `.bot/out/ml70-step2/report.json` 为 **6 入口、30 相位、`failures=[]`**。逐相顺序为 summary→snapshot→整卡进程表，最终 scope 分别为 `scheduler／worker／rank`；最低 **11.76 CSS px**，重叠与出界均为 0。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=15` transcript **6 步、0 flags**；Step 2 readability **0 机械问题**；`deep-check 15`、正确 `BASE` 的 `zh-check`、全章英中 360／390／430 px mobile、中文 Step 2 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「memory_summary 和快照都只看调用它们的进程；要看整卡进程，用 list_gpu_processes。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。ML-70 是否关闭由协调固定复审决定，ML-74 与其他开放项不变。
+- **证据边界**：代表图 `.bot/out/ml70-step2/en-desktop-s2-final.png` 和 `zh-390-s2-final.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 来源、PyTorch 固定版本源码、修复前后真实 DOM、逐相几何和机械门。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **下一步**：同章修 **ML-74（Step 6 的 scheduler 周期回收、rollout 结束回收和 sleep/wake 错时机）**。自起 **4335** dev server 继续用于下一提交，整轮收尾关闭。
+
+---
+
 ## 2026-12-01 02:38 PST · lane k2 · ML-73 Chapter 15 Step 1 B200 曲线与 OOM 案例分开
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c79e54e1`，工作树干净。direction 指定的 ML-68／69／71／72／77／78／80 已有提交，本轮不返工；接下一组未修 P1，先修同章 ML-73，只改 ML 15 Step 1 的组件、双语 deep、MDX、生成 transcript、既有审计和本报告。未改其他书、第 1 本受保护英文或 `.bot/memory/`。

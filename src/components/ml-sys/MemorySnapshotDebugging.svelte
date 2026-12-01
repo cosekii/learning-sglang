@@ -14,8 +14,8 @@
     caption: `Five hundred requests end; allocated returns to ${SNAP_BASELINE_GB} GB. Without reclaim, reserved keeps growing.`,
     captionZh: `${SNAP_BENCH_REQUESTS} 条请求结束，allocated 回到 ${SNAP_BASELINE_GB} GB。不回收，reserved 一直涨。`,
   }, {
-    caption: 'memory_summary totals the whole rank but names no tensor. A snapshot names every tensor, in one process only.',
-    captionZh: 'memory_summary 只有整卡总数，叫不出一块 tensor。快照认识每块 tensor，只看一个进程。',
+    caption: 'memory_summary and snapshots each see one process. list_gpu_processes lists the whole rank.',
+    captionZh: 'memory_summary 和快照都只看一个进程。list_gpu_processes 列出整卡进程。',
   }, {
     caption: 'Start recording before the big allocations, then dump one pickle per process. memory_viz draws the views.',
     captionZh: '大块分配前先开录像，每个进程存一份 pickle。memory_viz 把记录画成图。',
@@ -73,7 +73,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [590, 640, 700, 730, 700, 730][step] : [460, 430, 430, 480, 470, 480][step]);
+  const H = $derived(phone ? [590, 670, 700, 730, 700, 730][step] : [460, 430, 430, 480, 470, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -169,7 +169,7 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One public B200 experiment, summarized.' : 'One public B200 experiment; the curves summarize its reported values.', '一次公开的 B200 实验；曲线是报告数值的概括。')}</text>
       {:else if step === 1}
-        <text x={phone ? 18 : 36} y="30" class="title">{t('Two tools, two scopes', '两件工具，两种视野')}</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t('One process, or the whole rank', '一个进程，或整卡')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'process = a program of its own' : 'process = a program of its own; it cannot see another’s variables', phone ? '进程 = 各自独立的程序' : '进程 = 各自独立的程序，互相看不到变量')}</text>
         {#if !phone}
           {#if phase >= 1}
@@ -188,22 +188,23 @@
             {/each}
           {/if}
           {#if phase >= 2}
-            <rect x="40" y="82" width="640" height="172" rx="13" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="8 5" />
-            <rect x="40" y="272" width="310" height="76" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="195" y="300" text-anchor="middle" class="small strong">memory_summary · {t('whole rank', '整卡')}</text>
-            <text x="195" y="326" text-anchor="middle" class="tiny">{t('totals only · which tensor? cannot say', '只有总数 · 哪块 tensor？说不出')}</text>
+            <rect x="218" y="121" width="139" height="118" rx="12" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="8 5" data-tool="memory_summary" data-scope="scheduler" />
+            <rect x="40" y="272" width="200" height="76" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="140" y="300" text-anchor="middle" class="small strong">memory_summary</text>
+            <text x="140" y="326" text-anchor="middle" class="tiny">{t('one process · pool totals', '本进程 · 池子总数')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="218" y="121" width="139" height="118" rx="12" fill="none" stroke="var(--accent)" stroke-width="3" />
-            <rect x="370" y="272" width="310" height="76" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="525" y="300" text-anchor="middle" class="small strong">_dump_snapshot · {t('one process', '一个进程')}</text>
-            <text x="525" y="326" text-anchor="middle" class="tiny">{t('every tensor: birth, size, free + call stack', '每块 tensor：创建、大小、销毁 + 调用栈')}</text>
+            <rect x="53" y="121" width="139" height="118" rx="12" fill="none" stroke="var(--accent)" stroke-width="3" data-tool="_dump_snapshot" data-scope="worker" />
+            <rect x="260" y="272" width="200" height="76" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="300" text-anchor="middle" class="small strong">_dump_snapshot</text>
+            <text x="360" y="326" text-anchor="middle" class="tiny">{t('one process · tensor stacks', '本进程 · tensor 调用栈')}</text>
           {/if}
           {#if phase >= 4}
-            <circle cx="122" cy="68" r="9" fill="none" stroke="var(--gen)" stroke-width="2.5" />
-            <circle cx="122" cy="68" r="3" fill="var(--gen)" />
-            <line x1="147" y1="150" x2="205" y2="150" stroke="var(--gen)" stroke-width="3" marker-end="url(#snap-arrow-orange)" />
-            <text x="360" y="383" text-anchor="middle" class="result">{t('Watching only the worker never sees the scheduler leak.', '只盯 worker，永远看不到 scheduler 的泄露。')}</text>
+            <rect x="40" y="82" width="640" height="172" rx="13" fill="none" stroke="var(--fg)" stroke-width="2" stroke-dasharray="2 5" data-tool="list_gpu_processes" data-scope="rank" />
+            <rect x="480" y="272" width="200" height="76" rx="11" fill="var(--panel)" stroke="var(--fg)" />
+            <text x="580" y="300" text-anchor="middle" class="small strong">list_gpu_processes</text>
+            <text x="580" y="326" text-anchor="middle" class="tiny">{t('whole rank · process list', '整卡 · 进程名单')}</text>
+            <text x="360" y="383" text-anchor="middle" class="result">{t('A worker snapshot never sees the scheduler’s tensors.', 'worker 快照看不到 scheduler 的 tensor。')}</text>
             <text x="360" y="407" text-anchor="middle" class="tiny">{t('call stack = the list of functions that created the tensor', '调用栈 = 创建这块 tensor 的函数名单')}</text>
           {/if}
         {:else}
@@ -222,21 +223,25 @@
             {/each}
           {/if}
           {#if phase >= 2}
-            <rect x="20" y="76" width="260" height="260" rx="12" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="8 5" />
-            <rect x="20" y="352" width="260" height="64" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="378" text-anchor="middle" class="small strong">memory_summary · {t('rank totals', '整卡总数')}</text>
-            <text x="150" y="401" text-anchor="middle" class="tiny">{t('which tensor? cannot say', '哪块 tensor？说不出')}</text>
+            <rect x="31" y="168" width="238" height="54" rx="10" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="8 5" data-tool="memory_summary" data-scope="scheduler" />
+            <rect x="20" y="352" width="260" height="58" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="376" text-anchor="middle" class="small strong">memory_summary</text>
+            <text x="150" y="398" text-anchor="middle" class="tiny">{t('one process · pool totals', '本进程 · 池子总数')}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="31" y="168" width="238" height="54" rx="10" fill="none" stroke="var(--accent)" stroke-width="3" />
-            <rect x="20" y="430" width="260" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="456" text-anchor="middle" class="small strong">_dump_snapshot · {t('one process', '一个进程')}</text>
-            <text x="150" y="479" text-anchor="middle" class="tiny">{t('every tensor + call stack', '每块 tensor + 调用栈')}</text>
+            <rect x="31" y="114" width="238" height="54" rx="10" fill="none" stroke="var(--accent)" stroke-width="3" data-tool="_dump_snapshot" data-scope="worker" />
+            <rect x="20" y="420" width="260" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="444" text-anchor="middle" class="small strong">_dump_snapshot</text>
+            <text x="150" y="466" text-anchor="middle" class="tiny">{t('one process · tensor stacks', '本进程 · tensor 调用栈')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="150" y="536" text-anchor="middle" class="small strong">{t('Watching only the worker', '只盯 worker，')}</text>
-            <text x="150" y="562" text-anchor="middle" class="small strong">{t('never sees the scheduler leak.', '永远看不到 scheduler 的泄露。')}</text>
-            <text x="150" y="594" text-anchor="middle" class="tiny">{t('call stack = functions that created the tensor', '调用栈 = 创建 tensor 的函数名单')}</text>
+            <rect x="20" y="76" width="260" height="260" rx="12" fill="none" stroke="var(--fg)" stroke-width="2" stroke-dasharray="2 5" data-tool="list_gpu_processes" data-scope="rank" />
+            <rect x="20" y="488" width="260" height="58" rx="10" fill="var(--panel)" stroke="var(--fg)" />
+            <text x="150" y="512" text-anchor="middle" class="small strong">list_gpu_processes</text>
+            <text x="150" y="534" text-anchor="middle" class="tiny">{t('whole rank · process list', '整卡 · 进程名单')}</text>
+            <text x="150" y="574" text-anchor="middle" class="small strong">{t('A worker snapshot never sees', 'worker 快照看不到')}</text>
+            <text x="150" y="600" text-anchor="middle" class="small strong">{t('the scheduler’s tensors.', 'scheduler 的 tensor。')}</text>
+            <text x="150" y="630" text-anchor="middle" class="tiny">{t('call stack = functions that created the tensor', '调用栈 = 创建 tensor 的函数名单')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'worker and engine: different processes.' : 'verl’s FSDP worker starts the SGLang engine, so they live in different processes.', phone ? 'worker 和 engine 在不同进程。' : 'verl 的 FSDP worker 进程里启动 SGLang engine，两边不同进程。')}</text>

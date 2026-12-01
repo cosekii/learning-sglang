@@ -30,35 +30,36 @@ The totals can say that memory is missing, never which tensor holds it. The next
 
 Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:466-493`; pool behaviour at lines 22-31.
 
-## Step 2 · Two tools, two scopes
+## Step 2 · One process, or the whole rank
 
-**One sentence.** `memory_summary` totals every process on the rank but names no tensor; `_dump_snapshot` names every tensor but sees only the process that calls it.
+**One sentence.** `memory_summary` and `_dump_snapshot` each see only the calling process; `list_gpu_processes` lists the processes using the whole GPU.
 
 ### On the stage
 
-- The large box is one GPU rank. Inside it are four processes: the FSDP worker of verl — the RL training framework whose agent loop Ch. 13 followed — and the three an SGLang engine starts: scheduler, tokenizer manager and detokenizer manager. The scheduler holds most of the GPU memory.
-- The orange dashed ring is `torch.cuda.memory_summary`: it covers the whole rank, every process, but returns totals only. It can say reserved is 144 GB, never which tensors make it up.
-- The blue ring is `torch.cuda.memory._dump_snapshot`: it covers one process, and inside that process it records every tensor's birth, size and free, each with the call stack that created it.
-- The eye and arrow are verl's actual trap: the FSDP worker and the SGLang scheduler are different processes, so monitoring the worker never sees the scheduler's leak. That is why this leak hid for a long time.
+- The large box is one GPU rank. Inside it are four processes: verl's FSDP worker and the three processes started by an SGLang engine: scheduler, tokenizer manager and detokenizer manager. The scheduler holds most of the GPU memory.
+- The orange dashed ring is `torch.cuda.memory_summary` called in the scheduler. It reports the scheduler process's caching-allocator totals, not another process's totals and not tensor names.
+- The blue ring is `torch.cuda.memory._dump_snapshot` called in the worker. It records the worker process's tensor births, sizes, frees and creation stacks. A worker snapshot contains no scheduler tensor.
+- The dark dashed ring is `torch.cuda.list_gpu_processes`. It asks NVML, the GPU driver's process monitor, for the processes using this GPU and their memory use. It lists processes, not tensor stacks.
 
 ### Formula and symbols
 
-$$S_{\text{summary}}=\{\text{all processes on the rank}\},\quad S_{\text{snap}}=\{\text{the calling process}\}$$
+$$S_{\text{summary}}=S_{\text{snap}}=\{\text{the calling process}\},\quad S_{\text{list}}=\{\text{processes using this GPU}\}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $S_{\text{summary}}$ | What `memory_summary` observes | The orange ring |
-| $S_{\text{snap}}$ | What `_dump_snapshot` observes | The blue ring |
+| $S_{\text{summary}}$ | What `memory_summary` observes | The orange ring around the scheduler |
+| $S_{\text{snap}}$ | What `_dump_snapshot` observes | The blue ring around the worker |
+| $S_{\text{list}}$ | What `list_gpu_processes` observes | The dark ring around the rank |
 
 ### The numbers on the stage
 
-One SGLang engine means three processes: the main process with the tokenizer manager, the scheduler, and the detokenizer manager. verl's FSDP worker starts that engine, so worker and scheduler live in different processes; a snapshot dumped in the worker contains no scheduler tensor.
+One SGLang engine means three processes: the main process with the tokenizer manager, the scheduler, and the detokenizer manager. verl's FSDP worker starts that engine, so worker and scheduler live in different processes. The stage uses those four process cards; it does not assign a made-up byte total to any of them.
 
 ### Next
 
-Choosing the snapshot tool is not enough — it records nothing until told to start. The next step turns the recorder on, runs, and dumps files a viewer can draw.
+Choosing the snapshot tool is not enough: it records nothing until told to start. The next step turns the recorder on, runs, and dumps files a viewer can draw.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:166-177`; SGLang's three processes at line 168.
+Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:168,172` for the process split. API scope: [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648) calls `memory_stats`; [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) returns the current device's allocator statistics. [`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) uses NVML. The article's rank-wide `memory_summary` wording at line 170 is not used.
 
 ## Step 3 · Record first, then run, then dump
 
