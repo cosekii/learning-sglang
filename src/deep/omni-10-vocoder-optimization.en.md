@@ -79,7 +79,9 @@ Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_schedul
 - The right vocoder changes from `waiting` to `10 in` and `10 out`; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output.
 - A stream claims its slot when its first codes arrive. Only later windows can reuse the state that the first window wrote.
 - Slots are finite. If none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state.
-- After the frame comparison, a second scene aborts the same constructed request A after its last window is queued. Orange now marks work that is still saved or held. The cards follow `pending D2H`, `codec_slot`, the CUDA event, `retired_chunks`, and `pinned_retired` through cleanup. The red card rejects immediate reuse because the queued window can still read those chunks.
+- After the frame comparison, a second scene aborts the same constructed request A after its last window is queued. Orange marks saved work or resources not yet released; red marks unsafe immediate reuse. The desktop's final legend removes orange after all five cards finish. The phone keeps its visible saved-work panel and orange legend.
+- `D2H` is a GPU → CPU copy. A CUDA event checks whether the GPU has finished the last queued read. `pinned_retired` is a slot still owned by that copy; `pinned_free` is an empty slot that can be reused.
+- The cards retire the D2H copy first and release `codec_slot` in the next phase. They then record the CUDA event and hold `retired_chunks`, release those chunks after the event completes, and move the D2H slot to `pinned_free` only after its copy query completes. The red card rejects immediate reuse because the queued window can still read those chunks.
 
 ### Formula and symbols
 
