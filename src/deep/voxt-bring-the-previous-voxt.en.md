@@ -1,0 +1,117 @@
+## Step 1 · Two apps, two homes
+
+> **In one line:** Voxt 2 and Voxt 1.x are two different apps, so replacing the app leaves the old data in its own container, and Voxt 2 never writes to it.
+
+### On the stage
+
+- **In Applications** holds two bundles, `Voxt 1.x · com.voxt.Voxt` and `Voxt 2 · dev.hehehai.voxtnew`, signed by the same team.
+- **Voxt 1.x · its own container**: `…/Containers/com.voxt.Voxt`, with `voxt.sqlite`, the dictionary and history, and the recordings beside it. Once Replace is shown, it is marked "stays untouched".
+- **Voxt 2 · its own data folder**: empty until an import, and with no permission to the old one.
+- **What Replace does**: swaps the `.app` only — the old data is not moved, copied or written.
+- Closing question: how does Voxt 2 read a folder macOS keeps closed?
+
+### In code
+
+The bundle ids are `dev.hehehai.voxtnew` for Voxt 2 and `com.voxt.Voxt` for Voxt 1.x, and both are signed by the team RY2TQTYSKQ (`Voxt/docs/voxt-migration.md`). The import only reads the previous app: its header says "Nothing in the old app's data is changed" (`Voxt/legacy_import.go:1-11`), and `legacyLibrary` finds the container at `~/Library/Containers/com.voxt.Voxt` without any permission (`Voxt/legacy_import.go:44-55`). `legacyDatabase` looks for `voxt.sqlite` under the container's `Application Support/Voxt`, `Voxt`, or `Data/Library` (`Voxt/legacy_import.go:58-71`). Replacing the app in Finder only replaces the `.app`; the container named after the old bundle id stays where macOS put it (`Voxt/docs/voxt-migration.md`). Numbers on the stage: none — this step names the two apps and their two homes.
+
+### Next
+
+The old data is in a container macOS keeps closed to other apps. Step 2 shows the one click that opens it, read-only.
+
+## Step 2 · One click of consent, read-only
+
+> **In one line:** One folder pick in an open panel is the consent macOS asks for; after it, Voxt 2 reads the old database read-only, with its `-wal` and `-shm`, so nothing in the old app changes.
+
+### On the stage
+
+- **Setup guide · the card**: "The previous Voxt is on this Mac", with the button "Import from Voxt 1.x".
+- **1 · a folder panel, preset**: `…/Containers/com.voxt.Voxt/Data/Library`, already on the old container.
+- **2 · that pick is the consent**: macOS keeps other apps out of a container until the user picks it; a build signed by the same team reads without the panel, other builds get one.
+- **3 · read-only**: `voxt.sqlite` opens with its `-wal` and `-shm`, and nothing in the old app changes.
+- Closing question: what comes over, and under what names?
+
+### In code
+
+The setup guide shows the card with a button that runs the import (`Voxt/onboarding_steps.go:42-57`). `legacyReadable` opens the old database and reads one byte to learn whether this build can read the container without a prompt; a same-team build can, an ad-hoc one gets `EPERM`, and the import then asks with an open panel preset on the container's `Data/Library` (`Voxt/legacy_import.go:77-89`). The import says this in its own header: macOS keeps other apps out of a container until the user picks the folder, and the import reads the database there read-only, with its `-wal` and `-shm` (`Voxt/legacy_import.go:1-11`). The whole import runs with a 10-minute budget, for hashing the large model files (`Voxt/legacy_import.go:294-295`). Numbers on the stage: none — this step is the consent and the read mode.
+
+### Next
+
+The old database is open for reading. Step 3 follows what comes out of it: the dictionary, the history and the meetings.
+
+## Step 3 · Names that do not double
+
+> **In one line:** Dictionary terms keep their replacement terms as aliases, history and meeting entries get the ID `legacy-` plus the old id, and because those ids are stable a second import replaces the same rows instead of adding copies.
+
+### On the stage
+
+- **Dictionary** reads three shelves at once. Each term keeps its replacement terms as aliases, at most 10; a term over 80 characters or empty is left out; an active term comes over enabled.
+- **History**: `normal` becomes Transcribe, `translation` becomes Translate and `rewrite` becomes Rewrite; each entry's id is `legacy-<old id>`; empty text is skipped.
+- **Meetings**: sessions get the same `legacy-` ids; a meeting's audio copies only when its archive file is still there, and file-import transcripts stay in the previous Voxt.
+- **The second import**: the same ids are already here, so the result says 0 new and 2 updated; no second copy is added.
+- Closing question: what is outside these three shelves?
+
+### In code
+
+`readLegacyTerms` reads each entry's term, its replacement terms and its status, then runs the dictionary's own `Clean` and `Check`: at most 10 aliases and a term of at most 80 characters, and a term that is empty or too long counts as skipped (`Voxt/legacy_import.go:96-145`; `Voxt/internal/dict/dict.go:26-55`). `readLegacyHistory` maps the old kinds to `KindTranscribe`, `KindTranslate` and `KindRewrite`, sets each ID to `legacy-` plus the old id, skips empty text, and leaves the recordings with the previous Voxt (`Voxt/legacy_import.go:174-220`). `mergeLegacyMeetings` gives meetings the same stable ids, copies a meeting's audio only when its archive file is still there, and leaves file-import transcripts behind (`Voxt/legacy_import_meetings.go`; `Voxt/docs/voxt-migration.md`). The stable ids are why a second import replaces instead of duplicating (`Voxt/legacy_import.go:176-177`). Numbers on the stage: the 10 aliases and 80 characters are the dictionary's real limits, from `numbers.ts`; the "0 new · 2 updated" counts are the chapter's example.
+
+### Next
+
+Terms, history and meetings are in. Step 4 turns to the models, which are files, not rows.
+
+## Step 4 · A link, not a copy
+
+> **In one line:** A speech model whose every file matches the catalogue's pinned size, and whose large files match their SHA-256, is hard-linked into Voxt 2's model library, so nothing downloads; a mismatch downloads the model again.
+
+### On the stage
+
+- **The old model folder**: `model-storage/mlx-audio/<owner>_<name>`, one model in several files.
+- **Check each file**: size equals the pinned size; the large files also match their SHA-256.
+- **The link**: all match — the files are hard-linked into Voxt 2's model library, one data block with two names (old folder and new library), no download and no second copy.
+- **A file that does not match**: anything differs, by size or a large file's SHA-256, and the model is left alone and downloaded again; the old folder is not changed.
+- Closing question: what about the keys, the permissions and going back?
+
+### In code
+
+`reuseLegacyModels` looks for each catalogue model under the previous Voxt's `model-storage` (or the folder its Settings chose), checks every pinned file at its size and the large ones at their SHA-256, then hard-links the files into Voxt 2's `$HUB/models--<owner>--<name>/snapshots/<commit>` — copied across volumes, so nothing is downloaded and no space is used twice. A model whose files do not match is skipped and downloaded again (`Voxt/legacy_models.go:1-6`, `70-116`). The import's 10-minute budget exists because hashing the large model files can take a while (`Voxt/legacy_import.go:294-295`). Numbers on the stage: none beyond the size and SHA-256 match rule; this is a link, not a byte count.
+
+### Next
+
+The models came as links. Step 5 covers what stays behind — keys and permissions — and the two ways to move the data anyway.
+
+## Step 5 · Keys, permissions, and the way back
+
+> **In one line:** API keys stay in Voxt 1.x's Keychain and each service asks to complete, macOS keeps permissions per app so they are granted again, and because the old data was read only a reinstall brings Voxt 1.x back; another Mac imports the dictionary JSON, but not into Voxt 2.0.0.
+
+### On the stage
+
+- **API keys**: they stay in Voxt 1.x's Keychain; each service that needs one asks to complete, and language-model addresses come over with fixes to check.
+- **Permissions**: macOS keeps them per app, so the microphone and Accessibility are allowed again.
+- **Going back**: the old data was read only, so reinstalling 1.16.3 opens Voxt 1.x as it was.
+- **Another Mac · the dictionary file**: Voxt 1.x's Dictionary → Export is `Voxt-Dictionary.json` (version 3), which Voxt 2 imports.
+- **The one-file trap**: Voxt 2.0.0 read that file as plain text and added lines like a brace; do not import it there.
+- The result card lists what was imported, skipped and left to do.
+
+### In code
+
+The import's report has three lists — imported, skipped and to-do — and the keys stay where they were: each language-model service that needs a key, or had one in the old Keychain, is added to the to-do unless the key is already saved, and a model address that may not work as before is listed to check (`Voxt/legacy_import.go:408-446`). macOS keeps permissions per app, so the microphone and Accessibility are granted again after the update (`Voxt/docs/voxt-migration.md`; `Voxt/CHANGELOG.md`, "Voxt 1.x on Apple silicon updates to Voxt 2 by itself"). The old database was opened read-only, so reinstalling the previous release brings the app back with its data as it was (`Voxt/docs/voxt-migration.md`). On another Mac, the previous Voxt's Dictionary → Export is `Voxt-Dictionary.json` version 3, read by `parseLegacyExport` as terms and aliases (`Voxt/legacy_import.go:148-171`); the migration guide warns that Voxt 2.0.0 read that file as plain text and added each line as a term, so it must not be imported there (`Voxt/docs/voxt-migration.md`). Numbers on the stage: the version 3 and 1.16.3 names are real, from `numbers.ts`.
+
+### Next
+
+Everything a person keeps around one sentence can now move in. Step 6 steps back and maps the whole book.
+
+## Step 6 · The whole book
+
+> **In one line:** The book followed one sentence and everything kept around it, and now both the library and an older Voxt's data can travel.
+
+### On the stage
+
+- **The four parts**: 1–6 one dictation · 7–11 the desktop around it: delivery, dictionary, history, files, models · 12–16 meetings and evidence · 17–21 beyond dictation: rewrite, snippets, cards, moving the library.
+- Closing: Ch. 1 followed one sentence from a hotkey to finished text; the library and an older Voxt's data can travel too.
+
+### In code
+
+The four parts are the roster's `voxtParts` and `voxtChapters` (`src/voxt/chapters.ts`); no app was run for this step. This chapter's facts come from `Voxt/docs/voxt-migration.md` and the import's own code (`Voxt/legacy_import.go`, `legacy_models.go`, `legacy_import_meetings.go`). Numbers on the stage: none — this step is the map.
+
+### Next
+
+This is the last chapter. The route from Ch. 1's one sentence through the desktop, the meetings and the beyond-dictation features is complete, and everything kept along the way — the library, and an older Voxt's data — can move.

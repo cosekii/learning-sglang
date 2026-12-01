@@ -25,8 +25,8 @@
     caption: 'At the next start, the closed databases swap places. The old one stays beside it.',
     captionZh: '下一次启动时，关闭着的数据库交换位置。原来的留在旁边。',
   }, {
-    caption: "Mac B opens with your library. Keys and models are each Mac's own; the book's route is complete.",
-    captionZh: 'Mac B 打开就是你的资料库。钥匙和模型各机自备；这本书的路线走完了。',
+    caption: "Mac B opens with your library, and keys and models are each Mac's own. One last move: an older Voxt's data.",
+    captionZh: 'Mac B 打开就是你的资料库，钥匙和模型各机自备。最后一件事：上一版 Voxt 的数据。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: a question strip recalls chapter 19 — cards and sessions live on this Mac, so moving to another Mac, what travels and what stays. Two Macs appear: this Mac A holds your library, the new Mac B has nothing of yours yet. Inside A, one database voxtnew.db holds five things: settings, history, meetings, dictionary and snippets; cards and sessions ride inside it. A settings strip shows the two rows under Another Mac: Export library packs the five things into one file while recordings, models and API keys stay; Import library replaces this Mac\'s library with the file\'s, then restarts. A chapter map lists the five steps to come, and the first question asks how five things get into one file.',
@@ -44,8 +44,8 @@
     en: 'The picture builds in order: Mac B\'s data folder before the start holds three files — voxtnew.db, B\'s library; import.voxtlibrary, A\'s, staged; and the marker import.json. Step one: the stand-in root inside the file is rewritten to B\'s own folder, so the file points at B\'s files. Step two: the same three checks run again. Step three: two renames — voxtnew.db becomes voxtnew.db.before-import, then import.voxtlibrary becomes voxtnew.db. A rule strip says any failure keeps the current library, and Voxt opens with A\'s library while B\'s old one stays beside it. The closing question asks what is still B\'s own to do.',
     zh: '画面按顺序形成：Mac B 启动前的数据文件夹里有三个文件 —— voxtnew.db，B 的资料库；import.voxtlibrary，A 的，放好了；还有标记 import.json。第一步：文件里的替身根目录被改写成 B 自己的文件夹，文件指向 B 的文件。第二步：同样的三道检查再跑一遍。第三步：两次改名 —— voxtnew.db 变成 voxtnew.db.before-import，然后 import.voxtlibrary 变成 voxtnew.db。一条规则说任何失败都保住现在的资料库；Voxt 打开的是 A 的资料库，B 原来的留在旁边。收尾问题问：还有什么要 B 自己来。',
   }, {
-    en: 'The picture builds in order: Mac B opens with A\'s library — settings, history, meetings, dictionary, snippets, and the cards and sessions riding inside. B\'s own to-dos: paste the API keys into B\'s Keychain, download B\'s models; the recordings stay on A. Nothing is lost: A\'s library is untouched and B\'s old one is kept as voxtnew.db.before-import. A book map lists the four parts: chapters one to six, one dictation; seven to eleven, the desktop around it; twelve to sixteen, meetings and evidence; seventeen to twenty, beyond dictation. The closing lines recall that chapter one followed one sentence from a hotkey to finished text, and that what you taught Voxt now travels in one file.',
-    zh: '画面按顺序形成：Mac B 打开的是 A 的资料库 —— 设置、历史、会议、词典、片段，卡片和会话也在里面。B 自己要做的：把 API key 贴进 B 的钥匙串，下载 B 的模型；录音留在 A 上。没有东西丢失：A 的资料库没动过，B 原来的留作 voxtnew.db.before-import。一张全书地图列出四个部分：一到六章一次听写；七到十一章桌面上的文字；十二到十六章会议与证据；十七到二十章口述之外。收尾两行回顾：第一章跟着一句话从快捷键走到文字；你教给 Voxt 的，现在一个文件就能带走。',
+    en: 'The picture builds in order: Mac B opens with A\'s library — settings, history, meetings, dictionary, snippets, and the cards and sessions riding inside. B\'s own to-dos: paste the API keys into B\'s Keychain, download B\'s models; the recordings stay on A. Nothing is lost: A\'s library is untouched and B\'s old one is kept as voxtnew.db.before-import. A book map lists the four parts: chapters one to six, one dictation; seven to eleven, the desktop around it; twelve to sixteen, meetings and evidence; seventeen to twenty-one, beyond dictation. The closing lines recall that chapter one followed one sentence from a hotkey to finished text, and hand off to chapter twenty-one, bringing an older Voxt\'s data over.',
+    zh: '画面按顺序形成：Mac B 打开的是 A 的资料库 —— 设置、历史、会议、词典、片段，卡片和会话也在里面。B 自己要做的：把 API key 贴进 B 的钥匙串，下载 B 的模型；录音留在 A 上。没有东西丢失：A 的资料库没动过，B 原来的留作 voxtnew.db.before-import。一张全书地图列出四个部分：一到六章一次听写；七到十一章桌面上的文字；十二到十六章会议与证据；十七到二十一章口述之外。收尾两行回顾：第一章跟着一句话从快捷键走到文字；然后交给第二十一章，把上一版 Voxt 的数据搬过来。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -532,9 +532,9 @@
             <text x="40" y="368" class="detail">{t('1–6 · one dictation: hotkey → sound → text → polished → placed', '1–6 · 一次听写：快捷键 → 声音 → 文字 → 整理好 → 落进 app')}</text>
             <text x="40" y="392" class="detail">{t('7–11 · the desktop around it: delivery, dictionary, history, files, models', '7–11 · 桌面上的文字：交付、词典、历史、文件、模型')}</text>
             <text x="40" y="416" class="detail">{t('12–16 · meetings and evidence: two tracks, then check the evidence', '12–16 · 会议与证据：两条音轨，再核对证据')}</text>
-            <text x="40" y="438" class="detail">{t('17–20 · beyond dictation: rewrite, snippets, cards, this move', '17–20 · 口述之外：改写、片段、卡片、这次搬家')}</text>
+            <text x="40" y="438" class="detail">{t('17–21 · beyond dictation: rewrite, snippets, cards, these moves', '17–21 · 口述之外：改写、片段、卡片、这几次搬家')}</text>
             <text x={W / 2} y="486" text-anchor="middle" class="cut">{t('Ch. 1 followed one sentence from a hotkey to finished text.', '第 1 章跟着一句话，从快捷键走到文字。')}</text>
-            <text x={W / 2} y="508" text-anchor="middle" class="cut">{t('What you taught Voxt along the way now travels in one file.', '一路上你教给 Voxt 的，现在一个文件就能带走。')}</text>
+            <text x={W / 2} y="508" text-anchor="middle" class="cut">{t("One more move: an older Voxt's data (Ch. 21).", '再搬一次：上一版 Voxt 的数据（第 21 章）。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/datadir/library.go; CHANGELOG.md (#4651).', '出处：internal/datadir/library.go；CHANGELOG.md（#4651）。')}</text>
         {:else}
@@ -566,10 +566,10 @@
             <text x="30" y="584" class="detail">{t('1–6 · one dictation', '1–6 · 一次听写')}</text>
             <text x="30" y="606" class="detail">{t('7–11 · the desktop around it', '7–11 · 桌面上的文字')}</text>
             <text x="30" y="628" class="detail">{t('12–16 · meetings and evidence', '12–16 · 会议与证据')}</text>
-            <text x="30" y="650" class="detail">{t('17–20 · beyond dictation:', '17–20 · 口述之外：')}</text>
-            <text x="30" y="672" class="detail">{t('rewrite, snippets, cards, this move', '改写、片段、卡片、这次搬家')}</text>
+            <text x="30" y="650" class="detail">{t('17–21 · beyond dictation:', '17–21 · 口述之外：')}</text>
+            <text x="30" y="672" class="detail">{t('rewrite, snippets, cards, these moves', '改写、片段、卡片、这几次搬家')}</text>
             <text x={W / 2} y="758" text-anchor="middle" class="cut">{t('Ch. 1: one sentence, hotkey → text.', '第 1 章：一句话，快捷键 → 文字。')}</text>
-            <text x={W / 2} y="782" text-anchor="middle" class="cut">{t('What you taught Voxt travels in one file.', '你教给 Voxt 的，一个文件带走。')}</text>
+            <text x={W / 2} y="782" text-anchor="middle" class="cut">{t("An older Voxt's data moves in too.", '上一版 Voxt 的数据也能搬进来。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: library.go; CHANGELOG.md.', '出处：library.go；CHANGELOG.md。')}</text>
         {/if}

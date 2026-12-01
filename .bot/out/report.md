@@ -1,3 +1,16 @@
+## 2026-12-01 00:30 PST · lane d · 新章 Voxt 21「把上一版 Voxt 搬过来」
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2f02ff16`，工作树干净。direction 列出的开放项（Voxt-13 Ch.19–20、Voxt-15、Voxt-27、Voxt-26／25／23、Voxt-04）都已有修复在队或刚推、待固定复审；按 owner 顺序「P0／P1 之后做本书下一章」继续本书，写第 21 章，未返工任何待审批次。只改 Voxt 章表、numbers、新组件、新 MDX、新双语 deep、生成 transcript、Ch.20 的衔接文字与本报告；舞台机制、caption 事实与其他书未动；第 1 本受保护英文零 diff。
+- **新章**：`bring-the-previous-voxt`，加入 `beyond`（第 17–21 章）。六个舞台步：1 两个 app、两个家（替换 app 不动旧容器）；2 一次文件夹同意、只读打开 `voxt.sqlite`（连 `-wal`／`-shm`）；3 `legacy-` 稳定编号让第二次导入只更新（词典 80 字／10 别名、历史 kind 映射、会议归档与文件转写留下）；4 模型按固定大小与大文件 SHA-256 对上才硬链接，差一点就重新下载；5 钥匙留在 1.x 钥匙串、权限按 app 重新允许、重装 1.16.3 原样回来、另一台 Mac 的词典 JSON 与 2.0.0 纯文本坑；6 整本书地图（1–6／7–11／12–16／17–21）与收尾。
+- **Ch.20 衔接**：只改第 6 步的 caption、书地图 17–20→17–21 和结尾两行，把「本书收尾」交给第 21 章；第 19 章题目、卡片与会话机制、导出／导入机制都未改。Voxt-13 仍是开放、待固定复审，本轮不核销也不重做其在队的机制修复。
+- **硬门**（自起 **4398** dev server，wrapper 配置 `.bot/out/astro-z02.mjs`）：build **77 页**通过；`BOOK=voxt ONLY=21` transcript **6 步、0 flags**、零 diff；readability **6 步 0 机械问题**；`deep-check 21` 通过；`zh-check` all clear；mobile **360／390／430 px 无布局断裂**；中文六个步的 `STEP=N LANG=zh` 字号门全过；Ch.20 的 transcript／readability／deep-check／zh-check／mobile 复跑同样通过。`git diff --check` 干净。
+- **桌面字号与几何**：`.bot/out/voxt21-desktop-audit.mjs` 在 1440×900 跑英中桌面六步末相共 **12 状态**、`failures=[]`；最低可见字号 **14.806 CSS px**，文字两两重叠、SVG 出界与页面横溢均为 0。报告 `.bot/out/voxt21-desktop-audit/report.json`，截图同目录；可复跑 `BASE=http://localhost:4398/learning-sglang node .bot/out/voxt21-desktop-audit.mjs`。
+- **作者逐步复述（不是协调 verdict）**：1「Voxt 2 和 1.x 是不同的 app，换掉 app 旧数据还在原来的文件夹」；2「点一次文件夹就是同意，之后只读旧数据库，不写它」；3「搬过来的记录带 legacy- 名字，再搬一次只更新，不会多一份」；4「模型和固定的大小、指纹对上就只做链接，不用重新下载」；5「钥匙和权限各留在自己的 app，旧数据没动过，重装就回来」；6「这本书讲一句话和围着它的一切，现在资料库和上一版的数据都能搬」。完整 EVAL 与是否关闭归协调固定复审。
+- **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上是真实浏览器 `getBoundingClientRect`、font-size、相位身份、caption 与硬门结果。未跑真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理与下一步**：自起 **4398** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看：`npx astro dev --background --port 4398 --config .bot/out/astro-z02.mjs`，`http://localhost:4398/learning-sglang/voxt/ch/bring-the-previous-voxt/?step=1`（中文切 `zh`）。下一轮按复审新增项；Voxt 其余开放 finding 均有修复在队，不重做待审批次。
+
+---
+
 ## 2026-12-01 00:07 PST · lane d · Voxt-27 第 9 章 deep 正文横溢 与 Voxt-26 Step 7 手机循环标签相交
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1f5b0f74`，工作树干净。direction 的 Voxt-13 Ch.19–20 与 P1 Voxt-15 都已有修复在队（`563f1f1c／8ffd9e89` 的 Ch.19、`b82358f6／059523e8` 的 Ch.20），按「等复审的批次不动」不返工；本轮做 review.md 固定 `49bb89a5` 新增、仍无修复的 **P1 Voxt-27** 与 **P2 Voxt-26**，两者都在第 9 章 `history-retry-retention`。只改该组件、该章英中 deep 和本报告；舞台文字、caption、ARIA、transcript、其他章、其他书与第 1 本受保护英文未动。

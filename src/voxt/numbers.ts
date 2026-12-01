@@ -667,3 +667,12 @@ export const VOXT_PERF_4697_SECOND_HAIKU_MS = 800;
 export const VOXT_PERF_4697_SECOND_HAIKU_SCORE = 74.2;
 export const VOXT_PERF_4697_SONNET_MS = 1435;
 export const VOXT_PERF_4697_SONNET_SCORE = 76.6;
+
+// Ch. 21, moving from Voxt 1.x. Public bundle ids (Voxt 2's and the previous
+// Swift app's), the previous release named in its migration guide, the
+// dictionary limits the import applies, and the import's 10-minute budget.
+export const VOXT_LEGACY_BUNDLE_ID = 'com.voxt.Voxt';
+export const VOXT_NEW_BUNDLE_ID = 'dev.hehehai.voxtnew';
+export const VOXT_LEGACY_LAST_VERSION = '1.16.3';
+export const VOXT_LEGACY_IMPORT_TIMEOUT_MIN = 10;
+export const VOXT_LEGACY_DICT_EXPORT_VERSION = 3;
