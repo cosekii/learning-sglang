@@ -1,3 +1,14 @@
+## 2026-12-01 08:11 PST · lane k2 · ML-87 Chapter 11 Step 5 Decoupled PPO 覆盖边界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2588e9fd`，工作树干净。ML-86 已由主人验收，本轮不重做；按指定单元只处理 **ML-87**。改动限于 ML 11 双语 MDX 的覆盖表、Step 5 双语 deep、生成 transcript、定向审计和本报告；未改组件、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`，也未新增步骤。
+- **修复**：英文覆盖表加入 `Decoupled PPO · omitted/not expanded → Step 5 deep`，中文加入对应的「省略／不展开」项。双语 deep 用一句说明三个角色：正在更新的 target、每个训练步由 Megatron 重算并锚定 PPO clip 的 proximal old policy，以及生成样本并提供离策略修正的 SGLang behavior policy。与 bypass 的差别也写在同一句：Decoupled PPO 保留 proximal 重算和独立修正，bypass 则复用保存的 rollout log prob 并跳过 old-policy 重算。来源为 pinned `THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501` 的 helper README `Decoupled, 3-policy PPO Importance Sampling` 与 `APIs of Algorithms`。
+- **机制与 drawer 矩阵**：`.bot/out/ml87-stage/report.json` 为 **6 入口、12 舞台状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和两相；原始 `[0.4, 1.2, 2.7]` 仍在初相，末相变为 `[0.4, 1.2, 2]` 并保留 `2.7 → 2.0` 与后续规则边界，最低 **11.3465625 CSS px**。`.bot/out/ml87-deep/report.json` 为 **8 drawer 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px，检查 Decoupled PPO 条目、焦点进入、Escape 返回、正文／页面／KaTeX／表格横溢。可复跑 `BASE=http://localhost:4532/learning-sglang OUT=.bot/out/ml87-stage node .bot/out/ml87-scope-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.11 transcript 连续生成均为 **6 步、0 flags、1,644 词**，SHA-256 `34ac0cd5f5ad6493f2c1fcf7e2223e149b2c4ae6192d4f2450a40621fd7a38b2`；Step 5 readability **0 机械问题**；`deep-check 11`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 5 英中三宽度 mobile 及 `git diff --check` 全过。mobile 使用 positional baseUrl `http://localhost:4532/learning-sglang`。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO**，确认三角色与 bypass 差别符合 pinned README，未新增步骤，剩余 must-fix 为 **0**。R1 为「TIS 比较训练与 rollout 的概率得到 token 权重，truncate 只把大于 2 的压到 2，所以 2.7 变成 2.0，0.4 和 1.2 不变。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。ML-87 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml87-stage/s5-en-1440-direct-p1.png` 与 `s5-zh-390-direct-p1.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过，结论来自 pinned README、最终文本、真实 DOM、逐相几何和机械门。未运行真实 Megatron／SGLang 训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4532** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4532 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4532/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=5`。ML-88 已有待审修复，下一候选按 owner order 为 **ML-89**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 08:04 PST · lane k2 · ML-86 Chapter 9 Step 7 舍入损失证据上台
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e090cff`，工作树干净。ML-85 已由主人验收，本轮不重做 Step 9，只处理 **ML-86**。改动限于 ML 9 Step 7 的组件、双语 deep、双语 MDX 出处、生成 transcript、定向审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

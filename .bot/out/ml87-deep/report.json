@@ -1,0 +1,184 @@
+{
+  "slug": "11-train-inference-mismatch",
+  "step": 5,
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "en-1440-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 5 · Correct the update instead\n\nOne sentence. TIS truncate caps weights above 2 and leaves its lower bound unused.\n\nOn the stage\nThe blue card starts with three constructed raw token ratios: [0.4, 1.2, 2.7].\nThe TIS card changes from capped w = ? to [0.4, 1.2, 2.0]. Only 2.7 changes. In truncate mode, the configured 0.5 lower bound is unused.\nThe final line labels these as TIS outputs before later correction rules, so they are not presented as final normalized weights.\nFormula and symbols\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\nSymbol\tMeaning\tSource\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\tRaw training-to-rollout probability ratio for token \n𝑖\ni\tThis step\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\tRatio after TIS truncate, before batch normalization\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\tTraining and rollout log probs for token \n𝑥\n𝑖\nx\ni\n\t​\n\n\tStep 1’s definition\nThe numbers on the stage\nRaw \n𝑤\n𝑖\nw\ni\n\t​\n\n\tTIS \n𝑡\n𝑖\nt\ni\n\t​\n\n before batch normalization\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\nThis is one correction rule on the stage. The other enabled rules and the final normalization are worked below, outside the slide.\n\nExample config outside this slide\n\nRS is a separate rejection-sampling rule. It reads the raw ratios and gives [0.4, 1.2, 2.7] the loss mask [0, 1, 0] because only 1.2 lies inside [0.5, 2]. Masking changes the loss mask, not the stored raw ratio. A masked token has zero gradient contribution and is excluded from the loss average.\n\nThe same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean (0.4 + 1.2 + 2.0) / 3 = 1.2. The normalized TIS weights are [1/3, 1, 5/3]. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.\n\nThe config also enables a veto: if any valid token’s raw ratio is below 0.0001, the helper masks the whole sequence. Token, sequence and geometric aggregation stay outside this worked example.\n\nBypassing PPO is a different algorithm, not another TIS rule. Standard PPO recomputes the old policy’s log probs with the training engine. Bypassing PPO instead uses the rollout log probs saved with each generated token as the old policy in PPO’s importance-ratio denominator. --use-rollout-logprobs selects this path, so the training engine skips that old-policy re-forward over the generated trajectories. The current training policy still performs its own forward work for the numerator and update. This flag is mutually exclusive with --use-tis: bypass reuses rollout scores as the old policy, while TIS computes a training-to-rollout ratio and corrects it.\n\nDecoupled PPO · omitted/not expanded. It uses three roles: the target policy being updated, a proximal old policy recomputed by Megatron at each training step to anchor PPO clipping, and SGLang’s behavior policy that generated the samples and supplies the off-policy correction; unlike bypass, it keeps that proximal recomputation and separate correction instead of replacing the old policy with saved rollout log probs.\n\nThe rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime’s two-sided token mask is an additional implementation detail.\n\nSources: THUDM/slime@9bbe3377, examples/train_infer_mismatch_helper/mis.yaml:2-39, mis.py:58-82,98-112,213-245, the helper README’s Bypassing PPO importance sampling, Decoupled, 3-policy PPO Importance Sampling and APIs of Algorithms sections, and rl-collapse Part 3.\n\nNext\n\nThe last step selects alignment or correction by goal, then returns to rollout’s remaining work.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-1440-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 5 步 · 改在更新里修正\n\n一句话。 TIS truncate 把大于 2 的权重截到 2，并且不使用下限。\n\n图上是什么\n蓝卡先给三个构造的原始 token ratio：[0.4, 1.2, 2.7]。\nTIS 卡从 capped w = ? 变成 [0.4, 1.2, 2.0]，只有 2.7 改变。truncate 模式不使用配置的 0.5 下限。\n最后一行说明这些只是 TIS 输出，后续规则还没执行，不把它们当成最终归一化权重。\n公式与符号\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\n符号\t是什么\t从哪来\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\ttoken \n𝑖\ni 的原始训练概率与 rollout 概率之比\t本步\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\t经过 TIS truncate、尚未做 batch normalize 的 ratio\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\ttoken \n𝑥\n𝑖\nx\ni\n\t​\n\n 在训练端和 rollout 的 log prob\t第 1 步的定义\n代入图上的数\n原始 \n𝑤\n𝑖\nw\ni\n\t​\n\n\t尚未做 batch normalize 的 TIS \n𝑡\n𝑖\nt\ni\n\t​\n\n\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\n台上只讲这一条修正规则。另外启用的规则和最终归一化放在下面的图外验算。\n\n本步没有画的示例配置\n\nRS 是另一条 rejection-sampling 规则。它读取原始 ratio，给 [0.4, 1.2, 2.7] 标出 loss mask [0, 1, 0]，因为只有 1.2 落在 [0.5, 2] 里。mask 改的是 loss mask，不是保存的原始 ratio。被 mask 的 token 梯度贡献为 0，也不参与 loss 平均值计算。\n\n同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 (0.4 + 1.2 + 2.0) / 3 = 1.2。归一化后的 TIS 权重是 [1/3, 1, 5/3]。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。\n\n配置还启用 veto：任一有效 token 的原始 ratio 小于 0.0001，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合不在这个代入例展开。\n\nbypassing PPO 是另一种算法，不是另一条 TIS 规则。标准 PPO 用训练端重算 old policy 的 log prob；bypassing PPO 把生成每个 token 时保存的 rollout log prob 直接作为 PPO 重要性 ratio 分母里的 old policy。--use-rollout-logprobs 选择这条路径，训练端因此省去对生成轨迹重算 old-policy log prob 的前向。当前训练 policy 仍要为分子和更新做自己的前向。这个开关与 --use-tis 互斥：bypass 把 rollout 分数复用为 old policy，TIS 则计算训练与 rollout 的 ratio 再修正。\n\nDecoupled PPO · 省略／不展开。 它有三个角色：正在更新的 target policy、每个训练步由 Megatron 重算并用来锚定 PPO clip 的 proximal old policy，以及生成样本并提供离策略修正的 SGLang behavior policy；不同于 bypass，它保留 proximal 重算和独立修正，不是把保存的 rollout log prob 直接当作唯一 old policy。\n\nrl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。\n\n来源：THUDM/slime@9bbe3377 的 examples/train_infer_mismatch_helper/mis.yaml:2-39、mis.py:58-82,98-112,213-245、helper README 的 Bypassing PPO importance sampling、Decoupled, 3-policy PPO Importance Sampling 与 APIs of Algorithms 三节，以及 rl-collapse 第 3 篇。\n\n接下来\n\n最后一步按目标选对齐或修正，再回到 rollout 还要做的生成工作。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-360-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 5 · Correct the update instead\n\nOne sentence. TIS truncate caps weights above 2 and leaves its lower bound unused.\n\nOn the stage\nThe blue card starts with three constructed raw token ratios: [0.4, 1.2, 2.7].\nThe TIS card changes from capped w = ? to [0.4, 1.2, 2.0]. Only 2.7 changes. In truncate mode, the configured 0.5 lower bound is unused.\nThe final line labels these as TIS outputs before later correction rules, so they are not presented as final normalized weights.\nFormula and symbols\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\nSymbol\tMeaning\tSource\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\tRaw training-to-rollout probability ratio for token \n𝑖\ni\tThis step\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\tRatio after TIS truncate, before batch normalization\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\tTraining and rollout log probs for token \n𝑥\n𝑖\nx\ni\n\t​\n\n\tStep 1’s definition\nThe numbers on the stage\nRaw \n𝑤\n𝑖\nw\ni\n\t​\n\n\tTIS \n𝑡\n𝑖\nt\ni\n\t​\n\n before batch normalization\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\nThis is one correction rule on the stage. The other enabled rules and the final normalization are worked below, outside the slide.\n\nExample config outside this slide\n\nRS is a separate rejection-sampling rule. It reads the raw ratios and gives [0.4, 1.2, 2.7] the loss mask [0, 1, 0] because only 1.2 lies inside [0.5, 2]. Masking changes the loss mask, not the stored raw ratio. A masked token has zero gradient contribution and is excluded from the loss average.\n\nThe same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean (0.4 + 1.2 + 2.0) / 3 = 1.2. The normalized TIS weights are [1/3, 1, 5/3]. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.\n\nThe config also enables a veto: if any valid token’s raw ratio is below 0.0001, the helper masks the whole sequence. Token, sequence and geometric aggregation stay outside this worked example.\n\nBypassing PPO is a different algorithm, not another TIS rule. Standard PPO recomputes the old policy’s log probs with the training engine. Bypassing PPO instead uses the rollout log probs saved with each generated token as the old policy in PPO’s importance-ratio denominator. --use-rollout-logprobs selects this path, so the training engine skips that old-policy re-forward over the generated trajectories. The current training policy still performs its own forward work for the numerator and update. This flag is mutually exclusive with --use-tis: bypass reuses rollout scores as the old policy, while TIS computes a training-to-rollout ratio and corrects it.\n\nDecoupled PPO · omitted/not expanded. It uses three roles: the target policy being updated, a proximal old policy recomputed by Megatron at each training step to anchor PPO clipping, and SGLang’s behavior policy that generated the samples and supplies the off-policy correction; unlike bypass, it keeps that proximal recomputation and separate correction instead of replacing the old policy with saved rollout log probs.\n\nThe rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime’s two-sided token mask is an additional implementation detail.\n\nSources: THUDM/slime@9bbe3377, examples/train_infer_mismatch_helper/mis.yaml:2-39, mis.py:58-82,98-112,213-245, the helper README’s Bypassing PPO importance sampling, Decoupled, 3-policy PPO Importance Sampling and APIs of Algorithms sections, and rl-collapse Part 3.\n\nNext\n\nThe last step selects alignment or correction by goal, then returns to rollout’s remaining work.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-360-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 5 步 · 改在更新里修正\n\n一句话。 TIS truncate 把大于 2 的权重截到 2，并且不使用下限。\n\n图上是什么\n蓝卡先给三个构造的原始 token ratio：[0.4, 1.2, 2.7]。\nTIS 卡从 capped w = ? 变成 [0.4, 1.2, 2.0]，只有 2.7 改变。truncate 模式不使用配置的 0.5 下限。\n最后一行说明这些只是 TIS 输出，后续规则还没执行，不把它们当成最终归一化权重。\n公式与符号\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\n符号\t是什么\t从哪来\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\ttoken \n𝑖\ni 的原始训练概率与 rollout 概率之比\t本步\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\t经过 TIS truncate、尚未做 batch normalize 的 ratio\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\ttoken \n𝑥\n𝑖\nx\ni\n\t​\n\n 在训练端和 rollout 的 log prob\t第 1 步的定义\n代入图上的数\n原始 \n𝑤\n𝑖\nw\ni\n\t​\n\n\t尚未做 batch normalize 的 TIS \n𝑡\n𝑖\nt\ni\n\t​\n\n\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\n台上只讲这一条修正规则。另外启用的规则和最终归一化放在下面的图外验算。\n\n本步没有画的示例配置\n\nRS 是另一条 rejection-sampling 规则。它读取原始 ratio，给 [0.4, 1.2, 2.7] 标出 loss mask [0, 1, 0]，因为只有 1.2 落在 [0.5, 2] 里。mask 改的是 loss mask，不是保存的原始 ratio。被 mask 的 token 梯度贡献为 0，也不参与 loss 平均值计算。\n\n同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 (0.4 + 1.2 + 2.0) / 3 = 1.2。归一化后的 TIS 权重是 [1/3, 1, 5/3]。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。\n\n配置还启用 veto：任一有效 token 的原始 ratio 小于 0.0001，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合不在这个代入例展开。\n\nbypassing PPO 是另一种算法，不是另一条 TIS 规则。标准 PPO 用训练端重算 old policy 的 log prob；bypassing PPO 把生成每个 token 时保存的 rollout log prob 直接作为 PPO 重要性 ratio 分母里的 old policy。--use-rollout-logprobs 选择这条路径，训练端因此省去对生成轨迹重算 old-policy log prob 的前向。当前训练 policy 仍要为分子和更新做自己的前向。这个开关与 --use-tis 互斥：bypass 把 rollout 分数复用为 old policy，TIS 则计算训练与 rollout 的 ratio 再修正。\n\nDecoupled PPO · 省略／不展开。 它有三个角色：正在更新的 target policy、每个训练步由 Megatron 重算并用来锚定 PPO clip 的 proximal old policy，以及生成样本并提供离策略修正的 SGLang behavior policy；不同于 bypass，它保留 proximal 重算和独立修正，不是把保存的 rollout log prob 直接当作唯一 old policy。\n\nrl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。\n\n来源：THUDM/slime@9bbe3377 的 examples/train_infer_mismatch_helper/mis.yaml:2-39、mis.py:58-82,98-112,213-245、helper README 的 Bypassing PPO importance sampling、Decoupled, 3-policy PPO Importance Sampling 与 APIs of Algorithms 三节，以及 rl-collapse 第 3 篇。\n\n接下来\n\n最后一步按目标选对齐或修正，再回到 rollout 还要做的生成工作。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-390-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 5 · Correct the update instead\n\nOne sentence. TIS truncate caps weights above 2 and leaves its lower bound unused.\n\nOn the stage\nThe blue card starts with three constructed raw token ratios: [0.4, 1.2, 2.7].\nThe TIS card changes from capped w = ? to [0.4, 1.2, 2.0]. Only 2.7 changes. In truncate mode, the configured 0.5 lower bound is unused.\nThe final line labels these as TIS outputs before later correction rules, so they are not presented as final normalized weights.\nFormula and symbols\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\nSymbol\tMeaning\tSource\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\tRaw training-to-rollout probability ratio for token \n𝑖\ni\tThis step\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\tRatio after TIS truncate, before batch normalization\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\tTraining and rollout log probs for token \n𝑥\n𝑖\nx\ni\n\t​\n\n\tStep 1’s definition\nThe numbers on the stage\nRaw \n𝑤\n𝑖\nw\ni\n\t​\n\n\tTIS \n𝑡\n𝑖\nt\ni\n\t​\n\n before batch normalization\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\nThis is one correction rule on the stage. The other enabled rules and the final normalization are worked below, outside the slide.\n\nExample config outside this slide\n\nRS is a separate rejection-sampling rule. It reads the raw ratios and gives [0.4, 1.2, 2.7] the loss mask [0, 1, 0] because only 1.2 lies inside [0.5, 2]. Masking changes the loss mask, not the stored raw ratio. A masked token has zero gradient contribution and is excluded from the loss average.\n\nThe same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean (0.4 + 1.2 + 2.0) / 3 = 1.2. The normalized TIS weights are [1/3, 1, 5/3]. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.\n\nThe config also enables a veto: if any valid token’s raw ratio is below 0.0001, the helper masks the whole sequence. Token, sequence and geometric aggregation stay outside this worked example.\n\nBypassing PPO is a different algorithm, not another TIS rule. Standard PPO recomputes the old policy’s log probs with the training engine. Bypassing PPO instead uses the rollout log probs saved with each generated token as the old policy in PPO’s importance-ratio denominator. --use-rollout-logprobs selects this path, so the training engine skips that old-policy re-forward over the generated trajectories. The current training policy still performs its own forward work for the numerator and update. This flag is mutually exclusive with --use-tis: bypass reuses rollout scores as the old policy, while TIS computes a training-to-rollout ratio and corrects it.\n\nDecoupled PPO · omitted/not expanded. It uses three roles: the target policy being updated, a proximal old policy recomputed by Megatron at each training step to anchor PPO clipping, and SGLang’s behavior policy that generated the samples and supplies the off-policy correction; unlike bypass, it keeps that proximal recomputation and separate correction instead of replacing the old policy with saved rollout log probs.\n\nThe rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime’s two-sided token mask is an additional implementation detail.\n\nSources: THUDM/slime@9bbe3377, examples/train_infer_mismatch_helper/mis.yaml:2-39, mis.py:58-82,98-112,213-245, the helper README’s Bypassing PPO importance sampling, Decoupled, 3-policy PPO Importance Sampling and APIs of Algorithms sections, and rl-collapse Part 3.\n\nNext\n\nThe last step selects alignment or correction by goal, then returns to rollout’s remaining work.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-390-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 5 步 · 改在更新里修正\n\n一句话。 TIS truncate 把大于 2 的权重截到 2，并且不使用下限。\n\n图上是什么\n蓝卡先给三个构造的原始 token ratio：[0.4, 1.2, 2.7]。\nTIS 卡从 capped w = ? 变成 [0.4, 1.2, 2.0]，只有 2.7 改变。truncate 模式不使用配置的 0.5 下限。\n最后一行说明这些只是 TIS 输出，后续规则还没执行，不把它们当成最终归一化权重。\n公式与符号\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\n符号\t是什么\t从哪来\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\ttoken \n𝑖\ni 的原始训练概率与 rollout 概率之比\t本步\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\t经过 TIS truncate、尚未做 batch normalize 的 ratio\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\ttoken \n𝑥\n𝑖\nx\ni\n\t​\n\n 在训练端和 rollout 的 log prob\t第 1 步的定义\n代入图上的数\n原始 \n𝑤\n𝑖\nw\ni\n\t​\n\n\t尚未做 batch normalize 的 TIS \n𝑡\n𝑖\nt\ni\n\t​\n\n\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\n台上只讲这一条修正规则。另外启用的规则和最终归一化放在下面的图外验算。\n\n本步没有画的示例配置\n\nRS 是另一条 rejection-sampling 规则。它读取原始 ratio，给 [0.4, 1.2, 2.7] 标出 loss mask [0, 1, 0]，因为只有 1.2 落在 [0.5, 2] 里。mask 改的是 loss mask，不是保存的原始 ratio。被 mask 的 token 梯度贡献为 0，也不参与 loss 平均值计算。\n\n同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 (0.4 + 1.2 + 2.0) / 3 = 1.2。归一化后的 TIS 权重是 [1/3, 1, 5/3]。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。\n\n配置还启用 veto：任一有效 token 的原始 ratio 小于 0.0001，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合不在这个代入例展开。\n\nbypassing PPO 是另一种算法，不是另一条 TIS 规则。标准 PPO 用训练端重算 old policy 的 log prob；bypassing PPO 把生成每个 token 时保存的 rollout log prob 直接作为 PPO 重要性 ratio 分母里的 old policy。--use-rollout-logprobs 选择这条路径，训练端因此省去对生成轨迹重算 old-policy log prob 的前向。当前训练 policy 仍要为分子和更新做自己的前向。这个开关与 --use-tis 互斥：bypass 把 rollout 分数复用为 old policy，TIS 则计算训练与 rollout 的 ratio 再修正。\n\nDecoupled PPO · 省略／不展开。 它有三个角色：正在更新的 target policy、每个训练步由 Megatron 重算并用来锚定 PPO clip 的 proximal old policy，以及生成样本并提供离策略修正的 SGLang behavior policy；不同于 bypass，它保留 proximal 重算和独立修正，不是把保存的 rollout log prob 直接当作唯一 old policy。\n\nrl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。\n\n来源：THUDM/slime@9bbe3377 的 examples/train_infer_mismatch_helper/mis.yaml:2-39、mis.py:58-82,98-112,213-245、helper README 的 Bypassing PPO importance sampling、Decoupled, 3-policy PPO Importance Sampling 与 APIs of Algorithms 三节，以及 rl-collapse 第 3 篇。\n\n接下来\n\n最后一步按目标选对齐或修正，再回到 rollout 还要做的生成工作。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-430-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 5 · Correct the update instead\n\nOne sentence. TIS truncate caps weights above 2 and leaves its lower bound unused.\n\nOn the stage\nThe blue card starts with three constructed raw token ratios: [0.4, 1.2, 2.7].\nThe TIS card changes from capped w = ? to [0.4, 1.2, 2.0]. Only 2.7 changes. In truncate mode, the configured 0.5 lower bound is unused.\nThe final line labels these as TIS outputs before later correction rules, so they are not presented as final normalized weights.\nFormula and symbols\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\nSymbol\tMeaning\tSource\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\tRaw training-to-rollout probability ratio for token \n𝑖\ni\tThis step\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\tRatio after TIS truncate, before batch normalization\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\tTraining and rollout log probs for token \n𝑥\n𝑖\nx\ni\n\t​\n\n\tStep 1’s definition\nThe numbers on the stage\nRaw \n𝑤\n𝑖\nw\ni\n\t​\n\n\tTIS \n𝑡\n𝑖\nt\ni\n\t​\n\n before batch normalization\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\nThis is one correction rule on the stage. The other enabled rules and the final normalization are worked below, outside the slide.\n\nExample config outside this slide\n\nRS is a separate rejection-sampling rule. It reads the raw ratios and gives [0.4, 1.2, 2.7] the loss mask [0, 1, 0] because only 1.2 lies inside [0.5, 2]. Masking changes the loss mask, not the stored raw ratio. A masked token has zero gradient contribution and is excluded from the loss average.\n\nThe same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean (0.4 + 1.2 + 2.0) / 3 = 1.2. The normalized TIS weights are [1/3, 1, 5/3]. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.\n\nThe config also enables a veto: if any valid token’s raw ratio is below 0.0001, the helper masks the whole sequence. Token, sequence and geometric aggregation stay outside this worked example.\n\nBypassing PPO is a different algorithm, not another TIS rule. Standard PPO recomputes the old policy’s log probs with the training engine. Bypassing PPO instead uses the rollout log probs saved with each generated token as the old policy in PPO’s importance-ratio denominator. --use-rollout-logprobs selects this path, so the training engine skips that old-policy re-forward over the generated trajectories. The current training policy still performs its own forward work for the numerator and update. This flag is mutually exclusive with --use-tis: bypass reuses rollout scores as the old policy, while TIS computes a training-to-rollout ratio and corrects it.\n\nDecoupled PPO · omitted/not expanded. It uses three roles: the target policy being updated, a proximal old policy recomputed by Megatron at each training step to anchor PPO clipping, and SGLang’s behavior policy that generated the samples and supplies the off-policy correction; unlike bypass, it keeps that proximal recomputation and separate correction instead of replacing the old policy with saved rollout log probs.\n\nThe rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime’s two-sided token mask is an additional implementation detail.\n\nSources: THUDM/slime@9bbe3377, examples/train_infer_mismatch_helper/mis.yaml:2-39, mis.py:58-82,98-112,213-245, the helper README’s Bypassing PPO importance sampling, Decoupled, 3-policy PPO Importance Sampling and APIs of Algorithms sections, and rl-collapse Part 3.\n\nNext\n\nThe last step selects alignment or correction by goal, then returns to rollout’s remaining work.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-430-s5",
+      "counter": "05 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 5 步 · 改在更新里修正\n\n一句话。 TIS truncate 把大于 2 的权重截到 2，并且不使用下限。\n\n图上是什么\n蓝卡先给三个构造的原始 token ratio：[0.4, 1.2, 2.7]。\nTIS 卡从 capped w = ? 变成 [0.4, 1.2, 2.0]，只有 2.7 改变。truncate 模式不使用配置的 0.5 下限。\n最后一行说明这些只是 TIS 输出，后续规则还没执行，不把它们当成最终归一化权重。\n公式与符号\n\n𝑤\n𝑖\n=\n𝑝\n𝑡\n(\n𝑥\n𝑖\n)\n𝑝\n𝑟\n(\n𝑥\n𝑖\n)\n=\nexp\n⁡\n(\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n−\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\n)\nw\ni\n\t​\n\n=\np\nr\n\t​\n\n(x\ni\n\t​\n\n)\np\nt\n\t​\n\n(x\ni\n\t​\n\n)\n\t​\n\n=exp(ℓ\nt\n\t​\n\n(x\ni\n\t​\n\n)−ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n))\n\n𝑡\n𝑖\n=\nmin\n⁡\n(\n𝑤\n𝑖\n,\n2\n)\nt\ni\n\t​\n\n=min(w\ni\n\t​\n\n,2)\n\n符号\t是什么\t从哪来\n\n𝑤\n𝑖\nw\ni\n\t​\n\n\ttoken \n𝑖\ni 的原始训练概率与 rollout 概率之比\t本步\n\n𝑡\n𝑖\nt\ni\n\t​\n\n\t经过 TIS truncate、尚未做 batch normalize 的 ratio\tmis.py\n\nℓ\n𝑡\n(\n𝑥\n𝑖\n)\n,\nℓ\n𝑟\n(\n𝑥\n𝑖\n)\nℓ\nt\n\t​\n\n(x\ni\n\t​\n\n),ℓ\nr\n\t​\n\n(x\ni\n\t​\n\n)\ttoken \n𝑥\n𝑖\nx\ni\n\t​\n\n 在训练端和 rollout 的 log prob\t第 1 步的定义\n代入图上的数\n原始 \n𝑤\n𝑖\nw\ni\n\t​\n\n\t尚未做 batch normalize 的 TIS \n𝑡\n𝑖\nt\ni\n\t​\n\n\n0.4\t0.4\n1.2\t1.2\n2.7\t2.0\n\n台上只讲这一条修正规则。另外启用的规则和最终归一化放在下面的图外验算。\n\n本步没有画的示例配置\n\nRS 是另一条 rejection-sampling 规则。它读取原始 ratio，给 [0.4, 1.2, 2.7] 标出 loss mask [0, 1, 0]，因为只有 1.2 落在 [0.5, 2] 里。mask 改的是 loss mask，不是保存的原始 ratio。被 mask 的 token 梯度贡献为 0，也不参与 loss 平均值计算。\n\n同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 (0.4 + 1.2 + 2.0) / 3 = 1.2。归一化后的 TIS 权重是 [1/3, 1, 5/3]。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。\n\n配置还启用 veto：任一有效 token 的原始 ratio 小于 0.0001，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合不在这个代入例展开。\n\nbypassing PPO 是另一种算法，不是另一条 TIS 规则。标准 PPO 用训练端重算 old policy 的 log prob；bypassing PPO 把生成每个 token 时保存的 rollout log prob 直接作为 PPO 重要性 ratio 分母里的 old policy。--use-rollout-logprobs 选择这条路径，训练端因此省去对生成轨迹重算 old-policy log prob 的前向。当前训练 policy 仍要为分子和更新做自己的前向。这个开关与 --use-tis 互斥：bypass 把 rollout 分数复用为 old policy，TIS 则计算训练与 rollout 的 ratio 再修正。\n\nDecoupled PPO · 省略／不展开。 它有三个角色：正在更新的 target policy、每个训练步由 Megatron 重算并用来锚定 PPO clip 的 proximal old policy，以及生成样本并提供离策略修正的 SGLang behavior policy；不同于 bypass，它保留 proximal 重算和独立修正，不是把保存的 rollout log prob 直接当作唯一 old policy。\n\nrl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。\n\n来源：THUDM/slime@9bbe3377 的 examples/train_infer_mismatch_helper/mis.yaml:2-39、mis.py:58-82,98-112,213-245、helper README 的 Bypassing PPO importance sampling、Decoupled, 3-policy PPO Importance Sampling 与 APIs of Algorithms 三节，以及 rl-collapse 第 3 篇。\n\n接下来\n\n最后一步按目标选对齐或修正，再回到 rollout 还要做的生成工作。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0,
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    }
+  ],
+  "failures": []
+}

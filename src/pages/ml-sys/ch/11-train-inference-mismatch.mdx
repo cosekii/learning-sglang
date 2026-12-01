@@ -17,7 +17,7 @@ This chapter follows the completed sections of `Awesome-ML-SYS-Tutorial/rlhf/sli
 
 The six-step transcript is shorter than comparable chapters because each step keeps one worked mechanism on stage. It omits kernel implementation walkthroughs, full RL curves and tuning sweeps: those need backend-specific source context or measurements that this chapter does not have. K3, RS, batch normalization and serving timings remain in the deep dives with their configurations.
 
-Plan coverage: mismatch definition → Step 1 (shown); floating-point order → Step 2 (shown); abs diff → Step 3 (shown) and K3 → Step 3 deep (worked there, omitted from the stage); batch invariance → Step 4 (shown); TIS → Step 5 (shown) and RS → Step 5 deep (worked there, omitted from the stage); fix choice → Step 6 (shown); precision and quantization mismatch from `Awesome/rlhf/slime/fp8/readme.md` → Ch. 9 Step 8 (shown there, named only here); the article's TODO curves and config 1–4 results → omitted because they are unfinished and unverified.
+Plan coverage: mismatch definition → Step 1 (shown); floating-point order → Step 2 (shown); abs diff → Step 3 (shown) and K3 → Step 3 deep (worked there, omitted from the stage); batch invariance → Step 4 (shown); TIS → Step 5 (shown) and RS → Step 5 deep (worked there, omitted from the stage); Decoupled PPO · omitted/not expanded → Step 5 deep; fix choice → Step 6 (shown); precision and quantization mismatch from `Awesome/rlhf/slime/fp8/readme.md` → Ch. 9 Step 8 (shown there, named only here); the article's TODO curves and config 1–4 results → omitted because they are unfinished and unverified.
 
 Step 1 uses the mismatch definition in `blog-cn.md`: identical weights can still give different log probs for the same preceding sequence and chosen token. The two scores are constructed. The update ratio is `exp(training log prob − rollout log prob)`, not a division of log probs.
 
@@ -40,7 +40,7 @@ Step 6 follows `blog-cn.md`'s usage guide: align the backends to eliminate the g
 
 这章六步的 transcript 比同类章短，因为每一步只在台上代入一个机制。本章不展开 kernel 实现走读、完整 RL 曲线和调参扫描：这些需要特定后端的源码背景或本章没有的测量。K3、RS、batch normalize 和服务计时连同各自配置留在深入讲解。
 
-规划覆盖对照：mismatch 定义 → 第 1 步（已展示）；浮点相加顺序 → 第 2 步（已展示）；abs diff → 第 3 步（已展示），K3 → 第 3 步 deep（在这里代入，台上省略）；batch invariance → 第 4 步（已展示）；TIS → 第 5 步（已展示），RS → 第 5 步 deep（在这里代入，台上省略）；办法选择 → 第 6 步（已展示）；`Awesome/rlhf/slime/fp8/readme.md` 的精度与量化不一致 → 第 9 章第 8 步（在该步展示，本章只点名）；原文 TODO 曲线和 config 1–4 结果 → 省略，因为内容未完成且无法核实。
+规划覆盖对照：mismatch 定义 → 第 1 步（已展示）；浮点相加顺序 → 第 2 步（已展示）；abs diff → 第 3 步（已展示），K3 → 第 3 步 deep（在这里代入，台上省略）；batch invariance → 第 4 步（已展示）；TIS → 第 5 步（已展示），RS → 第 5 步 deep（在这里代入，台上省略）；Decoupled PPO · 省略／不展开 → 第 5 步 deep；办法选择 → 第 6 步（已展示）；`Awesome/rlhf/slime/fp8/readme.md` 的精度与量化不一致 → 第 9 章第 8 步（在该步展示，本章只点名）；原文 TODO 曲线和 config 1–4 结果 → 省略，因为内容未完成且无法核实。
 
 第 1 步依据 `blog-cn.md` 的定义：即使权重相同，相同前文和所选 token 也可能得到不同的 log prob。两个分数是构造例。更新 ratio 是 `exp(训练 log prob − rollout log prob)`，不是把两个 log prob 相除。
 

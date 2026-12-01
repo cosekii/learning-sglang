@@ -1,0 +1,114 @@
+{
+  "failures": [],
+  "stateCount": 12,
+  "states": [
+    {
+      "name": "s5-en-1440-direct-p0",
+      "phase": 0,
+      "minFont": 11.3465625,
+      "text": "loops Correct the update instead w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) RAW RATIOS [0.4, 1.2, 2.7] three token weights w TIS · TRUNCATE capped w = ? cap only above 2 Additional correction rules are covered in the deep dive.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-en-1440-direct-p1",
+      "phase": 1,
+      "minFont": 11.3465625,
+      "text": "loops Correct the update instead w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) RAW RATIOS [0.4, 1.2, 2.7] three token weights w TIS · TRUNCATE [0.4, 1.2, 2] cap only above 2 · TIS: 2.7 → 2.0 · 0.4 and 1.2 stay unchanged · these are TIS outputs, before later correction rules · Next: choose alignment or correction by goal raw ratio corrected Additional correction rules are covered in the deep dive.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-en-1440-previous-p0",
+      "phase": 0,
+      "minFont": 11.3465625,
+      "text": "loops Correct the update instead w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) RAW RATIOS [0.4, 1.2, 2.7] three token weights w TIS · TRUNCATE capped w = ? cap only above 2 Additional correction rules are covered in the deep dive.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-en-1440-previous-p1",
+      "phase": 1,
+      "minFont": 11.3465625,
+      "text": "loops Correct the update instead w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) RAW RATIOS [0.4, 1.2, 2.7] three token weights w TIS · TRUNCATE [0.4, 1.2, 2] cap only above 2 · TIS: 2.7 → 2.0 · 0.4 and 1.2 stay unchanged · these are TIS outputs, before later correction rules · Next: choose alignment or correction by goal raw ratio corrected Additional correction rules are covered in the deep dive.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-1440-direct-p0",
+      "phase": 0,
+      "minFont": 12.152765624999999,
+      "text": "循环 改在更新里修正 w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 capped w = ? 只把大于 2 的截到 2 其他修正规则放在深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-1440-direct-p1",
+      "phase": 1,
+      "minFont": 12.152765624999999,
+      "text": "循环 改在更新里修正 w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 [0.4, 1.2, 2] 只把大于 2 的截到 2 · TIS：2.7 → 2.0 · 0.4 和 1.2 不变 · 这些只是 TIS 输出，后续规则还没执行 · 下一步：按目标选对齐或修正 原始 ratio 修正结果 其他修正规则放在深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-1440-previous-p0",
+      "phase": 0,
+      "minFont": 12.152765624999999,
+      "text": "循环 改在更新里修正 w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 capped w = ? 只把大于 2 的截到 2 其他修正规则放在深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-1440-previous-p1",
+      "phase": 1,
+      "minFont": 12.152765624999999,
+      "text": "循环 改在更新里修正 w = p_train ÷ p_rollout = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 [0.4, 1.2, 2] 只把大于 2 的截到 2 · TIS：2.7 → 2.0 · 0.4 和 1.2 不变 · 这些只是 TIS 输出，后续规则还没执行 · 下一步：按目标选对齐或修正 原始 ratio 修正结果 其他修正规则放在深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-390-direct-p0",
+      "phase": 0,
+      "minFont": 12.348127216312058,
+      "text": "循环 在更新里修正 w = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 capped w = ? 只把大于 2 的截到 2 其他规则见深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-390-direct-p1",
+      "phase": 1,
+      "minFont": 12.348127216312058,
+      "text": "循环 在更新里修正 w = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 [0.4, 1.2, 2] 只把大于 2 的截到 2 · TIS：2.7 → 2.0 · 后续规则还没执行 · 下一步：按目标选择 原始 ratio 修正结果 其他规则见深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-390-previous-p0",
+      "phase": 0,
+      "minFont": 12.348127216312058,
+      "text": "循环 在更新里修正 w = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 capped w = ? 只把大于 2 的截到 2 其他规则见深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s5-zh-390-previous-p1",
+      "phase": 1,
+      "minFont": 12.348127216312058,
+      "text": "循环 在更新里修正 w = exp(logp_train − logp_rollout) 原始 RATIO [0.4, 1.2, 2.7] 三个 token 权重 w TIS · 截断 [0.4, 1.2, 2] 只把大于 2 的截到 2 · TIS：2.7 → 2.0 · 后续规则还没执行 · 下一步：按目标选择 原始 ratio 修正结果 其他规则见深入讲解。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    }
+  ]
+}

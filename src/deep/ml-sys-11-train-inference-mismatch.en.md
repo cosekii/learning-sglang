@@ -199,9 +199,11 @@ The config also enables a veto: if any valid token's raw ratio is below `0.0001`
 
 Bypassing PPO is a different algorithm, not another TIS rule. Standard PPO recomputes the old policy's log probs with the training engine. Bypassing PPO instead uses the rollout log probs saved with each generated token as the old policy in PPO's importance-ratio denominator. `--use-rollout-logprobs` selects this path, so the training engine skips that old-policy re-forward over the generated trajectories. The current training policy still performs its own forward work for the numerator and update. This flag is mutually exclusive with `--use-tis`: bypass reuses rollout scores as the old policy, while TIS computes a training-to-rollout ratio and corrects it.
 
+**Decoupled PPO · omitted/not expanded.** It uses three roles: the target policy being updated, a proximal old policy recomputed by Megatron at each training step to anchor PPO clipping, and SGLang's behavior policy that generated the samples and supplies the off-policy correction; unlike bypass, it keeps that proximal recomputation and separate correction instead of replacing the old policy with saved rollout log probs.
+
 The rl-collapse article motivates masking especially for very high-weight out-of-distribution samples: clipping retains such a sample with a large capped weight, while masking removes its gradient. Slime's two-sided token mask is an additional implementation detail.
 
-Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>, `mis.py:58-82,98-112,213-245`, the helper README's `Bypassing PPO importance sampling` and `APIs of Algorithms` sections, and [rl-collapse Part 3](https://richardli.xyz/post/rl-collapse-part3/).
+Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>, `mis.py:58-82,98-112,213-245`, the helper README's `Bypassing PPO importance sampling`, `Decoupled, 3-policy PPO Importance Sampling` and `APIs of Algorithms` sections, and [rl-collapse Part 3](https://richardli.xyz/post/rl-collapse-part3/).
 
 ### Next
 

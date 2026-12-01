@@ -199,9 +199,11 @@ RS 是另一条 rejection-sampling 规则。它读取**原始** ratio，给 `[0.
 
 bypassing PPO 是另一种算法，不是另一条 TIS 规则。标准 PPO 用训练端重算 old policy 的 log prob；bypassing PPO 把生成每个 token 时保存的 rollout log prob 直接作为 PPO 重要性 ratio 分母里的 old policy。`--use-rollout-logprobs` 选择这条路径，训练端因此省去对生成轨迹重算 old-policy log prob 的前向。当前训练 policy 仍要为分子和更新做自己的前向。这个开关与 `--use-tis` 互斥：bypass 把 rollout 分数复用为 old policy，TIS 则计算训练与 rollout 的 ratio 再修正。
 
+**Decoupled PPO · 省略／不展开。** 它有三个角色：正在更新的 target policy、每个训练步由 Megatron 重算并用来锚定 PPO clip 的 proximal old policy，以及生成样本并提供离策略修正的 SGLang behavior policy；不同于 bypass，它保留 proximal 重算和独立修正，不是把保存的 rollout log prob 直接当作唯一 old policy。
+
 rl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会用较大的截断权重保留这种样本，mask 则去掉它的梯度。slime 的双侧 token mask 是实现额外提供的规则。
 
-来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>、`mis.py:58-82,98-112,213-245`、helper README 的 `Bypassing PPO importance sampling` 与 `APIs of Algorithms` 两节，以及 [rl-collapse 第 3 篇](https://richardli.xyz/post/rl-collapse-part3/)。
+来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>、`mis.py:58-82,98-112,213-245`、helper README 的 `Bypassing PPO importance sampling`、`Decoupled, 3-policy PPO Importance Sampling` 与 `APIs of Algorithms` 三节，以及 [rl-collapse 第 3 篇](https://richardli.xyz/post/rl-collapse-part3/)。
 
 ### 接下来
 
