@@ -330,7 +330,7 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 
 ### On the stage
 
-- The picture builds in order: three text values arrive one row at a time, each read from `choices[0].delta.content`, and the text box grows to `Hello there` then `Hello there.`. A `[DONE]` row then appears with `COMPLETE`. A final comparison row shows a connection closed with neither `[DONE]` nor a finish reason, `FAILED · CodeNetwork`, and `text already sent → not retried`.
+- The picture builds in order: three text values arrive one row at a time, each read from `choices[0].delta.content`, and the text box grows to `Hello there` then `Hello there.`. A `[DONE]` row then appears with `COMPLETE`. A separate early-close case, labelled `IF IT ENDS EARLY`, shows a connection closed with neither `[DONE]` nor a finish reason, `FAILED · CodeNetwork`, and `text already sent → not retried`.
 - The rows on the left are an abbreviated view: each text row shows the value the parser reads from `choices[0].delta.content`. The last row is the raw `[DONE]` data, not a content value. The full payload is `{"choices":[{"delta":{"content":"Hel"}}]}`.
 - Blue is text content, as everywhere in this chapter. `[DONE]` is drawn in the neutral colour because it is a marker, not text.
 - `COMPLETE` accepts either ending: `[DONE]` or a non-empty `finish_reason`. The comparison row is the only failure case: the stream ends with neither.

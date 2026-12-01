@@ -1,3 +1,21 @@
+## 2026-11-30 17:15 PST · lane d · Voxt-20 复审两处收尾（ARIA 与 Step 8 单独情形）
+
+- **范围**：起于已推 `9ecd75de`，只修 reviewer 指出的两处：Step 7 ARIA 仍写「三个字段」，Step 8 末相把完整与失败放在同一条未标注的事件流里。仍只动 Voxt 第 5 章组件、双语 deep 与生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+
+- **1 · Step 7 ARIA 与注释**：`ariaLabels[6]` 的英中两句都从「the limit of three fields」／「最多三个字段的限制」改为「the limit of three relax rounds」／「最多三轮放宽的限制」。组件顶部注释 Step 7 由 `three-field limit` 改为 `three-round relax limit`，Step 8 由 `a truncated, retried stream` 改为「`[DONE]` 或结束原因结束；带标注的提前结束情形失败且不重试」。caption、舞台、deep 早已是三轮，本轮把它们补齐。
+
+- **2 · Step 8 末相拆成单独情形**：末相不再让 `[DONE]`/`COMPLETE` 与 `no [DONE], no finish reason`/`FAILED · CodeNetwork` 混在同一条事件流里。新增可见标签 `IF IT ENDS EARLY · separate case`／`如果提前结束 · 单独一种情况`，并把虚线框、`FAILED`、`not retried` 移到标签下方，与上方事件流拉开距离；`COMPLETE` 留在右侧/上方。双语 deep 的「On the stage」同步写明这是带标签的单独提前结束情形。transcript Step 8 现按顺序出现 `COMPLETE`，再出现 `IF IT ENDS EARLY · separate case`。
+
+- **构建命令（按 reviewer 要求记录）**：本目录 `node_modules` 是指向协调 checkout 的 symlink，字面 `npm run build` 在 unlink `node_modules/.vite` 时 EPERM，所以本轮实际用的是 `npm run build -- --config .bot/out/astro-z02.mjs`，输出 **73 页**通过。该配置只把 Vite cache 放到可写目录并允许现有依赖真实路径。
+
+- **硬门（本轮重跑）**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**；`BOOK=voxt ONLY=5` transcript **8 步 0 flags**；readability **8/8 步 0 机械问题**；deep-check **5** 与 **17**；zh-check 全清；英中 mobile 三宽度通过；中文 STEP=7／8 字号门通过；deep overflow **64 项、0 失败**（`.deep-body` 全部 `scrollWidth=clientWidth`）；Ch.5 呈现矩阵 **48 入口、0 失败**（8 步 × 英中桌面／中文 390 × direct／前步入口，首末两相 PNG 共 96 张）。
+
+- **评分**：内容、caption 与舞台机制未变，评分卡沿用上一轮：8 步 R1–R6 **96/96**、24 分项 **181/192**、冷读洞 **0**。本轮只改 ARIA、注释和末相分组，不重打机制分。
+
+- **边界**：当前模型不支持图像输入，未声称看过 PNG 或视觉通过；结论来自真实浏览器 DOM、相位、几何与脚本断言。未跑全站回归、真实 Voxt、模型或 GPU。4387 dev server 与本轮 Chrome 收尾关闭。Voxt-20 是否关闭归协调固定复审。
+
+---
+
 ## 2026-11-30 17:05 PST · lane d · Voxt-20 复审六项修复与 Ch.5 矩阵证据
 
 - **范围**：起于已推 `16655006`，按 reviewer 的 6 条修复逐项改。仍只动 Voxt 第 5 章（组件、双语 deep、MDX、`numbers.ts`、生成 transcript）和第 17 章 deep 的一行回指；未改其他书、第 1 本受保护英文或 `.bot/memory/`。提交见本轮末尾。

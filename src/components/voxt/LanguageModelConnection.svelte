@@ -61,11 +61,11 @@
     en: 'The picture builds in order: the Keychain item llm.demo with its full masked key stands on the left, a request with its finished body stands on the right with an empty Authorization slot. The Authorization label appears, then the word Bearer, then the key flies from the Keychain into the header after Bearer, and a line appears stating the key is in the header, not the body.',
     zh: '画面按顺序形成：左边是装着完整打码钥匙的钥匙串项目 llm.demo，右边是正文已完成、Authorization 空着的一次请求。先出现 Authorization 标签，再出现 Bearer 一词，随后钥匙从钥匙串飞进请求头跟在 Bearer 后面，最后出现一行说明钥匙在请求头而不在正文。',
   }, {
-    en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three fields appears.',
-    zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三个字段的限制。',
+    en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three relax rounds appears.',
+    zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三轮放宽的限制。',
   }, {
-    en: 'The picture builds in order: three text values from choices dot delta dot content appear one row at a time, the text box on the right grows to Hello there then Hello there dot; a DONE row appears with a complete status that also accepts a finish reason; then a comparison row shows a connection closed with neither DONE nor a finish reason, a failed CodeNetwork status, and the boundary that sent text is not retried.',
-    zh: '画面按顺序形成：三条来自 choices.delta.content 的文字值逐行出现，右边的文字框长成 Hello there，再长成带句号的 Hello there；[DONE] 行出现，状态变成 complete，结束原因也算完整；随后一行对照显示既没有 [DONE] 也没有结束原因的连接关闭，状态是失败的 CodeNetwork，并说明已经发过文字就不重试。',
+    en: 'The picture builds in order: three text values from choices dot delta dot content appear one row at a time, the text box on the right grows to Hello there then Hello there dot; a DONE row appears with a complete status that also accepts a finish reason; then a separate early-close case, labelled IF IT ENDS EARLY, shows a connection closed with neither DONE nor a finish reason, a failed CodeNetwork status, and the boundary that sent text is not retried.',
+    zh: '画面按顺序形成：三条来自 choices.delta.content 的文字值逐行出现，右边的文字框长成 Hello there，再长成带句号的 Hello there；[DONE] 行出现，状态变成 complete，结束原因也算完整；随后一个标着「如果提前结束」的单独情形显示既没有 [DONE] 也没有结束原因的连接关闭，状态是失败的 CodeNetwork，并说明已经发过文字就不重试。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -98,9 +98,9 @@
   //   Authorization slot is empty; the label, then Bearer, then the key flies
   //   in after Bearer. The body never holds a key in any phase.
   // Step 7: body and server, a send that gets 400 naming a field, that field
-  //   dropped, a resend that gets 200, and the three-field limit.
-  // Step 8: SSE data rows arrive one at a time; a final [DONE] completes the
-  //   reply; without it the same closing row is a truncated, retried stream.
+  //   dropped, a resend that gets 200, and the three-round relax limit.
+  // Step 8: SSE data rows arrive one at a time; a [DONE] or finish reason
+  //   completes the reply; a labelled early-close case fails and is not retried.
   const ANIMATED = [true, true, true, true, true, true, true, true];
   const PHASE_COUNTS = [5, 5, 6, 6, 4, 5, 5, 6];
   const PHASE_MS = 900;
@@ -458,12 +458,13 @@
           <text x={phone ? W / 2 : 542.5} y={phone ? 424 : 246} text-anchor="middle" class="label" transition:fade>{t('COMPLETE · [DONE] or finish reason', 'COMPLETE · [DONE] 或结束原因')}</text>
         {/if}
         {#if phase >= 5}
+          <text x={phone ? 150 : 190} y={phone ? 452 : 272} text-anchor="middle" class="label" fill="var(--muted)" transition:fade>{t('IF IT ENDS EARLY · separate case', '如果提前结束 · 单独一种情况')}</text>
           <g transition:fade>
-            <rect x={phone ? 20 : 30} y={phone ? 452 : 252} width={phone ? 260 : 320} height={phone ? 32 : 30} rx="6" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="1.5" stroke-dasharray="5 4" />
-            <text x={phone ? 32 : 42} y={phone ? 473 : 272} class="mono" fill="var(--eos)">{t('no [DONE], no finish reason', '没有 [DONE]，没有结束原因')}</text>
+            <rect x={phone ? 20 : 30} y={phone ? 468 : 288} width={phone ? 260 : 320} height={phone ? 32 : 30} rx="6" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <text x={phone ? 32 : 42} y={phone ? 489 : 308} class="mono" fill="var(--eos)">{t('no [DONE], no finish reason', '没有 [DONE]，没有结束原因')}</text>
           </g>
-          <text x={W / 2} y={phone ? 512 : 306} text-anchor="middle" class="label" fill="var(--eos)" transition:fade>{t('FAILED · CodeNetwork', 'FAILED · CodeNetwork')}</text>
-          <text x={W / 2} y={phone ? 540 : 334} text-anchor="middle" class="detail" transition:fade>{t('text already sent → not retried', '已经发过文字 → 不重试')}</text>
+          <text x={W / 2} y={phone ? 526 : 344} text-anchor="middle" class="label" fill="var(--eos)" transition:fade>{t('FAILED · CodeNetwork', 'FAILED · CodeNetwork')}</text>
+          <text x={W / 2} y={phone ? 554 : 370} text-anchor="middle" class="detail" transition:fade>{t('text already sent → not retried', '已经发过文字 → 不重试')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Abbreviated SSE · key: choices[].delta.content.', '简写的 SSE · 每条文字行是 choices[0].delta.content。')}</text>
       {/if}

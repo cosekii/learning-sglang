@@ -330,7 +330,7 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 
 ### 图上是什么
 
-- 画面按顺序形成：三条文字值逐行到达，每条都从 `choices[0].delta.content` 读出，右边的文字框长成 `Hello there`，再长成 `Hello there.`。接着出现 `[DONE]` 行和 `COMPLETE`。最后一行对照显示既没有 `[DONE]` 也没有结束原因的连接关闭、`FAILED · CodeNetwork`，以及「已经发过文字 → 不重试」。
+- 画面按顺序形成：三条文字值逐行到达，每条都从 `choices[0].delta.content` 读出，右边的文字框长成 `Hello there`，再长成 `Hello there.`。接着出现 `[DONE]` 行和 `COMPLETE`。最后是一个标着「如果提前结束」的单独情形，显示既没有 `[DONE]` 也没有结束原因的连接关闭、`FAILED · CodeNetwork`，以及「已经发过文字 → 不重试」。
 - 左边的行是简写：每条文字行显示解析器从 `choices[0].delta.content` 读到的值。最后一行是原始的 `[DONE]` data，不是文字内容。完整 payload 是 `{"choices":[{"delta":{"content":"Hel"}}]}`。
 - 蓝色是文字内容，和本章其他地方一样。`[DONE]` 用中性色，因为它是记号，不是文字。
 - `COMPLETE` 接受两种结束：`[DONE]`，或非空的 `finish_reason`。对照行是唯一的失败情形：两者都没有。
