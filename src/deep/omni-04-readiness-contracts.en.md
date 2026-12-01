@@ -333,4 +333,79 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-The next chapter follows stored results into their lifetime. Chapter 5 Step 1 asks when a stored result may be replaced safely; Step 2 then introduces DataRef.
+The next step writes one request's state into `StagePayload.data`, then restores it with the Qwen state class.
+
+## Step 6 · Store and restore the same request state
+
+> **In one sentence:** `store_state` writes a request's state into `StagePayload.data`, and `load_state` restores the same fields with <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code>.
+
+### What the picture shows
+
+- **State** is the work saved for one request. This constructed Qwen example keeps three fields inside `stream_state`: two token ids, the generated text `Hi`, and the already emitted prefix `H`.
+- The left state card starts with all three fields. `store_state` then writes the same fields into the middle `payload.data.stream_state` card. `load_state` restores them into the right `restored.stream_state` card. The last phase checks all three restored values.
+- The operation line names the two calls. `store_state` replaces `payload.data` with `state.to_dict()` rather than merging into it. `load_state` calls <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict(payload.<wbr>data)</code>.
+- `request_id` stays A because it belongs to `StagePayload`, outside `payload.data`. The arrows represent the helper calls, not network transport or a DataRef read.
+- Blue marks cards whose fields have been written. Gray dashes mark cards that have not received them yet.
+
+### Formula
+
+Let $Q$ be the whole `Qwen3OmniPipelineState`, $S=Q.\mathrm{stream\_state}$, $P$ a `StagePayload`, $D$ the data written into it, $C$ the Qwen state class, and $R$ the restored state:
+
+$$
+\begin{aligned}
+S=\{&\mathrm{token\_ids}:[7,11],\\
+&\mathrm{text}:\text{"Hi"},\\
+&\mathrm{emitted\_text}:\text{"H"}\}
+\end{aligned}
+$$
+
+$$D=Q.\mathrm{to\_dict}()$$
+
+$$R=\operatorname{load\_state}(P,C)$$
+
+The restored field relation is:
+
+$$R.\mathrm{stream\_state}=S$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $Q$ | Whole Qwen pipeline state | Left state object |
+| $S$ | Its three stream fields | $Q.\mathrm{stream\_state}$ |
+| $P$ | Payload for A | `StagePayload` |
+| $D$ | Stored `payload.data` | `store_state()` |
+| $C$ | Restore class | <code>Qwen3Omni<wbr>PipelineState</code> |
+| $R$ | Restored state | `load_state(P,C)` |
+
+### The numbers on the stage
+
+| Field | State | Payload | Restored |
+|---|---|---|---|
+| `token_ids` | `[7, 11]` | `[7, 11]` | `[7, 11]` ✓ |
+| `text` | `"Hi"` | `"Hi"` | `"Hi"` ✓ |
+| `emitted_text` | `"H"` | `"H"` | `"H"` ✓ |
+
+The two token ids are teaching values, not a tokenization of `Hi`. The example checks the serialization round trip, not model output correctness.
+
+### How the source stores and restores state
+
+`store_state()` assigns `payload.data = state.to_dict()` and returns the same payload. It does not merge old data or replace the payload's request id and request object.
+
+`load_state()` calls the supplied class's `from_dict(payload.data)`. Here that class is `Qwen3OmniPipelineState`. Its `to_dict()` emits a non-empty `stream_state`; `from_dict()` restores that dictionary when its value is a dict. Missing or empty state uses the dataclass defaults, a case not drawn here.
+
+`StagePayload.to_dict()` separately includes `_type`, `request_id`, `request` and `data`. The scheduler-local `prefetched_chunks` and `prefetched_stream_done` fields from Step 2 stay outside that wire dictionary.
+
+### Scope and sources
+
+This step demonstrates only a field-level state round trip. It does not perform inter-process transport, tensor encoding, DataRef reconstruction or storage reclamation. Those belong to Chapter 5. The three values are constructed for a readable equality check.
+
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
+
+- [The three `StreamState` fields: <code>sglang_omni/<wbr>models/<wbr>qwen3_<wbr>omni/<wbr>payload_<wbr>types.py:50-53</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/payload_types.py#L50-L53).
+- [`Qwen3OmniPipelineState.to_dict()` and `from_dict()`: <code>sglang_omni/<wbr>models/<wbr>qwen3_<wbr>omni/<wbr>payload_<wbr>types.py:101-184</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/payload_types.py#L101-L184).
+- [`store_state()` and `load_state()`: <code>sglang_omni/<wbr>scheduling/<wbr>pipeline_<wbr>state.py:394-400</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/pipeline_state.py#L394-L400).
+- [`StagePayload` keeps request context outside `data`, and local prefetch state outside its wire dictionary: <code>sglang_omni/<wbr>proto/<wbr>request.py:60-96</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/proto/request.py#L60-L96).
+- [The round-trip test compares payload fields and restored attributes: <code>tests/<wbr>unit_test/<wbr>scheduling/<wbr>test_<wbr>pipeline_<wbr>state.py:105-140</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/scheduling/test_pipeline_state.py#L105-L140).
+
+### Next
+
+The next chapter follows the stored data into its lifetime. Chapter 5 Step 1 asks when a stored result may be replaced safely; Step 2 introduces DataRef.

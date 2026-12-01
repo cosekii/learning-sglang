@@ -4,7 +4,8 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://localhost:4355/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
-const outDir = process.env.OUT || '.bot/out/omni25-step5-matrix';
+const outDir = process.env.OUT || '.bot/out/omni25-full-matrix';
+const FINAL_PHASE = { 5: 4, 6: 3 };
 mkdirSync(outDir, { recursive: true });
 
 const STATE = `(() => {
@@ -41,6 +42,9 @@ const STATE = `(() => {
     final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
     text: texts.map((el) => el.textContent.trim()).join('|'), signature: texts.map((el) => el.textContent.trim()).concat(rects).join('|'),
     closePaint: [...svg.querySelectorAll('[data-terminal-swatch="close"], [data-terminal-panel="close"], [data-terminal-signal="close"]')].map((el) => ({ kind: el.hasAttribute('data-terminal-swatch') ? 'swatch' : el.hasAttribute('data-terminal-panel') ? 'panel' : 'signal', attribute: el.getAttribute('stroke'), computed: getComputedStyle(el).stroke })),
+    stateFields: ['source', 'payload', 'restored'].map((key) => ({ key, values: [...svg.querySelectorAll('[data-state-field="' + key + '"]')].map((el) => el.textContent.trim()) })),
+    stateChecks: [...svg.querySelectorAll('[data-state-check]')].filter(visible).length,
+    pendingLegend: svg.querySelector('[data-state-legend="pending"]') ? visible(svg.querySelector('[data-state-legend="pending"]')) : false,
     late: svg.querySelector('[data-terminal-late]')?.textContent || '',
     minFont: Math.min(...boxes.map((b) => b.font)),
     outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
@@ -62,30 +66,41 @@ const setLang = async (page, lang) => {
   if (error) throw new Error(error);
 };
 
-async function openEntry(page, entry, lang) {
+async function openEntry(page, step, entry, lang) {
   if (entry === 'direct') {
-    await page.goto(`${chapter}?step=5`);
+    await page.goto(`${chapter}?step=${step}`);
   } else {
-    await page.goto(`${chapter}?step=4`);
+    await page.goto(`${chapter}?step=${step - 1}`);
     await setLang(page, lang);
-    await waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '3'`);
+    await waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 2}'`);
     await sleep(750);
     await page.press('ArrowRight');
   }
   await setLang(page, lang);
-  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '4' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '05 / 05'`);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 06'`);
 }
 
 function checkState(result, state, phase) {
   const failures = [];
-  if (!result.entered || state.counter !== '05 / 05' || state.step !== '4' || state.final !== '4' || state.phase !== String(phase)) failures.push('identity');
-  if (state.text.includes('StreamSignal(is_done=true)') !== (phase >= 1)) failures.push('done signal timing');
-  if (state.text.includes('StreamSignal(error=E)') !== (phase >= 2)) failures.push('error signal timing');
-  if (state.text.includes('queues[A] removed') !== (phase >= 3)) failures.push('close timing');
-  if (state.late.includes('chunk 1') !== (phase >= 4)) failures.push('late chunk timing');
-  if (state.closePaint.length !== 3 || state.closePaint.some((paint) => (paint.kind === 'swatch' || phase >= 3) && (paint.attribute !== 'var(--fg)' || paint.computed === 'none'))) failures.push(`close paint: ${JSON.stringify(state.closePaint)}`);
-  if (phase >= 1 && !state.text.includes('get(A) → None')) failures.push('done did not return None');
-  if (phase >= 2 && !state.text.includes('get(A) raises E')) failures.push('error was not raised');
+  if (!result.entered || state.counter !== `0${result.step} / 06` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
+  if (result.step === 5) {
+    if (state.text.includes('StreamSignal(is_done=true)') !== (phase >= 1)) failures.push('done signal timing');
+    if (state.text.includes('StreamSignal(error=E)') !== (phase >= 2)) failures.push('error signal timing');
+    if (state.text.includes('queues[A] removed') !== (phase >= 3)) failures.push('close timing');
+    if (state.late.includes('chunk 1') !== (phase >= 4)) failures.push('late chunk timing');
+    if (state.closePaint.length !== 3 || state.closePaint.some((paint) => (paint.kind === 'swatch' || phase >= 3) && (paint.attribute !== 'var(--fg)' || paint.computed === 'none'))) failures.push(`close paint: ${JSON.stringify(state.closePaint)}`);
+    if (phase >= 1 && !state.text.includes('get(A) → None')) failures.push('done did not return None');
+    if (phase >= 2 && !state.text.includes('get(A) raises E')) failures.push('error was not raised');
+  } else {
+    const expected = { source: 3, payload: phase >= 1 ? 3 : 0, restored: phase >= 2 ? 3 : 0 };
+    for (const card of state.stateFields) {
+      if (card.values.length !== expected[card.key]) failures.push(`${card.key} field count: ${card.values.length}`);
+      if (card.values.some((text, index) => text !== ['token_ids = [7, 11]', 'text = "Hi"', 'emitted_text = "H"'][index])) failures.push(`${card.key} field values: ${JSON.stringify(card.values)}`);
+    }
+    if (state.stateChecks !== (phase >= 3 ? 3 : 0)) failures.push(`restored check count: ${state.stateChecks}`);
+    if (state.pendingLegend !== state.stateFields.some((card) => card.values.length < 3)) failures.push('pending legend has no matching unfilled card');
+    if (((state.text.includes('3 / 3 fields match')) || (state.text.includes('3 / 3 个字段一致'))) !== (phase >= 3)) failures.push('field comparison timing');
+  }
   if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
   if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
   if (state.pageOverflow) failures.push(`pageOverflow: ${state.pageOverflow}`);
@@ -97,30 +112,30 @@ const browser = await launch({ port: 0 });
 const results = [];
 const directFinals = new Map();
 try {
-  for (const combo of [
+  for (const step of [5, 6]) for (const combo of [
     { name: 'en-desktop', lang: 'en', vp: {} },
     { name: 'zh-desktop', lang: 'zh', vp: {} },
     { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },
   ]) {
     for (const entry of ['direct', 'previous']) {
       const page = await browser.tab(combo.vp);
-      const result = { kind: 'stage', step: 5, combo: combo.name, entry, states: [], failures: [] };
-      result.entered = await openEntry(page, entry, combo.lang);
-      for (const phase of entry === 'direct' ? [0, 1, 2, 3, 4] : [0, 4]) {
+      const result = { kind: 'stage', step, combo: combo.name, entry, states: [], failures: [] };
+      result.entered = await openEntry(page, step, entry, combo.lang);
+      for (const phase of entry === 'direct' ? Array.from({ length: FINAL_PHASE[step] + 1 }, (_, index) => index) : [0, FINAL_PHASE[step]]) {
         if (!await waitPhase(page, phase)) result.failures.push(`phase ${phase} timeout`);
         await sleep(450);
         const state = await page.evaluate(STATE);
         const record = { phase, ...state, failures: checkState(result, state, phase) };
         result.failures.push(...record.failures);
         result.states.push(record);
-        writeFileSync(`${outDir}/s5-${combo.name}-${entry}-p${phase}.png`, await page.screenshot());
+        writeFileSync(`${outDir}/s${step}-${combo.name}-${entry}-p${phase}.png`, await page.screenshot());
       }
       if (entry === 'direct') {
         for (let i = 1; i < result.states.length; i++) {
           if (result.states[i].signature === result.states[i - 1].signature) result.failures.push(`static mechanism ${i - 1}→${i}`);
         }
-        directFinals.set(combo.name, result.states.at(-1).signature);
-      } else if (directFinals.get(combo.name) !== result.states.at(-1).signature) {
+        directFinals.set(`${step}-${combo.name}`, result.states.at(-1).signature);
+      } else if (directFinals.get(`${step}-${combo.name}`) !== result.states.at(-1).signature) {
         result.failures.push('direct/previous final mismatch');
       }
       results.push(result);
@@ -128,22 +143,23 @@ try {
     }
   }
 
-  for (const lang of ['en', 'zh']) {
+  for (const step of [5, 6]) for (const lang of ['en', 'zh']) {
     for (const width of [1440, 360, 390, 430]) {
       const page = await browser.tab(width === 1440 ? {} : { width, height: 844, mobile: true });
-      const result = { kind: 'deep', step: 5, combo: `${lang}-${width}`, states: [], failures: [] };
-      result.entered = await openEntry(page, 'direct', lang);
-      await waitPhase(page, 4);
+      const result = { kind: 'deep', step, combo: `${lang}-${width}`, states: [], failures: [] };
+      result.entered = await openEntry(page, step, 'direct', lang);
+      await waitPhase(page, FINAL_PHASE[step]);
       await sleep(450);
       await page.evaluate(`if (!document.querySelector('#deep-panel').open) document.querySelector('.deep').click()`);
       if (!await waitFor(page, `document.querySelector('#deep-panel')?.open === true`)) result.failures.push('deep did not open');
       await sleep(250);
+      const expectedDeep = step === 5 ? ['put_done()', 'put_error()', 'close()'] : ['store_state()', 'load_state()', 'Qwen3OmniPipelineState'];
       const deep = await page.evaluate(`(() => {
         const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
         return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
           focusInside: panel.contains(document.activeElement), deepOverflow: body.scrollWidth - body.clientWidth,
           pageOverflow: document.documentElement.scrollWidth - innerWidth, katexErrors: body.querySelectorAll('.katex-error').length,
-          hasQueueSemantics: body.textContent.includes('put_done()') && body.textContent.includes('put_error()') && body.textContent.includes('close()'),
+          hasSemantics: ${JSON.stringify(expectedDeep)}.every((text) => body.textContent.includes(text)),
           wide: [...body.querySelectorAll('*')].filter((el) => {
             const r = el.getBoundingClientRect(), b = body.getBoundingClientRect();
             return r.right > b.right + 1 || r.left < b.left - 1;
@@ -151,14 +167,14 @@ try {
           scrollWide: [...body.querySelectorAll('*')].filter((el) => el.scrollWidth > el.clientWidth + 1).slice(0, 12).map((el) => ({ tag: el.tagName, className: String(el.className), client: el.clientWidth, scroll: el.scrollWidth, text: el.textContent.replace(/\\s+/g, ' ').trim().slice(0, 160) })),
           children: [...body.children].map((el) => { const r = el.getBoundingClientRect(); return { tag: el.tagName, client: el.clientWidth, scroll: el.scrollWidth, left: r.left, right: r.right, text: el.textContent.replace(/\\s+/g, ' ').trim().slice(0, 120) }; }) };
       })()`);
-      if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors || !deep.hasQueueSemantics) result.failures.push(`deep: ${JSON.stringify(deep)}`);
+      if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors || !deep.hasSemantics) result.failures.push(`deep: ${JSON.stringify(deep)}`);
       const stage = await page.evaluate(STATE);
       if (stage.minFont < 10 || stage.outOfSvg.length || stage.overlaps.length) result.failures.push(`drawer stage: minFont=${stage.minFont}, out=${JSON.stringify(stage.outOfSvg)}, overlaps=${JSON.stringify(stage.overlaps)}`);
       for (let i = 0; i < 6; i++) {
         await page.press('Tab');
         if (!await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`)) result.failures.push(`Tab ${i + 1} escaped`);
       }
-      writeFileSync(`${outDir}/s5-${lang}-${width}-deep.png`, await page.screenshot());
+      writeFileSync(`${outDir}/s${step}-${lang}-${width}-deep.png`, await page.screenshot());
       await page.press('Escape');
       await sleep(150);
       const closed = await page.evaluate(`!document.querySelector('#deep-panel').open && document.activeElement === document.querySelector('.deep')`);

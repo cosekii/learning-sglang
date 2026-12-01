@@ -9,7 +9,17 @@
 - **分数边界**：Voxt-27 原扣 34 个 deep 状态、七步各原 #4 一分；Voxt-26 原记 Step 7 原 #4 **1/2**、该步 **23/24**。本轮只修呈现，不重打机制分，是否关闭与整章 GO 归协调固定复审；完整 EVAL 在固定复审前仍 NO-GO。Voxt-13／15 的待复审批次保持原样。
 - **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 `getBBox()`、`scrollWidth`／`clientWidth`、相位与硬门结果。未跑真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理与下一步**：自起 **4397** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看：`npx astro dev --background --port 4397 --config .bot/out/astro-z02.mjs`，`http://localhost:4397/learning-sglang/voxt/ch/history-retry-retention/?step=7`（中文切 `zh`）。下一步按复审新增项；若无新增，继续本书 P2 残留（每轮至多两个），不返工在队的 Voxt-13 Ch.19–20／Voxt-15 批次。
+---
 
+## 2026-12-01 00:20 PST · lane k1 · Omni-25 Chapter 4 Step 6 state→payload→state
+
+- **范围**：接续已推 Step 5，只补 Omni-25 余下的状态序列化。Step 5 的收尾和 deep `Next` 现指向实际 Step 6；Step 6 收尾接到 Chapter 5 Step 1 的安全覆盖问题。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **Step 6**：同一个 Qwen `stream_state` 的 `token_ids=[7,11]`、`text="Hi"`、`emitted_text="H"` 依次出现在 state、`payload.data` 和 restored state，末相三项全部打勾。`store_state` 明确替换而非合并 `payload.data`，`load_state` 调用 `Qwen3OmniPipelineState.from_dict(payload.data)`；`request_id` 保持在 data 外。helper 不冒充传输或 DataRef 读取，token id 标明是教学值。
+- **独立 reviewer**：首轮 NO-GO，指出公式误对 `StreamState` 这个 TypedDict 调 `to_dict()`，以及灰色「未写入」图例在全部卡片填充后仍留场。双语公式改为整个 Qwen state `$Q$` 调 `$Q.to_dict()$`，并保留 `$S=Q.stream\_state$`；灰色图例改为只在仍有空卡片时出现，探针把图例与空卡片存在性逐相绑定。终审 **scoped GO**，无剩余 must-fix。这不是协调 verdict。
+- **完整机制矩阵**：`.bot/out/omni25-full-matrix/report.json` 为 **28 入口、39 舞台状态＋16 deep 状态、`failures=[]`**，覆盖 Steps 5–6 × 英中桌面／中文 390 px × direct／前步入口，以及双语四宽度 drawer。Step 6 逐相核对字段数 `3/0/0→3/3/0→3/3/3`、三个还原勾，以及灰色图例随空卡片消失。最低 **11.760 CSS px**，文字重叠、SVG 出界、页面与 deep 横溢均为 0；drawer 圈定、Escape 和焦点返回通过。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **76 页**通过；Chapter 4 transcript **6 步、0 flags、1,391 词**，SHA-256 `205bedfac70c50fe73de2559c086ab84933113de8ff988273dc5cbabd48d2a10`；Step 6 readability **0 机械问题**；deep-check、zh-check、英中 360／390／430 px mobile 与中文字号门均通过；`git diff --check` 通过。未跑全站回归。
+- **作者复评，非协调 verdict**：Step 6 的 R1 为「把请求记住的三个字段装进 payload，下一站打开后三样都还在。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。两步合计 R1–R5 **20/20**、机制 R6 **4/4**、易读 **24/24**、原十二项 **48/48**。Omni-25 的作者范围已完成，是否关闭由协调固定复审决定。
+- **证据边界与下一步**：代表图 `.bot/out/omni25-full-matrix/s6-en-desktop-direct-p3.png` 与 `s6-zh-390-direct-p3.png` 已生成；当前模型不能读 PNG，未声称看过图或视觉通过。查看 `http://localhost:4355/learning-sglang/omni/ch/04-readiness-contracts/?step=6`；本轮自起服务于收尾关闭，复看前运行 `npx astro dev --background --port 4355 --config .bot/out/astro-z02.mjs`。下一候选为仍未修复的 P1 **Omni-28**。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。
 ---
 
 ## 2026-12-01 00:04 PST · lane k1 · Omni-25 Chapter 4 Step 5 StreamQueue 三种结束

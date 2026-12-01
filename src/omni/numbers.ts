@@ -193,6 +193,14 @@ export const READINESS_FEEDBACK_SNAPSHOTS = [
   { feedback: true, text: true, combined: true },
 ] as const;
 
+// A constructed Qwen3OmniPipelineState.stream_state round trip.
+export const READINESS_STATE_FIELDS = [
+  { key: 'token_ids', value: '[7, 11]' },
+  { key: 'text', value: '"Hi"' },
+  { key: 'emitted_text', value: '"H"' },
+] as const;
+export const READINESS_STATE_FIELD_COUNT = READINESS_STATE_FIELDS.length;
+
 // Two results and one illustrative storage space; this is not a configured pool size.
 export const LIFETIME_RESULT_IDS = ['A', 'B'] as const;
 export const LIFETIME_SLOT_COUNT = 1;

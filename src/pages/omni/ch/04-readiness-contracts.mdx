@@ -23,7 +23,9 @@ Step 4 follows one request while its thinker text stream remains open. The code 
 
 Step 5 compares three independent `StreamQueue` cases after chunk 0 was read. `put_done()` enqueues a done signal and `get()` returns `None`. `put_error()` enqueues an exception and `get()` raises it. `close()` removes the queue, records the request id as closed and wakes a blocked reader with a done signal. A late chunk then finds no queue and is dropped. These are local queue outcomes, not three interchangeable scheduler messages. Backpressure and abort delivery stay outside this step.
 
-Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. Step 2 source revision: `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`. Steps 3–5 source revision: `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`. The deep dive lists the exact files and lines.
+Step 6 constructs a `Qwen3OmniPipelineState.stream_state` with `token_ids=[7,11]`, `text="Hi"` and `emitted_text="H"`. `store_state()` replaces `payload.data` with the state's dictionary; `load_state()` calls `Qwen3OmniPipelineState.from_dict(payload.data)`. All three fields reappear unchanged, while `request_id` stays outside `payload.data`. The helpers do not perform transport or DataRef reconstruction. The token ids are teaching values, not a tokenization of `Hi`.
+
+Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. Step 2 source revision: `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`. Steps 3–6 source revision: `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`. The deep dive lists the exact files and lines.
 
 </details>
 
@@ -40,6 +42,8 @@ Step 1 source revision: `sglang-omni origin/main@91d06c70b00746c0b2b84db12a31824
 
 第 5 步比较三个独立的 `StreamQueue` 情况，它们都已读完 chunk 0。`put_done()` 放入 done 信号，`get()` 返回 `None`。`put_error()` 放入异常，`get()` 抛出它。`close()` 移除队列、记录请求已关闭，并用 done 信号唤醒等待的读者。随后迟到的 chunk 找不到队列，被丢弃。这些是队列本地的结果，不是三种可以互换的 scheduler 消息。背压和 abort 投递不在本步展开。
 
-第 1 步源码版本：`sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。第 2 步源码版本：`sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`。第 3–5 步源码版本：`sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`。精确文件和行号见深入讲解。
+第 6 步构造 `Qwen3OmniPipelineState.stream_state`，其中有 `token_ids=[7,11]`、`text="Hi"` 和 `emitted_text="H"`。`store_state()` 用状态字典替换 `payload.data`，`load_state()` 调用 `Qwen3OmniPipelineState.from_dict(payload.data)`。三个字段原样还原，`request_id` 始终在 `payload.data` 外。helper 本身不执行传输或 DataRef 还原。两个 token id 是教学值，不是 `Hi` 的真实分词结果。
+
+第 1 步源码版本：`sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。第 2 步源码版本：`sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`。第 3–6 步源码版本：`sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`。精确文件和行号见深入讲解。
 
 </details>

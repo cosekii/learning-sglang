@@ -333,4 +333,79 @@ chunk 编号沿用第 2 步，只用来标识事件，不表示时间或队列�
 
 ### 接下来
 
-下一章接着看存下结果的生命周期。第 5 章第 1 步先问何时可以安全覆盖一份结果，第 2 步再介绍 DataRef。
+下一步把同一个请求的状态写入 `StagePayload.data`，再用 Qwen 状态类还原。
+
+## 第 6 步 · 存下再还原同一份请求状态
+
+> **一句话：** `store_state` 把请求状态写进 `StagePayload.data`，`load_state` 再用 <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code> 还原同样的字段。
+
+### 图上是什么
+
+- **state** 是一个请求已经保存的工作。这个 Qwen 构造例在 `stream_state` 里放三个字段：两个 token id、生成的文字 `Hi`，以及已经输出的前缀 `H`。
+- 左侧 state 卡一开始就有三个字段。`store_state` 随后把同样字段写入中间的 `payload.data.stream_state` 卡，`load_state` 再把它们还原到右侧 `restored.stream_state` 卡。最后一相逐项检查三个还原值。
+- 操作行写出两次调用。`store_state` 用 `state.to_dict()` 替换 `payload.data`，不是与旧数据合并。`load_state` 调用 <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict(payload.<wbr>data)</code>。
+- `request_id` 仍是 A，因为它属于 `StagePayload`，在 `payload.data` 之外。箭头表示 helper 调用，不表示网络传输或 DataRef 读取。
+- 蓝色表示字段已经写入，灰虚线表示还没有写入。
+
+### 公式
+
+设 $Q$ 是整个 `Qwen3OmniPipelineState`，$S=Q.\mathrm{stream\_state}$，$P$ 是一个 `StagePayload`，$D$ 是写入它的数据，$C$ 是用于还原的 Qwen 状态类，$R$ 是还原后的状态：
+
+$$
+\begin{aligned}
+S=\{&\mathrm{token\_ids}:[7,11],\\
+&\mathrm{text}:\text{"Hi"},\\
+&\mathrm{emitted\_text}:\text{"H"}\}
+\end{aligned}
+$$
+
+$$D=Q.\mathrm{to\_dict}()$$
+
+$$R=\operatorname{load\_state}(P,C)$$
+
+还原后的字段关系为：
+
+$$R.\mathrm{stream\_state}=S$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $Q$ | 整个 Qwen pipeline state | 左侧 state 对象 |
+| $S$ | 它的三个 stream 字段 | $Q.\mathrm{stream\_state}$ |
+| $P$ | A 的 payload | `StagePayload` |
+| $D$ | 写入的 data | `store_state()` |
+| $C$ | 还原类 | <code>Qwen3Omni<wbr>PipelineState</code> |
+| $R$ | 还原 state | `load_state(P,C)` |
+
+### 代入图上的数
+
+| 字段 | state | payload | 还原 |
+|---|---|---|---|
+| `token_ids` | `[7, 11]` | `[7, 11]` | `[7, 11]` ✓ |
+| `text` | `"Hi"` | `"Hi"` | `"Hi"` ✓ |
+| `emitted_text` | `"H"` | `"H"` | `"H"` ✓ |
+
+两个 token id 只是教学值，不是 `Hi` 的真实分词结果。本例检查序列化往返是否保留字段，不检查模型生成内容是否正确。
+
+### 源码怎样存下并还原状态
+
+`store_state()` 执行 `payload.data = state.to_dict()`，再返回同一个 payload。它不合并未知旧数据，也不替换 payload 的 request id 和 request 对象。
+
+`load_state()` 调用所给类的 `from_dict(payload.data)`。本例的类是 `Qwen3OmniPipelineState`。它的 `to_dict()` 会写出非空 `stream_state`；`from_dict()` 在这个值是 dict 时还原它。状态缺失或为空时使用 dataclass 默认值，这种情况没有画出。
+
+`StagePayload.to_dict()` 另外包含 `_type`、`request_id`、`request` 和 `data`。第 2 步的 scheduler 本地字段 `prefetched_chunks` 与 `prefetched_stream_done` 不进入这个传输字典。
+
+### 边界与出处
+
+本步只演示字段级状态往返，不执行进程间传输、tensor 编码、DataRef 还原或存储回收；这些属于第 5 章。三个数值只是为了逐项检查是否一致。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
+
+- [`StreamState` 的三个字段：<code>sglang_omni/<wbr>models/<wbr>qwen3_<wbr>omni/<wbr>payload_<wbr>types.py:50-53</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/payload_types.py#L50-L53)。
+- [`Qwen3OmniPipelineState.to_dict()` 与 `from_dict()`：<code>sglang_omni/<wbr>models/<wbr>qwen3_<wbr>omni/<wbr>payload_<wbr>types.py:101-184</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/payload_types.py#L101-L184)。
+- [`store_state()` 与 `load_state()`：<code>sglang_omni/<wbr>scheduling/<wbr>pipeline_<wbr>state.py:394-400</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/pipeline_state.py#L394-L400)。
+- [`StagePayload` 把请求上下文放在 `data` 外，并把本地 prefetch 状态留在传输字典外：<code>sglang_omni/<wbr>proto/<wbr>request.py:60-96</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/proto/request.py#L60-L96)。
+- [往返测试比较 payload 字段和还原属性：<code>tests/<wbr>unit_test/<wbr>scheduling/<wbr>test_<wbr>pipeline_<wbr>state.py:105-140</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/scheduling/test_pipeline_state.py#L105-L140)。
+
+### 接下来
+
+下一章接着看存下数据的生命周期。第 5 章第 1 步先问何时可以安全覆盖一份结果，第 2 步再介绍 DataRef。
