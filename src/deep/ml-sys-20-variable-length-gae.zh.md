@@ -300,3 +300,47 @@ A 的 chunk 0 在反转时间下写入 $[0,0,2]$，chunk 1 写入 $[2]$。去掉
 下一步固定输入和最终结果，对照直接 $C=3$ 与 wrapper 默认 $C=128$ 的形状。
 
 来源：<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:540-570`（`S_global`、`s_prev`、去除填充和最终反转）。
+
+## 第 8 步 · 优势分同为 9 个，chunk 形状不同
+
+**一句话。** 直接 $C=3$ 和 wrapper 默认 $C=128$ 返回相同的 9 个优势分，但填充格、row-chunk 和传递次数不同。
+
+### 图上是什么
+
+- 两个面板从每行相同的 4 个 delta 位置开始。直接教学调用使用 $C=3$，wrapper 使用默认 $C=128$。
+- 先出现直接调用的账：每行从 4 补到 6，分成两个 chunk，需要一次传递。三行合计 6 个 chunk 填充格、6 个 row-chunk 和 3 次传递。
+- 随后出现默认调用的账：每行从 4 补到 128，仍只有一个 chunk。三行合计 372 个 chunk 填充格、3 个 row-chunk，不需要传递。
+- 最后的蓝色卡片说明两次调用的 9 个优势分一致。它写明输入和递推相同，不表示耗时，也不推荐 chunk size。
+- 这是构造形状对照。小小的 $T=4$ 算例用来摆清两种形状，不用来比较哪种形状更快。
+
+### 公式与符号
+
+$$p=(C-(T\bmod C))\bmod C,\qquad T_{\mathrm{pad}}=T+p,\qquad n=T_{\mathrm{pad}}/C$$
+$$N_{\mathrm{row\text{-}chunks}}=Bn,\qquad N_{\mathrm{carries}}=B(n-1),\qquad N_{\mathrm{chunk\ pads}}=Bp$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $T$ | 每行的输入位置数 | 第 2 步：4 |
+| $C$ | chunk 长度 | 直接调用 3；固定 wrapper 默认 128 |
+| $p$ | 每行的 chunk 填充格数 | 让 $T$ 能被 $C$ 整除 |
+| $n$ | 每行的 chunk 数 | $T_{\mathrm{pad}}/C$ |
+| $B$ | 回答行数 | 本例构造：3 |
+
+### 代入图上的数
+
+| 数量 | 直接 $C=3$ | wrapper 默认 $C=128$ |
+|---|---:|---:|
+| $T_{\mathrm{pad}}$ | $4+2=6$ | $4+124=128$ |
+| 三行的 chunk 填充格 | $3\times2=6$ | $3\times124=372$ |
+| 每行 chunk 数 | $2$ | $1$ |
+| row-chunk 数 | $3\times2=6$ | $3\times1=3$ |
+| 传递次数 | $3(2-1)=3$ | $3(1-1)=0$ |
+| 一致的真实优势分 | $9/9$ | $9/9$ |
+
+$C=128$ 时，一个 chunk 覆盖整个补零行，没有 chunk 边界，也不需要传递。`numbers.ts` 独立检查这个默认形状，并把两种调用的最终优势分都与反向递推对照。
+
+### 接下来
+
+本章到此结束。直接 $C=3$ 和 wrapper 默认值展示形状差异；第 19 章另行讲来源报告的 GAE 计时。
+
+来源：<code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code> 的 `slime/utils/ppo_utils.py:426`（默认 `chunk_size=128`）和第 480–570 行（填充、递推和输出）。

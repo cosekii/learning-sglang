@@ -796,6 +796,11 @@ const makeVariableGaeBatch = () => {
     const directAdvantages = directReversed.reverse();
     checkGaeVector(directAdvantages, paddedAdvantages, `${input.id} direct C=3 result differs from the backward scan`);
 
+    const defaultReversed = padGaeVector(reversedDeltas, wrapperDefault.paddedT);
+    const defaultGlobal = forwardGaeScan(defaultReversed, w);
+    const defaultAdvantages = defaultGlobal.slice(0, T).reverse();
+    checkGaeVector(defaultAdvantages, paddedAdvantages, `${input.id} default C=128 result differs from the backward scan`);
+
     return {
       ...input,
       length,
@@ -816,6 +821,7 @@ const makeVariableGaeBatch = () => {
       carry,
       secondChunkFirst,
       directAdvantages,
+      defaultAdvantages,
     };
   });
 

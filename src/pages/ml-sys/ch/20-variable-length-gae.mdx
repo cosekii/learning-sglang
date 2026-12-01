@@ -27,6 +27,7 @@ Step 6 follows `deltas_flat @ M` and `effectiveLengths` at `slime/utils/ppo_util
 
 Step 7 follows `S_global`, `s_prev`, padding removal and the final flip at `slime/utils/ppo_utils.py:540-570`. Each response consumes one carry from chunk 0 into chunk 1. `numbers.ts` derives the three corrections and checks that the direct $C=3$ outputs match the backward scan before the wrapper slices them.
 
+Step 8 uses the pinned default `chunk_size=128` at `slime/utils/ppo_utils.py:426` and the shape arithmetic at lines 480–557. It compares that default with the constructed direct $C=3$ call: six chunk pads and three carries against 372 chunk pads and no carries. `numbers.ts` independently checks both results against the backward scan. This is a shape comparison, not a timing result or a chunk-size recommendation.
 
 </details>
 
@@ -47,5 +48,6 @@ Step 7 follows `S_global`, `s_prev`, padding removal and the final flip at `slim
 
 第 7 步依据 `slime/utils/ppo_utils.py:540-570` 的 `S_global`、`s_prev`、去除填充和最终反转。每条回答从 chunk 0 向 chunk 1 传入一个值。`numbers.ts` 推导三次修正，并检查直接 $C=3$ 的输出在 wrapper 切片前与反向递推一致。
 
+第 8 步依据 `slime/utils/ppo_utils.py:426` 的默认 `chunk_size=128` 和第 480–557 行的形状计算，对照默认值与构造的直接 $C=3$ 调用：前者有 372 个 chunk 填充格、不需要传递，后者有 6 个 chunk 填充格和 3 次传递。`numbers.ts` 独立检查两种结果都与反向递推一致。这是形状对照，不是计时结果或 chunk size 推荐。
 
 </details>

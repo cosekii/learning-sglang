@@ -300,3 +300,47 @@ For A, reversed chunk 0 writes $[0,0,2]$ and chunk 1 writes $[2]$. Removing chun
 The next step holds the inputs and final results fixed, then compares this direct $C=3$ layout with the wrapper's default $C=128$ layout.
 
 Source: <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:540-570` (`S_global`, `s_prev`, padding removal and the final flip).
+
+## Step 8 · Same 9 advantages, different chunk shapes
+
+**One sentence.** Direct $C=3$ and the wrapper's default $C=128$ return the same nine advantages while using different padding, row-chunk and carry counts.
+
+### On the stage
+
+- Both panels start with the same four delta positions per row. The direct teaching call uses $C=3$; the wrapper uses its default $C=128$.
+- The direct panel appears first: each row pads from 4 to 6, splits into two chunks, and needs one carry. Across three rows, that is six chunk pads, six row-chunks and three carries.
+- The default panel then fills in: each row pads from 4 to 128 and stays in one chunk. Across three rows, that is 372 chunk pads, three row-chunks and zero consumed carries.
+- The final blue card reports nine matching advantages in both calls. It names the shared inputs and recurrence, not a timing result or a recommended chunk size.
+- This is a constructed shape comparison. The tiny $T=4$ example makes the two layouts visible; it does not measure which layout runs faster.
+
+### Formula and symbols
+
+$$p=(C-(T\bmod C))\bmod C,\qquad T_{\mathrm{pad}}=T+p,\qquad n=T_{\mathrm{pad}}/C$$
+$$N_{\mathrm{row\text{-}chunks}}=Bn,\qquad N_{\mathrm{carries}}=B(n-1),\qquad N_{\mathrm{chunk\ pads}}=Bp$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Input positions per row | Step 2: 4 |
+| $C$ | Chunk size | Direct 3; pinned wrapper default 128 |
+| $p$ | Chunk-pad cells per row | Make $T$ divisible by $C$ |
+| $n$ | Chunks per row | $T_{\mathrm{pad}}/C$ |
+| $B$ | Response rows | Constructed: 3 |
+
+### The numbers on the stage
+
+| Quantity | Direct $C=3$ | Wrapper default $C=128$ |
+|---|---:|---:|
+| $T_{\mathrm{pad}}$ | $4+2=6$ | $4+124=128$ |
+| Chunk pads, all rows | $3\times2=6$ | $3\times124=372$ |
+| Chunks per row | $2$ | $1$ |
+| Row-chunks | $3\times2=6$ | $3\times1=3$ |
+| Consumed carries | $3(2-1)=3$ | $3(1-1)=0$ |
+| Matching real advantages | $9/9$ | $9/9$ |
+
+With $C=128$, one chunk covers the whole padded row, so there is no inter-chunk boundary and no carry to consume. `numbers.ts` checks this default layout independently and compares both final advantage rows with the backward scan.
+
+### Next
+
+This closes the chapter. The direct $C=3$ call and the wrapper default illustrate shape changes; chapter 19 separately covers the source's reported GAE-only timings.
+
+Source: <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:426` (default `chunk_size=128`) and lines 480–570 (padding, recurrence and output).

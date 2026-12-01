@@ -58,6 +58,13 @@
     mobileTitle: `${N.GAE_BATCH.directC3.consumedCarries} carries · ${N.GAE_BATCH.realCells} final advantages`, mobileTitleZh: `${N.GAE_BATCH.directC3.consumedCarries} 次传递 · ${N.GAE_BATCH.realCells} 个优势分`,
     foot: 'Reversed-time data view; each row uses one carry from chunk 0.', footZh: '反转时间的数据图；每行从 chunk 0 传入一个值。',
     mobileFoot: 'Reversed-time view · one carry per row.', mobileFootZh: '反转时间图 · 每行一次传递。',
+  }, {
+    caption: `Direct C = ${N.GAE_BATCH.directC3.chunkSize} and default C = ${N.GAE_BATCH.wrapperDefault.chunkSize} return the same ${N.GAE_BATCH.realCells} advantages. Their padding and carry counts differ.`,
+    captionZh: `直接 C=${N.GAE_BATCH.directC3.chunkSize} 和默认 C=${N.GAE_BATCH.wrapperDefault.chunkSize} 得到相同的 ${N.GAE_BATCH.realCells} 个优势分。填充数和传递次数不同。`,
+    title: `Same ${N.GAE_BATCH.realCells} advantages, different chunk shapes`, titleZh: `优势分同为 ${N.GAE_BATCH.realCells} 个，chunk 形状不同`,
+    mobileTitle: `Same ${N.GAE_BATCH.realCells} · different chunk shapes`, mobileTitleZh: `同为 ${N.GAE_BATCH.realCells} 个 · chunk 形状不同`,
+    foot: 'Constructed shape comparison; no timing or chunk-size recommendation.', footZh: '构造形状对照；不计时，也不推荐 chunk size。',
+    mobileFoot: 'Shape comparison · no timing or size recommendation.', mobileFootZh: '形状对照 · 不计时，也不推荐 chunk 大小。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -76,7 +83,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 5, 5, 9, 6];
+  const PHASE_COUNTS = [4, 6, 6, 5, 5, 9, 6, 5];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -99,7 +106,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350, 1100][step] : [500, 620, 630, 700, 820, 760, 520][step]);
+  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350, 1100, 880][step] : [500, 620, 630, 700, 820, 760, 520, 500][step]);
   const localRows = N.GAE_BATCH.rows.flatMap((row) => row.chunks.map((input, chunk) => ({
     id: `${row.id}·c${chunk}`,
     rowId: row.id,
@@ -107,6 +114,10 @@
     input,
     local: row.localChunks[chunk],
   })));
+  const chunkComparisons = [
+    { id: 'direct', title: 'DIRECT TEACHING CALL', titleZh: '直接教学调用', layout: N.GAE_BATCH.directC3 },
+    { id: 'default', title: 'WRAPPER DEFAULT', titleZh: 'WRAPPER 默认', layout: N.GAE_BATCH.wrapperDefault },
+  ];
   const gridX = $derived(phone ? 42 : 62);
   const gridY = $derived(phone ? 150 : 130);
   const cellW = $derived(phone ? 52 : 96);
@@ -563,6 +574,41 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t(`Next: what changes with the wrapper's default C = ${N.GAE_BATCH.wrapperDefault.chunkSize}?`, `下一步：wrapper 默认 C=${N.GAE_BATCH.wrapperDefault.chunkSize} 会改变什么？`)}</text>
+      {/if}
+      {#if step === 7}
+        <text x={W / 2} y="55" text-anchor="middle" class="label">T = {N.GAE_BATCH.T} {t(phone ? 'in both calls' : 'in both calls · same inputs and final advantages', '用于两次调用 · 输入和最终优势分相同')}</text>
+        {#each chunkComparisons as panel, i}
+          {@const reveal = i === 0 ? phase >= 1 : phase >= 2}
+          {@const x = phone ? 25 : 35 + i * 340}
+          {@const y = phone ? 95 + i * 325 : 85}
+          <rect {x} {y} width={phone ? 250 : 310} height="280" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x={x + 16} y={y + 27} class="tiny strong">{t(panel.title, panel.titleZh)}</text>
+          <text x={x + 16} y={y + 62} class="result">C = {panel.layout.chunkSize}</text>
+          <text x={x + 16} y={y + 94} class="mono">T = {N.GAE_BATCH.T}{reveal ? ` → T_pad = ${panel.layout.paddedT}` : ''}</text>
+          {#if reveal}
+            <g class="reveal" data-shape-panel={panel.id}>
+              <text x={x + 16} y={y + 128} class="mono">chunk pad = {panel.layout.padPerRow} / row</text>
+              <text x={x + 16} y={y + 156} class="mono">{N.GAE_BATCH.B} × {panel.layout.padPerRow} = {N.GAE_BATCH.B * panel.layout.padPerRow} total pads</text>
+              <text x={x + 16} y={y + 190} class="mono">{panel.layout.chunksPerRow} {panel.layout.chunksPerRow === 1 ? 'chunk' : 'chunks'} / row</text>
+              <text x={x + 16} y={y + 218} class="mono">{N.GAE_BATCH.B} × {panel.layout.chunksPerRow} = {panel.layout.rowChunks} row-chunks</text>
+              <text x={x + 16} y={y + 252} class="mono">{N.GAE_BATCH.B} × ({panel.layout.chunksPerRow} − 1) = {panel.layout.consumedCarries} carries</text>
+            </g>
+          {/if}
+        {/each}
+        {#if phase >= 3}
+          <g class="reveal" data-default-match="9">
+            <rect x={phone ? 25 : 110} y={phone ? 735 : 405} width={phone ? 250 : 500} height={phone ? 90 : 60} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {#if !phone}
+              <text x={W / 2} y="431" text-anchor="middle" class="result">C = {N.GAE_BATCH.directC3.chunkSize} {t('and', '和')} C = {N.GAE_BATCH.wrapperDefault.chunkSize} → {N.GAE_BATCH.realCells} / {N.GAE_BATCH.realCells} {t('matching advantages', '个优势分一致')}</text>
+            {:else}
+              <text x={W / 2} y="760" text-anchor="middle" class="result">C = {N.GAE_BATCH.directC3.chunkSize} vs C = {N.GAE_BATCH.wrapperDefault.chunkSize}</text>
+              <text x={W / 2} y="786" text-anchor="middle" class="small strong">{N.GAE_BATCH.realCells} / {N.GAE_BATCH.realCells} {t('matching advantages', '个优势分一致')}</text>
+            {/if}
+            {#if phase >= 4}
+              <text x={W / 2} y={phone ? 812 : 454} text-anchor="middle" class="tiny">{t(phone ? 'same recurrence · different shapes' : 'same inputs · same recurrence · different padding and carries', '输入和递推相同 · 形状不同')}</text>
+            {/if}
+          </g>
+        {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
