@@ -136,10 +136,12 @@ The carry asks nicely; Step 5 shows the safety net for when the model renumbers 
 ### Formula
 
 $$
-\begin{aligned}
-\text{anchor}(c) &= s \quad \text{if a repeated line labeled}\ c\\
-&\text{matches an earlier line of}\ s,\quad \text{words} \ge 2
-\end{aligned}
+\begin{gathered}
+\text{anchor}(c) = s\\
+\text{if a repeated line labeled } c\\
+\text{matches an earlier line of } s,\\
+\text{and has at least } 2 \text{ words}
+\end{gathered}
 $$
 
 <div style="overflow-x:auto">
@@ -183,10 +185,11 @@ Steps 1–5 are the mechanism. Step 6 asks what the public sample proves about h
 ### Formula
 
 $$
-\begin{aligned}
-\text{labels correct} &= \frac{11}{11}\\
-&(2/3/4\ \text{speakers, synthetic, old scoring rule})
-\end{aligned}
+\begin{gathered}
+\text{labels correct} = \frac{11}{11}\\
+2/3/4 \text{ speakers, synthetic}\\
+\text{old scoring rule}
+\end{gathered}
 $$
 
 <div style="overflow-x:auto">

@@ -183,10 +183,11 @@ $$
 ### 公式
 
 $$
-\begin{aligned}
-\text{标签正确率} &= \frac{11}{11}\\
-&(2/3/4\ \text{人，合成，旧评分口径})
-\end{aligned}
+\begin{gathered}
+\text{标签正确率} = \frac{11}{11}\\
+2/3/4 \text{ 人，合成}\\
+\text{旧评分口径}
+\end{gathered}
 $$
 
 <div style="overflow-x:auto">
