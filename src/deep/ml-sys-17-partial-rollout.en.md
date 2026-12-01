@@ -65,3 +65,37 @@ The first 128 are worker A's records from Step 1. This timing makes the construc
 The next step follows r385, one request still pending on worker D, and maps three ways to handle it.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:85-95`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 3 · Map three handlers for r385
+
+**One sentence.** The same pending answer can finish with v0, resume with v1, or discard its prefix and restart with v1.
+
+### On the stage
+
+- Request r385 has three v0 tokens and five empty cells: $3+5=8$. A policy version names which weights wrote a token; v0 is the old version and v1 is the new one.
+- Card 1 continues with v0. Step 4 adds the overlap and old-writer conditions.
+- Card 2 keeps the old beginning and switches to v1. Step 5 opens the generation-state details.
+- Card 3 discards the old prefix and writes the whole answer with v1.
+- The cards are alternatives for the same request, not three successive training rounds.
+
+### Formula and symbols
+
+$$T=P+R$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Tokens in this constructed answer | Constructed here: 8 |
+| $P$ | Existing v0 tokens at the beginning, also called the prefix | Constructed here: 3 |
+| $R$ | Remaining token positions | $T-P=5$ |
+
+### The numbers on the stage
+
+The final cells give three accounts: finish-old keeps three and writes five with v0; resume-new keeps three and writes five with v1; restart-new keeps zero and writes eight with v1.
+
+These counts matter because strict on-policy requires every training token to come from the weights that are latest when that record enters training. Partial rollout relaxes that requirement. Step 6 checks each completed answer against this training-time condition.
+
+### Next
+
+The next three steps animate these alternatives in map order. Step 4 keeps r385's generator on v0 while training runs.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:93-103`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
