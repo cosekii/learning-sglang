@@ -214,11 +214,15 @@ $$R=(Q,S,W,M,C)$$
 
 橙色空白只表示本章没记这些字段，提醒读者还要补什么；空白不把未报告的值变成 0，也不表示实验失败。
 
+### 测量控制 · 背景，不在图上
+
+`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md` 区分独立实验重复和同一轮里的多个请求，并比较逐轮波动。`cpu-first-class-citizen-zh.md` 说明同一个 commit 在其他任务争用 CPU 时也会变慢。这两篇文章提醒我们在真实验证记录里写明独立重复、离散程度和 CPU 争用控制。本章没有重跑这些实验，也没有把它们的测量值画到这一步。
+
 ### 接下来
 
 这份记录分清了计时证据和缺失证据。下一步先看两段 trace 窗口要对齐哪些字段，才能比较其中的局部时长。
 
-出处：[zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§2、4–5；[第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html) §2。GSM8K 报告数值来自 [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7)，`rlhf/verl/multi-turn/tool_examples/profile.md:187-259`。
+出处：[zero-to-sglang 第 1 部分第 5 章：Benchmark 入门](https://zero-to-sglang.datawhale.cc/ch/part1/%E7%AC%AC5%E7%AB%A0_Benchmark%E5%85%A5%E9%97%A8.html) §§2、4–5；[第 4 部分第 2 章：Profiling 与 Trace 分析](https://zero-to-sglang.datawhale.cc/ch/part4/%E7%AC%AC2%E7%AB%A0_Profiling%E4%B8%8ETrace%E5%88%86%E6%9E%90.html) §2。GSM8K 报告数值来自 [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7)，`rlhf/verl/multi-turn/tool_examples/profile.md:187-259`。测量控制背景来自 `sglang/sglang-omni/batch.md:119-139,221-235` 和 `sglang/sglang-omni/cpu-first-class-citizen-zh.md` 的 CI 争用与生产边界小节。
 
 ## 第 8 步 · 比较同一段 trace 窗口
 

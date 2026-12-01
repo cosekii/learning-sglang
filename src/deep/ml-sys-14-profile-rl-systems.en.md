@@ -214,11 +214,15 @@ A complete record also checks these fields:
 
 The orange blanks cover fields not recorded in this chapter. They identify what a reader still needs; they do not convert an unreported value into a zero or a failed experiment.
 
+### Measurement controls · background, not drawn
+
+`Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md` separates independent experiment repeats from requests within one run and compares run-to-run spread. `cpu-first-class-citizen-zh.md` shows that the same commit can slow when other work contends for CPU. These articles motivate recording independent repeats, spread and CPU-contention controls in a real verification record. This chapter did not run those experiments and does not draw their measurements on this step.
+
 ### Next
 
 The record now separates timing evidence from missing evidence. The next step asks which fields two trace windows must share before their local durations can be compared.
 
-Sources: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§2, 4–5; [Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html), §2. The reported GSM8K values come from [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7), `rlhf/verl/multi-turn/tool_examples/profile.md:187-259`.
+Sources: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html), §§2, 4–5; [Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html), §2. The reported GSM8K values come from [`Awesome-ML-SYS-Tutorial@d1f309b4`](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/tree/d1f309b46f81a23e8b6ca0718c05bc897fafacf7), `rlhf/verl/multi-turn/tool_examples/profile.md:187-259`. The measurement-control background comes from `sglang/sglang-omni/batch.md:119-139,221-235` and `sglang/sglang-omni/cpu-first-class-citizen-zh.md`, its CI contention and production-boundary sections.
 
 ## Step 8 · Compare the same trace window
 

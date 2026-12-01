@@ -1,3 +1,14 @@
+## 2026-12-01 08:24 PST · lane k2 · ML-89 Chapter 1 来源与规划对齐
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `fa2c04f6`，工作树干净。ML-87 已验收，本轮只处理 **ML-89**，采用「保留当前构造批次，更新计划并移动两篇来源」的返工路径。改动限于 `docs/plan-ml-sys.md`、ML 1 双语 MDX、ML 14 Step 7 双语 deep 与 MDX、两章生成 transcript、定向审计和本报告；未改组件、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：Ch.1 规划改列实际使用的 zero-to-sglang Part I Chapter 5（`bcf0cd82`）与 `IE §1.4, §1.4.1, §4.5`。`batch.md` 和 `cpu-first-class-citizen-zh.md` 移到 Ch.14 的来源行，在 Step 7 deep 作为独立重复、逐轮波动和 CPU 争用控制的背景，明确未重跑、未画测量值。Ch.1 MDX 写明这次归属调整，Ch.14 MDX 同步来源边界。独立 reviewer 首轮另指出规划总则仍写「每章以 Awesome 文章为主线」；已把总则改为可按表使用 Awesome、zero-to-sglang 或 IE，终审 **scoped GO，剩余 must-fix 0**。
+- **来源与 drawer 证据**：pinned `batch.md:119-139,221-235` 区分独立实验重复和同轮请求并讨论波动；`cpu-first-class-citizen-zh.md` 的 CI 争用与生产边界小节支持同 commit 受 CPU 争用影响的说明。`.bot/out/ml89-deep-ch14/report.json` 为 **8 drawer 状态、`failures=[]`**，覆盖 Ch.14 Step 7 双语 1440／360／390／430 px，检查新背景段、焦点进入、Escape 返回、正文／页面／KaTeX／表格横溢。组件和舞台未改，本轮没有新做舞台矩阵或声称动画变化。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过。Ch.1 transcript 连续生成均为 **8 步、0 flags、1,564 词**，SHA-256 `5aa35536eceb383eeb76b9ba24d443a6ec28e5c7b39e747a306f1fd5fba4bd1f`；Ch.14 为 **8 步、0 flags、1,890 词**，SHA-256 `07b47b44c9a8c28be33b725ad1bbb494f9b2ae4bde180fafd513184381f8e715`。Ch.1 Step 1 与 Ch.14 Step 7 readability 均 **0 机械问题**；两章 `deep-check`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、目标步英中三宽度 mobile 及 `git diff --check` 全过。mobile 使用 positional baseUrl `http://localhost:4532/learning-sglang`。未跑全站回归。
+- **独立冷读与作者复评**：Ch.1 Step 1 的 R1 为「请求发出后等 250 ms，也就是四分之一秒，才看到第一个 token；这段等待叫 TTFT。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增教学洞 **0**。Ch.14 Step 7 只增加图外测量控制背景，既有舞台机制不变。ML-89 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml89-deep-ch14/en-1440-s7.png` 与 `zh-390-s7.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过。未运行真实训练、推理 benchmark、CPU 争用实验、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4532** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4532 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4532/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=7`。下一候选按 owner order 为 **ML-90**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 08:11 PST · lane k2 · ML-87 Chapter 11 Step 5 Decoupled PPO 覆盖边界
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2588e9fd`，工作树干净。ML-86 已由主人验收，本轮不重做；按指定单元只处理 **ML-87**。改动限于 ML 11 双语 MDX 的覆盖表、Step 5 双语 deep、生成 transcript、定向审计和本报告；未改组件、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`，也未新增步骤。

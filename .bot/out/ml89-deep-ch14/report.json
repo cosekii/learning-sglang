@@ -1,0 +1,176 @@
+{
+  "slug": "14-profile-rl-systems",
+  "step": 7,
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "en-1440-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Record what an exact rerun needs\n\nOne sentence. A benchmark record keeps the question, setup, workload, per-run results and correctness checks together, and leaves unrecorded fields blank.\n\nOn the stage\nThe first card names the question. This chapter’s training run compares reward and time per step; it does not report serving TTFT or Goodput. Those belong to a different benchmark target.\nThe second card turns facts already shown in this chapter into a record. Blue rows hold the reported load and the summarized result. The orange row marks setup and per-run evidence that this chapter has not recorded.\nThe last card answers whether another person can exactly rerun the comparison yet. The question marks remain because the record does not contain the full setup, exact inputs and every run’s result.\nBlue means a fact reported in this chapter. Orange means a field needed for an exact rerun but not recorded here. A blank is not zero and does not claim that the original authors never logged the field elsewhere.\nFormula and symbols\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\nHere the tuple means “keep these fields together,” not arithmetic addition.\n\nSymbol\tMeaning\tSource\n\n𝑅\nR\tOne reproducible benchmark record\tThis step\n\n𝑄\nQ\tQuestion and measurement target\tCapability, service performance, an event or a trace\n\n𝑆\nS\tRuntime setup\tRun commit (the exact code version), full command, hardware, model, precision, concurrency, warm-up and seed (fixed random choices)\n\n𝑊\nW\tWorkload\tRequest set and its input/output length distribution\n\n𝑀\nM\tMeasurements\tSuccess count and every run’s metrics, including variation\n\n𝐶\nC\tCorrectness evidence\tReward, expected answers or another output check\nThe numbers on the stage\n\nThe reported configuration gives \n256\n×\n16\n=\n4,096\n256×16=4,096 responses across 8 workers, or \n4,096\n÷\n8\n=\n512\n4,096÷8=512 responses per worker. Step 4 used the same inputs to derive 512. The report compares response caps 1,000 and 600 and describes this as its one-variable comparison. It reports the same reward convergence and faster steps, but this chapter has no per-run times to show their spread.\n\nA complete record also checks these fields:\n\nTarget and layer. Keep model capability, end-to-end serving, event timing and kernel traces separate. A serving run records TTFT, TPOT, ITL and E2E percentiles together with Throughput and Goodput, using the definitions from Chapter 1. An event log or trace does not replace those measurements.\nSetup and workload. Record the code commit, full command, hardware, model, precision, concurrency or request rate, warm-up and seed. Keep the exact request set and both length distributions fixed between the two sides.\nRuns and correctness. Record successful runs, every run’s measurements and their spread rather than only a mean. For a profiling comparison, repeat the end-to-end measurement with profiling disabled. Keep the reward or expected-answer check beside the speed result.\n\nThe orange blanks cover fields not recorded in this chapter. They identify what a reader still needs; they do not convert an unreported value into a zero or a failed experiment.\n\nMeasurement controls · background, not drawn\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md separates independent experiment repeats from requests within one run and compares run-to-run spread. cpu-first-class-citizen-zh.md shows that the same commit can slow when other work contends for CPU. These articles motivate recording independent repeats, spread and CPU-contention controls in a real verification record. This chapter did not run those experiments and does not draw their measurements on this step.\n\nNext\n\nThe record now separates timing evidence from missing evidence. The next step asks which fields two trace windows must share before their local durations can be compared.\n\nSources: zero-to-sglang Part I Chapter 5: Introduction to Benchmark, §§2, 4–5; Part IV Chapter 2: Profiling and Trace Analysis, §2. The reported GSM8K values come from Awesome-ML-SYS-Tutorial@d1f309b4, rlhf/verl/multi-turn/tool_examples/profile.md:187-259. The measurement-control background comes from sglang/sglang-omni/batch.md:119-139,221-235 and sglang/sglang-omni/cpu-first-class-citizen-zh.md, its CI contention and production-boundary sections.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-1440-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 记下精确重跑需要的信息\n\n一句话。 benchmark 记录把问题、配置、负载、逐次结果和正确性检查放在一起，没记录的字段就留白。\n\n图上是什么\n第一张卡先说明要回答什么。本章的训练运行比较 reward 和每步时间，没有报告服务的 TTFT 或 Goodput；那是另一种测量目标。\n第二张卡把本章已经展示的事实填进记录。蓝色两行是报告的负载和概括结果，橙色一行是本章没记的配置与逐次证据。\n最后一张卡回答别人现在能否精确重跑。配置、确切输入和每次结果仍有问号，所以还不能。\n蓝色表示本章已报告的事实，橙色表示精确重跑需要、但本章没记的字段。空白不是 0，也不表示原作者在别处没有记录。\n公式\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\n这个元组表示「把这些字段放在一起」，不是算术加法。\n\n符号\t是什么\t从哪来\n\n𝑅\nR\t一份可复现的 benchmark 记录\t本步\n\n𝑄\nQ\t问题和测量目标\t模型能力、服务性能、事件或 trace\n\n𝑆\nS\t运行配置\trun commit（确切的代码版本）、完整命令、硬件、模型、精度、并发、warm-up 和 seed（固定随机选择）\n\n𝑊\nW\t负载\t请求集及其输入、输出长度分布\n\n𝑀\nM\t测量结果\t成功次数和每次指标，包括波动\n\n𝐶\nC\t正确性证据\treward、期望回答或其他输出检查\n代入图上的数\n\n报告的配置给出 \n256\n×\n16\n=\n4,096\n256×16=4,096 份响应，分给 8 个 worker 就是 \n4,096\n÷\n8\n=\n512\n4,096÷8=512 份。第 4 步已用同一组输入得到每个 worker 512 份。报告比较响应上限 1,000 和 600，并把它称为只改一个变量的对照；报告说 reward 收敛相同、每步更快。本章没有逐次时间，画不出结果的波动。\n\n完整记录还要检查这些字段：\n\n目标和层次。 模型能力、端到端服务、事件计时和 kernel trace 分开记。服务运行按第 1 章的定义记录 TTFT、TPOT、ITL、E2E 百分位，以及 Throughput 和 Goodput；事件日志或 trace 不能替代这些测量。\n配置和负载。 记下代码 commit、完整命令、硬件、模型、精度、并发或请求速率、warm-up 和 seed。两边使用同一个请求集，并固定输入、输出长度分布。\n逐次结果和正确性。 记下成功次数、每次测量和波动，不只报平均数。使用 profiler 做对照后，关闭 profiler 再测端到端结果。速度旁边还要保留 reward 或期望回答检查。\n\n橙色空白只表示本章没记这些字段，提醒读者还要补什么；空白不把未报告的值变成 0，也不表示实验失败。\n\n测量控制 · 背景，不在图上\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md 区分独立实验重复和同一轮里的多个请求，并比较逐轮波动。cpu-first-class-citizen-zh.md 说明同一个 commit 在其他任务争用 CPU 时也会变慢。这两篇文章提醒我们在真实验证记录里写明独立重复、离散程度和 CPU 争用控制。本章没有重跑这些实验，也没有把它们的测量值画到这一步。\n\n接下来\n\n这份记录分清了计时证据和缺失证据。下一步先看两段 trace 窗口要对齐哪些字段，才能比较其中的局部时长。\n\n出处：zero-to-sglang 第 1 部分第 5 章：Benchmark 入门 §§2、4–5；第 4 部分第 2 章：Profiling 与 Trace 分析 §2。GSM8K 报告数值来自 Awesome-ML-SYS-Tutorial@d1f309b4，rlhf/verl/multi-turn/tool_examples/profile.md:187-259。测量控制背景来自 sglang/sglang-omni/batch.md:119-139,221-235 和 sglang/sglang-omni/cpu-first-class-citizen-zh.md 的 CI 争用与生产边界小节。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-360-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Record what an exact rerun needs\n\nOne sentence. A benchmark record keeps the question, setup, workload, per-run results and correctness checks together, and leaves unrecorded fields blank.\n\nOn the stage\nThe first card names the question. This chapter’s training run compares reward and time per step; it does not report serving TTFT or Goodput. Those belong to a different benchmark target.\nThe second card turns facts already shown in this chapter into a record. Blue rows hold the reported load and the summarized result. The orange row marks setup and per-run evidence that this chapter has not recorded.\nThe last card answers whether another person can exactly rerun the comparison yet. The question marks remain because the record does not contain the full setup, exact inputs and every run’s result.\nBlue means a fact reported in this chapter. Orange means a field needed for an exact rerun but not recorded here. A blank is not zero and does not claim that the original authors never logged the field elsewhere.\nFormula and symbols\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\nHere the tuple means “keep these fields together,” not arithmetic addition.\n\nSymbol\tMeaning\tSource\n\n𝑅\nR\tOne reproducible benchmark record\tThis step\n\n𝑄\nQ\tQuestion and measurement target\tCapability, service performance, an event or a trace\n\n𝑆\nS\tRuntime setup\tRun commit (the exact code version), full command, hardware, model, precision, concurrency, warm-up and seed (fixed random choices)\n\n𝑊\nW\tWorkload\tRequest set and its input/output length distribution\n\n𝑀\nM\tMeasurements\tSuccess count and every run’s metrics, including variation\n\n𝐶\nC\tCorrectness evidence\tReward, expected answers or another output check\nThe numbers on the stage\n\nThe reported configuration gives \n256\n×\n16\n=\n4,096\n256×16=4,096 responses across 8 workers, or \n4,096\n÷\n8\n=\n512\n4,096÷8=512 responses per worker. Step 4 used the same inputs to derive 512. The report compares response caps 1,000 and 600 and describes this as its one-variable comparison. It reports the same reward convergence and faster steps, but this chapter has no per-run times to show their spread.\n\nA complete record also checks these fields:\n\nTarget and layer. Keep model capability, end-to-end serving, event timing and kernel traces separate. A serving run records TTFT, TPOT, ITL and E2E percentiles together with Throughput and Goodput, using the definitions from Chapter 1. An event log or trace does not replace those measurements.\nSetup and workload. Record the code commit, full command, hardware, model, precision, concurrency or request rate, warm-up and seed. Keep the exact request set and both length distributions fixed between the two sides.\nRuns and correctness. Record successful runs, every run’s measurements and their spread rather than only a mean. For a profiling comparison, repeat the end-to-end measurement with profiling disabled. Keep the reward or expected-answer check beside the speed result.\n\nThe orange blanks cover fields not recorded in this chapter. They identify what a reader still needs; they do not convert an unreported value into a zero or a failed experiment.\n\nMeasurement controls · background, not drawn\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md separates independent experiment repeats from requests within one run and compares run-to-run spread. cpu-first-class-citizen-zh.md shows that the same commit can slow when other work contends for CPU. These articles motivate recording independent repeats, spread and CPU-contention controls in a real verification record. This chapter did not run those experiments and does not draw their measurements on this step.\n\nNext\n\nThe record now separates timing evidence from missing evidence. The next step asks which fields two trace windows must share before their local durations can be compared.\n\nSources: zero-to-sglang Part I Chapter 5: Introduction to Benchmark, §§2, 4–5; Part IV Chapter 2: Profiling and Trace Analysis, §2. The reported GSM8K values come from Awesome-ML-SYS-Tutorial@d1f309b4, rlhf/verl/multi-turn/tool_examples/profile.md:187-259. The measurement-control background comes from sglang/sglang-omni/batch.md:119-139,221-235 and sglang/sglang-omni/cpu-first-class-citizen-zh.md, its CI contention and production-boundary sections.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-360-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 记下精确重跑需要的信息\n\n一句话。 benchmark 记录把问题、配置、负载、逐次结果和正确性检查放在一起，没记录的字段就留白。\n\n图上是什么\n第一张卡先说明要回答什么。本章的训练运行比较 reward 和每步时间，没有报告服务的 TTFT 或 Goodput；那是另一种测量目标。\n第二张卡把本章已经展示的事实填进记录。蓝色两行是报告的负载和概括结果，橙色一行是本章没记的配置与逐次证据。\n最后一张卡回答别人现在能否精确重跑。配置、确切输入和每次结果仍有问号，所以还不能。\n蓝色表示本章已报告的事实，橙色表示精确重跑需要、但本章没记的字段。空白不是 0，也不表示原作者在别处没有记录。\n公式\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\n这个元组表示「把这些字段放在一起」，不是算术加法。\n\n符号\t是什么\t从哪来\n\n𝑅\nR\t一份可复现的 benchmark 记录\t本步\n\n𝑄\nQ\t问题和测量目标\t模型能力、服务性能、事件或 trace\n\n𝑆\nS\t运行配置\trun commit（确切的代码版本）、完整命令、硬件、模型、精度、并发、warm-up 和 seed（固定随机选择）\n\n𝑊\nW\t负载\t请求集及其输入、输出长度分布\n\n𝑀\nM\t测量结果\t成功次数和每次指标，包括波动\n\n𝐶\nC\t正确性证据\treward、期望回答或其他输出检查\n代入图上的数\n\n报告的配置给出 \n256\n×\n16\n=\n4,096\n256×16=4,096 份响应，分给 8 个 worker 就是 \n4,096\n÷\n8\n=\n512\n4,096÷8=512 份。第 4 步已用同一组输入得到每个 worker 512 份。报告比较响应上限 1,000 和 600，并把它称为只改一个变量的对照；报告说 reward 收敛相同、每步更快。本章没有逐次时间，画不出结果的波动。\n\n完整记录还要检查这些字段：\n\n目标和层次。 模型能力、端到端服务、事件计时和 kernel trace 分开记。服务运行按第 1 章的定义记录 TTFT、TPOT、ITL、E2E 百分位，以及 Throughput 和 Goodput；事件日志或 trace 不能替代这些测量。\n配置和负载。 记下代码 commit、完整命令、硬件、模型、精度、并发或请求速率、warm-up 和 seed。两边使用同一个请求集，并固定输入、输出长度分布。\n逐次结果和正确性。 记下成功次数、每次测量和波动，不只报平均数。使用 profiler 做对照后，关闭 profiler 再测端到端结果。速度旁边还要保留 reward 或期望回答检查。\n\n橙色空白只表示本章没记这些字段，提醒读者还要补什么；空白不把未报告的值变成 0，也不表示实验失败。\n\n测量控制 · 背景，不在图上\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md 区分独立实验重复和同一轮里的多个请求，并比较逐轮波动。cpu-first-class-citizen-zh.md 说明同一个 commit 在其他任务争用 CPU 时也会变慢。这两篇文章提醒我们在真实验证记录里写明独立重复、离散程度和 CPU 争用控制。本章没有重跑这些实验，也没有把它们的测量值画到这一步。\n\n接下来\n\n这份记录分清了计时证据和缺失证据。下一步先看两段 trace 窗口要对齐哪些字段，才能比较其中的局部时长。\n\n出处：zero-to-sglang 第 1 部分第 5 章：Benchmark 入门 §§2、4–5；第 4 部分第 2 章：Profiling 与 Trace 分析 §2。GSM8K 报告数值来自 Awesome-ML-SYS-Tutorial@d1f309b4，rlhf/verl/multi-turn/tool_examples/profile.md:187-259。测量控制背景来自 sglang/sglang-omni/batch.md:119-139,221-235 和 sglang/sglang-omni/cpu-first-class-citizen-zh.md 的 CI 争用与生产边界小节。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-390-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Record what an exact rerun needs\n\nOne sentence. A benchmark record keeps the question, setup, workload, per-run results and correctness checks together, and leaves unrecorded fields blank.\n\nOn the stage\nThe first card names the question. This chapter’s training run compares reward and time per step; it does not report serving TTFT or Goodput. Those belong to a different benchmark target.\nThe second card turns facts already shown in this chapter into a record. Blue rows hold the reported load and the summarized result. The orange row marks setup and per-run evidence that this chapter has not recorded.\nThe last card answers whether another person can exactly rerun the comparison yet. The question marks remain because the record does not contain the full setup, exact inputs and every run’s result.\nBlue means a fact reported in this chapter. Orange means a field needed for an exact rerun but not recorded here. A blank is not zero and does not claim that the original authors never logged the field elsewhere.\nFormula and symbols\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\nHere the tuple means “keep these fields together,” not arithmetic addition.\n\nSymbol\tMeaning\tSource\n\n𝑅\nR\tOne reproducible benchmark record\tThis step\n\n𝑄\nQ\tQuestion and measurement target\tCapability, service performance, an event or a trace\n\n𝑆\nS\tRuntime setup\tRun commit (the exact code version), full command, hardware, model, precision, concurrency, warm-up and seed (fixed random choices)\n\n𝑊\nW\tWorkload\tRequest set and its input/output length distribution\n\n𝑀\nM\tMeasurements\tSuccess count and every run’s metrics, including variation\n\n𝐶\nC\tCorrectness evidence\tReward, expected answers or another output check\nThe numbers on the stage\n\nThe reported configuration gives \n256\n×\n16\n=\n4,096\n256×16=4,096 responses across 8 workers, or \n4,096\n÷\n8\n=\n512\n4,096÷8=512 responses per worker. Step 4 used the same inputs to derive 512. The report compares response caps 1,000 and 600 and describes this as its one-variable comparison. It reports the same reward convergence and faster steps, but this chapter has no per-run times to show their spread.\n\nA complete record also checks these fields:\n\nTarget and layer. Keep model capability, end-to-end serving, event timing and kernel traces separate. A serving run records TTFT, TPOT, ITL and E2E percentiles together with Throughput and Goodput, using the definitions from Chapter 1. An event log or trace does not replace those measurements.\nSetup and workload. Record the code commit, full command, hardware, model, precision, concurrency or request rate, warm-up and seed. Keep the exact request set and both length distributions fixed between the two sides.\nRuns and correctness. Record successful runs, every run’s measurements and their spread rather than only a mean. For a profiling comparison, repeat the end-to-end measurement with profiling disabled. Keep the reward or expected-answer check beside the speed result.\n\nThe orange blanks cover fields not recorded in this chapter. They identify what a reader still needs; they do not convert an unreported value into a zero or a failed experiment.\n\nMeasurement controls · background, not drawn\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md separates independent experiment repeats from requests within one run and compares run-to-run spread. cpu-first-class-citizen-zh.md shows that the same commit can slow when other work contends for CPU. These articles motivate recording independent repeats, spread and CPU-contention controls in a real verification record. This chapter did not run those experiments and does not draw their measurements on this step.\n\nNext\n\nThe record now separates timing evidence from missing evidence. The next step asks which fields two trace windows must share before their local durations can be compared.\n\nSources: zero-to-sglang Part I Chapter 5: Introduction to Benchmark, §§2, 4–5; Part IV Chapter 2: Profiling and Trace Analysis, §2. The reported GSM8K values come from Awesome-ML-SYS-Tutorial@d1f309b4, rlhf/verl/multi-turn/tool_examples/profile.md:187-259. The measurement-control background comes from sglang/sglang-omni/batch.md:119-139,221-235 and sglang/sglang-omni/cpu-first-class-citizen-zh.md, its CI contention and production-boundary sections.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-390-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 记下精确重跑需要的信息\n\n一句话。 benchmark 记录把问题、配置、负载、逐次结果和正确性检查放在一起，没记录的字段就留白。\n\n图上是什么\n第一张卡先说明要回答什么。本章的训练运行比较 reward 和每步时间，没有报告服务的 TTFT 或 Goodput；那是另一种测量目标。\n第二张卡把本章已经展示的事实填进记录。蓝色两行是报告的负载和概括结果，橙色一行是本章没记的配置与逐次证据。\n最后一张卡回答别人现在能否精确重跑。配置、确切输入和每次结果仍有问号，所以还不能。\n蓝色表示本章已报告的事实，橙色表示精确重跑需要、但本章没记的字段。空白不是 0，也不表示原作者在别处没有记录。\n公式\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\n这个元组表示「把这些字段放在一起」，不是算术加法。\n\n符号\t是什么\t从哪来\n\n𝑅\nR\t一份可复现的 benchmark 记录\t本步\n\n𝑄\nQ\t问题和测量目标\t模型能力、服务性能、事件或 trace\n\n𝑆\nS\t运行配置\trun commit（确切的代码版本）、完整命令、硬件、模型、精度、并发、warm-up 和 seed（固定随机选择）\n\n𝑊\nW\t负载\t请求集及其输入、输出长度分布\n\n𝑀\nM\t测量结果\t成功次数和每次指标，包括波动\n\n𝐶\nC\t正确性证据\treward、期望回答或其他输出检查\n代入图上的数\n\n报告的配置给出 \n256\n×\n16\n=\n4,096\n256×16=4,096 份响应，分给 8 个 worker 就是 \n4,096\n÷\n8\n=\n512\n4,096÷8=512 份。第 4 步已用同一组输入得到每个 worker 512 份。报告比较响应上限 1,000 和 600，并把它称为只改一个变量的对照；报告说 reward 收敛相同、每步更快。本章没有逐次时间，画不出结果的波动。\n\n完整记录还要检查这些字段：\n\n目标和层次。 模型能力、端到端服务、事件计时和 kernel trace 分开记。服务运行按第 1 章的定义记录 TTFT、TPOT、ITL、E2E 百分位，以及 Throughput 和 Goodput；事件日志或 trace 不能替代这些测量。\n配置和负载。 记下代码 commit、完整命令、硬件、模型、精度、并发或请求速率、warm-up 和 seed。两边使用同一个请求集，并固定输入、输出长度分布。\n逐次结果和正确性。 记下成功次数、每次测量和波动，不只报平均数。使用 profiler 做对照后，关闭 profiler 再测端到端结果。速度旁边还要保留 reward 或期望回答检查。\n\n橙色空白只表示本章没记这些字段，提醒读者还要补什么；空白不把未报告的值变成 0，也不表示实验失败。\n\n测量控制 · 背景，不在图上\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md 区分独立实验重复和同一轮里的多个请求，并比较逐轮波动。cpu-first-class-citizen-zh.md 说明同一个 commit 在其他任务争用 CPU 时也会变慢。这两篇文章提醒我们在真实验证记录里写明独立重复、离散程度和 CPU 争用控制。本章没有重跑这些实验，也没有把它们的测量值画到这一步。\n\n接下来\n\n这份记录分清了计时证据和缺失证据。下一步先看两段 trace 窗口要对齐哪些字段，才能比较其中的局部时长。\n\n出处：zero-to-sglang 第 1 部分第 5 章：Benchmark 入门 §§2、4–5；第 4 部分第 2 章：Profiling 与 Trace 分析 §2。GSM8K 报告数值来自 Awesome-ML-SYS-Tutorial@d1f309b4，rlhf/verl/multi-turn/tool_examples/profile.md:187-259。测量控制背景来自 sglang/sglang-omni/batch.md:119-139,221-235 和 sglang/sglang-omni/cpu-first-class-citizen-zh.md 的 CI 争用与生产边界小节。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-430-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 7 · Record what an exact rerun needs\n\nOne sentence. A benchmark record keeps the question, setup, workload, per-run results and correctness checks together, and leaves unrecorded fields blank.\n\nOn the stage\nThe first card names the question. This chapter’s training run compares reward and time per step; it does not report serving TTFT or Goodput. Those belong to a different benchmark target.\nThe second card turns facts already shown in this chapter into a record. Blue rows hold the reported load and the summarized result. The orange row marks setup and per-run evidence that this chapter has not recorded.\nThe last card answers whether another person can exactly rerun the comparison yet. The question marks remain because the record does not contain the full setup, exact inputs and every run’s result.\nBlue means a fact reported in this chapter. Orange means a field needed for an exact rerun but not recorded here. A blank is not zero and does not claim that the original authors never logged the field elsewhere.\nFormula and symbols\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\nHere the tuple means “keep these fields together,” not arithmetic addition.\n\nSymbol\tMeaning\tSource\n\n𝑅\nR\tOne reproducible benchmark record\tThis step\n\n𝑄\nQ\tQuestion and measurement target\tCapability, service performance, an event or a trace\n\n𝑆\nS\tRuntime setup\tRun commit (the exact code version), full command, hardware, model, precision, concurrency, warm-up and seed (fixed random choices)\n\n𝑊\nW\tWorkload\tRequest set and its input/output length distribution\n\n𝑀\nM\tMeasurements\tSuccess count and every run’s metrics, including variation\n\n𝐶\nC\tCorrectness evidence\tReward, expected answers or another output check\nThe numbers on the stage\n\nThe reported configuration gives \n256\n×\n16\n=\n4,096\n256×16=4,096 responses across 8 workers, or \n4,096\n÷\n8\n=\n512\n4,096÷8=512 responses per worker. Step 4 used the same inputs to derive 512. The report compares response caps 1,000 and 600 and describes this as its one-variable comparison. It reports the same reward convergence and faster steps, but this chapter has no per-run times to show their spread.\n\nA complete record also checks these fields:\n\nTarget and layer. Keep model capability, end-to-end serving, event timing and kernel traces separate. A serving run records TTFT, TPOT, ITL and E2E percentiles together with Throughput and Goodput, using the definitions from Chapter 1. An event log or trace does not replace those measurements.\nSetup and workload. Record the code commit, full command, hardware, model, precision, concurrency or request rate, warm-up and seed. Keep the exact request set and both length distributions fixed between the two sides.\nRuns and correctness. Record successful runs, every run’s measurements and their spread rather than only a mean. For a profiling comparison, repeat the end-to-end measurement with profiling disabled. Keep the reward or expected-answer check beside the speed result.\n\nThe orange blanks cover fields not recorded in this chapter. They identify what a reader still needs; they do not convert an unreported value into a zero or a failed experiment.\n\nMeasurement controls · background, not drawn\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md separates independent experiment repeats from requests within one run and compares run-to-run spread. cpu-first-class-citizen-zh.md shows that the same commit can slow when other work contends for CPU. These articles motivate recording independent repeats, spread and CPU-contention controls in a real verification record. This chapter did not run those experiments and does not draw their measurements on this step.\n\nNext\n\nThe record now separates timing evidence from missing evidence. The next step asks which fields two trace windows must share before their local durations can be compared.\n\nSources: zero-to-sglang Part I Chapter 5: Introduction to Benchmark, §§2, 4–5; Part IV Chapter 2: Profiling and Trace Analysis, §2. The reported GSM8K values come from Awesome-ML-SYS-Tutorial@d1f309b4, rlhf/verl/multi-turn/tool_examples/profile.md:187-259. The measurement-control background comes from sglang/sglang-omni/batch.md:119-139,221-235 and sglang/sglang-omni/cpu-first-class-citizen-zh.md, its CI contention and production-boundary sections.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-430-s7",
+      "counter": "07 / 08",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 7 步 · 记下精确重跑需要的信息\n\n一句话。 benchmark 记录把问题、配置、负载、逐次结果和正确性检查放在一起，没记录的字段就留白。\n\n图上是什么\n第一张卡先说明要回答什么。本章的训练运行比较 reward 和每步时间，没有报告服务的 TTFT 或 Goodput；那是另一种测量目标。\n第二张卡把本章已经展示的事实填进记录。蓝色两行是报告的负载和概括结果，橙色一行是本章没记的配置与逐次证据。\n最后一张卡回答别人现在能否精确重跑。配置、确切输入和每次结果仍有问号，所以还不能。\n蓝色表示本章已报告的事实，橙色表示精确重跑需要、但本章没记的字段。空白不是 0，也不表示原作者在别处没有记录。\n公式\n\n𝑅\n=\n(\n𝑄\n,\n𝑆\n,\n𝑊\n,\n𝑀\n,\n𝐶\n)\nR=(Q,S,W,M,C)\n\n这个元组表示「把这些字段放在一起」，不是算术加法。\n\n符号\t是什么\t从哪来\n\n𝑅\nR\t一份可复现的 benchmark 记录\t本步\n\n𝑄\nQ\t问题和测量目标\t模型能力、服务性能、事件或 trace\n\n𝑆\nS\t运行配置\trun commit（确切的代码版本）、完整命令、硬件、模型、精度、并发、warm-up 和 seed（固定随机选择）\n\n𝑊\nW\t负载\t请求集及其输入、输出长度分布\n\n𝑀\nM\t测量结果\t成功次数和每次指标，包括波动\n\n𝐶\nC\t正确性证据\treward、期望回答或其他输出检查\n代入图上的数\n\n报告的配置给出 \n256\n×\n16\n=\n4,096\n256×16=4,096 份响应，分给 8 个 worker 就是 \n4,096\n÷\n8\n=\n512\n4,096÷8=512 份。第 4 步已用同一组输入得到每个 worker 512 份。报告比较响应上限 1,000 和 600，并把它称为只改一个变量的对照；报告说 reward 收敛相同、每步更快。本章没有逐次时间，画不出结果的波动。\n\n完整记录还要检查这些字段：\n\n目标和层次。 模型能力、端到端服务、事件计时和 kernel trace 分开记。服务运行按第 1 章的定义记录 TTFT、TPOT、ITL、E2E 百分位，以及 Throughput 和 Goodput；事件日志或 trace 不能替代这些测量。\n配置和负载。 记下代码 commit、完整命令、硬件、模型、精度、并发或请求速率、warm-up 和 seed。两边使用同一个请求集，并固定输入、输出长度分布。\n逐次结果和正确性。 记下成功次数、每次测量和波动，不只报平均数。使用 profiler 做对照后，关闭 profiler 再测端到端结果。速度旁边还要保留 reward 或期望回答检查。\n\n橙色空白只表示本章没记这些字段，提醒读者还要补什么；空白不把未报告的值变成 0，也不表示实验失败。\n\n测量控制 · 背景，不在图上\n\nAwesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md 区分独立实验重复和同一轮里的多个请求，并比较逐轮波动。cpu-first-class-citizen-zh.md 说明同一个 commit 在其他任务争用 CPU 时也会变慢。这两篇文章提醒我们在真实验证记录里写明独立重复、离散程度和 CPU 争用控制。本章没有重跑这些实验，也没有把它们的测量值画到这一步。\n\n接下来\n\n这份记录分清了计时证据和缺失证据。下一步先看两段 trace 窗口要对齐哪些字段，才能比较其中的局部时长。\n\n出处：zero-to-sglang 第 1 部分第 5 章：Benchmark 入门 §§2、4–5；第 4 部分第 2 章：Profiling 与 Trace 分析 §2。GSM8K 报告数值来自 Awesome-ML-SYS-Tutorial@d1f309b4，rlhf/verl/multi-turn/tool_examples/profile.md:187-259。测量控制背景来自 sglang/sglang-omni/batch.md:119-139,221-235 和 sglang/sglang-omni/cpu-first-class-citizen-zh.md 的 CI 争用与生产边界小节。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    }
+  ],
+  "failures": []
+}
