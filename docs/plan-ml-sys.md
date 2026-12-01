@@ -15,6 +15,7 @@
 - `practice`（第 13–16 章）：把链路扩展到多轮智能体，再用 profiling、显存快照和公开工程记录完成一次可复核的修改。
 - `rollout`（第 17 章）：训练不必等全部请求完成；比较未完成请求的三种处理及其 policy 来源。
 - `rollout-tradeoffs`（第 18 章）：比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本与留下的等待。
+- `long-rollout`（第 19 章）：把长序列的 GAE 计算分块并行，只保留块间状态传递。
 
 ## 章节表
 
@@ -38,6 +39,7 @@
 | 16 | `practice` | `engineering-practice` | 从源码阅读到公开贡献 | 用一个公开工程案例串起复现、源码定位、最小修改、测试、评审和记录。 | 怎样把一个系统问题变成别人能检查的贡献，并建立自己的知识地图？ | 第 1、6、14、15 章 | `Awesome/rlhf/OpenRLHF/develop-log.md`；`Awesome/sglang/latency-accelerate-for-weight-updates/readme.md`；`Awesome/engineer/uv/readme.md`；`Awesome/README.md` | 回到全书地图，用数据、权重、等待和显存四条线复查同一个系统。 |
 | 17 | `rollout` | `partial-rollout` | Partial rollout 与未完成请求 | 512 个请求先完成 128 个后，跟着 r385 看清三种处理。 | 提前训练后，未完成请求怎样继续、续算或重启，各自保留哪些计算和 policy 版本？ | 第 6、12、14 章 | `Awesome/rlhf/partial-rollout/readme.md:72-103` | 本章闭环：比较保留 token、重复写入和 policy 来源，不留下一章问题。 |
 | 18 | `rollout-tradeoffs` | `rollout-tradeoffs` | Rollout 的资源取舍 | 比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本。 | 三种后续选择各自改变哪笔成本，又留下哪笔等待？ | 第 17 章；第 1 本 Ch. 8 Steps 1–3 | `Awesome/rlhf/partial-rollout/readme.md:76,105-111,119` | 本章闭环：按 decode、训练显存和图容量分别选择工具，不留下一章问题。 |
+| 19 | `long-rollout` | `chunk-scan-gae` | 分块并行计算 GAE | 把长序列的优势计算分块并行，再在块间传递一个状态。 | 不构造二次方权重矩阵，怎样并行算出与串行递推相同的 GAE？ | 第 6、8、14 章 | `Awesome/rlhf/slime/batch-GAE/ppo-gae-chunk.md`；`THUDM/slime@aa8d9740` 的 `slime/utils/ppo_utils.py` 与 `tests/test_chunked_gae.py` | 本章闭环：比较串行、完整矩阵与 Chunk-Scan 的依赖和成本，不留下一章问题。 |
 
 ## 来源限制
 
@@ -48,4 +50,4 @@
 
 ## 制作顺序
 
-按 01 → 18 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 19 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。

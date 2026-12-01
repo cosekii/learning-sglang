@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 19-chunk-scan-gae
+---
+import ChunkScanGae from '../../../components/ml-sys/ChunkScanGae.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-19-chunk-scan-gae');
+
+<ChunkScanGae client:load {...mlSysNeighbors('19-chunk-scan-gae')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses the reported GAE-only timing table in `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. For 256 sequences of 131,072 token positions, the table prints 5.935994 seconds for the serial scan and 0.018390 seconds with chunk size 256. Their quotient is 322.8, which the stage derives directly. The table also prints `x317`; the chapter keeps the reproducible quotient instead of that label. The report does not state hardware or repetition count, and these timings do not measure a complete training round. This chapter has no direct zero-to-sglang counterpart.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254` 中的 GAE 耗时表。256 条序列各有 131,072 个 token 位置时，表中串行扫描为 5.935994 秒，chunk size 256 为 0.018390 秒。两数相除为 322.8，舞台直接展示这个除法。表内还印有 `x317`；本章保留可复算的商，不沿用这个标记。原文未说明硬件或重复次数，这些数字也不测量完整训练轮次。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>
