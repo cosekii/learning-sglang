@@ -128,7 +128,7 @@ The next step follows active cancellation: what extra message the coordinator se
 
 - **Abort** stops a request before normal completion. An **abort marker** is a stage's record that this request id was cancelled; it corresponds to the source's `aborted` set.
 - Panel 1 continues the earlier steps: the coordinator holds A's work record `requests[A]`, and A's replica state is in copy 0. Neither copy has an abort marker for A yet.
-- Panel 2 is a later snapshot after both copies handle the broadcast, not only bound copy 0. The work record clears, and both copies remember A as aborted. The panel also defines `comm.cleanup(A)` as cleaning A's data. It says a buffer shown to the receiver stays until the receiver's last reply. This is not a stage acknowledgement or a coordinator wait for one.
+- Panel 2 is a later snapshot after both copies handle the broadcast, not only bound copy 0. The work record clears, and both copies remember A as aborted. The panel also defines `comm.cleanup(A)` as cleaning A's data. This is not a stage acknowledgement or a coordinator wait for one.
 - In panel 3, a stage finds A's abort marker and rejects the resubmitted name. D is a fresh request id and passes this name check; the figure does not claim that D has started running. Broadcasting the same ban to both copies prevents late work from old A being attached to a new A.
 - A blue border means the record remains; a grey dashed border and — mean it is absent. The picture omits transient abort tasks, stream queues and physical GPU page operations.
 
@@ -156,7 +156,7 @@ The coordinator then marks the request `ABORTED`, rejects its completion future 
 
 Each receiving stage adds A to `aborted`, calls `comm.cleanup(A)`, clears request state and replica bindings, then calls its scheduler's abort logic. A later submission named A reaches `on_submit`, which returns “use a fresh request ID.” This is the rejection in panel 3.
 
-The communication cleanup records A in `aborted_kv_requests`. It marks an inbound copy that already started with an abort error and aborts an inbound transfer whose copy has not started. For a pending outbound transfer, it sets `cleanup_requested`. `DataReady` may already have exposed the sender's buffers, so their lease stays pinned until the receiver returns a terminal ACK. `watch_pending` then finishes the operations, removes the pending record and releases the lease. A failed terminal ACK also ends that wait. Abort does not immediately free every in-flight buffer.
+**Communication cleanup details · not drawn.** The communication cleanup records A in `aborted_kv_requests`. It marks an inbound copy that already started with an abort error and aborts an inbound transfer whose copy has not started. For a pending outbound transfer, it sets `cleanup_requested`. `DataReady` may already have exposed the sender's buffers, so their lease stays pinned until the receiver returns a terminal ACK. `watch_pending` then finishes the operations, removes the pending record and releases the lease. A failed terminal ACK also ends that wait. Abort does not immediately free every in-flight buffer.
 
 ### Scope and sources
 

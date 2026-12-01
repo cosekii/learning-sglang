@@ -34,7 +34,7 @@ const STATE = `(() => {
   }
   const out = boxes.filter((b) => b.x0 < srect.x - 1 || b.x1 > srect.x + srect.width + 1);
   const cleanupPanel = svg.querySelector('[data-abort-panel="1"]')?.getBoundingClientRect();
-  const cleanupOut = cleanupPanel ? ['comm-cleanup', 'kv-release-boundary', 'kv-release-reply'].flatMap((name) => {
+  const cleanupOut = cleanupPanel ? ['comm-cleanup'].flatMap((name) => {
     const el = svg.querySelector('[data-abort="' + name + '"]');
     if (!el) return [];
     const r = el.getBoundingClientRect();
@@ -52,6 +52,7 @@ const STATE = `(() => {
     phase: root.getAttribute('data-animation-phase'),
     final: root.getAttribute('data-animation-final-phase'),
     counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    caption: document.querySelector('.caption')?.textContent.replace(/\\s+/g, ' ').trim() || '',
     visibleTexts: visible.length,
     stageText: visible.map((t) => t.textContent).join('|'),
     minFont: Math.round(minFont * 1000) / 1000,
@@ -125,21 +126,27 @@ let fail = 0;
 for (const r of results) {
   const f = r.final;
   const required = r.step === 3 ? (r.combo === 'en-desktop'
-    ? ["comm.cleanup(A) = clean A's data", 'buffer shown to receiver stays', "until receiver's last reply"]
-    : ['comm.cleanup(A) = 清理 A 的数据', '给接收方看的缓冲区先保留', '等接收方最后回复再释放'])
+    ? ["comm.cleanup(A) = clean A's data"]
+    : ['comm.cleanup(A) = 清理 A 的数据'])
     : r.step === 4 ? ['merged = {audio: A0, text: A1}', 'partial_results[A]=—']
     : r.step === 5 ? ['confirmed closes = 3 / 3', 'sessions[S] = opening 8', '7 ≠ 8 → stale · rejected'] : [];
   const mechanism = required.every((text) => f.stageText.includes(text)) && f.stageText !== r.early.stageText;
-  const deepRequired = r.step === 3 ? ['comm.cleanup', 'cleanup_requested', r.combo === 'en-desktop' ? 'terminal ACK' : '终态 ACK', 'engine.py:839-881', 'engine.py:1210-1264'] : [];
+  const captionRequired = r.step === 3 ? [r.combo === 'en-desktop'
+    ? "Both copies clean A's data and remember the cancellation, so use a fresh id."
+    : '两份都清理 A 的数据并记住取消，所以要换新 id。'] : [];
+  const captionPass = captionRequired.every((text) => f.caption.includes(text));
+  const forbidden = r.step === 3 ? ['buffer shown to receiver', "until receiver's last reply", '给接收方看的缓冲区', '等接收方最后回复再释放'] : [];
+  const forbiddenPass = forbidden.every((text) => !f.stageText.includes(text));
+  const deepRequired = r.step === 3 ? ['comm.cleanup', 'cleanup_requested', r.combo === 'en-desktop' ? 'terminal ACK' : '终态 ACK', r.combo === 'en-desktop' ? 'Communication cleanup details · not drawn' : '通信清理细节，本步未画', 'engine.py:839-881', 'engine.py:1210-1264'] : [];
   const deepPass = r.deep.expanded === 'true' && r.deep.overflow === 0 && r.deep.katexErrors === 0
     && !r.deep.rawMath && r.deep.focusInside && deepRequired.every((text) => r.deep.text.includes(text));
   const counter = `${String(r.step).padStart(2, '0')} / ${String(TOTAL).padStart(2, '0')}`;
   const pass = f.counter === counter && f.step === String(r.step - 1) && f.final === String(FINALS[r.step])
     && r.early.step === String(r.step - 1) && r.early.phase === '0'
     && r.ok0 && r.okFinal && f.phase === String(FINALS[r.step]) && f.visibleTexts >= r.early.visibleTexts && mechanism
-    && f.outOfSvg.length === 0 && f.cleanupOut.length === 0 && f.overlaps.length === 0 && f.pageOverflow === 0 && f.minFont >= 10 && deepPass;
+    && f.outOfSvg.length === 0 && f.cleanupOut.length === 0 && f.overlaps.length === 0 && f.pageOverflow === 0 && f.minFont >= 10 && deepPass && captionPass && forbiddenPass;
   if (!pass) fail++;
-  console.log(`${pass ? 'PASS' : 'FAIL'} s${r.step} ${r.combo} ${r.entry} · counter=${f.counter} texts ${r.early.visibleTexts}->${f.visibleTexts} mechanism=${mechanism} minFont=${f.minFont} out=${f.outOfSvg.length} card=${f.cleanupOut.length} ovl=${f.overlaps.length} pg=${f.pageOverflow} deep=${deepPass}`);
+  console.log(`${pass ? 'PASS' : 'FAIL'} s${r.step} ${r.combo} ${r.entry} · counter=${f.counter} texts ${r.early.visibleTexts}->${f.visibleTexts} mechanism=${mechanism} minFont=${f.minFont} out=${f.outOfSvg.length} card=${f.cleanupOut.length} ovl=${f.overlaps.length} pg=${f.pageOverflow} deep=${deepPass} caption=${captionPass} terms=${forbiddenPass}`);
   if (!pass) console.log('   ', JSON.stringify({ out: f.outOfSvg, overlaps: f.overlaps, required, deepRequired, deep: { overflow: r.deep.overflow, expanded: r.deep.expanded, focusInside: r.deep.focusInside } }));
 }
 process.exit(fail ? 1 : 0);

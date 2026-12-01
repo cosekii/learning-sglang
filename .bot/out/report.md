@@ -1,3 +1,13 @@
+## 2026-12-01 03:09 PST · lane k1 · Omni 03 Step 3 caption 与新词回修
+
+- **范围**：`66520c82` 之后 fast-forward 到 `429f98f6`，工作树干净。按本轮核实只修 Step 3 的 caption 和读者尚未见过的 buffer／receiver／ACK，不改 Omni-68／77、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：双语 caption 改为一句「两份都清理 A 的数据并记住取消，所以要换新 id」，英文 14 词。舞台只保留 `comm.cleanup(A) = clean A's data`／「清理 A 的数据」，撤下 buffer、receiver、reply 三行；出站缓冲区和终态 ACK 的完整边界仍留在双语 deep，并显式标为 `Communication cleanup details · not drawn`／「通信清理细节，本步未画」。pinned 源码事实未改。
+- **矩阵与硬门**：`.bot/out/omni73-readability-matrix/report.json` 为 **20 入口、40 舞台状态＋20 deep 状态，20/20 PASS**，覆盖 Steps 3／5、英中桌面、中文 360／390／430 px 和 direct／previous。逐入口检查 caption、旧新词缺席、清理文字出卡片、deep 的 `not drawn` 标记、重叠与横溢；最低 **10.76 CSS px**。`npm run build` **77 页**通过；transcript 连续两次均为 **5 步、0 flags、1,329 词**，SHA-256 `7fa699c49b04b62ca6e54a5caae4b67c8c494287d2c33e77c4adcffebd7ac1fd`；readability **5 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 03`、正确 BASE 的 `zh-check`、英中 mobile 与中文 Step 3 字号门全过；`git diff --check` 通过。
+- **独立复核与分数边界**：explore 对上述两项回修复审 **scoped GO**。Step 3 作者复评维持 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**；这不是协调 verdict，Omni-73 整项不关闭。代表图 `.bot/out/omni73-readability-matrix/s3-en-desktop-direct-p2.png` 已生成，当前模型不能读取 PNG，未声称视觉通过。
+- **下一步**：继续按 plan 来源矩阵找 Omni-73 的其它核心缺口。自起 **4528** dev server 留给下一单元，收尾关闭。
+
+---
+
 ## 2026-12-01 02:45 PST · lane k2 · ML-70 Chapter 15 Step 2 分清进程与整卡视野
 
 - **范围**：接已推 `52f918f9`，只修 ML 15 Step 2 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；ML-73 已提交，ML-74 尚未改，其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
