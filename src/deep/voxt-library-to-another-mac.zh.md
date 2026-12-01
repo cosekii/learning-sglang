@@ -13,7 +13,7 @@
 
 ### 代码里
 
-存储设置页有「换到另一台 Mac」一节，就是这两行、这两句话（`Voxt/settings_storage.go:59-69`）；这个功能在 2.1.4 到来，编号 #4651（`Voxt/CHANGELOG.md:109`，英文 `:50`）。资料库是数据文件夹里的 SQLite 数据库 `voxtnew.db`——默认在 `~/Library/Application Support/VoxtNew/`（`Voxt/internal/store/sqlitestore/sqlitestore.go:46`，`Voxt/docs/settings.md:15`）。数据库把设置、历史、会议和词典存成表，把片段和会话存成文档——所以第 19 章的卡片和会话也在这一个文件里：卡片从历史重建（`Voxt/session_restore.go:3-6`），会话是数据库的 sessions 文档（`Voxt/session_keep.go:3-8`）。舞台上的数字：无——这一步只命名各个部分。
+存储设置页有「换到另一台 Mac」一节，就是这两行、这两句话（`Voxt/settings_storage.go:59-69`）；这个功能在 2.1.4 到来，编号 #4651（`Voxt/CHANGELOG.md:109`，英文 `:50`）。资料库是数据文件夹里的 SQLite 数据库 `voxtnew.db`——默认在 `~/Library/Application Support/VoxtNew/`（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>sqlitestore.<wbr>go:<wbr>46</code>，`Voxt/docs/settings.md:15`）。数据库把设置、历史、会议和词典存成表，把片段和会话存成文档——所以第 19 章的卡片和会话也在这一个文件里：卡片从历史重建（`Voxt/session_restore.go:3-6`），会话是数据库的 sessions 文档（`Voxt/session_keep.go:3-8`）。舞台上的数字：无——这一步只命名各个部分。
 
 ### 接下来
 
@@ -33,7 +33,7 @@
 
 ### 代码里
 
-`exportLibrary` 用日期拼出建议文件名——`Voxt-` + `2006-01-02` + `.voxtlibrary`——并以 5 分钟超时运行导出（`Voxt/settings_storage_library.go:28-32`）；成功提示文件的基本名，失败提示「无法导出」（`settings_storage_library.go:35-41`）。`ExportLibrary` 先用 macOS 的 `/usr/bin/sqlite3` 执行 `.backup` 得到临时快照——app 继续写入时也是一致的一份，这正是用它而不用 `VACUUM INTO` 的原因（`Voxt/internal/datadir/library.go:33-35`，`38-46`）。然后 `RewritePaths` 把数据文件夹的路径在每个文本列里替换成替身 `/voxt-exported-library`，普通文本和 JSON 字符串里的都换（`library.go:28-30`，`49`；`Voxt/internal/store/sqlitestore/maintenance.go:78-104`）。`CheckFile` 打开快照，跑 SQLite 的完整性检查并确认第一个迁移的表（`library.go:52`；`maintenance.go:41-74`）。最后 `copyVerified` 把快照复制到所选位置，并按原文件的 SHA-256 核对副本（`library.go:55`；`Voxt/internal/datadir/datadir.go:182-186`）。舞台上的数字：5 分钟预算，来自 `numbers.ts`（`VOXT_LIBRARY_EXPORT_TIMEOUT_MIN`）；文件名里的日期是本章的例子。
+`exportLibrary` 用日期拼出建议文件名——`Voxt-` + `2006-01-02` + `.voxtlibrary`——并以 5 分钟超时运行导出（`Voxt/settings_storage_library.go:28-32`）；成功提示文件的基本名，失败提示「无法导出」（`settings_storage_library.go:35-41`）。`ExportLibrary` 先用 macOS 的 `/usr/bin/sqlite3` 执行 `.backup` 得到临时快照——app 继续写入时也是一致的一份，这正是用它而不用 `VACUUM INTO` 的原因（`Voxt/internal/datadir/library.go:33-35`，`38-46`）。然后 `RewritePaths` 把数据文件夹的路径在每个文本列里替换成替身 `/voxt-exported-library`，普通文本和 JSON 字符串里的都换（`library.go:28-30`，`49`；<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>maintenance.<wbr>go:<wbr>78-104</code>）。`CheckFile` 打开快照，跑 SQLite 的完整性检查并确认第一个迁移的表（`library.go:52`；`maintenance.go:41-74`）。最后 `copyVerified` 把快照复制到所选位置，并按原文件的 SHA-256 核对副本（`library.go:55`；`Voxt/internal/datadir/datadir.go:182-186`）。舞台上的数字：5 分钟预算，来自 `numbers.ts`（`VOXT_LIBRARY_EXPORT_TIMEOUT_MIN`）；文件名里的日期是本章的例子。
 
 ### 接下来
 
@@ -72,7 +72,7 @@
 
 ### 代码里
 
-导入… 先弹出确认：「导入资料库？Voxt 会重启，用文件里的设置、历史、会议、词典和片段替换这台 Mac 的。原来的资料库留在数据文件夹里，文件名是 %s。」——填入的名字是 `voxtnew.db.before-import`（`Voxt/settings_storage.go:129-141`，`Voxt/settings_storage_view_state.go:88`），只有「选择文件…」才打开选文件面板，只接受 `.voxtlibrary`（`Voxt/settings_storage_library.go:16-24`）。`StageImport` 把选中的文件复制进数据文件夹，名为 `import.voxtlibrary`，用和导出一样的 SHA-256 核对复制（`Voxt/internal/datadir/library.go:62-65`）。检查是 `CheckFile`——SQLite 的 `PRAGMA integrity_check` 加上第一个迁移的表 `documents`、`history`、`dictionary_terms`——以及结构版本在 1 到这个版本的迁移数之间，这个版本是 13（`Voxt/internal/store/sqlitestore/maintenance.go:41-74`，`sqlitestore.go:113`，迁移 `001`–`013`；版本错误在 `library.go:68-69`）。只有全部通过的文件才会得到标记 `import.json`（`library.go:22-24`，`72`）；任何失败都删掉放好的副本（`library.go:74-76`）并提示「无法导入」（`settings_storage_library.go:53`）。然后 Voxt 重启——交换本身发生在下一次启动（`settings_storage_library.go:56`）。舞台上的数字：版本范围 1–13，来自 `numbers.ts`（`VOXT_LIBRARY_SCHEMA_MAX`）。
+导入… 先弹出确认：「导入资料库？Voxt 会重启，用文件里的设置、历史、会议、词典和片段替换这台 Mac 的。原来的资料库留在数据文件夹里，文件名是 %s。」——填入的名字是 `voxtnew.db.before-import`（`Voxt/settings_storage.go:129-141`，`Voxt/settings_storage_view_state.go:88`），只有「选择文件…」才打开选文件面板，只接受 `.voxtlibrary`（`Voxt/settings_storage_library.go:16-24`）。`StageImport` 把选中的文件复制进数据文件夹，名为 `import.voxtlibrary`，用和导出一样的 SHA-256 核对复制（`Voxt/internal/datadir/library.go:62-65`）。检查是 `CheckFile`——SQLite 的 `PRAGMA integrity_check` 加上第一个迁移的表 `documents`、`history`、`dictionary_terms`——以及结构版本在 1 到这个版本的迁移数之间，这个版本是 13（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>maintenance.<wbr>go:<wbr>41-74</code>，`sqlitestore.go:113`，迁移 `001`–`013`；版本错误在 `library.go:68-69`）。只有全部通过的文件才会得到标记 `import.json`（`library.go:22-24`，`72`）；任何失败都删掉放好的副本（`library.go:74-76`）并提示「无法导入」（`settings_storage_library.go:53`）。然后 Voxt 重启——交换本身发生在下一次启动（`settings_storage_library.go:56`）。舞台上的数字：版本范围 1–13，来自 `numbers.ts`（`VOXT_LIBRARY_SCHEMA_MAX`）。
 
 ### 接下来
 
