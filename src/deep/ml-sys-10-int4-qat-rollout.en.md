@@ -307,7 +307,7 @@ $$q=12-8=4,\qquad w=4\times0.10=0.40$$
 
 ### Deep-only detail: FP32 accumulation (not drawn)
 
-The pinned kernel instruction is `mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32`: both inputs are BF16, while this MMA's accumulator is FP32. It does not perform matrix arithmetic directly on INT4 values or prove zero-cost dequantization. `marlin_template.h:178-187,1290-1311` shows multiplication by the group scale.
+The pinned kernel instruction is <code>mma.sync.aligned.<wbr>m16n8k16.<wbr>row.col.f32.<wbr>bf16.bf16.f32</code>: both inputs are BF16, while this MMA's accumulator is FP32. It does not perform matrix arithmetic directly on INT4 values or prove zero-cost dequantization. `marlin_template.h:178-187,1290-1311` shows multiplication by the group scale.
 
 $$y_{\mathrm{inner}}=\operatorname{FP32\ accumulate}\left(\sum_j p_j\right)$$
 
@@ -317,7 +317,9 @@ This MoE path has another cross-slice reduction level. The atomic path performs 
 
 ### Scope and reported results beyond the stage
 
-In W4A16, W4 means four-bit weights and A16 means BF16 activations in this path. KV cache is the old-k/v storage introduced in Learning SGLang Chapter 3; this label does not quantize it to INT4. Weight-read bytes and matrix-compute precision answer different questions.
+In W4A16, W4 means four-bit weights and A16 means BF16 activations in this path. KV cache is the old-k/v storage introduced in Learning SGLang Chapter 3; this label does not set its precision. Step 2's 32 weights share one scale, and both fake QAT and real export use that grouping. Chapter 9's W8A8-FP8 path quantizes both weights and activations for supported matrix multiplications; here activations stay BF16. Weight-read bytes and matrix-compute precision answer different questions.
+
+Post-training quantization (PTQ) converts an already trained checkpoint without another training run. This chapter uses QAT instead: Step 3 puts fake rounding in each training forward, Step 4 approximates the gradient with STE, and Step 5 exports real INT4 on every RL update. W4A16 names rollout's compute path, not the training method.
 
 The article reports similar per-step Qwen performance for INT4 and FP8, with only a slight INT4 advantage. Its Kimi two-node experiments also leave communication as a bottleneck. The article associates the larger Kimi gain with one-node deployment. These are article-reported results, not local measurements or proof that every RL round becomes faster.
 
@@ -325,7 +327,7 @@ The article reports similar per-step Qwen performance for INT4 and FP8, with onl
 
 The final step compares the public checkpoint's tensor bytes with eight H200s' aggregate capacity, separating “tensor bytes fit” from “the full rollout was measured faster.”
 
-Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:105-119,147-171`; `sgl-project/sglang@dce8b0606c06d3a191a24c7b8cbe8e238ab316c9`, `python/sglang/srt/layers/moe/fused_moe_triton/` `fused_marlin_moe.py:77-92,140-143`, `sgl-kernel/csrc/gemm/marlin/` `dequant.h:161-183` and `sgl-kernel/csrc/moe/marlin_moe_wna16/` `marlin_template.h:87-108,178-187,` `1290-1311,1635-1648`.
+Sources: <code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>int4/<wbr>readme.md:105-119,147-171</code>; <code>sgl-project/<wbr>sglang@<wbr>dce8b060<wbr>6c06d3a1<wbr>91a24c7b<wbr>8cbe8e23<wbr>8ab316c9</code>, <code>python/<wbr>sglang/<wbr>srt/<wbr>layers/<wbr>moe/<wbr>fused_moe_triton/</code> <code>fused_marlin_moe.py:77-92,140-143</code>, <code>sgl-kernel/<wbr>csrc/<wbr>gemm/<wbr>marlin/</code> <code>dequant.h:161-183</code> and <code>sgl-kernel/<wbr>csrc/<wbr>moe/<wbr>marlin_moe_wna16/</code> <code>marlin_template.h:87-108,178-187,</code> <code>1290-1311,1635-1648</code>; zero-to-sglang Part III Chapter 2 §2.1–2.2.
 
 ## Step 9 · Hold checkpoint tensor bytes across eight cards
 
@@ -364,6 +366,6 @@ The article says “one node,” not one H200 card. The pinned recipe also assig
 
 ### Next
 
-The chapter closes on its two visible paths: training uses a fake BF16 round trip and rollout uses real INT4 Marlin. The ready next chapter is Chapter 12. Its Step 1 answers the stage question: the target changes between RL rounds, and online draft training learns alongside that changing target.
+The chapter closes on its two visible paths: training uses a fake BF16 round trip and rollout uses real INT4 Marlin. The ready next chapter is Chapter 11. Its Step 1 answers the stage question: it compares rollout and training log probabilities for the same weights and the same token sequence.
 
 Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:19-23,160-182`; Kimi-K2-Thinking `model.safetensors.index.json`, revision `a51ccc050d73dab088bf7b0e2dd9b30ae85a4e55`, `metadata.total_size`; `THUDM/slime@58525eb986c66a271aa31077e17b8afebe704b4f`, `run-kimi-k2-Thinking-int4.sh:119-139`.

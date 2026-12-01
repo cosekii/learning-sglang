@@ -9,6 +9,19 @@
 
 ---
 
+## 2026-11-30 16:40 PST · lane k2 · Z19b · ML 09／10 量化范围定义
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `8fed4725`，工作树干净。ML-47／63／67／31／59 已有 queued 修复，本轮不返工；按 `docs/ideas.md` 取下一项本书改进 **Z19b**。只改 ML 09 Step 3、ML 10 Step 8 的双语 deep、必要的断行、Z19b 对照记录、定向审计和本报告；舞台、caption、数值、其他书、第 1 本受保护英文和 `.bot/memory/` 均未改。
+- **ML 09**：明确支持矩阵乘法中的 W8A8-FP8 是 FP8 权重和 FP8 激活值；128 × 128 权重块共享 scale，激活 scale 动态计算。W/A 不决定 KV cache 精度，来源也没有证明这条路径量化 KV cache。初始离线转换属于 PTQ，后续 RL 训练与反复更新是本章范围；第 10 章则让训练前向经历 fake rounding 的 QAT。提交 `cf0dc80b`，rebase 后已推 `origin/tutorials`。
+- **ML 10**：明确 W4A16 是 INT4 权重和 BF16 激活值，不决定 KV cache 精度；32 个权重共享 scale，fake QAT 与真实导出使用同一分组。与第 9 章 W8A8-FP8 对照后，再区分 PTQ 与本章 QAT：训练前向 fake rounding、STE 回传梯度、每轮 RL 更新导出真实 INT4。W4A16 只命名 rollout 计算路径，不命名训练方法。最终 transcript 重生成还暴露了 Step 9 deep `Next` 的旧接缝：ready roster 与舞台都指向第 11 章的同权重／同 token 分数问题，双语 `Next` 已从第 12 章改回第 11 章 Step 1。
+- **独立冷读**：两个 `pstack-explorer` 都因模型配置不存在而未运行，不计证据。`general` reviewer 对 ML 09 首轮判 NO-GO，指出“这条路径没有量化 KV cache”超出证据；收窄为“W/A 不决定 KV cache 精度，来源未证明量化”后终审 **GO**。ML 10 终审同为 **GO**。这是 scoped author review，不是协调 verdict。
+- **作者复评**：Steps 3／8 的 R1–R5 均保持 **10/10**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**，分数无变化。R1 分别为「Rollout 提前转换权重，激活值用时再转，支持的矩阵乘法收到两类 FP8 输入」和「W4A16 保存 INT4 权重，计算前还原 BF16，再与 BF16 激活值相乘」。舞台未改，本轮不重打机制 R6，也不宣告两章或全书 GO。
+- **呈现审计**：`.bot/out/z19b-scope-audit.mjs` 对两步各跑英中 × 1440／360／390／430 px，共 **16 个 deep 状态、`failures=[]`**。ML 09 报告在 `.bot/out/z19b-09-audit-final5/report.json`，最低舞台字号 **10.760 CSS px**；ML 10 报告在 `.bot/out/z19b-10-audit-r2/report.json`，最低 **11.298 CSS px**。两步 deep／页面横溢、raw math、KaTeX 错误均为 0；焦点进入、6 次 Tab 圈定、Escape 关闭与焦点返回全过，桌面 caption 均不超过 3 行。中间审计还发现 source hash、符号表、MMA 指令与源码路径横溢，已在目标步逐个修复后完整重跑。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；该配置只把 Vite cache 放在本目录并允许读取现有 `node_modules` symlink 的真实路径。ML 09／10 的 transcript、readability、deep-check、zh-check、英中三宽度 mobile 和中文 Steps 3／8 字号门全过；ML 09 transcript 零 diff，ML 10 transcript 同步了一条已有舞台尾问，`git diff --check` 干净。`docs/ideas.md` 与 `docs/z2s-map.md` 已把 Z19b 标为已制作、待协调固定复审，通用推理 PTQ 仍归 Ch. 22。
+- **证据边界与清理**：代表图 `.bot/out/z19b-09-audit-final5/s3-zh-390-deep.png` 与 `.bot/out/z19b-10-audit-r2/s8-zh-390-deep.png`。当前模型不支持图像输入，未声称看过 PNG 或视觉通过；布局结论来自真实浏览器 DOM、几何和焦点操作。未跑全站回归、真实训练、rollout、GPU benchmark 或主人最终视觉验收。自起 4363 dev server（pid 91715）已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4363/learning-sglang/ml-sys/ch/10-int4-qat-rollout/?step=8`；查看前在本目录运行 `npx astro dev --background --port 4363 --config .bot/out/astro-z02.mjs`。Z19b 是否完成由协调固定复审决定；下一候选为 Z21b。
+
+---
+
 ## 2026-11-30 16:15 PST · lane k2 · Step 2 易读性补强、ML-31 与 ML-59
 
 - **范围**：开始 HEAD 为 `71b22c0c`，工作树干净。按本轮 verdict 先补 Step 2 的台上白话，再处理两个 P2；没有返工 ML-47／63／67，也没有改其他书、第 1 本受保护英文或 `.bot/memory/`。三个教学提交分别为 `caf50f35`（Step 2）、`f1a4140d`（ML-31）、`07625963`（ML-59），每个单独提交并推送；本报告与 ML-59 的 MDX 出处补充一起提交，不做报告专用空轮。

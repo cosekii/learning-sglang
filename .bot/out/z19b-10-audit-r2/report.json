@@ -1,0 +1,809 @@
+{
+  "slug": "10-int4-qat-rollout",
+  "step": 8,
+  "failures": [],
+  "stateCount": 8,
+  "minFont": 11.298,
+  "states": [
+    {
+      "name": "s8-en-1440-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -148.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -159.421875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -182.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -387.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -440.421875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -442.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -443.1875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -443.578125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -444.421875
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 15.546,
+      "minFontText": "Exact Marlin path; dequantization cost is not measured here.",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-en-360-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -54.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -99.125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -109.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -259.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -311.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -313.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -314.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -314.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -315.828125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.298,
+      "minFontText": "Marlin path; dequantization cost is not measured.",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-en-390-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -84.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -110.75
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -121.21875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -289.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -341.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -343.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -344.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -344.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -345.828125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 12.348,
+      "minFontText": "Marlin path; dequantization cost is not measured.",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-en-430-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -124.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -126.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -136.71875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -329.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -381.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -383.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -384.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -384.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -385.828125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.748,
+      "minFontText": "Marlin path; dequantization cost is not measured.",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-1440-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -168.640625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -179.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -182.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -381.21875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -440.421875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -442.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -443.1875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -443.578125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -444.421875
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 15.546,
+      "minFontText": "这里画 Marlin 的实际路径，不测量反量化开销。",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-360-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -54.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -115.21875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -125.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -252.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -311.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -313.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -314.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -314.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -315.828125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.298,
+      "minFontText": "Marlin 路径；不测量反量化开销。",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-390-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -84.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -127.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -138.15625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -282.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -341.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -343.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -344.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -344.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -345.828125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 12.348,
+      "minFontText": "Marlin 路径；不测量反量化开销。",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s8-zh-430-deep",
+      "expanded": "true",
+      "counter": "08/09",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -124.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​aj​",
+          "scroll": 2,
+          "scrollSize": 32,
+          "right": -144.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "sqj​",
+          "scroll": 2,
+          "scrollSize": 21,
+          "right": -154.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "yinner​",
+          "scroll": 2,
+          "scrollSize": 36,
+          "right": -322.625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "wj​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -381.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "uj​",
+          "scroll": 2,
+          "scrollSize": 16,
+          "right": -383.953125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "aj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -384.59375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "pj​",
+          "scroll": 2,
+          "scrollSize": 15,
+          "right": -384.984375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "qj​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -385.828125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.748,
+      "minFontText": "Marlin 路径；不测量反量化开销。",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}

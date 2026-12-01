@@ -307,7 +307,7 @@ $$q=12-8=4,\qquad w=4\times0.10=0.40$$
 
 ### 仅深入讲解：FP32 累加（图外细节）
 
-固定 kernel 的指令是 `mma.sync.aligned.m16n8k16.row.col.f32.bf16.bf16.f32`：两个输入是 BF16，这条 MMA 的累加器是 FP32。它不是在 INT4 数值上直接做矩阵乘法，也没有证明反量化零开销。`marlin_template.h:178-187,1290-1311` 还展示了组 scale 乘法。
+固定 kernel 的指令是 <code>mma.sync.aligned.<wbr>m16n8k16.<wbr>row.col.f32.<wbr>bf16.bf16.f32</code>：两个输入是 BF16，这条 MMA 的累加器是 FP32。它不是在 INT4 数值上直接做矩阵乘法，也没有证明反量化零开销。`marlin_template.h:178-187,1290-1311` 还展示了组 scale 乘法。
 
 $$y_{\mathrm{inner}}=\operatorname{FP32\ accumulate}\left(\sum_j p_j\right)$$
 
@@ -317,7 +317,9 @@ $$y_{\mathrm{inner}}=\operatorname{FP32\ accumulate}\left(\sum_j p_j\right)$$
 
 ### 图外范围与文章报告
 
-W4A16 的 W4 指 4 位权重，A16 在这里指 BF16 激活值。KV cache 是第 1 本第 3 章保存旧 k、v 的显存，这个标签没有把它量化成 INT4。权重读取字节减少与矩阵计算精度是两个独立问题。
+W4A16 的 W4 指 4 位权重，A16 在这里指 BF16 激活值。KV cache 是第 1 本第 3 章保存旧 k、v 的显存，这个标签不决定它的精度。第 2 步的 32 个权重共用一个 scale，fake QAT 和真实导出都使用这个分组。第 9 章的 W8A8-FP8 路径在支持的矩阵乘法中同时量化权重和激活值；这里的激活值保持 BF16。权重读取字节减少与矩阵计算精度是两个独立问题。
+
+Post-training quantization（PTQ，训练后量化）只转换训练好的 checkpoint，不再训练。本章使用 QAT：第 3 步让每次训练前向经历模拟舍入，第 4 步用 STE 近似回传梯度，第 5 步在每轮 RL 更新时导出真正的 INT4。W4A16 说的是 rollout 的计算路径，不是训练方法。
 
 文章报告的 Qwen 结果中，INT4 与 FP8 的单步推理表现接近，INT4 只有小幅优势；Kimi 双节点实验也没有显示 INT4 单独消除通信瓶颈。文章把更大的 Kimi 收益与单机部署联系起来。这些都是文章报告，不是本章实测，也不能推出任意 RL round 都加速。
 
@@ -325,7 +327,7 @@ W4A16 的 W4 指 4 位权重，A16 在这里指 BF16 激活值。KV cache 是第
 
 最后看公开 checkpoint 的张量字节数与八张 H200 的总容量，区分“张量字节能放下”和“完整 rollout 已测得更快”。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:105-119,147-171`；`sgl-project/sglang@dce8b0606c06d3a191a24c7b8cbe8e238ab316c9` 的 `python/sglang/srt/layers/moe/fused_moe_triton/` `fused_marlin_moe.py:77-92,140-143`、`sgl-kernel/csrc/gemm/marlin/` `dequant.h:161-183` 和 `sgl-kernel/csrc/moe/marlin_moe_wna16/` `marlin_template.h:87-108,178-187,` `1290-1311,1635-1648`。
+来源：<code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>int4/<wbr>readme.md:105-119,147-171</code>；<code>sgl-project/<wbr>sglang@<wbr>dce8b060<wbr>6c06d3a1<wbr>91a24c7b<wbr>8cbe8e23<wbr>8ab316c9</code> 的 <code>python/<wbr>sglang/<wbr>srt/<wbr>layers/<wbr>moe/<wbr>fused_moe_triton/</code> <code>fused_marlin_moe.py:77-92,140-143</code>、<code>sgl-kernel/<wbr>csrc/<wbr>gemm/<wbr>marlin/</code> <code>dequant.h:161-183</code> 和 <code>sgl-kernel/<wbr>csrc/<wbr>moe/<wbr>marlin_moe_wna16/</code> <code>marlin_template.h:87-108,178-187,</code> <code>1290-1311,1635-1648</code>；zero-to-sglang 第 3 部分第 2 章 §2.1–2.2。
 
 ## 第 9 步 · 八张卡的总容量装得下 checkpoint 张量字节
 
@@ -364,6 +366,6 @@ $K<C$ 只说明这些张量字节小于八卡总容量。KV cache 是保存旧 k
 
 ### 接下来
 
-本章在两条可见路径处收尾：训练使用 fake BF16 往返，rollout 使用真实 INT4 Marlin。按 ready 章节顺序，下一章是第 12 章。它的第 1 步回答舞台上的问题：target 每轮 RL 都会更新，在线训练的 draft 跟着变化中的 target 学习。
+本章在两条可见路径处收尾：训练使用 fake BF16 往返，rollout 使用真实 INT4 Marlin。按 ready 章节顺序，下一章是第 11 章。它的第 1 步回答舞台上的问题：对同样的权重和同一个 token 序列，比较 rollout 与训练的 log probability。
 
 来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:19-23,160-182`；Kimi-K2-Thinking `model.safetensors.index.json`（revision `a51ccc050d73dab088bf7b0e2dd9b30ae85a4e55`）的 `metadata.total_size`；`THUDM/slime@58525eb986c66a271aa31077e17b8afebe704b4f` 的 `run-kimi-k2-Thinking-int4.sh:119-139`。
