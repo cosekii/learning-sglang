@@ -126,3 +126,47 @@ For any trailing pad, zero reward plus zero next value minus zero value gives ze
 The next step removes the grey output cells and returns two ragged lists with lengths 2, 3 and 4.
 
 Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:402-423` (`vanilla_gae`). The wrapper's default chunked branch is at lines 357–370; the equivalent Chunk-Scan recurrence is at lines 467–476.
+
+## Step 4 · Slice each output back to its length
+
+**One sentence.** Under CP1, the wrapper keeps only the first $L_i$ cells of each output row, returning 9 advantages and 9 returns in ragged lists.
+
+### On the stage
+
+- `full_advantages` and `full_returns` are the two $3\times4$ outputs. Their rows use the same response lengths as the inputs.
+- Blue cells are retained. Grey cells are the three response-pad outputs per tensor, and they fade when their row is sliced.
+- A moves into a two-value list in phase 1, B into a three-value list in phase 2, and C into a four-value list in phase 3. The phase slices the same row in both output tensors.
+- `advantages_list[i] = full_advantages[i, :L]` and the equivalent returns expression attach each list to the wrapper's slice operation.
+- The final count is $2+3+4=9$ for each output. The two ragged lists contain 18 real output values in total.
+- Only CP1 is shown. CP>1 gathering and rank-specific slicing are outside this chapter's scope.
+
+### Formula and symbols
+
+$$A^{(i)}=A'_{i,:L_i},\qquad R^{(i)}=R'_{i,:L_i}$$
+$$\mathrm{return}_t=A_t+V_t$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $A'_{i,:L_i}$ | First $L_i$ advantages in padded row $i$ | Step 3's full output |
+| $A^{(i)}$ | Ragged advantage list for response $i$ | CP1 slice |
+| $R'_{i,:L_i}$ | First $L_i$ returns in padded row $i$ | `advantages + values` |
+| $R^{(i)}$ | Ragged return list for response $i$ | CP1 slice |
+| $L_i$ | Output cells to keep | Input response length: 2, 3, 4 |
+
+### The numbers on the stage
+
+| Row | `advantages_list` | `returns_list` |
+|---|---|---|
+| A | $[2,2]$ | $[3,4]$ |
+| B | $[2.75,3.5,3]$ | $[3.75,5.5,6]$ |
+| C | $[3.25,4.5,5,4]$ | $[4.25,6.5,8,8]$ |
+
+$$N_A=N_R=2+3+4=9$$
+
+A discards two grey cells from each full output, B discards one, and C discards none. The retained values do not change during slicing.
+
+### Next
+
+The wrapper does not expose `chunk_size`. The next step uses a separate direct `chunked_gae(..., chunk_size=3)` teaching call on the same rectangular inputs to reveal the callee's second kind of padding.
+
+Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:393-399` (CP1 output slices). The CP>1 branches at lines 375–391 are not expanded.

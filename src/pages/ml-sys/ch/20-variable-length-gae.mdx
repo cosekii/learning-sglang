@@ -19,6 +19,8 @@ Step 2 follows the zero-filled allocations, left-aligned copies and single GAE c
 
 Step 3 uses the backward recurrence at `slime/utils/ppo_utils.py:402-423` as a dependency view, not as a claim that the default chunked path runs that loop. Trailing zero rewards and values produce zero deltas and preserve a zero carry. The nine-output comparison is an independent constructed check in `src/ml-sys/numbers.ts`, not a pinned test run.
 
+Step 4 follows the CP1 slices at `slime/utils/ppo_utils.py:393-399`. Each output keeps its first `L` cells, giving 9 advantages and 9 returns. CP>1 gathering and rank slicing are deliberately not expanded.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 uses the backward recurrence at `slime/utils/ppo_utils.py:402-423` as a d
 第 2 步依据 `slime/utils/ppo_utils.py:346-370` 的零 tensor 分配、靠左复制和单次 GAE 调用。蓝色 0 是构造的真实 reward，只有右侧填充格是灰色。这里的 wrapper 使用 `chunked=True`，不传 `chunk_size`。CP1 不需要 gather。
 
 第 3 步用 `slime/utils/ppo_utils.py:402-423` 的反向递推展示依赖关系，不表示默认 chunked 路径运行这个循环。末尾的零 reward 和零 value 产生零 delta，并保持零传入值。9 个输出的对照由 `src/ml-sys/numbers.ts` 独立验算，不是固定测试的运行记录。
+
+第 4 步依据 `slime/utils/ppo_utils.py:393-399` 的 CP1 切片。每份输出只保留前 `L` 格，得到 9 个优势分和 9 个 returns。本章有意不展开 CP>1 的 gather 和按 rank 切片。
 
 </details>

@@ -30,6 +30,13 @@
     mobileTitle: 'Zero pads → zero advantages', mobileTitleZh: '补零格 → 优势分为 0',
     foot: 'Dependency view, not a default-path execution timeline.', footZh: '这是依赖关系图，不是默认路径的执行时间线。',
     mobileFoot: 'Dependency view · not an execution timeline.', mobileFootZh: '依赖关系图 · 不是执行时间线。',
+  }, {
+    caption: `Under CP1, the wrapper keeps the first L cells per row. It returns ${N.GAE_BATCH.realCells} advantages and ${N.GAE_BATCH.realCells} returns.`,
+    captionZh: `CP1 下，每行只保留前 L 格。两种输出各有 ${N.GAE_BATCH.realCells} 个真实值。`,
+    title: 'Slice each output back to its length', titleZh: '把每行输出切回原长度',
+    mobileTitle: 'Keep the first L cells', mobileTitleZh: '每行只留前 L 格',
+    foot: 'CP1 only; CP>1 gather and rank slicing are not expanded.', footZh: '只展开 CP1；不讲 CP>1 的 gather 和按 rank 切片。',
+    mobileFoot: 'CP1 only · CP>1 not expanded.', mobileFootZh: '仅 CP1 · 不展开 CP>1。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -48,7 +55,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6];
+  const PHASE_COUNTS = [4, 6, 6, 5];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -71,7 +78,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080, 920][step] : [500, 620, 630][step]);
+  const H = $derived(phone ? [650, 1080, 920, 1220][step] : [500, 620, 630, 700][step]);
   const gridX = $derived(phone ? 42 : 62);
   const gridY = $derived(phone ? 150 : 130);
   const cellW = $derived(phone ? 52 : 96);
@@ -252,6 +259,49 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: which cells leave the batch?', '下一步：哪些格子离开批次？')}</text>
+      {/if}
+      {#if step === 3}
+        <text x={W / 2} y="60" text-anchor="middle" class="label">{t(phone ? 'Keep the first L output cells.' : 'Keep a prefix of each output row, not a prefix of each answer.', '按输出位置保留前缀，不是按回答内容挑选。')}</text>
+        <rect x={phone ? 35 : 150} y="82" width="14" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 57 : 172} y="93" class="tiny">{t('blue = keep', '蓝 = 保留')}</text>
+        <rect x={phone ? 164 : 266} y="82" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />
+        <text x={phone ? 186 : 288} y="93" class="tiny">{t('grey = discard', '灰 = 移走')}</text>
+        {#each [
+          { key: 'advantages', title: 'full_advantages', list: 'advantages_list' },
+          { key: 'returns', title: 'full_returns', list: 'returns_list' }
+        ] as tensor, ti}
+          {@const gx = phone ? 45 : 55 + ti * 330}
+          {@const gy = phone ? (ti === 0 ? 190 : 650) : 180}
+          {@const cw = phone ? 46 : 58}
+          <text x={gx} y={gy - 45} class="small strong">{tensor.title} · [3, 4]</text>
+          <text x={gx} y={gy - 22} class="tiny">{tensor.list}[i] = {tensor.title}[i, :L]</text>
+          {#each N.GAE_BATCH.rows as row, r}
+            {@const sliced = phase > r}
+            <text x={gx} y={gy + r * 70 - 4} class="tiny strong">{row.id} · keep {row.length}</text>
+            {#each Array(N.GAE_BATCH.T) as _, c}
+              {@const real = c < row.length}
+              {@const value = tensor.key === 'advantages' ? row.paddedAdvantages[c] : row.paddedReturns[c]}
+              <rect data-slice-cell={`${tensor.key}-${row.id}-${c}`} x={gx + c * (cw + 6)} y={gy + r * 70 + 12} width={cw} height="44" rx="6"
+                fill={real ? 'var(--accent-soft)' : 'var(--bg)'} stroke={real ? 'var(--accent)' : 'var(--muted)'}
+                stroke-dasharray={real ? '0' : '4 3'} opacity={!real && sliced ? 0.25 : 1} />
+              <text x={gx + c * (cw + 6) + cw / 2} y={gy + r * 70 + 40} text-anchor="middle" class="small" opacity={!real && sliced ? 0.25 : 1}>{value}</text>
+            {/each}
+            {#if sliced}
+              <g class="reveal" data-sliced-row={`${tensor.key}-${row.id}`}>
+                <rect x={gx - 8} y={gy + 228 + r * 48} width={phone ? 230 : 275} height="38" rx="7" fill="var(--panel)" stroke="var(--accent)" />
+                <text x={gx + 4} y={gy + 253 + r * 48} class="mono">{row.id} → [{((tensor.key === 'advantages') ? row.advantages : row.returns).join(', ')}]</text>
+              </g>
+            {/if}
+          {/each}
+          <text x={gx} y={gy + 211} class="tiny">{t('ragged output list', '不等长输出列表')}</text>
+        {/each}
+        {#if phase >= 4}
+          <g class="reveal" data-output-counts="9+9">
+            <rect x={phone ? 25 : 110} y={H - 112} width={phone ? 250 : 500} height="58" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={W / 2} y={H - 77} text-anchor="middle" class="result">2 + 3 + 4 = 9 advantages · 9 returns</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: where does chunk padding appear?', '下一步：chunk 填充在哪里出现？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
