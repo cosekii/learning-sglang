@@ -5395,3 +5395,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4323/learning-sglang` 为 6 steps，无 caption／clipped／overlap／footnote／dot；readability、deep-check、zh-check、英中 360／390／430 mobile、中文 Step 5／6 字号门全过；`git diff --check` 干净。transcript **917 词**、SHA-256 `5902d95c69bedab051d38d3b43279693d1a0660b0acd82e3e6eee53e9708831f`。
 - **截图与地址**（本模型无图像输入，未声称视觉通过）：`/tmp/ls-d19d/{s5-en,s6-en,s5-zh,s6-zh,s5-en-phone,s6-en-phone,s5-zh-phone,s6-zh-phone}.png`；本地 `http://localhost:4323/learning-sglang/voxt/ch/one-dictation/?step=6`（4321／4322 被其他进程占用，dev server 已停）。
 - **遗留**：未跑真实 Voxt、模型、GPU、全站回归或主人最终测试；Voxt-19 是否关闭待协调复审，下一步 Voxt-20→21→22。
+
+---
+
+## 2026-11-30 18:20 PST · lane d · Voxt-04 同对象返工（第 4 章 stop→WAV→Final、切分合并、preview→Final）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `43019d02`，工作树干净。按 direction 做本书最老开放 P0 **Voxt-04**（第 4 章 `speech-recognition-routes`），只改该章组件、双语 deep 与生成 transcript；未改其他书、其他章、第 1 本受保护英文或 `.bot/memory/`。此前 `6cf12f05` 已把全章相位化，本轮只继续开放返工点「同一对象」，不重写 `Voxt-20`／`21`／`22` 的作者批次。
+- **Step 2（stop→WAV→Final 同一张卡）**：原来波形框、WAV 框、最终文字框是三个框。现在始终只有一张录音卡：波形逐秒画出→3 秒停止→同一张卡加 `44 B header`／`+ PCM 声音` 并显示 `3 × 32,000 + 44 = 96,044 bytes`→一次上传后同一张卡换成 `Good morning.` 并保留 `WAV 96,044 bytes`。卡片位置和身份由 phase 4→6 不变，边框由中性→accent→gen。
+- **Step 4（切分在同一组波形柱上）**：保留原来 10 秒波形、9 秒上限、最后四分之一搜索窗和 300 ms 停顿；到切点相（phase 5）时，**同一批 78 根 accent 波形柱**的 `y` 从一行 `133` 移到两行 `250/360`（手机 `320/450`），切点前的柱成为第 1 块、切点后的柱成为第 2 块，不再另画两张卡。切点由 `VOXT_ASR_SPLIT_PAUSE_START_MS + PAUSE_MS/2` 推得（8.65 s），pause 框、8.5–8.8 s 标签和 quiet 柱都由常量推出。
+- **Step 5（合并发生在同一张块卡和同一个合并条）**：两张块卡从 Step 4 原样接过来，每张卡原地变成自己的文字（`Good`、`morning.`）；phase 3 两份文字进入同一个合并条，中间留一个空格缺口；phase 4 同一个合并条合上缺口，显示 `JOINED FINAL TEXT · Good morning.`。`PHASE_COUNTS[4]` 由 4 改为 5，才真正给「合上」留出一相。
+- **Step 6（preview→Final 同一个文字框）**：原来三张草稿卡 + 一张 Final 卡。现在只有一个 `LIVE TEXT BOX · THE SAME BOX`：时间轴标 0、0.1、1.1、2.1、3 秒，同一个框每相把文字换成 `Good`→`Good mor`→`Good morning`；3 秒停止后，同一框改成橙色 `FINAL · ONE PASS OVER 3 s`，并显示 `ONE FINAL PASS · THE WHOLE 3 s`。不再出现「另一张 Final 卡」。
+- **双语 deep**：Step 2／4／5／6 的 `图上是什么` 各补一条说明同一张卡／同一组波形柱／同一个合并条／同一个文字框；不新增图外数字，WAV 大小、9 秒上限、300 ms、8.5–8.8 s、2 块、1 个空格仍按原常量与原文。
+- **同对象证据**（真实浏览器 DOM，非作者自评）：Step 4 在 phase 4→5 的 accent 波形柱数均为 **78**，`y` 行集合由 `[133]` 变为 `[250,360]`（桌面）；Step 2 phase 4 的卡标签为 `SAME RECORDING → WAV FILE`、phase 5 同一卡标签为 `SAME RECORDING → FINAL TEXT`；Step 5 phase 3 显示两段文字和空格缺口、phase 4 在同一合并条显示 `JOINED FINAL TEXT` 与完整句子；Step 6 phase 1／3／5 的卡 rect 不变，框内文字 `Good`→`Good morning`→Final 标签。桌面与 390 px 手机各相位采样：页面横溢、SVG 文字左右出界、文字两两重叠均为 **0**。
+- **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=4 node scripts/transcript.mjs http://127.0.0.1:4321/learning-sglang` 为 7 steps，无 caption／clipped／overlap／footnote／dot 报告；`BOOK=voxt ONLY=4 npm run readability` 7 步 0 problems；`BOOK=voxt node scripts/deep-check.mjs 4` 为 7 sections ok；`BASE=http://127.0.0.1:4321/learning-sglang BOOK=voxt ONLY=4 node scripts/zh-check.mjs` all clear；英中 `mobile` 360／390／430 px 均 `no layout breaks`；中文 Step 2／4／5／6 的 `ONLY=4 STEP=M LANG=zh mobile` 字号门均通过；`git diff --check` 干净。transcript 重生成后 **1,018 词**、SHA-256 `4796705bbc5a4c599f215ce19610097813f9b6186509a965ccff21e7320e6578`。
+- **证据边界**：当前模型无图像输入，未声称视觉通过；以上为 DOM、相位、几何与硬门结果。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。截图保存在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-pjwi6ar_/opencode/ls-d-shots/`（s2/s4/s5/s6），供协调复审抽取，本模型未读图。
+- **环境与清理**：本目录 `node_modules` 原本是指向协调 checkout 的符号链接，build 写入 `.vite` 报 `EPERM`；只在本目录删除该链接并本地 `npm install`，package／lockfile 无 diff，未进入或修改 `~/code/learning-sglang`。本轮 4321 dev server 已停，未留 headless Chrome。
+- **遗留／下一步**：Voxt-04 是否关闭归协调固定复审；不改已关闭的 Voxt-17／18／19，下一步按 direction 做 **Voxt-05** 的同一对象返工，再 **Voxt-06／07／08／13 Ch.19–20／Voxt-15**。

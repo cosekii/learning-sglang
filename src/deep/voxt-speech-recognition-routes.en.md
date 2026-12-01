@@ -62,6 +62,7 @@ Public baseline: <code>sglang-omni@0e641996a0<wbr>c269601d03f1cb29<wbr>d3f46d7cb
 ### On the stage
 
 - The blue bars are a constructed speech waveform from 0 to 3 seconds. The orange line at 3 seconds is the stop; no final text appears before it.
+- The stage keeps one card. After the stop, that card's waveform gains a 44-byte header and becomes the WAV file; after the single upload, the same card shows the final text instead of three unrelated boxes.
 - A `FileTranscriber` receives one complete recording and returns a `Result`, rather than emitting drafts while the speaker talks.
 - The WAV example contains PCM sound and a 44-byte header. The header describes the format; it is not 44 extra bytes of sound.
 - `final` is the text that counts as the recognition result. Orange marks the stop and final result.
@@ -171,6 +172,7 @@ Public baseline: same as Step 1.
 - “Quietest 100 ms” means the interval with the lowest sound energy. The code sums squared PCM samples; a smaller sum is quieter.
 - Orange marks the pause and cut. The test requires a cut inside the pause, not one fixed timestamp for every recording.
 - Two pieces result. The remainder starts at the cut, so no sound is copied or lost; both pieces fit the nine-second limit.
+- At the cut the same waveform bars move into two rows: the bars before the cut become piece one and the bars after it become piece two. The dashed line is the one cut both rows share.
 
 ### Formula
 
@@ -222,6 +224,7 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - Piece one returns “Good” before piece two returns “morning.” The code waits for each result before starting the next, so recognition cannot reorder them.
+- The two piece cards carry over from Step 4; each one turns into its own text, and those two texts then meet in one join bar. The space closes the gap between them in that same bar.
 - `JoinText` combines non-empty text in recording order. It does not reorder the words or recognise the audio again.
 - English uses spaces between words, so this boundary receives one space and becomes “Good morning.”
 - Orange marks the joined text. It is the file recognition's final text, not a replaceable streaming draft from Step 3.
@@ -279,8 +282,8 @@ Public baseline: same as Step 1.
 
 - This step covers only local Omni from Step 1, using Qwen3-ASR's default `LiveResult: false` route. It does not apply these details to every ASR provider.
 - The first decode starts about 100 ms after audible sound, then updates about once per second. The starting point is detected audible sound, not the hotkey press.
-- This constructed recording again says “Good morning.” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results.
-- At the three-second stop, orange Final recognises the complete recording and supplies the result. Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
+- This constructed recording again says “Good morning.” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results. One text box holds them: each preview replaces the text in that same box.
+- At the three-second stop, orange Final recognises the complete recording and supplies the result in the same box. Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
 
 ### Formula
 

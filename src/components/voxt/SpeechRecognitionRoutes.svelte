@@ -18,6 +18,7 @@
     VOXT_ASR_RAW_RESULT_COUNT,
     VOXT_ASR_SPLIT_MAX_SECONDS,
     VOXT_ASR_SPLIT_PAUSE_MS,
+    VOXT_ASR_SPLIT_PAUSE_START_MS,
     VOXT_ASR_SPLIT_PIECE_COUNT,
     VOXT_ASR_SPLIT_QUIET_MS,
     VOXT_ASR_SPLIT_SEARCH_SECONDS,
@@ -58,20 +59,20 @@
     en: 'The picture builds in order: the recording box appears first, then the three route cards one at a time, and last the selection appears — route 1 is selected in this example and the other two routes receive nothing.',
     zh: '画面按顺序形成：先出现录音框，再依次出现三条路线卡，最后出现选择结果——本例选中第 1 条，另外两条路线收不到录音。',
   }, {
-    en: 'The picture builds in order: the speech waveform draws one second at a time up to the stop at three seconds, then the WAV upload box with its size formula, then the final text.',
-    zh: '画面按顺序形成：说话波形一秒一秒画出，直到三秒处停止，然后出现带大小算式的 WAV 上传框，最后出现最终文字。',
+    en: 'One recording card builds in order: its waveform draws one second at a time up to the stop at three seconds, the same card becomes a WAV file with a 44-byte header and its size formula, and the same card then shows the final text after one upload.',
+    zh: '同一张录音卡按顺序变化：波形一秒一秒画出，直到三秒处停止；同一张卡变成带 44 字节文件头的 WAV 文件并给出大小算式；一次上传后，同一张卡显示最终文字。',
   }, {
     en: 'The picture builds in order: draft one Good appears, then draft two Good mor replaces it — the old draft is struck through — then draft three Good morning replaces it, and Finish produces the final text.',
     zh: '画面按顺序形成：先出现草稿 Good，再出现 Good mor 并划掉旧草稿，随后 Good morning 取代上一份，最后 Finish 产生最终文字。',
   }, {
-    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit line, then the search window over the last quarter, then the quiet pause where the cut lands, and last the two pieces.',
-    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限线，随后出现最后四分之一的搜索窗，再标出切点所在的安静停顿，最后出现两块。',
+    en: 'The picture builds in order: the ten-second waveform appears, then the nine-second limit line, then the search window over the last quarter, then the quiet pause where the cut lands; at the cut the same waveform bars split into two rows, piece one before the pause and piece two after it.',
+    zh: '画面按顺序形成：先出现十秒波形，再出现九秒上限线，随后出现最后四分之一的搜索窗，再标出切点所在的安静停顿；在切点处，同一组波形柱分成两行，第 1 块在停顿前，第 2 块在停顿后。',
   }, {
-    en: 'The picture builds in order: piece one is recognised as Good, then piece two as morning, then the join note, and last the joined final text Good morning.',
-    zh: '画面按顺序形成：第一块先识别为 Good，第二块随后识别为 morning，再出现合并说明，最后出现合并后的 Good morning。',
+    en: 'The same two pieces from the previous step carry over; piece one turns into its text Good, then piece two into morning., and those two texts move into one join bar where one space closes the gap into the joined text Good morning.',
+    zh: '上一步的两块原样接过来；第 1 块变成文字 Good，第 2 块变成 morning.；两份文字进入同一个合并条，补上的一个空格合上缺口，变成合并后的 Good morning。',
   }, {
-    en: 'The picture builds in order: audible sound starts, then drafts appear at 0.1, 1.1 and 2.1 seconds one at a time, then the update note, and last the stop and the final pass over the whole recording.',
-    zh: '画面按顺序形成：可闻声音开始，草稿依次在零点一、一点一、二点一秒出现，再出现更新说明，最后停止并重新识别完整录音。',
+    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the same box changes into the Final text and notes that it recognised the whole recording again.',
+    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，同一个框变成最终文字，并说明它重新识别了整段录音。',
   }, {
     en: 'The picture builds in order: the recognition result appears first, then the arrow into the next chapter box, then its two questions, and last the closing line that recognition is done.',
     zh: '画面按顺序形成：先出现识别结果，再出现指向下一章框的箭头，随后出现两个问题，最后出现识别阶段完成的收尾行。',
@@ -99,7 +100,7 @@
   // Step 4 forms the limit, the search window, the pause and the cut; Step 5
   // recognises piece by piece; Step 6 plays preview drafts then the final
   // pass; Step 7 hands the raw text over.
-  const PHASE_COUNTS = [5, 7, 5, 7, 4, 6, 4];
+  const PHASE_COUNTS = [5, 7, 5, 7, 5, 6, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
   const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 462], [225, 532], [225, 426]];
   const PHASE_MS = 900;
@@ -124,10 +125,15 @@
     run();
     return () => timers.forEach(clearTimeout);
   });
-  // Step 2: the speech waveform is revealed one second at a time.
-  const speakX0 = $derived(phone ? 50 : 60);
-  const speakX1 = $derived(phone ? 252 : 660);
-  const speakRevealW = $derived(speakX0 + (speakX1 - speakX0) * Math.min(phase, 3) / 3 + 4);
+  // Step 2: one recording card changes form; its waveform is revealed one second at a time.
+  const speakX0 = $derived(phone ? 44 : 100);
+  const speakX1 = $derived(phone ? 256 : 620);
+  const speakY = $derived(phone ? 250 : 190);
+  const speakRevealW = $derived(speakX0 + (speakX1 - speakX0) * Math.min(phase, 3) / 3 + 6);
+  // Step 4: the cut sits inside the 300 ms pause that starts at 8.5 s.
+  const pauseStart = VOXT_ASR_SPLIT_PAUSE_START_MS / 1000;
+  const pauseEnd = pauseStart + VOXT_ASR_SPLIT_PAUSE_MS / 1000;
+  const cutSeconds = (pauseStart + pauseEnd) / 2;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -141,7 +147,7 @@
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
         </marker>
         <clipPath id="asr-speak-reveal">
-          <rect x="0" y="95" width={speakRevealW} height="70" />
+          <rect x="0" y={speakY - 22} width={speakRevealW} height="44" />
         </clipPath>
       </defs>
       {#if !reduced}
@@ -208,47 +214,41 @@
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('FILE RECOGNITION · WAIT FOR THE STOP', '文件型识别 · 等说话停止')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('file transcriber = receives one finished recording', '文件型识别 = 接收一段完整录音')}</text>
 
-      <rect x={phone ? 30 : 40} y="72" width={phone ? 240 : 640} height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
-      <text x={W / 2} y="93" text-anchor="middle" class="label">{t('YOU SPEAK · NO FINAL TEXT YET', '你正在说话 · 还没有最终文字')}</text>
-      {#if phase >= 1}
+      <rect x={phone ? 20 : 60} y="78" width={phone ? 260 : 600} height={phone ? 372 : 248} rx="12" fill="var(--bg)" stroke={phase >= 5 ? 'var(--gen)' : phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+      <text x={W / 2} y={phone ? 102 : 106} text-anchor="middle" class="label" class:amber={phase >= 5}>{phase >= 5 ? t('SAME RECORDING → FINAL TEXT', '同一段录音 → 最终文字') : phase >= 4 ? t('SAME RECORDING → WAV FILE', '同一段录音 → WAV 文件') : t('ONE RECORDING · YOU SPEAK', '一段录音 · 你正在说话')}</text>
+
+      {#if phase >= 1 && phase < 5}
       <g clip-path="url(#asr-speak-reveal)">
         {#each Array.from({ length: 30 }, (_, i) => i) as i}
-          {@const x = (phone ? 50 : 60) + i * (phone ? 6.7 : 20)}
+          {@const x = speakX0 + i * (speakX1 - speakX0) / 29}
           {@const height = 8 + ((i * 7) % 19)}
-          <line x1={x} y1={128 - height / 2} x2={x} y2={128 + height / 2} stroke="var(--accent)" stroke-width={phone ? 3 : 5} stroke-linecap="round" />
+          <line x1={x} y1={speakY - height / 2} x2={x} y2={speakY + height / 2} stroke="var(--accent)" stroke-width={phone ? 3 : 5} stroke-linecap="round" />
         {/each}
       </g>
-      <text in:fade={{ duration: 200 }} x={phone ? 50 : 60} y="153" text-anchor="middle" class="detail">0 s</text>
-      <text in:fade={{ duration: 200 }} x={phone ? 117 : 260} y="153" text-anchor="middle" class="detail">1 s</text>
+      <text in:fade={{ duration: 200 }} x={speakX0} y={speakY + 38} text-anchor="middle" class="detail">0 s</text>
+      <text in:fade={{ duration: 200 }} x={speakX0 + (speakX1 - speakX0) / 3} y={speakY + 38} text-anchor="middle" class="detail">1 s</text>
       {/if}
-      {#if phase >= 2}<text in:fade={{ duration: 200 }} x={phone ? 184 : 460} y="153" text-anchor="middle" class="detail">2 s</text>{/if}
-      {#if phase >= 3}
-      <line in:fade={{ duration: 200 }} x1={phone ? 252 : 660} y1="103" x2={phone ? 252 : 660} y2="146" stroke="var(--gen)" stroke-width="2" />
-      <text in:fade={{ duration: 200 }} x={phone ? 250 : 660} y="153" text-anchor="middle" class="detail amber">3 s · {t('STOP', '停止')}</text>
+      {#if phase >= 2 && phase < 5}<text in:fade={{ duration: 200 }} x={speakX0 + (speakX1 - speakX0) * 2 / 3} y={speakY + 38} text-anchor="middle" class="detail">2 s</text>{/if}
+      {#if phase >= 3 && phase < 5}
+      <line in:fade={{ duration: 200 }} x1={speakX1} y1={speakY - 30} x2={speakX1} y2={speakY + 30} stroke="var(--gen)" stroke-width="2" />
+      <text in:fade={{ duration: 200 }} x={speakX1} y={speakY + 38} text-anchor="middle" class="detail amber">3 s · {t('STOP', '停止')}</text>
       {/if}
 
-      {#if phase >= 4}
-      <line in:fade={{ duration: 250 }} x1={W / 2} y1="168" x2={W / 2} y2="197" stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
-      <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 45} y="205" width={phone ? 230 : 290} height="125" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={phone ? 150 : 190} y="230" text-anchor="middle" class="label">{t('EXAMPLE UPLOAD · WAV', '上传示例 · WAV')}</text>
-      <text x={phone ? 150 : 190} y="252" text-anchor="middle" class="detail">{t('WAV = PCM + a 44-byte file header', 'WAV = PCM + 44 字节文件头')}</text>
-      <text x={phone ? 150 : 190} y="280" text-anchor="middle" class="formula">{VOXT_ASR_FILE_SECONDS} × {VOXT_PCM_BYTES_PER_SECOND.toLocaleString('en-US')} + {VOXT_WAV_HEADER_BYTES}</text>
-      <text x={phone ? 150 : 190} y="306" text-anchor="middle" class="formula">= {VOXT_ASR_FILE_WAV_BYTES.toLocaleString('en-US')} {t('bytes', '字节')}</text>
-      </g>
+      {#if phase >= 4 && phase < 5}
+      <rect in:fade={{ duration: 250 }} x={speakX0} y={speakY - 48} width={phone ? 78 : 86} height="14" rx="3" fill="var(--accent)" />
+      <text in:fade={{ duration: 250 }} x={speakX0 + (phone ? 39 : 43)} y={speakY - 37} text-anchor="middle" class="tag onbox">{t('44 B header', '44 字节头')}</text>
+      <text in:fade={{ duration: 250 }} x={speakX0 + (phone ? 86 : 94)} y={speakY - 37} class="tag">{t('+ PCM sound', '+ PCM 声音')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={speakY + 66} text-anchor="middle" class="formula">{VOXT_ASR_FILE_SECONDS} × {VOXT_PCM_BYTES_PER_SECOND.toLocaleString('en-US')} + {VOXT_WAV_HEADER_BYTES}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={speakY + 92} text-anchor="middle" class="formula">= {VOXT_ASR_FILE_WAV_BYTES.toLocaleString('en-US')} {t('bytes', '字节')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={speakY + 118} text-anchor="middle" class="cut">{t('ONE UPLOAD · WAV → FINAL', '只上传一次 · WAV → 最终文字')}</text>
       {/if}
 
       {#if phase >= 5}
-      <line in:fade={{ duration: 250 }} x1={phone ? 150 : 340} y1={phone ? 334 : 267} x2={phone ? 150 : 380} y2={phone ? 362 : 267} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
-      <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 385} y={phone ? 370 : 205} width={phone ? 230 : 290} height={phone ? 105 : 125} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={phone ? 150 : 530} y={phone ? 396 : 234} text-anchor="middle" class="label amber">{t('FINAL TEXT · THE TEXT THAT COUNTS', '最终文字 · 正式采用的文字')}</text>
-      <text x={phone ? 150 : 530} y={phone ? 431 : 277} text-anchor="middle" class="result">“Good morning.”</text>
-      <text x={phone ? 150 : 530} y={phone ? 455 : 304} text-anchor="middle" class="detail">{t('one result after the stop', '停止后返回一份结果')}</text>
-      </g>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 218 : 176} text-anchor="middle" class="result">“Good morning.”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 262 : 216} text-anchor="middle" class="detail">{t(`one result after the stop · WAV ${VOXT_ASR_FILE_WAV_BYTES.toLocaleString('en-US')} bytes`, `停止后返回一份结果 · WAV 共 ${VOXT_ASR_FILE_WAV_BYTES.toLocaleString('en-US')} 字节`)}</text>
       {/if}
       {#if phase >= 6}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 510 : 363} text-anchor="middle" class="cut">{t('STOP → ONE UPLOAD → ONE FINAL RESULT', '停止 → 一次上传 → 一份最终结果')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 420 : 310} text-anchor="middle" class="cut">{t('STOP → ONE UPLOAD → ONE FINAL RESULT', '停止 → 一次上传 → 一份最终结果')}</text>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t(`${VOXT_ASR_FILE_SECONDS} s example · OpenAI-compatible WAV upload.`, `构造的 ${VOXT_ASR_FILE_SECONDS} 秒例子；OpenAI 兼容接口上传 WAV。`)}</text>
       {:else if step === 2}
@@ -286,16 +286,23 @@
       {:else if step === 3}
       {@const left = phone ? 20 : 40}
       {@const track = phone ? 260 : 640}
+      {@const cutX = left + track * cutSeconds / VOXT_ASR_SPLIT_SECONDS}
+      {@const rowA = phone ? 320 : 250}
+      {@const rowB = phone ? 450 : 360}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('SPLIT OVERSIZED AUDIO AT A QUIET PLACE', '超长上传 · 在安静处切开')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('last quarter = the final 1/4 of the 9-second budget', '最后四分之一 = 9 秒上限的最后 1/4')}</text>
       <text x={W / 2} y="74" text-anchor="middle" class="label">{VOXT_ASR_SPLIT_SECONDS} s {t('RECORDING', '录音')} · {t('LIMIT', '上限')} {VOXT_ASR_SPLIT_MAX_SECONDS} s</text>
+      {#if phase < 5}
       <line x1={left} y1="133" x2={left + track} y2="133" stroke="var(--line)" />
+      {/if}
       {#each Array.from({ length: 81 }, (_, i) => i) as i}
         {@const seconds = i / 80 * VOXT_ASR_SPLIT_SECONDS}
-        {@const quiet = seconds >= 8.5 && seconds <= 8.8}
+        {@const quiet = seconds >= pauseStart && seconds <= pauseEnd}
         {@const height = quiet ? 2 : 12 + (i * 11 % 34)}
-        <line x1={left + track * i / 80} y1={133 - height / 2} x2={left + track * i / 80} y2={133 + height / 2} stroke={quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width={phone ? 2 : 4} stroke-linecap="round" />
+        {@const baseY = phase < 5 ? 133 : seconds < cutSeconds ? rowA : rowB}
+        <line x1={left + track * i / 80} y1={baseY - height / 2} x2={left + track * i / 80} y2={baseY + height / 2} stroke={quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width={phone ? 2 : 4} stroke-linecap="round" />
       {/each}
+      {#if phase < 5}
       <text x={left} y="194" class="detail">0 s</text>
       <text x={left + track} y="194" text-anchor="end" class="detail">10 s</text>
       {#if phase >= 1}
@@ -304,90 +311,96 @@
       {/if}
       {#if phase >= 2}
       <rect in:fade={{ duration: 250 }} x={left + track * 0.675} y="91" width={track * 0.225} height="82" fill="var(--accent-soft)" />
-      <text in:fade={{ duration: 250 }} x={left + track * 0.7875} y="87" text-anchor="middle" class="detail">{t('SEARCH HERE', '在这里找安静处')}</text>
+      <text in:fade={{ duration: 250 }} x={left + track * 0.7875} y={phone ? 108 : 87} text-anchor="middle" class="detail">{t('SEARCH HERE', '在这里找安静处')}</text>
       <text in:fade={{ duration: 250 }} x={left + track * 0.675} y="194" text-anchor="middle" class="detail">{VOXT_ASR_SPLIT_SEARCH_SECONDS} s</text>
       {/if}
       {#if phase >= 3}
-      <rect in:fade={{ duration: 250 }} x={left + track * 0.85} y="105" width={track * 0.03} height="56" fill="none" stroke="var(--gen)" stroke-width="2" />
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 255 : 218} text-anchor="middle" class="detail amber">{t(`CUT INSIDE ${VOXT_ASR_SPLIT_PAUSE_MS} ms PAUSE · 8.5–8.8 s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · 8.5–8.8 秒`)}</text>
+      <rect in:fade={{ duration: 250 }} x={left + track * pauseStart / VOXT_ASR_SPLIT_SECONDS} y="105" width={track * (pauseEnd - pauseStart) / VOXT_ASR_SPLIT_SECONDS} height="56" fill="none" stroke="var(--gen)" stroke-width="2" />
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 255 : 218} text-anchor="middle" class="detail amber">{t(`CUT INSIDE ${VOXT_ASR_SPLIT_PAUSE_MS} ms PAUSE · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>
       <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 275 : 238} text-anchor="middle" class="detail">{t(`find the quietest ${VOXT_ASR_SPLIT_QUIET_MS} ms`, `寻找最安静的 ${VOXT_ASR_SPLIT_QUIET_MS} ms`)}</text>
       {/if}
       {#if phase >= 4}
-      <line in:fade={{ duration: 250 }} x1={left + track * 0.865} y1="98" x2={left + track * 0.865} y2="169" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
+      <line in:fade={{ duration: 250 }} x1={cutX} y1="98" x2={cutX} y2="169" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
       <line in:fade={{ duration: 250 }} x1={W / 2} y1={phone ? 285 : 248} x2={W / 2} y2={phone ? 302 : 263} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
       {/if}
-      {#if phase >= 5}
-      <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 65} y={phone ? 310 : 280} width={phone ? 230 : 270} height="92" rx="9" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 150 : 200} y={phone ? 338 : 310} text-anchor="middle" class="label">{t('PIECE 1', '第 1 块')}</text>
-      <text x={phone ? 150 : 200} y={phone ? 369 : 347} text-anchor="middle" class="result">0 s → {t('pause', '停顿')}</text>
-      </g>
-      <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 385} y={phone ? 420 : 280} width={phone ? 230 : 270} height="92" rx="9" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 150 : 520} y={phone ? 448 : 310} text-anchor="middle" class="label">{t('PIECE 2', '第 2 块')}</text>
-      <text x={phone ? 150 : 520} y={phone ? 479 : 347} text-anchor="middle" class="result">{t('pause', '停顿')} → 10 s</text>
-      </g>
-      {/if}
-      {#if phase >= 6}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 550 : 410} text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t('PIECES · EACH FITS THE 9-SECOND LIMIT', '块 · 每块都不超过 9 秒上限')}</text>
+      {:else}
+      <line in:fade={{ duration: 250 }} x1={cutX} y1={rowA - 30} x2={cutX} y2={rowB + 30} stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 272 : 202} text-anchor="middle" class="detail">{t(`cut inside the ${VOXT_ASR_SPLIT_PAUSE_MS} ms pause · ${pauseStart}–${pauseEnd} s`, `在 ${VOXT_ASR_SPLIT_PAUSE_MS} ms 停顿里切开 · ${pauseStart}–${pauseEnd} 秒`)}</text>
+      <text in:fade={{ duration: 250 }} x={left} y={rowA - 26} class="label">{t('PIECE 1', '第 1 块')} · 0 s → {t('pause', '停顿')}</text>
+      <text in:fade={{ duration: 250 }} x={left + track} y={rowB - 26} text-anchor="end" class="label">{t('PIECE 2', '第 2 块')} · {t('pause', '停顿')} → 10 s</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 520 : 420} text-anchor="middle" class="cut">{VOXT_ASR_SPLIT_PIECE_COUNT} {t('PIECES · EACH FITS THE 9-SECOND LIMIT', '块 · 每块都不超过 9 秒上限')}</text>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Public test fixture · cut depends on sound energy.', '公开测试例；实际切点由声音能量决定。')}</text>
       {:else if step === 4}
+      {@const piece1 = phone ? { x: 25, y: 68 } : { x: 60, y: 76 }}
+      {@const piece2 = phone ? { x: 25, y: 182 } : { x: 390, y: 76 }}
+      {@const pieceW = phone ? 250 : 270}
+      {@const pieceH = phone ? 108 : 118}
+      {@const join = phone ? { x: 25, y: 320, w: 250, h: 120 } : { x: 130, y: 232, w: 460, h: 100 }}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('RECOGNISE IN ORDER · JOIN IN ORDER', '按顺序识别 · 按顺序接回文字')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('join = put the text back in recording order', '合并 = 按录音顺序把文字接回来')}</text>
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 55} y="80" width={phone ? 230 : 250} height="95" rx="9" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 150 : 180} y="107" text-anchor="middle" class="label">{t('1 · RECOGNISE FIRST', '1 · 先识别第 1 块')}</text>
-      <text x={phone ? 150 : 180} y="148" text-anchor="middle" class="result">“Good”</text>
+      <rect x={piece1.x} y={piece1.y} width={pieceW} height={pieceH} rx="9" fill="var(--bg)" stroke="var(--line)" />
+      <text x={piece1.x + pieceW / 2} y={piece1.y + 20} text-anchor="middle" class="label">{t('PIECE 1 · 0 s → pause', '第 1 块 · 0 秒 → 停顿')}</text>
+      {#each Array.from({ length: 9 }, (_, i) => i) as i}
+        {@const height = 8 + ((i * 5) % 15)}
+        <line x1={piece1.x + 24 + i * (pieceW - 48) / 8} y1={piece1.y + 47 - height / 2} x2={piece1.x + 24 + i * (pieceW - 48) / 8} y2={piece1.y + 47 + height / 2} stroke="var(--muted)" stroke-width={phone ? 2 : 3} stroke-linecap="round" />
+      {/each}
+      {#if phase >= 1}<text in:fade={{ duration: 250 }} x={piece1.x + pieceW / 2} y={piece1.y + 92} text-anchor="middle" class="result">“Good”</text>{/if}
       </g>
-      {#if phase >= 1}
-      <line in:fade={{ duration: 250 }} x1={phone ? 150 : 310} y1={phone ? 180 : 127} x2={phone ? 150 : 345} y2={phone ? 200 : 127} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
       <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 415} y={phone ? 210 : 80} width={phone ? 230 : 250} height="95" rx="9" fill="var(--bg)" stroke="var(--line)" />
-      <text x={phone ? 150 : 540} y={phone ? 237 : 107} text-anchor="middle" class="label">{t('2 · RECOGNISE NEXT', '2 · 再识别第 2 块')}</text>
-      <text x={phone ? 150 : 540} y={phone ? 278 : 148} text-anchor="middle" class="result">“morning.”</text>
+      <rect x={piece2.x} y={piece2.y} width={pieceW} height={pieceH} rx="9" fill="var(--bg)" stroke="var(--line)" />
+      <text x={piece2.x + pieceW / 2} y={piece2.y + 20} text-anchor="middle" class="label">{t('PIECE 2 · pause → 10 s', '第 2 块 · 停顿 → 10 秒')}</text>
+      {#each Array.from({ length: 9 }, (_, i) => i) as i}
+        {@const height = 8 + ((i * 7) % 15)}
+        <line x1={piece2.x + 24 + i * (pieceW - 48) / 8} y1={piece2.y + 47 - height / 2} x2={piece2.x + 24 + i * (pieceW - 48) / 8} y2={piece2.y + 47 + height / 2} stroke="var(--muted)" stroke-width={phone ? 2 : 3} stroke-linecap="round" />
+      {/each}
+      {#if phase >= 2}<text in:fade={{ duration: 250 }} x={piece2.x + pieceW / 2} y={piece2.y + 92} text-anchor="middle" class="result">“morning.”</text>{/if}
       </g>
-      {/if}
-      {#if phase >= 2}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 337 : 211} text-anchor="middle" class="cut">{t('KEEP THIS ORDER · ADD ONE ENGLISH SPACE', '保持这个顺序 · 英文之间补一个空格')}</text>
-      {/if}
       {#if phase >= 3}
-      <line in:fade={{ duration: 250 }} x1={W / 2} y1={phone ? 348 : 224} x2={W / 2} y2={phone ? 365 : 241} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
-      <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 160} y={phone ? 372 : 250} width={phone ? 230 : 400} height="76" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={W / 2} y={phone ? 397 : 274} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT', '合并后的文字')}</text>
-      <text x={W / 2} y={phone ? 430 : 307} text-anchor="middle" class="result">“Good morning.”</text>
-      </g>
+      <rect in:fade={{ duration: 250 }} x={join.x} y={join.y} width={join.w} height={join.h} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+      {#if phase >= 4}
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 30} text-anchor="middle" class="label amber">{t('JOINED FINAL TEXT', '合并后的文字')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + join.h - 28} text-anchor="middle" class="result">“Good morning.”</text>
+      {:else}
+      <text in:fade={{ duration: 250 }} x={W / 2} y={join.y + 30} text-anchor="middle" class="label amber">{t('KEEP THIS ORDER · ADD ONE ENGLISH SPACE', '保持这个顺序 · 英文之间补一个空格')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2 - 14} y={join.y + join.h - 28} text-anchor="end" class="result">“Good</text>
+      <text in:fade={{ duration: 250 }} x={W / 2 + 14} y={join.y + join.h - 28} text-anchor="start" class="result">morning.”</text>
+      {/if}
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{VOXT_ASR_JOIN_PIECE_COUNT} {t('pieces', '块')} · {VOXT_ASR_JOIN_INSERTED_SPACES} {t('inserted space', '个补充空格')}</text>
       {:else if step === 5}
+      {@const tlX0 = phone ? 35 : 120}
+      {@const tlX1 = phone ? 265 : 600}
+      {@const tlY = phone ? 104 : 92}
+      {@const cardX = phone ? 25 : 120}
+      {@const cardW = phone ? 250 : 480}
+      {@const cardY = phone ? 150 : 140}
+      {@const cardH = phone ? 270 : 230}
+      {@const dotT = phase >= 5 ? 3 : phase >= 3 ? 2.1 : phase >= 2 ? 1.1 : phase >= 1 ? 0.1 : 0}
+      {@const shownText = phase >= 3 ? draftText[2] : phase >= 2 ? draftText[1] : phase >= 1 ? draftText[0] : ''}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LOCAL OMNI · PREVIEW, THEN FINAL', '本机 Omni · 先预览，再最终识别')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('default Qwen3-ASR route · LiveResult off', '默认 Qwen3-ASR 路线 · LiveResult 关闭')}</text>
-      <rect x={phone ? 35 : 180} y="72" width={phone ? 230 : 360} height="58" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-      <text x={W / 2} y="96" text-anchor="middle" class="label">{t('AUDIBLE SOUND STARTS · 3-SECOND EXAMPLE', '可闻声音开始 · 本例录 3 秒')}</text>
-      <text x={W / 2} y="118" text-anchor="middle" class="detail">{t(`first decode after about ${VOXT_OMNI_FIRST_DECODE_MS} ms`, `约 ${VOXT_OMNI_FIRST_DECODE_MS} ms 后开始第一次解码`)}</text>
-      {#each draftText as text, i}
-        {@const x = phone ? 35 : 30 + i * 230}
-        {@const y = phone ? 150 + i * 80 : 160}
-        {#if phase >= i + 1}
-        <g in:fade={{ duration: 250 }}>
-        <rect x={x} y={y} width={phone ? 230 : 200} height="65" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={x + (phone ? 115 : 100)} y={y + 22} text-anchor="middle" class="detail">+{VOXT_OMNI_PREVIEW_TIMES_MS[i] / 1000} s · {t('DRAFT', '草稿')} {i + 1}</text>
-        <text x={x + (phone ? 115 : 100)} y={y + 49} text-anchor="middle" class="result">“{text}”</text>
-        </g>
-        {/if}
+
+      <text x={tlX0} y={tlY - 12} class="detail">0 s</text>
+      <text x={tlX1} y={tlY - 12} text-anchor="end" class="detail amber">3 s · {t('STOP', '停止')}</text>
+      <line x1={tlX0} y1={tlY} x2={tlX1} y2={tlY} stroke="var(--line)" />
+      <line in:fade={{ duration: 200 }} x1={tlX1} y1={tlY - 8} x2={tlX1} y2={tlY + 8} stroke="var(--gen)" stroke-width="2" />
+      {#each [0.1, 1.1, 2.1] as tickTime}
+        <line x1={tlX0 + (tlX1 - tlX0) * tickTime / 3} y1={tlY - 6} x2={tlX0 + (tlX1 - tlX0) * tickTime / 3} y2={tlY + 6} stroke="var(--muted)" stroke-width="1.5" />
       {/each}
-      {#if phase >= 4}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 399 : 278} text-anchor="middle" class="cut">{t('ABOUT EVERY 1 SECOND · THE DRAFT CAN CHANGE', '约每 1 秒更新 · 草稿可以变化')}</text>
+      <circle cx={tlX0 + (tlX1 - tlX0) * dotT / 3} cy={tlY} r="5" fill="var(--accent)" />
+
+      <rect x={cardX} y={cardY} width={cardW} height={cardH} rx="12" fill="var(--bg)" stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 5 ? 2 : 1.5} />
+      <text x={W / 2} y={cardY + 26} text-anchor="middle" class={phase >= 5 ? 'label amber' : 'label'}>{phase >= 5 ? t('FINAL · ONE PASS OVER 3 s', '最终识别 · 重听完整 3 秒') : t('LIVE TEXT BOX · THE SAME BOX', '实时文字框 · 一直是同一个')}</text>
+      <text x={W / 2} y={cardY + 52} text-anchor="middle" class="detail">{phase >= 5 ? t(`LiveResult off · stop at ${VOXT_ASR_FILE_SECONDS} s`, `LiveResult 关闭 · ${VOXT_ASR_FILE_SECONDS} 秒处停止`) : phase >= 4 ? t('about every 1 second · the draft can change', '约每 1 秒更新 · 草稿可以变化') : phase >= 3 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[2] / 1000} s · ${t('PREVIEW 3', '预览 3')}` : phase >= 2 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[1] / 1000} s · ${t('PREVIEW 2', '预览 2')}` : phase >= 1 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[0] / 1000} s · ${t('PREVIEW 1', '预览 1')}` : t(`first decode after about ${VOXT_OMNI_FIRST_DECODE_MS} ms`, `约 ${VOXT_OMNI_FIRST_DECODE_MS} ms 后开始第一次解码`)}</text>
+      {#if phase >= 1}
+      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + (phone ? 130 : 120)} text-anchor="middle" class="result">“{shownText}”</text>
       {/if}
+      <text x={W / 2} y={cardY + (phone ? 180 : 165)} text-anchor="middle" class="detail" class:muted={phase < 5}>{phase >= 5 ? t('the whole 3 seconds is recognised again', '重新识别完整 3 秒') : phase >= 1 ? t('each preview replaces the text in this box', '每份预览都在这个框里替换上一份') : t('waiting for the first preview', '等待第一份预览')}</text>
       {#if phase >= 5}
-      <line in:fade={{ duration: 250 }} x1={W / 2} y1={phone ? 405 : 288} x2={W / 2} y2={phone ? 420 : 305} stroke="var(--muted)" stroke-width="2" marker-end="url(#asr-route-arrow)" />
-      <g in:fade={{ duration: 250 }}>
-      <rect x={phone ? 35 : 150} y={phone ? 427 : 315} width={phone ? 230 : 420} height="90" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-      <text x={W / 2} y={phone ? 450 : 340} text-anchor="middle" class="label amber">STOP · 3 s → FINAL</text>
-      <text x={W / 2} y={phone ? 480 : 370} text-anchor="middle" class="result">“Good morning.”</text>
-      <text x={W / 2} y={phone ? 501 : 393} text-anchor="middle" class="detail">{t('recognise the whole recording again', '重新识别完整录音')}</text>
-      </g>
+      <line in:fade={{ duration: 250 }} x1={tlX0} y1={cardY + cardH + 16} x2={tlX1} y2={cardY + cardH + 16} stroke="var(--gen)" stroke-width="2" />
+      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + cardH + 34} text-anchor="middle" class="label amber">{t('ONE FINAL PASS · THE WHOLE 3 s', '一次最终识别 · 完整 3 秒')}</text>
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Decode schedule, not a measured-latency promise.', '这是解码节拍，不是实测延迟承诺。')}</text>
       {:else if step === 6}
