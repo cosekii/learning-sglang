@@ -107,3 +107,42 @@ $$\Delta P=40-28=12,\qquad \Delta F=32-20=12$$
 第 2 张卡问另一件事：四个较小的 loss 批次能否免去权重更新前等待完整 rollout 的时间？
 
 来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`。
+
+## 第 4 步 · 累积四个 loss 批次再更新一次
+
+**一句话。** gradient accumulation 让 1024 条 trajectory 全部来自 policy v0，但 loss 仍要等完整 rollout，再由四批 256 条记录合成一次更新。
+
+### 图上是什么
+
+- rollout 框起初是 0/1024 条完成记录，loss 正在等待。随后同一个框变成 1024/1024，全部由 policy v0 生成。
+- 四张蓝色 loss 卡各读 256 条记录并累加梯度。先出现前两批，再出现后两批。
+- 四批都结束后，橙色更新框才把权重从 v0 改成 v1。
+- 左下卡单独看显存作用：这份示意账里，一个 loss 批次一次放 256 条记录，而不是全部 1024 条。
+- 右下卡单独看未改变的等待：loss 1 之前仍要集齐 1024 条完整 trajectory。
+- 第 17 章第 6 步用 token 来源定义 strict on-policy。本例训练 token 全来自 v0，而 v0 在唯一一次更新前始终是当前 policy。
+
+### 公式与符号
+
+$$N=Km,\qquad G=\sum_{i=1}^{K}g_i$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N$ | 可用于这次更新的完整记录数 | 原文：1024 |
+| $K$ | 更新前的 loss 小批次数 | 原文：4 |
+| $m$ | 每个小批次的记录数 | $N/K=256$ |
+| $g_i$ | 第 $i$ 个小批次产生的梯度信号 | 只累积，不单独更新 |
+| $G$ | 唯一一次更新使用的累积梯度 | 四批之和 |
+
+### 代入图上的数
+
+$$1{,}024=4\times256,\qquad G=g_1+g_2+g_3+g_4$$
+
+四次梯度累加后只有一次参数更新。1024 条 trajectory 全来自 v0，所以本例保持 strict on-policy。loss 1 没有提前开始，图上也没有真实秒数或显存字节数。
+
+原文提醒 rollout 与 training 反复切换可能增加开销。这里只把它列为可能的成本，不声称测到了变慢。
+
+### 接下来
+
+第 3 张卡离开 rollout 调度，打开另一个限制：已启动引擎的计算图只有 12 个位置，一条请求却需要 16 个。
+
+来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`。strict on-policy 的 token 来源定义回指第 17 章第 6 步。

@@ -54,6 +54,21 @@
     footZh: '构造对照；prefill 和 decode 各自使用同一刻度。',
     mobileFoot: 'Constructed; shared scale per metric.',
     mobileFootZh: '构造例；每项各自同尺。',
+  }, {
+    caption: `Four microbatches update weights only after all four finish. The full ${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')}-request rollout still comes first.`,
+    captionZh: `四个小批次都算完，才更新一次权重。完整 ${N.GRAD_TOTAL_REQUESTS} 请求 rollout 仍排在最前。`,
+    title: 'Follow-ups · 2 of 3: accumulate gradients',
+    titleZh: '后续选择 · 2/3：累积梯度',
+    mobileTitle: '2 of 3 · gradient accumulation',
+    mobileTitleZh: '2/3 · 累积梯度',
+    subtitle: 'gradient accumulation = add loss signals from smaller batches, then update once',
+    subtitleZh: 'gradient accumulation = 小批次先累加梯度，最后更新一次',
+    mobileSubtitle: '4 × 256 records → one update',
+    mobileSubtitleZh: '4 × 256 条 → 更新一次',
+    foot: 'Article example; timing and memory sizes are schematic.',
+    footZh: '原文算例；时间和显存大小仅作示意。',
+    mobileFoot: 'Article example; schematic sizes.',
+    mobileFootZh: '原文算例；大小仅示意。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -72,7 +87,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4, 4];
+  const PHASE_COUNTS = [5, 4, 4, 6];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -95,7 +110,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720, 860][step] : [560, 480, 600][step]);
+  const H = $derived(phone ? [790, 720, 860, 800][step] : [560, 480, 600, 580][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -287,6 +302,69 @@
         <text x="63" y="805" class="tiny">decode · 0–32</text>
         <rect x="170" y="794" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
         <text x="188" y="805" class="tiny">prefill · 0–40</text>
+      {:else if step === 3 && !phone}
+        <g data-rollout="complete-records">
+          <rect x="40" y="82" width="640" height="90" rx="12" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="360" y="112" text-anchor="middle" class="small strong">rollout · policy v0</text>
+          <text x="360" y="145" text-anchor="middle" class="result">{phase >= 1 ? `${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')} / ${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')} complete · all trajectories ready` : `0 / ${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')} complete · loss is waiting`}</text>
+        </g>
+        {#each Array.from({ length: N.GRAD_MICROBATCHES }, (_, i) => i) as i}
+          <g opacity={phase >= 2 + Math.floor(i / 2) ? 1 : 0} class="reveal" data-microbatch={i + 1}>
+            <rect x={40 + i * 160} y="205" width="145" height="105" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={112 + i * 160} y="234" text-anchor="middle" class="small strong">loss {i + 1}</text>
+            <text x={112 + i * 160} y="264" text-anchor="middle" class="result">{N.GRAD_MICROBATCH_SIZE} records</text>
+            <text x={112 + i * 160} y="291" text-anchor="middle" class="tiny">gradient +</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-weight-update="once">
+          <rect x="220" y="340" width="280" height="70" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="360" y="369" text-anchor="middle" class="small strong">update weights once</text>
+          <text x="360" y="394" text-anchor="middle" class="result">v0 → v1</text>
+        </g>
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <rect x="40" y="438" width="300" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="190" y="466" text-anchor="middle" class="small strong">loss batch</text>
+          <text x="190" y="492" text-anchor="middle" class="result">{N.GRAD_MICROBATCH_SIZE} records at a time</text>
+          <rect x="380" y="438" width="300" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="530" y="466" text-anchor="middle" class="small strong">rollout wait</text>
+          <text x="530" y="492" text-anchor="middle" class="result">all {N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')} before loss 1</text>
+        </g>
+        <rect x="220" y="530" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="240" y="541" class="tiny">rollout + loss</text>
+        <rect x="390" y="530" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="410" y="541" class="tiny">one update</text>
+      {:else if step === 3}
+        <g data-rollout="complete-records">
+          <rect x="20" y="78" width="260" height="92" rx="11" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="150" y="106" text-anchor="middle" class="small strong">rollout · policy v0</text>
+          <text x="150" y="137" text-anchor="middle" class="result">{phase >= 1 ? `${N.GRAD_TOTAL_REQUESTS} / ${N.GRAD_TOTAL_REQUESTS} complete` : `0 / ${N.GRAD_TOTAL_REQUESTS} complete`}</text>
+          <text x="150" y="158" text-anchor="middle" class="tiny">{phase >= 1 ? 'all trajectories ready' : 'loss is waiting'}</text>
+        </g>
+        {#each Array.from({ length: N.GRAD_MICROBATCHES }, (_, i) => i) as i}
+          <g opacity={phase >= 2 + Math.floor(i / 2) ? 1 : 0} class="reveal" data-microbatch={i + 1}>
+            <rect x={20 + (i % 2) * 140} y={200 + Math.floor(i / 2) * 115} width="120" height="100" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={80 + (i % 2) * 140} y={200 + Math.floor(i / 2) * 115 + 27} text-anchor="middle" class="small strong">loss {i + 1}</text>
+            <text x={80 + (i % 2) * 140} y={200 + Math.floor(i / 2) * 115 + 56} text-anchor="middle" class="result">{N.GRAD_MICROBATCH_SIZE} records</text>
+            <text x={80 + (i % 2) * 140} y={200 + Math.floor(i / 2) * 115 + 81} text-anchor="middle" class="tiny">gradient +</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-weight-update="once">
+          <rect x="45" y="445" width="210" height="70" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="474" text-anchor="middle" class="small strong">update once</text>
+          <text x="150" y="499" text-anchor="middle" class="result">v0 → v1</text>
+        </g>
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <rect x="20" y="545" width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="571" text-anchor="middle" class="small strong">loss batch</text>
+          <text x="150" y="596" text-anchor="middle" class="result">{N.GRAD_MICROBATCH_SIZE} records at a time</text>
+          <rect x="20" y="630" width="260" height="68" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="656" text-anchor="middle" class="small strong">rollout wait</text>
+          <text x="150" y="681" text-anchor="middle" class="result">all {N.GRAD_TOTAL_REQUESTS} before loss 1</text>
+        </g>
+        <rect x="48" y="728" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="66" y="739" class="tiny">rollout + loss</text>
+        <rect x="174" y="728" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="192" y="739" class="tiny">one update</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

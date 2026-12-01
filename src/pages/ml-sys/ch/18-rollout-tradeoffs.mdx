@@ -19,6 +19,8 @@ Step 2 is a chapter map. Routing changes both prefill reuse and decode balance, 
 
 Step 3 keeps Step 1's eight requests fixed and constructs a decode-balanced alternative. Each worker receives two A and two B requests, so both decode totals are $2\times8+2\times2=20$ instead of 32 and 8. Each worker now computes both 6-token prefixes, so prefill rises from $2\times(6+4\times2)=28$ to $2\times2\times(6+2\times2)=40$. This is a constructed cost comparison, not a routing policy prescribed or measured by the article.
 
+Step 4 follows `readme.md:105-109`. The article splits 1,024 complete records into four loss batches of 256 and updates model parameters only after all four. Because every trajectory already came from policy v0, this preserves strict on-policy data for that update. Gradient accumulation addresses the memory cost of using many complete records at once; it does not remove the wait to obtain those complete trajectories. The 256-at-a-time memory card is schematic, not a byte measurement. The article also notes possible rollout/training switching overhead without providing a timing.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 keeps Step 1's eight requests fixed and constructs a decode-balanced alte
 第 2 步给出本章地图：路由同时影响 prefill 复用和 decode 均衡，推迟权重更新改变每批 loss 的记录数，扩大计算图改变容量。三张卡对应不同瓶颈，不是原文要求按顺序执行的组合。
 
 第 3 步固定第 1 步的八个请求，构造一个按 decode 均衡的分配。每个 worker 分到两个 A 和两个 B，decode 都变成 $2\times8+2\times2=20$，不再是 32 和 8。每个 worker 现在要计算两段 6-token prefix，因此 prefill 从 $2\times(6+4\times2)=28$ 增到 $2\times2\times(6+2\times2)=40$。这是构造的成本对照，不是原文指定或实测的路由策略。
+
+第 4 步依据 `readme.md:105-109`。原文把 1024 条完整记录分成四批 256 条计算 loss，四批都算完才更新模型参数。所有 trajectory 已经由 policy v0 生成，因此这次更新仍使用 strict on-policy 数据。gradient accumulation 解决一次使用大量完整记录的显存压力，不能省去获得完整 trajectory 的等待。「一次 256 条」的显存卡只是示意，不是字节测量。原文还指出 rollout／training 反复切换可能有开销，但没有给出计时。
 
 </details>
