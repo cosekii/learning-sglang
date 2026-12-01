@@ -8,10 +8,16 @@
 - 请求指定 model M，带一张图片。worker A 只接收文字，不能接收这个请求；worker B 接收图片输入，可以接收。
 - 两个 worker 起初都是候选。图片检查先排除 A，留下一个候选。确认 B 能接收图片后，才出现蓝色的 dispatch 路径。指向 A 的虚线不是实际 dispatch。
 - 数字是两个已配置 worker、一个图片请求、最后留下的一个兼容 worker。它们是构造值，不是 benchmark。
+- 最后一轮另换一组 worker 能力，同一 POST 不变，但 B 也只接收文字。两个 worker 都被排除，留下 `0 个兼容`。客户端收到 `422`，error type 是 `invalid_request_error`，code 是 `no_compatible_worker`。
+- `admission lease` 是选择 worker 前取得的 router 容量槽位。选择失败会丢弃它，图上写 `1 → 0`。没有 worker 被选中，所以 worker 的 `active` 保持 `0 → 0`，不会加一。
 
 ### 这里的兼容是什么意思
 
-兼容先看 worker 配置的 service profile，不看它当前有多快。后面步骤才加入 health 和活跃请求数。一个 worker 即使很快，不能接收这种输入形式，仍然不是候选。
+`service profile` 是 worker 声明的一组请求能力组合。兼容先看这组配置，不看 worker 当前有多快。后面步骤才加入 health 和活跃请求数。一个 worker 即使很快，不能接收这种输入形式，仍然不是候选。
+
+router 先检查 profile，再检查 health。没有匹配的 profile 会返回 `NoEligibleProfile`，relay 把它映射为 `NoCompatibleWorker`；HTTP 响应是 `422 invalid_request_error`，code 为 `no_compatible_worker`。这不同于第 4 步 profile 兼容、但没有 healthy worker 的情况。
+
+请求在 dispatch 前已经取得 global 和 service-class 的 `AdmissionLease`。返回选择错误时会丢弃这个 lease，释放两类许可。只有选中 worker 后才创建 `RequestLease`，所以这次失败不会增加 worker 活跃数。
 
 router 的 typed-image 集成测试使用同样边界：图片请求只会到 profile 支持 typed image 输入的 worker。
 
@@ -19,7 +25,7 @@ router 的 typed-image 集成测试使用同样边界：图片请求只会到 pr
 
 router 需要请求事实才能过滤 profile。下一步看它什么时候能沿用已知契约，什么时候必须分类请求体。
 
-来源：`sglang_omni_router/tests/chat_http.rs:1075-1098`；`sglang_omni_router/src/worker_pool/mod.rs:338-373,544-578`。
+来源：<code>sglang_omni_router/<wbr>tests/<wbr>chat_http.rs:1075-1098</code>；<code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>mod.rs:338-373,544-578</code>；<code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>admission.rs:49-88</code>；<code>sglang_omni_router/<wbr>src/<wbr>http_relay/<wbr>mod.rs:392-397</code>；<code>sglang_omni_router/<wbr>src/<wbr>error.rs:191-196</code>。
 
 ## 第 2 步 · 选择前先确定路由事实
 
@@ -76,12 +82,16 @@ router 使用“任意一整行匹配即可”的检查。它不会对多行取�
 
 ### 图上是什么
 
-- `health probe` 是向 worker 配置的健康网址发送 HTTP GET。任意 2xx 状态算成功，也就是 HTTP 状态 200 到 299。其他状态、传输错误或 timeout 算失败。timeout 指超过探测期限仍没有回应。
+- `health probe` 是向 worker 配置的健康网址发送 HTTP GET。任意 2xx 状态算成功，也就是 HTTP 状态 200 到 299。其他状态或 timeout 算失败。timeout 指超过探测期限仍没有回应。
 - 每个 worker 从不可选择的 `UNKNOWN` 开始。左图连续两次 200 后成为 `HEALTHY`，右图连续三次失败后成为 `UNHEALTHY`。
 - 只有 `HEALTHY` 能进入选择，`UNKNOWN` 和 `UNHEALTHY` 都被排除。
 - 两次成功和三次失败是随仓库发布的默认值，不是固定协议规则。部署者可以配置两个门槛。
+- 最后一轮沿用第 1 步的图片 POST 和兼容 profile，但 `0 个 healthy`。客户端收到 `503`，error type 是 `server_error`，code 是 `router_unavailable`。
+- 与第 1 步相同，已经取得的 `AdmissionLease` 被丢弃，图上写 `1 → 0`。没有 worker 被选中，所以 worker 的 `active` 保持 `0 → 0`。
 
-### 代入图上的数
+### 探测规则背景 · 本步未画
+
+这个实现视角补充两列连击、清零规则和传输错误。舞台只画每个面板当前的连击，不画传输错误。传输错误也算一次探测失败。
 
 | 探测结果 | 成功连击 | 失败连击 | 状态 |
 |---|---:|---:|---|
@@ -96,11 +106,15 @@ router 使用“任意一整行匹配即可”的检查。它不会对多行取�
 
 应用响应不会直接设置这些状态。传输或协议失败可以请求立即探测，但 health 仍由普通探测门槛决定。
 
+profile 过滤先于 health 过滤。最后一轮有匹配的 profile，但没有 healthy worker，所以 dispatch 返回 `Unavailable`，再映射为 `RouterUnavailable`。HTTP 响应是 `503 server_error`，code 为 `router_unavailable`。如果没有匹配的 profile，会先得到第 1 步的 `422`，不会走到这个 health 结果。
+
+已经取得的 `AdmissionLease` 随错误被丢弃，释放 global 和 service-class 许可。`RequestLease` 和 worker 负载守卫都没有创建，所以活跃数不会增加。
+
 ### 接下来
 
 剩下的 worker 既兼容又 healthy。下一步用 round robin 在它们之间轮换，不比较活跃请求数。
 
-来源：`sglang_omni_router/src/worker_pool/health.rs:10-17,211-308`；`sglang_omni_router/src/worker_pool/mod.rs:124-126`；`sglang_omni_router/src/config.rs:290-325`；`sglang_omni_router/src/http_relay/mod.rs:188-226`。
+来源：<code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>health.rs:10-17,211-308</code>；<code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>mod.rs:124-126,544-578</code>；<code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>admission.rs:49-88</code>；<code>sglang_omni_router/<wbr>src/<wbr>config.rs:290-325</code>；<code>sglang_omni_router/<wbr>src/<wbr>http_relay/<wbr>mod.rs:188-226,392-397</code>；<code>sglang_omni_router/<wbr>src/<wbr>error.rs:191-196</code>。
 
 ## 第 5 步 · 用 round robin 轮换
 

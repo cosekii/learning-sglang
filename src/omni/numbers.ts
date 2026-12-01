@@ -382,6 +382,8 @@ export const STREAM_TRACE_READ_FINISH_S = 2.5;
 // Constructed router examples; health thresholds are the shipped defaults.
 export const ROUTER_WORKER_COUNT = 2;
 export const ROUTER_COMPATIBLE_WORKER_COUNT = 1;
+export const ROUTER_NO_COMPATIBLE_STATUS = 422;
+export const ROUTER_UNAVAILABLE_STATUS = 503;
 export const ROUTER_HEALTH_SUCCESS_THRESHOLD = 2;
 export const ROUTER_HEALTH_FAILURE_THRESHOLD = 3;
 export const ROUTER_ROUND_ROBIN_WORKERS = ['A', 'B', 'C'] as const;

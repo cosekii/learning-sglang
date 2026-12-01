@@ -8,10 +8,16 @@
 - The request names model M and carries one image. Worker A accepts only text, so it cannot take this request. Worker B accepts image input and can take it.
 - Both workers begin as candidates. The image check removes A and leaves one candidate. It then confirms B before the blue dispatch path appears. The dashed path to A is not a dispatch.
 - The counts are two configured workers, one image request and one remaining compatible worker. They are constructed, not a benchmark.
+- A separate final set of worker capabilities keeps the same POST but makes B text-only too. Both workers are removed, leaving `0 compatible`. The client receives `422`, error type `invalid_request_error`, code `no_compatible_worker`.
+- An `AdmissionLease` is a router-capacity slot acquired before worker selection. The failed selection drops it, shown as `1 → 0`. No worker is selected, so worker `active` stays `0 → 0` rather than increasing.
 
 ### What compatibility means here
 
-Compatibility starts with the worker's configured service profile, not its current speed. Later steps add health and active-request counts. A worker that is fast but cannot accept the input form is still not a candidate.
+A `service profile` is a worker's advertised combination of request capabilities. Compatibility starts with that configured combination, not the worker's current speed. Later steps add health and active-request counts. A worker that is fast but cannot accept the input form is still not a candidate.
+
+The router checks profiles before health. Zero matching profiles returns `NoEligibleProfile`, which the relay maps to `NoCompatibleWorker`; the HTTP response is `422 invalid_request_error` with code `no_compatible_worker`. This differs from having compatible profiles with no healthy worker in Step 4.
+
+The request acquires its global and service-class `AdmissionLease` before dispatch. Returning the dispatch error drops that lease and releases both permits. `RequestLease` is created only after a worker is selected, so this failure never increments worker active load.
 
 The router's typed-image integration test uses the same boundary: the image request reaches only the worker whose profile supports typed image input.
 
@@ -19,7 +25,7 @@ The router's typed-image integration test uses the same boundary: the image requ
 
 The router needs request facts before it can filter profiles. The next step shows when it can reuse a known contract and when it must classify the body.
 
-Sources: `sglang_omni_router/tests/chat_http.rs:1075-1098`; `sglang_omni_router/src/worker_pool/mod.rs:338-373,544-578`.
+Sources: <code>sglang_omni_router/<wbr>tests/<wbr>chat_http.rs:1075-1098</code>; <code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>mod.rs:338-373,544-578</code>; <code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>admission.rs:49-88</code>; <code>sglang_omni_router/<wbr>src/<wbr>http_relay/<wbr>mod.rs:392-397</code>; <code>sglang_omni_router/<wbr>src/<wbr>error.rs:191-196</code>.
 
 ## Step 2 · Learn routing facts before selection
 
@@ -76,12 +82,16 @@ Sources: `sglang_omni_router/src/worker_pool/profile.rs:754-904,1129-1131,1311-1
 
 ### On the stage
 
-- A `health probe` is an HTTP GET to the worker's configured health URL. Any 2xx status, meaning every HTTP status from 200 through 299, counts as success. Another status, a transport error or a timeout counts as failure. A timeout means the worker has not replied by the probe deadline.
+- A `health probe` is an HTTP GET to the worker's configured health URL. Any 2xx status, meaning every HTTP status from 200 through 299, counts as success. Another status or a timeout counts as failure. A timeout means the worker has not replied by the probe deadline.
 - Every worker starts `UNKNOWN`, which is not selectable. The left panel reaches `HEALTHY` after two consecutive 200 responses. The right panel reaches `UNHEALTHY` after three consecutive failures.
 - Only `HEALTHY` enters selection. `UNKNOWN` and `UNHEALTHY` are both excluded.
 - Two successes and three failures are shipped defaults, not fixed protocol rules. Operators can configure both thresholds.
+- A separate final run keeps Step 1's image POST and compatible profiles, but has `0 healthy` workers. The client receives `503`, error type `server_error`, code `router_unavailable`.
+- As in Step 1, the acquired `AdmissionLease` is dropped and shown as `1 → 0`. No worker is selected, so worker `active` stays `0 → 0`.
 
-### The numbers on the stage
+### Probe rules behind the stage · not drawn
+
+This implementation view adds both streak columns, their reset rules and transport errors. The stage shows only the current streak in each panel and does not draw a transport error. A transport error also counts as a failed probe.
 
 | Probe result | Success streak | Failure streak | State |
 |---|---:|---:|---|
@@ -96,11 +106,15 @@ A success resets the failure streak to zero. A failure resets the success streak
 
 Application responses do not directly set these states. A transport or protocol failure can request an immediate probe, but the ordinary probe thresholds decide health.
 
+Profile filtering runs before health filtering. The separate run has matching profiles but no healthy worker, so dispatch returns `Unavailable`, mapped to `RouterUnavailable`. The HTTP response is `503 server_error` with code `router_unavailable`. If no profile matched, Step 1's `422` would win before this health check.
+
+The already-acquired `AdmissionLease` is dropped with this error, releasing its global and service-class permits. No `RequestLease` or worker-load guard is created, so active load does not increase.
+
 ### Next
 
 The remaining workers are compatible and healthy. The next step uses round robin to rotate through them without comparing active-request counts.
 
-Sources: `sglang_omni_router/src/worker_pool/health.rs:10-17,211-308`; `sglang_omni_router/src/worker_pool/mod.rs:124-126`; `sglang_omni_router/src/config.rs:290-325`; `sglang_omni_router/src/http_relay/mod.rs:188-226`.
+Sources: <code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>health.rs:10-17,211-308</code>; <code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>mod.rs:124-126,544-578</code>; <code>sglang_omni_router/<wbr>src/<wbr>worker_pool/<wbr>admission.rs:49-88</code>; <code>sglang_omni_router/<wbr>src/<wbr>config.rs:290-325</code>; <code>sglang_omni_router/<wbr>src/<wbr>http_relay/<wbr>mod.rs:188-226,392-397</code>; <code>sglang_omni_router/<wbr>src/<wbr>error.rs:191-196</code>.
 
 ## Step 5 · Rotate with round robin
 

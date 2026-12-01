@@ -13,6 +13,19 @@
 
 ---
 
+## 2026-12-01 04:48 PST · lane k1 · Omni-82 Chapter 15 Steps 1／4 空候选响应与租约释放
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `f594ea73`，工作树干净；`d29a1bff` 已完成 Omni-81，因此接 direction 的下一单元 Omni-82。只改 Chapter 15 Steps 1／4 的组件、双语 deep、MDX、router 状态码常量、生成 transcript、目标审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：pinned `worker_pool/mod.rs:544-578@3a31bd72` 先检查 profile，再检查 health；`http_relay/mod.rs:392-397` 与 `error.rs:191-196` 分别映射 `NoCompatibleWorker→422` 和 `RouterUnavailable→503`。Step 1 在成功 dispatch 后另换一组 worker 能力，同一图片 POST 得到 `0 compatible → 422 invalid_request_error / no_compatible_worker`；Step 4 在门槛动画后另起一轮，保留兼容 profile 但没有 healthy worker，得到 `503 server_error / router_unavailable`。两步都画出 `AdmissionLease（router 槽位）1 → 0` 和 `active = 已选但未完成的工作 · 0 → 0`，对应 `admission.rs:49-88` 的错误丢弃与未创建 worker 负载守卫。
+- **负控与正控**：`.bot/out/omni82-before/report.json` 为 **12 入口、42 舞台状态、66 个合同缺失**，双语 desktop／中文 390 px 的 direct／previous 都缺少空候选响应和两本账。修复后 `.bot/out/omni82-after/report.json` 为 **28 入口、48 舞台状态＋16 deep 状态、`failures=[]`**；逐相断言两组错误 type／code、lease 1→0、active 0→0、手机独立算例标签和原成功前置状态。最低 **10.97509765625 CSS px**，文字重叠、SVG 出界、页面与 deep 横溢均为 0，drawer 焦点进入、圈定、Escape 关闭和焦点返回全过。可复跑 `BASE=http://localhost:4528/learning-sglang node .bot/out/omni82-router-empty-audit.mjs`。
+- **冷读返工**：explore 首轮 NO-GO，指出手机没有标出独立算例、Step 1 先用未解释的 profile、Step 4 deep 把未画的 transport error 和双连击写成图上内容、审计含旧文本。现已分别改为 `SEPARATE CAPABILITIES`／`SEPARATE RUN` 及中文「另一组能力／另一轮」，舞台改用 worker 能力的大白话并在 deep 定义 service profile，未画规则移到 `not drawn`／「本步未画」小节，再从当前源码重跑矩阵。双语长来源路径补 `<wbr>` 后，Steps 1／4 的英中 360／390／430 px drawer 均无横溢；这也覆盖 Omni-88 所述 Step 4 路径材料，但不自行销项。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **77 页**通过；Chapter 15 transcript 连续两次均为 **9 步、0 flags、2,514 词**，SHA-256 `de3b0975adb0120c5860f197f58f850d809ddf2092e9bf848e3a566231e00586`；readability **9 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 15`、正确 BASE 的 `zh-check`、英中全章 360／390／430 px mobile 和中文 Steps 1／4 字号门全过；`git diff --check` 通过。未跑全站回归。
+- **独立终审与作者定点复评，非协调 verdict**：explore 对上述四项返修复审为 **scoped GO**，无剩余 must-fix。Step 1 复述为「router 检查哪些 server 能收图片；没有能收的，就返回错误并归还预留槽位，不在任何 server 上开始工作」；Step 4 复述为「router 只选连续通过健康检查的 server；没有通过的，也返回错误并归还槽位」。两步均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **23/24**、新增冷读洞 **0**；原 #5 色块图例各保 **1/2**，达到完成线但不伪称满分。Omni-82／88 是否关闭由协调固定复审决定，不扩成整章 GO。
+- **证据边界**：代表图 `.bot/out/omni82-shots-desktop/s1-en.png`、`s4-en.png` 和 `.bot/out/omni82-shots-phone/s1-zh.png`、`s4-zh.png` 已由 `npm run shot` 生成；审计另存双语各相位和 drawer-open 图。当前模型尝试读取 PNG，工具返回不支持图像输入，因此未目检或声称视觉通过。结论来自 pinned 源码、修复前后真实 DOM、逐相几何、机械门和独立文本冷读。未跑真实 router、SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4528** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4528 --config .bot/out/astro-z02.mjs`，地址 `http://localhost:4528/learning-sglang/omni/ch/15-router-worker-selection/?step=1`。下一步先核对 Omni-88 的本批断行材料，不重复改写；随后按 direction 接 **Omni-89→87→84→86→85→83**，P2 不提前处理。
+
+---
+
 ## 2026-12-01 04:02 PST · lane k1 · Omni-81 Chapter 3 Step 4 取消先于记录清理
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `75cf732b`，工作树干净。按 direction 只修 P0 **Omni-81**，改动限于 Chapter 3 Step 4 的组件、双语 deep 和本报告；Omni-73 与其他 finding、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。

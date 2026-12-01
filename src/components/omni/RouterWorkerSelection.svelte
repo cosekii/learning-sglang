@@ -8,6 +8,8 @@
   import {
     ROUTER_WORKER_COUNT,
     ROUTER_COMPATIBLE_WORKER_COUNT,
+    ROUTER_NO_COMPATIBLE_STATUS,
+    ROUTER_UNAVAILABLE_STATUS,
     ROUTER_HEALTH_SUCCESS_THRESHOLD,
     ROUTER_HEALTH_FAILURE_THRESHOLD,
     ROUTER_ROUND_ROBIN_WORKERS,
@@ -27,8 +29,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Two workers share one URL, but only B accepts this image. The router must check compatibility before taking turns.',
-    captionZh: '两个 worker 共用一个网址，但只有 B 接收这张图片。router 轮流选择前，必须先检查是否兼容。',
+    caption: 'Only B accepts this image. With no compatible worker, the same request gets 422 and releases its admission lease.',
+    captionZh: '只有 B 接收这张图片。没有兼容 worker 时，同一请求返回 422，并释放 admission lease。',
   }, {
     caption: 'When workers accept the same requests, the router can skip body classification. Otherwise it reads routing facts before choosing.',
     captionZh: 'worker 接收的请求相同时，router 可以跳过请求体分类。请求不同时，先读路由事实再选择。',
@@ -36,8 +38,8 @@
     caption: 'One profile row must satisfy the whole request. A cannot combine M from row 1 with image support from row 2.',
     captionZh: '同一个 profile 行必须满足整个请求。A 不能把第 1 行的 M 和第 2 行的图片能力拼起来。',
   }, {
-    caption: 'Only healthy workers can be selected. Defaults: two consecutive successes mark healthy; three consecutive failures mark unhealthy.',
-    captionZh: '只有 healthy worker 能被选中。默认连续 2 次探测成功转为 healthy，连续 3 次失败转为 unhealthy。',
+    caption: 'Only healthy workers can be selected. If none is healthy, the same image request gets 503 and releases its admission lease.',
+    captionZh: '只有 healthy worker 能被选中。没有 healthy worker 时，同一图片请求返回 503，并释放 admission lease。',
   }, {
     caption: 'Round robin rotates through compatible healthy workers. It does not compare their active request counts.',
     captionZh: 'round robin 在兼容且 healthy 的 worker 之间轮换。它不比较活跃请求数。',
@@ -93,10 +95,10 @@
   const LEAST_SEQUENCE_PHASE = leastSteps.length * 2 + 1;
   const LEAST_FINAL_PHASE = LEAST_SEQUENCE_PHASE + 1;
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 750, 830, 840, 680, 790, 760, 850, 880][step] : [520, 560, 600, 600, 570, 680, 560, 600, 650][step]);
+  const H = $derived(phone ? [730, 750, 830, 1040, 680, 790, 760, 850, 880][step] : [600, 560, 600, 640, 570, 680, 560, 600, 650][step]);
 
   // Each step reveals one routing event at a time, then holds the finished scene before looping.
-  const PHASE_COUNTS = [4, 5, 4, 6, 7, LEAST_FINAL_PHASE + 1, 5, 5, 6];
+  const PHASE_COUNTS = [5, 5, 4, 7, 7, LEAST_FINAL_PHASE + 1, 5, 5, 6];
   const PHASE_MS = 1100, REST_MS = 2500;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -132,16 +134,16 @@
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'One URL, two workers' : 'One URL, two different workers', phone ? '一个网址，两个 worker' : '一个网址，两个能力不同的 worker')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'worker = one Omni server' : 'worker = one Omni server the router can call', phone ? 'worker = 一个 Omni server' : 'worker = router 可以调用的一个 Omni server')}</text>
         <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'router = the shared URL that chooses' : 'router = the shared URL that chooses a worker', phone ? 'router = 共用网址，负责选择' : 'router = 共用网址背后的选择者')}</text>
-        <text x={W / 2} y="112" text-anchor="middle" class="result">{ROUTER_WORKER_COUNT} {t('workers', '个 worker')} · 1 {t(phone ? 'image' : 'image request', '个图片请求')} · {phase === 0 ? ROUTER_WORKER_COUNT : ROUTER_COMPATIBLE_WORKER_COUNT} {t(phase < 2 ? 'to check' : 'compatible', phase < 2 ? '个待检查' : '个兼容')}</text>
+        <text x={W / 2} y="112" text-anchor="middle" class="result">{ROUTER_WORKER_COUNT} {t('workers', '个 worker')} · 1 {t(phone ? 'image' : 'image request', '个图片请求')} · {phase === 0 ? ROUTER_WORKER_COUNT : phase >= 4 ? 0 : ROUTER_COMPATIBLE_WORKER_COUNT} {t(phase < 2 ? 'to check' : 'compatible', phase < 2 ? '个待检查' : '个兼容')}</text>
         <rect x={phone ? 50 : 260} y="140" width={phone ? 200 : 200} height="75" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x={W / 2} y="169" text-anchor="middle" class="small strong">POST · model M</text>
         <text x={W / 2} y="195" text-anchor="middle" class="small">1 {t('image as input', '张图片作为输入')}</text>
         {#if !phone}
           <line x1="310" y1="216" x2="190" y2="280" stroke="var(--faint)" stroke-width="2" stroke-dasharray="5 4" opacity={phase >= 1 ? 0.35 : 1} style="transition: opacity 350ms" />
-          <line x1="410" y1="216" x2="530" y2="280" stroke="var(--accent)" stroke-width="2" marker-end="url(#router-arrow)" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 350ms" />
+          <line x1="410" y1="216" x2="530" y2="280" stroke="var(--accent)" stroke-width="2" marker-end="url(#router-arrow)" opacity={phase === 3 ? 1 : 0} style="transition: opacity 350ms" />
           {#each [
             { x: 50, name: 'worker A', ability: 'text input only', abilityZh: '只接收文字输入', ok: false },
-            { x: 410, name: 'worker B', ability: 'image input → text', abilityZh: '图片输入 → 文字', ok: true },
+            { x: 410, name: 'worker B', ability: phase >= 4 ? 'text input only' : 'image input → text', abilityZh: phase >= 4 ? '只接收文字输入' : '图片输入 → 文字', ok: phase < 4 },
           ] as worker}
             <rect x={worker.x} y="285" width="260" height="145" rx="12" fill={worker.ok && phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={!worker.ok && phase >= 1 ? 'var(--fg)' : worker.ok && phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={(!worker.ok && phase >= 1) || (worker.ok && phase >= 2) ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
             <text x={worker.x + 20} y="317" class="result">{worker.name}</text>
@@ -149,17 +151,25 @@
             <text x={worker.x + 20} y="397" class="small strong" style={worker.ok ? '' : 'fill:var(--muted)'}>{worker.ok ? t(phase >= 2 ? 'image input ✓ → accepted' : 'image input: not checked', phase >= 2 ? '图片输入 ✓ → 可以接收' : '图片输入：尚未检查') : t(phase >= 1 ? 'image input ✗ → removed' : 'image input: not checked', phase >= 1 ? '图片输入 ✗ → 排除' : '图片输入：尚未检查')}</text>
           {/each}
         {:else}
-          <path d="M 250 195 H 290 V 405 H 280" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#router-arrow)" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 350ms" />
+          <path d="M 250 195 H 290 V 405 H 280" fill="none" stroke="var(--accent)" stroke-width="2" marker-end="url(#router-arrow)" opacity={phase === 3 ? 1 : 0} style="transition: opacity 350ms" />
           <rect x="20" y="250" width="260" height="115" rx="11" fill="var(--bg)" stroke={phase >= 1 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase >= 1 ? 3 : 1} style="transition: stroke 350ms, stroke-width 350ms" />
           <text x="36" y="280" class="result">worker A</text>
           <text x="36" y="309" class="small">{t('text input only', '只接收文字输入')}</text>
           <text x="36" y="341" class="small strong" style="fill:var(--muted)">{t(phase >= 1 ? 'image input ✗ → removed' : 'image input: not checked', phase >= 1 ? '图片输入 ✗ → 排除' : '图片输入：尚未检查')}</text>
-          <rect x="20" y="385" width="260" height="115" rx="11" fill={phase >= 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
+          <rect x="20" y="385" width="260" height="115" rx="11" fill={phase >= 2 && phase < 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--fg)' : phase >= 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 2 ? 3 : 1} style="transition: fill 350ms, stroke 350ms, stroke-width 350ms" />
           <text x="36" y="415" class="result">worker B</text>
-          <text x="36" y="444" class="small">{t('image input → text', '图片输入 → 文字')}</text>
-          <text x="36" y="476" class="small strong">{t(phase >= 2 ? 'image input ✓ → accepted' : 'image input: not checked', phase >= 2 ? '图片输入 ✓ → 可以接收' : '图片输入：尚未检查')}</text>
+          <text x="36" y="444" class="small">{t(phase >= 4 ? 'text input only' : 'image input → text', phase >= 4 ? '只接收文字输入' : '图片输入 → 文字')}</text>
+          <text x="36" y="476" class="small strong" style={phase >= 4 ? 'fill:var(--muted)' : ''}>{t(phase >= 4 ? 'image input ✗ → removed' : phase >= 2 ? 'image input ✓ → accepted' : 'image input: not checked', phase >= 4 ? '图片输入 ✗ → 排除' : phase >= 2 ? '图片输入 ✓ → 可以接收' : '图片输入：尚未检查')}</text>
         {/if}
-        <text x={W / 2} y={phone ? 545 : 470} text-anchor="middle" class="small strong">{t(phone ? 'Turns alone cannot find a compatible worker.' : 'Taking turns alone cannot answer who can accept it.', '只看轮流顺序，无法知道谁能接收这个请求。')}</text>
+        <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 350ms">
+          <rect x={phone ? 18 : 30} y={phone ? 520 : 445} width={phone ? 264 : 660} height={phone ? 175 : 130} rx="11" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={phone ? 34 : 48} y={phone ? 542 : 467} class="small strong">{t(phone ? 'SEPARATE CAPABILITIES · same POST' : 'DIFFERENT WORKER CAPABILITIES · same POST', '另一组能力 · 同一 POST')}</text>
+          <text x={phone ? 34 : 48} y={phone ? 567 : 492} class="small strong">{phone ? t(`0 compatible → ${ROUTER_NO_COMPATIBLE_STATUS}`, `0 个兼容 → ${ROUTER_NO_COMPATIBLE_STATUS}`) : t(`0 compatible → ${ROUTER_NO_COMPATIBLE_STATUS} invalid_request_error`, `0 个兼容 → ${ROUTER_NO_COMPATIBLE_STATUS} invalid_request_error`)}</text>
+          <text x={phone ? 34 : 48} y={phone ? 592 : 517} class="code">{phone ? 'invalid_request_error' : 'code: no_compatible_worker'}</text>
+          {#if phone}<text x="34" y="617" class="code">no_compatible_worker</text>{/if}
+          <text x={phone ? 34 : 48} y={phone ? 642 : 542} class="small">{t('AdmissionLease (router slot) 1 → 0', 'admission lease（router 槽位）1 → 0')}</text>
+          <text x={phone ? 34 : 48} y={phone ? 667 : 567} class="small">{t('active = selected, unfinished work · 0 → 0', 'active = 已选但未完成的工作 · 0 → 0')}</text>
+        </g>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed typed-image profiles.' : 'Constructed profiles from the router’s typed-image routing test.', phone ? '构造 typed-image 能力' : '构造能力行来自 router 的 typed-image 路由测试。')}</text>
       {:else if step === 1}
         <text x={phone ? 18 : 30} y="30" class="title">{t('How the router learns the request', 'router 怎样知道请求要做什么')}</text>
@@ -253,8 +263,17 @@
           <rect x={x + 16} y={y + 225} width={pw - 32} height="40" rx="7" fill="var(--bg)" stroke={failing ? 'var(--gen)' : 'var(--accent)'} opacity={reached ? 1 : 0.12} style="transition: opacity 350ms" />
           <text x={x + pw / 2} y={y + 251} text-anchor="middle" class="small strong" opacity={reached ? 1 : 0.12} style="transition: opacity 350ms">{failing ? t(`${ROUTER_HEALTH_FAILURE_THRESHOLD} failures → UNHEALTHY`, `连续 ${ROUTER_HEALTH_FAILURE_THRESHOLD} 次失败 → UNHEALTHY`) : t(`${ROUTER_HEALTH_SUCCESS_THRESHOLD} successes → HEALTHY`, `连续 ${ROUTER_HEALTH_SUCCESS_THRESHOLD} 次成功 → HEALTHY`)}</text>
         {/each}
-        <text x={W / 2} y={phone ? 785 : 445} text-anchor="middle" class="small strong">{t(phone ? 'UNKNOWN and UNHEALTHY cannot be selected.' : 'UNKNOWN and UNHEALTHY stay outside selection.', 'UNKNOWN 和 UNHEALTHY 都不能进入选择。')}</text>
-        <text x={W / 2} y={phone ? 812 : 480} text-anchor="middle" class="small">{t('A single later result does not flip the state.', '之后单独一次结果不会立刻翻转状态。')}</text>
+        <text x={W / 2} y={phone ? 785 : 435} text-anchor="middle" class="small strong">{t(phone ? 'UNKNOWN and UNHEALTHY cannot be selected.' : 'UNKNOWN and UNHEALTHY stay outside selection.', 'UNKNOWN 和 UNHEALTHY 都不能进入选择。')}</text>
+        <text x={W / 2} y={phone ? 812 : 460} text-anchor="middle" class="small">{t('A single later result does not flip the state.', '之后单独一次结果不会立刻翻转状态。')}</text>
+        <g opacity={phase >= 6 ? 1 : 0} style="transition: opacity 350ms">
+          <rect x={phone ? 18 : 30} y={phone ? 830 : 480} width={phone ? 264 : 660} height={phone ? 175 : 130} rx="11" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={phone ? 34 : 48} y={phone ? 852 : 502} class="small strong">{t(phone ? 'SEPARATE RUN · same POST' : 'SEPARATE RUN · same POST · compatible profiles, 0 healthy', phone ? '另一轮 · 同一 POST' : '另一轮 · 同一 POST · profile 兼容，但 0 个 healthy')}</text>
+          <text x={phone ? 34 : 48} y={phone ? 877 : 527} class="small strong">{phone ? t(`compatible, 0 healthy → ${ROUTER_UNAVAILABLE_STATUS}`, `兼容，但 0 个 healthy → ${ROUTER_UNAVAILABLE_STATUS}`) : t(`0 healthy → ${ROUTER_UNAVAILABLE_STATUS} server_error`, `0 个 healthy → ${ROUTER_UNAVAILABLE_STATUS} server_error`)}</text>
+          <text x={phone ? 34 : 48} y={phone ? 902 : 552} class="code">{phone ? 'server_error' : 'code: router_unavailable'}</text>
+          {#if phone}<text x="34" y="927" class="code">router_unavailable</text>{/if}
+          <text x={phone ? 34 : 48} y={phone ? 952 : 577} class="small">{t('AdmissionLease (router slot) 1 → 0', 'admission lease（router 槽位）1 → 0')}</text>
+          <text x={phone ? 34 : 48} y={phone ? 977 : 602} class="small">{t('active = selected, unfinished work · 0 → 0', 'active = 已选但未完成的工作 · 0 → 0')}</text>
+        </g>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Shipped defaults · both thresholds are configurable', '随仓库发布的默认值 · 两个门槛都可配置')}</text>
       {:else if step === 4}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Chosen worker goes to the back' : 'Round robin moves the chosen worker to the back', phone ? '选中的 worker 移到队尾' : 'round robin 把选中的 worker 移到队尾')}</text>
