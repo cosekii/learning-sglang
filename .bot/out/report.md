@@ -6591,3 +6591,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`astro build` **77 页**；`BOOK=voxt ONLY=14/8 npm run transcript` 零 diff；`deep-check 14/8` ok；`zh-check 14/8` all clear；readability Ch.8 Steps 3–6 与 Ch.14 Steps 5–6 各 0 mechanical problem；`mobile 14/8` 三宽度无横溢。
 - **清理**：收尾停 4321 dev；`pgrep -P 1 -fl 'headless=new.*cdp-'` 为空。
 - **提交**：`[d] Restore the alias condition and tighten the table probe (Voxt-32)`；Voxt-37 的公式提交仍是 `a4f5440b`，本轮不改 Voxt-37 内容。仍待协调复审，不开始 Voxt-23。
+
+---
+
+## 2026-12-01 · lane d · 修 Voxt-41 与 Voxt-42（Voxt 17 Step 2 / Voxt 15 Step 3）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d6fcdbe5`，工作树干净。按 direction 先修 **Voxt-41**（Ch.17 `rewrite-and-translate` Step 2），再修 **Voxt-42**（Ch.15 `meeting-summary-and-export` Step 3）。只改这两个组件；未改 deep、其他步／章或第 1 本受保护英文原文。
+- **Voxt-41 修复**：Step 2 中文画面原先硬编码英文的五段操作说明（`wait out a settle`、`keys lift`、`a change`、两条 retry）全部改走 `t()`；手机同五段也补中文。Path 2 面板由 `y=374 h=126` 收到 `y=372 h=119`，四拍上移到 `y=410 h=54`、剪贴板行移到 `y=486`、两条 retry 下移到 `y=508/529`，`.motion-focus` 四带同步到新拍位。Step 2 ARIA 补「最后一次读取在录音结束时」和「长选区复制给 1,500 ms」；Step 1／6 新增手机 ARIA 变体（上下布局，非左右），Step 6 ARIA 按真实相位重排：先三迹象检查面板、再 Strict 重试。
+- **Voxt-42 修复**：Ch.15 Step 3 ARIA 补纠正成功／失败读识别回退、每段小总结裁到 4,000 字、总结用主要语言。手机记录面板由 `h=190` 增到 `h=216`，五行记录完整显示，两行纠正／识别说明都落在框内；答案 JSON 的 content／todo 改为两行完整显示；完整长度面板下移到 `y=528`，`.motion-focus` 五带同步。
+- **Voxt-41 证据**：`.bot/out/voxt41-audit/report.json` `failures=[]`；桌面 Path 2 面板底到首条 retry 文字顶 **6.402／6.568 px**（en／zh，无相交）；zh Step 2 台上不再出现五段英文，中文全部在场。复跑 Voxt-23 焦点矩阵 **48 组合 / 272 状态 / crossingCount=0**，主矩阵 **33 入口 / 189 相位 / failures=0 / incomplete=0**，最低 **10.130859375 CSS px**（手机既有小字）。未裁切手机全页实图 `en-390-s1/s2/s6`、`zh-390-s1/s2/s6`，高 1344–1554 px。
+- **Voxt-42 证据**：`.bot/out/voxt42-audit/report.json` `failures=[]`；en／zh 390 与 zh 360 手机上都从 DOM 重算五条完整记录行加四个换行 = **145**，与台上 `145 ≤ 12,000 字 → 1 个窗` 一致，记录行无 `…`，JSON content／todo 完整，纠正／识别两行都在记录面板内。焦点探针 `.bot/out/voxt42-focus/report.json` **20 状态 / failures=[]**。未裁切手机全页实图 `en-390`、`zh-390`、`zh-360`，高 1349–1455 px。
+- **硬门（本地 dev 4323，临时 `--config .astro/astro.dev-config.mjs` 局部 `cacheDir` 绕开共享只读缓存）**：`astro build` **79 页**；`BOOK=voxt ONLY=17`、`ONLY=15` transcript 各 6 steps、重生成零 diff；两章 `mobile` 三宽度 `no layout breaks`；`ONLY=17 STEP=2 LANG=zh`、`ONLY=15 STEP=3 LANG=zh` 手机字号门均过；`deep-check 17/15` ok；`zh-check 17/15` all clear；readability Ch.17 Step 2 与 Ch.15 Step 3 各 0 mechanical problem。
+- **提交**：`604765cb [d] Translate Voxt 17 Step 2 stage text and fix mobile ARIA (Voxt-41)`、`a3699661 [d] Keep the Voxt 15 summary example whole on phones and complete its ARIA (Voxt-42)`，均已推 `origin/tutorials`。
+- **评分边界**：只修呈现与 ARIA，不重打整章机制分，不改 Ch.17／Ch.15 既有分数；两项是否关闭归协调固定复审。
+- **剩余**：按 direction，下一步按 owner order 取尚无未审修复的最老开放项，不批量扫 `voxt-1201-0521` 其余 19 个 P2；Voxt-31／33／34／35／38／39／40 等已推修复仍待固定复审，不返工。
+- **清理**：自起 4323 dev server 已停止；`pgrep -P 1 -fl 'headless=new.*cdp-'` 为空；临时 `.astro/astro.dev-config.mjs`（gitignored）保留供下轮复用。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、几何、ARIA 与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
