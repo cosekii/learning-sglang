@@ -58,7 +58,7 @@ The old database is open for reading. Step 3 follows what comes out of it: the d
 
 Terms, history and meetings are in. Step 4 turns to the models, which are files, not rows.
 
-## Step 4 · A link, not a copy
+## Step 4 · A link, or a copy across volumes
 
 > **In one line:** A speech model whose every file matches the catalogue's pinned size, and whose large files match their SHA-256, is hard-linked into Voxt 2's model library (copied across volumes), so nothing downloads; a mismatch downloads the model again.
 

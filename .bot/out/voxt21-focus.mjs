@@ -1,5 +1,6 @@
-// Voxt-30 probe: BringPreviousVoxt (Voxt Ch.21) motion-focus stroke vs visible text.
-// 6 steps x {en,zh} x {1440,430,390,360}. Every phase sampled after settle.
+// Voxt-30 / Ch.21 focus-stroke probe: every phase of every step, English and Chinese,
+// desktop and three phone widths. It asserts the requested step and every expected phase,
+// and fails when any state is missing.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -8,6 +9,7 @@ const out = '.bot/out/voxt21-focus';
 mkdirSync(out, { recursive: true });
 const chapter = `${base}/voxt/ch/bring-the-previous-voxt/`;
 const PHASE_COUNTS = [4, 5, 6, 5, 6, 4];
+const EXPECTED = 8 * PHASE_COUNTS.reduce((a, b) => a + b, 0);
 const views = [
   { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
   { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
@@ -25,8 +27,6 @@ const readState = `(() => {
   if (!root || !svg) return { missing: true };
   const vb = svg.viewBox.baseVal;
   const f = svg.querySelector('.motion-focus');
-  const fr = f ? f.getBoundingClientRect() : null;
-  const scale = svg.getBoundingClientRect().width / vb.width;
   const texts = [...svg.querySelectorAll('text')].filter((el) => {
     if (!el.textContent.trim()) return false;
     if (/^(loops|循环)$/.test(el.textContent.trim())) return false;
@@ -41,9 +41,8 @@ const readState = `(() => {
     phase: Number(root.getAttribute('data-animation-phase')),
     finalPhase: Number(root.getAttribute('data-animation-final-phase')),
     lang: document.documentElement.dataset.lang,
-    W: vb.width, H: vb.height, scale,
+    W: vb.width, H: vb.height,
     focusAttr: f ? { x: +f.getAttribute('x'), y: +f.getAttribute('y'), w: +f.getAttribute('width'), h: +f.getAttribute('height') } : null,
-    focus: fr ? { left: fr.left, top: fr.top, right: fr.right, bottom: fr.bottom, width: fr.width, height: fr.height } : null,
     rects: texts.map((el) => { const b = el.getBBox(); return { txt: el.textContent.trim().slice(0, 70), l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height }; }),
     minFont: Math.min(...texts.map((el) => {
       const ctm = el.getScreenCTM();
@@ -70,33 +69,32 @@ function crossings(st) {
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
 const states = [];
+const missing = [];
 try {
   for (const view of views) {
-    for (let step = 1; step <= 6; step++) {
-      const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
+    const page = await browser.tab({ width: view.width, height: view.height, mobile: !!view.mobile });
+    try {
       await page.goto(chapter);
       await page.evaluate(`localStorage.setItem('lang', '${view.lang}')`);
-      await page.goto(`${chapter}?step=${step}`);
-      await sleep(400);
-      const seen = new Set();
-      let last = -1;
-      const deadline = Date.now() + 12000;
-      while (Date.now() < deadline) {
-        let st = await page.evaluate(readState);
-        if (st.missing) break;
-        if (st.phase !== last) {
-          last = st.phase;
-          await sleep(420);
-          st = await page.evaluate(readState);
-          if (!seen.has(st.phase)) {
-            st.hits = crossings(st);
-            states.push({ view: view.name, ...st });
-            seen.add(st.phase);
+      for (let step = 1; step <= PHASE_COUNTS.length; step++) {
+        await page.goto(`${chapter}?step=${step}`);
+        for (let phase = 0; phase < PHASE_COUNTS[step - 1]; phase++) {
+          let captured = null;
+          const deadline = Date.now() + 45000;
+          while (Date.now() < deadline) {
+            const id = await page.evaluate(`(() => { const r = document.querySelector('.viz'); return r ? [r.getAttribute('data-animation-step'), Number(r.getAttribute('data-animation-phase'))] : null; })()`);
+            if (id && id[0] === String(step - 1) && id[1] === phase) {
+              await sleep(430);
+              const st = await page.evaluate(readState);
+              if (!st.missing && st.step === String(step - 1) && st.phase === phase) { captured = st; break; }
+            }
+            await sleep(70);
           }
+          if (!captured) { missing.push(`${view.name} step ${step} phase ${phase}`); continue; }
+          states.push({ view: view.name, step, phase, hits: crossings(captured), focusAttr: captured.focusAttr, minFont: captured.minFont });
         }
-        if (st.phase === PHASE_COUNTS[step - 1] - 1) break;
-        await sleep(90);
       }
+    } finally {
       await page.close();
     }
   }
@@ -108,9 +106,12 @@ try {
 const bad = states.filter((st) => st.hits.length);
 const report = {
   stateCount: states.length,
+  expected: EXPECTED,
+  missing,
   crossingCount: bad.length,
-  crossingStates: bad.map((st) => ({ view: st.view, step: Number(st.step) + 1, phase: st.phase, frame: st.focusAttr, hits: st.hits })),
-  minFont: Math.min(...states.map((st) => st.minFont)),
+  crossingStates: bad.map((st) => ({ view: st.view, step: st.step, phase: st.phase, frame: st.focusAttr, hits: st.hits })),
+  minFont: states.length ? Math.min(...states.map((st) => st.minFont)) : null,
 };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...report, states }, null, 2));
 console.log(JSON.stringify(report, null, 2));
+if (missing.length || states.length !== EXPECTED) process.exit(1);
