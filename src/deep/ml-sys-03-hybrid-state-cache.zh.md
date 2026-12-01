@@ -218,6 +218,6 @@ $$R=5{,}558-4{,}536=1{,}022$$
 
 ### 接下来
 
-本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。下一章另起一条线：把一份工作的张量分到更多卡上，完成可能更晚而不是更早，因为搬运张量要花时间。
+本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。第 4 章第 1 步另起一条线，用一份构造的张量工作做对照：从 4 卡到 8 卡，计算少花 4 ms，通信多花 5 ms，总时间反而多 1 ms。
 
-来源：SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598` 的 <code>python/sglang/srt/<wbr>mem_cache/<wbr>mamba_radix_cache.py:861-919,<wbr>1086-1126,<wbr>1208-1241,<wbr>1354-1357</code>；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`。
+来源：SGLang <code>385903b0acd69455cb688b5cb5<wbr>e3afcc0fd91598</code> 的 <code>python/sglang/srt/<wbr>mem_cache/<wbr>mamba_radix_cache.py:861-919,<wbr>1086-1126,<wbr>1208-1241,<wbr>1354-1357</code>；`Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`。

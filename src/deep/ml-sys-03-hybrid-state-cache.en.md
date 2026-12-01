@@ -197,9 +197,9 @@ $$P=\max\{\operatorname{pos}(n):n\in\operatorname{path}(M),\ V(n)=1\},\qquad R=E
 | Symbol | Meaning | Source |
 |---|---|---|
 | $V(n)$ | Whether node $n$ still has restorable Mamba state | Whether its `mamba_value` is present |
-| $\operatorname{path}(M)$ | Nodes from the root to matched position $M$ | Radix-tree matching |
-| $P$ | Newest path position where $V(n)=1$ | Best candidate in `_match_prefix_helper` |
-| $R$ | Positions recomputed from restore point to new end | Calculated in this step |
+| $\operatorname{path}(M)$ | Nodes from root to match $M$ | Radix-tree matching |
+| $P$ | Newest path position with state | Best candidate |
+| $R$ | Positions recomputed after restore | Calculated in this step |
 
 ### The numbers on the stage
 
@@ -218,6 +218,6 @@ There is another important boundary: `_split_node` sets `new_node.mamba_value = 
 
 ### Next
 
-The chapter's answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. The next chapter starts a new line: splitting one job's tensors across more GPUs can finish later, not sooner, because moving tensors between GPUs costs time.
+The chapter's answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. Chapter 4 Step 1 starts a new line with a constructed tensor job: moving from 4 to 8 GPUs saves 4 ms of compute but adds 5 ms of communication, so the total grows by 1 ms.
 
-Sources: SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598`, <code>python/sglang/srt/<wbr>mem_cache/<wbr>mamba_radix_cache.py:861-919,<wbr>1086-1126,<wbr>1208-1241,<wbr>1354-1357</code>; `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`.
+Sources: SGLang <code>385903b0acd69455cb688b5cb5<wbr>e3afcc0fd91598</code>, <code>python/sglang/srt/<wbr>mem_cache/<wbr>mamba_radix_cache.py:861-919,<wbr>1086-1126,<wbr>1208-1241,<wbr>1354-1357</code>; `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707`.

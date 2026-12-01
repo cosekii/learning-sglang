@@ -1,0 +1,367 @@
+{
+  "step": 6,
+  "failures": [],
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "s6-en-1440-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -242.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -242.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -242.53125
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-en-360-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -113.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -113.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -113.9375
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-en-390-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -143.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -143.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -143.9375
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-en-430-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -183.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -183.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -183.9375
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-zh-1440-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -242.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -242.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -242.53125
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-zh-360-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -113.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -113.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -113.9375
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-zh-390-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -143.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -143.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -143.9375
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s6-zh-430-deep",
+      "expanded": "true",
+      "counter": "06/06",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "mord vbox",
+          "text": "",
+          "scroll": 12,
+          "right": -183.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "thinbox",
+          "text": "",
+          "scroll": 12,
+          "right": -183.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "rlap",
+          "text": "",
+          "scroll": 12,
+          "right": -183.9375
+        }
+      ],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}
