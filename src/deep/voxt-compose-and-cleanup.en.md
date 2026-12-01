@@ -189,10 +189,10 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The stage builds in order: the three requests form one at a time, then the ordered result joins them.
+- The stage builds in order: the three requests form one at a time, each returns its own answer fragment (`Good`, `morning,`, `all.`), and the ordered result then grows by one fragment at a time.
 - The first blue card holds one constructed long dictation from Ch. 4 recognition.
-- The dashed box contains three requests. Each piece has the same system instructions, while `user 1`, `user 2` and `user 3` hold different spans of speech.
-- The last blue card joins the three answers as `1 → 2 → 3`. Three pieces are a teaching example, not a fixed product value.
+- The dashed box contains three requests under one shared system label. Each piece carries its own `user` span and returns the answer fragment shown under it.
+- The last blue card joins the fragments in speech order, growing from `Good` to `Good morning,` to `Good morning, all.`. Three pieces are a teaching example, not a fixed product value.
 - The footnote limits the scope: `Translate` and `Rewrite` each use one request rather than this splitting route.
 
 ### Formula

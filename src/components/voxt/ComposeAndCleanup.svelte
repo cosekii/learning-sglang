@@ -48,8 +48,8 @@
     en: 'The picture builds in order: three contract cards appear, then each task plays its cleaning on one answer slot. Transcribe’s slot changes from the tagged answer to only its inner text, with the tags removed. Translate’s slot keeps the same text because those tags belong to the text. Rewrite’s slot changes from its title and content fields to one joined value. Finally the count three tasks, three answer contracts appears.',
     zh: '画面按顺序形成：先出现三张约定卡，随后每种任务在同一个回答格里演自己的清理。整理听写的格子从带标签的回答变成标签内的文字，标签被去掉；翻译的格子保留同一段文字，因为这些标签属于正文；改写的格子从标题和正文字段变成一份拼好的值。最后出现 3 种任务、3 种输出约定。',
   }, {
-    en: 'The picture builds in order: one long dictation appears, then three requests form one at a time inside a dashed box, each with the same system and a different user piece, then their answers join into one ordered result one arrow two arrow three, and finally the count three pieces into one ordered dictation.',
-    zh: '画面按顺序形成：先出现一段长听写，虚线框里的三个请求逐一形成，每个请求用相同的 system 和不同的 user 分片，随后三份答案按 1、2、3 的顺序合成一份有序结果，最后出现 3 个分片合成 1 段有序听写。',
+    en: 'The picture builds in order: one long dictation appears, then three requests form one at a time inside a dashed box that carries the same system, and each request adds its answer fragment Good, morning, all. Those fragments then join into one ordered result that grows from Good, to Good morning, to Good morning, all., and finally the count three pieces into one ordered dictation appears.',
+    zh: '画面按顺序形成：先出现一段长听写，虚线框里带着相同的 system，三个请求逐一形成，每个请求给出自己的答案片段 Good、morning,、all.。这些片段随后合进一份有序结果，依次变长成 Good、Good morning,、Good morning, all.，最后出现 3 个分片合成 1 段有序听写。',
   }, {
     en: 'The picture builds in order: three neutral piece cards appear, then piece one turns cleaned and keeps cleaned one, piece two fails, turns orange and keeps its recognized words, piece three turns cleaned and keeps cleaned three. Then the count two cleaned plus one recognized joins into one ordered result, and the session ends Done with ProblemLLM and Degraded true.',
     zh: '画面按顺序形成：先出现三张中性的分片卡，第一片变为清理成功并保留清理结果 1，第二片失败、变为橙色并保留识别原话 2，第三片变为清理成功并保留清理结果 3。随后出现 2 片清理加 1 片原话合成 1 段有序结果，会话以 Done、ProblemLLM 和 Degraded 为 true 结束。',
@@ -96,7 +96,7 @@
   //   the failed exit, then the Rewrite failure and its failed exit.
   // Step 8: the answer card frame, the truncated answer, the move into the
   //   answer card, then Done and the zero unseen inserts.
-  const PHASE_COUNTS = [5, 6, 7, 8, 6, 6, 7, 5];
+  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 7, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -278,31 +278,35 @@
         {#if phase >= 1}
           <line x1={phone ? 150 : 195} y1={phone ? 170 : 220} x2={phone ? 150 : 240} y2={phone ? 195 : 220} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" transition:fade />
           <rect x={phone ? 15 : 250} y={phone ? 205 : 65} width={phone ? 270 : 230} height={phone ? 145 : 275} rx="10" fill="none" stroke="var(--line)" stroke-dasharray="5 4" transition:fade />
-          <text x={phone ? 150 : 365} y={phone ? 226 : 89} text-anchor="middle" class="label" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('REQUESTS', '个请求')}</text>
+          <text x={phone ? 150 : 365} y={phone ? 226 : 89} text-anchor="middle" class="label" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('REQUESTS · SAME SYSTEM', '个请求 · 相同 system')}</text>
         {/if}
-        {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
+        {#each [
+          { answer: 'Good', answerZh: 'Good' },
+          { answer: 'morning,', answerZh: 'morning,' },
+          { answer: 'all.', answerZh: 'all.' },
+        ] as part, i}
           {@const x = phone ? 25 + i * 87 : 270}
           {@const y = phone ? 240 : 105 + i * 80}
           {@const w = phone ? 80 : 190}
-          {#if phase >= i + 1}
+          {#if phase >= i + 2}
             <g in:fly={{ y: 30, duration: 450 }}>
-              <rect {x} {y} width={w} height={phone ? 90 : 65} rx="8" fill="var(--bg)" stroke="var(--line)" />
-              <text x={x + w / 2} y={y + 21} text-anchor="middle" class="label">{t('PIECE', '分片')} {i + 1}</text>
-              <text x={x + w / 2} y={y + 43} text-anchor="middle" class="detail">{t('same system', '相同 system')}</text>
-              <text x={x + w / 2} y={y + 65} text-anchor="middle" class="detail">user {i + 1}</text>
+              <rect {x} {y} width={w} height={phone ? 90 : 68} rx="8" fill="var(--bg)" stroke="var(--line)" />
+              <text x={x + w / 2} y={y + 20} text-anchor="middle" class="label">{t('PIECE', '分片')} {i + 1}</text>
+              <text x={x + w / 2} y={y + (phone ? 48 : 40)} text-anchor="middle" class="detail">user {i + 1}</text>
+              <text x={x + w / 2} y={y + (phone ? 74 : 60)} text-anchor="middle" class="detail" fill="var(--accent)">→ {t(part.answer, part.answerZh)}</text>
             </g>
           {/if}
         {/each}
-        {#if phase >= 4}
+        {#if phase >= 5}
           <g in:fly={{ y: 30, duration: 500 }}>
             <line x1={phone ? 150 : 485} y1={phone ? 355 : 220} x2={phone ? 150 : 530} y2={phone ? 390 : 220} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" />
-            <rect x={phone ? 35 : 540} y={phone ? 400 : 150} width={phone ? 230 : 150} height={phone ? 110 : 140} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
-            <text x={phone ? 150 : 615} y={phone ? 429 : 183} text-anchor="middle" class="label" fill="var(--accent)">{VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '份有序结果')}</text>
-            <text x={phone ? 150 : 615} y={phone ? 461 : 220} text-anchor="middle" class="value">1 → 2 → 3</text>
-            <text x={phone ? 150 : 615} y={phone ? 486 : 249} text-anchor="middle" class="detail">{t('answers in speech order', '答案按原话顺序')}</text>
+            <rect x={phone ? 35 : 540} y={phone ? 400 : 150} width={phone ? 230 : 160} height={phone ? 110 : 140} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
+            <text x={phone ? 150 : 620} y={phone ? 429 : 183} text-anchor="middle" class="label" fill="var(--accent)">{VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED RESULT', '份有序结果')}</text>
+            <text x={phone ? 150 : 620} y={phone ? 462 : 220} text-anchor="middle" class="detail" fill="var(--accent)" transition:fade>{phase >= 7 ? t('Good morning, all.', 'Good morning, all.') : phase >= 6 ? t('Good morning,', 'Good morning,') : t('Good', 'Good')}</text>
+            <text x={phone ? 150 : 620} y={phone ? 487 : 249} text-anchor="middle" class="detail">{t('answers in speech order', '答案按原话顺序')}</text>
           </g>
         {/if}
-        {#if phase >= 5}
+        {#if phase >= 8}
           <text x={W / 2} y={phone ? 555 : 370} text-anchor="middle" class="cut" transition:fade>{VOXT_COMPOSE_PIECE_COUNT} {t('PIECES', '个分片')} → {VOXT_COMPOSE_ORDERED_RESULT_COUNT} {t('ORDERED DICTATION', '段有序听写')}</text>
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed three-piece example.', '构造的三片示例。')}</text>
