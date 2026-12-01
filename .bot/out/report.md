@@ -6754,3 +6754,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Fix Voxt 22 readability, DB-key wording and phone segment values`，推 `origin/tutorials`。
 - **下一步**：Voxt-51（Ch.20 地图、Ch.21「下一章计数」指代、Ch.22 收尾闭环）仍开放，作为下一个 P2 做；本章本轮仍不宣称可关闭。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；分数为作者自评。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+
+---
+
+## 2026-12-01 · lane d · Voxt-51 部分：Ch.20 地图补计数、Ch.21「下一章的数」
+
+- **Ch.20 `library-to-another-mac` 末步全书地图**：17–22 段落补上 Ch.22 的「计数」——桌面 `17–22 · beyond dictation: rewrite, snippets, cards, these moves, the counts`，手机 `rewrite, snippets, cards, moves, counts`（`src/components/voxt/LibraryAnotherMac.svelte`）。重生成 transcript `transcript/voxt/library-to-another-mac.md`。
+- **Ch.21 `bring-the-previous-voxt` 指代**：ARIA 与英中 deep 把「this chapter’s counts／这一章的数」改成「the next chapter’s counts／下一章的数」，因为全书地图里的计数属于下一章 Ch.22（`BringPreviousVoxt.svelte:55-56`、`src/deep/voxt-bring-the-previous-voxt.{en,zh}.md:108`）。
+- **硬门（本地 dev 4321，临时 `astro.config` 局部 `cacheDir`＋`server.fs.allow`，跑完已还原）**：`astro build` **79 页**；`ONLY=20/21 BOOK=voxt npm run transcript` 各 6 steps；两章 `mobile` 三宽度 `no layout breaks`；`deep-check 20/21` ok；`zh-check 20/21` all clear。
+- **未做/剩余**：Voxt-51 的第三项——在 Ch.22 最后一步图上形成「回到 Ch.1 总图」的全书闭环——仍开放（P2，留下一轮），本轮不新增步、不改 Ch.22 已验证的相位矩阵。
+- **提交**：`[d] Add the counts to Ch.20's map and point Ch.21 at the next chapter`。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；未跑全站回归、真实 Voxt、模型或 GPU。
