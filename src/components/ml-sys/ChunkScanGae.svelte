@@ -23,6 +23,13 @@
     mobileTitle: 'Serial GAE: right to left', mobileTitleZh: '串行 GAE：从右往左',
     foot: 'Constructed δ values; w = γλ = 0.5. The final next advantage is 0.', footZh: 'δ 是构造值；w = γλ = 0.5。末尾的下一个优势分为 0。',
     mobileFoot: 'Constructed δ; w = 0.5; final next advantage = 0.', mobileFootZh: '构造 δ；w = 0.5；末尾后一项为 0。',
+  }, {
+    caption: 'A matrix computes all advantages together. Its T × T weights grow much faster than the sequence.',
+    captionZh: '矩阵可以同时算所有优势分。它的 T × T 权重比序列增长得快得多。',
+    title: 'The full matrix needs T² weights', titleZh: '完整矩阵需要 T² 个权重',
+    mobileTitle: 'A full matrix needs T² weights', mobileTitleZh: '完整矩阵需要 T² 个权重',
+    foot: 'One shared weight matrix in this cost model; no dtype or byte count assigned.', footZh: '成本模型只算一个共享权重矩阵；不指定数据类型或字节数。',
+    mobileFoot: 'One shared matrix; no dtype or byte count.', mobileFootZh: '一个共享矩阵；不指定类型或字节数。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -41,7 +48,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6];
+  const PHASE_COUNTS = [4, 6, 6];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -64,7 +71,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680][step] : [480, 480][step]);
+  const H = $derived(phone ? [540, 680, 700][step] : [480, 480, 540][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW : 0);
@@ -133,6 +140,54 @@
           <text x={W / 2} y={phone ? 578 : 384} text-anchor="middle" class="small">{t('no later token can start earlier', '后一个结果不能提前算')}</text>
         </g>
         <text x={W / 2} y={phone ? 630 : 440} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can a matrix remove these waits?', '下一步：矩阵能去掉这些等待吗？')}</text>
+      {:else if step === 2}
+        <text x={phone ? 18 : 36} y="57" class="label">A = δ Wᵀ · {t('same δ and w = 0.5', '同一组 δ 和 w = 0.5')}</text>
+        {#each N.GAE_EXAMPLE_MATRIX as row, r}
+          {@const cell = phone ? 42 : 55}
+          {@const gx = phone ? 60 : 100}
+          {@const gy = phone ? 135 : 125}
+          {#each row as weight, c}
+            <g opacity={phase >= (r === 0 ? 1 : 2) ? 1 : 0} class="reveal">
+              <rect data-matrix-cell={`${r},${c}`} x={gx + c * cell} y={gy + r * cell} width={cell - 3} height={cell - 3} rx="4" fill={weight ? 'var(--accent-soft)' : 'var(--bg)'} stroke={weight ? 'var(--accent)' : 'var(--line)'} />
+              <text x={gx + c * cell + (cell - 3) / 2} y={gy + r * cell + cell / 2 + 5} text-anchor="middle" class="tiny">{weight}</text>
+            </g>
+          {/each}
+          <text x={gx - 12} y={gy + r * cell + cell / 2 + 5} text-anchor="end" class="tiny">t{r}</text>
+        {/each}
+        {#each N.GAE_EXAMPLE_DELTAS.slice(0, 4) as delta, c}
+          {@const cell = phone ? 42 : 55}
+          {@const gx = phone ? 60 : 100}
+          {@const gy = phone ? 135 : 125}
+          <text x={gx + c * cell + (cell - 3) / 2} y={gy - 12} text-anchor="middle" class="tiny">δ{c}={delta}</text>
+        {/each}
+        {#if !phone}
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-matrix-output="serial-match">
+            <text x="450" y="130" class="small strong">{t('all advantages together', '同时得到所有优势分')}</text>
+            {#each N.GAE_EXAMPLE_SERIAL_FOUR as advantage, i}
+              <text x="450" y={165 + i * 36} class="result">A{i} = {advantage}</text>
+            {/each}
+          </g>
+          <text x="360" y="352" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>A0 = 1×1 + 2×0.5 + 3×0.25 + 4×0.125 = 3.25</text>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect x="80" y="390" width="560" height="86" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="420" text-anchor="middle" class="small strong">T = 4 → T² = 16 {t('weights', '个权重')}</text>
+            <text x="360" y="451" text-anchor="middle" class="result">T = 131,072 → T² = {N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US')}</text>
+          </g>
+        {:else}
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-matrix-output="serial-match">
+            <text x="150" y="345" text-anchor="middle" class="small strong">{t('all advantages together', '同时得到所有优势分')}</text>
+            <text x="150" y="375" text-anchor="middle" class="result">A = [3.25, 4.5, 5, 4]</text>
+            <text x="150" y="420" text-anchor="middle" class="tiny">A0 = 1×1 + 2×0.5</text>
+            <text x="150" y="443" text-anchor="middle" class="tiny">+ 3×0.25 + 4×0.125 = 3.25</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect x="25" y="480" width="250" height="118" rx="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="510" text-anchor="middle" class="small strong">T = 4 → T² = 16</text>
+            <text x="150" y="542" text-anchor="middle" class="tiny">T = 131,072 →</text>
+            <text x="150" y="572" text-anchor="middle" class="result">{N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={phone ? 640 : 510} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can small chunks avoid the giant matrix?', '下一步：小块能避开巨型矩阵吗？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

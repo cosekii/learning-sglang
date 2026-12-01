@@ -76,3 +76,43 @@ The four $\delta$ values are constructed so the arithmetic stays small. The impl
 The next step expands the same recurrence into a matrix. It can calculate all four outputs together, but its weight count grows with $T^2$.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:63-94`; `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:402-423` (`vanilla_gae`).
+
+## Step 3 · The full matrix needs T² weights
+
+**One sentence.** A full weight matrix can produce every advantage in one multiplication, but its $T\times T$ storage grows quadratically.
+
+### On the stage
+
+- The four columns hold the same $\delta=[1,2,3,4]$ and $w=0.5$ as Step 2. Row $t$ and column $k$ contain $W_{t,k}=w^{k-t}$ when $k\ge t$, and zero otherwise.
+- Blue cells are nonzero weights and grey cells are zero. The first row appears before the remaining rows, then all four orange advantage values appear together.
+- The vector matches the serial result: $[3.25,4.5,5,4]$. The expanded first output is $A_0=1\times1+2\times0.5+3\times0.25+4\times0.125=3.25$.
+- The final card counts weights rather than bytes. Four positions need $4^2=16$ weights; 131,072 positions need $131{,}072^2=17{,}179{,}869{,}184$.
+
+### Formula and symbols
+
+$$W_{t,k}=\begin{cases}w^{k-t},&k\ge t\\0,&k<t\end{cases}$$
+$$A_t=\sum_{k=t}^{T-1}w^{k-t}\delta_k,\qquad A=\delta W^\top$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Number of token positions | Step 1; toy example uses 4 |
+| $t,k$ | Output and input token indices | Matrix axes |
+| $W_{t,k}$ | Weight applied to $\delta_k$ for output $A_t$ | Expanded GAE sum |
+| $\delta$ | Row of four one-step differences | Step 2 |
+| $W^\top$ | Transpose used for row-vector multiplication | Matrix form above |
+| $A$ | Four advantages | Same values as Step 2 |
+
+### The numbers on the stage
+
+$$W=\begin{bmatrix}1&0.5&0.25&0.125\\0&1&0.5&0.25\\0&0&1&0.5\\0&0&0&1\end{bmatrix}$$
+
+$$T=4:\quad T^2=16$$
+$$T=131{,}072:\quad T^2=17{,}179{,}869{,}184$$
+
+The card counts one shared matrix in this cost model and does not multiply by the batch size. It assigns no dtype or byte count. The article's full-matrix alternative has $O(T^2)$ time and space cost; the matrix here explains the storage problem, not a requirement to use that implementation.
+
+### Next
+
+The next step splits the sequence into two four-token chunks and computes both local results without a sequence-sized matrix.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:47-57,101-121`.

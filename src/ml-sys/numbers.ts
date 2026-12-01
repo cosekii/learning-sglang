@@ -637,3 +637,6 @@ const serialGae = (deltas: number[], w: number) => {
 };
 export const GAE_EXAMPLE_SERIAL = serialGae(GAE_EXAMPLE_DELTAS, GAE_EXAMPLE_DECAY);
 export const GAE_EXAMPLE_SERIAL_FOUR = serialGae(GAE_EXAMPLE_DELTAS.slice(0, 4), GAE_EXAMPLE_DECAY);
+export const GAE_EXAMPLE_MATRIX = GAE_EXAMPLE_SERIAL_FOUR.map((_, t) =>
+  GAE_EXAMPLE_SERIAL_FOUR.map((__, k) => k >= t ? GAE_EXAMPLE_DECAY ** (k - t) : 0));
+export const GAE_FULL_MATRIX_CELLS = GAE_BENCH_TOKENS ** 2;
