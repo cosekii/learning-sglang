@@ -1,3 +1,17 @@
+## 2026-11-30 18:35 PST · lane k2 · Z21b · ML Sys 4/5 只借通信动机
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `41c5fecb`，工作树干净。direction 指定的 ML-56→57→58 已分别由 `7f5fa2d9`、`9dd531c5`、`c0c5f90a` 落在当前树，按「不反复改写已推待审批次」只核验，不返工；ML 13 在此 fresh clone 没有额外 dirty，ML-64 的 `6e4b306e` 保持原状。随后取下一未排队项 **Z21b**，只改 ML Sys 5 Step 1 的双语 deep、MDX 出处、对照记录、生成 transcript、定向审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **既有 finding 核验**：ML-56 的 Step 7 已给出长工具等待与 continuous batching 的历史动机，并区分当前 `server_manager.generate` 和历史 HTTP transport；ML-57 的 capture/replay 回指为 Ch. 11 Steps 6–7、batch shape 为 Steps 9–12，规划一致；ML-58 已使用真实的 `G.input`／`G.output` 卡片名。三项均保持 queued，关闭与否由协调固定复审决定，本轮没有重复改写。
+- **Z21b 教程改动**：ML Sys 4 Step 1 已有 4→8 GPU 的构造账，计算省 4 ms、通信多 5 ms、总时间多 1 ms。ML Sys 5 Step 1 新增显式 `Scope · not drawn`／「范围 · 图外说明」，只回指这个通信动机，继续 Dynamo 启动和请求实验，不重复课程的通用并行综述。舞台、caption、数值和动画未改。
+- **独立冷读**：`pstack-reviewer` 因模型配置不存在未运行，不计证据。`general` reviewer 给出 **Z21b scoped GO**，并确认 ML-56／57／58 在当前树仍满足各自窄范围；这不是协调 verdict。ML Sys 5 Step 1 的作者复评为 R1–R5 **10/10**、机制 R6 **2/2（H）**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**，分数无变化。R1：「worker 先用 21.60 秒就绪，HTTP 入口又过 0.85 秒才打开。」
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **73 页**通过；该配置只把 Vite cache 放在本目录并允许读取现有 `node_modules` symlink 的真实路径。ML Sys 4／5 的 transcript 分别为 **7／10 步、0 flags**，readability 合计 **17 步、0 机械问题**；两章 deep-check、zh-check、英中 360／390／430 px mobile 全过，ML Sys 5 中文 Step 1 字号门通过，`git diff --check` 干净。
+- **transcript**：ML Sys 5 连续重生成哈希不变，**2,313 词**，SHA-256 `aafaf73db34ac8414ef02a583898b11f0cfc9b0baefe213dd89d52ffacdad261`；ML Sys 4 重生成无 diff。
+- **机制与 deep 证据**：`.bot/out/z21b-audit/report.json` 为 **12 个舞台状态＋3 个 deep 状态、`failures=[]`**。覆盖英桌面、中文桌面、中文 390 px，direct／前章入口的首相与末相；启动日志卡片依次出现，两种入口末相一致。桌面最低可见 SVG 字号 **14.806 CSS px**，deep 与页面横溢均为 **0**，Tab 圈定、Escape 关闭和焦点返回通过。
+- **证据边界**：代表图 `.bot/out/z21b-shots/s1-en.png` 与 `.bot/out/z21b-deep-390/05-distributed-serving-zh-s1.png`。当前模型不支持读取 PNG，未声称看过图或视觉通过；结论来自固定源码、独立文本冷读、真实浏览器 DOM、相位和几何。未跑全站回归、真实 Dynamo、模型、GPU 或主人最终视觉验收。
+- **清理与下一步**：自起 **4472** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4472/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1`；查看前运行 `npx astro dev --background --port 4472 --config .bot/out/astro-k2.mjs`。Z21b 是否完成由协调固定复审决定；ML-32／36／54／64 与 ML-56～58 保持 queued，下一轮从 direction 取本书下一未排队项。
+
+---
+
 ## 2026-11-30 18:20 PST · lane k1 · Omni-08 四步 readiness 机制收尾
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `43019d02`，工作树干净。接续同一单元已推的 `e0e9dbf3`（Step 1）、`efde0dfe`（Step 2）、`af5ea4b2`（Step 3），本提交完成 Step 4、全章 deep 呈现修复与回归。只改 Omni 04、生成 transcript、目标审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。

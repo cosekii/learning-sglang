@@ -1,0 +1,740 @@
+{
+  "records": [
+    {
+      "lang": "en-desktop",
+      "entry": "direct",
+      "moment": "first",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "loops",
+        "A service starts before it can serve",
+        "public startup log · timestamps include microseconds",
+        "waiting for sglang0",
+        "20:32:52.029318",
+        "sglang0 is ready",
+        "20:33:13.629792",
+        "HTTP :8080 starts",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = startup done · computes for requests",
+        "request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "from the first log line to HTTP startup",
+        "Public single-node log, not a multi-node timing target."
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "0",
+          "0"
+        ],
+        [
+          2,
+          "0",
+          "0"
+        ],
+        [
+          3,
+          "0",
+          "0"
+        ],
+        [
+          4,
+          "0",
+          "0"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "en-desktop",
+      "entry": "direct",
+      "moment": "final",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "loops",
+        "A service starts before it can serve",
+        "public startup log · timestamps include microseconds",
+        "waiting for sglang0",
+        "20:32:52.029318",
+        "sglang0 is ready",
+        "20:33:13.629792",
+        "HTTP :8080 starts",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = startup done · computes for requests",
+        "request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "from the first log line to HTTP startup",
+        "Public single-node log, not a multi-node timing target."
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "1",
+          "1"
+        ],
+        [
+          2,
+          "1",
+          "1"
+        ],
+        [
+          3,
+          "1",
+          "1"
+        ],
+        [
+          4,
+          "1",
+          "1"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "en-desktop",
+      "entry": "direct",
+      "moment": "deep",
+      "viewport": 1440,
+      "minStageFont": 14.805555555555557,
+      "expanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "scope": "On the stage",
+      "hasReference": true,
+      "focusInside": true
+    },
+    {
+      "lang": "en-desktop",
+      "entry": "previous",
+      "moment": "first",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "loops",
+        "A service starts before it can serve",
+        "public startup log · timestamps include microseconds",
+        "waiting for sglang0",
+        "20:32:52.029318",
+        "sglang0 is ready",
+        "20:33:13.629792",
+        "HTTP :8080 starts",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = startup done · computes for requests",
+        "request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "from the first log line to HTTP startup",
+        "Public single-node log, not a multi-node timing target."
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "0",
+          "0"
+        ],
+        [
+          2,
+          "0",
+          "0"
+        ],
+        [
+          3,
+          "0",
+          "0"
+        ],
+        [
+          4,
+          "0",
+          "0"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "en-desktop",
+      "entry": "previous",
+      "moment": "final",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "loops",
+        "A service starts before it can serve",
+        "public startup log · timestamps include microseconds",
+        "waiting for sglang0",
+        "20:32:52.029318",
+        "sglang0 is ready",
+        "20:33:13.629792",
+        "HTTP :8080 starts",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = startup done · computes for requests",
+        "request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "from the first log line to HTTP startup",
+        "Public single-node log, not a multi-node timing target."
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "1",
+          "1"
+        ],
+        [
+          2,
+          "1",
+          "1"
+        ],
+        [
+          3,
+          "1",
+          "1"
+        ],
+        [
+          4,
+          "1",
+          "1"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-desktop",
+      "entry": "direct",
+      "moment": "first",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "loops",
+        "A service starts before it can serve",
+        "public startup log · timestamps include microseconds",
+        "waiting for sglang0",
+        "20:32:52.029318",
+        "sglang0 is ready",
+        "20:33:13.629792",
+        "HTTP :8080 starts",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = startup done · computes for requests",
+        "request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "from the first log line to HTTP startup",
+        "Public single-node log, not a multi-node timing target."
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "0",
+          "0"
+        ],
+        [
+          2,
+          "0",
+          "0"
+        ],
+        [
+          3,
+          "0",
+          "0"
+        ],
+        [
+          4,
+          "0",
+          "0"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-desktop",
+      "entry": "direct",
+      "moment": "final",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "循环",
+        "服务先完成启动，才能接请求",
+        "公开启动日志 · 时间戳精确到微秒",
+        "等待 sglang0",
+        "20:32:52.029318",
+        "sglang0 已就绪",
+        "20:33:13.629792",
+        "HTTP :8080 启动",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = 启动完成 · 为请求计算",
+        "请求 → HTTP → 就绪 worker（构造角色）· 蓝 = 启动 · 橙 = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "从第一条日志到 HTTP 启动的总时间",
+        "公开单节点日志，不是多节点耗时目标。"
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "1",
+          "1"
+        ],
+        [
+          2,
+          "1",
+          "1"
+        ],
+        [
+          3,
+          "1",
+          "1"
+        ],
+        [
+          4,
+          "1",
+          "1"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-desktop",
+      "entry": "direct",
+      "moment": "deep",
+      "viewport": 1440,
+      "minStageFont": 14.805555555555557,
+      "expanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "scope": "图上是什么",
+      "hasReference": true,
+      "focusInside": true
+    },
+    {
+      "lang": "zh-desktop",
+      "entry": "previous",
+      "moment": "first",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "循环",
+        "服务先完成启动，才能接请求",
+        "公开启动日志 · 时间戳精确到微秒",
+        "等待 sglang0",
+        "20:32:52.029318",
+        "sglang0 已就绪",
+        "20:33:13.629792",
+        "HTTP :8080 启动",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = 启动完成 · 为请求计算",
+        "请求 → HTTP → 就绪 worker（构造角色）· 蓝 = 启动 · 橙 = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "从第一条日志到 HTTP 启动的总时间",
+        "公开单节点日志，不是多节点耗时目标。"
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "0",
+          "0"
+        ],
+        [
+          2,
+          "0",
+          "0"
+        ],
+        [
+          3,
+          "0",
+          "0"
+        ],
+        [
+          4,
+          "0",
+          "0"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-desktop",
+      "entry": "previous",
+      "moment": "final",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/",
+      "viewport": 1440,
+      "step": "0",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "循环",
+        "服务先完成启动，才能接请求",
+        "公开启动日志 · 时间戳精确到微秒",
+        "等待 sglang0",
+        "20:32:52.029318",
+        "sglang0 已就绪",
+        "20:33:13.629792",
+        "HTTP :8080 启动",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = 启动完成 · 为请求计算",
+        "请求 → HTTP → 就绪 worker（构造角色）· 蓝 = 启动 · 橙 = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "从第一条日志到 HTTP 启动的总时间",
+        "公开单节点日志，不是多节点耗时目标。"
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "1",
+          "1"
+        ],
+        [
+          2,
+          "1",
+          "1"
+        ],
+        [
+          3,
+          "1",
+          "1"
+        ],
+        [
+          4,
+          "1",
+          "1"
+        ]
+      ],
+      "minFont": 14.805555555555557,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-390",
+      "entry": "direct",
+      "moment": "first",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1",
+      "viewport": 390,
+      "step": "0",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "loops",
+        "A service starts before it can serve",
+        "public startup log · timestamps include microseconds",
+        "waiting for sglang0",
+        "20:32:52.029318",
+        "sglang0 is ready",
+        "20:33:13.629792",
+        "HTTP :8080 starts",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = startup done · computes for requests",
+        "request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP",
+        "21.600474 + 0.847491 = 22.447965 s",
+        "from the first log line to HTTP startup",
+        "Public single-node log, not a multi-node timing target."
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "0",
+          "0"
+        ],
+        [
+          2,
+          "0",
+          "0"
+        ],
+        [
+          3,
+          "0",
+          "0"
+        ],
+        [
+          4,
+          "0",
+          "0"
+        ]
+      ],
+      "minFont": 4.900173611111111,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-390",
+      "entry": "direct",
+      "moment": "final",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/?step=1",
+      "viewport": 390,
+      "step": "0",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "循环",
+        "服务先完成启动，才能接请求",
+        "公开启动日志 · 时间戳精确到微秒",
+        "等待 sglang0",
+        "20:32:52.029318",
+        "sglang0 已就绪",
+        "20:33:13.629792",
+        "HTTP :8080 启动",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = 为请求计算",
+        "请求 → HTTP → 就绪 worker · 构造角色",
+        "蓝 = worker · 橙 = HTTP",
+        "22.447965 s 到 HTTP",
+        "公开单节点日志，不是多节点耗时目标。"
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "1",
+          "1"
+        ],
+        [
+          2,
+          "1",
+          "1"
+        ],
+        [
+          3,
+          "1",
+          "1"
+        ],
+        [
+          4,
+          "1",
+          "1"
+        ]
+      ],
+      "minFont": 11.760416666666666,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-390",
+      "entry": "direct",
+      "moment": "deep",
+      "viewport": 390,
+      "minStageFont": 11.760416666666666,
+      "expanded": "true",
+      "deepOverflow": 0,
+      "pageOverflow": 0,
+      "scope": "图上是什么",
+      "hasReference": true,
+      "focusInside": true
+    },
+    {
+      "lang": "zh-390",
+      "entry": "previous",
+      "moment": "first",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/",
+      "viewport": 390,
+      "step": "0",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "循环",
+        "服务先完成启动，才能接请求",
+        "公开启动日志 · 时间戳精确到微秒",
+        "等待 sglang0",
+        "20:32:52.029318",
+        "sglang0 已就绪",
+        "20:33:13.629792",
+        "HTTP :8080 启动",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = 为请求计算",
+        "请求 → HTTP → 就绪 worker · 构造角色",
+        "蓝 = worker · 橙 = HTTP",
+        "22.447965 s 到 HTTP",
+        "公开单节点日志，不是多节点耗时目标。"
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "0",
+          "0"
+        ],
+        [
+          2,
+          "0",
+          "0"
+        ],
+        [
+          3,
+          "0",
+          "0"
+        ],
+        [
+          4,
+          "0",
+          "0"
+        ]
+      ],
+      "minFont": 11.760416666666666,
+      "pageOverflow": 0
+    },
+    {
+      "lang": "zh-390",
+      "entry": "previous",
+      "moment": "final",
+      "url": "/learning-sglang/ml-sys/ch/05-distributed-serving/",
+      "viewport": 390,
+      "step": "0",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "01 / 10",
+      "text": [
+        "循环",
+        "服务先完成启动，才能接请求",
+        "公开启动日志 · 时间戳精确到微秒",
+        "等待 sglang0",
+        "20:32:52.029318",
+        "sglang0 已就绪",
+        "20:33:13.629792",
+        "HTTP :8080 启动",
+        "20:33:14.477283",
+        "+21.600474 s",
+        "+0.847491 s",
+        "ready = 为请求计算",
+        "请求 → HTTP → 就绪 worker · 构造角色",
+        "蓝 = worker · 橙 = HTTP",
+        "22.447965 s 到 HTTP",
+        "公开单节点日志，不是多节点耗时目标。"
+      ],
+      "groups": [
+        [
+          0,
+          null,
+          "1"
+        ],
+        [
+          1,
+          "1",
+          "1"
+        ],
+        [
+          2,
+          "1",
+          "1"
+        ],
+        [
+          3,
+          "1",
+          "1"
+        ],
+        [
+          4,
+          "1",
+          "1"
+        ]
+      ],
+      "minFont": 11.760416666666666,
+      "pageOverflow": 0
+    }
+  ],
+  "failures": []
+}

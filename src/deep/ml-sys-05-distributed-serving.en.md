@@ -31,6 +31,10 @@ $$W_{\mathrm{total}}=21.600474+0.847491=22.447965\ \mathrm{s}$$
 
 The article records one single-node startup. It does not establish a normal startup time or a multi-node speedup. This step uses the log only to separate worker readiness from HTTP listening.
 
+### Scope · not drawn
+
+Chapter 4 Step 1 already showed why adding GPUs can increase total time. This chapter borrows only that communication motivation, then returns to the Dynamo startup and request experiment rather than repeating the course's general parallelism survey.
+
 ### Next
 
 The startup log shows an HTTP entrance, not a successful model run. The next step checks that entrance and requests one answer.
