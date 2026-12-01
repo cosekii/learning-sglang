@@ -69,8 +69,8 @@
     en: `The picture builds in order: today’s day entry shows its characters (${nf(todayChars)}). A bar of the window’s days with results then fills in groups, its running total climbing from the first days to the whole 30 natural days ending today, today included (${nf(monthChars)}). Last, the speed formula appears: spoken characters a minute over every day in the log (${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} ms ≈ ${nf(perMinute)}), not just these 30.`,
     zh: `画面按顺序形成：今天那一条先给出字数（${nf(todayChars)}）。接着一根条按组填出窗口里有结果的日子，运行中的总数从最初几天一路涨到整个到今天就结束的 30 个自然日，含今天（${nf(monthChars)}）。最后出现速度算式：每分钟说出的字数，用日志里每一天来算（${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} 毫秒 ≈ ${nf(perMinute)}），不只用这 30 天。`,
   }, {
-    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything, on its success path, strikes both and marks both gone, because the data folder goes. A file that will not delete stays; if that file is the database voxtnew.db, the counts stay with it. Then history off marks a new result as not counted. A closing band replays Ch.1’s route — you press, helper, sound to words, tidy words, you see text, save text — and ends at these counts.',
-    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容在成功路径下把两样都划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下；如果留下的是数据库 voxtnew.db，计数也跟着留。接着关闭历史，新结果标成不计数。最后一条带子重放第 1 章的路线——你按一下、helper、声音→文字、整理文字、看到文字、保存文字——终点就是这些计数。',
+    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything, on its success path, strikes both and marks both gone, because the data folder goes. A file that will not delete stays; if that file is the database voxtnew.db, the counts stay with it. Then history off marks a new result as not counted. A closing band replays Ch.1’s route — you press, helper, sound to words, tidy words, you see text, save text — and shows what each finished result feeds: the result, character, spoken and time counts. It recaps the whole book and does not depend on whether the erase above removed the counts.',
+    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容在成功路径下把两样都划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下；如果留下的是数据库 voxtnew.db，计数也跟着留。接着关闭历史，新结果标成不计数。最后一条带子重放第 1 章的路线——你按一下、helper、声音→文字、整理文字、看到文字、保存文字——说明每条完成结果喂给什么：条数、字数、说出字数和时长四个计数。这是全书的回顾，和上面的清除有没有删掉计数无关。',
   }];
 
   let step = $state(0);
@@ -498,9 +498,9 @@
           {/if}
           {#if phase >= 4}
             <rect x="16" y="424" width="688" height="92" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="34" y="448" class="label">{t('THE ROUTE FROM CH.1 · ENDS HERE', '第 1 章的路线 · 到这里收尾')}</text>
+            <text x="34" y="448" class="label">{t('THE ROUTE FROM CH.1 · WHAT IT FEEDS', '第 1 章的路线 · 喂给什么')}</text>
             <text x="34" y="476" class="detail">{t('you press → helper → sound→words → tidy words → you see text → save text', '你按一下 → helper → 声音→文字 → 整理文字 → 看到文字 → 保存文字')}</text>
-            <text x="34" y="498" class="detail">{t('that saved text is what these counts count', '那条路线存下的文字，正是这里数的东西')}</text>
+            <text x="34" y="498" class="detail">{t('each finished result on that route adds the result, character, spoken and time counts', '那条路线每完成一条结果，就加进条数、字数、说出字数和时长四个计数')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go (eraseEverything).', '出处：settings_privacy_controller.go；datadir.go（eraseEverything）。')}</text>
         {:else}
@@ -536,11 +536,12 @@
           {/if}
           {#if phase >= 4}
             <rect x="12" y="556" width="276" height="144" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="580" class="label">{t('CH.1 ROUTE · ENDS HERE', '第 1 章的路线 · 到这里')}</text>
+            <text x="28" y="580" class="label">{t('CH.1 ROUTE · WHAT IT FEEDS', '第 1 章的路线 · 喂给什么')}</text>
             <text x="28" y="606" class="detail">{t('you press → helper', '你按一下 → helper')}</text>
             <text x="28" y="626" class="detail">{t('→ sound→words → tidy', '→ 声音→文字 → 整理')}</text>
             <text x="28" y="646" class="detail">{t('→ you see text → save text', '→ 看到文字 → 保存文字')}</text>
-            <text x="28" y="676" class="detail">{t('saved words become counts', '存下的文字变成这些计数')}</text>
+            <text x="28" y="666" class="detail">{t('each finished result adds', '每完成一条结果，就加进')}</text>
+            <text x="28" y="686" class="detail">{t('the result, character, speech, time counts', '条数、字数、说出字数、时长')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go.', '出处：settings_privacy_controller.go；datadir.go。')}</text>
         {/if}

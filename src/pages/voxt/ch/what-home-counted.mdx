@@ -25,7 +25,7 @@ Step 5 derives the three numbers. `Stats` sums `TodayChars` from today's entry, 
 
 Step 6 separates the two actions. Clear the history calls `History().DeleteAll(ctx, "")`, which removes the history rows and their recordings, not the documents (`Voxt/settings_privacy_controller.go:65-84`). Erase everything removes the data folder itself, which holds the store's documents, so the counts go (`Voxt/internal/datadir/datadir.go:417-433`); this is the success path, and a file it cannot delete is kept and logged, so if that file is `voxtnew.db` the counts stay too (`activity:days` is a key in its `documents` table, not a file). Clear history is also a success path: a failed delete can leave rows behind. With `KeepHistory` off, `recordActivity` counts nothing (`Voxt/home_activity_controller.go:119`).
 
-Constructed parts: the calendar's active days, the 14-character result and the JSON entries are this chapter's constructions. The 22 weeks, the four shades, the `activity:days` key, the day fields and the two clear actions are real. The closing band's route is a recap back to Ch. 1's overview, not a new measurement. No app was run for this chapter.
+Constructed parts: the calendar's active days, the 14-character result and the JSON entries are this chapter's constructions. The 22 weeks, the four shades, the `activity:days` key, the day fields and the two clear actions are real. The closing band's route is a recap back to Ch. 1's overview: it shows the four counts a finished result feeds, not a new measurement. No app was run for this chapter.
 
 Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`. The deep dive lists exact files and lines.
 
@@ -46,7 +46,7 @@ Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319
 
 第 6 步分开两个动作。「清空历史」调用 `History().DeleteAll(ctx, "")`，删历史记录和录音，不删文档（`Voxt/settings_privacy_controller.go:65-84`）。「清除全部内容」删掉数据文件夹本身，文档在它里面，所以计数也走（`Voxt/internal/datadir/datadir.go:417-433`）；这是成功路径，删不掉的文件会保留并记日志，如果留下的是 `voxtnew.db`，计数也跟着留（`activity:days` 是它 `documents` 表里的键，不是文件）。清空历史同样是成功路径：删失败可能留下部分行。`KeepHistory` 关着时，`recordActivity` 什么都不计数（`Voxt/home_activity_controller.go:119`）。
 
-构造的部分：日历的活跃天、14 字的结果和 JSON 条目是本章的构造。22 周、四档深浅、`activity:days` 键、每天的字段和两个清除动作是真的。收尾带子里的路线只是回看第 1 章的总图，不是新的测量。本章没有运行 app。
+构造的部分：日历的活跃天、14 字的结果和 JSON 条目是本章的构造。22 周、四档深浅、`activity:days` 键、每天的字段和两个清除动作是真的。收尾带子里的路线只是回看第 1 章的总图，说明一条完成结果喂给哪四个计数，不是新的测量。本章没有运行 app。
 
 本章源码版本：`sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`。精确文件和行号见深入讲解。
 
