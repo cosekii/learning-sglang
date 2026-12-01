@@ -50,11 +50,13 @@ start app 仍管三件事：读不出按可信、替换选区、自动按键。�
 
 $$\text{secure} \Rightarrow \text{ReasonSecure} \Rightarrow \text{不粘贴}$$
 
-| 符号 | 含义 | 出处 |
-|---|---|---|
-| `AXSecureTextField` | 密码框的 subrole | `deliver.go:206` |
-| `ReasonSecure` | 什么都没贴的原因 | `deliver.go:68` |
-| 密码框先查 | `check()` 里的顺序 | `deliver.go:311-312` |
+| 符号 | 含义 |
+|---|---|
+| `AXSecureTextField` | 密码框的 subrole |
+| `ReasonSecure` | 什么都没贴的原因 |
+| 密码框先查 | `check()` 里的顺序 |
+
+出处：<code>deliver.go:206</code>；<code>deliver.go:68</code>；<code>deliver.go:311-312</code>。
 
 ### 为什么停下
 
@@ -84,13 +86,15 @@ $$\text{secure} \Rightarrow \text{ReasonSecure} \Rightarrow \text{不粘贴}$$
 
 $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Role} \notin \text{nonText}$$
 
-| 符号 | 含义 | 出处 |
-|---|---|---|
-| `f.Editable` | Accessibility 说这个元素能编辑文字 | `deliver.go:196` |
-| `f.Error` | Accessibility 没给出答案 | `deliver.go:196` |
-| `f.Role` | 元素的角色；`AXWebArea` 不在 `nonText` 里 | `deliver.go:199-202` |
-| `nonText` | 从不收文字的角色 | `deliver.go:184-189` |
-| `Writable` | start app 的规则 | `deliver.go:195-203` |
+| 符号 | 含义 |
+|---|---|
+| `f.Editable` | Accessibility 说这个元素能编辑文字 |
+| `f.Error` | Accessibility 没给出答案 |
+| `f.Role` | 元素的角色；`AXWebArea` 不在 `nonText` 里 |
+| `nonText` | 从不收文字的角色 |
+| `Writable` | start app 的规则 |
+
+出处：<code>deliver.go:196</code>；<code>deliver.go:199-202</code>；<code>deliver.go:184-189</code>；<code>deliver.go:195-203</code>。
 
 ### 为什么不对称
 
@@ -121,12 +125,14 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 
 内部比较的是值的长度、值的摘要、选区范围、文本标记（网页编辑器的光标）。读到变化是贴入的证据，别的编辑也可能造成它；读得出来、又是**普通**框、且读到一样，就留下 `ReasonUnconfirmed`。焦点是 `AXWebArea` 或可编辑的网页部分时不一样：`TextIO.swift` 把这个 unchanged 结果改成 unknown，`insert()` 把 unknown 当作已贴入。`deliver_test.go` 就有这一例：读得出但没变的网页区域按已贴入处理。
 
-| 符号 | 含义 | 出处 |
-|---|---|---|
-| `DefaultVerifyMS` | 等多久就放弃 | `Voxt/internal/deliver/deliver.go:92` |
-| `compare` | changed / same / unreadable | `Voxt/helper/Sources/VoxtNewHelperKit/PasteCheck.swift:46-66` |
-| `outcome` | inserted / unknown / unchanged | `PasteCheck.swift:71-75` |
-| 网页容器按贴入处理 | `AXWebArea` 且没有 secure input | `deliver.go:263-268` |
+| 符号 | 含义 |
+|---|---|
+| `DefaultVerifyMS` | 等多久就放弃 |
+| `compare` | changed / same / unreadable |
+| `outcome` | inserted / unknown / unchanged |
+| 网页容器按贴入处理 | `AXWebArea` 且没有 secure input |
+
+出处：<code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>；<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>；<code>PasteCheck.swift:71-75</code>；<code>deliver.go:263-268</code>。
 
 ### 为什么再读
 
@@ -153,14 +159,16 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 
 $$t_{\text{restore}}=\begin{cases}\max(0,\;150\text{ ms}-(\text{now}-\text{posted})) & \text{确认贴入}\\[2pt] 500\text{ ms} & \text{不确定}\end{cases}$$
 
-| 符号 | 含义 | 出处 |
-|---|---|---|
-| $t_{\text{restore}}$ | 放回前还剩多久 | 下面两种情况 |
-| `posted` | 发出 ⌘V 的时间 | `Voxt/helper/Sources/VoxtNewHelper/TextIO.swift:309-310` |
-| `now` | 执行放回的时间 | `TextIO.swift:367-378` |
-| 150 ms | 从 `posted` 起算的确认预算 | `TextIO.swift:367` |
-| 500 ms | 不确定时查完后等默认 `RestoreDelayMS` | `TextIO.swift:367` |
-| `changeCount` | 中间有没有别人写过 | `TextIO.swift:365-372` |
+| 符号 | 含义 |
+|---|---|
+| $t_{\text{restore}}$ | 放回前还剩多久 |
+| `posted` | 发出 ⌘V 的时间 |
+| `now` | 执行放回的时间 |
+| 150 ms | 从 `posted` 起算的确认预算 |
+| 500 ms | 不确定时查完后等默认 `RestoreDelayMS` |
+| `changeCount` | 中间有没有别人写过 |
+
+出处：<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:309-310</code>；<code>TextIO.swift:367-378</code>；<code>TextIO.swift:367</code>；<code>TextIO.swift:365-372</code>。
 
 ### 为什么放回
 

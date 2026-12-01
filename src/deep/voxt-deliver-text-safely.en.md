@@ -50,11 +50,13 @@ The start app still controls three things: the benefit of the doubt, a selection
 
 $$\text{secure} \Rightarrow \text{ReasonSecure} \Rightarrow \text{no paste}$$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| `AXSecureTextField` | the password-field subrole | `deliver.go:206` |
-| `ReasonSecure` | why nothing was typed | `deliver.go:68` |
-| secure before editable | order in `check()` | `deliver.go:311-312` |
+| Symbol | Meaning |
+|---|---|
+| `AXSecureTextField` | the password-field subrole |
+| `ReasonSecure` | why nothing was typed |
+| secure before editable | order in `check()` |
+
+Sources: <code>deliver.go:206</code>; <code>deliver.go:68</code>; <code>deliver.go:311-312</code>.
 
 ### Why stop
 
@@ -84,13 +86,15 @@ A secure field is not the only secure case. The helper also notices when another
 
 $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Role} \notin \text{nonText}$$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| `f.Editable` | Accessibility says the element edits text | `deliver.go:196` |
-| `f.Error` | Accessibility gave no answer | `deliver.go:196` |
-| `f.Role` | the element's role; `AXWebArea` is not in `nonText` | `deliver.go:199-202` |
-| `nonText` | roles that never take text | `deliver.go:184-189` |
-| `Writable` | start-app rule | `deliver.go:195-203` |
+| Symbol | Meaning |
+|---|---|
+| `f.Editable` | Accessibility says the element edits text |
+| `f.Error` | Accessibility gave no answer |
+| `f.Role` | the element's role; `AXWebArea` is not in `nonText` |
+| `nonText` | roles that never take text |
+| `Writable` | start-app rule |
+
+Sources: <code>deliver.go:196</code>; <code>deliver.go:199-202</code>; <code>deliver.go:184-189</code>; <code>deliver.go:195-203</code>.
 
 ### Why the asymmetry
 
@@ -121,12 +125,14 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{any comparable part diffe
 
 Internally the reading compares the value's length, a digest of the value, the selection range, and the text marker (a caret for web editors). A changed reading is evidence the paste landed; another edit could also change it. A same readable **ordinary** field leaves `ReasonUnconfirmed`. A same readable `AXWebArea` or editable web region is different: `TextIO.swift` changes that unchanged result to unknown, and `insert()` treats unknown as inserted. `deliver_test.go` has a case for exactly this: an unchanged readable web area is inserted.
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| `DefaultVerifyMS` | wait before giving up | `Voxt/internal/deliver/deliver.go:92` |
-| `compare` | changed / same / unreadable | `Voxt/helper/Sources/VoxtNewHelperKit/PasteCheck.swift:46-66` |
-| `outcome` | inserted / unknown / unchanged | `PasteCheck.swift:71-75` |
-| web area trust | `AXWebArea` with no secure input is trusted | `deliver.go:263-268` |
+| Symbol | Meaning |
+|---|---|
+| `DefaultVerifyMS` | wait before giving up |
+| `compare` | changed / same / unreadable |
+| `outcome` | inserted / unknown / unchanged |
+| web area trust | `AXWebArea` with no secure input is trusted |
+
+Sources: <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>; <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>; <code>PasteCheck.swift:71-75</code>; <code>deliver.go:263-268</code>.
 
 ### Why re-read
 
@@ -153,14 +159,16 @@ The confirmed restore counts from the moment ⌘V is posted, not from the moment
 
 $$t_{\text{restore}}=\begin{cases}\max(0,\;150\text{ ms}-(\text{now}-\text{posted})) & \text{confirmed}\\[2pt] 500\text{ ms} & \text{unknown}\end{cases}$$
 
-| Symbol | Meaning | Source |
-|---|---|---|
-| $t_{\text{restore}}$ | time left before the restore runs | the two cases below |
-| `posted` | when ⌘V was posted | `Voxt/helper/Sources/VoxtNewHelper/TextIO.swift:309-310` |
-| `now` | when the restore runs | `TextIO.swift:367-378` |
-| 150 ms | confirmed budget counted from `posted` | `TextIO.swift:367` |
-| 500 ms | default `RestoreDelayMS`, unknown, after the check | `TextIO.swift:367` |
-| `changeCount` | did someone else write meanwhile | `TextIO.swift:365-372` |
+| Symbol | Meaning |
+|---|---|
+| $t_{\text{restore}}$ | time left before the restore runs |
+| `posted` | when ⌘V was posted |
+| `now` | when the restore runs |
+| 150 ms | confirmed budget counted from `posted` |
+| 500 ms | default `RestoreDelayMS`, unknown, after the check |
+| `changeCount` | did someone else write meanwhile |
+
+Sources: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:309-310</code>; <code>TextIO.swift:367-378</code>; <code>TextIO.swift:367</code>; <code>TextIO.swift:365-372</code>.
 
 ### Why restore
 

@@ -1,3 +1,14 @@
+## 2026-11-30 21:58 PST · lane d · Voxt 07 deep drawer 表格与长路径横溢（Voxt-07）
+
+- **范围**：只改 `src/deep/voxt-deliver-text-safely.en.md` 与 `.zh.md`；组件、caption、transcript 未动，工作树开始干净，HEAD 与 `origin/tutorials` 均为 `bec7d8d9`。这是复审指出的 `.bot/EVAL.md:101` 打开抽屉呈现门，`deep-check 7` 只查接线，不覆盖它。
+- **问题与修复**：原 Steps 2–5 的符号表都是「符号｜含义｜出处」三列；Steps 4–5 的出处列放着 `Voxt/helper/Sources/VoxtNewHelperKit/PasteCheck.swift:46-66`、`Voxt/helper/Sources/VoxtNewHelper/TextIO.swift:309-310` 这类不可断行的长路径，把表格最小宽度撑到 700 px。现在四张表都改成两列「符号｜含义」，出处移到表下一段，用 Step 1 已有的 `<code>/<wbr>` 写法逐段断开长路径。没有用 CSS 隐藏或裁掉任何内容。
+- **复跑证据**：`SLUG=deliver-text-safely TOTAL=05 STEPS=1,2,3,4,5 OUT=.bot/out/voxt07-deep-review node .bot/out/voxt16-deep-overflow.mjs` 从 **22/40 失败** 变为 **40/40 通过，`failures=[]`，drawer overflow 0**；40 个英中 × 1440／360／390／430 × 五步状态全部 `client == scroll`（桌面 489、手机 360／390／430）。明细在 `.bot/out/voxt07-deep-review/report.json`。
+- **章节门复跑**：`npm run build` **74 页**通过；`BOOK=voxt ONLY=7` transcript **5 步、零 diff**，readability **5 步 0 机械问题**，mobile **360／390／430 px 无布局断裂**，`zh-check` all clear，`deep-check 7` 通过，`git diff --check` 干净。本次只改 deep，机制矩阵（30 项、0 失败）与组件无关，保持 `bec7d8d9` 的结论。
+- **证据边界**：当前模型不能读 PNG，未声称看过图；抽屉结论来自真实浏览器 DOM 的 `scrollWidth`／`clientWidth`、counter 和 `aria-expanded`。查看地址 `http://localhost:4321/learning-sglang/voxt/ch/deliver-text-safely/?step=5`（dev server 复看前 `npx astro dev --background`）。
+- **下一步**：Voxt-07 是否关闭仍归协调固定复审；按 direction 接 **Voxt-08（第 9 章保留时钟、Retry、导出、socket）**，再 **Voxt-13 的 Ch.19–20 子项**，P1 **Voxt-15**，P2 **Voxt-23**。
+
+---
+
 ## 2026-11-30 21:45 PST · lane d · Voxt 07 返工：两种剪贴板走法、卡片出口与 30 项机制矩阵（Voxt-07）
 
 - **范围**：修复审对 `69ee14a1` 的四条 must-fix。开始 HEAD 与 `origin/tutorials` 均为 `e0175af1`，工作树干净。只改 `DeliverTextSafely.svelte`、本章双语 deep 和生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
