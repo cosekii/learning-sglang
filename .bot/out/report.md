@@ -1,3 +1,15 @@
+## 2026-12-01 02:38 PST · lane k2 · ML-73 Chapter 15 Step 1 B200 曲线与 OOM 案例分开
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c79e54e1`，工作树干净。direction 指定的 ML-68／69／71／72／77／78／80 已有提交，本轮不返工；接下一组未修 P1，先修同章 ML-73，只改 ML 15 Step 1 的组件、双语 deep、MDX、生成 transcript、既有审计和本报告。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **来源与修复**：pinned `torch/mem-snapshot/readme.md:466-493` 的 B200 曲线只证明 allocated 回落、reserved 持续增长；`:493` 的 OOM 属于另一个 multi-turn 业务案例，且没有 process killed 记录。舞台删掉 `no reclaim → OOM (process killed)`，改为 `reserved keeps climbing`，另用 `separate multi-turn case` 标明碎片导致 OOM（分配失败）。双语 deep 与 MDX 同步这条证据边界。
+- **负控与正控**：`.bot/out/ml15-audit.mjs` 改为真实设置语言、逐相采集，并支持 `BASE／OUT／STEPS`。修复前 `.bot/out/ml73-step1-beforereport.json` 对英中桌面和中文 390 px 报出缺失标签、错误 process kill 和曲线接 OOM；修复后 `.bot/out/ml73-step1/report.json` 为 **3 入口、15 相位、`failures=[]`**，最低 **11.76 CSS px**，重叠与出界均为 0。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=15` transcript **6 步、0 flags**；Step 1 readability **0 机械问题**；`deep-check 15`、使用正确 `BASE` 的 `zh-check`、全章英中 360／390／430 px mobile、中文 Step 1 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「请求结束后，真正在用的显存回去了；不回收时，池子占的总量一直涨。另一个案例因碎片分配失败。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。ML-73 是否关闭由协调固定复审决定，ML-70／74 与其他开放项不变。
+- **证据边界**：代表图 `.bot/out/ml73-step1/en-desktop-s1-final.png` 和 `zh-390-s1-final.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 来源、修复前后真实 DOM、逐相几何和机械门。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **下一步**：同章修 **ML-70（Step 2 进程视野）→ML-74（Step 6 回收执行者与触发条件）**。本步提交后自起 **4335** dev server 继续用于下一提交，整轮收尾关闭。
+
+---
+
 ## 2026-12-01 02:04 PST · lane k2 · ML-78 Chapter 7 Steps 2–3 部署方式约束
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d73cda97`，工作树干净。按 direction 接 ML-78，只改 ML 7 Steps 2–3 的组件、双语 deep、MDX、生成 transcript、既有审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

@@ -73,7 +73,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [560, 640, 700, 730, 700, 730][step] : [460, 430, 430, 480, 470, 480][step]);
+  const H = $derived(phone ? [590, 640, 700, 730, 700, 730][step] : [460, 430, 430, 480, 470, 480][step]);
   // Step 1 chart: GB on the rank, 120..190 GB over y 90..300 (desktop) or a vertical-scale phone chart.
   const gy = (gb: number) => 300 - ((gb - 120) / 70) * 210;
   const gyp = (gb: number) => 430 - ((gb - 120) / 70) * 330;
@@ -130,8 +130,9 @@
             <text x="122" y="407" class="small">{t('reclaim every 1 s · reserved back ✓', '每秒回收 · reserved 也回来 ✓')}</text>
             <path d="M 300 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 500 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB - 8)} L 660 {gy(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 10)}" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 5" />
             <line x1="330" y1="403" x2="354" y2="403" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 5" />
-            <text x="362" y="407" class="small strong">{t('no reclaim · climbs → OOM (process killed)', '不回收 · 一直涨 → OOM（进程被杀）')}</text>
-            <text x="360" y="432" text-anchor="middle" class="result">{t('Who holds the extra reserved? The totals cannot say.', '多出的 reserved 被谁占着？总数说不出来。')}</text>
+            <text x="362" y="407" class="small strong">{t('no reclaim · reserved keeps climbing', '不回收 · reserved 一直涨')}</text>
+            <text x="360" y="285" text-anchor="middle" class="small strong">{t('Who holds the extra reserved? The totals cannot say.', '多出的 reserved 被谁占着？总数说不出来。')}</text>
+            <text x="360" y="432" text-anchor="middle" class="small">{t('separate multi-turn case · fragments → OOM (allocation fails)', '另一个 multi-turn 案例：碎片 → OOM（分配失败）')}</text>
           {/if}
         {:else}
           {#if phase >= 1}
@@ -160,9 +161,10 @@
             <path d="M 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 250 {gyp(SNAP_BASELINE_GB)}" fill="none" stroke="var(--gen)" stroke-width="3" />
             <text x="252" y={gyp(SNAP_BASELINE_GB + 22)} class="tiny" text-anchor="end">{t('1 s reclaim ✓', '每秒回收 ✓')}</text>
             <path d="M 160 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB)} L 240 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB - 6)} L 278 {gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 8)}" fill="none" stroke="var(--gen)" stroke-width="3" stroke-dasharray="7 5" />
-            <text x="168" y={gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 4)} class="tiny">{t('no reclaim → OOM', '不回收 → OOM')}</text>
-            <text x="150" y="500" text-anchor="middle" class="small strong">{t('Who holds the extra reserved?', '多出的 reserved 被谁占着？')}</text>
-            <text x="150" y="528" text-anchor="middle" class="tiny">OOM = {t('out of memory; process killed', '显存耗尽，进程被杀')}</text>
+            <text x="168" y={gyp(SNAP_BASELINE_GB + SNAP_SPIKE_GB + 4)} class="tiny">{t('no reclaim · reserved ↑', '不回收 · reserved 一直涨')}</text>
+            <text x="150" y="486" text-anchor="middle" class="small strong">{t('Who holds the extra reserved?', '多出的 reserved 被谁占着？')}</text>
+            <text x="150" y="520" text-anchor="middle" class="tiny">{t('separate multi-turn case', '另一个 multi-turn 案例')}</text>
+            <text x="150" y="542" text-anchor="middle" class="tiny">{t('fragments → OOM (allocation fails)', '碎片 → OOM（分配失败）')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One public B200 experiment, summarized.' : 'One public B200 experiment; the curves summarize its reported values.', '一次公开的 B200 实验；曲线是报告数值的概括。')}</text>

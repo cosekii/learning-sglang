@@ -1,13 +1,14 @@
 ## Step 1 · Requests end; one number does not come back
 
-**One sentence.** After five hundred image requests finish, allocated memory returns to the 145 GB baseline, but without periodic reclaim the reserved total keeps growing until the process dies.
+**One sentence.** After five hundred image requests finish, allocated memory returns to the 145 GB baseline, but without periodic reclaim the reserved total keeps growing.
 
 ### On the stage
 
 - The dashed horizontal line is the rank's 145 GB baseline before the burst, on one B200.
 - The blue line is allocated memory: bytes live tensors are using right now. The orange line is reserved memory: the total the caching allocator's pool holds from the driver. Reserved is always at least allocated; the pool keeps freed bytes for reuse instead of returning them.
 - Both lines spike by 30 GB when 500 image requests arrive at once, because the image processor turns pictures into tensors outside any KV budget.
-- After every request ends, allocated returns to the baseline in both runs. With a one-second reclaim, reserved returns too. Without it, the dashed orange line keeps climbing until OOM — out of memory, the process is killed.
+- After every request ends, allocated returns to the baseline in both runs. With a one-second reclaim, reserved returns too. Without it, the dashed orange line keeps climbing; this B200 curve records no process kill.
+- In the separate multi-turn business case, fragments left no large continuous piece. An allocation then failed with OOM (out of memory). That outcome belongs to the labelled case, not to the end of this curve.
 
 ### Formula and symbols
 

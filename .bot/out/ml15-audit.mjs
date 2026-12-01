@@ -4,17 +4,16 @@
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
-const base = 'http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/';
-const outDir = new URL('./ml15-audit/', import.meta.url).pathname;
+const base = process.env.BASE || 'http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/';
+const outDir = process.env.OUT ? `${process.env.OUT.replace(/\/$/, '')}/` : new URL('./ml15-audit/', import.meta.url).pathname;
 mkdirSync(outDir, { recursive: true });
-const steps = [1, 2, 3, 4, 5, 6];
+const steps = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
 const viewports = [
   { name: 'en-desktop', lang: '', tab: {} },
   { name: 'zh-desktop', lang: '&lang=zh', tab: {} },
   { name: 'zh-390', lang: '&lang=zh', tab: { width: 390, height: 844, mobile: true } },
 ];
 const earlyMs = 900; // phase 0, before the first 1000 ms tick
-const settleMs = 6500; // phases at 1000 ms; final at 4000-5000 ms, lap restarts at 6800-8800 ms
 
 const probe = `(() => {
   const fig = document.querySelector('figure.viz');
@@ -51,6 +50,8 @@ const probe = `(() => {
     minFont: Math.round(minFont * 1000) / 1000,
     overlap,
     out,
+    scopes: [...svg.querySelectorAll('[data-tool]')].map((el) => ({ tool: el.dataset.tool, scope: el.dataset.scope })),
+    reclaim: [...svg.querySelectorAll('[data-reclaim]')].map((el) => el.dataset.reclaim),
   };
 })()`;
 
@@ -63,7 +64,10 @@ for (const step of steps) {
     for (const entry of ['direct', 'prev']) {
       const page = await browser.tab(vp.tab);
       const url = `${base}?step=${step}${vp.lang}`;
-      await page.goto(entry === 'direct' ? url : url.replace(`step=${step}`, `step=${step - 1}`));
+      const startUrl = entry === 'direct' ? url : url.replace(`step=${step}`, `step=${step - 1}`);
+      await page.goto(startUrl);
+      await page.evaluate(`localStorage.setItem('lang', '${vp.name.startsWith('zh') ? 'zh' : 'en'}'); localStorage.setItem('deep', '0')`);
+      await page.goto(startUrl);
       if (entry === 'prev') {
         if (step === 1) { await page.close(); continue; }
         await sleep(2000);
@@ -71,24 +75,36 @@ for (const step of steps) {
       }
       await sleep(earlyMs);
       const early = await page.evaluate(probe);
-      await sleep(settleMs - earlyMs);
-      const final = await page.evaluate(probe);
+      const trace = [early];
+      for (let phase = 1; phase <= early.finalPhase; phase++) {
+        await sleep(1000);
+        trace.push(await page.evaluate(probe));
+      }
+      const final = trace.at(-1);
       const key = `s${step}/${vp.name}/${entry}`;
-      report.push({ key, early: { ...early, texts: undefined }, final: { ...final, texts: undefined } });
+      report.push({ key, trace });
       if (final.step !== String(step - 1)) failures.push(`${key}: data-animation-step=${final.step}, want ${step - 1}`);
       if (!final.counter.startsWith(`0${step} / 06`)) failures.push(`${key}: counter "${final.counter}"`);
       if (final.phase !== final.finalPhase) failures.push(`${key}: final phase ${final.phase} != ${final.finalPhase}`);
+      trace.forEach((state, phase) => {
+        if (state.phase !== phase) failures.push(`${key}: trace ${phase} has phase ${state.phase}`);
+      });
       if (final.textCount <= early.textCount && final.finalPhase > 1) failures.push(`${key}: texts ${early.textCount} -> ${final.textCount}, no reveal`);
       if (final.overlap > 0) failures.push(`${key}: ${final.overlap} text overlaps`);
       if (final.out > 0) failures.push(`${key}: ${final.out} texts past SVG edge`);
       if (final.minFont < 10) failures.push(`${key}: min font ${final.minFont} CSS px`);
+      if (step === 1) {
+        const required = vp.name.startsWith('zh')
+          ? ['reserved 一直涨', '另一个 multi-turn 案例', '分配失败']
+          : ['reserved keeps climbing', 'separate multi-turn case', 'allocation fails'];
+        for (const text of required) if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
+        if (/process killed|进程被杀/.test(final.texts)) failures.push(`${key}: unwitnessed process kill remains`);
+        if (/no reclaim[^|]*OOM|不回收[^|]*OOM/.test(final.texts)) failures.push(`${key}: B200 curve still ends at OOM`);
+      }
       if (finals[vp.name] && finals[vp.name] !== final.texts) failures.push(`${key}: final state differs between entries`);
       finals[vp.name] = finals[vp.name] ?? final.texts;
-      if (vp.name === 'zh-desktop' && entry === 'direct' && (step === 1 || step === 6)) {
-        writeFileSync(`${outDir}zh-desktop-s${step}.png`, await page.screenshot());
-      }
-      if (vp.name === 'en-desktop' && entry === 'direct' && (step === 4 || step === 5)) {
-        writeFileSync(`${outDir}en-desktop-s${step}.png`, await page.screenshot());
+      if (entry === 'direct' && (vp.name === 'en-desktop' || vp.name === 'zh-390')) {
+        writeFileSync(`${outDir}${vp.name}-s${step}-final.png`, await page.screenshot());
       }
       await page.close();
     }
