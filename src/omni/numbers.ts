@@ -591,6 +591,8 @@ export const DUPLEX_OLD_REPLY_STOP_MS = 4300;
 export const DUPLEX_NEW_REPLY_WORD_MS = 5600;
 export const DUPLEX_STOP_WAIT_MS = DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS;
 export const DUPLEX_RESPONSE_WAIT_MS = DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS;
+// A second constructed sample keeps speaking for 300 ms after R, then stops without a later reply.
+export const DUPLEX_FDB_SPEAKING_STOP_MS = DUPLEX_INTERRUPTION_END_MS - DUPLEX_INTERRUPTION_START_MS + 300;
 
 // Shared realtime deployment defaults and one constructed connection's registry count.
 export const REALTIME_DEFAULT_MAX_CONNECTIONS = 128;

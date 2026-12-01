@@ -1,3 +1,14 @@
+## 2026-12-01 09:59 PST · lane k1 · Omni-83 Chapter 12 Step 8 FDB 测量边界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `86627fd6`，工作树干净。按指定顺序只处理 **Omni-83**，已验收的 Omni-85 未返工。改动限于 Chapter 12 Step 8 的组件、FDB 数值、双语 deep、双语 MDX、生成 transcript、目标审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **来源与修复**：pinned `unified_v10.py:193-225,423-442,473-501@97252352` 证明 `not_exercised` 在延迟列表前排除，缺失回应和停答转 `math.inf`，`n` 包含无穷值，`responses`／`stopped` 只计有限值。舞台用一条 FDB 流程串联 A 的有限 1.3／1.1 秒输入与 A–D 同一计分规则：B `speaking_at_end` 在 R 后再持续 0.3 秒，C 在 `R_C = W` 且语音到 W 时保持 `no_response`，D `not_exercised` 被排除。最终显示 `selected 4 → scored 3`、回应 `n=3 · responses=1 · ∞=2`、停答 `n=3 · stopped=2 · ∞=1`，并明文解释无穷大不是零且仍计入 n。双语 deep 的 measurement boundary 补空计分集合 `n=0 · responses=0 · stopped=0` 和空分位数，W 与第 7 步的 T 分开。末相循环 18 秒，完整面板停留 8.2 秒。
+- **独立冷读返工**：同一 explore reviewer 首轮指出 C 的分类顺序、B 的图外 0.3 秒、空集合缺失、虚线二义、易读过载和 3.2 秒停留；后续复审又指出 W/T 符号冲突、单课 scaffolding 和 C 的语音条件未上台。逐项修正并补做 previous-entry 中文图例 1.1 px 碰撞修复后，终审 **GO，剩余 must-fix 0**。R1 为「三次测试都有旧声音可打断：一次得到新回应，两次旧声音停下；缺少回应就是无限等待，没有旧声音的测试不计入。」Step 8 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、独立冷读内容洞与最终 DOM 显示洞 **0**。Omni-83 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/omni83-after-r9/report.json` 为 **14 入口、30 舞台状态＋8 deep 状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous；direct 采全部 8 相，previous 采初末相。逐相核对有限端点、四种结果、`R_C = W · speech to W`、B 的 0.3 秒、两组分母、D 无 dashed 边框、18 秒循环、ARIA、重叠、出界与页面横溢。drawer 覆盖双语 1440／360／390／430 px，检查公式与长路径容纳、空集合规则、焦点进入、Tab 圈定、Escape 关闭和焦点返回。最低可见字号 **10.034375 CSS px**。可复跑 `BASE=http://localhost:4548/learning-sglang OUT=.bot/out/omni83-after-r9 node .bot/out/omni83-fdb-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 12 transcript 连续生成均为 **9 步、0 flags、2,912 词**，SHA-256 `9cb5f3a8da88688fa8bb2c5024c8d10b121afd91bf65dda30928d711883797de`；Step 8 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 12`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 8 英中三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni83-shots-final/s8-en-final.png` 和 `.bot/out/omni83-shots-phone/s8-zh-final.png` 已生成；当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此未目检或声称视觉通过。结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行 FDB、真实 SGLang-Omni、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4548** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4548 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4548/learning-sglang/omni/ch/12-full-duplex-strategies/?step=8`。P1 已按指定顺序收尾，下一候选为 P2 **Omni-90**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 09:51 PST · lane k2 · ML-93 数值代入归入图外推导及 ML-71 中文补尾
 
 - **范围**：ML-71 修复后先完成主人点名的中文补尾并推为 `7553d83a`，随后以其为 HEAD 处理 **P2 ML-93**，未开始第二个 P2。ML-68／69／70／77／80／91／92 和 ML-72 均未返工，ML-71 只改其指定的 `prompt + generated` 中文化。ML-93 教程改动限于 ML 10 Steps 6／8 双语 deep、定向审计和本报告；组件、MDX、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未改。
@@ -20,7 +31,6 @@
 - **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过。Ch.18 transcript 连续生成均为 **5 步、0 flags、1,295 词**，SHA-256 `585df7403c508dc9f58093d5f8dd98a4c9aa9d416c070a9400c970111c31477f`；Ch.07 为 **8 步、0 flags、2,263 词**，SHA-256 `b2209a8571e545655bbbc954fe4c8ebe7f113064510541539c3ae67c2588995a`，与既有文件一致。ML 18 Step 5 与 ML 07 Step 6 readability 均 **0 机械问题**；两章 `deep-check`、正确 BASE 的 `zh-check`、全章英文 mobile、目标中文步三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
 - **独立冷读与作者复评**：同一 explore reviewer 分别给出 **scoped GO**。ML-71 的 R1 为「重启后，客户端再发 10 个 prompt token 和 6 个回答 token，引擎先重算这 16 个，再写下一个。」ML-72 的 R1 为「当前请求结束后，把每个参数都更新完并等调用返回，第 1 轮才能用完整的 v1。」两步各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、剩余 must-fix **0**。reviewer 明确确认 ML-72 已在 `d73cda97` 提交，不应返工；两项是否关闭仍由协调固定复审决定。
 - **证据边界与剩余**：代表图 `.bot/out/ml71-shots/s5.png`、`.bot/out/ml71-shots-zh390/s5.png` 和 `.bot/out/ml72-existing-shots/s6.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过。未运行真实引擎、训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4584** dev server 已停止，本线 Chrome 无残留。复看前运行 `npx astro dev --background --port 4584 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4584/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=5`。本提交与既有 `d73cda97` 共同满足 ML-71／72 均已提交并推送的前置要求；两项留协调复审。下一轮先重读 direction，再决定是否为 ML-93。
-
 ---
 
 ## 2026-12-01 09:04 PST · lane k1 · Omni-85 Chapter 14 Step 8 显式 abort 重试释放

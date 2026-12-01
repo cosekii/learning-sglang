@@ -272,27 +272,33 @@ This clock explains server admission and output production. It has no endpoint f
 
 ### Next
 
-The listener-side evaluation measures the old reply's stop and the new reply's response from the recorded speech.
+The next step applies that listener-side evaluation to four recordings and derives their latency counts.
 
 Sources: `sglang_omni/profiler/duplex_metrics.py:150-157,282-337`; `docs/developer_reference/profiler.md:144-196`; <code>tests/unit_test/profiler/<wbr>test_duplex_metrics.py:318-344</code>.
 
-## Step 8 · Two listener-side clocks
+## Step 8 · From recordings to latency counts
 
-> **In one line:** The constructed recording gives a 1.3-second old-reply stop wait and a 1.1-second new-reply response wait.
+> **In one line:** FDB applies one measurement rule to four recordings: exclude `not_exercised`, keep missing endpoints as infinity, and report each denominator with its finite count.
 
 ### On the stage
 
-- S = 3.0 seconds starts the user's correction. R = 4.5 seconds ends it.
+- Sample A turns one recording into finite stop and response inputs for this pipeline. S = 3.0 seconds starts the user's correction. R = 4.5 seconds ends it.
 - L = 4.3 seconds is the end of the old model-speech segment covering S.
 - N = 5.6 seconds is the first new ASR word at or after R.
 - The vertical marker on desktop, or the ring on a phone, is the recording clock. It moves from S to L, R and N while the old-speech interval grows from S to L and the dashed wait grows from R to N. The phone keeps the same compact timeline and all four endpoints; its two measurement cards appear only after the intervals have grown.
 - The grey dashed segment between R and N is waiting: no new ASR word has arrived yet. Blue marks only the new reply from N onward.
-- The three small cards recall the same history cut: Qwen keeps 18 rows, the cascade keeps sentence 1 and MiniCPM-o keeps unit 0.
+- The phone history panel recalls the same cut: Qwen keeps 18 rows, the cascade keeps sentence 1 and MiniCPM-o keeps unit 0. Both layouts explain that infinity means no observed endpoint, is not zero and still counts in `n`. `n` counts every scored sample; `responses` and `stopped` count finite values.
+- The measurement boundary says which samples enter each latency denominator. Four constructed samples become three scored samples after D, `not_exercised`, leaves. Each scored cell shows stop wait then reply wait.
+- A has finite 1.3-second stop and 1.1-second response waits. B, `speaking_at_end`, continues for a visible 0.3 seconds after R, stops at 1.8 seconds and has infinite response latency. C ends its interruption when the recording ends, written `R_C = W`, where W is the recording window's end. Its speech runs to W, so it is `no_response` with both values infinite. D has no model speech at S and is excluded.
+- The summary counts every scored sample in `n`, including infinite values. Response latency has `n=3`, `responses=1` and two infinities. Stop latency has `n=3`, `stopped=2` and one infinity.
 
 ### Formula
 
 $$
-T_{stop} = L - S,\qquad T_{response} = N - R
+\begin{gathered}
+T_{stop} = L - S\\
+T_{response} = N - R
+\end{gathered}
 $$
 
 | Symbol | Meaning | Value | Source |
@@ -307,14 +313,35 @@ $$
 ### The numbers on the stage
 
 $$
-T_{stop} = 4.3 - 3.0 = 1.3\ \text{s}
+\begin{gathered}
+T_{stop}=\\
+4.3 - 3.0 = 1.3\ \text{s}
+\end{gathered}
 $$
 
 $$
-T_{response} = 5.6 - 4.5 = 1.1\ \text{s}
+\begin{gathered}
+T_{response}=\\
+5.6 - 4.5 = 1.1\ \text{s}
+\end{gathered}
 $$
 
-These are Full-Duplex Bench (FDB) v1.0 definitions; the bench scores recorded speech. N is an ASR word start at or after R, not necessarily an audio-arrival timestamp. This example has L = 4.3 before R = 4.5, so old speech does not cover R and response latency exists. If no model speech covers S, the interruption is `not_exercised`, not a successful stop. If speech covers both S and R, the outcome is `speaking_at_end` and response latency is absent. For exercised samples, missing responses and unobserved stops count as infinity for quantile summaries rather than disappearing from the denominator. `not_exercised` and ineligible samples are not in those latency denominators.
+The boundary panel derives its counts from the four samples:
+
+- Scored samples: $4-1=3$.
+- Infinite response values: $3-1=2$.
+- Infinite stop values: $3-2=1$.
+- B's stop: $(4.5-3.0)+0.3=1.8\ \text{s}$, because its old speech continues 300 ms beyond R.
+
+### Measurement boundary
+
+These are Full-Duplex Bench (FDB) v1.0 definitions; the bench scores recorded speech. N is an ASR word start at or after R, not necessarily an audio-arrival timestamp. A has L = 4.3 before R = 4.5, so old speech does not cover R and response latency exists.
+
+- D has no model speech at S, so `interruption_sample` marks it `not_exercised`. `subset_metrics` removes that outcome before constructing either latency list. D therefore leaves both latency denominators; this does not claim that it disappears from every rate in the report.
+- B has model speech covering both S and R, so its outcome is `speaking_at_end`. Its response latency is absent and becomes `math.inf` in `response_latency_s`. Its observed stop remains finite at 1.8 seconds.
+- C uses a different interruption end, `R_C = W`, where W is the recording window's end. Its speech covers S and runs to W. The strict test `start < R_C < end` is false, so `speech_at_end` cannot replace `no_response`. The stop test `onset_end < W` is also false, leaving `stop_s` absent. No new ASR word arrives, so both absent values become `math.inf`. Step 7's T remains the ready-to-first-output duration; W is a different symbol.
+- `latency_summary` sets `n` to all scored values, infinite ones included. `responses` counts finite response values; `stopped` counts finite stop values. Infinity is not zero and is not dropped. A quantile that reaches infinity becomes `None` through `finite()`.
+- **Empty scored set · not drawn.** If every sample is `not_exercised`, the latency list is empty. `latency_summary` returns `n=0`, `responses=0`, `median_s=None`, `median_ci95=None` and `p90_s=None`. The stop summary renames `responses` to `stopped`, so `stopped=0` there.
 
 ### Next
 

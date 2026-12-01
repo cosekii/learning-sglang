@@ -272,27 +272,33 @@ $$
 
 ### 接下来
 
-听者侧评测根据录下的语音，测量旧回答何时停止和新回答何时开始。
+下一步把这套听者侧评测用到四段录音上，推出各自的延迟计数。
 
 出处：`sglang_omni/profiler/duplex_metrics.py:150-157,282-337`；`docs/developer_reference/profiler.md:144-196`；<code>tests/unit_test/profiler/<wbr>test_duplex_metrics.py:318-344</code>。
 
-## 第 8 步 · 两个听者侧时钟
+## 第 8 步 · 从录音到延迟计数
 
-> **一句话：** 构造录音给出 1.3 秒的旧回答停止等待和 1.1 秒的新回答回应等待。
+> **一句话：** FDB 对四段录音使用同一套测量规则：排除 `not_exercised`，把缺失端点记为无穷大，再报告分母和有限值数量。
 
 ### 图上是什么
 
-- S = 3.0 秒，用户开始纠正；R = 4.5 秒，用户说完。
+- 样本 A 把一段录音变成这条测量流程里的有限停答和回应输入。S = 3.0 秒，用户开始纠正；R = 4.5 秒，用户说完。
 - L = 4.3 秒，覆盖 S 的旧模型语音段结束。
 - N = 5.6 秒，不早于 R 的新回答首个 ASR 词出现。
 - 桌面的竖线、手机的圆环是录音时钟。它依次走到 S、L、R、N，旧语音间隔从 S 长到 L，虚线等待从 R 长到 N。手机保留同一条紧凑时间线和全部四个端点，两段间隔长成后才出现两张测量卡。
 - R 到 N 之间的灰色虚线段是等待：还没有新 ASR 词。蓝色只标 N 之后的新回答。
-- 三张小卡回顾同一个历史切点：Qwen 留 18 行，cascade 留第 1 句，MiniCPM-o 留 unit 0。
+- 手机的历史面板回顾同一个切点：Qwen 留 18 行，cascade 留第 1 句，MiniCPM-o 留 unit 0。两种布局都写明无穷大表示没观察到端点，不是零，仍计入 `n`。`n` 统计全部计分样本，`responses` 和 `stopped` 只数有限值。
+- 测量边界说明哪些样本进入各自的延迟分母。D 是 `not_exercised`，离开后，四个构造样本剩三个计分样本。每个计分格先写停答等待，再写回应等待。
+- A 的停答等待 1.3 秒、回应等待 1.1 秒，都是有限值。B 是 `speaking_at_end`，图上标明 R 后再持续 0.3 秒，所以 1.8 秒停答，回应为无穷大。C 的打断在录音结束时结束，记作 `R_C = W`，其中 W 是录音窗口末尾。语音持续到 W，所以是 `no_response`，两个值都是无穷大。D 在 S 时没有模型语音，因此被排除。
+- 汇总里的 `n` 包括所有计分样本，包括无穷大。回应延迟为 `n=3`、`responses=1`、两个无穷大；停答延迟为 `n=3`、`stopped=2`、一个无穷大。
 
 ### 公式
 
 $$
-T_{stop} = L - S,\qquad T_{response} = N - R
+\begin{gathered}
+T_{stop} = L - S\\
+T_{response} = N - R
+\end{gathered}
 $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
@@ -307,14 +313,35 @@ $$
 ### 代入图上的数
 
 $$
-T_{stop} = 4.3 - 3.0 = 1.3\ \text{秒}
+\begin{gathered}
+T_{stop}=\\
+4.3 - 3.0 = 1.3\ \text{秒}
+\end{gathered}
 $$
 
 $$
-T_{response} = 5.6 - 4.5 = 1.1\ \text{秒}
+\begin{gathered}
+T_{response}=\\
+5.6 - 4.5 = 1.1\ \text{秒}
+\end{gathered}
 $$
 
-这些是 Full-Duplex Bench (FDB) v1.0 的定义；它给录下的语音评分。N 是不早于 R 的 ASR 词开始时刻，不一定是声音到达时刻。本例 L = 4.3 早于 R = 4.5，旧语音没有覆盖 R，因此有回应延迟。如果 S 时没有模型语音，打断记为 `not_exercised`，不算成功停答。如果 S 和 R 都被语音覆盖，结果是 `speaking_at_end`，没有回应延迟。对于已实际触发打断的样本，没有回应和没观察到停止的记录在分位数汇总中记为无穷大，不会从分母里删掉。`not_exercised` 和不符合条件的样本不进入这些延迟分母。
+测量边界面板从四个样本推出这些数量：
+
+- 计分样本：$4-1=3$。
+- 回应无穷大：$3-1=2$。
+- 停答无穷大：$3-2=1$。
+- B 的停答等待：$(4.5-3.0)+0.3=1.8\ \text{秒}$，因为旧语音在 R 之后还持续 300 ms。
+
+### 测量边界
+
+这些是 Full-Duplex Bench (FDB) v1.0 的定义；它给录下的语音评分。N 是不早于 R 的 ASR 词开始时刻，不一定是声音到达时刻。A 的 L = 4.3 早于 R = 4.5，旧语音没有覆盖 R，因此有回应延迟。
+
+- D 在 S 时没有模型语音，`interruption_sample` 把它标成 `not_exercised`。`subset_metrics` 在构造两个延迟列表以前删除这个结果，所以 D 不进入两个延迟分母。这不表示它会从报告的每一项比率里消失。
+- B 的模型语音覆盖 S 和 R，结果是 `speaking_at_end`。它没有回应延迟，所以在 `response_latency_s` 里转成 `math.inf`。它观察到的停答仍是有限的 1.8 秒。
+- C 使用另一个打断结束时刻 `R_C = W`，其中 W 是录音窗口末尾。它的语音覆盖 S 并持续到 W。严格判断 `start < R_C < end` 不成立，所以 `speech_at_end` 不会覆盖 `no_response`。`onset_end < W` 也不成立，因此 `stop_s` 缺失。没有新 ASR 词到达，两个缺失值都转成 `math.inf`。第 7 步的 T 仍表示就绪到首个输出的时长，W 是另一个符号。
+- `latency_summary` 的 `n` 统计全部计分值，包括无穷大。`responses` 只数有限的回应值，`stopped` 只数有限的停答值。无穷大不是零，也不会被删掉。分位数遇到无穷大时，`finite()` 返回 `None`。
+- **空计分集合，本步未画。** 如果所有样本都是 `not_exercised`，延迟列表为空。`latency_summary` 返回 `n=0`、`responses=0`、`median_s=None`、`median_ci95=None` 和 `p90_s=None`。停答汇总把 `responses` 改名为 `stopped`，所以那里是 `stopped=0`。
 
 ### 接下来
 

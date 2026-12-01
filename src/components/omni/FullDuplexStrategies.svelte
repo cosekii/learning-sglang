@@ -37,6 +37,7 @@
     DUPLEX_NEW_REPLY_WORD_MS,
     DUPLEX_STOP_WAIT_MS,
     DUPLEX_RESPONSE_WAIT_MS,
+    DUPLEX_FDB_SPEAKING_STOP_MS,
     REALTIME_DEFAULT_MAX_CONNECTIONS,
     REALTIME_CAPACITY_EXHAUSTED_STATUS,
     REALTIME_SESSION_COUNT_BEFORE_OPEN,
@@ -68,8 +69,8 @@
     caption: 'The server timer adds 150 ms admission and 50 ms to first output. That 200 ms does not measure playback or interruption stop.',
     captionZh: '服务器计时把 150 ms 接纳等待与 50 ms 首输出等待相加。这 200 ms 不测量播放或停答。',
   }, {
-    caption: 'The listener waits 1.3 seconds for old-audio stop and 1.1 for reply. Next, how does one connection become a session?',
-    captionZh: '旧声音 1.3 秒后才停，新回答的首个 ASR 词 1.1 秒后才出现。下一步，一条连接怎样变成 session？',
+    caption: 'FDB turns recordings into stop and response counts. One unexercised sample is excluded; two missing replies stay infinite.',
+    captionZh: 'FDB 把录音变成停答和回应的延迟计数。未触发样本不计入，两个无回应记为无穷大。',
   }, {
     caption: 'One realtime socket becomes one session, then close removes it. A shared deployment admits 128 connections by default.',
     captionZh: '一条 realtime 连接变成一个 session，close 后删除。共享 deployment 默认最多接纳 128 条连接。',
@@ -92,7 +93,7 @@
     const run = () => {
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
-      const ms = count * 1400 + 1800;
+      const ms = count * 1400 + (step === 7 ? 6800 : 1800);
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -109,8 +110,18 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 850, 850][step] : [540, 590, 570, 610, 640, 640, 590, 640, 600][step]);
+  const H = $derived(phone ? [650, 790, 885, 760, 830, 830, 760, 1170, 850][step] : [540, 590, 570, 610, 640, 640, 590, 700, 600][step]);
   const seconds = (ms: number) => (ms / 1000).toFixed(1);
+  const fdbSamples = [
+    { id: 'A', outcome: 'response', stopMs: DUPLEX_STOP_WAIT_MS, responseMs: DUPLEX_RESPONSE_WAIT_MS, gloss: 'finite stop and reply', glossZh: '停答和回应都有限' },
+    { id: 'B', outcome: 'speaking_at_end', stopMs: DUPLEX_FDB_SPEAKING_STOP_MS, responseMs: null, gloss: 'R + 0.3 s', glossZh: 'R 后再持续 0.3 秒' },
+    { id: 'C', outcome: 'no_response', stopMs: null, responseMs: null, gloss: 'R_C = W · speech to W', glossZh: 'R_C = W · 语音到 W' },
+    { id: 'D', outcome: 'not_exercised', stopMs: null, responseMs: null, gloss: 'no speech at S', glossZh: 'S 时没有模型语音' },
+  ];
+  const fdbScored = fdbSamples.filter((sample) => sample.outcome !== 'not_exercised');
+  const fdbResponseCount = fdbScored.filter((sample) => sample.responseMs !== null).length;
+  const fdbStoppedCount = fdbScored.filter((sample) => sample.stopMs !== null).length;
+  const fdbTime = (ms: number | null) => ms === null ? '∞' : `${seconds(ms)} s`;
   const replyBarWidth = (ms: number, at: number, full: number) => phase >= at ? (ms / DUPLEX_GENERATED_MS) * full : 0;
   const profilerClockX = $derived(phase >= 3 ? 570 : phase >= 2 ? 450 : 90);
   const profilerPhoneClockY = $derived(phase >= 3 ? 325 : phase >= 2 ? 229 : 133);
@@ -626,25 +637,25 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'profiler = server timer · fixed test values' : 'The profiler records server timing. Fixed test values; each Unit is timed before results are combined.', phone ? 'profiler = 服务器计时工具 · 固定测试值' : 'profiler 记录服务器耗时。这里使用固定测试值；先计算每个 Unit，再汇总。')}</text>
       {:else if step === 7}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Listener timing' : 'Listener timing · one recorded interruption', phone ? '听者计时' : '听者计时 · 一次录下的打断')}</text>
-        <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'S = user starts · R = user ends' : 'S = interruption starts · R = interruption ends', phone ? 'S = 开始打断 · R = 打断结束' : 'S = 开始打断 · R = 打断结束')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'orange = user · red = old · blue = new' : 'orange = user correction · red = old reply · blue = new reply · grey dashes = waiting', phone ? '橙 = 用户 · 红 = 旧 · 蓝 = 新 · 灰虚线 = 等待' : '橙 = 用户纠正 · 红 = 旧回答 · 蓝 = 新回答 · 灰虚线 = 等待')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'FDB · recordings to counts' : 'FDB · FROM RECORDINGS TO LATENCY COUNTS', phone ? 'FDB · 从录音到计数' : 'FDB · 从录音到延迟计数')}</text>
+        <text x={phone ? 18 : 30} y="55" class="label">{phone ? t('S = start · R = end · W = recording end', 'S = 开始 · R = 结束 · W = 录音末尾') : t('S = interruption starts · R = interruption ends · W = recording end', 'S = 开始打断 · R = 打断结束 · W = 录音末尾')}</text>
+        <text x={phone ? 18 : 30} y="76" class="label">{t(phone ? 'orange = user · red = old · blue = new' : 'orange = user correction · red = old reply · blue = new reply · grey dashes = waiting', phone ? '橙 = 用户 · 红 = 旧 · 蓝 = 新 · 灰虚线 = 等待' : '橙 = 用户纠正 · 红 = 旧回答 · 蓝 = 新回答 · 灰虚线 = 等待')}</text>
         {#if !phone}
           <g opacity={show(1)} style="transition: opacity 300ms">
-            <text x="30" y="122" class="small strong">{t('USER', '用户')}</text>
+            <text x="30" y="122" class="small strong">{t('SAMPLE A · USER', '样本 A · 用户')}</text>
             <rect x={listenerX(DUPLEX_INTERRUPTION_START_MS)} y="112" width={(DUPLEX_INTERRUPTION_END_MS - DUPLEX_INTERRUPTION_START_MS) * 0.2} height="45" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="80" y="97" text-anchor="middle" class="result">S · {seconds(DUPLEX_INTERRUPTION_START_MS)}</text>
             <text x="380" y="97" text-anchor="middle" class="result">R · {seconds(DUPLEX_INTERRUPTION_END_MS)}</text>
             <text x="230" y="141" text-anchor="middle" class="small strong">“No, I meant London.”</text>
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <text x="30" y="190" class="small strong">{t('OLD REPLY', '旧回答')}</text>
+            <text x="30" y="190" class="small strong">{t('SAMPLE A · OLD REPLY', '样本 A · 旧回答')}</text>
             <rect x="80" y="203" width={phase >= 2 ? (DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS) * 0.2 : 0} height="45" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" style="transition: width 900ms" />
             <text x="340" y="190" text-anchor="middle" class="result">L · {seconds(DUPLEX_OLD_REPLY_STOP_MS)}</text>
             <text x="340" y="232" text-anchor="middle" class="small strong">{t('old speech segment ends', '旧语音段结束')}</text>
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
-            <text x="30" y="322" class="small strong">{t('NEW REPLY', '新回答')}</text>
+            <text x="30" y="322" class="small strong">{t('SAMPLE A · NEW REPLY', '样本 A · 新回答')}</text>
             <rect x="380" y="303" width={phase >= 4 ? (DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS) * 0.2 : 0} height="45" rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 3" style="transition: width 900ms" />
             <text x={phase >= 4 ? 490 : 380} y="331" text-anchor={phase >= 4 ? 'middle' : 'start'} class="small">{t('no new ASR word yet', '还没有新 ASR 词')}</text>
           </g>
@@ -659,37 +670,38 @@
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
             <rect x="50" y="384" width="295" height="70" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="197" y="413" text-anchor="middle" class="small strong">{t('old reply stops', '旧回答停止')}</text>
+            <text x="197" y="413" text-anchor="middle" class="small strong">{t('A · stop wait', 'A · 停答等待')}</text>
             <text x="197" y="440" text-anchor="middle" class="result">L − S = {seconds(DUPLEX_OLD_REPLY_STOP_MS)} − {seconds(DUPLEX_INTERRUPTION_START_MS)} = {seconds(DUPLEX_STOP_WAIT_MS)} s</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
             <rect x="375" y="384" width="295" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="522" y="413" text-anchor="middle" class="small strong">{t('new reply responds', '新回答回应')}</text>
+            <text x="522" y="413" text-anchor="middle" class="small strong">{t('A · response wait', 'A · 回应等待')}</text>
             <text x="522" y="440" text-anchor="middle" class="result">N − R = {seconds(DUPLEX_NEW_REPLY_WORD_MS)} − {seconds(DUPLEX_INTERRUPTION_END_MS)} = {seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
           </g>
           <g opacity={show(7)} style="transition: opacity 300ms">
-            {#each [
-              { x: 50, name: 'Qwen', value: `${DUPLEX_QWEN_HEARD_ROWS} rows` },
-              { x: 265, name: 'cascade', value: `sentence ${DUPLEX_CASCADE_HEARD_SENTENCES}` },
-              { x: 480, name: 'MiniCPM-o', value: `unit ${DUPLEX_NATIVE_LAST_HEARD_UNIT}` },
-            ] as result}
-              <rect x={result.x} y="486" width="190" height="55" rx="9" fill="var(--bg)" stroke="var(--line)" />
-              <text x={result.x + 95} y="509" text-anchor="middle" class="small strong">{result.name}</text>
-              <text x={result.x + 95} y="531" text-anchor="middle" class="result">{result.value}</text>
+            <text x="360" y="474" text-anchor="middle" class="small">{t('∞ = NO OBSERVED ENDPOINT · NOT ZERO · COUNTS IN n', '∞ = 没观察到端点 · 不是零 · 仍计入 n')}</text>
+            <text x="360" y="500" text-anchor="middle" class="small strong">{t(`MEASUREMENT BOUNDARY · A–D USE ONE RULE · selected ${fdbSamples.length} → scored ${fdbScored.length}`, `测量边界 · A–D 同规则 · 入选 ${fdbSamples.length} → 计分 ${fdbScored.length}`)}</text>
+            <text x="360" y="524" text-anchor="middle" class="small">{t('n = all scored · responses/stopped = finite · cells = stop / reply', 'n = 全部计分样本 · responses/stopped = 有限值 · 格内 = 停答 / 回应')}</text>
+            {#each fdbSamples as sample, i}
+              <rect x={30 + i * 175} y="538" width="140" height="68" rx="9" fill="var(--bg)" stroke={sample.outcome === 'not_exercised' ? 'var(--faint)' : 'var(--line)'} />
+              <text x={30 + i * 175 + 70} y="558" text-anchor="middle" class="small strong">{sample.id} · {sample.outcome}</text>
+              <text x={30 + i * 175 + 70} y="578" text-anchor="middle" class="result">{sample.outcome === 'not_exercised' ? t('EXCLUDED', '排除') : `${fdbTime(sample.stopMs)} · ${fdbTime(sample.responseMs)}`}</text>
+              <text x={30 + i * 175 + 70} y="598" text-anchor="middle" class="small">{t(sample.gloss, sample.glossZh)}</text>
             {/each}
-            <text x="360" y="590" text-anchor="middle" class="small strong">{t('Next: follow one realtime connection into a session.', '下一步：跟着一条 realtime 连接进入 session。')}</text>
+            <text x="360" y="620" text-anchor="middle" class="result">response_latency_s: n={fdbScored.length} · responses={fdbResponseCount} · ∞={fdbScored.length - fdbResponseCount}</text>
+            <text x="360" y="644" text-anchor="middle" class="result">stop_latency_s: n={fdbScored.length} · stopped={fdbStoppedCount} · ∞={fdbScored.length - fdbStoppedCount}</text>
           </g>
         {:else}
           <g opacity={show(1)} style="transition: opacity 300ms">
-            <text x="150" y="112" text-anchor="middle" class="small strong">{t(`USER · S = ${seconds(DUPLEX_INTERRUPTION_START_MS)} · R = ${seconds(DUPLEX_INTERRUPTION_END_MS)}`, `用户 · S = ${seconds(DUPLEX_INTERRUPTION_START_MS)} · R = ${seconds(DUPLEX_INTERRUPTION_END_MS)}`)}</text>
+            <text x="150" y="112" text-anchor="middle" class="small strong">{t(`A · USER · S = ${seconds(DUPLEX_INTERRUPTION_START_MS)} · R = ${seconds(DUPLEX_INTERRUPTION_END_MS)}`, `A · 用户 · S = ${seconds(DUPLEX_INTERRUPTION_START_MS)} · R = ${seconds(DUPLEX_INTERRUPTION_END_MS)}`)}</text>
             <rect x={listenerPhoneX(DUPLEX_INTERRUPTION_START_MS)} y="124" width={(DUPLEX_INTERRUPTION_END_MS - DUPLEX_INTERRUPTION_START_MS) * listenerPhoneScale} height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <text x="150" y="204" text-anchor="middle" class="small strong">{t(`OLD REPLY · L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`, `旧回答 · L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`)}</text>
+            <text x="150" y="204" text-anchor="middle" class="small strong">{t(`A · OLD REPLY · L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`, `A · 旧回答 · L = ${seconds(DUPLEX_OLD_REPLY_STOP_MS)}`)}</text>
             <rect x={listenerPhoneX(DUPLEX_INTERRUPTION_START_MS)} y="216" width={phase >= 2 ? (DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS) * listenerPhoneScale : 0} height="34" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" style="transition: width 900ms" />
           </g>
           <g opacity={show(3)} style="transition: opacity 300ms">
-            <text x="150" y="296" text-anchor="middle" class="small strong">{phase >= 4 ? t(`NEW REPLY · N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`, `新回答 · N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`) : t('NEW REPLY · no new ASR word yet', '新回答 · 还没有新 ASR 词')}</text>
+            <text x="150" y="296" text-anchor="middle" class="small strong">{phase >= 4 ? t(`A · NEW REPLY · N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`, `A · 新回答 · N = ${seconds(DUPLEX_NEW_REPLY_WORD_MS)}`) : t('A · NEW REPLY · no new ASR word yet', 'A · 新回答 · 还没有新 ASR 词')}</text>
             <rect x={listenerPhoneX(DUPLEX_INTERRUPTION_END_MS)} y="308" width={phase >= 4 ? (DUPLEX_NEW_REPLY_WORD_MS - DUPLEX_INTERRUPTION_END_MS) * listenerPhoneScale : 0} height="34" rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="5 3" style="transition: width 900ms" />
             {#if phase >= 4}
               <rect x={listenerPhoneX(DUPLEX_NEW_REPLY_WORD_MS) - 8} y="308" width="8" height="34" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -707,18 +719,28 @@
           </g>
           <g opacity={show(5)} style="transition: opacity 300ms">
             <rect x="18" y="533" width="264" height="62" rx="9" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x="150" y="559" text-anchor="middle" class="small strong">{t('old reply stops', '旧回答停止')}</text>
+            <text x="150" y="559" text-anchor="middle" class="small strong">{t('A · stop wait', 'A · 停答等待')}</text>
             <text x="150" y="585" text-anchor="middle" class="result">L − S = {seconds(DUPLEX_OLD_REPLY_STOP_MS)} − {seconds(DUPLEX_INTERRUPTION_START_MS)} = {seconds(DUPLEX_STOP_WAIT_MS)} s</text>
           </g>
           <g opacity={show(6)} style="transition: opacity 300ms">
             <rect x="18" y="611" width="264" height="62" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="637" text-anchor="middle" class="small strong">{t('new reply responds', '新回答回应')}</text>
+            <text x="150" y="637" text-anchor="middle" class="small strong">{t('A · response wait', 'A · 回应等待')}</text>
             <text x="150" y="663" text-anchor="middle" class="result">N − R = {seconds(DUPLEX_NEW_REPLY_WORD_MS)} − {seconds(DUPLEX_INTERRUPTION_END_MS)} = {seconds(DUPLEX_RESPONSE_WAIT_MS)} s</text>
             <text x="150" y="711" text-anchor="middle" class="small">{t('recorded speech · not the server clock', '录下的语音 · 不是服务器时钟')}</text>
           </g>
           <g opacity={show(7)} style="transition: opacity 300ms">
-            <text x="150" y="755" text-anchor="middle" class="small strong">{t('Next: one realtime connection', '下一步：一条 realtime 连接')}</text>
-            <text x="150" y="785" text-anchor="middle" class="small">{t('How does it become a session?', '它怎样变成 session？')}</text>
+            <rect x="18" y="730" width="264" height="350" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="754" text-anchor="middle" class="small strong">{t(`MEASUREMENT BOUNDARY · selected ${fdbSamples.length} → scored ${fdbScored.length}`, `测量边界 · 入选 ${fdbSamples.length} → 计分 ${fdbScored.length}`)}</text>
+            <text x="150" y="778" text-anchor="middle" class="small">{t('∞ = no observed end · not zero · counts in n', '∞ = 没观察到端点 · 不是零 · 计入 n')}</text>
+            <text x="150" y="802" text-anchor="middle" class="small">{t('n = all scored · finite = responses/stopped', 'n = 全部计分样本 · 有限 = responses/stopped')}</text>
+            {#each fdbSamples as sample, i}
+              <text x="30" y={832 + i * 48} class="small strong">{sample.id} · {sample.outcome}</text>
+              <text x="30" y={854 + i * 48} class="small">{sample.outcome === 'not_exercised' ? t('EXCLUDED', '排除') : `${fdbTime(sample.stopMs)} · ${fdbTime(sample.responseMs)}`} · {t(sample.gloss, sample.glossZh)}</text>
+            {/each}
+            <text x="150" y="1032" text-anchor="middle" class="result">response: n={fdbScored.length} · responses={fdbResponseCount} · ∞={fdbScored.length - fdbResponseCount}</text>
+            <text x="150" y="1056" text-anchor="middle" class="result">stop: n={fdbScored.length} · stopped={fdbStoppedCount} · ∞={fdbScored.length - fdbStoppedCount}</text>
+            <text x="150" y="1100" text-anchor="middle" class="small strong">{t('Next: one realtime connection', '下一步：一条 realtime 连接')}</text>
+            <text x="150" y="1124" text-anchor="middle" class="small">{t('How does it become a session?', '它怎样变成 session？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Full-Duplex Bench (FDB) v1.0 scores recorded speech.', 'Full-Duplex Bench (FDB) v1.0 给录下的语音评分。')}</text>
