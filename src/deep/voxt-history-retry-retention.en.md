@@ -93,7 +93,7 @@ Clock 1 has two rules. Step 3 takes the age rule.
 
 ### On the stage
 
-- The picture builds in order: the cutoff equation and line, the older and newer cards, then the older card is covered and struck out with the removed arrow, and finally the moving-cutoff, clean-up and keep-days lines.
+- The picture builds in order: the cutoff equation and line, the older and newer cards, then the older card moves out of the picture and leaves a dashed outline (its recording goes with it), then the cutoff line steps one day later, and finally the clean-up and keep-days lines.
 - The equation reads `today 2026-11-26 − 90 days = cutoff 2026-08-28`.
 - The red card is a row from 2026-08-27, 91 days old: it is older than the cutoff, so it goes.
 - The blue card is a row from 2026-08-29, 89 days old: it is newer, so it stays.
@@ -285,7 +285,7 @@ The row and the recording have their clocks. Step 7 shows what leaves the Mac wh
 
 ### On the stage
 
-- The picture builds in order: the field header, then the fields group by group — `id`/`created_at`/`kind`, then `app`/`text`/`heard`, then `instruction`/`target_lang`, then `selection`/`typed` — and finally the summary lines.
+- The picture builds in order: the field header, then the fields group by group — `id`/`created_at`/`kind`, then `app`/`text`/`heard`, then `instruction`/`target_lang`, then `selection`/`typed` — while one JSON object line below the table grows key by key and closes at the end. The example object is a Transcribe row with `app = Mail`.
 - The rows are the ten fields of `historyapi.Row`; the right column says when each one is in the object.
 - `id`, `created_at`, `kind`, `text` and `heard` are always there.
 - `app` is there only when the app is known. `instruction` only for a Rewrite with spoken words. `target_lang` only for a Translate. `selection` only with include selected text on. `typed` needs that setting, a Rewrite, and spoken words.
@@ -339,7 +339,7 @@ The next step shows the other export format, which writes far fewer fields.
 
 ### On the stage
 
-- The picture builds in order: the empty document box, the `## 2026-11-26` heading, the three lines one at a time, and finally the never-written lines.
+- The picture builds in order: the empty document box, the `## 2026-11-26` heading, the first line grows in place from its time to its app to its full text, the other two lines arrive, and finally the never-written lines.
 - The code card shows a `## 2026-11-26` day heading and three lines.
 - Each line is `- HH:MM · App: text`; when the app is unknown it is just `- HH:MM ·: text`.
 - The lower lines list what a Markdown file does not contain: `id`, `kind`, `heard`, `instruction`, `target_lang`, `selection`, `typed`. Neither format contains recordings, web addresses, errors, internal names or timings.

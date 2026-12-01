@@ -1,3 +1,19 @@
+## 2026-11-30 22:26 PST · lane d · Voxt 09 的 cutoff、Retry 同行更新、JSONL／Markdown 生成与 socket 切换（Voxt-08）
+
+- **范围**：按 direction 接开放 P0 **Voxt-08**（第 9 章 `history-retry-retention`）。开始 HEAD 与 `origin/tutorials` 均为 `c971b8f5`，工作树干净。上一轮留下的 `a5f3c43f` 已给九步加相位，但 cutoff 只是一条固定竖线，导出只有字段／整行出现。本轮只改 `HistoryRetryRetention.svelte`、本章双语 deep 和生成 transcript；未改其他书、第 1 本受保护英文、caption 或 `.bot/memory/`。
+- **Step 3 · cutoff 真的移动**：分界线原来是固定 `x=360`，文字却说「跟着今天走」。现在用 `tweened` 把同一条线从 `x=360` 移到 `x=378`（600 ms），过期卡在 p3 自己飞出画面，原地留下虚线框，框里保留 `91 days old · 2026-08-27` 并加删除线，避免末相丢掉例子。探针：p3 `x1=360`，p4 动画中 `361.134`，p5 `378`；桌面 p4／p5 旧卡已移除，虚线框仍在。
+- **Step 7 · JSONL 逐键生成**：字段表保留，表下新增一行真正的 JSON 对象，随相位变长：p2 `{"id":"7f3",` → p3 加入 `created_at`、`kind` → p4 加入 `app` → p5 收尾并写 `text`。副标题补大白话「每个 `{…}` 是一条记录」；空的可选键不写仍在副标题和 deep。桌面与手机的探针都读到逐相变长的同一行。
+- **Step 8 · Markdown 逐段生成**：第一行在原地生长：p3 `- 09:14` → p4 `- 09:14 · Mail` → p5 `- 09:14 · Mail: send it to Priya.`；另两行在 p5 到达。探针三相位文本一致。
+- **已上演但本轮核验的其余两项**：Step 6 的同一框 p5 划掉旧文字 `“send it to priya.”`、p6 飞入新文字；Step 9 的开关圆点 p1 `cx=365` → p2 `cx=391`，p3 出现审计行 `09:14 · export · 12 rows · Notes`。两项都有同对象状态变化，未再改。
+- **深讲与 ARIA**：Steps 3／7／8 的英中 `On the stage` 和 `aria-label` 改成新动作（过期卡移出、JSON 逐键变长、Markdown 首行生长）；数字、出处和分节数未变，`deep-check` 通过。
+- **硬门**：`astro build --config` 本地配置 **74 页**通过；`BOOK=voxt ONLY=9` transcript **9 步、0 flags**（无裁切、重叠、脚注或圆点问题）；readability **9 步 0 机械问题**；mobile **360／390／430 px 无布局断裂**，中文 Steps 3／7／8 的 10 px 字号门也过；`zh-check` all clear；`deep-check 9` 通过；`git diff --check` 干净。transcript **1,987 词**，SHA-256 `cbaa5253c23c5da56e3d7e01e8695b17332927fdb78d057b77ddad1c9d884ef2`。
+- **作者复评（不是协调 verdict）**：Steps 3／7／8 各 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。R1 依次为「超过 90 天的旧记录在清理时连同录音一起消失，分界线每过一天往后挪一天」「导出时一条记录写成一行大括号里的文字，空的选项不写」「Markdown 的一行先写时间，再写应用，最后写文字」。Voxt-08 是否关闭归协调固定复审，本报告不自行核销。
+- **环境（不入库）**：本 clone 的 `node_modules` 是指向主 checkout 的符号链接；Vite dev 的 `/@fs` 白名单拒绝其真实路径，导致 Svelte 不水合、transcript 超时。本轮用不入库的 `astro.local.config.mjs` 把 Vite cache 指到可写临时目录并放行该真实路径，再跑所有门；提交不含此文件或 `node_modules`。
+- **证据边界**：当前模型不能读 PNG，未声称看过图或视觉通过；结论来自真实浏览器 DOM、逐相位对象值、transcript 几何和机械门。查看地址 `http://localhost:4428/learning-sglang/voxt/ch/history-retry-retention/?step=3`（本轮自起 dev server 收尾关闭）。未跑全站回归、真实 Voxt、模型、GPU 或主人最终视觉验收。
+- **下一步**：按 direction 接 **Voxt-13 的 Ch.19–20 子项**，再 P1 **Voxt-15**，最后 P2 **Voxt-23**。既有 Voxt-07 批次保持已推待审，不返工。
+
+---
+
 ## 2026-11-30 22:05 PST · lane d · 恢复 Voxt 07 deep 的逐符号出处（Voxt-07）
 
 - **范围**：只改 `src/deep/voxt-deliver-text-safely.en.md` 与 `.zh.md`。上一版把三列符号表改成两列、出处并成一句无标签列表，`docs/deep-dive.md:38-43` 和 `.bot/EVAL.md:59` 第 12 项要求的「每个符号从哪来」因此丢失：Step 5 六个符号只剩四个出处，`t_restore` 原来的「下面两种情况」也没了；Step 3 的 `f.Editable` 和 `f.Error` 共用的 `deliver.go:196` 也不再点名。

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import { fade, fly } from 'svelte/transition';
+  import { tweened } from 'svelte/motion';
   import StepControls from '../StepControls.svelte';
   import LoopProgress from '../LoopProgress.svelte';
   import type { NavLink } from '../../chapters';
@@ -51,8 +52,8 @@
     en: 'The picture builds in order: the history-row ruler with its shortcut start and day-90 end appears, its blue bar fills, then the retry-recording ruler appears on the same scale, its short orange 7-day bar fills with an expiry tick and a dashed remainder, the 83-day difference appears, and finally the box explaining when a retry recording exists.',
     zh: '画面按顺序形成：先出现历史记录的尺，标出快捷键起点和第 90 天终点，蓝色条填满；再出现同一把尺上的重试录音，橙色 7 天短条填满并标出到期刻度和虚线剩余，出现短 83 天的一行，最后出现说明重试录音什么时候才存在的框。',
   }, {
-    en: 'The picture builds in order: the formula today minus ninety days gives the cutoff, the cutoff line and the older and newer rows appear, then the older row is covered and struck out with a removed arrow while the newer row stays, and finally the lines about the moving cutoff, when the cleanup runs and the keep-day choices.',
-    zh: '画面按顺序形成：先出现今天减 90 天等于分界线的算式，分界线和更早、更晚两条记录出现；随后更早那条被盖住并划掉、出现被清掉的箭头，更晚那条留下；最后出现分界线跟着今天走、清理什么时候跑和保留天数的几行。',
+    en: 'The picture builds in order: the formula today minus ninety days gives the cutoff, the cutoff line and the older and newer rows appear, then the older row moves out of the picture and leaves a dashed outline while the newer row stays, then the cutoff line steps one day later, and finally the lines about when the cleanup runs and the keep-day choices.',
+    zh: '画面按顺序形成：先出现今天减 90 天等于分界线的算式，分界线和更早、更晚两条记录出现；随后更早那条移出画面，留下一个虚线空框，更晚那条留下；接着分界线向后挪一天；最后出现清理什么时候跑和保留天数的几行。',
   }, {
     en: 'The picture builds in order: the transcribe box with its full 102-row bar appears, the bar then splits into a blue keep-newest-100 part and a red delete-2 part with the arithmetic 102 minus 100 equals 2, then the translate and rewrite boxes with the same rule, and finally the choices for N and the line that age and count run together.',
     zh: '画面按顺序形成：先出现听写框和完整的 102 条长条，长条随后分成蓝色的留最新 100 条和红色的删 2 条，出现 102 减 100 等于 2 的算式；再出现同样规则的翻译和改写框；最后出现 N 的选项和年龄条数一起生效的一行。',
@@ -63,11 +64,11 @@
     en: 'The picture builds in order: the history-row box with its old text appears, then read the file, recognize and run the settings boxes arrive one at a time with their arrows, then the update-the-same-row box shows the old text struck through, the new text flies in to replace it, and the lines about inserting nothing appear.',
     zh: '画面按顺序形成：先出现装着旧文字的历史记录框，读文件、重新识别、跑现在的设置三个框带着箭头依次到达；随后改同一条记录的框里旧文字被划掉，新文字飞入替换，最后出现不插入文字的几行。',
   }, {
-    en: 'The picture builds in order: the field table header appears, then the fields arrive group by group: id, created_at and kind, then app, text and heard, then instruction and target_lang, then selection and typed, and finally the lines about one object a line and the Transcribe row without an app key.',
-    zh: '画面按顺序形成：先出现字段表头，字段再一组一组到达：id、created_at、kind，再 app、text、heard，再 instruction、target_lang，再 selection、typed，最后出现一行一个对象和听写没有 app 键的两行。',
+    en: 'The picture builds in order: the field table header appears, then the fields arrive group by group: id, created_at and kind, then app, text and heard, then instruction and target_lang, then selection and typed; at the same time one JSON object line grows below the table, adding its keys as the fields arrive and closing at the end.',
+    zh: '画面按顺序形成：先出现字段表头，字段再一组一组到达：id、created_at、kind，再 app、text、heard，再 instruction、target_lang，再 selection、typed；同时表格下面一行 JSON 对象逐段变长，随字段出现加入对应的键，最后收尾。',
   }, {
-    en: 'The picture builds in order: an empty document box appears, then the day heading, then the three entry lines one at a time, and finally the lines listing what a Markdown file and both formats never write.',
-    zh: '画面按顺序形成：先出现空的文档框，再出现日标题，三行记录再一行一行到达，最后出现 Markdown 不写和两种格式都不写的几行。',
+    en: 'The picture builds in order: an empty document box appears, then the day heading, then the first entry line grows in place from its time to its app to its full text, the other two lines arrive, and finally the lines listing what a Markdown file and both formats never write.',
+    zh: '画面按顺序形成：先出现空的文档框，再出现日标题，第一行记录在原地从时间加起，再加应用，再到完整文字；另外两行随后到达；最后出现 Markdown 不写和两种格式都不写的几行。',
   }, {
     en: 'The picture builds in order: the documented-way panel appears with its toggle off and a crossed-out socket, the toggle flips on and the socket opens, a read is logged with one audit line, the notice and no-text lines appear, then the same-account direct panel and its boundary lines, and finally the next-chapter box.',
     zh: '画面按顺序形成：先出现有文档的那条路的面板，开关关着、socket 被划掉；开关随后打开、socket 出现；一次读取被记下并出现一条审计记录；提醒和日志无文字的两行出现；再出现同一账户直接开的面板和边界行，最后出现下一章的框。',
@@ -115,6 +116,8 @@
   const PHASE_MS = 900;
   const REST_MS = 2400;
   let phase = $state(0);
+  const cutoffX = tweened(360, { duration: 600 });
+  $effect(() => { cutoffX.set(phase >= 4 ? 378 : 360); });
   let lap = $state(0), lapMs = $state(0), reduced = $state(false);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
@@ -339,12 +342,14 @@
             </g>
           {/if}
           {#if phase >= 2}
-            <g in:fly={{ y: 20, duration: 450 }}>
-              <rect x="20" y="140" width="260" height="86" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-              <text x="34" y="166" class="tag strong">{VOXT_HISTORY_OLD_DAYS} {t('days old', '天前')}</text>
-              <text x="34" y="190" class="mono">{VOXT_HISTORY_OLD_DATE}</text>
-              <text x="34" y="214" class="tag strong" fill="var(--eos)">{t('older than cutoff → cleanup deletes', '早于分界线 → 清理时删')}</text>
-            </g>
+            {#if phase < 3}
+              <g in:fly={{ y: 20, duration: 450 }} out:fly={{ x: 30, y: 10, duration: 500 }}>
+                <rect x="20" y="140" width="260" height="86" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+                <text x="34" y="166" class="tag strong">{VOXT_HISTORY_OLD_DAYS} {t('days old', '天前')}</text>
+                <text x="34" y="190" class="mono">{VOXT_HISTORY_OLD_DATE}</text>
+                <text x="34" y="214" class="tag strong" fill="var(--eos)">{t('older than cutoff → cleanup deletes', '早于分界线 → 清理时删')}</text>
+              </g>
+            {/if}
             <g in:fly={{ y: 20, duration: 450, delay: 150 }}>
               <rect x="20" y="240" width="260" height="86" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="34" y="266" class="tag strong">{VOXT_HISTORY_KEPT_DAYS} {t('days old', '天前')}</text>
@@ -354,9 +359,10 @@
           {/if}
           {#if phase >= 3}
             <g transition:fade>
-              <rect x="20" y="140" width="260" height="86" rx="8" fill="var(--bg)" opacity="0.55" />
-              <line x1="34" y1="152" x2="60" y2="214" stroke="var(--eos)" stroke-width="3" />
-              <line x1="60" y1="152" x2="34" y2="214" stroke="var(--eos)" stroke-width="3" />
+              <rect x="20" y="140" width="260" height="86" rx="8" fill="none" stroke="var(--eos)" stroke-dasharray="5 4" />
+              <text x="34" y="166" class="rowlabel" fill="var(--eos)">{t('OLDER', '更早')}</text>
+              <text x="34" y="190" class="tag strong" fill="var(--eos)">{VOXT_HISTORY_OLD_DAYS} {t('days old', '天前')} · {VOXT_HISTORY_OLD_DATE}</text>
+              <line x1="34" y1="186" x2="240" y2="186" stroke="var(--eos)" stroke-width="1.5" />
               <text x="20" y="356" class="tag">{t('the row goes with its recording', '记录连同录音一起删')}</text>
             </g>
           {/if}
@@ -377,17 +383,21 @@
           {#if phase >= 1}
             <g transition:fade>
               <text x="20" y="86" class="mono">{t('today', '今天')} {VOXT_HISTORY_TODAY} − {VOXT_HISTORY_KEEP_DAYS} {t('days = cutoff', '天 = 分界线')} {VOXT_HISTORY_CUTOFF}</text>
-              <line x1="360" y1="118" x2="360" y2="330" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5" />
-              <text x="368" y="114" class="tag strong">{t('cutoff', '分界线')}</text>
+            </g>
+            <g transition:fade>
+              <line x1={$cutoffX} y1="118" x2={$cutoffX} y2="330" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5" />
+              <text x={$cutoffX + 8} y="114" class="tag strong">{t('cutoff', '分界线')}</text>
             </g>
           {/if}
           {#if phase >= 2}
-            <g in:fly={{ y: 20, duration: 450 }}>
-              <rect x="40" y="132" width="296" height="112" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />
-              <text x="56" y="160" class="rowlabel">{t('OLDER', '更早')}</text>
-              <text x="56" y="190" class="tag strong">{VOXT_HISTORY_OLD_DAYS} {t('days old', '天前')} · {VOXT_HISTORY_OLD_DATE}</text>
-              <text x="56" y="218" class="tag strong" fill="var(--eos)">{t('at cleanup, with its recording', '清理时删，录音一起')}</text>
-            </g>
+            {#if phase < 3}
+              <g in:fly={{ y: 20, duration: 450 }} out:fly={{ x: 30, y: 10, duration: 500 }}>
+                <rect x="40" y="132" width="296" height="112" rx="10" fill="var(--eos-soft)" stroke="var(--eos)" />
+                <text x="56" y="160" class="rowlabel">{t('OLDER', '更早')}</text>
+                <text x="56" y="190" class="tag strong">{VOXT_HISTORY_OLD_DAYS} {t('days old', '天前')} · {VOXT_HISTORY_OLD_DATE}</text>
+                <text x="56" y="218" class="tag strong" fill="var(--eos)">{t('at cleanup, with its recording', '清理时删，录音一起')}</text>
+              </g>
+            {/if}
             <g in:fly={{ y: 20, duration: 450, delay: 150 }}>
               <rect x="384" y="132" width="296" height="112" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="400" y="160" class="rowlabel">{t('NEWER', '更晚')}</text>
@@ -397,9 +407,11 @@
           {/if}
           {#if phase >= 3}
             <g transition:fade>
-              <rect x="40" y="132" width="296" height="112" rx="10" fill="var(--bg)" opacity="0.55" />
-              <line x1="56" y1="146" x2="96" y2="230" stroke="var(--eos)" stroke-width="3" />
-              <line x1="96" y1="146" x2="56" y2="230" stroke="var(--eos)" stroke-width="3" />
+              <rect x="40" y="132" width="296" height="112" rx="10" fill="none" stroke="var(--eos)" stroke-dasharray="5 4" />
+              <text x="56" y="160" class="rowlabel" fill="var(--eos)">{t('OLDER', '更早')}</text>
+              <text x="56" y="190" class="tag strong" fill="var(--eos)">{VOXT_HISTORY_OLD_DAYS} {t('days old', '天前')} · {VOXT_HISTORY_OLD_DATE}</text>
+              <line x1="56" y1="186" x2="266" y2="186" stroke="var(--eos)" stroke-width="1.5" />
+              <text x="56" y="218" class="tag strong" fill="var(--eos)">{t('deleted, with its recording', '被删掉，录音一起')}</text>
               <path d="M170 244 V272" stroke="var(--eos)" stroke-width="2" marker-end="url(#hr-arrow-eos)" />
               <text x="184" y="266" class="tag" fill="var(--eos)">{t('removed', '被清掉')}</text>
             </g>
@@ -713,7 +725,7 @@
       {:else if step === 6}
         <text x="20" y="22" class="tag strong">{t('EXPORT · JSONL · ONE OBJECT A LINE', '导出 · JSONL · 一行一个对象')}</text>
         {#if phone}
-          <text x="20" y="46" class="tag">{t('The whole row schema.', '整份记录结构。')}</text>
+          <text x="20" y="46" class="tag">{t('Each {…} is one record.', '每个 {…} 是一条记录。')}</text>
           <text x="20" y="66" class="tag">{t('Empty optional fields are left out.', '空的可选字段不写。')}</text>
           {#if phase >= 1}
             <g transition:fade>
@@ -738,15 +750,20 @@
               <text x="266" y={122 + i * 22} text-anchor="end" class="tag" in:fly={{ y: 8, duration: 300, delay: (i % 3) * 120 }}>{t(f.en, f.zh)}</text>
             {/if}
           {/each}
+          {#if phase >= 2}
+            <text x="20" y="338" class="mono">{phase >= 3 ? '{"id":"7f3","created_at":' : '{"id":"7f3",'}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="20" y="356" class="mono">"2026-11-26T09:14","kind":"transcribe",</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="20" y="374" class="mono">"app":"Mail"{phase >= 5 ? ',"text":"send it to Priya."}' : ','}</text>
+          {/if}
           {#if phase >= 5}
-            <g transition:fade>
-              <text x="20" y="352" class="tag strong">{t('One object a line.', '一行一个对象。')}</text>
-              <text x="20" y="376" class="tag">{t('The schema has all ten fields.', '结构里有十个字段。')}</text>
-              <text x="20" y="400" class="tag">{t('Only empty optional fields are absent.', '只有空的可选字段不写。')}</text>
-            </g>
+            <text x="20" y="398" class="tag">{t('…one object, one line. Empty optional keys are left out.', '……一个对象一行。空的可选键不写。')}</text>
           {/if}
         {:else}
-          <text x="20" y="46" class="tag">{t('The whole row schema, minus empty optional fields.', '整份记录结构，去掉空的可选字段。')}</text>
+          <text x="20" y="46" class="tag">{t('The whole row schema, minus empty optional fields. Each {…} below is one record.', '整份记录结构，去掉空的可选字段。下面每个 {…} 是一条记录。')}</text>
           {#if phase >= 1}
             <g transition:fade>
               <text x="40" y="88" class="boxtitle">{t('field', '字段')}</text>
@@ -770,11 +787,11 @@
               <text x="360" y={118 + i * 22} class="tag" in:fly={{ y: 8, duration: 300, delay: (i % 3) * 120 }}>{t(f.en, f.zh)}</text>
             {/if}
           {/each}
-          {#if phase >= 5}
-            <g transition:fade>
-              <text x="20" y="346" class="tag strong">{t('One object a line. The schema supports all ten fields; empty optional fields are left out.', '一行一个对象。结构支持全部十个字段；空的可选字段不写。')}</text>
-              <text x="20" y="370" class="tag">{t('A Transcribe row with an unknown app has no app key, and no instruction or target language.', '应用未知的听写没有 app 键，也没有口述指令和目标语言。')}</text>
-            </g>
+          {#if phase >= 2}
+            <text x="20" y="340" class="mono">{phase >= 3 ? '{"id":"7f3","created_at":"2026-11-26T09:14","kind":"transcribe",' : '{"id":"7f3",'}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="20" y="360" class="mono">"app":"Mail"{phase >= 5 ? ',"text":"send it to Priya."}' : ','}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('historyapi/row.go · FromEntry · render.go', 'historyapi/row.go · FromEntry · render.go') : t('Source: historyapi/row.go Row tags · FromEntry · render.go JSONL', '出处：historyapi/row.go 的 Row 标签 · FromEntry · render.go 的 JSONL')}</text>
@@ -791,10 +808,10 @@
             <text x="34" y="122" class="mono" in:fly={{ y: 8, duration: 300 }}>## 2026-11-26</text>
           {/if}
           {#if phase >= 3}
-            <text x="34" y="152" class="mono" in:fly={{ y: 8, duration: 300 }}>- 09:14 · Mail: hello Priya.</text>
+            <text x="34" y="152" class="mono" in:fly={{ y: 8, duration: 300 }}>- 09:14{phase >= 4 ? ' · Mail' : ''}{phase >= 5 ? ': hello Priya.' : ''}</text>
           {/if}
-          {#if phase >= 4}
-            <g in:fly={{ y: 8, duration: 300 }}>
+          {#if phase >= 5}
+            <g transition:fade>
               <text x="34" y="180" class="mono">- 09:20 ·: no app name</text>
               <text x="34" y="208" class="mono">- 09:31 · Notes: buy milk</text>
             </g>
@@ -817,10 +834,10 @@
             <text x="40" y="112" class="mono" in:fly={{ y: 8, duration: 300 }}>## 2026-11-26</text>
           {/if}
           {#if phase >= 3}
-            <text x="40" y="142" class="mono" in:fly={{ y: 8, duration: 300 }}>- 09:14 · Mail: send it to Priya.</text>
+            <text x="40" y="142" class="mono" in:fly={{ y: 8, duration: 300 }}>- 09:14{phase >= 4 ? ' · Mail' : ''}{phase >= 5 ? ': send it to Priya.' : ''}</text>
           {/if}
-          {#if phase >= 4}
-            <g in:fly={{ y: 8, duration: 300 }}>
+          {#if phase >= 5}
+            <g transition:fade>
               <text x="40" y="170" class="mono">- 09:20 ·: no app name</text>
               <text x="40" y="198" class="mono">- 09:31 · Notes: buy milk</text>
             </g>
