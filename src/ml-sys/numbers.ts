@@ -640,3 +640,8 @@ export const GAE_EXAMPLE_SERIAL_FOUR = serialGae(GAE_EXAMPLE_DELTAS.slice(0, 4),
 export const GAE_EXAMPLE_MATRIX = GAE_EXAMPLE_SERIAL_FOUR.map((_, t) =>
   GAE_EXAMPLE_SERIAL_FOUR.map((__, k) => k >= t ? GAE_EXAMPLE_DECAY ** (k - t) : 0));
 export const GAE_FULL_MATRIX_CELLS = GAE_BENCH_TOKENS ** 2;
+export const GAE_EXAMPLE_CHUNK_SIZE = 4;
+export const GAE_EXAMPLE_CHUNKS = Array.from(
+  { length: GAE_EXAMPLE_DELTAS.length / GAE_EXAMPLE_CHUNK_SIZE },
+  (_, c) => GAE_EXAMPLE_DELTAS.slice(c * GAE_EXAMPLE_CHUNK_SIZE, (c + 1) * GAE_EXAMPLE_CHUNK_SIZE));
+export const GAE_EXAMPLE_LOCAL = GAE_EXAMPLE_CHUNKS.map((chunk) => serialGae(chunk, GAE_EXAMPLE_DECAY));

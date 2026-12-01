@@ -19,6 +19,8 @@ Step 2 follows the GAE definition at `ppo-gae-chunk.md:63-94` and `vanilla_gae` 
 
 Step 3 follows the full-matrix alternative at `ppo-gae-chunk.md:47-57,101-121`. The stage reuses Step 2's four deltas and derives each matrix entry from $W_{t,k}=0.5^{k-t}$ for $k\ge t$, with zeros below the diagonal. The resulting advantage vector is identical to the serial vector. The final count is one shared matrix in the article's cost model, not a batch-multiplied allocation; no dtype or byte count is inferred.
 
+Step 4 follows the chunk decomposition at `ppo-gae-chunk.md:123-183` and `chunked_gae` at `slime/utils/ppo_utils.py:426-538` in the pinned revision. The eight deltas and chunk size four are constructed. Each local scan treats its own right edge as having no carried value. The implementation reverses time, computes all local scans together and flips back; the stage shows the equivalent right-to-left recurrence in normal time. Panel reveal order is presentation, not an execution timeline.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows the full-matrix alternative at `ppo-gae-chunk.md:47-57,101-121`. 
 第 2 步依据 `ppo-gae-chunk.md:63-94` 的 GAE 定义和 `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 中 `slime/utils/ppo_utils.py:402-423` 的 `vanilla_gae`。四个 delta 和 0.5 的衰减系数是本章构造值。实现先由 reward 和 value 计算每个 delta，再用 `lastgaelam = delta + gamma * lambd * lastgaelam` 反向扫描。舞台从 delta 开始，只展示这层依赖。
 
 第 3 步依据 `ppo-gae-chunk.md:47-57,101-121` 的完整矩阵方案。舞台沿用第 2 步的四个 delta，在 $k\ge t$ 时按 $W_{t,k}=0.5^{k-t}$ 推导矩阵元素，对角线以下为 0。所得优势分向量与串行完全一致。最后只数成本模型中的一个共享矩阵，不推成按批大小倍增的实际分配，也不推断数据类型或字节数。
+
+第 4 步依据 `ppo-gae-chunk.md:123-183` 的分块设计和固定版本 `slime/utils/ppo_utils.py:426-538` 的 `chunked_gae`。八个 delta 和 chunk size 4 是本章构造值。每次局部扫描都把本块右边界设为没有传入值。实现先反转时间，一起计算所有局部扫描，再翻回正向；舞台用正常时间展示等价的从右往左递推。面板出现顺序只是展示，不是执行时间线。
 
 </details>

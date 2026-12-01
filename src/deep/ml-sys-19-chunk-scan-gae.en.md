@@ -116,3 +116,39 @@ The card counts one shared matrix in this cost model and does not multiply by th
 The next step splits the sequence into two four-token chunks and computes both local results without a sequence-sized matrix.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:47-57,101-121`.
+
+## Step 4 · Two chunks scan in parallel
+
+**One sentence.** Each four-token chunk can finish its local scan from its own deltas, without waiting for a result from the other chunk.
+
+### On the stage
+
+- The eight deltas split into chunk 0, positions $t_0$–$t_3$, and chunk 1, positions $t_4$–$t_7$. The chunk size is $C=4$.
+- $L$ is a local advantage. Within either chunk it follows $L_t=\delta_t+0.5L_{t+1}$, and the chunk's right edge starts with no carried value.
+- Chunk 0 produces $[3.25,4.5,5,4]$. Chunk 1 produces $[10.75,11.5,11,8]$. Blue boxes mark these local results.
+- There is no dependency arrow between the panels. Their local calculations are independent, so an implementation can run them in parallel. The reveal order only presents one panel at a time; it is not an execution timeline.
+
+### Formula and symbols
+
+$$L_t=\begin{cases}\delta_t+wL_{t+1},&t+1\text{ is in the same chunk}\\\delta_t,&t\text{ is the chunk's right edge}\end{cases}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C$ | Tokens per chunk | Constructed: 4 |
+| $L_t$ | Local advantage at global position $t$ | Scan within one chunk |
+| $\delta_t$ | One-step difference at position $t$ | Constructed sequence 1 through 8 |
+| $w$ | Decay per token | Step 2: 0.5 |
+
+### The numbers on the stage
+
+For chunk 0, the right edge gives $L_3=4$, then $L_2=3+0.5\times4=5$, $L_1=2+0.5\times5=4.5$ and $L_0=1+0.5\times4.5=3.25$.
+
+For chunk 1, the right edge gives $L_7=8$, then $L_6=7+0.5\times8=11$, $L_5=6+0.5\times11=11.5$ and $L_4=5+0.5\times11.5=10.75$.
+
+The pinned implementation reverses time, computes all local scans with a matrix multiplication, and later flips back. The stage keeps normal time and scans each chunk from right to left. These are two views of the same recurrence.
+
+### Next
+
+Chunk 0's local values still omit the contribution from chunk 1. The next step carries one boundary value into chunk 0 and checks the result against serial GAE.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:123-183,188-238`; `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:426-538`.
