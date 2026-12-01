@@ -1,3 +1,15 @@
+## 2026-11-30 22:05 PST · lane d · 恢复 Voxt 07 deep 的逐符号出处（Voxt-07）
+
+- **范围**：只改 `src/deep/voxt-deliver-text-safely.en.md` 与 `.zh.md`。上一版把三列符号表改成两列、出处并成一句无标签列表，`docs/deep-dive.md:38-43` 和 `.bot/EVAL.md:59` 第 12 项要求的「每个符号从哪来」因此丢失：Step 5 六个符号只剩四个出处，`t_restore` 原来的「下面两种情况」也没了；Step 3 的 `f.Editable` 和 `f.Error` 共用的 `deliver.go:196` 也不再点名。
+- **修复**：保留两列「符号｜含义」表，每张表下加逐符号出处列表，英中都用「Source for each symbol／每个符号的出处」作标签。每条写 `符号 → 出处`，不合并共用出处：`f.Editable` 与 `f.Error` 各自列 `<code>deliver.go:196</code>`；`$t_{\text{restore}}$ → the two cases below: 150 ms and 500 ms`（中文「下面两种情况：150 ms 和 500 ms」）。长路径继续用 Step 1 的 `<code>/<wbr>` 写法断开，表仍是两列。
+- **内容核对**：在真实浏览器里读 `.deep-body` 文本，英中各步都有标签和箭头条目：Step 2 **3** 条、Step 3 **5** 条、Step 4 **4** 条、Step 5 **6** 条；Step 5 英中都能读到 `the two cases below`／`下面两种情况`。
+- **呈现复跑**：`SLUG=deliver-text-safely TOTAL=05 STEPS=1,2,3,4,5 OUT=.bot/out/voxt07-deep-review node .bot/out/voxt16-deep-overflow.mjs` 仍为 **40/40 通过、`failures=[]`、overflow 0**，明细在 `.bot/out/voxt07-deep-review/report.json`。
+- **章节门复跑**：`npm run build` **74 页**；`BOOK=voxt ONLY=7` transcript **5 步、零 diff**；readability **5 步 0 机械问题**；mobile **360／390／430 px 无布局断裂**；`zh-check` all clear；`deep-check 7` 通过；`git diff --check` 干净。机制矩阵与组件未动，保持 `bec7d8d9` 的 30 项结论。
+- **证据边界**：当前模型不能读 PNG，未声称看过图。结论来自真实浏览器 DOM 的抽屉宽度、可见文本、counter 和 `aria-expanded`。查看地址 `http://localhost:4321/learning-sglang/voxt/ch/deliver-text-safely/?step=5`（dev server 复看前 `npx astro dev --background`）。
+- **下一步**：Voxt-07 是否关闭仍归协调固定复审；按 direction 接 **Voxt-08**，再 **Voxt-13 的 Ch.19–20 子项**，P1 **Voxt-15**，P2 **Voxt-23**。
+
+---
+
 ## 2026-11-30 21:58 PST · lane d · Voxt 07 deep drawer 表格与长路径横溢（Voxt-07）
 
 - **范围**：只改 `src/deep/voxt-deliver-text-safely.en.md` 与 `.zh.md`；组件、caption、transcript 未动，工作树开始干净，HEAD 与 `origin/tutorials` 均为 `bec7d8d9`。这是复审指出的 `.bot/EVAL.md:101` 打开抽屉呈现门，`deep-check 7` 只查接线，不覆盖它。

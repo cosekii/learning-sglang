@@ -56,7 +56,10 @@ $$\text{secure} \Rightarrow \text{ReasonSecure} \Rightarrow \text{不粘贴}$$
 | `ReasonSecure` | 什么都没贴的原因 |
 | 密码框先查 | `check()` 里的顺序 |
 
-出处：<code>deliver.go:206</code>；<code>deliver.go:68</code>；<code>deliver.go:311-312</code>。
+每个符号的出处：
+- `AXSecureTextField` → <code>deliver.go:206</code>
+- `ReasonSecure` → <code>deliver.go:68</code>
+- 密码框先查 → <code>deliver.go:311-312</code>
 
 ### 为什么停下
 
@@ -94,7 +97,12 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 | `nonText` | 从不收文字的角色 |
 | `Writable` | start app 的规则 |
 
-出处：<code>deliver.go:196</code>；<code>deliver.go:199-202</code>；<code>deliver.go:184-189</code>；<code>deliver.go:195-203</code>。
+每个符号的出处：
+- `f.Editable` → <code>deliver.go:196</code>
+- `f.Error` → <code>deliver.go:196</code>
+- `f.Role` → <code>deliver.go:199-202</code>
+- `nonText` → <code>deliver.go:184-189</code>
+- `Writable` → <code>deliver.go:195-203</code>
 
 ### 为什么不对称
 
@@ -132,7 +140,11 @@ $$\text{compare} = \begin{cases}\text{changed} & \text{任何能比的部分不�
 | `outcome` | inserted / unknown / unchanged |
 | 网页容器按贴入处理 | `AXWebArea` 且没有 secure input |
 
-出处：<code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>；<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>；<code>PasteCheck.swift:71-75</code>；<code>deliver.go:263-268</code>。
+每个符号的出处：
+- `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
+- `compare` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>
+- `outcome` → <code>PasteCheck.swift:71-75</code>
+- 网页容器按贴入处理 → <code>deliver.go:263-268</code>
 
 ### 为什么再读
 
@@ -168,7 +180,13 @@ $$t_{\text{restore}}=\begin{cases}\max(0,\;150\text{ ms}-(\text{now}-\text{poste
 | 500 ms | 不确定时查完后等默认 `RestoreDelayMS` |
 | `changeCount` | 中间有没有别人写过 |
 
-出处：<code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:309-310</code>；<code>TextIO.swift:367-378</code>；<code>TextIO.swift:367</code>；<code>TextIO.swift:365-372</code>。
+每个符号的出处：
+- $t_{\text{restore}}$ → 下面两种情况：150 ms 和 500 ms
+- `posted` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:309-310</code>
+- `now` → <code>TextIO.swift:367-378</code>
+- 150 ms → <code>TextIO.swift:367</code>
+- 500 ms → <code>TextIO.swift:367</code>
+- `changeCount` → <code>TextIO.swift:365-372</code>
 
 ### 为什么放回
 

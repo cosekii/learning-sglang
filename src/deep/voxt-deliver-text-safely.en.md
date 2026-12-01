@@ -56,7 +56,10 @@ $$\text{secure} \Rightarrow \text{ReasonSecure} \Rightarrow \text{no paste}$$
 | `ReasonSecure` | why nothing was typed |
 | secure before editable | order in `check()` |
 
-Sources: <code>deliver.go:206</code>; <code>deliver.go:68</code>; <code>deliver.go:311-312</code>.
+Source for each symbol:
+- `AXSecureTextField` → <code>deliver.go:206</code>
+- `ReasonSecure` → <code>deliver.go:68</code>
+- secure before editable → <code>deliver.go:311-312</code>
 
 ### Why stop
 
@@ -94,7 +97,12 @@ $$\text{Writable} = f.\text{Editable} \lor f.\text{Error} \ne "" \lor f.\text{Ro
 | `nonText` | roles that never take text |
 | `Writable` | start-app rule |
 
-Sources: <code>deliver.go:196</code>; <code>deliver.go:199-202</code>; <code>deliver.go:184-189</code>; <code>deliver.go:195-203</code>.
+Source for each symbol:
+- `f.Editable` → <code>deliver.go:196</code>
+- `f.Error` → <code>deliver.go:196</code>
+- `f.Role` → <code>deliver.go:199-202</code>
+- `nonText` → <code>deliver.go:184-189</code>
+- `Writable` → <code>deliver.go:195-203</code>
 
 ### Why the asymmetry
 
@@ -132,7 +140,11 @@ Internally the reading compares the value's length, a digest of the value, the s
 | `outcome` | inserted / unknown / unchanged |
 | web area trust | `AXWebArea` with no secure input is trusted |
 
-Sources: <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>; <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>; <code>PasteCheck.swift:71-75</code>; <code>deliver.go:263-268</code>.
+Source for each symbol:
+- `DefaultVerifyMS` → <code>Voxt/<wbr>internal/<wbr>deliver/<wbr>deliver.go:92</code>
+- `compare` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>PasteCheck.swift:46-66</code>
+- `outcome` → <code>PasteCheck.swift:71-75</code>
+- web area trust → <code>deliver.go:263-268</code>
 
 ### Why re-read
 
@@ -168,7 +180,13 @@ $$t_{\text{restore}}=\begin{cases}\max(0,\;150\text{ ms}-(\text{now}-\text{poste
 | 500 ms | default `RestoreDelayMS`, unknown, after the check |
 | `changeCount` | did someone else write meanwhile |
 
-Sources: <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:309-310</code>; <code>TextIO.swift:367-378</code>; <code>TextIO.swift:367</code>; <code>TextIO.swift:365-372</code>.
+Source for each symbol:
+- $t_{\text{restore}}$ → the two cases below: 150 ms and 500 ms
+- `posted` → <code>Voxt/<wbr>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.swift:309-310</code>
+- `now` → <code>TextIO.swift:367-378</code>
+- 150 ms → <code>TextIO.swift:367</code>
+- 500 ms → <code>TextIO.swift:367</code>
+- `changeCount` → <code>TextIO.swift:365-372</code>
 
 ### Why restore
 
