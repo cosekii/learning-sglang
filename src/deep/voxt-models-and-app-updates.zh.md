@@ -13,7 +13,14 @@
 
 ### 公式
 
-$$ \text{模型字节} = \sum_{f \in \text{文件}} \text{大小}(f), \qquad \text{倍数} = \frac{\text{模型字节}}{\text{应用字节}} $$
+$$
+\begin{aligned}
+\text{模型字节} &= \sum_{f \in \text{文件}} \text{大小}(f),\\
+\text{倍数} &= \frac{\text{模型字节}}{\text{应用字节}}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -23,13 +30,19 @@ $$ \text{模型字节} = \sum_{f \in \text{文件}} \text{大小}(f), \qquad \te
 | 应用字节 | 公开文档里的 0.1.0-beta.1 应用包 | 280 MB | `docs/release.md` |
 | 倍数 | 模型相对应用 | 8.8 | 本步 |
 
+</div>
+
 ### 代入图上的数
+
+<div style="overflow-x:auto">
 
 | 量 | 算式 | 结果 |
 |---|---|---|
 | 其余八个文件 | $1{,}161 + 7{,}188 + 142 + 1{,}671{,}853 + 78{,}968 + 330 + 12{,}487 + 2{,}776{,}833$ | 4,548,962 B |
 | 模型字节 | $2{,}463{,}307{,}541 + 4{,}548{,}962$ | 2,467,856,503 B = 2.47 GB |
 | 倍数 | $2{,}467{,}856{,}503 \div 280{,}000{,}000$ | 8.8，图上写 9 倍 |
+
+</div>
 
 ### 为什么是三样
 
@@ -49,18 +62,33 @@ $$ \text{模型字节} = \sum_{f \in \text{文件}} \text{大小}(f), \qquad \te
 
 - 左边蓝色卡片：模型的网上地址，仓库 `mlx-community/Qwen3-ASR-1.7B-8bit`，以及缩短显示的提交 `a8379a2`。固定快照就是一个确定的版本。
 - 右边文件面板：九个文件，2.47 GB 来自第 1 步的求和。`model.safetensors` 是 2.46 GB，SHA-256 `bf304b…` 是根据字节算出的指纹；`vocab.json` 是 2.78 MB，git blob ID 是 git 的字节指纹；还有七个文件。
-- 下面是磁盘路径 `models--mlx-community--Qwen3-ASR-1.7B-8bit` / `snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55`。文件夹用完整提交，不用短标签。
+- 下面是磁盘路径 <code>models--<wbr>mlx-community--<wbr>Qwen3-ASR-1.7B-8bit</code> / <code>snapshots/<wbr>a8379a2e2f9e313c9292<wbr>cdf1af4055ab56d50d55</code>。文件夹用完整提交，不用短标签。
 - 两行：仓库会变，所以提交固定了测试过的文件；指纹能发现文件变了或坏了。
 
 ### 公式
 
-$$ \text{快照} = \operatorname{join}(\$HUB,\ \texttt{models--}\langle owner\rangle\texttt{--}\langle name\rangle,\ \texttt{snapshots},\ \langle commit\rangle) $$
+$$
+\begin{aligned}
+\text{快照} = \operatorname{join}(&\$HUB,\\
+&\texttt{models--}\langle owner\rangle\\
+&\quad\texttt{--}\langle name\rangle,\\
+&\texttt{snapshots},\ \langle commit\rangle)
+\end{aligned}
+$$
 
-$$ \text{LFS 文件：}\ \mathrm{SHA256}(\text{文件}) = \text{清单里的哈希}, \qquad \text{其他文件：git blob ID 一致} $$
+$$
+\begin{aligned}
+&\text{LFS 文件：}\ \mathrm{SHA256}(\text{文件})\\
+&\quad = \text{清单里的哈希},\\
+&\text{其他文件：git blob ID 一致}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
-| $\$HUB$ | 模型库文件夹 | — | `hub.go:106-119` |
+| <code>$HUB</code> | 模型库文件夹 | — | `hub.go:106-119` |
 | 快照 | 保存一个提交的文件的文件夹 | — | `hub.go:89-104` |
 | 文件 | 正在校验的一个清单文件 | 字节 | 目录 |
 | $\langle owner\rangle$ | Hub 所有者 | `mlx-community` | 目录里的 `Repo` |
@@ -69,7 +97,11 @@ $$ \text{LFS 文件：}\ \mathrm{SHA256}(\text{文件}) = \text{清单里的哈�
 | 哈希 | LFS 文件的 SHA-256 指纹 | 64 个十六进制字符 | 目录里的 `File.SHA256` |
 | git blob ID | 非 LFS 文件的内容 ID | git 的 blob ID | `hub.go:28-44` |
 
+</div>
+
 ### 代入图上的数
+
+<div style="overflow-x:auto">
 
 | 量 | 算式 | 结果 |
 |---|---|---|
@@ -77,6 +109,8 @@ $$ \text{LFS 文件：}\ \mathrm{SHA256}(\text{文件}) = \text{清单里的哈�
 | 权重 | `model.safetensors` | 2,463,307,541 B = 2.46 GB |
 | `vocab.json` | 2,776,833 B ÷ 1,000,000 | 2.78 MB |
 | 总数 | 第 1 步的九文件求和 | 2,467,856,503 B = 2.47 GB |
+
+</div>
 
 ### 为什么用提交，不用名字
 
@@ -101,7 +135,14 @@ Hugging Face 仓库在 tag 移动后可能加文件或改文件。目录里存�
 
 ### 公式
 
-$$ \text{任务字节} = \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}(f), \qquad \text{VAD 占比} = \frac{\text{VAD 字节}}{\text{任务字节}} \times 100\% $$
+$$
+\begin{aligned}
+\text{任务字节} &= \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}(f),\\
+\text{VAD 占比} &= \frac{\text{VAD 字节}}{\text{任务字节}} \times 100\%
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -113,7 +154,11 @@ $$ \text{任务字节} = \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}
 | 任务字节 | 任务总共要下的 | 2,469,094,826 B | 本步 |
 | VAD 占比 | VAD 字节除以任务字节，再乘 100 | 0.050% | 本步的算式 |
 
+</div>
+
 ### 代入图上的数
+
+<div style="overflow-x:auto">
 
 | 量 | 算式 | 结果 |
 |---|---|---|
@@ -121,6 +166,8 @@ $$ \text{任务字节} = \sum_{m \in \text{任务}} \sum_{f \in m} \text{大小}
 | VAD | $463 + 1{,}237{,}860$ | 1,238,323 B |
 | 任务 | $2{,}467{,}856{,}503 + 1{,}238{,}323$ | 2,469,094,826 B = 2.47 GB |
 | VAD 占比 | $1{,}238{,}323 \div 2{,}469{,}094{,}826 \times 100$ | 0.050% |
+
+</div>
 
 ### 取消后留下什么
 
@@ -207,7 +254,12 @@ $$ \text{启动 180 秒仍不能接受识别} \Rightarrow \text{启动失败并�
 
 ### 公式
 
-$$ \text{应用内更新完成} \iff \text{应用包已替换} \land \text{应用已重启} $$
+$$
+\begin{aligned}
+&\text{应用内更新完成}\\
+&\iff \text{应用包已替换} \land \text{应用已重启}
+\end{aligned}
+$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -217,12 +269,18 @@ $$ \text{应用内更新完成} \iff \text{应用包已替换} \land \text{应�
 
 ### 代入图上的数
 
+<div style="overflow-x:auto">
+
 | 应用包已替换 | 应用已重启 | 结果 |
 |---|---|---|
 | 是，磁盘上是 `Voxt 2.1` | 否，仍运行 `Voxt 2.0` | 还没完成，卡片请用户重启 |
 | 是 | 是 | 应用内更新完成 |
 
+</div>
+
 ### 更新的几部分
+
+<div style="overflow-x:auto">
 
 | 部分 | 发生什么 | 从哪来 |
 |---|---|---|
@@ -234,6 +292,8 @@ $$ \text{应用内更新完成} \iff \text{应用包已替换} \land \text{应�
 | 重启 | 卡片提供 Restart Voxt，重启后完成应用内更新 | `updates.go:245-253` |
 | 监视 | 运行中的应用每分钟看一次是否已装好 | `updates.go:114-116`、`213-228` |
 | 更新源 | 签名 feed、GitHub 回退，或没有更新器 | `internal/updates/updates.go:13-22`、`main.go:127-136` |
+
+</div>
 
 ### 为什么要重启
 

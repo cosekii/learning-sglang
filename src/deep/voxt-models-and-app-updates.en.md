@@ -13,7 +13,14 @@
 
 ### Formula
 
-$$ \text{model bytes} = \sum_{f \in \text{files}} \text{size}(f), \qquad \text{ratio} = \frac{\text{model bytes}}{\text{app bytes}} $$
+$$
+\begin{aligned}
+\text{model bytes} &= \sum_{f \in \text{files}} \text{size}(f),\\
+\text{ratio} &= \frac{\text{model bytes}}{\text{app bytes}}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | Where it comes from |
 |---|---|---|---|
@@ -23,13 +30,19 @@ $$ \text{model bytes} = \sum_{f \in \text{files}} \text{size}(f), \qquad \text{r
 | app bytes | the documented 0.1.0-beta.1 app bundle | 280 MB | `docs/release.md` |
 | ratio | the model against the app | 8.8 | this step |
 
+</div>
+
 ### The numbers on the stage
+
+<div style="overflow-x:auto">
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | other eight files | $1{,}161 + 7{,}188 + 142 + 1{,}671{,}853 + 78{,}968 + 330 + 12{,}487 + 2{,}776{,}833$ | 4,548,962 B |
 | model bytes | $2{,}463{,}307{,}541 + 4{,}548{,}962$ | 2,467,856,503 B = 2.47 GB |
 | ratio | $2{,}467{,}856{,}503 \div 280{,}000{,}000$ | 8.8, shown as 9× |
+
+</div>
 
 ### Why they are separate
 
@@ -49,18 +62,32 @@ Step 2 looks at what exactly is stored: one pinned commit and a file list with h
 
 - Left blue card: the model's online home, repo `mlx-community/Qwen3-ASR-1.7B-8bit`, and the abbreviated commit label `a8379a2`. A pinned snapshot is one exact version.
 - Right file panel: nine files, with the 2.47 GB total summed in Step 1. `model.safetensors` is 2.46 GB, and SHA-256 `bf304b…` is a fingerprint made from its bytes; `vocab.json` is 2.78 MB, and its git blob ID is git's byte fingerprint; seven more files follow.
-- Below: the on-disk path `models--mlx-community--Qwen3-ASR-1.7B-8bit` / `snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55`. The folder uses the full commit, not the short label.
+- Below: the on-disk path <code>models--<wbr>mlx-community--<wbr>Qwen3-ASR-1.7B-8bit</code> / <code>snapshots/<wbr>a8379a2e2f9e313c9292<wbr>cdf1af4055ab56d50d55</code>. The folder uses the full commit, not the short label.
 - Two lines: a repo can change, so the commit fixes the tested files; a fingerprint catches a changed or broken file.
 
 ### Formula
 
-$$ \text{snapshot} = \operatorname{join}(\$HUB,\ \texttt{models--}\langle owner\rangle\texttt{--}\langle name\rangle,\ \texttt{snapshots},\ \langle commit\rangle) $$
+$$
+\begin{aligned}
+\text{snapshot} = \operatorname{join}(&\$HUB,\\
+&\texttt{models--}\langle owner\rangle\\
+&\quad\texttt{--}\langle name\rangle,\\
+&\texttt{snapshots},\ \langle commit\rangle)
+\end{aligned}
+$$
 
-$$ \text{LFS file: }\ \mathrm{SHA256}(\text{file}) = \text{listed hash}, \qquad \text{other file: git blob ID matches} $$
+$$
+\begin{aligned}
+&\text{LFS file: }\ \mathrm{SHA256}(\text{file}) = \text{listed hash},\\
+&\text{other file: git blob ID matches}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | Where it comes from |
 |---|---|---|---|
-| $\$HUB$ | the model library folder | — | `hub.go:106-119` |
+| <code>$HUB</code> | the model library folder | — | `hub.go:106-119` |
 | snapshot | the folder holding one commit's files | — | `hub.go:89-104` |
 | file | one listed model file being checked | bytes | the catalogue |
 | $\langle owner\rangle$ | the Hub owner | `mlx-community` | the catalogue's `Repo` |
@@ -69,7 +96,11 @@ $$ \text{LFS file: }\ \mathrm{SHA256}(\text{file}) = \text{listed hash}, \qquad 
 | hash | an LFS file's SHA-256 fingerprint | 64 hex digits | the catalogue's `File.SHA256` |
 | git blob ID | a non-LFS file's content ID | git's blob ID | `hub.go:28-44` |
 
+</div>
+
 ### The numbers on the stage
+
+<div style="overflow-x:auto">
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
@@ -77,6 +108,8 @@ $$ \text{LFS file: }\ \mathrm{SHA256}(\text{file}) = \text{listed hash}, \qquad 
 | weights | `model.safetensors` | 2,463,307,541 B = 2.46 GB |
 | `vocab.json` | 2,776,833 B ÷ 1,000,000 | 2.78 MB |
 | total | Step 1's nine-file sum | 2,467,856,503 B = 2.47 GB |
+
+</div>
 
 ### Why a commit, not a name
 
@@ -101,7 +134,14 @@ Step 3 follows one download: what it carries, when it can stop, and what it chec
 
 ### Formula
 
-$$ \text{job bytes} = \sum_{m \in \text{job}} \sum_{f \in m} \text{size}(f), \qquad \text{VAD share} = \frac{\text{VAD bytes}}{\text{job bytes}} \times 100\% $$
+$$
+\begin{aligned}
+\text{job bytes} &= \sum_{m \in \text{job}} \sum_{f \in m} \text{size}(f),\\
+\text{VAD share} &= \frac{\text{VAD bytes}}{\text{job bytes}} \times 100\%
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | Where it comes from |
 |---|---|---|---|
@@ -113,7 +153,11 @@ $$ \text{job bytes} = \sum_{m \in \text{job}} \sum_{f \in m} \text{size}(f), \qq
 | job bytes | everything the job fetches | 2,469,094,826 B | this step |
 | VAD share | VAD bytes divided by job bytes, times 100 | 0.050% | this step's arithmetic |
 
+</div>
+
 ### The numbers on the stage
+
+<div style="overflow-x:auto">
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
@@ -121,6 +165,8 @@ $$ \text{job bytes} = \sum_{m \in \text{job}} \sum_{f \in m} \text{size}(f), \qq
 | VAD | $463 + 1{,}237{,}860$ | 1,238,323 B |
 | job | $2{,}467{,}856{,}503 + 1{,}238{,}323$ | 2,469,094,826 B = 2.47 GB |
 | VAD share | $1{,}238{,}323 \div 2{,}469{,}094{,}826 \times 100$ | 0.050% |
+
+</div>
 
 ### What cancel keeps
 
@@ -207,7 +253,12 @@ The public startup, readiness and UI records sit in this page's “What this cha
 
 ### Formula
 
-$$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restarted} $$
+$$
+\begin{aligned}
+&\text{in-app update done}\\
+&\iff \text{bundle replaced} \land \text{app restarted}
+\end{aligned}
+$$
 
 | Symbol | What it is | Where it comes from |
 |---|---|---|
@@ -217,12 +268,18 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 
 ### The numbers on the stage
 
+<div style="overflow-x:auto">
+
 | Bundle replaced | App restarted | Result |
 |---|---|---|
 | Yes, `Voxt 2.1` is on disk | No, `Voxt 2.0` is still running | Not done; a card asks for a restart |
 | Yes | Yes | The in-app update is done |
 
+</div>
+
 ### The update's parts
+
+<div style="overflow-x:auto">
 
 | Part | What happens | Where it comes from |
 |---|---|---|
@@ -234,6 +291,8 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 | restart | a card offers Restart Voxt; a restart finishes an in-app update | `updates.go:245-253` |
 | watch | the running app looks for an installed update every minute | `updates.go:114-116`, `213-228` |
 | source | signed feed, GitHub fallback, or no updater | `internal/updates/updates.go:13-22`, `main.go:127-136` |
+
+</div>
 
 ### Why the restart
 
