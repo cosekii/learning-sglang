@@ -160,7 +160,7 @@
         <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('chain = jobs that run one after another', '链 = 一个接一个跑的活')}</text>
         {#if !phone}
           <rect x="20" y="70" width="680" height="176" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="96" class="label">{t('THE STORED TRANSCRIPT · every line has a name (Ch. 14)', '存好的终稿 · 每行都有名字（第 14 章）')}</text>
+          <text x="40" y="96" class="label">{t('THE STORED TRANSCRIPT · a new constructed Thursday-plan meeting', '存好的终稿 · 本步新构造的周四计划会')}</text>
           {#each meet as line, i}
             <text x="40" y={124 + i * 23} class="mono">{line.span} · {line.raw}</text>
             <rect x="596" y={111 + i * 23} width={line.sp === 'me' ? 40 : 84} height="19" rx="6" fill={spSoft(line.sp)} stroke={spColor(line.sp)} />
@@ -197,7 +197,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/meeting/manager_finalize.go; settings/meeting.go.', '出处：internal/meeting/manager_finalize.go；settings/meeting.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="88" class="label">{t('STORED TRANSCRIPT (Ch. 14)', '存好的终稿（第 14 章）')}</text>
+          <text x="30" y="88" class="label">{t('STORED · NEW CONSTRUCTED MEETING', '存好的终稿 · 新构造的会议')}</text>
           {#each meet as line, i}
             <text x="30" y={114 + i * 26} class="mono">{line.span} · {line.raw.length > 17 ? line.raw.slice(0, 16) + '…' : line.raw}</text>
             <text x="270" y={114 + i * 26} text-anchor="end" class="tagpill" fill={spColor(line.sp)}>{spName(line.sp)}</text>
@@ -577,6 +577,7 @@
   .footnote { font-size: 10.5px; }
   .pt { font-size: 11px; fill: var(--muted); }
   .motion-focus { pointer-events: none; transition: x 240ms, y 240ms, width 240ms, height 240ms; }
+  .viz :global(.tag) { font-size: 11px; }
   @media (max-width: 600px) {
     .title { font-size: 13px; }
     .subtitle, .label, .detail, .cut, .formula, .footnote { font-size: 11px; }

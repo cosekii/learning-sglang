@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- The top panel is **the stored transcript** from Ch. 14: five lines, each with a time and a speaker tag — `Me` (grey, you on the mic) and `Speaker 1` (amber, the other side).
+- The top panel is **the stored transcript**. It is a new constructed Thursday-plan meeting, not Ch. 14's budget example: five lines, each with a time and a speaker tag — `Me` (grey, you on the mic) and `Speaker 1` (amber, the other side).
 - Two boxes appear one at a time: **CORRECT · runs by itself** (fixes misheard words) and **SUMMARIZE · runs by itself** (writes a title and to-dos).
 - Two more appear below, marked **you click**: **ASK** (questions about the meeting) and **EXPORT** (clipboard or file).
 - The chain line: `transcript → correct → summary · runs by itself`, and the boundary: a failed correction still leads to a summary — it reads the recognised text.

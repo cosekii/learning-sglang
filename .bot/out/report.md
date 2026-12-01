@@ -6161,3 +6161,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：只修事实与呈现，不重打整章机制分，不改 Ch.2 既有分数；Voxt-40 是否关闭归协调固定复审。按 direction，后续取 **Voxt-38**（Ch.14→15 承接会议对象）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBoundingClientRect()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
+
+---
+
+## 2026-12-01 · lane d · Voxt 15 Step 1 声称承接第 14 章却换了会议对象（Voxt-38）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `e7870c78`，工作树干净。按 direction 取 **Voxt-38**（Ch.15 `meeting-summary-and-export` Step 1）。只改该步：舞台的终稿标题（桌面与手机）、双语 deep 的第 1 步首条，以及同章桌面 `loops` 小字；未改其他步、其他章或第 1 本英文原文。
+- **复现**：第 14 章的构造会议是预算会（`00:40 sure, starting with March / s2`、`01:59 sounds right / s2`），第 15 章却用周四计划会（`00:05 can Preeya join Thursday / Me`、`01:55 sounds right / Me`），而 deep 第 1 步写「the stored transcript from Ch. 14」。两层对象不是同一份记录，违反跨章身份连续。
+- **修复**：保留第 15 章的周四计划会——第 2 步的 Preeya→Priya 词典纠正依赖它——并在舞台标题和双语 deep 明标 **a new constructed Thursday-plan meeting／新构造的周四计划会**，同时删掉「from Ch. 14／第 14 章」的身份说法。桌面标题改为 `THE STORED TRANSCRIPT · a new constructed Thursday-plan meeting`，手机为 `STORED · NEW CONSTRUCTED MEETING`；deep 补一句「不是第 14 章的预算会」。
+- **顺带修同章桌面小字**：末相探针发现桌面 `loops` 标签为 **9.65 CSS px**（10 px 乘以 0.965 的 H 缩放），低于 10 px 门；给本章加 `.viz :global(.tag) { font-size: 11px; }`，桌面最低升到 **10.13**（手机 12.35），窗口编号等 `.tag` 元素同步变大且无碰撞。
+- **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=15 npm run transcript` 6 steps、无 flag；`BOOK=voxt ONLY=15 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt ONLY=15 STEP=1 LANG=zh npm run mobile` 中文步字号门通过；`BOOK=voxt node scripts/deep-check.mjs 15` ok；`BOOK=voxt ONLY=15 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=15 STEP=1 npm run readability` 0 机械问题；`git diff --check` 干净。
+- **几何证据（DOM，非视觉）**：英中 × 桌面／390 手机，Steps 1／4／5 末相共 **12 个舞台状态**：文字出界 **0**、两两重叠 **0**，桌面最低 **10.13 CSS px**、手机 **12.35**；新标题桌面 `x2=945 < 1440` 视图，手机 `x2=313 < 389`。drawer 探针 `voxt16-deep-overflow` 对 Step 1 × 英中 × 桌面／360／390／430 共 **8 个状态全过**（`client=scroll`）。
+- **评分边界**：只修对象身份与呈现，不重打整章机制分，不改 Ch.15 既有分数；Voxt-38 是否关闭归协调固定复审。按 direction，后续取 **Voxt-32**（Ch.8 手机 deep 公式与表格横溢）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBoundingClientRect()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
