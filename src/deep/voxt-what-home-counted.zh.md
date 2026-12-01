@@ -4,9 +4,9 @@
 
 ### 图上是什么
 
-- **日历**是 22 周的方格，一天一格（约五个月）。最后一格有红边，是今天。
+- **日历**是 22 周的方格，一天一格（约五个月），按周日开头的一周排。今天是 2026-12-01，周二：今天那一格在最后一列的第 2 行，边描得更深；它后面四个格子（周三到周六）画成虚线，因为那些天还没到。
 - **深浅**分四档：没有结果是空格；1–2 条是最浅；3–5 条更深；6–10 条再深；更多是最深。
-- **三个数**是今天的字数（3,200）、最近 30 天的字数（13,100）和每分钟说出的字数（144）。
+- **三个数**是今天的字数（3,200）、到今天为止 30 天的字数（13,100）和每分钟说出的字数（144）。
 - 一行小字说明：卡片上的第四个数「延迟」来自用量日志，不在这个文档里。
 
 ### 代码里
@@ -23,14 +23,14 @@
 
 ### 图上是什么
 
-- 一条完成的结果「Send it to Priya.」，显示 17 字、说出 17 字、5.0 秒说话。
-- 这条结果往今天的方格加四个数：`count + 1`、字数 `+17`、说出 `+17`、时长 `+5,000 毫秒`。
+- 一条完成的结果「Send it to Priya.」，显示 14 字、说出 14 字、5.0 秒说话。这句有 17 个字符、3 个空格，`countChars` 去掉空格，所以是 14。
+- 这条结果往今天的方格逐个加四个数：`count + 1`、字数 `+14`、说出 `+14`、时长 `+5,000 毫秒`。
 - 虚线框列出什么都不加的：试一下、空结果、关闭历史。
 - 四个数加在结果**开始**的那天，不是结束那天。
 
 ### 代码里
 
-`recordActivity` 在这些情况下直接返回、不计数：是 Try、状态不是 `session.Done`、结果为空、或 `KeepHistory` 关着（`home_activity_controller.go:119`）。否则它用结果、原文和时长组成 `activity.Result{Chars, Spoken, Audio}`，并在 `StartedAt` 那天加进去（`home_activity_controller.go:116-134`）。`activity.Add` 把 `Count` 加一，并把 `Chars`、`Spoken`、`AudioMS` 累加（`internal/activity/activity.go:42-55`）。17 字和 5,000 毫秒是本章构造的结果。
+`recordActivity` 在这些情况下直接返回、不计数：是 Try、状态不是 `session.Done`、结果为空、或 `KeepHistory` 关着（`home_activity_controller.go:119`）。否则它用结果、原文和时长组成 `activity.Result{Chars, Spoken, Audio}`，并在 `StartedAt` 那天加进去（`home_activity_controller.go:116-134`）。`activity.Add` 把 `Count` 加一，并把 `Chars`、`Spoken`、`AudioMS` 累加（`internal/activity/activity.go:42-55`）。`countChars` 数的是非空格字符，所以这句的 3 个空格不算（`home_view_state.go:130-137`）。14 字和 5,000 毫秒是本章构造的结果。
 
 ### 下一步
 
@@ -42,13 +42,14 @@
 
 ### 图上是什么
 
-- 两个架子：**历史**存每条结果的完整文字和录音；**activity:days** 文档存计数。
-- 文档显示一条 `2026-12-01: {count: 4, chars: 3200, spoken: 3600, audio_ms: 1500000}`，并注明它不含文字。
+- 两个架子：**历史**存每条结果的完整文字；**activity:days** 文档存计数。
+- 录音不是每条都有。它只在开着 `KeepAudio` 时保留，或者在失败／取消后留作 7 天的重试副本（第 9 章第 5 步）。
+- 文档把一条记录包在 `days` 里：`{"days": {"2026-12-01": {"count": 4, "chars": 3200, "spoken": 3600, "audio_ms": 1500000}}}`，并注明它不含文字。
 - 最后一行说：清空历史留着这个文档，清除全部内容才删它。
 
 ### 代码里
 
-文档的键是 `"activity:days"`（`internal/activity/activity.go:14`），通过 `store.Documents` 存，不在历史表里。一条 `Day` 有 `count`、`chars`、`spoken`、`audio_ms`（`activity.go:19-25`）。包注释说明文档单独放，历史清理不会带走过去的日子（`activity.go:1-5`）；第 6 步演示会碰它的两个动作。
+文档的键是 `"activity:days"`（`internal/activity/activity.go:14`），通过 `store.Documents` 存，不在历史表里。`Log.Marshal` 是对一个 `Log` 做 `json.Marshal`，它的 `Days` 表带 `days` 标签，所以存下来的形态是 `days` 键下的一个对象；一条 `Day` 有 `count`、`chars`、`spoken`、`audio_ms`（`activity.go:19-25`、`:34-35`、`:97`）。包注释说明文档单独放，历史清理不会带走过去的日子（`activity.go:1-5`）；第 6 步演示会碰它的两个动作。录音是另一个设置：`KeepAudio` 默认关着，失败或取消的听写把录音留作 7 天的重试副本（第 9 章第 5 步；`internal/session/run.go:553`、`:583`）。
 
 ### 下一步
 
@@ -60,13 +61,13 @@
 
 ### 图上是什么
 
-- 读四条历史。失败的一条和空的一条跳过；两条有文字的完成结果数进新文档。
-- 新文档是 `2026-12-01: {count: 2, chars: 3400}`，每条按它自己的日期数。
-- 虚线框：读数时新来的结果进 `pending` 等；如果已经数过，`seen` 跳过它。
+- 读四条历史。失败的一条和空的一条跳过；两条有文字的完成结果数进新文档，「Send it to Priya.」（14）加「Thursday plan」（12）＝ 26 字。每条按它自己的本地日期数，一天可以有多条。
+- 新文档是 `2026-12-01: {count: 2, chars: 26}`。
+- 虚线框：读数时新来的结果带着 id `7f2a` 进 `pending` 等；`seen` 把最近两天创建的条目按 ID 记下来，所以已经在 `seen` 里的 pending 结果（这里是 `7f2a`）跳过，不会数两遍。「最近两天」是从现在往回两天的滚动窗口，不是两个自然日。
 
 ### 代码里
 
-`readActivity` 先看有没有存好的文档；没有就遍历历史，把状态为 `StatusDone` 且结果文字非空的每一条，按 `CreatedAt.Local()` 数进去（`home_activity_controller.go:84-111`）。它把最近两天的条目按 ID 记进 `seen`（`:107`）。随后 `loadActivity` 只把 ID 不在 `seen` 里的 `pending` 结果加进去（`:70`），所以读数期间刚完成的结果只算一次。
+`readActivity` 先看有没有存好的文档；没有就遍历历史，把状态为 `StatusDone` 且结果文字非空的每一条，按 `CreatedAt.Local()` 数进去（`home_activity_controller.go:84-111`）。它只把 `CreatedAt` 晚于 `now.AddDate(0, 0, -2)` 的条目按 ID 记进 `seen`（`:107`），不是把读过的每一条都永久记下。随后 `loadActivity` 只把 ID 不在 `seen` 里的 `pending` 结果加进去（`:70`），所以读数期间刚完成、历史里已经数过的结果不会数两遍。
 
 ### 下一步
 
@@ -74,18 +75,18 @@
 
 ## 第 5 步 · 三个数
 
-> **一句话：** 「今天」取今天那条的字数，「30 天」把最近 30 天相加，速度是每分钟说出的字数；三个数读的是同一批按天的计数。
+> **一句话：** 「今天」取今天那条的字数，「30 天」把到今天就结束的 30 个自然日相加，速度是每分钟说出的字数、用日志里每一天来算。
 
 ### 图上是什么
 
 - `TODAY`：今天那条的字数，3,200。
-- `30 DAYS`：最近 30 条相加，13,100。
-- `SPEED`：说出的字 × 60,000 ÷ 说话毫秒 = 28,000 × 60,000 ÷ 11,630,000 毫秒 ≈ 144。还没记过说话时长时显示 —。
+- `30 DAYS`：到今天就结束的 30 个自然日，含今天，相加是 13,100。这是一个日历窗口，不是最近 30 条，也不是最近 30 个活跃日。
+- `SPEED`：说出的字 × 60,000 ÷ 说话毫秒 = 28,000 × 60,000 ÷ 11,630,000 毫秒 ≈ 144。它把日志里每一天都加起来，所以不受 30 天窗口或可见的 22 周限制。还没记过说话时长时显示 —。
 - 一行小字：第四个数「延迟」来自用量日志，不在这个文档里。
 
 ### 代码里
 
-`Stats` 从今天的条目取 `TodayChars`，把到今天为止的 30 天窗口相加得 `MonthChars`，再把所有天相加得 `Chars`；`PerMinute = spoken × 60000 / ms`，没记过说话时长时为 0（`internal/activity/activity.go:67-95`）。卡片显示 `TodayChars`、`MonthChars` 和速度；`Latency` 另外传进卡片（`home_activity_view_state.go:127-139`）。图上的输入（说出 28,000 字、11,630,000 毫秒）是构造日志的合计。
+`Stats` 从今天的条目取 `TodayChars`，用 `for ago := range 30`（今天，再往前 1 到 29 天）得到 `MonthChars`，再把所有天相加得 `Chars`；`PerMinute` 对整个 `l.Days` 累加 `spoken` 和 `ms`，是 `int(spoken*60000/ms)`，没记过说话时长时为 0（`internal/activity/activity.go:67-91`）。卡片显示 `TodayChars`、`MonthChars` 和速度；`Latency` 另外传进卡片（`home_activity_view_state.go:127-139`）。图上的输入（说出 28,000 字、11,630,000 毫秒）是构造日志的合计。
 
 ### 下一步
 
@@ -104,7 +105,7 @@
 
 ### 代码里
 
-「清空历史」调用 `History().DeleteAll(ctx, "")`，删的是历史记录和录音，不是文档（`settings_privacy_controller.go:65-84`）。「清除全部内容」删掉数据文件夹本身（`internal/datadir/datadir.go:417-433`，`RemoveAll(loc.Dir)`），文档存在它里面，所以计数也走。`KeepHistory` 关着时，`recordActivity` 直接返回（`home_activity_controller.go:119`）。
+「清空历史」调用 `History().DeleteAll(ctx, "")`，删的是历史记录和录音，不是文档（`settings_privacy_controller.go:65-84`）。「清除全部内容」删掉数据文件夹本身（`internal/datadir/datadir.go:417-433`，`RemoveAll(loc.Dir)`），文档存在它里面，所以计数也走。`KeepHistory` 关着时，`recordActivity` 直接返回（`home_activity_controller.go:119`）。舞台演的是成功路径：清除全部内容时删不掉的文件会保留并记日志，清空历史也可能报错，所以不承诺一定清空。
 
 ### 下一步
 

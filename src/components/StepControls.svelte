@@ -154,7 +154,8 @@
   .deep-body :global(blockquote) { margin: 0 0 0.9rem; padding: 0.6rem 0.9rem; background: var(--accent-soft); border-radius: 8px; color: var(--fg); }
   .deep-body :global(blockquote p) { margin: 0; }
   .deep-body :global(b), .deep-body :global(strong) { font-weight: 650; }
-  .deep-body :global(code) { font-variant-ligatures: none; font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; }
+  .deep-body :global(code) { font-variant-ligatures: none; font-family: var(--mono); font-size: 0.85em; background: var(--code-bg); padding: 0.1em 0.35em; border-radius: 5px; overflow-wrap: anywhere; }
+  .deep-body :global(pre) { max-width: 100%; overflow-x: auto; margin: 0.3rem 0 0.9rem; padding: 0.6rem 0.8rem; background: var(--code-bg); border-radius: 8px; }
   .deep-body :global(table) { width: 100%; border-collapse: collapse; margin: 0.3rem 0 0.9rem; font-size: 0.88rem; line-height: 1.5; }
   .deep-body :global(th), .deep-body :global(td) { text-align: left; padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
   .deep-body :global(th) { font-weight: 600; color: var(--muted); font-size: 0.8rem; }

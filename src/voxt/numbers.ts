@@ -680,23 +680,26 @@ export const VOXT_LEGACY_DICT_EXPORT_VERSION = 3;
 // Ch. 22, Home's Looking back. The calendar is 22 weeks of one square a day,
 // with four shades (internal/activity: homeActivityWeeks, Levels, Level).
 // VOXT_ACTIVITY_DAYS is a constructed log: day i (0 = the oldest square,
-// 21 * 7 + 6 = 153 = today), with the four tallies one finished result adds
-// (count, chars, spoken chars, audio_ms). The three numbers beside the
-// calendar are derived from it in the component, never typed in.
+// 21 * 7 + 2 = 149 = today), with the four tallies one finished result adds
+// (count, chars, spoken chars, audio_ms). 2026-12-01 is a Tuesday, so today
+// sits on row 2 of the last week and rows 3-6 after it are days not here yet.
+// The three numbers beside the calendar are derived from it in the component,
+// never typed in.
 export const VOXT_ACTIVITY_WEEKS = 22;
 export const VOXT_ACTIVITY_DAYS = [
-  { i: 153, count: 4, chars: 3200, spoken: 3600, audioMs: 1_500_000 },
-  { i: 152, count: 3, chars: 2100, spoken: 2400, audioMs: 1_000_000 },
-  { i: 151, count: 5, chars: 2800, spoken: 3100, audioMs: 1_300_000 },
-  { i: 145, count: 2, chars: 1600, spoken: 1800, audioMs: 750_000 },
-  { i: 138, count: 6, chars: 3400, spoken: 3900, audioMs: 1_600_000 },
-  { i: 120, count: 1, chars: 900, spoken: 1000, audioMs: 420_000 },
-  { i: 100, count: 12, chars: 5200, spoken: 5800, audioMs: 2_400_000 },
-  { i: 80, count: 3, chars: 1800, spoken: 2000, audioMs: 830_000 },
-  { i: 60, count: 2, chars: 1200, spoken: 1300, audioMs: 540_000 },
-  { i: 40, count: 4, chars: 2100, spoken: 2300, audioMs: 960_000 },
-  { i: 20, count: 1, chars: 700, spoken: 800, audioMs: 330_000 },
+  { i: 149, count: 4, chars: 3200, spoken: 3600, audioMs: 1_500_000 },
+  { i: 148, count: 3, chars: 2100, spoken: 2400, audioMs: 1_000_000 },
+  { i: 147, count: 5, chars: 2800, spoken: 3100, audioMs: 1_300_000 },
+  { i: 141, count: 2, chars: 1600, spoken: 1800, audioMs: 750_000 },
+  { i: 134, count: 6, chars: 3400, spoken: 3900, audioMs: 1_600_000 },
+  { i: 116, count: 1, chars: 900, spoken: 1000, audioMs: 420_000 },
+  { i: 96, count: 12, chars: 5200, spoken: 5800, audioMs: 2_400_000 },
+  { i: 76, count: 3, chars: 1800, spoken: 2000, audioMs: 830_000 },
+  { i: 56, count: 2, chars: 1200, spoken: 1300, audioMs: 540_000 },
+  { i: 36, count: 4, chars: 2100, spoken: 2300, audioMs: 960_000 },
+  { i: 16, count: 1, chars: 700, spoken: 800, audioMs: 330_000 },
 ];
-// One finished result, as Step 2 adds it: "Send it to Priya." is 17 runes.
-export const VOXT_ACTIVITY_ONE_RESULT_CHARS = 17;
+// One finished result, as Step 2 adds it: "Send it to Priya." is 17 runes
+// with 3 spaces; countChars drops spaces, so it is 14 characters.
+export const VOXT_ACTIVITY_ONE_RESULT_CHARS = 14;
 export const VOXT_ACTIVITY_ONE_RESULT_AUDIO_MS = 5000;
