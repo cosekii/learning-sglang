@@ -23,6 +23,10 @@ Step 4 follows lines 93-99. Finishing with v0 requires generation and training n
 
 Step 5 follows lines 95 and 99-101. Resuming with v1 keeps abstract generation state only when the implementation supports that state across policy versions. The article supplies no serialization, KV-reuse rule or engine API, so the chapter makes no framework-default claim.
 
+Step 6 follows lines 99-103. Restarting discards the old prefix and writes the whole answer with v1. The final table reports kept prefix tokens, post-split writes, repeated prefix writes and final v1 counts, not speed or model quality. Strict on-policy requires every training token to come from the latest weights when the record enters training. If v1 is still latest when r385 enters training, 0/8 and 5/8 v1 fail that token-provenance check, while 8/8 passes. A later v2 would make the v1 cells stale too.
+
+Prefix-maximum routing, gradient accumulation and context-length engine restarts are outside this chapter. The source discusses policy freshness and efficiency tradeoffs but supplies no controlled speedup or quality result for these three alternatives. This independent part leaves no next-chapter question.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +41,41 @@ Step 5 follows lines 95 and 99-101. Resuming with v1 keeps abstract generation s
 第 4 步依据原文第 93-99 行。用 v0 完成要求生成和训练互不干扰，并且 r385 的生成器继续使用启动时的 policy。舞台先在训练进行中写 2 个后缀 token，再显示 v1 就绪，最后用 v0 写另外 3 个。只有并行条件并不足够。
 
 第 5 步依据原文第 95、99-101 行。用 v1 续算保留抽象的生成状态，但实现必须支持跨版本使用这份状态。原文没有给出序列化格式、KV 复用规则或 engine API，本章不声称任何框架默认支持。
+
+第 6 步依据原文第 99-103 行。重启丢弃旧前缀，用 v1 写完整回答。末表只比较保留前缀、切分后写入、重复前缀写入和最终 v1 数量，不表示速度或模型效果。strict on-policy 要求一条记录进入训练时，其训练 token 全来自当时最新权重。若 r385 进入训练时 v1 仍最新，0/8 和 5/8 不符合这条 token 来源检查，8/8 符合。若已经前进到 v2，v1 写出的格子也不是最新。
+
+prefix-maximum routing、gradient accumulation 和 context-length 引擎重启不在本章展开。原文讨论 policy 新鲜度与效率的权衡，没有给这三种方案提供受控加速或质量结果。这个独立部分不留下下一章问题。
+
+</details>
+
+<details class="i18n-en">
+<summary>Source coverage and depth boundary</summary>
+
+| Source mechanism | Coverage |
+|---|---|
+| Fixed DP lists, uneven decode lengths and the all-complete wait | **Shown** in Step 1 with constructed workers and time slots |
+| The 512 → 128 + 384 partial-rollout split | **Shown** in Step 2; one request supplies one sample in this example |
+| Finish with the old policy, resume saved state, or discard and restart | **Shown** in Steps 3–6 with one eight-token r385 example |
+| Policy freshness against reused computation | **Shown** as token provenance and kept/repeated token counts only |
+| Prefix-maximum routing | **Omitted**; fixed assignment already demonstrates the long tail |
+| Gradient accumulation | **Omitted**; it does not remove the wait for complete trajectories |
+| Context-length engine restarts | **Omitted**; this chapter does not discuss engine deployment |
+| Controlled throughput, speedup or model-quality results | **Omitted**; the source supplies none for these alternatives |
+
+</details>
+
+<details class="i18n-zh">
+<summary>来源覆盖与深度边界</summary>
+
+| 原文机制 | 覆盖情况 |
+|---|---|
+| 固定 DP 清单、不同 decode 长度和全完成等待 | 第 1 步用构造的 worker 和时间格**展示** |
+| 512 → 128 + 384 的 partial rollout 切分 | 第 2 步**展示**；本例一个请求提供一个样本 |
+| 用旧 policy 完成、保存状态续算、丢弃重启 | 第 3–6 步用同一个 8-token r385 **展示** |
+| policy 新鲜度与复用计算的权衡 | 只用 token 来源、保留和重写数量**展示** |
+| prefix-maximum routing | **不展开**；固定分配已足够说明长尾 |
+| gradient accumulation | **不展开**；它不能消除等待完整轨迹的时间 |
+| context-length 引擎重启 | **不展开**；本章不讲引擎部署 |
+| 受控吞吐、加速或模型质量结果 | **不展开**；原文没有给这三种方案提供这类结果 |
 
 </details>

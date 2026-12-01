@@ -13,6 +13,7 @@
   type Step = StageText & { caption: string; captionZh: string };
   const idleTerms = N.PARTIAL_WORKER_FINISH_TICKS.slice(0, -1).map((tick) => N.PARTIAL_LONGEST_TICK - tick).join(' + ');
   const idlePercent = Math.round(N.PARTIAL_IDLE_SHARE * 100);
+  const keptCounts = [N.PARTIAL_PREFIX_TOKENS, N.PARTIAL_PREFIX_TOKENS, 0];
   const steps: Step[] = [{
     title: 'Fixed lists, unequal finish times', titleZh: '固定任务清单，完成时刻不同',
     subtitle: 'DP worker = a generator with its own fixed request list · the axis shows decode time', subtitleZh: 'DP worker = 各自持有固定请求清单的生成器 · 横轴表示生成时间',
@@ -35,15 +36,22 @@
   }, {
     title: 'Pending options · 1 of 3: finish with v0', titleZh: '未完成请求 · 1/3：用 v0 完成',
     subtitle: `r${N.PARTIAL_TRACKED_REQUEST}’s generator keeps v0 while training runs`, subtitleZh: `r${N.PARTIAL_TRACKED_REQUEST} 的生成器在训练时继续用 v0`,
-    caption: `While training runs, r${N.PARTIAL_TRACKED_REQUEST}’s generator keeps v0 and writes ${N.PARTIAL_REMAINING_TOKENS} more tokens. All ${N.PARTIAL_ANSWER_TOKENS} tokens keep the old policy.`,
-    captionZh: `训练时，r${N.PARTIAL_TRACKED_REQUEST} 的生成器继续用 v0 写 ${N.PARTIAL_REMAINING_TOKENS} 个 token。最终 ${N.PARTIAL_ANSWER_TOKENS} 个都来自旧 policy。`,
-    foot: 'The article requires old-policy generation to overlap training; it is not a framework guarantee.', footZh: '原文要求旧 policy 的生成与训练并行；这不是框架保证。',
+    caption: `r${N.PARTIAL_TRACKED_REQUEST} writes two suffix tokens with v0 during training. After v1 is ready, the old writer adds ${N.PARTIAL_REMAINING_TOKENS - 2} more: all ${N.PARTIAL_ANSWER_TOKENS} are v0.`,
+    captionZh: `训练时，r${N.PARTIAL_TRACKED_REQUEST} 用 v0 写 2 个后缀 token。v1 就绪后再写 ${N.PARTIAL_REMAINING_TOKENS - 2} 个，最终 ${N.PARTIAL_ANSWER_TOKENS} 个全是 v0。`,
+    foot: 'Article option: training and generation do not interfere, and the writer stays v0.', footZh: '原文选项：训练和生成互不干扰，写出者保持 v0。',
+    foot2: 'No framework guarantee is claimed.', foot2Zh: '不保证任何框架支持。',
   }, {
     title: 'Pending options · 2 of 3: resume with v1', titleZh: '未完成请求 · 2/3：用 v1 续算',
     subtitle: 'generation state = saved partial work and where to continue', subtitleZh: '生成状态 = 保存的已有工作和续算位置',
     caption: `Resuming keeps ${N.PARTIAL_PREFIX_TOKENS} v0 tokens and their generation state. Policy v1 writes the remaining ${N.PARTIAL_REMAINING_TOKENS}.`,
     captionZh: `续算保留 ${N.PARTIAL_PREFIX_TOKENS} 个 v0 token 和生成状态。剩下 ${N.PARTIAL_REMAINING_TOKENS} 个由 v1 生成。`,
     foot: 'Article option; cross-version state reuse needs implementation support.', footZh: '原文选项；跨版本复用生成状态需要实现支持。',
+  }, {
+    title: 'Pending options · 3 of 3: restart with v1', titleZh: '未完成请求 · 3/3：用 v1 重启',
+    subtitle: 'compare kept tokens, repeated writes and who wrote each token', subtitleZh: '比较保留 token、重复写入和每个 token 由谁写出',
+    caption: `Restarting writes ${N.PARTIAL_ANSWER_TOKENS} v1 tokens. The three handlers keep ${keptCounts.join(', ')} old tokens.`,
+    captionZh: `重启写出 ${N.PARTIAL_ANSWER_TOKENS} 个 v1 token。三种处理分别保留 ${keptCounts.join('、')} 个旧 token。`,
+    foot: 'Token provenance only; no speedup or model-quality result follows.', footZh: '只比较 token 来源；不能据此推出加速或模型效果。',
   }];
   const mobile: StageText[] = [{
     title: 'Fixed lists, different finish times', titleZh: '固定清单，完成时刻不同', subtitle: 'DP worker = fixed-list generator', subtitleZh: 'DP worker = 固定清单的生成器',
@@ -56,10 +64,13 @@
     foot: `Constructed ${N.PARTIAL_ANSWER_TOKENS} tokens · alternatives, not rounds.`, footZh: `构造的 ${N.PARTIAL_ANSWER_TOKENS} 个 token；三种选择，不是三轮。`,
   }, {
     title: '1 of 3 · finish with v0', titleZh: '1/3 · 用 v0 完成', subtitle: 'keep the v0 writer during training', subtitleZh: '训练时继续用 v0 写出',
-    foot: 'Overlap plus the old writer is a condition, not a guarantee.', footZh: '并行并保留旧写出者是条件，不是保证。',
+    foot: 'No interference + keep v0 writer · article option.', footZh: '互不干扰并保持 v0 写出者 · 原文选项。', foot2: 'Not a framework guarantee.', foot2Zh: '不是框架保证。',
   }, {
     title: '2 of 3 · resume with v1', titleZh: '2/3 · 用 v1 续算', subtitle: 'generation state = saved work + resume point', subtitleZh: '生成状态 = 已有工作 + 续算位置',
     foot: 'State reuse needs implementation support.', footZh: '复用生成状态需要实现支持。',
+  }, {
+    title: '3 of 3 · restart with v1', titleZh: '3/3 · 用 v1 重启', subtitle: 'compare kept, repeated and v1 tokens', subtitleZh: '比较保留、重写和 v1 token',
+    foot: 'Token provenance only · no speed or quality claim.', footZh: '只看 token 来源；不证明加速或效果。',
   }];
   type Policy = 'v0' | 'v1';
   type Tone = Policy | 'empty' | 'discard';
@@ -75,6 +86,8 @@
   ];
   const finalTokens = (option: Option) => option.id === 'restart' ? cells('v1', N.PARTIAL_ANSWER_TOKENS) : [...cells('v0', N.PARTIAL_PREFIX_TOKENS), ...cells(option.policy, N.PARTIAL_REMAINING_TOKENS)];
   const fillingTokens = (policy: Policy, visible: number) => [...cells('v0', N.PARTIAL_PREFIX_TOKENS), ...cells(policy, visible), ...emptyCells(N.PARTIAL_REMAINING_TOKENS - visible)];
+  const restartingTokens = (visible: number) => [...cells('v1', visible), ...emptyCells(N.PARTIAL_ANSWER_TOKENS - visible)];
+  const discardedInput = commonInput.map((cell, i) => i < N.PARTIAL_PREFIX_TOKENS ? { label: 'v0', tone: 'discard' as Tone } : cell);
   const fill = (tone: Tone) => tone === 'v0' ? 'var(--accent-soft)' : tone === 'v1' ? 'var(--gen-soft)' : 'var(--bg)';
   const stroke = (tone: Tone) => tone === 'v0' ? 'var(--accent)' : tone === 'v1' ? 'var(--gen)' : tone === 'discard' ? 'var(--eos)' : 'var(--line)';
   const optionPos = (i: number) => phone ? { x: 25, y: 170 + i * 180, w: 250, h: 160 } : { x: 25 + i * 230, y: 155, w: 220, h: 245 };
@@ -96,7 +109,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4, 4, 8, 9];
+  const PHASE_COUNTS = [5, 4, 4, 8, 9, 12];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -120,7 +133,7 @@
   const cur = $derived(steps[step]);
   const m = $derived(mobile[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [580, 650, 750, 610, 650][step] : [470, 650, 470, 470, 500][step]);
+  const H = $derived(phone ? [580, 650, 750, 630, 650, 920][step] : [470, 650, 470, 480, 500, 630][step]);
 </script>
 
 {#snippet tokenStrip(x: number, y: number, w: number, items: Cell[])}
@@ -283,6 +296,34 @@
         {#if phase >= 8}
           {@render accountRows(phone ? 390 : 320, phone ? 92 : 48, options[1], false)}
           <text x={W / 2} y={phone ? 620 : 460} text-anchor="middle" class="small">{phone ? t('two policy versions in one answer', '一个回答跨过两个 policy 版本') : t('one answer now contains two policy versions', '同一个回答现在跨过两个 policy 版本')}</text>
+        {/if}
+      {:else if step === 5}
+        {@const a = topPos(0)}
+        {@const b = topPos(1)}
+        <rect x={a.x} y={a.y} width={a.w} height={a.h} rx="11" fill="var(--bg)" stroke={phase === 1 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray="5 4" />
+        <text x={a.x + a.w / 2} y={a.y + 28} text-anchor="middle" class="small strong">ATTEMPT 0 · {N.PARTIAL_PREFIX_TOKENS} v0</text>
+        <text x={a.x + a.w / 2} y={a.y + 55} text-anchor="middle" class="tiny">{t(phase >= 1 ? 'discard old tokens and state' : 'same unfinished input', phase >= 1 ? '丢弃旧 token 和生成状态' : '同一个未完成输入')}</text>
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={b.x + b.w / 2} y={b.y + 28} text-anchor="middle" class="small strong">ATTEMPT 1 · v1</text>
+        <text x={b.x + b.w / 2} y={b.y + 55} text-anchor="middle" class="tiny">{t(phase >= 2 ? 'restart at token 1' : 'wait for the new weights', phase >= 2 ? '从第 1 个重新写' : '等待新权重')}</text>
+        <text x={W / 2} y={phone ? 300 : 220} text-anchor="middle" class="small">r{N.PARTIAL_TRACKED_REQUEST} · same request, fresh attempt</text>
+        {#if phase === 0}{@render tokenStrip(phone ? 30 : 60, phone ? 320 : 240, phone ? 240 : 600, commonInput)}
+        {:else if phase === 1}{@render tokenStrip(phone ? 30 : 60, phone ? 320 : 240, phone ? 240 : 600, discardedInput)}
+        {:else}{@render tokenStrip(phone ? 30 : 60, phone ? 320 : 240, phone ? 240 : 600, restartingTokens(Math.max(0, Math.min(N.PARTIAL_ANSWER_TOKENS, phase - 2))))}{/if}
+        {#if phase >= 11}
+          <text x={W / 2} y={phone ? 390 : 292} text-anchor="middle" class="small strong">{phone ? t('kept · writes · repeat · final v1', '保留 · 写入 · 重写 · 最终 v1') : t('kept · writes after split · rewritten old tokens · final v1', '保留 · 切分后写入 · 重写旧 token · 最终 v1')}</text>
+          {@render accountRows(phone ? 420 : 315, phone ? 92 : 50)}
+          <text x={W / 2} y={phone ? 720 : 495} text-anchor="middle" class="small">{t(`restart writes ${N.PARTIAL_PREFIX_TOKENS} old positions again: ${N.PARTIAL_ANSWER_TOKENS} = ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS}`, `重启重写 ${N.PARTIAL_PREFIX_TOKENS} 个旧位置：${N.PARTIAL_ANSWER_TOKENS} = ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS}`)}</text>
+          <text x={W / 2} y={phone ? 750 : 530} text-anchor="middle" class="small">{phone ? t(`the earlier ${N.PARTIAL_TRAIN_REQUESTS} stay unchanged`, `先前 ${N.PARTIAL_TRAIN_REQUESTS} 个的来源不变`) : t(`fresh v1 for r${N.PARTIAL_TRACKED_REQUEST} does not rewrite the earlier ${N.PARTIAL_TRAIN_REQUESTS}`, `r${N.PARTIAL_TRACKED_REQUEST} 全是 v1，不改写先前 ${N.PARTIAL_TRAIN_REQUESTS} 个的来源`)}</text>
+          {#if phone}
+            <text x={W / 2} y="790" text-anchor="middle" class="tiny strong">{t('strict on-policy: training tokens', 'strict on-policy：训练 token')}</text>
+            <text x={W / 2} y="812" text-anchor="middle" class="tiny">{t('must use the latest weights at training', '必须都来自训练时最新权重')}</text>
+            <text x={W / 2} y="850" text-anchor="middle" class="tiny">{t(`if v1 is latest when r${N.PARTIAL_TRACKED_REQUEST} trains:`, `若 r${N.PARTIAL_TRACKED_REQUEST} 训练时 v1 仍最新：`)}</text>
+            <text x={W / 2} y="878" text-anchor="middle" class="tiny">{t(`${options[0].v1}/${N.PARTIAL_ANSWER_TOKENS} and ${options[1].v1}/${N.PARTIAL_ANSWER_TOKENS} fail · ${options[2].v1}/${N.PARTIAL_ANSWER_TOKENS} passes`, `${options[0].v1}/${N.PARTIAL_ANSWER_TOKENS}、${options[1].v1}/${N.PARTIAL_ANSWER_TOKENS} 不符合 · ${options[2].v1}/${N.PARTIAL_ANSWER_TOKENS} 符合`)}</text>
+          {:else}
+            <text x={W / 2} y="565" text-anchor="middle" class="small strong">{t('strict on-policy = all tokens from the latest weights when the record trains', 'strict on-policy = 记录训练时，所有 token 都来自当时最新权重')}</text>
+            <text x={W / 2} y="595" text-anchor="middle" class="small">{t(`if v1 is latest when r${N.PARTIAL_TRACKED_REQUEST} trains: ${options[0].v1}/${N.PARTIAL_ANSWER_TOKENS} and ${options[1].v1}/${N.PARTIAL_ANSWER_TOKENS} fail · ${options[2].v1}/${N.PARTIAL_ANSWER_TOKENS} passes`, `若 r${N.PARTIAL_TRACKED_REQUEST} 训练时 v1 仍最新：${options[0].v1}/${N.PARTIAL_ANSWER_TOKENS}、${options[1].v1}/${N.PARTIAL_ANSWER_TOKENS} 不符合 · ${options[2].v1}/${N.PARTIAL_ANSWER_TOKENS} 符合`)}</text>
+          {/if}
         {/if}
       {/if}
       {#if cur.foot2}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t(m.foot2, m.foot2Zh) : t(cur.foot2, cur.foot2Zh)}</text>{/if}
