@@ -59,6 +59,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 15 | [Find a memory leak with snapshots](ml-sys/15-memory-snapshot-debugging.md) | 6 |
 | ml-sys | 16 | [From source reading to public contribution](ml-sys/16-engineering-practice.md) | 9 |
 | ml-sys | 17 | [Partial rollout and unfinished requests](ml-sys/17-partial-rollout.md) | 6 |
+| ml-sys | 18 | [Rollout resource tradeoffs](ml-sys/18-rollout-tradeoffs.md) | 1 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |

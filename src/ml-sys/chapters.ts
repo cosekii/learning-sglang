@@ -5,6 +5,7 @@ export const mlSysParts: Part[] = [
   { id: 'rl', title: 'RL systems', blurb: 'Follow data and weights through rollout and training.', titleZh: 'RL 系统', blurbZh: '跟着数据和权重走完 rollout 与训练。' },
   { id: 'practice', title: 'Engineering practice', blurb: 'Profile real waits, inspect memory and make a reviewable change.', titleZh: '工程实践', blurbZh: '测量等待、检查显存，再做可复核的修改。' },
   { id: 'rollout', title: 'Rollout scheduling', blurb: 'Train on finished work and account for unfinished requests.', titleZh: 'Rollout 调度', blurbZh: '用已完成请求先训练，再处理未完成请求。' },
+  { id: 'rolloutTradeoffs', title: 'Rollout tradeoffs', blurb: 'Compare routing, training memory and graph capacity by the waits they change.', titleZh: 'Rollout 取舍', blurbZh: '比较路由、训练显存和图容量各自改变哪种等待。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -25,6 +26,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'practice', slug: '15-memory-snapshot-debugging', title: 'Find a memory leak with snapshots', hook: 'Compare tensors, stack traces and live references at two times.', titleZh: '用快照寻找显存泄漏', hookZh: '对比两个时间点的张量、调用栈和仍在持有的引用。', ready: true },
   { part: 'practice', slug: '16-engineering-practice', title: 'From source reading to public contribution', hook: 'Turn one public engineering case into a reproducible, reviewable change.', titleZh: '从源码阅读到公开贡献', hookZh: '用一个公开案例串起复现、定位、修改、测试和评审。', ready: true },
   { part: 'rollout', slug: '17-partial-rollout', title: 'Partial rollout and unfinished requests', hook: 'Follow request r385 after the first 128 of 512 requests finish.', titleZh: 'Partial rollout 与未完成请求', hookZh: '512 个请求先完成 128 个后，跟着 r385 看清三种处理。', ready: true },
+  { part: 'rolloutTradeoffs', slug: '18-rollout-tradeoffs', title: 'Rollout resource tradeoffs', hook: 'Compare prefix routing, gradient accumulation and context-length restarts by the cost each one changes.', titleZh: 'Rollout 的资源取舍', hookZh: '比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

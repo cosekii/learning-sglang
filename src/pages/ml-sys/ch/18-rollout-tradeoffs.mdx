@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 18-rollout-tradeoffs
+---
+import RolloutTradeoffs from '../../../components/ml-sys/RolloutTradeoffs.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-18-rollout-tradeoffs');
+
+<RolloutTradeoffs client:load {...mlSysNeighbors('18-rollout-tradeoffs')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 follows `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. Prefix-maximum routing sends requests with similar prefixes to the same worker. This can reuse a shared prefix during prefill, but similar requests can also have long decodes and cluster on that worker. The A and B groups, four requests per worker, 6-token shared prefixes, two unique prompt tokens and 8/2 decode units are constructed here to make both sides countable. They are not reported hardware measurements.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步依据固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`。prefix-maximum routing 把 prefix 相似的请求发给同一 worker，让 prefill 能复用共同开头；相似请求也可能都有长 decode，于是聚到同一 worker。A／B 两组、每 worker 四个请求、6 个共同 prefix token、2 个独立 prompt token 和 8／2 个 decode 单位都是本章构造值，用来同时算清两笔账，不是原文的硬件测量。
+
+</details>
