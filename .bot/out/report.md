@@ -1,3 +1,13 @@
+## 2026-12-01 07:25 PST · lane k2 · ML-32 Chapter 04→05 请求接缝出处补齐
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `0e439ad1`，工作树干净。按 owner order 只处理 **ML-32**。当前树已经有 Ch.4 Step 7 的 `Next: how does a request reach a ready service worker?`、双语 deep 的 `request → HTTP → ready worker` 和 Ch.5 Step 1 的 readiness 回答；本单元不重画这些内容，只在 Ch.4 双语 MDX 出处补齐同一接缝，明确公开日志只证明 worker ready 先于 HTTP 启动，Dynamo 请求不经过教学 Ring。ML-32 保持开放，等协调固定复审。
+- **接缝与呈现证据**：`.bot/out/ml32-current/report.json` 为 **8 舞台状态、6 次机制转变、2 条英中章间接缝、2 deep 状态**，最低 **10.039 CSS px**，重叠和出界均为 0；两条接缝都以 Ch.5 Step 1 的 readiness caption 与构造服务角色线回答。`.bot/out/ml32-deep-ch04/report.json` 和 `ml32-deep-ch05/report.json` 各 **8 drawer 状态**，覆盖双语 1440／360／390／430 px，焦点进入、Escape 关闭、焦点返回、正文／页面／KaTeX／表格横溢均通过，`failures=[]`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过。Ch.4 transcript **7 步、0 flags、1,436 词**，SHA-256 `32df0e0534b5bc3701d61e87e38f73ad0ae7146ef9b5d60c3250011380440791`；Ch.5 transcript **10 步、0 flags、2,313 词**，SHA-256 `aafaf73db34ac8414ef02a583898b11f0cfc9b0baefe213dd89d52ffacdad261`。Ch.4 Step 7 与 Ch.5 Step 1 readability 均 **0 机械问题**；两章 `deep-check`、正确 BASE 的 `zh-check`、英文 360／390／430 px mobile、中文目标步三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者／DOM 自评，非独立复审**：R1 保持「一条链路变慢，后面的相关轮次就要等；请求则从 HTTP 进入已经就绪的 worker。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。本轮没有调用独立冷读子代理，不把主线程阅读写成独立 GO。
+- **证据边界与下一步**：代表图 `.bot/out/ml32-current/zh-s7-p3.png` 与 `.bot/out/ml32-deep-ch05/zh-390-s1.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自真实 DOM、逐相状态、几何、章间目的地和机械门。未运行真实 Dynamo、模型、GPU、CI、全站回归或主人最终视觉验收。下一单元为 **ML-36**。
+
+---
+
 ## 2026-12-01 07:16 PST · lane k2 · ML-84 后续：末相红框与图例一致
 
 - **复审 blocker 与根因**：`3b80c83e` 的 Step 5 在 final phase 3 仍显示 `red = current card`，但卡片索引只有 0–2，`phase === i` 使红框在整个末相停留期消失。手机与桌面共用这处条件；其他步的末相也有同样缺口。现改为 `phase === cur.nodes.length` 时继续高亮最后一张已展开的卡，早相顺序不变。Step 5 仍不显示 loops 徽标，约 10 秒的逐相 reveal 继续循环播放；本次不是改成 one-shot。
