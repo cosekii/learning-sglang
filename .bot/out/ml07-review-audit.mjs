@@ -129,6 +129,16 @@ async function capture(page, combo, step, phase) {
       check(!joined.toLowerCase().includes(forbidden.toLowerCase()), `${name}: removed term remains: ${forbidden}`);
     }
   }
+  if (step === 6 && combo.width === 1440) {
+    const titles = combo.lang === 'zh' ? ['等待', '全部更新', '等待完成', '第 1 轮'] : ['WAIT', 'UPDATE ALL', 'AWAIT', 'ROLLOUT 1'];
+    const expected = titles.slice(0, Math.min(phase + 1, titles.length));
+    const visible = titles.filter((title) => state.visibleTexts.includes(title));
+    check(JSON.stringify(visible) === JSON.stringify(expected), `${name}: operation order expected ${JSON.stringify(expected)}, got ${JSON.stringify(visible)}`);
+    if (state.visibleTexts.includes(titles[3])) {
+      const complete = combo.lang === 'zh' ? '更新后' : 'AFTER';
+      check(state.visibleTexts.includes(complete), `${name}: rollout 1 uses v1 before the complete new version appears`);
+    }
+  }
   const signature = hash(state.mechanism);
   const png = await page.screenshot();
   writeFileSync(join(out, `${name}.png`), png);

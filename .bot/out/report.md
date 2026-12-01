@@ -1,3 +1,15 @@
+## 2026-12-01 01:54 PST · lane k2 · ML-72 Chapter 7 Step 6 完整新版本先于 rollout 1
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c4e5e816`，工作树干净。按 direction 接 ML-72，只改 ML 7 Step 6 桌面的操作卡 reveal 条件，扩充既有审计并写本报告；手机专版、其他步、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **根因与修复**：桌面四张操作卡原先都在 phase 2 出现，导致 `UPDATING v0+v1` 与 `ROLLOUT 1 use v1` 同相，完整 `AFTER v1` 却要到 phase 3 才出现。现在 `WAIT／UPDATE ALL／AWAIT／ROLLOUT 1` 分别在 phases 0／1／2／3 出现。手机原本就在 phase 3 才显示 `ROLLOUT 1 USES v1`，无需修改。
+- **负控与正控**：`.bot/out/ml07-review-audit.mjs` 新增逐相操作卡顺序断言，以及 `ROLLOUT 1` 出现前必须已经看到完整 `AFTER`／「更新后」的 happens-before 断言。修复前 `.bot/out/ml72-step6-before/report.json` 在英中 desktop 的 direct／previous 入口报出 **16 个失败**，包含 phase 2 的提前使用；修复后 `.bot/out/ml72-step6/report.json` 为 **40 舞台状态＋2 deep 状态、32／32 机制转移变化、`failures=[]`**。覆盖英中桌面、英中 390 px、direct／previous，最低 **11.578125 CSS px**，重叠与出界均为 0。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=7` transcript **8 步、0 flags**，重生成后逐字不变；readability **8 步 0 机械问题**；`deep-check 07`、`zh-check`、全章英中 360／390／430 px mobile、中文 Step 6 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 6 的 R1 为「当前请求结束后，把每个参数都更新完并等调用返回，第 1 轮才能用完整的 v1。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。ML-72 是否关闭由协调固定复审决定，本章其他开放项不变。
+- **证据边界**：代表图 `.bot/out/ml72-step6/en-1440-direct-s6-p3.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自修复前后真实 DOM、逐相操作卡、几何和机械门。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4324** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4324 --config .bot/out/astro-k2.mjs`，地址 `http://localhost:4324/learning-sglang/ml-sys/ch/07-weight-updates/?step=6`。下一单元为 **ML-78（Chapter 7 Steps 2–3 的部署方式约束）**；P2 不提前处理。
+
+---
+
 ## 2026-12-01 01:49 PST · lane k2 · ML-69 Chapter 6 Step 1 第四张训练卡末相可达
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1f709401`，工作树干净。按 direction 接 ML-69，只改 ML 6 Step 1 的一个 reveal 条件，新增可复跑审计和本报告；未改其他步、其他书、第 1 本受保护英文、ML-77／80 或 `.bot/memory/`。

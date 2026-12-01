@@ -502,7 +502,7 @@
           { x: 385, title: 'AWAIT', titleZh: '等待完成', body: 'the whole update', bodyZh: '整个更新' },
           { x: 555, title: 'ROLLOUT 1', titleZh: '第 1 轮', body: 'use v1', bodyZh: '使用 v1' },
         ] as node, i}
-          <g opacity={phase >= 2 ? 1 : 0}>
+          <g opacity={phase >= i ? 1 : 0}>
             <rect x={node.x} y="280" width="125" height="90" rx="10" fill={i === 3 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 3 ? 'var(--accent)' : 'var(--gen)'} />
             <text x={node.x + 62.5} y="311" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
             <text x={node.x + 62.5} y="342" text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
