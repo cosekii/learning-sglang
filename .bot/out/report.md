@@ -1,3 +1,16 @@
+## 2026-12-01 09:51 PST · lane k2 · ML-93 数值代入归入图外推导及 ML-71 中文补尾
+
+- **范围**：ML-71 修复后先完成主人点名的中文补尾并推为 `7553d83a`，随后以其为 HEAD 处理 **P2 ML-93**，未开始第二个 P2。ML-68／69／70／77／80／91／92 和 ML-72 均未返工，ML-71 只改其指定的 `prompt + generated` 中文化。ML-93 教程改动限于 ML 10 Steps 6／8 双语 deep、定向审计和本报告；组件、MDX、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未改。
+- **ML-71 中文补尾**：桌面 :419 和手机 :455 的算式改经 `t()`，中文现在显示「10 个 prompt + 6 个已生成 token = 16」，不再混入英文 `generated`。`.bot/out/ml18-audit.mjs` 增加中文可见文本断言，`.bot/out/ml71-l10n/report.json` 为 **30 舞台状态＋8 drawer 状态、`failures=[]`**。build、readability、transcript 和中文手机门通过，英文 transcript 逐字不变。
+- **ML-93 修复**：Step 6 的两组编码数组和 `0xFEC98710` 移到 `Derived · not drawn`／「图外推导」，台上仍保留 `8×4=32 bits`、18 B、4.5 bits/weight 和 71.875% 的完整字节账。Step 8 的 `$u=12$`、`$s=0.10$` 及代入式移到同名图外节，`The numbers on the stage` 明说数值代入在图外。两步事实与数值未改，既有 FP32 accumulation 小节原样保留。
+- **负控与定点矩阵**：`.bot/out/ml93-before/report.json` 在英中 Steps 6／8 均检出归类错误，`.bot/out/ml93-after/report.json` 为 **6 项检查、`failures=[]`**，并反证 transcript 舞台没有这些 worked values。`.bot/out/ml93-stage-r2/report.json` 覆盖两步 × English desktop／中文 desktop／中文 390 px × direct／previous 的全部相位，共 **54 舞台状态、`failures=[]`**，最低 **10.8425625 CSS px**。首轮探针误用手机缩写和英文公式核对中文末相，修正为各视口实际文案后重跑，未改组件。
+- **drawer 矩阵**：`.bot/out/ml93-deep-s6-r2/report.json` 与 `ml93-deep-s8-r2/report.json` 各 **8 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px。焦点进入、Tab 圈定、Escape 返回、caption、开放舞台字号、正文／页面／可见 KaTeX／表格边界全过；正文和页面最大横溢均为 **0**，KaTeX 最大出界为 **0**，开放舞台最低 **10.8425625 CSS px**。首轮 Step 6 360 px 英中正文横溢 **81／76 CSS px**，通过拆分 `16+2` 与 bits/weight 公式并给 pinned hash 加 `<wbr>` 消除；Step 8 首轮只是探针把 Unicode `−` 写成 `-`，修正探针后通过，教程未因此改写。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.10 transcript 连续生成均为 **9 步、0 flags、2,265 词**，SHA-256 `9245fc78ead01b5dc70250a807087b8c55d36bb3321c5f338a6f3d22e2db4837`，与已提交文件一致；Steps 6／8 readability 均 **0 机械问题**；`deep-check 10`、正确 BASE 的 `zh-check`、全章英文 mobile、两步中文三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 对 Steps 6／8 分别给出 **scoped GO**，确认 worked values 只在 Derived、字节账与 FP32 边界不变，剩余 must-fix 为 **0**。Step 6 的 R1 为「每个有符号编码先加 8，再把八个 4 位字段装进一个 32 位字，整组权重加 scale 共占 18 字节。」Step 8 的 R1 为「先减 8 取回有符号编码，再乘 scale 得到 BF16 权重，最后与 BF16 激活值相乘。」两步各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、独立冷读剩余内容洞与最终 DOM 显示洞 **0**。ML-93 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml93-shots/s6.png`、`.bot/out/ml93-shots-zh390/s8.png` 及矩阵截图已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过。未运行真实 Marlin kernel、训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4584** dev server 已停止，本线 Chrome 无残留。复看前运行 `npx astro dev --background --port 4584 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4584/learning-sglang/ml-sys/ch/10-int4-qat-rollout/?step=6`。本轮只取一个 P2，下一候选按 owner order 为 **ML-94**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 09:33 PST · lane k2 · ML-71 请求状态桥与 ML-72 既有顺序复核
 
 - **范围与 P1 顺序**：开始 HEAD 与 `origin/tutorials` 均为 `27cbc189`，工作树干净。ML-91／92 只算作者材料，协调尚未关闭；本轮按主人指定先处理 **P1 ML-71，再复核 P1 ML-72**，没有开始 ML-93 或其他 P2，也没有改 ML 16、ML 02 或其他 ML-68～97 作者材料。

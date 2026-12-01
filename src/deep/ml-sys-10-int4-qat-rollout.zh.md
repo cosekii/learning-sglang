@@ -213,23 +213,28 @@ $$u_i=q_i+8,\qquad P_{\mathrm{bit}}=\sum_{i=0}^{7}u_i2^{4i}$$
 
 ### 代入图上的数
 
-$q$ 是有符号编码。这个打包格式需要 0 到 15 的非负字段，所以先加 8。这里的存储槽有 32 位，INT32 是保存它的 32 位整数类型。示例编码 `[-8,-7,-1,0,1,4,6,7]` 加 8 后成为 `[0,1,7,8,9,12,14,15]`，位型为 `0xFEC98710`。这里说的是位型，不是 INT32 的有符号十进制值。八个字段的总宽度是：
+$q$ 是有符号编码。这个打包格式需要 0 到 15 的非负字段，所以先加 8。这里的存储槽有 32 位，INT32 是保存它的 32 位整数类型。八个字段的总宽度是：
 
 $$8\times4=32\ \text{bits}=4\ \text{B}$$
 
 完整 32 权重组的存储账为：
 
 $$32\times2=64\ \text{B},\qquad 32\times4/8=16\ \text{B}$$
-$$16+2=18\ \text{B},\qquad 18\times8/32=4.5\ \text{bits/weight}$$
+$$16+2=18\ \text{B}$$
+$$18\times8/32=4.5\ \text{bits/weight}$$
 $$(64-18)/64=71.875\%$$
 
 第 1 步的 75% 只算原始 INT4 负载；本步加入一个 BF16 scale 后是 71.875%。未量化张量、其他元数据、KV cache 和运行工作区仍不在算例中，不能把这个比例当成完整 rollout 的显存收益。
+
+### 图外推导
+
+示例编码 `[-8,-7,-1,0,1,4,6,7]` 加 8 后成为 `[0,1,7,8,9,12,14,15]`，位型为 `0xFEC98710`。这里说的是位型，不是 INT32 的有符号十进制值。
 
 ### 接下来
 
 打包后的标准排列还不能直接当成 Marlin 的工作布局。下一步看每次更新怎样恢复 buffer 形状、装入新值并重排。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:101-114`；`THUDM/slime@58525eb986c66a271aa31077e17b8afebe704b4f` 的 `quantizer_compressed_tensors.py:47-85`。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:101-114`；<code>THUDM/<wbr>slime@<wbr>58525eb986c66a27<wbr>1aa31077e17b8afebe704b4f</code> 的 `quantizer_compressed_tensors.py:47-85`。
 
 ## 第 7 步 · 每次更新都重建 Marlin 布局
 
@@ -300,6 +305,10 @@ $$q_j=u_j-8,\qquad w_j=sq_j,\qquad p_j=w_j a_j$$
 | $p_j$ | 图上乘法得到的一个乘积 | $w_j a_j$ |
 
 ### 代入图上的数
+
+台上只画符号化的解包和反量化操作，数值代入在下方图外推导。
+
+### 图外推导
 
 代入第 6 步的字段 $u=12$ 和第 5 步的 scale $s=0.10$：
 

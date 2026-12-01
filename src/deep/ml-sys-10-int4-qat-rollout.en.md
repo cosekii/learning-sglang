@@ -213,23 +213,28 @@ $$u_i=q_i+8,\qquad P_{\mathrm{bit}}=\sum_{i=0}^{7}u_i2^{4i}$$
 
 ### The numbers on the stage
 
-$q$ is the signed code. This packing format needs nonnegative fields from 0 to 15, so it adds 8. A word here means a 32-bit storage slot; INT32 is the 32-bit integer type that holds it. The example codes `[-8,-7,-1,0,1,4,6,7]` become `[0,1,7,8,9,12,14,15]`, with bit pattern `0xFEC98710`. This is a bit pattern, not the signed decimal value of the INT32. Their total width is:
+$q$ is the signed code. This packing format needs nonnegative fields from 0 to 15, so it adds 8. A word here means a 32-bit storage slot; INT32 is the 32-bit integer type that holds it. Eight fields have this total width:
 
 $$8\times4=32\ \text{bits}=4\ \text{B}$$
 
 The complete 32-weight group has this storage bill:
 
 $$32\times2=64\ \text{B},\qquad 32\times4/8=16\ \text{B}$$
-$$16+2=18\ \text{B},\qquad 18\times8/32=4.5\ \text{bits/weight}$$
+$$16+2=18\ \text{B}$$
+$$18\times8/32=4.5\ \text{bits/weight}$$
 $$(64-18)/64=71.875\%$$
 
 Step 1's 75% covers raw INT4 payload only. Adding one BF16 scale gives 71.875% for this group. Unquantized tensors, other metadata, KV cache and runtime workspaces remain outside the example, so this is not a whole-rollout memory saving.
+
+### Derived · not drawn
+
+The example codes `[-8,-7,-1,0,1,4,6,7]` become `[0,1,7,8,9,12,14,15]` after adding 8, with bit pattern `0xFEC98710`. This is a bit pattern, not the signed decimal value of the INT32.
 
 ### Next
 
 The standard packed layout is not Marlin's working layout. The next step restores the buffer shape, loads new values and repacks them after every update.
 
-Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:101-114`; `THUDM/slime@58525eb986c66a271aa31077e17b8afebe704b4f`, `quantizer_compressed_tensors.py:47-85`.
+Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/int4/readme.md:101-114`; <code>THUDM/<wbr>slime@<wbr>58525eb986c66a27<wbr>1aa31077e17b8afebe704b4f</code>, `quantizer_compressed_tensors.py:47-85`.
 
 ## Step 7 · Rebuild the Marlin layout after every update
 
@@ -300,6 +305,10 @@ $$q_j=u_j-8,\qquad w_j=sq_j,\qquad p_j=w_j a_j$$
 | $p_j$ | One product in the visible multiplication | $w_j a_j$ |
 
 ### The numbers on the stage
+
+The stage shows only symbolic unpack and dequantization operations. The worked numeric example is derived below, not drawn.
+
+### Derived · not drawn
 
 Using Step 6's field $u=12$ and Step 5's scale $s=0.10$:
 
