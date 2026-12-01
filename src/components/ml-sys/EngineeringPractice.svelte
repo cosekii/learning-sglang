@@ -12,7 +12,7 @@
   type Step = {
     caption: string; captionZh: string; title: string; titleZh: string; subtitle: string; subtitleZh: string;
     foot: string; footZh: string; legend: string; legendZh: string;
-    nodes: Node[]; formulas: { en: string; zh: string }[];
+    nodes: Node[]; formulas: { en: string; zh: string }[]; flowStart?: number;
     mobile?: { title: string; titleZh: string; subtitle: string; subtitleZh: string; foot: string; footZh: string; legend: string; legendZh: string; formulas: { en: string; zh: string }[] };
   };
 
@@ -77,60 +77,64 @@
       ],
     },
   }, {
-    caption: `Before editing, the author maps five files the request travels. Editing starts where the path is clear.`,
-    captionZh: `动手前，作者先画清请求经过的五个文件。路径清楚了才开始改。`,
-    title: 'Move 2 of 6 · map the source first', titleZh: '第 2 步做法 · 先画源码地图',
-    subtitle: 'a request travels entry → glue → engine wrapper', subtitleZh: '请求走过入口 → 粘合层 → 引擎包装',
-    foot: 'File names follow the public OpenRLHF development log.', footZh: '文件名来自公开的 OpenRLHF 开发记录。',
-    legend: 'Blue = files on the request path', legendZh: '蓝 = 请求路径上的文件',
+    caption: 'The author maps batch generation and PPO rollout separately. Five files do not form one request path.',
+    captionZh: '作者分别画批量生成和 PPO rollout 两张地图。五个文件不是同一条请求路径。',
+    title: 'Move 2 of 6 · map two separate paths', titleZh: '第 2 步做法 · 分别画两张源码地图',
+    subtitle: 'batch generation = a standalone tool · PPO rollout = sampling for training', subtitleZh: '批量生成 = 独立工具 · PPO rollout = 为训练采样',
+    foot: 'File names and their roles follow the public OpenRLHF development log.', footZh: '文件名和各自作用来自公开的 OpenRLHF 开发记录。',
+    legend: 'Orange = standalone batch tool · blue = PPO rollout', legendZh: '橙 = 独立批量工具 · 蓝 = PPO rollout',
+    flowStart: 1,
     nodes: [
-      { title: 'ENTRY', titleZh: '入口', result: 'train_ppo_ray.py', resultZh: 'train_ppo_ray.py', body: 'starts the PPO run', bodyZh: '启动 PPO 训练', tone: 'blue' },
-      { title: 'ROLLOUT GLUE', titleZh: '粘合层', result: 'experience_maker.py', resultZh: 'experience_maker.py', body: 'asks engine for samples', bodyZh: '向引擎要样本', tone: 'blue' },
-      { title: 'ENGINE WRAPPER', titleZh: '引擎包装', result: 'vllm_engine.py', resultZh: 'vllm_engine.py', body: 'picks the backend', bodyZh: '选择后端', tone: 'blue' },
+      { title: 'BATCH TOOL · SEPARATE', titleZh: '批量工具 · 独立', result: 'batch_inference.py', resultZh: 'batch_inference.py', body: 'generation + reward', bodyZh: '生成 + reward', body2: 'not the PPO entry', body2Zh: '不是 PPO 入口', tone: 'orange' },
+      { title: 'PPO ENTRY + GLUE', titleZh: 'PPO 入口 + 粘合层', result: 'train_ppo_ray.py', resultZh: 'train_ppo_ray.py', body: 'experience_maker.py', bodyZh: 'experience_maker.py', body2: 'ppo_actor.py', body2Zh: 'ppo_actor.py', tone: 'blue' },
+      { title: 'PPO ENGINE WRAPPER', titleZh: 'PPO 引擎包装', result: 'vllm_engine.py', resultZh: 'vllm_engine.py', body: 'wraps the rollout engine', bodyZh: '包装 rollout 引擎', body2: 'holds the backend branch', body2Zh: '按后端分支', tone: 'blue' },
     ],
     formulas: [
-      { en: `${ENG_SOURCE_FILES} files: cli/batch_inference.py · cli/train_ppo_ray.py`, zh: `${ENG_SOURCE_FILES} 个文件：cli/batch_inference.py · cli/train_ppo_ray.py` },
-      { en: 'trainer/ppo_utils/experience_maker.py · trainer/ray/ppo_actor.py', zh: 'trainer/ppo_utils/experience_maker.py · trainer/ray/ppo_actor.py' },
-      { en: 'trainer/ray/vllm_engine.py wraps the inference engine', zh: 'trainer/ray/vllm_engine.py 包装推理引擎' },
+      { en: `${ENG_SOURCE_FILES} files = 1 standalone batch tool + 4 PPO rollout files`, zh: `${ENG_SOURCE_FILES} 个文件 = 1 个独立批量工具 + 4 个 PPO rollout 文件` },
+      { en: 'batch tool: cli/batch_inference.py → generation or reward', zh: '批量工具：cli/batch_inference.py → 生成或 reward' },
+      { en: 'PPO: train_ppo_ray.py → experience_maker.py + ppo_actor.py → vllm_engine.py', zh: 'PPO：train_ppo_ray.py → experience_maker.py + ppo_actor.py → vllm_engine.py' },
       { en: 'PPO = the RL training recipe this run follows', zh: 'PPO = 这次运行所用的 RL 训练配方' },
-      { en: 'inside the engine: Runtime → tokenizer manager → scheduler → tp worker → model runner', zh: '引擎内部：Runtime → tokenizer manager → scheduler → tp worker → model runner' },
+      { en: 'Next: a separate weight-update log times one q_proj tensor', zh: '下一步：另一份权重更新记录给一个 q_proj 张量计时' },
     ],
     mobile: {
-      title: '2 of 6 · map the source', titleZh: '第 2 步 · 画源码地图',
-      subtitle: 'entry → glue → engine wrapper', subtitleZh: '入口 → 粘合层 → 引擎包装',
-      foot: 'File names from the public dev log.', footZh: '文件名来自公开开发记录。',
-      legend: 'Blue = files on the path', legendZh: '蓝 = 路径上的文件',
+      title: '2 of 6 · two source maps', titleZh: '第 2 步 · 两张源码地图',
+      subtitle: 'batch tool ≠ PPO rollout', subtitleZh: '批量工具 ≠ PPO rollout',
+      foot: 'Roles follow the public development log.', footZh: '各自作用来自公开开发记录。',
+      legend: 'Orange = batch tool · blue = PPO', legendZh: '橙 = 批量工具 · 蓝 = PPO',
       formulas: [
-        { en: `${ENG_SOURCE_FILES} files on the request path`, zh: `请求路径上 ${ENG_SOURCE_FILES} 个文件` },
-        { en: 'engine: Runtime → … → model runner', zh: '引擎：Runtime → … → model runner' },
-        { en: 'PPO = the RL recipe of this run', zh: 'PPO = 本次运行的 RL 配方' },
+        { en: `${ENG_SOURCE_FILES} files, two maps · not one request path`, zh: `${ENG_SOURCE_FILES} 个文件，两张地图，不是一条请求路径` },
+        { en: 'batch: batch_inference.py → generate/reward', zh: '批量：batch_inference.py → 生成/reward' },
+        { en: 'PPO: train_ppo_ray.py → experience_maker.py', zh: 'PPO：train_ppo_ray.py → experience_maker.py' },
+        { en: '+ ppo_actor.py → vllm_engine.py', zh: '+ ppo_actor.py → vllm_engine.py' },
       ],
     },
   }, {
-    caption: `Five suspects, then one timer per layer. Model code took ${UPDATE_DEBUG_INNER_S} s; the whole call took ${UPDATE_DEBUG_OUTER_S} s.`,
-    captionZh: `先列五个嫌疑，再逐层计时。模型代码本身 ${UPDATE_DEBUG_INNER_S} 秒，整个调用 ${UPDATE_DEBUG_OUTER_S} 秒。`,
-    title: 'Moves 3–4 of 6 · suspect, then measure', titleZh: '第 3–4 步做法 · 先猜想，再测量',
-    subtitle: 'a suspect list turns guessing into experiments', subtitleZh: '嫌疑清单把瞎猜变成实验',
-    foot: 'Layer timings and the sleep finding are Ch. 7 Steps 5 and 7; only the method repeats here.', footZh: '逐层计时和 sleep 的定论见第 7 章第 5、7 步；这里只重述方法。',
-    legend: 'Orange = suspects and waits · blue = measurements', legendZh: '橙 = 嫌疑与等待 · 蓝 = 测量结果',
+    caption: `A separate weight-update log times one q_proj tensor. Model code: ${UPDATE_DEBUG_INNER_S} s; whole call: ${UPDATE_DEBUG_OUTER_S} s.`,
+    captionZh: `另一份权重更新记录给同一个 q_proj 张量计时。模型计算 ${UPDATE_DEBUG_INNER_S} 秒，整个调用 ${UPDATE_DEBUG_OUTER_S} 秒。`,
+    title: 'Moves 3–4 of 6 · suspect, then measure q_proj', titleZh: '第 3–4 步做法 · 猜想，再测量 q_proj',
+    subtitle: 'one tensor stays identical through every timer', subtitleZh: '同一个张量穿过每一个计时点',
+    foot: 'Tensor: model.layers.0.self_attn.q_proj.weight · timings: Ch. 7 Step 5.', footZh: '张量：model.layers.0.self_attn.q_proj.weight · 计时见第 7 章第 5 步。',
+    legend: 'Orange = suspects and waits · blue = q_proj measurements', legendZh: '橙 = 嫌疑与等待 · 蓝 = q_proj 测量结果',
     nodes: [
-      { title: '5 SUSPECTS', titleZh: '5 个嫌疑', result: 'list first', resultZh: '先列清单', body: 'https · call cost · no async', bodyZh: 'https 分层 · 调用开销', body2: 'blocking · NCCL', body2Zh: '没异步 · 阻塞 · NCCL', tone: 'orange' },
-      { title: 'TIME EVERY LAYER', titleZh: '逐层计时', result: `${UPDATE_DEBUG_INNER_S} vs ${UPDATE_DEBUG_OUTER_S} s`, resultZh: `${UPDATE_DEBUG_INNER_S} 对 ${UPDATE_DEBUG_OUTER_S} 秒`, body: 'model runner fast, interface slow', bodyZh: 'model runner 很快，接口很慢', tone: 'blue' },
-      { title: 'FOUND', titleZh: '定位', result: `${UPDATE_DEBUG_SLEEP_COUNT} × sleep(${UPDATE_DEBUG_SLEEP_MS} ms)`, resultZh: `${UPDATE_DEBUG_SLEEP_COUNT} × sleep(${UPDATE_DEBUG_SLEEP_MS} ms)`, body: `${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms of every ${UPDATE_DEBUG_OUTER_MS} ms call`, bodyZh: `每次 ${UPDATE_DEBUG_OUTER_MS} ms 里占 ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms`, tone: 'blue' },
+      { title: '1 · SUSPECT', titleZh: '1 · 猜想', result: '5 hypotheses', resultZh: '5 个嫌疑', body: 'https · call cost · no async', bodyZh: 'https 分层 · 调用开销', body2: 'blocking · NCCL', body2Zh: '没异步 · 阻塞 · NCCL', tone: 'orange' },
+      { title: '2 · TIME q_proj', titleZh: '2 · 测量 q_proj', result: `${UPDATE_DEBUG_OUTER_S} s interface`, resultZh: `接口 ${UPDATE_DEBUG_OUTER_S} 秒`, body: `${UPDATE_DEBUG_INNER_S} s model runner`, bodyZh: `model runner ${UPDATE_DEBUG_INNER_S} 秒`, body2: 'same tensor, same call', body2Zh: '同一 tensor，同一次调用', tone: 'blue' },
+      { title: '3 · LOCATE q_proj', titleZh: '3 · 定位 q_proj', result: `${UPDATE_DEBUG_SLEEP_COUNT} × sleep(${UPDATE_DEBUG_SLEEP_MS} ms)`, resultZh: `${UPDATE_DEBUG_SLEEP_COUNT} × sleep(${UPDATE_DEBUG_SLEEP_MS} ms)`, body: `${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms of this ${UPDATE_DEBUG_OUTER_MS} ms call`, bodyZh: `这次 ${UPDATE_DEBUG_OUTER_MS} ms 里占 ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms`, body2: 'in tokenizer manager', body2Zh: '在 tokenizer manager', tone: 'blue' },
     ],
     formulas: [
-      { en: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms of every ${UPDATE_DEBUG_OUTER_MS} ms call`, zh: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = 每次 ${UPDATE_DEBUG_OUTER_MS} ms 调用里的 ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms` },
+      { en: 'same q_proj: Runtime → tokenizer manager → scheduler → tp worker → model runner', zh: '同一 q_proj：Runtime → tokenizer manager → scheduler → tp worker → model runner' },
+      { en: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms of this ${UPDATE_DEBUG_OUTER_MS} ms call`, zh: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = 这次 ${UPDATE_DEBUG_OUTER_MS} ms 调用里的 ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms` },
       { en: `${UPDATE_DEBUG_OUTER_S} ÷ ${UPDATE_DEBUG_INNER_S} ≈ 33×, rounded`, zh: `${UPDATE_DEBUG_OUTER_S} ÷ ${UPDATE_DEBUG_INNER_S} ≈ 33 倍，均为舍入值` },
-      { en: `first broadcast ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} s → warm-up barrier (Ch. 7 Step 7)`, zh: `首次广播 ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} 秒 → warm-up barrier（第 7 章第 7 步）` },
+      { en: `separate finding: first broadcast ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} s → warm-up (Ch. 7 Step 7)`, zh: `另一项发现：首次广播 ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} 秒 → warm-up（第 7 章第 7 步）` },
     ],
     mobile: {
-      title: '3–4 of 6 · measure', titleZh: '第 3–4 步 · 测量',
-      subtitle: 'suspects become experiments', subtitleZh: '嫌疑变成实验',
-      foot: 'Findings: Ch. 7 Steps 5 and 7.', footZh: '定论见第 7 章第 5、7 步。',
-      legend: 'Orange = suspects · blue = measurements', legendZh: '橙 = 嫌疑 · 蓝 = 测量',
+      title: '3–4 of 6 · measure q_proj', titleZh: '第 3–4 步 · 测量 q_proj',
+      subtitle: 'one tensor through every timer', subtitleZh: '同一 tensor 穿过每个计时点',
+      foot: 'Timings: Ch. 7 Step 5.', footZh: '计时见第 7 章第 5 步。',
+      legend: 'Orange = suspects · blue = q_proj timings', legendZh: '橙 = 嫌疑 · 蓝 = q_proj 计时',
       formulas: [
-        { en: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms per call`, zh: `每次调用 ${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms` },
-        { en: `first broadcast ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} s`, zh: `首次广播 ${ENG_FIRST_BROADCAST_MIN_S}–${ENG_FIRST_BROADCAST_MAX_S} 秒` },
+        { en: 'model.layers.0.self_attn.q_proj.weight', zh: 'model.layers.0.self_attn.q_proj.weight' },
+        { en: `q_proj: ${UPDATE_DEBUG_OUTER_S} s call · ${UPDATE_DEBUG_INNER_S} s model`, zh: `q_proj：调用 ${UPDATE_DEBUG_OUTER_S} 秒 · 模型 ${UPDATE_DEBUG_INNER_S} 秒` },
+        { en: `${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms in that call`, zh: `这次调用：${UPDATE_DEBUG_SLEEP_COUNT} × ${UPDATE_DEBUG_SLEEP_MS} ms = ${UPDATE_DEBUG_SLEEP_TOTAL_MS} ms` },
       ],
     },
   }, {
@@ -359,7 +363,7 @@
             <text x="150" y={y + 51} text-anchor="middle" class="result">{i <= phase ? t(node.result, node.resultZh) : '?'}</text>
             <text x="150" y={y + (node.body2 ? 76 : 84)} text-anchor="middle" class="small">{i <= phase ? t(node.body, node.bodyZh) : t('not revealed', '还没展开')}</text>
             {#if node.body2}<text x="150" y={y + 100} text-anchor="middle" class="small">{i <= phase ? t(node.body2, node.body2Zh ?? node.body2) : '?'}</text>{/if}
-            {#if i < cur.nodes.length - 1}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
+            {#if i < cur.nodes.length - 1 && i >= (cur.flowStart ?? 0)}<line x1="150" y1={y + 120} x2="150" y2={y + 132} stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
           </g>
         {/each}
         {#each formulas as line, i}<text x="150" y={phoneFormulaStart + i * 27} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}
@@ -374,7 +378,7 @@
             <text x={x + w / 2} y="163" text-anchor="middle" class="result">{i <= phase ? t(node.result, node.resultZh) : '?'}</text>
             <text x={x + w / 2} y={node.body2 ? 196 : 205} text-anchor="middle" class="small">{i <= phase ? t(node.body, node.bodyZh) : t('not revealed', '还没展开')}</text>
             {#if node.body2}<text x={x + w / 2} y="222" text-anchor="middle" class="small">{i <= phase ? t(node.body2, node.body2Zh ?? node.body2) : '?'}</text>{/if}
-            {#if i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
+            {#if i < cur.nodes.length - 1 && i >= (cur.flowStart ?? 0)}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#eng-arrow)" />{/if}
           </g>
         {/each}
         {#each cur.formulas as line, i}<text x="360" y={formulaStart + i * 29} text-anchor="middle" class={i === 0 ? 'result' : 'small'}>{t(line.en, line.zh)}</text>{/each}

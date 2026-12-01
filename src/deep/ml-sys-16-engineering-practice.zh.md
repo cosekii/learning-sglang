@@ -42,52 +42,53 @@ $$\text{rank 数}=2=1\text{ 个发送方}+1\text{ 个引擎}$$
 
 来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 的 `Test Results` 单元测试代码（<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b</code>）。
 
-## 第 3 步 · 第 2 步做法：先画源码地图
+## 第 3 步 · 第 2 步做法：分别画两张源码地图
 
-**一句话。** 动手之前，作者先把请求经过的五个文件追踪清楚——入口、粘合层、引擎包装——然后才开始改代码。
+**一句话。** 动手前，作者分别画独立批量生成工具和 PPO rollout 的地图，不把它们的五个文件拼成同一个请求。
 
 ### 图上是什么
 
-- `openrlhf/cli/train_ppo_ray.py` 启动 PPO 训练。
-- `openrlhf/trainer/ppo_utils/experience_maker.py` 和 `openrlhf/trainer/ray/ppo_actor.py` 在 rollout 时向推理引擎要样本。
-- `openrlhf/trainer/ray/vllm_engine.py` 包装推理引擎；`openrlhf/cli/batch_inference.py` 里是按后端（vllm 或 SGLang）分支的代码。
-- 引擎内部，更新调用走过 Runtime → tokenizer manager → scheduler → tp worker → model runner。第 4 步给每一层计时。
+- 橙卡是 `openrlhf/cli/batch_inference.py`，一个独立的生成和 reward 工具。它不是 PPO 训练的入口。
+- 蓝色路径从启动 PPO 的 `openrlhf/cli/train_ppo_ray.py` 开始。`openrlhf/trainer/ppo_utils/experience_maker.py` 在 rollout 时向推理引擎要样本；接着考察的 `openrlhf/trainer/ray/ppo_actor.py` 是 actor 侧文件。
+- `openrlhf/trainer/ray/vllm_engine.py` 包装 rollout 引擎，并按后端分支。独立批量工具没有箭头进入这条 PPO 路径。
+- 下一步换到另一份记录。引擎内部的权重更新链来自单独的权重更新调试记录，不属于本步任何一条生成路径。
 
 ### 代入图上的数
 
-$$5\text{ 个文件}=1\text{ 个入口}+2\text{ 个粘合层}+2\text{ 个引擎侧}$$
+$$5\text{ 个文件}=1\text{ 个独立批量工具}+4\text{ 个 PPO rollout 文件}$$
 
-这个计数只覆盖开发记录里考察过的文件，不是整个仓库。
+这个计数只覆盖开发记录里考察过的文件，不是整个仓库。两张地图各有入口和任务。
 
 ### 接下来
 
-第 3 步做法列出可能慢在哪；第 4 步做法给地图上每一层放计时器。
+第 3 步做法列出另一份权重更新记录里的嫌疑。第 4 步做法跟着同一个 `q_proj` 张量穿过那份记录的计时点。
 
-来源：`rlhf/OpenRLHF/develop-log.md` 的对应小节：`batch_inference.py`（第 265 行）、`train_ppo_ray.py`（第 440 行）、`experience_maker.py`（第 451 行）、`ppo_actor.py`（第 517 行）、`vllm_engine.py`（第 523 行）；引擎内部链路来自权重更新记录的嫌疑清单。
+来源：`rlhf/OpenRLHF/develop-log.md` 的对应小节：`batch_inference.py`（第 265 行）、`train_ppo_ray.py`（第 440 行）、`experience_maker.py`（第 451 行）、`ppo_actor.py`（第 517 行）、`vllm_engine.py`（第 523 行）。下一步的引擎内部链路来自 `sglang/latency-accelerate-for-weight-updates/readme.md`。
 
-## 第 4 步 · 第 3–4 步做法：先猜想，再测量
+## 第 4 步 · 第 3–4 步做法：猜想，再测量 q_proj
 
-**一句话。** 写下来的五个嫌疑变成五个实验；每层一个计时器，把一次调用拆成 0.033 秒等待里的 0.001 秒真正计算。
+**一句话。** 另一份权重更新记录让 `model.layers.0.self_attn.q_proj.weight` 穿过每个计时点，在 0.033 秒的接口调用里找到 0.001 秒的模型计算。
 
 ### 图上是什么
 
-- 橙卡列出记录里的五个嫌疑：https 分层太慢、Python 调用开销、没有异步更新、更新时阻塞、NCCL 太慢。
-- 蓝卡是测量结果：model runner 处理一个张量只用 0.001 秒，整个接口调用却要 0.033 秒；三个 `asyncio.sleep(0.01)` 占掉每次 33 ms 调用里的 30 ms。
-- 首次广播偏慢（1.4–1.8 秒，无论哪个张量排第一）是另一个独立发现，靠通信组建立后先做一次 warm-up barrier 解决。
+- 橙卡列出这份权重更新记录里的五个嫌疑：https 分层太慢、Python 调用开销、没有异步更新、更新时阻塞、NCCL 太慢。
+- 同一个 `q_proj` 张量穿过 Runtime → tokenizer manager → scheduler → tp worker → model runner。model runner 测得 0.001 秒；同一个张量的完整接口调用测得 0.033 秒。
+- tokenizer manager 里的三个 `asyncio.sleep(0.01)` 占掉这次 33 ms 调用里的 30 ms。这些测量始终是同一个张量、同一次调用。
+- 首次广播偏慢（1.4–1.8 秒，无论哪个张量排第一）是另一个独立发现，靠通信组建立后先做一次 warm-up barrier 解决。它不属于这组 0.033 秒的 `q_proj` 对照。
 
 ### 代入图上的数
 
-$$3\times 10\text{ ms}=30\text{ ms（每次 }33\text{ ms 调用）}$$
+$$3\times 10\text{ ms}=30\text{ ms（这次 }33\text{ ms q\_proj 调用）}$$
 
 $$0.033\div 0.001\approx 33\text{ 倍，均为舍入值}$$
 
-去掉 sleep 后，完整 1B 更新从 7.047 秒降到 2.202 秒；加上 warm-up barrier 后约 0.5 秒。两步推导分别见第 7 章第 5、7 步。
+去掉 sleep 后，完整 1B 更新从 7.047 秒降到 2.202 秒；加上 warm-up barrier 后约 0.5 秒。两步推导分别见第 7 章第 5、7 步。这些完整模型总数是背景，不是这个张量的测量值。
 
 ### 接下来
 
-第 5 步做法用记录里检验引擎接入的办法做验证：两次运行，只改一个开关。
+第 5 步做法用两次 PPO 运行检验 OpenRLHF 的引擎接入，只改一个开关。这是另一项实验，不是 `q_proj` 计时运行的延续。
 
-来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 的 `Where Did All the Time Go?`（嫌疑清单、逐层计时、去掉 sleep、首次广播实验）。
+来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 的 `Where Did All the Time Go?`（嫌疑清单、同一个 `q_proj` 张量的逐层计时、去掉 sleep、首次广播实验）。
 
 ## 第 5 步 · 第 5 步做法：只变一个变量验证
 

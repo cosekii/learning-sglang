@@ -42,52 +42,53 @@ With the cost reproducible, move 2 locates where in the source a request actuall
 
 Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, `Test Results` unit-test code (<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b</code>).
 
-## Step 3 · Move 2 of 6: map the source first
+## Step 3 · Move 2 of 6: map two separate paths
 
-**One sentence.** Before editing, the author traces the request through five named files — entry, rollout glue and engine wrapper — and only then starts changing code.
+**One sentence.** Before editing, the author maps a standalone batch-generation tool and the PPO rollout path separately instead of joining their five files into one request.
 
 ### On the stage
 
-- `openrlhf/cli/train_ppo_ray.py` starts the PPO run.
-- `openrlhf/trainer/ppo_utils/experience_maker.py` and `openrlhf/trainer/ray/ppo_actor.py` ask the inference engine for samples during rollout.
-- `openrlhf/trainer/ray/vllm_engine.py` wraps the inference engine, and `openrlhf/cli/batch_inference.py` holds the branch that picks the vllm or SGLang backend.
-- Inside the engine, the update call travels Runtime → tokenizer manager → scheduler → tp worker → model runner. Step 4 times each of these layers.
+- The orange card is `openrlhf/cli/batch_inference.py`, a standalone generation and reward tool. It is not the entry point for PPO training.
+- The blue path starts at `openrlhf/cli/train_ppo_ray.py`, which starts the PPO run. `openrlhf/trainer/ppo_utils/experience_maker.py` asks the inference engine for rollout samples; `openrlhf/trainer/ray/ppo_actor.py` is the actor-side file inspected next.
+- `openrlhf/trainer/ray/vllm_engine.py` wraps the rollout engine and holds its backend branch. There is no arrow from the standalone batch tool into this PPO path.
+- The next step changes sources. Its engine-internal weight-update chain comes from the separate weight-update debug log, not from either generation path on this slide.
 
 ### The numbers on the stage
 
-$$5\text{ files}=1\text{ entry}+2\text{ glue}+2\text{ engine-side}$$
+$$5\text{ files}=1\text{ standalone batch tool}+4\text{ PPO rollout files}$$
 
-The count covers the files the development log examines, not the whole repository.
+The count covers the files the development log examines, not the whole repository. The two maps have different entry points and jobs.
 
 ### Next
 
-Move 3 lists what could be slow; move 4 puts a timer on every layer of the mapped path.
+Move 3 lists what could be slow in the separate weight-update log. Move 4 follows one `q_proj` tensor through that log's timers.
 
-Sources: `rlhf/OpenRLHF/develop-log.md` sections on `batch_inference.py` (line 265), `train_ppo_ray.py` (line 440), `experience_maker.py` (line 451), `ppo_actor.py` (line 517), `vllm_engine.py` (line 523); engine layers from the weight-update log's suspect list.
+Sources: `rlhf/OpenRLHF/develop-log.md` sections on `batch_inference.py` (line 265), `train_ppo_ray.py` (line 440), `experience_maker.py` (line 451), `ppo_actor.py` (line 517), `vllm_engine.py` (line 523). The next step's engine layers come from `sglang/latency-accelerate-for-weight-updates/readme.md`.
 
-## Step 4 · Moves 3–4 of 6: suspect, then measure
+## Step 4 · Moves 3–4 of 6: suspect, then measure q_proj
 
-**One sentence.** Five written suspects become five experiments, and one timer per layer splits the call into 0.001 s of model work inside 0.033 s of waiting.
+**One sentence.** A separate weight-update log follows `model.layers.0.self_attn.q_proj.weight` through each timer and finds 0.001 s of model work inside a 0.033 s interface call.
 
 ### On the stage
 
-- The orange card lists the log's five suspects: slow https layers, Python call overhead, missing async updates, blocking during updates, and slow NCCL.
-- The blue cards hold the measurements: the model runner finished a tensor in 0.001 s while the whole interface call took 0.033 s, and three `asyncio.sleep(0.01)` waits account for 30 ms of every 33 ms call.
-- The slow first broadcast (1.4–1.8 s, whichever tensor goes first) is a separate finding, fixed by one warm-up barrier after the group starts.
+- The orange card lists this weight-update log's five suspects: slow https layers, Python call overhead, missing async updates, blocking during updates, and slow NCCL.
+- The same `q_proj` tensor crosses Runtime → tokenizer manager → scheduler → tp worker → model runner. Its model-runner measurement is 0.001 s; the whole interface measurement for that same tensor is 0.033 s.
+- Three `asyncio.sleep(0.01)` waits in the tokenizer manager account for 30 ms of this 33 ms call. The tensor and call do not change between these measurements.
+- The slow first broadcast (1.4–1.8 s, whichever tensor goes first) is a separate finding, fixed by one warm-up barrier after the group starts. It is not part of the 0.033 s `q_proj` comparison.
 
 ### The numbers on the stage
 
-$$3\times 10\text{ ms}=30\text{ ms of every }33\text{ ms call}$$
+$$3\times 10\text{ ms}=30\text{ ms of this }33\text{ ms q\_proj call}$$
 
 $$0.033\div 0.001\approx 33\times\text{, rounded}$$
 
-Removing the sleeps took the full 1B update from 7.047 s to 2.202 s; the warm-up barrier then brought it to about 0.5 s. Chapter 7 Steps 5 and 7 derive both transitions.
+Removing the sleeps took the full 1B update from 7.047 s to 2.202 s; the warm-up barrier then brought it to about 0.5 s. Chapter 7 Steps 5 and 7 derive both transitions. Those full-model totals are background, not measurements of this one tensor.
 
 ### Next
 
-Move 5 checks the change the way the log checks its engine integration: two runs that differ in exactly one flag.
+Move 5 checks the OpenRLHF engine integration with two PPO runs that differ in exactly one flag. This is another experiment, not a continuation of the `q_proj` timing run.
 
-Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, `Where Did All the Time Go?` (suspect list, per-layer timings, sleep removal, first-broadcast tests).
+Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, `Where Did All the Time Go?` (suspect list, the same `q_proj` tensor's per-layer timings, sleep removal, first-broadcast tests).
 
 ## Step 5 · Move 5 of 6: verify with one variable
 
