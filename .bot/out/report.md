@@ -6632,3 +6632,41 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **剩余**：按 direction，下一步按 owner order 取尚无未审修复的最老开放项，不批量扫 `voxt-1201-0521` 其余 19 个 P2；Voxt-31／33／34／35／38／39／40 等已推修复仍待固定复审，不返工。
 - **清理**：自起 4323 dev server 已停止；`pgrep -P 1 -fl 'headless=new.*cdp-'` 为空；临时 `.astro/astro.dev-config.mjs`（gitignored）保留供下轮复用。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、几何、ARIA 与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+
+---
+
+## 2026-12-01 · lane d · 修 Voxt 22 全章：计数、schema、日历与清除动画（Voxt-43～48、50）
+
+- **范围**：开始 HEAD `86649f68`、工作树干净。Voxt-41／42 已由 `604765cb`／`a3699661` 修好并推送，按 owner order 转做本簿最老的开放 P0：Ch.22 `what-home-counted`。本轮改整章（6 步）的计数、持久化 schema、日历位置、`seen` 口径、30 天/速度口径、相位动画与 deep 抽屉容纳。
+- **Voxt-43（P0 计数）**：`countChars` 逐个 rune 去空格，"Send it to Priya." 是 17 个字符含 3 个空格，故 14 不是 17。`VOXT_ACTIVITY_ONE_RESULT_CHARS` 17→14；Step 2 四条计数、ARIA、双语 deep、MDX 同步；Step 4 两条完成文本 14+12=**26**，替换原 3,400；`numbers.ts` 注释改成 14。
+- **Voxt-44（P0 schema/录音）**：`Log.Marshal` 是 `json.Marshal(Log{Days map ... json:"days"})`，存下来是 `{"days": {...}}`；舞台 JSON 补外层 `days`。录音不是每条都有：文字必存，录音只在 `KeepAudio` 开或失败/取消的 7 天重试副本时保留，舞台/ARIA/双语 deep/MDX 均改，并回指 Ch.9 Step 5。
+- **Voxt-45（P1 日历）**：今天 2026-12-01 是周二；构造日志索引整体移 4 位，今天改为最后一列第 2 行（149），其后四格画虚线表示未来。修正「红边」措辞为「边更深」，手机补今天/未来标签。
+- **Voxt-46（P1 seen）**：`seen` 只记 `CreatedAt > now-2d` 的条目（滚动窗口，不是两个自然日，也不是所有已读项永久跳过），pending 的 `7f2a` 已在 seen 才跳过；舞台给 pending 一个 ID 并分相显示、deep/MDX/ARIA 改口径，手机「每天数一次」改为「每条数一次；一天可有多条」。
+- **Voxt-47（P1 30 天/速度）**：`Stats.MonthChars` 是到今天就结束的 30 个自然日（含今天），`PerMinute` 对整份日志求和、不受 30 天窗口或可见 22 周限制；舞台/ARIA/双语 deep/MDX 同步。手机 Step 5 也补了窗口终点和零说话时长 `—`（见下节补正）。
+- **Voxt-48（P1 动画）**：Step 2 四计数改为按相位逐个出现（原来 count/chars 同相）；Step 3 状态标签、含 ID 的 pending、seen 跳过分相；`.motion-focus` 每步带数与内容相位对齐。Step 5 与 Step 6 的最终改法与相位证据见下节「复审补正」；本节当时只做到 Step 5 顺序揭示、Step 6 累积划线的中间状态，已被补正覆盖。
+- **Voxt-49（P2，部分）**：Step 6 舞台补「只演成功路径；删不掉的文件会保留」，deep 同句；未画失败分支。
+- **Voxt-50（P1 抽屉横溢）**：根因是 `.deep-body` 的长内联代码无断点。给 `StepControls` 的深挖 `code` 加 `overflow-wrap:anywhere`、给 `pre` 加 `overflow-x:auto`，并重排 Step 3 的 JSON/说明。全矩阵 **36 状态（6 步×英中×360/390/430）、failures=0、worst overflow=0**。
+- **Voxt-51（P2，未做）**：Ch.20/21 的地图与「下一章计数」措辞、Ch.22 结尾闭环未改，留下一轮。
+- **硬门（本地 dev 4321，临时 `astro.config` 局部 `cacheDir`＋`server.fs.allow` 绕开只读共享 `node_modules`，跑完已还原）**：`astro build` **79 页**；`BOOK=voxt ONLY=22 npm run transcript` 6 steps、无 flag；`mobile` 360/390/430 `no layout breaks`；`ONLY=22 STEP=1..6 LANG=zh npm run mobile` 全部过；`deep-check 22` ok；`zh-check 22` all clear；`readability STEP=1..6` 各 0 mechanical problem。
+- **引用核对**：以本章 pinned `sglang-omni 3ca67c18` 校正 deep/MDX 行号：`activity.go` Day 19-25、Log/days 34-35、Add 42-55、Stats 67-91、Marshal 97；`home_view_state.go` countChars 130-137；`run.go` AudioUntil 553、keepsRecording 583。
+- **提交**：`[d] Fix Voxt 22 counts, schema, calendar and clear-state (Voxt-43..48, 50)`，推 `origin/tutorials`。
+- **清理**：自起 dev 已停；探针/截图在 `.bot/out/voxt22-deep*`、`.bot/out/voxt22-shots`（gitignored）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM/几何测量与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+
+---
+
+## 2026-12-01 · lane d · 复审补正三：Voxt-47 手机零值、Voxt-48 Step 5 聚合与 Step 6 删除态（Voxt-47/48）
+
+- **触发**：协调复审对 `9ed409de` 指出两项 P1 未完成：① Step 5 仍只是三块静态公式揭示，`<LoopProgress>` 无条件标注机制循环，计时器不理会 `prefers-reduced-motion`；② Step 6 的 history／activity 两个框始终存在，phase 2 只加删除线，Erase 没有产出删除态，且 Clear／Erase 是累积而非同一初态比较；③ Step 5 手机缺零说话时长 `—` 和窗口终点。
+- **Voxt-48 Step 5（真实聚合）**：用同一份 `VOXT_ACTIVITY_DAYS` 里窗口内 5 个有结果的日子画一根分段条；相位 1／2／3 按组填入段，运行总数从第一组的 **5,300** 涨到 **9,700** 再到整窗 **13,100**（与 `Stats.MonthChars` 同值）。桌面与手机都把原来的静态公式卡改成这条会变的条加运行总数，速度面板仍用整份日志。
+- **Voxt-48 Step 6（同一初态比较 + 删除态）**：顶部画「SAME START」同一对框（history·the words / activity:days·the counts，均正常）；下面并排两个结果列：左「CLEAR HISTORY」文字划删并标 removed、计数标 kept；右「ERASE EVERYTHING」两样都划删并各标 gone。Erase 结果明确是删除态，且 Clear 与 Erase 各自从同一对起始框出发，不是 Clear 之后再 Erase 的累积序列。
+- **Voxt-48 reduced-motion**：组件加 `reduced` 状态，`$effect` 命中 `prefers-reduced-motion: reduce` 时直接置 `phase = final` 并返回；`motion-focus` 与 `<LoopProgress>` 整体包在 `{#if !reduced}` 内。Step 5 已是真实聚合步，不再有 reveal-only 步保留循环徽标。
+- **Voxt-47 手机**：Step 5 手机新增「before any speech → —／还没说话时 → —」与「30 days ending today, today included／到今天为止 30 天，含今天」，补回窗口终点和零值。
+- **相位证据（`.bot/out/voxt22-phase-audit.mjs`、`report.json`，`failures=0`）**：桌面 1440 与手机 390、英中各采样 0..final。
+  - Step 5 段数／运行总数：en 桌面 `2→4→5 段`、`5,300→9,700→13,100`；zh 手机同值（`已加：5,300→9,700→13,100`）；手机末相同时含 `before any speech`＋`—` 与 `ending today`。
+  - Step 6：phase 0 删除线数为 **0**；phase 1 仅 `the words` 划删；phase 2／3 `gone=2` 且删除线为 `the words ×2 + the counts`（英中、桌面／手机一致）。
+- **硬门（本地 dev 4321，临时 `astro.config` 局部 `cacheDir`＋`server.fs.allow`，跑完已还原）**：`astro build` **79 页**；`BOOK=voxt ONLY=22 npm run transcript` 6 steps、终相含 `added so far: 13,100` 与 `gone/removed/kept`，无 flag；`mobile` 360/390/430 `no layout breaks`；`ONLY=22 STEP=4/5/6 LANG=zh npm run mobile` 全部过；`deep-check 22` ok；`zh-check 22` all clear；`readability STEP=1..6` 各 0 mechanical problem；深挖抽屉矩阵仍 **36 状态 / failures=0 / worst 0**。
+- **deep 对齐**：双语 deep 的 Step 5「图上是什么」补分段条与运行总数，Step 6 补同一初态、removed／kept／gone 两列结果；中英同步。
+- **提交**：`[d] Make Voxt 22 Step 5 aggregate days and Step 6 show erase removal (Voxt-47/48)`，推 `origin/tutorials`。
+- **清理**：自起 dev 已停；探针与截图在 `.bot/out/voxt22-*`（gitignored）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM（相位、段数、运行总数、删除线／gone）与硬门结果。reduced-motion 为实现级核验（代码路径），未用浏览器强制媒体仿真。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
