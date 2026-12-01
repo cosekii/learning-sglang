@@ -95,15 +95,15 @@ function checkPhase(cfg, lang, phase, state, name) {
   const zh = lang === 'zh';
   if (cfg.step === 2) {
     check(has('Dynamo 670661f6 · SGLang 0.4.2') || has('Dynamo 670661f6'), `${name}: version evidence missing`);
-    check(has(zh ? 'SGLang /health → 200 = 入口有回应' : 'SGLang /health → 200 = answered') === (phase >= 1), `${name}: health check phase mismatch`);
+    check(has(zh ? 'SGLang /health → 200 = 服务器回答 OK' : 'SGLang /health → 200 = replied OK') === (phase >= 1), `${name}: health check phase mismatch`);
     check(has(zh ? 'Dynamo /v1/models → 模型已登记' : 'Dynamo /v1/models → model listed') === (phase >= 1), `${name}: Dynamo entrance phase mismatch`);
     check(has(zh ? 'stream:false = 一次完整回答' : 'stream:false = one whole answer') === (phase >= 2), `${name}: non-streaming answer mismatch`);
     check(has(zh ? '上限：8 个 token' : 'cap: 8 tokens') === (phase >= 2), `${name}: token cap mismatch`);
     check(state.visibleTexts.filter((text) => text === '?').length === Math.max(0, 2 - phase), `${name}: pending-card count mismatch`);
     if (phase === 2) {
       for (const text of zh
-        ? ['按你的服务选一行', '只查入口 · 还没运行模型', '一个回答 = 模型跑了一次', '质量、速度、其他机器：都没查']
-        : ["choose your server's row", 'entrance only · no model run yet', 'one answer = model ran once', 'quality, speed, other machines: unchecked']) {
+        ? ['选一个服务器地址', '地址先回应，模型还没跑', '一个回答 = 模型跑了一次', '质量、速度、其他机器：都没查']
+        : ['choose one server address', 'it replies before model runs', 'one answer = model ran once', 'quality, speed, other machines: unchecked']) {
         check(has(text), `${name}: missing final text ${text}`);
       }
     }

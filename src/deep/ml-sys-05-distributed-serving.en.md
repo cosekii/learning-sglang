@@ -45,7 +45,7 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:69-88`; `lib/ll
 
 - The version card is an example, not an installation instruction. It names Dynamo `670661f6` and the old guide's SGLang `0.4.2`; a new experiment records the versions actually installed.
 - Blue marks only the current card. A `?` marks a card the animation has not reached; revealed cards keep their contents.
-- The two entrance rows are alternatives. Direct SGLang uses `/health`, where HTTP 200 means the entrance answered. This fixed Dynamo has no `/health` route. It uses `/v1/models`, where a returned model name means the model is registered. Choose the row for your server. Neither row runs the model.
+- The two entrance rows are alternatives. Direct SGLang uses `/health`, where HTTP 200 means the server replied OK. The server address replies before the model runs. This fixed Dynamo has no `/health` route. It uses `/v1/models`, where a returned model name means the model is registered. Choose the row for your server. Neither row runs the model.
 - The answer card asks for one whole answer with `stream:false` and a cap of eight tokens. A returned answer means the model ran once. Quality, speed and other machines remain unchecked.
 
 ### Formula and symbols

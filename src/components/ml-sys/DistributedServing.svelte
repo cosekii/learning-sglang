@@ -166,10 +166,10 @@
         {/if}
         {#each [
           { phase: 1, title: '1 · IS THE SERVICE THERE?', titleZh: '1 · 服务在吗？', lines: [
-            ['SGLang /health → 200 = answered', 'SGLang /health → 200 = 入口有回应'],
+            ['SGLang /health → 200 = replied OK', 'SGLang /health → 200 = 服务器回答 OK'],
             ['Dynamo /v1/models → model listed', 'Dynamo /v1/models → 模型已登记'],
-            ["choose your server's row", '按你的服务选一行'],
-            ['entrance only · no model run yet', '只查入口 · 还没运行模型'],
+            ['choose one server address', '选一个服务器地址'],
+            ['it replies before model runs', '地址先回应，模型还没跑'],
           ] },
           { phase: 2, title: '2 · CAN IT ANSWER?', titleZh: '2 · 能回答吗？', lines: [
             ['stream:false = one whole answer', 'stream:false = 一次完整回答'],
