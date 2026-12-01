@@ -33,8 +33,8 @@
     caption: 'Keys and permissions are per app, so each stays with its app. The old data is never written; reinstalling 1.16.3 brings it back.',
     captionZh: '钥匙和权限都按 app 分开，各自留在自己的 app 里。旧数据从没被写过；重装 1.16.3 就能原样回来。',
   }, {
-    caption: 'The book covered one sentence and everything kept around it. Now both the library and an older Voxt’s data can travel.',
-    captionZh: '这本书讲了一句话，和围着它保留的一切。现在资料库和上一版 Voxt 的数据都能搬了。',
+    caption: 'The library and an older Voxt’s data can travel too. What did all those sentences add up to?',
+    captionZh: '资料库和上一版 Voxt 的数据都能搬了。这些话一共攒下了什么？',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: Voxt 2 is a different app from Voxt 1.x, so Applications holds two bundles with different ids. Each app has its own home. Voxt 1.x keeps its data in its own macOS container as voxt.sqlite; Voxt 2 has its own data folder, empty until an import. Replacing the app in Applications swaps only the app: the old container is not touched. The closing question asks how Voxt 2 reads a folder macOS keeps closed.',
@@ -52,8 +52,8 @@
     en: 'The picture builds in order: API keys stay in Voxt 1.x’s Keychain, so each service that needs one asks to complete, and language-model addresses come over with fixes to check. Permissions are per app: the microphone and Accessibility are granted again. The old data was read only, so reinstalling 1.16.3 brings Voxt 1.x back as it was. On another Mac, Voxt 1.x’s Dictionary export is a JSON file Voxt 2 imports; Voxt 2.0.0 read it as plain text and added lines like a brace, so do not import it there.',
     zh: '画面按顺序形成：API key 留在 Voxt 1.x 的钥匙串，所以每个需要 key 的服务都提示补全，语言模型地址搬过来时带着要核对的修正。权限按 app 分开：麦克风和辅助功能要重新允许。旧数据只被读过，所以重装 1.16.3 就能让 Voxt 1.x 原样回来。在另一台 Mac 上，Voxt 1.x 的词典导出是一个 JSON 文件，Voxt 2 能导入；Voxt 2.0.0 把它当纯文本读，会加进大括号这样的行，所以别在那个版本里导入。',
   }, {
-    en: 'The picture builds in order: a book map lists the four parts. Chapters one to six are one dictation, from hotkey to placed text. Seven to eleven are the desktop around it: delivery, dictionary, history, files and models. Twelve to sixteen are meetings and evidence. Seventeen to twenty-one are beyond dictation: rewrite, snippets, cards, the library move and this older-Voxt move. The closing lines recall that chapter one followed one sentence from a hotkey to finished text, and that the library and an older Voxt’s data can now travel too.',
-    zh: '画面按顺序形成：一张全书地图列出四个部分。一到六章是一次听写，从快捷键到落进 app 的文字。七到十一章是它周围的桌面：交付、词典、历史、文件和模型。十二到十六章是会议与证据。十七到二十一章是口述之外：改写、片段、卡片、搬资料库，还有这次搬上一版 Voxt 的数据。收尾两行回顾：第一章跟着一句话从快捷键走到文字；现在资料库和上一版 Voxt 的数据都能搬了。',
+    en: 'The picture builds in order: a book map lists the four parts. Chapters one to six are one dictation, from hotkey to placed text. Seven to eleven are the desktop around it: delivery, dictionary, history, files and models. Twelve to sixteen are meetings and evidence. Seventeen to twenty-two are beyond dictation: rewrite, snippets, cards, the moves, and this chapter’s counts. The closing lines recall that chapter one followed one sentence from a hotkey to finished text, and ask what all those sentences added up to.',
+    zh: '画面按顺序形成：一张全书地图列出四个部分。一到六章是一次听写，从快捷键到落进 app 的文字。七到十一章是它周围的桌面：交付、词典、历史、文件和模型。十二到十六章是会议与证据。十七到二十二章是口述之外：改写、片段、卡片、几次搬家，还有这一章的数。收尾两行回顾第 1 章跟着一句话从快捷键走到文字，并问这些话一共攒下了什么。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -487,11 +487,11 @@
           {/if}
           {#if phase >= 2}
             <text x="40" y="202" class="detail">{t('12–16 · meetings and evidence: two tracks, then check the evidence', '12–16 · 会议与证据：两条音轨，再核对证据')}</text>
-            <text x="40" y="240" class="detail">{t('17–21 · beyond dictation: rewrite, snippets, cards, moving the library', '17–21 · 口述之外：改写、片段、卡片、搬资料库')}</text>
+            <text x="40" y="240" class="detail">{t('17–22 · beyond dictation: rewrite, snippets, cards, the moves, the counts', '17–22 · 口述之外：改写、片段、卡片、几次搬家、计数')}</text>
           {/if}
           {#if phase >= 3}
             <text x={W / 2} y="410" text-anchor="middle" class="cut">{t('Ch. 1 followed one sentence from a hotkey to finished text.', '第 1 章跟着一句话，从快捷键走到文字。')}</text>
-            <text x={W / 2} y="438" text-anchor="middle" class="cut">{t('The library and an older Voxt’s data can travel too.', '资料库和上一版 Voxt 的数据也能搬了。')}</text>
+            <text x={W / 2} y="438" text-anchor="middle" class="cut">{t('What did all those sentences add up to? (Ch. 22)', '这些话一共攒下了什么？（第 22 章）')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: the four parts in src/voxt/chapters.ts.', '出处：四个部分见 src/voxt/chapters.ts。')}</text>
         {:else}
@@ -507,13 +507,13 @@
           {#if phase >= 2}
             <text x="30" y="246" class="detail">{t('12–16 · meetings and evidence', '12–16 · 会议与证据')}</text>
             <text x="30" y="268" class="detail">{t('two tracks, then evidence', '两条音轨，再核对证据')}</text>
-            <text x="30" y="300" class="detail">{t('17–21 · beyond dictation', '17–21 · 口述之外')}</text>
-            <text x="30" y="322" class="detail">{t('rewrite · snippets · cards · moves', '改写 · 片段 · 卡片 · 搬家')}</text>
+            <text x="30" y="300" class="detail">{t('17–22 · beyond dictation', '17–22 · 口述之外')}</text>
+            <text x="30" y="322" class="detail">{t('rewrite · snippets · cards · moves · counts', '改写 · 片段 · 卡片 · 搬家 · 计数')}</text>
           {/if}
           {#if phase >= 3}
             <text x={W / 2} y="410" text-anchor="middle" class="cut">{t('Ch. 1: one sentence, hotkey → text.', '第 1 章：一句话，快捷键 → 文字。')}</text>
-            <text x={W / 2} y="450" text-anchor="middle" class="cut">{t('The library and an older', '资料库和上一版')}</text>
-            <text x={W / 2} y="472" text-anchor="middle" class="cut">{t('Voxt’s data can travel too.', 'Voxt 的数据也能搬了。')}</text>
+            <text x={W / 2} y="450" text-anchor="middle" class="cut">{t('What did all those sentences', '这些话一共攒下了')}</text>
+            <text x={W / 2} y="472" text-anchor="middle" class="cut">{t('add up to? (Ch. 22)', '什么？（第 22 章）')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: src/voxt/chapters.ts.', '出处：src/voxt/chapters.ts。')}</text>
         {/if}
@@ -539,7 +539,7 @@
   .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
   .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
   .blue { fill: var(--accent); }
-  .footnote { font-size: 10.5px; }
+  .footnote { font-size: 11px; }
   .motion-focus { pointer-events: none; }
   @media (max-width: 600px) {
     .title { font-size: 13px; }

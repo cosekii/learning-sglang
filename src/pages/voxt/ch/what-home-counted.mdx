@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: what-home-counted
+---
+import WhatHomeCounted from '../../../components/voxt/WhatHomeCounted.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-what-home-counted');
+
+<WhatHomeCounted client:load {...voxtNeighbors('what-home-counted')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 reads the calendar. Home's Looking back shows 22 weeks, one square a day, shaded in four steps by that day's finished results (`Voxt/home_activity_view_state.go:13`, `Voxt/internal/activity/activity.go:106-120`; the shades are 1–2, 3–5, 6–10, more). The numbers beside it are today's characters, the last 30 days' characters and the speech rate, plus a latency taken separately from the usage log (`Voxt/home_activity_view_state.go:127-139`). The 3,200 / 13,100 / 144 and the calendar's active days are this chapter's constructed log (`src/voxt/numbers.ts`, summed in `src/components/voxt/WhatHomeCounted.svelte`).
+
+Step 2 counts one result. `recordActivity` returns before counting a Try, a state other than `session.Done`, an empty result, or `KeepHistory` off (`Voxt/home_activity_controller.go:119`). Otherwise it adds `count`, the result's characters, the raw text's characters and the audio duration at the result's start (`Voxt/home_activity_controller.go:116-134`; `Voxt/internal/activity/activity.go:42-55`). The 17 characters and 5,000 ms are constructed.
+
+Step 3 names the document. The counts are stored under `"activity:days"` through `store.Documents`, not in the history table, and one `Day` holds `count`, `chars`, `spoken` and `audio_ms` (`Voxt/internal/activity/activity.go:1-25`). The JSON on the stage is constructed to match that shape.
+
+Step 4 shows the first read. `readActivity` uses the stored document when it exists; otherwise it counts every history entry whose status is `StatusDone` and whose result text is not empty, on its own local date (`Voxt/home_activity_controller.go:84-111`). It records the last two days' entry IDs in `seen` (`:107`), and `loadActivity` adds a `pending` result only when its ID is not in `seen` (`:70`), so a result that lands during the read is not counted twice.
+
+Step 5 derives the three numbers. `Stats` sums `TodayChars` from today's entry, `MonthChars` over the 30-day window ending today, and `Chars` over all days; `PerMinute` is spoken characters × 60,000 ÷ speech milliseconds, and 0 before any speech was timed (`Voxt/internal/activity/activity.go:67-95`). The card shows those plus a latency passed in from `usage` (`Voxt/home_activity_view_state.go:127-139`).
+
+Step 6 separates the two actions. Clear the history calls `History().DeleteAll(ctx, "")`, which removes the history rows and their recordings, not the documents (`Voxt/settings_privacy_controller.go:65-84`). Erase everything removes the data folder itself, which holds the store's documents, so the counts go (`Voxt/internal/datadir/datadir.go:417-433`). With `KeepHistory` off, `recordActivity` counts nothing (`Voxt/home_activity_controller.go:119`).
+
+Constructed parts: the calendar's active days, the 17-character result and the JSON entries are this chapter's constructions. The 22 weeks, the four shades, the `activity:days` key, the day fields and the two clear actions are real. No app was run for this chapter.
+
+Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`. The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步读日历。首页「回顾」显示 22 周，一天一格，按那天完成的结果数分四档深浅（`Voxt/home_activity_view_state.go:13`、`Voxt/internal/activity/activity.go:106-120`；四档是 1–2、3–5、6–10、更多）。旁边的数是今天的字数、最近 30 天的字数和说话速度，另加一个从用量日志单独取来的延迟（`Voxt/home_activity_view_state.go:127-139`）。图上的 3,200／13,100／144 和日历里的活跃天是本章构造的日志（`src/voxt/numbers.ts`，在 `src/components/voxt/WhatHomeCounted.svelte` 里相加）。
+
+第 2 步数一条结果。`recordActivity` 在这些情况下不计数：是 Try、状态不是 `session.Done`、结果为空、或 `KeepHistory` 关着（`Voxt/home_activity_controller.go:119`）。否则它把 `count`、结果的字数、原文的字数和音频时长加在结果的开始时刻（`Voxt/home_activity_controller.go:116-134`；`Voxt/internal/activity/activity.go:42-55`）。17 字和 5,000 毫秒是构造的。
+
+第 3 步命名文档。计数用 `"activity:days"` 通过 `store.Documents` 存，不在历史表里；一条 `Day` 有 `count`、`chars`、`spoken`、`audio_ms`（`Voxt/internal/activity/activity.go:1-25`）。图上的 JSON 按这个形状构造。
+
+第 4 步演第一次读。`readActivity` 有存好的文档就用它；没有就把状态为 `StatusDone`、结果文字非空的每条历史按自己的本地日期数一遍（`Voxt/home_activity_controller.go:84-111`）。它把最近两天的条目 ID 记进 `seen`（`:107`），`loadActivity` 只在 ID 不在 `seen` 时加入 `pending` 结果（`:70`），所以读数期间刚来的结果不会被数两遍。
+
+第 5 步推出三个数。`Stats` 从今天的条目取 `TodayChars`，把到今天为止的 30 天窗口相加得 `MonthChars`，所有天相加得 `Chars`；`PerMinute` 是说出的字 × 60,000 ÷ 说话毫秒，没记过说话时长时为 0（`Voxt/internal/activity/activity.go:67-95`）。卡片显示这些，再加上从 `usage` 传进来的延迟（`Voxt/home_activity_view_state.go:127-139`）。
+
+第 6 步分开两个动作。「清空历史」调用 `History().DeleteAll(ctx, "")`，删历史记录和录音，不删文档（`Voxt/settings_privacy_controller.go:65-84`）。「清除全部内容」删掉数据文件夹本身，文档在它里面，所以计数也走（`Voxt/internal/datadir/datadir.go:417-433`）。`KeepHistory` 关着时，`recordActivity` 什么都不计数（`Voxt/home_activity_controller.go:119`）。
+
+构造的部分：日历的活跃天、17 字的结果和 JSON 条目是本章的构造。22 周、四档深浅、`activity:days` 键、每天的字段和两个清除动作是真的。本章没有运行 app。
+
+本章源码版本：`sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`。精确文件和行号见深入讲解。
+
+</details>

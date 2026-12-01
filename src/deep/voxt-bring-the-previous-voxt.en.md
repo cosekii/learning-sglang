@@ -101,12 +101,12 @@ Everything a person keeps around one sentence can now move in. Step 6 steps back
 
 ## Step 6 · The whole book
 
-> **In one line:** The book followed one sentence and everything kept around it, and now both the library and an older Voxt's data can travel.
+> **In one line:** The book followed one sentence and everything kept around it; the library and an older Voxt's data can both travel, and the last question is what the sentences added up to.
 
 ### On the stage
 
-- **The four parts**: 1–6 one dictation · 7–11 the desktop around it: delivery, dictionary, history, files, models · 12–16 meetings and evidence · 17–21 beyond dictation: rewrite, snippets, cards, moving the library.
-- Closing: Ch. 1 followed one sentence from a hotkey to finished text; the library and an older Voxt's data can travel too.
+- **The four parts**: 1–6 one dictation · 7–11 the desktop around it: delivery, dictionary, history, files, models · 12–16 meetings and evidence · 17–22 beyond dictation: rewrite, snippets, cards, the moves, this chapter's counts.
+- Closing: Ch. 1 followed one sentence from a hotkey to finished text; the next question is what all those sentences added up to (Ch. 22).
 
 ### In code
 
@@ -114,4 +114,4 @@ The four parts are the roster's `voxtParts` and `voxtChapters` (`src/voxt/chapte
 
 ### Next
 
-This is the last chapter. The route from Ch. 1's one sentence through the desktop, the meetings and the beyond-dictation features is complete, and everything kept along the way — the library, and an older Voxt's data — can move.
+Ch. 22 answers the closing question: it counts the finished results Looking back keeps, one square a day, and what clears them.

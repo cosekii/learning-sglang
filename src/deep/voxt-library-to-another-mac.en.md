@@ -107,7 +107,7 @@ The swap is done and Mac B opens with A's library. Step 6 lands there: what come
 - **Mac B opens with A's library**: settings · history · meetings · dictionary · snippets · cards and sessions too (Ch. 19); recordings stay on A (Ch. 9).
 - **B's own to-dos**: paste the API keys into B's Keychain (Ch. 5) · download B's models (Ch. 11).
 - **Nothing lost**: A's library is untouched · B's old one kept as `voxtnew.db.before-import`.
-- **The whole book**: 1–6 one dictation · 7–11 the desktop around it · 12–16 meetings and evidence · 17–21 beyond dictation — rewrite, snippets, cards, these moves.
+- **The whole book**: 1–6 one dictation · 7–11 the desktop around it · 12–16 meetings and evidence · 17–22 beyond dictation — rewrite, snippets, cards, these moves.
 - Closing: Ch. 1 followed one sentence from a hotkey to finished text; one more move brings an older Voxt's data over (Ch. 21).
 
 ### In code
