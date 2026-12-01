@@ -87,7 +87,7 @@ YAML 给 `talker_ar` 和 `code2wav` 两个进程组都设置 `num_replicas: 2`�
 - 左右两边是同一条 `talker_ar → code2wav` 路线，也画出真实的 GPU 位置。默认配置里，`talker_ar` 用 GPU 1，`code2wav` 用 GPU 0；同卡配置里，两者都用 GPU 0。scheduler 安排本 stage 的计算工作，每个蓝框仍各有一个 stage 和一个 scheduler。
 - 五相把变化分开。先显示左图的交接和两个进程数。右图接着尝试共用进程，却保留 GPU 1 和 GPU 0，配置被拒绝。下一相由同卡配置把 `talker_ar` 挪到 GPU 0，共用进程通过校验。最后一相才显示进程内路径和一个进程数。这些是对照配置的状态，不表示正在运行的进程现场合并。
 - 橙框是进程边界。左图有两个橙框，分别写 `process: talker_ar · GPU 1` 和 `process: code2wav · GPU 0`；两个 stage 之间是跨进程交接。
-- 被拒例是为了讲规则构造的反例，不是随源码附带的配置。`resolve_group_gpu_id` 会拒绝成员 stage 落在多张 GPU 上的非 TP 进程组。随后右图展示真实的同卡配置：一个橙框写 `process: talker_ar · GPU 0`，`talker_ar` 卡片上写 `GPU 1 → GPU 0`。
+- 被拒例是为了讲规则构造的反例，不是随源码附带的配置。`resolve_group_gpu_id` 会拒绝一组 `tp_size = 1` 的 stage 落在多张 GPU 上的配置。随后右图展示真实的同卡配置：一个橙框写 `process: talker_ar · GPU 0`，`talker_ar` 卡片上写 `GPU 1 → GPU 0`。
 - 两边底部都是 `2 stages · 2 schedulers`，进程数从 2 变成 1，GPU 编号集合从 `{0, 1}` 变成 `{0}`。进程分组本身不会选定 GPU 0；同卡模型配置明确设置 `talker_gpu=0`。
 
 ### 公式
@@ -100,7 +100,7 @@ $$P=|\{\text{不同的 process 名}\}|$$
 |---|---|---|
 | $S$ | 本图画出的 stage 数 | 本步的 `talker_ar`、`code2wav` |
 | $C$ | scheduler 数；每个 stage 各构造一个 | <code>stage_<wbr>workers.py</code> 的逐 stage 构造 |
-| $P$ | 非 TP stage 的 OS 进程数 | 不同 <code>StageConfig.<wbr>process</code> 名的数量 |
+| $P$ | 这些 `tp_size = 1` 的 stage 的 OS 进程数 | 不同 <code>StageConfig.<wbr>process</code> 名的数量 |
 | $G$ | 两个 stage 使用的 GPU 编号 | 默认 `talker_gpu=1`、`thinker_gpu=0`；同卡 `talker_gpu=0` |
 
 ### 代入图上的数
@@ -121,21 +121,21 @@ $$G_{\text{separate}}=\{0,1\}\to G_{\text{shared}}=\{0\}$$
 
 第 1 步复制整个进程，会增加 stage 份数；本步给两个已有 stage 填相同的进程名，只改变它们的进程归属。stage 名单、每个 stage 的一份 scheduler 和二者的路线都保留。
 
-同进程的非 TP stage 共用 Python heap、asyncio event loop 和 local dispatch path。图里写「可用」，是因为源码还会在满足条件时选择 `local_object`；这里不声称每次 payload 交接都走同一种传输，也不声称分组一定提速。
+`tp_size = 1` 的 stage 共用进程时，也共用 Python heap、asyncio event loop 和 local dispatch path。图里写「可用」，是因为源码还会在满足条件时选择 `local_object`；这里不声称每次 payload 交接都走同一种传输，也不声称分组一定提速。
 
 ### 边界与出处
 
-本步讲非 TP 进程分组和一张 GPU 的校验规则，不讲张量并行。默认模型配置设置 `talker_gpu=1`，同卡子类设置 `talker_gpu=0`；两种配置里的 `code2wav` 都使用 `thinker_gpu=0`。进程分组本身不会选定 GPU 0。中间被拒相位是保留默认 GPU 分配、却共用进程名的构造配置。拓扑会在启动 worker 前拒绝它，因为非 TP 进程组不能跨多张 GPU。
+本步讲 `tp_size = 1` 的 stage 怎样分组，以及同组不能跨多张 GPU 的校验规则；一个 stage 怎样用多个进程，留到第 3 步。默认模型配置设置 `talker_gpu=1`，同卡子类设置 `talker_gpu=0`；两种配置里的 `code2wav` 都使用 `thinker_gpu=0`。进程分组本身不会选定 GPU 0。中间被拒相位是保留默认 GPU 分配、却共用进程名的构造配置。拓扑会在启动 worker 前拒绝这种跨卡进程组。
 
 **选择边界 · 未画出：** Learning SGLang 第 18 章第 5 步展示同进程交接、不复制和接收方只读的约束，并给出 Qwen3-Omni 纯文字全 stage 共用进程流水线平均延迟下降 33% 的结果。这个结果没有测量 `talker_ar` 和 `code2wav`，也没有单独改变进程分组。本书第 8 章第 6–8 步讲单变量 A/B 方法。本步没有这两个语音 stage 的进程内存或排队实测，所以不选哪种摆法更好。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef0583f8ea789cf50f316be</code>：
 
-- [同名非 TP stage 共用 OS 进程和本地路径：<code>docs/basic_usage/<wbr>process_topology.md:30-42</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/docs/basic_usage/process_topology.md#L30-L42)。
+- [同名的 `tp_size = 1` stage 共用 OS 进程和本地路径：<code>docs/basic_usage/<wbr>process_topology.md:30-42</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/docs/basic_usage/process_topology.md#L30-L42)。
 - [两个默认进程名，以及 colocated 配置把 `code2wav` 改到 `talker_ar`：<code>sglang_omni/models/qwen3_omni/<wbr>config.py:305-318</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/models/qwen3_omni/config.py#L305-L318)。
 - [默认 `talker_gpu=1`：<code>sglang_omni/models/qwen3_omni/<wbr>config.py:425-451</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/models/qwen3_omni/config.py#L425-L451)。
 - [同卡 `talker_gpu=0`：<code>sglang_omni/models/qwen3_omni/<wbr>config.py:499-520</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/models/qwen3_omni/config.py#L499-L520)。
-- [按进程名分组，以及拒绝跨 GPU 的非 TP 进程组：<code>sglang_omni/config/<wbr>topology.py:365-382,426-458</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/config/topology.py#L426-L458)。
+- [按进程名分组，以及拒绝 `tp_size = 1` 的 stage 跨 GPU 同组：<code>sglang_omni/config/<wbr>topology.py:365-382,426-458</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/config/topology.py#L426-L458)。
 - [每组生成一个包含全部成员 stage 的 worker spec：<code>sglang_omni/pipeline/<wbr>mp_runner.py:253-270</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/pipeline/mp_runner.py#L253-L270)。
 - [每个 stage 分别构造 scheduler：<code>sglang_omni/pipeline/<wbr>stage_workers.py:1043-1051</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/pipeline/stage_workers.py#L1043-L1051)。
 - [`local_object` 的同进程交接条件：<code>sglang_omni/pipeline/stage/<wbr>runtime.py:2000-2034</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/pipeline/stage/runtime.py#L2000-L2034)。

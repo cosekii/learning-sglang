@@ -87,7 +87,7 @@ The next step puts two speech stages in one process to distinguish grouping from
 - Both panels show the same `talker_ar → code2wav` route and the real GPU placements. In the default configuration, `talker_ar` uses GPU 1 and `code2wav` uses GPU 0. In the colocated configuration, both use GPU 0. A scheduler arranges its stage's computation work, and each blue box keeps one stage and one scheduler.
 - Five phases separate the changes. The left hand-off and two-process count appear first. The right panel then tries one shared process while keeping GPU 1 and GPU 0, and the configuration is rejected. Next, the colocated configuration moves `talker_ar` to GPU 0, making the shared process valid. Only the last phase reveals the in-process path and one-process count. These are configuration states, not a live process merge.
 - Orange outlines mark process boundaries. The left panel has two, labeled `process: talker_ar · GPU 1` and `process: code2wav · GPU 0`. The hand-off crosses processes.
-- The rejected example is a constructed counterexample, not a shipped configuration. `resolve_group_gpu_id` rejects one non-TP process group whose member stages resolve to more than one GPU. The right panel then shows the actual colocated configuration: one orange outline labeled `process: talker_ar · GPU 0`, with `GPU 1 → GPU 0` on the `talker_ar` card.
+- The rejected example is a constructed counterexample, not a shipped configuration. `resolve_group_gpu_id` rejects a process group when every member has `tp_size = 1` and the members resolve to more than one GPU. The right panel then shows the actual colocated configuration: one orange outline labeled `process: talker_ar · GPU 0`, with `GPU 1 → GPU 0` on the `talker_ar` card.
 - Both panels end with `2 stages · 2 schedulers`, while the process count changes from two to one and the GPU set changes from `{0, 1}` to `{0}`. Process grouping does not choose GPU 0 by itself; the colocated model configuration sets `talker_gpu=0`.
 
 ### Formula
@@ -100,7 +100,7 @@ $$P=|\{\text{distinct process names}\}|$$
 |---|---|---|
 | $S$ | Number of stages drawn | This step's `talker_ar` and `code2wav` |
 | $C$ | Number of schedulers, one constructed per stage | Per-stage construction in <code>stage_<wbr>workers.py</code> |
-| $P$ | Number of OS processes for these non-TP stages | Count of distinct <code>StageConfig.<wbr>process</code> names |
+| $P$ | Number of OS processes for these stages with `tp_size = 1` | Count of distinct <code>StageConfig.<wbr>process</code> names |
 | $G$ | GPU ids used by the two stages | Default `talker_gpu=1` and `thinker_gpu=0`; colocated `talker_gpu=0` |
 
 ### The numbers on the stage
@@ -121,21 +121,21 @@ Thus $S:2\to2$, $C:2\to2$, $P:2\to1$, and $G:\{0,1\}\to\{0\}$. These are counts 
 
 Step 1 copied a whole process, adding stage copies. This step assigns the same process name to two existing stages, changing only their process membership. The stage list, one scheduler per stage, and the route remain.
 
-Non-TP stages in one process share a Python heap, an asyncio event loop, and a local dispatch path. The picture says the path is available because the source selects `local_object` only when its conditions hold. This step does not claim that every payload uses one transport or that grouping improves speed.
+Stages with `tp_size = 1` that share a process also share a Python heap, an asyncio event loop, and a local dispatch path. The picture says the path is available because the source selects `local_object` only when its conditions hold. This step does not claim that every payload uses one transport or that grouping improves speed.
 
 ### Scope and sources
 
-This step covers non-TP process grouping and its one-GPU validation rule, not tensor parallelism. The default model configuration sets `talker_gpu=1`, while the colocated subclass sets `talker_gpu=0`; `code2wav` uses `thinker_gpu=0` in both. Grouping alone does not select GPU 0. The rejected middle phase is a constructed configuration that keeps the default GPU assignments under one process name. Topology rejects it before worker startup because a non-TP process group cannot span multiple GPUs.
+This step covers grouping for stages with `tp_size = 1` and the rule that their process group cannot span multiple GPUs. Step 3 covers multiple processes working on one stage. The default model configuration sets `talker_gpu=1`, while the colocated subclass sets `talker_gpu=0`; `code2wav` uses `thinker_gpu=0` in both. Grouping alone does not select GPU 0. The rejected middle phase is a constructed configuration that keeps the default GPU assignments under one process name. Topology rejects that cross-GPU process group before worker startup.
 
 **Selection boundary · not drawn:** Learning SGLang Ch. 18 Step 5 shows the local hand-off, its no-copy and read-only boundary, and a 33% mean-latency reduction for Qwen3-Omni's all-stage text-only pipeline. That result does not measure `talker_ar` and `code2wav` or isolate process grouping. Ch. 8 Steps 6–8 explain the one-change A/B method. This step has no process-memory or queueing measurement for this speech pair, so it does not pick a winning layout.
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef0583f8ea789cf50f316be</code>:
 
-- [Same-name non-TP stages share an OS process and local path: <code>docs/basic_usage/<wbr>process_topology.md:30-42</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/docs/basic_usage/process_topology.md#L30-L42).
+- [Same-name stages with `tp_size = 1` share an OS process and local path: <code>docs/basic_usage/<wbr>process_topology.md:30-42</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/docs/basic_usage/process_topology.md#L30-L42).
 - [The two default process names and colocated `code2wav` joining `talker_ar`: <code>sglang_omni/models/qwen3_omni/<wbr>config.py:305-318</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/models/qwen3_omni/config.py#L305-L318).
 - [Default `talker_gpu=1`: <code>sglang_omni/models/qwen3_omni/<wbr>config.py:425-451</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/models/qwen3_omni/config.py#L425-L451).
 - [Colocated `talker_gpu=0`: <code>sglang_omni/models/qwen3_omni/<wbr>config.py:499-520</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/models/qwen3_omni/config.py#L499-L520).
-- [Grouping by process name and rejection of a non-TP group spanning GPUs: <code>sglang_omni/config/<wbr>topology.py:365-382,426-458</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/config/topology.py#L426-L458).
+- [Grouping by process name and rejection when a group of stages with `tp_size = 1` spans GPUs: <code>sglang_omni/config/<wbr>topology.py:365-382,426-458</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/config/topology.py#L426-L458).
 - [One worker spec per group containing all member stages: <code>sglang_omni/pipeline/<wbr>mp_runner.py:253-270</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/pipeline/mp_runner.py#L253-L270).
 - [One scheduler constructed for each stage: <code>sglang_omni/pipeline/<wbr>stage_workers.py:1043-1051</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/pipeline/stage_workers.py#L1043-L1051).
 - [Conditions for same-process `local_object` hand-off: <code>sglang_omni/pipeline/stage/<wbr>runtime.py:2000-2034</code>](https://github.com/sgl-project/sglang-omni/blob/92d72512197f9a0a4ef0583f8ea789cf50f316be/sglang_omni/pipeline/stage/runtime.py#L2000-L2034).
