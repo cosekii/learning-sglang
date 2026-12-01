@@ -93,10 +93,10 @@ $$(W_q,S_w)=\mathcal{Q}_w(W_{16}),\qquad (A_q,S_a)=\mathcal{Q}_a(A_{16})$$
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $W_{16}$ | 支持的 BF16 checkpoint 权重 | 输入 checkpoint |
-| $\mathcal{Q}_w$ | 带 scale 的离线权重量化 | `convert_hf_to_fp8.py` |
+| $\mathcal{Q}_w$ | 带 scale 的离线权重量化 | <code>convert_<wbr>hf_<wbr>to_<wbr>fp8.py</code> |
 | $W_q,S_w$ | FP8 权重及对应 scale | 转换后的 checkpoint |
 | $A_{16}$ | 当前高精度激活值 | rollout 计算产生 |
-| $\mathcal{Q}_a$ | 动态激活量化 | rollout 支持的 FP8 矩阵乘法路径 |
+| $\mathcal{Q}_a$ | 动态激活量化 | 支持的 FP8 矩阵乘法 |
 | $A_q,S_a$ | 当前 FP8 激活值及 scale | 需要时生成 |
 
 ### 代入图上的数
@@ -105,11 +105,17 @@ $$(W_q,S_w)=\mathcal{Q}_w(W_{16}),\qquad (A_q,S_a)=\mathcal{Q}_a(A_{16})$$
 
 自带转换脚本跳过指定的 embedding 和 `lm_head` 张量。激活值支持属于矩阵乘法实现，不属于离线 checkpoint 转换器。
 
+### 量化范围 · 图外说明
+
+对本步支持的矩阵乘法，W/A 标签是 W8A8-FP8：权重和激活值都是 8 位 FP8。W8A8-FP8 不决定 KV cache 的精度；引用来源没有证明这条路径量化了 KV cache。第 2 步的 128 × 128 权重块共用一个 scale，激活值的 scale 则在需要时动态计算。
+
+Post-training quantization（PTQ，训练后量化）只转换训练好的 checkpoint，不再训练。初始离线转换属于这种操作，但第 4–5 步把量化放进 RL 训练和反复权重更新。本章讲的是这条 RL 循环，不是通用 PTQ 部署指南。第 10 章使用 quantization-aware training（QAT，量化感知训练）：训练前向先经历模拟舍入，再导出真正的 INT4。
+
 ### 接下来
 
 训练也需要 FP8 矩阵乘法，但它要在前向和反向中使用，同时保留高精度训练状态。下一步打开训练路径。
 
-来源：`THUDM/slime@15fbd2ef82c765fe22f78e288db2bb79ebf582bd` 的 `examples/low_precision/README.md:23-27` 和 `tools/convert_hf_to_fp8.py:179-188`；`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`。
+来源：<code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code> 的 `examples/low_precision/README.md:23-27` 和 `tools/convert_hf_to_fp8.py:179-188`；`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`；zero-to-sglang 第 3 部分第 2 章 §2.1–2.2。
 
 ## 第 4 步 · 在训练内部使用 FP8 矩阵乘法
 

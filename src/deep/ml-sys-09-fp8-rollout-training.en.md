@@ -93,10 +93,10 @@ $$(W_q,S_w)=\mathcal{Q}_w(W_{16}),\qquad (A_q,S_a)=\mathcal{Q}_a(A_{16})$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $W_{16}$ | BF16 checkpoint weights supported for conversion | Input checkpoint |
-| $\mathcal{Q}_w$ | Offline weight quantization with scales | `convert_hf_to_fp8.py` |
+| $\mathcal{Q}_w$ | Offline weight quantization with scales | <code>convert_<wbr>hf_<wbr>to_<wbr>fp8.py</code> |
 | $W_q,S_w$ | FP8 weights and their scales | Converted checkpoint |
 | $A_{16}$ | Current higher-precision activation | Produced during rollout computation |
-| $\mathcal{Q}_a$ | Dynamic activation quantization | Rollout's supported FP8 matrix-multiplication path |
+| $\mathcal{Q}_a$ | Dynamic activation quantization | Supported FP8 multiplication |
 | $A_q,S_a$ | Current FP8 activation and scale | Produced when needed |
 
 ### The numbers on the stage
@@ -105,11 +105,17 @@ This step adds no new measured number. For $P$ supported weight values, Step 1's
 
 The shipped conversion skips named embedding and `lm_head` tensors. Its activation support belongs to the matrix-multiplication implementation, not to the offline checkpoint converter.
 
+### Quantization scope · not drawn
+
+For the supported matrix multiplications on this slide, the W/A label is W8A8-FP8: 8-bit FP8 weights and 8-bit FP8 activations. W8A8-FP8 does not determine KV-cache precision, and the cited sources do not establish KV-cache quantization for this path. Step 2's 128 × 128 weight block shares one scale, while activation scales are computed dynamically when needed.
+
+Post-training quantization (PTQ) converts an already trained checkpoint without another training run. The initial offline conversion is one such operation, but Steps 4–5 put quantization inside RL training and repeated weight updates. That RL loop is this chapter's scope, not a general PTQ deployment guide. Chapter 10 uses quantization-aware training (QAT): its training forward passes include fake rounding before real INT4 export.
+
 ### Next
 
 Training also needs FP8 matrix multiplications, but it must run them in forward and backward while retaining higher-precision training state. The next step opens that path.
 
-Sources: `THUDM/slime@15fbd2ef82c765fe22f78e288db2bb79ebf582bd`, `examples/low_precision/README.md:23-27` and `tools/convert_hf_to_fp8.py:179-188`; `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`.
+Sources: <code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code>, `examples/low_precision/README.md:23-27` and `tools/convert_hf_to_fp8.py:179-188`; `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`; zero-to-sglang Part III Chapter 2 §2.1–2.2.
 
 ## Step 4 · Use FP8 matrix multiplies inside training
 
