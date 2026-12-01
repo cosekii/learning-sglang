@@ -48,7 +48,7 @@ Sources: Learning SGLang Ch. 19 Step 5; the PR #1235 measurement notes in `src/p
 
 ### On the stage
 
-- These client events belong to one constructed request R on one teaching clock. The dark cursor sweeps the clock; each event appears when the cursor reaches it, the orange TTFT bar freezes at 1.4 seconds, and the blue total bar keeps growing until 3.2 seconds. Steps 3 to 5 align further constructed events on this clock without joining real logs.
+- These client events belong to one constructed request R on one teaching clock. The dark cursor sweeps the clock; each event appears when the cursor reaches it, the orange TTFT bar freezes at 1.4 seconds, and the blue total bar keeps growing until 3.2 seconds. On phones, the same two intervals are the narrow vertical bars beside the event rail. Steps 3 to 5 align further constructed events on this clock without joining real logs.
 - `POST` is request submission, set to 0.0 seconds in this constructed example.
 - A `text delta` carries no audio data, so it cannot stop the TTFT timer.
 - `First audio delta` is the first streaming event with nonempty `audio.data`, set to 1.4 seconds here. The orange TTFT interval stops there.

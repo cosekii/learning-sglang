@@ -179,11 +179,11 @@
           {/each}
           <rect x={clockX(rCursor) - 1} y="100" width="2" height="250" fill="var(--fg)" style={grow} />
           <text x={clamp(clockX(rCursor), 92, 628)} y="368" text-anchor="middle" class="result" style={grow}>t = {rCursor.toFixed(1)} s</text>
-          <rect x="60" y="224" width={(clamp(rCursor, 0, STREAM_TEACHING_FIRST_AUDIO_S) / STREAM_CLOCK_END_S) * 600} height="14" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" style={grow} />
+          <rect data-timer="ttft" x="60" y="224" width={(clamp(rCursor, 0, STREAM_TEACHING_FIRST_AUDIO_S) / STREAM_CLOCK_END_S) * 600} height="14" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" style={grow} />
           {#if phase >= 2}
             <text x="360" y="262" text-anchor="middle" class="result" style={fade}>TTFT = {STREAM_TEACHING_FIRST_AUDIO_S.toFixed(1)} − {STREAM_TEACHING_SUBMIT_S.toFixed(1)} = {STREAM_TEACHING_TTFT_S.toFixed(1)} s</text>
           {/if}
-          <rect x="60" y="292" width={(clamp(rCursor, 0, STREAM_TEACHING_DONE_S) / STREAM_CLOCK_END_S) * 600} height="14" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
+          <rect data-timer="total" x="60" y="292" width={(clamp(rCursor, 0, STREAM_TEACHING_DONE_S) / STREAM_CLOCK_END_S) * 600} height="14" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
           {#if phase >= 3}
             <g style={fade}>
               <text x="360" y="326" text-anchor="middle" class="result">total = {STREAM_TEACHING_DONE_S.toFixed(1)} − {STREAM_TEACHING_SUBMIT_S.toFixed(1)} = {STREAM_TEACHING_TOTAL_S.toFixed(1)} s</text>
@@ -191,6 +191,10 @@
             </g>
           {/if}
         {:else}
+          <rect x="18" y="100" width="8" height={STREAM_TEACHING_DONE_S * 100} rx="3" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="30" y="100" width="8" height={STREAM_TEACHING_DONE_S * 100} rx="3" fill="var(--bg)" stroke="var(--line)" />
+          <rect data-timer="ttft" x="18" y="100" width="8" height={clamp(rCursor, 0, STREAM_TEACHING_FIRST_AUDIO_S) * 100} rx="3" fill="var(--gen-soft)" stroke="var(--gen)" style={grow} />
+          <rect data-timer="total" x="30" y="100" width="8" height={clamp(rCursor, 0, STREAM_TEACHING_DONE_S) * 100} rx="3" fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
           <line x1="52" y1="100" x2="52" y2="430" stroke="var(--line)" stroke-width="3" />
           <text x="280" y="104" text-anchor="end" class="result">t = {rCursor.toFixed(1)} s</text>
           {#each [
