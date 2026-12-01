@@ -16,12 +16,12 @@ const chapters = {
     step: 7,
     total: 8,
     required: {
-      en: ['long-tail throughput comparison', 'not on the stage', 'measures a different phase'],
-      zh: ['长尾吞吐对照', '不在舞台上', '另一个阶段'],
+      en: ['The summary table lacks a common rollout token count', 'not an end-to-end RL speedup'],
+      zh: ['汇总表也没有统一的 rollout token 数', '不是端到端 RL 加速比'],
     },
     forbidden: {
-      en: ['47 tokens/s', '57 tokens/s', '65 tokens/s', '47, 57', '57 and 65', '65/57', '14.0%'],
-      zh: ['47 token/s', '57 token/s', '65 token/s', '不用投机 47', '冻结 57', '65/57', '14.0%'],
+      en: ['long-tail', '47 tokens/s', '57 tokens/s', '65 tokens/s', '47, 57', '57 and 65', '65/57', '14.0%'],
+      zh: ['长尾', '47 token/s', '57 token/s', '65 token/s', '不用投机 47', '冻结 57', '65/57', '14.0%'],
     },
   },
   '09-fp8-rollout-training': {

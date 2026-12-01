@@ -240,10 +240,6 @@ $$g_{online:frozen}=1667/1464-1=13.9\%,\qquad g_{online:no}=1667/1219-1=36.8\%$$
 
 The article describes improved draft acceptance and falling MTP loss in plots. This step extracts no exact values from those images and does not convert tokens committed per target pass into time. The summary table lacks a common rollout token count and whole-round timeline. Its 36.8% figure is not an end-to-end RL speedup and does not prove unchanged rewards for every workload.
 
-### Not expanded in this deep dive
-
-The separate long-tail throughput comparison is not expanded here. Its inputs are not on the stage and it measures a different phase, so this section does not mix it into $g_{a:b}$.
-
 ### Next
 
 The next step measures the added training seconds and explains why throughput gain alone cannot establish a whole-round win.
