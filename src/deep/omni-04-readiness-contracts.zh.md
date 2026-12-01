@@ -6,7 +6,7 @@
 
 - 本例使用 speech 路线，抽出 `image_encoder → thinker` 和 `preprocessing → thinker` 两条交接。请求 A 只有图，所以需要这两个来源；image 的完整结果先到，preprocessing 随后到达。
 - **one-shot handoff**：每个来源各自把完整结果一次交给 `thinker`，不是把结果分成一串 chunk。两个来源可以先后到达，「一次」不表示同时到达。
-- 等待地图把本步标为第 1 类规则。第 2–3 步共用第 2 类 **buffered stream**，拆成 `store 1 of 2` 和 `build 2 of 2`；第 4 步是第 3 类 **decode feedback**。第 5–6 步另讲流的结束和状态传递。
+- 等待地图把本步标为第 1 类规则。第 2–3 步共用第 2 类 **buffered stream**，拆成 `store 1 of 2` 和 `build 2 of 2`；第 4 步是第 3 类 **decode feedback**。第 5 步跟踪被排除的行怎样离开并回到 batch。第 6–7 步另讲流的结束和状态传递。
 - 同一个请求面板随完整结果到达而变化：0/2 和 1/2 时，相同的输入格和交接格都在等待；2/2 时第二份输入到达，交接格随后变成 `thinker → scheduler`。先到的 image 结果留在 `thinker` 的收件格。
 - 蓝框和「到 thinker」表示这个来源的整份结果已经到达，灰虚线和「未到」表示还没到达。`thinker → scheduler` 只表示请求交给 scheduler，不表示 GPU 或 prefill 已开始。
 - 0、1、2 是本例构造的到达顺序，不是延迟或吞吐量。分母 2 是读者已知的本例来源数，不是实现里始终存在的数字进度条。
@@ -256,7 +256,7 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 ### 边界与出处
 
-本步只讲 Qwen3-Omni 默认 speech 路径里单个请求的逐步输入就绪，不讲 code predictor 内部 15 次选择、codec 如何转声音、batch 排除行的完整实现、完成、传输和内存释放。feedback 是 summed embeddings，不把它简化成 code id 或文本。第 1 本第 17 章第 5 步已经解释 code predictor 为何放在 talker 内，本步只复用这一结论。
+本步只讲 Qwen3-Omni 默认 speech 路径里单个请求的逐步输入就绪，不讲 code predictor 内部 15 次选择、codec 如何转声音、完成、传输和内存释放。下一步讲 batch 排除行的完整实现。feedback 是 summed embeddings，不把它简化成 code id 或文本。第 1 本第 17 章第 5 步已经解释 code predictor 为何放在 talker 内，本步只复用这一结论。
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
 
@@ -272,9 +272,77 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 ### 接下来
 
-下一步沿着同一种流看过最后一个数据 chunk。读者需要分清正常结束、失败和清理三种结果。
+下一步重演 A 先前的等待。它带着 KV 状态在本轮 decode 外等待，再于下一次就绪检查前回来。
 
-## 第 5 步 · done、error 和 close 用不同方式结束流
+## 第 5 步 · 被排除的行保留状态再回来
+
+> **一句话：** 重演 A 等待的一刻，它带着 KV 状态在 `excluded_batch` 等 B 完成本轮 decode，B 出结果后 A 回到 batch，feedback 到达后才就绪。
+
+### 图上是什么
+
+- 本步重演第 4 步 feedback 到达前的一刻。构造的 running batch 开场依次是 B、A。B 已有 feedback 和文字，但第一面板只把它标为就绪；A 被复制出去后，B 才开始 decode。
+- `update_running_batch()` 为 A 调用 `copy_rows()`。橙色的 A 卡移入 `excluded_batch`，也就是未就绪行的等待格。这不是失败或取消。
+- A 的 **KV 状态**是旧 token 保存的位置、数量和下一个输入。卡片在每一相都显示位置 7、3 个 token、下一输入 id 9。位置 7 是构造值；长度 3 和下一 id 9 与固定测试一致。
+- B 的结果处理完后，`merge_excluded_rows()` 把同一张 A 卡放回 running batch，并清空 `excluded_batch`。A 仍是橙色，因为回来不会产生 feedback。
+- 最后一相 feedback 到达，A 变蓝，下一次检查通过，可以 decode。合并后的 batch 顺序是 B、A。
+
+### 公式
+
+设 $R$ 是 running batch，$X$ 是 excluded batch，$K_A=(s_A,l_A,i_A)$ 是 A 的 KV 位置、序列长度和下一个输入 id：
+
+$$R_0=[B,A],\qquad R_1=[B],\qquad X_1=[A]$$
+
+$$R_2=[B,A],\qquad X_2=[],\qquad K_{A,2}=K_{A,0}=(7,3,9)$$
+
+回到 $R$ 和是否就绪是两件事。文字流未结束时，A 的就绪条件 $Q_A$ 是：
+
+$$Q_A\iff F_A\ \mathrm{exists}\land T_A\ \mathrm{exists}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | running batch 中的请求行 | 图上的 batch 面板 |
+| $X$ | 本轮 decode 外等待的未就绪行 | `excluded_batch` |
+| $K_A$ | A 保留的 KV 位置、长度和下一个输入 id | `copy_rows()` |
+| $F_A$ | A 的 feedback | 第 4 步的 `pending_feedback_queue` |
+| $T_A$ | A 的下一段 thinker 文字 | 第 4 步的 `pending_text_queue` |
+| $Q_A$ | A 是否可以 decode | 第 4 步的就绪条件 |
+
+### 代入图上的数
+
+| 相位 | Running batch $R$ | Excluded batch $X$ | A 的 feedback | 结果 |
+|---|---|---|---|---|
+| 1 | B、A | 空 | 未到 | 只有 B 能 decode |
+| 2 | B | A | 未到 | A 带着 $K_A$ 在本轮外等待 |
+| 3 | B、A | 空 | 未到 | A 原样回来，但仍未就绪 |
+| 4 | B、A | 空 | 已到 | A 可以参加下一次 decode |
+
+行数来自两个构造请求。排除前、排除中和合回后都有 $K_A=(7,3,9)$。位置 7 是构造值；长度 3 和下一输入 id 9 与固定测试一致。本步没有测量时间、显存大小或吞吐量。
+
+### 源码怎样让行离开再回来
+
+`update_running_batch()` 先选出就绪行，把未就绪行复制到 `excluded_batch`，再把本轮 decode batch 过滤到只剩就绪行。`copy_rows()` 复用原来的请求对象，并复制这些行的 `req_pool_indices`、`seq_lens`、`input_ids` 和多模态输入。它还会新建采样状态，本图不展开。
+
+`pending_batches()` 也会交出 `excluded_batch`，所以请求查找和取消仍能看到等待行。正常处理结果后，`process_batch_result()` 调用 `merge_excluded_rows()`，把排除行合回 running batch 并清空 `excluded_batch`。batch 失败处理也会合回这些行，这条失败分支没有画出。
+
+合并只恢复 batch 成员身份。下一次 decode 仍会执行第 4 步的就绪检查，所以 A 仍需要 feedback 和文字。
+
+### 边界与出处
+
+本步只讲一个未就绪行的正常拆分与合回，不讲显存不足时的返回、abort 专属清理、采样 tensor、指标或其他 batch 形状。源码的 `test_row_without_text_is_excluded_and_rejoins_with_its_kv` 使用 first、second、third 三个请求名和缺文字触发；舞台沿用本章的 A、B 名称和第 4 步的缺 feedback 触发。两种情况上演的是同一个与就绪触发原因无关的合回机制。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
+
+- [选择就绪行、复制排除行并过滤 decode batch：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183)。
+- [`copy_rows()` 保留请求对象、KV 位置、长度和下一个输入 id：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:185-216</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L185-L216)。
+- [等待行查找与 `merge_excluded_rows()`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:218-236</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L218-L236)。
+- [正常结果和 batch 失败都会合回等待行：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:238-259</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L238-L259)。
+- [合回测试检查行成员、原 KV 位置和内容、下一输入 id，以及排除列表清空：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1290-1321</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1290-L1321)。
+
+### 接下来
+
+A 的 `text ✓` 属于第 4 步那条仍未结束的 thinker 文字流。下一步沿着这条流看过最后一个数据 chunk，分清正常结束、失败和清理怎样给读者不同结果。
+
+## 第 6 步 · done、error 和 close 用不同方式结束流
 
 > **一句话：** `StreamQueue` 在 done 后不再返回 chunk，在 error 后抛出保存的失败，close 则唤醒读者并丢弃迟到的 chunk。
 
@@ -344,7 +412,7 @@ chunk 编号沿用第 2 步，只用来标识事件，不表示时间或队列�
 
 下一步把同一个请求的状态写入 `StagePayload.data`，再用 Qwen 状态类还原。
 
-## 第 6 步 · 存下再还原同一份请求状态
+## 第 7 步 · 存下再还原同一份请求状态
 
 > **一句话：** `store_state` 把请求状态写进 `StagePayload.data`，`load_state` 再用 <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code> 还原同样的字段。
 

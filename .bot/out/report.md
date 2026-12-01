@@ -1,3 +1,14 @@
+## 2026-12-01 14:45 PST · lane k1 · Omni-73 Chapter 4 Step 5 排除行保留状态并合回
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `ddbb994f`，工作树干净；已确认 `8c7c8e74` 是 HEAD 祖先，未返工 Omni-86 或其他待审材料。按 owner order 补 Omni-73 的一个核心缺口：Step 4 只演未就绪行被排除，没有演它在哪里等待、怎样保留状态并回到 batch。新增 Step 5，原 Steps 5–6 顺延为 6–7。只改本章组件、Omni numbers 常量、双语 MDX／deep、生成 transcript、定向审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **机制与来源**：pinned `sglang-omni@6d8ed2dcf70da1b021bb14b62239a3add428636c` 的 `talker_scheduler.py:142-259` 依次选择就绪行、`copy_rows()` 保存排除行、过滤 decode、`process_batch_result()` 后 `merge_excluded_rows()`；`test_talker.py:1290-1321` 验证合回后保留 KV 位置和内容。舞台重演 Step 4 feedback 到达前的一刻：B 先只标记就绪，A 移到 `excluded_batch` 后 B 才 decode，B 出结果后 A 原样返回，feedback 到达才就绪。A 的位置 7、3 个 token、下一输入 id 9 在各相不变；位置 7 标为构造值，3 和 9 对应固定测试。Step 6 明确承接 A 尚未结束的文字流。
+- **独立冷读返工**：首轮 **NO-GO，易读 10/12、原十二项 16/24**，指出缺少具体 KV 前后值、Step 4 就绪状态被无说明重置、相位 0 提前写 B decode，以及 KV 大白话不足。逐项补齐后，同一 reviewer 终审 **scoped GO，剩余 must-fix 0**。R1 为「A 在旁边等，保存的工作不丢；B 本轮结束后 A 原样回来，但缺少的输入到了才能运行。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，剩余内容和显示洞 **0**。这里只补 Omni-73 的一处覆盖缺口，不自行关闭整项或整章。
+- **矩阵与负控**：`.bot/out/omni73-rejoin-step5-final/report.json` 为 **14 入口、18 舞台状态＋8 drawer 状态、`failures=[]`、`negativeRejoinControlDetected=true`**。覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous，逐相核对 `running→excluded→running`、桌面 `y=155→330→155`、手机 `y=215→410→215`、`(7,3,9)` 不变、B 只在过滤后 decode、合回不等于就绪和 feedback 最后解锁。drawer 覆盖双语 1440／360／390／430 px，检查正文、公式、表格、代码容纳、焦点进入、Escape 关闭和焦点返回；最低舞台字号 **11.760 CSS px**。首轮完整矩阵超过 300 秒，未生成报告，不计证据；最终只跑新 Step 5 的完整定点矩阵。可复跑 `STEPS=5 BASE=http://localhost:4671/learning-sglang OUT=.bot/out/omni73-rejoin-step5-final node .bot/out/omni08-steps1-4-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-z02.mjs` **80 页**通过；Chapter 4 transcript 连续两次生成一致，**7 步、0 flags**，SHA-256 `89922647b48de184c6e7e625ed03b98d7f75f8b61521ed5175a627159723f495`；全章 readability **7 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 04`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 5 中文三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni73-rejoin-step5-final/s5-en-desktop-direct-p2.png` 与 `s5-zh-390-direct-p2.png` 已生成；当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过。结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或主人最终视觉验收。自起 **4671** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4671 --config .bot/out/astro-z02.mjs`，打开 `http://localhost:4671/learning-sglang/omni/ch/04-readiness-contracts/?step=5`。Omni-73 其余来源覆盖缺口留待后续单元。
+
+---
+
 ## 2026-12-01 · lane k2 · ML-101 可见 part 名称跟进
 
 - **范围**：开始 HEAD 为 `6a7eda65`，工作树干净。只改 ML 19 Step 6 双语 `Next` 的 part 名称和本报告，不重做 Steps 2／6、其他接缝或其他书。

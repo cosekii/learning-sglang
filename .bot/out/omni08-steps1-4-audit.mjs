@@ -5,7 +5,8 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 const base = (process.env.BASE || 'http://localhost:4342/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
 const outDir = process.env.OUT || '.bot/out/omni08-final-matrix';
-const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 2 };
+const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 2, 5: 3 };
+const STEPS = (process.env.STEPS || '1,2,3,4,5').split(',').map(Number);
 mkdirSync(outDir, { recursive: true });
 
 const EXPECTED = {
@@ -14,12 +15,14 @@ const EXPECTED = {
     ['1 chunk stored', '2 chunks stored', 'prefetched_chunks = [0,1,2]', 'scheduler.abort(A)', 'CompleteMessage(success=false)'],
     ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · 3 stored · 2 / 5 usable'],
     ['excluded this decode', '2 / 2 inputs · ready', 'feedback + text → next input'],
+    ['ready check: A waits; only B is ready', "copy_rows keeps A's KV slot, length and next input id", "B's result is processed; A returns unchanged, still not ready", 'feedback arrives; A can decode next'],
   ],
   zh: [
     ['0 / 2 份已到', '1 / 2 份已到', 'thinker → scheduler'],
     ['1 段已存', '2 段已存', 'prefetched_chunks = [0,1,2]', 'scheduler.abort(A)', 'CompleteMessage(success=false)'],
     ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 3 段已存 · 2 / 5 段可用'],
     ['本轮 decode 排除', '2 / 2 份输入 · 就绪', 'feedback + 文字 → 下一步输入'],
+    ['就绪检查：A 等待；只有 B 就绪', 'copy_rows 保留 A 的 KV 位置、长度和下一个输入 id', 'B 的结果处理完；A 原样回来，但仍未就绪', 'feedback 到了；A 下轮可以 decode'],
   ],
 };
 
@@ -65,6 +68,7 @@ const STATE = `(() => {
     stroke: el.getAttribute('stroke'), dash: el.getAttribute('stroke-dasharray'),
   }));
   const peer = svg.querySelector('[data-feedback="peer"]');
+  const rejoinA = svg.querySelector('[data-rejoin="a"]');
   return {
     step: root.getAttribute('data-animation-step'), phase: root.getAttribute('data-animation-phase'),
     final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
@@ -75,6 +79,9 @@ const STATE = `(() => {
     attached: attached && visible(attached) ? attached.textContent : '',
     doneChunks,
     peerVisible: peer ? visible(peer) : false,
+    rejoinLocation: rejoinA?.getAttribute('data-location') || '',
+    rejoinReady: rejoinA?.getAttribute('data-ready') === 'true',
+    rejoinStyle: rejoinA?.getAttribute('style') || '',
     failureSwatches: [...svg.querySelectorAll('[data-stream="failure-swatch"]')].filter(visible).length,
     outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
     overlaps, pageOverflow: document.documentElement.scrollWidth - innerWidth,
@@ -112,15 +119,21 @@ async function openEntry(page, step, entry, lang) {
   }
   await waitFor(page, `!!document.documentElement`);
   await setLang(page, lang);
-  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 06'`);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 07'`);
 }
 
 function checkState(result, state, phase, lang) {
   let expected = EXPECTED[lang][result.step - 1][phase];
   if (result.combo === 'zh-390' && result.step === 1 && phase === 2) expected = '→ scheduler';
   if (result.combo === 'zh-390' && result.step === 2 && phase === 2) expected = 'prefetched = [0,1,2]';
+  if (result.combo === 'zh-390' && result.step === 5) expected = [
+    '就绪检查：只有 B 就绪',
+    'copy_rows：A 保留 KV 状态',
+    'merge_excluded_rows：A 回来，仍等待',
+    'feedback ✓ · A 下轮可以 decode',
+  ][phase];
   const failures = [];
-  if (!result.entered || state.counter !== `0${result.step} / 06` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
+  if (!result.entered || state.counter !== `0${result.step} / 07` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
   if (!state.text.includes(expected)) failures.push(`missing: ${expected}`);
   const mapTerms = result.step === 1
     ? ['one-shot', 'buffered stream', 'decode feedback', lang === 'zh' ? '第 2–3 步' : 'Steps 2–3']
@@ -128,7 +141,9 @@ function checkState(result, state, phase, lang) {
       ? ['buffered stream', 'store 1 of 2', lang === 'zh' ? '早到 chunk 按顺序等待' : 'early chunks wait in order']
       : result.step === 3
         ? ['buffered stream', '2 of 3', 'build 2 of 2']
-        : ['decode feedback', '3 of 3'];
+        : result.step === 4
+          ? ['decode feedback', '3 of 3']
+          : ['excluded_batch', 'KV', 'running batch'];
   for (const term of mapTerms) if (!state.text.includes(term)) failures.push(`missing map term: ${term}`);
   if (result.step === 2) {
     if (state.streamChunks.length !== Math.min(phase + 1, 3)) failures.push(`stream chunk count: ${state.streamChunks.length}`);
@@ -152,6 +167,15 @@ function checkState(result, state, phase, lang) {
   if (result.step === 4) {
     if (!state.peerVisible || !state.text.includes(lang === 'zh' ? '本轮运行' : 'decodes')) failures.push('ready peer does not continue while A waits');
   }
+  if (result.step === 5) {
+    const expectedLocation = phase === 1 ? 'excluded' : 'running';
+    if (state.rejoinLocation !== expectedLocation) failures.push(`rejoin location: ${state.rejoinLocation} != ${expectedLocation}`);
+    if (state.rejoinReady !== (phase >= 3)) failures.push(`rejoin readiness: ${state.rejoinReady}`);
+    if (!state.rejoinStyle.includes('transform') || !state.rejoinStyle.includes('transition')) failures.push('rejoin movement is not animated');
+    if (!state.text.includes(lang === 'zh' ? '位置 7 · 3 个 token · 下一 id 9' : 'slot 7 · 3 tokens · next id 9')) failures.push('waiting row lost its concrete preserved KV state');
+    if ((state.text.includes(lang === 'zh' ? '结果已处理' : 'result processed')) !== (phase >= 2)) failures.push('B result boundary timing');
+    if ((state.text.includes(lang === 'zh' ? 'B · 正在 decode' : 'B · decodes')) !== (phase === 1)) failures.push('B decode starts before or after the filtered phase');
+  }
   if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
   if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
   if (state.pageOverflow) failures.push(`pageOverflow: ${state.pageOverflow}`);
@@ -163,8 +187,9 @@ const browser = await launch({ port: 0 });
 const results = [];
 const directFinals = new Map();
 let negativeControlDetected = false;
+let negativeRejoinControlDetected = false;
 try {
-  for (let step = 1; step <= 4; step++) {
+  for (const step of STEPS) {
     for (const combo of [
       { name: 'en-desktop', lang: 'en', vp: {} },
       { name: 'zh-desktop', lang: 'zh', vp: {} },
@@ -183,6 +208,10 @@ try {
           if (step === 2 && combo.name === 'en-desktop' && entry === 'direct' && phase === 4) {
             const negative = { ...state, text: state.text.replace('CompleteMessage(success=false)', '') };
             if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('CompleteMessage(success=false)'))) negativeControlDetected = true;
+          }
+          if (step === 5 && combo.name === 'en-desktop' && entry === 'direct' && phase === 2) {
+            const negative = { ...state, rejoinLocation: 'excluded' };
+            if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('rejoin location'))) negativeRejoinControlDetected = true;
           }
           const record = { phase, ...state, failures: checkState(result, state, phase, combo.lang) };
           result.failures.push(...record.failures);
@@ -203,7 +232,7 @@ try {
     }
   }
 
-  for (let step = 1; step <= 4; step++) {
+  for (const step of STEPS) {
     for (const lang of ['en', 'zh']) {
       for (const width of [1440, 360, 390, 430]) {
         const page = await browser.tab(width === 1440 ? {} : { width, height: 844, mobile: true });
@@ -214,7 +243,11 @@ try {
         await page.evaluate(`if (!document.querySelector('#deep-panel').open) document.querySelector('.deep').click()`);
         if (!await waitFor(page, `document.querySelector('#deep-panel')?.open === true`)) result.failures.push('deep did not open');
         await sleep(250);
-        const expectedDeep = step === 2 ? ['can_accept_stream_before_payload', 'scheduler.abort(A)', 'CompleteMessage(success=False)', 'test_stage_streaming.py:789-825'] : [];
+        const expectedDeep = step === 2
+          ? ['can_accept_stream_before_payload', 'scheduler.abort(A)', 'CompleteMessage(success=False)', 'test_stage_streaming.py:789-825']
+          : step === 5
+            ? ['copy_rows()', 'merge_excluded_rows()', 'talker_scheduler.py:185-216', 'test_talker.py:1290-1321']
+            : [];
         const deep = await page.evaluate(`(() => {
           const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
           return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
@@ -228,7 +261,7 @@ try {
         })()`);
         if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors || !deep.hasSemantics || deep.wide.length) result.failures.push(`deep: ${JSON.stringify(deep)}`);
         const stage = await page.evaluate(STATE);
-        if (stage.minFont < 10 || stage.outOfSvg.length || stage.overlaps.length) result.failures.push(`drawer stage: minFont=${stage.minFont}, out=${stage.outOfSvg.length}, overlaps=${stage.overlaps.length}`);
+        if (stage.minFont < 10 || stage.outOfSvg.length || stage.overlaps.length) result.failures.push(`drawer stage: minFont=${stage.minFont}, out=${JSON.stringify(stage.outOfSvg)}, overlaps=${JSON.stringify(stage.overlaps)}`);
         for (let i = 0; i < 6; i++) {
           await page.press('Tab');
           if (!await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`)) result.failures.push(`Tab ${i + 1} escaped`);
@@ -236,9 +269,10 @@ try {
         writeFileSync(`${outDir}/s${step}-${lang}-${width}-deep.png`, await page.screenshot());
         await page.press('Escape');
         await sleep(150);
-        const closed = await page.evaluate(`!document.querySelector('#deep-panel').open && document.activeElement === document.querySelector('.deep')`);
+        const focusReturned = await page.evaluate(`document.activeElement === document.querySelector('.deep')`);
+        const closed = await page.evaluate(`!document.querySelector('#deep-panel').open`) && focusReturned;
         if (!closed) result.failures.push('Escape/focus return');
-        result.states.push({ ...deep, minFont: stage.minFont, closed });
+        result.states.push({ ...deep, minFont: stage.minFont, closed, focusReturned });
         results.push(result);
         await page.close();
       }
@@ -255,7 +289,8 @@ const summary = {
   deepStates: results.filter((r) => r.kind === 'deep').length,
   minFont: Math.min(...results.filter((r) => r.kind === 'stage').flatMap((r) => r.states.map((s) => s.minFont))),
   negativeControlDetected,
-  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]),
+  negativeRejoinControlDetected,
+  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(!STEPS.includes(2) || negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]).concat(!STEPS.includes(5) || negativeRejoinControlDetected ? [] : [{ kind: 'probe', failure: 'rejoin negative control was not detected' }]),
 };
 writeFileSync(`${outDir}/report.json`, JSON.stringify({ summary, results }, null, 2));
 console.log(JSON.stringify(summary, null, 2));

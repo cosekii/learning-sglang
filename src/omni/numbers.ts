@@ -193,6 +193,13 @@ export const READINESS_FEEDBACK_SNAPSHOTS = [
   { feedback: true, text: true, combined: true },
 ] as const;
 
+// One unready row parks outside the decode, then rejoins with the same KV state.
+export const READINESS_REJOIN_BATCH_ROWS = ['B', 'A'] as const;
+export const READINESS_REJOIN_WAITING_ROWS = ['A'] as const;
+export const READINESS_REJOIN_FEEDBACK_ARRIVED = [false, false, false, true] as const;
+// Slot 7 is constructed; length 3 and next input id 9 match the pinned rejoin test.
+export const READINESS_REJOIN_KV_STATE = { slot: 7, length: 3, nextInputId: 9 } as const;
+
 // A constructed Qwen3OmniPipelineState.stream_state round trip.
 export const READINESS_STATE_FIELDS = [
   { key: 'token_ids', value: '[7, 11]' },

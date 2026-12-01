@@ -15,6 +15,10 @@
     READINESS_BUILD_MIN_CHUNKS,
     READINESS_BUILD_SNAPSHOTS,
     READINESS_FEEDBACK_SNAPSHOTS,
+    READINESS_REJOIN_BATCH_ROWS,
+    READINESS_REJOIN_WAITING_ROWS,
+    READINESS_REJOIN_FEEDBACK_ARRIVED,
+    READINESS_REJOIN_KV_STATE,
     READINESS_STATE_FIELDS,
     READINESS_STATE_FIELD_COUNT,
   } from '../../omni/numbers';
@@ -34,6 +38,9 @@
     caption: "Feedback is this step's input for the next step. In this example, the next step needs both feedback and its next text.",
     captionZh: 'feedback 是本步留给下一步的输入。本例中，两份都到，下一步才算就绪。',
   }, {
+    caption: "Replay A's waiting moment with its KV state in excluded_batch. It rejoins after B's result, then becomes ready when feedback arrives.",
+    captionZh: '重演 A 带 KV 状态在 excluded_batch 等的一刻。B 出结果后 A 回来；feedback 到了才就绪。',
+  }, {
     caption: 'Done ends a stream with no more chunks; error raises the failure. Close wakes the reader and drops late chunks.',
     captionZh: 'done 表示没有更多 chunk，error 抛出失败。close 唤醒读者，并丢弃迟到的 chunk。',
   }, {
@@ -46,7 +53,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [3, 5, 3, 3, 5, 4];
+  const PHASE_COUNTS = [3, 5, 3, 3, 4, 5, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -74,7 +81,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [400, 650, 500, 400, 690, 720][step] : [340, 500, 390, 450, 480, 450][step]);
+  const H = $derived(phone ? [400, 650, 500, 400, 700, 690, 720][step] : [340, 500, 390, 450, 500, 480, 450][step]);
   const terminalPanels = $derived([
     { key: 'done', title: t('NORMAL END', '正常结束'), method: 'put_done(A)', signal: 'StreamSignal(is_done=true)', result: 'get(A) → None', at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
     { key: 'error', title: t('FAILURE', '失败'), method: 'put_error(A, E)', signal: 'StreamSignal(error=E)', result: 'get(A) raises E', at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
@@ -103,12 +110,18 @@
     phone ? t('load_state restores Qwen3OmniPipelineState', 'load_state 还原 Qwen3OmniPipelineState') : t('load_state calls Qwen3OmniPipelineState.from_dict(payload.data)', 'load_state 调用 Qwen3OmniPipelineState.from_dict(payload.data)'),
     t('compare the same three fields: 3 / 3 match', '比较同样的三个字段：3 / 3 全部一致'),
   ][phase]);
+  const rejoinNow = $derived([
+    phone ? t('ready check: only B is ready', '就绪检查：只有 B 就绪') : t('ready check: A waits; only B is ready', '就绪检查：A 等待；只有 B 就绪'),
+    phone ? t('copy_rows: A keeps its KV state', 'copy_rows：A 保留 KV 状态') : t("copy_rows keeps A's KV slot, length and next input id", 'copy_rows 保留 A 的 KV 位置、长度和下一个输入 id'),
+    phone ? t('merge_excluded_rows: A returns, still waiting', 'merge_excluded_rows：A 回来，仍等待') : t("B's result is processed; A returns unchanged, still not ready", 'B 的结果处理完；A 原样回来，但仍未就绪'),
+    phone ? t('feedback ✓ · A can decode next', 'feedback ✓ · A 下轮可以 decode') : t('feedback arrives; A can decode next', 'feedback 到了；A 下轮可以 decode'),
+  ][phase]);
 
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。') : step === 4 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。') : step === 4 ? t('Replay the moment before Step 4 feedback arrived. Request A waits in excluded_batch while B decodes. The waiting row keeps constructed slot 7, three tokens and next input id 9. After B produces a result, A rejoins unchanged but is not ready until feedback arrives.', '重演第 4 步 feedback 到达前的一刻。A 进入 excluded_batch 等待，B 继续 decode。等待行保留构造的 slot 7、3 个 token 和下一输入 id 9。B 出结果后，A 原样回来，但仍要等 feedback 才就绪。') : step === 5 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
       {#if step === 0}
       {@const arrived = READINESS_ONE_SHOT_ARRIVED_COUNTS[Math.min(phase, READINESS_ONE_SHOT_ARRIVED_COUNTS.length - 1)]}
       {@const canDispatch = arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
@@ -382,8 +395,48 @@
       {/if}
       <text data-map="decode-feedback" x={W / 2} y={phone ? 350 : 370} text-anchor="middle" class="tag strong">{t('decode feedback · 3 of 3', 'decode feedback · 3 of 3')}</text>
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('After text ends, a fixed pad input can replace it; not drawn.', '文字流结束后，固定的 pad 输入可代替文字；本图不展开。')}</text>
-      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: how does a stream tell its reader it has ended?', '下一步：流怎样告诉读者已经结束？')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t("Next: replay A's earlier wait; where does it go?", '下一步：重演 A 先前的等待；它去了哪里？')}</text>
       {:else if step === 4}
+      {@const waiting = phase === 1}
+      {@const resultProcessed = phase >= 2}
+      {@const feedbackReady = READINESS_REJOIN_FEEDBACK_ARRIVED[Math.min(phase, READINESS_REJOIN_FEEDBACK_ARRIVED.length - 1)]}
+      {@const runningCount = READINESS_REJOIN_BATCH_ROWS.length - (waiting ? READINESS_REJOIN_WAITING_ROWS.length : 0)}
+      {@const aX = phone ? 25 : 385}
+      {@const aY = phone ? (waiting ? 410 : 215) : (waiting ? 330 : 155)}
+      <text x={phone ? 15 : 20} y="20" class="tag strong">{t("REPLAY · before Step 4's feedback arrived", '重演 · 第 4 步 feedback 到达前')}</text>
+      <text x={phone ? 15 : 20} y="44" class="tag">excluded_batch = {phone ? t('waiting rows', '等待行') : t('waiting rows, not failed requests', '等待的请求行，不是失败请求')}</text>
+      <text x={phone ? 15 : 20} y="68" class="tag">{t("KV state = old tokens' place + count + next input", 'KV 状态 = 旧 token 的位置、数量、下一输入')}</text>
+      <rect x={phone ? 15 : 20} y="82" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 31 : 36} y="91" class="tag">{t('ready to decode', '可以 decode')}</text>
+      <rect x={phone ? 137 : 150} y="82" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 153 : 166} y="91" class="tag">{t('waiting for input', '等待输入')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 44 : 16} />
+
+      <rect data-rejoin="running-panel" x={phone ? 10 : 60} y="110" width={phone ? 280 : 600} height={phone ? 190 : 140} rx="12" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 20 : 72} y="132" class="rowlabel">running batch · {runningCount} {t(runningCount === 1 ? 'row' : 'rows', '行')}</text>
+      <rect data-rejoin="excluded-panel" x={phone ? 10 : 60} y={phone ? 350 : 300} width={phone ? 280 : 600} height={phone ? 180 : 130} rx="12" fill="var(--bg)" stroke={waiting ? 'var(--gen)' : 'var(--line)'} style="transition: stroke 300ms" />
+      <text x={phone ? 20 : 72} y={phone ? 372 : 322} class="rowlabel">excluded_batch · {waiting ? READINESS_REJOIN_WAITING_ROWS.length : 0} {t(waiting ? 'row' : 'rows', '行')}</text>
+      {#if !waiting}
+        <text data-rejoin="empty" x={W / 2} y={phone ? 445 : 375} text-anchor="middle" class="tag">{t('empty', '空')}</text>
+      {/if}
+
+      <g data-rejoin="b" transform={`translate(${phone ? 25 : 85} ${phone ? 140 : 155})`}>
+        <rect width={phone ? 250 : 220} height={phone ? 65 : 82} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="12" y="22" class="rowlabel">B · {resultProcessed ? t('result processed', '结果已处理') : phase >= 1 ? t('decodes', '正在 decode') : t('ready', '已就绪')}</text>
+        <text x="12" y="43" class="tag">feedback ✓ · text ✓</text>
+        <text x="12" y={phone ? 58 : 63} class="tag">{resultProcessed ? t("B's step finishes", 'B 的本步完成') : phase >= 1 ? t('only B in this decode', '本轮只有 B decode') : t('ready; not started yet', '已就绪；尚未开始')}</text>
+      </g>
+      <g data-rejoin="a" data-location={waiting ? 'excluded' : 'running'} data-ready={feedbackReady} style={`transform: translate(${aX}px, ${aY}px); transition: transform 500ms`}>
+        <rect width={phone ? 250 : 220} height={phone ? 65 : 82} rx="8" fill={feedbackReady ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={feedbackReady ? 'var(--accent)' : 'var(--gen)'} style="transition: fill 300ms, stroke 300ms" />
+        <text x="12" y="22" class="rowlabel">A · {feedbackReady ? t('ready', '就绪') : t('waiting', '等待')}</text>
+        <text x="12" y="43" class="tag">{t(`slot ${READINESS_REJOIN_KV_STATE.slot} · ${READINESS_REJOIN_KV_STATE.length} tokens · next id ${READINESS_REJOIN_KV_STATE.nextInputId}`, `位置 ${READINESS_REJOIN_KV_STATE.slot} · ${READINESS_REJOIN_KV_STATE.length} 个 token · 下一 id ${READINESS_REJOIN_KV_STATE.nextInputId}`)}</text>
+        <text x="12" y={phone ? 58 : 63} class="tag">feedback {feedbackReady ? '✓' : '—'} · text ✓</text>
+      </g>
+
+      <text data-rejoin="now" x={W / 2} y={phone ? 575 : 455} text-anchor="middle" class="tag strong">now: {rejoinNow}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t(`slot ${READINESS_REJOIN_KV_STATE.slot} constructed · ${READINESS_REJOIN_KV_STATE.length} tokens · next id ${READINESS_REJOIN_KV_STATE.nextInputId}`, `位置 ${READINESS_REJOIN_KV_STATE.slot} 为构造值 · ${READINESS_REJOIN_KV_STATE.length} 个 token · 下一 id ${READINESS_REJOIN_KV_STATE.nextInputId}`) : t(`slot ${READINESS_REJOIN_KV_STATE.slot} is constructed; length ${READINESS_REJOIN_KV_STATE.length} and next id ${READINESS_REJOIN_KV_STATE.nextInputId} match the pinned test.`, `位置 ${READINESS_REJOIN_KV_STATE.slot} 是构造值；长度 ${READINESS_REJOIN_KV_STATE.length} 和下一 id ${READINESS_REJOIN_KV_STATE.nextInputId} 来自固定测试。`)}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t("Next: how does A's text stream end?", '下一步：A 的文字流怎样结束？') : t("Next: A's text stream is still open; how does it tell its reader it has ended?", '下一步：A 的文字流还未结束；它怎样告诉读者已经结束？')}</text>
+      {:else if step === 5}
       <text x="20" y="20" class="tag strong">{phone ? t('StreamQueue · 3 separate cases', 'StreamQueue · 三个独立情况') : t('StreamQueue · three independent outcomes', 'StreamQueue · 三个独立的结束结果')}</text>
       <text x="20" y="44" class="tag">{phone ? t('A’s ordered queue · signal = end · dashed = not yet', 'A 的有序队列 · signal = 结束 · 虚线 = 未到') : t('StreamQueue = one request’s ordered queue · signal = end event · dashed = not yet', 'StreamQueue = 一个请求的有序队列 · signal = 结束事件 · 虚线 = 尚未发生')}</text>
       <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />

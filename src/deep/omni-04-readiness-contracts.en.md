@@ -6,7 +6,7 @@
 
 - This example uses the speech topology and isolates `image_encoder → thinker` and `preprocessing → thinker`. Request A contains an image but no audio, so it needs these two sources. The complete image result arrives first, followed by preprocessing.
 - A **one-shot handoff** means that each source delivers its complete result to `thinker` in one piece, not as a sequence of chunks. The sources can arrive separately; “one-shot” does not mean simultaneous arrival.
-- The waiting map labels this rule 1 of 3. Steps 2–3 share rule 2, **buffered stream**, split into `store 1 of 2` and `build 2 of 2`. Step 4 is rule 3, **decode feedback**. Steps 5–6 separately cover stream endings and state transport.
+- The waiting map labels this rule 1 of 3. Steps 2–3 share rule 2, **buffered stream**, split into `store 1 of 2` and `build 2 of 2`. Step 4 is rule 3, **decode feedback**. Step 5 follows an excluded row out of and back into the batch. Steps 6–7 separately cover stream endings and state transport.
 - One request panel changes as complete results reach `thinker`. At 0/2 and 1/2, the same input slots and dispatch slot wait. At 2/2, the second input arrives, then the dispatch slot changes to `thinker → scheduler`. The early image result stays in thinker's input tray.
 - A blue border and “at thinker” mark a source's complete result as arrived. Gray dashes and “not yet” mark a missing result. `thinker → scheduler` means dispatch to the scheduler, not the start of prefill or GPU work.
 - The counts 0, 1 and 2 come from the constructed arrival order, not a latency or throughput measurement. The denominator 2 is the example's source count shown to the reader, not a numeric progress counter that the implementation always maintains.
@@ -256,7 +256,7 @@ Thinker text chunks enter `pending_text_queue`. Before each decode, `peek_next_d
 
 ### Scope and sources
 
-This step covers only per-request, per-step input readiness in Qwen3-Omni's default speech path. It omits the code predictor's 15 internal selections, audio conversion, the full batch-exclusion implementation, completion, transport and memory release. Feedback is summed embeddings, not a code id or text. Book 1, Chapter 17, Step 5 already explains why the predictor lives inside the talker; this step reuses that conclusion.
+This step covers only per-request, per-step input readiness in Qwen3-Omni's default speech path. It omits the code predictor's 15 internal selections, audio conversion, completion, transport and memory release. The next step shows the batch-exclusion implementation. Feedback is summed embeddings, not a code id or text. Book 1, Chapter 17, Step 5 already explains why the predictor lives inside the talker; this step reuses that conclusion.
 
 Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
 
@@ -272,9 +272,77 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 ### Next
 
-The next step follows the same kind of stream past its last data chunk. A reader needs a different outcome for normal completion, failure and cleanup.
+The next step replays A's earlier waiting moment. Its row keeps its KV state outside the decode, then returns before the next readiness check.
 
-## Step 5 · Done, error and close end a stream differently
+## Step 5 · An excluded row keeps its state and rejoins
+
+> **In one sentence:** Replaying A's waiting moment, its row keeps its KV state in `excluded_batch` while B decodes, returns after B's result, and becomes ready only when feedback arrives.
+
+### What the picture shows
+
+- The stage replays the moment from Step 4 before feedback arrived. The constructed running batch starts as B, then A. B has feedback and text, but the first panel marks it only ready. B starts decoding after A has been copied out.
+- `update_running_batch()` calls `copy_rows()` for A. The orange A card moves into `excluded_batch`, the waiting tray for unready rows. This is not a failure or a cancellation.
+- A's **KV state** is the saved place for its old tokens, their count and its next input. The card shows slot 7, three tokens and next input id 9 in every phase. Slot 7 is constructed; length 3 and next id 9 match the pinned test.
+- After B's result is processed, `merge_excluded_rows()` moves the same A card back into the running batch and empties `excluded_batch`. A is still orange because returning does not create feedback.
+- In the last phase, feedback arrives. A turns blue and can decode next. The batch order is B, then A after the merge.
+
+### Formula
+
+Let $R$ be the running batch, $X$ the excluded batch, and $K_A=(s_A,l_A,i_A)$ A's KV slot, sequence length and next input id:
+
+$$R_0=[B,A],\qquad R_1=[B],\qquad X_1=[A]$$
+
+$$R_2=[B,A],\qquad X_2=[],\qquad K_{A,2}=K_{A,0}=(7,3,9)$$
+
+Returning to $R$ is separate from readiness. With the text stream still open, A's readiness $Q_A$ is:
+
+$$Q_A\iff F_A\ \mathrm{exists}\land T_A\ \mathrm{exists}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Rows in the running batch | The batch panel on the stage |
+| $X$ | Unready rows parked for this decode | `excluded_batch` |
+| $K_A$ | A's preserved KV slot, length and next input id | `copy_rows()` |
+| $F_A$ | A's feedback | Step 4's `pending_feedback_queue` |
+| $T_A$ | A's next thinker text | Step 4's `pending_text_queue` |
+| $Q_A$ | Whether A may decode | Step 4's readiness predicate |
+
+### The numbers on the stage
+
+| Phase | $R$ | $X$ | $F_A$ | Outcome |
+|---|---|---|---|---|
+| 1 | B, A | Empty | Missing | B ready |
+| 2 | B | A | Missing | $K_A$ kept |
+| 3 | B, A | Empty | Missing | A returns; not ready |
+| 4 | B, A | Empty | Ready | A can decode next |
+
+The row counts come from the two constructed requests. $K_A=(7,3,9)$ before exclusion, during exclusion and after merging. Slot 7 is constructed; length 3 and next input id 9 match the pinned test. No timing, memory size or throughput is measured.
+
+### How the source parks and returns the row
+
+`update_running_batch()` selects ready rows, copies unready rows into `excluded_batch`, and filters the decode batch to the ready rows. `copy_rows()` reuses the original request objects and copies `req_pool_indices`, `seq_lens`, `input_ids` and multimodal inputs for those rows. It creates fresh sampling state, which the stage does not expand.
+
+`pending_batches()` also yields `excluded_batch`, so request lookup and cancellation can still see the waiting row. After normal result processing, `process_batch_result()` calls `merge_excluded_rows()`, which merges the excluded rows into the running batch and clears `excluded_batch`. The batch-failure handler also merges these rows; that failure branch is not drawn.
+
+Merging restores batch membership only. Step 4's readiness predicate runs again on a later decode, so A still needs feedback and text.
+
+### Scope and sources
+
+This step covers the normal split-and-rejoin path for one unready row. It omits memory-pressure returns, abort-specific cleanup, sampling tensors, metrics and other batch shapes. The source's `test_row_without_text_is_excluded_and_rejoins_with_its_kv` uses requests named first, second and third and a missing-text trigger. The stage keeps the chapter's A/B names and Step 4's missing-feedback trigger. Both cases exercise the same readiness-trigger-independent rejoin mechanism.
+
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
+
+- [Select ready rows, copy exclusions and filter the decode batch: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183).
+- [`copy_rows()` preserves request objects, KV slots, lengths and next input ids: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:185-216</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L185-L216).
+- [Pending lookup and `merge_excluded_rows()`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:218-236</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L218-L236).
+- [Normal results and batch failures merge the waiting rows: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:238-259</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L238-L259).
+- [The rejoin test checks row membership, the original KV slot and contents, next input id and an empty exclusion: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1290-1321</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1290-L1321).
+
+### Next
+
+A's `text ✓` belongs to the same still-open thinker stream from Step 4. The next step follows that stream past its last data chunk, where normal completion, failure and cleanup produce different reader outcomes.
+
+## Step 6 · Done, error and close end a stream differently
 
 > **In one sentence:** `StreamQueue` returns no more chunks after done, raises the stored failure after error, and closes by waking the reader and dropping late chunks.
 
@@ -344,7 +412,7 @@ Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6
 
 The next step writes one request's state into `StagePayload.data`, then restores it with the Qwen state class.
 
-## Step 6 · Store and restore the same request state
+## Step 7 · Store and restore the same request state
 
 > **In one sentence:** `store_state` writes a request's state into `StagePayload.data`, and `load_state` restores the same fields with <code>Qwen3Omni<wbr>PipelineState.<wbr>from_<wbr>dict()</code>.
 
