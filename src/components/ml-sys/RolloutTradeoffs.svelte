@@ -24,6 +24,21 @@
     footZh: '请求长度和 token 数都是构造值，不是硬件耗时。',
     mobileFoot: 'Constructed values, not hardware timings.',
     mobileFootZh: '构造数值，不是硬件耗时。',
+  }, {
+    caption: 'Three choices act on different costs. Follow each one on the same request path.',
+    captionZh: '三种选择改变不同成本。沿同一条请求路径逐个看。',
+    title: 'Map three follow-ups before opening them',
+    titleZh: '先列出三种后续选择',
+    mobileTitle: 'Three follow-ups, three costs',
+    mobileTitleZh: '三种选择，三笔成本',
+    subtitle: 'request routing · weight-update timing · graph capacity',
+    subtitleZh: '请求路由 · 权重更新时机 · 计算图容量',
+    mobileSubtitle: 'routing · updates · graph capacity',
+    mobileSubtitleZh: '路由 · 更新 · 图容量',
+    foot: 'The three cards are alternatives for different bottlenecks, not a required sequence.',
+    footZh: '三张卡对应不同瓶颈，不要求按顺序全部采用。',
+    mobileFoot: 'Alternatives, not a required sequence.',
+    mobileFootZh: '三种选择，不必全部采用。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -42,7 +57,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5];
+  const PHASE_COUNTS = [5, 4];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -65,7 +80,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790][step] : [560][step]);
+  const H = $derived(phone ? [790, 720][step] : [560, 480][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -154,6 +169,45 @@
         <text x="146" y="721" class="tiny">prefill</text>
         <line x1="220" y1="716" x2="240" y2="716" stroke="var(--line)" stroke-dasharray="4 3" />
         <text x="247" y="721" class="tiny">idle</text>
+      {:else if step === 1 && !phone}
+        <g opacity={phase >= 0 ? 1 : 0}>
+          <rect x="40" y="78" width="640" height="64" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="360" y="103" text-anchor="middle" class="small strong">Step 1 · prefix maximum</text>
+          <text x="360" y="128" text-anchor="middle" class="result">decode {N.ROUTE_PREFIX_MAX_DECODE[0]} vs {N.ROUTE_PREFIX_MAX_DECODE[1]} · prefill {N.ROUTE_PREFIX_MAX_PREFILL_PER_WORKER} + {N.ROUTE_PREFIX_MAX_PREFILL_PER_WORKER}</text>
+        </g>
+        {#each [
+          { title: '1 of 3 · ROUTE REQUESTS', titleZh: '1/3 · 给请求选路', result: 'move A and B', resultZh: '移动 A 和 B', body: 'changes prefill + decode', bodyZh: '同时改变 prefill 和 decode' },
+          { title: '2 of 3 · DELAY THE UPDATE', titleZh: '2/3 · 推迟权重更新', result: '1024 = 4 × 256', resultZh: '1024 = 4 × 256', body: 'smaller loss batches', bodyZh: '更小的 loss 批次' },
+          { title: '3 of 3 · RESIZE THE GRAPH', titleZh: '3/3 · 扩大计算图', result: '12 → 16 positions', resultZh: '12 → 16 个位置', body: 'fits more, needs restart', bodyZh: '容量更大，但要重启' },
+        ] as card, i}
+          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-followup={i + 1}>
+            <rect x={40 + i * 220} y="170" width="200" height="205" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={140 + i * 220} y="200" text-anchor="middle" class="tiny strong">{t(card.title, card.titleZh)}</text>
+            <text x={140 + i * 220} y="242" text-anchor="middle" class="result">{t(card.result, card.resultZh)}</text>
+            <text x={140 + i * 220} y="282" text-anchor="middle" class="small">{t(card.body, card.bodyZh)}</text>
+            <text x={140 + i * 220} y="324" text-anchor="middle" class="tiny">{i === 0 ? t('where requests go', '请求去哪里') : i === 1 ? t('rollout still finishes first', '仍先完成 rollout') : t('how much the graph holds', '计算图能放多少')}</text>
+          </g>
+        {/each}
+        <text x="360" y="425" text-anchor="middle" class="small">{t('blue = one follow-up for one cost', '蓝 = 针对一笔成本的一种选择')}</text>
+      {:else if step === 1}
+        <g>
+          <rect x="20" y="76" width="260" height="82" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="103" text-anchor="middle" class="small strong">Step 1 · prefix maximum</text>
+          <text x="150" y="130" text-anchor="middle" class="result">decode {N.ROUTE_PREFIX_MAX_DECODE[0]} vs {N.ROUTE_PREFIX_MAX_DECODE[1]} · prefill {N.ROUTE_PREFIX_MAX_PREFILL}</text>
+        </g>
+        {#each [
+          { title: '1 of 3 · ROUTE REQUESTS', titleZh: '1/3 · 给请求选路', result: 'move A and B', resultZh: '移动 A 和 B', body: 'prefill + decode change', bodyZh: 'prefill 和 decode 都变' },
+          { title: '2 of 3 · DELAY THE UPDATE', titleZh: '2/3 · 推迟权重更新', result: '1024 = 4 × 256', resultZh: '1024 = 4 × 256', body: 'rollout still finishes first', bodyZh: '仍先完成 rollout' },
+          { title: '3 of 3 · RESIZE THE GRAPH', titleZh: '3/3 · 扩大计算图', result: '12 → 16 positions', resultZh: '12 → 16 个位置', body: 'fits more, needs restart', bodyZh: '容量更大，但要重启' },
+        ] as card, i}
+          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal" data-followup={i + 1}>
+            <rect x="20" y={180 + i * 155} width="260" height="140" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y={180 + i * 155 + 27} text-anchor="middle" class="tiny strong">{t(card.title, card.titleZh)}</text>
+            <text x="150" y={180 + i * 155 + 62} text-anchor="middle" class="result">{t(card.result, card.resultZh)}</text>
+            <text x="150" y={180 + i * 155 + 98} text-anchor="middle" class="small">{t(card.body, card.bodyZh)}</text>
+          </g>
+        {/each}
+        <text x="150" y="675" text-anchor="middle" class="small">{t('blue = one follow-up', '蓝 = 一种后续选择')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

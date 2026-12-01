@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-18-rollout-tradeoffs');
 
 Step 1 follows `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. Prefix-maximum routing sends requests with similar prefixes to the same worker. This can reuse a shared prefix during prefill, but similar requests can also have long decodes and cluster on that worker. The A and B groups, four requests per worker, 6-token shared prefixes, two unique prompt tokens and 8/2 decode units are constructed here to make both sides countable. They are not reported hardware measurements.
 
+Step 2 is a chapter map. Routing changes both prefill reuse and decode balance, delaying the weight update changes how many records enter each loss batch, and resizing the graph changes capacity. The cards are alternatives for different bottlenecks, not a sequence the article requires.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步依据固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76`。prefix-maximum routing 把 prefix 相似的请求发给同一 worker，让 prefill 能复用共同开头；相似请求也可能都有长 decode，于是聚到同一 worker。A／B 两组、每 worker 四个请求、6 个共同 prefix token、2 个独立 prompt token 和 8／2 个 decode 单位都是本章构造值，用来同时算清两笔账，不是原文的硬件测量。
+
+第 2 步给出本章地图：路由同时影响 prefill 复用和 decode 均衡，推迟权重更新改变每批 loss 的记录数，扩大计算图改变容量。三张卡对应不同瓶颈，不是原文要求按顺序执行的组合。
 
 </details>
