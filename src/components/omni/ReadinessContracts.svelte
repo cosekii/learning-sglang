@@ -65,13 +65,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 3 ? 640 : step === 2 ? 500 : 400) : (step === 3 ? 450 : step === 2 ? 390 : 340));
-  const streamPanels = $derived(READINESS_STREAM_STORED_COUNTS.map((count, i) => ({
-    count,
-    x: 20 + i * 235,
-    y: 100,
-    w: 210,
-    h: 170,
-  })));
+
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -114,6 +108,8 @@
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t("Example: image_encoder's result arrives first.", '本例：image_encoder 的完整结果先到。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: what if a result arrives in pieces instead?', '下一步：结果分成小段送来，也要全部到齐吗？')}</text>
       {:else if step === 1}
+      {@const count = READINESS_STREAM_STORED_COUNTS[Math.min(phase, READINESS_STREAM_STORED_COUNTS.length - 1)]}
+      {@const wholeArrived = count === READINESS_STREAM_STORED_COUNTS.length}
       <text x={phone ? 15 : 20} y="20" class="tag strong">chunk = {t('one small piece of a result', '一小段结果')}</text>
       <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 31 : 36} y="42" class="tag">{t('received', '已收到')}</text>
@@ -124,37 +120,28 @@
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 95 : 16} />
 
       {#if !phone}
-        {#each streamPanels as panel, i}
-          {@const wholeArrived = i === streamPanels.length - 1}
-        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
-          <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x={panel.x + 12} y={panel.y + 23} class="rowlabel">{t(`picture ${i + 1}`, `第 ${i + 1} 张`)} · {panel.count} {t(panel.count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
-          <text x={panel.x + 12} y={panel.y + 48} class="mono">thinker → talker_ar</text>
-          {#each READINESS_STREAM_CHUNK_IDS.slice(0, panel.count) as chunkId, j}
-            {@const isNew = j === panel.count - 1}
-            <rect x={panel.x + 15 + j * 48} y={panel.y + 60} width="40" height="32" rx="6" fill={isNew ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} />
-            <text x={panel.x + 35 + j * 48} y={panel.y + 81} text-anchor="middle" class="mono">{chunkId}</text>
-          {/each}
-          <rect x={panel.x + 12} y={panel.y + 113} width={panel.w - 24} height="32" rx="6" fill="white" stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} />
-          <text x={panel.x + panel.w / 2} y={panel.y + 134} text-anchor="middle" class="tag strong">{wholeArrived ? t('whole result · arrived', '整份结果 · 已到') : t('whole result · not yet', '整份结果 · 还未到')}</text>
-        </g>
+        {@const panel = { x: 255, y: 100, w: 210, h: 170 }}
+        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={panel.x + 12} y={panel.y + 23} class="rowlabel">{count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
+        <text x={panel.x + 12} y={panel.y + 48} class="mono">thinker → talker_ar</text>
+        {#each READINESS_STREAM_CHUNK_IDS.slice(0, count) as chunkId, j}
+          {@const isNew = j === count - 1}
+          <rect x={panel.x + 15 + j * 48} y={panel.y + 60} width="40" height="32" rx="6" fill={isNew ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} style="transition: fill 300ms, stroke 300ms" />
+          <text x={panel.x + 35 + j * 48} y={panel.y + 81} text-anchor="middle" class="mono">{chunkId}</text>
         {/each}
+        <rect x={panel.x + 12} y={panel.y + 113} width={panel.w - 24} height="32" rx="6" fill={wholeArrived ? 'var(--accent-soft)' : 'white'} stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        <text x={panel.x + panel.w / 2} y={panel.y + 134} text-anchor="middle" class="tag strong">{wholeArrived ? t('whole result · arrived', '整份结果 · 已到') : t('whole result · not yet', '整份结果 · 还未到')}</text>
       {:else}
-        {#each READINESS_STREAM_STORED_COUNTS as count, i}
-          {@const wholeArrived = i === READINESS_STREAM_STORED_COUNTS.length - 1}
-          {@const y = 104 + i * 80}
-        <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
-          <rect x="10" y={y} width="280" height="68" rx="9" fill="var(--bg)" stroke="var(--line)" />
-          <text x="18" y={y + 15} class="rowlabel">{t(`picture ${i + 1}`, `第 ${i + 1} 张`)} · {count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
-          {#each READINESS_STREAM_CHUNK_IDS.slice(0, count) as chunkId, j}
-            {@const isNew = j === count - 1}
-            <rect x={18 + j * 42} y={y + 25} width="34" height="32" rx="6" fill={isNew ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} />
-            <text x={35 + j * 42} y={y + 46} text-anchor="middle" class="mono">{chunkId}</text>
-          {/each}
-          <rect x="150" y={y + 25} width="130" height="32" rx="6" fill="white" stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} />
-          <text x="215" y={y + 46} text-anchor="middle" class="tag strong">{wholeArrived ? t('whole · arrived', '整份 · 已到') : t('whole · not yet', '整份 · 还未到')}</text>
-        </g>
+        {@const y = 104}
+        <rect x="10" y={y} width="280" height="68" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="18" y={y + 15} class="rowlabel">{count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
+        {#each READINESS_STREAM_CHUNK_IDS.slice(0, count) as chunkId, j}
+          {@const isNew = j === count - 1}
+          <rect x={18 + j * 42} y={y + 25} width="34" height="32" rx="6" fill={isNew ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} style="transition: fill 300ms, stroke 300ms" />
+          <text x={35 + j * 42} y={y + 46} text-anchor="middle" class="mono">{chunkId}</text>
         {/each}
+        <rect x="150" y={y + 25} width="130" height="32" rx="6" fill={wholeArrived ? 'var(--accent-soft)' : 'white'} stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        <text x="215" y={y + 46} text-anchor="middle" class="tag strong">{wholeArrived ? t('whole · arrived', '整份 · 已到') : t('whole · not yet', '整份 · 还未到')}</text>
       {/if}
 
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('This result has 3 chunks; others can have more or fewer.', '本例有 3 小段，别的结果可以更多或更少。')}</text>

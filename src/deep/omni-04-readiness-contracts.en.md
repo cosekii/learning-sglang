@@ -69,8 +69,8 @@ The next step examines a bufferable stream: where early chunks wait, and whether
 ### What the picture shows
 
 - A **chunk** is one small piece of a result. The route is `thinker → talker_ar`. The numbers 0, 1 and 2 are the chunk ids in this example.
-- The three pictures contain one, two and three received chunks. Blue means received; orange marks the new chunk in each picture. Gray dashes mean the whole result has not arrived yet.
-- The whole result is absent in snapshots 1 and 2, and present in snapshot 3. The early chunks remain in their arrival order.
+- One stream panel grows from one to three received chunks. Blue means received; the orange new-chunk mark moves to each chunk that arrives. Gray dashes mean the whole result has not arrived yet.
+- The whole-result slot is absent during the first two phases and changes to arrived in the third. The early chunks remain in their arrival order.
 - This stage allows pre-payload stream data. That permission is a stage configuration, not a rule for every stage.
 - The picture shows receiving and storage only. It does not show request construction or computation starting.
 
