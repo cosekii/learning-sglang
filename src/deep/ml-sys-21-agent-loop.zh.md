@@ -143,3 +143,45 @@ $$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
 B 没有工具调用，因此这个请求停止。下一步把这个出口与长度、轮次、异常和容量出口放在一起比较。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-121` 和 `agent_loop.py:69-78`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:766-782`。
+
+## 第 5 步 · 在第一个满足的出口停止
+
+**一句话。** B 没有工具调用，因此本请求留下 9 个真实 response token；其他出口处理长度、轮次、工具异常和放不下的工具 ID。
+
+### 图上是什么
+
+- 本请求有 $9<12$，两个轮次上限也都没有触发。解析 B 得到 `tool_calls = []`，循环在 `user_turns = 1`、`assistant_turns = 2` 时停止。
+- 出口图按实现顺序排列。模型片段和 mask 1 追加后，依次检查 response 长度、assistant 轮次上限和 user 轮次上限。前三种停止都保留已经追加的模型片段。
+- 没有工具调用是本请求的出口。B 保留，循环留下 9 个真实 token。
+- 如果汇总的工具结果中有 `Exception`，本轮工具结果 ID 不会追加。
+- 如果 `已用 + 工具 ≥ response_length`，编码后的工具 ID 不会追加。相等也会停止，不会追加工具片段的一部分。
+
+### 公式与符号
+
+$$\text{工具继续}\iff R\neq\emptyset\ \land\ \neg E\ \land\ (u+|T|<L)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 当前模型片段解析出的工具调用 | 本请求在 B 后为空 |
+| $E$ | 汇总结果中存在异常 | 另一种失败分支 |
+| $u$ | 当前 `len(response_mask)` | 各分支的构造值 |
+| $L$ | 配置的 response 容量 | 本例构造：12 |
+
+### 代入图上的数
+
+实现按顺序检查：
+
+1. `len(response_mask) >= response_length`
+2. `max_assistant_turns` 为真且达到上限
+3. `max_user_turns` 为真且达到上限
+4. `not tool_calls`
+5. 汇总结果中有 `Exception`
+6. `len(response_mask) + len(tool_response_ids) >= response_length`
+
+这些是不同情况下的 `break`，不是一个 trajectory 连续发生六件事，也不是返回 `COMPLETED` 或 `TRUNCATED` 标签。只有异常和容量检查都通过后才追加工具 ID。固定注释把严格容量条件与避免最后一个 user turn 联系起来，以便 EOS reward 通过 GAE 传播；本章不重新推导这条 GAE 结论。
+
+### 接下来
+
+loop 已经产生输出。下一步跟随 worker 的右侧补零、response attention 和最终 `response_mask`。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:731-793`。

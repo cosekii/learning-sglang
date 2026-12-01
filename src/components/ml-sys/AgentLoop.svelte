@@ -41,6 +41,14 @@
     foot: 'Continuation needs used + tool < response_length; equality stops.', footZh: '只有 已用 + 工具 < response_length 才继续；相等也停止。',
     mobileFoot: 'Strict < · equality stops without appending T.', mobileFootZh: '严格小于 · 相等时不追加 T。',
     phaseCount: 6, desktopH: 720, phoneH: 1050,
+  }, {
+    caption: 'B has no tool call, so this request stops with nine real tokens. Other gates stop on limits, tool exceptions, or tool IDs that do not fit.',
+    captionZh: 'B 没有工具调用，所以本请求留下 9 个真实 token 后停止。其他出口由长度、轮次、工具异常或工具 ID 放不下触发。',
+    title: 'Stop at the first failed gate', titleZh: '在第一个满足的出口停止',
+    mobileTitle: 'B: no tool call → stop', mobileTitleZh: 'B：没有工具调用 → 停止',
+    foot: 'The gates are alternatives, not six events in this request.', footZh: '这些出口是不同情况，不是本请求连续发生六件事。',
+    mobileFoot: 'Alternative gates · not six events in this run.', mobileFootZh: '不同出口 · 本请求没有连续发生六件事。',
+    phaseCount: 6, desktopH: 850, phoneH: 1250,
   }];
   let step = $state(0);
   $effect(() => {
@@ -86,6 +94,14 @@
     ...N.AGENT_LOOP.A.map((id) => ({ id, kind: 'model', at: 0 })),
     ...N.AGENT_LOOP.T.map((id) => ({ id, kind: 'tool', at: 1 })),
     ...N.AGENT_LOOP.B.map((id) => ({ id, kind: 'model', at: 4 })),
+  ];
+  const stopGates = [
+    { title: 'response budget: len(mask) ≥ 12', titleZh: '长度：len(mask) ≥ 12', body: 'model span already appended', bodyZh: '模型片段已经追加', at: 3, current: false },
+    { title: 'assistant-turn cap reached', titleZh: '达到 assistant 轮次上限', body: 'stop before parsing tools', bodyZh: '在解析工具前停止', at: 3, current: false },
+    { title: 'user-turn cap reached', titleZh: '达到 user 轮次上限', body: 'stop before parsing tools', bodyZh: '在解析工具前停止', at: 3, current: false },
+    { title: 'tool_calls = [] · this request', titleZh: 'tool_calls = [] · 本请求', body: 'B remains · stop with 9 real tokens', bodyZh: 'B 保留 · 留下 9 个真实 token', at: 2, current: true },
+    { title: 'any gathered Exception', titleZh: '汇总结果中有 Exception', body: 'that iteration’s tool IDs never append', bodyZh: '本轮工具 ID 不追加', at: 4, current: false },
+    { title: 'used + tool ≥ response_length', titleZh: '已用 + 工具 ≥ response_length', body: 'encoded tool IDs never append', bodyZh: '编码后的工具 ID 不追加', at: 5, current: false },
   ];
 </script>
 
@@ -396,6 +412,36 @@
           <text x={W / 2} y={phone ? 752 : 615} text-anchor="middle" class="small">assistant_turns = 2 · user_turns = 1</text>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: where can this loop stop?', '下一步：这个 loop 能在哪里停止？')}</text>
+      {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 36} y="58" class="label">response_length = 12 · {t('current path: 9 real tokens', '本请求：9 个真实 token')}</text>
+        {#each responseTape as cell, i}
+          {@const x = phone ? 28 + i * 27 : 70 + i * 64}
+          {@const cw = phone ? 23 : 56}
+          <rect {x} y="88" width={cw} height="50" rx="6" fill={cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={cell.kind === 'tool' ? 'var(--gen)' : 'var(--accent)'} />
+          <text x={x + cw / 2} y="119" text-anchor="middle" class={phone ? 'tiny strong' : 'small strong'}>{cell.id}</text>
+          <text x={x + cw / 2} y="157" text-anchor="middle" class="tiny">{cell.kind === 'tool' ? 0 : 1}</text>
+        {/each}
+        <rect x={phone ? 25 : 36} y="195" width={phone ? 250 : 648} height={phone ? 125 : 110} rx="12" fill="var(--panel)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={W / 2} y="225" text-anchor="middle" class="small" opacity={phase >= 0 ? 1 : 0}>9 &lt; 12 · {t('response budget remains', '还有长度余量')}</text>
+        <text x={W / 2} y="253" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>{t('assistant and user caps not reached', 'assistant 和 user 轮次都未到上限')}</text>
+        <text x={W / 2} y={phone ? 290 : 283} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>B → tool_calls = [] → break</text>
+        {#each stopGates as gate, i}
+          {@const y = phone ? 380 + i * 112 : 340 + i * 68}
+          <g opacity={phase >= gate.at ? 1 : 0} class="reveal" data-stop-gate={i + 1}>
+            <rect x={phone ? 25 : 36} {y} width={phone ? 250 : 648} height={phone ? 96 : 58} rx="10" fill={gate.current ? 'var(--accent-soft)' : 'var(--bg)'} stroke={gate.current ? 'var(--accent)' : i === 4 ? 'var(--eos)' : 'var(--muted)'} stroke-dasharray={gate.current ? '0' : '5 3'} />
+            <text x={phone ? 43 : 56} y={y + (phone ? 28 : 24)} class="small strong">{t(gate.title, gate.titleZh)}</text>
+            <text x={phone ? 43 : 56} y={y + (phone ? 62 : 46)} class="tiny">{t(gate.body, gate.bodyZh)}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          {#if phone}
+            <rect x="25" y="1070" width="250" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="1100" text-anchor="middle" class="small strong">user_turns = 1 · assistant_turns = 2</text>
+            <text x="150" y="1127" text-anchor="middle" class="tiny">{t('nine real tokens leave the loop', 'loop 留下 9 个真实 token')}</text>
+          {/if}
+          <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: how does the worker pad this output?', '下一步：worker 怎样补齐这个输出？')}</text>
+        </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

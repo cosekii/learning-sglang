@@ -143,3 +143,45 @@ The second call reuses the LRU mapping. Sticky routing permits prefix-cache reus
 B has no tool call, so this request stops. The next step places that exit among the length, turn, exception and fit gates.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-121` and `agent_loop.py:69-78`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:766-782`.
+
+## Step 5 · Stop at the first failed gate
+
+**One sentence.** B contains no tool call, so this request stops with nine real response tokens; the other gates cover limits, tool exceptions and tool IDs that do not fit.
+
+### On the stage
+
+- The current path starts with $9<12$ and neither turn cap firing. Parsing B returns `tool_calls = []`, so the loop breaks with `user_turns = 1` and `assistant_turns = 2`.
+- The gate map is ordered by the implementation. After appending a model span and mask 1, it checks response length, the assistant-turn cap and the user-turn cap. These three stops keep the model span already appended.
+- The no-tool-call gate is the current request's exit. B remains, and the loop stops with nine real tokens.
+- If any gathered tool result is an `Exception`, that iteration's tool-response IDs never append.
+- If `used + tool ≥ response_length`, the encoded tool IDs never append. Equality stops; there is no partial tool-span append.
+
+### Formula and symbols
+
+$$\text{tool continuation}\iff R\neq\emptyset\ \land\ \neg E\ \land\ (u+|T|<L)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Parsed tool calls from the current model span | This request: empty after B |
+| $E$ | Any gathered result is an exception | Alternative failure branch |
+| $u$ | Current `len(response_mask)` | Constructed per branch |
+| $L$ | Configured response budget | Constructed: 12 |
+
+### The numbers on the stage
+
+The source checks, in order, are:
+
+1. `len(response_mask) >= response_length`
+2. `max_assistant_turns` is truthy and reached
+3. `max_user_turns` is truthy and reached
+4. `not tool_calls`
+5. any gathered item is an `Exception`
+6. `len(response_mask) + len(tool_response_ids) >= response_length`
+
+These are alternative `break` conditions, not six events in one trajectory and not returned `COMPLETED` or `TRUNCATED` labels. Tool IDs append only after the exception and fit checks pass. The pinned comment connects the strict fit rule to avoiding a final user turn for EOS-reward propagation through GAE; this chapter does not re-derive that GAE claim.
+
+### Next
+
+The loop has produced its output. The next step follows the worker's right padding, response attention and final `response_mask`.
+
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:731-793`.
