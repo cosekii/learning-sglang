@@ -307,8 +307,8 @@ $$
 
 | Symbol | What it is | Where it comes from |
 |---|---|---|
-| $P_{\mathrm{read}}$ | The four permissions the status call reports | `Permissions.status` |
-| $P_{\mathrm{request}}$ | The five names the app can request | `Permissions.request` |
+| $P_{\mathrm{read}}$ | The four permissions the status call reports | <code>Permissions.<wbr>status</code> |
+| $P_{\mathrm{request}}$ | The five names the app can request | <code>Permissions.<wbr>request</code> |
 | $\mathrm{speech}$ | Speech Recognition, read on this Mac | The speech framework |
 | $\mathrm{screen}$ | Screen Recording, one window picture | The screen preflight check |
 
@@ -318,9 +318,9 @@ Three permissions appear on the stage, and the status call reads four: those thr
 
 | Permission | Asked by | What it opens |
 |---|---|---|
-| Speech Recognition | `speech.recognize` | reading your recording on this Mac |
-| Screen Recording | `screen.window` | one picture of the app window |
-| System Audio | `capture.system` | the sound the Mac itself plays |
+| Speech Recognition | <code>speech.<wbr>recognize</code> | reading your recording on this Mac |
+| Screen Recording | <code>screen.<wbr>window</code> | one picture of the app window |
+| System Audio | <code>capture.<wbr>system</code> | the sound the Mac itself plays |
 
 ### The source checks and omissions
 

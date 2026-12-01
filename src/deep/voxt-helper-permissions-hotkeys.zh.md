@@ -307,8 +307,8 @@ $$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $P_{\mathrm{read}}$ | 状态调用报告的四种权限 | `Permissions.status` |
-| $P_{\mathrm{request}}$ | app 能申请的五个名字 | `Permissions.request` |
+| $P_{\mathrm{read}}$ | 状态调用报告的四种权限 | <code>Permissions.<wbr>status</code> |
+| $P_{\mathrm{request}}$ | app 能申请的五个名字 | <code>Permissions.<wbr>request</code> |
 | $\mathrm{speech}$ | 语音识别，在本机读音频 | 语音识别框架 |
 | $\mathrm{screen}$ | 屏幕录制，一张窗口图 | 屏幕预检 |
 
@@ -318,9 +318,9 @@ $$
 
 | 权限 | 谁申请 | 打开什么 |
 |---|---|---|
-| 语音识别 | `speech.recognize` | 在本机读你的录音 |
-| 屏幕录制 | `screen.window` | 一张 app 窗口图 |
-| 系统声音 | `capture.system` | Mac 自己播放的声音 |
+| 语音识别 | <code>speech.<wbr>recognize</code> | 在本机读你的录音 |
+| 屏幕录制 | <code>screen.<wbr>window</code> | 一张 app 窗口图 |
+| 系统声音 | <code>capture.<wbr>system</code> | Mac 自己播放的声音 |
 
 ### 源码里的检查与省略
 

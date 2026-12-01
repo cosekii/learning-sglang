@@ -6157,6 +6157,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **顺带修同一相位的手机溢出**：末相探针发现英文手机状态行 `status reads 4 permissions; System Audio has no read.` 在 390 px 下左右各越出 **6.8 CSS px**（旧 `mobile` 只等 900 ms，停在 phase 1，没画到它）。只改手机分支，把它拆成两行；`LoopProgress` 的手机位置从 `[225,470]` 下移到 `[225,486]` 让开第二行。桌面分支保持一行。
 - **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=2 npm run transcript` 6 steps、无 flag；`BOOK=voxt ONLY=2 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt ONLY=2 STEP=6 LANG=zh npm run mobile` 中文步字号门通过；`BOOK=voxt node scripts/deep-check.mjs 2` ok；`BOOK=voxt ONLY=2 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=2 STEP=6 npm run readability` 0 机械问题；`git diff --check` 干净。
 - **几何证据（DOM，非视觉）**：英中 × 桌面／390 手机 × 4 个相位共 **16 个状态**，按 `getBoundingClientRect()` 对照 svg 边界并两两比较：文字出界 **0**、两两重叠 **0**；新标签在桌面 `x2=538 < 720`，手机 `x2=228 < 290` 卡片右缘。
+- **复审修正（deep drawer）**：英 360 px 下第 6 步 deep 的两张表把 `.deep-body` 撑到 **370 px**（内容右缘 336，表右缘 345.98／337.70），违反 EVAL 142-143。两张表的代码单元格改成 `<code>Permissions.<wbr>status</code>` 这类带断行点的写法；`voxt16-deep-overflow` 复跑 6 步 × 英中 × 桌面／360／390／430 共 **48 个 drawer 状态全过**（`client=scroll`，无原始 `$$`、无 `.katex-error`），Ch.2 目标硬门复跑通过。
 - **评分边界**：只修事实与呈现，不重打整章机制分，不改 Ch.2 既有分数；Voxt-40 是否关闭归协调固定复审。按 direction，后续取 **Voxt-38**（Ch.14→15 承接会议对象）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBoundingClientRect()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
