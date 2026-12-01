@@ -397,10 +397,10 @@ export const ROUTER_FINAL_LOADS = [2, 1] as const;
 // A constructed identifier used to read a communication trace, not captured log output.
 export const STREAM_TRACE_OBJECT_ID = 'obj-17';
 
-// Constructed CUDA IPC timing record for reading host and GPU-event intervals.
+// Constructed inner CUDA IPC wait: independent host and GPU-event measurements.
 export const STREAM_TRACE_HOST_WAIT_MS = 12;
 export const STREAM_TRACE_GPU_EVENT_MS = 5;
-export const STREAM_TRACE_HOST_REST_MS = STREAM_TRACE_HOST_WAIT_MS - STREAM_TRACE_GPU_EVENT_MS;
+export const STREAM_TRACE_HOST_GPU_DIFF_MS = STREAM_TRACE_HOST_WAIT_MS - STREAM_TRACE_GPU_EVENT_MS;
 
 // Shipped streaming TTFT benchmark protocol.
 export const STREAM_BENCH_PROMPT_COUNT = 2;

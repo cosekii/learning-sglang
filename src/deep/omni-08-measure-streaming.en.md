@@ -161,18 +161,18 @@ The next step looks inside that server read at a separate CUDA IPC wait. That in
 
 Sources: `sglang_omni/profiler/comm_trace.py:14-34`; `sglang_omni/comm/engine.py:327-393`; `sglang_omni/pipeline/stage/runtime.py:665-682`.
 
-## Step 5 · Separate host waiting from the GPU-event interval
+## Step 5 · Read two independent measurements inside one wait
 
-**One sentence.** `cuda_ipc_get_wait_copy` reports both total host-side waiting and a GPU-event interval, whose difference locates time elsewhere on the host path.
+**One sentence.** Inside the server read, one CUDA IPC wait independently reports host waiting and a GPU-event interval; subtraction gives a diagnostic difference, not a sequential remainder.
 
 ### On the stage
 
-- The stage zooms into the same 2.5-second read from Step 4: the dark cursor sweeps a millisecond ruler, the blue GPU-event segment fills to 5 ms, and the orange remainder fills to 12 ms.
-- `host` is the CPU side of this hand-off. The constructed `elapsed_ms=12.0` is its total wait.
-- A `GPU event` places start and done marks on the GPU. The blue 5 ms block is `receiver_gpu_wait_copy_ms` between those marks.
-- The orange 7 ms block is `host_minus_receiver_gpu_ms`. Together, the two blocks make the 12 ms host wait.
-- The 7 ms difference can include queues, thread blocking, resume scheduling or other host work. It does not prove 7 ms of CPU compute or GPU copying.
-- Every value is a constructed field-reading example, not a captured CUDA IPC record.
+- Step 4's `comm_stream_read.elapsed_ms` covers the whole server read. This step looks inside it at a separate `cuda_ipc_get_wait_copy.elapsed_ms`, constructed as 12 ms. The inner value is not the outer read's total duration.
+- Two independent bars start at zero on the same millisecond scale. The blue host-wait bar grows to 12 ms; the orange GPU-event bar grows to 5 ms and stops. They are separate rows, not adjacent time segments.
+- `host` is the CPU side of this inner wait. A `GPU event` places start and done marks on the GPU; `receiver_gpu_wait_copy_ms` measures the interval between those marks.
+- `host_minus_receiver_gpu_ms = 12 − 5 = 7 ms` is an arithmetic difference between scalar fields. It does not place the GPU interval inside the host wait or after another interval.
+- The difference is not proof of a host remainder, CPU compute time or GPU copying time.
+- Every value is a constructed inner-wait example, not a captured CUDA IPC record.
 
 ### Formula and symbols
 
@@ -180,19 +180,19 @@ $$r=h-g$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $h$ | Total host wait, `elapsed_ms` | Constructed here, 12 ms |
+| $h$ | Inner host wait, `cuda_ipc_get_wait_copy.elapsed_ms` | Constructed here, 12 ms |
 | $g$ | GPU start/done event interval, `receiver_gpu_wait_copy_ms` | Constructed here, 5 ms |
-| $r$ | Host wait minus the GPU event, `host_minus_receiver_gpu_ms` | Calculated in this step |
+| $r$ | Scalar difference, `host_minus_receiver_gpu_ms` | Calculated in this step |
 
 ### The numbers on the stage
 
 $$r=12-5=7\ \text{ms}$$
 
-The code writes $g$ and $r$ only when GPU start and done events exist. On the thread-synchronize path, the record can also include `worker_queue_ms`, `worker_block_ms` and `worker_done_to_resume_ms` to locate the host difference. `completion_mode=query_ready` does not produce those worker fields. Missing events do not become a fake zero difference.
+The code does not establish an ordering or containment relationship between $h$ and $g$. Their difference can be negative; it is not clamped into a nonnegative remainder. The code writes $g$ and $r$ only when GPU start and done events exist. On the thread-synchronize path, the record can also include `worker_queue_ms`, `worker_block_ms` and `worker_done_to_resume_ms`. `completion_mode=query_ready` does not produce those worker fields. Missing events do not become a fake zero difference.
 
 ### Next
 
-These fields locate waiting, but an optimization still needs a fair comparison. The next step fixes inputs, seed, hardware and warmup while changing only partial start.
+These fields describe local measurements, but an optimization still needs a fair comparison. The next step fixes inputs, seed, hardware and warmup while changing only partial start.
 
 Sources: `sglang_omni/relay/cuda_ipc.py:526-581`; `sglang_omni/profiler/comm_trace.py:19-24`.
 

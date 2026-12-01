@@ -161,18 +161,18 @@ $$d=\frac{\mathrm{end\_ns}-\mathrm{start\_ns}}{1{,}000{,}000}$$
 
 来源：`sglang_omni/profiler/comm_trace.py:14-34`；`sglang_omni/comm/engine.py:327-393`；`sglang_omni/pipeline/stage/runtime.py:665-682`。
 
-## 第 5 步 · 分开 host 等待与 GPU event 区间
+## 第 5 步 · 读取一段内部等待的两个独立测量值
 
-**一句话。** `cuda_ipc_get_wait_copy` 同时报告 host 侧总等待和 GPU event 区间，两者之差显示 host 路径上还有多少时间不属于这段 GPU event。
+**一句话。** server read 内部的一段 CUDA IPC wait 分别报告 host 等待和 GPU event 区间；两数相减只是诊断差额，不是先后两段时间。
 
 ### 图上是什么
 
-- 本图把第 4 步 2.5 秒的同一次读取放大到毫秒：黑色游标扫过毫秒尺，蓝色 GPU event 段填到 5 ms，橙色剩余段填到 12 ms。
-- `host` 指这次交接的 CPU 侧。`elapsed_ms=12.0` 是构造的 host 总等待。
-- `GPU event` 是 GPU 上记录的 start、done 标记。蓝色 5 ms 表示两标记之间的 `receiver_gpu_wait_copy_ms`。
-- 橙色 7 ms 是 `host_minus_receiver_gpu_ms`，与蓝块合计为 12 ms host 总等待。
-- 7 ms 只是差额。它可能包含队列、线程阻塞、恢复调度或其他 host 工作，不能直接称为 CPU 计算，也不能直接称为 GPU 拷贝。
-- 所有数值都是构造的字段读法示例，不是一次抓取的 CUDA IPC 日志。
+- 第 4 步的 `comm_stream_read.elapsed_ms` 覆盖整个 server read。本步看其内部另一段 `cuda_ipc_get_wait_copy.elapsed_ms`，构造为 12 ms。这个内部值不是外部读取的总耗时。
+- 两根独立的柱在同一毫秒尺上从零开始。蓝色 host 等待柱增长到 12 ms；橙色 GPU event 柱增长到 5 ms 后停止。它们分两行，不是首尾相接的时段。
+- `host` 指这段内部等待的 CPU 侧。`GPU event` 是 GPU 上的 start、done 标记；`receiver_gpu_wait_copy_ms` 测量两个标记之间的区间。
+- `host_minus_receiver_gpu_ms = 12 − 5 = 7 ms` 是两个标量字段的算术差额。它不表示 GPU 区间包含在 host 等待里，也不表示两段有先后顺序。
+- 这个差额不证明 host 剩余时间、CPU 计算时间或 GPU 拷贝时间。
+- 所有数值都是构造的内部等待示例，不是抓取的 CUDA IPC 日志。
 
 ### 公式与符号
 
@@ -180,19 +180,19 @@ $$r=h-g$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $h$ | host 侧总等待，`elapsed_ms` | 本步构造，12 ms |
+| $h$ | 内部 host 等待，`cuda_ipc_get_wait_copy.elapsed_ms` | 本步构造，12 ms |
 | $g$ | GPU start/done event 区间，`receiver_gpu_wait_copy_ms` | 本步构造，5 ms |
-| $r$ | host 等待减去 GPU event 的差额，`host_minus_receiver_gpu_ms` | 本步计算 |
+| $r$ | 标量差额，`host_minus_receiver_gpu_ms` | 本步计算 |
 
 ### 代入图上的数
 
 $$r=12-5=7\ \text{ms}$$
 
-只有存在 GPU start、done event 时，代码才写入 $g$ 和 $r$。在线程同步路径上，日志还可包含 `worker_queue_ms`、`worker_block_ms` 和 `worker_done_to_resume_ms`，用来继续定位 host 差额。`completion_mode=query_ready` 时不应有这组 worker 字段。代码没有在缺失 event 时把差额伪装成 0。
+代码没有建立 $h$ 和 $g$ 的先后顺序或包含关系。差额可以是负数，不会被钳成非负剩余时间。只有存在 GPU start、done event 时，代码才写入 $g$ 和 $r$。在线程同步路径上，日志还可包含 `worker_queue_ms`、`worker_block_ms` 和 `worker_done_to_resume_ms`。`completion_mode=query_ready` 时不应有这组 worker 字段。代码没有在缺失 event 时把差额伪装成 0。
 
 ### 接下来
 
-字段能指出等待在哪一侧，但优化结论还需要公平对照。下一步固定输入、seed、硬件与预热，只改变 partial-start 开关。
+这些字段只描述局部测量，优化结论还需要公平对照。下一步固定输入、seed、硬件与预热，只改变 partial-start 开关。
 
 来源：`sglang_omni/relay/cuda_ipc.py:526-581`；`sglang_omni/profiler/comm_trace.py:19-24`。
 

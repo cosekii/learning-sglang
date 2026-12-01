@@ -16,7 +16,7 @@
     STREAM_CLOCK_END_S, STREAM_TRACE_READ_FINISH_S,
     STREAM_CONTINUITY_THRESHOLDS_MS,
     STREAM_TRACE_OBJECT_ID,
-    STREAM_TRACE_HOST_WAIT_MS, STREAM_TRACE_GPU_EVENT_MS, STREAM_TRACE_HOST_REST_MS,
+    STREAM_TRACE_HOST_WAIT_MS, STREAM_TRACE_GPU_EVENT_MS, STREAM_TRACE_HOST_GPU_DIFF_MS,
     STREAM_BENCH_PROMPT_COUNT, STREAM_BENCH_WARMUP_PER_PROMPT, STREAM_BENCH_REPEATS_PER_PROMPT,
     STREAM_PARTIAL_START_MIN_CHUNKS,
     STREAM_SHORT_WORDS, STREAM_MEDIUM_WORDS,
@@ -41,8 +41,8 @@
     caption: `Request R's constructed clock marks a server read finishing at ${STREAM_TRACE_READ_FINISH_S.toFixed(1)} seconds. Its trace records that event and the read's own duration.`,
     captionZh: `请求 R 的构造钟上，server read 在 ${STREAM_TRACE_READ_FINISH_S.toFixed(1)} 秒结束。trace 记下这一刻和本次读取耗时。`,
   }, {
-    caption: `Zoom into that read: the host waited ${STREAM_TRACE_HOST_WAIT_MS} ms, the GPU event ${STREAM_TRACE_GPU_EVENT_MS} ms. The other ${STREAM_TRACE_HOST_REST_MS} ms sat elsewhere on the host path.`,
-    captionZh: `放大这次读取：host 等 ${STREAM_TRACE_HOST_WAIT_MS} ms，GPU event 占 ${STREAM_TRACE_GPU_EVENT_MS} ms。其余 ${STREAM_TRACE_HOST_REST_MS} ms 在 host 路径别处。`,
+    caption: `Inside that server read, a separate CUDA IPC wait has its own ${STREAM_TRACE_HOST_WAIT_MS} ms record. The GPU-event interval is ${STREAM_TRACE_GPU_EVENT_MS} ms; their scalar difference is ${STREAM_TRACE_HOST_GPU_DIFF_MS} ms.`,
+    captionZh: `这次读取里，CUDA IPC wait 另记 ${STREAM_TRACE_HOST_WAIT_MS} ms。GPU event 是 ${STREAM_TRACE_GPU_EVENT_MS} ms，两数相差 ${STREAM_TRACE_HOST_GPU_DIFF_MS} ms。`,
   }, {
     caption: 'A fair A/B changes one switch only. The server restarts with the new flags; everything else stays.',
     captionZh: '公平 A/B 只改一个开关。服务器换 flag 重启，其余不变。',
@@ -343,44 +343,40 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">SGLANG_OMNI_COMM_TRACE=1 · {t('off by default', '默认关闭')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'client ≠ server · constructed · no logs joined' : 'Client arrival and server read are separate constructed events; no logs are joined across processes.', phone ? '客户端 ≠ server · 构造事件 · 不拼接日志' : '客户端到达与 server 读取是两个构造事件，不拼接跨进程日志。')}</text>
       {:else if step === 4}
-        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Two timers in one record' : 'One CUDA IPC record holds two timers', phone ? '一条记录里的两个计时' : '一条 CUDA IPC 记录包含两种计时')}</text>
-        <text x={phone ? 18 : 36} y="55" class="code">cuda_ipc_get_wait_copy</text>
+        <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Two independent measurements' : 'One inner wait holds two independent measurements', phone ? '两个独立测量值' : '一段内部等待包含两个独立测量值')}</text>
+        <text x={phone ? 18 : 36} y="55" class="code">cuda_ipc_get_wait_copy.elapsed_ms</text>
         <text x={phone ? 18 : 36} y="80" class="label">{t(phone ? 'host = CPU side · event = GPU marks' : 'host = CPU-side wait · GPU event = start and done marks on the GPU', phone ? 'host = CPU 侧 · event = GPU 标记' : 'host = CPU 侧等待 · GPU event = GPU 上的起止标记')}</text>
-        <text x={phone ? 18 : 36} y="104" class="label">{t('blue = GPU event · orange = rest of host wait', '蓝 = GPU event · 橙 = 其余 host 等待')}</text>
-        <text x={phone ? 34 : 75} y="135" class="small strong">{t(phone ? 'the 2.5 s read, zoomed to ms' : 'zoom: the 2.5 s read from Step 4, in milliseconds', phone ? '把 2.5 秒这次读取放大到毫秒' : '放大：第 4 步 2.5 秒的这次读取，改用毫秒')}</text>
+        <text x={phone ? 18 : 36} y="104" class="label">{t(phone ? 'independent rows · blue = host · orange = GPU' : 'independent measurements · blue = host wait · orange = GPU event', phone ? '独立两行 · 蓝 = host · 橙 = GPU' : '两个独立测量 · 蓝 = host 等待 · 橙 = GPU event')}</text>
+        <text x={phone ? 34 : 75} y="135" class="small strong">{t(phone ? "inside Step 4's server read · one inner wait" : "inside Step 4's server read · one inner CUDA IPC wait", phone ? '第 4 步 server read 内的一段等待' : '第 4 步 server read 内的一段 CUDA IPC wait')}</text>
         <line x1={phone ? 34 : 75} y1="160" x2={phone ? 266 : 675} y2="160" stroke="var(--line)" stroke-width="3" />
         <text x={phone ? 34 : 75} y="182" class="small">0 ms</text>
         <text x={phone ? 266 : 675} y="182" text-anchor="end" class="small">{STREAM_TRACE_HOST_WAIT_MS} ms</text>
-        <rect x={msX(msCursor) - 1} y="145" width="2" height={phone ? 100 : 110} fill="var(--fg)" style={grow} />
-        <rect x={phone ? 34 : 75} y="195" width={clamp(msCursor, 0, STREAM_TRACE_GPU_EVENT_MS) * ((phone ? 232 : 600) / STREAM_TRACE_HOST_WAIT_MS)} height={phone ? 38 : 40} fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
-        <rect x={msX(STREAM_TRACE_GPU_EVENT_MS)} y="195" width={clamp(msCursor - STREAM_TRACE_GPU_EVENT_MS, 0, STREAM_TRACE_HOST_REST_MS) * ((phone ? 232 : 600) / STREAM_TRACE_HOST_WAIT_MS)} height={phone ? 38 : 40} fill="var(--gen-soft)" stroke="var(--gen)" style={grow} />
+        <rect x={msX(msCursor) - 1} y="145" width="2" height="205" fill="var(--fg)" style={grow} />
+        <rect x={phone ? 34 : 75} y="220" width={clamp(msCursor, 0, STREAM_TRACE_HOST_WAIT_MS) * ((phone ? 232 : 600) / STREAM_TRACE_HOST_WAIT_MS)} height={phone ? 38 : 40} fill="var(--accent-soft)" stroke="var(--accent)" style={grow} />
+        <rect x={phone ? 34 : 75} y="303" width={clamp(msCursor, 0, STREAM_TRACE_GPU_EVENT_MS) * ((phone ? 232 : 600) / STREAM_TRACE_HOST_WAIT_MS)} height={phone ? 38 : 40} fill="var(--gen-soft)" stroke="var(--gen)" style={grow} />
         {#if phase >= 1}
-          <text x={msX(STREAM_TRACE_GPU_EVENT_MS) / 2 + (phone ? 17 : 37.5)} y={phone ? 219 : 220} text-anchor="middle" class="small strong" style={fade}>GPU {STREAM_TRACE_GPU_EVENT_MS} ms</text>
+          {#if phone}
+            <text x="34" y="270" class="small strong" style={fade}>GPU event = {STREAM_TRACE_GPU_EVENT_MS} ms</text>
+            <text x="34" y="294" class="code" style={fade}>receiver_gpu_wait_copy_ms</text>
+          {:else}
+            <text x="75" y="294" class="small strong" style={fade}>GPU event · receiver_gpu_wait_copy_ms = {STREAM_TRACE_GPU_EVENT_MS} ms</text>
+          {/if}
         {/if}
         {#if phase >= 2}
-          <g style={fade}>
-            <text x={(msX(STREAM_TRACE_GPU_EVENT_MS) + msX(STREAM_TRACE_HOST_WAIT_MS)) / 2} y={phone ? 219 : 220} text-anchor="middle" class="small strong">host rest {STREAM_TRACE_HOST_REST_MS} ms</text>
-            {#if phone}
-              <text x="34" y="260" class="small">elapsed_ms = {STREAM_TRACE_HOST_WAIT_MS.toFixed(1)} · {t('whole host wait', 'host 全程等待')}</text>
-            {/if}
-          </g>
-        {/if}
-        {#if !phone}
-          <text x="75" y="280" class="code" opacity={phase >= 1 ? 1 : 0} style={fade}>receiver_gpu_wait_copy_ms = {STREAM_TRACE_GPU_EVENT_MS.toFixed(1)}</text>
-          <text x="75" y="315" class="code" opacity={phase >= 2 ? 1 : 0} style={fade}>host_minus_receiver_gpu_ms = {STREAM_TRACE_HOST_REST_MS.toFixed(1)}</text>
-        {:else}
-          <text x="20" y="300" class="code" opacity={phase >= 1 ? 1 : 0} style={fade}>receiver_gpu_wait_copy_ms</text>
-          <text x="20" y="326" class="result" opacity={phase >= 1 ? 1 : 0} style={fade}>= {STREAM_TRACE_GPU_EVENT_MS.toFixed(1)}</text>
-          <text x="20" y="365" class="code" opacity={phase >= 2 ? 1 : 0} style={fade}>host_minus_receiver_gpu_ms</text>
-          <text x="20" y="391" class="result" opacity={phase >= 2 ? 1 : 0} style={fade}>= {STREAM_TRACE_HOST_REST_MS.toFixed(1)}</text>
+          <text x={phone ? 34 : 75} y="211" class="small strong" style={fade}>host wait · elapsed_ms = {STREAM_TRACE_HOST_WAIT_MS} ms</text>
         {/if}
         {#if phase >= 3}
           <g style={fade}>
-            <text x={W / 2} y={phone ? 440 : 360} text-anchor="middle" class="result">{STREAM_TRACE_HOST_WAIT_MS} − {STREAM_TRACE_GPU_EVENT_MS} = {STREAM_TRACE_HOST_REST_MS} ms</text>
-            <text x={W / 2} y={phone ? 485 : 400} text-anchor="middle" class="small strong">{t(phone ? 'The difference is not CPU compute time.' : `The ${STREAM_TRACE_HOST_REST_MS} ms difference is not proof of ${STREAM_TRACE_HOST_REST_MS} ms spent computing.`, phone ? '差额不等于 CPU 计算时间。' : `${STREAM_TRACE_HOST_REST_MS} ms 差额不能证明 CPU 计算了 ${STREAM_TRACE_HOST_REST_MS} ms。`)}</text>
+            {#if phone}
+              <text x="150" y="390" text-anchor="middle" class="code">host_minus_receiver_gpu_ms</text>
+              <text x="150" y="425" text-anchor="middle" class="result">{STREAM_TRACE_HOST_WAIT_MS} − {STREAM_TRACE_GPU_EVENT_MS} = {STREAM_TRACE_HOST_GPU_DIFF_MS} ms</text>
+            {:else}
+              <text x="360" y="390" text-anchor="middle" class="result">host_minus_receiver_gpu_ms = {STREAM_TRACE_HOST_WAIT_MS} − {STREAM_TRACE_GPU_EVENT_MS} = {STREAM_TRACE_HOST_GPU_DIFF_MS} ms</text>
+            {/if}
+            <text x={W / 2} y={phone ? 465 : 430} text-anchor="middle" class="small strong">{t(phone ? 'not a time segment · not CPU compute' : 'arithmetic difference only · not a sequential remainder or CPU compute time', phone ? '只是两数之差 · 不是时段或 CPU 计算' : '只是两数之差，不是先后两段时间，也不证明 CPU 计算时间。')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed timing record, not captured output.', '构造的计时记录，不是抓取的日志。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed inner-wait record, not captured output.', '构造的内部等待记录，不是抓取的日志。')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 36} y="30" class="title">{t(phone ? 'Change one switch only' : 'A fair A/B changes one switch only', phone ? '只改一个开关' : '公平 A/B 只改一个开关')}</text>
         <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? `partial-start = talker starts after ${STREAM_PARTIAL_START_MIN_CHUNKS} chunks` : `partial-start = start the talker after ${STREAM_PARTIAL_START_MIN_CHUNKS} thinker chunks, not the whole input`, `partial-start = ${STREAM_PARTIAL_START_MIN_CHUNKS} 个 thinker chunk 后就启动 talker`)}</text>
