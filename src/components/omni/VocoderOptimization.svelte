@@ -90,7 +90,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 850, 1440, 740, 800, 650, 730, 740][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [790, 850, 1460, 740, 800, 650, 730, 740][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -115,7 +115,7 @@
   const stageLegend = $derived(phase < 6
     ? t(phone ? 'blue new · orange held · grey repeated' : 'blue = new frames · orange = saved or held work · grey = old frames decoded again', phone ? '蓝新帧 · 橙保留 · 灰重算' : '蓝 = 新帧 · 橙 = 已存或暂未释放的工作 · 灰 = 再次解码的旧帧')
     : phone
-      ? t('blue new · grey old · orange saved or held · red unsafe', '蓝新帧 · 灰旧帧 · 橙已存或待释放 · 红危险复用')
+      ? t('blue new · grey old · orange held · red unsafe', '蓝新帧 · 灰旧帧 · 橙已存或待释放 · 红危险复用')
       : phase < 12
         ? t('orange = saved or not yet released · red = unsafe immediate reuse', '橙 = 已存或暂未释放 · 红 = 立即复用不安全')
         : t('all five cards finished · red = unsafe immediate reuse', '五张卡都完成 · 红 = 立即复用不安全'));
@@ -129,13 +129,13 @@
     {
       key: 'codec', label: 'codec_slot', at: 8,
       value: phase >= 8 ? '0 → None' : '0 → ?',
-      note: t('codec pool', 'codec pool'),
+      note: t('state slot only', '只还状态 slot'),
       tone: phase < 8 ? 'held' : 'done', state: phase >= 8 ? 'released' : 'held',
     },
     {
       key: 'event', label: 'event.query()', at: 10,
       value: phase >= 10 ? 'false → true' : phase >= 9 ? 'false → ?' : t('not recorded', '尚未记录'),
-      note: t('last read queued', '旧读取已排队'),
+      note: t('checks last read', '检查最后读取'),
       tone: 'neutral', state: phase >= 10 ? 'done' : phase >= 9 ? 'waiting' : 'not-recorded',
     },
     {
@@ -289,7 +289,7 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed shapes · real groups check more fields' : 'Constructed shapes; real groups also check whether each request uses saved decoder work.', phone ? '构造形状 · 真实分组还检查其他字段' : '构造形状；真实分组还检查每个请求是否使用已存解码工作。')}</text>
       {:else if step === 2}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Keep decoder work · 2/3·1/2' : 'Keep decoder work between windows · 2 of 3 · 1/2', phone ? '保留解码工作 · 2/3·1/2' : '在窗口之间保留解码工作 · 2 / 3 · 1/2')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Codec state · 2/3' : 'Keep decoder work between windows · 2 of 3 · 1/2', phone ? '保留解码工作 · 2/3·1/2' : '在窗口之间保留解码工作 · 2 / 3 · 1/2')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'slot = one request’s saved decoder work' : 'codec-state slot = one request’s saved decoder work', phone ? 'slot = 一个请求已存的解码工作' : 'codec-state slot = 一个请求已存的解码工作')}</text>
         <text x={phone ? 18 : 30} y="79" class="label" data-stage-legend>{stageLegend}</text>
         {#each [false, true] as slot}
@@ -331,12 +331,12 @@
           </g>
         {:else}
           <text x={W / 2} y={phone ? 820 : 105} text-anchor="middle" class="small strong">{t(phone ? 'REQUEST A · ABORT AFTER LAST WINDOW' : 'REQUEST A · ABORT AFTER THE LAST WINDOW IS QUEUED', '请求 A · 最后一个窗口排队后中止')}</text>
-          <text x={W / 2} y={phone ? 843 : 128} text-anchor="middle" class="small">{t('D2H = GPU → CPU copy', 'D2H = GPU → CPU 复制')}</text>
-          <text x={W / 2} y={phone ? 866 : 151} text-anchor="middle" class="small">{t(phone ? 'CUDA event = GPU read check' : 'CUDA event = GPU completion check · retire = wait for old readers', phone ? 'CUDA event = 检查 GPU 是否读完' : 'CUDA event = 检查 GPU 是否读完 · 退役 = 等旧读者读完')}</text>
-          <text x={W / 2} y={phone ? 889 : 174} text-anchor="middle" class="small">{t(phone ? 'retire = wait for old readers' : 'pinned_retired = copy still owns slot · pinned_free = empty slot to reuse', phone ? '退役 = 等旧读者读完再复用' : 'pinned_retired = 复制仍占用 slot · pinned_free = 可再用的空 slot')}</text>
+          <text x={W / 2} y={phone ? 843 : 128} text-anchor="middle" class="small">{t(phone ? 'codec slot = decoder state · D2H slot = copy buffer' : 'codec-state slot = saved decoder state · D2H slot = pinned buffer for GPU → CPU copy', phone ? 'codec slot = 解码状态 · D2H slot = 复制缓冲' : 'codec-state slot = 已存解码状态 · D2H slot = GPU → CPU 复制缓冲')}</text>
+          <text x={W / 2} y={phone ? 866 : 151} text-anchor="middle" class="small">{t(phone ? "state_lock: next owner's decode follows the last" : "state_lock: next owner's decode follows the last decode on one stream → state slot returns; chunks wait", phone ? 'state_lock：下一个领取者的 decode 排在旧领取者之后' : 'state_lock：下一个领取者的 decode 在同一 stream 排上一领取者之后 → 归还状态 slot；chunks 等待')}</text>
+          <text x={W / 2} y={phone ? 889 : 174} text-anchor="middle" class="small">{t(phone ? 'same stream → state slot returns; chunks wait' : 'pinned_retired = copy owns D2H slot · pinned_free = reusable after copy completes', phone ? '同一 stream → 归还状态 slot；chunks 等待' : 'pinned_retired = 复制仍占用 D2H slot · pinned_free = 复制完成后可再次分配')}</text>
           {#if phone}
-            <text x={W / 2} y="912" text-anchor="middle" class="small">pinned_retired = {t('copy still owns slot', '复制仍占用 slot')}</text>
-            <text x={W / 2} y="935" text-anchor="middle" class="small">pinned_free = {t('reusable empty slot', '可再用的空 slot')}</text>
+            <text x={W / 2} y="912" text-anchor="middle" class="small">pinned_retired = {t('copy owns D2H slot', '复制仍占用 D2H slot')}</text>
+            <text x={W / 2} y="935" text-anchor="middle" class="small">pinned_free = {t('reusable after copy completes', '复制完成后可再次分配')}</text>
           {/if}
           {#each retirementCards as card, i}
             {@const x = phone ? 18 : 30 + i * 135}
@@ -354,13 +354,16 @@
           {/each}
           <g data-retire-counterexample="immediate-reuse">
             <rect x={phone ? 18 : 30} y={phone ? 1330 : 278} width={phone ? 264 : 660} height="27" rx="6" fill="var(--eos-soft)" stroke="var(--eos)" />
-            <text x={W / 2} y={phone ? 1349 : 297} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t('✗ immediate reuse → a queued window reads freed chunks', '✗ 中止就复用 → 排队窗口读到已释放的 chunks')}</text>
+            <text x={W / 2} y={phone ? 1349 : 297} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t(phone ? '✗ reuse now → old reads hit freed chunks' : '✗ immediate reuse → a queued window reads freed chunks', '✗ 中止就复用 → 排队窗口读到已释放的 chunks')}</text>
           </g>
           {#if phone}
             <text x={W / 2} y="1380" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ event done → chunks released', '✓ event 完成 → chunks 释放')}</text>
-            <text x={W / 2} y="1400" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ copy done → D2H slot free', '✓ 复制完成 → D2H slot 空闲')}</text>
+            <text x={W / 2} y="1400" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ copy done → D2H slot reusable', '✓ 复制完成 → D2H slot 可再次分配')}</text>
+            <text x={W / 2} y="1420" text-anchor="middle" class="small">{t('constructed order · reap_retired may reorder', '构造顺序 · reap_retired 完成顺序可不同')}</text>
           {:else}
-            <text x={W / 2} y="322" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ event done → chunks released · copy done → D2H slot free', '✓ event 完成 → chunks 释放 · 复制完成 → D2H slot 空闲')}</text>
+            <text x={W / 2} y="322" text-anchor="middle" class="small strong" opacity={show(12)} style="transition: opacity 300ms">{t('✓ event done → chunks released · copy done → D2H slot reusable', '✓ event 完成 → chunks 释放 · 复制完成 → D2H slot 可再次分配')}</text>
+            <text x={W / 2} y="345" text-anchor="middle" class="small">{t('CUDA event = completion check for the last queued read · retire = wait for old readers', 'CUDA event = 检查最后一次排队读取是否完成 · 退役 = 等旧读者读完')}</text>
+            <text x={W / 2} y="368" text-anchor="middle" class="small">{t('constructed phase order · separate reap_retired calls may complete in another order', '构造相位顺序 · 多次 reap_retired 不保证按此顺序完成')}</text>
             <text x={W / 2} y="405" text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {t(`${VOC_NEW_FRAMES} emitted in both`, `两种都输出 ${VOC_NEW_FRAMES} 帧`)}</text>
             <text x={W / 2} y="440" text-anchor="middle" class="small">{t('The slot saves work during decoding; retirement waits for old readers.', 'slot 在解码时省去重复工作；退役要等旧读者读完。')}</text>
           {/if}

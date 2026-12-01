@@ -80,8 +80,10 @@ batching 让多个请求共享一次调用。下一种机制保留单个请求�
 - 首份 codes 到达时流领取 slot。只有后续窗口才能复用首窗口写入的状态。
 - slot 数量有限。没有空 slot 时，这个请求始终走读取之前帧的无状态路径。首个完整窗口之前就结束的流也不用 slot 状态。
 - 帧数对照之后，第二幅图让同一个构造请求 A 在最后一个窗口排队后中止。橙色表示已存工作或暂未释放的资源，红色表示不安全的立即复用。桌面上五张卡都完成后，图例去掉橙色。手机保留看得见的已存工作面板和橙色图例。
-- `D2H` 是从 GPU 到 CPU 的复制。CUDA event 检查 GPU 是否读完最后一次排队的读取。`pinned_retired` 是复制仍占用的 slot；`pinned_free` 是可以再用的空 slot。
-- 卡片先让 D2H 复制退役，下一相再释放 `codec_slot`。随后记录 CUDA event 并保留 `retired_chunks`，等 event 完成后释放 chunks，再等复制查询完成，把 D2H slot 移到 `pinned_free`。红卡否定立即复用，因为排队窗口可能仍在读这些 chunks。
+- 两种 slot 不是同一个东西。`codec-state slot` 保存解码状态，`D2H slot` 是从 GPU 到 CPU 复制时使用的 pinned 缓冲。
+- 在 `state_lock` 下，使用 codec-state slot 的 decode 都已排进同一条 stream，也就是有顺序的 GPU 工作队列。下一个领取者的 decode 会排在上一个领取者之后，所以中止时可以立即归还状态 slot。这里只把 slot 还给 codec pool，不会释放输入 chunks。
+- `pinned_retired` 是复制仍占用的 D2H slot。`pinned_free` 是复制完成后可再次分配的 D2H slot，不表示里面没有旧字节，也不表示内存已经释放。
+- 卡片使用构造的相位顺序，不保证多次 `reap_retired` 也按这个顺序完成。CUDA event 确认最后一次排队读取结束后才释放 chunks。D2H 复制另有自己的完成查询，查询通过后才能再次分配它的 slot。红卡否定立即复用 chunks，因为排队窗口可能仍在读取。
 
 ### 公式与符号
 
@@ -102,17 +104,17 @@ slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 
 
 ### 最后一个窗口排队后中止
 
-`release_stream_resources` 先把 pending D2H slot 移入 `pinned_retired`，再设 `state.pending = None`。随后归还 codec slot 0，并设 `codec_slot = None`。codec slot 可以立即归还，因为它的 decode 都在 `state_lock` 下排进同一条 stream。
+`release_stream_resources` 先把 pending D2H slot 移入 `pinned_retired`，再设 `state.pending = None`。随后归还 codec slot 0，并设 `codec_slot = None`。codec slot 可以立即归还，因为它的 decode 都在 `state_lock` 下排进同一条 stream。下一个领取者的 decode 也排在这条 stream 上，位于上一个领取者的工作之后。归还 slot 只改变 pool 的领取记录，不会释放或覆盖输入 chunks。
 
 清理接着在最后一次排队读取之后记录 CUDA event，并把 A 的 chunks 移入 `retired_chunks`。`state.chunks = []` 只是移除请求持有的列表，`retired_chunks` 仍持有这些 tensor。`event.query()` 为 false 时，`reap_retired` 保留这条记录。event 完成后，后续 `reap_retired` 删除记录并释放 tensor。
 
-pending D2H 复制另有自己的完成查询。`slot.query()` 为 false 时，`reap_retired` 把它的 slot 留在 `pinned_retired`。复制完成后，scheduler 才能把 slot 移入 `pinned_free`。红色的立即复用卡是反例，不是请求 A 实际走过的路径。
+pending D2H 复制另有自己的完成查询。`slot.query()` 为 false 时，`reap_retired` 把它的 slot 留在 `pinned_retired`。复制完成后，scheduler 才能把 slot 移入 `pinned_free`，让 `acquire_slot()` 再次分配。相位顺序只是为讲解而构造，多次 `reap_retired` 可能按另一顺序看到 chunks 和复制完成。红色的立即复用卡是反例，不是请求 A 实际走过的路径。
 
 ### 接下来
 
 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。
 
-来源：`components/codec_state_pool.py:13-24,63-115`；<code>components/<wbr>code2wav_scheduler.py:197-205,296-327,895-928,999-1011,1185-1227,1230-1246,1283-1300</code>；`components/code2wav.py:380-402,419-462`；<code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>。
+来源：`components/codec_state_pool.py:13-24,63-130`；<code>components/<wbr>code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300</code>；`components/code2wav.py:380-402,419-462`；<code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>。
 
 ## 第 4 步 · 测量首个窗口和后续窗口
 

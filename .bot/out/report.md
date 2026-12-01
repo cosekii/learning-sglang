@@ -7,6 +7,16 @@
 - **硬门**：最终 `npm run build` **79 页**通过；Ch.18 transcript 重生成 **5 步、0 flags**；Steps 1／3 readability 均 **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 18`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 1／3 三宽度字号门及 `git diff --check` 全过。未跑全站回归、真实训练、模型、GPU、CI、辅助技术或主人最终视觉验收。
 - **证据与清理**：代表图 `.bot/out/ml77-s1-audit-r5/en-desktop-direct-p4.png`、`.bot/out/ml77-s3-audit-r7/en-desktop-direct-p3.png` 及中文手机图已生成；当前模型不支持 PNG 输入，主线程和 reviewer 均未目检，结论来自 pinned 原文、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。复看前运行 `npx astro dev --background --port 4652`，打开 `http://localhost:4652/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=3`。下一单元先处理 ML-78，再按顺序处理 ML-80；P2 最多两个，仍不碰保护清单。
 
+## 2026-12-01 13:18 PST · lane k1 · Omni-86 Chapter 10 Step 3 两种 slot 的归还因果
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `286e49a7`，工作树干净。按指定下一单元只处理 **Omni-86**，不重改 Omni-11／68 或其他 queued 材料。改动限 Chapter 10 Step 3 的组件、双语 deep、双语 MDX、生成 transcript 和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **两条因果**：舞台直接区分 codec-state slot（已存解码状态）与 D2H slot（GPU→CPU 复制用的 pinned 缓冲）。`state_lock` 下，下一个领取者的 decode 在同一 stream 排在旧工作之后，所以中止只归还状态 slot；输入 chunks 仍等 GPU 读完。`pinned_free` 统一改成「复制完成后可再次分配的 D2H slot」，不再写成空 slot 或已释放内存。卡片相位标为构造顺序，多次 `reap_retired` 可按另一顺序看到完成。MDX 和 deep 补上实际 acquire／release 行：`codec_state_pool.py:120-130`、`code2wav_scheduler.py:296-327,867-928`，事实固定到 `sglang-omni@3a31bd72`。
+- **呈现与独立冷读**：首轮矩阵发现英文手机图例、`state_lock`、反例和构造顺序长文本出界，另有一处 D2H 卡片注释出界；缩短手机专版并恢复短注释后，标题与 loops 仍需再缩短为 `Codec state · 2/3`，最终几何全过。独立冷读随后指出只写「同一 stream」仍缺少下一个领取者排在旧工作之后这一环，首轮 fresh 分为易读 **11/12**、原十二项 **23/24**。补上这层舞台因果后，同一 reviewer 给 **scoped GO，剩余 must-fix 0**，fresh 分为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。R1 为「vocoder 留下旧工作的记录，下个窗口只读 10 帧新内容；中止后，下一个使用者在同一 GPU 队列里排在旧工作后面，旧输入和复制缓冲分别等自己的工作完成。」没有沿用此前作者 24/24，也不自行关闭 Omni-86。
+- **扩展矩阵与负控**：`.bot/out/omni86-after-r3/report.json` 为 **6 入口 × 13 相＝78 舞台状态＋8 drawer 状态、`failures=[]`、`negativeControlDetected=true`**。覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 全相位，逐项核对五张卡状态、下一个领取者的顺序、状态 slot 与 chunks 分离、`pinned_free` 复制完成条件、构造顺序、逐卡容纳、逐相图例对象、ARIA、文字重叠、SVG 出界和页面横溢。drawer 覆盖双语 1440／360／390／430 px，检查正文、公式、表格、代码、MDX 出处行和焦点往返。舞台最低 **11.760 CSS px**，drawer 状态最低 **10.760 CSS px**。把 `pinned_free` 篡改成 `empty slot to reuse` 的负控会被检出。可复跑 `BASE=http://localhost:4521/learning-sglang node .bot/out/omni86-causal-audit.mjs`。
+- **硬门**：最终 `npm run build` **79 页**通过；Chapter 10 transcript 连续两次生成一致，**8 步、0 flags、2,407 词**，SHA-256 `b75c64f92c41876858d8fa850b37ece39abd2beaa479df6addcfb0e0cb1182e0`；Step 3 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 10`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 3 中文三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni86-after-r3/s3-en-desktop-direct-p8.png` 和 `s3-zh-390-direct-p12.png` 已生成；当前模型不支持 PNG 输入，主线程和 cold reader 均未目检或声称视觉通过。结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或主人最终视觉验收。自起 **4521** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4521`，打开 `http://localhost:4521/learning-sglang/omni/ch/10-vocoder-optimization/?step=3`。Omni-86 留协调固定复审，下一轮先重读 direction 和 review。
+
+
 ---
 
 ## 2026-12-01 12:38 PST · lane k1 · Omni-11／68 Chapter 7 Step 6 交付与取消释放

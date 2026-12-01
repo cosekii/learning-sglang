@@ -80,8 +80,10 @@ Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_schedul
 - A stream claims its slot when its first codes arrive. Only later windows can reuse the state that the first window wrote.
 - Slots are finite. If none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state.
 - After the frame comparison, a second scene aborts the same constructed request A after its last window is queued. Orange marks saved work or resources not yet released; red marks unsafe immediate reuse. The desktop's final legend removes orange after all five cards finish. The phone keeps its visible saved-work panel and orange legend.
-- `D2H` is a GPU → CPU copy. A CUDA event checks whether the GPU has finished the last queued read. `pinned_retired` is a slot still owned by that copy; `pinned_free` is an empty slot that can be reused.
-- The cards retire the D2H copy first and release `codec_slot` in the next phase. They then record the CUDA event and hold `retired_chunks`, release those chunks after the event completes, and move the D2H slot to `pinned_free` only after its copy query completes. The red card rejects immediate reuse because the queued window can still read those chunks.
+- The two slots are different. A `codec-state slot` holds decoder state. A `D2H slot` is a pinned buffer for a GPU → CPU copy.
+- Under `state_lock`, every decode using the codec-state slot is already queued on one stream, an ordered GPU work queue. A later owner's decode therefore runs after the previous owner's decode, so abort can return the state slot immediately. This returns only the slot to the codec pool; it does not free the input chunks.
+- `pinned_retired` is a D2H slot still owned by its copy. `pinned_free` is a D2H slot that can be allocated again after that copy completes. It does not mean the bytes are empty or the memory has already been released.
+- The cards use a constructed phase order, not a guarantee that separate `reap_retired` calls complete in that order. A CUDA event checks the last queued read before chunks are released. The D2H copy has its own query before its slot becomes reusable. The red card rejects immediate chunk reuse because the queued window can still read those chunks.
 
 ### Formula and symbols
 
@@ -102,17 +104,17 @@ The slot avoids 25 input frames in this later window. This is a frame-count comp
 
 ### Abort after the last queued window
 
-`release_stream_resources` first moves the pending D2H slot into `pinned_retired` and sets `state.pending = None`. It releases codec slot 0 and sets `codec_slot = None`. The codec slot can return immediately because all of its decodes were queued under `state_lock` on one stream.
+`release_stream_resources` first moves the pending D2H slot into `pinned_retired` and sets `state.pending = None`. It releases codec slot 0 and sets `codec_slot = None`. The codec slot can return immediately because all of its decodes were queued under `state_lock` on one stream. The next owner's decode joins that same stream after the previous owner's work. Returning the slot changes pool bookkeeping; it does not release or overwrite the input chunks.
 
 The cleanup then records a CUDA event after the last queued window read and moves A's chunks into `retired_chunks`. Setting `state.chunks = []` detaches the request's list, but `retired_chunks` still owns the tensors. While `event.query()` is false, `reap_retired` keeps that entry. After the event completes, a later `reap_retired` drops the entry and releases the tensors.
 
-The pending D2H copy has its own completion query. `reap_retired` leaves its slot in `pinned_retired` while `slot.query()` is false. Only a completed copy lets the scheduler move that slot into `pinned_free`. The red immediate-reuse card is a counterexample, not another path taken by request A.
+The pending D2H copy has its own completion query. `reap_retired` leaves its slot in `pinned_retired` while `slot.query()` is false. Only a completed copy lets the scheduler move that slot into `pinned_free`, where `acquire_slot()` can allocate it again. The phase order is constructed for this explanation; separate `reap_retired` calls can observe chunk and copy completion in a different order. The red immediate-reuse card is a counterexample, not another path taken by request A.
 
 ### Next
 
 The next step puts public first-window and later-window timings on one scale, including the first window's extra state-writing cost.
 
-Sources: `components/codec_state_pool.py:13-24,63-115`; <code>components/<wbr>code2wav_scheduler.py:197-205,296-327,895-928,999-1011,1185-1227,1230-1246,1283-1300</code>; `components/code2wav.py:380-402,419-462`; <code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>.
+Sources: `components/codec_state_pool.py:13-24,63-130`; <code>components/<wbr>code2wav_scheduler.py:197-205,296-327,867-928,999-1011,1185-1227,1230-1246,1283-1300</code>; `components/code2wav.py:380-402,419-462`; <code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>.
 
 ## Step 4 · Measure the first and later windows
 
