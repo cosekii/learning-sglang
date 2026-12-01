@@ -342,7 +342,7 @@
         {/if}
         <rect data-container="request" x={phone ? 25 : 330} y={phone ? 255 : 85} width={phone ? 250 : 355} height={phone ? 275 : 280} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" />
         <text x={phone ? 55 : 507.5} y={phone ? 281 : 112} text-anchor={phone ? 'start' : 'middle'} class="label">{t('ONE REQUEST', '一次请求')}</text>
-        <rect data-container="header" x={phone ? 40 : 350} y={phone ? 300 : 135} width={phone ? 220 : 315} height="105" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
+        <rect data-container="header" x={phone ? 40 : 350} y={phone ? 300 : 135} width={phone ? 220 : 315} height={phone ? 112 : 105} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
         {#if phase >= 1}
           <text x={phone ? 55 : 370} y={phone ? 322 : 150} class="mono" transition:fade>Authorization</text>
         {/if}

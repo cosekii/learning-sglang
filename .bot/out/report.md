@@ -5513,3 +5513,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **74 页**通过；`BOOK=voxt ONLY=6 node scripts/transcript.mjs` 为 8 steps、0 flags，连跑两次无 diff，**1,186 词**，SHA-256 `f1deb92a6ce1a6427a1d63b6be47730d390c72ade3fb544ac50f140bbe424662`；`readability` 8 步 0 机械问题；`deep-check 6` 8 sections ok；`zh-check` all clear；英中 360／390／430 mobile `no layout breaks`；`git diff --check` 干净。
 - **证据边界**：本模型无图像输入，未声称视觉通过；以上为固定源码、真实浏览器 DOM、相位、几何与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理与下一步**：自起 **4333** dev server 已停，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看：`npx astro dev --background --port 4333 --config .bot/out/astro-z02.mjs`，`http://localhost:4333/learning-sglang/voxt/ch/compose-and-cleanup/?step=2`。Voxt-06 是否关闭归协调固定复审；不改已关闭项。按 direction 下一步做 **Voxt-07**，再 08→13 的 Ch.19–20，再做 P1 Voxt-15；Voxt-23 仍排在这些之后。
+
+---
+
+## 2026-11-30 21:10 PST · lane d · Voxt-24 第 5 章 Step 6 手机 Header 底边越界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `cb6f8554`，工作树干净。direction 的 P0／P1（Voxt-04／06／07／08／13 Ch.19–20／15）与 Voxt-23 都已推、待固定复审，按「等复审的批次不动」不返工；本轮只做唯一未修的开放项 **Voxt-24**（P2）。只改 `LanguageModelConnection.svelte` 第 6 步 Header 的手机高度，另加定向探针、复跑既有 18 入口矩阵、更新本报告；未改舞台文字、caption、双语 deep、transcript、其他章、其他书或第 1 本受保护英文。
+- **问题复现**：`data-container="header"` 手机底边为 SVG y=405，说明行 `one space + full key`／「一个空格 + 完整钥匙」基线 y=404，字框底边落到 Header 外。定向探针 `.bot/out/voxt24-header.mjs` 在 360／390／430 px 实测越界 **1.92／1.82／1.69 CSS px**（英中同值），与固定复审的 **1.924／1.824／1.691** 一致。
+- **修复**：Header 高度仅在手机从 105 改为 112（桌面仍 105），说明行与钥匙终点都不动，只把容器底边延伸出去；未移动说明行、未改钥匙落点。这是 finding 允许的「增高 Header」选项。
+- **复跑证据**（同一探针，`.bot/out/voxt24-header/report.json`）：英中 × 360／390／430 px 的首相和末相各一次。末相说明行字框底边距 Header 底边改为 **−5.61／−6.41／−7.47 CSS px**（负数表示在内部），Header 底边距下方正文仍留 **19.6／21.7／24.49 px**；六个视口首末相 `overlaps=0`、`clipped=0`、`pageOverflow=0`。`failures=0`。
+- **机制不退化**：复跑既有 `.bot/out/voxt05-matrix.mjs` 的 **18 入口**（英桌面、中文桌面、中文 390 × direct／前步 × Steps 2／5／6），全部 `missingPhases=-`、`clipFail=0 cardCard=0 cardText=0 cardSolid=0 paintFail=0 textOverlap=0 textClip=0`。Step 6 钥匙仍按原路径进入 Header，未被加高的容器影响。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **74 页**通过；`BOOK=voxt ONLY=5` transcript **8 steps、0 flags**，重生成哈希仍为 `f87e982ef5adce9471df4d83ba70c9e1c6d4415c588c77737b6575354b704d39`、**1,080 词**（只改几何，正文零 diff）；readability **8 步 0 机械问题**；`deep-check 5` 8 sections ok；`BASE=4390 BOOK=voxt ONLY=5` zh-check all clear；`BOOK=voxt ONLY=5 node scripts/mobile.mjs <base>` 英中 360／390／430 `no layout breaks`；`ONLY=5 STEP=6 LANG=zh` 字号门通过；`git diff --check` 干净。
+- **评分**：Step 6 原 #4 按固定复审保留 **1/2**，本轮不重打机制分，也不改变 Voxt-05／20 的已关闭机制 verdict；无新增 finding。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、相位、几何与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。本地查看：`npx astro dev --background --port 4390 --config .bot/out/astro-z02.mjs`，`http://localhost:4390/learning-sglang/voxt/ch/language-model-connection/?step=6`。
+- **清理与下一步**：自起 **4390** dev server 收尾停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。Voxt-24 是否关闭归协调固定复审；其余已推项保持待审，不自行核销。本书开放项只剩待复审批次，下一轮按复审新增项或 direction 更新处理。

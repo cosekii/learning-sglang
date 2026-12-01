@@ -1,0 +1,403 @@
+{
+  "generatedAt": "2026-12-01T05:08:14.801Z",
+  "base": "http://localhost:4390/learning-sglang",
+  "entries": [
+    {
+      "lang": "en",
+      "width": 360,
+      "phases": {
+        "0": {
+          "phase": 0,
+          "svgScale": 1.076,
+          "header": {
+            "x": 43.04,
+            "y": 322.81,
+            "w": 236.73,
+            "h": 120.51,
+            "bottom": 443.32,
+            "right": 279.77
+          },
+          "body": {
+            "x": 43.04,
+            "y": 457.31,
+            "w": 236.73,
+            "h": 80.7,
+            "bottom": 538.01,
+            "right": 279.77
+          },
+          "line": null,
+          "belowHeader": null,
+          "gapToBody": null,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        },
+        "final": {
+          "phase": 4,
+          "svgScale": 1.076,
+          "header": {
+            "x": 43.04,
+            "y": 322.81,
+            "w": 236.73,
+            "h": 120.51,
+            "bottom": 443.32,
+            "right": 279.77
+          },
+          "body": {
+            "x": 43.04,
+            "y": 457.31,
+            "w": 236.73,
+            "h": 80.7,
+            "bottom": 538.01,
+            "right": 279.77
+          },
+          "line": {
+            "s": "one space + full key",
+            "y": 423.71,
+            "bottom": 437.71
+          },
+          "belowHeader": -5.61,
+          "gapToBody": 19.6,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "phases": {
+        "0": {
+          "phase": 0,
+          "svgScale": 1.176,
+          "header": {
+            "x": 47.04,
+            "y": 352.81,
+            "w": 258.73,
+            "h": 131.71,
+            "bottom": 484.52,
+            "right": 305.77
+          },
+          "body": {
+            "x": 47.04,
+            "y": 499.81,
+            "w": 258.73,
+            "h": 88.2,
+            "bottom": 588.01,
+            "right": 305.77
+          },
+          "line": null,
+          "belowHeader": null,
+          "gapToBody": null,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        },
+        "final": {
+          "phase": 4,
+          "svgScale": 1.176,
+          "header": {
+            "x": 47.04,
+            "y": 352.81,
+            "w": 258.73,
+            "h": 131.71,
+            "bottom": 484.52,
+            "right": 305.77
+          },
+          "body": {
+            "x": 47.04,
+            "y": 499.81,
+            "w": 258.73,
+            "h": 88.2,
+            "bottom": 588.01,
+            "right": 305.77
+          },
+          "line": {
+            "s": "one space + full key",
+            "y": 462.11,
+            "bottom": 478.11
+          },
+          "belowHeader": -6.41,
+          "gapToBody": 21.7,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "phases": {
+        "0": {
+          "phase": 0,
+          "svgScale": 1.3094,
+          "header": {
+            "x": 52.38,
+            "y": 392.81,
+            "w": 288.06,
+            "h": 146.65,
+            "bottom": 539.46,
+            "right": 340.44
+          },
+          "body": {
+            "x": 52.38,
+            "y": 556.48,
+            "w": 288.06,
+            "h": 98.2,
+            "bottom": 654.69,
+            "right": 340.44
+          },
+          "line": null,
+          "belowHeader": null,
+          "gapToBody": null,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        },
+        "final": {
+          "phase": 4,
+          "svgScale": 1.3094,
+          "header": {
+            "x": 52.38,
+            "y": 392.81,
+            "w": 288.06,
+            "h": 146.65,
+            "bottom": 539.46,
+            "right": 340.44
+          },
+          "body": {
+            "x": 52.38,
+            "y": 556.48,
+            "w": 288.06,
+            "h": 98.2,
+            "bottom": 654.69,
+            "right": 340.44
+          },
+          "line": {
+            "s": "one space + full key",
+            "y": 514.99,
+            "bottom": 531.99
+          },
+          "belowHeader": -7.47,
+          "gapToBody": 24.49,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "phases": {
+        "0": {
+          "phase": 0,
+          "svgScale": 1.076,
+          "header": {
+            "x": 43.04,
+            "y": 322.81,
+            "w": 236.73,
+            "h": 120.51,
+            "bottom": 443.32,
+            "right": 279.77
+          },
+          "body": {
+            "x": 43.04,
+            "y": 457.31,
+            "w": 236.73,
+            "h": 80.7,
+            "bottom": 538.01,
+            "right": 279.77
+          },
+          "line": null,
+          "belowHeader": null,
+          "gapToBody": null,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        },
+        "final": {
+          "phase": 4,
+          "svgScale": 1.076,
+          "header": {
+            "x": 43.04,
+            "y": 322.81,
+            "w": 236.73,
+            "h": 120.51,
+            "bottom": 443.32,
+            "right": 279.77
+          },
+          "body": {
+            "x": 43.04,
+            "y": 457.31,
+            "w": 236.73,
+            "h": 80.7,
+            "bottom": 538.01,
+            "right": 279.77
+          },
+          "line": {
+            "s": "一个空格 + 完整钥匙",
+            "y": 423.71,
+            "bottom": 437.71
+          },
+          "belowHeader": -5.61,
+          "gapToBody": 19.6,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "phases": {
+        "0": {
+          "phase": 0,
+          "svgScale": 1.176,
+          "header": {
+            "x": 47.04,
+            "y": 352.81,
+            "w": 258.73,
+            "h": 131.71,
+            "bottom": 484.52,
+            "right": 305.77
+          },
+          "body": {
+            "x": 47.04,
+            "y": 499.81,
+            "w": 258.73,
+            "h": 88.2,
+            "bottom": 588.01,
+            "right": 305.77
+          },
+          "line": null,
+          "belowHeader": null,
+          "gapToBody": null,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        },
+        "final": {
+          "phase": 4,
+          "svgScale": 1.176,
+          "header": {
+            "x": 47.04,
+            "y": 352.81,
+            "w": 258.73,
+            "h": 131.71,
+            "bottom": 484.52,
+            "right": 305.77
+          },
+          "body": {
+            "x": 47.04,
+            "y": 499.81,
+            "w": 258.73,
+            "h": 88.2,
+            "bottom": 588.01,
+            "right": 305.77
+          },
+          "line": {
+            "s": "一个空格 + 完整钥匙",
+            "y": 462.11,
+            "bottom": 478.11
+          },
+          "belowHeader": -6.41,
+          "gapToBody": 21.7,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        }
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "phases": {
+        "0": {
+          "phase": 0,
+          "svgScale": 1.3094,
+          "header": {
+            "x": 52.38,
+            "y": 392.81,
+            "w": 288.06,
+            "h": 146.65,
+            "bottom": 539.46,
+            "right": 340.44
+          },
+          "body": {
+            "x": 52.38,
+            "y": 556.48,
+            "w": 288.06,
+            "h": 98.2,
+            "bottom": 654.69,
+            "right": 340.44
+          },
+          "line": null,
+          "belowHeader": null,
+          "gapToBody": null,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        },
+        "final": {
+          "phase": 4,
+          "svgScale": 1.3094,
+          "header": {
+            "x": 52.38,
+            "y": 392.81,
+            "w": 288.06,
+            "h": 146.65,
+            "bottom": 539.46,
+            "right": 340.44
+          },
+          "body": {
+            "x": 52.38,
+            "y": 556.48,
+            "w": 288.06,
+            "h": 98.2,
+            "bottom": 654.69,
+            "right": 340.44
+          },
+          "line": {
+            "s": "一个空格 + 完整钥匙",
+            "y": 514.99,
+            "bottom": 531.99
+          },
+          "belowHeader": -7.47,
+          "gapToBody": 24.49,
+          "insideHeader": true,
+          "overlaps": [],
+          "clipped": [],
+          "pageOverflow": 0,
+          "ok": true
+        }
+      }
+    }
+  ],
+  "failures": 0
+}
