@@ -239,6 +239,6 @@ The pinned `tests/test_chunked_gae.py:12-60` compares serial and chunked advanta
 
 ### Next
 
-This is the chapter's closing comparison. Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. No later ready chapter receives a new question here.
+Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. Chapter 20 opens the new `rl-batch-shapes` part with a separate constructed example: three responses of lengths 2, 3 and 4 are padded into one GAE batch. It does not continue this chapter's 131,072-token timing example.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`; <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:426-565` and `tests/test_chunked_gae.py:12-60`.
