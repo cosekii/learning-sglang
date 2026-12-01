@@ -269,11 +269,11 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 ### 公式
 
 $$
-\begin{aligned}
-\text{system} = [\,&\text{任务层},\ \text{全词典备注},\\
-&\text{scene},\ \text{小词典术语表（如有）},\\
-&\text{输出约定},\ \text{清理示例（如有）}\,]
-\end{aligned}
+\begin{gathered}
+\text{system} = [\text{任务层},\ \text{全词典备注},\\
+\text{scene},\ \text{小词典术语表（如有）},\\
+\text{输出约定},\ \text{清理示例（如有）}]
+\end{gathered}
 $$
 
 $$\text{messages} = [\text{system},\ \ldots\text{history},\ \text{user}]$$

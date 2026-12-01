@@ -93,10 +93,11 @@ The next four steps walk this map one destination at a time, each marked "k of 4
 `dict.Hints` clones the terms and sorts them stably by `UpdatedAt`, newest first (`Voxt/internal/dict/dict.go:95`). It then keeps them in order when they are enabled, non-empty, and not seen before ignoring case (`dict.go:100-103`). So two terms in give two hints out.
 
 $$
-\begin{aligned}
-\text{hints} = [\,&\text{enabled terms},\\
-&\text{sorted by } UpdatedAt \text{ newest first}\,]
-\end{aligned}
+\begin{gathered}
+\text{hints} = [\text{enabled terms},\\
+\text{sorted by } UpdatedAt\\
+\text{newest first}]
+\end{gathered}
 $$
 
 | Symbol | Meaning | Source |
@@ -145,10 +146,11 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 - A term already written as itself is left alone, so running this twice does not break it (`alias.go:90`).
 
 $$
-\begin{aligned}
-&\text{replace}(\text{Preeya}) = \text{Priya}\\
-&\text{when the dictionary and the term are enabled}
-\end{aligned}
+\begin{gathered}
+\text{replace}(\text{Preeya}) = \text{Priya}\\
+\text{when the dictionary}\\
+\text{and the term are enabled}
+\end{gathered}
 $$
 
 | Symbol | Meaning | Source |
@@ -200,11 +202,17 @@ If no term matches from a large dictionary, or no matched term's line fits the c
 $$
 C = \begin{cases}
 \text{all distinct terms}, & n \le 30\\
-\text{terms named by term or alias}, & n > 30
+\text{terms the text names}, & n > 30
 \end{cases}
 $$
 
-$$G = \text{the longest prefix of } C \text{ with } |G| \le 60 \text{ and } B(G) \le 2000$$
+$$
+\begin{gathered}
+G = \text{the longest prefix of } C\\
+\text{with } |G| \le 60\\
+\text{and } B(G) \le 2000
+\end{gathered}
+$$
 
 $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
@@ -269,12 +277,13 @@ A row's `store.Term.Note` is private; the source says “not sent anywhere” (`
 ### Formula
 
 $$
-\begin{aligned}
-\text{system} = [\,&\text{task layers},\\
-&\text{dictionary notes},\ \text{scene},\\
-&\text{small-dictionary glossary (if any)},\\
-&\text{output rules},\ \text{cleanup example (if any)}\,]
-\end{aligned}
+\begin{gathered}
+\text{system} = [\text{task layers},\\
+\text{dictionary notes},\ \text{scene},\\
+\text{small-dictionary glossary}\\
+\text{(if any)},\ \text{output rules},\\
+\text{cleanup example (if any)}]
+\end{gathered}
 $$
 
 $$\text{messages} = [\text{system},\ \ldots\text{history},\ \text{user}]$$
