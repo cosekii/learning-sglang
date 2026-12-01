@@ -6234,3 +6234,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：只修 deep 呈现，不重打整章机制分，不改 Ch.8 既有分数；Voxt-32 是否关闭归协调固定复审。按 direction 后续取 **Voxt-33**（Ch.11 手机 deep 路径、commit 与公式横溢）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`scrollWidth`／`clientWidth`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
+
+---
+
+## 2026-12-01 · lane d · Voxt 11 手机 deep 路径、commit 与公式横溢（Voxt-33）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `17d1c416`，工作树干净。按 direction 取 **Voxt-33**（Ch.11 `models-and-app-updates` Steps 1–3、5 的双语 deep drawer）。只改该章双语 deep；未改舞台、caption、组件、其他章或第 1 本英文原文。提交 `95caed74`，已推 `origin/tutorials`。
+- **复现**：`.bot/out/voxt16-deep-overflow.mjs` 复跑目标 4 步 × 英中 × 360／390／430，共 **24 状态中 21 个** `.deep-body` 横溢（client 360 时最大 scroll **478**，即超出 **118 px**）；Steps 4／6 复跑 **16/16 全过**，未改。Step 2 另报 `.katex-error`。
+- **根因**：① 单行 `$$…$$` 被 remark-math 当行内数学，没生成 `.katex-display` 滚动容器，长公式直接撑宽 `.deep-body`；② 四列表的代码引用、`2,467,856,503` 等长 token 和表内行内求和不能断行，列宽顶出内容区；③ Step 2 的 `$\$HUB$` 写法解析成 `\HUB`，KaTeX 抛 ParseError。
+- **修复**：Steps 1／2／3／5 的长公式改成多行 `$$` 的 `aligned` 并在语义处拆行（sum/ratio、snapshot join、LFS 校验、job/VAD share、update done）；Steps 1／2／3／5 的宽表包进 `<div style="overflow-x:auto">`，表格只在自身容器内横向滚动（EVAL 允许），不撑大 `.deep-body`；Step 2 的完整 commit 路径改成 `<code>` 加 `<wbr>`；`$\$HUB$` 改为 `<code>$HUB</code>`。
+- **证据**：`voxt16-deep-overflow` 复跑 **48／48 个 drawer 状态全过**（6 步 × 英中 × 桌面 1440／360／390／430，`client=scroll`），无原始 `$$`、无字面 `<wbr>`／`&lt;`、无 `.katex-error`；另跑公式探针确认每个 `.katex-display` 的 `scrollWidth ≤ clientWidth`、图内无行内 `.katex` 越界。代表图：`.bot/out/voxt33-shots/{en-360-s2,zh-360-s2,en-360-s5,zh-360-s5,en-390-s1,zh-390-s3}.png`；复跑报告 `.bot/out/voxt33-full/report.json`、`.bot/out/voxt33-r2/report.json`。
+- **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=11 npm run transcript` 6 steps、重生成零 diff；`BOOK=voxt ONLY=11 npm run mobile` 与 `LANG=zh` 三宽度 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 11` ok；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=11 npm run readability` 6 步 0 mechanical problem；`git diff --check` 干净。
+- **环境记录**：本工作树的 `node_modules` 是指向协调 checkout `~/code/learning-sglang/node_modules` 的软链，其 `.vite` 缓存对 lane 只读（`EPERM unlink …/_metadata.json`），默认 `astro dev`／`astro build` 起不来。本轮用临时 `astro.config.lanetmp.mjs`（局部 `cacheDir: ./.vite-cache` 并放行真实 `node_modules` 路径）跑 build 与所有门，收尾已删除该文件与 `.vite-cache/`；仓库 diff 只有两个 deep 文件。后续 lane 若遇同样 EPERM，可照此临时配置，不写入协调 checkout。
+- **评分边界**：只修 deep 呈现与 Step 2 的 KaTeX 错误，不重打整章机制分，不改 Ch.11 既有分数；Voxt-33 是否关闭归协调固定复审。按 direction，**Voxt-32 已在 `484be401` 完成**，后续取 **Voxt-34**（Ch.17 `rewrite-and-translate` Step 2 的 `SelectionRead.swift` 路径）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`scrollWidth`／`clientWidth`、KaTeX 探针与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理**：本轮自起的 4321 dev server 已停止；headless Chrome 与 `cdp-*` 临时目录已关闭、删除（仅清理本 lane 的 fence 与默认 tmp 目录）。
