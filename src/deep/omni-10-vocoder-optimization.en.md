@@ -66,7 +66,7 @@ The group still returns three sound chunks. The scheduler can replay at most eig
 
 Batching shares a call across requests. The next mechanism reduces repeated frames inside one request by keeping its decoder work between windows.
 
-Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_scheduler.py:999-1079`; `tests/unit_test/qwen3_omni/test_code2wav_batching.py:111-191`.
+Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_scheduler.py:999-1079`; <code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_batching.py:111-191</code>.
 
 ## Step 3 · Keep decoder work between windows
 
@@ -246,7 +246,7 @@ $$V_{\mathrm{Qwen}}=(\text{ready windows},\text{codec slots},\text{exact Code2Wa
 
 $$V_{\mathrm{MiniCPM}}=(\text{session chunks},\text{saved work},\text{chunk loop})$$
 
-$$V_{\mathrm{Fish}}=(\text{completed requests only},\text{old code frames + sound tail},\text{no connected graph})$$
+$$\begin{aligned}V_{\mathrm{Fish}}=(&\text{completed requests only},\\&\text{old code frames + sound tail},\\&\text{no connected graph})\end{aligned}$$
 
 ### Not expanded in this deep dive
 
@@ -258,7 +258,7 @@ Fish blends the retained sound tail into the next window with `crossfade`. The s
 
 Fish's vocoder receives ten codebook rows for each audio frame. The last step follows that input to the question the next chapter answers: which generation loops produce the rows?
 
-Sources: `models/minicpm_o/components/tts_runtime.py:47-76,92-121,240-260`; `models/minicpm_o/components/token2wav/flow.py:408-448,737-800`; `models/fishaudio_s2_pro/streaming_vocoder.py:43-66`; `scheduling/audio_vocoder.py:80-114,116-224`; `scheduling/audio_stream.py:187-239,242-333`; `models/fishaudio_s2_pro/stages.py:522-552`.
+Sources: <code>models/minicpm_o/components/<wbr>tts_runtime.py:47-76,92-121,240-260</code>; <code>models/minicpm_o/components/<wbr>token2wav/<wbr>flow.py:408-448,737-800</code>; <code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:43-66</code>; `scheduling/audio_vocoder.py:80-114,116-224`; `scheduling/audio_stream.py:187-239,242-333`; <code>models/fishaudio_s2_pro/<wbr>stages.py:522-552</code>.
 
 ## Step 8 · Follow ten codebook entries into Fish's vocoder
 
@@ -291,4 +291,4 @@ $$E=10\times1=10\ \text{entries}$$
 
 Chapter 11, `11-fish-s2-pro`, opens the Dual-AR generation path behind the ten question marks and follows the resulting codes into the streaming vocoder.
 
-Sources: `models/fishaudio_s2_pro/streaming_vocoder.py:102-106`; `models/fishaudio_s2_pro/payload_types.py:35-50`.
+Sources: <code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:102-106</code>; <code>models/fishaudio_s2_pro/<wbr>payload_types.py:35-50</code>.

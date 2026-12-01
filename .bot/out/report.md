@@ -22,6 +22,22 @@
 
 ---
 
+## 2026-11-30 16:20 PST · lane k1 · Omni-14 第 10 章八步机制动画返工
+
+- **单元与范围**：开始 HEAD=origin=`ba080c1e`，工作树干净。按 direction 处理开放 P0 **Omni-14**。只改 Omni 10、对应生成 transcript、本章审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。本地 `node_modules` 原先是指向协调 checkout 的符号链接，已改为本目录内安装，后续命令不再写入该链接目标。
+- **逐步教程提交**：`bc0a4679`（Step 1 无状态窗口）、`f3e2324c`（Step 2 共享 batch）、`f217e202`（Step 3 codec-state slot）、`092d3b4f`（Step 5 graph key）、`6691c376`（Step 7 初版对照）、`5717cb9f`（Step 8 Fish 输入）、`916ff616`（Step 7 机制返工）。Steps 4／6 保留原有完整测量动画。两次 push rejected 均按规 `pull --rebase origin tutorials` 后推送，没有 force-push。
+- **机制修复**：Step 1 的旧帧、新帧、vocoder 和输出在原位改变状态；Step 2 的共享组按 B=0→1→2→3 组成，再执行一次并交出三份输出；Step 3 的 slot 依次 empty→write→saved→read；Step 5 先检查 B/T/kind，再选择 REPLAY 或 EAGER；Step 8 的十个条目分批就绪，vocoder 才消费 10 个输入并产出一个音频帧。双语 deep 同步这些相位。
+- **独立冷读与返工**：`pstack-reviewer` 因模型配置不存在未运行，不计证据。`general` reviewer 首轮判 **15/16、Step 7 NO-GO**，指出该步仍只换标签且 loops 徽标无效。Step 7 随后改为每个模型都形成两项 batch、产生一次调用和两份输出、写入并读取保留状态、路由 graph；保留 padding／trimming／crossfade 等内容的 deep 明确标为图外。原 reviewer 复跑英中桌面、中文 390 px、direct／前步入口的全部七相后给 **scoped GO**，确认 R6=2 和 loops 徽标成立。
+- **作者复评，非协调 verdict**：机制 R6 从固定 `6b44f6bb` 的 **10/16** 升为 **16/16**，R1–R5 **80/80**、易读 **96/96**、原十二项 **191/192**。Step 1 因独立开放的 P2 **Omni-61** 保持 **23/24** 和 **1 个冷读洞**，其余七步 **24/24、0 洞**；本单元不重写该 P2，也不宣告整章完整 GO。Omni-14 只记作者修复完成，是否关闭由协调固定复审决定。
+- **机制与呈现矩阵**：`.bot/out/omni14-final-matrix-r2/report.json` 为 **72 入口、195 个舞台状态＋24 个 deep 状态、`failures=[]`**。其中 direct 全相位 **147** 状态，前步入口首末相 **48** 状态；覆盖八步、英中桌面、中文 390 px 和两种入口。最低可见 SVG 字号 **11.76 CSS px**，文字重叠、SVG 出界、页面横溢和 deep 横溢均为 **0**。24 个 deep 状态均通过展开、焦点进入、Tab 圈定、Escape 关闭和焦点返回。首轮矩阵的中文断言与 drawer 等待问题修正后，第二轮完整重跑通过。
+- **本轮另修的 deep 呈现问题**：Step 2／7／8 的长来源路径补 `<wbr>`；Step 7 的 Fish 长公式改为多行 aligned。目标双语桌面和手机 deep 复测均无横溢，未改共享样式或其他章。
+- **硬门**：`npm run build` **73 页**通过；Omni 10 八步 readability、deep-check、zh-check、英中 360／390／430 px mobile、中文逐步字号门和 `git diff --check` 全部通过。transcript 连续两次重生成逐字一致，**2,074 词**，SHA-256 `b5c8367d0a92d4da0d3c3ad3fc404f637a5e56aee40cb42216e31fe7d8c52ea1`。
+- **可复现审计**：在本目录启动 4324 dev server 后运行 `BASE=http://localhost:4324/learning-sglang OUT=.bot/out/omni14-final-matrix-r2 node .bot/out/omni14-steps1-8-audit.mjs`。代表图 `.bot/out/omni14-final-matrix-r2/s7-en-desktop-direct-p4.png`。当前模型不能读取 PNG，未声称看过图或视觉通过；结论来自独立源码冷读、真实浏览器逐相 DOM、几何和交互探针。
+- **边界与下一步**：未跑全站回归、真实 SGLang-Omni、模型、GPU、vocoder benchmark 或主人最终视觉验收。按 direction 下一单元为 **Omni-02 的 Chapters 3／8**；Omni-77／55／78 和 Omni-61 保持原有队列。4324 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4324/learning-sglang/omni/ch/10-vocoder-optimization/?step=7`；查看前在本目录运行 `npx astro dev --background --port 4324`。
+
+
+---
+
 ## 2026-11-30 15:06 PST · lane k2 · Z25 · ML 16 Step 7 公开 PR 的 CI／Review 证据清单
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a65e553e`，工作树干净。本书没有未排队的开放 P0／P1；ML-47 保持 queued，ML-49 不返工，CH-40 归 `ch`。按 SOUL 的下一规划步做 **Z25**。只改 ML 16、对应规划对照、生成 transcript 和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。本章仍不宣告整章 GO。

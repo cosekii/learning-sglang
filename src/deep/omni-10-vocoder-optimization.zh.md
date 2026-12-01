@@ -66,7 +66,7 @@ $$C_{\mathrm{separate}}=3,\qquad C_{\mathrm{batch}}=1$$
 
 batching 让多个请求共享一次调用。下一种机制保留单个请求在窗口之间的解码工作，减少窗口内重复读取的帧。
 
-来源：`scheduling/streaming_vocoder.py:819-842`；`components/code2wav_scheduler.py:999-1079`；`tests/unit_test/qwen3_omni/test_code2wav_batching.py:111-191`。
+来源：`scheduling/streaming_vocoder.py:819-842`；`components/code2wav_scheduler.py:999-1079`；<code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_batching.py:111-191</code>。
 
 ## 第 3 步 · 在窗口之间保留解码工作
 
@@ -246,7 +246,7 @@ $$V_{\mathrm{Qwen}}=(\text{就绪窗口},\text{codec slots},\text{精确 Code2Wa
 
 $$V_{\mathrm{MiniCPM}}=(\text{session chunks},\text{已存工作},\text{chunk 循环})$$
 
-$$V_{\mathrm{Fish}}=(\text{只含已完成请求},\text{旧 code frames + 声音尾巴},\text{未接入 graph})$$
+$$\begin{aligned}V_{\mathrm{Fish}}=(&\text{只含已完成请求},\\&\text{旧 code frames + 声音尾巴},\\&\text{未接入 graph})\end{aligned}$$
 
 ### 本次深入讲解不展开
 
@@ -258,7 +258,7 @@ Fish 用 `crossfade` 把保留的声音尾巴混入下个窗口。舞台只标�
 
 Fish 的 vocoder 每个音频帧收到十行 codebook。最后一步跟着这份输入，引出下一章的问题：哪些生成循环写出这些行？
 
-来源：`models/minicpm_o/components/tts_runtime.py:47-76,92-121,240-260`；`models/minicpm_o/components/token2wav/flow.py:408-448,737-800`；`models/fishaudio_s2_pro/streaming_vocoder.py:43-66`；`scheduling/audio_vocoder.py:80-114,116-224`；`scheduling/audio_stream.py:187-239,242-333`；`models/fishaudio_s2_pro/stages.py:522-552`。
+来源：<code>models/minicpm_o/components/<wbr>tts_runtime.py:47-76,92-121,240-260</code>；<code>models/minicpm_o/components/<wbr>token2wav/<wbr>flow.py:408-448,737-800</code>；<code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:43-66</code>；`scheduling/audio_vocoder.py:80-114,116-224`；`scheduling/audio_stream.py:187-239,242-333`；<code>models/fishaudio_s2_pro/<wbr>stages.py:522-552</code>。
 
 ## 第 8 步 · 跟着十个 codebook 条目进入 Fish vocoder
 
@@ -291,4 +291,4 @@ $$E=10\times1=10\ \text{个条目}$$
 
 第 11 章 `11-fish-s2-pro` 打开十个问号背后的 Dual-AR 生成路径，再跟着生成的 codes 进入流式 vocoder。
 
-来源：`models/fishaudio_s2_pro/streaming_vocoder.py:102-106`；`models/fishaudio_s2_pro/payload_types.py:35-50`。
+来源：<code>models/fishaudio_s2_pro/<wbr>streaming_vocoder.py:102-106</code>；<code>models/fishaudio_s2_pro/<wbr>payload_types.py:35-50</code>。
