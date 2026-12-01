@@ -1,3 +1,14 @@
+## 2026-12-01 10:40 PST · lane d · Voxt-23 Chapter 17 focus strokes clear every visible text
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d2452cb7`，工作树干净。按 direction 处理 **Voxt-23（P2，Ch.17 Steps 1／2／6）**，其他 Voxt finding 不返工、不自关闭。改动只落在 `src/components/voxt/RewriteTranslate.svelte` 的 `motionFrames` 焦点框和本报告；transcript 重生成后逐字不变，未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **现状与修复**：`78fd8ca1` 已把描边移出文字，但实测最近余量只有 **0.63–1.39 px**，字体行框一换就会重新压字。逐相把 Steps 1／2／6 的框收紧或移开：Step 1 桌面末框 `h 48→44`、手机末框 `{y600,h60}→{y596,h40}`；Step 2 桌面四拍 `h 52→50`，末相焦点留在第 4 拍（恢复剪贴板的产出）而不压上方剪贴板行与下方两行说明；Step 6 桌面框 `h 52→51`。Steps 3／4 本轮未动。
+- **焦点矩阵**：`.bot/out/voxt23-focus/report.json` 覆盖 6 步 × 英中 × 1440／430／390／360 共 48 组合、逐相采样 **272 个相位状态**，`crossingCount=0`，最低可见字号 **10.130859375 CSS px**。Steps 1／2／6 的描边带与最近可见文字余量从 **0.63 px** 提升到 **≥3.35 px**（最小在手机 Step 2 phase 7 的剪贴板行）。
+- **主相位矩阵**：新增 `.bot/out/voxt23-main.mjs`，覆盖 6 步 × 5 视口（en/zh 1440、en/zh 390、en 360）加 zh-1440 前一步进入，逐相 **199 个相位状态**，文字重叠、SVG 出界、小于 10 CSS px 均为 **0 失败**，最低字号 **10.130859375 CSS px**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=voxt ONLY=17` transcript 重生成 **6 步**不变；`BOOK=voxt node scripts/deep-check.mjs 17` 通过；Steps 1／2／6 的 `BOOK=voxt ONLY=17 STEP=M` readability 各 **0 机械问题**；`BOOK=voxt ONLY=17` 手机 360／390／430 无布局断点，中文三步字体门通过；`BOOK=voxt ONLY=17` zh-check `all clear`；`git diff --check` 通过。
+- **证据边界与清理**：当前模型不能读取 PNG，未声称目检或视觉通过；结论来自真实 DOM 几何、逐相探针、生成 transcript 和机械门。自起 **4600** dev server 已停止；未跑真实 Voxt、GPU、CI、全站回归或主人最终视觉验收。下一候选按 direction 仍无新单元，等协调固定复审。
+
+---
+
 ## 2026-12-01 09:59 PST · lane k1 · Omni-83 Chapter 12 Step 8 FDB 测量边界
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `86627fd6`，工作树干净。按指定顺序只处理 **Omni-83**，已验收的 Omni-85 未返工。改动限于 Chapter 12 Step 8 的组件、FDB 数值、双语 deep、双语 MDX、生成 transcript、目标审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
