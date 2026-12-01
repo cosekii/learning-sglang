@@ -45,11 +45,11 @@ Where do those four counts go? Step 3 shows the document that holds them.
 - Two shelves: the **history** keeps each result's full text; the **activity:days** document keeps the counts.
 - The recording is not with every entry. It is kept only when `KeepAudio` is on, or as a retry copy for 7 days after a failure or cancel (Ch. 9 Step 5).
 - The document shows one entry wrapped in a `days` map, `{"days": {"2026-12-01": {"count": 4, "chars": 3200, "spoken": 3600, "audio_ms": 1500000}}}`, and a line that it holds no words.
-- A last line says Clear history keeps this document and Erase everything removes it.
+- A last line says Clear history keeps this document and Erase everything removes it on its success path. The document is a key in the SQLite database `voxtnew.db`, not a file of its own.
 
 ### In code
 
-The document's key is `"activity:days"` (`internal/activity/activity.go:14`), stored through `store.Documents`, not in the history table. `Log.Marshal` is `json.Marshal` on a `Log` whose `Days` map is tagged `days`, so the stored form is an object under the `days` key; a `Day` holds `count`, `chars`, `spoken` and `audio_ms` (`activity.go:19-25`, `:34-35`, `:97`). The package comment says the document is separate so the history's clean-up keeps the older days (`activity.go:1-5`), and Step 6 shows the two actions that touch it. Audio is a separate setting: `KeepAudio` defaults to off, and a failed or cancelled dictation keeps its recording as a retry copy for 7 days (Ch. 9 Step 5; `internal/session/run.go:553`, `:583`).
+The document's key is `"activity:days"` (`internal/activity/activity.go:14`), stored through `store.Documents`, not in the history table; it is a row in the `documents` table of `voxtnew.db` (`internal/store/sqlitestore/sqlitestore.go:45-46`, and `documents.go`'s `documentRepo.Put`), not a separate file. `Log.Marshal` is `json.Marshal` on a `Log` whose `Days` map is tagged `days`, so the stored form is an object under the `days` key; a `Day` holds `count`, `chars`, `spoken` and `audio_ms` (`activity.go:19-25`, `:34-35`, `:97`). The package comment says the document is separate so the history's clean-up keeps the older days (`activity.go:1-5`), and Step 6 shows the two actions that touch it. Audio is a separate setting: `KeepAudio` defaults to off, and a failed or cancelled dictation keeps its recording as a retry copy for 7 days (Ch. 9 Step 5; `internal/session/run.go:553`, `:583`).
 
 ### Next
 
@@ -100,12 +100,12 @@ What removes the counts? Step 6 shows the three actions.
 
 - The same starting pair of boxes: **history** (the words) and **activity:days** (the counts).
 - **Clear history**: the words are struck and marked removed; the counts stay kept.
-- **Erase everything** (success path): both are struck and marked gone, because the data folder goes. A file that will not delete stays; if it is `activity:days`, its counts stay too.
+- **Erase everything** (success path): both are struck and marked gone, because the data folder goes. A file that will not delete stays; if it is the database `voxtnew.db`, the counts stay with it (`activity:days` is a key in its `documents` table, not a file).
 - **History off**: a new result is not counted at all.
 
 ### In code
 
-Clear the history calls `History().DeleteAll(ctx, "")`, which deletes the history rows and their recordings, not the documents (`settings_privacy_controller.go:65-84`). Erase everything removes the data folder itself (`internal/datadir/datadir.go:417-433`, `RemoveAll(loc.Dir)`), which holds the store's documents, so the counts go too. `recordActivity` returns early when `KeepHistory` is off (`home_activity_controller.go:119`). The stage shows the success path: the erase code keeps a file it cannot delete and logs it, and Clear history can report an error, so nothing is promised to vanish unconditionally. If the file kept is `activity:days`, the counts stay with it.
+Clear the history calls `History().DeleteAll(ctx, "")`, which deletes the history rows and their recordings, not the documents (`settings_privacy_controller.go:65-84`). Erase everything removes the data folder itself (`internal/datadir/datadir.go:417-433`, `RemoveAll(loc.Dir)`), which holds the store's documents, so the counts go too. `recordActivity` returns early when `KeepHistory` is off (`home_activity_controller.go:119`). The stage shows the success path: the erase code keeps a file it cannot delete and logs it, and Clear history can report an error, so nothing is promised to vanish unconditionally. If the file kept is `voxtnew.db`, the counts stay; `activity:days` is a key in its `documents` table, not a separate file. Clear history is a success path too: a failed delete can leave some rows behind.
 
 ### Next
 

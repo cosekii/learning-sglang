@@ -32,8 +32,8 @@
     caption: 'Today is today’s characters; 30 days is the 30 days ending today. Speed is spoken characters a minute, over the whole log.',
     captionZh: '「今天」就是今天写的字数；「30 天」是到今天就结束的 30 天。速度是每分钟说出的字数，用整份日志来算。',
   }, {
-    caption: 'Clear history removes the words and keeps the counts. Erase works and both go; a file that will not delete stays with its counts.',
-    captionZh: '清空历史删掉文字、留下计数。顺利时两样都删；删不掉的文件留下，计数也留下。',
+    caption: 'Clear history removes the words and keeps the counts. Erase works and both go; a file that will not delete stays.',
+    captionZh: '清空历史删掉文字、留下计数。顺利时两样都删；删不掉的文件会留下。',
   }];
 
   // The constructed log: one entry per active day (src/voxt/numbers.ts).
@@ -69,8 +69,8 @@
     en: `The picture builds in order: today’s day entry shows its characters (${nf(todayChars)}). A bar of the window’s days with results then fills in groups, its running total climbing from the first days to the whole 30 natural days ending today, today included (${nf(monthChars)}). Last, the speed formula appears: spoken characters a minute over every day in the log (${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} ms ≈ ${nf(perMinute)}), not just these 30.`,
     zh: `画面按顺序形成：今天那一条先给出字数（${nf(todayChars)}）。接着一根条按组填出窗口里有结果的日子，运行中的总数从最初几天一路涨到整个到今天就结束的 30 个自然日，含今天（${nf(monthChars)}）。最后出现速度算式：每分钟说出的字数，用日志里每一天来算（${nf(totalSpoken)} × 60,000 ÷ ${nf(totalAudioMs)} 毫秒 ≈ ${nf(perMinute)}），不只用这 30 天。`,
   }, {
-    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything, on its success path, strikes both and marks both gone, because the data folder goes. A file that will not delete stays, with its counts. Last, history off marks a new result as not counted.',
-    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容在成功路径下把两样都划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下，计数也跟着留下。最后关闭历史，新结果标成不计数。',
+    en: 'The picture builds in order: the same starting pair of boxes, history with the words and activity:days with the counts. Then two results of that same start: Clear history strikes the words and marks them removed while the counts stay kept; Erase everything, on its success path, strikes both and marks both gone, because the data folder goes. A file that will not delete stays; if that file is the database voxtnew.db, the counts stay with it. Last, history off marks a new result as not counted.',
+    zh: '画面按顺序形成：同一个起点的两个框，历史装文字、activity:days 装计数。接着是这个起点下的两个结果：清空历史给文字划掉、标成删掉，计数留着；清除全部内容在成功路径下把两样都划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下；如果留下的是数据库 voxtnew.db，计数也跟着留。最后关闭历史，新结果标成不计数。',
   }];
 
   let step = $state(0);
@@ -191,11 +191,11 @@
             <rect x="360" y="66" width="344" height="320" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="380" y="90" class="label">{t('BESIDE THE CALENDAR', '日历旁边')}</text>
             <text x="380" y="136" class="stat">{f(todayChars)}</text>
-            <text x="380" y="160" class="detail">{t('characters today', '今天写的字')}</text>
+            <text x="380" y="160" class="detail">{t('characters today · about one page', '今天写的字 · 约一页')}</text>
             <text x="380" y="212" class="stat">{f(monthChars)}</text>
-            <text x="380" y="236" class="detail">{t('characters in 30 days', '30 天写的字')}</text>
+            <text x="380" y="236" class="detail">{t('characters in 30 days · about four pages', '30 天写的字 · 约四页')}</text>
             <text x="380" y="288" class="stat">{f(perMinute)}</text>
-            <text x="380" y="312" class="detail">{t('characters a minute', '每分钟字数')}</text>
+            <text x="380" y="312" class="detail">{t('characters a minute · about 24 words', '每分钟字数 · 约 24 个词')}</text>
             <text x="380" y="350" class="detail">{t('the fourth number, latency, comes from the usage log', '第四个数字「延迟」来自用量日志')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: home_activity_view_state.go; internal/activity/activity.go.', '出处：home_activity_view_state.go；internal/activity/activity.go。')}</text>
@@ -217,11 +217,11 @@
           {#if phase >= 3}
             <rect x="12" y="372" width="276" height="300" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="28" y="404" class="stat">{f(todayChars)}</text>
-            <text x="28" y="426" class="detail">{t('characters today', '今天写的字')}</text>
+            <text x="28" y="426" class="detail">{t('today · about one page', '今天 · 约一页')}</text>
             <text x="28" y="466" class="stat">{f(monthChars)}</text>
-            <text x="28" y="488" class="detail">{t('characters in 30 days', '30 天写的字')}</text>
+            <text x="28" y="488" class="detail">{t('30-day total · about four pages', '30 天 · 约四页')}</text>
             <text x="28" y="528" class="stat">{f(perMinute)}</text>
-            <text x="28" y="550" class="detail">{t('characters a minute', '每分钟字数')}</text>
+            <text x="28" y="550" class="detail">{t('a minute · about 24 words', '每分钟 · 约 24 个词')}</text>
             <text x="28" y="580" class="detail">{t('latency comes from the usage log', '延迟来自用量日志')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: home_activity_view_state.go.', '出处：home_activity_view_state.go。')}</text>
@@ -293,9 +293,8 @@
             <text x="34" y={122 + i * 26} class="mono">{line}</text>
           {/each}
           {#if phase >= 1}
-            <text x="34" y="202" class="detail">{t('text always stored', '文字一定存')}</text>
-            <text x="34" y="220" class="detail">{t('audio only if KeepAudio is on', '录音只在开着 KeepAudio 时存')}</text>
-            <text x="34" y="238" class="detail">{t('or a 7-day retry copy (Ch. 9 Step 5)', '或者留作 7 天重试副本（第 9 章第 5 步）')}</text>
+            <text x="34" y="220" class="detail">{t('text always stored', '文字一定存')}</text>
+            <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('recording kept only if KeepAudio, or a 7-day retry copy (Ch. 9 Step 5)', '录音只在开着 KeepAudio 或留作 7 天重试副本时保留（第 9 章第 5 步）')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="340" y="66" width="364" height="260" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -309,7 +308,8 @@
             <text x="358" y="280" class="detail">{t('one entry per local day; no text is stored', '一个本地日期一条；不存文字')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="358" y="304" class="detail">{t('Clear history leaves this document; Erase everything removes it', '清空历史留着这个文档；清除全部内容才删它')}</text>
+            <text x="358" y="300" class="detail">{t('activity:days is a key in voxtnew.db, not a file', 'activity:days 是 voxtnew.db 里的一个键，不是文件')}</text>
+            <text x="358" y="320" class="detail">{t('Clear history leaves it; Erase removes it on success', '清空历史留着它；清除全部内容成功才删')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/activity/activity.go (Key, Day); home_activity_controller.go.', '出处：internal/activity/activity.go（Key、Day）；home_activity_controller.go。')}</text>
         {:else}
@@ -318,9 +318,8 @@
           <text x="28" y="116" class="mono">09:12 · Send it to Priya.</text>
           <text x="28" y="140" class="mono">09:40 · call Priya</text>
           {#if phase >= 1}
-            <text x="28" y="168" class="detail">{t('text always stored', '文字一定存')}</text>
-            <text x="28" y="186" class="detail">{t('audio only if KeepAudio', '录音只在开着 KeepAudio')}</text>
-            <text x="28" y="204" class="detail">{t('or a 7-day retry copy (Ch. 9 Step 5)', '或留作 7 天重试副本（第 9 章第 5 步）')}</text>
+            <text x="28" y="184" class="detail">{t('text always stored', '文字一定存')}</text>
+            <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('recording kept only if KeepAudio, or a 7-day retry copy (Ch. 9 Step 5)', '录音只在开着 KeepAudio 或留作 7 天重试副本时保留（第 9 章第 5 步）')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="12" y="262" width="276" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -335,8 +334,9 @@
           {/if}
           {#if phase >= 3}
             <rect x="12" y="460" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="28" y="478" class="detail">{t('Clear history: keeps it', '清空历史：留着它')}</text>
-            <text x="28" y="506" class="detail">{t('Erase everything: removes it', '清除全部内容：删掉它')}</text>
+            <text x="28" y="478" class="detail">{t('activity:days = a key in voxtnew.db', 'activity:days = voxtnew.db 里的键')}</text>
+            <text x="28" y="502" class="detail">{t('Clear history keeps it', '清空历史留着它')}</text>
+            <text x="28" y="526" class="detail">{t('Erase removes it on success', '清除全部内容成功才删')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: activity.go; home_activity_controller.go.', '出处：activity.go；home_activity_controller.go。')}</text>
         {/if}
@@ -363,14 +363,14 @@
             <text x="414" y="122" class="mono">{'2026-12-01: { count: 2,'}</text>
             <text x="414" y="146" class="mono">{'  chars: 26 }'}</text>
             <text x="414" y="180" class="detail">{t('each history entry counted once;', '每条历史只数一次；')}</text>
-            <text x="414" y="200" class="detail">{t('a day can hold many results', '一天可以有多条')}</text>
+            <text x="414" y="200" class="detail">{t('a day can hold many; 26 ≈ one short sentence', '一天可以有多条；26 字约一句短话')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="396" y="300" width="308" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
             <text x="414" y="326" class="label">{t('A RESULT LANDS MID-READ', '读数时来了新结果')}</text>
-            <text x="414" y="352" class="detail">{t('id 7f2a waits in pending', 'id 7f2a 放进 pending 等')}</text>
+            <text x="414" y="352" class="detail">{t('pending = a waiting list; 7f2a waits there', 'pending 就是一张等待表；7f2a 在那等')}</text>
             {#if phase >= 4}
-              <text x="414" y="378" class="detail">{t('seen = the last 2 days, by ID', 'seen = 最近 2 天的条目，按 ID')}</text>
+              <text x="414" y="378" class="detail">{t('seen = IDs already counted (last 2 days)', 'seen = 已经数过的 ID（最近 2 天）')}</text>
               <text x="414" y="404" class="detail">{t('7f2a is in seen → skip, not twice', '7f2a 在 seen 里 → 跳过，不数两遍')}</text>
             {/if}
           {/if}
@@ -394,13 +394,14 @@
             <text x="28" y="346" class="label blue">{t('NEW DOCUMENT', '新文档')}</text>
             <text x="28" y="374" class="mono">{'2026-12-01: {'}</text>
             <text x="28" y="398" class="mono">{'  count: 2, chars: 26 }'}</text>
-            <text x="28" y="430" class="detail">{t('each entry once; a day can hold many', '每条数一次；一天可有多条')}</text>
+            <text x="28" y="430" class="detail">{t('each entry once; a day holds many', '每条数一次；一天可有多条')}</text>
+            <text x="28" y="452" class="detail">{t('26 chars ≈ one short sentence', '26 字约一句短话')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="12" y="542" width="276" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
-            <text x="28" y="568" class="detail">{t('a result lands: id 7f2a', '来了结果：id 7f2a')}</text>
-            <text x="28" y="592" class="detail">{t('seen = last 2 days, by ID', 'seen = 最近 2 天，按 ID')}</text>
-            <text x="28" y="616" class="detail">{t('7f2a in seen → skip', '7f2a 在 seen → 跳过')}</text>
+            <text x="28" y="568" class="detail">{t('pending = a waiting list', 'pending 是一张等待表')}</text>
+            <text x="28" y="592" class="detail">{t('7f2a waits there', '7f2a 在那等')}</text>
+            <text x="28" y="616" class="detail">{t('seen has it → skip', 'seen 里有它 → 跳过')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: readActivity, loadActivity.', '出处：readActivity、loadActivity。')}</text>
         {/if}
@@ -446,9 +447,10 @@
                 <rect x={28 + seg.x} y="226" width={seg.w} height="20" fill="var(--accent)" fill-opacity={0.45 + i * 0.1} />
               {/if}
             {/each}
-            <text x="28" y="272" class="mono">{addLine}</text>
-            <text x="28" y="296" class="detail">{t('segments = days with results', '每一段 = 一个有结果的日子')}</text>
-            <text x="28" y="320" class="detail">{t('30 days ending today, today included', '到今天为止 30 天，含今天')}</text>
+            <text x="28" y="256" class="tag">{monthActiveNewest.slice(0, monthShownCount(phase)).map((d) => f(d.chars)).join('  ')}</text>
+            <text x="28" y="280" class="mono">{addLine}</text>
+            <text x="28" y="302" class="detail">{t('segments = days with results, left to right', '每一段 = 一个有结果的日子，从左到右')}</text>
+            <text x="28" y="326" class="detail">{t('30 days ending today, today included', '到今天为止 30 天，含今天')}</text>
           {/if}
           {#if phase >= 4}
             <rect x="12" y="350" width="276" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -471,7 +473,7 @@
           <rect x="374" y="94" width="330" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="392" y="126" class="mono blue">{t('ACTIVITY:DAYS · the counts', 'ACTIVITY:DAYS · 计数')}</text>
           {#if phase >= 1}
-            <text x="34" y="184" class="label">{t('CLEAR HISTORY', '清空历史')}</text>
+            <text x="34" y="184" class="label">{t('CLEAR HISTORY · SUCCESS', '清空历史 · 成功路径')}</text>
             <rect x="16" y="194" width="330" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" />
             <text x="34" y="221" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the words', '文字')}</text>
             <text x="330" y="221" text-anchor="end" class="detail">{t('removed', '删掉')}</text>
@@ -488,10 +490,11 @@
             <text x="392" y="303" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the counts', '计数')}</text>
             <text x="688" y="303" text-anchor="end" class="detail">{t('gone', '没了')}</text>
             <text x="34" y="340" class="detail">{t('success path: the data folder goes, both boxes go', '成功路径：数据文件夹删掉，两个框都没了')}</text>
-            <text x="34" y="360" class="detail">{t('a file that will not delete stays, with its counts', '删不掉的文件会留下，计数也跟着留')}</text>
+            <text x="34" y="360" class="detail">{t('a file that will not delete stays; if it is voxtnew.db the counts stay', '删不掉的文件会留下；若是 voxtnew.db，计数也留')}</text>
+            <text x="34" y="382" class="detail">{t('both are success paths; a failed delete may leave some data', '两者都是成功路径；删失败可能留下部分数据')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="34" y="392" class="detail">{t('HISTORY OFF · a new result is not counted at all', '关闭历史 · 新结果一个数都不加')}</text>
+            <text x="34" y="412" class="detail">{t('HISTORY OFF · a new result is not counted at all', '关闭历史 · 新结果一个数都不加')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go (eraseEverything).', '出处：settings_privacy_controller.go；datadir.go（eraseEverything）。')}</text>
         {:else}
@@ -501,7 +504,7 @@
           <rect x="12" y="142" width="276" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="28" y="169" class="mono blue">{t('ACTIVITY:DAYS · the counts', 'ACTIVITY:DAYS · 计数')}</text>
           {#if phase >= 1}
-            <text x="28" y="214" class="label">{t('CLEAR HISTORY', '清空历史')}</text>
+            <text x="28" y="214" class="label">{t('CLEAR HISTORY · SUCCESS', '清空历史 · 成功路径')}</text>
             <rect x="12" y="224" width="276" height="40" rx="8" fill="var(--bg)" stroke="var(--muted)" />
             <text x="28" y="249" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the words', '文字')}</text>
             <text x="272" y="249" text-anchor="end" class="detail">{t('removed', '删掉')}</text>
@@ -518,11 +521,12 @@
             <text x="28" y="425" class="mono" fill="var(--muted)" text-decoration="line-through">{t('the counts', '计数')}</text>
             <text x="272" y="425" text-anchor="end" class="detail">{t('gone', '没了')}</text>
             <text x="28" y="462" class="detail">{t('success path: data folder gone,', '成功路径：数据文件夹删掉，')}</text>
-            <text x="28" y="482" class="detail">{t('both boxes gone; a file that will', '两个框都没了；删不掉的')}</text>
-            <text x="28" y="502" class="detail">{t('not delete stays, with its counts', '文件会留下，计数也留')}</text>
+            <text x="28" y="482" class="detail">{t('both boxes gone; a file that will not', '两个框都没了；删不掉的')}</text>
+            <text x="28" y="502" class="detail">{t('delete stays; voxtnew.db keeps counts', '文件留下；voxtnew.db 留计数')}</text>
+            <text x="28" y="522" class="detail">{t('both success paths; a failed delete may leave data', '两者都成功路径；删失败或留数据')}</text>
           {/if}
           {#if phase >= 3}
-            <text x="28" y="540" class="detail">{t('history off: nothing new counted', '关闭历史：新结果不计数')}</text>
+            <text x="28" y="548" class="detail">{t('history off: nothing new counted', '关闭历史：新结果不计数')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings_privacy_controller.go; datadir.go.', '出处：settings_privacy_controller.go；datadir.go。')}</text>
         {/if}

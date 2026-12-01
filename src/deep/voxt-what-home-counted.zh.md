@@ -45,11 +45,11 @@
 - 两个架子：**历史**存每条结果的完整文字；**activity:days** 文档存计数。
 - 录音不是每条都有。它只在开着 `KeepAudio` 时保留，或者在失败／取消后留作 7 天的重试副本（第 9 章第 5 步）。
 - 文档把一条记录包在 `days` 里：`{"days": {"2026-12-01": {"count": 4, "chars": 3200, "spoken": 3600, "audio_ms": 1500000}}}`，并注明它不含文字。
-- 最后一行说：清空历史留着这个文档，清除全部内容才删它。
+- 最后一行说：清空历史留着这个文档，清除全部内容成功才删它。这个文档是 SQLite 数据库 `voxtnew.db` 里的一个键，不是单独的文件。
 
 ### 代码里
 
-文档的键是 `"activity:days"`（`internal/activity/activity.go:14`），通过 `store.Documents` 存，不在历史表里。`Log.Marshal` 是对一个 `Log` 做 `json.Marshal`，它的 `Days` 表带 `days` 标签，所以存下来的形态是 `days` 键下的一个对象；一条 `Day` 有 `count`、`chars`、`spoken`、`audio_ms`（`activity.go:19-25`、`:34-35`、`:97`）。包注释说明文档单独放，历史清理不会带走过去的日子（`activity.go:1-5`）；第 6 步演示会碰它的两个动作。录音是另一个设置：`KeepAudio` 默认关着，失败或取消的听写把录音留作 7 天的重试副本（第 9 章第 5 步；`internal/session/run.go:553`、`:583`）。
+文档的键是 `"activity:days"`（`internal/activity/activity.go:14`），通过 `store.Documents` 存，不在历史表里；它是 `voxtnew.db` 里 `documents` 表的一行（`internal/store/sqlitestore/sqlitestore.go:45-46`，以及 `documents.go` 的 `documentRepo.Put`），不是单独的文件。`Log.Marshal` 是对一个 `Log` 做 `json.Marshal`，它的 `Days` 表带 `days` 标签，所以存下来的形态是 `days` 键下的一个对象；一条 `Day` 有 `count`、`chars`、`spoken`、`audio_ms`（`activity.go:19-25`、`:34-35`、`:97`）。包注释说明文档单独放，历史清理不会带走过去的日子（`activity.go:1-5`）；第 6 步演示会碰它的两个动作。录音是另一个设置：`KeepAudio` 默认关着，失败或取消的听写把录音留作 7 天的重试副本（第 9 章第 5 步；`internal/session/run.go:553`、`:583`）。
 
 ### 下一步
 
@@ -100,12 +100,12 @@
 
 - 同一个起点的两个框：**历史**（文字）和 **activity:days**（计数）。
 - **清空历史**：文字被划掉、标成删掉；计数留着。
-- **清除全部内容**（成功路径）：两样都被划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下；如果留下的是 `activity:days`，计数也跟着留。
+- **清除全部内容**（成功路径）：两样都被划掉、标成没了，因为数据文件夹整个删掉。删不掉的文件会留下；如果留下的是数据库 `voxtnew.db`，计数也跟着留（`activity:days` 是它 `documents` 表里的键，不是文件）。
 - **关闭历史**：新结果根本不计数。
 
 ### 代码里
 
-「清空历史」调用 `History().DeleteAll(ctx, "")`，删的是历史记录和录音，不是文档（`settings_privacy_controller.go:65-84`）。「清除全部内容」删掉数据文件夹本身（`internal/datadir/datadir.go:417-433`，`RemoveAll(loc.Dir)`），文档存在它里面，所以计数也走。`KeepHistory` 关着时，`recordActivity` 直接返回（`home_activity_controller.go:119`）。舞台演的是成功路径：清除全部内容时删不掉的文件会保留并记日志，清空历史也可能报错，所以不承诺一定清空。如果留下的文件是 `activity:days`，计数也跟着留在里面。
+「清空历史」调用 `History().DeleteAll(ctx, "")`，删的是历史记录和录音，不是文档（`settings_privacy_controller.go:65-84`）。「清除全部内容」删掉数据文件夹本身（`internal/datadir/datadir.go:417-433`，`RemoveAll(loc.Dir)`），文档存在它里面，所以计数也走。`KeepHistory` 关着时，`recordActivity` 直接返回（`home_activity_controller.go:119`）。舞台演的是成功路径：清除全部内容时删不掉的文件会保留并记日志，清空历史也可能报错，所以不承诺一定清空。如果留下的是 `voxtnew.db`，计数也跟着留；`activity:days` 是它 `documents` 表里的键，不是单独文件。清空历史同样是成功路径：删失败可能留下部分行。
 
 ### 下一步
 
