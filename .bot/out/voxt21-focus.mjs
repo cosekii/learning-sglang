@@ -10,9 +10,38 @@ mkdirSync(out, { recursive: true });
 const chapter = `${base}/voxt/ch/bring-the-previous-voxt/`;
 const PHASE_COUNTS = [4, 5, 6, 5, 6, 4];
 const EXPECTED = 8 * PHASE_COUNTS.reduce((a, b) => a + b, 0);
-// Step 3 (the step repaired this unit): the text each phase's focus frame must contain.
-// Other steps stay open; they get no target assertion here.
+// Every step's every phase: the text its focus frame must contain (en and zh).
 const TARGETS = {
+  1: {
+    en: [
+      { t: 'IN APPLICATIONS', c: 'label' },
+      { t: 'VOXT 1.x', c: 'label' },
+      { t: 'VOXT 2', c: 'label' },
+      { t: 'WHAT REPLACE DOES', c: 'label' },
+    ],
+    zh: [
+      { t: '「应用程序」里', c: 'label' },
+      { t: 'VOXT 1.x', c: 'label' },
+      { t: 'VOXT 2', c: 'label' },
+      { t: '「替换」做了什么', c: 'label' },
+    ],
+  },
+  2: {
+    en: [
+      { t: 'SETUP GUIDE', c: 'label' },
+      { t: 'PANEL', c: 'label' },
+      { t: 'CONSENT', c: 'label' },
+      { t: 'READ-ONLY', c: 'label' },
+      { t: 'what comes over', c: 'cut' },
+    ],
+    zh: [
+      { t: '设置引导', c: 'label' },
+      { t: '面板', c: 'label' },
+      { t: '选择就是同意', c: 'label' },
+      { t: '只读', c: 'label' },
+      { t: '什么搬过来', c: 'cut' },
+    ],
+  },
   3: {
     en: [
       { t: 'THREE SHELVES', c: 'label' },
@@ -45,6 +74,38 @@ const TARGETS = {
       { t: '这个链接', c: 'label' },
       { t: '对不上的文件', c: 'label' },
       { t: '钥匙、权限', c: 'cut' },
+    ],
+  },
+  5: {
+    en: [
+      { t: 'API KEY', c: 'label' },
+      { t: 'API KEY', c: 'label' },
+      { t: 'PERMISSIONS', c: 'label' },
+      { t: 'GOING BACK', c: 'label' },
+      { t: 'ANOTHER MAC', c: 'label' },
+      { t: 'imported', c: 'cut' },
+    ],
+    zh: [
+      { t: 'API KEY', c: 'label' },
+      { t: 'API KEY', c: 'label' },
+      { t: '权限', c: 'label' },
+      { t: '回头路', c: 'label' },
+      { t: '另一台 Mac', c: 'label' },
+      { t: '已导入', c: 'cut' },
+    ],
+  },
+  6: {
+    en: [
+      { t: 'FOUR PARTS', c: 'label' },
+      { t: '1–6', c: 'detail' },
+      { t: '12–16', c: 'detail' },
+      { t: 'Ch. 1', c: 'cut' },
+    ],
+    zh: [
+      { t: '四个部分', c: 'label' },
+      { t: '1–6', c: 'detail' },
+      { t: '12–16', c: 'detail' },
+      { t: '第 1 章', c: 'cut' },
     ],
   },
 };
@@ -168,11 +229,16 @@ const gated = bad;
 const targetFailures = states
   .filter((st) => st.target && !st.target.ok)
   .map((st) => ({ view: st.view, step: st.step, phase: st.phase, target: st.target.target, reason: st.target.reason, frame: st.focusAttr }));
+const nullTargets = states
+  .filter((st) => !st.target)
+  .map((st) => ({ view: st.view, step: st.step, phase: st.phase }));
 const report = {
   stateCount: states.length,
   expected: EXPECTED,
   missing,
   targetFailures,
+  nullTargetCount: nullTargets.length,
+  nullTargets,
   gatedCrossingCount: gated.length,
   openCrossingCount: bad.length - gated.length,
   crossingCount: bad.length,
@@ -181,4 +247,4 @@ const report = {
 };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...report, states }, null, 2));
 console.log(JSON.stringify({ ...report, states: undefined }, null, 2));
-if (missing.length || states.length !== EXPECTED || targetFailures.length || gated.length) process.exit(1);
+if (missing.length || states.length !== EXPECTED || targetFailures.length || nullTargets.length || gated.length) process.exit(1);

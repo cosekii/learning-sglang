@@ -5897,3 +5897,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：只改导读框几何，不重打机制分，也不改变 Voxt 21 既有 141/144 NO-GO 或 Voxt-30 的固定 verdict；Voxt-30 与新增的 Steps 1／2／5／6 描边项是否关闭归协调固定复审，不自行核销。Voxt-13 Ch.19–20、Voxt-15、Voxt-28／29 的待复审批次保持原样。
 - **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox()`、相位与硬门结果。截图在 `/tmp/ls-d-voxt21-shots/`（s1/s5/s6 桌面与 390）。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理与下一步**：自起 4321 dev server 收尾停止；本轮 headless Chrome 由探针与 shot 各自关闭。查看：`npx astro dev --background --config .bot/out/astro-z02.mjs`，`http://localhost:4321/learning-sglang/voxt/ch/bring-the-previous-voxt/?step=5`。Voxt 全书已无新章；下一轮按复审新增项或 direction 更新处理。
+
+---
+
+## 2026-12-01 02:56 PST · lane d · Voxt 21 焦点框回归修正：末相手机框漏掉收尾内容，补全步 1／2／5／6 目标
+
+- **复审指出**：上一提交 `570800f5` 在手机端把 Step 5 第 5 相框与 Step 6 第 3 相框留在早前卡片上，漏掉新出现的收尾内容（Step 5 的 `imported · skipped · to do` 在 y=666.95–680.55；Step 6 三行收尾在 y=398.95／438.95／460.95）；且探针只给 Steps 3／4 定义目标，其余 4 步 152 个状态 target 为 null。判定成立。
+- **修复**：`BringPreviousVoxt.svelte` 手机 Step 5 第 5 相框改为 `{15,530,270,152}`（rect 526–686，含 ONE-FILE TRAP 卡与收尾行）；手机 Step 6 第 3 相框改为 `{15,398,270,84}`（rect 394–486，含三行收尾）；桌面 Step 5 第 5 相框同步加高到 `{16,398,688,128}`（rect 394–530，含结果行）。框顶／底都落在行间空白，未新增相交。
+- **探针补全**：`.bot/out/voxt21-focus.mjs` 给 Steps 1／2／5／6 的每一相加中英目标（含 Step 5 第 5 相 `imported`／`已导入`、Step 6 第 3 相 `Ch. 1`／`第 1 章`），并新增 `nullTargetCount`／`nullTargets` 字段，任一状态缺目标即失败。
+- **复跑（`node .bot/out/voxt21-focus.mjs`，BASE 默认 4321）**：**240 状态、0 missing、targetFailures 0、nullTargetCount 0、gated 0、open 0**，exit 0，最低字号 **10.130859375 CSS px**。8 个末相（Step 5／6 × 英中 × 桌面／390）实测：手机 Step 5 框 `y=526 h=160` 含 y 666.95–680.55；手机 Step 6 框 `y=394 h=92` 含 398.95–474.55；target 均 `contained`。
+- **硬门**：build **77 页**；`BOOK=voxt ONLY=21` transcript 6 steps 零 diff；readability 6 步 0 机械问题；deep-check 6 sections ok；zh-check all clear；mobile 英中三宽度 no layout breaks；`git diff --check` 干净。
+- **边界**：只改导读框几何与探针，未改 caption／MDX／deep／numbers／transcript，不重打机制分，不改 Voxt 21 既有 141/144 NO-GO。当前模型无图像输入，仅报 DOM 几何与硬门结果；未跑全站回归、真实 Voxt、GPU 或主人视觉验收。
