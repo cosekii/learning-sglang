@@ -9,6 +9,20 @@
 
 ---
 
+## 2026-12-01 12:38 PST · lane k2 · ML 20 Steps 7–8 收尾：块间传递与默认形状对照
+
+- **范围**：开始 HEAD 为 `d6fcdbe5`，工作树干净。已有六个 ML 20 提交落树；本书没有尚未形成作者修复材料的开放 P0／P1 可接，因此继续当前章，未返工 direction 列为待审的 ML-32／36／68～72／79／81～97，也未进入其他书或 `.bot/memory/`。原 `node_modules` 是指向协调 checkout 的符号链接，首次 build 被 EPERM 拒绝；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。
+- **Step 7 · 块间传递**：每条回答把 chunk 0 的 `s_prev` 传入 chunk 1，逐相完成 `1 + 0.5 × carry` 修正并还原 9 个优势分。A／B／C 的 carry 分别为 2／3.5／4.5，修正结果为 2／2.75／3.25。舞台用橙色标传递与修正、蓝色标最终优势分；`numbers.ts` 推导全部输入、算式和结果。双语 deep 把中间写入与完整反转行归入 `Derived · not drawn`／「图外推导」，delta 顺序明确回指 Step 5。
+- **Step 8 · 形状对照**：直接教学调用 `C=3` 与 wrapper 默认 `C=128` 在同一张图上对照。直接调用每行补 2 格，三行共 6 个 chunk 填充格、6 个 row-chunk、3 次传递；默认每行补 124 格，三行共 372 个 chunk 填充格、3 个 row-chunk、0 次传递。两种结果均为 9／9 个真实优势分。`numbers.ts` 另算默认路径并与反向递推逐项对照；双语 deep 的通用公式保留外层取模，覆盖整除时 `p=0`。本章以形状对照闭环，不推荐 chunk size，不留下未回答的 Next。
+- **独立冷读与评分**：同一 reviewer 首轮指出章末未闭环、deep 图外内容归类、硬编码数字和英文 drawer 采样污染；次轮指出 Step 5 回指不够明确、通用补零公式漏外层取模及 `1 chunks` 语法。逐项修正后终审 **GO，must-fix 0**。Step 7 的 R1 为「每条回答把前一块算出的最后一个结果交给后一块，合起来后，9 个优势分和逐条单独算完全一样。」Step 8 的 R1 为「一种分块方法每行补 2 格、传一个结果，另一种每行补 124 格、不用传，但它们算出的 9 个优势分完全一样。」两步均为 R1–R5 **10/10**、机制 R6 **2/2（held reveal）**、易读 **12/12**、原十二项 **24/24**，剩余内容洞和机械显示洞 **0**。不自行关闭任何协调 finding。
+- **机制与 drawer 矩阵**：`.bot/out/ml20-s7-audit-r4/report.json` 为 **40 舞台状态＋8 drawer 状态＝48 状态、`failures=[]`**，最低 **10.390625 CSS px**；`.bot/out/ml20-s8-audit-r3/report.json` 为 **35 舞台状态＋8 drawer 状态＝43 状态、`failures=[]`**，最低 **10.760298 CSS px**。覆盖 English desktop、中文 desktop、中文 360／390／430 px，direct 全相位与 previous 初末相；逐相核对传递行、形状面板、匹配结果、ARIA、文字重叠、SVG 出界和页面横溢。drawer 覆盖英中 1440／360／390／430 px，焦点进入、Escape 返回、正文／页面／公式／表格／代码容纳均通过；两类重叠、SVG 出界、页面横溢和 deep 横溢均为 **0**。可复跑 `STEP=7 BASE=http://localhost:4652/learning-sglang OUT=.bot/out/ml20-s7-audit-r4 node .bot/out/ml20-chapter-audit.mjs`，Step 8 同理改 `STEP=8` 与输出目录。
+- **最终硬门**：rebase 到 `8eb322ee` 后，`npm run build` **79 页**通过；Ch.20 transcript 连续两次生成均为 **8 步、0 flags、2,195 词**，与提交文件零 diff，SHA-256 `8b59d337b59cba8555253ae45f69213b053ebc86ef86be4f38c5eedca5e0c750`；Steps 7／8 readability 均 **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 20`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 7／8 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/ml20-s7-audit-r4/en-desktop-direct-p5.png`、`.bot/out/ml20-s8-audit-r3/en-desktop-direct-p4.png` 及中文 390 px 图已生成；当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过，结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 slime、训练、模型、GPU、CI、辅助技术、全站回归或主人最终视觉验收。自起 **4652** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4652`，打开 `http://localhost:4652/learning-sglang/ml-sys/ch/20-variable-length-gae/?step=8`。ML 20 规划现已完整为 8 步；下轮先重读 direction 与 review，再取尚无未审修复的最老开放项。
+- **提交**：`0bf2fce3 [k2] Join variable GAE chunks with carries`、`453e05bf [k2] Compare direct and default GAE chunk shapes`，rebase 后均已推 `origin/tutorials`。
+
+
+---
+
 ## 2026-12-01 11:50 PST · lane k1 · Omni-73 Chapter 2 Step 2 deep 术语补尾
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `be06f918`，工作树干净。按复核指出的内容洞，只改 Step 2 双语 deep 和本报告；caption、舞台、相位、MDX、其他章和 `.bot/memory/` 未动，Omni-86／90 及其他待审批次未重改。
