@@ -531,7 +531,7 @@
             <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 52 : 57)} text-anchor="middle" class="small">{phone && i === 0 ? t('sampling · in + out', '采样 · 输入输出') : phone && i === 2 ? t('TTFT · gaps', '首音 · 空档') : phone && i === 3 ? t('done · audio → text', '完成 · 声音转文字') : t(card.body, card.bodyZh)}</text>
             <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 76 : 81)} text-anchor="middle" class="small">{phone && i === 2 ? t('lengths · host / GPU', '长度 · host / GPU') : phone && i === 3 ? t('word errors', '错词数') : t(card.foot, card.footZh)}</text>
             {#if i === 3}
-              <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 96 : 103)} text-anchor="middle" class="small">{t(phone ? 'voice = input ref' : 'voice match = input reference', phone ? '音色对照输入' : '音色匹配 = 对照输入参考音频')}</text>
+              <text x={x + (phone ? 62.5 : 75)} y={y + (phone ? 96 : 103)} text-anchor="middle" class="small">{t(phone ? 'voice = input ref' : 'voice matches input', '音色对照输入')}</text>
             {/if}
           </g>
         {/each}

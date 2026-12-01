@@ -1,3 +1,16 @@
+## 2026-11-30 21:19 PST · lane k1 · Omni-79 Chapter 8 Step 8 桌面卡片溢出
+
+- **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `cb6f8554`，工作树干净。按 direction 只修 **Omni-79**，教程 diff 为 `MeasureStreaming.svelte` 一行和对应生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。Omni-02 Chapter 3 留给下一单元，Omni-61 未动。
+- **复现与修复**：`.bot/out/omni79-before/report.json` 在英中桌面 Step 8 末相、`counter=08/08` 复现英文左右各溢出 **17.883 CSS px**、中文各 **11.477 CSS px**，与 review 一致。桌面英文缩短为 `voice matches input`，中文沿用手机已有的 `音色对照输入`；手机英文 `voice = input ref`、卡片几何、字号、相位和 caption 均未改。双语 deep 仍完整说明音色与输入参考音频比较，舞台也保留 `reference audio → model-ready numbers`。
+- **定点结果**：`.bot/out/omni79-after/report.json` 实测英中左右溢出均为 **0**；英文左右净距各 **14.023 CSS px**，中文各 **37.898 CSS px**。代表图 `.bot/out/omni79-after/en-desktop.png` 与 `.bot/out/omni79-after/zh-desktop.png` 已生成；当前模型和 reviewer 均不支持图像输入，未声称看过图或视觉通过。
+- **目标矩阵**：`.bot/out/omni79-matrix/report.json` 完整记录 **12 个舞台状态＋8 个 deep 状态、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／前步入口的首末相，以及英中四宽度 drawer。桌面最低 **14.806 CSS px**，中文手机 **11.76 CSS px**，drawer 最低 **10.76 CSS px**；文字重叠、SVG 出界、页面和 deep 横溢、caption 裁切均为 0，Tab 圈定、Escape 和焦点返回通过。另一次全章扩展矩阵在 360 秒超时，未生成完整 report，不计作通过证据。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **74 页**通过；Step 8 readability、deep-check、zh-check 全过。英文全章与中文 Step 8 的 360／390／430 px mobile 均无布局断裂或 SVG 文字出界。transcript 连续两次生成均为 **8 步、0 flags、2,177 词**，SHA-256 `0af0d6c720bb9e348a409b9a439916542531597991520e5b85acc2c6d7e8e644`；`git diff --check` 通过。
+- **独立冷读**：`pstack-reviewer` 因模型配置不存在未运行，不计证据。`general` reviewer 给出 **Omni-79 scoped GO**，确认缩短后语义保留、无新增术语、修复足够；这不是协调 verdict。
+- **作者复评**：Step 8 保持 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、新增冷读洞 **0**；原十二项作者候选 **23→24/24**。R1：「两种 GPU 放置要用相同条件重测，并逐次记录等待，才能找出变慢的位置。」全章作者候选为 **192/192**，但 Omni-79 是否关闭和整章 GO 均归协调固定复审，本报告不自行核销。
+- **边界与下一步**：未跑全站回归、真实 SGLang-Omni、模型、GPU、benchmark 或主人最终视觉验收。自起 **4351** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4351/learning-sglang/omni/ch/08-measure-streaming/?step=8`；查看前运行 `npx astro dev --background --port 4351 --config .bot/out/astro-z02.mjs`。下一单元按 direction 为 **Omni-02 Chapter 3 桌面字号**。
+
+---
+
 ## 2026-11-30 19:31 PST · lane k1 · Omni-03 Chapter 8 统一 request 时间线返工
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `201a3545`，工作树干净。Omni-08 的 feedback input 已由 `41c5fecb` 收尾，本轮不反复改写；按 direction 接续 **Omni-03**。Step 4 已推 `52116461`，Step 5 经规定 rebase 后已推 `858aea84`，Step 8 与全章证据在本提交。只改 Omni 08、目标审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
