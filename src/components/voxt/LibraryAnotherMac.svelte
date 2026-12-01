@@ -532,7 +532,7 @@
             <text x="40" y="368" class="detail">{t('1–6 · one dictation: hotkey → sound → text → polished → placed', '1–6 · 一次听写：快捷键 → 声音 → 文字 → 整理好 → 落进 app')}</text>
             <text x="40" y="392" class="detail">{t('7–11 · the desktop around it: delivery, dictionary, history, files, models', '7–11 · 桌面上的文字：交付、词典、历史、文件、模型')}</text>
             <text x="40" y="416" class="detail">{t('12–16 · meetings and evidence: two tracks, then check the evidence', '12–16 · 会议与证据：两条音轨，再核对证据')}</text>
-            <text x="40" y="438" class="detail">{t('17–22 · beyond dictation: rewrite, snippets, cards, these moves', '17–22 · 口述之外：改写、片段、卡片、这几次搬家')}</text>
+            <text x="40" y="438" class="detail">{t('17–22 · beyond dictation: rewrite, snippets, cards, these moves, the counts', '17–22 · 口述之外：改写、片段、卡片、这几次搬家、计数')}</text>
             <text x={W / 2} y="486" text-anchor="middle" class="cut">{t('Ch. 1 followed one sentence from a hotkey to finished text.', '第 1 章跟着一句话，从快捷键走到文字。')}</text>
             <text x={W / 2} y="508" text-anchor="middle" class="cut">{t("One more move: an older Voxt's data (Ch. 21).", '再搬一次：上一版 Voxt 的数据（第 21 章）。')}</text>
           {/if}
@@ -567,7 +567,7 @@
             <text x="30" y="606" class="detail">{t('7–11 · the desktop around it', '7–11 · 桌面上的文字')}</text>
             <text x="30" y="628" class="detail">{t('12–16 · meetings and evidence', '12–16 · 会议与证据')}</text>
             <text x="30" y="650" class="detail">{t('17–22 · beyond dictation:', '17–22 · 口述之外：')}</text>
-            <text x="30" y="672" class="detail">{t('rewrite, snippets, cards, these moves', '改写、片段、卡片、这几次搬家')}</text>
+            <text x="30" y="672" class="detail">{t('rewrite, snippets, cards, moves, counts', '改写、片段、卡片、搬家、计数')}</text>
             <text x={W / 2} y="758" text-anchor="middle" class="cut">{t('Ch. 1: one sentence, hotkey → text.', '第 1 章：一句话，快捷键 → 文字。')}</text>
             <text x={W / 2} y="782" text-anchor="middle" class="cut">{t("An older Voxt's data moves in too.", '上一版 Voxt 的数据也能搬进来。')}</text>
           {/if}

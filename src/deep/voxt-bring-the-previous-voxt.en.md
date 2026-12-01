@@ -105,7 +105,7 @@ Everything a person keeps around one sentence can now move in. Step 6 steps back
 
 ### On the stage
 
-- **The four parts**: 1–6 one dictation · 7–11 the desktop around it: delivery, dictionary, history, files, models · 12–16 meetings and evidence · 17–22 beyond dictation: rewrite, snippets, cards, the moves, this chapter's counts.
+- **The four parts**: 1–6 one dictation · 7–11 the desktop around it: delivery, dictionary, history, files, models · 12–16 meetings and evidence · 17–22 beyond dictation: rewrite, snippets, cards, the moves, the next chapter's counts.
 - Closing: Ch. 1 followed one sentence from a hotkey to finished text; the next question is what all those sentences added up to (Ch. 22).
 
 ### In code
