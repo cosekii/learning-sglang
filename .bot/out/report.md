@@ -22,6 +22,18 @@
 
 ---
 
+## 2026-12-01 02:46 PST · lane k1 · Omni-73 Chapter 3 Step 3 取消时的通信清理
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `450d3317`，工作树干净。direction 指定的 Omni-11 Step 6／Omni-68 与 Omni-77 在当前 origin 已分别保留 DiT 开场常驻、`cancel()`／`mmap`／设备级同步边界，以及双语手机 deep 的长路径断行，本轮不重写这些待审批次。实际新工作补 Omni-73 中 Chapter 3 计划已点名、舞台却漏掉的 `CommEngine.cleanup`。只改本章 Step 3、双语 deep、MDX、生成 transcript、既有审计和本报告；其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **缺口与修复**：pinned `runtime.py:2679-2687@91d06c70` 的顺序是记录取消 → `comm.cleanup(A)` → 清请求状态 → scheduler abort。Step 3 的「两份处理后」面板现在用三句大白话上演这项清理：`comm.cleanup(A) = clean A's data`、给接收方看的缓冲区先保留、等接收方最后回复再释放。双语 deep 对齐 `engine.py:839-881` 和 `1210-1264`：待收尾出站标记 `cleanup_requested`，已开放的发送方 lease 等终态 ACK 后才随 pending 删除而释放，不再笼统写成取消就立即回收。
+- **负控与矩阵**：修复前 `.bot/out/omni73-step3-before/report.json` 的 10 个入口都因缺少清理对象和 deep 出处而失败，布局与 drawer 身份正常。最终 `.bot/out/omni73-cleanup-matrix/report.json` 覆盖 Steps 3／5 × 英中桌面、中文 360／390／430 px × direct／previous，共 **20 入口、40 舞台状态＋20 deep 状态，20/20 PASS**。Step 3 可见文字由 17 变为 38；最低 **10.76 CSS px**，文字重叠、SVG 出界、清理文字出卡片、页面和 deep 横溢均为 0，drawer 展开和焦点均通过。Step 5 作回归。
+- **硬门**：`npm run build` **77 页**通过；Chapter 3 transcript 连续两次均为 **5 步、0 flags、1,345 词**，SHA-256 `6410fde084c052abc75d4b7a704c19dbfc910647a1030aa6f66f5cf3d193e1ee`；readability **5 步 0 机械问题**；`deep-check 03`、`zh-check`、英中全章 360／390／430 px mobile 和中文 Step 3 字号门全过；`git diff --check` 通过。未跑全站回归。
+- **独立冷读与作者复评，非协调 verdict**：explore 首轮指出新行缺少大白话且范围过宽，以及中文「待发送」误写 pending outbound；修正并重生成 transcript 后终审 **scoped GO**。Step 3 的 R1 为「两份都记住 A 已取消，还会清理数据；共享出去的缓冲区要等接收方回复再释放，旧 A 不能直接用。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。这只补 Omni-73 的一个来源缺口，不自行关闭整项。
+- **证据边界**：代表图 `.bot/out/omni73-cleanup-matrix/s3-en-desktop-direct-p2.png` 和 `s3-zh-390-direct-p2.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 源码、真实 DOM、逐入口几何、机械门和文字冷读。未跑真实 SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4527** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4527`，地址 `http://localhost:4527/learning-sglang/omni/ch/03-request-binding/?step=3`。下一步继续核对 Omni-73 的其余计划来源缺口；Omni-68／77 等待协调固定复审，不返工。
+
+---
+
 ## 2026-12-01 02:04 PST · lane k2 · ML-78 Chapter 7 Steps 2–3 部署方式约束
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d73cda97`，工作树干净。按 direction 接 ML-78，只改 ML 7 Steps 2–3 的组件、双语 deep、MDX、生成 transcript、既有审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

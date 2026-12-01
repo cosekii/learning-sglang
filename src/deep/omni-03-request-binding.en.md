@@ -128,9 +128,9 @@ The next step follows active cancellation: what extra message the coordinator se
 
 - **Abort** stops a request before normal completion. An **abort marker** is a stage's record that this request id was cancelled; it corresponds to the source's `aborted` set.
 - Panel 1 continues the earlier steps: the coordinator holds A's work record `requests[A]`, and A's replica state is in copy 0. Neither copy has an abort marker for A yet.
-- Panel 2 is a later snapshot after both copies handle the broadcast, not only bound copy 0. The work record clears, and both copies remember A as aborted. This is not a stage acknowledgement or a coordinator wait for one.
+- Panel 2 is a later snapshot after both copies handle the broadcast, not only bound copy 0. The work record clears, and both copies remember A as aborted. The panel also defines `comm.cleanup(A)` as cleaning A's data. It says a buffer shown to the receiver stays until the receiver's last reply. This is not a stage acknowledgement or a coordinator wait for one.
 - In panel 3, a stage finds A's abort marker and rejects the resubmitted name. D is a fresh request id and passes this name check; the figure does not claim that D has started running. Broadcasting the same ban to both copies prevents late work from old A being attached to a new A.
-- A blue border means the record remains; a grey dashed border and — mean it is absent. The picture omits transient abort tasks, stream queues and GPU cleanup.
+- A blue border means the record remains; a grey dashed border and — mean it is absent. The picture omits transient abort tasks, stream queues and physical GPU page operations.
 
 ### Formula
 
@@ -154,11 +154,13 @@ After abort, $A\in\mathrm{aborted}$, so $\mathrm{reject}(A)$ is true. $D\notin\m
 
 The coordinator then marks the request `ABORTED`, rejects its completion future with a cancellation error, and removes `requests[A]` and partial results. The awaiting caller's cleanup removes its `completion_futures[A]` result-wait record. While cancellation is running, `abort_tasks[A]` still reserves the name; that entry is removed when the task finishes. The picture omits this transient state because the stage-side abort marker continues to reject A afterward.
 
-Each receiving stage adds A to `aborted`, clears request state and replica bindings, and calls its scheduler's abort logic. A later submission named A reaches `on_submit`, which returns “use a fresh request ID.” This is the rejection in panel 3.
+Each receiving stage adds A to `aborted`, calls `comm.cleanup(A)`, clears request state and replica bindings, then calls its scheduler's abort logic. A later submission named A reaches `on_submit`, which returns “use a fresh request ID.” This is the rejection in panel 3.
+
+The communication cleanup records A in `aborted_kv_requests`. It marks an inbound copy that already started with an abort error and aborts an inbound transfer whose copy has not started. For a pending outbound transfer, it sets `cleanup_requested`. `DataReady` may already have exposed the sender's buffers, so their lease stays pinned until the receiver returns a terminal ACK. `watch_pending` then finishes the operations, removes the pending record and releases the lease. A failed terminal ACK also ends that wait. Abort does not immediately free every in-flight buffer.
 
 ### Scope and sources
 
-Abort markers are not permanent: when the set exceeds 10,000 ids, it is trimmed to 5,000. These thresholds are implementation constants, not values derived from the example. Trimming follows set-iteration order, not id age. If A's marker is removed, this check no longer rejects A, and the marker-based old/new protection ends. The main picture covers behavior while the marker remains. TP-fanned work may finish its current collective; GPU memory and in-flight data reclamation are outside this picture.
+Abort markers are not permanent: when the set exceeds 10,000 ids, it is trimmed to 5,000. These thresholds are implementation constants, not values derived from the example. Trimming follows set-iteration order, not id age. If A's marker is removed, this check no longer rejects A, and the marker-based old/new protection ends. The main picture covers behavior while the marker remains. TP-fanned work may finish its current collective. The picture names request-data cleanup but does not expand the physical GPU page operations; Chapter 5 covers the normal SHM/ACK path.
 
 Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
@@ -166,7 +168,9 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 - [The coordinator broadcasts abort over PUB/SUB: <code>sglang_omni/<wbr>pipeline/<wbr>control_<wbr>plane.py:425-491</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/control_plane.py#L425-L491).
 - [Abort tasks, coordinator cleanup and task-record removal: `sglang_omni/pipeline/coordinator.py:761-843`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L761-L843).
 - [Result-wait record removal during caller cleanup: `sglang_omni/pipeline/coordinator.py:703-740`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L703-L740).
-- [Stage marker, state cleanup and bounded set: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2603-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687).
+- [Stage marker, communication cleanup, state cleanup and bounded set: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2603-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687).
+- [Request-scoped communication cleanup and the pending-outbound boundary: <code>sglang_omni/<wbr>comm/<wbr>engine.py:839-881</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L839-L881).
+- [Terminal ACK completion, pending removal and lease release: <code>sglang_omni/<wbr>comm/<wbr>engine.py:1210-1264</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L1210-L1264).
 - [Explicit rejection of a reused id: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:732-743</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743).
 
 ### Next

@@ -128,9 +128,9 @@ $$
 
 - **abort（主动取消）**：请求还没正常做完就让它停止。**取消标记**是 stage 记下的「这个 request id 已取消」，对应源码里的 `aborted` 集合。
 - 第 1 格接着前两步：协调器有 A 的工作记录 `requests[A]`，A 的副本记录在第 0 份；两个副本都还没有 A 的取消标记。
-- 第 2 格是两份都处理完广播消息后的快照，不是只处理绑定的第 0 份。工作记录清掉，两份都记下 A 已取消。这不表示 stage 回了确认，也不表示协调器等待确认。
+- 第 2 格是两份都处理完广播消息后的快照，不是只处理绑定的第 0 份。工作记录清掉，两份都记下 A 已取消。图中还把 `comm.cleanup(A)` 解释为清理 A 的数据，并说明给接收方看的缓冲区会保留到接收方最后回复。这不表示 stage 回了确认，也不表示协调器等待确认。
 - 第 3 格再用名字 A，stage 查到取消标记并拒绝。D 是没有用过的新 request id，能通过这项名字检查；图中不表示 D 已开始运行。同名请求可能轮到任一份，所以两份都拒绝旧名字，旧活晚到也不会算给新 A。
-- 蓝框表示对应记录还在，灰色虚线和 — 表示没有这条记录。图中只画工作记录和取消标记，不画临时取消任务、流式队列或显存清理。
+- 蓝框表示对应记录还在，灰色虚线和 — 表示没有这条记录。图中不画临时取消任务、流式队列或物理 GPU 页操作。
 
 ### 公式
 
@@ -154,11 +154,13 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 协调器随后把请求标成 `ABORTED`，让等待结果的 future 收到取消错误，并删除 `requests[A]` 和部分结果。等待结果的调用方收尾时，会删除 `completion_futures[A]` 这张等结果记录。取消运行期间，`abort_tasks[A]` 仍会暂时占住这个名字；任务结束后才删除。本图没有画这项短暂状态，因为后面的 stage 取消标记仍会拒绝 A。
 
-每个 stage 收到消息后，把 A 加入 `aborted`，清理请求状态和副本绑定，再调用 scheduler 的取消逻辑。之后同名 A 提交时，`on_submit` 会返回「use a fresh request ID」。这就是第 3 格的拒绝。
+每个 stage 收到消息后，把 A 加入 `aborted`，调用 `comm.cleanup(A)`，清理请求状态和副本绑定，再调用 scheduler 的取消逻辑。之后同名 A 提交时，`on_submit` 会返回「use a fresh request ID」。这就是第 3 格的拒绝。
+
+通信清理把 A 记入 `aborted_kv_requests`。已经开始复制的入站传输会记下取消错误，尚未开始复制的入站传输会直接取消。对待收尾的出站传输，它设置 `cleanup_requested`。`DataReady` 可能已经把发送方缓冲区开放给接收方，所以对应 lease 要保持到接收方返回终态 ACK。随后 `watch_pending` 等操作收尾，删除 pending 记录并释放 lease。失败的终态 ACK 也会结束这段等待。取消请求不会立刻释放所有在途缓冲区。
 
 ### 边界与出处
 
-取消标记不是永久记录：集合超过 10,000 个 id 时会裁剪到 5,000 个。这两个阈值是实现里选定的常数，不是从本例数字算出来的。裁剪按集合迭代顺序删除，不按 id 新旧选择。如果 A 的标记被删掉，这项检查就不再拒绝 A，靠标记防止新旧混淆的保护也随之结束。主图只讲标记还在时的行为。TP 拆分的工作可能仍跑完本次集合通信；显存和传输数据的释放也不在图中展开。
+取消标记不是永久记录：集合超过 10,000 个 id 时会裁剪到 5,000 个。这两个阈值是实现里选定的常数，不是从本例数字算出来的。裁剪按集合迭代顺序删除，不按 id 新旧选择。如果 A 的标记被删掉，这项检查就不再拒绝 A，靠标记防止新旧混淆的保护也随之结束。主图只讲标记还在时的行为。TP 拆分的工作可能仍跑完本次集合通信。图中标出请求数据清理，但不展开物理 GPU 页操作；正常 SHM/ACK 路径见第 5 章。
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
@@ -166,7 +168,9 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 - [协调器通过 PUB/SUB 广播取消：<code>sglang_omni/<wbr>pipeline/<wbr>control_<wbr>plane.py:425-491</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/control_plane.py#L425-L491)。
 - [取消任务、协调器清理及任务记录删除：`sglang_omni/pipeline/coordinator.py:761-843`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L761-L843)。
 - [调用方收尾时删除等结果记录：`sglang_omni/pipeline/coordinator.py:703-740`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L703-L740)。
-- [stage 记录取消、清理状态及有界集合：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2603-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687)。
+- [stage 记录取消、通信清理、状态清理及有界集合：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2603-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687)。
+- [请求级通信清理与待收尾出站的边界：<code>sglang_omni/<wbr>comm/<wbr>engine.py:839-881</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L839-L881)。
+- [终态 ACK、pending 删除与 lease 释放：<code>sglang_omni/<wbr>comm/<wbr>engine.py:1210-1264</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L1210-L1264)。
 - [同名提交被明确拒绝：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:732-743</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743)。
 
 ### 接下来

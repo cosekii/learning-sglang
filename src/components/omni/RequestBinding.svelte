@@ -95,13 +95,13 @@
     { title: t('2 · AFTER BOTH HANDLE', '2 · 两份处理后'), work: '—', copy0: releaseId, copy1: releaseId, note: t('stop message → both copies', '停止消息 → 两个副本'), status: t('both block old/new mixups', '两份都不让旧活算给新 A') },
     { title: t('3 · SAME ID AGAIN', '3 · 同名再用'), work: '—', copy0: releaseId, copy1: releaseId, note: t('A rejected · D passes name check', 'A 被拒 · D 通过名字检查'), status: t('use a fresh id', '要换新 id') },
   ].map((panel, i) => phone
-    ? { ...panel, x: 15, y: 100 + i * 250, w: 270, h: 220 }
-    : { ...panel, x: 20 + i * 240, y: 100, w: 200, h: 310 }));
+    ? { ...panel, x: 15, y: 100 + i * 264, w: 270, h: i === 1 ? 250 : 220 }
+    : { ...panel, x: 20 + i * 240, y: 100, w: 200, h: 326 }));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 2 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记，旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 3 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 2 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. A buffer shown to the receiver stays until the receiver’s last reply. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。给接收方看的缓冲区会保留到接收方最后回复。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 3 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -204,7 +204,7 @@
 
       {#each abortPanels as panel, i}
       <g opacity={phase >= i ? 1 : 0} style="transition: opacity 300ms">
-        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <rect data-abort-panel={i} x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x={panel.x + 14} y={panel.y + 25} class="rowlabel">{panel.title}</text>
         <rect x={panel.x + 12} y={panel.y + (phone ? 38 : 55)} width={panel.w - 24} height={phone ? 34 : 42} rx="7" fill="white" stroke={panel.work === '—' ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={panel.work === '—' ? '4 3' : '0'} />
         <text x={panel.x + 22} y={panel.y + (phone ? 60 : 82)} class="tag">{t('work record', '工作记录')}</text>
@@ -215,14 +215,19 @@
         <rect x={panel.x + 12} y={panel.y + (phone ? 122 : 167)} width={panel.w - 24} height={phone ? 34 : 42} rx="7" fill="white" stroke={panel.copy1 === '—' ? 'var(--line)' : 'var(--accent)'} stroke-dasharray={panel.copy1 === '—' ? '4 3' : '0'} />
         <text x={panel.x + 22} y={panel.y + (phone ? 144 : 194)} class="tag">{t('copy 1 · abort marker', '第 1 份 · 取消标记')}</text>
         <text x={panel.x + panel.w - 22} y={panel.y + (phone ? 144 : 194)} text-anchor="end" class="legend strong">{panel.copy1}</text>
-        <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 174 : 242)} text-anchor="middle" class="tag">{panel.note}</text>
-        <text x={panel.x + panel.w / 2} y={panel.y + (phone ? 202 : 282)} text-anchor="middle" class="legend strong">{panel.status}</text>
+        {#if i === 1}
+          <text data-abort="comm-cleanup" x={panel.x + 22} y={panel.y + (phone ? 164 : 224)} class="tag">comm.cleanup(A) = {t("clean A's data", '清理 A 的数据')}</text>
+          <text data-abort="kv-release-boundary" x={panel.x + 22} y={panel.y + (phone ? 180 : 240)} class="tag">{t('buffer shown to receiver stays', '给接收方看的缓冲区先保留')}</text>
+          <text data-abort="kv-release-reply" x={panel.x + 22} y={panel.y + (phone ? 196 : 256)} class="tag">{t("until receiver's last reply", '等接收方最后回复再释放')}</text>
+        {/if}
+        <text x={panel.x + panel.w / 2} y={panel.y + (phone ? (i === 1 ? 214 : 174) : (i === 1 ? 278 : 242))} text-anchor="middle" class="tag">{panel.note}</text>
+        <text x={panel.x + panel.w / 2} y={panel.y + (phone ? (i === 1 ? 236 : 202) : (i === 1 ? 306 : 282))} text-anchor="middle" class="legend strong">{panel.status}</text>
         {#if i < abortPanels.length - 1}
-          <line x1={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 7} y1={phone ? panel.y + panel.h + 5 : panel.y + 155} x2={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 33} y2={phone ? panel.y + panel.h + 25 : panel.y + 155} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#abort-arrow)" opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms" />
+          <line x1={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 7} y1={phone ? panel.y + panel.h + 2 : panel.y + 163} x2={phone ? panel.x + panel.w / 2 : panel.x + panel.w + 33} y2={phone ? panel.y + panel.h + 10 : panel.y + 163} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#abort-arrow)" opacity={phase >= i + 1 ? 1 : 0} style="transition: opacity 300ms" />
         {/if}
       </g>
       {/each}
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Work and abort markers only; GPU cleanup is not drawn.', '只画工作记录和取消标记，不画显存清理。')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Cleanup calls shown; GPU page operations not drawn' : 'Cleanup calls are named; physical GPU page operations are not drawn.', '标出清理调用，不画物理 GPU 页操作。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
       {:else if step === 3}
       <text x={phone ? 15 : 30} y="20" class="tag strong">partial_results = {t('terminal results waiting for the rest', '先到的末端结果在这里等其余结果')}</text>
