@@ -253,6 +253,50 @@ For C·c0, the first output is $4$, the second is $3+0.5\times4=5$, and the thir
 
 ### Next
 
-Local scans omit the previous chunk's state. The next step consumes one carry from chunk 0 into chunk 1 for each response, then contrasts the wrapper default $C=128$.
+Local scans omit the previous chunk's state. The next step consumes one carry from chunk 0 into chunk 1 for each response and restores the nine real advantages.
 
 Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:493-534` (shared matrix, local scan and effective lengths).
+
+## Step 7 · 3 carries complete all nine advantages
+
+**One sentence.** Each response passes the last used value from chunk 0 into chunk 1, and the three corrected scans reproduce the nine real advantages.
+
+### On the stage
+
+- The view stays in reversed time. Step 5 supplied the delta order: chunk 0 has the three later positions, and chunk 1 starts with the earliest real delta. This slide keeps that order for the visible local-result boxes.
+- The last used local value in chunk 0 becomes `s_prev`. Each response has one such value: A sends 2, B sends 3.5, and C sends 4.5.
+- Chunk 1 uses just its first local value because `effectiveLengths=[3,1]`. The stage adds $0.5s_{\mathrm{prev}}$ to that value. Step 6 showed the other two local values and the two chunk pads; they stay unused here.
+- One response changes per phase. The arrow identifies the state crossing that response's chunk boundary, and the blue card shows the final ragged advantage list after flipping back and keeping its first $L$ cells.
+- The final card checks all nine values against Step 3. Three responses with two chunks each need $3(2-1)=3$ consumed carries.
+
+### Formula and symbols
+
+$$S_{c,t}=L_{c,t}+w^{t+1}s_{\mathrm{prev}},\qquad s_{\mathrm{prev}}=S_{c-1,C-1}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $L_{c,t}$ | Local result at position $t$ in chunk $c$ | Step 6's matrix output |
+| $S_{c,t}$ | Result after adding the incoming state | Pinned `S_global` |
+| $s_{\mathrm{prev}}$ | Last used result from the preceding chunk | Pinned recurrent state |
+| $w$ | Decay between adjacent reversed positions | $\gamma\lambda=0.5$ |
+| $C$ | Direct teaching chunk size | Constructed: 3 |
+
+### The numbers on the stage
+
+| Row | Carry from chunk 0 | Correction at chunk 1's first position | Final advantages after flip and slice |
+|---|---|---|---|
+| A | $2$ | $1+0.5\times2=2$ | $[2,2]$ |
+| B | $3.5$ | $1+0.5\times3.5=2.75$ | $[2.75,3.5,3]$ |
+| C | $4.5$ | $1+0.5\times4.5=3.25$ | $[3.25,4.5,5,4]$ |
+
+`numbers.ts` checks every displayed row and compares the direct $C=3$ result with the backward scan.
+
+### Derived · not drawn
+
+For A, reversed chunk 0 writes $[0,0,2]$ and chunk 1 writes $[2]$. Removing chunk padding and flipping gives the intermediate row $[2,2,0,0]$. Keeping the first two cells gives the displayed $[2,2]$. These intermediate writes and the flipped row are derivations, not objects on this slide.
+
+### Next
+
+The next step holds the inputs and final results fixed, then compares this direct $C=3$ layout with the wrapper's default $C=128$ layout.
+
+Source: <code>THUDM/<wbr>slime@<wbr>aa8d9740<wbr>cddc3d3b<wbr>0f155ce2<wbr>d512121f<wbr>324ca7d6</code>, `slime/utils/ppo_utils.py:540-570` (`S_global`, `s_prev`, padding removal and the final flip).

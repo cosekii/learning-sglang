@@ -25,6 +25,9 @@ Step 5 follows delta reversal and chunk padding at `slime/utils/ppo_utils.py:464
 
 Step 6 follows `deltas_flat @ M` and `effectiveLengths` at `slime/utils/ppo_utils.py:493-534`. The stage shows all six logical local outputs and marks the two unconsumed outputs in each second chunk. `numbers.ts` checks every matrix row against an independent forward recurrence. The single `@` is a data-shape statement, not a kernel-launch or timing claim.
 
+Step 7 follows `S_global`, `s_prev`, padding removal and the final flip at `slime/utils/ppo_utils.py:540-570`. Each response consumes one carry from chunk 0 into chunk 1. `numbers.ts` derives the three corrections and checks that the direct $C=3$ outputs match the backward scan before the wrapper slices them.
+
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +44,8 @@ Step 6 follows `deltas_flat @ M` and `effectiveLengths` at `slime/utils/ppo_util
 第 5 步依据 `slime/utils/ppo_utils.py:464-490` 的 delta 反转和 chunk 填充。直接 `chunk_size=3` 调用是同一矩形 tensor 上的构造教学例，不是 wrapper 的选项。每行新增的两个 chunk 填充格与第 2 步的回答填充格不同。
 
 第 6 步依据 `slime/utils/ppo_utils.py:493-534` 的 `deltas_flat @ M` 和 `effectiveLengths`。舞台展示全部 6 行局部输出，并标出每个第二个 chunk 中两个不使用的输出。`numbers.ts` 把每行矩阵结果与独立正向递推对照。单次 `@` 只描述数据形状，不表示 kernel 启动次数或耗时。
+
+第 7 步依据 `slime/utils/ppo_utils.py:540-570` 的 `S_global`、`s_prev`、去除填充和最终反转。每条回答从 chunk 0 向 chunk 1 传入一个值。`numbers.ts` 推导三次修正，并检查直接 $C=3$ 的输出在 wrapper 切片前与反向递推一致。
+
 
 </details>

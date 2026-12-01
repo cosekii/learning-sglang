@@ -51,6 +51,13 @@
     mobileTitle: '6 row-chunks · one matrix multiply', mobileTitleZh: '6 个 row-chunk · 一次矩阵乘法',
     foot: 'Shape and data view; no timing or kernel-launch claim.', footZh: '只展示形状和数据；不声称耗时或 kernel 启动次数。',
     mobileFoot: 'Data shapes · no timing or launch claim.', mobileFootZh: '数据形状 · 不计时或启动次数。',
+  }, {
+    caption: `Chunk 0 sends one state into chunk 1. ${N.GAE_BATCH.directC3.consumedCarries} carries restore all ${N.GAE_BATCH.realCells} advantages.`,
+    captionZh: `chunk 0 向 chunk 1 传一个状态。${N.GAE_BATCH.directC3.consumedCarries} 次传递还原 ${N.GAE_BATCH.realCells} 个优势分。`,
+    title: `${N.GAE_BATCH.directC3.consumedCarries} carries complete all ${N.GAE_BATCH.realCells} advantages`, titleZh: `${N.GAE_BATCH.directC3.consumedCarries} 次传递补全 ${N.GAE_BATCH.realCells} 个优势分`,
+    mobileTitle: `${N.GAE_BATCH.directC3.consumedCarries} carries · ${N.GAE_BATCH.realCells} final advantages`, mobileTitleZh: `${N.GAE_BATCH.directC3.consumedCarries} 次传递 · ${N.GAE_BATCH.realCells} 个优势分`,
+    foot: 'Reversed-time data view; each row uses one carry from chunk 0.', footZh: '反转时间的数据图；每行从 chunk 0 传入一个值。',
+    mobileFoot: 'Reversed-time view · one carry per row.', mobileFootZh: '反转时间图 · 每行一次传递。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -69,7 +76,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 5, 5, 9];
+  const PHASE_COUNTS = [4, 6, 6, 5, 5, 9, 6];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -92,7 +99,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350][step] : [500, 620, 630, 700, 820, 760][step]);
+  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350, 1100][step] : [500, 620, 630, 700, 820, 760, 520][step]);
   const localRows = N.GAE_BATCH.rows.flatMap((row) => row.chunks.map((input, chunk) => ({
     id: `${row.id}·c${chunk}`,
     rowId: row.id,
@@ -485,6 +492,77 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t('Next: what must cross each chunk boundary?', '下一步：每个 chunk 边界要传什么？')}</text>
+      {/if}
+      {#if step === 6}
+        <defs>
+          <marker id="gae-variable-carry" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" /></marker>
+        </defs>
+        <text x={W / 2} y="50" text-anchor="middle" class="mono">S_global[0] = S_local[0] + {N.GAE_BATCH.w} × s_prev</text>
+        {#if !phone}
+          <text x={W / 2} y="74" text-anchor="middle" class="tiny">{t('s_prev = last used value in chunk 0 · S_global = local value plus weighted carry', 's_prev = chunk 0 最后使用的值 · S_global = 局部值加上加权后的传入值')}</text>
+        {:else}
+          <text x={W / 2} y="76" text-anchor="middle" class="tiny">{t('s_prev = last used value in chunk 0', 's_prev = chunk 0 最后使用的值')}</text>
+          <text x={W / 2} y="98" text-anchor="middle" class="tiny">{t('S_global = local value plus weighted carry', 'S_global = 局部值加上加权后的传入值')}</text>
+        {/if}
+        <rect x={phone ? 20 : 180} y={phone ? 116 : 88} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 36 : 196} y={phone ? 126 : 98} class="tiny">{t(phone ? 'orange = carry' : 'orange = carry + correction', '橙 = 传递与修正')}</text>
+        <rect x={phone ? 180 : 430} y={phone ? 116 : 88} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 196 : 446} y={phone ? 126 : 98} class="tiny">{t(phone ? 'blue = final' : 'blue = final advantages', '蓝 = 最终优势分')}</text>
+        {#each N.GAE_BATCH.rows as row, r}
+          {@const active = phase >= r + 1}
+          {@const y = phone ? 160 + r * 250 : 115 + r * 85}
+          {#if !phone}
+            <rect x="45" {y} width="175" height="70" rx="10" fill="var(--panel)" stroke={active ? 'var(--gen)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+            <text x="58" y={y + 18} class="tiny strong">{row.id}·c0 · local</text>
+            <text x="58" y={y + 41} class="mono">[{row.localChunks[0].join(', ')}]</text>
+            <text x="58" y={y + 62} class="small strong">{active ? 's_prev' : 'last used'} = {row.carry}</text>
+            {#if active}
+              <line x1="229" y1={y + 35} x2="290" y2={y + 35} stroke="var(--gen)" stroke-width="3" marker-end="url(#gae-variable-carry)" class="reveal" />
+            {/if}
+            <rect x="305" {y} width="195" height="70" rx="10" fill="var(--panel)" stroke={active ? 'var(--gen)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+            <text x="318" y={y + 18} class="tiny strong">{row.id}·c1 · first local</text>
+            {#if active}
+              <text x="318" y={y + 41} class="mono">{row.localChunks[1][0]} + {N.GAE_BATCH.w} × {row.carry} = {row.secondChunkFirst}</text>
+              <text x="318" y={y + 62} class="small strong">S_global[0] = {row.secondChunkFirst}</text>
+            {:else}
+              <text x="318" y={y + 41} class="mono">S_local[0] = {row.localChunks[1][0]}</text>
+            {/if}
+            {#if active}
+              <g class="reveal" data-carry-row={row.id}>
+                <rect x="540" {y} width="150" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <text x="553" y={y + 20} class="tiny strong">flip · keep L={row.length}</text>
+                <text x="553" y={y + 47} class="mono">{row.id} → [{row.advantages.join(', ')}]</text>
+              </g>
+            {/if}
+          {:else}
+            <rect x="25" {y} width="250" height="72" rx="10" fill="var(--panel)" stroke={active ? 'var(--gen)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+            <text x="40" y={y + 22} class="tiny strong">{row.id}·c0 · local [{row.localChunks[0].join(', ')}]</text>
+            <text x="40" y={y + 51} class="small strong">{active ? 's_prev' : 'last used'} = {row.carry}</text>
+            {#if active}
+              <line x1="150" y1={y + 75} x2="150" y2={y + 94} stroke="var(--gen)" stroke-width="3" marker-end="url(#gae-variable-carry)" class="reveal" />
+            {/if}
+            <rect x="25" y={y + 100} width="250" height="82" rx="10" fill="var(--panel)" stroke={active ? 'var(--gen)' : 'var(--line)'} stroke-width={active ? 2 : 1} />
+            <text x="40" y={y + 122} class="tiny strong">{row.id}·c1 · first local = {row.localChunks[1][0]}</text>
+            {#if active}
+              <text x="40" y={y + 149} class="mono">{row.localChunks[1][0]} + {N.GAE_BATCH.w} × {row.carry} = {row.secondChunkFirst}</text>
+              <text x="40" y={y + 172} class="tiny strong">S_global[0] = {row.secondChunkFirst}</text>
+            {/if}
+            {#if active}
+              <g class="reveal" data-carry-row={row.id}>
+                <rect x="25" y={y + 190} width="250" height="45" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <text x="40" y={y + 218} class="mono">flip · L={row.length} → [{row.advantages.join(', ')}]</text>
+              </g>
+            {/if}
+          {/if}
+        {/each}
+        {#if phase >= 4}
+          <g class="reveal" data-final-advantages={N.GAE_BATCH.realCells}>
+            <rect x={phone ? 25 : 120} y={phone ? 920 : 375} width={phone ? 250 : 480} height="64" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={W / 2} y={phone ? 948 : 402} text-anchor="middle" class="result">{N.GAE_BATCH.directC3.consumedCarries} carries · {N.GAE_BATCH.realCells} / {N.GAE_BATCH.realCells} {t('advantages match Step 3', '个优势分与第 3 步一致')}</text>
+            <text x={W / 2} y={phone ? 974 : 426} text-anchor="middle" class="tiny">{t('one carry per response · no padding in the final lists', '每条回答传一次 · 最终列表不含填充格')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t(`Next: what changes with the wrapper's default C = ${N.GAE_BATCH.wrapperDefault.chunkSize}?`, `下一步：wrapper 默认 C=${N.GAE_BATCH.wrapperDefault.chunkSize} 会改变什么？`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
