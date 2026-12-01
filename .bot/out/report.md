@@ -1,3 +1,16 @@
+## 2026-12-01 03:15 PST · lane k2 · ML-74 Chapter 15 Step 6 三种回收路径分开
+
+- **范围**：接已推 `6c8074a8`，只修 ML 15 Step 6 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；另按整章 drawer 硬门给六步来源 ID 加断行机会，并增加 Step 5 手机调用栈的行距。ML-73／70 已提交，其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：`readme.md:447-462` 把定期回收放在 SGLang scheduler 循环，`:558-569` 把同一 scheduler 的调用改到 rollout 结束，并记录 FSDP 调 sleep/wake 的失败路径。舞台拆成 `SCHEDULER · periodic`、`SCHEDULER · rollout end`、`FSDP → sleep / wake_up` 三个对象，分别在 phases 2／3／4 出现；周期触发保留每 10 秒或 10 请求，rollout-end 保留最后请求后的同样两个调用。caption、双语 deep 和 MDX 同步执行者与触发条件。
+- **负控与正控**：修复前 `.bot/out/ml74-step6-before/report.json` 在 **6 个入口**全部报出三对象及相位缺失；修复后 `.bot/out/ml74-step6/report.json` 为 **6 舞台入口、42 相位＋8 deep 状态、`failures=[]`**。逐相断言 periodic→rollout-end→sleep/wake，drawer 检查内容、横溢、字号、焦点进入、Escape 和焦点返回。
+- **整章矩阵**：Steps 1–3 为 **15 舞台入口、24 deep 状态**全过（`.bot/out/ml15-final-audit-1-3/report.json`）；Steps 4–5 首轮 **12 舞台入口、16 deep 状态**只报 Step 5 在 430 px 的三组函数名／文件名相接，增大行距后 Step 5 重跑 **6 舞台入口、24 相位＋8 deep 状态**全过（`.bot/out/ml15-step5-audit/report.json`）。合计最终覆盖 **33 舞台入口、165 相位＋48 deep 状态**，最低 **11.76 CSS px**，最终重叠、出界、页面与 deep 横溢均为 0。单次全章命令超过 300 秒未产生报告，不计证据；分批完成的结果计入。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=15` transcript **6 步、0 flags**；全章 readability **6 步 0 机械问题**；`deep-check 15`、正确 `BASE` 的 `zh-check`、全章英中 360／390／430 px mobile、中文 Steps 5／6 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 6 的 R1 为「scheduler 可以按时间或请求数回收，也能在 rollout 结束时回收；FSDP 在 sleep/wake 时调用，进程和时机都错。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。ML-74 是否关闭由协调固定复审决定，本章以外的 ML-75／76／79 等 P1 留到下一轮。
+- **证据边界**：代表图 `.bot/out/ml74-step6/en-desktop-s6-final.png`、`zh-390-s6-final.png` 和 `en-1440-s6-deep.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 来源、修复前后真实 DOM、逐相几何和机械门。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4335** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4335 --config .bot/out/astro-k2.mjs`，地址 `http://localhost:4335/learning-sglang/ml-sys/ch/15-memory-snapshot-debugging/?step=6`。下一轮按 owner order 接 **ML-75／76／79**；P2 不提前处理。
+
+---
+
 ## 2026-12-01 03:09 PST · lane k1 · Omni 03 Step 3 caption 与新词回修
 
 - **范围**：`66520c82` 之后 fast-forward 到 `429f98f6`，工作树干净。按本轮核实只修 Step 3 的 caption 和读者尚未见过的 buffer／receiver／ACK，不改 Omni-68／77、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

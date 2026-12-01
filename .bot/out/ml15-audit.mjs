@@ -32,12 +32,16 @@ const probe = `(() => {
     return { r: el.getBoundingClientRect() };
   });
   let overlap = 0, out = 0;
+  const overlapPairs = [];
   for (let i = 0; i < boxes.length; i++) {
     const a = boxes[i].r;
     if (a.left < svgRect.left - 1 || a.right > svgRect.right + 1) out++;
     for (let j = i + 1; j < boxes.length; j++) {
       const b = boxes[j].r;
-      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++;
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) {
+        overlap++;
+        overlapPairs.push([texts[i].textContent, texts[j].textContent]);
+      }
     }
   }
   return {
@@ -49,6 +53,7 @@ const probe = `(() => {
     texts: texts.map((el) => el.textContent).join('|'),
     minFont: Math.round(minFont * 1000) / 1000,
     overlap,
+    overlapPairs,
     out,
     scopes: [...svg.querySelectorAll('[data-tool]')].map((el) => ({ tool: el.dataset.tool, scope: el.dataset.scope })),
     reclaim: [...svg.querySelectorAll('[data-reclaim]')].map((el) => el.dataset.reclaim),
@@ -58,6 +63,7 @@ const probe = `(() => {
 const browser = await launch({ port: 0 });
 const failures = [];
 const report = [];
+const deepReport = [];
 for (const step of steps) {
   const finals = {};
   for (const vp of viewports) {
@@ -116,6 +122,20 @@ for (const step of steps) {
           if (phase === 4 && !tools.includes('list_gpu_processes')) failures.push(`${key}: whole-rank tool missing in phase 4`);
         }
       }
+      if (step === 6) {
+        for (const pattern of [/SCHEDULER · (periodic|定期)/, /SCHEDULER · (rollout end|rollout 结束)/, /FSDP → sleep \/ wake_up/]) {
+          if (!pattern.test(final.texts)) failures.push(`${key}: missing ${pattern}`);
+        }
+        for (const name of ['scheduler-periodic', 'rollout-end', 'sleep-wake']) {
+          if (!final.reclaim.includes(name)) failures.push(`${key}: missing reclaim object ${name}`);
+        }
+        for (const phase of [2, 3, 4]) {
+          const objects = trace[phase].reclaim;
+          if (phase === 2 && (!objects.includes('scheduler-periodic') || objects.includes('rollout-end') || objects.includes('sleep-wake'))) failures.push(`${key}: wrong phase 2 reclaim ${objects}`);
+          if (phase === 3 && (!objects.includes('rollout-end') || objects.includes('sleep-wake'))) failures.push(`${key}: wrong phase 3 reclaim ${objects}`);
+          if (phase === 4 && !objects.includes('sleep-wake')) failures.push(`${key}: wrong-moment object missing in phase 4`);
+        }
+      }
       if (finals[vp.name] && finals[vp.name] !== final.texts) failures.push(`${key}: final state differs between entries`);
       finals[vp.name] = finals[vp.name] ?? final.texts;
       if (entry === 'direct' && (vp.name === 'en-desktop' || vp.name === 'zh-390')) {
@@ -125,8 +145,72 @@ for (const step of steps) {
     }
   }
 }
-writeFileSync(`${outDir}report.json`, JSON.stringify({ failures, report }, null, 2));
+for (const step of steps) {
+  for (const lang of ['en', 'zh']) {
+    for (const width of [1440, 360, 390, 430]) {
+      const page = await browser.tab({ width, height: 900, mobile: width !== 1440 });
+      const url = `${base}?step=${step}${lang === 'zh' ? '&lang=zh' : ''}`;
+      await page.goto(url);
+      await page.evaluate(`localStorage.setItem('lang', '${lang}'); localStorage.setItem('deep', '0')`);
+      await page.goto(url);
+      await sleep(earlyMs);
+      const early = await page.evaluate(probe);
+      await sleep(early.finalPhase * 1000 + 500);
+      await page.evaluate(`(() => { const b = document.querySelector('button.deep'); b.focus(); b.click(); })()`);
+      await sleep(450);
+      const key = `s${step}/${lang}-${width}/deep`;
+      const deep = await page.evaluate(`(() => {
+        const body = document.querySelector('.deep-body');
+        const cap = document.querySelector('.caption');
+        const span = cap?.querySelector('span');
+        return {
+          expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+          counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
+          text: body?.textContent.replace(/\\s+/g, ' ').trim() || '',
+          overflow: body ? body.scrollWidth - body.clientWidth : null,
+          wide: body ? [...body.querySelectorAll('*')].map((el) => ({
+            tag: el.tagName,
+            text: el.textContent?.replace(/\\s+/g, ' ').trim().slice(0, 140),
+            scroll: el.scrollWidth - el.clientWidth,
+            right: el.getBoundingClientRect().right - body.getBoundingClientRect().right,
+          })).filter((item) => item.scroll > 1 || item.right > 1).slice(0, 20) : [],
+          pageOverflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+          captionClipped: span && cap ? span.getBoundingClientRect().height > cap.clientHeight + 1 : true,
+          katexErrors: document.querySelectorAll('.deep-body .katex-error').length,
+          rawMath: body?.textContent.includes('$$') || false,
+          focusInside: document.querySelector('#deep-panel')?.contains(document.activeElement) || false,
+        };
+      })()`);
+      const stage = await page.evaluate(probe);
+      if (deep.expanded !== 'true' || !deep.counter.startsWith(`0${step} / 06`)) failures.push(`${key}: wrong open state ${deep.expanded} ${deep.counter}`);
+      if (!deep.text || deep.overflow > 1 || deep.pageOverflow || deep.captionClipped || deep.katexErrors || deep.rawMath) failures.push(`${key}: deep rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
+      if (!deep.focusInside) failures.push(`${key}: focus did not enter the drawer`);
+      if (stage.minFont < 10 || stage.overlap || stage.out) failures.push(`${key}: open-drawer stage geometry failed ${JSON.stringify({ minFont: stage.minFont, overlap: stage.overlap, overlapPairs: stage.overlapPairs, out: stage.out })}`);
+      const required = step === 1
+        ? (lang === 'zh' ? ['没有记录进程被杀', '另一个 multi-turn 业务案例'] : ['records no process kill', 'separate multi-turn business case'])
+        : step === 2
+          ? (lang === 'zh' ? ['调用它的进程', 'list_gpu_processes', 'NVML'] : ['calling process', 'list_gpu_processes', 'NVML'])
+          : step === 6
+            ? (lang === 'zh' ? ['定期循环', 'rollout 结束', '调用进程和时机都错'] : ['periodic loop', 'rollout end', 'wrong caller and moment'])
+            : [];
+      for (const text of required) if (!deep.text.includes(text)) failures.push(`${key}: missing deep text ${text}`);
+      if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 390)) {
+        writeFileSync(`${outDir}${lang}-${width}-s${step}-deep.png`, await page.screenshot());
+      }
+      await page.press('Escape');
+      await sleep(200);
+      const closed = await page.evaluate(`(() => ({
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+        focusReturned: document.activeElement === document.querySelector('button.deep'),
+      }))()`);
+      if (closed.expanded !== 'false' || !closed.focusReturned) failures.push(`${key}: Escape or focus return failed ${JSON.stringify(closed)}`);
+      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out }, closed });
+      await page.close();
+    }
+  }
+}
+writeFileSync(`${outDir}report.json`, JSON.stringify({ failures, report, deepReport }, null, 2));
 await browser.close();
-console.log(`${report.length} states probed`);
+console.log(`${report.length} stage entries, ${deepReport.length} deep states probed`);
 console.log(failures.length ? `FAILURES:\n${failures.join('\n')}` : 'ALL PASS');
 process.exit(failures.length ? 1 : 0);

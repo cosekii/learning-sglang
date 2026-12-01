@@ -28,7 +28,7 @@ The burst is 500 requests, each with 3 images at 720p, sent together: $+30$ GB a
 
 The totals can say that memory is missing, never which tensor holds it. The next step picks the tool that can name tensors — and shows why it watches only one process.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:466-493`; pool behaviour at lines 22-31.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:466-493`; pool behaviour at lines 22-31.
 
 ## Step 2 · One process, or the whole rank
 
@@ -59,7 +59,7 @@ One SGLang engine means three processes: the main process with the tokenizer man
 
 Choosing the snapshot tool is not enough: it records nothing until told to start. The next step turns the recorder on, runs, and dumps files a viewer can draw.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:168,172` for the process split. API scope: [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648) calls `memory_stats`; [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) returns the current device's allocator statistics. [`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) uses NVML. The article's rank-wide `memory_summary` wording at line 170 is not used.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:168,172` for the process split. API scope: [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648) calls `memory_stats`; [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) returns the current device's allocator statistics. [`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) uses NVML. The article's rank-wide `memory_summary` wording at line 170 is not used.
 
 ## Step 3 · Record first, then run, then dump
 
@@ -91,7 +91,7 @@ The caps come from the article's helper, contributed to verl as PR 3099: `trace_
 
 The viewer's first view plots live memory over time. The next step reads three such timelines — one at each training step's end — and watches one block that will not sit still.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:179-336`; the late-start warning is line 334.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:179-336`; the late-start warning is line 334.
 
 ## Step 4 · One block climbs at every step
 
@@ -121,7 +121,7 @@ Step 2's snapshot held three 512 MB blocks, at 7.2, 7.6 and 7.8 GB; the third is
 
 The drift says fragments leak, not who leaks them. The next step reads one fragment's call stack, and the allocator view that shows the damage.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:352-358`.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:352-358`.
 
 ## Step 5 · The stack names the owner
 
@@ -151,17 +151,18 @@ The known holder's record is real: 518.8 MiB (543,956,992 bytes), allocated by `
 
 Knowing the owner suggests the cure, but the cure has a wrong moment that looks right. The next step places the reclaim where it actually reaches the fragments.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:396-434`; the SGLang bump is line 394.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:396-434`; the SGLang bump is line 394.
 
 ## Step 6 · Reclaim at the right moment
 
-**One sentence.** `gc.collect` plus `empty_cache` works when rollout ends, not at sleep or wake_up, and VLM serving lowers the KV budget because the image processor lives outside it.
+**One sentence.** The SGLang scheduler reclaims on a timer or request count and at rollout end; the FSDP sleep/wake path uses the wrong process and moment, and VLM serving lowers the KV budget because the image processor lives outside it.
 
 ### On the stage
 
-- The top row is the rollout: image requests come and go while it runs.
-- The orange card is the right moment: when rollout ends, run `gc.collect()` and `torch.cuda.empty_cache()`, every 10 seconds or every 10 requests rather than every second.
-- The dashed card is the wrong moment that was actually tried (verl PR 3136): reclaiming at `sleep` or `wake_up`. The worker and the engine are different processes, and by then the engine has swapped in a fresh memory pool, so the rollout fragments are unreachable. Moving the same calls to rollout's end fixed it.
+- The first card is the running rollout: image requests come and go.
+- The first orange card belongs to the SGLang scheduler's periodic loop. On a timer or request count, it runs `gc.collect()` and `torch.cuda.empty_cache()`, with the settled advice of every 10 seconds or every 10 requests.
+- The second orange card keeps the same scheduler and the same two calls, but changes the trigger to rollout end, after the last request. These are two valid triggers, not one card with two meanings.
+- The dashed card is the failed path from verl PR 3136: FSDP calls SGLang's `sleep` or `wake_up`. That is the wrong caller and moment. The worker and engine are different processes, and the engine has swapped in a fresh memory pool, so the rollout fragments are unreachable. Moving the scheduler's calls to rollout end fixed it.
 - The bottom panel is the second knob. `mem-fraction-static` — Ch. 2's KV budget — never governed the image processor's memory, so VLM lowers it from 0.85 toward 0.8, even 0.65. When requests per worker — batch size × group size ÷ workers — stay under 20, the KV space is not tight and the smaller budget costs little.
 - The closing line is the next chapter's question: the cause is found; how is the fix handed over for others to reproduce and review?
 
@@ -184,4 +185,4 @@ The reclaim pair ran every second in the article's first try and removed the lea
 
 This chapter ends the chain that began in Ch. 14: a timeline finds the slow event, a snapshot finds the unfreed tensor. The next chapter turns a found cause into a contribution others can check: reproduce, locate, minimal change, review.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `torch/mem-snapshot/readme.md:495-569`.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, `torch/mem-snapshot/readme.md:447-462` for the scheduler loop, `:495-502` for periodic advice, and `:558-569` for the failed sleep/wake path and rollout-end trigger.

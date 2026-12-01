@@ -28,7 +28,7 @@ $$\Delta M_{\text{alloc}}=0,\quad \Delta M_{\text{res}}>0 \;\Rightarrow\; \text{
 
 总数只能说显存少了，说不出是哪块 tensor 占着。下一步挑能叫出 tensor 名字的工具，并看清它为什么只盯一个进程。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:466-493`；池子行为见第 22-31 行。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:466-493`；池子行为见第 22-31 行。
 
 ## 第 2 步 · 一个进程，或整卡
 
@@ -59,7 +59,7 @@ $$S_{\text{summary}}=S_{\text{snap}}=\{\text{调用它的进程}\},\quad S_{\tex
 
 选对工具还不够：不让它开始录，它什么都不记。下一步开录像、照跑、存出查看器能画的文件。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:168,172` 说明进程分离。API 视野见 [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648)：它调用的 [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) 返回当前设备的 allocator 统计；[`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) 使用 NVML。不采用原文第 170 行把 `memory_summary` 说成整卡视野的说法。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:168,172` 说明进程分离。API 视野见 [PyTorch v2.9.1 `memory_summary`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L630-L648)：它调用的 [`memory_stats`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L227-L277) 返回当前设备的 allocator 统计；[`list_gpu_processes`](https://github.com/pytorch/pytorch/blob/v2.9.1/torch/cuda/memory.py#L757-L782) 使用 NVML。不采用原文第 170 行把 `memory_summary` 说成整卡视野的说法。
 
 ## 第 3 步 · 先开录像，再跑，再存盘
 
@@ -91,7 +91,7 @@ $$E \le 200{,}000,\quad d \le 32,\quad F = \{\text{每个进程一份 pickle}\}$
 
 查看器的第一种图按时间画出存活显存。下一步读三张这样的图——每个训练 step 结束各一张，盯住一块不肯待在原地的显存。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:179-336`；开启时机警告见第 334 行。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:179-336`；开启时机警告见第 334 行。
 
 ## 第 4 步 · 同一块显存，每步都在往上挪
 
@@ -121,7 +121,7 @@ $$p_B(k+1)-p_B(k)=+1.0\ \text{GB},\quad |A|=|B|=512\ \text{MB}$$
 
 漂移说明有碎片在漏，但说不出是谁漏的。下一步读一块碎片的调用栈，顺便看记录破坏现场的 allocator 视图。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:352-358`。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:352-358`。
 
 ## 第 5 步 · 调用栈说出主人是谁
 
@@ -151,17 +151,18 @@ $$M_{\text{res}}=M_{\text{alloc}}+M_{\text{holes}}$$
 
 知道了主人，治病还要看时机：有个看起来对的时刻其实是错的。下一步把回收放到真正够得着碎片的地方。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:396-434`；SGLang 升级见第 394 行。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:396-434`；SGLang 升级见第 394 行。
 
 ## 第 6 步 · 在对的时刻回收
 
-**一句话。** `gc.collect` 加 `empty_cache` 要在 rollout 结束时调，而不是 sleep 或 wake_up 时；VLM 场景还要调低 KV 预算，因为图像处理不归它管。
+**一句话。** SGLang scheduler 可以定期回收，也可以在 rollout 结束时回收；FSDP 的 sleep/wake 路径用错进程和时机，VLM 场景还要调低 KV 预算，因为图像处理不归它管。
 
 ### 图上是什么
 
-- 顶行是进行中的 rollout：带图请求来来去去。
-- 橙色卡是对的时机：rollout 结束时跑 `gc.collect()` 和 `torch.cuda.empty_cache()`，每 10 秒或每 10 个请求一次，而不是每秒。
-- 虚线卡是真实试过的错时机（verl PR 3136）：在 `sleep`／`wake_up` 时回收。worker 和 engine 不同进程，那时 engine 已经换了一池新显存，rollout 的碎片够不着。把同样的调用挪到 rollout 结束，问题解决。
+- 第一张卡是进行中的 rollout：带图请求来来去去。
+- 第一张橙卡属于 SGLang scheduler 的定期循环。它按时间或请求数运行 `gc.collect()` 和 `torch.cuda.empty_cache()`，定稿建议是每 10 秒或每 10 个请求一次。
+- 第二张橙卡仍是这个 scheduler、同样两个调用，但触发条件换成 rollout 结束、最后一个请求完成之后。这是两个有效触发条件，不再塞进同一张卡。
+- 虚线卡是 verl PR 3136 失败的路径：FSDP 调用 SGLang 的 `sleep` 或 `wake_up`，调用进程和时机都错。worker 和 engine 不同进程，engine 又已经换了一池新显存，rollout 的碎片够不着。把 scheduler 的调用挪到 rollout 结束，问题解决。
 - 底部面板是第二个旋钮。`mem-fraction-static`——第 2 章的 KV 预算——从来不管图像处理的显存，所以 VLM 从 0.85 降到 0.8，甚至 0.65。每 worker 请求数——batch size × group size ÷ worker 数——低于 20 时，KV 空间不紧张，调低预算代价很小。
 - 收尾一行是下一章的问题：原因找到了，修改怎样交给别人复现和评审？
 
@@ -184,4 +185,4 @@ $$R=\frac{B \times g}{W}<20$$
 
 本章接完第 14 章开头的链条：时间线找到慢的事件，快照找到没释放的 tensor。下一章把找到的原因变成别人能检查的贡献：复现、定位、最小修改、评审。
 
-出处：`cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`，`torch/mem-snapshot/readme.md:495-569`。
+出处：<code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>，`torch/mem-snapshot/readme.md:447-462` 是 scheduler 循环，`:495-502` 是定期回收建议，`:558-569` 是 sleep/wake 失败路径和 rollout 结束触发。

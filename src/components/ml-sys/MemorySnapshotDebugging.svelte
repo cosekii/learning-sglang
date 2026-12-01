@@ -26,8 +26,8 @@
     caption: 'Every fragment carries the stack that created it. These stacks point to the fast image processor.',
     captionZh: '每块碎片都带着创建它的调用栈。这些栈指向 fast tokenizer 的图像处理。',
   }, {
-    caption: 'Reclaim when rollout ends, not at sleep. The image processor sits outside the KV budget, so lower it.',
-    captionZh: '在 rollout 结束时回收，不在 sleep 时。图像处理不归 KV 预算管，预算调低。',
+    caption: 'The scheduler reclaims periodically or at rollout end, not at sleep. Lower the KV budget for images.',
+    captionZh: 'scheduler 定期或在 rollout 结束时回收，不在 sleep 时。图像处理不归 KV 预算管，预算调低。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -50,7 +50,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [5, 5, 5, 4, 4, 6];
+  const PHASE_COUNTS = [5, 5, 5, 4, 4, 7];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -89,9 +89,6 @@
       <defs>
         <marker id="snap-arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
-        </marker>
-        <marker id="snap-arrow-orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="var(--gen)" />
         </marker>
       </defs>
       {#if step === 0}
@@ -436,9 +433,9 @@
               { fn: 'generate_request', file: 'tokenizer_manager.py' },
             ] as frame, i}
               {#if phase >= 3 || i < phase - 1}
-                <rect x="34" y={282 + i * 40} width="232" height="32" rx="7" fill="var(--panel)" stroke="var(--line)" />
-                <text x="44" y={297 + i * 40} class="tiny code">{frame.fn}</text>
-                <text x="44" y={309 + i * 40} class="tiny">{frame.file}</text>
+                <rect x="34" y={282 + i * 40} width="232" height="36" rx="7" fill="var(--panel)" stroke="var(--line)" />
+                <text x="44" y={296 + i * 40} class="tiny code">{frame.fn}</text>
+                <text x="44" y={312 + i * 40} class="tiny">{frame.file}</text>
               {/if}
             {/each}
           {/if}
@@ -455,61 +452,72 @@
         <text x={phone ? 18 : 36} y="55" class="label">{t('mem-fraction-static = the KV budget from Ch. 2', 'mem-fraction-static = 第 2 章的 KV 预算')}</text>
         {#if !phone}
           {#if phase >= 1}
-            <rect x="40" y="86" width="300" height="64" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="190" y="112" text-anchor="middle" class="small strong">ROLLOUT {t('running', '进行中')}</text>
-            <text x="190" y="136" text-anchor="middle" class="tiny">{t('image requests come and go', '带图请求来来去去')}</text>
-            <line x1="340" y1="118" x2="380" y2="118" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />
+            <rect x="40" y="76" width="200" height="78" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="140" y="102" text-anchor="middle" class="small strong">ROLLOUT · {t('running', '进行中')}</text>
+            <text x="140" y="128" text-anchor="middle" class="tiny">{t('image requests come and go', '带图请求来来去去')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="390" y="86" width="290" height="64" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="535" y="112" text-anchor="middle" class="small strong">✓ {t('when rollout ends', 'rollout 结束时')}</text>
-            <text x="535" y="136" text-anchor="middle" class="tiny">gc.collect + empty_cache · {t(`every ${SNAP_RECLAIM_EVERY_S} s or ${SNAP_RECLAIM_EVERY_REQUESTS} requests`, `每 ${SNAP_RECLAIM_EVERY_S} 秒或 ${SNAP_RECLAIM_EVERY_REQUESTS} 个请求`)}</text>
+            <rect x="260" y="76" width="200" height="78" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" data-reclaim="scheduler-periodic" />
+            <text x="360" y="100" text-anchor="middle" class="small strong">SCHEDULER · {t('periodic', '定期')}</text>
+            <text x="360" y="122" text-anchor="middle" class="tiny">gc.collect + empty_cache</text>
+            <text x="360" y="142" text-anchor="middle" class="tiny">{t(`every ${SNAP_RECLAIM_EVERY_S} s or ${SNAP_RECLAIM_EVERY_REQUESTS} requests`, `每 ${SNAP_RECLAIM_EVERY_S} 秒或 ${SNAP_RECLAIM_EVERY_REQUESTS} 个请求`)}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="40" y="182" width="640" height="72" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
-            <text x="360" y="210" text-anchor="middle" class="small strong">✗ {t('reclaim at sleep / wake_up instead', '改成 sleep / wake_up 时回收')}</text>
-            <text x="360" y="236" text-anchor="middle" class="tiny">{t('different process, memory pool already swapped: fragments unreachable (PR 3136)', '进程不同、显存池已换，收不到 rollout 碎片（PR 3136 的教训）')}</text>
+            <rect x="480" y="76" width="200" height="78" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" data-reclaim="rollout-end" />
+            <text x="580" y="100" text-anchor="middle" class="small strong">SCHEDULER · {t('rollout end', 'rollout 结束')}</text>
+            <text x="580" y="122" text-anchor="middle" class="tiny">{t('same two calls', '同样两个调用')}</text>
+            <text x="580" y="142" text-anchor="middle" class="tiny">{t('after the last request', '最后一个请求结束后')}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="40" y="286" width="640" height="96" rx="11" fill="var(--panel)" stroke="var(--line)" />
-            <text x="360" y="316" text-anchor="middle" class="result">mem-fraction-static · LLM {SNAP_MEM_FRAC_LLM} → VLM {SNAP_MEM_FRAC_VLM}{t(` (even ${SNAP_MEM_FRAC_LOW})`, `（甚至 ${SNAP_MEM_FRAC_LOW}）`)}</text>
-            <text x="360" y="346" text-anchor="middle" class="small">{t('the image processor’s memory is outside that budget', '图像处理的显存不归这个预算管')}</text>
-            <text x="360" y="368" text-anchor="middle" class="tiny">{t(`requests per worker = batch × group ÷ workers < ${SNAP_REQS_PER_WORKER_RULE}: KV space is not tight`, `每 worker 请求 = batch × group ÷ worker 数 < ${SNAP_REQS_PER_WORKER_RULE}：KV 空间不紧张`)}</text>
+            <rect x="40" y="176" width="640" height="70" rx="11" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" data-reclaim="sleep-wake" />
+            <text x="360" y="202" text-anchor="middle" class="small strong">✗ FSDP → sleep / wake_up · PR 3136</text>
+            <text x="360" y="228" text-anchor="middle" class="tiny">{t('wrong caller and moment · pool swapped · rollout fragments unreachable', '调用进程和时机都错 · 显存池已换 · 收不到 rollout 碎片')}</text>
           {/if}
           {#if phase >= 5}
-            <text x="360" y="424" text-anchor="middle" class="result">{t('Cause found. How is the fix handed over for review?', '原因找到了。修改怎样交给别人复现、评审？')}</text>
-            <text x="360" y="450" text-anchor="middle" class="small">{t('Next chapter: reproduce, locate, minimal change, review', '下一章：复现、定位、最小修改、评审')}</text>
+            <rect x="40" y="268" width="640" height="96" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="360" y="298" text-anchor="middle" class="result">mem-fraction-static · LLM {SNAP_MEM_FRAC_LLM} → VLM {SNAP_MEM_FRAC_VLM}{t(` (even ${SNAP_MEM_FRAC_LOW})`, `（甚至 ${SNAP_MEM_FRAC_LOW}）`)}</text>
+            <text x="360" y="326" text-anchor="middle" class="small">{t('the image processor’s memory is outside that budget', '图像处理的显存不归这个预算管')}</text>
+            <text x="360" y="350" text-anchor="middle" class="tiny">{t(`requests per worker = batch × group ÷ workers < ${SNAP_REQS_PER_WORKER_RULE}: KV space is not tight`, `每 worker 请求 = batch × group ÷ worker 数 < ${SNAP_REQS_PER_WORKER_RULE}：KV 空间不紧张`)}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="360" y="406" text-anchor="middle" class="result">{t('Cause found. How is the fix handed over for review?', '原因找到了。修改怎样交给别人复现、评审？')}</text>
+            <text x="360" y="438" text-anchor="middle" class="small">{t('Next chapter: reproduce, locate, minimal change, review', '下一章：复现、定位、最小修改、评审')}</text>
           {/if}
         {:else}
           {#if phase >= 1}
-            <rect x="20" y="80" width="260" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="104" text-anchor="middle" class="small strong">ROLLOUT {t('running', '进行中')}</text>
-            <text x="150" y="126" text-anchor="middle" class="tiny">{t('image requests come and go', '带图请求来来去去')}</text>
+            <rect x="20" y="76" width="260" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="100" text-anchor="middle" class="small strong">ROLLOUT · {t('running', '进行中')}</text>
+            <text x="150" y="122" text-anchor="middle" class="tiny">{t('image requests come and go', '带图请求来来去去')}</text>
           {/if}
           {#if phase >= 2}
-            <line x1="150" y1="138" x2="150" y2="166" stroke="var(--accent)" stroke-width="3" marker-end="url(#snap-arrow-blue)" />
-            <rect x="20" y="176" width="260" height="70" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="202" text-anchor="middle" class="small strong">✓ {t('when rollout ends', 'rollout 结束时')}</text>
-            <text x="150" y="224" text-anchor="middle" class="tiny">gc.collect + empty_cache</text>
-            <text x="150" y="240" text-anchor="middle" class="tiny">{t(`every ${SNAP_RECLAIM_EVERY_S} s or ${SNAP_RECLAIM_EVERY_REQUESTS} requests`, `每 ${SNAP_RECLAIM_EVERY_S} 秒或 ${SNAP_RECLAIM_EVERY_REQUESTS} 个请求`)}</text>
+            <rect x="20" y="150" width="260" height="82" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" data-reclaim="scheduler-periodic" />
+            <text x="150" y="174" text-anchor="middle" class="small strong">SCHEDULER · {t('periodic', '定期')}</text>
+            <text x="150" y="198" text-anchor="middle" class="tiny">gc.collect + empty_cache</text>
+            <text x="150" y="220" text-anchor="middle" class="tiny">{t(`every ${SNAP_RECLAIM_EVERY_S} s or ${SNAP_RECLAIM_EVERY_REQUESTS} requests`, `每 ${SNAP_RECLAIM_EVERY_S} 秒或 ${SNAP_RECLAIM_EVERY_REQUESTS} 个请求`)}</text>
           {/if}
           {#if phase >= 3}
-            <rect x="20" y="266" width="260" height="86" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
-            <text x="150" y="292" text-anchor="middle" class="small strong">✗ {t('at sleep / wake_up instead', '改成 sleep 时回收')}</text>
-            <text x="150" y="316" text-anchor="middle" class="tiny">{t('different process, memory pool swapped:', '进程不同、显存池已换：')}</text>
-            <text x="150" y="336" text-anchor="middle" class="tiny">{t('rollout fragments unreachable (PR 3136)', '收不到 rollout 碎片（PR 3136）')}</text>
+            <rect x="20" y="248" width="260" height="82" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" data-reclaim="rollout-end" />
+            <text x="150" y="272" text-anchor="middle" class="small strong">SCHEDULER · {t('rollout end', 'rollout 结束')}</text>
+            <text x="150" y="296" text-anchor="middle" class="tiny">{t('same two calls', '同样两个调用')}</text>
+            <text x="150" y="318" text-anchor="middle" class="tiny">{t('after the last request', '最后一个请求结束后')}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="20" y="372" width="260" height="116" rx="10" fill="var(--panel)" stroke="var(--line)" />
-            <text x="150" y="400" text-anchor="middle" class="small strong">mem-fraction-static</text>
-            <text x="150" y="426" text-anchor="middle" class="small">LLM {SNAP_MEM_FRAC_LLM} → VLM {SNAP_MEM_FRAC_VLM}（{SNAP_MEM_FRAC_LOW}）</text>
-            <text x="150" y="452" text-anchor="middle" class="tiny">{t('image processor memory is outside it', '图像处理不归它管')}</text>
-            <text x="150" y="474" text-anchor="middle" class="tiny">{t(`reqs/worker < ${SNAP_REQS_PER_WORKER_RULE}: KV not tight`, `每 worker 请求 < ${SNAP_REQS_PER_WORKER_RULE}：KV 不紧张`)}</text>
+            <rect x="20" y="346" width="260" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" data-reclaim="sleep-wake" />
+            <text x="150" y="372" text-anchor="middle" class="small strong">✗ FSDP → sleep / wake_up</text>
+            <text x="150" y="398" text-anchor="middle" class="tiny">{t('wrong caller and moment · pool swapped', '进程和时机都错 · 显存池已换')}</text>
+            <text x="150" y="420" text-anchor="middle" class="tiny">{t('rollout fragments unreachable (PR 3136)', '收不到 rollout 碎片（PR 3136）')}</text>
           {/if}
           {#if phase >= 5}
-            <text x="150" y="532" text-anchor="middle" class="small strong">{t('Cause found. How is the fix', '原因找到了。修改怎样')}</text>
-            <text x="150" y="558" text-anchor="middle" class="small strong">{t('handed over for review?', '交给别人复现、评审？')}</text>
-            <text x="150" y="590" text-anchor="middle" class="tiny">{t('Next chapter: reproduce → minimal change → review', '下一章：复现 → 最小修改 → 评审')}</text>
+            <rect x="20" y="454" width="260" height="116" rx="10" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="482" text-anchor="middle" class="small strong">mem-fraction-static</text>
+            <text x="150" y="508" text-anchor="middle" class="small">LLM {SNAP_MEM_FRAC_LLM} → VLM {SNAP_MEM_FRAC_VLM}（{SNAP_MEM_FRAC_LOW}）</text>
+            <text x="150" y="534" text-anchor="middle" class="tiny">{t('image processor memory is outside it', '图像处理不归它管')}</text>
+            <text x="150" y="556" text-anchor="middle" class="tiny">{t(`reqs/worker < ${SNAP_REQS_PER_WORKER_RULE}: KV not tight`, `每 worker 请求 < ${SNAP_REQS_PER_WORKER_RULE}：KV 不紧张`)}</text>
+          {/if}
+          {#if phase >= 6}
+            <text x="150" y="610" text-anchor="middle" class="small strong">{t('Cause found. How is the fix', '原因找到了。修改怎样')}</text>
+            <text x="150" y="636" text-anchor="middle" class="small strong">{t('handed over for review?', '交给别人复现、评审？')}</text>
+            <text x="150" y="668" text-anchor="middle" class="tiny">{t('Next chapter: reproduce → minimal change → review', '下一章：复现 → 最小修改 → 评审')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Every-second reclaim hurts serving; RL can do it.' : 'Reclaiming every second hurts online serving; periodic reclaim fits RL for now.', '每秒回收太伤线上 serving；定期回收目前只适合 RL。')}</text>
