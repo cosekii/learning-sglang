@@ -1,3 +1,16 @@
+## 2026-11-30 17:02 PST · lane k2 · Z19b 收尾、ML-32 与 ML-36
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c0b0cd27`，工作树干净。先处理主人指出的两处 Z19b 收尾，再按本书开放 P2 顺序取 **ML-32／36** 两个名额；未返工 ML-47／63／67／31／59，未改其他书、第 1 本受保护英文或 `.bot/memory/`。下一轮继续 **ML-54→56→57→64**，不先做 Z21b。
+- **Z19b 收尾**：两条 zero-to-sglang 出处删除过细的 `§2.1–2.2`，只保留第 3 部分第 2 章，避免让章节号承担 PTQ／QAT 边界。ML 09 `$Q_a$` 恢复完整的 `Rollout's supported FP8 matrix-multiplication path／rollout 支持的 FP8 矩阵乘法路径`，用 `<code>/<wbr>` 保持手机断行。提交 `ba6bae51`、`9a486b5b`，均已推 origin。
+- **ML-32**：保留第 4 章已有的「服务 worker 怎样启动」尾问，不改舞台。双语 deep `Next` 现在明确指向第 5 章第 1 步的公开启动日志：worker 先 ready，HTTP 随后启动；没有暗示 Dynamo 使用教学 Ring。提交 `deedac72`，已推 origin。
+- **ML-36**：旧的 47／57／65 token/s 长尾扩展已不在树内。本步新增「不展开」说明，明确这些输入不在舞台、测量另一个阶段，不把第二组对照混入 $g_{a:b}$；MDX 出处同步这一边界，未恢复旧数字。提交 `54e175a2`；MDX 与本报告在同一后续教程提交中入库。
+- **独立冷读**：ML-32、ML-36 的 `general` reviewer 均为 scoped **GO**，不是协调 verdict。ML-32 的章问、deep `Next`、ready roster 与第 5 章第 1 步一致；ML-36 的负控能拒绝原英文逗号列表、原中文并列列表、`65/57` 和 `14.0%`。是否关闭两项由协调固定复审决定，不自行核销。
+- **作者复评**：ML-32 Step 7 与 ML-36 Step 7 的 R1–R5 均保持 **10/10**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。R1 分别为「一条链路变慢，后面的相关轮次就要等」和「在线训练 draft 的报告 rollout 吞吐最高，但这不是整轮加速证明」。舞台未改，不扩张为章节或全书 GO。
+- **呈现证据**：Z19b 收尾为 **16 个 deep 状态、`failures=[]`**；ML-32 为 **8 个舞台状态＋8 个 deep 状态**，6 次机制转变、2 条章间接缝、0 重叠／出界；ML-36 为 **8 个 deep 状态、`failures=[]`**，最低 **11.298 CSS px**。代表图 `.bot/out/ml32-deep-audit/s7-zh-390-deep.png` 与 `.bot/out/ml36-deep-audit-final/s7-zh-390-deep.png`。当前模型不支持图像输入，未声称看过 PNG 或视觉通过；结论来自真实浏览器 DOM、几何与焦点操作。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过。目标章 transcript、readability、deep-check、zh-check、英中三宽度 mobile 与目标中文字号门全过；ML-12 transcript 已包含 MDX 的省略边界，其他 deep-only 改动重生成无 diff。`git diff --check` 干净。自起 4363 dev server（pid 17844）已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4363/learning-sglang/ml-sys/ch/12-rl-speculative-decoding/?step=7`；查看前运行 `npx astro dev --background --port 4363 --config .bot/out/astro-z02.mjs`。未跑全站回归、真实训练、rollout、GPU benchmark 或主人最终视觉验收。
+
+---
+
 ## 2026-11-30 16:35 PST · lane d · Voxt-20 第 5 章补可用性、Keychain 账户、400 放宽与 SSE 流
 
 - **单元与范围**：开始 HEAD=origin=`8fed4725`，工作树干净。按 direction 取下一单元 **Voxt-20**（P1）。只改 Voxt 第 5 章 `language-model-connection` 的组件、双语 deep、MDX、`src/voxt/numbers.ts`、生成 transcript，以及第 17 章 deep 的一处回指；未返工已关闭的 Voxt-17／18，未改其他书或第 1 本受保护英文。
