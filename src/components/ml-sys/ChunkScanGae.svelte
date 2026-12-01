@@ -272,11 +272,11 @@
         <text x={W / 2} y={phone ? 710 : 530} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
       {:else if step === 5}
         <text x={phone ? 18 : 36} y="57" class="label">T = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} · C = {N.GAE_BENCH_CHUNK_SIZE}</text>
-        <text x={phone ? 18 : 36} y="80" class="small">T / C = {N.GAE_BENCH_CHUNKS} {t('chunks', '个小块')}</text>
+        <text x={phone ? 18 : 36} y="80" class="small">T / C = {N.GAE_BENCH_CHUNKS} {t('independent local chunks', '个独立小块')}</text>
         {#each [
           { title: 'SERIAL', titleZh: '串行', value: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), valueZh: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), body: 'dependent steps · one per token', bodyZh: '次依赖计算 · 每个 token 一次', note: 'no T² matrix', noteZh: '不用 T² 矩阵', tone: 'blue' },
           { title: 'FULL MATRIX', titleZh: '完整矩阵', value: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), valueZh: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), body: 'weight cells · T²', bodyZh: '个权重格 · T²', note: 'all outputs together', noteZh: '同时得到所有输出', tone: 'plain' },
-          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CARRIES} boundary carries`, valueZh: `${N.GAE_BENCH_CARRIES} 次块间传递`, body: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, bodyZh: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, note: `${N.GAE_BENCH_CHUNKS} independent local chunks`, noteZh: `${N.GAE_BENCH_CHUNKS} 个局部小块各自独立`, tone: 'orange' },
+          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CHUNKS} − 1 = ${N.GAE_BENCH_CARRIES}`, valueZh: `${N.GAE_BENCH_CHUNKS} − 1 = ${N.GAE_BENCH_CARRIES}`, body: 'boundary carries', bodyZh: '次块间传递', note: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, noteZh: `T + C² = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, tone: 'orange' },
         ] as card, i}
           {@const show = phase >= i}
           {@const px = phone ? 25 : 25 + i * 235}

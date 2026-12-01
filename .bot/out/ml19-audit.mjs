@@ -100,7 +100,7 @@ async function capture(page, combo, phase) {
     if (current === String(phase)) break;
     await sleep(50);
   }
-  await sleep(400);
+  await sleep(500);
   const state = await page.evaluate(inspect);
   const name = `s${step}-${combo.lang}-${combo.width}-${combo.entry}-p${phase}`;
   check(!state.missing, `${name}: viz missing`);
@@ -112,7 +112,7 @@ async function capture(page, combo, phase) {
   if (phase === finals[step - 1]) {
     if (step === 5) check(state.visibleTexts.some((text) => text.includes('8 / 8')), `${name}: serial match is missing`);
     if (step === 6) {
-      check(state.visibleTexts.some((text) => text.includes('511') && text.includes(combo.lang === 'zh' ? '块间传递' : 'boundary carries')), `${name}: wrong boundary count ${JSON.stringify(state.visibleTexts)}`);
+      check(state.visibleTexts.some((text) => text.includes('512') && text.includes('511')) && state.visibleTexts.some((text) => text.includes(combo.lang === 'zh' ? '块间传递' : 'boundary carries')), `${name}: wrong boundary count ${JSON.stringify(state.visibleTexts)}`);
       check(state.visibleTexts.some((text) => text.includes('512') && text.includes(combo.lang === 'zh' ? '小块' : 'chunks')), `${name}: chunk count is missing`);
     }
   }

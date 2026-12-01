@@ -206,7 +206,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,2
 
 - The serial card has $T=131{,}072$ dependent token steps and needs no $T^2$ matrix.
 - The full-matrix card computes all outputs together but has $T^2=17{,}179{,}869{,}184$ weight cells.
-- The stage derives $T/C=512$ chunks. The Chunk-Scan card has 511 boundary carries and notes that the 512 local chunks are independent. Its cost-model terms are $T+C^2=196{,}608$ cells.
+- The stage derives $T/C=512$ independent local chunks. The Chunk-Scan card computes $512-1=511$ boundary carries and shows the cost-model terms $T+C^2=196{,}608$ cells.
 - The timing bars repeat Step 1 on the same 0–6 second scale. The result is GAE-only. The chapter closes by requiring a separate whole-training measurement rather than subtracting these times from an imagined round.
 
 ### Formula and symbols
