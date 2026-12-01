@@ -15,6 +15,7 @@
     QWEN_SPEECH_REPLICA2_GPU_IDS,
     QWEN_SPEECH_DEFAULT_GPU_COUNT,
     QWEN_SPEECH_REPLICA2_GPU_COUNT,
+    COLOCATED_SPEECH_GROUP,
     COLOCATED_SPEECH_STAGE_COUNT,
     COLOCATED_SPEECH_SCHEDULER_COUNT,
     COLOCATED_SPEECH_SEPARATE_PROCESS_COUNT,
@@ -32,8 +33,8 @@
     caption: `Two speech stages get one more process each so queued requests can use different copies. Splitting first gives ${QWEN_SPEECH_DEFAULT_COPY_COUNT} processes; adding the copies gives ${QWEN_SPEECH_REPLICA2_COPY_COUNT}.`,
     captionZh: `两个语音 stage 各添一个进程，排队请求就能用不同副本。先拆成 ${QWEN_SPEECH_DEFAULT_COPY_COUNT} 个进程，再添成 ${QWEN_SPEECH_REPLICA2_COPY_COUNT} 个。`,
   }, {
-    caption: `Put talker_ar and code2wav in one process. Keep two stages and two schedulers; their hand-off can stay inside.`,
-    captionZh: `把 talker_ar 和 code2wav 放进同一个进程。stage 和 scheduler 仍各有两个，交接可留在进程内。`,
+    caption: `These two stages must use the same GPU to share a process. The colocated config moves talker_ar to GPU 0; both stages and schedulers stay.`,
+    captionZh: `这两个 stage 要共用进程，就得同用一张 GPU。同卡配置把 talker_ar 挪到 GPU 0；stage 和 scheduler 仍各有两个。`,
   }, {
     caption: `Rank 0 accepts A, queues work for rank 1, and sends results to other stages. Both ranks compute; which Step 1 copy takes next?`,
     captionZh: `rank 0 接收 A，经内部队列分活给 rank 1，再发结果给其他 stage。两个 rank 一起算；下个请求去哪份？`,
@@ -44,7 +45,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 4, 5];
+  const PHASE_COUNTS = [6, 5, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -101,7 +102,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('Two stages and two schedulers stay unchanged while two separate processes become one shared process', '两个 stage 和两个 scheduler 不变，两个独立进程变成一个共用进程') : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t(cur.caption, cur.captionZh) : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
       {#if step === 0}
       <text x={phone ? 15 : 30} y={phone ? 18 : 22} class="tag strong">copy = {t(phone ? 'one more stage process' : 'one more process for the same stage', '同一个 stage 多一个进程')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
@@ -184,8 +185,8 @@
       <text x={phone ? 32 : 48} y="22" class="tag strong">{t('process boundary', '进程边界')}</text>
       <rect x={phone ? 150 : 255} y="12" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 167 : 273} y="22" class="tag strong">{t('stage + scheduler', 'stage + scheduler')}</text>
-      <text x={phone ? 15 : 30} y="44" class="tag">{phone ? t('2 of 7 stages · only boundaries change', '7 个中的 2 个 stage · 只改进程边界') : t('Two of the seven stages; only process boundaries change. GPU positions are not drawn.', '只画 7 个中的 2 个 stage，只改进程边界，不画 GPU 位置。')}</text>
-      <text x={phone ? 15 : 30} y="64" class="tag">scheduler = {phone ? t('arranges stage work · GPUs omitted', '安排本 stage 的计算 · 不画 GPU') : t('arranges one stage’s computation work', '安排本 stage 的计算工作')}</text>
+      <text x={phone ? 15 : 30} y="44" class="tag">{phone ? t('default → colocated · GPUs shown', '默认 → 同卡 · 画出 GPU') : t('Two of the seven stages; default and colocated GPU placements.', '7 个中的 2 个 stage · 默认和同卡配置的 GPU 位置')}</text>
+      <text x={phone ? 15 : 30} y="64" class="tag">scheduler = {t('arranges one stage’s computation work', '安排本 stage 的计算工作')}</text>
 
       {#each groupPanels as panel}
         {@const innerX = panel.x + 18}
@@ -194,49 +195,56 @@
         {@const cardW = innerW - 30}
         {@const arrowX = cardX + cardW - 20}
         <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={innerX} y={panel.y + 23} class="rowlabel">{panel.shared ? t('ONE SHARED PROCESS', '共用一个进程') : t('SEPARATE PROCESSES', '分开进程')}</text>
+        <text data-spg="group-panel-title" data-panel={panel.shared ? 'shared' : 'separate'} x={innerX} y={panel.y + 23} class="rowlabel">{panel.shared ? (phase === 2 ? t('CONSTRUCTED ATTEMPT · REJECTED', '构造反例 · 被拒绝') : phase >= 3 ? t('COLOCATED · ONE SHARED PROCESS', '同卡 · 共用一个进程') : t('COLOCATED · NOT FORMED', '同卡 · 尚未形成')) : t('DEFAULT · SEPARATE PROCESSES', '默认 · 分开进程')}</text>
         <text x={innerX} y={panel.y + 43} class="tag">{t('same talker_ar → code2wav route', '相同的 talker_ar → code2wav 路线')}</text>
 
         {#if panel.shared}
-          <g data-spg="shared-boundary" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+          <g data-spg="shared-boundary" data-valid={phase >= 3} opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
             <rect x={innerX} y={panel.y + 58} width={innerW} height="190" rx="9" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" stroke-width="1.7" />
-            <text x={innerX + 10} y={panel.y + 74} class="tag strong">process: talker_ar</text>
+            <text x={innerX + 10} y={panel.y + 74} class="tag strong">{phase >= 3 ? `process: talker_ar · ${COLOCATED_SPEECH_GROUP.device}` : `try: process talker_ar · ${device(replicated[0].gpu)} + ${device(replicated[1].gpu)}`}</text>
           </g>
         {:else}
           {#each replicated as stage, i}
-            <g data-spg="separate-boundary" data-stage={stage.stage}>
+            <g data-spg="separate-boundary" data-stage={stage.stage} data-gpu={device(stage.gpu)}>
               <rect x={innerX} y={panel.y + 58 + i * 108} width={innerW} height="82" rx="9" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" stroke-width="1.7" />
-              <text x={innerX + 10} y={panel.y + 74 + i * 108} class="tag strong">process: {stage.stage}</text>
+              <text x={innerX + 10} y={panel.y + 74 + i * 108} class="tag strong">process: {stage.stage} · {device(stage.gpu)}</text>
             </g>
           {/each}
         {/if}
 
         {#each replicated as stage, i}
           {@const y = panel.y + 80 + i * 108}
-          <g data-spg="group-stage" data-stage={stage.stage} data-panel={panel.shared ? 'shared' : 'separate'} opacity={!panel.shared || phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+          {@const stageGpu = panel.shared && phase >= 3 ? COLOCATED_SPEECH_GROUP.device : device(stage.gpu)}
+          <g data-spg="group-stage" data-stage={stage.stage} data-panel={panel.shared ? 'shared' : 'separate'} data-gpu={stageGpu} opacity={!panel.shared || phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
             <rect x={cardX} {y} width={cardW} height="45" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4" />
             <text x={cardX + 12} y={y + 19} class="mono strong">{stage.stage}</text>
-            <text x={cardX + 12} y={y + 36} class="tag">{t('stage + its scheduler', 'stage + 自己的 scheduler')}</text>
+            <text x={cardX + 12} y={y + 36} class="tag">{t('stage + its scheduler', 'stage + 自己的 scheduler')} · {panel.shared && phase >= 3 && stage.stage === 'talker_ar' ? `${device(stage.gpu)} → ${stageGpu}` : stageGpu}</text>
           </g>
         {/each}
 
-        <g data-spg="handoff" data-panel={panel.shared ? 'shared' : 'separate'} opacity={panel.shared ? phase >= 3 ? 1 : 0 : phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <g data-spg="handoff" data-panel={panel.shared ? 'shared' : 'separate'} opacity={panel.shared ? phase >= 4 ? 1 : 0 : phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
           <line x1={arrowX} y1={panel.y + 128} x2={arrowX} y2={panel.y + 181} stroke="var(--muted)" stroke-width="1.5" marker-end="url(#group-arrow)" />
           <text x={arrowX - 13} y={panel.y + 157} text-anchor="end" class="tag">{panel.shared ? t('local path available', '可用进程内路径') : t('between processes', '跨进程交接')}</text>
         </g>
 
-        <text data-spg="stage-count" data-panel={panel.shared ? 'shared' : 'separate'} x={panel.x + panel.w / 2} y={panel.y + 270} text-anchor="middle" class="legend strong" opacity={!panel.shared || phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <text data-spg="stage-count" data-panel={panel.shared ? 'shared' : 'separate'} x={panel.x + panel.w / 2} y={panel.y + 270} text-anchor="middle" class="legend strong" opacity={!panel.shared || phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
           {COLOCATED_SPEECH_STAGE_COUNT} {t('stages', '个 stage')} · {COLOCATED_SPEECH_SCHEDULER_COUNT} {t('schedulers', '个 scheduler')}
         </text>
-        <text data-spg="group-process-count" data-panel={panel.shared ? 'shared' : 'separate'} x={panel.x + panel.w / 2} y={panel.y + 291} text-anchor="middle" class="formula" opacity={panel.shared ? phase >= 3 ? 1 : 0 : phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        {#if panel.shared && phase === 2}
+          <text data-spg="group-rejection" x={panel.x + panel.w / 2} y={panel.y + 270} text-anchor="middle" class="legend strong">
+            {t('REJECTED · sharing here requires one GPU', '拒绝 · 这里共用进程必须同用一张 GPU')}
+          </text>
+        {/if}
+        <text data-spg="group-process-count" data-panel={panel.shared ? 'shared' : 'separate'} x={panel.x + panel.w / 2} y={panel.y + 291} text-anchor="middle" class="formula" opacity={panel.shared ? phase >= 4 ? 1 : 0 : phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
           {panel.shared ? COLOCATED_SPEECH_SHARED_PROCESS_COUNT : COLOCATED_SPEECH_SEPARATE_PROCESS_COUNT} {panel.shared ? t('process', '个进程') : t('processes', '个进程')}{panel.shared ? t(' · shared', ' · 共用') : ''}
         </text>
       {/each}
       <text data-spg="group-now" x={W / 2} y={phone ? 738 : 420} text-anchor="middle" class="tag strong">now: {[
         t('two stages keep their own schedulers', '两个 stage 各留一个 scheduler'),
-        t('two processes · the hand-off crosses processes', '两个进程 · 交接跨过进程'),
-        t('one shared boundary keeps both stages and schedulers', '一个共用边界仍装两个 stage 和 scheduler'),
-        t('one process · the hand-off can stay inside', '一个进程 · 交接可留在内部'),
+        t('two processes · GPU 1 and GPU 0 · cross-process hand-off', '两个进程 · GPU 1 和 GPU 0 · 跨进程交接'),
+        t('rejected · these two stages cannot share across GPUs', '拒绝 · 这两个 stage 不能跨卡共用进程'),
+        t('config moves talker_ar to GPU 0 · shared process valid', '同卡配置把 talker_ar 挪到 GPU 0 · 共用进程通过校验'),
+        t('one process on GPU 0 · the hand-off can stay inside', '一个 GPU 0 进程 · 交接可留在内部'),
       ][phase]}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Layout only · measure sharing: Ch. 8 Steps 6–8', '只讲怎么摆 · 共用进程怎么测：第 8 章第 6–8 步')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how can one stage use more than one GPU?', '下一步：一个 stage 怎样用多张 GPU？')}</text>

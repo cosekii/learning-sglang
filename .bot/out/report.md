@@ -1,3 +1,14 @@
+## 2026-12-01 11:39 PST · lane k1 · Omni-73 Chapter 2 Step 2 同进程必须同卡
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a9033648`，工作树干净。按复核意见保留 Omni-90，不重改 Omni-86 或其他作者材料。只处理 `.bot/out/report.md:462` 明确留下、尚无修复提交的 **Omni-73 Chapter 2 Step 2 缺口**：non-TP 共享进程不能跨两卡，以及 `talker_ar` 同卡移动。改动限组件、双语 deep、双语 MDX、生成 transcript 和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：pinned `config.py:425-451,499-520@92d72512` 给出默认 `talker_gpu=1`、同卡 `talker_gpu=0`，`code2wav` 两边都用 `thinker_gpu=0`；`topology.py:426-458` 拒绝跨多张 GPU 的非 TP 进程组。舞台先画默认两个进程及 GPU 1／0，再演出保留两卡的 **CONSTRUCTED ATTEMPT · REJECTED**，随后才显示真实同卡配置的 `GPU 1 → GPU 0`、一个进程和进程内交接。五相分开交接、拒绝、换卡与计数。caption 只说这两个 stage 共用进程必须同卡，不在 Step 3 定义 TP 前使用 `non-TP`。双语 deep 给出准确规则、构造反例边界和两段独立源码链接。
+- **独立冷读返工**：首轮 **NO-GO** 指出规则过度泛化、构造反例误挂 `COLOCATED`、`non-TP` 未解释和链接缺目标；逐项修正并扩探针后，第二轮只剩 transcript 未重生成。连续重生成后，同一 reviewer 终审 **GO，must-fix 0**。R1 为「这两个 stage 要共用进程，就得在同一张 GPU 上；同卡配置把 talker_ar 从 GPU 1 挪到 GPU 0。」Step 2 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，剩余内容洞和机械显示洞 **0**。这里只补 Omni-73 的一个残留缺口，不自行关闭整项或整章。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-spg-s2-after-r2/report.json` 为 **30 舞台状态＋8 drawer 状态、`failures=[]`、`negativeControlDetected=true`**，覆盖 English desktop、中文 desktop、中文 390 px × direct／previous × 全部 5 相。逐相断言默认 GPU 与两进程、构造标题、两卡拒绝、真实 `COLOCATED` 标题、`GPU 1 → GPU 0`、两个 stage／scheduler、进程内交接和一个进程计数；另核对 ARIA、两段源码链接、焦点往返、文字重叠、SVG 出界、页面与 drawer 横溢。负控能检出缺失的换卡。最低可见字号 **11.760417 CSS px**。可复跑 `BASE=http://localhost:4631/learning-sglang OUT=.bot/out/omni73-spg-s2-after-r2 node .bot/out/omni73-spg-s2-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；Chapter 2 transcript 连续两次生成均为 **3 步、0 flags、1,359 词**，SHA-256 `804986d8230c1af4eb1fd5b94e3cc657c6e1cc4d87451532eb0fbdeb6a7fa176`；Step 2 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 2`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 2 中文三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni73-spg-s2-after-r2/s2-en-desktop-p2.png`、`s2-en-desktop-p4.png` 和 `s2-zh-390-p4.png` 在对应 phase 与 counter 核对后生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术、全站回归或主人最终视觉验收。自起 **4631** dev server 已停止；仍运行的 4 个 Chrome 分属协调、lane d、quality 和回归，cwd 均不在本 lane，未清理这些外部任务。复看前运行 `npx astro dev --background --port 4631`，打开 `http://localhost:4631/learning-sglang/omni/ch/02-spg-topology/?step=2`。下轮先重读 direction 和 review，再取未修项。
+
+---
+
 ## 2026-12-01 11:09 PST · lane k1 · Omni-90 Chapter 6 逐步 SVG accessible name
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2bc29930`，工作树干净。`cbdbb163` 已完成 Omni-86 返工，因此按 owner order 只处理下一个 P2 **Omni-90**。教程改动只有 `src/components/omni/BatchingBackpressure.svelte` 一行，另写本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。初始 `node_modules` 是指向协调 checkout 的符号链接，构建被 EPERM 拒绝；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。

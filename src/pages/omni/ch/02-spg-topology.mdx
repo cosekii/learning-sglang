@@ -17,7 +17,7 @@ Step 1 reads the shipped Qwen3-Omni replica configuration and the model's placem
 
 This step covers layout only. Ch. 3 Step 1 covers replica routing, and Ch. 6 Steps 1–2 cover queue waits. Ch. 13 Steps 7–10 give this Qwen configuration's codec-state capacity, declared memory and measurement plan. Ch. 8 Steps 6–8 explain the one-change A/B method. This chapter does not choose a replica count or claim a Qwen replica speedup.
 
-Step 2 compares the default and colocated process names for `talker_ar` and `code2wav`, without drawing their different GPU placements. The animation starts with two process boundaries, reveals the cross-process hand-off and two-process count, then forms one shared boundary around the same two stages and schedulers, and finally reveals the available in-process path and one-process count. The stage and scheduler counts stay at two while the process count changes from two to one.
+Step 2 compares the default and colocated layouts for `talker_ar` and `code2wav`, including their GPU placements. The default uses separate processes with `talker_ar` on GPU 1 and `code2wav` on GPU 0. A constructed middle phase tries to keep those two GPUs under one process name, and topology rejects it. The actual colocated configuration sets `talker_gpu=0`, so both stages use GPU 0 and their shared process is valid. Five phases separate the cross-process hand-off, the rejection, the GPU move and the available in-process path. Both stages and schedulers remain while the process count changes from two to one.
 
 This step covers layout only. Learning SGLang Ch. 18 Step 5 explains the local hand-off, its no-copy and read-only boundary, and a 33% mean-latency reduction for Qwen3-Omni's all-stage text-only pipeline. That result does not measure `talker_ar` and `code2wav` or isolate process grouping. Ch. 8 Steps 6–8 explain the one-change A/B method. This step has no process-memory or queueing measurement for this speech pair, so it does not pick a winning layout.
 
@@ -36,7 +36,7 @@ Step 1 source revision: `sglang-omni origin/main@48ee40b2563492de95efc952a0c7470
 
 本步只讲怎么摆。副本路由见第 3 章第 1 步，排队等待见第 6 章第 1–2 步。第 13 章第 7–10 步给出这份 Qwen 配置的codec 状态容量、声明显存和测量计划，第 8 章第 6–8 步讲单变量 A/B 方法。本章不替读者选副本数，也不声称 Qwen 副本已经提速。
 
-第 2 步比较默认与 colocated 配置里 `talker_ar` 和 `code2wav` 的进程名，不画两种配置不同的 GPU 位置。动画从两个进程边界开始，先显示跨进程交接和两个进程数，再用一个共用边界装下原来的两个 stage 和 scheduler，最后显示可用的进程内路径和一个进程数。stage 和 scheduler 都仍是两个，进程数从 2 变成 1。
+第 2 步比较默认与 colocated 配置里 `talker_ar` 和 `code2wav` 的布局，包括 GPU 位置。默认配置用两个独立进程，`talker_ar` 在 GPU 1，`code2wav` 在 GPU 0。中间的构造反例保留两张卡，却让这两个 stage 共用进程名，拓扑拒绝这份配置。真实的同卡配置设置 `talker_gpu=0`，两个 stage 都在 GPU 0，共用进程通过校验。五相依次展示跨进程交接、拒绝、换卡和可用的进程内路径。stage 和 scheduler 都仍是两个，进程数从 2 变成 1。
 
 本步只讲怎么摆。Learning SGLang 第 18 章第 5 步讲同进程交接、不复制和接收方只读的约束，并给出 Qwen3-Omni 纯文字全 stage 共用进程流水线平均延迟下降 33% 的结果。这个结果没有测量 `talker_ar` 和 `code2wav`，也没有单独改变进程分组。本书第 8 章第 6–8 步讲单变量 A/B 方法。本步没有这两个语音 stage 的进程内存或排队实测，所以不选哪种摆法更好。
 
