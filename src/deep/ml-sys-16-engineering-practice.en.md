@@ -92,7 +92,7 @@ Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, `Where Did Al
 
 ## Step 5 · Move 5 of 6: verify with one variable
 
-**One sentence.** The log's head-to-head keeps one PPO recipe with 100,000 prompts and changes only the backend flag, so any difference belongs to the new integration and nowhere else.
+**One sentence.** A separate SGLang backend-integration experiment, not a continuation of the `q_proj` timing run, keeps one PPO recipe with 100,000 prompts and changes only the backend flag.
 
 ### On the stage
 

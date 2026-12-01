@@ -138,11 +138,11 @@
       ],
     },
   }, {
-    caption: `After the fix, one head-to-head run changes only the backend flag. Same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts, two engines.`,
-    captionZh: `改完之后，一次对拍只改后端开关。同一配方、${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt、两个引擎。`,
+    caption: `Separate from the weight-update fix, two backend-integration runs change only the backend flag. Same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts.`,
+    captionZh: `另一项后端接入实验只改后端开关，与权重更新修复分开。同一配方、${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt。`,
     title: 'Move 5 of 6 · verify with one variable', titleZh: '第 5 步做法 · 只变一个变量验证',
     subtitle: 'head-to-head = two runs that differ in exactly one thing', subtitleZh: '对拍 = 两次运行只有一处不同',
-    foot: 'The log compares reward curves; it does not claim one backend learns better.', footZh: '记录对照 reward 曲线；不声称哪个后端学得更好。',
+    foot: 'Separate SGLang backend-integration experiment, not q_proj timing. No backend winner.', footZh: '独立 SGLang 后端接入实验，不是 q_proj 计时。不评后端胜负。',
     legend: 'Blue = the unchanged recipe · orange = the one changed flag', legendZh: '蓝 = 不变的配方 · 橙 = 唯一改动的开关',
     nodes: [
       { title: 'SAME RECIPE', titleZh: '同一配方', result: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, resultZh: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt`, body: 'same model, data, config', bodyZh: '同一模型、数据、配置', tone: 'blue' },
@@ -157,7 +157,7 @@
     mobile: {
       title: '5 of 6 · one variable', titleZh: '第 5 步 · 一个变量',
       subtitle: 'two runs, one difference', subtitleZh: '两次运行一处不同',
-      foot: 'The log compares reward curves only.', footZh: '记录只对照 reward 曲线。',
+      foot: 'Separate backend experiment. No backend winner.', footZh: '独立 SGLang 后端实验，不评胜负。',
       legend: 'Blue = unchanged · orange = changed flag', legendZh: '蓝 = 不变 · 橙 = 改动的开关',
       formulas: [
         { en: `same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, zh: `同一配方 ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt` },
