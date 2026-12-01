@@ -1,3 +1,14 @@
+## 2026-12-01 13:09 PST · lane k2 · ML-77 Chapter 18 Steps 1／3 构造调度与完成点上舞台
+
+- **范围与旧项顺序**：开始 HEAD 为 `86649f68`，工作树干净。先核对最老 P1：ML-73 的 B200 曲线已与独立 multi-turn OOM 案例分开，ML-74 已分开 scheduler 定期回收、rollout 结束回收和错误的 sleep/wake 路径；两个独立 current-tree 冷读均为 **already satisfies**，因此不改文件、不重复提交。随后处理 ML-77，只改 Chapter 18 Steps 1／3 的组件、双语 deep、生成 transcript 和本报告；ML-78／80 与 P2 留待后续单元，未进入其他书或 `.bot/memory/`。
+- **ML-77 修复**：桌面用两行、手机用三行居中脚注明确写出：这是构造例；每个 worker 内逐个处理请求；完成点是较慢 worker 的 decode 总量；prefill 另用刻度，不表示实际耗时。Step 1 的 `finish=max(32,8)=32` 与 Step 3 的 `finish 32→20` 不再需要打开 deep 才能读懂。英文 deep 同步修正 `A footnote makes／keeps`，中文 deep 与舞台采用同一完成点定义。为容纳完整定义，只移动相应图例和结果面板，并将内容字号提高到 11.7px；装饰性 `aria-hidden` LoopProgress 标签单独计量，不用它掩盖内容失败。
+- **独立冷读**：最终 reviewer **GO，must-fix 0**，确认构造调度、较慢 worker 完成点、prefill 另尺和非墙钟边界在桌面与手机都明确。Step 1 的 R1 为「一个 worker 拿到四个长回答，另一个拿到四个短回答，所以短回答的 worker 要等 24 个 decode 单位。」Step 3 的 R1 为「每个 worker 各分两个长、两个短回答，两边都在 20 个 decode 单位完成，但两段 prefix 重复计算让总 prefill 从 28 增到 40。」这里只记录作者材料，不沿用 24/24 自评分，不关闭 ML-77，也不改变 ML-73／74 的台账状态。
+- **DOM 与 drawer 矩阵**：`.bot/out/ml77-s1-audit-r5/report.json` 为 **25 舞台状态＋8 drawer 状态＝33 状态、`failures=[]`**，最低内容字号 **11.617031 CSS px**；`.bot/out/ml77-s3-audit-r7/report.json` 为 **30 舞台状态＋8 drawer 状态＝38 状态、`failures=[]`**，最低 **11.186771 CSS px**。覆盖 English desktop、中文 desktop、中文 360／390／430 px，direct 全相位、previous 初末相（Step 3），以及英中 1440／360／390／430 px drawer。构造定义、算式、ARIA、文字重叠、SVG 出界、页面与 drawer 横溢、焦点进入和 Escape 返回均通过；重叠、出界和横溢均为 **0**。可复跑 `SLUG=18-rollout-tradeoffs STEP=1 BASE=http://localhost:4652/learning-sglang OUT=.bot/out/ml77-s1-audit-r5 node .bot/out/ml20-chapter-audit.mjs`，Step 3 同理改 `STEP=3` 与输出目录。
+- **硬门**：最终 `npm run build` **79 页**通过；Ch.18 transcript 重生成 **5 步、0 flags**；Steps 1／3 readability 均 **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 18`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 1／3 三宽度字号门及 `git diff --check` 全过。未跑全站回归、真实训练、模型、GPU、CI、辅助技术或主人最终视觉验收。
+- **证据与清理**：代表图 `.bot/out/ml77-s1-audit-r5/en-desktop-direct-p4.png`、`.bot/out/ml77-s3-audit-r7/en-desktop-direct-p3.png` 及中文手机图已生成；当前模型不支持 PNG 输入，主线程和 reviewer 均未目检，结论来自 pinned 原文、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。复看前运行 `npx astro dev --background --port 4652`，打开 `http://localhost:4652/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=3`。下一单元先处理 ML-78，再按顺序处理 ML-80；P2 最多两个，仍不碰保护清单。
+
+---
+
 ## 2026-12-01 12:38 PST · lane k1 · Omni-11／68 Chapter 7 Step 6 交付与取消释放
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d6fcdbe5`，工作树干净。按 direction 只处理 **Omni-11／Omni-68** 的 Step 6。改动限该步组件、双语 deep、双语 MDX、生成 transcript、长动画 transcript 等待上限和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。

@@ -10,7 +10,7 @@
 - Blue bars count decode work: worker 0 has $4\times8=32$ and worker 1 has $4\times2=8$.
 - Orange bars count prefill token positions under the chapter's reuse rule: each worker computes one shared 6-token prefix, then two unique prompt tokens for each of its four requests.
 - The round finishes only when the slower worker finishes. Worker 1 then has $32-8=24$ idle units.
-- A footnote make the construction explicit: requests run sequentially within each worker, finish counts decode units only, and prefill uses a separate scale rather than wall-clock time.
+- A footnote makes the construction explicit: requests run sequentially within each worker, finish is the slower worker's decode-unit total, and prefill uses a separate scale rather than wall-clock time.
 
 ### Formula and symbols
 
@@ -80,7 +80,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:76,105-111`, pin
 - The balanced panel assigns A1, A2, B1 and B2 to worker 0, and A3, A4, B3 and B4 to worker 1. Both decode totals are 20.
 - Each balanced worker now handles both prefixes. Its prefill is $(6+2\times2)+(6+2\times2)=20$, so the two workers total 40.
 - Blue decode bars share a 0–32 scale. Orange prefill bars share a separate 0–40 scale. The changed quantities are +12 prefill positions and −12 finish units.
-- A footnote keep the same construction visible: sequential requests within each worker, a decode-only finish count, and a separate prefill scale with no wall-clock measurement.
+- A footnote keeps the same construction visible: sequential requests within each worker, finish as the slower worker's decode-unit total, and a separate prefill scale with no wall-clock measurement.
 
 ### Formula and symbols
 

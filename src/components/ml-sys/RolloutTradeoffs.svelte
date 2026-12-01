@@ -20,10 +20,16 @@
     subtitleZh: 'prefix maximum = 开头相同的请求去同一个 worker',
     mobileSubtitle: 'same beginning → same worker',
     mobileSubtitleZh: '相同开头 → 同一 worker',
-    foot: 'Constructed · sequential per worker · decode-only finish · Prefill separate · no wall-clock time.',
-    footZh: '构造例 · worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
-    mobileFoot: 'Serial workers · decode finish · Prefill apart · no wall-clock.',
-    mobileFootZh: 'worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
+    foot: 'Constructed · requests run sequentially within each worker.',
+    foot2: "Finish = slower worker's decode total · prefill separate scale · no wall-clock time.",
+    footZh: '构造例 · 每个 worker 内逐个处理请求。',
+    foot2Zh: '完成点 = 较慢 worker 的 decode 总量 · prefill 另用刻度 · 不表示实际耗时。',
+    mobileFoot: 'Constructed · one request at a time per worker.',
+    mobileFootZh: '构造例 · 每个 worker 内逐个处理请求。',
+    mobileFoot2: "Finish = slower worker's decode total.",
+    mobileFoot2Zh: '完成点 = 较慢 worker 的 decode 总量。',
+    mobileFoot3: 'Prefill has its own scale · no wall-clock time.',
+    mobileFoot3Zh: 'prefill 另用刻度 · 不表示实际耗时。',
   }, {
     caption: 'Three choices act on different costs. Follow each one on the same request path.',
     captionZh: '三种选择改变不同成本。沿同一条请求路径逐个看。',
@@ -50,10 +56,16 @@
     subtitleZh: 'balanced routing = 把长和短回答分给不同 worker',
     mobileSubtitle: 'spread long + short answers',
     mobileSubtitleZh: '长短回答分开分配',
-    foot: 'Constructed · sequential per worker · decode-only finish · Prefill separate · no wall-clock time.',
-    footZh: '构造例 · worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
-    mobileFoot: 'Serial workers · decode finish · Prefill apart · no wall-clock.',
-    mobileFootZh: 'worker 内串行 · 完成点只算 decode · prefill 另尺 · 非墙钟。',
+    foot: 'Constructed · requests run sequentially within each worker.',
+    foot2: "Finish = slower worker's decode total · prefill separate scale · no wall-clock time.",
+    footZh: '构造例 · 每个 worker 内逐个处理请求。',
+    foot2Zh: '完成点 = 较慢 worker 的 decode 总量 · prefill 另用刻度 · 不表示实际耗时。',
+    mobileFoot: 'Constructed · one request at a time per worker.',
+    mobileFootZh: '构造例 · 每个 worker 内逐个处理请求。',
+    mobileFoot2: "Finish = slower worker's decode total.",
+    mobileFoot2Zh: '完成点 = 较慢 worker 的 decode 总量。',
+    mobileFoot3: 'Prefill has its own scale · no wall-clock time.',
+    mobileFoot3Zh: 'prefill 另用刻度 · 不表示实际耗时。',
   }, {
     caption: `Four microbatches update weights only after all four finish. The full ${N.GRAD_TOTAL_REQUESTS.toLocaleString('en-US')}-request rollout still comes first.`,
     captionZh: `四个小批次都算完，才更新一次权重。完整 ${N.GRAD_TOTAL_REQUESTS} 请求 rollout 仍排在最前。`,
@@ -168,12 +180,12 @@
           <text x="360" y="408" text-anchor="middle" class="result">finish = max({N.ROUTE_PREFIX_MAX_DECODE[0]}, {N.ROUTE_PREFIX_MAX_DECODE[1]}) = {N.ROUTE_PREFIX_MAX_MAKESPAN}</text>
           <text x="360" y="438" text-anchor="middle" class="result">worker 1 idle = {N.ROUTE_PREFIX_MAX_MAKESPAN} − {N.ROUTE_PREFIX_MAX_DECODE[1]} = {N.ROUTE_PREFIX_MAX_IDLE}</text>
         </g>
-        <rect x="130" y="480" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="150" y="491" class="tiny">decode</text>
-        <rect x="260" y="480" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="280" y="491" class="tiny">prefill</text>
-        <line x1="405" y1="486" x2="430" y2="486" stroke="var(--line)" stroke-dasharray="4 3" />
-        <text x="440" y="491" class="tiny">idle</text>
+        <rect x="130" y="466" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="150" y="477" class="tiny">decode</text>
+        <rect x="260" y="466" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="280" y="477" class="tiny">prefill</text>
+        <line x1="405" y1="472" x2="430" y2="472" stroke="var(--line)" stroke-dasharray="4 3" />
+        <text x="440" y="477" class="tiny">idle</text>
       {:else if step === 0}
         <g opacity={phase === 0 ? 1 : 0} class="reveal">
           <text x="25" y="78" class="tiny strong">A1–A4 · {t('same beginning', '相同开头')}</text>
@@ -277,13 +289,13 @@
           </g>
         {/each}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x="40" y="425" width="640" height="62" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x="360" y="463" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED}) · finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
+          <rect x="40" y="415" width="640" height="62" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="360" y="453" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED}) · finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
         </g>
-        <rect x="230" y="497" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="250" y="508" class="tiny">decode · 0–32</text>
-        <rect x="390" y="497" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="410" y="508" class="tiny">prefill · 0–40</text>
+        <rect x="230" y="485" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="250" y="496" class="tiny">decode · 0–32</text>
+        <rect x="390" y="485" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="410" y="496" class="tiny">prefill · 0–40</text>
       {:else if step === 2}
         <g>
           <rect x="20" y="76" width="260" height="64" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -313,10 +325,10 @@
           <text x="150" y="719" text-anchor="middle" class="result">prefill {N.ROUTE_PREFIX_MAX_PREFILL} → {N.ROUTE_BALANCED_PREFILL} (+{N.ROUTE_PREFILL_ADDED})</text>
           <text x="150" y="746" text-anchor="middle" class="result">finish {N.ROUTE_PREFIX_MAX_MAKESPAN} → {N.ROUTE_BALANCED_MAKESPAN} (−{N.ROUTE_WAIT_SAVED})</text>
         </g>
-        <rect x="45" y="794" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="63" y="805" class="tiny">decode · 0–32</text>
-        <rect x="170" y="794" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
-        <text x="188" y="805" class="tiny">prefill · 0–40</text>
+        <rect x="45" y="790" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="63" y="801" class="tiny">decode · 0–32</text>
+        <rect x="170" y="790" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="188" y="801" class="tiny">prefill · 0–40</text>
       {:else if step === 3 && !phone}
         <g data-rollout="complete-records">
           <rect x="40" y="82" width="640" height="90" rx="12" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
@@ -461,7 +473,16 @@
         <rect x="173" y="670" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
         <text x="191" y="681" class="tiny">over + restart</text>
       {/if}
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {#if phone && cur.mobileFoot2}
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="footnote">{t(cur.mobileFoot, cur.mobileFootZh)}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(cur.mobileFoot2, cur.mobileFoot2Zh)}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(cur.mobileFoot3, cur.mobileFoot3Zh)}</text>
+      {:else if cur.foot2}
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(cur.foot, cur.footZh)}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(cur.foot2, cur.foot2Zh)}</text>
+      {:else}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
@@ -471,7 +492,8 @@
 <style>
   .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
   .label, .small { font-size: 13px; fill: var(--fg); }
-  .tiny { font-size: 11px; fill: var(--fg); }
+  .tiny { font-size: 11.7px; fill: var(--fg); }
+  .footnote { font-size: 11.7px; }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 400ms; }
