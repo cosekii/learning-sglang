@@ -327,7 +327,7 @@ The article reports similar per-step Qwen performance for INT4 and FP8, with onl
 
 The final step compares the public checkpoint's tensor bytes with eight H200s' aggregate capacity, separating “tensor bytes fit” from “the full rollout was measured faster.”
 
-Sources: <code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>int4/<wbr>readme.md:105-119,147-171</code>; <code>sgl-project/<wbr>sglang@<wbr>dce8b060<wbr>6c06d3a1<wbr>91a24c7b<wbr>8cbe8e23<wbr>8ab316c9</code>, <code>python/<wbr>sglang/<wbr>srt/<wbr>layers/<wbr>moe/<wbr>fused_moe_triton/</code> <code>fused_marlin_moe.py:77-92,140-143</code>, <code>sgl-kernel/<wbr>csrc/<wbr>gemm/<wbr>marlin/</code> <code>dequant.h:161-183</code> and <code>sgl-kernel/<wbr>csrc/<wbr>moe/<wbr>marlin_moe_wna16/</code> <code>marlin_template.h:87-108,178-187,</code> <code>1290-1311,1635-1648</code>; zero-to-sglang Part III Chapter 2 §2.1–2.2.
+Sources: <code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>int4/<wbr>readme.md:105-119,147-171</code>; <code>sgl-project/<wbr>sglang@<wbr>dce8b060<wbr>6c06d3a1<wbr>91a24c7b<wbr>8cbe8e23<wbr>8ab316c9</code>, <code>python/<wbr>sglang/<wbr>srt/<wbr>layers/<wbr>moe/<wbr>fused_moe_triton/</code> <code>fused_marlin_moe.py:77-92,140-143</code>, <code>sgl-kernel/<wbr>csrc/<wbr>gemm/<wbr>marlin/</code> <code>dequant.h:161-183</code> and <code>sgl-kernel/<wbr>csrc/<wbr>moe/<wbr>marlin_moe_wna16/</code> <code>marlin_template.h:87-108,178-187,</code> <code>1290-1311,1635-1648</code>; zero-to-sglang Part III Chapter 2.
 
 ## Step 9 · Hold checkpoint tensor bytes across eight cards
 
