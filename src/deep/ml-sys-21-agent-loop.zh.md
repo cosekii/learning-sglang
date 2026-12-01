@@ -105,3 +105,41 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 成功的工具结果需要变成 token ID。下一步检查严格的容量条件，以 mask 0 加入 T，再复用 S1 生成 B。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-106,136-166`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`。
+
+## 第 4 步 · 加入 T，再复用 S1 生成 B
+
+**一句话。** 两个工具结果 token 能放在 A 后，以 mask 0 加入；随后同一个 request ID 复用 S1，生成 4 个 mask 1 的 B token。
+
+### 图上是什么
+
+- 成功的工具结果先经过 chat 模板。去掉配置的 system prompt 前缀后，得到 $T=2$ 个工具结果 token ID。
+- 严格的继续条件是 $3+2=5<12$。T 以两个 mask 0 加入同一条 response 后缀，`user_turns` 变为 1。
+- 蓝格和 mask 1 属于模型生成的 token；橙格和 mask 0 属于工具结果 token。
+- 第二次生成用同一个 `u` 发送 `prompt_ids = P+A+T`。已有 `u → S1` 映射命中 cache，因此两个 server 的计数都保持 2，不发生新分配。
+- B 有 4 个模型 token ID，以 mask 1 加入，`assistant_turns` 变为 2。后缀现在有 $3+2+4=9$ 个真实 token，其中 $3+4=7$ 个来自模型。
+
+### 公式与符号
+
+$$\text{继续}\iff |\mathrm{mask}|+|T|<L$$
+$$N_{\mathrm{real}}=|A|+|T|+|B|$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $L$ | 配置的 `response_length` | 本例构造：12 |
+| $T$ | 模板化并去掉前缀后的工具结果 ID | 本例构造：2 |
+| $B$ | 第二段模型生成结果 | 本例构造：4 |
+| $N_{\mathrm{real}}$ | worker 补零前的 response token 数 | $3+2+4=9$ |
+
+### 代入图上的数
+
+$$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
+
+继续条件必须是严格 `<`。与 `response_length` 相等也会停止，不会追加或部分截断 T。`user_turns` 是追加工具结果后递增的实现计数，不会改变消息里的 `tool` 角色。
+
+第二次调用复用 LRU 映射。粘性路由允许复用 prefix cache，但不证明 cache 命中，也不证明永久绑定 server。
+
+### 接下来
+
+B 没有工具调用，因此这个请求停止。下一步把这个出口与长度、轮次、异常和容量出口放在一起比较。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-121` 和 `agent_loop.py:69-78`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:766-782`。

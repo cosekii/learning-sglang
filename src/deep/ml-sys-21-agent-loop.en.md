@@ -105,3 +105,41 @@ The displayed `finally` covers the success path and the caught-exception path af
 The successful tool response now needs token IDs. The next step checks the strict fit, appends T with mask 0, and reuses S1 for B.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-106,136-166`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`.
+
+## Step 4 · Append T, then reuse S1 for B
+
+**One sentence.** The two tool-response tokens fit after A and join with mask 0, then the same request ID reuses S1 to generate four B tokens with mask 1.
+
+### On the stage
+
+- The successful tool response passes through the chat template. Removing the configured system-prompt prefix leaves $T=2$ tool-response token IDs.
+- The strict continuation check is $3+2=5<12$. T joins the same response suffix with two mask-0 entries, and `user_turns` becomes 1.
+- The blue cells and mask 1 belong to model-generated tokens; the orange cells and mask 0 belong to tool-response tokens.
+- The second generation sends `prompt_ids = P+A+T` with the same `u`. The existing `u → S1` entry is a cache hit, so both server counts stay at 2 and no new assignment is made.
+- B contains four model token IDs. It joins with mask 1, bringing `assistant_turns` to 2. The suffix now has $3+2+4=9$ real tokens and $3+4=7$ model tokens.
+
+### Formula and symbols
+
+$$\text{continue}\iff |\mathrm{mask}|+|T|<L$$
+$$N_{\mathrm{real}}=|A|+|T|+|B|$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $L$ | Configured `response_length` | Constructed: 12 |
+| $T$ | Tool-response IDs after templating and prefix removal | Constructed: 2 |
+| $B$ | Second model-generated span | Constructed: 4 |
+| $N_{\mathrm{real}}$ | Response tokens before worker padding | $3+2+4=9$ |
+
+### The numbers on the stage
+
+$$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
+
+Continuation requires strict `<`. Equality with `response_length` also stops, without appending or partially truncating T. `user_turns` is the implementation counter incremented after a tool-response append; it does not rename the message role, which remains `tool`.
+
+The second call reuses the LRU mapping. Sticky routing permits prefix-cache reuse but does not demonstrate a cache hit or a permanent server assignment.
+
+### Next
+
+B has no tool call, so this request stops. The next step places that exit among the length, turn, exception and fit gates.
+
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-121` and `agent_loop.py:69-78`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:766-782`.

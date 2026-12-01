@@ -19,6 +19,8 @@ Step 2 follows `AsyncLLMServerManager._choose_server` at `agent_loop.py:69-104` 
 
 Step 3 follows parsing, gathering and `_call_tool` at `tool_agent_loop.py:92-106,136-166`. Release is conditional on a tool and created instance ID. The successful call and the exception alternative are constructed separately. Any gathered exception prevents that iteration's tool responses from being appended; the chapter does not claim that `release` itself cannot fail.
 
+Step 4 follows tool-response templating and the strict fit check at `tool_agent_loop.py:106-121`, plus sticky routing at `agent_loop.py:69-78`. The lengths 3, 2 and 4 and `response_length = 12` are constructed. Equality stops without appending T. The second generation uses the same request ID, so the assignment counts stay unchanged; no prefix-cache hit is claimed.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows parsing, gathering and `_call_tool` at `tool_agent_loop.py:92-106
 第 2 步依据同一固定 verl 版本的 `agent_loop.py:69-104` 中 `AsyncLLMServerManager._choose_server`，以及 `tool_agent_loop.py:59-78` 的第一次生成。两个分配计数、`u`、`P` 和 A 的三个符号 token ID 都是构造值。只有新 ID 会增加计数；它不是当前负载，粘性路由也不证明 prefix cache 命中。
 
 第 3 步依据 `tool_agent_loop.py:92-106,136-166` 的解析、结果汇总和 `_call_tool`。只有 tool 和已创建的实例 ID 都存在时才释放。成功调用与异常分支分别构造。只要汇总结果中有异常，本轮工具结果就不追加；本章不声称 `release` 自身不会失败。
+
+第 4 步依据 `tool_agent_loop.py:106-121` 的工具结果模板化和严格容量检查，以及 `agent_loop.py:69-78` 的粘性路由。长度 3、2、4 和 `response_length = 12` 都是构造值。相等时停止，不追加 T。第二次生成使用同一个 request ID，因此分配计数不变；不声称 prefix cache 命中。
 
 </details>
