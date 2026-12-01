@@ -12,6 +12,18 @@ const chapters = {
       zh: ['第 5 章第 1 步', '公开启动日志', 'worker 先报告 ready，HTTP 随后才启动'],
     },
   },
+  '12-rl-speculative-decoding': {
+    step: 7,
+    total: 8,
+    required: {
+      en: ['long-tail throughput comparison', 'not on the stage', 'measures a different phase'],
+      zh: ['长尾吞吐对照', '不在舞台上', '另一个阶段'],
+    },
+    forbidden: {
+      en: ['47 tokens/s', '57 tokens/s', '65 tokens/s', '47, 57', '57 and 65', '65/57', '14.0%'],
+      zh: ['47 token/s', '57 token/s', '65 token/s', '不用投机 47', '冻结 57', '65/57', '14.0%'],
+    },
+  },
   '09-fp8-rollout-training': {
     step: 3,
     total: 8,
@@ -97,6 +109,7 @@ try {
     check(state.expanded === 'true' && state.counter === `0${chapter.step}/0${chapter.total}`, `${name}: wrong identity ${state.counter}`);
     check(state.focusInside, `${name}: focus did not enter the drawer`);
     for (const required of chapter.required[lang]) check(state.text.includes(required), `${name}: missing ${required}`);
+    for (const forbidden of chapter.forbidden?.[lang] ?? []) check(!state.text.includes(forbidden), `${name}: forbidden off-stage value ${forbidden}`);
     check(!state.text.includes('§2.1–2.2'), `${name}: over-specific course section remains`);
     check(state.overflow <= 1 && !state.pageOverflow && !state.katexErrors && !state.rawMath, `${name}: rendering failed ${JSON.stringify({ ...state, text: undefined })}`);
     check(state.minFont >= 10, `${name}: stage font ${state.minFont} on ${state.minFontText}`);

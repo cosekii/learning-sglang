@@ -240,11 +240,15 @@ $$g_{online:frozen}=1667/1464-1=13.9\%,\qquad g_{online:no}=1667/1219-1=36.8\%$$
 
 文章还描述 draft 接受表现改善和 MTP loss 下降；本步没有从曲线读取精确数值，也没有把每次 target 计算接收的 token 数换算成时间。汇总表也没有统一的 rollout token 数与整轮时间线，因此 36.8% 不是端到端 RL 加速比，也不能证明所有负载的 reward 都不变。
 
+### 本步不展开
+
+本步不展开单独的长尾吞吐对照。它的输入不在舞台上，测量的也是另一个阶段，因此本节不把它混入 $g_{a:b}$。
+
 ### 接下来
 
 下一步看在线训练额外付出的训练秒数，并标明为什么不能把吞吐提升直接当成整轮收益。
 
-来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:66-114`。
+来源：<code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, <code>rlhf/<wbr>slime/<wbr>spec/<wbr>readme.md:66-114</code>。
 
 ## 第 8 步 · 在线训练 draft 多付 7 秒
 

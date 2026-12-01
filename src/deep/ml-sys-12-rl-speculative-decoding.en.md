@@ -240,11 +240,15 @@ $$g_{online:frozen}=1667/1464-1=13.9\%,\qquad g_{online:no}=1667/1219-1=36.8\%$$
 
 The article describes improved draft acceptance and falling MTP loss in plots. This step extracts no exact values from those images and does not convert tokens committed per target pass into time. The summary table lacks a common rollout token count and whole-round timeline. Its 36.8% figure is not an end-to-end RL speedup and does not prove unchanged rewards for every workload.
 
+### Not expanded in this deep dive
+
+The separate long-tail throughput comparison is not expanded here. Its inputs are not on the stage and it measures a different phase, so this section does not mix it into $g_{a:b}$.
+
 ### Next
 
 The next step measures the added training seconds and explains why throughput gain alone cannot establish a whole-round win.
 
-Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:66-114`.
+Source: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, <code>rlhf/<wbr>slime/<wbr>spec/<wbr>readme.md:66-114</code>.
 
 ## Step 8 · Online draft training adds 7 seconds
 

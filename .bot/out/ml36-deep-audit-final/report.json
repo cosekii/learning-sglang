@@ -1,0 +1,681 @@
+{
+  "slug": "12-rl-speculative-decoding",
+  "step": 7,
+  "failures": [],
+  "stateCount": 8,
+  "minFont": 11.298,
+  "states": [
+    {
+      "name": "s7-en-1440-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -388.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -388.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -388.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -398.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -411.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -421.359375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -436
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 15.546,
+      "minFontText": "Reported table; no whole-round time or exact tokens-per-target-pass values.",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-en-360-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -240.375
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -259.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -259.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -259.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -269.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -292.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -307.40625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.298,
+      "minFontText": "Reported table; no whole-round or exact per-pass counts.",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-en-390-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -146.859375
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -289.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -289.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -289.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -299.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -322.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -337.40625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 12.348,
+      "minFontText": "Reported table; no whole-round or exact per-pass counts.",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-en-430-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -310.375
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -329.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -329.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -329.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -339.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -362.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -377.40625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.748,
+      "minFontText": "Reported table; no whole-round or exact per-pass counts.",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-1440-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -179.65625
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -388.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -388.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -388.140625
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -398.28125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -421.359375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -436
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 15.546,
+      "minFontText": "文章汇总表；没有整轮时间或每次 target 计算接收的精确 token 数。",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-360-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -233.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -259.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -259.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -259.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -269.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -292.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -307.40625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.298,
+      "minFontText": "文章汇总表；没有整轮或每次计算的精确接收数。",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-390-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -289.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -289.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -289.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -299.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -322.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -324.265625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -337.40625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 12.348,
+      "minFontText": "文章汇总表；没有整轮或每次计算的精确接收数。",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-430-deep",
+      "expanded": "true",
+      "counter": "07/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -75.46875
+        },
+        {
+          "tag": "SPAN",
+          "className": "vlist",
+          "text": "Tb​Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -329.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -329.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Ta​−Tb​",
+          "scroll": 2,
+          "scrollSize": 33,
+          "right": -329.546875
+        },
+        {
+          "tag": "SPAN",
+          "className": "sizing reset-size6 size3 mtight",
+          "text": "Tb​",
+          "scroll": 2,
+          "scrollSize": 13,
+          "right": -339.6875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Ta​,Tb​",
+          "scroll": 2,
+          "scrollSize": 37,
+          "right": -362.765625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ga:b​",
+          "scroll": 2,
+          "scrollSize": 23,
+          "right": -377.40625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.748,
+      "minFontText": "文章汇总表；没有整轮或每次计算的精确接收数。",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}
