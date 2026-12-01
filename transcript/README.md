@@ -61,7 +61,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 17 | [Partial rollout and unfinished requests](ml-sys/17-partial-rollout.md) | 6 |
 | ml-sys | 18 | [Rollout resource tradeoffs](ml-sys/18-rollout-tradeoffs.md) | 5 |
 | ml-sys | 19 | [Chunk-Scan GAE](ml-sys/19-chunk-scan-gae.md) | 6 |
-| ml-sys | 20 | [Variable-length GAE batching](ml-sys/20-variable-length-gae.md) | 4 |
+| ml-sys | 20 | [Variable-length GAE batching](ml-sys/20-variable-length-gae.md) | 5 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |

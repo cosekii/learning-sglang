@@ -37,6 +37,13 @@
     mobileTitle: 'Keep the first L cells', mobileTitleZh: '每行只留前 L 格',
     foot: 'CP1 only; CP>1 gather and rank slicing are not expanded.', footZh: '只展开 CP1；不讲 CP>1 的 gather 和按 rank 切片。',
     mobileFoot: 'CP1 only · CP>1 not expanded.', mobileFootZh: '仅 CP1 · 不展开 CP>1。',
+  }, {
+    caption: 'Direct C = 3 reverses four deltas, then pads to six. Each row now has two chunks.',
+    captionZh: '直接调用 C=3，先把 4 个 delta 反转，再补到 6 格。每行有 2 个 chunk。',
+    title: 'C = 3 pads after reversal', titleZh: 'C=3 在反转后补零',
+    mobileTitle: 'Reverse 4 · pad to 6', mobileTitleZh: '反转 4 格 · 补到 6 格',
+    foot: 'Direct teaching call; the wrapper does not pass C=3.', footZh: '这是直接教学调用；wrapper 没有传 C=3。',
+    mobileFoot: 'Direct call · wrapper does not pass C=3.', mobileFootZh: '直接调用 · wrapper 未传 C=3。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -55,7 +62,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 5];
+  const PHASE_COUNTS = [4, 6, 6, 5, 5];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -78,7 +85,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080, 920, 1220][step] : [500, 620, 630, 700][step]);
+  const H = $derived(phone ? [650, 1080, 920, 1220, 950][step] : [500, 620, 630, 700, 820][step]);
   const gridX = $derived(phone ? 42 : 62);
   const gridY = $derived(phone ? 150 : 130);
   const cellW = $derived(phone ? 52 : 96);
@@ -302,6 +309,79 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: where does chunk padding appear?', '下一步：chunk 填充在哪里出现？')}</text>
+      {/if}
+      {#if step === 4}
+        <text x={W / 2} y="59" text-anchor="middle" class="mono">chunked_gae(..., chunk_size = 3)</text>
+        <text x={W / 2} y="84" text-anchor="middle" class="tiny">{t('reversed time = read each row from right to left', '反转时间 = 每行都从右往左读')}</text>
+        <rect x={phone ? 45 : 180} y="103" width="14" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 67 : 202} y="114" class="tiny">{t('real δ', '真实 δ')}</text>
+        <rect x={phone ? 120 : 282} y="103" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />
+        <text x={phone ? 142 : 304} y="114" class="tiny">{t('response pad', '回答填充')}</text>
+        {#if phase >= 2}
+          <rect x={phone ? 220 : 435} y="103" width="14" height="14" rx="3" fill="var(--line)" stroke="var(--fg)" />
+          <line x1={phone ? 223 : 438} y1="106" x2={phone ? 231 : 446} y2="114" stroke="var(--fg)" />
+          <text x={phone ? 242 : 457} y="114" class="tiny">{t('chunk pad', 'chunk 格')}</text>
+        {/if}
+
+        {@const ogx = phone ? 45 : 180}
+        {@const ogy = phone ? 160 : 170}
+        {@const ocw = phone ? 44 : 70}
+        <g opacity={phase >= 1 ? 0.28 : 1}>
+          <text x={ogx} y={ogy - 20} class="small strong">{t('normal time · padded δ', '正常时间 · 补零后的 δ')}</text>
+          {#each N.GAE_BATCH.rows as row, r}
+            <text x={ogx} y={ogy + r * 60 - 3} class="tiny strong">{row.id}</text>
+            {#each Array(N.GAE_BATCH.T) as _, c}
+              {@const real = c < row.length}
+              <rect x={ogx + c * (ocw + (phone ? 8 : 10))} y={ogy + r * 60 + 10} width={ocw} height="42" rx="6" fill={real ? 'var(--accent-soft)' : 'var(--bg)'} stroke={real ? 'var(--accent)' : 'var(--muted)'} stroke-dasharray={real ? '0' : '4 3'} />
+              <text x={ogx + c * (ocw + (phone ? 8 : 10)) + ocw / 2} y={ogy + r * 60 + 37} text-anchor="middle" class="small">{row.deltas[c]}</text>
+            {/each}
+          {/each}
+        </g>
+
+        {#if phase >= 1}
+          {@const rgx = phone ? 35 : 150}
+          {@const rgy = phone ? 430 : 395}
+          {@const rcw = phone ? 38 : 60}
+          {@const gap = phone ? 6 : 8}
+          <text x={rgx} y={rgy - 20} class="small strong">{t('reversed time · flip(δ)', '反转时间 · flip(δ)')}</text>
+          {#each N.GAE_BATCH.rows as row, r}
+            <text x={rgx} y={rgy + r * 60 - 3} class="tiny strong">{row.id}</text>
+            {#each Array(phase >= 2 ? 6 : 4) as _, c}
+              {@const responsePad = c < N.GAE_BATCH.T - row.length}
+              {@const chunkPad = c >= N.GAE_BATCH.T}
+              <rect data-reversed-cell={`${row.id}-${c}`} x={rgx + c * (rcw + gap)} y={rgy + r * 60 + 10} width={rcw} height="42" rx="6"
+                fill={chunkPad ? 'var(--line)' : responsePad ? 'var(--bg)' : 'var(--accent-soft)'}
+                stroke={chunkPad ? 'var(--fg)' : responsePad ? 'var(--muted)' : 'var(--accent)'}
+                stroke-dasharray={responsePad || chunkPad ? '3 2' : '0'} />
+              <text x={rgx + c * (rcw + gap) + rcw / 2} y={rgy + r * 60 + 37} text-anchor="middle" class="small">{row.reversedPaddedDeltas[c]}</text>
+              {#if chunkPad}
+                <line x1={rgx + c * (rcw + gap) + 5} y1={rgy + r * 60 + 16} x2={rgx + c * (rcw + gap) + rcw - 5} y2={rgy + r * 60 + 46} stroke="var(--fg)" />
+              {/if}
+            {/each}
+          {/each}
+          {#if phase >= 3}
+            {@const splitX = rgx + 3 * (rcw + gap) - gap / 2}
+            <line x1={splitX} y1={rgy + 5} x2={splitX} y2={rgy + 3 * 60 + 52} stroke="var(--gen)" stroke-width="3" />
+            <text x={rgx + 1.5 * (rcw + gap)} y={rgy + 3 * 60 + 25} text-anchor="middle" class="tiny">chunk 0 · 3 cells</text>
+            <text x={rgx + 4.5 * (rcw + gap)} y={rgy + 3 * 60 + 25} text-anchor="middle" class="tiny">chunk 1 · 3 cells</text>
+            <text x={W / 2} y={rgy + 3 * 60 + 58} text-anchor="middle" class="mono">pad = 3 − (4 mod 3) = 2 / row</text>
+            <text x={W / 2} y={rgy + 3 * 60 + 84} text-anchor="middle" class="mono">T_pad = 4 + 2 = 6 · n_chunks = 6 ÷ 3 = 2</text>
+          {/if}
+        {/if}
+        {#if phase >= 4}
+          <g class="reveal" data-padding-kinds="3 response + 6 chunk">
+            <rect x={phone ? 25 : 100} y={phone ? 725 : 690} width={phone ? 250 : 520} height={phone ? 105 : 58} rx="11" fill="var(--panel)" stroke="var(--line)" />
+            {#if !phone}
+              <text x="360" y="715" text-anchor="middle" class="small strong">3 response pads in Step 1 · 3 × 2 = 6 chunk pads here</text>
+              <text x="360" y="737" text-anchor="middle" class="tiny">B × n_chunks = 3 × 2 = 6 row-chunks</text>
+            {:else}
+              <text x="150" y="752" text-anchor="middle" class="small strong">3 response pads in Step 1</text>
+              <text x="150" y="780" text-anchor="middle" class="small strong">3 × 2 = 6 chunk pads here</text>
+              <text x="150" y="808" text-anchor="middle" class="tiny">B × n_chunks = 3 × 2 = 6 row-chunks</text>
+            {/if}
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: how do six row-chunks compute together?', '下一步：6 个 row-chunk 怎样一起算？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

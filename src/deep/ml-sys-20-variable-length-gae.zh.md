@@ -170,3 +170,44 @@ A 在两个完整输出里各移走两格，B 各移走一格，C 不移走。�
 wrapper 不暴露 `chunk_size`。下一步在同一个矩形输入上单独调用 `chunked_gae(..., chunk_size=3)`，看这个函数内部的第二种填充。
 
 来源：`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:393-399`（CP1 输出切片）。第 375–391 行的 CP>1 分支不展开。
+
+## 第 5 步 · C=3 在反转后补零
+
+**一句话。** 直接调用 `chunked_gae(..., chunk_size=3)`，把 4 个 delta 位置反转，再加两个 chunk 填充格，让每条回答行变成两个三格 chunk。
+
+### 图上是什么
+
+- 顶部写明这是直接教学调用。输入仍是第 2 步的矩形 tensor；wrapper 自己没有传 `chunk_size=3`。
+- `反转时间` 是从右往左读每一行。正常时间的 delta 行淡出，同一组值按相反顺序出现在下方。
+- 蓝格是真实 delta。灰色虚线的回答填充格在反转后移到左边。A 行从 $[1,2,0,0]$ 变成 $[0,0,2,1]$。
+- 深色交叉格是 chunk 填充，和回答填充不是同一种格子。每个反转行右侧新增两格，变成 6 格。
+- 橙色分隔线把位置 0–2 划为 chunk 0，把位置 3–5 划为 chunk 1。一个 row-chunk 是一条回答行里的一个 chunk，因此共有 $3\times2=6$ 个。
+- 最后的卡片分开两笔账：第 1 步整个批次有 3 个回答填充格，这里新增 $3\times2=6$ 个 chunk 填充格。
+
+### 公式与符号
+
+$$p=(C-(T\bmod C))\bmod C,\qquad T_{\mathrm{pad}}=T+p,\qquad n_{\mathrm{chunks}}=T_{\mathrm{pad}}/C$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $T$ | wrapper 补零后的 delta 位置数 | 第 2 步：4 |
+| $C$ | 直接教学调用的 `chunk_size` | 本例构造：3 |
+| $p$ | 反转后追加的零格数 | 让 $T$ 能被 $C$ 整除 |
+| $T_{\mathrm{pad}}$ | chunk 填充后的反转行长度 | $T+p$ |
+| $n_{\mathrm{chunks}}$ | 每条回答行的 chunk 数 | $T_{\mathrm{pad}}/C$ |
+
+这个取模公式也覆盖刚好整除的情况。若 $T=6$、$C=3$，则 $p=0$，不会新增格子。
+
+### 代入图上的数
+
+$$p=3-(4\bmod3)=2\quad\text{每行}$$
+$$T_{\mathrm{pad}}=4+2=6,\qquad n_{\mathrm{chunks}}=6/3=2$$
+$$B\times n_{\mathrm{chunks}}=3\times2=6\ \text{个 row-chunk},\qquad B\times p=3\times2=6\ \text{个 chunk 填充格}$$
+
+A 行先从 $[1,2,0,0]$ 变成 $[0,0,2,1]$，再变成 $[0,0,2,1,0,0]$。前两格是第 2 步的回答填充，后两格是新的 chunk 填充。
+
+### 接下来
+
+下一步把 6 个 row-chunk 展平，用一个矩阵算式计算它们的局部扫描结果。
+
+来源：`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:464-490`（delta 构造、反转和 chunk 填充）。直接调用的 $C=3$ 是本章构造值，不是 wrapper 的选项。

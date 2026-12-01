@@ -21,6 +21,8 @@ Step 3 uses the backward recurrence at `slime/utils/ppo_utils.py:402-423` as a d
 
 Step 4 follows the CP1 slices at `slime/utils/ppo_utils.py:393-399`. Each output keeps its first `L` cells, giving 9 advantages and 9 returns. CP>1 gathering and rank slicing are deliberately not expanded.
 
+Step 5 follows delta reversal and chunk padding at `slime/utils/ppo_utils.py:464-490`. The direct `chunk_size=3` call is a constructed teaching probe on the same rectangular tensors, not a wrapper option. Its two chunk pads per row are distinct from Step 2's response pads.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 follows the CP1 slices at `slime/utils/ppo_utils.py:393-399`. Each output
 第 3 步用 `slime/utils/ppo_utils.py:402-423` 的反向递推展示依赖关系，不表示默认 chunked 路径运行这个循环。末尾的零 reward 和零 value 产生零 delta，并保持零传入值。9 个输出的对照由 `src/ml-sys/numbers.ts` 独立验算，不是固定测试的运行记录。
 
 第 4 步依据 `slime/utils/ppo_utils.py:393-399` 的 CP1 切片。每份输出只保留前 `L` 格，得到 9 个优势分和 9 个 returns。本章有意不展开 CP>1 的 gather 和按 rank 切片。
+
+第 5 步依据 `slime/utils/ppo_utils.py:464-490` 的 delta 反转和 chunk 填充。直接 `chunk_size=3` 调用是同一矩形 tensor 上的构造教学例，不是 wrapper 的选项。每行新增的两个 chunk 填充格与第 2 步的回答填充格不同。
 
 </details>

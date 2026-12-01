@@ -170,3 +170,44 @@ A discards two grey cells from each full output, B discards one, and C discards 
 The wrapper does not expose `chunk_size`. The next step uses a separate direct `chunked_gae(..., chunk_size=3)` teaching call on the same rectangular inputs to reveal the callee's second kind of padding.
 
 Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:393-399` (CP1 output slices). The CP>1 branches at lines 375–391 are not expanded.
+
+## Step 5 · C = 3 pads after reversal
+
+**One sentence.** A direct `chunked_gae(..., chunk_size=3)` call reverses the four delta positions and adds two chunk-pad cells, producing two three-cell chunks per response row.
+
+### On the stage
+
+- The top band names the direct teaching call. It runs on Step 2's rectangular tensors; the wrapper itself does not pass `chunk_size=3`.
+- `reversed time` means reading each row from right to left. The normal-time delta rows fade, and the same values appear in reversed order below.
+- Blue cells are real deltas. Grey dashed response pads move to the left during the flip. A's normal row $[1,2,0,0]$ becomes $[0,0,2,1]$.
+- Dark crossed cells are chunk pads, a different kind of zero. Two join each reversed row on the right, giving six cells per row.
+- An orange separator splits positions 0–2 into chunk 0 and positions 3–5 into chunk 1. A row-chunk is one chunk from one response row, so $3\times2=6$ row-chunks exist.
+- The final card distinguishes Step 1's three response pads across the batch from the $3\times2=6$ new chunk pads here.
+
+### Formula and symbols
+
+$$p=(C-(T\bmod C))\bmod C,\qquad T_{\mathrm{pad}}=T+p,\qquad n_{\mathrm{chunks}}=T_{\mathrm{pad}}/C$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Delta positions after wrapper padding | Step 2: 4 |
+| $C$ | `chunk_size` in the direct teaching call | Constructed: 3 |
+| $p$ | Zeros appended after reversal | Make $T$ divisible by $C$ |
+| $T_{\mathrm{pad}}$ | Reversed row length after chunk padding | $T+p$ |
+| $n_{\mathrm{chunks}}$ | Chunks per response row | $T_{\mathrm{pad}}/C$ |
+
+The modulo form also covers exact multiples. If $T=6$ and $C=3$, then $p=0$, so no extra cell appears.
+
+### The numbers on the stage
+
+$$p=3-(4\bmod3)=2\quad\text{per row}$$
+$$T_{\mathrm{pad}}=4+2=6,\qquad n_{\mathrm{chunks}}=6/3=2$$
+$$B\times n_{\mathrm{chunks}}=3\times2=6\ \text{row-chunks},\qquad B\times p=3\times2=6\ \text{chunk pads}$$
+
+Row A changes from $[1,2,0,0]$ to $[0,0,2,1]$, then to $[0,0,2,1,0,0]$. Its first two zeros are response pads from Step 2; its last two zeros are new chunk pads.
+
+### Next
+
+The next step flattens the six row-chunks and computes their local scans with one visible matrix expression.
+
+Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:464-490` (delta construction, reversal and chunk padding). The direct call's $C=3$ is constructed for this chapter and is not a wrapper option.
