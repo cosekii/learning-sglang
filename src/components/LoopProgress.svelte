@@ -6,7 +6,7 @@
 </script>
 
 <g aria-hidden="true">
-  <text x={x - 6} y={y + 5} text-anchor="end" class="tag">{label === 'loops' && $lang === 'zh' ? '循环' : label}</text>
+  <text x={x - 6} y={y + 5} text-anchor="end" class="tag" style="font-size: 12px;">{label === 'loops' && $lang === 'zh' ? '循环' : label}</text>
   <rect {x} {y} width="64" height="5" rx="2.5" fill="var(--line)" />
   {#key lap}
     <rect {x} {y} width="64" height="5" rx="2.5" fill="var(--muted)" class="lp-fill" style="animation-duration: {ms}ms;" />
