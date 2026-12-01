@@ -724,7 +724,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Full-Duplex Bench (FDB) v1.0 scores recorded speech.', 'Full-Duplex Bench (FDB) v1.0 给录下的语音评分。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Constructed · N = first ASR word at/after R' : 'Constructed example. N is the first ASR word at or after R, not necessarily first audio.', phone ? '构造算例 · N = 不早于 R 的首个 ASR 词' : '构造算例。N 是不早于 R 的首个 ASR 词，不一定是首个声音。')}</text>
       {:else if step === 8}
-        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Socket → session → close' : 'One socket, one session, then gone', phone ? '连接 → session → 关闭' : '一条连接，一个 session，关闭后删除')}</text>
+        <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'One socket, one session' : 'One socket, one session. Close removes the session.', '一条连接，一个 session')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'WebSocket = an open connection for events' : 'WebSocket = a connection that stays open for events', 'WebSocket = 保持打开、传递事件的连接')}</text>
         <text x={phone ? 18 : 30} y="79" class="label">{t('session = the server state for that connection', 'session = 服务器为这条连接保存的状态')}</text>
         <rect x={phone ? 18 : 30} y="94" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -736,7 +736,7 @@
           <text x="44" y="156" class="small strong">{t('CLIENT · WebSocket', '客户端 · WebSocket')}</text>
           <text x="44" y="181" class="code">/v1/realtime</text>
           <text data-realtime="intent" x="44" y="206" class="code">{phase >= 1 ? 'intent=conversation' : 'intent = …'}</text>
-          <text data-realtime="socket-state" x="44" y="232" class="small">{phase >= 5 ? t('run() returned', 'run() 已返回') : phase >= 4 ? t('accepted · running', '已接受 · 运行中') : t('not accepted yet', '尚未接受')}</text>
+          <text data-realtime="socket-state" x="44" y="232" class="small">{phase >= 5 ? t('run() returned', 'run() 已返回') : phase >= 4 ? t('accepted · running', '已接受 · 运行中') : t('intent = requested job', 'intent = 请求的任务')}</text>
           <path data-realtime="open-arrow" d="M205 195 H265" stroke="var(--accent)" stroke-width="3" opacity={show(2)} style="transition: opacity 300ms" />
           <text x="235" y="183" text-anchor="middle" class="small" opacity={show(2)}>open →</text>
           <rect data-realtime="manager" x="272" y="130" width="190" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -745,7 +745,7 @@
           {#if phase >= 2}
             <text x="286" y="201" class="code">intent)</text>
           {/if}
-          <text data-realtime="built" x="286" y="226" class="small">{phase >= 2 ? 'sess_A created' : t('no session yet', '还没有 session')}</text>
+          <text data-realtime="built" x="286" y="226" class="small">{phase >= 3 ? 'sess_A' : phase >= 2 ? t('inside open · before store', 'open 内 · 存入前') : t('no session yet', '还没有 session')}</text>
           <text data-realtime="close" x="286" y="249" class="small">{phase >= 6 ? t('teardown done', '清理完成') : phase >= 5 ? 'finally: close(sess_A)' : t('shared deployment', '共享 deployment')}</text>
           <path data-realtime="store-arrow" d="M462 195 H522" stroke="var(--accent)" stroke-width="3" opacity={show(3)} style="transition: opacity 300ms" />
           <text x="492" y="183" text-anchor="middle" class="small" opacity={show(3)}>store →</text>
@@ -766,10 +766,10 @@
           <text data-realtime="registry-list" x="46" y="413" class="result">active_sessions() = {realtimeStored ? '[sess_A]' : '[]'}</text>
           <text data-realtime="count" x="46" y="442" class="code">count = {realtimeCount}</text>
           <rect x="360" y="350" width="330" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="376" y="377" class="small strong">{t('SHARED DEPLOYMENT · FULL CASE', '共享 DEPLOYMENT · 满员情况')}</text>
-          <text x="376" y="407" class="code">default max_connections = {REALTIME_DEFAULT_MAX_CONNECTIONS}</text>
-          <text data-realtime="capacity" x="376" y="437" class="small">{REALTIME_DEFAULT_MAX_CONNECTIONS} ≥ {REALTIME_DEFAULT_MAX_CONNECTIONS} → {REALTIME_CAPACITY_EXHAUSTED_STATUS} {t('before manager.open', '在 manager.open 前拒绝')}</text>
-          <text x="376" y="459" class="small">{t('separate example · not sess_A', '独立算例 · 不是 sess_A')}</text>
+          <text data-realtime="deployment-gloss" x="376" y="377" class="small strong">{t('deployment = stages + cards started', 'deployment = 本服务器启动的 stages 和卡')}</text>
+          <text x="376" y="403" class="small">{t('shared · full case · not sess_A', '共享 · 满员算例 · 不是 sess_A')}</text>
+          <text x="376" y="429" class="code">default max_connections = {REALTIME_DEFAULT_MAX_CONNECTIONS}</text>
+          <text data-realtime="capacity" x="376" y="455" class="small">{REALTIME_DEFAULT_MAX_CONNECTIONS} ≥ {REALTIME_DEFAULT_MAX_CONNECTIONS} → {REALTIME_CAPACITY_EXHAUSTED_STATUS} {t('refused before open', '在 open 前拒绝')}</text>
           <g opacity={show(6)} style="transition: opacity 300ms">
             <text x="360" y="515" text-anchor="middle" class="small strong">{t('Next: which Qwen3-Omni deployment belongs on these clocks?', '下一步：哪种 Qwen3-Omni 部署该放上这些时钟？')}</text>
           </g>
@@ -778,13 +778,13 @@
           <text x="32" y="142" class="small strong">{t('CLIENT · WebSocket', '客户端 · WebSocket')}</text>
           <text x="32" y="166" class="code">/v1/realtime</text>
           <text data-realtime="intent" x="32" y="190" class="code">{phase >= 1 ? 'intent=conversation' : 'intent = …'}</text>
-          <text data-realtime="socket-state" x="32" y="214" class="small">{phase >= 5 ? t('run() returned', 'run() 已返回') : phase >= 4 ? t('accepted · running', '已接受 · 运行中') : t('not accepted yet', '尚未接受')}</text>
+          <text data-realtime="socket-state" x="32" y="214" class="small">{phase >= 5 ? t('run() returned', 'run() 已返回') : phase >= 4 ? t('accepted · running', '已接受 · 运行中') : t('intent = requested job', 'intent = 请求的任务')}</text>
           <path data-realtime="open-arrow" d="M150 228 V250" stroke="var(--accent)" stroke-width="3" opacity={show(2)} style="transition: opacity 300ms" />
           <text x="162" y="244" class="small" opacity={show(2)}>↓ open</text>
           <rect data-realtime="manager" x="18" y="254" width="264" height="104" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="32" y="280" class="small strong">RealtimeSessionManager</text>
           <text x="32" y="306" class="code">{phase >= 2 ? 'open(websocket, intent)' : t('waiting for open', '等待 open')}</text>
-          <text data-realtime="built" x="32" y="332" class="small">{phase >= 6 ? t('teardown done', '清理完成') : phase >= 5 ? 'finally: close(sess_A)' : phase >= 2 ? 'sess_A created' : t('no session yet', '还没有 session')}</text>
+          <text data-realtime="built" x="32" y="332" class="small">{phase >= 6 ? t('teardown done', '清理完成') : phase >= 5 ? 'finally: close(sess_A)' : phase >= 3 ? 'sess_A' : phase >= 2 ? t('inside open · before store', 'open 内 · 存入前') : t('no session yet', '还没有 session')}</text>
           <path data-realtime="store-arrow" d="M150 358 V380" stroke="var(--accent)" stroke-width="3" opacity={show(3)} style="transition: opacity 300ms" />
           <text x="162" y="374" class="small" opacity={show(3)}>↓ store</text>
           <rect data-realtime="registry" x="18" y="386" width="264" height="104" rx="10" fill={realtimeStored ? 'var(--accent-soft)' : 'var(--bg)'} stroke={realtimeStored ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={realtimeStored ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
@@ -801,10 +801,10 @@
           <rect x="18" y="570" width="264" height="156" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text data-realtime="registry-list" x="32" y="594" class="code">active_sessions() = {realtimeStored ? '[sess_A]' : '[]'}</text>
           <text data-realtime="count" x="32" y="618" class="code">count = {realtimeCount}</text>
-          <text x="32" y="644" class="small strong">{t('SHARED DEPLOYMENT · FULL CASE', '共享 DEPLOYMENT · 满员情况')}</text>
-          <text x="32" y="668" class="code">default max_connections = {REALTIME_DEFAULT_MAX_CONNECTIONS}</text>
-          <text data-realtime="capacity" x="32" y="692" class="small">{REALTIME_DEFAULT_MAX_CONNECTIONS} ≥ {REALTIME_DEFAULT_MAX_CONNECTIONS} → {REALTIME_CAPACITY_EXHAUSTED_STATUS} {t('before open', '在 open 前拒绝')}</text>
-          <text x="32" y="714" class="small">{t('separate example · not sess_A', '独立算例 · 不是 sess_A')}</text>
+          <text data-realtime="deployment-gloss" x="32" y="644" class="small strong">{t('deployment = stages + cards', 'deployment = 启动的 stages 和卡')}</text>
+          <text x="32" y="668" class="small">{t('shared · full case · not sess_A', '共享 · 满员算例 · 不是 sess_A')}</text>
+          <text x="32" y="692" class="code">default max_connections = {REALTIME_DEFAULT_MAX_CONNECTIONS}</text>
+          <text data-realtime="capacity" x="32" y="714" class="small">{REALTIME_DEFAULT_MAX_CONNECTIONS} ≥ {REALTIME_DEFAULT_MAX_CONNECTIONS} → {REALTIME_CAPACITY_EXHAUSTED_STATUS} {t('refused before open', '在 open 前拒绝')}</text>
           <g opacity={show(6)} style="transition: opacity 300ms">
             <text x="150" y="750" text-anchor="middle" class="small strong">{t('Next: Qwen3-Omni deployment', '下一步：Qwen3-Omni 部署调优')}</text>
             <text x="150" y="776" text-anchor="middle" class="small">{t('Which deployment belongs on these clocks?', '哪种部署该放上这些时钟？')}</text>

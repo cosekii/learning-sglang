@@ -329,12 +329,12 @@ $$
 ### 图上是什么
 
 - 客户端请求 `/v1/realtime`，带 `intent=conversation`。intent 表示请求要做的任务；省略时默认是 `conversation`。
-- endpoint 先检查容量，`manager.open(websocket, intent)` 再创建 `SharedRealtimeSession(websocket, runtime)`。
-- manager 把它存成 `sessions["sess_A"]`。之后 endpoint 才接受连接并调用 `session.run()`。
+- endpoint 先检查容量，`manager.open(websocket, intent)` 再创建 `SharedRealtimeSession(websocket, runtime)`。第 2 相停在 `open` 的存入行之前，所以注册表仍为空。
+- manager 在同一次 `open` 调用里把它存成 `sessions["sess_A"]`。之后 endpoint 才接受连接并调用 `session.run()`。
 - 蓝色标出活跃连接或已保存的 session。虚线空注册表表示还没有存入 session。
 - `run()` 返回后，`finally` 调用 `close(sess_A)`。条目仍在注册表时先完成 teardown，随后 manager 删除它。
 - `active_sessions()` 从 `[]` 变成 `[sess_A]`，再回到 `[]`；数量从 0 变成 1，再回到 0。
-- 容量卡是独立的满员算例，不是 `sess_A` 的注册表。它只适用于共享 deployment。默认上限是 128 条连接；注册表已满时，在 `manager.open()` 前返回 503。
+- deployment 指本服务器启动的 stages 和卡。容量卡是独立的满员算例，不是 `sess_A` 的注册表。它只适用于共享 deployment。默认上限是 128 条连接；注册表已满时，在 `manager.open()` 前以 503 拒绝连接。
 
 ### 公式
 

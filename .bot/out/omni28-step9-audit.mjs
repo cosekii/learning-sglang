@@ -38,6 +38,7 @@ function stateInBrowser() {
     counter: document.querySelector('.counter')?.textContent.replace(/\s+/g, ' ').trim(), minFont: Math.min(...visible.map((el) => parseFloat(getComputedStyle(el).fontSize) * srect.width / svg.viewBox.baseVal.width)),
     outOfSvg, overlaps, pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     intent: value('intent'), socket: value('socket-state'), built: value('built'), close: value('close'), list: value('registry-list'), count: value('count'), operation: value('operation'),
+    deployment: value('deployment-gloss'), capacity: value('capacity'), text,
     signature: `${text.join('|')}::${shape}`,
   };
 }
@@ -71,7 +72,12 @@ const checkState = (entry, s, requested) => {
   const registry = `${s.list} ${s.count}`;
   if (!registry.includes(`active_sessions() = ${expectedList}`)) fail(entry, `registry ${registry}`);
   if (!registry.includes(`count = ${p >= 3 && p < 6 ? 1 : 0}`)) fail(entry, `count ${registry}`);
+  if (!s.deployment?.startsWith('deployment =')) fail(entry, `deployment gloss ${s.deployment}`);
+  if (p <= 3 && !/intent = requested job|intent = 请求的任务/.test(s.socket)) fail(entry, `intent gloss ${s.socket}`);
   if (p === 2 && !s.operation?.includes('SharedRealtimeSession(websocket, runtime)')) fail(entry, `constructor ${s.operation}`);
+  if (p === 2 && !/inside open · before store|open 内 · 存入前/.test(s.built)) fail(entry, `pre-store label ${s.built}`);
+  if (!/503 refused before open|503 在 open 前拒绝/.test(s.capacity)) fail(entry, `plain refusal ${s.capacity}`);
+  if (s.text.includes('One socket, one session, then gone')) fail(entry, 'punchline title remains');
   if (p >= 5 && !/run\(\) returned|run\(\) 已返回/.test(s.socket)) fail(entry, `close socket ${s.socket}`);
   if (p === 5 && !/finally: close/.test(s.close ?? s.built ?? '')) fail(entry, 'close not shown');
 };

@@ -329,12 +329,12 @@ Sources: `benchmarks/duplex/unified_v10.py:165-174,193-225,423-442,473-507`.
 ### On the stage
 
 - The client requests `/v1/realtime` with `intent=conversation`. The intent names the requested job; omitting it selects `conversation` by default.
-- The endpoint checks capacity, then `manager.open(websocket, intent)` constructs `SharedRealtimeSession(websocket, runtime)`.
-- The manager stores the session as `sessions["sess_A"]`. Only then does the endpoint accept the socket and call `session.run()`.
+- The endpoint checks capacity, then `manager.open(websocket, intent)` constructs `SharedRealtimeSession(websocket, runtime)`. Phase 2 pauses inside `open` before its store line, so the registry is still empty.
+- The manager stores the session as `sessions["sess_A"]` in that same `open` call. Only then does the endpoint accept the socket and call `session.run()`.
 - Blue marks the active socket or stored session. A dashed empty registry has no session stored.
 - When `run()` returns, `finally` calls `close(sess_A)`. Teardown finishes while the entry is still stored, then the manager deletes it.
 - `active_sessions()` changes from `[]` to `[sess_A]` and back to `[]`; the count changes from 0 to 1 to 0.
-- The capacity card is a separate full-capacity example, not `sess_A`'s registry. It applies only to a shared deployment. Its default limit is 128 connections; a full registry returns 503 before `manager.open()`.
+- A deployment means the stages and cards this server started. The capacity card is a separate full-capacity example, not `sess_A`'s registry. It applies only to a shared deployment. Its default limit is 128 connections; a full registry is refused with 503 before `manager.open()`.
 
 ### Formula
 

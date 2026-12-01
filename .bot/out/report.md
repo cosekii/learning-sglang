@@ -1,3 +1,12 @@
+## 2026-12-01 01:25 PST · lane k1 · Omni-28 Step 9 复审四项修正
+
+- **范围**：接 `71243eef` 的复审意见，只改 Step 9 的组件、双语 deep、MDX、生成 transcript、定向审计与本报告。其他步、其他书和 queued finding 未动。
+- **修正**：舞台直接解释 `deployment = stages + cards started` 和 `intent = requested job`；满员例写 `503 refused before open`。第 2 相改为 `inside open · before store`，明确它停在同一次 `manager.open()` 的存入行之前，注册表仍是 0；第 3 相在同一调用完成存入后变成 1。桌面标题改为事实句 `One socket, one session. Close removes the session.` 双语 deep 与 MDX 同步这些定义和 pre-store 边界。
+- **验证**：`npm run build -- --config .bot/out/astro-z02.mjs` **77 页**通过；Chapter 12 transcript 连续生成均为 **9 步、0 flags、2,720 词**，SHA-256 `c00d936d35ddde44bb2b394a232a4777f5e714b0b4ab44e48c1fb40e537e7ded`；readability、deep-check、zh-check、英文全章 mobile 与中文 Step 9 字号门全过。加强后的 `.bot/out/omni28-step9-audit.mjs` 新增 deployment／intent gloss、pre-store 和 plain refusal 断言，复跑仍为 **14 入口、27 舞台状态＋8 deep 状态、`failures=[]`**。独立 explore 定点复核 **scoped GO**。`git diff --check` 通过；未跑全站回归、真实模型、WebSocket 负载或 PNG 视觉验收。
+- **查看与下一步**：`http://localhost:4361/learning-sglang/omni/ch/12-full-duplex-strategies/?step=9`。本提交完成后按主人指定做 **Omni-32（Chapter 4 Steps 2–3 buffered-stream 地图）**；Omni-31／55／51／68／77 保持 queued，不返工。4361 dev server 留到下一单元收尾关闭。
+
+---
+
 ## 2026-12-01 01:10 PST · lane k1 · Omni-28 Chapter 12 Step 9 realtime 连接生命周期
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `74d14c62`，工作树干净。direction 指定的 Omni-11 Step 6／Omni-68 与 Omni-77 已在 origin 有修复，本轮只核对，没有重写待审批次。实际新工作取同书下一未修 P1 **Omni-28**，只改 Omni 12、realtime 常量、生成 transcript、定向审计和本报告；其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
