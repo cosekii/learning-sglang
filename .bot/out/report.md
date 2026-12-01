@@ -1,11 +1,11 @@
-## 2026-12-01 10:40 PST · lane d · Voxt-23 Chapter 17 focus strokes clear every visible text
+## 2026-12-01 10:52 PST · lane d · Voxt-23 Chapter 17 focus strokes clear loop labels too
 
-- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d2452cb7`，工作树干净。按 direction 处理 **Voxt-23（P2，Ch.17 Steps 1／2／6）**，其他 Voxt finding 不返工、不自关闭。改动只落在 `src/components/voxt/RewriteTranslate.svelte` 的 `motionFrames` 焦点框和本报告；transcript 重生成后逐字不变，未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
-- **现状与修复**：`78fd8ca1` 已把描边移出文字，但实测最近余量只有 **0.63–1.39 px**，字体行框一换就会重新压字。逐相把 Steps 1／2／6 的框收紧或移开：Step 1 桌面末框 `h 48→44`、手机末框 `{y600,h60}→{y596,h40}`；Step 2 桌面四拍 `h 52→50`，末相焦点留在第 4 拍（恢复剪贴板的产出）而不压上方剪贴板行与下方两行说明；Step 6 桌面框 `h 52→51`。Steps 3／4 本轮未动。
-- **焦点矩阵**：`.bot/out/voxt23-focus/report.json` 覆盖 6 步 × 英中 × 1440／430／390／360 共 48 组合、逐相采样 **272 个相位状态**，`crossingCount=0`，最低可见字号 **10.130859375 CSS px**。Steps 1／2／6 的描边带与最近可见文字余量从 **0.63 px** 提升到 **≥3.35 px**（最小在手机 Step 2 phase 7 的剪贴板行）。
-- **主相位矩阵**：新增 `.bot/out/voxt23-main.mjs`，覆盖 6 步 × 5 视口（en/zh 1440、en/zh 390、en 360）加 zh-1440 前一步进入，逐相 **199 个相位状态**，文字重叠、SVG 出界、小于 10 CSS px 均为 **0 失败**，最低字号 **10.130859375 CSS px**。
-- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=voxt ONLY=17` transcript 重生成 **6 步**不变；`BOOK=voxt node scripts/deep-check.mjs 17` 通过；Steps 1／2／6 的 `BOOK=voxt ONLY=17 STEP=M` readability 各 **0 机械问题**；`BOOK=voxt ONLY=17` 手机 360／390／430 无布局断点，中文三步字体门通过；`BOOK=voxt ONLY=17` zh-check `all clear`；`git diff --check` 通过。
-- **证据边界与清理**：当前模型不能读取 PNG，未声称目检或视觉通过；结论来自真实 DOM 几何、逐相探针、生成 transcript 和机械门。自起 **4600** dev server 已停止；未跑真实 Voxt、GPU、CI、全站回归或主人最终视觉验收。下一候选按 direction 仍无新单元，等协调固定复审。
+- **范围与修正**：起 HEAD `d2452cb7`，上一轮 `a748b18e` 的零穿字结论漏掉了 LoopProgress 的 `loops`／`循环` 标签（旧探针主动过滤它）。本轮把这些标签纳入可见文字集，复现协调指出的两处真实相交：手机 Step 1 phase 4 的框顶边压 `loops`，手机 Step 2 phase 8 的框底边压 `loops`。改动只落在 `src/components/voxt/RewriteTranslate.svelte`（`motionFrames`、`LP_PHONE`）、两个探针脚本和本报告；transcript 重生成后逐字不变。
+- **修复**：Step 1 手机 `LP_PHONE[0]` 由 `592` 移到 `602`，phase 4 焦点框改为与 phase 3 相同的药丸框，循环标签落在框下缘之外；Step 2 手机 phase 8 焦点留在第 4 拍，不再包住底部说明，循环标签 `842` 落在拍框下方；桌面沿用上轮 `h 48→44／52→50／52→51` 与 phase 8 停在第 4 拍的修改。
+- **焦点矩阵（断言版）**：`.bot/out/voxt23-focus.mjs` 现在包含 `loops`／`循环`，逐组合断言达到该步末相，缺失或相交即 `exit 1`。`report.json` 为 **48 组合／272 相位状态、`crossingCount=0`、`incomplete=[]`**；协调点名的 en/zh 390 两处循环标签与框带最近余量为 **4.1 px**（Step 1）、远低于框（Step 2）。
+- **主相位矩阵（精确 189）**：`.bot/out/voxt23-main.mjs` 改为固定 `5be99db` 的同一矩阵：3 视口（en/zh 1440、zh 390）× 6 步 direct + Steps 2–6 前一步进入，`33 入口／189 相位`，并对入口数和相位数断言。`failures=0`、`incomplete=0`，文字重叠（含循环标签）和 SVG 出界均为 0；内容字号最低 **10.130859375 CSS px**，循环标签 `.tag` 另记 **9.6484375 CSS px**（站点既有小标，未计入内容字号门）。
+- **最终截图与硬门**：`.bot/out/voxt23-shots/{en-1440,zh-1440,zh-390}-s{1,2,6}-final.png` 共 **9 张**，采集前逐一验证 `data-animation-phase=finalPhase` 与 counter（如 `en-1440-s2-final.png` 为 step 2 phase 8/8）；`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；transcript 6 步不变；deep-check 通过；Steps 1／2／6 readability 各 **0 机械问题**；`BOOK=voxt ONLY=17` 手机 360／390／430 无断点，中文三步字体门通过；zh-check `all clear`；`git diff --check` 通过。
+- **证据边界与清理**：当前模型不能读取 PNG，截图只作协调/主人复看的最终相证据，未声称我已目检。未跑真实 Voxt、GPU、CI、全站回归或主人最终验收。自起 **4600** dev server 已停止，无残留 headless Chrome。下一候选仍等协调固定复审。
 
 ---
 

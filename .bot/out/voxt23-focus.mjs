@@ -29,7 +29,6 @@ const readState = `(() => {
   const scale = svg.getBoundingClientRect().width / vb.width;
   const texts = [...svg.querySelectorAll('text')].filter((el) => {
     if (!el.textContent.trim()) return false;
-    if (/^(loops|循环)$/.test(el.textContent.trim())) return false;
     for (let node = el; node && node !== svg; node = node.parentElement) {
       const style = getComputedStyle(node);
       if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) < 0.01) return false;
@@ -72,6 +71,7 @@ function crossings(st) {
 const browser = await launch({ width: 1440, height: 900 });
 const keepAlive = setInterval(() => {}, 1000);
 const states = [];
+const incomplete = [];
 try {
   for (const view of views) {
     for (let step = 1; step <= 6; step++) {
@@ -99,6 +99,8 @@ try {
         if (st.phase === PHASE_COUNTS[step - 1] - 1) break;
         await sleep(90);
       }
+      const want = PHASE_COUNTS[step - 1];
+      if (seen.size !== want || last !== want - 1) incomplete.push({ view: view.name, step, seen: [...seen].sort((a, b) => a - b), want, last });
       await page.close();
     }
   }
@@ -108,12 +110,16 @@ try {
 }
 
 const bad = states.filter((st) => st.hits.length);
+const expectedPhases = views.length * PHASE_COUNTS.reduce((a, b) => a + b, 0);
 const report = {
+  combos: views.length * 6,
   stateCount: states.length,
-  expected: 48,
+  expectedPhases,
   crossingCount: bad.length,
   crossingStates: bad.map((st) => ({ view: st.view, step: Number(st.step) + 1, phase: st.phase, frame: st.focusAttr, hits: st.hits })),
+  incomplete,
   minFont: Math.min(...states.map((st) => st.minFont)),
 };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...report, states }, null, 2));
 console.log(JSON.stringify(report, null, 2));
+if (bad.length || incomplete.length || states.length !== expectedPhases) process.exit(1);
