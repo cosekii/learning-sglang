@@ -28,7 +28,8 @@ async function open(page, lang, chapter, step) {
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
     expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
   }))()`);
-  assert(identity.step === step - 1 && identity.counter === `${String(step).padStart(2, '0')} / 07` && identity.expanded === 'false',
+  const total = chapter === 4 ? 7 : 10;
+  assert(identity.step === step - 1 && identity.counter === `${String(step).padStart(2, '0')} / ${String(total).padStart(2, '0')}` && identity.expanded === 'false',
     `${lang} Ch.${chapter}: bad identity ${JSON.stringify(identity)}`);
 }
 
@@ -125,7 +126,7 @@ try {
         overflow: body ? body.scrollWidth - body.clientWidth : null,
       };
     })()`);
-    const expectedDeep = lang === 'en' ? 'starts the workers' : '先启动 worker';
+    const expectedDeep = lang === 'en' ? 'Chapter 5 Step 1' : '第 5 章第 1 步';
     assert(deep.expanded === 'true' && deep.text.includes(expectedDeep) && !deep.katexErrors && !deep.rawMath && deep.overflow <= 1,
       `${lang}: deep closing seam failed`);
     const deepPng = await page.screenshot();

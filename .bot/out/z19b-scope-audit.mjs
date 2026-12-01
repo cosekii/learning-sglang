@@ -4,6 +4,14 @@ import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const chapters = {
+  '04-gpu-communication': {
+    step: 7,
+    total: 7,
+    required: {
+      en: ['Chapter 5 Step 1', 'public startup log', 'worker reports ready before HTTP starts'],
+      zh: ['第 5 章第 1 步', '公开启动日志', 'worker 先报告 ready，HTTP 随后才启动'],
+    },
+  },
   '09-fp8-rollout-training': {
     step: 3,
     total: 8,

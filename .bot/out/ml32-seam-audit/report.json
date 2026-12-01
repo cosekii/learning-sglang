@@ -1,0 +1,432 @@
+{
+  "base": "http://localhost:4363/learning-sglang",
+  "generatedAt": "2026-12-01T00:49:19.796Z",
+  "summary": {
+    "states": 8,
+    "changedTransitions": 6,
+    "mechanismSteps": 1,
+    "deepStates": 2,
+    "minFont": 10.039,
+    "overlaps": 0,
+    "overflow": 0,
+    "seams": 2
+  },
+  "states": [
+    {
+      "lang": "en",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "loops",
+        "A slower link delays later rounds",
+        "topology = GPU link map · same Ring and S",
+        "BASELINE RING",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "baseline · each dependent round takes t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "dependent chain = 6t",
+        "Next: before GPUs can serve together, how do their workers start?",
+        "Simplified dependency model, not an NCCL timing forecast."
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        }
+      ],
+      "minFont": 10.039,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "d3888f2cf1e8ae7bc6165ff17753f886"
+    },
+    {
+      "lang": "en",
+      "phase": 1,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "loops",
+        "A slower link delays later rounds",
+        "topology = GPU link map · same Ring and S",
+        "BASELINE RING",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "ROUND 2 · EDGE 1→2 +d",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "Step 6 · Reduce-Scatter round 2 · A · GPU 1 → GPU 2 · 3 + 3 = 6",
+        "baseline · each dependent round takes t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "dependent chain = 6t",
+        "change one link · round 2 takes t + d",
+        "1 · t",
+        "Next: before GPUs can serve together, how do their workers start?",
+        "Simplified dependency model, not an NCCL timing forecast."
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        },
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        }
+      ],
+      "minFont": 10.039,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "89db7b0d03a9acb407d3c9f8b6d8909c"
+    },
+    {
+      "lang": "en",
+      "phase": 2,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "loops",
+        "A slower link delays later rounds",
+        "topology = GPU link map · same Ring and S",
+        "BASELINE RING",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "ROUND 2 · EDGE 1→2 +d",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "Step 6 · Reduce-Scatter round 2 · A · GPU 1 → GPU 2 · 3 + 3 = 6",
+        "baseline · each dependent round takes t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "dependent chain = 6t",
+        "change one link · round 2 takes t + d",
+        "1 · t",
+        "2 · t+d",
+        "Next: before GPUs can serve together, how do their workers start?",
+        "Simplified dependency model, not an NCCL timing forecast."
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        },
+        {
+          "stroke": "var(--gen)",
+          "width": "5"
+        }
+      ],
+      "minFont": 10.039,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "0db4358ecd253b68ebd94e725f546c63"
+    },
+    {
+      "lang": "en",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "loops",
+        "A slower link delays later rounds",
+        "topology = GPU link map · same Ring and S",
+        "BASELINE RING",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "ROUND 2 · EDGE 1→2 +d",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "Step 6 · Reduce-Scatter round 2 · A · GPU 1 → GPU 2 · 3 + 3 = 6",
+        "baseline · each dependent round takes t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "dependent chain = 6t",
+        "change one link · round 2 takes t + d",
+        "1 · t",
+        "2 · t+d",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "5t + (t+d) = 6t+d · extra wait = d",
+        "■ unchanged rounds ■ slower transfer; later rounds shift right",
+        "Next: before GPUs can serve together, how do their workers start?",
+        "Simplified dependency model, not an NCCL timing forecast."
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        },
+        {
+          "stroke": "var(--gen)",
+          "width": "5"
+        }
+      ],
+      "minFont": 10.039,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "afd9ee7152aaec54d148cd13e5346ba5"
+    },
+    {
+      "lang": "zh",
+      "phase": 0,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "循环",
+        "一条链路变慢，后面的轮次就要等",
+        "拓扑 = GPU 链路图 · 两边的 Ring、S 和 6 轮相同",
+        "对照 Ring",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "对照路径 · 每段相关轮次都花 t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "这条相关链 = 6t",
+        "下一章：GPU 怎样启动 worker，组成一个服务？",
+        "简化的相关链模型，不是 NCCL 耗时预测。"
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        }
+      ],
+      "minFont": 11.253,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "1375f3ccda6d929f776527aceb0ba685"
+    },
+    {
+      "lang": "zh",
+      "phase": 1,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "循环",
+        "一条链路变慢，后面的轮次就要等",
+        "拓扑 = GPU 链路图 · 两边的 Ring、S 和 6 轮相同",
+        "对照 Ring",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "第 2 轮 · 边 1→2 +d",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "Step 6 · Reduce-Scatter round 2 · A · GPU 1 → GPU 2 · 3 + 3 = 6",
+        "对照路径 · 每段相关轮次都花 t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "这条相关链 = 6t",
+        "只改变一条链路 · 第 2 轮花 t + d",
+        "1 · t",
+        "下一章：GPU 怎样启动 worker，组成一个服务？",
+        "简化的相关链模型，不是 NCCL 耗时预测。"
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        },
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        }
+      ],
+      "minFont": 11.253,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "a6268329250077e7049a3d6cf7051e98"
+    },
+    {
+      "lang": "zh",
+      "phase": 2,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "循环",
+        "一条链路变慢，后面的轮次就要等",
+        "拓扑 = GPU 链路图 · 两边的 Ring、S 和 6 轮相同",
+        "对照 Ring",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "第 2 轮 · 边 1→2 +d",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "Step 6 · Reduce-Scatter round 2 · A · GPU 1 → GPU 2 · 3 + 3 = 6",
+        "对照路径 · 每段相关轮次都花 t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "这条相关链 = 6t",
+        "只改变一条链路 · 第 2 轮花 t + d",
+        "1 · t",
+        "2 · t+d",
+        "下一章：GPU 怎样启动 worker，组成一个服务？",
+        "简化的相关链模型，不是 NCCL 耗时预测。"
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        },
+        {
+          "stroke": "var(--gen)",
+          "width": "5"
+        }
+      ],
+      "minFont": 11.253,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "2fb0b16efbea626b0168c494ae37b3e0"
+    },
+    {
+      "lang": "zh",
+      "phase": 3,
+      "finalPhase": 3,
+      "counter": "07 / 07",
+      "texts": [
+        "循环",
+        "一条链路变慢，后面的轮次就要等",
+        "拓扑 = GPU 链路图 · 两边的 Ring、S 和 6 轮相同",
+        "对照 Ring",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "第 2 轮 · 边 1→2 +d",
+        "0",
+        "1",
+        "2",
+        "3",
+        "0→1→2→3→0",
+        "Step 6 · Reduce-Scatter round 2 · A · GPU 1 → GPU 2 · 3 + 3 = 6",
+        "对照路径 · 每段相关轮次都花 t",
+        "1 · t",
+        "2 · t",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "这条相关链 = 6t",
+        "只改变一条链路 · 第 2 轮花 t + d",
+        "1 · t",
+        "2 · t+d",
+        "3 · t",
+        "4 · t",
+        "5 · t",
+        "6 · t",
+        "5t + (t+d) = 6t+d · 多等 = d",
+        "■ 未改变的轮次 ■ 变慢的传送；后续轮次向右推迟",
+        "下一章：GPU 怎样启动 worker，组成一个服务？",
+        "简化的相关链模型，不是 NCCL 耗时预测。"
+      ],
+      "ringEdges": [
+        {
+          "stroke": "var(--accent)",
+          "width": "3"
+        },
+        {
+          "stroke": "var(--gen)",
+          "width": "5"
+        }
+      ],
+      "minFont": 11.253,
+      "overlaps": 0,
+      "overflow": 0,
+      "pngMd5": "c41397fb9ba6e1ece926bb190305eacf"
+    }
+  ],
+  "deepStates": [
+    {
+      "lang": "en",
+      "expanded": "true",
+      "overflow": 0,
+      "pngMd5": "f390f217841a5001a3e076c5ad762e8a"
+    },
+    {
+      "lang": "zh",
+      "expanded": "true",
+      "overflow": 0,
+      "pngMd5": "c1706084b897a6dcd878f98d1ee61567"
+    }
+  ],
+  "seams": [
+    {
+      "lang": "en",
+      "question": "Next: before GPUs can serve together, how do their workers start?",
+      "answer": "The public log waits 21.60 s for SGLang readiness. HTTP starts 0.85 s later, after the worker is ready."
+    },
+    {
+      "lang": "zh",
+      "question": "下一章：GPU 怎样启动 worker，组成一个服务？",
+      "answer": "公开日志里，SGLang 就绪等了 21.60 秒。HTTP 又过 0.85 秒才启动。"
+    }
+  ]
+}
