@@ -1,9 +1,20 @@
+## 2026-12-01 06:22 PST · lane k2 · ML-69 Chapter 6 Step 1 末相四卡复核与 ML-68 证据修正
+
+- **同批 ML-68 修正**：`79cab446` 的收尾正文曾使 `.bot/out/ml18-audit.mjs` 的旧断言失效。现按选项 (a) 恢复 `1f709401` 的正文，保留 `End`／「收尾」标题，再在该源码树上运行报告原命令。`.bot/out/ml68-current/report.json` 已重新生成，结果为 **30 舞台状态＋8 deep 状态、`failures=[]`**，不是沿用旧文件。ML-68 的作者分更正为 **23/24**，因为原 #7 保持 **1/2**，没有新增收尾问题。这个教程正文修正与 ML-69 验证、本报告放在同一提交，不做 audit-only 或 report-only 提交。
+- **ML-69 范围**：当前 `src/components/ml-sys/SlimeRolloutLoop.svelte` 已用 `phase >= i` 展示第 `i` 张卡，末相 `phase=3` 能到达第四张 `TRAIN → v1`。该既有修复不返工，本单元只复核，没有为制造提交而改组件。
+- **定点矩阵**：`.bot/out/ml69-current/report.json` 为 **12 舞台状态、3 张末相截图、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px 的全部四相。每相只增加一张卡，三个末相的 `finalCardCounts` 均为 **4**，包含 `TRAIN → v1`／「训练 → v1」；最低 **11.760336538461537 CSS px**，重叠、SVG 出界和页面横溢均为 0。可复跑 `BASE=http://localhost:4532/learning-sglang OUT=.bot/out/ml69-current node .bot/out/ml69-step1-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；Chapter 6 transcript 重生成 **8 步、0 flags、1,730 词**，SHA-256 `c1b6a8806754da3c8a8f49d10b9c3d15e8c8031a5574ae2ec289acd8864af040`；Step 1 readability **0 机械问题**；`deep-check 06`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 1 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「32 道题各写 8 个回答，收齐 256 个并打完分，才训练出 v1。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。这里恢复的是既有末相可见性，不推翻 ML-07 的其他闭环记录；ML-69 是否关闭由协调固定复审决定。
+- **证据边界**：代表图 `.bot/out/ml69-current/s1-en-1440-p3.png` 与 `s1-zh-390-p3.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自当前组件、真实 DOM、逐相卡数、几何和机械门。未运行真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。本地复看地址为 `http://localhost:4532/learning-sglang/ml-sys/ch/06-slime-rollout-loop/?step=1`。下一单元按 owner order 核对 **ML-70**。
+
+---
+
 ## 2026-12-01 06:14 PST · lane k2 · ML-68 Chapter 18 Step 5 在末步闭环
 
-- **范围与提交纪律**：开始 HEAD 与 `origin/tutorials` 均为 `a0a59781`，工作树干净。按 owner order 取最老开放 P1 **ML-68**。`1f709401` 已删除 phantom `The final step puts the three tools…`，本单元不重做该修复，只把 Step 5 末段标题从 `Next`／「接下来」改成 `End`／「收尾」，并把收尾句直接写在本步：更大的图能重新接收请求输入，但不会恢复生成状态，三种工具没有通用性能排名。双语 deep 与本报告放在同一个教程提交，不再另做无教程改动的记录提交。
+- **范围与提交纪律**：开始 HEAD 与 `origin/tutorials` 均为 `a0a59781`，工作树干净。按 owner order 取最老开放 P1 **ML-68**。`1f709401` 已删除 phantom `The final step puts the three tools…`，本单元不重做该修复，只把 Step 5 末段标题从 `Next`／「接下来」改成 `End`／「收尾」。末段正文使用 `1f709401` 的原文，在收尾处分开计算图容量和生成状态恢复，三种工具没有通用性能排名。双语 deep 与本报告放在同一个教程提交，不再另做无教程改动的记录提交。
 - **定点机制与呈现矩阵**：`.bot/out/ml68-current/report.json` 为 **6 入口、30 舞台状态＋8 deep 状态、20 张截图、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和 Step 5 全部五相；deep 覆盖双语 1440／360／390／430 px。最低 **10.039409722222222 CSS px**，重叠、SVG 出界和页面／deep 横溢均为 0，drawer 焦点进入、圈定、Escape 关闭和焦点返回全过。八个 deep 状态都断言旧 phantom 句缺席、新收尾句在场以及生成状态边界保留。可复跑 `BASE=http://localhost:4532/learning-sglang STEPS=5 OUT=.bot/out/ml68-current node .bot/out/ml18-audit.mjs`。
 - **硬门**：最终 `npm run build` **77 页**通过；Chapter 18 transcript 重生成 **5 步、0 flags、1,275 词**，SHA-256 `c47faa568f51f660b8130e1f78f27b4e1bc5b19b585e7e8775844e2e3ad84de0`；Step 5 readability **0 机械问题**；`deep-check 18`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 5 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
-- **作者定点复评，非协调 verdict**：R1 为「旧图装不下请求，就换一张更大的图；新图能收输入，但旧生成状态不会自己回来。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。ML-68 是否关闭由协调固定复审决定，不自行核销，也不倒改固定 `291a5f51` 的 **115/120**。
+- **作者定点复评，非协调 verdict**：R1 为「旧图装不下请求，就换一张更大的图；新图能收输入，但旧生成状态不会自己回来。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **23/24**（原 #7 保持 **1/2**）、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。标题改名没有新增收尾问题，不能据此把 #7 提到满分。ML-68 是否关闭由协调固定复审决定，不自行核销，也不倒改固定 `291a5f51` 的 **115/120**。
 - **证据边界**：代表图 `.bot/out/ml68-current/s5-en-1440-deep.png` 和 `s5-zh-390-direct-p4.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自最终双语 deep、transcript、真实 DOM、逐相身份、几何和机械门。未运行真实引擎重启、训练、模型、GPU、CI、全站回归或主人最终视觉验收。本地复看地址为 `http://localhost:4532/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=5`。
 - **清理与下一步**：开始前已终止上一轮遗留的 Chrome `35095` 及 helpers，并删除本线 `cdp-WVkSaF`、`cdp-tKKUro`、`cdp-0dnxfR`、`cdp-TosjTS` 四个旧 profile；lane d 的 `hmz-fence-v0zj2dhv` 进程未动。下一单元按 owner order 核对 **ML-69**，不取 P2。
 

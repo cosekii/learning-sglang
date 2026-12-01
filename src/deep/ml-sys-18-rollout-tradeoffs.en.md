@@ -184,6 +184,6 @@ The source supplies the startup constraint and restart mechanism, not these caps
 
 ### End
 
-The chapter ends here. A larger graph can accept request input, but it does not restore generation state. The three tools address different costs, without a universal performance ranking.
+This chapter's closing step ends by separating graph capacity from generation-state restoration. The three tools address different costs, without a universal performance ranking.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
