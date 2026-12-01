@@ -1,0 +1,176 @@
+{
+  "slug": "05-distributed-serving",
+  "step": 9,
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "en-1440-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 9 · Measure the same stream at the client\n\nOne sentence. The client measures TTFT from request submission to delta 1, then adds three later delta gaps to get E2E.\n\nOn the stage\nThe client sends Step 7’s stream:true request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.\nThe first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.\nThe blue arrows are not to scale. Read the printed milliseconds rather than comparing their lengths.\nThis constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.\nBoth timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.\nFormula and symbols\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑡\n0\nt\n0\n\t​\n\n\tTime when the client sends the request\tChapter 1 constructed example: 0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\tTime when the client receives content delta 4\tChapter 1 constructed example: 325 ms\n\nT\nT\nF\nT\nTTFT\tWait from request submission to content delta 1\tChapter 1 Step 1: 250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\tGap between adjacent content delta arrivals\tChapter 1 Step 2: 25, 20 and 30 ms\n\nE\n2\nE\nE2E\tWhole wait from request submission to the last content delta\tChapter 1 Step 4\nThe numbers on the stage\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\nThe one-token-per-delta assumption applies only to this constructed example. The final [DONE] marker ends the SSE stream after the last content delta; this E2E boundary excludes later cleanup, as in Chapter 1. Locating a wait inside the service requires timestamps or tracing at the relevant boundaries.\n\nNext\n\nThe service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 10 separates the recorded evidence from the unchecked claims.\n\nSources: Chapter 1 Steps 1, 2 and 4 in this book; DEMO_* and DYNAMO_SMOKE_MAX_TOKENS in src/ml-sys/numbers.ts; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299; the generation, training and weight-update sequence in Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-1440-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 9 步 · 在客户端测量同一条流\n\n一句话。 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。\n\n图上是什么\n客户端在 0 ms 发出第 7 步的 stream:true 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。\n第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。\n蓝色箭头不按比例画，时间段以标出的毫秒数为准，不能比较箭头长度。\n这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。\n计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。\n公式与符号\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑡\n0\nt\n0\n\t​\n\n\t客户端发出请求的时刻\t第 1 章构造例，0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\t客户端收到第 4 个内容 delta 的时刻\t第 1 章构造例，325 ms\n\nT\nT\nF\nT\nTTFT\t请求发出到收到第 1 个内容 delta 的等待\t第 1 章第 1 步，250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\t相邻两个内容 delta 到达客户端的间隔\t第 1 章第 2 步，25、20、30 ms\n\nE\n2\nE\nE2E\t请求发出到收到末个内容 delta 的全程耗时\t第 1 章第 4 步\n代入图上的数\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\n每个 delta 携带一个 token 只适用于这条构造流。最后的 [DONE] 在末个内容 delta 之后结束 SSE 流；E2E 不计入后续清理，边界与第 1 章相同。若要定位等待落在服务内部的哪一段，需要在相应边界另加时间戳或 tracing。\n\n接下来\n\n这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 10 步把已经记录的证据和没查的说法分开。\n\n来源：本书第 1 章第 1、2、4 步；src/ml-sys/numbers.ts 的 DEMO_* 与 DYNAMO_SMOKE_MAX_TOKENS；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299；Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81 的生成、训练和权重更新顺序。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-360-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 9 · Measure the same stream at the client\n\nOne sentence. The client measures TTFT from request submission to delta 1, then adds three later delta gaps to get E2E.\n\nOn the stage\nThe client sends Step 7’s stream:true request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.\nThe first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.\nThe blue arrows are not to scale. Read the printed milliseconds rather than comparing their lengths.\nThis constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.\nBoth timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.\nFormula and symbols\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑡\n0\nt\n0\n\t​\n\n\tTime when the client sends the request\tChapter 1 constructed example: 0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\tTime when the client receives content delta 4\tChapter 1 constructed example: 325 ms\n\nT\nT\nF\nT\nTTFT\tWait from request submission to content delta 1\tChapter 1 Step 1: 250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\tGap between adjacent content delta arrivals\tChapter 1 Step 2: 25, 20 and 30 ms\n\nE\n2\nE\nE2E\tWhole wait from request submission to the last content delta\tChapter 1 Step 4\nThe numbers on the stage\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\nThe one-token-per-delta assumption applies only to this constructed example. The final [DONE] marker ends the SSE stream after the last content delta; this E2E boundary excludes later cleanup, as in Chapter 1. Locating a wait inside the service requires timestamps or tracing at the relevant boundaries.\n\nNext\n\nThe service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 10 separates the recorded evidence from the unchecked claims.\n\nSources: Chapter 1 Steps 1, 2 and 4 in this book; DEMO_* and DYNAMO_SMOKE_MAX_TOKENS in src/ml-sys/numbers.ts; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299; the generation, training and weight-update sequence in Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-360-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 9 步 · 在客户端测量同一条流\n\n一句话。 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。\n\n图上是什么\n客户端在 0 ms 发出第 7 步的 stream:true 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。\n第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。\n蓝色箭头不按比例画，时间段以标出的毫秒数为准，不能比较箭头长度。\n这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。\n计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。\n公式与符号\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑡\n0\nt\n0\n\t​\n\n\t客户端发出请求的时刻\t第 1 章构造例，0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\t客户端收到第 4 个内容 delta 的时刻\t第 1 章构造例，325 ms\n\nT\nT\nF\nT\nTTFT\t请求发出到收到第 1 个内容 delta 的等待\t第 1 章第 1 步，250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\t相邻两个内容 delta 到达客户端的间隔\t第 1 章第 2 步，25、20、30 ms\n\nE\n2\nE\nE2E\t请求发出到收到末个内容 delta 的全程耗时\t第 1 章第 4 步\n代入图上的数\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\n每个 delta 携带一个 token 只适用于这条构造流。最后的 [DONE] 在末个内容 delta 之后结束 SSE 流；E2E 不计入后续清理，边界与第 1 章相同。若要定位等待落在服务内部的哪一段，需要在相应边界另加时间戳或 tracing。\n\n接下来\n\n这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 10 步把已经记录的证据和没查的说法分开。\n\n来源：本书第 1 章第 1、2、4 步；src/ml-sys/numbers.ts 的 DEMO_* 与 DYNAMO_SMOKE_MAX_TOKENS；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299；Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81 的生成、训练和权重更新顺序。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-390-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 9 · Measure the same stream at the client\n\nOne sentence. The client measures TTFT from request submission to delta 1, then adds three later delta gaps to get E2E.\n\nOn the stage\nThe client sends Step 7’s stream:true request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.\nThe first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.\nThe blue arrows are not to scale. Read the printed milliseconds rather than comparing their lengths.\nThis constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.\nBoth timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.\nFormula and symbols\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑡\n0\nt\n0\n\t​\n\n\tTime when the client sends the request\tChapter 1 constructed example: 0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\tTime when the client receives content delta 4\tChapter 1 constructed example: 325 ms\n\nT\nT\nF\nT\nTTFT\tWait from request submission to content delta 1\tChapter 1 Step 1: 250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\tGap between adjacent content delta arrivals\tChapter 1 Step 2: 25, 20 and 30 ms\n\nE\n2\nE\nE2E\tWhole wait from request submission to the last content delta\tChapter 1 Step 4\nThe numbers on the stage\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\nThe one-token-per-delta assumption applies only to this constructed example. The final [DONE] marker ends the SSE stream after the last content delta; this E2E boundary excludes later cleanup, as in Chapter 1. Locating a wait inside the service requires timestamps or tracing at the relevant boundaries.\n\nNext\n\nThe service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 10 separates the recorded evidence from the unchecked claims.\n\nSources: Chapter 1 Steps 1, 2 and 4 in this book; DEMO_* and DYNAMO_SMOKE_MAX_TOKENS in src/ml-sys/numbers.ts; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299; the generation, training and weight-update sequence in Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-390-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 9 步 · 在客户端测量同一条流\n\n一句话。 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。\n\n图上是什么\n客户端在 0 ms 发出第 7 步的 stream:true 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。\n第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。\n蓝色箭头不按比例画，时间段以标出的毫秒数为准，不能比较箭头长度。\n这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。\n计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。\n公式与符号\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑡\n0\nt\n0\n\t​\n\n\t客户端发出请求的时刻\t第 1 章构造例，0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\t客户端收到第 4 个内容 delta 的时刻\t第 1 章构造例，325 ms\n\nT\nT\nF\nT\nTTFT\t请求发出到收到第 1 个内容 delta 的等待\t第 1 章第 1 步，250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\t相邻两个内容 delta 到达客户端的间隔\t第 1 章第 2 步，25、20、30 ms\n\nE\n2\nE\nE2E\t请求发出到收到末个内容 delta 的全程耗时\t第 1 章第 4 步\n代入图上的数\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\n每个 delta 携带一个 token 只适用于这条构造流。最后的 [DONE] 在末个内容 delta 之后结束 SSE 流；E2E 不计入后续清理，边界与第 1 章相同。若要定位等待落在服务内部的哪一段，需要在相应边界另加时间戳或 tracing。\n\n接下来\n\n这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 10 步把已经记录的证据和没查的说法分开。\n\n来源：本书第 1 章第 1、2、4 步；src/ml-sys/numbers.ts 的 DEMO_* 与 DYNAMO_SMOKE_MAX_TOKENS；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299；Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81 的生成、训练和权重更新顺序。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-430-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 9 · Measure the same stream at the client\n\nOne sentence. The client measures TTFT from request submission to delta 1, then adds three later delta gaps to get E2E.\n\nOn the stage\nThe client sends Step 7’s stream:true request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.\nThe first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.\nThe blue arrows are not to scale. Read the printed milliseconds rather than comparing their lengths.\nThis constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.\nBoth timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.\nFormula and symbols\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\nSymbol\tMeaning\tSource\n\n𝑡\n0\nt\n0\n\t​\n\n\tTime when the client sends the request\tChapter 1 constructed example: 0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\tTime when the client receives content delta 4\tChapter 1 constructed example: 325 ms\n\nT\nT\nF\nT\nTTFT\tWait from request submission to content delta 1\tChapter 1 Step 1: 250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\tGap between adjacent content delta arrivals\tChapter 1 Step 2: 25, 20 and 30 ms\n\nE\n2\nE\nE2E\tWhole wait from request submission to the last content delta\tChapter 1 Step 4\nThe numbers on the stage\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\nThe one-token-per-delta assumption applies only to this constructed example. The final [DONE] marker ends the SSE stream after the last content delta; this E2E boundary excludes later cleanup, as in Chapter 1. Locating a wait inside the service requires timestamps or tracing at the relevant boundaries.\n\nNext\n\nThe service can now start, stream an answer and report client-side waits. What did this one stream actually prove? Step 10 separates the recorded evidence from the unchecked claims.\n\nSources: Chapter 1 Steps 1, 2 and 4 in this book; DEMO_* and DYNAMO_SMOKE_MAX_TOKENS in src/ml-sys/numbers.ts; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174; zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299; the generation, training and weight-update sequence in Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-430-s9",
+      "counter": "09 / 10",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 9 步 · 在客户端测量同一条流\n\n一句话。 客户端从请求发出计时，到第 1 个 delta 得到 TTFT，再加后续 3 段 delta 间隔得到 E2E。\n\n图上是什么\n客户端在 0 ms 发出第 7 步的 stream:true 请求，在 250 ms 收到第 1 个 delta，在 325 ms 收到末个内容 delta。橙色标 SSE delta 到达，蓝色标测到的时间段。\n第一段是 TTFT，为 250 ms。第 1 个 delta 后还有 3 段 ITL，分别是 25、20、30 ms，合计 75 ms。\n蓝色箭头不按比例画，时间段以标出的毫秒数为准，不能比较箭头长度。\n这条构造流让每个内容 delta 携带一个 token，所以 4 个 delta 携带 4 个 token，没超过上限 8。真实 SSE 事件携带的文本量会受解码和网络缓冲影响，不一定是一个 token。\n计时点都在客户端，不能把 250 ms 再拆成网络、排队、prefill 和 TP 通信的各自耗时。\n公式与符号\n\nE\n2\nE\n=\n𝑡\n4\n−\n𝑡\n0\n=\nT\nT\nF\nT\n+\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\nE2E=t\n4\n\t​\n\n−t\n0\n\t​\n\n=TTFT+∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n\n符号\t是什么\t从哪来\n\n𝑡\n0\nt\n0\n\t​\n\n\t客户端发出请求的时刻\t第 1 章构造例，0 ms\n\n𝑡\n4\nt\n4\n\t​\n\n\t客户端收到第 4 个内容 delta 的时刻\t第 1 章构造例，325 ms\n\nT\nT\nF\nT\nTTFT\t请求发出到收到第 1 个内容 delta 的等待\t第 1 章第 1 步，250 ms\n\nI\nT\nL\n𝑖\nITL\ni\n\t​\n\n\t相邻两个内容 delta 到达客户端的间隔\t第 1 章第 2 步，25、20、30 ms\n\nE\n2\nE\nE2E\t请求发出到收到末个内容 delta 的全程耗时\t第 1 章第 4 步\n代入图上的数\n\nT\nT\nF\nT\n=\n250\n−\n0\n=\n250\n \nm\ns\nTTFT=250−0=250 ms\n\n∑\n𝑖\n=\n2\n4\nI\nT\nL\n𝑖\n=\n25\n+\n20\n+\n30\n=\n75\n \nm\ns\n∑\ni=2\n4\n\t​\n\nITL\ni\n\t​\n\n=25+20+30=75 ms\n\nE\n2\nE\n=\n325\n−\n0\n=\n250\n+\n75\n=\n325\n \nm\ns\nE2E=325−0=250+75=325 ms\n\n每个 delta 携带一个 token 只适用于这条构造流。最后的 [DONE] 在末个内容 delta 之后结束 SSE 流；E2E 不计入后续清理，边界与第 1 章相同。若要定位等待落在服务内部的哪一段，需要在相应边界另加时间戳或 tracing。\n\n接下来\n\n这条服务路径已经能启动、流式回答并计时。这一条流到底证明了什么？第 10 步把已经记录的证据和没查的说法分开。\n\n来源：本书第 1 章第 1、2、4 步；src/ml-sys/numbers.ts 的 DEMO_* 与 DYNAMO_SMOKE_MAX_TOKENS；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发.md:144-174；zero-to-sglang/course-material/ch/part2/第5章_HTTP服务与并发_代码.md:235-299；Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81 的生成、训练和权重更新顺序。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    }
+  ],
+  "failures": []
+}

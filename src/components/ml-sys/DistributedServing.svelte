@@ -539,7 +539,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Fixed path; buffering is omitted.' : 'Fixed Dynamo path; serialization and socket buffering are omitted.', phone ? '固定路径；不展开缓冲。' : '固定 Dynamo 路径；不展开序列化和 socket 缓冲。')}</text>
       {:else if step === 8}
         <text x={phone ? 18 : 36} y="30" class="title">{t('Put the timers at the client', '在客户端放计时点')}</text>
-        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'orange = SSE deltas · blue = time spans' : 'same stream:true request · orange = SSE delta arrivals · blue = time spans', phone ? '橙 = delta 到达 · 蓝 = 时间段' : '同一条 stream:true 请求 · 橙 = SSE delta 到达 · 蓝 = 时间段')}</text>
+        <text x={phone ? 18 : 36} y="55" class="label">{t(phone ? 'orange = deltas · blue = times · not to scale' : 'same stream:true request · orange = deltas · blue = times · arrows not to scale', phone ? '橙 = delta · 蓝 = 时间 · 箭头不按比例' : '同一条 stream:true 请求 · 橙 = delta · 蓝 = 时间 · 箭头不按比例')}</text>
         {#if !phone}
           {#each [
             { x: 40, top: 'REQUEST SENT', topZh: '请求发出', time: DEMO_REQUEST_SENT_MS, orange: false },

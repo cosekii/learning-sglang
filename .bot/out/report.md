@@ -1,3 +1,14 @@
+## 2026-12-01 07:52 PST · lane k2 · ML-85 Chapter 5 Step 9 累计 ITL 箭头边界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `17d1c416`，工作树干净。direction 指定的 ML-71／72 已有 `1f709401／d73cda97`；ML-32／36／54／56／57／58／64 也已有修复，均不返工。按 owner order 取尚无未审修复的最老开放项 **ML-85**，只改 ML 5 Step 9 的组件、双语 deep、生成 transcript、定向审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：采用 finding 允许的「标明长度不成比例」方案。桌面写 `arrows not to scale`，中文桌面和手机都写「箭头不按比例」，双语 deep 同步要求读取标出的毫秒数，不能比较箭头长度。累计值仍由 `tokenTimes[arrivalIndex]` 和 `gapsSoFar` 形成，固定连接线在桌面为 40、手机为 44 个 SVG 单位；没有把构造的 25／45／75 ms 写成实测量。
+- **负控与定点矩阵**：基线探针在 **36／36 舞台状态**都检出缺少比例说明，并记录累计值 25／45／75 ms 对应固定连接线。修复后 `.bot/out/ml85-after/report.json` 为 **6 入口、36 舞台状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和全部 6 相；逐相核对 counter、ARIA、累计 ITL、连接线长度、机制变化、重叠、出界和页面横溢，最低 **11.760416666666666 CSS px**。`.bot/out/ml85-deep/report.json` 为 **8 drawer 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px，焦点进入、Escape 返回、正文／页面／KaTeX／表格横溢均通过。可复跑 `BASE=http://localhost:4532/learning-sglang OUT=.bot/out/ml85-after node .bot/out/ml85-timing-scale-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.5 transcript 连续生成均为 **10 步、0 flags、2,315 词**，SHA-256 `bbcdd30da59881f447caf3ed7831c8bf8be30d107e17ffa19d4649af8e8e1f4b`；Step 9 readability **0 机械问题**；`deep-check 05`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 9 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO**，确认两种视口都披露箭头不按比例，剩余 must-fix 为 **0**。R1 为「第一段回答等 250 ms，后三段共等 75 ms，所以整段回答用 325 ms；箭头长度不代表等待长短。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。ML-85 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml85-after/s9-en-1440-direct-p5.png` 与 `s9-zh-390-direct-p5.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过，结论来自源码、最终 transcript、真实 DOM、逐相几何和机械门。未运行真实 Dynamo、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4532** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4532 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4532/learning-sglang/ml-sys/ch/05-distributed-serving/?step=9`。下一候选按 owner order 为 **ML-86**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 07:33 PST · lane k2 · ML-36 Chapter 12 Step 7 long-tail 指标边界
 
 - **范围**：ML-32 已推送为 `d86db7de`，本单元按 owner order 只处理 **ML-36**。当前树的双语 deep 已删除 47／57／65 token/s 与 `65/57−1=14.0%`，本步不再混入第二组对照。此次只在 Ch.12 双语 MDX 出处补充边界：`Long-tail Efficiency`／「长尾效率」是另一项指标，本步不画、不换算成百分比；原文没有共同 token 数和完整时间线，不能与 `rollout 吞吐` 合成一个对照。未恢复旧数字，ML-36 保持开放，等协调固定复审。

@@ -345,6 +345,7 @@ Sources: `launch/dynamo-run/src/input/http.rs:15-22,85-108`, `launch/dynamo-run/
 
 - The client sends Step 7's `stream:true` request at 0 ms, receives delta 1 at 250 ms and receives the last content delta at 325 ms. Orange marks SSE delta arrivals; blue marks measured time spans.
 - The first span is TTFT: 250 ms. Three ITL gaps follow delta 1: 25, 20 and 30 ms, totaling 75 ms.
+- The blue arrows are not to scale. Read the printed milliseconds rather than comparing their lengths.
 - This constructed stream carries one token in each content delta, so four deltas carry four tokens and fit the cap of eight. Real SSE events can carry different amounts of text because decoding and network buffering also affect event boundaries.
 - Both timers sit at the client. They cannot split 250 ms into network, queue, prefill and TP communication time.
 
