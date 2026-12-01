@@ -10,15 +10,15 @@ mkdirSync(outDir, { recursive: true });
 const EXPECTED = {
   en: [
     ['0 / 2 ARRIVED', '1 / 2 ARRIVED', 'thinker → scheduler'],
-    ['1 chunk stored', '2 chunks stored', 'whole result · arrived'],
-    ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · SEPARATE'],
-    ['NEXT STEP · WAIT', '2 / 2 inputs · ready', 'feedback + text → next input'],
+    ['1 chunk stored', '2 chunks stored', 'prefetched_chunks = [0,1,2]'],
+    ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · 3 stored · 2 / 5 usable'],
+    ['excluded this decode', '2 / 2 inputs · ready', 'feedback + text → next input'],
   ],
   zh: [
     ['0 / 2 份已到', '1 / 2 份已到', 'thinker → scheduler'],
-    ['1 段已存', '2 段已存', '整份结果 · 已到'],
-    ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 另一例'],
-    ['下一步 · 等待', '2 / 2 份输入 · 就绪', 'feedback + 文字 → 下一步输入'],
+    ['1 段已存', '2 段已存', 'prefetched_chunks = [0,1,2]'],
+    ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 3 段已存 · 2 / 5 段可用'],
+    ['本轮 decode 排除', '2 / 2 份输入 · 就绪', 'feedback + 文字 → 下一步输入'],
   ],
 };
 
@@ -51,11 +51,29 @@ const STATE = `(() => {
     const cs = getComputedStyle(el);
     return [el.getAttribute('x'), el.getAttribute('y'), el.getAttribute('width'), cs.fill, cs.stroke, cs.strokeDasharray].join(':');
   });
+  const box = (el) => ({ x: Number(el.getAttribute('x')), y: Number(el.getAttribute('y')), width: Number(el.getAttribute('width')), height: Number(el.getAttribute('height')) });
+  const streamChunks = [...svg.querySelectorAll('[data-stream="chunk"]')].filter(visible).map((el) => ({
+    id: el.getAttribute('data-chunk'), fill: el.getAttribute('fill'), stroke: el.getAttribute('stroke'), ...box(el),
+  }));
+  const payload = svg.querySelector('[data-stream="payload"]');
+  const payloadBox = payload ? box(payload) : null;
+  const payloadChunkOverlaps = payloadBox ? streamChunks.map((chunk) => Math.max(0, Math.min(chunk.x + chunk.width, payloadBox.x + payloadBox.width) - Math.max(chunk.x, payloadBox.x)) * Math.max(0, Math.min(chunk.y + chunk.height, payloadBox.y + payloadBox.height) - Math.max(chunk.y, payloadBox.y))) : [];
+  const attached = svg.querySelector('[data-stream="attached"]');
+  const doneChunks = [...svg.querySelectorAll('[data-build="done-chunk"]')].filter(visible).map((el) => ({
+    end: el.getAttribute('data-end') === 'true', fill: el.getAttribute('fill'),
+    stroke: el.getAttribute('stroke'), dash: el.getAttribute('stroke-dasharray'),
+  }));
+  const peer = svg.querySelector('[data-feedback="peer"]');
   return {
     step: root.getAttribute('data-animation-step'), phase: root.getAttribute('data-animation-phase'),
     final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
     text: texts.map((el) => el.textContent.trim()).join('|'), signature: texts.map((el) => el.textContent.trim()).concat(rects).join('|'),
     minFont: Math.min(...boxes.map((b) => b.font)),
+    streamChunks,
+    payloadChunkOverlaps,
+    attached: attached && visible(attached) ? attached.textContent : '',
+    doneChunks,
+    peerVisible: peer ? visible(peer) : false,
     outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
     overlaps, pageOverflow: document.documentElement.scrollWidth - innerWidth,
   };
@@ -98,10 +116,26 @@ async function openEntry(page, step, entry, lang) {
 function checkState(result, state, phase, lang) {
   let expected = EXPECTED[lang][result.step - 1][phase];
   if (result.combo === 'zh-390' && result.step === 1 && phase === 2) expected = '→ scheduler';
-  if (result.combo === 'zh-390' && result.step === 2 && phase === 2) expected = '整份 · 已到';
+  if (result.combo === 'zh-390' && result.step === 2 && phase === 2) expected = 'prefetched = [0,1,2]';
   const failures = [];
   if (!result.entered || state.counter !== `0${result.step} / 04` || state.step !== String(result.step - 1) || state.final !== '2' || state.phase !== String(phase)) failures.push('identity');
   if (!state.text.includes(expected)) failures.push(`missing: ${expected}`);
+  if (result.step === 2) {
+    if (state.streamChunks.length !== phase + 1) failures.push(`stream chunk count: ${state.streamChunks.length}`);
+    if (state.streamChunks.some((chunk) => chunk.fill !== 'var(--accent-soft)')) failures.push('received chunk lost its blue fill');
+    if (state.streamChunks.at(-1)?.stroke !== 'var(--gen)') failures.push('newest chunk lost its orange border');
+    if (state.payloadChunkOverlaps.some((area) => area > 0)) failures.push(`payload covers a chunk: ${JSON.stringify(state.payloadChunkOverlaps)}`);
+    if (phase < 2 && state.attached) failures.push('payload attached before arrival');
+    if (phase === 2 && !state.attached.includes('prefetched')) failures.push('buffered chunks were not attached to the payload');
+  }
+  if (result.step === 3 && phase === 2) {
+    if (state.doneChunks.length !== 3 || state.doneChunks.filter((chunk) => chunk.end).length !== 1) failures.push('stored chunks do not include one trailing marker');
+    if (!state.doneChunks.at(-1)?.end || !state.doneChunks.at(-1)?.dash || state.doneChunks.at(-1)?.dash === 'none') failures.push('trailing marker is not visibly excluded');
+    if (!state.text.includes('im_end')) failures.push('trailing im_end is not named');
+  }
+  if (result.step === 4) {
+    if (!state.peerVisible || !state.text.includes(lang === 'zh' ? '本轮运行' : 'decodes')) failures.push('ready peer does not continue while A waits');
+  }
   if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
   if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
   if (state.pageOverflow) failures.push(`pageOverflow: ${state.pageOverflow}`);

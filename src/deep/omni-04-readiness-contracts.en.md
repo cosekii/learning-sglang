@@ -69,8 +69,8 @@ The next step examines a bufferable stream: where early chunks wait, and whether
 ### What the picture shows
 
 - A **chunk** is one small piece of a result. The route is `thinker → talker_ar`. The numbers 0, 1 and 2 are the chunk ids in this example.
-- One stream panel grows from one to three received chunks. Blue means received; the orange new-chunk mark moves to each chunk that arrives. Gray dashes mean the whole result has not arrived yet.
-- The whole-result slot is absent during the first two phases and changes to arrived in the third. The early chunks remain in their arrival order.
+- One stream panel grows from one to three received chunks. Every received chunk has a blue fill, and an orange border identifies the newest one. Gray dashes mean the whole result has not arrived yet.
+- The whole-result slot stays visible but dashed during the first two phases. In the third phase, the payload arrives and the same chunk sequence appears as `prefetched_chunks = [0,1,2]`, showing the buffered list being attached without reordering.
 - This stage allows pre-payload stream data. That permission is a stage configuration, not a rule for every stage.
 - The picture shows receiving and storage only. It does not show request construction or computation starting.
 
@@ -129,9 +129,9 @@ The next step asks when saved chunks become enough to construct and start a requ
 ### What the picture shows
 
 - **Build-ready** means the payload may pass the construction check and enter the request builder, which assembles the stored data into a request. It does not mean the request has been admitted or that GPU work has started.
-- A **usable chunk** is a stored chunk that counts toward the construction threshold. A trailing `im_end` marker does not count. This example has no trailing marker, so every stored chunk is usable.
-- Request A's stream stays open. Its panel changes from four usable chunks waiting to the default five entering the request builder. A separate request B then appears with only two usable chunks, but its finished stream also passes; B's two chunks do not replace A's five.
-- Blue borders mark satisfied conditions; gray dashes mark missing ones. The three empty slots in B's panel do not require waiting for five, because stream completion already passes the check.
+- A **usable chunk** is a stored chunk that counts toward the construction threshold. A trailing `im_end` marker does not count. A has no marker; B stores `[0,1,im_end]`, so its dashed end marker is excluded and only two chunks are usable.
+- Request A's stream stays open. Its panel changes from four usable chunks waiting to the default five entering the request builder. A separate request B then appears with three stored chunks but only two usable chunks; its finished stream also passes. B's two usable chunks do not replace A's five.
+- Blue marks each ready item, such as a usable chunk or a passed readiness slot. Gray dashes mark an excluded or missing item. B passes because its stream is done, not because the dashed `im_end` counts toward five.
 
 ### Formula
 
@@ -150,7 +150,7 @@ $$B\iff d\lor\left(p\land u\ge m\right)$$
 
 ### The numbers on the stage
 
-Here $p=\mathrm{true}$, $m=5$, and there is no trailing `im_end`, so $u$ equals the stored chunk count for each request.
+Here $p=\mathrm{true}$ and $m=5$. A has no trailing `im_end`, so $u$ equals its stored count. B has three stored chunks and one trailing marker, so $u=3-1=2$.
 
 | Snapshot | Request | $u$ | $d$ | Result on stage |
 |---|---|---:|---|---|
@@ -194,9 +194,9 @@ Once a request can be constructed, each decode step still needs its own inputs. 
 ### What the picture shows
 
 - **Feedback** is input prepared by the current step for the same request's next step. The code predictor computes audio codes inside the current `talker_ar` step and also produces a feedback embedding, which enters `pending_feedback_queue`. It is neither the code ids sent to `code2wav` nor a request-completion signal.
-- The top row identifies the two input sources: feedback comes from the current talker step, and the next text comes from the thinker stream. One request panel follows A with its text stream still open.
-- The next text arrives first, but the next decode waits for feedback. The current talker step then produces feedback, so both inputs are ready. In the last phase, the same panel combines them into the next input.
-- Blue borders mark arrived inputs; gray dashes mark missing inputs. “Next step” means this request's next decode row, not a requirement for every other request to stop.
+- The top row identifies the two input sources: feedback comes from the current talker step, and the next text comes from the thinker stream. One request panel follows A with its text stream still open. A compact B row shares the same constructed batch and has both inputs ready.
+- A's next text arrives first, but A is excluded from this decode while feedback is missing. The current talker step then produces feedback, so both inputs are ready. In the last phase, the same A panel combines them into the next input.
+- Blue borders mark arrived inputs; gray dashes mark missing inputs. B decodes while A is excluded, showing that the readiness check excludes individual rows rather than stopping the whole batch.
 - A separate case with feedback but no next text also waits while the stream is open; that case is not drawn. After the text stream ends, a fixed `tts_pad_embed` can replace missing text, but feedback is still required.
 
 ### Formula
@@ -231,7 +231,7 @@ Here $d=\mathrm{false}$, so the formula reduces to $R_{k+1}\iff F_k\ \mathrm{exi
 
 | Phase | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | Result on stage |
 |---|---|---|---|---|
-| 1 | Missing | Ready | No | Next step waits |
+| 1 | Missing | Ready | No | A excluded this decode; B decodes |
 | 2 | Ready | Ready | Yes | Both inputs are ready |
 | 3 | Ready | Ready | Yes | Add both for the next input |
 

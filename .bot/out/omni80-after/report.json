@@ -7,136 +7,277 @@
   "language": "en",
   "url": "http://localhost:4353/learning-sglang/omni/ch/08-measure-streaming/?step=8",
   "failures": [],
-  "step": "7",
-  "phase": "2",
-  "finalPhase": "2",
-  "counter": "08 / 08",
-  "cards": [
+  "stateCount": 2,
+  "states": [
     {
-      "title": "SAME INPUT",
-      "cardWidth": 157.82809448242188,
-      "texts": [
+      "step": "7",
+      "phase": "1",
+      "finalPhase": "2",
+      "counter": "08 / 08",
+      "cards": [
         {
-          "text": "SAME INPUT",
-          "textWidth": 85.296875,
-          "leftMargin": 36.265594482421875,
-          "rightMargin": 36.265625,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "SAME INPUT",
+          "cardWidth": 157.82809448242188,
+          "texts": [
+            {
+              "text": "SAME INPUT",
+              "textWidth": 85.296875,
+              "leftMargin": 36.265594482421875,
+              "rightMargin": 36.265625,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "sampling · in + out",
+              "textWidth": 118.828125,
+              "leftMargin": 19.499969482421875,
+              "rightMargin": 19.5,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "lengths",
+              "textWidth": 47.515625,
+              "leftMargin": 55.156219482421875,
+              "rightMargin": 55.15625,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         },
         {
-          "text": "sampling · in + out",
-          "textWidth": 118.828125,
-          "leftMargin": 19.499969482421875,
-          "rightMargin": 19.5,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "SAME CONDITIONS",
+          "cardWidth": 157.828125,
+          "texts": [
+            {
+              "text": "SAME CONDITIONS",
+              "textWidth": 130.54693603515625,
+              "leftMargin": 13.640625,
+              "rightMargin": 13.64056396484375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "hardware · config",
+              "textWidth": 113.265625,
+              "leftMargin": 22.28131103515625,
+              "rightMargin": 22.28118896484375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "practice runs",
+              "textWidth": 84.9375,
+              "leftMargin": 36.44537353515625,
+              "rightMargin": 36.44525146484375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         },
         {
-          "text": "lengths",
-          "textWidth": 47.515625,
-          "leftMargin": 55.156219482421875,
-          "rightMargin": 55.15625,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "RECORD EACH RUN",
+          "cardWidth": 157.828125,
+          "texts": [
+            {
+              "text": "RECORD EACH RUN",
+              "textWidth": 130.828125,
+              "leftMargin": 13.5,
+              "rightMargin": 13.5,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "TTFT · stalls · lengths",
+              "textWidth": 138.578125,
+              "leftMargin": 9.625,
+              "rightMargin": 9.625,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "host / GPU fields",
+              "textWidth": 108.78125,
+              "leftMargin": 24.5234375,
+              "rightMargin": 24.5234375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
+        },
+        {
+          "title": "VALID RESULTS",
+          "cardWidth": 157.828125,
+          "texts": [
+            {
+              "text": "VALID RESULTS",
+              "textWidth": 104.46875,
+              "leftMargin": 26.6798095703125,
+              "rightMargin": 26.6795654296875,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "complete · audio → text",
+              "textWidth": 151.4063720703125,
+              "leftMargin": 3.2109375,
+              "rightMargin": 3.2108154296875,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "word errors + spread",
+              "textWidth": 136.4688720703125,
+              "leftMargin": 10.6796875,
+              "rightMargin": 10.6795654296875,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "voice matches input",
+              "textWidth": 129.78125,
+              "leftMargin": 14.0234375,
+              "rightMargin": 14.0234375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         }
       ]
     },
     {
-      "title": "SAME CONDITIONS",
-      "cardWidth": 157.828125,
-      "texts": [
+      "step": "7",
+      "phase": "2",
+      "finalPhase": "2",
+      "counter": "08 / 08",
+      "cards": [
         {
-          "text": "SAME CONDITIONS",
-          "textWidth": 130.54693603515625,
-          "leftMargin": 13.640625,
-          "rightMargin": 13.64056396484375,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "SAME INPUT",
+          "cardWidth": 157.82809448242188,
+          "texts": [
+            {
+              "text": "SAME INPUT",
+              "textWidth": 85.296875,
+              "leftMargin": 36.265594482421875,
+              "rightMargin": 36.265625,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "sampling · in + out",
+              "textWidth": 118.828125,
+              "leftMargin": 19.499969482421875,
+              "rightMargin": 19.5,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "lengths",
+              "textWidth": 47.515625,
+              "leftMargin": 55.156219482421875,
+              "rightMargin": 55.15625,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         },
         {
-          "text": "hardware · config",
-          "textWidth": 113.265625,
-          "leftMargin": 22.28131103515625,
-          "rightMargin": 22.28118896484375,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "SAME CONDITIONS",
+          "cardWidth": 157.828125,
+          "texts": [
+            {
+              "text": "SAME CONDITIONS",
+              "textWidth": 130.54693603515625,
+              "leftMargin": 13.640625,
+              "rightMargin": 13.64056396484375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "hardware · config",
+              "textWidth": 113.265625,
+              "leftMargin": 22.28131103515625,
+              "rightMargin": 22.28118896484375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "practice runs",
+              "textWidth": 84.9375,
+              "leftMargin": 36.44537353515625,
+              "rightMargin": 36.44525146484375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         },
         {
-          "text": "practice runs",
-          "textWidth": 84.9375,
-          "leftMargin": 36.44537353515625,
-          "rightMargin": 36.44525146484375,
-          "leftOverflow": 0,
-          "rightOverflow": 0
-        }
-      ]
-    },
-    {
-      "title": "RECORD EACH RUN",
-      "cardWidth": 157.828125,
-      "texts": [
-        {
-          "text": "RECORD EACH RUN",
-          "textWidth": 130.828125,
-          "leftMargin": 13.5,
-          "rightMargin": 13.5,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "RECORD EACH RUN",
+          "cardWidth": 157.828125,
+          "texts": [
+            {
+              "text": "RECORD EACH RUN",
+              "textWidth": 130.828125,
+              "leftMargin": 13.5,
+              "rightMargin": 13.5,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "TTFT · stalls · lengths",
+              "textWidth": 138.578125,
+              "leftMargin": 9.625,
+              "rightMargin": 9.625,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "host / GPU fields",
+              "textWidth": 108.78125,
+              "leftMargin": 24.5234375,
+              "rightMargin": 24.5234375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         },
         {
-          "text": "TTFT · stalls · lengths",
-          "textWidth": 138.578125,
-          "leftMargin": 9.625,
-          "rightMargin": 9.625,
-          "leftOverflow": 0,
-          "rightOverflow": 0
-        },
-        {
-          "text": "host / GPU fields",
-          "textWidth": 108.78125,
-          "leftMargin": 24.5234375,
-          "rightMargin": 24.5234375,
-          "leftOverflow": 0,
-          "rightOverflow": 0
-        }
-      ]
-    },
-    {
-      "title": "VALID RESULTS",
-      "cardWidth": 157.828125,
-      "texts": [
-        {
-          "text": "VALID RESULTS",
-          "textWidth": 104.46875,
-          "leftMargin": 26.6798095703125,
-          "rightMargin": 26.6795654296875,
-          "leftOverflow": 0,
-          "rightOverflow": 0
-        },
-        {
-          "text": "complete · audio → text",
-          "textWidth": 151.4063720703125,
-          "leftMargin": 3.2109375,
-          "rightMargin": 3.2108154296875,
-          "leftOverflow": 0,
-          "rightOverflow": 0
-        },
-        {
-          "text": "word errors + spread",
-          "textWidth": 136.4688720703125,
-          "leftMargin": 10.6796875,
-          "rightMargin": 10.6795654296875,
-          "leftOverflow": 0,
-          "rightOverflow": 0
-        },
-        {
-          "text": "voice matches input",
-          "textWidth": 129.78125,
-          "leftMargin": 14.0234375,
-          "rightMargin": 14.0234375,
-          "leftOverflow": 0,
-          "rightOverflow": 0
+          "title": "VALID RESULTS",
+          "cardWidth": 157.828125,
+          "texts": [
+            {
+              "text": "VALID RESULTS",
+              "textWidth": 104.46875,
+              "leftMargin": 26.6798095703125,
+              "rightMargin": 26.6795654296875,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "complete · audio → text",
+              "textWidth": 151.4063720703125,
+              "leftMargin": 3.2109375,
+              "rightMargin": 3.2108154296875,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "word errors + spread",
+              "textWidth": 136.4688720703125,
+              "leftMargin": 10.6796875,
+              "rightMargin": 10.6795654296875,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            },
+            {
+              "text": "voice matches input",
+              "textWidth": 129.78125,
+              "leftMargin": 14.0234375,
+              "rightMargin": 14.0234375,
+              "leftOverflow": 0,
+              "rightOverflow": 0
+            }
+          ]
         }
       ]
     }

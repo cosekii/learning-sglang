@@ -1,4 +1,5 @@
-// Lane k1: Omni-11 mechanism and presentation matrix for Omni 07 Steps 2–3.
+// Lane k1: targeted Omni-11 mechanism and presentation probe for Omni 07 Steps 2–3.
+// This is not a full-EVAL verdict or a finding closure.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
@@ -192,7 +193,10 @@ try {
 } finally {
   await browser.close();
 }
-const report = { failures, entryCount: 12, stateCount: states.length, states };
+const entryCount = new Set(states.filter((state) => state.entry).map((state) => state.name)).size;
+const stageStateCount = states.filter((state) => state.entry).length;
+const deepStateCount = states.length - stageStateCount;
+const report = { failures, entryCount, stageStateCount, deepStateCount, stateCount: states.length, states };
 writeFileSync(`${outDir}report.json`, JSON.stringify(report, null, 2) + '\n');
-console.log(JSON.stringify({ failures, entryCount: 12, stateCount: states.length }, null, 2));
+console.log(JSON.stringify({ failures, entryCount, stageStateCount, deepStateCount, stateCount: states.length }, null, 2));
 process.exit(failures.length ? 1 : 0);

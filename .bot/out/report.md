@@ -11,6 +11,33 @@
 
 ---
 
+## 2026-11-30 23:26 PST · lane k1 · Omni-08 Chapter 4 Steps 1–4 readiness 与证据补全
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1caced07`，工作树干净。本轮处理开放 P0 **Omni-08**。已推的 Omni-11 Steps 2–3 教程保持原样，只修审计元数据；Omni-80 只扩充证据；独立 P2 **Omni-53** 未动。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **Step 2**：整份 payload 是否到达改为独立快照字段，不再由 chunk 数推断。末相在同一个流面板显示 `payload · arrived` 和 `prefetched_chunks = [0,1,2]`，上演早到列表不重排地附到 payload。每个已收 chunk 都是蓝底，橙框只标最新一段，所以第一相的蓝色图例也有对象。手机 payload 改到 chunk 下方，矩形净距 **10 SVG units**。
+- **Step 3**：A 的 4→5 段提前构建不变。B 现在明确存下 **3 段 `[0,1,im_end]`**，末尾虚线 `im_end` 被排除，留下 **2 段可用**，流结束仍可构建。蓝色改标 `item ready`／「该项就绪」，不再把整行 WAIT 与全局 condition met 混在一起。双语 deep 的 stored／usable 账同步。
+- **Step 4**：A 缺 feedback 时显示 `excluded this decode`／「本轮 decode 排除」，同一构造 batch 的 B 以两份就绪输入继续 `decodes`／「本轮运行」。A 的 feedback 到达后仍按原相位形成 `2 / 2 inputs` 和 `feedback + text → next input`。双语 deep 表格同步写出 A 排除、B 运行。
+- **独立冷读**：`explore` 找到 payload 附着、`im_end`、逐请求排除和图例对象缺口。`general` 首轮另找到手机 payload 覆盖最新 chunk，以及 deep 表格保留旧等待文字；返工后终审 **GO**，无 must-fix。新增 `payloadChunkOverlaps` 断言，中文 390 px direct／前步入口均为 `[0,0,0]`。这不是协调 verdict。
+- **Omni-08 矩阵**：`BASE=http://localhost:4353/learning-sglang node .bot/out/omni08-steps1-4-audit.mjs` 得到 **24 舞台入口、60 舞台状态＋32 deep 状态、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／前步入口和全相位；检查 payload 附着、chunk 与 payload 矩形碰撞、`im_end` 排除、B 继续运行、文字与页面布局。最低 **11.760417 CSS px**，deep 横溢为 0，焦点圈定、Escape 和焦点返回通过。报告已提交为 `.bot/out/omni08-final-matrix/report.json`。
+- **Omni-80 证据**：`BASE=http://localhost:4353/learning-sglang node .bot/out/omni80-card-bounds.mjs` 现在记录英文桌面 **phase 1 和 phase 2**，每相检查四张卡上的全部 **13 段文字**。合计 **2 状态、0 overflow、`failures=[]`**；`sampling · in + out` 两侧净距 **19.499969／19.500 CSS px**。报告在 `.bot/out/omni80-after/report.json`。
+- **Omni-02 Chapter 3 证据**：新增并运行 `BASE=http://localhost:4353/learning-sglang node .bot/out/omni02-ch03-desktop-audit.mjs`。英中桌面 direct 全相位共 **44 状态、`failures=[]`**，最低 **14.805556 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。脚本与 `.bot/out/omni02-ch03-desktop-baseline/report.json` 均已提交；这只是字号与布局审计，不是完整 EVAL。
+- **Omni-11 探针边界**：脚本不再硬编码 `entryCount`，而是从实际记录计算 **12 入口、48 舞台状态＋8 deep 状态**。脚本和报告明确它是 targeted probe，不用来关闭 Omni-11；已推教程未改。
+- **构建门**：实际运行 `npm run build -- --config .bot/out/astro-z02.mjs`，**75 页**通过。此工作区的字面 `npm run build` 会在 unlink `node_modules/.vite/deps/_metadata.json` 时得到 **EPERM**，因为 `node_modules` 是指向协调 checkout 的符号链接；本报告只把可写 cache 的 wrapper 记为类型门，不声称默认命令通过。
+- **Chapter 4 硬门，全部显式使用 4353**：`BOOK=omni ONLY=4 node scripts/transcript.mjs http://localhost:4353/learning-sglang` 连续两次均为 **4 步、0 flags、936 词**，SHA-256 `492395414e3a1443c2fc84bf22abaf0fa0aa2fe5001980bf38cec0e1f2391e7c`。`BOOK=omni ONLY=4 node scripts/readability.mjs` 为 **0 机械问题**；`BOOK=omni ONLY=4 node scripts/deep-check.mjs 04` 通过；`BOOK=omni ONLY=4 BASE=http://localhost:4353/learning-sglang node scripts/zh-check.mjs` 为 all clear；`BOOK=omni ONLY=4 node scripts/mobile.mjs http://localhost:4353/learning-sglang` 在 360／390／430 px 无布局断裂。中文 Steps 1–4 分别用同一 base 和 `STEP=N LANG=zh` 复跑，均通过。未使用默认 4321，未跑全站回归。
+- **作者逐步自评，非协调 verdict**：四步均新增冷读洞 **0**。
+
+  | Step | R1 小学生复述 | R1–R5 | 机制 R6 | 易读 | 原十二项 |
+  |---|---|---:|---:|---:|---:|
+  | 1 | 两份完整结果到齐才交接。 | 10/10 | 2/2 | 12/12 | 24/24 |
+  | 2 | 早到的小段按顺序存下，payload 到后原样接上。 | 10/10 | 2/2 | 12/12 | 24/24 |
+  | 3 | A 五段可提前构建；B 的末尾标记不算，流结束两段也可构建。 | 10/10 | 2/2 | 12/12 | 24/24 |
+  | 4 | A 缺 feedback 时本轮排除，B 仍运行；feedback 到后 A 合成下一输入。 | 10/10 | 2/2 | 12/12 | 24/24 |
+
+- **分数与证据边界**：协调既有 verdict 不变，本报告不自行关闭 Omni-08，也不改变其他 finding 的分数。代表图在 `.bot/out/omni08-final-matrix/`。当前模型不支持图像输入，未声称看过图或视觉通过；未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。
+- **清理与下一步**：自起 **4353** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4353/learning-sglang/omni/ch/04-readiness-contracts/?step=4`；查看前运行 `npx astro dev --background --port 4353 --config .bot/out/astro-z02.mjs`。下一候选按 P1 顺序为 **Omni-25（Chapter 4 StreamQueue／state 序列化）**。
+
+---
+
 ## 2026-11-30 22:55 PST · lane k1 · Omni-11 Chapter 7 Steps 2–3 与 Omni-80 可复跑边界证据
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c3ca8091`，工作树干净。本轮按 TASK 顺序处理开放 P0 **Omni-11 Steps 2–3**，不再另做 P2。Omni-80 只补可复跑探针和 JSON 证据，未改其已修好的组件或 transcript。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
@@ -19,7 +46,7 @@
 - **deep 呈现**：英文 Step 2 的 `total_reserve_bytes` 和 Step 3 的 `StageKvBudget.consumed` 增加断行机会，Step 3 的出处短语只压缩措辞，事实不变。最终 390 px 英中 drawer 的 deep 与页面横溢均为 0。
 - **Omni-80 可复跑证据**：新增 `.bot/out/omni80-card-bounds.mjs`，生成 `.bot/out/omni80-after/report.json` 和 `s8-en.png`。最终相位与 `08 / 08` 身份通过，`sampling · in + out` 实测文字宽 **118.828125 CSS px**、卡片宽 **157.828094 CSS px**，左右净距 **19.499969／19.500 CSS px**，左右溢出均为 **0**，`failures=[]`。其余三张卡的文字也均为 0 溢出。
 - **Omni-11 矩阵**：新增 `.bot/out/omni11-steps2-3-audit.mjs` 和生成报告。矩阵覆盖两步 × 英中桌面／中文 390 px × direct／前步入口 × 四相，共 **12 入口、48 舞台状态**，另加 **8 个 deep 状态**，合计 **56 状态、`failures=[]`**。逐相检查容量段同尺、边框中性、consumed、首次领取、第二次尝试标签和结果；相邻相位均有机制变化。最低可见字号 **11.760 CSS px**，重叠、SVG 出界、页面和 deep 横溢均为 0，drawer 焦点圈定、Escape 和焦点返回通过。
-- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **75 页**通过。`BOOK=omni ONLY=7` transcript 连续两次生成均为 **7 步、0 flags、2,263 词**，SHA-256 `ab915bdaec54ff268139f35881449fb3ba54ede48a820219338a919795ecf4c5`。七步 readability **0 机械问题**，deep-check、zh-check 全过；英文全章与中文 Steps 2／3 的 360／390／430 px mobile 均无布局断裂或 SVG 文字出界。`git diff --check` 通过。未跑全站回归。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **75 页**通过；字面 `npm run build` 在此工作区因 `node_modules` 符号链接的 Vite cache unlink 得到 EPERM，不记为通过。`BOOK=omni ONLY=7 node scripts/transcript.mjs http://localhost:4353/learning-sglang` 连续两次生成均为 **7 步、0 flags、2,263 词**，SHA-256 `ab915bdaec54ff268139f35881449fb3ba54ede48a820219338a919795ecf4c5`。`BOOK=omni ONLY=7 node scripts/readability.mjs` 为 **0 机械问题**，`BOOK=omni ONLY=7 node scripts/deep-check.mjs 07` 通过，`BOOK=omni ONLY=7 BASE=http://localhost:4353/learning-sglang node scripts/zh-check.mjs` 为 all clear。`BOOK=omni ONLY=7 node scripts/mobile.mjs http://localhost:4353/learning-sglang` 与中文 Steps 2／3 的同 base `STEP=N LANG=zh` 复跑均在 360／390／430 px 无布局断裂或 SVG 文字出界。`git diff --check` 通过。未使用默认 4321，未跑全站回归。
 - **独立冷读与证据边界**：`explore` 找到边框颜色复用和第二次领取标签两个具体洞，`general` reviewer 对最终 diff 与 JSON 给出 **GO**、无 must-fix；这不是协调 verdict。代表图在 `.bot/out/omni11-steps2-3-audit/`。当前模型不支持图像输入，未声称看过图或视觉通过。
 - **分数边界**：Omni 08 的协调固定 verdict 仍是 **191/192、Omni-80 开放**，本报告不恢复最后一分。Omni-11 Steps 2–3 只记作者范围修复完成，是否关闭仍由协调固定复审；本章其他步和其他 finding 的 verdict 不变。
 - **清理与下一步**：自起 **4353** dev server 已停止，端口无监听；两个本轮遗留的 PPID 1 headless Chrome 已关闭，复查无输出。查看地址 `http://localhost:4353/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=3`；查看前运行 `npx astro dev --background --port 4353 --config .bot/out/astro-z02.mjs`。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。下一候选为开放 P0 **Omni-08（Chapter 4 Steps 1–4）**。

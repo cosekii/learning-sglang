@@ -1,6 +1,8 @@
 {
   "failures": [],
   "entryCount": 12,
+  "stageStateCount": 48,
+  "deepStateCount": 8,
   "stateCount": 56,
   "states": [
     {
