@@ -35,3 +35,38 @@ $$N_{\mathrm{spans}}=2+1=3$$
 选中的 `ToolAgentLoop` 需要第一次模型生成。下一步跟着 `request_id` 和 `prompt_ids` 走过 token ID 的服务接口。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:184-200,237-321` 和 `tool_agent_loop.py:31-32`；固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:85-98,643-645`。
+
+## 第 2 步 · 用 token ID 生成 A
+
+**一句话。** 新 `request_id` 选择分配计数更小的 server，返回的 3 个模型 token 以 mask 1 加入记录。
+
+### 图上是什么
+
+- `P` 是初始 prompt 的 token ID。`ToolAgentLoop.run` 为这次运行只创建一次 `request_id = u`。
+- S0 和 S1 的构造分配计数分别为 2 和 1，来自更早的新 ID。它们不是活跃请求数、GPU 压力或延迟。
+- 第一次查不到这个 ID，因此 manager 按 $min(2,1)$ 选择 S1，把 S1 的计数加到 2，并记下 `u → S1`。
+- S1 把生成内部合成一个 token ID 接口：`AsyncSGLangServer → rollout worker → engine`。它接收 `prompt_ids`，返回模型 token ID，不决定工具调用。
+- A 有三个符号 ID：A0、A1、A2。loop 把它们加入累积 ID，同时追加三个 mask 1。`assistant_turns` 变为 1。
+
+### 公式与符号
+
+$$s^*=\arg\min_s c_s,\qquad c'_{s^*}=c_{s^*}+1$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $c_s$ | server $s$ 的分配计数 | 本例构造：$c_0=2$、$c_1=1$ |
+| $s^*$ | 新 ID 选中的 server | 计数最小：S1 |
+| $c'_{s^*}$ | 保存新分配后的计数 | $1+1=2$ |
+| A | 第一段模型生成结果 | 本例构造：3 个 token ID |
+
+### 代入图上的数
+
+$$min(2,1)=1\Rightarrow S1,\qquad 1+1=2$$
+
+A 对应追加的 response mask 是 $[1,1,1]$。实现中的映射使用 LRU cache；本例不声称永久绑定，也不声称测到了 prefix cache 命中。
+
+### 接下来
+
+A 里有一个工具调用。下一步创建并执行工具实例，在 `finally` 中释放，并展示异常分支。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:43-104` 和 `tool_agent_loop.py:59-78`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`。

@@ -35,3 +35,38 @@ The ownership comparison describes the async AgentLoop path. It does not claim t
 The selected `ToolAgentLoop` needs its first model generation. The next step follows `request_id` and `prompt_ids` through the token-ID serving interface.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:184-200,237-321` and `tool_agent_loop.py:31-32`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:85-98,643-645`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 2 · Generate A through token IDs
+
+**One sentence.** A new `request_id` chooses the server with the smaller assignment count, and the returned three model tokens join the record with mask 1.
+
+### On the stage
+
+- `P` is the initial prompt's token IDs. `ToolAgentLoop.run` creates `request_id = u` once for this run.
+- S0 and S1 start with constructed assignment counts 2 and 1 from earlier new IDs. These counts are not active requests, GPU pressure or latency.
+- The first ID lookup misses, so the manager selects S1 with $min(2,1)$, increments S1 to 2 and stores `u → S1`.
+- S1 collapses the generation internals into one token-ID interface: `AsyncSGLangServer → rollout worker → engine`. It accepts `prompt_ids` and returns model token IDs, not tool decisions.
+- A contains three symbolic IDs, A0, A1 and A2. The loop appends them to the accumulated IDs and appends three mask-1 entries. `assistant_turns` becomes 1.
+
+### Formula and symbols
+
+$$s^*=\arg\min_s c_s,\qquad c'_{s^*}=c_{s^*}+1$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $c_s$ | Assignment count for server $s$ | Constructed: $c_0=2$, $c_1=1$ |
+| $s^*$ | Server chosen for the unseen ID | Least count: S1 |
+| $c'_{s^*}$ | Count after storing the new assignment | $1+1=2$ |
+| A | First model-generated span | Constructed: 3 token IDs |
+
+### The numbers on the stage
+
+$$min(2,1)=1\Rightarrow S1,\qquad 1+1=2$$
+
+The response mask gains $[1,1,1]$, one for each A token. The mapping is an LRU cache in the implementation; this example does not claim a permanent assignment or a measured prefix-cache hit.
+
+### Next
+
+A contains one tool call. The next step creates and executes the tool instance, releases it in `finally`, and shows the exception branch.
+
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:43-104` and `tool_agent_loop.py:59-78`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`.

@@ -17,6 +17,14 @@
     foot: 'Constructed request; registry behavior follows pinned verl.', footZh: '构造请求；registry 行为依据固定 verl 源码。',
     mobileFoot: 'Constructed request · pinned registry rules.', mobileFootZh: '构造请求 · 固定 registry 规则。',
     phaseCount: 4, desktopH: 650, phoneH: 960,
+  }, {
+    caption: 'New request_id u picks S1 because its assignment count is lower. The server returns A(3), which ToolAgentLoop appends with mask 1.',
+    captionZh: '新 u 选择计数更小的 S1。ToolAgentLoop 收到 3 个 A token，追加后标 mask=1。',
+    title: 'Generate A through token IDs', titleZh: '用 token ID 生成 A',
+    mobileTitle: 'A: token IDs in and out', mobileTitleZh: 'A：token ID 进出',
+    foot: 'Constructed IDs and counts; assignment count is not active load.', footZh: '构造 ID 和计数；分配计数不是当前负载。',
+    mobileFoot: 'Constructed IDs · count ≠ active load.', mobileFootZh: '构造 ID · 计数 ≠ 当前负载。',
+    phaseCount: 5, desktopH: 720, phoneH: 1100,
   }];
   let step = $state(0);
   $effect(() => {
@@ -154,6 +162,98 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Next: how does the first model call reach a server?', '下一步：第一次模型调用怎样到达 server？')}</text>
+      {/if}
+      {#if step === 1}
+        <text x={phone ? 18 : 36} y="58" class="label">request_id = u · {t('created once for this run', '本次运行只创建一次')}</text>
+        {#if !phone}
+          <rect x="36" y="88" width="170" height="82" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="121" y="118" text-anchor="middle" class="small strong">prompt_ids = P</text>
+          <text x="121" y="146" text-anchor="middle" class="tiny">{t('P = initial prompt IDs', 'P = 初始 prompt ID')}</text>
+          <line x1="206" y1="129" x2="254" y2="129" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= 2 ? 1 : 0} />
+          <rect x="260" y="88" width="210" height="82" rx="11" fill="var(--panel)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="365" y="115" text-anchor="middle" class="tiny strong">AsyncLLMServerManager</text>
+          <text x="365" y="143" text-anchor="middle" class="tiny">{t('new ID → least assignment count', '新 ID → 最小分配计数')}</text>
+          <rect x="500" y="82" width="80" height="66" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="540" y="110" text-anchor="middle" class="small strong">S0</text>
+          <text x="540" y="134" text-anchor="middle" class="tiny">count = 2</text>
+          <rect data-server-selected="S1" x="596" y="82" width="88" height="66" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="640" y="110" text-anchor="middle" class="small strong">S1</text>
+          <text x="640" y="134" text-anchor="middle" class="tiny">count = 1</text>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <text x="592" y="184" text-anchor="middle" class="result">min(2, 1) → S1</text>
+            <text x="592" y="212" text-anchor="middle" class="small">S1: 1 + 1 = 2 · store u → S1</text>
+            <line x1="470" y1="129" x2="588" y2="129" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="120" y="245" width="480" height="72" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="360" y="274" text-anchor="middle" class="small strong">S1 · token IDs in → token IDs out</text>
+            <text x="360" y="300" text-anchor="middle" class="tiny">AsyncSGLangServer → rollout worker → engine</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x="360" y="356" text-anchor="middle" class="small strong">{t('returned model span A', '返回的模型片段 A')}</text>
+            {#each N.AGENT_LOOP.A as id, i}
+              <rect x={270 + i * 64} y="378" width="58" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={299 + i * 64} y="408" text-anchor="middle" class="small strong">{id}</text>
+            {/each}
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <text x="70" y="485" class="small strong">{t('accumulated IDs', '累积的 ID')}</text>
+            <rect x="70" y="505" width="80" height="52" rx="7" fill="var(--panel)" stroke="var(--line)" />
+            <text x="110" y="537" text-anchor="middle" class="small strong">P</text>
+            {#each N.AGENT_LOOP.A as id, i}
+              <rect data-appended-a={id} x={170 + i * 78} y="505" width="72" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={206 + i * 78} y="537" text-anchor="middle" class="small strong">{id}</text>
+              <text x={206 + i * 78} y="580" text-anchor="middle" class="tiny">mask = 1</text>
+            {/each}
+            <rect x="490" y="485" width="180" height="92" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="580" y="520" text-anchor="middle" class="result">assistant_turns = 1</text>
+            <text x="580" y="550" text-anchor="middle" class="tiny">{t('mask 1 = model token', 'mask 1 = 模型 token')}</text>
+          </g>
+        {:else}
+          <rect x="45" y="82" width="210" height="68" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="150" y="110" text-anchor="middle" class="small strong">prompt_ids = P</text>
+          <text x="150" y="136" text-anchor="middle" class="tiny">{t('P = initial prompt IDs', 'P = 初始 prompt ID')}</text>
+          <line x1="150" y1="150" x2="150" y2="176" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= 2 ? 1 : 0} />
+          <rect x="35" y="181" width="230" height="76" rx="11" fill="var(--panel)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="150" y="209" text-anchor="middle" class="tiny strong">AsyncLLMServerManager</text>
+          <text x="150" y="235" text-anchor="middle" class="tiny">{t('new ID → least count', '新 ID → 最小分配计数')}</text>
+          <rect x="35" y="279" width="105" height="62" rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x="87" y="306" text-anchor="middle" class="small strong">S0</text>
+          <text x="87" y="329" text-anchor="middle" class="tiny">count = 2</text>
+          <rect data-server-selected="S1" x="160" y="279" width="105" height="62" rx="10" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="212" y="306" text-anchor="middle" class="small strong">S1</text>
+          <text x="212" y="329" text-anchor="middle" class="tiny">count = 1</text>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <text x="150" y="377" text-anchor="middle" class="result">min(2, 1) → S1</text>
+            <text x="150" y="405" text-anchor="middle" class="tiny">S1: 1 + 1 = 2 · store u → S1</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="35" y="435" width="230" height="76" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="150" y="463" text-anchor="middle" class="small strong">S1 · token IDs in → out</text>
+            <text x="150" y="489" text-anchor="middle" class="tiny">server → worker → engine</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x="150" y="550" text-anchor="middle" class="small strong">{t('returned A', '返回的 A')}</text>
+            {#each N.AGENT_LOOP.A as id, i}
+              <rect x={43 + i * 74} y="572" width="64" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={75 + i * 74} y="602" text-anchor="middle" class="small strong">{id}</text>
+            {/each}
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <text x="35" y="665" class="small strong">{t('accumulated IDs', '累积的 ID')}</text>
+            <rect x="35" y="687" width="48" height="52" rx="7" fill="var(--panel)" stroke="var(--line)" />
+            <text x="59" y="719" text-anchor="middle" class="small strong">P</text>
+            {#each N.AGENT_LOOP.A as id, i}
+              <rect data-appended-a={id} x={93 + i * 58} y="687" width="52" height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={119 + i * 58} y="719" text-anchor="middle" class="small strong">{id}</text>
+              <text x={119 + i * 58} y="762" text-anchor="middle" class="tiny">mask=1</text>
+            {/each}
+            <rect x="35" y="820" width="230" height="86" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="855" text-anchor="middle" class="result">assistant_turns = 1</text>
+            <text x="150" y="884" text-anchor="middle" class="tiny">{t('mask 1 = model token', 'mask 1 = 模型 token')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: what happens when A contains a tool call?', '下一步：A 里有工具调用时会发生什么？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
