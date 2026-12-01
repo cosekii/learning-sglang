@@ -1,3 +1,14 @@
+## 2026-12-01 11:09 PST · lane k1 · Omni-90 Chapter 6 逐步 SVG accessible name
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `2bc29930`，工作树干净。`cbdbb163` 已完成 Omni-86 返工，因此按 owner order 只处理下一个 P2 **Omni-90**。教程改动只有 `src/components/omni/BatchingBackpressure.svelte` 一行，另写本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。初始 `node_modules` 是指向协调 checkout 的符号链接，构建被 EPERM 拒绝；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。
+- **修复**：SVG 的 `aria-label` 不再固定描述 Step 1 的 0／5 ms 收集等待，改为读取当前步的 `cur.caption`／`cur.captionZh`。八步的 accessible name 现在跟随 step 和语言；舞台、caption、相位、双语 deep 与 MDX 均未改。Chapter 6 transcript 重生成后逐字不变。
+- **负控与矩阵**：`.bot/out/omni90-aria-before/report.json` 在 **45／45 状态**检出 accessible name 与当前 caption 不一致。修复后 `.bot/out/omni90-aria-after/report.json` 为 **45 状态、`failures=[]`、`negativeControlDetected=true`**，覆盖 English desktop、中文 desktop、中文 390 px；每视图包含 8 个 direct 入口和 Steps 2–8 的 7 个 previous 入口。Step 7 direct 均到达 phase 4，caption 与 accessible name 同时描述 Router 429 和 coordinator 503；恢复旧固定标签的负控被检出。可复跑 `BASE=http://localhost:4631/learning-sglang OUT=.bot/out/omni90-aria-after node .bot/out/omni90-aria-audit.mjs`。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO，must-fix 0**，确认一行修复覆盖 finding，机制与文案无回归。R1 为「两个独立例子都满了：C 在 Router 例子收到 429，在 coordinator 例子收到 503，都不会继续往下发。」Step 7 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，剩余内容洞和机械显示洞 **0**。Omni-90 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **硬门**：最终 `npm run build` **77 页**通过；Chapter 6 transcript 重生成 **8 步、0 flags**，SHA-256 `a175043cc7239dee31ae6d1ef8dca8dc1641228964f7ab849e6e9e3e9161c9d9`，与已提交文件一致；Step 7 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 6`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 7 中文三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：最终相截图 `.bot/out/omni90-aria-after/s7-en-desktop-final.png` 和 `s7-zh-390-final.png` 在采集前核对 counter `07 / 08` 与 phase 4。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自最终源码、transcript、真实 DOM、逐入口断言、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术、全站回归或主人最终视觉验收。自起 **4631** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4631`，打开 `http://localhost:4631/learning-sglang/omni/ch/06-batching-backpressure/?step=7`。本轮只取一个 P2，下轮先重读 direction 和 review。
+
+---
+
 ## 2026-12-01 11:07 PST · lane d · Voxt Ch.15 Step 3 ARIA reads recordRunes (voxt-1201-0521)
 
 - **范围**：按 direction 的 lane d 下一单元，只处理 `voxt-1201-0521` 里已复现的 **Ch.15 Step 3 ARIA 字数**，不扫其余 19 个 P2。本线书内没有待修的开放 P0／P1（Voxt-31／33／34／35／38／39／40 与 Voxt-23 均归为作者材料，待固定复审，不返工）。
