@@ -96,7 +96,7 @@ $$(W_q,S_w)=\mathcal{Q}_w(W_{16}),\qquad (A_q,S_a)=\mathcal{Q}_a(A_{16})$$
 | $\mathcal{Q}_w$ | 带 scale 的离线权重量化 | <code>convert_<wbr>hf_<wbr>to_<wbr>fp8.py</code> |
 | $W_q,S_w$ | FP8 权重及对应 scale | 转换后的 checkpoint |
 | $A_{16}$ | 当前高精度激活值 | rollout 计算产生 |
-| $\mathcal{Q}_a$ | 动态激活量化 | 支持的 FP8 矩阵乘法 |
+| $\mathcal{Q}_a$ | 动态激活量化 | <code>rollout 支持的 FP8 <wbr>矩阵乘法路径</code> |
 | $A_q,S_a$ | 当前 FP8 激活值及 scale | 需要时生成 |
 
 ### 代入图上的数
@@ -115,7 +115,7 @@ Post-training quantization（PTQ，训练后量化）只转换训练好的 check
 
 训练也需要 FP8 矩阵乘法，但它要在前向和反向中使用，同时保留高精度训练状态。下一步打开训练路径。
 
-来源：<code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code> 的 `examples/low_precision/README.md:23-27` 和 `tools/convert_hf_to_fp8.py:179-188`；`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`；zero-to-sglang 第 3 部分第 2 章 §2.1–2.2。
+来源：<code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code> 的 `examples/low_precision/README.md:23-27` 和 `tools/convert_hf_to_fp8.py:179-188`；`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`；zero-to-sglang 第 3 部分第 2 章。
 
 ## 第 4 步 · 在训练内部使用 FP8 矩阵乘法
 

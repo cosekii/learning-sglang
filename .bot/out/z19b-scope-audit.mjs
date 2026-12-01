@@ -8,8 +8,8 @@ const chapters = {
     step: 3,
     total: 8,
     required: {
-      en: ['W8A8-FP8', '128 × 128', 'Post-training quantization', 'quantization-aware training (QAT)'],
-      zh: ['W8A8-FP8', '128 × 128', 'Post-training quantization', 'quantization-aware training（QAT'],
+      en: ['W8A8-FP8', '128 × 128', 'Post-training quantization', 'quantization-aware training (QAT)', "Rollout’s supported FP8 matrix-multiplication path"],
+      zh: ['W8A8-FP8', '128 × 128', 'Post-training quantization', 'quantization-aware training（QAT', 'rollout 支持的 FP8 矩阵乘法路径'],
     },
   },
   '10-int4-qat-rollout': {
@@ -89,6 +89,7 @@ try {
     check(state.expanded === 'true' && state.counter === `0${chapter.step}/0${chapter.total}`, `${name}: wrong identity ${state.counter}`);
     check(state.focusInside, `${name}: focus did not enter the drawer`);
     for (const required of chapter.required[lang]) check(state.text.includes(required), `${name}: missing ${required}`);
+    check(!state.text.includes('§2.1–2.2'), `${name}: over-specific course section remains`);
     check(state.overflow <= 1 && !state.pageOverflow && !state.katexErrors && !state.rawMath, `${name}: rendering failed ${JSON.stringify({ ...state, text: undefined })}`);
     check(state.minFont >= 10, `${name}: stage font ${state.minFont} on ${state.minFontText}`);
     if (width === 1440) check(state.captionLines <= 3.1, `${name}: caption has ${state.captionLines} lines`);

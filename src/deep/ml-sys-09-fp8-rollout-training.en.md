@@ -96,7 +96,7 @@ $$(W_q,S_w)=\mathcal{Q}_w(W_{16}),\qquad (A_q,S_a)=\mathcal{Q}_a(A_{16})$$
 | $\mathcal{Q}_w$ | Offline weight quantization with scales | <code>convert_<wbr>hf_<wbr>to_<wbr>fp8.py</code> |
 | $W_q,S_w$ | FP8 weights and their scales | Converted checkpoint |
 | $A_{16}$ | Current higher-precision activation | Produced during rollout computation |
-| $\mathcal{Q}_a$ | Dynamic activation quantization | Supported FP8 multiplication |
+| $\mathcal{Q}_a$ | Dynamic activation quantization | <code>Rollout's supported FP8 matrix-<wbr>multiplication path</code> |
 | $A_q,S_a$ | Current FP8 activation and scale | Produced when needed |
 
 ### The numbers on the stage
@@ -115,7 +115,7 @@ Post-training quantization (PTQ) converts an already trained checkpoint without 
 
 Training also needs FP8 matrix multiplications, but it must run them in forward and backward while retaining higher-precision training state. The next step opens that path.
 
-Sources: <code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code>, `examples/low_precision/README.md:23-27` and `tools/convert_hf_to_fp8.py:179-188`; `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`; zero-to-sglang Part III Chapter 2 §2.1–2.2.
+Sources: <code>THUDM/<wbr>slime@<wbr>15fbd2ef<wbr>82c765fe<wbr>22f78e28<wbr>8db2bb79<wbr>ebf582bd</code>, `examples/low_precision/README.md:23-27` and `tools/convert_hf_to_fp8.py:179-188`; `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:40-54`; zero-to-sglang Part III Chapter 2.
 
 ## Step 4 · Use FP8 matrix multiplies inside training
 

@@ -1,0 +1,617 @@
+{
+  "slug": "09-fp8-rollout-training",
+  "step": 3,
+  "failures": [],
+  "stateCount": 8,
+  "minFont": 10.76,
+  "states": [
+    {
+      "name": "s3-en-1440-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -412.890625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -417.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -431.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -434.421875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -436.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -438.296875
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 14.806,
+      "minFontText": "loops",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-en-360-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -284.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -289.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -302.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -305.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -307.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -309.703125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 10.76,
+      "minFontText": "loops",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-en-390-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -314.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -319.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -332.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -335.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -337.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -339.703125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.76,
+      "minFontText": "loops",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-en-430-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -354.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -359.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -372.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -375.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -377.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -379.703125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.094,
+      "minFontText": "loops",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-zh-1440-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -412.890625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -417.9375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -431.5625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -434.421875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -436.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -438.296875
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 14.806,
+      "minFontText": "循环",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-zh-360-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -284.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -289.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -302.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -305.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -307.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -309.703125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 10.76,
+      "minFontText": "循环",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-zh-390-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -314.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -319.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -332.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -335.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -337.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -339.703125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.76,
+      "minFontText": "循环",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s3-zh-430-deep",
+      "expanded": "true",
+      "counter": "03/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Wq​,Sw​",
+          "scroll": 2,
+          "scrollSize": 46,
+          "right": -354.296875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Aq​,Sa​",
+          "scroll": 2,
+          "scrollSize": 41,
+          "right": -359.34375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "W16​",
+          "scroll": 2,
+          "scrollSize": 27,
+          "right": -372.96875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "A16​",
+          "scroll": 2,
+          "scrollSize": 24,
+          "right": -375.828125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qw​",
+          "scroll": 2,
+          "scrollSize": 22,
+          "right": -377.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "Qa​",
+          "scroll": 2,
+          "scrollSize": 20,
+          "right": -379.703125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.094,
+      "minFontText": "循环",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}
