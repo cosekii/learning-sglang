@@ -54,10 +54,10 @@ Public baseline: `sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be`; paths a
 
 ### On the stage
 
-- The stage builds in order: the `system` card, then the optional `history` card, then the `user` card, and finally the reuse line.
-- `system` carries reusable instructions for the model: role, task and output contract, plus cleanup rules when used. Its content stays stable across runs.
-- The dashed `history` card is optional. It can hold examples or earlier conversation turns; a request omits it when none are needed.
-- The blue `user` card holds this run's input: recognized text, a selection, typed text or a Rewrite instruction. Each task chooses its own fields.
+- The stage builds one ordered `messages` list: `system` drops into slot 1, optional `history` fills slot 2, and `user` drops into slot 3. A second run then swaps only slot 3, so the order and the stable instructions stay in place.
+- `system` carries reusable instructions for the model: role, task and output contract, plus cleanup rules when used. Its content and slot stay stable across runs.
+- The dashed `history` slot is optional. It can hold examples or earlier conversation turns; a request omits it when none are needed.
+- The blue `user` slot holds this run's input: recognized text, a selection, typed text or a Rewrite instruction. In the second run the same slot changes from “Good morning.” to “Meeting at noon.”; slots 1 and 2 keep their text.
 - These labelled parcels form an ordered message list for Chapter 5's request route. “Stable” describes the content, not a latency or cache measurement.
 
 ### Why keep input out of the stable instructions

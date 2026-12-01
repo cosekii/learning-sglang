@@ -96,7 +96,7 @@
   //   the failed exit, then the Rewrite failure and its failed exit.
   // Step 8: the answer card frame, the truncated answer, the move into the
   //   answer card, then Done and the zero unseen inserts.
-  const PHASE_COUNTS = [5, 5, 7, 8, 6, 6, 7, 5];
+  const PHASE_COUNTS = [5, 6, 7, 8, 6, 6, 7, 5];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -170,37 +170,31 @@
       {:else if step === 1}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE REQUEST · ORDERED MESSAGES', '一个请求 · 按顺序排列的消息')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('message = one labelled parcel for the model', '消息 = 交给模型的一份带标签内容')}</text>
+        <rect x={phone ? 16 : 40} y={phone ? 76 : 74} width={phone ? 268 : 640} height={phone ? 352 : 236} rx="11" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+        <text x={phone ? 28 : 58} y={phone ? 98 : 96} class="label">{t('MESSAGES · SENT IN THIS ORDER', '消息 · 按这个顺序发出')}</text>
         {#each [
-          { name: '1 · SYSTEM', nameZh: '1 · SYSTEM', detail: 'reusable instructions', detailZh: '可复用的说明', lines: ['role · task · output rules'], linesZh: ['角色 · 任务 · 输出约定'], note: 'stays stable across runs', noteZh: '跨多次运行保持稳定' },
-          { name: '2 · HISTORY · OPTIONAL', nameZh: '2 · HISTORY · 可选', detail: 'examples or earlier turns', detailZh: '示例或前几轮对话', lines: ['only when the task needs them'], linesZh: ['只有任务需要时才加入'], note: 'between system and user', noteZh: '位于 system 和 user 之间' },
-          { name: '3 · USER', nameZh: '3 · USER', detail: 'this run’s input', detailZh: '本次运行的输入', lines: ['recognized text · selection'], linesZh: ['识别文字 · 选区'], note: 'typed text · instruction', noteZh: '框内输入 · 指令' },
+          { name: '1 · SYSTEM', nameZh: '1 · SYSTEM', detail: 'role · task · output rules', detailZh: '角色 · 任务 · 输出约定', tag: 'STAYS STABLE', tagZh: '保持稳定' },
+          { name: '2 · HISTORY', nameZh: '2 · HISTORY', detail: 'examples or earlier turns', detailZh: '示例或前几轮对话', tag: 'OPTIONAL', tagZh: '可选' },
+          { name: '3 · USER', nameZh: '3 · USER', detail: '“Good morning.”', detailZh: '“Good morning.”', tag: 'NEW EACH RUN', tagZh: '每次换新' },
         ] as role, i}
-          {@const x = phone ? 25 : 25 + i * 230}
-          {@const y = phone ? 78 + i * 155 : 88}
-          {@const w = phone ? 250 : 210}
-          {@const h = phone ? 125 : 190}
+          {@const rx = phone ? 26 : 56}
+          {@const ry = phone ? 112 + i * 102 : 118 + i * 64}
+          {@const rw = phone ? 248 : 608}
+          {@const rh = phone ? 88 : 56}
           {#if phase >= i + 1}
-            <g in:fly={{ y: 40, duration: 500 }}>
-              {#if i > 0}
-                {#if phone}
-                  <line x1="150" y1={y - 26} x2="150" y2={y - 5} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" />
-                {:else}
-                  <line x1={x - 20} y1={y + h / 2} x2={x - 8} y2={y + h / 2} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" />
-                {/if}
-              {/if}
-              <rect {x} {y} width={w} height={h} rx="10" fill={i === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={i === 2 ? 2 : 1.5} stroke-dasharray={i === 1 ? '5 4' : undefined} />
-              <text x={x + w / 2} y={y + 27} text-anchor="middle" class="label" fill={i === 2 ? 'var(--accent)' : 'var(--fg)'}>{t(role.name, role.nameZh)}</text>
-              <text x={x + w / 2} y={y + 57} text-anchor="middle" class="value small">{t(role.detail, role.detailZh)}</text>
-              <text x={x + w / 2} y={y + (phone ? 82 : 101)} text-anchor="middle" class="detail">{t(role.lines[0], role.linesZh[0])}</text>
-              <text x={x + w / 2} y={y + (phone ? 105 : 137)} text-anchor="middle" class="detail">{t(role.note, role.noteZh)}</text>
-              {#if !phone && i === 0}
-                <text x={x + w / 2} y={y + 161} text-anchor="middle" class="detail">{t('cleanup rules when used', '需要时还有清理规则')}</text>
-              {/if}
+            <g in:fly={{ y: 24, duration: 450 }}>
+              <rect x={rx} y={ry} width={rw} height={rh} rx="8" fill={i === 2 ? 'var(--accent-soft)' : 'white'} stroke={i === 2 ? 'var(--accent)' : 'var(--line)'} stroke-width={i === 2 ? 2 : 1.5} stroke-dasharray={i === 1 ? '5 4' : undefined} />
+              <text x={rx + 14} y={ry + 23} class="label" fill={i === 2 ? 'var(--accent)' : 'var(--fg)'}>{t(role.name, role.nameZh)}</text>
+              <text x={rx + rw - 14} y={ry + 23} text-anchor="end" class="detail" fill={i === 2 && phase >= 4 ? 'var(--accent)' : 'var(--muted)'}>{i === 2 && phase >= 4 ? t('NEW INPUT', '新输入') : t(role.tag, role.tagZh)}</text>
+              <text x={rx + 14} y={ry + (phone ? 50 : 41)} class="detail" fill={i === 2 && phase >= 4 ? 'var(--accent)' : 'var(--fg)'} transition:fade>{i === 2 && phase >= 4 ? '“Meeting at noon.”' : t(role.detail, role.detailZh)}</text>
             </g>
           {/if}
         {/each}
         {#if phase >= 4}
-          <text x={W / 2} y={phone ? 565 : 325} text-anchor="middle" class="cut" transition:fade>{t('REUSE THE INSTRUCTIONS · REPLACE THE INPUT', '复用说明 · 替换本次输入')}</text>
+          <text x={W / 2} y={phone ? 452 : 330} text-anchor="middle" class="cut" transition:fade>{t('RUN 2 · SLOTS 1 AND 2 STAY · 3 SWAPS', '第 2 次运行 · 第 1、2 格不变 · 第 3 格换新')}</text>
+        {/if}
+        {#if phase >= 5}
+          <text x={W / 2} y={phone ? 486 : 356} text-anchor="middle" class="cut" transition:fade>{t('REUSE THE INSTRUCTIONS · REPLACE THE INPUT', '复用说明 · 替换本次输入')}</text>
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('History can be empty when there are no earlier turns.', '没有前几轮对话时，history 可以为空。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Each run supplies a new user input.', '每次运行都会提供新的 user 输入。')}</text>
