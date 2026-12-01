@@ -416,7 +416,7 @@
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
             <rect x={168 + i * 24} y="398" width="20" height="25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           {/each}
-          <text x="360" y="450" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} prompt + {N.CONTEXT_ANSWER_POSITIONS} generated = {N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP}</text>
+          <text x="360" y="450" text-anchor="middle" class="result">{t(`${N.CONTEXT_PROMPT_POSITIONS} prompt + ${N.CONTEXT_ANSWER_POSITIONS} generated = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`, `${N.CONTEXT_PROMPT_POSITIONS} 个 prompt + ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token = ${N.CONTEXT_REQUIRED_POSITIONS} ≤ ${N.CONTEXT_RESIZED_CAP}`)}</text>
           <text x="360" y="476" text-anchor="middle" class="small">{t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS} · no engine state restored`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS} · 不恢复引擎状态`)}</text>
         </g>
         <rect x="225" y="500" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -452,7 +452,7 @@
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
             <rect x={46 + i * 13} y="515" width="11" height="23" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           {/each}
-          <text x="150" y="568" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} prompt + {N.CONTEXT_ANSWER_POSITIONS} generated = {N.CONTEXT_REQUIRED_POSITIONS}</text>
+          <text x="150" y="568" text-anchor="middle" class="result">{t(`${N.CONTEXT_PROMPT_POSITIONS} prompt + ${N.CONTEXT_ANSWER_POSITIONS} generated = ${N.CONTEXT_REQUIRED_POSITIONS}`, `${N.CONTEXT_PROMPT_POSITIONS} 个 prompt + ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token = ${N.CONTEXT_REQUIRED_POSITIONS}`)}</text>
           <text x="150" y="594" text-anchor="middle" class="small">{t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS}`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS}`)}</text>
           <text x="150" y="618" text-anchor="middle" class="small">{t('no engine state restored', '不恢复引擎状态')}</text>
         </g>

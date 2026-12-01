@@ -110,6 +110,7 @@ async function capture(page, combo, phase) {
     check(joined.includes(combo.lang === 'zh' ? '客户端重交' : 'client resubmits'), `${name}: client resubmission bridge missing`);
     check(joined.includes(combo.lang === 'zh' ? '重算全部 16' : 'recompute all 16'), `${name}: recomputation after resubmission missing`);
     check(joined.includes(combo.lang === 'zh' ? '不恢复引擎状态' : 'no engine state restored'), `${name}: request-state boundary missing`);
+    check(combo.lang === 'zh' ? joined.includes('个已生成 token') && !joined.includes('generated') : joined.includes('generated ='), `${name}: prompt/generated line is not localized`);
     check(!joined.includes('generation can continue') && !joined.includes('same request fits') && !joined.includes('生成可以继续'), `${name}: unconditional generation continuation remains`);
   }
   const record = { name, ...combo, phase, signature: hash(state.mechanism), ...state, mechanism: undefined };
