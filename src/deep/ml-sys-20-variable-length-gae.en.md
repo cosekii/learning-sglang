@@ -211,3 +211,48 @@ Row A changes from $[1,2,0,0]$ to $[0,0,2,1]$, then to $[0,0,2,1,0,0]$. Its firs
 The next step flattens the six row-chunks and computes their local scans with one visible matrix expression.
 
 Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:464-490` (delta construction, reversal and chunk padding). The direct call's $C=3$ is constructed for this chapter and is not a wrapper option.
+
+## Step 6 · Six row-chunks share one matrix multiplication
+
+**One sentence.** The direct $C=3$ call flattens six row-chunks into one $6\times3$ input and represents their six logical local scans with one matrix multiplication.
+
+### On the stage
+
+- The six input rows are A·c0, A·c1, B·c0, B·c1, C·c0 and C·c1. Each holds three reversed deltas from Step 5.
+- Flattening removes the gaps between response groups and produces `deltas_flat` with shape $[6,3]$. This is a shape change, not six separate calls.
+- The shared $3\times3$ matrix $M$ appears next. On and above its diagonal, $M_{i,j}=0.5^{j-i}$; below the diagonal it is zero.
+- One output row appears per phase. Orange cells are local results used by the next step. Grey cells in each second chunk are computed by the matrix expression but not written into `S_rev`.
+- `effectiveLengths=[3,1]` means chunk 0 uses all three local values and chunk 1 uses only its first. The stage labels the other two values as unused rather than pretending they enter the carry calculation.
+- The final statement is `6 logical local scans · one @`. It describes `deltas_flat @ M`, not a timing result or a kernel-launch count.
+
+### Formula and symbols
+
+$$M_{i,j}=\begin{cases}w^{j-i},&j\ge i\\0,&j<i\end{cases},\qquad w=0.5$$
+$$S_{\mathrm{local\_flat}}=\mathrm{deltas\_flat}\,@\,M$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| `deltas_flat` | Six reversed row-chunks | Shape $[6,3]$ from Step 5 |
+| $M$ | Shared local-scan weights | $w=\gamma\lambda=0.5$ |
+| $S_{\mathrm{local\_flat}}$ | Local result for every row-chunk | Shape $[6,3]$ |
+| $i,j$ | Input and output positions within a chunk | Matrix axes: 0, 1, 2 |
+| `effectiveLengths` | Values later written from each chunk | Pinned implementation: $[3,1]$ here |
+
+### The numbers on the stage
+
+| Row-chunk | Reversed delta input | Local output |
+|---|---|---|
+| A·c0 | $[0,0,2]$ | $[0,0,2]$ |
+| A·c1 | $[1,0,0]$ | $[1,0.5,0.25]$ |
+| B·c0 | $[0,3,2]$ | $[0,3,3.5]$ |
+| B·c1 | $[1,0,0]$ | $[1,0.5,0.25]$ |
+| C·c0 | $[4,3,2]$ | $[4,5,4.5]$ |
+| C·c1 | $[1,0,0]$ | $[1,0.5,0.25]$ |
+
+For C·c0, the first output is $4$, the second is $3+0.5\times4=5$, and the third is $2+0.5\times3+0.25\times4=4.5$. `numbers.ts` also checks every matrix row against an independent forward recurrence.
+
+### Next
+
+Local scans omit the previous chunk's state. The next step consumes one carry from chunk 0 into chunk 1 for each response, then contrasts the wrapper default $C=128$.
+
+Source: `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:493-534` (shared matrix, local scan and effective lengths).

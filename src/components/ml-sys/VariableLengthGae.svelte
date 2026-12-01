@@ -44,6 +44,13 @@
     mobileTitle: 'Reverse 4 · pad to 6', mobileTitleZh: '反转 4 格 · 补到 6 格',
     foot: 'Direct teaching call; the wrapper does not pass C=3.', footZh: '这是直接教学调用；wrapper 没有传 C=3。',
     mobileFoot: 'Direct call · wrapper does not pass C=3.', mobileFootZh: '直接调用 · wrapper 未传 C=3。',
+  }, {
+    caption: 'C = 3 makes six logical local scans. One matrix multiplication represents all six.',
+    captionZh: 'C=3 产生 6 个局部扫描。一次矩阵乘法表示全部 6 个。',
+    title: 'Six row-chunks share one matrix multiplication', titleZh: '6 个 row-chunk 共用一次矩阵乘法',
+    mobileTitle: '6 row-chunks · one matrix multiply', mobileTitleZh: '6 个 row-chunk · 一次矩阵乘法',
+    foot: 'Shape and data view; no timing or kernel-launch claim.', footZh: '只展示形状和数据；不声称耗时或 kernel 启动次数。',
+    mobileFoot: 'Data shapes · no timing or launch claim.', mobileFootZh: '数据形状 · 不计时或启动次数。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -62,7 +69,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 5, 5];
+  const PHASE_COUNTS = [4, 6, 6, 5, 5, 9];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -85,7 +92,14 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [650, 1080, 920, 1220, 950][step] : [500, 620, 630, 700, 820][step]);
+  const H = $derived(phone ? [650, 1080, 920, 1220, 950, 1350][step] : [500, 620, 630, 700, 820, 760][step]);
+  const localRows = N.GAE_BATCH.rows.flatMap((row) => row.chunks.map((input, chunk) => ({
+    id: `${row.id}·c${chunk}`,
+    rowId: row.id,
+    chunk,
+    input,
+    local: row.localChunks[chunk],
+  })));
   const gridX = $derived(phone ? 42 : 62);
   const gridY = $derived(phone ? 150 : 130);
   const cellW = $derived(phone ? 52 : 96);
@@ -382,6 +396,95 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: how do six row-chunks compute together?', '下一步：6 个 row-chunk 怎样一起算？')}</text>
+      {/if}
+      {#if step === 5}
+        {#if !phone}
+          <text x={W / 2} y="60" text-anchor="middle" class="mono">deltas_flat [6,3] @ M [3,3] = S_local_flat [6,3]</text>
+        {:else}
+          <text x={W / 2} y="55" text-anchor="middle" class="mono">deltas_flat [6,3] @ M [3,3]</text>
+          <text x={W / 2} y="80" text-anchor="middle" class="mono">= S_local_flat [6,3]</text>
+        {/if}
+        <rect x={phone ? 25 : 95} y="96" width="14" height="14" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 47 : 117} y="107" class="tiny">{t('reversed δ', '反转 δ')}</text>
+        <rect x={phone ? 133 : 230} y="96" width="14" height="14" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 155 : 252} y="107" class="tiny">{t('local result', '局部结果')}</text>
+        <rect x={phone ? 225 : 372} y="96" width="14" height="14" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />
+        <text x={phone ? 247 : 394} y="107" class="tiny">{t('unused', '不使用')}</text>
+
+        {#if !phone}
+          <text x="20" y="145" class="small strong">deltas_flat · [6,3]</text>
+          <text x="280" y="145" class="small strong" opacity={phase >= 2 ? 1 : 0}>M · [3,3]</text>
+          <text x="465" y="145" class="small strong">S_local_flat · [6,3]</text>
+          <text x="250" y="205" class="result">@</text>
+          <text x="435" y="205" class="result">=</text>
+          {#each localRows as row, i}
+            {@const groupGap = phase >= 1 ? 0 : 10}
+            {@const y = 180 + i * 55 + Math.floor(i / 2) * groupGap}
+            <text x="20" y={y + 25} class="tiny strong">{row.id}</text>
+            {#each row.input as value, c}
+              <rect x={70 + c * 55} y={y} width="50" height="38" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x={95 + c * 55} y={y + 25} text-anchor="middle" class="small">{value}</text>
+            {/each}
+            {#if phase >= i + 3}
+              <g class="reveal" data-local-row={row.id}>
+                <text x="465" y={y + 25} class="tiny strong">{row.id}</text>
+                {#each row.local as value, c}
+                  {@const unused = row.chunk === 1 && c >= 1}
+                  <rect x={515 + c * 55} y={y} width="50" height="38" rx="5" fill={unused ? 'var(--bg)' : 'var(--gen-soft)'} stroke={unused ? 'var(--muted)' : 'var(--gen)'} stroke-dasharray={unused ? '3 2' : '0'} />
+                  <text x={540 + c * 55} y={y + 25} text-anchor="middle" class="small">{value}</text>
+                {/each}
+              </g>
+            {/if}
+          {/each}
+          {#if phase >= 1}
+            <rect x="12" y="165" width="222" height={6 * 55 + 5} rx="8" fill="none" stroke="var(--fg)" stroke-width="2" />
+            <text x="125" y="540" text-anchor="middle" class="tiny">6 row-chunks → one [6,3] input</text>
+          {/if}
+          {#if phase >= 2}
+            {#each N.GAE_BATCH.directC3.M as row, r}
+              {#each row as value, c}
+                <rect x={280 + c * 46} y={180 + r * 55} width="42" height="38" rx="5" fill="var(--panel)" stroke="var(--line)" />
+                <text x={301 + c * 46} y={205 + r * 55} text-anchor="middle" class="tiny">{value}</text>
+              {/each}
+            {/each}
+            <text x="349" y="370" text-anchor="middle" class="tiny">Mᵢⱼ = 0.5ʲ⁻ⁱ · j ≥ i</text>
+          {/if}
+        {:else}
+          <text x="90" y="135" class="small strong" opacity={phase >= 2 ? 1 : 0}>M · [3,3]</text>
+          {#if phase >= 2}
+            {#each N.GAE_BATCH.directC3.M as row, r}
+              {#each row as value, c}
+                <rect x={90 + c * 45} y={155 + r * 45} width="40" height="35" rx="5" fill="var(--panel)" stroke="var(--line)" />
+                <text x={110 + c * 45} y={178 + r * 45} text-anchor="middle" class="tiny">{value}</text>
+              {/each}
+            {/each}
+            <text x="150" y="310" text-anchor="middle" class="tiny">Mᵢⱼ = 0.5ʲ⁻ⁱ · j ≥ i</text>
+          {/if}
+          {#each localRows as row, i}
+            {@const y = 350 + i * 140}
+            <rect x="25" y={y} width="250" height="125" rx="10" fill={phase >= 1 ? 'var(--panel)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x="40" y={y + 24} class="small strong">{row.id}</text>
+            <text x="40" y={y + 50} class="mono">δ [{row.input.join(', ')}]</text>
+            {#if phase >= i + 3}
+              <g class="reveal" data-local-row={row.id}>
+                {#each row.local as value, c}
+                  {@const unused = row.chunk === 1 && c >= 1}
+                  <rect x={40 + c * 70} y={y + 62} width="60" height="32" rx="5" fill={unused ? 'var(--bg)' : 'var(--gen-soft)'} stroke={unused ? 'var(--muted)' : 'var(--gen)'} stroke-dasharray={unused ? '3 2' : '0'} />
+                  <text x={70 + c * 70} y={y + 84} text-anchor="middle" class="small">{value}</text>
+                {/each}
+              </g>
+            {/if}
+            <text x="40" y={y + 114} class="tiny">{row.chunk === 0 ? t('all 3 written', '3 个都写入') : t('only first value written', '只写入第一个值')}</text>
+          {/each}
+        {/if}
+        {#if phase >= 8}
+          <g class="reveal" data-local-scans="6">
+            <rect x={phone ? 25 : 85} y={phone ? 1220 : 575} width={phone ? 250 : 550} height="72" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={W / 2} y={phone ? 1250 : 605} text-anchor="middle" class="result">6 {t('logical local scans · one @', '个局部扫描 · 一次 @')}</text>
+            <text x={W / 2} y={phone ? 1276 : 630} text-anchor="middle" class="tiny">effectiveLengths = [3, 1] · {t('second chunk writes only its first value', '第二个 chunk 只写入第一个值')}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 40} text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t('Next: what must cross each chunk boundary?', '下一步：每个 chunk 边界要传什么？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
