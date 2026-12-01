@@ -7,6 +7,7 @@ export const mlSysParts: Part[] = [
   { id: 'rollout', title: 'Rollout scheduling', blurb: 'Train on finished work and account for unfinished requests.', titleZh: 'Rollout 调度', blurbZh: '用已完成请求先训练，再处理未完成请求。' },
   { id: 'rolloutTradeoffs', title: 'Rollout tradeoffs', blurb: 'Compare routing, training memory and graph capacity by the waits they change.', titleZh: 'Rollout 取舍', blurbZh: '比较路由、训练显存和图容量各自改变哪种等待。' },
   { id: 'longRollout', title: 'Long-sequence RL', blurb: 'Parallelize the advantage scan without a quadratic matrix.', titleZh: '长序列 RL', blurbZh: '不用二次方矩阵，也能并行计算优势。' },
+  { id: 'rlBatchShapes', title: 'RL batch shapes', blurb: 'Pad uneven responses, scan them together, then slice each result back.', titleZh: 'RL 批次形状', blurbZh: '把不等长回答补成一批计算，再切回原来的长度。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -29,6 +30,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'rollout', slug: '17-partial-rollout', title: 'Partial rollout and unfinished requests', hook: 'Follow request r385 after the first 128 of 512 requests finish.', titleZh: 'Partial rollout 与未完成请求', hookZh: '512 个请求先完成 128 个后，跟着 r385 看清三种处理。', ready: true },
   { part: 'rolloutTradeoffs', slug: '18-rollout-tradeoffs', title: 'Rollout resource tradeoffs', hook: 'Compare prefix routing, gradient accumulation and context-length restarts by the cost each one changes.', titleZh: 'Rollout 的资源取舍', hookZh: '比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本。', ready: true },
   { part: 'longRollout', slug: '19-chunk-scan-gae', title: 'Chunk-Scan GAE', hook: 'Split a long advantage scan into parallel chunks, then carry one state across their boundaries.', titleZh: '分块并行计算 GAE', hookZh: '把长序列的优势计算分块并行，再在块间传递一个状态。', ready: true },
+  { part: 'rlBatchShapes', slug: '20-variable-length-gae', title: 'Variable-length GAE batching', hook: 'Pad three uneven responses, scan them together, then slice nine real results back.', titleZh: '不等长回答的 GAE 合批', hookZh: '把三条不等长回答补成一批计算，再切回 9 个真实结果。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

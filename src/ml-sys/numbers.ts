@@ -668,3 +668,194 @@ export const GAE_EXAMPLE_CARRY_WEIGHTS = GAE_EXAMPLE_DELTAS.slice(0, GAE_EXAMPLE
 export const GAE_CHUNK_KERNEL_CELLS = GAE_BENCH_CHUNK_SIZE ** 2;
 export const GAE_CHUNK_MODEL_CELLS = GAE_BENCH_TOKENS + GAE_CHUNK_KERNEL_CELLS;
 export const GAE_CELL_REDUCTION = GAE_FULL_MATRIX_CELLS / GAE_CHUNK_MODEL_CELLS;
+
+// Chapter 20: a constructed CP1 batch of uneven responses. Counts describe shapes,
+// not kernel launches or elapsed time. The direct C=3 call is a teaching probe;
+// the pinned wrapper calls chunked_gae without chunk_size, whose default is 128.
+type GaeChunkLayout = {
+  chunkSize: number;
+  padPerRow: number;
+  paddedT: number;
+  chunksPerRow: number;
+  rowChunks: number;
+  consumedCarries: number;
+  effectiveLengths: number[];
+};
+
+const makeGaeChunkLayout = (B: number, T: number, chunkSize: number): GaeChunkLayout => {
+  const paddedT = Math.ceil(T / chunkSize) * chunkSize;
+  const chunksPerRow = paddedT / chunkSize;
+  const effectiveLengths = Array(chunksPerRow).fill(chunkSize);
+  effectiveLengths[chunksPerRow - 1] = T - chunkSize * (chunksPerRow - 1);
+  return {
+    chunkSize,
+    padPerRow: paddedT - T,
+    paddedT,
+    chunksPerRow,
+    rowChunks: B * chunksPerRow,
+    consumedCarries: B * (chunksPerRow - 1),
+    effectiveLengths,
+  };
+};
+
+const padGaeVector = (values: number[], length: number) => [
+  ...values,
+  ...Array(Math.max(0, length - values.length)).fill(0),
+];
+
+const forwardGaeScan = (deltas: number[], w: number) => {
+  let carry = 0;
+  return deltas.map((delta) => {
+    carry = delta + w * carry;
+    return carry;
+  });
+};
+
+const multiplyGaeRow = (row: number[], matrix: number[][]) => matrix[0].map((_, j) =>
+  row.reduce((sum, value, i) => sum + value * matrix[i][j], 0));
+
+const closeGae = (a: number, b: number) => Math.abs(a - b) < 1e-12;
+const checkGae = (condition: boolean, message: string): asserts condition => {
+  if (!condition) throw new Error(`Variable-length GAE example: ${message}`);
+};
+const checkGaeVector = (actual: number[], expected: number[], message: string) => {
+  checkGae(actual.length === expected.length && actual.every((value, i) => closeGae(value, expected[i])), message);
+};
+
+const GAE_VARIABLE_INPUTS = [
+  { id: 'A', rewards: [0, 4], values: [1, 2] },
+  { id: 'B', rewards: [0, 1, 6], values: [1, 2, 3] },
+  { id: 'C', rewards: [0, 1, 2, 8], values: [1, 2, 3, 4] },
+];
+
+const makeVariableGaeBatch = () => {
+  checkGae(GAE_VARIABLE_INPUTS.length > 0, 'the constructed batch must be nonempty');
+  const lengths = GAE_VARIABLE_INPUTS.map((row) => row.rewards.length);
+  const B = lengths.length;
+  const T = Math.max(...lengths);
+  const gamma = 1;
+  const lambd = 0.5;
+  const w = gamma * lambd;
+  const direct = makeGaeChunkLayout(B, T, 3);
+  const wrapperDefault = makeGaeChunkLayout(B, T, 128);
+  const M = Array.from({ length: direct.chunkSize }, (_, i) =>
+    Array.from({ length: direct.chunkSize }, (_, j) => j >= i ? w ** (j - i) : 0));
+
+  const rows = GAE_VARIABLE_INPUTS.map((input) => {
+    const length = input.rewards.length;
+    checkGae(length > 0 && input.values.length === length, `${input.id} inputs must have equal positive lengths`);
+    const paddedRewards = padGaeVector(input.rewards, T);
+    const paddedValues = padGaeVector(input.values, T);
+    checkGaeVector(paddedRewards.slice(0, length), input.rewards, `${input.id} reward prefix changed`);
+    checkGaeVector(paddedValues.slice(0, length), input.values, `${input.id} value prefix changed`);
+    checkGae(paddedRewards.slice(length).every((value) => value === 0), `${input.id} reward pads must be zero`);
+    checkGae(paddedValues.slice(length).every((value) => value === 0), `${input.id} value pads must be zero`);
+
+    const deltas = paddedRewards.map((reward, t) =>
+      reward + gamma * (t < T - 1 ? paddedValues[t + 1] : 0) - paddedValues[t]);
+    const referenceDeltas = input.rewards.map((reward, t) =>
+      reward + gamma * (t < length - 1 ? input.values[t + 1] : 0) - input.values[t]);
+    const referenceAdvantages = serialGae(referenceDeltas, w);
+    const referenceReturns = referenceAdvantages.map((advantage, t) => advantage + input.values[t]);
+    const paddedAdvantages = serialGae(deltas, w);
+    const paddedReturns = paddedAdvantages.map((advantage, t) => advantage + paddedValues[t]);
+    checkGae(deltas.slice(length).every((value) => value === 0), `${input.id} response-pad deltas must be zero`);
+    checkGae(paddedAdvantages.slice(length).every((value) => value === 0), `${input.id} response-pad advantages must be zero`);
+    checkGaeVector(paddedAdvantages.slice(0, length), referenceAdvantages, `${input.id} padding changed real advantages`);
+    checkGaeVector(paddedReturns.slice(0, length), referenceReturns, `${input.id} returns must equal advantage plus value`);
+
+    const reversedDeltas = [...deltas].reverse();
+    const reversedPaddedDeltas = padGaeVector(reversedDeltas, direct.paddedT);
+    const chunks = Array.from({ length: direct.chunksPerRow }, (_, c) =>
+      reversedPaddedDeltas.slice(c * direct.chunkSize, (c + 1) * direct.chunkSize));
+    const localChunks = chunks.map((chunk) => forwardGaeScan(chunk, w));
+    localChunks.forEach((local, c) => {
+      checkGaeVector(local, multiplyGaeRow(chunks[c], M), `${input.id} chunk ${c} matrix output differs from its recurrence`);
+    });
+
+    let previousState = 0;
+    const globalChunks = localChunks.map((local, c) => {
+      const effectiveLength = direct.effectiveLengths[c];
+      const global = local.map((value, i) => i < effectiveLength ? value + w ** (i + 1) * previousState : null);
+      const last = global[effectiveLength - 1];
+      checkGae(last !== null, `${input.id} chunk ${c} needs an effective final state`);
+      previousState = last;
+      return global;
+    });
+    const carry = globalChunks[0][direct.chunkSize - 1];
+    const secondChunkFirst = globalChunks[1][0];
+    checkGae(carry !== null && secondChunkFirst !== null, `${input.id} direct call needs one consumed carry`);
+
+    const directReversed: number[] = [];
+    globalChunks.forEach((global, c) => {
+      global.slice(0, direct.effectiveLengths[c]).forEach((value) => {
+        checkGae(value !== null, `${input.id} wrote an unused local output`);
+        directReversed.push(value);
+      });
+    });
+    const directAdvantages = directReversed.reverse();
+    checkGaeVector(directAdvantages, paddedAdvantages, `${input.id} direct C=3 result differs from the backward scan`);
+
+    return {
+      ...input,
+      length,
+      paddedRewards,
+      paddedValues,
+      deltas,
+      referenceAdvantages,
+      referenceReturns,
+      paddedAdvantages,
+      paddedReturns,
+      advantages: paddedAdvantages.slice(0, length),
+      returns: paddedReturns.slice(0, length),
+      reversedDeltas,
+      reversedPaddedDeltas,
+      chunks,
+      localChunks,
+      globalChunks,
+      carry,
+      secondChunkFirst,
+      directAdvantages,
+    };
+  });
+
+  const realCells = lengths.reduce((sum, length) => sum + length, 0);
+  const batchCells = B * T;
+  const responsePads = batchCells - realCells;
+  checkGae(lengths.join(',') === '2,3,4' && B === 3 && T === 4, 'constructed lengths must stay 2, 3, 4');
+  checkGae(realCells === 9 && batchCells === 12 && responsePads === 3, 'wrapper cell counts must be 9, 12, 3');
+  checkGae(rows.flatMap((row) => row.advantages).length === 9, 'must slice nine advantages');
+  checkGae(rows.flatMap((row) => row.returns).length === 9, 'must slice nine returns');
+  checkGae(direct.padPerRow === 2 && direct.paddedT === 6 && direct.chunksPerRow === 2, 'direct C=3 layout must be 4 to 6 with two chunks');
+  checkGae(direct.rowChunks === 6 && direct.consumedCarries === 3, 'direct C=3 needs six row-chunks and three carries');
+  checkGae(direct.effectiveLengths.join(',') === '3,1', 'direct C=3 effective lengths must be 3 and 1');
+  checkGae(wrapperDefault.padPerRow === 124 && wrapperDefault.paddedT === 128, 'default C=128 must pad 4 to 128');
+  checkGae(wrapperDefault.chunksPerRow === 1 && wrapperDefault.rowChunks === 3 && wrapperDefault.consumedCarries === 0,
+    'default C=128 needs one chunk per row and no consumed carries');
+  checkGaeVector(rows.map((row) => row.carry), [2, 3.5, 4.5], 'direct carries changed');
+  checkGaeVector(rows.map((row) => row.secondChunkFirst), [2, 2.75, 3.25], 'carry-corrected first values changed');
+
+  return {
+    lengths,
+    B,
+    T,
+    gamma,
+    lambd,
+    w,
+    cpSize: 1,
+    realCells,
+    batchCells,
+    responsePads,
+    rows,
+    directC3: {
+      ...direct,
+      M,
+      totalChunkPads: B * direct.padPerRow,
+      flatInputShape: [direct.rowChunks, direct.chunkSize],
+      flatOutputShape: [direct.rowChunks, direct.chunkSize],
+    },
+    wrapperDefault,
+  };
+};
+
+export const GAE_BATCH = makeVariableGaeBatch();

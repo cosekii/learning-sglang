@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 20-variable-length-gae
+---
+import VariableLengthGae from '../../../components/ml-sys/VariableLengthGae.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-20-variable-length-gae');
+
+<VariableLengthGae client:load {...mlSysNeighbors('20-variable-length-gae')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 constructs three nonempty responses of lengths 2, 3 and 4. `get_advantages_and_returns_batch` in `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:321-355`, derives `B` from the list length and `max_len` from the longest response. The 9, 12 and 3 counts follow from those inputs and apply to each input tensor. This is a new CP1 example, not chapter 19's timing batch. This chapter has no direct zero-to-sglang counterpart.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步构造三条非空回答，长度分别为 2、3、4。`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:321-355` 中，`get_advantages_and_returns_batch` 从列表长度得到 `B`，从最长回答得到 `max_len`。9、12 和 3 都由这些输入推出，并按单个输入 tensor 计数。这是新的 CP1 算例，不是第 19 章的计时批次。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>
