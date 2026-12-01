@@ -99,8 +99,8 @@ $$P=|\{\text{distinct process names}\}|$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $S$ | Number of stages drawn | This step's `talker_ar` and `code2wav` |
-| $C$ | Number of schedulers, one constructed per stage | Per-stage construction in `stage_workers.py` |
-| $P$ | Number of OS processes for these non-TP stages | Count of distinct `StageConfig.process` names |
+| $C$ | Number of schedulers, one constructed per stage | Per-stage construction in <code>stage_<wbr>workers.py</code> |
+| $P$ | Number of OS processes for these non-TP stages | Count of distinct <code>StageConfig.<wbr>process</code> names |
 
 ### The numbers on the stage
 
@@ -139,14 +139,14 @@ The next step shows how tensor parallelism lets one stage use multiple GPUs. Cha
 
 ## Step 3 · One stage uses two GPUs
 
-> **In one line:** `thinker` remains one logical stage. With `tp_size = 2` and `gpu = [0, 1]`, it expands into two TP processes, each using one GPU to work on the same request.
+> **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
 
 ### What the picture shows
 
 - Both panels contain one logical `thinker` stage and request A. On the left, `tp_size = 1` gives one process on GPU 0. On the right, `tp_size = 2` gives two processes on GPUs 0 and 1. Behind this topology, each TP process holds part of the model's weights: the learned numbers used during computation.
 - Orange outlines are OS processes; each blue box keeps a stage and scheduler. The scheduler arranges the process's computation work. The right panel writes `thinker` twice because it shows two TP processes for one logical stage, not two stages or two independent Step 1 replicas.
-- The animation first sends request A through the TP1 process. On the right it forms process 1 on GPU 0, then process 2 on GPU 1 while no request has entered. Only after both processes exist does request A enter process 1, which distributes work so both processes compute on the same request. The one-way arrow shows that distribution. The TP processes also exchange partial results during model execution; those later exchanges are not drawn.
-- Each TP process has its own OS process, scheduler and model runner. This minimal example has one TP process group, one replica and a distinct GPU per TP process.
+- The animation first sends request A through the TP1 process. On the right it forms rank 0, the leader, on GPU 0, then rank 1, the follower, on GPU 1 while no request has entered. Request A then enters only rank 0. The arrows show rank 0 placing A on the internal work queue and rank 1 reading that work. Both ranks compute on the same request. Only rank 0 accepts external requests and sends results to other stages; rank 1 has no external input or output on this slide. Later exchanges of partial results are not drawn.
+- Each TP process has its own OS process, scheduler and model runner. A rank is a TP process's number within this group. This minimal example has one TP process group, one replica and a distinct GPU per TP process.
 
 ### Formula
 
@@ -157,10 +157,10 @@ $$|G|=T,\qquad T=\texttt{tp\_size}$$
 | Symbol | Meaning | Source |
 |---|---|---|
 | $S$ | Number of logical stages | This step has only `thinker` |
-| $T$ | Number of TP processes in one TP group | `stages.thinker.tp_size` |
+| $T$ | Number of TP processes in one TP group | <code>stages.<wbr>thinker.<wbr>tp_size</code> |
 | $P$ | OS processes in this TP group | One expanded OS process per TP process |
 | $C$ | Number of schedulers | One constructed per TP process |
-| $G$ | GPU ids used by this TP group | `stages.thinker.gpu` |
+| $G$ | GPU ids used by this TP group | <code>stages.<wbr>thinker.<wbr>gpu</code> |
 
 These equalities describe only this single-group, single-replica example. $P$ does not count every model process, and $|G|$ does not count every GPU used by the complete service.
 
@@ -192,12 +192,14 @@ The picture does not claim exactly half the memory or twice the speed. Model str
 
 The configuration first gives a TP stage its own logical process, then expands that logical process into $T$ OS processes. With `tp_size > 1`, `gpu` must list $T$ distinct GPU ids. The topology accepts a TP declaration only when the stage's model implementation also supports it. This example uses Qwen3-Omni's `thinker`, which exposes a TP path; it does not assume every stage supports TP.
 
+Rank 0 receives `role="leader"`, the real `recv_endpoint`, and `follower_work_queues`, `follower_abort_queues` and `follower_admin_result_queues`. Rank 1 receives `role="follower"`, `recv_endpoint=""`, and its internal work, abort and admin-result queues. Only rank 0 receives external stage messages and sends results or terminal completions to other stages. Every rank keeps a scheduler and makes scheduling decisions. This step draws only the work queue.
+
 The following sources use sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
 - [`tp_size` default and range: <code>sglang_omni/config/<wbr>schema.py:405-438</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/config/schema.py#L405-L438); [TP GPU-list validation: `:511-529`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/config/schema.py#L511-L529).
 - [A TP stage owns its logical process: <code>sglang_omni/config/<wbr>schema.py:1294-1305</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/config/schema.py#L1294-L1305); [TP process names: <code>sglang_omni/config/<wbr>topology.py:365-397</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/config/topology.py#L365-L397).
-- [TP process, GPU and leader expansion: <code>sglang_omni/pipeline/<wbr>mp_runner.py:449-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L530); [an independent OS process starts per TP process: `stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477).
-- [Stage construction for each TP process: `stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) and [scheduler construction: `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052); [process 1 handles external hand-offs and distributes work: <code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381).
+- [TP process and GPU expansion: <code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461); [leader and follower endpoints and queues: <code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530); [an independent OS process starts per TP process: `stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477).
+- [Stage construction for each TP process: `stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) and [scheduler construction: `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052); [only rank 0 handles external hand-offs and distributes work: <code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381).
 - [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: `pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
 - In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). This step does not expand each layer's partitioning rule.
 

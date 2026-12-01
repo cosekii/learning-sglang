@@ -42,6 +42,20 @@
 
 ---
 
+## 2026-12-01 06:40 PST · lane k1 · Omni-87 Chapter 2 Step 3 TP 请求路线
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `6503f836`，工作树干净。按 direction 只修 **Omni-87**，改动限于 Chapter 2 Step 3、同章双语 deep 的断行、生成 transcript、目标审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：pinned `mp_runner.py:462-530@52aab78e` 给 rank 0 `role="leader"`、真实 `recv_endpoint` 和 follower 的 work／abort／admin 队列；rank 1 是 `role="follower"`、`recv_endpoint=""`。舞台按相位形成 rank 0 leader、rank 1 follower，再让请求 A 只进入 rank 0，经 `rank 0 → internal work queue → rank 1` 分活。两个 rank 各用一张 GPU 处理同一个 A，只有 rank 0 接收外部请求并把结果交给其他 stage。TP1／TP2 面板保持同尺和原有计数，abort／admin 队列只在 deep 说明。
+- **冷读返工**：explore 首轮确认机制正确，但给 **NO-GO**，指出 `rank` 和 `downstream` 只在 deep 解释。现已在台上写明 `rank = TP process number · tp_size = rank count`、`leader talks to other stages · follower reads the work queue`，caption、状态和 ARIA 改用 `other stages`，不再留下未解释的 `downstream`。审计逐相断言这两条大白话。终审 **scoped GO**，无剩余 must-fix。
+- **抽屉硬门**：首轮矩阵另发现 Step 2 英文 360 px 表格横溢 7 px、Step 3 英文 360 px 表格横溢 22 px。给 `stage_workers.py`、`StageConfig.process`、`stages.thinker.tp_size` 和 `stages.thinker.gpu` 加断行机会，并把 `mp_runner.py:462-530` 写全后，相关 deep 与页面横溢均归零；KaTeX 隐藏 MathML 不计作可见溢出。
+- **机制与呈现矩阵**：最终分批报告为 `.bot/out/omni87-after/stage-report.json`、`deep1-report.json`、`deep2-report.json`、`deep3-en-report.json`、`deep3-zh-report.json`，合计 **30 入口、21 舞台状态＋24 deep 状态、`failures=[]`**。覆盖 Step 3 的 English desktop、中文 desktop、中文 390 px、direct／previous 和全部 5 相，以及全章三步英中 1440／360／390／430 px drawer。逐相断言 rank 角色、外部 I/O 权限、内部队列、同一请求、TP1／TP2 计数、新词解释和 ARIA；另查文字重叠、SVG／页面／deep 横溢、caption 裁切、焦点进入、Tab 圈定、Escape 关闭和焦点返回。最低可见字号 **10.760285 CSS px**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 2 transcript **3 步、0 flags、1,297 词**，SHA-256 `af693ffcfb74fd17e7f8c454e3ee1dc36900fb57e9e9ac57c432d7fcbc695753`；readability **3 步、0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 02`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 3 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「rank 0 从外面收下 A，经工作队列分活给 rank 1，并独自把结果交给其他 stage；两个 rank 各用一张 GPU 一起算。」Step 3 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读内容洞与最终 DOM 显示洞 **0**。Omni-87 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **证据边界**：最终 `npm run shot` 代表图为 `.bot/out/omni87-shots/s3-en.png` 和 `.bot/out/omni87-shots-phone/s3-zh.png`；目标审计另存各相位与 drawer 图。当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此未目检或声称视觉通过。结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未跑真实 SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4528** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4528 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4528/learning-sglang/omni/ch/02-spg-topology/?step=3`。下一单元按 direction 为 **Omni-84**，随后 86→85→83；P2 Omni-90 不提前处理。
+
+---
+
 ## 2026-12-01 05:56 PST · lane k1 · Omni-89 Step 4 逐相图例硬门补修
 
 - **范围**：接已推 `732ccaeb` 的复审意见，只改 Step 4 图例、目标审计、生成 transcript 和本报告；核心启动链、双语 deep、其他章和其他书未动。

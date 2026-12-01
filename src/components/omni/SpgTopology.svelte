@@ -35,8 +35,8 @@
     caption: `Put talker_ar and code2wav in one process. Keep two stages and two schedulers; their hand-off can stay inside.`,
     captionZh: `把 talker_ar 和 code2wav 放进同一个进程。stage 和 scheduler 仍各有两个，交接可留在进程内。`,
   }, {
-    caption: `tp_size = ${TP_EXAMPLE_SIZE} and gpu = [0, 1] make two processes share one stage's work. Each uses one GPU; which Step 1 copy takes the next request?`,
-    captionZh: `tp_size = ${TP_EXAMPLE_SIZE}、gpu = [0, 1] 让两个进程一起做一个 stage 的活儿。它们各用一张 GPU；下个请求去哪份？`,
+    caption: `Rank 0 accepts A, queues work for rank 1, and sends results to other stages. Both ranks compute; which Step 1 copy takes next?`,
+    captionZh: `rank 0 接收 A，经内部队列分活给 rank 1，再发结果给其他 stage。两个 rank 一起算；下个请求去哪份？`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -87,8 +87,8 @@
     { x: 375, y: 90, w: 325, h: 300, shared: true },
   ]);
   const tpPanels = $derived(phone ? [
-    { x: 15, y: 100, w: 270, h: 290, tp: false },
-    { x: 15, y: 410, w: 270, h: 290, tp: true },
+    { x: 15, y: 100, w: 270, h: 300, tp: false },
+    { x: 15, y: 420, w: 270, h: 300, tp: true },
   ] : [
     { x: 20, y: 105, w: 325, h: 300, tp: false },
     { x: 375, y: 105, w: 325, h: 300, tp: true },
@@ -101,7 +101,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('Two stages and two schedulers stay unchanged while two separate processes become one shared process', '两个 stage 和两个 scheduler 不变，两个独立进程变成一个共用进程') : t('tp_size two keeps one thinker stage and one request, while two processes on two GPUs share the work', 'tp_size 为 2 时，仍是一个 thinker stage 和同一个请求；两个进程各用一张 GPU，一起算')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('Two stages and two schedulers stay unchanged while two separate processes become one shared process', '两个 stage 和两个 scheduler 不变，两个独立进程变成一个共用进程') : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
       {#if step === 0}
       <text x={phone ? 15 : 30} y={phone ? 18 : 22} class="tag strong">copy = {t(phone ? 'one more stage process' : 'one more process for the same stage', '同一个 stage 多一个进程')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
@@ -248,11 +248,12 @@
       </defs>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
       <text x={phone ? 15 : 30} y="22" class="tag strong">TP = {t('processes computing one stage together', '多个进程一起做一个 stage 的活儿')}</text>
-      <text x={phone ? 15 : 30} y="44" class="tag">tp_size = {t('cooperating process count for one stage', '一起做一个 stage 活儿的进程数')}</text>
+      <text x={phone ? 15 : 30} y="44" class="tag">{t('rank = TP process number · tp_size = rank count', 'rank = TP 进程编号 · tp_size = rank 数')}</text>
       <rect x={phone ? 15 : 30} y="59" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 32 : 48} y="69" class="tag strong">{t('process + GPU', '进程 + GPU')}</text>
       <rect x={phone ? 145 : 235} y="59" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 162 : 253} y="69" class="tag strong">{t('stage + scheduler', 'stage + scheduler')}</text>
+      <text x={phone ? 15 : 30} y="86" class="tag">{t('leader talks to other stages · follower reads the work queue', 'leader 和其他 stage 收发 · follower 读内部工作队列')}</text>
 
       {#each tpPanels as panel}
         {@const innerX = panel.x + 18}
@@ -271,34 +272,38 @@
           {@const targetX = x + cardW / 2}
           {@const visible = !panel.tp || (j === 0 ? phase >= 2 : phase >= 3)}
           {#if !panel.tp || j === 0}
-            <line data-spg="request-arrow" data-panel={panel.tp ? 'tp2' : 'tp1'} x1={centerX} y1={panel.y + 76} x2={targetX} y2={panel.y + 96} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#tp-arrow)" opacity={(panel.tp ? phase >= 4 : phase >= 1) ? 1 : 0} style="transition: opacity 300ms" />
+            <line data-spg="request-arrow" data-panel={panel.tp ? 'tp2' : 'tp1'} data-target={panel.tp ? 'rank-0' : 'process-1'} x1={centerX} y1={panel.y + 76} x2={targetX} y2={panel.y + 96} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#tp-arrow)" opacity={(panel.tp ? phase >= 4 : phase >= 1) ? 1 : 0} style="transition: opacity 300ms" />
           {/if}
-          <g data-spg="tp-rank" data-rank={j} data-panel={panel.tp ? 'tp2' : 'tp1'} opacity={visible ? 1 : 0} style="transition: opacity 300ms">
-            <rect {x} y={panel.y + 100} width={cardW} height="120" rx="9" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" stroke-width="1.6" />
-            <text x={x + 8} y={panel.y + 119} class="tag strong">{t('process', '进程')} {j + 1} · GPU {gpu}</text>
-            <rect x={x + 7} y={panel.y + 130} width={cardW - 14} height="50" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
-            <text x={x + 14} y={panel.y + 149} class="mono strong">thinker</text>
-            <text x={x + 14} y={panel.y + 167} class="tag">{t('stage + scheduler', 'stage + scheduler')}</text>
-            <text data-spg="rank-request" data-panel={panel.tp ? 'tp2' : 'tp1'} x={x + 8} y={panel.y + 203} class="tag strong" opacity={(panel.tp ? phase >= 4 : phase >= 1) ? 1 : 0} style="transition: opacity 300ms">{t('request A', '请求 A')}</text>
+          <g data-spg="tp-rank" data-rank={j} data-panel={panel.tp ? 'tp2' : 'tp1'} data-role={panel.tp ? (j === 0 ? 'leader' : 'follower') : 'single'} data-external-io={panel.tp ? (j === 0 ? 'accept-and-send' : 'none') : 'single'} opacity={visible ? 1 : 0} style="transition: opacity 300ms">
+            <rect {x} y={panel.y + 100} width={cardW} height="112" rx="9" fill="var(--gen-soft)" fill-opacity="0.35" stroke="var(--gen)" stroke-width="1.6" />
+            <text x={x + 8} y={panel.y + 119} class="tag strong">{panel.tp ? `rank ${j} · GPU ${gpu}` : `${t('process', '进程')} ${j + 1} · GPU ${gpu}`}</text>
+            <text x={x + 8} y={panel.y + 136} class="tag">{panel.tp ? (j === 0 ? t('leader · external', 'leader · 对外') : t('follower · internal', 'follower · 内部')) : t('only process', '唯一进程')}</text>
+            <rect x={x + 7} y={panel.y + 142} width={cardW - 14} height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
+            <text x={x + 14} y={panel.y + 158} class="mono strong">thinker</text>
+            <text x={x + 14} y={panel.y + 176} class="tag">{t('stage + scheduler', 'stage + scheduler')}</text>
+            <text data-spg="rank-request" data-panel={panel.tp ? 'tp2' : 'tp1'} x={x + 8} y={panel.y + 207} class="tag strong" opacity={(panel.tp ? phase >= 4 : phase >= 1) ? 1 : 0} style="transition: opacity 300ms">{t('request A', '请求 A')}</text>
           </g>
         {/each}
 
         {#if panel.tp}
-          <g data-spg="tp-cooperation" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
-            <line x1={innerX + cardW / 2} y1={panel.y + 220} x2={innerX + cardW / 2} y2={panel.y + 230} stroke="var(--muted)" />
-            <line x1={innerX + cardW / 2} y1={panel.y + 230} x2={innerX + cardW + 10 + cardW / 2} y2={panel.y + 230} stroke="var(--muted)" marker-end="url(#tp-arrow)" />
-            <line x1={innerX + cardW + 10 + cardW / 2} y1={panel.y + 220} x2={innerX + cardW + 10 + cardW / 2} y2={panel.y + 230} stroke="var(--muted)" />
+          {@const leaderX = innerX + cardW / 2}
+          {@const followerX = innerX + cardW + 10 + cardW / 2}
+          <g data-spg="tp-work-queue" data-request="A" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+            <line data-spg="leader-to-queue" x1={leaderX} y1={panel.y + 212} x2={leaderX} y2={panel.y + 222} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#tp-arrow)" />
+            <line data-spg="queue-to-follower" x1={followerX} y1={panel.y + 224} x2={followerX} y2={panel.y + 214} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#tp-arrow)" />
+            <rect x={innerX} y={panel.y + 224} width={innerW} height="24" rx="7" fill="white" stroke="var(--line)" />
+            <text x={centerX} y={panel.y + 241} text-anchor="middle" class="tag strong">{t('A · internal work queue', 'A · 内部工作队列')}</text>
           </g>
         {/if}
-        <text data-spg="tp-status" data-panel={panel.tp ? 'tp2' : 'tp1'} x={centerX} y={panel.y + 250} text-anchor="middle" class="tag strong" opacity={!panel.tp || phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{panel.tp ? phase >= 4 ? t('process 1 shares work · both processes compute', '进程 1 分活 · 两个进程一起算') : phase >= 3 ? t('both processes ready · no request yet', '两个进程就绪 · 请求尚未进入') : t('process 1 ready · no request yet', '进程 1 就绪 · 请求尚未进入') : phase >= 1 ? t('same request · one process computes', '同一个请求 · 一个进程算') : t('one process on GPU 0', '一个进程在 GPU 0 上')}</text>
-        <text data-spg="tp-count" data-panel={panel.tp ? 'tp2' : 'tp1'} x={centerX} y={panel.y + 274} text-anchor="middle" class="legend strong" opacity={panel.tp ? phase >= 4 ? 1 : 0 : phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{panel.tp ? t(`${TP_EXAMPLE_STAGE_COUNT} stage · ${TP_EXAMPLE_PROCESS_COUNT} processes · ${TP_EXAMPLE_GPU_COUNT} GPUs`, `${TP_EXAMPLE_STAGE_COUNT} 个 stage · ${TP_EXAMPLE_PROCESS_COUNT} 个进程 · ${TP_EXAMPLE_GPU_COUNT} 张 GPU`) : t('1 stage · 1 process · 1 GPU', '1 个 stage · 1 个进程 · 1 张 GPU')}</text>
+        <text data-spg="tp-status" data-panel={panel.tp ? 'tp2' : 'tp1'} x={centerX} y={panel.y + 270} text-anchor="middle" class="tag strong" opacity={!panel.tp || phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{panel.tp ? phase >= 4 ? t('rank 0 only: external in · other stages out', '只有 rank 0 接收外部请求并发给其他 stage') : phase >= 3 ? t('both ranks ready · no request yet', '两个 rank 就绪 · 请求尚未进入') : t('rank 0 ready · no request yet', 'rank 0 就绪 · 请求尚未进入') : phase >= 1 ? t('same request · one process computes', '同一个请求 · 一个进程算') : t('one process on GPU 0', '一个进程在 GPU 0 上')}</text>
+        <text data-spg="tp-count" data-panel={panel.tp ? 'tp2' : 'tp1'} x={centerX} y={panel.y + 291} text-anchor="middle" class="legend strong" opacity={panel.tp ? phase >= 4 ? 1 : 0 : phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{panel.tp ? t(`${TP_EXAMPLE_STAGE_COUNT} stage · ${TP_EXAMPLE_PROCESS_COUNT} processes · ${TP_EXAMPLE_GPU_COUNT} GPUs`, `${TP_EXAMPLE_STAGE_COUNT} 个 stage · ${TP_EXAMPLE_PROCESS_COUNT} 个进程 · ${TP_EXAMPLE_GPU_COUNT} 张 GPU`) : t('1 stage · 1 process · 1 GPU', '1 个 stage · 1 个进程 · 1 张 GPU')}</text>
       {/each}
-      <text data-spg="tp-now" x={W / 2} y={phone ? 730 : 435} text-anchor="middle" class="tag strong">now: {[
+      <text data-spg="tp-now" x={W / 2} y={phone ? 748 : 435} text-anchor="middle" class="tag strong">now: {[
         t('tp_size = 1 forms one process on GPU 0', 'tp_size = 1 形成 GPU 0 上的一个进程'),
         t('request A enters that one process', '请求 A 进入这个进程'),
-        t('tp_size = 2 forms process 1 on GPU 0', 'tp_size = 2 先形成 GPU 0 上的进程 1'),
-        t('process 2 forms on GPU 1; no request has entered', '进程 2 在 GPU 1 上形成；请求尚未进入'),
-        t('request A enters process 1; both processes compute', '请求 A 进入进程 1，两个进程一起算'),
+        t('rank 0 leader forms on GPU 0', 'rank 0 leader 在 GPU 0 上形成'),
+        t('rank 1 follower forms; no request yet', 'rank 1 follower 形成；请求尚未进入'),
+        t('A: rank 0 → work queue → rank 1; both compute', 'A：rank 0 → 工作队列 → rank 1；两个 rank 一起算'),
       ][phase]}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('One request, not two · TP example: ML Ch. 4 Step 1', '同一请求，不是两个请求 · TP 代价例子：ML 第 4 章第 1 步') : t('Same request on every GPU, not different requests · TP cost example: ML Systems Ch. 4 Step 1', '每个 GPU 都算同一个请求，不是各算不同请求 · TP 代价例子：ML Systems 第 4 章第 1 步')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: Chapter 3 Step 1 answers with requests A, B and C.', '下一章第 1 步用请求 A、B、C 回答。')}</text>
