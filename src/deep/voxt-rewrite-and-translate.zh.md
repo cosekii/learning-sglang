@@ -33,7 +33,7 @@
 
 ### 代码里
 
-`readSelection` 读前台 app 的选中文字并写进会话快照，没有选区或读不到时返回 ""（`internal/session/run_selection.go:32-104`）。预算是常量：600 ms 稳定期、每 60 ms 轮询，800 ms 修饰键等待，300 ms 复制预算（`run_selection.go:15-27`）；改写把复制预算换成 1,500 ms 以容纳长选区（`internal/session/session.go:366-370`）。快捷键的键还按着时 helper 报告 `copy: skipped`，Voxt 每 100 ms 重读直到键松开，最后一次在录音结束时（`run_selection.go:47-66`、`run_selection.go:107-109`）。helper 那一侧——U+FFFC 与全空白守卫、剪贴板拍照与放回——是写进协议的（`docs/helper-protocol.md:125`）和它的实现（`helper/Sources/VoxtNewHelperKit/SelectionRead.swift:15-19`）。是否允许 ⌘C 由 app 决定（`AllowCopy`，`run_selection.go:41`；空选区会复制整行的 app 不允许）。
+`readSelection` 读前台 app 的选中文字并写进会话快照，没有选区或读不到时返回 ""（<code>internal/<wbr>session/<wbr>run_selection.<wbr>go:<wbr>32-104</code>）。预算是常量：600 ms 稳定期、每 60 ms 轮询，800 ms 修饰键等待，300 ms 复制预算（`run_selection.go:15-27`）；改写把复制预算换成 1,500 ms 以容纳长选区（<code>internal/<wbr>session/<wbr>session.<wbr>go:<wbr>366-370</code>）。快捷键的键还按着时 helper 报告 `copy: skipped`，Voxt 每 100 ms 重读直到键松开，最后一次在录音结束时（`run_selection.go:47-66`、`run_selection.go:107-109`）。helper 那一侧——U+FFFC 与全空白守卫、剪贴板拍照与放回——是写进协议的（<code>docs/<wbr>helper-protocol.<wbr>md:<wbr>125</code>）和它的实现（<code>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>SelectionRead.<wbr>swift:<wbr>15-19</code>）。是否允许 ⌘C 由 app 决定（`AllowCopy`，`run_selection.go:41`；空选区会复制整行的 app 不允许）。
 
 ### 接下来
 
