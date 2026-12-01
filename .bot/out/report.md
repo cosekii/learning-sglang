@@ -6386,3 +6386,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：只修 deep 呈现，不重打整章机制分，不改 Ch.14 既有分数；Voxt-37 是否关闭归协调固定复审。按 direction 后续只剩 **Voxt-23** 焦点框定点返工（须复跑 189 相位主矩阵与 48 状态焦点矩阵）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`scrollWidth`／`clientWidth` 与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 已停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
+
+---
+
+## 2026-12-01 · lane d · 严格 KaTeX 容纳复测并修 Voxt-37 与 Voxt-32（Ch.14 + Ch.8）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1c873051`（— 实际上游已到 `45a74403`，pull 后 rebase），工作树干净。按 direction 先返工 **Voxt-37**（Ch.14 `meeting-speaker-labels`），随后单独返工 **Voxt-32**（Ch.8 `personal-dictionary`）。两章都只改双语 deep 的公式；未改舞台、caption、组件、其他步／章或第 1 本受保护英文原文；未动 Voxt-23。
+- **复现（固定 `1c873051`）**：新写严格探针 `.bot/out/voxt37-katex-audit.mjs`：真实 `localStorage deep=1` 打开抽屉，逐个断言每个 `.katex-display` 自身 `scrollWidth ≤ clientWidth + 1`，且内部每个 `mtable` 宽度 ≤ 容器（居中溢出不会推高 `scrollWidth`，必须单查表格宽）。Ch.14 Steps 1–6 × 英中 × 1440／360／390／430：**11 处失败**，和固定复审一致——Step 5 英 360 `312/350`、Step 6 英 360 `312/399`、390 `342/399`，另发现 Step 6 英 430 `382/399`、zh Step 6 360 `mtable 316 > 312`。Ch.8 Steps 1–7 同探针：**9 处失败**，除复审的 Step 5 英 360 `312/323`、Step 6 英 360 `312/356`／390 `342/356` 外，还发现 Step 3 英 360 `mtable 318 > 312`、Step 4 英 360 `312/321 · mtable 333`、zh Step 6 360 `mtable 314 > 312`。
+- **根因**：`\begin{aligned}`／长单行 `$$` 的公式表在 360–430 px 的抽屉内容区（约 312 px，`.katex` 实际只有 299 px）放不下；`overflow-x:auto` 让它内部横向滚动，或在居中时两侧被裁。只用 `.deep-body` 的 `scrollWidth` 查不到居中裁切和内部滚动。
+- **修复 Voxt-37**：Step 5 anchor 改成 `gathered` 四短行（`anchor(c)=s`／`if a repeated line labeled c`／`matches an earlier line of s,`／`and has at least 2 words`）；Step 6 评分式改成 `gathered`（`labels correct = 11/11`／`2/3/4 speakers, synthetic`／`old scoring rule`），中文同步拆成 `标签正确率 = 11/11`／`2/3/4 人，合成`／`旧评分口径`。中文 Step 5 本步已容纳，未改。
+- **修复 Voxt-32**：Step 3 hints、Step 4 replace、Step 5 G 定义、Step 6 system 顺序都改成 `gathered` 短行；Step 5 的 `C` 分段式第二支由 `terms named by term or alias` 缩为 `terms the text names`（term-or-alias 规则仍在正文与符号表），中文 Step 6 同样改 `gathered`。英文 Step 3／4／5／6 与中文 Step 6 一起改。
+- **证据**：`.bot/out/voxt37-katex-audit/report.json`（Ch.14 修复后 48 状态 all clear）、`.bot/out/voxt37-katex-audit-pd3/report.json`（Ch.8 修复后 56 状态 all clear）；修复前对照 `.bot/out/voxt37-katex-audit/report.json` 的 11 失败与 `.bot/out/voxt37-katex-audit-pd/report.json` 的 9 失败。探针同时确认 `aria-expanded=true`、无原始 `$$`、无 `.katex-error`、`pageOverflow ≤ 0`。本模型无图像输入，未声称看过截图或视觉通过。
+- **硬门（本地 dev 4321，临时 `--config .bot/out/astro-d.mjs` 设局部 `cacheDir` 绕开共享 `node_modules` 只读缓存）**：`astro build` 77 页；`BOOK=voxt ONLY=14 npm run transcript` 6 steps、零 diff；`BOOK=voxt ONLY=8 npm run transcript` 7 steps、零 diff；`BOOK=voxt ONLY=14 npm run mobile`、`BOOK=voxt ONLY=8 npm run mobile` 均 `no layout breaks at 360, 390, 430 px`。
+- **提交**：`6c62ee4b [d] Fit the Voxt 14 anchor and scoring formulas in the phone drawer (Voxt-37)`、`ac4e6e7f [d] Fit the Voxt 8 dictionary formulas in the phone drawer (Voxt-32)`，已 rebase 后推 `origin/tutorials`。
+- **剩余**：按 direction 下一单元为 **Voxt-23**（P2，Ch.17 Steps 1／2／6 焦点框描边穿过文字；须复跑 189 相位主矩阵与 48 状态焦点矩阵）。两章是否关闭归协调固定复审；未重打整章机制分。
+- **清理**：本轮自起的 4321 dev server 已停止；`ps` 在本沙箱被拒，无法按 ppid 判孤儿 Chrome，未强杀不确定归属的 headless Chrome（其中 390×844 的一个已 kill），未删 `cdp-*` 目录。
