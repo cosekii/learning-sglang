@@ -16,6 +16,13 @@
     mobileTitle: 'A long GAE pass takes seconds', mobileTitleZh: '长序列 GAE 要数秒',
     foot: 'Reported GAE-only timing; hardware and run count are not stated.', footZh: '原文只报告 GAE 耗时；未说明硬件和重复次数。',
     mobileFoot: 'GAE-only report; hardware and run count unstated.', mobileFootZh: '仅 GAE 报告；硬件和重复次数未说明。',
+  }, {
+    caption: 'Each advantage waits for the advantage to its right. Four tokens need four dependent steps.',
+    captionZh: '每个优势分都要等右边的结果。4 个 token 需要 4 次串行计算。',
+    title: 'Serial GAE walks from right to left', titleZh: '串行 GAE 从右往左算',
+    mobileTitle: 'Serial GAE: right to left', mobileTitleZh: '串行 GAE：从右往左',
+    foot: 'Constructed δ values; w = γλ = 0.5. The final next advantage is 0.', footZh: 'δ 是构造值；w = γλ = 0.5。末尾的下一个优势分为 0。',
+    mobileFoot: 'Constructed δ; w = 0.5; final next advantage = 0.', mobileFootZh: '构造 δ；w = 0.5；末尾后一项为 0。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -34,7 +41,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4];
+  const PHASE_COUNTS = [4, 6];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -57,7 +64,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540][step] : [480][step]);
+  const H = $derived(phone ? [540, 680][step] : [480, 480][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW : 0);
@@ -68,6 +75,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <defs><marker id="gae-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" /></marker></defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 36} y="56" class="label">{t('GAE = one advantage score per token', 'GAE = 每个 token 一个优势分')}</text>
@@ -92,6 +100,39 @@
           <text x={W / 2} y="403" text-anchor="middle" class="small">{t('same GAE work · not whole training', '同一项 GAE 工作 · 不是完整训练')}</text>
         </g>
         <text x={W / 2} y="445" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Next: why must the serial scan wait?', '下一步：串行扫描为什么必须等？')}</text>
+      {:else if step === 1}
+        <text x={phone ? 18 : 36} y="57" class="label">{t('δ = one-step difference · w = 0.5 decay per token', 'δ = 一步差值 · w = 每个 token 衰减 0.5 倍')}</text>
+        <text x={W / 2} y="91" text-anchor="middle" class="result">Aₜ = δₜ + 0.5 Aₜ₊₁ · A₄ = 0</text>
+        {#each N.GAE_EXAMPLE_DELTAS.slice(0, 4) as delta, i}
+          {@const show = phase >= 4 - i}
+          {@const nextAdvantage = i === 3 ? 0 : N.GAE_EXAMPLE_SERIAL_FOUR[i + 1]}
+          {#if !phone}
+            <rect data-serial-index={i} x={25 + i * 175} y="130" width="155" height="145" rx="12" fill={show ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 - i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 - i ? 3 : 1} />
+            <text x={102.5 + i * 175} y="157" text-anchor="middle" class="small strong">t{i} · δ{i} = {delta}</text>
+            <g opacity={show ? 1 : 0} class="reveal">
+              <text x={102.5 + i * 175} y="204" text-anchor="middle" class="result">A{i} = {N.GAE_EXAMPLE_SERIAL_FOUR[i]}</text>
+              <text x={102.5 + i * 175} y="238" text-anchor="middle" class="tiny">{delta} + 0.5 × {nextAdvantage} = {N.GAE_EXAMPLE_SERIAL_FOUR[i]}</text>
+            </g>
+            {#if i > 0}
+              <line x1={25 + i * 175 - 5} y1="202" x2={25 + (i - 1) * 175 + 160} y2="202" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gae-arrow)" opacity={phase >= 5 - i ? 1 : 0} />
+            {/if}
+          {:else}
+            <rect data-serial-index={i} x="45" y={110 + i * 95} width="210" height="80" rx="11" fill={show ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 4 - i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 4 - i ? 3 : 1} />
+            <text x="150" y={132 + i * 95} text-anchor="middle" class="small strong">t{i} · δ{i} = {delta}</text>
+            <g opacity={show ? 1 : 0} class="reveal">
+              <text x="150" y={169 + i * 95} text-anchor="middle" class="small">A{i}: {delta} + 0.5 × {nextAdvantage} = {N.GAE_EXAMPLE_SERIAL_FOUR[i]}</text>
+            </g>
+            {#if i > 0}
+              <line x1="150" y1={110 + i * 95 - 5} x2="150" y2={110 + (i - 1) * 95 + 85} stroke="var(--accent)" stroke-width="2.5" marker-end="url(#gae-arrow)" opacity={phase >= 5 - i ? 1 : 0} />
+            {/if}
+          {/if}
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal" data-dependent-steps="4">
+          <rect x={phone ? 25 : 110} y={phone ? 520 : 330} width={phone ? 250 : 500} height="74" rx="12" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 550 : 359} text-anchor="middle" class="result">4 {t('tokens → 4 dependent steps', '个 token → 4 次串行计算')}</text>
+          <text x={W / 2} y={phone ? 578 : 384} text-anchor="middle" class="small">{t('no later token can start earlier', '后一个结果不能提前算')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 630 : 440} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can a matrix remove these waits?', '下一步：矩阵能去掉这些等待吗？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

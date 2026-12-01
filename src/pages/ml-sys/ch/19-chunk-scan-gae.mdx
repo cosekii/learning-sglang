@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-19-chunk-scan-gae');
 
 Step 1 uses the reported GAE-only timing table in `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. For 256 sequences of 131,072 token positions, the table prints 5.935994 seconds for the serial scan and 0.018390 seconds with chunk size 256. Their quotient is 322.8, which the stage derives directly. The table also prints `x317`; the chapter keeps the reproducible quotient instead of that label. The report does not state hardware or repetition count, and these timings do not measure a complete training round. This chapter has no direct zero-to-sglang counterpart.
 
+Step 2 follows the GAE definition at `ppo-gae-chunk.md:63-94` and `vanilla_gae` in `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:402-423`. The four deltas and decay 0.5 are constructed here. The implementation first computes each delta from rewards and values, then walks backward with `lastgaelam = delta + gamma * lambd * lastgaelam`. The stage starts at delta to isolate that dependency.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步使用固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:240-254` 中的 GAE 耗时表。256 条序列各有 131,072 个 token 位置时，表中串行扫描为 5.935994 秒，chunk size 256 为 0.018390 秒。两数相除为 322.8，舞台直接展示这个除法。表内还印有 `x317`；本章保留可复算的商，不沿用这个标记。原文未说明硬件或重复次数，这些数字也不测量完整训练轮次。本章没有直接对应的 zero-to-sglang 章节。
+
+第 2 步依据 `ppo-gae-chunk.md:63-94` 的 GAE 定义和 `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 中 `slime/utils/ppo_utils.py:402-423` 的 `vanilla_gae`。四个 delta 和 0.5 的衰减系数是本章构造值。实现先由 reward 和 value 计算每个 delta，再用 `lastgaelam = delta + gamma * lambd * lastgaelam` 反向扫描。舞台从 delta 开始，只展示这层依赖。
 
 </details>

@@ -622,3 +622,18 @@ export const GAE_BENCH_CHUNK_SIZE = 256;
 export const GAE_BENCH_CHUNK_S = 0.018390;
 export const GAE_BENCH_SPEEDUP = GAE_BENCH_SERIAL_S / GAE_BENCH_CHUNK_S;
 export const GAE_BENCH_CHUNKS = GAE_BENCH_TOKENS / GAE_BENCH_CHUNK_SIZE;
+
+// Constructed eight-token example. The decay w = gamma * lambda is fixed to 0.5 for readable arithmetic.
+export const GAE_EXAMPLE_DELTAS = [1, 2, 3, 4, 5, 6, 7, 8];
+export const GAE_EXAMPLE_DECAY = 0.5;
+const serialGae = (deltas: number[], w: number) => {
+  const advantages = Array(deltas.length).fill(0);
+  let carry = 0;
+  for (let i = deltas.length - 1; i >= 0; i--) {
+    advantages[i] = deltas[i] + w * carry;
+    carry = advantages[i];
+  }
+  return advantages;
+};
+export const GAE_EXAMPLE_SERIAL = serialGae(GAE_EXAMPLE_DELTAS, GAE_EXAMPLE_DECAY);
+export const GAE_EXAMPLE_SERIAL_FOUR = serialGae(GAE_EXAMPLE_DELTAS.slice(0, 4), GAE_EXAMPLE_DECAY);
