@@ -8,6 +8,7 @@ const base = process.env.BASE ?? 'http://localhost:4324/learning-sglang/omni/ch/
 const outDir = process.env.OUT ?? new URL('./omni16-steps1-8-audit/', import.meta.url).pathname;
 const FINALS = [5, 7, 6, 5, 6, 6, 6, 7];
 const TARGETS = new Set([1, 2, 3, 7, 8]);
+const SELECTED = new Set((process.env.STEPS || '1,2,3,4,5,6,7,8').split(',').map(Number));
 mkdirSync(outDir, { recursive: true });
 
 function stateInBrowser(step, phone) {
@@ -173,6 +174,7 @@ const check = (entry, s) => {
 };
 
 if (!process.env.DEEP_ONLY) for (let step = 1; step <= 8; step++) {
+  if (!SELECTED.has(step)) continue;
   const final = FINALS[step - 1];
   for (const combo of [
     { name: 'en-desktop', lang: 'en', phone: false, vp: {} },
@@ -224,8 +226,8 @@ if (!process.env.DEEP_ONLY) for (let step = 1; step <= 8; step++) {
   }
 }
 
-// Changed deep sections only. Step 4's known Omni-77 overflow belongs to the next assigned unit.
-for (const step of TARGETS) for (const combo of [
+// Deep sections covered by this mechanism audit.
+for (const step of [...TARGETS].filter((step) => SELECTED.has(step))) for (const combo of [
   { name: 'en-desktop', lang: 'en', vp: {} },
   { name: 'zh-desktop', lang: 'zh', vp: {} },
   { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },

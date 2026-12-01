@@ -610,7 +610,7 @@
             <text x="230" y="141" text-anchor="middle" class="small strong">“No, I meant London.”</text>
           </g>
           <g opacity={show(2)} style="transition: opacity 300ms">
-            <text x="30" y="222" class="small strong">{t('OLD REPLY', '旧回答')}</text>
+            <text x="30" y="190" class="small strong">{t('OLD REPLY', '旧回答')}</text>
             <rect x="80" y="203" width={phase >= 2 ? (DUPLEX_OLD_REPLY_STOP_MS - DUPLEX_INTERRUPTION_START_MS) * 0.2 : 0} height="45" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" style="transition: width 900ms" />
             <text x="340" y="190" text-anchor="middle" class="result">L · {seconds(DUPLEX_OLD_REPLY_STOP_MS)}</text>
             <text x="340" y="232" text-anchor="middle" class="small strong">{t('old speech segment ends', '旧语音段结束')}</text>
