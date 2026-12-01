@@ -224,6 +224,6 @@ If training has already advanced to v2, the v1 cells are stale too. These counts
 
 ### End
 
-The comparison is complete. This independent part has no queued next chapter and no unanswered stage question.
+The strict on-policy comparison ends here. ML 18 Step 1 opens a separate prefix-maximum routing example: A1–A4 go to worker 0 and B1–B4 go to worker 1, giving decode totals of 32 and 8. It does not continue r385.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:99-103`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

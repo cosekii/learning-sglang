@@ -224,6 +224,6 @@ $$W=T-K,\qquad Q=W-R,\qquad R=T-P$$
 
 ### 收尾
 
-三种账已经比较完整。这个独立部分没有排队中的下一章，舞台上也没有未回答的问题。
+strict on-policy 的对比到此收尾。第 18 章第 1 步另起一个 prefix-maximum routing 构造例：A1–A4 分给 worker 0，B1–B4 分给 worker 1，decode 总量分别是 32 和 8。新例不延续 r385。
 
 来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:99-103`。

@@ -336,8 +336,10 @@
 <style>
   .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
   .label, .small { font-size: 13px; fill: var(--fg); }
-  .tiny { font-size: 11px; fill: var(--fg); }
+  .tiny { font-size: 13px; fill: var(--fg); }
   .result { font-size: 14px; font-weight: 650; fill: var(--fg); }
-  .celltext { font-family: var(--mono); font-size: 10px; font-weight: 650; fill: var(--fg); pointer-events: none; }
+  .celltext { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); pointer-events: none; }
   .strong { font-weight: 650; }
+  @media (min-width: 601px) { .footnote { font-size: 13px; } }
+  @media (max-width: 600px) { .tiny { font-size: 11px; } .celltext { font-size: 10px; } }
 </style>

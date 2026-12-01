@@ -22,6 +22,19 @@
 
 ---
 
+## 2026-12-01 06:02 PST · lane k2 · ML-88 Chapter 17 Step 6 章间接缝
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `4d8cb5c7`，工作树干净。按 direction 只做 **ML-88**，改 Chapter 17 Step 6 的双语 deep、MDX、组件内桌面字号、生成 transcript 和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **接缝修复**：保留舞台上的 strict on-policy 收尾和 `0/8、5/8` 不符合、`8/8` 符合的结果。双语 `End` 改接实际 ready 的 ML 18 Step 1：另一组 prefix-maximum routing 构造例把 A1–A4 分给 worker 0、B1–B4 分给 worker 1，decode 总量为 32 和 8，并明确新例不延续 r385。MDX 删除「没有下一章问题」的过期说法，覆盖表仍把 prefix routing 标为本章不展开。
+- **目标呈现修复**：首次桌面矩阵发现 Step 6 的 token、标签和脚注低于 10 CSS px。只在本组件把桌面 `.tiny`、`.celltext` 和 `.footnote` 提到 13 px，手机保留原字号。最终矩阵最低 **10.447718 CSS px**，transcript 和英中手机门均无出界或重叠。
+- **机制与接缝矩阵**：`.bot/out/ml88-seam-audit/report.json` 为 **12 舞台状态＋8 deep 状态＋2 实际 Next 状态、9 张截图、`failures=[]`**。覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和初相／末相；deep 覆盖双语 1440／360／390／430 px，检查新接缝、旧句缺席、横溢、KaTeX、焦点圈定和 Escape 返回。实际点击 Next 后，英中目的地均为 ML 18 Step 1，caption 给新例 32／8，不含 r385。可复跑 `BASE=http://localhost:4532/learning-sglang node .bot/out/ml88-seam-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；Chapter 17 transcript **6 步、0 flags、1,521 词**，SHA-256 `760f46dc37c0e9e7cc79f231e352302ade58d3986941509e8c2ca34f806e35c5`；Step 6 readability **0 机械问题**；`deep-check 17`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 6 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「重启擦掉旧回答，用新权重写满 8 个；训练时每个 token 都来自最新权重。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。独立冷读子代理因模型配置不存在而未运行，主线程改读最终 transcript、双语 deep、Next 目的地和审计报告。ML-88 是否关闭由协调固定复审决定，不自行核销，也不倒改固定 `cb6f8554` 的分数。
+- **证据边界**：代表图 `.bot/out/ml88-seam-audit/s6-en-1440-deep.png` 和 `next-en-1440-s1.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自最终 transcript、真实 DOM、相位身份、几何和机械门。未跑真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。本地复看地址为 `http://localhost:4532/learning-sglang/ml-sys/ch/17-partial-rollout/?step=6`。
+- **下一步**：按 direction 核对 **ML-97**。当前树已由 `3a11c3d3` 在 ML 19 Step 6 的 CHUNK-SCAN 卡写入 `512 − 1 = 511` 和 `boundary carries`，不重复改写；跑该章目标门和定点矩阵后再记结果。
+
+---
+
 ## 2026-12-01 05:00 PST · lane k2 · ML-81 Chapter 8 Step 2→3 训练记录接缝
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `830cd6c2`，工作树干净。按 direction 的 owner order，已推待审项不返工，取尚无未审修复的最老开放项 **ML-81**。只改 ML 8 Steps 2–3 的 caption、Step 3 双语 deep、Step 2 双语 deep 的源码路径断行、生成 transcript 和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
