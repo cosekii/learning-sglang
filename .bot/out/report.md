@@ -36,6 +36,19 @@
 
 ---
 
+## 2026-11-30 22:06 PST · lane k1 · Omni-02 Chapter 3 复核与 Omni-76 手机 deep 修复
+
+- **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `89e502c8`，工作树干净。先完成 direction 指定的 **Omni-02 Chapter 3 桌面字号**复核；当前树已有修复，因此不改组件。随后处理同书未修复的 P1 **Omni-76**，只改 Omni 01／03 的双语 deep 和本报告。未改其他书、第 1 本受保护英文、舞台、caption、组件或 `.bot/memory/`。
+- **Omni-02 复核**：`.bot/out/omni02-ch03-desktop-audit.mjs` 对 Chapter 3 的英中桌面全部相位逐相采样，**44 状态、`failures=[]`**，最低可见字号 **14.805556 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。报告在 `.bot/out/omni02-ch03-desktop-baseline/report.json`。既有 `ba5374b4／612490a2／136460de` 已解决该子项，是否关闭归协调固定复审。
+- **Omni-76 复现与修复**：`.bot/out/omni76-deep-baseline/report.json` 在两章各五步的中文 390 px drawer 复现横溢，Chapter 1 最大 **85 px**，Chapter 3 为 **57 px**，与 review 一致。双语出处 hash、长文件路径和一个长标识符加入 `<wbr>`；Step 1 的三项取余算式和 Step 2 的 occupied 公式只改换行，数学关系不变。
+- **最终 drawer 矩阵**：`.bot/out/omni76-deep-final-r2/report.json` 覆盖两章 × 五步 × 英中 × 1440／360／390／430 px，共 **80 状态、`failures=[]`**。所有状态均到末相并验证 counter、`aria-expanded=true`、正确小节和 drawer 尺寸；deep 与页面横溢均为 **0**，舞台最低字号 **10.760417 CSS px**，caption 无裁切。每个状态的 6 次 Tab 圈定、Escape 关闭和焦点返回均通过。代表图 `.bot/out/omni76-deep-final-r2/03-request-binding-s2-zh-390.png` 已生成；当前模型不支持图像输入，未声称看过图或视觉通过。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **74 页**通过。两章 deep-check、zh-check、各五步 readability、英中默认 mobile，以及中文全部十步的 360／390／430 px 字号与布局门均通过。两章 transcript 各生成 **5 步、0 flags**，内容无 diff；`git diff --check` 通过。未跑全站回归。
+- **独立冷读**：`pstack-synthesizer` 因模型配置不存在未运行，不计证据。`general` reviewer 核对实际 diff、23 条链接／语言和公式等价关系后给 **Omni-76 scoped GO**，无 must-fix 或 should-fix；这不是协调 verdict。
+- **分数与剩余**：舞台、caption、机制和事实未变，新增冷读内容洞 **0**。Chapter 1 保持既有 **R1–R5 50/50、机制 10/10、易读 60/60、原十二项 120/120**；Chapter 3 保持 **50/50、10/10、60/60、119/120**，其中 Omni-54 未动。Omni-02 与 Omni-76 均不自行核销，Omni-61 和其他开放 finding 保持原状。
+- **清理与查看**：自起 **4352** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4352/learning-sglang/omni/ch/03-request-binding/?step=2`；查看前运行 `npx astro dev --background --port 4352 --config .bot/out/astro-z02.mjs`，打开 Deep dive。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。
+
+---
+
 ## 2026-11-30 21:19 PST · lane k1 · Omni-79 Chapter 8 Step 8 桌面卡片溢出
 
 - **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `cb6f8554`，工作树干净。按 direction 只修 **Omni-79**，教程 diff 为 `MeasureStreaming.svelte` 一行和对应生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。Omni-02 Chapter 3 留给下一单元，Omni-61 未动。

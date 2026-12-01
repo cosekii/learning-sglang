@@ -23,7 +23,13 @@ $$r_i=i\bmod N$$
 
 ### The numbers on the stage
 
-$$r_0=0\bmod2=0,\qquad r_1=1\bmod2=1,\qquad r_2=2\bmod2=0$$
+$$
+\begin{aligned}
+r_0&=0\bmod2=0,\\
+r_1&=1\bmod2=1,\\
+r_2&=2\bmod2=0
+\end{aligned}
+$$
 
 The three `talker_ar` bindings are therefore 0, 1 and 0. These values follow from the teaching example and source rule; they are not traffic measurements.
 
@@ -39,14 +45,14 @@ The coordinator puts the `{stage name: replica index}` dictionary in `SubmitMess
 
 This step covers binding and reuse for one replicated process. It does not cover completion, abort, ownership release, the arrival order of concurrent callers, or load-balancing results. Under concurrency, “take turns” follows entry into the selection code, not alphabetical request names.
 
-Sources on `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`:
+Sources on <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd<wbr>ee3bfe6f<wbr>fc7cbc84</code>:
 
 - [Whole-lifetime binding, per-process round-robin and replica-private request state: `docs/basic_usage/process_topology.md:55-66,144-151`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/basic_usage/process_topology.md#L55-L66).
 - [The default round-robin policy: `sglang_omni/pipeline/coordinator.py:131-143,193`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L131-L143).
 - [Assignment at admission and propagation in the submit message: `sglang_omni/pipeline/coordinator.py:560-674`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L560-L674).
 - [Per-process counters, remainder and projection onto member stages: `sglang_omni/pipeline/replicas.py:304-356`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/replicas.py#L304-L356).
-- [Request-keyed binding records and target resolution: `sglang_omni/pipeline/stage/runtime.py:232-271`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L232-L271).
-- [Later hand-offs reuse and propagate the binding: `sglang_omni/pipeline/stage/runtime.py:2027-2088`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L2027-L2088).
+- [Request-keyed binding records and target resolution: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:232-271</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L232-L271).
+- [Later hand-offs reuse and propagate the binding: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2027-2088</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L2027-L2088).
 
 ### Next
 
@@ -68,14 +74,17 @@ The next step follows normal completion to explain why the name A cannot be reus
 The coordinator checks four tables to decide whether a request id is still occupied:
 
 $$
-\operatorname{occupied}(A) \iff A \in R \lor A \in F \lor A \in Q \lor A \in T
+\begin{gathered}
+\operatorname{occupied}(A) \iff {}\\
+A \in R \lor A \in F \lor A \in Q \lor A \in T
+\end{gathered}
 $$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $A$ | This example's request id | Request A from Step 1 |
 | $R$ | `requests`, the tracked work records | The coordinator |
-| $F$ | `completion_futures`, the records waiting for results | The coordinator |
+| $F$ | <code>completion_<wbr>futures</code>, the records waiting for results | The coordinator |
 | $Q$ | `stream_queues`, queues for streaming results | The coordinator; empty here |
 | $T$ | `abort_tasks`, cancellation tasks still running | The coordinator; empty here |
 
@@ -99,13 +108,13 @@ After the non-streaming `submit()` caller receives the result, its `finally` blo
 
 This step covers only when a normal non-streaming request id becomes reusable. It does not claim that a ready result releases every resource, or that replica and network transfer cleanup has finished.
 
-Sources on `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`:
+Sources on <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd<wbr>ee3bfe6f<wbr>fc7cbc84</code>:
 
-- [Four tables jointly decide whether a request id is occupied: `sglang_omni/pipeline/coordinator.py:733-740`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L733-L740).
-- [Normal completion delivers the result, then removes the work record: `sglang_omni/pipeline/coordinator.py:984-1001`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L984-L1001).
-- [`submit()` cleans up in `finally` after returning the result: `sglang_omni/pipeline/coordinator.py:485-495`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L485-L495).
-- [Remaining record removal and the no-op abort after normal completion: `sglang_omni/pipeline/coordinator.py:703-727,776-778`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L703-L727).
-- [Admission counts only `requests`: `sglang_omni/pipeline/coordinator.py:589-593`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L589-L593).
+- [Four tables jointly decide whether a request id is occupied: <code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:733-740</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L733-L740).
+- [Normal completion delivers the result, then removes the work record: <code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:984-1001</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L984-L1001).
+- [`submit()` cleans up in `finally` after returning the result: <code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:485-495</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L485-L495).
+- [Remaining record removal and the no-op abort after normal completion: <code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:703-727,776-778</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L703-L727).
+- [Admission counts only `requests`: <code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:589-593</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L589-L593).
 
 ### Next
 
@@ -151,14 +160,14 @@ Each receiving stage adds A to `aborted`, clears request state and replica bindi
 
 Abort markers are not permanent: when the set exceeds 10,000 ids, it is trimmed to 5,000. These thresholds are implementation constants, not values derived from the example. Trimming follows set-iteration order, not id age. If A's marker is removed, this check no longer rejects A, and the marker-based old/new protection ends. The main picture covers behavior while the marker remains. TP-fanned work may finish its current collective; GPU memory and in-flight data reclamation are outside this picture.
 
-Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
 - [The abort message carries only the request id: `sglang_omni/proto/messages.py:300-311`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/proto/messages.py#L300-L311).
-- [The coordinator broadcasts abort over PUB/SUB: `sglang_omni/pipeline/control_plane.py:425-491`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/control_plane.py#L425-L491).
+- [The coordinator broadcasts abort over PUB/SUB: <code>sglang_omni/<wbr>pipeline/<wbr>control_<wbr>plane.py:425-491</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/control_plane.py#L425-L491).
 - [Abort tasks, coordinator cleanup and task-record removal: `sglang_omni/pipeline/coordinator.py:761-843`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L761-L843).
 - [Result-wait record removal during caller cleanup: `sglang_omni/pipeline/coordinator.py:703-740`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L703-L740).
-- [Stage marker, state cleanup and bounded set: `sglang_omni/pipeline/stage/runtime.py:2603-2687`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687).
-- [Explicit rejection of a reused id: `sglang_omni/pipeline/stage/runtime.py:732-743`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743).
+- [Stage marker, state cleanup and bounded set: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2603-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687).
+- [Explicit rejection of a reused id: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:732-743</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743).
 
 ### Next
 
@@ -214,7 +223,7 @@ A completion for an inactive request is ignored. If that dropped result names sa
 
 This is a constructed two-terminal example, not a claim that every pipeline has `audio` and `text` terminals. A single-terminal request follows the earlier direct-completion path. Failures and stream-backlog handling are outside this step.
 
-Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
 - [Inactive completions and saved-media cleanup: `sglang_omni/pipeline/coordinator.py:47-70,881-908`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L47-L70).
 - [Multi-terminal collection, merge and work-record removal: `sglang_omni/pipeline/coordinator.py:984-1029`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L984-L1029).
@@ -268,7 +277,7 @@ The coordinator deletes `sessions[S]` only when cleanup has no error. If an owne
 
 ### Sources
 
-Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
 - [Unknown and stale identity checks: `sglang_omni/pipeline/sessions.py:269-275,938-951`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L269-L275).
 - [Fixed owner resolution and upstream opening: `sglang_omni/pipeline/sessions.py:328-389`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L328-L389).

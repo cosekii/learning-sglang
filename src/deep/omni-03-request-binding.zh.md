@@ -23,7 +23,13 @@ $$r_i=i\bmod N$$
 
 ### 代入图上的数
 
-$$r_0=0\bmod2=0,\qquad r_1=1\bmod2=1,\qquad r_2=2\bmod2=0$$
+$$
+\begin{aligned}
+r_0&=0\bmod2=0,\\
+r_1&=1\bmod2=1,\\
+r_2&=2\bmod2=0
+\end{aligned}
+$$
 
 所以三个请求的 `talker_ar` 绑定依次是 0、1、0。这些数字来自教学构造和源码规则，不是流量实测。
 
@@ -39,14 +45,14 @@ $$r_0=0\bmod2=0,\qquad r_1=1\bmod2=1,\qquad r_2=2\bmod2=0$$
 
 本步只讲单个多副本进程的绑定与复用，不讲完成、取消、释放、并发到达的实际排序或负载均衡效果。并发程序里“轮流”按进入选择代码的先后计数，不等于按请求名字母排序。
 
-以下来源位于 `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd<wbr>ee3bfe6f<wbr>fc7cbc84</code>：
 
 - [绑定覆盖请求生命周期、默认按进程轮流及每份副本各自保存请求状态：`docs/basic_usage/process_topology.md:55-66,144-151`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/basic_usage/process_topology.md#L55-L66)。
 - [默认使用 round-robin：`sglang_omni/pipeline/coordinator.py:131-143,193`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L131-L143)。
 - [进入时分配并随提交消息发送：`sglang_omni/pipeline/coordinator.py:560-674`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L560-L674)。
 - [按进程计数、取余并写到成员 stage：`sglang_omni/pipeline/replicas.py:304-356`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/replicas.py#L304-L356)。
-- [stage 按 request id 保存绑定并解析目标：`sglang_omni/pipeline/stage/runtime.py:232-271`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L232-L271)。
-- [后续交接继续使用并传递同一绑定：`sglang_omni/pipeline/stage/runtime.py:2027-2088`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L2027-L2088)。
+- [stage 按 request id 保存绑定并解析目标：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:232-271</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L232-L271)。
+- [后续交接继续使用并传递同一绑定：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2027-2088</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L2027-L2088)。
 
 ### 接下来
 
@@ -68,14 +74,17 @@ $$r_0=0\bmod2=0,\qquad r_1=1\bmod2=1,\qquad r_2=2\bmod2=0$$
 协调器用四张表判断 request id 是否仍被占用：
 
 $$
-\operatorname{occupied}(A) \iff A \in R \lor A \in F \lor A \in Q \lor A \in T
+\begin{gathered}
+\operatorname{occupied}(A) \iff {}\\
+A \in R \lor A \in F \lor A \in Q \lor A \in T
+\end{gathered}
 $$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $A$ | 本例的 request id | 第 1 步的请求 A |
 | $R$ | `requests`，仍在跟踪的工作记录 | 协调器 |
-| $F$ | `completion_futures`，等待结果的记录 | 协调器 |
+| $F$ | <code>completion_<wbr>futures</code>，等待结果的记录 | 协调器 |
 | $Q$ | `stream_queues`，流式结果的队列 | 协调器；本例为空 |
 | $T$ | `abort_tasks`，仍在执行的取消任务 | 协调器；本例为空 |
 
@@ -99,13 +108,13 @@ $$
 
 本步只说明正常非流式请求何时能复用 request id，不声称结果一出就释放全部资源，也不说明副本内部或网络传输已经清理。
 
-以下来源位于 `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd<wbr>ee3bfe6f<wbr>fc7cbc84</code>：
 
-- [四张表共同决定 request id 是否被占用：`sglang_omni/pipeline/coordinator.py:733-740`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L733-L740)。
-- [正常完成先交付结果，再删除工作记录：`sglang_omni/pipeline/coordinator.py:984-1001`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L984-L1001)。
-- [`submit()` 取到结果后在 `finally` 收尾：`sglang_omni/pipeline/coordinator.py:485-495`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L485-L495)。
-- [剩余登记的删除，以及正常完成时取消直接返回：`sglang_omni/pipeline/coordinator.py:703-727,776-778`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L703-L727)。
-- [准入计数只看 `requests`：`sglang_omni/pipeline/coordinator.py:589-593`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L589-L593)。
+- [四张表共同决定 request id 是否被占用：<code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:733-740</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L733-L740)。
+- [正常完成先交付结果，再删除工作记录：<code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:984-1001</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L984-L1001)。
+- [`submit()` 取到结果后在 `finally` 收尾：<code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:485-495</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L485-L495)。
+- [剩余登记的删除，以及正常完成时取消直接返回：<code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:703-727,776-778</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L703-L727)。
+- [准入计数只看 `requests`：<code>sglang_omni/<wbr>pipeline/<wbr>coordinator.py:589-593</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L589-L593)。
 
 ### 接下来
 
@@ -151,14 +160,14 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 取消标记不是永久记录：集合超过 10,000 个 id 时会裁剪到 5,000 个。这两个阈值是实现里选定的常数，不是从本例数字算出来的。裁剪按集合迭代顺序删除，不按 id 新旧选择。如果 A 的标记被删掉，这项检查就不再拒绝 A，靠标记防止新旧混淆的保护也随之结束。主图只讲标记还在时的行为。TP 拆分的工作可能仍跑完本次集合通信；显存和传输数据的释放也不在图中展开。
 
-以下来源位于 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
 - [取消消息只带 request id：`sglang_omni/proto/messages.py:300-311`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/proto/messages.py#L300-L311)。
-- [协调器通过 PUB/SUB 广播取消：`sglang_omni/pipeline/control_plane.py:425-491`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/control_plane.py#L425-L491)。
+- [协调器通过 PUB/SUB 广播取消：<code>sglang_omni/<wbr>pipeline/<wbr>control_<wbr>plane.py:425-491</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/control_plane.py#L425-L491)。
 - [取消任务、协调器清理及任务记录删除：`sglang_omni/pipeline/coordinator.py:761-843`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L761-L843)。
 - [调用方收尾时删除等结果记录：`sglang_omni/pipeline/coordinator.py:703-740`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L703-L740)。
-- [stage 记录取消、清理状态及有界集合：`sglang_omni/pipeline/stage/runtime.py:2603-2687`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687)。
-- [同名提交被明确拒绝：`sglang_omni/pipeline/stage/runtime.py:732-743`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743)。
+- [stage 记录取消、清理状态及有界集合：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2603-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2603-L2687)。
+- [同名提交被明确拒绝：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:732-743</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743)。
 
 ### 接下来
 
@@ -214,7 +223,7 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 这是两个末端的构造例，不表示每条 pipeline 都有 `audio` 和 `text` 末端。单末端请求走前面的直接完成路径。失败和流式积压处理不在本步展开。
 
-以下来源位于 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
 - [非活跃完成消息与已保存媒体清理：`sglang_omni/pipeline/coordinator.py:47-70,881-908`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L47-L70)。
 - [多末端收集、合并及工作记录删除：`sglang_omni/pipeline/coordinator.py:984-1029`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/coordinator.py#L984-L1029)。
@@ -268,7 +277,7 @@ $$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identi
 
 ### 出处
 
-以下来源位于 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
 - [未知和旧身份检查：`sglang_omni/pipeline/sessions.py:269-275,938-951`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L269-L275)。
 - [固定 owner 解析与顺序打开：`sglang_omni/pipeline/sessions.py:328-389`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L328-L389)。
