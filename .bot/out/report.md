@@ -1,3 +1,13 @@
+## 2026-12-01 07:33 PST · lane k2 · ML-36 Chapter 12 Step 7 long-tail 指标边界
+
+- **范围**：ML-32 已推送为 `d86db7de`，本单元按 owner order 只处理 **ML-36**。当前树的双语 deep 已删除 47／57／65 token/s 与 `65/57−1=14.0%`，本步不再混入第二组对照。此次只在 Ch.12 双语 MDX 出处补充边界：`Long-tail Efficiency`／「长尾效率」是另一项指标，本步不画、不换算成百分比；原文没有共同 token 数和完整时间线，不能与 `rollout 吞吐` 合成一个对照。未恢复旧数字，ML-36 保持开放，等协调固定复审。
+- **来源与负控**：pinned `Awesome-ML-SYS-Tutorial@d1f309b4` 的 `rlhf/slime/spec/readme.md:78-82` 同表分列 `rollout 吞吐`、长尾效率和训练耗时；本步仍只使用第一行的 1,219／1,464／1,667 及既有百分比。对 `src/` 检查 `47/57/65`、`65/57`、`14.0%`、`65 ÷ 57`、`65÷57` 均为 **0 匹配**。`.bot/out/ml36-current-deep/report.json` 为 **8 drawer 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px，另在每个状态拒绝这些旧算式和数字；焦点、Escape 返回、正文／页面／KaTeX／表格横溢均通过。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.12 transcript **8 步、0 flags、2,259 词**，SHA-256 `a78ce37d5389a06d25ff3f08847c7ed0e2cc380d3230f5318474a9edb67b4840`；Step 7 readability **0 机械问题**；`deep-check 12`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 7 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者／DOM 自评，非独立复审**：R1 保持「在线训练 draft 的报告 rollout 吞吐最高，但这不是整轮加速证明；另一项长尾指标不混进这张柱图。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、主线程冷读新增内容洞与最终 DOM 显示洞 **0**。本轮没有调用独立冷读子代理，不把主线程阅读写成独立 GO。
+- **证据边界与收尾**：代表图 `.bot/out/ml36-stage/s7-en.png` 和 `.bot/out/ml36-current-deep/zh-390-s7.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 来源、真实 DOM、几何、负控和机械门。未运行真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。本轮两个 P2 名额已用完，下一候选按 owner order 为 **ML-54**。
+
+---
+
 ## 2026-12-01 07:25 PST · lane k2 · ML-32 Chapter 04→05 请求接缝出处补齐
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `0e439ad1`，工作树干净。按 owner order 只处理 **ML-32**。当前树已经有 Ch.4 Step 7 的 `Next: how does a request reach a ready service worker?`、双语 deep 的 `request → HTTP → ready worker` 和 Ch.5 Step 1 的 readiness 回答；本单元不重画这些内容，只在 Ch.4 双语 MDX 出处补齐同一接缝，明确公开日志只证明 worker ready 先于 HTTP 启动，Dynamo 请求不经过教学 Ring。ML-32 保持开放，等协调固定复审。
