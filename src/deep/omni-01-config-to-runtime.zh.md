@@ -30,12 +30,12 @@
 
 这里只静态核算一个 colocated worker，不是 H100 实测。CI 可以在外部 router 后启动两个独立 worker；本图只画其中一个 worker 看到的 GPU 0。为了只讲 GPU 预算，本步也省略两个 CPU stage。
 
-以下来源位于 `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
 
-- 五个比例：`examples/configs/qwen3_omni_colocated_h100_bf16.yaml:7-20`。
-- 默认 GPU 位置与七 stage 拓扑：`sglang_omni/models/qwen3_omni/config.py:192-199`、`sglang_omni/models/qwen3_omni/config.py:268-318`、`sglang_omni/models/qwen3_omni/config.py:499-521`。
-- 同卡 placement 与逐卡预算检查：`sglang_omni/models/qwen3_omni/placement.py:122-144`、`sglang_omni/config/placement.py:252-285`。
-- YAML 加载与运行对象创建：`sglang_omni/config/sources.py:407-460`、`sglang_omni/config/resolver.py:54-91`、`sglang_omni/pipeline/runtime_config.py:123-172`、`sglang_omni/pipeline/stage_workers.py:1298-1326`。
+- 五个比例：<code>examples/<wbr>configs/<wbr>qwen3_<wbr>omni_<wbr>colocated_<wbr>h100_<wbr>bf16.yaml:7-20</code>。
+- 默认 GPU 位置与七 stage 拓扑：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:192-199</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-318</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>。
+- 同卡 placement 与逐卡预算检查：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>placement.py:122-144</code>、<code>sglang_omni/<wbr>config/<wbr>placement.py:252-285</code>。
+- YAML 加载与运行对象创建：<code>sglang_omni/<wbr>config/<wbr>sources.py:407-460</code>、<code>sglang_omni/<wbr>config/<wbr>resolver.py:54-91</code>、<code>sglang_omni/<wbr>pipeline/<wbr>runtime_<wbr>config.py:123-172</code>、<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1298-1326</code>。
 
 ### 接下来
 
@@ -68,13 +68,13 @@ $$5 + 1 = 6\ \text{个 stage 进程}$$
 
 ### 边界与出处
 
-以下来源位于 `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
 
-- 七 stage 及其构造顺序：`sglang_omni/models/qwen3_omni/config.py:268-302`。
-- 默认进程名单与 `code2wav` 合入 `talker_ar`：`sglang_omni/models/qwen3_omni/config.py:305-318`。
-- 同卡配置把 `thinker_gpu` 和 `talker_gpu` 都设为 0：`sglang_omni/models/qwen3_omni/config.py:499-521`；`preprocessing`、`decode` 的构造函数没有 `gpu` 参数，见 `sglang_omni/models/qwen3_omni/config.py:57-87`、`sglang_omni/models/qwen3_omni/config.py:192-199`。
-- 按 `process` 名字组成进程组：`sglang_omni/config/topology.py:365-382`。
-- 每组生成一个进程规格：`sglang_omni/pipeline/mp_runner.py:244-260`；每个规格启动一个子进程：`sglang_omni/pipeline/stage_workers.py:422-456`。
+- 七 stage 及其构造顺序：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-302</code>。
+- 默认进程名单与 `code2wav` 合入 `talker_ar`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:305-318</code>。
+- 同卡配置把 `thinker_gpu` 和 `talker_gpu` 都设为 0：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>；`preprocessing`、`decode` 的构造函数没有 `gpu` 参数，见 <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-87</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:192-199</code>。
+- 按 `process` 名字组成进程组：<code>sglang_omni/<wbr>config/<wbr>topology.py:365-382</code>。
+- 每组生成一个进程规格：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:244-260</code>；每个规格启动一个子进程：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:422-456</code>。
 
 ### 接下来
 
@@ -109,12 +109,12 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 ### 边界与出处
 
-本步仍只读一份 colocated 配置，没有在本机启动模型或测量 CPU、GPU 占用。以下来源位于 `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`：
+本步仍只读一份 colocated 配置，没有在本机启动模型或测量 CPU、GPU 占用。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
 
-- 七个 stage 的设备参数：`sglang_omni/models/qwen3_omni/config.py:268-302`。
-- 两个 GPU 参数都设为 0：`sglang_omni/models/qwen3_omni/config.py:499-521`。
-- 两个 CPU stage 的构造函数没有 `gpu` 参数：`sglang_omni/models/qwen3_omni/config.py:57-87`、`sglang_omni/models/qwen3_omni/config.py:192-199`。
-- 按进程分组并解析整组 GPU：`sglang_omni/config/topology.py:365-382`。
+- 七个 stage 的设备参数：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-302</code>。
+- 两个 GPU 参数都设为 0：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>。
+- 两个 CPU stage 的构造函数没有 `gpu` 参数：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-87</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:192-199</code>。
+- 按进程分组并解析整组 GPU：<code>sglang_omni/<wbr>config/<wbr>topology.py:365-382</code>。
 
 ### 接下来
 
@@ -156,13 +156,13 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 ### 边界与出处
 
-本步只读静态配置和请求构造代码，没有运行模型，也不把箭头当成全局执行顺序。以下来源位于 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`：
+本步只读静态配置和请求构造代码，没有运行模型，也不把箭头当成全局执行顺序。以下来源位于 <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>：
 
-- YAML 选择 colocated speech pipeline：`examples/configs/qwen3_omni_colocated_h100_bf16.yaml:3-20`；七个 stage 的构造见 `sglang_omni/models/qwen3_omni/config.py:268-302`，colocated 进程分配见 `sglang_omni/models/qwen3_omni/config.py:305-318`、`sglang_omni/models/qwen3_omni/config.py:499-520`。
-- preprocessing 的候选去向与按请求裁剪：`sglang_omni/models/qwen3_omni/config.py:57-87`、`sglang_omni/models/qwen3_omni/request_builders.py:248-261`、`sglang_omni/models/qwen3_omni/request_builders.py:556-606`。
-- encoder 输出去往 `thinker` 和 `talker_ar`：`sglang_omni/models/qwen3_omni/config.py:90-99`、`sglang_omni/models/qwen3_omni/config.py:157-164`、`sglang_omni/models/qwen3_omni/config.py:218-224`、`sglang_omni/models/qwen3_omni/request_builders.py:207-215`、`sglang_omni/models/qwen3_omni/request_builders.py:264-275`。
-- thinker 输出去往 `decode` 和 `talker_ar`：`sglang_omni/models/qwen3_omni/config.py:167-188`、`sglang_omni/models/qwen3_omni/request_builders.py:200-204`、`sglang_omni/models/qwen3_omni/request_builders.py:1162-1204`。
-- `talker_ar → code2wav`：`sglang_omni/models/qwen3_omni/config.py:236-253`；输出模态选择：`sglang_omni/models/qwen3_omni/request_builders.py:138-171`、`sglang_omni/models/qwen3_omni/request_builders.py:229-261`。
+- YAML 选择 colocated speech pipeline：<code>examples/<wbr>configs/<wbr>qwen3_<wbr>omni_<wbr>colocated_<wbr>h100_<wbr>bf16.yaml:3-20</code>；七个 stage 的构造见 <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-302</code>，colocated 进程分配见 <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:305-318</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-520</code>。
+- preprocessing 的候选去向与按请求裁剪：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-87</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:248-261</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:556-606</code>。
+- encoder 输出去往 `thinker` 和 `talker_ar`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:90-99</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:157-164</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:218-224</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:207-215</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:264-275</code>。
+- thinker 输出去往 `decode` 和 `talker_ar`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:167-188</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:200-204</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:1162-1204</code>。
+- `talker_ar → code2wav`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:236-253</code>；输出模态选择：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:138-171</code>、<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:229-261</code>。
 
 ### 接下来
 
@@ -192,13 +192,13 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 ### 边界与出处
 
-舞台上的报错文字是缩写：完整信息带配置类名（`EngineStageConfig has no field … at 'stages.thinker'`），`did you mean:` 最多列出三个相近路径。本步只读加载和 worker 代码，没有启动模型。以下来源位于 `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`：
+舞台上的报错文字是缩写：完整信息带配置类名（`EngineStageConfig has no field … at 'stages.thinker'`），`did you mean:` 最多列出三个相近路径。本步只读加载和 worker 代码，没有启动模型。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
 
 - YAML 的 stage 条目变成 patch：`sglang_omni/config/sources.py:380-404`。
 - 每个 patch 编译路径、检查可写性、转换值：`sglang_omni/config/patch.py:137-163`；可写性检查：`sglang_omni/config/path.py:359-373`；内部路径：`sglang_omni/config/path.py:78-170`。
-- 禁止多余字段、未知字段报错与建议：`sglang_omni/config/schema.py:427`、`sglang_omni/config/path.py:503-578`、`sglang_omni/config/path.py:200-217`、`sglang_omni/config/path.py:888-898`。thinker 按 `EngineStageConfig` 编译：`sglang_omni/models/qwen3_omni/config.py:428-431`、`sglang_omni/config/schema.py:594`。
+- 禁止多余字段、未知字段报错与建议：`sglang_omni/config/schema.py:427`、`sglang_omni/config/path.py:503-578`、`sglang_omni/config/path.py:200-217`、`sglang_omni/config/path.py:888-898`。thinker 按 `EngineStageConfig` 编译：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:428-431</code>、`sglang_omni/config/schema.py:594`。
 - 无损转换与被拒的情形：`sglang_omni/config/path.py:375-436`、`sglang_omni/config/path.py:438-452`；`tp_size: 32.0` 的例子：`sglang_omni/config/sources.py:399-403`。
-- `factory.*` 与 `engine.*` 的类型化 kwargs：`sglang_omni/config/runtime.py:64-90`；按签名叠加与其拒绝：`sglang_omni/config/runtime.py:103-146`；按签名注入 placement 默认值：`sglang_omni/config/runtime.py:149-212`；worker 调用点：`sglang_omni/pipeline/stage_workers.py:1309-1322`；`factory.*` 下拒收 placement 持有的名字：`sglang_omni/config/schema.py:1156-1166`。
+- `factory.*` 与 `engine.*` 的类型化 kwargs：`sglang_omni/config/runtime.py:64-90`；按签名叠加与其拒绝：`sglang_omni/config/runtime.py:103-146`；按签名注入 placement 默认值：`sglang_omni/config/runtime.py:149-212`；worker 调用点：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1309-1322</code>；`factory.*` 下拒收 placement 持有的名字：`sglang_omni/config/schema.py:1156-1166`。
 
 ### 接下来
 

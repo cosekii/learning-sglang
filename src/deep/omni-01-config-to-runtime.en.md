@@ -30,12 +30,12 @@ Multiply a fraction by 100 to read it as a percentage: `0.02 × 100 = 2%`. Then 
 
 This is a static reading of one colocated worker, not an H100 measurement. The CI can start two independent workers behind an external router; this picture shows only one worker's visible GPU 0. It also omits the two CPU stages to keep this step about one GPU budget.
 
-Sources on `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`:
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
-- Fractions: `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:7-20`.
-- Default GPU placement and the seven-stage topology: `sglang_omni/models/qwen3_omni/config.py:192-199`, `sglang_omni/models/qwen3_omni/config.py:268-318`, `sglang_omni/models/qwen3_omni/config.py:499-521`.
-- Shared-card placement and per-GPU budget checks: `sglang_omni/models/qwen3_omni/placement.py:122-144`, `sglang_omni/config/placement.py:252-285`.
-- YAML loading and runtime construction: `sglang_omni/config/sources.py:407-460`, `sglang_omni/config/resolver.py:54-91`, `sglang_omni/pipeline/runtime_config.py:123-172`, `sglang_omni/pipeline/stage_workers.py:1298-1326`.
+- Fractions: <code>examples/<wbr>configs/<wbr>qwen3_<wbr>omni_<wbr>colocated_<wbr>h100_<wbr>bf16.yaml:7-20</code>.
+- Default GPU placement and the seven-stage topology: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:192-199</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-318</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>.
+- Shared-card placement and per-GPU budget checks: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>placement.py:122-144</code>, <code>sglang_omni/<wbr>config/<wbr>placement.py:252-285</code>.
+- YAML loading and runtime construction: <code>sglang_omni/<wbr>config/<wbr>sources.py:407-460</code>, <code>sglang_omni/<wbr>config/<wbr>resolver.py:54-91</code>, <code>sglang_omni/<wbr>pipeline/<wbr>runtime_<wbr>config.py:123-172</code>, <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1298-1326</code>.
 
 ### Next
 
@@ -68,13 +68,13 @@ The process count falls because two stages share, not because a stage disappears
 
 ### Scope and sources
 
-Sources on `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`:
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
-- The seven stages and their construction order: `sglang_omni/models/qwen3_omni/config.py:268-302`.
-- The default process names and `code2wav` joining `talker_ar`: `sglang_omni/models/qwen3_omni/config.py:305-318`.
-- The colocated configuration sets both `thinker_gpu` and `talker_gpu` to 0: `sglang_omni/models/qwen3_omni/config.py:499-521`. The `preprocessing` and `decode` constructors have no `gpu` argument: `sglang_omni/models/qwen3_omni/config.py:57-87`, `sglang_omni/models/qwen3_omni/config.py:192-199`.
-- Process groups form by `process` name: `sglang_omni/config/topology.py:365-382`.
-- Each group produces one process specification: `sglang_omni/pipeline/mp_runner.py:244-260`; each specification starts one child process: `sglang_omni/pipeline/stage_workers.py:422-456`.
+- The seven stages and their construction order: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-302</code>.
+- The default process names and `code2wav` joining `talker_ar`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:305-318</code>.
+- The colocated configuration sets both `thinker_gpu` and `talker_gpu` to 0: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>. The `preprocessing` and `decode` constructors have no `gpu` argument: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-87</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:192-199</code>.
+- Process groups form by `process` name: <code>sglang_omni/<wbr>config/<wbr>topology.py:365-382</code>.
+- Each group produces one process specification: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:244-260</code>; each specification starts one child process: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:422-456</code>.
 
 ### Next
 
@@ -109,12 +109,12 @@ The colocated configuration sets both `thinker_gpu` and `talker_gpu` to 0. `imag
 
 ### Scope and sources
 
-This step reads one colocated configuration; it does not start the model locally or measure CPU and GPU use. Sources on `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`:
+This step reads one colocated configuration; it does not start the model locally or measure CPU and GPU use. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
-- Device arguments for all seven stages: `sglang_omni/models/qwen3_omni/config.py:268-302`.
-- Both GPU arguments set to 0: `sglang_omni/models/qwen3_omni/config.py:499-521`.
-- The two CPU-stage constructors have no `gpu` parameter: `sglang_omni/models/qwen3_omni/config.py:57-87`, `sglang_omni/models/qwen3_omni/config.py:192-199`.
-- Process grouping and per-group GPU resolution: `sglang_omni/config/topology.py:365-382`.
+- Device arguments for all seven stages: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-302</code>.
+- Both GPU arguments set to 0: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>.
+- The two CPU-stage constructors have no `gpu` parameter: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-87</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:192-199</code>.
+- Process grouping and per-group GPU resolution: <code>sglang_omni/<wbr>config/<wbr>topology.py:365-382</code>.
 
 ### Next
 
@@ -156,13 +156,13 @@ The pictured example uses every branch. Requests without an image, without audio
 
 ### Scope and sources
 
-This step reads static configuration and request-building code; it does not run the model or claim a global execution order. Sources on `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`:
+This step reads static configuration and request-building code; it does not run the model or claim a global execution order. Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>:
 
-- The YAML selects the colocated speech pipeline: `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:3-20`; the seven stages are constructed at `sglang_omni/models/qwen3_omni/config.py:268-302`, with the colocated process assignment at `sglang_omni/models/qwen3_omni/config.py:305-318`, `sglang_omni/models/qwen3_omni/config.py:499-520`.
-- Preprocessing candidates and request-dependent pruning: `sglang_omni/models/qwen3_omni/config.py:57-87`, `sglang_omni/models/qwen3_omni/request_builders.py:248-261`, `sglang_omni/models/qwen3_omni/request_builders.py:556-606`.
-- Encoder outputs to `thinker` and `talker_ar`: `sglang_omni/models/qwen3_omni/config.py:90-99`, `sglang_omni/models/qwen3_omni/config.py:157-164`, `sglang_omni/models/qwen3_omni/config.py:218-224`, `sglang_omni/models/qwen3_omni/request_builders.py:207-215`, `sglang_omni/models/qwen3_omni/request_builders.py:264-275`.
-- Thinker outputs to `decode` and `talker_ar`: `sglang_omni/models/qwen3_omni/config.py:167-188`, `sglang_omni/models/qwen3_omni/request_builders.py:200-204`, `sglang_omni/models/qwen3_omni/request_builders.py:1162-1204`.
-- `talker_ar → code2wav`: `sglang_omni/models/qwen3_omni/config.py:236-253`; output-modality selection: `sglang_omni/models/qwen3_omni/request_builders.py:138-171`, `sglang_omni/models/qwen3_omni/request_builders.py:229-261`.
+- The YAML selects the colocated speech pipeline: <code>examples/<wbr>configs/<wbr>qwen3_<wbr>omni_<wbr>colocated_<wbr>h100_<wbr>bf16.yaml:3-20</code>; the seven stages are constructed at <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-302</code>, with the colocated process assignment at <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:305-318</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-520</code>.
+- Preprocessing candidates and request-dependent pruning: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-87</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:248-261</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:556-606</code>.
+- Encoder outputs to `thinker` and `talker_ar`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:90-99</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:157-164</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:218-224</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:207-215</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:264-275</code>.
+- Thinker outputs to `decode` and `talker_ar`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:167-188</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:200-204</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:1162-1204</code>.
+- `talker_ar → code2wav`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:236-253</code>; output-modality selection: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:138-171</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:229-261</code>.
 
 ### Next
 
@@ -192,13 +192,13 @@ Chapter 2 first separates the shared `talker_ar` and `code2wav` stages into two 
 
 ### Scope and sources
 
-The error text on the stage is shortened: the full message names the config class (`EngineStageConfig has no field … at 'stages.thinker'`), and `did you mean:` can list up to three nearby paths. This step reads the loading and worker code; it did not start the model. Sources on `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`:
+The error text on the stage is shortened: the full message names the config class (`EngineStageConfig has no field … at 'stages.thinker'`), and `did you mean:` can list up to three nearby paths. This step reads the loading and worker code; it did not start the model. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
 - YAML stage entries become patches: `sglang_omni/config/sources.py:380-404`.
 - Each patch compiles its path, requires writability and coerces the value: `sglang_omni/config/patch.py:137-163`; writability check: `sglang_omni/config/path.py:359-373`; internal paths: `sglang_omni/config/path.py:78-170`.
-- Extra fields forbidden, the unknown-field error and its suggestions: `sglang_omni/config/schema.py:427`, `sglang_omni/config/path.py:503-578`, `sglang_omni/config/path.py:200-217`, `sglang_omni/config/path.py:888-898`. The thinker stage compiles against `EngineStageConfig`: `sglang_omni/models/qwen3_omni/config.py:428-431`, `sglang_omni/config/schema.py:594`.
+- Extra fields forbidden, the unknown-field error and its suggestions: `sglang_omni/config/schema.py:427`, `sglang_omni/config/path.py:503-578`, `sglang_omni/config/path.py:200-217`, `sglang_omni/config/path.py:888-898`. The thinker stage compiles against `EngineStageConfig`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:428-431</code>, `sglang_omni/config/schema.py:594`.
 - Lossless coercion and the refused cases: `sglang_omni/config/path.py:375-436`, `sglang_omni/config/path.py:438-452`; the `tp_size: 32.0` example: `sglang_omni/config/sources.py:399-403`.
-- Typed `factory.*` and `engine.*` kwargs: `sglang_omni/config/runtime.py:64-90`; the signature overlay and its refusal: `sglang_omni/config/runtime.py:103-146`; placement defaults injected by signature: `sglang_omni/config/runtime.py:149-212`; the worker call site: `sglang_omni/pipeline/stage_workers.py:1309-1322`; placement-owned names refused under `factory.*`: `sglang_omni/config/schema.py:1156-1166`.
+- Typed `factory.*` and `engine.*` kwargs: `sglang_omni/config/runtime.py:64-90`; the signature overlay and its refusal: `sglang_omni/config/runtime.py:103-146`; placement defaults injected by signature: `sglang_omni/config/runtime.py:149-212`; the worker call site: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1309-1322</code>; placement-owned names refused under `factory.*`: `sglang_omni/config/schema.py:1156-1166`.
 
 ### Next
 
