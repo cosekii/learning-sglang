@@ -4,6 +4,14 @@ import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const chapters = {
+  '01-measure-inference': {
+    step: 2,
+    total: 8,
+    required: {
+      en: ['7.2', '180-110=70', '144-110=34', '216-110=106', '3.933', '50.333', '30.667'],
+      zh: ['7.2', '180-110=70', '144-110=34', '216-110=106', '3.933', '50.333', '30.667'],
+    },
+  },
   '04-gpu-communication': {
     step: 7,
     total: 7,

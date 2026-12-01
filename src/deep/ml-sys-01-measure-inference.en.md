@@ -44,6 +44,8 @@ $$\mathrm{ITL}_3=295-275=20\ \mathrm{ms}$$
 
 $$\mathrm{ITL}_4=325-295=30\ \mathrm{ms}$$
 
+On desktop, the shared scale is $(720-35-35-110)÷(325-250)=7.2$ viewBox units per ms. Adjacent card left edges are 180, 144 and 216 units apart. Each arrow starts after the 110-unit card, so its lengths are $180-110=70$, $144-110=34$, and $216-110=106$. On phone, $(385-42-48)÷75=3.933\ldots$ units per ms puts the card tops 98.333…, 78.667… and 118 units apart. Subtracting the 48-unit card gives arrow lengths $50.333\ldots$, $30.667\ldots$, and $70$ before responsive scaling.
+
 Zero-to-sglang Part I Chapter 5 §3.1 and *Inference Engineering* §1.4 both define ITL as the time gap between adjacent output tokens. The second through fourth times are constructed additions to the same teaching request, not local measurements. The gaps do not have to be equal.
 
 **Next.** The three gaps are now measured separately. The next step combines them into one average.

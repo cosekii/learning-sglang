@@ -1,0 +1,150 @@
+{
+  "failures": [],
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "s2-en-1440-direct",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        70,
+        34,
+        106
+      ],
+      "expected": [
+        70,
+        34,
+        106
+      ],
+      "minFont": 14.806,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-en-1440-previous",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        70,
+        34,
+        106
+      ],
+      "expected": [
+        70,
+        34,
+        106
+      ],
+      "minFont": 14.806,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-en-390-direct",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        50.333,
+        30.667,
+        70
+      ],
+      "expected": [
+        50.333,
+        30.667,
+        70
+      ],
+      "minFont": 11.76,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-en-390-previous",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        50.333,
+        30.667,
+        70
+      ],
+      "expected": [
+        50.333,
+        30.667,
+        70
+      ],
+      "minFont": 11.76,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-zh-1440-direct",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        70,
+        34,
+        106
+      ],
+      "expected": [
+        70,
+        34,
+        106
+      ],
+      "minFont": 14.806,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-zh-1440-previous",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        70,
+        34,
+        106
+      ],
+      "expected": [
+        70,
+        34,
+        106
+      ],
+      "minFont": 14.806,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-zh-390-direct",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        50.333,
+        30.667,
+        70
+      ],
+      "expected": [
+        50.333,
+        30.667,
+        70
+      ],
+      "minFont": 11.76,
+      "pageOverflow": false
+    },
+    {
+      "name": "s2-zh-390-previous",
+      "counter": "02/08",
+      "phase": 4,
+      "finalPhase": 4,
+      "lengths": [
+        50.333,
+        30.667,
+        70
+      ],
+      "expected": [
+        50.333,
+        30.667,
+        70
+      ],
+      "minFont": 11.76,
+      "pageOverflow": false
+    }
+  ]
+}

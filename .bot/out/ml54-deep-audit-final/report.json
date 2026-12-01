@@ -1,0 +1,425 @@
+{
+  "slug": "01-measure-inference",
+  "step": 2,
+  "failures": [],
+  "stateCount": 8,
+  "minFont": 10.76,
+  "states": [
+    {
+      "name": "s2-en-1440-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -135.84375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -412.671875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -434.171875
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 14.806,
+      "minFontText": "loops",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-en-360-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -236.53125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -284.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -305.578125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 10.76,
+      "minFontText": "loops",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-en-390-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -37.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -314.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -335.578125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.76,
+      "minFontText": "loops",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-en-430-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -77.25
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -354.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -375.578125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.094,
+      "minFontText": "loops",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-zh-1440-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -192.40625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -412.671875
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -434.171875
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 14.806,
+      "minFontText": "循环",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-zh-360-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -63.8125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -284.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -305.578125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 10.76,
+      "minFontText": "循环",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-zh-390-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -93.8125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -314.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -335.578125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.76,
+      "minFontText": "循环",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s2-zh-430-deep",
+      "expanded": "true",
+      "counter": "02/08",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "t1​",
+          "scroll": 2,
+          "scrollSize": 14,
+          "right": -133.8125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ITLi​",
+          "scroll": 2,
+          "scrollSize": 34,
+          "right": -354.078125
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "ti​",
+          "scroll": 2,
+          "scrollSize": 12,
+          "right": -375.578125
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.094,
+      "minFontText": "循环",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}
