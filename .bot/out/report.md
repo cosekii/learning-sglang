@@ -9,6 +9,17 @@
 
 ---
 
+## 2026-12-01 10:44 PST · lane k2 · ML-95 Chapter 14 Step 5 长度上限对照的去比例化
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d2452cb7`，工作树干净。ML-94 已推送，本轮只处理一个 P2 **ML-95**，未返工 ML-68～94／97，也未开始 ML-96。改动限于 ML 14 Step 5 的组件、双语 deep、双语 MDX、生成 transcript、定向审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未改。原 `node_modules` 符号链接指向协调 checkout，首次 Vite cache 写入被 EPERM 拒绝；随后只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装依赖，后续构建不再写入该外部目标，package 文件未变。
+- **ML-95 修复**：删除 cap 1,000／600 的 `1／0.68` 硬编码柱长，改成同宽的「报告较慢／报告更快」标签，桌面和手机脚注都说明时间标签不表示比例。双语 deep 新增 `Report curves · not drawn`／「报告曲线 · 不在图上」，把 cap 400／500／700／800、420、0.1、0.95 和 600→400 的结果从台上及「代入图上的数」移到图外报告读数；双语 MDX 同步边界。420 仍属于 cap 1,000 的第 0 步，cap 400 的平均响应长度一直没有顶到 400。
+- **冷读返工**：独立 explore reviewer 首轮 **NO-GO**，指出相同 reward 轨迹、约 500 的归属、`稳定变快`、无坐标 reward 曲线、0.95 未解释和 held reveal。现约 500 只指 cap 1,000 的 reward 上升期，两条示意轨迹不再相同，图上标出 `reward ↑` 与 `training steps →`，0.95 只留在图外且注明原文未定义分值范围。动画改为 phase 0「还没运行」→ phase 1「只改长度上限」→ phase 2「最终 reward 相近＋每步更快」。同一 reviewer 终审 **GO，剩余 must-fix／内容洞均为 0**。R1 为「回答上限从 1,000 降到 600 后，每轮训练更快，模型最终仍学得一样好。」Step 5 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。ML-95 是否关闭由协调固定复审决定，不自行核销。
+- **负控与定点矩阵**：`.bot/out/ml95-before/report.json` 记录 **14 项失败**，包括实际 DOM 宽度 `217.804／148.107 = 0.68`、图外数值归类和桌面小字。`.bot/out/ml95-after-r6/report.json` 为 **15 舞台状态＋8 drawer 状态、`failures=[]`**，最低 **10.760166 CSS px**。覆盖 English desktop、中文 desktop、中文 390 px × direct／previous；direct 采全部三相，previous 采初末相，并断言 phase 1 只有配置变化、phase 2 才出现结果。终态两种橙色标签同宽，文字重叠、SVG 出界、页面横溢和 caption 裁切均为 0。drawer 覆盖双语 1440／360／390／430 px，焦点进入、Tab 圈定、Escape 返回、正文／页面／公式／表格／代码容纳均通过。可复跑 `MODE=after OUT=.bot/out/ml95-after-r6 BASE=http://localhost:4595/learning-sglang node .bot/out/ml95-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；Ch.14 transcript 连续两次生成均为 **8 步、0 flags、1,929 词**，SHA-256 `f095824d78ef86eb34a3ec943029325c0ca580ef919bdf0e1a07322c32361ecd`；Step 5 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 14`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 5 三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/ml95-shots-final-en/s5-en.png`、`.bot/out/ml95-shots-final-zh390/s5-zh.png` 及矩阵截图已生成；当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此主线程和 reviewer 均未声称目检或视觉通过。结论来自 pinned 公开原文、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 verl、训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4595** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4595`，打开 `http://localhost:4595/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=5`。本轮只取一个 P2，下一候选按 owner order 为 **ML-96**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 09:59 PST · lane k1 · Omni-83 Chapter 12 Step 8 FDB 测量边界
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `86627fd6`，工作树干净。按指定顺序只处理 **Omni-83**，已验收的 Omni-85 未返工。改动限于 Chapter 12 Step 8 的组件、FDB 数值、双语 deep、双语 MDX、生成 transcript、目标审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

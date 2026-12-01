@@ -125,33 +125,37 @@ Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafac
 
 ## Step 5 · Cut the cap, keep the reward
 
-**One sentence.** Lowering the max response length from 1,000 to 600 cuts the tail requests, and the reported reward converges the same while each step gets faster.
+**One sentence.** Lowering the max response length from 1,000 to 600 cuts the tail requests, and the report reaches a similar final reward while steps stay faster.
 
 ### On the stage
 
-- Both cards plot the same shape of reward curve in blue: with cap 1,000 on the left and cap 600 on the right, the reward converges the same.
-- The orange bar under each curve is the time per step, on one scale. The cap-600 bar is shorter, and the report says the gain was stable across steps.
-- The mean response length stayed around 500 in the reward-rising phase, yet every step had some request reaching the 1,000 cap — those tail requests are exactly what Step 1 showed stretching the step.
-- The two cards differ in one variable only: the configured max response length.
+- The cap-1,000 card appears first. Its blue path rises from left to right: the horizontal direction is training steps, and the vertical direction is reward. The mean of about 500 belongs to this run's reward-rising phase, not to both runs.
+- The cap-600 card then names the only changed setting. In the final phase, its blue path and orange faster-step label appear. The paths are schematic summaries, not identical trajectories; the report says the final reward is similarly good and can be better with cap 600 after step 80.
+- The orange labels report slower steps with cap 1,000 and faster steps with cap 600. Their equal widths are labels, not durations; the report supplies no per-run times or speedup ratio.
+- Each run has responses that reach its own cap. Those tail requests are what Step 1 showed stretching a step.
 
 ### Formula and symbols
 
-$$\text{cap}: 1000 \rightarrow 600,\quad \bar{L}\approx 500$$
+$$\text{cap}: 1000 \rightarrow 600,\quad \bar{L}_{1000}\approx 500$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $\bar{L}$ | Mean response length during the reward-rising phase | The report's curves |
+| $\bar{L}_{1000}$ | Mean response length in the cap-1,000 run's reward-rising phase | The report's cap-1,000 curve |
 | cap | Configured max response length | The report's experiment |
 
 ### The numbers on the stage
 
-Caps 500, 600, 700 and 800 all converged like 1,000. Even 400 converged: step 0's reward dropped by 0.1 — the step-0 mean already exceeded 420 — yet the run still reached 0.95, and the mean never pressed against 400 again. From 600 down to 400, however, the time per step did not improve further, so the report kept 600 as the useful cut.
+The stage names cap 1,000 → 600 and a mean response length around 500 only for the cap-1,000 reward-rising phase. It reports a similar final reward and faster steps with cap 600. The orange labels give no step durations or speedup ratio to calculate.
+
+### Report curves · not drawn
+
+The report also says caps 500, 700 and 800 reach a similar final reward. The cap-1,000 run already has a mean response length above 420 at step 0. With cap 400, step-0 reward falls by 0.1 and final reward reaches 0.95; the cited section does not define the reward scale, so these values stay report readings rather than stage axes. The mean never reaches 400 during that cap-400 run, and cutting 600 to 400 gives no further speedup. None of these curve details appears on this slide. The report supplies no per-run times, so this chapter does not derive a time ratio from the cap values or the label widths.
 
 ### Next
 
 The timeline names the slow event. When that is not proof enough — say a slow engine call needs its kernels inspected — the next step captures a trace without restarting the server.
 
-Sources: `cosekii/Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/tool_examples/profile.md:194-213`.
+Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, <code>rlhf/<wbr>verl/<wbr>multi-turn/<wbr>tool_examples/<wbr>profile.md:194-213</code>.
 
 ## Step 6 · Capture a trace without a restart
 

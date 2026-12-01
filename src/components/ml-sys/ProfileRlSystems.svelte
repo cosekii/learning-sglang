@@ -142,34 +142,30 @@
       ],
     },
   }, {
-    caption: 'Cutting the length cap from 1,000 to 600 keeps the same reward. Each step gets faster.',
-    captionZh: '长度上限从 1,000 降到 600，reward 收敛不变。每一步都更快了。',
+    caption: 'The response cap drops from 1,000 to 600. Final reward stays just as good, and steps stay faster.',
+    captionZh: '长度上限从 1,000 降到 600，最终 reward 一样好。每步时间稳定更短。',
     title: 'Cut the cap, keep the reward', titleZh: '砍长度上限，保住 reward',
     subtitle: 'one variable changes: the max response length', subtitleZh: '只改一个变量：响应长度上限',
-    foot: 'Reported on the same GSM8K run; curves are summarized, not replotted.', footZh: '来自同一 GSM8K 运行的报告；曲线是概括，不是重画。',
+    foot: 'Reported on the same GSM8K run; curves are summarized, time labels have no scale.', footZh: '来自同一 GSM8K 运行的报告；曲线是概括，时间标签不表示比例。',
     legend: 'Blue = reward · orange = time per step', legendZh: '蓝 = reward · 橙 = 每步时间',
     compare: true,
     nodes: [
-      { title: `CAP ${N.PROFILE_CAP_ORIGINAL}`, titleZh: `上限 ${N.PROFILE_CAP_ORIGINAL}`, result: `mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}, max at cap`, resultZh: `平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}，最大顶到上限`, body: 'slower step, same reward', bodyZh: '每步更慢，reward 一样', tone: 'plain' },
-      { title: `CAP ${N.PROFILE_CAP_TUNED}`, titleZh: `上限 ${N.PROFILE_CAP_TUNED}`, result: 'same reward curve', resultZh: 'reward 曲线相同', body: 'faster step, a stable gain', bodyZh: '每步更快，稳定变快', tone: 'blue' },
+      { title: `CAP ${N.PROFILE_CAP_ORIGINAL}`, titleZh: `上限 ${N.PROFILE_CAP_ORIGINAL}`, result: `mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS} while reward rises`, resultZh: `reward 上升期平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}`, body: 'max hits 1,000 · slower steps', bodyZh: '最大顶到 1,000 · 每步更慢', tone: 'plain' },
+      { title: `CAP ${N.PROFILE_CAP_TUNED}`, titleZh: `上限 ${N.PROFILE_CAP_TUNED}`, result: 'similar final reward', resultZh: '最终 reward 相近', body: 'max hits 600 · faster steps', bodyZh: '最大顶到 600 · 每步更短', tone: 'blue' },
     ],
     formulas: [
-      { en: `mean response length ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}; the max always hits the cap`, zh: `响应平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；最大值总是顶到上限` },
-      { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: reward converges the same, time per step drops`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：reward 收敛相同，每步时间下降` },
-      { en: `even ${N.PROFILE_CAP_LOWEST} converges: step-0 reward −${N.PROFILE_LOWEST_STEP0_REWARD_DROP}, finally ${N.PROFILE_LOWEST_FINAL_REWARD}`, zh: `甚至 ${N.PROFILE_CAP_LOWEST} 也收敛：第 0 步 reward 跌 ${N.PROFILE_LOWEST_STEP0_REWARD_DROP}，最终 ${N.PROFILE_LOWEST_FINAL_REWARD}` },
-      { en: `but ${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST} brings no further speedup`, zh: `但 ${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST} 没有继续变快` },
+      { en: `cap ${N.PROFILE_CAP_ORIGINAL}: mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS} while reward rises; each run's max hits its cap`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL}：reward 上升期平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；两次运行的最大值都顶到各自上限` },
+      { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: similar final reward, faster steps`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：最终 reward 相近，每步更快` },
       { en: 'Next: the timeline names the slow event; kernel proof needs a trace', zh: '下一步：时间线指出慢的事件；要看 kernel 得抓 trace' },
     ],
     mobile: {
       title: 'Cut the cap, keep the reward', titleZh: '砍上限，保住 reward',
       subtitle: 'one variable: the length cap', subtitleZh: '只改长度上限',
-      foot: 'Reported curves, summarized.', footZh: '报告曲线的概括。',
+      foot: 'Reported curves; time labels have no scale.', footZh: '报告曲线概括；时间标签不表示比例。',
       legend: 'Blue = reward · orange = step time', legendZh: '蓝 = reward · 橙 = 每步时间',
       formulas: [
-        { en: `mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}; max always at cap`, zh: `平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；最大顶到上限` },
-        { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: same reward, faster`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：reward 相同，更快` },
-        { en: `${N.PROFILE_CAP_LOWEST} also converges: −${N.PROFILE_LOWEST_STEP0_REWARD_DROP} → ${N.PROFILE_LOWEST_FINAL_REWARD}`, zh: `${N.PROFILE_CAP_LOWEST} 也收敛：跌 ${N.PROFILE_LOWEST_STEP0_REWARD_DROP} → ${N.PROFILE_LOWEST_FINAL_REWARD}` },
-        { en: `${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST}: no further speedup`, zh: `${N.PROFILE_CAP_TUNED} → ${N.PROFILE_CAP_LOWEST}：没有继续变快` },
+        { en: `cap ${N.PROFILE_CAP_ORIGINAL}: mean ≈ ${N.PROFILE_MEAN_RESPONSE_TOKENS}; both max at cap`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL}：平均约 ${N.PROFILE_MEAN_RESPONSE_TOKENS}；最大值都顶到上限` },
+        { en: `cap ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}: similar reward, faster`, zh: `上限 ${N.PROFILE_CAP_ORIGINAL} → ${N.PROFILE_CAP_TUNED}：reward 相近，更快` },
         { en: 'Next: kernel proof needs a trace', zh: '下一步：看 kernel 要抓 trace' },
       ],
     },
@@ -324,8 +320,8 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const start = 80;
-  const phoneStride = $derived(step >= 6 ? 166 : 136);
-  const phoneCardH = $derived(step >= 6 ? 150 : 120);
+  const phoneStride = $derived(step >= 6 ? 166 : step === 4 ? 156 : 136);
+  const phoneCardH = $derived(step >= 6 ? 150 : step === 4 ? 140 : 120);
   const formulas = $derived(phone && cur.mobile?.formulas ? cur.mobile.formulas : cur.formulas);
   const formulaStart = 315;
   const phoneFormulaStart = $derived(start + cur.nodes.length * phoneStride + 10);
@@ -334,8 +330,22 @@
   const nodeW = (count: number) => count === 2 ? 260 : 200;
   const nodeX = (i: number, count: number) => count === 2 ? 65 + i * 330 : 35 + i * 225;
   const finalPhase = $derived(cur.phases ?? cur.nodes.length);
-  const shown = (i: number) => cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : step === 7 ? i <= Math.min(phase, 2) : i <= phase);
-  const currentNode = (i: number) => step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : step === 7 ? i === Math.min(phase, 2) : phase === i;
+  const shown = (i: number) => step === 4 ? i === 0 || phase >= 1 : cur.compare || (step === 6 ? i === 0 || (i === 1 && phase >= 1) || (i === 2 && phase >= 4) : step === 7 ? i <= Math.min(phase, 2) : i <= phase);
+  const currentNode = (i: number) => step === 4 ? (phase === 0 ? i === 0 : i === 1) : step === 6 ? (phase === 0 ? i === 0 : phase < 4 ? i === 1 : i === 2) : step === 7 ? i === Math.min(phase, 2) : phase === i;
+  const resultFor = (node: Node, i: number) => {
+    if (step === 4 && i === 1) {
+      if (phase === 0) return t('not run yet', '还没运行');
+      if (phase === 1) return t('one change: length cap', '只改长度上限');
+    }
+    return t(node.result, node.resultZh);
+  };
+  const bodyFor = (node: Node, i: number) => {
+    if (step === 4 && i === 1) {
+      if (phase === 0) return t('the cap change comes next', '下一步才改上限');
+      if (phase === 1) return t('then compare reward and step time', '再看 reward 和每步时间');
+    }
+    return t(node.body, node.bodyZh);
+  };
   const aria = $derived([
     $lang === 'zh' ? cur.captionZh : cur.caption,
     phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh),
@@ -424,11 +434,12 @@
       <text x={x + w - 16} y={y + 84} text-anchor="end" class="tiny">{t(`turn 2 · ${N.PROFILE_PEAK_TURN_TWO_S} s`, `第 2 轮 · ${N.PROFILE_PEAK_TURN_TWO_S} 秒`)}</text>
     {/if}
   {:else if step === 4}
-    <path d={`M${x + 18} ${y + 92} C${x + w * 0.45} ${y + 68} ${x + w * 0.6} ${y + 62} ${x + w - 18} ${y + 60}`} fill="none" stroke="var(--accent)" stroke-width="2" />
-    <text x={x + w - 14} y={y + 74} text-anchor="end" class="tiny">{t('reward', 'reward')}</text>
-    {#if phase >= 1}
-      {@render hbar(x + 18, y + 100, w - 36, i === 0 ? 1 : 0.68, 'orange')}
-      <text x={x + w - 14} y={y + 96} text-anchor="end" class="tiny">{t('time per step', '每步时间')}</text>
+    {#if i === 0 || phase >= 2}
+      <path d={i === 0 ? `M${x + 18} ${y + 82} C${x + w * 0.45} ${y + 64} ${x + w * 0.6} ${y + 60} ${x + w - 18} ${y + 58}` : `M${x + 18} ${y + 82} C${x + w * 0.45} ${y + 70} ${x + w * 0.6} ${y + 56} ${x + w - 18} ${y + 56}`} fill="none" stroke="var(--accent)" stroke-width="2" />
+      <text x={x + 18} y={y + 74} class="small">{t('reward ↑', 'reward ↑')}</text>
+      <text x={x + w / 2} y={y + 90} text-anchor="middle" class="small">{t('training steps →', '训练步 →')}</text>
+      <rect x={x + 18} y={y + 96} width={w - 36} height="24" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={x + w / 2} y={y + 112} text-anchor="middle" class="small strong">{t(i === 0 ? 'time per step · reported slower' : 'time per step · reported faster', i === 0 ? '每步时间 · 报告较慢' : '每步时间 · 报告更快')}</text>
     {/if}
   {:else if step === 5}
     {#if i === 0}
@@ -482,7 +493,7 @@
   </g>
 {/snippet}
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
+<figure class="viz" class:step5-font-floor={step === 4} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={finalPhase}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="profile-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
@@ -495,9 +506,9 @@
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
             <rect x="25" y={y} width="250" height={phoneCardH} rx="11" fill={fill(node.tone)} stroke={currentNode(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={currentNode(i) ? 3 : 1} />
             <text x="150" y={y + 20} text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x="150" y={y + 43} text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
+            <text x="150" y={y + 43} text-anchor="middle" class="result">{resultFor(node, i)}</text>
             {#if shown(i)}{@render mechanism(i, 25, y, 250)}{/if}
-            <text x="150" y={y + phoneCardH - 6} text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            <text x="150" y={y + phoneCardH - 6} text-anchor="middle" class="small">{bodyFor(node, i)}</text>
             {#if cur.flow && i < cur.nodes.length - 1}<line x1="150" y1={y + phoneCardH} x2="150" y2={y + phoneStride - 4} stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
           </g>
         {/each}
@@ -510,9 +521,9 @@
           <g data-card={i} opacity={shown(i) ? 1 : 0.3} class="reveal">
             <rect {x} y="105" width={w} height="160" rx="12" fill={fill(node.tone)} stroke={currentNode(i) ? 'var(--eos)' : stroke(node.tone)} stroke-width={currentNode(i) ? 3 : 1} />
             <text x={x + w / 2} y="129" text-anchor="middle" class="small strong">{t(node.title, node.titleZh)}</text>
-            <text x={x + w / 2} y="155" text-anchor="middle" class="result">{t(node.result, node.resultZh)}</text>
+            <text x={x + w / 2} y="155" text-anchor="middle" class="result">{resultFor(node, i)}</text>
             {#if shown(i)}{@render mechanism(i, x, 105, w)}{/if}
-            <text x={x + w / 2} y="250" text-anchor="middle" class="small">{t(node.body, node.bodyZh)}</text>
+            <text x={x + w / 2} y="250" text-anchor="middle" class="small">{bodyFor(node, i)}</text>
             {#if cur.flow && i < cur.nodes.length - 1}<line x1={x + w} y1="185" x2={nodeX(i + 1, cur.nodes.length)} y2="185" stroke="var(--line)" stroke-width="2.5" marker-end="url(#profile-arrow)" />{/if}
           </g>
         {/each}
@@ -534,6 +545,7 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 450ms; }
+  @media (min-width: 601px) { .step5-font-floor :global(.tag) { font-size: 11px; } }
   @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>
