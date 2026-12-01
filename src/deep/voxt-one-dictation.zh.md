@@ -227,7 +227,7 @@ $$
 ### 图上是什么
 
 - 六个框按顺序出现：`idle`、`recording`、`recognizing`、`composing`、`delivering`、`done`。
-- 每个框有两行：session 正在做什么，以及它对应第 2 步的哪一站。
+- 每个框有状态名字、session 正在做什么，以及它对应第 2 步的哪一站。
 - `idle` 是按快捷键之前、还没有 session 的状态。
 - 蓝色高亮一格一格移动；箭头随着它进入的框一起出现。
 - 链条下方出现两个红框：`cancelled`（运行中按取消）和 `failed`（出错结束）。
@@ -246,13 +246,15 @@ $$
 | `recognizing` | 声音正在变成文字 | 语音模型 |
 | `composing` | 识别出的文字正在整理 | 整理 |
 | `delivering` | 文字正在放到光标处或卡片上 | 看到文字 |
-| `done` | 结果已经保存 | 历史 |
+| `done` | session 已经结束 | 开启保存时写历史 |
 | `cancelled` | 你在运行时停掉了它 | 不在成功路上 |
 | `failed` | 一个错误结束了它 | 不在成功路上 |
 
 ### 代入图上的数
 
 成功路上有六个名字，另外两种结束。这些是源码自己的状态名，不是构造的数量。图上没有耗时或时长，箭头只表示先后。
+
+`done` 只表示 session 已经结束。是否写入一条记录取决于设置和这次 session 的起点：本章的例子开启保存，而 `Try` 什么都不留，关掉历史的 session 也不会新增记录。
 
 ### 源码里的状态
 
@@ -281,7 +283,8 @@ $$
 
 ### 图上是什么
 
-- 左图：A 正在 `recording`。第二次按键到达「开机门」，门问有没有 session 在运行；答案是「有」，所以 `Start` 返回 `ErrBusy`，新 session 不开，A 继续录音。
+- 左图：A 正在 `recording`。一个新的 `Start` 请求到达「开机门」，门问有没有 session 在运行；答案是「有」，所以 `Start` 返回 `ErrBusy`，新 session 不开，A 继续录音。
+- 录音时按听写键本身是停止 A（第 2 章第 2 步），所以这里的请求是另一次开始，例如从 Try 区发起的，不是再按一次听写键。
 - 右图：A 的答案还在 `composing`。`Background` 把 A 移到后台，它继续写自己的卡片；前台空出来，按键就能开始新的听写 B。
 - 两幅图是同一道门配两种前台状态，不是两套机制。
 - 最后的说明是剩下的限制：后台答案还在时，`Try` 或非听写的新开始仍会被挡。
@@ -323,4 +326,5 @@ $$
 - `ErrBusy` 本身：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>。
 - `Background` 把整理中的答案移到后台：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>。
 - `SkipLLM`、`StopLLM`、`Rethink`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>。
+- `StopLLM` 的适用条件（`CanStop`）：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:264-270</code>。
 - 后台测试：第二次开始得到 `ErrBusy`，`StopLLM` 仍能到达后台答案：<code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>。

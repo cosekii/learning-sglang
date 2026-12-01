@@ -26,8 +26,8 @@
     caption: 'A session has a name for where it is. The six stops are six names; done, cancelled and failed end it.',
     captionZh: 'session 每站有一个名字。六站六个名字；done、cancelled、failed 都是结束。',
   }, {
-    caption: 'One live session takes the foreground. A second key press is refused; an answer still composing can step back.',
-    captionZh: '同一时间只有一个 live session 占前台。再按一次键会被拒绝；只有还在整理的答案能让位。',
+    caption: 'One live session takes the foreground. A new start request is refused; an answer still composing can step back.',
+    captionZh: '同一时间只有一个 live session 占前台。新的开始请求会被拒绝；只有还在整理的答案能让位。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: dictation 1 appears, then its new session ID A, then its results; dictation 2, session ID B and results 2 follow; A and B are different, so the two results stay apart.',
@@ -42,11 +42,11 @@
     en: 'You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
     zh: '你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
   }, {
-    en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after saving. Then a cancelled box and a failed box appear below as the other two endings.',
-    zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、保存后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。',
+    en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after the session finishes. Then a cancelled box and a failed box appear below as the other two endings.',
+    zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、session 结束后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。',
   }, {
-    en: 'The left panel builds A recording, a second key press, the start gate asking whether a session is live, and its answer: yes, so Start returns ErrBusy and A keeps recording. The right panel builds A composing an answer, Background moving A back, and a new dictation B starting in the freed foreground slot.',
-    zh: '左图依次形成 A 正在录音、第二次按键、询问是否有 session 在运行的开机门、以及它的答案：有，所以 Start 返回 ErrBusy，A 继续录音。右图依次形成 A 正在整理答案、Background 把 A 移到后台、以及新的听写 B 在空出的前台位置开始。',
+    en: 'The left panel builds A recording, a new start request, the start gate asking whether a session is live, and its answer: yes, so Start returns ErrBusy and A keeps recording. The right panel builds A composing an answer, Background moving A back, and a new dictation B starting in the freed foreground slot.',
+    zh: '左图依次形成 A 正在录音、一个新的开始请求、询问是否有 session 在运行的开机门、以及它的答案：有，所以 Start 返回 ErrBusy，A 继续录音。右图依次形成 A 正在整理答案、Background 把 A 移到后台、以及新的听写 B 在空出的前台位置开始。',
   }];
   const route = [
     { name: 'YOU PRESS', nameZh: '你按一下', detail: 'one key', detailZh: '一个键' },
@@ -82,9 +82,9 @@
     { name: 'recognizing', detail: 'sound → words', detailZh: '声音 → 文字', stop: 'speech model', stopZh: '语音模型' },
     { name: 'composing', detail: 'tidying words', detailZh: '整理文字', stop: 'clean-up', stopZh: '整理' },
     { name: 'delivering', detail: 'putting text', detailZh: '放好文字', stop: 'cursor or card', stopZh: '光标或卡片' },
-    { name: 'done', detail: 'saved', detailZh: '已保存', stop: 'history', stopZh: '历史' },
+    { name: 'done', detail: 'finished', detailZh: '已结束', stop: 'history if on', stopZh: '开启时写历史' },
   ];
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? [440, 640, 640, 640, 640, 700][step] : 390);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? [440, 640, 640, 640, 680, 700][step] : 390);
 
   // All six steps build as a process: Step 1 adds dictation → tag → results
   // for A then B, then A ≠ B; Step 2 walks one A tag through the six stops;
@@ -99,7 +99,7 @@
   const ANIMATED = [true, true, true, true, true, true];
   const PHASE_COUNTS = [7, 6, 8, 8, 8, 5];
   // Phone LoopProgress spot per step, kept clear of each step's titles.
-  const LP_PHONE: [number, number][] = [[227, 14], [220, 46], [220, 46], [230, 52], [222, 560], [222, 640]];
+  const LP_PHONE: [number, number][] = [[227, 14], [220, 46], [220, 46], [230, 52], [222, 600], [222, 640]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -503,34 +503,35 @@
           <text x="150" y="22" text-anchor="middle" class="title">{t('THE NAME AT EACH STOP', '每站一个名字')}</text>
           <text x="150" y="42" text-anchor="middle" class="route-detail">{t('one dictation, A', '一次听写，A')}</text>
           {#each sessionStates as s, i}
-            {@const y = 64 + i * 62}
+            {@const y = 64 + i * 74}
             {#if phase >= i}
               <g in:fade={{ duration: 250 }}>
-                <rect x="40" {y} width="220" height="50" rx="10" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2.5 : 1} />
-                <text x="150" y={y + 21} text-anchor="middle" class="state-name">{s.name}</text>
-                <text x="150" y={y + 39} text-anchor="middle" class="route-detail">{t(s.detail, s.detailZh)}</text>
+                <rect x="40" {y} width="220" height="62" rx="10" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === i ? 2.5 : 1} />
+                <text x="150" y={y + 20} text-anchor="middle" class="state-name">{s.name}</text>
+                <text x="150" y={y + 37} text-anchor="middle" class="route-detail">{t(s.detail, s.detailZh)}</text>
+                <text x="150" y={y + 55} text-anchor="middle" class="route-detail">{t(s.stop, s.stopZh)}</text>
               </g>
             {/if}
             {#if i < sessionStates.length - 1 && phase > i}
-              <line x1="150" y1={y + 50} x2="150" y2={y + 60} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
+              <line x1="150" y1={y + 62} x2="150" y2={y + 72} stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
             {/if}
           {/each}
           {#if phase >= 6}
             <g in:fade={{ duration: 250 }}>
-              <rect x="15" y="440" width="130" height="56" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 6 ? 2.5 : 1} />
-              <text x="80" y="462" text-anchor="middle" class="state-name end">cancelled</text>
-              <text x="80" y="482" text-anchor="middle" class="route-detail">{t('cancel while live', '运行中按取消')}</text>
+              <rect x="15" y="514" width="130" height="56" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 6 ? 2.5 : 1} />
+              <text x="80" y="536" text-anchor="middle" class="state-name end">cancelled</text>
+              <text x="80" y="556" text-anchor="middle" class="route-detail">{t('cancel while live', '运行中按取消')}</text>
             </g>
           {/if}
           {#if phase >= 7}
             <g in:fade={{ duration: 250 }}>
-              <rect x="155" y="440" width="130" height="56" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 7 ? 2.5 : 1} />
-              <text x="220" y="462" text-anchor="middle" class="state-name end">failed</text>
-              <text x="220" y="482" text-anchor="middle" class="route-detail">{t('an error', '出错')}</text>
+              <rect x="155" y="514" width="130" height="56" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 7 ? 2.5 : 1} />
+              <text x="220" y="536" text-anchor="middle" class="state-name end">failed</text>
+              <text x="220" y="556" text-anchor="middle" class="route-detail">{t('an error', '出错')}</text>
             </g>
           {/if}
-          <text x="150" y="614" text-anchor="middle" class="footnote">{t('reading is Translate only; not drawn.', 'reading 只用于翻译，本图没画。')}</text>
-          <text x="150" y="630" text-anchor="middle" class="footnote">{t('done, cancelled, failed all end it.', 'done、cancelled、failed 都结束。')}</text>
+          <text x="150" y="654" text-anchor="middle" class="footnote">{t('reading is Translate only; not drawn.', 'reading 只用于翻译，本图没画。')}</text>
+          <text x="150" y="670" text-anchor="middle" class="footnote">{t('done, cancelled, failed all end it.', 'done、cancelled、failed 都结束。')}</text>
         {/if}
       {:else}
         {#if !phone}
@@ -550,8 +551,8 @@
           {#if phase >= 1}
             <g in:fade={{ duration: 250 }}>
               <rect x="35" y="164" width="120" height="46" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
-              <text x="95" y="184" text-anchor="middle" class="state-name">{t('KEY PRESS 2', '第二次按键')}</text>
-              <text x="95" y="201" text-anchor="middle" class="route-detail">{t('while A live', 'A 正在录音时')}</text>
+              <text x="95" y="184" text-anchor="middle" class="state-name">{t('START REQUEST', '开始请求')}</text>
+              <text x="95" y="201" text-anchor="middle" class="route-detail">{t('while A is live', 'A 运行时')}</text>
               <line x1="155" y1="187" x2="183" y2="175" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <line x1="460" y1="142" x2="460" y2="158" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <text x="470" y="155" class="route-detail">Background</text>
@@ -600,8 +601,8 @@
           {#if phase >= 1}
             <g in:fade={{ duration: 250 }}>
               <rect x="30" y="148" width="110" height="44" rx="9" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
-              <text x="85" y="167" text-anchor="middle" class="state-name">{t('KEY PRESS 2', '第二次按键')}</text>
-              <text x="85" y="183" text-anchor="middle" class="route-detail">{t('while A live', 'A 正在录音时')}</text>
+              <text x="85" y="167" text-anchor="middle" class="state-name">{t('START REQUEST', '开始请求')}</text>
+              <text x="85" y="183" text-anchor="middle" class="route-detail">{t('while A is live', 'A 运行时')}</text>
               <line x1="140" y1="170" x2="153" y2="160" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
             </g>
           {/if}
@@ -651,7 +652,9 @@
             </g>
           {/if}
           {#if phase >= 4}
-            <text x="150" y="592" text-anchor="middle" class="route-detail">{t('only rewrite/translate can step back', '只有改写／翻译能让位')}</text>
+            <text x="150" y="580" text-anchor="middle" class="route-detail">{t('only rewrite/translate can step back', '只有改写／翻译能让位')}</text>
+            <text x="150" y="596" text-anchor="middle" class="route-detail">{t('a background answer also blocks', '后台答案还会挡住')}</text>
+            <text x="150" y="612" text-anchor="middle" class="route-detail">{t('a Try or non-dictation start', 'Try 或非听写开始')}</text>
           {/if}
           <text x="150" y="674" text-anchor="middle" class="footnote">{t('ErrBusy: Start says a session is running.', 'ErrBusy：Start 说已有 session 在运行。')}</text>
           <text x="150" y="690" text-anchor="middle" class="footnote">{t('Next: how do the keys reach the helper?', '接下来：按键怎样到达 helper？')}</text>

@@ -5205,3 +5205,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **机制与几何**：Steps 5／6 × 英中 × 桌面／390 px 共 **8 个状态** 均到达源码 final phase；页面横溢、SVG 文字出界、文字两两重叠均为 **0**。
 - **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs` 为 6 steps，无 caption／clipped／overlap／footnote／dot 报告；readability Steps 5／6、`deep-check`、`zh-check`、英中 360／390／430 mobile 全过；`git diff --check` 干净。transcript **919 词**、SHA-256 `cce2a3fdc187a2fb7588e1d99e17515e95f95381ae4bb9932fc527b09ca2938a`。
 - **证据边界**：当前模型不能读取 PNG，未声称视觉通过；以上布局结论来自真实浏览器 DOM、相位与几何。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。截图路径沿用 `/tmp/ls-d19/`（本轮未重采 PNG）。下一步仍按 direction 做 **Voxt-20**、**Voxt-21**、**Voxt-22**；Voxt-19 关闭与否待协调复审。
+
+---
+
+## 2026-11-30 16:02 PST · lane d · Voxt-19 第二轮修复（Start 请求／done 边界／手机状态映射／手机后台规则／CanStop 出处）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d224c8eb`，工作树干净。只修这项复审的五个内容缺陷；改 `OneDictation.svelte`、双语 deep、transcript，未改其他书、其他章、第 1 本受保护英文或 `.bot/memory/`。
+- **1) Step 6 的第二次按键改成新的 `Start` 请求**：caption、aria、桌面／手机左图标签改为 `START REQUEST`／`开始请求`、`while A is live`／`A 运行时`；deep 明说录音时按听写键本身是停止 A（第 2 章第 2 步），被挡的是另一次开始（例如从 Try 区发起）。右图 composing 时的按键仍保留。
+- **2) `done` 不再等于保存**：状态 detail 改为 `finished`／`已结束`，Step 2 站改为 `history if on`／`开启时写历史`；双语 deep 的表格和新增边界段说明 `done` 只表示结束，是否写记录取决于设置与起点（`Try` 什么都不留，关掉历史也不留）。
+- **3) 手机 Step 5 补回站映射**：手机卡片从 50 px 加高到 62 px、间距 62→74 px，增加第三行 `s.stop`；结果框、脚注、LoopProgress 随之下移，手机高度 Step 5 改为 680 px。手机与桌面现在都显示六站名称。
+- **4) 手机 Step 6 补第二条后台规则**：手机结尾新增 `a background answer also blocks`／`后台答案还会挡住` 与 `a Try or non-dictation start`／`Try 或非听写开始`，与桌面和 deep 的 `On the stage` 一致。
+- **5) 补 `CanStop` 出处**：双语 deep 的源码列表在 `SkipLLM`／`StopLLM`／`Rethink` 一条后新增 `session.go:264-270`。
+- **作者评分卡**（非协调 verdict）：无新增步，分数不变；Step 5／6 各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。
+- **阶段与几何**：Steps 5／6 × 英中 × 桌面／390 px 共 **8 个状态** 均到 final phase；英文串 `KEY PRESS 2`／`while A live`／`saved` 与中文旧串在 zh 探针中为 **0**；页面横溢、SVG 文字出界、文字两两重叠均为 **0**。
+- **drawer 12 状态**：Steps 5／6 × 英中 × 360／390／430，全部 `aria-expanded=true`、`dialog[open]`；`.deep-body` 横溢 **0**、页面横溢 **0**，表格宽 **312／342／382 px**。
+- **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4323/learning-sglang` 为 6 steps，无 caption／clipped／overlap／footnote／dot；readability、deep-check、zh-check、英中 360／390／430 mobile 与中文 Step 5／6 字号门全过；`git diff --check` 干净。transcript **921 词**、SHA-256 `97fbce65115c15188b3567bd1fa0767e30a808e3b748ea88dcb33db01a55ddda`。
+- **截图与地址**（本模型无图像输入，未声称视觉通过）：`/tmp/ls-d19c/{s5-en,s6-en,s5-zh,s6-zh,s5-en-phone,s6-en-phone,s5-zh-phone,s6-zh-phone}.png`；本地 `http://localhost:4323/learning-sglang/voxt/ch/one-dictation/?step=6`（4321／4322 被其他进程占用，本轮 dev server 在 4323，收尾已停）。
+- **遗留**：未跑真实 Voxt、模型、GPU、全站回归或主人最终测试；Voxt-19 是否关闭待协调复审，下一步 Voxt-20→21→22。

@@ -227,7 +227,7 @@ Public baseline: <code>sglang-omni@<wbr>48ee40b2563492de95ef<wbr>c952a0c7470db08
 ### On the stage
 
 - Six boxes appear in order: `idle`, `recording`, `recognizing`, `composing`, `delivering`, `done`.
-- Each box carries two lines: what the session is doing, and the Step 2 stop it belongs to.
+- Each box carries the state name, what the session is doing, and the Step 2 stop it belongs to.
 - `idle` is the state before a key press, when no session exists yet.
 - The blue highlight moves box by box; an arrow appears with the box it enters.
 - Below the chain, two red boxes appear: `cancelled` (you press cancel while the session is live) and `failed` (an error ends it).
@@ -246,13 +246,15 @@ $$
 | `recognizing` | Sound is becoming words | Speech model |
 | `composing` | The recognized words are being tidied | Clean-up |
 | `delivering` | The text is being put at the cursor or on the card | You see text |
-| `done` | The result is saved | History |
+| `done` | The session finished | History when saving is on |
 | `cancelled` | You stopped a live session | Not on the successful path |
 | `failed` | An error ended the session | Not on the successful path |
 
 ### The numbers on the stage
 
 Six names on the successful path and two other endings. These are the source's own state names, not a constructed count. The stage shows no timings and no durations; the arrows only show order.
+
+`done` only means the session finished. Whether an entry is saved depends on settings and on how the session started: this chapter's example has saving on, while a `Try` keeps nothing and a session with history off adds no entry.
 
 ### The states in the source
 
@@ -281,7 +283,8 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 
 ### On the stage
 
-- Left panel: A is `recording`. A second key press reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
+- Left panel: A is `recording`. A new `Start` request reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
+- The dictation key itself stops A while it records (Chapter 2 Step 2), so this request is another start, such as one from a Try area, not a second press of the dictation key.
 - Right panel: A's answer is still `composing`. `Background` moves A to the background, where it keeps writing its own card. The foreground is now free, so a key press starts a new dictation B.
 - The two panels are the same gate with two different foreground states, not two different mechanisms.
 - The stage's closing note is the remaining limit: a live background answer still refuses a `Try` or a non-Transcribe start.
@@ -323,4 +326,5 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 - `ErrBusy` itself: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>.
 - `Background` moves a composing answer back: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>.
 - `SkipLLM`, `StopLLM` and `Rethink`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>.
+- `StopLLM`'s eligibility (`CanStop`): <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:264-270</code>.
 - Background tests: a second start gets `ErrBusy`, and `StopLLM` still reaches the backgrounded answer: <code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>.
