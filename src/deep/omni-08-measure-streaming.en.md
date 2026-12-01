@@ -7,9 +7,7 @@
 - `First sound` is the first audio the client receives. Learning SGLang Ch. 20 Step 1 already separated this first chunk from later gaps.
 - `P90` means that 9 in 10 requests received their first sound within this time. The blue bars share one scale; they do not show individual requests inside either run.
 - The dark vertical line is a clock sweeping the seconds ruler. Each bar grows with the clock and stops when the clock reaches that placement's mean, so both bars read on the same scale.
-- The two shared-placement results are 2.697 and 2.663 seconds. Their mean is 2.68 seconds, displayed as 2.7 seconds.
-- The two own-GPU results are 1.463 and 1.415 seconds. Their mean is 1.439 seconds, rounded to 1.44 seconds in the arithmetic and 1.4 seconds on the bar.
-- `+1.2 s` subtracts the unrounded means, giving about 1.241 seconds before rounding to one decimal. The roughly 46% improvement uses two-decimal means.
+- The visible `2.68 − 1.44 ≈ 1.2 s` subtracts the two-decimal means. The roughly 46% improvement uses the same two values.
 
 ### Formula and symbols
 
@@ -24,11 +22,17 @@ $$\bar t=\frac{t_1+t_2}{2},\qquad s=\left(1-\frac{\bar t_{\mathrm{alone}}}{\bar 
 
 ### The numbers on the stage
 
+$$2.68-1.44\approx1.2\ \text{s}$$
+
+$$s=(1-1.44\div2.68)\times100\%\approx46\%$$
+
+### Worked numbers behind the stage · not drawn
+
+The four public run values below are source inputs; they do not appear on the slide.
+
 $$\bar t_{\mathrm{shared}}=(2.697+2.663)\div2=2.68\ \text{s}$$
 
 $$\bar t_{\mathrm{alone}}=(1.463+1.415)\div2=1.439\ \text{s}\approx1.44\ \text{s}$$
-
-$$s=(1-1.44\div2.68)\times100\%\approx46\%$$
 
 The test used H200s and 8 concurrent requests, with the thinker split across two GPUs. The shared case placed the talker beside one thinker half, not every stage on one card. These results describe that public experiment only.
 
