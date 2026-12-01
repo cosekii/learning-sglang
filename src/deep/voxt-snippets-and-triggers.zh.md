@@ -20,7 +20,7 @@
 
 ## 第 2 步 · 单独说暗号
 
-> **一句话：** 整段口述只是一个暗号时，Voxt 原样打出片段，这次交付自己不发整理请求——因为模型会把地址改写掉。
+> **一句话：** 整段口述只是一个暗号时，Voxt 原样打出片段，这次交付自己不发新的整理请求——因为模型会把地址改写掉。
 
 ### 图上是什么
 
@@ -32,7 +32,7 @@
 
 ### 在代码里
 
-Transcribe 会话先尝试 `insertSnippet`（`internal/session/run.go:302-312`）：`Whole` 只在整段是一个句子、且忽略大小写空格标点后正好是某个暗号时才接受（`internal/snippet/snippet.go:124-141`）。交付的文字是片段自己的，去掉两端空白（`snippet.go:115-121`，`Alone`），`insertSnippet` 用它结束会话，所以这次交付不发整理请求（`internal/session/snippets.go:10-28`）。函数的注释写了原因和例外：模型会把地址改写掉，不过早一点的整理可能已经问过它（`snippets.go:10-12`）。边录边跑的整理在录音还没结束时就发出请求，它的答案在这里不用——`finish` 只拿到片段文字。测试覆盖的是没有边录边跑的那种情况：说 `My email address.`，结果 `ruiling@example.com`，模型没有被问过，历史条目留下识别出的原话（`internal/session/snippets_test.go:16-52`）。
+Transcribe 会话先尝试 `insertSnippet`（`internal/session/run.go:302-312`）：`Whole` 只在整段是一个句子、且忽略大小写空格标点后正好是某个暗号时才接受（`internal/snippet/snippet.go:124-141`）。交付的文字是片段自己的，去掉两端空白（`snippet.go:115-121`，`Alone`），`insertSnippet` 用它结束会话，所以这次交付不发新的整理请求（`internal/session/snippets.go:10-28`）。函数的注释写了原因和例外：模型会把地址改写掉，不过早一点的整理可能已经问过它（`snippets.go:10-12`）。边录边跑的整理在录音还没结束时就发出请求，它的答案在这里不用——`finish` 只拿到片段文字。测试覆盖的是没有边录边跑的那种情况：说 `My email address.`，结果 `ruiling@example.com`，模型没有被问过，历史条目留下识别出的原话（`internal/session/snippets_test.go:16-52`）。
 
 ### 接下来
 

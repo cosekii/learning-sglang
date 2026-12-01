@@ -6131,5 +6131,6 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=18 npm run transcript` 6 steps、无 flag；`BOOK=voxt ONLY=18 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt ONLY=18 STEP=2 LANG=zh npm run mobile` 中文步字号门通过；`BOOK=voxt node scripts/deep-check.mjs 18` ok；`BOOK=voxt ONLY=18 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=18 STEP=2 npm run readability` 0 机械问题；`git diff --check` 干净。
 - **几何证据（DOM，非视觉）**：英中 × 桌面／390 手机 × 6 个相位共 **24 个状态**，逐 `<text>` 取 `getBBox()`／`getScreenCTM()`：舞台出界 **0**、文字两两重叠 **0**、`.motion-focus` 四边与任何可见文字相交 **0**；桌面最小可见字号 **10.334 CSS px**，手机 **11.76**。
 - **评分边界**：只修事实与呈现，不重打整章机制分，不改 Ch.18 既有分数；Voxt-39 是否关闭归协调固定复审。下一项按 direction 取 **Voxt-40**（Ch.2 Step 6 Retry 权限标签）。
+- **复审修正**：caption、ARIA 和英中 deep 的「no clean-up request」漏了 `new`。已按 finding 逐处补成 `sends no new clean-up request`／`不发新的整理请求`（caption、ARIA、deep 的 In code 和 In one line），Ch.18 transcript 重生成，本次修正随新提交推送。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。

@@ -21,7 +21,7 @@
     caption: 'A snippet saves text you retype under a trigger. Say the trigger, and Voxt types the saved text.',
     captionZh: '片段把重复打的文字存在一个暗号下。说出暗号，Voxt 打出存好的文字。',
   }, {
-    caption: 'Say only the trigger and the saved text lands as saved. This delivery sends no clean-up request, because the model would rewrite it.',
+    caption: 'Say only the trigger and the saved text lands as saved. This delivery sends no new clean-up request, because the model would rewrite it.',
     captionZh: '只说暗号，存好的文字原样落下。这次交付不发新的整理请求，因为模型会改写它。',
   }, {
     caption: 'A match ignores case, spaces and punctuation. Traditional and Simplified Chinese count as the same.',
@@ -40,7 +40,7 @@
     en: 'The picture builds in order: a panel showing the same email address typed again and again. A snippet card appears, the trigger my email address standing for the address, saved in Resources, Snippets. Two doors appear, say it alone and say it in a sentence. A chapter map lists the five steps to come, and a question asks what counts as saying the trigger.',
     zh: '画面按顺序形成：一个面板里是同一个邮箱地址被一遍又一遍地打。一张片段卡出现，暗号 my email address 代表这个地址，存在 Resources 的 Snippets 里。两扇门出现：单独说、混在句子里说。一张本章地图列出后面五步，最后一个问题问：怎样算说出了这个暗号。',
   }, {
-    en: 'The picture builds in order: you dictate the sentence My email address. A check strip says the whole dictation is one sentence and exactly the trigger. The saved address lands as saved, ends trimmed. A greyed clean-up box with a cross says this delivery sends no clean-up request, and an answer from an earlier one, if any, is not used. A history row keeps what you said.',
+    en: 'The picture builds in order: you dictate the sentence My email address. A check strip says the whole dictation is one sentence and exactly the trigger. The saved address lands as saved, ends trimmed. A greyed clean-up box with a cross says this delivery sends no new clean-up request, and an answer from an earlier one, if any, is not used. A history row keeps what you said.',
     zh: '画面按顺序形成：你口述 My email address 这一句。一条检查带说整段口述是一个句子、正好是暗号。存好的地址原样落下，去掉首尾空白。一个变灰打叉的整理框说这次交付不发新的整理请求，之前如果有整理结果也不用。一行历史留下你说的话。',
   }, {
     en: 'The picture builds in order: you say My linked in with varied case and a period. A rule strip keeps only letters and digits, lowercase, turning both the saying and the trigger my LinkedIn into mylinkedin. A fold strip turns traditional Chinese into simplified, counting them as the same. An equal sign then says it fires. A line adds the longest trigger wins, left to right.',
