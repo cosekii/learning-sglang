@@ -58,8 +58,8 @@
     en: 'The picture builds in order: the model-name card and text card stand on the left, an empty request body appears on the right. The same model-name card moves into the body and becomes its model field, then the same text card moves in and becomes the messages field, a dashed outline shows each card left its source, and a line appears stating the API key is not in this body.',
     zh: '画面按顺序形成：左边是模型名卡和文字卡，右边出现空的请求正文。同一张模型名卡移进正文，变成 model 字段；同一张文字卡再移进去，变成 messages 字段；虚线框留下它们原来的位置；最后出现一行说明 API key 不在这个正文里。',
   }, {
-    en: 'The picture builds in order: the Keychain item llm.demo with its full masked key stands on the left, a request with its finished body stands on the right with an empty Authorization slot. The Authorization label appears, then the word Bearer, then the same key leaves the Keychain card and lands after Bearer in the header while a dashed slot says the item still keeps it, and a line states the key is in the header, not the body.',
-    zh: '画面按顺序形成：左边是装着完整打码钥匙的钥匙串项目 llm.demo，右边是正文已完成、Authorization 空着的一次请求。先出现 Authorization 标签，再出现 Bearer 一词，随后同一把钥匙离开钥匙串卡片，落到请求头的 Bearer 后面，虚线槽说明项目里仍然保存着它，最后一行说明钥匙在请求头而不在正文。',
+    en: 'The picture builds in order: the Keychain item llm.demo with its full masked key stands on the left, a request with its finished body stands on the right with an empty Authorization slot. The Authorization label appears, then the word Bearer, then the same key leaves the Keychain card and lands after Bearer in the header while the item title changes to STILL SAVED and a dashed slot marks where the key was, and a line states the key is in the header, not the body.',
+    zh: '画面按顺序形成：左边是装着完整打码钥匙的钥匙串项目 llm.demo，右边是正文已完成、Authorization 空着的一次请求。先出现 Authorization 标签，再出现 Bearer 一词，随后同一把钥匙离开钥匙串卡片，落到请求头的 Bearer 后面，钥匙串项目的标题改成「仍然保存着」，虚线槽标出钥匙原来的位置，最后一行说明钥匙在请求头而不在正文。',
   }, {
     en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three relax rounds appears.',
     zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三轮放宽的限制。',
@@ -82,7 +82,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [570, 640, 660, 650, 590, 640, 640, 660] : [430, 440, 470, 400, 440, 450, 430, 430])[step]);
+  const H = $derived((phone ? [570, 640, 660, 650, 620, 640, 640, 660] : [430, 440, 470, 400, 440, 450, 430, 430])[step]);
   // Every step builds its state instead of highlighting finished boxes:
   // Step 1: service box, then text, model name and key cards, then the arrows
   //   and the 1+1+1 count.
@@ -108,6 +108,7 @@
   const REST_MS = 2200;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0), reduced = $state(false);
+  let instant = $state(false);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
@@ -117,7 +118,9 @@
     const count = PHASE_COUNTS[s];
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
+      instant = true;
       phase = 0;
+      timers.push(setTimeout(() => (instant = false), 40));
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
       const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
@@ -148,7 +151,7 @@
         {#each [
           { label: '1 · TEXT', labelZh: '1 · 文字', value: '“Good morning.”', note: 'raw text from Ch. 4 Step 7', noteZh: '第 4 章第 7 步交出的原话', color: 'var(--accent)', soft: 'var(--accent-soft)' },
           { label: '2 · MODEL NAME', labelZh: '2 · 模型名', value: 'demo-model', note: 'which model to use', noteZh: '指定用哪个模型', color: 'var(--fg)', soft: 'var(--bg)' },
-          { label: '3 · API KEY', labelZh: '3 · API key', value: 'sk-demo…1234', note: 'a password for the service', noteZh: '访问服务的密码', color: 'var(--gen)', soft: 'var(--gen-soft)' },
+          { label: '3 · API KEY', labelZh: '3 · API key', value: 'sk-…1234', note: 'a password for the service', noteZh: '访问服务的密码', color: 'var(--gen)', soft: 'var(--gen-soft)' },
         ] as item, i}
           {@const x = phone ? 35 : 25 + i * 235}
           {@const y = phone ? 70 + i * 105 : 82}
@@ -238,7 +241,7 @@
         {#if phase >= 5}
           <text x={phone ? 150 : 530} y={phone ? 345 : 148} text-anchor="middle" class="value" in:fly={{ y: -18, duration: 400 }}>llm.demo</text>
           <text x={phone ? 150 : 530} y={phone ? 367 : 171} text-anchor="middle" class="detail" transition:fade>{t('item name · llm = language model', '项目名 · llm = 语言模型')}</text>
-          <text x={phone ? 150 : 530} y={phone ? 408 : 216} text-anchor="middle" class="value" fill="var(--gen)" in:fly={{ y: 30, duration: 500 }}>sk-demo…1234</text>
+          <text x={phone ? 150 : 530} y={phone ? 408 : 216} text-anchor="middle" class="value" fill="var(--gen)" in:fly={{ y: 30, duration: 500 }}>sk-…1234</text>
           <text x={phone ? 150 : 530} y={phone ? 433 : 241} text-anchor="middle" class="detail" transition:fade>{t('full key · masked on this stage', '完整钥匙 · 图上打码')}</text>
 
           <text x={W / 2} y={phone ? 500 : 340} text-anchor="middle" class="cut" transition:fade>llm. + demo = llm.demo</text>
@@ -290,40 +293,40 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('TEXT + MODEL → REQUEST BODY', '文字 + 模型名 → 请求正文')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('body = the request’s main content', '正文 = 请求的主要内容')}</text>
 
-        <rect x={phone ? 25 : 330} y={phone ? 225 : 85} width={phone ? 250 : 350} height={phone ? 230 : 260} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" />
-        <text x={phone ? 150 : 505} y={phone ? 251 : 112} text-anchor="middle" class="label">{t('REQUEST BODY', '请求正文')}</text>
+        <rect data-container="body" x={phone ? 15 : 330} y={phone ? 70 : 85} width={phone ? 270 : 350} height={phone ? 255 : 260} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" />
+        <text x={phone ? 150 : 505} y={phone ? 94 : 330} text-anchor="middle" class="label">{t('REQUEST BODY', '请求正文')}</text>
 
         {#if phase >= 1}
-          <rect x={phone ? 20 : 35} y={phone ? 80 : 105} width={phone ? 125 : 210} height={phone ? 100 : 90} rx="9" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 4" />
+          <rect x={phone ? 85 : 35} y={phone ? 340 : 105} width={phone ? 130 : 280} height={phone ? 100 : 86} rx="9" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 4" />
         {/if}
         {#if phase >= 2}
-          <rect x={phone ? 155 : 35} y={phone ? 80 : 225} width={phone ? 125 : 210} height={phone ? 100 : 90} rx="9" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 4" />
+          <rect x={phone ? 85 : 35} y={phone ? 450 : 225} width={phone ? 130 : 280} height={phone ? 100 : 86} rx="9" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 4" />
         {/if}
 
-        <g style="transform: translate({phase >= 1 ? (phone ? 20 : 315) : 0}px, {phase >= 1 ? (phone ? 190 : 25) : 0}px); transition: transform 0.6s ease;">
-          <rect x={phone ? 20 : 35} y={phone ? 80 : 105} width={phase >= 1 ? (phone ? 220 : 310) : (phone ? 125 : 210)} height={phase >= 1 ? 58 : (phone ? 100 : 90)} rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--fg)'} stroke-width="1.5" />
+        <g data-move="model" style="transform: translate({phase >= 1 ? (phone ? 0 : 340) : 0}px, {phase >= 1 ? (phone ? -236 : 25) : 0}px); transition: transform {instant ? 0 : 0.6}s ease;">
+          <rect x={phone ? 85 : 35} y={phone ? 340 : 105} width={phone ? 130 : 280} height={phone ? 100 : 86} rx="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--fg)'} stroke-width="1.5" />
           {#if phase >= 1}
-            <text x={phone ? 130 : 190} y={phone ? 104 : 129} text-anchor="middle" class="mono" fill="var(--accent)">model</text>
-            <text x={phone ? 130 : 190} y={phone ? 124 : 149} text-anchor="middle" class="value">demo-model</text>
+            <text x={phone ? 150 : 175} y={phone ? 366 : 131} text-anchor="middle" class="mono" fill="var(--accent)">model</text>
+            <text x={phone ? 150 : 175} y={phone ? 407 : 172} text-anchor="middle" class="value">demo-model</text>
           {:else}
-            <text x={phone ? 82.5 : 140} y={phone ? 106 : 131} text-anchor="middle" class="label">{t('MODEL NAME', '模型名')}</text>
-            <text x={phone ? 82.5 : 140} y={phone ? 147 : 165} text-anchor="middle" class="value">demo-model</text>
+            <text x={phone ? 150 : 175} y={phone ? 366 : 131} text-anchor="middle" class="label">{t('MODEL NAME', '模型名')}</text>
+            <text x={phone ? 150 : 175} y={phone ? 407 : 172} text-anchor="middle" class="value">demo-model</text>
           {/if}
         </g>
 
-        <g style="transform: translate({phase >= 2 ? (phone ? -115 : 315) : 0}px, {phase >= 2 ? (phone ? 265 : -25) : 0}px); transition: transform 0.6s ease;">
-          <rect x={phone ? 155 : 35} y={phone ? 80 : 225} width={phase >= 2 ? (phone ? 220 : 310) : (phone ? 125 : 210)} height={phase >= 2 ? 82 : (phone ? 100 : 90)} rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
+        <g data-move="text" style="transform: translate({phase >= 2 ? (phone ? 0 : 340) : 0}px, {phase >= 2 ? (phone ? -236 : -5) : 0}px); transition: transform {instant ? 0 : 0.6}s ease;">
+          <rect x={phone ? 85 : 35} y={phone ? 450 : 225} width={phone ? 130 : 280} height={phone ? 100 : 86} rx="9" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
           {#if phase >= 2}
-            <text x={phone ? 265 : 190} y={phone ? 104 : 249} text-anchor="middle" class="mono" fill="var(--accent)">messages</text>
-            <text x={phone ? 265 : 190} y={phone ? 126 : 271} text-anchor="middle" class="value">[ … “Good morning.” … ]</text>
+            <text x={phone ? 150 : 175} y={phone ? 476 : 251} text-anchor="middle" class="mono" fill="var(--accent)">messages [ … ]</text>
+            <text x={phone ? 150 : 175} y={phone ? 517 : 287} text-anchor="middle" class="value">“Good morning.”</text>
           {:else}
-            <text x={phone ? 217.5 : 140} y={phone ? 106 : 251} text-anchor="middle" class="label" fill="var(--accent)">{t('TEXT', '文字')}</text>
-            <text x={phone ? 217.5 : 140} y={phone ? 147 : 285} text-anchor="middle" class="value">“Good morning.”</text>
+            <text x={phone ? 150 : 175} y={phone ? 476 : 251} text-anchor="middle" class="label" fill="var(--accent)">{t('TEXT', '文字')}</text>
+            <text x={phone ? 150 : 175} y={phone ? 517 : 287} text-anchor="middle" class="value">“Good morning.”</text>
           {/if}
         </g>
 
         {#if phase >= 3}
-          <text x={W / 2} y={phone ? 500 : 385} text-anchor="middle" class="label" fill="var(--gen)" transition:fade>{t('API KEY · NOT IN THIS BODY', 'API key · 不在这个正文里')}</text>
+          <text x={W / 2} y={phone ? 565 : 385} text-anchor="middle" class="label" fill="var(--gen)" transition:fade>{t('API KEY · NOT IN THIS BODY', 'API key · 不在这个正文里')}</text>
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed, abbreviated body.', '构造的简略正文。')}</text>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Other request settings omitted.', '其他请求设置省略。')}</text>
@@ -331,39 +334,36 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('KEYCHAIN KEY → AUTHORIZATION HEADER', '钥匙串钥匙 → Authorization 请求头')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('header = request information beside the body', '请求头 = 正文旁边的请求信息')}</text>
 
-        <rect x={phone ? 25 : 35} y={phone ? 75 : 130} width={phone ? 250 : 220} height={phone ? 140 : 170} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
-        <text x={phone ? 150 : 145} y={phone ? 101 : 156} text-anchor="middle" class="label" fill="var(--gen)">{t('KEYCHAIN ITEM', '钥匙串项目')}</text>
+        <rect data-container="keychain" x={phone ? 25 : 35} y={phone ? 75 : 130} width={phone ? 250 : 220} height={phone ? 140 : 170} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
+        <text x={phone ? 150 : 145} y={phone ? 101 : 156} text-anchor="middle" class="label" fill="var(--gen)">{phase >= 3 ? t('KEYCHAIN ITEM · STILL SAVED', '钥匙串项目 · 仍然保存着') : t('KEYCHAIN ITEM', '钥匙串项目')}</text>
         <text x={phone ? 150 : 145} y={phone ? 132 : 195} text-anchor="middle" class="value">llm.demo</text>
         {#if phase >= 3}
           <rect x={phone ? 40 : 45} y={phone ? 140 : 210} width={phone ? 220 : 200} height={phone ? 40 : 34} rx="7" fill="none" stroke="var(--gen)" stroke-width="1.2" stroke-dasharray="5 4" />
-          <text x={phone ? 150 : 145} y={phone ? 193 : 267} text-anchor="middle" class="detail">{t('still saved in the item', '项目里仍然保存着')}</text>
-        {:else}
-          <text x={phone ? 150 : 145} y={phone ? 193 : 267} text-anchor="middle" class="detail">{t('full key · masked here', '完整钥匙 · 图上打码')}</text>
         {/if}
-        <g style="transform: translate({phase >= 3 ? (phone ? 55 : 425) : 0}px, {phase >= 3 ? (phone ? 195 : -37) : 0}px); transition: transform 0.7s ease;">
-          <text x={phone ? 150 : 145} y={phone ? 166 : 235} text-anchor="middle" class="value" fill="var(--gen)">sk-demo…1234</text>
-        </g>
-
-        <rect x={phone ? 25 : 330} y={phone ? 255 : 85} width={phone ? 250 : 355} height={phone ? 275 : 280} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" />
-        <text x={phone ? 150 : 507.5} y={phone ? 281 : 112} text-anchor="middle" class="label">{t('ONE REQUEST', '一次请求')}</text>
-        <rect x={phone ? 40 : 350} y={phone ? 300 : 135} width={phone ? 220 : 315} height="105" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
+        <rect data-container="request" x={phone ? 25 : 330} y={phone ? 255 : 85} width={phone ? 250 : 355} height={phone ? 275 : 280} rx="10" fill="var(--bg)" stroke="var(--fg)" stroke-width="2" />
+        <text x={phone ? 55 : 507.5} y={phone ? 281 : 112} text-anchor={phone ? 'start' : 'middle'} class="label">{t('ONE REQUEST', '一次请求')}</text>
+        <rect data-container="header" x={phone ? 40 : 350} y={phone ? 300 : 135} width={phone ? 220 : 315} height="105" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
         {#if phase >= 1}
-          <text x={phone ? 55 : 370} y={phone ? 326 : 162} class="mono" transition:fade>Authorization</text>
+          <text x={phone ? 55 : 370} y={phone ? 322 : 150} class="mono" transition:fade>Authorization</text>
         {/if}
         {#if phase >= 2}
-          <text x={phone ? 143 : 470} y={phone ? 361 : 198} class="value" fill="var(--gen)" text-anchor="end" transition:fade>Bearer</text>
+          <text x={phone ? 143 : 470} y={phone ? 345 : 172} class="value" fill="var(--gen)" text-anchor="end" transition:fade>Bearer</text>
         {/if}
         {#if phase >= 3}
           {#if phone}
-            <text x="150" y="381" text-anchor="middle" class="detail" transition:fade>{t('Bearer = a key label', 'Bearer = 钥匙标签')}</text>
-            <text x="150" y="398" text-anchor="middle" class="detail" transition:fade>{t('one space + full key', '一个空格 + 完整钥匙')}</text>
+            <text x="150" y="388" text-anchor="middle" class="detail" transition:fade>{t('Bearer = a key label', 'Bearer = 钥匙标签')}</text>
+            <text x="150" y="404" text-anchor="middle" class="detail" transition:fade>{t('one space + full key', '一个空格 + 完整钥匙')}</text>
           {:else}
-            <text x="507.5" y="224" text-anchor="middle" class="detail" transition:fade>{t('Bearer = a key label · one space · full key', 'Bearer = 钥匙标签 · 一个空格 + 完整钥匙')}</text>
+            <text x="507.5" y="234" text-anchor="middle" class="detail" transition:fade>{t('Bearer = a key label · one space · full key', 'Bearer = 钥匙标签 · 一个空格 + 完整钥匙')}</text>
           {/if}
         {/if}
-        <rect x={phone ? 40 : 350} y={phone ? 425 : 260} width={phone ? 220 : 315} height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
+        <rect data-container="body" x={phone ? 40 : 350} y={phone ? 425 : 260} width={phone ? 220 : 315} height="75" rx="8" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
         <text x={phone ? 150 : 507.5} y={phone ? 451 : 287} text-anchor="middle" class="label">{t('REQUEST BODY', '请求正文')}</text>
         <text x={phone ? 150 : 507.5} y={phone ? 478 : 315} text-anchor="middle" class="detail">{t('model + messages · no key', '模型名 + 消息 · 没有钥匙')}</text>
+
+        <g data-move="key" style="transform: translate({phase >= 3 ? (phone ? 66 : 425) : 0}px, {phase >= 3 ? (phone ? 202 : -39) : 0}px); transition: transform {instant ? 0 : 0.7}s ease;">
+          <text x={phone ? 150 : 145} y={phone ? 166 : 235} text-anchor="middle" class="value" fill="var(--gen)">sk-…1234</text>
+        </g>
 
         {#if phase >= 4}
           <text x={W / 2} y={phone ? 565 : 400} text-anchor="middle" class="label" fill="var(--gen)" transition:fade>{t('KEY IN HEADER · NOT IN BODY', '钥匙在请求头 · 不在正文')}</text>

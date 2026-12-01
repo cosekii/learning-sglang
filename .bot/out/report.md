@@ -5473,3 +5473,27 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **证据边界**：当前模型无图像输入，未声称视觉通过；以上为 DOM、相位、几何与硬门结果。截图在 `/tmp/ls-d-lmc/{s2,s5,s6}.png` 与 `/tmp/ls-d-lmc-phone/{s2,s5,s6}.png`，供协调复审抽取。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。
 - **环境与清理**：本目录 `node_modules` 原为指向协调 checkout 的符号链接，只在本目录删除后本地 `npm install`，package／lockfile 无 diff，未进入或修改 `~/code/learning-sglang`。本轮 4322 dev server 收尾关闭，headless Chrome 由 `browser.mjs` 自起自关，未留残留。
 - **遗留／下一步**：Voxt-05 是否关闭归协调固定复审；不改已关闭的 Voxt-17／18／19／21／22。按 direction 下一步是 **Voxt-06**，再 07→08→13 Ch.19–20，再做 P1 Voxt-15；Voxt-20 的 readiness／SSE／relax 已在本章较早提交落舞台，保留待审。
+
+---
+
+## 2026-11-30 19:25 PST · lane d · Voxt-05 修正：钥匙绘制顺序、手机卡片飞行与 18 入口矩阵
+
+- **修正范围**：上一节 `5e35109c` 的报告说 Step 6 钥匙已落到请求头，并说 Step 5／6 在桌面与手机各相位无碰撞；这两条被协调实图与 DOM 采样否定，本节撤回。只改 `LanguageModelConnection.svelte`、双语 deep 与本报告，不改其他书、其他章、第 1 本受保护英文或 `.bot/memory/`。
+- **Step 6 绘制顺序（P0 修复）**：`data-move="key"` 的钥匙组原来画在请求卡、`Authorization` 内框和正文框之前，被不透明 `rect fill="var(--gen-soft)"` 盖住；最终相有 `Bearer` 却没有钥匙。现在该组移到请求卡、Header、正文和说明行之后；钥匙在源位置仍压在钥匙串卡上，终点压在 Header 背景上。`elementFromPoint` 在英文桌面、中文桌面、中文 390 px 的最终相各取钥匙字框 25%／50%／75% 三点，全部返回 `text sk-…1234`（en-desk `[1044,347,1136,371]`、zh-desk `[1059,324,1158,349]`、zh-390 `[230,619,315,640]`），不再是 `rect`。
+- **Step 6 钥匙与标签让位**：为了让同一把钥匙全程不穿过 `Authorization`／`Bearer`／说明行，Header 行改为 `Authorization` y=150、`Bearer` y=172、钥匙 y=196（手机 322／345／368）；桌面说明行移到 y=234，手机两行放 388／404。钥匙串卡的“仍在保存”从底部说明行改到标题 `KEYCHAIN ITEM · STILL SAVED`，底部只留虚线槽，避免钥匙起飞时穿过自己的说明。打码钥匙改为更短的 `sk-…1234`，宽度缩到桌面约 92 px、手机约 85 px，仍能看出是打码钥匙；deep 没有引用具体打码串。
+- **Step 5 手机几何（P0 修复）**：原来 phone 分支在相位开始时立刻把卡从 125×100 改成 220×58／82，再让 transform 走 600 ms；起点就在 SVG 右缘外 88.20 CSS px，且两卡在飞行中互撞。现在两卡的宽高在每个视口内**全程固定**（桌面 280×86，手机 130×100），尺寸不再随相位变化。手机改为上下两条固定轨道：模型卡从钥匙串下方的 `(85,340)` 竖直移到正文第一行 `(85,104)`，文字卡从 `(85,450)` 竖直移到第二行 `(85,214)`；两条路径不交叉，也不经过正文标题（标题在 y=94，模型卡停在 104）。桌面两卡也从固定尺寸的左侧来源位水平移入正文，模型终点底边 216、文字起点顶边 220，留 4 px。桌面的 `REQUEST BODY` 标题移到正文框底部 y=330，避免模型卡横向穿过标题。
+- **循环复位**：每圈复位时用 40 ms 的 `instant` 关掉 transform 过渡，让卡片直接回到来源位，不再用 600／700 ms 倒飞穿过标签；正向飞行仍保留 600／700 ms。这样 30 ms 采样的相位 0 也不会把复位倒飞算成一次机制碰撞。
+- **18 入口矩阵**（`.bot/out/voxt05-matrix.mjs`，结果 `.bot/out/voxt05-matrix.json`）：英文桌面、中文桌面、中文 390 px × {direct `?step=N`、前一步 ArrowRight} × Steps 2／5／6 = **18 入口**；每入口按 30–40 ms 采样一整圈，覆盖全部相位，`missingPhases` 全空。逐入口 `clipFail=0`、`cardCard=0`、`cardText=0`、`cardSolid=0`、`paintFail=0`、`textOverlap=0`、`textClip=0`；Step 6 每入口的 `elementFromPoint` 采样 60–225 次，paint 失败 **0**。采样包含移动组包围盒对 SVG 边的裁剪、两移动卡互撞、移动卡与所有自由文字互撞、以及与实体 `rect` 的碰撞；容器（正文框、请求卡、Header 内框、钥匙串卡）与虚线槽不计作碰撞，因为卡片/钥匙进入它们就是本步目的。
+- **同对象证据（修正后）**：Step 5 每相位 `demo-model` 文本数恒 **1**，桌面 `x=540→960`、手机固定列内从来源轨道进入正文；文字卡每相位也只有 **1** 个，值保持 `“Good morning.”`，标签由 `TEXT` 变 `messages [ … ]`。Step 6 每相位 `sk-…1234` 文本数恒 **1**，桌面 `540→1018`、手机中心 `150→216`（390 px 最终相字框 `[230,619,315,640]`），移动时 `elementFromPoint` 始终打在该文本上。
+- **作者评分卡（非协调 verdict，仅本单元 Steps 2／5／6）**：
+
+| Step | R1 小学生复述 | R1–R5 | R6 | 易读 | 原十二项 | 冷读洞 |
+|---|---|---|---:|---:|---:|---:|
+| 2 | 同一个请求只挑一个地址，选本机就留在这台 Mac，选别的电脑就发出去。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+| 5 | 模型名和文字被搬进请求正文，各自放进叫 model 和 messages 的格子。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+| 6 | 钥匙从钥匙串被放进请求头的 Bearer 后面，正文里始终没有钥匙。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+
+  三处 R2 的新词都是 caption 当步引入的 `host`／`model`／`messages`／`Bearer`；R5 没有大数字；原十二项按当前舞台、双语 deep 与 pinned `openai.go`／`openai_http.go`／`secrets.go` 逐项复读，没有新增图外内容。其他五步不在本单元返工范围，保留各自较早作者批次的分数，不并成整章 GO。
+- **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=5 node scripts/transcript.mjs` 为 8 steps，无 caption／clipped／overlap／footnote／dot；连跑两次 SHA-256 `f87e982ef5adce9471df4d83ba70c9e1c6d4415c588c77737b6575354b704d39`，**1,080 词**；`readability` 8 步 0；`deep-check 5` 8 sections ok；`zh-check` all clear；英中 360／390／430 mobile `no layout breaks`，Steps 2／5／6 英中 `STEP=M` 字号门全过；`git diff --check` 干净。
+- **证据边界**：本模型无图像输入，未声称视觉通过；以上为 DOM、`elementFromPoint`、几何、相位与硬门结果。截图 `/tmp/ls-d-lmc2/{s2,s5,s6}.png`、`/tmp/ls-d-lmc2-phone/{s2,s5,s6}.png`。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。
+- **下一步**：Voxt-05 是否关闭归协调固定复审；通过后再做 **Voxt-06**。

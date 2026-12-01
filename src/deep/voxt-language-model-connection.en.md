@@ -246,7 +246,7 @@ Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e115
 
 ### On the stage
 
-- The picture builds in order: the Keychain item and a request whose body is already finished, then the `Authorization` label, the word `Bearer`, and finally the same key leaves the Keychain card and lands after `Bearer` in the header while a dashed slot shows the item still keeps it. The body never holds a key in any phase.
+- The picture builds in order: the Keychain item and a request whose body is already finished, then the `Authorization` label, the word `Bearer`, and finally the same key leaves the Keychain card and lands after `Bearer` in the header while the item's title changes to `STILL SAVED` and a dashed slot marks where the key was. The body never holds a key in any phase.
 - The left card repeats Step 3's constructed Keychain item, `llm.demo`. Voxt reads the complete key from this item when it opens the language-model connection, so the item keeps its copy.
 - `Authorization` is the header's name. `Bearer` identifies the authentication scheme. One space separates `Bearer` from the key.
 - The teaching display masks the key. The real header value contains the complete key, not the ellipsis or a shortened key.
