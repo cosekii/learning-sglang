@@ -6737,3 +6737,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Make Voxt 22 Step 5 sums derivable and scope Step 6 erasure`，推 `origin/tutorials`。
 - **清理**：自起 dev 已停；探针与截图在 `.bot/out/voxt22-*`（gitignored）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；分数为作者自评，是否关闭归固定复审。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+
+---
+
+## 2026-12-01 · lane d · 复审补正五：可读性 12/12、activity:days 是 DB 键、手机段值、两态入口矩阵（Voxt-47/48/49）
+
+- **触发**：协调复审对 `81f7fe41` 提出四项：① 作者自评未满 12/12、Step 2/3/5/6 各丢 R2、Step 1/4 缺数字比较、Step 4 未讲清 pending／seen；② `activity:days` 被当成文件（实为 `voxtnew.db` 的 `documents` 表键，`sqlitestore.go:45-46`、`documents.go` `documentRepo.Put`），且 Clear 与 Erase 都未标成功路径；③ 手机分段条没有段值；④ 入口审计只采末相、无两态机制与双入口 ARIA。
+- **可读性修复（补正五）**：Step 1 三个数加生活化比较（3,200 ≈ 一页、13,100 ≈ 四页、144 ≈ 24 个词/分钟）；Step 4 的 26 字标「≈ 一句短话」，`pending` 改说成「一张等待表」、`seen` 说成「已经数过的 ID（最近 2 天）」；Step 3 把录音条件收进一条脚注、主概念只剩「计数有自己的文档」；Step 2/5/6 的舞台按「一个动作／一份日志的和／两个清除动作」统一表述。R4 由 `readability` 六步 0 mechanical problem 复核。
+- **`activity:days` 与成功路径（Voxt-44/49）**：Step 3、Step 6、caption、ARIA、双语 deep、MDX 全部改成「activity:days 是 `voxtnew.db` 的 `documents` 表键，不是文件」；两个清除动作都标成功路径：「Clear history leaves it; Erase removes it on success」「both are success paths; a failed delete may leave some data」。Erase 的删不掉分支写明「若是 `voxtnew.db`，计数才跟着留」，不再把任意残留文件与计数绑定。
+- **手机段值（Voxt-47）**：手机 Step 5 在条形下增加按显示段顺序的值行 `3,200  2,100  2,800  1,600  3,400`（`.tag`），并有「segments = days with results, left to right」说明；桌面保留每段居中值标签。三宽度 `mobile` 全过。
+- **两态入口矩阵（`.bot/out/voxt22-entry-audit.mjs`、`report.json`）**：桌面 1440＋手机 390 × 英中 × 六步 × 直接 `?step=N` 与「前一步→Next」两条入口，每条采样步内多个相位。断言：相位数 ≥2、早相与末相的舞台文字不同并记录 added／removed 的具名对象、counter=当前步、`aria-label` 非空且 s2–s6 不等于 s1；前一步入口末相文字与直接入口一致。结果 **44 条路由状态、failures=0**。示例：s1 `phases[0,1,2,3] added 13,100/144/1–2`；s2 `[0..5] added THE DAY'S COUNTS/audio + 5000 ms`；s5 `[0..4] added 1,600/2,100/2,800`；s6 `[0,1,2,3] added CLEAR HISTORY · SUCCESS/ERASE EVERYTHING/HISTORY OFF`。
+- **相位断言（`voxt22-phase-audit.mjs`）**：Step 5 末相加法序列 `3,200 + 2,100 = 5,300`→`5,300 + 2,800 + 1,600 = 9,700`→`9,700 + 3,400 = 13,100`；Step 6 phase0 删除线 0、phase1 仅 words、phase2/3 `gone=2` 且 words×2＋counts 划删；`failures=0`。抽屉矩阵仍 **36 状态、failures=0、worst 0**。
+- **新鲜冷读与 R1–R6（作者自评）**：R1–R6 六步均 **12/12**（R4 由 readability，R6 由两态入口矩阵）。小学生复述：①每天一格、深浅是结果数、旁边三个数也从这里来；②做成一句话就往那天加一份计数；③计数单独存一份文档；④第一次打开先把历史数一遍，新来的等着；⑤把有结果的日子加起来得到 30 天总数；⑥清空历史留计数，清除全部内容成功才两样都删。冷读未再发现未解释的新词；R2 按「一步一个动作」计（Step 2 的四项是同一份计数的字段）。
+- **原十二项（作者自评，满分 24/步）**：S1 23、S2 23、S3 23、S4 23、S5 24、S6 24；掉分项为 S1 #1（第一步先给日历而非代价）、S2/S3/S4 #6（无 before/after 对比）。均 ≥20。
+- **硬门**：79 页 build；`ONLY=22` transcript 六步无 flag；mobile 三宽度＋4/5/6 步 zh 字号门；deep-check、zh-check；readability 六步 0 problem。均通过。
+- **提交**：`[d] Fix Voxt 22 readability, DB-key wording and phone segment values`，推 `origin/tutorials`。
+- **下一步**：Voxt-51（Ch.20 地图、Ch.21「下一章计数」指代、Ch.22 收尾闭环）仍开放，作为下一个 P2 做；本章本轮仍不宣称可关闭。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；分数为作者自评。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
