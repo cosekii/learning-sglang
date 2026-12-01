@@ -89,7 +89,7 @@
   const arrivalTopZh = $derived(['收到第 1 个 delta', '收到第 2 个 delta', '收到第 3 个 delta', '收到末个 delta'][arrivalIndex]);
   const gapsSoFar = $derived(DEMO_ITL_GAPS_MS.slice(0, arrivalIndex).reduce((sum, gap) => sum + gap, 0));
   const cur = $derived(steps[step]);
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 650 : step === 6 ? 640 : step === 7 ? 790 : step === 8 ? 630 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 || step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 440 : 400));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 550 : step === 1 ? 500 : step === 2 ? 600 : step === 5 ? 650 : step === 6 ? 640 : step === 7 ? 790 : step === 8 ? 630 : step === 9 ? 760 : 520) : (step === 1 || step === 2 ? 400 : step === 5 || step === 9 ? 460 : step === 6 ? 460 : step === 7 ? 440 : 400));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -125,8 +125,8 @@
           <text x="475" y="91" text-anchor="middle" class="delta" opacity={phase >= 2 ? 1 : 0}>+{seconds(DYNAMO_READY_TO_HTTP_US)} s</text>
           <g opacity={phase >= 3 ? 1 : 0}>
             <rect x="40" y="238" width="640" height="62" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x="360" y="265" text-anchor="middle" class="result">ready = {t('worker finished startup and can compute', 'worker 完成启动，可以参加计算')}</text>
-            <text x="360" y="288" text-anchor="middle" class="small">{t('blue = worker startup · orange = HTTP service', '蓝 = worker 启动 · 橙 = HTTP 服务')}</text>
+            <text x="360" y="265" text-anchor="middle" class="result">ready = {t('startup done · computes for requests', '启动完成 · 为请求计算')}</text>
+            <text x="360" y="288" text-anchor="middle" class="small">{t('request → HTTP → ready worker (constructed) · blue = startup · orange = HTTP', '请求 → HTTP → 就绪 worker（构造角色）· 蓝 = 启动 · 橙 = HTTP')}</text>
             <text x="360" y="337" text-anchor="middle" class="result">{seconds(DYNAMO_LOG_READY_US)} + {seconds(DYNAMO_READY_TO_HTTP_US)} = {seconds(DYNAMO_LOG_HTTP_US)} s</text>
             <text x="360" y="363" text-anchor="middle" class="small">{t('from the first log line to HTTP startup', '从第一条日志到 HTTP 启动的总时间')}</text>
           </g>
@@ -147,9 +147,10 @@
           <line x1="150" y1="270" x2="150" y2="318" stroke="var(--gen)" stroke-width="3" marker-end="url(#serve-arrow-orange)" opacity={phase >= 2 ? 1 : 0} />
           <text x="165" y="297" class="delta" opacity={phase >= 2 ? 1 : 0}>+{seconds(DYNAMO_READY_TO_HTTP_US)} s</text>
           <g opacity={phase >= 3 ? 1 : 0}>
-            <text x="150" y="425" text-anchor="middle" class="result">ready = {t('startup done; can compute', '启动完成，可以参加计算')}</text>
-            <text x="150" y="452" text-anchor="middle" class="small">{t('blue = worker · orange = HTTP', '蓝 = worker · 橙 = HTTP')}</text>
-            <text x="150" y="482" text-anchor="middle" class="result">{seconds(DYNAMO_LOG_HTTP_US)} s {t('to HTTP', '到 HTTP')}</text>
+            <text x="150" y="425" text-anchor="middle" class="result">ready = {t('computes for requests', '为请求计算')}</text>
+            <text x="150" y="452" text-anchor="middle" class="small">{t('request → HTTP → ready worker · constructed', '请求 → HTTP → 就绪 worker · 构造角色')}</text>
+            <text x="150" y="482" text-anchor="middle" class="small">{t('blue = worker · orange = HTTP', '蓝 = worker · 橙 = HTTP')}</text>
+            <text x="150" y="512" text-anchor="middle" class="result">{seconds(DYNAMO_LOG_HTTP_US)} s {t('to HTTP', '到 HTTP')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Public single-node log, not a multi-node timing target.', '公开单节点日志，不是多节点耗时目标。')}</text>

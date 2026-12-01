@@ -87,7 +87,7 @@ async function capture(page, lang, phase) {
     };
   })()`);
   assert(state.phase === phase && state.finalPhase === 3 && state.counter === '07 / 07', `${lang} phase ${phase}: identity failed`);
-  const expected = lang === 'en' ? 'before GPUs can serve together' : 'GPU 怎样启动 worker';
+  const expected = lang === 'en' ? 'request reach a ready service worker' : '请求怎样到达就绪的服务 worker';
   assert(state.texts.some((text) => text.includes(expected)), `${lang} phase ${phase}: closing question missing`);
   if (phase === 0) assert(state.ringEdges.length === 1 && state.ringEdges[0].stroke === 'var(--accent)', `${lang}: baseline Ring edge mismatch`);
   if (phase > 0) assert(state.ringEdges.length === 2, `${lang} phase ${phase}: second Ring edge missing`);
@@ -126,7 +126,7 @@ try {
         overflow: body ? body.scrollWidth - body.clientWidth : null,
       };
     })()`);
-    const expectedDeep = lang === 'en' ? 'Chapter 5 Step 1' : '第 5 章第 1 步';
+    const expectedDeep = lang === 'en' ? 'request → HTTP → ready worker' : '请求 → HTTP → 就绪 worker';
     assert(deep.expanded === 'true' && deep.text.includes(expectedDeep) && !deep.katexErrors && !deep.rawMath && deep.overflow <= 1,
       `${lang}: deep closing seam failed`);
     const deepPng = await page.screenshot();
@@ -140,9 +140,10 @@ try {
       stage: document.querySelector('.viz svg')?.textContent.replace(/\\s+/g, ' ').trim(),
     }))()`);
     const answerText = `${firstAnswer.caption} ${firstAnswer.stage}`;
-    const answerNeedles = lang === 'en' ? ['SGLang readiness', 'HTTP'] : ['SGLang 就绪', 'HTTP'];
+    const answerNeedles = lang === 'en' ? ['SGLang readiness', 'HTTP', 'request → HTTP → ready worker'] : ['SGLang 就绪', 'HTTP', '请求 → HTTP → 就绪 worker'];
     for (const needle of answerNeedles) assert(answerText.includes(needle), `${lang}: Ch.5 first step does not answer startup: ${answerText}`);
-    seams.push({ lang, question: last.texts.find((text) => text.includes('Next:') || text.includes('下一章')), answer: firstAnswer.caption });
+    seams.push({ lang, question: last.texts.find((text) => text.includes('Next:') || text.includes('下一章')), answer: firstAnswer.caption,
+      serviceRole: firstAnswer.stage.match(/request → HTTP → ready worker|请求 → HTTP → 就绪 worker/)?.[0] || null });
     await page.close();
     browser.close();
     browser = null;

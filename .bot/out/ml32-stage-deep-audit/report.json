@@ -1,0 +1,361 @@
+{
+  "slug": "04-gpu-communication",
+  "step": 7,
+  "failures": [],
+  "stateCount": 8,
+  "minFont": 11.298,
+  "states": [
+    {
+      "name": "s7-en-1440-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -440.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -440.109375
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 15.546,
+      "minFontText": "Next: how does a request reach a ready service worker?",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-en-360-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -311.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -311.515625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.298,
+      "minFontText": "Next: how does a request reach a ready worker?",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-en-390-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -341.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -341.515625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 12.348,
+      "minFontText": "Next: how does a request reach a ready worker?",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-en-430-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -381.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -381.515625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.748,
+      "minFontText": "Next: how does a request reach a ready worker?",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-1440-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -440.109375
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -440.109375
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 15.546,
+      "minFontText": "下一章：请求怎样到达就绪的服务 worker？",
+      "captionLines": 2.9996269893899203,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-360-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -311.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -311.515625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 11.298,
+      "minFontText": "下一章：请求怎样到达就绪的 worker？",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-390-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -341.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -341.515625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 12.348,
+      "minFontText": "下一章：请求怎样到达就绪的 worker？",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    },
+    {
+      "name": "s7-zh-430-deep",
+      "expanded": "true",
+      "counter": "07/07",
+      "overflow": 0,
+      "wide": [
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C0​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -381.515625
+        },
+        {
+          "tag": "SPAN",
+          "className": "base",
+          "text": "C1​",
+          "scroll": 2,
+          "scrollSize": 18,
+          "right": -381.515625
+        }
+      ],
+      "overflowOwners": [],
+      "pageOverflow": false,
+      "katexErrors": 0,
+      "rawMath": false,
+      "focusInside": true,
+      "minFont": 13.748,
+      "minFontText": "下一章：请求怎样到达就绪的 worker？",
+      "captionLines": 4.999871715927751,
+      "tabStops": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "closed": {
+        "expanded": "false",
+        "focusReturned": true
+      }
+    }
+  ]
+}

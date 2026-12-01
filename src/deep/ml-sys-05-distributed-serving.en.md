@@ -5,7 +5,7 @@
 ### On the stage
 
 - The timestamps mark the first wait for `sglang0`, the `sglang0 is ready` message, and HTTP startup on `:8080`.
-- Blue marks worker startup and orange marks the HTTP service. Here, `ready` means that the worker has finished startup and can participate in computation.
+- Blue marks worker startup and orange marks the HTTP service. Here, `ready` means that the worker has finished startup and can compute for requests. The final `request → HTTP → ready worker` line is a constructed service-role label that answers Chapter 4's closing question; the public log supplies only startup order and timestamps.
 - Adjacent timestamps give both time differences. The final value runs from the first log line to HTTP startup.
 
 ### Formula and symbols

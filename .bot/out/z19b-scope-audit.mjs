@@ -8,8 +8,8 @@ const chapters = {
     step: 7,
     total: 7,
     required: {
-      en: ['Chapter 5 Step 1', 'public startup log', 'worker reports ready before HTTP starts'],
-      zh: ['第 5 章第 1 步', '公开启动日志', 'worker 先报告 ready，HTTP 随后才启动'],
+      en: ['Chapter 5 Step 1', 'request → HTTP → ready worker', 'does not claim Dynamo uses this teaching Ring'],
+      zh: ['第 5 章第 1 步', '请求 → HTTP → 就绪 worker', '并不表示 Dynamo 使用这个教学 Ring'],
     },
   },
   '12-rl-speculative-decoding': {

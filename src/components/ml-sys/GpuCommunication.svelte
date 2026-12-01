@@ -514,7 +514,7 @@
           </g>
           </g>
         {/if}
-        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Next: how do service workers start?' : 'Next: before GPUs can serve together, how do their workers start?', phone ? '下一章：服务 worker 怎样启动？' : '下一章：GPU 怎样启动 worker，组成一个服务？')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Next: how does a request reach a ready worker?' : 'Next: how does a request reach a ready service worker?', phone ? '下一章：请求怎样到达就绪的 worker？' : '下一章：请求怎样到达就绪的服务 worker？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Simplified dependency model, not an NCCL timing forecast.', '简化的相关链模型，不是 NCCL 耗时预测。')}</text>
       {/if}
     </svg>
