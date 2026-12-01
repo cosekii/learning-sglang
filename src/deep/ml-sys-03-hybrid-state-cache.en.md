@@ -72,7 +72,7 @@ Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:71-89`;
 
 ### On the stage
 
-- The blue 5,500-token system and the dashed-outline 40-token old user update the same orange state. They do not write separate slots.
+- The blue 5,500-token system and the dashed-outline 40-token old user update the same orange state. The old user has a plain fill and a dashed stroke, not a hatch pattern. They do not write separate slots.
 - The orange box holds the current summary after 5,540 tokens. The dashed box marks the summary the new request needs at 5,500. That version was not saved, and the current summary cannot subtract only the old user.
 - This step concerns saved state. Token matching still works; the missing piece is a historical state at the matched position.
 
