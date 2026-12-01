@@ -1,0 +1,127 @@
+{
+  "stateCount": 180,
+  "overlapStates": 0,
+  "outsideStates": 0,
+  "by": {
+    "en-430 s1": {
+      "phases": 5,
+      "bad": 0
+    },
+    "en-430 s2": {
+      "phases": 5,
+      "bad": 0
+    },
+    "en-430 s3": {
+      "phases": 6,
+      "bad": 0
+    },
+    "en-430 s4": {
+      "phases": 6,
+      "bad": 0
+    },
+    "en-430 s5": {
+      "phases": 8,
+      "bad": 0
+    },
+    "zh-430 s1": {
+      "phases": 5,
+      "bad": 0
+    },
+    "zh-430 s2": {
+      "phases": 5,
+      "bad": 0
+    },
+    "zh-430 s3": {
+      "phases": 6,
+      "bad": 0
+    },
+    "zh-430 s4": {
+      "phases": 6,
+      "bad": 0
+    },
+    "zh-430 s5": {
+      "phases": 8,
+      "bad": 0
+    },
+    "en-390 s1": {
+      "phases": 5,
+      "bad": 0
+    },
+    "en-390 s2": {
+      "phases": 5,
+      "bad": 0
+    },
+    "en-390 s3": {
+      "phases": 6,
+      "bad": 0
+    },
+    "en-390 s4": {
+      "phases": 6,
+      "bad": 0
+    },
+    "en-390 s5": {
+      "phases": 8,
+      "bad": 0
+    },
+    "zh-390 s1": {
+      "phases": 5,
+      "bad": 0
+    },
+    "zh-390 s2": {
+      "phases": 5,
+      "bad": 0
+    },
+    "zh-390 s3": {
+      "phases": 6,
+      "bad": 0
+    },
+    "zh-390 s4": {
+      "phases": 6,
+      "bad": 0
+    },
+    "zh-390 s5": {
+      "phases": 8,
+      "bad": 0
+    },
+    "en-360 s1": {
+      "phases": 5,
+      "bad": 0
+    },
+    "en-360 s2": {
+      "phases": 5,
+      "bad": 0
+    },
+    "en-360 s3": {
+      "phases": 6,
+      "bad": 0
+    },
+    "en-360 s4": {
+      "phases": 6,
+      "bad": 0
+    },
+    "en-360 s5": {
+      "phases": 8,
+      "bad": 0
+    },
+    "zh-360 s1": {
+      "phases": 5,
+      "bad": 0
+    },
+    "zh-360 s2": {
+      "phases": 5,
+      "bad": 0
+    },
+    "zh-360 s3": {
+      "phases": 6,
+      "bad": 0
+    },
+    "zh-360 s4": {
+      "phases": 6,
+      "bad": 0
+    },
+    "zh-360 s5": {
+      "phases": 8,
+      "bad": 0
+    }
+  }
+}

@@ -1,3 +1,16 @@
+## 2026-11-30 23:20 PST · lane d · Voxt-25 第 7 章 Step 3 中文手机循环标签与出处重叠
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1caced07`，工作树干净。direction 的 P0／P1（Voxt-04／06／07／08／13 Ch.19–20／Voxt-15）与 Voxt-23 都已有修复在队、待固定复审，按「等复审的批次不动」不返工；本轮只做唯一未修开放项 **Voxt-25**（P2）。只改 `DeliverTextSafely.svelte` 的手机 LoopProgress 位置，另加可复跑探针与本节报告；未改舞台文字、caption、双语 deep、transcript、其他章、其他书或第 1 本受保护英文。
+- **修复（Step 3）**：`LP_PHONE` 第 3 项由 `[228, 466]` 改为 `[228, 428]`，把「循环」标签与进度条放到两条底部说明之间的空带（上一条说明底边 421，下一条顶边 445）。出处行与正文完全不动。修复前 zh-390 末相「循环」字框底边 **473.55**、出处顶边 **467.80**，纵向重叠 **5.75 px**、横向 **20.0 px**（与复审 23.53×6.77 同根因）；修复后标签底边 **435.55**，与出处顶边 **467.80** 留 **32.25 px**，zh-360／zh-430 分别为 **31.99／32.78 px**。
+- **同类残留（Step 5）**：同一变量第 5 项原为 `[228, 74]`，英文手机末相的「loops」与图例行 `Blue old/restored · orange prepared · red other app` 只差 **0.90–1.22 px** 相接（中文行较短未触发）。一并改为 `[228, 86]`；现在「loops」字框顶 **81.6**、图例底 **70.6**，留 **11 px**。这是同一变量、同一类碰撞的既有残留，不另建 finding。
+- **可复跑探针**（`.bot/out/voxt25-label-probe.mjs`，摘要 `.bot/out/voxt25-label-probe/summary.json`）：对第 7 章 5 步 × 英中 × 360／390／430 px 逐相采全部可见 SVG 文字与 `<title>` 之外的 `text`，检测两两重叠、SVG 四边出界，并单独记录 LoopProgress 标签与出处框。结果 **180 个手机相位状态、0 重叠、0 出界**；英中桌面 1440 另跑 **60 状态、0／0**。每步每相位数与组件 `PHASE_COUNTS` 一致（5／5／6／6／8）。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **75 页**通过；`BOOK=voxt ONLY=7 node scripts/transcript.mjs http://localhost:4391/learning-sglang` 为 **5 steps、0 flags**，transcript 零 diff（循环标签不入 transcript）；readability **5 步 0 机械问题**；`deep-check 7` ok；`zh-check` all clear；英中 360／390／430 mobile `no layout breaks`；`ONLY=7 STEP=3 LANG=zh`、`STEP=5 LANG=zh`、`STEP=5 LANG=en` 字号门均通过；`git diff --check` 干净。
+- **分数边界**：Voxt-25 原记 Step 3 原 #4 **1/2**、该步 **23/24**；本轮只修呈现，不重打机制分，也不改变 Voxt-07 的已关闭机制 verdict 或本书其余分数。是否关闭仍归协调固定复审；完整 EVAL 在固定复审前仍 NO-GO。
+- **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox` 几何、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理与下一步**：自起 **4391** dev server 已停止；本 fence 的 headless Chrome 已关，复查无残留。查看：`npx astro dev --background --port 4391 --config .bot/out/astro-z02.mjs`，`http://localhost:4391/learning-sglang/voxt/ch/deliver-text-safely/?step=3`（中文切到 `zh`）。本书其余开放项均有修复在队待固定复审；下一轮按复审新增项或 direction 更新处理，若仍无新增则复核 P2 残留。
+
+---
+
 ## 2026-11-30 22:55 PST · lane k1 · Omni-11 Chapter 7 Steps 2–3 与 Omni-80 可复跑边界证据
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c3ca8091`，工作树干净。本轮按 TASK 顺序处理开放 P0 **Omni-11 Steps 2–3**，不再另做 P2。Omni-80 只补可复跑探针和 JSON 证据，未改其已修好的组件或 transcript。未改其他书、第 1 本受保护英文或 `.bot/memory/`。

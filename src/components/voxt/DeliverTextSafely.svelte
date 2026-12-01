@@ -72,7 +72,7 @@
   //   says the restore is skipped.
   const PHASE_COUNTS = [5, 5, 6, 6, 8];
   // Phone LoopProgress spots per step, kept clear of titles, boxes and footnotes.
-  const LP_PHONE: [number, number][] = [[228, 516], [228, 562], [228, 466], [228, 560], [228, 74]];
+  const LP_PHONE: [number, number][] = [[228, 516], [228, 562], [228, 428], [228, 560], [228, 86]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
