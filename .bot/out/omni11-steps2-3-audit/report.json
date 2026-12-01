@@ -1,0 +1,3527 @@
+{
+  "failures": [],
+  "entryCount": 12,
+  "stateCount": 56,
+  "states": [
+    {
+      "name": "s2-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "0",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB|80 GiB|90.00% + 20 GiB|80 GiB|now: two fractions of the same 80-GiB card|declared = total_fraction × card_bytes + total_reserve_bytes|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB\",\"80 GiB\",\"90.00% + 20 GiB\",\"80 GiB\",\"now: two fractions of the same 80-GiB card\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "1",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|now: turn 50% and 90% into 40 and 72 GiB|declared = total_fraction × card_bytes + total_reserve_bytes|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"now: turn 50% and 90% into 40 and 72 GiB\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "2",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|now: add the same 20-GiB reserve to each|declared = total_fraction × card_bytes + total_reserve_bytes|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"now: add the same 20-GiB reserve to each\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB · PASS|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB headroom|90.00% + 20 GiB · REJECT|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB too much|now: compare 60 and 92 GiB with the 80-GiB limit|declared = total_fraction × card_bytes + total_reserve_bytes|2 GiB KV ≤ 80 GiB · checked separately; not added to its reserve again|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB · PASS\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB headroom\",\"90.00% + 20 GiB · REJECT\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB too much\",\"now: compare 60 and 92 GiB with the 80-GiB limit\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"2 GiB KV ≤ 80 GiB · checked separately; not added to its reserve again\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "0",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB|80 GiB|90.00% + 20 GiB|80 GiB|now: two fractions of the same 80-GiB card|declared = total_fraction × card_bytes + total_reserve_bytes|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB\",\"80 GiB\",\"90.00% + 20 GiB\",\"80 GiB\",\"now: two fractions of the same 80-GiB card\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "1",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|now: turn 50% and 90% into 40 and 72 GiB|declared = total_fraction × card_bytes + total_reserve_bytes|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"now: turn 50% and 90% into 40 and 72 GiB\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "2",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|now: add the same 20-GiB reserve to each|declared = total_fraction × card_bytes + total_reserve_bytes|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"now: add the same 20-GiB reserve to each\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB · PASS|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB headroom|90.00% + 20 GiB · REJECT|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB too much|now: compare 60 and 92 GiB with the 80-GiB limit|declared = total_fraction × card_bytes + total_reserve_bytes|2 GiB KV ≤ 80 GiB · checked separately; not added to its reserve again|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB · PASS\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB headroom\",\"90.00% + 20 GiB · REJECT\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB too much\",\"now: compare 60 and 92 GiB with the 80-GiB limit\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"2 GiB KV ≤ 80 GiB · checked separately; not added to its reserve again\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "0",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB|80 GiB|90.00% + 20 GiB|80 GiB|now: 先看同一张 80 GiB 卡上的两个比例|declared = total_fraction × card_bytes + total_reserve_bytes|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB\",\"80 GiB\",\"90.00% + 20 GiB\",\"80 GiB\",\"now: 先看同一张 80 GiB 卡上的两个比例\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "1",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|now: 把 50% 和 90% 换成 40 和 72 GiB|declared = total_fraction × card_bytes + total_reserve_bytes|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"now: 把 50% 和 90% 换成 40 和 72 GiB\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "2",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|now: 两边都加上同样的 20 GiB reserve|declared = total_fraction × card_bytes + total_reserve_bytes|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"now: 两边都加上同样的 20 GiB reserve\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB · 通过|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB 余量|90.00% + 20 GiB · 拒绝|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB 超出|now: 拿 60 和 92 GiB 与 80 GiB 上限比较|declared = total_fraction × card_bytes + total_reserve_bytes|2 GiB KV ≤ 80 GiB · 单独检查；不跟自己的 reserve 重复相加|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB · 通过\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB 余量\",\"90.00% + 20 GiB · 拒绝\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB 超出\",\"now: 拿 60 和 92 GiB 与 80 GiB 上限比较\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"2 GiB KV ≤ 80 GiB · 单独检查；不跟自己的 reserve 重复相加\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "0",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB|80 GiB|90.00% + 20 GiB|80 GiB|now: 先看同一张 80 GiB 卡上的两个比例|declared = total_fraction × card_bytes + total_reserve_bytes|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB\",\"80 GiB\",\"90.00% + 20 GiB\",\"80 GiB\",\"now: 先看同一张 80 GiB 卡上的两个比例\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "1",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|now: 把 50% 和 90% 换成 40 和 72 GiB|declared = total_fraction × card_bytes + total_reserve_bytes|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"now: 把 50% 和 90% 换成 40 和 72 GiB\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "2",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|now: 两边都加上同样的 20 GiB reserve|declared = total_fraction × card_bytes + total_reserve_bytes|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"now: 两边都加上同样的 20 GiB reserve\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB · 通过|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB 余量|90.00% + 20 GiB · 拒绝|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB 超出|now: 拿 60 和 92 GiB 与 80 GiB 上限比较|declared = total_fraction × card_bytes + total_reserve_bytes|2 GiB KV ≤ 80 GiB · 单独检查；不跟自己的 reserve 重复相加|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB · 通过\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB 余量\",\"90.00% + 20 GiB · 拒绝\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB 超出\",\"now: 拿 60 和 92 GiB 与 80 GiB 上限比较\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"2 GiB KV ≤ 80 GiB · 单独检查；不跟自己的 reserve 重复相加\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "0",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB|80 GiB|90.00% + 20 GiB|80 GiB|now: 先看同一张 80 GiB 卡上的两个比例|declared = fraction × card + reserve|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB\",\"80 GiB\",\"90.00% + 20 GiB\",\"80 GiB\",\"now: 先看同一张 80 GiB 卡上的两个比例\",\"declared = fraction × card + reserve\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "1",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|now: 把 50% 和 90% 换成 40 和 72 GiB|declared = fraction × card + reserve|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"now: 把 50% 和 90% 换成 40 和 72 GiB\",\"declared = fraction × card + reserve\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "2",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|now: 两边都加上同样的 20 GiB reserve|declared = fraction × card + reserve|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"now: 两边都加上同样的 20 GiB reserve\",\"declared = fraction × card + reserve\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB · 通过|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB 余量|90.00% + 20 GiB · 拒绝|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB 超出|now: 拿 60 和 92 GiB 与 80 GiB 上限比较|declared = fraction × card + reserve|2 GiB KV ≤ 80 GiB · 单独检查；已含在 reserve 里|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB · 通过\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB 余量\",\"90.00% + 20 GiB · 拒绝\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB 超出\",\"now: 拿 60 和 92 GiB 与 80 GiB 上限比较\",\"declared = fraction × card + reserve\",\"2 GiB KV ≤ 80 GiB · 单独检查；已含在 reserve 里\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "0",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB|80 GiB|90.00% + 20 GiB|80 GiB|now: 先看同一张 80 GiB 卡上的两个比例|declared = fraction × card + reserve|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB\",\"80 GiB\",\"90.00% + 20 GiB\",\"80 GiB\",\"now: 先看同一张 80 GiB 卡上的两个比例\",\"declared = fraction × card + reserve\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "1",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|now: 把 50% 和 90% 换成 40 和 72 GiB|declared = fraction × card + reserve|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 0,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":0,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"now: 把 50% 和 90% 换成 40 和 72 GiB\",\"declared = fraction × card + reserve\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "2",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|90.00% + 20 GiB|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|now: 两边都加上同样的 20 GiB reserve|declared = fraction × card + reserve|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"90.00% + 20 GiB\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"now: 两边都加上同样的 20 GiB reserve\",\"declared = fraction × card + reserve\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB · 通过|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB 余量|90.00% + 20 GiB · 拒绝|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB 超出|now: 拿 60 和 92 GiB 与 80 GiB 上限比较|declared = fraction × card + reserve|2 GiB KV ≤ 80 GiB · 单独检查；已含在 reserve 里|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB · 通过\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB 余量\",\"90.00% + 20 GiB · 拒绝\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB 超出\",\"now: 拿 60 和 92 GiB 与 80 GiB 上限比较\",\"declared = fraction × card + reserve\",\"2 GiB KV ≤ 80 GiB · 单独检查；已含在 reserve 里\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|ONE ENGINE|stage → 1 × engine · consumed=false|unconsumed|TWO ENGINES|stage → 2 × engine · consumed=false|unconsumed|now: compare three separate cases, each with 2 GiB|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=false\",\"unconsumed\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=false\",\"unconsumed\",\"now: compare three separate cases, each with 2 GiB\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "1",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|now: the first engine marks the declaration consumed|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"now: the first engine marks the declaration consumed\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "2",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|2nd try ×|KV 2 GiB|now: check the empty case and the second consumer|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"2nd try ×\",\"KV 2 GiB\",\"now: check the empty case and the second consumer\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|× unconsumed → error|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ consume once → start|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|2nd try ×|KV 2 GiB|× second consume → error|now: only exactly one consumer can start|2 GiB × 1 = 2 GiB · not 2 × 2|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":true}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"× unconsumed → error\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ consume once → start\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"2nd try ×\",\"KV 2 GiB\",\"× second consume → error\",\"now: only exactly one consumer can start\",\"2 GiB × 1 = 2 GiB · not 2 × 2\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|ONE ENGINE|stage → 1 × engine · consumed=false|unconsumed|TWO ENGINES|stage → 2 × engine · consumed=false|unconsumed|now: compare three separate cases, each with 2 GiB|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=false\",\"unconsumed\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=false\",\"unconsumed\",\"now: compare three separate cases, each with 2 GiB\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "1",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|now: the first engine marks the declaration consumed|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"now: the first engine marks the declaration consumed\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "2",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|2nd try ×|KV 2 GiB|now: check the empty case and the second consumer|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"2nd try ×\",\"KV 2 GiB\",\"now: check the empty case and the second consumer\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|× unconsumed → error|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ consume once → start|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|2nd try ×|KV 2 GiB|× second consume → error|now: only exactly one consumer can start|2 GiB × 1 = 2 GiB · not 2 × 2|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":true}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"× unconsumed → error\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ consume once → start\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"2nd try ×\",\"KV 2 GiB\",\"× second consume → error\",\"now: only exactly one consumer can start\",\"2 GiB × 1 = 2 GiB · not 2 × 2\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=false|未领取|两个 ENGINE|stage → 2 × engine · consumed=false|未领取|now: 比较三种独立情况，各自有 2 GiB 预算|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=false\",\"未领取\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=false\",\"未领取\",\"now: 比较三种独立情况，各自有 2 GiB 预算\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "1",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|now: 第一个 engine 把这份预算标为已领取|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"now: 第一个 engine 把这份预算标为已领取\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "2",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|now: 检查没有 engine 的情况和第二个领取者|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"now: 检查没有 engine 的情况和第二个领取者\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|× 没领取 → 报错|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ 领取一次 → 启动|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|× 第二次领取 → 报错|now: 只有恰好一个领取者才能启动|2 GiB × 1 = 2 GiB · 不是 2 × 2|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":true}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"× 没领取 → 报错\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ 领取一次 → 启动\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"× 第二次领取 → 报错\",\"now: 只有恰好一个领取者才能启动\",\"2 GiB × 1 = 2 GiB · 不是 2 × 2\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=false|未领取|两个 ENGINE|stage → 2 × engine · consumed=false|未领取|now: 比较三种独立情况，各自有 2 GiB 预算|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=false\",\"未领取\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=false\",\"未领取\",\"now: 比较三种独立情况，各自有 2 GiB 预算\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "1",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|now: 第一个 engine 把这份预算标为已领取|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"now: 第一个 engine 把这份预算标为已领取\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "2",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|now: 检查没有 engine 的情况和第二个领取者|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"now: 检查没有 engine 的情况和第二个领取者\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-desktop-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|× 没领取 → 报错|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ 领取一次 → 启动|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|× 第二次领取 → 报错|now: 只有恰好一个领取者才能启动|2 GiB × 1 = 2 GiB · 不是 2 × 2|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":true}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"× 没领取 → 报错\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ 领取一次 → 启动\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"× 第二次领取 → 报错\",\"now: 只有恰好一个领取者才能启动\",\"2 GiB × 1 = 2 GiB · 不是 2 × 2\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=false|未领取|两个 ENGINE|stage → 2 × engine · consumed=false|未领取|now: 比较三种独立情况，各自有 2 GiB 预算|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=false\",\"未领取\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=false\",\"未领取\",\"now: 比较三种独立情况，各自有 2 GiB 预算\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "1",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|now: 第一个 engine 把这份预算标为已领取|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"now: 第一个 engine 把这份预算标为已领取\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "2",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|now: 检查没有 engine 的情况和第二个领取者|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"now: 检查没有 engine 的情况和第二个领取者\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-direct",
+      "entry": "direct",
+      "ok": true,
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|× 没领取 → 报错|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ 领取一次 → 启动|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|× 第二次领取 → 报错|now: 只有恰好一个领取者才能启动|2 GiB × 1 = 2 GiB · 不是 2 × 2|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":true}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"× 没领取 → 报错\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ 领取一次 → 启动\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"× 第二次领取 → 报错\",\"now: 只有恰好一个领取者才能启动\",\"2 GiB × 1 = 2 GiB · 不是 2 × 2\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "0",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=false|未领取|两个 ENGINE|stage → 2 × engine · consumed=false|未领取|now: 比较三种独立情况，各自有 2 GiB 预算|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=false\",\"未领取\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=false\",\"未领取\",\"now: 比较三种独立情况，各自有 2 GiB 预算\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "1",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|now: 第一个 engine 把这份预算标为已领取|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"now: 第一个 engine 把这份预算标为已领取\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "2",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|now: 检查没有 engine 的情况和第二个领取者|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":false}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"now: 检查没有 engine 的情况和第二个领取者\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-previous",
+      "entry": "previous",
+      "ok": true,
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|× 没领取 → 报错|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ 领取一次 → 启动|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|× 第二次领取 → 报错|now: 只有恰好一个领取者才能启动|2 GiB × 1 = 2 GiB · 不是 2 × 2|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":true}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"× 没领取 → 报错\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ 领取一次 → 启动\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"× 第二次领取 → 报错\",\"now: 只有恰好一个领取者才能启动\",\"2 GiB × 1 = 2 GiB · 不是 2 × 2\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": false,
+      "ariaExpanded": "false",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": false,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-1440-deep",
+      "moment": "deep",
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate_gpu_capacity · convert every declaration to GiB|loops|Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool|Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit|50.00% + 20 GiB · PASS|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB headroom|90.00% + 20 GiB · REJECT|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB too much|now: compare 60 and 92 GiB with the 80-GiB limit|declared = total_fraction × card_bytes + total_reserve_bytes|2 GiB KV ≤ 80 GiB · checked separately; not added to its reserve again|Unit-test values, not a B200 measurement · next: deliver a KV budget once",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · convert every declaration to GiB\",\"loops\",\"Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool\",\"Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit\",\"50.00% + 20 GiB · PASS\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB headroom\",\"90.00% + 20 GiB · REJECT\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB too much\",\"now: compare 60 and 92 GiB with the 80-GiB limit\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"2 GiB KV ≤ 80 GiB · checked separately; not added to its reserve again\",\"Unit-test values, not a B200 measurement · next: deliver a KV budget once\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-en-390-deep",
+      "moment": "deep",
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "en",
+      "stageText": "validate capacity · GiB|loops|80-GiB teaching card · 20-GiB reserve includes 2-GiB KV|Blue: fraction · orange: reserve · dashed: card limit|50.00% + 20 GiB · PASS|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB headroom|90.00% + 20 GiB · REJECT|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB too much|now: compare 60 and 92 GiB with the 80-GiB limit|declared = fraction × card + reserve|2 GiB KV ≤ 80 GiB · separate check; already inside reserve|Unit-test values · next: one KV consumer",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate capacity · GiB\",\"loops\",\"80-GiB teaching card · 20-GiB reserve includes 2-GiB KV\",\"Blue: fraction · orange: reserve · dashed: card limit\",\"50.00% + 20 GiB · PASS\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB headroom\",\"90.00% + 20 GiB · REJECT\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB too much\",\"now: compare 60 and 92 GiB with the 80-GiB limit\",\"declared = fraction × card + reserve\",\"2 GiB KV ≤ 80 GiB · separate check; already inside reserve\",\"Unit-test values · next: one KV consumer\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "Deep dive · step 2 of 7",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-1440-deep",
+      "moment": "deep",
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "validate_gpu_capacity · 把所有申报换算成 GiB|循环|教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池|蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限|50.00% + 20 GiB · 通过|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB 余量|90.00% + 20 GiB · 拒绝|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB 超出|now: 拿 60 和 92 GiB 与 80 GiB 上限比较|declared = total_fraction × card_bytes + total_reserve_bytes|2 GiB KV ≤ 80 GiB · 单独检查；不跟自己的 reserve 重复相加|数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 127.3913043478261,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 229.30434782608697,
+          "reserveWidth": 63.69565217391305,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":127.3913043478261,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":229.30434782608697,\"reserveWidth\":63.69565217391305,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"validate_gpu_capacity · 把所有申报换算成 GiB\",\"循环\",\"教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池\",\"蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限\",\"50.00% + 20 GiB · 通过\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB 余量\",\"90.00% + 20 GiB · 拒绝\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB 超出\",\"now: 拿 60 和 92 GiB 与 80 GiB 上限比较\",\"declared = total_fraction × card_bytes + total_reserve_bytes\",\"2 GiB KV ≤ 80 GiB · 单独检查；不跟自己的 reserve 重复相加\",\"数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s2-zh-390-deep",
+      "moment": "deep",
+      "step": "1",
+      "phase": "3",
+      "final": "3",
+      "counter": "02 / 07",
+      "language": "zh",
+      "stageText": "容量校验 · GiB|循环|80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV|蓝：比例 · 橙：reserve · 虚线：卡上限|50.00% + 20 GiB · 通过|0.5 × 80 = 40 GiB|80 GiB|40|20|40 + 20 = 60 GiB|80 − 60 = 20 GiB 余量|90.00% + 20 GiB · 拒绝|0.9 × 80 = 72 GiB|80 GiB|72|20|72 + 20 = 92 GiB|92 − 80 = 12 GiB 超出|now: 拿 60 和 92 GiB 与 80 GiB 上限比较|declared = fraction × card + reserve|2 GiB KV ≤ 80 GiB · 单独检查；已含在 reserve 里|单元测试数值 · 下一步：一个 KV 领取者",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 103.47826086956522,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 186.26086956521738,
+          "reserveWidth": 51.73913043478261,
+          "panelStroke": "var(--line)",
+          "verdictVisible": true
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 1,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        },
+        {
+          "engines": 2,
+          "consumed": "",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": false
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":103.47826086956522,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true},{\"name\":\"fail\",\"fractionWidth\":186.26086956521738,\"reserveWidth\":51.73913043478261,\"panelStroke\":\"var(--line)\",\"verdictVisible\":true}],\"kv\":[{\"engines\":0,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":1,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false},{\"engines\":2,\"consumed\":\"\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":false}],\"text\":[\"容量校验 · GiB\",\"循环\",\"80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV\",\"蓝：比例 · 橙：reserve · 虚线：卡上限\",\"50.00% + 20 GiB · 通过\",\"0.5 × 80 = 40 GiB\",\"80 GiB\",\"40\",\"20\",\"40 + 20 = 60 GiB\",\"80 − 60 = 20 GiB 余量\",\"90.00% + 20 GiB · 拒绝\",\"0.9 × 80 = 72 GiB\",\"80 GiB\",\"72\",\"20\",\"72 + 20 = 92 GiB\",\"92 − 80 = 12 GiB 超出\",\"now: 拿 60 和 92 GiB 与 80 GiB 上限比较\",\"declared = fraction × card + reserve\",\"2 GiB KV ≤ 80 GiB · 单独检查；已含在 reserve 里\",\"单元测试数值 · 下一步：一个 KV 领取者\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "深入讲解 · 第 2 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-1440-deep",
+      "moment": "deep",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "stage_kv_cache_budget · one declaration, exactly one consumer|loops|engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values|Blue: consumed budget · orange: startup error · dashed: unconsumed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|× unconsumed → error|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ consume once → start|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|2nd try ×|KV 2 GiB|× second consume → error|now: only exactly one consumer can start|2 GiB × 1 = 2 GiB · not 2 × 2|After one stage build, cleanup checks that an engine claimed the budget.|Two GiB is a teaching value · one stage cannot silently fund two full pools|Next: replicas share weights, never this KV pool",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":true}],\"text\":[\"stage_kv_cache_budget · one declaration, exactly one consumer\",\"loops\",\"engine.kv_cache_bytes = 2 GiB · KV = saved token keys and values\",\"Blue: consumed budget · orange: startup error · dashed: unconsumed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"× unconsumed → error\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ consume once → start\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"2nd try ×\",\"KV 2 GiB\",\"× second consume → error\",\"now: only exactly one consumer can start\",\"2 GiB × 1 = 2 GiB · not 2 × 2\",\"After one stage build, cleanup checks that an engine claimed the budget.\",\"Two GiB is a teaching value · one stage cannot silently fund two full pools\",\"Next: replicas share weights, never this KV pool\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-en-390-deep",
+      "moment": "deep",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "en",
+      "stageText": "KV budget · one consumer|loops|2 GiB · KV = saved token keys + values|Blue: claimed · orange: error · dashed: unclaimed|NO ENGINE|stage → 0 × engine · consumed=false|nobody consumed it|× unconsumed → error|ONE ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ consume once → start|TWO ENGINES|stage → 2 × engine · consumed=true|KV 2 GiB|2nd try ×|KV 2 GiB|× second consume → error|now: only exactly one consumer can start|2 GiB × 1 = 2 GiB · not 2 × 2|Cleanup checks the budget was claimed once.|Teaching value · one declaration cannot fund two pools|Next: share weights, not KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "2nd try ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"2nd try ×\",\"outcomeVisible\":true}],\"text\":[\"KV budget · one consumer\",\"loops\",\"2 GiB · KV = saved token keys + values\",\"Blue: claimed · orange: error · dashed: unclaimed\",\"NO ENGINE\",\"stage → 0 × engine · consumed=false\",\"nobody consumed it\",\"× unconsumed → error\",\"ONE ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ consume once → start\",\"TWO ENGINES\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"2nd try ×\",\"KV 2 GiB\",\"× second consume → error\",\"now: only exactly one consumer can start\",\"2 GiB × 1 = 2 GiB · not 2 × 2\",\"Cleanup checks the budget was claimed once.\",\"Teaching value · one declaration cannot fund two pools\",\"Next: share weights, not KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "Deep dive · step 3 of 7",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-1440-deep",
+      "moment": "deep",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "stage_kv_cache_budget · 一份申报，只能由一个 engine 领取|循环|engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value|蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|× 没领取 → 报错|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ 领取一次 → 启动|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|× 第二次领取 → 报错|now: 只有恰好一个领取者才能启动|2 GiB × 1 = 2 GiB · 不是 2 × 2|创建一个 stage 后，清理时检查有没有 engine 领取预算。|2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池|下一步：副本共享权重，但不共享这个 KV 池",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":true}],\"text\":[\"stage_kv_cache_budget · 一份申报，只能由一个 engine 领取\",\"循环\",\"engine.kv_cache_bytes = 2 GiB · KV = 已算 token 的 key 和 value\",\"蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"× 没领取 → 报错\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ 领取一次 → 启动\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"× 第二次领取 → 报错\",\"now: 只有恰好一个领取者才能启动\",\"2 GiB × 1 = 2 GiB · 不是 2 × 2\",\"创建一个 stage 后，清理时检查有没有 engine 领取预算。\",\"2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池\",\"下一步：副本共享权重，但不共享这个 KV 池\"]}",
+      "minFont": 14.806,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    },
+    {
+      "name": "s3-zh-390-deep",
+      "moment": "deep",
+      "step": "2",
+      "phase": "3",
+      "final": "3",
+      "counter": "03 / 07",
+      "language": "zh",
+      "stageText": "KV 预算 · 一个领取者|循环|2 GiB · KV = token 的 key + value|蓝：已领取 · 橙：报错 · 虚线：未领取|没有 ENGINE|stage → 0 × engine · consumed=false|没人领取|× 没领取 → 报错|一个 ENGINE|stage → 1 × engine · consumed=true|KV 2 GiB|✓ 领取一次 → 启动|两个 ENGINE|stage → 2 × engine · consumed=true|KV 2 GiB|第二次试领 ×|KV 2 GiB|× 第二次领取 → 报错|now: 只有恰好一个领取者才能启动|2 GiB × 1 = 2 GiB · 不是 2 × 2|清理时检查预算是否被领取一次。|教学值 · 一份申报不能变成两份 KV 池|下一步：共享权重，不共享 KV",
+      "capacity": [
+        {
+          "name": "pass",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        },
+        {
+          "name": "fail",
+          "fractionWidth": 0,
+          "reserveWidth": 0,
+          "verdictVisible": false
+        }
+      ],
+      "kv": [
+        {
+          "engines": 0,
+          "consumed": "stage → 0 × engine · consumed=false",
+          "firstVisible": false,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 1,
+          "consumed": "stage → 1 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": false,
+          "secondAttempt": "",
+          "outcomeVisible": true
+        },
+        {
+          "engines": 2,
+          "consumed": "stage → 2 × engine · consumed=true",
+          "firstVisible": true,
+          "secondVisible": true,
+          "secondAttempt": "第二次试领 ×",
+          "outcomeVisible": true
+        }
+      ],
+      "mechanism": "{\"capacity\":[{\"name\":\"pass\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false},{\"name\":\"fail\",\"fractionWidth\":0,\"reserveWidth\":0,\"verdictVisible\":false}],\"kv\":[{\"engines\":0,\"consumed\":\"stage → 0 × engine · consumed=false\",\"firstVisible\":false,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":1,\"consumed\":\"stage → 1 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":false,\"secondAttempt\":\"\",\"outcomeVisible\":true},{\"engines\":2,\"consumed\":\"stage → 2 × engine · consumed=true\",\"firstVisible\":true,\"secondVisible\":true,\"secondAttempt\":\"第二次试领 ×\",\"outcomeVisible\":true}],\"text\":[\"KV 预算 · 一个领取者\",\"循环\",\"2 GiB · KV = token 的 key + value\",\"蓝：已领取 · 橙：报错 · 虚线：未领取\",\"没有 ENGINE\",\"stage → 0 × engine · consumed=false\",\"没人领取\",\"× 没领取 → 报错\",\"一个 ENGINE\",\"stage → 1 × engine · consumed=true\",\"KV 2 GiB\",\"✓ 领取一次 → 启动\",\"两个 ENGINE\",\"stage → 2 × engine · consumed=true\",\"KV 2 GiB\",\"第二次试领 ×\",\"KV 2 GiB\",\"× 第二次领取 → 报错\",\"now: 只有恰好一个领取者才能启动\",\"2 GiB × 1 = 2 GiB · 不是 2 × 2\",\"清理时检查预算是否被领取一次。\",\"教学值 · 一份申报不能变成两份 KV 池\",\"下一步：共享权重，不共享 KV\"]}",
+      "minFont": 11.76,
+      "outOfSvg": [],
+      "overlaps": [],
+      "pageOverflow": 0,
+      "deepOpen": true,
+      "ariaExpanded": "true",
+      "deepTitle": "深入讲解 · 第 3 / 7 步",
+      "deepOverflow": 0,
+      "focusInside": true,
+      "captionClipped": false
+    }
+  ]
+}

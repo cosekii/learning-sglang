@@ -62,7 +62,7 @@ Step 2 adds `total_reserve_bytes`. Fractions and bytes must meet in the byte dom
 - Both panels use the same teaching card, scale and 20-GiB `total_reserve_bytes`. These are paired unit-test values, not B200 measurements.
 - A neutral track with a solid outline spans 0–92 GiB, the larger combined declaration, so both panels share one scale. It is comparison space, not another memory allocation. The black dashed line marks the 80-GiB physical limit.
 - The first held phase shows the fraction and reserve inputs, the declaration formula and that physical limit. The second converts the fractions into blue byte segments: 40 and 72 GiB. The third adds the same orange 20-GiB reserve to each panel and forms totals of 60 and 92 GiB. The last compares those totals with the limit and reveals the pass and reject outcomes.
-- Blue is `total_gpu_memory_fraction × card_bytes`; orange is reserve. Panel borders stay neutral until the comparison phase, so they do not reveal the outcome early.
+- Blue is `total_gpu_memory_fraction × card_bytes`; orange is reserve. Panel borders stay neutral throughout, so these two data colors never double as pass and reject colors. The last phase adds only the verdict text and arithmetic.
 - The passing panel leaves $80-60=20$ GiB of headroom. The failing panel crosses the physical limit by $92-80=12$ GiB before startup.
 - The test stage also declares a two-GiB KV pool inside its 20-GiB whole-stage reserve. That pool is not added to its own reserve again. A separate check ensures that summed KV pools alone fit.
 
@@ -88,8 +88,8 @@ $$O=D_f-C=92-80=12\,\mathrm{GiB}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C$ | Teaching card's physical capacity | The test's monkeypatched 80 GiB |
-| $R$ | Sum of same-GPU `total_reserve_bytes` | The test's 20 GiB |
+| $C$ | Teaching card's physical capacity | Monkeypatched: 80 GiB |
+| $R$ | Sum of same-GPU <code>total_reserve_<wbr>bytes</code> | The test's 20 GiB |
 | $f_p,f_f$ | Passing and failing total fractions | 0.50 and 0.90 in the tests |
 | $D$ | Combined declaration in the byte domain | Fraction times card bytes, plus reserve |
 | $H$ | Passing example's headroom | 80 minus 60 |
@@ -127,7 +127,7 @@ Step 3 follows one KV byte declaration into the stage factory. Exactly one engin
 - The three panels are independent alternatives, not three moments in one run and not three engines sharing one scope. Each has its own scope with the same teaching declaration: `engine.kv_cache_bytes=2 GiB`. A KV cache stores previously computed token keys and values.
 - The first held phase shows `consumed=false` and dashed unconsumed boxes. The second phase lets the first engine in the one-engine and two-engine panels claim the blue two-GiB pool, changing their flags to `consumed=true`. The zero-engine panel stays unclaimed.
 - The third phase tests the two failure branches: the empty case reaches its cleanup check, and a second orange engine attempts to claim the same declaration in the two-engine panel. The last phase shows the zero-consumer error, the one-consumer startup and the second-consumer error.
-- The orange second card is a rejected attempt, not another funded pool. In the two-engine panel, `consumed=true` records the first claim even though the second call raises.
+- The orange second card is marked `2nd try ×`: it is a rejected attempt, not another funded pool. In the two-engine panel, `consumed=true` records the first claim even though the second call raises.
 - This is startup configuration delivery, not request-time sharing of one KV pool among engines.
 
 ### Work through the numbers
@@ -150,10 +150,10 @@ $$n=2\Rightarrow\text{second consumption error}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B$ | One engine KV pool declared by the stage | Teaching value of two GiB |
-| $n$ | Engines attempting consumption in one scope | Zero, one and two across the panels |
-| $D$ | KV bytes delivered in the valid case | One engine times two GiB |
-| consumed | Whether engine construction claimed the budget | `StageKvBudget.consumed` |
+| $B$ | One engine KV pool declared by the stage | Teaching value: 2 GiB |
+| $n$ | Engines attempting consumption in one scope | Panels show 0, 1 and 2 |
+| $D$ | KV bytes delivered in the valid case | One engine × 2 GiB |
+| consumed | Whether engine construction claimed the budget | <code>StageKvBudget.<wbr>consumed</code> |
 
 Rejecting $n=2$ does not wait to compute $2B=4\,\mathrm{GiB}$ and compare it with the card. It fails at the second claim, preventing one declaration from funding two full pools.
 

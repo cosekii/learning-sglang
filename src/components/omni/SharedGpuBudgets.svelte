@@ -268,7 +268,7 @@
         <text x="20" y="46" class="tag">{phone ? t('80-GiB teaching card · 20-GiB reserve includes 2-GiB KV', '80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV') : t('Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool', '教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池')}</text>
         <text x="20" y="68" class="tag">{phone ? t('Blue: fraction · orange: reserve · dashed: card limit', '蓝：比例 · 橙：reserve · 虚线：卡上限') : t('Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit', '蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限')}</text>
         {#each capacityPanels as panel}
-          <rect x={panel.x} y={panel.y} width={phone ? 270 : 325} height="218" rx="12" fill="var(--bg)" stroke={phase >= 3 ? (panel.pass ? 'var(--accent)' : 'var(--gen)') : 'var(--line)'} stroke-width={phase >= 3 && panel.pass ? 2 : 1} style="transition: stroke 300ms" />
+          <rect data-capacity="panel" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x} y={panel.y} width={phone ? 270 : 325} height="218" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x={panel.x + 14} y={panel.y + 26} class="rowlabel">{fractionPct(panel.fraction)}% + {CAPACITY_RESERVE_GIB} GiB{phase >= 3 ? ` · ${panel.pass ? t('PASS', '通过') : t('REJECT', '拒绝')}` : ''}</text>
           <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
             <text x={panel.x + 14} y={panel.y + 50} class="tag">{panel.fraction} × {CAPACITY_CARD_GIB} = {panel.fractionGib} GiB</text>
@@ -311,7 +311,8 @@
           {#if panel.engines === KV_SCOPE_EXCESS_ENGINE_COUNT}
             <g data-kv="second" data-case={panel.engines} opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
               <rect x={panel.x + 106} y={panel.y + 62} width="82" height="34" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={panel.x + 147} y={panel.y + 84} text-anchor="middle" class="tag strong">KV {KV_SCOPE_TEACHING_GIB} GiB</text>
+              <text data-kv="second-attempt" data-case={panel.engines} x={panel.x + 147} y={panel.y + 78} text-anchor="middle" class="tag strong">{t('2nd try ×', '第二次试领 ×')}</text>
+              <text x={panel.x + 147} y={panel.y + 92} text-anchor="middle" class="tag strong">KV {KV_SCOPE_TEACHING_GIB} GiB</text>
             </g>
           {/if}
           <text data-kv="outcome" data-case={panel.engines} x={panel.x + 13} y={panel.y + 122} class="tag strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{panel.ok ? t('✓ consume once → start', '✓ 领取一次 → 启动') : panel.engines === 0 ? t('× unconsumed → error', '× 没领取 → 报错') : t('× second consume → error', '× 第二次领取 → 报错')}</text>

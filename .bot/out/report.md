@@ -1,3 +1,18 @@
+## 2026-11-30 22:55 PST · lane k1 · Omni-11 Chapter 7 Steps 2–3 与 Omni-80 可复跑边界证据
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c3ca8091`，工作树干净。本轮按 TASK 顺序处理开放 P0 **Omni-11 Steps 2–3**，不再另做 P2。Omni-80 只补可复跑探针和 JSON 证据，未改其已修好的组件或 transcript。未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **Step 2**：四相容量校验保持原样，面板边框改为始终 `var(--line)`。蓝色只表示比例字节，橙色只表示 reserve，不再到末相兼任 PASS／REJECT 颜色；判定仍由 `PASS`／`REJECT` 和 `20 GiB headroom`／`12 GiB too much` 表达。双语 deep 同步这一规则。
+- **Step 3**：首次领取和第二次尝试的相位顺序不变。第二张橙色卡在 `KV 2 GiB` 上方新增 `2nd try ×`／`第二次试领 ×`，从该卡出现时就标明它是被拒绝的尝试，不与首次成功领取的卡片同文。双语 deep 同步，未改 2 GiB、`consumed` 或结果算式。
+- **deep 呈现**：英文 Step 2 的 `total_reserve_bytes` 和 Step 3 的 `StageKvBudget.consumed` 增加断行机会，Step 3 的出处短语只压缩措辞，事实不变。最终 390 px 英中 drawer 的 deep 与页面横溢均为 0。
+- **Omni-80 可复跑证据**：新增 `.bot/out/omni80-card-bounds.mjs`，生成 `.bot/out/omni80-after/report.json` 和 `s8-en.png`。最终相位与 `08 / 08` 身份通过，`sampling · in + out` 实测文字宽 **118.828125 CSS px**、卡片宽 **157.828094 CSS px**，左右净距 **19.499969／19.500 CSS px**，左右溢出均为 **0**，`failures=[]`。其余三张卡的文字也均为 0 溢出。
+- **Omni-11 矩阵**：新增 `.bot/out/omni11-steps2-3-audit.mjs` 和生成报告。矩阵覆盖两步 × 英中桌面／中文 390 px × direct／前步入口 × 四相，共 **12 入口、48 舞台状态**，另加 **8 个 deep 状态**，合计 **56 状态、`failures=[]`**。逐相检查容量段同尺、边框中性、consumed、首次领取、第二次尝试标签和结果；相邻相位均有机制变化。最低可见字号 **11.760 CSS px**，重叠、SVG 出界、页面和 deep 横溢均为 0，drawer 焦点圈定、Escape 和焦点返回通过。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **75 页**通过。`BOOK=omni ONLY=7` transcript 连续两次生成均为 **7 步、0 flags、2,263 词**，SHA-256 `ab915bdaec54ff268139f35881449fb3ba54ede48a820219338a919795ecf4c5`。七步 readability **0 机械问题**，deep-check、zh-check 全过；英文全章与中文 Steps 2／3 的 360／390／430 px mobile 均无布局断裂或 SVG 文字出界。`git diff --check` 通过。未跑全站回归。
+- **独立冷读与证据边界**：`explore` 找到边框颜色复用和第二次领取标签两个具体洞，`general` reviewer 对最终 diff 与 JSON 给出 **GO**、无 must-fix；这不是协调 verdict。代表图在 `.bot/out/omni11-steps2-3-audit/`。当前模型不支持图像输入，未声称看过图或视觉通过。
+- **分数边界**：Omni 08 的协调固定 verdict 仍是 **191/192、Omni-80 开放**，本报告不恢复最后一分。Omni-11 Steps 2–3 只记作者范围修复完成，是否关闭仍由协调固定复审；本章其他步和其他 finding 的 verdict 不变。
+- **清理与下一步**：自起 **4353** dev server 已停止，端口无监听；两个本轮遗留的 PPID 1 headless Chrome 已关闭，复查无输出。查看地址 `http://localhost:4353/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=3`；查看前运行 `npx astro dev --background --port 4353 --config .bot/out/astro-z02.mjs`。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。下一候选为开放 P0 **Omni-08（Chapter 4 Steps 1–4）**。
+
+---
+
 ## 2026-11-30 22:26 PST · lane d · Voxt 09 的 cutoff、Retry 同行更新、JSONL／Markdown 生成与 socket 切换（Voxt-08）
 
 - **范围**：按 direction 接开放 P0 **Voxt-08**（第 9 章 `history-retry-retention`）。开始 HEAD 与 `origin/tutorials` 均为 `c971b8f5`，工作树干净。上一轮留下的 `a5f3c43f` 已给九步加相位，但 cutoff 只是一条固定竖线，导出只有字段／整行出现。本轮只改 `HistoryRetryRetention.svelte`、本章双语 deep 和生成 transcript；未改其他书、第 1 本受保护英文、caption 或 `.bot/memory/`。
