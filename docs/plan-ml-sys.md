@@ -17,6 +17,7 @@
 - `rollout-tradeoffs`（第 18 章）：比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本与留下的等待。
 - `long-rollout`（第 19 章）：把长序列的 GAE 计算分块并行，只保留块间状态传递。
 - `rl-batch-shapes`（第 20 章）：把不等长回答补零合批，计算后切回原长度，再展开分块所需的第二层补零。
+- `agent-infrastructure`（第 21 章）：把工具调用状态移出 rollout engine，跟随一个 `tool_agent` 请求完成 token 生成、工具执行、停止和 mask 合批。
 
 ## 章节表
 
@@ -42,6 +43,7 @@
 | 18 | `rollout-tradeoffs` | `rollout-tradeoffs` | Rollout 的资源取舍 | 比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本。 | 三种后续选择各自改变哪笔成本，又留下哪笔等待？ | 第 17 章；第 1 本 Ch. 8 Steps 1–3 | `Awesome/rlhf/partial-rollout/readme.md:76,105-111,119` | 本章闭环：按 decode、训练显存和图容量分别选择工具，不留下一章问题。 |
 | 19 | `long-rollout` | `chunk-scan-gae` | 分块并行计算 GAE | 把长序列的优势计算分块并行，再在块间传递一个状态。 | 不构造二次方权重矩阵，怎样并行算出与串行递推相同的 GAE？ | 第 6、8、14 章 | `Awesome/rlhf/slime/batch-GAE/ppo-gae-chunk.md`；`THUDM/slime@aa8d9740` 的 `slime/utils/ppo_utils.py` 与 `tests/test_chunked_gae.py` | 本章闭环：比较串行、完整矩阵与 Chunk-Scan 的依赖和成本，不留下一章问题。 |
 | 20 | `rl-batch-shapes` | `variable-length-gae` | 不等长回答的 GAE 合批 | 把三条不等长回答补成一批计算，再切回 9 个真实结果。 | 不同长度的回答怎样共用一次 GAE 计算，而不让补零改变真实结果？ | 第 6、19 章 | `Awesome/rlhf/slime/batch-GAE/ppo-gae-chunk.md:28-43`；`THUDM/slime@aa8d9740` 的 `slime/utils/ppo_utils.py` 与 `tests/test_chunked_gae.py` | 本章闭环：对照直接 C=3 调用与 wrapper 默认 C=128 的形状，不推荐 chunk size。 |
+| 21 | `agent-infrastructure` | `agent-loop` | AgentLoop 的一次工具调用 | 跟着 `tool_agent` 请求走过注册、token 路由、工具清理和 response mask。 | AgentLoop 怎样把工具调用状态移出 rollout engine，又把多轮交互整理成训练可用的一批 token？ | 第 13 章 | `Awesome/rlhf/verl/multi-turn/code-walk-through/readme-6.md`；`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/` | 本章闭环：在一个构造请求上核对 model、tool 和 padding 的 mask，不留下一章问题。 |
 
 ## 来源限制
 
@@ -52,4 +54,4 @@
 
 ## 制作顺序
 
-按 01 → 20 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 21 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。

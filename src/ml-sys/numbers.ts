@@ -865,3 +865,54 @@ const makeVariableGaeBatch = () => {
 };
 
 export const GAE_BATCH = makeVariableGaeBatch();
+
+// Chapter 21: one constructed tool_agent request. Symbolic token spans keep the
+// mechanism visible without claiming output from a real tokenizer or server.
+const AGENT_A = ['A0', 'A1', 'A2'];
+const AGENT_T = ['T0', 'T1'];
+const AGENT_B = ['B0', 'B1', 'B2', 'B3'];
+const AGENT_RESPONSE_LENGTH = 12;
+const AGENT_REAL_IDS = [...AGENT_A, ...AGENT_T, ...AGENT_B];
+const AGENT_RAW_MASK = [
+  ...AGENT_A.map(() => 1),
+  ...AGENT_T.map(() => 0),
+  ...AGENT_B.map(() => 1),
+  ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill(null),
+];
+const AGENT_ATTENTION = [
+  ...AGENT_REAL_IDS.map(() => 1),
+  ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill(0),
+];
+const AGENT_FINAL_MASK = AGENT_RAW_MASK.map((value, i) => AGENT_ATTENTION[i] ? value : 0);
+const AGENT_NUM_TURNS = 1 + 2 + 1;
+if (AGENT_REAL_IDS.length !== 9 || AGENT_FINAL_MASK.length !== AGENT_RESPONSE_LENGTH) {
+  throw new Error('AgentLoop example must contain nine real tokens in twelve response cells');
+}
+if (AGENT_FINAL_MASK.some((value) => value === null)) throw new Error('AgentLoop padding must have a numeric final mask');
+if (AGENT_FINAL_MASK.filter((value) => value === 1).length !== 7 || AGENT_FINAL_MASK.filter((value) => value === 0).length !== 5) {
+  throw new Error('AgentLoop mask must contain seven ones and five zeros');
+}
+if (!(AGENT_A.length + AGENT_T.length < AGENT_RESPONSE_LENGTH)) {
+  throw new Error('AgentLoop constructed tool response must fit');
+}
+export const AGENT_LOOP = {
+  A: AGENT_A,
+  T: AGENT_T,
+  B: AGENT_B,
+  responseLength: AGENT_RESPONSE_LENGTH,
+  realIds: AGENT_REAL_IDS,
+  responseIds: [...AGENT_REAL_IDS, ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill('pad')],
+  rawMask: AGENT_RAW_MASK,
+  attention: AGENT_ATTENTION,
+  finalMask: AGENT_FINAL_MASK,
+  realTokens: AGENT_REAL_IDS.length,
+  modelTokens: AGENT_A.length + AGENT_B.length,
+  toolTokens: AGENT_T.length,
+  padTokens: AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length,
+  userTurns: 1,
+  assistantTurns: 2,
+  numTurns: AGENT_NUM_TURNS,
+  serverCountsBefore: [2, 1],
+  serverCountsAfterFirst: [2, 2],
+  serverCountsAfterSecond: [2, 2],
+};
