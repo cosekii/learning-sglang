@@ -10,6 +10,28 @@ mkdirSync(out, { recursive: true });
 const chapter = `${base}/voxt/ch/bring-the-previous-voxt/`;
 const PHASE_COUNTS = [4, 5, 6, 5, 6, 4];
 const EXPECTED = 8 * PHASE_COUNTS.reduce((a, b) => a + b, 0);
+// Step 3 (the step repaired this unit): the text each phase's focus frame must contain.
+// Other steps stay open; they get no target assertion here.
+const TARGETS = {
+  3: {
+    en: [
+      { t: 'THREE SHELVES', c: 'label' },
+      { t: 'DICTIONARY', c: 'label' },
+      { t: 'HISTORY', c: 'label' },
+      { t: 'MEETINGS', c: 'label' },
+      { t: 'THE SECOND IMPORT', c: 'label' },
+      { t: 'what is outside these', c: 'cut' },
+    ],
+    zh: [
+      { t: '三个架子', c: 'label' },
+      { t: '词典', c: 'label' },
+      { t: '历史', c: 'label' },
+      { t: '会议', c: 'label' },
+      { t: '第二次导入', c: 'label' },
+      { t: '架子之外', c: 'cut' },
+    ],
+  },
+};
 const views = [
   { name: 'en-1440', lang: 'en', width: 1440, height: 900 },
   { name: 'zh-1440', lang: 'zh', width: 1440, height: 900 },
@@ -43,7 +65,7 @@ const readState = `(() => {
     lang: document.documentElement.dataset.lang,
     W: vb.width, H: vb.height,
     focusAttr: f ? { x: +f.getAttribute('x'), y: +f.getAttribute('y'), w: +f.getAttribute('width'), h: +f.getAttribute('height') } : null,
-    rects: texts.map((el) => { const b = el.getBBox(); return { txt: el.textContent.trim().slice(0, 70), l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height }; }),
+    rects: texts.map((el) => { const b = el.getBBox(); return { txt: el.textContent.trim().slice(0, 70), cls: el.getAttribute('class') || '', l: b.x, t: b.y, r: b.x + b.width, b: b.y + b.height }; }),
     minFont: Math.min(...texts.map((el) => {
       const ctm = el.getScreenCTM();
       return ctm ? parseFloat(getComputedStyle(el).fontSize) * Math.hypot(ctm.b, ctm.d) : 99;
@@ -64,6 +86,28 @@ function crossings(st) {
     if (!insideHole) hits.push(`${r.txt} [${r.l.toFixed(1)},${r.t.toFixed(1)},${r.r.toFixed(1)},${r.b.toFixed(1)}]`);
   }
   return hits;
+}
+
+// The focus frame must move to the phase's target, not just avoid collisions.
+function targetCheck(st, step, phase) {
+  const spec = TARGETS[step]?.[st.lang]?.[phase];
+  if (!spec) return null;
+  const target = spec.t;
+  if (!st.focusAttr) return { target, ok: false, reason: 'no focus frame' };
+  const half = 1.5;
+  const f = st.focusAttr;
+  const hole = { left: f.x + half, top: f.y + half, right: f.x + f.w - half, bottom: f.y + f.h - half };
+  const found = st.rects.filter((r) => r.txt.includes(target) && (!spec.c || r.cls.split(/\s+/).includes(spec.c)));
+  if (!found.length) return { target, ok: false, reason: 'target text not found' };
+  const r = found[0];
+  const inside = r.l >= hole.left && r.r <= hole.right && r.t >= hole.top && r.b <= hole.bottom;
+  return {
+    target,
+    ok: inside,
+    reason: inside
+      ? 'contained'
+      : `bbox [${r.l.toFixed(1)},${r.t.toFixed(1)},${r.r.toFixed(1)},${r.b.toFixed(1)}] outside hole [${hole.left.toFixed(1)},${hole.top.toFixed(1)},${hole.right.toFixed(1)},${hole.bottom.toFixed(1)}]`,
+  };
 }
 
 const browser = await launch({ width: 1440, height: 900 });
@@ -91,7 +135,7 @@ try {
             await sleep(70);
           }
           if (!captured) { missing.push(`${view.name} step ${step} phase ${phase}`); continue; }
-          states.push({ view: view.name, step, phase, hits: crossings(captured), focusAttr: captured.focusAttr, minFont: captured.minFont });
+          states.push({ view: view.name, step, phase, hits: crossings(captured), target: targetCheck(captured, step, phase), focusAttr: captured.focusAttr, minFont: captured.minFont });
         }
       }
     } finally {
@@ -104,14 +148,18 @@ try {
 }
 
 const bad = states.filter((st) => st.hits.length);
+const targetFailures = states
+  .filter((st) => st.target && !st.target.ok)
+  .map((st) => ({ view: st.view, step: st.step, phase: st.phase, target: st.target.target, reason: st.target.reason, frame: st.focusAttr }));
 const report = {
   stateCount: states.length,
   expected: EXPECTED,
   missing,
+  targetFailures,
   crossingCount: bad.length,
   crossingStates: bad.map((st) => ({ view: st.view, step: st.step, phase: st.phase, frame: st.focusAttr, hits: st.hits })),
   minFont: states.length ? Math.min(...states.map((st) => st.minFont)) : null,
 };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...report, states }, null, 2));
-console.log(JSON.stringify(report, null, 2));
-if (missing.length || states.length !== EXPECTED) process.exit(1);
+console.log(JSON.stringify({ ...report, states: undefined }, null, 2));
+if (missing.length || states.length !== EXPECTED || targetFailures.length) process.exit(1);
