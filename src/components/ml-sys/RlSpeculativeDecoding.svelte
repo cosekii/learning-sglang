@@ -195,8 +195,8 @@
     captionZh: 'loss mask 左移两次后相乘。两个后续 token 都有效才计分。',
     title: 'Count only positions with two valid future tokens', titleZh: '只有两个后续 token 都有效才计分',
     subtitle: 'main-loss mask: 1 marks a valid token; 0 skips that token', subtitleZh: '主损失 mask：1 表示 token 有效，0 跳过该 token',
-    foot: 'This only selects positions; it does not show how their CE values are averaged.',
-    footZh: '这里只选择位置，不展示这些位置的 CE 怎样求平均。',
+    foot: 'Constructed CP1, unpacked · position selection only; CE averaging is not shown.',
+    footZh: '构造 CP1、未打包例 · 只选择位置，不展示 CE 求平均。',
     legend: 'Orange = original and shifted masks · blue = kept for draft CE', legendZh: '橙 = 原始与移位 mask · 蓝 = 保留给 draft CE',
     flow: true,
     nodes: [
@@ -215,7 +215,7 @@
     mobile: {
       title: 'Keep two valid future tokens', titleZh: '两个后续 token 都有效才计分',
       subtitle: 'main-loss mask: 1 valid; 0 skips that token', subtitleZh: '主损失 mask：1 有效，0 跳过该 token',
-      foot: 'This selects positions, not how CE is averaged.', footZh: '只选择位置，不展示 CE 怎样求平均。',
+      foot: 'Constructed CP1, unpacked · CE averaging not shown.', footZh: '构造 CP1、未打包例 · 只选位置，不展示 CE 求平均。',
       legend: 'Orange = original and shifted masks · blue = kept', legendZh: '橙 = 原始与移位 mask · 蓝 = 保留计分',
       formulas: [
         { en: 'keep = shift once × shift twice', zh: '保留 = 左移一次 × 左移两次' },

@@ -205,11 +205,15 @@ With zero-based indexing, $t=1$ is the second position. $m_2=1$ and $m_3=1$, so 
 
 Before shifting, slime pads the prompt portion with zeros, then slices and aligns the mask under context parallelism. This diagram covers only the one-layer intersection. The implementation's CE normalization denominator and deeper-stack mask progression require separate code reading and do not follow from this picture.
 
+### Scope · not expanded
+
+This is a constructed CP1, unpacked example: one context-parallel rank, so no sequence crosses a rank boundary. Not expanded: CP>1 cross-rank roll, boundary ranks, sequence packing.
+
 ### Next
 
 The next step returns to the public experiment and compares rollout throughput for all three configurations.
 
-Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:144-176`; `THUDM/slime@1278475ef4757ac8b03b1836dc1dc20fcc2dd56a`, `slime/backends/megatron_utils/model.py:408-467` and `docker/patch/latest/megatron.patch:158-191`.
+Sources: <code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, `rlhf/slime/spec/readme.md:144-176`; <code>THUDM/<wbr>slime@<wbr>1278475e<wbr>f4757ac8<wbr>b03b1836<wbr>dc1dc20f<wbr>cc2dd56a</code>, <code>slime/<wbr>backends/<wbr>megatron_<wbr>utils/<wbr>model.py:408-467</code> and `docker/patch/latest/megatron.patch:158-191`.
 
 ## Step 7 · Compare rollout throughput on one scale
 

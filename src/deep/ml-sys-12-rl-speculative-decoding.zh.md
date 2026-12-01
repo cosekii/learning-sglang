@@ -205,11 +205,15 @@ $$m^{\mathrm{MTP}}_t=m_{t+1}m_{t+2}$$
 
 slime 在移位前先把 prompt 部分补成 0，再按 context parallelism 的规则切分并对齐 mask。这里只展示一层 MTP 的位置交集；实现的 CE 归一化分母和多层 MTP 的掩码推进需要另看代码，不能从这张图推断。
 
+### 范围 · 不展开
+
+这是构造 CP1、未打包例：只有一个 context-parallel rank，序列不跨 rank 边界。不展开：CP>1 跨 rank roll、边界 rank 和 sequence packing。
+
 ### 接下来
 
 下一步回到公开实验，比较三种配置的 rollout 吞吐，看在线训练 draft 的收益有多大。
 
-来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/slime/spec/readme.md:144-176`；`THUDM/slime@1278475ef4757ac8b03b1836dc1dc20fcc2dd56a` 的 `slime/backends/megatron_utils/model.py:408-467`、`docker/patch/latest/megatron.patch:158-191`。
+来源：<code>Awesome-ML-SYS-Tutorial@<wbr>d1f309b4<wbr>6f81a23e<wbr>8b6ca071<wbr>8c05bc89<wbr>7fafacf7</code>, `rlhf/slime/spec/readme.md:144-176`；<code>THUDM/<wbr>slime@<wbr>1278475e<wbr>f4757ac8<wbr>b03b1836<wbr>dc1dc20f<wbr>cc2dd56a</code> 的 <code>slime/<wbr>backends/<wbr>megatron_<wbr>utils/<wbr>model.py:408-467</code>、`docker/patch/latest/megatron.patch:158-191`。
 
 ## 第 7 步 · 用同一比例比较 rollout 吞吐
 
