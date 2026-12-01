@@ -321,11 +321,12 @@ MPS 是否更快取决于进程之间是否有可重叠的 GPU 工作，本步�
 ### 图上是什么
 
 - AuK 是本例文字生成语音的模型。conditioning 准备请求，DiT 生成 latent 声音数据，也就是尚未变成音频的数据，VAE 再把这些数据变成音频。
-- serial offload 把组件权重移出 GPU，需要时再恢复，不把计算交给 CPU。默认 `mmap` 权重源先把最终权重快照写入非 tmpfs 磁盘缓存，恢复时读取缓存分片的内存映射。`ram` 权重源则把恢复副本放在 host 内存，也就是 GPU 外的计算机内存。
+- serial offload 把组件权重移出 GPU，需要时再恢复，不把计算交给 CPU。
 - 图中分开四层。底行声明 batch、replica 和 TP 限制。coordinator 面板管理一个请求对这条 AuK offload 路线的所有权。GPU 行标出当前执行，三行组件标出各自常驻状态。
 - 构造最后注册 DiT，所以开场在 A 请求开始前显示 DiT 常驻。coordinator 随后把这条 AuK offload 路线交给 A，先让 DiT 休眠，再允许 conditioning 唤醒。B 等待时保持橙色。所有权不包括物理 GPU。
 - 接着五相依次执行 `conditioning.wake()` → `conditioning.sleep()` → `DiT.wake()` → `DiT.sleep()` → `VAE.wake()`。蓝色表示一件组件常驻 GPU，灰色表示组件休眠并把副本留在 GPU 外。每次 sleep 和下一次 wake 之间，三件组件都在休眠。
-- A 的终态结果交付后释放路线所有权，VAE 保持常驻。随后 B 取得同一路线。B 的 conditioning 唤醒前，VAE 先休眠。最后一相显示 B 的 conditioning 常驻。
+- A 的终态结果交付后释放路线所有权，VAE 保持常驻。随后 B 取得同一路线。B 的 conditioning 唤醒前，VAE 先休眠。
+- 最后三相开始另一个构造情况：A 的 VAE 结果已生成，但未交付。`release_result(delivered=false)` 调用 `cancel()`；因为没有计算在跑，路线 owner 从 A 变成无。随后 B 取得路线，VAE 仍保持常驻。
 
 ### 代入图上的数
 
@@ -335,7 +336,7 @@ $$S_t=C-R_t$$
 
 wake 后 $R_t=1$，所以 $S_t=3-1=2$。sleep 和下一次 wake 之间 $R_t=0$，所以 $S_t=3-0=3$。
 
-路线 owner 数为 $O_t\in\{0,1\}$。A 或 B 持有路线时为 1，A 的终态结果交付后为 0。配置还固定：
+路线 owner 数为 $O_t\in\{0,1\}$。A 或 B 持有路线时为 1，A 的终态结果交付后，或没有计算时取消 A 后为 0。配置还固定：
 
 $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
@@ -352,11 +353,19 @@ $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
 ### 为什么所有权要留到结果交付
 
-`begin()` 让 conditioning 在已有 owner 时等待，并检查后续 stage 是否属于同一个 request 和预期 phase。`finish()` 推进 conditioning → auk_engine → decode → result，失败、取消或关闭则释放 owner。
+终态结果交付后会释放路线。结果未交付时改为取消请求。图中这种情况没有计算在跑，所以取消会立即释放 owner。A 仍持有路线时，B 不能进入。
 
-scheduler 在自己的 stream 上计算，随后调用 `torch.cuda.synchronize(device)`，再调用 finish。这个调用等待整块 CUDA device 上的工作，不只等待 scheduler stream。`switch()` 先让旧组件 sleep，清空 `resident_component`，再让下一组件 wake。`StageResidency.sleep()` 和 `wake()` 也在物理页操作前后做设备级同步。
+### 实现细节 · 未画出
 
-`claim_result()` 确认请求仍有所有权。终态结果交付后，`release_result()` 释放 owner。结果未交付时，`release_result(delivered=false)` 改调 `cancel()`。取消会标记 abort；若当前没有计算就立即释放 owner，若仍在计算，则由 finish 在设备级同步后释放。A 仍持有路线时，B 不能进入。
+`begin()` 让 conditioning 在已有 owner 时等待，并检查后续 stage 是否属于同一个 request 和预期 phase。`finish()` 推进 conditioning → auk_engine → decode → result，失败、取消或关闭则释放 owner。`claim_result()` 确认请求仍有所有权，`release_result()` 选择交付后释放或取消。
+
+scheduler 在自己的 stream 上计算，随后调用 `torch.cuda.synchronize(device)`，再调用 finish。这个调用等待整块 CUDA device 上的工作，不只等待 scheduler stream。`switch()` 先让旧组件 sleep，清空 `resident_component`，再让下一组件 wake。`StageResidency.sleep()` 和 `wake()` 也在物理页操作前后做设备级同步。这些同步没有画成额外相位。
+
+图中的另一种情况只覆盖没有计算时的取消。若取消发生在计算中，`cancel()` 会标记 abort，`finish()` 在设备级同步后释放 owner。这条计算中取消的分支没有画出。
+
+### 权重来源 · 未画出
+
+默认 `mmap` 权重源先把最终权重快照写入非 tmpfs 磁盘缓存，恢复时读取缓存分片的内存映射。`ram` 权重源则把恢复副本放在 host 内存，也就是 GPU 外的计算机内存。两种来源在图中都只用同一个休眠框表示，不比较字节数或速度。
 
 ### 边界与出处
 

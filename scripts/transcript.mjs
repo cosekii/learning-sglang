@@ -35,7 +35,7 @@ const SETTLE_ANIMATION = `(() => {
   const root = document.querySelector('.viz');
   if (!root?.hasAttribute('data-animation-step')) return false;
   const expectedStep = String(Number(new URLSearchParams(location.search).get('step')) - 1);
-  const deadline = Date.now() + 12000;
+  const deadline = Date.now() + 30000;
   return new Promise((resolve, reject) => {
     const check = () => {
       if (root.getAttribute('data-animation-step') === expectedStep) {

@@ -1,3 +1,14 @@
+## 2026-12-01 12:38 PST · lane k1 · Omni-11／68 Chapter 7 Step 6 交付与取消释放
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d6fcdbe5`，工作树干净。按 direction 只处理 **Omni-11／Omni-68** 的 Step 6。改动限该步组件、双语 deep、双语 MDX、生成 transcript、长动画 transcript 等待上限和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制修复**：保留 `8a3cdd13` 已补的四条 pinned 事实，并把未交付分支搬上舞台。成功路径仍演 A 交付后释放、B 进入；随后另起构造情况，A 的 VAE 结果未交付，`release_result(delivered=false)` 调 `cancel(A)`，没有计算时 owner 立即从 A 变无，B 才能进入。DiT 开场常驻和逐件 sleep→wake 不变。双语 deep 把 `mmap`／`ram`、计算中取消和设备级 `torch.cuda.synchronize(device)` 归入明确的「未画出」实现细节。SVG accessible name 也改为跟随当前步 caption。
+- **呈现返工**：独立冷读首轮为 NO-GO，指出英文手机末相执行标签出界，以及另一种情况里 B 仍在等待却失去橙色。现由 `aukBRunning` 同时驱动 B 的文字和颜色，手机标签缩短。第二轮同一 cold reader 给 **scoped GO，剩余 must-fix 0**。R1 为「DiT 开始时醒着；A 每次只唤醒一件语音组件，旧组件先休眠；A 交付结果或空闲取消后，B 才能进入。」Step 6 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，剩余内容洞和机械显示洞 **0**。Omni-11／68 是否关闭由协调固定复审决定，不自行核销。
+- **矩阵与负控**：`.bot/out/omni68-step6-audit/report.json` 为 **6 入口 × 14 相＝84 舞台状态＋8 drawer 状态、`failures=[]`、`negativeControlDetected=true`**。覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 全相位，逐相核对 owner、A／B 状态与颜色、resident 数、成功交付、未交付取消、ARIA、文字重叠、SVG 出界和页面横溢。drawer 覆盖双语 1440／360／390／430 px，检查正文、公式、表格、代码容纳和焦点往返。舞台最低 **11.760 CSS px**，drawer 状态最低 **10.760 CSS px**。篡改末相 owner 的负控会被检出。可复跑 `BASE=http://localhost:4521/learning-sglang node .bot/out/omni68-step6-audit.mjs`。
+- **硬门**：最终 `npm run build` **79 页**通过；Chapter 7 transcript 连续两次生成一致，**7 步、0 flags、2,300 词**，SHA-256 `558c8b6ad642c60c9da403ef4cc992a7e884b3f10592706cc2d9deebda905a1b`；Step 6 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 6 中文三宽度字号门及 `git diff --check` 全过。新增第 14 相后，旧 transcript 等待上限实测报 `animation did not reach the requested step's final phase`；`scripts/transcript.mjs` 的末相等待上限由 12 秒改为 30 秒后，默认命令连续通过，未靠跳过末相生成 transcript。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni68-step6-audit/s6-en-desktop-direct-p12.png`、`s6-zh-390-direct-p12.png` 和双语 drawer 图已生成；当前模型不支持 PNG 输入，主线程和 cold reader 均未目检或声称视觉通过。结论来自 pinned `sglang-omni@db7cbf39`、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或主人最终视觉验收。自起 **4521** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4521`，打开 `http://localhost:4521/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=6`。其他开放 finding 不变，下一轮先重读 direction 和 review。
+
+---
+
 ## 2026-12-01 11:50 PST · lane k1 · Omni-73 Chapter 2 Step 2 deep 术语补尾
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `be06f918`，工作树干净。按复核指出的内容洞，只改 Step 2 双语 deep 和本报告；caption、舞台、相位、MDX、其他章和 `.bot/memory/` 未动，Omni-86／90 及其他待审批次未重改。

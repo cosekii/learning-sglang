@@ -321,11 +321,12 @@ Step 6 uses a different memory strategy: instead of adding replicas, AuK wakes i
 ### What the picture shows
 
 - AuK is the speech model in this text-only example. Conditioning prepares the request. DiT generates latent sound data, meaning data that is not audio yet. VAE turns that data into audio.
-- Serial offload moves component weights out of GPU memory and restores them when needed; it does not move computation onto the CPU. The default `mmap` source snapshots the finalized weights into a non-tmpfs disk cache, then restores them through memory-mapped cache shards. The `ram` source instead keeps restoration copies in host memory, meaning computer memory outside the GPU.
+- Serial offload moves component weights out of GPU memory and restores them when needed; it does not move computation onto the CPU.
 - The figure separates four layers. The bottom line declares batch, replica and TP limits. The coordinator panel owns one request's AuK offload path. The GPU line names the current execution. The three rows show component residency.
 - Construction registers DiT last, so the opening phase shows DiT resident before A asks to begin. The coordinator then assigns this AuK offload path to A and sleeps DiT before conditioning can wake. B stays orange while it waits. This ownership scope does not include the physical GPU.
 - The next five phases run `conditioning.wake()` → `conditioning.sleep()` → `DiT.wake()` → `DiT.sleep()` → `VAE.wake()`. Blue marks the one resident component; grey marks sleeping components with copies outside the GPU. Between each sleep and the next wake, all three components sleep.
-- A's delivered terminal result releases path ownership while VAE stays resident. B then acquires the same path. Before B's conditioning can wake, VAE sleeps. The last phase shows conditioning resident for B.
+- A's delivered terminal result releases path ownership while VAE stays resident. B then acquires the same path. Before B's conditioning can wake, VAE sleeps.
+- The final three phases start a separate constructed alternative: A's VAE result is ready but not delivered. `release_result(delivered=false)` calls `cancel()`; with no compute running, ownership changes from A to none. B can then acquire the path while VAE stays resident.
 
 ### Work through the numbers
 
@@ -335,7 +336,7 @@ $$S_t=C-R_t$$
 
 After a wake, $R_t=1$ and $S_t=3-1=2$. Between a sleep and the next wake, $R_t=0$ and $S_t=3-0=3$.
 
-The path-owner count is $O_t\in\{0,1\}$. It is one while A or B owns the path and zero after A's terminal delivery. The configuration fixes:
+The path-owner count is $O_t\in\{0,1\}$. It is one while A or B owns the path and zero after A's terminal delivery or no-compute cancellation. The configuration fixes:
 
 $$B_{max}=1,\qquad N_{process}=1,\qquad TP=1$$
 
@@ -352,11 +353,19 @@ Two sleeping components is a count, not a byte ratio. Their weight sizes differ,
 
 ### Why ownership lasts through result delivery
 
-`begin()` makes conditioning wait for an existing owner and checks that later stages belong to the same request and expected phase. `finish()` advances conditioning → auk_engine → decode → result, or releases ownership after failure, cancellation or shutdown.
+A delivered terminal result releases the path. An undelivered result cancels the request instead. In the drawn no-compute case, cancellation releases ownership immediately. B cannot enter while A still owns the path.
 
-The scheduler runs compute on its own stream, then calls `torch.cuda.synchronize(device)` before `finish()`. This waits for all work on the CUDA device, not only the scheduler's stream. `switch()` sleeps the old component, clears `resident_component`, then wakes the next one. `StageResidency.sleep()` and `wake()` also synchronize the whole device around their physical-page operations.
+### Implementation details · not drawn
 
-`claim_result()` verifies continuing ownership. A delivered terminal result lets `release_result()` release ownership. For an undelivered result, `release_result(delivered=false)` calls `cancel()` instead. Cancellation marks the request aborted and releases ownership immediately when no compute is running. If compute is still running, `finish()` releases ownership after the device-wide synchronization. B cannot enter while A still owns the path.
+`begin()` makes conditioning wait for an existing owner and checks that later stages belong to the same request and expected phase. `finish()` advances conditioning → auk_engine → decode → result, or releases ownership after failure, cancellation or shutdown. `claim_result()` verifies continuing ownership, and `release_result()` selects delivery-triggered release or cancellation.
+
+The scheduler runs compute on its own stream, then calls `torch.cuda.synchronize(device)` before `finish()`. This waits for all work on the CUDA device, not only the scheduler's stream. `switch()` sleeps the old component, clears `resident_component`, then wakes the next one. `StageResidency.sleep()` and `wake()` also synchronize the whole device around their physical-page operations. These synchronizations are not drawn as extra phases.
+
+The stage's alternative covers only cancellation while no compute is running. If cancellation arrives during compute, `cancel()` marks the request aborted and `finish()` releases ownership after the device-wide synchronization. That computing branch is not drawn.
+
+### Weight sources · not drawn
+
+The default `mmap` source snapshots the finalized weights into a non-tmpfs disk cache, then restores them through memory-mapped cache shards. The `ram` source instead keeps restoration copies in host memory, meaning computer memory outside the GPU. The figure uses the same sleeping boxes for either source and does not compare their bytes or speed.
 
 ### Boundaries and sources
 

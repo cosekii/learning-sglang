@@ -58,7 +58,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 4, 4, 6, 7, 11, 4];
+  const PHASE_COUNTS = [4, 4, 4, 6, 7, 14, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -142,13 +142,17 @@
     phone ? t('join with name tag t0 or t1', '带名牌 t0／t1 加入') : t('join with name tag t0 or t1; each tag is unique', '带着名牌 t0 或 t1 加入；每个名牌都唯一'),
     phone ? t('match t0 and t1 to joined processes', '把 t0／t1 对到已加入的进程') : t('match name tags t0 and t1 to the two joined processes', '把名牌 t0 和 t1 对到两个已加入的进程'),
   ][phase]);
-  const aukOwner = $derived(['none', 'A', 'A', 'A', 'A', 'A', 'A', 'none', 'B', 'B', 'B'][phase]);
-  const aukAState = $derived(phase === 0 ? t('asks', '请求开始') : phase < 7 ? t('running', '运行中') : t('done', '完成'));
-  const aukBState = $derived(phase < 8 ? t('waiting', '等待') : t('running', '运行中'));
+  const aukOwner = $derived(['none', 'A', 'A', 'A', 'A', 'A', 'A', 'none', 'B', 'B', 'B', 'A', 'none', 'B'][phase]);
+  const aukAState = $derived(phase === 0 ? t('asks', '请求开始')
+    : phase < 7 ? t('running', '运行中')
+    : phase < 11 ? t('done', '完成')
+    : phase === 11 ? t('not delivered', '未交付') : t('cancelled', '已取消'));
+  const aukBRunning = $derived((phase >= 8 && phase <= 10) || phase >= 13);
+  const aukBState = $derived(aukBRunning ? t('running', '运行中') : t('waiting', '等待'));
   const aukRole = (component: string) => component === 'conditioning'
     ? t('prepares the request', '准备请求')
     : component === 'DiT' ? t('generates sound data', '生成声音数据') : t('turns it into audio', '变成音频');
-  const aukResident = $derived(['DiT', null, 'conditioning', null, 'DiT', null, 'VAE', 'VAE', 'VAE', null, 'conditioning'][phase]);
+  const aukResident = $derived(['DiT', null, 'conditioning', null, 'DiT', null, 'VAE', 'VAE', 'VAE', null, 'conditioning', 'VAE', 'VAE', 'VAE'][phase]);
   const aukResidentCount = $derived(aukResident ? AUK_OFFLOAD_RESIDENT_COUNT : 0);
   const aukSleepingCount = $derived(AUK_OFFLOAD_COMPONENT_COUNT - aukResidentCount);
   const aukExecution = $derived([
@@ -163,6 +167,9 @@
     t('admit B to conditioning', '允许 B 进入 conditioning'),
     t('switch for B', '为 B 切换组件'),
     t('conditioning for B', 'B 的 conditioning'),
+    phone ? t('alternative · result not delivered', '另一种情况 · 结果未交付') : t('alternative · result ready, not delivered', '另一种情况 · 结果已生成，未交付'),
+    t('no compute running · A cancelled', '没有计算在跑 · A 已取消'),
+    phone ? t('admit B after release', 'A 释放后允许 B 进入') : t('admit B after A releases the path', 'A 释放路线后允许 B 进入'),
   ][phase]);
   const aukNow = $derived([
     t('setup loads DiT last; A asks to begin', '启动时最后装入 DiT；A 请求开始'),
@@ -176,6 +183,9 @@
     t('B acquires this AuK path; VAE stays resident', 'B 取得这条 AuK 路线；VAE 仍常驻'),
     t('sleep VAE before conditioning wakes for B', '先让 VAE 休眠，再为 B 唤醒 conditioning'),
     t('wake conditioning for B', '为 B 唤醒 conditioning'),
+    t('alternative: A’s result is ready but not delivered', '另一种情况：A 的结果已生成，但未交付'),
+    t('cancel A; with no compute running, release the path now', '取消 A；没有计算在跑，立即释放路线'),
+    t('B can enter only after A releases the path', 'A 释放路线后，B 才能进入'),
   ][phase]);
   const aukOperation = $derived([
     t('owner = none · DiT loaded last is resident', 'owner = 无 · 最后装入的 DiT 常驻'),
@@ -189,6 +199,9 @@
     t('owner = B · scope = this AuK offload path', 'owner = B · 范围 = 这条 AuK offload 路线'),
     t('VAE.sleep() · next: conditioning.wake()', 'VAE.sleep() · 下一步：conditioning.wake()'),
     t('conditioning.wake() · B begins', 'conditioning.wake() · B 开始'),
+    'release_result(terminal=true, delivered=false)',
+    t(phone ? 'cancel(A) · not computing → owner = none' : 'cancel(A) · no compute running → owner = none', phone ? 'cancel(A) · 没有计算 → owner = none' : 'cancel(A) · 没有计算在跑 → owner = none'),
+    t('owner = B · scope = this AuK offload path', 'owner = B · 范围 = 这条 AuK offload 路线'),
   ][phase]);
   const mapLayers = $derived([
     {
@@ -226,7 +239,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('Declared GPU fractions, byte reserves and runtime ownership determine whether colocated stages fit.', '同卡 stage 能否装下，要看比例、字节预留和运行时所有权。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(`Shared GPU budgets, Step ${step + 1}. ${cur.caption}`, `同卡显存预算，第 ${step + 1} 步。${cur.captionZh}`)}>
       <defs>
         <marker id="budget-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -444,7 +457,7 @@
         <rect x={phone ? 15 : 20} y="84" width={phone ? 270 : 680} height={phone ? 120 : 74} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <rect data-auk="request-a" x={phone ? 29 : 34} y={phone ? 96 : 98} width={phone ? 110 : 100} height={phone ? 40 : 44} rx="7" fill="var(--bg)" stroke={aukOwner === 'A' ? 'var(--text)' : 'var(--faint)'} stroke-width={aukOwner === 'A' ? 2 : 1} />
         <text x="84" y={phone ? 121 : 126} text-anchor="middle" class="tag strong">A · {aukAState}</text>
-        <rect data-auk="request-b" x={phone ? 161 : 146} y={phone ? 96 : 98} width={phone ? 110 : 100} height={phone ? 40 : 44} rx="7" fill={phase < 8 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase < 8 ? 'var(--gen)' : 'var(--text)'} />
+        <rect data-auk="request-b" x={phone ? 161 : 146} y={phone ? 96 : 98} width={phone ? 110 : 100} height={phone ? 40 : 44} rx="7" fill={aukBRunning ? 'var(--bg)' : 'var(--gen-soft)'} stroke={aukBRunning ? 'var(--text)' : 'var(--gen)'} />
         <text x={phone ? 216 : 196} y={phone ? 121 : 126} text-anchor="middle" class="tag strong">B · {aukBState}</text>
         <rect data-auk="coordinator" x={phone ? 29 : 280} y={phone ? 146 : 96} width={phone ? 242 : 406} height={phone ? 46 : 50} rx="7" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray={aukOwner === 'none' ? '4 3' : 'none'} />
         <text data-auk="owner" x={phone ? 150 : 483} y={phone ? 164 : 116} text-anchor="middle" class="tag strong">{t('ownership · coordinator', '所有权 · coordinator')} · owner = {aukOwner}</text>
