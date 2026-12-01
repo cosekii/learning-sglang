@@ -182,7 +182,9 @@ node 0 使用 `in=http`、`node-rank 0`，node 1 使用 `in=none`、`node-rank 1
 
 ### 公式与符号
 
-$$W_{\mathrm{node}}=\frac{N_{\mathrm{TP}}}{N_{\mathrm{node}}},\qquad R_r=\{rW_{\mathrm{node}},\ldots,(r+1)W_{\mathrm{node}}-1\}$$
+$$W_{\mathrm{node}}=\frac{N_{\mathrm{TP}}}{N_{\mathrm{node}}}$$
+
+$$R_r=\{rW_{\mathrm{node}},\ldots,(r+1)W_{\mathrm{node}}-1\}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -199,6 +201,8 @@ $$W_{\mathrm{node}}=8÷2=4$$
 $$R_0=\{0,1,2,3\},\qquad R_1=\{4,5,6,7\}$$
 
 固定版本 `worker.rs` 先算 `tp_size_per_node = tp_size / num_nodes`，再用它求 `tp_rank_start` 和 `tp_rank_end`，为区间内每个 TP rank 启动一个 SGLang 子进程。`sglang_inc.py` 另注明 TP rank 必须跨节点全局唯一。
+
+### 运行方法 · 图外说明
 
 两条完整公开命令可写成下面的占位形式。两边的模型、TP 总数、节点数和会合地址相同，只有输入方式与 `node-rank` 不同。
 
@@ -218,7 +222,7 @@ dynamo-run in=none out=sglang --model-path <model> \
 
 8 个 worker 启动时，HTTP 入口在哪一步才出现？下一步把本机就绪检查和日志排障放在一起。
 
-来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`；`ai-dynamo/dynamo@670661f6` 的 `lib/llm/src/engines/sglang/worker.rs:283-343`、`lib/llm/src/engines/sglang/sglang_inc.py:79-89`；`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`。
+来源：`Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`；`ai-dynamo/dynamo@670661f6` 的 <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>worker.rs:283-343</code>、<code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>sglang_inc.py:79-89</code>；`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`。
 
 ## 第 6 步 · 启动前检查与本机就绪
 
@@ -280,6 +284,8 @@ $$N_{\mathrm{req}}=1,\qquad N_{\mathrm{new}}\le C_{\mathrm{smoke}}$$
 ### 代入图上的数
 
 $$N_{\mathrm{req}}=1,\qquad N_{\mathrm{new}}\le8$$
+
+### 运行方法 · 图外说明
 
 适配公开例子的请求如下。把 `<node0-ip>` 和 `<model>` 换成本次实验值；模型名必须与启动时注册的名字一致。
 

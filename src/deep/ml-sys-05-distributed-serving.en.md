@@ -182,7 +182,9 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; `launc
 
 ### Formula and symbols
 
-$$W_{\mathrm{node}}=\frac{N_{\mathrm{TP}}}{N_{\mathrm{node}}},\qquad R_r=\{rW_{\mathrm{node}},\ldots,(r+1)W_{\mathrm{node}}-1\}$$
+$$W_{\mathrm{node}}=\frac{N_{\mathrm{TP}}}{N_{\mathrm{node}}}$$
+
+$$R_r=\{rW_{\mathrm{node}},\ldots,(r+1)W_{\mathrm{node}}-1\}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -199,6 +201,8 @@ $$W_{\mathrm{node}}=8÷2=4$$
 $$R_0=\{0,1,2,3\},\qquad R_1=\{4,5,6,7\}$$
 
 At the fixed commit, `worker.rs` computes `tp_size_per_node = tp_size / num_nodes`, uses it to derive `tp_rank_start` and `tp_rank_end`, and starts one SGLang subprocess for every TP rank in that range. `sglang_inc.py` also requires TP ranks to be globally unique across nodes.
+
+### Run it · not drawn
 
 The two complete public commands can be written with placeholders as follows. Model, TP size, node count and meeting address match; only the input mode and `node-rank` differ.
 
@@ -218,7 +222,7 @@ dynamo-run in=none out=sglang --model-path <model> \
 
 Where does the HTTP input appear while all eight workers start? The next step combines local readiness checks with log-based debugging.
 
-Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; `lib/llm/src/engines/sglang/worker.rs:283-343` and `lib/llm/src/engines/sglang/sglang_inc.py:79-89` at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`.
+Sources: `Awesome-ML-SYS-Tutorial/sglang/nvidia-dynamo/dynamo.md:97-106`; <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>worker.rs:283-343</code> and <code>lib/llm/<wbr>src/<wbr>engines/<wbr>sglang/<wbr>sglang_inc.py:79-89</code> at `ai-dynamo/dynamo@670661f6`; `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:19-34`.
 
 ## Step 6 · Preflight checks and local readiness
 
@@ -280,6 +284,8 @@ $$N_{\mathrm{req}}=1,\qquad N_{\mathrm{new}}\le C_{\mathrm{smoke}}$$
 ### The numbers on the stage
 
 $$N_{\mathrm{req}}=1,\qquad N_{\mathrm{new}}\le8$$
+
+### Run it · not drawn
 
 The following request adapts the public example. Replace `<node0-ip>` and `<model>` with the experiment's values; the model name must match the name registered at startup.
 

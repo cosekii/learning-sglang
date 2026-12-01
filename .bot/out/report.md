@@ -1,3 +1,14 @@
+## 2026-12-01 08:53 PST · lane k2 · ML-91 Chapter 5 Steps 5／7 图外命令归类
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5d0b850a`，工作树干净。direction 指定的 ML-71／72 已有 `1f709401／d73cda97`，其他 P1 已有待审修复，本轮不返工；按 owner order 取最老未修项 **ML-91**。教程改动只涉及 ML 5 Steps 5／7 的双语 deep、定向审计和本报告；组件、MDX、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未改。transcript 重新生成后逐字不变。
+- **修复**：两步各在英中 deep 增加 `Run it · not drawn`／「运行方法 · 图外说明」。Step 5 的两条完整 `dynamo-run` 命令和 Step 7 的完整 `curl` 原样留在该节，不再归入 `The numbers on the stage`／「代入图上的数」。TP flag、全局 rank、`stream:true`、8-token 上限和 SSE 字段解释仍对准台上对象。首轮 360 px drawer 另测出 Step 5 正文横溢 **10 CSS px**；将同一行两条公式拆成两行，并只在两条来源路径中加入 `<wbr>` 断行机会，公式、路径和事实均未改。
+- **负控与定点矩阵**：`.bot/out/ml91-before/report.json` 在英中两步共 **4／4 检查**检出命令归类错误，修复后 `.bot/out/ml91-after/report.json` 为 **4／4、`failures=[]`**。`.bot/out/ml91-stage-r2/report.json` 覆盖两步 × English desktop／中文 desktop／中文 390 px × direct／previous 的全部相位，共 **42 舞台状态、`failures=[]`**，最低 **11.745923913043478 CSS px**；逐相机制变化、counter、ARIA、台上字段、无完整命令、重叠、出界和页面横溢均通过。首轮审计误把手机缩写 `max tokens: 8` 当成缺字段，修正探针后重跑，未改教程。`.bot/out/ml91-deep-s5-final-r2/report.json` 与 `ml91-deep-s7-final-r2/report.json` 各 **8 drawer 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px；焦点进入、Tab 圈定、Escape 返回、caption、开放舞台字号、正文／页面／KaTeX／表格／代码块边界全过。正文和页面最大横溢均为 **0**，KaTeX 最大出界为 **0**，drawer 打开时桌面舞台最低分别为 **10.760216／10.760254 CSS px**。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.5 transcript 连续生成均为 **10 步、0 flags、2,315 词**，SHA-256 `bbcdd30da59881f447caf3ed7831c8bf8be30d107e17ffa19d4649af8e8e1f4b`，与改前逐字相同；Steps 5／7 readability 均 **0 机械问题**；`deep-check 05`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、两步中文三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO**，确认完整命令只移归类、文本未改，公式拆分和 `<wbr>` 保义，剩余 must-fix 为 **0**。Step 5 的 R1 为「8 个 worker 分担同一模型的计算，两台机器各放 4 个。」Step 7 的 R1 为「第一台机器把回答分成小段送回来，最多写 8 个新 token。」两步各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、独立冷读剩余内容洞与最终 DOM 显示洞 **0**。ML-91 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml91-shots/s5.png`、`.bot/out/ml91-shots-zh390/s7.png` 及矩阵截图已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过，结论来自 pinned 公开来源、最终文本、真实 DOM、逐相几何和机械门。未运行 Dynamo、SGLang、真实模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4584** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4584 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4584/learning-sglang/ml-sys/ch/05-distributed-serving/?step=5`。下一候选按 owner order 为 **ML-92**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 08:36 PST · lane k2 · ML-90 Chapter 3 Steps 4／6 快照容量边界
 
 - **范围**：同步到 `origin/tutorials=2312aa38` 后工作树干净。ML-89 已验收，本轮只处理 **ML-90**，并按主人上轮追加要求删掉 Ch.1 规划里未使用的 `IE §4.5`。教程改动限于 ML 3 Steps 4／6 的组件、双语 deep、双语 MDX、生成 transcript、定向审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
