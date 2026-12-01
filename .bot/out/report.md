@@ -1,3 +1,18 @@
+## 2026-12-01 04:29 PST · lane k2 · ML-75／76／79 三个 P1 修复
+
+- **范围与提交**：只改 Learning ML Systems 第 11、16 章及其双语 deep、MDX、组件和生成 transcript；未动其他书、第 1 本受保护英文或 `.bot/memory/`。已推 `46b0deef`（ML-75 两张源码地图与同一 `q_proj` 计时链）、`f594ea73`（ML-76 接第 17 章）、`dfb6a572`（ML-79 bypass 机制）、`daedc84b`（ML-75 手机 deep 断行）。四个教程提交均已推至 origin，最终教程 head 为 `daedc84b`；本报告随本轮另记。
+- **ML-75 · ML 16 Steps 3–4**：Step 3 把独立 `batch_inference.py` 生成／reward 工具与 `train_ppo_ray.py → experience_maker.py + ppo_actor.py → vllm_engine.py` 的 PPO rollout 分开，只保留 PPO 内部箭头，不再把五个文件读成同一请求的必经路径。Step 4 明写切换另一份权重更新日志，让 `model.layers.0.self_attn.q_proj.weight` 穿过 Runtime → tokenizer manager → scheduler → tp worker → model runner；0.001 s model runner、0.033 s interface 和 3 × 10 ms = 30 ms 都指同一 tensor、同一调用。首次广播另标为独立发现。双语 deep 和 MDX 来源说明同步。后续抽屉矩阵发现中文 390 px 的完整 `experience_maker.py` 路径溢出 20 px，已加 `<wbr>` 并缩短 deep 公式，最终复跑归零。
+- **ML-76 · ML 16 Steps 8–9**：删除 `closes the book`、`book's last chapter` 及中文终章表述。Step 9 台上和双语 Next 接实际 ready roster 的 ML 17 Step 1：DP worker 是持有固定请求列表的生成器，512 ÷ 4 = 每 worker 128 个请求，A 第 2 格完成、D 第 10 格完成，训练等 8 格；独立 part 不伪造收尾问题。实际 Next 链接也核到 `/ml-sys/ch/17-partial-rollout/`。
+- **ML-79 · ML 11 Steps 5–6**：Step 5 双语 deep 说明标准 PPO 由训练端重算 old policy，bypassing PPO 则把每个生成 token 保存的 rollout log prob 直接作为 PPO ratio 分母的 old policy；`--use-rollout-logprobs` 选择这条路径并省去训练端 old-policy re-forward，当前训练 policy 仍为分子和更新前向。它与 `--use-tis` 互斥，二者不得混写。Step 6 台上和双语 deep 均回指这条路径，明确 bypass 不是 TIS 规则。来源为 `THUDM/slime@9bbe3377` helper README 的 `Bypassing PPO importance sampling` 与 `APIs of Algorithms`。
+- **最终浏览器矩阵**：三个报告均为 `failures=[]`。ML-75、ML-76、ML-79 各 **24 舞台状态＋12 deep 状态＋12 张末相截图**，合计 **72 舞台状态＋36 deep 状态＋36 张截图**；覆盖目标步、英中桌面、中文 390 px、direct／previous 两种入口及每步早晚两个机制状态。检查同一对象数值／可见性变化、目标文字、Next、ARIA、焦点进入与返回、SVG／页面／deep 横溢和字号；最低 **11.760416666666666 CSS px**。报告分别在 `.bot/out/ml75-audit/report.json`、`.bot/out/ml76-audit/report.json`、`.bot/out/ml79-audit/report.json`。
+- **硬门**：最终 `npm run build` **77 页**通过。ML 16、ML 11 transcript 分别重生成，均 **0 flags**；目标六步 readability 均 **0 机械问题**；`deep-check 16/11`、正确 BASE 的 `zh-check 16/11`、两章英文 360／390／430 px mobile、中文目标步三宽度字号门及 `git diff --check` 全过。未跑全站回归，沿用后台任务分工。
+- **作者定点复评，非协调 verdict**：ML 16 Steps 3／4／8／9 与 ML 11 Steps 5／6 均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。R1 分别是「批量生成工具与 PPO 训练采样是两张地图」「同一个 q_proj 张量穿过所有计时点」「非代码贡献也能帮到下一个人」「第 17 章从四个固定 worker 列表开始」「bypass 直接复用 rollout 保存的 old policy，训练端少做一次前向」「按分数一致或快速 kernel 选对齐或修正」。是否关闭 ML-75／76／79 由协调固定复审决定，不自行核销。
+- **证据边界**：代表图 `.bot/out/ml75-audit/s3-en-desktop-direct.png`、`.bot/out/ml76-audit/s9-en-desktop-direct.png`、`.bot/out/ml79-audit/s6-en-desktop-direct.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 公开来源、真实 DOM、相位、几何和机械门。未跑真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。
+- **环境与清理**：起初 `node_modules` 是指向协调 checkout 的符号链接，build 的 `EPERM` 因此会写到 lane 外；只删除本 lane 的链接并用本地 `.bot/out/npm-cache` 安装依赖，未修改协调 checkout。自起 **4352** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看可运行 `npx astro dev --background --port 4352`，打开 `http://localhost:4352/learning-sglang/ml-sys/ch/16-engineering-practice/?step=3` 或 `http://localhost:4352/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=6`。
+- **剩余**：本轮 direction 指定的 ML-75→76→79 已完成作者材料；未返工其他已推待审项，未提前处理 ML-88／97 等 P2，也未改台账。下一轮先重读 direction，再按 owner order 取本线书内单元。
+
+---
+
 ## 2026-12-01 04:02 PST · lane k1 · Omni-81 Chapter 3 Step 4 取消先于记录清理
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `75cf732b`，工作树干净。按 direction 只修 P0 **Omni-81**，改动限于 Chapter 3 Step 4 的组件、双语 deep 和本报告；Omni-73 与其他 finding、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
