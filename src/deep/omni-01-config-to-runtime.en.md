@@ -39,7 +39,7 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-The next steps connect more configuration fields to the stage, process, device and request-route maps.
+The next steps connect more configuration fields to the stage, process, device, startup and request-route maps.
 
 ## Step 2 · Seven stages, six processes
 
@@ -78,7 +78,7 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-The next diagram groups Step 2's six processes into GPU and CPU-only groups.
+The next diagram groups Step 2's six processes into GPU and CPU-only groups. Step 4 then checks when those processes become a started runner.
 
 ## Step 3 · Four processes use GPU, two use only CPU
 
@@ -118,14 +118,57 @@ This step reads one colocated configuration; it does not start the model locally
 
 ### Next
 
-The next step follows one request along the stage connections to show how these processes form a request route.
+The next step starts these processes. A request route opens only after the runner finishes its readiness checks.
 
-## Step 4 · Eleven hand-offs, one inside a shared process
+## Step 4 · Ready processes before a started runner
+
+> **In one line:** The runner spawns six processes, waits for them to become ready, registers their stages and sets `started = true`; a process death during startup leaves the request route closed.
+
+### On the stage
+
+- A **wave** is a set of processes spawned together. **Ready** means a process has finished starting.
+- The left panel follows the same `thinker` process as Step 3 through a successful start. `spawn` starts all six processes. `wait_wave_ready` finishes after all six report ready. `register_stage` gives the request coordinator their stage addresses. Only then does `started = true` open the request route.
+- The right panel is a separate start, not another state of the successful runner. This time `thinker` dies while the runner waits. `start()` raises an error, registration is not reached, `started` stays false and the request route stays blocked.
+- Blue marks finished actions, orange marks an action still running, red marks the failure and gray marks actions not reached. The two panels compare code order; neither panel is a local model launch.
+
+### The numbers on the stage
+
+The six processes come from Step 2 and keep Step 3's device assignments. The figure uses one constructed startup wave containing those six processes.
+
+| Startup fact | Successful run | Separate failed run |
+|---|---|---|
+| Processes spawned | 6 | 6 |
+| Ready processes | 6 | Not all six; `thinker` died |
+| Stage registration | After the wave is ready | Not reached |
+| `started` | `true` | `false` |
+| Request route | Open | Blocked |
+
+### How `start()` enforces the order
+
+For each wave, `start()` calls `group.spawn(ctx)` and awaits `wait_wave_ready`. The wait also checks groups that already became ready, so a later death cannot pass unnoticed while another group starts. After every wave finishes, the runner registers every stage endpoint and sets `started = true`.
+
+A startup death raises `RuntimeError`. The exception path cleans up the failed start and rethrows, so the serving path never reaches a runner marked started. The coordinator object starts before the child processes; **blocked** here means that no successfully started runner accepts the request route, not that the coordinator object never existed.
+
+**Not expanded in this deep dive.** Weight-sharing can create more than one wave. MPS verification, the timeout value and failure-cleanup operations stay off the stage.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Wave spawn, readiness wait, stage registration and `started = true`: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:792-828</code>.
+- Startup death checks while waiting and after each wave: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:809-813</code>, <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:879-916</code>.
+
+### Next
+
+Step 5 draws the request route for the successful run, where `started = true`. The failed run has no request route to draw.
+
+## Step 5 · Eleven hand-offs, one inside a shared process
 
 > **In one line:** For a request with image and audio input and text and sound output, eleven stage hand-offs connect seven stages in six processes; only `talker_ar → code2wav` stays inside one process.
 
 ### On the stage
 
+- This is the successful start from Step 4: `started = true`. Step 4's failed start has no request route to draw.
 - The example has both image and audio input and asks for sound output. That choice activates all eleven stage connections shown or listed here.
 - A solid box is a stage; a dashed box is one of Step 2's six processes. The shared `talker_ar` process contains both `talker_ar` and `code2wav`.
 - The request route forms one arrow at a time, and its counter rises from 0 to 8 main hand-offs. The footnote then adds three more input hand-offs into `talker_ar`: one each from `preprocessing`, `image_encoder` and `audio_encoder`. This formation order explains the diagram; it is not an execution order.
@@ -166,11 +209,11 @@ This step reads static configuration and request-building code; it does not run 
 
 ### Next
 
-Chapter 2 first separates the shared `talker_ar` and `code2wav` stages into two processes, moving from six total processes to seven with GPU ids 0 and 1 in the default speech configuration. It then adds one copy of each, making nine total processes with GPU ids 0, 1, and 2.
+The next step returns to the configuration file. It checks why a wrong field name stops the start before this route can open.
 
-## Step 5 · Three checks before a line takes effect
+## Step 6 · Three checks before a line takes effect
 
-> **In one sentence:** Before anything starts, every configuration line must pass three checks — the field name must exist, the value must fit its declared type without loss, and the stage factory must declare the parameter — and a line that fails any of them stops the start with an error.
+> **In one sentence:** Each configuration line must pass three checks before it takes effect: the field name must exist, the value must fit its declared type without loss, and the stage factory must declare the parameter; a failed check stops the start with an error.
 
 ### On the stage
 
@@ -188,7 +231,7 @@ Chapter 2 first separates the shared `talker_ar` and `code2wav` stages into two 
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4; this step adds nothing to the topology, only the checks every edit must pass.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–5; this step adds nothing to the topology, only the checks every edit must pass.
 
 ### Scope and sources
 

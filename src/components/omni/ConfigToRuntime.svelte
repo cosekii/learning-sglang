@@ -36,8 +36,11 @@
     caption: `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0; ${COLOCATED_CPU_PROCESS_COUNT} use only CPU. ${COLOCATED_GPU_PROCESS_COUNT} + ${COLOCATED_CPU_PROCESS_COUNT} = ${COLOCATED_PROCESS_COUNT} processes.`,
     captionZh: `${COLOCATED_GPU_PROCESS_COUNT} 个进程用 GPU 0，另外 ${COLOCATED_CPU_PROCESS_COUNT} 个只用 CPU。${COLOCATED_GPU_PROCESS_COUNT} + ${COLOCATED_CPU_PROCESS_COUNT} = ${COLOCATED_PROCESS_COUNT} 个进程。`,
   }, {
-    caption: `The route's ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs all come from one file. What stops a typo in that file?`,
-    captionZh: `这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接都来自同一份文件。写错一个名字会怎样？`,
+    caption: `The runner spawns processes, waits for readiness, registers stages, then sets started = true. If thinker dies first, no request route opens.`,
+    captionZh: `runner 启动进程，等待就绪，注册 stage，再设 started = true。thinker 若先退出，请求路线不会开放。`,
+  }, {
+    caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. What stops a typo in that file?`,
+    captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。写错一个名字会怎样？`,
   }, {
     caption: `Three checks guard every line: the field exists, the value fits, the factory accepts it. What if talker_ar and code2wav first run separately, then get copies?`,
     captionZh: `每一行都要过三关：字段存在、值装得下、工厂接受。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
@@ -48,7 +51,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -78,7 +81,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 560 : step === 4 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 560 : step === 5 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -91,6 +94,24 @@
   const placedCpuCount = $derived(Math.max(0, Math.min(COLOCATED_CPU_PROCESS_COUNT, phase - COLOCATED_GPU_PROCESS_COUNT)));
   const formedEdgeCount = $derived(Math.min(phase, COLOCATED_MAIN_REQUEST_EDGE_COUNT));
   const singleStageProcessCount = COLOCATED_PROCESS_GROUPS.filter((group) => group.stages.length === 1).length;
+  const startupPanel = (failure: boolean) => phone
+    ? { x: 8, y: failure ? 360 : 76, w: 284 }
+    : { x: failure ? 364 : 12, y: 64, w: 344 };
+  const startupStroke = (state: string) => state === 'failed' ? 'var(--eos)' : state === 'current' ? 'var(--gen)' : state === 'pending' ? 'var(--faint)' : 'var(--accent)';
+  const startupFill = (state: string) => state === 'failed' ? 'var(--eos-soft)' : state === 'current' ? 'var(--gen-soft)' : state === 'done' ? 'var(--accent-soft)' : 'var(--bg)';
+  const successStartupRows = $derived([
+    { event: 'spawn', code: 'spawn', detail: phase >= 1 ? t(`${COLOCATED_PROCESS_COUNT} processes start`, `${COLOCATED_PROCESS_COUNT} 个进程已启动`) : t('not started yet', '尚未启动'), state: phase >= 1 ? 'done' : 'pending' },
+    { event: 'wait_wave_ready', code: 'wait_wave_ready', detail: phase >= 2 ? t(`all ${COLOCATED_PROCESS_COUNT} report ready`, `${COLOCATED_PROCESS_COUNT} 个进程都报告就绪`) : phase === 1 ? t('waiting for every process', '等待每个进程') : t('not reached', '尚未走到'), state: phase >= 2 ? 'done' : phase === 1 ? 'current' : 'pending' },
+    { event: 'register_stage', code: 'register_stage', detail: phase >= 3 ? t('request coordinator stores addresses', '请求 coordinator 记下地址') : t('not reached', '尚未走到'), state: phase >= 3 ? 'done' : 'pending' },
+    { event: 'started', code: `started = ${phase >= 4}`, detail: phase >= 4 ? t('request route: OPEN', '请求路线：开放') : t('request route: closed', '请求路线：关闭'), state: phase >= 4 ? 'done' : 'pending' },
+  ]);
+  const failurePhase = $derived(phase - 4);
+  const failureStartupRows = $derived([
+    { event: 'spawn', code: 'spawn', detail: t('thinker and the others start', 'thinker 和其他进程启动'), state: 'done' },
+    { event: 'wait_wave_ready', code: 'wait_wave_ready', detail: failurePhase >= 2 ? t('thinker process died · start() raises', 'thinker 进程退出 · start() 报错') : t('waiting; thinker is alive', '等待中；thinker 仍存活'), state: failurePhase >= 2 ? 'failed' : 'current' },
+    { event: 'register_stage', code: 'register_stage', detail: failurePhase >= 2 ? t('not reached after the error', '报错后不会走到') : t('not reached', '尚未走到'), state: 'pending' },
+    { event: 'started', code: 'started = false', detail: failurePhase >= 2 ? t('request route: BLOCKED', '请求路线：阻止') : t('request route: closed', '请求路线：关闭'), state: failurePhase >= 2 ? 'failed' : 'pending' },
+  ]);
   const stageY = (i: number) => 82 + i * 40;
   const processY = (i: number) => 230 + i * 34;
   type RouteNode = { name: string; x: number; y: number; w: number; h: number; device: string };
@@ -139,7 +160,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes` : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -276,6 +297,52 @@
       {#if phase >= 7}<text x={W / 2} y={phone ? 532 : 360} text-anchor="middle" class="legend strong">{COLOCATED_GPU_PROCESS_COUNT} + {COLOCATED_CPU_PROCESS_COUNT} = {COLOCATED_PROCESS_COUNT} {t('processes', '个进程')}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'One box = one process; shared counts once.' : 'One box is one process; the shared process still counts once.', '一框一个进程；共用进程仍只算一次。')}</text>
       {:else if step === 3}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <text x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'Step 3 · 6 processes' : 'Step 3 placed 6 processes · startup comes next', phone ? '第 3 步 · 6 个进程' : '第 3 步摆好 6 个进程 · 接下来启动')}</text>
+      {#if phone}
+        <text x="16" y="44" class="tag">{t('wave = processes spawned together', 'wave = 一起启动的进程')}</text>
+        <text x="16" y="60" class="tag">{t('ready = finished starting', 'ready = 启动完成')}</text>
+      {:else}
+        <text x="20" y="46" class="tag">{t('wave = processes spawned together · ready = finished starting', 'wave = 一起启动的进程 · ready = 启动完成')}</text>
+      {/if}
+      {@const successPanel = startupPanel(false)}
+      <g data-startup-panel="success" data-request-route={phase >= 4 ? 'open' : 'closed'}>
+        <rect x={successPanel.x} y={successPanel.y} width={successPanel.w} height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={successPanel.x + 12} y={successPanel.y + 22} class="rowlabel">{t('START THAT WORKS · thinker', '成功启动 · thinker')}</text>
+        <text x={successPanel.x + 12} y={successPanel.y + 40} class="tag">{t('same thinker process as Step 3', '沿用第 3 步的 thinker 进程')}</text>
+        {#each successStartupRows as row, i}
+          <g data-startup-event={row.event} data-state={row.state}>
+            <rect x={successPanel.x + 10} y={successPanel.y + 50 + i * 48} width={successPanel.w - 20} height="40" rx="7" fill={startupFill(row.state)} stroke={startupStroke(row.state)} />
+            <text x={successPanel.x + 20} y={successPanel.y + 65 + i * 48} class="mono strong">{row.code}</text>
+            <text x={successPanel.x + 20} y={successPanel.y + 82 + i * 48} class="tag">{row.detail}</text>
+          </g>
+        {/each}
+      </g>
+      {#if phase >= 5}
+        {@const failedPanel = startupPanel(true)}
+        <g data-startup-panel="failure" data-request-route={failurePhase >= 2 ? 'blocked' : 'closed'}>
+          <rect x={failedPanel.x} y={failedPanel.y} width={failedPanel.w} height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={failedPanel.x + 12} y={failedPanel.y + 22} class="rowlabel">{t('SEPARATE START · thinker process dies', '另一次启动 · thinker 进程退出')}</text>
+          <text x={failedPanel.x + 12} y={failedPanel.y + 40} class="tag">{t('a separate run, not the successful one', '另跑一次，不与成功启动同时发生')}</text>
+          {#each failureStartupRows as row, i}
+            <g data-startup-event={row.event} data-state={row.state}>
+              <rect x={failedPanel.x + 10} y={failedPanel.y + 50 + i * 48} width={failedPanel.w - 20} height="40" rx="7" fill={startupFill(row.state)} stroke={startupStroke(row.state)} />
+              <text x={failedPanel.x + 20} y={failedPanel.y + 65 + i * 48} class="mono strong">{row.code}</text>
+              <text x={failedPanel.x + 20} y={failedPanel.y + 82 + i * 48} class="tag">{row.detail}</text>
+            </g>
+          {/each}
+        </g>
+      {/if}
+      <rect x={phone ? 6 : 60} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 22 : 76} y={phone ? 639 : 343} class="tag">{t('finished', '已完成')}</text>
+      <rect x={phone ? 72 : 230} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 88 : 246} y={phone ? 639 : 343} class="tag">{t('in progress', '进行中')}</text>
+      <rect x={phone ? 162 : 410} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+      <text x={phone ? 178 : 426} y={phone ? 639 : 343} class="tag">{t('failed', '失败')}</text>
+      <rect x={phone ? 218 : 540} y={phone ? 630 : 334} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" />
+      <text x={phone ? 234 : 556} y={phone ? 639 : 343} class="tag">{t('not reached', '尚未走到')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two separate starts · code order, not a local model launch.', '两次独立启动 · 展示代码顺序，不是本机模型运行。')}</text>
+      {:else if step === 4}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -286,7 +353,12 @@
       </defs>
       <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
       <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t('Example: image + audio in; text + sound out', '例：图像和音频输入，文本和声音输出')}</text>
-      <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('arrow = data hand-off · dashed box = one process', '箭头 = 交接数据 · 虚线框 = 一个进程')}</text>
+      {#if phone}
+        <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('started = true · arrow = data hand-off', 'started = true · 箭头 = 交接数据')}</text>
+        <text x={W / 2} y="58" text-anchor="middle" class="tag">{t('dashed box = one process', '虚线框 = 一个进程')}</text>
+      {:else}
+        <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('started = true · arrow = data hand-off · dashed box = one process', 'started = true · 箭头 = 交接数据 · 虚线框 = 一个进程')}</text>
+      {/if}
       {#each COLOCATED_MAIN_REQUEST_EDGES as edge, i}
         {#if phase > i}
           <path data-request-edge d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#route-inside-arrow)' : 'url(#route-arrow)'} />
@@ -325,7 +397,7 @@
         </marker>
       </defs>
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
-      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Before start · three checks' : 'Before anything starts · every file line faces three checks', phone ? '启动之前 · 每行过三关' : '启动之前 · 文件每一行都要过三关')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('Before a line takes effect · three checks', '每行生效之前 · 三关检查')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'factory = builds a stage' : 'one correct line · one with a wrong name · factory = the function that builds a stage', phone ? 'factory = 搭 stage 的函数' : '一行写对 · 一行写错名字 · factory = 搭建一个 stage 的函数')}</text>
       <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('edited config file', '改过的配置文件')}</text>
