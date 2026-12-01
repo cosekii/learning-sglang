@@ -266,7 +266,7 @@
 
         <rect x={recordX} y={recordY} width={recordW} height={phone ? 100 : 105} rx="8" fill="white" stroke="var(--line)" />
         <text x={recordX + 12} y={recordY + 20} class="tag">{t('COORDINATOR RECORDS', '协调器记录')}</text>
-        <text x={recordX + 12} y={recordY + 43} class="mono">partial_results[A]={phase === 0 ? '{}' : phase === 1 ? `{${firstResult.key}:${firstResult.value}}` : '—'}</text>
+        <text x={recordX + 12} y={recordY + 43} class="mono">partial_results[A]={phase === 0 ? '{}' : !done ? `{${firstResult.key}:${firstResult.value}}` : '—'}</text>
         <text x={recordX + 12} y={recordY + 65} class="mono">requests[A] = {done ? '—' : 'A'}</text>
         <text x={recordX + 12} y={recordY + 87} class="tag strong">{normal && phase >= 2 ? `merged = {${firstResult.key}: ${firstResult.value}, ${secondResult.key}: ${secondResult.value}}` : !normal && phase >= 4 ? t('late result ignored', '晚到结果不收') : !normal && phase >= 3 ? t('wait cleared', '等待记录清空') : 'merged = —'}</text>
       {/each}

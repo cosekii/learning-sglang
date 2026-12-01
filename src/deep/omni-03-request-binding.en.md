@@ -186,7 +186,7 @@ The next step gives A two terminal results. It shows where the first result wait
 - A **terminal stage** returns one of the results that the caller waits for. This constructed example has two terminal stages named `audio` and `text`, with result values `A0` and `A1`.
 - **`partial_results`** is the coordinator's dictionary for terminal results still waiting for the other terminals. Both branches begin with `partial_results[A] = {audio: A0}` and `requests[A] = A`.
 - In the normal branch, `text: A1` arrives. The coordinator returns `{audio: A0, text: A1}`, then removes the partial result and work record.
-- In the abort branch, `abort(A)` removes both records before `text` arrives. The late `A1` is ignored because A is no longer active.
+- In the abort branch, the partial result stays while `abort(A)` has not arrived. After the abort broadcast, `abort(A)` removes both records. The late `A1` is then ignored because A is no longer active.
 - Blue marks an arrived result. Orange marks an abort or a late result that cannot complete a merged answer. A dash marks an empty record.
 
 ### Formula

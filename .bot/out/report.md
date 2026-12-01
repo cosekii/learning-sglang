@@ -1,3 +1,16 @@
+## 2026-12-01 04:02 PST · lane k1 · Omni-81 Chapter 3 Step 4 取消先于记录清理
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `75cf732b`，工作树干净。按 direction 只修 P0 **Omni-81**，改动限于 Chapter 3 Step 4 的组件、双语 deep 和本报告；Omni-73 与其他 finding、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **根因与修复**：pinned `coordinator.py:802-835@91d06c70` 先等待 `broadcast_abort`，再删除 `requests[A]` 和 `partial_results[A]`。组件原先只按 `phase === 1` 保留部分结果，导致 abort 分支在 phase 2 同时显示 `abort=not yet`、`requests[A]=A` 和 `partial_results[A]=—`。现在两条分支共用已有的 `done` 条件：normal 在 phase 2 合并并清空，abort 在 phase 2 保留 `{audio:A0}`，到 phase 3 的 `abort(A)` 才清空，phase 4 拒收晚到 text。双语 deep 同步写明广播与删除的先后。
+- **负控与正控**：`.bot/out/omni81-before/report.json` 为 **30 舞台状态、6 个失败**，English desktop、中文 desktop、中文 390 px 的 direct／previous 六个入口都在 phase 2 检出提前清空。修复后 `.bot/out/omni81-after/report.json` 为 **30 舞台状态＋6 deep 状态、`failures=[]`**，逐相断言事件前保留、事件中清空、事件后拒收；最低 **11.760416666666666 CSS px**，文字重叠、SVG 出界、页面与 deep 横溢均为 0，drawer 焦点进入、Escape 关闭和焦点返回全过。可复跑 `OUT=.bot/out/omni81-after node .bot/out/omni81-abort-audit.mjs`。
+- **整章呈现回归**：`.bot/out/omni02-ch03-desktop-baseline/report.json` 覆盖英中桌面五步全部相位，共 **44 状态、`failures=[]`**，最低 **14.805555555555557 CSS px**。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **77 页**通过；Chapter 3 transcript 连续两次均为 **5 步、0 flags、1,329 词**，SHA-256 `7fa699c49b04b62ca6e54a5caae4b67c8c494287d2c33e77c4adcffebd7ac1fd`，内容与已固定版本逐字一致；readability **5 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 03`、正确 BASE 的 `zh-check`、英中全章 360／390／430 px mobile 和中文 Step 4 字号门全过；`git diff --check` 通过。未跑全站回归。
+- **独立冷读与作者定点复评，非协调 verdict**：explore 冷读为 **scoped GO**，无 must-fix。R1 为「A 要收齐声音和文字才算完成，声音先到就存起来等，文字到了就一起交出；如果中途取消，存下的结果和工作记录都会清掉，晚到的文字也不再收。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。Omni-81 是否关闭由协调固定复审决定，不自行销项，也不扩成整章 GO。
+- **证据边界**：代表图 `.bot/out/omni81-after/s4-en-desktop-direct-p2.png`、`s4-zh-390-direct-p2.png` 和对应 deep 图已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 源码、修复前后真实 DOM、逐相几何、机械门和独立文本冷读。未跑真实 SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4528** dev server 在本轮收尾停止。复看前运行 `npx astro dev --background --port 4528 --config .bot/out/astro-z02.mjs`，地址 `http://localhost:4528/learning-sglang/omni/ch/03-request-binding/?step=4`。下一单元按 direction 接 **Omni-82→88**，P2 不提前处理。
+
+---
+
 ## 2026-12-01 03:15 PST · lane k2 · ML-74 Chapter 15 Step 6 三种回收路径分开
 
 - **范围**：接已推 `6c8074a8`，只修 ML 15 Step 6 的组件、双语 deep、MDX、生成 transcript、目标审计和本报告；另按整章 drawer 硬门给六步来源 ID 加断行机会，并增加 Step 5 手机调用栈的行距。ML-73／70 已提交，其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
