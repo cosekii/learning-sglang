@@ -6,7 +6,7 @@
 
 - This example uses the speech topology and isolates `image_encoder → thinker` and `preprocessing → thinker`. Request A contains an image but no audio, so it needs these two sources. The complete image result arrives first, followed by preprocessing.
 - A **one-shot handoff** means that each source delivers its complete result to `thinker` in one piece, not as a sequence of chunks. The sources can arrive separately; “one-shot” does not mean simultaneous arrival.
-- The three snapshots count complete results that have reached `thinker` in this example. At 0/2 and 1/2, the stage waits. At 2/2, it merges the payloads and dispatches the request. The early image result stays in thinker's input tray.
+- One request panel changes as complete results reach `thinker`. At 0/2 and 1/2, the same input slots and dispatch slot wait. At 2/2, the second input arrives, then the dispatch slot changes to `thinker → scheduler`. The early image result stays in thinker's input tray.
 - A blue border and “at thinker” mark a source's complete result as arrived. Gray dashes and “not yet” mark a missing result. `thinker → scheduler` means dispatch to the scheduler, not the start of prefill or GPU work.
 - The counts 0, 1 and 2 come from the constructed arrival order, not a latency or throughput measurement. The denominator 2 is the example's source count shown to the reader, not a numeric progress counter that the implementation always maintains.
 

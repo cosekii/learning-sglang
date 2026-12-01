@@ -6,7 +6,7 @@
 
 - 本例使用 speech 路线，抽出 `image_encoder → thinker` 和 `preprocessing → thinker` 两条交接。请求 A 只有图，所以需要这两个来源；image 的完整结果先到，preprocessing 随后到达。
 - **one-shot handoff**：每个来源各自把完整结果一次交给 `thinker`，不是把结果分成一串 chunk。两个来源可以先后到达，「一次」不表示同时到达。
-- 三张快照数这个例子已经到达 `thinker` 的完整结果：0/2 和 1/2 时等待；2/2 时合并并交给 scheduler。先到的 image 结果留在 `thinker` 的收件格。
+- 同一个请求面板随完整结果到达而变化：0/2 和 1/2 时，相同的输入格和交接格都在等待；2/2 时第二份输入到达，交接格随后变成 `thinker → scheduler`。先到的 image 结果留在 `thinker` 的收件格。
 - 蓝框和「到 thinker」表示这个来源的整份结果已经到达，灰虚线和「未到」表示还没到达。`thinker → scheduler` 只表示请求交给 scheduler，不表示 GPU 或 prefill 已开始。
 - 0、1、2 是本例构造的到达顺序，不是延迟或吞吐量。分母 2 是读者已知的本例来源数，不是实现里始终存在的数字进度条。
 
