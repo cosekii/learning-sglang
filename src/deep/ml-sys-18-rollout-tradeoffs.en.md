@@ -160,7 +160,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`, pinned
 - The request has 10 prompt positions and 6 answer positions, so it needs 16 cells in total.
 - At the comparison, the four cells beyond 12 turn red: $16-12=4$ positions do not fit.
 - The red restart card stops the old engine and starts it with context length 16. The article describes this kill-and-relaunch path; the stage does not claim an in-place resize.
-- The new graph gives the same request 16 blue cells: $16\le16$, so generation can continue.
+- The new graph has 16 blue cells: $16\le16$, so it can accept request input again. This says nothing about restoring the interrupted request's generation state.
 - Context length here means the maximum prompt-plus-answer positions this started graph can hold. The 12 and 16 values are constructed, not engine defaults.
 
 ### Formula and symbols
@@ -180,10 +180,10 @@ $$R=10+6=16>C_{old}=12,\qquad R-C_{old}=4$$
 
 $$C_{new}=16,\qquad R=C_{new}$$
 
-The source supplies the startup constraint and restart mechanism, not these caps or a restart time. Its broader RL-framework note also mentions checkpoint handling, but gives no implementation sequence here, so that mechanism stays outside this step.
+The source supplies the startup constraint and restart mechanism, not these caps or a restart time. Its broader RL-framework note also mentions checkpoint handling, but gives no implementation sequence here, so that mechanism stays outside this step. The stage does not show saved generation state; it only shows that the new graph can accept request input.
 
 ### Next
 
-The final step puts the three tools beside the costs they change and the waits they leave, without turning them into a universal performance ranking.
+This chapter's closing step ends by separating graph capacity from generation-state restoration. The three tools address different costs, without a universal performance ranking.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

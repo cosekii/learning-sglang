@@ -163,7 +163,7 @@ async function captureDeep(page, step, lang, width) {
   check(deep.focusInside && deep.focusContainedAfterTabs && deep.escapeReturnedFocus, `${name}: focus failed`);
   if (step === 5) {
     check(!deep.text.includes('The final step puts the three tools') && !deep.text.includes('最后一步把三种工具'), `${name}: phantom Next remains`);
-    check(deep.text.includes(lang === 'en' ? "chapter's closing step" : '本章收尾'), `${name}: actual chapter close missing`);
+    check(deep.text.includes(lang === 'en' ? 'closing step ends by separating graph capacity' : '本章收尾'), `${name}: actual chapter close missing`);
     check(deep.text.includes(lang === 'en' ? 'does not show saved generation state' : '没有画出已保存的生成状态'), `${name}: generation-state boundary missing`);
   }
   writeFileSync(join(out, `${name}.png`), png);

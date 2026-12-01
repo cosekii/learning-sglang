@@ -21,7 +21,7 @@ Step 3 keeps Step 1's eight requests fixed and constructs a decode-balanced alte
 
 Step 4 follows `readme.md:105-109`. The article splits 1,024 complete records into four loss batches of 256 and updates model parameters only after all four. Because every trajectory already came from policy v0, this preserves strict on-policy data for that update. Gradient accumulation addresses the memory cost of using many complete records at once; it does not remove the wait to obtain those complete trajectories. The 256-at-a-time memory card is schematic, not a byte measurement. The article also notes possible rollout/training switching overhead without providing a timing.
 
-Step 5 follows `readme.md:111` and the deployment note at line 119. The described rollout engine fixes context length when the server starts because that length is compiled into its graph. A longer decode can therefore require an engine restart with a larger setting. The 10 prompt positions, 6 answer positions and initial/final caps of 12/16 are constructed here to show the inequality. The article gives no restart duration, and this chapter does not expand checkpoint handling or claim that every engine has the same deployment behavior.
+Step 5 follows `readme.md:111` and the deployment note at line 119. The described rollout engine fixes context length when the server starts because that length is compiled into its graph. A longer decode can therefore require an engine restart with a larger setting. The 10 prompt positions, 6 answer positions and initial/final caps of 12/16 are constructed here to show the inequality. The article gives no restart duration. The stage stops when the larger graph can accept request input again; it does not show saved generation state or claim that the interrupted request resumes. This chapter does not expand checkpoint handling or claim that every engine has the same deployment behavior.
 
 </details>
 
@@ -36,6 +36,6 @@ Step 5 follows `readme.md:111` and the deployment note at line 119. The describe
 
 第 4 步依据 `readme.md:105-109`。原文把 1024 条完整记录分成四批 256 条计算 loss，四批都算完才更新模型参数。所有 trajectory 已经由 policy v0 生成，因此这次更新仍使用 strict on-policy 数据。gradient accumulation 解决一次使用大量完整记录的显存压力，不能省去获得完整 trajectory 的等待。「一次 256 条」的显存卡只是示意，不是字节测量。原文还指出 rollout／training 反复切换可能有开销，但没有给出计时。
 
-第 5 步依据 `readme.md:111` 和第 119 行的部署说明。原文描述的 rollout 引擎在 server 启动时固定 context length，因为它会编译进计算图；更长的 decode 可能要求用更大的设置重启引擎。10 个 prompt 位置、6 个回答位置以及 12／16 的初始和最终上限都是本章构造值，用来演算不等式。原文没有重启耗时，本章不展开 checkpoint 处理，也不声称所有引擎都有相同部署行为。
+第 5 步依据 `readme.md:111` 和第 119 行的部署说明。原文描述的 rollout 引擎在 server 启动时固定 context length，因为它会编译进计算图；更长的 decode 可能要求用更大的设置重启引擎。10 个 prompt 位置、6 个回答位置以及 12／16 的初始和最终上限都是本章构造值，用来演算不等式。原文没有重启耗时。舞台只画到新图可以重新接收请求输入，没有画出已保存的生成状态，也不声称被中断的请求接着生成。本章不展开 checkpoint 处理，也不声称所有引擎都有相同部署行为。
 
 </details>

@@ -20,6 +20,19 @@
 
 ---
 
+## 2026-12-01 01:40 PST · lane k2 · ML-68／71 Chapter 18 Step 5 收尾与重启边界
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a09c4e10`，工作树干净。`6cbbea06` 的 ML-77 和 `a09c4e10` 的 ML-80 已在当前树中，本轮只补同章仍开放的 ML-68／71。改动限于 ML 18 的组件、双语 deep、MDX、生成 transcript、定向审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **ML-68**：删除 Step 5 deep 中不存在的「最后一步」预告。本章 Step 5 的 `Next` 现在直接收束三种工具，不再承诺第六步。
+- **ML-71**：caption、舞台末相和双语 deep 不再声称旧请求在重启后自动继续。末相改为 `16 ≤ 16 · accept request input`／「重新接收请求」；deep 明写没有画出已保存的生成状态，只证明新图能重新接收输入。pinned `readme.md:111,119` 支持启动时固定 context length 和 kill/relaunch，没有提供请求状态恢复顺序。
+- **呈现**：Step 5 桌面 viewBox 高度从 560 降为 540，图例上移 20 个 SVG 单位；定向审计的最低字号从 **9.680859375** 升到 **10.039409722222222 CSS px**。中文末相补齐对应标签。审计器改为匹配渲染后的实际收尾文字，避免 Markdown 把直撇号转成弯撇号后误报。
+- **机制与呈现矩阵**：Step 5 定点审计为 **6 入口、30 舞台状态＋8 deep 状态、`failures=[]`**，证据在 `.bot/out/ml18-ml68-71/report.json`。全章复跑为 **27 入口、129 舞台状态＋40 deep 状态、`failures=[]`**，最低 **10.039409722222222 CSS px**，文字重叠、SVG 出界、页面与 deep 横溢均为 0，证据在 `.bot/out/ml18-final-audit/report.json`。覆盖英中桌面、中文 390 px、direct／前步入口、双语四宽度 drawer、焦点圈定和 Escape 返回。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；`BOOK=ml-sys ONLY=18` transcript **5 步、0 flags**，连续生成一致，**1,275 词**，SHA-256 `c47faa568f51f660b8130e1f78f27b4e1bc5b19b585e7e8775844e2e3ad84de0`；readability **5 步 0 机械问题**；`deep-check 18`、`zh-check`、全章英中 360／390／430 px mobile、中文 Step 5 字号门和 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 5 的 R1 为「12 格装不下 16 格请求；重启后的新图能重新接收输入，但旧回答不会自己恢复。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。固定 ML 18 的 **115/120 NO-GO** 不倒改，ML-68／71 是否关闭由协调固定复审决定；ML-77／80 也仍等协调复审。
+- **证据边界**：独立 reviewer 因配置模型不存在而未能启动，不计复审证据；主线程完成 pinned 来源、transcript、diff、DOM 与几何复核。代表图已生成于 `.bot/out/ml18-ml68-71/s5-en-1440-direct-p4.png` 和 `s5-zh-390-direct-p4.png`。当前模型不能读取 PNG，未声称看过图或视觉通过。未跑真实训练、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4324** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4324 --config .bot/out/astro-k2.mjs`，地址 `http://localhost:4324/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=5`。下一单元按 direction 为 **ML-69→ML-72→ML-78**；P2 排在新步和 P1 后。
+---
+
 ## 2026-12-01 01:10 PST · lane k1 · Omni-28 Chapter 12 Step 9 realtime 连接生命周期
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `74d14c62`，工作树干净。direction 指定的 Omni-11 Step 6／Omni-68 与 Omni-77 已在 origin 有修复，本轮只核对，没有重写待审批次。实际新工作取同书下一未修 P1 **Omni-28**，只改 Omni 12、realtime 常量、生成 transcript、定向审计和本报告；其他书、第 1 本受保护英文和 `.bot/memory/` 未动。

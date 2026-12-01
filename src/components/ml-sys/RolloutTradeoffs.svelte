@@ -70,8 +70,8 @@
     mobileFoot: 'Article example; schematic sizes.',
     mobileFootZh: '原文算例；大小仅示意。',
   }, {
-    caption: `A request needing ${N.CONTEXT_REQUIRED_POSITIONS} positions cannot fit a ${N.CONTEXT_INITIAL_CAP}-position graph. The engine rebuilds at ${N.CONTEXT_RESIZED_CAP} before generation can continue.`,
-    captionZh: `一条请求需要 ${N.CONTEXT_REQUIRED_POSITIONS} 个位置，${N.CONTEXT_INITIAL_CAP} 格的图装不下。引擎扩到 ${N.CONTEXT_RESIZED_CAP} 并重启后才能继续。`,
+    caption: `A request needing ${N.CONTEXT_REQUIRED_POSITIONS} positions cannot fit a ${N.CONTEXT_INITIAL_CAP}-position graph. After restart, a ${N.CONTEXT_RESIZED_CAP}-position graph can accept request input again.`,
+    captionZh: `一条请求需要 ${N.CONTEXT_REQUIRED_POSITIONS} 个位置，${N.CONTEXT_INITIAL_CAP} 格的图装不下。重启后，${N.CONTEXT_RESIZED_CAP} 格的新图可以重新接收请求输入。`,
     title: 'Follow-ups · 3 of 3: resize context length',
     titleZh: '后续选择 · 3/3：扩大 context length',
     mobileTitle: '3 of 3 · context length',
@@ -125,7 +125,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720, 860, 850, 760][step] : [520, 480, 540, 540, 560][step]);
+  const H = $derived(phone ? [790, 720, 860, 850, 760][step] : [520, 480, 540, 540, 540][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -412,16 +412,16 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16">
           <rect x="120" y="350" width="480" height="130" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="360" y="379" text-anchor="middle" class="small strong">new graph · same request fits</text>
+          <text x="360" y="379" text-anchor="middle" class="small strong">{t('new graph · request input fits', '新图 · 能装下请求输入')}</text>
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
             <rect x={168 + i * 24} y="398" width="20" height="25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           {/each}
-          <text x="360" y="455" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · generation can continue</text>
+          <text x="360" y="455" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · {t('accept request input', '重新接收请求')}</text>
         </g>
-        <rect x="225" y="510" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="245" y="521" class="tiny">request positions</text>
-        <rect x="405" y="510" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
-        <text x="425" y="521" class="tiny">overflow + restart</text>
+        <rect x="225" y="490" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="245" y="501" class="tiny">request positions</text>
+        <rect x="405" y="490" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x="425" y="501" class="tiny">overflow + restart</text>
       {:else if step === 4}
         <g data-context-old="12">
           <rect x="20" y="78" width="260" height="120" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
@@ -447,11 +447,11 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16">
           <rect x="20" y="470" width="260" height="125" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="150" y="497" text-anchor="middle" class="small strong">new graph · same request fits</text>
+          <text x="150" y="497" text-anchor="middle" class="small strong">{t('new graph · request input fits', '新图 · 能装下请求输入')}</text>
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
             <rect x={46 + i * 13} y="515" width="11" height="23" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           {/each}
-          <text x="150" y="568" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · continue</text>
+          <text x="150" y="568" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · {t('accept request input', '重新接收请求')}</text>
         </g>
         <rect x="48" y="630" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
         <text x="66" y="641" class="tiny">request</text>
