@@ -6,7 +6,7 @@
 
 - 六个停驻相位依次展示「先拆、再复制」。第 1 章先有 5 个其他进程和 1 个语音共用进程，共 6 个，其中 GPU stage 使用 GPU 0。左图把语音共用进程拆成 `talker_ar` 和 `code2wav`，得到 7 个进程，GPU 编号为 0、1。右图先显示同样的 5 个其他 stage，再显示两个 stage 各自的第 1 份；加入 `talker_ar` 第 2 份后共有 8 个，加入 `code2wav` 第 2 份后共有 9 个。两个新增份都用 GPU 2。这些相位解释配置怎样展开，不表示拆开或复制正在运行的进程。
 - 两个白框列出相同的五个 stage，设备位置不变：`preprocessing` 和 `decode` 用 CPU；`image_encoder`、`audio_encoder` 和 `thinker` 用 GPU 0。
-- 本例每个 stage 都独占一个逻辑进程，并且 `tp_size = 1`。所以一份 stage 同时就是一个工作 OS 进程。共用进程或张量并行时不一定能这样画等号。
+- `tp_size` 表示一个 stage 拆成几个进程，`1` 就是不拆。本例每个 stage 都独占一个逻辑进程，并且 `tp_size = 1`，所以一份 stage 同时就是一个工作 OS 进程。共用进程或张量并行时不一定能这样画等号。
 - 蓝色表示相对前一幅不变，橙色表示有变化。左图的两个语音 stage 都拆成独立进程；右图标出两个新增份和 `code2wav` 第 1 份的换卡。默认配置有一个 `talker_ar` 进程和一个 `code2wav` 进程，多副本配置把它们都从一份变成两份。
 - 左图的 `talker_ar` 标出 `GPU 0 → GPU 1`：它从上一章共用进程的 GPU 0 挪到默认语音配置的 GPU 1。右图的 `code2wav` 第 1 份从默认配置的 GPU 0 挪到 GPU 1，新增份用 GPU 2；`talker_ar` 新增份也用 GPU 2。因此两种布局的 GPU 编号分别是 `0、1` 和 `0、1、2`。
 

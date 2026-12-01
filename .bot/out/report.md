@@ -1,9 +1,9 @@
 ## 2026-12-01 11:50 PST · lane k1 · Omni-73 Chapter 2 Step 2 deep 术语补尾
 
-- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `bee578e1`，工作树干净。按复核指出的内容洞，只改 Step 2 双语 deep 和本报告；caption、舞台、相位、MDX、其他章和 `.bot/memory/` 未动，Omni-86／90 及其他待审批次未重改。
-- **修复**：双语 Step 2 的 `non-TP`／「非 TP」全部改为明确的 `tp_size = 1` 说法，或「一个 stage 怎样用多个进程，留到第 3 步」的直白回指。校验规则、构造反例、GPU 数值和两段源码链接均不变。精确检索两份目标文件均无 `non-TP`／「非 TP」残留；审计新增同类文本失败断言。
-- **复验与冷读**：`.bot/out/omni73-spg-s2-terminology/report.json` 为 **30 舞台状态＋8 drawer 状态、`failures=[]`、`negativeControlDetected=true`**。最终 `npm run build` **78 页**通过；Chapter 2 transcript 重生成 **3 步、0 flags**，与上一提交零 diff，SHA-256 仍为 `804986d8230c1af4eb1fd5b94e3cc657c6e1cc4d87451532eb0fbdeb6a7fa176`；Step 2 readability **0 机械问题**；deep-check、zh-check、全章英文 mobile、Step 2 中文字号门和 `git diff --check` 全过。同一 reviewer 终审 **GO**，确认 source-and-DOM 口径下内容洞为 **0**。
-- **证据边界与下一步**：deep 代表图 `.bot/out/omni73-spg-s2-terminology/shots-en/s2-deep-en.png` 和 `shots-zh390/s2-deep-zh.png` 已生成；当前模型不支持 PNG 输入，未目检或声称视觉通过。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术、全站回归或主人最终视觉验收。自起 **4631** dev server 已停止，现存 Chrome 的 cwd 均属其他 lane、quality 或回归。复看前运行 `npx astro dev --background --port 4631`，打开 `http://localhost:4631/learning-sglang/omni/ch/02-spg-topology/?step=2`。下一轮按指定优先级处理 P0 **Omni-11／Omni-68**，不接另一个 P2。
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `be06f918`，工作树干净。按复核指出的内容洞，只改 Step 2 双语 deep 和本报告；caption、舞台、相位、MDX、其他章和 `.bot/memory/` 未动，Omni-86／90 及其他待审批次未重改。
+- **修复**：双语 Step 2 的 `non-TP`／「非 TP」全部改为明确的 `tp_size = 1` 说法，或「一个 stage 怎样用多个进程，留到第 3 步」的直白回指。Step 1 首次出现处另补大白话：`tp_size` 是一个 stage 拆成几个进程，`1` 就是不拆。校验规则、构造反例、GPU 数值和两段源码链接均不变。精确检索两份目标文件均无 `non-TP`／「非 TP」残留；审计新增同类文本失败断言。
+- **复验与冷读**：`.bot/out/omni73-spg-s2-tp-gloss/report.json` 为 **30 舞台状态＋16 drawer 状态、`failures=[]`、`negativeControlDetected=true`**。最终 `npm run build` **79 页**通过；Chapter 2 transcript 重生成 **3 步、0 flags**，与上一提交零 diff，SHA-256 仍为 `804986d8230c1af4eb1fd5b94e3cc657c6e1cc4d87451532eb0fbdeb6a7fa176`；Step 2 readability **0 机械问题**；deep-check、zh-check、全章英文 mobile、Step 2 中文字号门和 `git diff --check` 全过。同一 reviewer 终审 **GO**，确认 source-and-DOM 口径下内容洞为 **0**。
+- **证据边界与下一步**：deep 代表图 `.bot/out/omni73-spg-s2-tp-gloss/shots-en/s1-deep-en.png` 已生成；当前模型不支持 PNG 输入，未目检或声称视觉通过。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术、全站回归或主人最终视觉验收。自起 **4631** dev server 已停止，现存 Chrome 的 cwd 均属其他 lane、quality 或回归。复看前运行 `npx astro dev --background --port 4631`，打开 `http://localhost:4631/learning-sglang/omni/ch/02-spg-topology/?step=2`。下一轮按指定优先级处理 P0 **Omni-11／Omni-68**，不接另一个 P2。
 
 ---
 
