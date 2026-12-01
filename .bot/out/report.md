@@ -6322,3 +6322,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：只修 deep 呈现，不重打整章机制分，不改 Ch.15 既有分数；Voxt-35 是否关闭归协调固定复审。按 direction 后续取 **Voxt-36**（Ch.20 `library-to-another-mac` Steps 1、2、4 的源码路径横溢），再 **Voxt-37**（Ch.14 Steps 3–6），最后 **Voxt-23** 焦点框返工。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`scrollWidth`／`clientWidth` 与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 已停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
+
+---
+
+## 2026-12-01 · lane d · Voxt 20 手机 deep 源码路径横溢（Voxt-36）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `4690f0c1`，工作树干净。按 direction 的 P1 顺序（Voxt-32／33／34／35 已在 `484be401`／`95caed74`／`9e090cff`／`682a1862` 完成）取 **Voxt-36**（Ch.20 `library-to-another-mac` Steps 1、2、4 的双语 deep drawer）。只改该章双语 deep；未改舞台、caption、组件、其他步／章或第 1 本受保护英文原文。
+- **复现**：`.bot/out/voxt11-deep-overflow.mjs`（SLUG=library-to-another-mac，STEPS=1,2,4）复跑，目标 **18 个 drawer 状态中 13 个** `.deep-body` 横溢：Step 1 英 360 scroll **423 > 360**、中 360 **443**；Step 2 英 360 **416**；Step 4 英 360 **422**、中 360 **431**；390 同样失败，英 430 通过、中 430 的 Steps 1／4 仍失败。宽元素逐个定位到三个 `<code>`：`Voxt/internal/store/sqlitestore/sqlitestore.go:46`（Step 1）、`maintenance.go:78-104`（Step 2）、`maintenance.go:41-74`（Step 4）。
+- **根因**：这三个完整源码路径写成单个行内代码 token，没有断行机会；36 个字符以上的斜杠路径在 360 px 的 `.deep-body`（内容宽约 312 px）里不能折行，直接把网络撑宽。
+- **修复**：三处长路径改成 `<code>` 加 `<wbr>`，在 `/`、扩展名前的 `.` 和 `:` 后给断行点；路径与行号文本保持完整，其余短路径和行文不动。英文与中文同步改。
+- **证据**：复跑 **24／24 个 drawer 状态全过**（3 步 × 英中 × 桌面 1440／360／390／430，`client=scroll`，`pageOverflow=0`）；探针确认三个 `<code>` 的 `textContent` 与原文完全一致、在 360 px 折成 2 行且右缘 ≤ 内容右缘（Step 1 282.2／Step 2 317.8／Step 4 326.4，内容右缘 336）；报告 `.bot/out/voxt20-deep-overflow-before/report.json`（13 失败）、`.bot/out/voxt20-deep-overflow-after/report.json`（all clear）。代表图 `.bot/out/voxt20-shots/{en,zh}-{360,1440}-s{1,2,4}.png`（本模型无图像输入，不声称看过）。
+- **硬门（本地 dev 4321）**：`astro build --config .astro/dev.config.mjs` **77 页**；`BOOK=voxt ONLY=20 npm run transcript` 6 steps、重生成零 diff；`BOOK=voxt ONLY=20 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 20` ok；`BOOK=voxt ONLY=20 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=20 STEP=1|2|4 npm run readability` 各 0 mechanical problem；`git diff --check` 干净。
+- **环境记录**：`node_modules` 仍软链到协调 checkout 的只读 `.vite` 缓存，默认 `astro dev`／`build` 报 `EPERM`。本轮在 gitignored 的 `.astro/dev.config.mjs` 里临时设局部 `cacheDir` 并放行真实 `node_modules` 路径，起 dev／build；收尾删除该临时配置与 `.astro/vite-cache`，未写入协调 checkout，仓库 diff 只有两个 deep 文件。
+- **评分边界**：只修 deep 呈现，不重打整章机制分，不改 Ch.20 既有分数；Voxt-36 是否关闭归协调固定复审。按 direction 后续取 **Voxt-37**（Ch.14 `meeting-speaker-labels` Steps 3–6 的 anchor、carry 与评分公式），再 **Voxt-23** 焦点框返工。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`scrollWidth`／`clientWidth`、文本一致性探针与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理**：本轮自起的 4321 dev server 已停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
