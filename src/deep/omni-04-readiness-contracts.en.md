@@ -65,16 +65,17 @@ The next step examines a bufferable stream: where early chunks wait, and whether
 
 ## Step 2 · Store early chunks in order
 
-> **In one sentence:** `talker_ar` can store numbered `thinker` chunks in arrival order before the whole result arrives.
+> **In one sentence:** `talker_ar` opts in to store early chunks in order; without that permission, an early chunk aborts the request and produces a failed completion.
 
 ### What the picture shows
 
 - This is the buffered stream's `store 1 of 2` stage. A **buffered stream** lets early chunks wait in arrival order before the whole result arrives.
 - A **chunk** is one small piece of a result. The route is `thinker → talker_ar`. The numbers 0, 1 and 2 are the chunk ids in this example.
-- One stream panel grows from one to three received chunks. Every received chunk has a blue fill, and an orange border identifies the newest one. Gray dashes mean the whole result has not arrived yet.
+- The `SHIPPED · OPT IN` panel grows from one to three received chunks. Every received chunk has a blue fill, and an orange border identifies the newest one. Gray dashes mean the whole result has not arrived yet.
 - The whole-result slot stays visible but dashed during the first two phases. In the third phase, the payload arrives and the same chunk sequence appears as `prefetched_chunks = [0,1,2]`, showing the buffered list being attached without reordering.
-- This stage allows pre-payload stream data. That permission is a stage configuration, not a rule for every stage.
-- The picture shows receiving and storage only. It does not show request construction or computation starting.
+- **Opt in** means this stage allows pre-payload stream data. It is a stage configuration, not a rule for every stage.
+- The `NEW EXAMPLE · SAME A` panel starts fresh with request A and chunk 0 but turns that permission off. The scheduler's to-do list stays empty. The fourth phase calls `scheduler.abort(A)`, meaning stop the request. The fifth shows a failure notice, `CompleteMessage(success=false)`, and a red swatch labelled `red = failed request`.
+- The rejected run never reaches request construction. Neither panel shows computation starting.
 
 ### Formula
 
@@ -96,10 +97,12 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 | 1 | $[c_0]$ | 1 | Not yet |
 | 2 | $[c_0,c_1]$ | 2 | Not yet |
 | 3 | $[c_0,c_1,c_2]$ | 3 | Arrived |
+| 4 · separate constructed start | $[]$ | 0 | Not yet; abort called |
+| 5 · same constructed start | $[]$ | 0 | Not yet; failed completion sent |
 
 ### Where the chunks wait
 
-`talker_stage` sets `can_accept_stream_before_payload=True`. When a chunk arrives before the request payload, `Stage.route_stream_item_or_fail()` opens the pre-payload stream path only if the stage permits it. Otherwise, the stage aborts that request. The sender numbers chunks separately for each request and target.
+`talker_stage` sets `can_accept_stream_before_payload=True`; a plain `Stage` defaults to `False`. When a chunk arrives before the request payload, `Stage.route_stream_item_or_fail()` opens the pre-payload stream path only if the stage permits it. Otherwise, that chunk does not enter the scheduler inbox. The stage calls `scheduler.abort(A)` and then `send_failure(A)`, which sends `CompleteMessage(success=False)` before clearing request state. The sender numbers chunks separately for each request and target.
 
 For a request not yet known to `OmniScheduler`, `on_stream_chunk()` appends each `StreamItem` to <code>pending_<wbr>stream_<wbr>ingress[<wbr>request_id].<wbr>chunks</code>. When the whole `StagePayload` arrives, the scheduler moves that list to <code>payload.<wbr>prefetched_<wbr>chunks</code> without reordering it. This order is local to the receive lane for one request and source. Chunk ids do not globally sort different requests or sources. Here "whole result" means the ordinary terminal payload, not a large object assembled by joining all chunks.
 
@@ -107,13 +110,15 @@ Storage does not prove that request construction or GPU work started. Request-bu
 
 ### Scope and sources
 
-This step omits backpressure, transport, chunk consumption, completion, data release and the request-build threshold. The three chunks are a teaching example, not a fixed stream length.
+This step omits backpressure, transport, chunk consumption, successful completion, data release and the request-build threshold. The three chunks are a teaching example, not a fixed stream length. The false-flag run is a separate constructed start, not another outcome after the shipped run succeeded.
 
 Sources on <code>sglang-omni origin/main@<wbr>f6827ed1<wbr>907e392f<wbr>d67d5f13<wbr>fa315c01<wbr>6e2056e8</code>:
 
 - [`thinker` streams to `talker_ar`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:170-185</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L170-L185).
 - [`talker_ar` permits pre-payload stream data: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:212-242</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L212-L242).
 - [The stage admits or rejects an early chunk: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:1024-1046,1238-1257</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L1024-L1046).
+- [The default flag and failed completion: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:148,2584-2601</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2584-L2601).
+- [The default-rejection test checks an empty inbox and one unsuccessful completion: <code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>stage_<wbr>streaming.py:789-825</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/tests/unit_test/pipeline/test_stage_streaming.py#L789-L825).
 - [Receive work is chained per request and source lane: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:571-648,700-730</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L571-L648).
 - [Chunk ids increase per request and target: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2215-2229</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2215-L2229).
 - [Unknown requests accumulate early chunks in arrival order: <code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3639-3653</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L3639-L3653).

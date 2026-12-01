@@ -19,6 +19,17 @@
 
 ---
 
+## 2026-12-01 14:01 PST · lane k1 · Omni-73 Chapter 4 Step 2 提前 chunk 的拒绝分支
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `81f7fe41`，工作树干净。direction 指定的 **Omni-86** 已由当前 HEAD 中的 `8c7c8e74` 完整落树，本轮不重改待审材料；按 owner order 补 **Omni-73** 尚未覆盖的一个计划来源缺口。只改 Chapter 4 Step 2 的组件、双语 deep、双语 MDX、生成 transcript、既有审计和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **来源与修复**：pinned `f6827ed1` 的 `runtime.py:148` 默认关闭 `can_accept_stream_before_payload`，`config.py:241` 为 `talker_ar` 打开它；`runtime.py:1024-1046,1238-1253` 在不允许时不把 chunk 送入 scheduler inbox，先 `scheduler.abort(A)` 再 `send_failure(A)`；`:2584-2601` 发出 `CompleteMessage(success=False)`。`test_stage_streaming.py:789-825` 验证空 inbox 和一次失败完成。舞台用五相先演实际配置的 1、2、3 段按序保存及 `prefetched_chunks=[0,1,2]`，再用标明的新例子从同一 A 重新开始：关闭允许后待办列表为空，随后 abort、失败通知。双语 MDX 和 deep 同步来源、相位与失败边界。
+- **独立冷读返工**：首轮 **NO-GO，易读 10/12、原十二项 22/24**，指出 `scheduler inbox`、`CompleteMessage`、`pre-payload` 等台上新词缺大白话，以及失败红缺色块。台上改为「scheduler 待办列表」「停止请求」「失败通知」「整份请求还没到」等说法，新例子和重新开始均有明标，末相补 `red = failed request` 色块。相同 reviewer 终审 **scoped GO，must-fix 0**：R1 为「talker_ar 允许时会按顺序存好先到的小段；换个新例子关掉允许后，第一段就会让请求失败。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**，内容和显示洞均为 **0**。这只补 Omni-73 的一处覆盖缺口，不自行关闭整项。
+- **扩展矩阵与负控**：`.bot/out/omni73-step2-matrix/report.json` 为 **56 入口、66 舞台状态＋32 drawer 状态、`failures=[]`、`negativeControlDetected=true`**；其中 Step 2 为 **21 舞台＋8 drawer**。覆盖 Steps 1–4 的 English desktop、中文 desktop、中文 390 px，direct 全相与 previous 初末相，以及双语 1440／360／390／430 px drawer。逐相核对保存、payload 附加、空待办列表、abort、失败通知和失败色块；另核对 ARIA、文字重叠、SVG 出界、页面与 drawer 横溢、公式／表格／代码容纳及焦点往返。舞台最低 **11.760 CSS px**，drawer 打开时舞台最低 **10.760 CSS px**。可复跑 `BASE=http://localhost:4521/learning-sglang OUT=.bot/out/omni73-step2-matrix node .bot/out/omni08-steps1-4-audit.mjs`。
+- **硬门**：最终 `npm run build` **79 页**通过；Chapter 4 transcript 连续两次生成一致，**6 步、0 flags、1,606 词**，SHA-256 `0cf80062dbb823e289ebfd38c90eb1ff5d7e67bfe30d87799a0fae2dfea8dcc1`；Step 2 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 04`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 2 中文三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni73-step2-matrix/s2-en-desktop-direct-p4.png` 与 `s2-zh-390-direct-p4.png` 已生成；当前模型不支持 PNG 输入，主线程和 cold reader 均未目检或声称视觉通过。结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或主人最终视觉验收。自起 **4521** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4521`，打开 `http://localhost:4521/learning-sglang/omni/ch/04-readiness-contracts/?step=2`。Omni-73 其余来源覆盖缺口留待后续单元。
+
+---
+
 ## 2026-12-01 13:09 PST · lane k2 · ML-77 Chapter 18 Steps 1／3 构造调度与完成点上舞台
 
 - **范围与旧项顺序**：开始 HEAD 为 `86649f68`，工作树干净。先核对最老 P1：ML-73 的 B200 曲线已与独立 multi-turn OOM 案例分开，ML-74 已分开 scheduler 定期回收、rollout 结束回收和错误的 sleep/wake 路径；两个独立 current-tree 冷读均为 **already satisfies**，因此不改文件、不重复提交。随后处理 ML-77，只改 Chapter 18 Steps 1／3 的组件、双语 deep、生成 transcript 和本报告；ML-78／80 与 P2 留待后续单元，未进入其他书或 `.bot/memory/`。

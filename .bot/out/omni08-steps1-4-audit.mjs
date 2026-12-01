@@ -4,19 +4,20 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.env.BASE || 'http://localhost:4342/learning-sglang').replace(/\/$/, '');
 const chapter = `${base}/omni/ch/04-readiness-contracts/`;
-const outDir = '.bot/out/omni08-final-matrix';
+const outDir = process.env.OUT || '.bot/out/omni08-final-matrix';
+const FINAL_PHASE = { 1: 2, 2: 4, 3: 2, 4: 2 };
 mkdirSync(outDir, { recursive: true });
 
 const EXPECTED = {
   en: [
     ['0 / 2 ARRIVED', '1 / 2 ARRIVED', 'thinker → scheduler'],
-    ['1 chunk stored', '2 chunks stored', 'prefetched_chunks = [0,1,2]'],
+    ['1 chunk stored', '2 chunks stored', 'prefetched_chunks = [0,1,2]', 'scheduler.abort(A)', 'CompleteMessage(success=false)'],
     ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · 3 stored · 2 / 5 usable'],
     ['excluded this decode', '2 / 2 inputs · ready', 'feedback + text → next input'],
   ],
   zh: [
     ['0 / 2 份已到', '1 / 2 份已到', 'thinker → scheduler'],
-    ['1 段已存', '2 段已存', 'prefetched_chunks = [0,1,2]'],
+    ['1 段已存', '2 段已存', 'prefetched_chunks = [0,1,2]', 'scheduler.abort(A)', 'CompleteMessage(success=false)'],
     ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 3 段已存 · 2 / 5 段可用'],
     ['本轮 decode 排除', '2 / 2 份输入 · 就绪', 'feedback + 文字 → 下一步输入'],
   ],
@@ -74,6 +75,7 @@ const STATE = `(() => {
     attached: attached && visible(attached) ? attached.textContent : '',
     doneChunks,
     peerVisible: peer ? visible(peer) : false,
+    failureSwatches: [...svg.querySelectorAll('[data-stream="failure-swatch"]')].filter(visible).length,
     outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
     overlaps, pageOverflow: document.documentElement.scrollWidth - innerWidth,
   };
@@ -118,7 +120,7 @@ function checkState(result, state, phase, lang) {
   if (result.combo === 'zh-390' && result.step === 1 && phase === 2) expected = '→ scheduler';
   if (result.combo === 'zh-390' && result.step === 2 && phase === 2) expected = 'prefetched = [0,1,2]';
   const failures = [];
-  if (!result.entered || state.counter !== `0${result.step} / 06` || state.step !== String(result.step - 1) || state.final !== '2' || state.phase !== String(phase)) failures.push('identity');
+  if (!result.entered || state.counter !== `0${result.step} / 06` || state.step !== String(result.step - 1) || state.final !== String(FINAL_PHASE[result.step]) || state.phase !== String(phase)) failures.push('identity');
   if (!state.text.includes(expected)) failures.push(`missing: ${expected}`);
   const mapTerms = result.step === 1
     ? ['one-shot', 'buffered stream', 'decode feedback', lang === 'zh' ? '第 2–3 步' : 'Steps 2–3']
@@ -129,12 +131,18 @@ function checkState(result, state, phase, lang) {
         : ['decode feedback', '3 of 3'];
   for (const term of mapTerms) if (!state.text.includes(term)) failures.push(`missing map term: ${term}`);
   if (result.step === 2) {
-    if (state.streamChunks.length !== phase + 1) failures.push(`stream chunk count: ${state.streamChunks.length}`);
+    if (state.streamChunks.length !== Math.min(phase + 1, 3)) failures.push(`stream chunk count: ${state.streamChunks.length}`);
     if (state.streamChunks.some((chunk) => chunk.fill !== 'var(--accent-soft)')) failures.push('received chunk lost its blue fill');
     if (state.streamChunks.at(-1)?.stroke !== 'var(--gen)') failures.push('newest chunk lost its orange border');
     if (state.payloadChunkOverlaps.some((area) => area > 0)) failures.push(`payload covers a chunk: ${JSON.stringify(state.payloadChunkOverlaps)}`);
     if (phase < 2 && state.attached) failures.push('payload attached before arrival');
-    if (phase === 2 && !state.attached.includes('prefetched')) failures.push('buffered chunks were not attached to the payload');
+    if (phase >= 2 && !state.attached.includes('prefetched')) failures.push('buffered chunks were not attached to the payload');
+    if (!state.text.includes('can_accept_stream_before_payload = false')) failures.push('missing opt-out flag');
+    if ((state.text.includes('scheduler.abort(A)')) !== (phase === 3)) failures.push('abort timing');
+    if ((state.text.includes('CompleteMessage(success=false)')) !== (phase >= 4)) failures.push('failed completion timing');
+    if ((state.text.includes(lang === 'zh' ? '0 段已存 ·' : '0 stored ·')) !== (phase >= 3)) failures.push('empty rejected inbox timing');
+    if (phase < 3 && state.text.includes(lang === 'zh' ? 'chunk 0 先到' : 'chunk 0 arrives first')) failures.push('constructed rejection started too early');
+    if (state.failureSwatches !== (phase >= 4 ? 1 : 0)) failures.push(`failure swatch count: ${state.failureSwatches}`);
   }
   if (result.step === 3 && phase === 2) {
     if (state.doneChunks.length !== 3 || state.doneChunks.filter((chunk) => chunk.end).length !== 1) failures.push('stored chunks do not include one trailing marker');
@@ -154,6 +162,7 @@ function checkState(result, state, phase, lang) {
 const browser = await launch({ port: 0 });
 const results = [];
 const directFinals = new Map();
+let negativeControlDetected = false;
 try {
   for (let step = 1; step <= 4; step++) {
     for (const combo of [
@@ -166,11 +175,15 @@ try {
         const page = await browser.tab(combo.vp);
         const result = { kind: 'stage', step, combo: combo.name, entry, states: [], failures: [] };
         result.entered = await openEntry(page, step, entry, combo.lang);
-        const phases = entry === 'direct' ? [0, 1, 2] : [0, 2];
+        const phases = entry === 'direct' ? Array.from({ length: FINAL_PHASE[step] + 1 }, (_, index) => index) : [0, FINAL_PHASE[step]];
         for (const phase of phases) {
           if (!await waitPhase(page, phase)) result.failures.push(`phase ${phase} timeout`);
           await sleep(450);
           const state = await page.evaluate(STATE);
+          if (step === 2 && combo.name === 'en-desktop' && entry === 'direct' && phase === 4) {
+            const negative = { ...state, text: state.text.replace('CompleteMessage(success=false)', '') };
+            if (checkState(result, negative, phase, combo.lang).some((failure) => failure.includes('CompleteMessage(success=false)'))) negativeControlDetected = true;
+          }
           const record = { phase, ...state, failures: checkState(result, state, phase, combo.lang) };
           result.failures.push(...record.failures);
           result.states.push(record);
@@ -196,18 +209,24 @@ try {
         const page = await browser.tab(width === 1440 ? {} : { width, height: 844, mobile: true });
         const result = { kind: 'deep', step, combo: `${lang}-${width}`, states: [], failures: [] };
         result.entered = await openEntry(page, step, 'direct', lang);
-        await waitPhase(page, 2);
+        await waitPhase(page, FINAL_PHASE[step]);
         await sleep(450);
         await page.evaluate(`if (!document.querySelector('#deep-panel').open) document.querySelector('.deep').click()`);
         if (!await waitFor(page, `document.querySelector('#deep-panel')?.open === true`)) result.failures.push('deep did not open');
         await sleep(250);
+        const expectedDeep = step === 2 ? ['can_accept_stream_before_payload', 'scheduler.abort(A)', 'CompleteMessage(success=False)', 'test_stage_streaming.py:789-825'] : [];
         const deep = await page.evaluate(`(() => {
           const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
           return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
             focusInside: panel.contains(document.activeElement), deepOverflow: body.scrollWidth - body.clientWidth,
-            pageOverflow: document.documentElement.scrollWidth - innerWidth, katexErrors: body.querySelectorAll('.katex-error').length };
+            pageOverflow: document.documentElement.scrollWidth - innerWidth, katexErrors: body.querySelectorAll('.katex-error').length,
+            hasSemantics: ${JSON.stringify(expectedDeep)}.every((text) => body.textContent.includes(text)),
+            wide: [...body.querySelectorAll('.katex-display, table, pre')].filter((el) => {
+              const r = el.getBoundingClientRect(), b = body.getBoundingClientRect();
+              return r.right > b.right + 1 || r.left < b.left - 1;
+            }).map((el) => ({ tag: el.tagName, className: String(el.className), text: el.textContent.replace(/\s+/g, ' ').trim().slice(0, 120) })) };
         })()`);
-        if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors) result.failures.push(`deep: ${JSON.stringify(deep)}`);
+        if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors || !deep.hasSemantics || deep.wide.length) result.failures.push(`deep: ${JSON.stringify(deep)}`);
         const stage = await page.evaluate(STATE);
         if (stage.minFont < 10 || stage.outOfSvg.length || stage.overlaps.length) result.failures.push(`drawer stage: minFont=${stage.minFont}, out=${stage.outOfSvg.length}, overlaps=${stage.overlaps.length}`);
         for (let i = 0; i < 6; i++) {
@@ -235,7 +254,8 @@ const summary = {
   stageStates: results.filter((r) => r.kind === 'stage').reduce((n, r) => n + r.states.length, 0),
   deepStates: results.filter((r) => r.kind === 'deep').length,
   minFont: Math.min(...results.filter((r) => r.kind === 'stage').flatMap((r) => r.states.map((s) => s.minFont))),
-  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))),
+  negativeControlDetected,
+  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))).concat(negativeControlDetected ? [] : [{ kind: 'probe', failure: 'negative control was not detected' }]),
 };
 writeFileSync(`${outDir}/report.json`, JSON.stringify({ summary, results }, null, 2));
 console.log(JSON.stringify(summary, null, 2));

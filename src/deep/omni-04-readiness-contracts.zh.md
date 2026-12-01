@@ -65,16 +65,17 @@ speech 路线的 `thinker` 配置了 `wait_for`、动态 `wait_for_fn` 和 `merg
 
 ## 第 2 步 · 早到的 chunk 按顺序存下
 
-> **一句话：** 整份结果还没到，`talker_ar` 也能把 `thinker` 的 chunk 按到达顺序存好。
+> **一句话：** `talker_ar` 允许按顺序存早到的 chunk；没有这项允许，早到 chunk 会中止请求并产生失败完成。
 
 ### 图上是什么
 
 - 本步是 buffered stream 的 `store 1 of 2` 阶段。**buffered stream** 让早到的 chunk 在整份结果到达前按顺序等待。
 - **chunk** 是一小段结果。交接路线是 `thinker → talker_ar`；0、1、2 是本例的 chunk 编号。
-- 同一个流面板从 1 个 chunk 增长到 3 个。每个已收到的 chunk 都是蓝底，橙框只标最新到的一段；灰虚线表示整份结果还没到。
+- `实际配置 · 允许`面板从 1 个 chunk 增长到 3 个。每个已收到的 chunk 都是蓝底，橙框只标最新到的一段；灰虚线表示整份结果还没到。
 - 前两相的整份结果格保留灰虚线。第三相 payload 到达，同一串 chunk 写成 `prefetched_chunks = [0,1,2]`，表示已存列表不重排地附到 payload。
-- 这个 stage 允许整份结果还没到就先收流数据。是否允许由 stage 配置决定，不是所有 stage 都通用。
-- 本图只画接收和保存，不表示请求已开始构建或计算。
+- **opt in** 表示这个 stage 允许整份结果还没到就先收流数据。是否允许由 stage 配置决定，不是所有 stage 都通用。
+- `新例子 · 同一 A`面板重新开始，保留请求 A 和 chunk 0，但关闭这项允许。scheduler 待办列表一直为空。第四相调用 `scheduler.abort(A)`，也就是停止请求。第五相显示失败通知 `CompleteMessage(success=false)`，并用红色色块标出「红 = 请求失败」。
+- 拒绝分支不会进入请求构建。两个面板都不表示计算已经开始。
 
 ### 公式
 
@@ -96,10 +97,12 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 | 1 | $[c_0]$ | 1 | 还未到 |
 | 2 | $[c_0,c_1]$ | 2 | 还未到 |
 | 3 | $[c_0,c_1,c_2]$ | 3 | 已到 |
+| 4 · 另起构造开始 | $[]$ | 0 | 还未到；已调用 abort |
+| 5 · 同一构造开始 | $[]$ | 0 | 还未到；已发失败完成 |
 
 ### chunk 存在哪里
 
-`talker_stage` 配置了 `can_accept_stream_before_payload=True`。chunk 比请求 payload 早到时，`Stage.route_stream_item_or_fail()` 只给允许这样做的 stage 打开 pre-payload 流路径；不允许时会中止这个请求。发送方按每个请求和目标分别递增 chunk 编号。
+`talker_stage` 配置了 `can_accept_stream_before_payload=True`；普通 `Stage` 默认是 `False`。chunk 比请求 payload 早到时，`Stage.route_stream_item_or_fail()` 只给允许这样做的 stage 打开 pre-payload 流路径。不允许时，chunk 不进入 scheduler inbox。stage 先调用 `scheduler.abort(A)`，再调用 `send_failure(A)`，发出 `CompleteMessage(success=False)` 后清理请求状态。发送方按每个请求和目标分别递增 chunk 编号。
 
 如果 `OmniScheduler` 还不认识这个请求，`on_stream_chunk()` 会把每个 `StreamItem` 依次追加到 <code>pending_<wbr>stream_<wbr>ingress[<wbr>request_id].<wbr>chunks</code>。整份 `StagePayload` 到达后，scheduler 把这个列表移到 <code>payload.<wbr>prefetched_<wbr>chunks</code>，不重排。顺序保证属于同一 request/source receive lane；chunk 编号不是跨请求或跨来源的全局排序。这里的「整份结果」是普通的终止 payload，不是把所有 chunk 拼成一个大对象。
 
@@ -107,13 +110,15 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 
 ### 边界与出处
 
-本步不讲背压、传输、chunk 消费、完成、数据释放和请求构建阈值。3 个 chunk 是教学例子，不是固定的流长度。
+本步不讲背压、传输、chunk 消费、成功完成、数据释放和请求构建阈值。3 个 chunk 是教学例子，不是固定的流长度。关闭 flag 的运行是另起构造开始，不是实际配置成功后的另一种后续结果。
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>f6827ed1<wbr>907e392f<wbr>d67d5f13<wbr>fa315c01<wbr>6e2056e8</code>：
 
 - [`thinker` 向 `talker_ar` 发流：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:170-185</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L170-L185)。
 - [`talker_ar` 允许 pre-payload 流数据：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:212-242</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L212-L242)。
 - [stage 接收或拒绝早到的 chunk：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:1024-1046,1238-1257</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L1024-L1046)。
+- [默认 flag 与失败完成：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:148,2584-2601</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2584-L2601)。
+- [默认拒绝测试检查空 inbox 和一次失败完成：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>stage_<wbr>streaming.py:789-825</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/tests/unit_test/pipeline/test_stage_streaming.py#L789-L825)。
 - [接收任务按 request/source lane 串接：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:571-648,700-730</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L571-L648)。
 - [chunk 编号按请求和目标递增：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2215-2229</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2215-L2229)。
 - [未知请求按到达顺序积累 chunk：<code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3639-3653</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L3639-L3653)。

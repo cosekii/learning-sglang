@@ -25,8 +25,8 @@
     caption: 'Thinker hands over the request only when both whole results arrive: a one-shot handoff.',
     captionZh: '两份完整结果都到齐，thinker 才交出请求：这叫 one-shot handoff。',
   }, {
-    caption: 'A chunk is one small piece of a result. Talker_ar stores early chunks in arrival order before the whole result arrives.',
-    captionZh: 'chunk 是一小段结果。整份结果还没到，talker_ar 先按到达顺序存好。',
+    caption: 'Talker_ar opts in to store early chunks in order. Without that opt-in, an early chunk fails the request.',
+    captionZh: 'talker_ar 允许先存早到的 chunk。没这项允许，早到 chunk 会让请求失败。',
   }, {
     caption: 'By default, five usable chunks can start building the request early. A finished stream can also start building with fewer chunks.',
     captionZh: '默认存够 5 段可用 chunk 就能提前构建。流结束后，不够 5 段也能构建。',
@@ -46,7 +46,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [3, 3, 3, 3, 5, 4];
+  const PHASE_COUNTS = [3, 5, 3, 3, 5, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -74,7 +74,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [400, 400, 500, 400, 690, 720][step] : [340, 340, 390, 450, 480, 450][step]);
+  const H = $derived(phone ? [400, 650, 500, 400, 690, 720][step] : [340, 500, 390, 450, 480, 450][step]);
   const terminalPanels = $derived([
     { key: 'done', title: t('NORMAL END', '正常结束'), method: 'put_done(A)', signal: 'StreamSignal(is_done=true)', result: 'get(A) → None', at: 1, color: 'var(--accent)', soft: 'var(--accent-soft)' },
     { key: 'error', title: t('FAILURE', '失败'), method: 'put_error(A, E)', signal: 'StreamSignal(error=E)', result: 'get(A) raises E', at: 2, color: 'var(--gen)', soft: 'var(--gen-soft)' },
@@ -108,7 +108,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('A chunk is one small piece of a result. Talker_ar accepts early thinker chunks and stores them in arrival order before the whole result arrives. The example shows one, two, then three stored chunks. Storage does not imply computation has started.', 'chunk 是一小段结果。整份结果还没到，talker_ar 也允许接收 thinker 的 chunk，并按到达顺序存下。本例依次存下 1、2、3 段；存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。') : step === 4 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('An image-only speech request needs complete image_encoder and preprocessing inputs. With zero or one of the two inputs, thinker waits. With both inputs, thinker dispatches the request to the scheduler. This waiting rule is a one-shot handoff.', '只有图的 speech 请求需要 image_encoder 和 preprocessing 的完整输入。两份输入到 0 份或 1 份时，thinker 等待；两份都到齐时，thinker 把请求交给 scheduler。这种等待规则叫 one-shot handoff。') : step === 1 ? t('Talker_ar opts in to store one, two, then three early chunks in arrival order. In a fresh example with opt-in off, chunk zero does not enter the scheduler\'s to-do list. The stage aborts request A and sends a failure notice with success false. Storage does not imply computation has started.', 'talker_ar 允许按到达顺序存下 1、2、3 段早到 chunk。新例子关闭这项允许，chunk 0 不进入 scheduler 待办列表；stage 中止请求 A，并发送 success=false 的失败通知。存下不表示开始计算。') : step === 2 ? t('The default early-build minimum is five usable chunks. Four usable chunks with an open stream wait; five can enter the request builder. A finished stream can also enter with two usable chunks. Entering the builder does not mean GPU work has started.', '默认至少 5 段可用 chunk 才能提前构建。流未结束时，4 段等待，5 段进入请求构建器；流已结束时，2 段也能进入。进入构建器不表示 GPU 已开始计算。') : step === 3 ? t('Feedback is input produced by the current talker step for the next step. In this example, the next thinker text arrives first and waits for feedback. When feedback arrives, both inputs are ready. They then combine into the next talker input. The thinker text stream stays open.', 'feedback 是当前 talker 步为下一步准备的输入。本例下一段 thinker 文字先到，等 feedback；feedback 到达后，两份输入就绪，再合成下一步 talker 输入。thinker 文字流始终未结束。') : step === 4 ? t('Three separate StreamQueue cases show normal completion, failure and cleanup. Done returns None, error raises the stored exception, and close removes the queue, returns None and drops a late chunk.', '三个独立 StreamQueue 情况分别展示正常结束、失败和清理。done 返回 None，error 抛出保存的错误，close 移除队列、返回 None 并丢弃迟到的 chunk。') : t('A Qwen3OmniPipelineState has three stream_state fields: token ids 7 and 11, text Hi, and emitted text H. store_state writes them into payload.data. load_state restores all three unchanged.', 'Qwen3OmniPipelineState 的 stream_state 有三个字段：token ids 7 和 11、文字 Hi、已输出文字 H。store_state 把它们写进 payload.data，load_state 原样还原。')}>
       {#if step === 0}
       {@const arrived = READINESS_ONE_SHOT_ARRIVED_COUNTS[Math.min(phase, READINESS_ONE_SHOT_ARRIVED_COUNTS.length - 1)]}
       {@const canDispatch = arrived === READINESS_ONE_SHOT_REQUIRED_COUNT}
@@ -154,57 +154,113 @@
       {:else if step === 1}
       {@const count = READINESS_STREAM_STORED_COUNTS[Math.min(phase, READINESS_STREAM_STORED_COUNTS.length - 1)]}
       {@const wholeArrived = READINESS_STREAM_WHOLE_ARRIVED[Math.min(phase, READINESS_STREAM_WHOLE_ARRIVED.length - 1)]}
+      {@const rejectStarted = phase >= 3}
+      {@const failureSent = phase >= 4}
       <text x={phone ? 15 : 20} y="20" class="tag strong">chunk = {t('one small piece of a result', '一小段结果')}</text>
       <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
       <text x={phone ? 31 : 36} y="42" class="tag">{t('received', '已收到')}</text>
       <rect x={phone ? 118 : 130} y="33" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--gen)" />
       <text x={phone ? 134 : 146} y="42" class="tag">{t('new chunk', '新到的小段')}</text>
       <text x={phone ? 15 : 20} y="64" class="tag">thinker → talker_ar · {t('chunk numbers start at 0', 'chunk 编号从 0 开始')}</text>
-      <text x={phone ? 15 : 20} y="86" class="tag">{t('Early chunks: save in order before whole result', '整份结果还没到，也能按到达顺序先存')}</text>
+      <text x={phone ? 15 : 20} y="86" class="tag">{t('opt in = this stage allows early chunks', 'opt in = 这个 stage 允许早到 chunk')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 95 : 16} />
 
       {#if !phone}
-        {@const panel = { x: 255, y: 100, w: 210, h: 170 }}
-        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x={panel.x + 12} y={panel.y + 23} class="rowlabel">{count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
-        <text x={panel.x + 12} y={panel.y + 48} class="mono">thinker → talker_ar</text>
+        {@const accepted = { x: 30, y: 110, w: 310, h: 220 }}
+        {@const rejected = { x: 380, y: 110, w: 310, h: 220 }}
+        <rect data-stream="accepted-panel" x={accepted.x} y={accepted.y} width={accepted.w} height={accepted.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={accepted.x + 12} y={accepted.y + 23} class="rowlabel">{t('SHIPPED · OPT IN', '实际配置 · 允许')}</text>
+        <text x={accepted.x + 12} y={accepted.y + 47} class="tag">{count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
+        <text x={accepted.x + 12} y={accepted.y + 68} class="mono">thinker → talker_ar</text>
         {#each READINESS_STREAM_CHUNK_IDS.slice(0, count) as chunkId, j}
           {@const isNew = j === count - 1}
-          <rect data-stream="chunk" data-chunk={chunkId} x={panel.x + 15 + j * 48} y={panel.y + 60} width="40" height="32" rx="6" fill="var(--accent-soft)" stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} style="transition: stroke 300ms" />
-          <text x={panel.x + 35 + j * 48} y={panel.y + 81} text-anchor="middle" class="mono">{chunkId}</text>
+          <rect data-stream="chunk" data-chunk={chunkId} x={accepted.x + 15 + j * 48} y={accepted.y + 82} width="40" height="32" rx="6" fill="var(--accent-soft)" stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} style="transition: stroke 300ms" />
+          <text x={accepted.x + 35 + j * 48} y={accepted.y + 103} text-anchor="middle" class="mono">{chunkId}</text>
         {/each}
-        <rect data-stream="payload" x={panel.x + 12} y={panel.y + 113} width={panel.w - 24} height="44" rx="6" fill={wholeArrived ? 'var(--accent-soft)' : 'white'} stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        <rect data-stream="payload" x={accepted.x + 12} y={accepted.y + 135} width={accepted.w - 24} height="44" rx="6" fill={wholeArrived ? 'var(--accent-soft)' : 'white'} stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
         {#if wholeArrived}
-          <text x={panel.x + panel.w / 2} y={panel.y + 130} text-anchor="middle" class="tag strong">{t('payload · arrived', 'payload · 已到')}</text>
-          <text data-stream="attached" x={panel.x + panel.w / 2} y={panel.y + 147} text-anchor="middle" class="mono">prefetched_chunks = [0,1,2]</text>
+          <text x={accepted.x + accepted.w / 2} y={accepted.y + 152} text-anchor="middle" class="tag strong">{t('payload · arrived', 'payload · 已到')}</text>
+          <text data-stream="attached" x={accepted.x + accepted.w / 2} y={accepted.y + 169} text-anchor="middle" class="mono">prefetched_chunks = [0,1,2]</text>
         {:else}
-          <text x={panel.x + panel.w / 2} y={panel.y + 136} text-anchor="middle" class="tag strong">{t('whole result · not yet', '整份结果 · 还未到')}</text>
+          <text x={accepted.x + accepted.w / 2} y={accepted.y + 158} text-anchor="middle" class="tag strong">{t('whole result · not yet', '整份结果 · 还未到')}</text>
+        {/if}
+        <text x={accepted.x + 12} y={accepted.y + 204} class="tag">{t('early chunks wait in arrival order', '早到 chunk 按到达顺序等待')}</text>
+
+        <rect data-stream="reject-panel" x={rejected.x} y={rejected.y} width={rejected.w} height={rejected.h} rx="12" fill="var(--bg)" stroke={failureSent ? 'var(--eos)' : 'var(--faint)'} stroke-dasharray={rejectStarted ? '0' : '4 3'} style="transition: stroke 300ms" />
+        <text x={rejected.x + 12} y={rejected.y + 23} class="rowlabel">{t('NEW EXAMPLE · SAME A', '新例子 · 同一 A')}</text>
+        <text x={rejected.x + 12} y={rejected.y + 47} class="tag">{t('fresh start · opt in off', '重新开始 · 关闭允许')}</text>
+        <text data-stream="reject-flag" x={rejected.x + 12} y={rejected.y + 72} class="tag">can_accept_stream_before_payload = false</text>
+        {#if rejectStarted}
+          <rect data-stream="reject-chunk" x={rejected.x + 15} y={rejected.y + 90} width="40" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--gen)" stroke-width="2" />
+          <text x={rejected.x + 35} y={rejected.y + 111} text-anchor="middle" class="mono">0</text>
+          <text x={rejected.x + 65} y={rejected.y + 111} class="tag">{t('chunk 0 arrives first', 'chunk 0 先到')}</text>
+          <text data-stream="empty-inbox" x={rejected.x + 12} y={rejected.y + 147} class="tag strong">{t('0 stored · scheduler\'s to-do list empty', '0 段已存 · scheduler 待办列表为空')}</text>
+          {#if failureSent}
+            <text data-stream="failure" x={rejected.x + 12} y={rejected.y + 164} class="tag" style="fill:var(--eos)">{t('failure notice · CompleteMessage(success=false)', '失败通知 · CompleteMessage(success=false)')}</text>
+            <text x={rejected.x + 12} y={rejected.y + 186} class="tag">{t('early chunk rejected before the whole request', '整份请求还没到，早到 chunk 被拒绝')}</text>
+            <rect data-stream="failure-swatch" x={rejected.x + 12} y={rejected.y + 199} width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x={rejected.x + 28} y={rejected.y + 208} class="tag">{t('red = failed request', '红 = 请求失败')}</text>
+          {:else}
+            <text data-stream="abort" x={rejected.x + 12} y={rejected.y + 164} class="mono">scheduler.abort(A)</text>
+            <text x={rejected.x + 12} y={rejected.y + 186} class="tag">{t('abort = stop the request', 'abort = 停止请求')}</text>
+            <text x={rejected.x + 12} y={rejected.y + 208} class="tag">{t('no request building', '不进入请求构建')}</text>
+          {/if}
+        {:else}
+          <text x={rejected.x + rejected.w / 2} y={rejected.y + 130} text-anchor="middle" class="tag">{t('only the permission changes', '只改变这项允许')}</text>
+          <text x={rejected.x + rejected.w / 2} y={rejected.y + 153} text-anchor="middle" class="tag">{t('this run starts after the shipped run', '实际配置演完后再开始')}</text>
         {/if}
       {:else}
-        {@const y = 104}
-        <rect x="10" y={y} width="280" height="124" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x="18" y={y + 15} class="rowlabel">{count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
+        {@const acceptedY = 104}
+        {@const rejectedY = 320}
+        <rect data-stream="accepted-panel" x="10" y={acceptedY} width="280" height="190" rx="9" fill="var(--bg)" stroke="var(--line)" />
+        <text x="18" y={acceptedY + 20} class="rowlabel">{t('SHIPPED · OPT IN', '实际配置 · 允许')}</text>
+        <text x="18" y={acceptedY + 43} class="tag">{count} {t(count === 1 ? 'chunk stored' : 'chunks stored', '段已存')}</text>
+        <text x="18" y={acceptedY + 65} class="mono">thinker → talker_ar</text>
         {#each READINESS_STREAM_CHUNK_IDS.slice(0, count) as chunkId, j}
           {@const isNew = j === count - 1}
-          <rect data-stream="chunk" data-chunk={chunkId} x={18 + j * 42} y={y + 25} width="34" height="32" rx="6" fill="var(--accent-soft)" stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} style="transition: stroke 300ms" />
-          <text x={35 + j * 42} y={y + 46} text-anchor="middle" class="mono">{chunkId}</text>
+          <rect data-stream="chunk" data-chunk={chunkId} x={18 + j * 42} y={acceptedY + 78} width="34" height="32" rx="6" fill="var(--accent-soft)" stroke={isNew ? 'var(--gen)' : 'var(--accent)'} stroke-width={isNew ? 2 : 1} style="transition: stroke 300ms" />
+          <text x={35 + j * 42} y={acceptedY + 99} text-anchor="middle" class="mono">{chunkId}</text>
         {/each}
-        <rect data-stream="payload" x="18" y={y + 67} width="262" height="44" rx="6" fill={wholeArrived ? 'var(--accent-soft)' : 'white'} stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
+        <rect data-stream="payload" x="18" y={acceptedY + 128} width="262" height="44" rx="6" fill={wholeArrived ? 'var(--accent-soft)' : 'white'} stroke={wholeArrived ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={wholeArrived ? '0' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
         {#if wholeArrived}
-          <text x="149" y={y + 84} text-anchor="middle" class="tag strong">{t('payload · arrived', 'payload · 已到')}</text>
-          <text data-stream="attached" x="149" y={y + 101} text-anchor="middle" class="tag">prefetched = [0,1,2]</text>
+          <text x="149" y={acceptedY + 145} text-anchor="middle" class="tag strong">{t('payload · arrived', 'payload · 已到')}</text>
+          <text data-stream="attached" x="149" y={acceptedY + 162} text-anchor="middle" class="tag">prefetched = [0,1,2]</text>
         {:else}
-          <text x="149" y={y + 92} text-anchor="middle" class="tag strong">{t('whole · not yet', '整份 · 还未到')}</text>
+          <text x="149" y={acceptedY + 151} text-anchor="middle" class="tag strong">{t('whole · not yet', '整份 · 还未到')}</text>
+        {/if}
+
+        <rect data-stream="reject-panel" x="10" y={rejectedY} width="280" height="230" rx="9" fill="var(--bg)" stroke={failureSent ? 'var(--eos)' : 'var(--faint)'} stroke-dasharray={rejectStarted ? '0' : '4 3'} style="transition: stroke 300ms" />
+        <text x="18" y={rejectedY + 23} class="rowlabel">{t('NEW EXAMPLE · SAME A', '新例子 · 同一 A')}</text>
+        <text x="18" y={rejectedY + 47} class="tag">{t('fresh start · opt in off', '重新开始 · 关闭允许')}</text>
+        <text data-stream="reject-flag" x="18" y={rejectedY + 72} class="tag">can_accept_stream_before_payload = false</text>
+        {#if rejectStarted}
+          <rect data-stream="reject-chunk" x="18" y={rejectedY + 90} width="34" height="32" rx="6" fill="var(--accent-soft)" stroke="var(--gen)" stroke-width="2" />
+          <text x="35" y={rejectedY + 111} text-anchor="middle" class="mono">0</text>
+          <text x="62" y={rejectedY + 111} class="tag">{t('chunk 0 arrives first', 'chunk 0 先到')}</text>
+          <text data-stream="empty-inbox" x="18" y={rejectedY + 147} class="tag strong">{t('0 stored · to-do list empty', '0 段已存 · 待办列表为空')}</text>
+          {#if failureSent}
+            <text data-stream="failure" x="18" y={rejectedY + 164} class="tag" style="fill:var(--eos)">{t('failure notice · CompleteMessage(success=false)', '失败通知 · CompleteMessage(success=false)')}</text>
+            <text x="18" y={rejectedY + 186} class="tag">{t('early chunk rejected before whole request', '整份请求还没到，早到 chunk 被拒绝')}</text>
+            <rect data-stream="failure-swatch" x="18" y={rejectedY + 199} width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="34" y={rejectedY + 208} class="tag">{t('red = failed request', '红 = 请求失败')}</text>
+          {:else}
+            <text data-stream="abort" x="18" y={rejectedY + 164} class="mono">scheduler.abort(A)</text>
+            <text x="18" y={rejectedY + 186} class="tag">{t('abort = stop the request', 'abort = 停止请求')}</text>
+            <text x="18" y={rejectedY + 208} class="tag">{t('no request building', '不进入请求构建')}</text>
+          {/if}
+        {:else}
+          <text x="150" y={rejectedY + 130} text-anchor="middle" class="tag">{t('only the permission changes', '只改变这项允许')}</text>
+          <text x="150" y={rejectedY + 153} text-anchor="middle" class="tag">{t('starts after the shipped run', '实际配置演完后再开始')}</text>
         {/if}
       {/if}
 
       {#if phone}
-        <text data-map="buffered-gloss" x="150" y="254" text-anchor="middle" class="tag strong">{t('buffered stream = early chunks wait in order', 'buffered stream = 早到 chunk 按顺序等待')}</text>
-        <text data-map="buffered-store" x="150" y="280" text-anchor="middle" class="tag strong">{t('2 of 3 · store 1 of 2', '2 of 3 · store 1 of 2')}</text>
+        <text data-map="buffered-gloss" x="150" y="575" text-anchor="middle" class="tag strong">{t('buffered stream = early chunks wait in order', 'buffered stream = 早到 chunk 按顺序等待')}</text>
+        <text data-map="buffered-store" x="150" y="600" text-anchor="middle" class="tag strong">{t('2 of 3 · store 1 of 2', '2 of 3 · store 1 of 2')}</text>
       {:else}
-        <text data-map="buffered-store" x="360" y="292" text-anchor="middle" class="tag strong">{t('buffered stream · 2 of 3 · store 1 of 2 = early chunks wait in order', 'buffered stream · 2 of 3 · store 1 of 2 = 早到 chunk 按顺序等待')}</text>
+        <text data-map="buffered-store" x="360" y="380" text-anchor="middle" class="tag strong">{t('buffered stream · 2 of 3 · store 1 of 2 = early chunks wait in order', 'buffered stream · 2 of 3 · store 1 of 2 = 早到 chunk 按顺序等待')}</text>
       {/if}
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('This result has 3 chunks; others can have more or fewer.', '本例有 3 小段，别的结果可以更多或更少。')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t(phone ? 'Shipped run: 3 chunks; other results vary.' : 'The shipped run has 3 chunks; other results can have more or fewer.', phone ? '实际配置 3 小段；其他结果可不同' : '实际配置的例子有 3 小段，别的结果可以更多或更少。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Saving does not start work · Next: when does it start?', '存下不等于开始算。下一步：何时能开始算？')}</text>
       {:else if step === 2}
       {@const main = phase === 0 ? READINESS_BUILD_SNAPSHOTS[0] : READINESS_BUILD_SNAPSHOTS[1]}
