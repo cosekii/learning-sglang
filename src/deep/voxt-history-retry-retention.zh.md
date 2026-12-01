@@ -318,7 +318,7 @@ $$ \text{row}' = \mathrm{retry}(\text{audio.wav},\ \text{settings now}),\qquad \
 
 - 画面按顺序形成：先出现字段表头，字段一组一组到达——`id`/`created_at`/`kind`，再 `app`/`text`/`heard`，再 `instruction`/`target_lang`，再 `selection`/`typed`——同时表格下面一个 JSON 对象逐键变长。例子是一条 `app = Mail` 的听写记录。
 - 表的每一行是 `historyapi.Row` 的一个字段；右列写着它什么时候会进对象。
-- `id`、`created_at`、`kind`、`text`、`heard` 总是有键。`heard` 的值可以是空字符串：改写会清空它（`row.go:39-41`）。
+- `id`、`created_at`、`kind`、`text`、`heard` 总是有键。`heard` 的值可以是空字符串：带口述指令的改写会清空它（`row.go:39-41`）。
 - `app` 只在知道应用时有；`instruction` 只在带口述的改写里有；`target_lang` 只在翻译里有；`selection` 要在「包含选中文字」打开、而且真的有选中文字时才有；`typed` 还要同时满足该设置、改写、口述和输入文字。
 - 对象在六个键处停住：这条记录没有 `instruction`、`target_lang`、`selection` 和 `typed`。它下面的注解说文件里这个对象是一行。
 
@@ -326,7 +326,7 @@ $$ \text{row}' = \mathrm{retry}(\text{audio.wav},\ \text{settings now}),\qquad \
 
 `historyapi.Row` 是结构定义；结构体从 `Voxt/internal/historyapi/row.go:22` 开始。`omitempty` 标在 `app`、`instruction`、`target_lang`、`selection`、`typed` 上（`row.go:26`、`row.go:29-32`）。JSONL 渲染器把整行编码（`render.go:38-42`），所以空的可选字段连键都不出现。
 
-`heard` 是识别写出来的文字；`text` 是最后交付的文字，经过词典和整理。改写没有听写，所以 `heard` 的值是空的，但键还在，因为 `heard` 没有 `omitempty`。
+`heard` 是识别写出来的文字；`text` 是最后交付的文字，经过词典和整理。`FromEntry` 只在「这一行是改写**且** `PromptText` 非空」时清空 `heard`（`row.go:39-41`），所以带口述指令的改写导出的 `heard` 是空值，但键还在，因为 `heard` 没有 `omitempty`。这个判断的后半句是给旧记录用的：`PromptText` 为空的改写记录会把 `RawText` 留在 `heard` 里，`TestRowRewriteTypedFollowsSelection` 用 `legacy.RawText = "legacy answer"`、`row.Heard == "legacy answer"` 固定了这个行为（`row_test.go`）。
 
 $$
 \begin{aligned}
@@ -363,12 +363,13 @@ $$
 
 ### 代入图上的数
 
-| 记录 | 对象里的键 |
+| 记录（除注明外，选中文字设置关着） | 对象里的键 |
 |---|---|
 | 听写，应用未知 | 10 个里的 5 个：`id`、`created_at`、`kind`、`text`、`heard` |
 | 听写，Mail | 10 个里的 6 个：多一个 `app` |
 | 翻译，Mail，口述 | 10 个里的 7 个：多一个 `target_lang`；没有 `instruction` |
 | 翻译，Mail，有选中文字 | 10 个里的 8 个：多一个 `selection` |
+| 改写，Mail，没有口述指令（旧记录） | 10 个里的 6 个：没有 `instruction`；`heard` 保留 `RawText` |
 | 改写，Mail，口述指令 | 10 个里的 7 个：多一个 `instruction`；`heard` 是空字符串 |
 | 改写，Mail，口述指令 + 输入文字，有选中文字 | 10 个里的 9 个：多 `instruction`、`selection`、`typed`；没有 `target_lang` |
 

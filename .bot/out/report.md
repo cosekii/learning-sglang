@@ -6057,3 +6057,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复跑（`node .bot/out/voxt21-focus.mjs`，BASE 默认 4321）**：**240 状态、0 missing、targetFailures 0、nullTargetCount 0、gated 0、open 0**，exit 0，最低字号 **10.130859375 CSS px**。8 个末相（Step 5／6 × 英中 × 桌面／390）实测：手机 Step 5 框 `y=526 h=160` 含 y 666.95–680.55；手机 Step 6 框 `y=394 h=92` 含 398.95–474.55；target 均 `contained`。
 - **硬门**：build **77 页**；`BOOK=voxt ONLY=21` transcript 6 steps 零 diff；readability 6 步 0 机械问题；deep-check 6 sections ok；zh-check all clear；mobile 英中三宽度 no layout breaks；`git diff --check` 干净。
 - **边界**：只改导读框几何与探针，未改 caption／MDX／deep／numbers／transcript，不重打机制分，不改 Voxt 21 既有 141/144 NO-GO。当前模型无图像输入，仅报 DOM 几何与硬门结果；未跑全站回归、真实 Voxt、GPU 或主人视觉验收。
+
+---
+
+## 2026-12-01 · lane d · Voxt 09 Step 7 JSONL 缺 `heard` 与键数错误（Voxt-31）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `6503f836`，工作树干净。按 direction 的 lane d 取本线第一个 P1 **Voxt-31**（Ch.9 `history-retry-retention` Step 7）。只改该步：`HistoryRetryRetention.svelte` 的 JSON 示例与字段条件、双语 ARIA、双语 deep 的字段表和组合表、MDX 的第 7 步出处段；未改 caption、其他步、其他章或第 1 本英文原文。
+- **复现（pinned `3a31bd72`）**：`historyapi.Row` 的 `heard` 没有 `omitempty`（`row.go:28`），键总在；`FromEntry` 只在「改写**且** `PromptText` 非空」时把值清空（`row.go:39-41`）。`PromptText` 为空的旧改写记录保留 `RawText`，`row_test.go` 的 `TestRowRewriteTypedFollowsSelection` 用 `legacy.RawText = "legacy answer"`、`row.Heard == "legacy answer"` 固定了这个反例。旧舞台的对象行只有 5 个键就收尾，缺 `heard`，与表里 `heard = always` 矛盾。旧 deep 的「8 of 10／9 of 10／10 of 10」也不能由结构反算：`selection` 要设置打开且真有选中文字（`row.go:44-45`），`typed` 还要改写、口述和输入文字（`row.go:46-48`）；`instruction` 只属改写、`target_lang` 只属翻译（`write.go:37-38,191-192`）。
+- **修复**：对象行补上 `"heard":"send it to Priya."`，并在同一相位（app/text/heard 那组）收尾；舞台注明文件里是一行、这里为排版折开。表里 `selection`／`typed` 改成真实条件，`heard` 保留「总是」，deep 补一句「键总在；带口述指令的改写值为空，没有口述的旧改写记录保留 `RawText`」。组合表按结构逐行重算：听写未知应用 **5**、听写 Mail **6**、翻译 Mail **7**、翻译 Mail 有选中文字 **8**、改写 Mail 无口述的旧记录 **6**、改写 Mail 口述 **7**、改写 Mail 口述+输入文字+选中文字 **9**；并写明没有记录十个键全有，因为 `instruction` 与 `target_lang` 分属两种 kind，最多九个。删掉旧的「键数不是重点」一句。
+- **硬门（本地 dev 4321）**：`npm run build` **77 页**通过；`BOOK=voxt ONLY=9 npm run transcript` 9 steps、无 flag；`BOOK=voxt ONLY=9 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt ONLY=9 STEP=7 LANG=zh npm run mobile` 中文步字号门通过；`BOOK=voxt node scripts/deep-check.mjs 9` ok；`BOOK=voxt ONLY=9 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=9 STEP=7 npm run readability` 0 机械问题。
+- **几何证据（DOM，非视觉）**：英中 × 桌面／390 手机、`?step=7` 末相逐 `<text>` 取 `getBBox()`：舞台出界 **0**、两两重叠 **0**；桌面对象最长行 `x2=427.7 < 720`，手机 `x2=260 < 300`；`loops` 徽标与说明行、脚注均无相交。对象实际键为 `id`、`created_at`、`kind`、`app`、`text`、`heard` 六个。
+- **评分边界**：只修事实与呈现，不重打整章机制分，不改 Voxt 09 既有 **216/216 GO** 的固定 verdict；Voxt-31 是否关闭归协调固定复审，不自行核销。Voxt-39／40／38 与六章 drawer 矩阵仍按 direction 后续处理。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **复审修正**：上一版把规则写成「所有改写都清空 `heard`」，与 `row.go:39-41` 的 `PromptText != ""` 条件和 `row_test.go` 的 legacy 反例不符。已把英中 deep、MDX 和报告收窄为「带口述指令的改写」，组合表补「改写，无口述指令（旧记录）**6**」一行。
+- **清理与下一步**：本轮自起的 4321 dev server 收尾停止；headless Chrome 由脚本自关。首个教程提交 `3ca1371d`（rebase 到 `a0a59781` 后推送 origin），复审修正随后单独提交并推送。下一轮取 **Voxt-39**（Ch.18 Step 2 `never runs` 绝对词）。
+- **注**：本报告未单独提交，避免 report-only commit；随下一轮教程提交带上。

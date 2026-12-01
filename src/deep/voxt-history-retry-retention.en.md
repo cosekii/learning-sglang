@@ -318,7 +318,7 @@ The row and the recording have their clocks. Step 7 shows what leaves the Mac wh
 
 - The picture builds in order: the field header, then the fields group by group — `id`/`created_at`/`kind`, then `app`/`text`/`heard`, then `instruction`/`target_lang`, then `selection`/`typed` — while one JSON object below the table grows key by key. The example object is a Transcribe row with `app = Mail`.
 - The rows are the ten fields of `historyapi.Row`; the right column says when each one is in the object.
-- `id`, `created_at`, `kind`, `text` and `heard` are always keys. `heard` can hold an empty string: a Rewrite clears it (`row.go:39-41`).
+- `id`, `created_at`, `kind`, `text` and `heard` are always keys. `heard` can hold an empty string: a Rewrite with a spoken instruction clears it (`row.go:39-41`).
 - `app` is there only when the app is known. `instruction` only for a Rewrite with spoken words. `target_lang` only for a Translate. `selection` only with include selected text on and text actually selected. `typed` needs that setting, a Rewrite, a spoken instruction, and typed text.
 - The object stops growing at six keys: this row has none of `instruction`, `target_lang`, `selection` or `typed`. The note under it says the file holds the object on one line.
 
@@ -326,7 +326,7 @@ The row and the recording have their clocks. Step 7 shows what leaves the Mac wh
 
 `historyapi.Row` is the schema; the struct starts at `Voxt/internal/historyapi/row.go:22`. The `omitempty` tags are on `app`, `instruction`, `target_lang`, `selection` and `typed` (`row.go:26`, `row.go:29-32`). The JSONL renderer encodes the whole row (`render.go:38-42`), so an empty optional field produces no key.
 
-`heard` is the text recognition wrote; `text` is what was delivered, after the dictionary and cleanup. A Rewrite has no dictation, so its `heard` value is empty, but the key stays because `heard` has no `omitempty`.
+`heard` is the text recognition wrote; `text` is what was delivered, after the dictionary and cleanup. `FromEntry` clears `heard` only when the row is a Rewrite **and** its `PromptText` is not empty (`row.go:39-41`), so a Rewrite with a spoken instruction exports an empty `heard` and the key stays, because `heard` has no `omitempty`. The second half of that guard matters for older rows: a rewrite row with an empty `PromptText` keeps its `RawText` in `heard`, the case `TestRowRewriteTypedFollowsSelection` pins with `legacy.RawText = "legacy answer"` and `row.Heard == "legacy answer"` (`row_test.go`).
 
 $$
 \begin{aligned}
@@ -363,12 +363,13 @@ Source for each field:
 
 ### Plugging in the stage's numbers
 
-| Row | Keys in the object |
+| Row (selection off unless it says text selected) | Keys in the object |
 |---|---|
 | Transcribe, unknown app | 5 of 10: `id`, `created_at`, `kind`, `text`, `heard` |
 | Transcribe, Mail | 6 of 10: adds `app` |
 | Translate, Mail, spoken text | 7 of 10: adds `target_lang`; no `instruction` |
 | Translate, Mail, text selected | 8 of 10: adds `selection` |
+| Rewrite, Mail, no spoken instruction (an older row) | 6 of 10: no `instruction`; `heard` keeps its `RawText` |
 | Rewrite, Mail, spoken instruction | 7 of 10: adds `instruction`; `heard` is an empty string |
 | Rewrite, Mail, spoken instruction + typed text, text selected | 9 of 10: adds `instruction`, `selection`, `typed`; no `target_lang` |
 
