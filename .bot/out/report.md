@@ -1,3 +1,25 @@
+## 2026-12-01 01:40 PST · lane d · Voxt-21 图外内容标记与 Voxt-22 中文手机 deep 横溢
+
+- **范围**：开始 HEAD 为 `8b341c50`，`origin/tutorials` 当时同为 `8b341c50`；本轮按 direction 做 **Voxt-21→22**。只改 `src/deep/` 下 5 章的 10 个双语文件；未改组件、caption、舞台、transcript、`.bot/memory/`、其他书或第 1 本受保护英文原文。Voxt-20 的 `16655006`／`9ecd75de` 与作者报告保留，未返工。
+
+- **Voxt-21（P1·五处 deep 图外内容未标记）**：
+  - `file-transcription` Step 5：350 ms 最短长度、`cutterSpeechRMS = 800` 和 290 ms＋重复首帧移入 **derived · not drawn**；代入表拆成「图上已画」与「构造未画出」。
+  - `file-transcription` Step 6：帧数 701／601／646–655／45 和 `(601 + 45 + 5) × 10 ms` 标为 **derived · not drawn**，图上 9 s、6.0–7.0、6.45–6.55、6.51、2.49 保留。
+  - `models-and-app-updates` Step 4：180 s 就绪超时从「The numbers on the stage」移入 **Behind the stage · not drawn**，stage 只留 10 分钟和 5／15／30／60 分钟。
+  - `meeting-live-and-final` Step 2：4 s 句子长度和 0.3 s 短停顿标为 **derived · not drawn**；0.75 s、8 s、10 分钟、30 秒仍在图上。
+  - `deliver-text-safely` Step 1：`Request.Target`、返回 PID、`deliver` 从「图上是什么」移到 **The rule behind the stage · not drawn**，舞台只写白话。
+
+- **Voxt-22（P1·06/5 与 11/4 中文手机 deep 横溢）**：`compose-and-cleanup` Step 5（中英）的 `Voxt/...` 路径改为 `<code>`＋`<wbr>`；`models-and-app-updates` Step 4 的四列表格改为三列，出处移到表后。实测 `.deep-body` 在 en／zh × 360／390／430 px 全部 `scroll == client`，原先 zh-390 的 8 px 与 33 px 横溢消失。
+- **同文件顺带**：`deliver-text-safely` Step 1 与 `meeting-live-and-final` Step 2 的英文出处列也改成表后出处，清掉探针发现的既有 720 px／393 px 表格横溢；不改内容分，也不新增 finding。
+
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；`BOOK=voxt node scripts/deep-check.mjs` 对 6／7／10／11／13 全 ok；`BOOK=voxt ONLY=N node scripts/zh-check.mjs` 五章 all clear；改动步 `readability` 全 0；五章 transcript 重生成零 diff（deep 不入 transcript）；`BOOK=voxt ONLY=N npm run mobile` 五章三宽度无布局问题；中文 Step 门 `6/5`、`11/4` 通过。
+- **deep 抽屉证据**：`.bot/out/voxt11-deep-overflow.mjs` 复跑 `voxt21-filetx`（5、6 步）、`voxt21-deliver`（1 步）、`voxt21-meeting`（2 步）、`voxt22-models`（4 步）、`voxt22-compose`（5 步），均为 en／zh × desktop／360／390／430、`failures=[]`、`maxPageOverflow=0`。
+
+- **评分与边界**：舞台、caption、组件未变，所以既有步分沿用；本轮不重打机制分，也不宣告 Voxt-21／22 的协调 verdict，关闭与否归固定复审。当前模型不支持图像输入，未声称看过 PNG；布局结论来自真实浏览器 DOM／几何。未跑全站回归、真实 Voxt、模型或 GPU。4392 dev server 已停；未杀其他 lane 的 headless Chrome。
+- **下一步**：按 direction 继续 **Voxt-23**（P2，Ch.17 Steps 1／2／6 焦点框描边穿字）与 Voxt-20 的固定复审；不重开已关闭的 Voxt-17／18／19。
+
+---
+
 ## 2026-11-30 17:15 PST · lane d · Voxt-20 复审两处收尾（ARIA 与 Step 8 单独情形）
 
 - **范围**：起于已推 `9ecd75de`，只修 reviewer 指出的两处：Step 7 ARIA 仍写「三个字段」，Step 8 末相把完整与失败放在同一条未标注的事件流里。仍只动 Voxt 第 5 章组件、双语 deep 与生成 transcript；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
