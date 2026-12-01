@@ -70,8 +70,8 @@
     mobileFoot: 'Article example; schematic sizes.',
     mobileFootZh: '原文算例；大小仅示意。',
   }, {
-    caption: `A request needing ${N.CONTEXT_REQUIRED_POSITIONS} positions cannot fit a ${N.CONTEXT_INITIAL_CAP}-position graph. After restart, a ${N.CONTEXT_RESIZED_CAP}-position graph can accept request input again.`,
-    captionZh: `一条请求需要 ${N.CONTEXT_REQUIRED_POSITIONS} 个位置，${N.CONTEXT_INITIAL_CAP} 格的图装不下。重启后，${N.CONTEXT_RESIZED_CAP} 格的新图可以重新接收请求输入。`,
+    caption: `After restart, the client resubmits ${N.CONTEXT_PROMPT_POSITIONS} prompt and ${N.CONTEXT_ANSWER_POSITIONS} generated tokens. The ${N.CONTEXT_RESIZED_CAP}-position graph recomputes them before continuing.`,
+    captionZh: `重启后，客户端重交 ${N.CONTEXT_PROMPT_POSITIONS} 个 prompt 和 ${N.CONTEXT_ANSWER_POSITIONS} 个已生成 token。${N.CONTEXT_RESIZED_CAP} 格新图先重算，再继续。`,
     title: 'Follow-ups · 3 of 3: resize context length',
     titleZh: '后续选择 · 3/3：扩大 context length',
     mobileTitle: '3 of 3 · context length',
@@ -80,10 +80,10 @@
     subtitleZh: 'context length = 启动后的图能容纳的 prompt + 回答位置上限',
     mobileSubtitle: 'prompt + answer ≤ graph positions',
     mobileSubtitleZh: 'prompt + 回答 ≤ 图的位置数',
-    foot: 'Constructed 12 and 16 positions; no restart timing reported.',
-    footZh: '12 和 16 个位置是构造值；原文没有重启耗时。',
-    mobileFoot: 'Constructed caps; no restart timing.',
-    mobileFootZh: '构造上限；没有重启耗时。',
+    foot: 'Constructed caps and client resubmission; no restart timing reported.',
+    footZh: '上限和客户端重交是构造例；原文没有重启耗时。',
+    mobileFoot: 'Constructed caps + resubmission.',
+    mobileFootZh: '构造上限和客户端重交。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -410,18 +410,19 @@
           <text x="360" y="283" text-anchor="middle" class="small strong">stop the old engine, then restart</text>
           <text x="360" y="307" text-anchor="middle" class="result">new context length = {N.CONTEXT_RESIZED_CAP}</text>
         </g>
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16">
-          <rect x="120" y="350" width="480" height="130" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="360" y="379" text-anchor="middle" class="small strong">{t('new graph · request input fits', '新图 · 能装下请求输入')}</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16" data-generation-bridge="client-resubmit">
+          <rect x="120" y="350" width="480" height="142" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="360" y="379" text-anchor="middle" class="small strong">{t('new graph · client resubmits', '新图 · 客户端重交')}</text>
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
             <rect x={168 + i * 24} y="398" width="20" height="25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           {/each}
-          <text x="360" y="455" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · {t('accept request input', '重新接收请求')}</text>
+          <text x="360" y="450" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} prompt + {N.CONTEXT_ANSWER_POSITIONS} generated = {N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP}</text>
+          <text x="360" y="476" text-anchor="middle" class="small">{t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS} · no engine state restored`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS} · 不恢复引擎状态`)}</text>
         </g>
-        <rect x="225" y="490" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="245" y="501" class="tiny">request positions</text>
-        <rect x="405" y="490" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
-        <text x="425" y="501" class="tiny">overflow + restart</text>
+        <rect x="225" y="500" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="245" y="511" class="tiny">request positions</text>
+        <rect x="405" y="500" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x="425" y="511" class="tiny">overflow + restart</text>
       {:else if step === 4}
         <g data-context-old="12">
           <rect x="20" y="78" width="260" height="120" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
@@ -445,18 +446,20 @@
           <text x="150" y="402" text-anchor="middle" class="small strong">restart the engine</text>
           <text x="150" y="427" text-anchor="middle" class="result">context length = {N.CONTEXT_RESIZED_CAP}</text>
         </g>
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16">
-          <rect x="20" y="470" width="260" height="125" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="150" y="497" text-anchor="middle" class="small strong">{t('new graph · request input fits', '新图 · 能装下请求输入')}</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16" data-generation-bridge="client-resubmit">
+          <rect x="20" y="470" width="260" height="170" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="497" text-anchor="middle" class="small strong">{t('new graph · client resubmits', '新图 · 客户端重交')}</text>
           {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
             <rect x={46 + i * 13} y="515" width="11" height="23" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
           {/each}
-          <text x="150" y="568" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · {t('accept request input', '重新接收请求')}</text>
+          <text x="150" y="568" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} prompt + {N.CONTEXT_ANSWER_POSITIONS} generated = {N.CONTEXT_REQUIRED_POSITIONS}</text>
+          <text x="150" y="594" text-anchor="middle" class="small">{t(`recompute all ${N.CONTEXT_REQUIRED_POSITIONS}`, `重算全部 ${N.CONTEXT_REQUIRED_POSITIONS}`)}</text>
+          <text x="150" y="618" text-anchor="middle" class="small">{t('no engine state restored', '不恢复引擎状态')}</text>
         </g>
-        <rect x="48" y="630" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="66" y="641" class="tiny">request</text>
-        <rect x="173" y="630" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
-        <text x="191" y="641" class="tiny">over + restart</text>
+        <rect x="48" y="670" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="66" y="681" class="tiny">request</text>
+        <rect x="173" y="670" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x="191" y="681" class="tiny">over + restart</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

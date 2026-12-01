@@ -152,7 +152,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`, pinned
 
 ## Step 5 · Restart when the request outgrows the graph
 
-**One sentence.** The started graph has 12 positions, the request needs 16, and the article's deployment path restarts the engine with a larger context length.
+**One sentence.** The started graph has 12 positions, the request needs 16, and the article's deployment path restarts the engine with a larger context length before a constructed client resubmits the request for recomputation.
 
 ### On the stage
 
@@ -160,7 +160,7 @@ Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`, pinned
 - The request has 10 prompt positions and 6 answer positions, so it needs 16 cells in total.
 - At the comparison, the four cells beyond 12 turn red: $16-12=4$ positions do not fit.
 - The red restart card stops the old engine and starts it with context length 16. The article describes this kill-and-relaunch path; the stage does not claim an in-place resize.
-- The new graph has 16 blue cells: $16\le16$, so it can accept request input again. This says nothing about restoring the interrupted request's generation state.
+- The new graph has 16 blue cells. The client resubmits the 10 prompt and 6 generated tokens, and the restarted engine recomputes all 16 before continuing. It does not restore the old engine's generation state.
 - Context length here means the maximum prompt-plus-answer positions this started graph can hold. The 12 and 16 values are constructed, not engine defaults.
 
 ### Formula and symbols
@@ -180,10 +180,10 @@ $$R=10+6=16>C_{old}=12,\qquad R-C_{old}=4$$
 
 $$C_{new}=16,\qquad R=C_{new}$$
 
-The source supplies the startup constraint and restart mechanism, not these caps or a restart time. Its broader RL-framework note also mentions checkpoint handling, but gives no implementation sequence here, so that mechanism stays outside this step. The stage does not show saved generation state; it only shows that the new graph can accept request input.
+The source supplies the startup constraint and restart mechanism, not these caps, a restart time, or a request-state restoration sequence. The client resubmission is constructed. A weight checkpoint stores model weights, not the interrupted request's generation state, so the restarted engine recomputes the resubmitted tokens instead of restoring them from that checkpoint.
 
 ### End
 
-This chapter's closing step ends by separating graph capacity from generation-state restoration. The three tools address different costs, without a universal performance ranking.
+This chapter's closing step ends by separating graph capacity from generation-state restoration: the client resubmits tokens and the engine recomputes them. The three tools address different costs, without a universal performance ranking.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

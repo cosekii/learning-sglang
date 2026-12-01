@@ -1,3 +1,15 @@
+## 2026-12-01 09:33 PST · lane k2 · ML-71 请求状态桥与 ML-72 既有顺序复核
+
+- **范围与 P1 顺序**：开始 HEAD 与 `origin/tutorials` 均为 `27cbc189`，工作树干净。ML-91／92 只算作者材料，协调尚未关闭；本轮按主人指定先处理 **P1 ML-71，再复核 P1 ML-72**，没有开始 ML-93 或其他 P2，也没有改 ML 16、ML 02 或其他 ML-68～97 作者材料。
+- **ML-71 · Chapter 18 Step 5**：`1f709401` 已推翻无条件 continue，但只画到新图接收输入，没有本轮要求的同请求桥。现由客户端重交 **10 个 prompt＋6 个已生成 token**，新引擎重算全部 **16** 格再继续。桌面和手机末相都写出 `client resubmits`、`recompute all 16` 和 `no engine state restored`；caption、双语 deep、MDX 和生成 transcript 同步。双语 deep 与 MDX 明写权重 checkpoint 只存模型权重，不存被中断请求的生成状态；客户端重交和容量均标为构造例，原文没有重启耗时或请求状态恢复顺序。
+- **ML-71 负控与矩阵**：先把 `.bot/out/ml18-audit.mjs` 的断言改为要求重交、重算和状态边界。`.bot/out/ml71-before/report.json` 在 **6／6 舞台末相与 8／8 drawer** 均检出缺口。修复后 `.bot/out/ml71-after-r3/report.json` 为 **6 入口、30 舞台状态＋8 drawer 状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 和全部 5 相，最低 **10.039409722222222 CSS px**。首轮桌面图例与新增脚注相交，调整卡片和图例后复跑通过；没有留下重叠或出界。
+- **ML-72 · Chapter 07 Step 6**：`d73cda97` 已在 `tutorials` 上，当前组件用 `phase >= i` 让四张操作卡按 `[0,1,2,3]` reveal；`AFTER v1` 与 `ROLLOUT 1 use v1` 同在 phase 3 出现，phase 2 只有 `UPDATING v0+v1 · GENERATION PAUSED`。既有断言逐相核对可见卡列表，并在 `use v1` 出现时要求完整 `AFTER`。本轮没有修改该组件或重复提交。`.bot/out/ml72-existing/report.json` 为 **40 舞台状态、32／32 机制转变＋2 deep 状态、`failures=[]`**，最低 **11.578125 CSS px**，证明该 P1 已是提交并推送的现有实现。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过。Ch.18 transcript 连续生成均为 **5 步、0 flags、1,295 词**，SHA-256 `585df7403c508dc9f58093d5f8dd98a4c9aa9d416c070a9400c970111c31477f`；Ch.07 为 **8 步、0 flags、2,263 词**，SHA-256 `b2209a8571e545655bbbc954fe4c8ebe7f113064510541539c3ae67c2588995a`，与既有文件一致。ML 18 Step 5 与 ML 07 Step 6 readability 均 **0 机械问题**；两章 `deep-check`、正确 BASE 的 `zh-check`、全章英文 mobile、目标中文步三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **独立冷读与作者复评**：同一 explore reviewer 分别给出 **scoped GO**。ML-71 的 R1 为「重启后，客户端再发 10 个 prompt token 和 6 个回答 token，引擎先重算这 16 个，再写下一个。」ML-72 的 R1 为「当前请求结束后，把每个参数都更新完并等调用返回，第 1 轮才能用完整的 v1。」两步各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、剩余 must-fix **0**。reviewer 明确确认 ML-72 已在 `d73cda97` 提交，不应返工；两项是否关闭仍由协调固定复审决定。
+- **证据边界与剩余**：代表图 `.bot/out/ml71-shots/s5.png`、`.bot/out/ml71-shots-zh390/s5.png` 和 `.bot/out/ml72-existing-shots/s6.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过。未运行真实引擎、训练、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4584** dev server 已停止，本线 Chrome 无残留。复看前运行 `npx astro dev --background --port 4584 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4584/learning-sglang/ml-sys/ch/18-rollout-tradeoffs/?step=5`。本提交与既有 `d73cda97` 共同满足 ML-71／72 均已提交并推送的前置要求；两项留协调复审。下一轮先重读 direction，再决定是否为 ML-93。
+
+---
+
 ## 2026-12-01 09:04 PST · lane k1 · Omni-85 Chapter 14 Step 8 显式 abort 重试释放
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5d0b850a`，工作树干净。`4690f0c1` 已完成 Omni-86，因此按 direction 接 **Omni-85**。只改 Chapter 14 Step 8 的组件、双语 deep、双语 MDX、生成 transcript、目标审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

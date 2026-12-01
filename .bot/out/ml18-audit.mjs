@@ -107,8 +107,10 @@ async function capture(page, combo, phase) {
   }
   if (step === 5 && phase === finals[4]) {
     const joined = state.visibleTexts.join(' | ');
-    check(joined.includes(combo.lang === 'zh' ? '重新接收请求' : 'accept request input'), `${name}: restart does not stop at request acceptance`);
-    check(!joined.includes('generation can continue') && !joined.includes('same request fits') && !joined.includes('生成可以继续'), `${name}: phantom generation-state bridge remains`);
+    check(joined.includes(combo.lang === 'zh' ? '客户端重交' : 'client resubmits'), `${name}: client resubmission bridge missing`);
+    check(joined.includes(combo.lang === 'zh' ? '重算全部 16' : 'recompute all 16'), `${name}: recomputation after resubmission missing`);
+    check(joined.includes(combo.lang === 'zh' ? '不恢复引擎状态' : 'no engine state restored'), `${name}: request-state boundary missing`);
+    check(!joined.includes('generation can continue') && !joined.includes('same request fits') && !joined.includes('生成可以继续'), `${name}: unconditional generation continuation remains`);
   }
   const record = { name, ...combo, phase, signature: hash(state.mechanism), ...state, mechanism: undefined };
   if (phase === 0 || phase === finals[step - 1]) {
@@ -164,7 +166,8 @@ async function captureDeep(page, step, lang, width) {
   if (step === 5) {
     check(!deep.text.includes('The final step puts the three tools') && !deep.text.includes('最后一步把三种工具'), `${name}: phantom Next remains`);
     check(deep.text.includes(lang === 'en' ? 'closing step ends by separating graph capacity' : '本章收尾'), `${name}: actual chapter close missing`);
-    check(deep.text.includes(lang === 'en' ? 'does not show saved generation state' : '没有画出已保存的生成状态'), `${name}: generation-state boundary missing`);
+    check(deep.text.includes(lang === 'en' ? 'client resubmission' : '客户端重交'), `${name}: client resubmission explanation missing`);
+    check(deep.text.includes(lang === 'en' ? 'weight checkpoint stores model weights' : '权重 checkpoint 只存模型权重'), `${name}: weight-checkpoint/request-state boundary missing`);
   }
   writeFileSync(join(out, `${name}.png`), png);
   deepStates.push({ name, step, lang, width, ...deep, text: undefined, pngMd5: createHash('md5').update(png).digest('hex') });
