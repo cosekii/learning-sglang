@@ -128,13 +128,13 @@ Step 4 starts with DataReady at the receiver: it uses the DataRef to read and re
 
 ## Step 4 · Acknowledge the read before scheduling
 
-> **In one sentence:** For SHM, the receiver copies the bytes, closes and unlinks the shared block, rebuilds the payload, then sends an ACK before handing the payload to its input handler.
+> **In one sentence:** For SHM, the receiver copies the bytes, closes and unlinks the shared block, joins the header with the reconstructed tensors, then sends an ACK before handing the payload to its input handler.
 
 ### What the picture shows
 
 - The first box parses the DataRef, selects a relay from `transport`, and uses `buffer.info` to locate backend data.
 - The second box allocates a `uint8` receive buffer using `buffer.length` and calls `get_async()` to create a `ShmGetOperation`. Its upper block is the source SHM block, and its lower block is the receive buffer. The receive buffer changes from empty to `copy ✓` while the source handle remains open. The next phase changes the source to `SHM A · unlinked` and closes the handle. Only then does the copied buffer return for reconstruction. These changes happen inside `wait_for_completion()`.
-- The third box uses `TensorMeta`'s `path/shape/dtype/device/offset/size` to reconstruct tensors and the payload. The figure shows the fields related to slicing, shape and device.
+- The third box has two inputs. `DataRef.header` supplies the request id, request and non-tensor payload structure, shortened to `request + data structure` on stage. The copied buffer and `TensorMeta` restore the tensors. `TensorMeta` records each tensor's path, shape, dtype, device, offset and size; the stage shows shape, dtype, device and offset. `restore_tensors(header.data, tensors)` inserts those tensors into the header's data structure, producing payload A. The copied bytes alone are not the whole payload.
 - The fourth box is a successful ACK with `object_id = A` and `success = true`. The ACK returns to the sender, while the rebuilt payload continues to the input handler and then the scheduler.
 - The order is “copy → close + unlink → rebuild → ACK → input handler.” The ACK does not mean that `talker_ar` finished computing or that the whole request finished.
 
@@ -142,13 +142,15 @@ Step 4 starts with DataReady at the receiver: it uses the DataRef to read and re
 
 1. Receive `DataReadyMessage` and deserialize DataRef: object, transport and backend descriptor.
 2. `CommEngine.read_data()`: relay selection and data read.
-3. <code>relay.get_async(<wbr>buffer.info,<wbr> dest_tensor)</code>: a receiver-side `ShmGetOperation`.
-4. `await op.wait_for_completion()`: starts waiting on that operation; the copy and cleanup happen inside this wait.
-5. <code>dest_view[:size].<wbr>copy_(<wbr>src_tensor[:size])</code>: bytes in the receive buffer.
-6. In the same wait's `finally`, <code>existing_shm.<wbr>close()</code> then <code>existing_shm.<wbr>unlink()</code>: the receiver closes its handle and removes the shared block's name.
-7. <code>read_transfer_<wbr>buffer()</code> returns the copied buffer, then slicing restores the payload for this stage.
-8. `DataAckMessage(object_id=A, success=true)`: a read receipt the sender can match.
-9. The input handler receives the payload for later scheduler input.
+3. `pickle.loads(data_ref.header)` unpacks the request id, request and non-tensor data before the buffer read.
+4. <code>relay.get_async(<wbr>buffer.info,<wbr> dest_tensor)</code>: a receiver-side `ShmGetOperation`.
+5. `await op.wait_for_completion()`: starts waiting on that operation; the copy and cleanup happen inside this wait.
+6. <code>dest_view[:size].<wbr>copy_(<wbr>src_tensor[:size])</code>: bytes in the receive buffer.
+7. In the same wait's `finally`, <code>existing_shm.<wbr>close()</code> then <code>existing_shm.<wbr>unlink()</code>: the receiver closes its handle and removes the shared block's name.
+8. <code>read_transfer_<wbr>buffer()</code> returns the copied bytes; slices plus `TensorMeta`'s path, shape, dtype, device, offset and size restore the tensors.
+9. `restore_tensors(header.data, tensors)` inserts those tensors into the header's data structure. The returned `StagePayload` uses `header.request_id` and `header.request`.
+10. `DataAckMessage(object_id=A, success=true)`: a read receipt the sender can match.
+11. The input handler receives the payload for later scheduler input.
 
 A failed read also produces an ACK, but with `success=False` and error information. Cleanup and stage-failure reporting follow. That ACK reports a terminated, failed read, not successful consumption.
 
@@ -159,7 +161,7 @@ The `relay.cleanup(request_id)` call after reconstruction is a request-level bac
 ### Source references
 
 - <code>sglang_omni/pipeline/stage/<wbr>runtime.py:794-801</code>: DataRef extraction, relay selection and `read_data()`; `802-812`: failure ACK, cleanup and failure reporting; `813-817`: successful ACK before the input handler.
-- `sglang_omni/comm/stage_io.py:826-842`: receive-buffer allocation, get and wait; `537-568`: payload/tensor reconstruction and cleanup.
+- `sglang_omni/comm/stage_io.py:826-842`: receive-buffer allocation, get and wait; `505-532`: header construction; `537-568`: header decode, tensor restoration and cleanup.
 - `sglang_omni/relay/shm.py:142-189`: SHM copy followed by close and unlink; `261-275`: `ShmRelay.cleanup()` is a no-op.
 - `sglang_omni/proto/messages.py:235-273`: `DataAckMessage`'s `object_id`, `success` and error fields.
 - `sglang_omni/comm/router.py:409-418`: request-level relay cleanup.

@@ -11,6 +11,18 @@
 
 ---
 
+## 2026-12-01 03:37 PST · lane k1 · Omni-73 Chapter 5 Step 4 header 与 tensor 合成 payload
+
+- **范围**：接已推 `a8cb5330`，按 plan 来源矩阵选择 Chapter 5 的独立缺口。只改 Step 4 的组件、双语 deep、MDX、生成 transcript、既有审计和本报告；Omni-68／77、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：pinned `stage_io.py:505-532@0e641996` 将 request id、request 和非 tensor 数据写入 `DataRef.header`，`:537-568` 先解 header，再用复制字节和 `TensorMeta` 还原 tensor，最后 `restore_tensors(header.data, tensors)` 合成 payload。舞台原先把整份 payload 说成只从复制字节还原，现改为 `DataRef.header → request + data structure`、`copy + TensorMeta` 和 `join → payload A`，并补回 shape／dtype／device／offset 大白话字段。caption 同步说明 header 与 tensor 合成，SHM copy→close/unlink 和先 ACK 后 input handler 的顺序不变。
+- **独立冷读返工**：explore 首轮确认两份输入后，指出三处顺序和易读问题：桌面汇总把 input handler 写到 ACK 前、deep／MDX 把 header 解码写到 buffer 读取后、`TensorMeta` 失去字段解释。现已分别改为 `ACK → sender first`／「先 ACK 回发送方」、先 `pickle.loads` 再 get／read buffer、台上补回元数据字段；重生成 transcript 后终审 **scoped GO**。
+- **机制与呈现矩阵**：`.bot/out/omni73-header-s4-*/report.json` 共 **8 入口、56 舞台状态、48/48 机制转变**，覆盖英中桌面、中文 360／390／430 px 和 direct／previous；最低 **10.76 CSS px**，重叠、SVG 出界、REBUILD 卡片出界和页面横溢均为 0。`.bot/out/omni73-header-deep-*/report.json` 在双语四宽度共 **16 个 deep 状态**验证 header 解码、`restore_tensors`、TensorMeta 字段和原有 SHM 清理出处，drawer 均无横溢或 KaTeX 错误。
+- **硬门**：`npm run build` **77 页**通过；Chapter 5 transcript 连续两次均为 **5 步、0 flags、1,331 词**，SHA-256 `aab9571d7e4b640f1641e96667f23398369e28246abf15e7c40a7e58bc791d7a`；readability **5 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 05`、正确 BASE 的 `zh-check`、英中全章 360／390／430 px mobile 和中文 Step 4 字号门全过；`git diff --check` 通过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 4 的 R1 为「header 记下请求和非 tensor 结构，副本与 TensorMeta 还原 tensor，两边合成后先回 ACK，再交给 scheduler。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。这只补 Omni-73 的第二处计划来源缺口，不自行关闭整项。代表图 `.bot/out/omni73-header-s4-en-desktop-direct/s4-p5.png` 与 `omni73-header-s4-zh390-direct/s4-p5.png` 已生成；当前模型不能读取 PNG，未声称视觉通过。未跑真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。
+- **清理与下一步**：自起 **4528** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4528`，地址 `http://localhost:4528/learning-sglang/omni/ch/05-data-lifetime/?step=4`。下一候选是 Chapter 2 Step 2 的 non-TP 共享进程不能跨两卡及 `talker_ar` 同步移到 GPU 0，仍按 Omni-73 逐项核对，不提前改写。
+
+---
+
 ## 2026-12-01 03:09 PST · lane k1 · Omni 03 Step 3 caption 与新词回修
 
 - **范围**：`66520c82` 之后 fast-forward 到 `429f98f6`，工作树干净。按本轮核实只修 Step 3 的 caption 和读者尚未见过的 buffer／receiver／ACK，不改 Omni-68／77、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。

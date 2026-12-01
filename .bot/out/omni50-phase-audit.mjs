@@ -93,16 +93,25 @@ try {
       const svgRect = svg.getBoundingClientRect();
       const overflow = boxes.filter(({ rect }) => rect.left < svgRect.left - 1 || rect.right > svgRect.right + 1)
         .map(({ el }) => el.textContent.trim());
+      const rebuildOverflow = [...svg.querySelectorAll('[data-rebuild="panel"]')].flatMap((group) => {
+        const panel = group.querySelector('rect').getBoundingClientRect();
+        return [...group.querySelectorAll('text')].filter((el) => opacity(el) >= 0.05).filter((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.left < panel.left || rect.right > panel.right || rect.top < panel.top || rect.bottom > panel.bottom;
+        }).map((el) => el.textContent.trim());
+      });
       return {
         step: Number(root.getAttribute('data-animation-step')) + 1,
         phase: Number(root.getAttribute('data-animation-phase')),
         finalPhase: Number(root.getAttribute('data-animation-final-phase')),
         counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
+        caption: document.querySelector('.caption')?.textContent.replace(/\\s+/g, ' ').trim() || '',
         text: texts.map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
         minFont: Math.round(smallest.size * 1000) / 1000,
         minFontText: smallest.text,
         overlaps,
         overflow,
+        rebuildOverflow,
         pageOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
         mechanism,
       };
@@ -112,7 +121,7 @@ try {
       throw new Error(`phase ${target}: identity mismatch (counter: ${state.counter})`);
     }
     const required = step === 4
-      ? [[], ['ShmGetOperation', 'SHM block A'], [lang === 'zh' ? '复制完成 ✓' : 'copy ✓'], ['SHM A · unlinked', lang === 'zh' ? 'finally：close + unlink' : 'finally: close + unlink'], [lang === 'zh' ? '接收空间返回 ✓' : 'buffer returns ✓'], [lang === 'zh' ? '数据 A' : 'payload A'], ['success = true']][target]
+      ? [[], ['ShmGetOperation', 'SHM block A'], [lang === 'zh' ? '复制完成 ✓' : 'copy ✓'], ['SHM A · unlinked', lang === 'zh' ? 'finally：close + unlink' : 'finally: close + unlink'], [lang === 'zh' ? '接收空间返回 ✓' : 'buffer returns ✓'], ['DataRef.header', lang === 'zh' ? '请求 + 非 tensor 结构' : 'request + data structure', lang === 'zh' ? '副本 + TensorMeta' : 'copy + TensorMeta', lang === 'zh' ? '合成 → 数据 A' : 'join → payload A', 'shape · dtype', 'device · offset'], ['success = true', ...(phone ? [] : [lang === 'zh' ? '先 ACK 回发送方' : 'ACK → sender first'])]][target]
       : [['sem = 2', lang === 'zh' ? '空闲名额 = 1' : 'free permits = 1'], ['pending.ack.set_result'], ['mark_receiver_done', lang === 'zh' ? '接收方：已读完 ✓' : 'receiver: done ✓'], ['wait_for_completion', lang === 'zh' ? '空闲名额 = 1' : 'free permits = 1'], ['finally: sem.release', lang === 'zh' ? '空闲名额 = 2 ✓' : 'free permits = 2 ✓'], ['pending.pop(A) ✓']][target];
     const missing = required.filter((text) => !state.text.some((line) => line.includes(text)));
     if (missing.length) throw new Error(`phase ${target}: missing ${missing.join(', ')}`);
@@ -122,6 +131,7 @@ try {
           ...(target < 3 ? ['SHM A · unlinked', lang === 'zh' ? '句柄已关' : 'handle closed'] : []),
           ...(target < 4 ? [lang === 'zh' ? '接收空间返回 ✓' : 'buffer returns ✓'] : []),
           ...(target < 6 ? ['success = true', lang === 'zh' ? '读取完成 ✓' : 'read finished ✓'] : []),
+          ...(target >= 5 ? ['from the copied buffer', 'from copied bytes', 'rebuild reads the copied bytes', '用复制后的字节还原', '数据 A · 用副本还原', '用副本还原 · ACK'] : []),
         ]
       : [
           ...(target < 1 ? ['pending.ack.set_result ✓'] : []),
@@ -140,6 +150,12 @@ try {
     writeFileSync(join(out, `s${step}-p${target}.png`), await page.screenshot());
   }
   const finalText = states.at(-1).text;
+  if (step === 4) {
+    const expectedCaption = lang === 'zh'
+      ? '随后把 header 和 tensor 合成 payload，回 ACK 再交给 scheduler。'
+      : 'It joins the header with the tensors, then acknowledges before scheduling.';
+    if (!states.at(-1).caption.includes(expectedCaption)) throw new Error(`caption mismatch: ${states.at(-1).caption}`);
+  }
   if (finalText.some((line) => line.includes('backend may reclaim'))) throw new Error('generic reclaim label remains');
   const ordered = step === 4
     ? ['get_async', 'await wait_for_completion', lang === 'zh' ? 'finally：close + unlink' : 'finally: close + unlink', lang === 'zh' ? '接收空间返回 ✓' : 'buffer returns ✓', lang === 'zh' ? '数据 A' : 'payload A', 'success = true']
@@ -161,12 +177,13 @@ const summary = {
   minFont: Math.min(...states.map((state) => state.minFont)),
   overlaps: states.reduce((sum, state) => sum + state.overlaps.length, 0),
   overflow: states.reduce((sum, state) => sum + state.overflow.length, 0),
+  rebuildOverflow: states.reduce((sum, state) => sum + state.rebuildOverflow.length, 0),
   pageOverflow: states.some((state) => state.pageOverflow),
 };
 const report = { base, step, lang, entry, width, summary, states };
 writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 console.log(JSON.stringify({ summary, report: join(out, 'report.json') }, null, 2));
 if (states.length !== expectedFinal + 1 || transitions.length !== expectedFinal || summary.changedTransitions !== expectedFinal ||
-    summary.minFont < 10 || summary.overlaps || summary.overflow || summary.pageOverflow) {
+    summary.minFont < 10 || summary.overlaps || summary.overflow || summary.rebuildOverflow || summary.pageOverflow) {
   throw new Error(`audit failed: ${JSON.stringify(summary)}`);
 }

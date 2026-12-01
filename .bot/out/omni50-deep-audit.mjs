@@ -11,8 +11,8 @@ const out = process.env.OUT || `.bot/out/omni50-deep-${width}`;
 mkdirSync(out, { recursive: true });
 const expected = {
   4: {
-    en: ['The SHM receive chain', 'dest_view[:size].copy_', 'ShmRelay.cleanup()', 'existing_shm.unlink()'],
-    zh: ['SHM 接收链', 'dest_view[:size].copy_', 'ShmRelay.cleanup()', 'existing_shm.unlink()'],
+    en: ['The SHM receive chain', 'dest_view[:size].copy_', 'pickle.loads(data_ref.header)', 'restore_tensors(header.data, tensors)', 'request + data structure', 'path, shape, dtype, device, offset and size', 'ShmRelay.cleanup()', 'existing_shm.unlink()'],
+    zh: ['SHM 接收链', 'dest_view[:size].copy_', 'pickle.loads(data_ref.header)', 'restore_tensors(header.data, tensors)', '请求 + 非 tensor 结构', 'path、shape、dtype、device、offset 和 size', 'ShmRelay.cleanup()', 'existing_shm.unlink()'],
   },
   5: {
     en: ['What a write permit limits', 'release_cb=self.sem.release', 'credits = 2', 'pending.pop(object_id)'],

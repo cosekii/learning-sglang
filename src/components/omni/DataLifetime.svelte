@@ -19,8 +19,8 @@
     caption: 'Publishing sends the DataRef and creates a pending transfer. The sender keeps its write operation alive until an ack arrives.',
     captionZh: '发布时，DataRef 发给读者，发送方另留等待回执的记录。记录没结束，写入操作就不能收尾。',
   }, {
-    caption: "The SHM receiver copies the bytes, then closes its handle and unlinks the block's name. It rebuilds from the copy and acknowledges before scheduling.",
-    captionZh: '接收方复制 SHM 字节，再关闭句柄、移除共享块名字。随后用副本还原、回 ACK，再交给 scheduler。',
+    caption: "The SHM receiver copies the bytes, then closes and unlinks the block. It joins the header with the tensors, then acknowledges before scheduling.",
+    captionZh: '接收方复制 SHM 字节，再关闭句柄、移除共享块名字。随后把 header 和 tensor 合成 payload，回 ACK 再交给 scheduler。',
   }, {
     caption: 'The sender finishes the SHM put after the ACK. Its wait returns a write permit in finally, then the watcher removes pending.',
     captionZh: 'ACK 到了，发送方才让 SHM put 收尾。等待在 finally 归还写入名额，watcher 再删除 pending。',
@@ -292,15 +292,17 @@
           <text x="270" y="292" text-anchor="middle" class="tag">{phase >= 4 ? t('buffer returns ✓', '接收空间返回 ✓') : t('buffer not returned', '接收空间未返回')}</text>
         </g>
 
-        <g opacity={phase >= 5 ? 1 : 0.25}>
+        <g data-rebuild="panel" opacity={phase >= 5 ? 1 : 0.25}>
           <rect x="370" y="80" width="150" height="220" rx="11" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
           <text x="382" y="108" class="rowlabel">3 · {t('REBUILD', '还原')}</text>
-          <text x="445" y="145" text-anchor="middle" class="mono strong">TensorMeta</text>
-          <text x="445" y="179" text-anchor="middle" class="tag">shape · dtype</text>
-          <text x="445" y="205" text-anchor="middle" class="tag">device · offset</text>
+          <text x="445" y="134" text-anchor="middle" class="mono strong">DataRef.header</text>
+          <text x="445" y="153" text-anchor="middle" class="tag">{t('request + data structure', '请求 + 非 tensor 结构')}</text>
+          <text x="445" y="184" text-anchor="middle" class="mono strong">{t('copy + TensorMeta', '副本 + TensorMeta')}</text>
+          <text x="445" y="201" text-anchor="middle" class="tag">shape · dtype</text>
+          <text x="445" y="216" text-anchor="middle" class="tag">device · offset</text>
           <rect x="390" y="229" width="110" height="40" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="445" y="254" text-anchor="middle" class="mono strong">{t('payload A', '数据 A')}</text>
-          <text x="445" y="291" text-anchor="middle" class="tag">{t('from the copied buffer', '用复制后的字节还原')}</text>
+          <text x="445" y="254" text-anchor="middle" class="mono strong">header + tensors</text>
+          <text x="445" y="291" text-anchor="middle" class="tag">{t('join → payload A', '合成 → 数据 A')}</text>
         </g>
 
         <g opacity={phase >= 6 ? 1 : 0.25}>
@@ -314,7 +316,7 @@
         </g>
 
         <rect x="20" y="318" width="680" height="30" rx="7" fill="white" stroke="var(--line)" />
-        <text x="360" y="338" text-anchor="middle" class="tag strong">{t('rebuild reads the copied bytes · ACK goes to the sender · payload goes to the input handler', '用副本还原 · ACK 回发送方 · 数据交给 input handler')}</text>
+        <text x="360" y="338" text-anchor="middle" class="tag strong">{t('ACK → sender first · header + copied tensors → payload A → input handler', '先 ACK 回发送方 · header + 副本还原的 tensor → 数据 A → input handler')}</text>
       {:else}
         <path d="M150 166 V186" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 1 ? 1 : 0.25} />
         <path d="M150 371 V391" stroke="var(--accent)" stroke-width="2" marker-end="url(#lifetime-arrow)" opacity={phase >= 5 ? 1 : 0.25} />
@@ -339,11 +341,13 @@
           <text x="150" y="364" text-anchor="middle" class="tag">{phase >= 4 ? t('buffer returns ✓', '接收空间返回 ✓') : t('buffer not returned', '接收空间未返回')}</text>
         </g>
 
-        <g opacity={phase >= 5 ? 1 : 0.25}>
-          <rect x="15" y="391" width="270" height="100" rx="10" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
-          <text x="30" y="415" class="rowlabel">3 · {t('REBUILD', '还原')} · TensorMeta</text>
-          <text x="150" y="446" text-anchor="middle" class="tag">shape · dtype · device · offset</text>
-          <text x="150" y="473" text-anchor="middle" class="mono strong">{t('payload A · from copied bytes', '数据 A · 用副本还原')}</text>
+        <g data-rebuild="panel" opacity={phase >= 5 ? 1 : 0.25}>
+          <rect x="15" y="391" width="270" height="104" rx="10" fill="var(--bg)" stroke={phase === 5 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 5 ? 2 : 1} />
+          <text x="30" y="415" class="rowlabel">3 · {t('REBUILD', '还原')}</text>
+          <text x="150" y="436" text-anchor="middle" class="tag">{t('DataRef.header → request + data structure', 'DataRef.header → 请求 + 非 tensor 结构')}</text>
+          <text x="150" y="455" text-anchor="middle" class="tag">{t('copy + TensorMeta', '副本 + TensorMeta')}</text>
+          <text x="150" y="473" text-anchor="middle" class="tag">shape · dtype · device · offset</text>
+          <text x="150" y="487" text-anchor="middle" class="mono strong">{t('join → payload A', '合成 → 数据 A')}</text>
         </g>
 
         <g opacity={phase >= 6 ? 1 : 0.25}>
@@ -354,7 +358,7 @@
           <text x="150" y="616" text-anchor="middle" class="tag">{phase >= 6 ? t('then → scheduler', '然后 → scheduler') : t('scheduler waits', 'scheduler 等待')}</text>
         </g>
       {/if}
-      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Rebuilding uses the copy, not the unlinked name.', '还原用副本，不再读已移除的名字。') : t('Reconstruction reads the copied buffer, not the unlinked block name.', '还原读取复制后的接收空间，不再读已移除的共享块名字。')}</text>
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Tensor bytes use the copy, not the unlinked name.', 'tensor 字节用副本，不再读已移除的名字。') : t('Tensor bytes come from the copy, not the unlinked block name.', 'tensor 字节来自复制后的接收空间，不再读已移除的共享块名字。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: return a sender write permit, then clear pending.', '下一步：发送方归还写入名额，再删除 pending。') : t('Next: the sender returns a write permit, then removes pending[A].', '下一步：发送方归还写入名额，再删除 pending[A]。')}</text>
       {:else}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('ACK → finish SHM put → return permit → clear pending', 'ACK → SHM put 收尾 → 归还名额 → 删除 pending') : t('Normal SHM sender path: ACK → finish put → return permit → clear pending', 'SHM 发送方正常路径：ACK → put 收尾 → 归还名额 → 删除 pending')}</text>

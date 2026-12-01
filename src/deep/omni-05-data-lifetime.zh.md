@@ -128,13 +128,13 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 
 ## 第 4 步 · 读完先回 ACK，再交给 scheduler
 
-> **一句话：** 接收方按 DataRef 选择 SHM relay，复制字节后 close 并 unlink 共享块，再重建 payload、发送 ACK，随后交给 input handler。
+> **一句话：** 接收方按 DataRef 选择 SHM relay，复制字节后 close 并 unlink 共享块，再把 header 与还原的 tensor 合成 payload、发送 ACK，随后交给 input handler。
 
 ### 图上是什么
 
 - 第 1 格解析 DataRef，按 `transport` 选择 relay，并使用 `buffer.info` 找到后端数据。
 - 第 2 格按 `buffer.length` 准备 `uint8` 接收空间，调用 `get_async()` 创建 `ShmGetOperation`。上方是源 SHM 块，下方是接收空间。接收空间先从空变成 `复制完成 ✓`，此时源句柄仍未关闭。下一相源块才变成 `SHM A · unlinked`，句柄关闭，随后返回复制后的接收空间用于还原。这些变化都发生在 `wait_for_completion()` 内。
-- 第 3 格按 `TensorMeta` 的 `path/shape/dtype/device/offset/size` 还原 tensor 和 payload。图中只写出与切片、形状和设备直接相关的几项。
+- 第 3 格有两份输入。`DataRef.header` 提供 request id、request 和非 tensor 的 payload 结构，台上简写为「请求 + 非 tensor 结构」。复制后的字节和 `TensorMeta` 还原 tensor。`TensorMeta` 记录每个 tensor 的 path、shape、dtype、device、offset 和 size，台上展示 shape、dtype、device 和 offset。`restore_tensors(header.data, tensors)` 把这些 tensor 插回 header 的结构，得到数据 A。只有复制后的字节并不能还原整份 payload。
 - 第 4 格是成功 ACK：`object_id = A`、`success = true`。ACK 回发送方，还原的数据则继续交给 input handler，之后才轮到 scheduler。
 - 图的顺序是「复制 → close + unlink → 还原 → ACK → input handler」。ACK 不表示 `talker_ar` 已完成计算，更不表示整个请求已结束。
 
@@ -142,13 +142,15 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 
 1. 收到 `DataReadyMessage` 并反序列化 DataRef：对象、传输方式和后端描述。
 2. `CommEngine.read_data()`：按 transport 选择 relay 并读取。
-3. <code>relay.get_async(<wbr>buffer.info,<wbr> dest_tensor)</code>：接收方的 `ShmGetOperation`。
-4. `await op.wait_for_completion()`：等待这个 operation；复制和清理都在这次等待内部发生。
-5. <code>dest_view[:size].<wbr>copy_(<wbr>src_tensor[:size])</code>：接收空间里的字节。
-6. 在同一次等待的 `finally` 里，先 <code>existing_shm.<wbr>close()</code> 再 <code>existing_shm.<wbr>unlink()</code>：关闭接收方句柄，并移除共享块的名字。
-7. <code>read_transfer_<wbr>buffer()</code> 返回复制后的接收空间，再切片并恢复可交给本 stage 的 payload。
-8. `DataAckMessage(object_id=A, success=true)`：发送方可匹配的读完回执。
-9. input handler 接收 payload，作为后续 scheduler 输入。
+3. `pickle.loads(data_ref.header)` 先解出 request id、request 和非 tensor 数据，再读取 buffer。
+4. <code>relay.get_async(<wbr>buffer.info,<wbr> dest_tensor)</code>：接收方的 `ShmGetOperation`。
+5. `await op.wait_for_completion()`：等待这个 operation；复制和清理都在这次等待内部发生。
+6. <code>dest_view[:size].<wbr>copy_(<wbr>src_tensor[:size])</code>：接收空间里的字节。
+7. 在同一次等待的 `finally` 里，先 <code>existing_shm.<wbr>close()</code> 再 <code>existing_shm.<wbr>unlink()</code>：关闭接收方句柄，并移除共享块的名字。
+8. <code>read_transfer_<wbr>buffer()</code> 返回复制后的字节；切片与 `TensorMeta` 的 path、shape、dtype、device、offset、size 还原 tensor。
+9. `restore_tensors(header.data, tensors)` 把这些 tensor 插回 header 的结构。返回的 `StagePayload` 使用 `header.request_id` 和 `header.request`。
+10. `DataAckMessage(object_id=A, success=true)`：发送方可匹配的读完回执。
+11. input handler 接收 payload，作为后续 scheduler 输入。
 
 失败读取也会回 ACK，但 `success=False` 并带错误信息；随后执行 cleanup 并上报 stage failure。这样的 ACK 表示读取已经终止且失败，不能被理解为成功消费。
 
@@ -159,7 +161,7 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 ### 源码出处
 
 - <code>sglang_omni/pipeline/stage/<wbr>runtime.py:794-801</code>：取出 DataRef、选择 relay、调用 `read_data()`；`802-812`：失败 ACK、cleanup 和 failure；`813-817`：成功 ACK 后交给 input handler。
-- `sglang_omni/comm/stage_io.py:826-842`：按字节长度分配接收空间、get 并等待；`537-568`：重建 payload 和 tensor、调用 cleanup。
+- `sglang_omni/comm/stage_io.py:826-842`：按字节长度分配接收空间、get 并等待；`505-532`：构造 header；`537-568`：解出 header、还原 tensor、调用 cleanup。
 - `sglang_omni/relay/shm.py:142-189`：SHM 先复制，再 close 和 unlink；`261-275`：`ShmRelay.cleanup()` 不执行任何操作。
 - `sglang_omni/proto/messages.py:235-273`：`DataAckMessage` 的 `object_id`、`success` 和错误字段。
 - `sglang_omni/comm/router.py:409-418`：request 级 relay cleanup。
