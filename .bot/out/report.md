@@ -1,3 +1,16 @@
+## 2026-11-30 18:20 PST · lane k1 · Omni-08 四步 readiness 机制收尾
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `43019d02`，工作树干净。接续同一单元已推的 `e0e9dbf3`（Step 1）、`efde0dfe`（Step 2）、`af5ea4b2`（Step 3），本提交完成 Step 4、全章 deep 呈现修复与回归。只改 Omni 04、生成 transcript、目标审计和本报告；未改其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **四步机制**：Step 1 同一请求面板从 0/2→1/2→2/2，第二份完整结果到达后才交给 scheduler；Step 2 同一流面板依次存下 1、2、3 个 chunk；Step 3 请求 A 从 4 段等待变到 5 段进入构建器，另一个请求 B 单独展示流结束后 2 段也可构建；Step 4 下一段文字先在同一个请求面板里等 feedback，feedback 到达后显示 2/2 就绪，再合成 `feedback + text → next input`。四步均保留英中桌面、中文手机和 direct／前步入口的实际对象变化。
+- **独立冷读与返工**：`pstack-reviewer` 因模型配置不存在未运行，不计证据。`general` 首审判 NO-GO，指出 Step 3 deep 把 B 的 2 段／done 写进 A 的符号，以及 Step 4 中文 caption 缺谓语。公式已改为逐请求通用的 $U,u,d,B$，表格明确 A、A、B 三行；中文改为「两份都到，下一步才算就绪」。同一 reviewer 终审给 **Omni-08 scoped GO**，不是协调 verdict。
+- **deep 呈现**：首轮矩阵发现长源码路径、hash、符号表和公式在 drawer 内横溢。四步的双语出处已加 `<wbr>`；Step 1 精简到达来源表，Step 3／4 缩短符号表，Step 4 公式改为 aligned 换行，Step 2 的长 queue 字段补断行。最终 32 个 deep 状态在英中 × 1440／360／390／430 px 均无 drawer 或页面横溢，展开、焦点进入、6 次 Tab 圈定、Escape 关闭和焦点返回全过。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **73 页**通过；deep-check、四步 readability、zh-check、英中 360／390／430 px mobile、中文 Steps 1–4 字号门和 `git diff --check` 全过。transcript **4 步、0 flags**，**923 词**，SHA-256 `c3adc42f0193926f09e16215f408f283aa663b0195692268380d78027cab15dc`。
+- **机制矩阵**：`.bot/out/omni08-final-matrix/report.json` 为 **24 个舞台入口、60 个舞台状态＋32 个 deep 状态、`failures=[]`**。direct 逐步三相和前步入口首末相均通过；direct／前步入口末相一致；每步相邻相位的文字或 rect 状态签名均变化。最低可见 SVG 字号 **11.760 CSS px**，文字重叠、SVG 出界和页面横溢均为 0。可复跑：启动 4342 服务后运行 `BASE=http://localhost:4342/learning-sglang node .bot/out/omni08-steps1-4-audit.mjs`。
+- **作者复评**：四步 R1–R5 合计 **40/40**、机制 R6 **8/8**、易读 **48/48**、原十二项 **96/96**、新增冷读洞 **0**。R1 依次为「两份完整结果到齐才交接」「早到的小段按顺序存下」「默认五段可提前构建，流结束两段也能构建」「feedback 和下一段文字合成下一步输入」。Omni-08 是否关闭归协调固定复审；Omni-25／32／53／73 保持开放，不宣告整章或全书 GO。
+- **证据与清理**：代表图 `.bot/out/omni08-final-matrix/s4-en-desktop-direct-p2.png` 与 `.bot/out/omni08-final-matrix/s4-zh-390-deep.png`。当前模型与 reviewer 均未读取 PNG，不声称看过图或视觉通过；结论来自源码、真实浏览器 DOM、相位、几何和独立文本冷读。未跑全站回归、真实 SGLang-Omni、模型、GPU 或主人最终视觉验收。自起 **4342** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看地址 `http://localhost:4342/learning-sglang/omni/ch/04-readiness-contracts/?step=4`；查看前运行 `npx astro dev --background --port 4342 --config .bot/out/astro-z02.mjs`。下一候选按 owner order 为开放 P0 **Omni-03**。
+
+---
+
 ## 2026-12-01 01:40 PST · lane d · Voxt-21 图外内容标记与 Voxt-22 中文手机 deep 横溢
 
 - **范围**：开始 HEAD 为 `8b341c50`，`origin/tutorials` 当时同为 `8b341c50`；本轮按 direction 做 **Voxt-21→22**。教程侧只改 `src/deep/` 下 5 章的 10 个双语文件；复审修正另改 `.bot/out/voxt11-deep-overflow.mjs` 加入真实页面横溢测量，并重拍抽屉截图。未改组件、caption、舞台、transcript、`.bot/memory/`、其他书或第 1 本受保护英文原文。Voxt-20 的 `16655006`／`9ecd75de` 与作者报告保留，未返工。

@@ -28,11 +28,11 @@ $$D_A\iff P_A=E_A,\qquad n_A=|P_A|$$
 
 本例的 $E_A=\{\mathrm{image\_encoder},\mathrm{preprocessing}\}$。
 
-| 快照 | $P_A$ | $n_A$ | $P_A=E_A$？ | 图上结果 |
-|---|---|---:|---|---|
-| 1 | $\varnothing$ | 0 | 否 | 等待 |
-| 2 | $\{\mathrm{image\_encoder}\}$ | 1 | 否 | 等待 |
-| 3 | $\{\mathrm{image\_encoder},\mathrm{preprocessing}\}$ | 2 | 是 | 交给 scheduler |
+| 快照 | 已到来源 $P_A$ | $n_A$ | 结果 |
+|---|---|---:|---|
+| 1 | 无 | 0 | 等待 |
+| 2 | <code>image_<wbr>encoder</code> | 1 | 等待 |
+| 3 | <code>image_<wbr>encoder</code> + <code>pre<wbr>processing</code> | 2 | 交给 scheduler |
 
 image 先到时，实现还没有解析出应等来源；preprocessing 到达后，动态规则才把 $E_A$ 定为这两个来源。因此图中的 0/2 和 1/2 是教学展示，不表示源码此时已经存下分母 2。
 
@@ -48,15 +48,15 @@ speech 路线的 `thinker` 配置了 `wait_for`、动态 `wait_for_fn` 和 `merg
 
 本步只讲 speech 路线里两路 one-shot 输入的汇聚和提交，不讲动态来源检查的其他分支、chunk 缓冲、逐步反馈、传输方式、数据释放或 scheduler 后续排队。非 speech 的 `text_stages` 路线把汇聚放在 `mm_aggregate`，不在本图展开。
 
-以下来源位于 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
-- [speech `thinker` 的汇聚配置，以及非 speech 的 `mm_aggregate`：`sglang_omni/models/qwen3_omni/config.py:136-175,257-265`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/config.py#L136-L175)。
-- [stage factory 根据配置创建 `AggregatedInput`：`sglang_omni/pipeline/stage_workers.py:1157-1178`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage_workers.py#L1157-L1178)。
-- [image-only 请求解析两个来源，preprocessing 到达时确定集合：`sglang_omni/models/qwen3_omni/request_builders.py:264-275,566-586`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/request_builders.py#L264-L275)。
-- [来源未确定或未到齐时返回 `None`，完全相等后合并：`sglang_omni/pipeline/stage/input.py:44-117`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/input.py#L44-L117)。
-- [`merge_for_thinker` 生成 `thinker_inputs`：`sglang_omni/models/qwen3_omni/merge.py:47-78`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/merge.py#L47-L78)。
-- [非空输入才执行，普通请求进入 scheduler inbox：`sglang_omni/pipeline/stage/runtime.py:872-905,1260-1300`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L872-L905)。
-- [image-only 的两来源测试及到达顺序：`tests/unit_test/qwen3_omni/test_pipeline.py:982-1020`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/qwen3_omni/test_pipeline.py#L982-L1020)。
+- [speech `thinker` 的汇聚配置，以及非 speech 的 `mm_aggregate`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:136-175,257-265</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/config.py#L136-L175)。
+- [stage factory 根据配置创建 `AggregatedInput`：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1157-1178</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage_workers.py#L1157-L1178)。
+- [image-only 请求解析两个来源，preprocessing 到达时确定集合：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:264-275,566-586</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/request_builders.py#L264-L275)。
+- [来源未确定或未到齐时返回 `None`，完全相等后合并：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>input.py:44-117</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/input.py#L44-L117)。
+- [`merge_for_thinker` 生成 `thinker_inputs`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>merge.py:47-78</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/merge.py#L47-L78)。
+- [非空输入才执行，普通请求进入 scheduler inbox：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:872-905,1260-1300</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L872-L905)。
+- [image-only 的两来源测试及到达顺序：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:982-1020</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/qwen3_omni/test_pipeline.py#L982-L1020)。
 
 ### 接下来
 
@@ -99,7 +99,7 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 
 `talker_stage` 配置了 `can_accept_stream_before_payload=True`。chunk 比请求 payload 早到时，`Stage.route_stream_item_or_fail()` 只给允许这样做的 stage 打开 pre-payload 流路径；不允许时会中止这个请求。发送方按每个请求和目标分别递增 chunk 编号。
 
-如果 `OmniScheduler` 还不认识这个请求，`on_stream_chunk()` 会把每个 `StreamItem` 依次追加到 `pending_stream_ingress[request_id].chunks`。整份 `StagePayload` 到达后，scheduler 把这个列表移到 `payload.prefetched_chunks`，不重排。顺序保证属于同一 request/source receive lane；chunk 编号不是跨请求或跨来源的全局排序。这里的「整份结果」是普通的终止 payload，不是把所有 chunk 拼成一个大对象。
+如果 `OmniScheduler` 还不认识这个请求，`on_stream_chunk()` 会把每个 `StreamItem` 依次追加到 <code>pending_<wbr>stream_<wbr>ingress[<wbr>request_id].<wbr>chunks</code>。整份 `StagePayload` 到达后，scheduler 把这个列表移到 <code>payload.<wbr>prefetched_<wbr>chunks</code>，不重排。顺序保证属于同一 request/source receive lane；chunk 编号不是跨请求或跨来源的全局排序。这里的「整份结果」是普通的终止 payload，不是把所有 chunk 拼成一个大对象。
 
 存下 chunk 不代表请求已开始构建，也不代表 GPU 已开始计算；能否构建请求另有检查。
 
@@ -107,16 +107,16 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 
 本步不讲背压、传输、chunk 消费、完成、数据释放和请求构建阈值。3 个 chunk 是教学例子，不是固定的流长度。
 
-以下来源位于 `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>f6827ed1<wbr>907e392f<wbr>d67d5f13<wbr>fa315c01<wbr>6e2056e8</code>：
 
-- [`thinker` 向 `talker_ar` 发流：`sglang_omni/models/qwen3_omni/config.py:170-185`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L170-L185)。
-- [`talker_ar` 允许 pre-payload 流数据：`sglang_omni/models/qwen3_omni/config.py:212-242`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L212-L242)。
-- [stage 接收或拒绝早到的 chunk：`sglang_omni/pipeline/stage/runtime.py:1024-1046,1238-1257`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L1024-L1046)。
-- [接收任务按 request/source lane 串接：`sglang_omni/pipeline/stage/runtime.py:571-648,700-730`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L571-L648)。
-- [chunk 编号按请求和目标递增：`sglang_omni/pipeline/stage/runtime.py:2215-2229`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2215-L2229)。
-- [未知请求按到达顺序积累 chunk：`sglang_omni/scheduling/omni_scheduler.py:3639-3653`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L3639-L3653)。
-- [payload 接过已缓冲的 chunk 列表：`sglang_omni/scheduling/omni_scheduler.py:1565-1582`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L1565-L1582)。
-- [同进程流式测试保持 chunk 顺序：`tests/unit_test/pipeline/test_stage_streaming.py:1309-1342`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/tests/unit_test/pipeline/test_stage_streaming.py#L1309-L1342)。
+- [`thinker` 向 `talker_ar` 发流：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:170-185</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L170-L185)。
+- [`talker_ar` 允许 pre-payload 流数据：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:212-242</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L212-L242)。
+- [stage 接收或拒绝早到的 chunk：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:1024-1046,1238-1257</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L1024-L1046)。
+- [接收任务按 request/source lane 串接：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:571-648,700-730</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L571-L648)。
+- [chunk 编号按请求和目标递增：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2215-2229</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2215-L2229)。
+- [未知请求按到达顺序积累 chunk：<code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3639-3653</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L3639-L3653)。
+- [payload 接过已缓冲的 chunk 列表：<code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:1565-1582</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L1565-L1582)。
+- [同进程流式测试保持 chunk 顺序：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>stage_<wbr>streaming.py:1309-1342</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/tests/unit_test/pipeline/test_stage_streaming.py#L1309-L1342)。
 
 ### 接下来
 
@@ -135,29 +135,28 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 
 ### 公式
 
-设 $U_A$ 是请求 A 的可用 chunk 集合，$u_A=|U_A|$ 是可用数量，$d_A$ 表示流是否结束，$p$ 表示是否允许提前构建，$m$ 是配置的提前构建阈值，$B_A$ 表示能否开始构建：
+对下表中的每个请求，设 $U$ 是它的可用 chunk 集合，$u=|U|$ 是可用数量，$d$ 表示它的流是否结束，$p$ 表示是否允许提前构建，$m$ 是配置的提前构建阈值，$B$ 表示它能否开始构建：
 
-$$B_A\iff d_A\lor\left(p\land u_A\ge m\right)$$
+$$B\iff d\lor\left(p\land u\ge m\right)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $A$ | 前两步跟踪的请求 | 第 3 章的请求 A |
-| $U_A$ | 可用于构建检查的 chunk | `payload.prefetched_chunks` 去掉末尾 `im_end` 后的列表 |
-| $u_A$ | 可用 chunk 数量 | `count_usable_prefetched_chunks()` |
-| $d_A$ | 流是否已经结束 | `pending_stream_done` |
-| $p$ | 是否允许流未结束就构建 | `enable_partial_start`；本例为真 |
-| $m$ | 提前构建所需的最少可用段数 | `partial_start_min_chunks`；默认配置为 5 |
-| $B_A$ | 是否通过请求构建检查 | `is_request_build_ready()` 的返回值 |
+| $U$ | 一个请求可用于构建检查的 chunk | <code>payload.<wbr>prefetched_<wbr>chunks</code> 去掉末尾 <code>im_<wbr>end</code> 后的列表 |
+| $u$ | 可用 chunk 数量 | <code>count_<wbr>usable_<wbr>prefetched_<wbr>chunks()</code> |
+| $d$ | 这个请求的流是否已经结束 | <code>pending_<wbr>stream_<wbr>done</code> |
+| $p$ | 是否允许流未结束就构建 | <code>enable_<wbr>partial_<wbr>start</code>；本例为真 |
+| $m$ | 提前构建所需的最少可用段数 | <code>partial_<wbr>start_<wbr>min_<wbr>chunks</code>；默认配置为 5 |
+| $B$ | 是否通过请求构建检查 | <code>is_<wbr>request_<wbr>build_<wbr>ready()</code> 的返回值 |
 
 ### 代入图上的数
 
-本例 $p=\mathrm{true}$，$m=5$，且没有末尾 `im_end`，所以 $u_A$ 等于已存段数。
+本例 $p=\mathrm{true}$，$m=5$，且没有末尾 `im_end`，所以每个请求的 $u$ 都等于它已存的段数。
 
-| 快照 | $u_A$ | $d_A$ | $u_A\ge5$？ | $B_A$ | 图上结果 |
-|---|---:|---|---|---|---|
-| 1 | 4 | 否 | 否 | 否 | 等待 |
-| 2 | 5 | 否 | 是 | 是 | 进入请求构建器 |
-| 3 | 2 | 是 | 否 | 是 | 进入请求构建器 |
+| 快照 | 请求 | $u$ | $d$ | 图上结果 |
+|---|---|---:|---|---|
+| 1 | A | 4 | 否 | 等待 |
+| 2 | A | 5 | 否 | 进入请求构建器 |
+| 3 | B | 2 | 是 | 进入请求构建器 |
 
 默认配置确实是 $m=5$，但 5 不是不可修改的硬下限。当前实现允许配置的硬下限是 1；本图只展示默认配置，不声称每个部署都等 5 段。
 
@@ -173,16 +172,16 @@ $$B_A\iff d_A\lor\left(p\land u_A\ge m\right)$$
 
 本步只讲 Qwen3-Omni speech 默认配置下的请求构建检查，不讲背压、构建细节、准入、batch、GPU 开始时间、decode 的逐步输入或数据释放。5 是默认值，不是所有 stage 的通用规则。
 
-以下来源位于 `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
 
-- [默认阈值为 5，配置硬下限为 1：`sglang_omni/models/qwen3_omni/config.py:33-35,445-451`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L33-L35)。
-- [`talker_stage` 打开提前构建并传入阈值：`sglang_omni/models/qwen3_omni/config.py:225-242`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L225-L242)。
-- [可用段计数、流结束优先及阈值检查：`sglang_omni/models/qwen3_omni/talker_scheduler.py:62-112`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L62-L112)。
-- [极短完成回复可不走生成：`sglang_omni/models/qwen3_omni/talker_scheduler.py:114-128`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L114-L128)。
-- [未就绪则暂存，就绪后进入请求构建器：`sglang_omni/scheduling/omni_scheduler.py:1565-1652`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L1565-L1652)。
-- [后续 chunk 和流结束会触发复查：`sglang_omni/scheduling/omni_scheduler.py:3639-3679`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L3639-L3679)。
-- [关闭提前构建、低于阈值和达到阈值的测试：`tests/unit_test/qwen3_omni/test_talker.py:981-1007`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L981-L1007)。
-- [末尾结束标记的计数测试：`tests/unit_test/qwen3_omni/test_talker.py:1023-1050`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1023-L1050)。
+- [默认阈值为 5，配置硬下限为 1：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:33-35,445-451</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L33-L35)。
+- [`talker_stage` 打开提前构建并传入阈值：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:225-242</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L225-L242)。
+- [可用段计数、流结束优先及阈值检查：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:62-112</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L62-L112)。
+- [极短完成回复可不走生成：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:114-128</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L114-L128)。
+- [未就绪则暂存，就绪后进入请求构建器：<code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:1565-1652</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L1565-L1652)。
+- [后续 chunk 和流结束会触发复查：<code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3639-3679</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L3639-L3679)。
+- [关闭提前构建、低于阈值和达到阈值的测试：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:981-1007</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L981-L1007)。
+- [末尾结束标记的计数测试：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1023-1050</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1023-L1050)。
 
 ### 接下来
 
@@ -195,16 +194,21 @@ $$B_A\iff d_A\lor\left(p\land u_A\ge m\right)$$
 ### 图上是什么
 
 - **feedback** 是当前步为同一个请求的下一步准备的输入。code predictor 在当前 `talker_ar` 步内算出声音 codes，同时给出反馈向量；反馈向量进入 `pending_feedback_queue`。它不是发给 `code2wav` 的 code 编号，也不是整条请求已经完成的信号。
-- 顶行只标两份输入从哪里来：feedback 来自当前 talker 步，下一段文字来自 thinker 流。三张快照都跟踪请求 A，且文字流未结束。
-- 第 1 张缺 feedback，第 2 张缺下一段文字，下一步都等待；第 3 张两份都到，合成下一步输入。
+- 顶行只标两份输入从哪里来：feedback 来自当前 talker 步，下一段文字来自 thinker 流。同一个请求面板跟踪 A，文字流始终未结束。
+- 下一段文字先到，但下一步 decode 要等 feedback。当前 talker 步随后产出 feedback，两份输入就绪；最后一相，同一个面板把它们合成下一步输入。
 - 蓝框表示这份输入已到，灰虚线表示还没到。「下一步」是这个请求的下一行 decode，不表示其他请求的 decode 也必须一起停住。
-- 文字流结束后，若没有下一段文字，实现可用固定的 `tts_pad_embed` 代替文字，但仍必须有 feedback。本图只画流未结束的情况。
+- 另有一种本图不画的情况：有 feedback 但没有下一段文字时，只要文字流未结束也会等待。文字流结束后，实现可用固定的 `tts_pad_embed` 代替缺失文字，但仍必须有 feedback。
 
 ### 公式
 
 对请求 A 的第 $k+1$ 个 decode 输入，设 $F_k$ 是当前步留下的 feedback，$T_{k+1}$ 是下一段 thinker 文字，$d$ 表示文字流是否结束，$P$ 是结束后的 pad 输入，$R_{k+1}$ 表示下一步是否就绪：
 
-$$R_{k+1}\iff \exists F_k\land\left(\exists T_{k+1}\lor\left(d\land \exists P\right)\right)$$
+$$
+\begin{aligned}
+R_{k+1}\iff {}&\exists F_k\ \land\\
+&\left(\exists T_{k+1}\lor\left(d\land \exists P\right)\right)
+\end{aligned}
+$$
 
 就绪时，下一步输入 $X_{k+1}$ 是两份向量相加，而不是拼接：
 
@@ -214,22 +218,24 @@ $$X_{k+1}=F_k+\begin{cases}T_{k+1},&\exists T_{k+1}\\P,&d\land \exists P\end{cas
 |---|---|---|
 | $A$ | 本步跟踪的同一个请求 | 第 3 章的请求 A |
 | $k$ | 当前 talker 步的编号 | 本步用来区分相邻两步 |
-| $F_k$ | 当前步留给下一步的反馈向量 | `pending_feedback_queue` 的队首 |
-| $T_{k+1}$ | 下一段 thinker 文字向量 | `pending_text_queue` 的队首 |
-| $d$ | thinker 文字流是否结束 | `thinker_chunks_done` |
-| $P$ | 文字流结束后代替文字的固定输入 | `tts_pad_embed` |
-| $R_{k+1}$ | 请求的下一步 decode 是否可运行 | `data_has_next_decode_input()` |
-| $X_{k+1}$ | 下一步实际使用的输入向量 | `take_next_decode_input_embed()` |
+| $F_k$ | 当前步留给下一步的反馈向量 | <code>pending_<wbr>feedback_<wbr>queue</code> 的队首 |
+| $T_{k+1}$ | 下一段 thinker 文字向量 | <code>pending_<wbr>text_<wbr>queue</code> 的队首 |
+| $d$ | thinker 文字流是否结束 | <code>thinker_<wbr>chunks_<wbr>done</code> |
+| $P$ | 文字流结束后代替文字的固定输入 | <code>tts_<wbr>pad_<wbr>embed</code> |
+| $R_{k+1}$ | 请求的下一步 decode 是否可运行 | <code>data_<wbr>has_<wbr>next_<wbr>decode_<wbr>input()</code> |
+| $X_{k+1}$ | 下一步实际使用的输入向量 | <code>take_<wbr>next_<wbr>decode_<wbr>input_<wbr>embed()</code> |
 
 ### 代入图上的数
 
 本例 $d=\mathrm{false}$，所以公式化简为 $R_{k+1}\iff \exists F_k\land \exists T_{k+1}$。
 
-| 快照 | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | 图上结果 |
+| 相位 | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | 图上结果 |
 |---|---|---|---|---|
 | 1 | 未到 | 已到 | 否 | 下一步等待 |
-| 2 | 已到 | 未到 | 否 | 下一步等待 |
-| 3 | 已到 | 已到 | 是 | 相加后进入下一步 |
+| 2 | 已到 | 已到 | 是 | 两份输入就绪 |
+| 3 | 已到 | 已到 | 是 | 相加后形成下一步输入 |
+
+另一种「feedback 已到、下一段文字未到」的等待情况不在图上。$d=\mathrm{false}$ 时，同一公式也给这种情况算出 $R_{k+1}=\mathrm{false}$。
 
 ### 源码怎样产生并消费 feedback
 
@@ -243,17 +249,17 @@ thinker 的文字 chunk 进入 `pending_text_queue`。每次准备 decode 时，
 
 本步只讲 Qwen3-Omni 默认 speech 路径里单个请求的逐步输入就绪，不讲 code predictor 内部 15 次选择、codec 如何转声音、batch 排除行的完整实现、完成、传输和内存释放。feedback 是 summed embeddings，不把它简化成 code id 或文本。第 1 本第 17 章第 5 步已经解释 code predictor 为何放在 talker 内，本步只复用这一结论。
 
-以下来源位于 `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`：
+以下来源位于 <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>：
 
-- [decode forward 内调用 code predictor：`sglang_omni/models/qwen3_omni/components/talker.py:1362-1383`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1362-L1383)。
-- [code predictor 输出 codes 与 summed embeddings：`sglang_omni/models/qwen3_omni/components/talker.py:1677-1719,1968-1979`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1677-L1719)。
-- [prefill 和 decode 后产生反馈：`sglang_omni/models/qwen3_omni/talker_model_runner.py:117-171`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L117-L171)。
-- [codes 发往 code2wav，反馈进入逐请求队列：`sglang_omni/models/qwen3_omni/talker_model_runner.py:173-229`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L173-L229)。
-- [就绪检查需要 feedback，以及文字或结束后的 pad：`sglang_omni/models/qwen3_omni/talker_model_runner.py:558-588,656-726`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L558-L588)。
-- [未就绪行被排除，其他行可继续：`sglang_omni/models/qwen3_omni/talker_scheduler.py:142-183,329-339`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183)。
-- [默认启用 feedback：`sglang_omni/models/qwen3_omni/config.py:454-464`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L454-L464)。
-- [启用 feedback 时关闭 overlap schedule：`sglang_omni/models/qwen3_omni/talker_scheduler.py:35-52`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L35-L52)。
-- [文字、pad、缺文字和三种就绪状态测试：`tests/unit_test/qwen3_omni/test_talker.py:144-168,203-249`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L144-L168)。
+- [decode forward 内调用 code predictor：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>components/<wbr>talker.py:1362-1383</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1362-L1383)。
+- [code predictor 输出 codes 与 summed embeddings：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>components/<wbr>talker.py:1677-1719,1968-1979</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1677-L1719)。
+- [prefill 和 decode 后产生反馈：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:117-171</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L117-L171)。
+- [codes 发往 code2wav，反馈进入逐请求队列：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:173-229</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L173-L229)。
+- [就绪检查需要 feedback，以及文字或结束后的 pad：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:558-588,656-726</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L558-L588)。
+- [未就绪行被排除，其他行可继续：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183,329-339</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183)。
+- [默认启用 feedback：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:454-464</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L454-L464)。
+- [启用 feedback 时关闭 overlap schedule：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:35-52</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L35-L52)。
+- [文字、pad、缺文字和三种就绪状态测试：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:144-168,203-249</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L144-L168)。
 
 ### 接下来
 

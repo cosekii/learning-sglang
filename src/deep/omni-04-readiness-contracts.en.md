@@ -28,11 +28,11 @@ $$D_A\iff P_A=E_A,\qquad n_A=|P_A|$$
 
 Here, $E_A=\{\mathrm{image\_encoder},\mathrm{preprocessing}\}$.
 
-| Snapshot | $P_A$ | $n_A$ | $P_A=E_A$? | Result on stage |
-|---|---|---:|---|---|
-| 1 | $\varnothing$ | 0 | No | Wait |
-| 2 | $\{\mathrm{image\_encoder}\}$ | 1 | No | Wait |
-| 3 | $\{\mathrm{image\_encoder},\mathrm{preprocessing}\}$ | 2 | Yes | Dispatch to scheduler |
+| Snapshot | Arrived sources $P_A$ | $n_A$ | Result |
+|---|---|---:|---|
+| 1 | None | 0 | Wait |
+| 2 | <code>image_<wbr>encoder</code> | 1 | Wait |
+| 3 | <code>image_<wbr>encoder</code> + <code>pre<wbr>processing</code> | 2 | Dispatch to scheduler |
 
 When the image arrives first, the implementation has not resolved the expected-source set yet. The later preprocessing payload resolves that set to these two sources. The displayed 0/2 and 1/2 are teaching views; the source code does not necessarily store the denominator 2 at those moments.
 
@@ -48,15 +48,15 @@ The speech topology's `thinker` config supplies `wait_for`, a dynamic `wait_for_
 
 This step covers only two-source, one-shot fan-in and dispatch in the speech topology. It omits other dynamic-source branches, chunk buffering, per-step feedback, transport, data release and later scheduler queues. The non-speech `text_stages` topology places this aggregation in `mm_aggregate`, which this figure does not cover.
 
-Sources on `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`:
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
-- [Speech `thinker` aggregation and non-speech `mm_aggregate`: `sglang_omni/models/qwen3_omni/config.py:136-175,257-265`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/config.py#L136-L175).
-- [The stage factory creates `AggregatedInput` from this configuration: `sglang_omni/pipeline/stage_workers.py:1157-1178`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage_workers.py#L1157-L1178).
-- [Image-only source resolution and the preprocessing-triggered expected set: `sglang_omni/models/qwen3_omni/request_builders.py:264-275,566-586`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/request_builders.py#L264-L275).
-- [Unresolved or incomplete sources return `None`; exact equality releases the merge: `sglang_omni/pipeline/stage/input.py:44-117`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/input.py#L44-L117).
-- [`merge_for_thinker` builds `thinker_inputs`: `sglang_omni/models/qwen3_omni/merge.py:47-78`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/merge.py#L47-L78).
-- [Non-null input triggers execution and a scheduler inbox message: `sglang_omni/pipeline/stage/runtime.py:872-905,1260-1300`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L872-L905).
-- [The image-only two-source test and arrival order: `tests/unit_test/qwen3_omni/test_pipeline.py:982-1020`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/qwen3_omni/test_pipeline.py#L982-L1020).
+- [Speech `thinker` aggregation and non-speech `mm_aggregate`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:136-175,257-265</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/config.py#L136-L175).
+- [The stage factory creates `AggregatedInput` from this configuration: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1157-1178</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage_workers.py#L1157-L1178).
+- [Image-only source resolution and the preprocessing-triggered expected set: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:264-275,566-586</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/request_builders.py#L264-L275).
+- [Unresolved or incomplete sources return `None`; exact equality releases the merge: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>input.py:44-117</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/input.py#L44-L117).
+- [`merge_for_thinker` builds `thinker_inputs`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>merge.py:47-78</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/models/qwen3_omni/merge.py#L47-L78).
+- [Non-null input triggers execution and a scheduler inbox message: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:872-905,1260-1300</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L872-L905).
+- [The image-only two-source test and arrival order: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:982-1020</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/qwen3_omni/test_pipeline.py#L982-L1020).
 
 ### Next
 
@@ -99,7 +99,7 @@ $$C_A=[c_0,c_1,\ldots,c_{n_A-1}],\qquad n_A=|C_A|$$
 
 `talker_stage` sets `can_accept_stream_before_payload=True`. When a chunk arrives before the request payload, `Stage.route_stream_item_or_fail()` opens the pre-payload stream path only if the stage permits it. Otherwise, the stage aborts that request. The sender numbers chunks separately for each request and target.
 
-For a request not yet known to `OmniScheduler`, `on_stream_chunk()` appends each `StreamItem` to `pending_stream_ingress[request_id].chunks`. When the whole `StagePayload` arrives, the scheduler moves that list to `payload.prefetched_chunks` without reordering it. This order is local to the receive lane for one request and source. Chunk ids do not globally sort different requests or sources. Here "whole result" means the ordinary terminal payload, not a large object assembled by joining all chunks.
+For a request not yet known to `OmniScheduler`, `on_stream_chunk()` appends each `StreamItem` to <code>pending_<wbr>stream_<wbr>ingress[<wbr>request_id].<wbr>chunks</code>. When the whole `StagePayload` arrives, the scheduler moves that list to <code>payload.<wbr>prefetched_<wbr>chunks</code> without reordering it. This order is local to the receive lane for one request and source. Chunk ids do not globally sort different requests or sources. Here "whole result" means the ordinary terminal payload, not a large object assembled by joining all chunks.
 
 Storage does not prove that request construction or GPU work started. Request-build readiness is a separate check.
 
@@ -107,16 +107,16 @@ Storage does not prove that request construction or GPU work started. Request-bu
 
 This step omits backpressure, transport, chunk consumption, completion, data release and the request-build threshold. The three chunks are a teaching example, not a fixed stream length.
 
-Sources on `sglang-omni origin/main@f6827ed1907e392fd67d5f13fa315c016e2056e8`:
+Sources on <code>sglang-omni origin/main@<wbr>f6827ed1<wbr>907e392f<wbr>d67d5f13<wbr>fa315c01<wbr>6e2056e8</code>:
 
-- [`thinker` streams to `talker_ar`: `sglang_omni/models/qwen3_omni/config.py:170-185`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L170-L185).
-- [`talker_ar` permits pre-payload stream data: `sglang_omni/models/qwen3_omni/config.py:212-242`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L212-L242).
-- [The stage admits or rejects an early chunk: `sglang_omni/pipeline/stage/runtime.py:1024-1046,1238-1257`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L1024-L1046).
-- [Receive work is chained per request and source lane: `sglang_omni/pipeline/stage/runtime.py:571-648,700-730`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L571-L648).
-- [Chunk ids increase per request and target: `sglang_omni/pipeline/stage/runtime.py:2215-2229`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2215-L2229).
-- [Unknown requests accumulate early chunks in arrival order: `sglang_omni/scheduling/omni_scheduler.py:3639-3653`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L3639-L3653).
-- [The payload receives the buffered chunk list: `sglang_omni/scheduling/omni_scheduler.py:1565-1582`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L1565-L1582).
-- [The same-process streaming test preserves chunk order: `tests/unit_test/pipeline/test_stage_streaming.py:1309-1342`](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/tests/unit_test/pipeline/test_stage_streaming.py#L1309-L1342).
+- [`thinker` streams to `talker_ar`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:170-185</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L170-L185).
+- [`talker_ar` permits pre-payload stream data: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:212-242</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/models/qwen3_omni/config.py#L212-L242).
+- [The stage admits or rejects an early chunk: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:1024-1046,1238-1257</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L1024-L1046).
+- [Receive work is chained per request and source lane: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:571-648,700-730</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L571-L648).
+- [Chunk ids increase per request and target: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2215-2229</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/pipeline/stage/runtime.py#L2215-L2229).
+- [Unknown requests accumulate early chunks in arrival order: <code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3639-3653</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L3639-L3653).
+- [The payload receives the buffered chunk list: <code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:1565-1582</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/sglang_omni/scheduling/omni_scheduler.py#L1565-L1582).
+- [The same-process streaming test preserves chunk order: <code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>stage_<wbr>streaming.py:1309-1342</code>](https://github.com/sgl-project/sglang-omni/blob/f6827ed1907e392fd67d5f13fa315c016e2056e8/tests/unit_test/pipeline/test_stage_streaming.py#L1309-L1342).
 
 ### Next
 
@@ -135,29 +135,28 @@ The next step asks when saved chunks become enough to construct and start a requ
 
 ### Formula
 
-Let $U_A$ be request A's usable chunks, $u_A=|U_A|$ their count, $d_A$ whether the stream is done, $p$ whether early construction is enabled, $m$ the configured early-construction threshold, and $B_A$ construction readiness:
+For each request in the table below, let $U$ be its usable chunks, $u=|U|$ their count, $d$ whether its stream is done, $p$ whether early construction is enabled, $m$ the configured early-construction threshold, and $B$ its construction readiness:
 
-$$B_A\iff d_A\lor\left(p\land u_A\ge m\right)$$
+$$B\iff d\lor\left(p\land u\ge m\right)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $A$ | The request followed through the previous steps | Request A from Chapter 3 |
-| $U_A$ | Chunks usable for the construction check | `payload.prefetched_chunks`, excluding a trailing `im_end` |
-| $u_A$ | Number of usable chunks | `count_usable_prefetched_chunks()` |
-| $d_A$ | Whether the stream has finished | `pending_stream_done` |
-| $p$ | Whether construction may start before stream completion | `enable_partial_start`; true in this example |
-| $m$ | Minimum usable chunks for early construction | `partial_start_min_chunks`; 5 in the default configuration |
-| $B_A$ | Whether the request-construction check passes | The return value of `is_request_build_ready()` |
+| $U$ | A request's chunks usable for the construction check | <code>payload.<wbr>prefetched_<wbr>chunks</code>, excluding a trailing <code>im_<wbr>end</code> |
+| $u$ | Number of usable chunks | <code>count_<wbr>usable_<wbr>prefetched_<wbr>chunks()</code> |
+| $d$ | Whether that request's stream has finished | <code>pending_<wbr>stream_<wbr>done</code> |
+| $p$ | Whether construction may start before stream completion | <code>enable_<wbr>partial_<wbr>start</code>; true in this example |
+| $m$ | Minimum usable chunks for early construction | <code>partial_<wbr>start_<wbr>min_<wbr>chunks</code>; 5 in the default configuration |
+| $B$ | Whether the request-construction check passes | The return value of <code>is_<wbr>request_<wbr>build_<wbr>ready()</code> |
 
 ### The numbers on the stage
 
-Here $p=\mathrm{true}$, $m=5$, and there is no trailing `im_end`, so $u_A$ equals the stored chunk count.
+Here $p=\mathrm{true}$, $m=5$, and there is no trailing `im_end`, so $u$ equals the stored chunk count for each request.
 
-| Snapshot | $u_A$ | $d_A$ | $u_A\ge5$? | $B_A$ | Result on stage |
-|---|---:|---|---|---|---|
-| 1 | 4 | No | No | No | Wait |
-| 2 | 5 | No | Yes | Yes | Enter request builder |
-| 3 | 2 | Yes | No | Yes | Enter request builder |
+| Snapshot | Request | $u$ | $d$ | Result on stage |
+|---|---|---:|---|---|
+| 1 | A | 4 | No | Wait |
+| 2 | A | 5 | No | Enter request builder |
+| 3 | B | 2 | Yes | Enter request builder |
 
 The default is indeed $m=5$, but five is not an immutable implementation floor. The current implementation permits a configured threshold of at least 1. This picture covers only the default configuration, not every deployment.
 
@@ -173,16 +172,16 @@ A failed check stores the payload in `deferred_request_payloads`. Each later chu
 
 This step covers only the request-construction check in Qwen3-Omni's default speech configuration. It omits backpressure, builder internals, admission, batching, GPU start time, per-decode inputs and data release. Five is a default, not a universal rule for every stage.
 
-Sources on `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`:
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
 
-- [Default threshold 5 and implementation floor 1: `sglang_omni/models/qwen3_omni/config.py:33-35,445-451`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L33-L35).
-- [`talker_stage` enables early construction and passes the threshold: `sglang_omni/models/qwen3_omni/config.py:225-242`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L225-L242).
-- [Usable counting, stream-done precedence and the threshold check: `sglang_omni/models/qwen3_omni/talker_scheduler.py:62-112`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L62-L112).
-- [A very short finished reply may bypass generation: `sglang_omni/models/qwen3_omni/talker_scheduler.py:114-128`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L114-L128).
-- [Failed checks defer; passed checks enter the request builder: `sglang_omni/scheduling/omni_scheduler.py:1565-1652`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L1565-L1652).
-- [Later chunks and stream completion trigger rechecks: `sglang_omni/scheduling/omni_scheduler.py:3639-3679`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L3639-L3679).
-- [Tests for disabled early construction and counts below and at the threshold: `tests/unit_test/qwen3_omni/test_talker.py:981-1007`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L981-L1007).
-- [Trailing end-marker counting tests: `tests/unit_test/qwen3_omni/test_talker.py:1023-1050`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1023-L1050).
+- [Default threshold 5 and implementation floor 1: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:33-35,445-451</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L33-L35).
+- [`talker_stage` enables early construction and passes the threshold: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:225-242</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L225-L242).
+- [Usable counting, stream-done precedence and the threshold check: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:62-112</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L62-L112).
+- [A very short finished reply may bypass generation: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:114-128</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L114-L128).
+- [Failed checks defer; passed checks enter the request builder: <code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:1565-1652</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L1565-L1652).
+- [Later chunks and stream completion trigger rechecks: <code>sglang_omni/<wbr>scheduling/<wbr>omni_<wbr>scheduler.py:3639-3679</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/scheduling/omni_scheduler.py#L3639-L3679).
+- [Tests for disabled early construction and counts below and at the threshold: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:981-1007</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L981-L1007).
+- [Trailing end-marker counting tests: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:1023-1050</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L1023-L1050).
 
 ### Next
 
@@ -195,16 +194,21 @@ Once a request can be constructed, each decode step still needs its own inputs. 
 ### What the picture shows
 
 - **Feedback** is input prepared by the current step for the same request's next step. The code predictor computes audio codes inside the current `talker_ar` step and also produces a feedback embedding, which enters `pending_feedback_queue`. It is neither the code ids sent to `code2wav` nor a request-completion signal.
-- The top row identifies the two input sources: feedback comes from the current talker step, and the next text comes from the thinker stream. All three snapshots follow request A with its text stream still open.
-- The first snapshot lacks feedback, and the second lacks the next text, so the next step waits. The third has both and combines them into the next input.
+- The top row identifies the two input sources: feedback comes from the current talker step, and the next text comes from the thinker stream. One request panel follows A with its text stream still open.
+- The next text arrives first, but the next decode waits for feedback. The current talker step then produces feedback, so both inputs are ready. In the last phase, the same panel combines them into the next input.
 - Blue borders mark arrived inputs; gray dashes mark missing inputs. “Next step” means this request's next decode row, not a requirement for every other request to stop.
-- After the text stream ends, a fixed `tts_pad_embed` can replace missing text, but feedback is still required. This picture covers only the open-stream case.
+- A separate case with feedback but no next text also waits while the stream is open; that case is not drawn. After the text stream ends, a fixed `tts_pad_embed` can replace missing text, but feedback is still required.
 
 ### Formula
 
 For request A's decode input at step $k+1$, let $F_k$ be feedback from the current step, $T_{k+1}$ the next thinker text, $d$ whether the text stream is done, $P$ the final pad input, and $R_{k+1}$ next-step readiness:
 
-$$R_{k+1}\iff F_k\ \mathrm{exists}\land\left(T_{k+1}\ \mathrm{exists}\lor\left(d\land P\ \mathrm{exists}\right)\right)$$
+$$
+\begin{aligned}
+R_{k+1}\iff {}&F_k\ \mathrm{exists}\ \land\\
+&\left(T_{k+1}\ \mathrm{exists}\lor\left(d\land P\ \mathrm{exists}\right)\right)
+\end{aligned}
+$$
 
 When ready, the next input $X_{k+1}$ adds the two vectors rather than concatenating them:
 
@@ -212,24 +216,26 @@ $$X_{k+1}=F_k+\begin{cases}T_{k+1},&T_{k+1}\ \mathrm{exists}\\P,&d\land P\ \math
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $A$ | The same request followed here | Request A from Chapter 3 |
-| $k$ | Current talker step number | Used in this step to distinguish adjacent steps |
-| $F_k$ | Feedback embedding left for the next step | Head of `pending_feedback_queue` |
-| $T_{k+1}$ | Next thinker text embedding | Head of `pending_text_queue` |
-| $d$ | Whether the thinker text stream has finished | `thinker_chunks_done` |
-| $P$ | Fixed input that replaces text after stream completion | `tts_pad_embed` |
-| $R_{k+1}$ | Whether this request's next decode row may run | `data_has_next_decode_input()` |
-| $X_{k+1}$ | Actual input vector for the next step | `take_next_decode_input_embed()` |
+| $A$ | The same request followed here | Ch. 3 request A |
+| $k$ | Current talker step number | Used here to distinguish adjacent steps |
+| $F_k$ | Feedback embedding left for the next step | Head of <code>pending_<wbr>feedback_<wbr>queue</code> |
+| $T_{k+1}$ | Next thinker text embedding | Head of <code>pending_<wbr>text_<wbr>queue</code> |
+| $d$ | Whether the thinker text stream has finished | <code>thinker_<wbr>chunks_<wbr>done</code> |
+| $P$ | Fixed input that replaces text after stream completion | <code>tts_<wbr>pad_<wbr>embed</code> |
+| $R_{k+1}$ | Whether this request's next decode row may run | <code>data_<wbr>has_<wbr>next_<wbr>decode_<wbr>input()</code> |
+| $X_{k+1}$ | Actual input vector for the next step | <code>take_<wbr>next_<wbr>decode_<wbr>input_<wbr>embed()</code> |
 
 ### The numbers on the stage
 
 Here $d=\mathrm{false}$, so the formula reduces to $R_{k+1}\iff F_k\ \mathrm{exists}\land T_{k+1}\ \mathrm{exists}$.
 
-| Snapshot | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | Result on stage |
+| Phase | $F_k$ | $T_{k+1}$ | $R_{k+1}$ | Result on stage |
 |---|---|---|---|---|
 | 1 | Missing | Ready | No | Next step waits |
-| 2 | Ready | Missing | No | Next step waits |
-| 3 | Ready | Ready | Yes | Add both for the next step |
+| 2 | Ready | Ready | Yes | Both inputs are ready |
+| 3 | Ready | Ready | Yes | Add both for the next input |
+
+The separate waiting case with feedback ready and next text missing is not drawn. While $d=\mathrm{false}$, the same formula gives $R_{k+1}=\mathrm{false}$ for that case.
 
 ### How the source produces and consumes feedback
 
@@ -243,17 +249,17 @@ Thinker text chunks enter `pending_text_queue`. Before each decode, `peek_next_d
 
 This step covers only per-request, per-step input readiness in Qwen3-Omni's default speech path. It omits the code predictor's 15 internal selections, audio conversion, the full batch-exclusion implementation, completion, transport and memory release. Feedback is summed embeddings, not a code id or text. Book 1, Chapter 17, Step 5 already explains why the predictor lives inside the talker; this step reuses that conclusion.
 
-Sources on `sglang-omni origin/main@6d8ed2dcf70da1b021bb14b62239a3add428636c`:
+Sources on <code>sglang-omni origin/main@<wbr>6d8ed2dc<wbr>f70da1b0<wbr>21bb14b6<wbr>2239a3ad<wbr>d428636c</code>:
 
-- [The decode forward calls the code predictor: `sglang_omni/models/qwen3_omni/components/talker.py:1362-1383`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1362-L1383).
-- [The code predictor returns codes and summed embeddings: `sglang_omni/models/qwen3_omni/components/talker.py:1677-1719,1968-1979`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1677-L1719).
-- [Feedback is produced after prefill and decode: `sglang_omni/models/qwen3_omni/talker_model_runner.py:117-171`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L117-L171).
-- [Codes go to code2wav; feedback enters a per-request queue: `sglang_omni/models/qwen3_omni/talker_model_runner.py:173-229`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L173-L229).
-- [Readiness requires feedback and text or a final pad: `sglang_omni/models/qwen3_omni/talker_model_runner.py:558-588,656-726`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L558-L588).
-- [Unready rows are excluded while other rows can continue: `sglang_omni/models/qwen3_omni/talker_scheduler.py:142-183,329-339`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183).
-- [Feedback is enabled by default: `sglang_omni/models/qwen3_omni/config.py:454-464`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L454-L464).
-- [Feedback disables overlap scheduling: `sglang_omni/models/qwen3_omni/talker_scheduler.py:35-52`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L35-L52).
-- [Tests for text, pad, missing text and the three readiness states: `tests/unit_test/qwen3_omni/test_talker.py:144-168,203-249`](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L144-L168).
+- [The decode forward calls the code predictor: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>components/<wbr>talker.py:1362-1383</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1362-L1383).
+- [The code predictor returns codes and summed embeddings: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>components/<wbr>talker.py:1677-1719,1968-1979</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/components/talker.py#L1677-L1719).
+- [Feedback is produced after prefill and decode: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:117-171</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L117-L171).
+- [Codes go to code2wav; feedback enters a per-request queue: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:173-229</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L173-L229).
+- [Readiness requires feedback and text or a final pad: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>model_<wbr>runner.py:558-588,656-726</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_model_runner.py#L558-L588).
+- [Unready rows are excluded while other rows can continue: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:142-183,329-339</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L142-L183).
+- [Feedback is enabled by default: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:454-464</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/config.py#L454-L464).
+- [Feedback disables overlap scheduling: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>talker_<wbr>scheduler.py:35-52</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/sglang_omni/models/qwen3_omni/talker_scheduler.py#L35-L52).
+- [Tests for text, pad, missing text and the three readiness states: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>talker.py:144-168,203-249</code>](https://github.com/sgl-project/sglang-omni/blob/6d8ed2dcf70da1b021bb14b62239a3add428636c/tests/unit_test/qwen3_omni/test_talker.py#L144-L168).
 
 ### Next
 

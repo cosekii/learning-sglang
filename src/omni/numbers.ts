@@ -181,11 +181,11 @@ export const READINESS_BUILD_SNAPSHOTS = [
   { usable: 2, done: true },
 ] as const;
 
-// While the thinker stream is open, the next decode needs feedback and the next text row.
+// Next text arrives first; feedback then unlocks and forms the next decode input.
 export const READINESS_FEEDBACK_SNAPSHOTS = [
-  { feedback: false, text: true },
-  { feedback: true, text: false },
-  { feedback: true, text: true },
+  { feedback: false, text: true, combined: false },
+  { feedback: true, text: true, combined: false },
+  { feedback: true, text: true, combined: true },
 ] as const;
 
 // Two results and one illustrative storage space; this is not a configured pool size.

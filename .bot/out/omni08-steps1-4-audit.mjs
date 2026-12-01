@@ -1,108 +1,200 @@
-// Lane k1: Omni-08 mechanism matrix for Omni 04 Steps 1-4 (phase-accumulation animation).
-// Per step: en desktop 1440x900, zh desktop, zh 390px; entries: direct ?step=N, previous (?step=N-1 -> ArrowRight).
-// Per state: counter/phase identity, visible-text count grows from phase 0 to final,
-// min visible font size, SVG text out-of-bounds, text-on-text overlaps, page overflow; PNG per state.
+// Omni-08: every readiness step changes the same request or stream objects.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { launch, sleep } from '/Users/shuohuang/code/hmz-work/ls-k1-1128-150930/scripts/lib/browser.mjs';
+import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
-const base = 'http://localhost:4328/learning-sglang/omni/ch/04-readiness-contracts/';
-const outDir = '/Users/shuohuang/code/hmz-work/ls-k1-1128-150930/.bot/out/omni08-steps1-4-audit';
-const FINALS = [2, 2, 2, 2];
+const base = (process.env.BASE || 'http://localhost:4342/learning-sglang').replace(/\/$/, '');
+const chapter = `${base}/omni/ch/04-readiness-contracts/`;
+const outDir = '.bot/out/omni08-final-matrix';
 mkdirSync(outDir, { recursive: true });
+
+const EXPECTED = {
+  en: [
+    ['0 / 2 ARRIVED', '1 / 2 ARRIVED', 'thinker → scheduler'],
+    ['1 chunk stored', '2 chunks stored', 'whole result · arrived'],
+    ['A · 4 / 5 usable', 'A · 5 / 5 usable', 'B · SEPARATE'],
+    ['NEXT STEP · WAIT', '2 / 2 inputs · ready', 'feedback + text → next input'],
+  ],
+  zh: [
+    ['0 / 2 份已到', '1 / 2 份已到', 'thinker → scheduler'],
+    ['1 段已存', '2 段已存', '整份结果 · 已到'],
+    ['A · 4 / 5 段可用', 'A · 5 / 5 段可用', 'B · 另一例'],
+    ['下一步 · 等待', '2 / 2 份输入 · 就绪', 'feedback + 文字 → 下一步输入'],
+  ],
+};
 
 const STATE = `(() => {
   const root = document.querySelector('[data-animation-step]');
   const svg = document.querySelector('.canvas svg');
-  const srect = svg.getBoundingClientRect();
-  const texts = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim());
-  const visible = texts.filter((t) => {
-    const r = t.getBoundingClientRect();
-    const cs = getComputedStyle(t);
-    let node = t;
-    while (node && node !== svg) {
-      if (Number(getComputedStyle(node).opacity) <= 0.05) return false;
-      node = node.parentElement;
+  const sr = svg.getBoundingClientRect();
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') return false;
+    for (let n = el; n && n !== svg; n = n.parentElement) {
+      if (Number(getComputedStyle(n).opacity) <= 0.05 || getComputedStyle(n).display === 'none') return false;
     }
-    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && Number(cs.opacity) > 0.05;
+    return true;
+  };
+  const texts = [...svg.querySelectorAll('text')].filter((el) => el.textContent.trim() && visible(el));
+  const boxes = texts.map((el) => {
+    const r = el.getBoundingClientRect();
+    return { text: el.textContent.trim(), x0: r.x, y0: r.y, x1: r.right, y1: r.bottom,
+      font: parseFloat(getComputedStyle(el).fontSize) * sr.width / svg.viewBox.baseVal.width };
   });
-  let minFont = Infinity;
-  const boxes = [];
-  for (const t of visible) {
-    const r = t.getBoundingClientRect();
-    const px = parseFloat(getComputedStyle(t).fontSize) * (srect.width / svg.viewBox.baseVal.width);
-    if (px < minFont) minFont = px;
-    boxes.push({ x0: r.x, y0: r.y, x1: r.x + r.width, y1: r.y + r.height, text: t.textContent.slice(0, 24) });
-  }
-  const out = boxes.filter((b) => b.x0 < srect.x - 1 || b.x1 > srect.x + srect.width + 1);
   const overlaps = [];
   for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
     const a = boxes[i], b = boxes[j];
-    const ix = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
-    const iy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
-    if (ix > 2 && iy > 2) overlaps.push(a.text + ' <> ' + b.text);
+    if (Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > 2 && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 2) {
+      overlaps.push(a.text + ' <> ' + b.text);
+    }
   }
+  const rects = [...svg.querySelectorAll('rect')].filter(visible).map((el) => {
+    const cs = getComputedStyle(el);
+    return [el.getAttribute('x'), el.getAttribute('y'), el.getAttribute('width'), cs.fill, cs.stroke, cs.strokeDasharray].join(':');
+  });
   return {
-    step: root.getAttribute('data-animation-step'),
-    phase: root.getAttribute('data-animation-phase'),
-    final: root.getAttribute('data-animation-final-phase'),
-    counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
-    visibleTexts: visible.length,
-    minFont: Math.round(minFont * 1000) / 1000,
-    outOfSvg: out, overlaps,
-    pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    step: root.getAttribute('data-animation-step'), phase: root.getAttribute('data-animation-phase'),
+    final: root.getAttribute('data-animation-final-phase'), counter: document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim(),
+    text: texts.map((el) => el.textContent.trim()).join('|'), signature: texts.map((el) => el.textContent.trim()).concat(rects).join('|'),
+    minFont: Math.min(...boxes.map((b) => b.font)),
+    outOfSvg: boxes.filter((b) => b.x0 < sr.x - 1 || b.x1 > sr.right + 1 || b.y0 < sr.y - 1 || b.y1 > sr.bottom + 1),
+    overlaps, pageOverflow: document.documentElement.scrollWidth - innerWidth,
   };
 })()`;
 
-const waitPhase = async (page, target, timeout = 24000) => {
+async function waitFor(page, expression, timeout = 24000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
-    const phase = await page.evaluate(`document.querySelector('[data-animation-step]')?.getAttribute('data-animation-phase')`);
-    if (phase === String(target)) return true;
+    if (await page.evaluate(expression)) return true;
     await sleep(60);
   }
   return false;
+}
+const waitPhase = (page, phase) => waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-phase') === '${phase}'`);
+const setLang = async (page, lang) => {
+  const error = await page.evaluate(`(() => { try { localStorage.setItem('lang', '${lang}'); document.documentElement.dataset.lang = '${lang}'; window.dispatchEvent(new CustomEvent('langchange', { detail: '${lang}' })); return null; } catch (e) { return e.stack; } })()`);
+  if (error) throw new Error(error);
 };
 
-const setLang = (page, lang) =>
-  page.evaluate(`document.documentElement.dataset.lang = '${lang}'; window.dispatchEvent(new CustomEvent('langchange', { detail: '${lang}' }))`);
+async function openEntry(page, step, entry, lang) {
+  if (entry === 'direct') {
+    await page.goto(`${chapter}?step=${step}`);
+  } else if (step === 1) {
+    await page.goto(`${base}/omni/ch/03-request-binding/?step=5`);
+    await setLang(page, lang);
+    await waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '4' && !!document.querySelector('.chapter.next')`);
+    await page.evaluate(`document.querySelector('.chapter.next').click()`);
+  } else {
+    await page.goto(`${chapter}?step=${step - 1}`);
+    await setLang(page, lang);
+    await waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 2}'`);
+    await sleep(750);
+    await page.press('ArrowRight');
+  }
+  await waitFor(page, `!!document.documentElement`);
+  await setLang(page, lang);
+  return waitFor(page, `document.querySelector('[data-animation-step]')?.getAttribute('data-animation-step') === '${step - 1}' && document.querySelector('.counter')?.textContent.replace(/\\s+/g, ' ').trim() === '0${step} / 04'`);
+}
 
-const browser = await launch({ port: 9464 });
+function checkState(result, state, phase, lang) {
+  let expected = EXPECTED[lang][result.step - 1][phase];
+  if (result.combo === 'zh-390' && result.step === 1 && phase === 2) expected = '→ scheduler';
+  if (result.combo === 'zh-390' && result.step === 2 && phase === 2) expected = '整份 · 已到';
+  const failures = [];
+  if (!result.entered || state.counter !== `0${result.step} / 04` || state.step !== String(result.step - 1) || state.final !== '2' || state.phase !== String(phase)) failures.push('identity');
+  if (!state.text.includes(expected)) failures.push(`missing: ${expected}`);
+  if (state.outOfSvg.length) failures.push(`outOfSvg: ${JSON.stringify(state.outOfSvg)}`);
+  if (state.overlaps.length) failures.push(`overlaps: ${JSON.stringify(state.overlaps)}`);
+  if (state.pageOverflow) failures.push(`pageOverflow: ${state.pageOverflow}`);
+  if (state.minFont < 10) failures.push(`minFont: ${state.minFont}`);
+  return failures;
+}
+
+const browser = await launch({ port: 0 });
 const results = [];
-for (let step = 1; step <= 4; step++) {
-  const finalPhase = FINALS[step - 1];
-  for (const combo of [
-    { name: 'en-desktop', lang: 'en', vp: {} },
-    { name: 'zh-desktop', lang: 'zh', vp: {} },
-    { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },
-  ]) {
-    for (const entry of step === 1 ? ['direct'] : ['direct', 'previous']) {
-      const page = await browser.tab(combo.vp);
-      await page.goto(entry === 'direct' ? `${base}?step=${step}` : `${base}?step=${step - 1}`);
-      await setLang(page, combo.lang);
-      if (entry === 'previous') { await sleep(600); await page.press('ArrowRight'); await sleep(600); }
-      const ok0 = await waitPhase(page, 0);
-      const early = await page.evaluate(STATE);
-      writeFileSync(`${outDir}/s${step}-${combo.name}-${entry}-p0.png`, await page.screenshot());
-      const okFinal = await waitPhase(page, finalPhase);
-      await sleep(450);
-      const final = await page.evaluate(STATE);
-      writeFileSync(`${outDir}/s${step}-${combo.name}-${entry}-p${finalPhase}.png`, await page.screenshot());
-      results.push({ step, combo: combo.name, entry, ok0, okFinal, earlyTexts: early.visibleTexts, final });
-      await page.close();
+const directFinals = new Map();
+try {
+  for (let step = 1; step <= 4; step++) {
+    for (const combo of [
+      { name: 'en-desktop', lang: 'en', vp: {} },
+      { name: 'zh-desktop', lang: 'zh', vp: {} },
+      { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },
+    ]) {
+      for (const entry of ['direct', 'previous']) {
+        console.log(`stage s${step} ${combo.name} ${entry}`);
+        const page = await browser.tab(combo.vp);
+        const result = { kind: 'stage', step, combo: combo.name, entry, states: [], failures: [] };
+        result.entered = await openEntry(page, step, entry, combo.lang);
+        const phases = entry === 'direct' ? [0, 1, 2] : [0, 2];
+        for (const phase of phases) {
+          if (!await waitPhase(page, phase)) result.failures.push(`phase ${phase} timeout`);
+          await sleep(450);
+          const state = await page.evaluate(STATE);
+          const record = { phase, ...state, failures: checkState(result, state, phase, combo.lang) };
+          result.failures.push(...record.failures);
+          result.states.push(record);
+          writeFileSync(`${outDir}/s${step}-${combo.name}-${entry}-p${phase}.png`, await page.screenshot());
+        }
+        if (entry === 'direct') {
+          for (let i = 1; i < result.states.length; i++) {
+            if (result.states[i].signature === result.states[i - 1].signature) result.failures.push(`static mechanism ${i - 1}→${i}`);
+          }
+          directFinals.set(`${step}-${combo.name}`, result.states.at(-1).signature);
+        } else if (directFinals.get(`${step}-${combo.name}`) !== result.states.at(-1).signature) {
+          result.failures.push('direct/previous final mismatch');
+        }
+        results.push(result);
+        await page.close();
+      }
     }
   }
+
+  for (let step = 1; step <= 4; step++) {
+    for (const lang of ['en', 'zh']) {
+      for (const width of [1440, 360, 390, 430]) {
+        const page = await browser.tab(width === 1440 ? {} : { width, height: 844, mobile: true });
+        const result = { kind: 'deep', step, combo: `${lang}-${width}`, states: [], failures: [] };
+        result.entered = await openEntry(page, step, 'direct', lang);
+        await waitPhase(page, 2);
+        await sleep(450);
+        await page.evaluate(`if (!document.querySelector('#deep-panel').open) document.querySelector('.deep').click()`);
+        if (!await waitFor(page, `document.querySelector('#deep-panel')?.open === true`)) result.failures.push('deep did not open');
+        await sleep(250);
+        const deep = await page.evaluate(`(() => {
+          const panel = document.querySelector('#deep-panel'), body = document.querySelector('.deep-body');
+          return { expanded: document.querySelector('.deep').getAttribute('aria-expanded'), open: panel.open,
+            focusInside: panel.contains(document.activeElement), deepOverflow: body.scrollWidth - body.clientWidth,
+            pageOverflow: document.documentElement.scrollWidth - innerWidth, katexErrors: body.querySelectorAll('.katex-error').length };
+        })()`);
+        if (deep.expanded !== 'true' || !deep.open || !deep.focusInside || deep.deepOverflow || deep.pageOverflow || deep.katexErrors) result.failures.push(`deep: ${JSON.stringify(deep)}`);
+        const stage = await page.evaluate(STATE);
+        if (stage.minFont < 10 || stage.outOfSvg.length || stage.overlaps.length) result.failures.push(`drawer stage: minFont=${stage.minFont}, out=${stage.outOfSvg.length}, overlaps=${stage.overlaps.length}`);
+        for (let i = 0; i < 6; i++) {
+          await page.press('Tab');
+          if (!await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`)) result.failures.push(`Tab ${i + 1} escaped`);
+        }
+        writeFileSync(`${outDir}/s${step}-${lang}-${width}-deep.png`, await page.screenshot());
+        await page.press('Escape');
+        await sleep(150);
+        const closed = await page.evaluate(`!document.querySelector('#deep-panel').open && document.activeElement === document.querySelector('.deep')`);
+        if (!closed) result.failures.push('Escape/focus return');
+        result.states.push({ ...deep, minFont: stage.minFont, closed });
+        results.push(result);
+        await page.close();
+      }
+    }
+  }
+} finally {
+  await browser.close();
 }
-await browser.close();
-writeFileSync(`${outDir}/report.json`, JSON.stringify(results, null, 2));
-let fail = 0;
-for (const r of results) {
-  const f = r.final;
-  const finalPhase = FINALS[r.step - 1];
-  const pass = f.counter === `0${r.step} / 04` && f.step === String(r.step - 1) && f.final === String(finalPhase)
-    && r.ok0 && r.okFinal && f.phase === String(finalPhase) && f.visibleTexts > r.earlyTexts
-    && f.outOfSvg.length === 0 && f.overlaps.length === 0 && f.pageOverflow === 0 && f.minFont >= 10;
-  if (!pass) fail++;
-  console.log(`${pass ? 'PASS' : 'FAIL'} s${r.step} ${r.combo} ${r.entry} · counter=${f.counter} texts ${r.earlyTexts}->${f.visibleTexts} minFont=${f.minFont} out=${f.outOfSvg.length} ovl=${f.overlaps.length} pg=${f.pageOverflow}`);
-  if (!pass) console.log('   ', JSON.stringify({ out: f.outOfSvg, overlaps: f.overlaps }));
-}
-process.exit(fail ? 1 : 0);
+
+const summary = {
+  entries: results.length,
+  stageEntries: results.filter((r) => r.kind === 'stage').length,
+  stageStates: results.filter((r) => r.kind === 'stage').reduce((n, r) => n + r.states.length, 0),
+  deepStates: results.filter((r) => r.kind === 'deep').length,
+  minFont: Math.min(...results.filter((r) => r.kind === 'stage').flatMap((r) => r.states.map((s) => s.minFont))),
+  failures: results.flatMap((r) => r.failures.map((f) => ({ kind: r.kind, step: r.step, combo: r.combo, entry: r.entry, failure: f }))),
+};
+writeFileSync(`${outDir}/report.json`, JSON.stringify({ summary, results }, null, 2));
+console.log(JSON.stringify(summary, null, 2));
+process.exit(summary.failures.length ? 1 : 0);
