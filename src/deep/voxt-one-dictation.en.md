@@ -266,7 +266,7 @@ The state is part of the session's snapshot: `Snapshot.State` is set when the se
 
 ### Next
 
-What happens if you press the key again while one session is still live?
+What happens when a new `Start` request arrives while a session is still live, or while a background answer is still composing?
 
 ### Source
 
@@ -279,13 +279,13 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 
 ## Step 6 · One live session gates a new start
 
-> **In one line:** While a session is live, `Start` returns `ErrBusy` and starts nothing; a rewrite or translate answer that is still composing can move to the background, freeing the foreground for a new dictation.
+> **In one line:** While a foreground session is live, `Start` returns `ErrBusy` and starts nothing; a rewrite or translate answer that is still composing can move to the background, freeing the foreground for a new dictation.
 
 ### On the stage
 
-- Left panel: A is `recording`. A new `Start` request reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
-- The dictation key itself stops A while it records (Chapter 2 Step 2), so this request is another start, such as one from a Try area, not a second press of the dictation key.
-- Right panel: A's answer is still `composing`. `Background` moves A to the background, where it keeps writing its own card. The foreground is now free, so a key press starts a new dictation B.
+- Left panel: A is `recording`. A constructed direct `Manager.Start` call reaches the start gate, which asks whether a session is live. The answer is yes, so `Start` returns `ErrBusy` and no new session starts; A keeps recording.
+- Right panel: A's answer is still `composing`. `Manager.Background` moves A to the background, where it keeps writing its own card. The foreground is now free, so a second direct `Manager.Start` starts a new dictation B.
+- Both panels are `Manager` calls. The app wrapper is a different layer: the transcribe shortcut calls `backgroundAnswer()` and then `Manager.Start` (`session_control.go:105-112,129`), and it returns before `Manager.Start` for a `Try` (`session_control.go:105-116`). The stage draws the two `Manager` gates, not those wrapper branches.
 - The two panels are the same gate with two different foreground states, not two different mechanisms.
 - The stage's closing note is the remaining limit: a live background answer still refuses a `Try` or a non-Transcribe start.
 
@@ -301,6 +301,8 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 The gate is the same one that Step 1 used when it said each successful start gets a new tag: a start that returns `ErrBusy` is not a successful start and gets no session ID.
 
 `Try` is a start from a page's Try area: the result stays there, nothing is inserted and nothing is kept. It is not a retry. A retry from the answer card passes `Text` and is a Rewrite or Translate, so the non-Transcribe clause already refuses it while a background answer is live.
+
+This table is `Manager.Start`'s own check. The app wrapper can refuse a `Try` earlier, before `Manager.Start`, while the foreground is live (`session_control.go:105-116`). The left panel is therefore a constructed direct `Manager.Start` call, not a Try route.
 
 ### The numbers on the stage
 
@@ -325,6 +327,8 @@ Public baseline: <code>sglang-omni@<wbr>7b2818129760a5cb105b2f<wbr>f5f7ec6422067
 - `Start`'s two `ErrBusy` checks: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-214</code>.
 - `ErrBusy` itself: <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>.
 - `Background` moves a composing answer back: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>.
+- The app wrapper backgrounds the answer and then calls `Manager.Start`: <code>Voxt/<wbr>session_control.go:105-112,129</code>.
+- The wrapper returns before `Manager.Start` for a `Try`: <code>Voxt/<wbr>session_control.go:105-116</code>.
 - `SkipLLM`, `StopLLM` and `Rethink`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>.
 - `StopLLM`'s eligibility (`CanStop`): <code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:264-270</code>.
 - Background tests: a second start gets `ErrBusy`, and `StopLLM` still reaches the backgrounded answer: <code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>.

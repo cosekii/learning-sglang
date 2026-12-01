@@ -45,8 +45,8 @@
     en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after the session finishes. Then a cancelled box and a failed box appear below as the other two endings.',
     zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、session 结束后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。',
   }, {
-    en: 'The left panel builds A recording, a new start request, the start gate asking whether a session is live, and its answer: yes, so Start returns ErrBusy and A keeps recording. The right panel builds A composing an answer, Background moving A back, and a new dictation B starting in the freed foreground slot.',
-    zh: '左图依次形成 A 正在录音、一个新的开始请求、询问是否有 session 在运行的开机门、以及它的答案：有，所以 Start 返回 ErrBusy，A 继续录音。右图依次形成 A 正在整理答案、Background 把 A 移到后台、以及新的听写 B 在空出的前台位置开始。',
+    en: 'The left panel builds A recording, a direct Manager.Start call, the start gate asking whether a session is live, and its answer: yes, so Start returns ErrBusy and A keeps recording. The right panel builds A composing an answer, Background moving A back, and a second Manager.Start starting a new dictation B in the freed foreground slot.',
+    zh: '左图依次形成 A 正在录音、一次直接的 Manager.Start 调用、询问是否有 session 在运行的开机门、以及它的答案：有，所以 Start 返回 ErrBusy，A 继续录音。右图依次形成 A 正在整理答案、Background 把 A 移到后台、以及第二次 Manager.Start 在空出的前台位置开始新的听写 B。',
   }];
   const route = [
     { name: 'YOU PRESS', nameZh: '你按一下', detail: 'one key', detailZh: '一个键' },
@@ -552,7 +552,7 @@
             <g in:fade={{ duration: 250 }}>
               <rect x="35" y="164" width="120" height="46" rx="10" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
               <text x="95" y="184" text-anchor="middle" class="state-name">{t('START REQUEST', '开始请求')}</text>
-              <text x="95" y="201" text-anchor="middle" class="route-detail">{t('while A is live', 'A 运行时')}</text>
+              <text x="95" y="201" text-anchor="middle" class="route-detail">Manager.Start</text>
               <line x1="155" y1="187" x2="183" y2="175" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <line x1="460" y1="142" x2="460" y2="158" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
               <text x="470" y="155" class="route-detail">Background</text>
@@ -573,7 +573,7 @@
               <text x="257" y="224" text-anchor="middle" class="check no">{t('yes → ErrBusy', '是 → ErrBusy')}</text>
               <text x="257" y="242" text-anchor="middle" class="route-detail">{t('no new session', '不开新 session')}</text>
               <line x1="460" y1="210" x2="460" y2="224" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
-              <text x="470" y="222" class="route-detail">{t('key press', '按下按键')}</text>
+              <text x="470" y="222" class="route-detail">Manager.Start</text>
               <rect x="385" y="228" width="150" height="44" rx="10" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2.5 : 1} />
               <text x="460" y="248" text-anchor="middle" class="state-name">{t('NEW DICTATION B', '新听写 B')}</text>
               <text x="460" y="264" text-anchor="middle" class="route-detail">{t('foreground free', '前台空出')}</text>
@@ -602,7 +602,7 @@
             <g in:fade={{ duration: 250 }}>
               <rect x="30" y="148" width="110" height="44" rx="9" fill={phase === 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 1 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 1 ? 2.5 : 1} />
               <text x="85" y="167" text-anchor="middle" class="state-name">{t('START REQUEST', '开始请求')}</text>
-              <text x="85" y="183" text-anchor="middle" class="route-detail">{t('while A is live', 'A 运行时')}</text>
+              <text x="85" y="183" text-anchor="middle" class="route-detail">Manager.Start</text>
               <line x1="140" y1="170" x2="153" y2="160" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
             </g>
           {/if}
@@ -645,7 +645,7 @@
           {#if phase >= 3}
             <g in:fade={{ duration: 250 }}>
               <line x1="105" y1="504" x2="105" y2="518" stroke="var(--muted)" stroke-width="2" marker-end="url(#session-arrow)" />
-              <text x="115" y="515" class="route-detail">{t('key press', '按下按键')}</text>
+              <text x="115" y="515" class="route-detail">Manager.Start</text>
               <rect x="30" y="520" width="150" height="46" rx="9" fill={phase === 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase === 3 ? 2.5 : 1} />
               <text x="105" y="540" text-anchor="middle" class="state-name">{t('NEW B', '新听写 B')}</text>
               <text x="105" y="557" text-anchor="middle" class="route-detail">{t('foreground free', '前台空出')}</text>

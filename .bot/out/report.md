@@ -5233,3 +5233,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4323/learning-sglang` 为 6 steps，无 caption／clipped／overlap／footnote／dot；readability、deep-check、zh-check、英中 360／390／430 mobile 与中文 Step 5／6 字号门全过；`git diff --check` 干净。transcript **921 词**、SHA-256 `97fbce65115c15188b3567bd1fa0767e30a808e3b748ea88dcb33db01a55ddda`。
 - **截图与地址**（本模型无图像输入，未声称视觉通过）：`/tmp/ls-d19c/{s5-en,s6-en,s5-zh,s6-zh,s5-en-phone,s6-en-phone,s5-zh-phone,s6-zh-phone}.png`；本地 `http://localhost:4323/learning-sglang/voxt/ch/one-dictation/?step=6`（4321／4322 被其他进程占用，本轮 dev server 在 4323，收尾已停）。
 - **遗留**：未跑真实 Voxt、模型、GPU、全站回归或主人最终测试；Voxt-19 是否关闭待协调复审，下一步 Voxt-20→21→22。
+
+---
+
+## 2026-11-30 16:24 PST · lane d · Voxt-19 第三轮修复（Manager 层 Start／去掉 Try 例／前台限定／MDX !Try／EVAL §6 全矩阵）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5d3c5b2f`，工作树干净。只修 Step 6 的 app 层／Manager 层混写、Try 例、Step 5 Next、前台限定、MDX 的 `!Try`；改组件、双语 deep、MDX、transcript，未改其他书、其他章或第 1 本受保护英文。
+- **1) Step 6 留在 `Manager` 层**：左图改为一次构造的直接 `Manager.Start`（A 正在 recording），右图改为 `Manager.Background` 后第二次直接 `Manager.Start`；舞台与 deep 不再画「先按键再后台」的 app 顺序。deep 另注 app 外壳的听写快捷键先 `backgroundAnswer()`、再 `Manager.Start`（`Voxt/session_control.go:105-112,129`），舞台不画这一层。
+- **2) 去掉 Try 例**：不再说被拒请求来自 Try 区；deep 明说左图是构造的直接 `Manager.Start`，外壳对 `Try` 在前台 live 时会先返回（`session_control.go:105-116`），根本不到 Manager。表里的 `Try` 条件保留，因为它确属 `manager.go:204`。
+- **3) Step 5 Next**：英中都改为「新的 `Start` 请求在 session 还在运行、或后台答案还在整理时到达，会怎样？」
+- **4) Step 6 一句话**：英中都改为 **foreground session** 在运行时才拒 `Start`，与 gate 表里普通听写可在后台答案旁开始一致。
+- **5) MDX leaves-out**：`StopLLM` 条件补上 `!Try`／没有 `Try`，双语同数同序。
+- **作者评分卡**（非协调 verdict）：无新增步，分数不变；Step 5／6 各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。
+- **EVAL §6 全矩阵**（`.bot/out/voxt19-eval6/report.json`）：**12 个入口**（Steps 5／6 × direct／前一步 ArrowRight × 英桌面／中桌面／中文 390 px），每个入口保存 **phase 0 与 final 两个机制状态**，共 **24 个舞台状态**。全部 phase 0＝0、final＝7（Step 5）／4（Step 6）；direct 与前一步 final 文本逐字一致（6/6 组 parity）；页面横溢、SVG 出界、最小字号低于 10 均为 **0**，最低可见字号英中桌面 **14.806 CSS px**、中文 390 px **11.76 CSS px**。机制变化示例：Step 5 从只有 `idle` 到六个状态＋`cancelled`／`failed`＋`any live state`；Step 6 从 A recording／answer composing 到 `START REQUEST`／`Manager.Start`／`A SESSION LIVE?`／`yes → ErrBusy`／`A · background`／`NEW DICTATION B`。
+- **deep drawer 检查**：12 个入口逐个在 final 后打开，`aria-expanded=true`、`dialog[open]`、焦点在面板内；`.deep-body` 横溢与页面横溢全为 **0**；Escape 关闭后面板关闭、`aria-expanded=false`、焦点回到 Deep dive 按钮。12/12 通过。
+- **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4323/learning-sglang` 为 6 steps，无 caption／clipped／overlap／footnote／dot；readability、deep-check、zh-check、英中 360／390／430 mobile、中文 Step 5／6 字号门全过；`git diff --check` 干净。transcript **917 词**、SHA-256 `5902d95c69bedab051d38d3b43279693d1a0660b0acd82e3e6eee53e9708831f`。
+- **截图与地址**（本模型无图像输入，未声称视觉通过）：`/tmp/ls-d19d/{s5-en,s6-en,s5-zh,s6-zh,s5-en-phone,s6-en-phone,s5-zh-phone,s6-zh-phone}.png`；本地 `http://localhost:4323/learning-sglang/voxt/ch/one-dictation/?step=6`（4321／4322 被其他进程占用，dev server 已停）。
+- **遗留**：未跑真实 Voxt、模型、GPU、全站回归或主人最终测试；Voxt-19 是否关闭待协调复审，下一步 Voxt-20→21→22。

@@ -266,7 +266,7 @@ $$
 
 ### 接下来
 
-一个 session 还在运行时又按一次键，会怎样？
+一个新的 `Start` 请求在 session 还在运行、或后台答案还在整理时到达，会怎样？
 
 ### 源码出处
 
@@ -279,13 +279,13 @@ $$
 
 ## 第 6 步 · 一个 live session 挡住新的开始
 
-> **一句话：** 有 session 在运行时，`Start` 返回 `ErrBusy`，什么都不开始；还在整理的改写或翻译答案可以移到后台，把前台让给一次新的听写。
+> **一句话：** 有前台 session 在运行时，`Start` 返回 `ErrBusy`，什么都不开始；还在整理的改写或翻译答案可以移到后台，把前台让给一次新的听写。
 
 ### 图上是什么
 
-- 左图：A 正在 `recording`。一个新的 `Start` 请求到达「开机门」，门问有没有 session 在运行；答案是「有」，所以 `Start` 返回 `ErrBusy`，新 session 不开，A 继续录音。
-- 录音时按听写键本身是停止 A（第 2 章第 2 步），所以这里的请求是另一次开始，例如从 Try 区发起的，不是再按一次听写键。
-- 右图：A 的答案还在 `composing`。`Background` 把 A 移到后台，它继续写自己的卡片；前台空出来，按键就能开始新的听写 B。
+- 左图：A 正在 `recording`。一次构造的、直接的 `Manager.Start` 调用到达「开机门」，门问有没有 session 在运行；答案是「有」，所以 `Start` 返回 `ErrBusy`，新 session 不开，A 继续录音。
+- 右图：A 的答案还在 `composing`。`Manager.Background` 把 A 移到后台，它继续写自己的卡片；前台空出来，第二次直接 `Manager.Start` 开始新的听写 B。
+- 两幅图都是 `Manager` 调用。app 外壳是另一层：听写快捷键先调 `backgroundAnswer()`，再调 `Manager.Start`（`session_control.go:105-112,129`）；`Try` 会在 `Manager.Start` 之前返回（`session_control.go:105-116`）。舞台画的是 `Manager` 的两道门，不是外壳的这些分支。
 - 两幅图是同一道门配两种前台状态，不是两套机制。
 - 最后的说明是剩下的限制：后台答案还在时，`Try` 或非听写的新开始仍会被挡。
 
@@ -301,6 +301,8 @@ $$
 这道门和第 1 步那句「每次成功开始都有新标签」是同一件事：返回 `ErrBusy` 的开始不算成功开始，也就没有 session ID。
 
 `Try` 是从页面的 Try 区开始的请求：结果留在那里，不插入、也不保存。它不是重试。答案卡上的重试通过 `Text` 传入，是一次改写或翻译，所以后台答案还在时，它的「非听写」条件本身就会被挡。
+
+这张表是 `Manager.Start` 自己的检查。app 外壳可以在前台还在运行时更早地拒绝 `Try`，根本不到 `Manager.Start`（`session_control.go:105-116`）。所以左图是构造的直接 `Manager.Start` 调用，不是 Try 路线。
 
 ### 代入图上的数
 
@@ -325,6 +327,8 @@ $$
 - `Start` 的两道 `ErrBusy` 检查：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-214</code>。
 - `ErrBusy` 本身：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:341-342</code>。
 - `Background` 把整理中的答案移到后台：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:251-268</code>。
+- app 外壳先把答案移到后台，再调 `Manager.Start`：<code>Voxt/<wbr>session_control.go:105-112,129</code>。
+- 外壳对 `Try` 在 `Manager.Start` 之前返回：<code>Voxt/<wbr>session_control.go:105-116</code>。
 - `SkipLLM`、`StopLLM`、`Rethink`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:317-372</code>。
 - `StopLLM` 的适用条件（`CanStop`）：<code>Voxt/<wbr>internal/<wbr>session/<wbr>session.go:264-270</code>。
 - 后台测试：第二次开始得到 `ErrBusy`，`StopLLM` 仍能到达后台答案：<code>Voxt/<wbr>internal/<wbr>session/<wbr>background_test.go:25-56,<wbr>88-101</code>。
