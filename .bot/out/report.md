@@ -1,3 +1,15 @@
+## 2026-12-01 07:03 PST · lane k2 · ML-84 Chapter 16 Step 5 Hyperbolic 实验组边界
+
+- **范围与提交顺序**：ML-83 已推送为 `f0b1e428`，本单元按 direction 只修 **ML-84**。改动限于 Chapter 16 Step 5、Step 4 的双语 `Next`、本章出处、生成 transcript、目标审计和本报告，不进入其他书或 `.bot/memory/`。
+- **实验组修复**：pinned `Awesome-ML-SYS-Tutorial@d1f309b4` 的 `rlhf/OpenRLHF/develop-log.md:1029-1141` 中，两条 Hyperbolic 命令都进入 `rlhf-sglang`，使用 Ray 地址 `172.27.13.23:1234`、同一 `PYTHONPATH` 和 `train_batch_size 32`。舞台、手机、双语 deep 和 MDX 都点名这组命令及对应行号。NV01 在 `:709-826` 使用 `rlhf-sglang` 对 `rlhf-vllm`，`train_batch_size` 为 32 对 64，因此不再用作本步单变量证据。
+- **冷读返工**：独立 explore 首轮 **NO-GO**，指出引用小节只有命令，没有 reward 曲线或胜负结果；`only` 未限定训练输入；图外 Ray／`PYTHONPATH` 等被放进图上数字段；Hyperbolic、backend 和 batch 缺少大白话；held-reveal 步仍有 loops 徽标。现删除全部胜负和已完成测量声明，把本步收窄为单变量实验设置；`only` 限定训练输入，输出名只用于区分运行；图外细节移到 `not drawn`／「本步未画」；台上解释 Hyperbolic 是实验组名字、backend 是生成 token 的引擎、`train_batch_size 32` 是每个训练 batch 32 条 prompt。数量对照 `100,000 = 3,125 × 32` 明标只作 scale，不代表实际更新次数。手机也显示同一字段。移除本步 loops 徽标，并保留 `red = current card`／「红 = 当前卡」解释红框。独立 explore 最终 **scoped GO：12/12、24/24，无剩余 must-fix**。
+- **定点矩阵**：`.bot/out/ml84-stage/report.json` 覆盖 English desktop、中文 desktop、中文 390 px 和 direct／previous 两种入口，共 **6 入口、12 舞台时点**；逐相卡片 reveal、counter、ARIA、实验组字段、无 loops 徽标、红框图例、重叠、出界与页面横溢均通过，`failures=[]`，最低 **10.088209661354583 CSS px**。`.bot/out/ml84-deep/report.json` 覆盖双语 1440／360／390／430 px 共 **8 drawer 状态**，图外标记、焦点进入、Escape 关闭、焦点返回、正文／页面／KaTeX／表格横溢均通过，`failures=[]`。合计 **20 张状态截图**。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 16 transcript **9 步、0 flags、2,111 词**，SHA-256 `b22f71e6f37d165e629a2ce143481c6bab4f0612b30ddc57b73b8310982a3e74`；Step 5 readability **0 机械问题**；`deep-check 16`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 5 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「两次运行用同样的设置，只换生成 token 的引擎；这份记录没有留下曲线结果。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、独立冷读剩余 must-fix 与最终 DOM 显示洞 **0**。ML-84 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与下一步**：代表图 `.bot/out/ml84-stage/s5-en-desktop-direct-p3.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 来源、真实 DOM、逐相状态、CTM 字号、几何、机械门和独立文本冷读。未运行真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。本轮两个 P2 名额已用完，下一轮先重读 direction，再按 owner order 取单元。
+
+---
+
 ## 2026-12-01 06:38 PST · lane k2 · ML-83 Chapter 16 Step 9 桌面小字
 
 - **范围与修复**：开始 HEAD 与 `origin/tutorials` 均为 `aad375cb`，工作树干净。按 direction 只修 **ML-83**，不改其他步、共享 `LoopProgress.svelte`、其他章或其他书。Step 9 的局部桌面规则把 loops 标签和脚注从各自原字号调到 12 px，手机规则不变。真实 `getScreenCTM()` 测得基线分别为 **8.6127／9.0434 CSS px**，修复后均为 **10.3353 CSS px**。

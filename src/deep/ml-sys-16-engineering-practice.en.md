@@ -86,31 +86,41 @@ Removing the sleeps took the full 1B update from 7.047 s to 2.202 s; the warm-up
 
 ### Next
 
-Move 5 checks the OpenRLHF engine integration with two PPO runs that differ in exactly one flag. This is another experiment, not a continuation of the `q_proj` timing run.
+Move 5 sets up two Hyperbolic PPO commands whose training inputs differ only in backend selection. This is another experiment, not a continuation of the `q_proj` timing run; the cited section retains no reward curves.
 
 Sources: `sglang/latency-accelerate-for-weight-updates/readme.md`, `Where Did All the Time Go?` (suspect list, the same `q_proj` tensor's per-layer timings, sleep removal, first-broadcast tests).
 
-## Step 5 · Move 5 of 6: verify with one variable
+## Step 5 · Move 5 of 6: set up a one-variable check
 
-**One sentence.** A separate SGLang backend-integration experiment, not a continuation of the `q_proj` timing run, keeps one PPO recipe with 100,000 prompts and changes only the backend flag.
+**One sentence.** Hyperbolic names a separate public experiment group whose two commands change only the backend selection among the training inputs; the log retains no reward curves or measured winner.
 
 ### On the stage
 
-- Both runs share the same model, the same prompt data and the same PPO configuration with `max_samples 100000`.
-- Run A passes `--backend sglang`; run B passes `--backend vllm`. The orange cards mark the single changed flag.
-- The comparison reads reward curves: curves drifting apart would mean the integration changed learning itself, not just the plumbing. The log reports the comparison and claims no winner between backends.
+- The footnote explains that Hyperbolic 100K is the public experiment group's name. The blue card shows 100,000 prompts, 32 prompts per training batch and the same `rlhf-sglang` installed-software environment.
+- The subtitle defines a backend as the engine that generates tokens. Run A selects `--backend sglang`; run B selects `--backend vllm`. Only that training input changes. Orange marks the backend choices, and red outlines the card currently being revealed.
+- The formulas define `train_batch_size 32`, compare 100,000 prompts with groups of 32 for scale, and state that the public log retains no reward curves. This is a controlled setup, not a measured backend result.
 
 ### The numbers on the stage
 
-$$\text{differences}(A,B)=1\text{ flag}$$
+$$\text{training-input differences}(A,B)=1$$
 
-One-variable comparison is the same rule chapter 14 uses for profiling: change one thing, keep the rest identical, then read the curve.
+$$100{,}000=3{,}125\times32$$
+
+The second equality only makes 100,000 prompts easier to picture against the visible group size of 32. It does not claim 3,125 actual training updates.
+
+### Experiment setup behind the stage · not drawn
+
+Both Hyperbolic commands enter `rlhf-sglang`, use Ray address `172.27.13.23:1234` and use the same `PYTHONPATH`. Both also set `micro_rollout_batch_size 32`, `rollout_batch_size 1024` and `max_samples 100000`. Output paths, run names and log destinations differ to label the runs; they are not training inputs.
+
+The NV01 pair uses `rlhf-sglang` against `rlhf-vllm` and `train_batch_size 32` against 64. This step does not cite NV01 as a one-variable comparison.
+
+The cited Hyperbolic section supplies two commands, not reward curves or an outcome. A rerun could compare the curves, but this chapter presents that as a protocol rather than a completed measurement.
 
 ### Next
 
-Move 6 packs the evidence so a reviewer can rerun every number, then asks which evidence a merged PR leaves behind.
+Move 6 returns to the weight-update evidence and packs its test, numbers and smallest change. This step supplies the one-variable method, not a backend result.
 
-Sources: `rlhf/OpenRLHF/develop-log.md`, comparison commands (line 683) with `max_samples 100000` and per-backend runs.
+Sources: `rlhf/OpenRLHF/develop-log.md`, Hyperbolic 100K commands (lines 1023–1142), especially the matching environment at lines 1029–1040 and 1087–1099 and the matching batch settings at lines 1060–1064 and 1118–1122. The NV01 contrast is at lines 709–826.
 
 ## Step 6 · Move 6 of 6: hand off something checkable
 

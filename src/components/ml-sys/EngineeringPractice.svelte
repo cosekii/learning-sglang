@@ -138,30 +138,32 @@
       ],
     },
   }, {
-    caption: `Separate from the weight-update fix, two backend-integration runs change only the backend flag. Same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts.`,
-    captionZh: `另一项后端接入实验只改后端开关，与权重更新修复分开。同一配方、${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt。`,
-    title: 'Move 5 of 6 · verify with one variable', titleZh: '第 5 步做法 · 只变一个变量验证',
-    subtitle: 'head-to-head = two runs that differ in exactly one thing', subtitleZh: '对拍 = 两次运行只有一处不同',
-    foot: 'Separate SGLang backend-integration experiment, not q_proj timing. No backend winner.', footZh: '独立 SGLang 后端接入实验，不是 q_proj 计时。不评后端胜负。',
-    legend: 'Blue = the unchanged recipe · orange = the one changed flag', legendZh: '蓝 = 不变的配方 · 橙 = 唯一改动的开关',
+    caption: 'On Hyperbolic, only the backend selection changes among the training inputs. The log keeps commands, not reward curves.',
+    captionZh: 'Hyperbolic 上只有后端选择不同，其他训练输入相同。记录只有命令，没有 reward 曲线。',
+    title: 'Move 5 of 6 · set up a one-variable check', titleZh: '第 5 步做法 · 设置单变量对拍',
+    subtitle: 'backend = the engine that generates tokens · one training input differs', subtitleZh: 'backend = 生成 token 的引擎 · 对拍只改一个训练输入',
+    foot: "Hyperbolic 100K = this public experiment group's name · commands retained; reward curves not retained.", footZh: 'Hyperbolic 100K = 这组公开实验的名字 · 保留了命令，没有保留 reward 曲线。',
+    legend: 'Blue = unchanged recipe · orange = backend flag · red = current card', legendZh: '蓝 = 配方不变 · 橙 = 后端开关 · 红 = 当前卡',
     nodes: [
-      { title: 'SAME RECIPE', titleZh: '同一配方', result: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, resultZh: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt`, body: 'same model, data, config', bodyZh: '同一模型、数据、配置', tone: 'blue' },
-      { title: 'RUN A', titleZh: '运行 A', result: '--backend sglang', resultZh: '--backend sglang', body: 'the new path', bodyZh: '新接的路径', tone: 'orange' },
-      { title: 'RUN B', titleZh: '运行 B', result: '--backend vllm', resultZh: '--backend vllm', body: 'the existing path', bodyZh: '原有路径', tone: 'orange' },
+      { title: 'SAME RECIPE', titleZh: '同一配方', result: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, resultZh: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt`, body: 'Hyperbolic · 32 per batch', bodyZh: 'Hyperbolic · 每批 32 条', body2: 'same software: rlhf-sglang', body2Zh: '同一软件环境：rlhf-sglang', tone: 'blue' },
+      { title: 'RUN A', titleZh: '运行 A', result: '--backend sglang', resultZh: '--backend sglang', body: 'the new token engine', bodyZh: '新接入的引擎', tone: 'orange' },
+      { title: 'RUN B', titleZh: '运行 B', result: '--backend vllm', resultZh: '--backend vllm', body: 'the existing token engine', bodyZh: '原有引擎', tone: 'orange' },
     ],
     formulas: [
-      { en: `max_samples ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} on both runs`, zh: `两次运行 max_samples 都是 ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')}` },
-      { en: 'only the backend flag differs between A and B', zh: 'A 与 B 之间只有后端开关不同' },
-      { en: 'curves drifting apart would mean the integration changed learning', zh: '曲线若分叉，说明接入方式改变了学习本身' },
+      { en: 'train_batch_size 32 = 32 prompts per training batch', zh: 'train_batch_size 32 = 每个训练 batch 32 条 prompt' },
+      { en: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} = 3,125 × 32 prompts · scale only`, zh: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} = 3,125 × 32 条 prompt · 只作数量对照` },
+      { en: 'same software; only the backend training input differs', zh: '同一软件环境；只有后端这个训练输入不同' },
+      { en: 'reward curves: not retained in the public log', zh: '公开记录没有保留 reward 曲线' },
     ],
     mobile: {
       title: '5 of 6 · one variable', titleZh: '第 5 步 · 一个变量',
       subtitle: 'two runs, one difference', subtitleZh: '两次运行一处不同',
-      foot: 'Separate backend experiment. No backend winner.', footZh: '独立 SGLang 后端实验，不评胜负。',
-      legend: 'Blue = unchanged · orange = changed flag', legendZh: '蓝 = 不变 · 橙 = 改动的开关',
+      foot: 'Hyperbolic 100K = experiment name · no curves retained.', footZh: 'Hyperbolic 100K = 实验组名字 · 没有保留曲线。',
+      legend: 'Blue = fixed · orange = backend · red = current', legendZh: '蓝 = 不变 · 橙 = 后端 · 红 = 当前卡',
       formulas: [
-        { en: `same recipe, ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} prompts`, zh: `同一配方 ${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} 条 prompt` },
-        { en: 'only the backend flag differs', zh: '只有后端开关不同' },
+        { en: 'train_batch_size 32 = 32 / batch', zh: 'train_batch_size 32 = 每批 32 条' },
+        { en: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} = 3,125 × 32 prompts`, zh: `${ENG_PRACTICE_SAMPLES.toLocaleString('en-US')} = 3,125 × 32 条 prompt` },
+        { en: 'reward curves: not retained', zh: '没有保留 reward 曲线' },
       ],
     },
   }, {
@@ -355,7 +357,7 @@
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="eng-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
+      {#if !reduceMotion && step !== 4}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
       <text x={phone ? 18 : 36} y="55" class="label">{phone ? t(cur.mobile?.subtitle ?? cur.subtitle, cur.mobile?.subtitleZh ?? cur.subtitleZh) : t(cur.subtitle, cur.subtitleZh)}</text>
       {#if phone}

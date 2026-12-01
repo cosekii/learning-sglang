@@ -86,31 +86,41 @@ $$0.033\div 0.001\approx 33\text{ 倍，均为舍入值}$$
 
 ### 接下来
 
-第 5 步做法用两次 PPO 运行检验 OpenRLHF 的引擎接入，只改一个开关。这是另一项实验，不是 `q_proj` 计时运行的延续。
+第 5 步做法设置两条 Hyperbolic PPO 命令，训练输入只改后端选择。这是另一项实验，不是 `q_proj` 计时运行的延续；引用的小节没有保留 reward 曲线。
 
 来源：`sglang/latency-accelerate-for-weight-updates/readme.md` 的 `Where Did All the Time Go?`（嫌疑清单、同一个 `q_proj` 张量的逐层计时、去掉 sleep、首次广播实验）。
 
-## 第 5 步 · 第 5 步做法：只变一个变量验证
+## 第 5 步 · 第 5 步做法：设置单变量对拍
 
-**一句话。** 这项独立的 SGLang 后端接入实验用两次 PPO 运行保持同一份 100,000 条 prompt 配方，只改后端开关，不再延续 `q_proj` 计时运行。
+**一句话。** Hyperbolic 是另一组公开实验的名字；两条命令只改后端这个训练输入，记录没有保留 reward 曲线或后端胜负结果。
 
 ### 图上是什么
 
-- 两次运行用同一模型、同一 prompt 数据、同一 PPO 配置，`max_samples 100000`。
-- 运行 A 传 `--backend sglang`；运行 B 传 `--backend vllm`。橙卡标出唯一改动的开关。
-- 对照读的是 reward 曲线：曲线一旦分叉，说明接入方式改变了学习本身，而不只是管道。记录只报告对照，不评哪个后端更好。
+- 脚注说明 Hyperbolic 100K 是这组公开实验的名字。蓝卡给出 100,000 条 prompt、每个训练 batch 32 条 prompt，以及同一 `rlhf-sglang` 软件环境。
+- 副标题把 backend 解释为生成 token 的引擎。运行 A 选择 `--backend sglang`，运行 B 选择 `--backend vllm`，只有这个训练输入不同。橙色标出后端选择，红框标出正在展开的卡。
+- 公式解释 `train_batch_size 32`，用 32 条一组对照 100,000 条 prompt 的数量，并写明公开记录没有保留 reward 曲线。这里只展示怎样控制变量，不展示测出的后端结果。
 
 ### 代入图上的数
 
-$$\text{A、B 之间的差异}=1\text{ 个开关}$$
+$$\text{训练输入差异}(A,B)=1$$
 
-一次只变一个变量，和第 14 章 profiling 的规则相同：改一件事，其余保持一致，再读曲线。
+$$100{,}000=3{,}125\times32$$
+
+第二个等式只用于把 100,000 条 prompt 和图上每组 32 条作数量对照，不表示实际进行了 3,125 次训练更新。
+
+### 图外的实验设置 · 本步未画
+
+两条 Hyperbolic 命令都进入 `rlhf-sglang`，使用 Ray 地址 `172.27.13.23:1234` 和同一个 `PYTHONPATH`。两边还设置 `micro_rollout_batch_size 32`、`rollout_batch_size 1024` 和 `max_samples 100000`。输出路径、运行名和日志位置不同，用来区分两次运行；它们不是训练输入。
+
+NV01 对拍分别使用 `rlhf-sglang` 和 `rlhf-vllm`，`train_batch_size` 分别是 32 和 64。本步不把 NV01 当作单变量对拍的证据。
+
+引用的 Hyperbolic 小节只给出两条命令，没有 reward 曲线或结果。重跑后可以对照曲线，但本章只把它作为复查方法，不写成已经完成的测量。
 
 ### 接下来
 
-第 6 步做法把证据打包成评审能重跑的样子，再问一个合并的 PR 留下哪些证据。
+第 6 步做法回到权重更新的证据，打包测试、数字和最小改动。本步提供单变量方法，不提供后端结果。
 
-来源：`rlhf/OpenRLHF/develop-log.md` 的对拍指令（第 683 行），`max_samples 100000`，每个后端各跑一次。
+来源：`rlhf/OpenRLHF/develop-log.md` 的 Hyperbolic 100K 命令（第 1023–1142 行），其中相同环境见第 1029–1040、1087–1099 行，相同 batch 设置见第 1060–1064、1118–1122 行。NV01 对照见第 709–826 行。
 
 ## 第 6 步 · 第 6 步做法：交付可复查的东西
 
