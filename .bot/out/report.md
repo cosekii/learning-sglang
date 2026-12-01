@@ -5860,3 +5860,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：本轮只修呈现，不重打机制分，也不改变任何章节的既有 verdict；ch12 Step 7 的桌面字号项是否关闭归协调固定复审，不自行核销。Voxt-25、Voxt-23 与其余待复审批次保持原样。
 - **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getScreenCTM()`、`getBBox()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理与下一步**：自起 **4401** dev server 收尾停止；本 fence 的 headless Chrome 由探针自关。查看：`npx astro dev --background --port 4401 --config .bot/out/astro-z02.mjs`，`http://localhost:4401/learning-sglang/voxt/ch/meeting-capture-modes/?step=7`。下一轮按复审新增项或 direction 更新处理，若仍无新增则继续本书 P2 残留（每轮至多两个）。
+
+---
+
+## 2026-12-01 02:45 PST · lane d · Voxt 21 焦点框描边穿过 Steps 1／2／5／6 文字（Voxt-30 同类）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c79e54e1`，工作树干净。direction 指派的 Voxt-13 Ch.19–20、Voxt-15、Voxt-23 与 Voxt-28／29／30 均已有修复在队、待固定复审，按「等复审的批次不动，只有 review 有开放 finding 才返工」不重做已修步骤。本轮只补 Voxt-30 同一根因的残留：`BringPreviousVoxt.svelte` 的 `motionFrames` 在 Steps 1／2／5／6 上仍让 `.motion-focus` 描边切到可见文字；只改焦点框几何与定向探针，caption、MDX、双语 deep、numbers、transcript 零 diff。
+- **复现（修复前，240 状态全相）**：`.bot/out/voxt21-focus.mjs` 在英中桌面与 360／390／430 手机、`?step=N` 直接打开下逐相采集，报 **240 状态、0 missing、0 target 失败、gated 0、open 46**。典型：Step 5 桌面第 1／2 相框 `y=158` 切「model addresses」／「Accessibility」字框上缘（bbox 顶 151.6）；Step 5 桌面第 5 相框底边切 footnote（bbox 539.6–552.3）；Step 5 手机第 3 相框压在「as it was／打开」（bbox 380.9–394.6）；Step 6 桌面与手机多相框顶边切「1–6 · 一次听写」「hotkey → text → placed」等行；Steps 1／2 手机第 0 相框底边贴字幕（bbox 底 48.6，框顶 48.5）。
+- **修复**：只改 `motionFrames`。Steps 1／2 手机第 0 相框 `y` 54→58，让框顶离开字幕 5.4 px。Step 5 手机六框对齐五张卡（API KEY 58–168、PERMISSIONS 180–290、GOING BACK 302–398、ANOTHER MAC 414–518、ONE-FILE TRAP 534–654），旧框与卡片错位一行；桌面六框同理（顶卡 66–216、GOING BACK 234–314、ANOTHER MAC 322–392、ONE-FILE TRAP 402–482），并把第 1／2 相从错位的 `y=162` 拉回 `y=62`。Step 6 桌面／手机把框边落在行间空白：桌面上段 `y=108`（框顶 104，避开首行 bbox 顶 115.4），手机第 0／1 相框高收到 168、第 2／3 相相框覆盖整卡。所有框顶与字框保留 ≥5 px 净距，框底落在下一段文字之上。
+- **复跑证据（同一探针，`.bot/out/voxt21-focus/report.json`）**：**240 状态、expected 240、missing 0、targetFailures 0、gated 0、open 0**；最低可见字号仍 **10.130859375 CSS px**，未被本改动影响。探针的失败门由「只挡 Steps 3／4」改为「全部 6 步任何相交即失败」，本轮 0 相交。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **77 页**通过；`BOOK=voxt ONLY=21 npm run transcript` 6 steps、重生成**零 diff**（只改几何，正文不变）；`BOOK=voxt ONLY=21 npm run readability` 6 步 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 21` 6 sections ok；`BOOK=voxt ONLY=21 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=21 npm run mobile` 英中三宽度 `no layout breaks`。
+- **评分边界**：只改导读框几何，不重打机制分，也不改变 Voxt 21 既有 141/144 NO-GO 或 Voxt-30 的固定 verdict；Voxt-30 与新增的 Steps 1／2／5／6 描边项是否关闭归协调固定复审，不自行核销。Voxt-13 Ch.19–20、Voxt-15、Voxt-28／29 的待复审批次保持原样。
+- **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox()`、相位与硬门结果。截图在 `/tmp/ls-d-voxt21-shots/`（s1/s5/s6 桌面与 390）。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理与下一步**：自起 4321 dev server 收尾停止；本轮 headless Chrome 由探针与 shot 各自关闭。查看：`npx astro dev --background --config .bot/out/astro-z02.mjs`，`http://localhost:4321/learning-sglang/voxt/ch/bring-the-previous-voxt/?step=5`。Voxt 全书已无新章；下一轮按复审新增项或 direction 更新处理。

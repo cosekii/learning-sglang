@@ -164,7 +164,7 @@ try {
 }
 
 const bad = states.filter((st) => st.hits.length);
-const gated = bad.filter((st) => st.step === 3 || st.step === 4);
+const gated = bad;
 const targetFailures = states
   .filter((st) => st.target && !st.target.ok)
   .map((st) => ({ view: st.view, step: st.step, phase: st.phase, target: st.target.target, reason: st.target.reason, frame: st.focusAttr }));
