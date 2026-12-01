@@ -31,6 +31,19 @@
 
 ---
 
+## 2026-12-01 08:21 PST · lane k1 · Omni-86 Chapter 10 Step 3 abort 延迟回收
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `17d1c416`，工作树干净。按 direction 只修 **Omni-86**，改动限于 Chapter 10 Step 3、双语 deep、MDX、生成 transcript、目标审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **来源与修复**：pinned `code2wav_scheduler.py:1185-1206@3a31bd72` 先让 pending D2H 退役并清空 `codec_slot`，再记录 CUDA event 并保留 `retired_chunks`；`:902-928` 只在 event 完成后释放 chunks，并在 D2H 自己的 `slot.query()` 完成后回收 slot。舞台保留 35→10 帧对照，随后在请求 A 最后窗口排队后中止：phase 7 退役并清空，phase 8 等待 event，phase 9 event 完成，phase 10 释放 chunks，phase 11 `pinned_retired → pinned_free`。红卡并列演出立即复用会让排队窗口读到已释放 chunks 的错误结果。桌面换到同一画布区域避免小字，手机保留两幅场景。
+- **冷读返工**：独立 explore 首轮 **NO-GO**，指出中文收尾仍有英文和 `10 两种都输出 10 帧` 重复。两处已修，审计增加中文收尾与重复计数断言；同一会话终审 **scoped GO**，无剩余 must-fix。首轮矩阵还发现桌面 H=736 使最小字号降至 8.44 CSS px，以及场景交叉淡入造成重叠；现桌面复用原画布并直接切换，最终最小字号恢复为 **10.552978515625 CSS px**。Step 3 相位间隔降为 1.2 秒，连续两次 transcript 都能确定到达末相。
+- **机制与呈现矩阵**：`.bot/out/omni86-after/report.json` 为 **14 入口、60 舞台状态＋8 deep 状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 和全部关键相位，以及双语 1440／360／390／430 px drawer。逐相断言退役、`codec_slot=None`、event 完成先于 chunks 释放、D2H 复制完成后才回 `pinned_free`、立即复用反例、ARIA、重叠、横溢、caption、drawer 焦点进入、Tab 圈定、Escape 关闭和焦点返回。负控能抓出 phase 8 提前释放 chunks。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 10 transcript **8 步、0 flags、2,222 词**，SHA-256 `49a72bdeab33f378ce3ca21720286894cdb16d3ee799bd211b8043054a599bd5`；Step 3 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 10`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 3 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：R1 为「slot 让后续窗口少读旧帧；中止后，scheduler 等 GPU 读完才释放 chunks，等 D2H 复制完才回收 slot。」Step 3 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、独立冷读剩余内容洞与最终 DOM 显示洞 **0**。Omni-86 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **证据边界**：代表图 `.bot/out/omni86-shots/s3-en.png`、`.bot/out/omni86-shots-phone/s3-zh.png` 和 `.bot/out/omni86-after/s3-en-desktop-direct-p11.png` 已生成；当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此未目检或声称视觉通过。结论来自 pinned 公开源码与测试、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未跑真实 SGLang-Omni、模型、GPU、全站回归或主人最终视觉验收。
+- **清理与下一步**：自起 **4528** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4528 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4528/learning-sglang/omni/ch/10-vocoder-optimization/?step=3`。下一单元按 direction 为 **Omni-85**，随后 83；P2 Omni-90 不提前处理。
+
+---
+
 ## 2026-12-01 07:33 PST · lane k2 · ML-36 Chapter 12 Step 7 long-tail 指标边界
 
 - **范围**：ML-32 已推送为 `d86db7de`，本单元按 owner order 只处理 **ML-36**。当前树的双语 deep 已删除 47／57／65 token/s 与 `65/57−1=14.0%`，本步不再混入第二组对照。此次只在 Ch.12 双语 MDX 出处补充边界：`Long-tail Efficiency`／「长尾效率」是另一项指标，本步不画、不换算成百分比；原文没有共同 token 数和完整时间线，不能与 `rollout 吞吐` 合成一个对照。未恢复旧数字，ML-36 保持开放，等协调固定复审。

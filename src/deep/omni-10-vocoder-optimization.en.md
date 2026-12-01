@@ -77,8 +77,9 @@ Sources: `scheduling/streaming_vocoder.py:819-842`; `components/code2wav_schedul
 - A `codec-state slot` is storage for one request's saved decoder work. It holds earlier attention K/V, meaning the keys and values from Learning SGLang Ch. 2, plus small convolution buffers that join one window to the next. Their ring and overlap layouts are deliberately not covered.
 - The left panel repeats Step 1: 25 old frames and 10 new frames enter the vocoder. On the right, one slot changes from `empty slot` to `saved work` when the first window writes it. The later window then changes the same slot to `later window reads` and gives the vocoder only 10 new frames.
 - The right vocoder changes from `waiting` to `10 in` and `10 out`; its output counter changes from 0 to 10. Both panels emit the same number of new frames. Orange is saved work, grey is old input decoded again, and blue is new input and output.
-- A stream claims its slot when its first codes arrive and releases it on completion or abort. Only later windows can reuse the state that the first window wrote.
+- A stream claims its slot when its first codes arrive. Only later windows can reuse the state that the first window wrote.
 - Slots are finite. If none is free, that request keeps the stateless left-context path for its lifetime. A stream ending before its first full window also decodes without slot state.
+- After the frame comparison, a second scene aborts the same constructed request A after its last window is queued. Orange now marks work that is still saved or held. The cards follow `pending D2H`, `codec_slot`, the CUDA event, `retired_chunks`, and `pinned_retired` through cleanup. The red card rejects immediate reuse because the queued window can still read those chunks.
 
 ### Formula and symbols
 
@@ -97,11 +98,19 @@ $$I_{\mathrm{stateless}}=25+10=35,\qquad I_{\mathrm{slot}}=10$$
 
 The slot avoids 25 input frames in this later window. This is a frame-count comparison, not a 3.5× latency claim. The slot also consumes memory, and writing the first state adds work.
 
+### Abort after the last queued window
+
+`release_stream_resources` first moves the pending D2H slot into `pinned_retired` and sets `state.pending = None`. It releases codec slot 0 and sets `codec_slot = None`. The codec slot can return immediately because all of its decodes were queued under `state_lock` on one stream.
+
+The cleanup then records a CUDA event after the last queued window read and moves A's chunks into `retired_chunks`. Setting `state.chunks = []` detaches the request's list, but `retired_chunks` still owns the tensors. While `event.query()` is false, `reap_retired` keeps that entry. After the event completes, a later `reap_retired` drops the entry and releases the tensors.
+
+The pending D2H copy has its own completion query. `reap_retired` leaves its slot in `pinned_retired` while `slot.query()` is false. Only a completed copy lets the scheduler move that slot into `pinned_free`. The red immediate-reuse card is a counterexample, not another path taken by request A.
+
 ### Next
 
 The next step puts public first-window and later-window timings on one scale, including the first window's extra state-writing cost.
 
-Sources: `components/codec_state_pool.py:13-24,63-115`; `components/code2wav_scheduler.py:296-327,999-1011,1230-1246,1283-1300`; `components/code2wav.py:380-402,419-462`.
+Sources: `components/codec_state_pool.py:13-24,63-115`; <code>components/<wbr>code2wav_scheduler.py:197-205,296-327,895-928,999-1011,1185-1227,1230-1246,1283-1300</code>; `components/code2wav.py:380-402,419-462`; <code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>.
 
 ## Step 4 · Measure the first and later windows
 

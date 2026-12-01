@@ -77,8 +77,9 @@ batching 让多个请求共享一次调用。下一种机制保留单个请求�
 - `codec-state slot` 是保存一个请求解码工作的存储位置。里面有之前注意力的 K/V，也就是 Learning SGLang 第 2 章的 keys 和 values，还有连接相邻窗口的小块卷积缓冲。环和重叠布局故意不展开。
 - 左图重复第 1 步：25 帧旧内容和 10 帧新内容进入 vocoder。右图的同一个 slot 在首窗口写入后，从「空 slot」变成「已存工作」。后续窗口再把它变成「后续窗口读取」，只给 vocoder 输入 10 帧新内容。
 - 右侧 vocoder 从「等待」变成「10 帧入」和「10 帧出」，输出计数从 0 变成 10。两图输出的新帧数相同。橙色是已存工作，灰色是再次解码的旧输入，蓝色是新输入和输出。
-- 首份 codes 到达时流领取 slot，完成或取消时释放。只有后续窗口才能复用首窗口写入的状态。
+- 首份 codes 到达时流领取 slot。只有后续窗口才能复用首窗口写入的状态。
 - slot 数量有限。没有空 slot 时，这个请求始终走读取之前帧的无状态路径。首个完整窗口之前就结束的流也不用 slot 状态。
+- 帧数对照之后，第二幅图让同一个构造请求 A 在最后一个窗口排队后中止。橙色现在表示仍保存或占用的工作。卡片依次跟随 `pending D2H`、`codec_slot`、CUDA event、`retired_chunks` 和 `pinned_retired` 完成清理。红卡否定立即复用，因为排队窗口可能仍在读这些 chunks。
 
 ### 公式与符号
 
@@ -97,11 +98,19 @@ $$I_{\mathrm{stateless}}=25+10=35,\qquad I_{\mathrm{slot}}=10$$
 
 slot 让这个后续窗口少读 25 帧输入。这是帧数对照，不是 3.5 倍延迟收益。slot 也占显存，首次写入状态还会增加工作。
 
+### 最后一个窗口排队后中止
+
+`release_stream_resources` 先把 pending D2H slot 移入 `pinned_retired`，再设 `state.pending = None`。随后归还 codec slot 0，并设 `codec_slot = None`。codec slot 可以立即归还，因为它的 decode 都在 `state_lock` 下排进同一条 stream。
+
+清理接着在最后一次排队读取之后记录 CUDA event，并把 A 的 chunks 移入 `retired_chunks`。`state.chunks = []` 只是移除请求持有的列表，`retired_chunks` 仍持有这些 tensor。`event.query()` 为 false 时，`reap_retired` 保留这条记录。event 完成后，后续 `reap_retired` 删除记录并释放 tensor。
+
+pending D2H 复制另有自己的完成查询。`slot.query()` 为 false 时，`reap_retired` 把它的 slot 留在 `pinned_retired`。复制完成后，scheduler 才能把 slot 移入 `pinned_free`。红色的立即复用卡是反例，不是请求 A 实际走过的路径。
+
 ### 接下来
 
 下一步把公开的首窗口和后续窗口耗时放到同一比例，包含首窗口写入状态的额外成本。
 
-来源：`components/codec_state_pool.py:13-24,63-115`；`components/code2wav_scheduler.py:296-327,999-1011,1230-1246,1283-1300`；`components/code2wav.py:380-402,419-462`。
+来源：`components/codec_state_pool.py:13-24,63-115`；<code>components/<wbr>code2wav_scheduler.py:197-205,296-327,895-928,999-1011,1185-1227,1230-1246,1283-1300</code>；`components/code2wav.py:380-402,419-462`；<code>tests/unit_test/<wbr>qwen3_omni/<wbr>test_code2wav_overlap.py:1272-1378</code>。
 
 ## 第 4 步 · 测量首个窗口和后续窗口
 

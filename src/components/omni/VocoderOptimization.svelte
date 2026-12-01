@@ -35,8 +35,8 @@
     caption: 'Three matching windows share one model call. Each request still gets its own sound chunk.',
     captionZh: '三个匹配窗口共用一次模型调用。每个请求仍拿到自己的声音 chunk。',
   }, {
-    caption: 'A codec-state slot keeps decoder work between windows. The next window reads only 10 new frames.',
-    captionZh: 'codec-state slot 保存窗口之间的解码工作。下个窗口只读 10 帧新内容。',
+    caption: 'A slot saves decoder work. After abort, CUDA events delay memory reuse.',
+    captionZh: 'slot 保存解码工作。中止后，CUDA event 完成才允许复用内存。',
   }, {
     caption: 'In PR #2909’s eight-row test, later windows got faster. First windows got slower because they also wrote state.',
     captionZh: 'PR #2909 的 8 行测试里，后续窗口更快。首个窗口还要写入状态，所以更慢。',
@@ -59,19 +59,20 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [8, 8, 6, 6, 5, 4, 7, 5];
+  const PHASE_COUNTS = [8, 8, 12, 6, 5, 4, 7, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const count = PHASE_COUNTS[step];
+    const beat = step === 2 ? 1200 : 1400;
     phase = 0;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
       phase = 0;
-      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * 1400));
-      const ms = count * 1400 + 1800;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * beat));
+      const ms = count * beat + 1800;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
     };
@@ -89,7 +90,7 @@
   });
   const fmt = (value: number) => value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 850, 850, 740, 800, 650, 730, 740][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
+  const H = $derived(phone ? [790, 850, 1350, 740, 800, 650, 730, 740][step] : [570, 630, 640, 570, 640, 570, 560, 600][step]);
   const roadmap = $derived([
     { title: 'ready windows', body: 'decode them together', titleZh: '准备好的窗口', bodyZh: '放在一起解码' },
     { title: 'earlier decoder work', body: 'keep it for next time', titleZh: '之前算过的内容', bodyZh: '留给下个窗口' },
@@ -111,6 +112,40 @@
   const slotState = $derived(phase < 1 ? t('no saved work', '没有已存工作') : phase === 1 ? t('first window writes', '首窗口写入') : phase === 2 ? t('saved in the slot', '已存入 slot') : t('later window reads', '后续窗口读取'));
   const slotNewState = $derived(phase < 3 ? t('waiting', '等待') : phase === 3 ? t('decode', '解码') : t('decode + emit', '解码并输出'));
   const slotVocoder = $derived(phase < 3 ? `vocoder · ${t('waiting', '等待')}` : phase === 3 ? `vocoder · ${VOC_NEW_FRAMES} ${t('in', '帧入')}` : `vocoder · ${VOC_NEW_FRAMES} ${t('out', '帧出')}`);
+  const retirementCards = $derived([
+    {
+      key: 'pending', label: 'pending D2H', at: 7,
+      value: phase >= 7 ? t('copy → retired', '复制 → 已退役') : t('copy → ?', '复制 → ?'),
+      note: phase >= 11 ? 'query = true' : phase >= 7 ? 'pending = None' : t('copy running', '复制中'),
+      tone: phase < 11 ? 'held' : 'done', state: phase >= 7 ? 'retired' : 'active',
+    },
+    {
+      key: 'codec', label: 'codec_slot', at: 7,
+      value: phase >= 7 ? '0 → None' : '0 → ?',
+      note: t('codec pool', 'codec pool'),
+      tone: phase < 7 ? 'held' : 'done', state: phase >= 7 ? 'released' : 'held',
+    },
+    {
+      key: 'event', label: 'CUDA event.query()', at: 9,
+      value: phase >= 9 ? 'false → true' : phase >= 8 ? 'false → ?' : t('not recorded', '尚未记录'),
+      note: t('last read queued', '最后读取已排队'),
+      tone: 'neutral', state: phase >= 9 ? 'done' : phase >= 8 ? 'waiting' : 'not-recorded',
+    },
+    {
+      key: 'chunks', label: 'retired_chunks', at: 10,
+      value: phase >= 10 ? '[A] → []' : phase >= 8 ? t('[A] → held', '[A] → 保留') : t('not retired', '尚未退役'),
+      note: phase >= 10 ? t('memory released', '内存真正释放') : t('reader may remain', '读取可能未停'),
+      tone: phase >= 8 && phase < 10 ? 'held' : 'done', state: phase >= 10 ? 'released' : phase >= 8 ? 'held' : 'not-retired',
+    },
+    {
+      key: 'slots', label: 'pinned_retired', at: 11,
+      value: phase >= 11 ? '[slot] → []' : '[slot] → ?',
+      note: phase >= 11 ? '→ pinned_free' : t('copy owns slot', '复制占用 slot'),
+      tone: phase >= 7 && phase < 11 ? 'held' : 'done', state: phase >= 11 ? 'free' : phase >= 7 ? 'retired' : 'active',
+    },
+  ]);
+  const retirementFill = (tone: string) => tone === 'held' ? 'var(--gen-soft)' : 'white';
+  const retirementStroke = (tone: string) => tone === 'held' ? 'var(--gen)' : 'var(--line)';
   const fishVocoder = $derived(phase < 2 ? t('waiting', '等待') : phase === 2 ? `${VOC_FISH_CODEBOOK_ROWS} ${t('in', '条入')}` : `1 ${t('frame out', '帧出')}`);
 </script>
 
@@ -249,12 +284,13 @@
       {:else if step === 2}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Keep decoder work · 2/3·1/2' : 'Keep decoder work between windows · 2 of 3 · 1/2', phone ? '保留解码工作 · 2/3·1/2' : '在窗口之间保留解码工作 · 2 / 3 · 1/2')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? 'slot = one request’s saved decoder work' : 'codec-state slot = one request’s saved decoder work', phone ? 'slot = 一个请求已存的解码工作' : 'codec-state slot = 一个请求已存的解码工作')}</text>
-        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue new · orange saved · grey repeated' : 'blue = new frames · orange = saved work · grey = old frames decoded again', phone ? '蓝新帧 · 橙已存 · 灰重算' : '蓝 = 新帧 · 橙 = 已存工作 · 灰 = 再次解码的旧帧')}</text>
+        <text x={phone ? 18 : 30} y="79" class="label">{t(phone ? 'blue new · orange held · grey repeated' : 'blue = new frames · orange = saved or held work · grey = old frames decoded again', phone ? '蓝新帧 · 橙保留 · 灰重算' : '蓝 = 新帧 · 橙 = 已存或暂未释放的工作 · 灰 = 再次解码的旧帧')}</text>
         {#each [false, true] as slot}
           {@const x = phone ? 18 : slot ? 375 : 30}
           {@const y = phone ? slot ? 465 : 102 : 102}
           {@const pw = phone ? 264 : 315}
           {@const ph = phone ? 340 : 405}
+          <g opacity={phone || phase < 6 ? 1 : 0}>
           <rect x={x} y={y} width={pw} height={ph} rx="12" fill="var(--bg)" stroke={slot ? 'var(--gen)' : 'var(--line)'} />
           <text x={x + 15} y={y + 28} class="small strong">{slot ? t('WITH A SLOT', '使用 SLOT') : t('WITHOUT A SLOT', '不用 SLOT')}</text>
           <text x={x + 15} y={y + 52} class="small">{slot ? t('one request · first → later', '同一个请求 · 首窗口 → 后续') : t('the same later window', '同一个后续窗口')}</text>
@@ -279,14 +315,44 @@
               <text x={x + 15} y={y + 370} class="small">{slot ? t('the slot supplies earlier context', 'slot 提供旧上下文') : `${VOC_LEFT_CONTEXT_FRAMES} + ${VOC_NEW_FRAMES} = ${VOC_STATELESS_INPUT_FRAMES}`}</text>
             {/if}
           </g>
-        {/each}
-        {#if !phone}
-          <g opacity={show(5)} style="transition: opacity 300ms">
-            <text x="360" y="548" text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {VOC_NEW_FRAMES} {t('emitted in both', '两种都输出 10 帧')}</text>
-            <text x="360" y="583" text-anchor="middle" class="small">{t('The slot replaces repeated decoding with saved decoder work.', 'slot 用已存解码工作替代重复解码。')}</text>
           </g>
+        {/each}
+        {#if phase < 6}
+          <g opacity={show(5)} style="transition: opacity 300ms">
+            <text x={W / 2} y={phone ? 840 : 548} text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {t(`${VOC_NEW_FRAMES} emitted in both`, `两种都输出 ${VOC_NEW_FRAMES} 帧`)}</text>
+            <text x={W / 2} y={phone ? 870 : 583} text-anchor="middle" class="small">{t('The slot replaces repeated decoding with saved decoder work.', 'slot 用已存解码工作替代重复解码。')}</text>
+          </g>
+        {:else}
+          <text x={W / 2} y={phone ? 830 : 120} text-anchor="middle" class="small strong">{t('ABORT AFTER THE LAST WINDOW IS QUEUED · retire = wait before reuse', '最后一个窗口排队后中止 · 退役 = 等读完再复用')}</text>
+          <text x={W / 2} y={phone ? 853 : 143} text-anchor="middle" class="small">request A · release_stream_resources → reap_retired</text>
+          {#each retirementCards as card, i}
+            {@const x = phone ? 18 : 30 + i * 135}
+            {@const y = phone ? 875 + i * 72 : 170}
+            {@const w = phone ? 264 : 118}
+            <g data-retire-item={card.key} data-retire-state={card.state} data-retire-at={card.at}>
+              <rect x={x} y={y} width={w} height="66" rx="7" fill={retirementFill(card.tone)} stroke={retirementStroke(card.tone)} />
+              <text x={x + 8} y={y + 17} class="small strong">{card.label}</text>
+              <text x={x + 8} y={y + 39} class="retire-value">{card.value}</text>
+              <text x={x + 8} y={y + 57} class="retire-note">{card.note}</text>
+              {#if !phone && i < retirementCards.length - 1}
+                <text x={x + w + 8} y={y + 39} text-anchor="middle" class="small">→</text>
+              {/if}
+            </g>
+          {/each}
+          <g data-retire-counterexample="immediate-reuse">
+            <rect x={phone ? 18 : 30} y={phone ? 1241 : 278} width={phone ? 264 : 660} height="27" rx="6" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x={W / 2} y={phone ? 1260 : 297} text-anchor="middle" class="small strong" style="fill:var(--eos)">{t('✗ immediate reuse → a queued window reads freed chunks', '✗ 中止就复用 → 排队窗口读到已释放的 chunks')}</text>
+          </g>
+          {#if phone}
+            <text x={W / 2} y="1290" text-anchor="middle" class="small strong" opacity={show(11)} style="transition: opacity 300ms">{t('✓ event done → chunks released', '✓ event 完成 → chunks 释放')}</text>
+            <text x={W / 2} y="1310" text-anchor="middle" class="small strong" opacity={show(11)} style="transition: opacity 300ms">{t('✓ copy done → D2H slot free', '✓ 复制完成 → D2H slot 空闲')}</text>
+          {:else}
+            <text x={W / 2} y="340" text-anchor="middle" class="small strong" opacity={show(11)} style="transition: opacity 300ms">{t('✓ event done → chunks released · copy done → D2H slot free', '✓ event 完成 → chunks 释放 · 复制完成 → D2H slot 空闲')}</text>
+            <text x={W / 2} y="405" text-anchor="middle" class="result">{VOC_STATELESS_INPUT_FRAMES} {t('input frames', '帧输入')} → {VOC_NEW_FRAMES} {t('input frames', '帧输入')} · {t(`${VOC_NEW_FRAMES} emitted in both`, `两种都输出 ${VOC_NEW_FRAMES} 帧`)}</text>
+            <text x={W / 2} y="440" text-anchor="middle" class="small">{t('The slot saves work during decoding; retirement waits for old readers.', 'slot 在解码时省去重复工作；退役要等旧读者读完。')}</text>
+          {/if}
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Frame counts, not latency · first window writes state' : 'Input-frame counts, not latency. The first window writes the slot; no free slot keeps the stateless path.', phone ? '帧数不是耗时 · 首个窗口写入状态' : '输入帧数不是耗时。首个窗口写入 slot；没有空 slot 就走无状态路径。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Frame counts, not latency · constructed abort' : 'Input-frame counts, not latency. Constructed abort follows the pinned CUDA cleanup path.', phone ? '帧数不是耗时 · 构造的中止例' : '输入帧数不是耗时。构造的中止例按 pinned CUDA 清理路径演出。')}</text>
       {:else if step === 3}
         <text x={phone ? 18 : 30} y="30" class="title">{t(phone ? 'Measure the slot · 2/3·2/2' : 'Measure the slot · 2 of 3 · 2/2', phone ? '测量 slot · 2/3·2/2' : '测量 slot · 2 / 3 · 2/2')}</text>
         <text x={phone ? 18 : 30} y="55" class="label">{t(phone ? '8 rows · median = mean of sorted #10 and #11' : '8 rows · 20 timings · median averages sorted values 10 and 11', phone ? '8 行 · 20 次排序计时 · 第 10、11 个取均值' : '每次调用 8 行 · 20 次计时 · 排序后第 10、11 个取均值')}</text>
@@ -494,6 +560,8 @@
   .small { font-size: 13px; fill: var(--fg); }
   .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .code { font-family: var(--mono); font-size: 13px; fill: var(--fg); }
+  .retire-value { font-family: var(--mono); font-size: 12.5px; fill: var(--fg); }
+  .retire-note { font-size: 12.5px; fill: var(--fg); }
   .strong { font-weight: 650; }
   @media (min-width: 901px) {
     .small-text-13 :global(.tag), .small-text-13 :global(.footnote) { font-size: 13px; }
