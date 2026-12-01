@@ -99,3 +99,37 @@ These counts matter because strict on-policy requires every training token to co
 The next three steps animate these alternatives in map order. Step 4 keeps r385's generator on v0 while training runs.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:93-103`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 4 · Keep the v0 writer during training
+
+**One sentence.** While training runs, r385's generator keeps v0 and writes five more tokens, so all eight tokens come from the old policy.
+
+### On the stage
+
+- The first card trains the 128 completed records. During that active training, r385's generator stays on v0 and writes the first two suffix tokens.
+- The training card then announces v1. The same r385 writer remains on v0 and writes the other three suffix tokens.
+- This option needs both conditions from the article: generation and training do not interfere, and the request's generator keeps using its original policy. Overlap alone would not keep a v0 writer alive.
+- The first three cells stay v0. Five empty cells fill with v0, ending with $0/8$ tokens from v1.
+
+### Formula and symbols
+
+$$T=P+R,\qquad N_{v1}=0$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Completed answer length | Constructed here: 8 |
+| $P$ | Kept v0 prefix | Step 3: 3 tokens |
+| $R$ | New v0 tokens after the split | Filled here: 5 tokens |
+| $N_{v1}$ | Final cells written by v1 | Count here: 0 of 8 |
+
+### The numbers on the stage
+
+$$3+5=8,\qquad 8\ \text{cells are v0},\quad 0\ \text{cells are v1}$$
+
+If r385 enters training while v1 is still the latest policy, this answer has $0/8$ latest-policy tokens and fails the strict on-policy check. This step does not say when r385 enters a later training batch.
+
+### Next
+
+The next step pauses after the same three v0 tokens and resumes from saved generation state with v1.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:93-99`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

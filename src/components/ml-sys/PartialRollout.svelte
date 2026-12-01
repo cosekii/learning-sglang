@@ -32,6 +32,12 @@
     caption: `Request r${N.PARTIAL_TRACKED_REQUEST} has ${N.PARTIAL_PREFIX_TOKENS} v0 tokens and ${N.PARTIAL_REMAINING_TOKENS} empty cells. Three handlers produce different versions.`,
     captionZh: `r${N.PARTIAL_TRACKED_REQUEST} 已有 ${N.PARTIAL_PREFIX_TOKENS} 个 v0 token，还有 ${N.PARTIAL_REMAINING_TOKENS} 个空格。三种处理得到不同版本。`,
     foot: `One constructed ${N.PARTIAL_ANSWER_TOKENS}-token answer; the three cards are alternatives, not three rounds.`, footZh: `一个构造的 ${N.PARTIAL_ANSWER_TOKENS}-token 回答；三张卡是三种选择，不是连续三轮。`,
+  }, {
+    title: 'Pending options · 1 of 3: finish with v0', titleZh: '未完成请求 · 1/3：用 v0 完成',
+    subtitle: `r${N.PARTIAL_TRACKED_REQUEST}’s generator keeps v0 while training runs`, subtitleZh: `r${N.PARTIAL_TRACKED_REQUEST} 的生成器在训练时继续用 v0`,
+    caption: `While training runs, r${N.PARTIAL_TRACKED_REQUEST}’s generator keeps v0 and writes ${N.PARTIAL_REMAINING_TOKENS} more tokens. All ${N.PARTIAL_ANSWER_TOKENS} tokens keep the old policy.`,
+    captionZh: `训练时，r${N.PARTIAL_TRACKED_REQUEST} 的生成器继续用 v0 写 ${N.PARTIAL_REMAINING_TOKENS} 个 token。最终 ${N.PARTIAL_ANSWER_TOKENS} 个都来自旧 policy。`,
+    foot: 'The article requires old-policy generation to overlap training; it is not a framework guarantee.', footZh: '原文要求旧 policy 的生成与训练并行；这不是框架保证。',
   }];
   const mobile: StageText[] = [{
     title: 'Fixed lists, different finish times', titleZh: '固定清单，完成时刻不同', subtitle: 'DP worker = fixed-list generator', subtitleZh: 'DP worker = 固定清单的生成器',
@@ -42,6 +48,9 @@
   }, {
     title: `Three handlers for r${N.PARTIAL_TRACKED_REQUEST}`, titleZh: `r${N.PARTIAL_TRACKED_REQUEST} 的三种处理`, subtitle: 'policy = token writer · v0 old · v1 new', subtitleZh: 'policy = token 的写出者 · v0 旧 · v1 新',
     foot: `Constructed ${N.PARTIAL_ANSWER_TOKENS} tokens · alternatives, not rounds.`, footZh: `构造的 ${N.PARTIAL_ANSWER_TOKENS} 个 token；三种选择，不是三轮。`,
+  }, {
+    title: '1 of 3 · finish with v0', titleZh: '1/3 · 用 v0 完成', subtitle: 'keep the v0 writer during training', subtitleZh: '训练时继续用 v0 写出',
+    foot: 'Overlap plus the old writer is a condition, not a guarantee.', footZh: '并行并保留旧写出者是条件，不是保证。',
   }];
   type Policy = 'v0' | 'v1';
   type Tone = Policy | 'empty' | 'discard';
@@ -56,9 +65,11 @@
     { id: 'restart', title: '3 · RESTART WITH v1', titleZh: '3 · 用 v1 重启', line1: 'discard the old beginning', line1Zh: '丢弃旧开头', line2: 'write it again with v1', line2Zh: '用 v1 重新写', kept: 0, later: N.PARTIAL_ANSWER_TOKENS, policy: 'v1', v1: N.PARTIAL_ANSWER_TOKENS },
   ];
   const finalTokens = (option: Option) => option.id === 'restart' ? cells('v1', N.PARTIAL_ANSWER_TOKENS) : [...cells('v0', N.PARTIAL_PREFIX_TOKENS), ...cells(option.policy, N.PARTIAL_REMAINING_TOKENS)];
+  const fillingTokens = (policy: Policy, visible: number) => [...cells('v0', N.PARTIAL_PREFIX_TOKENS), ...cells(policy, visible), ...emptyCells(N.PARTIAL_REMAINING_TOKENS - visible)];
   const fill = (tone: Tone) => tone === 'v0' ? 'var(--accent-soft)' : tone === 'v1' ? 'var(--gen-soft)' : 'var(--bg)';
   const stroke = (tone: Tone) => tone === 'v0' ? 'var(--accent)' : tone === 'v1' ? 'var(--gen)' : tone === 'discard' ? 'var(--eos)' : 'var(--line)';
   const optionPos = (i: number) => phone ? { x: 25, y: 170 + i * 180, w: 250, h: 160 } : { x: 25 + i * 230, y: 155, w: 220, h: 245 };
+  const topPos = (i: number) => phone ? { x: 20, y: 82 + i * 100, w: 260, h: 86 } : { x: 40 + i * 330, y: 82, w: 310, h: 104 };
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
@@ -76,7 +87,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4, 4];
+  const PHASE_COUNTS = [5, 4, 4, 8];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -100,7 +111,7 @@
   const cur = $derived(steps[step]);
   const m = $derived(mobile[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [580, 650, 750][step] : [470, 650, 470][step]);
+  const H = $derived(phone ? [580, 650, 750, 610][step] : [470, 650, 470, 470][step]);
 </script>
 
 {#snippet tokenStrip(x: number, y: number, w: number, items: Cell[])}
@@ -125,6 +136,25 @@
     {@render tokenStrip(p.x + 10, p.y + 82, p.w - 20, finalTokens(option))}
     <text x={p.x + p.w / 2} y={p.y + 137} text-anchor="middle" class="tiny strong">{t(`keep ${option.kept} · write ${option.later} after split`, `保留 ${option.kept} · 切分后写 ${option.later}`)}</text>
   </g>
+{/snippet}
+
+{#snippet accountRows(startY: number, rowH: number, only: Option | null = null, full = true)}
+  {#each (only ? [only] : options) as option, i}
+    {@const y = startY + i * rowH}
+    <g data-account={option.id}>
+      <rect x={phone ? 20 : 45} {y} width={phone ? 260 : 630} height={rowH - 10} rx="8" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 32 : 60} y={y + 23} class="tiny strong">{t(option.title, option.titleZh)}</text>
+      {#if phone}
+        <text x="32" y={y + 47} class="tiny">{full ? t(`keep ${option.kept} · write ${option.later} · repeat ${option.id === 'restart' ? N.PARTIAL_PREFIX_TOKENS : 0}`, `保留 ${option.kept} · 写 ${option.later} · 重写 ${option.id === 'restart' ? N.PARTIAL_PREFIX_TOKENS : 0}`) : t(`keep ${option.kept} · write ${option.later}`, `保留 ${option.kept} · 写 ${option.later}`)}</text>
+        <text x="32" y={y + 70} class="tiny">{t(`final v1 = ${option.v1}/${N.PARTIAL_ANSWER_TOKENS}`, `最终 v1 = ${option.v1}/${N.PARTIAL_ANSWER_TOKENS}`)}</text>
+      {:else}
+        <text x="270" y={y + 23} class="tiny">{t(`keep ${option.kept}`, `保留 ${option.kept}`)}</text>
+        <text x="365" y={y + 23} class="tiny">{t(`write ${option.later}`, `后写 ${option.later}`)}</text>
+        {#if full}<text x="465" y={y + 23} class="tiny">{t(`repeat ${option.id === 'restart' ? N.PARTIAL_PREFIX_TOKENS : 0}`, `重写 ${option.id === 'restart' ? N.PARTIAL_PREFIX_TOKENS : 0}`)}</text>{/if}
+        <text x="570" y={y + 23} class="tiny strong">v1 {option.v1}/{N.PARTIAL_ANSWER_TOKENS}</text>
+      {/if}
+    </g>
+  {/each}
 {/snippet}
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -214,6 +244,22 @@
           {#if phase > i}{@render optionCard(option, i)}{/if}
         {/each}
         {#if phase >= 3}<text x={W / 2} y={phone ? 710 : 438} text-anchor="middle" class="small">{phone ? t(`same r${N.PARTIAL_TRACKED_REQUEST} · same ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS} input`, `同一个 r${N.PARTIAL_TRACKED_REQUEST}、同一份 ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS}`) : t(`same r${N.PARTIAL_TRACKED_REQUEST} and the same ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS} input on every card`, `每张卡都是同一个 r${N.PARTIAL_TRACKED_REQUEST}、同一份 ${N.PARTIAL_PREFIX_TOKENS} + ${N.PARTIAL_REMAINING_TOKENS} 输入`)}</text>{/if}
+      {:else if step === 3}
+        {@const a = topPos(0)}
+        {@const b = topPos(1)}
+        {@const visible = [0, 1, 2, 2, 3, 4, 5, 5][phase]}
+        <rect x={a.x} y={a.y} width={a.w} height={a.h} rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={a.x + a.w / 2} y={a.y + 28} text-anchor="middle" class="small strong">{N.PARTIAL_TRAIN_REQUESTS} · TRAIN</text>
+        <text x={a.x + a.w / 2} y={a.y + 56} text-anchor="middle" class="tiny">{t(phase >= 3 ? 'new weights v1 ready' : `training with the first ${N.PARTIAL_TRAIN_REQUESTS}`, phase >= 3 ? '新权重 v1 就绪' : `先用 ${N.PARTIAL_TRAIN_REQUESTS} 个训练`)}</text>
+        <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="11" fill="var(--bg)" stroke="var(--accent)" />
+        <text x={b.x + b.w / 2} y={b.y + 28} text-anchor="middle" class="small strong">r{N.PARTIAL_TRACKED_REQUEST} · CONTINUE v0</text>
+        <text x={b.x + b.w / 2} y={b.y + 56} text-anchor="middle" class="tiny">{t(phase >= 1 ? `v0 writes token ${N.PARTIAL_PREFIX_TOKENS + 1} onward` : 'keeps v0 while training runs', phase >= 1 ? `从第 ${N.PARTIAL_PREFIX_TOKENS + 1} 个起仍由 v0 写出` : '训练时继续用 v0')}</text>
+        <text x={W / 2} y={phone ? 300 : 220} text-anchor="middle" class="small">r{N.PARTIAL_TRACKED_REQUEST} · {N.PARTIAL_PREFIX_TOKENS} kept + {N.PARTIAL_REMAINING_TOKENS} later v0 = {N.PARTIAL_ANSWER_TOKENS}</text>
+        {@render tokenStrip(phone ? 30 : 60, phone ? 320 : 240, phone ? 240 : 600, fillingTokens('v0', visible))}
+        {#if phase >= 7}
+          {@render accountRows(phone ? 390 : 320, phone ? 92 : 48, options[0], false)}
+          <text x={W / 2} y={phone ? 550 : 430} text-anchor="middle" class="small">{phone ? t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · nothing discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃`) : t(`all ${N.PARTIAL_ANSWER_TOKENS} are v0 · no old token was discarded`, `${N.PARTIAL_ANSWER_TOKENS} 个全是 v0 · 没有丢弃旧 token`)}</text>
+        {/if}
       {/if}
       {#if cur.foot2}<text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t(m.foot2, m.foot2Zh) : t(cur.foot2, cur.foot2Zh)}</text>{/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(m.foot, m.footZh) : t(cur.foot, cur.footZh)}</text>
