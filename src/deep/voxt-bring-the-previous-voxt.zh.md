@@ -40,43 +40,43 @@ Voxt 2 的程序编号是 `dev.hehehai.voxtnew`，Voxt 1.x 的是 `com.voxt.Voxt
 
 ## 第 3 步 · 不会重复的名字
 
-> **一句话：** 词典词条把原来的替换词当作别名，历史和会议的记录用 `legacy-` 加旧编号，因为编号稳定，再导一次是替换同一批行，不会多出副本。
+> **一句话：** 词典词条把原来的替换词当作别名、按词条文字合并；历史和会议的记录用 `legacy-` 加旧编号。再导一次时，词典合并或新增词条、历史替换、已经存在的会议不动。
 
 ### 舞台上
 
 - **词典**一次读三个架子。每个词条把替换词当作别名，最多 10 个；超过 80 个字符或空白的词条不要；active 的词条搬过来是启用的。
 - **历史**：`normal` 变成 Transcribe，`translation` 变成 Translate，`rewrite` 变成 Rewrite；每条记录的编号是 `legacy-<旧编号>`；空白文字跳过。
 - **会议**：会话用同样的 `legacy-` 编号；会议录音只在归档文件还在时复制，文件导入的转写留在上一版 Voxt。
-- **第二次导入**：同样的编号已经在这，所以结果提示 0 条新增、2 条更新；不会再添一份。
+- **第二次导入**：词典按词条文字合并（已有的词条补上缺的别名，新拼写就新增）；历史记录因 `legacy-` 编号稳定而替换；同 `legacy-` 编号的会议已经在了，就不动它、保留原来的内容。
 - 收尾问题：这三个架子之外呢？
 
 ### 代码里
 
-`readLegacyTerms` 读每个词条的文字、替换词和状态，再跑词典自己的 `Clean` 和 `Check`：最多 10 个别名、词条最多 80 个字符，空白或太长的词条计为跳过（`Voxt/legacy_import.go:96-145`；`Voxt/internal/dict/dict.go:26-55`）。`readLegacyHistory` 把旧类型映射成 `KindTranscribe`、`KindTranslate` 和 `KindRewrite`，编号设成 `legacy-` 加旧编号，跳过空白文字，录音留在上一版 Voxt（`Voxt/legacy_import.go:174-220`）。`mergeLegacyMeetings` 给会议同样的稳定编号，会议录音只在归档文件还在时复制，文件导入的转写留下（`Voxt/legacy_import_meetings.go`；`Voxt/docs/voxt-migration.md`）。编号稳定，所以再导一次是替换而不是重复（`Voxt/legacy_import.go:176-177`）。舞台上的数字：10 个别名和 80 个字符是词典真实的限制，来自 `numbers.ts`；「0 条新增 · 2 条更新」的计数是本章的例子。
+`readLegacyTerms` 读每个词条的文字、替换词和状态，再跑词典自己的 `Clean` 和 `Check`：最多 10 个别名、词条最多 80 个字符，空白或太长的词条计为跳过（`Voxt/legacy_import.go:96-145`；`Voxt/internal/dict/dict.go:26-55`）。`readLegacyHistory` 把旧类型映射成 `KindTranscribe`、`KindTranslate` 和 `KindRewrite`，编号设成 `legacy-` 加旧编号，跳过空白文字，录音留在上一版 Voxt（`Voxt/legacy_import.go:174-220`）。`mergeLegacyMeetings` 给会议同样的稳定编号，会议录音只在归档文件还在时复制，文件导入的转写留下（`Voxt/legacy_import_meetings.go`；`Voxt/docs/voxt-migration.md`）。再导一次时三个架子各按自己的规则：`dict.Merge` 按词条文字配对，已有的词条补上缺的别名，新拼写就新增（`Voxt/internal/dict/dict.go:267-306`）；历史记录因 `legacy-` 编号稳定而替换（`Voxt/legacy_import.go:174-177`、`351-357`）；`mergeLegacyMeetings` 按 `legacy-` 编号找到会议就返回，保留不动（`Voxt/legacy_import_meetings.go:76`、`110-111`）。舞台上的数字：10 个别名和 80 个字符是词典真实的限制，来自 `numbers.ts`。
 
 ### 接下来
 
 词条、历史和会议都进来了。第 4 步看模型，它们是文件，不是行。
 
-## 第 4 步 · 做一个链接，不复制
+## 第 4 步 · 一个链接，或者跨卷复制
 
-> **一句话：** 一个语音模型的每个文件都对上目录里固定的大小、大文件还对 SHA-256 时，它的文件被硬链接进 Voxt 2 的模型库，不用下载；对不上就重新下载。
+> **一句话：** 一个语音模型的每个文件都对上目录里固定的大小、大文件还对 SHA-256 时，它的文件被硬链接进 Voxt 2 的模型库（跨卷时复制），不用下载；对不上就重新下载。
 
 ### 舞台上
 
 - **旧的模型文件夹**：`model-storage/mlx-audio/<owner>_<name>`，一个模型几个文件。
 - **逐个文件核对**：大小等于固定的大小；大文件还对 SHA-256。
-- **这个链接**：全对上——文件被硬链接进 Voxt 2 的模型库，一个数据块两个名字（旧文件夹和新模型库），不下载，也不占第二份。
+- **这个链接**：全对上——文件被硬链接进 Voxt 2 的模型库：同卷时一个数据块两个名字（旧文件夹和新模型库），不下载，也不占第二份。`os.Link` 失败时（比如跨卷），`copyFile` 改为复制：还是不下载，但要多一个数据块。
 - **对不上的文件**：大小或大文件的 SHA-256 有一点不同，模型就不动它，重新下载；旧文件夹不变。
 - 收尾问题：钥匙、权限和回头路呢？
 
 ### 代码里
 
-`reuseLegacyModels` 在上一版 Voxt 的 `model-storage`（或它设置里选的文件夹）下找每个目录模型，每个固定文件核对大小，大文件还对 SHA-256，然后把文件硬链接进 Voxt 2 的 `$HUB/models--<owner>--<name>/snapshots/<commit>`——跨卷时复制，所以不用下载，也不占两份空间。文件对不上的模型跳过，重新下载（`Voxt/legacy_models.go:1-6`、`70-116`）。导入的 10 分钟预算就是因为给大的模型文件算哈希要些时间（`Voxt/legacy_import.go:294-295`）。舞台上的数字：除了大小和 SHA-256 的核对规则没有别的；这是一个链接，不是一个字节数。
+`reuseLegacyModels` 在上一版 Voxt 的 `model-storage`（或它设置里选的文件夹）下找每个目录模型，每个固定文件核对大小，大文件还对 SHA-256，然后把文件硬链接进 Voxt 2 的 `$HUB/models--<owner>--<name>/snapshots/<commit>`（`Voxt/legacy_models.go:59-60`、`70-116`）。同卷时 `linkModelFiles` 做一个数据块两个名字，不用下载，也不占两份空间；`os.Link` 失败时（比如跨卷），它改为调用 `copyFile`，还是不下载，但要多写一个同样大小的数据块（`Voxt/legacy_models.go:182-197`）。文件对不上的模型跳过，重新下载（`Voxt/legacy_models.go:1-6`、`70-116`）。导入的 10 分钟预算就是因为给大的模型文件算哈希要些时间（`Voxt/legacy_import.go:294-295`）。舞台上的数字：除了大小和 SHA-256 的核对规则没有别的；这是一个链接，不是一个字节数。
 
 ### 接下来
 
-模型作为链接搬过来了。第 5 步讲留在后面的——钥匙和权限——以及另外两种搬数据的方式。
+模型的文件搬过来了，没重新下载。第 5 步讲留在后面的——钥匙和权限——以及另外两种搬数据的方式。
 
 ## 第 5 步 · 钥匙、权限和回头路
 

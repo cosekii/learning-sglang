@@ -40,19 +40,19 @@ The old database is open for reading. Step 3 follows what comes out of it: the d
 
 ## Step 3 · Names that do not double
 
-> **In one line:** Dictionary terms keep their replacement terms as aliases, history and meeting entries get the ID `legacy-` plus the old id, and because those ids are stable a second import replaces the same rows instead of adding copies.
+> **In one line:** Dictionary terms keep their replacement terms as aliases and are merged by spelling; history and meeting entries get the ID `legacy-` plus the old id. A second import adds or merges dictionary terms, replaces history, and leaves an existing meeting unchanged.
 
 ### On the stage
 
 - **Dictionary** reads three shelves at once. Each term keeps its replacement terms as aliases, at most 10; a term over 80 characters or empty is left out; an active term comes over enabled.
 - **History**: `normal` becomes Transcribe, `translation` becomes Translate and `rewrite` becomes Rewrite; each entry's id is `legacy-<old id>`; empty text is skipped.
 - **Meetings**: sessions get the same `legacy-` ids; a meeting's audio copies only when its archive file is still there, and file-import transcripts stay in the previous Voxt.
-- **The second import**: the same ids are already here, so the result says 0 new and 2 updated; no second copy is added.
+- **The second import**: a dictionary term is merged by its spelling (a known term gains the aliases it lacked, a new one is added); a history entry is replaced because its `legacy-` id is stable; a meeting whose `legacy-` id is already there is left unchanged.
 - Closing question: what is outside these three shelves?
 
 ### In code
 
-`readLegacyTerms` reads each entry's term, its replacement terms and its status, then runs the dictionary's own `Clean` and `Check`: at most 10 aliases and a term of at most 80 characters, and a term that is empty or too long counts as skipped (`Voxt/legacy_import.go:96-145`; `Voxt/internal/dict/dict.go:26-55`). `readLegacyHistory` maps the old kinds to `KindTranscribe`, `KindTranslate` and `KindRewrite`, sets each ID to `legacy-` plus the old id, skips empty text, and leaves the recordings with the previous Voxt (`Voxt/legacy_import.go:174-220`). `mergeLegacyMeetings` gives meetings the same stable ids, copies a meeting's audio only when its archive file is still there, and leaves file-import transcripts behind (`Voxt/legacy_import_meetings.go`; `Voxt/docs/voxt-migration.md`). The stable ids are why a second import replaces instead of duplicating (`Voxt/legacy_import.go:176-177`). Numbers on the stage: the 10 aliases and 80 characters are the dictionary's real limits, from `numbers.ts`; the "0 new · 2 updated" counts are the chapter's example.
+`readLegacyTerms` reads each entry's term, its replacement terms and its status, then runs the dictionary's own `Clean` and `Check`: at most 10 aliases and a term of at most 80 characters, and a term that is empty or too long counts as skipped (`Voxt/legacy_import.go:96-145`; `Voxt/internal/dict/dict.go:26-55`). `readLegacyHistory` maps the old kinds to `KindTranscribe`, `KindTranslate` and `KindRewrite`, sets each ID to `legacy-` plus the old id, skips empty text, and leaves the recordings with the previous Voxt (`Voxt/legacy_import.go:174-220`). `mergeLegacyMeetings` gives meetings the same stable ids, copies a meeting's audio only when its archive file is still there, and leaves file-import transcripts behind (`Voxt/legacy_import_meetings.go`; `Voxt/docs/voxt-migration.md`). A second import follows each shelf's own rule: `dict.Merge` keys terms by their spelling, so a known term gains the aliases it lacked and a new one is added (`Voxt/internal/dict/dict.go:267-306`); a history entry is replaced because its `legacy-` id is stable (`Voxt/legacy_import.go:174-177`, `351-357`); and `mergeLegacyMeetings` returns as soon as it finds the meeting by its `legacy-` id, leaving it unchanged (`Voxt/legacy_import_meetings.go:76`, `110-111`). Numbers on the stage: the 10 aliases and 80 characters are the dictionary's real limits, from `numbers.ts`.
 
 ### Next
 
@@ -60,23 +60,23 @@ Terms, history and meetings are in. Step 4 turns to the models, which are files,
 
 ## Step 4 · A link, not a copy
 
-> **In one line:** A speech model whose every file matches the catalogue's pinned size, and whose large files match their SHA-256, is hard-linked into Voxt 2's model library, so nothing downloads; a mismatch downloads the model again.
+> **In one line:** A speech model whose every file matches the catalogue's pinned size, and whose large files match their SHA-256, is hard-linked into Voxt 2's model library (copied across volumes), so nothing downloads; a mismatch downloads the model again.
 
 ### On the stage
 
 - **The old model folder**: `model-storage/mlx-audio/<owner>_<name>`, one model in several files.
 - **Check each file**: size equals the pinned size; the large files also match their SHA-256.
-- **The link**: all match — the files are hard-linked into Voxt 2's model library, one data block with two names (old folder and new library), no download and no second copy.
+- **The link**: all match — the files are hard-linked into Voxt 2's model library: on the same volume, one data block with two names (old folder and new library), no download and no second copy. When `os.Link` fails, as across volumes, `copyFile` copies the file instead: still no download, but a second block.
 - **A file that does not match**: anything differs, by size or a large file's SHA-256, and the model is left alone and downloaded again; the old folder is not changed.
 - Closing question: what about the keys, the permissions and going back?
 
 ### In code
 
-`reuseLegacyModels` looks for each catalogue model under the previous Voxt's `model-storage` (or the folder its Settings chose), checks every pinned file at its size and the large ones at their SHA-256, then hard-links the files into Voxt 2's `$HUB/models--<owner>--<name>/snapshots/<commit>` — copied across volumes, so nothing is downloaded and no space is used twice. A model whose files do not match is skipped and downloaded again (`Voxt/legacy_models.go:1-6`, `70-116`). The import's 10-minute budget exists because hashing the large model files can take a while (`Voxt/legacy_import.go:294-295`). Numbers on the stage: none beyond the size and SHA-256 match rule; this is a link, not a byte count.
+`reuseLegacyModels` looks for each catalogue model under the previous Voxt's `model-storage` (or the folder its Settings chose), checks every pinned file at its size and the large ones at their SHA-256, then hard-links the files into Voxt 2's `$HUB/models--<owner>--<name>/snapshots/<commit>` (`Voxt/legacy_models.go:59-60`, `70-116`). On the same volume `linkModelFiles` makes one data block with two names, so nothing is downloaded and no space is used twice; when `os.Link` fails, as it does across volumes, it calls `copyFile` instead, which still downloads nothing but writes a second block of the same size (`Voxt/legacy_models.go:182-197`). A model whose files do not match is skipped and downloaded again (`Voxt/legacy_models.go:1-6`, `70-116`). The import's 10-minute budget exists because hashing the large model files can take a while (`Voxt/legacy_import.go:294-295`). Numbers on the stage: none beyond the size and SHA-256 match rule; this is a link, not a byte count.
 
 ### Next
 
-The models came as links. Step 5 covers what stays behind — keys and permissions — and the two ways to move the data anyway.
+The models' files came over without a download. Step 5 covers what stays behind — keys and permissions — and the two ways to move the data anyway.
 
 ## Step 5 · Keys, permissions, and the way back
 

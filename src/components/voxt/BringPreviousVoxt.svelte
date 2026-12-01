@@ -24,11 +24,11 @@
     caption: 'One folder pick is macOS’s consent. After it, Voxt 2 reads the old database without writing to it.',
     captionZh: '选一次文件夹就是 macOS 的同意。之后 Voxt 2 只读旧数据库，不写它。',
   }, {
-    caption: 'Each imported row gets a name like legacy- plus the old id. A second import updates those rows instead of adding copies.',
-    captionZh: '导入的每条记录用 legacy- 加旧编号来命名。再导一次只更新同一行，不会多出副本。',
+    caption: 'History and meetings get ids like legacy- plus the old id. A second import replaces history, merges dictionary terms by spelling, and leaves meetings alone.',
+    captionZh: '历史和会议记录用 legacy- 加旧编号命名。再导一次：历史替换，词典按词条合并，会议不动。',
   }, {
-    caption: 'A model file that matches its pinned size and hash is linked, not copied. A mismatch downloads it again.',
-    captionZh: '和固定的大小、哈希都对上的模型文件只做链接，不复制。对不上就重新下载。',
+    caption: 'A matching model file is hard-linked, or copied across volumes, not downloaded. A mismatch downloads it again.',
+    captionZh: '对上的模型文件做硬链接，跨卷时复制，都不用下载。对不上就重新下载。',
   }, {
     caption: 'Keys and permissions are per app, so each stays with its app. The old data is never written; reinstalling 1.16.3 brings it back.',
     captionZh: '钥匙和权限都按 app 分开，各自留在自己的 app 里。旧数据从没被写过；重装 1.16.3 就能原样回来。',
@@ -43,11 +43,11 @@
     en: 'The picture builds in order: the setup guide shows a card, The previous Voxt is on this Mac, with Import from Voxt 1.x. One click opens a macOS panel already on the old container. That pick is the consent macOS asks for, so no second prompt comes. Same-team builds can read the container without the panel; other builds get one. The old database opens read-only, with its -wal and -shm, so nothing in the old app changes. The closing question asks what comes over and under what names.',
     zh: '画面按顺序形成：设置引导显示一张卡片，「上一版 Voxt 在这台 Mac 上」，带「从 Voxt 1.x 导入」按钮。点一下就打开 macOS 的选择面板，已经停在旧容器上。这一次选择就是 macOS 要的同意，后面不再弹第二次。同一个签名团队的版本不用面板也能读；别的版本会弹一次。旧数据库以只读方式打开，连同它的 -wal 和 -shm，旧 app 里什么都不变。收尾问题问：什么搬过来、用什么名字。',
   }, {
-    en: 'The picture builds in order: three shelves are read. Dictionary: each term keeps its replacement terms as aliases, up to ten; a term over 80 characters or empty is left out. History: normal, translation and rewrite entries become Transcribe, Translate and Rewrite, and each id becomes legacy- plus the old id. Meetings: sessions get the same legacy- ids; a meeting audio copies only when its archive file is still there, and file-import transcripts stay. A second import finds the same ids and says zero new, updated instead. The closing question asks what is not in these three shelves.',
-    zh: '画面按顺序形成：读三个架子。词典：每个词条把它原来的替换词当作别名，最多十个；超过 80 个字符或空白的词条不要。历史：normal、translation、rewrite 分别成为 Transcribe、Translate、Rewrite，每个编号变成 legacy- 加上旧编号。会议：会话用同样的 legacy- 编号；会议录音只在归档文件还在时复制，文件导入的转写留下。再导一次，同样的编号都在，提示零条新增、若干条更新。收尾问题问：这三个架子之外的东西呢。',
+    en: 'The picture builds in order: three shelves are read. Dictionary: each term keeps its replacement terms as aliases, up to ten; a term over 80 characters or empty is left out. History: normal, translation and rewrite entries become Transcribe, Translate and Rewrite, and each id becomes legacy- plus the old id. Meetings: sessions get the same legacy- ids; a meeting audio copies only when its archive file is still there, and file-import transcripts stay. On a second import each shelf behaves differently: a history entry is replaced, a dictionary term is merged by its spelling, and a meeting with the same id is left unchanged. The closing question asks what is not in these three shelves.',
+    zh: '画面按顺序形成：读三个架子。词典：每个词条把它原来的替换词当作别名，最多十个；超过 80 个字符或空白的词条不要。历史：normal、translation、rewrite 分别成为 Transcribe、Translate、Rewrite，每个编号变成 legacy- 加上旧编号。会议：会话用同样的 legacy- 编号；会议录音只在归档文件还在时复制，文件导入的转写留下。再导一次时三个架子各不一样：历史替换、词典按词条合并、同编号的会议不动。收尾问题问：这三个架子之外的东西呢。',
   }, {
-    en: 'The picture builds in order: a speech model in the old model folder is checked file by file against the pinned size, and the large files also against their SHA-256. All match: the files are hard-linked into Voxt 2’s model library, two names for one block, so nothing downloads and no space is used twice. A mismatch leaves it alone and Voxt downloads the model again. The closing question asks about the keys, the permissions and the way back.',
-    zh: '画面按顺序形成：旧模型文件夹里的一个语音模型逐文件对上固定的大小，大文件还对 SHA-256。全都对上：文件被硬链接进 Voxt 2 的模型库，一个数据块两个名字，不用下载，也不占两份空间。对不上就不动它，Voxt 重新下载这个模型。收尾问题问：钥匙、权限和回头路。',
+    en: 'The picture builds in order: a speech model in the old model folder is checked file by file against the pinned size, and the large files also against their SHA-256. All match: the files are hard-linked into Voxt 2’s model library, one block with two names on the same volume, so nothing downloads and no space is used twice. When a hard link fails, as it does across volumes, the file is copied instead: still no download, but a second block. A mismatch leaves it alone and Voxt downloads the model again. The closing question asks about the keys, the permissions and the way back.',
+    zh: '画面按顺序形成：旧模型文件夹里的一个语音模型逐文件对上固定的大小，大文件还对 SHA-256。全都对上：文件被硬链接进 Voxt 2 的模型库，同卷时一个数据块两个名字，不下载也不占两份空间。硬链接失败时（比如跨卷），就改为复制：还是不下载，但要多一个数据块。对不上就不动它，Voxt 重新下载这个模型。收尾问题问：钥匙、权限和回头路。',
   }, {
     en: 'The picture builds in order: API keys stay in Voxt 1.x’s Keychain, so each service that needs one asks to complete, and language-model addresses come over with fixes to check. Permissions are per app: the microphone and Accessibility are granted again. The old data was read only, so reinstalling 1.16.3 brings Voxt 1.x back as it was. On another Mac, Voxt 1.x’s Dictionary export is a JSON file Voxt 2 imports; Voxt 2.0.0 read it as plain text and added lines like a brace, so do not import it there.',
     zh: '画面按顺序形成：API key 留在 Voxt 1.x 的钥匙串，所以每个需要 key 的服务都提示补全，语言模型地址搬过来时带着要核对的修正。权限按 app 分开：麦克风和辅助功能要重新允许。旧数据只被读过，所以重装 1.16.3 就能让 Voxt 1.x 原样回来。在另一台 Mac 上，Voxt 1.x 的词典导出是一个 JSON 文件，Voxt 2 能导入；Voxt 2.0.0 把它当纯文本读，会加进大括号这样的行，所以别在那个版本里导入。',
@@ -106,7 +106,7 @@
   ] : [
     [{ x: 16, y: 62, w: 688, h: 96 }, { x: 16, y: 172, w: 330, h: 180 }, { x: 16, y: 172, w: 688, h: 180 }, { x: 16, y: 368, w: 688, h: 70 }],
     [{ x: 16, y: 62, w: 688, h: 86 }, { x: 16, y: 156, w: 688, h: 96 }, { x: 16, y: 262, w: 688, h: 100 }, { x: 16, y: 372, w: 688, h: 76 }, { x: 16, y: 458, w: 688, h: 60 }],
-    [{ x: 16, y: 62, w: 688, h: 50 }, { x: 16, y: 120, w: 330, h: 160 }, { x: 366, y: 120, w: 330, h: 160 }, { x: 16, y: 288, w: 330, h: 160 }, { x: 366, y: 288, w: 330, h: 120 }, { x: 16, y: 416, w: 688, h: 60 }],
+    [{ x: 16, y: 62, w: 688, h: 50 }, { x: 16, y: 120, w: 330, h: 160 }, { x: 366, y: 120, w: 330, h: 160 }, { x: 16, y: 288, w: 330, h: 160 }, { x: 366, y: 288, w: 330, h: 120 }, { x: 16, y: 476, w: 688, h: 44 }],
     [{ x: 16, y: 62, w: 688, h: 80 }, { x: 16, y: 152, w: 330, h: 150 }, { x: 366, y: 152, w: 330, h: 150 }, { x: 16, y: 312, w: 688, h: 110 }, { x: 16, y: 432, w: 688, h: 70 }],
     [{ x: 16, y: 62, w: 688, h: 90 }, { x: 16, y: 162, w: 330, h: 150 }, { x: 366, y: 162, w: 330, h: 150 }, { x: 16, y: 322, w: 688, h: 70 }, { x: 16, y: 402, w: 688, h: 80 }, { x: 16, y: 492, w: 688, h: 44 }],
     [{ x: 16, y: 62, w: 688, h: 46 }, { x: 16, y: 118, w: 688, h: 190 }, { x: 16, y: 118, w: 688, h: 190 }, { x: 16, y: 320, w: 688, h: 150 }],
@@ -251,7 +251,7 @@
 
       {#if step === 2}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('NAMES THAT DO NOT DOUBLE', '不会重复的名字')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a second import updates the same rows', '再导一次，更新同一批行')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a second import treats each shelf its own way', '再导一次，三个架子各不一样')}</text>
         {#if !phone}
           <text x="40" y="96" class="label">{t('THREE SHELVES READ FROM THE OLD DATABASE', '从旧数据库读的三个架子')}</text>
           <rect x="20" y="112" width="330" height="160" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -280,12 +280,12 @@
           <rect x="370" y="288" width="330" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="390" y="312" class="label blue">{t('THE SECOND IMPORT', '第二次导入')}</text>
           {#if phase >= 4}
-            <text x="390" y="338" class="detail">{t('the same ids are already here', '同样的编号已经在这')}</text>
-            <text x="390" y="362" class="detail">{t('0 new · 2 updated', '0 条新增 · 2 条更新')}</text>
-            <text x="390" y="386" class="detail">{t('no second copy is added', '不会再添一份')}</text>
+            <text x="390" y="338" class="detail">{t('history: replaced', '历史：替换同一行')}</text>
+            <text x="390" y="362" class="detail">{t('dictionary: merged by term', '词典：按词条合并')}</text>
+            <text x="390" y="386" class="detail">{t('meeting: same id, left alone', '会议：同编号不动')}</text>
           {/if}
           {#if phase >= 5}
-            <text x={W / 2} y="484" text-anchor="middle" class="cut">{t('what is outside these three shelves?', '这三个架子之外呢？')}</text>
+            <text x={W / 2} y="500" text-anchor="middle" class="cut">{t('what is outside these three shelves?', '这三个架子之外呢？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: legacy_import.go (readLegacyTerms, readLegacyHistory); legacy_import_meetings.go; internal/dict/dict.go.', '出处：legacy_import.go（readLegacyTerms、readLegacyHistory）；legacy_import_meetings.go；internal/dict/dict.go。')}</text>
         {:else}
@@ -316,9 +316,9 @@
           <rect x="15" y="486" width="270" height="112" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="30" y="508" class="label blue">{t('THE SECOND IMPORT', '第二次导入')}</text>
           {#if phase >= 4}
-            <text x="30" y="532" class="detail">{t('the same ids are already here', '同样的编号已经在这')}</text>
-            <text x="30" y="554" class="detail">{t('0 new · 2 updated', '0 条新增 · 2 条更新')}</text>
-            <text x="30" y="576" class="detail">{t('no second copy', '不再添一份')}</text>
+            <text x="30" y="532" class="detail">{t('history: replaced', '历史：替换')}</text>
+            <text x="30" y="554" class="detail">{t('dictionary: merged', '词典：合并')}</text>
+            <text x="30" y="576" class="detail">{t('meeting: left alone', '会议：不动')}</text>
           {/if}
           {#if phase >= 5}
             <text x={W / 2} y="640" text-anchor="middle" class="cut">{t('what is outside these shelves?', '架子之外呢？')}</text>
@@ -328,7 +328,7 @@
       {/if}
 
       {#if step === 3}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('A LINK, NOT A COPY', '做一个链接，不复制')}</text>
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('A LINK, OR A COPY ACROSS VOLUMES', '链接，或者跨卷复制')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('match the pinned files; skip the download', '对上固定的文件，就省掉下载')}</text>
         {#if !phone}
           <rect x="20" y="66" width="680" height="80" rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -348,9 +348,9 @@
           <rect x="370" y="156" width="330" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="390" y="180" class="label">{t('THE LINK', '这个链接')}</text>
           {#if phase >= 2}
-            <text x="390" y="204" class="detail">{t('one data block', '一个数据块')}</text>
-            <text x="390" y="228" class="detail">{t('two names: old folder, new library', '两个名字：旧文件夹、新模型库')}</text>
-            <text x="390" y="252" class="detail">{t('no download · no second copy', '不下载 · 不占第二份')}</text>
+            <text x="390" y="204" class="detail">{t('same volume: one data block, two names', '同卷：一个数据块，两个名字')}</text>
+            <text x="390" y="228" class="detail">{t('across volumes: the link fails, so it copies', '跨卷：链接失败，于是复制')}</text>
+            <text x="390" y="252" class="detail">{t('either way: no download', '两种都不下载')}</text>
           {/if}
           {#if phase >= 3}
             <rect x="20" y="316" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
@@ -381,9 +381,9 @@
           <rect x="15" y="294" width="270" height="108" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="30" y="316" class="label">{t('THE LINK', '这个链接')}</text>
           {#if phase >= 2}
-            <text x="30" y="340" class="detail">{t('one data block, two names', '一个数据块，两个名字')}</text>
-            <text x="30" y="362" class="detail">{t('old folder + new library', '旧文件夹 + 新模型库')}</text>
-            <text x="30" y="384" class="detail">{t('no download, no second copy', '不下载，不占第二份')}</text>
+            <text x="30" y="340" class="detail">{t('same volume: one block, two names', '同卷：一个块，两个名字')}</text>
+            <text x="30" y="362" class="detail">{t('across volumes: it copies', '跨卷：改复制')}</text>
+            <text x="30" y="384" class="detail">{t('no download either way', '两种都不下载')}</text>
           {/if}
           <rect x="15" y="414" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
           <text x="30" y="436" class="label muted">{t('A FILE THAT DIFFERS', '对不上的文件')}</text>

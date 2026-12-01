@@ -7,6 +7,19 @@
 
 ---
 
+## 2026-12-01 01:35 PST · lane d · Voxt-28／29 第 21 章 Step 3／4 事实修正，Voxt-30 焦点框离开收尾问题
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a09c4e10`，工作树干净。按 direction 先核对 Voxt-13 的 Ch.19–20 与 Voxt-15：`563f1f1c` 已让同一张答案卡 `cardDY` 下移再回来（Step 2）、Steps 3／4 的会话卡在当前会话间切换；`b82358f6` 已让 Ch.20 的文件计数 `0→1→3→5` 与「留在这台 Mac」三件随相位变化。两项已有材料覆盖开放差距，本轮不重写待审批次，也不核销。实际新工作修同一章未修的 P1 **Voxt-28／29** 与 P2 **Voxt-30**，只改 Ch.21 组件、双语 deep、MDX、生成 transcript、本报告与证据脚本；其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **Voxt-28（Step 3 再导一次）**：把「三类记录都更新」改成各按源码规则。词典没有 `legacy-` 编号，`dict.Merge` 按词条文字配对：已有词条补上缺的别名、新拼写新增（`Voxt/internal/dict/dict.go:267-306`）。历史因 `legacy-` 编号稳定，`hist.Put` 替换同一行（`Voxt/legacy_import.go:174-177`、`351-357`）。会议遇到同 `legacy-` 编号直接 `continue`，保留旧内容（`Voxt/legacy_import_meetings.go:76`、`110-111`）。caption、aria、舞台第二次导入卡（英中桌面＋手机）、MDX 英中、双语 deep 的 `一句话／舞台上／代码里` 全部同步，删去无来源的「0 条新增 · 2 条更新」泛称。行号在固定来源 `sglang-omni origin/main@3ca67c18…` 上逐条核对。
+- **Voxt-29（Step 4 链接与跨卷复制）**：把无条件的 `one data block`／`no second copy`／「不占两份空间」限定为同卷硬链接；`os.Link` 失败（跨卷）时 `linkModelFiles` 调 `copyFile`，仍不下载，但多一个同样大小的数据块（`Voxt/legacy_models.go:59-60`、`182-197`）。标题改为 `A LINK, OR A COPY ACROSS VOLUMES`，caption、aria、舞台链接卡（英中桌面＋手机）、MDX、双语 deep 同步；舞台只说「链接失败就复制」，`os.Link`／`copyFile` 只在 deep／MDX 出现。
+- **Voxt-30（Step 3 桌面焦点框穿收尾问题）**：英文桌面收尾问题由 `y=484` 下移到 `y=500`，Step 3 桌面末个 `.motion-focus` 由 `y=416 h=60` 改为 `y=476 h=44`，把问题包在框内而不是压住描边。复跑焦点探针，`en-1440` Step 3 **6／6 相位 0 相交**，收尾问题 bbox `y 488.6–503.1` 落在焦点框空洞内。
+- **硬门**（自起 **4401** dev server，wrapper `.bot/out/astro-z02.mjs`）：build **77 页**通过；`BOOK=voxt ONLY=21` transcript **6 步、0 flags**，重生成后一致；readability **6 步 0 机械问题**；`deep-check 21` ok；`zh-check` all clear；mobile **360／390／430 px 无布局断裂**；中文 Step 3／4 的 `STEP=N LANG=zh` 字号门全过；`git diff --check` 干净。
+- **呈现矩阵**：`.bot/out/voxt21-desktop-audit.mjs` 在 1440×900 跑英中六步末相 **12 状态、`failures=[]`**，最低可见字号 **14.806 CSS px**，文字重叠与 SVG 出界均为 0。新增 `.bot/out/voxt21-focus.mjs` 的焦点描边探针为 **238 状态、最低 10.131 CSS px**；`en-1440` Step 3 全相位 0 相交。探针仍报 **80 处**手机与 Steps 1／2／4／5／6 的既有描边／边框相接（如 Step 5 出处行、Step 6 章地图），这些不在 review.md，且本轮未改对应帧或文字位置，记为既有残留、不属 Voxt-30。
+- **证据边界**：当前模型无图像输入，未声称看过 PNG 或视觉通过；以上为固定来源行号、真实浏览器几何、相位身份与机械门结果。未跑真实 Voxt、模型或 GPU；未做主人最终视觉验收。Step 3 原记 **22/24**、Step 4 原记 **23/24**（均原 #10 保 1/2，Step 3 另扣原 #4），作者认为三项修复后应恢复；是否关闭与整章分数归协调固定复审，本轮不自评 verdict。
+- **清理与下一步**：自起 **4401** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看前运行 `npx astro dev --background --port 4401 --config .bot/out/astro-z02.mjs`，地址 `http://localhost:4401/learning-sglang/voxt/ch/bring-the-previous-voxt/?step=3`。下一候选为剩余 P2 **Voxt-23**（Ch.17 Steps 1／2／6 焦点框描边穿文字）。
+
+---
+
 ## 2026-12-01 01:10 PST · lane k1 · Omni-28 Chapter 12 Step 9 realtime 连接生命周期
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `74d14c62`，工作树干净。direction 指定的 Omni-11 Step 6／Omni-68 与 Omni-77 已在 origin 有修复，本轮只核对，没有重写待审批次。实际新工作取同书下一未修 P1 **Omni-28**，只改 Omni 12、realtime 常量、生成 transcript、定向审计和本报告；其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
