@@ -57,8 +57,8 @@
     en: 'The picture builds in order: two job cards appear with their inputs. On the Translate card the answer slot first shows an echo of the selection, the same slot clears while one strict do-not-echo retry runs, then the same slot returns the same echo with evidence of the wrong language, and the session ends failed with no insert. On the Rewrite card the answer slot shows a failed request, and the session ends failed with no insert and zero instructions used as results.',
     zh: '画面按顺序形成：先出现两张任务卡和各自的输入。翻译卡的回答格先显示照抄选区的回显，同一个格子在一次 strict「不要照抄」重试期间清空，随后同一个格子又回到同样的回显并带语言不正确的证据，会话失败且不插入。改写卡的回答格显示请求失败，会话失败且不插入，被当作结果的指令为 0 个。',
   }, {
-    en: 'The picture builds in order: a model answer card appears, then the incomplete text with finish reason length fills it, then the answer moves into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
-    zh: '画面按顺序形成：先出现模型回答卡，随后不完整的文字和 length 结束原因填入，回答再进入一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
+    en: 'The picture builds in order: a model answer card appears, the incomplete text with finish reason length fills it, then the same answer text moves out of the model card into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
+    zh: '画面按顺序形成：先出现模型回答卡，不完整的文字和 length 结束原因填入，随后同一段回答文字离开模型卡、移进一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
   }];
   const tasks = [
     { name: 'TRANSCRIBE', nameZh: '整理听写', output: '“Good morning.”', note: 'words to tidy', noteZh: '要整理的文字' },
@@ -100,7 +100,7 @@
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
-  let lap = $state(0), lapMs = $state(0), reduced = $state(false);
+  let lap = $state(0), lapMs = $state(0), reduced = $state(false), instant = $state(false);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
   $effect(() => {
     const s = step;
@@ -110,7 +110,9 @@
     const count = PHASE_COUNTS[s];
     const timers: ReturnType<typeof setTimeout>[] = [];
     const run = () => {
+      instant = true;
       phase = 0;
+      timers.push(setTimeout(() => (instant = false), 40));
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
       const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
@@ -399,7 +401,6 @@
         <rect x={phone ? 25 : 35} y={phone ? 70 : 105} width={phone ? 250 : 245} height={phone ? 145 : 175} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
         <text x={phone ? 150 : 157} y={phone ? 96 : 132} text-anchor="middle" class="label">{t('MODEL ANSWER', '模型回答')}</text>
         {#if phase >= 1}
-          <text x={phone ? 150 : 157} y={phone ? 133 : 174} text-anchor="middle" class="value" transition:fade>“大家早上…”</text>
           <text x={phone ? 150 : 157} y={phone ? 164 : 211} text-anchor="middle" class="detail" transition:fade>{t('INCOMPLETE TEXT', '不完整的文字')}</text>
           <text x={phone ? 150 : 157} y={phone ? 190 : 249} text-anchor="middle" class="mono" transition:fade>finish_reason = “length”</text>
         {/if}
@@ -409,7 +410,11 @@
             <rect x={phone ? 25 : 345} y={phone ? 260 : 75} width={phone ? 250 : 335} height={phone ? 240 : 240} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2" />
             <text x={phone ? 150 : 512} y={phone ? 289 : 105} text-anchor="middle" class="label" fill="var(--accent)">{VOXT_COMPOSE_TRUNCATED_ANSWER_COUNT} {t('ANSWER CARD', '张答案卡')}</text>
             <text x={phone ? 150 : 512} y={phone ? 314 : 130} text-anchor="middle" class="detail">{t('REVIEW BEFORE INSERTING', '检查后再插入')}</text>
-            <text x={phone ? 150 : 512} y={phone ? 357 : 177} text-anchor="middle" class="value">“大家早上…”</text>
+          </g>
+        {/if}
+        {#if phase >= 1}
+          <g data-move="trunc" style="transform: translate({phase >= 2 ? (phone ? 0 : 355) : 0}px, {phase >= 2 ? (phone ? 224 : 3) : 0}px); transition: transform {instant ? 0 : 0.6}s ease;">
+            <text x={phone ? 150 : 157} y={phone ? 133 : 174} text-anchor="middle" class="value">“大家早上…”</text>
           </g>
         {/if}
         {#if phase >= 3}

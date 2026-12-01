@@ -1,0 +1,763 @@
+{
+  "generatedAt": "2026-12-01T03:56:18.196Z",
+  "base": "http://localhost:4333/learning-sglang",
+  "entries": [
+    {
+      "view": "en-desk",
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "meeting": true,
+        "greeting": true,
+        "stable": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 2,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "meeting": true,
+        "greeting": true,
+        "stable": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "raw": true,
+        "kept": true,
+        "tagsKept": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 4,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "raw": true,
+        "kept": true,
+        "tagsKept": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 5,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "grow": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 5,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "grow": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 7,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "echo1": true,
+        "waiting": true,
+        "echo2": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 7,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "echo1": true,
+        "waiting": true,
+        "echo2": true
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 8,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "moved": true,
+        "move": {
+          "from": {
+            "x": 245,
+            "y": 182,
+            "w": 109,
+            "h": 22
+          },
+          "to": {
+            "x": 653,
+            "y": 186,
+            "w": 109,
+            "h": 22
+          }
+        }
+      }
+    },
+    {
+      "view": "en-desk",
+      "step": 8,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "moved": true,
+        "move": {
+          "from": {
+            "x": 245,
+            "y": 182,
+            "w": 109,
+            "h": 22
+          },
+          "to": {
+            "x": 653,
+            "y": 186,
+            "w": 109,
+            "h": 22
+          }
+        }
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "meeting": true,
+        "greeting": true,
+        "stable": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 2,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "meeting": true,
+        "greeting": true,
+        "stable": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "raw": true,
+        "kept": true,
+        "tagsKept": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 4,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "raw": true,
+        "kept": true,
+        "tagsKept": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 5,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "grow": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 5,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "grow": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 7,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "echo1": true,
+        "waiting": true,
+        "echo2": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 7,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "echo1": true,
+        "waiting": true,
+        "echo2": true
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 8,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "moved": true,
+        "move": {
+          "from": {
+            "x": 223,
+            "y": 196,
+            "w": 117,
+            "h": 24
+          },
+          "to": {
+            "x": 662,
+            "y": 200,
+            "w": 117,
+            "h": 24
+          }
+        }
+      }
+    },
+    {
+      "view": "zh-desk",
+      "step": 8,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "moved": true,
+        "move": {
+          "from": {
+            "x": 223,
+            "y": 196,
+            "w": 117,
+            "h": 24
+          },
+          "to": {
+            "x": 662,
+            "y": 200,
+            "w": 117,
+            "h": 24
+          }
+        }
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 2,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "meeting": true,
+        "greeting": true,
+        "stable": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 2,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "meeting": true,
+        "greeting": true,
+        "stable": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 4,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "raw": true,
+        "kept": true,
+        "tagsKept": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 4,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "raw": true,
+        "kept": true,
+        "tagsKept": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 5,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "grow": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 5,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "grow": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 7,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "echo1": true,
+        "waiting": true,
+        "echo2": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 7,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "echo1": true,
+        "waiting": true,
+        "echo2": true
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 8,
+      "entry": "direct",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "moved": true,
+        "move": {
+          "from": {
+            "x": 128,
+            "y": 140,
+            "w": 98,
+            "h": 20
+          },
+          "to": {
+            "x": 128,
+            "y": 404,
+            "w": 98,
+            "h": 20
+          }
+        }
+      }
+    },
+    {
+      "view": "zh-390",
+      "step": 8,
+      "entry": "prev",
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "miss": [],
+      "overlap": 0,
+      "clipped": 0,
+      "ok": true,
+      "checks": {
+        "moved": true,
+        "move": {
+          "from": {
+            "x": 128,
+            "y": 140,
+            "w": 98,
+            "h": 20
+          },
+          "to": {
+            "x": 128,
+            "y": 404,
+            "w": 98,
+            "h": 20
+          }
+        }
+      }
+    }
+  ],
+  "failures": 0
+}

@@ -5497,3 +5497,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门**：`npm run build` **73 页**；`BOOK=voxt ONLY=5 node scripts/transcript.mjs` 为 8 steps，无 caption／clipped／overlap／footnote／dot；连跑两次 SHA-256 `f87e982ef5adce9471df4d83ba70c9e1c6d4415c588c77737b6575354b704d39`，**1,080 词**；`readability` 8 步 0；`deep-check 5` 8 sections ok；`zh-check` all clear；英中 360／390／430 mobile `no layout breaks`，Steps 2／5／6 英中 `STEP=M` 字号门全过；`git diff --check` 干净。
 - **证据边界**：本模型无图像输入，未声称视觉通过；以上为 DOM、`elementFromPoint`、几何、相位与硬门结果。截图 `/tmp/ls-d-lmc2/{s2,s5,s6}.png`、`/tmp/ls-d-lmc2-phone/{s2,s5,s6}.png`。未跑真实 Voxt、模型、GPU、全站回归或主人最终测试。
 - **下一步**：Voxt-05 是否关闭归协调固定复审；通过后再做 **Voxt-06**。
+
+---
+
+## 2026-11-30 20:03 PST · lane d · Voxt-06 同一对象：消息列表、回答清理、分片合回、回显重试、截断挪卡
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `05911b82`（推送前 fetch 到 k2 的 `a7588e3f`，只改 ML 17，无冲突），工作树干净。按 direction 做 **Voxt-06**（第 6 章 `compose-and-cleanup`）。只改该章组件、双语 deep 与生成 transcript，另加 `.bot/out/voxt06-matrix.*` 证据与本节报告；未改其他书、其他章、第 1 本受保护英文或 `.bot/memory/`。不返工已关闭的 Voxt-17／18／19／21／22，不提前关掉 Voxt-04／05／20。
+- **Step 2（system→history→user 成一列，并换 run）**：不再是三张并排卡各自出现。改为一张 `MESSAGES · SENT IN THIS ORDER` 列表：`system` 落第 1 格、可选 `history` 填第 2 格、`user` 落第 3 格；随后第 2 次运行只把第 3 格从 `“Good morning.”` 换成 `“Meeting at noon.”`，前两格文字不动，并标 `RUN 2 · SLOTS 1 AND 2 STAY · 3 SWAPS`。
+- **Step 4（同一回答格按约定变）**：每张卡一个回答格。`Transcribe` 的格子从 `<output>Hi.</output>` 变成 `Hi.`（标签被去掉）；`Translate` 的格子保留同一段 `“<output>”`（标签属于正文）；`Rewrite` 的格子从 `{title:“Note”,content:“Hi.”}` 变成 `“Note” + “Hi.”`。状态标签与动作行随格子一起切换。
+- **Step 5（分片答案真的合回）**：虚线框标 `3 REQUESTS · SAME SYSTEM`，每片给出自己的答案片段 `→ Good`、`→ morning,`、`→ all.`；右侧有序结果按相位逐片加长 `Good`→`Good morning,`→`Good morning, all.`，按原话顺序合成一句。
+- **Step 7（回显真的重试一次）**：翻译卡的回答格先显示 `“Good morning.”`（回显），重试期间同一格清空成 `…`，新回答回来后同格仍是 `“Good morning.”` 并带语言不匹配证据，最后 `FAILED · NO INSERT`；改写卡的回答格显示 `request failed`，再 `FAILED` 且 0 个指令被当作结果。
+- **Step 8（截断回答挪进答案卡）**：同一段 `“大家早上…”` 先落在模型卡，随后整个文本组用 CSS transform 移进答案卡（模型卡留下 `INCOMPLETE TEXT` 与 `finish_reason`），再 `Done · ProblemTruncated`、`Degraded = true` 与 0 次未查看插入；每圈复位用 40 ms `instant` 直接回位，不倒飞。
+- **独立机制矩阵**（`.bot/out/voxt06-matrix.mjs`，结果 `.bot/out/voxt06-matrix.json`）：英文桌面、中文桌面、中文 390 px × {direct `?step=N`、前一步 ArrowRight} × Steps 2／4／5／7／8 = **30 入口**。每个入口在相位开始 650 ms 后取样一整圈的每个相位，`missingPhases` 全空；逐入口 `overlap=0`、`clip=0`。同对象断言全过：Step 2 第 3 格从 `Good morning` 换 `Meeting at noon` 且 `system` 说明仍在；Step 4 先见 `<output>Hi.</output>` 再只留 `Hi.`、翻译保留 `“<output>”`；Step 5 三段按序加长；Step 7 `echo→…→echo`；Step 8 `data-move="trunc"` 的文本组位移（含中文手机缩放）大于 120 px。`failures=0`。
+- **作者评分卡（非协调 verdict，仅本单元 Steps 2／4／5／7／8）**：五步各 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**，合计 **50/50、10/10、60/60、120/120**。R1 依次为「同一个请求里 system 和 history 不变，只有 user 每次换成新话」「同一个答案格按任务变：整理去标签、翻译留标签、改写拼成一句」「三片各答一段，按原话顺序接成 Good morning, all.」「翻译重试期间格子清空，回来还是原文就失败」「截断回答从模型卡挪进答案卡先给你看」。Steps 1／3／6 未改，保留各自较早作者批次分数，不并成整章 GO。
+- **硬门**：`npm run build -- --config .bot/out/astro-z02.mjs` **74 页**通过；`BOOK=voxt ONLY=6 node scripts/transcript.mjs` 为 8 steps、0 flags，连跑两次无 diff，**1,186 词**，SHA-256 `f1deb92a6ce1a6427a1d63b6be47730d390c72ade3fb544ac50f140bbe424662`；`readability` 8 步 0 机械问题；`deep-check 6` 8 sections ok；`zh-check` all clear；英中 360／390／430 mobile `no layout breaks`；`git diff --check` 干净。
+- **证据边界**：本模型无图像输入，未声称视觉通过；以上为固定源码、真实浏览器 DOM、相位、几何与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理与下一步**：自起 **4333** dev server 已停，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。查看：`npx astro dev --background --port 4333 --config .bot/out/astro-z02.mjs`，`http://localhost:4333/learning-sglang/voxt/ch/compose-and-cleanup/?step=2`。Voxt-06 是否关闭归协调固定复审；不改已关闭项。按 direction 下一步做 **Voxt-07**，再 08→13 的 Ch.19–20，再做 P1 Voxt-15；Voxt-23 仍排在这些之后。

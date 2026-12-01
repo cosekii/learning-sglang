@@ -351,7 +351,7 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The stage builds in order: the truncated answer fills the model card, moves into the answer card, and the end state and zero unseen inserts close the step.
+- The stage builds in order: the model card fills with the incomplete text, then the same answer text moves out of the model card into the answer card, and the end state and zero unseen inserts close the step.
 - The left card holds the constructed Translate answer “大家早上…”. `finish_reason = “length”` means the model stopped at its length limit. The ellipsis marks possible incompleteness; it is not three literal dots in the answer.
 - The right card is one answer card. It keeps the received text so the user can review it before choosing how to use it.
 - The session is `Done` with `ProblemTruncated` and `Degraded = true`. It is not Step 7's request-failure state, `Failed`.
