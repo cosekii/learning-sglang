@@ -59,22 +59,27 @@ $$s=\frac{\max|X|}{448},\qquad q_i=\operatorname{E4M3}(x_i/s),\qquad \hat{x}_i=s
 
 ### The numbers on the stage
 
-$$s=8/448=1/56,\qquad 3.2/(1/56)=179.2\rightarrow176$$
-$$\hat{x}_2=176/56=22/7\approx3.142857,\qquad |3.2-22/7|=2/35\approx0.057143$$
+$$s=8/448=1/56$$
+$$3.2/(1/56)=179.2\rightarrow176$$
+$$\hat{x}_2=176/56=22/7\approx3.142857$$
+$$|3.2-22/7|=2/35\approx0.057143$$
+
+FP8 stores a finite set of floating-point values rather than every decimal. E4M3 uses exponent and mantissa bits, so 448 can be representable even though the format has only 8 bits. It stores 176 as the nearest available value to 179.2, not as an ordinary integer rounded to 179. The notation $|x|$ means absolute value, the distance from zero; magnitude means the same thing.
+
+### Derived · not drawn
 
 The rollout checkpoint uses blocks with $128\times128=16{,}384$ values. One FP32 scale per block changes the byte bill for that block only:
 
-$$16{,}384+4=16{,}388\ \text{bytes},\qquad 16{,}384\times2=32{,}768\ \text{bytes}$$
+$$16{,}384+4=16{,}388\ \text{bytes}$$
+$$16{,}384\times2=32{,}768\ \text{bytes}$$
 
 The block saves $32{,}768-16{,}388=16{,}380$ bytes, or 49.9878%. This does not include other tensors or copies. The shown converter and H-card training configuration use FP32 scales. Other slime update paths and external recipes can use different scale formats and granularities.
-
-FP8 stores a finite set of floating-point values rather than every decimal. E4M3 uses exponent and mantissa bits, so 448 can be representable even though the format has only 8 bits. It stores 176 as the nearest available value to 179.2, not as an ordinary integer rounded to 179. The notation $|x|$ means absolute value, the distance from zero; magnitude means the same thing.
 
 ### Next
 
 The scale makes storage possible. The next step follows the two kinds of FP8 inputs that rollout needs: weights converted beforehand and activations converted as they appear.
 
-Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`; `THUDM/slime@15fbd2ef82c765fe22f78e288db2bb79ebf582bd`, `tools/convert_hf_to_fp8.py:31-71,142-146` and `megatron_to_hf/processors/quantizer.py:96-108`; Qwen3-4B-FP8 `weight_block_size=[128,128]`.
+Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`; <code>THUDM/<wbr>slime@<wbr>15fbd2ef82c765fe<wbr>22f78e288db2bb79ebf582bd</code>, <code>tools/<wbr>convert_<wbr>hf_<wbr>to_<wbr>fp8.py:31-71,142-146</code> and <code>megatron_to_hf/<wbr>processors/<wbr>quantizer.py:96-108</code>; Qwen3-4B-FP8 `weight_block_size=[128,128]`.
 
 ## Step 3 · Convert rollout's two input kinds
 

@@ -59,22 +59,27 @@ $$s=\frac{\max|X|}{448},\qquad q_i=\operatorname{E4M3}(x_i/s),\qquad \hat{x}_i=s
 
 ### 代入图上的数
 
-$$s=8/448=1/56,\qquad 3.2/(1/56)=179.2\rightarrow176$$
-$$\hat{x}_2=176/56=22/7\approx3.142857,\qquad |3.2-22/7|=2/35\approx0.057143$$
+$$s=8/448=1/56$$
+$$3.2/(1/56)=179.2\rightarrow176$$
+$$\hat{x}_2=176/56=22/7\approx3.142857$$
+$$|3.2-22/7|=2/35\approx0.057143$$
+
+FP8 只能保存一组离散的浮点数值，不能保存每个小数。E4M3 使用指数位和尾数位，所以即使只有 8 位也能表示 448。179.2 存成 176，是因为 176 是最接近的可表示值，不是把普通整数四舍五入成 179。$|x|$ 表示绝对值，也就是到零的距离；magnitude 也是这个意思。
+
+### 图外推导
 
 rollout checkpoint 的一块有 $128\times128=16{,}384$ 个数，并保存一个 FP32 scale。只算这一块：
 
-$$16{,}384+4=16{,}388\ \text{字节},\qquad 16{,}384\times2=32{,}768\ \text{字节}$$
+$$16{,}384+4=16{,}388\ \text{字节}$$
+$$16{,}384\times2=32{,}768\ \text{字节}$$
 
 这一块省下 $32{,}768-16{,}388=16{,}380$ 字节，即 49.9878%。其他张量和副本不计入。图中的转换器和 H 卡训练配置使用 FP32 scale。slime 的其他更新路径和外部方案可以采用不同的 scale 格式和粒度。
-
-FP8 只能保存一组离散的浮点数值，不能保存每个小数。E4M3 使用指数位和尾数位，所以即使只有 8 位也能表示 448。179.2 存成 176，是因为 176 是最接近的可表示值，不是把普通整数四舍五入成 179。$|x|$ 表示绝对值，也就是到零的距离；magnitude 也是这个意思。
 
 ### 接下来
 
 scale 让一组数能存进 FP8。下一步看 rollout 的两类输入：提前转换的权重，以及计算出现时再转换的激活值。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`；`THUDM/slime@15fbd2ef82c765fe22f78e288db2bb79ebf582bd` 的 `tools/convert_hf_to_fp8.py:31-71,142-146` 和 `megatron_to_hf/processors/quantizer.py:96-108`；Qwen3-4B-FP8 的 `weight_block_size=[128,128]`。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/fp8/readme.md:66-124`；<code>THUDM/<wbr>slime@<wbr>15fbd2ef82c765fe<wbr>22f78e288db2bb79ebf582bd</code> 的 <code>tools/<wbr>convert_<wbr>hf_<wbr>to_<wbr>fp8.py:31-71,142-146</code> 和 <code>megatron_to_hf/<wbr>processors/<wbr>quantizer.py:96-108</code>；Qwen3-4B-FP8 的 `weight_block_size=[128,128]`。
 
 ## 第 3 步 · 转换 rollout 的两类输入
 
