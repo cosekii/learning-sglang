@@ -61,7 +61,7 @@ One row has three parts. The next step shows where the term and aliases go, and 
 | speech model · hints | only enabled terms | dictionary on + speech hints on |
 | transcript · replace | aliases become the term | dictionary on |
 | language model · glossary | copies only terms + aliases, never row notes | dictionary on + glossary on |
-| language model · dictionary notes | separate `settings.Dictionary.Notes` | dictionary on, notes not off |
+| language model · dictionary notes | separate <code>settings.<wbr>Dictionary.<wbr>Notes</code> | dictionary on, notes not off |
 
 Sources: `run_audio.go:36`, `cleanup.go:69`, `run_transcribe.go:110-120`, `text.go:120-126`.
 
@@ -92,7 +92,12 @@ The next four steps walk this map one destination at a time, each marked "k of 4
 
 `dict.Hints` clones the terms and sorts them stably by `UpdatedAt`, newest first (`Voxt/internal/dict/dict.go:95`). It then keeps them in order when they are enabled, non-empty, and not seen before ignoring case (`dict.go:100-103`). So two terms in give two hints out.
 
-$$\text{hints} = [\text{enabled terms, sorted by } UpdatedAt \text{ newest first}]$$
+$$
+\begin{aligned}
+\text{hints} = [\,&\text{enabled terms},\\
+&\text{sorted by } UpdatedAt \text{ newest first}\,]
+\end{aligned}
+$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -139,7 +144,12 @@ Public performance evidence (kept with its PR, measurement head, setup and bound
 - When several patterns match at one place, the **longest** wins (patterns are sorted by size descending, `alias.go:73`).
 - A term already written as itself is left alone, so running this twice does not break it (`alias.go:90`).
 
-$$\text{replace}(\text{Preeya}) = \text{Priya}\quad\text{when the dictionary and the term are enabled}$$
+$$
+\begin{aligned}
+&\text{replace}(\text{Preeya}) = \text{Priya}\\
+&\text{when the dictionary and the term are enabled}
+\end{aligned}
+$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -181,13 +191,18 @@ Public performance evidence (kept with its PR and boundary; not part of the pinn
 | Distinct terms | Candidates | System | User |
 |---|---|---|---|
 | $n \le 30$ | all distinct terms in dictionary order | generic rules + the rendered glossary | the replaced input |
-| $n > 30$ | only terms the text names, or whose alias it names | generic rules only | `<glossary>` first when it is non-empty, then the replaced input |
+| $n > 30$ | only terms the text names, or whose alias it names | generic rules only | <code>&lt;<wbr>glossary&gt;</code> first when it is non-empty, then the replaced input |
 
 If no term matches from a large dictionary, or no matched term's line fits the caps, the rendered glossary is empty, so user has no `<glossary>` block while system's generic instruction remains (`compose.go:411-416`, `576-582`).
 
 ### Formula
 
-$$C = \begin{cases}\text{all distinct terms} & n \le 30 \\\text{terms whose term or alias the text contains} & n > 30\end{cases}$$
+$$
+C = \begin{cases}
+\text{all distinct terms}, & n \le 30\\
+\text{terms named by term or alias}, & n > 30
+\end{cases}
+$$
 
 $$G = \text{the longest prefix of } C \text{ with } |G| \le 60 \text{ and } B(G) \le 2000$$
 
@@ -195,16 +210,16 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $n$ | number of enabled terms after de-duplication | `distinctTerms`, `compose.go:585-599` |
+| $n$ | number of enabled terms after de-duplication | <code>distinct<wbr>Terms</code>, <code>compose.<wbr>go:<wbr>585-599</code> |
 | $C$ | candidate terms in dictionary order; a term enters when the text contains its term or any alias | this step's selection rule |
-| $G$ | the consecutive prefix actually sent | `compose.go:576-580` |
+| $G$ | the consecutive prefix actually sent | <code>compose.<wbr>go:<wbr>576-580</code> |
 | $\lvert G\rvert$ | number of complete lines sent | this step |
-| $g \in G$ | one complete glossary line in $G$ | `- Term (heard as: alias)` |
+| $g \in G$ | one complete glossary line in $G$ | <code>- Term<wbr> (heard as:<wbr> alias)</code> |
 | $\sum_{g \in G}$ | add the byte count of every line in $G$ | this step |
-| $\operatorname{bytes}(g)$ | the line's UTF-8 byte count | Go's `len(string)` |
-| $\max(\lvert G\rvert-1, 0)$ | newline separators between lines, or 0 for no lines | `strings.Join(lines, "\n")` |
-| $B(G)$ | line bytes plus newline separators, excluding `<glossary>` tags | `compose.go:576-582` |
-| 30 / 60 / 2000 | all-candidates threshold / line cap / byte cap | `compose.go:244-250` |
+| $\operatorname{bytes}(g)$ | the line's UTF-8 byte count | Go's <code>len(<wbr>string)</code> |
+| $\max(\lvert G\rvert-1, 0)$ | newline separators between lines, or 0 for no lines | <code>strings.<wbr>Join(<wbr>lines,<wbr> "\n")</code> |
+| $B(G)$ | line bytes plus newline separators, excluding `<glossary>` tags | <code>compose.<wbr>go:<wbr>576-582</code> |
+| 30 / 60 / 2000 | all-candidates threshold / line cap / byte cap | <code>compose.<wbr>go:<wbr>244-250</code> |
 
 The loop breaks at the first line that does not fit. It does not skip that line to seek a shorter later one, and it never truncates a line. Newlines appear only between lines, so $N$ lines have $N-1$ separators.
 
@@ -253,7 +268,14 @@ A row's `store.Term.Note` is private; the source says “not sent anywhere” (`
 
 ### Formula
 
-$$\text{system} = [\text{task layers},\ \text{dictionary notes},\ \text{scene},\ \text{small-dictionary glossary (if any)},\ \text{output rules},\ \text{cleanup example (if any)}]$$
+$$
+\begin{aligned}
+\text{system} = [\,&\text{task layers},\\
+&\text{dictionary notes},\ \text{scene},\\
+&\text{small-dictionary glossary (if any)},\\
+&\text{output rules},\ \text{cleanup example (if any)}\,]
+\end{aligned}
+$$
 
 $$\text{messages} = [\text{system},\ \ldots\text{history},\ \text{user}]$$
 
@@ -261,16 +283,16 @@ $$\text{user} = [\text{large-dictionary } \langle glossary\rangle\text{ (if any)
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| dictionary notes | `settings.Dictionary.Notes` shared by the dictionary | `session/text.go:120-126` |
-| scene | the other context layer for this task | placement in `compose/dictionary.go:11-17` |
+| dictionary notes | <code>settings.<wbr>Dictionary.<wbr>Notes</code> shared by the dictionary | <code>session/<wbr>text.<wbr>go:<wbr>120-126</code> |
+| scene | the other context layer for this task | placement in <code>compose/<wbr>dictionary.<wbr>go:<wbr>11-17</code> |
 | small-dictionary glossary | Step 5's system content with at most 30 terms | Step 5 |
-| output rules | the layer that tells the model how to write its answer | `compose.go:379-392` |
-| cleanup example | Transcribe's example in system; other tasks can omit it | `compose.go:387-392` |
+| output rules | the layer that tells the model how to write its answer | <code>compose.<wbr>go:<wbr>379-392</code> |
+| cleanup example | Transcribe's example in system; other tasks can omit it | <code>compose.<wbr>go:<wbr>387-392</code> |
 | $\oplus$ | join two parts in order | this step |
-| messages | the complete sequence sent to the language model | `compose.go:253-258` |
-| history | messages between system and user; empty in this Transcribe example | `compose.go:253-258`, `387-392` |
-| user | the final user message | `compose.go:253-258` |
-| $\langle input\rangle$ | tags around this request's replaced input | `compose/before.go:13-17` |
+| messages | the complete sequence sent to the language model | <code>compose.<wbr>go:<wbr>253-258</code> |
+| history | messages between system and user; empty in this Transcribe example | <code>compose.<wbr>go:<wbr>253-258</code>, <code>387-392</code> |
+| user | the final user message | <code>compose.<wbr>go:<wbr>253-258</code> |
+| $\langle input\rangle$ | tags around this request's replaced input | <code>compose/<wbr>before.<wbr>go:<wbr>13-17</code> |
 | `call Priya.` | the request input after Step 4's replacement | Steps 4 and 5 |
 
 ### Why dictionary notes differ from the glossary

@@ -6186,3 +6186,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **评分边界**：只修对象身份与呈现，不重打整章机制分，不改 Ch.15 既有分数；Voxt-38 是否关闭归协调固定复审。按 direction，后续取 **Voxt-32**（Ch.8 手机 deep 公式与表格横溢）。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBoundingClientRect()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
 - **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。
+
+---
+
+## 2026-12-01 · lane d · Voxt 08 手机 deep 公式与表格横溢（Voxt-32）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `37d865b2`，工作树干净。按 direction 取 **Voxt-32**（Ch.8 `personal-dictionary` Steps 2–6 的 deep drawer）。只改该章双语 deep；未改舞台、caption、其他章或第 1 本英文原文。
+- **复现**：`.bot/out/voxt16-deep-overflow.mjs` 复跑 7 步 × 英中 × 桌面／360／390／430，Steps 2–6 有多处 `.deep-body` 横溢，最大是 Step 6 英 360 的 **789 px**（client 360），桌面也到 **789 > 489**；Step 2 英 360 表到 **396**、Step 3／4 公式 365／390、Step 5 公式 397、Step 5 中 360 表 363。
+- **根因**：这些公式写成单行 `$$…$$`，remark-math 按行内数学解析，没有生成 `.katex-display` 滚动容器，长公式直接撑宽 `.deep-body`；表里 `settings.Dictionary.Notes`、`compose.go:…` 等代码 token 不能断行，把列宽顶到内容区之外。
+- **修复**：四处长公式改为多行 `$$` 的 `aligned`／`cases` 并在语义处拆行（hints、replace、C、system）；Steps 2／5／6 的表内长代码改为 `<code>` 加 `<wbr>`（`settings.<wbr>Dictionary.<wbr>Notes`、`compose.<wbr>go:<wbr>585-599`、`distinct<wbr>Terms`、`strings.<wbr>Join(…)` 等），让表格自行换行而不是横向撑开。
+- **证据**：`voxt16-deep-overflow` 复跑 **56／56 个 drawer 状态全过**（7 步 × 英中 × 桌面／360／390／430，`client=scroll`），无原始 `$$`、无字面 `<wbr>`／`&lt;`、无 `.katex-error`；长公式在 360 px 可见完整，表格不再越界。
+- **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=8 npm run transcript` 7 steps、重生成零 diff；`BOOK=voxt ONLY=8 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt node scripts/deep-check.mjs 8` ok；`BOOK=voxt ONLY=8 node scripts/zh-check.mjs` all clear；`git diff --check` 干净。
+- **评分边界**：只修 deep 呈现，不重打整章机制分，不改 Ch.8 既有分数；Voxt-32 是否关闭归协调固定复审。按 direction 后续取 **Voxt-33**（Ch.11 手机 deep 路径、commit 与公式横溢）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`scrollWidth`／`clientWidth`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。

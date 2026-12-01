@@ -61,7 +61,7 @@ $$\text{replace}(\text{Preeya}) = \text{Priya}, \qquad \text{replace}(\text{Priy
 | 语音模型 · 提示 | 只要启用的词条 | 词典开 + 语音提示开 |
 | 文字稿 · 替换 | 别名换回词条 | 词典开 |
 | 语言模型 · 术语表 | 只复制词条 + 别名，不复制行内备注 | 词典开 + 术语表开 |
-| 语言模型 · 全词典备注 | 另一处 `settings.Dictionary.Notes` | 词典开，且未关备注 |
+| 语言模型 · 全词典备注 | 另一处 <code>settings.<wbr>Dictionary.<wbr>Notes</code> | 词典开，且未关备注 |
 
 出处：`run_audio.go:36`、`cleanup.go:69`、`run_transcribe.go:110-120`、`text.go:120-126`。
 
@@ -92,7 +92,12 @@ $$\text{replace}(\text{Preeya}) = \text{Priya}, \qquad \text{replace}(\text{Priy
 
 `dict.Hints` 复制词条列表，按 `UpdatedAt` 从新到旧稳定排序（`Voxt/internal/dict/dict.go:95`）。然后按顺序收启用的、非空的、忽略大小写不重复的词条（`dict.go:100-103`）。所以图上 2 个词条进、2 条提示出。
 
-$$\text{提示} = [\text{启用的词条，按 } UpdatedAt \text{ 从新到旧}]$$
+$$
+\begin{aligned}
+\text{提示} = [\,&\text{启用的词条},\\
+&\text{按 } UpdatedAt \text{ 从新到旧}\,]
+\end{aligned}
+$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -139,7 +144,12 @@ $$\text{提示} = [\text{启用的词条，按 } UpdatedAt \text{ 从新到旧}]
 - 同一位置有多个别名能匹配时，**最长**的那个胜出（模式先按长度降序排，`alias.go:73`）。
 - 已经按词条写好的原文不动，所以再跑一次也不会改坏（`alias.go:90`）。
 
-$$\text{替换}(\text{Preeya}) = \text{Priya}\quad\text{当词典和词条都启用}$$
+$$
+\begin{aligned}
+&\text{替换}(\text{Preeya}) = \text{Priya}\\
+&\text{当词典和词条都启用}
+\end{aligned}
+$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -187,7 +197,12 @@ $$\text{替换}(\text{Preeya}) = \text{Priya}\quad\text{当词典和词条都启
 
 ### 公式
 
-$$C = \begin{cases}\text{全部不同词条} & n \le 30 \\\text{文字含其词条或别名的那些词条} & n > 30\end{cases}$$
+$$
+C = \begin{cases}
+\text{全部不同词条}, & n \le 30\\
+\text{文字点到词条或别名的}, & n > 30
+\end{cases}
+$$
 
 $$G = \text{满足 } |G| \le 60 \text{ 且 } B(G) \le 2000 \text{ 的 } C \text{ 的最长前缀}$$
 
@@ -195,16 +210,16 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $n$ | 去重后的启用词条数 | `distinctTerms`，`compose.go:585-599` |
+| $n$ | 去重后的启用词条数 | <code>distinct<wbr>Terms</code>，<code>compose.<wbr>go:<wbr>585-599</code> |
 | $C$ | 按词典顺序排好的候选词条；文字含某词条本身或任一别名，该词条才成为候选 | 本步的选择规则 |
-| $G$ | 实际发送的连续前缀 | `compose.go:576-580` |
+| $G$ | 实际发送的连续前缀 | <code>compose.<wbr>go:<wbr>576-580</code> |
 | $\lvert G\rvert$ | 发送的完整行数 | 本步 |
-| $g \in G$ | $G$ 中的一条完整术语表行 | `- Term (heard as: alias)` |
+| $g \in G$ | $G$ 中的一条完整术语表行 | <code>- Term<wbr> (heard as:<wbr> alias)</code> |
 | $\sum_{g \in G}$ | 把 $G$ 中每一行的字节数加起来 | 本步 |
-| $\operatorname{bytes}(g)$ | 这一行的 UTF-8 字节数 | Go 的 `len(string)` |
-| $\max(\lvert G\rvert-1, 0)$ | 行与行之间的换行数；没有行时为 0 | `strings.Join(lines, "\n")` |
-| $B(G)$ | 行内容和换行分隔的字节数，不含 `<glossary>` 标签 | `compose.go:576-582` |
-| 30 / 60 / 2000 | 整份候选阈值 / 行数上限 / 字节上限 | `compose.go:244-250` |
+| $\operatorname{bytes}(g)$ | 这一行的 UTF-8 字节数 | Go 的 <code>len(<wbr>string)</code> |
+| $\max(\lvert G\rvert-1, 0)$ | 行与行之间的换行数；没有行时为 0 | <code>strings.<wbr>Join(<wbr>lines,<wbr> "\n")</code> |
+| $B(G)$ | 行内容和换行分隔的字节数，不含 `<glossary>` 标签 | <code>compose.<wbr>go:<wbr>576-582</code> |
+| 30 / 60 / 2000 | 整份候选阈值 / 行数上限 / 字节上限 | <code>compose.<wbr>go:<wbr>244-250</code> |
 
 循环遇到首个放不下的行就 `break`。它不跳过该行去找更短的行，也不把任何一行截成两半。只有相邻两行之间才有换行，所以 $N$ 行有 $N-1$ 个换行。
 
@@ -253,7 +268,13 @@ $$B(G) = \sum_{g \in G}\operatorname{bytes}(g) + \max(|G| - 1, 0)$$
 
 ### 公式
 
-$$\text{system} = [\text{任务层},\ \text{全词典备注},\ \text{scene},\ \text{小词典术语表（如有）},\ \text{输出约定},\ \text{清理示例（如有）}]$$
+$$
+\begin{aligned}
+\text{system} = [\,&\text{任务层},\ \text{全词典备注},\\
+&\text{scene},\ \text{小词典术语表（如有）},\\
+&\text{输出约定},\ \text{清理示例（如有）}\,]
+\end{aligned}
+$$
 
 $$\text{messages} = [\text{system},\ \ldots\text{history},\ \text{user}]$$
 
@@ -261,16 +282,16 @@ $$\text{user} = [\text{大词典的 } \langle glossary\rangle\text{（如有）}
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| 全词典备注 | 整部词典共用的 `settings.Dictionary.Notes` | `session/text.go:120-126` |
-| scene | 当前任务的其他上下文层 | `compose/dictionary.go:11-17` 的位置关系 |
+| 全词典备注 | 整部词典共用的 <code>settings.<wbr>Dictionary.<wbr>Notes</code> | <code>session/<wbr>text.<wbr>go:<wbr>120-126</code> |
+| scene | 当前任务的其他上下文层 | <code>compose/<wbr>dictionary.<wbr>go:<wbr>11-17</code> 的位置关系 |
 | 小词典术语表 | 第 5 步中不超过 30 个词条时放在 system 的内容 | 第 5 步 |
-| 输出约定 | 告诉模型怎样写回答的规则层 | `compose.go:379-392` |
-| 清理示例 | Transcribe 在 system 里的示例；其他任务可以没有 | `compose.go:387-392` |
+| 输出约定 | 告诉模型怎样写回答的规则层 | <code>compose.<wbr>go:<wbr>379-392</code> |
+| 清理示例 | Transcribe 在 system 里的示例；其他任务可以没有 | <code>compose.<wbr>go:<wbr>387-392</code> |
 | $\oplus$ | 把两部分按顺序接起来 | 本步 |
-| messages | 发给语言模型的完整消息序列 | `compose.go:253-258` |
-| history | system 和 user 之间的历史消息；本 Transcribe 示例为空 | `compose.go:253-258`、`387-392` |
-| user | 最后一条用户消息 | `compose.go:253-258` |
-| $\langle input\rangle$ | 包住这次请求替换后输入的标签 | `compose/before.go:13-17` |
+| messages | 发给语言模型的完整消息序列 | <code>compose.<wbr>go:<wbr>253-258</code> |
+| history | system 和 user 之间的历史消息；本 Transcribe 示例为空 | <code>compose.<wbr>go:<wbr>253-258</code>、<code>387-392</code> |
+| user | 最后一条用户消息 | <code>compose.<wbr>go:<wbr>253-258</code> |
+| $\langle input\rangle$ | 包住这次请求替换后输入的标签 | <code>compose/<wbr>before.<wbr>go:<wbr>13-17</code> |
 | `call Priya.` | 第 4 步替换后的请求输入 | 第 4、5 步 |
 
 ### 为什么全词典备注和术语表不同
