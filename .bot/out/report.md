@@ -1,3 +1,15 @@
+## 2026-12-01 11:07 PST · lane d · Voxt Ch.15 Step 3 ARIA reads recordRunes (voxt-1201-0521)
+
+- **范围**：按 direction 的 lane d 下一单元，只处理 `voxt-1201-0521` 里已复现的 **Ch.15 Step 3 ARIA 字数**，不扫其余 19 个 P2。本线书内没有待修的开放 P0／P1（Voxt-31／33／34／35／38／39／40 与 Voxt-23 均归为作者材料，待固定复审，不返工）。
+- **问题**：`src/components/voxt/MeetingSummaryExport.svelte` 的 Step 3 英文／中文 ARIA 在旧 `:49-50` 硬编码 **148 runes／148 字**，而同一组件由 `recordRunes` 算出的台上值（`:315`、`:350`）是 **145**（五行记录 141 个码位 + 4 个换行）。
+- **修复**：把构造会议数据（`meet`／`spName`／`textRunes`／`recordLines`／`recordRunes`）上移到 `ariaLabels` 之前，Step 3 的英中 ARIA 改为模板字符串，读取同一个 `${recordRunes}`。舞台、caption、transcript 与其余步不变。DOM 探针读到英中 ARIA 均为 `145 runes／145 字`，与台上值一致。
+- **硬门**：`astro build` **77 页**；`BOOK=voxt ONLY=15 npm run transcript` 6 steps、与已提交 transcript **零 diff**（ARIA 不进入 transcript）；`BOOK=voxt ONLY=15 STEP=3 npm run readability` `0 mechanical problem(s)`；`BOOK=voxt node scripts/deep-check.mjs 15` `ok (6 steps)`；`BASE=… BOOK=voxt ONLY=15 node scripts/zh-check.mjs` `all clear`；`BOOK=voxt ONLY=15 node scripts/mobile.mjs` `no layout breaks at 360, 390, 430 px`。代表图：`.bot/out/voxt-ch15-aria/s3-en.png`、`s3-zh-phone.png`。
+- **环境说明**：本 clone 的 `node_modules` 是指向协调 checkout 的软链，沙箱禁止工作区外写入，默认 vite 缓存在 `node_modules/.vite` 触发 EPERM、hydration 又因真实路径不在 `server.fs.allow` 失败。本轮用未入库的临时 `astro.config.cache.mjs`（局部 `cacheDir` + `server.fs.allow` 含真实 `node_modules`）在 **4323** 端口跑 dev 与检查，收尾删除临时配置与缓存、停 dev、kill 本轮的 headless Chrome（`T/cdp-c4Vl6D`）。
+- **提交**：`312d072b [d] Read Ch.15 Step 3 ARIA text count from recordRunes`，已推 `origin/tutorials`（rebase 到 `5e412bf2` 后）。
+- **剩余**：Voxt-31／33／34／35／38／39／40、Voxt-23 等待协调固定复审；本线书内无其他开放 P0／P1；本轮不动其他 P2。Ch.15 整章 verdict 归协调固定复审，本报告只记录这一处 ARIA 修正。
+
+---
+
 ## 2026-12-01 10:52 PST · lane d · Voxt-23 Chapter 17 focus strokes clear loop labels too
 
 - **范围与修正**：起 HEAD `d2452cb7`，上一轮 `a748b18e` 的零穿字结论漏掉了 LoopProgress 的 `loops`／`循环` 标签（旧探针主动过滤它）。本轮把这些标签纳入可见文字集，复现协调指出的两处真实相交：手机 Step 1 phase 4 的框顶边压 `loops`，手机 Step 2 phase 8 的框底边压 `loops`。改动只落在 `src/components/voxt/RewriteTranslate.svelte`（`motionFrames`、`LP_PHONE`）、两个探针脚本和本报告；transcript 重生成后逐字不变。
