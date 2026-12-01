@@ -95,8 +95,8 @@
   const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 600, 600][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
-  const serialW = $derived(phase >= 1 ? barW : 0);
-  const chunkW = $derived(phase >= 2 ? barW * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SERIAL_S : 0);
+  const serialW = $derived(phase >= 1 ? barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S : 0);
+  const chunkW = $derived(phase >= 2 ? barW * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SCALE_S : 0);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
