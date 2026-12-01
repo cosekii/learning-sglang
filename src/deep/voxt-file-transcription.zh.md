@@ -207,7 +207,7 @@ $$ \text{cue end} = \text{last speech} + 450\ \text{ms} $$
 
 `pushFrame` 先把当前帧放进环形缓冲，再调用 `startUtterance`（`cutter.go:51-62`、`95-117`）。`startUtterance` 把整个环形缓冲复制进这一句，随后循环又把同一个首个讲话帧追加一次（`cutter.go:62`）。环形缓冲满 300 ms 时，这句里是 290 ms 的更早声音，加上两份首个 10 ms 讲话帧。报出的起点仍是「讲话开始减 300 ms」。
 
-图上只画 300 ms 提前量和 3.40 秒／3.70 秒两个时间。350 ms 最短长度、800 讲话阈值（`cutterSpeechRMS`），以及 290 ms 加一份重复帧，都是 **图外推导 · 未画出**。
+图上画的是两句的时间范围和 300 ms 提前量。350 ms 最短长度、800 讲话阈值（`cutterSpeechRMS`），以及 290 ms 加一份重复帧，都 **没有画在图上**。
 
 短句在 `finalize(end, true)` 里被拒绝：`voicedDur < cutterMinUtterance`（350 ms）时返回 `false`（`cutter.go:119-127`）。这只走停顿结束这条路。文件读完时，`fileasr.Run` 调用 `c.Flush()`（`fileasr.go:67-68`），`Flush` 直接把剩下的缓冲交出来，不调用 `finalize`，也不查 350 ms（`cutter.go:84-92`）。
 

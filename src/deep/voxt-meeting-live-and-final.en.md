@@ -33,7 +33,7 @@ Step 2 zooms into the live pass: how one line rewrites itself and then commits.
 
 $$ \text{commit when}\ \text{silence} \ge 0.75\ \text{s} \quad (\ge 0.3\ \text{s once the phrase passes}\ 4\ \text{s}), \qquad \text{segment} \le 8\ \text{s} $$
 
-The stage draws only the 0.75 s pause and the 8 s cap. The 4 s phrase length and the shorter 0.3 s pause are **derived · not drawn**.
+The 4 s phrase length and the shorter 0.3 s pause are **not drawn**; the stage shows the 0.75 s commit, the 8 s cap, and the 10 min / 30 s restart footnote.
 
 | Symbol | What it is | Size |
 |---|---|---|

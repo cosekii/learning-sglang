@@ -10,9 +10,9 @@
 - `focus` 是打字会落下的框。一个浮窗可以在别的 app 在前时仍然拿着焦点。
 - 底部两行说所属进程可以是 start app、别的 app，或一个浮窗；start app 不一定是目的地。
 
-### 图外规则 · 未画出
+### 规则
 
-`Request.Target`、返回的 PID 和 `deliver` 都是图外的代码名；图上只用白话标出两个框。
+`Request.Target`、返回的 PID 和 `deliver` 不在图上；图上只用白话标两个框，`PasteCheck.targetReached` 只出现在脚注。
 
 `textio.focus` 返回焦点元素自己的进程 PID，不是最前面 app 的 PID。`deliver` 往那个进程贴。`PasteCheck.targetReached` 接受「在前面的 app」或「拥有焦点的 app」，所以非激活浮窗也能收到文字。
 

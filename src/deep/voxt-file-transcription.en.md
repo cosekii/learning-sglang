@@ -206,7 +206,7 @@ The start of a cue has one more rule. Step 5 covers the 300 ms lead-in.
 
 `pushFrame` adds the current frame to the ring before it calls `startUtterance` (`cutter.go:51-62`, `95-105`). `startUtterance` copies the whole ring into the cue buffer, then the loop appends the same first speech frame again (`cutter.go:62`). With a full 300 ms ring, the cue therefore holds 290 ms of earlier sound and the first 10 ms speech frame twice. The reported start is still `speech onset − 300 ms`.
 
-The stage draws only the 300 ms lead-in and the 3.40 s / 3.70 s times. The 350 ms minimum, the 800 speech threshold (`cutterSpeechRMS`), and the 290 ms plus duplicated frame are **derived · not drawn**.
+The stage shows the cue ranges and the 300 ms lead-in. The 350 ms minimum, the 800 speech threshold (`cutterSpeechRMS`), and the 290 ms plus duplicated frame are **not drawn**.
 
 A short cue is refused in `finalize(end, true)`: `voicedDur < cutterMinUtterance` (350 ms) returns `false` (`cutter.go:119-127`). This runs on the pause path. When the file ends, `fileasr.Run` calls `c.Flush()` (`fileasr.go:67-68`), and `Flush` emits the remaining buffer directly, without calling `finalize` and without the 350 ms check (`cutter.go:84-92`).
 

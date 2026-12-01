@@ -10,9 +10,9 @@
 - `focus` is the field where typing goes. A floating window can keep the focus while another app is in front.
 - The bottom lines say the owner can be the start app, another app, or a floating window, and that the start app is not automatically the destination.
 
-### The rule behind the stage · not drawn
+### The rule
 
-`Request.Target`, the returned PID and `deliver` are code names behind the stage · not drawn; the stage labels the boxes in plain words only.
+`Request.Target`, the returned PID and `deliver` are off the stage; the stage labels the boxes in plain words and shows `PasteCheck.targetReached` in its footnote.
 
 `textio.focus` returns the focused element's own process PID, not the frontmost app's. `deliver` pastes into that process. `PasteCheck.targetReached` accepts a target that is either the app in front or the owner of the focused element, which is how a non-activating panel receives text.
 

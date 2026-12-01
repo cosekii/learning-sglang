@@ -53,11 +53,14 @@ try {
             return { tag: el.tagName, cls: typeof el.className === 'string' ? el.className : '', text: (el.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 50), right: Math.round(b.right * 100) / 100, w: Math.round(b.width * 100) / 100 };
           }).filter((x) => x.w > 0 && x.right > contentRight + 0.5)
             .sort((a, b) => b.right - a.right).slice(0, 4);
+          const doc = document.documentElement;
+          const pageOverflow = Math.max(doc.scrollWidth, document.body ? document.body.scrollWidth : 0) - window.innerWidth;
           return {
             counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
             expanded: btn.getAttribute('aria-expanded'),
             client: body.clientWidth,
             scroll: body.scrollWidth,
+            pageOverflow,
             rawMath: (body.textContent || '').includes('$$'),
             katexError: Boolean(body.querySelector('.katex-error')),
             wide,
@@ -71,8 +74,9 @@ try {
           if (r.rawMath) failures.push(`${tag}: raw $$ in drawer`);
           if (r.katexError) failures.push(`${tag}: .katex-error present`);
           if (r.scroll > r.client) failures.push(`${tag}: drawer overflow client=${r.client} scroll=${r.scroll} widest=${JSON.stringify(r.wide)}`);
+          if (r.pageOverflow > 0) failures.push(`${tag}: page overflow ${r.pageOverflow}px`);
           results.push({ view: view.name, lang, step, ...r });
-          console.log(JSON.stringify({ tag, client: r.client, scroll: r.scroll, ok: r.scroll <= r.client }));
+          console.log(JSON.stringify({ tag, client: r.client, scroll: r.scroll, pageOverflow: r.pageOverflow, ok: r.scroll <= r.client && r.pageOverflow <= 0 }));
         }
       }
       await page.close();
