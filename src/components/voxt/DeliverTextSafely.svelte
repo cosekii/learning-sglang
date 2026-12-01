@@ -29,20 +29,20 @@
     captionZh: '贴之前记住剪贴板，贴完把原来的放回去。里面可能有读者还要用的东西。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: the start app appears with the shortcut press, then the switch arrow, then the focus owner with its empty focused field and its cursor, then the answer text send the deck to Priya lands in that field, and finally the two lines saying the owner can be the start app, another app or a floating window, and that the start app is not automatically the destination.',
-    zh: '画面按顺序形成：先出现按快捷键的 start app，再是切换箭头，再是焦点所属进程和它空着、只有光标的焦点框，然后答案文字 send the deck to Priya 落进框里，最后是底部两行：所属进程可以是 start app、别的 app 或浮窗，start app 不一定是目的地。',
+    en: 'The picture builds in order: the start app with the shortcut press, then the switch arrow, then the focus owner with an empty focused field and its cursor, then the text fills that field in two beats to send the deck to Priya, and finally the two lines saying the owner can be the start app, another app or a floating window, and that the start app is not automatically the destination.',
+    zh: '画面按顺序形成：先出现按快捷键的 start app，再是切换箭头，再是焦点所属进程和它空着、只有光标的焦点框，然后文字分两拍填进这个框，最后是底部两行：所属进程可以是 start app、别的 app 或浮窗，start app 不一定是目的地。',
   }, {
-    en: 'The picture builds in order: the focus owner with a focused password field appears, drawn as dots with the subrole AXSecureTextField, then the line that the system may hold posted keys back, then the orange STOP with reason secure, then the card-on exit with the answer card, and finally the card-off exit with the copied result and the one-line notice.',
-    zh: '画面按顺序形成：先出现焦点所属进程里有焦点的密码框，画成圆点，subrole 是 AXSecureTextField；再是系统可能挡住投递按键的一行；再是橙色的 STOP，原因 secure；再是开卡片的出口，显示答案卡；最后是关卡片的出口，复制结果并显示一行提示。',
+    en: 'The picture builds in order: the focused password field appears, then its verdict changes from reading to secure stop, then the orange STOP, then the card-on exit and the card-off exit, and finally a clipboard line that stays grocery list and says nothing was pasted.',
+    zh: '画面按顺序形成：先出现有焦点的密码框，再是判定从「正在读」变成「密码框，停」，再是橙色的 STOP，再是开卡片和关卡片两个出口，最后是一行剪贴板状态，仍是 grocery list，说明什么都没贴。',
   }, {
-    en: 'The picture builds in order: the two intro lines, then the three rule cards one at a time (same as the start app, another app, a selection replace or Voxt own window), then the ordinary-delivery line and the card Insert line, and finally the line that a not-writable element takes the same exit as Step 2.',
-    zh: '画面按顺序形成：先是两行说明，再三张规则卡逐一出现（和 start app 一样、另一个 app、替换选区或 Voxt 自己窗口），再是普通投递一行和卡片 Insert 一行，最后是「不能写就走和第 2 步同一个出口」。',
+    en: 'The picture builds in order: the focused AXWebArea element and its verdict, which changes from start-app writable to another-app must be editable, then the three rule cards, then the ordinary-delivery and card-Insert lines, and finally the not-writable stop that reuses Step 2\'s exit.',
+    zh: '画面按顺序形成：先出现有焦点的 AXWebArea 元素和它的判定，判定从「start app 能写」变成「别的 app 必须可编辑」；再是三张规则卡，再是普通投递和卡片 Insert 两行，最后是不能写就停下、走第 2 步的出口。',
   }, {
-    en: 'The picture builds in order: the before card with the real field text send the deck to and its cursor, then the ⌘V arrow, then the after card with the text grown to send the deck to Priya and the cursor moved to the new end, then the compare card with different means inserted and its evidence text grew, cursor moved, then the three other exits, and finally the 1000 ms wait line and the two summary lines.',
-    zh: '画面按顺序形成：先是「贴之前」卡，框里是真文字 send the deck to 和光标；再是 ⌘V 箭头；再是「贴之后」卡，文字变长为 send the deck to Priya，光标移到新末尾；再是比较卡，「不同 → 贴进去」带着证据「文字变长 · 光标移动」；再是另外三个出口；最后是最多等 1000 ms 的一行和两行小结。',
+    en: 'The picture builds in order: one field shows send the deck to with its cursor at the end, then the ⌘V arrow, then the same field types the rest so the text grows to send the deck to Priya and the cursor moves, then the before and after readings show 16 grew to 22, then the compare says different so it was inserted, then the other exits and the 1000 ms wait.',
+    zh: '画面按顺序形成：先是一个框写着 send the deck to，光标在末尾；再是 ⌘V 箭头；同一个框接着打进后面的字，变成 send the deck to Priya，光标跟着移动；再是贴前和贴后两次读数从 16 变成 22；再是比较结果「不同 → 贴进去」；最后是另外几个出口和最多等 1000 ms。',
   }, {
-    en: 'The picture builds in order: the snapshot box with the old clipboard grocery list, then the paste box with the answer text on the clipboard, then the restore box with grocery list back, then the 150 ms and 500 ms timing lines, then the other-writer case where someone else\'s note stays because changeCount differs, then the unconfirmed exit, and finally the answer text and the closing question.',
-    zh: '画面按顺序形成：先是快照框，旧剪贴板是 grocery list；再是粘贴框，答案文字占上剪贴板；再是放回框，grocery list 回来；再是 150 ms 和 500 ms 的计时行；再是别人写过的例子，changeCount 不同所以 someone else\'s note 留下；再是未确认的出口；最后是答案文字和收尾问题。',
+    en: 'The picture builds in order: one clipboard box holds grocery list, a snapshot chip records it, the same box changes to send the deck to Priya, then back to grocery list, then when another app writes it changes to someone else\'s note and stays, then the unconfirmed exit, then the answer text and the closing question.',
+    zh: '画面按顺序形成：先是一个剪贴板框装着 grocery list，快照小卡把它记下来；同一个框变成 send the deck to Priya，再变回 grocery list；然后别的 app 写过，它变成 someone else\'s note 并留下；再是未确认的出口；最后是答案文字和收尾问题。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -59,23 +59,19 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 640, 640, 670, 700] : [440, 500, 500, 480, 520])[step]);
-  // Every step builds its state instead of showing a finished picture:
-  // Step 1: the start app, the switch, the focus owner with an empty focused
-  //   field, then the answer text lands in it, then the two bottom lines.
-  // Step 2: the password field, the warning line, the STOP, then the two
-  //   exits (card on, card off).
-  // Step 3: the three rule cards one at a time, then the ordinary-delivery
-  //   and card-Insert lines, then the not-writable exit.
-  // Step 4: the before card with real text and cursor, the ⌘V arrow, the
-  //   after card with the longer text and moved cursor, the compare with its
-  //   evidence, the other exits, then the wait line.
-  // Step 5: the clipboard value old → prepared → restored across the three
-  //   boxes, the timing lines, the other-writer case, the unconfirmed exit,
-  //   then the answer text and the question.
+  const H = $derived((phone ? [560, 600, 490, 620, 600] : [440, 500, 460, 480, 540])[step]);
+  // Each step changes one object with the phase, not just reveals boxes.
+  // Step 1: the focus owner's field fills in two beats; the start app stays empty.
+  // Step 2: the verdict changes to secure stop while the clipboard stays old.
+  // Step 3: the AXWebArea verdict flips from start-app writable to other-app
+  //   must-be-editable, then to stop.
+  // Step 4: one field's text and cursor play from send the deck to through
+  //   send the deck to Priya, and the before/after readings compare.
+  // Step 5: one clipboard box changes value old -> prepared -> restored, then
+  //   shows another app's write that stays.
   const PHASE_COUNTS = [5, 5, 6, 6, 7];
   // Phone LoopProgress spots per step, kept clear of titles, boxes and footnotes.
-  const LP_PHONE: [number, number][] = [[228, 520], [228, 590], [228, 560], [228, 630], [228, 664]];
+  const LP_PHONE: [number, number][] = [[228, 516], [228, 562], [228, 466], [228, 560], [228, 540]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -98,9 +94,56 @@
     run();
     return () => timers.forEach(clearTimeout);
   });
-  const answerText = 'send the deck to Priya';
+  const preText = 'send the deck to';
+  const midText = 'send the deck to P';
+  const postText = 'send the deck to Priya';
+  const preLen = preText.length;
   const oldClip = 'grocery list';
   const otherClip = "someone else's note";
+
+  // The focused field in steps 1 and 4 is the same object across phases.
+  const fieldShown = $derived(
+    step === 0 && phase >= 4 ? postText
+    : step === 0 && phase >= 3 ? preText
+    : phase >= 3 ? postText
+    : phase >= 2 ? midText
+    : preText,
+  );
+  const fieldLen = $derived(fieldShown.length);
+
+  // Step 2's verdict and Step 3's element verdict are the objects that change.
+  const secureVerdict = $derived(
+    phase >= 2 ? t('secure first → stop', '先查密码框 → 停')
+    : phase >= 1 ? t('subrole = AXSecureTextField', 'subrole = AXSecureTextField')
+    : t('reading the focused element…', '正在读焦点元素…'),
+  );
+  const writeVerdict = $derived(
+    phase >= 5 ? t('not writable → stop', '不能写 → 停')
+    : phase >= 2 ? t('another app: must be editable', '别的 app：必须可编辑')
+    : phase >= 1 ? t('start app: writable', 'start app：能写')
+    : t('reading the element…', '正在读元素…'),
+  );
+
+  // Step 5's clipboard is one box whose value changes.
+  const clipValue = $derived(
+    phase >= 4 ? otherClip
+    : phase >= 3 ? oldClip
+    : phase >= 2 ? postText
+    : oldClip,
+  );
+  const clipLabel = $derived(
+    phase >= 4 ? t('another app wrote · this stays', '别的 app 写过 · 这个留下')
+    : phase >= 3 ? t('restored', '放回')
+    : phase >= 2 ? t('prepared text', '准备好的文字')
+    : t('old clipboard', '原剪贴板'),
+  );
+  const clipFill = $derived(phase >= 4 ? 'var(--eos-soft)' : phase === 2 ? 'var(--gen-soft)' : 'var(--accent-soft)');
+  const clipStroke = $derived(phase >= 4 ? 'var(--eos)' : phase === 2 ? 'var(--gen)' : 'var(--accent)');
+  const clipLegend = $derived(
+    (phone ? t('Blue old', '蓝=旧') : t('Blue: old clipboard', '蓝：旧剪贴板'))
+    + (phase >= 2 ? (phone ? t(' · orange prepared', ' · 橙=准备') : t(' · orange: prepared text', ' · 橙：准备好的文字')) : '')
+    + (phase >= 4 ? (phone ? t(' · red other app', ' · 红=别人写') : t(' · red: another app\'s write', ' · 红：别的 app 写入')) : ''),
+  );
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -121,9 +164,9 @@
         <text x="20" y="22" class="tag strong">{t('the destination is the focus\'s owner', '目的地是焦点的所属进程')}</text>
         <text x="20" y="46" class="tag">{t('start app: the app in front when you pressed the shortcut.', 'start app：按快捷键那一刻在前面的 app。')}</text>
         <text x="20" y="68" class="tag">{t('focus: the field where typing goes.', '焦点：打字会落下的框。')}</text>
-        <rect x="20" y="96" width={phone ? 260 : 260} height="140" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <rect x="20" y="96" width="260" height="140" rx="12" fill="var(--bg)" stroke="var(--line)" />
         <text x="34" y="122" class="rowlabel">start app</text>
-        <rect x="34" y="136" width={phone ? 232 : 232} height="52" rx="7" fill="var(--faint)" />
+        <rect x="34" y="136" width="232" height="52" rx="7" fill="var(--faint)" />
         <text x="42" y="166" class="tag">{t('you press the shortcut here', '你在这里按快捷键')}</text>
         {#if phase >= 1}
           <g transition:fade>
@@ -147,51 +190,61 @@
           </g>
         {/if}
         {#if phase >= 3}
-          <g in:fly={{ y: 20, duration: 450 }}>
-            <text x={phone ? 42 : 422} y={phone ? 364 : 158} class="mono strong">{answerText}<tspan fill="var(--accent)">▏</tspan></text>
-            <text x={phone ? 42 : 422} y={phone ? 384 : 178} class="tag strong">{t('text lands in this focused field', '文字贴进这个有焦点的框')}</text>
+          <g transition:fade>
+            <text x={phone ? 42 : 422} y={phone ? 372 : 168} class="mono strong">{fieldShown}<tspan fill="var(--accent)">▏</tspan></text>
           </g>
         {/if}
         {#if phase >= 4}
           <g transition:fade>
-            <text x="20" y={phone ? 458 : 272} class="tag strong">{phone ? t('Owner: start app, another app, or a floating window.', '所属进程：start app、别的 app 或浮窗。') : t('The owner can be the start app, another app, or a floating window.', '所属进程可以是 start app、别的 app，或一个浮窗。')}</text>
-            <text x="20" y={phone ? 480 : 300} class="tag strong">{phone ? t('Remembered, but not automatically the destination.', '会被记住，但不一定是目的地。') : t('The start app is remembered, but it is not automatically the destination.', 'start app 会被记住，但它不一定是目的地。')}</text>
+            <text x={phone ? 42 : 422} y={phone ? 392 : 188} class="tag strong">{t('text lands in this focused field', '文字贴进这个有焦点的框')}</text>
+            <text x="20" y={phone ? 470 : 272} class="tag strong">{phone ? t('Owner: start app, another app, or a floating window.', '所属进程：start app、别的 app 或浮窗。') : t('The owner can be the start app, another app, or a floating window.', '所属进程可以是 start app、别的 app，或一个浮窗。')}</text>
+            <text x="20" y={phone ? 492 : 300} class="tag strong">{phone ? t('Remembered, but not automatically the destination.', '会被记住，但不一定是目的地。') : t('The start app is remembered, but it is not automatically the destination.', 'start app 会被记住，但它不一定是目的地。')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('TextIO focus() · PasteCheck.targetReached', 'TextIO focus() · PasteCheck.targetReached') : t('Source: TextIO.swift focus() · PasteCheck.targetReached', '出处：TextIO.swift focus() · PasteCheck.targetReached')}</text>
       {:else if step === 1}
         <text x="20" y="22" class="tag strong">{t('gate 1 · password field', '第一道门 · 密码框')}</text>
-        <text x="20" y="46" class="tag">{t('Read the focused field before typing anything.', '动键盘之前，先读焦点是什么。')}</text>
-        <rect x="20" y="96" width={W - 40} height="150" rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <text x="34" y="122" class="rowlabel">{t('focus owner', '焦点所属进程')} · {t('focused field', '有焦点的框')}</text>
-        <rect x="34" y="136" width={phone ? 232 : 300} height="52" rx="7" fill="white" stroke="var(--gen)" stroke-width="2" />
-        <text x="44" y={phone ? 160 : 167} class="mono strong">••••••••</text>
-        <text x={phone ? 44 : 360} y={phone ? 182 : 167} class="tag strong" fill="var(--gen)">AXSecureTextField</text>
-        {#if phase >= 1}
-          <text x="34" y="216" class="tag" transition:fade>{phone ? t('Password field: keys may be blocked.', '密码框：按键可能被挡住。') : t('A password field: the system may hold posted keys back.', '密码框：系统可能挡住投递的按键。')}</text>
-        {/if}
+        <text x="20" y="46" class="tag">{phone ? t('Read the field before typing.', '动键盘前先读焦点。') : t('Read the focused field before typing anything.', '动键盘之前，先读焦点是什么。')}</text>
+        <rect x="20" y="84" width={W - 40} height="118" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x="34" y="108" class="rowlabel">{t('focus owner', '焦点所属进程')} · {t('focused field', '有焦点的框')}</text>
+        <rect x="34" y="120" width={phone ? 232 : 300} height="44" rx="7" fill="white" stroke="var(--gen)" stroke-width="2" />
+        <text x="44" y="149" class="mono strong">••••••••</text>
+        <text x={phone ? 44 : 360} y={phone ? 182 : 149} class="tag strong" fill="var(--gen)">AXSecureTextField</text>
+        <text x="34" y={phone ? 200 : 190} class="mono strong" fill="var(--accent)">{secureVerdict}</text>
         {#if phase >= 2}
           <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x="20" y="262" width={W - 40} height="60" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="34" y="286" class="tag strong">{t('STOP · nothing is typed', '停下 · 一个字也不贴')}</text>
-            <text x="34" y="310" class="tag">{t('Reason: secure', '原因：secure')}</text>
+            <rect x="20" y="216" width={W - 40} height="58" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="34" y="240" class="tag strong">{t('STOP · nothing is typed', '停下 · 一个字也不贴')}</text>
+            <text x="34" y="262" class="tag">{t('Reason: secure', '原因：secure')}</text>
           </g>
         {/if}
         {#if phase >= 3}
-          <text x="20" y="342" class="tag strong" transition:fade>{t('If nothing is typed:', '没贴入时：')}</text>
+          <text x="20" y="296" class="tag strong" transition:fade>{t('If nothing is typed:', '没贴入时：')}</text>
           <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x="20" y="352" width={phone ? 260 : 330} height={phone ? 78 : 86} rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y="374" class="rowlabel">{t('card on', '开卡片')}</text>
-            <text x="34" y={phone ? 400 : 398} class="tag strong">{t('answer card', '答案卡')}</text>
-            <text x="34" y={phone ? 422 : 420} class="tag">{t('Insert or Copy', 'Insert 或 Copy')}</text>
+            <rect x="20" y="306" width={phone ? 260 : 330} height={phone ? 74 : 84} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="328" class="rowlabel">{t('card on', '开卡片')}</text>
+            <text x="34" y="352" class="tag strong">{t('answer card', '答案卡')}</text>
+            <text x="34" y="374" class="tag">{t('Insert or Copy', 'Insert 或 Copy')}</text>
           </g>
         {/if}
         {#if phase >= 4}
           <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x={phone ? 20 : 370} y={phone ? 444 : 352} width={phone ? 260 : 330} height={phone ? 110 : 86} rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x={phone ? 34 : 384} y={phone ? 466 : 374} class="rowlabel">{t('card off', '关卡片')}</text>
-            <text x={phone ? 34 : 384} y={phone ? 490 : 398} class="tag strong">{t('copied result', '复制结果')}</text>
-            <text x={phone ? 34 : 384} y={phone ? 512 : 420} class="tag">{t('notice: Not inserted. Copied: press ⌘V to paste.', '提示：未贴入，已复制，按 ⌘V 粘贴。')}</text>
+            <rect x={phone ? 20 : 370} y={phone ? 388 : 306} width={phone ? 260 : 330} height={phone ? 96 : 84} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={phone ? 34 : 384} y={phone ? 410 : 328} class="rowlabel">{t('card off', '关卡片')}</text>
+            <text x={phone ? 34 : 384} y={phone ? 432 : 352} class="tag strong">{t('copied result', '复制结果')}</text>
+            <text x={phone ? 34 : 384} y={phone ? 452 : 374} class="tag">{phone ? t('notice: not inserted, copied.', '提示：未贴入，已复制。') : t('notice: Not inserted. Copied: press ⌘V to paste.', '提示：未贴入，已复制，按 ⌘V 粘贴。')}</text>
+            {#if phone}
+              <text x="34" y="472" class="tag">{t('press ⌘V to paste', '按 ⌘V 粘贴')}</text>
+            {/if}
+          </g>
+          <g transition:fade>
+            <rect x="20" y={phone ? 500 : 404} width={W - 40} height={phone ? 52 : 34} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="34" y={phone ? 520 : 426} class="rowlabel">{t('clipboard unchanged', '剪贴板没动')}</text>
+            {#if phone}
+              <text x="34" y="540" class="mono">“{oldClip}”</text>
+            {:else}
+              <text x="180" y="426" class="tag">“{oldClip}” · {t('nothing pasted', '没有贴过')}</text>
+            {/if}
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('deliver.go · secure field check', 'deliver.go · 密码框检查') : t('Source: deliver.go · Secure(); f.Subrole == AXSecureTextField', '出处：deliver.go · Secure()；f.Subrole == AXSecureTextField')}</text>
@@ -199,138 +252,110 @@
         <text x="20" y="22" class="tag strong">{t('gate 2 · can the focus take text?', '第二道门 · 焦点能收文字吗？')}</text>
         <text x="20" y="46" class="tag">{phone ? t('Start app: an unread element counts as writable.', 'start app：读不出的元素也算能写。') : t('Start app: an element it cannot read, even a web area, counts as writable.', 'start app：读不出的元素，包括网页区域，也算能写。')}</text>
         <text x="20" y="68" class="tag">{phone ? t('Another app: must report editable.', '别的 app：元素必须报可编辑。') : t('Another app: the element must report editable; a page being read is not enough.', '别的 app：元素必须报可编辑；正在阅读的网页不算。')}</text>
+        <rect x="20" y="84" width={W - 40} height={phone ? 74 : 54} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="34" y={phone ? 108 : 110} class="rowlabel">{t('focused element', '焦点元素')} · AXWebArea</text>
+        <text x={phone ? 34 : 686} y={phone ? 136 : 110} text-anchor={phone ? 'start' : 'end'} class="tag strong" fill="var(--accent)">{writeVerdict}</text>
         {#each [
-          { y: 104, title: t('same as start app', '和 start app 一样'), sub: t('unknown → writable', '读不出 → 能写'), tag: 'Writable' },
-          { y: 186, title: t('another app', '另一个 app'), sub: t('must be editable', '必须可编辑'), tag: 'Editable' },
-          { y: 268, title: t('replace a selection, or Voxt window', '替换选区，或 Voxt 自己窗口'), sub: t('must be editable', '必须可编辑'), tag: 'Editable' },
+          { y: phone ? 174 : 150, title: t('same as start app', '和 start app 一样'), sub: t('unknown → writable', '读不出 → 能写'), tag: 'Writable' },
+          { y: phone ? 240 : 214, title: t('another app', '另一个 app'), sub: t('must be editable', '必须可编辑'), tag: 'Editable' },
+          { y: phone ? 306 : 278, title: t('replace a selection, or Voxt window', '替换选区，或 Voxt 自己窗口'), sub: t('must be editable', '必须可编辑'), tag: 'Editable' },
         ] as rule, i}
           {#if phase >= i + 1}
             <g in:fly={{ y: 20, duration: 450 }}>
-              <rect x="20" y={rule.y} width={phone ? 260 : 680} height={phone ? 66 : 60} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <rect x="20" y={rule.y} width={phone ? 260 : 680} height={phone ? 60 : 56} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x="34" y={rule.y + 24} class="tag strong">{rule.title}</text>
               <text x="34" y={rule.y + 46} class="tag">{rule.sub}</text>
               {#if !phone}
-                <text x="620" y={rule.y + 37} text-anchor="end" class="mono">{rule.tag}</text>
+                <text x="684" y={rule.y + 34} text-anchor="end" class="mono">{rule.tag}</text>
               {/if}
             </g>
           {/if}
         {/each}
         {#if phase >= 4}
           <g transition:fade>
-            <text x="20" y={phone ? 360 : 352} class="tag">{t('Ordinary delivery: a button or a list is not writable.', '普通投递：按钮或列表不能写。')}</text>
-            <text x="20" y={phone ? 384 : 376} class="tag">{phone ? t('Card Insert skips that check; a password still stops.', '卡片 Insert 跳过这道检查；密码框仍停下。') : t('Card Insert (user chose) skips that start-app check; a password still stops.', '卡片 Insert（用户自己选）跳过 start app 的这道检查；密码框仍停下。')}</text>
+            <text x="20" y={phone ? 396 : 356} class="tag">{t('Ordinary delivery: a button or a list is not writable.', '普通投递：按钮或列表不能写。')}</text>
+            <text x="20" y={phone ? 418 : 378} class="tag">{phone ? t('Card Insert skips that check; a password still stops.', '卡片 Insert 跳过这道检查；密码框仍停下。') : t('Card Insert (user chose) skips that start-app check; a password still stops.', '卡片 Insert（用户自己选）跳过 start app 的这道检查；密码框仍停下。')}</text>
           </g>
         {/if}
         {#if phase >= 5}
-          <text x={W / 2} y={phone ? 420 : 408} text-anchor="middle" class="tag strong" transition:fade>{t('Not writable → the same exit as Step 2.', '不能写 → 和第 2 步同一个出口。')}</text>
+          <text x={W / 2} y={phone ? 454 : 414} text-anchor="middle" class="tag strong" transition:fade>{t('Not writable → the same exit as Step 2.', '不能写 → 和第 2 步同一个出口。')}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: deliver.go · Writable(), check()', '出处：deliver.go · Writable()、check()')}</text>
       {:else if step === 3}
         <text x="20" y="22" class="tag strong">{t('after ⌘V · re-read the field', '贴完 ⌘V · 再读一次焦点')}</text>
         <text x="20" y="46" class="tag">{phone ? t('Reads the field before and after ⌘V.', '在 ⌘V 前后各读一次焦点。') : t('The helper reads what the field shows before and after the paste.', 'helper 在贴之前和贴之后，各读一次焦点显示的内容。')}</text>
         <text x="20" y="68" class="tag">{t('Text and cursor, not the whole page.', '读它显示的文字和光标，不读整页。')}</text>
-        <rect x="20" y="96" width={phone ? 260 : 210} height={phone ? 96 : 100} rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x="34" y="122" class="rowlabel">{t('before', '贴之前')}</text>
-        <text x="34" y="156" class="mono">send the deck to <tspan fill="var(--accent)">▏</tspan></text>
+        <rect x="20" y="88" width={W - 40} height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x="34" y="110" class="rowlabel">{t('the focused field', '有焦点的框')}</text>
+        <text x="34" y="146" class="mono strong">{fieldShown}<tspan fill="var(--accent)">▏</tspan></text>
         {#if phase >= 1}
-          <g transition:fade>
-            {#if phone}
-              <path d="M150 200 V228" stroke="var(--accent)" stroke-width="2" marker-end="url(#deliver-arrow-accent)" />
-              <text x="160" y="218" class="tag">⌘V</text>
-            {:else}
-              <path d="M240 146 H262" stroke="var(--accent)" stroke-width="2" marker-end="url(#deliver-arrow-accent)" />
-              <text x="244" y="138" class="tag">⌘V</text>
-            {/if}
-          </g>
+          <text x={W - 34} y="110" text-anchor="end" class="tag strong" transition:fade>⌘V {t('posted', '已发出')}</text>
         {/if}
-        {#if phase >= 2}
-          <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x={phone ? 20 : 270} y={phone ? 240 : 96} width={phone ? 260 : 210} height={phone ? 96 : 100} rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x={phone ? 34 : 284} y={phone ? 266 : 122} class="rowlabel">{t('after', '贴之后')}</text>
-            <text x={phone ? 34 : 284} y={phone ? 300 : 156} class="mono">{answerText}<tspan fill="var(--accent)">▏</tspan></text>
-          </g>
-        {/if}
+        <g in:fly={{ y: 20, duration: 450 }}>
+          <rect x="20" y="184" width={phone ? 270 : 210} height="52" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="206" class="rowlabel">{t('before', '贴之前')}</text>
+          <text x="34" y="228" class="mono">{preLen} {t('chars · cursor', '字 · 光标')} {preLen}</text>
+        </g>
         {#if phase >= 3}
           <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x={phone ? 20 : 520} y={phone ? 360 : 96} width={phone ? 260 : 180} height={phone ? 150 : 150} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={phone ? 34 : 534} y={phone ? 388 : 122} class="rowlabel">{t('compare', '比较')}</text>
-            <text x={phone ? 34 : 534} y={phone ? 412 : 148} class="tag strong">{t('different → inserted', '不同 → 贴进去')}</text>
-            <text x={phone ? 34 : 534} y={phone ? 432 : 168} class="tag">{t('text grew · cursor moved', '文字变长 · 光标移动')}</text>
+            <rect x={phone ? 20 : 250} y={phone ? 250 : 184} width={phone ? 270 : 210} height="52" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+            <text x={phone ? 34 : 264} y={phone ? 272 : 206} class="rowlabel">{t('after', '贴之后')}</text>
+            <text x={phone ? 34 : 264} y={phone ? 294 : 228} class="mono">{fieldLen} {t('chars · cursor', '字 · 光标')} {fieldLen}</text>
           </g>
         {/if}
         {#if phase >= 4}
-          <g transition:fade>
-            <text x={phone ? 34 : 534} y={phone ? 456 : 192} class="tag">{t('same · field → unconfirmed', '一样 · 普通框 → 没确认')}</text>
-            <text x={phone ? 34 : 534} y={phone ? 478 : 214} class="tag">{t('same · web area → inserted', '一样 · 网页区域 → 贴进去')}</text>
-            <text x={phone ? 34 : 534} y={phone ? 500 : 236} class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
+          <g in:fly={{ y: 20, duration: 450 }}>
+            <rect x={phone ? 20 : 480} y={phone ? 316 : 184} width={phone ? 270 : 220} height={phone ? 74 : 96} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 34 : 494} y={phone ? 338 : 206} class="rowlabel">{t('compare', '比较')}</text>
+            <text x={phone ? 34 : 494} y={phone ? 360 : 230} class="tag strong">{t('different → inserted', '不同 → 贴进去')}</text>
+            <text x={phone ? 34 : 494} y={phone ? 380 : 252} class="mono">{preLen} → {fieldLen}</text>
           </g>
         {/if}
         {#if phase >= 5}
           <g transition:fade>
-            <text x={W / 2} y={phone ? 545 : 276} text-anchor="middle" class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
-            <text x={W / 2} y={phone ? 578 : 312} text-anchor="middle" class="tag strong">{phone ? t('Ordinary same: unconfirmed.', '普通框一样：没确认。') : t('An ordinary field that reads the same: unconfirmed.', '普通框读起来一样：没确认。')}</text>
-            <text x={W / 2} y={phone ? 610 : 348} text-anchor="middle" class="tag">{phone ? t('Web area same: inserted.', '网页区域一样：按贴入。') : t('A web area that reads the same is trusted as inserted.', '网页区域读起来一样，按已贴入处理。')}</text>
+            <text x="20" y={phone ? 424 : 306} class="tag">{t('same · ordinary field → unconfirmed', '一样 · 普通框 → 没确认')}</text>
+            <text x="20" y={phone ? 446 : 328} class="tag">{t('same · web area → inserted', '一样 · 网页区域 → 贴进去')}</text>
+            <text x="20" y={phone ? 468 : 350} class="tag">{t('cannot read → inserted', '读不出 → 按贴入')}</text>
+            <text x="20" y={phone ? 500 : 388} class="mono">{t('check waits up to', '最多等')} {VOXT_DELIVER_VERIFY_MS} ms</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('deliver.go DefaultVerifyMS · PasteCheck.compare', 'deliver.go DefaultVerifyMS · PasteCheck.compare') : t('Source: deliver.go DefaultVerifyMS = 1000 · a changed reading is evidence, not proof', '出处：deliver.go DefaultVerifyMS = 1000 · 读到变化是证据，不是证明')}</text>
       {:else if step === 4}
         <text x="20" y="22" class="tag strong">{t('clipboard · snapshot, then put it back', '剪贴板 · 先记住，再放回')}</text>
-        <text x="20" y="46" class="tag">{phone ? t('Blue: old clipboard · orange: text', '蓝：旧剪贴板 · 橙：文字') : t('Blue: the old clipboard · orange: the prepared text on it for a moment.', '蓝色：原来的剪贴板 · 橙色：文字短暂占用它。')}</text>
-        <rect x="20" y="96" width={phone ? 260 : 210} height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-        <text x="34" y="122" class="rowlabel">{t('snapshot', '快照')}</text>
-        <text x="34" y="150" class="tag strong">{t('old clipboard kept', '记住旧剪贴板')}</text>
-        <text x="34" y="172" class="mono">“{oldClip}”</text>
+        <text x="20" y="46" class="tag">{phone ? t('The box changes value; the label says which write.', '这个框会换值；标签说明现在是哪一次写入。') : t('The clipboard box changes value; its label says which write is showing.', '剪贴板这个框会换值；标签说明现在是哪一次写入。')}</text>
+        <text x="20" y="68" class="tag">{clipLegend}</text>
+        <rect x="20" y="84" width={W - 40} height={phone ? 88 : 80} rx="10" fill={clipFill} stroke={clipStroke} stroke-width="2" />
+        <text x="34" y={phone ? 108 : 112} class="rowlabel">{t('clipboard', '剪贴板')}</text>
+        <text x={phone ? 34 : 686} y={phone ? 130 : 112} text-anchor={phone ? 'start' : 'end'} class="tag strong">{clipLabel}</text>
+        <text x="34" y={phone ? 156 : 148} class="mono strong">“{clipValue}”</text>
         {#if phase >= 1}
           <g in:fly={{ y: 20, duration: 450 }}>
-            {#if phone}
-              <path d="M150 188 V202" stroke="var(--muted)" stroke-width="2" marker-end="url(#deliver-arrow)" />
-            {:else}
-              <path d="M240 138 H262" stroke="var(--muted)" stroke-width="2" marker-end="url(#deliver-arrow)" />
-            {/if}
-            <rect x={phone ? 20 : 270} y={phone ? 210 : 96} width={phone ? 260 : 210} height="84" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x={phone ? 34 : 284} y={phone ? 236 : 122} class="rowlabel">{t('paste', '贴')}</text>
-            <text x={phone ? 34 : 284} y={phone ? 264 : 150} class="tag strong">{t('text on clipboard', '文字占剪贴板')}</text>
-            <text x={phone ? 34 : 284} y={phone ? 286 : 172} class="mono">“{answerText}”</text>
-          </g>
-        {/if}
-        {#if phase >= 2}
-          <g in:fly={{ y: 20, duration: 450 }}>
-            {#if phone}
-              <path d="M150 302 V316" stroke="var(--muted)" stroke-width="2" marker-end="url(#deliver-arrow)" />
-            {:else}
-              <path d="M490 138 H512" stroke="var(--muted)" stroke-width="2" marker-end="url(#deliver-arrow)" />
-            {/if}
-            <rect x={phone ? 20 : 520} y={phone ? 324 : 96} width={phone ? 260 : 180} height="84" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x={phone ? 34 : 534} y={phone ? 350 : 122} class="rowlabel">{t('restore', '放回')}</text>
-            <text x={phone ? 34 : 534} y={phone ? 378 : 150} class="tag strong">{t('old clipboard back', '旧剪贴板回来')}</text>
-            <text x={phone ? 34 : 534} y={phone ? 400 : 172} class="mono">“{oldClip}”</text>
+            <rect x="20" y={phone ? 186 : 184} width={phone ? 270 : 230} height="58" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y={phone ? 208 : 206} class="rowlabel">{t('snapshot held', '记住了快照')}</text>
+            <text x="34" y={phone ? 230 : 228} class="mono">“{oldClip}”</text>
           </g>
         {/if}
         {#if phase >= 3}
           <g transition:fade>
-            {#if phone}
-              <text x="20" y="448" class="mono">{VOXT_RESTORE_AFTER_INSERT_MS} ms {t('from', '从')} ⌘V · {VOXT_RESTORE_DEFAULT_MS} ms {t('after check', '查完后')}</text>
-            {:else}
-              <text x="20" y="226" class="mono">{t('inserted', '贴入')} {VOXT_RESTORE_AFTER_INSERT_MS} ms {t('from', '从')} ⌘V · {t('unknown', '不确定')} {VOXT_RESTORE_DEFAULT_MS} ms {t('after the check', '从查完起')}</text>
-            {/if}
-            <text x="20" y={phone ? 472 : 250} class="tag">{phone ? t('150 ms from ⌘V; checking time subtracted.', '150 ms 从 ⌘V；检查时间减掉。') : t('The 150 ms budget counts from ⌘V; checking time is subtracted.', '150 ms 预算从 ⌘V 起算；检查时间会减掉。')}</text>
+            <text x={phone ? 20 : 270} y={phone ? 272 : 208} class="mono">{t('inserted', '贴入')} {VOXT_RESTORE_AFTER_INSERT_MS} ms {t('from', '从')} ⌘V</text>
+            <text x={phone ? 20 : 270} y={phone ? 292 : 230} class="mono">{t('unknown', '不确定')} {VOXT_RESTORE_DEFAULT_MS} ms {t('after check', '查完后')}</text>
           </g>
         {/if}
         {#if phase >= 4}
           <g transition:fade>
-            <text x={phone ? 20 : 520} y={phone ? 428 : 200} class="tag" fill="var(--gen)">“{otherClip}” · {t('stays', '留下')}</text>
-            <text x="20" y={phone ? 496 : 274} class="tag">{phone ? t('Another app wrote meanwhile: skip restore.', '这中间别的 app 写过：不覆盖。') : t('If another app wrote meanwhile, skip the restore (changeCount differs).', '这中间别的 app 写过了（changeCount 不同），就不覆盖。')}</text>
+            <text x="20" y={phone ? 318 : 284} class="tag strong" fill="var(--eos)">{t('another app wrote meanwhile · changeCount differs', '这中间别的 app 写过 · changeCount 不同')}</text>
+            <text x="20" y={phone ? 340 : 306} class="tag">{t('So the restore is skipped; that newer write stays.', '所以不放回；那一次更新的写入留下。')}</text>
           </g>
         {/if}
         {#if phase >= 5}
-          <text x={W / 2} y={phone ? 528 : 304} text-anchor="middle" class="tag strong" transition:fade>{phone ? t('Unconfirmed: card on, else copy + notice.', '未确认：开卡片，否则复制并提示。') : t('Paste unconfirmed: card if on, else copied + notice.', '粘贴未确认：开卡片则显示卡片，否则复制并提示。')}</text>
+          <text x="20" y={phone ? 368 : 336} class="tag strong" transition:fade>{t('Paste unconfirmed: card if on, else copied + notice.', '粘贴未确认：开卡片则显示卡片，否则复制并提示。')}</text>
         {/if}
         {#if phase >= 6}
           <g in:fly={{ y: 20, duration: 450 }}>
-            <rect x="20" y={phone ? 544 : 320} width={W - 40} height={phone ? 48 : 46} rx="8" fill="var(--bg)" stroke="var(--line)" />
-            <text x="34" y={phone ? 562 : 336} class="rowlabel">{t('answer text', '答案文字')}</text>
-            <text x="34" y={phone ? 584 : 356} class="tag">{t('send the deck to ', '把文件发给 ')}<tspan font-weight="600">Priya</tspan></text>
-            <text x={W / 2} y={phone ? 632 : 400} text-anchor="middle" class="tag strong">{t('How does Voxt spell "Priya" right next time?', '下一次，Voxt 怎么把 “Priya” 写对？')}</text>
+            <rect x="20" y={phone ? 392 : 358} width={W - 40} height={phone ? 52 : 48} rx="8" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y={phone ? 414 : 378} class="rowlabel">{t('answer text', '答案文字')}</text>
+            <text x="34" y={phone ? 434 : 398} class="tag">{t('send the deck to ', '把文件发给 ')}<tspan font-weight="600">Priya</tspan></text>
+            <text x={W / 2} y={phone ? 476 : 442} text-anchor="middle" class="tag strong">{t('How does Voxt spell "Priya" right next time?', '下一次，Voxt 怎么把 “Priya” 写对？')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('TextIO.swift · restore counts from ⌘V', 'TextIO.swift · 放回从 ⌘V 起算') : t('Source: helper TextIO.swift · restore counts from ⌘V; 150 ms if inserted, else 500 ms', '出处：helper TextIO.swift · 放回从 ⌘V 起算；贴入 150 ms，否则 500 ms')}</text>

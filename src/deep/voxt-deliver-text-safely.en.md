@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- The stage builds in order: the start app, the switch arrow, the focus owner with an empty focused field, the answer text `send the deck to Priya` landing in that field, then the two bottom lines.
+- The stage builds in order: the start app, the switch arrow, the focus owner with an empty focused field, then that same field filling in two beats to `send the deck to Priya`, then the two bottom lines.
 - Left box: the **start app**, the app in front when you pressed the shortcut. It is the request's target app.
 - Right box: the **focus owner**, the process that owns the focused element. That owner is the destination.
 - `focus` is the field where typing goes. A floating window can keep the focus while another app is in front.
@@ -39,10 +39,10 @@ The start app still controls three things: the benefit of the doubt, a selection
 
 ### On the stage
 
-- The stage builds in order: the password field, the warning line, the STOP with reason secure, then the two exits one at a time (card on, card off).
-- The focus owner's focused field is drawn as password dots, with the subrole `AXSecureTextField` beside them.
+- The stage builds in order: the password field, its verdict changing from reading to secure stop, the STOP with reason secure, the two exits one at a time (card on, card off), then a clipboard line that stays `grocery list` and says nothing was pasted.
+- The focus owner's focused field is drawn as password dots, with the subrole `AXSecureTextField` beside them. The verdict line under the field is the object that changes across the phases.
 - The orange result is STOP: nothing is typed.
-- Nothing is typed. With that feature's card on, the answer card opens; with it off, the app copies the result and shows a one-line notice.
+- Nothing is typed. With that feature's card on, the answer card opens; with it off, the app copies the result and shows a one-line notice. The clipboard line shows the old value unchanged, the early return before any clipboard write.
 
 ### The check
 
@@ -72,7 +72,8 @@ A secure field is not the only secure case. The helper also notices when another
 
 ### On the stage
 
-- The stage builds in order: the three rule cards one at a time, then the ordinary-delivery and card Insert lines, then the not-writable exit line.
+- The stage builds in order: a focused `AXWebArea` element whose verdict changes from start-app writable to another-app must-be-editable, then the three rule cards one at a time, then the ordinary-delivery and card Insert lines, then the not-writable exit line.
+- The verdict line on the element is the object that changes across the phases; it then ends on not writable, so nothing is pasted.
 - Three rules: same as the start app, another app, and a selection replace (or Voxt's own window).
 - For ordinary delivery, a button or a list is not writable. In the start app a web area still counts as writable; in another app a page being read is not enough.
 - When the rule fails, nothing is typed and the exit is Step 2's: card when on, copy and notice when off.
@@ -107,8 +108,8 @@ A selection is replaced only in the start app and only in an element Accessibili
 
 ### On the stage
 
-- The stage builds in order: the before card with the real field text `send the deck to ` and its cursor, the ⌘V arrow, the after card with `send the deck to Priya` and the cursor at the new end, the compare card with its evidence, the other three exits, then the wait line.
-- Before and after cards hold what the helper reads of the field: its text and its cursor. The compare card's evidence line says the text grew and the cursor moved.
+- The stage builds in order: one focused field shows `send the deck to` with its cursor at the end, the ⌘V arrow, then the same field types the rest so the text becomes `send the deck to Priya` and the cursor moves, then the before reading (16 chars) and the after reading (22 chars) sit side by side, the compare card says different so it was inserted, the other three exits, then the wait line.
+- The field is the object that changes: its text grows from 16 to 22 characters and the cursor moves to the new end. The before and after readings hold what the helper read of that same field; the compare card's evidence line says the text grew from 16 to 22 and the cursor moved.
 - The comparison has four exits: different → inserted; same ordinary field → unconfirmed; same web area or editable web region → inserted; cannot read → inserted.
 - The wait is `DefaultVerifyMS`, 1000 ms.
 
@@ -141,10 +142,9 @@ Some elements tell nothing; a web area container often does not update its value
 
 ### On the stage
 
-- The stage builds in order: the snapshot with the old clipboard `grocery list`, the prepared text over the clipboard, the restore with `grocery list` back, the timing lines, the other-writer case where `someone else's note` stays, the unconfirmed exit, then the answer text and the closing question.
-- The blue box is the saved old clipboard, `grocery list`.
-- The orange box is the prepared text, written over the clipboard just before ⌘V.
-- The last blue box is the restore: the old clipboard comes back. The orange `someone else's note` line is the other-writer case: `changeCount` differs, so the restore is skipped.
+- The stage builds in order: one clipboard box holding `grocery list`, a snapshot chip recording it, the same box changing to `send the deck to Priya`, then back to `grocery list`, then to `someone else's note` when another app writes, the timing lines, the unconfirmed exit, then the answer text and the closing question.
+- One clipboard box shows its value at each beat: blue for the old clipboard, orange for the prepared text, blue again after the restore, red for the other app's write that stays. A small chip holds the snapshot so the restore's source is visible.
+- The red `someone else's note` is the other-writer case: `changeCount` differs, so the restore is skipped and that newer write stays.
 - The stage says the 150 ms budget starts at ⌘V and checking time is subtracted; the unknown case waits 500 ms after the check.
 
 ### The timing
