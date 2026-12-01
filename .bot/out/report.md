@@ -1,3 +1,14 @@
+## 2026-12-01 08:36 PST · lane k2 · ML-90 Chapter 3 Steps 4／6 快照容量边界
+
+- **范围**：同步到 `origin/tutorials=2312aa38` 后工作树干净。ML-89 已验收，本轮只处理 **ML-90**，并按主人上轮追加要求删掉 Ch.1 规划里未使用的 `IE §4.5`。教程改动限于 ML 3 Steps 4／6 的组件、双语 deep、双语 MDX、生成 transcript、定向审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **修复**：Step 4 的 caption、桌面和手机都写明每份 checkpoint 是额外完整 state 副本，容量有限且原文未给字节数；双语 deep 进一步区分完整副本与指针。Step 6 的 caption、末相卡和双语 deep 把淘汰接到有限快照容量：墓碑释放该节点的 Mamba state，token 路径、全注意力 KV 和子节点保留，可恢复点并非无限。两步都没有填 MiB 数。Ch.1 规划现在只列实际使用的 `IE §1.4, §1.4.1`；Ch.14 自己的 `IE §4.5` 保留。
+- **机制与 drawer 矩阵**：`.bot/out/ml90-stage/report.json` 为 **两步 × 6 入口、24 舞台状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和初相／末相；核对 counter、ARIA、机制变化、额外完整副本、有限容量、tombstone、重叠、出界和页面横溢，最低 **11.760190217391305 CSS px**。`.bot/out/ml90-deep-s4/report.json` 与 `ml90-deep-s6/report.json` 各 **8 drawer 状态、`failures=[]`**，覆盖双语 1440／360／390／430 px，焦点进入、Escape 返回、正文／页面／KaTeX／表格横溢均通过。可复跑 `BASE=http://localhost:4532/learning-sglang OUT=.bot/out/ml90-stage node .bot/out/ml90-capacity-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Ch.3 transcript 连续生成均为 **6 步、0 flags、1,527 词**，SHA-256 `79ea2f284c299bd9ef7a040c809e08c9cbec04fecec6b05bc0b1bc8891914288`；Steps 4／6 readability 均 **0 机械问题**；`deep-check 03`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、两步英中三宽度 mobile 及 `git diff --check` 全过。mobile 使用 positional baseUrl `http://localhost:4532/learning-sglang`。未跑全站回归。
+- **独立冷读与作者复评**：explore reviewer 给出 **scoped GO**，两步剩余 must-fix 为 **0**。Step 4 的 R1 为「每份 checkpoint 都是占有限空间的完整副本；匹配末尾没有副本时，就恢复最新可用副本，再重算约 1,020 个 token。」Step 6 的 R1 为「为了腾出快照空间，cache 删除一份 state 却留下路径，所以新请求要从更早的 state 恢复并重算 1,022 个位置。」两步各为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。ML-90 是否关闭由协调固定复审决定，不自行核销。
+- **证据边界与清理**：代表图 `.bot/out/ml90-stage/s4-en-1440-direct-p5.png` 与 `s6-zh-390-direct-p4.png` 已生成；当前模型不能读取 PNG，主线程和 reviewer 均未声称看过图或视觉通过。未运行 llama.cpp、SGLang、真实模型、GPU、显存 benchmark、CI、全站回归或主人最终视觉验收。自起 **4532** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出；主人点名的 `cdp-pYUSJ8` 也已无匹配进程。复看前运行 `npx astro dev --background --port 4532 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4532/learning-sglang/ml-sys/ch/03-hybrid-state-cache/?step=4`。下一候选按 owner order 为 **ML-91**，下轮先重读 direction。
+
+---
+
 ## 2026-12-01 08:24 PST · lane k2 · ML-89 Chapter 1 来源与规划对齐
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `fa2c04f6`，工作树干净。ML-87 已验收，本轮只处理 **ML-89**，采用「保留当前构造批次，更新计划并移动两篇来源」的返工路径。改动限于 `docs/plan-ml-sys.md`、ML 1 双语 MDX、ML 14 Step 7 双语 deep 与 MDX、两章生成 transcript、定向审计和本报告；未改组件、其他书、第 1 本受保护英文或 `.bot/memory/`。

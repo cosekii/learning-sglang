@@ -107,6 +107,7 @@ Sources: `Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:93-165`
 
 - The blue line marks 5,514 matching tokens. Orange marks recomputation to the new prompt end. The red old-tail checkpoint passes the match and cannot be used.
 - Position 5,514 would be the ideal resume point, but no state copy exists there. The newest usable copy is at 4,536, so processing resumes there and continues to 5,558.
+- Every saved checkpoint is an additional whole-state copy, not a pointer to the current summary. Copies consume finite storage; the source gives no byte total for this example, so the stage names that capacity boundary without assigning MiB.
 - The replay first stops at M with 978 positions, then covers 44 more positions to E. The arrow follows the P, M and E landmarks rather than treating their schematic gaps as a linear token scale.
 - On this chain, llama.cpp places two checkpoints relative to $O$, the previous prompt's end: $O-\min(n_{\text{batch}},4+n_{\text{ubatch}})$, which is $O-1{,}024$ here, and $O-4$. $E$ is the new prompt's end. The offsets ignore where the content forks; the shallow copy carries the old tail and is rejected at restore. The article notes llama.cpp also has a message-boundary checkpoint path, but it is inactive on this chain (Ollama sends a flat prompt without `message_delimiters`), and this step does not expand it.
 - Distances are schematic. Subtracting positions gives 1,022, while the article's log says about 1,020 recomputed tokens. This step keeps the logged value approximate.
@@ -186,6 +187,7 @@ Sources: SGLang `385903b0acd69455cb688b5cb5e3afcc0fd91598`, <code>python/sglang/
 - The blue path runs from earlier prefix $P$ to shared prefix $M$. State survives at $P=4{,}536$; at $M=5{,}514$, `mamba_value` is `None`, shown as a red dashed tombstone.
 - The old-user leaf can retain state, but that state includes a different tail and cannot serve the new request. The orange new tail ends at $E=5{,}558$ and must be computed.
 - Token matching still reaches $M$. Restore candidates skip $M$ and stop at $P$, so recomputation spans $P\rightarrow M\rightarrow E$, not only $M\rightarrow E$.
+- Eviction frees finite snapshot storage. A tombstone releases that node's Mamba state while keeping its token path, full-attention KV and children; it does not create an unlimited supply of resume points. The source gives no storage total, so this step assigns no MiB value.
 - Two placement rules side by side: llama.cpp places points by position, at fixed distances from the prompt end, ignoring content (Step 4); SGLang's candidate points are placed by content — radix-tree nodes form where requests start to fork, here the end of the system prompt every request shares.
 
 ### Formula and symbols

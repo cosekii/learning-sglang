@@ -1,0 +1,176 @@
+{
+  "slug": "03-hybrid-state-cache",
+  "step": 4,
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "en-1440-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 4 · Recompute from the newest usable checkpoint\n\nOne sentence. A checkpoint saves the whole state at one position; a new request restores the newest copy that does not pass the match, then computes to the new prompt end.\n\nOn the stage\nThe blue line marks 5,514 matching tokens. Orange marks recomputation to the new prompt end. The red old-tail checkpoint passes the match and cannot be used.\nPosition 5,514 would be the ideal resume point, but no state copy exists there. The newest usable copy is at 4,536, so processing resumes there and continues to 5,558.\nEvery saved checkpoint is an additional whole-state copy, not a pointer to the current summary. Copies consume finite storage; the source gives no byte total for this example, so the stage names that capacity boundary without assigning MiB.\nThe replay first stops at M with 978 positions, then covers 44 more positions to E. The arrow follows the P, M and E landmarks rather than treating their schematic gaps as a linear token scale.\nOn this chain, llama.cpp places two checkpoints relative to \n𝑂\nO, the previous prompt’s end: \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n), which is \n𝑂\n−\n1,024\nO−1,024 here, and \n𝑂\n−\n4\nO−4. \n𝐸\nE is the new prompt’s end. The offsets ignore where the content forks; the shallow copy carries the old tail and is rejected at restore. The article notes llama.cpp also has a message-boundary checkpoint path, but it is inactive on this chain (Ollama sends a flat prompt without message_delimiters), and this step does not expand it.\nDistances are schematic. Subtracting positions gives 1,022, while the article’s log says about 1,020 recomputed tokens. This step keeps the logged value approximate.\nFormula and symbols\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\ndeep candidate\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\nshallow candidate\n=\n𝑂\n−\n4\ndeep candidate=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,shallow candidate=O−4\n\nSymbol\tMeaning\tSource\n\n𝑂\nO\tEnd position of the previous prompt, which owns the saved checkpoints\tArticle’s checkpoint-placement rule; no numeric value given\n\n𝐸\nE\tEnd position of the new prompt\tLogged example: 5,558\n\n𝑀\nM\tEnd of the common prefix\tLogged example: 5,514\n\n𝑃\nP\tNewest usable checkpoint position\tLogged example: 4,536\n\n𝐷\nD\tTokens in the new tail\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\tApproximate recomputation from checkpoint to end\tApproximation of \n𝐸\n−\n𝑃\nE−P\nThe numbers on the stage\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n positions\n⟹\n𝐶\n≈\n1,020\n tokens\n978+44=1,022 positions⟹C≈1,020 tokens\n\nOnly 44 of the roughly 1,020 recomputed tokens belong to the new tail. About \n1,020\n−\n44\n=\n976\n1,020−44=976 revisit earlier positions. During restore, llama.cpp searches checkpoints in reverse and rejects any with cur.pos_max > pos_next, which rules out the old-tail copy.\n\nThe article does not give \n𝑂\nO a number or establish that the previous and current user tails have equal lengths. The stage therefore leaves both checkpoint positions symbolic and takes \n𝑃\n=\n4,536\nP=4,536 from the log; it does not calculate \n𝑂\nO from \n𝐸\n=\n5,558\nE=5,558. The article documents two unresolved gaps in its exact num_batch reconstruction (checkpoints are created before decode, and the small-num_batch rows do not fit). This step uses only the log, position subtraction and the verified restore condition; it does not turn “about one batch” into a universal law.\n\nNext\n\nFull attention could truncate at 5,514, while recurrent state must restore at 4,536. The next step aligns both layer kinds in one hybrid model.\n\nSources: Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458; llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a, tools/server/server-context.cpp:3253-3288,3462-3481.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-1440-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 4 步 · 从最近的可用 checkpoint 重算\n\n一句话。 checkpoint 主动保存某个位置的整份 state；新请求从不超过匹配末尾的最新副本恢复，再算到新的 prompt 末尾。\n\n图上是什么\n蓝线是新旧请求相同的 5,514 个 token。橙色段是新 prompt 末尾前的重算范围，红色旧尾部副本越过了匹配位置，不能使用。\n5,514 是理想的续算位置，但这里没有 state 副本。最新可用副本在 4,536，所以引擎先恢复该点，再处理到 5,558。\n每份 checkpoint 都是额外完整 state 副本，不是指向当前摘要的指针。副本占有限容量；原文没有给出本例的字节总量，所以舞台只写容量边界，不填 MiB 数。\n重算箭头先停在 M，显示 978 个位置，再走 44 个位置到 E。箭头按 P、M、E 三个地标移动，不把示意间距当成按 token 数计算的线性比例。\n这条链路以上一条 prompt 的末尾为 \n𝑂\nO，在深点 \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n) 和浅点 \n𝑂\n−\n4\nO−4 保存副本；这里的深点就是 \n𝑂\n−\n1,024\nO−1,024。\n𝐸\nE 则是新 prompt 的末尾。这些固定距离不看内容在哪里分叉；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 message_delimiters）上不生效，本步不展开。\n位置间距不按 token 数成比例。1,022 是图上位置相减的结果；原文日志写「约 1,020 个重算 token」，两者口径不同，本步不把约数改成精确等式。\n公式与符号\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\n深点\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\n浅点\n=\n𝑂\n−\n4\n深点=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,浅点=O−4\n\n符号\t是什么\t从哪来\n\n𝑂\nO\t上一条 prompt 的末尾，已有副本以它为基准\t原文的副本位置规则；未给数值\n\n𝐸\nE\t新 prompt 的末尾位置\t日志例，5,558\n\n𝑀\nM\t新旧请求的共同前缀末尾\t日志例，5,514\n\n𝑃\nP\t最新可用 checkpoint 的位置\t日志例，4,536\n\n𝐷\nD\t新尾部包含的 token 数\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\t从 checkpoint 到末尾的重算量\t\n𝐸\n−\n𝑃\nE−P 的近似\n代入图上的数\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n 个位置\n⟹\n𝐶\n≈\n1,020\n 个 token\n978+44=1,022 个位置⟹C≈1,020 个 token\n\n因此约 1,020 个重算 token 中只有 44 个属于新尾部，约 \n1,020\n−\n44\n=\n976\n1,020−44=976 个是已经走过的位置。llama.cpp 恢复时从后往前找 checkpoint，并拒绝 cur.pos_max > pos_next 的点；这就是旧尾部副本不能用的源码依据。\n\n原文没有给出 \n𝑂\nO 的数值，也没有证明新旧 user 的尾部长度相同。因此图上用符号标出两个副本位置，\n𝑃\n=\n4,536\nP=4,536 直接取自日志，不用 \n𝐸\n=\n5,558\nE=5,558 反推 \n𝑂\nO。原文对 num_batch 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 num_batch 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。\n\n接下来\n\n全注意力本来可以在 5,514 裁剪，recurrent state 却要到 4,536 恢复。下一步看 hybrid 模型怎样让两类 layer 对齐。\n\n来源：Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458；llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a 的 tools/server/server-context.cpp:3253-3288,3462-3481。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-360-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 4 · Recompute from the newest usable checkpoint\n\nOne sentence. A checkpoint saves the whole state at one position; a new request restores the newest copy that does not pass the match, then computes to the new prompt end.\n\nOn the stage\nThe blue line marks 5,514 matching tokens. Orange marks recomputation to the new prompt end. The red old-tail checkpoint passes the match and cannot be used.\nPosition 5,514 would be the ideal resume point, but no state copy exists there. The newest usable copy is at 4,536, so processing resumes there and continues to 5,558.\nEvery saved checkpoint is an additional whole-state copy, not a pointer to the current summary. Copies consume finite storage; the source gives no byte total for this example, so the stage names that capacity boundary without assigning MiB.\nThe replay first stops at M with 978 positions, then covers 44 more positions to E. The arrow follows the P, M and E landmarks rather than treating their schematic gaps as a linear token scale.\nOn this chain, llama.cpp places two checkpoints relative to \n𝑂\nO, the previous prompt’s end: \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n), which is \n𝑂\n−\n1,024\nO−1,024 here, and \n𝑂\n−\n4\nO−4. \n𝐸\nE is the new prompt’s end. The offsets ignore where the content forks; the shallow copy carries the old tail and is rejected at restore. The article notes llama.cpp also has a message-boundary checkpoint path, but it is inactive on this chain (Ollama sends a flat prompt without message_delimiters), and this step does not expand it.\nDistances are schematic. Subtracting positions gives 1,022, while the article’s log says about 1,020 recomputed tokens. This step keeps the logged value approximate.\nFormula and symbols\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\ndeep candidate\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\nshallow candidate\n=\n𝑂\n−\n4\ndeep candidate=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,shallow candidate=O−4\n\nSymbol\tMeaning\tSource\n\n𝑂\nO\tEnd position of the previous prompt, which owns the saved checkpoints\tArticle’s checkpoint-placement rule; no numeric value given\n\n𝐸\nE\tEnd position of the new prompt\tLogged example: 5,558\n\n𝑀\nM\tEnd of the common prefix\tLogged example: 5,514\n\n𝑃\nP\tNewest usable checkpoint position\tLogged example: 4,536\n\n𝐷\nD\tTokens in the new tail\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\tApproximate recomputation from checkpoint to end\tApproximation of \n𝐸\n−\n𝑃\nE−P\nThe numbers on the stage\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n positions\n⟹\n𝐶\n≈\n1,020\n tokens\n978+44=1,022 positions⟹C≈1,020 tokens\n\nOnly 44 of the roughly 1,020 recomputed tokens belong to the new tail. About \n1,020\n−\n44\n=\n976\n1,020−44=976 revisit earlier positions. During restore, llama.cpp searches checkpoints in reverse and rejects any with cur.pos_max > pos_next, which rules out the old-tail copy.\n\nThe article does not give \n𝑂\nO a number or establish that the previous and current user tails have equal lengths. The stage therefore leaves both checkpoint positions symbolic and takes \n𝑃\n=\n4,536\nP=4,536 from the log; it does not calculate \n𝑂\nO from \n𝐸\n=\n5,558\nE=5,558. The article documents two unresolved gaps in its exact num_batch reconstruction (checkpoints are created before decode, and the small-num_batch rows do not fit). This step uses only the log, position subtraction and the verified restore condition; it does not turn “about one batch” into a universal law.\n\nNext\n\nFull attention could truncate at 5,514, while recurrent state must restore at 4,536. The next step aligns both layer kinds in one hybrid model.\n\nSources: Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458; llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a, tools/server/server-context.cpp:3253-3288,3462-3481.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-360-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 4 步 · 从最近的可用 checkpoint 重算\n\n一句话。 checkpoint 主动保存某个位置的整份 state；新请求从不超过匹配末尾的最新副本恢复，再算到新的 prompt 末尾。\n\n图上是什么\n蓝线是新旧请求相同的 5,514 个 token。橙色段是新 prompt 末尾前的重算范围，红色旧尾部副本越过了匹配位置，不能使用。\n5,514 是理想的续算位置，但这里没有 state 副本。最新可用副本在 4,536，所以引擎先恢复该点，再处理到 5,558。\n每份 checkpoint 都是额外完整 state 副本，不是指向当前摘要的指针。副本占有限容量；原文没有给出本例的字节总量，所以舞台只写容量边界，不填 MiB 数。\n重算箭头先停在 M，显示 978 个位置，再走 44 个位置到 E。箭头按 P、M、E 三个地标移动，不把示意间距当成按 token 数计算的线性比例。\n这条链路以上一条 prompt 的末尾为 \n𝑂\nO，在深点 \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n) 和浅点 \n𝑂\n−\n4\nO−4 保存副本；这里的深点就是 \n𝑂\n−\n1,024\nO−1,024。\n𝐸\nE 则是新 prompt 的末尾。这些固定距离不看内容在哪里分叉；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 message_delimiters）上不生效，本步不展开。\n位置间距不按 token 数成比例。1,022 是图上位置相减的结果；原文日志写「约 1,020 个重算 token」，两者口径不同，本步不把约数改成精确等式。\n公式与符号\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\n深点\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\n浅点\n=\n𝑂\n−\n4\n深点=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,浅点=O−4\n\n符号\t是什么\t从哪来\n\n𝑂\nO\t上一条 prompt 的末尾，已有副本以它为基准\t原文的副本位置规则；未给数值\n\n𝐸\nE\t新 prompt 的末尾位置\t日志例，5,558\n\n𝑀\nM\t新旧请求的共同前缀末尾\t日志例，5,514\n\n𝑃\nP\t最新可用 checkpoint 的位置\t日志例，4,536\n\n𝐷\nD\t新尾部包含的 token 数\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\t从 checkpoint 到末尾的重算量\t\n𝐸\n−\n𝑃\nE−P 的近似\n代入图上的数\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n 个位置\n⟹\n𝐶\n≈\n1,020\n 个 token\n978+44=1,022 个位置⟹C≈1,020 个 token\n\n因此约 1,020 个重算 token 中只有 44 个属于新尾部，约 \n1,020\n−\n44\n=\n976\n1,020−44=976 个是已经走过的位置。llama.cpp 恢复时从后往前找 checkpoint，并拒绝 cur.pos_max > pos_next 的点；这就是旧尾部副本不能用的源码依据。\n\n原文没有给出 \n𝑂\nO 的数值，也没有证明新旧 user 的尾部长度相同。因此图上用符号标出两个副本位置，\n𝑃\n=\n4,536\nP=4,536 直接取自日志，不用 \n𝐸\n=\n5,558\nE=5,558 反推 \n𝑂\nO。原文对 num_batch 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 num_batch 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。\n\n接下来\n\n全注意力本来可以在 5,514 裁剪，recurrent state 却要到 4,536 恢复。下一步看 hybrid 模型怎样让两类 layer 对齐。\n\n来源：Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458；llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a 的 tools/server/server-context.cpp:3253-3288,3462-3481。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-390-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 4 · Recompute from the newest usable checkpoint\n\nOne sentence. A checkpoint saves the whole state at one position; a new request restores the newest copy that does not pass the match, then computes to the new prompt end.\n\nOn the stage\nThe blue line marks 5,514 matching tokens. Orange marks recomputation to the new prompt end. The red old-tail checkpoint passes the match and cannot be used.\nPosition 5,514 would be the ideal resume point, but no state copy exists there. The newest usable copy is at 4,536, so processing resumes there and continues to 5,558.\nEvery saved checkpoint is an additional whole-state copy, not a pointer to the current summary. Copies consume finite storage; the source gives no byte total for this example, so the stage names that capacity boundary without assigning MiB.\nThe replay first stops at M with 978 positions, then covers 44 more positions to E. The arrow follows the P, M and E landmarks rather than treating their schematic gaps as a linear token scale.\nOn this chain, llama.cpp places two checkpoints relative to \n𝑂\nO, the previous prompt’s end: \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n), which is \n𝑂\n−\n1,024\nO−1,024 here, and \n𝑂\n−\n4\nO−4. \n𝐸\nE is the new prompt’s end. The offsets ignore where the content forks; the shallow copy carries the old tail and is rejected at restore. The article notes llama.cpp also has a message-boundary checkpoint path, but it is inactive on this chain (Ollama sends a flat prompt without message_delimiters), and this step does not expand it.\nDistances are schematic. Subtracting positions gives 1,022, while the article’s log says about 1,020 recomputed tokens. This step keeps the logged value approximate.\nFormula and symbols\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\ndeep candidate\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\nshallow candidate\n=\n𝑂\n−\n4\ndeep candidate=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,shallow candidate=O−4\n\nSymbol\tMeaning\tSource\n\n𝑂\nO\tEnd position of the previous prompt, which owns the saved checkpoints\tArticle’s checkpoint-placement rule; no numeric value given\n\n𝐸\nE\tEnd position of the new prompt\tLogged example: 5,558\n\n𝑀\nM\tEnd of the common prefix\tLogged example: 5,514\n\n𝑃\nP\tNewest usable checkpoint position\tLogged example: 4,536\n\n𝐷\nD\tTokens in the new tail\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\tApproximate recomputation from checkpoint to end\tApproximation of \n𝐸\n−\n𝑃\nE−P\nThe numbers on the stage\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n positions\n⟹\n𝐶\n≈\n1,020\n tokens\n978+44=1,022 positions⟹C≈1,020 tokens\n\nOnly 44 of the roughly 1,020 recomputed tokens belong to the new tail. About \n1,020\n−\n44\n=\n976\n1,020−44=976 revisit earlier positions. During restore, llama.cpp searches checkpoints in reverse and rejects any with cur.pos_max > pos_next, which rules out the old-tail copy.\n\nThe article does not give \n𝑂\nO a number or establish that the previous and current user tails have equal lengths. The stage therefore leaves both checkpoint positions symbolic and takes \n𝑃\n=\n4,536\nP=4,536 from the log; it does not calculate \n𝑂\nO from \n𝐸\n=\n5,558\nE=5,558. The article documents two unresolved gaps in its exact num_batch reconstruction (checkpoints are created before decode, and the small-num_batch rows do not fit). This step uses only the log, position subtraction and the verified restore condition; it does not turn “about one batch” into a universal law.\n\nNext\n\nFull attention could truncate at 5,514, while recurrent state must restore at 4,536. The next step aligns both layer kinds in one hybrid model.\n\nSources: Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458; llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a, tools/server/server-context.cpp:3253-3288,3462-3481.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-390-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 4 步 · 从最近的可用 checkpoint 重算\n\n一句话。 checkpoint 主动保存某个位置的整份 state；新请求从不超过匹配末尾的最新副本恢复，再算到新的 prompt 末尾。\n\n图上是什么\n蓝线是新旧请求相同的 5,514 个 token。橙色段是新 prompt 末尾前的重算范围，红色旧尾部副本越过了匹配位置，不能使用。\n5,514 是理想的续算位置，但这里没有 state 副本。最新可用副本在 4,536，所以引擎先恢复该点，再处理到 5,558。\n每份 checkpoint 都是额外完整 state 副本，不是指向当前摘要的指针。副本占有限容量；原文没有给出本例的字节总量，所以舞台只写容量边界，不填 MiB 数。\n重算箭头先停在 M，显示 978 个位置，再走 44 个位置到 E。箭头按 P、M、E 三个地标移动，不把示意间距当成按 token 数计算的线性比例。\n这条链路以上一条 prompt 的末尾为 \n𝑂\nO，在深点 \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n) 和浅点 \n𝑂\n−\n4\nO−4 保存副本；这里的深点就是 \n𝑂\n−\n1,024\nO−1,024。\n𝐸\nE 则是新 prompt 的末尾。这些固定距离不看内容在哪里分叉；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 message_delimiters）上不生效，本步不展开。\n位置间距不按 token 数成比例。1,022 是图上位置相减的结果；原文日志写「约 1,020 个重算 token」，两者口径不同，本步不把约数改成精确等式。\n公式与符号\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\n深点\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\n浅点\n=\n𝑂\n−\n4\n深点=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,浅点=O−4\n\n符号\t是什么\t从哪来\n\n𝑂\nO\t上一条 prompt 的末尾，已有副本以它为基准\t原文的副本位置规则；未给数值\n\n𝐸\nE\t新 prompt 的末尾位置\t日志例，5,558\n\n𝑀\nM\t新旧请求的共同前缀末尾\t日志例，5,514\n\n𝑃\nP\t最新可用 checkpoint 的位置\t日志例，4,536\n\n𝐷\nD\t新尾部包含的 token 数\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\t从 checkpoint 到末尾的重算量\t\n𝐸\n−\n𝑃\nE−P 的近似\n代入图上的数\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n 个位置\n⟹\n𝐶\n≈\n1,020\n 个 token\n978+44=1,022 个位置⟹C≈1,020 个 token\n\n因此约 1,020 个重算 token 中只有 44 个属于新尾部，约 \n1,020\n−\n44\n=\n976\n1,020−44=976 个是已经走过的位置。llama.cpp 恢复时从后往前找 checkpoint，并拒绝 cur.pos_max > pos_next 的点；这就是旧尾部副本不能用的源码依据。\n\n原文没有给出 \n𝑂\nO 的数值，也没有证明新旧 user 的尾部长度相同。因此图上用符号标出两个副本位置，\n𝑃\n=\n4,536\nP=4,536 直接取自日志，不用 \n𝐸\n=\n5,558\nE=5,558 反推 \n𝑂\nO。原文对 num_batch 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 num_batch 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。\n\n接下来\n\n全注意力本来可以在 5,514 裁剪，recurrent state 却要到 4,536 恢复。下一步看 hybrid 模型怎样让两类 layer 对齐。\n\n来源：Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458；llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a 的 tools/server/server-context.cpp:3253-3288,3462-3481。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-430-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 4 · Recompute from the newest usable checkpoint\n\nOne sentence. A checkpoint saves the whole state at one position; a new request restores the newest copy that does not pass the match, then computes to the new prompt end.\n\nOn the stage\nThe blue line marks 5,514 matching tokens. Orange marks recomputation to the new prompt end. The red old-tail checkpoint passes the match and cannot be used.\nPosition 5,514 would be the ideal resume point, but no state copy exists there. The newest usable copy is at 4,536, so processing resumes there and continues to 5,558.\nEvery saved checkpoint is an additional whole-state copy, not a pointer to the current summary. Copies consume finite storage; the source gives no byte total for this example, so the stage names that capacity boundary without assigning MiB.\nThe replay first stops at M with 978 positions, then covers 44 more positions to E. The arrow follows the P, M and E landmarks rather than treating their schematic gaps as a linear token scale.\nOn this chain, llama.cpp places two checkpoints relative to \n𝑂\nO, the previous prompt’s end: \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n), which is \n𝑂\n−\n1,024\nO−1,024 here, and \n𝑂\n−\n4\nO−4. \n𝐸\nE is the new prompt’s end. The offsets ignore where the content forks; the shallow copy carries the old tail and is rejected at restore. The article notes llama.cpp also has a message-boundary checkpoint path, but it is inactive on this chain (Ollama sends a flat prompt without message_delimiters), and this step does not expand it.\nDistances are schematic. Subtracting positions gives 1,022, while the article’s log says about 1,020 recomputed tokens. This step keeps the logged value approximate.\nFormula and symbols\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\ndeep candidate\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\nshallow candidate\n=\n𝑂\n−\n4\ndeep candidate=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,shallow candidate=O−4\n\nSymbol\tMeaning\tSource\n\n𝑂\nO\tEnd position of the previous prompt, which owns the saved checkpoints\tArticle’s checkpoint-placement rule; no numeric value given\n\n𝐸\nE\tEnd position of the new prompt\tLogged example: 5,558\n\n𝑀\nM\tEnd of the common prefix\tLogged example: 5,514\n\n𝑃\nP\tNewest usable checkpoint position\tLogged example: 4,536\n\n𝐷\nD\tTokens in the new tail\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\tApproximate recomputation from checkpoint to end\tApproximation of \n𝐸\n−\n𝑃\nE−P\nThe numbers on the stage\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n positions\n⟹\n𝐶\n≈\n1,020\n tokens\n978+44=1,022 positions⟹C≈1,020 tokens\n\nOnly 44 of the roughly 1,020 recomputed tokens belong to the new tail. About \n1,020\n−\n44\n=\n976\n1,020−44=976 revisit earlier positions. During restore, llama.cpp searches checkpoints in reverse and rejects any with cur.pos_max > pos_next, which rules out the old-tail copy.\n\nThe article does not give \n𝑂\nO a number or establish that the previous and current user tails have equal lengths. The stage therefore leaves both checkpoint positions symbolic and takes \n𝑃\n=\n4,536\nP=4,536 from the log; it does not calculate \n𝑂\nO from \n𝐸\n=\n5,558\nE=5,558. The article documents two unresolved gaps in its exact num_batch reconstruction (checkpoints are created before decode, and the small-num_batch rows do not fit). This step uses only the log, position subtraction and the verified restore condition; it does not turn “about one batch” into a universal law.\n\nNext\n\nFull attention could truncate at 5,514, while recurrent state must restore at 4,536. The next step aligns both layer kinds in one hybrid model.\n\nSources: Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458; llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a, tools/server/server-context.cpp:3253-3288,3462-3481.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-430-s4",
+      "counter": "04 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 4 步 · 从最近的可用 checkpoint 重算\n\n一句话。 checkpoint 主动保存某个位置的整份 state；新请求从不超过匹配末尾的最新副本恢复，再算到新的 prompt 末尾。\n\n图上是什么\n蓝线是新旧请求相同的 5,514 个 token。橙色段是新 prompt 末尾前的重算范围，红色旧尾部副本越过了匹配位置，不能使用。\n5,514 是理想的续算位置，但这里没有 state 副本。最新可用副本在 4,536，所以引擎先恢复该点，再处理到 5,558。\n每份 checkpoint 都是额外完整 state 副本，不是指向当前摘要的指针。副本占有限容量；原文没有给出本例的字节总量，所以舞台只写容量边界，不填 MiB 数。\n重算箭头先停在 M，显示 978 个位置，再走 44 个位置到 E。箭头按 P、M、E 三个地标移动，不把示意间距当成按 token 数计算的线性比例。\n这条链路以上一条 prompt 的末尾为 \n𝑂\nO，在深点 \n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\nO−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n) 和浅点 \n𝑂\n−\n4\nO−4 保存副本；这里的深点就是 \n𝑂\n−\n1,024\nO−1,024。\n𝐸\nE 则是新 prompt 的末尾。这些固定距离不看内容在哪里分叉；浅点带着旧尾部，恢复时被否决。原文说明 llama.cpp 另有消息边界打点路径，但在这条链路（Ollama 扁平 prompt、无 message_delimiters）上不生效，本步不展开。\n位置间距不按 token 数成比例。1,022 是图上位置相减的结果；原文日志写「约 1,020 个重算 token」，两者口径不同，本步不把约数改成精确等式。\n公式与符号\n\n𝐷\n=\n𝐸\n−\n𝑀\n,\n𝐶\n≈\n𝐸\n−\n𝑃\n,\n𝑃\n≤\n𝑀\nD=E−M,C≈E−P,P≤M\n\n深点\n=\n𝑂\n−\nmin\n⁡\n(\n𝑛\nbatch\n,\n4\n+\n𝑛\nubatch\n)\n=\n𝑂\n−\n1,024\n,\n浅点\n=\n𝑂\n−\n4\n深点=O−min(n\nbatch\n\t​\n\n,4+n\nubatch\n\t​\n\n)=O−1,024,浅点=O−4\n\n符号\t是什么\t从哪来\n\n𝑂\nO\t上一条 prompt 的末尾，已有副本以它为基准\t原文的副本位置规则；未给数值\n\n𝐸\nE\t新 prompt 的末尾位置\t日志例，5,558\n\n𝑀\nM\t新旧请求的共同前缀末尾\t日志例，5,514\n\n𝑃\nP\t最新可用 checkpoint 的位置\t日志例，4,536\n\n𝐷\nD\t新尾部包含的 token 数\t\n𝐸\n−\n𝑀\nE−M\n\n𝐶\nC\t从 checkpoint 到末尾的重算量\t\n𝐸\n−\n𝑃\nE−P 的近似\n代入图上的数\n\n𝐷\n=\n5,558\n−\n5,514\n=\n44\n,\n𝑀\n−\n𝑃\n=\n5,514\n−\n4,536\n=\n978\nD=5,558−5,514=44,M−P=5,514−4,536=978\n\n978\n+\n44\n=\n1,022\n 个位置\n⟹\n𝐶\n≈\n1,020\n 个 token\n978+44=1,022 个位置⟹C≈1,020 个 token\n\n因此约 1,020 个重算 token 中只有 44 个属于新尾部，约 \n1,020\n−\n44\n=\n976\n1,020−44=976 个是已经走过的位置。llama.cpp 恢复时从后往前找 checkpoint，并拒绝 cur.pos_max > pos_next 的点；这就是旧尾部副本不能用的源码依据。\n\n原文没有给出 \n𝑂\nO 的数值，也没有证明新旧 user 的尾部长度相同。因此图上用符号标出两个副本位置，\n𝑃\n=\n4,536\nP=4,536 直接取自日志，不用 \n𝐸\n=\n5,558\nE=5,558 反推 \n𝑂\nO。原文对 num_batch 与回退距离的精确关系保留了两处未解释之处（checkpoint 在 decode 前创建、小 num_batch 区间对不上），本步只使用日志、位置减法和已核对的恢复条件，不把「约等于一个 batch」写成普遍定律。\n\n接下来\n\n全注意力本来可以在 5,514 裁剪，recurrent state 却要到 4,536 恢复。下一步看 hybrid 模型怎样让两类 layer 对齐。\n\n来源：Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:139-165,202-221,348-458；llama.cpp 7e4c0a96880dae4fc4268ad441f8a6446bd5460a 的 tools/server/server-context.cpp:3253-3288,3462-3481。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    }
+  ],
+  "failures": []
+}

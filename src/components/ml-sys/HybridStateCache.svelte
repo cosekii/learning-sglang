@@ -19,14 +19,14 @@
     caption: `A recurrent state is one fixed-size summary, updated by every token. Once the old tail joins it, token ${HYBRID_SYSTEM_TOKENS.toLocaleString()}’s version was not saved.`,
     captionZh: `recurrent state 是一份定长摘要，每个 token 都更新它。旧 user 并入后，第 ${HYBRID_SYSTEM_TOKENS.toLocaleString()} 个 token 时的摘要没有另存。`,
   }, {
-    caption: `Copies sit at fixed distances from the previous prompt end, not at content forks. The log restores at ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} and recomputes about ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} tokens.`,
-    captionZh: `副本离上一条 prompt 末尾固定距离，不看内容在哪里分叉。日志从 ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} 恢复，再重算约 ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} 个 token。`,
+    caption: `Whole-state copies use finite storage at fixed distances, not content forks. The log restores at ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} and recomputes about ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} tokens.`,
+    captionZh: `整份副本占有限容量，位置固定，不看内容分叉。日志从 ${HYBRID_LOG_CHECKPOINT_TOKENS.toLocaleString()} 恢复，重算约 ${HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} 个 token。`,
   }, {
     caption: 'A hybrid request needs one resume point for both layer kinds. SGLang truncates reusable KV to the newest node that still has Mamba state.',
     captionZh: 'hybrid 请求要为两类 layer 选一个共同恢复点。SGLang 把可复用 KV 截到最新仍存 Mamba state 的节点。',
   }, {
-    caption: 'MambaRadixCache keeps token paths and state values separate. Evicting one internal state leaves a tombstone; matching falls back to an older surviving state.',
-    captionZh: 'MambaRadixCache 分开管理 token 路径和 state。内部 state 被淘汰后留下墓碑，匹配会回退到更早仍存留的 state。',
+    caption: 'Eviction frees finite snapshot storage but leaves a tombstone. Matching falls back to an older surviving state.',
+    captionZh: '淘汰释放有限的快照容量，但留下墓碑。匹配会回退到更早仍存留的 state。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -323,7 +323,7 @@
             <text x="430" y="274" text-anchor="middle" class="small">{t('log: about', '日志：约')} {HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} {t('recomputed tokens', '个重算 token')}</text>
             <text x="430" y="299" text-anchor="middle" class="small">{HYBRID_LOG_NEW_TOKENS} {t('new', '新增')} + ≈{HYBRID_LOG_EXTRA_APPROX} {t('revisited', '个重走')}</text>
             <rect x="90" y="316" width="540" height="43" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="360" y="343" text-anchor="middle" class="small strong">{t('restore at 4,536 · recompute through 5,558', '从 4,536 恢复 · 重算到 5,558')}</text>
+            <text x="360" y="343" text-anchor="middle" class="small strong">{t('Each saved state = extra full copy · finite storage, bytes not given', '每份已存 state 都是额外完整副本 · 容量有限，未给字节数')}</text>
           </g>
         {:else}
           <text x="18" y="27" class="title">{t('Checkpoint', 'checkpoint')}</text>
@@ -359,7 +359,7 @@
             <text x="150" y="280" text-anchor="middle" class="small">≈{HYBRID_LOG_RECOMPUTE_APPROX.toLocaleString()} {t('recomputed tokens in log', '个重算 token（日志）')}</text>
             <text x="150" y="304" text-anchor="middle" class="small">{HYBRID_LOG_NEW_TOKENS} {t('new', '新增')} + ≈{HYBRID_LOG_EXTRA_APPROX} {t('revisited', '个重走')}</text>
             <text x="150" y="341" text-anchor="middle" class="small strong">{t('restore newest usable copy', '恢复最新可用副本')}</text>
-            <text x="150" y="366" text-anchor="middle" class="small">{t('then recompute to the new prompt end', '再重算到新 prompt 末尾')}</text>
+            <text x="150" y="366" text-anchor="middle" class="small">{t('each = extra full copy · finite storage', '每份 = 额外完整副本 · 容量有限')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Positions are schematic; 1,022 is position arithmetic.', '位置间距是示意；1,022 是位置算式。')}</text>
@@ -478,7 +478,7 @@
             <rect x="40" y="248" width="640" height="114" rx="12" fill="var(--bg)" stroke="var(--line)" />
             <text x="360" y="272" text-anchor="middle" class="small strong">{t('token match still reaches M · state restore stops at P', 'token 匹配仍到 M · state 恢复停在 P')}</text>
             <text x="360" y="296" text-anchor="middle" class="result">P → M → E · {HYBRID_LOG_REPLAY_POSITIONS.toLocaleString()} {t('positions to recompute', '个位置要重算')}</text>
-            <text x="360" y="320" text-anchor="middle" class="small">{t('old-user state cannot serve a different tail', '旧 user 的 state 不能用于不同尾部')}</text>
+            <text x="360" y="320" text-anchor="middle" class="small">{t('finite snapshot storage · old-user state cannot serve a different tail', '快照容量有限 · 旧 user 的 state 不能用于不同尾部')}</text>
             <text x="360" y="344" text-anchor="middle" class="small">{t('by position (llama.cpp, Step 4): fixed tail offsets · by content (SGLang): fork boundaries', '按位置（llama.cpp，第 4 步）：离尾部固定距离 · 按内容（SGLang）：分叉边界')}</text>
           </g>
         {:else}
@@ -514,7 +514,7 @@
           <g opacity={phase >= 4 ? 1 : 0} >
             <text x="150" y="281" text-anchor="middle" class="small strong">{t('match reaches M · restore stops at P', '匹配到 M · 恢复停在 P')}</text>
             <text x="150" y="309" text-anchor="middle" class="result">P → M → E · {HYBRID_LOG_REPLAY_POSITIONS.toLocaleString()} {t('to recompute', '个位置重算')}</text>
-            <text x="150" y="337" text-anchor="middle" class="small">{t('KV and children stay', 'KV 和子节点保留')}</text>
+            <text x="150" y="337" text-anchor="middle" class="small">{t('finite snapshot storage · KV and children stay', '快照容量有限 · KV 和子节点保留')}</text>
             <text x="150" y="365" text-anchor="middle" class="small">{t('by position (llama.cpp): fixed tail offsets', '按位置（llama.cpp）：离尾部固定距离')}</text>
             <text x="150" y="393" text-anchor="middle" class="small">{t('by content (SGLang): fork boundaries', '按内容（SGLang）：分叉边界')}</text>
           </g>

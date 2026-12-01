@@ -1,0 +1,176 @@
+{
+  "slug": "03-hybrid-state-cache",
+  "step": 6,
+  "stateCount": 8,
+  "states": [
+    {
+      "name": "en-1440-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 6 · A tombstone keeps the path but loses restoration\n\nOne sentence. An internal node’s Mamba state can be evicted independently; its token edges, full-attention KV and children remain, but matching can no longer resume there.\n\nOn the stage\nThe blue path runs from earlier prefix \n𝑃\nP to shared prefix \n𝑀\nM. State survives at \n𝑃\n=\n4,536\nP=4,536; at \n𝑀\n=\n5,514\nM=5,514, mamba_value is None, shown as a red dashed tombstone.\nThe old-user leaf can retain state, but that state includes a different tail and cannot serve the new request. The orange new tail ends at \n𝐸\n=\n5,558\nE=5,558 and must be computed.\nToken matching still reaches \n𝑀\nM. Restore candidates skip \n𝑀\nM and stop at \n𝑃\nP, so recomputation spans \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E, not only \n𝑀\n→\n𝐸\nM→E.\nEviction frees finite snapshot storage. A tombstone releases that node’s Mamba state while keeping its token path, full-attention KV and children; it does not create an unlimited supply of resume points. The source gives no storage total, so this step assigns no MiB value.\nTwo placement rules side by side: llama.cpp places points by position, at fixed distances from the prompt end, ignoring content (Step 4); SGLang’s candidate points are placed by content — radix-tree nodes form where requests start to fork, here the end of the system prompt every request shares.\nFormula and symbols\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\nSymbol\tMeaning\tSource\n\n𝑉\n(\n𝑛\n)\nV(n)\tWhether node \n𝑛\nn still has restorable Mamba state\tWhether its mamba_value is present\n\npath\n⁡\n(\n𝑀\n)\npath(M)\tNodes from root to match \n𝑀\nM\tRadix-tree matching\n\n𝑃\nP\tNewest path position with state\tBest candidate\n\n𝑅\nR\tPositions recomputed after restore\tCalculated in this step\nThe numbers on the stage\n\n𝑀\nM is a tombstone, and the old user is not on the new request’s shared-prefix path. The newest usable candidate is therefore \n𝑃\n=\n4,536\nP=4,536:\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba can select an unlocked internal node; _tombstone_internal_node only sets node.mamba_value to None. That operation does not delete its children or full-attention KV. By contrast, evict_full starts with unlocked leaves; this step does not apply the internal-node rule to every leaf.\n\nThere is another important boundary: _split_node sets new_node.mamba_value = None, with a comment that Mamba cache cannot be split. A content boundary created by a branch therefore does not automatically carry a usable state.\n\nFurther reading\nzero-to-sglang Part II Chapter 8: RadixAttention and Prefix Caching covers sharing, matching and eviction for full-attention KV.\nThe chapter’s code walkthrough examines mini-sglang’s prefix cache; it does not replace this chapter’s pinned MambaRadixCache source.\nNext\n\nThe chapter’s answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. Chapter 4 Step 1 starts a new line with a constructed tensor job: moving from 4 to 8 GPUs saves 4 ms of compute but adds 5 ms of communication, so the total grows by 1 ms.\n\nSources: SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598, python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357; Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-1440-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 6 步 · 墓碑留下路径，拿走恢复能力\n\n一句话。 内部节点的 Mamba state 可以独立淘汰；token 边、全注意力 KV 和子节点仍在，但匹配不能再从这里恢复。\n\n图上是什么\n蓝色路径从更早前缀 \n𝑃\nP 到共同前缀 \n𝑀\nM。\n𝑃\n=\n4,536\nP=4,536 仍有 state；\n𝑀\n=\n5,514\nM=5,514 的 mamba_value 已置为 None，所以画成红色虚线墓碑。\n旧 user 的叶节点仍可有 state，但它已经包含不同尾部，不能服务新请求。橙色新尾部 \n𝐸\n=\n5,558\nE=5,558 必须计算。\ntoken 匹配仍能沿树到 \n𝑀\nM，恢复候选却跳过 \n𝑀\nM、停回 \n𝑃\nP。因此重算覆盖 \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E，不是只算 \n𝑀\n→\n𝐸\nM→E。\n淘汰释放有限的快照容量。墓碑释放这个节点的 Mamba state，但保留 token 路径、全注意力 KV 和子节点；可恢复点并不是无限供应的。原文没有给容量总数，本步不填 MiB 数。\n两种打点方式对照：llama.cpp 按位置打，点在离 prompt 末尾固定距离处，不看内容（第 4 步）；SGLang 的候选点按内容打，radix 树节点在请求开始分叉的位置形成——本例就是所有请求共享 system 的末尾。\n公式与符号\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\n符号\t是什么\t从哪来\n\n𝑉\n(\n𝑛\n)\nV(n)\t节点 \n𝑛\nn 是否仍有可恢复的 Mamba state\t节点的 mamba_value 是否非空\n\npath\n⁡\n(\n𝑀\n)\npath(M)\t从 root 到匹配位置 \n𝑀\nM 的节点路径\tradix 树匹配\n\n𝑃\nP\t路径上最新仍满足 \n𝑉\n(\n𝑛\n)\n=\n1\nV(n)=1 的位置\t_match_prefix_helper 的最佳候选\n\n𝑅\nR\t从恢复点到新末尾的重算位置数\t本步计算\n代入图上的数\n\n𝑀\nM 是墓碑，旧 user 又不在新请求的共同前缀路径上，所以最新可用候选是 \n𝑃\n=\n4,536\nP=4,536：\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba 能选择未加锁的内部节点；_tombstone_internal_node 只把 node.mamba_value 设为 None。这一步本身不删除其子节点或全注意力 KV。相对地，evict_full 从未加锁叶节点开始回收；本步不把内部节点的规则套到所有叶节点。\n\n另一个边界也很重要：_split_node 会给新父节点写入 new_node.mamba_value = None，注释说明 Mamba cache 不能随 token 边切开。因此「分叉处形成内容边界」不等于「这个边界自动带有可用 state」。\n\n延伸阅读\nzero-to-sglang 第 2 部分第 8 章：RadixAttention 与前缀缓存 讲全注意力 KV 的共享、匹配和淘汰。\n同章代码篇 对照 mini-sglang 的前缀缓存实现；它不替代本章核对的 MambaRadixCache 固定源码。\n接下来\n\n本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。第 4 章第 1 步另起一条线，用一份构造的张量工作做对照：从 4 卡到 8 卡，计算少花 4 ms，通信多花 5 ms，总时间反而多 1 ms。\n\n来源：SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598 的 python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357；Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-360-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 6 · A tombstone keeps the path but loses restoration\n\nOne sentence. An internal node’s Mamba state can be evicted independently; its token edges, full-attention KV and children remain, but matching can no longer resume there.\n\nOn the stage\nThe blue path runs from earlier prefix \n𝑃\nP to shared prefix \n𝑀\nM. State survives at \n𝑃\n=\n4,536\nP=4,536; at \n𝑀\n=\n5,514\nM=5,514, mamba_value is None, shown as a red dashed tombstone.\nThe old-user leaf can retain state, but that state includes a different tail and cannot serve the new request. The orange new tail ends at \n𝐸\n=\n5,558\nE=5,558 and must be computed.\nToken matching still reaches \n𝑀\nM. Restore candidates skip \n𝑀\nM and stop at \n𝑃\nP, so recomputation spans \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E, not only \n𝑀\n→\n𝐸\nM→E.\nEviction frees finite snapshot storage. A tombstone releases that node’s Mamba state while keeping its token path, full-attention KV and children; it does not create an unlimited supply of resume points. The source gives no storage total, so this step assigns no MiB value.\nTwo placement rules side by side: llama.cpp places points by position, at fixed distances from the prompt end, ignoring content (Step 4); SGLang’s candidate points are placed by content — radix-tree nodes form where requests start to fork, here the end of the system prompt every request shares.\nFormula and symbols\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\nSymbol\tMeaning\tSource\n\n𝑉\n(\n𝑛\n)\nV(n)\tWhether node \n𝑛\nn still has restorable Mamba state\tWhether its mamba_value is present\n\npath\n⁡\n(\n𝑀\n)\npath(M)\tNodes from root to match \n𝑀\nM\tRadix-tree matching\n\n𝑃\nP\tNewest path position with state\tBest candidate\n\n𝑅\nR\tPositions recomputed after restore\tCalculated in this step\nThe numbers on the stage\n\n𝑀\nM is a tombstone, and the old user is not on the new request’s shared-prefix path. The newest usable candidate is therefore \n𝑃\n=\n4,536\nP=4,536:\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba can select an unlocked internal node; _tombstone_internal_node only sets node.mamba_value to None. That operation does not delete its children or full-attention KV. By contrast, evict_full starts with unlocked leaves; this step does not apply the internal-node rule to every leaf.\n\nThere is another important boundary: _split_node sets new_node.mamba_value = None, with a comment that Mamba cache cannot be split. A content boundary created by a branch therefore does not automatically carry a usable state.\n\nFurther reading\nzero-to-sglang Part II Chapter 8: RadixAttention and Prefix Caching covers sharing, matching and eviction for full-attention KV.\nThe chapter’s code walkthrough examines mini-sglang’s prefix cache; it does not replace this chapter’s pinned MambaRadixCache source.\nNext\n\nThe chapter’s answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. Chapter 4 Step 1 starts a new line with a constructed tensor job: moving from 4 to 8 GPUs saves 4 ms of compute but adds 5 ms of communication, so the total grows by 1 ms.\n\nSources: SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598, python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357; Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-360-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 6 步 · 墓碑留下路径，拿走恢复能力\n\n一句话。 内部节点的 Mamba state 可以独立淘汰；token 边、全注意力 KV 和子节点仍在，但匹配不能再从这里恢复。\n\n图上是什么\n蓝色路径从更早前缀 \n𝑃\nP 到共同前缀 \n𝑀\nM。\n𝑃\n=\n4,536\nP=4,536 仍有 state；\n𝑀\n=\n5,514\nM=5,514 的 mamba_value 已置为 None，所以画成红色虚线墓碑。\n旧 user 的叶节点仍可有 state，但它已经包含不同尾部，不能服务新请求。橙色新尾部 \n𝐸\n=\n5,558\nE=5,558 必须计算。\ntoken 匹配仍能沿树到 \n𝑀\nM，恢复候选却跳过 \n𝑀\nM、停回 \n𝑃\nP。因此重算覆盖 \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E，不是只算 \n𝑀\n→\n𝐸\nM→E。\n淘汰释放有限的快照容量。墓碑释放这个节点的 Mamba state，但保留 token 路径、全注意力 KV 和子节点；可恢复点并不是无限供应的。原文没有给容量总数，本步不填 MiB 数。\n两种打点方式对照：llama.cpp 按位置打，点在离 prompt 末尾固定距离处，不看内容（第 4 步）；SGLang 的候选点按内容打，radix 树节点在请求开始分叉的位置形成——本例就是所有请求共享 system 的末尾。\n公式与符号\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\n符号\t是什么\t从哪来\n\n𝑉\n(\n𝑛\n)\nV(n)\t节点 \n𝑛\nn 是否仍有可恢复的 Mamba state\t节点的 mamba_value 是否非空\n\npath\n⁡\n(\n𝑀\n)\npath(M)\t从 root 到匹配位置 \n𝑀\nM 的节点路径\tradix 树匹配\n\n𝑃\nP\t路径上最新仍满足 \n𝑉\n(\n𝑛\n)\n=\n1\nV(n)=1 的位置\t_match_prefix_helper 的最佳候选\n\n𝑅\nR\t从恢复点到新末尾的重算位置数\t本步计算\n代入图上的数\n\n𝑀\nM 是墓碑，旧 user 又不在新请求的共同前缀路径上，所以最新可用候选是 \n𝑃\n=\n4,536\nP=4,536：\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba 能选择未加锁的内部节点；_tombstone_internal_node 只把 node.mamba_value 设为 None。这一步本身不删除其子节点或全注意力 KV。相对地，evict_full 从未加锁叶节点开始回收；本步不把内部节点的规则套到所有叶节点。\n\n另一个边界也很重要：_split_node 会给新父节点写入 new_node.mamba_value = None，注释说明 Mamba cache 不能随 token 边切开。因此「分叉处形成内容边界」不等于「这个边界自动带有可用 state」。\n\n延伸阅读\nzero-to-sglang 第 2 部分第 8 章：RadixAttention 与前缀缓存 讲全注意力 KV 的共享、匹配和淘汰。\n同章代码篇 对照 mini-sglang 的前缀缓存实现；它不替代本章核对的 MambaRadixCache 固定源码。\n接下来\n\n本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。第 4 章第 1 步另起一条线，用一份构造的张量工作做对照：从 4 卡到 8 卡，计算少花 4 ms，通信多花 5 ms，总时间反而多 1 ms。\n\n来源：SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598 的 python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357；Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-390-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 6 · A tombstone keeps the path but loses restoration\n\nOne sentence. An internal node’s Mamba state can be evicted independently; its token edges, full-attention KV and children remain, but matching can no longer resume there.\n\nOn the stage\nThe blue path runs from earlier prefix \n𝑃\nP to shared prefix \n𝑀\nM. State survives at \n𝑃\n=\n4,536\nP=4,536; at \n𝑀\n=\n5,514\nM=5,514, mamba_value is None, shown as a red dashed tombstone.\nThe old-user leaf can retain state, but that state includes a different tail and cannot serve the new request. The orange new tail ends at \n𝐸\n=\n5,558\nE=5,558 and must be computed.\nToken matching still reaches \n𝑀\nM. Restore candidates skip \n𝑀\nM and stop at \n𝑃\nP, so recomputation spans \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E, not only \n𝑀\n→\n𝐸\nM→E.\nEviction frees finite snapshot storage. A tombstone releases that node’s Mamba state while keeping its token path, full-attention KV and children; it does not create an unlimited supply of resume points. The source gives no storage total, so this step assigns no MiB value.\nTwo placement rules side by side: llama.cpp places points by position, at fixed distances from the prompt end, ignoring content (Step 4); SGLang’s candidate points are placed by content — radix-tree nodes form where requests start to fork, here the end of the system prompt every request shares.\nFormula and symbols\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\nSymbol\tMeaning\tSource\n\n𝑉\n(\n𝑛\n)\nV(n)\tWhether node \n𝑛\nn still has restorable Mamba state\tWhether its mamba_value is present\n\npath\n⁡\n(\n𝑀\n)\npath(M)\tNodes from root to match \n𝑀\nM\tRadix-tree matching\n\n𝑃\nP\tNewest path position with state\tBest candidate\n\n𝑅\nR\tPositions recomputed after restore\tCalculated in this step\nThe numbers on the stage\n\n𝑀\nM is a tombstone, and the old user is not on the new request’s shared-prefix path. The newest usable candidate is therefore \n𝑃\n=\n4,536\nP=4,536:\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba can select an unlocked internal node; _tombstone_internal_node only sets node.mamba_value to None. That operation does not delete its children or full-attention KV. By contrast, evict_full starts with unlocked leaves; this step does not apply the internal-node rule to every leaf.\n\nThere is another important boundary: _split_node sets new_node.mamba_value = None, with a comment that Mamba cache cannot be split. A content boundary created by a branch therefore does not automatically carry a usable state.\n\nFurther reading\nzero-to-sglang Part II Chapter 8: RadixAttention and Prefix Caching covers sharing, matching and eviction for full-attention KV.\nThe chapter’s code walkthrough examines mini-sglang’s prefix cache; it does not replace this chapter’s pinned MambaRadixCache source.\nNext\n\nThe chapter’s answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. Chapter 4 Step 1 starts a new line with a constructed tensor job: moving from 4 to 8 GPUs saves 4 ms of compute but adds 5 ms of communication, so the total grows by 1 ms.\n\nSources: SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598, python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357; Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-390-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 6 步 · 墓碑留下路径，拿走恢复能力\n\n一句话。 内部节点的 Mamba state 可以独立淘汰；token 边、全注意力 KV 和子节点仍在，但匹配不能再从这里恢复。\n\n图上是什么\n蓝色路径从更早前缀 \n𝑃\nP 到共同前缀 \n𝑀\nM。\n𝑃\n=\n4,536\nP=4,536 仍有 state；\n𝑀\n=\n5,514\nM=5,514 的 mamba_value 已置为 None，所以画成红色虚线墓碑。\n旧 user 的叶节点仍可有 state，但它已经包含不同尾部，不能服务新请求。橙色新尾部 \n𝐸\n=\n5,558\nE=5,558 必须计算。\ntoken 匹配仍能沿树到 \n𝑀\nM，恢复候选却跳过 \n𝑀\nM、停回 \n𝑃\nP。因此重算覆盖 \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E，不是只算 \n𝑀\n→\n𝐸\nM→E。\n淘汰释放有限的快照容量。墓碑释放这个节点的 Mamba state，但保留 token 路径、全注意力 KV 和子节点；可恢复点并不是无限供应的。原文没有给容量总数，本步不填 MiB 数。\n两种打点方式对照：llama.cpp 按位置打，点在离 prompt 末尾固定距离处，不看内容（第 4 步）；SGLang 的候选点按内容打，radix 树节点在请求开始分叉的位置形成——本例就是所有请求共享 system 的末尾。\n公式与符号\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\n符号\t是什么\t从哪来\n\n𝑉\n(\n𝑛\n)\nV(n)\t节点 \n𝑛\nn 是否仍有可恢复的 Mamba state\t节点的 mamba_value 是否非空\n\npath\n⁡\n(\n𝑀\n)\npath(M)\t从 root 到匹配位置 \n𝑀\nM 的节点路径\tradix 树匹配\n\n𝑃\nP\t路径上最新仍满足 \n𝑉\n(\n𝑛\n)\n=\n1\nV(n)=1 的位置\t_match_prefix_helper 的最佳候选\n\n𝑅\nR\t从恢复点到新末尾的重算位置数\t本步计算\n代入图上的数\n\n𝑀\nM 是墓碑，旧 user 又不在新请求的共同前缀路径上，所以最新可用候选是 \n𝑃\n=\n4,536\nP=4,536：\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba 能选择未加锁的内部节点；_tombstone_internal_node 只把 node.mamba_value 设为 None。这一步本身不删除其子节点或全注意力 KV。相对地，evict_full 从未加锁叶节点开始回收；本步不把内部节点的规则套到所有叶节点。\n\n另一个边界也很重要：_split_node 会给新父节点写入 new_node.mamba_value = None，注释说明 Mamba cache 不能随 token 边切开。因此「分叉处形成内容边界」不等于「这个边界自动带有可用 state」。\n\n延伸阅读\nzero-to-sglang 第 2 部分第 8 章：RadixAttention 与前缀缓存 讲全注意力 KV 的共享、匹配和淘汰。\n同章代码篇 对照 mini-sglang 的前缀缓存实现；它不替代本章核对的 MambaRadixCache 固定源码。\n接下来\n\n本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。第 4 章第 1 步另起一条线，用一份构造的张量工作做对照：从 4 卡到 8 卡，计算少花 4 ms，通信多花 5 ms，总时间反而多 1 ms。\n\n来源：SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598 的 python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357；Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "en-430-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "Step 6 · A tombstone keeps the path but loses restoration\n\nOne sentence. An internal node’s Mamba state can be evicted independently; its token edges, full-attention KV and children remain, but matching can no longer resume there.\n\nOn the stage\nThe blue path runs from earlier prefix \n𝑃\nP to shared prefix \n𝑀\nM. State survives at \n𝑃\n=\n4,536\nP=4,536; at \n𝑀\n=\n5,514\nM=5,514, mamba_value is None, shown as a red dashed tombstone.\nThe old-user leaf can retain state, but that state includes a different tail and cannot serve the new request. The orange new tail ends at \n𝐸\n=\n5,558\nE=5,558 and must be computed.\nToken matching still reaches \n𝑀\nM. Restore candidates skip \n𝑀\nM and stop at \n𝑃\nP, so recomputation spans \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E, not only \n𝑀\n→\n𝐸\nM→E.\nEviction frees finite snapshot storage. A tombstone releases that node’s Mamba state while keeping its token path, full-attention KV and children; it does not create an unlimited supply of resume points. The source gives no storage total, so this step assigns no MiB value.\nTwo placement rules side by side: llama.cpp places points by position, at fixed distances from the prompt end, ignoring content (Step 4); SGLang’s candidate points are placed by content — radix-tree nodes form where requests start to fork, here the end of the system prompt every request shares.\nFormula and symbols\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\nSymbol\tMeaning\tSource\n\n𝑉\n(\n𝑛\n)\nV(n)\tWhether node \n𝑛\nn still has restorable Mamba state\tWhether its mamba_value is present\n\npath\n⁡\n(\n𝑀\n)\npath(M)\tNodes from root to match \n𝑀\nM\tRadix-tree matching\n\n𝑃\nP\tNewest path position with state\tBest candidate\n\n𝑅\nR\tPositions recomputed after restore\tCalculated in this step\nThe numbers on the stage\n\n𝑀\nM is a tombstone, and the old user is not on the new request’s shared-prefix path. The newest usable candidate is therefore \n𝑃\n=\n4,536\nP=4,536:\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba can select an unlocked internal node; _tombstone_internal_node only sets node.mamba_value to None. That operation does not delete its children or full-attention KV. By contrast, evict_full starts with unlocked leaves; this step does not apply the internal-node rule to every leaf.\n\nThere is another important boundary: _split_node sets new_node.mamba_value = None, with a comment that Mamba cache cannot be split. A content boundary created by a branch therefore does not automatically carry a usable state.\n\nFurther reading\nzero-to-sglang Part II Chapter 8: RadixAttention and Prefix Caching covers sharing, matching and eviction for full-attention KV.\nThe chapter’s code walkthrough examines mini-sglang’s prefix cache; it does not replace this chapter’s pinned MambaRadixCache source.\nNext\n\nThe chapter’s answer is that identical tokens provide a matchable path, while only a separately saved state on that path provides a resume point. Chapter 4 Step 1 starts a new line with a constructed tensor job: moving from 4 to 8 GPUs saves 4 ms of compute but adds 5 ms of communication, so the total grows by 1 ms.\n\nSources: SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598, python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357; Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707.",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    },
+    {
+      "name": "zh-430-s6",
+      "counter": "06 / 06",
+      "expanded": "true",
+      "open": true,
+      "focusInside": true,
+      "text": "第 6 步 · 墓碑留下路径，拿走恢复能力\n\n一句话。 内部节点的 Mamba state 可以独立淘汰；token 边、全注意力 KV 和子节点仍在，但匹配不能再从这里恢复。\n\n图上是什么\n蓝色路径从更早前缀 \n𝑃\nP 到共同前缀 \n𝑀\nM。\n𝑃\n=\n4,536\nP=4,536 仍有 state；\n𝑀\n=\n5,514\nM=5,514 的 mamba_value 已置为 None，所以画成红色虚线墓碑。\n旧 user 的叶节点仍可有 state，但它已经包含不同尾部，不能服务新请求。橙色新尾部 \n𝐸\n=\n5,558\nE=5,558 必须计算。\ntoken 匹配仍能沿树到 \n𝑀\nM，恢复候选却跳过 \n𝑀\nM、停回 \n𝑃\nP。因此重算覆盖 \n𝑃\n→\n𝑀\n→\n𝐸\nP→M→E，不是只算 \n𝑀\n→\n𝐸\nM→E。\n淘汰释放有限的快照容量。墓碑释放这个节点的 Mamba state，但保留 token 路径、全注意力 KV 和子节点；可恢复点并不是无限供应的。原文没有给容量总数，本步不填 MiB 数。\n两种打点方式对照：llama.cpp 按位置打，点在离 prompt 末尾固定距离处，不看内容（第 4 步）；SGLang 的候选点按内容打，radix 树节点在请求开始分叉的位置形成——本例就是所有请求共享 system 的末尾。\n公式与符号\n\n𝑉\n(\n𝑛\n)\n=\n1\n  \n⟺\n  \n𝑛\n.\nmamba_value\n≠\nNone\nV(n)=1⟺n.mamba_value\n\n=None\n\n𝑃\n=\nmax\n⁡\n{\npos\n⁡\n(\n𝑛\n)\n:\n𝑛\n∈\npath\n⁡\n(\n𝑀\n)\n,\n \n𝑉\n(\n𝑛\n)\n=\n1\n}\n,\n𝑅\n=\n𝐸\n−\n𝑃\nP=max{pos(n):n∈path(M), V(n)=1},R=E−P\n\n符号\t是什么\t从哪来\n\n𝑉\n(\n𝑛\n)\nV(n)\t节点 \n𝑛\nn 是否仍有可恢复的 Mamba state\t节点的 mamba_value 是否非空\n\npath\n⁡\n(\n𝑀\n)\npath(M)\t从 root 到匹配位置 \n𝑀\nM 的节点路径\tradix 树匹配\n\n𝑃\nP\t路径上最新仍满足 \n𝑉\n(\n𝑛\n)\n=\n1\nV(n)=1 的位置\t_match_prefix_helper 的最佳候选\n\n𝑅\nR\t从恢复点到新末尾的重算位置数\t本步计算\n代入图上的数\n\n𝑀\nM 是墓碑，旧 user 又不在新请求的共同前缀路径上，所以最新可用候选是 \n𝑃\n=\n4,536\nP=4,536：\n\n𝑅\n=\n5,558\n−\n4,536\n=\n1,022\nR=5,558−4,536=1,022\n\nevict_mamba 能选择未加锁的内部节点；_tombstone_internal_node 只把 node.mamba_value 设为 None。这一步本身不删除其子节点或全注意力 KV。相对地，evict_full 从未加锁叶节点开始回收；本步不把内部节点的规则套到所有叶节点。\n\n另一个边界也很重要：_split_node 会给新父节点写入 new_node.mamba_value = None，注释说明 Mamba cache 不能随 token 边切开。因此「分叉处形成内容边界」不等于「这个边界自动带有可用 state」。\n\n延伸阅读\nzero-to-sglang 第 2 部分第 8 章：RadixAttention 与前缀缓存 讲全注意力 KV 的共享、匹配和淘汰。\n同章代码篇 对照 mini-sglang 的前缀缓存实现；它不替代本章核对的 MambaRadixCache 固定源码。\n接下来\n\n本章的回答是：相同 token 给出可匹配的路径，只有该路径上另存的 state 才给出可恢复的位置。第 4 章第 1 步另起一条线，用一份构造的张量工作做对照：从 4 卡到 8 卡，计算少花 4 ms，通信多花 5 ms，总时间反而多 1 ms。\n\n来源：SGLang 385903b0acd69455cb688b5cb5e3afcc0fd91598 的 python/sglang/srt/mem_cache/mamba_radix_cache.py:861-919,1086-1126,1208-1241,1354-1357；Awesome-ML-SYS-Tutorial/engineer/hybrid-prefix-cache/readme.md:660-707。",
+      "bodyOverflow": 0,
+      "pageOverflow": 0,
+      "rawMath": false,
+      "katexErrors": 0,
+      "katexOverflow": [],
+      "tableOverflow": [
+        0
+      ],
+      "closed": {
+        "open": false,
+        "focus": true
+      },
+      "failures": []
+    }
+  ],
+  "failures": []
+}

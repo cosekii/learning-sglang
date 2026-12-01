@@ -1,0 +1,246 @@
+{
+  "failures": [],
+  "stateCount": 24,
+  "states": [
+    {
+      "name": "s4-en-1440-direct-p0",
+      "step": 4,
+      "phase": 0,
+      "minFont": 13.178353658536587,
+      "text": "loops Checkpoint · copy the whole state at one position O = previous prompt end · fixed copies: O − 1,024, O − 4 0 saved state P = 4,536 O − 1,024 Positions are schematic; 1,022 is position arithmetic. Logged article example; recomputation stays approximate.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-en-1440-direct-p5",
+      "step": 4,
+      "phase": 5,
+      "minFont": 13.178353658536587,
+      "text": "loops Checkpoint · copy the whole state at one position O = previous prompt end · fixed copies: O − 1,024, O − 4 0 saved state P = 4,536 O − 1,024 match ends · no copy 5,514 new end E 5,558 44 new old-tail copy rejected O − 4 978 + 44 = 1,022 positions · P → M → E log: about 1,020 recomputed tokens 44 new + ≈976 revisited Each saved state = extra full copy · finite storage, bytes not given Positions are schematic; 1,022 is position arithmetic. Logged article example; recomputation stays approximate.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-en-1440-previous-p0",
+      "step": 4,
+      "phase": 0,
+      "minFont": 13.178353658536587,
+      "text": "loops Checkpoint · copy the whole state at one position O = previous prompt end · fixed copies: O − 1,024, O − 4 0 saved state P = 4,536 O − 1,024 Positions are schematic; 1,022 is position arithmetic. Logged article example; recomputation stays approximate.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-en-1440-previous-p5",
+      "step": 4,
+      "phase": 5,
+      "minFont": 13.178353658536587,
+      "text": "loops Checkpoint · copy the whole state at one position O = previous prompt end · fixed copies: O − 1,024, O − 4 0 saved state P = 4,536 O − 1,024 match ends · no copy 5,514 new end E 5,558 44 new old-tail copy rejected O − 4 978 + 44 = 1,022 positions · P → M → E log: about 1,020 recomputed tokens 44 new + ≈976 revisited Each saved state = extra full copy · finite storage, bytes not given Positions are schematic; 1,022 is position arithmetic. Logged article example; recomputation stays approximate.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-1440-direct-p0",
+      "step": 4,
+      "phase": 0,
+      "minFont": 14.114710365853657,
+      "text": "循环 checkpoint · 抄下某个位置的整份 state O = 上一条 prompt 末尾 · 固定副本：O − 1,024、O − 4 0 已存 state P = 4,536 O − 1,024 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-1440-direct-p5",
+      "step": 4,
+      "phase": 5,
+      "minFont": 14.114710365853657,
+      "text": "循环 checkpoint · 抄下某个位置的整份 state O = 上一条 prompt 末尾 · 固定副本：O − 1,024、O − 4 0 已存 state P = 4,536 O − 1,024 匹配结束 · 没有副本 5,514 新末尾 E 5,558 44 新增 旧尾部副本 不可用 O − 4 978 + 44 = 1,022 个位置 · P → M → E 日志：约 1,020 个重算 token 44 新增 + ≈976 个重走 每份已存 state 都是额外完整副本 · 容量有限，未给字节数 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-1440-previous-p0",
+      "step": 4,
+      "phase": 0,
+      "minFont": 14.114710365853657,
+      "text": "循环 checkpoint · 抄下某个位置的整份 state O = 上一条 prompt 末尾 · 固定副本：O − 1,024、O − 4 0 已存 state P = 4,536 O − 1,024 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-1440-previous-p5",
+      "step": 4,
+      "phase": 5,
+      "minFont": 14.114710365853657,
+      "text": "循环 checkpoint · 抄下某个位置的整份 state O = 上一条 prompt 末尾 · 固定副本：O − 1,024、O − 4 0 已存 state P = 4,536 O − 1,024 匹配结束 · 没有副本 5,514 新末尾 E 5,558 44 新增 旧尾部副本 不可用 O − 4 978 + 44 = 1,022 个位置 · P → M → E 日志：约 1,020 个重算 token 44 新增 + ≈976 个重走 每份已存 state 都是额外完整副本 · 容量有限，未给字节数 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-390-direct-p0",
+      "step": 4,
+      "phase": 0,
+      "minFont": 11.760190217391305,
+      "text": "循环 checkpoint O = 上一条 prompt 末尾 匹配：前 5,514 个 token 相同 0 已存 P = 4,536 O − 1,024 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-390-direct-p5",
+      "step": 4,
+      "phase": 5,
+      "minFont": 11.760190217391305,
+      "text": "循环 checkpoint O = 上一条 prompt 末尾 匹配：前 5,514 个 token 相同 0 已存 P = 4,536 O − 1,024 无副本 5,514 5,558 44 新增 旧副本 × O − 4 978 + 44 = 1,022 ≈1,020 个重算 token（日志） 44 新增 + ≈976 个重走 恢复最新可用副本 每份 = 额外完整副本 · 容量有限 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-390-previous-p0",
+      "step": 4,
+      "phase": 0,
+      "minFont": 11.760190217391305,
+      "text": "循环 checkpoint O = 上一条 prompt 末尾 匹配：前 5,514 个 token 相同 0 已存 P = 4,536 O − 1,024 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s4-zh-390-previous-p5",
+      "step": 4,
+      "phase": 5,
+      "minFont": 11.760190217391305,
+      "text": "循环 checkpoint O = 上一条 prompt 末尾 匹配：前 5,514 个 token 相同 0 已存 P = 4,536 O − 1,024 无副本 5,514 5,558 44 新增 旧副本 × O − 4 978 + 44 = 1,022 ≈1,020 个重算 token（日志） 44 新增 + ≈976 个重走 恢复最新可用副本 每份 = 额外完整副本 · 容量有限 位置间距是示意；1,022 是位置算式。 原文日志例；重算 token 保留约数。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-en-1440-direct-p0",
+      "step": 6,
+      "phase": 0,
+      "minFont": 13.178353658536587,
+      "text": "loops MambaRadixCache · a token path can outlive its state evict one internal mamba_value · keep its KV and children root earlier prefix P 4,536 state kept ✓ A branch boundary does not guarantee a saved state. Pinned SGLang eviction; positions are schematic.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-en-1440-direct-p4",
+      "step": 6,
+      "phase": 4,
+      "minFont": 13.178353658536587,
+      "text": "loops MambaRadixCache · a token path can outlive its state evict one internal mamba_value · keep its KV and children root earlier prefix P 4,536 state kept ✓ shared prefix M 5,514 mamba_value = None tombstone · path only old user state kept ✓ new tail E compute token match still reaches M · state restore stops at P P → M → E · 1,022 positions to recompute finite snapshot storage · old-user state cannot serve a different tail by position (llama.cpp, Step 4): fixed tail offsets · by content (SGLang): fork boundaries A branch boundary does not guarantee a saved state. Pinned SGLang eviction; positions are schematic.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-en-1440-previous-p0",
+      "step": 6,
+      "phase": 0,
+      "minFont": 13.178353658536587,
+      "text": "loops MambaRadixCache · a token path can outlive its state evict one internal mamba_value · keep its KV and children root earlier prefix P 4,536 state kept ✓ A branch boundary does not guarantee a saved state. Pinned SGLang eviction; positions are schematic.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-en-1440-previous-p4",
+      "step": 6,
+      "phase": 4,
+      "minFont": 13.178353658536587,
+      "text": "loops MambaRadixCache · a token path can outlive its state evict one internal mamba_value · keep its KV and children root earlier prefix P 4,536 state kept ✓ shared prefix M 5,514 mamba_value = None tombstone · path only old user state kept ✓ new tail E compute token match still reaches M · state restore stops at P P → M → E · 1,022 positions to recompute finite snapshot storage · old-user state cannot serve a different tail by position (llama.cpp, Step 4): fixed tail offsets · by content (SGLang): fork boundaries A branch boundary does not guarantee a saved state. Pinned SGLang eviction; positions are schematic.",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-1440-direct-p0",
+      "step": 6,
+      "phase": 0,
+      "minFont": 14.114710365853657,
+      "text": "循环 MambaRadixCache · token 路径可以比 state 活得久 淘汰内部节点的 mamba_value · 保留 KV 和子节点 root 更早前缀 P 4,536 state 保留 ✓ 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-1440-direct-p4",
+      "step": 6,
+      "phase": 4,
+      "minFont": 14.114710365853657,
+      "text": "循环 MambaRadixCache · token 路径可以比 state 活得久 淘汰内部节点的 mamba_value · 保留 KV 和子节点 root 更早前缀 P 4,536 state 保留 ✓ 共同前缀 M 5,514 mamba_value = None 墓碑 · 只留路径 旧 user state 保留 ✓ 新尾部 E 待计算 token 匹配仍到 M · state 恢复停在 P P → M → E · 1,022 个位置要重算 快照容量有限 · 旧 user 的 state 不能用于不同尾部 按位置（llama.cpp，第 4 步）：离尾部固定距离 · 按内容（SGLang）：分叉边界 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-1440-previous-p0",
+      "step": 6,
+      "phase": 0,
+      "minFont": 14.114710365853657,
+      "text": "循环 MambaRadixCache · token 路径可以比 state 活得久 淘汰内部节点的 mamba_value · 保留 KV 和子节点 root 更早前缀 P 4,536 state 保留 ✓ 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-1440-previous-p4",
+      "step": 6,
+      "phase": 4,
+      "minFont": 14.114710365853657,
+      "text": "循环 MambaRadixCache · token 路径可以比 state 活得久 淘汰内部节点的 mamba_value · 保留 KV 和子节点 root 更早前缀 P 4,536 state 保留 ✓ 共同前缀 M 5,514 mamba_value = None 墓碑 · 只留路径 旧 user state 保留 ✓ 新尾部 E 待计算 token 匹配仍到 M · state 恢复停在 P P → M → E · 1,022 个位置要重算 快照容量有限 · 旧 user 的 state 不能用于不同尾部 按位置（llama.cpp，第 4 步）：离尾部固定距离 · 按内容（SGLang）：分叉边界 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-390-direct-p0",
+      "step": 6,
+      "phase": 0,
+      "minFont": 11.760190217391305,
+      "text": "循环 MambaRadixCache token 路径和 state 分开淘汰 更早前缀 P 4,536 state 保留 ✓ 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-390-direct-p4",
+      "step": 6,
+      "phase": 4,
+      "minFont": 11.760190217391305,
+      "text": "循环 MambaRadixCache token 路径和 state 分开淘汰 更早前缀 P 4,536 state 保留 ✓ 共同前缀 M 5,514 state = None 墓碑：只留路径 旧 user state 保留 ✓ 新尾部 E 待计算 匹配到 M · 恢复停在 P P → M → E · 1,022 个位置重算 快照容量有限 · KV 和子节点保留 按位置（llama.cpp）：离尾部固定距离 按内容（SGLang）：分叉边界 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-390-previous-p0",
+      "step": 6,
+      "phase": 0,
+      "minFont": 11.760190217391305,
+      "text": "循环 MambaRadixCache token 路径和 state 分开淘汰 更早前缀 P 4,536 state 保留 ✓ 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    },
+    {
+      "name": "s6-zh-390-previous-p4",
+      "step": 6,
+      "phase": 4,
+      "minFont": 11.760190217391305,
+      "text": "循环 MambaRadixCache token 路径和 state 分开淘汰 更早前缀 P 4,536 state 保留 ✓ 共同前缀 M 5,514 state = None 墓碑：只留路径 旧 user state 保留 ✓ 新尾部 E 待计算 匹配到 M · 恢复停在 P P → M → E · 1,022 个位置重算 快照容量有限 · KV 和子节点保留 按位置（llama.cpp）：离尾部固定距离 按内容（SGLang）：分叉边界 分叉边界不保证已经保存 state。 固定版 SGLang 淘汰逻辑；位置是示意。",
+      "overlaps": [],
+      "svgOverflow": [],
+      "pageOverflow": 0
+    }
+  ]
+}
