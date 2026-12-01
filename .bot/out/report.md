@@ -1,3 +1,25 @@
+## 2026-11-30 17:05 PST · lane d · Voxt-20 复审六项修复与 Ch.5 矩阵证据
+
+- **范围**：起于已推 `16655006`，按 reviewer 的 6 条修复逐项改。仍只动 Voxt 第 5 章（组件、双语 deep、MDX、`numbers.ts`、生成 transcript）和第 17 章 deep 的一行回指；未改其他书、第 1 本受保护英文或 `.bot/memory/`。提交见本轮末尾。
+
+- **1 · Step 4 配错预设 ID（真实性）**：把 `demo`/`office` 换成真实预设 `openai`、`ollama`、`deepseek`。`Missing(openai,false)=key`（有地址和默认模型、无钥匙、需要钥匙），`Missing(ollama,false)=""`（`keyOptional`），`Missing(deepseek,true)=""`（存了钥匙和模型）。舞台逐卡画出 `Missing()` 结果，再画 `Ready() → ollama → deepseek` 并写明 `openai left out`（预设顺序），末相 `3 saved · 2 ready`。未知 ID 归 `MissingEndpoint`、`Ready` 只走已知预设，已写进双语 deep 第 4 节与 `providers_test.go:23-37` 对照。
+
+- **2 · Step 8 结束与重试（事实）**：改为「`[DONE]` **或** 非空 `finish_reason` 都算完整结束」。只有两者都没有、且流结束时，`readStream` 才返回 `CodeNetwork`「stream ended early」。舞台末相对照写明 `no [DONE], no finish reason → FAILED · CodeNetwork`，并标 `text already sent → not retried`。双语 deep 新增「Retry after output」段：`Client.Chat` 在有输出后不重试，除非调用方设 `RetryPrivateStream` 原子丢弃私有输出；默认 nil 不重试，`TestOpenAIStreamTruncated` 只发一次请求；`livepolish.go` 是那条私有丢弃路径。第 17 章回指同步改为「`[DONE]` 或结束原因结束；两者都没有时断掉就失败」，删掉原来的「会重试」。
+
+- **3 · Step 8 payload 合法（事实）**：舞台不再写顶层 `delta`。行改为展示 `choices[0].delta.content` 的值，副标题写「each row adds a piece of the text」，脚注标明 `Abbreviated SSE · key: choices[].delta.content`；deep 给出完整合法 payload `{"choices":[{"delta":{"content":"Hel"}}]}`（对照 `openai_test.go:151-155`）。
+
+- **4 · Step 7 三轮 vs 三字段（事实）**：caption 与舞台限制改为「最多三轮 / at most three rounds」。双语 deep 说明 `for range 3` 限制的是轮数；一轮可同时删 `temperature` 和 `top_p`，也可一次清掉整个 `ExtraBody`，所以字段数可超过三。单字段构造例保留。
+
+- **5 · deep drawer 手机横溢**：按现有 Voxt `<wbr>` 写法，把双语 deep 里所有 `Voxt/…`、`docs/…` 路径与 `sglang-omni@<hash>` 基线包进 `<code>` 并插入断行点。`BASE=4387 SLUG=language-model-connection TOTAL=08 STEPS=1..8 node .bot/out/voxt16-deep-overflow.mjs` 复测 **64 项**（8 步 × 英中 × 桌面/360/390/430）`failures=0`，所有 `.deep-body` `scrollWidth=clientWidth`；360 px 英中均为 360/360。
+
+- **6 · EVAL 证据与评分（本轮新增）**：新写 `.bot/out/voxt20-lm-audit.mjs`，跑 **8 步 × {en-desktop, zh-desktop, zh-390} × {direct, previous-step} = 48 个入口**，每入口捕获逐相状态并保存首末两相 PNG（共 **96 张**），断言 counter、`data-animation-step`、final phase、语言、viewBox 宽度、首末可见文字变化（每入口至少 **4** 处文字变化）、无文字重叠、无 SVG 文字出界、桌面最低字号、direct 与前步入口末相文字一致。结果 **48 入口、0 failures**，桌面最低字号 **11.311 CSS px**。前步入口：s>1 用 `?step=s-1` + ArrowRight；s=1 用第 4 章末步 + 下一章链接。代表图 `.bot/out/voxt20-lm-audit/en-desktop-direct-s4-final.png`、`zh-390-direct-s8-final.png`、`en-desktop-direct-s7-final.png`。
+
+- **作者评分卡（不是协调 verdict）**：8 步易读 R1–R6 全部 **12/12**（合计 96/96），冷读洞 **0**。24 分项合计 **181/192**：Step 4／7／8 各 22，其余各 23；扣分都是本步结构性的 #1（本章讲连接结构，没有成本数字）和 #2（`preset`、`stream_options`、`finish reason` 只在舞台例子或 deep 展开）。R1 复述依次为：「一次请求把文字、模型名和钥匙送到地址选定的那一家服务」「只换地址，请求可以留在这台 Mac，也可以发到另一台电脑」「地址和模型名存设置、完整钥匙存钥匙串，名字带种类所以 llm 和 asr 是分开的项目」「用之前先查配置缺不缺东西，什么都不缺的才拿来用」「模型名进 model、文字进 messages」「钥匙跟在 Bearer 后面进请求头，不进正文」「服务器拒了一个字段就把它去掉重发，最多三轮」「回复一段段来，[DONE] 或结束原因结束它，发过文字后断掉就不重试」。
+
+- **硬门（本轮重跑）**：build **73 页**；`BOOK=voxt ONLY=5` transcript **8 步 0 flags**；readability **8/8 步 0 机械问题**；deep-check **5** 与 **17**；zh-check 全清；英中 mobile 三宽度通过；中文 STEP=3/4/7/8 字号门通过；deep overflow 64 项 0 失败；矩阵 48 入口 0 失败；`git diff --check` 干净。
+
+- **边界**：当前模型不支持图像输入，未声称看过 PNG 或视觉通过；布局结论来自真实浏览器 DOM、相位、几何与脚本断言。未跑全站回归、真实 Voxt、模型或 GPU。4387 dev server 与本轮 Chrome 收尾关闭。Voxt-20 是否关闭归协调固定复审。
+
 ## 2026-11-30 17:02 PST · lane k2 · Z19b 收尾、ML-32 与 ML-36
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `c0b0cd27`，工作树干净。先处理主人指出的两处 Z19b 收尾，再按本书开放 P2 顺序取 **ML-32／36** 两个名额；未返工 ML-47／63／67／31／59，未改其他书、第 1 本受保护英文或 `.bot/memory/`。下一轮继续 **ML-54→56→57→64**，不先做 Z21b。

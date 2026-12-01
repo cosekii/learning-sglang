@@ -44,13 +44,13 @@ Three things have one destination. Next, compare an address on this Mac with an 
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- Session messages passed to the language model: `Voxt/internal/session/headstart.go:349-352`.
-- Model and messages in the request body: `Voxt/internal/llm/openai.go:73-85,103-104`.
-- Request destination and authorization header: `Voxt/internal/llm/openai.go:177-211`; `Voxt/internal/llm/openai_http.go:22-25,38-66`.
-- Key retrieval when a session opens a provider: `Voxt/remote_link.go:189-200`.
-- Key-optional presets, including custom and local services: `Voxt/internal/llm/presets.json:6-7,14,20`.
+- Session messages passed to the language model: <code>Voxt/<wbr>internal/<wbr>session/<wbr>headstart.go:349-352</code>.
+- Model and messages in the request body: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:73-85,<wbr>103-104</code>.
+- Request destination and authorization header: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-211</code>; <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-25,<wbr>38-66</code>.
+- Key retrieval when a session opens a provider: <code>Voxt/<wbr>remote_link.go:189-200</code>.
+- Key-optional presets, including custom and local services: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.json:6-7,<wbr>14,<wbr>20</code>.
 
 ## Step 2 · The address picks the destination
 
@@ -87,13 +87,13 @@ The address chooses the destination. Next, open one setup and see where Voxt get
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- Address resolution and allowed URL forms: `Voxt/internal/llm/presets.go:92-138`.
-- Loopback, private-network and local-name classification without DNS lookup: `Voxt/internal/providers/providers.go:92-117`.
-- The resolved address used for the chat request: `Voxt/internal/llm/openai.go:177-211`.
-- The HTTP request sent to that URL: `Voxt/internal/llm/openai_http.go:22-38,63-71`.
-- Ollama's public local preset and optional key: `Voxt/internal/llm/presets.json:6`.
+- Address resolution and allowed URL forms: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.go:92-138</code>.
+- Loopback, private-network and local-name classification without DNS lookup: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:92-117</code>.
+- The resolved address used for the chat request: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-211</code>.
+- The HTTP request sent to that URL: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-38,<wbr>63-71</code>.
+- Ollama's public local preset and optional key: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.json:6</code>.
 
 ## Step 3 · Settings and Keychain
 
@@ -137,49 +137,50 @@ The saved setup supplies the address and model, and the Keychain supplies the ke
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- Settings document and storage boundary: `Voxt/internal/settings/settings.go:1-5`; `Voxt/internal/settings/service.go:16`.
-- Provider fields and excluded key: `Voxt/internal/settings/providers.go:17-28,39-43`.
-- Keychain account naming, kind included: `Voxt/internal/providers/providers.go:35-37`.
-- Keychain service, access boundary and background-call requirement: `Voxt/internal/secrets/secrets.go:1-19,34-49`.
-- Key retrieval and saving through standard input: `Voxt/internal/secrets/secrets.go:85-117`.
-- Save order and setup update: `Voxt/remote_dialog_controller.go:229-274`.
-- Session-time key retrieval: `Voxt/remote_link.go:189-200`.
+- Settings document and storage boundary: <code>Voxt/<wbr>internal/<wbr>settings/<wbr>settings.go:1-5</code>; <code>Voxt/<wbr>internal/<wbr>settings/<wbr>service.go:16</code>.
+- Provider fields and excluded key: <code>Voxt/<wbr>internal/<wbr>settings/<wbr>providers.go:17-28,<wbr>39-43</code>.
+- Keychain account naming, kind included: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:35-37</code>.
+- Keychain service, access boundary and background-call requirement: <code>Voxt/<wbr>internal/<wbr>secrets/<wbr>secrets.go:1-19,<wbr>34-49</code>.
+- Key retrieval and saving through standard input: <code>Voxt/<wbr>internal/<wbr>secrets/<wbr>secrets.go:85-117</code>.
+- Save order and setup update: <code>Voxt/<wbr>remote_dialog_controller.go:229-274</code>.
+- Session-time key retrieval: <code>Voxt/<wbr>remote_link.go:189-200</code>.
 
 ## Step 4 · Which setups are ready
 
-> **In one line:** Before a setup can be used, Voxt checks it for a missing endpoint, model, key or allowed address; only setups with nothing missing are offered.
+> **In one line:** Before a setup can be used, Voxt checks it for a missing endpoint, model, key or allowed address; only setups whose `Missing` result is empty are offered.
 
 ### On the stage
 
-- The picture builds in order: three saved setups arrive by name, then each shows its address, model and key lines, then a status appears, and finally the counts `3 saved · 2 ready · 1 missing a key`.
-- `demo` is a constructed external setup. It has an address and a model but no saved key, and its service requires one, so it is not ready.
-- `ollama` is a constructed local setup. It has no key, but its preset is key-optional, so it is ready without one.
-- `office` is a constructed external setup with a saved key, so it is ready.
-- Red marks the one blocked setup. Red here means “missing”, not “error” or “secret”; the key itself stays neutral in this step.
-- `Ready()` keeps the ready setups and lists them in the presets' own order, not the order they were saved.
+- The picture builds in order: three saved setups named `openai`, `ollama` and `deepseek` arrive, then each shows its address, model and key lines, then its `Missing()` result, then a `Ready()` line listing `ollama` then `deepseek`, and finally the count `3 saved · 2 ready`.
+- `openai` is a real preset with a base URL and default model, but no key is saved and its service requires one, so `Missing(openai, false)` is `key` and it is not ready.
+- `ollama` is a real preset with a base URL and model and `keyOptional: true`, so `Missing(ollama, false)` is `""` and it is ready with no key.
+- `deepseek` is a real preset with a saved key and model `deepseek-v4-pro`, so `Missing(deepseek, true)` is `""` and it is ready.
+- Red marks the one blocked setup and its `key` result. Red here means “missing”, not “error” or “secret”; the key itself stays neutral.
+- The `Ready()` line keeps the ready setups in preset order. Among these three the preset order is `openai`, `ollama`, `deepseek`, so `Ready()` returns `ollama` then `deepseek` and leaves `openai` out.
 
 ### What Missing() checks, in order
 
 `Missing(p, hasKey)` returns the first thing a setup lacks, or `""` when it is ready:
 
-1. **endpoint** — the preset has a base URL, or the setup saved one. Otherwise `MissingEndpoint`.
+1. **endpoint** — the preset is known and has a base URL, or the setup saved one. An unknown ID falls here too (`!ok`), not under the key check. Otherwise `MissingEndpoint`.
 2. **model** — the setup's model, or the preset's default, is non-empty. Otherwise `MissingModel`.
-3. **key** — a key is saved, or the preset is `keyOptional`. Otherwise `MissingKey`.
+3. **key** — a key is saved, or the preset has `keyOptional`. Otherwise `MissingKey`.
 4. **address** — the address resolves to an allowed URL form. Otherwise `MissingAddress`.
 
-`Ready(s, hasKey)` walks the presets in their order and keeps each setup whose `Missing` is `""`. The order on the stage is preset order, so the local `ollama` setup can appear before an external one even if it was saved later.
+`Ready(s, hasKey)` walks `llm.Presets()` in the presets' own order and keeps each setup whose `Missing` is `""`. It never returns a setup whose ID is not a preset.
 
 ### The numbers on the stage
 
 | Quantity | Where it comes from | Result |
 |---|---|---:|
-| Saved setups shown | Three constructed cards | 3 |
-| Ready setups | `demo` blocked, `ollama` and `office` pass | 2 |
-| Missing a key | `demo` only | 1 |
+| Saved setups shown | Three real presets | 3 |
+| `Missing = "key"` | `openai`, no saved key, needs one | 1 |
+| `Missing = ""` | `ollama` (keyless) and `deepseek` (key saved) | 2 |
+| `Ready()` output | `ollama` then `deepseek`, preset order | 2 |
 
-The count is about this constructed drawing. Voxt can save more setups, and a setup can also be blocked by a missing endpoint, model or disallowed address, which this small set does not show.
+The count is about this constructed drawing. Voxt can save more setups, and a setup can also be blocked by a missing endpoint, an unknown ID, a missing model or a disallowed address, which this small set does not show.
 
 ### Scope
 
@@ -187,18 +188,19 @@ This step covers the language-model list. The speech-recognition list has the sa
 
 ### Next
 
-Only a ready setup gets used. Next, put the text and model into the request body.
+Only a setup whose `Missing` is empty gets used. Next, put the text and model into the request body.
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- `Missing` checks and the four missing kinds: `Voxt/internal/providers/providers.go:120-143`.
-- `Ready` filters setups in preset order: `Voxt/internal/providers/providers.go:145-157`.
-- Account naming used by both lists: `Voxt/internal/providers/providers.go:35-37`.
-- Speech-recognition readiness via the same idea: `Voxt/internal/providers/speech.go:137`.
-- Key-optional presets (`ollama`, `omlx`): `Voxt/internal/llm/presets.json:6-7`.
-- Required-key check before transport: `Voxt/internal/llm/openai.go:187-190`.
+- `Missing` checks and the four missing kinds: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:120-143</code>.
+- `Ready` filters setups in preset order: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:145-157</code>.
+- Account naming used by both lists: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:35-37</code>.
+- Speech-recognition readiness via the same idea: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>speech.go:137</code>.
+- The rig test with these three kinds: <code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers_test.go:23-37</code>.
+- Key-optional presets (`ollama`, `omlx`): <code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.json:6-7</code>.
+- Required-key check before transport: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:187-190</code>.
 
 ## Step 5 · Text and model in the body
 
@@ -230,13 +232,13 @@ The text and model now have their body fields. Next, attach the Keychain key wit
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- Assembled messages supplied to the backend: `Voxt/internal/session/headstart.go:349-352`.
-- Message roles and content, model fallback and body fields: `Voxt/internal/llm/openai.go:73-85,103-104,177-211`.
-- Chat Completions path selection: `Voxt/internal/llm/responses.go:33-39`.
-- JSON serialization, POST and content type: `Voxt/internal/llm/openai_http.go:22-50`.
-- The key's separate header: `Voxt/internal/llm/openai_http.go:51-65`.
+- Assembled messages supplied to the backend: <code>Voxt/<wbr>internal/<wbr>session/<wbr>headstart.go:349-352</code>.
+- Message roles and content, model fallback and body fields: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:73-85,<wbr>103-104,<wbr>177-211</code>.
+- Chat Completions path selection: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>responses.go:33-39</code>.
+- JSON serialization, POST and content type: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-50</code>.
+- The key's separate header: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:51-65</code>.
 
 ## Step 6 · The key enters the header
 
@@ -270,44 +272,44 @@ The request is complete. Next, see what Voxt does when the server rejects one fi
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- Session-time key retrieval: `Voxt/remote_link.go:189-200`.
-- Required and optional keys before transport: `Voxt/internal/llm/openai.go:177-190`.
-- `Bearer` prefix, empty-key behavior and header placement: `Voxt/internal/llm/openai_http.go:22-25,51-66`.
-- HTTP plaintext warning: `docs/get_started/voxt-tutorials/en/byok.md:17-19`; Chinese: `docs/get_started/voxt-tutorials/byok.md:17-19`.
-- Error scrubbing: `Voxt/internal/llm/openai.go:154-174`; rejection, malformed-body and stream cases: `Voxt/internal/llm/openai_test.go:241-269`.
+- Session-time key retrieval: <code>Voxt/<wbr>remote_link.go:189-200</code>.
+- Required and optional keys before transport: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-190</code>.
+- `Bearer` prefix, empty-key behavior and header placement: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-25,<wbr>51-66</code>.
+- HTTP plaintext warning: <code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>en/<wbr>byok.md:17-19</code>; Chinese: <code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>byok.md:17-19</code>.
+- Error scrubbing: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:154-174</code>; rejection, malformed-body and stream cases: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:241-269</code>.
 
 ## Step 7 · Drop a rejected field and resend
 
-> **In one line:** When a server rejects one request field with code 400, Voxt removes that field, rebuilds the body and sends once more, at most three fields.
+> **In one line:** When a server rejects a request field with code 400, Voxt removes what the error names, rebuilds the body and sends once more, at most three rounds.
 
 ### On the stage
 
-- The picture builds in order: the request body with `model`, `messages`, `stream_options` and `temperature` appears beside an empty server box; the first send gets a `400` that names `stream_options`; that row is struck out and marked dropped; a second send gets `200`; the three-field limit appears.
+- The picture builds in order: the request body with `model`, `messages`, `stream_options` and `temperature` appears beside an empty server box; the first send gets a `400` that names `stream_options`; that row is struck out and marked dropped; a second send gets `200`; the three-round limit appears.
 - The red `400` is the server's refusal. Red here means “rejected”, not “secret”.
-- `stream_options` is the one field shown being dropped. The same rule can drop `temperature`/`top_p`, the preset's extra body, or an optional image, one at a time.
+- `stream_options` is the one field shown being dropped. A round can remove more than one field: rejecting `temperature` also removes `top_p`, and turning off the preset's extra body removes every field in that map at once.
 - The two arrows are two sends of the same request, not two different requests. The second send carries the body without the dropped field.
 
 ### The relax loop
 
-After `send`, if the error is a `CodeBadRequest`, Voxt looks at the error detail and drops one thing, once each, up to three times:
+After `send`, if the error is a `CodeBadRequest`, Voxt looks at the error detail and drops one *thing* per round, up to three rounds:
 
 1. `stream_options` — when streaming requested usage and the server does not accept that option.
-2. `temperature` / `top_p` — a reasoning model that only allows its default.
-3. the preset's `ExtraBody` (for example a thinking switch) — a model that cannot turn it off.
-4. optional images — a model that takes no images.
+2. `temperature` / `top_p` — a reasoning model that only allows its default; this round removes both fields together.
+3. the preset's `ExtraBody` (for example a thinking switch) — a model that cannot turn it off; this round removes the whole map, however many fields it holds.
+4. optional images — a model that takes no images; this round removes every image, not one.
 
-Then it rebuilds the body and sends again. If the detail names none of these, or the fourth kind is not droppable, the loop stops and the error surfaces. Usage after dropping `stream_options` is estimated instead of read from the server.
+Then it rebuilds the body and sends again. If the detail names none of these, or the fourth kind is not droppable, the loop stops and the error surfaces. When `temperature` is dropped, `top_p` goes with it; usage after dropping `stream_options` is estimated instead of read from the server.
 
 ### The numbers on the stage
 
 | Quantity | Where it comes from | Result |
 |---|---|---:|
-| Fields this constructed request drops | `stream_options` only | 1 |
-| Relax attempts allowed | `for range 3` | 3 |
+| Fields this constructed request drops | `stream_options` in one round | 1 |
+| Relax rounds allowed | `for range 3` | 3 |
 
-The `3` is the loop's cap across all four kinds, not three attempts per kind. This drawing shows the one-field case; other requests may drop a different field.
+The `3` caps *rounds*, not fields. One round can remove several fields (both `temperature` and `top_p`, or every key in `ExtraBody`), so the number of dropped fields can exceed three. This drawing shows the one-field case.
 
 ### Next
 
@@ -315,43 +317,47 @@ The server now accepts the request. Next, see how the reply arrives in pieces.
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- The relax loop, its four cases and the cap: `Voxt/internal/llm/openai.go:212-237`.
-- The `CodeBadRequest` check before relaxing: `Voxt/internal/llm/openai.go:216-221`.
-- Body rebuild between sends: `Voxt/internal/llm/openai.go:235-236`.
-- `ExtraBody` and thinking mentions: `Voxt/internal/llm/openai.go:333-343`.
+- The relax loop, its four cases and the round cap: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:212-237</code>.
+- Dropping `temperature` and `top_p` together: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:203-207,<wbr>226-227</code>.
+- Body rebuild between sends: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:235-236</code>.
+- `ExtraBody` and thinking mentions: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:333-343</code>.
 
 ## Step 8 · The reply arrives as a stream
 
-> **In one line:** A streamed reply arrives as small `data` events that build the text, a final `[DONE]` closes it, and a stream that stops before `[DONE]` is a truncated, retried error.
+> **In one line:** A streamed reply arrives as small data events that build the text; a `[DONE]` marker or a finish reason closes it, and a stream that ends with neither fails once text was already sent.
 
 ### On the stage
 
-- The picture builds in order: the event rows arrive one at a time, each `data` row carries a text delta, the text box on the right grows to `Hello there` and then `Hello there.`; the closing row first shows a broken connection with `TRUNCATED · retried`, then returns as the `[DONE]` row with `COMPLETE`.
-- The blue text box repeats the chapter's meaning: blue is text content. Each delta appends to the same text.
-- `[DONE]` is the service's “this reply is finished” marker. `COMPLETE` means the stream reached it.
-- The broken row is the comparison: the same stream, but the connection closes before `[DONE]` and no finish reason was sent.
+- The picture builds in order: three text values arrive one row at a time, each read from `choices[0].delta.content`, and the text box grows to `Hello there` then `Hello there.`. A `[DONE]` row then appears with `COMPLETE`. A final comparison row shows a connection closed with neither `[DONE]` nor a finish reason, `FAILED · CodeNetwork`, and `text already sent → not retried`.
+- The rows on the left are an abbreviated view: each text row shows the value the parser reads from `choices[0].delta.content`. The last row is the raw `[DONE]` data, not a content value. The full payload is `{"choices":[{"delta":{"content":"Hel"}}]}`.
+- Blue is text content, as everywhere in this chapter. `[DONE]` is drawn in the neutral colour because it is a marker, not text.
+- `COMPLETE` accepts either ending: `[DONE]` or a non-empty `finish_reason`. The comparison row is the only failure case: the stream ends with neither.
 
 ### Reading the stream
 
-`readSSE` splits the body into Server-Sent Events and calls `readStream` with each event's `data`. The first `data: [DONE]` sets `done` and stops reading. Every other `data` is JSON: its `choices[].delta.content` is appended to the text and passed to `OnDelta`, so the app can show words as they arrive.
+`readSSE` splits the body into Server-Sent Events and calls `readStream` with each event's `data`. The first `data: [DONE]` sets `done` and stops reading; the text before it is complete even if no finish reason arrived. Every other `data` is JSON: `readStream` appends each `choices[].delta.content` to the text and passes it to `OnDelta`, and a `choices[].finish_reason` sets the response's finish reason.
 
-When the stream ends without `[DONE]` and without a finish reason, `readStream` returns a `CodeNetwork` error with detail `stream ended early` and marks it retryable. That is the `TRUNCATED` state: the text is incomplete, so Voxt does not treat it as a finished answer. A stream that ends with `[DONE]`, or with a finish reason, is complete.
+At the end, `readStream` returns a `CodeNetwork` error with detail `stream ended early` only when the stream ended without `[DONE]` **and** without a finish reason. A finish reason alone is a complete end, so `[DONE]` is not required.
+
+### Retry after output
+
+`CodeNetwork` is marked retryable, but `Client.Chat` retries an attempt only while no text has been emitted; it stops retrying once output was streamed. To retry after output, the caller must set `RetryPrivateStream` to a function that atomically discards the private output and confirms it was never exposed. The default (nil) never retries streamed text, and `TestOpenAIStreamTruncated` sends one request and fails after a delta. In this chapter the text is already on screen, so the comparison says `not retried`. The live clean-up (`livepolish.go`) is the caller that may retry by discarding private output; that private path is outside this step.
 
 ### The numbers on the stage
 
 | Quantity | Where it comes from | Result |
 |---|---|---|
-| Text | Three deltas joined in order | `Hello there.` |
-| Normal end | `data: [DONE]` | complete |
-| Early end | no `[DONE]`, no finish reason | truncated · retried |
+| Text | Three `delta.content` values joined in order | `Hello there.` |
+| Complete end | `[DONE]` or a non-empty finish reason | complete |
+| Failed end | neither, after text was sent | `CodeNetwork` · not retried |
 
-The deltas here are constructed. The rule is that the text is the ordered join of the deltas received before the stream ends, and only `[DONE]` or a finish reason makes the join complete.
+The deltas here are constructed. The rule is that the text is the ordered join of `choices[].delta.content` before the end, and the end is `[DONE]` or a finish reason.
 
 ### Scope
 
-This step shows the Chat Completions stream. The Responses API streams a different event shape, and the signed-in route has its own stream rules; both are outside this step. Non-streaming requests read one whole body instead and do not use `[DONE]`.
+This step shows the Chat Completions stream. The Responses API streams a different event shape, and the signed-in route has its own stream rules; both are outside this step. Non-streaming requests read one whole body and do not use `[DONE]`.
 
 ### Next: Chapter 6
 
@@ -359,11 +365,14 @@ The connection now has its destination, body, authorization, a retry for rejecte
 
 ### Sources
 
-Public baseline: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`; paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>; paths are relative to that repository.
 
-- Streaming entry point and request path: `Voxt/internal/llm/openai.go:387-395`.
-- `[DONE]` stops the read; deltas append to the text: `Voxt/internal/llm/openai.go:395-418`.
-- Early end without `[DONE]` or a finish reason: `Voxt/internal/llm/openai.go:432-444`.
-- SSE framing and `data` extraction: `Voxt/internal/llm/openai_http.go:307-345`.
-- Streaming choice (`req.OnDelta != nil`) and the signed-in always-stream path: `Voxt/internal/llm/openai.go:196-200`.
-- Message assembly for Chapter 6: `Voxt/internal/session/headstart.go:349-352`.
+- Streaming entry point and request path: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:387-395</code>.
+- `[DONE]` stops the read; deltas append to the text: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:395-420</code>.
+- A finish reason sets the finish reason, so it also ends: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:421-423</code>.
+- Early end only without `[DONE]` and without a finish reason: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:437-441</code>.
+- SSE framing and `data` extraction: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:307-345</code>.
+- One request after streamed text, no retry: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:207-215</code>.
+- Client retry stops after output unless `RetryPrivateStream` authorizes: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>client.go:105-106,<wbr>205-210</code>; the field's contract: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>llm.go:79-82</code>.
+- The private-discard caller: <code>Voxt/<wbr>internal/<wbr>session/<wbr>livepolish.go:402-410</code>.
+- Valid stream payloads with `choices[].delta.content`: <code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:151-155</code>.

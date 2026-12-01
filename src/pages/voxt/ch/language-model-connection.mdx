@@ -13,7 +13,7 @@ export const deep = await deepFor('voxt-language-model-connection');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Steps 1–2 count one request's parts and compare its destinations. Step 3 separates saved settings from the Keychain key, including the `llm.<id>` and `asr.<id>` account names. Step 4 checks which saved setups are ready. Step 5 places the model and text in an abbreviated Chat Completions body. Step 6 puts the complete key after `Bearer` in the `Authorization` header and covers empty-key, HTTP and error-redaction boundaries. Step 7 drops a field a server rejects with 400 and resends. Step 8 reads the streamed reply, its `[DONE]` end and a truncated stream. The values and masked key are teaching examples, not a real request or measurement. Chapter 6 explains the assembled messages.
+Steps 1–2 count one request's parts and compare its destinations. Step 3 separates saved settings from the Keychain key, including the `llm.<id>` and `asr.<id>` account names. Step 4 checks which saved setups are ready. Step 5 places the model and text in an abbreviated Chat Completions body. Step 6 puts the complete key after `Bearer` in the `Authorization` header and covers empty-key, HTTP and error-redaction boundaries. Step 7 drops a field a server rejects with 400 and resends. Step 8 reads the streamed reply, its `[DONE]` or finish-reason end, and the no-retry failure when neither arrives after text. The values and masked key are teaching examples, not a real request or measurement. Chapter 6 explains the assembled messages.
 
 Source revision: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`. The deep dive lists exact files and lines.
 
@@ -22,7 +22,7 @@ Source revision: `sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`. The dee
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1–2 步数清一次请求的组成部分，并对照它的目的地。第 3 步分开保存的设置与钥匙串钥匙，也画出 `llm.<id>` 和 `asr.<id>` 两种账户名。第 4 步检查哪些保存的配置现在能用。第 5 步把模型名和文字放进简略的 Chat Completions 正文。第 6 步把完整钥匙放在 `Authorization` 请求头的 `Bearer` 后面，并说明空钥匙、HTTP 和错误打码的边界。第 7 步去掉服务器用 400 拒绝的一个字段再发一次。第 8 步读取流式回复、它的 `[DONE]` 结尾，以及截断的流。图中的值和打码钥匙都是教学示例，不是真实请求或测量。第 6 章讲组装好的消息。
+第 1–2 步数清一次请求的组成部分，并对照它的目的地。第 3 步分开保存的设置与钥匙串钥匙，也画出 `llm.<id>` 和 `asr.<id>` 两种账户名。第 4 步检查哪些保存的配置现在能用。第 5 步把模型名和文字放进简略的 Chat Completions 正文。第 6 步把完整钥匙放在 `Authorization` 请求头的 `Bearer` 后面，并说明空钥匙、HTTP 和错误打码的边界。第 7 步去掉服务器用 400 拒绝的一个字段再发一次。第 8 步读取流式回复、它的 `[DONE]` 或结束原因结尾，以及两者都没有且已发过文字时不重试的失败。图中的值和打码钥匙都是教学示例，不是真实请求或测量。第 6 章讲组装好的消息。
 
 源码版本：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`。精确文件和行号见深入讲解。
 
@@ -39,7 +39,7 @@ Eight steps follow one request on one route: the ordinary OpenAI-compatible Chat
 - The other body fields. Generation and other request settings can join the same map (Step 5's deep dive); the roles, instructions and clean-up inputs inside `messages` are Chapter 6's subject.
 - Error redaction. A server can quote a key in its error response; `Chat` scrubs known secrets to `[key]` before the session records that error (Step 6's deep dive).
 - The readiness of the speech list and the signed-in route. `SpeechReady` and the `codex` sign-in have their own missing-check rules (Step 4's deep dive); this chapter reads only the language-model list.
-- The retry itself. Step 8 marks a truncated stream retryable and Step 7 resends a relaxed body, but this chapter does not draw the backoff or the second stream; it shows only how each decision is made.
+- The retry itself. Step 8 separates a complete end (`[DONE]` or a finish reason) from a failed end, and explains why a cut stream is not retried after output; Step 7 resends a relaxed body. This chapter does not draw the backoff or a second stream.
 
 </details>
 
@@ -54,6 +54,6 @@ Eight steps follow one request on one route: the ordinary OpenAI-compatible Chat
 - body 里的其他字段。生成参数和其他请求设置可以进同一个 map（第 5 步的深入讲解）；`messages` 里面的角色、指令和整理输入是第 6 章的内容。
 - 错误打码。服务器可能在错误响应里引用钥匙；`Chat` 在 session 记录错误前把已知密钥打成 `[key]`（第 6 步的深入讲解）。
 - 语音列表和登录路线的可用性。`SpeechReady` 和 `codex` 登录各有自己的缺项检查规则（第 4 步的深入讲解）；本章只读语言模型列表。
-- 重试本身。第 8 步把截断的流标为可重试，第 7 步重发放宽后的正文，但本章不画退避和第二次流，只画每个决定怎么做出。
+- 重试本身。第 8 步区分完整结束（`[DONE]` 或结束原因）和失败结束，并说明有输出后断掉为何不重试；第 7 步重发放宽后的正文。本章不画退避，也不画第二次流。
 
 </details>

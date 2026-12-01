@@ -12,7 +12,6 @@
     VOXT_LLM_REQUEST_ITEM_COUNT,
     VOXT_LLM_SETUP_SAMPLE_COUNT,
     VOXT_LLM_READY_SETUP_COUNT,
-    VOXT_LLM_MISSING_SETUP_COUNT,
     VOXT_LLM_RELAX_FIELD_LIMIT,
   } from '../../voxt/numbers';
 
@@ -37,11 +36,11 @@
     caption: 'The key follows Bearer in the Authorization header. It stays out of the body.',
     captionZh: '钥匙跟在 Bearer 后面，放进 Authorization 请求头。正文里没有钥匙。',
   }, {
-    caption: 'A server can reject one field with code 400. Voxt drops that field and sends once more, at most three fields.',
-    captionZh: '服务器可以用 400 拒绝一个字段。Voxt 去掉那个字段再发一次，最多去掉三个字段。',
+    caption: 'A server can reject one field with code 400. Voxt drops the rejected field and sends again, at most three rounds.',
+    captionZh: '服务器可以用 400 拒绝一个字段。Voxt 去掉被拒的字段再发一次，最多三轮。',
   }, {
-    caption: 'The reply arrives as a stream of small data events. A final [DONE] closes it, and a stream cut before [DONE] is retried.',
-    captionZh: '回复是一串小的 data 事件流。最后的 [DONE] 结束它，在 [DONE] 之前断掉的流会重试。',
+    caption: 'The reply arrives as a stream of small data events. A [DONE] or finish reason ends it; a cut stream after text is not retried.',
+    captionZh: '回复是一串小的 data 事件流。[DONE] 或结束原因都能结束它；发过文字后断掉就不重试。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: the empty service box appears first, then the text card Good morning arrives, then the model-name card demo-model, then the masked API key card, and finally arrows draw all three into the one configured service with the count one plus one plus one equals three.',
@@ -53,8 +52,8 @@
     en: 'The picture builds in order: two empty boxes appear, saved setup and Keychain item. The setup fills with its name, address and model, and a no-key line. The Keychain item gains the name llm.demo and the full masked key, then two derivations show llm.demo and asr.demo as separate items, with the access boundary below.',
     zh: '画面按顺序形成：先出现两个空框，保存的配置和钥匙串项目。配置框依次填入名字、地址和模型名，并出现没有钥匙的一行。钥匙串项目得到名字 llm.demo 和打码的完整钥匙，随后两条推导显示 llm.demo 与 asr.demo 是两个不同项目，下面是访问边界。',
   }, {
-    en: 'The picture builds in order: three saved setups arrive by name, each shows its address, model and key lines, a status appears, one setup marked missing a key while two show ready, and the count three saved, two ready, one missing a key appears.',
-    zh: '画面按顺序形成：三套保存的配置先按名字出现，各自显示地址、模型名和钥匙三行，随后出现状态，一套标着缺钥匙，两套显示 ready，最后出现 3 套保存、2 套 ready、1 套缺钥匙的计数。',
+    en: 'The picture builds in order: three saved setups named openai, ollama and deepseek arrive, each shows its address, model and key lines, then its Missing result, one reads key while two read empty, then a Ready list shows ollama then deepseek with openai left out, and the count three saved, two ready appears.',
+    zh: '画面按顺序形成：openai、ollama、deepseek 三套保存的配置出现，各自显示地址、模型名和钥匙三行，随后显示各自的 Missing 结果，一套是 key，两套是空，然后 Ready 列表按顺序显示 ollama、deepseek，并写明 openai 不在里面，最后出现 3 套保存、2 套 ready 的计数。',
   }, {
     en: 'The picture builds in order: the model-name card and text card stand on the left, an empty request body appears on the right. The model name enters the body as the model field, then the text enters as the messages field, and a line appears stating the API key is not in this body.',
     zh: '画面按顺序形成：左边是模型名卡和文字卡，右边出现空的请求正文。模型名先进入正文的 model 字段，文字再进入 messages 字段，最后出现一行说明 API key 不在这个正文里。',
@@ -65,8 +64,8 @@
     en: 'The picture builds in order: a request body with model, messages, stream_options and temperature appears beside an empty server box. The first send draws an arrow and the server answers 400 naming stream_options; the stream_options row is struck out as dropped; a second arrow sends again and the server answers 200; the limit of three fields appears.',
     zh: '画面按顺序形成：一个带着 model、messages、stream_options 和 temperature 的请求正文出现在空服务框旁。第一次发送画出箭头，服务器回答 400 并点名 stream_options；stream_options 一行被划掉并标为去掉；第二个箭头再发一次，服务器回答 200；最后出现最多三个字段的限制。',
   }, {
-    en: 'The picture builds in order: a stream of events appears one row at a time, each data row carrying a text delta, the text box on the right grows to Hello there then Hello there dot; the closing row turns into a broken connection with a truncated retry status; finally the DONE row returns with a complete status.',
-    zh: '画面按顺序形成：事件流逐行出现，每条 data 行带着一段文字增量，右边的文字框长成 Hello there，再长成带句号的 Hello there；结束行先变成断掉的连接和会重试的 truncated 状态；最后 DONE 行回来，状态变成 complete。',
+    en: 'The picture builds in order: three text values from choices dot delta dot content appear one row at a time, the text box on the right grows to Hello there then Hello there dot; a DONE row appears with a complete status that also accepts a finish reason; then a comparison row shows a connection closed with neither DONE nor a finish reason, a failed CodeNetwork status, and the boundary that sent text is not retried.',
+    zh: '画面按顺序形成：三条来自 choices.delta.content 的文字值逐行出现，右边的文字框长成 Hello there，再长成带句号的 Hello there；[DONE] 行出现，状态变成 complete，结束原因也算完整；随后一行对照显示既没有 [DONE] 也没有结束原因的连接关闭，状态是失败的 CodeNetwork，并说明已经发过文字就不重试。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -83,7 +82,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [570, 640, 660, 620, 590, 640, 640, 660] : [430, 440, 470, 400, 440, 450, 430, 430])[step]);
+  const H = $derived((phone ? [570, 640, 660, 650, 590, 640, 640, 660] : [430, 440, 470, 400, 440, 450, 430, 430])[step]);
   // Every step builds its state instead of highlighting finished boxes:
   // Step 1: service box, then text, model name and key cards, then the arrows
   //   and the 1+1+1 count.
@@ -103,7 +102,7 @@
   // Step 8: SSE data rows arrive one at a time; a final [DONE] completes the
   //   reply; without it the same closing row is a truncated, retried stream.
   const ANIMATED = [true, true, true, true, true, true, true, true];
-  const PHASE_COUNTS = [5, 5, 6, 5, 4, 5, 5, 6];
+  const PHASE_COUNTS = [5, 5, 6, 6, 4, 5, 5, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -264,9 +263,9 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WHICH SETUPS CAN BE USED NOW', '哪些配置现在能用')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('a missing key blocks only services that need one', '只有要求钥匙的服务，缺钥匙才不能用')}</text>
         {#each [
-          { id: 'demo', addr: 'api.example.com', model: 'demo-model', key: 'missing', keyZh: '缺少', ok: false },
-          { id: 'ollama', addr: '127.0.0.1', model: 'llama', key: 'optional · none', keyZh: '可选 · 没有', ok: true },
-          { id: 'office', addr: 'api.example.com', model: 'demo-model', key: 'saved', keyZh: '已保存', ok: true },
+          { id: 'openai', addr: 'api.openai.com', model: 'gpt-4.1-mini', key: 'missing', keyZh: '缺少', missing: 'key', missingZh: 'key', ok: false },
+          { id: 'ollama', addr: '127.0.0.1', model: 'qwen3', key: 'optional · none', keyZh: '可选 · 没有', missing: '""', missingZh: '""', ok: true },
+          { id: 'deepseek', addr: 'api.deepseek.com', model: 'deepseek-v4-pro', key: 'saved', keyZh: '已保存', missing: '""', missingZh: '""', ok: true },
         ] as setup, i}
           {@const x = phone ? 25 : 25 + i * 230}
           {@const y = phone ? 70 + i * 155 : 80}
@@ -276,25 +275,24 @@
               <rect x={x} y={y} width={phone ? 250 : 210} height={phone ? 150 : 200} rx="10" fill="var(--bg)" stroke="var(--line)" stroke-width="1.5" />
               <text x={cx} y={y + 26} text-anchor="middle" class="label">{setup.id}</text>
               {#if phase >= 2}
-                <text x={cx} y={y + 62} text-anchor="middle" class="detail">{t('address: ok', '地址：有')}</text>
-                <text x={cx} y={y + 90} text-anchor="middle" class="detail">{t('model: ok', '模型名：有')}</text>
-                <text x={cx} y={y + 118} text-anchor="middle" class="detail" fill={setup.ok ? 'var(--fg)' : 'var(--eos)'}>{t(`key: ${setup.key}`, `钥匙：${setup.keyZh}`)}</text>
+                <text x={cx} y={y + 60} text-anchor="middle" class="detail">{t('address: ok', '地址：有')}</text>
+                <text x={cx} y={y + 87} text-anchor="middle" class="detail">{t('model: ok', '模型名：有')}</text>
+                <text x={cx} y={y + 114} text-anchor="middle" class="detail" fill={setup.ok ? 'var(--fg)' : 'var(--eos)'}>{t(`key: ${setup.key}`, `钥匙：${setup.keyZh}`)}</text>
               {/if}
               {#if phase >= 3}
-                <text x={cx} y={y + (phone ? 140 : 172)} text-anchor="middle" class="label" fill={setup.ok ? 'var(--fg)' : 'var(--eos)'} transition:fade>
-                  {setup.ok ? t('READY', 'READY · 可用') : t('MISSING · KEY', 'MISSING · 缺钥匙')}
-                </text>
+                <text x={cx} y={y + (phone ? 138 : 150)} text-anchor="middle" class="label" fill={setup.ok ? 'var(--fg)' : 'var(--eos)'} transition:fade>Missing() = {setup.missing}</text>
               {/if}
             </g>
           {/if}
         {/each}
-        {#if phase >= 3}
-          <text x={W / 2} y={phone ? 558 : 328} text-anchor="middle" class="cut" transition:fade>{VOXT_LLM_SETUP_SAMPLE_COUNT} {t('SAVED', '套保存')} · {VOXT_LLM_READY_SETUP_COUNT} {t('READY', '套 ready')} · {VOXT_LLM_MISSING_SETUP_COUNT} {t('MISSING A KEY', '套缺钥匙')}</text>
-        {/if}
         {#if phase >= 4}
-          <text x={W / 2} y={phone ? 586 : 356} text-anchor="middle" class="detail" transition:fade>{t('Ready() keeps the ready ones in preset order.', 'Ready() 按预设顺序留下能用的配置。')}</text>
+          <text x={W / 2} y={phone ? 558 : 316} text-anchor="middle" class="cut" transition:fade>Ready() → ollama → deepseek</text>
+          <text x={W / 2} y={phone ? 582 : 340} text-anchor="middle" class="detail" transition:fade>{t('preset order · openai left out', '预设顺序 · openai 不在里面')}</text>
         {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed setups · a missing key skips one.', '构造的配置 · 缺钥匙时暂时不能用。')}</text>
+        {#if phase >= 5}
+          <text x={W / 2} y={phone ? 606 : 366} text-anchor="middle" class="detail" transition:fade>{VOXT_LLM_SETUP_SAMPLE_COUNT} {t('SAVED', '套保存')} · {VOXT_LLM_READY_SETUP_COUNT} {t('READY', '套 ready')}</text>
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Real preset IDs · a missing key skips one.', '预设 openai、ollama、deepseek · 缺钥匙时暂时不能用。')}</text>
       {:else if step === 4}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('TEXT + MODEL → REQUEST BODY', '文字 + 模型名 → 请求正文')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('body = the request’s main content', '正文 = 请求的主要内容')}</text>
@@ -421,38 +419,34 @@
           <text x={W / 2} y={phone ? 452 : 300} text-anchor="middle" class="detail" transition:fade>{t('The 400 names the field it rejects.', '400 会点名它拒绝的字段。')}</text>
         {/if}
         {#if phase >= 4}
-          <text x={W / 2} y={phone ? 500 : 356} text-anchor="middle" class="cut" transition:fade>{t('Up to', '最多')} {VOXT_LLM_RELAX_FIELD_LIMIT} {t('fields dropped · each once', '个字段 · 每个只去掉一次')}</text>
+          <text x={W / 2} y={phone ? 500 : 356} text-anchor="middle" class="cut" transition:fade>{t('Up to', '最多')} {VOXT_LLM_RELAX_FIELD_LIMIT} {t('relax rounds', '轮放宽')}</text>
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed exchange · a retry happens before the reply.', '构造的往返 · 重发发生在收到回复之前。')}</text>
       {:else if step === 7}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE REPLY ARRIVES AS A STREAM', '回复以事件流到达')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('each data row carries a piece of the text', '每条 data 行带着一小段文字')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('each row adds a piece of the text', '每行加一小段文字')}</text>
 
         <text x={phone ? 20 : 30} y={phone ? 84 : 84} class="label">{t('EVENTS FROM THE SERVICE', '来自服务的事件')}</text>
         {#each [
-          { body: 'data: {"delta":"Hello"}', phase: 1 },
-          { body: 'data: {"delta":" there"}', phase: 2 },
-          { body: 'data: {"delta":"."}', phase: 3 },
-          { body: 'data: [DONE]', phase: 4 },
+          { body: '"Hello"', phase: 1, text: true },
+          { body: '" there"', phase: 2, text: true },
+          { body: '"."', phase: 3, text: true },
+          { body: '[DONE]', phase: 4, text: false },
         ] as event, i}
           {@const ey = (phone ? 100 : 100) + i * (phone ? 40 : 38)}
-          {#if phase >= event.phase && !(i === 3 && phase === 4)}
+          {#if phase >= event.phase}
             <g in:fly={{ x: -20, duration: 350 }}>
-              <rect x={phone ? 20 : 30} y={ey} width={phone ? 260 : 320} height={phone ? 32 : 30} rx="6" fill="var(--bg)" stroke="var(--line)" stroke-width="1.3" />
-              <text x={phone ? 32 : 42} y={ey + (phone ? 21 : 20)} class="mono">{event.body}</text>
+              <rect x={phone ? 20 : 30} y={ey} width={phone ? 260 : 320} height={phone ? 32 : 30} rx="6" fill={event.text ? 'var(--accent-soft)' : 'var(--bg)'} stroke={event.text ? 'var(--accent)' : 'var(--fg)'} stroke-width="1.3" />
+              <text x={phone ? 32 : 42} y={ey + (phone ? 21 : 20)} class="mono" fill={event.text ? 'var(--accent)' : 'var(--fg)'}>{event.body}</text>
             </g>
           {/if}
         {/each}
 
-        {#if phase === 4}
-          <g transition:fade>
-            <rect x={phone ? 20 : 30} y={phone ? 220 : 214} width={phone ? 260 : 320} height={phone ? 34 : 30} rx="6" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="1.5" stroke-dasharray="5 4" />
-            <text x={phone ? 32 : 42} y={phone ? 242 : 234} class="mono" fill="var(--eos)">{t('connection closed · no [DONE]', '连接关闭 · 没有 [DONE]')}</text>
-          </g>
-        {/if}
-
         <rect x={phone ? 20 : 390} y={phone ? 300 : 100} width={phone ? 260 : 305} height={phone ? 90 : 120} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5" />
         <text x={phone ? 150 : 542.5} y={phone ? 326 : 126} text-anchor="middle" class="label" fill="var(--accent)">{t('TEXT SO FAR', '目前的文字')}</text>
+        {#if phase >= 1 && phase < 2}
+          <text x={phone ? 150 : 542.5} y={phone ? 372 : 172} text-anchor="middle" class="value" fill="var(--accent)" transition:fade>Hello</text>
+        {/if}
         {#if phase >= 2 && phase < 3}
           <text x={phone ? 150 : 542.5} y={phone ? 372 : 172} text-anchor="middle" class="value" fill="var(--accent)" transition:fade>Hello there</text>
         {/if}
@@ -460,16 +454,18 @@
           <text x={phone ? 150 : 542.5} y={phone ? 372 : 172} text-anchor="middle" class="value" fill="var(--accent)" transition:fade>Hello there.</text>
         {/if}
 
+        {#if phase >= 4}
+          <text x={phone ? W / 2 : 542.5} y={phone ? 424 : 246} text-anchor="middle" class="label" transition:fade>{t('COMPLETE · [DONE] or finish reason', 'COMPLETE · [DONE] 或结束原因')}</text>
+        {/if}
         {#if phase >= 5}
-          <text x={W / 2} y={phone ? 430 : 270} text-anchor="middle" class="label" transition:fade>{t('COMPLETE · the stream said [DONE]', 'COMPLETE · 流说了 [DONE]')}</text>
+          <g transition:fade>
+            <rect x={phone ? 20 : 30} y={phone ? 452 : 252} width={phone ? 260 : 320} height={phone ? 32 : 30} rx="6" fill="var(--eos-soft)" stroke="var(--eos)" stroke-width="1.5" stroke-dasharray="5 4" />
+            <text x={phone ? 32 : 42} y={phone ? 473 : 272} class="mono" fill="var(--eos)">{t('no [DONE], no finish reason', '没有 [DONE]，没有结束原因')}</text>
+          </g>
+          <text x={W / 2} y={phone ? 512 : 306} text-anchor="middle" class="label" fill="var(--eos)" transition:fade>{t('FAILED · CodeNetwork', 'FAILED · CodeNetwork')}</text>
+          <text x={W / 2} y={phone ? 540 : 334} text-anchor="middle" class="detail" transition:fade>{t('text already sent → not retried', '已经发过文字 → 不重试')}</text>
         {/if}
-        {#if phase === 4}
-          <text x={W / 2} y={phone ? 430 : 270} text-anchor="middle" class="label" fill="var(--eos)" transition:fade>{t('TRUNCATED · network error · retried', 'TRUNCATED · 网络错误 · 会重试')}</text>
-        {/if}
-        {#if phase === 4}
-          <text x={W / 2} y={phone ? 470 : 305} text-anchor="middle" class="detail" transition:fade>{t('No [DONE] and no finish reason means an early end.', '没有 [DONE] 也没有结束原因，就是提前结束。')}</text>
-        {/if}
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Reconstructed events · one delta per row.', '重构的事件 · 每行一个小段。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Abbreviated SSE · key: choices[].delta.content.', '简写的 SSE · 每条文字行是 choices[0].delta.content。')}</text>
       {/if}
     </svg>
   </div>

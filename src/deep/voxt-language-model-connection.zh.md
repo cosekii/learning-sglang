@@ -44,13 +44,13 @@ $$
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- session 把消息交给语言模型：`Voxt/internal/session/headstart.go:349-352`。
-- 模型名和消息进入请求正文：`Voxt/internal/llm/openai.go:73-85,103-104`。
-- 请求目的地和授权请求头：`Voxt/internal/llm/openai.go:177-211`；`Voxt/internal/llm/openai_http.go:22-25,38-66`。
-- session 打开 provider 时读取钥匙：`Voxt/remote_link.go:189-200`。
-- 允许空钥匙的预设，包括本机和自定义服务：`Voxt/internal/llm/presets.json:6-7,14,20`。
+- session 把消息交给语言模型：<code>Voxt/<wbr>internal/<wbr>session/<wbr>headstart.go:349-352</code>。
+- 模型名和消息进入请求正文：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:73-85,<wbr>103-104</code>。
+- 请求目的地和授权请求头：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-211</code>；<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-25,<wbr>38-66</code>。
+- session 打开 provider 时读取钥匙：<code>Voxt/<wbr>remote_link.go:189-200</code>。
+- 允许空钥匙的预设，包括本机和自定义服务：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.json:6-7,<wbr>14,<wbr>20</code>。
 
 ## 第 2 步 · 地址决定目的地
 
@@ -87,13 +87,13 @@ Voxt 还区分互联网目的地、内网目的地和本地名目的地。这个
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- 地址解析和允许的 URL 形式：`Voxt/internal/llm/presets.go:92-138`。
-- 不做 DNS 查询的回环、内网和本地名分类：`Voxt/internal/providers/providers.go:92-117`。
-- chat 请求使用的解析后地址：`Voxt/internal/llm/openai.go:177-211`。
-- 发往这个 URL 的 HTTP 请求：`Voxt/internal/llm/openai_http.go:22-38,63-71`。
-- Ollama 的公开本机预设和可选钥匙：`Voxt/internal/llm/presets.json:6`。
+- 地址解析和允许的 URL 形式：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.go:92-138</code>。
+- 不做 DNS 查询的回环、内网和本地名分类：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:92-117</code>。
+- chat 请求使用的解析后地址：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-211</code>。
+- 发往这个 URL 的 HTTP 请求：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-38,<wbr>63-71</code>。
+- Ollama 的公开本机预设和可选钥匙：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.json:6</code>。
 
 ## 第 3 步 · 设置与钥匙串
 
@@ -137,49 +137,50 @@ Voxt 把种类和 ID 用一个点连起来：
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- 设置文档和存储边界：`Voxt/internal/settings/settings.go:1-5`；`Voxt/internal/settings/service.go:16`。
-- provider 字段和不保存的钥匙：`Voxt/internal/settings/providers.go:17-28,39-43`。
-- 带种类的钥匙串 account 命名：`Voxt/internal/providers/providers.go:35-37`。
-- 钥匙串服务、访问边界和后台调用要求：`Voxt/internal/secrets/secrets.go:1-19,34-49`。
-- 读取钥匙，以及通过标准输入保存：`Voxt/internal/secrets/secrets.go:85-117`。
-- 保存顺序和配置更新：`Voxt/remote_dialog_controller.go:229-274`。
-- session 打开连接时读取钥匙：`Voxt/remote_link.go:189-200`。
+- 设置文档和存储边界：<code>Voxt/<wbr>internal/<wbr>settings/<wbr>settings.go:1-5</code>；<code>Voxt/<wbr>internal/<wbr>settings/<wbr>service.go:16</code>。
+- provider 字段和不保存的钥匙：<code>Voxt/<wbr>internal/<wbr>settings/<wbr>providers.go:17-28,<wbr>39-43</code>。
+- 带种类的钥匙串 account 命名：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:35-37</code>。
+- 钥匙串服务、访问边界和后台调用要求：<code>Voxt/<wbr>internal/<wbr>secrets/<wbr>secrets.go:1-19,<wbr>34-49</code>。
+- 读取钥匙，以及通过标准输入保存：<code>Voxt/<wbr>internal/<wbr>secrets/<wbr>secrets.go:85-117</code>。
+- 保存顺序和配置更新：<code>Voxt/<wbr>remote_dialog_controller.go:229-274</code>。
+- session 打开连接时读取钥匙：<code>Voxt/<wbr>remote_link.go:189-200</code>。
 
 ## 第 4 步 · 哪些配置现在能用
 
-> **一句话：** 用一套配置之前，Voxt 检查它有没有缺地址、模型名、钥匙，或地址不允许；什么都不缺的才拿出来用。
+> **一句话：** 用一套配置之前，Voxt 检查它有没有缺 endpoint、模型名、钥匙，或地址不允许；只有 `Missing` 结果为空的那套才会被拿来用。
 
 ### 图上是什么
 
-- 画面按顺序形成：三套保存的配置先按名字出现，各自显示地址、模型名和钥匙三行，随后出现状态，最后出现 `3 套保存 · 2 套 ready · 1 套缺钥匙` 的计数。
-- `demo` 是构造的外部配置。它有地址和模型名，但没存钥匙，而它的服务要求钥匙，所以不能用。
-- `ollama` 是构造的本机配置。它没有钥匙，但它的预设允许空钥匙，所以没有钥匙也能用。
-- `office` 是存了钥匙的构造外部配置，所以能用。
-- 红色标记那套被挡住的配置。这里的红色表示「缺东西」，不是「出错」，也不是「秘密」；钥匙本身在这一步保持中性色。
-- `Ready()` 只留下能用的配置，并按预设自己的顺序列出，不按保存顺序。
+- 画面按顺序形成：`openai`、`ollama`、`deepseek` 三套保存的配置出现，各自显示地址、模型名和钥匙三行，随后显示各自的 `Missing()` 结果，然后出现一行 `Ready()` 按顺序列出 `ollama`、`deepseek`，最后出现 `3 套保存 · 2 套 ready` 的计数。
+- `openai` 是真实预设，带基础地址和默认模型，但没存钥匙，而它的服务要求钥匙，所以 `Missing(openai, false)` 是 `key`，不能用。
+- `ollama` 是真实预设，带基础地址和模型，且 `keyOptional: true`，所以 `Missing(ollama, false)` 是 `""`，没有钥匙也能用。
+- `deepseek` 是真实预设，存了钥匙和模型 `deepseek-v4-pro`，所以 `Missing(deepseek, true)` 是 `""`，能用。
+- 红色标记那套被挡住的配置和它的 `key` 结果。这里的红色表示「缺东西」，不是「出错」，也不是「秘密」；钥匙本身保持中性色。
+- `Ready()` 按预设顺序留下能用的配置。在这三套里，预设顺序是 `openai`、`ollama`、`deepseek`，所以 `Ready()` 返回 `ollama`，再返回 `deepseek`，把 `openai` 留在外面。
 
 ### Missing() 按顺序查什么
 
 `Missing(p, hasKey)` 返回第一样缺的东西；什么都不缺时返回 `""`：
 
-1. **endpoint** —— 预设带基础地址，或配置存了地址；否则是 `MissingEndpoint`。
-2. **model** —— 配置自己的模型名，或预设的默认模型，不为空；否则是 `MissingModel`。
-3. **key** —— 存了钥匙，或预设标了 `keyOptional`；否则是 `MissingKey`。
-4. **address** —— 地址能解析成允许的 URL 形式；否则是 `MissingAddress`。
+1. **endpoint** —— 预设已知且带基础地址，或配置存了地址。未知的 ID 也落在这里（`!ok`），不会算到钥匙检查上。否则是 `MissingEndpoint`。
+2. **model** —— 配置自己的模型名，或预设的默认模型，不为空。否则是 `MissingModel`。
+3. **key** —— 存了钥匙，或预设带 `keyOptional`。否则是 `MissingKey`。
+4. **address** —— 地址能解析成允许的 URL 形式。否则是 `MissingAddress`。
 
-`Ready(s, hasKey)` 按预设顺序走一遍，留下每个 `Missing` 为 `""` 的配置。图上的顺序是预设顺序，所以本机的 `ollama` 即使保存得更晚，也可能排在某个外部配置前面。
+`Ready(s, hasKey)` 按 `llm.Presets()` 自己的顺序走一遍，留下每个 `Missing` 为 `""` 的配置。它不是预设的 ID 永远不会被返回。
 
 ### 代入图上的数
 
 | 要算的量 | 从哪来 | 结果 |
 |---|---|---:|
-| 图上保存的配置 | 三张构造卡 | 3 |
-| 能用的配置 | `demo` 被挡，`ollama` 和 `office` 通过 | 2 |
-| 缺钥匙的配置 | 只有 `demo` | 1 |
+| 图上保存的配置 | 三个真实预设 | 3 |
+| `Missing = "key"` | `openai`，没存钥匙，又需要它 | 1 |
+| `Missing = ""` | `ollama`（不需要钥匙）和 `deepseek`（存了钥匙） | 2 |
+| `Ready()` 的输出 | `ollama`、`deepseek`，按预设顺序 | 2 |
 
-计数只针对这张构造图。Voxt 可以保存更多配置；一套配置也可能因为缺 endpoint、缺模型名或地址不允许而不可用，这一小组没有画出那几种。
+计数只针对这张构造图。Voxt 可以保存更多配置；一套配置也可能因为缺 endpoint、ID 未知、缺模型名或地址不允许而不可用，这一小组没有画出那几种。
 
 ### 范围
 
@@ -187,18 +188,19 @@ Voxt 把种类和 ID 用一个点连起来：
 
 ### 接下来
 
-只有能用的配置才会被拿来发请求。下一步把文字和模型名放进请求正文。
+只有 `Missing` 为空的配置才会被拿来发请求。下一步把文字和模型名放进请求正文。
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- `Missing` 检查和四种缺项：`Voxt/internal/providers/providers.go:120-143`。
-- `Ready` 按预设顺序筛配置：`Voxt/internal/providers/providers.go:145-157`。
-- 两个列表共用的 account 命名：`Voxt/internal/providers/providers.go:35-37`。
-- 用同一想法做语音识别可用性：`Voxt/internal/providers/speech.go:137`。
-- 允许空钥匙的预设（`ollama`、`omlx`）：`Voxt/internal/llm/presets.json:6-7`。
-- 传输前的必需钥匙检查：`Voxt/internal/llm/openai.go:187-190`。
+- `Missing` 检查和四种缺项：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:120-143</code>。
+- `Ready` 按预设顺序筛配置：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:145-157</code>。
+- 两个列表共用的 account 命名：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers.go:35-37</code>。
+- 用同一想法做语音识别可用性：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>speech.go:137</code>。
+- 用这三类做的测试：<code>Voxt/<wbr>internal/<wbr>providers/<wbr>providers_test.go:23-37</code>。
+- 允许空钥匙的预设（`ollama`、`omlx`）：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>presets.json:6-7</code>。
+- 传输前的必需钥匙检查：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:187-190</code>。
 
 ## 第 5 步 · 文字和模型名进入正文
 
@@ -230,13 +232,13 @@ Voxt 把种类和 ID 用一个点连起来：
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- 交给后端的已组装消息：`Voxt/internal/session/headstart.go:349-352`。
-- 消息角色和内容、模型名回退和正文字段：`Voxt/internal/llm/openai.go:73-85,103-104,177-211`。
-- Chat Completions 路径选择：`Voxt/internal/llm/responses.go:33-39`。
-- JSON 序列化、POST 和内容类型：`Voxt/internal/llm/openai_http.go:22-50`。
-- 钥匙单独进入请求头：`Voxt/internal/llm/openai_http.go:51-65`。
+- 交给后端的已组装消息：<code>Voxt/<wbr>internal/<wbr>session/<wbr>headstart.go:349-352</code>。
+- 消息角色和内容、模型名回退和正文字段：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:73-85,<wbr>103-104,<wbr>177-211</code>。
+- Chat Completions 路径选择：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>responses.go:33-39</code>。
+- JSON 序列化、POST 和内容类型：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-50</code>。
+- 钥匙单独进入请求头：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:51-65</code>。
 
 ## 第 6 步 · 钥匙进入请求头
 
@@ -270,44 +272,44 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- session 打开连接时读取钥匙：`Voxt/remote_link.go:189-200`。
-- 传输前检查必需钥匙和可选钥匙：`Voxt/internal/llm/openai.go:177-190`。
-- `Bearer` 前缀、空钥匙行为和请求头位置：`Voxt/internal/llm/openai_http.go:22-25,51-66`。
-- HTTP 明文警告：`docs/get_started/voxt-tutorials/byok.md:17-19`；英文：`docs/get_started/voxt-tutorials/en/byok.md:17-19`。
-- 错误打码：`Voxt/internal/llm/openai.go:154-174`；拒绝、错误正文和流式情形：`Voxt/internal/llm/openai_test.go:241-269`。
+- session 打开连接时读取钥匙：<code>Voxt/<wbr>remote_link.go:189-200</code>。
+- 传输前检查必需钥匙和可选钥匙：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:177-190</code>。
+- `Bearer` 前缀、空钥匙行为和请求头位置：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:22-25,<wbr>51-66</code>。
+- HTTP 明文警告：<code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>byok.md:17-19</code>；英文：<code>docs/<wbr>get_started/<wbr>voxt-tutorials/<wbr>en/<wbr>byok.md:17-19</code>。
+- 错误打码：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:154-174</code>；拒绝、错误正文和流式情形：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:241-269</code>。
 
 ## 第 7 步 · 去掉被拒的字段再发
 
-> **一句话：** 服务器用 400 拒绝一个字段时，Voxt 去掉那个字段，重新组正文再发一次，最多去掉三个字段。
+> **一句话：** 服务器用 400 拒绝一个字段时，Voxt 去掉错误点名的那部分，重新组正文再发一次，最多三轮。
 
 ### 图上是什么
 
-- 画面按顺序形成：带 `model`、`messages`、`stream_options`、`temperature` 的请求正文出现在空服务框旁；第一次发送得到 `400`，点名 `stream_options`；那一行被划掉并标为去掉；第二次发送得到 `200`；最后出现最多三个字段的限制。
+- 画面按顺序形成：带 `model`、`messages`、`stream_options`、`temperature` 的请求正文出现在空服务框旁；第一次发送得到 `400`，点名 `stream_options`；那一行被划掉并标为去掉；第二次发送得到 `200`；最后出现三轮的限制。
 - 红色 `400` 是服务器的拒绝。这里的红色表示「拒绝」，不是「秘密」。
-- `stream_options` 是图上被去掉的那一个字段。同一条规则还能去掉 `temperature`／`top_p`、预设的额外正文，或可选的图片，一次去掉一样。
+- `stream_options` 是图上被去掉的那一个字段。一轮可以去掉不止一个字段：拒绝 `temperature` 时会连 `top_p` 一起去掉，关掉预设的额外正文会一次去掉那个 map 里的所有字段。
 - 两个箭头是同一次请求的两次发送，不是两次不同的请求。第二次发送带的正文里没有那个被去掉的字段。
 
 ### 放宽循环
 
-`send` 之后，如果错误是 `CodeBadRequest`，Voxt 看错误里的 detail，一次去掉一样，每样最多一次，最多三轮：
+`send` 之后，如果错误是 `CodeBadRequest`，Voxt 看错误里的 detail，每一轮去掉一样「东西」，最多三轮：
 
 1. `stream_options` —— 流式请求要带用量，而服务器不接受这个选项。
-2. `temperature` / `top_p` —— 只允许默认值的推理模型。
-3. 预设的 `ExtraBody`（例如思考开关）—— 关不掉思考的模型。
-4. 可选图片 —— 不接收图片的模型。
+2. `temperature` / `top_p` —— 只允许默认值的推理模型；这一轮会把两个字段一起去掉。
+3. 预设的 `ExtraBody`（例如思考开关）—— 关不掉思考的模型；这一轮去掉整个 map，不管里面有几个字段。
+4. 可选图片 —— 不接收图片的模型；这一轮去掉所有图片，不是一张。
 
-然后重新组正文再发一次。如果 detail 没点名这几样，或者第四样也不能去，循环就停，错误照常抛出。去掉 `stream_options` 后，用量改为估算，不再从服务器读取。
+然后重新组正文再发一次。如果 detail 没点名这几样，或者第四样也不能去，循环就停，错误照常抛出。去掉 `temperature` 时 `top_p` 一起走；去掉 `stream_options` 后，用量改为估算，不再从服务器读取。
 
 ### 代入图上的数
 
 | 要算的量 | 从哪来 | 结果 |
 |---|---|---:|
-| 这次构造请求去掉的字段 | 只有 `stream_options` | 1 |
-| 允许的放宽次数 | `for range 3` | 3 |
+| 这次构造请求去掉的字段 | 一轮里的 `stream_options` | 1 |
+| 允许的放宽轮数 | `for range 3` | 3 |
 
-`3` 是四种情况合起来的上限，不是每种各试三次。这张图画的是去一个字段的情形；别的请求可能去掉另一个字段。
+`3` 限制的是*轮数*，不是字段数。一轮可以去掉好几个字段（`temperature` 和 `top_p` 一起，或 `ExtraBody` 里的每个 key），所以去掉的字段数可以超过三个。这张图画的是去一个字段的情形。
 
 ### 接下来
 
@@ -315,39 +317,43 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- 放宽循环、四种情况和上限：`Voxt/internal/llm/openai.go:212-237`。
-- 放宽前的 `CodeBadRequest` 检查：`Voxt/internal/llm/openai.go:216-221`。
-- 两次发送之间重组正文：`Voxt/internal/llm/openai.go:235-236`。
-- `ExtraBody` 和思考相关的判断：`Voxt/internal/llm/openai.go:333-343`。
+- 放宽循环、四种情况和轮数上限：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:212-237</code>。
+- `temperature` 和 `top_p` 一起去掉：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:203-207,<wbr>226-227</code>。
+- 两次发送之间重组正文：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:235-236</code>。
+- `ExtraBody` 和思考相关的判断：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:333-343</code>。
 
 ## 第 8 步 · 回复以事件流到达
 
-> **一句话：** 流式回复是一串小 `data` 事件拼成文字，最后的 `[DONE]` 结束它；在 `[DONE]` 之前停下的流是截断错误，会重试。
+> **一句话：** 流式回复是一串小 data 事件拼成文字；`[DONE]` 或结束原因能结束它，两者都没有、而文字已经发出去时，这次就失败。
 
 ### 图上是什么
 
-- 画面按顺序形成：事件行逐行到达，每条 `data` 行带着一段文字增量，右边的文字框长成 `Hello there`，再长成 `Hello there.`；结束行先显示断掉的连接和 `TRUNCATED · 会重试`，再变回 `[DONE]` 行和 `COMPLETE`。
-- 蓝色文字框重复本章的意思：蓝色是文字内容。每段增量都接到同一段文字后面。
-- `[DONE]` 是服务说的「这段回复结束了」的记号。`COMPLETE` 表示流到达了它。
-- 断掉的那一行是对照：同一段流，但连接在 `[DONE]` 之前关闭，也没有发结束原因。
+- 画面按顺序形成：三条文字值逐行到达，每条都从 `choices[0].delta.content` 读出，右边的文字框长成 `Hello there`，再长成 `Hello there.`。接着出现 `[DONE]` 行和 `COMPLETE`。最后一行对照显示既没有 `[DONE]` 也没有结束原因的连接关闭、`FAILED · CodeNetwork`，以及「已经发过文字 → 不重试」。
+- 左边的行是简写：每条文字行显示解析器从 `choices[0].delta.content` 读到的值。最后一行是原始的 `[DONE]` data，不是文字内容。完整 payload 是 `{"choices":[{"delta":{"content":"Hel"}}]}`。
+- 蓝色是文字内容，和本章其他地方一样。`[DONE]` 用中性色，因为它是记号，不是文字。
+- `COMPLETE` 接受两种结束：`[DONE]`，或非空的 `finish_reason`。对照行是唯一的失败情形：两者都没有。
 
 ### 怎样读这段流
 
-`readSSE` 把正文切成 Server-Sent Events，把每个事件的 `data` 交给 `readStream`。第一个 `data: [DONE]` 把 `done` 置为真并停止读取。其他每个 `data` 是 JSON：它的 `choices[].delta.content` 追加到文字里，也交给 `OnDelta`，所以 app 能边收边显示。
+`readSSE` 把正文切成 Server-Sent Events，把每个事件的 `data` 交给 `readStream`。第一个 `data: [DONE]` 把 `done` 置为真并停止读取；它前面的文字就算完整，即使没有结束原因。其他每个 `data` 是 JSON：`readStream` 把每个 `choices[].delta.content` 追加到文字里，也交给 `OnDelta`；`choices[].finish_reason` 会把回复的结束原因设上。
 
-流在没有 `[DONE]`、也没有结束原因时结束，`readStream` 会返回 `CodeNetwork` 错误，detail 是 `stream ended early`，并标为可重试。这就是 `TRUNCATED` 状态：文字不完整，所以 Voxt 不把它当成完整回答。带 `[DONE]` 或带结束原因结束的流，才算完整。
+结束时，只有流既没有 `[DONE]`、也没有结束原因，`readStream` 才返回 `CodeNetwork` 错误，detail 是 `stream ended early`。单有结束原因就是完整的结束，不要求 `[DONE]`。
+
+### 有输出之后的重试
+
+`CodeNetwork` 被标为可重试，但 `Client.Chat` 只在还没发出文字时重试某一次尝试；一旦有输出流出去，就停止重试。有输出之后还要重试，调用方必须把 `RetryPrivateStream` 设成一个函数：它原子地丢弃这段私有的输出，并确认它从没被暴露出去。默认（nil）从不重试已经流出的文字，`TestOpenAIStreamTruncated` 就是发一次请求、在收到一段增量后失败。本章的文字已经在屏幕上，所以对照行写「不重试」。实时清理（`livepolish.go`）是那个可以靠丢弃私有输出来重试的调用方；这条私有路径不在本步。
 
 ### 代入图上的数
 
 | 要算的量 | 从哪来 | 结果 |
 |---|---|---|
-| 文字 | 三段增量按顺序接起来 | `Hello there.` |
-| 正常结束 | `data: [DONE]` | complete |
-| 提前结束 | 没有 `[DONE]`，没有结束原因 | truncated · 会重试 |
+| 文字 | 三个 `delta.content` 值按顺序接起来 | `Hello there.` |
+| 完整结束 | `[DONE]` 或非空结束原因 | complete |
+| 失败结束 | 两者都没有，且已发过文字 | `CodeNetwork` · 不重试 |
 
-这里的增量是构造的。规则是：文字等于流结束前收到的增量按顺序拼接，只有 `[DONE]` 或结束原因才让这段拼接算完整。
+这里的增量是构造的。规则是：文字等于结束前收到的 `choices[].delta.content` 按顺序拼接，结束由 `[DONE]` 或结束原因给出。
 
 ### 范围
 
@@ -359,11 +365,14 @@ Voxt 的公开配置指南允许 API key 服务使用 HTTP，同时警告 HTTP �
 
 ### 源码出处
 
-公开基线：`sglang-omni@14046fc02c5268df8b7d4a9a3094b15e1150060e`，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>14046fc02c5268df8b7d<wbr>4a9a3094b15e1150060e</code>，路径均相对该仓库。
 
-- 流式入口和请求路径：`Voxt/internal/llm/openai.go:387-395`。
-- `[DONE]` 停止读取；增量接进文字：`Voxt/internal/llm/openai.go:395-418`。
-- 没有 `[DONE]`、没有结束原因的提前结束：`Voxt/internal/llm/openai.go:432-444`。
-- SSE 分帧和 `data` 提取：`Voxt/internal/llm/openai_http.go:307-345`。
-- 是否走流式（`req.OnDelta != nil`）和登录路线总是流式：`Voxt/internal/llm/openai.go:196-200`。
-- 留给第 6 章的消息组装：`Voxt/internal/session/headstart.go:349-352`。
+- 流式入口和请求路径：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:387-395</code>。
+- `[DONE]` 停止读取；增量接进文字：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:395-420</code>。
+- 结束原因会设上 finish reason，因此也能结束：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:421-423</code>。
+- 只有既无 `[DONE]` 又无结束原因才提前结束：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai.go:437-441</code>。
+- SSE 分帧和 `data` 提取：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_http.go:307-345</code>。
+- 文字流出后只发一次请求、不重试：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:207-215</code>。
+- 有输出后客户端停止重试，除非 `RetryPrivateStream` 授权：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>client.go:105-106,<wbr>205-210</code>；字段约定：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>llm.go:79-82</code>。
+- 丢弃私有输出后重试的调用方：<code>Voxt/<wbr>internal/<wbr>session/<wbr>livepolish.go:402-410</code>。
+- 带 `choices[].delta.content` 的合法流 payload：<code>Voxt/<wbr>internal/<wbr>llm/<wbr>openai_test.go:151-155</code>。
