@@ -6095,3 +6095,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理与下一步**：本轮自起的 4321 dev server 收尾停止；headless Chrome 由脚本自关。首个教程提交 `3ca1371d`（rebase 到 `a0a59781` 后推送 origin），复审修正随后单独提交并推送。下一轮取 **Voxt-39**（Ch.18 Step 2 `never runs` 绝对词）。
 - **第二次复审修正**：上一版把字段规则写成按 kind 判断，与 `FromEntry` 不符。舞台与双语 deep 的 `instruction`／`target_lang` 改为按值判断（`PromptText`／`TargetLang` 非空），deep 与 MDX 写明导出器不读 kind、正常会话的写入方不变式，并把「最多九个」限定到正常记录，附 `TestRowFields` 反例。另把 JSON 示例的 `created_at` 改成合法编码值 `"2026-11-26T09:14:00Z"`（`time.Time` 不能只到分钟），桌面与手机同一行，transcript 随之重生成。
 - **注**：本节报告已随 `cae9df25` 提交，不再等下一轮；本轮修正随新提交一起推送。
+
+---
+
+## 2026-12-01 · lane d · Voxt 18 Step 2 的 `never runs` 被同章 early clean-up 反例推翻（Voxt-39）
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5dafe993`，工作树干净（上一轮 Voxt-31 修复已推）。按 direction 取 lane d 的 **Voxt-39**（Ch.18 `snippets-and-triggers` Step 2）。只改该步：caption 双语、ARIA 双语、舞台的 CLEAN-UP 框、双语 deep 的第 2 步、MDX 的第 2 步出处段；未改其他步、其他章或第 1 本英文原文。
+- **复现（pinned `3a31bd72`）**：caption／舞台／ARIA 说语言模型 `never runs`，但 `Voxt/internal/session/snippets.go:10-12` 的注释自己写着「an early clean-up may have asked the model already」，与 `never` 矛盾；`earlyclean.go` 在录音未结束时就会对已定稿片段发整理请求。
+- **修复**：三层文案改成「这次交付不发新的整理请求」，并补「之前整理的结果不参与这次交付」。依据：`insertSnippet` 直接 `r.finish(Done, nil, snippet.Alone(s.Text), ...)` 结束会话，不再发请求（`snippets.go:14-28`，Transcribe 分发 `run.go:302-313`）；`finish` 只拿到片段文字，early clean-up 的答案不被使用；测试 `TestSnippets` 的 `only a trigger` 用例跑的是没有边录边跑片段的 harness，所以记录「模型没有被问过」（`snippets_test.go:16-52`），deep 与 MDX 已把这一点写成测试前提，不再冒充全局事实。
+- **版面**：CLEAN-UP 框从一行说明改成两行（`✗ sends no new clean-up request`／`an earlier answer is not used`），仍用原来的 80 px 框高，标签上移、HISTORY 框位置不变。第一次尝试把桌面 H 从 560 抬到 580，探针显示桌面最小可见字号掉到 **9.98 CSS px**，低于 10 px 门，已撤回并压回原框高。
+- **硬门（本地 dev 4321）**：`npm run build` **77 页**；`BOOK=voxt ONLY=18 npm run transcript` 6 steps、无 flag；`BOOK=voxt ONLY=18 npm run mobile` 三宽度 `no layout breaks`；`BOOK=voxt ONLY=18 STEP=2 LANG=zh npm run mobile` 中文步字号门通过；`BOOK=voxt node scripts/deep-check.mjs 18` ok；`BOOK=voxt ONLY=18 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=18 STEP=2 npm run readability` 0 机械问题；`git diff --check` 干净。
+- **几何证据（DOM，非视觉）**：英中 × 桌面／390 手机 × 6 个相位共 **24 个状态**，逐 `<text>` 取 `getBBox()`／`getScreenCTM()`：舞台出界 **0**、文字两两重叠 **0**、`.motion-focus` 四边与任何可见文字相交 **0**；桌面最小可见字号 **10.334 CSS px**，手机 **11.76**。
+- **评分边界**：只修事实与呈现，不重打整章机制分，不改 Ch.18 既有分数；Voxt-39 是否关闭归协调固定复审。下一项按 direction 取 **Voxt-40**（Ch.2 Step 6 Retry 权限标签）。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；以上为真实浏览器 DOM、`getBBox()`、相位与硬门结果。未跑全站回归、真实 Voxt、模型或 GPU；未做主人最终视觉验收。
+- **清理**：本轮自起的 4321 dev server 收尾停止；headless Chrome 与 `cdp-*` 临时目录由脚本或本轮清理命令关闭、删除。

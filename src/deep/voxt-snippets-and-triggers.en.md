@@ -20,19 +20,19 @@ Step 2 opens the first door: the whole dictation is only the trigger.
 
 ## Step 2 · The trigger alone
 
-> **In one line:** When the whole dictation is one trigger, Voxt types the snippet as saved and never asks the language model, which would rewrite it.
+> **In one line:** When the whole dictation is one trigger, Voxt types the snippet as saved and sends no clean-up request of its own, because the model would rewrite the address.
 
 ### On the stage
 
 - You dictate one sentence: `My email address.`
 - **The check**: the dictation is one sentence and exactly the trigger.
 - **Delivered**: `ruiling@example.com`, as saved, with the ends trimmed.
-- The greyed box: the clean-up language model (Ch. 6) never runs — it would rewrite the address.
+- The greyed box: this delivery sends no new clean-up request. A dictation that streamed can already have an early clean-up running, and its answer is not used.
 - History (Ch. 9) keeps what you said: `My email address.`
 
 ### In code
 
-A Transcribe session first tries `insertSnippet` (`internal/session/run.go:302-312`): `Whole` accepts the text only when it is one sentence and, ignoring case, spaces and punctuation, exactly one trigger (`internal/snippet/snippet.go:124-141`). The delivered text is the snippet's own, trimmed at the ends (`snippet.go:115-121`, `Alone`), and the session finishes without the model (`internal/session/snippets.go:14-28`) — an early clean-up may already have asked it, and the model would rewrite the address. The code's own test drives this exact case: said `My email address.`, result `ruiling@example.com`, the model never asked, and the history entry keeps the recognised speech (`internal/session/snippets_test.go:16-52`).
+A Transcribe session first tries `insertSnippet` (`internal/session/run.go:302-312`): `Whole` accepts the text only when it is one sentence and, ignoring case, spaces and punctuation, exactly one trigger (`internal/snippet/snippet.go:124-141`). The delivered text is the snippet's own, trimmed at the ends (`snippet.go:115-121`, `Alone`), and `insertSnippet` finishes the session with it, so this delivery sends no clean-up request (`internal/session/snippets.go:10-28`). The function's comment names the reason and the exception: the model would rewrite the address, though an early clean-up may already have asked it (`snippets.go:10-12`). An early clean-up runs while a streamed recording is still arriving, and whatever it answered is not used here — `finish` gets the snippet text only. The test covers the case with no streaming pieces: said `My email address.`, result `ruiling@example.com`, the model never asked, and the history entry keeps the recognised speech (`internal/session/snippets_test.go:16-52`).
 
 ### Next
 

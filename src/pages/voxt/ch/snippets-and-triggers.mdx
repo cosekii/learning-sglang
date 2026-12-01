@@ -15,7 +15,7 @@ export const deep = await deepFor('voxt-snippets-and-triggers');
 
 Step 1 saves one. A snippet is a trigger and the text it stands for (`Voxt/internal/snippet/snippet.go:48-53`), kept in a document of its own (`snippet.go:33-35`); the page they live on is Resources → Snippets (`Voxt/snippets_page.go:3-6`, `Voxt/CHANGELOG.md:44`). What a save checks — a trigger and a text, at most 80 and 10,000 characters, no twin trigger — is `Check` (`snippet.go:79-97`).
 
-Step 2 says the trigger alone. A dictation that is only a trigger is delivered as the snippet's text, without the language model (`Voxt/internal/session/snippets.go:14-28`, dispatched for a Transcribe at `Voxt/internal/session/run.go:302-312`): the whole dictation must be one sentence and exactly the trigger (`snippet.go:124-141`), and the text lands with the white space at its ends dropped (`snippet.go:115-121`). The history keeps the speech as recognised (`Voxt/internal/session/snippets_test.go:16-52`).
+Step 2 says the trigger alone. A dictation that is only a trigger is delivered as the snippet's text, and `insertSnippet` sends no new clean-up request (`Voxt/internal/session/snippets.go:10-28`, dispatched for a Transcribe at `Voxt/internal/session/run.go:302-312`): the whole dictation must be one sentence and exactly the trigger (`snippet.go:124-141`), and the text lands with the white space at its ends dropped (`snippet.go:115-121`). An early clean-up can already have run while the recording streamed; its answer is not used here (`snippets.go:10-12`). The test covers the case with no streaming pieces, and the history keeps the speech as recognised (`Voxt/internal/session/snippets_test.go:16-52`).
 
 Step 3 matches. A trigger is matched by its letters and digits, lowercase (`snippet.go:371-379`), so case, spaces and punctuation fall away ("my LinkedIn" matches "My linked in."); Traditional and Simplified Chinese fold to one (`snippet.go:383-397`). The longest trigger at each place wins, left to right, never inside another's replacement (`snippet.go:144-155`, `snippet.go:299-369`).
 
@@ -36,7 +36,7 @@ Source revision: `sglang-omni origin/main@7ac7e3f22bb73ad3e50e9cbe4e6ae343d9c463
 
 第 1 步存一个片段。片段是一个暗号和它代表的文字（`Voxt/internal/snippet/snippet.go:48-53`），存在自己的文档里（`snippet.go:33-35`）；它们住的页面是 Resources → Snippets（`Voxt/snippets_page.go:3-6`，`Voxt/CHANGELOG.md:44`）。保存时检查什么——要有暗号和文字、最多 80 和 10,000 个字符、不能和已有暗号重复——是 `Check`（`snippet.go:79-97`）。
 
-第 2 步单独说暗号。整段口述只是一个暗号时，交付的是片段的文字，不经过语言模型（`Voxt/internal/session/snippets.go:14-28`，Transcribe 的分发在 `Voxt/internal/session/run.go:302-312`）：整段必须是一个句子且正好是暗号（`snippet.go:124-141`），文字落下时去掉首尾空白（`snippet.go:115-121`）。历史里留的是识别出来的原话（`Voxt/internal/session/snippets_test.go:16-52`）。
+第 2 步单独说暗号。整段口述只是一个暗号时，交付的是片段的文字，`insertSnippet` 自己不发新的整理请求（`Voxt/internal/session/snippets.go:10-28`，Transcribe 的分发在 `Voxt/internal/session/run.go:302-312`）：整段必须是一个句子且正好是暗号（`snippet.go:124-141`），文字落下时去掉首尾空白（`snippet.go:115-121`）。录音边录边跑时，早一点的整理可能已经发出请求；它的结果在这里不用（`snippets.go:10-12`）。测试覆盖的是没有边录边跑的情况，历史里留的是识别出来的原话（`Voxt/internal/session/snippets_test.go:16-52`）。
 
 第 3 步讲命中。暗号按它的字母和数字匹配，转成小写（`snippet.go:371-379`），所以大小写、空格和标点都不计较（"my LinkedIn" 命中 "My linked in."）；繁体和简体中文折成同一个字（`snippet.go:383-397`）。每个位置取最长的暗号，从左到右，不在另一个的替换结果里再命中（`snippet.go:144-155`，`snippet.go:299-369`）。
 
