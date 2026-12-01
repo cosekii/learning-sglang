@@ -77,11 +77,11 @@ The placement also explains the two later paths. Forward all-gathers the current
 
 Keeping shards saves persistent memory, but a layer still needs its full parameter values for computation. The next step prepares packed records. Step 4 gathers one layer temporarily, and Step 7 revisits the same DTensor when it exports one full tensor through `Replicate()`.
 
-Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:16-23`; `Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-2-en.md:43-47,62-82`; `THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7`, `slime/backends/fsdp_utils/actor.py:94-98,158-186` and `update_weight_utils.py:45-74`; `pytorch/pytorch@v2.8.0`, `torch/distributed/fsdp/_fully_shard/_fully_shard.py`, `fully_shard`, and `torch/distributed/tensor/placement_types.py`, `Shard` and `Replicate`.
+Sources: <code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>fsdp/<wbr>readme.md:16-23</code>; <code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>sys-design/<wbr>readme-2-en.md:43-47,62-82</code>; <code>THUDM/<wbr>slime@<wbr>55e41ffef7193fdd4c8bc14720233e446446b1d7</code>, <code>slime/<wbr>backends/<wbr>fsdp_utils/<wbr>actor.py:94-98,158-186</code> and `update_weight_utils.py:45-74`; <code>pytorch/<wbr>pytorch@<wbr>v2.8.0</code>, <code>torch/<wbr>distributed/<wbr>fsdp/<wbr>_fully_shard/<wbr>_fully_shard.py</code>, `fully_shard`, and <code>torch/<wbr>distributed/<wbr>tensor/<wbr>placement_types.py</code>, `Shard` and `Replicate`.
 
 ## Step 3 · Pack records by total tokens
 
-**One sentence.** One unified `train` call repeats normalized rewards over response tokens, then uses a constructed token cap of 4 to form two packs with explicit total-token boundaries.
+**One sentence.** Before Step 4 gathers a full layer for computation, one unified `train` call packs this rank's records, repeats normalized rewards over response tokens, and uses a constructed token cap of 4 to form two packs with explicit total-token boundaries.
 
 ### On the stage
 

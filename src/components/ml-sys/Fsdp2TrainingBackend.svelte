@@ -88,8 +88,8 @@
     ],
   }, {
     phases: 5, desktopH: 500, mobileH: 620,
-    caption: `FSDP2 shards every parameter tensor across the same 8 ranks. One rank per GPU leaves ${FSDP_SHARD_STATE_PER_GPU_GB} GB of saved training state each.`,
-    captionZh: `FSDP2 把每个参数张量分给 8 个 rank。每卡一个 rank，训练状态共 ${FSDP_SHARD_STATE_PER_GPU_GB} GB。`,
+    caption: `FSDP2 shards every parameter tensor across the same 8 ranks. One rank per GPU keeps ${FSDP_SHARD_STATE_PER_GPU_GB} GB and trains on different records.`,
+    captionZh: `FSDP2 把每个参数张量分给 8 个 rank。每卡一个 rank，留 ${FSDP_SHARD_STATE_PER_GPU_GB} GB，并训练不同记录。`,
     title: 'FSDP2 keeps one shard per rank', titleZh: 'FSDP2 让每个 rank 各留一个分片',
     subtitle: 'DTensor = logical tensor (whole table) + placement (split rule) + local shard (rank\'s part)',
     subtitleZh: 'DTensor = 逻辑张量（完整数值表）+ placement（拆分规则）+ 本地分片（rank 的部分）',
@@ -113,8 +113,8 @@
     ],
   }, {
     phases: 6, desktopH: 520, mobileH: 900,
-    caption: 'One train call repeats each normalized reward over its response tokens. Constructed cap 4 makes two packs, each with total-token boundaries.',
-    captionZh: '一次训练调用把归一化分数复制到回答 token。构造 cap 4 形成两包，并记下总 token 边界。',
+    caption: "Before gathering a full layer, train packs this rank's records and repeats their rewards. Constructed cap 4 makes two packs, each with total-token boundaries.",
+    captionZh: '聚齐完整层前，train 先打包这个 rank 的记录，并复制归一化分数。构造 cap 4 形成两包，并记下总 token 边界。',
     title: 'Dynamic packs keep total-token boundaries', titleZh: '动态打包记下总 token 边界',
     subtitle: 'pack = one micro-batch of whole records · cu_seqlens = their total-token boundaries',
     subtitleZh: 'pack = 由完整记录组成的一个小批次 · cu_seqlens = 记录的总 token 边界',

@@ -77,11 +77,11 @@ placement 也解释了后面的两条路径。forward 为计算 all-gather 当�
 
 分片能减少长期保存的显存，但计算一层时仍需要这一层的完整参数。下一步先准备打包记录。第 4 步临时聚齐这一层，第 7 步回到同一个 DTensor，通过 `Replicate()` 导出一个完整张量。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:16-23`；`Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-2-en.md:43-47,62-82`；`THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7` 的 `slime/backends/fsdp_utils/actor.py:94-98,158-186` 和 `update_weight_utils.py:45-74`；`pytorch/pytorch@v2.8.0` 的 `torch/distributed/fsdp/_fully_shard/_fully_shard.py` 中 `fully_shard`，以及 `torch/distributed/tensor/placement_types.py` 中 `Shard` 和 `Replicate`。
+来源：<code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>slime/<wbr>fsdp/<wbr>readme.md:16-23</code>；<code>Awesome-ML-SYS-Tutorial/<wbr>rlhf/<wbr>sys-design/<wbr>readme-2-en.md:43-47,62-82</code>；<code>THUDM/<wbr>slime@<wbr>55e41ffef7193fdd4c8bc14720233e446446b1d7</code> 的 <code>slime/<wbr>backends/<wbr>fsdp_utils/<wbr>actor.py:94-98,158-186</code> 和 `update_weight_utils.py:45-74`；<code>pytorch/<wbr>pytorch@<wbr>v2.8.0</code> 的 <code>torch/<wbr>distributed/<wbr>fsdp/<wbr>_fully_shard/<wbr>_fully_shard.py</code> 中 `fully_shard`，以及 <code>torch/<wbr>distributed/<wbr>tensor/<wbr>placement_types.py</code> 中 `Shard` 和 `Replicate`。
 
 ## 第 3 步 · 按总 token 数打包
 
-**一句话。** 一次统一的 `train` 调用先把归一化分数复制到回答 token，再用构造的 4 token 上限形成两包，并记下总 token 边界。
+**一句话。** 第 4 步聚齐完整层用于计算之前，一次统一的 `train` 调用先打包这个 rank 的记录，把归一化分数复制到回答 token，再用构造的 4 token 上限形成两包，并记下总 token 边界。
 
 ### 图上是什么
 

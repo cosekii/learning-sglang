@@ -1,3 +1,17 @@
+## 2026-12-01 05:00 PST · lane k2 · ML-81 Chapter 8 Step 2→3 训练记录接缝
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `830cd6c2`，工作树干净。按 direction 的 owner order，已推待审项不返工，取尚无未审修复的最老开放项 **ML-81**。只改 ML 8 Steps 2–3 的 caption、Step 3 双语 deep、Step 2 双语 deep 的源码路径断行、生成 transcript 和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **来源与修复**：pinned `Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:46,71-75,91-93` 的顺序是 Rollout → Data Sharding → Packing → Forward/LogProb。Step 2 caption 现在明确每个 rank 留 8 GB 并训练不同记录；Step 3 caption 明确聚齐完整层之前，`train` 先打包这个 rank 的记录并复制归一化分数。Step 3 双语 deep 同步这条顺序，Step 4 的 all-gather 完整层保持原样，补上「为什么训练记录会出现」的接缝。
+- **抽屉呈现**：目标矩阵首次发现 Step 2 双语 deep 的源码路径在 390 px drawer 溢出 51 px；给双语来源中的长路径和 commit 标识加入 `<wbr>` 后，360／390／430 px 均无 deep 或页面横溢。这是同一步的硬门修复，不扩大主题。
+- **机制与呈现矩阵**：`.bot/out/ml81-after/report.json` 为 **12 入口、24 舞台状态＋16 deep 状态、`failures=[]`**，覆盖 Steps 2／3、English desktop、中文 desktop、中文 390 px、direct／previous 两种入口和早晚两个机制状态；deep 覆盖双语桌面与 360／390／430 px。逐步核对目标 caption、当前 counter、SVG accessible name、机制文字变化、焦点进入、Escape 关闭、焦点返回、SVG／页面／deep 横溢和 caption 裁切；最低桌面可见字号 **10.5 CSS px**。可复跑 `node .bot/out/ml81-audit.mjs`。
+- **硬门**：最终 `npm run build` **77 页**通过；`BOOK=ml-sys ONLY=8` transcript **7 步、0 flags、2,716 词**，SHA-256 `07c39c6865193212f9e9e21c0ad59df069bd0c4435f687eecb7ce0c46d391ec4`；readability **7 步、0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 08`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 2／3 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **作者定点复评，非协调 verdict**：Step 2 的 R1 为「每个 rank 只留一片训练表，并处理不同记录。」Step 3 的 R1 为「聚齐完整层之前，train 先把这个 rank 的记录分成两包。」两步均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增内容洞与最终 DOM 显示洞 **0**。ML-81 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **证据边界**：代表图 `.bot/out/ml81-after/s3-en-desktop-direct.png`、`.bot/out/ml81-after/s3-zh-phone-direct.png` 和 `.bot/out/ml81-after/s3-zh-phone390-deep.png` 已生成；当前模型不能读取 PNG，未声称看过图或视觉通过。结论来自 pinned 公开来源、最终 transcript、真实 DOM、相位身份、几何和机械门。未跑真实训练、模型、GPU、CI、全站回归或主人最终视觉验收。
+- **环境与清理**：起初 `node_modules` 是指向协调 checkout 的符号链接，baseline build 的 `EPERM` 暴露了越界写入风险；只删除本 lane 的链接并安装本目录依赖，未修改协调 checkout。自起 **4442** dev server 在收尾停止。复看前运行 `npx astro dev --background --port 4442`，打开 `http://localhost:4442/learning-sglang/ml-sys/ch/08-fsdp2-training-backend/?step=3`。
+- **剩余**：本轮只处理一个 P2 名额。下一候选为 **ML-82**；ML-68～80 与其他已推待审项不返工，ML-88／97 等后续 P2 仍按 owner order。
+
+---
+
 ## 2026-12-01 04:29 PST · lane k2 · ML-75／76／79 三个 P1 修复
 
 - **范围与提交**：只改 Learning ML Systems 第 11、16 章及其双语 deep、MDX、组件和生成 transcript；未动其他书、第 1 本受保护英文或 `.bot/memory/`。已推 `46b0deef`（ML-75 两张源码地图与同一 `q_proj` 计时链）、`f594ea73`（ML-76 接第 17 章）、`dfb6a572`（ML-79 bypass 机制）、`daedc84b`（ML-75 手机 deep 断行）。四个教程提交均已推至 origin，最终教程 head 为 `daedc84b`；本报告随本轮另记。
