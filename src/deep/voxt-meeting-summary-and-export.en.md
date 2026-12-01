@@ -37,7 +37,8 @@ Correction first: Step 2 shows how the lines reach the language model, and what 
 $$
 \begin{aligned}
 \text{batches} &= \text{split at } 250 \text{ lines}\\
-&\quad \text{or } 20{,}000 \text{ runes, whichever comes first}
+&\quad \text{or } 20{,}000 \text{ runes,}\\
+&\quad \text{whichever comes first}
 \end{aligned}
 $$
 
