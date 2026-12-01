@@ -92,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 560, 560][step]);
+  const H = $derived(phone ? [540, 680, 700, 740, 780, 840][step] : [480, 480, 540, 550, 560, 620][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW * N.GAE_BENCH_SERIAL_S / N.GAE_BENCH_SCALE_S : 0);
@@ -307,7 +307,8 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 640 : 485} text-anchor="middle" class="result">{N.GAE_BENCH_SERIAL_S.toFixed(6)} ÷ {N.GAE_BENCH_CHUNK_S.toFixed(6)} = {N.GAE_BENCH_SPEEDUP.toFixed(1)}× · GAE only</text>
-          <text x={W / 2} y={phone ? 705 : 525} text-anchor="middle" class="small strong">{t('same GAE result · measure whole training separately', 'GAE 结果相同 · 完整训练另行测量')}</text>
+          <text x={W / 2} y={phone ? 705 : 525} text-anchor="middle" class="small strong">{t(phone ? 'same GAE result · measure training separately' : 'same GAE result · measure whole training separately', phone ? 'GAE 结果相同 · 完整训练另测' : 'GAE 结果相同 · 完整训练另行测量')}</text>
+          <text data-next-chapter-question="variable-length-gae" x={W / 2} y={phone ? 765 : 575} text-anchor="middle" class="small strong">{t(phone ? 'Next: how can uneven answers share GAE?' : 'Next: how can uneven answers share one GAE batch?', phone ? '下一章：不等长回答怎样合批 GAE？' : '下一章：不等长回答怎样共用一次 GAE 合批？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
