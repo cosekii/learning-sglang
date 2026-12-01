@@ -197,3 +197,43 @@ The implementation writes $S_{global}=S_{local}+s_{prev}\times\mathrm{pow\_vec}$
 The next step compares dependency length and cell counts for serial GAE, the full matrix and Chunk-Scan, then returns to the reported timing without treating it as a whole-training result.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,214-234`; `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:540-565`.
+
+## Step 6 · Dependency moves to chunk boundaries
+
+**One sentence.** Chunk-Scan keeps the same advantages while replacing 131,072 serial token steps with 512 boundary carries in this example.
+
+### On the stage
+
+- The serial card has $T=131{,}072$ dependent token steps and needs no $T^2$ matrix.
+- The full-matrix card computes all outputs together but has $T^2=17{,}179{,}869{,}184$ weight cells.
+- The Chunk-Scan card has $T/C=512$ boundary carries. Its cost-model terms are $T+C^2=196{,}608$ cells, with $C^2=65{,}536$ for the local kernel.
+- The timing bars repeat Step 1 on the same 0–6 second scale. The result is GAE-only. The chapter closes by requiring a separate whole-training measurement rather than subtracting these times from an imagined round.
+
+### Formula and symbols
+
+$$N_{\mathrm{chunks}}=\frac{T}{C},\qquad M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Token positions in the reported example | Public table: 131,072 |
+| $C$ | Chunk size in the reported test | Public table: 256 |
+| $N_{\mathrm{chunks}}$ | Chunks and boundary-carry count here | $131{,}072/256=512$ |
+| $M_{\mathrm{full}}$ | Full-matrix weight-cell term | $T^2$ |
+| $M_{\mathrm{chunk}}$ | Chunk-Scan cell terms in the article's model | $T+C^2$ |
+
+### The numbers on the stage
+
+$$N_{\mathrm{chunks}}=131{,}072/256=512$$
+$$M_{\mathrm{full}}=131{,}072^2=17{,}179{,}869{,}184$$
+$$M_{\mathrm{chunk}}=131{,}072+256^2=131{,}072+65{,}536=196{,}608$$
+$$M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$$
+
+The cell counts are asymptotic model terms, not exact allocations. The article gives $O(TC)$ time and $O(T+C^2)$ space for Chunk-Scan. The pinned function's default is `chunk_size = 128`; 256 is one reported test setting, not a universal best choice. Its local work grows with $C^2$ while its boundary-carry count falls with $T/C$.
+
+The pinned `tests/test_chunked_gae.py:12-60` compares serial and chunked advantages and returns at several batch lengths and chunk sizes 64, 128 and 256, with tolerance $10^{-5}$. This chapter did not rerun that test or the timing experiment.
+
+### Next
+
+This is the chapter's closing comparison. Use Chunk-Scan when measurement identifies serial GAE as a bottleneck, then measure memory and the complete training round for the actual workload. No later ready chapter receives a new question here.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`; `THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6`, `slime/utils/ppo_utils.py:426-565` and `tests/test_chunked_gae.py:12-60`.

@@ -44,6 +44,13 @@
     mobileTitle: 'One carry joins the chunks', mobileTitleZh: '一个传入值连接小块',
     foot: 'Normal-time view of reversed Chunk-Scan; final values are checked against serial GAE.', footZh: '把反向 Chunk-Scan 画回正常时间；最终结果与串行 GAE 逐项一致。',
     mobileFoot: 'Normal-time view; final values match serial GAE.', mobileFootZh: '正常时间画法；结果与串行 GAE 一致。',
+  }, {
+    caption: `Chunk-Scan keeps ${N.GAE_BENCH_CHUNKS} boundary carries, not ${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} token waits. The reported GAE time falls to ${N.GAE_BENCH_CHUNK_S.toFixed(6)} seconds.`,
+    captionZh: `Chunk-Scan 只留下 ${N.GAE_BENCH_CHUNKS} 次块间传递，不再逐 token 等待。报告中的 GAE 时间降到 ${N.GAE_BENCH_CHUNK_S.toFixed(6)} 秒。`,
+    title: 'Chunk-Scan moves dependency to chunk boundaries', titleZh: 'Chunk-Scan 把依赖移到块边界',
+    mobileTitle: 'Dependency at chunk boundaries', mobileTitleZh: '依赖移到块边界',
+    foot: 'Pinned default chunk_size = 128; 256 is the reported test setting. GAE-only result.', footZh: '固定实现默认 chunk_size = 128；256 是报告测试设置。结果仅限 GAE。',
+    mobileFoot: 'Pinned default = 128; reported test = 256. GAE only.', mobileFootZh: '固定默认 128；报告测试 256。仅限 GAE。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -62,7 +69,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [4, 6, 6, 4, 7];
+  const PHASE_COUNTS = [4, 6, 6, 4, 7, 5];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -85,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [540, 680, 700, 740, 780][step] : [480, 480, 540, 550, 600][step]);
+  const H = $derived(phone ? [540, 680, 700, 740, 780, 780][step] : [480, 480, 540, 550, 600, 600][step]);
   const barX = $derived(phone ? 35 : 100);
   const barW = $derived(phone ? 230 : 520);
   const serialW = $derived(phase >= 1 ? barW : 0);
@@ -103,7 +110,7 @@
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 36} y="56" class="label">{t('GAE = one advantage score per token', 'GAE = 每个 token 一个优势分')}</text>
-        <text x={phone ? 18 : 36} y="79" class="small">{t('advantage = what happened − what the model expected', '优势分 = 实际结果 − 模型预期')}</text>
+        <text x={phone ? 18 : 36} y="79" class="small">{t(phone ? 'advantage = actual − expected' : 'advantage = what happened − what the model expected', phone ? '优势分 = 实际 − 预期' : '优势分 = 实际结果 − 模型预期')}</text>
         <text x={phone ? 18 : 36} y="105" class="small strong">{N.GAE_BENCH_BATCH} {t('answers', '条回答')} × {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} {t('tokens each', '个 token')}</text>
 
         <text x={barX} y="142" class="small strong">{t(phone ? 'serial scan' : 'serial · one token after another', phone ? '串行扫描' : '串行 · 一个 token 接一个')}</text>
@@ -207,7 +214,7 @@
         <text x={W / 2} y={phone ? 640 : 510} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: can small chunks avoid the giant matrix?', '下一步：小块能避开巨型矩阵吗？')}</text>
       {:else if step === 3}
         <text x={phone ? 18 : 36} y="57" class="label">C = 4 · L = {t('local advantage from only this chunk', '只用本块输入算出的局部优势分')}</text>
-        <text x={W / 2} y="88" text-anchor="middle" class="result">Lₜ = δₜ + 0.5 Lₜ₊₁ · {t('right edge has no carry', '块内右边界没有传入值')}</text>
+        <text x={W / 2} y="88" text-anchor="middle" class="result">Lₜ = δₜ + 0.5 Lₜ₊₁ · {t(phone ? 'no outside carry' : 'right edge has no carry', phone ? '不用块外的值' : '块内右边界没有传入值')}</text>
         {#each N.GAE_EXAMPLE_CHUNKS as chunk, c}
           {@const px = phone ? 25 : 30 + c * 350}
           {@const py = phone ? 105 + c * 260 : 120}
@@ -263,6 +270,37 @@
           <text x={W / 2} y={phone ? 635 : 535} text-anchor="middle" class="small">A0 = {N.GAE_EXAMPLE_FULL[0]} · A3 = {N.GAE_EXAMPLE_FULL[3]}</text>
         </g>
         <text x={W / 2} y={phone ? 710 : 570} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: what does Chunk-Scan still cost?', '下一步：Chunk-Scan 仍有什么成本？')}</text>
+      {:else if step === 5}
+        <text x={phone ? 18 : 36} y="57" class="label">T = {N.GAE_BENCH_TOKENS.toLocaleString('en-US')} · C = {N.GAE_BENCH_CHUNK_SIZE} · {t('same final advantages', '最终优势分相同')}</text>
+        {#each [
+          { title: 'SERIAL', titleZh: '串行', value: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), valueZh: N.GAE_BENCH_TOKENS.toLocaleString('en-US'), body: 'dependent steps · one per token', bodyZh: '次依赖计算 · 每个 token 一次', note: 'no T² matrix', noteZh: '不用 T² 矩阵', tone: 'blue' },
+          { title: 'FULL MATRIX', titleZh: '完整矩阵', value: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), valueZh: N.GAE_FULL_MATRIX_CELLS.toLocaleString('en-US'), body: 'weight cells · T²', bodyZh: '个权重格 · T²', note: 'all outputs together', noteZh: '同时得到所有输出', tone: 'plain' },
+          { title: 'CHUNK-SCAN', titleZh: '分块扫描', value: `${N.GAE_BENCH_CHUNKS} boundary carries`, valueZh: `${N.GAE_BENCH_CHUNKS} 次块间传递`, body: `${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} + ${N.GAE_CHUNK_KERNEL_CELLS.toLocaleString('en-US')} = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} cells`, bodyZh: `${N.GAE_BENCH_TOKENS.toLocaleString('en-US')} + ${N.GAE_CHUNK_KERNEL_CELLS.toLocaleString('en-US')} = ${N.GAE_CHUNK_MODEL_CELLS.toLocaleString('en-US')} 格`, note: 'local chunks are independent', noteZh: '各块局部计算独立', tone: 'orange' },
+        ] as card, i}
+          {@const show = phase >= i}
+          {@const px = phone ? 25 : 25 + i * 235}
+          {@const py = phone ? 95 + i * 130 : 100}
+          {@const pw = phone ? 250 : 210}
+          <g opacity={show ? 1 : 0} class="reveal" data-cost-card={card.title}>
+            <rect x={px} y={py} width={pw} height={phone ? 115 : 180} rx="12" fill={card.tone === 'blue' ? 'var(--accent-soft)' : card.tone === 'orange' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={card.tone === 'blue' ? 'var(--accent)' : card.tone === 'orange' ? 'var(--gen)' : 'var(--line)'} />
+            <text x={px + 16} y={py + 28} class="small strong">{t(card.title, card.titleZh)}</text>
+            <text x={px + 16} y={py + 59} class="result">{t(card.value, card.valueZh)}</text>
+            <text x={px + 16} y={py + 86} class="tiny">{t(card.body, card.bodyZh)}</text>
+            <text x={px + 16} y={py + 109} class="tiny">{t(card.note, card.noteZh)}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={barX} y={phone ? 505 : 335} class="small strong">{t('serial GAE', '串行 GAE')} · {N.GAE_BENCH_SERIAL_S.toFixed(6)} s</text>
+          <rect x={barX} y={phone ? 520 : 350} width={barW} height="25" rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <rect data-final-bar="serial" x={barX} y={phone ? 520 : 350} width={barW} height="25" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={barX} y={phone ? 565 : 400} class="small strong">chunk 256 · {N.GAE_BENCH_CHUNK_S.toFixed(6)} s</text>
+          <rect x={barX} y={phone ? 580 : 415} width={barW} height="25" rx="6" fill="var(--bg)" stroke="var(--line)" />
+          <rect data-final-bar="chunk" x={barX} y={phone ? 580 : 415} width={barW * N.GAE_BENCH_CHUNK_S / N.GAE_BENCH_SERIAL_S} height="25" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 640 : 485} text-anchor="middle" class="result">{N.GAE_BENCH_SERIAL_S.toFixed(6)} ÷ {N.GAE_BENCH_CHUNK_S.toFixed(6)} = {N.GAE_BENCH_SPEEDUP.toFixed(1)}× · GAE only</text>
+          <text x={W / 2} y={phone ? 705 : 545} text-anchor="middle" class="small strong">{t('same GAE result · measure whole training separately', 'GAE 结果相同 · 完整训练另行测量')}</text>
+        </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

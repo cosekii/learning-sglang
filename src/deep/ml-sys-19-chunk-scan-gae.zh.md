@@ -197,3 +197,43 @@ $$A=[3.921875,5.84375,7.6875,9.375,10.75,11.5,11,8]$$
 下一步比较串行、完整矩阵和 Chunk-Scan 的依赖长度与格子数，再回到报告耗时，不把它当成完整训练收益。
 
 来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:134-177,214-234`；`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:540-565`。
+
+## 第 6 步 · 依赖移到块边界
+
+**一句话。** Chunk-Scan 保持优势分不变，在本例把 131,072 次串行 token 计算换成 512 次块间传递。
+
+### 图上是什么
+
+- 串行卡有 $T=131{,}072$ 次依赖 token 计算，不需要 $T^2$ 矩阵。
+- 完整矩阵卡同时得到所有输出，但有 $T^2=17{,}179{,}869{,}184$ 个权重格。
+- Chunk-Scan 卡有 $T/C=512$ 次块间传递。成本模型的格子项为 $T+C^2=196{,}608$，其中局部 kernel 占 $C^2=65{,}536$ 格。
+- 耗时柱沿用第 1 步的 0–6 秒刻度。结果只限 GAE。本章最后要求另行测量完整训练，不从想象的总时长里减掉这两个数。
+
+### 公式与符号
+
+$$N_{\mathrm{chunks}}=\frac{T}{C},\qquad M_{\mathrm{full}}=T^2,\qquad M_{\mathrm{chunk}}=T+C^2$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $T$ | 报告例子的 token 位置数 | 公开表格：131,072 |
+| $C$ | 报告测试的 chunk size | 公开表格：256 |
+| $N_{\mathrm{chunks}}$ | 本例的块数和块间传递数 | $131{,}072/256=512$ |
+| $M_{\mathrm{full}}$ | 完整矩阵的权重格项 | $T^2$ |
+| $M_{\mathrm{chunk}}$ | 文章成本模型中的 Chunk-Scan 格子项 | $T+C^2$ |
+
+### 代入图上的数
+
+$$N_{\mathrm{chunks}}=131{,}072/256=512$$
+$$M_{\mathrm{full}}=131{,}072^2=17{,}179{,}869{,}184$$
+$$M_{\mathrm{chunk}}=131{,}072+256^2=131{,}072+65{,}536=196{,}608$$
+$$M_{\mathrm{full}}/M_{\mathrm{chunk}}=87{,}381.3\times$$
+
+格子数是渐近成本项，不是实际分配字节。文章给 Chunk-Scan 的复杂度为时间 $O(TC)$、空间 $O(T+C^2)$。固定函数的默认值是 `chunk_size = 128`；256 是报告中的一个测试设置，不是普遍最优值。局部工作随 $C^2$ 增长，块间传递数随 $T/C$ 下降。
+
+固定版本 `tests/test_chunked_gae.py:12-60` 在多种批长度和 chunk size 64、128、256 下比较串行与分块的 advantages 和 returns，容差为 $10^{-5}$。本章没有重跑这个测试或耗时实验。
+
+### 接下来
+
+本章在这里收尾。测量确认串行 GAE 是瓶颈时才考虑 Chunk-Scan，再针对实际负载测量显存和完整训练轮次。这里没有交给后续 ready 章的新问题。
+
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/batch-GAE/ppo-gae-chunk.md:172-177,184-254`；`THUDM/slime@aa8d9740cddc3d3b0f155ce2d512121f324ca7d6` 的 `slime/utils/ppo_utils.py:426-565` 和 `tests/test_chunked_gae.py:12-60`。
