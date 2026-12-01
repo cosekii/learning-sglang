@@ -69,6 +69,21 @@
     footZh: '原文算例；时间和显存大小仅作示意。',
     mobileFoot: 'Article example; schematic sizes.',
     mobileFootZh: '原文算例；大小仅示意。',
+  }, {
+    caption: `A request needing ${N.CONTEXT_REQUIRED_POSITIONS} positions cannot fit a ${N.CONTEXT_INITIAL_CAP}-position graph. The engine rebuilds at ${N.CONTEXT_RESIZED_CAP} before generation can continue.`,
+    captionZh: `一条请求需要 ${N.CONTEXT_REQUIRED_POSITIONS} 个位置，${N.CONTEXT_INITIAL_CAP} 格的图装不下。引擎扩到 ${N.CONTEXT_RESIZED_CAP} 并重启后才能继续。`,
+    title: 'Follow-ups · 3 of 3: resize context length',
+    titleZh: '后续选择 · 3/3：扩大 context length',
+    mobileTitle: '3 of 3 · context length',
+    mobileTitleZh: '3/3 · context length',
+    subtitle: 'context length = most prompt + answer positions the started graph can hold',
+    subtitleZh: 'context length = 启动后的图能容纳的 prompt + 回答位置上限',
+    mobileSubtitle: 'prompt + answer ≤ graph positions',
+    mobileSubtitleZh: 'prompt + 回答 ≤ 图的位置数',
+    foot: 'Constructed 12 and 16 positions; no restart timing reported.',
+    footZh: '12 和 16 个位置是构造值；原文没有重启耗时。',
+    mobileFoot: 'Constructed caps; no restart timing.',
+    mobileFootZh: '构造上限；没有重启耗时。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -87,7 +102,7 @@
     motion.addEventListener('change', updateMotion);
     return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
   });
-  const PHASE_COUNTS = [5, 4, 4, 6];
+  const PHASE_COUNTS = [5, 4, 4, 6, 5];
   const PHASE_MS = 1000, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -110,7 +125,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [790, 720, 860, 800][step] : [560, 480, 600, 580][step]);
+  const H = $derived(phone ? [790, 720, 860, 800, 760][step] : [560, 480, 600, 580, 560][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -365,6 +380,77 @@
         <text x="66" y="739" class="tiny">rollout + loss</text>
         <rect x="174" y="728" width="12" height="12" fill="var(--gen-soft)" stroke="var(--gen)" />
         <text x="192" y="739" class="tiny">one update</text>
+      {:else if step === 4 && !phone}
+        <g data-context-old="12">
+          <rect x="40" y="82" width="300" height="142" rx="12" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="190" y="110" text-anchor="middle" class="small strong">server started · graph fixed</text>
+          <text x="190" y="139" text-anchor="middle" class="result">context length = {N.CONTEXT_INITIAL_CAP}</text>
+          {#each Array.from({ length: N.CONTEXT_INITIAL_CAP }, (_, i) => i) as i}
+            <rect x={62 + i * 21} y="160" width="17" height="24" rx="3" fill="var(--panel)" stroke="var(--line)" />
+          {/each}
+          <text x="190" y="207" text-anchor="middle" class="tiny">12 positions available</text>
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-context-request="16">
+          <rect x="380" y="82" width="300" height="142" rx="12" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="530" y="110" text-anchor="middle" class="small strong">one request</text>
+          <text x="530" y="139" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} prompt + {N.CONTEXT_ANSWER_POSITIONS} answer = {N.CONTEXT_REQUIRED_POSITIONS}</text>
+          {#each Array.from({ length: N.CONTEXT_REQUIRED_POSITIONS }, (_, i) => i) as i}
+            <rect x={400 + i * 16} y="160" width="13" height="24" rx="3" fill={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos)' : 'var(--accent)'} />
+          {/each}
+          <text x="530" y="207" text-anchor="middle" class="tiny">{phase >= 2 ? `${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} over` : '16 positions requested'}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-restart="resize">
+          <rect x="160" y="255" width="400" height="66" rx="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text x="360" y="283" text-anchor="middle" class="small strong">stop the old engine, then restart</text>
+          <text x="360" y="307" text-anchor="middle" class="result">new context length = {N.CONTEXT_RESIZED_CAP}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16">
+          <rect x="120" y="350" width="480" height="130" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="360" y="379" text-anchor="middle" class="small strong">new graph · same request fits</text>
+          {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
+            <rect x={168 + i * 24} y="398" width="20" height="25" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          {/each}
+          <text x="360" y="455" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · generation can continue</text>
+        </g>
+        <rect x="225" y="510" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="245" y="521" class="tiny">request positions</text>
+        <rect x="405" y="510" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x="425" y="521" class="tiny">overflow + restart</text>
+      {:else if step === 4}
+        <g data-context-old="12">
+          <rect x="20" y="78" width="260" height="120" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="150" y="105" text-anchor="middle" class="small strong">server started · graph fixed</text>
+          <text x="150" y="133" text-anchor="middle" class="result">context length = {N.CONTEXT_INITIAL_CAP}</text>
+          {#each Array.from({ length: N.CONTEXT_INITIAL_CAP }, (_, i) => i) as i}
+            <rect x={46 + i * 17} y="151" width="14" height="24" rx="3" fill="var(--panel)" stroke="var(--line)" />
+          {/each}
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal" data-context-request="16">
+          <rect x="20" y="218" width="260" height="130" rx="11" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="150" y="245" text-anchor="middle" class="small strong">one request</text>
+          <text x="150" y="272" text-anchor="middle" class="result">{N.CONTEXT_PROMPT_POSITIONS} + {N.CONTEXT_ANSWER_POSITIONS} = {N.CONTEXT_REQUIRED_POSITIONS} positions</text>
+          {#each Array.from({ length: N.CONTEXT_REQUIRED_POSITIONS }, (_, i) => i) as i}
+            <rect x={46 + i * 13} y="290" width="11" height="23" rx="3" fill={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos-soft)' : 'var(--accent-soft)'} stroke={phase >= 2 && i >= N.CONTEXT_INITIAL_CAP ? 'var(--eos)' : 'var(--accent)'} />
+          {/each}
+          <text x="150" y="334" text-anchor="middle" class="tiny">{phase >= 2 ? `${N.CONTEXT_REQUIRED_POSITIONS} > ${N.CONTEXT_INITIAL_CAP} · ${N.CONTEXT_REQUIRED_POSITIONS - N.CONTEXT_INITIAL_CAP} over` : '16 requested'}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-restart="resize">
+          <rect x="35" y="375" width="230" height="66" rx="11" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text x="150" y="402" text-anchor="middle" class="small strong">restart the engine</text>
+          <text x="150" y="427" text-anchor="middle" class="result">context length = {N.CONTEXT_RESIZED_CAP}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal" data-context-new="16">
+          <rect x="20" y="470" width="260" height="125" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="497" text-anchor="middle" class="small strong">new graph · same request fits</text>
+          {#each Array.from({ length: N.CONTEXT_RESIZED_CAP }, (_, i) => i) as i}
+            <rect x={46 + i * 13} y="515" width="11" height="23" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          {/each}
+          <text x="150" y="568" text-anchor="middle" class="result">{N.CONTEXT_REQUIRED_POSITIONS} ≤ {N.CONTEXT_RESIZED_CAP} · continue</text>
+        </g>
+        <rect x="48" y="630" width="12" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x="66" y="641" class="tiny">request</text>
+        <rect x="173" y="630" width="12" height="12" fill="var(--eos-soft)" stroke="var(--eos)" />
+        <text x="191" y="641" class="tiny">over + restart</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

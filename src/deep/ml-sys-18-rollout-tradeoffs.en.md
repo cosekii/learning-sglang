@@ -146,3 +146,41 @@ The article warns that repeatedly switching between rollout and training can add
 Card 3 leaves rollout scheduling and opens a different limit: the started engine's graph has only 12 positions, while one request needs 16.
 
 Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`. Strict on-policy token provenance is defined in Chapter 17 Step 6.
+
+## Step 5 · Restart when the request outgrows the graph
+
+**One sentence.** The started graph has 12 positions, the request needs 16, and the article's deployment path restarts the engine with a larger context length.
+
+### On the stage
+
+- The first server fixes its graph at startup with context length 12. Twelve outlined cells show the available positions.
+- The request has 10 prompt positions and 6 answer positions, so it needs 16 cells in total.
+- At the comparison, the four cells beyond 12 turn red: $16-12=4$ positions do not fit.
+- The red restart card stops the old engine and starts it with context length 16. The article describes this kill-and-relaunch path; the stage does not claim an in-place resize.
+- The new graph gives the same request 16 blue cells: $16\le16$, so generation can continue.
+- Context length here means the maximum prompt-plus-answer positions this started graph can hold. The 12 and 16 values are constructed, not engine defaults.
+
+### Formula and symbols
+
+$$R=P+A,\qquad \text{fits}\iff R\le C$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P$ | Prompt positions for the request | Constructed: 10 |
+| $A$ | Answer positions for the request | Constructed: 6 |
+| $R$ | Total positions the request needs | $P+A=16$ |
+| $C$ | Context length fixed into the started graph | Constructed: 12, then 16 |
+
+### The numbers on the stage
+
+$$R=10+6=16>C_{old}=12,\qquad R-C_{old}=4$$
+
+$$C_{new}=16,\qquad R=C_{new}$$
+
+The source supplies the startup constraint and restart mechanism, not these caps or a restart time. Its broader RL-framework note also mentions checkpoint handling, but gives no implementation sequence here, so that mechanism stays outside this step.
+
+### Next
+
+The final step puts the three tools beside the costs they change and the waits they leave, without turning them into a universal performance ranking.
+
+Source: `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

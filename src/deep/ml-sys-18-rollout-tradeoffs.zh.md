@@ -146,3 +146,41 @@ $$1{,}024=4\times256,\qquad G=g_1+g_2+g_3+g_4$$
 第 3 张卡离开 rollout 调度，打开另一个限制：已启动引擎的计算图只有 12 个位置，一条请求却需要 16 个。
 
 来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:105-109`。strict on-policy 的 token 来源定义回指第 17 章第 6 步。
+
+## 第 5 步 · 请求超出计算图就重启
+
+**一句话。** 启动后的计算图只有 12 个位置，请求需要 16 个，原文的部署路径要用更大的 context length 重启引擎。
+
+### 图上是什么
+
+- 第一台 server 在启动时固定计算图，context length 是 12。12 个描边格就是可用位置。
+- 请求有 10 个 prompt 位置和 6 个回答位置，总共需要 16 格。
+- 对照时，超出 12 的 4 格变红：$16-12=4$ 个位置装不下。
+- 红色重启卡先停掉旧引擎，再以 context length 16 启动。原文描述的是 kill and relaunch，本步不画成原地扩容。
+- 新计算图给同一请求 16 个蓝格：$16\le16$，生成可以继续。
+- 这里的 context length 指启动后的图能容纳的 prompt 加回答位置上限。12 和 16 都是构造值，不是引擎默认值。
+
+### 公式与符号
+
+$$R=P+A,\qquad \text{fits}\iff R\le C$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P$ | 请求的 prompt 位置数 | 构造值 10 |
+| $A$ | 请求的回答位置数 | 构造值 6 |
+| $R$ | 请求需要的总位置数 | $P+A=16$ |
+| $C$ | 启动时编译进图的 context length | 构造值 12，随后 16 |
+
+### 代入图上的数
+
+$$R=10+6=16>C_{old}=12,\qquad R-C_{old}=4$$
+
+$$C_{new}=16,\qquad R=C_{new}$$
+
+原文提供启动约束和重启机制，没有给这些上限或重启耗时。后面的 RL framework 说明还提到 checkpoint 处理，但这里没有具体执行顺序，因此本步不展开它。
+
+### 接下来
+
+最后一步把三种工具和它们改变的成本、留下的等待并排收束，不给它们排一个通用的性能名次。
+
+来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/partial-rollout/readme.md:111,119`。
