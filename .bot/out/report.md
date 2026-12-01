@@ -1,3 +1,14 @@
+## 2026-12-01 09:04 PST · lane k1 · Omni-85 Chapter 14 Step 8 显式 abort 重试释放
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5d0b850a`，工作树干净。`4690f0c1` 已完成 Omni-86，因此按 direction 接 **Omni-85**。只改 Chapter 14 Step 8 的组件、双语 deep、双语 MDX、生成 transcript、目标审计和本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **来源与修复**：pinned `coordinator.py:250-281,497-553,733-740,761-844,940-958@97252352` 证明 close 先等待 abort 再清队列，`stream()` 清理在记录保留时也会尝试 abort，`FAILED` 记录可由外部代码显式重试，`run_abort` 与 `stop()` 都能清空记录但只有前者送达 abort。舞台依次演出首次 abort 失败、读者清理后 ID 仍保留、外部代码选择 `await abort("req-1")` 或停止 coordinator，最后清理完成且 `request_id_is_reserved=false`。提前关闭的已产生结果从保留变空；上限失败的 `partial_results` 从一开始就为空。文案把「不会后台恢复」限定在这次清理之后，没有虚构自动恢复。
+- **独立冷读返工**：同一 explore reviewer 首轮 **NO-GO**，指出相位顺序颠倒、未演两种 `partial_results` 初始状态、绝对化 no-automatic、stop 与送达混写及术语不一致；逐项修正后第二轮仍指出 caller／external code 和 bare stop 不统一。第三轮 **GO，剩余 must-fix 0**。R1 为「等待的消息取走了，但请求的名字仍被占用，直到外部代码再次中止或停止 coordinator。」Step 8 为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、独立冷读内容洞与最终 DOM 显示洞 **0**。Omni-85 是否关闭由协调固定复审决定，不自行核销，也不扩成整章新 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/omni85-after-r7/report.json` 为 **14 入口、21 舞台状态＋8 deep 状态、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口；direct 采全部 5 相，previous 采初末相。逐相核对 abort 失败先于队列清理、两种输出初始状态、清理后 `reserved=true`、显式选择、最终 `requests={}` 和 `reserved=false`、ARIA、重叠、出界与页面横溢。drawer 覆盖双语 1440／360／390／430 px，检查公式与长路径容纳、焦点进入、Tab 圈定、Escape 关闭和焦点返回。最低可见字号 **10.231803 CSS px**。可复跑 `BASE=http://localhost:4548/learning-sglang OUT=.bot/out/omni85-after-r7 node .bot/out/omni85-retry-audit.mjs`。
+- **硬门**：最终 `npm run build -- --config .bot/out/astro-k2.mjs` **77 页**通过；Chapter 14 transcript 连续生成均为 **8 步、0 flags、2,401 词**，SHA-256 `3d4bcba3406072b7306b19ba1e9eed847b631295439e00d6eac5b65b678fa877`；Step 8 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 14`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 8 英中三宽度 mobile 及 `git diff --check` 全过。未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/omni85-shots-retry/s8-en-retry.png`、`.bot/out/omni85-shots-released/s8-en-released.png` 和 `.bot/out/omni85-shots-phone/s8-zh-released.png` 已生成；当前模型不支持 PNG 输入，读取工具明确返回无法看图，因此未目检或声称视觉通过。结论来自 pinned 公开源码与测试、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未跑真实 SGLang-Omni、模型、GPU、CI、全站回归或主人最终视觉验收。自起 **4548** dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4548 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4548/learning-sglang/omni/ch/14-slow-reader-backpressure/?step=8`。下一单元按 direction 为 **Omni-83**；P2 Omni-90 不提前处理。
+
+---
+
 ## 2026-12-01 08:53 PST · lane k2 · ML-91 Chapter 5 Steps 5／7 图外命令归类
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `5d0b850a`，工作树干净。direction 指定的 ML-71／72 已有 `1f709401／d73cda97`，其他 P1 已有待审修复，本轮不返工；按 owner order 取最老未修项 **ML-91**。教程改动只涉及 ML 5 Steps 5／7 的双语 deep、定向审计和本报告；组件、MDX、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未改。transcript 重新生成后逐字不变。

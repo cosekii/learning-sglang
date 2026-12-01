@@ -268,23 +268,28 @@ WebSocket 的完成路径不在本步展开。实时 session 的输出预算和 
 
 ### 接下来
 
-下一步分开队列清理和流 ID 释放。
+下一步分开队列清理和请求 ID 释放。
 
-## 第 8 步 · 队列清理不保证释放流 ID
+## 第 8 步 · 先清队列，再显式释放请求 ID
 
-> **一句话：** 关闭会释放队列和剩余积压；abort transport 失败时，请求的工作记录仍可能占住流 ID。
+> **一句话：** abort 和读者清理都留下请求记录时，外部代码必须重试 `abort()` 或停止 coordinator，才能释放请求 ID。
 
 ### 图上是什么
 
-- 左图是没有上限失败的提前关闭。12 B 仍未读取，关闭时如果工作记录还在就中止工作，并删除队列和积压。abort transport 失败时，工作记录和流 ID 可能留下。
-- 「仍持有」指请求的工作记录还在 coordinator 的 `requests` 里。第 3 章第 2 步已经展示工作记录和请求名字的关系。
-- 右图是上限失败之后。淘汰已经减去全部声音字节，所以是 0 B；错误仍在队列里，流 ID 这个名字仍被占用。
-- 取走错误或关闭读者会释放队列和剩余积压，不会再减一次 12 B。abort transport 失败时，工作记录和流 ID 仍可能留下。
+- 左图是构造请求 `req-1` 的提前关闭，没有上限失败。起初有 12 B 未读取，也有已产生的结果。首次 abort 先失败，随后队列和积压才降为 0 B。`requests[req-1]` 和已产生的结果一直保留到显式清理。
+- 「reserved」指请求名字仍被占用，`requests` 保存工作记录。第 3 章第 2 步已经展示工作记录和请求名字的关系。
+- 右图是同一个 `req-1` 的另一种情况：上限失败。已产生的结果已经为空，因为失败处理即使广播 abort 失败也会清空 `partial_results`。图中先是 abort 失败，再取走错误或让读者关闭连接，随后清理队列。请求 ID 一直保留到显式清理。
+- 下图依次画出 abort 没送到、读者清理后没有后台恢复、外部代码执行 `await abort("req-1")` 或停止 coordinator，最后清理完成。前三个状态里 `request_id_is_reserved("req-1")` 都是 true，最后才变成 false。末相构造的是显式重试成功；停止 coordinator 也会清空记录，但不经过 `run_abort` 送达。
+- 图上的「已产生的结果」就是 `partial_results`，即未完成请求已经产生的输出。两幅上图和末相卡片都使用这个叫法。
 
 ### 公式
 
 $$
-T_{queue,after}=T_{queue,before}-Q_{close}
+\begin{gathered}
+T_{queue,after}=\\
+T_{queue,before}-\\
+Q_{close}
+\end{gathered}
 $$
 
 | 符号 | 是什么 | 大小 | 从哪来 |
@@ -298,19 +303,28 @@ $$
 这个公式只属于左图的提前关闭：
 
 $$
-T_{queue,after}=12-12=0\ \text{B}
+\begin{gathered}
+T_{queue,after}=\\
+12-12=0\ \text{B}
+\end{gathered}
 $$
 
-右图在上限失败时已经变成 0 B。已经完成的生成不会因为读者关闭而再次中止，关闭流本身的清理和前一阶段 abort 是两件事。
+右图在上限失败时已经变成 0 B，清理队列不会再减一次 12 B。下图里，同一个 ID 在 abort 失败、读者清理和外部代码重试时都保持 true，只有清理完成后才变成 false。
 
-### 两种清理保证
+### 显式重试释放
 
-- 队列清理：取走错误或关闭读者会释放流队列和剩余积压。
-- 流 ID 清理：只有 abort 成功、ownership 已完成或后续恢复时才释放 ID。ownership 已完成表示不需要再次 abort；后续恢复机制不在本章展开。abort transport 失败时，请求的工作记录可能继续占用 ID。
+- `request_id_is_reserved` 检查 `requests`、`completion_futures`、`stream_queues` 和 `abort_tasks`。队列清理会删除流队列和 completion future，但保留的 `requests` 记录仍让答案为 true。
+- 只要这条记录还在，读者清理本身也会在 `stream()` 的 `finally` 里调用 `abort()`。本例让 abort transport 在这次清理尝试中仍然不可用，所以队列删除后记录还在。这次清理后没有后台恢复；外部代码必须再次调用 `abort()` 或停止 coordinator。
+- `FAILED` 请求如果 abort 没送到，可以再次调用 `abort()`。`run_abort` 成功广播后，把请求标成 `ABORTED`，删除 `requests[req-1]` 和 `partial_results[req-1]`。task 完成回调再删除 abort task。此时队列和 future 已删除，四类持有者都为空，保留状态才是 false。
+- 两幅上图的初始状态不同。上限失败处理会把记录标成 `FAILED`，即使广播失败也会删除 `partial_results`。提前关闭可能保留运行中的记录和已产生的结果，直到重试成功。动画把左图的已产生结果变成空，右图则从一开始就为空。
+- `stop()` 是另一种释放路径，不是 abort 成功送达。它让待处理请求失败，再清空请求和暂存结果的 map。所以共享末相写「清理完成 · ID 释放」，不写「已送达」。其余关闭过程不在本步展开。
+- 已经 `COMPLETED` 或 `ABORTED` 的请求不需要重试释放，所以 `abort()` 对这两种状态返回 false。
 
 ### 边界与出处
 
-关闭时的条件 abort、队列删除和扣账见 `sglang_omni/pipeline/coordinator.py:497-553`。提前关闭测试见 `tests/unit_test/pipeline/test_coordinator.py:1625-1638`。上限失败时清空声音消息和保留错误队列见 `sglang_omni/pipeline/coordinator.py:1116-1144` 及 `tests/unit_test/pipeline/test_coordinator.py:1491-1505`。abort transport 失败、保留工作记录和释放路径见 `sglang_omni/pipeline/coordinator.py:534-554,733-740,761-835,940-958` 及 `tests/unit_test/pipeline/test_coordinator.py:1643-1664`。
+关闭时的条件 abort、队列删除和扣账见 <code>sglang_omni/pipeline/<wbr>coordinator.py:497-553</code>。提前关闭测试见 <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1625-1638</code>。上限失败时清空声音消息和保留错误队列见 <code>sglang_omni/pipeline/<wbr>coordinator.py:1116-1144</code> 及 <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1491-1505</code>。
+
+保留状态的所有者和显式重试见 <code>sglang_omni/pipeline/<wbr>coordinator.py:733-740,761-844</code>。停止路径见同文件 `250-281`。失败请求的广播边界见 `940-958`，对应保留 ID 的测试见 <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1643-1664</code>。图上的重试顺序由这些实现分支构造，不是耗时测量，也没有对应的专用重试单元测试。
 
 ### 接下来
 

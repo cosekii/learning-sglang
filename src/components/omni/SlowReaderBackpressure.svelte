@@ -65,8 +65,8 @@
     caption: 'Before first audio, HTTP SSE and raw audio return JSON 503. After audio, SSE sends an error with partial_audio=true, action=discard; raw streams end early.',
     captionZh: '首个声音前，HTTP SSE 和 raw audio 返回 JSON 503。发出声音后，SSE error 标记 partial_audio=true、action=discard；raw 响应流只能提前结束。',
   }, {
-    caption: 'Closing releases the queue and backlog but may keep the stream ID. Two API processes share one URL: which takes the next request?',
-    captionZh: '关闭会释放队列和积压，但不保证释放流 ID。两个 API 进程共用网址，谁接收下个请求？',
+    caption: 'External code must retry abort() or stop the coordinator to release a retained request ID. Two API processes share one URL: which takes the next request?',
+    captionZh: '记录仍在时，外部代码要重试 abort() 或停止 coordinator 才能释放 ID。两个 API 进程共用网址，谁接收下个请求？',
   }];
   let step = $state(0);
   $effect(() => {
@@ -83,7 +83,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [760, 900, 760, 850, 900, 800, 850, 900][step] : [560, 680, 620, 660, 680, 610, 640, 650][step]);
+  const H = $derived(phone ? [760, 900, 760, 850, 900, 800, 850, 1020][step] : [560, 680, 620, 660, 680, 610, 640, 656][step]);
   const bytes = (n: number) => n.toLocaleString('en-US');
   const desktopSmall: (number | null)[] = [12, 14, 13, 13.5, 14, 12.5, 13.5, 13];
   const desktopFont = (base: number) => `${desktopSmall[step] ?? base}px`;
@@ -372,45 +372,84 @@
         <text x={W / 2} y={phone ? 782 : 580} text-anchor="middle" class="rowlabel">{t('What remains until the reader closes?', '读者关闭以前，还留着什么？')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed failure; no live connection was measured.', '构造失败场景，未测量真实连接。')}</text>
       {:else if step === 7}
-        <text x={phone ? 15 : 20} y="26" class="rowlabel">{t('TWO CLOSE CASES, TWO DIFFERENT LEFTOVERS', '两种关闭情况，剩余内容不同')}</text>
-        <text x={phone ? 15 : 20} y="52" class="tag">{t('owned = the request work record remains · Ch. 3 Step 2', '仍持有 = 请求的工作记录还在 · 第 3 章第 2 步')}</text>
-        <text x={phone ? 15 : 20} y="76" class="tag">{t('blue = unread bytes · orange = queued failure', '蓝 = 未读字节 · 橙 = 排队等待的失败消息')}</text>
+        <text x={phone ? 15 : 20} y="26" class="rowlabel">{phone ? t('CLEAN QUEUE, THEN RELEASE ID', '先清队列，再释放 ID') : t('CLEAN QUEUE, THEN RELEASE THE REQUEST ID', '先清队列，再释放请求 ID')}</text>
+        <text x={phone ? 15 : 20} y="52" class="tag">{t('reserved = request name taken · requests = work records', 'reserved = 请求名字被占用 · requests = 工作记录')}</text>
+        <text x={phone ? 15 : 20} y="76" class="tag">{t('blue = unread bytes · orange = request failure', '蓝 = 未读字节 · 橙 = 请求失败')}</text>
         {#each phone ? [
-          { x: 15, y: 112, h: 280, title: 'EARLY CLOSE · NO CAP FAILURE', titleZh: '提前关闭 · 没有上限失败', failed: false },
-          { x: 15, y: 428, h: 280, title: 'AFTER CAP FAILURE', titleZh: '上限失败之后', failed: true },
+          { x: 15, y: 112, h: 280, title: 'EARLY CLOSE · req-1 · NO CAP FAILURE', titleZh: '提前关闭 · req-1 · 没有上限失败', failed: false },
+          { x: 15, y: 428, h: 280, title: 'AFTER CAP FAILURE · req-1', titleZh: '上限失败之后 · req-1', failed: true },
         ] : [
-          { x: 40, y: 112, h: 330, title: 'EARLY CLOSE · NO CAP FAILURE', titleZh: '提前关闭 · 没有上限失败', failed: false },
-          { x: 380, y: 112, h: 330, title: 'AFTER CAP FAILURE', titleZh: '上限失败之后', failed: true },
+          { x: 40, y: 112, h: 330, title: 'EARLY CLOSE · req-1 · NO CAP FAILURE', titleZh: '提前关闭 · req-1 · 没有上限失败', failed: false },
+          { x: 380, y: 112, h: 330, title: 'AFTER CAP FAILURE · req-1', titleZh: '上限失败之后 · req-1', failed: true },
         ] as panel}
           <rect x={panel.x} y={panel.y} width={phone ? 270 : 300} height={panel.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x={panel.x + 16} y={panel.y + 30} class="tag strong">{t(panel.title, panel.titleZh)}</text>
           {#if !panel.failed}
-            <g opacity={phase >= 1 ? 0.12 : 1} style="transition: opacity 500ms">
+            <g opacity={phase >= 2 ? 0.12 : 1} style="transition: opacity 500ms">
               <rect x={panel.x + 16} y={panel.y + 54} width={phone ? 238 : 268} height="58" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x={panel.x + 28} y={panel.y + 90} class="result">{DELIVERY_CLOSE_CASE_BYTES} B {t('unread before close', '关闭前未读')}</text>
             </g>
             <text x={panel.x + 20} y={panel.y + 146} class="tag">{t('close: abort if the work record remains', '关闭：工作记录还在就中止')}</text>
-            <g opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 400ms">
+            <g opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 400ms">
               <text x={panel.x + 20} y={panel.y + 178} class="result">{DELIVERY_CLOSE_CASE_BYTES} B → 0 B</text>
               <text x={panel.x + 20} y={panel.y + 214} class="tag">{t('queue + backlog removed', '队列 + 积压都删除')}</text>
             </g>
-            <text x={panel.x + (phone ? 20 : 12)} y={panel.y + 246} class="tag strong" opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 400ms">{t('abort message fails → work record + ID can remain', 'abort 消息没送到 → 工作记录和流 ID 可能保留')}</text>
+            <text x={panel.x + 20} y={panel.y + 234} class="tag strong" opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 400ms">{phase >= 4 ? t('explicit cleanup → requests[req-1] removed', '显式清理 → requests[req-1] 删除') : t('first abort fails → requests[req-1] remains', '首次 abort 失败 → requests[req-1] 保留')}</text>
+            <text x={panel.x + 20} y={panel.y + 262} class="tag">{phase >= 4 ? t('output so far = {}', '已产生的结果 = {}') : t('output so far retained', '已产生的结果保留')}</text>
           {:else}
-            <g opacity={phase >= 3 ? 0.12 : 1} style="transition: opacity 500ms">
+            <g opacity={phase >= 2 ? 0.12 : 1} style="transition: opacity 500ms">
               <rect x={panel.x + 16} y={panel.y + 54} width={phone ? 238 : 268} height="58" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text x={panel.x + 28} y={panel.y + 90} class="result">0 B audio · {t('error waiting', '错误等待读取')}</text>
+              <text x={panel.x + 28} y={panel.y + 90} class="result">0 B audio · {phase >= 2 ? t('error taken', '错误已取走') : t('request failed', '请求失败')}</text>
             </g>
-            <text x={panel.x + 20} y={panel.y + 146} class="tag">{t('stream ID = the stream’s name · still taken', '流 ID = 流的名字 · 仍被占用')}</text>
-            <text x={panel.x + 20} y={panel.y + 178} class="tag">{t('take the error OR close the reader', '取走错误，或关闭读者')}</text>
-            <text x={panel.x + 20} y={panel.y + 214} class="tag strong" opacity={phase >= 3 ? 1 : 0.08} style="transition: opacity 400ms">{t('queue + backlog released · 0 B', '队列 + 积压都释放 · 0 B')}</text>
-            <text x={panel.x + (phone ? 20 : 12)} y={panel.y + 246} class="tag strong" opacity={phase >= 4 ? 1 : 0.08} style="transition: opacity 400ms">{t('abort message fails → work record + ID can remain', 'abort 消息没送到 → 工作记录和流 ID 可能保留')}</text>
+            <text x={panel.x + 20} y={panel.y + 146} class="tag">{t('request ID = the request’s name', '请求 ID = 请求的名字')} · {phase >= 4 ? t('released', '已释放') : t('still taken', '仍被占用')}</text>
+            <text x={panel.x + 20} y={panel.y + 178} class="tag" opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 400ms">{t('take the error OR the reader closes', '取走错误，或读者关闭连接')}</text>
+            <text x={panel.x + 20} y={panel.y + 214} class="tag strong" opacity={phase >= 2 ? 1 : 0.08} style="transition: opacity 400ms">{t('queue + backlog released · 0 B', '队列 + 积压都释放 · 0 B')}</text>
+            <text x={panel.x + 20} y={panel.y + 234} class="tag strong" opacity={phase >= 1 ? 1 : 0.08} style="transition: opacity 400ms">{phase >= 4 ? t('explicit cleanup → requests[req-1] removed', '显式清理 → requests[req-1] 删除') : t('first abort fails → requests[req-1] = FAILED', '首次 abort 失败 → requests[req-1] = FAILED')}</text>
+            <text x={panel.x + 20} y={panel.y + 262} class="tag">{t('output so far = {} · already empty', '已产生的结果 = {} · 已经清空')}</text>
           {/if}
         {/each}
-        <text x={W / 2} y={phone ? 752 : 486} text-anchor="middle" class="tag strong">{t('NEXT · TWO API PROCESSES SHARE ONE PUBLIC URL', '下一步 · 两个 API 进程共用一个公开网址')}</text>
-        <rect x={phone ? 15 : 220} y={phone ? 776 : 510} width={phone ? 270 : 280} height="48" rx="9" fill="var(--bg)" stroke="var(--line)" />
-        <text x={W / 2} y={phone ? 807 : 541} text-anchor="middle" class="tag strong">{t('public URL = the address clients use for requests', '公开网址 = 客户端发送请求的地址')}</text>
-        <text x={W / 2} y={phone ? 850 : 584} text-anchor="middle" class="rowlabel">{phone ? t('A or B: who takes the next request?', 'A 还是 B：谁接收下一个请求？') : t('API process A or B: who takes the next request?', 'API 进程 A 还是 B：谁接收下一个请求？')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Early close: unread → 0 · cap failure: already 0', '提前关闭：未读变 0 · 上限失败：已经为 0') : t('Early close releases unread bytes. Cap failure already removed them.', '提前关闭会释放未读字节；上限失败时这些字节已经移除。')}</text>
+        {#if !phone}
+          <g opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 400ms">
+            <rect x="20" y="458" width="680" height="140" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={W / 2} y="482" text-anchor="middle" class="tag strong">{phase >= 2 ? t('AFTER CLEANUP · NO BACKGROUND RELEASE', '清理之后 · 不会后台恢复') : t('FIRST ABORT NOT DELIVERED', '首次 abort 没送到')}</text>
+            <g opacity={phase >= 1 ? 1 : 0.12}>
+              <text x="36" y="510" class="tag strong">{t('1 · abort not delivered', '1 · abort 没送到')}</text>
+              <text x="36" y="534" class="mono">requests[req-1] {t('remains', '保留')}</text>
+              <text x="36" y="558" class="tag">{t('request ID still taken', '请求 ID 仍被占用')}</text>
+            </g>
+            <g opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 400ms">
+              <text x="262" y="510" class="tag strong">{t('2 · external code chooses', '2 · 外部代码选择')}</text>
+              <text x="262" y="534" class="mono">await abort("req-1")</text>
+              <text x="262" y="558" class="tag">{t('or stop coordinator', '或停止 coordinator')}</text>
+            </g>
+            <g opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 400ms">
+              <text x="488" y="510" class="tag strong">{t('3 · cleanup done · ID released', '3 · 清理完成 · ID 释放')}</text>
+              <text x="488" y="534" class="mono">requests = {'{}'}</text>
+              <text x="488" y="558" class="tag">{t('output so far = {}', '已产生的结果 = {}')}</text>
+            </g>
+            <text x={W / 2} y="586" text-anchor="middle" class="result">request_id_is_reserved("req-1") = {phase >= 4 ? 'false' : 'true'}</text>
+          </g>
+        {:else}
+          <g opacity={phase >= 1 ? 1 : 0.12} style="transition: opacity 400ms">
+            <rect x="15" y="728" width="270" height="232" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x={W / 2} y="752" text-anchor="middle" class="tag strong">{phase >= 2 ? t('AFTER CLEANUP · NO BACKGROUND RELEASE', '清理之后 · 不会后台恢复') : t('FIRST ABORT NOT DELIVERED', '首次 abort 没送到')}</text>
+            <g opacity={phase >= 1 ? 1 : 0.12}>
+              <text x="30" y="780" class="tag strong">{t('1 · abort not delivered', '1 · abort 没送到')}</text>
+              <text x="30" y="804" class="mono">requests[req-1] {t('remains', '保留')}</text>
+            </g>
+            <g opacity={phase >= 3 ? 1 : 0.12} style="transition: opacity 400ms">
+              <text x="30" y="832" class="tag strong">{t('2 · external code chooses', '2 · 外部代码选择')}</text>
+              <text x="30" y="856" class="tag">{t('await abort("req-1") · or stop coordinator', 'await abort("req-1") · 或停止 coordinator')}</text>
+            </g>
+            <g opacity={phase >= 4 ? 1 : 0.12} style="transition: opacity 400ms">
+              <text x="30" y="884" class="tag strong">{t('3 · cleanup done · ID released', '3 · 清理完成 · ID 释放')}</text>
+              <text x="30" y="908" class="mono">requests = {'{}'} · {t('output so far = {}', '已产生的结果 = {}')}</text>
+            </g>
+            <text x={W / 2} y="942" text-anchor="middle" class="result">request_id_is_reserved = {phase >= 4 ? 'false' : 'true'}</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 44} text-anchor="middle" class="rowlabel">{phone ? t('NEXT · CLIENT URL → API A OR B?', '下一步 · 客户端网址 → API A 或 B？') : t('NEXT · PUBLIC URL = CLIENT ADDRESS → API A OR B: WHO TAKES IT?', '下一步 · 公开网址 = 客户端地址 → API A 或 B：谁接收？')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed req-1 · coordinator.py:733-740,761-844.', '构造 req-1 · coordinator.py:733-740,761-844。')}</text>
       {/if}
       <LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={t('loops', '循环')} />
     </svg>

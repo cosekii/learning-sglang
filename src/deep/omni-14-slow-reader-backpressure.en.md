@@ -268,23 +268,28 @@ The pre-audio JSON 503 paths are in `sglang_omni/serve/openai_api.py:2202-2260,1
 
 ### Next
 
-The next step separates queue cleanup from stream-ID release.
+The next step separates queue cleanup from request-ID release.
 
-## Step 8 · Queue cleanup does not guarantee stream-ID release
+## Step 8 · Clean the queue, then release the request ID explicitly
 
-> **In one line:** Closing releases the queue and remaining backlog; the request work record can still hold the stream ID after an abort-transport failure.
+> **In one line:** If an abort and reader cleanup leave a request record retained, external code must retry `abort()` or stop the coordinator to release its ID.
 
 ### On the stage
 
-- The left panel is an early close with no cap failure. It still has 12 B unread. Closing aborts work if its work record remains and removes the queue and backlog. Abort-transport failure can leave the work record and stream ID behind.
-- “Owned” means the request's work record remains in the coordinator's `requests` map. Ch. 3 Step 2 showed that record and the request's taken name.
-- The right panel follows a cap failure. Eviction already removed all counted audio bytes, leaving 0 B. The error remains queued and the stream ID, the stream's name, remains taken.
-- Taking the error or closing the reader releases the queue and remaining backlog without subtracting another 12 B. Abort-transport failure can still leave the work record and stream ID behind.
+- The left panel is an early close for constructed `req-1`, with no cap failure. It starts with 12 B unread and retained output so far. The first abort fails before queue cleanup. The queue and backlog then fall to 0 B, while `requests[req-1]` and the output so far remain until the explicit cleanup.
+- “Reserved” means the request's name is still taken. The `requests` map holds work records. Ch. 3 Step 2 showed that record and the request's taken name.
+- The right panel is an alternative cap-failure case for `req-1`. Its output so far is already empty because failure handling clears `partial_results` even when the abort broadcast fails. The failed abort precedes the error read or reader close and the subsequent queue cleanup. The request ID remains taken until the explicit cleanup.
+- The lower panel shows the order: abort not delivered, reader cleanup with no background release, external `await abort("req-1")` or coordinator stop, then cleanup done. `request_id_is_reserved("req-1")` stays true through the first three states and becomes false only in the last. The constructed last state follows a successful explicit retry; the stop alternative also ends with released maps, not with `run_abort` delivery.
+- “Output so far” on the stage names `partial_results`, the saved output from unfinished request work. Both top panels and the final card use that same plain label.
 
 ### Formula
 
 $$
-T_{queue,after}=T_{queue,before}-Q_{close}
+\begin{gathered}
+T_{queue,after}=\\
+T_{queue,before}-\\
+Q_{close}
+\end{gathered}
 $$
 
 | Symbol | Meaning | Size | Source |
@@ -298,19 +303,28 @@ $$
 This formula belongs only to the early-close panel:
 
 $$
-T_{queue,after}=12-12=0\ \text{B}
+\begin{gathered}
+T_{queue,after}=\\
+12-12=0\ \text{B}
+\end{gathered}
 $$
 
-The cap-failure panel already reached 0 B during eviction. Finished generation is not aborted again when the reader closes. Closing the stream and aborting earlier stage work are separate actions.
+The cap-failure panel already reached 0 B during eviction. Its queue cleanup does not subtract another 12 B. Across the lower panel, the same ID's reservation stays true after the failed abort, reader cleanup and the external code's retry. It becomes false only after cleanup finishes.
 
-### Two cleanup guarantees
+### Explicit release retry
 
-- Queue cleanup: taking the error or closing the reader releases the stream queue and remaining backlog.
-- Stream-ID cleanup: only a successful abort, already-complete ownership, or later recovery releases the ID. Already-complete ownership needs no new abort. The recovery mechanism is outside this chapter. Abort-transport failure can leave the request work record holding the ID.
+- `request_id_is_reserved` checks `requests`, `completion_futures`, `stream_queues` and `abort_tasks`. Queue cleanup removes the stream queue and completion future, but the retained `requests` record still makes the answer true.
+- Reader cleanup can itself call `abort()` whenever that record remains (`stream()`'s `finally`). This constructed example keeps the abort transport unavailable through that cleanup attempt too. The record therefore remains after the queue is gone. There is no background release after this cleanup; external code must invoke `abort()` again or stop the coordinator.
+- A `FAILED` request whose abort was not delivered is eligible for another `abort()` call. A successful `run_abort` broadcasts the abort, marks the request `ABORTED`, and removes `requests[req-1]` and `partial_results[req-1]`. Its done callback removes the abort task. With the queue and future already gone, all four owners are then empty and the reservation is false.
+- The two top panels have different starting states. Cap-failure handling marks the record `FAILED` and removes `partial_results` even when its broadcast fails. Early close can retain a running record and its output so far until the successful retry. The stage animates the early output changing to empty while the cap-failure output starts empty.
+- `stop()` is an alternative release path, not a successful abort delivery. It fails pending requests and clears their request and partial-result maps. The shared final card therefore says “cleanup done · ID released,” not “delivered.” This step does not expand the rest of shutdown.
+- An already `COMPLETED` or `ABORTED` request needs no release retry, so `abort()` returns false for those states.
 
 ### Boundary and sources
 
-Conditional abort, queue removal and accounting on close are in `sglang_omni/pipeline/coordinator.py:497-553`. The early-close test is `tests/unit_test/pipeline/test_coordinator.py:1625-1638`. Audio draining during cap failure and the remaining error queue are in `sglang_omni/pipeline/coordinator.py:1116-1144` and `tests/unit_test/pipeline/test_coordinator.py:1491-1505`. Abort-transport failure, retained work records and the release paths are in `sglang_omni/pipeline/coordinator.py:534-554,733-740,761-835,940-958` and `tests/unit_test/pipeline/test_coordinator.py:1643-1664`.
+Conditional abort, queue removal and accounting on close are in <code>sglang_omni/pipeline/<wbr>coordinator.py:497-553</code>. The early-close test is <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1625-1638</code>. Audio draining during cap failure and the remaining error queue are in <code>sglang_omni/pipeline/<wbr>coordinator.py:1116-1144</code> and <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1491-1505</code>.
+
+Reservation ownership and the explicit retry are in <code>sglang_omni/pipeline/<wbr>coordinator.py:733-740,761-844</code>. The stop path is in `250-281`. The failed-request broadcast boundary is in `940-958`; its retained-ID test is <code>tests/unit_test/pipeline/<wbr>test_coordinator.py:1643-1664</code>. The displayed retry sequence is constructed directly from these implementation branches, not from a timing measurement or a dedicated retry unit test.
 
 ### Next
 
