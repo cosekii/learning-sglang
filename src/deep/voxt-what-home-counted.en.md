@@ -102,6 +102,7 @@ What removes the counts? Step 6 shows the three actions.
 - **Clear history**: the words are struck and marked removed; the counts stay kept.
 - **Erase everything** (success path): both are struck and marked gone, because the data folder goes. A file that will not delete stays; if it is the database `voxtnew.db`, the counts stay with it (`activity:days` is a key in its `documents` table, not a file).
 - **History off**: a new result is not counted at all.
+- **Closing band**: the route from Ch. 1 replays — you press, helper, sound to words, tidy words, you see text, save text — and ends at these counts, so the words that route saved are the words these counts counted.
 
 ### In code
 
