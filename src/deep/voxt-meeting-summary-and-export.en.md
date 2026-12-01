@@ -34,7 +34,14 @@ Correction first: Step 2 shows how the lines reach the language model, and what 
 
 ### Formula
 
-$$ \text{batches} = \text{split at } 250\ \text{lines or } 20{,}000\ \text{runes, whichever comes first} $$
+$$
+\begin{aligned}
+\text{batches} &= \text{split at } 250 \text{ lines}\\
+&\quad \text{or } 20{,}000 \text{ runes, whichever comes first}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
@@ -42,13 +49,19 @@ $$ \text{batches} = \text{split at } 250\ \text{lines or } 20{,}000\ \text{runes
 | 20,000 runes | the most text one request carries | 20,000 | `correct.go:31-34` (`correctBatchRunes`) |
 | 106 runes | the five lines' text, labels excluded | 24 + 28 + 21 + 12 + 21 | counted on the stage's lines, as `correctionBatches` counts |
 
+</div>
+
 ### The numbers on the stage
+
+<div style="overflow-x:auto">
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | lines in the batch | the five stored lines | 5 ≤ 250 ✓ |
 | runes in the batch | 24 + 28 + 21 + 12 + 21 | 106 ≤ 20,000 ✓ |
 | requests for this meeting | one batch | 1 |
+
+</div>
 
 ### What lands and what stays
 
@@ -84,7 +97,14 @@ Proofreading once waited for the meeting to end, and each recognition chunk was 
 
 ### Formula
 
-$$ \text{rounds:}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \right\rceil = 9 \to 9 \times 4{,}000 = 36{,}000 \to 3 \to 1 $$
+$$
+\begin{aligned}
+\text{rounds:}\quad &100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \right\rceil = 9\\
+&\to 9 \times 4{,}000 = 36{,}000 \to 3 \to 1
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
@@ -92,7 +112,11 @@ $$ \text{rounds:}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \ri
 | 4,000 runes | the cap on each intermediate summary | 4,000 | `summary.go` (`GenerateSummary`) |
 | 145 runes | the five record lines plus newlines | 26 + 38 + 31 + 15 + 31 + 4 | counted on the stage's lines |
 
+</div>
+
 ### The numbers on the stage
+
+<div style="overflow-x:auto">
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
@@ -100,6 +124,8 @@ $$ \text{rounds:}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \ri
 | windows for the full-length call | ⌈100,000 / 12,000⌉ | 9 |
 | second round | 9 answers ≤ 4,000 runes each, grouped at 12,000 | 3 |
 | third round | 3 answers ≤ 4,000 runes, one group | 1 |
+
+</div>
 
 ### The re-read, in code
 
@@ -123,7 +149,14 @@ The summary is one compressed reading of the transcript. Step 4 shows what a que
 
 ### Formula
 
-$$ \text{context} = \text{top-}3\ \text{windows by term count, within } 6{,}000\ \text{runes} $$
+$$
+\begin{aligned}
+\text{context} = {}&\text{top-}3 \text{ windows by term count,}\\
+&\text{within } 6{,}000 \text{ runes}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
@@ -131,13 +164,19 @@ $$ \text{context} = \text{top-}3\ \text{windows by term count, within } 6{,}000\
 | 3 | the most windows one question carries | 3 | `followup.go:12-13` (`followUpMaxWindows`) |
 | 17 windows | the constructed 100,000-rune call | ⌈100,000 / 6,000⌉ | `SummaryWindows` at 6,000 |
 
+</div>
+
 ### The numbers on the stage
+
+<div style="overflow-x:auto">
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | windows in the full-length call | ⌈100,000 / 6,000⌉ | 17 |
 | window 12 in the budget | 6,000 ≤ 6,000 | fits alone |
 | a second window after it | 6,000 + 2 + 6,000 > 6,000 | no room |
+
+</div>
 
 ### The picking, in code
 
@@ -161,13 +200,22 @@ Everything so far stays inside the app. Step 5 takes the transcript out: copy an
 
 ### Formula
 
-$$ \text{txt line} = \texttt{mm:ss}\ \text{Name}\ \text{text} \qquad \text{md line} = \texttt{**mm:ss**}\ \text{Name}\ \text{text} $$
+$$
+\begin{aligned}
+\text{txt line} &= \texttt{mm:ss}\ \text{Name}\ \text{text}\\
+\text{md line} &= \texttt{**mm:ss**}\ \text{Name}\ \text{text}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | Symbol | What it is | Size | From |
 |---|---|---|---|
 | `mm:ss` | the line's start, rounded to the second; hours appear past 1 h | 00:05 | `export.go:62-75` (`formatExportTime`) |
 | Name | the stored speaker as a label | Me, Speaker 1 | `summary.go:96-109` (`SpeakerLabel`) |
 | `-> ` / `> ` | where a translated line rides | per line | `export.go:44-52`, `33-42` |
+
+</div>
 
 ### The two buttons, in code
 

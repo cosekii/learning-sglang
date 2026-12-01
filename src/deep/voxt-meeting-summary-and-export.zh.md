@@ -34,7 +34,14 @@
 
 ### 公式
 
-$$ \text{分批} = \text{先到 250 行或 20,000 字就切} $$
+$$
+\begin{aligned}
+\text{分批} &= \text{先到 } 250 \text{ 行就切}\\
+&\quad \text{或到 } 20{,}000 \text{ 字就切}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -42,13 +49,19 @@ $$ \text{分批} = \text{先到 250 行或 20,000 字就切} $$
 | 20,000 字 | 一个请求最多装的正文字数 | 20,000 | `correct.go:31-34`（`correctBatchRunes`） |
 | 106 字 | 五行的正文，不算标签 | 24 + 28 + 21 + 12 + 21 | 按舞台上的行数，和 `correctionBatches` 的算法一致 |
 
+</div>
+
 ### 舞台上的数
+
+<div style="overflow-x:auto">
 
 | 量 | 算式 | 结果 |
 |---|---|---|
 | 批里的行数 | 五行存稿 | 5 ≤ 250 ✓ |
 | 批里的字数 | 24 + 28 + 21 + 12 + 21 | 106 ≤ 20,000 ✓ |
 | 这场会的请求数 | 一批 | 1 |
+
+</div>
 
 ### 什么落地、什么保留
 
@@ -84,7 +97,14 @@ $$ \text{分批} = \text{先到 250 行或 20,000 字就切} $$
 
 ### 公式
 
-$$ \text{逐轮：}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \right\rceil = 9 \to 9 \times 4{,}000 = 36{,}000 \to 3 \to 1 $$
+$$
+\begin{aligned}
+\text{逐轮：}\quad &100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \right\rceil = 9\\
+&\to 9 \times 4{,}000 = 36{,}000 \to 3 \to 1
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -92,7 +112,11 @@ $$ \text{逐轮：}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \
 | 4,000 字 | 每段中间总结的上限 | 4,000 | `summary.go`（`GenerateSummary`） |
 | 145 字 | 五行记录加换行 | 26 + 38 + 31 + 15 + 31 + 4 | 按舞台上的行数 |
 
+</div>
+
 ### 舞台上的数
+
+<div style="overflow-x:auto">
 
 | 量 | 算式 | 结果 |
 |---|---|---|
@@ -100,6 +124,8 @@ $$ \text{逐轮：}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \
 | 完整会议的窗数 | ⌈100,000 / 12,000⌉ | 9 |
 | 第二轮 | 9 段答案各 ≤ 4,000 字，按 12,000 字分组 | 3 |
 | 第三轮 | 3 段答案各 ≤ 4,000 字，一组 | 1 |
+
+</div>
 
 ### 代码里的重读
 
@@ -123,7 +149,14 @@ $$ \text{逐轮：}\quad 100{,}000 \to \left\lceil \tfrac{100{,}000}{12{,}000} \
 
 ### 公式
 
-$$ \text{上下文} = \text{按词频取前 }3\text{ 个窗，6,000 字以内} $$
+$$
+\begin{aligned}
+\text{上下文} = {}&\text{按词频取前 }3\text{ 个窗，}\\
+&6{,}000\text{ 字以内}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
@@ -131,13 +164,19 @@ $$ \text{上下文} = \text{按词频取前 }3\text{ 个窗，6,000 字以内} $
 | 3 | 一个问题最多带的窗数 | 3 | `followup.go:12-13`（`followUpMaxWindows`） |
 | 17 个窗 | 构造的 100,000 字会议 | ⌈100,000 / 6,000⌉ | 按 6,000 字的 `SummaryWindows` |
 
+</div>
+
 ### 舞台上的数
+
+<div style="overflow-x:auto">
 
 | 量 | 算式 | 结果 |
 |---|---|---|
 | 完整会议的窗数 | ⌈100,000 / 6,000⌉ | 17 |
 | 第 12 窗进预算 | 6,000 ≤ 6,000 | 独自装满 |
 | 再装一个窗 | 6,000 + 2 + 6,000 > 6,000 | 装不下 |
+
+</div>
 
 ### 代码里的挑选
 
@@ -161,13 +200,22 @@ $$ \text{上下文} = \text{按词频取前 }3\text{ 个窗，6,000 字以内} $
 
 ### 公式
 
-$$ \text{txt 行} = \texttt{mm:ss}\ \text{名字}\ \text{文字} \qquad \text{md 行} = \texttt{**mm:ss**}\ \text{名字}\ \text{文字} $$
+$$
+\begin{aligned}
+\text{txt 行} &= \texttt{mm:ss}\ \text{名字}\ \text{文字}\\
+\text{md 行} &= \texttt{**mm:ss**}\ \text{名字}\ \text{文字}
+\end{aligned}
+$$
+
+<div style="overflow-x:auto">
 
 | 符号 | 是什么 | 大小 | 从哪来 |
 |---|---|---|---|
 | `mm:ss` | 行的开始时间，取整到秒；过 1 小时带小时 | 00:05 | `export.go:62-75`（`formatExportTime`） |
 | 名字 | 存下的说话人变成的标签 | Me、Speaker 1 | `summary.go:96-109`（`SpeakerLabel`） |
 | `-> ` / `> ` | 译文挂的位置 | 每行 | `export.go:44-52`、`33-42` |
+
+</div>
 
 ### 两个按钮，在代码里
 
