@@ -6787,3 +6787,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未做/剩余**：Voxt-51 的第三项——在 Ch.22 最后一步图上形成「回到 Ch.1 总图」的全书闭环——仍开放（P2，留下一轮），本轮不新增步、不改 Ch.22 已验证的相位矩阵。
 - **提交**：`[d] Add the counts to Ch.20's map and point Ch.21 at the next chapter`。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；未跑全站回归、真实 Voxt、模型或 GPU。
+
+---
+
+## 2026-12-03 · lane d · Voxt-53：Ch.22 Step 3 手机末相长录音说明拆行
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `b8b6dcc4`，工作树干净。按 direction，本轮只修 **Voxt-53**（P1）；不动 `1d520a11／b8b6dcc4`（Voxt-51）与 `33b95fd4／d1c964b0`（Voxt-52）这些未审材料，不重改已关闭项。改动限 `src/components/voxt/WhatHomeCounted.svelte` 的 Step 3 手机分支脚注；桌面脚注、双语 deep、MDX 与 transcript 不变。未改其他章、其他书、第 1 本受保护英文与 `.bot/memory/`。
+- **修复**：Step 3（`data-animation-step=2`）手机分支原来把 `recording kept only if KeepAudio, or a 7-day retry copy (Ch. 9 Step 5)` 放在一行 `.footnote`，11 px 下宽约 388／424／472 CSS px，SVG 在 360／390／430 px 只有约 323／353／393 px。现拆成两行居中脚注：英文 `recording kept only if KeepAudio,`＋`or a 7-day retry copy (Ch. 9 Step 5)`；中文 `录音只在开着 KeepAudio 时保留，`＋`或留作 7 天重试副本（第 9 章第 5 步）`。保留 KeepAudio 条件、7 天重试副本和 `Ch. 9 Step 5／第 9 章第 5 步` 回指；两行 y 为 `H-44`／`H-28`，来源脚注仍在 `H-10`，三段包围盒之间无重叠。
+- **复测（本地 dev 4471，因 `node_modules` 为外链只读，临时 `astro.config` 局部 `cacheDir=.astro-vite` 与 `server.fs.allow` 放行真实路径，跑完还原）**：先确认水合与 `?step` 生效（counter `03 / 06`、`data-animation-step=2`），再按 direct 与 previous（`?step=2`→ArrowRight）两条入口，英中 × 360／390／430 px 到末相 `phase=3` 量取。修前复现 `svg-text` 英文出界 33／36／40 px（与 Voxt-53 记录一致）；修后 **6 个组合全部 `overflow=[]`**，三行脚注宽度 185–327 px，均落在 SVG 内，行间纵向净距 3–5 px。
+- **硬门**：`astro build` **80 页**通过；`BOOK=voxt ONLY=22 WAIT=1600` transcript 六步 **0 flags**，transcript 文件零 diff（桌面布局未变）；`BOOK=voxt ONLY=22 STEP=3` readability **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 22` ok；`BASE=… BOOK=voxt ONLY=22` zh-check all clear；Step 3 英中三宽度 `WAIT=1400` 与末相 `WAIT=3500` 两次 `mobile` 均 `no layout breaks`；`git diff --check` 通过。
+- **提交**：`[d] Split Ch.22 Step 3's phone recording note to fit its SVG`，推 `origin/tutorials`。
+- **下一步**：Voxt-53 待协调固定复审；Voxt-51 的 Ch.22 收尾闭环仍有 `1d520a11／b8b6dcc4` 未审材料，Voxt-52 有 `33b95fd4／d1c964b0` 未审材料，均不返工。本章其余步 Steps 1／2／4／5／6 手机复测本就通过。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；结论来自最终源码、真实 DOM 逐相几何、transcript 与机械门。未跑全站回归、真实 Voxt、模型、GPU 或主人最终视觉验收。

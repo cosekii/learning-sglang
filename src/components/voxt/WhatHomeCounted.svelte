@@ -319,7 +319,8 @@
           <text x="28" y="140" class="mono">09:40 · call Priya</text>
           {#if phase >= 1}
             <text x="28" y="184" class="detail">{t('text always stored', '文字一定存')}</text>
-            <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('recording kept only if KeepAudio, or a 7-day retry copy (Ch. 9 Step 5)', '录音只在开着 KeepAudio 或留作 7 天重试副本时保留（第 9 章第 5 步）')}</text>
+            <text x={W / 2} y={H - 44} text-anchor="middle" class="footnote">{t('recording kept only if KeepAudio,', '录音只在开着 KeepAudio 时保留，')}</text>
+            <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('or a 7-day retry copy (Ch. 9 Step 5)', '或留作 7 天重试副本（第 9 章第 5 步）')}</text>
           {/if}
           {#if phase >= 2}
             <rect x="12" y="262" width="276" height="190" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
