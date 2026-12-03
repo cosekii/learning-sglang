@@ -292,6 +292,6 @@ $$R_{false}=I,\qquad R_{true}=\operatorname{template}_{inference}(messages)$$
 
 ### 收尾
 
-本章到此结束。固定基础增量还原带角色的训练 ID，收尾检查将它们与完整分词对照，具名配置默认让 rollout 与训练保留完整 reasoning。目前没有排队的下一章。
+固定基础增量还原带角色的训练 ID，收尾检查将它们与完整分词对照，具名配置默认让 rollout 与训练保留完整 reasoning。第 25 章开启新部分，讲一次超额采样实验：保留 4 份结果，并跟着取消的请求看 padding 和奖励分母。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:143-151`；`verl/trainer/config/ppo_trainer.yaml:449-452` 和 `ppo_megatron_trainer.yaml:181-190`；`docs/sglang_multiturn/multiturn.rst:188-209`。

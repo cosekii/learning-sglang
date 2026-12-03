@@ -292,6 +292,6 @@ The default statement names `ppo_trainer.yaml` deliberately. At the same commit,
 
 ### End
 
-This closes the chapter. Fixed-base deltas reconstruct role-labelled training IDs, finalization checks them against full tokenization, and the named config keeps full reasoning for rollout and training. No next chapter is queued.
+Fixed-base deltas reconstruct role-labelled training IDs, finalization checks them against full tokenization, and the named config keeps full reasoning for rollout and training. Chapter 25 starts a new part with an over-sampling experiment: it keeps four results and follows the cancelled requests into padding and the reward denominator.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:143-151`; `verl/trainer/config/ppo_trainer.yaml:449-452` and `ppo_megatron_trainer.yaml:181-190`; `docs/sglang_multiturn/multiturn.rst:188-209`.

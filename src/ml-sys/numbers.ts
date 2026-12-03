@@ -1068,3 +1068,42 @@ if (AGENT_TOKENIZATION.totalTokens !== 10 || AGENT_TOKENIZATION.assistantTokens 
 if (AGENT_TOKENIZATION.lossMask.filter((value) => value === 1).length !== AGENT_TOKENIZATION.assistantTokens) {
   throw new Error('Tokenization loss mask must include only assistant tokens');
 }
+
+// Chapter 25: constructed six-request schedule for the pinned over-sample
+// experiment. Times and rewards are teaching inputs, not benchmark results.
+const OVER_SAMPLE_REQUEST_IDS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const OVER_SAMPLE_COMPLETION_S = [1, 2, 3, 4, 8, 9];
+const OVER_SAMPLE_RATE = 0.8;
+const OVER_SAMPLE_TARGET = Math.trunc(OVER_SAMPLE_REQUEST_IDS.length * OVER_SAMPLE_RATE);
+const OVER_SAMPLE_REWARDS = [1, 0, 1, 0];
+const OVER_SAMPLE_REWARD_SUM = OVER_SAMPLE_REWARDS.reduce((sum, reward) => sum + reward, 0);
+export const OVER_SAMPLE = {
+  requestIds: OVER_SAMPLE_REQUEST_IDS,
+  completionS: OVER_SAMPLE_COMPLETION_S,
+  rate: OVER_SAMPLE_RATE,
+  target: OVER_SAMPLE_TARGET,
+  targetTimeS: OVER_SAMPLE_COMPLETION_S[OVER_SAMPLE_TARGET - 1],
+  monitorPollS: 4.1,
+  lastTimeS: OVER_SAMPLE_COMPLETION_S[OVER_SAMPLE_COMPLETION_S.length - 1],
+  realRows: OVER_SAMPLE_TARGET,
+  paddingRows: OVER_SAMPLE_REQUEST_IDS.length - OVER_SAMPLE_TARGET,
+  responseLength: 4,
+  rewards: OVER_SAMPLE_REWARDS,
+  rewardSum: OVER_SAMPLE_REWARD_SUM,
+  completedRewardMean: OVER_SAMPLE_REWARD_SUM / OVER_SAMPLE_TARGET,
+  zeroFilledRewardMean: OVER_SAMPLE_REWARD_SUM / OVER_SAMPLE_REQUEST_IDS.length,
+  failureRealRows: 3,
+  failurePaddingRows: 3,
+};
+if (OVER_SAMPLE.target !== 4 || OVER_SAMPLE.targetTimeS !== 4 || OVER_SAMPLE.lastTimeS !== 9) {
+  throw new Error('Over-sample example must reach four results at 4 s and the last result at 9 s');
+}
+if (OVER_SAMPLE.monitorPollS <= OVER_SAMPLE.targetTimeS || OVER_SAMPLE.monitorPollS >= OVER_SAMPLE.completionS[4]) {
+  throw new Error('Over-sample monitor poll must follow the target and precede the fifth result');
+}
+if (OVER_SAMPLE.realRows + OVER_SAMPLE.paddingRows !== OVER_SAMPLE.requestIds.length) {
+  throw new Error('Over-sample real and padding rows must preserve the original batch size');
+}
+if (OVER_SAMPLE.completedRewardMean !== 0.5 || OVER_SAMPLE.rewardSum !== 2) {
+  throw new Error('Over-sample completed-only reward mean must be 2 / 4');
+}

@@ -19,6 +19,7 @@
 - `rl-batch-shapes`（第 20 章）：把不等长回答补零合批，计算后切回原长度，再展开分块所需的第二层补零。
 - `agent-infrastructure`（第 21–23 章）：把工具调用状态移出 rollout engine，跟随 `tool_agent` 请求完成 token 生成、工具执行、停止和 mask 合批，再并行执行同一模型片段里的独立工具调用，最后把多个请求的 prompt、response 和 position ID 拼成规则 batch。
 - `agent-tokenization`（第 24 章）：从带角色的消息重新生成训练 token，比较分段分词、增量分词和固定基础对话，最后用完整分词检查结果。
+- `over-sampling`（第 25 章）：达到目标完成数后取消剩余请求，跟随真实结果、异常和 padding 的落点，再核对奖励指标排除了谁。
 
 ## 章节表
 
@@ -47,7 +48,8 @@
 | 21 | `agent-infrastructure` | `agent-loop` | AgentLoop 的一次工具调用 | 跟着 `tool_agent` 请求走过注册、token 路由、工具清理和 response mask。 | AgentLoop 怎样把工具调用状态移出 rollout engine，又把多轮交互整理成训练可用的一批 token？ | 第 13 章 | `Awesome/rlhf/verl/multi-turn/code-walk-through/readme-6.md`；`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/` | 本章闭环：在一个构造请求上核对 model、tool 和 padding 的 mask，不留下一章问题。 |
 | 22 | `agent-infrastructure` | `parallel-tool-calls` | AgentLoop 的并行工具调用 | 并行执行两个独立工具，同时保持结果顺序不变。 | 同一模型片段里的多个工具调用怎样共享等待，异常时哪些结果会进入训练记录？ | 第 21 章 | `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py` 与 `tool_parser.py` | 第 23 章回答：两个请求合批时，prompt 和 response 的补格各放在哪边？ |
 | 23 | `agent-infrastructure` | `agent-loop-batch` | AgentLoopWorker 的多请求合批 | 两个请求从两侧补格，拼好 token，再重算 position ID。 | 不同长度的 prompt 和 response 怎样组成规则 batch，补格又怎样不挤乱真实 token 的位置？ | 第 21、22 章 | `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py`；`Awesome/rlhf/verl/multi-turn/code-walk-through/readme-6.md` | 本章闭环：核对左右补格、mask、拼接和 position ID，不留下一章问题。 |
-| 24 | `agent-tokenization` | `fixed-base-tokenization` | 多轮消息的固定基础分词 | 跟着 assistant 和 tool 消息生成分段 token 与 loss mask，再核对完整分词。 | 多条消息变成一串 token 后，怎样保留各自的角色，又不让旧 reasoning 被模板悄悄删掉？ | 第 13、21–23 章 | `Awesome/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md`；`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py`、`docs/sglang_multiturn/multiturn.rst` 与 `verl/trainer/config/ppo_trainer.yaml` | 本章闭环：固定基础对话生成分段 ID，完整分词负责验错，并比较 rollout 的两种模板选择。 |
+| 24 | `agent-tokenization` | `fixed-base-tokenization` | 多轮消息的固定基础分词 | 跟着 assistant 和 tool 消息生成分段 token 与 loss mask，再核对完整分词。 | 多条消息变成一串 token 后，怎样保留各自的角色，又不让旧 reasoning 被模板悄悄删掉？ | 第 13、21–23 章 | `Awesome/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md`；`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py`、`docs/sglang_multiturn/multiturn.rst` 与 `verl/trainer/config/ppo_trainer.yaml` | 第 25 章回答：只要 4 份结果时，怎样停止其余请求，取消的工作又去哪了？ |
+| 25 | `over-sampling` | `over-sampling-rollout` | 一次超额采样 rollout 实验 | 达到 4 份结果就取消其余请求，再核对 padding 和奖励分母。 | 目标数量达到后，真实结果、异常、取消和奖励指标各自怎样落地？ | 第 6、17、21 章 | `Awesome/rlhf/verl/multi-turn/release_log/over_sample.md`；`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py` 与 `verl/trainer/ppo/metric_utils.py` | 本章闭环：说明实验控制流、失败计数和指标边界，不作性能或生产建议。 |
 
 ## 来源限制
 
@@ -58,4 +60,4 @@
 
 ## 制作顺序
 
-按 01 → 24 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 25 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
