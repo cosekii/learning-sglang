@@ -58,6 +58,14 @@
     foot: 'finalize compares the lists and continues · no automatic repair.', footZh: 'finalize 对照列表后继续 · 不自动修复。',
     mobileFoot: 'Comparison only · no automatic repair.', mobileFootZh: '只对照 · 不自动修复。',
     phaseCount: 4, desktopH: 630, phoneH: 880,
+  }, {
+    caption: 'Pinned `ppo_trainer.yaml` defaults to full reasoning. The inference-template option can drop old reasoning to save context.',
+    captionZh: '固定的 `ppo_trainer.yaml` 默认保留完整 reasoning。inference 模板选项可以删掉旧 reasoning，节省上下文。',
+    title: 'Choose which history rollout sees', titleZh: '选择 rollout 看到的历史',
+    mobileTitle: 'Which history does rollout see?', mobileTitleZh: 'rollout 看到哪份历史？',
+    foot: 'False is this config\'s default · True is optional · constructed counts, no timing claim.', footZh: 'False 是这份配置的默认值 · True 是选项 · 构造数量，不计时。',
+    mobileFoot: 'Config-specific default · constructed counts.', mobileFootZh: '默认值限这份配置 · 构造数量。',
+    phaseCount: 4, desktopH: 700, phoneH: 930,
   }];
   let step = $state(0);
   $effect(() => {
@@ -283,6 +291,36 @@
           <text x={phone ? 34 : 391} y={phone ? 786 : 408} class="tiny">input_ids · {t('unchanged', '不改写')}</text>
         </g>
         <text x={W / 2} y={phone ? 844 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
+      {/if}
+      {#if step === 6}
+        <text x={phone ? 18 : 30} y="60" class="label">use_inference_chat_template · ppo_trainer.yaml</text>
+        <rect x={phone ? 20 : 110} y={phone ? 84 : 90} width={phone ? 260 : 500} height={phone ? 110 : 100} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 116 : 122} text-anchor="middle" class="small strong">training input_ids · {T.totalTokens} IDs</text>
+        <text x={W / 2} y={phone ? 150 : 156} text-anchor="middle" class="mono">{T.firstAssistant.join(' ')}</text>
+        <text x={W / 2} y={phone ? 178 : 180} text-anchor="middle" class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 214 : 220} width={phone ? 260 : 315} height={phone ? 260 : 280} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 34 : 46} y={phone ? 244 : 250} class="small strong">FALSE · {t('pinned default', '固定配置默认值')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 278 : 284} class="tiny">{t('rollout = recorded training IDs', 'rollout = 已记录的训练 ID')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 314 : 322} class="result">{T.totalTokens} IDs</text>
+          <text x={phone ? 34 : 46} y={phone ? 350 : 360} class="mono">R0 R1 · {t('kept', '保留')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 398 : 414} class="small">{t('training and rollout share history', '训练与 rollout 看到同一历史')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 440 : 458} class="tiny">{t('longer context than the other option', '比另一选项占用更多上下文')}</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 375} y={phone ? 494 : 220} width={phone ? 260 : 315} height={phone ? 280 : 280} rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 391} y={phone ? 524 : 250} class="small strong">TRUE · {t('inference template', 'inference 模板')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 558 : 284} class="tiny">{t('rollout = render current messages', 'rollout = 渲染当前消息')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 594 : 322} class="result">{T.withoutOldReasoningTokens} IDs</text>
+          <rect x={phone ? 34 : 391} y={phone ? 622 : 340} width={phone ? 190 : 190} height="40" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="5 3" />
+          <text x={phone ? 44 : 401} y={phone ? 648 : 367} class="tiny">R0 R1 · {t('may be dropped', '可能被删掉')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 704 : 414} class="small">{t('can match production history', '可以与生产历史一致')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 740 : 458} class="tiny">{t('shorter context in this example', '本例的上下文更短')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 824 : 560} text-anchor="middle" class="result">training {T.totalTokens} · rollout {T.totalTokens} / {T.withoutOldReasoningTokens}</text>
+          <text x={W / 2} y={phone ? 866 : 608} text-anchor="middle" class="small strong">{t('Chapter complete · this config keeps full reasoning by default', '本章收尾 · 这份配置默认保留完整 reasoning')}</text>
+        </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

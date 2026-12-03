@@ -25,6 +25,8 @@ Step 5 uses the implementation's fixed `BASE_CHAT_HISTORY`, `verl/workers/rollou
 
 Step 6 follows `finalize` at `verl/workers/rollout/schemas.py:180-201`. With `enable_tokenization_sanity_check = True`, it compares the joined `input_ids` with full-chat tokenization and logs a warning on inequality. It does not rewrite the IDs in that comparison. The matching case uses the same ten IDs; the constructed mismatch drops the two old reasoning IDs in the full inference render, giving eight. `verl/trainer/config/ppo_trainer.yaml:454-459` enables this check by default.
 
+Step 7 follows `get_generation_prompt_ids` at `verl/workers/rollout/schemas.py:143-151`. With `use_inference_chat_template = False`, rollout reuses the recorded training IDs, so this constructed example keeps all ten positions. With `True`, rollout renders the current messages with the model's inference template and can drop the two old reasoning IDs, leaving eight positions and matching the production-style history. `verl/trainer/config/ppo_trainer.yaml:449-452` sets `False`; the sibling Megatron config sets `True`, so the default claim is scoped to the named file. No speed or quality result is claimed.
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +43,7 @@ Step 6 follows `finalize` at `verl/workers/rollout/schemas.py:180-201`. With `en
 第 5 步使用实现里固定的 `BASE_CHAT_HISTORY`，见 `verl/workers/rollout/schemas.py:31`。初始化在 `:102-127` 分别计算带与不带 generation prompt 的字符偏移。`add_assistant_message` 在 `:153-162` 使用第一个偏移并设置 loss 1；`add_tool_response_messages` 在 `:164-170` 使用第二个偏移并设置 loss 0。5、3、2 个符号增量拼回第 1 步的 10 个 ID。QwQ 模板修订和其他模型专用模板替换不在本章展开。
 
 第 6 步依据 `verl/workers/rollout/schemas.py:180-201` 的 `finalize`。`enable_tokenization_sanity_check = True` 时，它对照拼接的 `input_ids` 与完整对话分词，不相等就记录警告，但不会在比较中改写 ID。一致例使用同样的 10 个 ID；构造的不一致例在完整 inference 渲染中删去两个旧 reasoning ID，得到 8 个。`verl/trainer/config/ppo_trainer.yaml:454-459` 默认启用这项检查。
+
+第 7 步依据 `verl/workers/rollout/schemas.py:143-151` 的 `get_generation_prompt_ids`。`use_inference_chat_template = False` 时，rollout 复用已记录的训练 ID，本例保留全部 10 个位置。`True` 时，rollout 使用模型的 inference 模板渲染当前消息，可能删去两个旧 reasoning ID，留下 8 个位置，与生产风格的历史一致。`verl/trainer/config/ppo_trainer.yaml:449-452` 设置为 `False`；旁边的 Megatron 配置设置为 `True`，所以默认值声明只限具名文件。不声称速度或质量结果。
 
 </details>

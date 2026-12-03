@@ -254,3 +254,44 @@ $$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokeniz
 第 7 步比较 rollout 的两种模板选择。保留完整 reasoning 可能让 rollout 与生产看到不同历史，所以要把检查结果和模板选择放在一起理解。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-201`；`verl/trainer/config/ppo_trainer.yaml:454-459`；`docs/sglang_multiturn/multiturn.rst:64-77`。
+
+## 第 7 步 · 选择 rollout 看到的历史
+
+**一句话。** 固定的 `ppo_trainer.yaml` 让 rollout 与训练保留完整 reasoning；inference 模板选项可以删掉旧 reasoning，缩短 rollout 上下文并匹配生产历史。
+
+### 图上是什么
+
+- 两个选项都从同一份 10 个 ID 的训练记录开始：两个 reasoning、三个回答、三个 tool 和两个后续 assistant ID。
+- `use_inference_chat_template = False` 是 `ppo_trainer.yaml` 的默认值。rollout 复用这些记录 ID，因此看到全部 10 个，与训练历史一致。
+- `True` 使用模型的 inference 模板渲染当前消息。在构造的 reasoning 情形中，两个旧 reasoning ID 消失，剩 8 个 rollout 位置。
+- inference 选项可以匹配生产模板并缩短上下文，但不会改变上方两个选项共用的 10 个训练 ID。
+
+### 公式与符号
+
+$$R_{false}=I,\qquad R_{true}=\operatorname{template}_{inference}(messages)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R_{false}$ | `use_inference_chat_template = False` 时的 rollout ID | `get_generation_prompt_ids` 返回 `self.input_ids` |
+| $R_{true}$ | 选项为 `True` 时的 rollout ID | 渲染当前完整消息 |
+| $I$ | 已记录的训练 ID | 第 5 步的固定基础增量 |
+| $\operatorname{template}_{inference}$ | 模型用于生产场景的 chat template | 可能删除旧 reasoning |
+
+### 代入图上的数
+
+| 选项 | 训练 ID | 本例的 rollout ID | 旧 reasoning |
+|---|---:|---:|---|
+| `False`，固定配置默认值 | 10 | 10 | 保留 |
+| `True`，inference 模板 | 10 | 8 | 本例删除 |
+
+两者相差 $10-8=2$ 个 rollout 位置。这是上下文长度例，不是延迟或质量测量。
+
+### 来源边界与版本范围
+
+默认值声明特意点名 `ppo_trainer.yaml`。同一提交中的 `ppo_megatron_trainer.yaml` 设置为 `use_inference_chat_template: True`，这两份文件没有统一默认值。来源给出的取舍涉及训练与 rollout 一致性、上下文用量和生产一致性，没有给出普遍获胜的选项，也没有给出训练、rollout、生产三阶段的统一方案。
+
+### 收尾
+
+本章到此结束。固定基础增量还原带角色的训练 ID，收尾检查将它们与完整分词对照，具名配置默认让 rollout 与训练保留完整 reasoning。目前没有排队的下一章。
+
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:143-151`；`verl/trainer/config/ppo_trainer.yaml:449-452` 和 `ppo_megatron_trainer.yaml:181-190`；`docs/sglang_multiturn/multiturn.rst:188-209`。

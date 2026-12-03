@@ -254,3 +254,44 @@ The implementation logs a warning and decoded outputs at INFO level. It does not
 Step 7 compares the two rollout template choices. Keeping full reasoning can intentionally produce different rollout and production histories, so the check and the template choice must be read together.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:180-201`; `verl/trainer/config/ppo_trainer.yaml:454-459`; `docs/sglang_multiturn/multiturn.rst:64-77`.
+
+## Step 7 · Choose which history rollout sees
+
+**One sentence.** The pinned `ppo_trainer.yaml` keeps full reasoning for rollout and training, while the inference-template option can remove old reasoning to shorten the rollout context and match production history.
+
+### On the stage
+
+- Both options start with the same ten-ID training record: two reasoning, three answer, three tool and two follow-up assistant IDs.
+- `use_inference_chat_template = False` is the default in `ppo_trainer.yaml`. Rollout reuses those recorded IDs, so it sees all ten and shares the training history.
+- `True` renders the current messages with the model's inference template. In the constructed reasoning-aware case, the two old reasoning IDs disappear, leaving eight rollout positions.
+- The inference option can match the production template and shorten context. It does not change the ten-ID training record shown above the two options.
+
+### Formula and symbols
+
+$$R_{false}=I,\qquad R_{true}=\operatorname{template}_{inference}(messages)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R_{false}$ | Rollout IDs with `use_inference_chat_template = False` | `get_generation_prompt_ids` returns `self.input_ids` |
+| $R_{true}$ | Rollout IDs with the option set to `True` | Full current-message rendering |
+| $I$ | Recorded training IDs | Fixed-base deltas from Step 5 |
+| $\operatorname{template}_{inference}$ | Model's production-style chat template | May remove old reasoning |
+
+### The numbers on the stage
+
+| Option | Training IDs | Rollout IDs in this example | Old reasoning |
+|---|---:|---:|---|
+| `False`, pinned default | 10 | 10 | Kept |
+| `True`, inference template | 10 | 8 | Dropped in this case |
+
+The difference is $10-8=2$ rollout positions. This is a context-length example, not a latency or quality measurement.
+
+### Source boundary and version scope
+
+The default statement names `ppo_trainer.yaml` deliberately. At the same commit, `ppo_megatron_trainer.yaml` sets `use_inference_chat_template: True`. There is no single default across those two files. The source documents a trade-off between training/rollout consistency, context use and production consistency; it does not report a universal winner or a unified training/rollout/production solution.
+
+### End
+
+This closes the chapter. Fixed-base deltas reconstruct role-labelled training IDs, finalization checks them against full tokenization, and the named config keeps full reasoning for rollout and training. No next chapter is queued.
+
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:143-151`; `verl/trainer/config/ppo_trainer.yaml:449-452` and `ppo_megatron_trainer.yaml:181-190`; `docs/sglang_multiturn/multiturn.rst:188-209`.
