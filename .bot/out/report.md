@@ -7235,3 +7235,22 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **步序**：原步骤行插入为 Step 9／10，原收尾「没有语言模型时还剩什么」顺延为 Step 11，仍保留指向下一章的录音保留问题。`H`、`PHASE_COUNTS`、`motionFrames`、`ariaLabels` 同步扩展；两步各 5 相，末相停留覆盖 transcript 采集窗口。
 - **硬门（本工作树 local node_modules，dev 4321）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 npm run transcript` → **11 steps**、无 flag（caption ≤3 行、无出界／重叠）；`BOOK=voxt node scripts/deep-check.mjs 8` **ok（11 steps）**；`BOOK=voxt ONLY=8 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=8 npm run mobile` 360／390／430 **no layout breaks**；`ONLY=8 STEP=9／10 LANG=zh` mobile 均通过；`STEP=9`／`STEP=10` readability 各 0 机械问题。更新后的 `.bot/out/voxt08-focus-audit.mjs` 重跑 **49 assertions, failures=0**（收尾步改指 `?step=11`／index 10）。
 - **证据边界**：本模型无图像输入，未目检 PNG，未声称视觉通过；结论来自 pinned `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be` 源码、重生成 transcript、机械门与实时 DOM `getBBox`。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。
+
+---
+
+## 2026-12-03 · lane d · 复审整改 Voxt-56 后续新 Steps 9／10：默认值版本桥、80% 分母、扫描动画、证据
+
+- **触发**：复审针对 `98d32db0` 的 6 条意见。开始 HEAD／`origin/tutorials` 为 `98d32db0`，工作树干净。本轮只修这 6 条，不开新单元；上一节里「`Learn` 默认关」「作者不报分」两处按本节更正。
+- **① 默认值版本桥**：钉住 `3a31bd72` 仍是设置版本 6、`Learn` 默认关（`settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` `Learn: true`，`settings.go:398`），`Migrate` 对版本 7 前的文档保留原值（`settings.go:435-445`）。双语 MDX 两段、双语 deep Step 9 的 In code、MDX 末尾 source note 都并列旧规则、当前规则和两个 commit，不再用一句无条件的默认值。
+- **② 80% 分母**：`editRatio` 是改前／改后输入框的 Levenshtein 距离除以**整段粘贴结果**的字符数，不是被改单词（`propose.go:149-155`）。舞台由「changed 80% or less」改为「edits ≤ 80% of the paste」（双语，桌面＋手机），ARIA、双语 deep、双语 MDX 同步。deep 加算例：`please call Preeya about the design review`（42 字）改 `Preeya→Priya` 是 2 次编辑，`2 ÷ 42 ≈ 4.8%` 留下；反例：`Priya`（5 字）整个换成 `Kubernetes` 是 9 次编辑，`9 ÷ 5 = 1.8 > 0.8` 当重写丢掉。仍写明词条最多四词。
+- **③ 扫描动画**：Step 10 不再全部压在 `phase>=4`。五相逐步变化：p0 30 条没读、等扫描；p1 取 12 条；p2 模型「asks for names and terms」；p3 本地过滤「keeps 3 names」；p4 没读变 `30 − 12 = 18`、虚线标记从 278→442（桌面）／158→202（手机）右移、3 条建议出现。新增 `.bot/out/voxt08-learn-audit.mjs` 断言 p0=30、p2 有 12 条且仍非 18、p4=18 且标记右移、建议只在 p4 出现，覆盖语言／视口／入口矩阵。
+- **④ deep 与舞台一致**：舞台模型框改为「asks for names and terms」，并在模型框下加「the dictionary is not sent」，deep 的 On the stage 同步这两点；不再只在 deep 声称。
+- **⑤ 常量不再绕过**：显示的 30 s、0.9 s、1 s、300、80%、12、320、30、18、3、200、500、90 全部由 `VOXT_LEARN_*` 渲染，`30 − 12 = 18` 由 `SCAN_UNREAD − SCAN_BATCH` 推导；`VOXT_LEARN_SCAN_FOUND` 用于「keeps 3 names」。14 个常量全部被读取。
+- **⑥ 评分与证据（作者自评，非协调 verdict；协调可另定）**：
+  - **Step 9**：R1–R6 = 2/2/2/2/2/2 = **12/12**；十二项 **23/24**（扣第 2 项：台上「edits ≤ 80% of the paste」偏抽象，`2 ÷ 42` 算例在 deep）。R1 小学生复述：「你改对一个词，Voxt 记下来问你要不要加进词典。」冷读问题：30 秒后就不看了吗（deep 写明 watch 到时结束）、300 字是哪里（光标前后）、80% 是谁的（整段粘贴）——均在本步或 deep 有答案，**洞 0**。最差两条：第 2 项、第 4 项（算例不在台上）。
+  - **Step 10**：R1–R6 = **12/12**；十二项 **23/24**（扣第 1 项：开场只写「只发没读过的」，没先给「重读全部历史」的代价）。R1 复述：「Voxt 每 12 条读一遍没读过的历史，把找到的名字列成建议。」冷读问题：12 条怎么选（最旧优先）、30−12=18（台上算式）、建议为什么不进词典（还要点添加）、词典会发吗（不发）、停了会丢吗（保留）——**洞 0**。最差两条：第 1 项、第 2 项。
+  - **机制动画矩阵**：2 语言（en／zh）× 2 视口（1440×900／390 手机）× 2 入口（`?step=N` 直开／上一步→本步）× 2 步，各自 p0 与末相，Step 10 另拍中间相 p2；**206 assertions、failures=0**。1440×900 逐可见 SVG `<text>` 按 CTM 实测最低 **10.390625 CSS px**（en Step 10），Step 9 为 **10.999997**；均 ≥10。
+  - **deep drawer**：Step 9／10 × en／zh × 360／390／430 = **12 个手机组合** + 2 个 1440×900 打开组合；`aria-expanded=true`、面板打开、焦点在面板内、`.deep-body` 与 document 横溢均 **0**、无 KaTeX error／raw `$$`。桌面打开时 caption **2.9996 行 ≤3**，舞台字号仍 ≥10。
+  - 截图与 JSON：`.bot/out/voxt08-learn/`（`report.json`、各 p0／p2／p4 与 drawer 图）。
+- **硬门（本工作树 local node_modules，dev 4323；4321／4322 被其他线占用）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 transcript`（base 4323）**11 steps**、无 flag；`deep-check 8` ok（11 步）；`zh-check 8` all clear；`mobile ONLY=8` 360／390／430 no layout breaks；`STEP=9／10 LANG=zh mobile` 均过；`STEP=9／10 readability` 各 0 机械问题；`voxt08-focus-audit.mjs`（改指 `?step=11`）**49 assertions, failures=0**；`voxt08-learn-audit.mjs` **206 assertions, failures=0**。
+- **证据边界**：本模型无图像输入，未目检 PNG，未声称视觉通过；结论来自 pinned `3a31bd72` 与 `2748ec0b` 源码、重生成 transcript、真实 DOM 几何、机械门与上述审计。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。

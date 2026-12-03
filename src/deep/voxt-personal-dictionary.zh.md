@@ -420,11 +420,18 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ### 这个词从哪来
 
-`suggestionFromEdit` 先判断这次改动，再过词条规则（`internal/learn/propose.go:45-61`）。改动只有不超过被改文字的 `maxEditRatio = 0.8` 才留下；超过 `maxExactLength = 2000` 的字符串不算改动比例；词条要 2–48 个字符、最多四个词，中文词条最多八个字符且是一个词；只改了数字或时间的丢掉（`propose.go:15-19,125,278-288`）。一次改动最多得出一条建议，词条用你写的样子，`Heard` 记识别原本写的样子（`propose.go:61`）。
+`suggestionFromEdit` 先判断这次改动，再过词条规则（`internal/learn/propose.go:45-61`）。`editRatio` 是改前和改后输入框的编辑距离，除以整段粘贴文字的长度，不是被改那个词的长度（`propose.go:149-155`）；只有这个比例不超过 `maxEditRatio = 0.8` 才留下。所以在一段长文字里换掉一个词通常能过，因为它相对整段很小；把一段短文字几乎整个重写就过不了。算例：粘贴 `please call Preeya about the design review`（42 个字符），把 `Preeya` 改成 `Priya` 是 2 次编辑，2 ÷ 42 ≈ 4.8%，留下。反例：把整个 `Priya`（5 个字符）改成 `Kubernetes` 是 9 次编辑，9 ÷ 5 = 1.8，超过 80%，这次改动当重写丢掉。改前或改后文字超过 `maxExactLength = 2000` 的不算比例。改出来的东西要像词条：2–48 个字符、最多四个词，中文词条最多八个字符且是一个词；只改了数字或时间的丢掉（`propose.go:15-19,125,278-288`）。一次改动最多得出一条建议，词条用你写的样子，`Heard` 记识别原本写的样子（`propose.go:61`）。
+
+| 符号 | 含义 | 出处 |
+|---|---|---|
+| 编辑距离 | 改前和改后输入框的 Levenshtein 距离 | `propose.go:149-155` |
+| 粘贴长度 | 整段粘贴文字的字符数，去掉首尾空白、转小写 | `propose.go:149-155` |
+
+这段深入讲解不展开：多行输入框怎样截到插入所在的那一行（`propose_scope.go`），以及观察的重试和空闲结束条件（`watch.go:21-27,159-176`）。
 
 ### 代码里
 
-`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。这个版本里 `Learn` 开关默认关（`internal/settings/settings.go:303-306`）。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。「添加」存 `Suggestion.AsTerm`，只有词条、启用、不带别名（`internal/learn/learn.go:34-35`）；「编辑…」打开词条对话框；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
+`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。「添加」存 `Suggestion.AsTerm`，只有词条、启用、不带别名（`internal/learn/learn.go:34-35`）；「编辑…」打开词条对话框；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
 
 ### 接下来
 
@@ -436,15 +443,24 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ### 图上是什么
 
-- 顶上一条是听写历史：一部分读过，一部分没读，虚线标出读到哪。
-- 一批框取 12 条没读的结果，每条只留前 320 个字符；词典不发出去。
+- 顶上一条是听写历史：一部分读过，30 条没读，虚线标出读到哪。一批成功后没读的缩到 `30 − 12 = 18` 条，虚线右移。
+- 一批框取 12 条没读的结果，每条只留前 320 个字符。模型框下面一行写词典不发出去。
 - 模型框是听写用的那个语言模型，固定提示词要它找名字和术语。
-- 过滤框丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字。
-- 底部框放建议；说明写清标记每批之后前移，中途停止保留已找到的。
+- 过滤框丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字；留下 3 个名字。
+- 底部框放这 3 条建议。历史下面的说明写清这批之后的条数和移动的标记，以及中途停止保留已找到的。
 
 ### 一次扫描做什么
 
 扫描器列出标记之后、已经完成的听写记录，从最旧的开始，每 `scanBatchEntries = 12` 条一批（`internal/learn/scan.go:18,57-80,96-143`）。每条记录用它的 `Result`，没有就用 `RawText`，去掉首尾空白后截到 `scanRecordChars = 320` 个字符（`scan.go:19,42-51`）。模型返回一个 `terms` 数组（`scan.go:24-30`）；`keep` 丢掉不在记录里出现的词、通用词或指代短语、纯数字、路线和车次航班号（`internal/learn/keep.go:50-106`）。一批成功后标记移到这批最后一条的 `(CreatedAt, ID)`（`scan.go:139-141`）。扫描失败或中途停止会保留已经找到的建议，标记停在上一个完成批次的末尾（`dictionary_scan_controller.go:87-100`）。
+
+| 数值 | 含义 | 出处 |
+|---|---|---|
+| 12 | 每批的条数 | `scan.go:18` |
+| 320 | 每条留下的字符数 | `scan.go:19` |
+| 30 → 18 | 一批成功前后没读的条数 | 构造例子 |
+| 3 | 过滤后留下的名字数 | 构造例子 |
+
+这段深入讲解不展开：每批提示词的确切措辞和模型的 JSON 结构（`scan.go:24-30`）；图上只画返回的 `terms`。
 
 ### 建议本子
 

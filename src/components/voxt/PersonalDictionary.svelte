@@ -25,6 +25,9 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const maxImportRows = VOXT_DICT_MAX_IMPORT_ROWS.toLocaleString('en-US');
+  const learnFirstReadSec = (VOXT_LEARN_FIRST_READ_MS / 1000).toFixed(1);
+  const learnPollSec = (VOXT_LEARN_POLL_MS / 1000).toString();
+  const scanUnreadAfter = VOXT_LEARN_SCAN_UNREAD - VOXT_LEARN_SCAN_BATCH;
   const steps = [{
     caption: 'Recognition wrote Preeya. One row maps Preeya to Priya; fixing by hand costs 11 keystrokes.',
     captionZh: '识别写成了 Preeya。词典一行把 Preeya 配到 Priya；手动改要按 11 次键。',
@@ -84,11 +87,11 @@
     en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged.',
     zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。',
   }, {
-    en: 'After a Transcribe result is pasted into another app, Voxt can watch that text field for up to 30 seconds: the first read comes after 0.9 seconds, then one read every second, taking 300 characters on each side of the insertion. If you change one whole word by 80 percent or less, a local rule turns the fixed word into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore; Add saves the word alone, with no alias, and the dictionary does not change until a click.',
-    zh: '一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 30 秒：头一次读取在 0.9 秒后，之后每秒读一次，取插入点前后各 300 个字符。你要是把一个整词改了 80% 以内，一条本地规则就把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」；「添加」只把词加进词典、不带别名，你不点一下，词典什么都不变。',
+    en: 'After a Transcribe result is pasted into another app, Voxt can watch that text field for up to 30 seconds: the first read comes after 0.9 seconds, then one read every second, taking 300 characters on each side of the insertion. A local rule compares the field before and after the fix: the edit distance must be at most 80 percent of the whole pasted result\'s length, not of the one word, and the changed word must be one whole word of up to four words, with numbers and times skipped. It then turns the fixed word into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore; Add saves the word alone, with no alias, and the dictionary does not change until a click.',
+    zh: '一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 30 秒：头一次读取在 0.9 秒后，之后每秒读一次，取插入点前后各 300 个字符。一条本地规则比较改前和改后的输入框：改动的编辑距离不能超过整段粘贴文字长度的 80%，不是那一个词的长度；改出来的词得是一个整词、最多四个词，数字和时间跳过。这样它才把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」；「添加」只把词加进词典、不带别名，你不点一下，词典什么都不变。',
   }, {
-    en: 'Scan history is the other road. Voxt takes the finished Transcribe results it has not read yet, oldest first, and sends them 12 at a time to the language model that Transcribe uses, with a fixed prompt that asks for names and terms; each result is cut to its first 320 characters, and the dictionary is never sent. A local filter drops generic words, reference phrases, route and transport numbers, and names the model made up. The kept names become suggestions, not dictionary entries, and a mark remembers how far the history was read so the next scan starts after it. Stopping keeps the suggestions already found; at most 200 wait, 500 ignored stay hidden for 90 days, and a word already in the dictionary as a term or alias is never suggested.',
-    zh: '扫描历史是另一条路。Voxt 取还没读过的识别结果，从最旧的开始，每 12 条一批，发给听写用的那个语言模型，用固定的提示词要它找名字和术语；每条结果只留前 320 个字符，词典从不发出去。一条本地规则会丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字。留下的名字变成建议，不直接进词典；一个标记记住历史读到哪，下次扫描从它后面开始。中途停止会保留已经找到的建议；最多 200 条等待，500 条忽略的记录保留 90 天，词典里已有的词条或别名不会再被建议。',
+    en: 'Scan history is the other road. Voxt takes the finished Transcribe results it has not read yet, oldest first, and sends them 12 at a time to the language model that Transcribe uses, with a fixed prompt that asks for names and terms; each result is cut to its first 320 characters, and the dictionary is never sent. A local filter drops generic words, reference phrases, route and transport numbers, and names the model made up. The kept names become suggestions, not dictionary entries. After a successful batch of 12, its 30 unread results become 30 − 12 = 18 and the mark moves so the next scan starts after them. Stopping keeps the suggestions already found; at most 200 wait, 500 ignored stay hidden for 90 days, and a word already in the dictionary as a term or alias is never suggested.',
+    zh: '扫描历史是另一条路。Voxt 取还没读过的识别结果，从最旧的开始，每 12 条一批，发给听写用的那个语言模型，用固定的提示词要它找名字和术语；每条结果只留前 320 个字符，词典从不发出去。一条本地规则会丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字。留下的名字变成建议，不直接进词典。一批 12 条成功后，没读的 30 条变成 30 − 12 = 18 条，标记前移，下次扫描从它后面开始。中途停止会保留已经找到的建议；最多 200 条等待，500 条忽略的记录保留 90 天，词典里已有的词条或别名不会再被建议。',
   }, {
     en: 'With the language model off or failing, the speech hints and the alias replacement still work. The glossary and dictionary-wide notes do not, because both ride in the language-model messages. The master dictionary switch turns all four off. The next chapter asks how long Voxt keeps the recording and its history.',
     zh: '语言模型关掉或失败时，语音提示和别名替换仍然有效。术语表和全词典备注不行，因为两者都随语言模型消息发送。词典总开关一关，四个都不走。下一章看 Voxt 把录音和历史留多久。',
@@ -122,8 +125,8 @@
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 72, w: 260, h: 140 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 232, w: 260, h: 120 }, { x: 20, y: 372, w: 260, h: 150 }, { x: 20, y: 540, w: 260, h: 80 }],
     [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 72 }],
-    [{ x: 20, y: 62, w: 260, h: 48 }, { x: 20, y: 120, w: 260, h: 48 }, { x: 20, y: 182, w: 260, h: 84 }, { x: 20, y: 280, w: 260, h: 110 }, { x: 20, y: 402, w: 260, h: 196 }],
-    [{ x: 20, y: 62, w: 260, h: 110 }, { x: 20, y: 190, w: 260, h: 96 }, { x: 20, y: 300, w: 260, h: 96 }, { x: 20, y: 410, w: 260, h: 96 }, { x: 20, y: 520, w: 260, h: 150 }],
+    [{ x: 20, y: 62, w: 260, h: 48 }, { x: 20, y: 120, w: 260, h: 48 }, { x: 20, y: 182, w: 260, h: 84 }, { x: 20, y: 280, w: 260, h: 134 }, { x: 20, y: 426, w: 260, h: 196 }],
+    [{ x: 20, y: 62, w: 260, h: 110 }, { x: 20, y: 190, w: 260, h: 96 }, { x: 20, y: 300, w: 260, h: 110 }, { x: 20, y: 420, w: 260, h: 96 }, { x: 20, y: 530, w: 260, h: 150 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
   ] : [
     [{ x: 348, y: 66, w: 150, h: 82 }, { x: 20, y: 240, w: 680, h: 150 }, { x: 512, y: 66, w: 188, h: 82 }],
@@ -712,31 +715,32 @@
           {/if}
           <rect x="20" y="182" width="260" height="84" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="206" class="rowlabel">{t('watcher', '观察')}</text>
-          <text x="34" y="230" class="detail">{t('up to 30 s · first read 0.9 s', '最多 30 秒 · 头一次 0.9 秒')}</text>
-          <text x="34" y="252" class="detail">{t('then every 1 s · ±300 characters', '之后每秒一次 · 前后 300 个字符')}</text>
-          <rect x="20" y="280" width="260" height="110" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="230" class="detail">{t(`up to ${VOXT_LEARN_WATCH_SECONDS} s · first read ${learnFirstReadSec} s`, `最多 ${VOXT_LEARN_WATCH_SECONDS} 秒 · 头一次 ${learnFirstReadSec} 秒`)}</text>
+          <text x="34" y="252" class="detail">{t(`then every ${learnPollSec} s · ±${VOXT_LEARN_READ_PAD} characters`, `之后每 ${learnPollSec} 秒一次 · 前后各 ${VOXT_LEARN_READ_PAD} 个字符`)}</text>
+          <rect x="20" y="280" width="260" height="134" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="304" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
-          <text x="34" y="330" class="detail">{t('one whole word · changed 80% or less', '一个整词 · 改动不超过 80%')}</text>
-          <text x="34" y="352" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
-          <text x="34" y="374" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
-          <rect x="20" y="402" width="260" height="196" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="34" y="428" class="rowlabel">{t('SUGGESTION', '建议')}</text>
+          <text x="34" y="330" class="detail">{t('one whole word', '一个整词')}</text>
+          <text x="34" y="352" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
+          <text x="34" y="374" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
+          <text x="34" y="396" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
+          <rect x="20" y="426" width="260" height="196" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="34" y="452" class="rowlabel">{t('SUGGESTION', '建议')}</text>
           {#if phase >= 3}
-            <text x="34" y="460" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
-            <text x="34" y="486" class="detail">{t('heard as: ', '听成：')}{VOXT_LEARN_SUGGESTED_HEARD}</text>
-            <text x="34" y="508" class="detail">{t('from your correction', '来自你的改正')}</text>
+            <text x="34" y="484" class="tag strong" fill="var(--accent)">{VOXT_LEARN_SUGGESTED_TERM}</text>
+            <text x="34" y="510" class="detail">{t('heard as: ', '听成：')}{VOXT_LEARN_SUGGESTED_HEARD}</text>
+            <text x="34" y="532" class="detail">{t('from your correction', '来自你的改正')}</text>
           {:else}
-            <text x="34" y="486" class="detail">{t('nothing yet', '还没有')}</text>
+            <text x="34" y="510" class="detail">{t('nothing yet', '还没有')}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="34" y="524" width="70" height="28" rx="6" fill="var(--accent)" />
-            <text x="69" y="543" text-anchor="middle" class="tag onbox">{t('Add', '添加')}</text>
-            <rect x="114" y="524" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="149" y="543" text-anchor="middle" class="tag">{t('Edit…', '编辑…')}</text>
-            <rect x="194" y="524" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
-            <text x="229" y="543" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
+            <rect x="34" y="548" width="70" height="28" rx="6" fill="var(--accent)" />
+            <text x="69" y="567" text-anchor="middle" class="tag onbox">{t('Add', '添加')}</text>
+            <rect x="114" y="548" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="149" y="567" text-anchor="middle" class="tag">{t('Edit…', '编辑…')}</text>
+            <rect x="194" y="548" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
+            <text x="229" y="567" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
           {/if}
-          <text x="34" y="582" class="detail">{t('nothing changes until you click', '你不点一下，什么都不变')}</text>
+          <text x="34" y="606" class="detail">{t('nothing changes until you click', '你不点一下，什么都不变')}</text>
         {:else}
           <text x="20" y="66" class="tag">{t('before you fix', '你改之前')}</text>
           <rect x="20" y="72" width="320" height="54" rx="8" fill="var(--faint)" />
@@ -750,12 +754,12 @@
           {/if}
           <rect x="20" y="236" width="320" height="84" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="262" class="rowlabel">{t('watcher', '观察')}</text>
-          <text x="34" y="286" class="detail">{t('up to 30 s · first read 0.9 s · then every 1 s', '最多 30 秒 · 头一次 0.9 秒 · 之后每秒一次')}</text>
-          <text x="34" y="308" class="detail">{t('reads ±300 characters around the cursor', '读光标前后各 300 个字符')}</text>
+          <text x="34" y="286" class="detail">{t(`up to ${VOXT_LEARN_WATCH_SECONDS} s · first read ${learnFirstReadSec} s · then every ${learnPollSec} s`, `最多 ${VOXT_LEARN_WATCH_SECONDS} 秒 · 头一次 ${learnFirstReadSec} 秒 · 之后每 ${learnPollSec} 秒一次`)}</text>
+          <text x="34" y="308" class="detail">{t(`reads ±${VOXT_LEARN_READ_PAD} characters around the cursor`, `读光标前后各 ${VOXT_LEARN_READ_PAD} 个字符`)}</text>
           <rect x="384" y="66" width="316" height="120" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="398" y="92" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
           <text x="398" y="118" class="detail">{t('one whole word', '一个整词')}</text>
-          <text x="398" y="140" class="detail">{t('changed 80% or less', '改动不超过 80%')}</text>
+          <text x="398" y="140" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
           <text x="398" y="162" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
           <text x="398" y="184" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
           <rect x="384" y="206" width="316" height="206" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
@@ -785,58 +789,62 @@
         {#if phone}
           <rect x="20" y="62" width="260" height="110" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="86" class="rowlabel">{t('your Transcribe history', '你的听写历史')}</text>
-          <rect x="34" y="96" width="120" height="24" rx="5" fill="var(--faint)" />
+          <rect x="34" y="96" width={phase >= 4 ? 202 - 34 : 120} height="24" rx="5" fill="var(--faint)" />
           <text x="40" y="113" class="tag">{t('already read', '读过了')}</text>
-          <rect x="160" y="96" width="106" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="166" y="113" class="tag strong">{t('30 not read', '30 条没读')}</text>
-          <line x1="158" y1="94" x2="158" y2="122" stroke="var(--eos)" stroke-width="2" stroke-dasharray="3 3" />
-          <text x="34" y="150" class="detail">{t('a mark remembers how far it read', '一个标记记住读到哪')}</text>
+          <rect x={phase >= 4 ? 204 : 160} y="96" width={phase >= 4 ? 266 - 204 : 106} height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phase >= 4 ? 210 : 166} y="113" class="tag strong">{phase >= 4 ? t(`${scanUnreadAfter} not read`, `${scanUnreadAfter} 条没读`) : t(`${VOXT_LEARN_SCAN_UNREAD} not read`, `${VOXT_LEARN_SCAN_UNREAD} 条没读`)}</text>
+          <line x1={phase >= 4 ? 202 : 158} y1="94" x2={phase >= 4 ? 202 : 158} y2="122" stroke="var(--eos)" stroke-width="2" stroke-dasharray="3 3" />
+          <text x="34" y="150" class="detail">{phase >= 4 ? t(`${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} still unread; the mark moved`, `${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} 条还没读；标记前移了`) : t('a mark remembers how far it read', '一个标记记住读到哪')}</text>
           <rect x="20" y="190" width="260" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="214" class="rowlabel">{t('batch', '一批')}</text>
-          <text x="34" y="240" class="detail">{t('12 unread results', '12 条没读的结果')}</text>
-          <text x="34" y="262" class="detail">{t('each cut to 320 characters', '每条只留 320 个字符')}</text>
-          <rect x="20" y="300" width="260" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="240" class="detail">{phase >= 1 ? t(`${VOXT_LEARN_SCAN_BATCH} results taken`, `取了 ${VOXT_LEARN_SCAN_BATCH} 条`) : t('waits for a scan', '等一次扫描')}</text>
+          <text x="34" y="262" class="detail">{phase >= 1 ? t(`each cut to ${VOXT_LEARN_SCAN_RECORD_CHARS} characters`, `每条只留 ${VOXT_LEARN_SCAN_RECORD_CHARS} 个字符`) : t('oldest first', '从最旧的开始')}</text>
+          <rect x="20" y="300" width="260" height="110" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="324" class="rowlabel">{t('the model', '模型')}</text>
           <text x="34" y="350" class="detail">{t('the one Transcribe uses', '听写用的那一个')}</text>
-          <text x="34" y="372" class="detail">{t('fixed prompt asks for names', '固定提示词只要名字')}</text>
-          <rect x="20" y="410" width="260" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="434" class="rowlabel">{t('local filter', '本地过滤')}</text>
-          <text x="34" y="460" class="detail">{t('drops generic words,', '丢掉通用词、')}</text>
-          <text x="34" y="482" class="detail">{t('routes, numbers, made-up', '路线号、数字、编的')}</text>
-          <rect x="20" y="520" width="260" height="150" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="34" y="546" class="rowlabel">{t('SUGGESTIONS', '建议')}</text>
+          <text x="34" y="372" class="detail">{phase >= 2 ? t('asks for names and terms', '要名字和术语') : t('waiting', '在等')}</text>
+          <text x="34" y="394" class="detail">{t('the dictionary is not sent', '词典不发出去')}</text>
+          <rect x="20" y="420" width="260" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="444" class="rowlabel">{t('local filter', '本地过滤')}</text>
+          <text x="34" y="470" class="detail">{phase >= 3 ? t(`keeps ${VOXT_LEARN_SCAN_FOUND} names`, `留下 ${VOXT_LEARN_SCAN_FOUND} 个名字`) : t('drops generic words,', '丢掉通用词、')}</text>
+          <text x="34" y="492" class="detail">{phase >= 3 ? t('drops routes and made-up', '丢掉路线号和编的') : t('routes, numbers, made-up', '路线号、数字、编的')}</text>
+          <rect x="20" y="530" width="260" height="150" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
+          <text x="34" y="556" class="rowlabel">{t('SUGGESTIONS', '建议')}</text>
           {#if phase >= 4}
-            <rect x="34" y="558" width="140" height="26" rx="5" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="104" y="575" text-anchor="middle" class="tag strong">Kubernetes</text>
-            <rect x="184" y="558" width="80" height="26" rx="5" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="224" y="575" text-anchor="middle" class="tag strong">Qwen3</text>
-            <rect x="34" y="592" width="140" height="26" rx="5" fill="var(--bg)" stroke="var(--accent)" />
-            <text x="104" y="609" text-anchor="middle" class="tag strong">Hong Kong</text>
-            <text x="34" y="644" class="detail">{t('you still add each one', '每个还要你点「添加」')}</text>
+            <rect x="34" y="568" width="140" height="26" rx="5" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="104" y="585" text-anchor="middle" class="tag strong">Kubernetes</text>
+            <rect x="184" y="568" width="80" height="26" rx="5" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="224" y="585" text-anchor="middle" class="tag strong">Qwen3</text>
+            <rect x="34" y="602" width="140" height="26" rx="5" fill="var(--bg)" stroke="var(--accent)" />
+            <text x="104" y="619" text-anchor="middle" class="tag strong">Hong Kong</text>
+            <text x="34" y="654" class="detail">{t('you still add each one', '每个还要你点「添加」')}</text>
+          {:else}
+            <text x="34" y="590" class="detail">{t('nothing yet', '还没有')}</text>
           {/if}
         {:else}
           <rect x="20" y="64" width="680" height="96" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="88" class="rowlabel">{t('your Transcribe history', '你的听写历史')}</text>
-          <rect x="34" y="98" width="240" height="30" rx="5" fill="var(--faint)" />
+          <rect x="34" y="98" width={phase >= 4 ? 442 - 34 : 240} height="30" rx="5" fill="var(--faint)" />
           <text x="42" y="118" class="tag">{t('already read', '读过了')}</text>
-          <rect x="280" y="98" width="406" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="288" y="118" class="tag strong">{t('30 results not read yet', '30 条结果没读')}</text>
-          <line x1="278" y1="96" x2="278" y2="132" stroke="var(--eos)" stroke-width="2" stroke-dasharray="3 3" />
-          <text x="34" y="150" class="detail">{t('a mark remembers how far it read', '一个标记记住读到哪')}</text>
+          <rect x={phase >= 4 ? 444 : 280} y="98" width={phase >= 4 ? 686 - 444 : 406} height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phase >= 4 ? 452 : 288} y="118" class="tag strong">{phase >= 4 ? t(`${scanUnreadAfter} results not read yet`, `${scanUnreadAfter} 条结果没读`) : t(`${VOXT_LEARN_SCAN_UNREAD} results not read yet`, `${VOXT_LEARN_SCAN_UNREAD} 条结果没读`)}</text>
+          <line x1={phase >= 4 ? 442 : 278} y1="96" x2={phase >= 4 ? 442 : 278} y2="132" stroke="var(--eos)" stroke-width="2" stroke-dasharray="3 3" />
+          <text x="34" y="150" class="detail">{phase >= 4 ? t(`${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} still unread; the mark moved`, `${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} 条还没读；标记前移了`) : t('a mark remembers how far it read', '一个标记记住读到哪')}</text>
           <rect x="20" y="176" width="210" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="200" class="rowlabel">{t('batch', '一批')}</text>
-          <text x="34" y="226" class="detail">{t('12 unread results', '12 条没读的结果')}</text>
-          <text x="34" y="248" class="detail">{t('each cut to 320 characters', '每条只留 320 个字符')}</text>
+          <text x="34" y="226" class="detail">{phase >= 1 ? t(`${VOXT_LEARN_SCAN_BATCH} results taken`, `取了 ${VOXT_LEARN_SCAN_BATCH} 条`) : t('waits for a scan', '等一次扫描')}</text>
+          <text x="34" y="248" class="detail">{phase >= 1 ? t(`each cut to ${VOXT_LEARN_SCAN_RECORD_CHARS} characters`, `每条只留 ${VOXT_LEARN_SCAN_RECORD_CHARS} 个字符`) : t('oldest first', '从最旧的开始')}</text>
           <path d="M230 220 H268" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
           <rect x="270" y="176" width="190" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="284" y="200" class="rowlabel">{t('the model', '模型')}</text>
           <text x="284" y="226" class="detail">{t('the one Transcribe uses', '听写用的那一个')}</text>
-          <text x="284" y="248" class="detail">{t('fixed prompt asks for names', '固定提示词只要名字')}</text>
+          <text x="284" y="248" class="detail">{phase >= 2 ? t('asks for names and terms', '要名字和术语') : t('waiting', '在等')}</text>
+          <text x="270" y="286" class="detail">{t('the dictionary is not sent', '词典不发出去')}</text>
           <path d="M460 220 H498" stroke="var(--muted)" stroke-width="2" marker-end="url(#dict-arrow)" />
           <rect x="500" y="176" width="200" height="88" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="514" y="200" class="rowlabel">{t('local filter', '本地过滤')}</text>
-          <text x="514" y="226" class="detail">{t('drops generic words,', '丢掉通用词、')}</text>
-          <text x="514" y="248" class="detail">{t('routes, numbers, made-up', '路线号、数字、编的')}</text>
+          <text x="514" y="226" class="detail">{phase >= 3 ? t(`keeps ${VOXT_LEARN_SCAN_FOUND} names`, `留下 ${VOXT_LEARN_SCAN_FOUND} 个名字`) : t('drops generic words,', '丢掉通用词、')}</text>
+          <text x="514" y="248" class="detail">{phase >= 3 ? t('drops routes and made-up', '丢掉路线号和编的') : t('routes, numbers, made-up', '路线号、数字、编的')}</text>
           <rect x="20" y="300" width="680" height="120" rx="10" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} />
           <text x="34" y="326" class="rowlabel">{t('SUGGESTIONS · you still add each one', '建议 · 每个还要你点「添加」')}</text>
           {#if phase >= 4}
@@ -846,10 +854,12 @@
             <text x="249" y="362" text-anchor="middle" class="tag strong">Qwen3</text>
             <rect x="314" y="342" width="150" height="30" rx="6" fill="var(--bg)" stroke="var(--accent)" />
             <text x="389" y="362" text-anchor="middle" class="tag strong">Hong Kong</text>
-            <text x="34" y="400" class="detail">{t('the mark moves after each batch; stop keeps what it found', '每批之后标记前移；停止保留已找到的')}</text>
+            <text x="34" y="400" class="detail">{t('three names; you still add each one', '三个名字；每个还要你点「添加」')}</text>
+          {:else}
+            <text x="34" y="362" class="detail">{t('nothing yet', '还没有')}</text>
           {/if}
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Constructed example · 12 per batch, 320 characters', '构造例子 · 每批 12 条，每条 320 字符') : t('Constructed example · limits: 12 per batch, 320 characters, 200 pending / 500 ignored · source: internal/learn/scan.go, book.go', '构造例子 · 上限：每批 12 条、每条 320 字符、200 条待处理／500 条忽略 · 出处：internal/learn/scan.go、book.go')}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t(`Constructed example · ${VOXT_LEARN_SCAN_BATCH} per batch, ${VOXT_LEARN_SCAN_RECORD_CHARS} characters`, `构造例子 · 每批 ${VOXT_LEARN_SCAN_BATCH} 条，每条 ${VOXT_LEARN_SCAN_RECORD_CHARS} 字符`) : t(`Constructed example · limits: ${VOXT_LEARN_SCAN_BATCH} per batch, ${VOXT_LEARN_SCAN_RECORD_CHARS} characters, ${VOXT_LEARN_MAX_PENDING} pending / ${VOXT_LEARN_MAX_DISMISSED} ignored (${VOXT_LEARN_DISMISS_DAYS} days) · source: internal/learn/scan.go, book.go`, `构造例子 · 上限：每批 ${VOXT_LEARN_SCAN_BATCH} 条、每条 ${VOXT_LEARN_SCAN_RECORD_CHARS} 字符、${VOXT_LEARN_MAX_PENDING} 条待处理／${VOXT_LEARN_MAX_DISMISSED} 条忽略（${VOXT_LEARN_DISMISS_DAYS} 天）· 出处：internal/learn/scan.go、book.go`)}</text>
 
       {:else if step === 10}
         <text x="20" y="22" class="tag strong">{t('WHAT SURVIVES WITHOUT THE MODEL', '没有语言模型时还剩什么')}</text>

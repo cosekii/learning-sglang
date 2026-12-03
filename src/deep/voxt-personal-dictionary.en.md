@@ -430,11 +430,18 @@ The import is merged. The next step shows how one word you fix by hand turns int
 
 ### Where the word comes from
 
-`suggestionFromEdit` judges the edit and applies the term rules (`internal/learn/propose.go:45-61`). A change is kept only when it is at most `maxEditRatio = 0.8` of the changed text; strings longer than `maxExactLength = 2000` skip the ratio; the term must be 2–48 runes and at most four words, and a Chinese term at most eight runes in one word; a change of only numbers or times is dropped (`propose.go:15-19,125,278-288`). One edit yields at most one suggestion, with the term as the user wrote it and `Heard` the words recognition wrote instead (`propose.go:61`).
+`suggestionFromEdit` judges the edit and applies the term rules (`internal/learn/propose.go:45-61`). `editRatio` is the Levenshtein distance between the field before and after the fix, divided by the number of characters in the whole pasted result, not in the changed word (`propose.go:149-155`); the change is kept only when that ratio is at most `maxEditRatio = 0.8`. So replacing one word inside a long paste usually passes, because its edits are small against the whole paste; a near-total rewrite of a short paste fails. Worked example: pasting `please call Preeya about the design review` (42 characters) and fixing `Preeya` to `Priya` costs 2 edits, so 2 ÷ 42 ≈ 4.8%, kept. Rejection: replacing all of `Priya` (5 characters) with `Kubernetes` costs 9 edits, so 9 ÷ 5 = 1.8, over 80%, and the change is dropped as a rewrite. Strings whose baseline or final text is longer than `maxExactLength = 2000` skip the ratio. The changed piece must look like a term: 2–48 runes and at most four words, a Chinese term at most eight runes in one word; number-only changes are dropped (`propose.go:15-19,125,278-288`). One edit yields at most one suggestion, with the term as the user wrote it and `Heard` the words recognition wrote instead (`propose.go:61`).
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| edit distance | Levenshtein changes from the field before the fix to after | `propose.go:149-155` |
+| pasted length | runes in the whole pasted result, lower-cased and trimmed | `propose.go:149-155` |
+
+Not expanded in this deep dive: how a multi-line field is cut to the line the insertion is in (`propose_scope.go`), and the watch's retry and idle end conditions (`watch.go:21-27,159-176`).
 
 ### In code
 
-`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The `Learn` switch is off by default in this revision (`internal/settings/settings.go:303-306`). `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Add saves `Suggestion.AsTerm`, the term only and enabled, with no aliases (`internal/learn/learn.go:34-35`); Edit opens the term dialog; Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
+`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The default of `Learn` changed. At this chapter's pinned `3a31bd72` (settings Version 6) it was off by default (`internal/settings/settings.go:303-306`). The current `origin/main@2748ec0b` (Version 7) turns it on for a fresh install (`Defaults` sets `Learn: true`, `settings.go:398`) and `Migrate` keeps the saved value for a pre-version-7 document (`settings.go:435-445`). So a fresh install now watches corrections by default; an upgraded document keeps whatever switch it had. `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Add saves `Suggestion.AsTerm`, the term only and enabled, with no aliases (`internal/learn/learn.go:34-35`); Edit opens the term dialog; Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
 
 ### Next
 
@@ -446,15 +453,24 @@ The other road reads old transcriptions instead of the field. Step 10 follows on
 
 ### On the stage
 
-- The top bar is the Transcribe history: part already read, part not read, and a dashed mark where reading stopped.
-- The batch box takes 12 unread results, each cut to its first 320 characters; the dictionary is not sent.
+- The top bar is the Transcribe history: part already read, 30 results not read, and a dashed mark where reading stopped. After one successful batch the unread part shrinks to `30 − 12 = 18` and the mark moves right.
+- The batch box takes 12 unread results, each cut to its first 320 characters. The line under the model box says the dictionary is not sent.
 - The model box is the language model Transcribe uses, asked by a fixed prompt for names and terms.
-- The filter box drops generic words, reference phrases, route and transport numbers, and names the model made up.
-- The bottom box holds the suggestions; the note says the mark moves after each batch and stopping keeps what it found.
+- The filter box drops generic words, reference phrases, route and transport numbers, and names the model made up; it keeps 3 names.
+- The bottom box holds those 3 suggestions. The note under the history shows the post-batch count and the moved mark, and says stopping keeps what it found.
 
 ### What one scan does
 
 The scanner lists finished Transcribe entries past the mark, oldest first, and takes them `scanBatchEntries = 12` at a time (`internal/learn/scan.go:18,57-80,96-143`). Each record uses its `Result`, or its `RawText` when there is none, trimmed and cut to `scanRecordChars = 320` runes (`scan.go:19,42-51`). The model returns a `terms` array (`scan.go:24-30`); `keep` drops a term that is not in the records, a generic word or reference phrase, a pure number, or a route and transport number (`internal/learn/keep.go:50-106`). After a successful batch the mark moves to the last entry's `(CreatedAt, ID)` (`scan.go:139-141`). A failed or stopped scan keeps the suggestions already found and leaves the mark at the end of the last finished batch (`dictionary_scan_controller.go:87-100`).
+
+| Value | Meaning | Source |
+|---|---|---|
+| 12 | entries per batch | `scan.go:18` |
+| 320 | characters kept per entry | `scan.go:19` |
+| 30 → 18 | unread before and after one successful batch | constructed example |
+| 3 | names the filter keeps | constructed example |
+
+Not expanded in this deep dive: the batch prompt's exact wording and the model's JSON schema (`scan.go:24-30`); the stage shows only the returned terms.
 
 ### The suggestion book
 
