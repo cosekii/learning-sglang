@@ -45,10 +45,27 @@ const readDesktopProfiles = (page, sharedText = 'shared by every profile') => pa
     return { name, value: lab?.nextElementSibling?.textContent.trim() ?? null };
   });
   const readerEl = texts.find((t) => /reads the active rows|读当前档案/.test(t.textContent));
-  const reader = readerEl ? ((readerEl.textContent.match(/(Default|Work)\s*$/) || [])[1] ?? null) : null;
+  const reader = readerEl ? ((readerEl.textContent.match(/(Default|Work)/) || [])[1] ?? null) : null;
   const rb = readerEl ? readerEl.getBBox() : null;
   const readerInFocus = rb ? (rb.x >= box.x - 5 && rb.y >= box.y - 5 && rb.x + rb.width <= box.x + box.w + 5 && rb.y + rb.height <= box.y + box.h + 5) : null;
-  return { focus: box, shared: sb ? { x: sb.x, y: sb.y, w: sb.width, h: sb.height } : null, focusOK, routes, reader, readerInFocus };
+  const band = 1.5;
+  const crosses = (b) => {
+    const inX = b.x < box.x + box.w && b.x + b.width > box.x;
+    const inY = b.y < box.y + box.h && b.y + b.height > box.y;
+    if (inX && b.y < box.y + box.h + band && b.y + b.height > box.y + box.h - band) return 'bottom';
+    if (inX && b.y < box.y + band && b.y + b.height > box.y - band) return 'top';
+    if (inY && b.x < box.x + box.w + band && b.x + b.width > box.x + box.w - band) return 'right';
+    if (inY && b.x < box.x + band && b.x + b.width > box.x - band) return 'left';
+    return null;
+  };
+  const crossings = texts
+    .filter((t) => t.textContent.trim() && !t.textContent.trim().includes('loops') && !t.textContent.trim().includes('循环'))
+    .map((t) => { const b = t.getBBox(); return { text: t.textContent.trim(), side: crosses(b), box: { x: b.x, y: b.y, w: b.width, h: b.height } }; })
+    .filter((c) => c.side);
+  const noteEl = texts.find((t) => /hints: newest change first|提示：最近改的在前/.test(t.textContent));
+  const nbb = noteEl ? noteEl.getBBox() : null;
+  const note = nbb ? { x: nbb.x, y: nbb.y, w: nbb.width, h: nbb.height, top: nbb.y, bottom: nbb.y + nbb.height } : null;
+  return { focus: box, shared: sb ? { x: sb.x, y: sb.y, w: sb.width, h: sb.height } : null, focusOK, routes, reader, readerInFocus, crossings, note };
 })()`);
 
 const readPhoneProfiles = (page, sharedText) => page.evaluate(`(() => {
@@ -93,15 +110,26 @@ const expectRoute = (name, value) => ({
   value,
   ok: value === { 'speech hints': 'Ascend NPU, Sam', 'alias → term': 'Ascend → Ascend NPU', glossary: 'Ascend NPU, Sam' }[name],
 });
+// Default holds the same two terms on two routes with opposite orders on purpose:
+// hints follow UpdatedAt (Priya changed last), the glossary follows the store's
+// `term COLLATE NOCASE, id` (M is before P). Do not collapse them to one order.
+const DEFAULT_ROUTE_ORDER = {
+  'speech hints': 'Priya, MOSS-Transcribe',
+  'alias → term': 'Preeya → Priya',
+  glossary: 'MOSS-Transcribe, Priya',
+};
 const expectRouteDefault = (name, value) => ({
   name,
   value,
-  ok: value === {
-    'speech hints': 'Priya, MOSS-Transcribe',
-    'alias → term': 'Preeya → Priya',
-    glossary: 'Priya, MOSS-Transcribe',
-  }[name],
+  ok: value === DEFAULT_ROUTE_ORDER[name],
 });
+
+// Step 5 renders the small-dictionary glossary as the first two `- ` lines in the
+// system box. Hints are a separate list, so the glossary order must match the
+// store order, not the UpdatedAt order shown in Step 3.
+const glossaryOrderOK = (lines) => lines.length >= 2
+  && lines[0].includes('MOSS-Transcribe') && lines[1].includes('Priya');
+const hintOrderOK = (hints) => hints[0].includes('Priya') && hints[1].includes('MOSS-Transcribe');
 
 const check = (label, ok, detail) => {
   states.push({ label, ok, detail });
@@ -109,6 +137,39 @@ const check = (label, ok, detail) => {
 };
 const eqBox = (a, b) => !!a && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1
   && Math.abs(a.w - b.w) < 1.5 && Math.abs(a.h - b.h) < 1.5;
+
+const readStep5Glossary = (page) => page.evaluate(`(() => {
+  const svg = document.querySelector('.canvas svg');
+  const texts = [...svg.querySelectorAll('text')].filter((t) => !t.closest('foreignObject'));
+  const lines = texts.map((t) => t.textContent.trim()).filter((s) => s.startsWith('- '));
+  return { lines };
+})()`);
+
+// Mutation controls: these prove the ordering checks fail if either route is
+// given the other route's order. They are assertions on the checkers, not the page.
+check('control: glossary reusing hint order is rejected',
+  expectRouteDefault('glossary', 'Priya, MOSS-Transcribe').ok === false,
+  expectRouteDefault('glossary', 'Priya, MOSS-Transcribe').value);
+check('control: hints reusing glossary order is rejected',
+  expectRouteDefault('speech hints', 'MOSS-Transcribe, Priya').ok === false,
+  expectRouteDefault('speech hints', 'MOSS-Transcribe, Priya').value);
+check('control: Step 5 glossary checker rejects hint order',
+  glossaryOrderOK(['Priya (heard as: Preeya)', 'MOSS-Transcribe']) === false,
+  ['Priya (heard as: Preeya)', 'MOSS-Transcribe']);
+check('control: Step 5 hint checker rejects glossary order',
+  hintOrderOK(['MOSS-Transcribe', 'Priya']) === false, ['MOSS-Transcribe', 'Priya']);
+
+// Geometry control: the live check uses a 1.5 px stroke band. Feeding the old
+// measured text bounds (baseline 378, bottom 380.776) against the old focus
+// bottom (376) must flag a crossing; the reflowed bounds must not.
+const crossesBottom = (b, focusBottom, band = 1.5) => b.y < focusBottom + band && b.y + b.h > focusBottom - band;
+const OLD_NOTE = { y: 366.895, h: 13.881 };
+check('control: geometry flags the old note crossing the focus at y=376',
+  crossesBottom(OLD_NOTE, 376) === true, { note: OLD_NOTE, focusBottom: 376 });
+check('control: geometry clears the reflowed note above the strip',
+  crossesBottom({ y: 386 - 11.105, h: 13.881 }, 368) === false
+    && crossesBottom({ y: 386 - 11.105, h: 13.881 }, 396) === false,
+  { y: 386 - 11.105, h: 13.881 });
 
 // The step's accessible name and the two visible labels that must agree with it.
 const readStep7Labels = (page) => page.evaluate(`(() => {
@@ -121,6 +182,19 @@ const readStep7Labels = (page) => page.evaluate(`(() => {
   };
 })()`);
 
+// English desktop: Step 5 small-dictionary glossary lists store order (MOSS before Priya).
+{
+  const page = await browser.tab();
+  await page.goto(`${base}/voxt/ch/personal-dictionary/?step=5`);
+  await waitPhase(page, 4, 2);
+  const r = await readStep5Glossary(page);
+  check('en-desktop s5 glossary line 1 is MOSS-Transcribe', (r.lines[0] ?? '').includes('MOSS-Transcribe'), r.lines);
+  check('en-desktop s5 glossary line 2 is Priya', (r.lines[1] ?? '').includes('Priya'), r.lines);
+  check('en-desktop s5 glossary order is store order', glossaryOrderOK(r.lines), r.lines);
+  writeFileSync(`${outDir}/s5-en-desktop-p2.png`, await page.screenshot());
+  await page.close();
+}
+
 // English desktop: Step 7 phase 1 (Default) and final phase (Work)
 {
   const page = await browser.tab();
@@ -129,6 +203,10 @@ const readStep7Labels = (page) => page.evaluate(`(() => {
   let r = await readDesktopProfiles(page);
   check('en-desktop s7 p1 reader is Default', r.reader === 'Default', r.reader);
   check('en-desktop s7 p1 reader sits inside focus', r.readerInFocus === true, r.readerInFocus);
+  check('en-desktop s7 p1 no text crosses the focus outline', r.crossings.length === 0, r.crossings);
+  check('en-desktop s7 p1 ordering note clears the focus outline and the shared strip',
+    !!r.note && r.note.top >= r.focus.y + r.focus.h + 3 && r.note.bottom <= 396,
+    { note: r.note, focusBottom: r.focus.y + r.focus.h, stripTop: 396 });
   for (const route of r.routes) {
     const e = expectRouteDefault(route.name, route.value);
     check(`en-desktop s7 p1 route ${route.name}`, e.ok, route.value);
@@ -143,6 +221,7 @@ const readStep7Labels = (page) => page.evaluate(`(() => {
   r = await readDesktopProfiles(page);
   check('en-desktop s7 p3 reader is Work', r.reader === 'Work', r.reader);
   check('en-desktop s7 p3 reader sits inside focus', r.readerInFocus === true, r.readerInFocus);
+  check('en-desktop s7 p3 no text crosses the focus outline', r.crossings.length === 0, r.crossings);
   await waitPhase(page, 6, 4);
   r = await readDesktopProfiles(page);
   check('en-desktop s7 p4 reader is Work', r.reader === 'Work', r.reader);
