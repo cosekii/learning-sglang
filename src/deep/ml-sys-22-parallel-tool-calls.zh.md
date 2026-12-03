@@ -74,3 +74,37 @@ $$|[A,B]|=2=max\_parallel\_calls$$
 两个 coroutine 对象进入 `asyncio.gather`。下一步用同一把构造时间尺，跟随它们的创建、执行和释放。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-102` 和 `tool_parser.py:82-106`。
+
+## 第 3 步 · gather 让独立等待重叠
+
+**一句话。** `asyncio.gather` 调度两个 coroutine，所以本例 B 在 80 ms 释放，A 在 120 ms 释放。
+
+### 图上是什么
+
+- `asyncio.gather` 把 `_call_tool(A)` 和 `_call_tool(B)` 调度为任务。两者分别进入 `tool.create()`，得到构造实例 ID $i_A$ 和 $i_B$。
+- 两条执行柱都从零时刻开始，沿用第 1 步的时间刻度：A 为 120 ms，B 为 80 ms。
+- B 先进入 `finally: tool.release(i_B)`，在 80 ms 产生 $R_B$。
+- A 在 120 ms 进入 `finally: tool.release(i_A)`，产生 $R_A$。到这里，整组 gather 才完成。
+- 只要 tool 和已创建的实例 ID 都存在，无论执行成功还是抛出被捕获的异常，都会进入释放。
+
+### 公式与符号
+
+$$T_{gather}=max(T_A,T_B)=max(120,80)=120\ \mathrm{ms}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $i_A,i_B$ | 每个工具的 `create()` 返回的实例 | 构造 ID |
+| $R_A,R_B$ | 成功工具的响应 | 构造输出 |
+| $T_{gather}$ | 两个调用都完成的时刻 | 推导：120 ms |
+
+### 代入图上的数
+
+B 比 A 早 $120-80=40$ ms 完成。整组仍需要 120 ms，因为 `gather` 要拿到两个结果。时间线假设每个任务等待时都会主动让出执行权，调度开销为 0。
+
+默认 `BaseTool.create` 返回 UUID，默认 `release` 不做事。子类可以管理真实资源。本章不声称每个工具都分配资源，也不声称 `release` 不会失败。
+
+### 接下来
+
+B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决定 token 块的顺序。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:97-102,136-166` 和 `verl/tools/base_tool.py:46-58,86-92`。

@@ -17,6 +17,8 @@ Step 1 uses constructed durations of 120 ms and 80 ms. The serial 200 ms and ide
 
 Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. The parser returns valid calls in textual order, and `tool_calls[:max_parallel_calls]` selects the gathered subset. The constructed A and B both fit the limit of two. Extra-call truncation and malformed calls are outside the drawn example.
 
+Step 3 follows `tool_agent_loop.py:97-102,136-166` and `base_tool.py:46-58,86-92`. `asyncio.gather` schedules both coroutines. Each `_call_tool` creates and executes an instance, then releases it in `finally` when a tool and created instance ID exist. The 80 ms and 120 ms completion times are constructed and include create, execute and release; no real tools ran.
+
 </details>
 
 <details class="i18n-zh">
@@ -25,5 +27,7 @@ Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. The pars
 第 1 步构造 120 ms 和 80 ms 两个调用时长。串行 200 ms 与理想并行 120 ms 的对照假设任务会主动让出执行权，调度开销为 0。它们只解释成本形状，不是实测，也不表示 verl 里存在串行实现。实现结论固定到 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`。本章没有直接对应的 zero-to-sglang 章节。
 
 第 2 步依据 `tool_parser.py:82-106` 和 `tool_agent_loop.py:92-102`。解析器按文本顺序返回有效调用，`tool_calls[:max_parallel_calls]` 选出本轮 gather 的子集。构造的 A 和 B 都在上限 2 内；超额截断和格式错误的调用不在图例中。
+
+第 3 步依据 `tool_agent_loop.py:97-102,136-166` 和 `base_tool.py:46-58,86-92`。`asyncio.gather` 调度两个 coroutine。每个 `_call_tool` 创建并执行一个实例；只要 tool 和已创建的实例 ID 都存在，就在 `finally` 中释放。80 ms 和 120 ms 的完成时刻都是构造值，包含创建、执行和释放；本轮未运行真实工具。
 
 </details>

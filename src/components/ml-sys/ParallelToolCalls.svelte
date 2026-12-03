@@ -25,6 +25,14 @@
     foot: 'Both calls fit; cap truncation is not expanded.', footZh: '两个调用都在上限内；不展开超额截断。',
     mobileFoot: 'Two calls fit · truncation not expanded.', mobileFootZh: '两个均在上限内 · 不展开截断。',
     phaseCount: 4, desktopH: 520, phoneH: 700,
+  }, {
+    caption: 'asyncio.gather starts A and B together. B finishes first at 80 ms; A finishes at 120 ms.',
+    captionZh: 'asyncio.gather 让 A 和 B 一起开始。B 在 80 ms 先完成，A 在 120 ms 完成。',
+    title: 'Gather overlaps the independent waits', titleZh: 'gather 让独立等待重叠',
+    mobileTitle: 'B releases at 80 · A at 120 ms', mobileTitleZh: 'B 在 80 释放 · A 在 120 ms',
+    foot: 'Durations include create → execute → release; overhead is zero.', footZh: '时长包含创建 → 执行 → 释放；额外开销为 0。',
+    mobileFoot: 'Create → execute → release · zero overhead.', mobileFootZh: '创建 → 执行 → 释放 · 开销为 0。',
+    phaseCount: 4, desktopH: 560, phoneH: 620,
   }];
   let step = $state(0);
   $effect(() => {
@@ -161,6 +169,40 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: when does each call finish?', '下一步：每个调用何时完成？')}</text>
+      {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('Both calls yield while they wait.', '两个调用等待时都会让出执行权。')}</text>
+        <line x1={barX} y1="100" x2={barX + N.PARALLEL_TOOLS.serialMs * timeScale} y2="100" stroke="var(--line)" />
+        {#each [0, N.PARALLEL_TOOLS.bMs, N.PARALLEL_TOOLS.aMs, N.PARALLEL_TOOLS.serialMs] as tick}
+          <line x1={barX + tick * timeScale} y1="95" x2={barX + tick * timeScale} y2="105" stroke="var(--muted)" />
+          <text x={barX + tick * timeScale} y="84" text-anchor="middle" class="tiny">{tick}</text>
+        {/each}
+        <text x={barX + N.PARALLEL_TOOLS.serialMs * timeScale + 24} y="84" text-anchor="start" class="tiny">ms</text>
+        <text x={phone ? 18 : 36} y="142" class="small strong">A</text>
+        <text x={phone ? 18 : 36} y="252" class="small strong">B</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <rect data-execute-a x={barX} y="122" width={N.PARALLEL_TOOLS.aMs * timeScale} height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect data-execute-b x={barX} y="232" width={N.PARALLEL_TOOLS.bMs * timeScale} height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+        </g>
+        {#if phase === 0}
+          <text data-a-status x={phone ? 18 : 36} y="176" class="tiny">create iA</text>
+          <text data-b-status x={phone ? 18 : 36} y="286" class="tiny">create iB</text>
+        {:else}
+          <text data-a-status x={phone ? 18 : 36} y="176" class="tiny">{phase >= 3 ? 'finally: release(iA)' : 'executing A'}</text>
+          <text data-b-status x={phone ? 18 : 36} y="286" class="tiny">{phase >= 2 ? 'finally: release(iB)' : 'executing B'}</text>
+        {/if}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <line x1={barX + N.PARALLEL_TOOLS.bMs * timeScale} y1="216" x2={barX + N.PARALLEL_TOOLS.bMs * timeScale} y2="304" stroke="var(--gen)" stroke-width="2" />
+          <text data-response-b x={W / 2} y="336" text-anchor="middle" class="small strong">R_B ready · 80 ms</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <line x1={barX + N.PARALLEL_TOOLS.aMs * timeScale} y1="112" x2={barX + N.PARALLEL_TOOLS.aMs * timeScale} y2="194" stroke="var(--accent)" stroke-width="2" />
+          <text data-response-a x={W / 2} y="370" text-anchor="middle" class="small strong">R_A ready · 120 ms</text>
+          <rect x={phone ? 45 : 210} y="400" width={phone ? 210 : 300} height="54" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+          <text x={W / 2} y="434" text-anchor="middle" class="result">gather done · 120 ms</text>
+          <text x={W / 2} y="486" text-anchor="middle" class="small">{t('completion order: B → A', '完成顺序：B → A')}</text>
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which response is written first?', '下一步：哪个响应先写入记录？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

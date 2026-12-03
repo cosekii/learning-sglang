@@ -74,3 +74,37 @@ The implementation slices `tool_calls[:max_parallel_calls]`. A third parsed call
 The two coroutine objects now enter `asyncio.gather`. The next step follows their create, execute and release phases on the same constructed time scale.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-102` and `tool_parser.py:82-106`.
+
+## Step 3 · Gather overlaps the independent waits
+
+**One sentence.** `asyncio.gather` schedules both coroutines, so B releases at 80 ms and A releases at 120 ms in this constructed example.
+
+### On the stage
+
+- `asyncio.gather` schedules `_call_tool(A)` and `_call_tool(B)` as tasks. Both enter `tool.create()` and receive constructed instance IDs $i_A$ and $i_B$.
+- The two execution bars start at time zero. Their lengths use Step 1's same time scale: 120 ms for A and 80 ms for B.
+- B reaches `finally: tool.release(i_B)` first and produces $R_B$ at 80 ms.
+- A reaches `finally: tool.release(i_A)` at 120 ms and produces $R_A$. Only then does the gathered pair finish.
+- Release runs after both successful execution and a caught execution exception, provided that the tool and created instance ID exist.
+
+### Formula and symbols
+
+$$T_{gather}=max(T_A,T_B)=max(120,80)=120\ \mathrm{ms}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $i_A,i_B$ | Instances returned by each tool's `create()` | Constructed IDs |
+| $R_A,R_B$ | Successful tool responses | Constructed outputs |
+| $T_{gather}$ | Time when both gathered calls have completed | Derived: 120 ms |
+
+### The numbers on the stage
+
+B completes $120-80=40$ ms before A. The pair still takes 120 ms because `gather` needs both results. The timeline assumes that each task yields while it waits and that scheduling overhead is zero.
+
+The default `BaseTool.create` returns a UUID and default `release` does nothing. Subclasses may manage real resources. This chapter does not claim that every tool allocates a resource or that `release` cannot fail.
+
+### Next
+
+B's response exists first. The next step checks whether completion order or invocation order determines the token block.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:97-102,136-166` and `verl/tools/base_tool.py:46-58,86-92`.
