@@ -164,3 +164,51 @@ $$C_i\neq C_{i-1}\mathbin{+\!\!\!+}\Delta_i\quad\text{当模板改写旧内容�
 第 5 步把旧 assistant 消息移出渲染基础。固定的 system+user 基础对话提供稳定的 assistant 和 tool 偏移，让每条新消息都能独立切片，不再要求模板保留旧 reasoning。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:92-147`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:236-313`。
+
+## 第 5 步 · 使用不变的基础对话
+
+**一句话。** 实现在固定的 system+user 对话后渲染每条新消息，按角色使用固定的字符偏移切片，再用正确的 mask 拼接所得 ID。
+
+### 图上是什么
+
+- `BASE_CHAT_HISTORY` 只有一条 system 和一条 user 消息，不含旧 assistant reasoning；切片会移除这部分脚手架。
+- assistant 渲染使用带 generation prompt 的基础对话和固定 assistant 偏移。第一段增量是 `R0 R1 A0 A1 A2`，mask 为 `1 1 1 1 1`。
+- tool 渲染使用不带 generation prompt 的基础对话和固定 tool 偏移。增量是 `T0 T1 T2`，mask 为 `0 0 0`。
+- 下一条 assistant 复用同一基础对话，加入 `B0 B1`，mask 为 `1 1`。
+- 拼接这些增量，还原第 1 步的 10 个 response ID 和 7 个 1、3 个 0 的 mask。
+
+### 公式与符号
+
+$$\Delta_i=\operatorname{render}(B+m_i)[b_{r_i}:],\qquad I\leftarrow I\mathbin{+\!\!\!+}\operatorname{encode}(\Delta_i)$$
+$$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $B$ | 固定的 system+user 基础对话 | `BASE_CHAT_HISTORY` |
+| $m_i$ | 新的 assistant 或 tool 消息 | 本步构造的消息 |
+| $r_i$ | 第 $i$ 条消息的角色 | assistant 或 tool |
+| $b_{r_i}$ | 这个角色固定的字符偏移 | 带或不带 generation prompt 的基础对话 |
+| $\Delta_i$ | 这条消息渲染出的后缀 | 从 $b_{r_i}$ 开始切片 |
+| $I$ | 拼接后的训练 `input_ids` | 旧 ID 加 `encode(delta)` |
+| $\ell_i$ | 这段增量的 loss mask | assistant 为 1，tool 为 0 |
+
+### 代入图上的数
+
+| 增量 | ID | Mask |
+|---|---|---|
+| 第一条 assistant | `R0 R1 A0 A1 A2` | 5 个 1 |
+| Tool | `T0 T1 T2` | 3 个 0 |
+| 下一条 assistant | `B0 B1` | 2 个 1 |
+| 拼接后 | 10 个 ID | 7 个 1、3 个 0 |
+
+两个偏移都是从固定基础对话算出的字符位置，不是 token 数。基础对话对应的 ID 不会追加进训练序列。
+
+### 来源边界
+
+固定基础对话依赖一个假设：模板不会按条件改写其中的 system 或 user 内容。第 6 步用完整分词核对拼接 ID，不把这个假设当成证明。QwQ-32B 模板修订提案和模型专用替换模板**不在本步展开**。
+
+### 接下来
+
+第 6 步对照拼接增量与完整分词。ID 相同就不报警；ID 不同则发出警告，但不改写已记录的 ID。
+
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:31,102-127,134-141,153-170`；`docs/sglang_multiturn/multiturn.rst:148-187`。

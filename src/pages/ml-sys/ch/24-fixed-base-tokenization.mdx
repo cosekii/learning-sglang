@@ -21,6 +21,8 @@ Step 3 introduces the first delta idea, before showing its failure case. `docs/s
 
 Step 4 follows the documented QwQ-32B position-dependent rendering in `multiturn_tokenization_and_masking_ZH.md:236-271` and `docs/sglang_multiturn/multiturn.rst:92-147`. When the assistant is last, its reasoning remains; after a user message arrives, the old reasoning disappears while the answer stays. The changed prefix invalidates simple suffix extraction. Automatic template replacement and Qwen3's related variant are not expanded in this step.
 
+Step 5 uses the implementation's fixed `BASE_CHAT_HISTORY`, `verl/workers/rollout/schemas.py:31`. Initialization computes separate character offsets with and without a generation prompt at `:102-127`. `add_assistant_message` uses the first offset and loss 1 at `:153-162`; `add_tool_response_messages` uses the second and loss 0 at `:164-170`. The five, three and two symbolic deltas join into the same ten IDs as Step 1. The QwQ template revision and other model-specific template replacements remain outside this chapter.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 follows the documented QwQ-32B position-dependent rendering in `multiturn
 第 3 步先介绍最初的 delta 思路，下一步再展示它的失败情形。`docs/sglang_multiturn/multiturn.rst:54-77` 分别渲染 `messages[:i]` 和 `messages[:i+1]`，再对 `curr[len(prev):]` 分词；`multiturn_tokenization_and_masking_ZH.md:208-235` 给出同样的构造。舞台使用示意字符串和本章符号 ID：tool 增量的 mask 为 0，assistant 增量的 mask 为 1。
 
 第 4 步依据 `multiturn_tokenization_and_masking_ZH.md:236-271` 和 `docs/sglang_multiturn/multiturn.rst:92-147` 的 QwQ-32B 位置相关渲染。assistant 在最后时保留 reasoning；新 user 消息到达后，旧 reasoning 消失，回答仍保留。前缀变化使简单后缀切分失效。本步不展开自动模板替换和 Qwen3 的相关变体。
+
+第 5 步使用实现里固定的 `BASE_CHAT_HISTORY`，见 `verl/workers/rollout/schemas.py:31`。初始化在 `:102-127` 分别计算带与不带 generation prompt 的字符偏移。`add_assistant_message` 在 `:153-162` 使用第一个偏移并设置 loss 1；`add_tool_response_messages` 在 `:164-170` 使用第二个偏移并设置 loss 0。5、3、2 个符号增量拼回第 1 步的 10 个 ID。QwQ 模板修订和其他模型专用模板替换不在本章展开。
 
 </details>

@@ -164,3 +164,51 @@ Automatic template replacement is omitted. The source's model-type, template-has
 Step 5 removes old assistant messages from the rendering base. A fixed system+user base supplies stable assistant and tool offsets, so each new message can be sliced without asking the template to preserve old reasoning.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:92-147`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:236-313`.
+
+## Step 5 · Use a base that never changes
+
+**One sentence.** The implementation renders each new message after one fixed system+user conversation, slices at a fixed role-specific character offset, and joins the resulting IDs with the correct mask.
+
+### On the stage
+
+- `BASE_CHAT_HISTORY` has one system and one user message. It contains no old assistant reasoning, and the slice removes this scaffolding.
+- Assistant rendering uses the base with a generation prompt and a fixed assistant offset. The first delta is `R0 R1 A0 A1 A2` with mask `1 1 1 1 1`.
+- Tool rendering uses the base without a generation prompt and a fixed tool offset. Its delta is `T0 T1 T2` with mask `0 0 0`.
+- The next assistant reuses the same base and adds `B0 B1` with mask `1 1`.
+- Joining the deltas reconstructs all ten response IDs and the seven-1, three-0 mask from Step 1.
+
+### Formula and symbols
+
+$$\Delta_i=\operatorname{render}(B+m_i)[b_{r_i}:],\qquad I\leftarrow I\mathbin{+\!\!\!+}\operatorname{encode}(\Delta_i)$$
+$$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B$ | Fixed system+user base conversation | `BASE_CHAT_HISTORY` |
+| $m_i$ | New assistant or tool message | This step's constructed messages |
+| $r_i$ | Role of message $i$ | Assistant or tool |
+| $b_{r_i}$ | Fixed character offset for that role | Base with or without generation prompt |
+| $\Delta_i$ | Rendered suffix for this message | Slice after $b_{r_i}$ |
+| $I$ | Joined training `input_ids` | Previous IDs plus `encode(delta)` |
+| $\ell_i$ | Loss mask for this delta | Assistant 1, tool 0 |
+
+### The numbers on the stage
+
+| Delta | IDs | Mask |
+|---|---|---|
+| First assistant | `R0 R1 A0 A1 A2` | Five 1s |
+| Tool | `T0 T1 T2` | Three 0s |
+| Next assistant | `B0 B1` | Two 1s |
+| Joined | Ten IDs | Seven 1s, three 0s |
+
+The two offsets are character positions computed once from the fixed base. They are not token counts, and the base's IDs are not appended to the training sequence.
+
+### Source boundary
+
+The fixed base assumes that the template does not conditionally rewrite its system or user content. Step 6 checks the joined IDs against full tokenization instead of treating that assumption as proof. The proposed QwQ-32B template revision and model-specific replacement templates are **not expanded in this deep dive**.
+
+### Next
+
+Step 6 compares the joined deltas with full tokenization. Matching IDs pass silently; different IDs produce a warning without rewriting the recorded IDs.
+
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:31,102-127,134-141,153-170`; `docs/sglang_multiturn/multiturn.rst:148-187`.
