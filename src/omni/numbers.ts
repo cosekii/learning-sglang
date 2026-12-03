@@ -173,6 +173,13 @@ export const REQUEST_BINDING_SESSION_ID = 'S';
 export const REQUEST_BINDING_SESSION_OPEN_INDEX = 7;
 export const REQUEST_BINDING_SESSION_OWNERS = ['thinker:0', 'talker_ar:0', 'code2wav:0'] as const;
 
+// Public two-owner session lifecycle fixture: a success baseline and partial-open cleanup.
+export const SESSION_OPEN_EXAMPLE = {
+  owners: ['source', 'sink'],
+  successId: 'ok',
+  reusedId: 'reused',
+} as const;
+
 // One image-only speech request; the image result arrives before preprocessing.
 export const READINESS_ONE_SHOT_INPUTS = ['image_encoder', 'preprocessing'] as const;
 export const READINESS_ONE_SHOT_REQUIRED_COUNT = READINESS_ONE_SHOT_INPUTS.length;

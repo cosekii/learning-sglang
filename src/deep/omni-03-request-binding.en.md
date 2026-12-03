@@ -294,9 +294,64 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 ### Next
 
-The next step opens a numbered session on fixed owners. It follows the reverse close and explains why an old opening number becomes stale.
+After one request's results are complete, later inputs can reuse a fixed route through a session. On that route, an **owner** is one stage copy. The next step resolves the route and introduces `opened` as the record of open attempts.
 
-## Step 6 · A session closes owners and expires its old ticket
+## Step 6 · Record each open attempt before its reply
+
+> **In one sentence:** A session records each owner before awaiting its open result; cleanup confirms sink's no-op close, releases source, and lets the same name open again.
+
+### What the picture shows
+
+- A **session** lets later inputs reuse one fixed route. An **owner** is one stage copy on that route. The examples resolve `source → sink` once. Sink is downstream because it uses source's output, so cleanup closes sink first.
+- **`opened`** is the list of recorded open attempts. The coordinator appends an owner before awaiting its reply because that owner may allocate before its reply is lost. It does not mean “successfully opened.”
+- **SUCCESS BASELINE · `ok`:** this source-derived baseline shows the same two records followed by two open confirmations and a ready session. It is a compact comparison, not another measured test case.
+- **PUBLIC PARTIAL OPEN · `reused`:** `opened=[]` becomes `[source]` before source's reply. Source confirms, then `opened=[source,sink]` appears before sink's reply. Sink's open fails. Reverse cleanup confirms closing sink with no saved hook-open state, then confirms source's close. The coordinator deletes `sessions[reused]`, returns the original open error, and permits a new opening.
+- Blue marks a confirmed open or close. Orange marks a failed operation. Grey marks an owner that has not replied yet.
+
+### Formula
+
+Let $O$ be the fixed owner tuple and $U$ the recorded owners whose closes remain unconfirmed:
+
+$$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorname{reverse}(O)$$
+
+Each close confirmation removes that owner from $U$. This example ends with $U=\varnothing$, so cleanup deletes the session.
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $O$ | Fixed owners in opening order | The resolved `source → sink` route |
+| $U$ | Recorded owners whose closes are still unconfirmed | `unconfirmed = list(session.opened)` |
+
+### The numbers on the stage
+
+| Phase | `opened` for `reused` | Event |
+|---|---|---|
+| 0 | `[]` | The route is resolved once |
+| 1 | `[source]` | Source's attempt is saved before its reply |
+| 2 | `[source,sink]` | Source confirms; sink's attempt is saved before its reply |
+| 3 | `[source,sink]` | Sink's open fails |
+| 4 | `[source,sink]` | Sink's unknown-session close confirms; $U=[\mathrm{source}]$ |
+| 5 | `[source,sink]` | Source's close confirms; $U=\varnothing$ and the session is deleted |
+
+### Source behavior and boundaries
+
+`open_route` creates `sessions[id]` before opening owners. On an open error it awaits shielded cleanup and rethrows the original error. Cleanup deletes the session only when no cleanup error occurred.
+
+Closing an unknown session returns success as a no-op. Sink failed before saving its hook-open state, so its close confirms without running a hook close. Source really opened and then really closes. Early open failure does not wake session retry waiters because no pump exists yet.
+
+This step covers partial-open cleanup only. Close-failure retention and stale-ticket identity belong to Step 7. It makes no claim about GPU memory or a global replica ban.
+
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
+
+- [Fixed owner resolution, record-before-await, successful open and error cleanup: `sglang_omni/pipeline/sessions.py:347-389`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L347-L389).
+- [Reverse close, confirmation removal and deletion: `sglang_omni/pipeline/sessions.py:1012-1027`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L1012-L1027).
+- [Owner-local release, open-failure cleanup and unknown-close no-op: <code>sglang_omni/<wbr>scheduling/<wbr>session.py:595-616,663-695,710-715</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/scheduling/session.py#L595-L616).
+- [Partial-open release and reopen: `tests/unit_test/pipeline/test_session_lifecycle.py:183-196`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/pipeline/test_session_lifecycle.py#L183-L196); [sink fails before saving hook state: `tests/unit_test/fixtures/session_pipeline.py:173-179`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/fixtures/session_pipeline.py#L173-L179).
+
+### Next
+
+The next step follows a full close on three fixed owners, including failed-close retention and rejection of an old opening number.
+
+## Step 7 · A session closes owners and expires its old ticket
 
 > **In one sentence:** A session closes its fixed owners in reverse order and deletes its record after every owner confirms; a later opening makes the old ticket stale.
 
@@ -332,7 +387,7 @@ For $r=(S,7)$, the current identity is $(S,8)$. Since $(S,7)\ne(S,8)$, $\operato
 
 ### Source behavior and failure boundaries
 
-`open_route` resolves the route once and records each owner before awaiting its open operation. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
+Step 6 showed how `open_route` resolves the route once and records each attempt. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
 
 The coordinator deletes `sessions[S]` only when cleanup has no error. If an owner does not confirm, the unconfirmed owners become unavailable and their capacity stays reserved. `close_session` also reports incomplete cleanup. These failure states are why the stage shows `capacity = reserved` until every close succeeds.
 

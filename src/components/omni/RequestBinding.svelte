@@ -15,6 +15,7 @@
     REQUEST_BINDING_SESSION_OWNERS,
     PROCESS_REPLICA_EXAMPLE,
     PROCESS_REPLICA_INDICES,
+    SESSION_OPEN_EXAMPLE,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -35,6 +36,9 @@
     caption: 'partial_results holds the first of two terminal results. A second result merges the pair; abort clears the wait instead.',
     captionZh: 'partial_results 存第一份末端结果。第二份到齐就合并；取消则清空等待。',
   }, {
+    caption: 'A session records each open attempt before waiting for confirmation. Cleanup confirms sink\'s no-op close, releases source, and lets the name reopen.',
+    captionZh: 'session 先记打开尝试，再等确认。清理确认 sink 关闭，真正释放 source，名字就能重开。',
+  }, {
     caption: 'A session closes its fixed owners in reverse order. An old opening number cannot operate a later session with the same name.',
     captionZh: 'session 按相反顺序关闭固定 owner。同名的新 session 不收旧开场编号。',
   }];
@@ -44,7 +48,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 5, 3, 3, 5, 7];
+  const PHASE_COUNTS = [4, 5, 3, 3, 5, 6, 7];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -71,8 +75,8 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const PHONE_HEIGHTS = [940, 980, 720, 900, 950, 1000];
-  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 520, 510];
+  const PHONE_HEIGHTS = [940, 980, 720, 900, 950, 1000, 1000];
+  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 520, 580, 510];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
@@ -107,11 +111,43 @@
   const projectionPanels = $derived(PROCESS_REPLICA_INDICES.map((index) => phone
     ? { index, x: 15, y: 120 + index * 400, w: 270, h: 330 }
     : { index, x: 35 + index * 350, y: 120, w: 300, h: 330 }));
+  const sessionCases = $derived([
+    { key: 'success', id: SESSION_OPEN_EXAMPLE.successId, title: t('SUCCESS BASELINE', '成功对照'), visible: true, x: phone ? 15 : 20, y: phone ? 150 : 150, w: phone ? 270 : 680, h: phone ? 200 : 140 },
+    { key: 'reused', id: SESSION_OPEN_EXAMPLE.reusedId, title: t('PUBLIC PARTIAL OPEN', '公开测试 · 部分打开'), visible: true, x: phone ? 15 : 20, y: phone ? 380 : 310, w: phone ? 270 : 680, h: phone ? 390 : 170 },
+  ]);
+  const ownerStatus = (example: string, owner: string) => {
+    if (example === 'success') return { state: 'open-confirmed', tone: 'accent', text: t('open confirmed', '打开已确认') };
+    if (owner === 'source') {
+      if (phase === 0) return { state: 'unrecorded', tone: 'line', text: t('not recorded', '尚未记录') };
+      if (phase === 1) return { state: 'awaiting-open', tone: 'line', text: t('recorded · waiting', '已记录 · 等回复') };
+      if (phase >= 5) return { state: 'close-confirmed', tone: 'accent', text: t('close confirmed', '关闭已确认') };
+      return { state: 'open-confirmed', tone: 'accent', text: t('open confirmed', '打开已确认') };
+    }
+    if (phase <= 1) return { state: 'unrecorded', tone: 'line', text: t('not recorded', '尚未记录') };
+    if (phase === 2) return { state: 'awaiting-open', tone: 'line', text: t('recorded · waiting', '已记录 · 等回复') };
+    if (phase === 3) return { state: 'open-failed', tone: 'gen', text: t('open failed', '打开失败') };
+    return { state: 'close-noop-confirmed', tone: 'accent', text: t('no open state · close OK', '无打开状态 · 关闭确认') };
+  };
+  const sessionOutcome = (example: string) => {
+    if (example === 'success') return { state: 'ready', lines: [t('session ready', 'session 就绪')] };
+    if (phase === 0) return { state: 'resolved', lines: [t('route resolved once', '路线只解析一次')] };
+    if (phase === 1) return { state: 'record-before-reply', lines: [t('attempt saved before reply', '先存尝试 · 再等回复')] };
+    if (phase === 2) return { state: 'source-confirmed', lines: [t('source open confirmed', 'source 打开确认')] };
+    if (phase === 3) return { state: 'open-failed', lines: [t('open failed · no session ready', '打开失败 · session 不就绪')] };
+    if (phase === 4) return { state: 'unconfirmed-source', lines: [t('unconfirmed = [source]', '未确认 = [source]')] };
+    return { state: 'released', lines: [t('session deleted', '删除 session'), t('original open error returned', '返回原打开错误'), t('new opening allowed', '允许再次开场')] };
+  };
+  const openRecord = (example: string) => {
+    if (example === 'success') return SESSION_OPEN_EXAMPLE.owners.join(',');
+    if (phase === 0) return '';
+    if (phase === 1) return 'source';
+    return SESSION_OPEN_EXAMPLE.owners.join(',');
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : step === 5 ? t('A success baseline and the public reused example show why open attempts are recorded before replies. The reused session records source, confirms it, then records sink and fails its open. Reverse cleanup confirms closing sink with no saved open state and then source, so the session is deleted and may reopen with the original open error returned.', '成功对照和公开的 reused 例展示为什么先记录打开尝试再等回复。reused 先记录 source 并确认，再记录 sink 并打开失败。反序清理先确认没有打开状态的 sink 关闭，再确认 source 关闭，因此删除 session，返回原打开错误并允许重开。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -337,6 +373,53 @@
         <text x={recordX + 12} y={recordY + 87} class="tag strong">{normal && phase >= 2 ? `merged = {${firstResult.key}: ${firstResult.value}, ${secondResult.key}: ${secondResult.value}}` : !normal && phase >= 4 ? t('late result ignored', '晚到结果不收') : !normal && phase >= 3 ? t('wait cleared', '等待记录清空') : 'merged = —'}</text>
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Two terminals · same first result', '两个末端 · 第一份相同') : t('Constructed terminals: audio and text. Both branches share the same first result.', '构造两个末端：audio 和 text；两条分支的第一份结果相同。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: reuse a route + its owners (stage copies)', '下一步：复用路线和 owner（stage 副本）') : t('Next: how can later inputs reuse one route and its stage copies (owners)?', '下一步：后续输入怎样复用一条路线和路上的 stage 副本（owner）？')}</text>
+      {:else if step === 5}
+      <text x={phone ? 5 : 20} y="20" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="20" class="tag strong">session = {t('fixed route', '固定路线')} · owner = {t(phone ? 'stage copy' : 'one stage copy on that route', '路上的一个 stage 副本')}</text>
+      <text x={phone ? 5 : 20} y="44" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="44" class="tag strong">opened = {t(phone ? 'attempts, not successful opens' : 'attempts recorded before replies, not successful opens', '先记录的打开尝试，不是打开成功')}</text>
+      <text x={phone ? 5 : 20} y="68" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="68" class="tag">{t(phone ? 'reply may be lost after allocation' : 'Record first: an owner may allocate before its reply is lost.', '先记录：owner 可能已分配资源，回复才丢失。')}</text>
+      <text x={phone ? 5 : 20} y="92" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="92" class="tag">{t(phone ? 'sink uses source’s output · sink closes first' : 'Reverse cleanup: sink uses source’s output, so sink closes first.', '反序清理：先用 source 输出的 sink 先关。')}</text>
+      <rect x={phone ? 15 : 30} y="116" width="10" height="10" rx="2" fill="var(--accent)" />
+      <text x={phone ? 31 : 46} y="125" class="tag">{t('confirmed operation', '操作已确认')}</text>
+      <rect x={phone ? 135 : 170} y="116" width="10" height="10" rx="2" fill="var(--gen)" />
+      <text x={phone ? 151 : 186} y="125" class="tag">{t('failed operation', '操作失败')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 104 : 16} />
+
+      {#each sessionCases as panel}
+        {@const outcome = sessionOutcome(panel.key)}
+        <g data-open-case={panel.key} opacity={panel.visible ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x={panel.x + 15} y={panel.y + 22} class="rowlabel">{panel.title} · {panel.id}</text>
+          <text data-open-record x={panel.x + 15} y={panel.y + 48} class="mono strong">opened=[{openRecord(panel.key)}]</text>
+          {#each SESSION_OPEN_EXAMPLE.owners as owner, i}
+            {@const status = ownerStatus(panel.key, owner)}
+            <g data-open-owner={owner} data-state={status.state} data-tone={status.tone}>
+              <rect x={panel.x + (phone ? 15 : 260)} y={panel.y + (phone ? 64 : 32) + i * 38} width="10" height="10" rx="2" fill={status.tone === 'accent' ? 'var(--accent)' : status.tone === 'gen' ? 'var(--gen)' : 'var(--line)'} />
+              <text x={panel.x + (phone ? 31 : 276)} y={panel.y + (phone ? 72 : 40) + i * 38} class="mono strong">{owner}</text>
+              <text x={panel.x + (phone ? 81 : 336)} y={panel.y + (phone ? 72 : 40) + i * 38} class="tag strong">{status.text}</text>
+            </g>
+          {/each}
+          <g data-open-outcome data-state={outcome.state}>
+            {#each outcome.lines as line, i}
+              <text x={panel.x + (phone ? 15 : 480)} y={panel.y + (phone ? 150 : 40) + i * 22} class="tag strong">{line}</text>
+            {/each}
+          </g>
+        </g>
+      {/each}
+
+      <text data-open-summary x={W / 2} y={phone ? 850 : 530} text-anchor="middle" class="legend strong">{[
+        t('one fixed source → sink route · no owner recorded yet', '固定 source → sink 路线 · 尚未记录'),
+        t('reused · opened=[source] before the open reply', 'reused · 等回复前已记录 source'),
+        t('reused · source confirmed · sink recorded and waiting', 'reused · source 已确认 · sink 已记录等回复'),
+        t('reused · sink open failed after its record', 'reused · sink 先记录，再打开失败'),
+        t('reused · sink close confirmed; source remains', 'reused · sink 关闭确认 · 还剩 source'),
+        t('reused · source close confirmed · session released', 'reused · source 关闭确认 · 释放 session'),
+      ][phase]}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public reused test · constructed ok baseline' : 'Public partial-open test for reused; ok is a source-derived success baseline.', 'reused 来自公开测试；ok 是源码推演的成功对照。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: how does a session close?', '下一步：session 怎样关闭？') : t('Next: how does a session close its owners and reject an old ticket?', '下一步：session 怎样关闭 owner，并拒绝旧票号？')}</text>
       {:else}
       <text x={phone ? 5 : 20} y="20" class="pt">·</text>
@@ -386,5 +469,8 @@
 <style>
   .viz[data-animation-step='1'] .tag,
   .viz[data-animation-step='1'] .mono,
-  .viz[data-animation-step='1'] .footnote { font-size: 11px; }
+  .viz[data-animation-step='1'] .footnote,
+  .viz[data-animation-step='5'] .tag,
+  .viz[data-animation-step='5'] .mono,
+  .viz[data-animation-step='5'] .footnote { font-size: 11px; }
 </style>

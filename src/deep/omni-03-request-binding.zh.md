@@ -294,9 +294,64 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 ### 接下来
 
-下一步打开有编号的 session，固定使用一组 owner，看它们怎样倒序关闭，以及旧开场编号为什么失效。
+一个请求的结果交齐后，后续输入可以通过 session 复用同一条固定路线。路上的一个 stage 副本叫 **owner**。下一步解析这条路线，引入 `opened` 作为打开尝试的记录。
 
-## 第 6 步 · session 关闭 owner，旧票号失效
+## 第 6 步 · 先记录打开尝试，再等回复
+
+> **一句话：** session 先记录每个 owner，再等待打开结果；清理确认 sink 关闭，真正释放 source，同一个名字就能再次开场。
+
+### 图上是什么
+
+- **session** 让后续输入复用同一条固定路线。**owner** 是这条路线上的一个 stage 副本。例子只解析一次 `source → sink`。sink 在下游，使用 source 的输出，所以清理时先关 sink。
+- **`opened`** 是打开尝试的记录。协调器在等待 owner 回复前，先把它追加到列表里，因为它可能在回复丢失前已经分配资源。这个列表不表示这些 owner 都打开成功。
+- **成功对照 · `ok`**：这个源码推演的对照例有同样的两次记录，随后两次打开都确认，session 就绪。它只是紧凑的对照，不是另一项实测。
+- **公开部分打开测试 · `reused`**：`opened=[]` 先变成 `[source]`，再等 source 的回复。source 确认后，`opened=[source,sink]` 出现，再等 sink 的回复。sink 打开失败。反序清理先确认没有保存 hook 打开状态的 sink 关闭，再确认 source 关闭。协调器删除 `sessions[reused]`，返回原打开错误，并允许再次开场。
+- 蓝色表示打开或关闭已确认。橙色表示操作失败。灰色表示 owner 尚未回复。
+
+### 公式
+
+令 $O$ 为固定 owner 元组，$U$ 为已记录但关闭仍未确认的 owner：
+
+$$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorname{reverse}(O)$$
+
+每次关闭确认就从 $U$ 删除对应 owner。本例最后 $U=\varnothing$，所以协调器删除 session。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $O$ | 按打开顺序排列的固定 owner | 解析出的 `source → sink` 路线 |
+| $U$ | 已记录但关闭仍未确认的 owner | `unconfirmed = list(session.opened)` |
+
+### 代入图上的数
+
+| 相位 | `reused` 的 `opened` | 发生了什么 |
+|---|---|---|
+| 0 | `[]` | 路线只解析一次 |
+| 1 | `[source]` | 等 source 回复前，先保存它的尝试 |
+| 2 | `[source,sink]` | source 确认；等 sink 回复前，先保存它的尝试 |
+| 3 | `[source,sink]` | sink 打开失败 |
+| 4 | `[source,sink]` | sink 的未知 session 关闭确认，$U=[\mathrm{source}]$ |
+| 5 | `[source,sink]` | source 关闭确认，$U=\varnothing$，删除 session |
+
+### 源码行为与边界
+
+`open_route` 在打开 owner 前创建 `sessions[id]`。打开出错时，它等待受保护的清理，再抛出原来的错误。只有清理本身没有错误，协调器才删除 session。
+
+关闭未知 session 会按空操作返回成功。sink 在保存 hook 打开状态前失败，所以它的关闭不执行 hook 关闭也能确认。source 真正打开过，随后也真正关闭。打开早期失败时还没有 pump，不会唤醒 session 重试等待者。
+
+本步只讲部分打开后的清理。关闭失败时的容量保留和旧票号身份检查放在第 7 步。本步不讨论 GPU 显存，也不把限制扩大到所有副本。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
+
+- [固定 owner 解析、先记录再等待、成功打开及错误清理：`sglang_omni/pipeline/sessions.py:347-389`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L347-L389)。
+- [反序关闭、确认后移除及删除：`sglang_omni/pipeline/sessions.py:1012-1027`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/sessions.py#L1012-L1027)。
+- [owner 本地释放、打开失败清理及未知关闭空操作：<code>sglang_omni/<wbr>scheduling/<wbr>session.py:595-616,663-695,710-715</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/scheduling/session.py#L595-L616)。
+- [部分打开后的释放与重开：`tests/unit_test/pipeline/test_session_lifecycle.py:183-196`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/pipeline/test_session_lifecycle.py#L183-L196)；[sink 在保存 hook 状态前失败：`tests/unit_test/fixtures/session_pipeline.py:173-179`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/tests/unit_test/fixtures/session_pipeline.py#L173-L179)。
+
+### 接下来
+
+下一步跟随三个固定 owner 的完整关闭，看关闭失败时的容量保留和旧开场编号失效。
+
+## 第 7 步 · session 关闭 owner，旧票号失效
 
 > **一句话：** session 按相反顺序关闭固定 owner，全部确认后才删除记录；同名的新开场会让旧票号失效。
 
@@ -332,7 +387,7 @@ $$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identi
 
 ### 源码行为与失败边界
 
-`open_route` 只解析一次路线，并在等待每个 open 操作前先记录对应 owner。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
+第 6 步已经展示 `open_route` 怎样解析一次路线并记录每次尝试。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
 
 只有清理没有错误时，协调器才删除 `sessions[S]`。如果某个 owner 没有确认，未确认的 owner 会标成不可用，容量继续保留。`close_session` 也会报告清理未完成。因此图上在全部关闭成功前一直显示 `capacity = reserved`。
 
