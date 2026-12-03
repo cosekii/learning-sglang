@@ -365,26 +365,28 @@ $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享}
 
 ## 第 8 步 · 导入是合并，不是覆盖
 
-> **一句话：** 导入按词条把每一行对进词典，不分大小写。新词条加进来，老词条只补它缺的别名，你写过的备注留着。
+> **一句话：** 当前档案是 Work 时，导入按词条把每一行对进当前档案，不分大小写。新词条加进来，老词条只补它缺的别名，你写过的备注留着。
 
 ### 图上是什么
 
-- 左边卡片是要导入的文件：一个老词条行 `Priya · Preya · 备注：a friend`，一个新词条行 `Kubernetes · k8s`，一个空行。
-- 右边卡片是导入后的词典。`Priya` 在 `Preeya` 旁边补上别名 `Preya`，备注 `在设计团队` 留着；`Kubernetes` 加进来。
-- 空行被跳过，底部条计数 `新增 1 · 更新 1 · 跳过 1`。
-- 这一步的新词是**导入**：把一整份行文件并进词典。
+- 当前档案是 **Work**，也就是第 7 步最后停在的那个；导入读写当前档案（`Voxt/dictionary_profiles.go:3-7`；`Voxt/docs/dictionary-profiles.md:3`）。
+- 左边卡片是要导入的文件：一个老词条行 `Ascend NPU · AscendVC · 备注：a friend`，一个新词条行 `PostgreSQL · postgres`，一个词条字段为空的记录（`CSV 行：, , , true`）。
+- 右边卡片是导入后的 Work 词典。`Ascend NPU` 在 `Ascend` 旁边补上别名 `AscendVC`，备注 `团队的加速卡` 留着；`PostgreSQL` 加进来。
+- 词条为空的那行被跳过，底部条计数 `新增 1 · 更新 1 · 跳过 1`。
+- 这一步的新词是**导入**：把一整份行文件并进当前档案。
+- 已有备注 `团队的加速卡` 和文件备注 `a friend` 是这一步的构造例；它们演示的合并规则来自 `dict.go`。
 
 ### Import 和 Merge 做了什么
 
-`Import` 读 CSV 或文本，丢掉没通过 `Check` 的行——空词条、带换行的词条、超过 `MaxTermChars = 80` 个字符的词条——并计入跳过（`dict.go:165-177`）。之前先去掉 UTF-8 BOM，不是 UTF-8 的文件直接拒收（`dict.go:166-169`）。文本一行一个词条，写成 `Term = alias, alias`，`#` 和 `//` 是注释，也接受制表符分隔；CSV 读 `term, aliases, note, enabled`，可以带表头指名这几列，也可以按这个顺序给（`dict.go:178-227`、`230-251`）。词条超过 `MaxImportRows = 10000` 的文件报错，不会悄悄截断（`dict.go:26-29`）。
+`Import` 读 CSV 或文本，丢掉没通过 `Check` 的行——空词条、带换行的词条、超过 `MaxTermChars = 80` 个字符的词条——并计入跳过（`dict.go:165-177`）。文本里的空白行直接跳过、不计数；这里的跳过行是一条词条字段为空的 CSV 记录。之前先去掉 UTF-8 BOM，不是 UTF-8 的文件直接拒收（`dict.go:166-169`）。文本一行一个词条，写成 `Term = alias, alias`，`#` 和 `//` 是注释，也接受制表符分隔；CSV 读 `term, aliases, note, enabled`，可以带表头指名这几列，也可以按这个顺序给（`dict.go:178-227`、`230-251`）。超过 `MaxImportRows = 10000` 个**有效**词条的文件报错，不会悄悄截断；这个检查数的是通过 `Check` 的行，不是所有输入行（`dict.go:170-177`、`189-190`、`223-224`）。
 
-`Merge` 先用现有词条建一张表，键是去掉两边空格、转成小写的词条（`dict.go:267-272`）。键不存在的行当作新词条追加，计入 `added`。键存在的行把现有别名加上导入的别名一起过一遍 `Clean`，所以只补它缺的别名；备注只在现有备注为空时才填（`dict.go:284-297`）。已有的备注和开关永远不被覆盖，什么都没变的行不计成 updated。
+`Merge` 先用当前档案的现有词条建一张表，键是去掉两边空格、转成小写的词条（`dict.go:267-272`）。键不存在的行当作新词条追加，计入 `added`。键存在的行把现有别名加上导入的别名一起过一遍 `Clean`，所以只补它缺的别名；备注只在现有备注为空时才填（`dict.go:284-297`）。已有的备注和开关永远不被覆盖，什么都没变的行不计成 updated。
 
-| 文件行 | 导入前的词典 | 导入后的词典 | 计数 |
+| 文件行 | Work 导入前 | Work 导入后 | 计数 |
 |---|---|---|---|
-| `Priya, Preya, a friend, true` | `Priya`，别名 `Preeya`，备注 `在设计团队` | 补上 `Preya`；备注留着 | 更新 |
-| `Kubernetes, k8s, , true` | 没有 | `Kubernetes`，别名 `k8s` | 新增 |
-| `, , , true` | — | 被 `Check` 丢掉 | 跳过 |
+| `Ascend NPU, AscendVC, a friend, true` | `Ascend NPU`，别名 `Ascend`，备注 `团队的加速卡` | 补上 `AscendVC`；备注留着 | 更新 |
+| `PostgreSQL, postgres, , true` | 没有 | `PostgreSQL`，别名 `postgres` | 新增 |
+| `, , , true` | — | 被 `Check` 丢掉（词条为空） | 跳过 |
 
 $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 

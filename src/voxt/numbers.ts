@@ -168,10 +168,15 @@ export const VOXT_DICT_MAX_TERM_CHARS = 80;
 export const VOXT_DICT_MAX_ALIASES = 10;
 export const VOXT_DICT_MAX_IMPORT_ROWS = 10000;
 
-// Constructed dictionary-import example (Voxt/internal/dict/dict.go Import/Merge/Export).
-export const VOXT_DICT_IMPORT_NEW_TERM = 'Kubernetes';
-export const VOXT_DICT_IMPORT_NEW_ALIAS = 'k8s';
-export const VOXT_DICT_IMPORT_ALIAS = 'Preya';
+// Constructed dictionary-import example on the Work profile from the previous step
+// (Voxt/internal/dict/dict.go Import/Merge/Export). The counts are this example's results.
+export const VOXT_DICT_IMPORT_ACTIVE_PROFILE = VOXT_DICT_PROFILE_NAMES[1];
+export const VOXT_DICT_IMPORT_KNOWN_TERM = 'Ascend NPU';
+export const VOXT_DICT_IMPORT_KNOWN_ALIAS = 'Ascend';
+export const VOXT_DICT_IMPORT_KNOWN_NOTE = "the team's accelerator";
+export const VOXT_DICT_IMPORT_NEW_TERM = 'PostgreSQL';
+export const VOXT_DICT_IMPORT_NEW_ALIAS = 'postgres';
+export const VOXT_DICT_IMPORT_ALIAS = 'AscendVC';
 export const VOXT_DICT_IMPORT_NOTE = 'a friend';
 export const VOXT_DICT_IMPORT_ADDED = 1;
 export const VOXT_DICT_IMPORT_UPDATED = 1;
