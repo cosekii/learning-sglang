@@ -70,7 +70,7 @@
 
 ### 代码里
 
-`LinesHeight` 把量到的高度封顶在 `LinesMax*LineH = 160` 像素：`lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`，再算 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY`，所以框长到 `28 + 8 + 160 + 24 = 220` 就停（`Voxt/internal/overlay/layout/layout.go:143-148`；`LinesMax = 10` 在 `:69-72`）。`liveLines` 把全部文字放进一个 `ui.Scroll` 框，`MaxHeight = LinesMax * LineH`；`follow` 为真时跟着最新的字，而 `follow` 由上一帧是否在末尾决定（`l.follow = l.st.Y >= l.st.MaxY-1`），所以滚轮往上就把跟随停住，文字停在你翻到的地方。滚回末尾会继续跟随（`Voxt/overlay_face.go:198-229`）。`TestLiveLinesScroll` 先往上翻、再补新字，断言视图没有移动；然后滚到末尾，断言又开始跟随（`Voxt/live_text_test.go:341-380`）。`behavior.md §5.18g` 写的是同一件事：超过十行时滚轮可以往上翻看前面的话。文字超出后浮窗不再让鼠标穿透，滚轮才够得到它。
+`LinesHeight` 把量到的高度封顶在 `LinesMax*LineH = 160` 像素：`lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`，再算 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY`，所以框长到 `28 + 8 + 160 + 24 = 220` 就停（`Voxt/internal/overlay/layout/layout.go:143-148`；`LinesMax = 10` 在 `:69-72`）。`liveLines` 把全部文字放进一个 `ui.Scroll` 框，`MaxHeight = LinesMax * LineH`；`follow` 为真时跟着最新的字，而 `follow` 由上一帧是否在末尾决定（`l.follow = l.st.Y >= l.st.MaxY-1`），所以滚轮往上就把跟随停住，文字停在你翻到的地方。滚回末尾会继续跟随（`Voxt/overlay_face.go:198-229`）。`TestLiveLinesScroll` 先往上翻、再补新字，断言视图没有移动；然后滚到末尾，断言又开始跟随（`Voxt/live_text_test.go:341-380`）。`behavior.md §5.18g` 写的是同一件事：超过十行时滚轮可以往上翻看前面的话。文字超出后浮窗不再让鼠标穿透，滚轮才够得到它。这一步不展开滚动视图怎样在屏幕上裁切行、滚轮事件怎样送达；只讲跟随末尾的规则。
 
 ### 接下来
 

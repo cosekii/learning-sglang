@@ -27,7 +27,7 @@ Step 6 is what a session waits for. `pillLineFor` puts the note in the pill line
 
 Step 7 is the limit note (`Voxt/session_overlay_state.go:251-264`, #3840): in order, the length limit within 60 s (with the clock left), the upload size already passed, the upload size within 30 s. The upload-only examples use `MaxLen=0`, the both-near case sets both to 13:00 and gets the length note (`Voxt/overlay_limit_test.go:28-38`). The 10:00 and 13:00 limits cannot both fire in one recording, so the stage shows them as two labelled examples.
 
-Constructed parts: the 148×48 shape is shown for a labelled single-line minimal configuration, not the default; the “Good morning” live line, the 340/200 draft, the 8–12 line counts, the 10:00 and 13:00 limits and the 9:18/12:40/13:05 positions are invented examples (values in `src/voxt/numbers.ts`). No Voxt app or model was run.
+Constructed parts: the 148×48 shape is shown for a labelled single-line minimal configuration, not the default; the “Good morning” live line, the 340/200 draft, the 8–13 line counts, the 10:00 and 13:00 limits and the 9:18/12:40/13:05 positions are invented examples (values in `src/voxt/numbers.ts`). No Voxt app or model was run.
 
 Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`. The deep dive lists exact files and lines.
 
@@ -50,7 +50,7 @@ Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319
 
 第 7 步是上限提醒（`Voxt/session_overlay_state.go:251-264`，#3840）：按顺序，时长上限剩不到 60 秒（带剩余时钟）、上传大小已超过、上传大小剩不到 30 秒。上传例子用 `MaxLen=0`，两个都快到的例子把两个都设成 13:00，得到的是时长提醒（`Voxt/overlay_limit_test.go:28-38`）。10:00 和 13:00 两个上限不可能在同一段录音里都触发，所以舞台把它们画成两个标明的例子。
 
-构造的部分：148×48 只用于标明的单行最小配置，不是默认；“Good morning”实时文字、340／200 的草稿、8 到 12 行的行数、10:00 和 13:00 两个上限、9:18／12:40／13:05 的位置都是编的例子（数值在 `src/voxt/numbers.ts`）。没有真的运行 Voxt app 或模型。
+构造的部分：148×48 只用于标明的单行最小配置，不是默认；“Good morning”实时文字、340／200 的草稿、8 到 13 行的行数、10:00 和 13:00 两个上限、9:18／12:40／13:05 的位置都是编的例子（数值在 `src/voxt/numbers.ts`）。没有真的运行 Voxt app 或模型。
 
 本章源码版本：`sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`。精确文件和行号见深入讲解。
 

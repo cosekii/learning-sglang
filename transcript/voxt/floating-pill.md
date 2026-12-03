@@ -179,6 +179,6 @@ Step 6 is what a session waits for. `pillLineFor` puts the note in the pill line
 
 Step 7 is the limit note (`Voxt/session_overlay_state.go:251-264`, #3840): in order, the length limit within 60 s (with the clock left), the upload size already passed, the upload size within 30 s. The upload-only examples use `MaxLen=0`, the both-near case sets both to 13:00 and gets the length note (`Voxt/overlay_limit_test.go:28-38`). The 10:00 and 13:00 limits cannot both fire in one recording, so the stage shows them as two labelled examples.
 
-Constructed parts: the 148×48 shape is shown for a labelled single-line minimal configuration, not the default; the “Good morning” live line, the 340/200 draft, the 8–12 line counts, the 10:00 and 13:00 limits and the 9:18/12:40/13:05 positions are invented examples (values in `src/voxt/numbers.ts`). No Voxt app or model was run.
+Constructed parts: the 148×48 shape is shown for a labelled single-line minimal configuration, not the default; the “Good morning” live line, the 340/200 draft, the 8–13 line counts, the 10:00 and 13:00 limits and the 9:18/12:40/13:05 positions are invented examples (values in `src/voxt/numbers.ts`). No Voxt app or model was run.
 
 Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`. The deep dive lists exact files and lines.
