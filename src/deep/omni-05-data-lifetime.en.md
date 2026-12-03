@@ -218,4 +218,72 @@ Line numbers refer to `origin/main@0e641996a0c2`.
 
 ### Next
 
-The chapter's answer is now complete. DataRef locates data, pending tracks the read, and the ACK/operation chain postpones sender completion until after reading. For SHM, the receiver closes and unlinks before its ACK; the sender then returns a write permit and removes pending. A slow reader retains resources longer; the next chapter uses queues and backpressure to connect stages running at different speeds.
+Step 6 compares a failed terminal ACK with a local KV failure that has no terminal ACK. The two cases have different resource-retention rules.
+
+## Step 6 · A terminal answer decides whether retention is safe
+
+> **In one sentence:** A failed ACK lets ordinary SHM remove pending and return its permit, while a flagged local KV failure before any terminal ACK keeps pending and its lease.
+
+### What the picture shows
+
+- A terminal ACK is the receiver's final answer, whether it reports success or failure. Red marks a failure. Orange marks resources retained without a terminal answer.
+- The upper SHM example has `retain=false`, one pending put, one held write permit and no ACK. `E` means the read error. The failed `DataAck(A)` sets `receiver_terminal=true`. The watcher then marks the receiver failed. The put's wait unlinks the block, returns the permit in `finally`, and only then does the watcher remove `pending[A]`.
+- The permit count changes from one free to two free before `pending.pop(A)`. These are separate phases, so the figure does not suggest that deleting the record returns the permit.
+- The lower example is a new paged-KV transfer, not a consequence of the SHM failure. Its flag means "keep on local failure," and its lease is the reservation keeping the KV resources alive. A local sender error arrives before any ACK, leaving `receiver_terminal=false`.
+- The watcher removes A from the active pending map and appends it to the retained list, which means kept pending records. The list has one entry, and the lease stays held until the process exits. The stage states the reason: a local error does not prove that the reader stopped.
+- These are different transfer types and failure sources, not a controlled comparison. No real transfer or process failure ran.
+
+### The two failure chains
+
+1. The SHM receiver reports the failed read with `DataAckMessage(success=false)`. `ack_transfer()` marks the receiver terminal and completes `pending.ack` with an exception.
+2. The ordinary failure branch calls `mark_receiver_failed(E)` and awaits the put. `ShmPutOperation.wait_for_completion()` catches the error, calls `unlink_if_present()`, then marks the operation complete and invokes `release_cb=self.sem.release` in `finally`.
+3. After that wait returns, `watch_pending()` removes the active pending record. An optional lease would also be released here because this branch is not retained.
+4. In the separate KV example, the failure guard is `retain_pending_on_failure && !receiver_terminal`. Both conditions hold. `retain_pending_kv_transfer()` pops the active map entry and appends the same pending object to the retained list. The `finally` block skips both the ordinary pending removal and `lease.release()`.
+
+A failed terminal ACK for a KV transfer takes a different branch. `ack_transfer()` sets `receiver_terminal=true` even when `success=false`, so the retention guard is false. The watcher marks the operation failed, waits for completion, removes pending and releases the lease. That terminal-KV case is not drawn.
+
+The receiver-side `comm.cleanup(request_id)` and `send_failure()` calls after an SHM read failure are also outside this slide. Step 4's sources already cover that notification path; this slide follows sender resources.
+
+### Work through the numbers
+
+The SHM example uses the same two write permits as Step 5, with one permit held by this put:
+
+$$F_0=C-H=2-1=1$$
+
+$$F_1=F_0+H=1+1=2$$
+
+The KV retention guard inside the failure handler is:
+
+$$R=\mathrm{retain\_pending\_on\_failure}\land\neg\mathrm{receiver\_terminal}$$
+
+Substituting this example's values gives:
+
+$$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C$ | Total SHM write permits | The SHM relay's constructor default, 2 |
+| $H$ | Permits held by this put | One in-flight put |
+| $F_0$ | Free permits before completion | Derived from the visible 2 permits and 1 held |
+| $F_1$ | Free permits after `sem.release` | $1+1=2$ in the permit-release phase |
+| $R$ | Whether this failure retains the KV transfer | The guard in `watch_pending()` |
+
+The numbers describe this constructed pair. They are not counts from a production failure or a benchmark.
+
+### Retention is not a retry or a cache hit
+
+The retained KV entry does not resume, retry or serve another request in this example. It keeps the resources pinned because the sender cannot know the receiver's terminal state from a local error alone. The source retains these failed pending KV transfers until the dying process exits.
+
+### Source references
+
+- <code>sglang_omni/pipeline/stage/<wbr>runtime.py:794-817</code>: failed SHM read sends `success=false`, then performs request cleanup and failure notification.
+- `sglang_omni/comm/engine.py:930-971`: successful and failed ACKs both set `receiver_terminal=true`; a failed ACK completes the future with an exception.
+- `sglang_omni/comm/engine.py:1210-1268`: normal and failed watcher branches, the retention guard, operation completion, pending removal and lease release.
+- `sglang_omni/comm/engine.py:1290-1313`: active pending moves into `retained_pending_kv_transfers`; `153-154`: failed pending KV transfers stay pinned until the process exits.
+- `sglang_omni/relay/shm.py:100-117`: an SHM failure unlinks the block and returns the permit in `finally`; `125-129`: `mark_receiver_failed`.
+
+Line numbers refer to `origin/main@0e641996a0c2`.
+
+### Next
+
+The chapter's answer is now complete. DataRef locates data, pending tracks the read, and terminal ACKs tell the sender which cleanup is safe. A slow or unreachable reader can hold resources longer; the next chapter uses queues and backpressure to connect stages running at different speeds.

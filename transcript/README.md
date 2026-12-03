@@ -31,7 +31,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | omni | 02 | [Stage–Process–GPU layout](omni/02-spg-topology.md) | 3 |
 | omni | 03 | [Request binding and exit](omni/03-request-binding.md) | 5 |
 | omni | 04 | [Three waiting rules](omni/04-readiness-contracts.md) | 7 |
-| omni | 05 | [Data references and reclamation](omni/05-data-lifetime.md) | 5 |
+| omni | 05 | [Data references and reclamation](omni/05-data-lifetime.md) | 6 |
 | omni | 06 | [Queues, batches and backpressure](omni/06-batching-backpressure.md) | 8 |
 | omni | 07 | [A shared GPU budget](omni/07-shared-gpu-budgets.md) | 7 |
 | omni | 08 | [Measure first sound and stalls](omni/08-measure-streaming.md) | 8 |

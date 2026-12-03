@@ -218,4 +218,72 @@ SHM 使用 `put_chunks_async()`，其他 relay 使用 `put_async()`。两种 put
 
 ### 接下来
 
-现在可以回答章首问题：DataRef 帮读者找数据，pending 帮发送方等读取结束，ACK 和 operation 完成链把发送方收尾推迟到读取之后。SHM 接收方先 close 并 unlink 再回 ACK；发送方随后归还写入名额、删除 pending。若读者比发送方慢，资源会被占用更久；下一章用队列和背压解释怎样连接快慢不同的 stage。
+第 6 步比较失败终态 ACK 和没有终态 ACK 的 KV 本地失败。两种情况的资源保留规则不同。
+
+## 第 6 步 · 终态回复决定能否提前释放
+
+> **一句话：** 失败 ACK 让普通 SHM 删除 pending、归还名额；标记保留的 KV 本地出错且无终态 ACK，pending 和租约留下。
+
+### 图上是什么
+
+- 终态 ACK 是接收方的最后回复，成功或失败都算。红色表示失败，橙色表示没有终态回复而保留的资源。
+- 上方 SHM 例子的 `retain=false`，开场有一张 pending put、一个被占用的写入名额和尚未到达的 ACK。`E` 是读取错误。失败 `DataAck(A)` 把 `receiver_terminal` 设为 true。watcher 随后把接收方标为失败。put 的等待操作移除共享块名字，在 `finally` 归还名额，最后 watcher 才删除 `pending[A]`。
+- 空闲名额先从一个变成两个，下一阶段才执行 `pending.pop(A)`。两个阶段分开，避免把删除记录误读成归还名额的原因。
+- 下方是新的分页 KV 例子，不是 SHM 失败引起的后续事件。保留标记表示「本地失败时保留」，租约是让 KV 资源保持可用的预留。本地发送方在任何 ACK 之前出错，所以 `receiver_terminal=false`。
+- watcher 把 A 从活动 pending 表移出，追加到保留列表，也就是留下的 pending 记录。列表有一项，租约一直保留到进程退出。图上也写出原因：本地出错不能证明读者已经停止。
+- 两例的传输类型和失败来源不同，不是受控对照，也没有运行真实传输或进程故障。
+
+### 两条失败链
+
+1. SHM 接收方用 `DataAckMessage(success=false)` 报告读取失败。`ack_transfer()` 把 receiver 标为终态，并用异常完成 `pending.ack`。
+2. 普通失败分支调用 `mark_receiver_failed(E)` 并等待 put。`ShmPutOperation.wait_for_completion()` 捕获错误，调用 `unlink_if_present()`，再在 `finally` 把 operation 标为完成并调用 `release_cb=self.sem.release`。
+3. 等待返回后，`watch_pending()` 删除活动 pending。这个分支没有保留记录，所以可选租约也会在这里释放。
+4. 另一个 KV 例子的失败守卫是 `retain_pending_on_failure && !receiver_terminal`。两个条件都成立。`retain_pending_kv_transfer()` 把记录从活动表移到保留列表。`finally` 因此跳过普通 pending 删除和 `lease.release()`。
+
+KV 若收到失败终态 ACK，走的是另一条分支。`ack_transfer()` 在 `success=false` 时也会把 `receiver_terminal` 设为 true，所以保留守卫不成立。watcher 将 operation 标为失败并等待收尾，随后删除 pending、释放租约。这个 KV 终态例子没有画出来。
+
+SHM 读取失败后，接收侧还会调用 `comm.cleanup(request_id)` 和 `send_failure()`，本图没有展开。第 4 步的出处已经覆盖通知路径，本步只跟踪发送方资源。
+
+### 代入图上的数
+
+SHM 例子沿用第 5 步的两个写入名额，本次 put 占用一个：
+
+$$F_0=C-H=2-1=1$$
+
+$$F_1=F_0+H=1+1=2$$
+
+KV 失败处理里的保留守卫是：
+
+$$R=\mathrm{retain\_pending\_on\_failure}\land\neg\mathrm{receiver\_terminal}$$
+
+代入本例的值：
+
+$$R=\mathrm{true}\land\neg\mathrm{false}=\mathrm{true}$$
+
+| 符号 | 含义 | 来源 |
+|---|---|---|
+| $C$ | SHM 写入名额总数 | SHM relay 构造参数的默认值 2 |
+| $H$ | 本次 put 占用的名额 | 一个在途 put |
+| $F_0$ | 收尾前的空闲名额 | 由图上两个名额和占用一个推导 |
+| $F_1$ | `sem.release` 后的空闲名额 | 归还名额阶段的 $1+1=2$ |
+| $R$ | 这次失败是否保留 KV 传输 | `watch_pending()` 的守卫 |
+
+这些数字只描述这对构造例，不是生产故障计数或 benchmark 结果。
+
+### 保留不等于重试或命中缓存
+
+本例没有拿保留的 KV 记录继续运行、重试或服务另一个请求。发送方只凭本地错误无法知道接收方的终态，因此要把资源钉住。源码把这些失败 pending KV 传输保留到进程退出。
+
+### 源码出处
+
+- <code>sglang_omni/pipeline/stage/<wbr>runtime.py:794-817</code>：SHM 读取失败发送 `success=false`，随后清理请求并通知失败。
+- `sglang_omni/comm/engine.py:930-971`：成功和失败 ACK 都把 `receiver_terminal` 设为 true；失败 ACK 用异常完成 future。
+- `sglang_omni/comm/engine.py:1210-1268`：watcher 的正常与失败分支、保留守卫、operation 收尾、pending 删除和租约释放。
+- `sglang_omni/comm/engine.py:1290-1313`：活动 pending 移入 `retained_pending_kv_transfers`；`153-154`：失败 pending KV 传输一直保留到进程退出。
+- `sglang_omni/relay/shm.py:100-117`：SHM 失败移除共享块名字，并在 `finally` 归还名额；`125-129`：`mark_receiver_failed`。
+
+行号对应 `origin/main@0e641996a0c2`。
+
+### 接下来
+
+现在可以回答章首问题：DataRef 帮读者找数据，pending 记录读取状态，终态 ACK 告诉发送方怎样清理才安全。读者较慢或无法回复时，资源会占用更久；下一章用队列和背压解释怎样连接快慢不同的 stage。

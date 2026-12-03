@@ -216,6 +216,13 @@ export const LIFETIME_WAITING_COUNT = LIFETIME_RESULT_IDS.length - LIFETIME_SLOT
 // DataRef's current wire format; data_ref.py accepts only this version.
 export const LIFETIME_DATA_REF_WIRE_VERSION = 1;
 
+// Two write permits with one SHM put in flight; one retained KV transfer.
+export const LIFETIME_SHM_WRITE_PERMITS = 2;
+export const LIFETIME_SHM_PUT_PERMITS_HELD = 1;
+export const LIFETIME_SHM_FREE_PERMITS_BEFORE = LIFETIME_SHM_WRITE_PERMITS - LIFETIME_SHM_PUT_PERMITS_HELD;
+export const LIFETIME_SHM_FREE_PERMITS_AFTER = LIFETIME_SHM_FREE_PERMITS_BEFORE + LIFETIME_SHM_PUT_PERMITS_HELD;
+export const LIFETIME_KV_RETAINED_COUNT = 1;
+
 // A SimpleScheduler teaching example: two requests are ready, one arrives at 6 ms.
 // The five-ms collection budget is a counterfactual, not a shipped model default.
 export const BATCH_WAIT_MAX_SIZE = 4;

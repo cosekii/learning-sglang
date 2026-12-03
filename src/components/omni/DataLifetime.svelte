@@ -5,7 +5,16 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { LIFETIME_DATA_REF_WIRE_VERSION, LIFETIME_RESULT_IDS, LIFETIME_SLOT_COUNT, LIFETIME_WAITING_COUNT } from '../../omni/numbers';
+  import {
+    LIFETIME_DATA_REF_WIRE_VERSION,
+    LIFETIME_KV_RETAINED_COUNT,
+    LIFETIME_RESULT_IDS,
+    LIFETIME_SHM_FREE_PERMITS_AFTER,
+    LIFETIME_SHM_FREE_PERMITS_BEFORE,
+    LIFETIME_SHM_WRITE_PERMITS,
+    LIFETIME_SLOT_COUNT,
+    LIFETIME_WAITING_COUNT,
+  } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -24,6 +33,9 @@
   }, {
     caption: 'The sender finishes the SHM put after the ACK. Its wait returns a write permit in finally, then the watcher removes pending.',
     captionZh: 'ACK 到了，发送方才让 SHM put 收尾。等待在 finally 归还写入名额，watcher 再删除 pending。',
+  }, {
+    caption: 'Failed ACKs let SHM remove pending and return its permit. Marked KV transfers retain pending and their lease when local failure has no terminal ACK.',
+    captionZh: '失败 ACK 让 SHM 删除 pending、归还名额。标记保留的 KV 本地出错且无终态 ACK，pending 和租约留下。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -31,7 +43,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 3, 6, 7, 6];
+  const PHASE_COUNTS = [4, 3, 6, 7, 6, 9];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -60,7 +72,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? 700 : (step === 2 ? 430 : 390));
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 5 ? 760 : 700) : (step === 2 ? 430 : step === 5 ? 470 : 390));
   const panels = $derived([
     { title: t('REUSE NOW · WRONG READ', '现在覆盖 · 读错'), x: phone ? 15 : 20, y: phone ? 105 : 105, w: phone ? 270 : 325 },
     { title: t('WAIT FOR THE READER', '等读者读完'), x: phone ? 15 : 375, y: phone ? 365 : 105, w: phone ? 270 : 325 },
@@ -69,8 +81,8 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('A result remains available while its receiver reads. A DataRef locates the payload, and the sender tracks the acknowledgement and operation completion.', '结果在接收方读取期间保持可用。DataRef 用来找到数据，发送方跟踪回执和操作完成。')}>
-      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 644 : 20} />{/if}
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(cur.caption, cur.captionZh)}>
+      {#if PHASE_COUNTS[step] > 1}<LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? (step === 5 ? 710 : 644) : 20} />{/if}
       <defs>
         <marker id="lifetime-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -360,7 +372,7 @@
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Tensor bytes use the copy, not the unlinked name.', 'tensor 字节用副本，不再读已移除的名字。') : t('Tensor bytes come from the copy, not the unlinked block name.', 'tensor 字节来自复制后的接收空间，不再读已移除的共享块名字。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: return a sender write permit, then clear pending.', '下一步：发送方归还写入名额，再删除 pending。') : t('Next: the sender returns a write permit, then removes pending[A].', '下一步：发送方归还写入名额，再删除 pending[A]。')}</text>
-      {:else}
+      {:else if step === 4}
       <text x={phone ? 15 : 20} y="20" class="tag strong">{phone ? t('ACK → finish SHM put → return permit → clear pending', 'ACK → SHM put 收尾 → 归还名额 → 删除 pending') : t('Normal SHM sender path: ACK → finish put → return permit → clear pending', 'SHM 发送方正常路径：ACK → put 收尾 → 归还名额 → 删除 pending')}</text>
       <text x={phone ? 15 : 20} y="45" class="tag">{t('Example: sem = 2 write permits · this put holds 1', '示例：sem = 2 个写入名额 · 本次 put 占 1 个')}</text>
       {#if !phone}
@@ -436,6 +448,124 @@
         <text x="150" y="560" text-anchor="middle" class="tag">{t('inside wait_for_completion', '在 wait_for_completion 内部')}</text>
       {/if}
       <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('SHM normal path; other relays use their own operations.', 'SHM 正常路径；其他 relay 用自己的 operation。') : t('This is SHM completion; other relays keep their own resource semantics.', '本图是 SHM 完成路径；其他 relay 保留各自的资源语义。')}</text>
+      <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: what changes when the ACK reports failure?', '下一步：ACK 报告失败时，清理会怎样变化？')}</text>
+      {:else}
+      <text x={phone ? 15 : 20} y="20" class="tag strong">terminal ACK = {t("receiver's final answer · success or failure", '接收方最后回复 · 成功或失败都算')}</text>
+      <rect x={phone ? 15 : 20} y="33" width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+      <text x={phone ? 31 : 36} y="42" class="tag">{t('failure', '失败')}</text>
+      <rect x={phone ? 78 : 90} y="33" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 94 : 106} y="42" class="tag">{t('retained resources', '保留的资源')}</text>
+      <text x={phone ? 185 : 215} y="42" class="tag">{t('two separate examples', '两个独立构造例')}</text>
+
+      {#if !phone}
+        <rect x="20" y="65" width="680" height="170" rx="12" fill="var(--bg)" stroke={phase >= 1 && phase <= 5 ? 'var(--eos)' : 'var(--line)'} />
+        <text x="35" y="90" class="rowlabel">SHM · {t('FAILED READ REPLY', '读取失败回复')}</text>
+        <text x="35" y="113" class="tag">retain = false · E = {t('read error', '读取错误')} · sem = {LIFETIME_SHM_WRITE_PERMITS}, {t('held 1', '占 1')}</text>
+
+        <g data-failure="ack">
+          <rect x="35" y="130" width="180" height="85" rx="8" fill={phase >= 1 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="48" y="151" class="rowlabel">1 · ACK</text>
+          <text x="48" y="174" class="mono">{phase >= 1 ? 'DataAck(A)' : 'DataAck(A) · waiting'}</text>
+          <text x="48" y="195" class="mono">{phase >= 1 ? 'success = false' : 'receiver_terminal = false'}</text>
+          {#if phase >= 1}<text x="48" y="211" class="tag">receiver_terminal = true</text>{/if}
+        </g>
+
+        <g data-failure="operation">
+          <rect x="235" y="130" width="220" height="85" rx="8" fill={phase >= 2 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="248" y="151" class="rowlabel">2 · SHM PUT</text>
+          <text x="248" y="174" class="mono">{phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
+          <text x="248" y="195" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : 'SHM block A · linked'}</text>
+          <text x="248" y="211" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'SHM block A · unlinked' : 'free permits = 1'}</text>
+        </g>
+
+        <g data-failure="record">
+          <rect x="475" y="130" width="210" height="85" rx="8" fill="white" stroke="var(--line)" />
+          <text x="488" y="151" class="rowlabel">3 · SENDER RECORD</text>
+          <text x="488" y="174" class="mono">{phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : `free permits = ${LIFETIME_SHM_FREE_PERMITS_BEFORE}`}</text>
+          <text x="488" y="195" class="mono">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending[A] · waiting'}</text>
+          <text x="488" y="211" class="tag">{phase >= 5 ? t('pending removed · permit returned', 'pending 已删除 · 名额已归还') : t('record still held', '记录仍保留')}</text>
+        </g>
+
+        <g opacity={phase >= 6 ? 1 : 0.22}>
+          <rect x="20" y="255" width="680" height="170" rx="12" fill="var(--bg)" stroke={phase >= 8 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="35" y="280" class="rowlabel">KV · {t('SEPARATE LOCAL SENDER FAILURE', '另一个本地发送方失败例')}</text>
+          <text x="35" y="303" class="tag">{t('retain = keep on local failure · lease = KV resource reservation', 'retain = 本地失败时保留 · lease = KV 资源预留')}</text>
+
+          <g data-failure="kv-pending">
+            <rect x="35" y="318" width="190" height="87" rx="8" fill="white" stroke="var(--line)" />
+            <text x="48" y="339" class="rowlabel">1 · PENDING</text>
+            <text x="48" y="362" class="mono">{phase >= 8 ? 'pending map: no A' : 'pending[A]'}</text>
+            <text x="48" y="383" class="tag">retain_pending_on_failure = true</text>
+            <text x="48" y="400" class="tag">{phase >= 8 ? t('active map is empty', '活动表已清空') : t('lease held', '租约仍持有')}</text>
+          </g>
+
+          <g data-failure="kv-error">
+            <rect x="245" y="318" width="190" height="87" rx="8" fill={phase >= 7 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 7 ? 'var(--eos)' : 'var(--line)'} />
+            <text x="258" y="339" class="rowlabel">2 · LOCAL ERROR</text>
+            <text x="258" y="362" class="mono">{phase >= 7 ? 'local error E' : 'no local error yet'}</text>
+            <text x="258" y="383" class="mono">receiver_terminal = false</text>
+            <text x="258" y="400" class="tag">{phase >= 7 ? t('no terminal ACK', '没有终态 ACK') : t('waiting', '等待中')}</text>
+          </g>
+
+          <g data-failure="kv-retained">
+            <rect x="455" y="318" width="230" height="87" rx="8" fill={phase >= 8 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 8 ? 'var(--gen)' : 'var(--line)'} />
+            <text x="468" y="339" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
+            <text x="468" y="362" class="mono">{phase >= 8 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
+            <text x="468" y="383" class="tag">{phase >= 8 ? t('no proof reader stopped', '不能证明读者已停') : t('nothing retained yet', '还没有保留项')}</text>
+            <text x="468" y="400" class="tag">{phase >= 8 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
+          </g>
+        </g>
+      {:else}
+        <rect x="15" y="60" width="270" height="290" rx="11" fill="var(--bg)" stroke={phase >= 1 && phase <= 5 ? 'var(--eos)' : 'var(--line)'} />
+        <text x="28" y="84" class="rowlabel">SHM · {t('FAILED READ REPLY', '读取失败回复')}</text>
+        <text x="28" y="106" class="tag">retain = false · E = {t('read error', '读取错误')} · sem = {LIFETIME_SHM_WRITE_PERMITS}, {t('held 1', '占 1')}</text>
+        <g data-failure="ack">
+          <rect x="30" y="120" width="240" height="60" rx="7" fill={phase >= 1 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="42" y="140" class="rowlabel">1 · ACK</text>
+          <text x="42" y="160" class="mono">{phase >= 1 ? 'DataAck(A) · success = false' : 'DataAck(A) · waiting'}</text>
+          <text x="42" y="176" class="tag">receiver_terminal = {phase >= 1 ? 'true' : 'false'}</text>
+        </g>
+        <g data-failure="operation">
+          <rect x="30" y="190" width="240" height="76" rx="7" fill={phase >= 2 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} />
+          <text x="42" y="210" class="rowlabel">2 · SHM PUT</text>
+          <text x="42" y="230" class="mono">{phase >= 2 ? 'mark_receiver_failed(E)' : 'SHM put · waiting'}</text>
+          <text x="42" y="248" class="mono">{phase >= 3 ? 'unlink_if_present' : phase >= 2 ? t('receiver marked failed', '接收方标记失败') : 'SHM block A · linked'}</text>
+          <text x="42" y="263" class="tag">{phase >= 4 ? 'finally: sem.release' : phase >= 3 ? 'SHM block A · unlinked' : 'free permits = 1'}</text>
+        </g>
+        <g data-failure="record">
+          <rect x="30" y="276" width="240" height="60" rx="7" fill="white" stroke="var(--line)" />
+          <text x="42" y="296" class="rowlabel">3 · SENDER RECORD</text>
+          <text x="42" y="316" class="mono">{phase >= 4 ? `${LIFETIME_SHM_FREE_PERMITS_BEFORE} + 1 = ${LIFETIME_SHM_FREE_PERMITS_AFTER} free` : `free permits = ${LIFETIME_SHM_FREE_PERMITS_BEFORE}`}</text>
+          <text x="42" y="332" class="mono">{phase >= 5 ? 'pending.pop(A) ✓' : 'pending[A] · waiting'}</text>
+        </g>
+
+        <g opacity={phase >= 6 ? 1 : 0.22}>
+          <rect x="15" y="370" width="270" height="325" rx="11" fill="var(--bg)" stroke={phase >= 8 ? 'var(--gen)' : 'var(--line)'} />
+          <text x="28" y="394" class="rowlabel">KV · {t('SEPARATE LOCAL FAILURE', '另一个本地失败例')}</text>
+          <text x="28" y="416" class="tag">retain_pending_on_failure = true</text>
+          <text x="28" y="435" class="tag">{t('keep on local failure · lease = KV resource reservation', '本地失败时保留 · lease = KV 资源预留')}</text>
+          <g data-failure="kv-pending">
+            <rect x="30" y="448" width="240" height="65" rx="7" fill="white" stroke="var(--line)" />
+            <text x="42" y="468" class="rowlabel">1 · PENDING</text>
+            <text x="42" y="488" class="mono">{phase >= 8 ? 'pending map: no A' : 'pending[A] · retain = true'}</text>
+            <text x="42" y="505" class="tag">{phase >= 8 ? t('moved to retained list', '移到保留列表') : t('lease held', '租约仍持有')}</text>
+          </g>
+          <g data-failure="kv-error">
+            <rect x="30" y="523" width="240" height="65" rx="7" fill={phase >= 7 ? 'var(--eos-soft)' : 'white'} stroke={phase >= 7 ? 'var(--eos)' : 'var(--line)'} />
+            <text x="42" y="543" class="rowlabel">2 · LOCAL ERROR</text>
+            <text x="42" y="563" class="mono">{phase >= 7 ? 'local error E' : 'no local error yet'}</text>
+            <text x="42" y="580" class="tag">receiver_terminal = false</text>
+          </g>
+          <g data-failure="kv-retained">
+            <rect x="30" y="598" width="240" height="82" rx="7" fill={phase >= 8 ? 'var(--gen-soft)' : 'white'} stroke={phase >= 8 ? 'var(--gen)' : 'var(--line)'} />
+            <text x="42" y="618" class="rowlabel">3 · {t('RETAINED = KEPT PENDING', '保留 = 留下的 pending')}</text>
+            <text x="42" y="638" class="mono">{phase >= 8 ? `retained list: [A] · ${LIFETIME_KV_RETAINED_COUNT}` : 'retained list: empty'}</text>
+            <text x="42" y="656" class="tag">{phase >= 8 ? t('no proof reader stopped', '不能证明读者已停') : t('nothing retained yet', '还没有保留项')}</text>
+            <text x="42" y="674" class="tag">{phase >= 8 ? t('lease held until process exits', '租约保留到进程退出') : t('no early release', '不能提前释放')}</text>
+          </g>
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Different cases · not a controlled comparison.', '不同构造例，不是受控对照。') : t('Different transfer types and failure sources; not a controlled comparison.', '传输类型和失败来源不同，不是受控对照。')}</text>
       <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: queues and backpressure between stages.', '下一章：队列和背压怎样连接快慢不同的 stage。') : t('Next chapter: how queues and backpressure connect stages at different speeds.', '下一章：队列和背压怎样连接快慢不同的 stage。')}</text>
       {/if}
     </svg>

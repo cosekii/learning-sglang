@@ -1,4 +1,4 @@
-// Verify Omni 05 Steps 4–5 open deep drawers in English and Chinese.
+// Verify Omni 05 Steps 4–6 open deep drawers in English and Chinese.
 // Usage: WIDTH=390 BASE=http://127.0.0.1:4501/learning-sglang node .bot/out/omni50-deep-audit.mjs
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,11 +18,15 @@ const expected = {
     en: ['What a write permit limits', 'release_cb=self.sem.release', 'credits = 2', 'pending.pop(object_id)'],
     zh: ['写入名额限制什么', 'release_cb=self.sem.release', 'credits = 2', 'pending.pop(object_id)'],
   },
+  6: {
+    en: ['The two failure chains', 'retained_pending_kv_transfers', 'receiver_terminal=true', 'until the process exits', 'A failed terminal ACK for a KV transfer takes a different branch', 'runtime.py:794-817', 'engine.py:1290-1313', 'shm.py:100-117'],
+    zh: ['两条失败链', 'retained_pending_kv_transfers', 'receiver_terminal', '保留到进程退出', 'KV 若收到失败终态 ACK，走的是另一条分支', 'runtime.py:794-817', 'engine.py:1290-1313', 'shm.py:100-117'],
+  },
 };
 const states = [];
 const browser = await launch({ width, height });
 try {
-  for (const step of [4, 5]) for (const lang of ['en', 'zh']) {
+  for (const step of [4, 5, 6]) for (const lang of ['en', 'zh']) {
     const page = await browser.tab({ width, height, mobile: width <= 900 });
     const url = `${base}/omni/ch/05-data-lifetime/?step=${step}`;
     await page.goto(url);
@@ -82,17 +86,29 @@ try {
         rawMath: body?.textContent.includes('$$') || false,
         minStageFont: sizes.length ? Math.min(...sizes) : 0,
         activeElement: document.activeElement?.className,
+        focusOnOpen: panel?.contains(document.activeElement) || false,
       };
     })()`);
     const missing = expected[step][lang].filter((text) => !state.bodyText.includes(text));
     const counter = state.counter?.match(/\d+/g)?.map(Number);
     const record = { step, lang, ...state, bodyText: undefined, missing };
     states.push(record);
-    if (counter?.[0] !== step || counter?.[1] !== 5 || state.expanded !== 'true' || !state.title ||
-        missing.length || state.pageOverflow || state.drawerOverflow || state.katexErrors || state.rawMath) {
+    if (counter?.[0] !== step || counter?.[1] !== 6 || state.expanded !== 'true' || !state.title || !state.focusOnOpen ||
+        missing.length || state.pageOverflow || state.drawerOverflow || state.katexErrors || state.rawMath || state.minStageFont < 10) {
       throw new Error(`deep audit failed for step ${step} ${lang}: ${JSON.stringify(record)}`);
     }
     writeFileSync(join(out, `05-${step}-${lang}.png`), await page.screenshot());
+    for (let tab = 0; tab < 12; tab++) await page.press('Tab');
+    record.focusInsideAfterTabs = await page.evaluate(`document.querySelector('.deep-panel')?.contains(document.activeElement) || false`);
+    await page.press('Escape');
+    await sleep(250);
+    record.closeState = await page.evaluate(`(() => {
+      const button = document.querySelector('button.deep');
+      return { expanded: button?.getAttribute('aria-expanded'), focusReturned: document.activeElement === button };
+    })()`);
+    if (!record.focusInsideAfterTabs || record.closeState.expanded !== 'false' || !record.closeState.focusReturned) {
+      throw new Error(`deep focus audit failed for step ${step} ${lang}: ${JSON.stringify(record)}`);
+    }
     await page.close();
   }
 } finally {
