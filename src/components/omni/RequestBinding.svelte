@@ -13,6 +13,8 @@
     REQUEST_BINDING_SESSION_ID,
     REQUEST_BINDING_SESSION_OPEN_INDEX,
     REQUEST_BINDING_SESSION_OWNERS,
+    PROCESS_REPLICA_EXAMPLE,
+    PROCESS_REPLICA_INDICES,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -20,6 +22,9 @@
   const steps = [{
     caption: 'Two copies take turns: A and C use copy 0, and B uses copy 1. A\'s work is in copy 0, so its saved binding sends it there again.',
     captionZh: '两个副本轮流接：A、C 去第 0 份，B 去第 1 份。A 的记录在第 0 份；下次照绑定，仍去那里。',
+  }, {
+    caption: 'One request keeps the same copy across both stages. req0 uses copy 0; req1 uses copy 1.',
+    captionZh: '同一请求的两个 stage 用同一副本。req0 用第 0 份，req1 用第 1 份。',
   }, {
     caption: 'Finishing A removes its work record, but its result-wait record stays. Collecting the result clears that record and frees A\'s name.',
     captionZh: 'A 做完后，工作记录删掉，等结果的记录还在。结果取走后，这张记录也删掉，名字 A 才能给新请求用。',
@@ -39,7 +44,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 3, 3, 5, 7];
+  const PHASE_COUNTS = [4, 5, 3, 3, 5, 7];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -66,8 +71,8 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const PHONE_HEIGHTS = [940, 720, 900, 950, 1000];
-  const DESKTOP_HEIGHTS = [530, 450, 500, 520, 510];
+  const PHONE_HEIGHTS = [940, 980, 720, 900, 950, 1000];
+  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 520, 510];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
@@ -97,11 +102,16 @@
   ].map((panel, i) => phone
     ? { ...panel, x: 15, y: 100 + i * 250, w: 270, h: 220 }
     : { ...panel, x: 20 + i * 240, y: 100, w: 200, h: 310 }));
+  const [decodeStage, postprocessStage] = PROCESS_REPLICA_EXAMPLE.memberStages;
+  const processChoices = $derived(phase === 0 ? 0 : phase >= 4 ? PROCESS_REPLICA_EXAMPLE.replicaCount : 1);
+  const projectionPanels = $derived(PROCESS_REPLICA_INDICES.map((index) => phone
+    ? { index, x: 15, y: 120 + index * 400, w: 270, h: 330 }
+    : { index, x: 35 + index * 350, y: 120, w: 300, h: 330 }));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 2 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 3 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -160,8 +170,64 @@
       {/each}
       </g>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('This step covers binding, not completion or abort.', '本步只讲绑定，不讲完成或取消。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when can another request use the name A?', '下一步：名字 A 什么时候能给新请求用？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how does one choice cover two stages?', '下一步：一次选择怎样管住两个 stage？')}</text>
       {:else if step === 1}
+      <defs>
+        <marker id="projection-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
+        </marker>
+        <marker id="projection-arrow-active" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--accent)" />
+        </marker>
+      </defs>
+      <text x={phone ? 5 : 20} y="20" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="20" class="tag strong">{PROCESS_REPLICA_EXAMPLE.process} = {t('one process with two stages', '一个进程，里面有两个 stage')}</text>
+      <text x={phone ? 5 : 20} y="44" class="pt">·</text>
+      <text x={phone ? 15 : 30} y="44" class="tag">{decodeStage} → {postprocessStage} · {t('one request keeps one copy', '同一请求不换副本')}</text>
+      <text data-projection="choices" data-choice-count={processChoices} x={phone ? 15 : 30} y="70" class="mono strong">{phone ? 'choices' : 'process choices'} = {processChoices} · {t(phone ? 'admissions, not stage visits' : 'admission selections, not stage visits', '选副本，不是 stage 运行次数')}</text>
+      <rect x={phone ? 15 : 30} y="84" width="10" height="10" rx="2" fill="var(--accent)" />
+      <text x={phone ? 31 : 46} y="93" class="tag">{t('blue = saved binding and its route', '蓝 = 记住的绑定和路线')}</text>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+
+      {#each projectionPanels as panel}
+        {@const requestId = `req${panel.index}`}
+        {@const chosen = panel.index === 0 ? phase >= 1 : phase >= 4}
+        {@const decodeActive = panel.index === 0 ? phase >= 2 : phase >= 4}
+        {@const postActive = panel.index === 0 ? phase >= 3 : phase >= 4}
+        <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={panel.x + 15} y={panel.y + 25} class="rowlabel">{PROCESS_REPLICA_EXAMPLE.process}@r{panel.index}</text>
+
+        <g opacity={panel.index === 0 || phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={panel.x + 15} y={panel.y + 43} width={panel.w - 30} height="34" rx="7" fill="white" stroke={chosen ? 'var(--accent)' : 'var(--line)'} />
+          <text x={panel.x + 27} y={panel.y + 65} class="legend strong">{requestId}</text>
+          <text x={panel.x + panel.w - 27} y={panel.y + 65} text-anchor="end" class="tag">{chosen ? t(`chose copy ${panel.index}`, `选了第 ${panel.index} 份`) : t('arrived', '到达')}</text>
+          <line x1={panel.x + panel.w / 2} y1={panel.y + 79} x2={panel.x + panel.w / 2} y2={panel.y + 91} stroke={decodeActive ? 'var(--accent)' : 'var(--muted)'} stroke-width="1.4" marker-end={decodeActive ? 'url(#projection-arrow-active)' : 'url(#projection-arrow)'} />
+        </g>
+
+        <rect data-projection={`decode-${panel.index}`} x={panel.x + 15} y={panel.y + 95} width={panel.w - 30} height="65" rx="8" fill="white" stroke={decodeActive ? 'var(--accent)' : 'var(--line)'} />
+        <text x={panel.x + 27} y={panel.y + 121} class="mono strong">{decodeStage}@r{panel.index}</text>
+        <text x={panel.x + 27} y={panel.y + 146} class="legend">{decodeActive ? `${requestId} · ${t('on this route', '在这条路线上')}` : t('not used yet', '还没用到')}</text>
+
+        <line x1={panel.x + panel.w / 2} y1={panel.y + 163} x2={panel.x + panel.w / 2} y2={panel.y + 188} stroke={postActive ? 'var(--accent)' : 'var(--muted)'} stroke-width="1.4" marker-end={postActive ? 'url(#projection-arrow-active)' : 'url(#projection-arrow)'} />
+        <text x={panel.x + panel.w / 2 + 12} y={panel.y + 180} class="tag">{postActive ? t('same binding', '同一绑定') : t('hand-off', '交接')}</text>
+
+        <rect data-projection={`post-${panel.index}`} x={panel.x + 15} y={panel.y + 195} width={panel.w - 30} height="65" rx="8" fill="white" stroke={postActive ? 'var(--accent)' : 'var(--line)'} />
+        <text x={panel.x + 27} y={panel.y + 221} class="mono strong">{postprocessStage}@r{panel.index}</text>
+        <text x={panel.x + 27} y={panel.y + 246} class="legend">{postActive ? `${requestId} · ${t('on this route', '在这条路线上')}` : t('not used yet', '还没用到')}</text>
+
+        <g data-projection={`binding-${panel.index}`} opacity={chosen ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={panel.x + 15} y={panel.y + 275} width={panel.w - 30} height="42" rx="7" fill="white" stroke="var(--accent)" />
+          <text x={panel.x + 27} y={panel.y + 292} class="tag">{requestId} · {t('saved binding', '记住的绑定')}</text>
+          <text x={panel.x + 27} y={panel.y + 309} class="mono strong">{decodeStage}: {panel.index} · {postprocessStage}: {panel.index}</text>
+        </g>
+      {/each}
+
+      {#if phase >= 3}
+        <text data-projection="summary" x={W / 2} y={phone ? 890 : 490} text-anchor="middle" class="legend strong">{phase >= 4 ? t('req0 used copy 0 twice; req1 used copy 1 twice.', 'req0 → 0、0；req1 → 1、1') : t('The hand-off did not choose again: choices stayed at 1.', '交接没有重新选择：次数仍是 1。')}</text>
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Test bindings + policy counter; no execution.' : 'Bindings from the CPU test; counter from the policy; no execution or timing.', '绑定来自 CPU 测试，计数来自策略；不运行或计时。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: when can another request use the name A?', '下一步：名字 A 什么时候能给新请求用？')}</text>
+      {:else if step === 2}
       <defs>
         <marker id="release-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
@@ -189,7 +255,7 @@
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Normal completion only; memory cleanup is not drawn.', '只讲正常做完；不画显存清理。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: what changes if A is cancelled?', '下一步：如果 A 没做完就被取消，会怎样？')}</text>
-      {:else if step === 2}
+      {:else if step === 3}
       <defs>
         <marker id="abort-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
@@ -227,7 +293,7 @@
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Cleanup calls shown; GPU page operations not drawn' : 'Cleanup calls are named; physical GPU page operations are not drawn.', '标出清理调用，不画物理 GPU 页操作。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
-      {:else if step === 3}
+      {:else if step === 4}
       <text x={phone ? 15 : 30} y="20" class="tag strong">partial_results = {t('terminal results waiting for the rest', '先到的末端结果在这里等其余结果')}</text>
       <rect x={phone ? 15 : 30} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 31 : 46} y={phone ? 47 : 43} class="tag">{t('result arrived', '结果到了')}</text>
@@ -316,3 +382,9 @@
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
+
+<style>
+  .viz[data-animation-step='1'] .tag,
+  .viz[data-animation-step='1'] .mono,
+  .viz[data-animation-step='1'] .footnote { font-size: 11px; }
+</style>

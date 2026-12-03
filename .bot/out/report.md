@@ -1,3 +1,16 @@
+## 2026-12-03 10:56 PST · lane k1 · Omni-73 Chapter 3 Step 2 整进程绑定与交接
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a5b6c66d`，工作树干净。ConfigToRuntime 已由 `a1c54f8c／6503f836` 收尾，Chapter 2 整进程复制已由 `c58e46aa` 落树；本轮不返工这些待审材料，也不进入 Chapter 4 Step 5、Chapter 5 Step 6 或其他书。接着 Chapter 2 的 `tail` 展开，补 Chapter 3 Step 1 deep 已点名但舞台未演的 member-stage projection 与 downstream hand-off。新增 Step 2，旧 Steps 2–5 机械顺延为 Steps 3–6；同步 Chapter 12／14 和 plan 的回指，不改它们的机制。第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制与来源**：pinned `sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84` 的 `tests/unit_test/pipeline/test_replicas.py:334-363` 给出 req0 `{decode:0, postprocess:0}` 与 req1 `{decode:1, postprocess:1}`；`replicas.py:304-356` 每个多副本进程只选一次并写到每个成员 stage；`coordinator.py:610-620,667-674` 把字典交给入口；`stage/runtime.py:232-271,2027-2033` 保存、解析目标并传递同一字典。五相形成 req0 选择、进入 `decode@r0`、交到 `postprocess@r0`，再形成 req1 的第 1 份路线。进程选择计数在交接时保持 1，req1 到来才变 2。台上明确绑定来自 CPU 测试、计数来自策略，不把测试写成执行轨迹。
+- **独立冷读返工**：首轮 **NO-GO，易读 11/12、原十二项 22/24**，指出 `process choices` 没有台上大白话，以及 `waiting／working here` 会把路线误读成排队或同时执行。台上补「选副本，不是 stage 运行次数」，改用 `on this route／not used yet`，并在舞台、MDX 和双语 deep 区分测试绑定与策略计数。transcript 连续两次生成一致后，同一 reviewer 终审 **scoped GO，剩余 must-fix 0**。R1 为「一个请求在第一站选了哪一份，第二站还用同一份，不会重新再选。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。这里只补 Omni-73 的一处来源缺口，不自行关闭整项或整章。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-binding-projection-audit/report.json` 为 **14 entries、30 舞台状态、24/24 机制转变、8 drawer 状态、`failures=[]`、`negativeControlDetected=true`**。覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 和全部五相，逐相核对选择计数、两份绑定、两条路线、交接不重选、ARIA、旧执行措辞反例、文字重叠、SVG 出界、caption 与页面横溢；最低 **10.247306034482758 CSS px**。drawer 覆盖英中 1440／360／390／430 px，检查正文、KaTeX、表格、代码容纳、drawer 打开后的舞台字号、焦点进入、Tab 圈定、Escape 关闭和焦点返回。可复跑 `BASE=http://localhost:4682/learning-sglang OUT=.bot/out/omni73-binding-projection-audit node .bot/out/omni73-binding-projection-audit.mjs`。
+- **硬门**：最终 `npm run build` **81 页**通过；Chapter 3 transcript 连续两次生成一致，**6 步、0 flags、1,602 词**，SHA-256 `8d9bd47c2e2160ac45648775b83411178ded1a586dc71422d43d470dd4e10cf9`；全章 readability **6 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 03／12／14`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 2 中文三宽度字号门及 `git diff --check` 全过。Chapter 14 transcript 只因回指步号更新。未跑全站回归。
+- **证据边界**：代表图 `.bot/out/omni73-binding-projection-audit/s2-en-desktop-direct-p4.png`、`s2-zh-desktop-direct-p4.png`、`s2-zh-390-direct-p4.png` 及 8 张 drawer 图已生成，共 **38 张状态截图**；当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过。结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或主人最终视觉验收。
+- **环境与清理**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4682** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4682`，打开 `http://localhost:4682/learning-sglang/omni/ch/03-request-binding/?step=2`。
+- **剩余**：Omni-73 其余来源覆盖缺口留待后续单元；本轮没有关闭 review.md 中的 finding，也不改变其他 fixed verdict 或 queued 作者材料。下一轮先重读 direction 与 review。
+
+---
+
 ## 2026-12-03 10:29 PST · lane k2 · ML-103 高度敏感复测、ML-78／80 核验与报告更正
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3098cdfd`，工作树干净。按复核先更正上轮报告，再核验 ML-78→ML-80；既有修复已落树，因此没有重复改写。随后只补 Gap A：在桌面媒体规则中为 Step 5（`data-animation-step="4"`）增加 24px 脚注。Step 6 仍用 16px，Steps 1–5 的其他可见文字、ML-104、ML-57／58／64 及其他 queued 项均未改；`.bot/memory/` 未动。

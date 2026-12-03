@@ -81,7 +81,7 @@ Sources: <code>docs/developer_reference/<wbr>full_duplex_guide.md:391-397,1582-1
 
 ### What the fence does not mean
 
-The fence is not global undo. It cannot erase audio that the connection already took or sound that the listener already played. It also does not prove that every owner stopped at one timestamp. Ch. 3 Step 3 showed why abort publication and stage acknowledgement are different events.
+The fence is not global undo. It cannot erase audio that the connection already took or sound that the listener already played. It also does not prove that every owner stopped at one timestamp. Ch. 3 Step 4 showed why abort publication and stage acknowledgement are different events.
 
 The graph retains interrupted reply IDs so late tools cannot attach old work to a new answer. This is separate from the model-specific history repair in the next three steps.
 

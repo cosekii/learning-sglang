@@ -277,7 +277,7 @@ The next step separates queue cleanup from request-ID release.
 ### On the stage
 
 - The left panel is an early close for constructed `req-1`, with no cap failure. It starts with 12 B unread and retained output so far. The first abort fails before queue cleanup. The queue and backlog then fall to 0 B, while `requests[req-1]` and the output so far remain until the explicit cleanup.
-- “Reserved” means the request's name is still taken. The `requests` map holds work records. Ch. 3 Step 2 showed that record and the request's taken name.
+- “Reserved” means the request's name is still taken. The `requests` map holds work records. Ch. 3 Step 3 showed that record and the request's taken name.
 - The right panel is an alternative cap-failure case for `req-1`. Its output so far is already empty because failure handling clears `partial_results` even when the abort broadcast fails. The failed abort precedes the error read or reader close and the subsequent queue cleanup. The request ID remains taken until the explicit cleanup.
 - The lower panel shows the order: abort not delivered, reader cleanup with no background release, external `await abort("req-1")` or coordinator stop, then cleanup done. `request_id_is_reserved("req-1")` stays true through the first three states and becomes false only in the last. The constructed last state follows a successful explicit retry; the stop alternative also ends with released maps, not with `run_abort` delivery.
 - “Output so far” on the stage names `partial_results`, the saved output from unfinished request work. Both top panels and the final card use that same plain label.

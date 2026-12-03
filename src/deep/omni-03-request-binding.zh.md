@@ -35,7 +35,7 @@ $$
 
 ### 源码怎样保存并使用
 
-协调器在请求进入时调用 `assign_replica_bindings`。默认策略为每个多副本进程各留一个计数器，从 0 开始，每次加 1，再对副本数取余。一个进程含有多个 stage 时，同一次选择会写到这些 stage 上；不同多副本进程分别选择，不能把它们想成一个全局大副本组。
+协调器在请求进入时调用 `assign_replica_bindings`。默认策略为每个多副本进程各留一个计数器，从 0 开始，每次加 1，再对副本数取余。不同多副本进程分别选择，不能把它们想成一个全局大副本组。第 2 步展示同一次选择怎样写到进程里的每个 stage 上。
 
 每份副本各自保存请求状态，例如 KV cache 和 sampler state；另一份副本不会自动持有同一份记录。本图把这些算到一半的记录简写为「A 的记录」，用来解释为什么后续交接要沿用旧副本。
 
@@ -56,9 +56,68 @@ $$
 
 ### 接下来
 
-下一步先看正常完成：结果已经出来以后，名字 A 为什么还不能马上给新请求用。主动取消放在再下一步。
+下一步沿用第 2 章第 2 步的两个 stage 组成的 `tail` 进程，看一次副本选择怎样管住两个 stage，并随请求完成它们的交接。
 
-## 第 2 步 · 正常完成后，请求名字何时可复用
+## 第 2 步 · 一次进程选择管住每个成员 stage
+
+> **一句话：** 一次选择把 `tail` 里的每个 stage 绑定到同一份，所以 req0 走 `decode@r0 → postprocess@r0`，req1 的两个 stage 都走第 1 份。
+
+### 图上是什么
+
+- 本例沿用第 2 章第 2 步的独立 CPU 测试。一个 `tail` 逻辑进程包含 `decode → postprocess`，展开成 `tail@r0` 和 `tail@r1`。测试给出两份绑定字典，不提供执行轨迹或计数；计数来自策略。本步不讲 GPU 工作或耗时。
+- **进程选择计数**记录为 `tail` 选了几次副本，不是记录 stage 跑了几次。计数从 0 开始。第一个请求 req0 选中第 0 份，保存 `decode: 0 · postprocess: 0`，计数变成 1。
+- req0 进入 `decode@r0`。交接时读取保存的绑定，把第二个 stage 解析为 `postprocess@r0`。这里没有第二次选择，计数仍是 1。
+- 第二个请求 req1 选中第 1 份，保存 `decode: 1 · postprocess: 1`。它的两个 stage 都走第 1 份，计数变成 2。
+- 蓝框和蓝色箭头表示保存的绑定及它选中的路线。灰色 stage 表示对应请求还没用到它。
+
+### 公式
+
+对请求 $q$，$B(\mathrm{tail},q)$ 为整个进程选出一份。每个成员 stage $s$ 都保存同一个结果：
+
+$$
+\begin{aligned}
+r_q&=B(\mathrm{tail},q),\\
+b_{q,s}&=r_q\qquad(s\in S_{\mathrm{tail}})
+\end{aligned}
+$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $q$ | request id | 固定测试里的 `req0` 或 `req1` |
+| $B(\mathrm{tail},q)$ | 这个逻辑进程的一次 round-robin 选择 | `RoundRobinBindingPolicy.bind` |
+| $r_q$ | 请求 $q$ 选中的副本编号 | 进程选择计数 |
+| $S_{\mathrm{tail}}$ | `{decode, postprocess}` | 第 2 章第 2 步 |
+| $b_{q,s}$ | 请求 $q$ 在 stage $s$ 保存的副本编号 | `assign_replica_bindings` |
+
+### 代入图上的数
+
+| 成员 stage $s$ | req0 的 $b_{0,s}$ | req1 的 $b_{1,s}$ |
+|---|---:|---:|
+| `decode` | 0 | 1 |
+| `postprocess` | 0 | 1 |
+
+req0 进入时，计数从 $0\to1$；交接时仍是 1；req1 进入时再从 $1\to2$。同一请求经过两个 stage，也只选一次进程副本。
+
+### 消息细节 · 图外说明
+
+协调器把按 stage 名记录编号的字典放进 `SubmitMessage`。接收方 stage 用 `setdefault` 按 request id 保存副本。解析目标时读取目标 stage 在这份字典里的编号，本地交接再把同一份字典传给下游。图画的是保存的值和走出的路线，不画这些消息类。
+
+### 边界与出处
+
+本例只讲一个多副本进程。另一个多副本进程有自己的计数器，图中未画。本例不声称生产环境的请求一定依次到达，也不测量负载均衡效果。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd<wbr>ee3bfe6f<wbr>fc7cbc84</code>：
+
+- [固定 CPU 测试给出的 req0、req1 绑定：`tests/unit_test/pipeline/test_replicas.py:334-363`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/tests/unit_test/pipeline/test_replicas.py#L334-L363)。
+- [每个多副本进程只选一次，再写到每个成员 stage：`sglang_omni/pipeline/replicas.py:304-356`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/replicas.py#L304-L356)。
+- [进入时分配，以及字典随 `SubmitMessage` 发送：`sglang_omni/pipeline/coordinator.py:610-620,667-674`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L610-L674)。
+- [按请求保存、解析目标及本地交接传递：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:232-271,2027-2033</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L232-L271)。
+
+### 接下来
+
+下一步回到请求 A，看正常完成：结果已经出来以后，名字 A 为什么还不能马上给新请求用。
+
+## 第 3 步 · 正常完成后，请求名字何时可复用
 
 > **一句话：** A 做完只删掉工作记录；调用方取走结果并清掉剩下的登记后，名字 A 才能给新请求用。
 
@@ -120,7 +179,7 @@ $$
 
 下一步看 A 没做完就被取消时，协调器会多发什么消息，哪些记录仍需等收尾。
 
-## 第 3 步 · 取消后，同名请求不能直接进入
+## 第 4 步 · 取消后，同名请求不能直接进入
 
 > **一句话：** 取消会清掉 A 的工作记录，但每个 stage 都留下 A 的取消标记；同名 A 再来会被拒绝，要换新的 request id。
 
@@ -177,7 +236,7 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 下一步给 A 两个末端结果，看第一份先存在哪里、第二份怎样凑成合并结果，以及取消会清掉什么。
 
-## 第 4 步 · 两份末端结果合并或清空
+## 第 5 步 · 两份末端结果合并或清空
 
 > **一句话：** 第一份末端结果先存进 `partial_results`；第二份到齐后合成一个字典，取消则把部分结果清空。
 
@@ -237,7 +296,7 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 下一步打开有编号的 session，固定使用一组 owner，看它们怎样倒序关闭，以及旧开场编号为什么失效。
 
-## 第 5 步 · session 关闭 owner，旧票号失效
+## 第 6 步 · session 关闭 owner，旧票号失效
 
 > **一句话：** session 按相反顺序关闭固定 owner，全部确认后才删除记录；同名的新开场会让旧票号失效。
 

@@ -35,7 +35,7 @@ The three `talker_ar` bindings are therefore 0, 1 and 0. These values follow fro
 
 ### How the source saves and uses a binding
 
-At admission, the coordinator calls `assign_replica_bindings`. The default policy keeps one counter per replicated process, starts at zero, increments it for each selection, and takes the remainder modulo the replica count. When a process contains several stages, that one choice is projected onto every member stage. Separate replicated processes choose separately; they do not form one global replica group.
+At admission, the coordinator calls `assign_replica_bindings`. The default policy keeps one counter per replicated process, starts at zero, increments it for each selection, and takes the remainder modulo the replica count. Separate replicated processes choose separately; they do not form one global replica group. Step 2 shows how one choice covers every member stage.
 
 Each replica holds its own request state, including KV cache and sampler state. Another replica does not automatically hold the same record. The picture shortens this half-finished state to “A's record” to explain why later hand-offs keep the old replica.
 
@@ -56,9 +56,68 @@ Sources on <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd
 
 ### Next
 
-The next step follows normal completion to explain why the name A cannot be reused as soon as its result is ready. Active cancellation comes after that.
+The next step uses the two-stage `tail` process from Ch. 2 Step 2. It shows how one replica choice covers both stages and stays with the request during their hand-off.
 
-## Step 2 · When a completed request's name can be reused
+## Step 2 · One process choice covers every member stage
+
+> **In one sentence:** One choice binds every stage in `tail` to the same copy, so req0 follows `decode@r0 → postprocess@r0`, and req1 follows copy 1 for both stages.
+
+### What the picture shows
+
+- This is the independent CPU test process from Ch. 2 Step 2. One logical `tail` process contains `decode → postprocess`, with copies `tail@r0` and `tail@r1`. The test supplies the two binding dictionaries, not an execution trace or the counter; the counter comes from the policy. No GPU work or timing is claimed.
+- The **process-choice counter** counts replica selections for `tail`, not stage visits. It starts at 0. The first request, req0, selects copy 0 and saves `decode: 0 · postprocess: 0`; the counter becomes 1.
+- Req0 enters `decode@r0`. Its hand-off reads the saved binding and resolves the second stage as `postprocess@r0`. No second selection occurs, so the counter stays at 1.
+- The second request, req1, selects copy 1 and saves `decode: 1 · postprocess: 1`. Its complete route uses copy 1 for both stages, and the counter becomes 2.
+- Blue borders and arrows mark a saved binding and the route it selects. A grey stage is not being used by that request yet.
+
+### Formula
+
+For request $q$, let $B(\mathrm{tail},q)$ select one replica for the whole process. The same result is bound to each member stage $s$:
+
+$$
+\begin{aligned}
+r_q&=B(\mathrm{tail},q),\\
+b_{q,s}&=r_q\qquad(s\in S_{\mathrm{tail}})
+\end{aligned}
+$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $q$ | Request id | `req0` or `req1` in the pinned test |
+| $B(\mathrm{tail},q)$ | One round-robin choice for this logical process | `RoundRobinBindingPolicy.bind` |
+| $r_q$ | Replica index selected for request $q$ | The process-choice counter |
+| $S_{\mathrm{tail}}$ | `{decode, postprocess}` | Ch. 2 Step 2 |
+| $b_{q,s}$ | Replica index saved for request $q$ at stage $s$ | `assign_replica_bindings` |
+
+### The numbers on the stage
+
+| Member stage $s$ | $b_{0,s}$ for req0 | $b_{1,s}$ for req1 |
+|---|---:|---:|
+| `decode` | 0 | 1 |
+| `postprocess` | 0 | 1 |
+
+The counter advances $0\to1$ for req0, stays at 1 during the hand-off, then advances $1\to2$ for req1. Two stage visits by one request still use one process choice.
+
+### Message detail · not drawn
+
+The coordinator puts the stage-keyed dictionary in `SubmitMessage`. The receiving stage saves a copy by request id with `setdefault`. Target resolution reads the target stage's index from that dictionary, and the local hand-off passes the same dictionary downstream. The stage draws the saved values and resulting route, not the message classes.
+
+### Scope and sources
+
+This example covers one replicated process. Another replicated process has its own counter and is not drawn. The example does not claim that all requests arrive sequentially in production, and it does not measure load balance.
+
+Sources on <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd<wbr>ee3bfe6f<wbr>fc7cbc84</code>:
+
+- [The exact req0 and req1 bindings in the CPU test: `tests/unit_test/pipeline/test_replicas.py:334-363`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/tests/unit_test/pipeline/test_replicas.py#L334-L363).
+- [One policy call per replicated process, projected onto every member stage: `sglang_omni/pipeline/replicas.py:304-356`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/replicas.py#L304-L356).
+- [Assignment at admission and the dictionary in `SubmitMessage`: `sglang_omni/pipeline/coordinator.py:610-620,667-674`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/coordinator.py#L610-L674).
+- [Request-keyed records, target resolution and propagation during the local hand-off: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:232-271,2027-2033</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage/runtime.py#L232-L271).
+
+### Next
+
+The next step returns to request A and follows normal completion, explaining why its name cannot be reused as soon as its result is ready.
+
+## Step 3 · When a completed request's name can be reused
 
 > **In one sentence:** Finishing A removes only its work record; another request can use the name A after the caller collects the result and the remaining records clear.
 
@@ -120,7 +179,7 @@ Sources on <code>sglang-omni origin/main@<wbr>52aab78e<wbr>85f15da0<wbr>e85d1dbd
 
 The next step follows active cancellation: what extra message the coordinator sends, and which records still need cleanup.
 
-## Step 3 · An aborted request id cannot directly return
+## Step 4 · An aborted request id cannot directly return
 
 > **In one sentence:** Abort clears A's work record, but every stage keeps an abort marker for A; submitting A again is rejected, so the caller needs a fresh request id.
 
@@ -177,7 +236,7 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 The next step gives A two terminal results. It shows where the first result waits, how the second completes the merged answer, and what abort clears.
 
-## Step 4 · Two terminal results merge or clear
+## Step 5 · Two terminal results merge or clear
 
 > **In one sentence:** The first terminal result waits in `partial_results`; the second completes a merged dictionary, while abort clears the partial result instead.
 
@@ -237,7 +296,7 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 The next step opens a numbered session on fixed owners. It follows the reverse close and explains why an old opening number becomes stale.
 
-## Step 5 · A session closes owners and expires its old ticket
+## Step 6 · A session closes owners and expires its old ticket
 
 > **In one sentence:** A session closes its fixed owners in reverse order and deletes its record after every owner confirms; a later opening makes the old ticket stale.
 

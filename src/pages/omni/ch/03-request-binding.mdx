@@ -15,15 +15,17 @@ export const deep = await deepFor('omni-03-request-binding');
 
 Step 1 uses a teaching example with two `talker_ar` replicas, a fresh round-robin counter, and requests A, B, C admitted in that order. The resulting copy indices 0, 1, 0 come from SGLang-Omni's per-process round-robin policy. The example shows binding and reuse only; it does not measure load or claim that concurrent arrivals always have this order.
 
-Step 2 follows a normal non-streaming request A. Its result-ready state has no `requests[A]` entry but still has `completion_futures[A]`; the name becomes reusable only after the caller collects the result and cleanup removes the remaining registrations. This example does not cover abort or memory cleanup.
+Step 2 continues the CPU `tail` example from Ch. 2 Step 2. The process-level policy chooses once per request: req0 saves `{decode: 0, postprocess: 0}`, and req1 saves `{decode: 1, postprocess: 1}`. The receiver reuses that dictionary during the logical hand-off instead of running round-robin again. The stage shows both complete routes and the process-choice counter. The bindings come from the unit test, while the counter comes from the policy rather than an execution trace. It does not draw message classes, GPUs, or timing.
 
-Step 3 broadcasts A's abort to both copies, including the copy that did no A work. A reused name could go to either copy, so both apply the same ban; this keeps late old work from being attached to a new A. Panel 2 is a later snapshot after both copies handle the message; it is not a stage acknowledgement, and the coordinator does not wait for one. The waiting caller receives a cancellation error, and its result-wait record is removed during caller cleanup. A's abort marker has no fixed release time: while it remains, A is rejected. It may later be removed by trimming; the deep dive covers that policy and its reuse consequence. D only passes the name check here, not a claim that it has started running. Each stage calls `comm.cleanup(A)` between recording the abort and clearing request state. Shared KV pages exposed by `DataReady` still wait for the receiver's terminal ACK before their lease is released. The figure omits transient coordinator task records and physical GPU page operations. The next step asks where the first of two terminal results waits.
+Step 3 follows a normal non-streaming request A. Its result-ready state has no `requests[A]` entry but still has `completion_futures[A]`; the name becomes reusable only after the caller collects the result and cleanup removes the remaining registrations. This example does not cover abort or memory cleanup.
 
-Step 4 constructs two terminal stages named `audio` and `text`. Their result keys come from the logical stage names, and `A0` and `A1` are teaching values rather than measured output. The normal and abort branches share the same first result. The next step follows a numbered session through cleanup.
+Step 4 broadcasts A's abort to both copies, including the copy that did no A work. A reused name could go to either copy, so both apply the same ban; this keeps late old work from being attached to a new A. Panel 2 is a later snapshot after both copies handle the message; it is not a stage acknowledgement, and the coordinator does not wait for one. The waiting caller receives a cancellation error, and its result-wait record is removed during caller cleanup. A's abort marker has no fixed release time: while it remains, A is rejected. It may later be removed by trimming; the deep dive covers that policy and its reuse consequence. D only passes the name check here, not a claim that it has started running. Each stage calls `comm.cleanup(A)` between recording the abort and clearing request state. Shared KV pages exposed by `DataReady` still wait for the receiver's terminal ACK before their lease is released. The figure omits transient coordinator task records and physical GPU page operations. The next step asks where the first of two terminal results waits.
 
-Step 5 constructs session name `S`, opening numbers 7 and 8, and three fixed owners. These values make the reverse close and stale-identity check visible; they are not timings or a capacity measurement. The next chapter asks when the bound copy may start computing.
+Step 5 constructs two terminal stages named `audio` and `text`. Their result keys come from the logical stage names, and `A0` and `A1` are teaching values rather than measured output. The normal and abort branches share the same first result. The next step follows a numbered session through cleanup.
 
-Source revisions: Steps 1–2 use `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`; Steps 3–5 use `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. The deep dive lists the exact files and lines.
+Step 6 constructs session name `S`, opening numbers 7 and 8, and three fixed owners. These values make the reverse close and stale-identity check visible; they are not timings or a capacity measurement. The next chapter asks when the bound copy may start computing.
+
+Source revisions: Steps 1–3 use `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`; Steps 4–6 use `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`. The deep dive lists the exact files and lines.
 
 </details>
 
@@ -32,14 +34,16 @@ Source revisions: Steps 1–2 use `sglang-omni origin/main@52aab78e85f15da0e85d1
 
 第 1 步构造两个 `talker_ar` 副本、从 0 开始的轮流计数器，以及按 A、B、C 顺序进入的请求。副本编号 0、1、0 来自 SGLang-Omni 按进程轮流分配的策略。本例只讲绑定和复用，没有测量负载，也不声称并发请求永远按这个顺序进入。
 
-第 2 步跟随正常完成的非流式请求 A。结果已出时，`requests[A]` 已删除，但 `completion_futures[A]` 还在；调用方取走结果并清掉剩余登记后，这个名字才能复用。本例不讲取消或显存清理。
+第 2 步沿用第 2 章第 2 步的 CPU `tail` 例子。进程级策略为每个请求只选一次：req0 保存 `{decode: 0, postprocess: 0}`，req1 保存 `{decode: 1, postprocess: 1}`。接收方在逻辑交接时复用这份字典，不再跑一次 round-robin。图画出两条完整路线和进程选择计数。绑定来自单测，计数来自策略，不是执行轨迹。图中不画消息类、GPU 或耗时。
 
-第 3 步把 A 的取消消息广播到两个副本，连没做过 A 的那份也收到。同名请求可能轮到任一份，所以两份都拒绝旧名字，旧活晚到也不会算给新 A。第 2 格是两份都处理完消息后的快照，不表示它们向协调器回了确认，协调器也不等确认。等结果的调用方会收到取消错误，等结果记录在调用方收尾时删除。取消标记没有固定释放时间：标记还在就拒绝 A。之后裁剪可能删掉它；深入讲解会讲裁剪规则和删掉后的结果。这里的 D 只通过名字检查，不表示已经开始运行。每个 stage 在记下取消后、清理请求状态前调用 `comm.cleanup(A)`。`DataReady` 已开放的共享 KV 页仍要等接收方的终态 ACK，才释放对应 lease。图中不画协调器的临时任务记录和物理 GPU 页操作。下一步问两个末端结果中的第一份先存在哪里。
+第 3 步跟随正常完成的非流式请求 A。结果已出时，`requests[A]` 已删除，但 `completion_futures[A]` 还在；调用方取走结果并清掉剩余登记后，这个名字才能复用。本例不讲取消或显存清理。
 
-第 4 步构造名叫 `audio` 和 `text` 的两个末端 stage。结果字典的键来自逻辑 stage 名，`A0` 和 `A1` 是教学值，不是实测输出。正常和取消两条分支共用第一份结果。下一步跟随有编号的 session 看清理。
+第 4 步把 A 的取消消息广播到两个副本，连没做过 A 的那份也收到。同名请求可能轮到任一份，所以两份都拒绝旧名字，旧活晚到也不会算给新 A。第 2 格是两份都处理完消息后的快照，不表示它们向协调器回了确认，协调器也不等确认。等结果的调用方会收到取消错误，等结果记录在调用方收尾时删除。取消标记没有固定释放时间：标记还在就拒绝 A。之后裁剪可能删掉它；深入讲解会讲裁剪规则和删掉后的结果。这里的 D 只通过名字检查，不表示已经开始运行。每个 stage 在记下取消后、清理请求状态前调用 `comm.cleanup(A)`。`DataReady` 已开放的共享 KV 页仍要等接收方的终态 ACK，才释放对应 lease。图中不画协调器的临时任务记录和物理 GPU 页操作。下一步问两个末端结果中的第一份先存在哪里。
 
-第 5 步构造 session 名 `S`、开场编号 7 和 8，以及三个固定 owner。这些值用来展示倒序关闭和旧身份检查，不是耗时或容量实测。下一章问绑定的副本什么时候可以开始算。
+第 5 步构造名叫 `audio` 和 `text` 的两个末端 stage。结果字典的键来自逻辑 stage 名，`A0` 和 `A1` 是教学值，不是实测输出。正常和取消两条分支共用第一份结果。下一步跟随有编号的 session 看清理。
 
-源码版本：第 1、2 步使用 `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`；第 3～5 步使用 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。精确文件和行号见深入讲解。
+第 6 步构造 session 名 `S`、开场编号 7 和 8，以及三个固定 owner。这些值用来展示倒序关闭和旧身份检查，不是耗时或容量实测。下一章问绑定的副本什么时候可以开始算。
+
+源码版本：第 1～3 步使用 `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`；第 4～6 步使用 `sglang-omni origin/main@91d06c70b00746c0b2b84db12a318240db360f1d`。精确文件和行号见深入讲解。
 
 </details>
