@@ -76,9 +76,65 @@ YAML 给 `talker_ar` 和 `code2wav` 两个进程组都设置 `num_replicas: 2`�
 
 ### 接下来
 
-下一步把两个语音 stage 放进同一个进程，看共用进程和复制进程有什么区别。第 3 章再讲请求怎样选定一个副本、一直使用它，最后释放绑定。
+下一步复制一个含有两个 stage 的进程。第 3 章再讲请求怎样选定一个副本、一直使用它，最后释放绑定。
 
-## 第 2 步 · 两个 stage 共用一个进程
+## 第 2 步 · 复制整个逻辑进程
+
+> **一句话：** 复制会把逻辑进程 `tail` 的每个成员按同一个副本编号各复制一份，形成 `tail@r0` 和 `tail@r1`，共有 4 个 stage 实例，逻辑路线不变。
+
+### 图上是什么
+
+- 这是一个独立的 CPU 单测例子，用来检查一小段代码。这里的 `decode` 只是单测的 stage 名，不是第 1 步的 Qwen `decode`。单测先给出一个名为 `tail` 的逻辑进程，里面有两个按 `decode → postprocess` 顺序连接的成员 stage。`postprocess` 在这个小例子里表示最后整理结果。
+- 五个停驻相位展开同一份配置。第一相显示逻辑进程，第二相应用 `num_replicas = 2`，第三相形成 `tail@r0`，第四相形成 `tail@r1` 并显示最终数量，第五相显示不变的逻辑路线。
+- 橙框是进程边界，蓝框是成员 stage。每个进程里的灰色箭头保留 `decode → postprocess` 的逻辑顺序。
+- `tail@r0` 里有 `decode@r0` 和 `postprocess@r0`，`tail@r1` 里有 `decode@r1` 和 `postprocess@r1`。同一份的两个成员始终使用相同编号。
+- 编号从 0 开始，`@r0` 是第 1 份，`@r1` 是第 2 份。这些是展开后的实例名，stage 实例就是复制出来的一个成员 stage。逻辑路线仍使用 `decode` 和 `postprocess` 原名。
+
+### 公式
+
+$$M=2,\qquad R=2$$
+
+$$P=R,\qquad I=M\times R$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $M$ | 逻辑进程里的成员 stage 数 | 固定单测的 `decode` 和 `postprocess` |
+| $R$ | 要复制的整进程份数 | `num_replicas = 2` |
+| $P$ | 展开后的进程副本数 | `tail@r0` 和 `tail@r1` |
+| $I$ | 展开后的 stage 实例数 | 每个进程副本都有两个成员 stage |
+
+### 代入图上的数
+
+最终的 stage 实例数是：
+
+$$I=2\times2=4$$
+
+四个实例是 `decode@r0`、`postprocess@r0`、`decode@r1` 和 `postprocess@r1`。它们组成两个完整的进程副本，不是四个独立进程，也不是四种逻辑 stage。
+
+中间数量跟随动画变化。`tail@r0` 形成后，两份要求已有一份，包含两个 stage 实例。`tail@r1` 形成后，两份都齐了，共有四个 stage 实例。
+
+### 展开怎样保留成员和路线
+
+程序先编译逻辑进程计划，确定每个 stage 属于哪个进程，再开始复制。它复制每个成员 stage，把相同编号的副本放进 `process.name@rN`，并保留每个副本里的声明顺序。展开后的 stage 配置仍保留逻辑 `next` 和 `stream_to` 名称。之后发送数据时，程序才根据请求保存的副本绑定，把逻辑名字解析成具体实例。
+
+本图只到展开为止，不替请求选择实例。第 3 章第 1 步演示后面的选择和绑定。
+
+### 边界与出处
+
+这是固定单测的 CPU 例子。本步不画 GPU 位置、显存估算、时间或 Qwen 部署结论。
+
+以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>48ee40b2563492de95<wbr>efc952a0c7470db087d8a9</code>：
+
+- [每个成员按同一编号复制，并保留逻辑连线：<code>sglang_omni/pipeline/<wbr>replicas.py:153-164,214-230,242-248</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/replicas.py#L153-L164)。
+- [本图使用的 `tail` 单测和四个实例名：<code>tests/unit_test/pipeline/<wbr>test_replicas.py:144-170</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L144-L170)。
+- [保留逻辑 `next` 和 `stream_to` 的单测：<code>tests/unit_test/pipeline/<wbr>test_replicas.py:172-196</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L172-L196)。
+- [整进程副本和逻辑路线名称：<code>docs/basic_usage/<wbr>process_topology.md:55-60</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/docs/basic_usage/process_topology.md#L55-L60)。
+
+### 接下来
+
+下一步回到 Qwen 语音 stage，看两个 stage 共用进程时必须使用哪张 GPU。
+
+## 第 3 步 · 两个 stage 共用一个进程
 
 > **一句话：** `tp_size = 1` 的 stage 组成一个进程组时，不能跨多张 GPU。同卡配置把 `talker_ar` 和 `code2wav` 放进 GPU 0 的同一个进程，保留两个 stage 和 scheduler，交接可以留在进程内。
 
@@ -125,7 +181,7 @@ $$G_{\text{separate}}=\{0,1\}\to G_{\text{shared}}=\{0\}$$
 
 ### 边界与出处
 
-本步讲 `tp_size = 1` 的 stage 怎样分组，以及同组不能跨多张 GPU 的校验规则；一个 stage 怎样用多个进程，留到第 3 步。默认模型配置设置 `talker_gpu=1`，同卡子类设置 `talker_gpu=0`；两种配置里的 `code2wav` 都使用 `thinker_gpu=0`。进程分组本身不会选定 GPU 0。中间被拒相位是保留默认 GPU 分配、却共用进程名的构造配置。拓扑会在启动 worker 前拒绝这种跨卡进程组。
+本步讲 `tp_size = 1` 的 stage 怎样分组，以及同组不能跨多张 GPU 的校验规则；一个 stage 怎样用多个进程，留到第 4 步。默认模型配置设置 `talker_gpu=1`，同卡子类设置 `talker_gpu=0`；两种配置里的 `code2wav` 都使用 `thinker_gpu=0`。进程分组本身不会选定 GPU 0。中间被拒相位是保留默认 GPU 分配、却共用进程名的构造配置。拓扑会在启动 worker 前拒绝这种跨卡进程组。
 
 **选择边界 · 未画出：** Learning SGLang 第 18 章第 5 步展示同进程交接、不复制和接收方只读的约束，并给出 Qwen3-Omni 纯文字全 stage 共用进程流水线平均延迟下降 33% 的结果。这个结果没有测量 `talker_ar` 和 `code2wav`，也没有单独改变进程分组。本书第 8 章第 6–8 步讲单变量 A/B 方法。本步没有这两个语音 stage 的进程内存或排队实测，所以不选哪种摆法更好。
 
@@ -144,7 +200,7 @@ $$G_{\text{separate}}=\{0,1\}\to G_{\text{shared}}=\{0\}$$
 
 下一步看一个 stage 怎样通过张量并行使用多张 GPU；第 3 章再讲请求怎样选定并释放一个副本。
 
-## 第 3 步 · 一个 stage 用上两张 GPU
+## 第 4 步 · 一个 stage 用上两张 GPU
 
 > **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
 

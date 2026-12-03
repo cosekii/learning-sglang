@@ -25,6 +25,9 @@
     TP_EXAMPLE_GPU_IDS,
     TP_EXAMPLE_PROCESS_COUNT,
     TP_EXAMPLE_GPU_COUNT,
+    PROCESS_REPLICA_EXAMPLE,
+    PROCESS_REPLICA_INDICES,
+    PROCESS_REPLICA_STAGE_INSTANCE_COUNT,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -32,6 +35,9 @@
   const steps = [{
     caption: `Two speech stages get one more process each so queued requests can use different copies. Splitting first gives ${QWEN_SPEECH_DEFAULT_COPY_COUNT} processes; adding the copies gives ${QWEN_SPEECH_REPLICA2_COPY_COUNT}.`,
     captionZh: `两个语音 stage 各添一个进程，排队请求就能用不同副本。先拆成 ${QWEN_SPEECH_DEFAULT_COPY_COUNT} 个进程，再添成 ${QWEN_SPEECH_REPLICA2_COPY_COUNT} 个。`,
+  }, {
+    caption: `Replication copies the whole process. Each replica keeps both stages and their route, giving ${PROCESS_REPLICA_STAGE_INSTANCE_COUNT} stage copies.`,
+    captionZh: `复制的是整个进程。每份都保留两个 stage 和原路线，共有 ${PROCESS_REPLICA_STAGE_INSTANCE_COUNT} 个 stage 副本。`,
   }, {
     caption: `These two stages must use the same GPU to share a process. The colocated config moves talker_ar to GPU 0; both stages and schedulers stay.`,
     captionZh: `这两个 stage 要共用进程，就得同用一张 GPU。同卡配置把 talker_ar 挪到 GPU 0；stage 和 scheduler 仍各有两个。`,
@@ -45,7 +51,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 5];
+  const PHASE_COUNTS = [6, 5, 5, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -72,7 +78,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 850 : step === 1 ? 810 : 790) : 480);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 850 : step === 1 ? 900 : step === 2 ? 810 : 790) : 480);
   const panels = $derived(phone ? [
     { x: 15, y: 75, w: 270, h: 350, replica2: false },
     { x: 15, y: 440, w: 270, h: 350, replica2: true },
@@ -94,6 +100,17 @@
     { x: 20, y: 105, w: 325, h: 300, tp: false },
     { x: 375, y: 105, w: 325, h: 300, tp: true },
   ]);
+  const replicaPanels = $derived([
+    { x: phone ? 15 : 20, y: 85, w: phone ? 270 : 200, h: phone ? 220 : 260, replica: null },
+    ...PROCESS_REPLICA_INDICES.map((replica) => ({
+      x: phone ? 15 : 240 + replica * 240,
+      y: phone ? 325 + replica * 240 : 85,
+      w: phone ? 270 : 220,
+      h: phone ? 220 : 260,
+      replica,
+    })),
+  ]);
+  const logicalRoute = PROCESS_REPLICA_EXAMPLE.memberStages.join(' → ');
   const otherStages = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter(({ stage }) => stage !== 'talker_ar' && stage !== 'code2wav');
   const replicated = QWEN_SPEECH_DEFAULT_STAGE_PROCESSES.filter(({ stage }) => stage === 'talker_ar' || stage === 'code2wav');
   const copies = (stage: string) => QWEN_SPEECH_REPLICA2_STAGE_PROCESSES.filter((process) => process.stage === stage);
@@ -102,7 +119,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t(cur.caption, cur.captionZh) : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('One logical tail process becomes tail@r0 and tail@r1. Each replica keeps decode and postprocess with the same index and logical route, giving four stage copies', '一个 tail 逻辑进程变成 tail@r0 和 tail@r1。每份保留相同编号的 decode 和 postprocess，逻辑路线不变，共有四个 stage 副本') : step === 2 ? t(cur.caption, cur.captionZh) : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
       {#if step === 0}
       <text x={phone ? 15 : 30} y={phone ? 18 : 22} class="tag strong">copy = {t(phone ? 'one more stage process' : 'one more process for the same stage', '同一个 stage 多一个进程')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
@@ -173,8 +190,60 @@
         </text>
       {/each}
       <text x={W / 2} y={H - 25} text-anchor="middle" class="footnote">{t('Layout only · how many copies: Ch. 13 Steps 7–10', '只讲怎么摆 · 要几份：第 13 章第 7–10 步')}</text>
-      <text x={W / 2} y={H - 9} text-anchor="middle" class="footnote">{t('Next: what changes when stages share a process?', '下一步：两个 stage 共用进程会怎样？')}</text>
+      <text x={W / 2} y={H - 9} text-anchor="middle" class="footnote">{t('Next: what gets copied when a shared process is replicated?', '下一步：共用进程复制时，哪些东西一起复制？')}</text>
       {:else if step === 1}
+      <defs>
+        <marker id="replica-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
+        </marker>
+      </defs>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 8 : 10} />
+      <text x={phone ? 15 : 30} y="22" class="tag strong">replica = {t(phone ? 'a whole-process copy' : 'a copy of the whole process, not one stage alone', '整个进程的副本')}</text>
+      <text x={phone ? 15 : 30} y="44" class="tag">{t(phone ? 'logical = plan before copies · NEW TEST' : 'logical = the plan before copies · NEW CPU UNIT TEST', 'logical = 复制前的计划 · 新的 CPU 单测')}</text>
+      <rect x={phone ? 15 : 30} y="56" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <text x={phone ? 32 : 48} y="66" class="tag strong">{t('process boundary', '进程边界')}</text>
+      <rect x={phone ? 160 : 240} y="56" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 177 : 258} y="66" class="tag strong">{t(phone ? 'stage inside process' : 'member stage = one stage inside the process', '进程里的一个 stage')}</text>
+
+      {#each replicaPanels as panel}
+        {@const innerX = panel.x + 12}
+        {@const innerW = panel.w - 24}
+        {@const stageX = innerX + 12}
+        {@const stageW = innerW - 24}
+        {@const stageH = phone ? 44 : 52}
+        {@const firstY = panel.y + 58}
+        {@const secondY = firstY + stageH + (phone ? 18 : 28)}
+        {@const visible = panel.replica === null || phase >= panel.replica + 2}
+        <g data-spg="whole-process" data-process={panel.replica === null ? PROCESS_REPLICA_EXAMPLE.process : `${PROCESS_REPLICA_EXAMPLE.process}@r${panel.replica}`} data-replica={panel.replica === null ? 'logical' : panel.replica} opacity={visible ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--gen-soft)" fill-opacity="0.18" stroke="var(--gen)" stroke-width="1.6" />
+          <text x={innerX} y={panel.y + 22} class="rowlabel">{panel.replica === null ? `LOGICAL · ${PROCESS_REPLICA_EXAMPLE.process}` : `COPY r${panel.replica} · ${PROCESS_REPLICA_EXAMPLE.process}@r${panel.replica}`}</text>
+          <text x={innerX} y={panel.y + 42} class="tag">{panel.replica === null ? (phase === 0 ? 'CPU · before expansion' : `CPU · num_replicas = ${PROCESS_REPLICA_EXAMPLE.replicaCount}`) : t(`CPU · copy number ${panel.replica}`, `CPU · 副本编号 ${panel.replica}`)}</text>
+          {#each PROCESS_REPLICA_EXAMPLE.memberStages as stage, i}
+            {@const y = i === 0 ? firstY : secondY}
+            <g data-spg="replica-stage" data-stage={stage} data-replica={panel.replica === null ? 'logical' : panel.replica}>
+              <rect x={stageX} {y} width={stageW} height={stageH} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.3" />
+              <text x={stageX + 9} y={y + 19} class="mono strong">{stage}{panel.replica === null ? '' : `@r${panel.replica}`}</text>
+              <text x={stageX + 9} y={y + (phone ? 35 : 39)} class="tag">{stage === 'postprocess' ? t('final handling', '最后整理结果') : t('one stage inside the process', '进程里的一个 stage')}</text>
+            </g>
+          {/each}
+          <line data-spg="logical-route" x1={stageX + stageW / 2} y1={firstY + stageH + 3} x2={stageX + stageW / 2} y2={secondY - 4} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#replica-arrow)" />
+          <text x={innerX} y={panel.y + panel.h - 45} class="tag">process: {PROCESS_REPLICA_EXAMPLE.process}{panel.replica === null ? '' : `@r${panel.replica}`}</text>
+          <text x={innerX} y={panel.y + panel.h - 20} class="tag strong">{PROCESS_REPLICA_EXAMPLE.memberStages.length} {panel.replica === null ? t('member stages', '个成员 stage') : t('stage copies', '个 stage 副本')}</text>
+        </g>
+      {/each}
+
+      <text data-spg="replica-count" x={W / 2} y={phone ? 805 : 370} text-anchor="middle" class="legend strong">{phase < 2 ? t(`${PROCESS_REPLICA_EXAMPLE.memberStages.length} member stages · 1 logical process`, `${PROCESS_REPLICA_EXAMPLE.memberStages.length} 个成员 stage · 1 个逻辑进程`) : phase === 2 ? t(`1 / ${PROCESS_REPLICA_EXAMPLE.replicaCount} replicas · ${PROCESS_REPLICA_EXAMPLE.memberStages.length} stage copies`, `1 / ${PROCESS_REPLICA_EXAMPLE.replicaCount} 份 · ${PROCESS_REPLICA_EXAMPLE.memberStages.length} 个 stage 副本`) : t(`${PROCESS_REPLICA_EXAMPLE.memberStages.length} stages × ${PROCESS_REPLICA_EXAMPLE.replicaCount} replicas = ${PROCESS_REPLICA_STAGE_INSTANCE_COUNT} stage copies`, `${PROCESS_REPLICA_EXAMPLE.memberStages.length} 个 stage × ${PROCESS_REPLICA_EXAMPLE.replicaCount} 份 = ${PROCESS_REPLICA_STAGE_INSTANCE_COUNT} 个 stage 副本`)}</text>
+      <text data-spg="route-kept" x={W / 2} y={phone ? 828 : 395} text-anchor="middle" class="tag strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t(`logical route kept: ${logicalRoute}`, `逻辑路线不变：${logicalRoute}`)}</text>
+      <text data-spg="replica-now" x={W / 2} y={phone ? 851 : 420} text-anchor="middle" class="tag strong">now: {[
+        t('one logical process holds two stages in order', '1 个逻辑进程 · 两个 stage 按顺序相连'),
+        t('num_replicas = 2 requests two whole-process copies', 'num_replicas = 2 · 复制整个进程'),
+        t('tail@r0 keeps decode and postprocess together', 'tail@r0 · 两个 stage 在一起'),
+        t('tail@r1 pairs decode@r1 with postprocess@r1', 'tail@r1 的两个成员都用 r1'),
+        t('two replicas · four stage copies · route unchanged', '2 份 · 4 个 stage 副本 · 路线不变'),
+      ][phase]}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Small code check · test decode ≠ Step 1 decode' : 'Separate CPU unit test = small code check · test decode ≠ Step 1 decode · no request choice', phone ? '小代码检查 · 此 decode ≠ 第 1 步 decode' : '独立 CPU 单测 = 检查一小段代码 · 此 decode ≠ 第 1 步 decode · 不画请求选择')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: which GPU can a shared process use?', '下一步：共用进程能用哪张 GPU？')}</text>
+      {:else if step === 2}
       <defs>
         <marker id="group-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />

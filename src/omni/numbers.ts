@@ -131,6 +131,15 @@ export const QWEN_REPLICA2_TALKER_GPU_PERCENT = 12.3;
 export const QWEN_REPLICA2_CODE2WAV_GPU_PERCENT = 1.4;
 export const QWEN_REPLICA2_GPU_PERCENT = QWEN_REPLICA2_TALKER_GPU_PERCENT + QWEN_REPLICA2_CODE2WAV_GPU_PERCENT;
 
+// The CPU-only whole-process replica fixture in tests/unit_test/pipeline/test_replicas.py.
+export const PROCESS_REPLICA_EXAMPLE = {
+  process: 'tail',
+  memberStages: ['decode', 'postprocess'],
+  replicaCount: 2,
+} as const;
+export const PROCESS_REPLICA_INDICES = Array.from({ length: PROCESS_REPLICA_EXAMPLE.replicaCount }, (_, index) => index);
+export const PROCESS_REPLICA_STAGE_INSTANCE_COUNT = PROCESS_REPLICA_EXAMPLE.memberStages.length * PROCESS_REPLICA_EXAMPLE.replicaCount;
+
 // Qwen readiness and a documented SeedTTS comparison sweep.
 export const QWEN_WARMUP_AUDIO_SECONDS = 1;
 export const QWEN_WARMUP_MAX_NEW_TOKENS = 8;

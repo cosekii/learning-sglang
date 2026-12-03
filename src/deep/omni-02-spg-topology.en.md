@@ -76,9 +76,65 @@ Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>48ee40b2563492de95<wbr>efc
 
 ### Next
 
-The next step puts two speech stages in one process to distinguish grouping from copying. Chapter 3 then shows how a request chooses a replica, keeps that binding, and releases it.
+The next step copies a process that contains two stages. Chapter 3 then shows how a request chooses a replica, keeps that binding, and releases it.
 
-## Step 2 · Two stages share one process
+## Step 2 · Copy the whole logical process
+
+> **In one sentence:** Replication copies every member of the logical `tail` process under one replica index, producing `tail@r0` and `tail@r1` with four stage instances and the same logical route.
+
+### What the picture shows
+
+- This separate CPU unit-test example is a small code check. Its `decode` is a test stage name, not Step 1's Qwen `decode` stage. The test starts with one logical process named `tail`, containing two member stages in the order `decode → postprocess`. `postprocess` means final handling in this small test.
+- Five held phases expand the same configuration. The first shows the logical process. The second applies `num_replicas = 2`. The third forms `tail@r0`. The fourth forms `tail@r1` and reveals the completed count. The fifth reveals the unchanged logical route.
+- Orange outlines mark process boundaries. Blue cards mark member stages. The neutral arrow inside each process keeps the logical order `decode → postprocess`.
+- `tail@r0` contains `decode@r0` and `postprocess@r0`. `tail@r1` contains `decode@r1` and `postprocess@r1`. The two members of one replica always carry the same index.
+- The suffix starts at zero: `@r0` is the first replica and `@r1` is the second. These are expanded instance names. A stage instance is one copied member stage. The logical names in the route stay `decode` and `postprocess`.
+
+### Formula
+
+$$M=2,\qquad R=2$$
+
+$$P=R,\qquad I=M\times R$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Member stages in the logical process | `decode` and `postprocess` in the pinned test |
+| $R$ | Requested whole-process replicas | `num_replicas = 2` |
+| $P$ | Expanded process replicas | `tail@r0` and `tail@r1` |
+| $I$ | Expanded stage instances | Both member stages in each process replica |
+
+### The numbers on the stage
+
+The final stage-instance count is:
+
+$$I=2\times2=4$$
+
+The four instances are `decode@r0`, `postprocess@r0`, `decode@r1`, and `postprocess@r1`. They form two complete process replicas, not four independent processes and not four logical stage types.
+
+The intermediate count follows the animation. After `tail@r0` forms, one of the two requested replicas exists and contains two stage instances. After `tail@r1` forms, both replicas exist and contain four stage instances in total.
+
+### How expansion preserves membership and routing
+
+Expansion runs after the logical process plan has fixed process membership. It copies every member stage, assigns copies with one index to `process.name@rN`, and keeps declaration order inside each replica. The expanded stage configurations retain logical `next` and `stream_to` names. A later send operation resolves those logical names through the request's saved replica binding.
+
+This picture stops at expansion. It does not choose an instance for a request. Ch. 3 Step 1 demonstrates that later choice and the saved binding.
+
+### Scope and sources
+
+This is the pinned unit test's CPU-only example. The slide draws no GPU placement, memory estimate, timing, or Qwen deployment claim.
+
+Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>48ee40b2563492de95<wbr>efc952a0c7470db087d8a9</code>:
+
+- [Every member is copied under one index and logical wiring is retained: <code>sglang_omni/pipeline/<wbr>replicas.py:153-164,214-230,242-248</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/sglang_omni/pipeline/replicas.py#L153-L164).
+- [The exact `tail` fixture and its four named instances: <code>tests/unit_test/pipeline/<wbr>test_replicas.py:144-170</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L144-L170).
+- [The test for retained logical `next` and `stream_to` wiring: <code>tests/unit_test/pipeline/<wbr>test_replicas.py:172-196</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/tests/unit_test/pipeline/test_replicas.py#L172-L196).
+- [Whole-process replicas and logical route names: <code>docs/basic_usage/<wbr>process_topology.md:55-60</code>](https://github.com/sgl-project/sglang-omni/blob/48ee40b2563492de95efc952a0c7470db087d8a9/docs/basic_usage/process_topology.md#L55-L60).
+
+### Next
+
+The next step returns to the Qwen speech stages and asks which GPU two stages must use when they share one process.
+
+## Step 3 · Two stages share one process
 
 > **In one line:** A process group of stages with `tp_size = 1` cannot span multiple GPUs. The colocated configuration puts `talker_ar` and `code2wav` in one process on GPU 0, keeps both stages and schedulers, and allows an in-process hand-off.
 
@@ -125,7 +181,7 @@ Stages with `tp_size = 1` that share a process also share a Python heap, an asyn
 
 ### Scope and sources
 
-This step covers grouping for stages with `tp_size = 1` and the rule that their process group cannot span multiple GPUs. Step 3 covers multiple processes working on one stage. The default model configuration sets `talker_gpu=1`, while the colocated subclass sets `talker_gpu=0`; `code2wav` uses `thinker_gpu=0` in both. Grouping alone does not select GPU 0. The rejected middle phase is a constructed configuration that keeps the default GPU assignments under one process name. Topology rejects that cross-GPU process group before worker startup.
+This step covers grouping for stages with `tp_size = 1` and the rule that their process group cannot span multiple GPUs. Step 4 covers multiple processes working on one stage. The default model configuration sets `talker_gpu=1`, while the colocated subclass sets `talker_gpu=0`; `code2wav` uses `thinker_gpu=0` in both. Grouping alone does not select GPU 0. The rejected middle phase is a constructed configuration that keeps the default GPU assignments under one process name. Topology rejects that cross-GPU process group before worker startup.
 
 **Selection boundary · not drawn:** Learning SGLang Ch. 18 Step 5 shows the local hand-off, its no-copy and read-only boundary, and a 33% mean-latency reduction for Qwen3-Omni's all-stage text-only pipeline. That result does not measure `talker_ar` and `code2wav` or isolate process grouping. Ch. 8 Steps 6–8 explain the one-change A/B method. This step has no process-memory or queueing measurement for this speech pair, so it does not pick a winning layout.
 
@@ -144,7 +200,7 @@ Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef05
 
 The next step shows how tensor parallelism lets one stage use multiple GPUs. Chapter 3 then follows how a request chooses and releases a replica.
 
-## Step 3 · One stage uses two GPUs
+## Step 4 · One stage uses two GPUs
 
 > **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
 
