@@ -186,6 +186,25 @@ export const VOXT_DICT_GLOSSARY_ALL_UP_TO = 30;
 export const VOXT_DICT_GLOSSARY_MAX_TERMS = 60;
 export const VOXT_DICT_GLOSSARY_MAX_BYTES = 2000;
 
+// Public dictionary-suggestion limits (Voxt/internal/learn: watch.go, propose.go, scan.go, book.go).
+export const VOXT_LEARN_WATCH_SECONDS = 30;
+export const VOXT_LEARN_FIRST_READ_MS = 900;
+export const VOXT_LEARN_POLL_MS = 1000;
+export const VOXT_LEARN_READ_PAD = 300;
+export const VOXT_LEARN_MAX_EDIT_PERCENT = 80;
+export const VOXT_LEARN_SCAN_BATCH = 12;
+export const VOXT_LEARN_SCAN_RECORD_CHARS = 320;
+export const VOXT_LEARN_MAX_PENDING = 200;
+export const VOXT_LEARN_MAX_DISMISSED = 500;
+export const VOXT_LEARN_DISMISS_DAYS = 90;
+
+// Constructed suggestion example from this chapter's Priya/Preeya pair.
+export const VOXT_LEARN_SUGGESTED_TERM = VOXT_DICT_TERM;
+export const VOXT_LEARN_SUGGESTED_HEARD = VOXT_DICT_ALIAS;
+// Constructed scan example: results still unread and names the filter keeps.
+export const VOXT_LEARN_SCAN_UNREAD = 30;
+export const VOXT_LEARN_SCAN_FOUND = 3;
+
 // Public history retention defaults (Voxt/internal/settings/history.go; Voxt/internal/session/session.go).
 export const VOXT_HISTORY_KEEP_DAYS = 90;
 export const VOXT_HISTORY_KEEP_DAYS_CHOICES = [365, 180, 90, 30, 7];

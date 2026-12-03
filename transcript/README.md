@@ -74,7 +74,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 05 | [The language-model connection](voxt/language-model-connection.md) | 8 |
 | voxt | 06 | [The text workshop](voxt/compose-and-cleanup.md) | 8 |
 | voxt | 07 | [Checks before text lands](voxt/deliver-text-safely.md) | 5 |
-| voxt | 08 | [Your small dictionary](voxt/personal-dictionary.md) | 9 |
+| voxt | 08 | [Your small dictionary](voxt/personal-dictionary.md) | 11 |
 | voxt | 09 | [History and retry expiration](voxt/history-retry-retention.md) | 9 |
 | voxt | 10 | [A separate file-transcription route](voxt/file-transcription.md) | 11 |
 | voxt | 11 | [Model storage and app updates](voxt/models-and-app-updates.md) | 6 |

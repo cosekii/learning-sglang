@@ -1,6 +1,6 @@
 // Voxt Ch.8 (personal-dictionary) focus/route audit.
 // Asserts the motion-focus border lands on the real target, and each route card shows its own value.
-// Step 7 is profiles (Default then Work); Step 9 is "what survives without the model" (fourth row).
+// Step 7 is profiles (Default then Work); Step 11 is "what survives without the model" (fourth row).
 // usage: node .bot/out/voxt08-focus-audit.mjs [baseUrl]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -284,9 +284,9 @@ for (const [name, opts, lang] of [
   ['zh-390', { width: 390, height: 844, mobile: true }, 'zh'],
 ]) {
   const page = await browser.tab(opts);
-  await page.goto(`${base}/voxt/ch/personal-dictionary/?step=9`);
+  await page.goto(`${base}/voxt/ch/personal-dictionary/?step=11`);
   if (lang === 'zh') await page.evaluate(`document.documentElement.dataset.lang = 'zh'; window.dispatchEvent(new CustomEvent('langchange', { detail: 'zh' }))`);
-  await waitPhase(page, 8, 3);
+  await waitPhase(page, 10, 3);
   const r = await readSurvives(page, lang === 'zh' ? '全词典备注' : 'dictionary notes');
   check(`${name} s9 p3 focus lands on fourth row`, r.focusOK, { focus: r.focus, row: r.row });
   check(`${name} s9 p3 fourth row coordinates`, eqBox(r.row, name === 'en-desktop' ? { x: 20, y: 278, w: 510, h: 52 } : { x: 20, y: 320, w: 260, h: 66 }), r.row);

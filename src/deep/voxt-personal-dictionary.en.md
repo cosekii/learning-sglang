@@ -414,9 +414,61 @@ $$\text{added} = 1,\qquad \text{updated} = 1,\qquad \text{skipped} = 1$$
 
 ### Next
 
-The import is merged. The final step asks what survives when the language model is away.
+The import is merged. The next step shows how one word you fix by hand turns into a suggestion.
 
-## Step 9 · What survives without the language model
+## Step 9 · A word you fix by hand becomes a suggestion
+
+> **In one line:** After a result is pasted, Voxt can watch the field for up to 30 seconds and turn one whole word you fixed into a suggestion; Add saves the word alone, and nothing changes until you click.
+
+### On the stage
+
+- The left column is the app's text field: before the fix it says `call Preeya.`, after the fix `call Priya.` (the alias and the term from Step 1).
+- The middle box is the watcher: it reads for up to 30 seconds, the first read 0.9 seconds after the paste, then one read every second, 300 characters each side of the insertion (`internal/learn/watch.go:15,21,24,28`).
+- The right box lists the local rules: one whole word, a change of 80% or less, numbers and times skipped, and the text never leaves this Mac.
+- The suggestion card is new: term `Priya`, `heard as: Preeya`, `from your correction`, with Add, Edit… and Ignore. The line under it says nothing changes until you click.
+- **suggestion** is the new word here: a word Voxt offers, not a dictionary entry.
+
+### Where the word comes from
+
+`suggestionFromEdit` judges the edit and applies the term rules (`internal/learn/propose.go:45-61`). A change is kept only when it is at most `maxEditRatio = 0.8` of the changed text; strings longer than `maxExactLength = 2000` skip the ratio; the term must be 2–48 runes and at most four words, and a Chinese term at most eight runes in one word; a change of only numbers or times is dropped (`propose.go:15-19,125,278-288`). One edit yields at most one suggestion, with the term as the user wrote it and `Heard` the words recognition wrote instead (`propose.go:61`).
+
+### In code
+
+`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The `Learn` switch is off by default in this revision (`internal/settings/settings.go:303-306`). `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Add saves `Suggestion.AsTerm`, the term only and enabled, with no aliases (`internal/learn/learn.go:34-35`); Edit opens the term dialog; Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
+
+### Next
+
+The other road reads old transcriptions instead of the field. Step 10 follows one scan.
+
+## Step 10 · Scanning old transcriptions for names
+
+> **In one line:** Scan history sends the finished Transcribe results it has not read yet, 12 at a time and each cut to 320 characters, to the model Transcribe uses; a local filter keeps the names, which become suggestions.
+
+### On the stage
+
+- The top bar is the Transcribe history: part already read, part not read, and a dashed mark where reading stopped.
+- The batch box takes 12 unread results, each cut to its first 320 characters; the dictionary is not sent.
+- The model box is the language model Transcribe uses, asked by a fixed prompt for names and terms.
+- The filter box drops generic words, reference phrases, route and transport numbers, and names the model made up.
+- The bottom box holds the suggestions; the note says the mark moves after each batch and stopping keeps what it found.
+
+### What one scan does
+
+The scanner lists finished Transcribe entries past the mark, oldest first, and takes them `scanBatchEntries = 12` at a time (`internal/learn/scan.go:18,57-80,96-143`). Each record uses its `Result`, or its `RawText` when there is none, trimmed and cut to `scanRecordChars = 320` runes (`scan.go:19,42-51`). The model returns a `terms` array (`scan.go:24-30`); `keep` drops a term that is not in the records, a generic word or reference phrase, a pure number, or a route and transport number (`internal/learn/keep.go:50-106`). After a successful batch the mark moves to the last entry's `(CreatedAt, ID)` (`scan.go:139-141`). A failed or stopped scan keeps the suggestions already found and leaves the mark at the end of the last finished batch (`dictionary_scan_controller.go:87-100`).
+
+### The suggestion book
+
+Both roads write the same document, `dict:suggestions` (`book.go:19`). It holds the pending suggestions, the dismissed spellings with their day, and the scan mark (`book.go:24-33`). The Dictionary page shows up to five, then `All (N)`, and the sidebar shows the waiting count (`dictionary_suggest.go:24-35`; `behavior.md:262`). Add, Edit and Ignore behave as in Step 9; accepted suggestions apply to the active profile (`docs/dictionary-profiles.md:9`). The scan is in the Dictionary page's menu; without a model the item is disabled and the page says why, and the dialog says how many results go to which model before anything is sent (`behavior.md:263`; `CHANGELOG.md:767`).
+
+### In code
+
+`startScan` passes the scanner the model Transcribe uses, the open function for that model, and the languages, then reloads the suggestions when it ends (`dictionary_scan_controller.go:79-100`). The scanner refuses a model other than the requested one (`scan.go:82-95`). The batch prompt is `compose.Scan`; the dictionary is never part of the request (`scan.go:96-131`).
+
+### Next
+
+Both roads end in the suggestion box. Step 11 returns to the chapter's four routes and asks what survives when the language model is away.
+
+## Step 11 · What survives without the language model
 
 > **In one line:** Speech hints and alias replacement run outside the language model and survive its failure; the glossary and dictionary notes vanish with it.
 
