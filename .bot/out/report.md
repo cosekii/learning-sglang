@@ -1,3 +1,15 @@
+## 2026-12-03 10:12 PST · lane k2 · ML-103 ML 21 桌面脚注字号
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `7496afc3`，工作树干净。按 direction 只修 ML-103，教程改动只有 `AgentLoop.svelte` 的一行桌面媒体规则：601px 以上把普通与 Step 6 的 `.footnote` 都设为 16px。手机规则、caption、相位、Step 6 机制、ML-104、其他 queued 修复、其他章和其他书均未动；`.bot/memory/` 未改。
+- **基线与根因**：共享脚注从 10.5 SVG px 经舞台 CTM 缩小。`.bot/out/ml103-before-s5/report.json` 复现 Step 5 英文 **6.674448529411764 CSS px**、中文 **7.148685661764706 CSS px**，drawer 打开后数值相同。修复只提高本章桌面脚注，不改共享 `stage.css`。
+- **全相与 drawer 矩阵**：`.bot/out/ml103-after/report.json` 为 **180 舞台状态、144/144 机制转变、48 drawer 状态、`failures=[]`**，另生成 **120 张 PNG**。覆盖六步的 English desktop、中文 desktop、中文 390px，direct／previous 全相，以及英中 × 1440／360／390／430px drawer。逐步脚注最低 **10.170588235294117 CSS px**，drawer 打开后的桌面最低值相同；ARIA、caption、文字重叠、SVG／页面／drawer 横溢、KaTeX／表格容纳、焦点进入和 Escape 返回均通过。可复跑 `BASE=http://localhost:4863/learning-sglang OUT=.bot/out/ml103-after node .bot/out/ml103-footnote-audit.mjs`。探针初跑的文本转义与两个水合入口竞态已修正，失真和错步结果未采信。
+- **独立冷读与评分**：general reviewer 给 **scoped GO**，ML-103 must-fix 为 **0**。R1–R5 **60/60**、机制 R6 **12/12**、易读 **72/72**。六步 R1 依次是：① `tool_agent` 选中一个 loop，记住两次模型调用和中间的工具调用；② 新请求选择计数更小的 S1，三个 A token 以 mask 1 加入；③ 工具用后释放，异常时结果不加入；④ 两个 T token 以 mask 0 加入，同一请求复用 S1 生成四个 B token；⑤ B 不要工具，loop 留下 9 个 token 后停止，其他出口是不同情况；⑥ worker 补 3 格，用 attention 把补格 mask 清 0，7 个模型格保持 1。reviewer 未给原十二项新总分；固定五步 **114/120 NO-GO** 不倒改，不自行关闭 ML-103，也不发六步或整章 GO。
+- **硬门**：最终 `npm run build` **81 页**通过；ML 21 transcript 两次生成均为 **6 步、0 flags**，SHA-256 均为 `3d9562478795b82ffd4b7b4d765f800dd7bcd628c4a6515164b1fd4e43d473f2`；全章 readability **6 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 BASE 的 `zh-check`、全章英文 360／390／430px mobile、六个中文步的三宽度字号门及 `git diff --check` 全过。只跑目标章检查，未跑全站回归。
+- **剩余边界**：after 矩阵另记录 Step 5 既有 token 文本 `1` 最低 **6.992279411764706 CSS px**。它属于 ML-103 脚注范围之外的既有文本；本轮按 direction 不扩修，因此不能声称全章所有桌面 SVG 文本都过 10 CSS px，也不把 scoped GO 写成整章通过。ML-104 与其他 queued 项保持原状，下一单元按 direction 回到 **ML-78→ML-80**。
+- **证据与清理**：代表图 `.bot/out/ml103-after/s5-en-desktop-direct-p5.png`、中文对应图和各 drawer 图已生成；当前模型与 reviewer 均不能读取 PNG，未目检或声称视觉通过。未运行真实 verl、tokenizer、训练、模型、GPU、CI、辅助技术或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4863** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4863`，打开 `http://localhost:4863/learning-sglang/ml-sys/ch/21-agent-loop/?step=5`。
+
+---
+
 ## 2026-12-03 09:28 PST · lane k2 · ML-54 复核与 ML-56 Step 7 历史动机上图
 
 - **范围与两项上限**：开始 HEAD 与 `origin/tutorials` 均为 `2904d424`，工作树干净。本轮只处理两个 P2：复核 ML-54，修复 ML-56；ML-57／58 未纳入本轮，其他 protected author-material／queued fixes、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 均未动。教程改动只落在 ML 13 Step 7 的组件、双语 deep、双语 MDX、生成 transcript、本报告和定向审计。

@@ -531,6 +531,7 @@
   .mono, .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
   .result { font-size: 15px; }
   .mask-step .label, .mask-step .small, .mask-step .tiny, .mask-step .footnote { font-size: 14px; }
+  @media (min-width: 601px) { .footnote, .mask-step .footnote { font-size: 16px; } }
   .reveal { transition: opacity 400ms; }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
