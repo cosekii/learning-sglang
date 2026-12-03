@@ -219,7 +219,7 @@ Each receiving stage adds A to `aborted`, calls `comm.cleanup(A)`, clears reques
 
 ### Scope and sources
 
-Abort markers are not permanent: when the set exceeds 10,000 ids, it is trimmed to 5,000. These thresholds are implementation constants, not values derived from the example. Trimming follows set-iteration order, not id age. If A's marker is removed, this check no longer rejects A, and the marker-based old/new protection ends. The main picture covers behavior while the marker remains. TP-fanned work may finish its current collective. The picture names request-data cleanup but does not expand the physical GPU page operations; Chapter 5 covers the normal SHM/ACK path.
+Abort markers are not permanent: when the set exceeds 10,000 ids, it is trimmed to 5,000. These thresholds are implementation constants, not values derived from the example. Trimming follows set-iteration order, not id age. If A's marker is removed, this check no longer rejects A, and the marker-based old/new protection ends. Step 6 draws this rule and its two independent sets after the in-flight cleanup. TP-fanned work may finish its current collective. The picture names request-data cleanup but does not expand the physical GPU page operations; Chapter 5 covers the normal SHM/ACK path.
 
 Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
@@ -307,9 +307,77 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 ### Next
 
+The next step follows the two abort records that remain. Each set has its own trimming rule, so their surviving ids can differ.
+
+## Step 6 · Two abort sets trim independently
+
+> **In one sentence:** Each abort set adds B, reaches 10,001 ids and removes 5,001 entries in its own read order; in this constructed outcome, A leaves the stage set but stays in the KV set.
+
+### What the picture shows
+
+- **`Stage.aborted`** is the stage's cancelled-id set from Step 4. Its name-marker check rejects a new submission whose id is still in this set. **`CommEngine.aborted_kv_requests`** is the communication engine's own cancelled-id set from Step 5. Its checks cancel KV sends and receives.
+- The **trim rule** starts after a set grows past 10,000 ids. **Read order** is the program's own walk through the ids, not their arrival order or id age. The set removes 5,001 entries in that read order and keeps the remaining 5,000, about half of each. Each set trims itself, so the two sets can remove different ids.
+- **Phase 0:** each set contains A and 9,999 other cancelled ids, 10,000 in total. **Phase 1:** stage cleanup adds B and reaches 10,001 while the KV set still has 10,000.
+- **Phase 2:** the stage set removes its first 5,001 ids in read order and keeps 5,000. The constructed read-order example starts `C → A → D → …` in the removed region and ends `… → Z` in the kept region, so A is removed. The source does not guarantee this particular A outcome.
+- **Phase 3:** communication cleanup adds B to the KV set, reaching 10,001 while the stage set stays at 5,000. **Phase 4:** the KV set trims to 5,000. Its example starts `D → C → …` in the removed region and ends `… → A → Z` in the kept region, so A stays.
+- **Phase 5:** A passes only the stage's name-marker check. This says nothing about coordinator admission or execution. The KV set still contains A, so a KV transfer for A is cancelled.
+- Blue means an id remains. A grey dashed region contains removed ids. Orange marks the KV cancellation. The add-and-trim phases decompose synchronous calls; 10,001 is not a stable state another thread must observe.
+
+### Formula
+
+For one set after the new id is added, let $n$ be its size, $k$ the number it keeps and $r$ the number it removes:
+
+$$n=10{,}001,\qquad k=5{,}000,\qquad r=n-k=5{,}001$$
+
+The surviving set is:
+
+$$S_{\mathrm{after}}=S\setminus\operatorname{take}(\operatorname{iter}(S),r)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $S$ | One abort-id set after B is added | `Stage.aborted` or `CommEngine.aborted_kv_requests` |
+| $n$ | Number of ids in $S$ | 10,001 on the stage |
+| $k$ | Number of ids kept after trimming | 5,000, an implementation constant |
+| $r$ | Number of ids removed | $n-k$ |
+| $\operatorname{iter}(S)$ | The set's own iteration order, not id-age order | `iter(ids)` or `list(set)` in the source |
+| $\operatorname{take}(Q,r)$ | First $r$ entries from sequence $Q$ | The source's removal slice |
+| $S_{\mathrm{after}}$ | The 5,000 ids that remain | This step's result |
+
+### The numbers on the stage
+
+| Phase | Stage ids and A | KV ids and A |
+|---|---|---|
+| 0 · before either cleanup | 10,000; kept | 10,000; kept |
+| 1 · stage added B | 10,001; kept before trim | 10,000; kept |
+| 2 · stage trimmed | 5,000; removed (constructed) | 10,000; kept |
+| 3 · KV added B | 5,000; removed | 10,001; kept before trim |
+| 4 · KV trimmed | 5,000; removed | 5,000; kept (constructed) |
+| 5 · checks | Marker check passes only | KV transfer cancelled |
+
+Each set removes 5,001 entries, about half of its 10,001 ids. The different A outcomes do not change that count. The concrete `C, A, D, …, Z` and `D, C, …, A, Z` read-order examples show how the same trim operation can produce different A outcomes. They are constructed iterator inputs, not age-sorted records or guaranteed runtime orders.
+
+### Source behavior and boundaries
+
+`Stage.record_bounded_request_id()` adds the id first. Above 10,000 entries, it computes `excess = len(ids) - 5000`, takes that many entries from `iter(ids)` and subtracts them from the set. `CommEngine.cleanup()` independently adds to `aborted_kv_requests` and discards `list(self.aborted_kv_requests)[:excess]`. Neither implementation sorts by request age or coordinates its victims with the other set.
+
+`Stage.on_abort()` records the stage marker before calling `comm.cleanup()`. The phases separate those operations for explanation. Each individual add-and-trim call finishes before returning, so the 10,001 panel is an internal operation state, not a protocol-visible checkpoint.
+
+`on_submit()` checks only `Stage.aborted`. Passing that check does not prove coordinator admission, route selection or execution. `send_kv_pages()` checks `aborted_kv_requests` before preparation, after the receiver-ready reply and before publication; the receive path checks it too. If A remains there, those KV paths still cancel A. Removing A from either set ends the old/new protection supplied by that particular record.
+
+The 10,000 and 5,000 thresholds are implementation constants, not values derived from this example. No direct pinned unit test for the trimming rule was found. This is a source-derived teaching example, not a measured run or a claim about a deterministic set order.
+
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
+
+- [Stage abort-set insertion, trimming and cleanup order: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2665-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2665-L2687).
+- [Submission rejection only while the stage marker remains: <code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:732-743</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743).
+- [Independent KV abort-set trimming: `sglang_omni/comm/engine.py:839-844`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L839-L844).
+- [KV send and receive cancellation checks: `sglang_omni/comm/engine.py:433-436,504-519,642-647`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L433-L436).
+
+### Next
+
 The next step gives A two terminal results. It shows where the first result waits, how the second completes the merged answer, and what abort clears.
 
-## Step 6 · Two terminal results merge or clear
+## Step 7 · Two terminal results merge or clear
 
 > **In one sentence:** The first terminal result waits in `partial_results`; the second completes a merged dictionary, while abort clears the partial result instead.
 
@@ -369,7 +437,7 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 After one request's results are complete, later inputs can reuse a fixed route through a session. On that route, an **owner** is one stage copy. The next step resolves the route and introduces `opened` as the record of open attempts.
 
-## Step 7 · Record each open attempt before its reply
+## Step 8 · Record each open attempt before its reply
 
 > **In one sentence:** A session records each owner before awaiting its open result; cleanup confirms sink's no-op close, releases source, and lets the same name open again.
 
@@ -411,7 +479,7 @@ Each close confirmation removes that owner from $U$. This example ends with $U=\
 
 Closing an unknown session returns success as a no-op. Sink failed before saving its hook-open state, so its close confirms without running a hook close. Source really opened and then really closes. Early open failure does not wake session retry waiters because no pump exists yet.
 
-This step covers partial-open cleanup only. Close-failure retention and stale-ticket identity belong to Step 8. It makes no claim about GPU memory or a global replica ban.
+This step covers partial-open cleanup only. Close-failure retention and stale-ticket identity belong to Step 9. It makes no claim about GPU memory or a global replica ban.
 
 Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
@@ -424,7 +492,7 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 The next step follows a full close on three fixed owners, including failed-close retention and rejection of an old opening number.
 
-## Step 8 · A session closes owners and expires its old ticket
+## Step 9 · A session closes owners and expires its old ticket
 
 > **In one sentence:** A session closes its fixed owners in reverse order and deletes its record after every owner confirms; a later opening makes the old ticket stale.
 
@@ -460,7 +528,7 @@ For $r=(S,7)$, the current identity is $(S,8)$. Since $(S,7)\ne(S,8)$, $\operato
 
 ### Source behavior and failure boundaries
 
-Step 7 showed how `open_route` resolves the route once and records each attempt. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
+Step 8 showed how `open_route` resolves the route once and records each attempt. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
 
 The coordinator deletes `sessions[S]` only when cleanup has no error. If an owner does not confirm, the unconfirmed owners become unavailable and their capacity stays reserved. `close_session` also reports incomplete cleanup. These failure states are why the stage shows `capacity = reserved` until every close succeeds.
 

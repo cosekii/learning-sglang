@@ -219,7 +219,7 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 ### 边界与出处
 
-取消标记不是永久记录：集合超过 10,000 个 id 时会裁剪到 5,000 个。这两个阈值是实现里选定的常数，不是从本例数字算出来的。裁剪按集合迭代顺序删除，不按 id 新旧选择。如果 A 的标记被删掉，这项检查就不再拒绝 A，靠标记防止新旧混淆的保护也随之结束。主图只讲标记还在时的行为。TP 拆分的工作可能仍跑完本次集合通信。图中标出请求数据清理，但不展开物理 GPU 页操作；正常 SHM/ACK 路径见第 5 章。
+取消标记不是永久记录：集合超过 10,000 个 id 时会裁剪到 5,000 个。这两个阈值是实现里选定的常数，不是从本例数字算出来的。裁剪按集合迭代顺序删除，不按 id 新旧选择。如果 A 的标记被删掉，这项检查就不再拒绝 A，靠标记防止新旧混淆的保护也随之结束。第 6 步在在途清理后画出这条规则和两份独立集合。TP 拆分的工作可能仍跑完本次集合通信。图中标出请求数据清理，但不展开物理 GPU 页操作；正常 SHM/ACK 路径见第 5 章。
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
@@ -307,9 +307,77 @@ $$\operatorname{release}(L)\iff C\land T\land F$$
 
 ### 接下来
 
+下一步看留下的两份取消记录。它们各自裁剪，所以最后留下的 id 可以不同。
+
+## 第 6 步 · 两份取消记录各自裁剪
+
+> **一句话：** 两份记录加入 B 后都有 10,001 个 id，各自按读取顺序删除 5,001 个；本例中，A 离开 stage 记录，但仍在 KV 记录里。
+
+### 图上是什么
+
+- **`Stage.aborted`** 是第 4 步那份 stage 取消 id 集合。同名请求再来时，只要 id 还在这里，名字标记检查就会拒绝。**`CommEngine.aborted_kv_requests`** 是第 5 步通信引擎自己的取消 id 集合。KV 发送和接收检查到这里的 id 就会取消。
+- **裁剪规则**在集合超过 10,000 个 id 时启动。**读取顺序**是程序逐项读取 id 的顺序，不是到达先后，也不是 id 新旧。集合按这个顺序删除 5,001 个，留下其余 5,000 个，删除和保留都约占一半。两份集合各自裁剪，删掉的 id 可以不同。
+- **相位 0：** 两份集合都有 A 和另外 9,999 个取消 id，共 10,000 个。**相位 1：** stage 清理加入 B，变成 10,001 个；KV 集合仍是 10,000 个。
+- **相位 2：** stage 集合按读取顺序删除前 5,001 个，留下 5,000 个。构造的读取顺序例子在删除区域以 `C → A → D → …` 开始，在保留区域以 `… → Z` 结束，所以 A 被删除。源码不保证 A 一定是这个结果。
+- **相位 3：** 通信清理向 KV 集合加入 B，变成 10,001 个；stage 集合仍是 5,000 个。**相位 4：** KV 集合裁剪到 5,000 个。它的例子在删除区域以 `D → C → …` 开始，在保留区域以 `… → A → Z` 结束，所以 A 保留。
+- **相位 5：** A 只通过 stage 的名字标记检查，不表示协调器会准入或执行。KV 集合仍有 A，所以 A 的 KV 传输仍取消。
+- 蓝色表示 id 保留，灰色虚线区域表示 id 删除，橙色表示 KV 传输取消。添加和裁剪的相位拆开同步调用，不表示别的线程一定会看到 10,001 这个稳定状态。
+
+### 公式
+
+加入新 id 后，令 $n$ 为集合大小，$k$ 为保留数量，$r$ 为删除数量：
+
+$$n=10{,}001,\qquad k=5{,}000,\qquad r=n-k=5{,}001$$
+
+裁剪后的集合是：
+
+$$S_{\mathrm{after}}=S\setminus\operatorname{take}(\operatorname{iter}(S),r)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $S$ | 加入 B 后的一份取消 id 集合 | `Stage.aborted` 或 `CommEngine.aborted_kv_requests` |
+| $n$ | $S$ 里的 id 数 | 图上的 10,001 |
+| $k$ | 裁剪后保留的 id 数 | 实现常量 5,000 |
+| $r$ | 删除的 id 数 | $n-k$ |
+| $\operatorname{iter}(S)$ | 集合自己的迭代顺序，不是 id 新旧顺序 | 源码的 `iter(ids)` 或 `list(set)` |
+| $\operatorname{take}(Q,r)$ | 从序列 $Q$ 取前 $r$ 项 | 源码的删除切片 |
+| $S_{\mathrm{after}}$ | 裁剪后留下的 5,000 个 id | 本步结果 |
+
+### 代入图上的数
+
+| 相位 | stage 的 id 数和 A | KV 的 id 数和 A |
+|---|---|---|
+| 0 · 两次清理前 | 10,000；保留 | 10,000；保留 |
+| 1 · stage 加入 B | 10,001；裁剪前仍在 | 10,000；保留 |
+| 2 · stage 裁剪后 | 5,000；删除（构造） | 10,000；保留 |
+| 3 · KV 加入 B | 5,000；已删除 | 10,001；裁剪前仍在 |
+| 4 · KV 裁剪后 | 5,000；已删除 | 5,000；保留（构造） |
+| 5 · 检查 | 仅标记检查通过 | KV 传输取消 |
+
+两份集合都删除 5,001 个，约占各自 10,001 个 id 的一半。具体的 `C, A, D, …, Z` 和 `D, C, …, A, Z` 读取顺序例子说明，同一个裁剪操作可以产生不同的 A 结果。它们是构造的迭代输入，不是按新旧排序的记录，也不是保证的运行顺序。
+
+### 源码行为与边界
+
+`Stage.record_bounded_request_id()` 先加入 id。超过 10,000 个时，计算 `excess = len(ids) - 5000`，从 `iter(ids)` 取这么多个并从集合删除。`CommEngine.cleanup()` 独立地加入 `aborted_kv_requests`，再删除 `list(self.aborted_kv_requests)[:excess]` 里的 id。两处都不按请求新旧排序，也不协调删除对象。
+
+`Stage.on_abort()` 先记录 stage 标记，再调用 `comm.cleanup()`。图中相位把这些操作拆开讲。每次添加并裁剪的调用都会先完成再返回，所以 10,001 那一格是内部操作状态，不是协议对外可见的检查点。
+
+`on_submit()` 只检查 `Stage.aborted`。通过这项检查不证明协调器准入、路线选择或执行。`send_kv_pages()` 在准备前、接收方 ready 回复后和发布前检查 `aborted_kv_requests`，接收路径也会检查。A 仍在这里时，这些 KV 路径仍取消 A。A 从任一份集合删除后，那份记录提供的新旧隔离保护就结束了。
+
+10,000 和 5,000 是实现里选定的常数，不是从本例数字算出来的。固定源码中没有找到直接覆盖这条裁剪规则的单测。本例是按源码构造的教学例，不是实测，也不声称集合顺序是确定的。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
+
+- [stage 取消集合的添加、裁剪及清理顺序：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:2665-2687</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L2665-L2687)。
+- [只有 stage 标记仍在时才拒绝同名提交：<code>sglang_omni/<wbr>pipeline/<wbr>stage/<wbr>runtime.py:732-743</code>](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/pipeline/stage/runtime.py#L732-L743)。
+- [独立的 KV 取消集合裁剪：`sglang_omni/comm/engine.py:839-844`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L839-L844)。
+- [KV 发送和接收的取消检查：`sglang_omni/comm/engine.py:433-436,504-519,642-647`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L433-L436)。
+
+### 接下来
+
 下一步给 A 两个末端结果，看第一份先存在哪里、第二份怎样凑成合并结果，以及取消会清掉什么。
 
-## 第 6 步 · 两份末端结果合并或清空
+## 第 7 步 · 两份末端结果合并或清空
 
 > **一句话：** 第一份末端结果先存进 `partial_results`；第二份到齐后合成一个字典，取消则把部分结果清空。
 
@@ -369,7 +437,7 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 一个请求的结果交齐后，后续输入可以通过 session 复用同一条固定路线。路上的一个 stage 副本叫 **owner**。下一步解析这条路线，引入 `opened` 作为打开尝试的记录。
 
-## 第 7 步 · 先记录打开尝试，再等回复
+## 第 8 步 · 先记录打开尝试，再等回复
 
 > **一句话：** session 先记录每个 owner，再等待打开结果；清理确认 sink 关闭，真正释放 source，同一个名字就能再次开场。
 
@@ -411,7 +479,7 @@ $$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorna
 
 关闭未知 session 会按空操作返回成功。sink 在保存 hook 打开状态前失败，所以它的关闭不执行 hook 关闭也能确认。source 真正打开过，随后也真正关闭。打开早期失败时还没有 pump，不会唤醒 session 重试等待者。
 
-本步只讲部分打开后的清理。关闭失败时的容量保留和旧票号身份检查放在第 8 步。本步不讨论 GPU 显存，也不把限制扩大到所有副本。
+本步只讲部分打开后的清理。关闭失败时的容量保留和旧票号身份检查放在第 9 步。本步不讨论 GPU 显存，也不把限制扩大到所有副本。
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
@@ -424,7 +492,7 @@ $$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorna
 
 下一步跟随三个固定 owner 的完整关闭，看关闭失败时的容量保留和旧开场编号失效。
 
-## 第 8 步 · session 关闭 owner，旧票号失效
+## 第 9 步 · session 关闭 owner，旧票号失效
 
 > **一句话：** session 按相反顺序关闭固定 owner，全部确认后才删除记录；同名的新开场会让旧票号失效。
 
@@ -460,7 +528,7 @@ $$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identi
 
 ### 源码行为与失败边界
 
-第 7 步已经展示 `open_route` 怎样解析一次路线并记录每次尝试。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
+第 8 步已经展示 `open_route` 怎样解析一次路线并记录每次尝试。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
 
 只有清理没有错误时，协调器才删除 `sessions[S]`。如果某个 owner 没有确认，未确认的 owner 会标成不可用，容量继续保留。`close_session` 也会报告清理未完成。因此图上在全部关闭成功前一直显示 `capacity = reserved`。
 

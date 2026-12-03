@@ -15,6 +15,13 @@
     REQUEST_BINDING_SESSION_OWNERS,
     REQUEST_BINDING_ABORT_TRANSFER,
     REQUEST_BINDING_ABORT_PAGE_COUNT,
+    REQUEST_BINDING_ABORT_SET_MAX_BEFORE_TRIM,
+    REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM,
+    REQUEST_BINDING_ABORT_SET_AFTER_ADD,
+    REQUEST_BINDING_ABORT_SET_OTHER_IDS,
+    REQUEST_BINDING_ABORT_SET_REMOVED,
+    REQUEST_BINDING_ABORT_TRIM_ADDED_ID,
+    REQUEST_BINDING_ABORT_TRIM_READ_ORDER,
     PROCESS_REPLICA_EXAMPLE,
     PROCESS_REPLICA_INDICES,
     SESSION_OPEN_EXAMPLE,
@@ -38,6 +45,9 @@
     caption: "Abort cannot free A's shared pages while the receiver may still read. A final ACK lets the sender clear the transfer record and release them.",
     captionZh: '取消不能立刻释放 A 的共享页，接收方可能还在读。最终 ACK 到达后，发送方才清除传输记录并释放页。',
   }, {
+    caption: 'Abort sets trim from 10,001 to 5,000 in read order, not id age. Here A leaves the stage set but stays in the KV set.',
+    captionZh: '两份取消记录各从 10,001 裁到 5,000，按读取顺序，不看新旧。本例中，A 离开 stage 记录，但仍在 KV 记录里。',
+  }, {
     caption: 'partial_results holds the first of two terminal results. A second result merges the pair; abort clears the wait instead.',
     captionZh: 'partial_results 存第一份末端结果。第二份到齐就合并；取消则清空等待。',
   }, {
@@ -53,7 +63,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 5, 3, 3, 5, 5, 6, 7];
+  const PHASE_COUNTS = [4, 5, 3, 3, 5, 6, 5, 6, 7];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -80,8 +90,8 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const PHONE_HEIGHTS = [940, 980, 720, 900, 1020, 950, 1000, 1000];
-  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 630, 520, 580, 510];
+  const PHONE_HEIGHTS = [940, 980, 720, 900, 1020, 960, 950, 1000, 1000];
+  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 630, 580, 520, 580, 510];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
@@ -173,11 +183,29 @@
         { key: 'sender', x: 20, y: 130, w: 300, h: 370 },
         { key: 'receiver', x: 400, y: 130, w: 300, h: 370 },
       ]);
+  const formatCount = (value: number) => value.toLocaleString('en-US');
+  const trimCountFor = (key: string) => formatCount(key === 'stage'
+    ? phase === 0
+      ? REQUEST_BINDING_ABORT_SET_MAX_BEFORE_TRIM
+      : phase === 1
+        ? REQUEST_BINDING_ABORT_SET_AFTER_ADD
+        : REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM
+    : phase <= 2
+      ? REQUEST_BINDING_ABORT_SET_MAX_BEFORE_TRIM
+      : phase === 3
+        ? REQUEST_BINDING_ABORT_SET_AFTER_ADD
+        : REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM);
+  const trimPanels = $derived([
+    { key: 'stage', title: t('STAGE · NAME CHECK', 'STAGE · 名字检查'), code: t('cancelled-id record from Step 4', '第 4 步的取消 id 记录') },
+    { key: 'kv', title: t('KV · TRANSFER CHECK', 'KV · 传输检查'), code: t('cancelled-id record from Step 5', '第 5 步的取消 id 记录') },
+  ].map((panel, index) => phone
+    ? { ...panel, x: 15, y: 95 + index * 340, w: 270, h: 320 }
+    : { ...panel, x: 20 + index * 350, y: 80, w: 330, h: 320 }));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('A sender has published two KV pages for request A and the receiver is copying them. Abort requests cleanup on both sides, but the sender keeps its unfinished transfer record and page lease. The receiver finishes with a failed ACK. The sender handles that terminal reply, clears the transfer record and releases the lease. The transfer is cancelled without stopping the stage. The abort marker remains.', '发送方已经发布请求 A 的两页 KV，接收方正在复制。两边收到取消后开始清理，但发送方仍保留未完成的传输记录和页租约。接收方以失败 ACK 收尾。发送方处理最终回复后清除传输记录并释放租约。传输取消不会让 stage 停止，取消标记仍保留。') : step === 5 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : step === 6 ? t('A success baseline and the public reused example show why open attempts are recorded before replies. The reused session records source, confirms it, then records sink and fails its open. Reverse cleanup confirms closing sink with no saved open state and then source, so the session is deleted and may reopen with the original open error returned.', '成功对照和公开的 reused 例展示为什么先记录打开尝试再等回复。reused 先记录 source 并确认，再记录 sink 并打开失败。反序清理先确认没有打开状态的 sink 关闭，再确认 source 关闭，因此删除 session，返回原打开错误并允许重开。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('A sender has published two KV pages for request A and the receiver is copying them. Abort requests cleanup on both sides, but the sender keeps its unfinished transfer record and page lease. The receiver finishes with a failed ACK. The sender handles that terminal reply, clears the transfer record and releases the lease. The transfer is cancelled without stopping the stage. The abort marker remains.', '发送方已经发布请求 A 的两页 KV，接收方正在复制。两边收到取消后开始清理，但发送方仍保留未完成的传输记录和页租约。接收方以失败 ACK 收尾。发送方处理最终回复后清除传输记录并释放租约。传输取消不会让 stage 停止，取消标记仍保留。') : step === 5 ? t('The stage abort set and the KV abort set each hold 10,000 cancelled ids. Adding B makes 10,001, so each set removes 5,001 entries in its own read order, not id age. In this constructed outcome, A leaves the stage set, so only that name-marker check passes. A stays in the KV set, so a KV transfer is still cancelled.', 'stage 和 KV 的两份取消记录各有 10,000 个 id。加入 B 后变成 10,001，两份各自按读取顺序删除 5,001 个，不看 id 新旧。本例中，A 离开 stage 集合，只通过这项名字标记检查；A 仍在 KV 集合里，KV 传输仍会取消。') : step === 6 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : step === 7 ? t('A success baseline and the public reused example show why open attempts are recorded before replies. The reused session records source, confirms it, then records sink and fails its open. Reverse cleanup confirms closing sink with no saved open state and then source, so the session is deleted and may reopen with the original open error returned.', '成功对照和公开的 reused 例展示为什么先记录打开尝试再等回复。reused 先记录 source 并确认，再记录 sink 并打开失败。反序清理先确认没有打开状态的 sink 关闭，再确认 source 关闭，因此删除 session，返回原打开错误并允许重开。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -473,8 +501,72 @@
         t(phone ? 'record cleared · lease released · A rejected' : 'transfer record cleared · lease released · A stays rejected', phone ? '记录清除 · 租约释放 · A 仍被拒绝' : '传输记录清除 · 租约释放 · A 仍被拒绝'),
       ][phase]}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Started-copy branch; other cleanup branches omitted.', '只画已开始复制的分支，其他清理分支略去。') : t('Constructed GPU-to-GPU transfer; preparation and not-started cleanup branches are omitted.', '构造 GPU 间传输；准备阶段和未开始复制的清理分支略去。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: do abort records stay forever?', '下一步：取消记录会永远留下吗？') : t('Next: the abort records remain; can they ever forget A?', '下一步：取消记录仍在；它们会不会删掉 A？')}</text>
       {:else if step === 5}
+      <text x={phone ? 15 : 30} y="20" class="tag strong">{phone ? t('trim = over 10,000 → keep 5,000 in read order', '裁剪 = 超过 10,000，按读取顺序留 5,000 个') : t('trim = over 10,000 ids, delete in read order; keep 5,000', '裁剪 = 超过 10,000 个 id 时按读取顺序删除，留下 5,000 个')}</text>
+      <text x={phone ? 15 : 30} y={phone ? 44 : 46} class="tag">{phone ? t('read order = each set’s own walk, not id age', '读取顺序 = 程序逐个读 id 的顺序，不看新旧') : t('read order = the program’s own walk, not id age · sets walk separately', '读取顺序 = 程序逐项读取的顺序，不是 id 新旧；两份各自读取')}</text>
+      <g>
+        <rect x={phone ? 15 : 30} y={phone ? 58 : 58} width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x={phone ? 31 : 46} y={phone ? 67 : 67} class="tag">{t('blue = id kept', '蓝 = id 保留')}</text>
+      </g>
+      <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 135 : 140} y={phone ? 58 : 58} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+        <text x={phone ? 151 : 156} y={phone ? 67 : 67} class="tag">{t('grey = id removed', '灰 = id 删除')}</text>
+      </g>
+      <g opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 15 : 300} y={phone ? 76 : 58} width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x={phone ? 31 : 316} y={phone ? 85 : 67} class="tag">{t('orange = KV cancelled', '橙 = KV 传输取消')}</text>
+      </g>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+
+      {#each trimPanels as panel}
+        {@const stageSet = panel.key === 'stage'}
+        {@const addPhase = stageSet ? 1 : 3}
+        {@const trimPhase = stageSet ? 2 : 4}
+        {@const added = phase >= addPhase}
+        {@const trimmed = phase >= trimPhase}
+        {@const aRemoved = trimmed && stageSet}
+        <rect data-trim-panel={panel.key} x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={panel.x + 15} y={panel.y + 26} class="rowlabel">{panel.title}</text>
+        <text x={panel.x + 15} y={panel.y + 52} class="tag">{panel.code}</text>
+        <text data-trim-count={panel.key} x={panel.x + 15} y={panel.y + 92} class="legend strong">{t('ids now', '当前 id 数')} = {trimCountFor(panel.key)}</text>
+        <text data-trim-operation={panel.key} x={panel.x + 15} y={panel.y + 120} class="tag">{!added
+          ? t(`A + ${formatCount(REQUEST_BINDING_ABORT_SET_OTHER_IDS)} other ids`, `A + 另外 ${formatCount(REQUEST_BINDING_ABORT_SET_OTHER_IDS)} 个 id`)
+          : !trimmed
+            ? t(`+ ${REQUEST_BINDING_ABORT_TRIM_ADDED_ID} · inside ${stageSet ? 'stage' : 'communication'} cleanup`, `+ ${REQUEST_BINDING_ABORT_TRIM_ADDED_ID} · ${stageSet ? 'stage' : '通信'}清理里`)
+            : t(`${formatCount(REQUEST_BINDING_ABORT_SET_REMOVED)} removed · ${formatCount(REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM)} kept · about half each`, `删 ${formatCount(REQUEST_BINDING_ABORT_SET_REMOVED)} · 留 ${formatCount(REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM)} · 各约一半`)}</text>
+
+        <g opacity={trimmed ? 1 : 0} style="transition: opacity 300ms">
+        <rect data-trim-removed={panel.key} x={panel.x + 15} y={panel.y + 142} width={phone ? 110 : 135} height="96" rx="8" fill="white" stroke="var(--line)" stroke-dasharray="4 3" />
+        <text x={panel.x + 25} y={panel.y + 164} class="tag">{t('first in read order', '读取顺序前段')}</text>
+        <text x={panel.x + 25} y={panel.y + 186} class="legend strong">{formatCount(REQUEST_BINDING_ABORT_SET_REMOVED)} {t('removed', '删除')}</text>
+        <text data-trim-a-removed={panel.key} x={panel.x + 25} y={panel.y + 216} class="mono strong">{(stageSet ? REQUEST_BINDING_ABORT_TRIM_READ_ORDER.stage.removed : REQUEST_BINDING_ABORT_TRIM_READ_ORDER.kv.removed).join(' → ')} → …</text>
+
+        <rect data-trim-kept={panel.key} x={panel.x + (phone ? 145 : 180)} y={panel.y + 142} width={phone ? 110 : 135} height="96" rx="8" fill="white" stroke={trimmed ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={trimmed ? '0' : '4 3'} />
+        <text x={panel.x + (phone ? 155 : 190)} y={panel.y + 164} class="tag">{t('rest of read order', '读取顺序后段')}</text>
+        <text x={panel.x + (phone ? 155 : 190)} y={panel.y + 186} class="legend strong">{formatCount(REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM)} {t('kept', '保留')}</text>
+        <text data-trim-a-kept={panel.key} x={panel.x + (phone ? 155 : 190)} y={panel.y + 216} class="mono strong">… → {(stageSet ? REQUEST_BINDING_ABORT_TRIM_READ_ORDER.stage.kept : REQUEST_BINDING_ABORT_TRIM_READ_ORDER.kv.kept).join(' → ')}</text>
+        </g>
+
+        <text data-trim-a-status={panel.key} x={panel.x + 15} y={panel.y + 268} class="tag" fill={aRemoved ? 'var(--muted)' : 'var(--accent)'}>{aRemoved ? t('A was removed here', 'A 从这份记录删除') : trimmed ? t('A stays in this set', 'A 留在这份记录里') : t('A is in this set', 'A 在这份记录里')}</text>
+        <text data-trim-check={panel.key} x={panel.x + 15} y={panel.y + 296} class="legend strong" fill={phase >= 5 && !stageSet ? 'var(--gen)' : 'var(--fg)'}>{phase < 5
+          ? t(trimmed ? 'trimmed · check at the end' : 'check after trimming', trimmed ? '已裁剪 · 最后检查' : '裁剪后再检查')
+          : stageSet
+            ? t('submit(A): marker check passes only', 'submit(A)：仅名字标记检查通过')
+            : t('KV transfer(A): cancelled', 'KV transfer(A)：取消')}</text>
+      {/each}
+
+      <text data-trim-summary x={W / 2} y={phone ? 790 : 450} text-anchor="middle" class="legend strong">{[
+        phone ? t('both sets: A + 9,999 other ids', '两份都有 A 和另外 9,999 个 id') : t('after Step 5: both sets hold A among 10,000 cancelled ids', '接第 5 步：两份记录都有 A，各有 10,000 个取消 id'),
+        t('stage cleanup: +B → 10,001', 'stage 清理：+B → 10,001'),
+        t('stage trim: 5,001 out · A removed', 'stage 裁剪：删 5,001 · A 删除'),
+        t('KV cleanup: +B → 10,001', 'KV 清理：+B → 10,001'),
+        t('KV trim: 5,001 out · A kept', 'KV 裁剪：删 5,001 · A 保留'),
+        t('A passes only the stage marker check; KV still cancels A', 'A 只通过 stage 标记检查；KV 仍取消 A'),
+      ][phase]}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Constructed outcome · add + trim inside cleanup', '构造结果 · 一次调用内先加再裁') : t('Constructed allowed outcome; each synchronous cleanup adds and trims before returning.', '构造一种允许的结果；每次同步清理先添加再裁剪，然后返回。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
+      {:else if step === 6}
       <text x={phone ? 15 : 30} y="20" class="tag strong">partial_results = {t('terminal results waiting for the rest', '先到的末端结果在这里等其余结果')}</text>
       <rect x={phone ? 15 : 30} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 31 : 46} y={phone ? 47 : 43} class="tag">{t('result arrived', '结果到了')}</text>
@@ -519,7 +611,7 @@
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Two terminals · same first result', '两个末端 · 第一份相同') : t('Constructed terminals: audio and text. Both branches share the same first result.', '构造两个末端：audio 和 text；两条分支的第一份结果相同。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: reuse a route + its owners (stage copies)', '下一步：复用路线和 owner（stage 副本）') : t('Next: how can later inputs reuse one route and its stage copies (owners)?', '下一步：后续输入怎样复用一条路线和路上的 stage 副本（owner）？')}</text>
-      {:else if step === 6}
+      {:else if step === 7}
       <text x={phone ? 5 : 20} y="20" class="pt">·</text>
       <text x={phone ? 15 : 30} y="20" class="tag strong">session = {t('fixed route', '固定路线')} · owner = {t(phone ? 'stage copy' : 'one stage copy on that route', '路上的一个 stage 副本')}</text>
       <text x={phone ? 5 : 20} y="44" class="pt">·</text>
@@ -615,10 +707,11 @@
   .viz[data-animation-step='1'] .tag,
   .viz[data-animation-step='1'] .mono,
   .viz[data-animation-step='1'] .footnote,
-  .viz[data-animation-step='6'] .tag,
-  .viz[data-animation-step='6'] .mono,
-  .viz[data-animation-step='6'] .footnote { font-size: 11px; }
+  .viz[data-animation-step='7'] .tag,
+  .viz[data-animation-step='7'] .mono,
+  .viz[data-animation-step='7'] .footnote { font-size: 11px; }
   @media (min-width: 901px) {
-    .viz[data-animation-step='4'] text { font-size: 12px; }
+    .viz[data-animation-step='4'] text,
+    .viz[data-animation-step='5'] text { font-size: 12px; }
   }
 </style>

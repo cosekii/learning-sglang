@@ -198,6 +198,18 @@ export const REQUEST_BINDING_ABORT_TRANSFER = {
 } as const;
 export const REQUEST_BINDING_ABORT_PAGE_COUNT = REQUEST_BINDING_ABORT_TRANSFER.pageIndices.length;
 
+// Both abort-id sets add first, then trim above 10,000 entries down to 5,000.
+export const REQUEST_BINDING_ABORT_SET_MAX_BEFORE_TRIM = 10000;
+export const REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM = 5000;
+export const REQUEST_BINDING_ABORT_SET_AFTER_ADD = REQUEST_BINDING_ABORT_SET_MAX_BEFORE_TRIM + 1;
+export const REQUEST_BINDING_ABORT_SET_OTHER_IDS = REQUEST_BINDING_ABORT_SET_MAX_BEFORE_TRIM - 1;
+export const REQUEST_BINDING_ABORT_SET_REMOVED = REQUEST_BINDING_ABORT_SET_AFTER_ADD - REQUEST_BINDING_ABORT_SET_KEPT_AFTER_TRIM;
+export const REQUEST_BINDING_ABORT_TRIM_ADDED_ID = REQUEST_BINDING_REQUEST_IDS[1];
+export const REQUEST_BINDING_ABORT_TRIM_READ_ORDER = {
+  stage: { removed: ['C', 'A', 'D'], kept: ['Z'] },
+  kv: { removed: ['D', 'C'], kept: ['A', 'Z'] },
+} as const;
+
 // Public two-owner session lifecycle fixture: a success baseline and partial-open cleanup.
 export const SESSION_OPEN_EXAMPLE = {
   owners: ['source', 'sink'],
