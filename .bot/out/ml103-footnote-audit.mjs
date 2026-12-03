@@ -8,6 +8,7 @@ const out = process.env.OUT || '.bot/out/ml103-footnote-audit';
 const steps = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
 const phaseCounts = [4, 5, 5, 6, 6, 4];
 const screenshots = process.env.SCREENSHOTS !== '0';
+const desktop = { width: Number(process.env.DESKTOP_WIDTH) || 1440, height: Number(process.env.DESKTOP_HEIGHT) || 900 };
 const states = [];
 const deepStates = [];
 const failures = [];
@@ -47,6 +48,7 @@ const inspect = `(() => {
   const caption = document.querySelector('.caption');
   return {
     step: Number(root.getAttribute('data-animation-step')) + 1,
+    viewport: [window.innerWidth, window.innerHeight],
     phase: Number(root.getAttribute('data-animation-phase')),
     finalPhase: Number(root.getAttribute('data-animation-final-phase')),
     counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
@@ -94,8 +96,8 @@ try {
   for (const step of steps) {
     const finalPhase = phaseCounts[step - 1] - 1;
     for (const combo of [
-      { name: 'en-desktop', lang: 'en', vp: {} },
-      { name: 'zh-desktop', lang: 'zh', vp: {} },
+      { name: 'en-desktop', lang: 'en', vp: desktop },
+      { name: 'zh-desktop', lang: 'zh', vp: desktop },
       { name: 'zh-390', lang: 'zh', vp: { width: 390, height: 844, mobile: true } },
     ]) for (const entry of ['direct', 'previous']) {
       const page = await browser.tab(combo.vp);
@@ -125,7 +127,7 @@ try {
       await page.close();
     }
 
-    for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
+    if (process.env.DEEP !== '0') for (const lang of ['en', 'zh']) for (const width of [1440, 360, 390, 430]) {
       const page = await browser.tab(width === 1440 ? {} : { width, height: 844, mobile: true });
       check(await openStep(page, step, lang, 'direct'), `s${step} ${lang}-${width}-deep: step did not open`);
       await waitFor(page, `document.querySelector('.viz')?.getAttribute('data-animation-phase') === '${finalPhase}'`);
