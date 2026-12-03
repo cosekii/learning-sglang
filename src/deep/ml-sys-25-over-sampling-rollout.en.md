@@ -72,3 +72,44 @@ The pinned default is $r=1$, which would give $T=6$. This chapter deliberately u
 Step 3 uses `completion_lock` to serialize the count check and increment, then shows a late success becoming padding.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1179-1186`.
+
+## Step 3 · Four real results, then only padding
+
+**One sentence.** A lock serializes the successful workers' count checks, so the first four through that section keep their results and later successes become padding.
+
+### On the stage
+
+- `completion_lock` allows one task to check and increment `completed_count` at a time. The constructed entry order is A, B, C, D.
+- Each of those four rows changes from running to a real result while the count rises from 0 to 4.
+- E is a separate race example. Its successful result arrives after the target, so the worker replaces it with padding and leaves the count at 4.
+- F is still running at the end. The next step handles unfinished tasks rather than silently dropping them from the picture.
+
+### Formula and symbols
+
+$$\text{output}=\begin{cases}\text{real result},&c<T\\\text{padding},&c\ge T\end{cases}$$
+
+$$c<T\implies c\leftarrow c+1$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $c$ | `completed_count` before the worker's locked check | Shared counter in `process_request_with_monitoring` |
+| $T$ | Target count | Four from Step 2 |
+| output | Real request result or its padding replacement | Return value of the monitored worker |
+
+### The numbers on the stage
+
+| Locked successful worker | Count before | Count after | Returned value |
+|---|---:|---:|---|
+| A | 0 | 1 | Real A |
+| B | 1 | 2 | Real B |
+| C | 2 | 3 | Real C |
+| D | 3 | 4 | Real D |
+| E, separate late race | 4 | 4 | Padding |
+
+The lock orders the check-and-increment sections, not the engines' completion timestamps. The monitor reads the counter without acquiring this lock; cooperative execution on one event loop is **not expanded in this deep dive**. Exception handling is deliberately deferred to Step 6.
+
+### Next
+
+Step 4 reaches the monitor's next poll, cancels unfinished E and F, and shows the engine-wide effect of `abort_all=True`.
+
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1124-1140,1155-1158`.

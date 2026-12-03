@@ -72,3 +72,44 @@ $$T=\operatorname{int}(6\times0.8)=\operatorname{int}(4.8)=4$$
 第 3 步用 `completion_lock` 让检查并更新计数的过程逐个执行，再展示晚到的成功结果变成 padding。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1179-1186`。
+
+## 第 3 步 · 4 份真实结果，之后只留 padding
+
+**一句话。** 锁让成功 worker 逐个检查计数，前 4 个通过检查的 worker 保留结果，更晚的成功结果变成 padding。
+
+### 图上是什么
+
+- `completion_lock` 每次只允许一个 task 检查并增加 `completed_count`。构造的进锁顺序是 A、B、C、D。
+- 这 4 行依次从运行中变成真实结果，计数也从 0 增加到 4。
+- E 是独立的竞态例。它的成功结果在达到目标后才返回，所以 worker 用 padding 替换它，计数保持 4。
+- F 在结尾仍在运行。下一步会处理未完成的任务，不会把它悄悄从图里删掉。
+
+### 公式与符号
+
+$$\text{output}=\begin{cases}\text{真实结果},&c<T\\\text{padding},&c\ge T\end{cases}$$
+
+$$c<T\implies c\leftarrow c+1$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $c$ | worker 在锁内检查前的 `completed_count` | `process_request_with_monitoring` 的共享计数 |
+| $T$ | 目标数量 | 第 2 步算出的 4 |
+| output | 真实请求结果或替换它的 padding | 受监控 worker 的返回值 |
+
+### 代入图上的数
+
+| 进锁的成功 worker | 检查前计数 | 检查后计数 | 返回值 |
+|---|---:|---:|---|
+| A | 0 | 1 | 真实 A |
+| B | 1 | 2 | 真实 B |
+| C | 2 | 3 | 真实 C |
+| D | 3 | 4 | 真实 D |
+| E，独立晚到竞态 | 4 | 4 | padding |
+
+锁决定的是检查并增加计数的执行顺序，不是 engine 的完成时间顺序。监控读取计数时并不获取这把锁；单事件循环里的协作式执行**不在本步展开**。异常处理留到第 6 步。
+
+### 接下来
+
+第 4 步到达监控的下一次轮询，取消未完成的 E 和 F，并展示 `abort_all=True` 对整个 engine 的影响。
+
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1124-1140,1155-1158`。
