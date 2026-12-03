@@ -17,6 +17,14 @@
     foot: 'Constructed IDs and configured lengths · not a tokenizer run.', footZh: '构造 ID 和配置长度 · 未运行真实 tokenizer。',
     mobileFoot: 'Constructed IDs and lengths · no tokenizer run.', mobileFootZh: '构造 ID 和长度 · 未运行 tokenizer。',
     phaseCount: 4, desktopH: 600, phoneH: 760,
+  }, {
+    caption: `Prompts use left padding. ${N.AGENT_BATCH.promptLength - N.AGENT_BATCH.rows[1].prompt.length} p cells precede Q0; prompt attention marks them 0.`,
+    captionZh: `prompt 从左侧补 ${N.AGENT_BATCH.promptLength - N.AGENT_BATCH.rows[1].prompt.length} 格，放在 Q0 前。对应 prompt attention 都是 0。`,
+    title: 'Left-pad prompts, then mask the pads', titleZh: 'prompt 从左侧补格，再标 mask',
+    mobileTitle: 'p p Q0 · attention 0 0 1', mobileTitleZh: 'p p Q0 · attention 0 0 1',
+    foot: 'p = tokenizer pad ID · the worker chooses the left side.', footZh: 'p 是 tokenizer 的填充 ID · worker 选择从左侧补格。',
+    mobileFoot: 'p = pad ID · worker pads on the left.', mobileFootZh: 'p 是填充 ID · worker 从左侧补格。',
+    phaseCount: 4, desktopH: 600, phoneH: 760,
   }];
   let step = $state(0);
   $effect(() => {
@@ -107,6 +115,46 @@
           {/if}
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: which side gets the prompt pads?', '下一步：prompt 的补格放在哪边？')}</text>
+      {/if}
+      {#if step === 1}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('padding_side = left · pads come before real tokens', 'padding_side = left · 补格放在真实 token 前面')}</text>
+        <text x={phone ? 18 : 36} y="94" class="small strong">prompt_ids</text>
+        {#each N.AGENT_BATCH.rows as row, i}
+          {@const rowY = phone ? 120 + i * 130 : 110 + i * 100}
+          {@const cellX = (j: number) => phone ? 36 + j * 72 : 170 + j * 150}
+          <text x={phone ? 18 : 36} y={rowY + 34} class="small strong">{row.id}</text>
+          {#if i === 1 && phase === 0}
+            <rect x={cellX(0)} y={rowY} width={phone ? 206 : 430} height="54" rx="7" fill="var(--panel)" stroke="var(--line)" />
+            <text data-prompt-initial={row.id} x={cellX(0) + (phone ? 103 : 215)} y={rowY + 34} text-anchor="middle" class="mono">Q0 · {t('1 real prompt token', '1 个真实 prompt token')}</text>
+          {:else}
+            {#each row.promptIds as id, j}
+              {@const isPad = j < N.AGENT_BATCH.promptLength - row.prompt.length}
+              <rect x={cellX(j)} y={rowY} width={phone ? 62 : 130} height="54" rx="7" fill={isPad ? 'var(--bg)' : 'var(--accent-soft)'} stroke={isPad ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+              <text data-prompt-id={`${row.id}-${j}`} x={cellX(j) + (phone ? 31 : 65)} y={rowY + 34} text-anchor="middle" class="mono">{id}</text>
+            {/each}
+          {/if}
+        {/each}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={phone ? 18 : 36} y={phone ? 410 : 340} class="small strong">prompt_attention_mask</text>
+          {#each N.AGENT_BATCH.rows as row, i}
+            {@const y = phone ? 450 + i * 90 : 380 + i * 70}
+            {@const cellX = (j: number) => phone ? 36 + j * 72 : 170 + j * 150}
+            <text x={phone ? 18 : 36} {y} class="small strong">{row.id}</text>
+            {#each row.promptAttention as value, j}
+              <text data-prompt-attention={`${row.id}-${j}`} x={cellX(j) + (phone ? 31 : 65)} {y} text-anchor="middle" class="result">{value}</text>
+            {/each}
+          {/each}
+          <text x={phone ? 18 : 36} y={phone ? 560 : 470} class="tiny">{t('0 = left pad · 1 = real prompt token', '0 = 左侧补格 · 1 = 真实 prompt token')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x="150" y="614" text-anchor="middle" class="small strong">r1: 2 left pads + Q0 = 3 cells</text>
+            <text x="150" y="644" text-anchor="middle" class="tiny">{t('Q0 stays in the last column', 'Q0 仍在最后一列')}</text>
+          {:else}
+            <text x="360" y="520" text-anchor="middle" class="result">r1: 2 left pads + Q0 = 3 cells</text>
+          {/if}
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: which side gets the response pads?', '下一步：response 的补格放在哪边？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

@@ -64,7 +64,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 20 | [Variable-length GAE batching](ml-sys/20-variable-length-gae.md) | 8 |
 | ml-sys | 21 | [One request through AgentLoop](ml-sys/21-agent-loop.md) | 6 |
 | ml-sys | 22 | [Parallel tool calls in AgentLoop](ml-sys/22-parallel-tool-calls.md) | 6 |
-| ml-sys | 23 | [A batch through AgentLoopWorker](ml-sys/23-agent-loop-batch.md) | 1 |
+| ml-sys | 23 | [A batch through AgentLoopWorker](ml-sys/23-agent-loop-batch.md) | 2 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |

@@ -43,3 +43,42 @@ The IDs and lengths are constructed. The stage shows task creation and gathering
 Step 2 pads the prompts on the left and marks the two added cells with prompt attention 0.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:237-321,323-385`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:437-496,534-596`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+
+## Step 2 · Left-pad prompts, then mask the pads
+
+**One sentence.** The worker places two padding cells before Q0 and gives those cells prompt attention 0.
+
+### On the stage
+
+- `padding_side = left` means that padding goes before the real prompt tokens.
+- r0 already has three prompt IDs, so its row is `P0 P1 P2` without padding.
+- r1 starts with only `Q0`. Its padded row is `p p Q0`, which keeps Q0 in the last of three columns.
+- The corresponding `prompt_attention_mask` rows are `1 1 1` and `0 0 1`. Attention 1 marks a real prompt token; attention 0 marks a pad.
+- The symbol $p$ is the tokenizer's pad ID, not an assumption that its numeric value is zero.
+
+### Formula and symbols
+
+$$prompt\_ids_r=[\underbrace{p,\ldots,p}_{P-|prompt_r|}]\mathbin{+\!\!\!+}prompt_r$$
+$$a^{prompt}_{r,j}=\begin{cases}0&j<P-|prompt_r|\\1&\text{otherwise}\end{cases}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $prompt_r$ | Real prompt IDs for request $r$ | Step 1's constructed rows |
+| $P$ | Configured prompt length | 3 |
+| $P-|prompt_r|$ | Number of left pads for request $r$ | r0: 0; r1: 2 |
+| $a^{prompt}_{r,j}$ | Prompt attention at row $r$, column $j$ | Real token 1, pad 0 |
+
+### The numbers on the stage
+
+| Request | $P-|prompt_r|$ | `prompt_ids` | `prompt_attention_mask` |
+|---|---:|---|---|
+| r0 | $3-3=0$ | `P0 P1 P2` | `1 1 1` |
+| r1 | $3-1=2$ | `p p Q0` | `0 0 1` |
+
+Left padding does not move Q0 to a later row or duplicate it. It places Q0 in the last prompt column, next to where the response will be joined in Step 4.
+
+### Next
+
+Step 3 pads responses on the opposite side. It also multiplies the padded raw response mask by response attention, so padding ends with mask 0 even when $p\ne0$.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:323-351`. The worker sets `self.tokenizer.padding_side = "left"`, requests `padding="max_length"`, and uses the configured prompt length.

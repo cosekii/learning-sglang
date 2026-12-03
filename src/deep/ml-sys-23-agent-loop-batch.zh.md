@@ -43,3 +43,42 @@ ID 和长度都是构造值。舞台只展示任务创建和汇总，不表示�
 第 2 步从左侧补齐 prompt，并把两个补格的 prompt attention 标成 0。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:237-321,323-385`；固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:437-496,534-596`。
+
+## 第 2 步 · prompt 从左侧补格，再标 mask
+
+**一句话。** worker 把两个补格放在 Q0 前，并把这两格的 prompt attention 标成 0。
+
+### 图上是什么
+
+- `padding_side = left` 表示补格放在真实 prompt token 前面。
+- r0 已有 3 个 prompt ID，所以这一行仍是 `P0 P1 P2`，不用补格。
+- r1 起初只有 `Q0`。补完后是 `p p Q0`，Q0 位于三列中的最后一列。
+- 对应的 `prompt_attention_mask` 两行是 `1 1 1` 和 `0 0 1`。1 表示真实 prompt token，0 表示补格。
+- $p$ 是 tokenizer 的填充 ID，不假设它的数值等于 0。
+
+### 公式与符号
+
+$$prompt\_ids_r=[\underbrace{p,\ldots,p}_{P-|prompt_r|}]\mathbin{+\!\!\!+}prompt_r$$
+$$a^{prompt}_{r,j}=\begin{cases}0&j<P-|prompt_r|\\1&\text{其他位置}\end{cases}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $prompt_r$ | 请求 $r$ 的真实 prompt ID | 第 1 步的构造行 |
+| $P$ | 配置的 prompt 长度 | 3 |
+| $P-|prompt_r|$ | 请求 $r$ 的左侧补格数 | r0 为 0，r1 为 2 |
+| $a^{prompt}_{r,j}$ | 第 $r$ 行第 $j$ 列的 prompt attention | 真实 token 为 1，补格为 0 |
+
+### 代入图上的数
+
+| 请求 | $P-|prompt_r|$ | `prompt_ids` | `prompt_attention_mask` |
+|---|---:|---|---|
+| r0 | $3-3=0$ | `P0 P1 P2` | `1 1 1` |
+| r1 | $3-1=2$ | `p p Q0` | `0 0 1` |
+
+从左侧补格不会复制 Q0，也不会把它移到另一行。Q0 落在 prompt 的最后一列，第 4 步会在它右边接上 response。
+
+### 接下来
+
+第 3 步从另一侧补齐 response，再把原始 response mask 乘以 response attention。这样即使 $p\ne0$，补格的最终 mask 也是 0。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:323-351`。worker 设置 `self.tokenizer.padding_side = "left"`，使用 `padding="max_length"` 和配置的 prompt 长度。
