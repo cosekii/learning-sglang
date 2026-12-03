@@ -313,7 +313,7 @@ $$\text{user} = [\text{大词典的 } \langle glossary\rangle\text{（如有）}
 ### 图上是什么
 
 - 两张卡分别叫 **Default** 和 **Work**。Default 一开始是当前档案，有 3 个词条（`Preeya → Priya`、`MOSS-Transcribe`，还有关着的 `Kubernetes`）；Work 有 2 个（`Ascend → Ascend NPU`、`Sam`）。
-- 蓝色箭头把当前档案的词条送进右边三个去处：语音提示、别名替换、术语表。
+- 蓝色箭头把当前档案里开着的词条送进右边三个去处：语音提示、别名替换、术语表。
 - 一个切换箭头指向 Work；切换后同样的三个去处改读 Work 的词条，Default 的词条原样等着。
 - 底部橙色一条是两个档案共享的：**全词典备注**，也就是第 6 步的个人词典 Markdown，和**说话背景**，说明谁在说、说什么。
 - 只有一个档案时，页面上根本不显示这个选择器（`dictionary_profiles.go:22-25`），所以这一步一开始就有两个。

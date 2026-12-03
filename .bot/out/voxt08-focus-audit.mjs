@@ -110,6 +110,17 @@ const check = (label, ok, detail) => {
 const eqBox = (a, b) => !!a && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1
   && Math.abs(a.w - b.w) < 1.5 && Math.abs(a.h - b.h) < 1.5;
 
+// The step's accessible name and the two visible labels that must agree with it.
+const readStep7Labels = (page) => page.evaluate(`(() => {
+  const svg = document.querySelector('.canvas svg');
+  const texts = [...svg.querySelectorAll('text')].map((t) => t.textContent.trim());
+  return {
+    aria: svg.getAttribute('aria-label') || '',
+    hasOff: texts.includes('Kubernetes · off') || texts.includes('Kubernetes · 关'),
+    hasCount: texts.includes('3 rows · 2 on') || texts.includes('3 个词条 · 2 个开'),
+  };
+})()`);
+
 // English desktop: Step 7 phase 1 (Default) and final phase (Work)
 {
   const page = await browser.tab();
@@ -122,6 +133,12 @@ const eqBox = (a, b) => !!a && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 
     const e = expectRouteDefault(route.name, route.value);
     check(`en-desktop s7 p1 route ${route.name}`, e.ok, route.value);
   }
+  let a = await readStep7Labels(page);
+  check('en-desktop s7 aria: three rows, two enabled feed the routes',
+    /three rows/.test(a.aria) && /two of them switched on/.test(a.aria) && /two enabled rows feed the three routes/.test(a.aria), a.aria);
+  check('en-desktop s7 aria does not claim three terms feed the routes', !/three terms feed/.test(a.aria), a.aria);
+  check('en-desktop s7 stage marks Kubernetes off', a.hasOff === true, a.hasOff);
+  check('en-desktop s7 stage counts 3 rows · 2 on', a.hasCount === true, a.hasCount);
   await waitPhase(page, 6, 3);
   r = await readDesktopProfiles(page);
   check('en-desktop s7 p3 reader is Work', r.reader === 'Work', r.reader);
@@ -147,6 +164,12 @@ const eqBox = (a, b) => !!a && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 
   await waitPhase(page, 6, 1);
   let r = await readDesktopProfiles(page, '每个档案共享');
   check('zh-desktop s7 p1 reader is Default', r.reader === 'Default', r.reader);
+  let a = await readStep7Labels(page);
+  check('zh-desktop s7 aria: 三行、两行开着喂三个去处',
+    /三行/.test(a.aria) && /两行开着/.test(a.aria) && /语音提示、别名替换和术语表/.test(a.aria), a.aria);
+  check('zh-desktop s7 aria does not claim 三个词条进入三个去处', !/三个词条进入三个去处/.test(a.aria), a.aria);
+  check('zh-desktop s7 stage marks Kubernetes off', a.hasOff === true, a.hasOff);
+  check('zh-desktop s7 stage counts 3 个词条 · 2 个开', a.hasCount === true, a.hasCount);
   await waitPhase(page, 6, 4);
   r = await readDesktopProfiles(page, '每个档案共享');
   check('zh-desktop s7 p4 reader is Work', r.reader === 'Work', r.reader);
@@ -164,6 +187,9 @@ const eqBox = (a, b) => !!a && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 
   await waitPhase(page, 6, 1);
   let r = await readPhoneProfiles(page, '每个档案共享');
   check('zh-390 s7 p1 reader is Default', r.reader === 'Default', r.reader);
+  let a = await readStep7Labels(page);
+  check('zh-390 s7 stage marks Kubernetes off', a.hasOff === true, a.hasOff);
+  check('zh-390 s7 stage counts 3 个词条 · 2 个开', a.hasCount === true, a.hasCount);
   await waitPhase(page, 6, 4);
   r = await readPhoneProfiles(page, '每个档案共享');
   check('zh-390 s7 p4 reader is Work', r.reader === 'Work', r.reader);

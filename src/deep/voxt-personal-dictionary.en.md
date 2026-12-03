@@ -323,7 +323,7 @@ The four destinations are covered. The next step groups the rows into named prof
 ### On the stage
 
 - Two cards are named **Default** and **Work**. Default starts active with three rows (`Preeya → Priya`, `MOSS-Transcribe`, and `Kubernetes` switched off); Work holds two rows (`Ascend → Ascend NPU`, `Sam`).
-- The blue arrows feed the active profile's rows into the three routes on the right: speech hints, alias replacement and the glossary.
+- The blue arrows feed the active profile's enabled rows into the three routes on the right: speech hints, alias replacement and the glossary.
 - A switch arrow points at Work; after the switch the same three routes read Work's rows, and Default's rows wait untouched.
 - The orange strip at the bottom is shared by both profiles: **dictionary notes**, the personal-dictionary Markdown from Step 6, and **speech context**, which says who is speaking and about what.
 - The picker itself is hidden until there is more than one profile (`dictionary_profiles.go:22-25`), so this step starts with two.

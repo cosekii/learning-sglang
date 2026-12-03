@@ -68,8 +68,8 @@
     en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on.',
     zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。',
   }, {
-    en: 'The dictionary has two named profiles, Default and Work. Default starts active and its three terms feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s two terms while Default’s terms wait untouched. A strip at the bottom stays shared by both: dictionary notes, which are the personal-dictionary Markdown from the previous step, and speech context, which says who is speaking and about what.',
-    zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，它的三个词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的两个词条，Default 的词条原样等着。底部一条是两个档案共享的：全词典备注（也就是上一步的个人词典 Markdown）和说话背景（谁在说、说什么）。',
+    en: 'The dictionary has two named profiles, Default and Work. Default starts active with three rows, two of them switched on; those two enabled rows feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s two terms while Default’s rows wait untouched. A strip at the bottom stays shared by both: dictionary notes, which are the personal-dictionary Markdown from the previous step, and speech context, which says who is speaking and about what.',
+    zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，有三行、其中两行开着；这两个开着的词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的两个词条，Default 的行原样等着。底部一条是两个档案共享的：全词典备注（也就是上一步的个人词典 Markdown）和说话背景（谁在说、说什么）。',
   }, {
     en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged.',
     zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。',
@@ -530,7 +530,7 @@
           <text x="34" y="126" class="tag">Preeya → Priya</text>
           <text x="34" y="150" class="tag">MOSS-Transcribe</text>
           <text x="34" y="174" class="tag" fill="var(--muted)">{t('Kubernetes · off', 'Kubernetes · 关')}</text>
-          <text x="34" y="198" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows · 2 on', '个词条 · 2 个开')}</text>
+          <text x="34" y="198" class="detail">{t(`${VOXT_DICT_PROFILE_DEFAULT_ROWS} rows · ${VOXT_DICT_TERM_COUNT} on`, `${VOXT_DICT_PROFILE_DEFAULT_ROWS} 个词条 · ${VOXT_DICT_TERM_COUNT} 个开`)}</text>
 
           <rect x="20" y="232" width="260" height="120" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
           <text x="34" y="258" class="rowlabel">Work</text>
@@ -562,7 +562,7 @@
           <text x="34" y="128" class="tag">Preeya → Priya</text>
           <text x="34" y="154" class="tag">MOSS-Transcribe</text>
           <text x="34" y="180" class="tag" fill="var(--muted)">{t('Kubernetes · off', 'Kubernetes · 关')}</text>
-          <text x="34" y="206" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows · 2 on', '个词条 · 2 个开')}</text>
+          <text x="34" y="206" class="detail">{t(`${VOXT_DICT_PROFILE_DEFAULT_ROWS} rows · ${VOXT_DICT_TERM_COUNT} on`, `${VOXT_DICT_PROFILE_DEFAULT_ROWS} 个词条 · ${VOXT_DICT_TERM_COUNT} 个开`)}</text>
 
           <rect x="20" y="250" width="300" height="132" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
           <text x="34" y="276" class="rowlabel">Work</text>

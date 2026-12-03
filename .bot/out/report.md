@@ -1,3 +1,13 @@
+## 2026-12-03 14:06 PST · lane d · Voxt Ch.8 收尾：Step 7 ARIA 与启用行口径同步
+
+- **触发**：协调在 `5d0d9631` 上指出 Step 7 的可访问名称仍写 Default「三个词条」喂三个去处，和舞台 `Kubernetes · off`／route 卡只剩 `Priya, MOSS-Transcribe` 矛盾；`?step=7` phase 1 英中实测复现。上一轮硬门不检查 accessible name，所以没抓到。
+- **修复**：`PersonalDictionary.svelte` 的 Step 7 ARIA 双语改为「三行、其中两行开着；开着的两行喂三个去处」；桌面与手机 Default 的启用数由 `VOXT_DICT_PROFILE_DEFAULT_ROWS` + `VOXT_DICT_TERM_COUNT` 推导，不再写死 `2`；双语 deep Step 7「蓝色箭头」一条改为送**开着的**词条。组件、双语 deep、焦点审计、本报告；transcript 与上轮同 SHA `279c1fe5…` 未变，未改其他步、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **断言**：`.bot/out/voxt08-focus-audit.mjs` 新增英文、中文、中文 390 px 的 accessible-name 断言（含「不写三个词条」的负向断言），以及舞台 `Kubernetes · off`／`Kubernetes · 关` 和 `3 rows · 2 on`／`3 个词条 · 2 个开` 的可见文字断言；**37 条、`failures=0`**（原 27 条之上加 10 条）。
+- **复跑硬门（本地 4321 dev，临时 `.bot/out/astro-d.mjs`，跑完停止）**：`astro build` **84 页**；`BOOK=voxt ONLY=8 transcript` SHA 与协调一致、零 diff；`mobile` 英中与 `STEP=7 LANG=zh` 360／390／430 `no layout breaks`；`readability` 9 步 0；`deep-check 08` ok；`zh-check` all clear；焦点审计 37/0。代表图仍为 `.bot/out/voxt08-focus/` 的英中桌面与 390 px Step 7／9。
+- **提交**：`[d] Make Voxt Ch.8's profile ARIA match its enabled rows`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 13:56 PST · lane d · Voxt Ch.8：修 profile 显示的启用词条数与旁证步骤不一致
 
 - **触发与前置**：开始 HEAD 与 `origin/tutorials` 均为 `af7128ff`，工作树干净。按 direction lane d 先复核 Voxt-54／55：`REST_MS=2400` 的末相停留（`d3dbd407`）与桌面 active-profile 读者／焦点断言（`c59e99a2`）都在 HEAD。整本 Voxt 24 章默认重生成 transcript **零 diff**；Ch.8 的 transcript 连跑两次同 SHA `279c1fe5…`；`build` **84 页**；`mobile` 英中 360／390／430、`readability` 9 步、`deep-check 08`、`zh-check` 全过；焦点审计 **22 条、failures=0**。Voxt-54／55 已是待固定复审状态，不关闭、不重写。
