@@ -200,7 +200,84 @@ Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>92d72512197f9a0a4<wbr>ef05
 
 The next step shows how tensor parallelism lets one stage use multiple GPUs. Chapter 3 then follows how a request chooses and releases a replica.
 
-## Step 4 · One stage uses two GPUs
+## Step 4 · Split the multiplies, then add the parts
+
+> **In one line:** `RowParallelLinear` splits multiply-and-add work across TP processes; here two processes in one replica compute 17 and 53, then SUM all-reduce gives both 70, matching one process.
+
+### On the stage
+
+- Both panels compute the same layer with $x=[1,2,3,4]$ and $w=[5,6,7,8]$. A weight is one learned number. The left panel keeps all four pairs in one process. The right panel splits them between two processes in one replica.
+- Blue cards hold inputs and weights. Orange cards hold computed results. The arrows and panel outlines are neutral.
+- Each process computes part of the answer. Process 0 receives $x_0=[1,2]$ and $w_0=[5,6]$, then computes $p_0=17$. Process 1 receives $x_1=[3,4]$ and $w_1=[7,8]$, then computes $p_1=53$.
+- `SUM all-reduce` adds the local results and gives every participant the total. The last phase shows $17+53=70$ and `y = 70` on both processes. The one-process panel produces the same $y$.
+- Five held phases reveal the shared inputs, the one-process result, process 0, process 1, and the shared result. These are teaching states for one constructed layer, not a timed trace of Qwen3-Omni.
+
+### Formula
+
+$$y=x\cdot w=\sum_{j=0}^{3}x_jw_j$$
+
+$$p_r=\sum_{j\in J_r}x_jw_j,\qquad y_{(r)}=\sum_{s=0}^{R-1}p_s$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $x_j,w_j$ | Input value and learned weight at position $j$ | Constructed values on both panels |
+| $y$ | The layer's multiply-and-add result | Calculated on the left panel |
+| $r$ | TP process receiving the complete result | $r\in\{0,1\}$ in this example |
+| $s$ | TP process whose local result enters the sum | The summation runs over both processes |
+| $R$ | TP process count | $R=2$ in this example |
+| $J_r$ | Input positions assigned to process $r$ | $J_0=\{0,1\}$ and $J_1=\{2,3\}$ |
+| $p_r,p_s$ | Local result from the process named by the subscript | Orange card on that process |
+| $y_{(r)}$ | Complete result returned to process $r$ | SUM all-reduce output on that process |
+
+### The numbers on the stage
+
+One process computes all four products:
+
+$$y=1\times5+2\times6+3\times7+4\times8=5+12+21+32=70$$
+
+The two TP processes split those same products without duplicating or dropping any:
+
+$$p_0=1\times5+2\times6=5+12=17$$
+
+$$p_1=3\times7+4\times8=21+32=53$$
+
+SUM all-reduce returns the same total to both:
+
+$$y_{(0)}=y_{(1)}=17+53=70$$
+
+Each process holds $4\div2=2$ of this layer's four weights. This constructed vector does not show that a whole model's memory or latency halves.
+
+### How the implementation computes it
+
+`RowParallelLinear` splits the weight matrix along its first dimension and the input along its second. This example sets `input_is_parallel=True`, so each process starts with its own two input values. The implementation divides `input_size` by `tp_size`, computes each local matrix product, and calls `tensor_model_parallel_all_reduce` when `reduce_results=True` and `tp_size > 1`.
+
+The collective calls the TP group's `all_reduce`. The pinned implementation records `REDUCE_OP_SUM = int(torch.distributed.ReduceOp.SUM)`. This example therefore adds the local results; it does not average them, apply a pre-scaling or post-scaling factor, or divide by a data-parallel size. The output is only the sum of the local matrix products.
+
+The example fixes the ordinary reduction path: no sequence-parallel `g-bar`, DP-attention reduction, quantized communication, caller-owned output tensor, or `skip_all_reduce`. Those branches are **not expanded in this deep dive**. Column-parallel layers and the internal communication algorithm are also not expanded.
+
+The topology guide places cooperating TP ranks inside each replica and keeps TP collectives internal to that replica. The right panel draws one such group. It does not sum results across the independent request replicas from Step 1.
+
+### Scope and sources
+
+The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. The next step covers request delivery to the ranks; this step does not draw that delivery.
+
+Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
+
+- [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: <code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
+- [Cooperating TP ranks per replica and TP collectives staying inside each replica: <code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196).
+
+In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>):
+
+- [The row-parallel partition rule, already-split input, and per-process input size: <code>python/sglang/srt/layers/<wbr>linear.py:1553-1571,1581-1612</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1553-L1571).
+- [Local matrix multiplication and the reduction call: <code>python/sglang/srt/layers/<wbr>linear.py:1744-1762,1784-1826</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1744-L1762).
+- [`tensor_model_parallel_all_reduce` calls the TP group: <code>python/sglang/srt/distributed/<wbr>communication_op.py:21-23</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/communication_op.py#L21-L23).
+- [`REDUCE_OP_SUM` and the TP group's all-reduce entry point: <code>python/sglang/srt/distributed/<wbr>parallel_state.py:96-97,673-699,768-780</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/parallel_state.py#L96-L97).
+
+### Next
+
+Both processes now have the same layer result. The next step names them rank 0 and rank 1, then shows how request A reaches both through the leader and its internal work queue.
+
+## Step 5 · One stage uses two GPUs
 
 > **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
 

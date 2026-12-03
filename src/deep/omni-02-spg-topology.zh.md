@@ -200,7 +200,84 @@ $$G_{\text{separate}}=\{0,1\}\to G_{\text{shared}}=\{0\}$$
 
 下一步看一个 stage 怎样通过张量并行使用多张 GPU；第 3 章再讲请求怎样选定并释放一个副本。
 
-## 第 4 步 · 一个 stage 用上两张 GPU
+## 第 4 步 · 分开相乘，再把部分答案相加
+
+> **一句话：** `RowParallelLinear` 把对应位置相乘再相加的工作分给多个 TP 进程；本例让同一副本里的两个进程各算出 17 和 53，SUM all-reduce 再让它们都得到 70，与一个进程相同。
+
+### 图上是什么
+
+- 两边都用 $x=[1,2,3,4]$ 和 $w=[5,6,7,8]$ 计算同一层。权重是模型学好的数字。左图把四对输入和权重都放在一个进程里；右图把它们分给同一副本里的两个进程。
+- 蓝卡放输入和权重，橙卡放算出的结果。箭头和面板边框使用中性色。
+- 每个进程各算一部分答案。进程 0 拿到 $x_0=[1,2]$ 和 $w_0=[5,6]$，算出 $p_0=17$。进程 1 拿到 $x_1=[3,4]$ 和 $w_1=[7,8]$，算出 $p_1=53$。
+- `SUM all-reduce` 把两个局部结果相加，再让每个参与者都得到总和。最后一相显示 $17+53=70$，两个进程都显示 `y = 70`。左图的一个进程也得到同一个 $y$。
+- 五个停驻相位依次显示共同输入、一个进程的结果、进程 0、进程 1 和共同结果。这是同一构造层的教学状态，不是 Qwen3-Omni 的计时轨迹。
+
+### 公式
+
+$$y=x\cdot w=\sum_{j=0}^{3}x_jw_j$$
+
+$$p_r=\sum_{j\in J_r}x_jw_j,\qquad y_{(r)}=\sum_{s=0}^{R-1}p_s$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $x_j,w_j$ | 位置 $j$ 的输入值和模型学好的权重 | 两边图上的构造值 |
+| $y$ | 这一层相乘再相加的结果 | 左图算出的结果 |
+| $r$ | 接收完整结果的 TP 进程 | 本例 $r\in\{0,1\}$ |
+| $s$ | 局部结果被加进总和的 TP 进程 | 求和覆盖两个进程 |
+| $R$ | TP 进程数 | 本例 $R=2$ |
+| $J_r$ | 分给进程 $r$ 的输入位置 | $J_0=\{0,1\}$，$J_1=\{2,3\}$ |
+| $p_r,p_s$ | 下标所指进程算出的局部结果 | 该进程的橙色卡片 |
+| $y_{(r)}$ | 返回给进程 $r$ 的完整结果 | 该进程上的 SUM all-reduce 输出 |
+
+### 代入图上的数
+
+一个进程算完全部四项：
+
+$$y=1\times5+2\times6+3\times7+4\times8=5+12+21+32=70$$
+
+两个 TP 进程分算同样四项，没有重复或遗漏：
+
+$$p_0=1\times5+2\times6=5+12=17$$
+
+$$p_1=3\times7+4\times8=21+32=53$$
+
+SUM all-reduce 把同一个总和交给两个进程：
+
+$$y_{(0)}=y_{(1)}=17+53=70$$
+
+这一层有四个权重，每个进程各留 $4\div2=2$ 个。这个构造向量不证明整个模型的显存或延迟减半。
+
+### 实现怎样计算
+
+`RowParallelLinear` 沿第一维切分权重矩阵，沿第二维切分输入。本例设置 `input_is_parallel=True`，所以每个进程一开始就拿到自己的两个输入值。实现用 `input_size` 除以 `tp_size`，分别计算局部矩阵乘积；当 `reduce_results=True` 且 `tp_size > 1` 时，再调用 `tensor_model_parallel_all_reduce`。
+
+这个 collective 调用 TP 组的 `all_reduce`。固定实现写明 `REDUCE_OP_SUM = int(torch.distributed.ReduceOp.SUM)`，所以本例是求和，不是求平均，也没有预缩放、后缩放或数据并行除数。输出只是局部矩阵乘积之和。
+
+本例固定普通归约路径，不使用 sequence-parallel `g-bar`、DP-attention reduction、量化通信、调用方提供的输出 tensor 或 `skip_all_reduce`。这些分支在本节**不展开**。Column-parallel layer 和 collective 的内部通信算法也不展开。
+
+拓扑指南把互相协作的 TP rank 放在每个副本内部，TP collective 也留在该副本内。右图只画这样一组，不把第 1 步处理不同请求的独立副本放在一起求和。
+
+### 边界与出处
+
+这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。下一步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+
+以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
+
+- [`thinker` 接收并传递 `tp_size`：<code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237)；[固定的 `sglang==0.5.23`：<code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36)。
+- [每个副本内的协作 TP rank，以及 TP collective 留在副本内：<code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196)。
+
+以下来源位于 SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）：
+
+- [Row-parallel 切分规则、已分好的输入和每个进程的输入大小：<code>python/sglang/srt/layers/<wbr>linear.py:1553-1571,1581-1612</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1553-L1571)。
+- [局部矩阵乘法和归约调用：<code>python/sglang/srt/layers/<wbr>linear.py:1744-1762,1784-1826</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1744-L1762)。
+- [`tensor_model_parallel_all_reduce` 调用 TP 组：<code>python/sglang/srt/distributed/<wbr>communication_op.py:21-23</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/communication_op.py#L21-L23)。
+- [`REDUCE_OP_SUM` 和 TP 组的 all-reduce 入口：<code>python/sglang/srt/distributed/<wbr>parallel_state.py:96-97,673-699,768-780</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/parallel_state.py#L96-L97)。
+
+### 接下来
+
+两个进程现在都有这一层的完整结果。下一步把它们叫作 rank 0 和 rank 1，再展示请求 A 怎样经 leader 和内部工作队列到达两个 rank。
+
+## 第 5 步 · 一个 stage 用上两张 GPU
 
 > **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
 

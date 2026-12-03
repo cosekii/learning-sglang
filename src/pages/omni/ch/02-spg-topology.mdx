@@ -25,11 +25,13 @@ Step 3 compares the default and colocated layouts for `talker_ar` and `code2wav`
 
 This step covers layout only. Learning SGLang Ch. 18 Step 5 explains the local hand-off, its no-copy and read-only boundary, and a 33% mean-latency reduction for Qwen3-Omni's all-stage text-only pipeline. That result does not measure `talker_ar` and `code2wav` or isolate process grouping. Ch. 8 Steps 6–8 explain the one-change A/B method. This step has no process-memory or queueing measurement for this speech pair, so it does not pick a winning layout.
 
-Step 4 uses a minimal `thinker` example with `tp_size = 2` and `gpu = [0, 1]`. It first sends request A through one TP1 process. The TP2 panel forms rank 0, the leader, on GPU 0 and rank 1, the follower, on GPU 1 before any request enters. Only rank 0 owns the external receive endpoint. Request A enters rank 0, which places work on the internal queue read by rank 1. Both ranks compute on the same request, but only rank 0 sends results to other stages. Rank 0 also owns the follower abort and admin queues. This step draws only the work queue. The animation counts logical stages, TP processes and GPUs without measuring memory or latency. Its closing question returns to Step 1's copies. Chapter 3 Step 1 answers with A and C using copy 0, B using copy 1, and a saved binding for each request.
+Step 4 uses a constructed `RowParallelLinear` with four input-weight pairs. One process computes `1×5 + 2×6 + 3×7 + 4×8 = 70`. Two processes in one replica hold two pairs each, producing local results 17 and 53. SUM all-reduce adds those results and returns 70 to both processes, matching the one-process result. The example starts with an already-split input, outputs only the sum of the local matrix products, and uses no averaging, scaling or data-parallel divisor. Its five held phases explain the mechanism without measuring Qwen3-Omni. The collective stays inside one TP replica. Column-parallel layers and the collective's internal algorithm are not expanded.
+
+Step 5 uses a minimal `thinker` example with `tp_size = 2` and `gpu = [0, 1]`. It first sends request A through one TP1 process. The TP2 panel forms rank 0, the leader, on GPU 0 and rank 1, the follower, on GPU 1 before any request enters. Only rank 0 owns the external receive endpoint. Request A enters rank 0, which places work on the internal queue read by rank 1. Both ranks compute on the same request, but only rank 0 sends results to other stages. Rank 0 also owns the follower abort and admin queues. This step draws only the work queue. The animation counts logical stages, TP processes and GPUs without measuring memory or latency. Its closing question returns to Step 1's copies. Chapter 3 Step 1 answers with A and C using copy 0, B using copy 1, and a saved binding for each request.
 
 This step covers layout only. ML Systems Ch. 4 Step 1 gives a constructed selection example: moving from four to eight GPUs saves 4 ms of compute but adds 5 ms of communication, so the total rises from 10 to 11 ms. These teaching values are not a Qwen benchmark. Ch. 8 Steps 6–8 explain the one-change A/B method. Ch. 13 Steps 4–5 cover TP1 one-card budget constraints, not per-process TP2 memory accounting. This chapter does not choose a TP size or claim half the memory or twice the speed.
 
-Steps 1–2 source revision: `sglang-omni origin/main@48ee40b2563492de95efc952a0c7470db087d8a9`. Step 3 source revision: `sglang-omni origin/main@92d72512197f9a0a4ef0583f8ea789cf50f316be`. Step 4 source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`. The deep dive lists the exact files and lines.
+Steps 1–2 source revision: `sglang-omni origin/main@48ee40b2563492de95efc952a0c7470db087d8a9`. Step 3 source revision: `sglang-omni origin/main@92d72512197f9a0a4ef0583f8ea789cf50f316be`. Steps 4–5 source revision: `sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`. The deep dive lists the exact files and lines.
 
 </details>
 
@@ -48,10 +50,12 @@ Steps 1–2 source revision: `sglang-omni origin/main@48ee40b2563492de95efc952a0
 
 本步只讲怎么摆。Learning SGLang 第 18 章第 5 步讲同进程交接、不复制和接收方只读的约束，并给出 Qwen3-Omni 纯文字全 stage 共用进程流水线平均延迟下降 33% 的结果。这个结果没有测量 `talker_ar` 和 `code2wav`，也没有单独改变进程分组。本书第 8 章第 6–8 步讲单变量 A/B 方法。本步没有这两个语音 stage 的进程内存或排队实测，所以不选哪种摆法更好。
 
-第 4 步使用 `tp_size = 2`、`gpu = [0, 1]` 的最小 `thinker` 例子。动画先让请求 A 进入一个 TP1 进程。TP2 图先形成 GPU 0 上的 rank 0（leader）和 GPU 1 上的 rank 1（follower），此时还没有请求进入。只有 rank 0 能接收外部请求。请求 A 进入 rank 0，rank 0 把活放进内部队列，rank 1 从队列读取。两个 rank 一起处理同一个请求，但只有 rank 0 把结果发给其他 stage。rank 0 还持有 follower 的 abort 和 admin 队列，本步只画工作队列。图中数逻辑 stage、TP 进程和 GPU，不测量显存或延迟。收尾问题回到第 1 步的多个副本。第 3 章第 1 步用 A、C 去第 0 份，B 去第 1 份来回答，并给每个请求记下绑定。
+第 4 步构造一个含四对输入和权重的 `RowParallelLinear`。一个进程算出 `1×5 + 2×6 + 3×7 + 4×8 = 70`。同一副本里的两个进程各留两对，分别算出局部结果 17 和 53。SUM all-reduce 把它们相加，让两个进程都得到 70，与一个进程相同。例子的输入已分好，输出只是局部矩阵乘积之和；不求平均、不做缩放，也没有数据并行除数。五个停驻相位只解释机制，不测量 Qwen3-Omni。collective 留在同一个 TP 副本内；Column-parallel layer 和 collective 的内部算法不展开。
+
+第 5 步使用 `tp_size = 2`、`gpu = [0, 1]` 的最小 `thinker` 例子。动画先让请求 A 进入一个 TP1 进程。TP2 图先形成 GPU 0 上的 rank 0（leader）和 GPU 1 上的 rank 1（follower），此时还没有请求进入。只有 rank 0 能接收外部请求。请求 A 进入 rank 0，rank 0 把活放进内部队列，rank 1 从队列读取。两个 rank 一起处理同一个请求，但只有 rank 0 把结果发给其他 stage。rank 0 还持有 follower 的 abort 和 admin 队列，本步只画工作队列。图中数逻辑 stage、TP 进程和 GPU，不测量显存或延迟。收尾问题回到第 1 步的多个副本。第 3 章第 1 步用 A、C 去第 0 份，B 去第 1 份来回答，并给每个请求记下绑定。
 
 本步只讲怎么摆。ML Systems 第 4 章第 1 步给出构造的选择例子：从 4 张 GPU 加到 8 张，计算少了 4 ms，通信多了 5 ms，总时间从 10 ms 变成 11 ms。这些是教学数字，不是 Qwen 实测。本书第 8 章第 6–8 步讲单变量 A/B 方法，第 13 章第 4–5 步只给 TP1 单卡预算约束，不给 TP2 每个进程的显存账。本章不替读者选 TP 大小，也不声称显存减半或速度翻倍。
 
-第 1–2 步源码版本：`sglang-omni origin/main@48ee40b2563492de95efc952a0c7470db087d8a9`。第 3 步源码版本：`sglang-omni origin/main@92d72512197f9a0a4ef0583f8ea789cf50f316be`。第 4 步源码版本：`sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`。精确文件和行号见深入讲解。
+第 1–2 步源码版本：`sglang-omni origin/main@48ee40b2563492de95efc952a0c7470db087d8a9`。第 3 步源码版本：`sglang-omni origin/main@92d72512197f9a0a4ef0583f8ea789cf50f316be`。第 4–5 步源码版本：`sglang-omni origin/main@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84`。精确文件和行号见深入讲解。
 
 </details>

@@ -16,6 +16,23 @@
 - **证据边界**：代表图 `.bot/out/voxt08-profiles-shots/s7-en-desktop.png` 与 `s7-zh-phone.png` 已生成（`PHONE=390x780`，语言未强制为中文，文件名里的 zh 不成立）；当前模型不能读取 PNG，未目检或声称视觉通过。结论来自公开源码、最终 transcript、真实 DOM、机械门与文案核对。未运行真实 Voxt、模型、CI、GPU、辅助技术或主人最终视觉验收。
 - **清理与剩余**：自起 **4690** dev server 已停止后确认端口无监听。未关闭 review.md 的任何 finding，也未重写待审修复；Voxt-04／13／15／31／33／34／35／38／39／40 保持原样，第 1–6 步与 Voxt-32 的既有 deep 修复未动。下一轮先重读 direction 与 review，再取尚无未审修复的最老开放 P0／P1，或按 SOUL 续写下一处计划外机制。
 
+---
+
+## 2026-12-03 12:07 PST · lane k1 · Omni-73 Chapter 2 Step 4 TP 局部结果与 SUM all-reduce
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d76d296a`，工作树干净。按 direction 取 Chapter 1 之外最老且尚无未审修复的 Omni-73 来源缺口：原 TP 路由步只画 leader／follower 和内部队列，未上演 deep 明确留白的权重切分、局部计算与 collective。新增 Step 4，原 Step 4 机械顺延为 Step 5，其 caption、相位、路由机制和结尾不变。Chapter 2 整进程复制、Chapter 4 Step 5、Chapter 5 Step 6、Chapter 1 和 Omni-87 等既有材料均未返工；Omni-73 保持开放。第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制与来源**：构造 `RowParallelLinear` 例子使用 `x=[1,2,3,4]`、`w=[5,6,7,8]`。一个进程算出 `5+12+21+32=70`；同一副本的两个 TP 进程各留两对输入和权重，分别算出 `p0=5+12=17`、`p1=21+32=53`，SUM all-reduce 让两边都得到 70。所有乘积、局部结果和总数均由 `src/omni/numbers.ts` 推导。输入从已分好状态开始，输出只是局部矩阵乘积之和，不求平均、不做预／后缩放，也没有数据并行除数；collective 不跨副本。
+- **pinned 证据**：`sglang-omni@52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84` 的 `stages.py:1230-1237,1287-1288` 传递 `tp_size`，`pyproject.toml:23-36` 固定 `sglang==0.5.23`。`sglang@297e54fd105e974cdf401e5b4d20253a22c16f90` 的 `linear.py:1553-1612,1744-1826` 给出 row-parallel 切分、局部矩阵乘法和归约调用；`communication_op.py:21-23` 接入 TP 组，`parallel_state.py:96-97,673-699,768-780` 记录 `REDUCE_OP_SUM` 和 all-reduce 入口。`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `spg-topology.md:98-116,181-196` 给出每副本的协作 rank 与副本内 collective。Column-parallel layer 和 collective 内部算法明确不展开。
+- **独立冷读返工**：pstack-reviewer 因配置指向不存在的模型而未运行，不计证据。general reviewer 首轮 **NO-GO，易读 9/12、原十二项 21/24**，指出舞台新词过多、`dot product`／`bias` 未解释及求和索引复用；第二轮 **NO-GO，11/12、22/24**，指出英文残留 `partials`，以及「之后不另加一项」会误伤 `17+53`。舞台最终只新增并解释 `SUM all-reduce`，用「对应位置相乘，再相加」讲层计算；deep 定义代码名并用独立 `r／s` 下标，输出改为「只是局部矩阵乘积之和」。同一 reviewer 终审 **scoped GO，must-fix 0**：R1–R5 **10/10**、机制 R6 **2/2（held reveal）**、易读 **12/12**、原十二项 **24/24**。R1 为「两个进程各把两对数相乘再相加，然后把 17 和 53 相加，两边都得到 70，就像一个进程算完四对数。」这里只记录作者定点结果，不自行关闭 finding 或发整章 GO。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-row-allreduce-audit/report.json` 为 **14 entries、30 舞台状态、24/24 机制转变、8 drawer 状态、`failures=[]`、`negativeControlDetected=true`**。覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 和全部五相，逐相核对一个进程结果、两个局部结果、共同总和、每副本范围、ARIA、图例对象、算式、文字重叠、SVG 出界、caption 与页面横溢；最低 **10.760294117647058 CSS px**。负控把 `p0` 改为 99，探针能检出。drawer 覆盖英中 1440／360／390／430 px，检查正文、KaTeX、表格、代码容纳、drawer 打开后的舞台字号、焦点进入、Tab 圈定、Escape 关闭和焦点返回。可复跑 `BASE=http://localhost:4683/learning-sglang OUT=.bot/out/omni73-row-allreduce-audit node .bot/out/omni73-row-allreduce-audit.mjs`。
+- **硬门**：rebase 前 `npm run build` **82 页**通过，rebase 后当前树 **83 页**通过；Chapter 2 transcript 连续两次生成一致，**5 步、0 flags、2,046 词**，SHA-256 `021c1cadbc2071df0429ad0072c47cf9dfb472cbe732a0c8198217e1e9737b04`；全章 readability **5 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 02`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、Step 4 中文三宽度字号门及 `git diff --check` 全过。所有 server-backed 命令都显式使用 **4683**，未跑全站回归。
+- **证据边界**：代表图 `.bot/out/omni73-row-allreduce-audit/s4-en-desktop-direct-p4.png`、`s4-zh-desktop-direct-p4.png`、`s4-zh-390-direct-p4.png` 及 8 张 drawer 图已生成，共 **38 张状态截图**。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；最终视觉复核属于主人。结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术或主人最终视觉验收。
+- **环境与清理**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4683** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4683`，打开 `http://localhost:4683/learning-sglang/omni/ch/02-spg-topology/?step=4`。
+- **剩余**：Omni-73 其他来源覆盖缺口留待后续单元；下一候选是 Chapter 3 的 abort-triggered in-flight communication cleanup，仍须下轮先重读 direction 与 review。本轮没有关闭 review.md 中的 finding，也不改变其他 fixed verdict 或 queued 作者材料。
+
+---
+
+
 ## 2026-12-03 11:40 PST · lane k1 · Omni-73 Chapter 3 Step 6 打开尝试先于回复
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3bf296b7`，工作树干净。按 direction 取下一个最老且未受保护的 Omni-73 缺口：Chapter 3 的 session close 已上台，但 `open_route` 的 fixed-owner 解析和 record-before-await 只留在 deep。新增 Step 6，原 close／stale-ticket 步机械顺延为 Step 7，机制不变；Chapter 4 Step 5、Chapter 5 Step 6、Chapter 1 和 Omni-82／83／84／87／88／89 均未返工，Omni-73／86 保持开放。第 1 本受保护英文与 `.bot/memory/` 未动；另按主人核验把上一轮 build 记录从 **81 更正为 82 页**。

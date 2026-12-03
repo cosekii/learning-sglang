@@ -25,6 +25,12 @@
     TP_EXAMPLE_GPU_IDS,
     TP_EXAMPLE_PROCESS_COUNT,
     TP_EXAMPLE_GPU_COUNT,
+    TP_ROW_EXAMPLE_INPUT,
+    TP_ROW_EXAMPLE_WEIGHTS,
+    TP_ROW_EXAMPLE_PRODUCTS,
+    TP_ROW_EXAMPLE_TOTAL,
+    TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS,
+    TP_ROW_EXAMPLE_PARTITIONS,
     PROCESS_REPLICA_EXAMPLE,
     PROCESS_REPLICA_INDICES,
     PROCESS_REPLICA_STAGE_INSTANCE_COUNT,
@@ -42,6 +48,9 @@
     caption: `These two stages must use the same GPU to share a process. The colocated config moves talker_ar to GPU 0; both stages and schedulers stay.`,
     captionZh: `这两个 stage 要共用进程，就得同用一张 GPU。同卡配置把 talker_ar 挪到 GPU 0；stage 和 scheduler 仍各有两个。`,
   }, {
+    caption: `Two processes each use two weights, making ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} and ${TP_ROW_EXAMPLE_PARTITIONS[1].partial}. SUM all-reduce gives both the same ${TP_ROW_EXAMPLE_TOTAL}.`,
+    captionZh: `两个进程各用两个权重，算出 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} 和 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial}。SUM all-reduce 把两份相加，两边都得到 ${TP_ROW_EXAMPLE_TOTAL}。`,
+  }, {
     caption: `Rank 0 accepts A, queues work for rank 1, and sends results to other stages. Both ranks compute; which Step 1 copy takes next?`,
     captionZh: `rank 0 接收 A，经内部队列分活给 rank 1，再发结果给其他 stage。两个 rank 一起算；下个请求去哪份？`,
   }];
@@ -51,7 +60,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 5, 5];
+  const PHASE_COUNTS = [6, 5, 5, 5, 5];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -78,7 +87,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 850 : step === 1 ? 900 : step === 2 ? 810 : 790) : 480);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 0 ? 850 : step === 1 ? 900 : step === 2 ? 810 : step === 3 ? 850 : 790) : 480);
   const panels = $derived(phone ? [
     { x: 15, y: 75, w: 270, h: 350, replica2: false },
     { x: 15, y: 440, w: 270, h: 350, replica2: true },
@@ -119,7 +128,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('One logical tail process becomes tail@r0 and tail@r1. Each replica keeps decode and postprocess with the same index and logical route, giving four stage copies', '一个 tail 逻辑进程变成 tail@r0 和 tail@r1。每份保留相同编号的 decode 和 postprocess，逻辑路线不变，共有四个 stage 副本') : step === 2 ? t(cur.caption, cur.captionZh) : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? 'First separate the speech stages: seven total processes and GPU ids 0 and 1, then add one copy of each: nine total processes and GPU ids 0, 1, and 2' : step === 1 ? t('One logical tail process becomes tail@r0 and tail@r1. Each replica keeps decode and postprocess with the same index and logical route, giving four stage copies', '一个 tail 逻辑进程变成 tail@r0 和 tail@r1。每份保留相同编号的 decode 和 postprocess，逻辑路线不变，共有四个 stage 副本') : step === 2 ? t(cur.caption, cur.captionZh) : step === 3 ? t(`A constructed layer splits four input-weight pairs across two processes. Local results ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} and ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} are summed by all-reduce, so both processes produce ${TP_ROW_EXAMPLE_TOTAL}, matching one process`, `一个构造层把四对输入和权重分给两个进程。SUM all-reduce 把局部结果 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial} 和 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial} 相加，两个进程都得到 ${TP_ROW_EXAMPLE_TOTAL}，与一个进程相同`) : t('tp_size two forms leader rank 0 and follower rank 1 on two GPUs; only rank 0 accepts request A and sends results to other stages, while an internal work queue passes work to rank 1', 'tp_size 为 2 时，rank 0 是 leader，rank 1 是 follower；只有 rank 0 接收请求 A 并发结果给其他 stage，内部工作队列把活交给 rank 1')}>
       {#if step === 0}
       <text x={phone ? 15 : 30} y={phone ? 18 : 22} class="tag strong">copy = {t(phone ? 'one more stage process' : 'one more process for the same stage', '同一个 stage 多一个进程')}</text>
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 0 : 10} />
@@ -317,6 +326,83 @@
       ][phase]}</text>
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Layout only · measure sharing: Ch. 8 Steps 6–8', '只讲怎么摆 · 共用进程怎么测：第 8 章第 6–8 步')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how can one stage use more than one GPU?', '下一步：一个 stage 怎样用多张 GPU？')}</text>
+      {:else if step === 3}
+      <defs>
+        <marker id="row-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--muted)" />
+        </marker>
+      </defs>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 200 : 640} y="10" />
+      <text x={phone ? 15 : 30} y="22" class="tag strong">{t('one layer = multiply matching positions, then add', '同一层 = 对应位置相乘，再相加')}</text>
+      <text x={phone ? 15 : 30} y="44" class="tag">weight = {t('learned number', '模型学好的数字')} · {t(phone ? 'each computes one answer part' : 'each process computes part of the answer', '每个进程各算一部分答案')}</text>
+      <text x={phone ? 15 : 30} y="66" class="tag">SUM all-reduce = {t(phone ? 'add answer parts; both get the total' : 'add the answer parts; every process gets the total', '把部分答案相加；每个进程都得到总和')}</text>
+      <rect x={phone ? 15 : 30} y="78" width="11" height="11" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={phone ? 32 : 48} y="88" class="tag strong">{t('input + weights', '输入 + 权重')}</text>
+      <g data-row="result-legend" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 155 : 240} y="78" width="11" height="11" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={phone ? 172 : 258} y="88" class="tag strong">{t('computed result', '算出的结果')}</text>
+      </g>
+
+      {@const leftPanel = { x: phone ? 15 : 20, y: 105, w: phone ? 270 : 280, h: phone ? 245 : 300 }}
+      {@const rightPanel = { x: phone ? 15 : 320, y: phone ? 370 : 105, w: phone ? 270 : 380, h: phone ? 410 : 300 }}
+      {@const leftInner = leftPanel.x + 18}
+      {@const rightInner = rightPanel.x + 18}
+      <rect x={leftPanel.x} y={leftPanel.y} width={leftPanel.w} height={leftPanel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+      <text x={leftInner} y={leftPanel.y + 23} class="rowlabel">{t('ONE PROCESS · SAME LAYER', '一个进程 · 同一层')}</text>
+      <rect x={leftInner} y={leftPanel.y + 40} width={leftPanel.w - 36} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+      <text x={leftInner + 10} y={leftPanel.y + 63} class="mono">x = [{TP_ROW_EXAMPLE_INPUT.join(', ')}]</text>
+      <text x={leftInner + 10} y={leftPanel.y + 88} class="mono">w = [{TP_ROW_EXAMPLE_WEIGHTS.join(', ')}]</text>
+      <text x={leftInner + 10} y={leftPanel.y + 108} class="tag">y = x · w</text>
+      <g data-row="full-result" data-state={phase >= 1 ? 'complete' : 'waiting'} data-total={TP_ROW_EXAMPLE_TOTAL} opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={leftInner} y={leftPanel.y + 125} width={leftPanel.w - 36} height={phone ? 80 : 85} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={leftInner + 10} y={leftPanel.y + 147} class="tag">{TP_ROW_EXAMPLE_INPUT.map((value, index) => `${value}×${TP_ROW_EXAMPLE_WEIGHTS[index]}`).join(' + ')}</text>
+        <text x={leftInner + 10} y={leftPanel.y + 172} class="tag">= {TP_ROW_EXAMPLE_PRODUCTS.join(' + ')}</text>
+        <text x={leftInner + 10} y={leftPanel.y + 197} class="legend strong">y = {TP_ROW_EXAMPLE_TOTAL}</text>
+      </g>
+      <text x={leftPanel.x + leftPanel.w / 2} y={leftPanel.y + leftPanel.h - 17} text-anchor="middle" class="tag strong">{TP_ROW_EXAMPLE_WEIGHTS.length} {t('weights · 1 process', '个权重 · 1 个进程')}</text>
+
+      <rect x={rightPanel.x} y={rightPanel.y} width={rightPanel.w} height={rightPanel.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+      <text x={rightInner} y={rightPanel.y + 23} class="rowlabel">{t('TWO PROCESSES · ONE REPLICA', '两个进程 · 一个副本')}</text>
+      {@const cardW = (rightPanel.w - 46) / 2}
+      {#each TP_ROW_EXAMPLE_PARTITIONS as part}
+        {@const cardX = rightInner + part.rank * (cardW + 10)}
+        {@const cardY = rightPanel.y + (phone ? 45 : 35)}
+        <g data-row="process" data-rank={part.rank} data-state={phase >= part.rank + 2 ? 'local-result' : 'waiting'} data-partial={part.partial} data-products={part.products.join(',')} opacity={phase >= part.rank + 2 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={cardX} y={cardY} width={cardW} height={phone ? 170 : 150} rx="9" fill="white" stroke="var(--line)" />
+          <text x={cardX + 7} y={cardY + 18} class="tag strong">process {part.rank} · GPU {part.rank}</text>
+          <rect x={cardX + 7} y={cardY + 32} width={cardW - 14} height="52" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={cardX + 13} y={cardY + 51} class="tag">x{part.rank} = [{part.inputs.join(', ')}]</text>
+          <text x={cardX + 13} y={cardY + 72} class="tag">w{part.rank} = [{part.weights.join(', ')}]</text>
+          <rect x={cardX + 7} y={cardY + 94} width={cardW - 14} height={phone ? 61 : 46} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={cardX + 13} y={cardY + 112} class="tag">{part.inputs.map((value, index) => `${value}×${part.weights[index]}`).join(' + ')}</text>
+          <text x={cardX + 13} y={cardY + (phone ? 145 : 132)} class="tag strong">p{part.rank} = {part.products.join(' + ')} = {part.partial}</text>
+        </g>
+      {/each}
+      <g data-row="all-reduce" data-state={phase >= 4 ? 'both-complete' : 'waiting'} data-total={TP_ROW_EXAMPLE_TOTAL} opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+        {#each TP_ROW_EXAMPLE_PARTITIONS as part}
+          {@const cardX = rightInner + part.rank * (cardW + 10)}
+          <line data-row="reduce-arrow" x1={cardX + cardW / 2} y1={rightPanel.y + (phone ? 215 : 185)} x2={rightPanel.x + rightPanel.w / 2} y2={rightPanel.y + (phone ? 232 : 197)} stroke="var(--muted)" stroke-width="1.4" marker-end="url(#row-arrow)" />
+        {/each}
+        <rect x={rightInner} y={rightPanel.y + (phone ? 235 : 197)} width={rightPanel.w - 36} height={phone ? 110 : 74} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 253 : 214)} text-anchor="middle" class="tag strong">SUM all-reduce</text>
+        <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 280 : 236)} text-anchor="middle" class="legend strong">{TP_ROW_EXAMPLE_PARTITIONS[0].partial} + {TP_ROW_EXAMPLE_PARTITIONS[1].partial} = {TP_ROW_EXAMPLE_TOTAL}</text>
+        {#if phone}
+          <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + 310} text-anchor="middle" class="tag strong">process 0: y = {TP_ROW_EXAMPLE_TOTAL}</text>
+          <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + 335} text-anchor="middle" class="tag strong">process 1: y = {TP_ROW_EXAMPLE_TOTAL}</text>
+        {:else}
+          <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + 260} text-anchor="middle" class="tag strong">process 0: y = {TP_ROW_EXAMPLE_TOTAL} · process 1: y = {TP_ROW_EXAMPLE_TOTAL}</text>
+        {/if}
+      </g>
+      <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + rightPanel.h - (phone ? 30 : 10)} text-anchor="middle" class="tag strong">{TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} + {TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS} = {TP_ROW_EXAMPLE_WEIGHTS.length} {t('weights', '个权重')}</text>
+      <text data-row="now" x={W / 2} y={phone ? 800 : 430} text-anchor="middle" class="tag strong">now: {[
+        t('same four inputs and four weights', '同样的四个输入和四个权重'),
+        t(`one process computes y = ${TP_ROW_EXAMPLE_TOTAL}`, `一个进程算出 y = ${TP_ROW_EXAMPLE_TOTAL}`),
+        t(`process 0 keeps two weights and computes ${TP_ROW_EXAMPLE_PARTITIONS[0].partial}`, `进程 0 留下两个权重，算出 ${TP_ROW_EXAMPLE_PARTITIONS[0].partial}`),
+        t(`process 1 keeps the other two and computes ${TP_ROW_EXAMPLE_PARTITIONS[1].partial}`, `进程 1 留下另外两个，算出 ${TP_ROW_EXAMPLE_PARTITIONS[1].partial}`),
+        t(`both receive ${TP_ROW_EXAMPLE_TOTAL}, the same answer as one process`, `两边都得到 ${TP_ROW_EXAMPLE_TOTAL}，与一个进程相同`),
+      ][phase]}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'One replica · constructed · split input' : 'One replica · constructed layer · input starts split', '一个副本 · 构造层 · 输入已分好')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how does request A reach both processes?', '下一步：请求 A 怎样到达两个进程？')}</text>
       {:else}
       <defs>
         <marker id="tp-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">

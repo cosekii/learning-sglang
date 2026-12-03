@@ -160,6 +160,20 @@ export const TP_EXAMPLE_GPU_IDS = Array.from({ length: TP_EXAMPLE_SIZE }, (_, ra
 export const TP_EXAMPLE_PROCESS_COUNT = TP_EXAMPLE_SIZE;
 export const TP_EXAMPLE_GPU_COUNT = TP_EXAMPLE_GPU_IDS.length;
 
+// A constructed RowParallelLinear example: split four input-weight pairs over two TP processes.
+export const TP_ROW_EXAMPLE_INPUT = [1, 2, 3, 4] as const;
+export const TP_ROW_EXAMPLE_WEIGHTS = [5, 6, 7, 8] as const;
+export const TP_ROW_EXAMPLE_PRODUCTS = TP_ROW_EXAMPLE_INPUT.map((value, index) => value * TP_ROW_EXAMPLE_WEIGHTS[index]);
+export const TP_ROW_EXAMPLE_TOTAL = TP_ROW_EXAMPLE_PRODUCTS.reduce((sum, value) => sum + value, 0);
+export const TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS = TP_ROW_EXAMPLE_WEIGHTS.length / TP_EXAMPLE_SIZE;
+export const TP_ROW_EXAMPLE_PARTITIONS = TP_EXAMPLE_GPU_IDS.map((rank) => {
+  const start = rank * TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS;
+  const inputs = TP_ROW_EXAMPLE_INPUT.slice(start, start + TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS);
+  const weights = TP_ROW_EXAMPLE_WEIGHTS.slice(start, start + TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS);
+  const products = TP_ROW_EXAMPLE_PRODUCTS.slice(start, start + TP_ROW_EXAMPLE_WEIGHTS_PER_PROCESS);
+  return { rank, inputs, weights, products, partial: products.reduce((sum, value) => sum + value, 0) };
+});
+
 // A fresh round-robin counter and two talker_ar replicas; requests arrive in order.
 export const REQUEST_BINDING_PROCESS_NAME = 'talker_ar';
 export const REQUEST_BINDING_REPLICA_COUNT = 2;
