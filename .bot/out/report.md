@@ -1,3 +1,15 @@
+## 2026-12-03 13:56 PST · lane d · Voxt Ch.8：修 profile 显示的启用词条数与旁证步骤不一致
+
+- **触发与前置**：开始 HEAD 与 `origin/tutorials` 均为 `af7128ff`，工作树干净。按 direction lane d 先复核 Voxt-54／55：`REST_MS=2400` 的末相停留（`d3dbd407`）与桌面 active-profile 读者／焦点断言（`c59e99a2`）都在 HEAD。整本 Voxt 24 章默认重生成 transcript **零 diff**；Ch.8 的 transcript 连跑两次同 SHA `279c1fe5…`；`build` **84 页**；`mobile` 英中 360／390／430、`readability` 9 步、`deep-check 08`、`zh-check` 全过；焦点审计 **22 条、failures=0**。Voxt-54／55 已是待固定复审状态，不关闭、不重写。
+- **本轮找到的真实缺陷**：同一部词典在不同步里词条数不一致。Step 3 明写「2 terms → 2 hints」、Step 5 的 system 术语表只有 `Priya` 与 `MOSS-Transcribe`，但 Step 7 桌面 Default 相位把语音提示和术语表写成 `Priya, MOSS-Transcribe, Kubernetes`（3 个），双语 deep Step 7 也写 `Priya, MOSS-Transcribe, Kubernetes`。原因是 Default 的第三行 `Kubernetes` 是关着的，舞台从没标出来，读 transcript 或看图的人会问「3 行为什么只发 2 个提示」。这是跨步数字矛盾，不是 Voxt-54／55 的焦点问题。
+- **修复**：Step 7 手机与桌面的 Default 卡片把 `Kubernetes` 标成灰色 `Kubernetes · off`／`Kubernetes · 关`，行数说明改 `3 rows · 2 on`／`3 个词条 · 2 个开`；桌面 Default 相位的语音提示与术语表卡改为 `Priya, MOSS-Transcribe`；双语 deep Step 7 的「三行」与「Default 的提示和术语表」两句同步，写明 Kubernetes 关着、只喂开着的行。改 `PersonalDictionary.svelte`、双语 `voxt-personal-dictionary` deep、生成 transcript、焦点审计与本报告；Step 1–6、8–9、其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **焦点证据补强**：`.bot/out/voxt08-focus-audit.mjs` 的 Default 期望值改为 `Priya, MOSS-Transcribe`，并按 direction 补**实际坐标**断言：桌面 Step 7 phase 4 共享条 `{20,400,680,60}`、Step 9 phase 3 第四行 `{20,278,510,52}`；中文 390 px 分别为 `{20,540,260,80}` 与 `{20,320,260,66}`。复跑 **27 条断言、`failures=0`**。
+- **硬门（本地 4323 dev，临时 `.bot/out/astro-d.mjs`，跑完停止）**：`astro build` **84 页**；`BOOK=voxt ONLY=8 transcript` 连续两次同 SHA 零 diff；整本 Voxt 24 章重生成零 diff；`mobile` 英中与 `ONLY=8 STEP=7 LANG=zh` 均 360／390／430 `no layout breaks`；`readability` 9 步 0 机械问题；`deep-check 08` 9 步 ok；`zh-check` 9 步 all clear；焦点审计 27/0。代表图在 `.bot/out/voxt08-focus/`（`s7-en-desktop-p4.png`、`s7-zh-desktop-p4.png`、`s7-zh-390-p4.png`、`s9-en-desktop-p3.png`、`s9-zh-390-p3.png`）。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG 或声称视觉通过；结论来自真实 DOM `getBBox()`、重生成 transcript 与机械门。未跑真实 Voxt、模型、CI、GPU、辅助技术或主人最终验收。Voxt-54／55 仍等协调固定复审；本轮不关闭任何 finding。
+- **提交**：`[d] Align Voxt Ch.8 profile route terms with the enabled hints`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 13:37 PST · lane d · Voxt Ch.8 续 Voxt-54／55：桌面 active-profile 读者 + 焦点断言补全
 
 - **触发与前置**：开始 HEAD 已含 `d3dbd407`（上一轮 Voxt-54／55 修复），工作树干净，`origin/tutorials=7384cac0`。先复验该修复：`npm run build` **83 页**；`BOOK=voxt ONLY=8 transcript` 连续两次默认生成零 diff、与 committed 一致；`.bot/out/voxt08-focus-audit.mjs` **14 条断言、`failures=0`**；mobile 英中 360／390／430、`zh-check`、`deep-check 8`、`readability` 全过。Voxt-54 的 `REST_MS=2400` 末相停留与步骤 1／3／5／6 的终相文本均确认正确，不返工。

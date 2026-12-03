@@ -322,7 +322,7 @@ The four destinations are covered. The next step groups the rows into named prof
 
 ### On the stage
 
-- Two cards are named **Default** and **Work**. Default starts active with three rows (`Preeya → Priya`, `MOSS-Transcribe`, `Kubernetes`); Work holds two rows (`Ascend → Ascend NPU`, `Sam`).
+- Two cards are named **Default** and **Work**. Default starts active with three rows (`Preeya → Priya`, `MOSS-Transcribe`, and `Kubernetes` switched off); Work holds two rows (`Ascend → Ascend NPU`, `Sam`).
 - The blue arrows feed the active profile's rows into the three routes on the right: speech hints, alias replacement and the glossary.
 - A switch arrow points at Work; after the switch the same three routes read Work's rows, and Default's rows wait untouched.
 - The orange strip at the bottom is shared by both profiles: **dictionary notes**, the personal-dictionary Markdown from Step 6, and **speech context**, which says who is speaking and about what.
@@ -353,7 +353,7 @@ $$\text{active profiles} = 1,\qquad \text{routes fed} = 3,\qquad \text{shared} =
 | routes fed | speech hints, alias replacement and the glossary | `Voxt/docs/dictionary-profiles.md:3` |
 | shared | dictionary notes and speech context | `Voxt/docs/dictionary-profiles.md:9` |
 
-On the stage, Default has $3$ terms and Work has $2$; only one profile is active, so each of the $3$ routes reads only the active profile's terms, never both. Default's hints and glossary show `Priya, MOSS-Transcribe, Kubernetes`; Work's show `Ascend NPU, Sam`. The alias route shows only the mappings: `Preeya → Priya` for Default, `Ascend → Ascend NPU` for Work. The $2$ shared items never switch.
+On the stage, Default has $3$ rows with $2$ switched on and Work has $2$; only one profile is active, so each of the $3$ routes reads only the active profile's enabled rows, never both. Default's hints and glossary show `Priya, MOSS-Transcribe`, because its third row `Kubernetes` is switched off; Work's show `Ascend NPU, Sam`. The alias route shows only the mappings: `Preeya → Priya` for Default, `Ascend → Ascend NPU` for Work. The $2$ shared items never switch.
 
 ### Creating, switching and deleting
 

@@ -529,8 +529,8 @@
           <text x="266" y="98" text-anchor="end" class="tag strong" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'}>{phase >= 3 ? t('waiting', '等待') : t('✓ active', '✓ 当前')}</text>
           <text x="34" y="126" class="tag">Preeya → Priya</text>
           <text x="34" y="150" class="tag">MOSS-Transcribe</text>
-          <text x="34" y="174" class="tag">{t('Kubernetes', 'Kubernetes')}</text>
-          <text x="34" y="198" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows', '个词条')}</text>
+          <text x="34" y="174" class="tag" fill="var(--muted)">{t('Kubernetes · off', 'Kubernetes · 关')}</text>
+          <text x="34" y="198" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows · 2 on', '个词条 · 2 个开')}</text>
 
           <rect x="20" y="232" width="260" height="120" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
           <text x="34" y="258" class="rowlabel">Work</text>
@@ -561,8 +561,8 @@
           <text x="306" y="98" text-anchor="end" class="tag strong" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'}>{phase >= 3 ? t('waiting', '等待') : t('✓ active', '✓ 当前')}</text>
           <text x="34" y="128" class="tag">Preeya → Priya</text>
           <text x="34" y="154" class="tag">MOSS-Transcribe</text>
-          <text x="34" y="180" class="tag">{t('Kubernetes', 'Kubernetes')}</text>
-          <text x="34" y="206" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows', '个词条')}</text>
+          <text x="34" y="180" class="tag" fill="var(--muted)">{t('Kubernetes · off', 'Kubernetes · 关')}</text>
+          <text x="34" y="206" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows · 2 on', '个词条 · 2 个开')}</text>
 
           <rect x="20" y="250" width="300" height="132" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
           <text x="34" y="276" class="rowlabel">Work</text>
@@ -586,7 +586,7 @@
             {@const y = 72 + i * 92}
             <rect x="400" y={y} width="300" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="414" y={y + 26} class="rowlabel">{name}</text>
-            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend NPU, Sam', 'Ascend NPU、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : [t('Priya, MOSS-Transcribe, Kubernetes', 'Priya、MOSS-Transcribe、Kubernetes'), 'Preeya → Priya', t('Priya, MOSS-Transcribe, Kubernetes', 'Priya、MOSS-Transcribe、Kubernetes')][i]}</text>
+            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend NPU, Sam', 'Ascend NPU、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : [t('Priya, MOSS-Transcribe', 'Priya、MOSS-Transcribe'), 'Preeya → Priya', t('Priya, MOSS-Transcribe', 'Priya、MOSS-Transcribe')][i]}</text>
           {/each}
           {#if phase >= 1}
             <text x="414" y="358" class="detail">{t('reads the active rows:', '读当前档案：')} <tspan class="tag strong" fill="var(--accent)">{phase >= 3 ? 'Work' : 'Default'}</tspan></text>

@@ -312,7 +312,7 @@ $$\text{user} = [\text{大词典的 } \langle glossary\rangle\text{（如有）}
 
 ### 图上是什么
 
-- 两张卡分别叫 **Default** 和 **Work**。Default 一开始是当前档案，有 3 个词条（`Preeya → Priya`、`MOSS-Transcribe`、`Kubernetes`）；Work 有 2 个（`Ascend → Ascend NPU`、`Sam`）。
+- 两张卡分别叫 **Default** 和 **Work**。Default 一开始是当前档案，有 3 个词条（`Preeya → Priya`、`MOSS-Transcribe`，还有关着的 `Kubernetes`）；Work 有 2 个（`Ascend → Ascend NPU`、`Sam`）。
 - 蓝色箭头把当前档案的词条送进右边三个去处：语音提示、别名替换、术语表。
 - 一个切换箭头指向 Work；切换后同样的三个去处改读 Work 的词条，Default 的词条原样等着。
 - 底部橙色一条是两个档案共享的：**全词典备注**，也就是第 6 步的个人词典 Markdown，和**说话背景**，说明谁在说、说什么。
@@ -343,7 +343,7 @@ $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享}
 | 它喂的去处 | 语音提示、别名替换、术语表 | `Voxt/docs/dictionary-profiles.md:3` |
 | 共享 | 全词典备注和说话背景 | `Voxt/docs/dictionary-profiles.md:9` |
 
-图上 Default 有 $3$ 个词条，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读当前档案的词条，不会两边都读。Default 的提示和术语表显示 `Priya, MOSS-Transcribe, Kubernetes`，Work 显示 `Ascend NPU, Sam`；别名那条只显示映射：Default 是 `Preeya → Priya`，Work 是 `Ascend → Ascend NPU`。$2$ 个共享项从不切换。
+图上 Default 有 $3$ 个词条、其中 $2$ 个开着，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读当前档案里开着的词条，不会两边都读。Default 的提示和术语表显示 `Priya, MOSS-Transcribe`，因为第三个词条 `Kubernetes` 关着；Work 显示 `Ascend NPU, Sam`；别名那条只显示映射：Default 是 `Preeya → Priya`，Work 是 `Ascend → Ascend NPU`。$2$ 个共享项从不切换。
 
 ### 新建、切换和删除
 

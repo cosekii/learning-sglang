@@ -97,9 +97,9 @@ const expectRouteDefault = (name, value) => ({
   name,
   value,
   ok: value === {
-    'speech hints': 'Priya, MOSS-Transcribe, Kubernetes',
+    'speech hints': 'Priya, MOSS-Transcribe',
     'alias → term': 'Preeya → Priya',
-    glossary: 'Priya, MOSS-Transcribe, Kubernetes',
+    glossary: 'Priya, MOSS-Transcribe',
   }[name],
 });
 
@@ -107,6 +107,8 @@ const check = (label, ok, detail) => {
   states.push({ label, ok, detail });
   if (!ok) failures.push(`${label}: ${JSON.stringify(detail)}`);
 };
+const eqBox = (a, b) => !!a && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1
+  && Math.abs(a.w - b.w) < 1.5 && Math.abs(a.h - b.h) < 1.5;
 
 // English desktop: Step 7 phase 1 (Default) and final phase (Work)
 {
@@ -128,6 +130,7 @@ const check = (label, ok, detail) => {
   r = await readDesktopProfiles(page);
   check('en-desktop s7 p4 reader is Work', r.reader === 'Work', r.reader);
   check('en-desktop s7 p4 focus lands on shared strip', r.focusOK, { focus: r.focus, strip: r.shared });
+  check('en-desktop s7 p4 shared strip coordinates', eqBox(r.shared, { x: 20, y: 400, w: 680, h: 60 }), r.shared);
   for (const route of r.routes) {
     const e = expectRoute(route.name, route.value);
     check(`en-desktop s7 p4 route ${route.name}`, e.ok, route.value);
@@ -148,6 +151,7 @@ const check = (label, ok, detail) => {
   r = await readDesktopProfiles(page, '每个档案共享');
   check('zh-desktop s7 p4 reader is Work', r.reader === 'Work', r.reader);
   check('zh-desktop s7 p4 focus lands on shared strip', r.focusOK, { focus: r.focus, strip: r.shared });
+  check('zh-desktop s7 p4 shared strip coordinates', eqBox(r.shared, { x: 20, y: 400, w: 680, h: 60 }), r.shared);
   writeFileSync(`${outDir}/s7-zh-desktop-p4.png`, await page.screenshot());
   await page.close();
 }
@@ -164,6 +168,7 @@ const check = (label, ok, detail) => {
   r = await readPhoneProfiles(page, '每个档案共享');
   check('zh-390 s7 p4 reader is Work', r.reader === 'Work', r.reader);
   check('zh-390 s7 p4 focus lands on shared strip', r.focusOK, { focus: r.focus, strip: r.shared });
+  check('zh-390 s7 p4 shared strip coordinates', eqBox(r.shared, { x: 20, y: 540, w: 260, h: 80 }), r.shared);
   writeFileSync(`${outDir}/s7-zh-390-p4.png`, await page.screenshot());
   await page.close();
 }
@@ -179,6 +184,7 @@ for (const [name, opts, lang] of [
   await waitPhase(page, 8, 3);
   const r = await readSurvives(page, lang === 'zh' ? '全词典备注' : 'dictionary notes');
   check(`${name} s9 p3 focus lands on fourth row`, r.focusOK, { focus: r.focus, row: r.row });
+  check(`${name} s9 p3 fourth row coordinates`, eqBox(r.row, name === 'en-desktop' ? { x: 20, y: 278, w: 510, h: 52 } : { x: 20, y: 320, w: 260, h: 66 }), r.row);
   check(`${name} s9 p3 fourth row shows ✗`, r.status === '✗', r.status);
   writeFileSync(`${outDir}/s9-${name}-p3.png`, await page.screenshot());
   await page.close();
