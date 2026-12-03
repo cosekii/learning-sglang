@@ -83,3 +83,46 @@ $$\operatorname{encode}(\text{"\\n"})\mathbin{+\!\!\!+}\operatorname{encode}(\te
 第 3 步分别渲染加入新消息前后的对话，只取新增后缀，并给后缀标上对应角色的 mask。
 
 来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`。
+
+## 第 3 步 · delta 就是新增的后缀
+
+**一句话。** delta 分词分别渲染加入一条消息前后的文本，只对新增后缀编码，并设置这条消息对应的 loss mask。
+
+### 图上是什么
+
+- `prev = template(messages[:i])` 得到示意格式化字符串 `U | A`。
+- 一条 tool 消息到达后，`curr = template(messages[:i+1])` 得到 `U | A | T`。
+- 从 `len(prev)` 开始切 `curr`，剩下 tool 增量 `T0 T1 T2`，对应 mask 为 `0 0 0`。
+- 对下一条 assistant 消息重复同样的构造，剩下 `B0 B1`，对应 mask 为 `1 1`。
+
+### 公式与符号
+
+$$C_{i-1}=\operatorname{template}(messages[:i]),\qquad C_i=\operatorname{template}(messages[:i+1])$$
+$$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_i)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C_{i-1}$ | 第 $i$ 条消息加入前的格式化文本 | 图上的 `prev` |
+| $C_i$ | 第 $i$ 条消息加入后的格式化文本 | 图上的 `curr` |
+| $\Delta_i$ | 新增的格式化后缀 | `curr[len(prev):]` |
+| $ids_i$ | 这段后缀的 token ID | `encode(delta)` |
+| $\lvert C_{i-1}\rvert$ | 格式化字符串中的字符偏移 | `prev` 的长度，不是 token 数 |
+
+### 代入图上的数
+
+| 新消息 | 增量 ID | Loss mask |
+|---|---|---|
+| Tool | `T0 T1 T2` | `0 0 0` |
+| Assistant | `B0 B1` | `1 1` |
+
+切片使用渲染字符串的字符偏移，切完后才分词，所以这个偏移不是 ID 数量。
+
+### 来源边界
+
+格式化字符串是示意。这只是最初的 delta 思路，不能处理所有模板。换行接缝仍需最后的完整分词对照。assistant 渲染还要决定 generation prompt 是否进入增量，第 5 步的固定基础实现会分开这个锚点。
+
+### 接下来
+
+第 4 步加入一条 user 消息，观察 reasoning 模板删除旧 assistant 的 reasoning，破坏「旧前缀不变」这个前提。
+
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:54-77`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:208-235`。

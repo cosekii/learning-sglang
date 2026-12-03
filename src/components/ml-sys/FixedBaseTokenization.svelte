@@ -26,6 +26,14 @@
     foot: 'Documented Qwen tokenizer example · not rerun locally.', footZh: '来源文章中的 Qwen 分词例 · 本地未重跑。',
     mobileFoot: 'Documented example · not rerun.', mobileFootZh: '来源例 · 本地未重跑。',
     phaseCount: 4, desktopH: 560, phoneH: 720,
+  }, {
+    caption: 'First, render before and after one message. The suffix gets that message\'s role mask.',
+    captionZh: '先渲染加入一条消息前后的文本。新增后缀继承这条消息的角色 mask。',
+    title: 'Delta means only the new suffix', titleZh: 'delta 就是新增的后缀',
+    mobileTitle: 'Delta = the new suffix', mobileTitleZh: 'delta = 新增后缀',
+    foot: 'First delta idea · schematic formatted strings, not a tokenizer run.', footZh: '最初的 delta 思路 · 格式化字符串为示意，未运行 tokenizer。',
+    mobileFoot: 'First delta idea · schematic strings.', mobileFootZh: '最初思路 · 示意字符串。',
+    phaseCount: 4, desktopH: 650, phoneH: 800,
   }];
   let step = $state(0);
   $effect(() => {
@@ -133,6 +141,33 @@
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 662 : 452} text-anchor="middle" class="result">{t('same text ≠ same IDs', '文字相同 ≠ ID 相同')}</text>
           <text x={W / 2} y={phone ? 692 : 492} text-anchor="middle" class="small strong">{t('Next: take only the suffix added by one message.', '下一步：只取一条消息新增的后缀。')}</text>
+        </g>
+      {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('Render before and after one new message.', '渲染新消息加入前后的文本。') : t('prev = template(messages[:i]) · curr = template(messages[:i+1])', 'prev = template(messages[:i]) · curr = template(messages[:i+1])')}</text>
+        <g opacity={phase >= 0 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 86 : 92} width={phone ? 260 : 660} height="88" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 46} y={phone ? 116 : 122} class="small strong">prev · messages[:i]</text>
+          <text x={phone ? 34 : 46} y={phone ? 150 : 154} class="mono">U | A</text>
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 196 : 202} width={phone ? 260 : 660} height="88" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 46} y={phone ? 226 : 232} class="small strong">curr · messages[:i+1]</text>
+          <text x={phone ? 34 : 46} y={phone ? 260 : 264} class="mono">U | A | T</text>
+          <text x={phone ? 264 : 652} y={phone ? 226 : 232} text-anchor="end" class="tiny">{t('one tool message added', '新增一条 tool 消息')}</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 90} y={phone ? 326 : 332} width={phone ? 260 : 540} height="124" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={phone ? 34 : 106} y={phone ? 356 : 362} class="small strong">delta = curr[len(prev):]</text>
+          <text x={phone ? 34 : 106} y={phone ? 392 : 400} class="result">{T.tool.join(' ')}</text>
+          <text x={phone ? 34 : 106} y={phone ? 426 : 434} class="small">tool → loss_mask 0 0 0</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 90} y={phone ? 500 : 486} width={phone ? 260 : 540} height="112" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 34 : 106} y={phone ? 530 : 516} class="small strong">{t('the next assistant delta', '下一条 assistant 增量')}</text>
+          <text x={phone ? 34 : 106} y={phone ? 566 : 552} class="result">{T.followUp.join(' ')}</text>
+          <text x={phone ? 34 : 106} y={phone ? 590 : 578} class="small">assistant → loss_mask 1 1</text>
+          <text x={W / 2} y={phone ? 678 : 606} text-anchor="middle" class="small strong">{t('Next: what if adding a message also changes the old prefix?', '下一步：如果新消息同时改变旧前缀呢？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

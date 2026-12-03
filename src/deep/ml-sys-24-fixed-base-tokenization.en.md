@@ -83,3 +83,46 @@ This is the article's Qwen example, not a tokenizer run performed for this chapt
 Step 3 renders the conversation before and after one new message, then takes only the added suffix and its role mask.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`.
+
+## Step 3 · Delta means only the new suffix
+
+**One sentence.** Delta tokenization renders the messages before and after one addition, then encodes only the suffix and assigns that message's loss mask.
+
+### On the stage
+
+- `prev = template(messages[:i])` produces the schematic formatted string `U | A`.
+- `curr = template(messages[:i+1])` produces `U | A | T` after one tool message arrives.
+- Slicing `curr` at `len(prev)` leaves the tool delta `T0 T1 T2`, whose mask is `0 0 0`.
+- Repeating the same construction for the next assistant message leaves `B0 B1`, whose mask is `1 1`.
+
+### Formula and symbols
+
+$$C_{i-1}=\operatorname{template}(messages[:i]),\qquad C_i=\operatorname{template}(messages[:i+1])$$
+$$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_i)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C_{i-1}$ | Formatted text before message $i$ | `prev` on stage |
+| $C_i$ | Formatted text after message $i$ | `curr` on stage |
+| $\Delta_i$ | New formatted suffix | `curr[len(prev):]` |
+| $ids_i$ | Token IDs for that suffix | `encode(delta)` |
+| $\lvert C_{i-1}\rvert$ | Character offset into the formatted string | Length of `prev`; not a token count |
+
+### The numbers on the stage
+
+| New message | Delta IDs | Loss mask |
+|---|---|---|
+| Tool | `T0 T1 T2` | `0 0 0` |
+| Assistant | `B0 B1` | `1 1` |
+
+The slice uses a character offset in the rendered string. Tokenization happens after slicing, so the offset is not an ID count.
+
+### Source boundary
+
+The formatted strings are schematic. This is the first delta idea, not a claim that it handles every template. The newline case still requires the final full-tokenization comparison. Assistant rendering also controls whether the generation prompt belongs to the delta; the fixed-base implementation separates that anchor in Step 5.
+
+### Next
+
+Step 4 adds a user message and watches a reasoning-aware template delete reasoning from an older assistant message, breaking the assumption that the old prefix stays fixed.
+
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:54-77`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:208-235`.
