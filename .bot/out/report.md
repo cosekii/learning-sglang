@@ -6799,3 +6799,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Split Ch.22 Step 3's phone recording note to fit its SVG`，推 `origin/tutorials`。
 - **下一步**：Voxt-53 待协调固定复审；Voxt-51 的 Ch.22 收尾闭环仍有 `1d520a11／b8b6dcc4` 未审材料，Voxt-52 有 `33b95fd4／d1c964b0` 未审材料，均不返工。本章其余步 Steps 1／2／4／5／6 手机复测本就通过。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；结论来自最终源码、真实 DOM 逐相几何、transcript 与机械门。未跑全站回归、真实 Voxt、模型、GPU 或主人最终视觉验收。
+
+---
+
+## 2026-12-03 · lane d · Voxt-53 返工：让开 loop 徽标并与脚注无相交
+
+- **范围**：开始 HEAD 为 `2d4e52b4`（上一条 Voxt-53 拆行提交），工作树干净。只修上一条拆行引入的新碰撞：Step 3 手机分支脚注在 `H-44=736`，而 `LoopProgress` 的 `LP_PHONE[2]` 也是 `736`，英中末相都压住 `loops／循环` 文字。改动限 `src/components/voxt/WhatHomeCounted.svelte` 的 `LP_PHONE` 第 3 项；脚注拆行、KeepAudio、7 天重试副本与 `Ch. 9 Step 5／第 9 章第 5 步` 回指一律保留。
+- **修复**：`LP_PHONE` 由 `[716, 736, 736, 736, 716, 720]` 改为 `[716, 736, 704, 736, 716, 720]`，只把手机 Step 3 的 loop 徽标上移到 `y=704`。该位置在最后一个框底边 `600` 之下、首行脚注基线 `736`（顶边约 `728`）之上，`loops` 标签基线 `709`，互不相交。桌面 `LP` 仍为 `20`，其他步手机值未动。
+- **探针扩展**：新增可复跑 `.bot/out/voxt53-matrix.mjs`。它覆盖英／中 × 360／390／430 px × direct（`?step=3`）／previous（`?step=2`→ArrowRight）四条入口，每条在 `phase 0` 与末相 `phase 3` 采样，共 **24 个状态**；每个状态同时断言（a）可见 SVG 文字不越过自身 `<svg>` 左右边界，（b）任意两段可见 SVG 文字的包围盒不重叠（`w>1 && h>1`）。旧提交的两处 `28.41×8.62`／`28.41×2.16` CSS px 相交即由 (b) 检出。证据 `.bot/out/voxt53-matrix/report.json`。
+- **结果**：`node .bot/out/voxt53-matrix.mjs` 报 **24 states · failures=0**，每个状态 `overflow=0 intersections=0`；代表图 `.bot/out/voxt53-matrix/en-390-direct-p3.png`、`zh-390-direct-p3.png`。
+- **硬门**：`astro build` **80 页**；`BOOK=voxt ONLY=22 WAIT=1600` transcript 六步 **0 flags**、文件零 diff；`BOOK=voxt ONLY=22 STEP=3` readability **0 机械问题**；`deep-check 22` ok；`BOOK=voxt ONLY=22` zh-check all clear；Step 3 英中三宽度 `WAIT=1400` 与末相 `WAIT=3500` 两次 `mobile` 均 `no layout breaks`；`git diff --check` 通过。
+- **提交**：`[d] Lift Ch.22 Step 3's phone loops badge clear of the split note`，推 `origin/tutorials`。
+- **下一步**：Voxt-53 待协调固定复审；Voxt-51／52 的未审材料不返工。
+- **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；结论来自最终源码、真实 DOM 逐相几何与机械门。未跑全站回归、真实 Voxt、模型、GPU 或主人最终视觉验收。

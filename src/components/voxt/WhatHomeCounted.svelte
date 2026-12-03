@@ -89,7 +89,7 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [760, 780, 780, 780, 760, 760] : [560, 560, 560, 560, 560, 560])[step]);
-  const LP_PHONE = [716, 736, 736, 736, 716, 720];
+  const LP_PHONE = [716, 736, 704, 736, 716, 720];
 
   const PHASE_COUNTS = [4, 6, 4, 5, 5, 5];
   const PHASE_MS = 900;
