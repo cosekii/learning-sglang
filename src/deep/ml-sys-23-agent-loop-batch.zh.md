@@ -165,3 +165,48 @@ Q0 仍在第 2 列，紧跟第 3 列的 B0。两个左侧 prompt 补格和两个
 第 5 步计算 `(attention_mask.cumsum(dim=1) - 1) * attention_mask`，从拼好的 attention 推出 position ID，并把所有补格的位置编号清零。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:375-379`。两次 `torch.cat` 都沿 `dim=1` 拼接 ID 和 attention。
+
+## 第 5 步 · 把 attention 算成 position ID
+
+**一句话。** 累计 attention 数出真实 token，减 1 后再乘 attention，让真实 token 的位置连续、所有补格的位置为 0。
+
+### 图上是什么
+
+- `cumsum` 是累计求和。每一格都把这一行到目前为止的 attention 加起来。
+- r0 的 attention 是 `1 1 1 1 1 1`，累计值是 `1 2 3 4 5 6`，position ID 是 `0 1 2 3 4 5`。
+- r1 的 attention 是 `0 0 1 1 0 0`，累计值是 `0 0 1 2 2 2`，position ID 是 `0 0 0 1 0 0`。
+- Q0 的位置是 0，B0 的位置是 1。两个请求的 4 个补格都因为 attention 为 0，得到位置 0。
+- 位置计算只看 attention，不看 tokenizer 的填充 ID 数值。
+
+### 公式与符号
+
+$$c_{r,j}=\sum_{k=0}^{j}a_{r,k}$$
+$$position_{r,j}=(c_{r,j}-1)a_{r,j}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $a_{r,k}$ | 第 $r$ 行第 $k$ 列的联合 attention | 第 4 步 |
+| $c_{r,j}$ | 到第 $j$ 列为止的真实 token 数 | `attention.cumsum(dim=1)` |
+| $position_{r,j}$ | 同一格的 position ID | $(c_{r,j}-1)a_{r,j}$ |
+| $k$ | 纳入累计值的列 | $0\leq k\leq j$ |
+
+### 代入图上的数
+
+r0 很直接：$(1-1)\times1=0$，$(2-1)\times1=1$，一直算到位置 5。r1 还要核对补格：
+
+| ID | Attention $a$ | 累计值 $c$ | $(c-1)a$ |
+|---|---:|---:|---:|
+| p | 0 | 0 | 0 |
+| p | 0 | 0 | 0 |
+| Q0 | 1 | 1 | 0 |
+| B0 | 1 | 2 | 1 |
+| p | 0 | 2 | 0 |
+| p | 0 | 2 | 0 |
+
+第一个补格算 $(0-1)\times0=0$，最后一个补格算 $(2-1)\times0=0$。累计值不增加时，真实 token 的位置仍按已见数量计算；补格再乘 attention 0 归零。
+
+### 收尾
+
+本章到此结束。worker 得到两个矩形行：左侧补齐的 prompt、右侧补齐的 response、拼好的 ID 和 attention，以及按真实 token 数算出的 position ID。目前没有排队的下一章。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:375-385`。位置计算公式是 `(attention_mask.cumsum(dim=1) - 1) * attention_mask`。

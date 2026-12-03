@@ -21,6 +21,8 @@ Step 3 follows `agent_loop.py:352-374`. Responses and their raw masks are right-
 
 Step 4 follows `agent_loop.py:375-379`. `torch.cat(..., dim=1)` joins prompt and response IDs, then their attention values, within each request row. The outputs have two rows and six columns; r0 and r1 never mix.
 
+Step 5 follows `agent_loop.py:375-385`. `(attention_mask.cumsum(dim=1) - 1) * attention_mask` turns r0's attention into positions `0 1 2 3 4 5` and r1's into `0 0 0 1 0 0`. Q0 and B0 therefore keep consecutive real positions, while every pad gets position 0.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 follows `agent_loop.py:375-379`. `torch.cat(..., dim=1)` joins prompt and
 第 3 步依据 `agent_loop.py:352-374`。response 和原始 mask 分别向右补格。r1 变为 `B0 p p`，原始 mask 为 `1 p p`，response attention 为 `1 0 0`；相乘后的最终 mask 是 `1 0 0`，不需要假设填充 ID 为 0。
 
 第 4 步依据 `agent_loop.py:375-379`。`torch.cat(..., dim=1)` 在每个请求行内先拼 prompt 和 response ID，再拼它们的 attention。输出为 2 行 6 列，r0 和 r1 不会混在一起。
+
+第 5 步依据 `agent_loop.py:375-385`。`(attention_mask.cumsum(dim=1) - 1) * attention_mask` 把 r0 的 attention 算成位置 `0 1 2 3 4 5`，把 r1 的算成 `0 0 0 1 0 0`。Q0 和 B0 的真实位置保持连续，所有补格的位置都是 0。
 
 </details>

@@ -165,3 +165,48 @@ Q0 stays at column 2, immediately before B0 at column 3. The two left prompt pad
 Step 5 applies `(attention_mask.cumsum(dim=1) - 1) * attention_mask`. It derives position IDs from the joined attention rows and zeros every pad position.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:375-379`. The two `torch.cat` calls join IDs and attention along `dim=1`.
+
+## Step 5 · Turn attention into position IDs
+
+**One sentence.** A running attention total counts real tokens, and subtracting one before multiplying by attention gives consecutive real positions and zero at every pad.
+
+### On the stage
+
+- `cumsum` means a running total. At each column, it adds the attention values seen so far in that request row.
+- R0 has attention `1 1 1 1 1 1`, running totals `1 2 3 4 5 6`, and position IDs `0 1 2 3 4 5`.
+- R1 has attention `0 0 1 1 0 0`, running totals `0 0 1 2 2 2`, and position IDs `0 0 0 1 0 0`.
+- Q0 gets position 0 and B0 gets position 1. All four padding cells across the two requests get position 0 because their attention is 0.
+- The position calculation reads attention, not the tokenizer's numeric pad ID.
+
+### Formula and symbols
+
+$$c_{r,j}=\sum_{k=0}^{j}a_{r,k}$$
+$$position_{r,j}=(c_{r,j}-1)a_{r,j}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $a_{r,k}$ | Joined attention at row $r$, column $k$ | Step 4 |
+| $c_{r,j}$ | Running real-token count through column $j$ | `attention.cumsum(dim=1)` |
+| $position_{r,j}$ | Position ID at the same cell | $(c_{r,j}-1)a_{r,j}$ |
+| $k$ | Column included in the running total | $0\leq k\leq j$ |
+
+### The numbers on the stage
+
+R0 is direct: $(1-1)\times1=0$, $(2-1)\times1=1$, and so on through position 5. R1 needs the padding cases:
+
+| ID | Attention $a$ | Running $c$ | $(c-1)a$ |
+|---|---:|---:|---:|
+| p | 0 | 0 | 0 |
+| p | 0 | 0 | 0 |
+| Q0 | 1 | 1 | 0 |
+| B0 | 1 | 2 | 1 |
+| p | 0 | 2 | 0 |
+| p | 0 | 2 | 0 |
+
+The first pad computes $(0-1)\times0=0$. The last pad computes $(2-1)\times0=0$. A repeated running total does not advance a real token's position, while multiplication hides that total at padding.
+
+### End
+
+This closes the chapter. The worker has two rectangular rows: left-padded prompts, right-padded responses, joined IDs and attention, and position IDs derived from real-token counts. No next chapter is queued.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:375-385`. The position line is `(attention_mask.cumsum(dim=1) - 1) * attention_mask`.

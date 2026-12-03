@@ -41,6 +41,14 @@
     foot: 'Constructed IDs · dim=1 joins columns within each request row.', footZh: '构造 ID · dim=1 在每个请求行内拼接各列。',
     mobileFoot: 'Constructed IDs · join within each row.', mobileFootZh: '构造 ID · 在每一行内拼接。',
     phaseCount: 4, desktopH: 640, phoneH: 900,
+  }, {
+    caption: 'Cumulative attention counts real tokens so far. Subtract one and multiply by attention: every pad gets position 0.',
+    captionZh: '累计 attention 数出目前见过的真实 token。减 1 再乘 attention，补格的位置编号都为 0。',
+    title: 'Turn attention into position IDs', titleZh: '把 attention 算成 position ID',
+    mobileTitle: 'running total − 1, then × attention', mobileTitleZh: '先算累计值 − 1，再乘 attention',
+    foot: 'Constructed IDs · positions come from attention, not from pad ID values.', footZh: '构造 ID · 位置编号由 attention 推导，不看填充 ID 的数值。',
+    mobileFoot: 'Constructed · positions come from attention.', mobileFootZh: '构造例 · 位置编号由 attention 推导。',
+    phaseCount: 6, desktopH: 650, phoneH: 920,
   }];
   let step = $state(0);
   $effect(() => {
@@ -86,7 +94,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+    <svg class:position-step={step === 4} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
@@ -275,6 +283,63 @@
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: which position does each real token get?', '下一步：每个真实 token 分到哪个位置编号？')}</text>
       {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('cumsum = running total of real tokens seen so far', 'cumsum = 到这一格为止，见过的真实 token 总数')}</text>
+        {#if phone}
+          <text x="18" y="86" class="tiny">position_ids = (attention.cumsum(dim=1) − 1)</text>
+          <text x="18" y="110" class="tiny">× attention</text>
+        {:else}
+          <text x="36" y="90" class="mono">position_ids = (attention.cumsum(dim=1) − 1) × attention</text>
+        {/if}
+        {#each N.AGENT_BATCH.rows as row, i}
+          {@const start = i * 3}
+          {@const cardX = phone ? 18 : 36 + i * 348}
+          {@const cardY = phone ? 150 + i * 320 : 150}
+          {@const cellX = (j: number) => cardX + 12 + j * (phone ? 38 : 44)}
+          <g opacity={phase >= start ? 1 : 0} class="reveal" data-request={row.id}>
+            <rect x={cardX} y={cardY} width={phone ? 264 : 300} height="280" rx="11" fill="var(--panel)" stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+            <text x={cardX + 12} y={cardY + 28} class="small strong">{row.id}</text>
+            <text x={cardX + 12} y={cardY + 56} class="tiny">input_ids</text>
+            {#each row.inputIds as id, j}
+              {@const isPad = id === 'p'}
+              {@const isTool = j >= N.AGENT_BATCH.promptLength && row.responseMask[j - N.AGENT_BATCH.promptLength] === 0}
+              <rect x={cellX(j)} y={cardY + 64} width={phone ? 34 : 40} height="30" rx="4" fill={isPad ? 'var(--bg)' : isTool ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={isPad ? 'var(--muted)' : isTool ? 'var(--gen)' : 'var(--accent)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+              <text data-input-id={`${row.id}-${j}`} x={cellX(j) + (phone ? 17 : 20)} y={cardY + 85} text-anchor="middle" class="mono">{id}</text>
+            {/each}
+            <text x={cardX + 12} y={cardY + 112} class="tiny">attention_mask</text>
+            {#each row.attention as value, j}
+              <rect x={cellX(j)} y={cardY + 120} width={phone ? 34 : 40} height="30" rx="4" fill="var(--bg)" stroke="var(--line)" />
+              <text data-full-attention={`${row.id}-${j}`} x={cellX(j) + (phone ? 17 : 20)} y={cardY + 141} text-anchor="middle" class="mono">{value}</text>
+            {/each}
+            <g opacity={phase >= start + 1 ? 1 : 0} class="reveal">
+              <text x={cardX + 12} y={cardY + 168} class="tiny">running = cumsum(attention)</text>
+              {#each row.running as value, j}
+                <rect x={cellX(j)} y={cardY + 176} width={phone ? 34 : 40} height="30" rx="4" fill="var(--bg)" stroke="var(--line)" />
+                <text data-running={`${row.id}-${j}`} x={cellX(j) + (phone ? 17 : 20)} y={cardY + 197} text-anchor="middle" class="mono">{value}</text>
+              {/each}
+            </g>
+            <g opacity={phase >= start + 2 ? 1 : 0} class="reveal">
+              <text x={cardX + 12} y={cardY + 224} class="tiny">position_ids = (running − 1) × attention</text>
+              {#each row.positionIds as value, j}
+                {@const isPad = row.attention[j] === 0}
+                <rect x={cellX(j)} y={cardY + 232} width={phone ? 34 : 40} height="30" rx="4" fill={isPad ? 'var(--bg)' : 'var(--accent-soft)'} stroke={isPad ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+                <text data-position-id={`${row.id}-${j}`} x={cellX(j) + (phone ? 17 : 20)} y={cardY + 253} text-anchor="middle" class="mono">{value}</text>
+              {/each}
+            </g>
+          </g>
+        {/each}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          {#if !phone}<text x="360" y="500" text-anchor="middle" class="small">{t('Every pad multiplies by attention 0, so its position is 0.', '每个补格都乘 attention 0，所以位置编号为 0。')}</text>{/if}
+        </g>
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x="150" y={H - 66} text-anchor="middle" class="small strong">Chapter complete · 4 pads → position 0</text>
+            <text x="150" y={H - 42} text-anchor="middle" class="tiny">Q0: position 0 · B0: position 1</text>
+          {:else}
+            <text x="360" y={H - 42} text-anchor="middle" class="small strong">Chapter complete · 4 pads get position 0; Q0 and B0 stay 0 and 1</text>
+          {/if}
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -290,7 +355,10 @@
   .mono, .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
   .result { font-size: 15px; }
   .reveal { transition: opacity 400ms; }
-  @media (min-width: 601px) { .footnote { font-size: 14px; } }
+  @media (min-width: 601px) {
+    .footnote { font-size: 14px; }
+    .position-step .tiny { font-size: 13px; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
