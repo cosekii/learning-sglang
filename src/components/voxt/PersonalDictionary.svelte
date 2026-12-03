@@ -114,7 +114,7 @@
     [{ x: 20, y: 76, w: 150, h: 66 }, { x: 204, y: 76, w: 176, h: 66 }, { x: 414, y: 76, w: 286, h: 66 }, { x: 20, y: 164, w: 370, h: 176 }, { x: 410, y: 164, w: 290, h: 150 }],
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
-    [{ x: 20, y: 72, w: 300, h: 150 }, { x: 400, y: 72, w: 300, h: 260 }, { x: 20, y: 250, w: 300, h: 132 }, { x: 400, y: 72, w: 300, h: 260 }, { x: 20, y: 400, w: 680, h: 60 }],
+    [{ x: 20, y: 72, w: 300, h: 150 }, { x: 400, y: 72, w: 300, h: 300 }, { x: 20, y: 250, w: 300, h: 132 }, { x: 400, y: 72, w: 300, h: 300 }, { x: 20, y: 400, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 320, h: 316 }, { x: 28, y: 126, w: 304, h: 60 }, { x: 368, y: 108, w: 324, h: 70 }, { x: 368, y: 188, w: 324, h: 106 }, { x: 20, y: 398, w: 680, h: 64 }],
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
   ])[s];
@@ -588,6 +588,9 @@
             <text x="414" y={y + 26} class="rowlabel">{name}</text>
             <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend NPU, Sam', 'Ascend NPU、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : [t('Priya, MOSS-Transcribe, Kubernetes', 'Priya、MOSS-Transcribe、Kubernetes'), 'Preeya → Priya', t('Priya, MOSS-Transcribe, Kubernetes', 'Priya、MOSS-Transcribe、Kubernetes')][i]}</text>
           {/each}
+          {#if phase >= 1}
+            <text x="414" y="358" class="detail">{t('reads the active rows:', '读当前档案：')} <tspan class="tag strong" fill="var(--accent)">{phase >= 3 ? 'Work' : 'Default'}</tspan></text>
+          {/if}
 
           {#if phase >= 4}
             <rect x="20" y="400" width="680" height="60" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />

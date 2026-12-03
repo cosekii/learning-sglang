@@ -1,3 +1,15 @@
+## 2026-12-03 13:37 PST · lane d · Voxt Ch.8 续 Voxt-54／55：桌面 active-profile 读者 + 焦点断言补全
+
+- **触发与前置**：开始 HEAD 已含 `d3dbd407`（上一轮 Voxt-54／55 修复），工作树干净，`origin/tutorials=7384cac0`。先复验该修复：`npm run build` **83 页**；`BOOK=voxt ONLY=8 transcript` 连续两次默认生成零 diff、与 committed 一致；`.bot/out/voxt08-focus-audit.mjs` **14 条断言、`failures=0`**；mobile 英中 360／390／430、`zh-check`、`deep-check 8`、`readability` 全过。Voxt-54 的 `REST_MS=2400` 末相停留与步骤 1／3／5／6 的终相文本均确认正确，不返工。
+- **本轮唯一教程改动**：桌面 Step 7（profiles）原来只有三张 route 卡的值变化，没有像手机那样写出「当前读哪个档案」。在 `PersonalDictionary.svelte` 的桌面分支加一行 `reads the active rows: Default／Work`（中文「读当前档案：」），相位 ≥1 出现、相位 ≥3 切到 Work；并把桌面 Step 7 相位 1／3 的导读框从高 260 扩到 300，让这行随变化对象一起被高亮。手机分支原本就有同义标签，不动。
+- **`motionFrames` 说明**：上一轮已把桌面和手机的 profiles／what-survives 两组换回各自步，本轮只加高桌面 Step 7 的相位 1／3 框，其余坐标不动。
+- **焦点与读者断言**：`.bot/out/voxt08-focus-audit.mjs` 从 14 条扩到 **22 条**：英文桌面 Step 7 相位 1 读者 `Default`、相位 3／4 读者 `Work`，并断言该读者文字落在 `.motion-focus` 内；新增中文桌面 Step 7 相位 1／4 读者 `Default／Work` 与 phase 4 共享条焦点；保留英文桌面与中文 390 px 的 Step 9 第四行焦点与 `✗`。复跑 **22 条断言、`failures=0`**。
+- **硬门**：`npm run build` **83 页**；`BOOK=voxt ONLY=8 transcript` **9 步、0 flags**，连续两次一致；`readability` **9 步 0 机械问题**；`deep-check 8` **9 步 ok**；`zh-check` **9 步 all clear**；`mobile` 英中两轮 **360／390／430 no layout breaks**。新增文字为 11 CSS px `detail`，不与 route 卡或共享条相交、不出界。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；结论来自真实 DOM、`getBBox()`、transcript 与机械门。未运行真实 Voxt、模型、CI、GPU、辅助技术、全站回归或主人最终验收。Voxt-54／55 仍等协调固定复审；本轮不关闭任何 finding，不动其他章。
+- **提交**：`[d] Show Voxt Ch.8's active-profile reader on desktop`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 13:18 PST · lane d · Voxt Ch.8 修 Voxt-54／55：采集末相与焦点目标
 
 - **触发**：方向 lane d 指定先修 Voxt-54（三相步 transcript 拍到早相）与 Voxt-55（桌面 `motionFrames` 最后两项颠倒、焦点指错对象、route 断言未绑到卡片值、英文 caption 用 `speaking context`）。本轮只改第 8 章 `PersonalDictionary.svelte`、生成的 `transcript/voxt/personal-dictionary.md` 与本报告；其他章、其他书、第 1 本受保护英文、`.bot/memory/` 未动。

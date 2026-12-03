@@ -27,12 +27,12 @@ const waitPhase = async (page, stepIndex, targetPhase) => {
   throw new Error(`step ${stepIndex + 1} did not hold phase ${targetPhase} for 320 ms`);
 };
 
-const readDesktopProfiles = (page) => page.evaluate(`(() => {
+const readDesktopProfiles = (page, sharedText = 'shared by every profile') => page.evaluate(`(() => {
   const svg = document.querySelector('.canvas svg');
   const texts = [...svg.querySelectorAll('text')].filter((t) => !t.closest('foreignObject'));
   const focus = svg.querySelector('.motion-focus');
   const fb = focus.getBBox();
-  const label = texts.find((t) => t.textContent.trim().includes('shared by every profile'));
+  const label = texts.find((t) => t.textContent.trim().includes(${JSON.stringify(sharedText)}));
   const shared = label?.previousElementSibling;
   const sb = shared ? shared.getBBox() : null;
   const expand = (b) => ({ x: b.x - 4, y: b.y - 4, w: b.w + 8, h: b.h + 8 });
@@ -44,7 +44,11 @@ const readDesktopProfiles = (page) => page.evaluate(`(() => {
     const lab = texts.find((t) => t.classList.contains('rowlabel') && t.textContent.trim() === name);
     return { name, value: lab?.nextElementSibling?.textContent.trim() ?? null };
   });
-  return { focus: box, shared: sb ? { x: sb.x, y: sb.y, w: sb.width, h: sb.height } : null, focusOK, routes };
+  const readerEl = texts.find((t) => /reads the active rows|读当前档案/.test(t.textContent));
+  const reader = readerEl ? ((readerEl.textContent.match(/(Default|Work)\s*$/) || [])[1] ?? null) : null;
+  const rb = readerEl ? readerEl.getBBox() : null;
+  const readerInFocus = rb ? (rb.x >= box.x - 5 && rb.y >= box.y - 5 && rb.x + rb.width <= box.x + box.w + 5 && rb.y + rb.height <= box.y + box.h + 5) : null;
+  return { focus: box, shared: sb ? { x: sb.x, y: sb.y, w: sb.width, h: sb.height } : null, focusOK, routes, reader, readerInFocus };
 })()`);
 
 const readPhoneProfiles = (page, sharedText) => page.evaluate(`(() => {
@@ -110,18 +114,41 @@ const check = (label, ok, detail) => {
   await page.goto(`${base}/voxt/ch/personal-dictionary/?step=7`);
   await waitPhase(page, 6, 1);
   let r = await readDesktopProfiles(page);
+  check('en-desktop s7 p1 reader is Default', r.reader === 'Default', r.reader);
+  check('en-desktop s7 p1 reader sits inside focus', r.readerInFocus === true, r.readerInFocus);
   for (const route of r.routes) {
     const e = expectRouteDefault(route.name, route.value);
     check(`en-desktop s7 p1 route ${route.name}`, e.ok, route.value);
   }
+  await waitPhase(page, 6, 3);
+  r = await readDesktopProfiles(page);
+  check('en-desktop s7 p3 reader is Work', r.reader === 'Work', r.reader);
+  check('en-desktop s7 p3 reader sits inside focus', r.readerInFocus === true, r.readerInFocus);
   await waitPhase(page, 6, 4);
   r = await readDesktopProfiles(page);
+  check('en-desktop s7 p4 reader is Work', r.reader === 'Work', r.reader);
   check('en-desktop s7 p4 focus lands on shared strip', r.focusOK, { focus: r.focus, strip: r.shared });
   for (const route of r.routes) {
     const e = expectRoute(route.name, route.value);
     check(`en-desktop s7 p4 route ${route.name}`, e.ok, route.value);
   }
   writeFileSync(`${outDir}/s7-en-desktop-p4.png`, await page.screenshot());
+  await page.close();
+}
+
+// Chinese desktop: Step 7 phase 1 reader Default, final reader Work + shared strip focus
+{
+  const page = await browser.tab();
+  await page.goto(`${base}/voxt/ch/personal-dictionary/?step=7`);
+  await page.evaluate(`document.documentElement.dataset.lang = 'zh'; window.dispatchEvent(new CustomEvent('langchange', { detail: 'zh' }))`);
+  await waitPhase(page, 6, 1);
+  let r = await readDesktopProfiles(page, '每个档案共享');
+  check('zh-desktop s7 p1 reader is Default', r.reader === 'Default', r.reader);
+  await waitPhase(page, 6, 4);
+  r = await readDesktopProfiles(page, '每个档案共享');
+  check('zh-desktop s7 p4 reader is Work', r.reader === 'Work', r.reader);
+  check('zh-desktop s7 p4 focus lands on shared strip', r.focusOK, { focus: r.focus, strip: r.shared });
+  writeFileSync(`${outDir}/s7-zh-desktop-p4.png`, await page.screenshot());
   await page.close();
 }
 
