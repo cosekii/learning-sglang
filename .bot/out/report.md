@@ -7190,3 +7190,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **冷读记录（主线程）**：逐段读重生成 transcript，修掉概览钩子的 148／300 泛化、Step 2 缺「没有标题／时间／app 名」、Step 6 子标题过长；当前每步的对象、数字与 caption 一致，Step 5 的虚线说明与真实浮窗文字分开。
 - **作者自评（非协调 verdict）**：不再报 142/144。按新证据，Step 1 仍是先给模式地图（原 #1 动机 1/2），其余步的对象与数字都能在舞台核对；是否通过由协调固定复审决定。未声称视觉通过。
 - **证据边界**：本模型无图像输入；结论来自 pinned `origin/main@3ca67c18` 源码、真实 DOM 逐相几何、transcript 与机械门。未跑全站回归、真实 Voxt、模型或 GPU；未改 `.bot/memory/`、其他书或第 1 本受保护英文。设置页只改生成 transcript 的首行编号（23→24，因新章插到它前面），组件／deep／MDX 未动。
+
+---
+
+## 2026-12-03 · lane d · 修 Voxt-56（Ch.08 Steps 5／7 术语表排序）
+
+- **范围**：按 direction 的下一单元只修 Voxt-56。开始 HEAD／`origin/tutorials` 为 `30874140`（上一轮 k1 已推），工作树干净。只改 Ch.08 `personal-dictionary` 的 Steps 5／7 术语表值、双语 deep 与来源断言，加一组「术语表 vs 语音提示」排序负控，不动语音提示顺序，不返工 Voxt-54／55 或待审批次。
+- **根因与源码**：`sglang-omni origin/main@3a31bd72`（本章 pinned）的 `Voxt/internal/store/sqlitestore/dictionary.go:95` 是 `ORDER BY term COLLATE NOCASE, id`，`glossary()` 按这份 List 顺序进 `compose.Build`；语音提示走 `Voxt/internal/dict/dict.go:93-106` 的 `UpdatedAt` 新的在前。两套排序不同：Default 两词条 → 提示 `Priya, MOSS-Transcribe`、术语表 `MOSS-Transcribe, Priya`。旧舞台与双语 deep 把两者写成同一顺序 `Priya, MOSS-Transcribe`，是 Voxt-56 的事实错误。
+- **改动**：舞台 Step 5 的 system 术语表两行改成 `MOSS-Transcribe` 在前、`Priya (heard as: Preeya)` 在后（桌面＋手机两版）；Step 7 把提示行保留 `Priya, MOSS-Transcribe`，术语表行改成 `MOSS-Transcribe, Priya`，并加一行「提示：最近改的在前 · 术语表：按词条 A→Z」。这行就是负控：同一组词条在两条路线顺序相反，若把任一排序复制到另一处即能被读出来。英文／中文 deep 的 On the stage 与 Step 7 计数段、MDX 第 5／7 步来源断言同步，补 `sqlitestore/dictionary.go:95` 与 `dict.go:93-106`。未改任何语音提示顺序。
+- **硬门（本工作树本地 node_modules，dev 4321）**：`npm run build` **85 页**；`BOOK=voxt ONLY=8 npm run transcript` 重生成 `transcript/voxt/personal-dictionary.md`，Step 5 显示 `- MOSS-Transcribe` 再 `- Priya (heard as: Preeya)`，无 flag（caption ≤3 行、无出界／重叠）；`BOOK=voxt node scripts/deep-check.mjs 8` ok（9 步）；`BOOK=voxt ONLY=8 node scripts/zh-check.mjs` all clear；`BOOK=voxt ONLY=8 npm run mobile` 360／390／430 `no layout breaks`；`ONLY=8 STEP=5 LANG=zh` 与 `STEP=7 LANG=zh` mobile 均通过；`STEP=5`／`STEP=7` readability 均 0 机械问题。
+- **环境注记**：本 clone 的 `node_modules` 原是指向协调 checkout `~/code/learning-sglang/node_modules` 的符号链接，Astro 写入共享 `.vite` 被系统拒绝（EPERM）。已在**本工作树**移除该符号链接并本地 `npm install`，未触碰协调 checkout 或共享 node_modules；`node_modules` 不入库，git 只有 5 个教程文件变化。
+- **证据边界**：本模型无图像输入，未声称目检 PNG（`/tmp/ls-d-shot/s5.png`、`s7.png` 已生成但未读）；结论来自 pinned 源码、transcript 文本与机械门。Step 7 最终相停在 Work，Default 的相反顺序在 phase 1–2 显示（复审代表图 `s7-en-desktop-p1.png` 即该相），transcript 只记末相故不显示 Default 行。未跑全站回归、真实 Voxt、模型或 GPU；未改 `.bot/memory/`、其他书或第 1 本受保护英文。
