@@ -1,0 +1,134 @@
+## Step 1 · One page, every switch
+
+> **In one line:** Every switch on Voxt's settings pages is one slot on one settings page, and that page sits in the database as the row `settings:app`.
+
+### On the stage
+
+- **The Settings window** lists five rows: Keep history (off), Keep audio (on), Interface size (110%), Opening (3 s) and Language (中文), plus a Shortcuts row. These are this chapter's constructed choices.
+- **One page** shows the same choices as named slots: `keepHistory: false`, `keepAudio: true`, `scale: 1.1`, `openingMillis: 3000`, `mainLanguage: "zh"`.
+- **The database** holds one row under `documents` with the key `settings:app`; that row's text is the page.
+- The point of the step: the switches are slots on one page, not hundreds of separate preferences.
+
+### In code
+
+The document's key is `settings:app` (`Voxt/internal/settings/service.go:16`), and it is one JSON document in the store's `documents` table (`Voxt/docs/settings.md:9`). The document shape is `Settings` (`Voxt/internal/settings/settings.go`), with `Privacy.KeepHistory` and `Privacy.KeepAudio` at `:106-107` and the appearance fields beside them.
+
+### Next
+
+If the page lives in the database, when does Voxt read it, and what does a change write back? Step 2 shows the read and the write.
+
+## Step 2 · Read once, write the whole page
+
+> **In one line:** Voxt reads the page once at start and keeps it in memory; every change writes the whole page back, so a database edit made meanwhile is overwritten.
+
+### On the stage
+
+- **The database row** `settings:app` is read once into a copy in memory.
+- **A switch changes** in memory: `keepAudio: true → false`.
+- **The whole page** is written back, every field, not just the one that changed.
+- **A dashed note** says a change made directly in the database while Voxt runs is not seen, and the next change from the app overwrites it.
+
+### In code
+
+`Open` reads the document once at start into `Store.cur` (`Voxt/internal/settings/service.go:78-97`). `Update` takes a copy, applies the change, normalizes it, marshals the whole document and writes it with `docs.Put` (`service.go:112-141`). The docs state the consequence: a change made while Voxt runs is not seen, and the next change from the app overwrites it (`Voxt/docs/settings.md:19`).
+
+### Next
+
+The page is read as a whole. What happens when one value does not fit the page's shape? Step 3 shows the type rule.
+
+## Step 3 · Read as a whole, one bad type
+
+> **In one line:** One value of the wrong type makes Voxt drop the whole page and start from the defaults, and the next change saves those defaults.
+
+### On the stage
+
+- **The page** has six typed slots: a boolean for each switch, a number for scale, integers for transparency and opening, a string for the language.
+- **One bad edit** puts the string `"false"` where a boolean belongs; the slot turns red.
+- **The decoder** reads the page as one unit; the bad slot fails the whole read.
+- **A fresh page of defaults** replaces the user's page. The defaults are: Keep history on, Keep audio off, scale 1, opening 2000 ms, language empty.
+- **The next save** writes those defaults back. The model setups and the finished setup guide are lost; their keys stay in the Keychain.
+
+### In code
+
+`Migrate` starts from `Defaults()`, then `json.Unmarshal`s the stored bytes into it; on error it returns `Defaults()` for the whole document (`Voxt/internal/settings/settings.go:404-411`). The docs give the rule and its cost: a known field with the wrong type (a string `"true"` for a boolean, `1.5` for an integer) makes Voxt load the defaults for all settings, and the next update persists them, losing every setting, the language-model setups and the finished setup guide; invalid JSON is treated the same (`Voxt/docs/settings.md:46`). The constructed example uses `keepHistory: "false"`; the defaults are `Privacy{KeepHistory: true}` (`settings.go:384`). The keys stay in the Keychain (`docs/settings.md:56`).
+
+### Next
+
+A page can keep its types and still have wrong names. Step 4 shows unknown, missing and misspelled names.
+
+## Step 4 · Unknown, missing, misspelled names
+
+> **In one line:** An unknown name drops at the next save, a missing one takes its default, and a misspelled one makes a second slot whose read is unclear.
+
+### On the stage
+
+- **Unknown:** `colour: "red"` is crossed out and dropped at the next save.
+- **Missing:** `keepAudio` is absent, so it takes its default, `false`, shown in grey.
+- **Misspelled:** `keephistory` sits beside `keepHistory`; the page now has two slots, and which one Voxt reads is not reliable. A question mark marks the doubt.
+- The three names and values are constructed.
+
+### In code
+
+The rules are in `Voxt/docs/settings.md:47-49`: a field Voxt does not know is dropped at the next save; write names exactly, because `json_set` with `keephistory` adds a second field beside `keepHistory` and which of the two is read is not something to rely on; a missing field takes its default. The Go document uses exact JSON tags such as `json:"keepHistory"` (`Voxt/internal/settings/settings.go:106`).
+
+### Next
+
+Names and types can be right while a value is out of range. Step 5 shows what Voxt clamps and snaps at start.
+
+## Step 5 · Values put back in range
+
+> **In one line:** At start Voxt clamps, snaps or defaults a few values back into range; most other values it does not check.
+
+### On the stage
+
+- **Transparency** 20 is clamped to 15, because the range is 5–15.
+- **Interface size** 0.97 snaps to the nearest offered size, 1.
+- **Opening length** 1500 is not 3000, 2000 or 1000, so it becomes the default 2000.
+- **A dashed box** says most other values are not checked; a shortcut Voxt cannot parse, or a service id it does not know, leaves that feature broken until the user fixes it on its page.
+- The inputs 20, 0.97 and 1500 are constructed.
+
+### In code
+
+`normalize` clamps `WindowTransparency` to `MinWindowTransparency`–`MaxWindowTransparency` (5–15), snaps `Scale` to the nearest of `Scales` (0.9, 1, 1.1, 1.25), replaces an `OpeningMillis` that is not in `OpeningLengths` (3000, 2000, 1000) with `DefaultOpeningMillis` (2000), and bounds the sidebar and history-detail widths (`Voxt/internal/settings/service.go:167-195`, constants at `:25-59`). The docs add that most other values are not checked, and a bad shortcut or unknown service id leaves that feature without a working shortcut or model (`Voxt/docs/settings.md:50-51`).
+
+### Next
+
+So far everything is on the one page. Step 6 shows the two other places settings-like values live.
+
+## Step 6 · Two places that are not the page
+
+> **In one line:** API keys live in the Keychain, and four values can follow a shared file, so they are not slots on the page.
+
+### On the stage
+
+- **The page** holds every switch and its own value: `voxtnew.db`, `documents`, `settings:app`.
+- **The Keychain** service `VoxtNew` holds the keys under `llm.<id>` and `asr.<id>`; they are never on the page or in the log.
+- **The shared file** `ActNow/settings.json` holds four values: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`. While `family.follow` says follow, the shared value wins; Voxt's own value counts once it stops following.
+
+### In code
+
+The secrets package keeps API keys and the ChatGPT sign-in in the login Keychain, service `VoxtNew`, accounts `llm.<provider>` and `asr.<provider>`, and never in the settings, the database or the logs (`Voxt/internal/secrets/secrets.go:3-6,46-47`; `Voxt/docs/settings.md:10`). `Family.Follow` is the per-key switch, and `Follows` returns true for a missing key (`Voxt/internal/settings/family.go:20-25,46-49`); the four shared keys are listed at `family.go:22-24` and `docs/settings.md:60-69`.
+
+### Next
+
+The page can be lost and restored. Step 7 shows the three ways back.
+
+## Step 7 · Getting the page back
+
+> **In one line:** A backup restores the page, a reset returns it to defaults, or deleting the row runs the setup guide again; every way forgets the model setups, and the keys stay in the Keychain.
+
+### On the stage
+
+- **Restore a backup:** quit Voxt, copy the backup files back, and the page returns as it was.
+- **Reset all settings** (Settings → Storage): the page becomes the defaults.
+- **Delete the `settings:app` row:** the setup guide runs again.
+- **Every way** forgets the language-model setups, and their keys stay in the Keychain.
+- The closing line says this is the one page behind every switch the book met. No question is left open for another chapter.
+
+### In code
+
+The rollback paths are in `Voxt/docs/settings.md:53-56`: copy the backup back (quit first), use Settings → Storage → Reset all settings, or delete the row and let the setup guide run again; either way the language-model setups are forgotten and their keys stay in the Keychain. The finished-guide flag is `setup.done` in the same document (`docs/settings.md:343`).
+
+### Next
+
+The book ends here. This is the last ready chapter, so it leaves no question for another chapter.

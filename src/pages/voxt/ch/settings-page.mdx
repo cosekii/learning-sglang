@@ -1,0 +1,57 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: settings-page
+---
+import SettingsPage from '../../../components/voxt/SettingsPage.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-settings-page');
+
+<SettingsPage client:load {...voxtNeighbors('settings-page')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Every switch on Voxt's settings pages is one field of one JSON document. It is stored in the database `voxtnew.db`, in the `documents` table, under the key `settings:app` (`Voxt/internal/settings/service.go:16`, `Voxt/docs/settings.md:9`). This chapter's page is a constructed document with `privacy.keepHistory`, `privacy.keepAudio`, `appearance.scale`, `appearance.windowTransparency` and `appearance.openingMillis`; the defaults are a fresh install's values (`Voxt/internal/settings/settings.go:379-384`).
+
+Step 2 reads and writes. `Open` reads the document once at start and keeps it in memory (`service.go:78-97`); `Update` clones the current page, normalizes it, marshals the whole document and writes it back (`service.go:112-141`). So a change made directly in the database while Voxt runs is not seen, and the next change from the app overwrites it (`docs/settings.md:19`).
+
+Step 3 is the type rule. `Migrate` starts from `Defaults()`, then `json.Unmarshal` into it; an error returns `Defaults()` for the whole document (`settings.go:404-411`). The docs say a known field with the wrong type, such as `"true"` as a string for a boolean, makes Voxt load the defaults for all settings, and the next update persists them; invalid JSON is treated the same (`docs/settings.md:46`). This chapter's bad edit, `keepHistory: "false"`, is constructed; the defaults and the loss of the model setups and finished setup guide are real (`settings.go:384`, `docs/settings.md:46`). The stage's "keys stay in the Keychain" comes from `docs/settings.md:56` and `Voxt/internal/secrets/secrets.go:3-6`.
+
+Step 4 is about names. An unknown field drops at the next save, a missing field takes its default, and a misspelled name adds a second field whose read is unreliable (`docs/settings.md:47-49`). The three names and values are constructed.
+
+Step 5 is normalization. `normalize` clamps window transparency to 5–15, snaps interface size to the nearest of 0.9, 1, 1.1 and 1.25, and replaces an opening length that is not 3000, 2000 or 1000 with 2000 (`service.go:167-195`, `docs/settings.md:50`). Most other values are not checked; a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model (`docs/settings.md:51`). The 20, 0.97 and 1500 are constructed inputs.
+
+Step 6 is the other two stores. API keys and the ChatGPT sign-in live in the login Keychain, service `VoxtNew`, accounts `llm.<id>` and `asr.<id>`, never in the settings (`docs/settings.md:10`, `secrets.go:3-6`). Four values can follow the shared `ActNow/settings.json`: `general.language`, `network.proxy`, `network.hfEndpoints` and `models.root`; `family.follow` says per key whether Voxt uses the shared value, and a missing key follows (`Voxt/internal/settings/family.go:20-25,46-49`, `docs/settings.md:60-69`).
+
+Step 7 rolls back. A backup copied over the database restores the page; Settings → Storage → Reset all settings returns it to defaults; deleting the `settings:app` row makes the setup guide run again. Every way forgets the language-model setups, and their keys stay in the Keychain (`docs/settings.md:53-56`). The `setup.done` flag that runs the guide is part of the same document (`docs/settings.md:343`).
+
+Constructed parts: the user's page, the bad edit, the clamp inputs and the three name examples. Real: the key `settings:app`, the read-once/write-whole rule, the type fallback, the unknown/missing/misspelled rules, the ranges, the two other stores and the rollback paths. Not drawn: the content of the settings tables beyond the five fields used here, and how the settings pages draw each row.
+
+Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`. The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+Voxt 设置页上的每个开关，都是同一份 JSON 文档里的一个字段。它存在数据库 `voxtnew.db` 的 `documents` 表里，键是 `settings:app`（`Voxt/internal/settings/service.go:16`、`Voxt/docs/settings.md:9`）。本章的文档是构造的，用了 `privacy.keepHistory`、`privacy.keepAudio`、`appearance.scale`、`appearance.windowTransparency` 和 `appearance.openingMillis`；默认值是全新安装的值（`Voxt/internal/settings/settings.go:379-384`）。
+
+第 2 步讲读和写。`Open` 在启动时读一次文档，放进内存（`service.go:78-97`）；`Update` 复制当前页、规范化、把整份文档序列化后写回（`service.go:112-141`）。所以运行期间直接改数据库不会被看到，下一次从 app 改动会把它盖掉（`docs/settings.md:19`）。
+
+第 3 步是类型规则。`Migrate` 从 `Defaults()` 开始，再用 `json.Unmarshal` 读进去；出错就为整份文档返回 `Defaults()`（`settings.go:404-411`）。文档说，一个已知字段的类型不对（比如布尔值写成字符串 `"true"`），会让 Voxt 把所有设置都载入默认值，下一次更新再把默认值存回去；不是合法 JSON 也一样（`docs/settings.md:46`）。本章的错误 `keepHistory: "false"` 是构造的；默认值、丢掉模型设置和做完的设置向导是真的（`settings.go:384`、`docs/settings.md:46`）。台上「钥匙留在钥匙串」来自 `docs/settings.md:56` 和 `Voxt/internal/secrets/secrets.go:3-6`。
+
+第 4 步讲名字。不认识的字段在下次保存时丢掉，缺的字段用默认值，拼错的名字会多出一个字段，读哪一个不可靠（`docs/settings.md:47-49`）。三个名字和值都是构造的。
+
+第 5 步讲规范化。`normalize` 把窗口透明度夹到 5–15，把界面大小取到 0.9、1、1.1、1.25 中最近的一个，把不在 3000、2000、1000 里的开场长度换成 2000（`service.go:167-195`、`docs/settings.md:50`）。别的多数值不检查；Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型（`docs/settings.md:51`）。20、0.97、1500 是构造的输入。
+
+第 6 步是另外两个存放处。API key 和 ChatGPT 登录在登录钥匙串里，service 是 `VoxtNew`，账号是 `llm.<id>` 和 `asr.<id>`，从不写进设置（`docs/settings.md:10`、`secrets.go:3-6`）。有四个值可以跟随共享的 `ActNow/settings.json`：`general.language`、`network.proxy`、`network.hfEndpoints`、`models.root`；`family.follow` 按每个键说 Voxt 用不用共享值，缺的键算跟随（`Voxt/internal/settings/family.go:20-25,46-49`、`docs/settings.md:60-69`）。
+
+第 7 步是退路。把备份复制回数据库，整张纸恢复；设置 → 存储 → 恢复全部设置，纸变回默认；删掉 `settings:app` 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，钥匙仍留在钥匙串（`docs/settings.md:53-56`）。让向导运行的 `setup.done` 也在同一份文档里（`docs/settings.md:343`）。
+
+构造的部分：用户的纸、那个错误、夹紧的输入和三个名字例子。真的：`settings:app` 这个键、读一次／整份写回的规则、类型回退、不认识／缺／拼错的规则、范围、另外两个存放处和退路。没有画：这里五个字段以外的设置表内容，以及设置页怎样画每一行。
+
+本章源码版本：`sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`。精确文件和行号见深入讲解。
+
+</details>

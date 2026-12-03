@@ -1,0 +1,600 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import {
+    VOXT_SETTINGS_DEMO,
+    VOXT_SETTINGS_DEFAULT,
+    VOXT_SETTINGS_TRANSPARENCY_MIN,
+    VOXT_SETTINGS_TRANSPARENCY_MAX,
+    VOXT_SETTINGS_SCALES,
+    VOXT_SETTINGS_OPENING_MS,
+    VOXT_SETTINGS_BAD_TRANSPARENCY,
+    VOXT_SETTINGS_BAD_SCALE,
+    VOXT_SETTINGS_BAD_OPENING_MS,
+  } from '../../voxt/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: 'Every switch on these pages is one slot on one settings page. The page sits in the database as the row settings:app.',
+    captionZh: '设置页上的每个开关，都是同一张设置纸上的一格。这张纸放在数据库里，叫 settings:app。',
+  }, {
+    caption: 'At start Voxt reads the page once and keeps it in memory. Every change writes the whole page back, so a database edit made meanwhile is overwritten.',
+    captionZh: '启动时 Voxt 把这张纸读一遍，放进内存。每次改动都把整张纸写回去，直接改的数据库会被盖掉。',
+  }, {
+    caption: 'A page is read as a whole. One wrong type makes Voxt start from the defaults; the next change saves them.',
+    captionZh: '整张纸一起读。一个类型错了，整张纸就换成默认值，下次改动存回去。',
+  }, {
+    caption: 'Voxt drops unknown names at save; a missing name takes its default. A misspelled name makes a second slot; which one Voxt reads is unclear.',
+    captionZh: '保存时不认识的格子会被丢掉，缺的格子用默认值。拼错的格子会多出一个，读哪一个说不准。',
+  }, {
+    caption: 'At start Voxt puts some values back in range: clamped, snapped or a default. Most others are unchecked; a bad shortcut or service id just breaks that feature.',
+    captionZh: '启动时 Voxt 把某些值放回范围：夹到边界、取最近档或默认值。别的多数不检查；快捷键或服务名写错，功能就用不了。',
+  }, {
+    caption: 'Keys stay in the Keychain, not on the page. Four values can follow a shared file until Voxt is told to use its own.',
+    captionZh: '钥匙放在钥匙串里，不在设置纸上。四个值可以跟着共享文件，直到 Voxt 改用自己的。',
+  }, {
+    caption: 'A backup restores the page; deleting the row runs the setup guide again. Either way the model setups are forgotten, and their keys stay in the Keychain.',
+    captionZh: '有备份就整张纸恢复；删掉那一行，设置向导会重跑。两条路都会忘掉模型设置，钥匙仍留在钥匙串里。',
+  }];
+  const ariaLabels = [{
+    en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The point: every switch is a slot on this one page, not a key of its own.',
+    zh: '画面按顺序形成：一个设置窗口，里面有五个开关和一行「快捷键」。第二块面板把同样的五个值画成一张纸 settings:app，一块数据库行「documents」指向这张纸。要点：每个开关都是这张纸上的格子，不是各自单独的键。',
+  }, {
+    en: 'The picture builds in order: the database row is read once into a memory copy. A switch changes in memory, then the whole page and every field are written back, not one field. A dashed note says an edit made in the database while Voxt runs is not seen, and the next change overwrites it.',
+    zh: '画面按顺序形成：数据库那一行先被读一次，变成内存里的副本。一个开关在内存里改动，然后把整张纸、所有格子都写回去，不是只写一个。虚线说明：运行期间直接改数据库不会被看到，下一次改动会把它盖掉。',
+  }, {
+    en: 'The picture builds in order: one page with six typed slots, each named with its type. A decoder reads the whole page. One slot holds "false" as text where a switch needs true or false; it turns red, the whole decode fails, and a fresh page of defaults replaces it. The next save writes those defaults back. A note says the model setups and the finished setup guide are lost, while their keys stay in the Keychain.',
+    zh: '画面按顺序形成：一张纸有六个带类型的格子，每个都标了类型。一个读取器把整张纸一起读。其中一个格子把「false」写成了文字，而开关要的是真或假；它变红，整张纸读取失败，换成一张全新的默认值。下一次保存把默认值写回去。说明：模型设置和做完的设置向导会丢，钥匙仍在钥匙串里。',
+  }, {
+    en: 'The picture builds in order: three name problems side by side. An unknown name, colour, is crossed out and dropped at the next save. A missing name, keepAudio, shows its default false in grey. A misspelled keephistory sits beside keepHistory and makes a second slot, with a question mark over which one is read.',
+    zh: '画面按顺序形成：三个名字问题并排。不认识的名字 colour 被打叉，保存时丢掉。缺少的名字 keepAudio 用灰色显示默认值 false。拼错的 keephistory 和 keepHistory 并排，多出一个格子，用问号标出读哪一个说不准。',
+  }, {
+    en: 'The picture builds in order: three values outside their range are put back at start. Transparency 20 is clamped to 15, between 5 and 15. Interface size 0.97 snaps to the nearest offered size, 1. Opening length 1500 is not one of 3000, 2000 or 1000, so it becomes the default 2000. A last line says most other values are not checked: a shortcut Voxt cannot parse or a service id it does not know leaves that feature without a working shortcut or model.',
+    zh: '画面按顺序形成：三个超出范围的值在启动时被放回去。透明度 20 夹到 15（范围 5 到 15）。界面大小 0.97 取最近的档位 1。开场长度 1500 不在 3000、2000、1000 里，换成默认 2000。最后一行说别的多数不检查：Voxt 读不懂的快捷键，或它不认识的服务 id，会让那个功能没有可用的快捷键或模型。',
+  }, {
+    en: 'The picture builds in order: the page of switches in the database. Then the Keychain, holding the keys under llm.<id> and asr.<id>, which are never on the page. Then the shared ActNow settings.json, whose four values, language, proxy, Hub endpoints and model folder, win while family.follow says follow. The page keeps its own value once Voxt stops following.',
+    zh: '画面按顺序形成：数据库里那张装开关的纸。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，它的四个值（语言、代理、Hub 端点、模型目录）在 family.follow 说跟随时胜出。Voxt 不再跟随以后，纸上的值才作数。',
+  }, {
+    en: 'The picture builds in order: three ways back. A backup copied over the database restores the page. Reset all settings returns the page to defaults. Deleting the settings:app row makes the setup guide run again. Every way forgets the language-model setups, and every way leaves their keys in the Keychain. The chapter closes on the one page behind every switch the book met.',
+    zh: '画面按顺序形成：三条退路。把备份复制回数据库，整张纸恢复。恢复全部设置把纸变回默认。删掉 settings:app 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，每条路都把钥匙留在钥匙串。本章收尾：这本书见过的每个开关，背后都是这一张纸。',
+  }];
+
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const update = () => (phone = query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const HEIGHTS = [620, 660, 680, 660, 700, 680, 680];
+  const H = $derived(phone ? HEIGHTS[step] : 560);
+  const LP_PHONE = HEIGHTS.map((h) => h - 44);
+
+  const PHASE_COUNTS = [4, 5, 6, 4, 5, 4, 5];
+  const PHASE_MS = 900;
+  const REST_MS = 2400;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0), reduced = $state(false);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const s = step;
+    phase = 0;
+    reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) { phase = PHASE_COUNTS[s] - 1; return; }
+    const count = PHASE_COUNTS[s];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+
+  const clampTransparency = (v: number) => Math.min(Math.max(v, VOXT_SETTINGS_TRANSPARENCY_MIN), VOXT_SETTINGS_TRANSPARENCY_MAX);
+  const snapScale = (v: number) => VOXT_SETTINGS_SCALES.reduce((best, s) => (Math.abs(s - v) < Math.abs(best - v) ? s : best), 1);
+  const normOpening = (v: number) => (VOXT_SETTINGS_OPENING_MS.includes(v) ? v : VOXT_SETTINGS_DEFAULT.openingMillis);
+  const clampedBad = clampTransparency(VOXT_SETTINGS_BAD_TRANSPARENCY);
+  const snappedBad = snapScale(VOXT_SETTINGS_BAD_SCALE);
+  const openedBad = normOpening(VOXT_SETTINGS_BAD_OPENING_MS);
+
+  const switches = [
+    { key: 'keepHistory', on: VOXT_SETTINGS_DEMO.keepHistory, en: 'Keep history', zh: '保留历史' },
+    { key: 'keepAudio', on: VOXT_SETTINGS_DEMO.keepAudio, en: 'Keep audio', zh: '保留录音' },
+    { key: 'size', on: true, en: 'Interface size', zh: '界面大小' },
+    { key: 'opening', on: true, en: 'Opening', zh: '开场动画' },
+    { key: 'language', on: true, en: 'Language', zh: '语言' },
+  ];
+  const pageLines = [
+    ['keepHistory', 'false'],
+    ['keepAudio', 'true'],
+    ['scale', '1.1'],
+    ['openingMillis', '3000'],
+    ['mainLanguage', '"zh"'],
+  ];
+  const defaults = [
+    ['keepHistory', 'true'],
+    ['keepAudio', 'false'],
+    ['scale', '1'],
+    ['openingMillis', '2000'],
+    ['mainLanguage', '""'],
+  ];
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
+      <defs>
+        <marker id="sp-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
+        </marker>
+        <marker id="sp-arrow-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
+        </marker>
+      </defs>
+
+      {#if step === 0}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('ONE PAGE · EVERY SWITCH', '一张纸 · 所有开关')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('switches are slots, not separate keys', '开关是格子，不是各自的键')}</text>
+        {#if !phone}
+          <rect x="16" y="70" width="310" height="370" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="34" y="94" class="label">{t('SETTINGS', '设置')}</text>
+          {#each switches as s, i}
+            <text x="34" y={128 + i * 38} class="detail">{t(s.en, s.zh)}</text>
+            <rect x="230" y={116 + i * 38} width="60" height="20" rx="10" fill={s.on ? 'var(--accent)' : 'var(--line)'} />
+            <circle cx={s.on ? 278 : 242} cy={126 + i * 38} r="7" fill="var(--bg)" />
+          {/each}
+          <text x="34" y="338" class="detail">{t('Shortcuts…', '快捷键…')}</text>
+          {#if phase >= 0}
+            <text x="34" y="410" class="tag">{t('all of these are settings', '这些全是设置')}</text>
+          {/if}
+          {#if phase >= 1}
+            <rect x="342" y="70" width="362" height="370" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="94" class="label blue">{t('ONE PAGE · settings:app', '一张纸 · settings:app')}</text>
+            {#each pageLines as [k, v], i}
+              <text x="360" y={128 + i * 30} class="mono">{k}: {v}</text>
+            {/each}
+            <text x="360" y="310" class="detail">{t('each switch is one slot here', '每个开关在这里是一个格子')}</text>
+          {/if}
+          {#if phase >= 2}
+            <line x1="326" y1="255" x2="342" y2="255" stroke="var(--muted)" stroke-width="2" marker-end="url(#sp-arrow)" />
+          {/if}
+          {#if phase >= 3}
+            <rect x="360" y="340" width="326" height="78" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="376" y="364" class="label">{t('voxtnew.db · documents', 'voxtnew.db · documents')}</text>
+            <text x="376" y="392" class="mono">{t('key = settings:app', 'key = settings:app')}</text>
+            <text x="376" y="410" class="tag">{t('the row that holds the page', '装这张纸的那一行')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/settings/service.go (Key).', '出处：internal/settings/service.go（Key）。')}</text>
+        {:else}
+          <rect x="12" y="58" width="276" height="230" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="82" class="label">{t('SETTINGS', '设置')}</text>
+          {#each switches as s, i}
+            <text x="28" y={112 + i * 32} class="detail">{t(s.en, s.zh)}</text>
+            <rect x="216" y={100 + i * 32} width="52" height="18" rx="9" fill={s.on ? 'var(--accent)' : 'var(--line)'} />
+            <circle cx={s.on ? 258 : 226} cy={109 + i * 32} r="6" fill="var(--bg)" />
+          {/each}
+          {#if phase >= 1}
+            <rect x="12" y="300" width="276" height="220" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="324" class="label blue">{t('ONE PAGE · settings:app', '一张纸 · settings:app')}</text>
+            {#each pageLines as [k, v], i}
+              <text x="28" y={356 + i * 28} class="mono">{k}: {v}</text>
+            {/each}
+            <text x="28" y="508" class="tag">{t('every switch is a slot here', '每个开关都是这里的格子')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="28" y="284" class="tag">{t('stored in voxtnew.db · documents', '存在 voxtnew.db · documents')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/service.go (Key).', '出处：settings/service.go（Key）。')}</text>
+        {/if}
+      {:else if step === 1}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('READ ONCE · WRITE IT ALL', '读一次 · 整张写回')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('memory holds the page between changes', '两次改动之间，纸在内存里')}</text>
+        {#if !phone}
+          <rect x="16" y="70" width="200" height="80" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="32" y="96" class="label">{t('DATABASE', '数据库')}</text>
+          <text x="32" y="124" class="mono">settings:app</text>
+          {#if phase >= 0}
+            <line x1="216" y1="110" x2="286" y2="110" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
+            <text x="226" y="100" class="tag">{t('read once', '读一次')}</text>
+          {/if}
+          {#if phase >= 1}
+            <rect x="300" y="70" width="404" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="316" y="94" class="label blue">{t('IN MEMORY · a copy of the page', '在内存里 · 整张纸的副本')}</text>
+            {#each pageLines as [k, v], i}
+              <text x="316" y={124 + i * 21} class="mono">{k}: {v}</text>
+            {/each}
+          {/if}
+          {#if phase >= 2}
+            <rect x="16" y="252" width="330" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="32" y="278" class="label">{t('YOU FLIP A SWITCH', '你拨一个开关')}</text>
+            <text x="32" y="304" class="mono">keepAudio: true → false</text>
+            <text x="356" y="240" class="tag">{t('in memory', '在内存里')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="380" y="252" width="324" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="396" y="276" class="label blue">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
+            {#each defaults as [k], i}
+              <text x="396" y={304 + i * 20} class="mono" fill="var(--fg)">{k}</text>
+            {/each}
+            <line x1="316" y1="288" x2="372" y2="288" stroke="var(--muted)" stroke-width="2" marker-end="url(#sp-arrow)" />
+          {/if}
+          {#if phase >= 4}
+            <rect x="16" y="420" width="688" height="92" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+            <text x="34" y="446" class="label">{t('EDIT THE DATABASE WHILE IT RUNS', '运行期间直接改数据库')}</text>
+            <text x="34" y="474" class="detail">{t('Voxt reads the page only at start, so it does not see the change.', 'Voxt 只在启动时读这张纸，所以看不到这个改动。')}</text>
+            <text x="34" y="496" class="detail">{t('The next change from the app writes the whole page and overwrites it.', '下一次从 app 改动会把整张纸写回，把它盖掉。')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/service.go (Open, Update).', '出处：settings/service.go（Open、Update）。')}</text>
+        {:else}
+          <rect x="12" y="58" width="276" height="70" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="82" class="label">{t('DATABASE · settings:app', '数据库 · settings:app')}</text>
+          <text x="28" y="108" class="tag">{t('read once at start', '启动时读一次')}</text>
+          {#if phase >= 1}
+            <rect x="12" y="144" width="276" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="168" class="label blue">{t('IN MEMORY · A COPY', '在内存里 · 副本')}</text>
+            {#each pageLines as [k, v], i}
+              <text x="28" y={196 + i * 22} class="mono">{k}: {v}</text>
+            {/each}
+          {/if}
+          {#if phase >= 2}
+            <rect x="12" y="330" width="276" height="66" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="354" class="label">{t('YOU FLIP A SWITCH', '你拨一个开关')}</text>
+            <text x="28" y="380" class="mono">keepAudio: true → false</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="12" y="412" width="276" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="436" class="label blue">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
+            {#each defaults as [k], i}
+              <text x="28" y={464 + i * 20} class="mono">{k}</text>
+            {/each}
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="586" class="detail">{t('an edit made in the database meanwhile is not seen;', '运行期间直接改数据库不会被看到；')}</text>
+            <text x="28" y="606" class="detail">{t('the next change overwrites it', '下一次改动会把它盖掉')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Open, Update.', '出处：Open、Update。')}</text>
+        {/if}
+      {:else if step === 2}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('READ AS A WHOLE · ONE BAD TYPE', '整张一起读 · 一个类型错')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a type is what kind of value a slot takes', '类型就是这一格要的是哪种值')}</text>
+        {#if !phone}
+          <rect x="16" y="70" width="360" height="310" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="34" y="94" class="label">{t('THE PAGE · six typed slots', '这张纸 · 六个带类型的格子')}</text>
+          {#each [['keepHistory', 'false', 'bool'], ['keepAudio', 'true', 'bool'], ['scale', '1.1', 'number'], ['windowTransparency', '8', 'integer'], ['openingMillis', '3000', 'integer'], ['mainLanguage', '"zh"', 'string']] as [k, v, ty], i}
+            {#if i === 0 && phase >= 2}
+              <rect x="30" y="112" width="330" height="24" rx="5" fill="var(--eos-soft)" stroke="var(--eos)" />
+              <text x="34" y={128 + i * 34} class="mono" fill="var(--eos)">keepHistory: "false"</text>
+              <text x="330" y={128 + i * 34} text-anchor="end" class="tag" fill="var(--eos)">{t('wrong type', '类型错')}</text>
+            {:else}
+              <text x="34" y={128 + i * 34} class="mono">{k}: {v}</text>
+              <text x="330" y={128 + i * 34} text-anchor="end" class="tag">{ty}</text>
+            {/if}
+          {/each}
+          <rect x="400" y="70" width="304" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="418" y="96" class="label">{t('DECODE THE WHOLE PAGE', '整张纸一起读')}</text>
+          <text x="418" y="124" class="detail">{t('one value of the wrong type', '一个值的类型不对')}</text>
+          <text x="418" y="146" class="detail">{t('fails the whole read', '整张读取就失败')}</text>
+          {#if phase >= 3}
+            <rect x="400" y="182" width="304" height="198" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="418" y="206" class="label red">{t('DEFAULTS · A FRESH PAGE', '默认值 · 一张新纸')}</text>
+            {#each defaults as [k, v], i}
+              <text x="418" y={236 + i * 22} class="mono">{k}: {v}</text>
+            {/each}
+            <line x1="552" y1="166" x2="552" y2="180" stroke="var(--eos)" stroke-width="2" marker-end="url(#sp-arrow)" />
+          {/if}
+          {#if phase >= 4}
+            <text x="418" y="362" class="detail">{t('next save writes these defaults back', '下次保存把默认值写回去')}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x={W / 2} y="420" text-anchor="middle" class="detail">{t('model setups and the finished guide are lost; their keys stay in the Keychain', '模型设置和做完的向导会丢；钥匙仍留在钥匙串')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/settings.go (Migrate); docs/settings.md.', '出处：settings/settings.go（Migrate）；docs/settings.md。')}</text>
+        {:else}
+          <rect x="12" y="58" width="276" height="270" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="82" class="label">{t('THE PAGE · SIX TYPED SLOTS', '这张纸 · 六个带类型的格子')}</text>
+          {#each [['keepHistory', 'false', 'bool'], ['keepAudio', 'true', 'bool'], ['scale', '1.1', 'number'], ['windowTransparency', '8', 'integer'], ['openingMillis', '3000', 'integer'], ['mainLanguage', '"zh"', 'string']] as [k, v, ty], i}
+            {#if i === 0 && phase >= 2}
+              <rect x="24" y="96" width="252" height="24" rx="5" fill="var(--eos-soft)" stroke="var(--eos)" />
+              <text x="28" y={112 + i * 30} class="mono" fill="var(--eos)">keepHistory: "false"</text>
+              <text x="270" y={112 + i * 30} text-anchor="end" class="tag" fill="var(--eos)">{t('type!', '类型错')}</text>
+            {:else}
+              <text x="28" y={112 + i * 30} class="mono">{k}: {v}</text>
+              <text x="270" y={112 + i * 30} text-anchor="end" class="tag">{ty}</text>
+            {/if}
+          {/each}
+          {#if phase >= 3}
+            <rect x="12" y="342" width="276" height="70" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="28" y="366" class="label red">{t('READ FAILS · DEFAULTS', '读取失败 · 默认值')}</text>
+            <text x="28" y="392" class="mono">keepHistory: true · keepAudio: false</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="436" class="detail">{t('the next save keeps these defaults', '下次保存留着这些默认值')}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x="28" y="466" class="detail">{t('model setups and the finished guide are lost;', '模型设置和做完的向导会丢；')}</text>
+            <text x="28" y="486" class="detail">{t('their keys stay in the Keychain', '钥匙仍留在钥匙串')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings.go (Migrate).', '出处：settings.go（Migrate）。')}</text>
+        {/if}
+      {:else if step === 3}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('NAMES: UNKNOWN · MISSING · MISSED', '名字：不认识 · 缺了 · 拼错')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the page is read by exact names', '这张纸按准确的名字来读')}</text>
+        {#if !phone}
+          <rect x="16" y="70" width="218" height="400" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="32" y="94" class="label">{t('UNKNOWN', '不认识')}</text>
+          <text x="32" y="128" class="mono">colour: "red"</text>
+          {#if phase >= 1}
+            <text x="32" y="160" class="detail" fill="var(--eos)">{t('dropped at next save', '保存时丢掉')}</text>
+            <line x1="30" y1="124" x2="170" y2="124" stroke="var(--eos)" stroke-width="2" />
+          {/if}
+          <rect x="250" y="70" width="218" height="400" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="266" y="94" class="label">{t('MISSING', '缺了')}</text>
+          <text x="266" y="128" class="mono" fill="var(--muted)">{t('keepAudio: —', 'keepAudio: —')}</text>
+          {#if phase >= 2}
+            <text x="266" y="160" class="detail" fill="var(--muted)">{t('takes its default: false', '用默认值：false')}</text>
+          {/if}
+          <rect x="484" y="70" width="220" height="400" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="500" y="94" class="label">{t('MISSPELLED', '拼错')}</text>
+          <text x="500" y="128" class="mono">keephistory: false</text>
+          <text x="500" y="152" class="mono">keepHistory: true</text>
+          {#if phase >= 3}
+            <text x="500" y="184" class="detail" fill="var(--eos)">{t('a second slot; which is read?', '多一个格子；读哪个？')}</text>
+            <text x="690" y="144" text-anchor="end" class="tag" fill="var(--eos)">?</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (what Voxt does with what it reads).', '出处：docs/settings.md（Voxt 怎样读）。')}</text>
+        {:else}
+          <rect x="12" y="58" width="276" height="168" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="28" y="82" class="label">{t('UNKNOWN', '不认识')}</text>
+          <text x="28" y="112" class="mono">colour: "red"</text>
+          {#if phase >= 1}
+            <text x="28" y="144" class="detail" fill="var(--eos)">{t('dropped at next save', '保存时丢掉')}</text>
+            <line x1="26" y1="108" x2="150" y2="108" stroke="var(--eos)" stroke-width="2" />
+          {/if}
+          {#if phase >= 2}
+            <rect x="12" y="240" width="276" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="264" class="label">{t('MISSING', '缺了')}</text>
+            <text x="28" y="294" class="mono" fill="var(--muted)">{t('keepAudio: —', 'keepAudio: —')}</text>
+            <text x="28" y="326" class="detail" fill="var(--muted)">{t('takes its default: false', '用默认值：false')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="12" y="404" width="276" height="170" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="428" class="label">{t('MISSPELLED', '拼错')}</text>
+            <text x="28" y="458" class="mono">keephistory: false</text>
+            <text x="28" y="482" class="mono">keepHistory: true</text>
+            <text x="28" y="514" class="detail" fill="var(--eos)">{t('a second slot; which is read?', '多一个格子；读哪个？')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md.', '出处：docs/settings.md。')}</text>
+        {/if}
+      {:else if step === 4}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('PUT BACK IN RANGE', '放回范围里')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('clamped, snapped or a default at start', '启动时夹边界、取档位或换默认')}</text>
+        {#if !phone}
+          {#if phase >= 0}
+            <rect x="16" y="70" width="688" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="34" y="96" class="label">{t('TRANSPARENCY · 5–15', '透明度 · 5–15')}</text>
+            <text x="34" y="124" class="mono">{VOXT_SETTINGS_BAD_TRANSPARENCY} → {clampedBad}</text>
+            <text x="688" y="110" text-anchor="end" class="detail">{t('clamped to the nearest bound', '夹到最近的边界')}</text>
+          {/if}
+          {#if phase >= 1}
+            <rect x="16" y="154" width="688" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="34" y="180" class="label">{t('INTERFACE SIZE · 0.9 / 1 / 1.1 / 1.25', '界面大小 · 0.9 / 1 / 1.1 / 1.25')}</text>
+            <text x="34" y="208" class="mono">{VOXT_SETTINGS_BAD_SCALE} → {snappedBad}</text>
+            <text x="688" y="194" text-anchor="end" class="detail">{t('snapped to the nearest offered size', '取最近的档位')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="16" y="238" width="688" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="34" y="264" class="label">{t('OPENING · 3000 / 2000 / 1000 ms', '开场 · 3000 / 2000 / 1000 毫秒')}</text>
+            <text x="34" y="292" class="mono">{VOXT_SETTINGS_BAD_OPENING_MS} → {openedBad}</text>
+            <text x="688" y="278" text-anchor="end" class="detail">{t('else the default, 2000', '否则用默认 2000')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="16" y="322" width="688" height="150" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+            <text x="34" y="348" class="label">{t('MOST OTHERS ARE NOT CHECKED', '别的多数不检查')}</text>
+            <text x="34" y="378" class="detail">{t('a shortcut Voxt cannot parse', 'Voxt 读不懂的快捷键')}</text>
+            <text x="34" y="402" class="detail">{t('or a service id it does not know', '或它不认识的服务 id')}</text>
+            <text x="34" y="430" class="mono" fill="var(--eos)">{t('⌘⌥? → no working shortcut', '⌘⌥? → 没有可用的快捷键')}</text>
+            <text x="34" y="456" class="detail">{t('leaves that feature broken until you fix it on its page', '那个功能就坏了，直到你在它的页面上改好')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="500" text-anchor="middle" class="tag">{t('these happen when Voxt starts, not when you type', '这些发生在 Voxt 启动时，不是你输入时')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/service.go (normalize).', '出处：settings/service.go（normalize）。')}</text>
+        {:else}
+          {#if phase >= 0}
+            <rect x="12" y="58" width="276" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="82" class="label">{t('TRANSPARENCY · 5–15', '透明度 · 5–15')}</text>
+            <text x="28" y="110" class="mono">{VOXT_SETTINGS_BAD_TRANSPARENCY} → {clampedBad}</text>
+            <text x="28" y="136" class="tag">{t('clamped to the nearest bound', '夹到最近的边界')}</text>
+          {/if}
+          {#if phase >= 1}
+            <rect x="12" y="166" width="276" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="190" class="label">{t('SIZE · 0.9 / 1 / 1.1 / 1.25', '大小 · 0.9 / 1 / 1.1 / 1.25')}</text>
+            <text x="28" y="218" class="mono">{VOXT_SETTINGS_BAD_SCALE} → {snappedBad}</text>
+            <text x="28" y="244" class="tag">{t('snapped to the nearest size', '取最近的档位')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="12" y="274" width="276" height="96" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="298" class="label">{t('OPENING · 3000 / 2000 / 1000', '开场 · 3000 / 2000 / 1000')}</text>
+            <text x="28" y="326" class="mono">{VOXT_SETTINGS_BAD_OPENING_MS} → {openedBad}</text>
+            <text x="28" y="352" class="tag">{t('else the default, 2000', '否则用默认 2000')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="12" y="382" width="276" height="150" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+            <text x="28" y="406" class="label">{t('MOST OTHERS UNCHECKED', '别的多数不检查')}</text>
+            <text x="28" y="434" class="detail">{t('a bad shortcut or service id', '快捷键或服务名写错')}</text>
+            <text x="28" y="458" class="detail">{t('leaves that feature broken', '那个功能就用不了')}</text>
+            <text x="28" y="486" class="mono" fill="var(--eos)">{t('⌘⌥? → no shortcut', '⌘⌥? → 没有快捷键')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="556" class="tag">{t('at start, not when you type', '在启动时，不是你输入时')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: normalize().', '出处：normalize()。')}</text>
+        {/if}
+      {:else if step === 5}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('NOT ON THE PAGE', '不在这张纸上')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('keys and four shared values live elsewhere', '钥匙和四个共享值住在别处')}</text>
+        {#if !phone}
+          <rect x="16" y="70" width="330" height="400" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y="94" class="label blue">{t('THE PAGE', '这张纸')}</text>
+          <text x="34" y="124" class="mono">voxtnew.db · documents</text>
+          <text x="34" y="148" class="mono">settings:app</text>
+          <text x="34" y="182" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
+          {#if phase >= 1}
+            <rect x="374" y="70" width="330" height="180" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="392" y="94" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
+            <text x="392" y="124" class="mono">llm.&lt;id&gt;</text>
+            <text x="392" y="148" class="mono">asr.&lt;id&gt;</text>
+            <text x="392" y="180" class="detail">{t('keys, never on the page or in the log', '钥匙，从不写在纸上或日志里')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="374" y="264" width="330" height="206" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="392" y="288" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
+            <text x="392" y="318" class="mono">general.language</text>
+            <text x="392" y="340" class="mono">network.proxy</text>
+            <text x="392" y="362" class="mono">network.hfEndpoints</text>
+            <text x="392" y="384" class="mono">models.root</text>
+            <text x="392" y="416" class="detail">{t('shared wins while family.follow says follow', '跟随时，共享值胜出')}</text>
+            <text x="392" y="440" class="detail">{t('Voxt’s own value counts once it stops following', '不再跟随后，才用纸上的值')}</text>
+          {/if}
+          {#if phase >= 3}
+            <line x1="346" y1="150" x2="374" y2="150" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
+            <line x1="346" y1="330" x2="374" y2="330" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/secrets/secrets.go; settings/family.go (Follows).', '出处：internal/secrets/secrets.go；settings/family.go（Follows）。')}</text>
+        {:else}
+          <rect x="12" y="58" width="276" height="150" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="28" y="82" class="label blue">{t('THE PAGE', '这张纸')}</text>
+          <text x="28" y="112" class="mono">voxtnew.db · documents</text>
+          <text x="28" y="136" class="mono">settings:app</text>
+          <text x="28" y="170" class="detail">{t('every switch and its own value', '每个开关和它自己的值')}</text>
+          {#if phase >= 1}
+            <rect x="12" y="220" width="276" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="244" class="label">{t('KEYCHAIN · VoxtNew', '钥匙串 · VoxtNew')}</text>
+            <text x="28" y="274" class="mono">llm.&lt;id&gt;</text>
+            <text x="28" y="298" class="mono">asr.&lt;id&gt;</text>
+            <text x="28" y="330" class="detail">{t('keys, never on the page', '钥匙，从不写在纸上')}</text>
+            <text x="28" y="352" class="detail">{t('or in the log', '也不在日志里')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="12" y="382" width="276" height="230" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="406" class="label">{t('SHARED · ActNow/settings.json', '共享 · ActNow/settings.json')}</text>
+            <text x="28" y="436" class="mono">general.language</text>
+            <text x="28" y="458" class="mono">network.proxy</text>
+            <text x="28" y="480" class="mono">network.hfEndpoints</text>
+            <text x="28" y="502" class="mono">models.root</text>
+            <text x="28" y="534" class="detail">{t('shared wins while following', '跟随时共享值胜出')}</text>
+            <text x="28" y="556" class="detail">{t('then Voxt’s own value counts', '之后才用纸上自己的值')}</text>
+          {/if}
+          {#if phase >= 3}
+            <text x="28" y="202" class="tag">{t('not on the page', '不在这张纸上')}</text>
+            <text x="28" y="366" class="tag">{t('not on the page', '不在这张纸上')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: secrets.go; family.go.', '出处：secrets.go；family.go。')}</text>
+        {/if}
+      {:else if step === 6}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('GETTING THE PAGE BACK', '把这张纸找回来')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('backup, reset, or delete the row', '备份、恢复，或删掉那一行')}</text>
+        {#if !phone}
+          {#if phase >= 0}
+            <rect x="16" y="70" width="220" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="32" y="94" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
+            <text x="32" y="126" class="detail">{t('quit Voxt first', '先退出 Voxt')}</text>
+            <text x="32" y="150" class="detail">{t('copy the backup files back', '把备份文件复制回去')}</text>
+            <text x="32" y="182" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
+          {/if}
+          {#if phase >= 1}
+            <rect x="250" y="70" width="218" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="266" y="94" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
+            <text x="266" y="126" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
+            <text x="266" y="150" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="484" y="70" width="220" height="300" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="500" y="94" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
+            <text x="500" y="126" class="mono">DELETE FROM documents</text>
+            <text x="500" y="150" class="mono">WHERE key='settings:app'</text>
+            <text x="500" y="182" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="16" y="380" width="688" height="68" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="34" y="406" class="label red">{t('EVERY WAY: MODEL SETUPS ARE FORGOTTEN', '每条路：模型设置都会忘掉')}</text>
+            <text x="34" y="432" class="detail">{t('their keys stay in the Keychain', '它们的钥匙仍留在钥匙串')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x={W / 2} y="482" text-anchor="middle" class="detail">{t('That is the one page behind every switch this book met.', '这本书见过的每个开关，背后都是这一张纸。')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (Rolling back).', '出处：docs/settings.md（Rolling back）。')}</text>
+        {:else}
+          {#if phase >= 0}
+            <rect x="12" y="58" width="276" height="140" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="82" class="label">{t('1 · RESTORE A BACKUP', '1 · 用备份恢复')}</text>
+            <text x="28" y="112" class="detail">{t('quit Voxt, then copy the backup back', '先退出 Voxt，再把备份复制回去')}</text>
+            <text x="28" y="140" class="detail">{t('the page comes back as it was', '这张纸原样回来')}</text>
+          {/if}
+          {#if phase >= 1}
+            <rect x="12" y="208" width="276" height="110" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="232" class="label">{t('2 · RESET ALL', '2 · 恢复全部')}</text>
+            <text x="28" y="262" class="detail">{t('Settings → Storage', '设置 → 存储')}</text>
+            <text x="28" y="288" class="detail">{t('the page becomes defaults', '这张纸变回默认值')}</text>
+          {/if}
+          {#if phase >= 2}
+            <rect x="12" y="328" width="276" height="130" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="28" y="352" class="label">{t('3 · DELETE THE ROW', '3 · 删掉那一行')}</text>
+            <text x="28" y="382" class="mono">DELETE FROM documents</text>
+            <text x="28" y="404" class="mono">WHERE key='settings:app'</text>
+            <text x="28" y="432" class="detail">{t('the setup guide runs again', '设置向导会重跑')}</text>
+          {/if}
+          {#if phase >= 3}
+            <rect x="12" y="468" width="276" height="86" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+            <text x="28" y="492" class="label red">{t('MODEL SETUPS ARE FORGOTTEN', '模型设置会忘掉')}</text>
+            <text x="28" y="520" class="detail">{t('their keys stay in the Keychain', '钥匙仍留在钥匙串')}</text>
+          {/if}
+          {#if phase >= 4}
+            <text x="28" y="582" class="detail">{t('One page holds every switch this book met.', '这本书的每个开关，都在这张纸上。')}</text>
+          {/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md.', '出处：docs/settings.md。')}</text>
+        {/if}
+      {/if}
+      {#if !reduced}
+        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
+      {/if}
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 16px; font-weight: 650; fill: var(--fg); }
+  .subtitle { font-size: 13px; font-weight: 600; fill: var(--accent); }
+  .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
+  .detail { font-size: 11px; fill: var(--fg); }
+  .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
+  .tag { font-size: 10.5px; fill: var(--muted); }
+  .footnote { font-size: 11px; }
+  .blue { fill: var(--accent); }
+  .red { fill: var(--eos); }
+  @media (max-width: 600px) {
+    .title { font-size: 13px; }
+    .subtitle, .label, .detail, .footnote { font-size: 11px; }
+    .mono { font-size: 10.5px; }
+    .tag { font-size: 10px; }
+  }
+</style>

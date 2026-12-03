@@ -13,6 +13,7 @@
 - `desktop`（第 7–11 章）：把文字安全交给其他应用，再跟踪词典、历史、文件和模型。
 - `meetings`（第 12–16 章）：把单条语音链路扩展成双轨会议，最后用公开测试和评测核对证据边界。
 - `beyond`（第 17–22 章，2026-11-28 续写，2026-12-01 加第 21、22 章）：文字已经存在时 Voxt 拿它做什么：改写与翻译、片段、答案卡与会话、把资料库搬到另一台 Mac、把上一版 Voxt 的数据搬进来，最后数一数这些文字留下了什么。
+- `after`（第 23 章，2026-12-03 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认。
 
 ## 章节表
 
@@ -40,6 +41,7 @@
 | 20 | `beyond` | `library-to-another-mac` | 把资料库搬到另一台 Mac | 画 `.voxtlibrary` 导出与导入：设置、历史、会议、词典和片段进一个文件，导入替换并重启；录音、模型和 API key 留在各自的 Mac 上。 | 什么跟着文件走、什么留在本机，为什么这样分界？ | 第 5、9、11 章 | `Omni/Voxt/docs/settings.md`；`Omni/Voxt/CHANGELOG.md`（2.1.4 library export，#4651）；导出实现按写作时 `origin/main` 代码核对 | 上一版 Voxt 的数据也能搬进来吗？ |
 | 21 | `beyond` | `bring-the-previous-voxt` | 把上一版 Voxt 搬过来 | 画从 Voxt 1.x 到 Voxt 2 的导入：两个 app 与两个家、一次文件夹同意的只读打开、`legacy-` 稳定编号、模型硬链接、钥匙与权限各自留下、回头路和词典 JSON。 | 旧数据怎样在不动它的情况下搬进新 app，哪些东西必须各 app 自己来？ | 第 5、9、11、20 章 | `Omni/Voxt/docs/voxt-migration.md`；`Omni/Voxt/legacy_import.go`；`Omni/Voxt/legacy_models.go`；`Omni/Voxt/legacy_import_meetings.go`；`Omni/Voxt/internal/dict/dict.go` | 搬完旧数据，这些话一共攒下了什么？ |
 | 22 | `beyond` | `what-home-counted` | 首页数了什么 | 画首页「回顾」的日历和它旁边的数：一天一个方格、四档深浅、今天／30 天／每分钟字数的算式，再把 `activity:days` 文档与历史分开，演示历史迁移时的一次回填和两个清除动作。 | 完成的结果怎样变成每天的计数，哪些动作清掉它、哪些留下？ | 第 9、16、20 章 | `Omni/Voxt/internal/activity/activity.go`；`Omni/Voxt/home_activity_controller.go`；`Omni/Voxt/home_activity_view_state.go`；`Omni/Voxt/settings_privacy_controller.go` | 本书收尾：回到第 1 章的总图。 |
+| 23 | `after` | `settings-page` | 所有开关背后的那一页 | 回看设置页背后的那一份文档：每个开关是一个格子，启动读一次、每次改整整张写回；再演一个类型错让整张回到默认，以及不认识／缺／拼错的名字、夹紧和取档、钥匙串与共享文件、三条退路。 | 设置存在哪里，一次改动写回什么，出错时怎样回到默认或找回？ | 第 5、7、9、11、21 章 | `Omni/Voxt/docs/settings.md`；`Omni/Voxt/internal/settings/service.go`；`Omni/Voxt/internal/settings/settings.go`；`Omni/Voxt/internal/settings/family.go`；`Omni/Voxt/internal/secrets/secrets.go` | 全书结束；不再留问题。 |
 
 ## 来源限制
 
@@ -115,6 +117,6 @@ pinned 来源 2026-11-27T09:45–09:55Z 的读取为 **327 covered / 3,587 exclu
 
 ## 制作顺序
 
-按 01 → 16 制作，每轮一步；来源不足的章节跳过并后补。第 1 章建立全书共用的 session 路线，第 12 章再把一条音轨扩成两条。每一步先过易读性检查，再核对原 12 项评分和冷读洞。第 17–22 章（`beyond`）按 17 → 22 续作，同一标准。
+按 01 → 16 制作，每轮一步；来源不足的章节跳过并后补。第 1 章建立全书共用的 session 路线，第 12 章再把一条音轨扩成两条。每一步先过易读性检查，再核对原 12 项评分和冷读洞。第 17–22 章（`beyond`）按 17 → 22 续作，同一标准。第 23 章（`after`）是独立的收尾页，按同一标准。
 
 性能谱系按上节六个主题做：先在第 04、06 章相关步补指向，再在各落点写全，评测口径随第 16 章完成；每条按模板写齐瓶颈、方案、PR、head 演变、数字边界、合入、发布、真机验收和未闭环项，并过本章 EVAL 硬门。

@@ -703,3 +703,30 @@ export const VOXT_ACTIVITY_DAYS = [
 // with 3 spaces; countChars drops spaces, so it is 14 characters.
 export const VOXT_ACTIVITY_ONE_RESULT_CHARS = 14;
 export const VOXT_ACTIVITY_ONE_RESULT_AUDIO_MS = 5000;
+
+// Ch. 23, the settings page. A constructed page the user has built and the
+// fresh-install defaults, both shaped like internal/settings' Settings document
+// (privacy.keepHistory, privacy.keepAudio, appearance.*). The ranges are the
+// ones normalize() enforces at start (service.go): transparency 5-15, scale
+// snapped to the nearest offered value, opening length only 3000/2000/1000.
+export const VOXT_SETTINGS_DEMO = {
+  keepHistory: false,
+  keepAudio: true,
+  scale: 1.1,
+  windowTransparency: 8,
+  openingMillis: 3000,
+};
+export const VOXT_SETTINGS_DEFAULT = {
+  keepHistory: true,
+  keepAudio: false,
+  scale: 1,
+  windowTransparency: 8,
+  openingMillis: 2000,
+};
+export const VOXT_SETTINGS_TRANSPARENCY_MIN = 5;
+export const VOXT_SETTINGS_TRANSPARENCY_MAX = 15;
+export const VOXT_SETTINGS_SCALES = [0.9, 1, 1.1, 1.25];
+export const VOXT_SETTINGS_OPENING_MS = [3000, 2000, 1000];
+export const VOXT_SETTINGS_BAD_TRANSPARENCY = 20;
+export const VOXT_SETTINGS_BAD_SCALE = 0.97;
+export const VOXT_SETTINGS_BAD_OPENING_MS = 1500;

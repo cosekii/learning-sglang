@@ -6847,3 +6847,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：`[d] Lift Ch.22 Step 3's phone loops badge clear of the split note`，推 `origin/tutorials`。
 - **下一步**：Voxt-53 待协调固定复审；Voxt-51／52 的未审材料不返工。
 - **证据边界**：本模型无图像输入，未声称看过 PNG 或视觉通过；结论来自最终源码、真实 DOM 逐相几何与机械门。未跑全站回归、真实 Voxt、模型、GPU 或主人最终视觉验收。
+
+---
+
+## 2026-12-03 · lane d · Voxt-53 复核通过，续写附录第 23 章「所有开关背后的那一页」
+
+- **范围与判断**：开始 HEAD 与 `origin/tutorials` 均为 `2904d424`，工作树干净。先按 direction 复核 **Voxt-53**：用 `.bot/out/voxt53-verify.mjs` 覆盖英中 × 360／390／430 px × direct（`?step=3`）／previous（`?step=2`→ArrowRight），在末相量取可见 SVG 文字出界与两两相交，**12 个状态 `overflow=0、hits=0`，全部通过**；`2d4e52b4／e65fdd8f` 已修好，不返工。本线书内没有「尚无未审修复」的 P0／P1，`Voxt-51／52／53` 的已推材料按 direction 不重改；四本书里只有 Voxt 仍由本线持有，plan 的 01–22 已全部 ready，于是按 owner order 取「下一章」，写附录第 23 章。未修改其他书、第 1 本受保护英文和 `.bot/memory/`。
+- **新章内容（7 步）**：① 设置页上的每个开关都是同一张 `settings:app` 纸上的格子，纸在 `voxtnew.db` 的 `documents` 表；② 启动读一次、放进内存，每次改动整张写回，运行期间直接改数据库会被盖掉；③ 一个值的类型错，`Migrate` 为整份文档回默认，下一次保存把默认存回去，模型设置和做完的设置向导会丢、钥匙留在钥匙串；④ 不认识的名字下次保存丢掉、缺的用默认、拼错的会多出一个说不准的格子；⑤ 启动时把透明度夹到 5–15、界面大小取最近档、开场长度换成 2000，其余多数不检查；⑥ 钥匙在钥匙串 `llm.<id>`／`asr.<id>`，四个值可跟 `ActNow/settings.json`，跟随时共享值胜出；⑦ 备份、恢复全部设置、删掉 `settings:app` 行三条退路，都会忘掉模型设置、钥匙仍在。收尾为附录最后一章，不留未回答的问题。
+- **来源与构造**：固定 `sglang-omni origin/main@3ca67c18`。`settings/service.go:16`（Key）、`:25-59`（范围常量）、`:78-97`（Open 读一次）、`:112-141`（Update 整份写回）、`:167-195`（normalize）；`settings/settings.go:106-107,379-384,404-411`（Privacy、Defaults、Migrate 类型回退）；`settings/family.go:20-25,46-49`；`internal/secrets/secrets.go:3-6,46-47`；`docs/settings.md:9,10,19,46-51,53-56,60-69,343`。构造：用户那张纸、`keepHistory: "false"` 的错误、20／0.97／1500 三个夹紧输入、三个名字例子。没有运行真实 app。
+- **作者自评（非协调 verdict）**：7 步易读 R1–R6 均 **12/12**；原十二项 S1 22／S2 24／S3 23／S4 24／S5 24／S6 23／S7 24，合计 **164/168**，最弱是 S1 的动机（先给地图而非数字代价）和 S3 的前后对比（默认值画成另一块框，不是同一张纸同尺度）。R1 复述：①每个开关是同一张纸上的格子，纸在数据库里；②启动读进内存，每次改整张写回；③一个类型错，整张换成默认，下次保存存回去；④不认识就丢、缺了用默认、拼错多一个说不准；⑤超出范围的值启动时夹回、取档或换默认；⑥钥匙在钥匙串、四个值跟共享文件；⑦备份／恢复／删行找回纸，都会忘掉模型设置，钥匙还在。
+- **硬门**：`astro build --config .bot/out/astro-d.mjs` **81 页**；`BOOK=voxt ONLY=23 WAIT=1800 transcript` **7 步、0 flags**；`readability` **7 步 0 机械问题**；`deep-check 23` ok；`zh-check` 23 all clear；`mobile` 英中 360／390／430 `no layout breaks`；`ONLY=23 STEP=1..7 LANG=zh mobile` 七步逐个通过；`git diff --check` 干净。
+- **定向审计**：`.bot/out/settings-page-audit.mjs` 覆盖英中 × 桌面 1440／手机 390 的 7 步末相（出界、两两相交、实际渲染字号）与英中 × 360／390／430 × 7 步的 deep drawer（`aria-expanded=true`、`.deep-body`／document 横溢、焦点落进面板、无 raw math／KaTeX error），共 **28 舞台＋42 drawer 状态、`failures=[]`**，最低渲染字号高于 10 CSS px。`.bot/out/settings-page-entries.mjs` 在 en 桌面／zh 桌面／zh 390 上比对 Steps 2–7 的 `?step=N` 与「前一步→ArrowRight」末相文字，**18 对全部一致**，每步有 4–6 个相位。截图 `.bot/out/settings-shots/`（en 桌面 s1/s3/s7）与 `.bot/out/settings-shots-phone/`（zh 手机 s1/s3/s6）。
+- **证据边界与未决**：本模型无图像输入，未声称目检 PNG 或视觉通过；结论来自最终源码、transcript、真实 DOM 几何与机械门。**已知跨章小账**：Ch.20／Ch.21 的全书地图仍写「四个部分／17–22」，Ch.22 收尾 ARIA 仍写「全书的回顾」；新章是正文四部分之外的附录，我没有改这些文件，因为它们带着 **Voxt-51** 的未审材料（direction 明说 `1d520a11／b8b6dcc4` 不返工）。请协调决定是否在地图里补一行附录。未跑全站回归、真实 Voxt／模型／GPU、辅助技术或主人最终视觉验收。
+- **提交**：`[d] Add the Inside Voxt appendix on the settings page`，推 `origin/tutorials`。自起 4331 dev server 收尾停止，probe 浏览器均 `browser.close()`。
