@@ -179,7 +179,8 @@ Public performance evidence (kept with its PR and boundary; not part of the pinn
 
 ### On the stage
 
-- Left panel, at most 30 distinct terms: system holds general rules, `- Priya (heard as: Preeya)` and `- MOSS-Transcribe`, while user holds `call Priya.`. Both terms from Step 3 are here.
+- Left panel, at most 30 distinct terms: system holds general rules, `- MOSS-Transcribe` and `- Priya (heard as: Preeya)`, while user holds `call Priya.`. Both terms from Step 3 are here.
+- The glossary lists terms in the store's alphabetical order (`term COLLATE NOCASE, id`), so `MOSS-Transcribe` comes before `Priya`. That is a different sort from the speech hints in Step 3, which go newest-changed first; in this example the two routes show the same two terms in opposite order.
 - Right panel, more than 30 distinct terms: system holds only generic rules. Each example has a labelled compose box (the input and its candidates) and a separate labelled user message box (the rendered glossary when it is non-empty, plus the request input).
 - Example A names a term: its compose box lists `Priya` as a candidate, then its user message box opens with `<glossary>` and contains `call Priya.`.
 - Example B uses the input `call Sam.`, which names no term. Its compose box has no candidate, so its user message box is only `call Sam.`, with no `<glossary>` block.
@@ -192,7 +193,7 @@ Public performance evidence (kept with its PR and boundary; not part of the pinn
 
 | Distinct terms | Candidates | System | User |
 |---|---|---|---|
-| $n \le 30$ | all distinct terms in dictionary order | generic rules + the rendered glossary | the replaced input |
+| $n \le 30$ | all distinct terms in store order (`term COLLATE NOCASE, id`) | generic rules + the rendered glossary | the replaced input |
 | $n > 30$ | only terms the text names, or whose alias it names | generic rules only | <code>&lt;<wbr>glossary&gt;</code> first when it is non-empty, then the replaced input |
 
 If no term matches from a large dictionary, or no matched term's line fits the caps, the rendered glossary is empty, so user has no `<glossary>` block while system's generic instruction remains (`compose.go:411-416`, `576-582`).
@@ -353,7 +354,7 @@ $$\text{active profiles} = 1,\qquad \text{routes fed} = 3,\qquad \text{shared} =
 | routes fed | speech hints, alias replacement and the glossary | `Voxt/docs/dictionary-profiles.md:3` |
 | shared | dictionary notes and speech context | `Voxt/docs/dictionary-profiles.md:9` |
 
-On the stage, Default has $3$ rows with $2$ switched on and Work has $2$; only one profile is active, so each of the $3$ routes reads only the active profile's enabled rows, never both. Default's hints and glossary show `Priya, MOSS-Transcribe`, because its third row `Kubernetes` is switched off; Work's show `Ascend NPU, Sam`. The alias route shows only the mappings: `Preeya → Priya` for Default, `Ascend → Ascend NPU` for Work. The $2$ shared items never switch.
+On the stage, Default has $3$ rows with $2$ switched on and Work has $2$; only one profile is active, so each of the $3$ routes reads only the active profile's enabled rows, never both. Default's hints show `Priya, MOSS-Transcribe` (newest change first, Step 3) while its glossary shows `MOSS-Transcribe, Priya` (store order, `term COLLATE NOCASE, id`); the two lists hold the same terms in opposite order because the routes sort differently. Its third row `Kubernetes` is switched off. Work's hints and glossary both show `Ascend NPU, Sam`. The alias route shows only the mappings: `Preeya → Priya` for Default, `Ascend → Ascend NPU` for Work. The $2$ shared items never switch.
 
 ### Creating, switching and deleting
 

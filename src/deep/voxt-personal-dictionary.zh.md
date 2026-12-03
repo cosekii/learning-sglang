@@ -177,7 +177,8 @@ $$
 
 ### 图上是什么
 
-- 左面板是不超过 30 个不同词条：system 里有通用规则、`- Priya (heard as: Preeya)` 和 `- MOSS-Transcribe`，user 里是 `call Priya.`。第 3 步的两个词条都在。
+- 左面板是不超过 30 个不同词条：system 里有通用规则、`- MOSS-Transcribe` 和 `- Priya (heard as: Preeya)`，user 里是 `call Priya.`。第 3 步的两个词条都在。
+- 术语表按存储的字母序排列（`term COLLATE NOCASE, id`），所以 `MOSS-Transcribe` 排在 `Priya` 前面。这和上一步的语音提示是两种排法：提示按 `UpdatedAt` 最近改的在前。本例里两条路线用的是同两个词条，顺序正好相反。
 - 右面板是超过 30 个不同词条：system 只有通用规则。每个例子各有一个标好的「组装」框（输入和候选）和一个单独的「user · 消息」框（渲染出的术语表非空时放术语表，再放请求输入）。
 - 例 A 点名词条：它的组装框列出候选 `Priya`，随后它的 user 消息框先放 `<glossary>`，再写 `call Priya.`。
 - 例 B 的输入是 `call Sam.`，它没点名词条。组装框没有候选，user 消息框就只有 `call Sam.`，也没有 `<glossary>` 块。
@@ -190,7 +191,7 @@ $$
 
 | 不同词条数 | 候选 | system | user |
 |---|---|---|---|
-| $n \le 30$ | 全部不同词条，保持词典顺序 | 通用规则 + 渲染后的术语表 | 替换后的输入 |
+| $n \le 30$ | 全部不同词条，保持存储顺序（`term COLLATE NOCASE, id`） | 通用规则 + 渲染后的术语表 | 替换后的输入 |
 | $n > 30$ | 只挑替换后的文字点到词条本身或它的任一别名的那些词条 | 只有通用规则 | 渲染出的术语表非空时，先放 `<glossary>`，再放替换后的输入 |
 
 大词典没有匹配，或匹配到的词条没有一行放得下时，渲染出的术语表为空，user 开头就没有 `<glossary>` 块，system 的通用规则仍在（`compose.go:411-416`、`576-582`）。
@@ -343,7 +344,7 @@ $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享}
 | 它喂的去处 | 语音提示、别名替换、术语表 | `Voxt/docs/dictionary-profiles.md:3` |
 | 共享 | 全词典备注和说话背景 | `Voxt/docs/dictionary-profiles.md:9` |
 
-图上 Default 有 $3$ 个词条、其中 $2$ 个开着，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读当前档案里开着的词条，不会两边都读。Default 的提示和术语表显示 `Priya, MOSS-Transcribe`，因为第三个词条 `Kubernetes` 关着；Work 显示 `Ascend NPU, Sam`；别名那条只显示映射：Default 是 `Preeya → Priya`，Work 是 `Ascend → Ascend NPU`。$2$ 个共享项从不切换。
+图上 Default 有 $3$ 个词条、其中 $2$ 个开着，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读当前档案里开着的词条，不会两边都读。Default 的提示显示 `Priya, MOSS-Transcribe`（第 3 步的最近改的在前），术语表显示 `MOSS-Transcribe, Priya`（存储顺序 `term COLLATE NOCASE, id`）；同一组词条在两个去处顺序相反，因为两处排序规则不同。第三个词条 `Kubernetes` 关着。Work 的提示和术语表都是 `Ascend NPU, Sam`。别名那条只显示映射：Default 是 `Preeya → Priya`，Work 是 `Ascend → Ascend NPU`。$2$ 个共享项从不切换。
 
 ### 新建、切换和删除
 

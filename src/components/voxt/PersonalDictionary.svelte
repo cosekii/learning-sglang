@@ -377,8 +377,8 @@
           <rect x="34" y="94" width="232" height="84" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="46" y="112" class="detail">system</text>
           <text x="46" y="130" class="detail">{t('general rules', '通用规则')}</text>
-          <text x="46" y="150" class="mono">- {VOXT_DICT_TERM} ({VOXT_DICT_ALIAS})</text>
-          <text x="46" y="168" class="mono">- {VOXT_DICT_SECOND_TERM}</text>
+          <text x="46" y="150" class="mono">- {VOXT_DICT_SECOND_TERM}</text>
+          <text x="46" y="168" class="mono">- {VOXT_DICT_TERM} ({VOXT_DICT_ALIAS})</text>
           <rect x="34" y="186" width="232" height="54" rx="6" fill="var(--bg)" stroke="var(--line)" />
           <text x="46" y="204" class="detail">user</text>
           <text x="46" y="226" class="tag">call {VOXT_DICT_TERM}.</text>
@@ -427,8 +427,8 @@
           <rect x="34" y="98" width="272" height="100" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="48" y="116" class="detail">system</text>
           <text x="48" y="136" class="detail">{t('general rules', '通用规则')}</text>
-          <text x="48" y="160" class="mono">- {VOXT_DICT_TERM} ({t('heard as', '可能被听成')}: {VOXT_DICT_ALIAS})</text>
-          <text x="48" y="182" class="mono">- {VOXT_DICT_SECOND_TERM}</text>
+          <text x="48" y="160" class="mono">- {VOXT_DICT_SECOND_TERM}</text>
+          <text x="48" y="182" class="mono">- {VOXT_DICT_TERM} ({t('heard as', '可能被听成')}: {VOXT_DICT_ALIAS})</text>
           <rect x="34" y="206" width="272" height="82" rx="7" fill="var(--bg)" stroke="var(--line)" />
           <text x="48" y="224" class="detail">user</text>
           <text x="48" y="252" class="tag">call {VOXT_DICT_TERM}.</text>
@@ -586,10 +586,11 @@
             {@const y = 72 + i * 92}
             <rect x="400" y={y} width="300" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="414" y={y + 26} class="rowlabel">{name}</text>
-            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend NPU, Sam', 'Ascend NPU、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : [t('Priya, MOSS-Transcribe', 'Priya、MOSS-Transcribe'), 'Preeya → Priya', t('Priya, MOSS-Transcribe', 'Priya、MOSS-Transcribe')][i]}</text>
+            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend NPU, Sam', 'Ascend NPU、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : i === 2 ? t('MOSS-Transcribe, Priya', 'MOSS-Transcribe、Priya') : [t('Priya, MOSS-Transcribe', 'Priya、MOSS-Transcribe'), 'Preeya → Priya'][i]}</text>
           {/each}
           {#if phase >= 1}
             <text x="414" y="358" class="detail">{t('reads the active rows:', '读当前档案：')} <tspan class="tag strong" fill="var(--accent)">{phase >= 3 ? 'Work' : 'Default'}</tspan></text>
+            <text x="414" y="378" class="detail">{t('hints: newest change first · glossary: A→Z by term', '提示：最近改的在前 · 术语表：按词条 A→Z')}</text>
           {/if}
 
           {#if phase >= 4}
