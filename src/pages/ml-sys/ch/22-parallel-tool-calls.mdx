@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 22-parallel-tool-calls
+---
+import ParallelToolCalls from '../../../components/ml-sys/ParallelToolCalls.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-22-parallel-tool-calls');
+
+<ParallelToolCalls client:load {...mlSysNeighbors('22-parallel-tool-calls')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses constructed durations of 120 ms and 80 ms. The serial 200 ms and ideally overlapped 120 ms comparisons assume cooperative tasks and zero scheduling overhead. They explain the cost shape; they are not measurements or a claim that verl contains a serial implementation. Implementation claims use `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`. This chapter has no direct zero-to-sglang counterpart.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步构造 120 ms 和 80 ms 两个调用时长。串行 200 ms 与理想并行 120 ms 的对照假设任务会主动让出执行权，调度开销为 0。它们只解释成本形状，不是实测，也不表示 verl 里存在串行实现。实现结论固定到 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>

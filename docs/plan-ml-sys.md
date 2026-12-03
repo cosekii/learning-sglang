@@ -17,7 +17,7 @@
 - `rollout-tradeoffs`（第 18 章）：比较 prefix 路由、gradient accumulation 和 context length 重启各自改变的成本与留下的等待。
 - `long-rollout`（第 19 章）：把长序列的 GAE 计算分块并行，只保留块间状态传递。
 - `rl-batch-shapes`（第 20 章）：把不等长回答补零合批，计算后切回原长度，再展开分块所需的第二层补零。
-- `agent-infrastructure`（第 21 章）：把工具调用状态移出 rollout engine，跟随一个 `tool_agent` 请求完成 token 生成、工具执行、停止和 mask 合批。
+- `agent-infrastructure`（第 21–22 章）：把工具调用状态移出 rollout engine，跟随 `tool_agent` 请求完成 token 生成、工具执行、停止和 mask 合批，再并行执行同一模型片段里的独立工具调用。
 
 ## 章节表
 
@@ -44,6 +44,7 @@
 | 19 | `long-rollout` | `chunk-scan-gae` | 分块并行计算 GAE | 把长序列的优势计算分块并行，再在块间传递一个状态。 | 不构造二次方权重矩阵，怎样并行算出与串行递推相同的 GAE？ | 第 6、8、14 章 | `Awesome/rlhf/slime/batch-GAE/ppo-gae-chunk.md`；`THUDM/slime@aa8d9740` 的 `slime/utils/ppo_utils.py` 与 `tests/test_chunked_gae.py` | 第 20 章回答：不同长度的回答怎样共用一次 GAE 计算，而不让补零改变真实结果？ |
 | 20 | `rl-batch-shapes` | `variable-length-gae` | 不等长回答的 GAE 合批 | 把三条不等长回答补成一批计算，再切回 9 个真实结果。 | 不同长度的回答怎样共用一次 GAE 计算，而不让补零改变真实结果？ | 第 6、19 章 | `Awesome/rlhf/slime/batch-GAE/ppo-gae-chunk.md:28-43`；`THUDM/slime@aa8d9740` 的 `slime/utils/ppo_utils.py` 与 `tests/test_chunked_gae.py` | 本章闭环：对照直接 C=3 调用与 wrapper 默认 C=128 的形状，不推荐 chunk size。 |
 | 21 | `agent-infrastructure` | `agent-loop` | AgentLoop 的一次工具调用 | 跟着 `tool_agent` 请求走过注册、token 路由、工具清理和 response mask。 | AgentLoop 怎样把工具调用状态移出 rollout engine，又把多轮交互整理成训练可用的一批 token？ | 第 13 章 | `Awesome/rlhf/verl/multi-turn/code-walk-through/readme-6.md`；`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/` | 本章闭环：在一个构造请求上核对 model、tool 和 padding 的 mask，不留下一章问题。 |
+| 22 | `agent-infrastructure` | `parallel-tool-calls` | AgentLoop 的并行工具调用 | 并行执行两个独立工具，同时保持结果顺序不变。 | 同一模型片段里的多个工具调用怎样共享等待，异常时哪些结果会进入训练记录？ | 第 21 章 | `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py` 与 `tool_parser.py` | 本章闭环：核对并行等待、调用顺序、异常清理和训练 mask，不留下一章问题。 |
 
 ## 来源限制
 

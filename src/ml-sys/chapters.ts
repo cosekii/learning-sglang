@@ -8,7 +8,7 @@ export const mlSysParts: Part[] = [
   { id: 'rolloutTradeoffs', title: 'Rollout tradeoffs', blurb: 'Compare routing, training memory and graph capacity by the waits they change.', titleZh: 'Rollout 取舍', blurbZh: '比较路由、训练显存和图容量各自改变哪种等待。' },
   { id: 'longRollout', title: 'Long-sequence RL', blurb: 'Parallelize the advantage scan without a quadratic matrix.', titleZh: '长序列 RL', blurbZh: '不用二次方矩阵，也能并行计算优势。' },
   { id: 'rlBatchShapes', title: 'RL batch shapes', blurb: 'Pad uneven responses, scan them together, then slice each result back.', titleZh: 'RL 批次形状', blurbZh: '把不等长回答补成一批计算，再切回原来的长度。' },
-  { id: 'agentInfrastructure', title: 'Agent infrastructure', blurb: 'Move tool-call state above token generation, then pack the interaction for training.', titleZh: '智能体基础设施', blurbZh: '把工具调用状态移到 token 生成之外，再把多轮交互整理成训练输入。' },
+  { id: 'agentInfrastructure', title: 'Agent infrastructure', blurb: 'Move tool-call state above token generation, overlap independent calls, then pack the interaction for training.', titleZh: '智能体基础设施', blurbZh: '把工具调用状态移到 token 生成之外，并行执行独立调用，再整理成训练输入。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -33,6 +33,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'longRollout', slug: '19-chunk-scan-gae', title: 'Chunk-Scan GAE', hook: 'Split a long advantage scan into parallel chunks, then carry one state across their boundaries.', titleZh: '分块并行计算 GAE', hookZh: '把长序列的优势计算分块并行，再在块间传递一个状态。', ready: true },
   { part: 'rlBatchShapes', slug: '20-variable-length-gae', title: 'Variable-length GAE batching', hook: 'Pad three uneven responses, scan them together, then slice nine real results back.', titleZh: '不等长回答的 GAE 合批', hookZh: '把三条不等长回答补成一批计算，再切回 9 个真实结果。', ready: true },
   { part: 'agentInfrastructure', slug: '21-agent-loop', title: 'One request through AgentLoop', hook: 'Follow tool_agent selection, sticky token generation, tool cleanup and the final response mask.', titleZh: 'AgentLoop 的一次工具调用', hookZh: '跟着 tool_agent 请求走过注册、token 路由、工具清理和 response mask。', ready: true },
+  { part: 'agentInfrastructure', slug: '22-parallel-tool-calls', title: 'Parallel tool calls in AgentLoop', hook: 'Overlap two independent tools without changing their result order.', titleZh: 'AgentLoop 的并行工具调用', hookZh: '并行执行两个独立工具，同时保持结果顺序不变。', ready: false },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

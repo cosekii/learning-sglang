@@ -916,3 +916,35 @@ export const AGENT_LOOP = {
   serverCountsAfterFirst: [2, 2],
   serverCountsAfterSecond: [2, 2],
 };
+
+// Chapter 22: two constructed tool calls. Durations assume cooperative tasks
+// and zero scheduling overhead; they are not measurements from verl.
+const PARALLEL_A_MS = 120;
+const PARALLEL_B_MS = 80;
+const PARALLEL_M1 = ['M10', 'M11', 'M12'];
+const PARALLEL_TA = ['TA0', 'TA1'];
+const PARALLEL_TB = ['TB0', 'TB1'];
+const PARALLEL_M2 = ['M20', 'M21', 'M22', 'M23'];
+const PARALLEL_REAL_IDS = [...PARALLEL_M1, ...PARALLEL_TA, ...PARALLEL_TB, ...PARALLEL_M2];
+export const PARALLEL_TOOLS = {
+  aMs: PARALLEL_A_MS,
+  bMs: PARALLEL_B_MS,
+  serialMs: PARALLEL_A_MS + PARALLEL_B_MS,
+  overlappedMs: Math.max(PARALLEL_A_MS, PARALLEL_B_MS),
+  savedMs: PARALLEL_A_MS + PARALLEL_B_MS - Math.max(PARALLEL_A_MS, PARALLEL_B_MS),
+  maxParallelCalls: 2,
+  M1: PARALLEL_M1,
+  TA: PARALLEL_TA,
+  TB: PARALLEL_TB,
+  M2: PARALLEL_M2,
+  realIds: PARALLEL_REAL_IDS,
+  realTokens: PARALLEL_REAL_IDS.length,
+  modelTokens: PARALLEL_M1.length + PARALLEL_M2.length,
+  toolTokens: PARALLEL_TA.length + PARALLEL_TB.length,
+  mask: [
+    ...PARALLEL_M1.map(() => 1),
+    ...PARALLEL_TA.map(() => 0),
+    ...PARALLEL_TB.map(() => 0),
+    ...PARALLEL_M2.map(() => 1),
+  ],
+};

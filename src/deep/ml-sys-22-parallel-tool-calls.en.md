@@ -1,0 +1,39 @@
+## Step 1 · Serial waiting against ideal overlap
+
+**One sentence.** Two constructed calls take 120 ms and 80 ms, so running one after the other waits 200 ms while ideal overlap waits 120 ms.
+
+### On the stage
+
+- Call A takes 120 ms and call B takes 80 ms. Both durations are constructed teaching values.
+- The SERIAL panel places B after A. Its total is $120+80=200$ ms.
+- The IDEAL OVERLAP panel starts both at time zero. B finishes at 80 ms and A at 120 ms, so the pair finishes at $max(120,80)=120$ ms.
+- Both panels use the same time origin and scale. The comparison leaves $200-120=80$ ms between the two constructed finishes.
+
+### Formula and symbols
+
+$$T_{serial}=T_A+T_B,\qquad T_{overlap}=max(T_A,T_B)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T_A$ | Duration of call A | Constructed: 120 ms |
+| $T_B$ | Duration of call B | Constructed: 80 ms |
+| $T_{serial}$ | Finish time when B starts after A | Derived: 200 ms |
+| $T_{overlap}$ | Finish time when both start together and yield | Derived: 120 ms |
+
+### The numbers on the stage
+
+$$T_{serial}=120+80=200\ \mathrm{ms}$$
+$$T_{overlap}=max(120,80)=120\ \mathrm{ms}$$
+$$T_{saved}=200-120=80\ \mathrm{ms}$$
+
+The 80 ms difference belongs only to this idealized example. Parsing, tokenization, scheduling and contention cost zero here. Real tools may block the event loop or contend for a resource, so this is not a promised speedup.
+
+### Source boundary
+
+The serial panel is a comparison constructed for this chapter, not a second implementation in verl. The pinned implementation creates coroutine objects and passes them to `asyncio.gather`; later steps show that path and its ordering rules.
+
+### Next
+
+The next step follows the parser's output into `asyncio.gather` and checks the configured parallel-call limit.
+
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-102`.
