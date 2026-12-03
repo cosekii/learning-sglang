@@ -149,7 +149,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 启动期进程退出会抛出 `RuntimeError`。异常路径清理这次失败的启动并继续抛错，所以服务流程不会得到一个标记为 started 的 runner。coordinator 对象比子进程更早启动；图里的「阻止」表示没有成功启动的 runner 接收请求路线，不表示 coordinator 对象从未存在。
 
-**本步不展开。** weight sharing 可能产生多个 wave。MPS 验证、timeout 数值和失败清理操作都留在图外。
+**本步不展开。** weight sharing 可能产生多个 wave。MPS 验证和 timeout 数值留在图外。第 5 步讲不用 MPS 时的失败清理。
 
 ### 边界与出处
 
@@ -160,15 +160,70 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 ### 接下来
 
-第 5 步画成功启动后的请求路线，此时 `started = true`。失败的那次启动没有请求路线可画。
+第 5 步跟着失败启动进入 `cleanup_on_failure()`。第 6 步再回到成功启动的请求路线。
 
-## 第 5 步 · 11 次交接，只有 1 次留在同进程
+## 第 5 步 · 失败启动归还已拿的资源
+
+> **一句话：** 本例中，另外五个子进程都退出，runner 关闭自己的资源后重新抛出原报错，请求路线始终不开放。
+
+### 图上是什么
+
+- 本图接着第 4 步另一次失败启动。六个子进程已经启动，`thinker` 已经退出，所以还要清理五个存活的子进程。
+- `cleanup_on_failure()` 是 runner 在启动失败时运行的清理函数。**清理**就是归还 `start()` 已经创建的资源。
+- 图中按资源类型分相，每一相只改变一项资源。runner 让五个子进程退出并等待退出完成，关闭控制通道，清空进程名单，取消 completion task，停止 request coordinator，最后关闭运行目录。源码会先处理完一组的子进程和通道，再处理下一组；图中没有展开这种逐组交替。进程名单就是实现里的 `self.groups`。
+- **控制通道**是进程传消息的路。**completion task** 是在后台收集结果的工作。**运行目录**是进程通信共用的文件夹。
+- 蓝色表示已经变化的状态，灰色表示尚未变化的状态。第一次变化后才出现蓝色图例，最后一次变化后灰色图例消失。`stop() returned` 和 `close() returned` 只说这个构造例里的调用正常返回，不保证所有失败路径都如此。
+- 最后一相才把原来的 `RuntimeError` 交给调用 `start()` 的程序。**重新抛出**是把同一个报错继续传出去，不是换一个新报错。整个过程中 `started` 都是 false，请求路线一直被阻止。
+
+### 代入图上的数
+
+进程数来自第 2 步，`thinker` 退出来自第 4 步：
+
+$$6 - 1 = 5$$
+
+六个已启动子进程减去一个已退出的 `thinker`，留下五个待清理的子进程。
+
+| 资源 | 清理前 | 对应相位后 |
+|---|---|---|
+| 其他子进程 | 5 个存活 | 0 个存活；每个都已等待退出 |
+| 控制通道 | 开着 | 已关闭 |
+| 进程名单 | 列出 6 个 | 名单已清空 |
+| completion task | 运行中 | 已取消 |
+| request coordinator | 运行中 | `stop()` 已返回 |
+| 运行目录 | 开着 | `close()` 已返回 |
+
+这些状态变化来自源码，不是耗时或资源用量实测。
+
+### 清理按什么顺序执行
+
+`start()` 捕获 `BaseException`，等待 `finish_despite_cancellation(self.cleanup_on_failure())`，再用裸 `raise` 保留原报错。coordinator 和 completion task 都比子进程更早创建，所以启动只完成一半时也要清理它们。
+
+对每个进程组，清理先让每个存活子进程收到 terminate，再等待每个子进程退出。`join(timeout=5)` 后仍存活的子进程会收到 kill，再用 `join(timeout=2)` 等待。这两个数是源码里的等待上限，不是启动耗时实测。随后关闭这个组的控制通道。所有组处理完后，清空组名单，取消并等待 completion task，停止 coordinator，关闭运行目录。
+
+**图外的失败边界。** 本图构造的是不用 MPS、每次清理调用都正常返回、五个子进程都退出的路径。第二次计时 `join()` 也可能在子进程仍存活时返回；实现之后不检查 `is_alive()`，所以清理调用返回并不能证明没有幸存进程。MPS client 退役和 `close_mps()` 不在本步展开。实现会忽略 `coordinator.stop()` 抛出的异常；目录删除遇到 `OSError` 时只记录日志；等待 completion task 时只忽略 `asyncio.CancelledError`。实现还会把 completion task、coordinator 和运行目录的引用设为 `None`；这些赋值没有画出来。本图不声称清理一定完成，也不声称目录一定被删掉。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- coordinator 和 completion task 先于子进程创建：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:708-751</code>。
+- 保存原报错、清理并重新抛出：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:841-862</code>。
+- 子进程清理、通道关闭、组名单清空和父进程资源清理：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:1120-1155</code>；控制通道的内容：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:609-618</code>。
+- completion task 取消与运行目录引用清除：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:1025-1043</code>；目录关闭和删除错误：<code>sglang_omni/<wbr>pipeline/<wbr>runtime_<wbr>config.py:50-77</code>。
+- 公开测试 `test_cancelling_startup_without_mps_still_reaps_the_children` 独立证明：不用 MPS 的启动被取消后，控制通道会关闭，coordinator 会停止，见 <code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>weight_<wbr>share_<wbr>runner_<wbr>wiring.py:303-318</code>。它使用另一个 fixture，不是本图的 `thinker` 例子。
+- `start()` 失败后，launcher 不会再调用一次 `stop()`：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>ipc.py:1525-1549</code>。
+
+### 接下来
+
+第 6 步回到第 4 步另一次成功启动，画出这次失败启动从未开放的请求路线。
+
+## 第 6 步 · 11 次交接，只有 1 次留在同进程
 
 > **一句话：** 一个同时输入图像和音频、输出文本和声音的请求有 11 次 stage 交接；它们经过六个进程，只有 `talker_ar → code2wav` 留在同一进程。
 
 ### 图上是什么
 
-- 本图接着第 4 步成功的启动：`started = true`。第 4 步失败的启动没有请求路线可画。
+- 第 5 步完成了失败启动的清理。本图回到第 4 步另一次成功启动，此时 `started = true`。
 - 本例同时有图像和音频输入，并要求输出声音，所以主图和下方列出的 11 条 stage 连接都会用到。
 - 实线框是 stage，虚线框是第 2 步的六个进程。`talker_ar` 共用进程里装着 `talker_ar` 和 `code2wav` 两个 stage。
 - 请求路线每一相形成一条箭头，计数从 0 增至主图的 8 次交接。下方再列进入 `talker_ar` 的 3 次输入交接，分别来自 `preprocessing`、`image_encoder` 和 `audio_encoder`。这里的形成顺序只用于讲图，不是运行顺序。
@@ -211,7 +266,7 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 下一步回到配置文件，看写错字段名为什么会在请求路线开放前阻止启动。
 
-## 第 6 步 · 一行配置生效前的三关
+## 第 7 步 · 一行配置生效前的三关
 
 > **一句话：** 配置里的每一行生效前都要过三关：字段名必须存在，值必须无损装得进声明的类型，stage 工厂必须声明这个参数；任何一关不过，启动就带着报错停下。
 
@@ -231,7 +286,7 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 ### 代入图上的数
 
-`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数、交接次数和第 2–5 步相同；本步不给拓扑加任何新东西，只讲每次改动都要过的三关。
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 6 步相同；本步不给拓扑加任何新东西，只讲每次改动都要过的三关。
 
 ### 边界与出处
 

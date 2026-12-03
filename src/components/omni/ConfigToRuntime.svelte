@@ -39,6 +39,9 @@
     caption: `The runner spawns processes, waits for readiness, registers stages, then sets started = true. If thinker dies first, no request route opens.`,
     captionZh: `runner 启动进程，等待就绪，注册 stage，再设 started = true。thinker 若先退出，请求路线不会开放。`,
   }, {
+    caption: `In this example, the failed runner stops five live children and closes its resources. The code that called start() then receives the original error.`,
+    captionZh: `本例中，runner 清理五个存活的子进程和自己的资源。调用 start() 的程序随后收到原报错。`,
+  }, {
     caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. What stops a typo in that file?`,
     captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。写错一个名字会怎样？`,
   }, {
@@ -51,7 +54,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -81,7 +84,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 560 : step === 5 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 560 : step === 6 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -117,6 +120,14 @@
   const showCurrentLegend = $derived(successStartupRows.some((row) => row.state === 'current') || (hasFailurePanel && failureStartupRows.some((row) => row.state === 'current')));
   const showFailedLegend = $derived(hasFailurePanel && failureStartupRows.some((row) => row.state === 'failed'));
   const showPendingLegend = $derived(successStartupRows.some((row) => row.state === 'pending') || (hasFailurePanel && failureStartupRows.some((row) => row.state === 'pending')));
+  const cleanupRows = $derived([
+    { key: 'children', label: t('other child processes', '其他子进程'), before: t(`${COLOCATED_PROCESS_COUNT - 1} alive`, `${COLOCATED_PROCESS_COUNT - 1} 个存活`), after: t('0 alive · exits awaited', '0 个存活 · 已等退出') },
+    { key: 'channels', label: t('control channels', '控制通道'), before: t('open', '开着'), after: t('closed', '已关闭') },
+    { key: 'groups', label: t('process list', '进程名单'), before: t(`${COLOCATED_PROCESS_COUNT} listed`, `列出 ${COLOCATED_PROCESS_COUNT} 个`), after: t('empty', '已清空') },
+    { key: 'completion', label: 'completion task', before: t('running', '运行中'), after: t('cancelled', '已取消') },
+    { key: 'coordinator', label: 'request coordinator', before: t('running', '运行中'), after: t('stop() returned', 'stop() 已返回') },
+    { key: 'directory', label: t('runtime directory', '运行目录'), before: t('open', '开着'), after: t('close() returned', 'close() 已返回') },
+  ].map((row, index) => ({ ...row, done: phase > index })));
   const stageY = (i: number) => 82 + i * 40;
   const processY = (i: number) => 230 + i * 34;
   type RouteNode = { name: string; x: number; y: number; w: number; h: number; device: string };
@@ -165,7 +176,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -364,6 +375,66 @@
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Two separate starts · code order, not a local model launch.', '两次独立启动 · 展示代码顺序，不是本机模型运行。')}</text>
       {:else if step === 4}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 16 : 16} />
+      {#if phone}
+        <text x="16" y="24" class="rowlabel">{t("Step 4's failed start", '第 4 步的失败启动')}</text>
+        <text x="16" y="42" class="tag">{t('thinker is already dead', 'thinker 已经退出')}</text>
+        <text x="16" y="60" class="tag">{t("cleanup = return start's resources", '清理 = 归还启动已拿的资源')}</text>
+        <text x="16" y="78" class="tag">{t('channels = process message paths', '控制通道 = 进程传消息的路')}</text>
+        <text x="16" y="96" class="tag">{t('completion task = result collector', 'completion task = 收集结果的工作')}</text>
+        <text x="16" y="114" class="tag">{t('runtime directory = shared process folder', '运行目录 = 进程共用文件夹')}</text>
+      {:else}
+        <text x="20" y="26" class="rowlabel">{t("Step 4's failed start · thinker is already dead", '第 4 步的失败启动 · thinker 已经退出')}</text>
+        <text x="20" y="46" class="tag">{t("cleanup = return the resources start already created", '清理 = 归还启动已经创建的资源')}</text>
+        <text x="20" y="64" class="tag">{t('channels = process message paths · completion task = result collector · runtime directory = shared folder', '控制通道 = 进程传消息的路 · completion task = 收集结果的工作 · 运行目录 = 共用文件夹')}</text>
+      {/if}
+      <rect x={phone ? 8 : 16} y={phone ? 126 : 78} width={phone ? 284 : 464} height={phone ? 324 : 282} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 20 : 28} y={phone ? 144 : 100} class="rowlabel">{t(phone ? 'RESOURCES AT THE ERROR' : 'RESOURCES HELD WHEN start() CATCHES THE ERROR', 'start() 接住报错时持有的资源')}</text>
+      {#each cleanupRows as row, i}
+        {@const y = phone ? 150 + i * 48 : 114 + i * 40}
+        <g data-cleanup-row={row.key} data-state={row.done ? 'done' : 'held'}>
+          <rect x={phone ? 16 : 26} y={y} width={phone ? 268 : 444} height={phone ? 40 : 32} rx="7" fill={row.done ? 'var(--accent-soft)' : 'var(--bg)'} stroke={row.done ? 'var(--accent)' : 'var(--faint)'} />
+          <text x={phone ? 26 : 36} y={y + (phone ? 16 : 20)} class="mono strong">{row.label}</text>
+          <text x={phone ? 26 : 460} y={y + (phone ? 32 : 20)} text-anchor={phone ? 'start' : 'end'} class="tag strong">{row.done ? row.after : row.before}</text>
+        </g>
+      {/each}
+      <rect x={phone ? 8 : 496} y={phone ? 464 : 78} width={phone ? 284 : 208} height={phone ? 150 : 282} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 20 : 508} y={phone ? 484 : 100} class="rowlabel">{t('THE ORIGINAL ERROR', '原来的报错')}</text>
+      <text x={phone ? 20 : 508} y={phone ? 506 : 126} class="mono strong">started = false</text>
+      <text x={phone ? 20 : 508} y={phone ? 526 : 148} class="tag">{t('request route: BLOCKED', '请求路线：阻止')}</text>
+      <text x={phone ? 20 : 508} y={phone ? 550 : 182} class="mono">{t('original startup error', '原启动报错')}</text>
+      <text x={phone ? 20 : 508} y={phone ? 568 : 204} class="tag">{t('the thinker death from Step 4', '第 4 步的 thinker 退出')}</text>
+      <g data-cleanup-result data-state={phase >= 7 ? 'done' : 'held'}>
+        <rect x={phone ? 16 : 506} y={phone ? 580 : 218} width={phone ? 268 : 188} height={phone ? 34 : 48} rx="7" fill={phase >= 7 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 7 ? 'var(--accent)' : 'var(--faint)'} />
+        {#if phase >= 7}
+          <text x={phone ? 150 : 600} y={phone ? 594 : 238} text-anchor="middle" class="tag strong">{t('the code that called start()', '调用 start() 的程序')}</text>
+          <text x={phone ? 150 : 600} y={phone ? 608 : 256} text-anchor="middle" class="tag strong">{t('receives the original error', '收到原报错')}</text>
+        {:else}
+          <text x={phone ? 150 : 600} y={phone ? 602 : 247} text-anchor="middle" class="tag strong">{t('start() is still handling it', 'start() 仍在处理')}</text>
+        {/if}
+      </g>
+      {#if !phone}
+        {#if phase >= 1}
+          <rect data-cleanup-legend="changed" x="510" y="292" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="526" y="301" class="tag">{t('changed', '已变化')}</text>
+        {/if}
+        {#if phase < 7}
+          <rect data-cleanup-legend="held" x="510" y="324" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" />
+          <text x="526" y="333" class="tag">{t('not yet changed', '尚未变化')}</text>
+        {/if}
+      {:else}
+        {#if phase >= 1}
+          <rect data-cleanup-legend="changed" x="20" y="630" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="36" y="639" class="tag">{t('changed', '已变化')}</text>
+        {/if}
+        {#if phase < 7}
+          <rect data-cleanup-legend="held" x="160" y="630" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" />
+          <text x="176" y="639" class="tag">{t('not yet changed', '尚未变化')}</text>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Rows group work by type; all five exit; calls return.' : 'Rows group work by resource type; all five children exit and every call returns.', '按资源类型分相；五个子进程都退出，调用都返回。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: the separate successful start opens its route.', '下一步：另一次成功启动开放请求路线。')}</text>
+      {:else if step === 5}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />

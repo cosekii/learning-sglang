@@ -149,7 +149,7 @@ For each wave, `start()` calls `group.spawn(ctx)` and awaits `wait_wave_ready`. 
 
 A startup death raises `RuntimeError`. The exception path cleans up the failed start and rethrows, so the serving path never reaches a runner marked started. The coordinator object starts before the child processes; **blocked** here means that no successfully started runner accepts the request route, not that the coordinator object never existed.
 
-**Not expanded in this deep dive.** Weight-sharing can create more than one wave. MPS verification, the timeout value and failure-cleanup operations stay off the stage.
+**Not expanded in this deep dive.** Weight-sharing can create more than one wave. MPS verification and the timeout value stay off the stage. Step 5 covers failure cleanup without MPS.
 
 ### Scope and sources
 
@@ -160,15 +160,70 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 5 draws the request route for the successful run, where `started = true`. The failed run has no request route to draw.
+Step 5 follows the failed run into `cleanup_on_failure()`. Step 6 returns to the successful run's request route.
 
-## Step 5 · Eleven hand-offs, one inside a shared process
+## Step 5 · A failed start returns its resources
+
+> **In one line:** In this constructed example, all five remaining children exit and the runner closes its parent resources before rethrowing the original error; no request route opens.
+
+### On the stage
+
+- This continues Step 4's separate failed start. Six children spawned, but `thinker` is already dead, so five live children remain to reap.
+- `cleanup_on_failure()` is the runner's failed-start cleanup routine. **Cleanup** means returning the resources that `start()` already created.
+- The phases group work by resource type and change one resource at a time. The runner terminates the five children and waits for them to exit, closes the control channels, empties the process list, cancels the completion task, stops the request coordinator and closes the runtime directory. In code, each group finishes its own child and channel cleanup before the next group; the stage does not show that per-group interleaving. The process list is `self.groups` in the implementation.
+- **Control channels** are the paths that carry process messages. The **completion task** is the background job that collects results. The **runtime directory** is the shared folder used for process communication.
+- Blue marks a state that has changed; gray marks a state not yet changed. The blue legend appears only after the first change, and the gray legend disappears after the last one. `stop() returned` and `close() returned` describe calls that completed in this constructed example, not a guarantee for every failure path.
+- Only the last phase gives the original `RuntimeError` to the code that called `start()`. **Rethrow** means passing on that same error rather than replacing it. `started` remains false and the request route remains blocked throughout.
+
+### The numbers on the stage
+
+The process count comes from Step 2, and `thinker`'s death comes from Step 4:
+
+$$6 - 1 = 5$$
+
+Six spawned children minus the one dead `thinker` leaves five live children to reap.
+
+| Resource | Before cleanup | After its phase |
+|---|---|---|
+| Other child processes | 5 alive | 0 alive; each exit awaited |
+| Control channels | Open | Closed |
+| Process list | 6 listed | Empty list |
+| Completion task | Running | Cancelled |
+| Request coordinator | Running | `stop()` returned |
+| Runtime directory | Open | `close()` returned |
+
+These are source-derived state changes, not timings or resource measurements.
+
+### How the cleanup sequence works
+
+`start()` catches `BaseException`, awaits `finish_despite_cancellation(self.cleanup_on_failure())` and then uses a bare `raise` to preserve the original error. The coordinator and completion task start before the child processes, so they also need cleanup after a partial start.
+
+For each process group, cleanup terminates every live child and joins every child. A child still alive after `join(timeout=5)` is killed and joined again with `join(timeout=2)`. Those two values are timeout arguments, not measured startup durations. Cleanup then closes that group's control channels. After all groups, it clears the group list, cancels and awaits the completion task, stops the coordinator and closes the runtime directory.
+
+**Failure boundaries, not drawn.** This stage constructs the no-MPS path with every cleanup call returning normally and all five children exiting. The second timed `join()` can return while a child remains alive; the implementation does not check `is_alive()` afterward, so a returning cleanup call does not prove zero survivors. MPS client retirement and `close_mps()` are outside this step. The implementation suppresses an exception from `coordinator.stop()`, logs an `OSError` if directory removal fails, and only suppresses `asyncio.CancelledError` while awaiting the completion task. It also sets the completion-task, coordinator and runtime-directory references to `None`; those assignments are not drawn. The picture does not claim that cleanup always finishes or that the directory always disappears.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Coordinator and completion-task creation before child spawn: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:708-751</code>.
+- Original-error capture, cleanup and rethrow: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:841-862</code>.
+- Child reaping, channel closing, group clearing and parent-resource cleanup: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:1120-1155</code>; control-channel contents: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:609-618</code>.
+- Completion-task cancellation and runtime-directory reference clearing: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:1025-1043</code>; directory close and removal errors: <code>sglang_omni/<wbr>pipeline/<wbr>runtime_<wbr>config.py:50-77</code>.
+- The public `test_cancelling_startup_without_mps_still_reaps_the_children` test independently proves that a cancelled no-MPS start closes control channels and stops the coordinator: <code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>weight_<wbr>share_<wbr>runner_<wbr>wiring.py:303-318</code>. It uses a different fixture, not this `thinker` example.
+- The launcher does not call `stop()` a second time after a failed `start()`: <code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>ipc.py:1525-1549</code>.
+
+### Next
+
+Step 6 returns to Step 4's separate successful start and draws the request route that this failed start never opened.
+
+## Step 6 · Eleven hand-offs, one inside a shared process
 
 > **In one line:** For a request with image and audio input and text and sound output, eleven stage hand-offs connect seven stages in six processes; only `talker_ar → code2wav` stays inside one process.
 
 ### On the stage
 
-- This is the successful start from Step 4: `started = true`. Step 4's failed start has no request route to draw.
+- Step 5 finished the failed start's cleanup. This panel returns to Step 4's separate successful start, where `started = true`.
 - The example has both image and audio input and asks for sound output. That choice activates all eleven stage connections shown or listed here.
 - A solid box is a stage; a dashed box is one of Step 2's six processes. The shared `talker_ar` process contains both `talker_ar` and `code2wav`.
 - The request route forms one arrow at a time, and its counter rises from 0 to 8 main hand-offs. The footnote then adds three more input hand-offs into `talker_ar`: one each from `preprocessing`, `image_encoder` and `audio_encoder`. This formation order explains the diagram; it is not an execution order.
@@ -211,7 +266,7 @@ This step reads static configuration and request-building code; it does not run 
 
 The next step returns to the configuration file. It checks why a wrong field name stops the start before this route can open.
 
-## Step 6 · Three checks before a line takes effect
+## Step 7 · Three checks before a line takes effect
 
 > **In one sentence:** Each configuration line must pass three checks before it takes effect: the field name must exist, the value must fit its declared type without loss, and the stage factory must declare the parameter; a failed check stops the start with an error.
 
@@ -231,7 +286,7 @@ The next step returns to the configuration file. It checks why a wrong field nam
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–5; this step adds nothing to the topology, only the checks every edit must pass.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4 and Step 6; this step adds nothing to the topology, only the checks every edit must pass.
 
 ### Scope and sources
 
