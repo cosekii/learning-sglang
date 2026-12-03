@@ -41,3 +41,45 @@ $$m_j=\begin{cases}1&\text{第 }j\text{ 个 token 属于 assistant 消息}\\0&\t
 第 2 步看分开分词为什么会改变文字接缝处的 ID，即使解码后的文字完全相同。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:43-53` 说明角色对应缺失；`verl/workers/rollout/schemas.py:134-141,153-170` 给出 assistant 和 tool 的 mask 赋值。
+
+## 第 2 步 · 同一个文字接缝，两列不同的 ID
+
+**一句话。** 两个换行在一个字符串里分词得到 ID 271，分开编码得到 ID 198 和 198，但解码后的文字完全相同。
+
+### 图上是什么
+
+- 输入包含 `<tool_response>`、两个换行符和 `1 + 1 = 2`。
+- 「一起分词」面板把整个字符串作为一段输入，换行接缝处得到 `271`。
+- 「分开分词」面板每次只编码一个换行，得到 `198 198`。
+- 两个面板都解码回同样的两个换行。这里的问题是 token 身份不同，不是文字变了。
+
+### 公式与符号
+
+$$\operatorname{encode}(\text{"\\n\\n"})=[271]$$
+$$\operatorname{encode}(\text{"\\n"})\mathbin{+\!\!\!+}\operatorname{encode}(\text{"\\n"})=[198,198]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\operatorname{encode}$ | 把文字变成 token ID | 来源例中的 tokenizer |
+| $\mathbin{+\!\!\!+}$ | 拼接两列 ID | 两次独立的分词调用 |
+| 271 | 本例中表示连续两个换行的一个 ID | 来源文章 |
+| 198 | 本例中表示一个换行的 ID | 来源文章 |
+
+### 代入图上的数
+
+| 路径 | 接缝处的 ID | 解码文字 |
+|---|---|---|
+| 一起分词 | `271` | 两个换行 |
+| 分开分词 | `198 198` | 同样的两个换行 |
+
+这两列 ID 不能当作同一份训练输入互换。角色 mask 必须对应实际采用的分词路径所产生的 ID。
+
+### 来源边界
+
+这是来源文章里的 Qwen 例子，本章没有重跑 tokenizer。舞台只取其中的换行情形，不声称每个模型都使用这些 ID，也不声称分开分词一定会改变结果。
+
+### 接下来
+
+第 3 步分别渲染加入新消息前后的对话，只取新增后缀，并给后缀标上对应角色的 mask。
+
+来源：固定于 `d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`。

@@ -41,3 +41,45 @@ The IDs are constructed symbols, not a claim about how a real tokenizer spells t
 Step 2 shows why tokenizing separate pieces can change the IDs at a text join, even when the decoded text is unchanged.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:43-53` for the missing role alignment; `verl/workers/rollout/schemas.py:134-141,153-170` for assistant and tool mask assignment.
+
+## Step 2 · One text join, two different ID lists
+
+**One sentence.** Tokenizing two newlines inside one string yields ID 271, while encoding them as separate pieces yields IDs 198 and 198, even though the decoded text is identical.
+
+### On the stage
+
+- The input contains `<tool_response>` followed by two newline characters and `1 + 1 = 2`.
+- The together panel encodes the string as one piece and shows `271` at the newline join.
+- The separate-pieces panel encodes one newline at a time and shows `198 198`.
+- Both panels decode back to the same two newlines. The warning is about token identity, not changed text.
+
+### Formula and symbols
+
+$$\operatorname{encode}(\text{"\\n\\n"})=[271]$$
+$$\operatorname{encode}(\text{"\\n"})\mathbin{+\!\!\!+}\operatorname{encode}(\text{"\\n"})=[198,198]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\operatorname{encode}$ | Turn text into token IDs | The tokenizer in the documented example |
+| $\mathbin{+\!\!\!+}$ | Concatenate two ID lists | Separate tokenization calls |
+| 271 | One ID for the two-newline sequence in this example | Source article |
+| 198 | ID for one newline in this example | Source article |
+
+### The numbers on the stage
+
+| Route | IDs at the join | Decoded text |
+|---|---|---|
+| Together | `271` | Two newlines |
+| Separate pieces | `198 198` | The same two newlines |
+
+The two ID lists cannot be treated as interchangeable training input. A role mask must describe the IDs produced by the route actually used.
+
+### Source boundary
+
+This is the article's Qwen example, not a tokenizer run performed for this chapter. The stage isolates its newline case; it does not claim that every model assigns these IDs or that separate tokenization always changes the result.
+
+### Next
+
+Step 3 renders the conversation before and after one new message, then takes only the added suffix and its role mask.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:189-205`.
