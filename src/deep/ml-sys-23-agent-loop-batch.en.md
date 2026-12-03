@@ -207,6 +207,6 @@ The first pad computes $(0-1)\times0=0$. The last pad computes $(2-1)\times0=0$.
 
 ### End
 
-This closes the chapter. The worker has two rectangular rows: left-padded prompts, right-padded responses, joined IDs and attention, and position IDs derived from real-token counts. No next chapter is queued.
+This closes the agent-infrastructure part. The worker has two rectangular rows: left-padded prompts, right-padded responses, joined IDs and attention, and position IDs derived from real-token counts. The next part opens independently with multi-turn tokenization: Ch. 24 Step 1 separates assistant and tool tokens before assigning the loss mask.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:375-385`. The position line is `(attention_mask.cumsum(dim=1) - 1) * attention_mask`.

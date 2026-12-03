@@ -207,6 +207,6 @@ r0 很直接：$(1-1)\times1=0$，$(2-1)\times1=1$，一直算到位置 5。r1 �
 
 ### 收尾
 
-本章到此结束。worker 得到两个矩形行：左侧补齐的 prompt、右侧补齐的 response、拼好的 ID 和 attention，以及按真实 token 数算出的 position ID。目前没有排队的下一章。
+智能体基础设施部分到此结束。worker 得到两个矩形行：左侧补齐的 prompt、右侧补齐的 response、拼好的 ID 和 attention，以及按真实 token 数算出的 position ID。下一部分独立讲多轮分词：第 24 章第 1 步先分开 assistant 和 tool token，再设置 loss mask。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:375-385`。位置计算公式是 `(attention_mask.cumsum(dim=1) - 1) * attention_mask`。

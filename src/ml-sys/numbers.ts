@@ -1030,3 +1030,41 @@ if (AGENT_BATCH.rows.some((row) => row.finalResponseMask.some((value) => value =
 if (AGENT_BATCH.rows[1].positionIds.join(',') !== '0,0,0,1,0,0') {
   throw new Error('AgentLoop left and right pads must preserve the short request positions');
 }
+
+// Chapter 24: symbolic IDs for one constructed multi-turn response. The two
+// newline IDs come from the article's documented tokenizer example; no local
+// tokenizer or training run is claimed.
+const TOKENIZE_REASONING = ['R0', 'R1'];
+const TOKENIZE_ANSWER = ['A0', 'A1', 'A2'];
+const TOKENIZE_TOOL = ['T0', 'T1', 'T2'];
+const TOKENIZE_FOLLOW_UP = ['B0', 'B1'];
+const TOKENIZE_ASSISTANT = [...TOKENIZE_REASONING, ...TOKENIZE_ANSWER, ...TOKENIZE_FOLLOW_UP];
+const TOKENIZE_RESPONSE = [...TOKENIZE_REASONING, ...TOKENIZE_ANSWER, ...TOKENIZE_TOOL, ...TOKENIZE_FOLLOW_UP];
+const TOKENIZE_LOSS_MASK = [
+  ...TOKENIZE_REASONING.map(() => 1),
+  ...TOKENIZE_ANSWER.map(() => 1),
+  ...TOKENIZE_TOOL.map(() => 0),
+  ...TOKENIZE_FOLLOW_UP.map(() => 1),
+];
+export const AGENT_TOKENIZATION = {
+  reasoning: TOKENIZE_REASONING,
+  answer: TOKENIZE_ANSWER,
+  tool: TOKENIZE_TOOL,
+  followUp: TOKENIZE_FOLLOW_UP,
+  firstAssistant: [...TOKENIZE_REASONING, ...TOKENIZE_ANSWER],
+  assistant: TOKENIZE_ASSISTANT,
+  response: TOKENIZE_RESPONSE,
+  lossMask: TOKENIZE_LOSS_MASK,
+  totalTokens: TOKENIZE_RESPONSE.length,
+  assistantTokens: TOKENIZE_ASSISTANT.length,
+  toolTokens: TOKENIZE_TOOL.length,
+  withoutOldReasoningTokens: TOKENIZE_RESPONSE.length - TOKENIZE_REASONING.length,
+  newlineTogetherId: 271,
+  newlineSeparateIds: [198, 198],
+};
+if (AGENT_TOKENIZATION.totalTokens !== 10 || AGENT_TOKENIZATION.assistantTokens !== 7 || AGENT_TOKENIZATION.toolTokens !== 3) {
+  throw new Error('Tokenization example must contain seven assistant and three tool tokens');
+}
+if (AGENT_TOKENIZATION.lossMask.filter((value) => value === 1).length !== AGENT_TOKENIZATION.assistantTokens) {
+  throw new Error('Tokenization loss mask must include only assistant tokens');
+}

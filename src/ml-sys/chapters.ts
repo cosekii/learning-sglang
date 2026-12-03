@@ -9,6 +9,7 @@ export const mlSysParts: Part[] = [
   { id: 'longRollout', title: 'Long-sequence RL', blurb: 'Parallelize the advantage scan without a quadratic matrix.', titleZh: '长序列 RL', blurbZh: '不用二次方矩阵，也能并行计算优势。' },
   { id: 'rlBatchShapes', title: 'RL batch shapes', blurb: 'Pad uneven responses, scan them together, then slice each result back.', titleZh: 'RL 批次形状', blurbZh: '把不等长回答补成一批计算，再切回原来的长度。' },
   { id: 'agentInfrastructure', title: 'Agent infrastructure', blurb: 'Move tool-call state above token generation, overlap independent calls, then pack the interaction for training.', titleZh: '智能体基础设施', blurbZh: '把工具调用状态移到 token 生成之外，并行执行独立调用，再整理成训练输入。' },
+  { id: 'agentTokenization', title: 'Agent tokenization', blurb: 'Rebuild role-labelled training tokens with a fixed base, then check them against full tokenization.', titleZh: '智能体分词', blurbZh: '用固定基础对话还原带角色的训练 token，再与完整分词核对。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -35,6 +36,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'agentInfrastructure', slug: '21-agent-loop', title: 'One request through AgentLoop', hook: 'Follow tool_agent selection, sticky token generation, tool cleanup and the final response mask.', titleZh: 'AgentLoop 的一次工具调用', hookZh: '跟着 tool_agent 请求走过注册、token 路由、工具清理和 response mask。', ready: true },
   { part: 'agentInfrastructure', slug: '22-parallel-tool-calls', title: 'Parallel tool calls in AgentLoop', hook: 'Overlap two independent tools without changing their result order.', titleZh: 'AgentLoop 的并行工具调用', hookZh: '并行执行两个独立工具，同时保持结果顺序不变。', ready: true },
   { part: 'agentInfrastructure', slug: '23-agent-loop-batch', title: 'A batch through AgentLoopWorker', hook: 'Pad two requests on opposite sides, join their tokens and rebuild position IDs.', titleZh: 'AgentLoopWorker 的多请求合批', hookZh: '两个请求从两侧补格，拼好 token，再重算 position ID。', ready: true },
+  { part: 'agentTokenization', slug: '24-fixed-base-tokenization', title: 'Fixed-base tokenization for multi-turn RL', hook: 'Rebuild assistant and tool tokens with their roles, then check the joined IDs against full tokenization.', titleZh: '多轮 RL 的固定基础分词', hookZh: '跟着 assistant 和 tool 消息生成分段 token 与 loss mask，再核对完整分词。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

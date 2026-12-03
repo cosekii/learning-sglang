@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 24-fixed-base-tokenization
+---
+import FixedBaseTokenization from '../../../components/ml-sys/FixedBaseTokenization.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-24-fixed-base-tokenization');
+
+<FixedBaseTokenization client:load {...mlSysNeighbors('24-fixed-base-tokenization')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 constructs ten symbolic response tokens: seven from two assistant messages and three from one tool message. The loss mask includes only the seven assistant tokens. These IDs are notation for the role-boundary problem, not tokenizer output. `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:43-53`, states why full tokenization loses direct role alignment. `verl/workers/rollout/schemas.py:134-141,153-170` assigns loss 1 to assistant deltas and loss 0 to tool deltas. This chapter has no direct zero-to-sglang counterpart.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步构造 10 个符号 response token：两个 assistant 消息贡献 7 个，一个 tool 消息贡献 3 个。loss mask 只包含 7 个 assistant token。这些 ID 用来说明角色边界，不是 tokenizer 输出。`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:43-53` 说明完整分词为什么会丢失直接的角色对应；`verl/workers/rollout/schemas.py:134-141,153-170` 给 assistant 增量设置 loss 1，给 tool 增量设置 loss 0。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>
