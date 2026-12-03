@@ -34,6 +34,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'rlBatchShapes', slug: '20-variable-length-gae', title: 'Variable-length GAE batching', hook: 'Pad three uneven responses, scan them together, then slice nine real results back.', titleZh: '不等长回答的 GAE 合批', hookZh: '把三条不等长回答补成一批计算，再切回 9 个真实结果。', ready: true },
   { part: 'agentInfrastructure', slug: '21-agent-loop', title: 'One request through AgentLoop', hook: 'Follow tool_agent selection, sticky token generation, tool cleanup and the final response mask.', titleZh: 'AgentLoop 的一次工具调用', hookZh: '跟着 tool_agent 请求走过注册、token 路由、工具清理和 response mask。', ready: true },
   { part: 'agentInfrastructure', slug: '22-parallel-tool-calls', title: 'Parallel tool calls in AgentLoop', hook: 'Overlap two independent tools without changing their result order.', titleZh: 'AgentLoop 的并行工具调用', hookZh: '并行执行两个独立工具，同时保持结果顺序不变。', ready: true },
+  { part: 'agentInfrastructure', slug: '23-agent-loop-batch', title: 'A batch through AgentLoopWorker', hook: 'Pad two requests on opposite sides, join their tokens and rebuild position IDs.', titleZh: 'AgentLoopWorker 的多请求合批', hookZh: '两个请求从两侧补格，拼好 token，再重算 position ID。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

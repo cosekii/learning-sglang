@@ -386,7 +386,7 @@
             <rect x={item.x} y={phone ? 616 : 606} width="14" height="14" rx="3" fill={item.kind === 'model' ? 'var(--accent-soft)' : item.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={item.kind === 'model' ? 'var(--accent)' : item.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={item.kind === 'pad' ? '3 2' : '0'} />
             <text x={item.x + 22} y={phone ? 628 : 618} class="tiny">{item.label}</text>
           {/each}
-          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? 'Chapter complete · success: 4 tool IDs · failure: 0' : 'Chapter complete · success appends 4 tool IDs; the failure example appends 0', phone ? '本章收尾 · 成功追加 4 个工具 ID；失败例追加 0 个' : '本章收尾 · 成功例追加 4 个工具 ID，失败例追加 0 个')}</text>
+          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? 'Next: two requests · where do their pads go?' : 'Next: with two requests, where do prompt and response pads go?', phone ? '下一步：两个请求的 prompt 和 response 补格放在哪边？' : '下一步：两个请求合批时，prompt 和 response 的补格放在哪边？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

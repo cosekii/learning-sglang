@@ -1,0 +1,133 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import * as N from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: `Two requests have ${N.AGENT_BATCH.realTokens} real tokens. Rectangular prompt and response tensors add ${N.AGENT_BATCH.padTokens} padding cells.`,
+    captionZh: `两个请求共有 ${N.AGENT_BATCH.realTokens} 个真实 token。拼成矩形 batch 要加 ${N.AGENT_BATCH.padTokens} 个补格。`,
+    title: 'Two loops produce one worker batch', titleZh: '两个 loop 合成一个 worker batch',
+    mobileTitle: '8 real tokens + 4 pads = 12 cells', mobileTitleZh: '8 个真实 token + 4 个补格 = 12 格',
+    foot: 'Constructed IDs and configured lengths · not a tokenizer run.', footZh: '构造 ID 和配置长度 · 未运行真实 tokenizer。',
+    mobileFoot: 'Constructed IDs and lengths · no tokenizer run.', mobileFootZh: '构造 ID 和长度 · 未运行 tokenizer。',
+    phaseCount: 4, desktopH: 600, phoneH: 760,
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1100, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  $effect(() => {
+    const count = steps[step].phaseCount;
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      const ms = count * PHASE_MS + REST_MS;
+      timers.push(setTimeout(run, ms));
+      nextLap(ms);
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+      {#if step === 0}
+        <text x={phone ? 18 : 36} y="58" class="label">{t(phone ? 'One loop per request · gather waits for both' : 'Each request gets its own loop; gather waits for both.', phone ? '每个请求各走一个 loop · gather 等两个结果' : '每个请求各走一个 loop；gather 等两个结果都出来。')}</text>
+        {#each N.AGENT_BATCH.rows as row, i}
+          {@const x = phone ? 18 : 36 + i * 348}
+          {@const y = phone ? 90 + i * 180 : 100}
+          <g opacity={phase >= i ? 1 : 0} class="reveal" data-request={row.id}>
+            <rect {x} {y} width={phone ? 264 : 300} height="160" rx="11" fill="var(--panel)" stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+            <text x={x + 16} y={y + 30} class="small strong">{row.id} · {t('one AgentLoop', '一个 AgentLoop')}</text>
+            <text x={x + 16} y={y + 64} class="tiny">{t('prompt', 'prompt')} · {row.prompt.length}</text>
+            <text x={x + 16} y={y + 88} class="mono">{row.prompt.join(' ')}</text>
+            <text x={x + 16} y={y + 120} class="tiny">{t('response', 'response')} · {row.response.length}</text>
+            <text x={x + 16} y={y + 144} class="mono">{row.response.join(' ')}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          {#if phone}
+            <line x1="150" y1="430" x2="150" y2="452" stroke="var(--muted)" stroke-width="2" />
+            <rect x="45" y="456" width="210" height="60" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="150" y="482" text-anchor="middle" class="small strong">asyncio.gather</text>
+            <text x="150" y="504" text-anchor="middle" class="tiny">{t('both outputs ready', '两个输出都就绪')}</text>
+          {:else}
+            <line x1="186" y1="260" x2="300" y2="320" stroke="var(--muted)" stroke-width="2" />
+            <line x1="534" y1="260" x2="420" y2="320" stroke="var(--muted)" stroke-width="2" />
+            <rect x="210" y="320" width="300" height="66" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <text x="360" y="348" text-anchor="middle" class="small strong">asyncio.gather</text>
+            <text x="360" y="372" text-anchor="middle" class="tiny">{t('both outputs ready', '两个输出都就绪')}</text>
+          {/if}
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x={phone ? 18 : 36} y={phone ? 550 : 430} width={phone ? 264 : 648} height={phone ? 124 : 108} rx="11" fill="var(--bg)" stroke="var(--line)" />
+          {#if phone}
+            <text x="150" y="578" text-anchor="middle" class="tiny">2 × 3 prompt + 2 × 3 response</text>
+            <text x="150" y="602" text-anchor="middle" class="small strong">= {N.AGENT_BATCH.batchCells} {t('cells', '格')}</text>
+            <text x="150" y="630" text-anchor="middle" class="result">{N.AGENT_BATCH.realTokens} real + {N.AGENT_BATCH.padTokens} pad = 12</text>
+            <text x="150" y="656" text-anchor="middle" class="tiny">{t('rectangular = same cells per row', '矩形 = 每一行都有相同格数')}</text>
+          {:else}
+            <text x="360" y="460" text-anchor="middle" class="small">2 × {N.AGENT_BATCH.promptLength} {t('prompt cells', '个 prompt 格')} + 2 × {N.AGENT_BATCH.responseLength} {t('response cells', '个 response 格')} = {N.AGENT_BATCH.batchCells}</text>
+            <text x="360" y="492" text-anchor="middle" class="result">{N.AGENT_BATCH.realTokens} real + {N.AGENT_BATCH.padTokens} pad = {N.AGENT_BATCH.batchCells}</text>
+            <text x="360" y="520" text-anchor="middle" class="tiny">{t('rectangular = every row has the same number of cells', '矩形 = 每一行都有相同格数')}</text>
+          {/if}
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: which side gets the prompt pads?', '下一步：prompt 的补格放在哪边？')}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 12px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .mono, .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .result { font-size: 15px; }
+  .reveal { transition: opacity 400ms; }
+  @media (min-width: 601px) { .footnote { font-size: 14px; } }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 12px; }
+    .result { font-size: 13px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
+</style>

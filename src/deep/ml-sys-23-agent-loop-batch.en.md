@@ -1,0 +1,45 @@
+## Step 1 · Two loops produce one worker batch
+
+**One sentence.** Two requests run through separate agent loops, and their eight real tokens need four padding cells in a twelve-cell rectangular batch.
+
+### On the stage
+
+- Request r0 has prompt IDs `P0 P1 P2` and response IDs `A0 T0 A1`: three real tokens on each side.
+- Request r1 has prompt ID `Q0` and response ID `B0`: one real token on each side.
+- Each request has its own AgentLoop. `asyncio.gather` waits until both outputs are ready; this picture makes no timing claim.
+- The configured prompt and response lengths are both 3. Two rows therefore need $2\times3+2\times3=12$ cells.
+- Eight cells contain real IDs. The other four are padding, so every row has the same shape.
+
+### Formula and symbols
+
+$$C=B(P+R)=2(3+3)=12$$
+$$C_{pad}=C-N_{real}=12-8=4$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B$ | Requests in this worker batch | Constructed: r0 and r1 |
+| $P$ | Configured `prompt_length` | Constructed: 3 |
+| $R$ | Configured `response_length` | Constructed: 3 |
+| $C$ | Prompt plus response cells in the batch | $B(P+R)$ |
+| $N_{real}$ | Real prompt plus response tokens | $3+1+3+1=8$ |
+| $C_{pad}$ | Padding cells | $C-N_{real}$ |
+
+### The numbers on the stage
+
+| Request | Real prompt | Real response | Padded prompt cells | Padded response cells |
+|---|---:|---:|---:|---:|
+| r0 | 3 | 3 | 3 | 3 |
+| r1 | 1 | 1 | 3 | 3 |
+| Total | 4 | 4 | 6 | 6 |
+
+The batch contains twelve cells. Eight are real and four are pads. “Rectangular” only means that both rows have the same number of cells; it does not say that padding carries information.
+
+### Source boundary
+
+The IDs and lengths are constructed. The stage shows task creation and gathering, not their wall-clock durations. The later padding sides, concatenation and position IDs are introduced one at a time in the next steps.
+
+### Next
+
+Step 2 pads the prompts on the left and marks the two added cells with prompt attention 0.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:237-321,323-385`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:437-496,534-596`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.

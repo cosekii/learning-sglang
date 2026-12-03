@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 23-agent-loop-batch
+---
+import AgentLoopBatch from '../../../components/ml-sys/AgentLoopBatch.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-23-agent-loop-batch');
+
+<AgentLoopBatch client:load {...mlSysNeighbors('23-agent-loop-batch')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 constructs two requests with prompt lengths 3 and 1 and response lengths 3 and 1. The configured `prompt_length = 3` and `response_length = 3` require twelve cells, so four cells are padding. `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:237-321`, creates one task per request and gathers the outputs; `:323-385` pads them to the configured lengths. These are constructed IDs, not tokenizer output or a timing measurement. This chapter has no direct zero-to-sglang counterpart.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步构造两个请求，prompt 长度分别为 3 和 1，response 长度也分别为 3 和 1。配置 `prompt_length = 3`、`response_length = 3` 后共有 12 格，其中 4 格是补格。`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:237-321` 为每个请求创建一个任务并汇总输出，`:323-385` 按配置长度补格。这些 ID 是构造值，不是 tokenizer 输出或计时结果。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>

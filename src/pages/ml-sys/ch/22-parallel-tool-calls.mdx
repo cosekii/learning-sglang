@@ -23,7 +23,7 @@ Step 4 follows `tool_agent_loop.py:99-121` and Python's `asyncio.gather` orderin
 
 Step 5 follows `tool_agent_loop.py:102-113,136-166`. This separate constructed example gives B a successful response and A a caught execution exception. Both created instances reach `finally`. An exception is a failure value returned instead of a response, so A has no successful R_A. The gathered list contains A's exception, so the loop breaks before tokenization and does not append the gathered tool block, including B's successful R_B. Release failures and task cancellation are outside this example.
 
-Step 6 returns to the successful request. It follows `tool_agent_loop.py:76-133` for M2's no-tool-call exit and `agent_loop.py:323-385` for worker padding. M2 adds four model IDs with mask 1, bringing the record to eleven real tokens. The worker adds one right-padding cell to reach `response_length = 12`. The raw mask's padding symbol `p` is the tokenizer's pad ID and is not assumed to be zero. Multiplication by response attention gives seven model cells mask 1 and four tool cells plus one padding cell mask 0. ML Systems Ch. 21 Step 6 introduced the same worker multiplication.
+Step 6 returns to the successful request. It follows `tool_agent_loop.py:76-133` for M2's no-tool-call exit and `agent_loop.py:323-385` for worker padding. M2 adds four model IDs with mask 1, bringing the record to eleven real tokens. The worker adds one right-padding cell to reach `response_length = 12`. The raw mask's padding symbol `p` is the tokenizer's pad ID and is not assumed to be zero. Multiplication by response attention gives seven model cells mask 1 and four tool cells plus one padding cell mask 0. ML Systems Ch. 21 Step 6 introduced the same worker multiplication. ML Systems Ch. 23 Step 1 continues with two requests in one worker batch.
 
 </details>
 
@@ -40,6 +40,6 @@ Step 6 returns to the successful request. It follows `tool_agent_loop.py:76-133`
 
 第 5 步依据 `tool_agent_loop.py:102-113,136-166`。独立构造例让 B 成功、A 抛出被捕获的执行异常。两个已创建实例都进入 `finally`。异常是代替响应返回的失败值，所以 A 没有成功的 R_A。汇总结果含有 A 的异常，loop 因此在转成 token ID 前停止，不追加整组工具结果，包括 B 成功的 R_B。release 失败和任务取消不在本例展开。
 
-第 6 步回到成功请求，依据 `tool_agent_loop.py:76-133` 的 M2 无工具调用出口和 `agent_loop.py:323-385` 的 worker 补格。M2 加入 4 个模型 ID，对应 mask 1，记录达到 11 个真实 token。worker 在右侧补 1 格，达到 `response_length = 12`。原始 mask 的补格符号 `p` 是 tokenizer 的填充 ID，不假设为 0。乘以 response attention 后，7 个模型格为 mask 1，4 个工具格和 1 个补格为 mask 0。同样的 worker 相乘机制见 ML Systems 第 21 章第 6 步。
+第 6 步回到成功请求，依据 `tool_agent_loop.py:76-133` 的 M2 无工具调用出口和 `agent_loop.py:323-385` 的 worker 补格。M2 加入 4 个模型 ID，对应 mask 1，记录达到 11 个真实 token。worker 在右侧补 1 格，达到 `response_length = 12`。原始 mask 的补格符号 `p` 是 tokenizer 的填充 ID，不假设为 0。乘以 response attention 后，7 个模型格为 mask 1，4 个工具格和 1 个补格为 mask 0。同样的 worker 相乘机制见 ML Systems 第 21 章第 6 步。ML Systems 第 23 章第 1 步接着把两个请求放进同一个 worker batch。
 
 </details>

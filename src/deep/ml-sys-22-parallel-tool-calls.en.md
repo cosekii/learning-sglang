@@ -229,6 +229,6 @@ The token IDs and lengths are constructed, not output from a real tokenizer. ML 
 
 ### Next
 
-This closes the chapter. The successful request overlaps two tool waits, preserves call order and appends four tool IDs with mask 0. The separate failure example releases both created instances and appends no tool IDs.
+ML Systems Ch. 23 Step 1 starts two requests in the same worker and counts the padding cells their rectangular batch needs. Steps 2 and 3 answer where the prompt and response pads go; Steps 4 and 5 join the rows and derive their position IDs.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133` and `agent_loop.py:323-385`; ML Systems Ch. 21 Step 6 for the same worker padding mechanism.

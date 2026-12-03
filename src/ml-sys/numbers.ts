@@ -969,3 +969,64 @@ export const PARALLEL_TOOLS = {
   padTokens: PARALLEL_RESPONSE_LENGTH - PARALLEL_REAL_IDS.length,
   mask: PARALLEL_RAW_MASK.slice(0, PARALLEL_REAL_IDS.length),
 };
+
+// Chapter 23: two constructed AgentLoopOutput rows in one worker batch.
+// The symbol p is the tokenizer's pad ID; attention and mask multiplication
+// determine its effect without assuming that p is zero.
+const AGENT_BATCH_PROMPT_LENGTH = 3;
+const AGENT_BATCH_RESPONSE_LENGTH = 3;
+const AGENT_BATCH_INPUTS = [
+  { id: 'r0', prompt: ['P0', 'P1', 'P2'], response: ['A0', 'T0', 'A1'], responseMask: [1, 0, 1] },
+  { id: 'r1', prompt: ['Q0'], response: ['B0'], responseMask: [1] },
+];
+const padRow = <T,>(values: T[], length: number, side: 'left' | 'right', pad: T): T[] => {
+  const padding = Array(length - values.length).fill(pad);
+  return side === 'left' ? [...padding, ...values] : [...values, ...padding];
+};
+export const AGENT_BATCH = {
+  promptLength: AGENT_BATCH_PROMPT_LENGTH,
+  responseLength: AGENT_BATCH_RESPONSE_LENGTH,
+  rows: AGENT_BATCH_INPUTS.map((row) => {
+    const promptIds = padRow(row.prompt, AGENT_BATCH_PROMPT_LENGTH, 'left', 'p');
+    const responseIds = padRow(row.response, AGENT_BATCH_RESPONSE_LENGTH, 'right', 'p');
+    const promptAttention = padRow(row.prompt.map(() => 1), AGENT_BATCH_PROMPT_LENGTH, 'left', 0);
+    const responseAttention = padRow(row.response.map(() => 1), AGENT_BATCH_RESPONSE_LENGTH, 'right', 0);
+    const rawResponseMask = padRow<number | null>(row.responseMask, AGENT_BATCH_RESPONSE_LENGTH, 'right', null);
+    const finalResponseMask = rawResponseMask.map((value, i) => responseAttention[i] ? value : 0);
+    const inputIds = [...promptIds, ...responseIds];
+    const attention = [...promptAttention, ...responseAttention];
+    const running = attention.map((_, i) => attention.slice(0, i + 1).reduce((sum, value) => sum + value, 0));
+    return {
+      ...row,
+      promptIds,
+      responseIds,
+      promptAttention,
+      responseAttention,
+      rawResponseMask,
+      finalResponseMask,
+      inputIds,
+      attention,
+      running,
+      positionIds: running.map((value, i) => (value - 1) * attention[i]),
+    };
+  }),
+  realPromptTokens: AGENT_BATCH_INPUTS.reduce((sum, row) => sum + row.prompt.length, 0),
+  realResponseTokens: AGENT_BATCH_INPUTS.reduce((sum, row) => sum + row.response.length, 0),
+  realTokens: AGENT_BATCH_INPUTS.reduce((sum, row) => sum + row.prompt.length + row.response.length, 0),
+  promptCells: AGENT_BATCH_INPUTS.length * AGENT_BATCH_PROMPT_LENGTH,
+  responseCells: AGENT_BATCH_INPUTS.length * AGENT_BATCH_RESPONSE_LENGTH,
+  batchCells: AGENT_BATCH_INPUTS.length * (AGENT_BATCH_PROMPT_LENGTH + AGENT_BATCH_RESPONSE_LENGTH),
+  padTokens: AGENT_BATCH_INPUTS.reduce((sum, row) => sum + (AGENT_BATCH_PROMPT_LENGTH - row.prompt.length) + (AGENT_BATCH_RESPONSE_LENGTH - row.response.length), 0),
+};
+if (AGENT_BATCH.realTokens !== 8 || AGENT_BATCH.padTokens !== 4 || AGENT_BATCH.batchCells !== 12) {
+  throw new Error('AgentLoop batch must contain eight real tokens and four pads in twelve cells');
+}
+if (AGENT_BATCH.rows.some((row) => row.inputIds.length !== 6 || row.positionIds.length !== 6)) {
+  throw new Error('AgentLoop batch rows must each contain six input positions');
+}
+if (AGENT_BATCH.rows.some((row) => row.finalResponseMask.some((value) => value === null))) {
+  throw new Error('AgentLoop final response masks must be numeric');
+}
+if (AGENT_BATCH.rows[1].positionIds.join(',') !== '0,0,0,1,0,0') {
+  throw new Error('AgentLoop left and right pads must preserve the short request positions');
+}

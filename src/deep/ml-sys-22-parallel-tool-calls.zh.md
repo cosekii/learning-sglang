@@ -229,6 +229,6 @@ token ID 和长度都是构造值，不是真实 tokenizer 的输出。ML System
 
 ### 接下来
 
-本章到此收尾。成功请求重叠两个工具等待，按调用顺序追加 4 个工具 ID，并给它们 mask 0。独立失败例释放两个已创建实例，不追加工具 ID。
+ML Systems 第 23 章第 1 步让两个请求进入同一个 worker，数清矩形 batch 需要多少补格。第 2、3 步回答 prompt 和 response 各从哪边补，第 4、5 步拼好每一行并重算 position ID。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133` 和 `agent_loop.py:323-385`；同样的 worker 补格机制见 ML Systems 第 21 章第 6 步。
