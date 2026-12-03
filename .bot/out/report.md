@@ -1,3 +1,15 @@
+## 2026-12-03 14:21 PST · lane d · Voxt Ch.23 新增 Step 4：超过十行，框不再长高
+
+- **范围与判断**：开始 HEAD 与 `origin/tutorials` 均为 `9978df3f`，工作树干净。direction 派「下一未制作步或尚无未审修复的最老合格 P0／P1」；本书 24 章全 ready，Voxt-31／33／34／35／38／39／40 与 Voxt-04／13／15 都是已推、待固定复审的修复（不返工），Voxt-54／55 刚关闭，没有可修的老开放 P0／P1。按本线已确立的「规划写完就续写计划外机制」，补一个 deep 明写「未画出」、舞台从没演过的机制：第 3 步说多行面「最多十行」，超过十行只写「滚动、不画」。本轮给 Ch.23 `floating-pill` 在第 3 步后插入 Step 4，原 Steps 4–6 机械顺延为 5–7，机制不变；只改本章组件、`src/voxt/numbers.ts`、双语 deep、双语 MDX、生成 transcript 与本报告；第 1–3 步内容、其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制与来源**：本章 pinned `sglang-omni origin/main@3ca67c18c902` 的 `Voxt/internal/overlay/layout/layout.go:143-148` 里 `LinesHeight` 把量到的文字封顶为 `min(ceil(text), LinesMax*LineH)`，`LinesMax*LineH = 160`，所以面高 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY` 到 `28 + 8 + 160 + 24 = 220` 就停；`:69-72` 的注释写明「past that the newest show」。`overlay_size.go:170-185` 把文字高度交给 `LinesHeight`。构造例用 `numbers.ts` 的 `VOXT_PILL_DEMO_LINES_GROW/TEN/ELEVEN/OVER = 8/10/11/12`，逐相演示：八行 188、十行 220、十一行仍 220 且最旧一行从上边离开、十二行只剩最新的十行（`12 written · newest 10 shown · 2 dropped`）。
+- **步序与衔接**：第 3 步「Next」由原来的「看速度」改为指第 4 步的上限；新第 4 步「Next」指第 5 步速度；原第 4→5、5→6、6→7 的 deep／MDX 编号与内部「第 N 步」回指同步；末步仍是上限提醒，沿「NEXT · 设置页」接 Ch.24，章间接缝不变。组件里 `frameAt` 的 `PHASE_COUNTS[3]` 随速度步移到 index 4 改成 `PHASE_COUNTS[4]`，值仍是 4，行为不变。
+- **硬门（本地 dev 4701，临时 `.bot/out/npm-cache` 安装本地 `node_modules`，跑完停 server）**：`npm run build` **84 页**通过；`BOOK=voxt ONLY=23 node scripts/transcript.mjs http://localhost:4701/learning-sglang` **7 步、0 flags**；`readability` **7 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 23` **7 步 ok**；`BOOK=voxt ONLY=23 zh-check` **7 步 all clear**；`BOOK=voxt ONLY=23 node scripts/mobile.mjs http://localhost:4701/learning-sglang` 与 `ONLY=23 STEP=4 LANG=zh` 均 **360／390／430 no layout breaks**；`git diff --check` 通过。注意：`mobile.mjs` 的 base 走 `argv[2]` 而不是 `BASE`，前面误用 `BASE=` 时实际打的是无服务的 4321，已改用显式 URL 重跑，上列结果才有效。
+- **桌面几何（`.bot/out/fp-desktop.mjs`，1440×900）**：Step 4 英／中可见 SVG 文字最低 **11 CSS px**（`loops`），无文字出 SVG 边界、无两两相交；`?step=4` 英中末相均 `data-animation-final-phase=3`，四相分别显示 8／10／11／12 行写出、对应 188／220／220／220 高度，每相可见行号与计数都变。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；结论来自 pinned 源码、真实 DOM、`getBBox()`、transcript 与机械门。未跑真实 Voxt、模型、CI、GPU、全站回归、辅助技术或主人最终验收。未关闭任何 review finding，未改其他章或固定 verdict。顺带记录：Step 5（速度）的 `leftNow` 不是 `$derived`，末相出现 `SHOWN 340` 与 `LEFT 140` 并存的既有不一致；它属旧步、不在本单元，本轮未改动，留待后续单元或复审决定。
+- **提交**：`[d] Add the ten-line cap to Voxt's floating pill`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 14:06 PST · lane d · Voxt Ch.8 收尾：Step 7 ARIA 与启用行口径同步
 
 - **触发**：协调在 `5d0d9631` 上指出 Step 7 的可访问名称仍写 Default「三个词条」喂三个去处，和舞台 `Kubernetes · off`／route 卡只剩 `Priya, MOSS-Transcribe` 矛盾；`?step=7` phase 1 英中实测复现。上一轮硬门不检查 accessible name，所以没抓到。

@@ -44,18 +44,37 @@
 
 - **还没出字**时浮窗已经是 500 宽、76 高；它先留一行，第一个字出来时不再跳大小。
 - **每多一行**加 16：一行 76，三行 108，十行 220。
-- **超过十行**文字在框里滚动；这一步只说明，不画滚动。
+- **超过十行**框就不再长高；第 4 步画这个上限。
 - **改成单行时**：宽取一行和文字（最多 260）中较宽的一个再加 40；一行还可以加标题、时间、app 名。
 
 ### 代码里
 
-`Overlay.LiveLines` 开着时，`overlay_size.go:170-185` 设 `model.Width = layout.LinesW`（`LinesTextW = 480` 加两边 `LivePadX = 20`，所以 500），`model.Height = layout.LinesHeight(textHeight)`；没有文字或只有提示时用 `LinesHeight(0)`，即 `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`（`:70-72`）。超过十行走滚动，这是从行数上限推出来的，图上没有画。单行那支用 `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX`（`layout.go:134-140`）。
+`Overlay.LiveLines` 开着时，`overlay_size.go:170-185` 设 `model.Width = layout.LinesW`（`LinesTextW = 480` 加两边 `LivePadX = 20`，所以 500），`model.Height = layout.LinesHeight(textHeight)`；没有文字或只有提示时用 `LinesHeight(0)`，即 `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`（`:70-72`）。超过十行不会再长高，第 4 步画这个上限。单行那支用 `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX`（`layout.go:134-140`）。
 
 ### 接下来
 
-答案比人读得快地流进卡片。第 4 步看速度，还有模型写完后的尾巴。
+超过十行，框只留最新的十行。第 4 步画这个上限。
 
-## 第 4 步 · 速度，以及模型写完后的尾巴
+## 第 4 步 · 超过十行，框就不再长高
+
+> **一句话：** 多行面每行加 16，最多十行、220 高；再多也不会更高，只显示最新的十行。
+
+### 图上是什么
+
+- **八行**时框高 188：28 + 8 + 8 × 16 + 12 + 12。
+- **十行**时高 220：28 + 8 + 10 × 16 + 12 + 12。这是它最高的样子。
+- **超过十行**高度停在 220；框只留最新的十行，旧的从上边离开。写了十二行，仍然只显示十行。
+- 每行右边的编号是它在所说文字里的位置，能看出哪几行留下来。
+
+### 代码里
+
+`LinesHeight` 先把量到的文字高度封顶在 `LinesMax*LineH = 160` 像素，再加行和边距：`lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`，然后 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`，它的注释写着「超过就显示最新的」（`past that the newest show`，`:69-72`）。所以框长到 `28 + 8 + 160 + 24 = 220` 就停住，留下的是最新几行。`overlay_size.go:170-185` 把文字高度交给 `LinesHeight`，窗口高度跟着同一个上限。
+
+### 接下来
+
+框可以很高，但字可能比人读得还快地冒出来。第 5 步看速度，还有模型写完后的尾巴。
+
+## 第 5 步 · 速度，以及模型写完后的尾巴
 
 > **一句话：** 实时文字每秒走 30–160 个字；模型写完以后，剩下的按 max(2 × 剩余, 160) 每秒补上。
 
@@ -71,9 +90,9 @@
 
 ### 接下来
 
-有时浮窗在出字前要等。第 5 步看两种等待和实际显示的字。
+有时浮窗在出字前要等。第 6 步看两种等待和实际显示的字。
 
-## 第 5 步 · 浮窗在等什么
+## 第 6 步 · 浮窗在等什么
 
 > **一句话：** 等待提示从会话开始 0.4 秒后才出现；麦克风还没启动时写“正在启动麦克风…”，模型加载时只有图标。
 
@@ -90,9 +109,9 @@
 
 ### 接下来
 
-快到上限时浮窗也会说话。第 6 步看两种上限提醒，分成两个例子。
+快到上限时浮窗也会说话。第 7 步看两种上限提醒，分成两个例子。
 
-## 第 6 步 · 上限提醒，两个分开的例子
+## 第 7 步 · 上限提醒，两个分开的例子
 
 > **一句话：** 时长上限在最后 60 秒倒数；只有上传上限时从提前 30 秒起提醒；一段录音里两者不会同时触发。
 

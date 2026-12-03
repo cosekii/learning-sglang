@@ -801,3 +801,7 @@ export const VOXT_PILL_DEMO_LENGTH_AT_S = 558;    // 9:18, 42 s left
 export const VOXT_PILL_DEMO_UPLOAD_MAX_S = 780;   // 13:00 upload limit (upload-only example)
 export const VOXT_PILL_DEMO_UPLOAD_AT_S = 760;    // 12:40, 30 s before
 export const VOXT_PILL_DEMO_UPLOAD_PAST_S = 785;  // 13:05, over
+export const VOXT_PILL_DEMO_LINES_GROW = 8;    // constructed: below the cap, 188 tall
+export const VOXT_PILL_DEMO_LINES_TEN = 10;    // ten lines, the tallest, 220
+export const VOXT_PILL_DEMO_LINES_ELEVEN = 11; // one past the cap: one line drops
+export const VOXT_PILL_DEMO_LINES_OVER = 12;   // two past the cap: a second drops, still 220

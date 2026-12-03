@@ -44,18 +44,37 @@ The default reserves a line before any word. Step 3 shows that face and how it g
 
 - **Before any word** the face is already 500 wide and 76 tall; it reserves one line so the first word does not resize it.
 - **Each added line** adds 16: 76 for one line, 108 for three, 220 for ten.
-- **Past ten lines** the text scrolls inside the box; this is described in code, not drawn.
+- **Past ten lines** the box stops growing; Step 4 draws that cap.
 - **Single line instead:** the width is the wider of the row and the text (at most 260) plus 40; the row can add title, time and app name.
 
 ### In code
 
-With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 500) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines scrolls rather than growing — this is derived from the line cap, not drawn on the stage. The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
+With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 500) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines does not make it taller — Step 4 draws that cap. The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
 
 ### Next
 
-An answer streams into the card faster than a person reads. Step 4 shows the pace, including the tail after the model ends.
+Past ten lines the box keeps the newest ten. Step 4 draws that cap.
 
-## Step 4 · The pace, and the tail after the model ends
+## Step 4 · Past ten lines the box stops growing
+
+> **In one line:** The multi-line face grows 16 a line up to ten lines, 220 tall; more lines do not make it taller, and only the newest ten show.
+
+### On the stage
+
+- **Eight lines** make the box 188 tall: 28 + 8 + 8 × 16 + 12 + 12.
+- **Ten lines** make it 220: 28 + 8 + 10 × 16 + 12 + 12. This is the tallest it gets.
+- **Past ten lines** the height stays 220; the box keeps the newest ten and the older ones leave the top. Twelve written still shows ten.
+- The number on each row is the line's place in the spoken text, so you can see which ones survive.
+
+### In code
+
+`LinesHeight` caps the measured text at `LinesMax*LineH = 160` px before adding the row and padding: `lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`, then `RowH + LiveGap + max(lines, LineH) + 2*LivePadY` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` and its comment says "past that the newest show" (`:69-72`). The box reaches `28 + 8 + 160 + 24 = 220` and stays there; the newest lines are the ones kept. `overlay_size.go:170-185` passes the text height into `LinesHeight`, so the window height follows the same cap.
+
+### Next
+
+The box can be tall, but the words can arrive faster than a person reads. Step 5 shows the pace, including the tail after the model ends.
+
+## Step 5 · The pace, and the tail after the model ends
 
 > **In one line:** Live text moves at 30–160 characters a second; when the model ends, the rest shows at max(2 × left, 160) a second.
 
@@ -71,9 +90,9 @@ An answer streams into the card faster than a person reads. Step 4 shows the pac
 
 ### Next
 
-Sometimes the pill waits before any words. Step 5 shows the two waits and the actual messages.
+Sometimes the pill waits before any words. Step 6 shows the two waits and the actual messages.
 
-## Step 5 · What the pill waits for
+## Step 6 · What the pill waits for
 
 > **In one line:** A wait note starts 0.4 s after the session starts; a microphone that has not started says “Starting the microphone…”, and a loading model shows only its icon.
 
@@ -90,9 +109,9 @@ Sometimes the pill waits before any words. Step 5 shows the two waits and the ac
 
 ### Next
 
-Near a limit the pill also speaks. Step 6 shows the two limit warnings as separate examples.
+Near a limit the pill also speaks. Step 7 shows the two limit warnings as separate examples.
 
-## Step 6 · Limit warnings, two separate examples
+## Step 7 · Limit warnings, two separate examples
 
 > **In one line:** A length limit counts down in the last 60 s; an upload limit alone warns from 30 s before; they cannot both fire in one recording.
 

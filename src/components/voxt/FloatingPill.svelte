@@ -37,6 +37,10 @@
     VOXT_PILL_DEMO_UPLOAD_MAX_S,
     VOXT_PILL_DEMO_UPLOAD_AT_S,
     VOXT_PILL_DEMO_UPLOAD_PAST_S,
+    VOXT_PILL_DEMO_LINES_GROW,
+    VOXT_PILL_DEMO_LINES_TEN,
+    VOXT_PILL_DEMO_LINES_ELEVEN,
+    VOXT_PILL_DEMO_LINES_OVER,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -51,6 +55,9 @@
   }, {
     caption: 'The default multi-line pill is 500 wide and 76 tall even before words. Text adds 16 a line up to ten lines; past that it scrolls.',
     captionZh: '默认的多行浮窗还没出字就有 500 宽、76 高。每多一行加 16，最多十行；再多的就在框里滚动。',
+  }, {
+    caption: 'The box grows to ten lines, 220 tall. Past that it stops growing and keeps only the newest ten lines.',
+    captionZh: '浮窗长到十行、220 高就停住。再多的话，框里只留最新的十行。',
   }, {
     caption: 'After the model ends, the rest shows at max(2 × left, 160) a second. This tail takes 24 frames, about 0.79 s; the test allows 2.4 s.',
     captionZh: '模型结束时，卡片按 max(2 × 剩余, 160) 每秒补字。这个还剩 140 字的尾巴要 24 帧，约 0.79 秒；测试允许 2.4 秒。',
@@ -71,6 +78,9 @@
   }, {
     en: 'The default multi-line face starts 500 wide and 76 tall before any words, then grows by 16 a line as text arrives: 76, 108, then up to 220 for ten lines; past ten it scrolls. A single-line face instead uses the wider of its row and its text (at most 260) plus 40.',
     zh: '默认的多行浮窗还没出字就是 500 宽、76 高，随文字每行加 16：76、108，最多十行到 220；超过十行就滚动。单行浮窗则取一行和文字（最多 260）中较宽的一个再加 40。',
+  }, {
+    en: 'The multi-line pill grows line by line: eight lines make it 188 tall, ten lines make it 220. When more than ten lines arrive the height stays 220 and only the newest ten lines show; the older ones leave the top. Ten is the line cap.',
+    zh: '多行浮窗随文字一行行长高：八行 188 高，十行 220 高。超过十行时高度停在 220，只显示最新的十行，旧的从上边离开。十行是行数上限。',
   }, {
     en: 'The model has written 340 characters and the card shows 200, so 140 are left; the ended-model rate is max(2 × 140, 160) = 280 a second, so the next 33 ms frame adds 9 (200, 209, 218 …). It reaches 340 in 24 frames, about 0.79 s.',
     zh: '模型写了 340 个字，卡片显示 200，还剩 140；模型结束后的速度是 max(2 × 140, 160) = 280 每秒，所以下一帧 33 毫秒加 9（200、209、218……）。24 帧到达 340，约 0.79 秒。',
@@ -97,8 +107,8 @@
   });
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 500, 610, 560, 540, 620] : [430, 440, 480, 480, 470, 390])[step]);
-  const PHASE_COUNTS = [5, 4, 4, 4, 3, 4];
+  const H = $derived((phone ? [560, 500, 610, 470, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 390])[step]);
+  const PHASE_COUNTS = [5, 4, 4, 4, 4, 3, 4];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -138,7 +148,7 @@
     }
   }
   const tailFrames = tailSeq.length - 1;
-  const frameAt = (p: number) => Math.min(tailFrames, Math.round(p / (PHASE_COUNTS[3] - 1) * tailFrames));
+  const frameAt = (p: number) => Math.min(tailFrames, Math.round(p / (PHASE_COUNTS[4] - 1) * tailFrames));
   const shownNow = $derived(tailSeq[frameAt(phase)]);
   const leftNow = VOXT_PILL_DEMO_WRITTEN - shownNow;
   const liveRate = $derived(Math.min(Math.max(leftNow / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MIN), VOXT_PILL_REVEAL_MAX));
@@ -147,7 +157,7 @@
 
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const lengthLeft = (at: number) => Math.max(0, VOXT_PILL_DEMO_LENGTH_MAX_S - at);
-  // Step 6 phases: 0-2 countdown 0:42/0:41/0:40 (length-only), 3 upload-only over.
+  // Step 7 phases: 0-2 countdown 0:42/0:41/0:40 (length-only), 3 upload-only over.
   const lengthAt = $derived(VOXT_PILL_DEMO_LENGTH_AT_S + Math.min(phase, 2));
   const uploadAt = $derived(phase >= 3 ? VOXT_PILL_DEMO_UPLOAD_PAST_S : VOXT_PILL_DEMO_UPLOAD_AT_S);
 </script>
@@ -318,6 +328,51 @@
         {/if}
 
       {:else if step === 3}
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('PAST TEN LINES · THE BOX STOPS GROWING', '超过十行 · 框不再长高')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('height stops at 220; the newest ten show', '高度停在 220；只显示最新的十行')}</text>
+        {#if !phone}
+          {@const writtenCount = [VOXT_PILL_DEMO_LINES_GROW, VOXT_PILL_DEMO_LINES_TEN, VOXT_PILL_DEMO_LINES_ELEVEN, VOXT_PILL_DEMO_LINES_OVER][phase]}
+          {@const shownCount = Math.min(writtenCount, VOXT_PILL_LINES_MAX)}
+          {@const firstShown = writtenCount - shownCount + 1}
+          {@const dropped = writtenCount - shownCount}
+          {@const boxH = VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + shownCount * VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y}
+          {@const px = 170}
+          {@const py = 84}
+          <rect x={px} y={py} width={VOXT_PILL_LINES_W} height={boxH} rx="12" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={px + VOXT_PILL_LINES_W / 2} y={py + 20} text-anchor="middle" class="tag">{t('default multi-line face', '默认多行浮窗')}</text>
+          {#each Array.from({ length: shownCount }, (_, i) => i) as i}
+            {@const wy = py + 46 + i * VOXT_PILL_LINE_H}
+            <line x1={px + 24} y1={wy} x2={px + 324} y2={wy} stroke="var(--line)" stroke-width="4" stroke-linecap="round" />
+            <text x={px + 340} y={wy + 4} class="tag">{t(`line ${firstShown + i}`, `第 ${firstShown + i} 行`)}</text>
+          {/each}
+          <line x1={px - 16} y1={py} x2={px - 16} y2={py + boxH} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
+          <text x={px - 24} y={py + boxH / 2 + 4} text-anchor="end" class="detail">{boxH}</text>
+          <text x={W / 2} y={py + boxH + 30} text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_LIVE_GAP} + {shownCount} × {VOXT_PILL_LINE_H} + {VOXT_PILL_LIVE_PAD_Y} + {VOXT_PILL_LIVE_PAD_Y} = {boxH}</text>
+          {#if phase >= 1}<text x={W / 2} y={py + boxH + 54} text-anchor="middle" class="detail">{t(`ten lines max · the tallest is ${VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + VOXT_PILL_LINES_MAX * VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y}`, `最多十行 · 最高 ${VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + VOXT_PILL_LINES_MAX * VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y}`)}</text>{/if}
+          {#if dropped > 0}<text x={W / 2} y={py + boxH + 78} text-anchor="middle" class="cut">{t(`${writtenCount} written · newest ${shownCount} shown · ${dropped} dropped`, `${writtenCount} 行 · 最新 ${shownCount} 行 · 丢 ${dropped} 行`)}</text>{/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: layout.go (LinesHeight caps at LinesMax; past ten the newest show); overlay_size.go.', '出处：layout.go（LinesHeight 封顶于 LinesMax；超过十行显示最新的）；overlay_size.go。')}</text>
+        {:else}
+          {@const writtenCount = [VOXT_PILL_DEMO_LINES_GROW, VOXT_PILL_DEMO_LINES_TEN, VOXT_PILL_DEMO_LINES_ELEVEN, VOXT_PILL_DEMO_LINES_OVER][phase]}
+          {@const shownCount = Math.min(writtenCount, VOXT_PILL_LINES_MAX)}
+          {@const firstShown = writtenCount - shownCount + 1}
+          {@const dropped = writtenCount - shownCount}
+          {@const boxH = VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + shownCount * VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y}
+          {@const px = 15}
+          {@const py = 66}
+          <rect x={px} y={py} width="270" height={boxH} rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x={px + 135} y={py + 18} text-anchor="middle" class="tag">{t('default multi-line', '默认多行')}</text>
+          {#each Array.from({ length: shownCount }, (_, i) => i) as i}
+            {@const wy = py + 42 + i * VOXT_PILL_LINE_H}
+            <line x1={px + 10} y1={wy} x2={px + 170} y2={wy} stroke="var(--line)" stroke-width="4" stroke-linecap="round" />
+            <text x={px + 182} y={wy + 4} class="tag">{t(`line ${firstShown + i}`, `第 ${firstShown + i} 行`)}</text>
+          {/each}
+          <text x={W / 2} y={py + boxH + 24} text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_LIVE_GAP} + {shownCount} × {VOXT_PILL_LINE_H} + {VOXT_PILL_LIVE_PAD_Y} + {VOXT_PILL_LIVE_PAD_Y} = {boxH}</text>
+          {#if phase >= 1}<text x={W / 2} y={py + boxH + 46} text-anchor="middle" class="detail">{t('ten lines max · 220 tall', '最多十行 · 220 高')}</text>{/if}
+          {#if dropped > 0}<text x={W / 2} y={py + boxH + 68} text-anchor="middle" class="cut">{t(`${writtenCount} written · newest ${shownCount}`, `${writtenCount} 行 · 最新 ${shownCount} 行`)}</text>{/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: layout.go; overlay_size.go.', '出处：layout.go；overlay_size.go。')}</text>
+        {/if}
+
+      {:else if step === 4}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('MODEL ENDED: THE REST CATCHES UP', '模型写完：剩下的补上')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('30–160 a second live · tail max(2 × left, 160)', '实时 30–160 · 尾巴 max(2 × 剩余, 160)')}</text>
         {#if !phone}
@@ -349,7 +404,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay_stream.go.', '出处：overlay_stream.go。')}</text>
         {/if}
 
-      {:else if step === 4}
+      {:else if step === 5}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WHAT THE PILL WAITS FOR', '浮窗在等什么')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t(`the note starts ${VOXT_PILL_WAIT_NOTE_MS} ms after the session starts`, `会话开始 ${VOXT_PILL_WAIT_NOTE_MS} 毫秒后才提示`)}</text>
         {#if !phone}
