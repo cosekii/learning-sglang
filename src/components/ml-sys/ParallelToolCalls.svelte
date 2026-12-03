@@ -41,6 +41,14 @@
     foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
     mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
     phaseCount: 4, desktopH: 580, phoneH: 700,
+  }, {
+    caption: "In this failure example, finally releases both created instances. A's exception prevents both responses from being tokenized.",
+    captionZh: '在这个失败例中，finally 释放两个已创建实例。A 的异常使两个响应都不编码。',
+    title: 'One exception discards the whole tool block', titleZh: '一个异常丢弃整个工具块',
+    mobileTitle: 'A fails · neither response is appended', mobileTitleZh: 'A 失败 · 两个响应都不追加',
+    foot: 'Separate failure example · release failures not expanded.', footZh: '独立失败例 · 不展开 release 自身失败。',
+    mobileFoot: 'Separate failure · release failure not expanded.', mobileFootZh: '独立失败例 · 不展开释放失败。',
+    phaseCount: 4, desktopH: 600, phoneH: 700,
   }];
   let step = $state(0);
   $effect(() => {
@@ -264,6 +272,36 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
+      {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 36} y="58" class="label">NEW CONSTRUCTED EXAMPLE · {t('A raises an exception', 'A 抛出异常')}</text>
+        <text x={phone ? 18 : 36} y="112" class="small strong">A · 120 ms</text>
+        <rect data-failure-a x={barX} y="94" width={N.PARALLEL_TOOLS.aMs * timeScale} height="30" rx="6" fill="var(--accent-soft)" stroke={phase >= 1 ? 'var(--eos)' : 'var(--accent)'} />
+        <text x={phone ? 18 : 36} y="148" class="tiny">{phase >= 1 ? 'Exception_A · finally: release(iA)' : 'executing A · iA created'}</text>
+        <text x={phone ? 18 : 36} y="212" class="small strong">B · 80 ms</text>
+        <rect data-failure-b x={barX} y="194" width={N.PARALLEL_TOOLS.bMs * timeScale} height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text data-failure-b-release x={phone ? 18 : 36} y="248" class="tiny">R_B · finally: release(iB)</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <line x1={barX + N.PARALLEL_TOOLS.aMs * timeScale} y1="84" x2={barX + N.PARALLEL_TOOLS.aMs * timeScale} y2="142" stroke="var(--eos)" stroke-width="2" />
+          <text x={W / 2} y="286" text-anchor="middle" class="small strong">{t('both created instances reach finally', '两个已创建实例都进入 finally')}</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <rect x={phone ? 25 : 160} y="320" width={phone ? 250 : 400} height="70" rx="11" fill="var(--panel)" stroke="var(--eos)" />
+          <text x={W / 2} y="349" text-anchor="middle" class="tiny">gather · invocation order</text>
+          <text data-failure-results x={W / 2} y="376" text-anchor="middle" class="result">[Exception_A, R_B]</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x={phone ? 25 : 100} y="430" width={phone ? 250 : 520} height="90" rx="11" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="5 3" />
+          <text data-no-tool-append x={W / 2} y="462" text-anchor="middle" class="small strong">{t('no T_A or T_B · not tokenized', '没有 T_A 或 T_B · 不编码')}</text>
+          {#if phone}
+            <text x={W / 2} y="488" text-anchor="middle" class="tiny">M1 stays · mask 1, 1, 1</text>
+            <text x={W / 2} y="510" text-anchor="middle" class="tiny">R_B not appended</text>
+          {:else}
+            <text x={W / 2} y="494" text-anchor="middle" class="small">M1 stays · mask 1, 1, 1 · R_B not appended</text>
+          {/if}
+          <text x={W / 2} y={H - 76} text-anchor="middle" class="tiny">{t('one failed call removes the whole tool block', '一个失败调用使整组工具块不追加')}</text>
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which masks survive on success?', '下一步：成功时保留哪些 mask？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

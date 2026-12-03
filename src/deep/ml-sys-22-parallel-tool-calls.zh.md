@@ -146,3 +146,37 @@ $$used+tool=3+(2+2)=7<12$$
 下一步另起一个失败例：一个调用在兄弟调用成功后抛出异常。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:99-121`；严格容量边界见 ML Systems 第 21 章第 4 步。
+
+## 第 5 步 · 一个异常丢弃整个工具块
+
+**一句话。** 在独立失败例中，两个已创建实例都进入 `finally`，但 A 返回的异常使两个工具响应都不编码。
+
+### 图上是什么
+
+- 这是新的构造例，不是第 4 步成功请求的后续相位。B 仍在 80 ms 成功，A 这次在 120 ms 抛出异常。
+- B 的成功路径进入 `finally: tool.release(i_B)`，产生 $R_B$。A 的异常被捕获后也进入 `finally: tool.release(i_A)`，因为 $i_A$ 已创建。
+- `_call_tool(A)` 把异常作为值返回。按调用顺序汇总的结果是 `[Exception_A,R_B]`。
+- `any(isinstance(r, Exception))` 检查让 agent loop 在 `apply_chat_template` 前停止。无论 $R_A$ 还是成功的兄弟响应 $R_B$，都不会变成 token ID。
+- M1 的 3 个模型 ID 和对应 mask 1 保留。这个失败例不会再调用第二次模型。
+
+### 公式与符号
+
+$$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_before\_tokenization}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $Exception_A$ | `_call_tool(A)` 返回的异常 | 构造执行失败 |
+| $R_B$ | 成功的兄弟工具响应 | 构造 B 输出；不追加 |
+| M1 | 工具解析前已经追加的模型片段 | 第 2 步：3 个 ID，mask 1 |
+
+### 代入图上的数
+
+本例创建 2 个实例，并尝试释放 2 次。一个响应成功，一个调用失败。追加的工具响应数是 0，所以 M1 后新增的工具 token 数也是 0。
+
+图中只覆盖 `_call_tool` 内捕获的异常。`release` 失败可能逃出该函数，本步不展开。`gather` 默认 `return_exceptions=False`，图中也不声称剩余任务会被自动取消。
+
+### 接下来
+
+下一步回到成功路径，读取完整的模型与工具 mask 记录。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:102-113,136-166`。

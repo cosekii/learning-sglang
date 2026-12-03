@@ -146,3 +146,37 @@ The block fits, so all four tool IDs join `prompt_ids` and `response_ids` with m
 The next step starts a separate failure example. One call raises an exception after its sibling succeeds.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:99-121`; ML Systems Ch. 21 Step 4 for the strict fit boundary.
+
+## Step 5 · One exception discards the whole tool block
+
+**One sentence.** In a separate failure example, both created instances reach `finally`, but A's returned exception prevents both tool responses from being tokenized.
+
+### On the stage
+
+- This is a new constructed example, not a later phase of Step 4's successful request. B again succeeds at 80 ms; A now raises at 120 ms.
+- B's success reaches `finally: tool.release(i_B)` and produces $R_B$. A's caught exception still reaches `finally: tool.release(i_A)` because $i_A$ was created.
+- `_call_tool(A)` returns the exception as a value. The invocation-ordered gathered list is `[Exception_A,R_B]`.
+- The `any(isinstance(r, Exception))` check breaks the agent loop before `apply_chat_template`. Neither $R_A$ nor the successful sibling $R_B$ becomes token IDs.
+- M1's three model IDs and their mask-1 entries remain. No second model generation happens in this failure example.
+
+### Formula and symbols
+
+$$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_before\_tokenization}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $Exception_A$ | Exception returned by `_call_tool(A)` | Constructed execute failure |
+| $R_B$ | Successful sibling response | Constructed B output; not appended |
+| M1 | Model span already appended before tool parsing | Step 2: 3 IDs with mask 1 |
+
+### The numbers on the stage
+
+Two instances are created and two releases are attempted in this example. One response succeeds and one call fails. The number of appended tool responses is zero, so the tool-token count added to M1 is also zero.
+
+The figure covers exceptions caught inside `_call_tool`. A `release` failure can escape that function and is not expanded. With `gather`'s default `return_exceptions=False`, this figure also does not claim automatic cancellation of remaining tasks.
+
+### Next
+
+The next step returns to the successful path and reads the complete model-and-tool mask record.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:102-113,136-166`.
