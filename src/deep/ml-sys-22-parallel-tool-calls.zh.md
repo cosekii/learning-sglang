@@ -37,3 +37,40 @@ $$T_{saved}=200-120=80\ \mathrm{ms}$$
 下一步跟着解析结果进入 `asyncio.gather`，并检查并行调用数上限。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-102`。
+
+## 第 2 步 · 解析两个调用并检查上限
+
+**一句话。** 解析器按模型输出顺序得到 A 和 B，两者都在本例 `max_parallel_calls = 2` 的上限内。
+
+### 图上是什么
+
+- 模型片段 M1 含有两个工具调用对象。Hermes 解析器按文本顺序读出有效调用，得到列表 `[A,B]`。
+- `max_parallel_calls` 限制本轮选取多少个解析结果。本例配置为 2。
+- 选中的列表仍是 `[A,B]`；选择过程不按工具时长或完成先后排序。
+- loop 为每个选中的调用创建一个 `_call_tool` coroutine 对象，再把两个对象交给 `asyncio.gather`。
+
+### 公式与符号
+
+$$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C$ | 本轮 gather 选中的调用 | 固定列表切片；构造 A 和 B |
+| `max_parallel_calls` | 一轮最多选取的调用数 | 构造配置：2 |
+| A、B | 按模型输出顺序解析的工具调用 | 构造 M1 |
+
+### 代入图上的数
+
+$$|[A,B]|=2=max\_parallel\_calls$$
+
+两个调用恰好都在上限内。解析和数量检查都不执行工具。创建 coroutine 对象本身也不证明工具已经完成或产生了结果。
+
+### 范围 · 未画出
+
+实现使用 `tool_calls[:max_parallel_calls]` 切片。若有第三个解析结果，它会被丢弃，不会排进之后的 gather。本章只画两个都在上限内的调用，不展开格式错误的调用。
+
+### 接下来
+
+两个 coroutine 对象进入 `asyncio.gather`。下一步用同一把构造时间尺，跟随它们的创建、执行和释放。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-102` 和 `tool_parser.py:82-106`。

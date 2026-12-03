@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-22-parallel-tool-calls');
 
 Step 1 uses constructed durations of 120 ms and 80 ms. The serial 200 ms and ideally overlapped 120 ms comparisons assume cooperative tasks and zero scheduling overhead. They explain the cost shape; they are not measurements or a claim that verl contains a serial implementation. Implementation claims use `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`. This chapter has no direct zero-to-sglang counterpart.
 
+Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. The parser returns valid calls in textual order, and `tool_calls[:max_parallel_calls]` selects the gathered subset. The constructed A and B both fit the limit of two. Extra-call truncation and malformed calls are outside the drawn example.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步构造 120 ms 和 80 ms 两个调用时长。串行 200 ms 与理想并行 120 ms 的对照假设任务会主动让出执行权，调度开销为 0。它们只解释成本形状，不是实测，也不表示 verl 里存在串行实现。实现结论固定到 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`。本章没有直接对应的 zero-to-sglang 章节。
+
+第 2 步依据 `tool_parser.py:82-106` 和 `tool_agent_loop.py:92-102`。解析器按文本顺序返回有效调用，`tool_calls[:max_parallel_calls]` 选出本轮 gather 的子集。构造的 A 和 B 都在上限 2 内；超额截断和格式错误的调用不在图例中。
 
 </details>

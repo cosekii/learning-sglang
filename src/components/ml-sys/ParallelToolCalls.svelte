@@ -17,6 +17,14 @@
     foot: 'Constructed times · zero scheduling overhead · not a benchmark.', footZh: '构造时长 · 调度开销为 0 · 不是实测。',
     mobileFoot: 'Constructed · zero overhead · not measured.', mobileFootZh: '构造例 · 开销为 0 · 未实测。',
     phaseCount: 4, desktopH: 500, phoneH: 640,
+  }, {
+    caption: 'The parser finds A and B in model output order. The cap allows two, so both enter gather.',
+    captionZh: '解析器按模型输出顺序找到 A 和 B。上限允许两个，所以两者都进入 gather。',
+    title: 'Parse two calls, then check the cap', titleZh: '解析两个调用，再检查数量上限',
+    mobileTitle: 'A and B fit the parallel-call cap', mobileTitleZh: 'A 和 B 都在并行上限内',
+    foot: 'Both calls fit; cap truncation is not expanded.', footZh: '两个调用都在上限内；不展开超额截断。',
+    mobileFoot: 'Two calls fit · truncation not expanded.', mobileFootZh: '两个均在上限内 · 不展开截断。',
+    phaseCount: 4, desktopH: 520, phoneH: 700,
   }];
   let step = $state(0);
   $effect(() => {
@@ -97,6 +105,63 @@
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which line starts both calls?', '下一步：哪一行代码让两个调用一起开始？')}</text>
       {/if}
+      {#if step === 1}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('The parser keeps model output order.', '解析器保持模型输出顺序。')}</text>
+        {#if !phone}
+          <rect x="36" y="110" width="170" height="100" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="121" y="140" text-anchor="middle" class="small strong">model span M1</text>
+          <text x="121" y="174" text-anchor="middle" class="mono">… A … B …</text>
+          <text x="121" y="196" text-anchor="middle" class="tiny">{t('textual order', '文本顺序')}</text>
+          <line x1="206" y1="160" x2="258" y2="160" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" opacity={phase >= 1 ? 1 : 0} />
+          <rect x="270" y="95" width="180" height="180" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="360" y="125" text-anchor="middle" class="small strong">parsed calls</text>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x="295" y="145" width="130" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text data-parsed-a x="360" y="170" text-anchor="middle" class="small strong">0 → A</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="295" y="198" width="130" height="38" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text data-parsed-b x="360" y="223" text-anchor="middle" class="small strong">1 → B</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <line x1="450" y1="160" x2="498" y2="160" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" />
+            <rect x="510" y="95" width="174" height="180" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="597" y="126" text-anchor="middle" class="tiny">max_parallel_calls</text>
+            <text x="597" y="155" text-anchor="middle" class="result">= 2</text>
+            <text x="597" y="190" text-anchor="middle" class="small">2 calls ≤ 2</text>
+            <text data-selected-calls x="597" y="230" text-anchor="middle" class="small strong">selected [A, B]</text>
+            <rect x="150" y="340" width="420" height="78" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="360" y="374" text-anchor="middle" class="mono">asyncio.gather(</text>
+            <text x="360" y="398" text-anchor="middle" class="mono">_call_tool(A), _call_tool(B))</text>
+          </g>
+        {:else}
+          <rect x="50" y="90" width="200" height="80" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="150" y="120" text-anchor="middle" class="small strong">model span M1</text>
+          <text x="150" y="150" text-anchor="middle" class="mono">… A … B …</text>
+          <line x1="150" y1="170" x2="150" y2="198" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" opacity={phase >= 1 ? 1 : 0} />
+          <rect x="50" y="210" width="200" height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="238" text-anchor="middle" class="small strong">parsed calls</text>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x="75" y="252" width="150" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text data-parsed-a x="150" y="275" text-anchor="middle" class="small strong">0 → A</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="75" y="302" width="150" height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text data-parsed-b x="150" y="325" text-anchor="middle" class="small strong">1 → B</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <line x1="150" y1="360" x2="150" y2="388" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" />
+            <rect x="50" y="400" width="200" height="130" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="150" y="428" text-anchor="middle" class="tiny">max_parallel_calls = 2</text>
+            <text x="150" y="460" text-anchor="middle" class="small">2 calls ≤ 2</text>
+            <text data-selected-calls x="150" y="500" text-anchor="middle" class="small strong">selected [A, B]</text>
+            <rect x="25" y="570" width="250" height="66" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="598" text-anchor="middle" class="mono">asyncio.gather(</text>
+            <text x="150" y="620" text-anchor="middle" class="mono">_call_tool(A), _call_tool(B))</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: when does each call finish?', '下一步：每个调用何时完成？')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -109,7 +174,8 @@
   .label, .small { font-size: 13px; fill: var(--fg); }
   .tiny { font-size: 11px; fill: var(--fg); }
   .strong { font-weight: 650; }
-  .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
+  .mono, .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .result { font-size: 15px; }
   .reveal { transition: opacity 400ms; }
   @media (min-width: 601px) { .footnote { font-size: 14px; } }
   @media (max-width: 600px) {

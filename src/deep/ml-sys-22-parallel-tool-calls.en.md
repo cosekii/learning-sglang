@@ -37,3 +37,40 @@ The serial panel is a comparison constructed for this chapter, not a second impl
 The next step follows the parser's output into `asyncio.gather` and checks the configured parallel-call limit.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-102`.
+
+## Step 2 · Parse two calls and check the cap
+
+**One sentence.** The parser produces A and B in model output order, and both fit this example's `max_parallel_calls = 2` limit.
+
+### On the stage
+
+- Model span M1 contains two tool-call objects. The Hermes parser reads valid calls in textual order and returns the list `[A,B]`.
+- `max_parallel_calls` limits how many parsed calls enter this iteration. This example configures 2.
+- The selected list stays `[A,B]`; selection does not sort by tool duration or completion time.
+- The loop creates one `_call_tool` coroutine per selected call and passes both coroutine objects to `asyncio.gather`.
+
+### Formula and symbols
+
+$$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C$ | Selected calls for this gathered iteration | Pinned list slice; constructed A and B |
+| `max_parallel_calls` | Maximum selected calls in one iteration | Constructed configuration: 2 |
+| A, B | Parsed tool calls in model output order | Constructed M1 |
+
+### The numbers on the stage
+
+$$|[A,B]|=2=max\_parallel\_calls$$
+
+Both calls fit exactly. The parser and cap do not execute either tool. Creating a coroutine object also does not by itself prove that the tool has finished or produced a response.
+
+### Scope · not drawn
+
+The implementation slices `tool_calls[:max_parallel_calls]`. A third parsed call would be dropped rather than queued for a later gather. This chapter draws only the two-call case that fits. Malformed-call handling is not expanded.
+
+### Next
+
+The two coroutine objects now enter `asyncio.gather`. The next step follows their create, execute and release phases on the same constructed time scale.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-102` and `tool_parser.py:82-106`.
