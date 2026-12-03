@@ -38,3 +38,37 @@ $$t_i=\text{第 }i\text{ 个请求的完成时刻},\qquad t_4=4\ \mathrm{s},\qqu
 第 2 步启动 6 个请求任务和 1 个监控任务，并用一个非默认采样率算出目标 4 份。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `rlhf/verl/multi-turn/release_log/over_sample.md` 设计思路节。
+
+## 第 2 步 · 启动 6 个任务和 1 个监控
+
+**一句话。** 实验把每个请求包装成一个受监控的任务，再加一个数量监控，并算出要收集多少份完成结果。
+
+### 图上是什么
+
+- task 是一个请求从启动到结束的工作。6 张请求卡从等待启动变成运行中。
+- monitor 是另一个负责查看 `completed_count` 的任务，不是第 7 个用户请求。
+- 目标卡计算 `int(6 × 0.8) = 4`。这个构造比率不是固定源码的默认值。
+- 末相有 6 个请求任务和 1 个监控任务，计数仍为 0。
+
+### 公式与符号
+
+$$T=\operatorname{int}(N_{req}\times r)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $T$ | 要收集的请求任务完成数 | `target_completion` |
+| $N_{req}$ | 请求任务数 | 输入的 6 个请求 |
+| $r$ | 从环境读取的超额采样率 | 本章构造为 0.8 |
+| $\operatorname{int}$ | 向零截断 | 固定实现中的 Python `int()` |
+
+### 代入图上的数
+
+$$T=\operatorname{int}(6\times0.8)=\operatorname{int}(4.8)=4$$
+
+固定默认值是 $r=1$，会得到 $T=6$。本章特意使用 0.8，让达到目标时还剩两个请求未完成。实现没有限制比率范围：足够小的正数可以得到 $T=0$。这个无效配置**不在本步展开**。
+
+### 接下来
+
+第 3 步用 `completion_lock` 让检查并更新计数的过程逐个执行，再展示晚到的成功结果变成 padding。
+
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1179-1186`。

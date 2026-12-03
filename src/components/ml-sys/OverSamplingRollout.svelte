@@ -18,6 +18,14 @@
     foot: 'Constructed seconds · target time is not total runtime.', footZh: '构造秒数 · 达到目标的时刻不是总运行时间。',
     mobileFoot: 'Constructed seconds · runtime not measured.', mobileFootZh: '构造秒数 · 未测总运行时间。',
     phaseCount: 4, desktopH: 600, phoneH: 750,
+  }, {
+    caption: 'The experiment starts six request tasks and one monitor. The target is int(6 × 0.8) = 4.',
+    captionZh: '实验启动 6 个请求任务和 1 个监控任务。目标是 int(6 × 0.8) = 4。',
+    title: 'Start six tasks and one monitor', titleZh: '启动 6 个任务和 1 个监控',
+    mobileTitle: '6 request tasks + 1 monitor', mobileTitleZh: '6 个请求任务 + 1 个监控',
+    foot: 'OVER_SAMPLE_RATE = 0.8 is constructed · pinned default is 1.', footZh: 'OVER_SAMPLE_RATE = 0.8 是构造值 · 固定源码默认是 1。',
+    mobileFoot: 'Constructed rate 0.8 · pinned default 1.', mobileFootZh: '构造比率 0.8 · 固定默认 1。',
+    phaseCount: 4, desktopH: 650, phoneH: 870,
   }];
   let step = $state(0);
   $effect(() => {
@@ -93,6 +101,32 @@
           <text x={W / 2} y={phone ? 704 : 548} text-anchor="middle" class="small strong">{t('Next: who watches the count and stops the rest?', '下一步：谁盯着数量并停掉其余请求？')}</text>
         </g>
       {/if}
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('task = one request\'s work from start to finish', 'task = 一个请求从启动到结束的工作')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 80 : 82} class="tiny">{t('monitor = watches how many tasks have finished', 'monitor = 盯着已经结束的 task 数量')}</text>
+        <rect x={phone ? 20 : 190} y={phone ? 102 : 100} width={phone ? 260 : 340} height="68" rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 132 : 130} text-anchor="middle" class="small strong">target_completion</text>
+        <text x={W / 2} y={phone ? 156 : 154} text-anchor="middle" class="result">int(6 × {T.rate}) = {T.target}</text>
+        {#each T.requestIds as id, i}
+          {@const x = phone ? 20 : 30 + (i % 2) * 345}
+          {@const y = phone ? 194 + i * 82 : 198 + Math.floor(i / 2) * 92}
+          <rect {x} {y} width={phone ? 260 : 315} height={phone ? 64 : 70} rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          {#if i === 0}<rect x={x + 14} y={y + 13} width="13" height="13" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
+          <text x={x + (i === 0 ? 35 : 14)} y={y + 26} class="small strong">task {id}</text>
+          <text data-task-status={id} x={x + (phone ? 246 : 301)} y={y + 26} text-anchor="end" class="tiny">{phase >= 1 ? t('running', '运行中') : t('waiting', '等待启动')}</text>
+          <text x={x + 14} y={y + (phone ? 50 : 52)} class="tiny">{t('one request', '一个请求')}</text>
+        {/each}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 190} y={phone ? 700 : 488} width={phone ? 260 : 340} height="72" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <rect x={W / 2 - 91} y={phone ? 714 : 502} width="13" height="13" rx="3" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2 + 10} y={phone ? 730 : 518} text-anchor="middle" class="small strong">monitor_task</text>
+          <text x={W / 2} y={phone ? 754 : 542} text-anchor="middle" class="tiny">{t('watch completed_count', '盯着 completed_count')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 804 : 590} text-anchor="middle" class="result">6 tasks + 1 monitor · count 0 / {T.target}</text>
+          <text x={W / 2} y={phone ? 830 : 616} text-anchor="middle" class="small strong">{t('Next: how does the count change without conflicts?', '下一步：数量怎样更新而不互相冲突？')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -107,7 +141,10 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 15px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 400ms; }
-  @media (min-width: 601px) { .footnote { font-size: 13px; } }
+  @media (min-width: 601px) {
+    .footnote { font-size: 13px; }
+    .viz[data-animation-step="1"] .tiny { font-size: 13px; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }

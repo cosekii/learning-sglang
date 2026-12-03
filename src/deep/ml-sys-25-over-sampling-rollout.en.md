@@ -38,3 +38,37 @@ The source uses a real 0.1-second polling interval, while the six completion tim
 Step 2 starts six request tasks and one monitor, and derives the target of four from a non-default sampling rate.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1155-1177,1179-1213`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/release_log/over_sample.md`, design section.
+
+## Step 2 · Start six tasks and one monitor
+
+**One sentence.** The experiment wraps each request in a monitored task, adds one count watcher, and derives how many completed tasks it wants.
+
+### On the stage
+
+- A task is one request's work from start to finish. Six request cards change from waiting to running.
+- The monitor is a separate task that watches `completed_count`; it is not a seventh user request.
+- The target card evaluates `int(6 × 0.8) = 4`. This constructed rate is not the pinned default.
+- The final phase has six request tasks and one monitor, with the counter still at zero.
+
+### Formula and symbols
+
+$$T=\operatorname{int}(N_{req}\times r)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T$ | Target number of completed request tasks | `target_completion` |
+| $N_{req}$ | Number of request tasks | Six input requests |
+| $r$ | Over-sample rate read from the environment | Constructed as 0.8 for this chapter |
+| $\operatorname{int}$ | Truncate toward zero | Python `int()` in the pinned implementation |
+
+### The numbers on the stage
+
+$$T=\operatorname{int}(6\times0.8)=\operatorname{int}(4.8)=4$$
+
+The pinned default is $r=1$, which would give $T=6$. This chapter deliberately uses 0.8 to leave two requests unfinished at the target. The implementation does not clamp the rate: a sufficiently small positive rate can produce $T=0$. That invalid configuration is **not expanded in this deep dive**.
+
+### Next
+
+Step 3 uses `completion_lock` to serialize the count check and increment, then shows a late success becoming padding.
+
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:86,1102-1106,1179-1186`.
