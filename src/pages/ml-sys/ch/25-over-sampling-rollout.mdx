@@ -19,6 +19,8 @@ Step 2 follows `run_with_cancellation` at `sglang_rollout.py:1179-1186`: it crea
 
 Step 3 follows the successful branch at `sglang_rollout.py:1124-1140`. After `_async_rollout_a_request` returns, a worker enters `completion_lock`, checks the count and increments it if the target has not been reached. The first four successful workers through that section keep real results. A later success finds count 4 and returns padding instead. The stage constructs lock-entry order A, B, C, D; it does not infer that order from engine timestamps. The late-E race is separate from the main cancellation example. Exception counting belongs to Step 6.
 
+Step 4 follows `monitor_and_cancel` at `sglang_rollout.py:1155-1177`. At the next poll after count 4, it calls `task.cancel()` on E and F, then awaits `abort_request(abort_all=True)`. The wrapper at `:175-188` calls the tokenizer manager synchronously. `abort_all` covers all running requests on that engine, so the stage includes unrelated request X rather than implying a batch-scoped abort. Normal tool finalization at `:1007-1020` has no surrounding `finally`; this step does not claim tool cleanup.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows the successful branch at `sglang_rollout.py:1124-1140`. After `_a
 第 2 步依据 `sglang_rollout.py:1179-1186` 的 `run_with_cancellation`：每个请求创建一个 `process_request_with_monitoring` 任务，然后再创建一个监控任务。目标数量由 `:1102-1106` 的 `int(total_requests * OVER_SAMPLE_RATE)` 得出。舞台选择 0.8，所以 6 个请求得到 `int(4.8) = 4`。`:86` 的固定环境默认值是 1，不是 0.8。
 
 第 3 步依据 `sglang_rollout.py:1124-1140` 的成功分支。`_async_rollout_a_request` 返回后，worker 进入 `completion_lock`，检查计数；如果还没达到目标，就把计数加 1。前 4 个经过这段代码的成功 worker 保留真实结果。更晚的成功结果发现计数已经是 4，就返回 padding。舞台构造的进锁顺序是 A、B、C、D，不从 engine 时间戳推断这个顺序。晚到 E 的竞态与主取消例分开。异常计数放到第 6 步。
+
+第 4 步依据 `sglang_rollout.py:1155-1177` 的 `monitor_and_cancel`。计数到 4 后的下一次轮询先对 E 和 F 调用 `task.cancel()`，再等待 `abort_request(abort_all=True)`。`:175-188` 的包装同步调用 tokenizer manager。`abort_all` 覆盖该 engine 上所有运行中的请求，所以舞台加入无关请求 X，避免把中止范围误画成只有本批。`:1007-1020` 的正常 tool 收尾没有外层 `finally`；本步不声称 tool 已清理。
 
 </details>

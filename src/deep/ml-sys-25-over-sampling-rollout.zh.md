@@ -113,3 +113,43 @@ $$c<T\implies c\leftarrow c+1$$
 第 4 步到达监控的下一次轮询，取消未完成的 E 和 F，并展示 `abort_all=True` 对整个 engine 的影响。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1124-1140,1155-1158`。
+
+## 第 4 步 · 取消 task，再中止 engine 工作
+
+**一句话。** 监控取消两个未完成的 Python task，再单独要求 engine 中止所有运行中的请求，包括本批之外的工作。
+
+### 图上是什么
+
+- 4.1 秒时，监控醒来并看到 `completed_count = 4 / 4`。
+- E 和 F 通过 `task.cancel()` 逐个从运行中变成已取消。
+- 随后 engine 收到 `abort_request(abort_all=True)`。X 是同一 engine 上的无关请求，也会变成已中止。
+- 红色虚线卡表示停止的工作，不把取消 task 和中止 engine 当成同一个操作。
+
+### 公式与符号
+
+$$E,F\xrightarrow{task.cancel()}\text{已取消}$$
+
+$$q\xrightarrow{abort\_all=True}\text{已中止}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $q$ | 一个请求 task 或 engine 请求 | 图上的 E、F 和 X |
+| $\operatorname{running}(\text{engine})$ | engine 上所有运行中的请求 | `abort_all=True`，没有本批过滤 |
+| $E,F$ | 本批未完成的 task | 第 3 步 |
+| $X$ | 同一 engine 上的无关工作 | 为展示 engine 全量边界而构造 |
+
+### 代入图上的数
+
+| 时刻 | 执行者 | 动作 | 结果 |
+|---|---|---|---|
+| 4.0 秒 | D | 第 4 份真实结果 | `count = 4` |
+| 4.1 秒 | 监控 | `task.cancel()`：E → F | 2 个 task 已取消 |
+| 取消之后 | 监控与 engine | `abort_all=True` | E、F 和 X 停止 |
+
+正常请求路径会调用 `tool.calc_reward` 和 `tool.release`，但这段顺序没有外层 `finally`。取消或失败的请求可能绕过它。tool 清理和 tool 层取消**不在本步展开**，舞台也不声称清理已经完成。
+
+### 接下来
+
+第 5 步按原请求顺序收集 task 结果，把取消的行替换成 padding，并在 `finally` 中停止监控。
+
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout.py:175-188,1007-1020,1155-1177`。

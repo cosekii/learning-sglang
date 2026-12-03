@@ -113,3 +113,43 @@ The lock orders the check-and-increment sections, not the engines' completion ti
 Step 4 reaches the monitor's next poll, cancels unfinished E and F, and shows the engine-wide effect of `abort_all=True`.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1124-1140,1155-1158`.
+
+## Step 4 · Cancel tasks, then abort the engine
+
+**One sentence.** The monitor cancels the two unfinished Python tasks and separately asks the engine to abort every running request, including work outside this batch.
+
+### On the stage
+
+- At 4.1 seconds, the monitor wakes with `completed_count = 4 / 4`.
+- E and F change from running to cancelled one at a time through `task.cancel()`.
+- The engine then receives `abort_request(abort_all=True)`. X is an unrelated request on the same engine, and it changes to aborted too.
+- The red dashed cards mark stopped work. They do not claim that cancellation and abort are one operation.
+
+### Formula and symbols
+
+$$E,F\xrightarrow{task.cancel()}\text{cancelled}$$
+
+$$q\xrightarrow{abort\_all=True}\text{aborted}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $q$ | A request task or engine request | E, F and X on the stage |
+| $\operatorname{running}(\text{engine})$ | All running requests on the engine | `abort_all=True`, not a batch filter |
+| $E,F$ | Unfinished tasks in this batch | Step 3 |
+| $X$ | Unrelated work on the same engine | Constructed to show the engine-wide boundary |
+
+### The numbers on the stage
+
+| Time | Actor | Action | Result |
+|---|---|---|---|
+| 4.0 s | D | Fourth real result | `count = 4` |
+| 4.1 s | Monitor | `task.cancel()`: E → F | 2 tasks cancelled |
+| After cancellation | Monitor and engine | `abort_all=True` | E, F and X stop |
+
+The normal request path calls `tool.calc_reward` and `tool.release`, but that sequence has no surrounding `finally`. A cancelled or failed request can bypass it. Tool cleanup and tool-level cancellation are **not expanded in this deep dive**, and the stage makes no cleanup claim.
+
+### Next
+
+Step 5 gathers the task results in original request order, replaces cancelled rows with padding and stops the monitor in `finally`.
+
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:175-188,1007-1020,1155-1177`.
