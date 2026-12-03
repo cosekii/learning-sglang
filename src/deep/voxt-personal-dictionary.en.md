@@ -371,9 +371,48 @@ The picker is hidden while only one profile exists. Creating a profile is always
 
 ### Next
 
-The profiles are set. The final step asks what survives when the language model is away.
+The profiles are set. The next step imports a whole file of terms and shows how it merges.
 
-## Step 8 · What survives without the language model
+## Step 8 · Importing a file merges, it does not overwrite
+
+> **In one line:** An import matches each row to the dictionary by term, ignoring case. A new term is added, a known term only gains the aliases it lacked, and a note the user already wrote is kept.
+
+### On the stage
+
+- The left card is the file being imported: a known row `Priya · Preya · note: a friend`, a new row `Kubernetes · k8s`, and an empty row.
+- The right card is the dictionary after the import. `Priya` gains the alias `Preya` next to `Preeya` and keeps its note `on the design team`; `Kubernetes` is added.
+- The empty row is skipped, and the bottom strip counts `added 1 · updated 1 · skipped 1`.
+- **import** is the new word here: a file of rows joined into the dictionary.
+
+### What Import and Merge do
+
+`Import` reads CSV or text and drops rows that fail `Check` — an empty term, a term with a newline, or one longer than `MaxTermChars = 80` runes — counting them as skipped (`dict.go:165-177`). Before that it trims the UTF-8 BOM and refuses a file that is not UTF-8 (`dict.go:166-169`). Text reads one term per line as `Term = alias, alias`, with `#` and `//` comments and a tab fallback; CSV reads `term, aliases, note, enabled`, by a header naming those columns or in that order (`dict.go:178-227`, `230-251`). A file with more than `MaxImportRows = 10000` terms is an error, not a silent cut (`dict.go:26-29`).
+
+`Merge` builds a map from the existing terms, keyed by the lower-cased, trimmed term string (`dict.go:267-272`). A row whose key is absent is appended as a new term and counted in `added`. A row whose key is present goes through `Clean` with the existing aliases plus the imported ones, so it gains only the aliases it lacked; the note is filled only when the existing note is empty (`dict.go:284-297`). The existing note and switch are never overwritten, and a row that changes nothing is not counted as updated.
+
+| File row | Dictionary before | Dictionary after | Count |
+|---|---|---|---|
+| `Priya, Preya, a friend, true` | `Priya`, alias `Preeya`, note `on the design team` | adds `Preya`; keeps the note | updated |
+| `Kubernetes, k8s, , true` | absent | `Kubernetes`, alias `k8s` | added |
+| `, , , true` | — | dropped by `Check` | skipped |
+
+$$\text{added} = 1,\qquad \text{updated} = 1,\qquad \text{skipped} = 1$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| added | rows whose term was absent and got appended | `dict.go:277-282` |
+| updated | known rows that gained an alias or a note | `dict.go:284-297` |
+| skipped | rows that failed `Check` inside `Import` | `dict.go:170-177` |
+
+### Export
+
+`Export` writes the same rows back: CSV with a UTF-8 BOM and the header `term, aliases, note, enabled`, aliases joined by `; ` (`dict.go:148-155`); or text, `Term = alias, alias` per line, a disabled term prefixed with `#` (`dict.go:134-147`). Export is not animated here; the stage only says these rows round-trip.
+
+### Next
+
+The import is merged. The final step asks what survives when the language model is away.
+
+## Step 9 · What survives without the language model
 
 > **In one line:** Speech hints and alias replacement run outside the language model and survive its failure; the glossary and dictionary notes vanish with it.
 

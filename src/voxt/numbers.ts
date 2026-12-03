@@ -166,6 +166,16 @@ export const VOXT_DICT_PROFILE_SHARED = 2;
 // Public limits (Voxt/internal/dict/dict.go; Voxt/internal/compose/compose.go).
 export const VOXT_DICT_MAX_TERM_CHARS = 80;
 export const VOXT_DICT_MAX_ALIASES = 10;
+export const VOXT_DICT_MAX_IMPORT_ROWS = 10000;
+
+// Constructed dictionary-import example (Voxt/internal/dict/dict.go Import/Merge/Export).
+export const VOXT_DICT_IMPORT_NEW_TERM = 'Kubernetes';
+export const VOXT_DICT_IMPORT_NEW_ALIAS = 'k8s';
+export const VOXT_DICT_IMPORT_ALIAS = 'Preya';
+export const VOXT_DICT_IMPORT_NOTE = 'a friend';
+export const VOXT_DICT_IMPORT_ADDED = 1;
+export const VOXT_DICT_IMPORT_UPDATED = 1;
+export const VOXT_DICT_IMPORT_SKIPPED = 1;
 export const VOXT_DICT_GLOSSARY_ALL_UP_TO = 30;
 export const VOXT_DICT_GLOSSARY_MAX_TERMS = 60;
 export const VOXT_DICT_GLOSSARY_MAX_BYTES = 2000;

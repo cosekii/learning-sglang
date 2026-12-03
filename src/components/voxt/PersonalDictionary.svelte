@@ -11,10 +11,14 @@
     VOXT_DICT_PROFILE_NAMES, VOXT_DICT_PROFILE_COUNT,
     VOXT_DICT_PROFILE_DEFAULT_ROWS, VOXT_DICT_PROFILE_WORK_ROWS,
     VOXT_DICT_PROFILE_ROW_ROUTES, VOXT_DICT_PROFILE_SHARED,
+    VOXT_DICT_MAX_IMPORT_ROWS,
+    VOXT_DICT_IMPORT_NEW_TERM, VOXT_DICT_IMPORT_NEW_ALIAS, VOXT_DICT_IMPORT_ALIAS,
+    VOXT_DICT_IMPORT_NOTE, VOXT_DICT_IMPORT_ADDED, VOXT_DICT_IMPORT_UPDATED, VOXT_DICT_IMPORT_SKIPPED,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const maxImportRows = VOXT_DICT_MAX_IMPORT_ROWS.toLocaleString('en-US');
   const steps = [{
     caption: 'Recognition wrote Preeya. One row maps Preeya to Priya; fixing by hand costs 11 keystrokes.',
     captionZh: '识别写成了 Preeya。词典一行把 Preeya 配到 Priya；手动改要按 11 次键。',
@@ -36,6 +40,9 @@
   }, {
     caption: 'A dictionary holds named profiles, like Default and Work. Only the active profile feeds the three routes; dictionary notes and speaking context stay shared.',
     captionZh: '词典可以分成有名字的档案，比如 Default 和 Work（profile）。三个去处只读当前档案；全词典备注和说话背景不变。',
+  }, {
+    caption: 'Importing a file adds new terms and fills gaps in known ones. It never overwrites a note you already wrote.',
+    captionZh: '导入文件会把新词加进来，并补上老词缺的别名或备注。你写过的备注不会被覆盖。',
   }, {
     caption: 'Hints and alias replacement work without the model; the glossary and dictionary notes do not. How long does Voxt keep the recording?',
     captionZh: '提示和别名替换不需要模型；术语表和全词典备注需要。Voxt 把录音留多久？',
@@ -62,6 +69,9 @@
     en: 'The dictionary has two named profiles, Default and Work. Default starts active and its three terms feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s two terms while Default’s terms wait untouched. A strip at the bottom stays shared by both: dictionary notes, which are the personal-dictionary Markdown from the previous step, and speech context, which says who is speaking and about what.',
     zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，它的三个词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的两个词条，Default 的词条原样等着。底部一条是两个档案共享的：全词典备注（也就是上一步的个人词典 Markdown）和说话背景（谁在说、说什么）。',
   }, {
+    en: 'A file comes in with three rows: a known term with a new alias and a note, a new term, and an empty row. Import matches each row to the dictionary by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, and the empty row is skipped.',
+    zh: '进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个空行。导入按词条把每行对进词典，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，空行跳过。',
+  }, {
     en: 'With the language model off or failing, the speech hints and the alias replacement still work. The glossary and dictionary-wide notes do not, because both ride in the language-model messages. The master dictionary switch turns all four off. The next chapter asks how long Voxt keeps the recording and its history.',
     zh: '语言模型关掉或失败时，语音提示和别名替换仍然有效。术语表和全词典备注不行，因为两者都随语言模型消息发送。词典总开关一关，四个都不走。下一章看 Voxt 把录音和历史留多久。',
   }];
@@ -80,9 +90,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 700, 620] : [470, 520, 430, 450, 520, 430, 500, 520])[step]);
+  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 700, 700, 620] : [470, 520, 430, 450, 520, 430, 500, 520, 520])[step]);
 
-  const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 5, 4];
+  const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 5, 5, 4];
   const PHASE_MS = 800;
   const REST_MS = 1200;
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
@@ -93,6 +103,7 @@
     [{ x: 34, y: 358, w: 232, h: 66 }, { x: 34, y: 404, w: 232, h: 22 }, { x: 34, y: 432, w: 232, h: 108 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
+    [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 392, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 52 }, { x: 20, y: 542, w: 260, h: 62 }],
     [{ x: 16, y: 68, w: 268, h: 148 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 228, w: 268, h: 128 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 536, w: 268, h: 88 }],
   ] : [
     [{ x: 348, y: 66, w: 150, h: 82 }, { x: 20, y: 240, w: 680, h: 150 }, { x: 512, y: 66, w: 188, h: 82 }],
@@ -102,6 +113,7 @@
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
+    [{ x: 20, y: 66, w: 320, h: 316 }, { x: 28, y: 126, w: 304, h: 60 }, { x: 368, y: 108, w: 324, h: 70 }, { x: 368, y: 188, w: 324, h: 64 }, { x: 20, y: 398, w: 680, h: 64 }],
     [{ x: 16, y: 68, w: 308, h: 158 }, { x: 396, y: 68, w: 308, h: 262 }, { x: 16, y: 246, w: 308, h: 140 }, { x: 396, y: 68, w: 308, h: 262 }, { x: 16, y: 396, w: 688, h: 60 }],
   ])[s];
 
@@ -584,6 +596,72 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dictionary_profiles.go · the active profile', 'dictionary_profiles.go · 当前档案') : t('Source: dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md', '出处：dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md')}</text>
 
       {:else if step === 7}
+        <text x="20" y="22" class="tag strong">{t('IMPORT A FILE · MATCH BY TERM', '导入一个文件 · 按词条对上')}</text>
+        <text x="20" y="46" class="tag">{t('New terms join; known terms only fill gaps.', '新词加进来；老词只补缺的。')}</text>
+        {#if phone}
+          <rect x="20" y="62" width="260" height="280" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="86" class="rowlabel">{t('the file you import', '你导入的文件')}</text>
+          <rect x="28" y="100" width="244" height="58" rx="7" fill="var(--faint)" />
+          <text x="40" y="122" class="tag strong">Priya · {VOXT_DICT_IMPORT_ALIAS} · {t('note:', '备注：')} {VOXT_DICT_IMPORT_NOTE}</text>
+          <text x="40" y="144" class="detail">{phase >= 1 ? t('known term · alias added', '老词条 · 补上别名') : t('a known term', '一个老词条')}</text>
+          <rect x="28" y="168" width="244" height="58" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="190" class="tag strong">{VOXT_DICT_IMPORT_NEW_TERM} · {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
+          <text x="40" y="212" class="detail">{t('a new term', '一个新词条')}</text>
+          <rect x="28" y="236" width="244" height="58" rx="7" fill="var(--faint)" />
+          <text x="40" y="258" class="tag strong">{t('(empty row)', '（空行）')}</text>
+          <text x="40" y="280" class="detail">{phase >= 3 ? t('skipped', '跳过') : t('no term', '没有词条')}</text>
+          <text x="34" y="322" class="detail">{t(`up to ${maxImportRows} rows · 80 chars per term`, `最多 ${maxImportRows} 行 · 每词条 80 字`)}</text>
+
+          <rect x="20" y="356" width="260" height="170" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="34" y="380" class="rowlabel">{t('the dictionary after', '导入后的词典')}</text>
+          <text x="34" y="406" class="tag strong" fill="var(--accent)">Priya</text>
+          <text x="34" y="428" class="detail">{phase >= 2 ? t('aliases: Preeya, Preya', '别名：Preeya、Preya') : t('alias: Preeya', '别名：Preeya')}</text>
+          <text x="34" y="452" class="detail">{t('note: on the design team', '备注：在设计团队')}{phase >= 1 ? t(' · kept', ' · 保留') : ''}</text>
+          {#if phase >= 3}
+            <text x="34" y="486" class="tag strong" fill="var(--gen)">{VOXT_DICT_IMPORT_NEW_TERM}</text>
+            <text x="34" y="508" class="detail">{t('alias: ', '别名：')}{VOXT_DICT_IMPORT_NEW_ALIAS}</text>
+          {:else}
+            <text x="34" y="486" class="detail">{t('waiting for the new term', '等新词条')}</text>
+          {/if}
+
+          <rect x="20" y="542" width="260" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="566" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
+          <text x="34" y="590" class="detail">{phase >= 4 ? t('export writes these rows back (CSV / txt)', '导出把这些行写回去（CSV / txt）') : t('a note you wrote is never overwritten', '你写过的备注不会被覆盖')}</text>
+        {:else}
+          <rect x="20" y="66" width="320" height="316" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="92" class="rowlabel">{t('the file you import', '你导入的文件')}</text>
+          <text x="34" y="114" class="detail">{t('rows: term · aliases · note', '每行：词条 · 别名 · 备注')}</text>
+          <rect x="28" y="126" width="304" height="60" rx="7" fill="var(--faint)" />
+          <text x="40" y="152" class="tag strong">Priya · {VOXT_DICT_IMPORT_ALIAS} · {t('note:', '备注：')} {VOXT_DICT_IMPORT_NOTE}</text>
+          <text x="40" y="174" class="detail">{phase >= 1 ? t('known term · alias added; its note is ignored', '老词条 · 补上别名；文件备注被忽略') : t('a known term with a new alias and a note', '一个老词条带着新别名和备注')}</text>
+          <rect x="28" y="196" width="304" height="60" rx="7" fill="var(--bg)" stroke="var(--line)" />
+          <text x="40" y="222" class="tag strong">{VOXT_DICT_IMPORT_NEW_TERM} · {VOXT_DICT_IMPORT_NEW_ALIAS}</text>
+          <text x="40" y="244" class="detail">{t('a new term', '一个新词条')}</text>
+          <rect x="28" y="266" width="304" height="60" rx="7" fill="var(--faint)" />
+          <text x="40" y="292" class="tag strong">{t('(empty row)', '（空行）')}</text>
+          <text x="40" y="314" class="detail">{phase >= 3 ? t('skipped, not an error', '跳过，不算错') : t('no term', '没有词条')}</text>
+          <text x="34" y="356" class="detail">{t(`up to ${maxImportRows} rows · 80 chars per term`, `最多 ${maxImportRows} 行 · 每词条 80 字`)}</text>
+
+          <rect x="360" y="66" width="340" height="250" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="374" y="92" class="rowlabel">{t('the dictionary after import', '导入后的词典')}</text>
+          <text x="374" y="120" class="tag strong" fill="var(--accent)">Priya</text>
+          <text x="374" y="144" class="detail">{phase >= 2 ? t('aliases: Preeya, Preya', '别名：Preeya、Preya') : t('alias: Preeya', '别名：Preeya')}</text>
+          <text x="374" y="168" class="detail">{t('note: on the design team', '备注：在设计团队')}{phase >= 1 ? t(' · kept', ' · 保留') : ''}</text>
+          {#if phase >= 3}
+            <text x="374" y="206" class="tag strong" fill="var(--gen)">{VOXT_DICT_IMPORT_NEW_TERM}</text>
+            <text x="374" y="230" class="detail">{t('alias: ', '别名：')}{VOXT_DICT_IMPORT_NEW_ALIAS}</text>
+          {:else}
+            <text x="374" y="206" class="detail">{t('waiting for the new term', '等新词条')}</text>
+          {/if}
+          <text x="374" y="270" class="detail">{t('matched by term, ignoring case', '按词条对上，不分大小写')}</text>
+
+          <rect x="20" y="398" width="680" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="424" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
+          <text x="34" y="448" class="detail">{phase >= 4 ? t('export writes these rows back (CSV, or text with “ = ”)', '导出把这些行写回去（CSV，或带 “ = ” 的文本）') : t('a note you wrote is never overwritten', '你写过的备注永远不会被覆盖')}</text>
+        {/if}
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Import() · Merge() keeps an existing note', 'dict.Import() · Merge() 保留已有备注') : t('Source: dict.Import() · Merge() fills a gap and keeps an existing note', '出处：dict.Import() · Merge() 补缺口，保留已有备注')}</text>
+
+      {:else if step === 8}
         <text x="20" y="22" class="tag strong">{t('WHAT SURVIVES WITHOUT THE MODEL', '没有语言模型时还剩什么')}</text>
         <text x="20" y="46" class="tag">{t('The dictionary has two kinds of help.', '词典有两种帮忙方式。')}</text>
         {#if phone}
