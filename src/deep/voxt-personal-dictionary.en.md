@@ -383,6 +383,7 @@ The profiles are set. The next step imports a whole file of terms and shows how 
 - The left card is the file being imported: a known row `Ascend NPU · AscendVC · note: a friend`, a new row `PostgreSQL · postgres`, and a row whose term field is empty (`CSV row: , , , true`).
 - The right card is the Work dictionary after the import. `Ascend NPU` gains the alias `AscendVC` next to `Ascend` and keeps its note `the team's accelerator`; `PostgreSQL` is added.
 - The empty-term row is skipped, and the bottom strip counts `added 1 · updated 1 · skipped 1`.
+- `Sam`, the other Work row, is not in the file and stays unchanged; the panel keeps him and marks him unchanged.
 - **import** is the new word here: a file of rows joined into the active profile.
 - The existing note `the team's accelerator` and the file's note `a friend` are constructed for this example; the merge rule they show is from `dict.go`.
 
@@ -390,7 +391,7 @@ The profiles are set. The next step imports a whole file of terms and shows how 
 
 `Import` reads CSV or text and drops rows that fail `Check` — an empty term, a term with a newline, or one longer than `MaxTermChars = 80` runes — counting them as skipped (`dict.go:165-177`). A blank line in text input is skipped without counting; the skipped row here is a CSV record whose term field is empty. Before that it trims the UTF-8 BOM and refuses a file that is not UTF-8 (`dict.go:166-169`). Text reads one term per line as `Term = alias, alias`, with `#` and `//` comments and a tab fallback; CSV reads `term, aliases, note, enabled`, by a header naming those columns or in that order (`dict.go:178-227`, `230-251`). A file with more than `MaxImportRows = 10000` **valid** rows is an error, not a silent cut; the check counts the rows that passed `Check`, not every input line (`dict.go:170-177`, `189-190`, `223-224`).
 
-`Merge` builds a map from the active profile's existing terms, keyed by the lower-cased, trimmed term string (`dict.go:267-272`). A row whose key is absent is appended as a new term and counted in `added`. A row whose key is present goes through `Clean` with the existing aliases plus the imported ones, so it gains only the aliases it lacked; the note is filled only when the existing note is empty (`dict.go:284-297`). The existing note and switch are never overwritten, and a row that changes nothing is not counted as updated.
+`Merge` builds a map from the active profile's existing terms, keyed by the lower-cased, trimmed term string (`dict.go:267-272`). A row whose key is absent is appended as a new term and counted in `added`. A row whose key is present goes through `Clean` with the existing aliases plus the imported ones, so it gains only the aliases it lacked; the note is filled only when the existing note is empty (`dict.go:284-297`). The existing note and switch are never overwritten, and a row that changes nothing is not counted as updated. Import does not delete the other rows: `Merge` starts from `slices.Clone(have)`, so every existing row is in the result, and `mergeImported` calls `repo.Put` only for the changed rows (`dict.go:267-269`; `dictionary_import.go:130-148`).
 
 | File row | Work before | Work after | Count |
 |---|---|---|---|

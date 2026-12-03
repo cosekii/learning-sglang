@@ -13,7 +13,7 @@
     VOXT_DICT_PROFILE_ROW_ROUTES, VOXT_DICT_PROFILE_SHARED,
     VOXT_DICT_MAX_IMPORT_ROWS, VOXT_DICT_MAX_TERM_CHARS,
     VOXT_DICT_IMPORT_ACTIVE_PROFILE, VOXT_DICT_IMPORT_KNOWN_TERM, VOXT_DICT_IMPORT_KNOWN_ALIAS,
-    VOXT_DICT_IMPORT_KNOWN_NOTE, VOXT_DICT_IMPORT_NEW_TERM, VOXT_DICT_IMPORT_NEW_ALIAS,
+    VOXT_DICT_IMPORT_KNOWN_NOTE, VOXT_DICT_IMPORT_UNCHANGED_TERM, VOXT_DICT_IMPORT_NEW_TERM, VOXT_DICT_IMPORT_NEW_ALIAS,
     VOXT_DICT_IMPORT_ALIAS, VOXT_DICT_IMPORT_NOTE,
     VOXT_DICT_IMPORT_ADDED, VOXT_DICT_IMPORT_UPDATED, VOXT_DICT_IMPORT_SKIPPED,
   } from '../../voxt/numbers';
@@ -71,8 +71,8 @@
     en: 'The dictionary has two named profiles, Default and Work. Default starts active and its three terms feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s two terms while Default’s terms wait untouched. A strip at the bottom stays shared by both: dictionary notes, which are the personal-dictionary Markdown from the previous step, and speech context, which says who is speaking and about what.',
     zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，它的三个词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的两个词条，Default 的词条原样等着。底部一条是两个档案共享的：全词典备注（也就是上一步的个人词典 Markdown）和说话背景（谁在说、说什么）。',
   }, {
-    en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, and the row with the empty term is skipped.',
-    zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，词条为空的那行跳过。',
+    en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged.',
+    zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。',
   }, {
     en: 'With the language model off or failing, the speech hints and the alias replacement still work. The glossary and dictionary-wide notes do not, because both ride in the language-model messages. The master dictionary switch turns all four off. The next chapter asks how long Voxt keeps the recording and its history.',
     zh: '语言模型关掉或失败时，语音提示和别名替换仍然有效。术语表和全词典备注不行，因为两者都随语言模型消息发送。词典总开关一关，四个都不走。下一章看 Voxt 把录音和历史留多久。',
@@ -92,7 +92,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 700, 700, 620] : [470, 520, 430, 450, 520, 430, 500, 520, 520])[step]);
+  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 700, 720, 620] : [470, 520, 430, 450, 520, 430, 500, 520, 520])[step]);
 
   const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 5, 5, 4];
   const PHASE_MS = 800;
@@ -105,7 +105,7 @@
     [{ x: 34, y: 358, w: 232, h: 66 }, { x: 34, y: 404, w: 232, h: 22 }, { x: 34, y: 432, w: 232, h: 108 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
-    [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 392, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 52 }, { x: 20, y: 542, w: 260, h: 62 }],
+    [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 62 }],
     [{ x: 16, y: 68, w: 268, h: 148 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 228, w: 268, h: 128 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 536, w: 268, h: 88 }],
   ] : [
     [{ x: 348, y: 66, w: 150, h: 82 }, { x: 20, y: 240, w: 680, h: 150 }, { x: 512, y: 66, w: 188, h: 82 }],
@@ -115,7 +115,7 @@
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
-    [{ x: 20, y: 66, w: 320, h: 316 }, { x: 28, y: 126, w: 304, h: 60 }, { x: 368, y: 108, w: 324, h: 70 }, { x: 368, y: 188, w: 324, h: 64 }, { x: 20, y: 398, w: 680, h: 64 }],
+    [{ x: 20, y: 66, w: 320, h: 316 }, { x: 28, y: 126, w: 304, h: 60 }, { x: 368, y: 108, w: 324, h: 70 }, { x: 368, y: 188, w: 324, h: 106 }, { x: 20, y: 398, w: 680, h: 64 }],
     [{ x: 16, y: 68, w: 308, h: 158 }, { x: 396, y: 68, w: 308, h: 262 }, { x: 16, y: 246, w: 308, h: 140 }, { x: 396, y: 68, w: 308, h: 262 }, { x: 16, y: 396, w: 688, h: 60 }],
   ])[s];
 
@@ -614,7 +614,7 @@
           <text x="40" y="280" class="detail">{phase >= 3 ? t('skipped', '跳过') : t('CSV row: , , , true', 'CSV 行：, , , true')}</text>
           <text x="34" y="322" class="detail">{t(`up to ${maxImportRows} valid rows · ${VOXT_DICT_MAX_TERM_CHARS} chars per term`, `最多 ${maxImportRows} 个有效词条 · 每词条 ${VOXT_DICT_MAX_TERM_CHARS} 字`)}</text>
 
-          <rect x="20" y="356" width="260" height="170" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="20" y="356" width="260" height="196" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="34" y="380" class="rowlabel">{t(`the dictionary after · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`, `导入后的词典 · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`)}</text>
           <text x="34" y="406" class="tag strong" fill="var(--accent)">{VOXT_DICT_IMPORT_KNOWN_TERM}</text>
           <text x="34" y="428" class="detail">{phase >= 2 ? t(`aliases: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}, ${VOXT_DICT_IMPORT_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}、${VOXT_DICT_IMPORT_ALIAS}`) : t(`alias: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}`)}</text>
@@ -625,10 +625,12 @@
           {:else}
             <text x="34" y="486" class="detail">{t('waiting for the new term', '等新词条')}</text>
           {/if}
+          <text x="34" y="530" class="tag strong" fill="var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
+          <text x="266" y="530" text-anchor="end" class="detail">{t('unchanged', '未改动')}</text>
 
-          <rect x="20" y="542" width="260" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="566" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
-          <text x="34" y="590" class="detail">{phase >= 4 ? t('export writes these rows back (CSV / txt)', '导出把这些行写回去（CSV / txt）') : t('a note you wrote is never overwritten', '你写过的备注不会被覆盖')}</text>
+          <rect x="20" y="568" width="260" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="592" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
+          <text x="34" y="616" class="detail">{phase >= 4 ? t('export writes these rows back (CSV / txt)', '导出把这些行写回去（CSV / txt）') : t('a note you wrote is never overwritten', '你写过的备注不会被覆盖')}</text>
         {:else}
           <rect x="20" y="66" width="320" height="316" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="92" class="rowlabel">{t('the file you import', '你导入的文件')}</text>
@@ -644,7 +646,7 @@
           <text x="40" y="314" class="detail">{phase >= 3 ? t('skipped, not an error', '跳过，不算错') : t('CSV row: , , , true', 'CSV 行：, , , true')}</text>
           <text x="34" y="356" class="detail">{t(`up to ${maxImportRows} valid rows · ${VOXT_DICT_MAX_TERM_CHARS} chars per term`, `最多 ${maxImportRows} 个有效词条 · 每词条 ${VOXT_DICT_MAX_TERM_CHARS} 字`)}</text>
 
-          <rect x="360" y="66" width="340" height="250" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="360" y="66" width="340" height="270" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="374" y="92" class="rowlabel">{t(`the dictionary after import · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`, `导入后的词典 · ${VOXT_DICT_IMPORT_ACTIVE_PROFILE}`)}</text>
           <text x="374" y="120" class="tag strong" fill="var(--accent)">{VOXT_DICT_IMPORT_KNOWN_TERM}</text>
           <text x="374" y="144" class="detail">{phase >= 2 ? t(`aliases: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}, ${VOXT_DICT_IMPORT_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}、${VOXT_DICT_IMPORT_ALIAS}`) : t(`alias: ${VOXT_DICT_IMPORT_KNOWN_ALIAS}`, `别名：${VOXT_DICT_IMPORT_KNOWN_ALIAS}`)}</text>
@@ -655,7 +657,9 @@
           {:else}
             <text x="374" y="206" class="detail">{t('waiting for the new term', '等新词条')}</text>
           {/if}
-          <text x="374" y="270" class="detail">{t('matched by term, ignoring case', '按词条对上，不分大小写')}</text>
+          <text x="374" y="270" class="tag strong" fill="var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
+          <text x="686" y="270" text-anchor="end" class="detail">{t('unchanged', '未改动')}</text>
+          <text x="374" y="294" class="detail">{t('matched by term, ignoring case', '按词条对上，不分大小写')}</text>
 
           <rect x="20" y="398" width="680" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="424" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>

@@ -1,3 +1,15 @@
+## 2026-12-03 12:51 PST · lane d · Voxt Ch.8 Step 8 补 Sam：导入不删未改动的词条
+
+- **触发**：协调在 `ee9c96bc` 指出，第 7 步的 Work 有 `Ascend NPU` 和 `Sam`，第 8 步「导入后的词典 · Work」只画了 `Ascend NPU` 和 `PostgreSQL`，读起来像导入删掉了 `Sam`。pinned `dict.Merge` 从 `slices.Clone(have)` 开始（`dict.go:267-269`），`mergeImported` 只对变了的行 `repo.Put`（`dictionary_import.go:130-148`），`Sam` 因此保留。本轮只改第 8 章 Step 8 的组件、双语 deep、双语 MDX、生成 transcript、审计与本报告；Step 1–7、Step 9、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **修复**：手机和桌面右侧卡都加上 `Sam`，用 `--muted` 显示并右标「unchanged／未改动」；`numbers.ts` 新增 `VOXT_DICT_IMPORT_UNCHANGED_TERM = 'Sam'`。手机把词典卡从 170 加高到 196、摘要下移到 568，第 8 步手机 H 从 700 调到 720；桌面词典卡从 250 加高到 270，Sam 在 270、`matched by term` 移到 294。计数仍是 `added=1、updated=1、skipped=1`。ARIA、双语 deep 与 MDX 都补上「Sam 不在文件里，保持不变」，并引 `dict.go:267-269`、`dictionary_import.go:130-148`。
+- **审计扩展**：`.bot/out/voxt08-import-audit.mjs` 现在每条入口先到 Step 7 末相断言出现 `Sam`，再进入 Step 8 末相断言 `Sam` 仍在；六条入口的 `step7Sam=true、step8Sam=true`，合计 **30 状态（6 入口 × 5 相）、`failures=0`**，桌面最小 **10.000000 CSS px**。
+- **复测（本地 dev 4688，跑完停止）**：`npm run build` **83 页**；`BOOK=voxt ONLY=8 transcript` **9 步、0 flags**；`readability` **9 步 0 机械问题**；`deep-check 08` **9 步 ok**；`zh-check` **9 步 all clear**；`mobile` 与 `ONLY=8 STEP=8 LANG=zh mobile` 均 **360／390／430 no layout breaks**。
+- **报告清理**：12:25 节的「自评分与冷读」已标成被 12:38／12:51 取代，`12 状态`、`Kubernetes` 与「空行」的旧说法不再作为当前依据。
+- **证据边界与剩余**：截图目录 `.bot/out/voxt08-import-shots/` 未重拍（`s8-en-desktop.png`、`s8-zh-phone.png` 早于本轮改动）；本模型无图像输入，未目检或声称视觉通过。未运行真实 Voxt、模型、CI、GPU、辅助技术、全站回归或主人最终验收。未关闭任何 review finding。
+- **提交**：`[d] Keep Sam unchanged in Voxt Ch.8's import step`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 12:38 PST · lane d · Voxt Ch.8 Step 8 复核补正：档案衔接、空词条、有效行、相位与推导口径
 
 - **触发**：协调在 `d14faeea` 上指出五项内容错误，机械门都没抓住。本轮只改第 8 章 Step 8 的组件、双语 deep、双语 MDX、生成 transcript、审计脚本与本报告；Step 1–7、Step 9、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。未关闭任何 review finding。
@@ -18,7 +30,7 @@
 - **构造例（数值写在 `src/voxt/numbers.ts`；`added/updated/skipped` 是构造例的固定结果，不是从源码算出来的）**：当前档案沿用第 7 步停在的 **Work**；现有 `Ascend NPU`（别名 `Ascend`，备注「the team's accelerator」，备注为构造）；导入文件三行——`Ascend NPU, AscendVC, a friend, true`、`PostgreSQL, postgres, , true`、词条为空的 CSV 记录 `, , , true`。结果：`Ascend NPU` 加上别名 `AscendVC`、保留原备注（文件备注 `a friend` 被忽略），`PostgreSQL` 加入，词条为空的行跳过；`added=1、updated=1、skipped=1`。舞台五相依次是文件、对上老词条、补别名、加新词条并跳空行、计数与导出；每相改的是同一批对象的可见文字。`80` 字上限改用已有的 `VOXT_DICT_MAX_TERM_CHARS`，`10,000` 说明为**有效行**上限。
 - **硬门（本地 dev 4688，`node_modules` 改为本地 `npm ci` 安装，跑完停 server）**：`npm run build` **83 页**通过；`BOOK=voxt ONLY=8 transcript` **9 步、0 flags**，全章 transcript 首行与步数同步为 9；`BOOK=voxt ONLY=8 readability` **9 步 0 机械问题**；`BOOK=voxt deep-check 08` **9 步 ok**；`BASE=…:4688 BOOK=voxt ONLY=8 zh-check` **9 步 all clear**；`BOOK=voxt ONLY=8 mobile` 与 `ONLY=8 STEP=8 LANG=zh mobile` 均 **360／390／430 no layout breaks**；`git diff --check` 通过。
 - **定向审计**（`.bot/out/voxt08-import-audit.mjs`、`report.json`）：英／中 × 桌面 1440／手机 390 × direct（`?step=8`）／previous（`?step=7`→ArrowRight）六条入口，每条采样 **全部五相 `phase=0..4`**，共 **30 状态、`failures=0`**。断言 `data-animation-step=7`、末相、counter `08 / 09`、aria 非空、相邻两相可见文字都有变化、**phase 1 只说对上（不含「补上别名」、updated 仍为 0）、phase 2 才出现补别名与 updated=1**、可见文字不越自身 SVG、两两不重叠、桌面可见字号最低 **10.000000 CSS px**（`.tag`）。
-- **自评分与冷读（作者自评，非协调固定复审）**：Step 8 易读 R1–R6 **12/12**（R4 由 readability 9 步 0 问题；R6 由 12 状态首末相矩阵）；R1 复述：导入文件时新词加进来，老词只补缺的别名或备注，你写过的备注不会被覆盖。原十二项 **24/24**：动机是用户主动导入，图上直接给新旧对照；#6 的前后对比在同一张「导入前／后」卡上。冷读洞 **0**：文件里三行分别是什么、为什么 `a friend` 没写进去、`Kubernetes` 哪来、空行算不算错，都在本步舞台或 deep 有答案。Step 1–7、Step 9 旧分不倒改。
+- **自评分与冷读（作者自评，非协调固定复审；此条已被 12:38／12:51 的复核补正取代）**：Step 8 易读 R1–R6 **12/12**（R4 由 readability 9 步 0 问题；R6 由 Phase 0→4 的机制矩阵支撑，补正后为 **30 状态**）；R1 复述：当前档案 Work 上导入文件，新词加进来、老词只补缺的别名或备注，你写过的备注不会被覆盖。原十二项 **24/24**：动机是用户主动导入，图上直接给新旧对照。冷读洞 **0**：文件三行分别是什么、为什么 `a friend` 没写进去、`PostgreSQL` 哪来、词条为空的那行算不算错、`Sam` 为什么还在，都在本步舞台或 deep 有答案。Step 1–7、Step 9 旧分不倒改。
 - **证据边界与剩余**：代表图 `.bot/out/voxt08-import-shots/s8-en-desktop.png`、`s8-zh-phone.png` 已生成；本模型无图像输入，未目检或声称视觉通过，最终视觉复核属于主人。未运行真实 Voxt、模型、CI、GPU、辅助技术、全站回归或主人最终验收。未关闭任何 finding；Voxt-04／13／15／31／33／34／35／38／39／40 保持原样。
 - **提交**：`[d] Add Voxt Ch.8's import-and-merge step`，推 `origin/tutorials`。自起 4688 dev server 已停止；probe 与截图浏览器均 `browser.close()`。
 

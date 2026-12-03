@@ -174,6 +174,7 @@ export const VOXT_DICT_IMPORT_ACTIVE_PROFILE = VOXT_DICT_PROFILE_NAMES[1];
 export const VOXT_DICT_IMPORT_KNOWN_TERM = 'Ascend NPU';
 export const VOXT_DICT_IMPORT_KNOWN_ALIAS = 'Ascend';
 export const VOXT_DICT_IMPORT_KNOWN_NOTE = "the team's accelerator";
+export const VOXT_DICT_IMPORT_UNCHANGED_TERM = 'Sam';
 export const VOXT_DICT_IMPORT_NEW_TERM = 'PostgreSQL';
 export const VOXT_DICT_IMPORT_NEW_ALIAS = 'postgres';
 export const VOXT_DICT_IMPORT_ALIAS = 'AscendVC';
