@@ -379,7 +379,7 @@ $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享}
 
 ### Import 和 Merge 做了什么
 
-`Import` 读 CSV 或文本，丢掉没通过 `Check` 的行——空词条、带换行的词条、超过 `MaxTermChars = 80` 个字符的词条——并计入跳过（`dict.go:165-177`）。文本里的空白行直接跳过、不计数；这里的跳过行是一条词条字段为空的 CSV 记录。之前先去掉 UTF-8 BOM，不是 UTF-8 的文件直接拒收（`dict.go:166-169`）。文本一行一个词条，写成 `Term = alias, alias`，`#` 和 `//` 是注释，也接受制表符分隔；CSV 读 `term, aliases, note, enabled`，可以带表头指名这几列，也可以按这个顺序给（`dict.go:178-227`、`230-251`）。超过 `MaxImportRows = 10000` 个**有效**词条的文件报错，不会悄悄截断；这个检查数的是通过 `Check` 的行，不是所有输入行（`dict.go:170-177`、`189-190`、`223-224`）。
+`Import` 读 CSV 或文本，每行先过 `Clean` 再过 `Check`；`Clean` 用 `oneLine` 把空白收成一行，所以带换行的词条会变成一行、不会因为换行被拒（`dict.go:38-42`、`170-177`）。只有清洗后词条为空、或超过 `MaxTermChars = 80` 个字符的行才计入跳过。文本里的空白行直接跳过、不计数；这里的跳过行是一条词条字段为空的 CSV 记录。之前先去掉 UTF-8 BOM，不是 UTF-8 的文件直接拒收（`dict.go:166-169`）。文本一行一个词条，写成 `Term = alias, alias`，`#` 和 `//` 是注释，也接受制表符分隔；CSV 读 `term, aliases, note, enabled`，可以带表头指名这几列，也可以按这个顺序给（`dict.go:178-227`、`230-251`）。超过 `MaxImportRows = 10000` 个**有效**词条的文件报错，不会悄悄截断；这个检查数的是通过 `Check` 的行，不是所有输入行（`dict.go:170-177`、`189-190`、`223-224`）。
 
 `Merge` 先用当前档案的现有词条建一张表，键是去掉两边空格、转成小写的词条（`dict.go:267-272`）。键不存在的行当作新词条追加，计入 `added`。键存在的行把现有别名加上导入的别名一起过一遍 `Clean`，所以只补它缺的别名；备注只在现有备注为空时才填（`dict.go:284-297`）。已有的备注和开关永远不被覆盖，什么都没变的行不计成 updated。导入不会删掉别的词条：`Merge` 从 `slices.Clone(have)` 开始，现有词条都在结果里，`mergeImported` 只对变了的行调用 `repo.Put`（`dict.go:267-269`；`dictionary_import.go:130-148`）。
 
@@ -399,7 +399,7 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ### 导出
 
-`Export` 把这些行原样写回去：CSV 带 UTF-8 BOM 和表头 `term, aliases, note, enabled`，别名用 `; ` 连接（`dict.go:148-155`）；文本一行一个 `Term = alias, alias`，停用的词条前面加 `#`（`dict.go:134-147`）。导出这一步不在图上动，舞台只说这些行能原样来回。
+`Export` 写 CSV 时带 UTF-8 BOM 和表头 `term, aliases, note, enabled`，别名用 `; ` 连接（`dict.go:148-155`），四个字段都在。文本格式一行一个 `Term = alias, alias`，不写备注，停用的词条写成 `#` 注释（`dict.go:134-147`）；`Import` 把 `#` 行当注释跳过（`dict.go:180-182`），所以文本导出再导入会丢备注、也带不回停用的行。导出这一步不在图上动，舞台说 CSV 保留四个字段、文本只留词条和别名。
 
 ### 接下来
 

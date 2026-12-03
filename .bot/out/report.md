@@ -1,3 +1,16 @@
+## 2026-12-03 13:09 PST · lane d · Voxt Ch.8 Step 8 复核补正：文本导出与导入清洗顺序
+
+- **触发**：协调在 `7518c8d0` 指出两处源码级错误：文本导出并不原样带回这些行；导入在 `Check` 前先 `Clean`，带换行的词条不会被当成跳过。本轮只改第 8 章 Step 8 的组件（导出说明两行）、双语 deep、双语 MDX、生成 transcript 与本报告；Step 1–7、Step 9、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **导出更正**：文本分支只写 `Term` 和 `Aliases`，不写 `Note`，停用词条写成 `#` 注释（`dict.go:134-147`），而 `Import` 把 `#` 行当注释跳过（`dict.go:180-182`）；因此文本导出再导入会丢备注、也带不回停用行。CSV 分支保留 `term, aliases, note, enabled`（`dict.go:148-155`）。舞台改成：手机两行「CSV 保留词条、别名、备注、启用」「文本丢备注；停用行会跳过」，桌面一行「CSV keeps term, aliases, note, enabled; text drops the note and skips disabled rows」；双语 deep 的 Export 段与 MDX 同步。手机摘要条从高 62 加到 72，第 8 步手机布局不变。
+- **导入更正**：`Import` 的 `add` 先 `Clean` 再 `Check`（`dict.go:170-177`），`Clean` 用 `oneLine` 把换行收成空格（`dict.go:38-42`）；所以 CSV 的 `a\nb` 会变成 `a b` 并被接受，不算跳过。现在 Step 8 的 deep 与 MDX 只说清洗后词条为空或超过 `MaxTermChars = 80` 才跳过；Step 1 直接讲 `Check` 拒绝空／换行／超长的原文保留不动。
+- **重拍定格**（`.bot/out/voxt08-final-capture.mjs`）：英文桌面 1440×900→`.bot/out/voxt08-final-shots/s8-en-desktop-p4.png`（181,241 bytes、23 条文字），中文 390×844→`s8-zh-390-p4.png`（64,963 bytes、22 条文字）；两张 counter 均 `08 / 09`、phase 4、caption 2 行、Sam `rgb(122,119,111)`，无出界／相交，桌面最小 **10.000 CSS px**，**2 状态、`failures=0`**。
+- **复测（本地 dev 4688，跑完停止）**：`npm run build` **83 页**；`BOOK=voxt ONLY=8 node scripts/transcript.mjs http://localhost:4688/learning-sglang` **9 步、0 flags**；`readability` **9 步 0 机械问题**；`deep-check 08` **9 步 ok**；`zh-check` **9 步 all clear**；`mobile` 与 `ONLY=8 STEP=8 LANG=zh mobile` 均 **360／390／430 no layout breaks**；30 状态审计 **`failures=0`**（含 `step7Sam=true、step8Sam=true`）。
+- **报告清理**：12:25 节里「空／换行跳过」和「Export 原样写回…文本」两句已按本条更正，不再作为当前依据。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；结论来自 pinned 源码、真实 DOM、transcript 与机械门。未运行真实 Voxt、模型、CI、GPU、辅助技术、全站回归或主人最终验收。未关闭任何 review finding。
+- **提交**：`[d] Correct Voxt Ch.8's text-export and import-cleaning wording`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 13:02 PST · lane d · Voxt Ch.8 Step 8 定格截图与冷读收尾
 
 - **触发**：协调要求补完本单元的验证，而不是改 Sam：重拍 Step 8 末相（英桌面、中文 390 px），确认 counter `08 / 09`、phase 4、Sam 标成 unchanged；再做冷读，并在回复里给出截图路径、分数和本地地址；不要提交 report-only 改动。
@@ -39,7 +52,7 @@
 ## 2026-12-03 12:25 PST · lane d · Voxt Ch.8 新增 Step 8：「导入是合并，不是覆盖」
 
 - **范围与判断**：开始 HEAD 与 `origin/tutorials` 均为 `96c10db4`，工作树干净。先按 direction 与 review 复核 lane d：`Voxt-04／13／15／31／33／34／35／38／39／40` 这些开放 P0／P1 在 HEAD 均已有已推、待固定复审的修复（不返工），`plan-voxt` 第 1–24 章都 ready，没有「尚无未审修复的最老开放 P0／P1」，也没有下一未制作步。按本线前两轮已确立的 SOUL「规划写完就续写计划外机制」做法，补一个真实存在、此前只在第 8 章 deep／MDX 提到、舞台上没画过的机制：词典文件的**导入与合并**。只给第 8 章 `personal-dictionary` 新增 Step 8，原收尾步顺延为 Step 9；Step 1–7 内容与 URL 不变，其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 均未动。未关闭任何 review finding。
-- **机制与来源**：本章 pinned `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`，该提交的 `Voxt/internal/dict/dict.go` 与 `origin/main@d56f4400` 逐字节相同，行号照 pinned 引。`Import` 读 CSV／文本、去 UTF-8 BOM、拒收非 UTF-8、逐行 `Clean` 并丢掉 `Check` 不过的行（空／换行／超 `MaxTermChars=80`）计为跳过，超过 `MaxImportRows=10000` 报错（`dict.go:26-29,165-227`）；CSV 列 `term, aliases, note, enabled`（表头或顺序），文本 `Term = alias, alias` 带 `#`／`//` 注释（`:178-251`）。`Merge` 用去空格转小写的词条建键，键不存在追加，键存在只补它缺的别名、只在现有备注为空时填备注，绝不覆盖已有备注与开关（`:263-297`）。`Export` 原样写回 CSV（BOM＋同表头）或文本（` = `、停用加 `#`）（`:128-156`）。
+- **机制与来源**：本章 pinned `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`，该提交的 `Voxt/internal/dict/dict.go` 与 `origin/main@d56f4400` 逐字节相同，行号照 pinned 引。`Import` 读 CSV／文本、去 UTF-8 BOM、拒收非 UTF-8、逐行 `Clean` 再 `Check`（`Clean` 把换行收成空格），清洗后为空或超 `MaxTermChars=80` 才计为跳过，超过 `MaxImportRows=10000` 报错（`dict.go:26-29,165-227`）；CSV 列 `term, aliases, note, enabled`（表头或顺序），文本 `Term = alias, alias` 带 `#`／`//` 注释（`:178-251`）。`Merge` 用去空格转小写的词条建键，键不存在追加，键存在只补它缺的别名、只在现有备注为空时填备注，绝不覆盖已有备注与开关（`:263-297`）。`Export` 写 CSV（BOM＋同表头，四个字段都在）；文本只写词条和别名、不写备注，停用行写成 `#` 注释，再导入会跳过（`:128-156`）。
 - **构造例（数值写在 `src/voxt/numbers.ts`；`added/updated/skipped` 是构造例的固定结果，不是从源码算出来的）**：当前档案沿用第 7 步停在的 **Work**；现有 `Ascend NPU`（别名 `Ascend`，备注「the team's accelerator」，备注为构造）；导入文件三行——`Ascend NPU, AscendVC, a friend, true`、`PostgreSQL, postgres, , true`、词条为空的 CSV 记录 `, , , true`。结果：`Ascend NPU` 加上别名 `AscendVC`、保留原备注（文件备注 `a friend` 被忽略），`PostgreSQL` 加入，词条为空的行跳过；`added=1、updated=1、skipped=1`。舞台五相依次是文件、对上老词条、补别名、加新词条并跳空行、计数与导出；每相改的是同一批对象的可见文字。`80` 字上限改用已有的 `VOXT_DICT_MAX_TERM_CHARS`，`10,000` 说明为**有效行**上限。
 - **硬门（本地 dev 4688，`node_modules` 改为本地 `npm ci` 安装，跑完停 server）**：`npm run build` **83 页**通过；`BOOK=voxt ONLY=8 transcript` **9 步、0 flags**，全章 transcript 首行与步数同步为 9；`BOOK=voxt ONLY=8 readability` **9 步 0 机械问题**；`BOOK=voxt deep-check 08` **9 步 ok**；`BASE=…:4688 BOOK=voxt ONLY=8 zh-check` **9 步 all clear**；`BOOK=voxt ONLY=8 mobile` 与 `ONLY=8 STEP=8 LANG=zh mobile` 均 **360／390／430 no layout breaks**；`git diff --check` 通过。
 - **定向审计**（`.bot/out/voxt08-import-audit.mjs`、`report.json`）：英／中 × 桌面 1440／手机 390 × direct（`?step=8`）／previous（`?step=7`→ArrowRight）六条入口，每条采样 **全部五相 `phase=0..4`**，共 **30 状态、`failures=0`**。断言 `data-animation-step=7`、末相、counter `08 / 09`、aria 非空、相邻两相可见文字都有变化、**phase 1 只说对上（不含「补上别名」、updated 仍为 0）、phase 2 才出现补别名与 updated=1**、可见文字不越自身 SVG、两两不重叠、桌面可见字号最低 **10.000000 CSS px**（`.tag`）。

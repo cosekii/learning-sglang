@@ -105,7 +105,7 @@
     [{ x: 34, y: 358, w: 232, h: 66 }, { x: 34, y: 404, w: 232, h: 22 }, { x: 34, y: 432, w: 232, h: 108 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
-    [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 62 }],
+    [{ x: 20, y: 62, w: 260, h: 280 }, { x: 28, y: 100, w: 244, h: 58 }, { x: 28, y: 388, w: 244, h: 76 }, { x: 28, y: 470, w: 244, h: 80 }, { x: 20, y: 568, w: 260, h: 72 }],
     [{ x: 16, y: 68, w: 268, h: 148 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 228, w: 268, h: 128 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 536, w: 268, h: 88 }],
   ] : [
     [{ x: 348, y: 66, w: 150, h: 82 }, { x: 20, y: 240, w: 680, h: 150 }, { x: 512, y: 66, w: 188, h: 82 }],
@@ -628,9 +628,14 @@
           <text x="34" y="530" class="tag strong" style="fill: var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
           <text x="266" y="530" text-anchor="end" class="detail">{t('unchanged', '未改动')}</text>
 
-          <rect x="20" y="568" width="260" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" />
-          <text x="34" y="592" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
-          <text x="34" y="616" class="detail">{phase >= 4 ? t('export writes these rows back (CSV / txt)', '导出把这些行写回去（CSV / txt）') : t('a note you wrote is never overwritten', '你写过的备注不会被覆盖')}</text>
+          <rect x="20" y="568" width="260" height="72" rx="8" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="590" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
+          {#if phase >= 4}
+            <text x="34" y="612" class="detail">{t('CSV keeps term, aliases, note, enabled', 'CSV 保留词条、别名、备注、启用')}</text>
+            <text x="34" y="628" class="detail">{t('text drops the note; disabled rows skipped', '文本丢备注；停用行会跳过')}</text>
+          {:else}
+            <text x="34" y="612" class="detail">{t('a note you wrote is never overwritten', '你写过的备注不会被覆盖')}</text>
+          {/if}
         {:else}
           <rect x="20" y="66" width="320" height="316" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="92" class="rowlabel">{t('the file you import', '你导入的文件')}</text>
@@ -663,7 +668,7 @@
 
           <rect x="20" y="398" width="680" height="64" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="424" class="tag strong">{t('added', '新增')} {phase >= 3 ? VOXT_DICT_IMPORT_ADDED : 0} · {t('updated', '更新')} {phase >= 2 ? VOXT_DICT_IMPORT_UPDATED : 0} · {t('skipped', '跳过')} {phase >= 3 ? VOXT_DICT_IMPORT_SKIPPED : 0}</text>
-          <text x="34" y="448" class="detail">{phase >= 4 ? t('export writes these rows back (CSV, or text with “ = ”)', '导出把这些行写回去（CSV，或带 “ = ” 的文本）') : t('a note you wrote is never overwritten', '你写过的备注永远不会被覆盖')}</text>
+          <text x="34" y="448" class="detail">{phase >= 4 ? t('CSV keeps term, aliases, note, enabled; text drops the note and skips disabled rows', 'CSV 保留词条、别名、备注、启用；文本丢备注，停用行会跳过') : t('a note you wrote is never overwritten', '你写过的备注永远不会被覆盖')}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dict.Import() · Merge() keeps an existing note', 'dict.Import() · Merge() 保留已有备注') : t('Source: dict.Import() · Merge() fills a gap and keeps an existing note', '出处：dict.Import() · Merge() 补缺口，保留已有备注')}</text>
 
