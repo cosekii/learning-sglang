@@ -82,3 +82,45 @@ Left padding does not move Q0 to a later row or duplicate it. It places Q0 in th
 Step 3 pads responses on the opposite side. It also multiplies the padded raw response mask by response attention, so padding ends with mask 0 even when $p\ne0$.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:323-351`. The worker sets `self.tokenizer.padding_side = "left"`, requests `padding="max_length"`, and uses the configured prompt length.
+
+## Step 3 · Right-pad responses, then clear their masks
+
+**One sentence.** The worker places two padding cells after B0 and multiplies the padded raw response mask by response attention, giving both pads final mask 0.
+
+### On the stage
+
+- `padding_side = right` puts padding after the real response IDs.
+- r0 keeps `A0 T0 A1`; its raw response mask is `1 0 1`, because T0 is a tool token and the other two are model tokens.
+- r1 changes from `B0` to `B0 p p`. The raw mask becomes `1 p p`, while response attention is `1 0 0`.
+- Element-wise multiplication produces r1's final mask `1 0 0`. R0's final mask remains `1 0 1`.
+- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The same $p$ symbol represents the pad ID in both padded ID rows and padded raw masks.
+
+### Formula and symbols
+
+$$response\_ids_r=response_r\mathbin{+\!\!\!+}[\underbrace{p,\ldots,p}_{R-|response_r|}]$$
+$$m_{r,j}=r_{r,j}a^{response}_{r,j}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $response_r$ | Real response IDs for request $r$ | Step 1 |
+| $R$ | Configured response length | 3 |
+| $r_{r,j}$ | Padded raw response-mask entry | Model 1, tool 0, pad $p$ |
+| $a^{response}_{r,j}$ | Response attention | Real response 1, pad 0 |
+| $m_{r,j}$ | Final `response_mask` entry | Worker multiplication |
+
+### The numbers on the stage
+
+| Request | `response_ids` | Raw mask | Attention | Final mask |
+|---|---|---|---|---|
+| r0 | `A0 T0 A1` | `1 0 1` | `1 1 1` | `1 0 1` |
+| r1 | `B0 p p` | `1 p p` | `1 0 0` | `1 0 0` |
+
+For r1's first pad, $m_{r,1}=p\times0=0$. The second pad gives the same result. The calculation does not assume $p=0$.
+
+**Derived · not drawn:** even if the pad ID were 9, the raw entry 9 would still produce $9\times0=0$.
+
+### Next
+
+Step 4 joins each padded prompt and padded response along the row axis. It shows both `input_ids` and the concatenated attention mask.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:352-374`. The worker right-pads responses, pads the raw response mask separately, asserts equal shapes and multiplies by `response_attention_mask`.

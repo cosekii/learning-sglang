@@ -25,6 +25,14 @@
     foot: 'p = tokenizer pad ID · the worker chooses the left side.', footZh: 'p 是 tokenizer 的填充 ID · worker 选择从左侧补格。',
     mobileFoot: 'p = pad ID · worker pads on the left.', mobileFootZh: 'p 是填充 ID · worker 从左侧补格。',
     phaseCount: 4, desktopH: 600, phoneH: 760,
+  }, {
+    caption: `Responses use right padding. ${N.AGENT_BATCH.responseLength - N.AGENT_BATCH.rows[1].response.length} p cells follow B0; multiplication clears their raw mask values.`,
+    captionZh: `response 从右侧补 ${N.AGENT_BATCH.responseLength - N.AGENT_BATCH.rows[1].response.length} 格，放在 B0 后。原始 mask 乘以 attention 后，两格都变 0。`,
+    title: 'Right-pad responses, then clear their masks', titleZh: 'response 从右侧补格，再把补格 mask 清零',
+    mobileTitle: 'B0 p p · final mask 1 0 0', mobileTitleZh: 'B0 p p · 最终 mask 1 0 0',
+    foot: 'p = tokenizer pad ID · raw response-mask padding uses it too · p need not be 0.', footZh: 'p 是填充 ID；原始 response mask 也用它补格，不假设 p=0。',
+    mobileFoot: 'p = pad ID · raw mask uses it too · p ≠ 0 allowed.', mobileFootZh: 'p 是填充 ID · 原始 mask 也用它 · 允许 p≠0。',
+    phaseCount: 5, desktopH: 600, phoneH: 760,
   }];
   let step = $state(0);
   $effect(() => {
@@ -155,6 +163,56 @@
           {/if}
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: which side gets the response pads?', '下一步：response 的补格放在哪边？')}</text>
+      {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('padding_side = right · pads come after real tokens', 'padding_side = right · 补格放在真实 token 后面')}</text>
+        {#each N.AGENT_BATCH.rows as row, i}
+          {@const cardX = phone ? 18 : 36 + i * 348}
+          {@const cardY = phone ? 90 + i * 280 : 100}
+          {@const cellX = (j: number) => cardX + 12 + j * (phone ? 76 : 88)}
+          <rect x={cardX} y={cardY} width={phone ? 264 : 300} height="260" rx="11" fill="var(--panel)" stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+          <text x={cardX + 12} y={cardY + 28} class="small strong">{row.id}</text>
+          <text x={cardX + 12} y={cardY + 56} class="tiny">response_ids</text>
+          {#each (i === 1 && phase === 0 ? row.response : row.responseIds) as id, j}
+            {@const isPad = j >= row.response.length}
+            <rect x={cellX(j)} y={cardY + 64} width={phone ? 68 : 80} height="30" rx="5" fill={isPad ? 'var(--bg)' : row.responseMask[j] === 1 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={isPad ? 'var(--muted)' : row.responseMask[j] === 1 ? 'var(--accent)' : 'var(--gen)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+            <text data-response-id={`${row.id}-${j}`} x={cellX(j) + (phone ? 34 : 40)} y={cardY + 85} text-anchor="middle" class="mono">{id}</text>
+          {/each}
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <text x={cardX + 12} y={cardY + 106} class="tiny">padded raw response_mask</text>
+            {#each row.rawResponseMask as value, j}
+              {@const isPad = j >= row.response.length}
+              <rect x={cellX(j)} y={cardY + 114} width={phone ? 68 : 80} height="30" rx="5" fill={isPad ? 'var(--bg)' : value === 1 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={isPad ? 'var(--muted)' : value === 1 ? 'var(--accent)' : 'var(--gen)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+              <text data-raw-response-mask={`${row.id}-${j}`} x={cellX(j) + (phone ? 34 : 40)} y={cardY + 135} text-anchor="middle" class="mono">{value ?? 'p'}</text>
+            {/each}
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x={cardX + 12} y={cardY + 156} class="tiny">response_attention_mask</text>
+            {#each row.responseAttention as value, j}
+              <rect x={cellX(j)} y={cardY + 164} width={phone ? 68 : 80} height="30" rx="5" fill="var(--bg)" stroke="var(--line)" />
+              <text data-response-attention={`${row.id}-${j}`} x={cellX(j) + (phone ? 34 : 40)} y={cardY + 185} text-anchor="middle" class="mono">{value}</text>
+            {/each}
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <text x={cardX + 12} y={cardY + 206} class="tiny">final response_mask</text>
+            {#each row.finalResponseMask as value, j}
+              {@const isPad = j >= row.response.length}
+              <rect x={cellX(j)} y={cardY + 214} width={phone ? 68 : 80} height="30" rx="5" fill={isPad ? 'var(--bg)' : value === 1 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={isPad ? 'var(--muted)' : value === 1 ? 'var(--accent)' : 'var(--gen)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+              <text data-final-response-mask={`${row.id}-${j}`} x={cellX(j) + (phone ? 34 : 40)} y={cardY + 235} text-anchor="middle" class="mono">{value}</text>
+            {/each}
+          </g>
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x="150" y="662" text-anchor="middle" class="tiny">final mask = padded raw mask</text>
+            <text x="150" y="684" text-anchor="middle" class="tiny">× response_attention_mask</text>
+          {:else}
+            <text x="360" y="410" text-anchor="middle" class="small">final response_mask = padded raw mask × response_attention_mask</text>
+            <text x="360" y="464" text-anchor="middle" class="result">r1: B0 + 2 right pads = 3 cells · final mask 1 0 0</text>
+            <text x="360" y="500" text-anchor="middle" class="tiny">{t('blue = model · orange = tool · dashed grey = pad', '蓝 = 模型 · 橙 = 工具 · 灰色虚线 = 补格')}</text>
+          {/if}
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: how do prompt and response become one row?', '下一步：prompt 和 response 怎样拼成一行？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

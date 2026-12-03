@@ -82,3 +82,45 @@ $$a^{prompt}_{r,j}=\begin{cases}0&j<P-|prompt_r|\\1&\text{其他位置}\end{case
 第 3 步从另一侧补齐 response，再把原始 response mask 乘以 response attention。这样即使 $p\ne0$，补格的最终 mask 也是 0。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:323-351`。worker 设置 `self.tokenizer.padding_side = "left"`，使用 `padding="max_length"` 和配置的 prompt 长度。
+
+## 第 3 步 · response 从右侧补格，再把补格 mask 清零
+
+**一句话。** worker 把两个补格放在 B0 后，再把原始 response mask 乘以 response attention，让两个补格的最终 mask 都变成 0。
+
+### 图上是什么
+
+- `padding_side = right` 把补格放在真实 response ID 后面。
+- r0 保持 `A0 T0 A1`；原始 response mask 是 `1 0 1`，因为 T0 是工具 token，另外两个是模型 token。
+- r1 从 `B0` 变成 `B0 p p`。原始 mask 变为 `1 p p`，response attention 是 `1 0 0`。
+- 逐项相乘后，r1 的最终 mask 是 `1 0 0`。r0 的最终 mask 仍是 `1 0 1`。
+- 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。补好的 ID 行和原始 mask 行都用 $p$ 表示填充 ID。
+
+### 公式与符号
+
+$$response\_ids_r=response_r\mathbin{+\!\!\!+}[\underbrace{p,\ldots,p}_{R-|response_r|}]$$
+$$m_{r,j}=r_{r,j}a^{response}_{r,j}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $response_r$ | 请求 $r$ 的真实 response ID | 第 1 步 |
+| $R$ | 配置的 response 长度 | 3 |
+| $r_{r,j}$ | 补齐后的原始 response mask | 模型 1、工具 0、补格 $p$ |
+| $a^{response}_{r,j}$ | response attention | 真实 response 为 1，补格为 0 |
+| $m_{r,j}$ | 最终 `response_mask` 的一项 | worker 相乘 |
+
+### 代入图上的数
+
+| 请求 | `response_ids` | 原始 mask | Attention | 最终 mask |
+|---|---|---|---|---|
+| r0 | `A0 T0 A1` | `1 0 1` | `1 1 1` | `1 0 1` |
+| r1 | `B0 p p` | `1 p p` | `1 0 0` | `1 0 0` |
+
+r1 的第一个补格得到 $m_{r,1}=p\times0=0$，第二个补格也一样，不依赖 $p=0$。
+
+**图外推导：** 即使填充 ID 是 9，原始值 9 也会得到 $9\times0=0$。
+
+### 接下来
+
+第 4 步沿每一行拼接补好的 prompt 和 response，同时展示 `input_ids` 与拼好的 attention mask。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:352-374`。worker 从右侧补齐 response，单独补齐原始 response mask，断言形状相同，再乘以 `response_attention_mask`。
