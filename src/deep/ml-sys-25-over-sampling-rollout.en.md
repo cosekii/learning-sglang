@@ -153,3 +153,49 @@ The normal request path calls `tool.calc_reward` and `tool.release`, but that se
 Step 5 gathers the task results in original request order, replaces cancelled rows with padding and stops the monitor in `finally`.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:175-188,1007-1020,1155-1177`.
+
+## Step 5 · Six rows: four real, two padding
+
+**One sentence.** Gathering preserves request positions, replaces cancelled work with masked padding, and cleans up the monitor without shrinking the batch.
+
+### On the stage
+
+- A through D remain real results. E and F change from cancelled to padding, so the output still has six rows in request order.
+- Each padding row has four pad IDs in this constructed example, plus `response_attention_mask = [0,0,0,0]` and `response_loss_mask = [0,0,0,0]`.
+- Zero attention means there is no real response. Zero loss mask means there is no supervised response token; it does not prove every loss aggregator ignores the whole row.
+- The final `finally` cancels and awaits the monitor. The batch itself is not reduced to four rows.
+
+### Formula and symbols
+
+$$R=R_{real}+R_{pad}=4+2=6$$
+
+$$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Output rows after gathering | Six original request positions |
+| $R_{real}$ | Rows containing real results | A through D |
+| $R_{pad}$ | Rows replaced by padding | E and F |
+| $\mathbf{a}_{pad}$ | Response attention for a padding row | `_create_padding_request` |
+| $\mathbf{l}_{pad}$ | Response loss mask for a padding row | `_create_padding_request` |
+
+### The numbers on the stage
+
+| Field | Real row | Padding row |
+|---|---|---|
+| Response | Request result | Four pad IDs: `p p p p` |
+| `response_attention_mask` | Real response positions | `0 0 0 0` |
+| `response_loss_mask` | Supervised positions | `0 0 0 0` |
+| Row count | 4 | 2 |
+
+`asyncio.gather` preserves input task order, and the implementation then sorts by `(batch_data_id, rollout_offset)`. Cancelled workers catch `asyncio.CancelledError` and return padding themselves; ordinary exceptions also become padding in the worker. The outer `isinstance(result, Exception)` fallback is not a claim about `CancelledError`, which derives from `BaseException` in the pinned Python era.
+
+### Source boundary
+
+This constructed run uses `calculate_log_probs=False`. Padding sets `output_token_ids` and `rollout_log_probs` to `None`, but the enabled batching path slices those fields. The chapter does not claim that path succeeds. Loss aggregation and GRPO group-size effects are **not expanded in this deep dive**.
+
+### Next
+
+Step 6 uses a separate failure example to show an ordinary exception incrementing the target counter before cancellation.
+
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1364-1374,1402-1478`; Python 3.10 `asyncio.CancelledError` documentation.

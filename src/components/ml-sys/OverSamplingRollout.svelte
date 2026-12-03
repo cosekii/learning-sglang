@@ -42,6 +42,14 @@
     foot: 'Pinned scope · abort_all is engine-wide · tool cleanup not shown.', footZh: '固定源码范围 · abort_all 影响整个 engine · 未画 tool 清理。',
     mobileFoot: 'Engine-wide abort · tool cleanup not shown.', mobileFootZh: 'engine 全量中止 · 未画 tool 清理。',
     phaseCount: 5, desktopH: 590, phoneH: 820,
+  }, {
+    caption: 'Gather restores request order. Padding keeps six rows, with zero attention and loss masks.',
+    captionZh: 'gather 按请求原顺序收集结果。padding 保留 6 行，两种 mask 都是 0。',
+    title: 'Six rows: four real, two padding', titleZh: '6 行：4 行真实结果，2 行 padding',
+    mobileTitle: '4 real + 2 padding = 6 rows', mobileTitleZh: '4 真实 + 2 padding = 6 行',
+    foot: 'calculate_log_probs=False · response_length=4 · loss aggregation not claimed.', footZh: 'calculate_log_probs=False · response_length=4 · 不声称 loss 聚合结果。',
+    mobileFoot: 'log probs off · 4 pads · loss aggregation not claimed.', mobileFootZh: '关闭 log prob · 4 个 pad · 不声称聚合结果。',
+    phaseCount: 5, desktopH: 700, phoneH: 970,
   }];
   let step = $state(0);
   $effect(() => {
@@ -198,6 +206,42 @@
           <text x={W / 2} y={phone ? 754 : 536} text-anchor="middle" class="small strong">{t('Next: how do six slots survive two cancellations?', '下一步：取消两个请求后，6 个位置怎样保留？')}</text>
         </g>
       {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('gather keeps input order', 'gather 保持输入顺序') : t('gather = collect task results in input order, not completion order', 'gather = 按输入顺序收集 task 结果，不按完成顺序')}</text>
+        {#if phone}<text x="18" y="70" class="tiny">{t('not completion order', '不按完成顺序')}</text>{/if}
+        {#each T.requestIds as id, i}
+          {@const real = i < T.realRows}
+          {@const padded = !real && phase >= 1}
+          {@const x = phone ? 20 : 30}
+          {@const y = phone ? 110 + i * 68 : 100 + i * 62}
+          <rect data-gather-row={id} {x} {y} width={phone ? 260 : 400} height={phone ? 54 : 48} rx="8" fill={real ? 'var(--accent-soft)' : padded ? 'var(--bg)' : 'var(--panel)'} stroke={real ? 'var(--accent)' : padded ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={padded ? '5 3' : '0'} />
+          {#if i === 0}<rect x={x + 14} y={y + 11} width="13" height="13" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
+          {#if i === 4 && padded}<rect x={x + 14} y={y + 11} width="13" height="13" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />{/if}
+          <text x={x + (i === 0 || (i === 4 && padded) ? 35 : 14)} y={y + 24} class="small strong">{id}</text>
+          <text data-gather-status={id} x={x + (phone ? 246 : 386)} y={y + 24} text-anchor="end" class="tiny">{real ? t('real', '真实') : padded ? 'padding' : t('cancelled', '已取消')}</text>
+          <text x={x + 14} y={y + (phone ? 43 : 40)} class="tiny">{real ? t('kept result', '保留结果') : padded ? t('placeholder row', '占位行') : t('awaiting replacement', '等待替换')}</text>
+        {/each}
+        <rect x={phone ? 20 : 470} y={phone ? 550 : 100} width={phone ? 260 : 220} height={phone ? 230 : 330} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 484} y={phone ? 578 : 128} class="small strong">E / F · padding</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={phone ? 34 : 484} y={phone ? 606 : 160} class="tiny">response · {T.responseLength} pads</text>
+          <text x={phone ? 34 : 484} y={phone ? 632 : 188} class="mono">p p p p</text>
+          <text x={phone ? 34 : 484} y={phone ? 660 : 224} class="tiny">response_attention_mask</text>
+          <text data-padding-attention x={phone ? 34 : 484} y={phone ? 686 : 252} class="mono">0 0 0 0</text>
+          <text x={phone ? 34 : 484} y={phone ? 712 : 280} class="tiny">{t('0 = no real response', '0 = 没有真实 response')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={phone ? 34 : 484} y={phone ? 738 : 316} class="tiny">response_loss_mask</text>
+          <text data-padding-loss x={phone ? 34 : 484} y={phone ? 764 : 344} class="mono">0 0 0 0</text>
+          {#if !phone}<text x="484" y="372" class="tiny">0 = no supervised token</text>{/if}
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 820 : 508} text-anchor="middle" class="result">4 real + 2 padding = 6 rows</text>
+          <text x={W / 2} y={phone ? 850 : 546} text-anchor="middle" class="small">finally · monitor_task.cancel() + await</text>
+          <text x={W / 2} y={phone ? 880 : 580} text-anchor="middle" class="tiny">{t('the batch does not shrink · the monitor is cleaned up', '批次行数不减少 · 监控被清理')}</text>
+          <text x={W / 2} y={phone ? 920 : 636} text-anchor="middle" class="small strong">{t('Next: can an exception count like a success?', '下一步：异常也能像成功一样计数吗？')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -216,6 +260,7 @@
     .footnote { font-size: 13px; }
     .viz[data-animation-step="1"] .tiny { font-size: 13px; }
     .viz[data-animation-step="2"] .tiny { font-size: 14px; }
+    .viz[data-animation-step="4"] .tiny, .viz[data-animation-step="4"] .mono { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

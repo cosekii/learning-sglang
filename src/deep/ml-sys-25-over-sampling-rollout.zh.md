@@ -153,3 +153,49 @@ $$q\xrightarrow{abort\_all=True}\text{已中止}$$
 第 5 步按原请求顺序收集 task 结果，把取消的行替换成 padding，并在 `finally` 中停止监控。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout.py:175-188,1007-1020,1155-1177`。
+
+## 第 5 步 · 6 行：4 行真实结果，2 行 padding
+
+**一句话。** 收集结果时保留请求位置，用带零 mask 的 padding 替换取消的工作，并清理监控；批次行数不减少。
+
+### 图上是什么
+
+- A 到 D 仍是真实结果。E 和 F 从已取消变成 padding，所以输出按请求顺序仍有 6 行。
+- 本例每行 padding 有 4 个 pad ID，并有 `response_attention_mask = [0,0,0,0]` 和 `response_loss_mask = [0,0,0,0]`。
+- attention 为 0 表示没有真实 response。loss mask 为 0 表示没有参与监督的 response token，但不能据此证明每种 loss 聚合都会忽略整行。
+- 最后的 `finally` 取消并等待监控。批次不会缩成 4 行。
+
+### 公式与符号
+
+$$R=R_{real}+R_{pad}=4+2=6$$
+
+$$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R$ | 收集后的行数 | 原来的 6 个请求位置 |
+| $R_{real}$ | 含真实结果的行 | A 到 D |
+| $R_{pad}$ | 被 padding 替换的行 | E 和 F |
+| $\mathbf{a}_{pad}$ | padding 行的 response attention | `_create_padding_request` |
+| $\mathbf{l}_{pad}$ | padding 行的 response loss mask | `_create_padding_request` |
+
+### 代入图上的数
+
+| 字段 | 真实行 | padding 行 |
+|---|---|---|
+| Response | 请求结果 | 4 个 pad ID：`p p p p` |
+| `response_attention_mask` | 真实 response 位置 | `0 0 0 0` |
+| `response_loss_mask` | 参与监督的位置 | `0 0 0 0` |
+| 行数 | 4 | 2 |
+
+`asyncio.gather` 保持输入 task 顺序，实现随后按 `(batch_data_id, rollout_offset)` 排序。取消的 worker 自己捕获 `asyncio.CancelledError` 并返回 padding；普通异常也会在 worker 内变成 padding。外层 `isinstance(result, Exception)` 兜底并不涵盖 `CancelledError`，因为在对应的 Python 版本里它继承自 `BaseException`。
+
+### 来源边界
+
+构造例使用 `calculate_log_probs=False`。padding 把 `output_token_ids` 和 `rollout_log_probs` 设为 `None`，但启用该选项的合批路径会切取这些字段。本章不声称那条路径能成功。loss 聚合和 GRPO 组大小变化**不在本步展开**。
+
+### 接下来
+
+第 6 步用独立失败例展示普通异常如何在取消前增加目标计数。
+
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1364-1374,1402-1478`；Python 3.10 的 `asyncio.CancelledError` 文档。
