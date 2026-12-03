@@ -33,6 +33,14 @@
     foot: 'p = tokenizer pad ID · raw response-mask padding uses it too · p need not be 0.', footZh: 'p 是填充 ID；原始 response mask 也用它补格，不假设 p=0。',
     mobileFoot: 'p = pad ID · raw mask uses it too · p ≠ 0 allowed.', mobileFootZh: 'p 是填充 ID · 原始 mask 也用它 · 允许 p≠0。',
     phaseCount: 5, desktopH: 600, phoneH: 760,
+  }, {
+    caption: `Concatenation joins each prompt to its response. The two rows now share ${N.AGENT_BATCH.promptLength + N.AGENT_BATCH.responseLength} positions.`,
+    captionZh: `拼接把每个 prompt 和对应 response 连成一行。两行现在各有 ${N.AGENT_BATCH.promptLength + N.AGENT_BATCH.responseLength} 格。`,
+    title: 'Join prompt and response along each row', titleZh: '把 prompt 和 response 沿每一行拼接',
+    mobileTitle: '3 prompt + 3 response = 6 cells', mobileTitleZh: '3 格 prompt + 3 格 response = 6 格',
+    foot: 'Constructed IDs · dim=1 joins columns within each request row.', footZh: '构造 ID · dim=1 在每个请求行内拼接各列。',
+    mobileFoot: 'Constructed IDs · join within each row.', mobileFootZh: '构造 ID · 在每一行内拼接。',
+    phaseCount: 4, desktopH: 640, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -213,6 +221,59 @@
           {/if}
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: how do prompt and response become one row?', '下一步：prompt 和 response 怎样拼成一行？')}</text>
+      {/if}
+      {#if step === 3}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('torch.cat(..., dim=1) = join to the right in the same row', 'torch.cat(..., dim=1) = 在同一行向右拼接')}</text>
+        {#each N.AGENT_BATCH.rows as row, i}
+          {@const cardX = phone ? 18 : 36 + i * 348}
+          {@const cardY = phone ? 90 + i * 320 : 100}
+          {@const inputCellX = (j: number) => cardX + 12 + j * (phone ? 76 : 88)}
+          {@const outputCellX = (j: number) => cardX + 12 + j * (phone ? 38 : 44)}
+          <g opacity={phase >= i ? 1 : 0} class="reveal" data-request={row.id}>
+            <rect x={cardX} y={cardY} width={phone ? 264 : 300} height="300" rx="11" fill="var(--panel)" stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+            <text x={cardX + 12} y={cardY + 28} class="small strong">{row.id}</text>
+            <text x={cardX + 12} y={cardY + 56} class="tiny">prompt_ids</text>
+            {#each row.promptIds as id, j}
+              {@const isPad = j < N.AGENT_BATCH.promptLength - row.prompt.length}
+              <rect x={inputCellX(j)} y={cardY + 64} width={phone ? 68 : 80} height="30" rx="5" fill={isPad ? 'var(--bg)' : 'var(--accent-soft)'} stroke={isPad ? 'var(--muted)' : 'var(--accent)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+              <text x={inputCellX(j) + (phone ? 34 : 40)} y={cardY + 85} text-anchor="middle" class="mono">{id}</text>
+            {/each}
+            <text x={cardX + 12} y={cardY + 112} class="tiny">response_ids</text>
+            {#each row.responseIds as id, j}
+              {@const isPad = j >= row.response.length}
+              <rect x={inputCellX(j)} y={cardY + 120} width={phone ? 68 : 80} height="30" rx="5" fill={isPad ? 'var(--bg)' : row.responseMask[j] === 1 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={isPad ? 'var(--muted)' : row.responseMask[j] === 1 ? 'var(--accent)' : 'var(--gen)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+              <text x={inputCellX(j) + (phone ? 34 : 40)} y={cardY + 141} text-anchor="middle" class="mono">{id}</text>
+            {/each}
+            <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+              <text x={cardX + 12} y={cardY + 184} class="tiny">input_ids = prompt + response</text>
+              {#each row.inputIds as id, j}
+                {@const isPad = id === 'p'}
+                {@const isTool = j >= N.AGENT_BATCH.promptLength && row.responseMask[j - N.AGENT_BATCH.promptLength] === 0}
+                <rect x={outputCellX(j)} y={cardY + 192} width={phone ? 34 : 40} height="30" rx="4" fill={isPad ? 'var(--bg)' : isTool ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={isPad ? 'var(--muted)' : isTool ? 'var(--gen)' : 'var(--accent)'} stroke-dasharray={isPad ? '4 3' : '0'} />
+                <text data-input-id={`${row.id}-${j}`} x={outputCellX(j) + (phone ? 17 : 20)} y={cardY + 213} text-anchor="middle" class="mono">{id}</text>
+              {/each}
+            </g>
+            <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+              <text x={cardX + 12} y={cardY + 244} class="tiny">attention_mask</text>
+              {#each row.attention as value, j}
+                <rect x={outputCellX(j)} y={cardY + 252} width={phone ? 34 : 40} height="30" rx="4" fill="var(--bg)" stroke="var(--line)" />
+                <text data-full-attention={`${row.id}-${j}`} x={outputCellX(j) + (phone ? 17 : 20)} y={cardY + 273} text-anchor="middle" class="mono">{value}</text>
+              {/each}
+            </g>
+          </g>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x="150" y="752" text-anchor="middle" class="tiny">input_ids = [prompt_ids | response_ids]</text>
+            <text x="150" y="778" text-anchor="middle" class="tiny">attention = [prompt attention | response attention]</text>
+            <text x="150" y="824" text-anchor="middle" class="result">2 rows × 6 cells</text>
+          {:else}
+            <text x="360" y="460" text-anchor="middle" class="small">input_ids = [prompt_ids | response_ids]</text>
+            <text x="360" y="490" text-anchor="middle" class="small">attention_mask = [prompt_attention | response_attention]</text>
+            <text x="360" y="540" text-anchor="middle" class="result">2 rows × ({N.AGENT_BATCH.promptLength} prompt + {N.AGENT_BATCH.responseLength} response) = 2 × 6</text>
+          {/if}
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t('Next: which position does each real token get?', '下一步：每个真实 token 分到哪个位置编号？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

@@ -124,3 +124,44 @@ For r1's first pad, $m_{r,1}=p\times0=0$. The second pad gives the same result. 
 Step 4 joins each padded prompt and padded response along the row axis. It shows both `input_ids` and the concatenated attention mask.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:352-374`. The worker right-pads responses, pads the raw response mask separately, asserts equal shapes and multiplies by `response_attention_mask`.
+
+## Step 4 · Join prompt and response along each row
+
+**One sentence.** Concatenation places each response immediately after its own prompt, giving both requests six-cell `input_ids` and `attention_mask` rows.
+
+### On the stage
+
+- `torch.cat(..., dim=1)` joins columns along each existing row. It does not mix r0 with r1.
+- R0 joins `P0 P1 P2` and `A0 T0 A1`, producing `P0 P1 P2 A0 T0 A1` with attention `1 1 1 1 1 1`.
+- R1 joins `p p Q0` and `B0 p p`, producing `p p Q0 B0 p p` with attention `0 0 1 1 0 0`.
+- The first three columns are the padded prompt; the last three are the padded response.
+- Both output tensors have shape $2\times(3+3)=2\times6$.
+
+### Formula and symbols
+
+$$input\_ids_r=prompt\_ids_r\mathbin{+\!\!\!+}response\_ids_r$$
+$$a_r=a^{prompt}_r\mathbin{+\!\!\!+}a^{response}_r$$
+$$[B,P]\mathbin{+\!\!\!+}[B,R]\rightarrow[B,P+R]=[2,6]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $input\_ids_r$ | Joined token IDs for request $r$ | Prompt columns then response columns |
+| $a_r$ | Joined attention for request $r$ | Prompt attention then response attention |
+| $[B,P]$ | Batch shape before joining | Two rows, three prompt columns |
+| $[B,R]$ | Other input shape | Two rows, three response columns |
+| $[B,P+R]$ | Joined shape | Two rows, six columns |
+
+### The numbers on the stage
+
+| Request | `input_ids` | `attention_mask` |
+|---|---|---|
+| r0 | `P0 P1 P2 A0 T0 A1` | `1 1 1 1 1 1` |
+| r1 | `p p Q0 B0 p p` | `0 0 1 1 0 0` |
+
+Q0 stays at column 2, immediately before B0 at column 3. The two left prompt pads and two right response pads remain in the same request row.
+
+### Next
+
+Step 5 applies `(attention_mask.cumsum(dim=1) - 1) * attention_mask`. It derives position IDs from the joined attention rows and zeros every pad position.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:375-379`. The two `torch.cat` calls join IDs and attention along `dim=1`.

@@ -124,3 +124,44 @@ r1 的第一个补格得到 $m_{r,1}=p\times0=0$，第二个补格也一样，�
 第 4 步沿每一行拼接补好的 prompt 和 response，同时展示 `input_ids` 与拼好的 attention mask。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:352-374`。worker 从右侧补齐 response，单独补齐原始 response mask，断言形状相同，再乘以 `response_attention_mask`。
+
+## 第 4 步 · 把 prompt 和 response 沿每一行拼接
+
+**一句话。** 拼接把 response 紧跟在自己的 prompt 后，两个请求都得到 6 格的 `input_ids` 和 `attention_mask`。
+
+### 图上是什么
+
+- `torch.cat(..., dim=1)` 沿已有行拼接各列，不会把 r0 和 r1 混在一起。
+- r0 把 `P0 P1 P2` 和 `A0 T0 A1` 拼成 `P0 P1 P2 A0 T0 A1`，attention 是 `1 1 1 1 1 1`。
+- r1 把 `p p Q0` 和 `B0 p p` 拼成 `p p Q0 B0 p p`，attention 是 `0 0 1 1 0 0`。
+- 前 3 列是补好的 prompt，后 3 列是补好的 response。
+- 两个输出张量的形状都是 $2\times(3+3)=2\times6$。
+
+### 公式与符号
+
+$$input\_ids_r=prompt\_ids_r\mathbin{+\!\!\!+}response\_ids_r$$
+$$a_r=a^{prompt}_r\mathbin{+\!\!\!+}a^{response}_r$$
+$$[B,P]\mathbin{+\!\!\!+}[B,R]\rightarrow[B,P+R]=[2,6]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $input\_ids_r$ | 请求 $r$ 拼好的 token ID | 先 prompt 列，再 response 列 |
+| $a_r$ | 请求 $r$ 拼好的 attention | 先 prompt attention，再 response attention |
+| $[B,P]$ | 拼接前的一种 batch 形状 | 2 行、3 个 prompt 列 |
+| $[B,R]$ | 另一种输入形状 | 2 行、3 个 response 列 |
+| $[B,P+R]$ | 拼好的形状 | 2 行、6 列 |
+
+### 代入图上的数
+
+| 请求 | `input_ids` | `attention_mask` |
+|---|---|---|
+| r0 | `P0 P1 P2 A0 T0 A1` | `1 1 1 1 1 1` |
+| r1 | `p p Q0 B0 p p` | `0 0 1 1 0 0` |
+
+Q0 仍在第 2 列，紧跟第 3 列的 B0。两个左侧 prompt 补格和两个右侧 response 补格都留在原来的请求行里。
+
+### 接下来
+
+第 5 步计算 `(attention_mask.cumsum(dim=1) - 1) * attention_mask`，从拼好的 attention 推出 position ID，并把所有补格的位置编号清零。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:375-379`。两次 `torch.cat` 都沿 `dim=1` 拼接 ID 和 attention。

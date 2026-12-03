@@ -19,6 +19,8 @@ Step 2 follows `agent_loop.py:323-351`. The worker sets `padding_side = "left"` 
 
 Step 3 follows `agent_loop.py:352-374`. Responses and their raw masks are right-padded separately. R1 becomes `B0 p p` with raw mask `1 p p` and response attention `1 0 0`; multiplication produces final mask `1 0 0` without assuming a zero pad ID.
 
+Step 4 follows `agent_loop.py:375-379`. `torch.cat(..., dim=1)` joins prompt and response IDs, then their attention values, within each request row. The outputs have two rows and six columns; r0 and r1 never mix.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows `agent_loop.py:352-374`. Responses and their raw masks are right-
 第 2 步依据 `agent_loop.py:323-351`。worker 设置 `padding_side = "left"`，把每个 prompt 补到配置长度。r0 不用补，r1 补两格，得到 `p p Q0`，attention 为 `0 0 1`。填充 ID 用符号表示，不假设为 0。
 
 第 3 步依据 `agent_loop.py:352-374`。response 和原始 mask 分别向右补格。r1 变为 `B0 p p`，原始 mask 为 `1 p p`，response attention 为 `1 0 0`；相乘后的最终 mask 是 `1 0 0`，不需要假设填充 ID 为 0。
+
+第 4 步依据 `agent_loop.py:375-379`。`torch.cat(..., dim=1)` 在每个请求行内先拼 prompt 和 response ID，再拼它们的 attention。输出为 2 行 6 列，r0 和 r1 不会混在一起。
 
 </details>
