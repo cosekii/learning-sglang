@@ -187,6 +187,17 @@ export const REQUEST_BINDING_SESSION_ID = 'S';
 export const REQUEST_BINDING_SESSION_OPEN_INDEX = 7;
 export const REQUEST_BINDING_SESSION_OWNERS = ['thinker:0', 'talker_ar:0', 'code2wav:0'] as const;
 
+// A constructed paged-KV transfer already published when abort arrives.
+export const REQUEST_BINDING_ABORT_TRANSFER = {
+  requestId: REQUEST_BINDING_REQUEST_IDS[0],
+  transferId: `${REQUEST_BINDING_REQUEST_IDS[0]}:kv:0`,
+  fromStage: REQUEST_BINDING_SESSION_OWNERS[0],
+  toStage: REQUEST_BINDING_SESSION_OWNERS[1],
+  pageIndices: [3, 4],
+  transport: 'CUDA IPC',
+} as const;
+export const REQUEST_BINDING_ABORT_PAGE_COUNT = REQUEST_BINDING_ABORT_TRANSFER.pageIndices.length;
+
 // Public two-owner session lifecycle fixture: a success baseline and partial-open cleanup.
 export const SESSION_OPEN_EXAMPLE = {
   owners: ['source', 'sink'],

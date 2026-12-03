@@ -13,6 +13,8 @@
     REQUEST_BINDING_SESSION_ID,
     REQUEST_BINDING_SESSION_OPEN_INDEX,
     REQUEST_BINDING_SESSION_OWNERS,
+    REQUEST_BINDING_ABORT_TRANSFER,
+    REQUEST_BINDING_ABORT_PAGE_COUNT,
     PROCESS_REPLICA_EXAMPLE,
     PROCESS_REPLICA_INDICES,
     SESSION_OPEN_EXAMPLE,
@@ -33,6 +35,9 @@
     caption: "Both copies clean A's data and remember the cancellation, so use a fresh id.",
     captionZh: '两份都清理 A 的数据并记住取消，所以要换新 id。',
   }, {
+    caption: "Abort cannot free A's shared pages while the receiver may still read. A final ACK lets the sender clear the transfer record and release them.",
+    captionZh: '取消不能立刻释放 A 的共享页，接收方可能还在读。最终 ACK 到达后，发送方才清除传输记录并释放页。',
+  }, {
     caption: 'partial_results holds the first of two terminal results. A second result merges the pair; abort clears the wait instead.',
     captionZh: 'partial_results 存第一份末端结果。第二份到齐就合并；取消则清空等待。',
   }, {
@@ -48,7 +53,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 5, 3, 3, 5, 6, 7];
+  const PHASE_COUNTS = [4, 5, 3, 3, 5, 5, 6, 7];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -75,8 +80,8 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const PHONE_HEIGHTS = [940, 980, 720, 900, 950, 1000, 1000];
-  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 520, 580, 510];
+  const PHONE_HEIGHTS = [940, 980, 720, 900, 1020, 950, 1000, 1000];
+  const DESKTOP_HEIGHTS = [530, 580, 450, 500, 630, 520, 580, 510];
   const W = $derived(phone ? 300 : 720), H = $derived((phone ? PHONE_HEIGHTS : DESKTOP_HEIGHTS)[step]);
   const firstResult = REQUEST_BINDING_TERMINAL_RESULTS[0];
   const secondResult = REQUEST_BINDING_TERMINAL_RESULTS[1];
@@ -143,11 +148,36 @@
     if (phase === 1) return 'source';
     return SESSION_OPEN_EXAMPLE.owners.join(',');
   };
+  const abortTransfer = REQUEST_BINDING_ABORT_TRANSFER;
+  const abortTransferSender = $derived({
+    pendingState: phase >= 4 ? 'released' : phase >= 3 ? 'finishing' : 'waiting',
+    pendingText: phase >= 4 ? '—' : phase >= 3 ? t('ACK arrived · finishing', 'ACK 已到 · 收尾中') : t('waiting for ACK', '等待 ACK'),
+    cleanupRequested: phase >= 1,
+    leaseState: phase >= 4 ? 'released' : 'held',
+    leaseText: phase >= 4 ? t('released', '已释放') : t('held · pages reserved', '保留中 · 页仍预留'),
+    terminal: phase >= 3,
+  });
+  const abortTransferReceiver = $derived({
+    inboundState: phase >= 2 ? 'cleared' : phase >= 1 ? 'abort-recorded' : 'copying',
+    inboundText: phase >= 2 ? '—' : phase >= 1 ? t('copying · abort recorded', '复制中 · 已记取消') : t('copying', '正在复制'),
+    abortRecorded: phase >= 1,
+    ackState: phase >= 2 ? 'failed-sent' : 'not-sent',
+    ackText: phase >= 2 ? t('failed · sent to sender', '失败 · 已发给发送方') : t('not sent', '尚未发送'),
+  });
+  const abortTransferCards = $derived(phone
+    ? [
+        { key: 'sender', x: 15, y: 130, w: 270, h: 360 },
+        { key: 'receiver', x: 15, y: 550, w: 270, h: 360 },
+      ]
+    : [
+        { key: 'sender', x: 20, y: 130, w: 300, h: 370 },
+        { key: 'receiver', x: 400, y: 130, w: 300, h: 370 },
+      ]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : step === 5 ? t('A success baseline and the public reused example show why open attempts are recorded before replies. The reused session records source, confirms it, then records sink and fails its open. Reverse cleanup confirms closing sink with no saved open state and then source, so the session is deleted and may reopen with the original open error returned.', '成功对照和公开的 reused 例展示为什么先记录打开尝试再等回复。reused 先记录 source 并确认，再记录 sink 并打开失败。反序清理先确认没有打开状态的 sink 关闭，再确认 source 关闭，因此删除 session，返回原打开错误并允许重开。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? t('Requests A, B and C arrive in order. The two talker_ar copies take turns: A and C bind to copy 0, B binds to copy 1. A has work in copy 0. Following its saved binding finds that work; switching to copy 1 would not.', '请求 A、B、C 依次到达。两个 talker_ar 副本轮流接收：A、C 绑定第 0 份，B 绑定第 1 份。A 的计算记录在第 0 份。照绑定去第 0 份能找到记录，改去第 1 份则没有。') : step === 1 ? t('req0 selects copy 0 once for the tail process. Its binding maps decode and postprocess to copy 0, so its route is decode@r0 then postprocess@r0 without another selection. req1 follows decode@r1 and then postprocess@r1.', 'req0 为 tail 进程选择一次第 0 份。绑定把 decode 和 postprocess 都写到第 0 份，所以路线是 decode@r0 再到 postprocess@r0，中途不再选择。req1 先走 decode@r1，再走 postprocess@r1。') : step === 2 ? t('Request A has a work record and a result-wait record. Finishing removes only the work record, so the name A stays taken. Collecting the result clears the remaining record and frees the name.', '请求 A 有工作记录和等结果的记录。做完只删工作记录，名字 A 仍被占用。结果取走后，剩下的记录也清空，这个名字才能给新请求用。') : step === 3 ? t('After both copies handle A’s abort, its work record clears and both keep an abort marker. Both run comm.cleanup(A) to clean A’s data. This prevents late old work from being confused with a new A. A is rejected; D passes the name check.', '两个副本处理 A 的取消后，工作记录清空，两份都留着取消标记并执行 comm.cleanup(A) 清理 A 的数据。旧活晚到也不会算给新 A。A 被拒绝，D 通过名字检查。') : step === 4 ? t('A sender has published two KV pages for request A and the receiver is copying them. Abort requests cleanup on both sides, but the sender keeps its unfinished transfer record and page lease. The receiver finishes with a failed ACK. The sender handles that terminal reply, clears the transfer record and releases the lease. The transfer is cancelled without stopping the stage. The abort marker remains.', '发送方已经发布请求 A 的两页 KV，接收方正在复制。两边收到取消后开始清理，但发送方仍保留未完成的传输记录和页租约。接收方以失败 ACK 收尾。发送方处理最终回复后清除传输记录并释放租约。传输取消不会让 stage 停止，取消标记仍保留。') : step === 5 ? t('Two branches start with one audio result waiting in partial_results. In the normal branch, a text result completes the merged answer and clears the partial record. In the abort branch, abort clears the partial record and a late text result is ignored.', '两条分支都先把 audio 结果存在 partial_results。正常分支里，text 结果到齐后合并并清空部分记录。取消分支里，取消清空部分记录，晚到的 text 结果被忽略。') : step === 6 ? t('A success baseline and the public reused example show why open attempts are recorded before replies. The reused session records source, confirms it, then records sink and fails its open. Reverse cleanup confirms closing sink with no saved open state and then source, so the session is deleted and may reopen with the original open error returned.', '成功对照和公开的 reused 例展示为什么先记录打开尝试再等回复。reused 先记录 source 并确认，再记录 sink 并打开失败。反序清理先确认没有打开状态的 sink 关闭，再确认 source 关闭，因此删除 session，返回原打开错误并允许重开。') : t('Session S opening 7 has three fixed owners. Closing drops queued output and pending input, then closes owners 3, 2 and 1. All confirmations remove the session and free capacity. Opening 8 replaces it; old ticket 7 is stale and rejected.', 'session S 第 7 次开场有 3 个固定 owner。关闭时先丢弃排队输出和待处理输入，再依次关闭 owner 3、2、1。全部确认后删除 session 并释放容量。第 8 次开场接替它，旧票号 7 已过期并被拒绝。')}>
       {#if step === 0}
       <defs>
         <marker id="binding-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
@@ -328,8 +358,123 @@
       </g>
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Cleanup calls shown; GPU page operations not drawn' : 'Cleanup calls are named; physical GPU page operations are not drawn.', '标出清理调用，不画物理 GPU 页操作。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: when can shared pages be freed?', '下一步：共享页何时能释放？') : t('Next: if A already shared KV pages, when can abort free them?', '下一步：A 已共享 KV 页，取消何时能释放它们？')}</text>
       {:else if step === 4}
+      <defs>
+        <marker id="abort-transfer-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--accent)" />
+        </marker>
+        <marker id="abort-transfer-failed-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--gen)" />
+        </marker>
+        <marker id="abort-transfer-neutral-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 Z" fill="var(--line)" />
+        </marker>
+      </defs>
+      {#if phone}
+        <text x="15" y="20" class="tag strong">KV pages = {t("A's saved attention data", 'A 保存的 attention 数据')}</text>
+        <text x="15" y="42" class="tag">DataReady = {t('pages ready to read', '页已开放，可以读取')}</text>
+        <text x="15" y="64" class="tag">ACK = {t("receiver's final read result", '接收方最后的读取结果')}</text>
+        <text x="15" y="86" class="tag">lease = {t("sender's page reservation", '发送方对共享页的预留')}</text>
+      {:else}
+        <text x="30" y="20" class="tag strong">KV pages = {t("A's saved attention data", 'A 保存的 attention 数据')} · {REQUEST_BINDING_ABORT_PAGE_COUNT} {t('pages here', '页')}</text>
+        <text x="30" y="44" class="tag">DataReady = {t('pages ready to read', '页已开放，可以读取')} · ACK = {t("receiver's final read result", '接收方最后的读取结果')}</text>
+        <text x="30" y="68" class="tag">lease = {t("sender's reservation that keeps shared pages alive", '发送方保留共享页的预留')}</text>
+      {/if}
+      <g data-abort-legend="held" opacity={phase < 4 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 15 : 30} y={phone ? 100 : 96} width="10" height="10" rx="2" fill="var(--accent)" />
+        <text x={phone ? 31 : 46} y={phone ? 109 : 105} class="tag">{t('held', '保留')}</text>
+      </g>
+      <g data-abort-legend="abort" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 80 : 140} y={phone ? 100 : 96} width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x={phone ? 96 : 156} y={phone ? 109 : 105} class="tag">{t('abort', '取消')}</text>
+      </g>
+      <g data-abort-legend="released" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={phone ? 150 : 270} y={phone ? 100 : 96} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+        <text x={phone ? 166 : 286} y={phone ? 109 : 105} class="tag">{t('released', '已释放')}</text>
+      </g>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y="16" />
+
+      {#each abortTransferCards as card}
+        {@const sender = card.key === 'sender'}
+        <rect x={card.x} y={card.y} width={card.w} height={card.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={card.x + 15} y={card.y + 28} class="rowlabel">{sender ? t('SENDER', '发送方') : t('RECEIVER', '接收方')} · {sender ? abortTransfer.fromStage : abortTransfer.toStage}</text>
+        <text x={card.x + 15} y={card.y + 52} class="tag">{abortTransfer.requestId} · {sender ? `${REQUEST_BINDING_ABORT_PAGE_COUNT} KV pages [${abortTransfer.pageIndices.join(', ')}]` : t('GPU-to-GPU copy destination', 'GPU 之间的复制目标')}</text>
+
+        {#if sender}
+          <g data-abort-transfer="pending" data-state={abortTransferSender.pendingState} data-terminal={abortTransferSender.terminal}>
+            <rect x={card.x + 15} y={card.y + 74} width="10" height="10" rx="2" fill={phase >= 4 ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 4 ? 'var(--line)' : 'none'} stroke-dasharray={phase >= 4 ? '2 2' : '0'} />
+            <text x={card.x + 32} y={card.y + 83} class="tag">pending = {t('unfinished transfer record', '未完成的传输记录')}</text>
+            <text x={card.x + 32} y={card.y + 107} class="legend strong">{abortTransfer.transferId} · {abortTransferSender.pendingText}</text>
+          </g>
+          <g data-abort-transfer="cleanup-requested" data-state={abortTransferSender.cleanupRequested ? 'true' : 'false'}>
+            <rect x={card.x + 15} y={card.y + 134} width="10" height="10" rx="2" fill={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+            <text x={card.x + 32} y={card.y + 143} class="tag">{t('cleanup requested by abort', '取消请求清理')}</text>
+            <text x={card.x + 32} y={card.y + 167} class="legend strong">{abortTransferSender.cleanupRequested ? t('yes', '是') : t('no', '否')}</text>
+          </g>
+          <g data-abort-transfer="lease" data-state={abortTransferSender.leaseState}>
+            <rect x={card.x + 15} y={card.y + 194} width="10" height="10" rx="2" fill={phase >= 4 ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 4 ? 'var(--line)' : 'none'} stroke-dasharray={phase >= 4 ? '2 2' : '0'} />
+            <text x={card.x + 32} y={card.y + 203} class="tag">{t('page lease', '页租约')}</text>
+            <text x={card.x + 32} y={card.y + 227} class="legend strong">{abortTransferSender.leaseText}</text>
+          </g>
+          <g data-abort-transfer="sender-abort-record" data-state={phase >= 1 ? 'recorded' : 'empty'}>
+            <rect x={card.x + 15} y={card.y + 254} width="10" height="10" rx="2" fill={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+            <text x={card.x + 32} y={card.y + 263} class="tag">{t('communication abort record', '通信取消记录')}</text>
+            <text x={card.x + 32} y={card.y + 287} class="legend strong">{phase >= 1 ? `${abortTransfer.requestId} · ${t('stays rejected', '仍被拒绝')}` : '—'}</text>
+          </g>
+          <text x={card.x + 15} y={card.y + 330} class="tag">{t('transfer outcome', '传输结果')}</text>
+          <text x={card.x + 15} y={card.y + 354} class="legend strong">{phase >= 4 ? t('cancelled · stage keeps running', '已取消 · stage 继续运行') : t('waiting for cleanup', '等待清理')}</text>
+        {:else}
+          <g data-abort-transfer="inbound" data-state={abortTransferReceiver.inboundState}>
+            <rect x={card.x + 15} y={card.y + 74} width="10" height="10" rx="2" fill={phase >= 2 ? 'var(--bg)' : 'var(--accent)'} stroke={phase >= 2 ? 'var(--line)' : 'none'} stroke-dasharray={phase >= 2 ? '2 2' : '0'} />
+            <text x={card.x + 32} y={card.y + 83} class="tag">{t('receiver copy record', '接收方复制记录')}</text>
+            <text x={card.x + 32} y={card.y + 107} class="legend strong">{abortTransfer.transferId} · {abortTransferReceiver.inboundText}</text>
+          </g>
+          <g data-abort-transfer="abort-error" data-state={abortTransferReceiver.abortRecorded ? 'recorded' : 'empty'}>
+            <rect x={card.x + 15} y={card.y + 134} width="10" height="10" rx="2" fill={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+            <text x={card.x + 32} y={card.y + 143} class="tag">{t('receiver abort error', '接收方取消错误')}</text>
+            <text x={card.x + 32} y={card.y + 167} class="legend strong">{abortTransferReceiver.abortRecorded ? t('recorded', '已记录') : '—'}</text>
+          </g>
+          <g data-abort-transfer="ack" data-state={abortTransferReceiver.ackState}>
+            <rect x={card.x + 15} y={card.y + 194} width="10" height="10" rx="2" fill={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
+            <text x={card.x + 32} y={card.y + 203} class="tag">{t('final ACK', '最终 ACK')}</text>
+            <text x={card.x + 32} y={card.y + 227} class="legend strong">{abortTransferReceiver.ackText}</text>
+          </g>
+          <g data-abort-transfer="receiver-abort-record" data-state={phase >= 1 ? 'recorded' : 'empty'}>
+            <rect x={card.x + 15} y={card.y + 254} width="10" height="10" rx="2" fill={phase >= 1 ? 'var(--gen)' : 'var(--line)'} />
+            <text x={card.x + 32} y={card.y + 263} class="tag">{t('communication abort record', '通信取消记录')}</text>
+            <text x={card.x + 32} y={card.y + 287} class="legend strong">{phase >= 1 ? `${abortTransfer.requestId} · ${t('stays rejected', '仍被拒绝')}` : '—'}</text>
+          </g>
+          <text x={card.x + 15} y={card.y + 340} class="legend strong">{phase >= 2 ? t('destination cancelled · copy not accepted', '目标页取消 · 复制结果未接收') : t('destination reserved · copy running', '目标页已预留 · 正在复制')}</text>
+        {/if}
+      {/each}
+
+      {#if phone}
+        <line x1="110" y1="496" x2="110" y2="544" stroke={phase >= 4 ? 'var(--line)' : 'var(--accent)'} stroke-width="1.4" marker-end={phase >= 4 ? 'url(#abort-transfer-neutral-arrow)' : 'url(#abort-transfer-arrow)'} />
+        <text x="122" y="518" class="tag">DataReady</text>
+        <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+          <line x1="190" y1="544" x2="190" y2="496" stroke="var(--gen)" stroke-width="1.4" marker-end="url(#abort-transfer-failed-arrow)" />
+          <text x="202" y="540" class="tag">{t('failed ACK', '失败 ACK')}</text>
+        </g>
+      {:else}
+        <line x1="325" y1="190" x2="395" y2="190" stroke={phase >= 4 ? 'var(--line)' : 'var(--accent)'} stroke-width="1.4" marker-end={phase >= 4 ? 'url(#abort-transfer-neutral-arrow)' : 'url(#abort-transfer-arrow)'} />
+        <text x="360" y="176" text-anchor="middle" class="tag">DataReady</text>
+        <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+          <line x1="395" y1="230" x2="325" y2="230" stroke="var(--gen)" stroke-width="1.4" marker-end="url(#abort-transfer-failed-arrow)" />
+          <text x="360" y="253" text-anchor="middle" class="tag">{t('failed ACK', '失败 ACK')}</text>
+        </g>
+      {/if}
+
+      <text data-abort-transfer="summary" x={W / 2} y={phone ? 940 : 550} text-anchor="middle" class="legend strong">{[
+        t(phone ? 'DataReady sent · copying · lease held' : 'DataReady published · receiver reading · lease held', phone ? '已发布 · 正在复制 · 租约保留' : 'DataReady 已发布 · 接收方在读 · 租约保留'),
+        t(phone ? 'abort recorded · record and lease held' : 'abort recorded on both sides · transfer record and lease stay', phone ? '已记取消 · 记录和租约保留' : '两边都记下取消 · 传输记录和租约仍保留'),
+        t(phone ? 'destination cancelled · failed ACK sent' : 'receiver cancelled its destination · failed ACK sent', phone ? '目标页取消 · 已发失败 ACK' : '接收方取消目标页 · 已发失败 ACK'),
+        t(phone ? 'final ACK received · cleanup finishing' : 'terminal ACK reached sender · cleanup still finishing', phone ? 'ACK 已到 · 清理仍在收尾' : '最终 ACK 到发送方 · 清理仍在收尾'),
+        t(phone ? 'record cleared · lease released · A rejected' : 'transfer record cleared · lease released · A stays rejected', phone ? '记录清除 · 租约释放 · A 仍被拒绝' : '传输记录清除 · 租约释放 · A 仍被拒绝'),
+      ][phase]}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Started-copy branch; other cleanup branches omitted.', '只画已开始复制的分支，其他清理分支略去。') : t('Constructed GPU-to-GPU transfer; preparation and not-started cleanup branches are omitted.', '构造 GPU 间传输；准备阶段和未开始复制的清理分支略去。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: where does result 1 wait?', '下一步：第一份结果存在哪里？') : t('Next: if A needs two terminal results, where does the first wait?', '下一步：A 要等两个末端结果，第一份先存在哪里？')}</text>
+      {:else if step === 5}
       <text x={phone ? 15 : 30} y="20" class="tag strong">partial_results = {t('terminal results waiting for the rest', '先到的末端结果在这里等其余结果')}</text>
       <rect x={phone ? 15 : 30} y={phone ? 38 : 34} width="10" height="10" rx="2" fill="var(--accent)" />
       <text x={phone ? 31 : 46} y={phone ? 47 : 43} class="tag">{t('result arrived', '结果到了')}</text>
@@ -374,7 +519,7 @@
       {/each}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{phone ? t('Two terminals · same first result', '两个末端 · 第一份相同') : t('Constructed terminals: audio and text. Both branches share the same first result.', '构造两个末端：audio 和 text；两条分支的第一份结果相同。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Next: reuse a route + its owners (stage copies)', '下一步：复用路线和 owner（stage 副本）') : t('Next: how can later inputs reuse one route and its stage copies (owners)?', '下一步：后续输入怎样复用一条路线和路上的 stage 副本（owner）？')}</text>
-      {:else if step === 5}
+      {:else if step === 6}
       <text x={phone ? 5 : 20} y="20" class="pt">·</text>
       <text x={phone ? 15 : 30} y="20" class="tag strong">session = {t('fixed route', '固定路线')} · owner = {t(phone ? 'stage copy' : 'one stage copy on that route', '路上的一个 stage 副本')}</text>
       <text x={phone ? 5 : 20} y="44" class="pt">·</text>
@@ -470,7 +615,10 @@
   .viz[data-animation-step='1'] .tag,
   .viz[data-animation-step='1'] .mono,
   .viz[data-animation-step='1'] .footnote,
-  .viz[data-animation-step='5'] .tag,
-  .viz[data-animation-step='5'] .mono,
-  .viz[data-animation-step='5'] .footnote { font-size: 11px; }
+  .viz[data-animation-step='6'] .tag,
+  .viz[data-animation-step='6'] .mono,
+  .viz[data-animation-step='6'] .footnote { font-size: 11px; }
+  @media (min-width: 901px) {
+    .viz[data-animation-step='4'] text { font-size: 12px; }
+  }
 </style>

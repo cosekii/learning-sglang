@@ -215,7 +215,7 @@ The coordinator then marks the request `ABORTED`, rejects its completion future 
 
 Each receiving stage adds A to `aborted`, calls `comm.cleanup(A)`, clears request state and replica bindings, then calls its scheduler's abort logic. A later submission named A reaches `on_submit`, which returns “use a fresh request ID.” This is the rejection in panel 3.
 
-**Communication cleanup details · not drawn.** The communication cleanup records A in `aborted_kv_requests`. It marks an inbound copy that already started with an abort error and aborts an inbound transfer whose copy has not started. For a pending outbound transfer, it sets `cleanup_requested`. `DataReady` may already have exposed the sender's buffers, so their lease stays pinned until the receiver returns a terminal ACK. `watch_pending` then finishes the operations, removes the pending record and releases the lease. A failed terminal ACK also ends that wait. Abort does not immediately free every in-flight buffer.
+**Communication cleanup boundary.** Step 5 follows one outbound paged-KV transfer after `DataReady` has exposed the sender's pages. Abort requests cleanup on both sides, but the sender keeps its page lease until the receiver returns a terminal ACK and `watch_pending` removes pending and releases the lease in its `finally` block. Abort does not immediately free every in-flight buffer.
 
 ### Scope and sources
 
@@ -234,9 +234,82 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 ### Next
 
+The next step follows A's already-published KV pages through sender cleanup, receiver abort and a failed terminal ACK.
+
+## Step 5 · Abort releases shared pages after the final ACK
+
+> **In one sentence:** Abort marks A's transfer for cleanup on both sides; after the failed terminal ACK, the sender's watcher clears the transfer record and releases its two shared pages before returning.
+
+### What the picture shows
+
+- This constructed transfer continues A's abort from Step 4. The sender is `thinker:0`; the receiver is `talker_ar:0`. **KV pages** are pieces of A's saved attention data. This example transfers pages 3 and 4 over **CUDA IPC**, a GPU-to-GPU copy path.
+- **`DataReady`** is the sender's notice that the receiver may read its pages. **`ACK`** is the receiver's final read result. A **lease** is the sender's reservation that keeps those shared pages allocated while the receiver may still read them. **`pending`** is the sender's unfinished transfer record; **`inbound`** is the receiver's copy record; **`watch_pending`** is the sender's background cleanup task.
+- **Phase 0:** `DataReady` has gone to the receiver and the receiver's copy has started. The sender has `pending[A:kv:0]` and holds the lease.
+- **Phase 1:** both sides run communication cleanup for A. The sender sets `cleanup_requested=true` and records A in `aborted_kv_requests`. The receiver records `abort_error` while its copy continues. The pending record and lease stay.
+- **Phase 2:** the started copy finishes without committing (accepting) the destination. The receiver aborts that destination, removes the receiver copy record `inbound[A:kv:0]` and sends a failed final ACK. This failed ACK is still a terminal reply.
+- **Phase 3:** the sender handles the final ACK. It marks the receiver terminal and lets `watch_pending` finish waiting for the transfer operations. The pending record and lease remain during this work.
+- **Phase 4:** the watcher enters `finally`, removes pending and releases the lease, then returns. `send_kv_pages` resumes and raises `KVTransferCancelled`; the stage keeps running. Both communication abort records remain, so A still cannot directly return.
+- Blue means a record or reservation is held. Orange marks abort and the failed read. A grey dashed mark and — mean released or cleared.
+
+### Formula
+
+For this abort path, let $C$ mean cleanup was requested, $T$ mean the sender handled a terminal ACK, and $F$ mean the transfer operations finished. The sender releases lease $L$ in the watcher's `finally` block when all three hold. The watcher returns afterward.
+
+$$\operatorname{release}(L)\iff C\land T\land F$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $L$ | Reservation for the sender's two shared pages | `pending.lease` |
+| $C$ | Whether abort requested outbound cleanup | `pending.cleanup_requested` |
+| $T$ | Whether the sender handled either a successful or failed terminal ACK | `pending.receiver_terminal` |
+| $F$ | Whether the receiver status and transfer-operation waits finished | `watch_pending()` before its `finally` |
+
+### The numbers on the stage
+
+In this table, 1 means true and 0 means false.
+
+| Phase | Pending | $C,T,F$ | Lease |
+|---|---|---|---|
+| 0 · copying | Waiting | 0,0,0 | Held |
+| 1 · abort | Waiting | 1,0,0 | Held |
+| 2 · failed ACK | Waiting | 1,0,0 | Held |
+| 3 · ACK handled | Finishing | 1,1,0 | Held |
+| 4 · cleaned | — | 1,1,1 | Released |
+
+The example has two pages and one transfer id, `A:kv:0`. The phase table shows why abort at phase 1 cannot release the lease immediately: $T$ and $F$ are still false.
+
+### Source behavior and other cleanup branches
+
+At this revision, paged-KV transfer supports CUDA IPC. `send_kv_pages` registers pending with `retain_pending_on_failure=true` before publishing `DataReady`. Pending then owns the lease even if publication or its caller is cancelled.
+
+For an outbound transfer already in pending, `CommEngine.cleanup(A)` records A in `aborted_kv_requests` and sets `cleanup_requested`. It does not pop pending or release the lease there.
+
+The stage draws the receiver branch whose copy already started. Cleanup stores `abort_error` and leaves the inbound record until the copy wait ends. The read then raises that error, calls `receiver.abort` instead of `commit`, removes inbound and sends `DataAckMessage(success=false)`.
+
+**Other branches · not drawn.** If the copy has not started, cleanup aborts the reserved destination and removes inbound immediately. A later `DataReady` for an aborted id gets a failed ACK without a read. Abort before the receiver-ready reply completes the prepare future with `KVTransferCancelled`.
+
+`ack_transfer` marks `receiver_terminal` for both successful and failed ACKs. On this failed-ACK path, `watch_pending` marks the receiver failed and waits for the operations. Its `finally` then removes pending and releases the lease before the watcher returns `true`. Only then does `send_kv_pages` resume and raise request-scoped `KVTransferCancelled`, not a stage-fatal error.
+
+A local sender failure without a terminal ACK is different: the watcher retains the KV pending record because the peer may still be reading. Chapter 5 Step 6 draws that retention case. The normal SHM success path is in Chapter 5 Step 5.
+
+### Scope and sources
+
+The stage numbers and phase sequence are a source-derived teaching example, not a measured transfer or a claim that abort interrupts an already-started GPU copy. Physical copy timing and other transports are not drawn.
+
+Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
+
+- [Pending registration, lease ownership, `DataReady`, watcher arm and request-scoped cancellation: `sglang_omni/comm/engine.py:533-581`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L533-L581).
+- [Receiver abort check and failed final ACK: `sglang_omni/comm/engine.py:642-674`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L642-L674).
+- [Started-copy error, destination abort, no commit and inbound removal: `sglang_omni/comm/engine.py:756-821`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L756-L821).
+- [Request-scoped cleanup and the pending-lease boundary: `sglang_omni/comm/engine.py:839-881`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L839-L881).
+- [Terminal ACK handling: `sglang_omni/comm/engine.py:930-964`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L930-L964).
+- [Watcher completion, pending removal, lease release and pre-terminal retention: `sglang_omni/comm/engine.py:1210-1264`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L1210-L1264).
+
+### Next
+
 The next step gives A two terminal results. It shows where the first result waits, how the second completes the merged answer, and what abort clears.
 
-## Step 5 · Two terminal results merge or clear
+## Step 6 · Two terminal results merge or clear
 
 > **In one sentence:** The first terminal result waits in `partial_results`; the second completes a merged dictionary, while abort clears the partial result instead.
 
@@ -296,7 +369,7 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 After one request's results are complete, later inputs can reuse a fixed route through a session. On that route, an **owner** is one stage copy. The next step resolves the route and introduces `opened` as the record of open attempts.
 
-## Step 6 · Record each open attempt before its reply
+## Step 7 · Record each open attempt before its reply
 
 > **In one sentence:** A session records each owner before awaiting its open result; cleanup confirms sink's no-op close, releases source, and lets the same name open again.
 
@@ -338,7 +411,7 @@ Each close confirmation removes that owner from $U$. This example ends with $U=\
 
 Closing an unknown session returns success as a no-op. Sink failed before saving its hook-open state, so its close confirms without running a hook close. Source really opened and then really closes. Early open failure does not wake session retry waiters because no pump exists yet.
 
-This step covers partial-open cleanup only. Close-failure retention and stale-ticket identity belong to Step 7. It makes no claim about GPU memory or a global replica ban.
+This step covers partial-open cleanup only. Close-failure retention and stale-ticket identity belong to Step 8. It makes no claim about GPU memory or a global replica ban.
 
 Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>:
 
@@ -351,7 +424,7 @@ Sources on <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1
 
 The next step follows a full close on three fixed owners, including failed-close retention and rejection of an old opening number.
 
-## Step 7 · A session closes owners and expires its old ticket
+## Step 8 · A session closes owners and expires its old ticket
 
 > **In one sentence:** A session closes its fixed owners in reverse order and deletes its record after every owner confirms; a later opening makes the old ticket stale.
 
@@ -387,7 +460,7 @@ For $r=(S,7)$, the current identity is $(S,8)$. Since $(S,7)\ne(S,8)$, $\operato
 
 ### Source behavior and failure boundaries
 
-Step 6 showed how `open_route` resolves the route once and records each attempt. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
+Step 7 showed how `open_route` resolves the route once and records each attempt. `cleanup_session` closes `session.opened` in reverse. This order closes downstream consumers before upstream producers. Pending inputs and queued outputs are cleared rather than drained.
 
 The coordinator deletes `sessions[S]` only when cleanup has no error. If an owner does not confirm, the unconfirmed owners become unavailable and their capacity stays reserved. `close_session` also reports incomplete cleanup. These failure states are why the stage shows `capacity = reserved` until every close succeeds.
 

@@ -215,7 +215,7 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 每个 stage 收到消息后，把 A 加入 `aborted`，调用 `comm.cleanup(A)`，清理请求状态和副本绑定，再调用 scheduler 的取消逻辑。之后同名 A 提交时，`on_submit` 会返回「use a fresh request ID」。这就是第 3 格的拒绝。
 
-**通信清理细节，本步未画。** 通信清理把 A 记入 `aborted_kv_requests`。已经开始复制的入站传输会记下取消错误，尚未开始复制的入站传输会直接取消。对待收尾的出站传输，它设置 `cleanup_requested`。`DataReady` 可能已经把发送方缓冲区开放给接收方，所以对应 lease 要保持到接收方返回终态 ACK。随后 `watch_pending` 等操作收尾，删除 pending 记录并释放 lease。失败的终态 ACK 也会结束这段等待。取消请求不会立刻释放所有在途缓冲区。
+**通信清理边界。** 第 5 步跟随一条已经发出 `DataReady` 的出站 paged-KV 传输。取消会在两边请求清理，但发送方要等接收方返回终态 ACK，再由 `watch_pending` 在 `finally` 中删除 pending、释放页租约。取消不会立刻释放所有在途缓冲区。
 
 ### 边界与出处
 
@@ -234,9 +234,82 @@ $$\mathrm{reject}(id)\iff id\in\mathrm{aborted}$$
 
 ### 接下来
 
+下一步跟随 A 已发布的 KV 页，看发送方清理、接收方取消和失败终态 ACK 的先后顺序。
+
+## 第 5 步 · 最终 ACK 后才释放共享页
+
+> **一句话：** 取消在两边标记 A 的传输要清理；失败终态 ACK 到达后，发送方 watcher 先清除传输记录、释放共享的两页，再返回。
+
+### 图上是什么
+
+- 这个构造传输接着第 4 步的 A 取消。发送方是 `thinker:0`，接收方是 `talker_ar:0`。**KV 页**是 A 保存的 attention 数据切成的页。本例用 **CUDA IPC**（GPU 之间的复制路径）传第 3、4 页。
+- **`DataReady`** 是发送方发出的「这些页可以读了」通知。**`ACK`** 是接收方最后的读取结果。**lease（租约）**是发送方对共享页的预留：接收方可能还在读，这些页就不能先释放。**`pending`** 是发送方未完成的传输记录，**`inbound`** 是接收方的复制记录，**`watch_pending`** 是发送方的后台清理任务。
+- **相位 0：** `DataReady` 已交给接收方，接收方已开始复制。发送方有 `pending[A:kv:0]`，租约仍在。
+- **相位 1：** 两边都执行 A 的通信清理。发送方设置 `cleanup_requested=true`，把 A 记入 `aborted_kv_requests`。接收方记下 `abort_error`，复制仍在进行。pending 和租约都保留。
+- **相位 2：** 已开始的复制结束，但不提交（接收）目标页。接收方取消目标页，删除复制记录 `inbound[A:kv:0]`，发回失败终态 ACK。失败 ACK 也是最终回复。
+- **相位 3：** 发送方处理最终 ACK，标记接收方已到终态，让 `watch_pending` 继续等传输操作收尾。此时 pending 和租约仍在。
+- **相位 4：** watcher 进入 `finally`，先删除 pending、释放租约，再返回。`send_kv_pages` 随后继续执行并抛出 `KVTransferCancelled`，stage 继续运行。两边的通信取消记录仍在，A 仍不能直接用旧名字回来。
+- 蓝色表示记录或预留仍保留。橙色表示取消和读取失败。灰色虚线与 — 表示已经释放或清空。
+
+### 公式
+
+在这条取消路径上，令 $C$ 表示已请求清理，$T$ 表示发送方已处理终态 ACK，$F$ 表示传输操作已收尾。三项都成立时，watcher 在 `finally` 中释放租约 $L$，然后才返回。
+
+$$\operatorname{release}(L)\iff C\land T\land F$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $L$ | 发送方两页共享数据的预留 | `pending.lease` |
+| $C$ | 取消是否已请求出站清理 | `pending.cleanup_requested` |
+| $T$ | 发送方是否已处理成功或失败的终态 ACK | `pending.receiver_terminal` |
+| $F$ | 接收方状态与传输操作等待是否已收尾 | `watch_pending()` 进入 `finally` 前 |
+
+### 代入图上的数
+
+表中的 1 表示成立，0 表示不成立。
+
+| 相位 | pending | $C,T,F$ | 租约 |
+|---|---|---|---|
+| 0 · 复制中 | 等待 ACK | 0,0,0 | 保留 |
+| 1 · 已取消 | 等待 ACK | 1,0,0 | 保留 |
+| 2 · 失败 ACK | 等待 ACK | 1,0,0 | 保留 |
+| 3 · 处理 ACK | 收尾中 | 1,1,0 | 保留 |
+| 4 · 已清理 | — | 1,1,1 | 释放 |
+
+本例有两页和一个传输 id `A:kv:0`。相位 1 的 $T$ 和 $F$ 仍为 False，所以取消刚到时不能释放租约。
+
+### 源码行为与其他清理分支
+
+在这个版本中，paged-KV 传输只支持 CUDA IPC。`send_kv_pages` 在发布 `DataReady` 前登记 pending，并设置 `retain_pending_on_failure=true`。此后 pending 持有租约，即使发布或调用方被取消也一样。
+
+对于已经在 pending 里的出站传输，`CommEngine.cleanup(A)` 把 A 记入 `aborted_kv_requests`，设置 `cleanup_requested`，但不会在这里删除 pending 或释放租约。
+
+主图画的是接收方已经开始复制的分支。清理先保存 `abort_error`，保留入站记录，等复制等待结束。读取随后抛出这个错误，调用 `receiver.abort` 而不是 `commit`，删除 inbound，再发送 `DataAckMessage(success=false)`。
+
+**其他分支，图外说明。** 尚未开始复制时，清理会直接取消预留的目标页并删除 inbound。取消后的 `DataReady` 不读取数据，直接回失败 ACK。如果在接收方 ready 回复前取消，prepare future 会收到 `KVTransferCancelled`。
+
+`ack_transfer` 收到成功或失败 ACK 都会设置 `receiver_terminal`。在这条失败 ACK 路径上，`watch_pending` 标记接收方失败并等待操作收尾。随后 `finally` 先删除 pending、释放租约，watcher 再返回 `true`。这时 `send_kv_pages` 才继续执行并抛出请求级 `KVTransferCancelled`，不会把它当成整个 stage 的致命错误。
+
+本地发送方失败且没有终态 ACK 是另一种情况：接收方可能仍在读，watcher 会保留 KV pending。第 5 章第 6 步画这个保留分支，第 5 章第 5 步画正常 SHM 成功路径。
+
+### 边界与出处
+
+图上的数字和相位是照源码构造的教学例，不是实测传输，也不表示取消会打断已经开始的 GPU 复制。图中不画实际复制耗时和其他 transport。
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
+
+- [pending 登记、租约归属、`DataReady`、watcher 启动及请求级取消：`sglang_omni/comm/engine.py:533-581`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L533-L581)。
+- [接收方取消检查与失败终态 ACK：`sglang_omni/comm/engine.py:642-674`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L642-L674)。
+- [已开始复制的错误、目标页取消、不提交及 inbound 删除：`sglang_omni/comm/engine.py:756-821`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L756-L821)。
+- [请求级清理与 pending 租约边界：`sglang_omni/comm/engine.py:839-881`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L839-L881)。
+- [终态 ACK 处理：`sglang_omni/comm/engine.py:930-964`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L930-L964)。
+- [watcher 收尾、pending 删除、租约释放及终态前保留：`sglang_omni/comm/engine.py:1210-1264`](https://github.com/sgl-project/sglang-omni/blob/91d06c70b00746c0b2b84db12a318240db360f1d/sglang_omni/comm/engine.py#L1210-L1264)。
+
+### 接下来
+
 下一步给 A 两个末端结果，看第一份先存在哪里、第二份怎样凑成合并结果，以及取消会清掉什么。
 
-## 第 5 步 · 两份末端结果合并或清空
+## 第 6 步 · 两份末端结果合并或清空
 
 > **一句话：** 第一份末端结果先存进 `partial_results`；第二份到齐后合成一个字典，取消则把部分结果清空。
 
@@ -296,7 +369,7 @@ $$E\subseteq\operatorname{keys}(P)\implies \operatorname{result}(A)=\operatornam
 
 一个请求的结果交齐后，后续输入可以通过 session 复用同一条固定路线。路上的一个 stage 副本叫 **owner**。下一步解析这条路线，引入 `opened` 作为打开尝试的记录。
 
-## 第 6 步 · 先记录打开尝试，再等回复
+## 第 7 步 · 先记录打开尝试，再等回复
 
 > **一句话：** session 先记录每个 owner，再等待打开结果；清理确认 sink 关闭，真正释放 source，同一个名字就能再次开场。
 
@@ -338,7 +411,7 @@ $$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorna
 
 关闭未知 session 会按空操作返回成功。sink 在保存 hook 打开状态前失败，所以它的关闭不执行 hook 关闭也能确认。source 真正打开过，随后也真正关闭。打开早期失败时还没有 pump，不会唤醒 session 重试等待者。
 
-本步只讲部分打开后的清理。关闭失败时的容量保留和旧票号身份检查放在第 7 步。本步不讨论 GPU 显存，也不把限制扩大到所有副本。
+本步只讲部分打开后的清理。关闭失败时的容量保留和旧票号身份检查放在第 8 步。本步不讨论 GPU 显存，也不把限制扩大到所有副本。
 
 以下来源位于 <code>sglang-omni origin/main@<wbr>91d06c70<wbr>b00746c0<wbr>b2b84db1<wbr>2a318240<wbr>db360f1d</code>：
 
@@ -351,7 +424,7 @@ $$O=(\mathrm{source},\mathrm{sink}),\qquad \operatorname{cleanup}(O)=\operatorna
 
 下一步跟随三个固定 owner 的完整关闭，看关闭失败时的容量保留和旧开场编号失效。
 
-## 第 7 步 · session 关闭 owner，旧票号失效
+## 第 8 步 · session 关闭 owner，旧票号失效
 
 > **一句话：** session 按相反顺序关闭固定 owner，全部确认后才删除记录；同名的新开场会让旧票号失效。
 
@@ -387,7 +460,7 @@ $$\operatorname{valid}(r)\iff \operatorname{sessions}[r.id].\operatorname{identi
 
 ### 源码行为与失败边界
 
-第 6 步已经展示 `open_route` 怎样解析一次路线并记录每次尝试。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
+第 7 步已经展示 `open_route` 怎样解析一次路线并记录每次尝试。`cleanup_session` 按 `session.opened` 的相反顺序关闭，让下游消费者先于上游生产者关闭。待处理输入和排队输出会被清掉，不会继续交付。
 
 只有清理没有错误时，协调器才删除 `sessions[S]`。如果某个 owner 没有确认，未确认的 owner 会标成不可用，容量继续保留。`close_session` 也会报告清理未完成。因此图上在全部关闭成功前一直显示 `capacity = reserved`。
 
