@@ -19,6 +19,8 @@ Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. The pars
 
 Step 3 follows `tool_agent_loop.py:97-102,136-166` and `base_tool.py:46-58,86-92`. `asyncio.gather` schedules both coroutines. Each `_call_tool` creates and executes an instance, then releases it in `finally` when a tool and created instance ID exist. The 80 ms and 120 ms completion times are constructed and include create, execute and release; no real tools ran.
 
+Step 4 follows `tool_agent_loop.py:99-121` and Python's `asyncio.gather` ordering contract. Gather returns `[R_A,R_B]` in invocation order even though B completes first. The loop tokenizes the responses together. In this constructed fitting example, M1 uses three positions and the two responses add four, so $3+4=7<12$. All four tool IDs get mask 0 and `user_turns` increments once.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows `tool_agent_loop.py:97-102,136-166` and `base_tool.py:46-58,86-92
 第 2 步依据 `tool_parser.py:82-106` 和 `tool_agent_loop.py:92-102`。解析器按文本顺序返回有效调用，`tool_calls[:max_parallel_calls]` 选出本轮 gather 的子集。构造的 A 和 B 都在上限 2 内；超额截断和格式错误的调用不在图例中。
 
 第 3 步依据 `tool_agent_loop.py:97-102,136-166` 和 `base_tool.py:46-58,86-92`。`asyncio.gather` 调度两个 coroutine。每个 `_call_tool` 创建并执行一个实例；只要 tool 和已创建的实例 ID 都存在，就在 `finally` 中释放。80 ms 和 120 ms 的完成时刻都是构造值，包含创建、执行和释放；本轮未运行真实工具。
+
+第 4 步依据 `tool_agent_loop.py:99-121` 和 Python 的 `asyncio.gather` 顺序合约。即使 B 先完成，gather 仍按调用顺序返回 `[R_A,R_B]`。loop 把这些响应一起编码。本例 M1 占 3 格，两个响应增加 4 格，$3+4=7<12$，容量足够。4 个工具 ID 都标 mask 0，`user_turns` 只增加 1。
 
 </details>

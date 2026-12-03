@@ -33,6 +33,14 @@
     foot: 'Durations include create → execute → release; overhead is zero.', footZh: '时长包含创建 → 执行 → 释放；额外开销为 0。',
     mobileFoot: 'Create → execute → release · zero overhead.', mobileFootZh: '创建 → 执行 → 释放 · 开销为 0。',
     phaseCount: 4, desktopH: 560, phoneH: 620,
+  }, {
+    caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block in invocation order.',
+    captionZh: 'B 先完成，但 gather 返回 [R_A, R_B]。本例容量足够，工具块按调用顺序一次追加。',
+    title: 'Completion order does not reorder the record', titleZh: '完成先后不改变记录顺序',
+    mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
+    foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
+    mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
+    phaseCount: 4, desktopH: 580, phoneH: 700,
   }];
   let step = $state(0);
   $effect(() => {
@@ -203,6 +211,59 @@
           <text x={W / 2} y="486" text-anchor="middle" class="small">{t('completion order: B → A', '完成顺序：B → A')}</text>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which response is written first?', '下一步：哪个响应先写入记录？')}</text>
+      {/if}
+      {#if step === 3}
+        <text x={phone ? 18 : 36} y="58" class="label">{t('gather keeps invocation order, not completion order.', 'gather 保持调用顺序，不按完成先后排序。')}</text>
+        {#if !phone}
+          <rect x="36" y="100" width="250" height="200" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="161" y="130" text-anchor="middle" class="small strong">completion order</text>
+          <g opacity={phase >= 0 ? 1 : 0}>
+            <rect x="66" y="150" width="190" height="44" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="161" y="178" text-anchor="middle" class="small">B · 80 ms</text>
+          </g>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x="66" y="215" width="190" height="44" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="161" y="243" text-anchor="middle" class="small">A · 120 ms</text>
+          </g>
+          <rect x="386" y="100" width="298" height="200" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="535" y="130" text-anchor="middle" class="small strong">gather result</text>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <line x1="286" y1="200" x2="374" y2="200" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" />
+            <rect x="416" y="155" width="238" height="76" rx="8" fill="var(--panel)" stroke="var(--accent)" />
+            <text data-gather-order x="535" y="202" text-anchor="middle" class="result">[R_A, R_B]</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="330" text-anchor="middle" class="small">used + tool = 3 + (2 + 2) = 7 &lt; 12</text>
+            <rect x="150" y="360" width="420" height="90" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="391" text-anchor="middle" class="small strong">one tool block · invocation order</text>
+            <text data-token-order x="360" y="422" text-anchor="middle" class="result">T_A, T_B · mask 0, 0, 0, 0</text>
+            <text x={W / 2} y="480" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+          </g>
+        {:else}
+          <rect x="25" y="90" width="250" height="170" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="118" text-anchor="middle" class="small strong">completion order</text>
+          <rect x="55" y="134" width="190" height="38" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="159" text-anchor="middle" class="small">B · 80 ms</text>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x="55" y="190" width="190" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="215" text-anchor="middle" class="small">A · 120 ms</text>
+          </g>
+          <rect x="25" y="290" width="250" height="110" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="318" text-anchor="middle" class="small strong">gather result</text>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x="55" y="334" width="190" height="44" rx="8" fill="var(--panel)" stroke="var(--accent)" />
+            <text data-gather-order x="150" y="363" text-anchor="middle" class="result">[R_A, R_B]</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x={W / 2} y="430" text-anchor="middle" class="tiny">used + tool = 3 + (2 + 2) = 7 &lt; 12</text>
+            <rect x="25" y="460" width="250" height="100" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="490" text-anchor="middle" class="tiny">one tool block · invocation order</text>
+            <text data-token-order x="150" y="520" text-anchor="middle" class="mono">T_A, T_B</text>
+            <text x="150" y="544" text-anchor="middle" class="tiny">mask 0, 0, 0, 0</text>
+            <text x={W / 2} y="590" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+          </g>
+        {/if}
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

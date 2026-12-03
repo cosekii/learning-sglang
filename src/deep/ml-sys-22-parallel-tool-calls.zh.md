@@ -108,3 +108,41 @@ B 比 A 早 $120-80=40$ ms 完成。整组仍需要 120 ms，因为 `gather` 要
 B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决定 token 块的顺序。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:97-102,136-166` 和 `verl/tools/base_tool.py:46-58,86-92`。
+
+## 第 4 步 · 完成先后不改变记录顺序
+
+**一句话。** 虽然 B 先完成，`gather` 仍返回 `[R_A,R_B]`；本例容量足够，工具块按这个调用顺序一次追加。
+
+### 图上是什么
+
+- 完成列表是 80 ms 的 B，再到 120 ms 的 A。
+- `asyncio.gather` 按输入 awaitable 的顺序返回结果：`[R_A,R_B]`，与选中的 `[A,B]` 列表一致。
+- loop 把这个有序响应列表交给 `apply_chat_template`，不会在每个调用完成时分别追加。
+- 构造 token 块是 `[T_A,T_B]`，每个响应有两个符号 ID。4 个工具 ID 的 response mask 都是 0。
+- M1 已占 3 个 response 位置。工具块再加 4 个，$3+4=7<response\_length=12$，通过严格的容量检查。
+- 整个 gather 工具块只让 `user_turns` 增加 1，不是每个工具各加 1。
+
+### 公式与符号
+
+$$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $R_A,R_B$ | 按调用顺序排列的工具响应 | 固定 `gather` 合约 |
+| $T_A,T_B$ | 每个工具响应的两个符号 token ID | 构造：$2+2=4$ 个 ID |
+| $M_{tools}$ | 工具块的 loss mask | 固定追加逻辑：4 个 0 |
+| `user_turns` | gather 工具消息块的轮数 | 固定递增：$0+1=1$ |
+
+### 代入图上的数
+
+$$used+tool=3+(2+2)=7<12$$
+
+工具块放得下，所以 4 个工具 ID 都以 mask 0 加入 `prompt_ids` 和 `response_ids`。相等时会停止，不追加这个工具块；ML Systems 第 21 章第 4 步已经演示该分支，本章不重放。
+
+[Python 的 `asyncio.gather` 合约](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather)规定了输入顺序。代码不会按完成时间给响应排序。
+
+### 接下来
+
+下一步另起一个失败例：一个调用在兄弟调用成功后抛出异常。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:99-121`；严格容量边界见 ML Systems 第 21 章第 4 步。

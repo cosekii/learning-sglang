@@ -108,3 +108,41 @@ The default `BaseTool.create` returns a UUID and default `release` does nothing.
 B's response exists first. The next step checks whether completion order or invocation order determines the token block.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:97-102,136-166` and `verl/tools/base_tool.py:46-58,86-92`.
+
+## Step 4 · Completion order does not reorder the record
+
+**One sentence.** Although B finishes first, `gather` returns `[R_A,R_B]`, and this fitting example appends one tool block in that invocation order.
+
+### On the stage
+
+- The completion list is B at 80 ms, then A at 120 ms.
+- `asyncio.gather` instead returns results in input-awaitable order: `[R_A,R_B]`. This is the same order as the selected `[A,B]` list.
+- The loop passes that ordered response list to `apply_chat_template`. It does not append each response as it finishes.
+- The constructed token block is `[T_A,T_B]`, with two symbolic IDs per response. All four tool IDs receive response mask 0.
+- M1 already used three response positions. The tool block adds four, and $3+4=7<response\_length=12$, so the strict fit check passes.
+- The whole gathered tool block increments `user_turns` once, not once per tool call.
+
+### Formula and symbols
+
+$$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R_A,R_B$ | Tool responses in invocation order | Pinned `gather` contract |
+| $T_A,T_B$ | Two symbolic token IDs per tool response | Constructed: $2+2=4$ IDs |
+| $M_{tools}$ | Loss mask for the tool block | Pinned append: four zeros |
+| `user_turns` | Count of gathered tool-message blocks | Pinned increment: $0+1=1$ |
+
+### The numbers on the stage
+
+$$used+tool=3+(2+2)=7<12$$
+
+The block fits, so all four tool IDs join `prompt_ids` and `response_ids` with mask 0. Equality would stop without appending this block; that alternative was shown in ML Systems Ch. 21 Step 4 and is not replayed here.
+
+[Python's `asyncio.gather` contract](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather) specifies input order. The code does not sort responses by their completion timestamps.
+
+### Next
+
+The next step starts a separate failure example. One call raises an exception after its sibling succeeds.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:99-121`; ML Systems Ch. 21 Step 4 for the strict fit boundary.

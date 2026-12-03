@@ -933,6 +933,7 @@ export const PARALLEL_TOOLS = {
   overlappedMs: Math.max(PARALLEL_A_MS, PARALLEL_B_MS),
   savedMs: PARALLEL_A_MS + PARALLEL_B_MS - Math.max(PARALLEL_A_MS, PARALLEL_B_MS),
   maxParallelCalls: 2,
+  responseLength: 12,
   M1: PARALLEL_M1,
   TA: PARALLEL_TA,
   TB: PARALLEL_TB,
