@@ -314,9 +314,57 @@ Turning notes off only keeps the notes out of the prompt; it does not delete the
 
 ### Next
 
-The four destinations are covered. The final step asks what survives when the language model is away.
+The four destinations are covered. The next step groups the rows into named profiles and shows which rows they use.
 
-## Step 7 · What survives without the language model
+## Step 7 · Named profiles pick which rows apply
+
+> **In one line:** A dictionary holds named profiles; one profile is active, and only its rows feed speech hints, alias replacement and the glossary, while the personal-dictionary Markdown and the speech context stay shared.
+
+### On the stage
+
+- Two cards are named **Default** and **Work**. Default starts active with three rows (`Preeya → Priya`, `MOSS-Transcribe`, `Kubernetes`); Work holds two rows (`Ascend → Ascend NPU`, `Sam`).
+- The blue arrows feed the active profile's rows into the three routes on the right: speech hints, alias replacement and the glossary.
+- A switch arrow points at Work; after the switch the same three routes read Work's rows, and Default's rows wait untouched.
+- The orange strip at the bottom is shared by both profiles: the personal-dictionary Markdown and the speech context.
+- The picker itself is hidden until there is more than one profile (`dictionary_profiles.go:22-25`), so this step starts with two.
+
+### What follows the active profile, and what does not
+
+Voxt's dictionary repository reads and writes the active profile, so the page, sessions, meetings, imports and learning all follow the same choice (`Voxt/dictionary_profiles.go:3-7`). Transcribe, Translate and Rewrite use only the active profile's entries for speech hints, alias replacement and the language-model glossary (`Voxt/docs/dictionary-profiles.md:3`). Imports, exports, selected-text additions and accepted suggestions apply to the active profile too.
+
+The personal-dictionary Markdown and the speech context are not rows. They stay shared across every profile (`Voxt/docs/dictionary-profiles.md:9`).
+
+| Thing | Follows the active profile? | Source |
+|---|---|---|
+| terms, aliases, notes, switches | yes | `Voxt/internal/store/store.go:250-262` |
+| speech hints, alias replacement, glossary | yes | `Voxt/docs/dictionary-profiles.md:3` |
+| imports, exports, selected-text additions, suggestions | yes | `Voxt/docs/dictionary-profiles.md:9` |
+| personal-dictionary Markdown | no, shared | `Voxt/docs/dictionary-profiles.md:9` |
+| speech context | no, shared | `Voxt/docs/dictionary-profiles.md:9` |
+
+$$\text{active profiles} = 1,\qquad \text{routes fed} = 3,\qquad \text{shared} = 2$$
+
+On the stage, Default has $3$ rows and Work has $2$; only one profile is active, so each of the $3$ routes reads $3$ or $2$ rows, never both. The $2$ shared items never switch.
+
+### Creating, switching and deleting
+
+A new profile is created **inactive**: `CreateProfile` adds it with the active flag off (`store.go:256`), so creating Work does not switch to it, and the old terms stay active. A switch runs one transaction that clears the old `active` flag and sets the new one (`sqlitestore/dictionary_profiles.go:76-92`); an unknown id returns `ErrNotFound`.
+
+Deleting the active profile picks a remaining one, and the last profile cannot be deleted: `DeleteProfile` refuses with `core.ErrInvalid` when one is left (`sqlitestore/dictionary_profiles.go:52-74`; `store.go:259-262`). Deleting a profile deletes its rows; the dialog says so (`dictionary_profiles.go:92-93`).
+
+### External switch
+
+Other programs switch the profile with `voxtnew://dictionary/profile?name=Work` (`Voxt/docs/dictionary-profiles.md:17-35`). The entry point trims the name and matches the profile's own name or the translated `Default` label (`dictionary_profiles_controller.go:83-105`). An unknown name leaves the active profile unchanged and shows “No dictionary profile named …”. The `open` command only reports whether macOS accepted the URL, not whether Voxt found the profile.
+
+### Boundary
+
+The picker is hidden while only one profile exists. Creating a profile is always inactive. The URL switch changes no page and needs no new permission. Old data migrates into one active profile named Default, keeping each entry's term, aliases, notes, switch and timestamps (`Voxt/docs/dictionary-profiles.md:5`; the migration test is `sqlitestore_test.go:492-530`).
+
+### Next
+
+The profiles are set. The final step asks what survives when the language model is away.
+
+## Step 8 · What survives without the language model
 
 > **In one line:** Speech hints and alias replacement run outside the language model and survive its failure; the glossary and dictionary notes vanish with it.
 

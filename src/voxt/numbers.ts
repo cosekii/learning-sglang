@@ -153,6 +153,16 @@ export const VOXT_DICT_SECOND_TERM = 'MOSS-Transcribe';
 export const VOXT_DICT_TERM_COUNT = 2;
 export const VOXT_DICT_HINT_COUNT = VOXT_DICT_TERM_COUNT;
 
+// Constructed dictionary-profile example: two named sets, one active at a time.
+export const VOXT_DICT_PROFILE_NAMES = ['Default', 'Work'];
+export const VOXT_DICT_PROFILE_COUNT = VOXT_DICT_PROFILE_NAMES.length;
+export const VOXT_DICT_PROFILE_DEFAULT_ROWS = 3;
+export const VOXT_DICT_PROFILE_WORK_ROWS = 2;
+// One active profile feeds the three row-level routes; two things stay shared.
+export const VOXT_DICT_PROFILE_ACTIVE_COUNT = 1;
+export const VOXT_DICT_PROFILE_ROW_ROUTES = 3;
+export const VOXT_DICT_PROFILE_SHARED = 2;
+
 // Public limits (Voxt/internal/dict/dict.go; Voxt/internal/compose/compose.go).
 export const VOXT_DICT_MAX_TERM_CHARS = 80;
 export const VOXT_DICT_MAX_ALIASES = 10;

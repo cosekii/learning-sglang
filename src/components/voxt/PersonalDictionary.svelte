@@ -8,6 +8,9 @@
   import {
     VOXT_DICT_TERM, VOXT_DICT_ALIAS, VOXT_DICT_SECOND_TERM, VOXT_DICT_TERM_COUNT,
     VOXT_DICT_HINT_COUNT, VOXT_DICT_GLOSSARY_ALL_UP_TO,
+    VOXT_DICT_PROFILE_NAMES, VOXT_DICT_PROFILE_COUNT,
+    VOXT_DICT_PROFILE_DEFAULT_ROWS, VOXT_DICT_PROFILE_WORK_ROWS,
+    VOXT_DICT_PROFILE_ROW_ROUTES, VOXT_DICT_PROFILE_SHARED,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -31,6 +34,9 @@
     caption: 'Dictionary-wide notes are free text for the language model. They never reach the recognizer.',
     captionZh: '全词典备注是写给语言模型的自由文字，不会到识别器。',
   }, {
+    caption: 'A dictionary holds named profiles, like Default and Work. Only the active profile feeds the three routes; the Markdown and speech context stay shared.',
+    captionZh: '词典可以分成有名字的档案，比如 Default 和 Work（profile）。只有当前档案的词条进入三个去处；Markdown 和说话背景始终共享。',
+  }, {
     caption: 'Hints and alias replacement work without the model; the glossary and dictionary notes do not. How long does Voxt keep the recording?',
     captionZh: '提示和别名替换不需要模型；术语表和全词典备注需要。Voxt 把录音留多久？',
   }];
@@ -53,6 +59,9 @@
     en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on.',
     zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。',
   }, {
+    en: 'The dictionary has two named profiles, Default and Work. Default starts active and its rows feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s rows while Default’s rows wait untouched. A strip at the bottom stays shared by both: the personal-dictionary Markdown and the speech context.',
+    zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，它的词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的词条，Default 的词条原样等着。底部一条是两个档案共享的：个人词典 Markdown 和说话背景。',
+  }, {
     en: 'With the language model off or failing, the speech hints and the alias replacement still work. The glossary and dictionary-wide notes do not, because both ride in the language-model messages. The master dictionary switch turns all four off. The next chapter asks how long Voxt keeps the recording and its history.',
     zh: '语言模型关掉或失败时，语音提示和别名替换仍然有效。术语表和全词典备注不行，因为两者都随语言模型消息发送。词典总开关一关，四个都不走。下一章看 Voxt 把录音和历史留多久。',
   }];
@@ -71,9 +80,9 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 620] : [470, 520, 430, 450, 520, 430, 520])[step]);
+  const H = $derived((phone ? [640, 720, 640, 700, 900, 620, 700, 620] : [470, 520, 430, 450, 520, 430, 500, 520])[step]);
 
-  const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 4];
+  const PHASE_COUNTS = [3, 5, 3, 5, 3, 3, 5, 4];
   const PHASE_MS = 800;
   const REST_MS = 1200;
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
@@ -84,6 +93,7 @@
     [{ x: 34, y: 358, w: 232, h: 66 }, { x: 34, y: 404, w: 232, h: 22 }, { x: 34, y: 432, w: 232, h: 108 }],
     [{ x: 20, y: 62, w: 260, h: 120 }, { x: 20, y: 212, w: 260, h: 96 }, { x: 20, y: 330, w: 260, h: 70 }],
     [{ x: 20, y: 80, w: 260, h: 66 }, { x: 20, y: 160, w: 260, h: 66 }, { x: 20, y: 240, w: 260, h: 66 }, { x: 20, y: 320, w: 260, h: 66 }],
+    [{ x: 16, y: 68, w: 268, h: 148 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 228, w: 268, h: 128 }, { x: 16, y: 368, w: 268, h: 158 }, { x: 16, y: 536, w: 268, h: 88 }],
   ] : [
     [{ x: 348, y: 66, w: 150, h: 82 }, { x: 20, y: 240, w: 680, h: 150 }, { x: 512, y: 66, w: 188, h: 82 }],
     [{ x: 20, y: 78, w: 220, h: 300 }, { x: 300, y: 66, w: 400, h: 72 }, { x: 300, y: 156, w: 400, h: 72 }, { x: 300, y: 246, w: 400, h: 72 }, { x: 300, y: 336, w: 400, h: 72 }],
@@ -92,6 +102,7 @@
     [{ x: 334, y: 158, w: 352, h: 60 }, { x: 334, y: 205, w: 352, h: 16 }, { x: 334, y: 224, w: 352, h: 94 }],
     [{ x: 20, y: 72, w: 240, h: 140 }, { x: 324, y: 72, w: 376, h: 140 }, { x: 20, y: 240, w: 680, h: 90 }],
     [{ x: 20, y: 80, w: 510, h: 52 }, { x: 20, y: 146, w: 510, h: 52 }, { x: 20, y: 212, w: 510, h: 52 }, { x: 20, y: 278, w: 510, h: 52 }],
+    [{ x: 16, y: 68, w: 308, h: 158 }, { x: 396, y: 68, w: 308, h: 262 }, { x: 16, y: 246, w: 308, h: 140 }, { x: 396, y: 68, w: 308, h: 262 }, { x: 16, y: 396, w: 688, h: 60 }],
   ])[s];
 
   let phase = $state(0);
@@ -496,6 +507,83 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('PromptDictionary · compose addDictionary', 'PromptDictionary · compose addDictionary') : t('Source: session/text.go PromptDictionary() · compose/dictionary.go addDictionary()', '出处：session/text.go PromptDictionary() · compose/dictionary.go addDictionary()')}</text>
 
       {:else if step === 6}
+        <text x="20" y="22" class="tag strong">{t('NAMED PROFILES · ONE ACTIVE AT A TIME', '有名字的档案 · 一次只用当前那个')}</text>
+        <text x="20" y="46" class="tag">{t('Each profile holds its own rows.', '每个档案装自己的一组词条。')}</text>
+        {#if phone}
+          <rect x="20" y="72" width="260" height="140" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--line)' : 'var(--accent)'} stroke-width={phase >= 3 ? 1 : 2} />
+          <text x="34" y="98" class="rowlabel">Default</text>
+          <text x="266" y="98" text-anchor="end" class="tag strong" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'}>{phase >= 3 ? t('waiting', '等待') : t('✓ active', '✓ 当前')}</text>
+          <text x="34" y="126" class="tag">Preeya → Priya</text>
+          <text x="34" y="150" class="tag">MOSS-Transcribe</text>
+          <text x="34" y="174" class="tag">{t('Kubernetes', 'Kubernetes')}</text>
+          <text x="34" y="198" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows', '个词条')}</text>
+
+          <rect x="20" y="232" width="260" height="120" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
+          <text x="34" y="258" class="rowlabel">Work</text>
+          <text x="266" y="258" text-anchor="end" class="tag strong" fill={phase >= 3 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 3 ? t('✓ active', '✓ 当前') : (phase >= 2 ? t('switch here', '在这里切换') : t('waiting', '等待'))}</text>
+          <text x="34" y="286" class="tag">Ascend → Ascend NPU</text>
+          <text x="34" y="310" class="tag">Sam</text>
+          <text x="34" y="334" class="detail">{VOXT_DICT_PROFILE_WORK_ROWS} {t('rows', '个词条')}</text>
+          {#if phase === 2}
+            <path d="M150 216 V230" stroke="var(--eos)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          {/if}
+
+          <rect x="20" y="372" width="260" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="34" y="398" class="rowlabel">{t('reads the active rows', '读当前档案的词条')}</text>
+          <text x="34" y="426" class="tag">• {t('speech hints', '语音提示')}</text>
+          <text x="34" y="450" class="tag">• {t('alias → term', '别名 → 词条')}</text>
+          <text x="34" y="474" class="tag">• {t('glossary', '术语表')}</text>
+          <text x="34" y="504" class="detail">{phase >= 3 ? 'Work' : 'Default'}</text>
+
+          {#if phase >= 4}
+            <rect x="20" y="540" width="260" height="80" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="34" y="566" class="rowlabel">{t('shared by every profile', '每个档案共享')}</text>
+            <text x="34" y="592" class="tag">• {t('personal-dictionary Markdown', '个人词典 Markdown')}</text>
+            <text x="34" y="614" class="tag">• {t('speech context', '说话背景')}</text>
+          {/if}
+        {:else}
+          <rect x="20" y="72" width="300" height="150" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--line)' : 'var(--accent)'} stroke-width={phase >= 3 ? 1 : 2} />
+          <text x="34" y="98" class="rowlabel">Default</text>
+          <text x="306" y="98" text-anchor="end" class="tag strong" fill={phase >= 3 ? 'var(--muted)' : 'var(--accent)'}>{phase >= 3 ? t('waiting', '等待') : t('✓ active', '✓ 当前')}</text>
+          <text x="34" y="128" class="tag">Preeya → Priya</text>
+          <text x="34" y="154" class="tag">MOSS-Transcribe</text>
+          <text x="34" y="180" class="tag">{t('Kubernetes', 'Kubernetes')}</text>
+          <text x="34" y="206" class="detail">{VOXT_DICT_PROFILE_DEFAULT_ROWS} {t('rows', '个词条')}</text>
+
+          <rect x="20" y="250" width="300" height="132" rx="10" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} />
+          <text x="34" y="276" class="rowlabel">Work</text>
+          <text x="306" y="276" text-anchor="end" class="tag strong" fill={phase >= 3 ? 'var(--accent)' : 'var(--muted)'}>{phase >= 3 ? t('✓ active', '✓ 当前') : (phase >= 2 ? t('switch here', '在这里切换') : t('waiting', '等待'))}</text>
+          <text x="34" y="304" class="tag">Ascend → Ascend NPU</text>
+          <text x="34" y="330" class="tag">Sam</text>
+          <text x="34" y="356" class="detail">{VOXT_DICT_PROFILE_WORK_ROWS} {t('rows', '个词条')}</text>
+          {#if phase === 2}
+            <path d="M170 234 V248" stroke="var(--eos)" stroke-width="2" marker-end="url(#dict-arrow)" />
+          {/if}
+
+          {#if phase >= 1}
+            <path d={phase >= 3 ? 'M320 316 H340' : 'M320 147 H340'} stroke="var(--accent)" stroke-width="2" />
+            <path d="M340 110 V316" stroke="var(--accent)" stroke-width="2" />
+            <path d="M340 110 H392" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
+            <path d="M340 202 H392" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
+            <path d="M340 294 H392" stroke="var(--accent)" stroke-width="2" marker-end="url(#dict-arrow-accent)" />
+          {/if}
+
+          {#each [t('speech hints', '语音提示'), t('alias → term', '别名 → 词条'), t('glossary', '术语表')] as name, i}
+            {@const y = 72 + i * 92}
+            <rect x="400" y={y} width="300" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="414" y={y + 26} class="rowlabel">{name}</text>
+            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend, Sam', 'Ascend、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : ['Priya, MOSS-Transcribe', 'Preeya → Priya', 'Priya, MOSS-Transcribe'][i]}</text>
+          {/each}
+
+          {#if phase >= 4}
+            <rect x="20" y="400" width="680" height="60" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="34" y="426" class="rowlabel">{t('shared by every profile', '每个档案共享')}</text>
+            <text x="34" y="448" class="tag">{t('personal-dictionary Markdown · speech context', '个人词典 Markdown · 说话背景')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dictionary_profiles.go · the active profile', 'dictionary_profiles.go · 当前档案') : t('Source: dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md', '出处：dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md')}</text>
+
+      {:else if step === 7}
         <text x="20" y="22" class="tag strong">{t('WHAT SURVIVES WITHOUT THE MODEL', '没有语言模型时还剩什么')}</text>
         <text x="20" y="46" class="tag">{t('The dictionary has two kinds of help.', '词典有两种帮忙方式。')}</text>
         {#if phone}

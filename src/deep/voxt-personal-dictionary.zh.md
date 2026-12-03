@@ -304,9 +304,57 @@ $$\text{user} = [\text{大词典的 } \langle glossary\rangle\text{（如有）}
 
 ### 接下来
 
-四个去处讲完。最后一步盘点：语言模型不在时，哪些还管用。
+四个去处讲完。下一步把词条装进有名字的档案，看每一档各自读哪组词条。
 
-## 第 7 步 · 没有语言模型时还剩什么
+## 第 7 步 · 有名字的档案决定用哪组词条
+
+> **一句话：** 词典里有几个有名字的档案，同一时间只有一个当前档案；只有它的词条进入语音提示、别名替换和术语表，而个人词典 Markdown 和说话背景始终共享。
+
+### 图上是什么
+
+- 两张卡分别叫 **Default** 和 **Work**。Default 一开始是当前档案，有 3 个词条（`Preeya → Priya`、`MOSS-Transcribe`、`Kubernetes`）；Work 有 2 个（`Ascend → Ascend NPU`、`Sam`）。
+- 蓝色箭头把当前档案的词条送进右边三个去处：语音提示、别名替换、术语表。
+- 一个切换箭头指向 Work；切换后同样的三个去处改读 Work 的词条，Default 的词条原样等着。
+- 底部橙色一条是两个档案共享的：个人词典 Markdown 和说话背景。
+- 只有一个档案时，页面上根本不显示这个选择器（`dictionary_profiles.go:22-25`），所以这一步一开始就有两个。
+
+### 什么跟着当前档案走，什么不跟
+
+Voxt 的词典仓库读写的是当前档案，所以页面、会话、会议、导入和学习都跟着同一个选择（`Voxt/dictionary_profiles.go:3-7`）。Transcribe、Translate、Rewrite 只拿当前档案的词条去做语音提示、别名替换和语言模型术语表（`Voxt/docs/dictionary-profiles.md:3`）。导入、导出、从选中文字添加、接受的建议，也都落在当前档案。
+
+个人词典 Markdown 和说话背景不是词条，它们在每个档案之间共享（`Voxt/docs/dictionary-profiles.md:9`）。
+
+| 东西 | 跟着当前档案？ | 出处 |
+|---|---|---|
+| 词条、别名、备注、开关 | 是 | `Voxt/internal/store/store.go:250-262` |
+| 语音提示、别名替换、术语表 | 是 | `Voxt/docs/dictionary-profiles.md:3` |
+| 导入、导出、从选区添加、接受的建议 | 是 | `Voxt/docs/dictionary-profiles.md:9` |
+| 个人词典 Markdown | 不跟，共享 | `Voxt/docs/dictionary-profiles.md:9` |
+| 说话背景 | 不跟，共享 | `Voxt/docs/dictionary-profiles.md:9` |
+
+$$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享} = 2$$
+
+图上 Default 有 $3$ 个词条，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读 $3$ 个或 $2$ 个词条，不会两边都读。$2$ 个共享项从不切换。
+
+### 新建、切换和删除
+
+新建的档案是**非当前**的：`CreateProfile` 加进去时当前标记是关的（`store.go:256`），所以新建 Work 不会切过去，原来的词条保持当前。切换用一个事务先清掉旧的 `active` 再设新的（`sqlitestore/dictionary_profiles.go:76-92`）；id 不存在返回 `ErrNotFound`。
+
+删除当前档案会选另一个顶上，最后一个档案不能删：只剩一个时 `DeleteProfile` 返回 `core.ErrInvalid`（`sqlitestore/dictionary_profiles.go:52-74`；`store.go:259-262`）。删除会连带删掉它的词条，确认框里写明了（`dictionary_profiles.go:92-93`）。
+
+### 从外部切换
+
+其他程序用 `voxtnew://dictionary/profile?name=Work` 切换档案（`Voxt/docs/dictionary-profiles.md:17-35`）。入口去掉两边的空格，按档案自己的名字或翻译后的 `Default` 标签匹配（`dictionary_profiles_controller.go:83-105`）。找不到这个名字就不改当前档案，只弹一句「No dictionary profile named …」。`open` 命令只说明 macOS 收下了这个 URL，不说明 Voxt 找到了这个档案。
+
+### 边界
+
+只有一个档案时选择器不显示。新建的档案总是非当前。URL 切换不改页面，也不需要新权限。旧数据会迁进一个当前档案 Default，每个词条的词条、别名、备注、开关和时间戳都保留（`Voxt/docs/dictionary-profiles.md:5`；迁移测试在 `sqlitestore_test.go:492-530`）。
+
+### 接下来
+
+档案讲完。最后一步盘点：语言模型不在时，哪些还管用。
+
+## 第 8 步 · 没有语言模型时还剩什么
 
 > **一句话：** 语音提示和别名替换在语言模型之外运行，模型关掉或失败也还在；术语表和全词典备注会一起消失。
 

@@ -25,7 +25,9 @@ Step 5 reads `compose.Build`. With at most `GlossaryAllUpTo = 30` distinct terms
 
 Step 6 reads `PromptDictionary` and `addDictionary`: dictionary-wide `settings.Dictionary.Notes`, not a row's private `store.Term.Note`, is trimmed and added as the `dictionary` system layer after the task layers and before scene and glossary (`compose/dictionary.go:11-17`). Final messages are `[system, …history, user]` (`compose.go:253-258`). This request's replaced input sits inside `<input>` in user, never in system (`compose/before.go:13-17`). Notes go neither to ASR nor to `dict.Replace`. This Transcribe example has no history messages.
 
-Step 7 is a status read: `SpeechHints` and `spoken()`/`dict.Replace` do not call the language model; `Glossary` and `addDictionary` are only used when a cleanup request is built.
+Step 7 reads the dictionary profiles. A profile is a named set of rows, and the repository reads and writes the active one, so the page, sessions, meetings, imports and learning follow one active profile (`Voxt/dictionary_profiles.go:3-7`). Transcribe, Translate and Rewrite use only the active profile's rows for hints, alias replacement and the glossary (`Voxt/docs/dictionary-profiles.md:3`). A new profile is created inactive (`store.go:256`); a switch clears the old active flag and sets the new one in one transaction (`sqlitestore/dictionary_profiles.go:76-92`); the last profile cannot be deleted, and deleting the active one picks another (`:52-74`; `store.go:259-262`). The personal-dictionary Markdown and speech context stay shared (`Voxt/docs/dictionary-profiles.md:9`). The external switch is `voxtnew://dictionary/profile?name=…`; an unknown name leaves the active profile unchanged (`Voxt/docs/dictionary-profiles.md:17-35`; `dictionary_profiles_controller.go:83-105`).
+
+Step 8 is a status read: `SpeechHints` and `spoken()`/`dict.Replace` do not call the language model; `Glossary` and `addDictionary` are only used when a cleanup request is built.
 
 Source revision: `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`. The deep dive lists exact files and lines.
 
@@ -46,7 +48,9 @@ Source revision: `sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683
 
 第 6 步读 `PromptDictionary` 和 `addDictionary`：整部词典的 `settings.Dictionary.Notes`，不是行内私有的 `store.Term.Note`，去掉首尾空白后作为 `dictionary` 一层加在任务说明之后、scene 和术语表之前（`compose/dictionary.go:11-17`）。最终消息顺序是 `[system, …history, user]`（`compose.go:253-258`）。这次请求替换后的输入只在 user 的 `<input>` 里，不在 system（`compose/before.go:13-17`）。备注从不去 ASR，也不进 `dict.Replace`。这个 Transcribe 示例没有 history 消息。
 
-第 7 步是状态盘点：`SpeechHints` 和 `spoken()`／`dict.Replace` 不调用语言模型；`Glossary` 和 `addDictionary` 只在组装清理请求时用上。
+第 7 步读词典档案。档案是一组有名字的词条，仓库读写的是当前档案，所以页面、会话、会议、导入和学习都跟同一个当前档案（`Voxt/dictionary_profiles.go:3-7`）。Transcribe、Translate、Rewrite 只用当前档案的词条做提示、别名替换和术语表（`Voxt/docs/dictionary-profiles.md:3`）。新建档案是非当前的（`store.go:256`）；切换用一个事务清掉旧的当前标记再设新的（`sqlitestore/dictionary_profiles.go:76-92`）；最后一个档案不能删，删当前档案会另选一个顶上（`:52-74`；`store.go:259-262`）。个人词典 Markdown 和说话背景始终共享（`Voxt/docs/dictionary-profiles.md:9`）。外部切换用 `voxtnew://dictionary/profile?name=…`，名字不认识时不改当前档案（`Voxt/docs/dictionary-profiles.md:17-35`；`dictionary_profiles_controller.go:83-105`）。
+
+第 8 步是状态盘点：`SpeechHints` 和 `spoken()`／`dict.Replace` 不调用语言模型；`Glossary` 和 `addDictionary` 只在组装清理请求时用到。
 
 本章源码版本：`sglang-omni origin/main@3a31bd72e034db37ce5115a03dd4827b449683be`。精确文件和行号见深入讲解。
 
