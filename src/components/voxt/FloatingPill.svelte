@@ -20,7 +20,6 @@
     VOXT_PILL_LINE_H,
     VOXT_PILL_LIVE_H,
     VOXT_PILL_LIVE_TEXT_W,
-    VOXT_PILL_LIVE_MAX_W,
     VOXT_PILL_LINES_TEXT_W,
     VOXT_PILL_LINES_W,
     VOXT_PILL_LINES_MAX,
@@ -31,52 +30,56 @@
     VOXT_PILL_WAIT_NOTE_MS,
     VOXT_PILL_LENGTH_WARN_S,
     VOXT_PILL_UPLOAD_WARN_S,
+    VOXT_PILL_DEMO_WRITTEN,
+    VOXT_PILL_DEMO_SHOWN,
+    VOXT_PILL_DEMO_LENGTH_MAX_S,
+    VOXT_PILL_DEMO_LENGTH_AT_S,
+    VOXT_PILL_DEMO_UPLOAD_MAX_S,
+    VOXT_PILL_DEMO_UPLOAD_AT_S,
+    VOXT_PILL_DEMO_UPLOAD_PAST_S,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
 
-  // A constructed session: the model has written more than the card shows, and
-  // a recording is 8:40 into a 10-minute length limit with a 13-minute upload
-  // limit. Both limits and the pace come from the pinned Voxt source.
   const stepCaptions = [{
-    caption: 'One floating window changes what it shows. It can be hidden, recording, working, a short notice, or an answer card.',
-    captionZh: '同一块浮窗换着显示不同东西。它可以是隐藏、录音、处理中、一句提示，或一张答案卡。',
+    caption: 'One overlay window changes what it draws. It can be hidden, recording, working, a notice, or the answer card.',
+    captionZh: '同一块浮窗换着画不同东西。它可以是隐藏、录音、处理中、一句提示，或那张答案卡。',
   }, {
-    caption: 'The pill without text is 148 wide and 48 tall. The row is icon, 10 gap, waveform; 14 pad each side.',
-    captionZh: '没有文字时浮窗宽 148、高 48。一行是图标、10 的间隔、波形，两边各 14 的内边距。',
+    caption: 'An empty single-line pill is 148 wide and 48 tall. The row is icon, gap, waveform, with 14 pad each side.',
+    captionZh: '空的单行浮窗宽 148、高 48。一行是图标、间隔、波形，两边各 14 的内边距。',
   }, {
-    caption: 'With words, the pill grows to 76 tall and up to 300 wide. The default wraps in a 500-wide box up to ten lines.',
-    captionZh: '有字时浮窗长到高 76、最宽 300。默认在 500 宽的框里换行，最多十行。',
+    caption: 'The default multi-line pill is 500 wide and 76 tall even before words. Text adds 16 a line up to ten lines; past that it scrolls.',
+    captionZh: '默认的多行浮窗还没出字就有 500 宽、76 高。每多一行加 16，最多十行；再多的就在框里滚动。',
   }, {
-    caption: 'The card shows drafts at 30–160 characters a second, one frame every 33 ms. When the model ends, the rest arrives within about a second.',
-    captionZh: '卡片每秒露出 30 到 160 个字，每 33 毫秒走一帧。模型写完，剩下的约一秒内补上。',
+    caption: 'After the model ends, the rest shows at max(2 × left, 160) a second. This tail takes 24 frames, about 0.79 s; the test allows 2.4 s.',
+    captionZh: '模型结束时，卡片按 max(2 × 剩余, 160) 每秒补字。这个还剩 140 字的尾巴要 24 帧，约 0.79 秒；测试允许 2.4 秒。',
   }, {
-    caption: 'For the first 0.4 s the pill says nothing. A silent microphone warns that sound is not recorded; a starting model delays the text.',
-    captionZh: '头 0.4 秒浮窗不说话。麦克风没声音时提醒录不进去；模型启动时只让文字晚来。',
+    caption: 'The wait note starts 0.4 s after the session starts. An unstarted microphone says “Starting the microphone…”; a loading model shows only its icon.',
+    captionZh: '等待提示从会话开始 0.4 秒后才出现。麦克风没启动时写“正在启动麦克风…”；模型加载时只有图标。',
   }, {
-    caption: 'In the last minute before the length limit, the pill counts down. From 30 s before the upload size, it says the sound goes in pieces.',
-    captionZh: '快到时长上限的最后一分钟，浮窗倒数剩余时间。快到上传大小上限的 30 秒前，它说声音会分段发送。',
+    caption: 'With only a length limit, the last minute counts down like 0:42. An upload limit alone says the sound goes in pieces from 30 s before.',
+    captionZh: '只设 10:00 时长上限时，最后 60 秒显示像 0:42 的倒计时。只设上传上限时，从提前 30 秒起提示声音会分段发送。',
   }];
 
   const ariaLabels = [{
-    en: 'One floating pill changes mode: hidden (nothing), recording (icon, waveform, live text), working (icon and loading dots), notice (icon and one line), then an answer card. The list shows the five modes and highlights the current one.',
-    zh: '同一块浮窗换模式：隐藏（什么都没有）、录音（图标、波形、实时文字）、处理中（图标和加载点）、提示（图标和一行字），最后是一张答案卡。下面的列表列出五种模式并高亮当前的一种。',
+    en: 'One overlay window changes mode: hidden (nothing), recording (icon, waveform, live line), working (icon and loading dots), notice (its own one-line view), then the answer card, which shares this window. The mode list highlights the current one.',
+    zh: '同一块浮窗换模式：隐藏（什么都没有）、录音（图标、波形、实时文字行）、处理中（图标和加载点）、提示（它自己的一行视图），最后是共用这块窗口的答案卡。模式列表高亮当前的一种。',
   }, {
-    en: 'The pill builds from its parts: a 16 icon slot, a 10 gap and a 94 waveform slot make the 120 row; two 14 pads make 148 wide. The 28 row plus two 10 pads makes 48 tall.',
-    zh: '浮窗按零件搭起来：16 的图标槽、10 的间隔、94 的波形槽组成 120 的一行；两边各 14 的内边距让它宽 148。28 的一行加两个 10 的内边距让高为 48。',
+    en: 'The empty single-line pill builds from its parts: a 16 icon slot, a 10 gap and a 94 waveform slot make 120; two 14 pads make 148 wide. The 28 row plus two 10 pads makes 48 tall. This is the single-line setting with no title, time or app name.',
+    zh: '空的单行浮窗由零件搭成：16 的图标槽、10 的间隔、94 的波形槽组成 120；两边各 14 内边距得到宽 148。28 的一行加两个 10 内边距得到高 48。这是单行设置、没有标题、时间或 app 名的情形。',
   }, {
-    en: 'The pill gets one line of text: the 28 row, an 8 gap, a 16 line and two 12 pads make 76 tall; the text up to 260 plus two 20 pads makes 300 wide. The default wraps text at 480 into a 500-wide box, up to ten lines.',
-    zh: '浮窗下面加一行字：28 的一行、8 的间隔、16 的一行字、两边各 12，得到高 76；文字最多 260，两边各 20，得到宽 300。默认在 480 处换行，框宽 500，最多十行。',
+    en: 'The default multi-line face starts 500 wide and 76 tall before any words, then grows by 16 a line as text arrives: 76, 108, then up to 220 for ten lines; past ten it scrolls. A single-line face instead uses the wider of its row and its text (at most 260) plus 40.',
+    zh: '默认的多行浮窗还没出字就是 500 宽、76 高，随文字每行加 16：76、108，最多十行到 220；超过十行就滚动。单行浮窗则取一行和文字（最多 260）中较宽的一个再加 40。',
   }, {
-    en: 'The model has written 340 characters, the card shows 200, so 140 are left; at 140 a second the next 33 ms frame adds 5. When the model ends, the rate becomes at least twice what is left, so the rest shows in about a second.',
-    zh: '模型写了 340 个字，卡片显示 200，还剩 140；按每秒 140 个，下一帧 33 毫秒加 5 个。模型结束后，速度至少是剩余的两倍，所以剩下的约一秒内显示完。',
+    en: 'The model has written 340 characters and the card shows 200, so 140 are left; the ended-model rate is max(2 × 140, 160) = 280 a second, so the next 33 ms frame adds 9 (200, 209, 218 …). It reaches 340 in 24 frames, about 0.79 s.',
+    zh: '模型写了 340 个字，卡片显示 200，还剩 140；模型结束后的速度是 max(2 × 140, 160) = 280 每秒，所以下一帧 33 毫秒加 9（200、209、218……）。24 帧到达 340，约 0.79 秒。',
   }, {
-    en: 'For the first 0.4 s nothing is said. Then a silent microphone shows a warning that what you say now is not recorded; a starting model shows that recording continues and the text comes later.',
-    zh: '头 0.4 秒什么都不说。之后麦克风没声音时显示提醒：现在说的话录不进去；模型启动时显示录音照常、文字晚点到。',
+    en: 'After 0.4 s from the session start: an unstarted microphone puts “Starting the microphone…” in the pill line, and the explanation says what is said now is lost. A loading model shows the starting icon instead, with no pill line, and the accessibility label says “Loading the speech model…”.',
+    zh: '会话开始 0.4 秒后：麦克风还没启动时，浮窗文字行写“正在启动麦克风…”，说明文字指出现在说的话会丢。模型在加载时只显示启动图标，浮窗没有文字行，图标的读屏标签是“正在加载语音模型…”。',
   }, {
-    en: 'A timeline of a 10-minute recording: in the last 60 s the pill counts down the time left, shown as 0:42 at 9:18. A second bar shows the upload limit: 30 s before it the pill says the sound goes in pieces, and after it that it is over. The length limit is checked first.',
-    zh: '一段 10 分钟录音的时间线：最后 60 秒浮窗倒数剩余时间，9:18 时显示 0:42。第二条是上传上限：提前 30 秒时提示声音会分段，超过后说已超出。先检查时长上限。',
+    en: 'Two separate constructed examples. A 10:00 length limit with no upload limit counts down in the last 60 s: 0:42, 0:41, 0:40. An upload limit with no length limit says the sound goes in pieces from 30 s before, and over once it passes. If both are near, the length note wins, as the test sets both to 13:00.',
+    zh: '两个分开的构造例子。只有 10:00 时长上限时，最后 60 秒倒数 0:42、0:41、0:40。只有上传上限时，从提前 30 秒提示声音分段，超过后说已超出。两个都快到时先显示时长提醒，测试把两个都设成 13:00。',
   }];
 
   let step = $state(0);
@@ -94,9 +97,9 @@
   });
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [560, 470, 560, 520, 500, 540] : [420, 430, 460, 470, 440, 470])[step]);
-  const PHASE_COUNTS = [5, 4, 4, 4, 3, 3];
-  const PHASE_MS = 900;
+  const H = $derived((phone ? [560, 500, 610, 560, 540, 620] : [430, 440, 480, 480, 470, 390])[step]);
+  const PHASE_COUNTS = [5, 4, 4, 4, 3, 4];
+  const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0), reduced = $state(false);
@@ -120,17 +123,33 @@
   });
 
   const rowW = VOXT_PILL_ICON_SLOT + VOXT_PILL_GAP + VOXT_PILL_WAVE_SLOT;
-  // Step 4 numbers: 340 written, 200 shown, 140 left; per-frame add at 140/s.
-  const written = 340, shownChars = 200;
-  const leftChars = written - shownChars;
-  const perSecond = Math.min(Math.max(leftChars / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MIN), VOXT_PILL_REVEAL_MAX);
-  const perFrame = Math.max(1, Math.round(perSecond * VOXT_PILL_REVEAL_FRAME_MS / 1000));
-  const catchUpAfterEnd = Math.min(leftChars, Math.max(2 * leftChars, VOXT_PILL_REVEAL_MAX));
-  // Step 6: 8:40 of 10:00, so the length warning starts at 9:00; 9:18 shows 0:42 left.
-  const maxLenS = 600, uploadLenS = 780, elapsedS = 558;
-  const lengthLeftS = maxLenS - elapsedS;
-  const uploadLeftS = uploadLenS - elapsedS;
+  const modeNames = ['HIDDEN', 'RECORDING', 'WORKING', 'NOTICE', 'ANSWER'];
+  // The real tail recurrence: revealRunes with the model ended (live=false),
+  // dt = revealFrame, rate = max(2*left/revealCatchUp, revealMax).
+  const tailSeq: number[] = [VOXT_PILL_DEMO_SHOWN];
+  {
+    let shown = VOXT_PILL_DEMO_SHOWN;
+    const dt = VOXT_PILL_REVEAL_FRAME_MS / 1000;
+    while (shown < VOXT_PILL_DEMO_WRITTEN) {
+      const left = VOXT_PILL_DEMO_WRITTEN - shown;
+      const rate = Math.max((2 * left) / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MAX);
+      shown = Math.min(VOXT_PILL_DEMO_WRITTEN, shown + Math.max(1, Math.round(rate * dt)));
+      tailSeq.push(shown);
+    }
+  }
+  const tailFrames = tailSeq.length - 1;
+  const frameAt = (p: number) => Math.min(tailFrames, Math.round(p / (PHASE_COUNTS[3] - 1) * tailFrames));
+  const shownNow = $derived(tailSeq[frameAt(phase)]);
+  const leftNow = VOXT_PILL_DEMO_WRITTEN - shownNow;
+  const liveRate = $derived(Math.min(Math.max(leftNow / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MIN), VOXT_PILL_REVEAL_MAX));
+  const tailRate = $derived(Math.max((2 * leftNow) / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MAX));
+  const nextAdd = Math.max(1, Math.round(tailRate * VOXT_PILL_REVEAL_FRAME_MS / 1000));
+
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const lengthLeft = (at: number) => Math.max(0, VOXT_PILL_DEMO_LENGTH_MAX_S - at);
+  // Step 6 phases: 0-2 countdown 0:42/0:41/0:40 (length-only), 3 upload-only over.
+  const lengthAt = $derived(VOXT_PILL_DEMO_LENGTH_AT_S + Math.min(phase, 2));
+  const uploadAt = $derived(phase >= 3 ? VOXT_PILL_DEMO_UPLOAD_PAST_S : VOXT_PILL_DEMO_UPLOAD_AT_S);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -140,112 +159,86 @@
         <marker id="fp-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
           <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
         </marker>
-        <marker id="fp-arrow-a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-          <path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" />
-        </marker>
       </defs>
 
       {#if step === 0}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE WINDOW · FIVE MODES', '一块浮窗 · 五种模式')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the same box changes what it shows', '同一个框，换着显示不同东西')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE OVERLAY WINDOW · FIVE MODES', '一块浮窗 · 五种模式')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the same window draws each mode', '同一个窗口画不同的模式')}</text>
         {#if !phone}
-          <rect x="230" y="78" width="260" height="64" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
-          {#if phase === 0}<text x="360" y="116" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
+          <rect x="200" y="76" width="320" height="80" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
+          {#if phase === 0}<text x="360" y="121" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
           {#if phase === 1}
-            <rect x={250} y="94" width="16" height="28" rx="3" fill="var(--accent)" />
+            <rect x="236" y="102" width="16" height="28" rx="3" fill="var(--accent)" />
             {#each Array.from({ length: 16 }, (_, i) => i) as i}
               {@const h = 6 + (i * 7) % 18}
-              <line x1={250 + VOXT_PILL_ICON_SLOT + 10 + i * (94 / 16) + 3} y1={108 - h / 2} x2={250 + VOXT_PILL_ICON_SLOT + 10 + i * (94 / 16) + 3} y2={108 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+              {@const cx = 236 + 16 + 10 + i * (94 / 16) + 3}
+              <line x1={cx} y1={116 - h / 2} x2={cx} y2={116 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
             {/each}
-            <text x="440" y="134" text-anchor="middle" class="tag">{t('recording', '录音')}</text>
+            <text x="360" y="150" text-anchor="middle" class="detail">Good morning</text>
           {/if}
           {#if phase === 2}
-            <rect x={300} y="94" width="16" height="28" rx="3" fill="var(--accent)" />
+            <rect x="300" y="102" width="16" height="28" rx="3" fill="var(--accent)" />
             {#each Array.from({ length: 5 }, (_, i) => i) as i}
-              <circle cx={340 + i * 18} cy="108" r="4" fill="var(--muted)" />
+              <circle cx={342 + i * 18} cy="116" r="4" fill="var(--muted)" />
             {/each}
-            <text x="410" y="134" text-anchor="middle" class="tag">{t('working', '处理中')}</text>
           {/if}
           {#if phase === 3}
-            <circle cx="330" cy="108" r="9" fill="none" stroke="var(--eos)" stroke-width="2" />
-            <text x="330" y="113" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
-            <text x="360" y="113" text-anchor="middle" class="detail">{t('check the shortcut', '检查快捷键')}</text>
+            <circle cx="336" cy="116" r="9" fill="none" stroke="var(--eos)" stroke-width="2" />
+            <text x="336" y="121" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
+            <text x="372" y="121" text-anchor="middle" class="detail">{t('check the shortcut', '检查快捷键')}</text>
           {/if}
           {#if phase === 4}
-            <rect x="250" y="88" width="220" height="44" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="360" y="105" text-anchor="middle" class="tag amber">{t('answer card (Ch. 19)', '答案卡（第 19 章）')}</text>
-            <text x="360" y="123" text-anchor="middle" class="detail">{t('“Good morning.”', '“早上好。”')}</text>
+            <rect x="234" y="90" width="252" height="52" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="360" y="112" text-anchor="middle" class="tag amber">{t('the answer card', '答案卡')}</text>
+            <text x="360" y="132" text-anchor="middle" class="detail">{t('“Good morning.”', '“早上好。”')}</text>
           {/if}
-          {#each [['HIDDEN', 'nothing'], ['RECORDING', 'icon + waveform + text'], ['WORKING', 'icon + loading dots'], ['NOTICE', 'icon + one line'], ['ANSWER', 'the answer card (Ch. 19)']] as [name, what], i}
-            <rect x="70" y={176 + i * 40} width={phase === i ? 584 : 0} height="32" rx="6" fill="var(--accent-soft)" />
-            <text x="84" y={197 + i * 40} class={phase === i ? 'label blue' : 'label'}>{name}</text>
-            <text x="220" y={197 + i * 40} class="detail">{t(what, what)}</text>
+          <text x={W / 2} y="180" text-anchor="middle" class="tag">{t('MODE · ', '模式 · ')}{modeNames[phase]}</text>
+          {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + waveform + live line'], ['2 WORKING', 'icon + loading dots'], ['3 NOTICE', 'its own one-line view'], ['4 ANSWER', 'the card, same window']] as [name, what], i}
+            <rect x="70" y={206 + i * 40} width={phase === i ? 584 : 0} height="32" rx="6" fill="var(--accent-soft)" />
+            <text x="84" y={227 + i * 40} class={phase === i ? 'label blue' : 'label'}>{name}</text>
+            <text x="230" y={227 + i * 40} class="detail">{t(what, what)}</text>
           {/each}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay.go (overlayMode).', '出处：overlay.go（overlayMode）。')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay.go (modes, dispatch); session_overlay_window.go (mode choice).', '出处：overlay.go（模式与分发）；session_overlay_window.go（模式选择）。')}</text>
         {:else}
-          <rect x="20" y="70" width="260" height="60" rx="12" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
-          {#if phase === 0}<text x="150" y="105" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
+          <rect x="20" y="70" width="260" height="76" rx="14" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray={phase === 0 ? '5 4' : '0'} />
+          {#if phase === 0}<text x="150" y="112" text-anchor="middle" class="detail muted">{t('nothing on screen', '屏幕上什么都没有')}</text>{/if}
           {#if phase === 1}
-            <rect x="40" y="86" width="14" height="26" rx="3" fill="var(--accent)" />
+            <rect x="44" y="94" width="14" height="26" rx="3" fill="var(--accent)" />
             {#each Array.from({ length: 12 }, (_, i) => i) as i}
               {@const h = 6 + (i * 7) % 16}
-              <line x1={70 + i * 13} y1={99 - h / 2} x2={70 + i * 13} y2={99 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+              <line x1={74 + i * 13} y1={107 - h / 2} x2={74 + i * 13} y2={107 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
             {/each}
           {/if}
           {#if phase === 2}
-            <rect x="70" y="86" width="14" height="26" rx="3" fill="var(--accent)" />
+            <rect x="90" y="94" width="14" height="26" rx="3" fill="var(--accent)" />
             {#each Array.from({ length: 5 }, (_, i) => i) as i}
-              <circle cx={110 + i * 18} cy="99" r="4" fill="var(--muted)" />
+              <circle cx={130 + i * 16} cy="107" r="4" fill="var(--muted)" />
             {/each}
           {/if}
           {#if phase === 3}
-            <circle cx="120" cy="99" r="8" fill="none" stroke="var(--eos)" stroke-width="2" />
-            <text x="120" y="103" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
-            <text x="150" y="103" class="detail">{t('check shortcut', '检查快捷键')}</text>
+            <circle cx="130" cy="107" r="8" fill="none" stroke="var(--eos)" stroke-width="2" />
+            <text x="130" y="111" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
+            <text x="160" y="111" class="detail">{t('check shortcut', '检查快捷键')}</text>
           {/if}
           {#if phase === 4}
-            <rect x="40" y="80" width="220" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="105" text-anchor="middle" class="detail">“Good morning.”</text>
+            <rect x="40" y="84" width="220" height="48" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="150" y="113" text-anchor="middle" class="detail">“Good morning.”</text>
           {/if}
-          {#each [['HIDDEN', 'nothing'], ['RECORDING', 'icon + wave + text'], ['WORKING', 'icon + dots'], ['NOTICE', 'icon + one line'], ['ANSWER', 'answer card (Ch. 19)']] as [name, what], i}
-            <rect x="12" y={156 + i * 66} width={phase === i ? 276 : 0} height="56" rx="6" fill="var(--accent-soft)" />
-            <text x="24" y={178 + i * 66} class={phase === i ? 'label blue' : 'label'}>{name}</text>
-            <text x="24" y={198 + i * 66} class="detail">{t(what, what)}</text>
+          <text x={W / 2} y="160" text-anchor="middle" class="tag">{t('MODE · ', '模式 · ')}{modeNames[phase]}</text>
+          {#each [['0 HIDDEN', 'nothing'], ['1 RECORDING', 'icon + wave + line'], ['2 WORKING', 'icon + dots'], ['3 NOTICE', 'one-line view'], ['4 ANSWER', 'card, same window']] as [name, what], i}
+            <rect x="12" y={160 + i * 74} width={phase === i ? 276 : 0} height="62" rx="6" fill="var(--accent-soft)" />
+            <text x="24" y={184 + i * 74} class={phase === i ? 'label blue' : 'label'}>{name}</text>
+            <text x="24" y={206 + i * 74} class="detail">{t(what, what)}</text>
           {/each}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay.go.', '出处：overlay.go。')}</text>
         {/if}
 
       {:else if step === 1}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE COMPACT PILL IS 148 × 48', '紧凑浮窗 148 × 48')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('icon, gap and waveform in one row', '图标、间隔、波形组成一行')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('EMPTY SINGLE-LINE PILL: 148 × 48', '空的单行浮窗：148 × 48')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('single-line setting · minimal row', '单行设置 · 最小一行')}</text>
         {#if !phone}
           {@const px = 286}
           {@const py = 120}
-          <rect x={px} y={py} width={VOXT_PILL_W} height={VOXT_PILL_H} rx="12" fill="var(--bg)" stroke="var(--fg)" />
-          {#if phase >= 1}<rect x={px + VOXT_PILL_PAD_X} y={py + VOXT_PILL_PAD_Y + 6} width={VOXT_PILL_ICON_SLOT} height={VOXT_PILL_ICON_SLOT} rx="3" fill="var(--accent)" />{/if}
-          {#if phase >= 2}
-            {#each Array.from({ length: 16 }, (_, i) => i) as i}
-              {@const h = 6 + (i * 7) % 18}
-              {@const cx = px + VOXT_PILL_PAD_X + VOXT_PILL_ICON_SLOT + VOXT_PILL_GAP + i * (VOXT_PILL_WAVE_SLOT / 16) + 3}
-              <line x1={cx} y1={py + VOXT_PILL_H / 2 - h / 2} x2={cx} y2={py + VOXT_PILL_H / 2 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
-            {/each}
-          {/if}
-          {#if phase >= 3}
-            <line x1={px} y1={py - 18} x2={px + VOXT_PILL_W} y2={py - 18} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
-            <text x={px + VOXT_PILL_W / 2} y={py - 24} text-anchor="middle" class="detail">{VOXT_PILL_W}</text>
-            <line x1={px - 18} y1={py} x2={px - 18} y2={py + VOXT_PILL_H} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
-            <text x={px - 26} y={py + VOXT_PILL_H / 2 + 4} text-anchor="end" class="detail">{VOXT_PILL_H}</text>
-          {/if}
-          <text x={W / 2} y="240" text-anchor="middle" class="formula">{VOXT_PILL_ICON_SLOT} + {VOXT_PILL_GAP} + {VOXT_PILL_WAVE_SLOT} = {rowW}</text>
-          <text x={W / 2} y="266" text-anchor="middle" class="formula">{rowW} + {VOXT_PILL_PAD_X} + {VOXT_PILL_PAD_X} = {VOXT_PILL_W}</text>
-          <text x={W / 2} y="292" text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_PAD_Y} + {VOXT_PILL_PAD_Y} = {VOXT_PILL_H}</text>
-          <text x={W / 2} y="322" text-anchor="middle" class="detail">{t('row = icon + gap + waveform · pad on both sides', '一行 = 图标 + 间隔 + 波形 · 两边有内边距')}</text>
-          <text x="84" y={py + VOXT_PILL_PAD_Y - 4} class="tag">{t('icon', '图标')}</text>
-          <text x="300" y={py + VOXT_PILL_H + 24} text-anchor="middle" class="tag">{t('waveform', '波形')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/overlay/layout (IconSlot, Gap, WaveSlotW, PillPadX/Y).', '出处：internal/overlay/layout（IconSlot、Gap、WaveSlotW、PillPadX/Y）。')}</text>
-        {:else}
-          {@const px = 76}
-          {@const py = 100}
           <rect x={px} y={py} width={VOXT_PILL_W} height={VOXT_PILL_H} rx="12" fill="var(--bg)" stroke="var(--fg)" />
           {#if phase >= 1}<rect x={px + VOXT_PILL_PAD_X} y={py + VOXT_PILL_PAD_Y + 6} width={VOXT_PILL_ICON_SLOT} height={VOXT_PILL_ICON_SLOT} rx="3" fill="var(--accent)" />{/if}
           {#if phase >= 2}
@@ -261,204 +254,194 @@
             <line x1={px - 16} y1={py} x2={px - 16} y2={py + VOXT_PILL_H} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
             <text x={px - 22} y={py + VOXT_PILL_H / 2 + 4} text-anchor="end" class="detail">{VOXT_PILL_H}</text>
           {/if}
-          <text x={W / 2} y="210" text-anchor="middle" class="formula">{VOXT_PILL_ICON_SLOT} + {VOXT_PILL_GAP} + {VOXT_PILL_WAVE_SLOT} = {rowW}</text>
-          <text x={W / 2} y="238" text-anchor="middle" class="formula">{rowW} + {VOXT_PILL_PAD_X} + {VOXT_PILL_PAD_X} = {VOXT_PILL_W}</text>
-          <text x={W / 2} y="266" text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_PAD_Y} + {VOXT_PILL_PAD_Y} = {VOXT_PILL_H}</text>
-          <text x={W / 2} y="298" text-anchor="middle" class="detail">{t('row = icon + gap + waveform', '一行 = 图标 + 间隔 + 波形')}</text>
-          <text x={W / 2} y="326" text-anchor="middle" class="detail">{t('pad on both sides', '两边有内边距')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay/layout.', '出处：overlay/layout。')}</text>
+          <text x={W / 2} y="250" text-anchor="middle" class="formula">{phase <= 0 ? '0' : phase === 1 ? `${VOXT_PILL_ICON_SLOT}` : phase === 2 ? `${VOXT_PILL_ICON_SLOT} + ${VOXT_PILL_GAP} + ${VOXT_PILL_WAVE_SLOT} = ${rowW}` : `${rowW} + ${VOXT_PILL_PAD_X} + ${VOXT_PILL_PAD_X} = ${VOXT_PILL_W}`}</text>
+          <text x={W / 2} y="280" text-anchor="middle" class="formula">{phase >= 3 ? `${VOXT_PILL_ROW_H} + ${VOXT_PILL_PAD_Y} + ${VOXT_PILL_PAD_Y} = ${VOXT_PILL_H}` : ''}</text>
+          <text x={W / 2} y="316" text-anchor="middle" class="detail">{t('the row: icon 16, gap 10, waveform 94; 14 pad each side', '一行：图标 16、间隔 10、波形 94；两边各 14 内边距')}</text>
+          <text x={W / 2} y="344" text-anchor="middle" class="detail">{t('no title, time or app name', '没有标题、时间或 app 名')}</text>
+          <text x={W / 2} y="372" text-anchor="middle" class="detail">{t('the default is multi-line: Step 3', '默认是多行：见第 3 步')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/overlay/layout (PillW, PillH); overlay_size.go (empty single-line face).', '出处：internal/overlay/layout（PillW、PillH）；overlay_size.go（空单行浮窗）。')}</text>
+        {:else}
+          {@const px = 76}
+          {@const py = 96}
+          <rect x={px} y={py} width={VOXT_PILL_W} height={VOXT_PILL_H} rx="12" fill="var(--bg)" stroke="var(--fg)" />
+          {#if phase >= 1}<rect x={px + VOXT_PILL_PAD_X} y={py + VOXT_PILL_PAD_Y + 6} width={VOXT_PILL_ICON_SLOT} height={VOXT_PILL_ICON_SLOT} rx="3" fill="var(--accent)" />{/if}
+          {#if phase >= 2}
+            {#each Array.from({ length: 16 }, (_, i) => i) as i}
+              {@const h = 6 + (i * 7) % 18}
+              {@const cx = px + VOXT_PILL_PAD_X + VOXT_PILL_ICON_SLOT + VOXT_PILL_GAP + i * (VOXT_PILL_WAVE_SLOT / 16) + 3}
+              <line x1={cx} y1={py + VOXT_PILL_H / 2 - h / 2} x2={cx} y2={py + VOXT_PILL_H / 2 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+            {/each}
+          {/if}
+          <text x={W / 2} y="200" text-anchor="middle" class="formula">{phase <= 0 ? '0' : phase === 1 ? `${VOXT_PILL_ICON_SLOT}` : phase === 2 ? `16 + 10 + 94 = ${rowW}` : `120 + 14 + 14 = ${VOXT_PILL_W}`}</text>
+          <text x={W / 2} y="228" text-anchor="middle" class="formula">{phase >= 3 ? `28 + 10 + 10 = ${VOXT_PILL_H}` : ''}</text>
+          <text x={W / 2} y="262" text-anchor="middle" class="detail">{t('single-line · minimal row', '单行 · 最小一行')}</text>
+          <text x={W / 2} y="290" text-anchor="middle" class="detail">{t('no title, time or app name', '没有标题、时间或 app 名')}</text>
+          <text x={W / 2} y="318" text-anchor="middle" class="detail">{t('default is multi-line (Step 3)', '默认是多行（第 3 步）')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: layout; overlay_size.go.', '出处：layout；overlay_size.go。')}</text>
         {/if}
 
       {:else if step === 2}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WORDS MAKE IT 76 TALL, UP TO 300 WIDE', '有字就长到高 76、最宽 300')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the same pill, now with a line of text', '同一块浮窗，多了一行字')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('DEFAULT MULTI-LINE · 500 × 76', '默认多行 · 500 × 76')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('it reserves a line before any word', '出字前先留一行')}</text>
         {#if !phone}
-          {@const px = 210}
-          {@const py = 96}
-          <rect x={px} y={py} width={VOXT_PILL_LIVE_MAX_W} height={VOXT_PILL_LIVE_H} rx="12" fill="var(--bg)" stroke="var(--fg)" />
-          <rect x={px + VOXT_PILL_LIVE_PAD_X} y={py + VOXT_PILL_LIVE_PAD_Y + 6} width={VOXT_PILL_ICON_SLOT} height={VOXT_PILL_ICON_SLOT} rx="3" fill="var(--accent)" />
-          {#each Array.from({ length: 16 }, (_, i) => i) as i}
-            {@const h = 6 + (i * 7) % 18}
-            {@const cx = px + VOXT_PILL_LIVE_PAD_X + VOXT_PILL_ICON_SLOT + VOXT_PILL_GAP + i * (VOXT_PILL_WAVE_SLOT / 16) + 3}
-            <line x1={cx} y1={py + VOXT_PILL_LIVE_PAD_Y + 14 - h / 2} x2={cx} y2={py + VOXT_PILL_LIVE_PAD_Y + 14 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
-          {/each}
-          {#if phase >= 1}<text x={px + VOXT_PILL_LIVE_PAD_X} y={py + VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + VOXT_PILL_LINE_H - 2} class="detail">{t('Good morning, here is', '早上好，这是')}</text>{/if}
-          {#if phase >= 2}
-            <line x1={px} y1={py - 16} x2={px + VOXT_PILL_LIVE_MAX_W} y2={py - 16} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
-            <text x={px + VOXT_PILL_LIVE_MAX_W / 2} y={py - 22} text-anchor="middle" class="detail">{VOXT_PILL_LIVE_MAX_W}</text>
-            <line x1={px - 16} y1={py} x2={px - 16} y2={py + VOXT_PILL_LIVE_H} stroke="var(--muted)" stroke-width="1.5" marker-start="url(#fp-arrow)" marker-end="url(#fp-arrow)" />
-            <text x={px - 22} y={py + VOXT_PILL_LIVE_H / 2 + 4} text-anchor="end" class="detail">{VOXT_PILL_LIVE_H}</text>
-          {/if}
-          {#if phase >= 3}
-            <rect x={86} y="196" width={VOXT_PILL_LINES_W} height="150" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x={W / 2} y="220" text-anchor="middle" class="tag">{t('default: multi-line box', '默认：多行框')}</text>
-            {#each [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as i}
-              <line x1="106" y1={240 + i * 11} x2={106 + (VOXT_PILL_LINES_TEXT_W - 60)} y2={240 + i * 11} stroke="var(--line)" stroke-width="2" />
+          {@const lines = phase <= 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 3 : VOXT_PILL_LINES_MAX}
+          {@const boxH = Math.max(VOXT_PILL_LIVE_H, VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + Math.max(lines * VOXT_PILL_LINE_H, VOXT_PILL_LINE_H) + 2 * VOXT_PILL_LIVE_PAD_Y)}
+          <rect x="110" y="86" width={VOXT_PILL_LINES_W} height={boxH} rx="12" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="360" y="108" text-anchor="middle" class="tag">{t('default multi-line face', '默认多行浮窗')}</text>
+          {#if lines === 0}
+            <text x="360" y={86 + boxH / 2 + 4} text-anchor="middle" class="detail muted">{t('no words yet · still 76 tall', '还没字 · 仍有 76 高')}</text>
+          {:else}
+            {#each Array.from({ length: lines }, (_, i) => i) as i}
+              <line x1="130" y1={130 + i * VOXT_PILL_LINE_H} x2={130 + (VOXT_PILL_LINES_TEXT_W - 60)} y2={130 + i * VOXT_PILL_LINE_H} stroke="var(--line)" stroke-width="4" stroke-linecap="round" />
             {/each}
-            <text x={W / 2} y="366" text-anchor="middle" class="detail">{t(`text wraps at ${VOXT_PILL_LINES_TEXT_W}, up to ${VOXT_PILL_LINES_MAX} lines`, `文字在 ${VOXT_PILL_LINES_TEXT_W} 处换行，最多 ${VOXT_PILL_LINES_MAX} 行`)}</text>
           {/if}
-          <text x={W / 2} y="396" text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_LIVE_GAP} + {VOXT_PILL_LINE_H} + {VOXT_PILL_LIVE_PAD_Y} + {VOXT_PILL_LIVE_PAD_Y} = {VOXT_PILL_LIVE_H}</text>
-          <text x={W / 2} y="420" text-anchor="middle" class="formula">{VOXT_PILL_LIVE_TEXT_W} + {VOXT_PILL_LIVE_PAD_X} + {VOXT_PILL_LIVE_PAD_X} = {VOXT_PILL_LIVE_MAX_W}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/overlay/layout (LiveH, LiveMaxW, LinesTextW, LinesMax).', '出处：internal/overlay/layout（LiveH、LiveMaxW、LinesTextW、LinesMax）。')}</text>
+          <text x={110 + VOXT_PILL_LINES_W / 2} y={86 + boxH + 24} text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_LIVE_GAP} + {lines} × {VOXT_PILL_LINE_H} + {VOXT_PILL_LIVE_PAD_Y} + {VOXT_PILL_LIVE_PAD_Y} = {phase <= 0 ? VOXT_PILL_LIVE_H : boxH}</text>
+          {#if phase >= 3}<text x={W / 2} y={86 + boxH + 50} text-anchor="middle" class="detail">{t('ten lines max · then it scrolls', '最多十行 · 再多就滚动')}</text>{/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="detail">{t('single-line instead: width = max(row, text≤260) + 40; row adds title/time/scene', '单行时：宽 = max(一行, 文字≤260) + 40；一行还加标题／时间／现场')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings.go (LiveLines true); overlay_size.go; layout.go (LinesHeight, LiveWidth).', '出处：settings.go（LiveLines 默认开）；overlay_size.go；layout.go（LinesHeight、LiveWidth）。')}</text>
         {:else}
-          {@const px = 20}
-          {@const py = 70}
-          <rect x={px} y={py} width={VOXT_PILL_LIVE_MAX_W} height={VOXT_PILL_LIVE_H} rx="12" fill="var(--bg)" stroke="var(--fg)" />
-          <rect x={px + VOXT_PILL_LIVE_PAD_X} y={py + VOXT_PILL_LIVE_PAD_Y + 6} width={VOXT_PILL_ICON_SLOT} height={VOXT_PILL_ICON_SLOT} rx="3" fill="var(--accent)" />
-          {#each Array.from({ length: 16 }, (_, i) => i) as i}
-            {@const h = 6 + (i * 7) % 18}
-            {@const cx = px + VOXT_PILL_LIVE_PAD_X + VOXT_PILL_ICON_SLOT + VOXT_PILL_GAP + i * (VOXT_PILL_WAVE_SLOT / 16) + 3}
-            <line x1={cx} y1={py + VOXT_PILL_LIVE_PAD_Y + 14 - h / 2} x2={cx} y2={py + VOXT_PILL_LIVE_PAD_Y + 14 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
-          {/each}
-          {#if phase >= 1}<text x={px + VOXT_PILL_LIVE_PAD_X} y={py + VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + VOXT_PILL_LINE_H - 2} class="detail">Good morning</text>{/if}
-          <text x={W / 2} y="170" text-anchor="middle" class="formula">28 + 8 + 16 + 12 + 12 = {VOXT_PILL_LIVE_H}</text>
-          <text x={W / 2} y="196" text-anchor="middle" class="formula">260 + 20 + 20 = {VOXT_PILL_LIVE_MAX_W}</text>
-          {#if phase >= 2}
-            <rect x="20" y="220" width="260" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
-            <text x="150" y="242" text-anchor="middle" class="tag">{t('default: multi-line', '默认：多行')}</text>
-            {#each [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as i}
-              <line x1="36" y1={258 + i * 11} x2="264" y2={258 + i * 11} stroke="var(--line)" stroke-width="2" />
+          {@const lines = phase <= 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 3 : VOXT_PILL_LINES_MAX}
+          {@const boxH = Math.max(VOXT_PILL_LIVE_H, VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + Math.max(lines * VOXT_PILL_LINE_H, VOXT_PILL_LINE_H) + 2 * VOXT_PILL_LIVE_PAD_Y)}
+          <rect x="15" y="70" width="270" height={boxH} rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="150" y="92" text-anchor="middle" class="tag">{t('default multi-line', '默认多行')}</text>
+          {#if lines === 0}
+            <text x="150" y={70 + boxH / 2 + 4} text-anchor="middle" class="detail muted">{t('no words · 76 tall', '没字 · 76 高')}</text>
+          {:else}
+            {#each Array.from({ length: lines }, (_, i) => i) as i}
+              <line x1="32" y1={112 + i * VOXT_PILL_LINE_H} x2="268" y2={112 + i * VOXT_PILL_LINE_H} stroke="var(--line)" stroke-width="4" stroke-linecap="round" />
             {/each}
           {/if}
-          {#if phase >= 3}<text x={W / 2} y="392" text-anchor="middle" class="detail">{t(`wrap at ${VOXT_PILL_LINES_TEXT_W}, up to ${VOXT_PILL_LINES_MAX} lines`, `在 ${VOXT_PILL_LINES_TEXT_W} 处换行，最多 ${VOXT_PILL_LINES_MAX} 行`)}</text>{/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay/layout.', '出处：overlay/layout。')}</text>
+          <text x={W / 2} y={70 + boxH + 24} text-anchor="middle" class="formula">{phase <= 0 ? `500 × ${VOXT_PILL_LIVE_H}` : `500 × ${boxH}`}</text>
+          {#if phase >= 3}<text x={W / 2} y={70 + boxH + 50} text-anchor="middle" class="detail">{t('up to ten lines', '最多十行')}</text>{/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="detail">{t('single-line: max(row, text) + 40', '单行：max(一行, 文字) + 40')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings.go; overlay_size.go.', '出处：settings.go；overlay_size.go。')}</text>
         {/if}
 
       {:else if step === 3}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('DRAFTS SHOW AT A STEADY PACE', '草稿按匀速显示')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('not one jump per chunk from the model', '不是模型来一块就跳一下')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('MODEL ENDED: THE REST CATCHES UP', '模型写完：剩下的补上')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('30–160 a second live · tail max(2 × left, 160)', '实时 30–160 · 尾巴 max(2 × 剩余, 160)')}</text>
         {#if !phone}
-          <text x="70" y="96" class="label">{t('MODEL HAS WRITTEN', '模型写了')}</text>
-          <rect x="220" y="82" width={written} height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={220 + written + 8} y="97" class="detail">{written}</text>
-          <text x="70" y="136" class="label">{t('CARD SHOWS', '卡片显示')}</text>
-          <rect x="220" y="122" width={shownChars} height="20" rx="4" fill="var(--accent)" />
-          <text x={220 + shownChars + 8} y="137" class="detail">{shownChars}</text>
-          <text x="70" y="176" class="label">{t('LEFT TO SHOW', '还剩')}</text>
-          <rect x="220" y="162" width={leftChars} height="20" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={220 + leftChars + 8} y="177" class="detail">{leftChars}</text>
-          {#if phase >= 1}
-            <text x={W / 2} y="226" text-anchor="middle" class="formula">{t(`rate = left ÷ ${VOXT_PILL_REVEAL_CATCHUP_MS / 1000} s = ${leftChars}/s (clamped ${VOXT_PILL_REVEAL_MIN}–${VOXT_PILL_REVEAL_MAX})`, `速度 = 剩余 ÷ ${VOXT_PILL_REVEAL_CATCHUP_MS / 1000} 秒 = ${leftChars}/秒（限 ${VOXT_PILL_REVEAL_MIN}–${VOXT_PILL_REVEAL_MAX}）`)}</text>
-          {/if}
-          {#if phase >= 2}
-            <text x={W / 2} y="256" text-anchor="middle" class="formula">{t(`next ${VOXT_PILL_REVEAL_FRAME_MS} ms frame ≈ +${perFrame} characters`, `下一帧 ${VOXT_PILL_REVEAL_FRAME_MS} 毫秒约 +${perFrame} 个字`)}</text>
-            <text x={W / 2} y="282" text-anchor="middle" class="detail">{t('a frame every 33 ms, so the text glides', '每 33 毫秒一帧，文字就滑顺了')}</text>
-          {/if}
-          {#if phase >= 3}
-            <text x="70" y="326" class="label">{t('MODEL ENDED', '模型写完')}</text>
-            <text x={W / 2} y="352" text-anchor="middle" class="formula">{t(`rate = max(2 × left, ${VOXT_PILL_REVEAL_MAX}) → all ${leftChars} in about a second`, `速度 = max(2 × 剩余, ${VOXT_PILL_REVEAL_MAX}) → ${leftChars} 个约一秒内显示完`)}</text>
-          {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay_stream.go (revealFrame, revealMin/Max, revealCatchUp).', '出处：overlay_stream.go（revealFrame、revealMin/Max、revealCatchUp）。')}</text>
+          <text x="70" y="96" class="label">{t('WRITTEN', '写了')}</text>
+          <rect x="200" y="82" width={VOXT_PILL_DEMO_WRITTEN} height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={200 + VOXT_PILL_DEMO_WRITTEN + 8} y="97" class="detail">{VOXT_PILL_DEMO_WRITTEN}</text>
+          <text x="70" y="136" class="label">{t('SHOWN', '显示')}</text>
+          <rect x="200" y="122" width={shownNow} height="20" rx="4" fill="var(--accent)" />
+          <text x={200 + shownNow + 8} y="137" class="detail">{shownNow}</text>
+          <text x="70" y="176" class="label">{t('LEFT', '还剩')}</text>
+          <rect x="200" y="162" width={leftNow} height="20" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={200 + leftNow + 8} y="177" class="detail">{leftNow}</text>
+          <text x={W / 2} y="222" text-anchor="middle" class="formula">{t(`live rate = clamp(${leftNow} ÷ 1 s, 30, 160) = ${liveRate.toFixed(0)}/s`, `实时速度 = clamp(${leftNow} ÷ 1 秒, 30, 160) = ${liveRate.toFixed(0)}/秒`)}</text>
+          <text x={W / 2} y="252" text-anchor="middle" class="formula">{t(`ended rate = max(2 × ${leftNow}, 160) = ${tailRate.toFixed(0)}/s → +${nextAdd} next frame`, `结束时速度 = max(2 × ${leftNow}, 160) = ${tailRate.toFixed(0)}/秒 → 下一帧 +${nextAdd}`)}</text>
+          <text x={W / 2} y="282" text-anchor="middle" class="detail">{t(`frame ${frameAt(phase)} of ${tailFrames} · ${VOXT_PILL_REVEAL_FRAME_MS} ms each`, `第 ${frameAt(phase)} 帧，共 ${tailFrames} 帧 · 每帧 ${VOXT_PILL_REVEAL_FRAME_MS} 毫秒`)}</text>
+          {#if phase >= 3}<text x={W / 2} y="312" text-anchor="middle" class="cut">{t(`all ${VOXT_PILL_DEMO_WRITTEN} in ${tailFrames} frames ≈ ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} s; test allows 2.4 s`, `${tailFrames} 帧到 ${VOXT_PILL_DEMO_WRITTEN}，约 ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} 秒；测试允许 2.4 秒`)}</text>{/if}
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay_stream.go (revealRunes); overlay_stream_test.go (2.4 s).', '出处：overlay_stream.go（revealRunes）；overlay_stream_test.go（2.4 秒）。')}</text>
         {:else}
-          <text x="24" y="86" class="label">{t('MODEL WROTE', '模型写了')}</text>
-          <rect x="140" y="72" width="140" height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="286" y="86" text-anchor="end" class="detail">{written}</text>
-          <text x="24" y="122" class="label">{t('CARD SHOWS', '卡片显示')}</text>
-          <rect x="140" y="108" width="84" height="18" rx="4" fill="var(--accent)" />
-          <text x="286" y="122" text-anchor="end" class="detail">{shownChars}</text>
-          <text x="24" y="158" class="label">{t('LEFT', '还剩')}</text>
-          <rect x="140" y="144" width="56" height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="286" y="158" text-anchor="end" class="detail">{leftChars}</text>
-          {#if phase >= 1}<text x={W / 2} y="196" text-anchor="middle" class="formula">{t(`rate = ${leftChars} ÷ 1 s = ${leftChars}/s`, `速度 = ${leftChars} ÷ 1 秒 = ${leftChars}/秒`)}</text>{/if}
-          {#if phase >= 2}
-            <text x={W / 2} y="224" text-anchor="middle" class="detail">{t(`every ${VOXT_PILL_REVEAL_FRAME_MS} ms ≈ +${perFrame} characters`, `每 ${VOXT_PILL_REVEAL_FRAME_MS} 毫秒约 +${perFrame} 个字`)}</text>
-          {/if}
-          {#if phase >= 3}
-            <text x="24" y="266" class="label">{t('MODEL ENDED', '模型写完')}</text>
-            <text x={W / 2} y="294" text-anchor="middle" class="detail">{t(`rate = max(2 × left, ${VOXT_PILL_REVEAL_MAX})`, `速度 = max(2 × 剩余, ${VOXT_PILL_REVEAL_MAX})`)}</text>
-            <text x={W / 2} y="320" text-anchor="middle" class="detail">{t('the rest in about a second', '剩下的约一秒内显示完')}</text>
-          {/if}
+          <text x="24" y="86" class="label">{t('WRITTEN', '写了')}</text>
+          <rect x="150" y="72" width="120" height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="112" class="label">{t('SHOWN', '显示')}</text>
+          <rect x="150" y="98" width={shownNow} height="18" rx="4" fill="var(--accent)" />
+          <text x="24" y="146" class="label">{t('LEFT', '还剩')}</text>
+          <rect x="150" y="132" width={Math.max(leftNow, 0)} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={W / 2} y="180" text-anchor="middle" class="formula">{`live clamp(${leftNow},30,160)=${liveRate.toFixed(0)}/s`}</text>
+          <text x={W / 2} y="208" text-anchor="middle" class="formula">{`max(2×${leftNow},160)=${tailRate.toFixed(0)}/s → +${nextAdd}`}</text>
+          <text x={W / 2} y="238" text-anchor="middle" class="detail">{`frame ${frameAt(phase)} / ${tailFrames}`}</text>
+          {#if phase >= 3}<text x={W / 2} y="270" text-anchor="middle" class="detail">{t(`${tailFrames} frames ≈ ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} s`, `${tailFrames} 帧约 ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} 秒`)}</text>{/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay_stream.go.', '出处：overlay_stream.go。')}</text>
         {/if}
 
       {:else if step === 4}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WHAT THE PILL WAITS FOR', '浮窗在等什么')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t(`nothing for the first ${VOXT_PILL_WAIT_NOTE_MS} ms`, `头 ${VOXT_PILL_WAIT_NOTE_MS} 毫秒什么都不说`)}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t(`the note starts ${VOXT_PILL_WAIT_NOTE_MS} ms after the session starts`, `会话开始 ${VOXT_PILL_WAIT_NOTE_MS} 毫秒后才提示`)}</text>
         {#if !phone}
-          <rect x="30" y="80" width="300" height="240" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-          <text x="180" y="108" text-anchor="middle" class="label red">{t('MIC SILENT', '麦克风没声音')}</text>
-          <text x="180" y="136" text-anchor="middle" class="detail">WaitMic</text>
-          <rect x="70" y="156" width="14" height="26" rx="3" fill="var(--muted)" />
-          {#each Array.from({ length: 10 }, (_, i) => i) as i}
-            <line x1={110 + i * 14} y1="169" x2={110 + i * 14} y2="169" stroke="var(--line)" stroke-width="4" />
-          {/each}
-          <text x="180" y="214" text-anchor="middle" class="detail">{t('what you say now', '现在说的话')}</text>
-          <text x="180" y="238" text-anchor="middle" class="detail">{t('is not recorded', '录不进去')}</text>
-          <text x="180" y="282" text-anchor="middle" class="tag red">{t('fix the microphone', '检查麦克风')}</text>
-          <rect x="390" y="80" width="300" height="240" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="540" y="108" text-anchor="middle" class="label amber">{t('MODEL STARTING', '模型在启动')}</text>
-          <text x="540" y="136" text-anchor="middle" class="detail">WaitModel</text>
-          <rect x="430" y="156" width="14" height="26" rx="3" fill="var(--accent)" />
-          {#each Array.from({ length: 10 }, (_, i) => i) as i}
-            {@const h = 6 + (i * 7) % 16}
-            <line x1={470 + i * 14} y1={169 - h / 2} x2={470 + i * 14} y2={169 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
-          {/each}
-          <text x="540" y="214" text-anchor="middle" class="detail">{t('recording goes on', '录音照常进行')}</text>
-          <text x="540" y="238" text-anchor="middle" class="detail">{t('the text comes late', '文字晚点到')}</text>
-          <text x="540" y="282" text-anchor="middle" class="tag">{t('nothing to fix', '不用处理')}</text>
-          <text x={W / 2} y="352" text-anchor="middle" class="detail">{t('a short wait under 0.4 s gets no word', '短于 0.4 秒的等待不提示')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/session/wait.go; session.go (DefaultWaitNote).', '出处：internal/session/wait.go；session.go（DefaultWaitNote）。')}</text>
-        {:else}
-          <rect x="15" y="70" width="270" height="170" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-          <text x="150" y="96" text-anchor="middle" class="label red">{t('MIC SILENT', '麦克风没声音')}</text>
-          <text x="150" y="122" text-anchor="middle" class="detail">{t('what you say now', '现在说的话')}</text>
-          <text x="150" y="146" text-anchor="middle" class="detail">{t('is not recorded', '录不进去')}</text>
-          <text x="150" y="186" text-anchor="middle" class="tag red">{t('fix the microphone', '检查麦克风')}</text>
-          {#if phase >= 1}
-            <rect x="15" y="260" width="270" height="170" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-            <text x="150" y="286" text-anchor="middle" class="label amber">{t('MODEL STARTING', '模型在启动')}</text>
-            <text x="150" y="312" text-anchor="middle" class="detail">{t('recording goes on', '录音照常进行')}</text>
-            <text x="150" y="336" text-anchor="middle" class="detail">{t('the text comes late', '文字晚点到')}</text>
-            <text x="150" y="376" text-anchor="middle" class="tag">{t('nothing to fix', '不用处理')}</text>
+          <rect x="150" y="78" width="420" height="96" rx="14" fill="var(--bg)" stroke="var(--fg)" />
+          {#if phase === 0}
+            <rect x="188" y="100" width="16" height="28" rx="3" fill="var(--accent)" />
+            {#each Array.from({ length: 16 }, (_, i) => i) as i}
+              {@const h = 6 + (i * 7) % 18}
+              {@const cx = 188 + 16 + 10 + i * (94 / 16) + 3}
+              <line x1={cx} y1={114 - h / 2} x2={cx} y2={114 + h / 2} stroke="var(--accent)" stroke-width="3" stroke-linecap="round" />
+            {/each}
+            <text x="360" y="150" text-anchor="middle" class="tag">{t('no wait yet', '还没在等')}</text>
+          {:else if phase === 1}
+            <rect x="188" y="100" width="16" height="28" rx="3" fill="var(--accent)" />
+            <text x="360" y="150" text-anchor="middle" class="detail">{t('Starting the microphone…', '正在启动麦克风…')}</text>
+          {:else}
+            <circle cx="196" cy="114" r="13" fill="none" stroke="var(--accent)" stroke-width="3" />
+            <circle cx="196" cy="114" r="5" fill="var(--accent)" />
+            <text x="360" y="150" text-anchor="middle" class="tag">{t('no line · icon only', '没有文字行 · 只有图标')}</text>
           {/if}
-          {#if phase >= 2}<text x={W / 2} y="452" text-anchor="middle" class="detail">{t('under 0.4 s: no word', '短于 0.4 秒不提示')}</text>{/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session/wait.go.', '出处：session/wait.go。')}</text>
+          <rect x="60" y="196" width="300" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="210" y="220" text-anchor="middle" class="label">{t('WaitMic', 'WaitMic')} {phase === 1 ? '◀' : ''}</text>
+          <text x="210" y="246" text-anchor="middle" class="detail">{t('microphone not started', '麦克风还没启动')}</text>
+          <text x="210" y="270" text-anchor="middle" class="detail">{t('what you say now is lost', '现在说的话会丢')}</text>
+          <rect x="374" y="196" width="286" height="112" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="517" y="220" text-anchor="middle" class="label">{t('WaitModel', 'WaitModel')} {phase === 2 ? '◀' : ''}</text>
+          <text x="517" y="246" text-anchor="middle" class="detail">{t('model still loading', '模型还在加载')}</text>
+          <text x="517" y="270" text-anchor="middle" class="detail">{t('recording kept · text later', '录音保留 · 文字晚到')}</text>
+          <text x={W / 2} y="330" text-anchor="middle" class="tag">{t('dashed boxes are explanation, not pill content', '虚线框是解释，不是浮窗内容')}</text>
+          <text x={W / 2} y="356" text-anchor="middle" class="detail">{t('the icon’s accessibility label: “Loading the speech model…”', '图标读屏标签：“正在加载语音模型…”')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go; uitext/session.go; wait.go (timer from start).', '出处：session_overlay_state.go；uitext/session.go；wait.go（从开始计时）。')}</text>
+        {:else}
+          <rect x="20" y="70" width="260" height="88" rx="12" fill="var(--bg)" stroke="var(--fg)" />
+          {#if phase === 0}
+            <text x="150" y="118" text-anchor="middle" class="tag">{t('no wait yet', '还没在等')}</text>
+          {:else if phase === 1}
+            <text x="150" y="118" text-anchor="middle" class="detail">{t('Starting the microphone…', '正在启动麦克风…')}</text>
+          {:else}
+            <circle cx="70" cy="112" r="12" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+            <circle cx="70" cy="112" r="4" fill="var(--accent)" />
+            <text x="150" y="118" text-anchor="middle" class="tag">{t('icon only', '只有图标')}</text>
+          {/if}
+          <rect x="15" y="176" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="150" y="200" text-anchor="middle" class="label">WaitMic {phase === 1 ? '◀' : ''}</text>
+          <text x="150" y="226" text-anchor="middle" class="detail">{t('mic not started', '麦克风没启动')}</text>
+          <text x="150" y="250" text-anchor="middle" class="detail">{t('what you say is lost', '说的话会丢')}</text>
+          <rect x="15" y="310" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
+          <text x="150" y="334" text-anchor="middle" class="label">WaitModel {phase === 2 ? '◀' : ''}</text>
+          <text x="150" y="360" text-anchor="middle" class="detail">{t('model loading', '模型在加载')}</text>
+          <text x="150" y="384" text-anchor="middle" class="detail">{t('recording kept', '录音保留')}</text>
+          <text x={W / 2} y="462" text-anchor="middle" class="tag">{t('dashed = explanation', '虚线 = 解释')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go.', '出处：session_overlay_state.go。')}</text>
         {/if}
 
       {:else}
-        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('WARNINGS BEFORE THE LIMITS', '到上限前的提醒')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('one line in the pill, while recording', '录音时，浮窗里一行字')}</text>
+        <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LIMIT WARNINGS · TWO EXAMPLES', '上限提醒 · 两个例子')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('two examples: they cannot both fire', '两个例子：不会同时触发')}</text>
         {#if !phone}
-          <text x="70" y="92" class="label">{t('LENGTH · 10:00', '时长 · 10:00')}</text>
-          <line x1="70" y1="112" x2="650" y2="112" stroke="var(--line)" stroke-width="3" />
-          <rect x={70 + 600 * (maxLenS - VOXT_PILL_LENGTH_WARN_S) / maxLenS} y="104" width={600 * VOXT_PILL_LENGTH_WARN_S / maxLenS} height="16" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <line x1={70 + 600 * elapsedS / maxLenS} y1="98" x2={70 + 600 * elapsedS / maxLenS} y2="126" stroke="var(--fg)" stroke-width="2" />
-          <text x={70 + 600 * elapsedS / maxLenS} y="90" text-anchor="middle" class="detail">{t('now 9:18', '现在 9:18')}</text>
-          {#if phase >= 1}<text x={W / 2} y="150" text-anchor="middle" class="detail amber">{t('last 60 s: pill counts down', '最后 60 秒：浮窗倒数')}</text>{/if}
-          {#if phase >= 2}
-            <rect x="250" y="164" width="220" height="52" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <circle cx="282" cy="190" r="8" fill="none" stroke="var(--eos)" stroke-width="2" />
-            <text x="282" y="194" text-anchor="middle" class="mono" fill="var(--eos)">!</text>
-            <text x="300" y="196" class="detail">{t(`stops in ${clock(lengthLeftS)}`, `还剩 ${clock(lengthLeftS)} 停`)}</text>
-          {/if}
-          {#if phase >= 2}
-            <text x="70" y="270" class="label">{t('UPLOAD SIZE · 13:00', '上传大小 · 13:00')}</text>
-            <line x1="70" y1="290" x2="650" y2="290" stroke="var(--line)" stroke-width="3" />
-            <rect x={70 + 600 * (uploadLenS - VOXT_PILL_UPLOAD_WARN_S) / uploadLenS} y="282" width={600 * VOXT_PILL_UPLOAD_WARN_S / uploadLenS} height="16" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <line x1={70 + 600 * elapsedS / uploadLenS} y1="276" x2={70 + 600 * elapsedS / uploadLenS} y2="304" stroke="var(--fg)" stroke-width="2" />
-            <text x="70" y="330" class="detail">{t('30 s before: near the size, sent in pieces', '提前 30 秒：快到大小上限，会分段发送')}</text>
-            <text x="70" y="356" class="detail">{t('after: over the size, still sent in pieces', '超过后：已超出，仍分段发送')}</text>
-          {/if}
-          {#if phase >= 2}<text x={W / 2} y="392" text-anchor="middle" class="cut">{t('length limit is checked first', '先检查时长上限')}</text>{/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor, #3840).', '出处：session_overlay_state.go（limitNoteFor，#3840）。')}</text>
+          <rect x="20" y="72" width="330" height="176" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="185" y="96" text-anchor="middle" class="label amber">{t('LENGTH ONLY · 10:00, no upload limit', '只有时长 · 10:00，无上传上限')}</text>
+          <line x1="44" y1="140" x2="326" y2="140" stroke="var(--line)" stroke-width="3" />
+          <rect x={44 + 282 * (VOXT_PILL_DEMO_LENGTH_MAX_S - VOXT_PILL_LENGTH_WARN_S) / VOXT_PILL_DEMO_LENGTH_MAX_S} y="132" width={282 * VOXT_PILL_LENGTH_WARN_S / VOXT_PILL_DEMO_LENGTH_MAX_S} height="16" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <line x1={44 + 282 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y1="126" x2={44 + 282 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y2="154" stroke="var(--fg)" stroke-width="2" />
+          <text x="185" y="178" text-anchor="middle" class="detail">{t(`now ${clock(lengthAt)} · last 60 s: pill counts down`, `现在 ${clock(lengthAt)} · 最后 60 秒浮窗倒数`)}</text>
+          <text x="185" y="210" text-anchor="middle" class="cut">{t(`stops in ${clock(lengthLeft(lengthAt))}`, `还剩 ${clock(lengthLeft(lengthAt))} 停`)}</text>
+          <rect x="370" y="72" width="330" height="176" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="535" y="96" text-anchor="middle" class="label blue">{t('UPLOAD ONLY · no length limit', '只有上传 · 无时长上限')}</text>
+          <line x1="394" y1="140" x2="676" y2="140" stroke="var(--line)" stroke-width="3" />
+          <line x1={394 + 282 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y1="126" x2={394 + 282 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y2="154" stroke="var(--fg)" stroke-width="2" />
+          <text x="535" y="178" text-anchor="middle" class="detail">{t(`now ${clock(uploadAt)} · from 30 s before`, `现在 ${clock(uploadAt)} · 提前 30 秒起`)}</text>
+          <text x="535" y="210" text-anchor="middle" class="cut">{phase >= 3 ? t('over · sent in pieces', '超出 · 分段发送') : t('near · sent in pieces', '快到 · 分段发送')}</text>
+          <text x={W / 2} y="278" text-anchor="middle" class="detail">{t('both near → the length note wins (test sets both to 13:00)', '两个都快到 → 先显示时长提醒（测试把两个都设成 13:00）')}</text>
+          <line x1="250" y1="312" x2="470" y2="312" stroke="var(--muted)" stroke-width="2" marker-end="url(#fp-arrow)" />
+          <text x={W / 2} y="340" text-anchor="middle" class="cut">{t('NEXT · THE SETTINGS PAGE BEHIND EVERY SWITCH', '下一页 · 每个开关背后的设置纸')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor); overlay_limit_test.go (separate examples).', '出处：session_overlay_state.go（limitNoteFor）；overlay_limit_test.go（分开的例子）。')}</text>
         {:else}
-          <text x="20" y="86" class="label">{t('LENGTH · 10:00', '时长 · 10:00')}</text>
-          <line x1="20" y1="104" x2="280" y2="104" stroke="var(--line)" stroke-width="3" />
-          <rect x={20 + 260 * (maxLenS - VOXT_PILL_LENGTH_WARN_S) / maxLenS} y="96" width={260 * VOXT_PILL_LENGTH_WARN_S / maxLenS} height="16" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <line x1={20 + 260 * elapsedS / maxLenS} y1="90" x2={20 + 260 * elapsedS / maxLenS} y2="118" stroke="var(--fg)" stroke-width="2" />
-          <text x={20 + 260 * elapsedS / maxLenS} y="84" text-anchor="middle" class="detail">9:18</text>
-          {#if phase >= 1}<text x={W / 2} y="142" text-anchor="middle" class="detail amber">{t('last 60 s: countdown', '最后 60 秒倒数')}</text>{/if}
-          {#if phase >= 2}
-            <rect x="20" y="158" width="260" height="48" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="188" class="detail">{t(`stops in ${clock(lengthLeftS)}`, `还剩 ${clock(lengthLeftS)} 停`)}</text>
-            <text x="20" y="240" class="label">{t('UPLOAD · 13:00', '上传 · 13:00')}</text>
-            <line x1="20" y1="258" x2="280" y2="258" stroke="var(--line)" stroke-width="3" />
-            <rect x={20 + 260 * (uploadLenS - VOXT_PILL_UPLOAD_WARN_S) / uploadLenS} y="250" width={260 * VOXT_PILL_UPLOAD_WARN_S / uploadLenS} height="16" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="20" y="298" class="detail">{t('30 s before: in pieces', '提前 30 秒：分段发送')}</text>
-            <text x="20" y="322" class="detail">{t('after: over, still pieces', '超过后：仍分段')}</text>
-            <text x={W / 2} y="360" text-anchor="middle" class="cut">{t('length checked first', '先检查时长')}</text>
-          {/if}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor.', '出处：limitNoteFor。')}</text>
+          <rect x="12" y="66" width="276" height="132" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="150" y="90" text-anchor="middle" class="label amber">{t('LENGTH ONLY · 10:00', '只有时长 · 10:00')}</text>
+          <line x1="30" y1="120" x2="270" y2="120" stroke="var(--line)" stroke-width="3" />
+          <line x1={30 + 240 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y1="110" x2={30 + 240 * lengthAt / VOXT_PILL_DEMO_LENGTH_MAX_S} y2="130" stroke="var(--fg)" stroke-width="2" />
+          <text x="150" y="150" text-anchor="middle" class="detail">{t(`now ${clock(lengthAt)}`, `现在 ${clock(lengthAt)}`)}</text>
+          <text x="150" y="180" text-anchor="middle" class="cut">{t(`stops in ${clock(lengthLeft(lengthAt))}`, `还剩 ${clock(lengthLeft(lengthAt))} 停`)}</text>
+          <rect x="12" y="214" width="276" height="132" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="150" y="238" text-anchor="middle" class="label blue">{t('UPLOAD ONLY · no length limit', '只有上传 · 无时长')}</text>
+          <line x1="30" y1="268" x2="270" y2="268" stroke="var(--line)" stroke-width="3" />
+          <line x1={30 + 240 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y1="258" x2={30 + 240 * uploadAt / VOXT_PILL_DEMO_UPLOAD_MAX_S} y2="278" stroke="var(--fg)" stroke-width="2" />
+          <text x="150" y="298" text-anchor="middle" class="detail">{t(`now ${clock(uploadAt)}`, `现在 ${clock(uploadAt)}`)}</text>
+          <text x="150" y="328" text-anchor="middle" class="cut">{phase >= 3 ? t('over · in pieces', '超出 · 分段') : t('near · in pieces', '快到 · 分段')}</text>
+          <text x={W / 2} y="372" text-anchor="middle" class="detail">{t('both near → length wins', '两个都快到 → 先显示时长')}</text>
+          <line x1="70" y1="410" x2="230" y2="410" stroke="var(--muted)" stroke-width="2" marker-end="url(#fp-arrow)" />
+          <text x={W / 2} y="438" text-anchor="middle" class="cut">{t('NEXT · SETTINGS PAGE', '下一页 · 设置页')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor; overlay_limit_test.go.', '出处：limitNoteFor；overlay_limit_test.go。')}</text>
         {/if}
       {/if}
       {#if !reduced}
@@ -481,7 +464,6 @@
   .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
   .footnote { font-size: 11px; }
   .blue { fill: var(--accent); }
-  .red { fill: var(--eos); }
   .amber { fill: var(--gen); }
   .muted { fill: var(--muted); }
   @media (max-width: 600px) {

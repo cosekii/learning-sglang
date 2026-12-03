@@ -1,113 +1,111 @@
-## Step 1 · One window, five modes
+## Step 1 · One overlay window, five modes
 
-> **In one line:** While a session runs, one floating window changes what it shows: hidden, recording, working, a notice, or an answer card.
+> **In one line:** While a session runs, one overlay window draws one of five modes: hidden, recording, working, a notice, or the answer card.
 
 ### On the stage
 
-- **The pill** at the top is the same box in every phase; only its contents change.
-- **Hidden** shows nothing. **Recording** shows the feature's icon, the waveform and, once words arrive, one line of live text.
-- **Working** replaces the waveform with five loading dots while the model thinks. **Notice** is the icon and one short line, such as a shortcut to fix.
-- **Answer** is the answer card, the only mode that is a different, larger window (Ch. 19).
-- The list under the pill names the five modes and highlights the current one.
+- **The window** at the top is the same box in every phase; only what it draws changes.
+- **Hidden** draws nothing. **Recording** draws the feature's icon, the waveform and one line of live text. **Working** replaces the waveform with five loading dots.
+- **Notice** draws its own one-line view (`overlayNotice`), not the recording pill. **Answer** draws the answer card in the same window; the pill and the card share the overlay window.
+- The list under the window names the five modes and highlights the current one.
 
 ### In code
 
-The mode is one field, `overlayMode`, with five values: `ovHidden`, `ovRecording`, `ovWorking`, `ovNotice` and `ovAnswer` (`Voxt/overlay.go:15-22`). The window draws `overlayPill` for the first four and the card view for `ovAnswer`; the same session snapshot drives all five, so the pill does not rebuild on each change.
+The mode is one field, `overlayMode`, with five values: `ovHidden`, `ovRecording`, `ovWorking`, `ovNotice` and `ovAnswer` (`Voxt/overlay.go:15-22`). The choice among them comes from the session snapshot in `overlayModeNow` (a card, a notice, a live recording, a live other state, or hidden; `Voxt/session_overlay_window.go:104-132`). Drawing dispatches on the mode: `ovNotice` draws `overlayNotice`, `ovAnswer` draws `overlayCard`, and the rest draw `overlayPill` (`overlay.go:119-140`). The pill and the card share one overlay window, which is why `sessionOverlayWindowOptions` leaves `StateKey` empty (a Transcribe that keeps its card can move its pill to a small second window, `pillModeNow`, `session_overlay_window.go:145-165`).
 
 ### Next
 
-The pill is small when it has no text. Step 2 adds up its parts to the exact size.
+The pill is smallest when it has no text and the setting keeps live text on one line. Step 2 adds up that face.
 
-## Step 2 · The compact pill is 148 × 48
+## Step 2 · The empty single-line pill is 148 × 48
 
-> **In one line:** The pill without text is 148 wide and 48 tall, and every number comes from its parts.
+> **In one line:** With the single-line setting and no title, time or app name, the empty pill is 148 wide and 48 tall.
 
 ### On the stage
 
+- **This face is a special case.** It needs `Overlay.LiveLines` off (single-line), no live text, and a minimal row: no feature title, no time, no app name, no capsules.
 - **The row** is the icon slot (16), the gap (10) and the waveform slot (94): 16 + 10 + 94 = 120.
-- **The padding** is 14 on each side, so the pill is 120 + 14 + 14 = 148 wide.
-- **The height** is the row (28) plus 10 above and 10 below: 28 + 10 + 10 = 48.
-- **The waveform** is drawn inside its 94 slot; the icon inside its 16 slot.
+- **The padding** is 14 on each side: 120 + 14 + 14 = 148 wide. **The height** is the row (28) plus 10 above and 10 below: 28 + 10 + 10 = 48.
+- The default setting is not this shape; Step 3 shows the multi-line default.
 
 ### In code
 
-The geometry lives in `Voxt/internal/overlay/layout/layout.go`: `IconSlot = 16`, `Gap = 10`, `WaveSlotW = 94`, `RowH = 28`, `PillPadX = 14`, `PillPadY = 10` (`:41-50`), and `PillW = RowW + 2*PillPadX`, `PillH = RowH + 2*PillPadY` (`:51-52`). The face is drawn as a border box, so the 1-unit hairline is subtracted from the padding (`:31-37`), which keeps the icon and waveform centred to within one unit (`docs/behavior.md` §5.18e).
+The geometry is in `Voxt/internal/overlay/layout/layout.go`: `IconSlot = 16`, `Gap = 10`, `WaveSlotW = 94`, `RowH = 28`, `PillPadX = 14`, `PillPadY = 10` (`:41-50`), and `PillW = RowW + 2*PillPadX`, `PillH = RowH + 2*PillPadY` (`:51-52`). This is the single-line branch with no text: `model.Width = row + 2*PillPadX`, `model.Height = PillH` (`Voxt/overlay_size.go:180-183`). The row is not always 120: `recordingPillRow` adds the feature title, the time, the app name (`SceneText`) and capsules (`overlay_size.go:45-83`), and the live width uses the wider of the row and the text (`LiveWidth`, at most `LiveTextW = 260` for the text) plus 40, so it is not capped at 300 when the row is wider (`layout.go:129-141`, `overlay_size.go:192-207`). The default `Overlay.LiveLines` is true (`Voxt/internal/settings/settings.go:386`), so the multi-line face below is what most users see.
 
 ### Next
 
-When live words arrive the pill gets a second row. Step 3 shows the new height and width.
+The default reserves a line before any word. Step 3 shows that face and how it grows.
 
-## Step 3 · Words make it 76 tall, up to 300 wide
+## Step 3 · The default multi-line face: 500 × 76, then grows
 
-> **In one line:** One line of text makes the pill 76 tall and as wide as the text, up to 300; the default wraps it in a 500-wide box up to ten lines.
+> **In one line:** With the default multi-line setting the pill is 500 wide and 76 tall before words, and grows 16 a line up to ten lines.
 
 ### On the stage
 
-- **Height** with one line: row 28 + gap 8 + line 16 + pad 12 + pad 12 = 76.
-- **Width** follows the text: the text is at most 260 wide, plus pad 20 on each side, so at most 300.
-- **The default** (`LiveLines`) wraps the text at 480 from the first word, in a 500-wide box, and grows by 16 a line up to ten lines; past ten it scrolls.
-- Before the first word the multi-line box is already 500 wide, so the pill does not jump when text starts.
+- **Before any word** the face is already 500 wide and 76 tall; it reserves one line so the first word does not resize it.
+- **Each added line** adds 16: 76 for one line, 108 for three, 220 for ten.
+- **Past ten lines** the text scrolls inside the box; this is described in code, not drawn.
+- **Single line instead:** the width is the wider of the row and the text (at most 260) plus 40; the row can add title, time and app name.
 
 ### In code
 
-`LivePadX = 20`, `LivePadY = 12`, `LiveGap = 8`, `LineH = 16`, `LiveTextW = 260`, `LiveMaxW = LiveTextW + 2*LivePadX = 300`, `LiveH = RowH + LiveGap + LineH + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:57-65`). The multi-line face uses `LinesTextW = 480`, `LinesW = LinesTextW + 2*LivePadX = 500` and `LinesMax = 10` (`:70-72`). The view measures the real text and resizes the window on the next main-loop pass (`Voxt/overlay_size.go`), so the width fits the words instead of stepping in fixed sizes (`docs/behavior.md` §5.18e).
+With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 500) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines scrolls rather than growing — this is derived from the line cap, not drawn on the stage. The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
 
 ### Next
 
-Text can arrive faster than a person reads. Step 4 shows the pace the card uses to show it.
+An answer streams into the card faster than a person reads. Step 4 shows the pace, including the tail after the model ends.
 
-## Step 4 · Drafts show at a steady pace
+## Step 4 · The pace, and the tail after the model ends
 
-> **In one line:** The card shows a streaming answer at 30–160 characters a second, a frame every 33 ms, and catches up within about a second when the model ends.
+> **In one line:** Live text moves at 30–160 characters a second; when the model ends, the rest shows at max(2 × left, 160) a second.
 
 ### On the stage
 
-- **Three numbers** for the constructed example: the model wrote 340 characters, the card shows 200, so 140 are left.
-- **The rate** is what is left over the catch-up second, clamped to 30–160: 140 ÷ 1 s = 140 a second, inside the range.
-- **Each frame** is 33 ms, so the next frame adds about 140 × 0.033 ≈ 5 characters.
-- **When the model ends**, the rate becomes at least twice what is left (and at least 160), so the rest arrives in about a second instead of all at once.
+- **Live pace:** the rate is what is left over the catch-up second, clamped to 30–160, one frame every 33 ms. At 140 left that is 140 a second, about +5 a frame.
+- **After the model ends** the rate is `max(2 × left, 160)`. At 140 left that is 280 a second, so the next frame adds 9: 200, 209, 218, and on.
+- **This tail** (140 characters) finishes in 24 frames, about 0.79 s. The test allows up to 2.4 s for a long answer.
 
 ### In code
 
-`overlay_stream.go` sets `revealFrame = 33 * time.Millisecond`, `revealMin, revealMax = 30.0, 160.0` and `revealCatchUp = time.Second` (`:16-21`). `revealRunes` computes `rate = min(max(left/revealCatchUp, revealMin), revealMax)`; once the model is not live it uses `max(2*left/revealCatchUp, revealMax)` so the tail finishes in about a second (`:27-35`). This arrived with #3836: a fast model sent many chunks a second and the card jumped on every one.
+`Voxt/overlay_stream.go` sets `revealFrame = 33 ms`, `revealMin, revealMax = 30.0, 160.0`, `revealCatchUp = time.Second` (`:16-21`). `revealRunes` computes `rate = min(max(left/revealCatchUp, revealMin), revealMax)`; once the model is not live it uses `rate = max(2*left/revealCatchUp, revealMax)` and adds `round(rate*dt)` (`:27-35`). The driver calls it every `revealFrame` with the shown count (`Voxt/session_overlay_stream.go:72`). `overlay_stream_test.go:74-87` advances 2.4 s after the model ends and requires the whole long answer shown: the general tail allowance is 2.4 s, not one second. The pace arrived with #3836: a fast model's many chunks made the card jump.
 
 ### Next
 
-Sometimes the pill waits before any words. Step 5 shows the two things it can wait for.
+Sometimes the pill waits before any words. Step 5 shows the two waits and the actual messages.
 
 ## Step 5 · What the pill waits for
 
-> **In one line:** For the first 0.4 s the pill says nothing; then it tells a silent microphone that sound is not recorded, or a starting model that the text will come late.
+> **In one line:** A wait note starts 0.4 s after the session starts; a microphone that has not started says “Starting the microphone…”, and a loading model shows only its icon.
 
 ### On the stage
 
-- **The first 0.4 s**: a short wait is not worth a word, so the pill shows the normal recording look.
-- **Mic silent** (`WaitMic`): the microphone has given no audio yet, so what you say now is not recorded; the pill warns to fix the microphone.
-- **Model starting** (`WaitModel`): the speech model is still starting; the recording goes on and is sent once it is ready, so the live text comes late. There is nothing to fix.
+- **0.4 s from the session start**: a short wait is not worth a word, so the pill shows its normal look.
+- **WaitMic (phase 1)**: the pill line reads “Starting the microphone…”. It means capture has not started and no audio has arrived yet, so what you say now is lost. It does not mean measured silence.
+- **WaitModel (phase 2)**: the pill line is empty; the starting icon is drawn, and its accessibility label is “Loading the speech model…”. The recording continues; the text comes once the model is ready.
+- The two dashed boxes are explanation, not pill content.
 
 ### In code
 
-`Voxt/internal/session/wait.go` defines `WaitMic` (`:14`) and `WaitModel` (`:19`); `waitOf` returns nothing before `Config.WaitNote` has passed, then `WaitMic` while recording with no audio (`s.HeardAt.IsZero()`), then `WaitModel` while the speech model is opening, during recording or recognizing (`:24-38`). `DefaultWaitNote = 400 * time.Millisecond` (`Voxt/internal/session/session.go:373`). The `wait.go` comment records that the microphone wait is normally 150–400 ms, and was 5.9 s once when three models loaded.
+`pillLineFor` puts the note in the pill line (`Voxt/session_overlay_state.go:231-248`); it shows `uitext.WaitTextFor` for `WaitMic` only. The texts are “Starting the microphone…” for `WaitMic` and “Loading the speech model…” for `WaitModel` (`Voxt/internal/uitext/session.go:102-115`); the model text is the starting icon's accessibility label, not a pill line. `WaitMic` is "the microphone has given no audio yet (`capture.started` has not come)", and `WaitModel` is "the speech model is still starting … the recording goes on and is sent to it once it is ready" (`Voxt/internal/session/wait.go:11-19`). The 400 ms delay is `Config.WaitNote` counted from the session start (`waitTimer`, `wait.go:58-66`; `DefaultWaitNote = 400 ms`, `session.go:373`); it is not restarted per later wait.
 
 ### Next
 
-Near a limit the pill also speaks. Step 6 shows the length and upload-size warnings.
+Near a limit the pill also speaks. Step 6 shows the two limit warnings as separate examples.
 
-## Step 6 · Warnings before the limits
+## Step 6 · Limit warnings, two separate examples
 
-> **In one line:** In the last minute before the length limit the pill counts down, and from 30 s before the upload size it says the sound goes in pieces; the length limit is checked first.
+> **In one line:** A length limit counts down in the last 60 s; an upload limit alone warns from 30 s before; they cannot both fire in one recording.
 
 ### On the stage
 
-- **Length**: at 9:18 of a 10:00 limit the pill says the recording stops in 0:42. The warning is the last 60 s, and the time left counts down.
-- **Upload size**: from 30 s before the 13:00 limit it says the sound will be sent in pieces; after the limit passes it says it is over and still sent in pieces.
-- **Order**: if both are near, the length limit's countdown shows, because it is checked first.
-- **Only while recording**: once the recording stops, no limit note shows.
+- **Length-only example**: a 10:00 length limit with no upload limit. In the last 60 s the pill counts down: 0:42, then 0:41, then 0:40. A 10:00 limit stops the recording before any 13:00 upload warning could come.
+- **Upload-only example**: no length limit. From 30 s before the upload size the pill says the sound goes in pieces; once over, it says it is over and still sent in pieces.
+- **Both near**: the length note wins. The pinned test sets both limits to 13:00 and gets the length note.
 
 ### In code
 
-`limitNoteFor` (`Voxt/session_overlay_state.go:251-264`, #3840) returns "" unless the session is recording. It then checks, in order: the length limit within one minute, returning "The length limit stops the recording in <clock>"; the upload size already passed, returning "Over the upload size limit…"; the upload size within 30 s, returning "Near the upload size limit…". The pill takes the first non-empty note, so the length limit wins when both apply.
+`limitNoteFor` (`Voxt/session_overlay_state.go:251-264`, #3840) returns "" unless recording. In order it checks: the length limit within 60 s (with the clock left), the upload size already passed, the upload size within 30 s. `overlay_limit_test.go:28-38` shows the upload-only cases use `MaxLen=0` (no length limit), and the "both near" case (`13:00` / `13:00`) returns the length note. The values (10:00, 9:18, 13:00, 12:40, 13:05, 340/200) are constructed and live in `src/voxt/numbers.ts`.
 
 ### Next
 
-The pill shows what the recording is doing, and a few of its warnings come from the settings page. The next page opens the one page behind every switch.
+The next page opens the one page behind every switch, where these limits are set.

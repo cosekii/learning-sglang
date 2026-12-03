@@ -763,3 +763,15 @@ export const VOXT_PILL_REVEAL_CATCHUP_MS = 1000;
 export const VOXT_PILL_WAIT_NOTE_MS = 400;
 export const VOXT_PILL_LENGTH_WARN_S = 60;
 export const VOXT_PILL_UPLOAD_WARN_S = 30;
+
+// Ch. 23 constructed example values for the floating pill. The pace recurrence
+// is overlay_stream.go's revealRunes; the limit values are invented and labelled
+// as separate length-only and upload-only examples (they cannot both fire in one
+// recording: a 10:00 length limit stops before a 13:00 upload warning).
+export const VOXT_PILL_DEMO_WRITTEN = 340;
+export const VOXT_PILL_DEMO_SHOWN = 200;
+export const VOXT_PILL_DEMO_LENGTH_MAX_S = 600;   // 10:00 length limit (length-only example)
+export const VOXT_PILL_DEMO_LENGTH_AT_S = 558;    // 9:18, 42 s left
+export const VOXT_PILL_DEMO_UPLOAD_MAX_S = 780;   // 13:00 upload limit (upload-only example)
+export const VOXT_PILL_DEMO_UPLOAD_AT_S = 760;    // 12:40, 30 s before
+export const VOXT_PILL_DEMO_UPLOAD_PAST_S = 785;  // 13:05, over
