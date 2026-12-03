@@ -1,3 +1,16 @@
+## 2026-12-03 09:10 PST · lane k2 · ML 21 Step 6 response padding 与最终 mask
+
+- **范围与旧项核对**：开始 HEAD 与 `origin/tutorials` 均为 `b8b6dcc4`，工作树干净。先核对 direction 指定的 ML-78／80：既有 `f64a4cb9` 与 `a09c4e10` 已覆盖 finding，定点复跑分别为 **60 舞台＋4 deep 状态、48/48 机制转变**和 **36 舞台＋8 deep 状态**，均 `failures=[]`，因此不返工 queued 批次。ML-79 及 direction 保护的其他材料未碰。旧修队列没有尚未形成作者修复的 P0／P1，本轮按 owner order 完成当前章尚未制作的 Step 6；只改 ML 21 组件、双语 MDX／deep、生成 transcript、本报告和定向审计，其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制与来源**：固定 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `agent_loop.py:323-385`：worker 将 response 向右补到 `response_length`，单独补齐 `response_mask`，再乘 `response_attention_mask`。本例沿用 Step 5 的 9 个真实 token，补 3 格到 12；原始 mask 为 `1,1,1,0,0,1,1,1,1,p,p,p`，attention 为 9 个 1 和 3 个 0，最终为 `1,1,1,0,0,1,1,1,1,0,0,0`。`p` 是 tokenizer 的填充 ID，不假设为 0。全部计数由 `AGENT_LOOP` 常量推导；prompt 左侧补格、`input_ids`、`position_ids` 和多请求合批明确标为不展开。
+- **独立冷读与作者定点复评**：general reviewer 对 Step 6 给 **scoped GO**，must-fix 内容洞为 **0**。R1 为「worker 在 9 个真实 token 后补 3 格，再用补格下面的 0 把这些格的最终 mask 变成 0，7 个模型 token 仍保持 1。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。这只是新 Step 6 的作者材料，不自行关闭 finding，也不扩成整章或整本书 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/ml21-s6-audit/report.json` 为 **24 舞台状态、18/18 机制转变、`failures=[]`**，覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 入口和全部 4 相。逐相核对 9→12 个 response 格、attention、原始 mask、最终 mask、ARIA、文字重叠、SVG 出界和页面横溢；最低 **11.12408088235294 CSS px**。探针先检出桌面小字与中文手机总结 **19.73 px** 出界，修复后归零；探针自身的 `\s` 转义错误产生的失真文本未采信。`.bot/out/ml21-s6-deep/report.json` 为英中 × 1440／360／390／430 px 共 **8 drawer 状态、`failures=[]`**，正文、页面、公式、表格、焦点进入与 Escape 返回均通过。可复跑 `BASE=http://localhost:4862/learning-sglang node .bot/out/ml21-step6-audit.mjs`。
+- **硬门**：最终 `npm run build` **80 页**通过；`BOOK=ml-sys ONLY=21 npm run transcript -- http://localhost:4862/learning-sglang` 为 **6 步、0 flags**，两次完成生成的 SHA-256 均为 `3d9562478795b82ffd4b7b4d765f800dd7bcd628c4a6515164b1fd4e43d473f2`；全章 readability **6 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 6 三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **证据边界**：代表图 `.bot/out/ml21-s6-audit/en-desktop-direct-p3.png`、`zh-desktop-direct-p3.png`、`zh-390-direct-p3.png` 及 8 张 drawer 图已生成；当前模型不能读取 PNG，主线程和 reviewer 均未目检或声称视觉通过。结论来自 pinned 源码、最终 transcript、真实 DOM、逐相数值与几何、机械门和独立文本冷读。未运行真实 verl、tokenizer、训练、模型、GPU、CI、辅助技术或主人最终视觉验收。
+- **环境与清理**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4862** 的两次 dev server 均已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4862`，打开 `http://localhost:4862/learning-sglang/ml-sys/ch/21-agent-loop/?step=6`。
+- **剩余**：ML 21 现为 **6 步**，规划的 model／tool／padding mask 收尾已落图；整章新 verdict 仍待协调。ML-78／79／80 及其他 queued finding 保持原状态，不自行关闭，下一轮先重读 direction 与 review。
+
+---
+
 ## 2026-12-01 14:45 PST · lane k1 · Omni-73 Chapter 4 Step 5 排除行保留状态并合回
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `ddbb994f`，工作树干净；已确认 `8c7c8e74` 是 HEAD 祖先，未返工 Omni-86 或其他待审材料。按 owner order 补 Omni-73 的一个核心缺口：Step 4 只演未就绪行被排除，没有演它在哪里等待、怎样保留状态并回到 batch。新增 Step 5，原 Steps 5–6 顺延为 6–7。只改本章组件、Omni numbers 常量、双语 MDX／deep、生成 transcript、定向审计和本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。

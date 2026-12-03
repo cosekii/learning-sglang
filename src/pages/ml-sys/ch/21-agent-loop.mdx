@@ -23,6 +23,8 @@ Step 4 follows tool-response templating and the strict fit check at `tool_agent_
 
 Step 5 follows the six ordered `break` checks at `tool_agent_loop.py:76-133`. The current constructed path takes only the no-tool-call exit after B. Length and turn-limit, exception and fit exits are alternatives, not extra events in this request. Model IDs append before the checks; tool IDs append only after exception and fit checks pass.
 
+Step 6 follows `AgentLoopWorker._postprocess` at `agent_loop.py:323-385` in the same pinned revision. The worker right-pads responses to `response_length`, pads `response_mask` separately, asserts equal shapes, then multiplies the padded mask by `response_attention_mask`. The constructed example pads nine real tokens to twelve. The raw mask's padding symbol `p` is the tokenizer's pad ID and is not assumed to be zero; multiplication by attention zero clears it.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +39,7 @@ Step 5 follows the six ordered `break` checks at `tool_agent_loop.py:76-133`. Th
 第 4 步依据 `tool_agent_loop.py:106-121` 的工具结果模板化和严格容量检查，以及 `agent_loop.py:69-78` 的粘性路由。长度 3、2、4 和 `response_length = 12` 都是构造值。相等时停止，不追加 T。第二次生成使用同一个 request ID，因此分配计数不变；不声称 prefix cache 命中。
 
 第 5 步依据 `tool_agent_loop.py:76-133` 的六个有序 `break` 检查。当前构造路径只在 B 后走没有工具调用的出口。长度与轮次上限、异常和容量出口都是其他情况，不是本请求的额外事件。模型 ID 在检查前追加；工具 ID 只在异常和容量检查通过后追加。
+
+第 6 步依据同一固定版本 `agent_loop.py:323-385` 的 `AgentLoopWorker._postprocess`。worker 把 response 向右补到 `response_length`，单独补齐 `response_mask`，断言两者形状相同，再把补好的 mask 乘以 `response_attention_mask`。构造例把 9 个真实 token 补到 12 格。原始 mask 的补格符号 `p` 是 tokenizer 的填充 ID，不假设为 0；乘以 attention 0 后归零。
 
 </details>

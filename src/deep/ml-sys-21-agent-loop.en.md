@@ -185,3 +185,46 @@ These are alternative `break` conditions, not six events in one trajectory and n
 The loop has produced its output. The next step follows the worker's right padding, response attention and final `response_mask`.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:731-793`.
+
+## Step 6 · Right-pad, then clear the padding mask
+
+**One sentence.** The worker adds three padding cells after the nine real response tokens, then uses response attention to give each one a final mask of 0.
+
+### On the stage
+
+- `response_ids` starts with the nine real tokens from Step 5. Right padding adds three padding cells after B, so the row has twelve cells.
+- `response_attention_mask` distinguishes real response cells from padding: the first nine entries are 1 and the last three are 0.
+- The separately padded raw `response_mask` keeps 1 for model tokens and 0 for tool tokens. Its three new entries are written `p`, the tokenizer's pad ID.
+- The final row applies `final mask = padded raw mask × response_attention_mask`. Model cells stay 1; tool cells stay 0; padding becomes 0 even if `p` is not 0.
+- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The final counts are seven model cells, two tool cells and three padding cells.
+
+### Formula and symbols
+
+$$m_i=r_i a_i$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r_i$ | Padded raw response-mask entry at position $i$ | Model 1, tool 0, padding $p$ |
+| $a_i$ | Response attention at the same position | Real response 1, padding 0 |
+| $m_i$ | Final `response_mask` entry | Worker multiplication |
+| $p$ | Tokenizer pad ID used when the raw mask is padded | Not assumed to equal 0 |
+
+### The numbers on the stage
+
+| Cell kind | Count | $r_i$ | $a_i$ | $m_i=r_i a_i$ |
+|---|---:|---:|---:|---:|
+| Model A and B | 7 | 1 | 1 | 1 |
+| Tool T | 2 | 0 | 1 | 0 |
+| Right padding | 3 | $p$ | 0 | 0 |
+
+The response has $9+3=12$ positions. The final mask contains seven 1s and five 0s; the five 0s comprise two tool positions and three padding positions.
+
+### Source boundary
+
+The token IDs and lengths are constructed, not output from a real tokenizer. This step covers only response padding and `response_mask`. Prompt left-padding, `input_ids`, `position_ids` and batching across multiple requests are **not expanded in this deep dive**.
+
+### Next
+
+This closes the chapter. The constructed request now has twelve response positions, with model, tool and padding cells carrying the mask values shown on the stage.
+
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:323-385`, especially response padding at lines 342-365 and the returned batch at lines 371-385.

@@ -185,3 +185,46 @@ $$\text{工具继续}\iff R\neq\emptyset\ \land\ \neg E\ \land\ (u+|T|<L)$$
 loop 已经产生输出。下一步跟随 worker 的右侧补零、response attention 和最终 `response_mask`。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:731-793`。
+
+## 第 6 步 · 右侧补格，再把补格 mask 清零
+
+**一句话。** worker 在 9 个真实 response token 后补 3 格，再用 response attention 让每个补格的最终 mask 都变成 0。
+
+### 图上是什么
+
+- `response_ids` 从第 5 步的 9 个真实 token 开始。右侧补格在 B 后再补 3 格，整行变成 12 格。
+- `response_attention_mask` 区分真实 response 和补格：前 9 个位置是 1，最后 3 个位置是 0。
+- 单独补齐的原始 `response_mask` 给模型 token 标 1，给工具 token 标 0。新补的 3 格写成 `p`，也就是 tokenizer 的填充 ID。
+- 最后一行计算 `最终 mask = 补好的原始 mask × response_attention_mask`。模型格保持 1，工具格保持 0；即使 `p` 不是 0，补格也会变成 0。
+- 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。最终有 7 个模型格、2 个工具格和 3 个补格。
+
+### 公式与符号
+
+$$m_i=r_i a_i$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r_i$ | 位置 $i$ 上补好的原始 response-mask 值 | 模型 1、工具 0、补格 $p$ |
+| $a_i$ | 同一位置的 response attention | 真实 response 为 1，补格为 0 |
+| $m_i$ | 最终的 `response_mask` 值 | worker 做乘法 |
+| $p$ | 原始 mask 补格时使用的 tokenizer 填充 ID | 不假设它等于 0 |
+
+### 代入图上的数
+
+| 格子类型 | 数量 | $r_i$ | $a_i$ | $m_i=r_i a_i$ |
+|---|---:|---:|---:|---:|
+| 模型 A 和 B | 7 | 1 | 1 | 1 |
+| 工具 T | 2 | 0 | 1 | 0 |
+| 右侧补格 | 3 | $p$ | 0 | 0 |
+
+response 共有 $9+3=12$ 个位置。最终 mask 有 7 个 1 和 5 个 0；5 个 0 分别是 2 个工具位置和 3 个补格。
+
+### 来源边界
+
+token ID 和长度都是构造值，不是实际 tokenizer 的输出。本步只讲 response 补格和 `response_mask`。prompt 左侧补格、`input_ids`、`position_ids` 和多请求合批 **不在本深入讲解展开**。
+
+### 接下来
+
+本章到此闭环。这个构造请求现在有 12 个 response 位置，模型、工具和补格分别带着图上展示的 mask 值。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:323-385`，重点是 342–365 行的 response 补格和 371–385 行的返回批次。
