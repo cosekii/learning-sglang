@@ -44,31 +44,32 @@
 
 - **还没出字**时浮窗已经是 500 宽、76 高；它先留一行，第一个字出来时不再跳大小。
 - **每多一行**加 16：一行 76，三行 108，十行 220。
-- **超过十行**框就不再长高；第 4 步画这个上限。
+- **超过十行**框就不再长高，文字在框里滚动；第 4 步画这个。
 - **改成单行时**：宽取一行和文字（最多 260）中较宽的一个再加 40；一行还可以加标题、时间、app 名。
 
 ### 代码里
 
-`Overlay.LiveLines` 开着时，`overlay_size.go:170-185` 设 `model.Width = layout.LinesW`（`LinesTextW = 480` 加两边 `LivePadX = 20`，所以 500），`model.Height = layout.LinesHeight(textHeight)`；没有文字或只有提示时用 `LinesHeight(0)`，即 `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`（`:70-72`）。超过十行不会再长高，第 4 步画这个上限。单行那支用 `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX`（`layout.go:134-140`）。
+`Overlay.LiveLines` 开着时，`overlay_size.go:170-185` 设 `model.Width = layout.LinesW`（`LinesTextW = 480` 加两边 `LivePadX = 20`，所以 500），`model.Height = layout.LinesHeight(textHeight)`；没有文字或只有提示时用 `LinesHeight(0)`，即 `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`（`:70-72`）。超过十行不会再长高，文字在框里滚动（第 4 步）。单行那支用 `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX`（`layout.go:134-140`）。
 
 ### 接下来
 
-超过十行，框只留最新的十行。第 4 步画这个上限。
+超过十行，文字在框里滚动、跟着最新的字。第 4 步看往上翻到前面的行。
 
-## 第 4 步 · 超过十行，框就不再长高
+## 第 4 步 · 超过十行，框里滚动
 
-> **一句话：** 多行面每行加 16，最多十行、220 高；再多也不会更高，只显示最新的十行。
+> **一句话：** 多行面每行加 16，最多十行、220 高。再多就把全部文字放进滚动框，跟着最新的字；往上翻能看前面的行。
 
 ### 图上是什么
 
 - **八行**时框高 188：28 + 8 + 8 × 16 + 12 + 12。
 - **十行**时高 220：28 + 8 + 10 × 16 + 12 + 12。这是它最高的样子。
-- **超过十行**高度停在 220；框只留最新的十行，旧的从上边离开。写了十二行，仍然只显示十行。
-- 每行右边的编号是它在所说文字里的位置，能看出哪几行留下来。
+- **跟着末尾时**最新的字在底部，可见窗口是最后十行；前面的行还在，就在窗口上方。
+- **往上翻时**窗口显示前面的行，右边滚动条的滑块也往上；新的字不会把窗口拉回底部。回到末尾又会跟着走。
+- 每行右边的编号是它在所说文字里的位置，能看到窗口在同一批行上移动。
 
 ### 代码里
 
-`LinesHeight` 先把量到的文字高度封顶在 `LinesMax*LineH = 160` 像素，再加行和边距：`lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`，然后 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY`（`Voxt/internal/overlay/layout/layout.go:143-148`）。`LinesMax = 10`，它的注释写着「超过就显示最新的」（`past that the newest show`，`:69-72`）。所以框长到 `28 + 8 + 160 + 24 = 220` 就停住，留下的是最新几行。`overlay_size.go:170-185` 把文字高度交给 `LinesHeight`，窗口高度跟着同一个上限。
+`LinesHeight` 把量到的高度封顶在 `LinesMax*LineH = 160` 像素：`lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`，再算 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY`，所以框长到 `28 + 8 + 160 + 24 = 220` 就停（`Voxt/internal/overlay/layout/layout.go:143-148`；`LinesMax = 10` 在 `:69-72`）。`liveLines` 把全部文字放进一个 `ui.Scroll` 框，`MaxHeight = LinesMax * LineH`；`follow` 为真时跟着最新的字，而 `follow` 由上一帧是否在末尾决定（`l.follow = l.st.Y >= l.st.MaxY-1`），所以滚轮往上就把跟随停住，文字停在你翻到的地方。滚回末尾会继续跟随（`Voxt/overlay_face.go:198-229`）。`TestLiveLinesScroll` 先往上翻、再补新字，断言视图没有移动；然后滚到末尾，断言又开始跟随（`Voxt/live_text_test.go:341-380`）。`behavior.md §5.18g` 写的是同一件事：超过十行时滚轮可以往上翻看前面的话。文字超出后浮窗不再让鼠标穿透，滚轮才够得到它。
 
 ### 接下来
 

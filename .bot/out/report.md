@@ -1,4 +1,14 @@
-## 2026-12-03 14:21 PST · lane d · Voxt Ch.23 新增 Step 4：超过十行，框不再长高
+## 2026-12-03 14:29 PST · lane d · 修正 Voxt Ch.23 Step 4 的事实：保留与自动跟随
+
+- **触发**：协调指出 `18bf945e` 的 Step 4 把保留规则讲错。它写「只显示最新的十行」、演 `2 dropped`，而 pinned 源码不是这样。复核确认：`Voxt/overlay_face.go:198-229` 的 `liveLines` 把全部文字放进一个 `ui.Scroll` 框，`MaxHeight = LinesMax*LineH`；`follow` 由上一帧是否在末尾决定（`l.follow = l.st.Y >= l.st.MaxY-1`），在末尾时跟最新的字，滚轮往上就停住，滚回末尾再继续。`Voxt/live_text_test.go:341-380` 的 `TestLiveLinesScroll` 往上翻、补新字，断言视图不动，再滚回末尾断言恢复跟随。`Voxt/docs/behavior.md:153`（§5.18g）同样写明超过十行可往上翻。早先的行没有被丢掉，「最新十行」只是跟随时的可见窗口。原稿违反 EVAL 事实核对与绝对词反例门。
+- **修复**：Step 4 改为区分「自动跟随」与「保留」。标题改「超过十行 · 框内滚动」；舞台四相为：8 行跟随（1–8）、10 行跟随（1–10）、12 行仍跟随且窗口为最新十行（3–12，标 `2 above the window`）、往上翻（窗口 1–10，标 `2 below the window`，滑块上移，`follow` 暂停）。去掉 `dropped`／`丢` 的措辞，改为 `above/below the window`／`上方/下方还有 N 行`；增加右侧滚动条滑块。ARIA、caption、双语 deep、双语 MDX 同步，并引 `overlay_face.go:198-229`、`live_text_test.go:341-380`、`behavior.md §5.18g`；手机脚注拆短以免出界。重新生成 transcript。
+- **验证（本地 dev 4701）**：`npm run build` **84 页**；`BOOK=voxt ONLY=23 transcript` **7 步、0 flags**；`readability` **7 步 0**；`deep-check 23` **7 步 ok**；`zh-check` all clear；`mobile` 与 `ONLY=23 STEP=4 LANG=zh` 均 **360／390／430 no layout breaks**。逐相探针（`.bot/out/fp-phases.mjs`，1440×900）四相分别 `1–8`／`1–10`／`3–12（2 above）`／`1–10（2 below, 已翻上）`，follow 文案随之切换；可见字最低 **11 CSS px**，无重叠、无出 SVG 边界。手机 p2／p3 在 360／390／430 也无 SVG 文字出界（`.bot/out/fp-phone-phases.mjs`）。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；结论来自 pinned 源码、真实 DOM、`getBBox()`、transcript 与机械门。未跑真实 Voxt、模型、CI、GPU、全站回归、辅助技术或主人最终验收。未关闭任何 review finding。Step 5（速度）`leftNow` 非 `$derived` 导致末相 `SHOWN 340` 与 `LEFT 140` 并存的旧问题仍未动。
+- **提交**：`[d] Fix Voxt floating-pill retention wording`，推 `origin/tutorials`（在 `18bf945e` 之上追加，不改已推历史）。
+
+---
+
+## 2026-12-03 14:21 PST · lane d · Voxt Ch.23 新增 Step 4：超过十行，框不再长高（事实措辞已被上节修正）
 
 - **范围与判断**：开始 HEAD 与 `origin/tutorials` 均为 `9978df3f`，工作树干净。direction 派「下一未制作步或尚无未审修复的最老合格 P0／P1」；本书 24 章全 ready，Voxt-31／33／34／35／38／39／40 与 Voxt-04／13／15 都是已推、待固定复审的修复（不返工），Voxt-54／55 刚关闭，没有可修的老开放 P0／P1。按本线已确立的「规划写完就续写计划外机制」，补一个 deep 明写「未画出」、舞台从没演过的机制：第 3 步说多行面「最多十行」，超过十行只写「滚动、不画」。本轮给 Ch.23 `floating-pill` 在第 3 步后插入 Step 4，原 Steps 4–6 机械顺延为 5–7，机制不变；只改本章组件、`src/voxt/numbers.ts`、双语 deep、双语 MDX、生成 transcript 与本报告；第 1–3 步内容、其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
 - **机制与来源**：本章 pinned `sglang-omni origin/main@3ca67c18c902` 的 `Voxt/internal/overlay/layout/layout.go:143-148` 里 `LinesHeight` 把量到的文字封顶为 `min(ceil(text), LinesMax*LineH)`，`LinesMax*LineH = 160`，所以面高 `RowH + LiveGap + max(lines, LineH) + 2*LivePadY` 到 `28 + 8 + 160 + 24 = 220` 就停；`:69-72` 的注释写明「past that the newest show」。`overlay_size.go:170-185` 把文字高度交给 `LinesHeight`。构造例用 `numbers.ts` 的 `VOXT_PILL_DEMO_LINES_GROW/TEN/ELEVEN/OVER = 8/10/11/12`，逐相演示：八行 188、十行 220、十一行仍 220 且最旧一行从上边离开、十二行只剩最新的十行（`12 written · newest 10 shown · 2 dropped`）。

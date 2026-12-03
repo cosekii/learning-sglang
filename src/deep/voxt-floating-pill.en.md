@@ -44,31 +44,32 @@ The default reserves a line before any word. Step 3 shows that face and how it g
 
 - **Before any word** the face is already 500 wide and 76 tall; it reserves one line so the first word does not resize it.
 - **Each added line** adds 16: 76 for one line, 108 for three, 220 for ten.
-- **Past ten lines** the box stops growing; Step 4 draws that cap.
+- **Past ten lines** the box stops growing and the text scrolls inside it; Step 4 draws that.
 - **Single line instead:** the width is the wider of the row and the text (at most 260) plus 40; the row can add title, time and app name.
 
 ### In code
 
-With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 500) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines does not make it taller — Step 4 draws that cap. The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
+With `Overlay.LiveLines` true, `overlay_size.go:170-185` sets `model.Width = layout.LinesW` (`LinesTextW = 480` plus two `LivePadX = 20`, so 500) and `model.Height = layout.LinesHeight(textHeight)`; with no text or a hint it uses `LinesHeight(0)`, which is `RowH + LiveGap + max(0, LineH) + 2*LivePadY = 76` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` (`:70-72`). Text past ten lines does not make it taller; it scrolls inside the box (Step 4). The single-line branch uses `LiveWidth(row, text) = max(row, min(text, LiveTextW)) + 2*LivePadX` (`layout.go:134-140`).
 
 ### Next
 
-Past ten lines the box keeps the newest ten. Step 4 draws that cap.
+Past ten lines the text scrolls and follows the newest words. Step 4 shows scrolling up to earlier lines.
 
-## Step 4 · Past ten lines the box stops growing
+## Step 4 · Past ten lines the box scrolls
 
-> **In one line:** The multi-line face grows 16 a line up to ten lines, 220 tall; more lines do not make it taller, and only the newest ten show.
+> **In one line:** The face grows 16 a line up to ten lines, 220 tall. Past that it keeps all the text in a scroll view, follows the newest words, and scrolls up to read earlier lines.
 
 ### On the stage
 
 - **Eight lines** make the box 188 tall: 28 + 8 + 8 × 16 + 12 + 12.
 - **Ten lines** make it 220: 28 + 8 + 10 × 16 + 12 + 12. This is the tallest it gets.
-- **Past ten lines** the height stays 220; the box keeps the newest ten and the older ones leave the top. Twelve written still shows ten.
-- The number on each row is the line's place in the spoken text, so you can see which ones survive.
+- **While following** the newest words sit at the bottom, so the visible window is the last ten; earlier lines are still there, above the window.
+- **Scrolled up** the window shows earlier lines and the scrollbar thumb moves up; new words do not pull the view back down. Back at the bottom it follows again.
+- The number on each row is the line's place in the spoken text, so you can see the window move over the same lines.
 
 ### In code
 
-`LinesHeight` caps the measured text at `LinesMax*LineH = 160` px before adding the row and padding: `lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`, then `RowH + LiveGap + max(lines, LineH) + 2*LivePadY` (`Voxt/internal/overlay/layout/layout.go:143-148`). `LinesMax = 10` and its comment says "past that the newest show" (`:69-72`). The box reaches `28 + 8 + 160 + 24 = 220` and stays there; the newest lines are the ones kept. `overlay_size.go:170-185` passes the text height into `LinesHeight`, so the window height follows the same cap.
+`LinesHeight` caps the measured height at `LinesMax*LineH = 160` px: `lines := min(int(math.Ceil(float64(text))), LinesMax*LineH)`, then `RowH + LiveGap + max(lines, LineH) + 2*LivePadY`, so the box reaches `28 + 8 + 160 + 24 = 220` and stops (`Voxt/internal/overlay/layout/layout.go:143-148`; `LinesMax = 10` at `:69-72`). `liveLines` puts the full text in a `ui.Scroll` box with `MaxHeight = LinesMax * LineH`; it follows the newest words while `follow` is true, and `follow` is set from whether the last frame sat at the end (`l.follow = l.st.Y >= l.st.MaxY-1`), so a wheel up stops the follow and the text stays where you put it. Scrolling back to the end resumes it (`Voxt/overlay_face.go:198-229`). `TestLiveLinesScroll` scrolls up, adds new words and asserts the view did not move, then scrolls to the end and asserts it follows again (`Voxt/live_text_test.go:341-380`). `behavior.md §5.18g` describes the same: past ten lines the wheel scrolls up to earlier words. The pill stops letting the mouse through once the text overflows, so the wheel can reach it.
 
 ### Next
 
