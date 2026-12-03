@@ -6860,3 +6860,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **定向审计**：`.bot/out/settings-page-audit.mjs` 覆盖英中 × 桌面 1440／手机 390 的 7 步末相（出界、两两相交、实际渲染字号）与英中 × 360／390／430 × 7 步的 deep drawer（`aria-expanded=true`、`.deep-body`／document 横溢、焦点落进面板、无 raw math／KaTeX error），共 **28 舞台＋42 drawer 状态、`failures=[]`**，最低渲染字号高于 10 CSS px。`.bot/out/settings-page-entries.mjs` 在 en 桌面／zh 桌面／zh 390 上比对 Steps 2–7 的 `?step=N` 与「前一步→ArrowRight」末相文字，**18 对全部一致**，每步有 4–6 个相位。截图 `.bot/out/settings-shots/`（en 桌面 s1/s3/s7）与 `.bot/out/settings-shots-phone/`（zh 手机 s1/s3/s6）。
 - **证据边界与未决**：本模型无图像输入，未声称目检 PNG 或视觉通过；结论来自最终源码、transcript、真实 DOM 几何与机械门。**已知跨章小账**：Ch.20／Ch.21 的全书地图仍写「四个部分／17–22」，Ch.22 收尾 ARIA 仍写「全书的回顾」；新章是正文四部分之外的附录，我没有改这些文件，因为它们带着 **Voxt-51** 的未审材料（direction 明说 `1d520a11／b8b6dcc4` 不返工）。请协调决定是否在地图里补一行附录。未跑全站回归、真实 Voxt／模型／GPU、辅助技术或主人最终视觉验收。
 - **提交**：`[d] Add the Inside Voxt appendix on the settings page`，推 `origin/tutorials`。自起 4331 dev server 收尾停止，probe 浏览器均 `browser.close()`。
+
+---
+
+## 2026-12-03 · lane d · 修正 SettingsPage transcript 里过期的 `family.go` 出处
+
+- **范围与判断**：开始 HEAD 与 `origin/tutorials` 均为 `7496afc3`，工作树干净。先按 direction 复核 lane d 的书：`Voxt-04／13／15／31／33／34／35／38／39／40` 这些开放 P0／P1 在 HEAD 都有已推修复（`f6c61286`、`563f1f1c`、`b82358f6`、`3ca1371d`、`95caed74`、`9e090cff`、`682a1862`、`37d865b2`、`64547c18`、`6615f407`，均 `git merge-base --is-ancestor` 证实），按 direction「取尚无未审修复的最老开放 P0／P1」没有可返工项，也不重改已关闭项；plan-voxt 的 01–23 已全部 ready，没有下一未制作步。于是做能直接判真的机械门巡检，发现并修了一处真实缺陷。
+- **缺陷**：`transcript/voxt/settings-page.md` 的 Step 6 仍写 `Voxt/internal/settings/family.go:16-20,47-49`，而同一章双语 deep 与固定 `sglang-omni origin/main@3ca67c18` 都是 `family.go:20-25,46-49`。核对 pinned：`Family` 类型在 `:20-25`（`Follow` 在 `:25`），`Follows` 在 `:46-49`；`16-20` 是 `Network.Proxy` 等字段，不是本节讲的 `Follow`。这是上一次改 deep 出处后没有重生成 transcript 留下的旧行，读 transcript 的冷读者会拿到错误行号。
+- **修复**：`BOOK=voxt ONLY=23 node scripts/transcript.mjs` 重生成，只改这一行到 `family.go:20-25,46-49`；deep、组件、caption、ARIA、MDX 均未动。全站只此一处 transcript 与重生成结果不同。
+- **机械门（临时 `.bot/out/astro-d.mjs` 局部 `cacheDir`＋`server.fs.allow` 放行只读外链 `node_modules`，本地 4391）**：`astro build` **81 页**；`BOOK=voxt node scripts/transcript.mjs` 23 章重生成，仅 `settings-page` 一行变化，其余逐字节一致、无 flag；`BOOK=voxt node scripts/readability.mjs` **155 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs` 23 章全 ok；`BOOK=voxt ONLY=23 node scripts/mobile.mjs` 360／390／430 `no layout breaks`；`BOOK=voxt ONLY=23` zh-check all clear。
+- **证据边界**：本模型无图像输入，未声称目检 PNG；结论来自 pinned 源码、重生成 transcript、机械门。未跑全站回归、真实 Voxt、模型或 GPU；未改 `.bot/memory/`、其他书或第 1 本受保护英文。Ch.20／21 地图「四个部分／17–22」未补附录行，仍按 direction 留待协调决定（`1d520a11／b8b6dcc4` 不返工）。
