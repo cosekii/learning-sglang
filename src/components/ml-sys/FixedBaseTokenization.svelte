@@ -50,6 +50,14 @@
     foot: 'Two precomputed character offsets · symbolic IDs, not a tokenizer run.', footZh: '两个预先算出的字符偏移 · 符号 ID，未运行 tokenizer。',
     mobileFoot: 'Two fixed offsets · constructed IDs.', mobileFootZh: '两个固定偏移 · 构造 ID。',
     phaseCount: 5, desktopH: 700, phoneH: 920,
+  }, {
+    caption: 'The final check compares joined deltas with full tokenization. Different IDs raise a warning; they are not rewritten.',
+    captionZh: '最后检查拼接增量与完整分词是否一致。ID 不同会报警，但不会改写 ID。',
+    title: 'Compare two ID lists at the end', titleZh: '最后对照两列 ID',
+    mobileTitle: 'Joined IDs versus full IDs', mobileTitleZh: '拼接 ID 对照完整 ID',
+    foot: 'finalize compares the lists and continues · no automatic repair.', footZh: 'finalize 对照列表后继续 · 不自动修复。',
+    mobileFoot: 'Comparison only · no automatic repair.', mobileFootZh: '只对照 · 不自动修复。',
+    phaseCount: 4, desktopH: 630, phoneH: 880,
   }];
   let step = $state(0);
   $effect(() => {
@@ -243,6 +251,38 @@
           <text x={W / 2} y={phone ? 804 : 630} text-anchor="middle" class="result">{T.assistantTokens} × 1 + {T.toolTokens} × 0 · {T.totalTokens} IDs</text>
           <text x={W / 2} y={phone ? 850 : 664} text-anchor="middle" class="small strong">{phone ? t('Next: compare joined and full IDs.', '下一步：对照拼接与完整 ID。') : t('Next: compare the joined IDs with full tokenization.', '下一步：把拼接 ID 与完整分词对照。')}</text>
         </g>
+      {/if}
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y="60" class="label">enable_tokenization_sanity_check = True</text>
+        <g opacity={phase >= 0 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 88 : 94} width={phone ? 260 : 315} height="360" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 46} y={phone ? 118 : 124} class="small strong">{t('MATCHING CASE', '一致例')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 156 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
+          <text x={phone ? 34 : 46} y={phone ? 188 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 216 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text x={phone ? 34 : 46} y={phone ? 260 : 268} class="tiny">full tokenization · {T.totalTokens} IDs</text>
+          <text x={phone ? 34 : 46} y={phone ? 292 : 300} class="mono">{T.firstAssistant.join(' ')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 320 : 328} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-check-match="true" x={phone ? 34 : 46} y={phone ? 374 : 382} class="result">{t('same IDs ✓', 'ID 相同 ✓')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 416 : 424} class="tiny">{t('no warning', '不报警')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 375} y={phone ? 478 : 94} width={phone ? 260 : 315} height="330" rx="11" fill="var(--bg)" stroke="var(--eos)" />
+          <text x={phone ? 34 : 391} y={phone ? 508 : 124} class="small strong">{t('MISMATCH CASE', '不一致例')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 546 : 164} class="tiny">joined deltas · {T.totalTokens} IDs</text>
+          <text x={phone ? 34 : 391} y={phone ? 578 : 196} class="mono">{T.firstAssistant.join(' ')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 606 : 224} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 650 : 268} class="tiny">full inference render · {T.withoutOldReasoningTokens} IDs</text>
+          <text x={phone ? 34 : 391} y={phone ? 682 : 300} class="mono">{T.answer.join(' ')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 710 : 328} class="mono">{[...T.tool, ...T.followUp].join(' ')}</text>
+          <text data-check-warning="true" x={phone ? 34 : 391} y={phone ? 754 : 382} class="result">{t('different IDs → warning', 'ID 不同 → 报警')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 786 : 408} class="tiny">input_ids · {t('unchanged', '不改写')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 844 : 540} text-anchor="middle" class="small strong">{t('Next: choose whether rollout keeps old reasoning.', '下一步：选择 rollout 是否保留旧 reasoning。')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>

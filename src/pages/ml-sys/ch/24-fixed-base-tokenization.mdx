@@ -23,6 +23,8 @@ Step 4 follows the documented QwQ-32B position-dependent rendering in `multiturn
 
 Step 5 uses the implementation's fixed `BASE_CHAT_HISTORY`, `verl/workers/rollout/schemas.py:31`. Initialization computes separate character offsets with and without a generation prompt at `:102-127`. `add_assistant_message` uses the first offset and loss 1 at `:153-162`; `add_tool_response_messages` uses the second and loss 0 at `:164-170`. The five, three and two symbolic deltas join into the same ten IDs as Step 1. The QwQ template revision and other model-specific template replacements remain outside this chapter.
 
+Step 6 follows `finalize` at `verl/workers/rollout/schemas.py:180-201`. With `enable_tokenization_sanity_check = True`, it compares the joined `input_ids` with full-chat tokenization and logs a warning on inequality. It does not rewrite the IDs in that comparison. The matching case uses the same ten IDs; the constructed mismatch drops the two old reasoning IDs in the full inference render, giving eight. `verl/trainer/config/ppo_trainer.yaml:454-459` enables this check by default.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +39,7 @@ Step 5 uses the implementation's fixed `BASE_CHAT_HISTORY`, `verl/workers/rollou
 第 4 步依据 `multiturn_tokenization_and_masking_ZH.md:236-271` 和 `docs/sglang_multiturn/multiturn.rst:92-147` 的 QwQ-32B 位置相关渲染。assistant 在最后时保留 reasoning；新 user 消息到达后，旧 reasoning 消失，回答仍保留。前缀变化使简单后缀切分失效。本步不展开自动模板替换和 Qwen3 的相关变体。
 
 第 5 步使用实现里固定的 `BASE_CHAT_HISTORY`，见 `verl/workers/rollout/schemas.py:31`。初始化在 `:102-127` 分别计算带与不带 generation prompt 的字符偏移。`add_assistant_message` 在 `:153-162` 使用第一个偏移并设置 loss 1；`add_tool_response_messages` 在 `:164-170` 使用第二个偏移并设置 loss 0。5、3、2 个符号增量拼回第 1 步的 10 个 ID。QwQ 模板修订和其他模型专用模板替换不在本章展开。
+
+第 6 步依据 `verl/workers/rollout/schemas.py:180-201` 的 `finalize`。`enable_tokenization_sanity_check = True` 时，它对照拼接的 `input_ids` 与完整对话分词，不相等就记录警告，但不会在比较中改写 ID。一致例使用同样的 10 个 ID；构造的不一致例在完整 inference 渲染中删去两个旧 reasoning ID，得到 8 个。`verl/trainer/config/ppo_trainer.yaml:454-459` 默认启用这项检查。
 
 </details>

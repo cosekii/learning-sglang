@@ -212,3 +212,45 @@ $$\ell_i=\begin{cases}1&r_i=\mathrm{assistant}\\0&r_i=\mathrm{tool}\end{cases}$$
 第 6 步对照拼接增量与完整分词。ID 相同就不报警；ID 不同则发出警告，但不改写已记录的 ID。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:31,102-127,134-141,153-170`；`docs/sglang_multiturn/multiturn.rst:148-187`。
+
+## 第 6 步 · 最后对照两列 ID
+
+**一句话。** 收尾时对照固定基础增量拼出的 ID 与完整对话分词，不一致就报警，但不改写已记录的 ID。
+
+### 图上是什么
+
+- 一致例中，拼接增量有 10 个 ID，完整分词也有同样的 10 个 ID。相等检查通过，不报警。
+- 构造的不一致例仍有 10 个拼接 ID，但完整 inference 渲染只有 8 个 ID：`R0 R1` 不在其中。
+- 不相等触发 `logger.warning`。已记录的 `input_ids` 仍是那 10 个拼接 ID，检查不会替换或修复它们。
+- `enable_tokenization_sanity_check = True` 启用比较。不一致是需要检查的证据，不自动判定哪个模板才是预期模板。
+
+### 公式与符号
+
+$$same=(I_{\Delta}=I_{full})$$
+$$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokenization mismatch})$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $I_{\Delta}$ | 固定基础增量累计的 ID | 第 5 步 |
+| $I_{full}$ | 完整消息列表渲染出的 ID | `finalize` |
+| $same$ | 两列 ID 及顺序完全相同 | 实现里的 `!=` 比较 |
+| $\operatorname{logger.warning}$ | 不相等时发出的警告 | `schemas.py:190-192` |
+
+### 代入图上的数
+
+| 情形 | 拼接增量 | 完整渲染 | 结果 |
+|---|---:|---:|---|
+| 一致 | 10 个 ID | 10 个 ID | 相等，不报警 |
+| 构造的不一致 | 10 个 ID | 8 个 ID | 报警；`input_ids` 不变 |
+
+不一致例正好删去第 4 步的两个旧 reasoning ID。对照能发现列表差异，但不能证明哪一列适合训练或生产。
+
+### 来源边界
+
+实现会记录警告，并在 INFO 级别记录解码输出；比较本身不会抛错或改写 ID。把 `enable_tokenization_sanity_check = False` 设为关闭，只适合已经检查过差异的情况，不等于修复。response 提取和后续截断**不在本步展开**。
+
+### 接下来
+
+第 7 步比较 rollout 的两种模板选择。保留完整 reasoning 可能让 rollout 与生产看到不同历史，所以要把检查结果和模板选择放在一起理解。
+
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py:180-201`；`verl/trainer/config/ppo_trainer.yaml:454-459`；`docs/sglang_multiturn/multiturn.rst:64-77`。

@@ -212,3 +212,45 @@ The fixed base assumes that the template does not conditionally rewrite its syst
 Step 6 compares the joined deltas with full tokenization. Matching IDs pass silently; different IDs produce a warning without rewriting the recorded IDs.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:31,102-127,134-141,153-170`; `docs/sglang_multiturn/multiturn.rst:148-187`.
+
+## Step 6 · Compare two ID lists at the end
+
+**One sentence.** Finalization compares the joined delta IDs with full-chat tokenization, warns when the lists differ, and leaves the recorded IDs unchanged.
+
+### On the stage
+
+- The matching case has ten IDs from joined deltas and the same ten IDs from full tokenization. The equality check passes without a warning.
+- The constructed mismatch has the same ten joined IDs but only eight IDs from a full inference render: `R0 R1` are absent.
+- That inequality produces `logger.warning`. The recorded `input_ids` remain the ten joined IDs; the check does not replace or repair them.
+- `enable_tokenization_sanity_check = True` enables the comparison. A mismatch is evidence to inspect, not an automatic verdict about which template is intended.
+
+### Formula and symbols
+
+$$same=(I_{\Delta}=I_{full})$$
+$$same=\mathrm{false}\Longrightarrow \operatorname{logger.warning}(\text{tokenization mismatch})$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $I_{\Delta}$ | IDs accumulated from fixed-base deltas | Step 5 |
+| $I_{full}$ | IDs from rendering the full message list | `finalize` |
+| $same$ | Exact list equality, including order | The implementation's `!=` comparison |
+| $\operatorname{logger.warning}$ | Warning issued on inequality | `schemas.py:190-192` |
+
+### The numbers on the stage
+
+| Case | Joined deltas | Full render | Result |
+|---|---:|---:|---|
+| Match | 10 IDs | 10 IDs | Equal, no warning |
+| Constructed mismatch | 10 IDs | 8 IDs | Warning; `input_ids` unchanged |
+
+The mismatch removes exactly the two old reasoning IDs shown in Step 4. The comparison catches that difference in lists rather than proving which list is correct for training or production.
+
+### Source boundary
+
+The implementation logs a warning and decoded outputs at INFO level. It does not throw or rewrite IDs inside this check. Setting `enable_tokenization_sanity_check = False` disables the check for a discrepancy the user has already reviewed; that is not a fix. Response extraction and later truncation are **not expanded in this deep dive**.
+
+### Next
+
+Step 7 compares the two rollout template choices. Keeping full reasoning can intentionally produce different rollout and production histories, so the check and the template choice must be read together.
+
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `verl/workers/rollout/schemas.py:180-201`; `verl/trainer/config/ppo_trainer.yaml:454-459`; `docs/sglang_multiturn/multiturn.rst:64-77`.
