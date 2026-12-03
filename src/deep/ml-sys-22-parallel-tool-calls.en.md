@@ -4,6 +4,7 @@
 
 ### On the stage
 
+- Independent means neither call needs the other's result. A and B can make progress without waiting for each other.
 - Call A takes 120 ms and call B takes 80 ms. Both durations are constructed teaching values.
 - The SERIAL panel places B after A. Its total is $120+80=200$ ms.
 - The IDEAL OVERLAP panel starts both at time zero. B finishes at 80 ms and A at 120 ms, so the pair finishes at $max(120,80)=120$ ms.
@@ -18,7 +19,7 @@ $$T_{serial}=T_A+T_B,\qquad T_{overlap}=max(T_A,T_B)$$
 | $T_A$ | Duration of call A | Constructed: 120 ms |
 | $T_B$ | Duration of call B | Constructed: 80 ms |
 | $T_{serial}$ | Finish time when B starts after A | Derived: 200 ms |
-| $T_{overlap}$ | Finish time when both start together and yield | Derived: 120 ms |
+| $T_{overlap}$ | Finish time when each call lets the other run while it waits | Derived: 120 ms |
 
 ### The numbers on the stage
 
@@ -30,11 +31,11 @@ The 80 ms difference belongs only to this idealized example. Parsing, tokenizati
 
 ### Source boundary
 
-The serial panel is a comparison constructed for this chapter, not a second implementation in verl. The pinned implementation creates coroutine objects and passes them to `asyncio.gather`; later steps show that path and its ordering rules.
+The serial panel is a comparison constructed for this chapter, not a second implementation in verl. The pinned implementation starts the selected calls together; Step 3 explains that path and its ordering rules.
 
 ### Next
 
-The next step follows the parser's output into `asyncio.gather` and checks the configured parallel-call limit.
+The next step follows the parser's output and checks the configured parallel-call limit. Step 3 starts the selected calls together.
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-102`.
 
@@ -47,7 +48,7 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 - Model span M1 contains two tool-call objects. The Hermes parser reads valid calls in textual order and returns the list `[A,B]`.
 - `max_parallel_calls` limits how many parsed calls enter this iteration. This example configures 2.
 - The selected list stays `[A,B]`; selection does not sort by tool duration or completion time.
-- The loop creates one `_call_tool` coroutine per selected call and passes both coroutine objects to `asyncio.gather`.
+- The stage stops after selection. Neither tool has executed yet.
 
 ### Formula and symbols
 
@@ -55,7 +56,7 @@ $$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C$ | Selected calls for this gathered iteration | Pinned list slice; constructed A and B |
+| $C$ | Selected calls for this iteration | Pinned list slice; constructed A and B |
 | `max_parallel_calls` | Maximum selected calls in one iteration | Constructed configuration: 2 |
 | A, B | Parsed tool calls in model output order | Constructed M1 |
 
@@ -63,25 +64,26 @@ $$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
 
 $$|[A,B]|=2=max\_parallel\_calls$$
 
-Both calls fit exactly. The parser and cap do not execute either tool. Creating a coroutine object also does not by itself prove that the tool has finished or produced a response.
+Both calls fit exactly. The parser and cap do not execute either tool. Execution starts in the next step.
 
 ### Scope · not drawn
 
-The implementation slices `tool_calls[:max_parallel_calls]`. A third parsed call would be dropped rather than queued for a later gather. This chapter draws only the two-call case that fits. Malformed-call handling is not expanded.
+The implementation slices `tool_calls[:max_parallel_calls]`. A third parsed call would be dropped rather than queued for a later iteration. This chapter draws only the two-call case that fits. Malformed-call handling is not expanded.
 
 ### Next
 
-The two coroutine objects now enter `asyncio.gather`. The next step follows their create, execute and release phases on the same constructed time scale.
+The next step passes the selected calls to `asyncio.gather`. It follows their create, execute and release phases on the same constructed time scale.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-102` and `tool_parser.py:82-106`.
 
 ## Step 3 · Gather overlaps the independent waits
 
-**One sentence.** `asyncio.gather` schedules both coroutines, so B releases at 80 ms and A releases at 120 ms in this constructed example.
+**One sentence.** `asyncio.gather` starts both calls together, so B releases at 80 ms and A releases at 120 ms in this constructed example.
 
 ### On the stage
 
-- `asyncio.gather` schedules `_call_tool(A)` and `_call_tool(B)` as tasks. Both enter `tool.create()` and receive constructed instance IDs $i_A$ and $i_B$.
+- A coroutine is a piece of work that can pause while it waits. `asyncio.gather` receives two coroutines and lets one run while the other waits.
+- Both calls enter `tool.create()` and receive constructed instance IDs $i_A$ and $i_B$.
 - The two execution bars start at time zero. Their lengths use Step 1's same time scale: 120 ms for A and 80 ms for B.
 - B reaches `finally: tool.release(i_B)` first and produces $R_B$ at 80 ms.
 - A reaches `finally: tool.release(i_A)` at 120 ms and produces $R_A$. Only then does the gathered pair finish.
@@ -99,24 +101,28 @@ $$T_{gather}=max(T_A,T_B)=max(120,80)=120\ \mathrm{ms}$$
 
 ### The numbers on the stage
 
-B completes $120-80=40$ ms before A. The pair still takes 120 ms because `gather` needs both results. The timeline assumes that each task yields while it waits and that scheduling overhead is zero.
+B completes $120-80=40$ ms before A. The pair still takes 120 ms because `gather` needs both results. The timeline assumes that each call lets the other run while it waits and that scheduling overhead is zero.
 
 The default `BaseTool.create` returns a UUID and default `release` does nothing. Subclasses may manage real resources. This chapter does not claim that every tool allocates a resource or that `release` cannot fail.
 
+### Scope · not drawn
+
+`_call_tool` can shorten a response to `max_tool_response_length` before returning it. These constructed responses fit without truncation, so the stage does not draw that branch or invent a limit.
+
 ### Next
 
-B's response exists first. The next step checks whether completion order or invocation order determines the token block.
+B's response exists first. The next step checks whether completion order or call order determines the token block.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:97-102,136-166` and `verl/tools/base_tool.py:46-58,86-92`.
 
 ## Step 4 · Completion order does not reorder the record
 
-**One sentence.** Although B finishes first, `gather` returns `[R_A,R_B]`, and this fitting example appends one tool block in that invocation order.
+**One sentence.** Although B finishes first, `gather` returns `[R_A,R_B]`, and this fitting example appends one tool block in that call order.
 
 ### On the stage
 
 - The completion list is B at 80 ms, then A at 120 ms.
-- `asyncio.gather` instead returns results in input-awaitable order: `[R_A,R_B]`. This is the same order as the selected `[A,B]` list.
+- `asyncio.gather` returns results in call order, the order it received the calls: `[R_A,R_B]`. This matches the selected `[A,B]` list.
 - The loop passes that ordered response list to `apply_chat_template`. It does not append each response as it finishes.
 - The constructed token block is `[T_A,T_B]`, with two symbolic IDs per response. All four tool IDs receive response mask 0.
 - M1 already used three response positions. The tool block adds four, and $3+4=7<response\_length=12$, so the strict fit check passes.
@@ -128,7 +134,7 @@ $$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $R_A,R_B$ | Tool responses in invocation order | Pinned `gather` contract |
+| $R_A,R_B$ | Tool responses in call order | Pinned `gather` contract |
 | $T_A,T_B$ | Two symbolic token IDs per tool response | Constructed: $2+2=4$ IDs |
 | $M_{tools}$ | Loss mask for the tool block | Pinned append: four zeros |
 | `user_turns` | Count of gathered tool-message blocks | Pinned increment: $0+1=1$ |
@@ -147,16 +153,16 @@ The next step starts a separate failure example. One call raises an exception af
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:99-121`; ML Systems Ch. 21 Step 4 for the strict fit boundary.
 
-## Step 5 · One exception discards the whole tool block
+## Step 5 · One failed call discards the whole tool block
 
-**One sentence.** In a separate failure example, both created instances reach `finally`, but A's returned exception prevents both tool responses from being tokenized.
+**One sentence.** In a separate failure example, both created instances reach `finally`, but A's returned exception prevents the gathered tool block from being appended.
 
 ### On the stage
 
-- This is a new constructed example, not a later phase of Step 4's successful request. B again succeeds at 80 ms; A now raises at 120 ms.
+- This is a new constructed example, not a later phase of Step 4's successful request. B again succeeds at 80 ms; A now fails at 120 ms.
 - B's success reaches `finally: tool.release(i_B)` and produces $R_B$. A's caught exception still reaches `finally: tool.release(i_A)` because $i_A$ was created.
-- `_call_tool(A)` returns the exception as a value. The invocation-ordered gathered list is `[Exception_A,R_B]`.
-- The `any(isinstance(r, Exception))` check breaks the agent loop before `apply_chat_template`. Neither $R_A$ nor the successful sibling $R_B$ becomes token IDs.
+- An exception is a failure value returned instead of a response. `_call_tool(A)` returns $Exception_A$, so no successful $R_A$ exists. The call-ordered gathered list is `[Exception_A,R_B]`.
+- The `any(isinstance(r, Exception))` check breaks the agent loop before `apply_chat_template`. No response from this block becomes token IDs. B's successful $R_B$ is not appended either.
 - M1's three model IDs and their mask-1 entries remain. No second model generation happens in this failure example.
 
 ### Formula and symbols
@@ -180,3 +186,49 @@ The figure covers exceptions caught inside `_call_tool`. A `release` failure can
 The next step returns to the successful path and reads the complete model-and-tool mask record.
 
 Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:102-113,136-166`.
+
+## Step 6 · Pad once, then finish the mask record
+
+**One sentence.** M2 has no tool call, so the successful request stops with eleven real tokens, and one right-padding cell completes the twelve-cell response with mask 0.
+
+### On the stage
+
+- The successful path resumes with Step 4's seven real tokens: three M1 model IDs and four tool IDs. M2 then adds four model IDs with mask 1.
+- M2 contains no tool call, so the loop stops with $3+(2+2)+4=11$ real response tokens.
+- The worker right-pads the response to `response_length = 12`, adding one cell after M2. The padded raw response mask writes that cell as $p$, the tokenizer's pad ID.
+- `response_attention_mask` is 1 for the eleven real cells and 0 for padding. The final row applies $final\ mask=padded\ raw\ mask\times response\_attention\_mask$.
+- The seven model cells keep mask 1. The four tool cells already have mask 0, and the padding cell becomes 0 even if $p$ is not 0.
+- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The closing line contrasts this success, which appends four tool IDs, with Step 5's failure, which appends none.
+
+### Formula and symbols
+
+$$N_{real}=|M1|+|T_A|+|T_B|+|M2|=3+2+2+4=11$$
+$$m_i=r_i a_i$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $N_{real}$ | Response tokens before worker padding | Constructed: 11 |
+| $r_i$ | Padded raw response-mask entry at position $i$ | Model 1, tool 0, padding $p$ |
+| $a_i$ | Response attention at the same position | Real response 1, padding 0 |
+| $m_i$ | Final `response_mask` entry | Worker multiplication |
+| $p$ | Tokenizer pad ID used when the raw mask is padded | Not assumed to equal 0 |
+
+### The numbers on the stage
+
+| Cell kind | Count | $r_i$ | $a_i$ | $m_i=r_i a_i$ |
+|---|---:|---:|---:|---:|
+| Model M1 and M2 | 7 | 1 | 1 | 1 |
+| Tools A and B | 4 | 0 | 1 | 0 |
+| Right padding | 1 | $p$ | 0 | 0 |
+
+The response has $11+1=12$ positions. Its final mask contains seven 1s and five 0s. The five 0s comprise four tool positions and one padding position.
+
+### Source boundary
+
+The token IDs and lengths are constructed, not output from a real tokenizer. ML Systems Ch. 21 Step 6 introduced the same worker padding and multiplication. Prompt left-padding, `input_ids`, `position_ids` and batching across requests are **not expanded in this deep dive**.
+
+### Next
+
+This closes the chapter. The successful request overlaps two tool waits, preserves call order and appends four tool IDs with mask 0. The separate failure example releases both created instances and appends no tool IDs.
+
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133` and `agent_loop.py:323-385`; ML Systems Ch. 21 Step 6 for the same worker padding mechanism.

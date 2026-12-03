@@ -16,15 +16,15 @@
     mobileTitle: '200 ms serial · 120 ms overlapped', mobileTitleZh: '串行 200 ms · 并行 120 ms',
     foot: 'Constructed times · zero scheduling overhead · not a benchmark.', footZh: '构造时长 · 调度开销为 0 · 不是实测。',
     mobileFoot: 'Constructed · zero overhead · not measured.', mobileFootZh: '构造例 · 开销为 0 · 未实测。',
-    phaseCount: 4, desktopH: 500, phoneH: 640,
+    phaseCount: 4, desktopH: 520, phoneH: 640,
   }, {
-    caption: 'The parser finds A and B in model output order. The cap allows two, so both enter gather.',
-    captionZh: '解析器按模型输出顺序找到 A 和 B。上限允许两个，所以两者都进入 gather。',
+    caption: 'The parser finds A and B in model output order. The cap allows two, so both are selected.',
+    captionZh: '解析器按模型输出顺序找到 A 和 B。上限允许两个，所以两个都被选中。',
     title: 'Parse two calls, then check the cap', titleZh: '解析两个调用，再检查数量上限',
     mobileTitle: 'A and B fit the parallel-call cap', mobileTitleZh: 'A 和 B 都在并行上限内',
     foot: 'Both calls fit; cap truncation is not expanded.', footZh: '两个调用都在上限内；不展开超额截断。',
     mobileFoot: 'Two calls fit · truncation not expanded.', mobileFootZh: '两个均在上限内 · 不展开截断。',
-    phaseCount: 4, desktopH: 520, phoneH: 700,
+    phaseCount: 4, desktopH: 400, phoneH: 620,
   }, {
     caption: 'asyncio.gather starts A and B together. B finishes first at 80 ms; A finishes at 120 ms.',
     captionZh: 'asyncio.gather 让 A 和 B 一起开始。B 在 80 ms 先完成，A 在 120 ms 完成。',
@@ -34,7 +34,7 @@
     mobileFoot: 'Create → execute → release · zero overhead.', mobileFootZh: '创建 → 执行 → 释放 · 开销为 0。',
     phaseCount: 4, desktopH: 560, phoneH: 620,
   }, {
-    caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block in invocation order.',
+    caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block in call order.',
     captionZh: 'B 先完成，但 gather 返回 [R_A, R_B]。本例容量足够，工具块按调用顺序一次追加。',
     title: 'Completion order does not reorder the record', titleZh: '完成先后不改变记录顺序',
     mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
@@ -42,13 +42,21 @@
     mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
     phaseCount: 4, desktopH: 580, phoneH: 700,
   }, {
-    caption: "In this failure example, finally releases both created instances. A's exception prevents both responses from being tokenized.",
-    captionZh: '在这个失败例中，finally 释放两个已创建实例。A 的异常使两个响应都不编码。',
-    title: 'One exception discards the whole tool block', titleZh: '一个异常丢弃整个工具块',
-    mobileTitle: 'A fails · neither response is appended', mobileTitleZh: 'A 失败 · 两个响应都不追加',
+    caption: 'A fails, but finally releases both created instances. The gathered tool block is not appended.',
+    captionZh: 'A 失败，finally 仍释放两个已创建实例。整组工具结果都不追加。',
+    title: 'One failed call discards the whole tool block', titleZh: '一个失败调用丢弃整个工具块',
+    mobileTitle: 'A fails · no tool block appended', mobileTitleZh: 'A 失败 · 整组工具结果不追加',
     foot: 'Separate failure example · release failures not expanded.', footZh: '独立失败例 · 不展开 release 自身失败。',
     mobileFoot: 'Separate failure · release failure not expanded.', mobileFootZh: '独立失败例 · 不展开释放失败。',
     phaseCount: 4, desktopH: 600, phoneH: 700,
+  }, {
+    caption: 'M2 has no tool call, so the successful request stops with 11 real tokens. One pad gets mask 0; seven model tokens keep mask 1.',
+    captionZh: 'M2 没有工具调用，成功请求在 11 个真实 token 后停止。1 个补格标 mask=0，7 个模型 token 保持 mask=1。',
+    title: 'Pad once, then finish the mask record', titleZh: '补一格，再完成 mask 记录',
+    mobileTitle: '11 real + 1 pad = 12', mobileTitleZh: '11 个真实 token + 1 个补格 = 12',
+    foot: "Constructed IDs · p is the tokenizer's pad ID, not assumed to be 0.", footZh: '构造 ID · p 是 tokenizer 的填充 ID，不假设为 0。',
+    mobileFoot: 'Constructed · p = pad ID, not assumed 0.', mobileFootZh: '构造 ID · p 是填充 ID，不假设为 0。',
+    phaseCount: 5, desktopH: 720, phoneH: 740,
   }];
   let step = $state(0);
   $effect(() => {
@@ -92,19 +100,30 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const barX = $derived(phone ? 66 : 154);
   const timeScale = $derived(phone ? 0.9 : 2.2);
+  const maskCells = N.PARALLEL_TOOLS.responseIds.map((id, i) => {
+    const kind = i >= N.PARALLEL_TOOLS.realTokens ? 'pad' : N.PARALLEL_TOOLS.rawMask[i] === 1 ? 'model' : 'tool';
+    return {
+      id,
+      raw: N.PARALLEL_TOOLS.rawMask[i],
+      attention: N.PARALLEL_TOOLS.attention[i],
+      final: N.PARALLEL_TOOLS.finalMask[i],
+      kind,
+      at: kind === 'pad' ? 2 : i >= N.PARALLEL_TOOLS.M1.length + N.PARALLEL_TOOLS.toolTokens ? 1 : 0,
+    };
+  });
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+    <svg class:mask-step={step === 5} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <defs>
-        <marker id="parallel-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)" /></marker>
+        <marker id="parallel-arrow-muted" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" /></marker>
       </defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 36} y="58" class="label">{t('Both panels use the same time scale.', '两个面板使用相同的时间刻度。')}</text>
-        <text x={phone ? 18 : 36} y={phone ? 100 : 92} class="small strong">SERIAL · {t('constructed comparison', '构造对照')}</text>
+        <text x={phone ? 18 : 36} y="58" class="label">{t(phone ? "Independent = neither uses the other's result" : "Independent = neither call needs the other's result", '独立 = 两个调用都不需要对方的结果')}</text>
+        <text x={phone ? 18 : 36} y={phone ? 100 : 92} class="small strong">SERIAL · {t('same time scale', '相同时间刻度')}</text>
         <text x={phone ? 18 : 36} y={phone ? 130 : 122} class="tiny">A · 120 ms</text>
         <rect data-serial-a x={barX} y={phone ? 110 : 104} width={N.PARALLEL_TOOLS.aMs * timeScale} height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
@@ -116,7 +135,7 @@
         <text x={barX} y={phone ? 244 : 238} class="tiny">0</text>
         <text x={barX + N.PARALLEL_TOOLS.serialMs * timeScale} y={phone ? 244 : 238} text-anchor="end" class="tiny">200 ms</text>
 
-        <text x={phone ? 18 : 36} y={phone ? 292 : 282} class="small strong">IDEAL OVERLAP · {t('constructed comparison', '构造对照')}</text>
+        <text x={phone ? 18 : 36} y={phone ? 292 : 282} class="small strong">IDEAL OVERLAP · {t('same time scale', '相同时间刻度')}</text>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <text x={phone ? 18 : 36} y={phone ? 322 : 312} class="tiny">A · 120 ms</text>
           <rect data-overlap-a x={barX} y={phone ? 302 : 294} width={N.PARALLEL_TOOLS.aMs * timeScale} height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -127,7 +146,7 @@
           <text x={W / 2} y={phone ? 414 : 406} text-anchor="middle" class="result">max(120, 80) = {N.PARALLEL_TOOLS.overlappedMs} ms</text>
           <text x={W / 2} y={phone ? 452 : 444} text-anchor="middle" class="small strong">200 − 120 = {N.PARALLEL_TOOLS.savedMs} ms {t('between finishes', '完成时刻之差')}</text>
         </g>
-        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which line starts both calls?', '下一步：哪一行代码让两个调用一起开始？')}</text>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
       {/if}
       {#if step === 1}
         <text x={phone ? 18 : 36} y="58" class="label">{t('The parser keeps model output order.', '解析器保持模型输出顺序。')}</text>
@@ -136,7 +155,7 @@
           <text x="121" y="140" text-anchor="middle" class="small strong">model span M1</text>
           <text x="121" y="174" text-anchor="middle" class="mono">… A … B …</text>
           <text x="121" y="196" text-anchor="middle" class="tiny">{t('textual order', '文本顺序')}</text>
-          <line x1="206" y1="160" x2="258" y2="160" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" opacity={phase >= 1 ? 1 : 0} />
+          <line x1="206" y1="160" x2="258" y2="160" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" opacity={phase >= 1 ? 1 : 0} />
           <rect x="270" y="95" width="180" height="180" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="360" y="125" text-anchor="middle" class="small strong">parsed calls</text>
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
@@ -148,21 +167,18 @@
             <text data-parsed-b x="360" y="223" text-anchor="middle" class="small strong">1 → B</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <line x1="450" y1="160" x2="498" y2="160" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" />
-            <rect x="510" y="95" width="174" height="180" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <line x1="450" y1="160" x2="498" y2="160" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
+            <rect x="510" y="95" width="174" height="180" rx="11" fill="var(--panel)" stroke="var(--line)" />
             <text x="597" y="126" text-anchor="middle" class="tiny">max_parallel_calls</text>
             <text x="597" y="155" text-anchor="middle" class="result">= 2</text>
             <text x="597" y="190" text-anchor="middle" class="small">2 calls ≤ 2</text>
             <text data-selected-calls x="597" y="230" text-anchor="middle" class="small strong">selected [A, B]</text>
-            <rect x="150" y="340" width="420" height="78" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="360" y="374" text-anchor="middle" class="mono">asyncio.gather(</text>
-            <text x="360" y="398" text-anchor="middle" class="mono">_call_tool(A), _call_tool(B))</text>
           </g>
         {:else}
           <rect x="50" y="90" width="200" height="80" rx="11" fill="var(--panel)" stroke="var(--line)" />
           <text x="150" y="120" text-anchor="middle" class="small strong">model span M1</text>
           <text x="150" y="150" text-anchor="middle" class="mono">… A … B …</text>
-          <line x1="150" y1="170" x2="150" y2="198" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" opacity={phase >= 1 ? 1 : 0} />
+          <line x1="150" y1="170" x2="150" y2="198" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" opacity={phase >= 1 ? 1 : 0} />
           <rect x="50" y="210" width="200" height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="150" y="238" text-anchor="middle" class="small strong">parsed calls</text>
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
@@ -174,20 +190,17 @@
             <text data-parsed-b x="150" y="325" text-anchor="middle" class="small strong">1 → B</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <line x1="150" y1="360" x2="150" y2="388" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" />
-            <rect x="50" y="400" width="200" height="130" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <line x1="150" y1="360" x2="150" y2="388" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
+            <rect x="50" y="400" width="200" height="130" rx="11" fill="var(--panel)" stroke="var(--line)" />
             <text x="150" y="428" text-anchor="middle" class="tiny">max_parallel_calls = 2</text>
             <text x="150" y="460" text-anchor="middle" class="small">2 calls ≤ 2</text>
             <text data-selected-calls x="150" y="500" text-anchor="middle" class="small strong">selected [A, B]</text>
-            <rect x="25" y="570" width="250" height="66" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="598" text-anchor="middle" class="mono">asyncio.gather(</text>
-            <text x="150" y="620" text-anchor="middle" class="mono">_call_tool(A), _call_tool(B))</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: when does each call finish?', '下一步：每个调用何时完成？')}</text>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which line starts both calls?', '下一步：哪一行代码让两个调用一起开始？')}</text>
       {/if}
       {#if step === 2}
-        <text x={phone ? 18 : 36} y="58" class="label">{t('Both calls yield while they wait.', '两个调用等待时都会让出执行权。')}</text>
+        <text x={phone ? 18 : 36} y="58" class="label">{t('While one call waits, the other can run.', '一个调用等待时，另一个可以继续运行。')}</text>
         <line x1={barX} y1="100" x2={barX + N.PARALLEL_TOOLS.serialMs * timeScale} y2="100" stroke="var(--line)" />
         {#each [0, N.PARALLEL_TOOLS.bMs, N.PARALLEL_TOOLS.aMs, N.PARALLEL_TOOLS.serialMs] as tick}
           <line x1={barX + tick * timeScale} y1="95" x2={barX + tick * timeScale} y2="105" stroke="var(--muted)" />
@@ -214,14 +227,15 @@
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <line x1={barX + N.PARALLEL_TOOLS.aMs * timeScale} y1="112" x2={barX + N.PARALLEL_TOOLS.aMs * timeScale} y2="194" stroke="var(--accent)" stroke-width="2" />
           <text data-response-a x={W / 2} y="370" text-anchor="middle" class="small strong">R_A ready · 120 ms</text>
-          <rect x={phone ? 45 : 210} y="400" width={phone ? 210 : 300} height="54" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+          <rect x={phone ? 45 : 210} y="400" width={phone ? 210 : 300} height="54" rx="11" fill="var(--panel)" stroke="var(--line)" />
           <text x={W / 2} y="434" text-anchor="middle" class="result">gather done · 120 ms</text>
           <text x={W / 2} y="486" text-anchor="middle" class="small">{t('completion order: B → A', '完成顺序：B → A')}</text>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which response is written first?', '下一步：哪个响应先写入记录？')}</text>
       {/if}
       {#if step === 3}
-        <text x={phone ? 18 : 36} y="58" class="label">{t('gather keeps invocation order, not completion order.', 'gather 保持调用顺序，不按完成先后排序。')}</text>
+        <text x={phone ? 18 : 36} y="58" class="label">{t(phone ? 'gather keeps call order' : 'gather keeps call order, not completion order.', phone ? 'gather 保持调用顺序' : 'gather 保持调用顺序，不按完成先后排序。')}</text>
+        {#if phone}<text x="18" y="80" class="tiny">{t('not completion order', '不按完成先后排序')}</text>{/if}
         {#if !phone}
           <rect x="36" y="100" width="250" height="200" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="161" y="130" text-anchor="middle" class="small strong">completion order</text>
@@ -236,16 +250,18 @@
           <rect x="386" y="100" width="298" height="200" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="535" y="130" text-anchor="middle" class="small strong">gather result</text>
           <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <line x1="286" y1="200" x2="374" y2="200" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#parallel-arrow)" />
-            <rect x="416" y="155" width="238" height="76" rx="8" fill="var(--panel)" stroke="var(--accent)" />
+            <line x1="286" y1="200" x2="374" y2="200" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
+            <rect x="416" y="155" width="238" height="76" rx="8" fill="var(--panel)" stroke="var(--line)" />
             <text data-gather-order x="535" y="202" text-anchor="middle" class="result">[R_A, R_B]</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="330" text-anchor="middle" class="small">used + tool = 3 + (2 + 2) = 7 &lt; 12</text>
-            <rect x="150" y="360" width="420" height="90" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="360" y="391" text-anchor="middle" class="small strong">one tool block · invocation order</text>
-            <text data-token-order x="360" y="422" text-anchor="middle" class="result">T_A, T_B · mask 0, 0, 0, 0</text>
-            <text x={W / 2} y="480" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+            <rect x="210" y="310" width="300" height="34" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="360" y="332" text-anchor="middle" class="tiny">apply_chat_template → token IDs</text>
+            <text x={W / 2} y="368" text-anchor="middle" class="small">M1 = {t('3 model tokens', '3 个模型 token')} · 3 + (2 + 2) = 7 &lt; 12</text>
+            <rect x="150" y="388" width="420" height="78" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="360" y="415" text-anchor="middle" class="small strong">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
+            <text data-token-order x="360" y="443" text-anchor="middle" class="result">T_A, T_B · mask 0, 0, 0, 0</text>
+            <text x={W / 2} y="490" text-anchor="middle" class="small">user_turns: 0 → 1</text>
           </g>
         {:else}
           <rect x="25" y="90" width="250" height="170" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -259,22 +275,26 @@
           <rect x="25" y="290" width="250" height="110" rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x="150" y="318" text-anchor="middle" class="small strong">gather result</text>
           <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <rect x="55" y="334" width="190" height="44" rx="8" fill="var(--panel)" stroke="var(--accent)" />
+            <rect x="55" y="334" width="190" height="44" rx="8" fill="var(--panel)" stroke="var(--line)" />
             <text data-gather-order x="150" y="363" text-anchor="middle" class="result">[R_A, R_B]</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="430" text-anchor="middle" class="tiny">used + tool = 3 + (2 + 2) = 7 &lt; 12</text>
-            <rect x="25" y="460" width="250" height="100" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="490" text-anchor="middle" class="tiny">one tool block · invocation order</text>
-            <text data-token-order x="150" y="520" text-anchor="middle" class="mono">T_A, T_B</text>
-            <text x="150" y="544" text-anchor="middle" class="tiny">mask 0, 0, 0, 0</text>
-            <text x={W / 2} y="590" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+            <rect x="25" y="410" width="250" height="34" rx="8" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="432" text-anchor="middle" class="tiny">apply_chat_template → token IDs</text>
+            <text x={W / 2} y="460" text-anchor="middle" class="tiny">M1 = {t('3 model tokens', '3 个模型 token')}</text>
+            <text x={W / 2} y="482" text-anchor="middle" class="tiny">3 + (2 + 2) = 7 &lt; 12</text>
+            <rect x="25" y="500" width="250" height="100" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="530" text-anchor="middle" class="tiny">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
+            <text data-token-order x="150" y="556" text-anchor="middle" class="mono">T_A, T_B</text>
+            <text x="150" y="580" text-anchor="middle" class="tiny">mask 0, 0, 0, 0</text>
+            <text x={W / 2} y="620" text-anchor="middle" class="small">user_turns: 0 → 1</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
       {/if}
       {#if step === 4}
-        <text x={phone ? 18 : 36} y="58" class="label">NEW CONSTRUCTED EXAMPLE · {t('A raises an exception', 'A 抛出异常')}</text>
+        <text x={phone ? 18 : 36} y="58" class="label">{t(phone ? 'NEW EXAMPLE · A fails' : 'NEW CONSTRUCTED EXAMPLE · A fails', '新构造例 · A 失败')}</text>
+        <text x={phone ? 18 : 36} y="82" class="tiny">{t(phone ? 'Exception = failure, not a response' : 'Exception = a failure returned instead of a response', '异常 = 返回的失败值，不是工具响应')}</text>
         <text x={phone ? 18 : 36} y="112" class="small strong">A · 120 ms</text>
         <rect data-failure-a x={barX} y="94" width={N.PARALLEL_TOOLS.aMs * timeScale} height="30" rx="6" fill="var(--accent-soft)" stroke={phase >= 1 ? 'var(--eos)' : 'var(--accent)'} />
         <text x={phone ? 18 : 36} y="148" class="tiny">{phase >= 1 ? 'Exception_A · finally: release(iA)' : 'executing A · iA created'}</text>
@@ -287,12 +307,12 @@
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <rect x={phone ? 25 : 160} y="320" width={phone ? 250 : 400} height="70" rx="11" fill="var(--panel)" stroke="var(--eos)" />
-          <text x={W / 2} y="349" text-anchor="middle" class="tiny">gather · invocation order</text>
+          <text x={W / 2} y="349" text-anchor="middle" class="tiny">gather · {t('call order', '调用顺序')}</text>
           <text data-failure-results x={W / 2} y="376" text-anchor="middle" class="result">[Exception_A, R_B]</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <rect x={phone ? 25 : 100} y="430" width={phone ? 250 : 520} height="90" rx="11" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="5 3" />
-          <text data-no-tool-append x={W / 2} y="462" text-anchor="middle" class="small strong">{t('no T_A or T_B · not tokenized', '没有 T_A 或 T_B · 不编码')}</text>
+          <text data-no-tool-append x={W / 2} y="462" text-anchor="middle" class="small strong">{t('no T_A or T_B · no token IDs appended', '没有 T_A 或 T_B · 不追加 token ID')}</text>
           {#if phone}
             <text x={W / 2} y="488" text-anchor="middle" class="tiny">M1 stays · mask 1, 1, 1</text>
             <text x={W / 2} y="510" text-anchor="middle" class="tiny">R_B not appended</text>
@@ -302,6 +322,72 @@
           <text x={W / 2} y={H - 76} text-anchor="middle" class="tiny">{t('one failed call removes the whole tool block', '一个失败调用使整组工具块不追加')}</text>
         </g>
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which masks survive on success?', '下一步：成功时保留哪些 mask？')}</text>
+      {/if}
+      {#if step === 5}
+        <text x={phone ? 18 : 36} y="58" class="label">
+          {phase >= 1
+            ? t(phone ? 'M2: no tool call → 11 real tokens' : 'M2: no tool call → stop with 11 real tokens', 'M2 没有工具调用 → 留下 11 个真实 token 后停止')
+            : t(phone ? 'Step 4: 7 tokens · response_length = 12' : 'Step 4 output: 7 real tokens · response_length = 12', phone ? '第 4 步：7 个 token · response_length = 12' : '第 4 步输出：7 个真实 token · response_length = 12')}
+        </text>
+        <text x={phone ? 18 : 36} y="88" class="small strong">response_ids</text>
+        {#each maskCells as cell, i}
+          {@const x = phone ? 12 + i * 23 : 48 + i * 52}
+          {@const cw = phone ? 22 : 46}
+          <g opacity={phase >= cell.at ? 1 : 0} class="reveal">
+            <rect data-response-cell={i} {x} y="100" width={cw} height="48" rx="5" fill={cell.kind === 'model' ? 'var(--accent-soft)' : cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cell.kind === 'model' ? 'var(--accent)' : cell.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+            <text x={x + cw / 2} y="130" text-anchor="middle" class="tiny strong cell-id">{cell.id === 'pad' && phone ? '·' : cell.id}</text>
+          </g>
+        {/each}
+        {#if phase === 1}
+          <text data-success-stop x={W / 2} y="176" text-anchor="middle" class="result">3 + (2 + 2) + 4 = {N.PARALLEL_TOOLS.realTokens} {t('real tokens', '个真实 token')}</text>
+          <text x={W / 2} y="200" text-anchor="middle" class="tiny">{t('M2 joins with mask 1, then parsing finds no tool call', 'M2 以 mask 1 加入，随后解析不到工具调用')}</text>
+        {:else if phase >= 2}
+          <text x={W / 2} y="176" text-anchor="middle" class="result">{N.PARALLEL_TOOLS.realTokens} + {N.PARALLEL_TOOLS.padTokens} = {N.PARALLEL_TOOLS.responseLength}</text>
+          <text x={W / 2} y="200" text-anchor="middle" class="tiny">{t('right padding = add pad cells after the real tokens', '右侧补格 = 把 pad 加在真实 token 后面')}</text>
+        {/if}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={phone ? 18 : 36} y="232" class="small strong">response_attention_mask</text>
+          {#each maskCells as cell, i}
+            {@const x = phone ? 12 + i * 23 : 48 + i * 52}
+            {@const cw = phone ? 22 : 46}
+            <rect {x} y="242" width={cw} height="42" rx="5" fill={cell.kind === 'pad' ? 'var(--bg)' : 'var(--panel)'} stroke={cell.kind === 'pad' ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+            <text data-attention-cell={i} x={x + cw / 2} y="269" text-anchor="middle" class="tiny">{cell.attention}</text>
+          {/each}
+          <text x={phone ? 18 : 36} y="306" class="tiny">{t('1 = real response · 0 = padding', '1 = 真实 response · 0 = 补格')}</text>
+          <text x={phone ? 18 : 36} y="326" class="small strong">padded response_mask</text>
+          {#each maskCells as cell, i}
+            {@const x = phone ? 12 + i * 23 : 48 + i * 52}
+            {@const cw = phone ? 22 : 46}
+            <rect {x} y="336" width={cw} height="42" rx="5" fill={cell.kind === 'model' ? 'var(--accent-soft)' : cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cell.kind === 'model' ? 'var(--accent)' : cell.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+            <text data-raw-mask-cell={i} x={x + cw / 2} y="363" text-anchor="middle" class="tiny">{cell.raw ?? 'p'}</text>
+          {/each}
+          {#if phone}
+            <text x={W / 2} y="410" text-anchor="middle" class="tiny">final mask = padded raw mask</text>
+            <text x={W / 2} y="434" text-anchor="middle" class="tiny">× response_attention_mask</text>
+          {:else}
+            <text x={W / 2} y="414" text-anchor="middle" class="small">final mask = padded raw mask × response_attention_mask</text>
+          {/if}
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={phone ? 18 : 36} y="478" class="small strong">final response_mask</text>
+          {#each maskCells as cell, i}
+            {@const x = phone ? 12 + i * 23 : 48 + i * 52}
+            {@const cw = phone ? 22 : 46}
+            <rect {x} y="488" width={cw} height="48" rx="5" fill={cell.kind === 'model' ? 'var(--accent-soft)' : cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={cell.kind === 'model' ? 'var(--accent)' : cell.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
+            <text data-final-mask-cell={i} x={x + cw / 2} y="518" text-anchor="middle" class="small strong">{cell.final}</text>
+          {/each}
+          {#if phone}
+            <text x={W / 2} y="566" text-anchor="middle" class="small strong">mask 1: {N.PARALLEL_TOOLS.modelTokens} {t('model', '个模型格')}</text>
+            <text x={W / 2} y="592" text-anchor="middle" class="small strong">mask 0: {N.PARALLEL_TOOLS.toolTokens} {t('tool', '个工具格')} + {N.PARALLEL_TOOLS.padTokens} {t('pad', '个补格')}</text>
+          {:else}
+            <text x={W / 2} y="578" text-anchor="middle" class="result">mask 1: {N.PARALLEL_TOOLS.modelTokens} {t('model cells', '个模型格')} · mask 0: {N.PARALLEL_TOOLS.toolTokens} {t('tool', '个工具格')} + {N.PARALLEL_TOOLS.padTokens} {t('pad cells', '个补格')}</text>
+          {/if}
+          {#each [{ x: phone ? 25 : 190, kind: 'model', label: t('model', '模型') }, { x: phone ? 115 : 330, kind: 'tool', label: t('tool', '工具') }, { x: phone ? 205 : 470, kind: 'pad', label: t('pad', '补格') }] as item}
+            <rect x={item.x} y={phone ? 616 : 606} width="14" height="14" rx="3" fill={item.kind === 'model' ? 'var(--accent-soft)' : item.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={item.kind === 'model' ? 'var(--accent)' : item.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={item.kind === 'pad' ? '3 2' : '0'} />
+            <text x={item.x + 22} y={phone ? 628 : 618} class="tiny">{item.label}</text>
+          {/each}
+          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? 'Chapter complete · success: 4 tool IDs · failure: 0' : 'Chapter complete · success appends 4 tool IDs; the failure example appends 0', phone ? '本章收尾 · 成功追加 4 个工具 ID；失败例追加 0 个' : '本章收尾 · 成功例追加 4 个工具 ID，失败例追加 0 个')}</text>
+        </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
@@ -317,12 +403,19 @@
   .strong { font-weight: 650; }
   .mono, .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
   .result { font-size: 15px; }
+  .mask-step .label, .mask-step .small, .mask-step .tiny, .mask-step .footnote { font-size: 14px; }
   .reveal { transition: opacity 400ms; }
-  @media (min-width: 601px) { .footnote { font-size: 14px; } }
+  @media (min-width: 601px) {
+    .footnote { font-size: 14px; }
+    .viz[data-animation-step="4"] .tiny { font-size: 12px; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
     .result { font-size: 13px; }
+    .mask-step .label, .mask-step .small { font-size: 12px; }
+    .mask-step .tiny, .mask-step .footnote { font-size: 11px; }
+    .mask-step .cell-id { font-size: 10px; }
   }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>

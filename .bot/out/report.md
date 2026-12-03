@@ -48,6 +48,20 @@
 
 ---
 
+## 2026-12-03 13:20 PST · lane k2 · ML 22 六步收尾：成功路径的最终 response mask
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `ee9c96bc`，工作树干净。direction 指定的 ML-78／80 已有 `f64a4cb9`／`a09c4e10` 修复，ML-79 已有 `dfb6a572` 作者材料；本轮不返工、不重复评分、不自行关闭。ML-103 按 direction 不再叠加返工。接着当前 ML 22 的五步提交完成 Step 6，并把章标为 ready；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
+- **新 Step 6**：成功路径从 Step 4 的 7 个真实 token 继续，M2 增加 4 个模型 token 后不再产生工具调用，得到 $3+(2+2)+4=11$ 个真实 token。worker 右侧补 1 格到 12，`p × 0 = 0` 不依赖 pad ID 为 0。最终 7 个模型格为 mask 1，4 个工具格和 1 个补格为 mask 0；成功例追加 4 个工具 ID，Step 5 失败例追加 0 个。数值由 `PARALLEL_TOOLS` 推导并含 7 个 1、5 个 0 的运行时断言。来源为 pinned `tool_agent_loop.py:76-133` 和 `agent_loop.py:323-385`。
+- **整章冷读返工**：独立 reviewer 首轮 NO-GO 后，Step 1 在图上解释 independent，Step 2 只讲解析与数量上限，Step 3 用大白话解释 coroutine 并声明响应截断未画，Step 4 使用 call order、中性容器、`M1 = 3` 和可见的 `apply_chat_template → token IDs` 生产者，Step 5 删除不存在的成功 `R_A` 并解释 exception。另修 Step 1 的文字重叠、Steps 4／5 的手机出界、Step 6 的手机 ID 重叠与桌面小字。第二轮仍指出 Step 4 生产者和中文手机标题两处问题，修正后同一 reviewer 终审 **GO，must-fix 0**。
+- **作者定点复评，非协调 verdict**：六步均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、剩余内容／显示洞 **0**。Step 6 的 R1 是「模型再回答一次且没有工具调用，留下 11 个真实 token；补 1 格凑成 12，7 个模型格标 1，4 个工具格和补格标 0。」这是作者材料，不关闭任何 review finding，也不改变其他章固定分。
+- **硬门**：最终 `npm run build` **83 页**通过且无新增 KaTeX 警告；ML 22 transcript **6 步、0 flags**，连续两次 SHA-256 均为 `200b4416df7316e8a4855aa893fc3d0e6b14957b8de2acfccdd8b52372f01705`；全章 readability **6 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 22`、正确地址的 `zh-check`、全章英文 360／390／430 px mobile、中文 Steps 1／4／5／6 的针对性 mobile 和 `git diff --check` 全过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml22-audit/report.json` 为 **36 entries、150 舞台状态、114/114 可见机制转变、48 drawer 状态、`failures=[]`**。覆盖六步的 English desktop、中文 desktop、中文 390 px、direct／previous 和全部相位，检查 counter、ARIA、文字变化、关键顺序、11＋1 形状、最终 mask、重叠、出界与桌面字号；最低 **10.247306034482758 CSS px**。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、正文／公式／表格／页面横溢、drawer 打开后的舞台字号、Escape 和焦点返回。复跑：`BASE=http://localhost:4872/learning-sglang OUT=.bot/out/ml22-audit node .bot/out/ml22-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/ml22-audit/s6-en-desktop-direct-p4.png` 与 `s6-zh-phone-direct-p4.png` 已生成；当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过。未运行真实 verl、tokenizer、工具、训练、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。ML-78／79／80、ML-103 及其他 finding 保持原状态。
+- **环境与复看**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4872** dev server 收尾停止。复看前运行 `npx astro dev --background --port 4872`，打开 `http://localhost:4872/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=6`。
+- **提交**：`[k2] Finish ML 22 response mask record`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 12:38 PST · lane d · Voxt Ch.8 Step 8 复核补正：档案衔接、空词条、有效行、相位与推导口径
 
 - **触发**：协调在 `d14faeea` 上指出五项内容错误，机械门都没抓住。本轮只改第 8 章 Step 8 的组件、双语 deep、双语 MDX、生成 transcript、审计脚本与本报告；Step 1–7、Step 9、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。未关闭任何 review finding。

@@ -4,6 +4,7 @@
 
 ### 图上是什么
 
+- 独立是指两个调用都不需要对方的结果。A 和 B 不必等对方，各自都能继续运行。
 - 调用 A 耗时 120 ms，调用 B 耗时 80 ms。两个时长都是构造的教学值。
 - SERIAL 面板把 B 排在 A 后，总等待是 $120+80=200$ ms。
 - IDEAL OVERLAP 面板让两者同时开始。B 在 80 ms 完成，A 在 120 ms 完成，所以整组在 $max(120,80)=120$ ms 完成。
@@ -18,7 +19,7 @@ $$T_{serial}=T_A+T_B,\qquad T_{overlap}=max(T_A,T_B)$$
 | $T_A$ | 调用 A 的时长 | 本例构造：120 ms |
 | $T_B$ | 调用 B 的时长 | 本例构造：80 ms |
 | $T_{serial}$ | B 等 A 完成后才开始的完成时刻 | 推导：200 ms |
-| $T_{overlap}$ | 两者同时开始并主动让出执行权时的完成时刻 | 推导：120 ms |
+| $T_{overlap}$ | 一个调用等待时让另一个继续运行时的完成时刻 | 推导：120 ms |
 
 ### 代入图上的数
 
@@ -30,11 +31,11 @@ $$T_{saved}=200-120=80\ \mathrm{ms}$$
 
 ### 来源边界
 
-串行面板是本章构造的对照，不是 verl 里的另一套实现。固定实现先创建 coroutine 对象，再交给 `asyncio.gather`；后面的步骤展示这条路径和结果顺序。
+串行面板是本章构造的对照，不是 verl 里的另一套实现。固定实现让选中的调用一起开始；第 3 步解释这条路径和结果顺序。
 
 ### 接下来
 
-下一步跟着解析结果进入 `asyncio.gather`，并检查并行调用数上限。
+下一步跟着解析结果检查并行调用数上限。第 3 步再让选中的调用一起开始。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-102`。
 
@@ -47,7 +48,7 @@ $$T_{saved}=200-120=80\ \mathrm{ms}$$
 - 模型片段 M1 含有两个工具调用对象。Hermes 解析器按文本顺序读出有效调用，得到列表 `[A,B]`。
 - `max_parallel_calls` 限制本轮选取多少个解析结果。本例配置为 2。
 - 选中的列表仍是 `[A,B]`；选择过程不按工具时长或完成先后排序。
-- loop 为每个选中的调用创建一个 `_call_tool` coroutine 对象，再把两个对象交给 `asyncio.gather`。
+- 舞台在选中调用后停下，两个工具都还没有执行。
 
 ### 公式与符号
 
@@ -55,7 +56,7 @@ $$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C$ | 本轮 gather 选中的调用 | 固定列表切片；构造 A 和 B |
+| $C$ | 本轮选中的调用 | 固定列表切片；构造 A 和 B |
 | `max_parallel_calls` | 一轮最多选取的调用数 | 构造配置：2 |
 | A、B | 按模型输出顺序解析的工具调用 | 构造 M1 |
 
@@ -63,25 +64,26 @@ $$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
 
 $$|[A,B]|=2=max\_parallel\_calls$$
 
-两个调用恰好都在上限内。解析和数量检查都不执行工具。创建 coroutine 对象本身也不证明工具已经完成或产生了结果。
+两个调用恰好都在上限内。解析和数量检查都不执行工具。下一步才开始执行。
 
 ### 范围 · 未画出
 
-实现使用 `tool_calls[:max_parallel_calls]` 切片。若有第三个解析结果，它会被丢弃，不会排进之后的 gather。本章只画两个都在上限内的调用，不展开格式错误的调用。
+实现使用 `tool_calls[:max_parallel_calls]` 切片。若有第三个解析结果，它会被丢弃，不会排进之后的迭代。本章只画两个都在上限内的调用，不展开格式错误的调用。
 
 ### 接下来
 
-两个 coroutine 对象进入 `asyncio.gather`。下一步用同一把构造时间尺，跟随它们的创建、执行和释放。
+下一步把选中的调用交给 `asyncio.gather`，用同一把构造时间尺跟随它们的创建、执行和释放。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-102` 和 `tool_parser.py:82-106`。
 
 ## 第 3 步 · gather 让独立等待重叠
 
-**一句话。** `asyncio.gather` 调度两个 coroutine，所以本例 B 在 80 ms 释放，A 在 120 ms 释放。
+**一句话。** `asyncio.gather` 让两个调用一起开始，所以本例 B 在 80 ms 释放，A 在 120 ms 释放。
 
 ### 图上是什么
 
-- `asyncio.gather` 把 `_call_tool(A)` 和 `_call_tool(B)` 调度为任务。两者分别进入 `tool.create()`，得到构造实例 ID $i_A$ 和 $i_B$。
+- coroutine 是一段等待时可以暂停的工作。`asyncio.gather` 收到两个 coroutine 后，一个暂停等待时，另一个可以继续运行。
+- 两个调用分别进入 `tool.create()`，得到构造实例 ID $i_A$ 和 $i_B$。
 - 两条执行柱都从零时刻开始，沿用第 1 步的时间刻度：A 为 120 ms，B 为 80 ms。
 - B 先进入 `finally: tool.release(i_B)`，在 80 ms 产生 $R_B$。
 - A 在 120 ms 进入 `finally: tool.release(i_A)`，产生 $R_A$。到这里，整组 gather 才完成。
@@ -99,9 +101,13 @@ $$T_{gather}=max(T_A,T_B)=max(120,80)=120\ \mathrm{ms}$$
 
 ### 代入图上的数
 
-B 比 A 早 $120-80=40$ ms 完成。整组仍需要 120 ms，因为 `gather` 要拿到两个结果。时间线假设每个任务等待时都会主动让出执行权，调度开销为 0。
+B 比 A 早 $120-80=40$ ms 完成。整组仍需要 120 ms，因为 `gather` 要拿到两个结果。时间线假设一个调用等待时会让另一个继续运行，调度开销为 0。
 
 默认 `BaseTool.create` 返回 UUID，默认 `release` 不做事。子类可以管理真实资源。本章不声称每个工具都分配资源，也不声称 `release` 不会失败。
+
+### 范围 · 未画出
+
+`_call_tool` 可以在返回前把响应截短到 `max_tool_response_length`。本例构造的响应无需截短，所以舞台不画这个分支，也不编造上限数值。
 
 ### 接下来
 
@@ -116,7 +122,7 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 ### 图上是什么
 
 - 完成列表是 80 ms 的 B，再到 120 ms 的 A。
-- `asyncio.gather` 按输入 awaitable 的顺序返回结果：`[R_A,R_B]`，与选中的 `[A,B]` 列表一致。
+- `asyncio.gather` 按接收调用的顺序返回结果：`[A,B]` 对应 `[R_A,R_B]`，与选中的列表一致。
 - loop 把这个有序响应列表交给 `apply_chat_template`，不会在每个调用完成时分别追加。
 - 构造 token 块是 `[T_A,T_B]`，每个响应有两个符号 ID。4 个工具 ID 的 response mask 都是 0。
 - M1 已占 3 个 response 位置。工具块再加 4 个，$3+4=7<response\_length=12$，通过严格的容量检查。
@@ -147,16 +153,16 @@ $$used+tool=3+(2+2)=7<12$$
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:99-121`；严格容量边界见 ML Systems 第 21 章第 4 步。
 
-## 第 5 步 · 一个异常丢弃整个工具块
+## 第 5 步 · 一个失败调用丢弃整个工具块
 
-**一句话。** 在独立失败例中，两个已创建实例都进入 `finally`，但 A 返回的异常使两个工具响应都不编码。
+**一句话。** 在独立失败例中，两个已创建实例都进入 `finally`，但 A 返回的异常使整组工具结果都不追加。
 
 ### 图上是什么
 
-- 这是新的构造例，不是第 4 步成功请求的后续相位。B 仍在 80 ms 成功，A 这次在 120 ms 抛出异常。
+- 这是新的构造例，不是第 4 步成功请求的后续相位。B 仍在 80 ms 成功，A 这次在 120 ms 失败。
 - B 的成功路径进入 `finally: tool.release(i_B)`，产生 $R_B$。A 的异常被捕获后也进入 `finally: tool.release(i_A)`，因为 $i_A$ 已创建。
-- `_call_tool(A)` 把异常作为值返回。按调用顺序汇总的结果是 `[Exception_A,R_B]`。
-- `any(isinstance(r, Exception))` 检查让 agent loop 在 `apply_chat_template` 前停止。无论 $R_A$ 还是成功的兄弟响应 $R_B$，都不会变成 token ID。
+- 异常是代替响应返回的失败值。`_call_tool(A)` 返回 $Exception_A$，所以不存在成功的 $R_A$。按调用顺序汇总的结果是 `[Exception_A,R_B]`。
+- `any(isinstance(r, Exception))` 检查让 agent loop 在 `apply_chat_template` 前停止。这组结果都不会变成 token ID，B 成功的 $R_B$ 也不追加。
 - M1 的 3 个模型 ID 和对应 mask 1 保留。这个失败例不会再调用第二次模型。
 
 ### 公式与符号
@@ -180,3 +186,49 @@ $$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_bef
 下一步回到成功路径，读取完整的模型与工具 mask 记录。
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:102-113,136-166`。
+
+## 第 6 步 · 补一格，再完成 mask 记录
+
+**一句话。** M2 没有工具调用，成功请求留下 11 个真实 token 后停止；worker 在右侧补 1 格，凑成 12 格并给补格 mask 0。
+
+### 图上是什么
+
+- 成功路径从第 4 步的 7 个真实 token 继续：3 个 M1 模型 ID 和 4 个工具 ID。随后 M2 加入 4 个模型 ID，对应 mask 1。
+- M2 没有工具调用，所以 loop 停止，留下 $3+(2+2)+4=11$ 个真实 response token。
+- worker 按 `response_length = 12` 向右补格，在 M2 后增加 1 格。补齐后的原始 response mask 把这格写成 $p$，也就是 tokenizer 的填充 ID。
+- `response_attention_mask` 在 11 个真实格上是 1，在补格上是 0。最终一行把补齐后的原始 response mask 与 `response_attention_mask` 相乘。
+- 7 个模型格保持 mask 1。4 个工具格已经是 mask 0；补格乘以 attention 0 后也为 0，即使 $p$ 本身不是 0。
+- 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。收尾行对照两条路径：成功例追加 4 个工具 ID，第 5 步失败例追加 0 个。
+
+### 公式与符号
+
+$$N_{real}=|M1|+|T_A|+|T_B|+|M2|=3+2+2+4=11$$
+$$m_i=r_i a_i$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N_{real}$ | worker 补格前的 response token 数 | 本例构造：11 |
+| $r_i$ | 位置 $i$ 上补齐后的原始 response mask | 模型 1、工具 0、补格 $p$ |
+| $a_i$ | 同一位置的 response attention | 真实 response 为 1、补格为 0 |
+| $m_i$ | 最终 `response_mask` 的一项 | worker 相乘 |
+| $p$ | 补齐原始 mask 时使用的 tokenizer 填充 ID | 不假设等于 0 |
+
+### 代入图上的数
+
+| 格子的种类 | 数量 | $r_i$ | $a_i$ | $m_i=r_i a_i$ |
+|---|---:|---:|---:|---:|
+| 模型 M1 和 M2 | 7 | 1 | 1 | 1 |
+| 工具 A 和 B | 4 | 0 | 1 | 0 |
+| 右侧补格 | 1 | $p$ | 0 | 0 |
+
+response 共有 $11+1=12$ 格。最终 mask 有 7 个 1 和 5 个 0；5 个 0 包括 4 个工具格和 1 个补格。
+
+### 来源边界
+
+token ID 和长度都是构造值，不是真实 tokenizer 的输出。ML Systems 第 21 章第 6 步已经讲过同样的 worker 补格与相乘。本步不展开 prompt 左侧补格、`input_ids`、`position_ids` 和多请求合批。
+
+### 接下来
+
+本章到此收尾。成功请求重叠两个工具等待，按调用顺序追加 4 个工具 ID，并给它们 mask 0。独立失败例释放两个已创建实例，不追加工具 ID。
+
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133` 和 `agent_loop.py:323-385`；同样的 worker 补格机制见 ML Systems 第 21 章第 6 步。
