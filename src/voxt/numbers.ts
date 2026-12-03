@@ -704,7 +704,7 @@ export const VOXT_ACTIVITY_DAYS = [
 export const VOXT_ACTIVITY_ONE_RESULT_CHARS = 14;
 export const VOXT_ACTIVITY_ONE_RESULT_AUDIO_MS = 5000;
 
-// Ch. 23, the settings page. A constructed page the user has built and the
+// Ch. 24, the settings page. A constructed page the user has built and the
 // fresh-install defaults, both shaped like internal/settings' Settings document
 // (privacy.keepHistory, privacy.keepAudio, appearance.*). The ranges are the
 // ones normalize() enforces at start (service.go): transparency 5-15, scale
@@ -730,3 +730,36 @@ export const VOXT_SETTINGS_OPENING_MS = [3000, 2000, 1000];
 export const VOXT_SETTINGS_BAD_TRANSPARENCY = 20;
 export const VOXT_SETTINGS_BAD_SCALE = 0.97;
 export const VOXT_SETTINGS_BAD_OPENING_MS = 1500;
+
+// Ch. 23, the floating pill. The pill's geometry is internal/overlay/layout:
+// the row is IconSlot + Gap + WaveSlotW, height RowH; PillPadX/Y pad it. With
+// one live line the face is RowH + LiveGap + LineH + 2*LivePadY tall; the
+// text is at most LiveTextW wide. The default multi-line face wraps at
+// LinesTextW up to LinesMax lines. The answer stream paces its draft at
+// RevealMin..RevealMax characters a second (overlay_stream.go), and a session
+// says what it waits for after Config.WaitNote (session.go).
+export const VOXT_PILL_ICON_SLOT = 16;
+export const VOXT_PILL_GAP = 10;
+export const VOXT_PILL_WAVE_SLOT = 94;
+export const VOXT_PILL_ROW_H = 28;
+export const VOXT_PILL_PAD_X = 14;
+export const VOXT_PILL_PAD_Y = 10;
+export const VOXT_PILL_W = VOXT_PILL_ICON_SLOT + VOXT_PILL_GAP + VOXT_PILL_WAVE_SLOT + 2 * VOXT_PILL_PAD_X;
+export const VOXT_PILL_H = VOXT_PILL_ROW_H + 2 * VOXT_PILL_PAD_Y;
+export const VOXT_PILL_LIVE_PAD_X = 20;
+export const VOXT_PILL_LIVE_PAD_Y = 12;
+export const VOXT_PILL_LIVE_GAP = 8;
+export const VOXT_PILL_LINE_H = 16;
+export const VOXT_PILL_LIVE_H = VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y;
+export const VOXT_PILL_LIVE_TEXT_W = 260;
+export const VOXT_PILL_LIVE_MAX_W = VOXT_PILL_LIVE_TEXT_W + 2 * VOXT_PILL_LIVE_PAD_X;
+export const VOXT_PILL_LINES_TEXT_W = 480;
+export const VOXT_PILL_LINES_W = VOXT_PILL_LINES_TEXT_W + 2 * VOXT_PILL_LIVE_PAD_X;
+export const VOXT_PILL_LINES_MAX = 10;
+export const VOXT_PILL_REVEAL_FRAME_MS = 33;
+export const VOXT_PILL_REVEAL_MIN = 30;
+export const VOXT_PILL_REVEAL_MAX = 160;
+export const VOXT_PILL_REVEAL_CATCHUP_MS = 1000;
+export const VOXT_PILL_WAIT_NOTE_MS = 400;
+export const VOXT_PILL_LENGTH_WARN_S = 60;
+export const VOXT_PILL_UPLOAD_WARN_S = 30;

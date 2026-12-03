@@ -5,6 +5,7 @@ export const voxtParts: Part[] = [
   { id: 'desktop', title: 'The desktop around it', blurb: 'Deliver text, then track dictionaries, history, files and models.', titleZh: '桌面上的文字', blurbZh: '交付文字，再跟踪词典、历史、文件和模型。' },
   { id: 'meetings', title: 'Meetings and evidence', blurb: 'Extend one audio track to two, then check what the evidence proves.', titleZh: '会议与证据', blurbZh: '把一条音轨扩成两条，再核对证据边界。' },
   { id: 'beyond', title: 'Beyond dictation', blurb: 'Point at text that already exists, then move the library between Macs and app versions.', titleZh: '口述之外', blurbZh: '文字已经存在时：改写、翻译、片段、卡片，再把资料库搬到别处，最后数一数这些话。' },
+  { id: 'surface', title: 'The floating surface', blurb: 'What the pill shows while you speak: its modes, size, pace, waits and warnings.', titleZh: '浮在屏幕上的小窗', blurbZh: '说话时头顶那块小浮窗：换模式、变大小、滚字、在等什么、快到上限时提醒。' },
   { id: 'after', title: 'Appendix', blurb: 'One page behind every switch: where settings live, and how one wrong type resets them.', titleZh: '附录', blurbZh: '每个开关背后的那一页：设置住在哪里，一个类型错怎样让它全回默认。' },
 ];
 
@@ -31,6 +32,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'beyond', slug: 'library-to-another-mac', title: 'Take your library to another Mac', hook: 'One file carries settings, history, meetings, dictionary and snippets.', titleZh: '把资料库搬到另一台 Mac', hookZh: '一个文件带走设置、历史、会议、词典和片段。', ready: true },
   { part: 'beyond', slug: 'bring-the-previous-voxt', title: 'Bring the previous Voxt over', hook: 'Move a Voxt 1.x dictionary, history and models into Voxt 2 without touching the old data.', titleZh: '把上一版 Voxt 搬过来', hookZh: '把 Voxt 1.x 的词典、历史和模型搬进 Voxt 2，旧数据一概不动。', ready: true },
   { part: 'beyond', slug: 'what-home-counted', title: 'What Home counted', hook: 'One square a day: the tallies Looking back keeps, and what clears them.', titleZh: '首页数了什么', hookZh: '一天一个方格：首页回看留下的计数，以及谁来清掉它。', ready: true },
+  { part: 'surface', slug: 'floating-pill', title: 'The pill while you speak', hook: 'One floating window changes mode and size while you speak: 148×48 compact, up to 300 wide, 30–160 characters a second.', titleZh: '说话时头顶的小浮窗', hookZh: '说话时同一块浮窗换模式、变大小：紧凑 148×48，有字最宽 300，每秒 30–160 个字。', ready: true },
   { part: 'after', slug: 'settings-page', title: 'The page behind every switch', hook: 'Every switch is a slot on one typed page; one wrong type at start resets them all.', titleZh: '所有开关背后的那一页', hookZh: '每个开关都是同一张带类型的纸上的格子；启动时一个类型错了，全部回到默认。', ready: true },
 ];
 
