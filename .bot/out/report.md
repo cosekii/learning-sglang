@@ -1,3 +1,15 @@
+## 2026-12-03 13:18 PST · lane d · Voxt Ch.8 修 Voxt-54／55：采集末相与焦点目标
+
+- **触发**：方向 lane d 指定先修 Voxt-54（三相步 transcript 拍到早相）与 Voxt-55（桌面 `motionFrames` 最后两项颠倒、焦点指错对象、route 断言未绑到卡片值、英文 caption 用 `speaking context`）。本轮只改第 8 章 `PersonalDictionary.svelte`、生成的 `transcript/voxt/personal-dictionary.md` 与本报告；其他章、其他书、第 1 本受保护英文、`.bot/memory/` 未动。
+- **Voxt-54**：`REST_MS` 从 1200 改为 2400，让每轮末相停留覆盖采集器的 3400 ms 初等待加 700 ms 提取窗口。修改后默认重生成，Step 1 出现 `call Priya.`，Step 3 出现 `Priya`／`MOSS-Transcribe`／`2 hints · no aliases`，Step 5 出现 `candidates: Priya` 与 `<glossary>`，Step 6 出现 `notes join the system layers` 与两个 `never sent to`。连续两次默认生成 SHA-256 都是 `f661131def025e97cc1b3f01f8e4f3b1ca3ed8a05f282dacb551eb26b0497f6e`，零 diff。
+- **Voxt-55 焦点**：把桌面与手机 `motionFrames` 里错位的 profiles 与 what-survives 两组换回各自步：Step 7（profiles）用 Default／Work／reads-box／共享条的实际矩形，Step 9（what-survives）用四行 `20,80/146/212/278,510,52`（手机 `260,66`）。新增 `.bot/out/voxt08-focus-audit.mjs` 直接比 `.motion-focus` 的 `getBBox()` 与目标矩形外扩 4 px：Step 7 phase 4 共享条桌面 `{20,400,680,60}`、手机 `{20,540,260,80}`；Step 9 phase 3 第四行桌面 `{20,278,510,52}`、手机 `{20,320,260,66}`，全部相等。
+- **Voxt-55 route 与文案**：审计按三张 route 卡各自的标签读同一张卡的值，Default 相位断言 `Priya, MOSS-Transcribe, Kubernetes`／`Preeya → Priya`／`Priya, MOSS-Transcribe, Kubernetes`，Work 相位断言 `Ascend NPU, Sam`／`Ascend → Ascend NPU`／`Ascend NPU, Sam`；手机断读 active rows 的文字从 `Default` 变成 `Work`。英文 caption 的 `speaking context` 改为 `speech context`，与舞台和 deep 一致。
+- **复跑**：`npm run build` **83 页**；`BOOK=voxt ONLY=8 transcript` **9 步、0 flags**；`readability` **9 步 0 机械问题**；`deep-check 08` **9 步 ok**；`zh-check` **9 步 all clear**；`mobile` 英中两轮 **360／390／430 no layout breaks**，`ONLY=8 STEP=7/9 LANG=zh` 各宽度也通过。焦点审计 **14 条断言、`failures=0`**。代表图 `.bot/out/voxt08-focus/s7-en-desktop-p4.png`、`s7-zh-390-p4.png`、`s9-en-desktop-p3.png`、`s9-zh-390-p3.png`。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；结论来自真实 DOM、`getBBox()`、transcript 与机械门。未运行真实 Voxt、模型、CI、GPU、辅助技术、全站回归或主人最终验收。Voxt-54／55 已按方向修完，等复审；其他 finding 未动。
+- **提交**：`[d] Fix Voxt Ch.8 transcript phases and focus targets`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 13:09 PST · lane d · Voxt Ch.8 Step 8 复核补正：文本导出与导入清洗顺序
 
 - **触发**：协调在 `7518c8d0` 指出两处源码级错误：文本导出并不原样带回这些行；导入在 `Check` 前先 `Clean`，带换行的词条不会被当成跳过。本轮只改第 8 章 Step 8 的组件（导出说明两行）、双语 deep、双语 MDX、生成 transcript 与本报告；Step 1–7、Step 9、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。
