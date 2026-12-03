@@ -1,3 +1,16 @@
+## 2026-12-03 13:02 PST · lane d · Voxt Ch.8 Step 8 定格截图与冷读收尾
+
+- **触发**：协调要求补完本单元的验证，而不是改 Sam：重拍 Step 8 末相（英桌面、中文 390 px），确认 counter `08 / 09`、phase 4、Sam 标成 unchanged；再做冷读，并在回复里给出截图路径、分数和本地地址；不要提交 report-only 改动。
+- **新截图**（`.bot/out/voxt08-final-capture.mjs`，`report.json`）：`?step=8` 载入后等到 `data-animation-step=7`、`data-animation-phase=4`、`data-animation-final-phase=4` 再拍。英文桌面 1440×900 存 `.bot/out/voxt08-final-shots/s8-en-desktop-p4.png`（180,443 bytes），中文 390×844 存 `.bot/out/voxt08-final-shots/s8-zh-390-p4.png`（64,955 bytes）。两张的 counter 均为 `08 / 09`、phase 4；caption 各 2 行；`Sam` 与 `unchanged／未改动` 都在；桌面可见字号最低 **10.000 CSS px**；文字无出界、两两无相交。
+- **本轮唯一教程改动（冷读发现的呈现缺陷）**：原来给 Sam 写的是 SVG 表现属性 `fill="var(--muted)"`，但 `.tag strong` 的 CSS `fill: var(--fg)` 覆盖了它，DOM 实测 Sam 仍是 `rgb(28,27,25)`。改成内联 `style="fill: var(--muted)"` 后，两张定格的 Sam 都是 `rgb(122,119,111)`，与「未改动」标签一起把他和已改动的词条分开。只改 `PersonalDictionary.svelte` 两处 `style`，文字、几何、计数、deep、MDX、transcript 都未变。
+- **冷读（EVAL.md:100 允许的 DOM／几何／文本证据，本模型无图像输入）**：逐条读两张舞台的全部可见文字（英 23 条、中 21 条）与 deep。读者会问的「import 是什么」（文件→词典的图＋副标题「new terms join」＋deep 的「a file of rows joined into the active profile」）、`Ascend NPU`／`Ascend`／`AscendVC` 哪来（第 7 步 Work 行＋本步文件行）、`a friend` 为何没写进去（右边「note: the team's accelerator · kept」＋「its note is ignored」）、`PostgreSQL` 哪来（标成 a new term）、`(term empty)` 为何算 skipped（`Check` 拒绝空词条，deep 引 `dict.go:170-177`）、`Sam` 为什么还在（标成 unchanged，deep 引 `dict.go:267-269`、`dictionary_import.go:130-148`）、10,000 和 80 从哪来（deep 引 `dict.go:26-29`，并说明是有效行）都有答案。三种颜色（accent＝已知词条、gen＝新词条、muted＝未改动）都有对象和标签；前后对比在同一对卡上；caption 2 行。冷读洞 **0**。
+- **分数（作者自评，非协调固定复审）**：Step 8 易读 **R1–R6 12/12**（R4 由 readability 9 步 0 问题、本步 caption 2 行；R6 由 30 状态五相矩阵）。原十二项 **24/24**：动机是用户主动导入，图上给新旧对照；数字来自 pinned 源码；一步只引入 import；无修辞；导出与构造备注的边界写明。Step 1–7、Step 9 旧分不倒改。
+- **本轮自己复跑**：`npm run build` **83 页**；`BOOK=voxt ONLY=8 node scripts/transcript.mjs http://localhost:4688/learning-sglang` **9 步、0 flags**，`transcript/voxt/personal-dictionary.md` 零 diff；`.bot/out/voxt08-import-audit.mjs` **30 状态、`failures=0`**（含 `step7Sam=true、step8Sam=true`）；定格脚本 **2 状态、`failures=0`**。readability／deep／zh／mobile 的上一轮结果不因仅改 `fill` 变化，协调也在同一 head 复跑过。
+- **证据边界与剩余**：本模型无图像输入，未目检 PNG；结论来自真实 DOM、几何、文本与截图存在性，最终视觉复核属于主人。未运行真实 Voxt、模型、CI、GPU、辅助技术、全站回归或主人最终验收。未关闭任何 review finding。
+- **提交**：`[d] Keep Sam visibly unchanged in Voxt Ch.8's import step`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 12:51 PST · lane d · Voxt Ch.8 Step 8 补 Sam：导入不删未改动的词条
 
 - **触发**：协调在 `ee9c96bc` 指出，第 7 步的 Work 有 `Ascend NPU` 和 `Sam`，第 8 步「导入后的词典 · Work」只画了 `Ascend NPU` 和 `PostgreSQL`，读起来像导入删掉了 `Sam`。pinned `dict.Merge` 从 `slices.Clone(have)` 开始（`dict.go:267-269`），`mergeImported` 只对变了的行 `repo.Put`（`dictionary_import.go:130-148`），`Sam` 因此保留。本轮只改第 8 章 Step 8 的组件、双语 deep、双语 MDX、生成 transcript、审计与本报告；Step 1–7、Step 9、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。

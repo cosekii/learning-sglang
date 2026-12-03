@@ -625,7 +625,7 @@
           {:else}
             <text x="34" y="486" class="detail">{t('waiting for the new term', '等新词条')}</text>
           {/if}
-          <text x="34" y="530" class="tag strong" fill="var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
+          <text x="34" y="530" class="tag strong" style="fill: var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
           <text x="266" y="530" text-anchor="end" class="detail">{t('unchanged', '未改动')}</text>
 
           <rect x="20" y="568" width="260" height="62" rx="8" fill="var(--bg)" stroke="var(--line)" />
@@ -657,7 +657,7 @@
           {:else}
             <text x="374" y="206" class="detail">{t('waiting for the new term', '等新词条')}</text>
           {/if}
-          <text x="374" y="270" class="tag strong" fill="var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
+          <text x="374" y="270" class="tag strong" style="fill: var(--muted)">{VOXT_DICT_IMPORT_UNCHANGED_TERM}</text>
           <text x="686" y="270" text-anchor="end" class="detail">{t('unchanged', '未改动')}</text>
           <text x="374" y="294" class="detail">{t('matched by term, ignoring case', '按词条对上，不分大小写')}</text>
 
