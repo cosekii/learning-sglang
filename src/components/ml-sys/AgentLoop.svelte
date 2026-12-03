@@ -532,6 +532,12 @@
   .result { font-size: 15px; }
   .mask-step .label, .mask-step .small, .mask-step .tiny, .mask-step .footnote { font-size: 14px; }
   @media (min-width: 601px) {
+    .viz[data-animation-step="0"] .tiny { font-size: 13px; }
+    .viz[data-animation-step="1"] .label, .viz[data-animation-step="1"] .small, .viz[data-animation-step="1"] .tiny,
+    .viz[data-animation-step="2"] .label, .viz[data-animation-step="2"] .small, .viz[data-animation-step="2"] .tiny,
+    .viz[data-animation-step="3"] .label, .viz[data-animation-step="3"] .small, .viz[data-animation-step="3"] .tiny { font-size: 14px; }
+    .viz[data-animation-step="4"] .label, .viz[data-animation-step="4"] .small, .viz[data-animation-step="4"] .tiny,
+    .viz[data-animation-step="4"] .mono, .viz[data-animation-step="4"] .result { font-size: 16px; }
     .footnote, .mask-step .footnote { font-size: 16px; }
     .viz[data-animation-step="4"] .footnote { font-size: 24px; }
   }

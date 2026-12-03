@@ -11,6 +11,18 @@
 
 ---
 
+## 2026-12-03 10:55 PST · lane k2 · ML 21 Steps 1–5 桌面全部可见文字字号
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `a5b6c66d`，工作树干净。前两轮 ML-103 脚注修复已经落树；本轮只接上轮报告的 Gap B，修 Steps 1–5 在 1440×900 下仍低于 10 CSS px 的其他可见 SVG 文字。教程改动只有 `AgentLoop.svelte` 的桌面媒体规则和审计脚本的 `ALL_TEXT` 断言；Step 6 机制、手机规则、caption、相位、双语 deep、其他章和其他书均未改，`.bot/memory/` 未动。
+- **基线与根因**：SVG 用户单位随各步 viewBox 的实际 CTM 缩小。`.bot/out/ml21-text-before/report.json` 覆盖 **156 舞台状态、126/126 机制转变**，`ALL_TEXT=1` 检出 **104 个字号失败**。Step 1 英中最低 **9.14375／9.7934375**，Steps 2–4 为 **8.254774305555555／8.841297743055556**，Step 5 为 **6.992279411764706／7.489099264705882 CSS px**。桌面规则只把 Step 1 `.tiny` 提到 13px、Steps 2–4 的 `.label/.small/.tiny` 提到 14px、Step 5 的这些类及 `.mono/.result` 提到 16px；共享 `stage.css` 未改。
+- **全相与 drawer 矩阵**：最终两半报告合计 **180 舞台状态、144/144 机制转变、48 drawer 状态、`failures=[]`**，覆盖六步的 English desktop、中文 desktop、中文 390px，direct／previous 全相，以及英中 × 1440／360／390／430px drawer。全部可见舞台文字和桌面 drawer-open 舞台文字最低均为 **10.170588235294117 CSS px**；逐步最低为 Step 1 **10.80625**、Steps 2–4 **10.50607638888889**、Step 5 **10.170588235294117**、Step 6 **11.12408088235294**。脚注最低 **12.006944444444445**，drawer-open 脚注最低 **11.298387784090908 CSS px**；文字重叠、SVG／页面／drawer 横溢、KaTeX／表格容纳、ARIA、caption、焦点进入和 Escape 返回均通过。复跑命令：`BASE=http://localhost:4864/learning-sglang OUT=.bot/out/ml21-text-final-s1-3 STEPS=1,2,3 ALL_TEXT=1 SCREENSHOTS=0 node .bot/out/ml103-footnote-audit.mjs`，后半用 `STEPS=4,5,6` 和对应输出目录。
+- **独立冷读与作者材料**：pstack-reviewer 因配置指向不存在的模型而未运行，不计证据。general reviewer 随后给 **scoped GO，must-fix 0**，确认改动最小、Step 6 和手机不变。Steps 1–5 的 R1–R6 为 **60/60**；R1 依次是：① `tool_agent` 选中记住两次模型调用和中间工具调用的 loop；② 新请求选择计数更小的 S1，三个 A token 以 mask 1 加入；③ 工具用后释放，失败时结果不加入；④ 两个 T token 以 mask 0 加入，同一请求复用 S1 生成四个 B token；⑤ B 不要工具，loop 留下 9 个 token 后停止，其他出口是不同情况。原十二项中可由文本和 DOM 支持的部分为 **110/110**，每步原 #4 未重新评分；不给新 120/120，不自行关闭 ML-103，也不发整章 GO。
+- **硬门**：最终 `npm run build` **81 页**通过；ML 21 transcript **6 步、0 flags**，SHA-256 保持 `3d9562478795b82ffd4b7b4d765f800dd7bcd628c4a6515164b1fd4e43d473f2`，重新生成后零 diff；全章 readability **6 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 BASE 的 `zh-check`、全章英文 360／390／430px mobile、中文 Steps 1–5 各自的三宽度字号门及 `git diff --check` 全过。未跑全站回归。
+- **评分、剩余与证据边界**：协调固定 ML 21 **139/144 NO-GO**、旧五步 **114/120 NO-GO** 和其他 finding 状态均不倒改。本轮修的是上轮报告记录的桌面全部可见文字硬门，不把作者 scoped GO 写成 review.md 销项。代表图 `.bot/out/ml21-text-after-r1/s5-en-desktop-direct-p5.png` 及同目录首末相图已生成；当前模型和 reviewer 均不能读取 PNG，未目检或声称视觉通过。字号结论只覆盖 **1440×900**，未证明其他桌面高度、缩放或浏览器。未运行真实 verl、tokenizer、训练、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与清理**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。首轮完整截图矩阵在最后一个 drawer 超过 480 秒，报告未生成，证据未采用；随后拆成两个完整矩阵通过。自起 **4864** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4864`，打开 `http://localhost:4864/learning-sglang/ml-sys/ch/21-agent-loop/?step=5`。
+
+---
+
 ## 2026-12-03 10:29 PST · lane k2 · ML-103 高度敏感复测、ML-78／80 核验与报告更正
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3098cdfd`，工作树干净。按复核先更正上轮报告，再核验 ML-78→ML-80；既有修复已落树，因此没有重复改写。随后只补 Gap A：在桌面媒体规则中为 Step 5（`data-animation-step="4"`）增加 24px 脚注。Step 6 仍用 16px，Steps 1–5 的其他可见文字、ML-104、ML-57／58／64 及其他 queued 项均未改；`.bot/memory/` 未动。

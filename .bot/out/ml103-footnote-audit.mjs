@@ -8,6 +8,7 @@ const out = process.env.OUT || '.bot/out/ml103-footnote-audit';
 const steps = (process.env.STEPS || '1,2,3,4,5,6').split(',').map(Number);
 const phaseCounts = [4, 5, 5, 6, 6, 4];
 const screenshots = process.env.SCREENSHOTS !== '0';
+const allText = process.env.ALL_TEXT === '1';
 const desktop = { width: Number(process.env.DESKTOP_WIDTH) || 1440, height: Number(process.env.DESKTOP_HEIGHT) || 900 };
 const states = [];
 const deepStates = [];
@@ -113,6 +114,7 @@ try {
         check(state.step === step && state.phase === phase && state.finalPhase === finalPhase && state.counter === `${String(step).padStart(2, '0')} / 06`, `${name}: wrong identity ${JSON.stringify({ step: state.step, phase: state.phase, final: state.finalPhase, counter: state.counter })}`);
         check(state.aria === state.caption && !state.captionClipped, `${name}: ARIA or caption failed`);
         check(state.footnoteSize >= 10, `${name}: footnote ${state.footnoteSize} on ${state.footnoteText}`);
+        if (allText) check(state.minFont >= 10, `${name}: text ${state.minFont} on ${state.minFontText}`);
         check(!state.overlaps.length && !state.overflow.length && !state.pageOverflow, `${name}: geometry failed ${JSON.stringify({ overlaps: state.overlaps, overflow: state.overflow, pageOverflow: state.pageOverflow })}`);
         const signature = JSON.stringify(state.texts);
         if (phase > 0) {
@@ -158,6 +160,7 @@ try {
       check(state.bodyOverflow <= 1 && state.pageOverflow <= 1, `${name}: body/page overflow ${state.bodyOverflow}/${state.pageOverflow}`);
       check(state.katexOverflow.every((value) => value <= 1) && state.tableOverflow.every((value) => value <= 1), `${name}: KaTeX or table overflow`);
       check(state.stageFootnoteSize >= 10, `${name}: drawer-open footnote ${state.stageFootnoteSize} on ${state.stageFootnoteText}`);
+      if (allText && width === 1440) check(state.stageMinFont >= 10, `${name}: drawer-open text ${state.stageMinFont} on ${state.stageMinFontText}`);
       if (screenshots) writeFileSync(join(out, `${name}.png`), await page.screenshot());
       await page.press('Escape');
       await sleep(150);
