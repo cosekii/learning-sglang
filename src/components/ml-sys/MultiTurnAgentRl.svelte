@@ -245,6 +245,8 @@
       { en: 'server.generate(prompt_ids) → response_ids', zh: 'server.generate(prompt_ids) → response_ids' },
       { en: 'ToolAgentLoop parses the action and calls the tool', zh: 'ToolAgentLoop 解析动作并调用工具' },
       { en: 'valid call + O fits + turns left: ToolAgentLoop adds O + mask 0, then repeats', zh: '调用有效、O 有余量且轮数未满：ToolAgentLoop 追加 O 和 mask 0，再循环' },
+      { en: 'history: one blocking call can stop continuous batching during a tool wait', zh: '历史动机：一次阻塞调用会在工具等待时卡住 continuous batching' },
+      { en: 'moving generation to a server lets other requests use the engine', zh: '把生成放到 server 后，其他请求可以继续使用引擎' },
       { en: 'Next: pack different-length responses for training', zh: '下一步：把不同长度的响应装进训练 batch' },
     ],
     mobile: {
@@ -257,6 +259,8 @@
         { en: 'generate(prompt_ids) → response_ids', zh: 'generate(prompt_ids) → response_ids' },
         { en: 'ToolAgentLoop parses A and calls the tool', zh: 'ToolAgentLoop 解析 A 并调用工具' },
         { en: 'O fits + turns left: ToolAgentLoop adds mask 0', zh: 'O 有余量且轮数未满：ToolAgentLoop 加 mask 0' },
+        { en: 'history: tool waits can block batching', zh: '历史动机：工具等待会卡住 batch' },
+        { en: 'server generation lets other requests run', zh: 'server 让其他请求继续生成' },
         { en: 'Next: pack responses for training', zh: '下一步：把响应装进训练 batch' },
       ],
     },
@@ -492,7 +496,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.nodes.length}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
+    <svg class:history-step={step === 6} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={aria}>
       <defs><marker id="agent-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--line)" /></marker></defs>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} label={step === 5 ? t('loops · red = example', '循环 · 红 = 示例') : t('loops · red = current', '循环 · 红 = 当前')} />{/if}
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobile?.title ?? cur.title, cur.mobile?.titleZh ?? cur.titleZh) : t(cur.title, cur.titleZh)}</text>
@@ -553,7 +557,8 @@
   .celltext { font-family: var(--mono); font-size: 10px; font-weight: 650; fill: var(--fg); pointer-events: none; }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 14px; font-weight: 650; fill: var(--fg); }
+  .history-step .celltext, .history-step .footnote { font-size: 12px; }
   .reveal { transition: opacity 450ms; }
-  @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } }
+  @media (max-width: 600px) { .title { font-size: 16px; } .label, .small { font-size: 12px; } .tiny { font-size: 10px; } .result { font-size: 12px; } .history-step .celltext { font-size: 10px; } .history-step .footnote { font-size: 11px; } }
   @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
 </style>

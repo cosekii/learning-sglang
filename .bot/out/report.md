@@ -1,3 +1,16 @@
+## 2026-12-03 09:28 PST · lane k2 · ML-54 复核与 ML-56 Step 7 历史动机上图
+
+- **范围与两项上限**：开始 HEAD 与 `origin/tutorials` 均为 `2904d424`，工作树干净。本轮只处理两个 P2：复核 ML-54，修复 ML-56；ML-57／58 未纳入本轮，其他 protected author-material／queued fixes、其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 均未动。教程改动只落在 ML 13 Step 7 的组件、双语 deep、双语 MDX、生成 transcript、本报告和定向审计。
+- **ML-54 · 现有修复复核**：`90294723／7c6b8b10` 已让 ML 01 Step 2 的卡片和箭头从同一组 token 时刻推导，不再修改教程。`.bot/out/ml54-current-k2/report.json` 为 **8 状态、`failures=[]`**，覆盖英中桌面／390 px 与 direct／previous；桌面箭头为 **70／34／106 SVG units**，手机为 **50.333／30.667／70**，对应 25／20／30 ms，两种入口一致。
+- **ML-56 · 历史动机上图**：Step 7 新增两行，说明一次阻塞调用会在工具等待时卡住 continuous batching，而把生成放到 server 后，其他请求可以继续使用引擎；手机保留同义短句。双语 deep 不再把这段动机标成「不在图上」，并明确最后两行就是图上内容；双语 MDX 同步为舞台与 deep 都有出处。固定 `Awesome-ML-SYS-Tutorial@d1f309b4` 的 `rlhf/verl/server-based/veRL-server-based-rollout.md:11-15` 支撑长环境等待与 continuous batching 的动机。文案仍把当前 `server_manager.generate` 与历史 HTTP transport 分开，不把两种实现等同。
+- **独立冷读与作者定点复评**：general reviewer 给 ML-56 **scoped GO**，must-fix 内容洞 **0**。R1 为「manager 从 server 拿到动作后调用工具；一个任务等工具时，其他任务可以继续使用 server。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。只记录 ML-56 的作者材料，不自行关闭 finding，也不改变其他章的固定 verdict。
+- **呈现与 drawer-open 矩阵**：`.bot/out/ml56-step7-audit/report.json` 为 **30 舞台状态、24/24 机制转变、8 drawer 状态、`failures=[]`**。覆盖 English desktop、中文 desktop、中文 390 px 的 direct／previous 和全部 5 相；检查历史动机、重复调用、ARIA、字号、文字重叠、SVG 出界与页面横溢。最低舞台字号 **11.008064516129032 CSS px**，drawer 打开后的最低舞台字号 **10.760322077185016 CSS px**。探针先检出 token 小字 **9.173 px** 和脚注 **9.632 px**，只提高 Step 7 的桌面 token 与脚注字号后归零。drawer 同时检查正文、页面、KaTeX、表格、焦点进入和 Escape 返回。可复跑 `BASE=http://localhost:4862/learning-sglang node .bot/out/ml56-step7-audit.mjs`。
+- **硬门**：最终 `npm run build` **80 页**通过；ML 13 transcript **8 步、0 flags**，两次完成生成的 SHA-256 均为 `e2188cbe9cf57c82414aefd53e34fb1c145a3d76c9ad157b9edd932d452925b4`；全章 readability **8 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 13`、正确 BASE 的 `zh-check`、全章英文 360／390／430 px mobile、中文 Step 7 三宽度字号门及 `git diff --check` 全过。只跑目标章检查，未跑全站回归。
+- **证据边界与清理**：代表图 `.bot/out/ml56-step7-audit/en-desktop-direct-p4.png`、`zh-desktop-direct-p4.png`、`zh-390-direct-p4.png` 及 8 张 drawer 图已生成；当前模型不能读取 PNG，主线程和 reviewer 均未目检或声称视觉通过。未运行真实训练、模型、GPU、CI、辅助技术或主人最终视觉验收。自起 **4862** dev server 已停止，端口无监听，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看前运行 `npx astro dev --background --port 4862`，打开 `http://localhost:4862/learning-sglang/ml-sys/ch/13-multi-turn-agent-rl/?step=7`。
+- **剩余**：ML-54 保持现有修复，ML-56 等协调固定复审，均不自行关闭。ML-57／58 留待后续按队列处理；protected author-material／queued fixes 不返工。
+
+---
+
 ## 2026-12-03 09:10 PST · lane k2 · ML 21 Step 6 response padding 与最终 mask
 
 - **范围与旧项核对**：开始 HEAD 与 `origin/tutorials` 均为 `b8b6dcc4`，工作树干净。先核对 direction 指定的 ML-78／80：既有 `f64a4cb9` 与 `a09c4e10` 已覆盖 finding，定点复跑分别为 **60 舞台＋4 deep 状态、48/48 机制转变**和 **36 舞台＋8 deep 状态**，均 `failures=[]`，因此不返工 queued 批次。ML-79 及 direction 保护的其他材料未碰。旧修队列没有尚未形成作者修复的 P0／P1，本轮按 owner order 完成当前章尚未制作的 Step 6；只改 ML 21 组件、双语 MDX／deep、生成 transcript、本报告和定向审计，其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
