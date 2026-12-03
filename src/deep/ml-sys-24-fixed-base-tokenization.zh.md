@@ -126,3 +126,41 @@ $$\Delta_i=C_i[\lvert C_{i-1}\rvert:],\qquad ids_i=\operatorname{encode}(\Delta_
 第 4 步加入一条 user 消息，观察 reasoning 模板删除旧 assistant 的 reasoning，破坏「旧前缀不变」这个前提。
 
 来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:54-77`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:208-235`。
+
+## 第 4 步 · 旧前缀发生变化
+
+**一句话。** reasoning 模板可能在新 user 消息到来时删掉旧 assistant 的 reasoning，使当前文本不再是旧文本加新增后缀。
+
+### 图上是什么
+
+- 在 `prev` 中，assistant 位于最后。格式化序列包含 `<think>` 里的 `R0 R1` 和回答 ID `A0 A1 A2`。
+- 在 `curr` 中，新 user 消息 `U2` 跟在这条 assistant 后。`A0 A1 A2` 保留，但 `R0 R1` 消失。
+- 虚线 `R0 R1` 框表示被删掉的内容，不是追加到序列里的新 token。
+- 因此 `curr ≠ prev + 新增后缀`。沿旧前缀位置切片，无法只取出新消息。
+
+### 公式与符号
+
+$$C_i\neq C_{i-1}\mathbin{+\!\!\!+}\Delta_i\quad\text{当模板改写旧内容时}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C_{i-1}$ | 旧 assistant 位于最后时的渲染 | 包含 `R0 R1` 和 `A0 A1 A2` |
+| $C_i$ | 第 $i$ 条 user 消息到来后的渲染 | 包含 `A0 A1 A2` 和 `U2`，丢失 `R0 R1` |
+| $\Delta_i$ | 预期的新消息后缀 | 这里无法通过旧前缀切片取得 |
+| $U2$ | 构造的新 user 消息 | 加在两次渲染之间 |
+
+### 代入图上的数
+
+这条旧 assistant 在示意图中有两个 reasoning ID 和三个回答 ID。第一次渲染保留全部五个，第二次只留下 `A0 A1 A2`；还没考虑新 user 内容，两个旧 ID 就已消失。
+
+这是内容变化例，不表示所有模型或所有 chat template 都会删除 reasoning。这里的具名情形是 QwQ-32B；来源还描述了 Qwen3 的相关变体。
+
+### 本步不展开
+
+本步不展开自动模板替换。来源中的模型类型、模板 hash 和模型名称检测都依赖各自的模型假设，会把第二种机制塞进本步。Qwen3 的具体删除边界和 QwQ 模板修订提案也不在这张图里。
+
+### 接下来
+
+第 5 步把旧 assistant 消息移出渲染基础。固定的 system+user 基础对话提供稳定的 assistant 和 tool 偏移，让每条新消息都能独立切片，不再要求模板保留旧 reasoning。
+
+来源：`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `docs/sglang_multiturn/multiturn.rst:92-147`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:236-313`。

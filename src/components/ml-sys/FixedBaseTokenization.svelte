@@ -34,6 +34,14 @@
     foot: 'First delta idea · schematic formatted strings, not a tokenizer run.', footZh: '最初的 delta 思路 · 格式化字符串为示意，未运行 tokenizer。',
     mobileFoot: 'First delta idea · schematic strings.', mobileFootZh: '最初思路 · 示意字符串。',
     phaseCount: 4, desktopH: 650, phoneH: 800,
+  }, {
+    caption: 'Some templates drop old reasoning after a new message. The prefix changes, so suffix extraction breaks.',
+    captionZh: '有些模板会在新消息到来后删掉旧 reasoning。前缀变了，后缀切分就失效。',
+    title: 'When the old prefix moves', titleZh: '旧前缀发生变化',
+    mobileTitle: 'The old prefix changes', mobileTitleZh: '旧前缀变了',
+    foot: 'QwQ-32B documented rendering · reasoning means the model\'s scratch work.', footZh: 'QwQ-32B 的来源渲染例 · reasoning 是模型的草稿。',
+    mobileFoot: 'QwQ-32B example · reasoning = scratch work.', mobileFootZh: 'QwQ-32B 例 · reasoning 是草稿。',
+    phaseCount: 4, desktopH: 610, phoneH: 790,
   }];
   let step = $state(0);
   $effect(() => {
@@ -168,6 +176,33 @@
           <text x={phone ? 34 : 106} y={phone ? 566 : 552} class="result">{T.followUp.join(' ')}</text>
           <text x={phone ? 34 : 106} y={phone ? 590 : 578} class="small">assistant → loss_mask 1 1</text>
           <text x={W / 2} y={phone ? 678 : 606} text-anchor="middle" class="small strong">{t('Next: what if adding a message also changes the old prefix?', '下一步：如果新消息同时改变旧前缀呢？')}</text>
+        </g>
+      {/if}
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="60" class="label">{phone ? t('One old assistant, two positions.', '同一条旧 assistant，两个位置。') : t('The same old assistant message is rendered in two positions.', '同一条旧 assistant 消息处在两个不同位置。')}</text>
+        <g opacity={phase >= 0 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 88 : 96} width={phone ? 260 : 315} height="226" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 34 : 46} y={phone ? 118 : 126} class="small strong">{t('ASSISTANT IS LAST', 'assistant 在最后')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 154 : 164} class="tiny">prev</text>
+          <text x={phone ? 34 : 46} y={phone ? 190 : 202} class="mono">U | {'<think> R0 R1'}</text>
+          <text x={phone ? 34 : 46} y={phone ? 220 : 232} class="mono">{'</think> A0 A1 A2'}</text>
+          <text x={phone ? 34 : 46} y={phone ? 274 : 284} class="tiny">{t('old reasoning is present', '旧 reasoning 还在')}</text>
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 375} y={phone ? 342 : 96} width={phone ? 260 : 315} height="226" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 391} y={phone ? 372 : 126} class="small strong">{t('AFTER A NEW USER', '新 user 到来后')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 408 : 164} class="tiny">curr</text>
+          <text x={phone ? 34 : 391} y={phone ? 444 : 202} class="mono">U | A0 A1 A2 | U2</text>
+          <rect x={phone ? 34 : 391} y={phone ? 474 : 228} width={phone ? 190 : 190} height="42" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="5 3" />
+          <text x={phone ? 44 : 401} y={phone ? 501 : 255} class="tiny">R0 R1 · {t('removed', '被删掉')}</text>
+          <text x={phone ? 34 : 391} y={phone ? 544 : 284} class="tiny">{t('the old answer IDs stay', '旧回答 ID 保留')}</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 624 : 382} text-anchor="middle" class="result">curr ≠ prev + {t('new suffix', '新增后缀')}</text>
+          <text x={W / 2} y={phone ? 658 : 420} text-anchor="middle" class="small">{t('The template rewrote text before the slice.', '模板改写了切片位置之前的文字。')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 714 : 492} text-anchor="middle" class="small strong">{phone ? t('Next: remove old assistants from the base.', '下一步：基础对话不放旧 assistant。') : t('Next: keep the base free of old assistant messages.', '下一步：基础对话里不放旧 assistant 消息。')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

@@ -126,3 +126,41 @@ The formatted strings are schematic. This is the first delta idea, not a claim t
 Step 4 adds a user message and watches a reasoning-aware template delete reasoning from an older assistant message, breaking the assumption that the old prefix stays fixed.
 
 Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:54-77`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:208-235`.
+
+## Step 4 · When the old prefix moves
+
+**One sentence.** A reasoning-aware template can delete an older assistant message's reasoning when a new user message arrives, so the current text no longer starts with the old text plus a suffix.
+
+### On the stage
+
+- In `prev`, the assistant is last. The formatted sequence contains `R0 R1` inside `<think>` and the answer IDs `A0 A1 A2`.
+- In `curr`, a new user message `U2` follows that assistant. `A0 A1 A2` remains, but `R0 R1` has disappeared.
+- The dashed `R0 R1` box marks deleted content; it is not another token appended to the sequence.
+- Therefore `curr ≠ prev + new suffix`. A slice measured from the old prefix cannot isolate only the new message.
+
+### Formula and symbols
+
+$$C_i\neq C_{i-1}\mathbin{+\!\!\!+}\Delta_i\quad\text{when the template rewrites old content}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C_{i-1}$ | Rendering with the old assistant last | Contains `R0 R1` and `A0 A1 A2` |
+| $C_i$ | Rendering after user message $i$ | Contains `A0 A1 A2` and `U2`, loses `R0 R1` |
+| $\Delta_i$ | Intended new-message suffix | Not recoverable by the old-prefix slice here |
+| $U2$ | Constructed newer user message | Added between the two renders |
+
+### The numbers on the stage
+
+The old assistant has two reasoning IDs and three answer IDs in this schematic. The first render shows all five. The second keeps only `A0 A1 A2`, so two old IDs vanish before the new user content is even considered.
+
+This is a content-change example, not a claim that all models or all chat templates delete reasoning. The named case is QwQ-32B; the source also describes a related Qwen3 variant.
+
+### Not expanded in this deep dive
+
+Automatic template replacement is omitted. The source's model-type, template-hash and model-name detectors each need model-specific assumptions, which would add a second mechanism to this step. Qwen3's exact deletion boundary and the proposed QwQ template revision are also outside this picture.
+
+### Next
+
+Step 5 removes old assistant messages from the rendering base. A fixed system+user base supplies stable assistant and tool offsets, so each new message can be sliced without asking the template to preserve old reasoning.
+
+Sources: `verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a`, `docs/sglang_multiturn/multiturn.rst:92-147`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md:236-313`.
