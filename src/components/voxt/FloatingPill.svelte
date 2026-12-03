@@ -40,6 +40,7 @@
     VOXT_PILL_DEMO_LINES_GROW,
     VOXT_PILL_DEMO_LINES_TEN,
     VOXT_PILL_DEMO_LINES_OVER,
+    VOXT_PILL_DEMO_LINES_ONE_MORE,
   } from '../../voxt/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -55,8 +56,8 @@
     caption: 'The default multi-line pill is 500 wide and 76 tall even before words. Text adds 16 a line up to ten lines; past that it scrolls.',
     captionZh: '默认的多行浮窗还没出字就有 500 宽、76 高。每多一行加 16，最多十行；再多的就在框里滚动。',
   }, {
-    caption: 'At most ten lines show and it follows the newest words. Scroll up to read earlier lines; new words leave the view there until you return.',
-    captionZh: '最多显示十行，并跟着最新的字。往上翻能看到前面的行，新的字也不会把你拉回底部。',
+    caption: 'At most ten lines show while it follows the newest words. Scroll up and new words keep coming, but the view stays put until you return.',
+    captionZh: '最多显示十行，并跟着最新的字。往上翻后新字照样进来，窗口停在原处。',
   }, {
     caption: 'After the model ends, the rest shows at max(2 × left, 160) a second. This tail takes 24 frames, about 0.79 s; the test allows 2.4 s.',
     captionZh: '模型结束时，卡片按 max(2 × 剩余, 160) 每秒补字。这个还剩 140 字的尾巴要 24 帧，约 0.79 秒；测试允许 2.4 秒。',
@@ -78,8 +79,8 @@
     en: 'The default multi-line face starts 500 wide and 76 tall before any words, then grows by 16 a line as text arrives: 76, 108, then up to 220 for ten lines; past ten it scrolls. A single-line face instead uses the wider of its row and its text (at most 260) plus 40.',
     zh: '默认的多行浮窗还没出字就是 500 宽、76 高，随文字每行加 16：76、108，最多十行到 220；超过十行就滚动。单行浮窗则取一行和文字（最多 260）中较宽的一个再加 40。',
   }, {
-    en: 'The multi-line pill grows line by line: eight lines make it 188 tall, ten lines make it 220. Past ten lines the height stays 220 and the text scrolls inside the box, following the newest words. The earlier lines are kept above the visible window: scrolling up shows them, and new words do not pull the view back down until you return to the end.',
-    zh: '多行浮窗随文字一行行长高：八行 188 高，十行 220 高。超过十行时高度停在 220，文字在框里滚动，跟着最新的字。前面的行没有丢，就在可见窗口的上方：往上翻能看到，翻上去以后新的字不会把你拉回底部，直到你滚回末尾。',
+    en: 'The multi-line pill grows line by line: eight lines make it 188 tall, ten lines make it 220. Past ten lines the height stays 220 and the text scrolls inside the box, following the newest words. Scrolling up moves the window to earlier lines and the thumb up; while scrolled up, new words keep arriving (the total rises) but the window stays put, so the count below the window grows. The earlier lines are kept above the window. Scrolling to the bottom resumes following.',
+    zh: '多行浮窗随文字一行行长高：八行 188 高，十行 220 高。超过十行时高度停在 220，文字在框里滚动，跟着最新的字。往上翻时窗口移到前面的行，滚动条滑块也往上；翻上去以后新的字照样进来（总行数增加），但窗口不动，所以窗口下方的行数增加。前面的行留在窗口上方。滚到底部会恢复跟随。',
   }, {
     en: 'The model has written 340 characters and the card shows 200, so 140 are left; the ended-model rate is max(2 × 140, 160) = 280 a second, so the next 33 ms frame adds 9 (200, 209, 218 …). It reaches 340 in 24 frames, about 0.79 s.',
     zh: '模型写了 340 个字，卡片显示 200，还剩 140；模型结束后的速度是 max(2 × 140, 160) = 280 每秒，所以下一帧 33 毫秒加 9（200、209、218……）。24 帧到达 340，约 0.79 秒。',
@@ -107,7 +108,7 @@
   const cur = $derived(stepCaptions[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [560, 500, 610, 410, 560, 540, 620] : [430, 440, 480, 430, 480, 470, 390])[step]);
-  const PHASE_COUNTS = [5, 4, 4, 4, 4, 3, 4];
+  const PHASE_COUNTS = [5, 4, 4, 5, 4, 3, 4];
   const PHASE_MS = 1100;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -149,10 +150,11 @@
   const tailFrames = tailSeq.length - 1;
   const frameAt = (p: number) => Math.min(tailFrames, Math.round(p / (PHASE_COUNTS[4] - 1) * tailFrames));
   const shownNow = $derived(tailSeq[frameAt(phase)]);
-  const leftNow = VOXT_PILL_DEMO_WRITTEN - shownNow;
+  const leftNow = $derived(VOXT_PILL_DEMO_WRITTEN - shownNow);
   const liveRate = $derived(Math.min(Math.max(leftNow / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MIN), VOXT_PILL_REVEAL_MAX));
   const tailRate = $derived(Math.max((2 * leftNow) / (VOXT_PILL_REVEAL_CATCHUP_MS / 1000), VOXT_PILL_REVEAL_MAX));
-  const nextAdd = Math.max(1, Math.round(tailRate * VOXT_PILL_REVEAL_FRAME_MS / 1000));
+  const nextAdd = $derived(Math.max(1, Math.round(tailRate * VOXT_PILL_REVEAL_FRAME_MS / 1000)));
+  const phoneBarW = (v: number) => (v / VOXT_PILL_DEMO_WRITTEN) * 120;
 
   const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   const lengthLeft = (at: number) => Math.max(0, VOXT_PILL_DEMO_LENGTH_MAX_S - at);
@@ -328,9 +330,9 @@
 
       {:else if step === 3}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('PAST TEN LINES · THE BOX SCROLLS', '超过十行 · 框内滚动')}</text>
-        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('height stops at 220 · it follows the newest words', '高度停在 220 · 跟着最新的字')}</text>
+        <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('height stops at 220 · text scrolls inside the box', '高度停在 220 · 文字在框里滚动')}</text>
         {#if !phone}
-          {@const written = [VOXT_PILL_DEMO_LINES_GROW, VOXT_PILL_DEMO_LINES_TEN, VOXT_PILL_DEMO_LINES_OVER, VOXT_PILL_DEMO_LINES_OVER][phase]}
+          {@const written = [VOXT_PILL_DEMO_LINES_GROW, VOXT_PILL_DEMO_LINES_TEN, VOXT_PILL_DEMO_LINES_OVER, VOXT_PILL_DEMO_LINES_OVER, VOXT_PILL_DEMO_LINES_ONE_MORE][phase]}
           {@const follow = phase < 3}
           {@const visible = Math.min(written, VOXT_PILL_LINES_MAX)}
           {@const start = follow ? written - visible + 1 : 1}
@@ -362,7 +364,7 @@
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Source: overlay_face.go (liveLines: follows the end, scrolls up); live_text_test.go (TestLiveLinesScroll).', '出处：overlay_face.go（liveLines：跟随末尾，往上翻看前面的行）；live_text_test.go（TestLiveLinesScroll）。')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('behavior.md §5.18g.', 'behavior.md §5.18g。')}</text>
         {:else}
-          {@const written = [VOXT_PILL_DEMO_LINES_GROW, VOXT_PILL_DEMO_LINES_TEN, VOXT_PILL_DEMO_LINES_OVER, VOXT_PILL_DEMO_LINES_OVER][phase]}
+          {@const written = [VOXT_PILL_DEMO_LINES_GROW, VOXT_PILL_DEMO_LINES_TEN, VOXT_PILL_DEMO_LINES_OVER, VOXT_PILL_DEMO_LINES_OVER, VOXT_PILL_DEMO_LINES_ONE_MORE][phase]}
           {@const follow = phase < 3}
           {@const visible = Math.min(written, VOXT_PILL_LINES_MAX)}
           {@const start = follow ? written - visible + 1 : 1}
@@ -407,19 +409,19 @@
           <rect x="200" y="162" width={leftNow} height="20" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x={200 + leftNow + 8} y="177" class="detail">{leftNow}</text>
           <text x={W / 2} y="222" text-anchor="middle" class="formula">{t(`live rate = clamp(${leftNow} ÷ 1 s, 30, 160) = ${liveRate.toFixed(0)}/s`, `实时速度 = clamp(${leftNow} ÷ 1 秒, 30, 160) = ${liveRate.toFixed(0)}/秒`)}</text>
-          <text x={W / 2} y="252" text-anchor="middle" class="formula">{t(`ended rate = max(2 × ${leftNow}, 160) = ${tailRate.toFixed(0)}/s → +${nextAdd} next frame`, `结束时速度 = max(2 × ${leftNow}, 160) = ${tailRate.toFixed(0)}/秒 → 下一帧 +${nextAdd}`)}</text>
+          <text x={W / 2} y="252" text-anchor="middle" class="formula">{t(`ended rate = max(2 × ${leftNow}, 160) = ${tailRate.toFixed(0)}/s`, `结束时速度 = max(2 × ${leftNow}, 160) = ${tailRate.toFixed(0)}/秒`)}{leftNow > 0 ? t(` → +${nextAdd} next frame`, ` → 下一帧 +${nextAdd}`) : ''}</text>
           <text x={W / 2} y="282" text-anchor="middle" class="detail">{t(`frame ${frameAt(phase)} of ${tailFrames} · ${VOXT_PILL_REVEAL_FRAME_MS} ms each`, `第 ${frameAt(phase)} 帧，共 ${tailFrames} 帧 · 每帧 ${VOXT_PILL_REVEAL_FRAME_MS} 毫秒`)}</text>
           {#if phase >= 3}<text x={W / 2} y="312" text-anchor="middle" class="cut">{t(`all ${VOXT_PILL_DEMO_WRITTEN} in ${tailFrames} frames ≈ ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} s; test allows 2.4 s`, `${tailFrames} 帧到 ${VOXT_PILL_DEMO_WRITTEN}，约 ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} 秒；测试允许 2.4 秒`)}</text>{/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay_stream.go (revealRunes); overlay_stream_test.go (2.4 s).', '出处：overlay_stream.go（revealRunes）；overlay_stream_test.go（2.4 秒）。')}</text>
         {:else}
           <text x="24" y="86" class="label">{t('WRITTEN', '写了')}</text>
-          <rect x="150" y="72" width="120" height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="150" y="72" width={phoneBarW(VOXT_PILL_DEMO_WRITTEN)} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="150" y="112" class="label">{t('SHOWN', '显示')}</text>
-          <rect x="150" y="98" width={shownNow} height="18" rx="4" fill="var(--accent)" />
+          <rect x="150" y="98" width={phoneBarW(shownNow)} height="18" rx="4" fill="var(--accent)" />
           <text x="24" y="146" class="label">{t('LEFT', '还剩')}</text>
-          <rect x="150" y="132" width={Math.max(leftNow, 0)} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <rect x="150" y="132" width={phoneBarW(leftNow)} height="18" rx="4" fill="var(--gen-soft)" stroke="var(--gen)" />
           <text x={W / 2} y="180" text-anchor="middle" class="formula">{`live clamp(${leftNow},30,160)=${liveRate.toFixed(0)}/s`}</text>
-          <text x={W / 2} y="208" text-anchor="middle" class="formula">{`max(2×${leftNow},160)=${tailRate.toFixed(0)}/s → +${nextAdd}`}</text>
+          <text x={W / 2} y="208" text-anchor="middle" class="formula">{`max(2×${leftNow},160)=${tailRate.toFixed(0)}/s`}{leftNow > 0 ? ` → +${nextAdd}` : ''}</text>
           <text x={W / 2} y="238" text-anchor="middle" class="detail">{`frame ${frameAt(phase)} / ${tailFrames}`}</text>
           {#if phase >= 3}<text x={W / 2} y="270" text-anchor="middle" class="detail">{t(`${tailFrames} frames ≈ ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} s`, `${tailFrames} 帧约 ${(tailFrames * VOXT_PILL_REVEAL_FRAME_MS / 1000).toFixed(2)} 秒`)}</text>{/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: overlay_stream.go.', '出处：overlay_stream.go。')}</text>

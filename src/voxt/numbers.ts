@@ -804,3 +804,4 @@ export const VOXT_PILL_DEMO_UPLOAD_PAST_S = 785;  // 13:05, over
 export const VOXT_PILL_DEMO_LINES_GROW = 8;    // constructed: below the cap, 188 tall
 export const VOXT_PILL_DEMO_LINES_TEN = 10;    // ten lines, the tallest, 220
 export const VOXT_PILL_DEMO_LINES_OVER = 12;   // constructed: two past the cap, still 220
+export const VOXT_PILL_DEMO_LINES_ONE_MORE = 13; // constructed: a new word while scrolled up

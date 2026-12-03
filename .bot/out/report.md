@@ -1,3 +1,16 @@
+## 2026-12-03 14:38 PST · lane d · Voxt Ch.23 Step 4 演完后滚动、Step 5 修反应性，补 Step 4 评分卡
+
+- **触发**：协调复审 `35f2a917` 提出三项阻塞。一是 Step 4 的相位 `[8,10,12,12]` 没有「翻上去以后新字照样进来」的动画，deep 的 `On the stage` 写了「回到末尾又跟随」却没有相应相位。二是 Step 5 的 `leftNow`／`nextAdd` 不是 `$derived`，末相仍 `SHOWN 340`＋`LEFT 140`＋280/s；手机三条 bar 用原值当宽度，`width=340` 从 x=150 画到 490，超出 300 的 viewBox。三是本轮报告缺 Step 4 的易读与十二项评分卡、R1 复述和冷读洞数。
+- **Step 4 修复**：相位改为 5 个——8 行跟随（1–8）、10 行跟随（1–10）、12 行跟随（3–12，`2 above`）、翻上去（窗口 1–10，`2 below`）、翻上去后新字到 13（窗口仍 1–10，`3 below`）。deep 的 `On the stage` 删掉「回到末尾又跟随」，改成单独一条「翻上去以后新字照样进来：总数 12→13，窗口停在 1–10，下方的行数 2→3」；「滚回末尾恢复跟随」只在 `In code` 里由 `TestLiveLinesScroll` 说明。caption 改「往上翻后新字照样进来，窗口停在原处」，副标题去掉会与滚动相矛盾的「跟着最新的字」，ARIA／MDX 同步。新增 `VOXT_PILL_DEMO_LINES_ONE_MORE = 13`。
+- **Step 5 修复**：`leftNow`／`nextAdd` 改为 `$derived`；末相 LEFT 归 0、速度显示 `max(2×0,160)=160/s` 且不再挂「下一帧 +5」。手机三条 bar 用 `phoneBarW(v)=v/340×120`，都以 x=150、最大 120 宽画，右端 ≤270。重新生成 transcript（Step 5 现为 `SHOWN 340 / LEFT 0`，不再自相矛盾）。
+- **Step 4 评分卡（作者自评，非协调固定分）**：易读 R1–R6 **12/12**。R1 复述：「话越来越长时，浮窗最多长到十行；再多就留在框里往上滚，跟着最新的话。你往上翻能看到前面的话，新的话照样进来，但窗口不会把你拉回去。」R2 只引入「滚动框里的跟随／保留」；R3 可见窗口、滚动条滑块、跟随、回到末尾都有大白话；R4 readability 7 步 0 机械问题、本步 caption 2 句；R5 行数与高度成对给出（8→188、10→220、12→13）；R6 五相都有对象变化。原十二项 **24/24**：动机延续第 3 步的长高与上限；图上每个名词（窗口、滑块、上方／下方行数）都在本步解释；数字来自 `LinesHeight` 与 `numbers.ts` 构造例；一图一义；颜色（accent 滑块、line 行）单一含义；跟随与翻上两态同布局对照；接第 3 步、引出第 5 步；caption 无修辞；deep 写明扫描与滚轮细节不展开；事实有 `overlay_face.go:198-229`、`live_text_test.go:341-380`、`behavior.md §5.18g`；中文为自写；deep 含 On the stage／In code／Next。冷读洞 **0**：框为何停在 220、前面的行为何还在、翻上去新字去哪、何时恢复跟随、8/10/12/13 是构造例，均有答案。
+- **断言与负控**（`.bot/out/voxt23-step45-audit.mjs`，**16/16**）：Step 4 五相连跑，断言每相 written／窗口／follow／above／below、画出的行数、五相互不相同、第 4→5 相「新字增加但窗口不动」；负控把第 4 相 written 改回 12，检查器报 **3 个失败**。Step 5 桌面末相 `SHOWN 340`、`LEFT 0`、rate `=160/` 不含 280，负控把 LEFT 设 140 会被拒；手机末相 `viewBox 300`、三 bar 右端 270/270/150、宽度 120/120/0，负控 340 宽 bar 判越界。手机 Step 4 相 0–4 在 360／390／430 另测无 SVG 文字出界（`.bot/out/fp-phone-phase4.mjs`）。
+- **硬门（dev 4701）**：`npm run build` **85 页**；`BOOK=voxt ONLY=23 transcript` **7 步、0 flags**；`readability` **7 步 0**；`deep-check 23` **7 步 ok**；`zh-check` all clear；`mobile` 与 `ONLY=23 STEP=4 LANG=zh` 均 **360／390／430 no layout breaks**。代表图 `.bot/out/voxt23-shots/s4-final-phase4.png`（等到 `data-animation-phase=4` 再拍）。
+- **剩余**：Step 4／5 的整章固定复审仍由协调做，本轮不自行关闭 finding；未跑真实 Voxt、模型、CI、GPU、全站回归、辅助技术或主人最终验收；本模型无图像输入，未目检 PNG，结论来自源码、真实 DOM、断言脚本、transcript 与机械门。
+- **提交**：`[d] Animate Voxt pill scroll-follow and fix pace bars`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 14:29 PST · lane d · 修正 Voxt Ch.23 Step 4 的事实：保留与自动跟随
 
 - **触发**：协调指出 `18bf945e` 的 Step 4 把保留规则讲错。它写「只显示最新的十行」、演 `2 dropped`，而 pinned 源码不是这样。复核确认：`Voxt/overlay_face.go:198-229` 的 `liveLines` 把全部文字放进一个 `ui.Scroll` 框，`MaxHeight = LinesMax*LineH`；`follow` 由上一帧是否在末尾决定（`l.follow = l.st.Y >= l.st.MaxY-1`），在末尾时跟最新的字，滚轮往上就停住，滚回末尾再继续。`Voxt/live_text_test.go:341-380` 的 `TestLiveLinesScroll` 往上翻、补新字，断言视图不动，再滚回末尾断言恢复跟随。`Voxt/docs/behavior.md:153`（§5.18g）同样写明超过十行可往上翻。早先的行没有被丢掉，「最新十行」只是跟随时的可见窗口。原稿违反 EVAL 事实核对与绝对词反例门。

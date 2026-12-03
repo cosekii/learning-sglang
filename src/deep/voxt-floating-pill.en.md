@@ -64,7 +64,8 @@ Past ten lines the text scrolls and follows the newest words. Step 4 shows scrol
 - **Eight lines** make the box 188 tall: 28 + 8 + 8 × 16 + 12 + 12.
 - **Ten lines** make it 220: 28 + 8 + 10 × 16 + 12 + 12. This is the tallest it gets.
 - **While following** the newest words sit at the bottom, so the visible window is the last ten; earlier lines are still there, above the window.
-- **Scrolled up** the window shows earlier lines and the scrollbar thumb moves up; new words do not pull the view back down. Back at the bottom it follows again.
+- **Scrolled up** the window shows earlier lines and the scrollbar thumb moves up.
+- **New words while scrolled** keep arriving: the total rises from 12 to 13, but the window stays on lines 1–10, so the count below the window grows from 2 to 3.
 - The number on each row is the line's place in the spoken text, so you can see the window move over the same lines.
 
 ### In code
