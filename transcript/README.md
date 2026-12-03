@@ -85,4 +85,5 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 20 | [Take your library to another Mac](voxt/library-to-another-mac.md) | 6 |
 | voxt | 21 | [Bring the previous Voxt over](voxt/bring-the-previous-voxt.md) | 6 |
 | voxt | 22 | [What Home counted](voxt/what-home-counted.md) | 6 |
-| voxt | 23 | [The page behind every switch](voxt/settings-page.md) | 7 |
+| voxt | 23 | [The pill while you speak](voxt/floating-pill.md) | 6 |
+| voxt | 24 | [The page behind every switch](voxt/settings-page.md) | 7 |

@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: floating-pill
+---
+import FloatingPill from '../../../components/voxt/FloatingPill.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-floating-pill');
+
+<FloatingPill client:load {...voxtNeighbors('floating-pill')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 follows one `overlayMode` field through its five values — `ovHidden`, `ovRecording`, `ovWorking`, `ovNotice`, `ovAnswer` (`Voxt/overlay.go:15-22`). The recording, working and notice looks are the pill's views; the answer is the card (Ch. 19). The values and the fallback to hidden are the whole mode switch (`overlay.go:24-29`).
+
+Step 2 is the pill's geometry from `Voxt/internal/overlay/layout/layout.go`: `IconSlot = 16`, `Gap = 10`, `WaveSlotW = 94`, `RowH = 28` (`:41-45`), so `RowW = 120` (`:46`); `PillPadX = 14`, `PillPadY = 10` (`:49-50`), so `PillW = 148` and `PillH = 48` (`:51-52`). The face is a border box, so the padding subtracts the hairline (`:31-37`); this keeps the icon and waveform within one unit of centred, measured from a picture (`docs/behavior.md` §5.18e, `internal/overlay/ink`).
+
+Step 3 is the live-text geometry: `LivePadX = 20`, `LivePadY = 12`, `LiveGap = 8`, `LineH = 16`, `LiveTextW = 260` (`Voxt/internal/overlay/layout/layout.go:57-63`), so `LiveMaxW = 300` and `LiveH = 76` (`:64-65`). The default multi-line face uses `LinesTextW = 480`, `LinesW = 500`, `LinesMax = 10` (`:70-72`). The width is measured from the real text in `Voxt/overlay_size.go` and applied on the next main-loop pass (`docs/behavior.md` §5.18e).
+
+Step 4 is the answer stream's pace (`Voxt/overlay_stream.go`): `revealFrame = 33 ms`, `revealMin, revealMax = 30, 160` a second, `revealCatchUp = 1 s` (`:16-21`); `revealRunes` clamps `left/revealCatchUp` into that range, and once the model is not live uses `max(2*left/revealCatchUp, revealMax)` so the tail finishes in about a second (`:27-35`). The reason is #3836: a fast model's many chunks made the card jump.
+
+Step 5 is what a session waits for (`Voxt/internal/session/wait.go`): `WaitMic` means the microphone has given no audio, so speech meanwhile is not recorded (`:11-14`); `WaitModel` means the speech model is still opening, so the recording goes on and the text comes late (`:15-19`). `waitOf` says nothing before `Config.WaitNote`, then `WaitMic` while recording with no audio, then `WaitModel` while opening (`:24-38`); `DefaultWaitNote = 400 ms` (`Voxt/internal/session/session.go:373`).
+
+Step 6 is the limit note (`Voxt/session_overlay_state.go:251-264`, #3840): only while recording, in order — the length limit within one minute (with the clock left), the upload size already passed, the upload size within 30 s. The pill takes the first non-empty note.
+
+Constructed parts: the "Good morning" live text, the 340/200-character draft, the 10:00 and 13:00 limits and the 9:18 position are invented examples; the sizes, rates and thresholds are the source's. No Voxt app or model was run.
+
+Source revision: `sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`. The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步追一个 `overlayMode` 字段的五个值：`ovHidden`、`ovRecording`、`ovWorking`、`ovNotice`、`ovAnswer`（`Voxt/overlay.go:15-22`）。录音、处理中、提示是浮窗自己的样子，答案是卡片（第 19 章）。取值和回落到隐藏就是整个模式开关（`overlay.go:24-29`）。
+
+第 2 步是浮窗的几何，出自 `Voxt/internal/overlay/layout/layout.go`：`IconSlot = 16`、`Gap = 10`、`WaveSlotW = 94`、`RowH = 28`（`:41-45`），所以 `RowW = 120`（`:46`）；`PillPadX = 14`、`PillPadY = 10`（`:49-50`），所以 `PillW = 148`、`PillH = 48`（`:51-52`）。盒子是 border-box，内边距要扣掉描边（`:31-37`），所以图标和波形居中误差不超过 1 单位，这是从图片里量出来的（`docs/behavior.md` §5.18e、`internal/overlay/ink`）。
+
+第 3 步是有文字时的几何：`LivePadX = 20`、`LivePadY = 12`、`LiveGap = 8`、`LineH = 16`、`LiveTextW = 260`（`Voxt/internal/overlay/layout/layout.go:57-63`），所以 `LiveMaxW = 300`、`LiveH = 76`（`:64-65`）。默认的多行用 `LinesTextW = 480`、`LinesW = 500`、`LinesMax = 10`（`:70-72`）。宽度在 `Voxt/overlay_size.go` 里按真实文字量，下一轮主循环应用（`docs/behavior.md` §5.18e）。
+
+第 4 步是答案流的速度（`Voxt/overlay_stream.go`）：`revealFrame = 33 ms`、`revealMin, revealMax = 30, 160`（每秒）、`revealCatchUp = 1 s`（`:16-21`）；`revealRunes` 把 `left/revealCatchUp` 夹到这个范围，模型不再实时时用 `max(2*left/revealCatchUp, revealMax)`，让尾巴约一秒内走完（`:27-35`）。原因是 #3836：快的模型块多，卡片每块都跳。
+
+第 5 步是会话在等什么（`Voxt/internal/session/wait.go`）：`WaitMic` 表示麦克风还没给音频，这期间说的话没录进去（`:11-14`）；`WaitModel` 表示语音模型还在打开，录音照常，文字晚点到（`:15-19`）。`waitOf` 在 `Config.WaitNote` 前返回空，之后录音且没听到音频返回 `WaitMic`，打开中返回 `WaitModel`（`:24-38`）；`DefaultWaitNote = 400 ms`（`Voxt/internal/session/session.go:373`）。
+
+第 6 步是上限提醒（`Voxt/session_overlay_state.go:251-264`，#3840）：只在录音时，按顺序——时长上限剩不到一分钟（带剩余时钟）、上传大小已超过、上传大小剩不到 30 秒。浮窗取第一条非空的。
+
+构造的部分：「Good morning」这段实时文字、340／200 字的草稿、10:00 和 13:00 两个上限、9:18 这个位置都是编的例子；尺寸、速度和阈值来自源码。没有真的运行 Voxt app 或模型。
+
+本章源码版本：`sglang-omni origin/main@3ca67c18c90233017d7f6aae9a1d6cd70e2319a8`。精确文件和行号见深入讲解。
+
+</details>
