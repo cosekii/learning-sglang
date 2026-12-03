@@ -315,26 +315,35 @@ $$\text{user} = [\text{大词典的 } \langle glossary\rangle\text{（如有）}
 - 两张卡分别叫 **Default** 和 **Work**。Default 一开始是当前档案，有 3 个词条（`Preeya → Priya`、`MOSS-Transcribe`、`Kubernetes`）；Work 有 2 个（`Ascend → Ascend NPU`、`Sam`）。
 - 蓝色箭头把当前档案的词条送进右边三个去处：语音提示、别名替换、术语表。
 - 一个切换箭头指向 Work；切换后同样的三个去处改读 Work 的词条，Default 的词条原样等着。
-- 底部橙色一条是两个档案共享的：个人词典 Markdown 和说话背景。
+- 底部橙色一条是两个档案共享的：**全词典备注**，也就是第 6 步的个人词典 Markdown，和**说话背景**，说明谁在说、说什么。
 - 只有一个档案时，页面上根本不显示这个选择器（`dictionary_profiles.go:22-25`），所以这一步一开始就有两个。
 
 ### 什么跟着当前档案走，什么不跟
 
 Voxt 的词典仓库读写的是当前档案，所以页面、会话、会议、导入和学习都跟着同一个选择（`Voxt/dictionary_profiles.go:3-7`）。Transcribe、Translate、Rewrite 只拿当前档案的词条去做语音提示、别名替换和语言模型术语表（`Voxt/docs/dictionary-profiles.md:3`）。导入、导出、从选中文字添加、接受的建议，也都落在当前档案。
 
-个人词典 Markdown 和说话背景不是词条，它们在每个档案之间共享（`Voxt/docs/dictionary-profiles.md:9`）。
+两个共享项不是词条，切换当前档案时它们不变（`Voxt/docs/dictionary-profiles.md:9`）：
+
+- **全词典备注**是 `settings.Dictionary.Notes`，也就是第 6 步的个人词典 Markdown：用户写一次的 Markdown，只进语言模型的 system 提示，从不进语音识别（`Voxt/internal/settings/settings.go:296-300`）。
+- **说话背景**是 `settings.Dictionary.SpeechContext`，一段说明这段话的文字（谁在说、说什么），语音模型在收到提示之前拿到它，词典开着关着都发；不接受提示的服务会忽略它（`Voxt/internal/settings/settings.go:291-295`）。
 
 | 东西 | 跟着当前档案？ | 出处 |
 |---|---|---|
 | 词条、别名、备注、开关 | 是 | `Voxt/internal/store/store.go:250-262` |
 | 语音提示、别名替换、术语表 | 是 | `Voxt/docs/dictionary-profiles.md:3` |
 | 导入、导出、从选区添加、接受的建议 | 是 | `Voxt/docs/dictionary-profiles.md:9` |
-| 个人词典 Markdown | 不跟，共享 | `Voxt/docs/dictionary-profiles.md:9` |
-| 说话背景 | 不跟，共享 | `Voxt/docs/dictionary-profiles.md:9` |
+| 全词典备注（第 6 步的 Markdown，`settings.Dictionary.Notes`） | 不跟，共享 | `Voxt/internal/settings/settings.go:296-300` |
+| 说话背景（`settings.Dictionary.SpeechContext`） | 不跟，共享 | `Voxt/internal/settings/settings.go:291-295` |
 
 $$\text{当前档案} = 1,\qquad \text{它喂的去处} = 3,\qquad \text{共享} = 2$$
 
-图上 Default 有 $3$ 个词条，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读 $3$ 个或 $2$ 个词条，不会两边都读。$2$ 个共享项从不切换。
+| 符号 | 是什么 | 出处 |
+|---|---|---|
+| 当前档案 | 同一时间被读取的那一个档案 | `Voxt/docs/dictionary-profiles.md:3` |
+| 它喂的去处 | 语音提示、别名替换、术语表 | `Voxt/docs/dictionary-profiles.md:3` |
+| 共享 | 全词典备注和说话背景 | `Voxt/docs/dictionary-profiles.md:9` |
+
+图上 Default 有 $3$ 个词条，Work 有 $2$ 个；同一时间只有一个当前档案，所以 $3$ 个去处每次只读当前档案的词条，不会两边都读。Default 的提示和术语表显示 `Priya, MOSS-Transcribe, Kubernetes`，Work 显示 `Ascend NPU, Sam`；别名那条只显示映射：Default 是 `Preeya → Priya`，Work 是 `Ascend → Ascend NPU`。$2$ 个共享项从不切换。
 
 ### 新建、切换和删除
 

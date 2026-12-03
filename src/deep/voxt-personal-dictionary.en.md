@@ -325,26 +325,35 @@ The four destinations are covered. The next step groups the rows into named prof
 - Two cards are named **Default** and **Work**. Default starts active with three rows (`Preeya → Priya`, `MOSS-Transcribe`, `Kubernetes`); Work holds two rows (`Ascend → Ascend NPU`, `Sam`).
 - The blue arrows feed the active profile's rows into the three routes on the right: speech hints, alias replacement and the glossary.
 - A switch arrow points at Work; after the switch the same three routes read Work's rows, and Default's rows wait untouched.
-- The orange strip at the bottom is shared by both profiles: the personal-dictionary Markdown and the speech context.
+- The orange strip at the bottom is shared by both profiles: **dictionary notes**, the personal-dictionary Markdown from Step 6, and **speech context**, which says who is speaking and about what.
 - The picker itself is hidden until there is more than one profile (`dictionary_profiles.go:22-25`), so this step starts with two.
 
 ### What follows the active profile, and what does not
 
 Voxt's dictionary repository reads and writes the active profile, so the page, sessions, meetings, imports and learning all follow the same choice (`Voxt/dictionary_profiles.go:3-7`). Transcribe, Translate and Rewrite use only the active profile's entries for speech hints, alias replacement and the language-model glossary (`Voxt/docs/dictionary-profiles.md:3`). Imports, exports, selected-text additions and accepted suggestions apply to the active profile too.
 
-The personal-dictionary Markdown and the speech context are not rows. They stay shared across every profile (`Voxt/docs/dictionary-profiles.md:9`).
+The two shared items are not rows, so they stay the same when the active profile switches (`Voxt/docs/dictionary-profiles.md:9`):
+
+- **dictionary notes** are `settings.Dictionary.Notes`, the personal-dictionary Markdown from Step 6: Markdown the user writes once, going only to the language-model system prompt and never to speech recognition (`Voxt/internal/settings/settings.go:296-300`).
+- **speech context** is `settings.Dictionary.SpeechContext`, free text about the speech (who speaks, about what) that the speech model gets before the hints, with the dictionary on or off; a service that takes no prompt ignores it (`Voxt/internal/settings/settings.go:291-295`).
 
 | Thing | Follows the active profile? | Source |
 |---|---|---|
 | terms, aliases, notes, switches | yes | `Voxt/internal/store/store.go:250-262` |
 | speech hints, alias replacement, glossary | yes | `Voxt/docs/dictionary-profiles.md:3` |
 | imports, exports, selected-text additions, suggestions | yes | `Voxt/docs/dictionary-profiles.md:9` |
-| personal-dictionary Markdown | no, shared | `Voxt/docs/dictionary-profiles.md:9` |
-| speech context | no, shared | `Voxt/docs/dictionary-profiles.md:9` |
+| dictionary notes (Step 6’s Markdown, `settings.Dictionary.Notes`) | no, shared | `Voxt/internal/settings/settings.go:296-300` |
+| speech context (`settings.Dictionary.SpeechContext`) | no, shared | `Voxt/internal/settings/settings.go:291-295` |
 
 $$\text{active profiles} = 1,\qquad \text{routes fed} = 3,\qquad \text{shared} = 2$$
 
-On the stage, Default has $3$ rows and Work has $2$; only one profile is active, so each of the $3$ routes reads $3$ or $2$ rows, never both. The $2$ shared items never switch.
+| Symbol | Meaning | Source |
+|---|---|---|
+| active profiles | the one profile whose rows are read | `Voxt/docs/dictionary-profiles.md:3` |
+| routes fed | speech hints, alias replacement and the glossary | `Voxt/docs/dictionary-profiles.md:3` |
+| shared | dictionary notes and speech context | `Voxt/docs/dictionary-profiles.md:9` |
+
+On the stage, Default has $3$ terms and Work has $2$; only one profile is active, so each of the $3$ routes reads only the active profile's terms, never both. Default's hints and glossary show `Priya, MOSS-Transcribe, Kubernetes`; Work's show `Ascend NPU, Sam`. The alias route shows only the mappings: `Preeya → Priya` for Default, `Ascend → Ascend NPU` for Work. The $2$ shared items never switch.
 
 ### Creating, switching and deleting
 

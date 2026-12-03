@@ -34,8 +34,8 @@
     caption: 'Dictionary-wide notes are free text for the language model. They never reach the recognizer.',
     captionZh: '全词典备注是写给语言模型的自由文字，不会到识别器。',
   }, {
-    caption: 'A dictionary holds named profiles, like Default and Work. Only the active profile feeds the three routes; the Markdown and speech context stay shared.',
-    captionZh: '词典可以分成有名字的档案，比如 Default 和 Work（profile）。只有当前档案的词条进入三个去处；Markdown 和说话背景始终共享。',
+    caption: 'A dictionary holds named profiles, like Default and Work. Only the active profile feeds the three routes; dictionary notes and speaking context stay shared.',
+    captionZh: '词典可以分成有名字的档案，比如 Default 和 Work（profile）。三个去处只读当前档案；全词典备注和说话背景不变。',
   }, {
     caption: 'Hints and alias replacement work without the model; the glossary and dictionary notes do not. How long does Voxt keep the recording?',
     captionZh: '提示和别名替换不需要模型；术语表和全词典备注需要。Voxt 把录音留多久？',
@@ -59,8 +59,8 @@
     en: 'Dictionary-wide settings.Dictionary.Notes is free text, separate from a row’s private store.Term.Note. When enabled, it joins the language model system layers and never goes to the speech model or transcript replacement. Final messages are system, then history, then user; this request input sits only in user. Notes-off keeps the dictionary notes out of the prompt even while the dictionary is on.',
     zh: '整部词典的 settings.Dictionary.Notes 是自由文字，和行内私有的 store.Term.Note 不同。开启时，它作为单独一层进入语言模型的 system，从不去语音模型或文字稿替换。最终消息顺序是 system、history、user，这次请求的输入只在 user 里。即使词典开着，关掉备注也能让全词典备注不进提示。',
   }, {
-    en: 'The dictionary has two named profiles, Default and Work. Default starts active and its rows feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s rows while Default’s rows wait untouched. A strip at the bottom stays shared by both: the personal-dictionary Markdown and the speech context.',
-    zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，它的词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的词条，Default 的词条原样等着。底部一条是两个档案共享的：个人词典 Markdown 和说话背景。',
+    en: 'The dictionary has two named profiles, Default and Work. Default starts active and its three terms feed the three routes: speech hints, alias replacement and the glossary. A switch makes Work active, and the same three routes now read Work’s two terms while Default’s terms wait untouched. A strip at the bottom stays shared by both: dictionary notes, which are the personal-dictionary Markdown from the previous step, and speech context, which says who is speaking and about what.',
+    zh: '词典有两个有名字的档案，Default 和 Work。Default 一开始是当前档案，它的三个词条进入三个去处：语音提示、别名替换和术语表。切换后 Work 成为当前档案，同样的三个去处改读 Work 的两个词条，Default 的词条原样等着。底部一条是两个档案共享的：全词典备注（也就是上一步的个人词典 Markdown）和说话背景（谁在说、说什么）。',
   }, {
     en: 'With the language model off or failing, the speech hints and the alias replacement still work. The glossary and dictionary-wide notes do not, because both ride in the language-model messages. The master dictionary switch turns all four off. The next chapter asks how long Voxt keeps the recording and its history.',
     zh: '语言模型关掉或失败时，语音提示和别名替换仍然有效。术语表和全词典备注不行，因为两者都随语言模型消息发送。词典总开关一关，四个都不走。下一章看 Voxt 把录音和历史留多久。',
@@ -131,7 +131,7 @@
   const focus = $derived(motion[Math.min(phase, motion.length - 1)]);
 </script>
 
-<figure class="viz">
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       <defs>
@@ -538,8 +538,8 @@
           {#if phase >= 4}
             <rect x="20" y="540" width="260" height="80" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="34" y="566" class="rowlabel">{t('shared by every profile', '每个档案共享')}</text>
-            <text x="34" y="592" class="tag">• {t('personal-dictionary Markdown', '个人词典 Markdown')}</text>
-            <text x="34" y="614" class="tag">• {t('speech context', '说话背景')}</text>
+            <text x="34" y="592" class="tag">• {t('notes (Step 6 Markdown)', '备注（第 6 步的 Markdown）')}</text>
+            <text x="34" y="614" class="tag">• {t('speech context: who, about what', '说话背景：谁在说、说什么')}</text>
           {/if}
         {:else}
           <rect x="20" y="72" width="300" height="150" rx="10" fill={phase >= 3 ? 'var(--bg)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--line)' : 'var(--accent)'} stroke-width={phase >= 3 ? 1 : 2} />
@@ -572,13 +572,13 @@
             {@const y = 72 + i * 92}
             <rect x="400" y={y} width="300" height="76" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="414" y={y + 26} class="rowlabel">{name}</text>
-            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend, Sam', 'Ascend、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : ['Priya, MOSS-Transcribe', 'Preeya → Priya', 'Priya, MOSS-Transcribe'][i]}</text>
+            <text x="414" y={y + 54} class="tag">{phase < 1 ? '—' : phase >= 3 ? [t('Ascend NPU, Sam', 'Ascend NPU、Sam'), 'Ascend → Ascend NPU', t('Ascend NPU, Sam', 'Ascend NPU、Sam')][i] : [t('Priya, MOSS-Transcribe, Kubernetes', 'Priya、MOSS-Transcribe、Kubernetes'), 'Preeya → Priya', t('Priya, MOSS-Transcribe, Kubernetes', 'Priya、MOSS-Transcribe、Kubernetes')][i]}</text>
           {/each}
 
           {#if phase >= 4}
             <rect x="20" y="400" width="680" height="60" rx="10" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="34" y="426" class="rowlabel">{t('shared by every profile', '每个档案共享')}</text>
-            <text x="34" y="448" class="tag">{t('personal-dictionary Markdown · speech context', '个人词典 Markdown · 说话背景')}</text>
+            <text x="34" y="448" class="tag">{t('dictionary notes (Step 6’s Markdown) · speech context: who speaks, about what', '全词典备注（第 6 步的 Markdown）· 说话背景：谁在说、说什么')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('dictionary_profiles.go · the active profile', 'dictionary_profiles.go · 当前档案') : t('Source: dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md', '出处：dictionary_profiles.go · store.ActivateProfile() · docs/dictionary-profiles.md')}</text>
