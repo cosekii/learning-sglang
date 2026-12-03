@@ -110,4 +110,4 @@ Clear the history calls `History().DeleteAll(ctx, "")`, which deletes the histor
 
 ### Next
 
-The counts only ever describe text that was delivered. So this page covers the counts, not the share cards built from history — those, and latency from the usage log, are not expanded here. This is the last chapter; the route from Ch. 1's one sentence is complete.
+The counts only ever describe text that was delivered. So this page covers the counts, not the share cards built from history — those, and latency from the usage log, are not expanded here. The story chapters end here; the route from Ch. 1's one sentence is complete. The next page looks at the pill on screen while you speak, then the settings page behind every switch.
