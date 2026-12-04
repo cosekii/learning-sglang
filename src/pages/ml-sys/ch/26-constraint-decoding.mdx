@@ -23,6 +23,8 @@ Step 4 constructs a seven-entry `bool_value` example from the accepted/rejected/
 
 Step 5 uses a balanced-parentheses counter to explain why uncertain entries need parent state. `compiled_grammar_impl.h:37-47` requires parent information for those entries, and `earley_parser.h:177-217` retains rule-start history in parsing equality. The four prefix outcomes follow `test_grammar_matcher_ebnf.py:473-484`, which accepts nested balanced input and rejects unmatched closing braces. `grammar_matcher.cc:466-478` shows the current Earley-based matcher; the persistent-stack description at `:371-402` is explicitly old and is not presented as current.
 
+Step 6 follows XGrammar's generic integration contract at `engine_integration.md:28-67`: after the previous token is accepted, CPU mask generation can overlap GPU forward, but apply waits for both mask and logits before sampling and matcher acceptance. The stage constructs G=8, M=5, A=1 and S=1 ms, giving serial 15 ms and overlapped 10 ms on one scale. These are not SGLang measurements or a claim about every ordinary decode.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +39,7 @@ Step 5 uses a balanced-parentheses counter to explain why uncertain entries need
 第 4 步按 `compiled_grammar_impl.h:37-47,146-162` 的 accepted／rejected／uncertain 分类构造 7 项 `bool_value` 例子。5 项有缓存判断，`true}` 和 `)` 仍不确定。`grammar_matcher.cc:1988-2005` 把 accepted 项复制进结果，`:2060-2075` 对 uncertain 项执行运行时匹配。这个预先缓存例不声称所有文法都提前完整编译；`grammar_compiler.cc:1263-1267` 的动态编译留作范围边界。
 
 第 5 步用括号配对计数解释 uncertain 项为什么需要父状态。`compiled_grammar_impl.h:37-47` 要求这些项读取父信息，`earley_parser.h:177-217` 在解析相等性中保留 rule-start 历史。4 个前缀结果对应 `test_grammar_matcher_ebnf.py:473-484` 接受嵌套配对输入、拒绝未配对右括号的测试。`grammar_matcher.cc:466-478` 显示当前 Earley matcher；`:371-402` 的 persistent-stack 描述已明确标旧，不当作当前机制。
+
+第 6 步依据 XGrammar 通用集成契约 `engine_integration.md:28-67`：上一个 token 被接受后，CPU mask 生成可与 GPU forward 重叠，但 apply 要等待 mask 和 logit 都就绪，再采样并推进 matcher。舞台构造 G=8、M=5、A=1、S=1 毫秒，在同一时间尺得到串行 15 ms 和重叠 10 ms。它们不是 SGLang 实测，也不代表每种普通 decode 的时序。
 
 </details>

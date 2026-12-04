@@ -211,3 +211,46 @@ The current matcher is Earley-based. The source file labels the persistent-stack
 Step 6 opens 3 of 3: generating the next CPU mask beside GPU forward work, then meeting again before apply and sampling.
 
 Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47`, `cpp/earley_parser.h:177-217,310-349`, `cpp/grammar_matcher.cc:371-402,466-478`, `tests/python/test_grammar_matcher_ebnf.py:473-484`.
+
+## Step 6 · 3 of 3: Overlap independent work
+
+**One sentence.** Once the previous token is accepted, the next grammar mask can be computed beside the GPU forward pass because it does not need that pass's logits.
+
+### On the stage
+
+- $G$ is GPU forward, $M$ is CPU mask generation, $A$ is transfer/apply, and $S$ is sample/accept.
+- The serial timeline waits for $G$, then runs $M$, $A$ and $S$: $8+5+1+1=15$ constructed milliseconds.
+- The overlapped timeline starts $G$ and $M$ together. Apply still waits for both the mask and logits, then sampling and matcher acceptance follow.
+- Both timelines use the same millisecond scale and the same four operations.
+
+### Formula and symbols
+
+$$T_{serial}=G+M+A+S=8+5+1+1=15\ \mathrm{ms}$$
+
+$$T_{overlap}=\max(G,M)+A+S=\max(8,5)+1+1=10\ \mathrm{ms}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $G$ | GPU forward producing current logits | XGrammar integration guide |
+| $M$ | CPU generation of the next token mask | Matcher state after previous acceptance |
+| $A$ | Transfer and apply mask to logits | Integration dependency |
+| $S$ | Sample and accept a token | Advances matcher state |
+
+### The numbers on the stage
+
+| Timeline | Computation | Constructed total |
+|---|---|---:|
+| Serial | $8+5+1+1$ | 15 ms |
+| Overlap | $\max(8,5)+1+1$ | 10 ms |
+
+The overlap hides five milliseconds of CPU mask work in this idealized example. It does not remove $M$, $A$ or $S$, and apply cannot start until both inputs are ready.
+
+### Scope
+
+These are constructed durations using XGrammar's integration pattern, not measured SGLang timings. The figure does not claim that every ordinary SGLang decode overlaps this work in the same way. Compilation/prefill overlap and speculative-verify scheduling are **not expanded in this deep dive**.
+
+### Next
+
+Step 7 increases the mask duration beyond GPU forward to show which waiting overlap cannot remove.
+
+Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/using_xgrammar/engine_integration.md:28-67`.

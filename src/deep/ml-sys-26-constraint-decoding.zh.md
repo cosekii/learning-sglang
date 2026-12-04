@@ -211,3 +211,46 @@ $$\text{接受 `(`}\implies u\leftarrow u+1,\qquad \text{接受 `)`}\implies u\l
 第 6 步打开 3 of 3：在 GPU forward 旁边生成下一份 CPU mask，然后在 apply 和采样前重新会合。
 
 来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47`、`cpp/earley_parser.h:177-217,310-349`、`cpp/grammar_matcher.cc:371-402,466-478`、`tests/python/test_grammar_matcher_ebnf.py:473-484`。
+
+## 第 6 步 · 3 of 3：重叠独立工作
+
+**一句话。** 上一个 token 被接受后，下一份文法 mask 不需要本次 GPU forward 的 logit，因此能与这次 forward 一起算。
+
+### 图上是什么
+
+- $G$ 是 GPU forward，$M$ 是 CPU mask 生成，$A$ 是传输并应用 mask，$S$ 是采样并接受 token。
+- 串行时间线先等 $G$，再执行 $M$、$A$、$S$：$8+5+1+1=15$ 构造毫秒。
+- 重叠时间线同时启动 $G$ 和 $M$。apply 仍要等待 mask 和 logit 都就绪，然后才采样并推进 matcher 状态。
+- 两条时间线使用同一把毫秒尺和同样四个操作。
+
+### 公式与符号
+
+$$T_{serial}=G+M+A+S=8+5+1+1=15\ \mathrm{ms}$$
+
+$$T_{overlap}=\max(G,M)+A+S=\max(8,5)+1+1=10\ \mathrm{ms}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $G$ | 产生当前 logit 的 GPU forward | XGrammar 集成指南 |
+| $M$ | 下一 token mask 的 CPU 生成 | 上一个 token 接受后的 matcher 状态 |
+| $A$ | 把 mask 传输并应用到 logit | 集成依赖 |
+| $S$ | 采样并接受一个 token | 推进 matcher 状态 |
+
+### 代入图上的数
+
+| 时间线 | 计算 | 构造总时长 |
+|---|---|---:|
+| 串行 | $8+5+1+1$ | 15 ms |
+| 重叠 | $\max(8,5)+1+1$ | 10 ms |
+
+这个理想例把 5 毫秒 CPU mask 工作藏进 GPU 时间，但没有删掉 $M$、$A$ 或 $S$。mask 和 logit 都准备好之前，apply 不能开始。
+
+### 范围
+
+这些时长是 XGrammar 集成模式下的构造值，不是 SGLang 实测。图不声称普通 SGLang decode 都以同样方式重叠。编译与 prefill 的 overlap、speculative-verify 调度**不在本步展开**。
+
+### 接下来
+
+第 7 步让 mask 时间超过 GPU forward，看看 overlap 仍留下哪段等待。
+
+来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/using_xgrammar/engine_integration.md:28-67`。
