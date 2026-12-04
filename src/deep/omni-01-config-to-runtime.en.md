@@ -270,7 +270,7 @@ Step 7 isolates the branch where a child remains alive after the first timed joi
 
 - This is a new constructed run with one process group and one live child. It is not Step 6's run where all five children exited.
 - `terminate()` asks a child to exit. `kill()` forces it to stop. `join(timeout=N)` waits up to `N` seconds for an exit; the timeout does not prove that an exit happened.
-- The phases show one call or check at a time: `terminate()`, the first timed `join()`, the liveness check, `kill()`, the second timed `join()`, then `close_control_channels()`.
+- The phases show one call or check at a time: `terminate()`, the first timed `join()`, the liveness check, `kill()`, the second timed `join()`'s return, then `close_control_channels()`.
 - The red state records the result of the check after the first join: the child was alive at that check. Orange marks work in progress: a running call or the child's stop after a signal. Blue means a call returned. Gray marks a call not reached. Each colored swatch sits beside the state it explains.
 - The child card has no status color before cleanup or after the second join. Its final `exit NOT PROVED` state is deliberate: the implementation makes no later `is_alive()` call. A returned second join does not prove that the child exited.
 
