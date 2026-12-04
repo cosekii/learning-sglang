@@ -51,8 +51,8 @@
     mobileFoot: 'Current Earley matcher · history noted.', mobileFootZh: '当前 Earley matcher · 另记历史边界。',
     phaseCount: 6, desktopH: 690, phoneH: 820,
   }, {
-    caption: 'The next mask depends on the previous accepted token, not current logits. CPU work can overlap GPU forward.',
-    captionZh: '下一份 mask 由上一个 token 决定，不等当前 logit。CPU 工作可与 GPU forward 重叠。',
+    caption: 'The next mask uses retained parser state, not current logits. CPU work can overlap GPU forward.',
+    captionZh: '下一份 mask 用保留的解析状态，不用当前 logit。CPU 工作可与 GPU forward 重叠。',
     title: '3 of 3 · Overlap independent work', titleZh: '3 of 3 · 重叠独立工作',
     mobileTitle: '3 of 3 · overlap work', mobileTitleZh: '3 of 3 · 重叠工作',
     foot: 'XGrammar integration pattern · constructed ms · not an SGLang timing claim.', footZh: 'XGrammar 集成模式 · 构造毫秒 · 不声称 SGLang 实测时序。',
@@ -267,6 +267,7 @@
           <text x="30" y="80" class="tiny">A = apply · 1 ms · S = sample + accept · 1 ms</text>
         {/if}
         <text x={phone ? 266 : 660} y={phone ? 112 : 80} text-anchor="end" class="tiny">{timeScale} px/ms</text>
+        <text x={phone ? 18 : 30} y={phone ? 134 : 104} class="tiny">{phone ? t('accepted token → parser state → mask', 'token 接受 → 解析状态 → mask') : t('accepted token → retained parser state → next mask', 'token 接受 → 保留的解析状态 → 下一份 mask')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
           <text x={phone ? 20 : 30} y={phone ? 150 : 122} class="small strong">{t('SERIAL', '串行')}</text>
           <rect data-serial="G" x={timeX} y={phone ? 170 : 140} width={T.gpuMs * timeScale} height="48" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />

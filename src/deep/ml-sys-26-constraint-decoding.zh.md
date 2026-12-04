@@ -218,6 +218,7 @@ $$\text{接受 `(`}\implies u\leftarrow u+1,\qquad \text{接受 `)`}\implies u\l
 
 ### 图上是什么
 
+- 上一个 token 被接受后，保留的解析状态随之更新。下一份 mask 由这个状态决定，不由当前 logit 决定。
 - $G$ 是 GPU forward，$M$ 是 CPU mask 生成，$A$ 是传输并应用 mask，$S$ 是采样并接受 token。
 - 串行时间线先等 $G$，再执行 $M$、$A$、$S$：$8+5+1+1=15$ 构造毫秒。
 - 重叠时间线同时启动 $G$ 和 $M$。apply 仍要等待 mask 和 logit 都就绪，然后才采样并推进 matcher 状态。

@@ -218,6 +218,7 @@ Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compil
 
 ### On the stage
 
+- The previous accepted token advances the retained parser state. That state determines the next mask; the current logits do not.
 - $G$ is GPU forward, $M$ is CPU mask generation, $A$ is transfer/apply, and $S$ is sample/accept.
 - The serial timeline waits for $G$, then runs $M$, $A$ and $S$: $8+5+1+1=15$ constructed milliseconds.
 - The overlapped timeline starts $G$ and $M$ together. Apply still waits for both the mask and logits, then sampling and matcher acceptance follow.
