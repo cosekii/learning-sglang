@@ -58,9 +58,9 @@ $$C_{naive}=V\times T=128,000\times4=512,000$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $z_i$ | token $i$ 被 mask 后的 logit | 构造教学值与 `masked_fill_` |
-| $p_i$ | softmax 后的概率 | 采样阶段 |
-| $V$ | 词表大小 | 来源文章的 128,000-token 例 |
+| $z_i$ | token $i$ 被 mask 后的模型分数 | 构造教学值与 `masked_fill_` |
+| $p_i$ | softmax 后的概率 | 采样阶段，也就是选一个 token |
+| $V$ | vocabulary 中的 token 选项数 | 来源文章的 128,000-token 例 |
 | $T$ | 生成的 token 数 | 本成本例的 4 个 |
 | $C_{naive}$ | 优化前的全词表检查数 | $V\times T$ |
 

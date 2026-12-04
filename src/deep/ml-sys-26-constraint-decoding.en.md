@@ -58,9 +58,9 @@ $$C_{naive}=V\times T=128,000\times4=512,000$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $z_i$ | Logit for token $i$ after masking | Constructed toy values and `masked_fill_` |
-| $p_i$ | Probability after softmax | Sampling stage |
-| $V$ | Vocabulary size | Source article's 128,000-token example |
+| $z_i$ | The model's score for token $i$ after masking | Constructed toy values and `masked_fill_` |
+| $p_i$ | Probability after softmax | Sampling stage, which picks one token |
+| $V$ | Number of token choices in the vocabulary | Source article's 128,000-token example |
 | $T$ | Generated token count | Four for this cost example |
 | $C_{naive}$ | Full-vocabulary checks before optimization | $V\times T$ |
 

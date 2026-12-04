@@ -136,12 +136,18 @@
         </g>
       {/if}
       {#if step === 1}
-        <text x={phone ? 18 : 30} y={phone ? 50 : 58} class="label">{phone ? t('6 toy entries · valid: true / false', '6 个教学项 · 合法：true / false') : t('6 toy entries from a 128,000-token vocabulary · prefix {"ok":', '128,000-token 词表中的 6 个教学项 · 前缀 {"ok":')}</text>
-        {#if phone}<text x="18" y="72" class="tiny">{t('after the prefix {"ok":', '在前缀 {"ok": 之后')}</text>{/if}
-        <text x={phone ? 30 : 60} y="100" class="tiny strong">token</text>
-        <text x={phone ? 120 : 280} y="100" class="tiny strong">logit</text>
-        <text x={phone ? 180 : 430} y="100" class="tiny strong">{phone ? t('after', '后') : t('masked', 'mask 后')}</text>
-        <text x={phone ? 252 : 640} y="100" text-anchor="end" class="tiny strong">{phone ? t('prob', '概率') : t('probability', '概率')}</text>
+        {#if phone}
+          <text x="18" y="50" class="label">{t('prefix {"ok": · 6 toy tokens', '前缀 {"ok": · 6 个教学 token')}</text>
+          <text x="18" y="72" class="tiny">{t('vocabulary = all token choices', 'vocabulary = 全部 token 选项')}</text>
+          <text x="18" y="92" class="tiny">{t('logit = token score · sample = pick one', 'logit = token 分数 · sample = 选一个')}</text>
+        {:else}
+          <text x="30" y="58" class="label">{t('6 toy entries from a 128,000-token vocabulary · prefix {"ok":', '128,000-token 词表中的 6 个教学项 · 前缀 {"ok":')}</text>
+          <text x="30" y="82" class="tiny">{t('vocabulary = all token choices · logit = token score · sample = pick one', 'vocabulary = 全部 token 选项 · logit = token 分数 · sample = 选一个')}</text>
+        {/if}
+        <text x={phone ? 30 : 60} y={phone ? 120 : 100} class="tiny strong">token</text>
+        <text x={phone ? 120 : 280} y={phone ? 120 : 100} class="tiny strong">logit</text>
+        <text x={phone ? 180 : 430} y={phone ? 120 : 100} class="tiny strong">{phone ? t('after', '后') : t('masked', 'mask 后')}</text>
+        <text x={phone ? 252 : 640} y={phone ? 120 : 100} text-anchor="end" class="tiny strong">{phone ? t('prob', '概率') : t('probability', '概率')}</text>
         {#each [
           { token: 'true', before: '0', after: '0', prob: '0.5', valid: true },
           { token: 'false', before: '0', after: '0', prob: '0.5', valid: true },
@@ -150,7 +156,7 @@
           { token: '}', before: '2', after: '−∞', prob: '0', valid: false },
           { token: '"', before: '1', after: '−∞', prob: '0', valid: false },
         ] as item, i}
-          {@const y = phone ? 122 + i * 68 : 122 + i * 62}
+          {@const y = phone ? 142 + i * 68 : 122 + i * 62}
           <rect data-vocab-row={item.token} x={phone ? 20 : 40} {y} width={phone ? 260 : 640} height={phone ? 54 : 48} rx="7" fill={item.valid ? 'var(--accent-soft)' : phase >= 1 ? 'var(--bg)' : 'var(--panel)'} stroke={item.valid ? 'var(--accent)' : phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
           <text x={phone ? 30 : 60} y={y + 30} class="mono">{item.token}</text>
           <text x={phone ? 120 : 280} y={y + 30} class="mono">{item.before}</text>
