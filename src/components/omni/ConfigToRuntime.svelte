@@ -48,6 +48,9 @@
     READY_GROUP_STARTUP_GROUPS,
     READY_GROUP_STARTUP_GROUP_COUNT,
     READY_GROUP_STARTUP_READY_COUNT,
+    FAILED_START_STUBBORN_CHILD_COUNT,
+    FAILED_START_FIRST_JOIN_TIMEOUT_S,
+    FAILED_START_SECOND_JOIN_TIMEOUT_S,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -70,6 +73,9 @@
   }, {
     caption: `In this example, the failed runner stops five live children and closes its resources. The code that called start() then receives the original error.`,
     captionZh: `本例中，runner 清理五个存活的子进程和自己的资源。调用 start() 的程序随后收到原报错。`,
+  }, {
+    caption: `In a new failed start, one child is alive after join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}). The runner kills it, waits again, then closes that group's channels.`,
+    captionZh: `另一次失败启动中，一个子进程在 join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) 后仍存活。runner 调用 kill，再等一次，随后关闭这组控制通道。`,
   }, {
     caption: `Weight sharing starts the first process, then the second. Registration waits for both waves.`,
     captionZh: `共享权重时，第一个进程先启动，第二个后启动。注册要等两批都就绪。`,
@@ -104,7 +110,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, 5, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 6, 6, 6, 5, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 5, 8, 7, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 6, 6, 6, 5, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -134,7 +140,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 660 : step === 5 ? 680 : step === 6 ? 660 : step === 7 || step === 8 ? 560 : step === 10 || step === 13 ? 700 : step === 11 ? 640 : step >= 9 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 660 : step === 5 || step === 6 ? 680 : step === 7 ? 660 : step === 8 || step === 9 ? 560 : step === 11 || step === 14 ? 700 : step === 12 ? 640 : step >= 10 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -250,11 +256,31 @@
       ? (phase >= 3 ? t(`startup error · ${name} exited`, `启动报错 · ${name} 已退出`) : phase >= 2 ? t('stays on the list after exiting', '退出后仍留在名单中') : phase >= 1 ? t('added to the ready list', '加入就绪名单') : t('the runner is waiting', 'runner 正在等待'))
       : (phase >= 4 ? t('runner stops waiting; process keeps starting', 'runner 停止等待；进程继续启动') : t('runner is waiting', 'runner 正在等待')),
   })));
+  const stubbornRows = $derived([
+    { key: 'terminate', code: 'terminate()', doneAt: 1, activeAt: -1, alertAt: -1, done: t('signal sent', '已发退出信号'), active: '', alert: '', pending: t('not called', '尚未调用') },
+    { key: 'join5', code: `join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S})`, doneAt: 99, activeAt: 2, alertAt: 3, done: t('returned', '已返回'), active: t(`waiting up to ${FAILED_START_FIRST_JOIN_TIMEOUT_S} s`, `最多等 ${FAILED_START_FIRST_JOIN_TIMEOUT_S} 秒`), alert: t('returned · alive at that check', '已返回 · 当时检查仍存活'), pending: t('not called', '尚未调用') },
+    { key: 'kill', code: 'kill()', doneAt: 4, activeAt: -1, alertAt: -1, done: t('signal sent', '已发强制停止信号'), active: '', alert: '', pending: t('not called', '尚未调用') },
+    { key: 'join2', code: `join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S})`, doneAt: 5, activeAt: -1, alertAt: -1, done: t('returned · no later exit check', '已返回 · 不再检查是否退出'), active: '', alert: '', pending: t('not called', '尚未调用') },
+    { key: 'channels', code: 'close_control_channels()', doneAt: 6, activeAt: -1, alertAt: -1, done: t('channels closed', '控制通道已关闭'), active: '', alert: '', pending: t('not reached · channels open', '尚未走到 · 通道开着') },
+  ].map((row) => ({
+    ...row,
+    state: phase >= row.alertAt && row.alertAt >= 0 ? 'failed' : phase >= row.doneAt ? 'done' : phase === row.activeAt ? 'current' : 'pending',
+    detail: phase >= row.alertAt && row.alertAt >= 0 ? row.alert : phase >= row.doneAt ? row.done : phase === row.activeAt ? row.active : row.pending,
+  })));
+  const stubbornChild = $derived(phase >= 5
+    ? { state: 'neutral', title: t(`exit NOT PROVED after join ${FAILED_START_SECOND_JOIN_TIMEOUT_S}`, `join ${FAILED_START_SECOND_JOIN_TIMEOUT_S} 后仍未证明退出`), detail: t('no new is_alive() check', '不再调用 is_alive()') }
+    : phase === 4
+      ? { state: 'current', title: t('kill() sent', '已调用 kill()'), detail: t('the second wait comes next', '接下来进行第二次等待') }
+      : phase >= 3
+        ? { state: 'failed', title: t(`STILL ALIVE after join ${FAILED_START_FIRST_JOIN_TIMEOUT_S}`, `join ${FAILED_START_FIRST_JOIN_TIMEOUT_S} 后仍存活`), detail: t('this is what is_alive() reports', '这是 is_alive() 检查的结果') }
+        : phase >= 1
+          ? { state: 'current', title: t(`${FAILED_START_STUBBORN_CHILD_COUNT} child alive`, `${FAILED_START_STUBBORN_CHILD_COUNT} 个子进程存活`), detail: t('terminate() sent', '已调用 terminate()') }
+          : { state: 'neutral', title: t(`${FAILED_START_STUBBORN_CHILD_COUNT} child alive`, `${FAILED_START_STUBBORN_CHILD_COUNT} 个子进程存活`), detail: t('before child cleanup', '子进程清理前') });
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? t('gen@r0 becomes ready, then dies while gen@r1 is still starting. wait_wave_ready() raises after checking the persistent ready list. Its finally block cancels the remaining wait without stopping the second process. Registration is not reached and started stays false', 'gen@r0 先就绪，随后在 gen@r1 仍启动时退出。wait_wave_ready() 检查一直保留的就绪名单后发现退出并报错。finally 取消剩余等待，但不停止第二个进程。不会执行注册，started 保持 false') : step === 5 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 6 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 7 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 8 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 10 ? t(`factory.gpu_id: ${FACTORY_GPU_ID} passes two file checks, but configuration validation refuses the placement-owned name before the worker. Removing that line lets placement inject gpu_id = ${PLACEMENT_GPU_ID} into the declared factory parameter`, `factory.gpu_id: ${FACTORY_GPU_ID} 通过前两关，配置校验却在 worker 前拒绝这个 placement 持有的名字。删掉该行后，placement 向工厂声明的参数注入 gpu_id = ${PLACEMENT_GPU_ID}`) : step === 11 ? t(`A factory accepting only model_path is refused with gpu = ${MISSING_GPU_ID_TEST_GPU_ID} because placement cannot deliver gpu_id. With gpu = None, argument resolution returns model_path = ${MISSING_GPU_ID_MODEL_PATH} and leaves gpu_id absent`, `只接受 model_path 的工厂在 gpu = ${MISSING_GPU_ID_TEST_GPU_ID} 时被拒，因为 placement 无法交付 gpu_id。gpu = None 时，参数解析返回 model_path = ${MISSING_GPU_ID_MODEL_PATH}，不包含 gpu_id`) : step === 12 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : step === 13 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 14 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? t('gen@r0 becomes ready, then dies while gen@r1 is still starting. wait_wave_ready() raises after checking the persistent ready list. Its finally block cancels the remaining wait without stopping the second process. Registration is not reached and started stays false', 'gen@r0 先就绪，随后在 gen@r1 仍启动时退出。wait_wave_ready() 检查一直保留的就绪名单后发现退出并报错。finally 取消剩余等待，但不停止第二个进程。不会执行注册，started 保持 false') : step === 5 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 6 ? t(`A separate failed start has one child alive after join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}). The runner calls kill(), waits with join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}), then closes the group's control channels. The second join can return without proving the child exited`, `另一次失败启动中，一个子进程在 join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) 后仍存活。runner 调用 kill()，再用 join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}) 等待，随后关闭这组控制通道。第二次 join 返回也不能证明子进程退出`) : step === 7 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 8 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 9 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 11 ? t(`factory.gpu_id: ${FACTORY_GPU_ID} passes two file checks, but configuration validation refuses the placement-owned name before the worker. Removing that line lets placement inject gpu_id = ${PLACEMENT_GPU_ID} into the declared factory parameter`, `factory.gpu_id: ${FACTORY_GPU_ID} 通过前两关，配置校验却在 worker 前拒绝这个 placement 持有的名字。删掉该行后，placement 向工厂声明的参数注入 gpu_id = ${PLACEMENT_GPU_ID}`) : step === 12 ? t(`A factory accepting only model_path is refused with gpu = ${MISSING_GPU_ID_TEST_GPU_ID} because placement cannot deliver gpu_id. With gpu = None, argument resolution returns model_path = ${MISSING_GPU_ID_MODEL_PATH} and leaves gpu_id absent`, `只接受 model_path 的工厂在 gpu = ${MISSING_GPU_ID_TEST_GPU_ID} 时被拒，因为 placement 无法交付 gpu_id。gpu = None 时，参数解析返回 model_path = ${MISSING_GPU_ID_MODEL_PATH}，不包含 gpu_id`) : step === 13 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : step === 14 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 15 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -556,8 +582,43 @@
         {/if}
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Rows group work by type; all five exit; calls return.' : 'Rows group work by resource type; all five children exit and every call returns.', '按资源类型分相；五个子进程都退出，调用都返回。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: a shared-weight start uses two waves.', '下一步：共享权重的启动分两批。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: one child stays alive after the first wait.', '下一步：一个子进程在第一次等待后仍存活。')}</text>
       {:else if step === 6}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'NEW RUN · one live child' : 'NEW RUN · one group, one live child', phone ? '新例 · 一个存活子进程' : '另一次失败启动 · 一组一个存活子进程')}</text>
+      {#if phone}
+        <text x="16" y="42" class="tag">{t('terminate() = ask the child to exit', 'terminate() = 让子进程退出')}</text>
+        <text x="16" y="60" class="tag">{t('kill() = force the child to stop', 'kill() = 强制子进程停止')}</text>
+        <text x="16" y="78" class="tag">{t('join(timeout=N) = wait up to N seconds', 'join(timeout=N) = 最多等 N 秒')}</text>
+      {:else}
+        <text x="20" y="46" class="tag">{t('terminate() = ask the child to exit · kill() = force it to stop', 'terminate() = 让子进程退出 · kill() = 强制它停止')}</text>
+        <text x="20" y="64" class="tag">{t('join(timeout=N) = wait up to N seconds for the child to exit', 'join(timeout=N) = 等子进程退出，最多等 N 秒')}</text>
+      {/if}
+      <rect x={phone ? 8 : 16} y={phone ? 94 : 88} width={phone ? 284 : 208} height={phone ? 142 : 256} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 20 : 28} y={phone ? 116 : 110} class="rowlabel">{t('THE CHILD', '这个子进程')}</text>
+      <g data-stubborn-child data-state={stubbornChild.state}>
+        <rect x={phone ? 16 : 28} y={phone ? 128 : 124} width={phone ? 268 : 184} height={phone ? 88 : 100} rx="8" fill={stubbornChild.state === 'neutral' ? 'var(--bg)' : startupFill(stubbornChild.state)} stroke={stubbornChild.state === 'neutral' ? 'var(--line)' : startupStroke(stubbornChild.state)} />
+        {#if stubbornChild.state !== 'neutral'}
+          <rect data-legend-swatch={stubbornChild.state} x={phone ? 26 : 38} y={phone ? 140 : 136} width="10" height="10" rx="2" fill={startupFill(stubbornChild.state)} stroke={startupStroke(stubbornChild.state)} />
+        {/if}
+        <text data-stubborn-child-title x={stubbornChild.state === 'neutral' ? (phone ? 26 : 38) : (phone ? 44 : 56)} y={phone ? 150 : 148} class="tag strong">{stubbornChild.title}</text>
+        <text data-stubborn-child-detail x={phone ? 26 : 38} y={phone ? 174 : 174} class="tag">{stubbornChild.detail}</text>
+        <text x={phone ? 26 : 38} y={phone ? 198 : 204} class="tag">{t('join() can return before exit', 'join() 可能在子进程退出前返回')}</text>
+      </g>
+      <rect x={phone ? 8 : 240} y={phone ? 250 : 88} width={phone ? 284 : 464} height={phone ? 336 : 256} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 20 : 252} y={phone ? 272 : 110} class="rowlabel">{t('CLEANUP IN THIS GROUP', '这一组里的清理')}</text>
+      {#each stubbornRows as row, i}
+        {@const y = phone ? 286 + i * 58 : 122 + i * 42}
+        <g data-stubborn-row={row.key} data-state={row.state}>
+          <rect x={phone ? 16 : 250} y={y} width={phone ? 268 : 444} height={phone ? 48 : 34} rx="7" fill={startupFill(row.state)} stroke={startupStroke(row.state)} />
+          <text x={phone ? 26 : 260} y={y + (phone ? 17 : 14)} class="mono strong">{row.code}</text>
+          <rect data-legend-swatch={row.state} x={phone ? 26 : 260} y={y + (phone ? 27 : 21)} width="8" height="8" rx="2" fill={startupFill(row.state)} stroke={startupStroke(row.state)} />
+          <text data-stubborn-detail x={phone ? 42 : 274} y={y + (phone ? 39 : 29)} class="tag">{row.detail}</text>
+        </g>
+      {/each}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? `${FAILED_START_FIRST_JOIN_TIMEOUT_S} and ${FAILED_START_SECOND_JOIN_TIMEOUT_S} are wait limits, not measured times.` : `Source-derived branch; ${FAILED_START_FIRST_JOIN_TIMEOUT_S} and ${FAILED_START_SECOND_JOIN_TIMEOUT_S} are timeout arguments, not measured durations.`, `${FAILED_START_FIRST_JOIN_TIMEOUT_S} 和 ${FAILED_START_SECOND_JOIN_TIMEOUT_S} 是等待上限，不是实测耗时。`)}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: a shared-weight start uses two waves.', '下一步：共享权重的启动分两批。')}</text>
+      {:else if step === 7}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
       <text x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'One GPU · two waves' : 'Constructed · one GPU · two processes share weights', '同一块 GPU · 两批启动')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('weight sharing = processes use the same model weights', '共享权重 = 多个进程使用同一份模型权重')}</text>
@@ -602,7 +663,7 @@
         {#if !phone}<text x={startedPanel.x + 20} y={startedPanel.y + 82} class="tag">{phase >= 6 ? t('next: draw that route', '下一步：画出这条路线') : t('registration comes first', '先完成注册')}</text>{/if}
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed example · code order, not a model launch.', '构造例 · 展示代码顺序，不是本机模型运行。')}</text>
-      {:else if step === 7}
+      {:else if step === 8}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -650,7 +711,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar: preprocessing, image_encoder, audio_encoder', '另外 3 条输入交接都到 talker_ar：preprocessing、image_encoder、audio_encoder')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show data flow, not strict timing.', '箭头表示数据流向，不代表严格先后。')}</text>
-      {:else if step === 8}
+      {:else if step === 9}
       <defs>
         <marker id="prune-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -699,7 +760,7 @@
         <text data-pruning="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show request dependencies, not strict timing.', '箭头表示本请求的数据依赖，不代表严格先后。')}</text>
-      {:else if step === 9}
+      {:else if step === 10}
       <defs>
         <marker id="check-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
@@ -785,7 +846,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Optional placement defaults use the signature.' : 'An explicit factory kwarg the factory does not declare is refused; optional placement defaults are injected only when declared.', phone ? 'placement 可选默认值按签名处理' : '显式 factory kwarg 若未声明会被拒绝；placement 可选默认值只在声明时注入。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
-      {:else if step === 10}
+      {:else if step === 11}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Who owns gpu_id?' : 'Placement owns the GPU number', phone ? 'gpu_id 归谁管？' : 'GPU 编号由 placement 持有')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'placement = picks the GPU · factory.* = factory values' : 'placement = chooses each stage’s GPU · factory.* = values for the stage factory', phone ? 'placement = 选 GPU · factory.* = 给工厂的值' : 'placement = 给每个 stage 选 GPU · factory.* = 交给 stage 工厂的值')}</text>
@@ -893,7 +954,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Other reserved names: see the deep dive.' : 'Only gpu_id is drawn; two other placement-owned names stay in the deep dive.', '图上只画 gpu_id；另外两个 placement 保留名写在深入讲解。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Positive control is source-derived; no launch.' : 'Public refusal test + source-derived positive control; no model launch.', '公开拒绝测试 + 源码推演的通过对照；没有启动模型。')}</text>
-      {:else if step === 11}
+      {:else if step === 12}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'One signature, two placements' : 'GPU placement needs a gpu_id destination', phone ? '一个签名，两种摆放' : 'GPU placement 需要接收 gpu_id 的参数')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('The factory declares model_path, not gpu_id', '工厂声明了 model_path，没有 gpu_id')}</text>
@@ -970,7 +1031,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'No replica_devices in this pair.' : 'No replica_devices in this pair; that separate guard is not drawn.', '本例没有 replica_devices；另一项检查不在图中。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Argument resolution only; no factory invocation.' : 'Public argument-resolution tests; no factory invocation or model launch.', '只解析参数，不调用工厂或启动模型。')}</text>
-      {:else if step === 12}
+      {:else if step === 13}
       <defs>
         <marker id="engine-author-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
@@ -1080,7 +1141,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Mappings merge by key; this example has no duplicate key.', '映射按设置名合并；本例没有重名设置。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed from the public unit test; no model launch.', '取自公开单元测试的构造例，没有启动模型。')}</text>
-      {:else if step === 13}
+      {:else if step === 14}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 2 · value type' : "Gate 2 checks the file's value type", phone ? '第二关 · 值类型' : '第二关检查文件里的值类型')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('int = whole numbers · float = decimals · bool = true/false', 'int = 整数 · float = 小数 · bool = 真／假')}</text>
@@ -1152,7 +1213,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Integer 32 passes gate 2 only; later validation still applies.', '整数 32 只通过第二关；后续校验仍会执行。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Bool is refused on this int field; bool-enabled fields differ.', '这个 int 字段拒绝 bool；允许 bool 的字段另算。')}</text>
-      {:else if step === 14}
+      {:else if step === 15}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('One set key reaches gate 3', '同一个设置键走到第三关')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('factory.* = values meant for the stage factory', 'factory.* = 准备交给 stage 工厂的值')}</text>
