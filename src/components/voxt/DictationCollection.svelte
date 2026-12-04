@@ -12,7 +12,6 @@
     VOXT_COLLECT_DEMO_SECONDS,
     VOXT_COLLECT_DEMO_WAV_BYTES,
     VOXT_COLLECT_SKIP_REASON_COUNT,
-    VOXT_COLLECT_ZIP_FILE_COUNT,
     VOXT_HISTORY_KEEP_DAYS,
     VOXT_PCM_BYTES_PER_SECOND,
     VOXT_WAV_HEADER_BYTES,
@@ -30,8 +29,8 @@
     caption: 'The export script reads the database without writing. It keeps finished Transcribe entries with text and a recording, and counts the rest.',
     captionZh: '导出脚本只读数据库，不写入。只留完成的识别条目：有文字、有录音；其他都计数。',
   }, {
-    caption: 'A local page lists the entries. Leave out what you want, add an alias and consent, and pack one zip yourself.',
-    captionZh: '本机的页面列出条目。不要的取消勾选，填代号、勾同意，打成 zip。',
+    caption: 'A local page lists the entries; untick what you do not want to share. Add an alias and consent, then pack one zip.',
+    captionZh: '本机页面列出条目；不要分享的取消勾选。填代号、勾同意，再打成 zip。',
   }];
   const ariaLabels = [{
     en: 'The picture builds one benchmark item from three parts, each filling in place: the recording shows a waveform and 32,000 bytes, the recognised text fills, and the delivered text fills. A counter goes from zero to three parts, a bracket groups them into one item, and a dashed box marks that the item stays on this Mac until the person hands in a zip.',
@@ -43,8 +42,8 @@
     en: 'The picture builds in order: the database file with a read-only lock; rows queue up; each row moves to a verdict chip and a counter. One finished Transcribe row with text and a recording reads IN; four other rows read left out with reasons: not Transcribe, imported from Voxt 1.x, not done, and no saved recording. The counters show one in and four left out.',
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
   }, {
-    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json, each with a SHA-256; a last line lists what is never in the zip.',
-    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意；Pack 变成可点；zip 里依次出现 audio/<id>.wav、entries.jsonl 和 manifest.json，每个都带 SHA-256；最后一行列出 zip 里永远不会有的东西。',
+    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings; a last line lists what is never in the zip.',
+    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里依次出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置；最后一行列出 zip 里永远没有的东西。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -268,7 +267,7 @@
         {/if}
       {:else if step === 2}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE SCRIPT READS, THEN FILTERS', '脚本只读，再过滤')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('read-only · every left-out row is counted', '只读 · 留下的每一行都计数')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('read-only · every left-out row is counted', '只读 · 被排除的每一行都计数')}</text>
         {#if !phone}
           <rect x="20" y="84" width="190" height="120" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="112" class="label">voxtnew.db</text>
@@ -343,7 +342,7 @@
           <text x="250" y="382" class="detail muted">{t(`≤ ${VOXT_COLLECT_ALIAS_MAX} chars`, `≤ ${VOXT_COLLECT_ALIAS_MAX} 字`)}</text>
           <rect x="36" y="400" width="18" height="18" rx="4" fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           {#if phase >= 2}<text x="45" y="414" text-anchor="middle" class="tick">✓</text>{/if}
-          <text x="64" y="414" class="detail">{t('I agree to the consent', '我同意这项授权')}</text>
+          <text x="64" y="414" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="36" y="430" width="150" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack', '打包')}</text>
 
@@ -358,10 +357,11 @@
             <text x="448" y="214" class="detail muted">{t('one line per item', '每条一行')}</text>
             <rect x="436" y="230" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="448" y="250" class="mono">manifest.json</text>
-            <text x="448" y="268" class="detail muted">{t('consent · counts · SHA-256', '授权 · 计数 · SHA-256')}</text>
-            <text x="436" y="300" class="detail">{t(`${VOXT_COLLECT_ZIP_FILE_COUNT} parts · each file hashed`, `${VOXT_COLLECT_ZIP_FILE_COUNT} 部分 · 每个文件都有哈希`)}</text>
-            <text x="436" y="322" class="detail muted">{t('entry 2 left out (unticked)', '第 2 条没进（取消勾选）')}</text>
-            <text x="436" y="348" class="detail">{t('the page only answers 127.0.0.1', '页面只回应 127.0.0.1')}</text>
+            <text x="448" y="268" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
+            <text x="436" y="300" class="detail">{t('manifest hashes: recordings + entries.jsonl', 'manifest 存录音 + entries.jsonl 的哈希')}</text>
+            <text x="436" y="322" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
+            <text x="436" y="348" class="detail">{t('settings: current switches · custom prompt', '设置：当前开关 · 自定义提示词')}</text>
+            <text x="436" y="368" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
           {:else}
             <text x="436" y="150" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
@@ -393,11 +393,11 @@
           <text x="210" y="360" class="detail muted">≤ {VOXT_COLLECT_ALIAS_MAX}</text>
           <rect x="28" y="378" width="18" height="18" rx="4" fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           {#if phase >= 2}<text x="37" y="392" text-anchor="middle" class="tick">✓</text>{/if}
-          <text x="56" y="392" class="detail">{t('I agree', '我同意')}</text>
+          <text x="56" y="392" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="28" y="408" width="130" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="93" y="428" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack', '打包')}</text>
 
-          <rect x="15" y="460" width="270" height="240" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+          <rect x="15" y="460" width="270" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="30" y="484" class="label amber">{t('ZIP → Downloads', 'ZIP → 下载')}</text>
           {#if phase >= 4}
             <rect x="30" y="496" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -408,16 +408,18 @@
             <text x="42" y="578" class="detail muted">{t('one line per item', '每条一行')}</text>
             <rect x="30" y="592" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="42" y="610" class="mono">manifest.json</text>
-            <text x="42" y="626" class="detail muted">{t('consent · counts · SHA-256', '授权 · 计数 · SHA-256')}</text>
-            <text x="30" y="656" class="detail">{t(`${VOXT_COLLECT_ZIP_FILE_COUNT} parts · each hashed`, `${VOXT_COLLECT_ZIP_FILE_COUNT} 部分 · 每个有哈希`)}</text>
-            <text x="30" y="680" class="detail muted">{t('entry 2 left out', '第 2 条没进')}</text>
+            <text x="42" y="626" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
+            <text x="30" y="656" class="detail">{t('manifest hashes: recordings + entries.jsonl', 'manifest 存录音 + entries.jsonl 哈希')}</text>
+            <text x="30" y="678" class="detail muted">{t('entries: app · tab · rule · models', 'entries：app · 标签 · 规则 · 模型')}</text>
+            <text x="30" y="700" class="detail">{t('settings: current switches', '设置：当前开关')}</text>
+            <text x="30" y="722" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
           {:else}
             <text x="30" y="520" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
           {#if phase >= 5}
-            <text x="150" y="730" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
-            <text x="150" y="754" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
-            <text x="150" y="776" text-anchor="middle" class="detail">{t('notes · meetings · terms · keys · errors', '备注 · 会议 · 词条 · 钥匙 · 错误')}</text>
+            <text x="150" y="790" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
+            <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
+            <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · terms · keys · errors', '备注 · 会议 · 词条 · 钥匙 · 错误')}</text>
           {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: collect-dictations.py:322-532.', '出处：collect-dictations.py:322-532。')}</text>
         {/if}

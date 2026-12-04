@@ -82,13 +82,16 @@ The kept rows are shown on a page you review. Step 4 covers that page and the zi
 
 ## Step 4 · Pick, pack, send
 
-> **In one line:** A page on `127.0.0.1` lists the entries; you untick what you do not want, type an alias, tick consent and press Pack, and one zip lands in Downloads for you to send.
+> **In one line:** A page on `127.0.0.1` lists the entries; you untick what you do not want, type an alias, tick consent to share the recording, text and app info, and press Pack. One zip lands in Downloads for you to send.
 
 ### On the stage
 
 - A local page with three entries, each ticked; one is unticked.
 - An alias field (`ljx`) and a consent box are filled; `Pack` turns enabled.
-- The zip fills with `audio/<id>.wav`, `entries.jsonl` and `manifest.json`, each with a hash.
+- The zip fills with `audio/<id>.wav`, `entries.jsonl` and `manifest.json`; the manifest holds hashes for the recordings and `entries.jsonl`, not for itself.
+- `entries.jsonl` also carries the app in front, its tab host, the matched rule, the speech and language model ids, and the stage times.
+- `manifest.json` carries the settings as configured now: the transcribe switches, the custom prompt, the languages, the dictionary switches, the model behind each provider id, and the matched groups' scene prompts.
+- The consent box covers the recording, the recognised text, the delivered text and app information.
 - A last line lists what is never in the zip: selected text, Translate/Rewrite, notes, meetings, dictionary terms, provider addresses, API keys, errors.
 
 ### The numbers on the stage
@@ -97,13 +100,13 @@ The kept rows are shown on a page you review. Step 4 covers that page and the zi
 |---|---|
 | 1 to 32 | alias length; letters, digits, `-` and `_` only |
 | 3 | zip parts: the recordings, `entries.jsonl`, `manifest.json` |
-| SHA-256 | one digest per file, recorded in the manifest |
+| SHA-256 | one digest per recording and for `entries.jsonl`, recorded in the manifest |
 | 16 kHz mono PCM | the recording inside `audio/<id>.wav` |
 
 ### In code
 
-The review server binds `127.0.0.1` on a random port and only answers requests whose `Host` matches, so a DNS-rebound name cannot read it (`Voxt/scripts/collect-dictations.py:368-430,531-532`). `write_bundle` checks the alias with `[A-Za-z0-9_-]{1,32}`, writes each chosen recording as `audio/<id>.wav` (stored, not recompressed), writes `entries.jsonl` with the exported fields plus `asr_status`, `llm_status` and the audio hash, and writes `manifest.json` with the schema and collector versions, the Voxt version, the alias, the export time, the consent text, the counts and the settings snapshot (`collect-dictations.py:322-365`). The consent string and the exported columns are declared at the top (`collect-dictations.py:33,71-100`). The doc lists what the zip never holds: selected text, Translate or Rewrite entries, entries imported from Voxt 1.x, notes, meetings, dictionary terms, provider addresses, API keys, error messages, and the app a result was pasted into (`Voxt/docs/dictation-collection.md`).
+The review server binds `127.0.0.1` on a random port and only answers requests whose `Host` matches, so a DNS-rebound name cannot read it (`Voxt/scripts/collect-dictations.py:368-430,531-532`). `write_bundle` checks the alias with `[A-Za-z0-9_-]{1,32}`, writes each chosen recording as `audio/<id>.wav` (stored, not recompressed), and adds its SHA-256 to `files`; it writes `entries.jsonl` with the exported columns plus `asr_status`, `llm_status` and the audio hash, and adds that file's SHA-256 to `files` too. `manifest.json` carries the schema and collector versions, the Voxt version, the alias, the export time, the consent text, the counts, the `files` map and the settings snapshot; `manifest.json` itself is not in `files` and is not hashed (`collect-dictations.py:322-365`). The exported columns are `id`, `app_bundle`, `app_name`, `url_host`, `rule_id`, `rule_name`, `rule_source`, `raw_text`, `result`, the ASR and language-model provider and model ids, the `audio`/`sent`/`asr`/`llm`/`total` times, `dsp` and `gain_db` (`collect-dictations.py:71-100`). The settings snapshot is taken now, not from the entry: Voxt keeps no prompt or settings per entry, so it may differ from what shaped an old entry (`collect-dictations.py:175-215`). It holds the transcribe switches (including the custom prompt), the languages, the dictionary switches, the app-enhancement enabled flag, each provider's id and model, and the scene id, name and prompt of the matched groups; endpoints, dictionary terms and notes stay out (`collect-dictations.py:175-215`). The consent text names the recording, the recognised text, the delivered text and app information (`collect-dictations.py:33`). The doc lists what the zip never holds: selected text, Translate or Rewrite entries, entries imported from Voxt 1.x, notes, meetings, dictionary terms, provider addresses, API keys, error messages, and the app a result was pasted into (`Voxt/docs/dictation-collection.md`).
 
 ### Next
 
-The zip is built from the settings that shaped these entries. The appendix returns to the settings page, where those switches live.
+The zip is built from the current settings, not the entry's. The appendix returns to the settings page, where those switches live.

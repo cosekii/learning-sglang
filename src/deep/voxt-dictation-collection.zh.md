@@ -56,7 +56,7 @@
 
 ## 第 3 步 · 脚本只读，再过滤
 
-> **一句话：** 脚本把数据库复制进内存、不写它，只留完成的 Transcribe 条目：有文字、也有存下的录音；留下的每一行都计数。
+> **一句话：** 脚本把数据库复制进内存、不写它，只留完成的 Transcribe 条目：有文字、也有存下的录音；被排除的每一行都计数。
 
 ### 图上是什么
 
@@ -82,13 +82,16 @@
 
 ## 第 4 步 · 挑一挑，打包，送出
 
-> **一句话：** `127.0.0.1` 上的一个页面列出条目；不想分享的取消勾选，填个代号、勾同意、按 Pack，一个 zip 落进下载，由你送出去。
+> **一句话：** `127.0.0.1` 上的一个页面列出条目；不想分享的取消勾选，填个代号，勾选同意分享录音、文字和应用信息，按 Pack，一个 zip 落进下载，由你送出去。
 
 ### 图上是什么
 
 - 本机页面列出三个条目，先都勾上；取消勾选其中一个。
 - 代号栏填上 `ljx`，同意框勾上；`Pack` 变成可点。
-- zip 里依次出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`，每个都带哈希。
+- zip 里依次出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`；manifest 存的是录音和 `entries.jsonl` 的哈希，不是它自己的。
+- `entries.jsonl` 还带前台 app、它的标签域名、命中的规则、语音和语言模型的 id，以及各阶段计时。
+- `manifest.json` 带的是当前设置：Transcribe 的开关、自定义提示词、语言、词典开关、每个 provider id 背后的模型，以及命中组的场景提示词。
+- 同意框覆盖录音、识别原文、交付文字和应用信息。
 - 最后一行列出 zip 里永远没有的东西：选中的文字、翻译/改写、备注、会议、词典词条、服务地址、API key、错误信息。
 
 ### 代入图上的数
@@ -97,13 +100,13 @@
 |---|---|
 | 1 到 32 | 代号长度；只能是字母、数字、`-` 和 `_` |
 | 3 | zip 的三部分：录音、`entries.jsonl`、`manifest.json` |
-| SHA-256 | 每个文件一个摘要，写进 manifest |
+| SHA-256 | 每条录音一个摘要，`entries.jsonl` 一个，写进 manifest |
 | 16 kHz 单声道 PCM | `audio/<id>.wav` 里的录音格式 |
 
 ### 代码里
 
-页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，再把 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数和设置快照写进 `manifest.json`（`collect-dictations.py:322-365`）。授权原文和导出字段声明在文件顶部（`collect-dictations.py:33,71-100`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
+页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。授权原文和导出字段声明在文件顶部（`collect-dictations.py:33,71-100`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
 
 ### 接下来
 
-zip 是按塑造这些条目的设置打出来的。附录回到设置页，那些开关就在那里。
+zip 是按当前设置打的，不是按条目当时的设置。附录回到设置页，那些开关就在那里。
