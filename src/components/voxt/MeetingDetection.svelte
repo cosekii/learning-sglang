@@ -30,8 +30,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Voxt only asks which apps use the microphone. It never listens to the sound.',
-    captionZh: 'Voxt 只问哪些 app 在用麦克风，从不听声音。',
+    caption: "Voxt checks which apps use the microphone and reads no audio. A browser's front tab is read with Accessibility.",
+    captionZh: 'Voxt 看哪些 app 在用麦克风，不听声音。浏览器前台标签用辅助功能读。',
   }, {
     caption: 'A card asks once on the left without taking focus. After eight seconds it shrinks to one line.',
     captionZh: '左边一张卡片问一次，不抢焦点。八秒后缩成一行。',
@@ -52,7 +52,7 @@
     en: 'Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. Chat apps fill only while they use the microphone and must reach two minutes of microphone time; two minutes off the microphone makes them forget. The chat lane never starts a meeting automatically.',
     zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天 app 只在用麦克风时累加，要攒够 2 分钟麦克风时间；离开麦克风满 2 分钟就重来。聊天这条道从不自动开始会议。',
   }, {
-    en: 'A volume trace moves under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. When five minutes pass with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
+    en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. When five minutes pass with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
     zh: '一条音量波形在房间底噪上方 8 dB 的线下面滚动；底噪是最近 30 秒音量的第 20 百分位。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
   }];
   let step = $state(0);
@@ -120,42 +120,46 @@
     { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0.4, 0.7, 1, 1], count: ['0 s', '0.4 s', '0.7 s', '1 s', '1 s'] },
     { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0.25, 0.5, 0.75, 1], count: ['0 s', '30 s', '60 s', '90 s', '120 s'] },
   ];
-  // Constructed levels (each bar 100 ms) with one isolated spike (db 12 at
-  // index 2), then a speech run 11,9,3,10 that clears 250 ms through a 100 ms
-  // gap, then a flat quiet stretch. The floor is 0 dB (the reference line).
-  const TRACE_DB = [2, 3, 12, 2, 11, 9, 3, 10, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2];
+  // Constructed, 100 ms per sample, floor fixed at 0 dB (the reference line):
+  // one isolated 12 dB spike, then four consecutive loud samples (11,10,9,10)
+  // that the real roomFloor.heard reaches 250 ms on, a quiet stretch, and a
+  // lone 12 dB spike during the quiet that is not heard. The state machine is
+  // ported from internal/meeting/quiet.go:52-79 and run on the prefix the
+  // cursor has reached.
+  const TRACE_DB = [2, 3, 12, 2, 11, 10, 9, 10, 2, 3, 2, 12, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3];
   const TRACE_LAST = TRACE_DB.length - 1;
-  function analyzeTrace(trace: number[]) {
-    let over = 0, last = -1;
+  function simulate(trace: number[]) {
+    let prevAt = 0, prevOver = false, over = 0, overOnce = false, last = 0, lastSpeech = -1;
     const flags: boolean[] = [];
     for (let i = 0; i < trace.length; i++) {
-      const isOver = trace[i] >= VOXT_QUIET_OVER_FLOOR_DB;
-      if (isOver) {
-        if (last >= 0 && (i - last) * 100 > VOXT_QUIET_SPEECH_GAP_MS) over = 0;
-        over += 100;
-        last = i;
-      } else if (last >= 0 && (i - last) * 100 > VOXT_QUIET_SPEECH_GAP_MS) {
-        over = 0;
-      }
-      flags.push(over >= VOXT_QUIET_SPEECH_HOLD_MS);
+      const at = i * 100;
+      const dt = Math.max(at - prevAt, 0);
+      prevAt = at;
+      if (trace[i] < VOXT_QUIET_OVER_FLOOR_DB) { prevOver = false; flags.push(false); continue; }
+      if (!prevOver) { prevOver = true; flags.push(false); continue; } // one level alone is a click
+      if (!overOnce || at - dt - last > VOXT_QUIET_SPEECH_GAP_MS) over = 0;
+      overOnce = true; over += dt; last = at;
+      const heard = over >= VOXT_QUIET_SPEECH_HOLD_MS;
+      if (heard) lastSpeech = i;
+      flags.push(heard);
     }
-    const lastSpeech = trace.reduce((acc, db, i) => (db >= VOXT_QUIET_OVER_FLOOR_DB ? i : acc), -1);
     return { flags, lastSpeech };
   }
-  const TRACE = analyzeTrace(TRACE_DB);
   const CURSOR_FRAC = [0.2, 0.45, 0.7, 0.9, 1];
   const cursorIdx = $derived(CURSOR_FRAC[Math.min(phase, CURSOR_FRAC.length - 1)] * TRACE_LAST);
+  const visibleIdx = $derived(Math.min(TRACE_LAST, Math.floor(cursorIdx)));
+  const sim = $derived(simulate(TRACE_DB.slice(0, visibleIdx + 1)));
   const quietMin = $derived.by(() => {
-    const behind = cursorIdx - TRACE.lastSpeech;
+    if (sim.lastSpeech < 0) return 0;
+    const behind = cursorIdx - sim.lastSpeech;
     if (behind <= 0) return 0;
-    const share = behind / (TRACE_LAST - TRACE.lastSpeech);
-    return Math.min(5, Math.floor(share * 5));
+    return Math.min(5, Math.floor((behind / (TRACE_LAST - sim.lastSpeech)) * 5));
   });
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-threshold-y={phone ? 204 : 202} data-floor-y={phone ? 236 : 250} data-cursor-idx={cursorIdx.toFixed(2)} data-last-speech={TRACE.lastSpeech}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-threshold-y={phone ? 204 : 202} data-floor-y={phone ? 236 : 250} data-cursor-idx={cursorIdx.toFixed(2)} data-last-speech={sim.lastSpeech}>
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('WHO IS ON THE MICROPHONE', '谁在用麦克风')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('no audio read · browser tab needs Accessibility', '不听声音 · 浏览器标签要辅助功能')}</text>
@@ -283,11 +287,11 @@
           <text x="40" y="268" class="detail">{t(`room floor · lowest ${VOXT_QUIET_FLOOR_PCT * 100}% of ${VOXT_QUIET_FLOOR_WINDOW_SEC} s`, `房间底噪 · ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒里最低的 ${VOXT_QUIET_FLOOR_PCT * 100}%`)}</text>
           <line x1="40" y1="202" x2="440" y2="202" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="440" y="198" text-anchor="end" class="detail accent">{t(`floor + ${VOXT_QUIET_OVER_FLOOR_DB} dB`, `底噪 + ${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
-          {#each TRACE_DB as db, i}
+          {#each TRACE_DB.slice(0, visibleIdx + 1) as db, i}
             {@const h = db * 6}
             <rect x={44 + i * (368 / TRACE_LAST)} y={250 - h} width="10" height={h} rx="2"
               fill={db >= VOXT_QUIET_OVER_FLOOR_DB ? 'var(--accent)' : 'var(--muted)'}
-              data-db={db} data-speech={TRACE.flags[i] ? '1' : '0'} />
+              data-db={db} data-speech={sim.flags[i] ? '1' : '0'} />
           {/each}
           <line x1={44 + cursorIdx * (368 / TRACE_LAST)} y1="90" x2={44 + cursorIdx * (368 / TRACE_LAST)} y2="312" stroke="var(--fg)" stroke-width="1.5" />
           <text x="20" y="340" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
@@ -314,11 +318,11 @@
           <text x="28" y="252" class="detail">{t('room floor', '房间底噪')}</text>
           <line x1="28" y1="204" x2="272" y2="204" stroke="var(--accent)" stroke-dasharray="6 4" />
           <text x="272" y="200" text-anchor="end" class="detail accent">{t(`+${VOXT_QUIET_OVER_FLOOR_DB} dB`, `+${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
-          {#each TRACE_DB as db, i}
+          {#each TRACE_DB.slice(0, visibleIdx + 1) as db, i}
             {@const h = db * 4}
             <rect x={30 + i * (240 / TRACE_LAST)} y={236 - h} width="6" height={h} rx="1.5"
               fill={db >= VOXT_QUIET_OVER_FLOOR_DB ? 'var(--accent)' : 'var(--muted)'}
-              data-db={db} data-speech={TRACE.flags[i] ? '1' : '0'} />
+              data-db={db} data-speech={sim.flags[i] ? '1' : '0'} />
           {/each}
           <line x1={30 + cursorIdx * (240 / TRACE_LAST)} y1="84" x2={30 + cursorIdx * (240 / TRACE_LAST)} y2="276" stroke="var(--fg)" stroke-width="1.5" />
           <text x="15" y="300" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>

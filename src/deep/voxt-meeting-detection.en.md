@@ -10,7 +10,7 @@
 - `Chrome` whose front tab is `meet.google.com`: **asks**.
 - `Chrome` whose front tab is a document: **no**.
 - `WeChat`: **no**, it is not a meeting app.
-- The subtitle says the stage reads no sound and needs no permission.
+- The subtitle says the microphone check reads no audio and needs no permission, and a browser's front tab is read with Accessibility.
 
 ### In code
 
@@ -85,10 +85,10 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 ### On the stage
 
-- A volume trace scrolls under two lines: the room floor and `floor + 8 dB`.
+- A constructed volume trace is revealed as a cursor crosses it, under two lines: the room floor and `floor + 8 dB`.
 - The room floor is the level near the quietest part of the last 30 s (the low 20% mark), so a few louder moments do not lift it.
 - Bars over the line are loud levels; only a run that adds 0.25 s counts as speech. The quiet timer starts at 0 when that run ends and counts up to 5 min.
-- One isolated spike over the line (the first tall bar) does not count; the run after it does.
+- An isolated spike over the line (the first tall bar, and the one during the quiet) is not speech; only the run of four loud samples that reaches 0.25 s is, and a low sample never is.
 - At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
 - Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
 

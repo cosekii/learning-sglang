@@ -7517,3 +7517,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4323，pid 10139）与 headless Chrome 在最终检查后关闭。
 
 **本轮总结（≤5 行）**：lane d 修复审四项：把第 1 步权限收窄为「麦克风不听声音不要权限、浏览器标签用辅助功能」；第 4 步改成由构造音量数据真正算出尖峰不计、说话串越线、安静计时从 0 到 5 分钟再问结束，并加强审计含负控；Ch.23 收尾与双语 deep 改指向第 24 章并重生成 transcript；报告补每步 R1 复述／评分／洞数、桌面字号 10.131 px 起、24 个双语三宽度 drawer 状态零横溢、1,014 词厚度说明，视觉项标 unrun。
+
+## 2026-12-03 · lane d · 复审补正二：Voxt 24 忠实移植 `roomFloor.heard`、权限文案与动画措辞
+
+- **触发与范围**：复审在 `a4bf811b` 上指出三项，均已修。开始 HEAD＝`origin/tutorials`＝`a4bf811b`，工作树干净。只改 `MeetingDetection.svelte`、双语 `voxt-meeting-detection` deep、生成的本章 transcript 和本报告；未改 pinned 事实、Ch.23、其他书或 `.bot/memory/`。
+- **① 忠实移植 `roomFloor.heard`**：删掉旧的「跨低样本累计」和 `lastSpeech=最后一根高柱` 逻辑，改成 `internal/meeting/quiet.go:52-79` 的逐样本状态机：第一根过线只把 `prevOver` 设为真并返回 false；低样本把 `prevOver` 清零并立即返回 false（低样本永远不是说话）；只有 `prevOver` 为真后的过线样本才把 `dt` 加进 `over`，停顿超过 300 ms 才清零，`over ≥ 250 ms` 才返回 true。状态机在**游标已到达的 trace 前缀**上运行（`simulate(TRACE_DB.slice(0, visibleIdx+1))`），柱子也随游标逐根出现。
+  - 构造 trace（100 ms/根，底噪固定 0 dB）：`[2,3,12,2,11,10,9,10,2,3,2,12,2,...]`。索引 2 的孤立 12 dB 尖峰只预热，下一根低样本清零；索引 4–7 的 `11,10,9,10` 连续四根过线，在索引 7 累计到 300 ms 才成为说话；索引 11 安静段里的孤立 12 dB 尖峰同样不被听到。**唯一 index 7 为 speech，`lastSpeech=7`；低样本全部 false；两根尖峰（2、11）都是 `data-speech=0` 的负控。** 把 index 2 改成低样本再跑一遍，flags 与原来逐位相同，证明去掉尖峰不会在后面造出说话（审计内独立第二份端口复算并断言）。
+  - 审计（`.bot/out/voxt24-step-audit.mjs`）：断言最终 DOM 的逐 index `data-speech` 与独立端口算出的期望完全一致、`data-last-speech=7`、所有低柱不是 speech、两根尖峰是 0、索引 7 的柱顶越过门限（桌面 190 < 202，手机 196 < 204）、柱子随游标出现（各相 bar 数 **5／11／17／21／24**）、游标未过最后说话时安静为 0、末相游标已过且安静 5、末相出现问结束卡片；并断言「去掉尖峰后 flags 不变」。结果 **24 组合全部 OK、`failures=[]`**。
+- **② 权限文案补齐**：caption 由「Voxt 只问哪些 app 在用麦克风，从不听声音」改为「Voxt 看哪些 app 在用麦克风，不听声音。浏览器前台标签用辅助功能读。」；双语 deep 第 1 步的 `On the stage` 由「图上不听声音、不要权限」改为「麦克风检查不听声音、不要权限，浏览器前台标签用辅助功能读」。与 stage 副标题、ARIA、`docs/plan-voxt.md` 一致。
+- **③ 动画措辞**：柱子现在随游标逐根出现（不再是一次画满的静态图），所以保留「展开」的说法但改成准确的「随游标逐根出现」；双语 deep 第 4 步与 ARIA 的「滚动」改为「随游标前进逐根出现」。静置的只有底噪／门限两条线。
+- **验收记录（作者自评，非协调 verdict）**：R1 复述与上一节相同（Step1「Voxt 只看哪个 app 在用麦克风，会议 app 才让它问一句」、Step2「左边一张小卡片问一次，八秒后缩成一行」、Step3「Zoom 马上问，别的会议 app 等一秒，聊天 app 等用满两分钟」、Step4「五分钟没人说话，就问会议是不是结束了」）。R1–R5 文本各 2（`readability` 四步 0 机械问题；dB／底噪见 Ch.3，百分位本步补了大白话），R6 记 **2（仅 DOM 证据）**，文本冷读洞 **0**。**#4 图自己说话、#5 颜色一个意思、以及 R6 的视觉判断 unrun**（本模型无图像输入）；因此**验收仍不完整**，不记整章 GO，等协调或视觉复审。
+- **硬门**：`npm run build` **89 页**；`BOOK=voxt ONLY=24 node scripts/transcript.mjs http://localhost:4321/learning-sglang` 4 步 0 flag，连续两次 SHA-256 均为 `c3a4cdf883d6abd72a52410017050cfbf0c0f421b1dfef71653a86c50e6145bf`；`readability 24` 0 机械问题；`deep-check 24`（4 步）、`25`（7 步）ok；`zh-check 24` all clear；`BOOK=voxt ONLY=24 npm run mobile -- http://localhost:4321/learning-sglang` 与中文 `STEP=1/2/3/4 LANG=zh` 三宽度均 no layout breaks；桌面字号矩阵最低 **en Step1／4 = 10.131 px、zh Step1／4 = 10.851 px、其余 11.000 px**；双语三宽度 drawer **24 状态、0 横溢**。厚度 **1,020 词 / 4 步 ≈ 255 词/步**，与相邻章同量级。
+- **证据边界**：本模型无图像输入，PNG 与 #4／#5 unrun；R6 只有 DOM。未跑真实 Voxt、Core Audio 或模型；未跑全站回归、辅助技术或主人最终验收。
+- **清理**：本轮自起的 dev server（4321，pid 38848）与 headless Chrome 在最终检查后关闭。
+
+**本轮总结（≤5 行）**：lane d 把 Voxt 24 第 4 步换成 `roomFloor.heard` 的忠实逐样本移植并按游标前缀运行：唯一 index 7 为说话、`lastSpeech=7`、两根孤立尖峰与所有低样本都不是 speech，去掉尖峰后 flags 逐位不变，审计断言逐 index 结果并确认柱子随游标出现；权限文案在 caption 与双语 deep 补齐为「麦克风不听声音不要权限、浏览器标签用辅助功能」，动画措辞改为「随游标逐根出现」；build 89 页、transcript SHA `c3a4cdf8…`、readability/deep-check/zh-check/mobile 全过，字体最低 10.131 px、drawer 24 状态零横溢；#4/#5 与 R6 视觉仍 unrun，验收不完整。
