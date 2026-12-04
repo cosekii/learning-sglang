@@ -7459,7 +7459,7 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 - **范围与判断**：开始 HEAD／`origin/tutorials` 为 `22af29ba`，工作树干净。按 `.bot/memory/direction.md` 与 `.bot/SOUL.md` 第 4 条复核 lane d 的书：开放 P0／P1 都已有已推修复、待固定复审，按「等复审的批次不动」没有可返工项；`plan-voxt` 01–23 已 ready，没有下一未制作步。于是按 SOUL 第 4 条**续写规划**：在 `docs/plan-voxt.md` 加新部分 `detection` 和第 24 章 `meeting-detection`「发现会议」，原设置页附录顺延为第 25 章（slug `settings-page` 不变，只改序号）。这一轮同时写出该章 4 步教程，改名／改号的只有未审的附录序号，未动已关闭 finding。
 - **新章内容（4 步，全部机制动画）**：
-  1. **谁在用麦克风**：五个进程逐个判定 `会问／不问`——带会议进程 `aomhost` 的 Zoom 会问，只有试麦克风的 Zoom 不问，Chrome 前台标签是会议网页才问，微信不算会议 app；图上不听声音、不要权限。
+  1. **谁在用麦克风**：五个进程逐个判定 `会问／不问`——带会议进程 `aomhost` 的 Zoom 会问，只有试麦克风的 Zoom 不问，Chrome 前台标签是会议网页才问，微信不算会议 app；麦克风这一步只听哪个进程、不听声音、不要权限，浏览器前台标签用辅助功能读。
   2. **卡片只问一次**：屏幕左边一张卡片，8 秒没鼠标缩成 40 px 一行，鼠标移上去再展开；菜单有 2 分钟后再问、自动开始、不再提醒、检测设置；小叉只关这一场。
   3. **按 app 决定等多久**：Zoom 马上问；其他会议 app 等 `Hold` 1 秒；聊天 app（飞书、钉钉、企业微信、Slack、Discord）攒 `ChatHold` 2 分钟麦克风时间、离开 2 分钟重来，且从不自动开始。三条进度条以不同速度填充、计数变化。
   4. **安静五分钟**：音量波形在房间底噪（最近 30 秒最低的 20%）和「底噪 + 8 dB」两条线下滚动；说话要高出 8 dB 持续 0.25 秒、停顿 ≤0.3 秒，单独尖峰不算；连续 5 分钟没声音，卡片问会议是否结束。附固定门槛为何不行（麦克风自身 −32～−42 dBFS）和回放数字（6 dB 每千分钟误报 352、8 dB 7、1200 段模拟无误报、15 dB 5 秒内听到）。
@@ -7472,3 +7472,26 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4325，pid 68458）与 headless Chrome 在最终检查后关闭。
 
 **本轮总结（≤5 行）**：lane d 按 SOUL 第 4 条续写规划，新增 `detection` 部分和第 24 章「发现会议」，并写出 4 步教程（谁在用麦克风、卡片只问一次、各类 app 等多久、安静五分钟问结束），设置页附录顺延第 25 章；来源 pinned `sglang-omni@150d0126`，数字进 `voxt/numbers.ts`；build 89 页、transcript SHA `5c65407f…`、readability／deep-check 24・25／zh-check／mobile 全过，机制审计 24 组合 `failures=[]`；GO 与 R1–R6 归协调复审。
+
+## 2026-12-03 · lane d · 复审补正：Voxt 24 权限边界、安静机制、Ch.23 接缝与验收记录
+
+- **触发与范围**：复审在 `6c7b5490` 上指出四项，均已修。开始 HEAD＝`origin/tutorials`＝`6c7b5490`，工作树干净。只改 `MeetingDetection.svelte`、双语 `voxt-meeting-detection` deep、Ch.23 `FloatingPill.svelte` 与其双语 deep、`docs/plan-voxt.md`、生成的两章 transcript 和本报告；未改 pinned 事实、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **① 权限边界收窄**：Stage 副标题由「不听声音 · 不要权限」改为「不听声音 · 浏览器标签要辅助功能」；第 1 步脚注拆成三条：麦克风检查只看哪个进程、不听声音、不要权限；浏览器前台标签用辅助功能读；微信发语音不算会议 app。ARIA、双语 deep 的 `In one line` 和 `In code`、`docs/plan-voxt.md` 的 `detection` 段、本报告上一节均同步。来源：`behavior.md` §9.27 把「不要权限」限定在 Core Audio 进程信息，浏览器标签经辅助功能；`docs/helper-protocol.md` §4 的 `browser.url` 写明 Accessibility；`meeting_detect.go:235-239` 处理「还没给辅助功能」时失败并在录音期间重试。
+- **② 第 4 步真正演出发音机制**：删掉原来手写的柱高和与波形无关的 `quietMin` 数组，改成一份构造数据 `TRACE_DB`（每根 100 ms）：一根孤立的 12 dB 尖峰、一段 `11,9,3,10` 的说话串（100 ms 停顿不打断），之后是长的安静段。`analyzeTrace` 按 `8 dB / 250 ms / 300 ms` 规则从这份数据算出 `flags` 与最后出声的位置；`quietMin` 由游标位置和最后出声位置推导，末相到 5 分钟才出现「会议结束了？」卡片。几何上桌面底噪 y=250、门限 y=202，尖峰顶 178（`data-db=12 data-speech=0`，负控），说话串顶 184/196/190 **越过门限**且 `data-speech=1`；手机底噪 236、门限 204，对应顶 188/200/196。安静计时采到 **0、1、2、4、5** 分钟。审计脚本也加强为：断言有越线且计入的柱、有越线但不计入的尖峰（负控）、有低于门限的柱、游标未过最后出声时安静为 0、末相游标已过且安静为 5、末相出现问结束卡片；**24 组合全部 OK、`failures=[]`**（`.bot/out/voxt24-step-audit/report.json`）。
+- **③ Ch.23 的 next 指向修正**：`FloatingPill.svelte:504,521` 的收尾文字、双语 `voxt-floating-pill` deep 的 `Next`、`docs/plan-voxt.md` 第 23 行都改为指向第 24 章「发现会议」；重生成 `transcript/voxt/floating-pill.md`。现在 stage 收尾、双语 deep `Next` 与 `voxtNeighbors('floating-pill')` 的实际下一章一致。
+- **④ 验收记录**（作者自评，非协调 verdict；视觉项标 unrun）：
+  | 步 | R1 小学生复述 | R1–R5 | R6（DOM） | #4／#5 | 文本冷读洞 |
+  |---|---|---|---|---|---|
+  | 1 | Voxt 只看哪个 app 在用麦克风，会议 app 才让它问一句 | 10/10 | 2/2 | unrun | 0 |
+  | 2 | 左边一张小卡片问一次，八秒后缩成一行 | 10/10 | 2/2 | unrun | 0 |
+  | 3 | Zoom 马上问，别的会议 app 等一秒，聊天 app 等用满两分钟 | 10/10 | 2/2 | unrun | 0 |
+  | 4 | 五分钟没人说话，就问会议是不是结束了 | 10/10 | 2/2 | unrun | 0 |
+  R1–R5 依据：`readability` 四步 0 机械问题（句长、句数、新词），R3 的 dB／底噪在 Ch.3 已解释、百分位在本步补了大白话；R6 依据逐相 DOM 变化（上述审计）。#4 图自己说话、#5 颜色一个意思需目视，标 **unrun**（本模型无图像输入），不据此记整章 GO。
+  - **桌面字号矩阵**（`.bot/out/voxt24-presentation-audit.mjs`）：1440×900、英中、每步逐可见 SVG `<text>` 实测，最低 **en Step1／4 = 10.131 px，en Step2／3 = 11.000 px；zh Step1／4 = 10.851 px，zh Step2／3 = 11.000 px**，全部 ≥10。
+  - **双语三宽度 deep drawer 矩阵**：en／zh × 360／390／430 × 4 步 = **24 个 drawer 状态**，`aria-expanded=true`、`.deep-body`／页面／表格／KaTeX 横溢全部为 **0**，`failures=[]`。
+  - **厚度**：`transcript/voxt/meeting-detection.md` 为 **1,014 词 / 4 步 ≈ 254 词/步**，与相邻章（`file-transcription` 外，`meeting-capture-modes` 1,581/7≈226、`floating-pill` 1,547/7≈221、`settings-page` 1,540/7≈220、`what-home-counted` 1,504/6≈251）同量级，没有明显更薄；本章只覆盖 §9.27 的发现与安静结束，短会议误开（§9.28）和「其他 App 在通话」提醒（§9.3a）是另外的检测行为，未在本章声称覆盖。
+- **硬门**：`npm run build` **89 页**；`BOOK=voxt ONLY=24 transcript` 4 步 0 flag，连续两次 SHA-256 均为 `73f904a0a9e235be8a05fb5fdd54a327bbf67dee0fd913ea7bbb62bf123a01df`；`BOOK=voxt ONLY=23 transcript` 7 步 0 flag，连续两次均为 `bf5aca536447ccae1ac396cc8a9ed1f389abaf9a0213fde12ed1ddd5a939fc45`；`readability 23／24` 均 0 机械问题；`deep-check 24`（4 步）、`25`（7 步）ok；`zh-check 23／24` all clear；`mobile ONLY=24` 与 `ONLY=23` 及中文 `STEP=1/2/3/4 LANG=zh` 三宽度均 no layout breaks。
+- **证据边界**：本模型无图像输入，PNG 未目检，#4／#5 记 unrun；R6 只给 DOM 证据。未跑真实 Voxt、Core Audio 或模型；未跑全站回归、辅助技术或主人最终验收。
+- **清理**：本轮自起的 dev server（4323，pid 10139）与 headless Chrome 在最终检查后关闭。
+
+**本轮总结（≤5 行）**：lane d 修复审四项：把第 1 步权限收窄为「麦克风不听声音不要权限、浏览器标签用辅助功能」；第 4 步改成由构造音量数据真正算出尖峰不计、说话串越线、安静计时从 0 到 5 分钟再问结束，并加强审计含负控；Ch.23 收尾与双语 deep 改指向第 24 章并重生成 transcript；报告补每步 R1 复述／评分／洞数、桌面字号 10.131 px 起、24 个双语三宽度 drawer 状态零横溢、1,014 词厚度说明，视觉项标 unrun。

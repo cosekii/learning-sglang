@@ -43,8 +43,8 @@
     captionZh: '安静五分钟就问是不是结束了。说话是比 30 秒房间底噪高 8 dB、持续 0.25 秒。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds one row at a time. A row names a process using the microphone and a verdict chip resolves. Zoom with its meeting process aomhost running asks. Zoom with only its microphone test has no meeting process, so it does not ask. Chrome asks only when its front tab is a meeting page such as meet.google.com; a document tab does not. WeChat is not a meeting app, so it does not ask. The stage reads which process uses the microphone and, for a browser, its front tab host; it does not read the sound and needs no permission.',
-    zh: '画面一行一行形成。每行写一个在用麦克风的进程，判定小框逐个出现。Zoom 有会议进程 aomhost 在跑，会问。Zoom 只在试麦克风、没有会议进程，不问。Chrome 只有前台标签是会议网页（例如 meet.google.com）时问；文档标签不问。微信不是会议 app，不问。图上只读哪个进程在用麦克风，浏览器再读前台标签的域名；不听声音，也不需要权限。',
+    en: 'The picture builds one row at a time. A row names a process using the microphone and a verdict chip resolves. Zoom with its meeting process aomhost running asks. Zoom with only its microphone test has no meeting process, so it does not ask. Chrome asks only when its front tab is a meeting page such as meet.google.com; a document tab does not. WeChat is not a meeting app, so it does not ask. The stage reads which process uses the microphone and, for a browser, its front tab; it does not read the sound, the microphone check needs no permission, and the browser tab is read with Accessibility.',
+    zh: '画面一行一行形成。每行写一个在用麦克风的进程，判定小框逐个出现。Zoom 有会议进程 aomhost 在跑，会问。Zoom 只在试麦克风、没有会议进程，不问。Chrome 只有前台标签是会议网页（例如 meet.google.com）时问；文档标签不问。微信不是会议 app，不问。图上只读哪个进程在用麦克风，浏览器再读前台标签；不听声音，麦克风这一步不要权限，浏览器标签要辅助功能。',
   }, {
     en: 'The picture builds in order: a card appears on the left of the screen, without taking focus. A list shows its menu: start recording, ask again in two minutes, start automatically, never ask, detection settings. After eight seconds the card shrinks to a single line naming the app. Hovering expands it again. The small cross closes only this meeting, and the app is not asked again until it has been off the microphone for two minutes.',
     zh: '画面按顺序形成：屏幕左边出现一张卡片，不抢焦点。旁边列出它的菜单：开始记录、2 分钟后再问、自动开始、不再提醒、检测设置。八秒后卡片缩成只有一行，写着 app 名。鼠标移上去又展开。小叉只关掉这一场；等这个 app 离开麦克风满 2 分钟，下次才会再问。',
@@ -120,15 +120,45 @@
     { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0.4, 0.7, 1, 1], count: ['0 s', '0.4 s', '0.7 s', '1 s', '1 s'] },
     { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0.25, 0.5, 0.75, 1], count: ['0 s', '30 s', '60 s', '90 s', '120 s'] },
   ];
-  const quietMin = $derived([0, 1, 3, 5, 5][Math.min(phase, 4)]);
+  // Constructed levels (each bar 100 ms) with one isolated spike (db 12 at
+  // index 2), then a speech run 11,9,3,10 that clears 250 ms through a 100 ms
+  // gap, then a flat quiet stretch. The floor is 0 dB (the reference line).
+  const TRACE_DB = [2, 3, 12, 2, 11, 9, 3, 10, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2];
+  const TRACE_LAST = TRACE_DB.length - 1;
+  function analyzeTrace(trace: number[]) {
+    let over = 0, last = -1;
+    const flags: boolean[] = [];
+    for (let i = 0; i < trace.length; i++) {
+      const isOver = trace[i] >= VOXT_QUIET_OVER_FLOOR_DB;
+      if (isOver) {
+        if (last >= 0 && (i - last) * 100 > VOXT_QUIET_SPEECH_GAP_MS) over = 0;
+        over += 100;
+        last = i;
+      } else if (last >= 0 && (i - last) * 100 > VOXT_QUIET_SPEECH_GAP_MS) {
+        over = 0;
+      }
+      flags.push(over >= VOXT_QUIET_SPEECH_HOLD_MS);
+    }
+    const lastSpeech = trace.reduce((acc, db, i) => (db >= VOXT_QUIET_OVER_FLOOR_DB ? i : acc), -1);
+    return { flags, lastSpeech };
+  }
+  const TRACE = analyzeTrace(TRACE_DB);
+  const CURSOR_FRAC = [0.2, 0.45, 0.7, 0.9, 1];
+  const cursorIdx = $derived(CURSOR_FRAC[Math.min(phase, CURSOR_FRAC.length - 1)] * TRACE_LAST);
+  const quietMin = $derived.by(() => {
+    const behind = cursorIdx - TRACE.lastSpeech;
+    if (behind <= 0) return 0;
+    const share = behind / (TRACE_LAST - TRACE.lastSpeech);
+    return Math.min(5, Math.floor(share * 5));
+  });
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-threshold-y={phone ? 204 : 202} data-floor-y={phone ? 236 : 250} data-cursor-idx={cursorIdx.toFixed(2)} data-last-speech={TRACE.lastSpeech}>
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('WHO IS ON THE MICROPHONE', '谁在用麦克风')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('no sound is read · no permission', '不听声音 · 不要权限')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('no audio read · browser tab needs Accessibility', '不听声音 · 浏览器标签要辅助功能')}</text>
         {#if !phone}
           {#each rows1 as r, i}
             <rect x="20" y={108 + i * 62} width="680" height="52" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -137,10 +167,12 @@
             <rect x="556" y={121 + i * 62} width="124" height="26" rx="7" fill={phase > i && r.ask ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i && r.ask ? 'var(--accent)' : 'var(--line)'} />
             <text x="618" y={139 + i * 62} text-anchor="middle" class="verdict">{phase > i ? (r.ask ? t('asks', '会问') : t('no', '不问')) : '…'}</text>
           {/each}
-          <text x="28" y="444" class="pt">·</text>
-          <text x="38" y="444" class="detail">{t('a browser counts only on a meeting page, by its front tab host', '浏览器只算会议网页，看前台标签的域名')}</text>
-          <text x="28" y="468" class="pt">·</text>
-          <text x="38" y="468" class="detail">{t('WeChat sends voice messages; it is not a meeting app', '微信会发语音消息，不算会议 app')}</text>
+          <text x="28" y="432" class="pt">·</text>
+          <text x="38" y="432" class="detail">{t('microphone check: which process, no audio, no permission', '麦克风检查：只看哪个进程，不听声音，不要权限')}</text>
+          <text x="28" y="456" class="pt">·</text>
+          <text x="38" y="456" class="detail">{t('browser front tab: read with Accessibility', '浏览器前台标签：用辅助功能读')}</text>
+          <text x="28" y="480" class="pt">·</text>
+          <text x="38" y="480" class="detail">{t('WeChat sends voice messages; it is not a meeting app', '微信会发语音消息，不算会议 app')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/meetdetect/meetdetect.go:32-118,215-306.', '出处：internal/meetdetect/meetdetect.go:32-118,215-306。')}</text>
         {:else}
           {#each rows1 as r, i}
@@ -150,11 +182,12 @@
             <rect x="190" y={100 + i * 84} width="88" height="22" rx="6" fill={phase > i && r.ask ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i && r.ask ? 'var(--accent)' : 'var(--line)'} />
             <text x="234" y={115 + i * 84} text-anchor="middle" class="verdict">{phase > i ? (r.ask ? t('asks', '会问') : t('no', '不问')) : '…'}</text>
           {/each}
-          <text x="20" y="536" class="pt">·</text>
-          <text x="30" y="536" class="detail">{t('a browser counts only on a meeting page', '浏览器只算会议网页')}</text>
-          <text x="30" y="556" class="detail">{t('by its front tab host', '看前台标签的域名')}</text>
-          <text x="20" y="586" class="pt">·</text>
-          <text x="30" y="586" class="detail">{t('WeChat sends voice messages, not meetings', '微信发语音，不算会议')}</text>
+          <text x="20" y="532" class="pt">·</text>
+          <text x="30" y="532" class="detail">{t('microphone check: no audio, no permission', '麦克风检查：不听声音，不要权限')}</text>
+          <text x="20" y="560" class="pt">·</text>
+          <text x="30" y="560" class="detail">{t('browser front tab: Accessibility', '浏览器前台标签：辅助功能')}</text>
+          <text x="20" y="588" class="pt">·</text>
+          <text x="30" y="588" class="detail">{t('WeChat sends voice messages, not meetings', '微信发语音，不算会议')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meetdetect.go:32-118.', '出处：meetdetect.go:32-118。')}</text>
         {/if}
       {:else if step === 1}
@@ -248,54 +281,63 @@
           <rect x="20" y="82" width="440" height="240" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <line x1="40" y1="250" x2="440" y2="250" stroke="var(--muted)" stroke-dasharray="6 4" />
           <text x="40" y="268" class="detail">{t(`room floor · lowest ${VOXT_QUIET_FLOOR_PCT * 100}% of ${VOXT_QUIET_FLOOR_WINDOW_SEC} s`, `房间底噪 · ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒里最低的 ${VOXT_QUIET_FLOOR_PCT * 100}%`)}</text>
-          <line x1="40" y1="190" x2="440" y2="190" stroke="var(--accent)" stroke-dasharray="6 4" />
-          <text x="440" y="186" text-anchor="end" class="detail accent">{t(`floor + ${VOXT_QUIET_OVER_FLOOR_DB} dB`, `底噪 + ${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
-          {#each Array(22) as _, i}
-            {@const h = [16, 20, 14, 18, 22, 16, 20, 60, 52, 18, 16, 20, 58, 50, 46, 18, 16, 20, 18, 22, 16, 18][i] * (phone ? 0.5 : 1)}
-            {@const speech = h > 30}
-            <rect x={44 + i * 18} y={250 - h} width="10" height={h} rx="2" fill={speech ? 'var(--accent)' : 'var(--muted)'} opacity={i / 22 <= phase / 5 ? 1 : 0.16} />
+          <line x1="40" y1="202" x2="440" y2="202" stroke="var(--accent)" stroke-dasharray="6 4" />
+          <text x="440" y="198" text-anchor="end" class="detail accent">{t(`floor + ${VOXT_QUIET_OVER_FLOOR_DB} dB`, `底噪 + ${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
+          {#each TRACE_DB as db, i}
+            {@const h = db * 6}
+            <rect x={44 + i * (368 / TRACE_LAST)} y={250 - h} width="10" height={h} rx="2"
+              fill={db >= VOXT_QUIET_OVER_FLOOR_DB ? 'var(--accent)' : 'var(--muted)'}
+              data-db={db} data-speech={TRACE.flags[i] ? '1' : '0'} />
           {/each}
-          <text x="20" y="312" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
-          <text x="20" y="336" class="detail">{t(`speech = ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor, ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `说话 = 高出 ${VOXT_QUIET_OVER_FLOOR_DB} dB、${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
-          {#if phase >= 4}
+          <line x1={44 + cursorIdx * (368 / TRACE_LAST)} y1="90" x2={44 + cursorIdx * (368 / TRACE_LAST)} y2="312" stroke="var(--fg)" stroke-width="1.5" />
+          <text x="20" y="340" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
+          <text x="20" y="362" class="detail">{t(`speech = ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `说话 = 高出 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
+          {#if quietMin >= 5}
             <rect x="480" y="120" width="220" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="496" y="148" class="label">{t('The meeting ended?', '会议结束了？')}</text>
             <text x="496" y="170" class="detail">{t(`no sound for ${VOXT_QUIET_ASK_SEC / 60} min`, `已经 ${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
             <rect x="496" y="186" width="120" height="28" rx="7" fill="var(--accent)" />
             <text x="556" y="205" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
           {/if}
-          <text x="28" y="380" class="pt">·</text>
-          <text x="38" y="380" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
-          <text x="28" y="404" class="pt">·</text>
-          <text x="38" y="404" class="detail">{t(`false detections / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每 1000 分钟误报：6 dB 时 ${VOXT_QUIET_FALSE_6DB}，8 dB 时 ${VOXT_QUIET_FALSE_8DB}`)}</text>
-          <text x="28" y="428" class="pt">·</text>
-          <text x="38" y="428" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} × 5 min: no false positive; ${VOXT_QUIET_HEARD_DB} dB speech heard in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报；高出 ${VOXT_QUIET_HEARD_DB} dB 的话 5 秒内听到`)}</text>
+          <text x="28" y="386" class="pt">·</text>
+          <text x="38" y="386" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
+          <text x="28" y="410" class="pt">·</text>
+          <text x="38" y="410" class="detail">{t('one spike over the line is not speech; the run that clears it is', '单独一根越过线不算说话；能连续越过的那串才算')}</text>
+          <text x="28" y="434" class="pt">·</text>
+          <text x="38" y="434" class="detail">{t(`false detections / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每 1000 分钟误报：6 dB 时 ${VOXT_QUIET_FALSE_6DB}，8 dB 时 ${VOXT_QUIET_FALSE_8DB}`)}</text>
+          <text x="28" y="458" class="pt">·</text>
+          <text x="38" y="458" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} × 5 min: no false positive; ${VOXT_QUIET_HEARD_DB} dB speech heard in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报；高出 ${VOXT_QUIET_HEARD_DB} dB 的话 5 秒内听到`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meeting_detect_end.go:16-18; internal/meeting/quiet.go:26-79; behavior.md §9.27.', '出处：meeting_detect_end.go:16-18；internal/meeting/quiet.go:26-79；behavior.md §9.27。')}</text>
         {:else}
           <rect x="15" y="80" width="270" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <line x1="28" y1="236" x2="272" y2="236" stroke="var(--muted)" stroke-dasharray="6 4" />
-          <line x1="28" y1="196" x2="272" y2="196" stroke="var(--accent)" stroke-dasharray="6 4" />
-          <text x="272" y="192" text-anchor="end" class="detail accent">{t(`+${VOXT_QUIET_OVER_FLOOR_DB} dB`, `+${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
-          {#each Array(16) as _, i}
-            {@const h = [12, 16, 10, 14, 40, 34, 12, 14, 38, 32, 28, 12, 14, 12, 16, 12][i]}
-            {@const speech = h > 24}
-            <rect x={30 + i * 15} y={236 - h} width="9" height={h} rx="2" fill={speech ? 'var(--accent)' : 'var(--muted)'} opacity={i / 16 <= phase / 5 ? 1 : 0.16} />
+          <text x="28" y="252" class="detail">{t('room floor', '房间底噪')}</text>
+          <line x1="28" y1="204" x2="272" y2="204" stroke="var(--accent)" stroke-dasharray="6 4" />
+          <text x="272" y="200" text-anchor="end" class="detail accent">{t(`+${VOXT_QUIET_OVER_FLOOR_DB} dB`, `+${VOXT_QUIET_OVER_FLOOR_DB} dB`)}</text>
+          {#each TRACE_DB as db, i}
+            {@const h = db * 4}
+            <rect x={30 + i * (240 / TRACE_LAST)} y={236 - h} width="6" height={h} rx="1.5"
+              fill={db >= VOXT_QUIET_OVER_FLOOR_DB ? 'var(--accent)' : 'var(--muted)'}
+              data-db={db} data-speech={TRACE.flags[i] ? '1' : '0'} />
           {/each}
-          <text x="15" y="270" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
-          <text x="15" y="292" class="detail">{t(`${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `高出底噪 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
-          {#if phase >= 4}
-            <rect x="15" y="306" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="332" class="label">{t('The meeting ended?', '会议结束了？')}</text>
-            <text x="30" y="354" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no sound`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
-            <rect x="30" y="366" width="120" height="26" rx="7" fill="var(--accent)" />
-            <text x="90" y="384" text-anchor="middle" class="cta">{t('Stop', '结束')}</text>
+          <line x1={30 + cursorIdx * (240 / TRACE_LAST)} y1="84" x2={30 + cursorIdx * (240 / TRACE_LAST)} y2="276" stroke="var(--fg)" stroke-width="1.5" />
+          <text x="15" y="300" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
+          <text x="15" y="322" class="detail">{t(`${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `高出底噪 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
+          {#if quietMin >= 5}
+            <rect x="15" y="336" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="362" class="label">{t('The meeting ended?', '会议结束了？')}</text>
+            <text x="30" y="384" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no sound`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
+            <rect x="30" y="396" width="120" height="26" rx="7" fill="var(--accent)" />
+            <text x="90" y="414" text-anchor="middle" class="cta">{t('Stop', '结束')}</text>
           {/if}
-          <text x="20" y="430" class="pt">·</text>
-          <text x="30" y="430" class="detail">{t(`mic noise: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
-          <text x="20" y="458" class="pt">·</text>
-          <text x="30" y="458" class="detail">{t(`false / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每千分钟误报：6 dB ${VOXT_QUIET_FALSE_6DB}，8 dB ${VOXT_QUIET_FALSE_8DB}`)}</text>
-          <text x="20" y="486" class="pt">·</text>
-          <text x="30" y="486" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} runs: no false; ${VOXT_QUIET_HEARD_DB} dB in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段无误报；${VOXT_QUIET_HEARD_DB} dB 5 秒内听到`)}</text>
+          <text x="20" y="454" class="pt">·</text>
+          <text x="30" y="454" class="detail">{t(`mic noise: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
+          <text x="20" y="482" class="pt">·</text>
+          <text x="30" y="482" class="detail">{t('one spike is not speech; a clear run is', '单独一根不算；连续越过才算')}</text>
+          <text x="20" y="510" class="pt">·</text>
+          <text x="30" y="510" class="detail">{t(`false / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每千分钟误报：6 dB ${VOXT_QUIET_FALSE_6DB}，8 dB ${VOXT_QUIET_FALSE_8DB}`)}</text>
+          <text x="20" y="538" class="pt">·</text>
+          <text x="30" y="538" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} runs: no false; ${VOXT_QUIET_HEARD_DB} dB in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段无误报；${VOXT_QUIET_HEARD_DB} dB 5 秒内听到`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: quiet.go:26-79; behavior.md §9.27.', '出处：quiet.go:26-79；behavior.md §9.27。')}</text>
         {/if}
       {/if}

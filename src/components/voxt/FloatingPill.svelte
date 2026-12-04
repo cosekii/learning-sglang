@@ -501,7 +501,7 @@
           <text x="535" y="210" text-anchor="middle" class="cut">{phase >= 3 ? t('over · sent in pieces', '超出 · 分段发送') : t('near · sent in pieces', '快到 · 分段发送')}</text>
           <text x={W / 2} y="278" text-anchor="middle" class="detail">{t('both near → the length note wins (test sets both to 13:00)', '两个都快到 → 先显示时长提醒（测试把两个都设成 13:00）')}</text>
           <line x1="250" y1="312" x2="470" y2="312" stroke="var(--muted)" stroke-width="2" marker-end="url(#fp-arrow)" />
-          <text x={W / 2} y="340" text-anchor="middle" class="cut">{t('NEXT · THE SETTINGS PAGE BEHIND EVERY SWITCH', '下一页 · 每个开关背后的设置纸')}</text>
+          <text x={W / 2} y="340" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: session_overlay_state.go (limitNoteFor); overlay_limit_test.go (separate examples).', '出处：session_overlay_state.go（limitNoteFor）；overlay_limit_test.go（分开的例子）。')}</text>
         {:else}
           <rect x="12" y="66" width="276" height="132" rx="10" fill="var(--bg)" stroke="var(--gen)" />
@@ -518,7 +518,7 @@
           <text x="150" y="328" text-anchor="middle" class="cut">{phase >= 3 ? t('over · in pieces', '超出 · 分段') : t('near · in pieces', '快到 · 分段')}</text>
           <text x={W / 2} y="372" text-anchor="middle" class="detail">{t('both near → length wins', '两个都快到 → 先显示时长')}</text>
           <line x1="70" y1="410" x2="230" y2="410" stroke="var(--muted)" stroke-width="2" marker-end="url(#fp-arrow)" />
-          <text x={W / 2} y="438" text-anchor="middle" class="cut">{t('NEXT · SETTINGS PAGE', '下一页 · 设置页')}</text>
+          <text x={W / 2} y="438" text-anchor="middle" class="cut">{t('NEXT · NOTICING A MEETING', '下一页 · 发现会议')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: limitNoteFor; overlay_limit_test.go.', '出处：limitNoteFor；overlay_limit_test.go。')}</text>
         {/if}
       {/if}

@@ -1,6 +1,6 @@
 ## Step 1 · Who is on the microphone
 
-> **In one line:** Voxt asks which apps are recording from the microphone, keeps the meeting apps among them, and reads a browser's front tab; it does not read the sound and needs no permission.
+> **In one line:** Voxt asks which apps are recording from the microphone, keeps the meeting apps among them, and reads a browser's front tab; it does not read the sound, the microphone check needs no permission, and the browser tab is read with Accessibility.
 
 ### On the stage
 
@@ -14,7 +14,7 @@
 
 ### In code
 
-Native meeting apps are matched by bundle id; the list includes Zoom, Teams, Tencent Meeting, Feishu, DingTalk, WeCom, Slack, Discord and Webex (`Voxt/internal/meetdetect/meetdetect.go:21-44`). A browser is a candidate only when its front-tab host is a meeting site, matched against `web` (`meetdetect.go:49-60,178-200`). Zoom records for a meeting only while one of its meeting processes (`aomhost`, `CptHost`) runs, which also rules out its settings microphone test (`meetdetect.go:62-89`). WeChat is left out of the native list on purpose, because it sends voice messages and each one would ask (`meetdetect.go:38-39`). The recording list comes from the helper's `mic.watch`; the app passes the names of the Zoom processes to look for (`Voxt/meeting_detect.go:102-118`). No audio is read, so no microphone or screen permission is involved.
+Native meeting apps are matched by bundle id; the list includes Zoom, Teams, Tencent Meeting, Feishu, DingTalk, WeCom, Slack, Discord and Webex (`Voxt/internal/meetdetect/meetdetect.go:21-44`). A browser is a candidate only when its front-tab host is a meeting site, matched against `web` (`meetdetect.go:49-60,178-200`). Zoom records for a meeting only while one of its meeting processes (`aomhost`, `CptHost`) runs, which also rules out its settings microphone test (`meetdetect.go:62-89`). WeChat is left out of the native list on purpose, because it sends voice messages and each one would ask (`meetdetect.go:38-39`). The recording list comes from the helper's `mic.watch`; the app passes the names of the Zoom processes to look for (`Voxt/meeting_detect.go:102-118`). No audio is read, so the microphone check needs no microphone or screen permission. A browser's front tab is read with Accessibility (`browser.url`, `Voxt/docs/helper-protocol.md` §4); when Accessibility is not granted yet, the tab read fails and the browser is retried while it records rather than asked (`Voxt/meeting_detect.go:235-239`).
 
 ### Next
 
@@ -87,8 +87,8 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 - A volume trace scrolls under two lines: the room floor and `floor + 8 dB`.
 - The room floor is the level near the quietest part of the last 30 s (the low 20% mark), so a few louder moments do not lift it.
-- Bars over the line are speech; the quiet timer reads 0, 1, 3, 5 min.
-- A single spike over the line does not count.
+- Bars over the line are loud levels; only a run that adds 0.25 s counts as speech. The quiet timer starts at 0 when that run ends and counts up to 5 min.
+- One isolated spike over the line (the first tall bar) does not count; the run after it does.
 - At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
 - Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
 

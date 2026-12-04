@@ -129,4 +129,4 @@ Near a limit the pill also speaks. Step 7 shows the two limit warnings as separa
 
 ### Next
 
-The next page opens the one page behind every switch, where these limits are set.
+The next part looks at how Voxt notices a meeting.
