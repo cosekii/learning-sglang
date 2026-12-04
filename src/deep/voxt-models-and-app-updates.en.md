@@ -318,6 +318,7 @@ Step 6 puts the three mechanisms into one table.
 | speech server | unload | the process exits, memory is freed |
 | app bundle | in-app update | the bundle is replaced, the app restarts |
 
+- Each row has a status chip that moves from in progress to done: the download from `checking…` to `9/9 ✓`, the server from `running` to `exited ✓`, the app bundle from `old bundle` to `replaced ✓`. The three endings are independent; the order is only how the stage shows them.
 - Three boundary lines: updating the app downloads no model; stopping the server deletes no file; deleting a model updates no app.
 - The closing panel shows a meeting with two candidate sound sources, the microphone and other apps, and asks which sounds Voxt records.
 
@@ -340,11 +341,11 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 
 ### The numbers on the stage
 
-| Action | Completion condition used on the stage |
+| Action | What the stage shows when it is done |
 |---|---|
-| download | the content checks pass, and the files are in the library |
-| unload | the server process exits, which frees its memory |
-| in-app update | `Voxt 2.1` has replaced `Voxt 2.0`, and the app has restarted |
+| download | the chip reads `9/9 ✓`: the content checks pass and the files are in the library |
+| unload | the chip reads `exited ✓`: the server process exits and frees its memory |
+| in-app update | the chip reads `replaced ✓`: the new bundle is on disk, and the app restarts |
 
 ### Why the boundaries matter
 

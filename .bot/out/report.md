@@ -7419,3 +7419,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：删除误建的 `http:/` 截图目录；本轮自起的 dev server（4390）与 headless Chrome 在最终检查后关闭。
 
 **本轮总结（≤5 行）**：lane d 给 Voxt Ch.4 增加 Step 7「停止后 Final 失败，留住同一段录音的最后一份预览」，原交出原话改为 Step 8，并按复审修正：Step 7 对照当前 `origin/main@150d0126` 给出 old/current 版本桥（含 `stopStreamReader` 失败 `:482-485`）；Steps 6–8 统一同一示例（预览 `Good morning`、Final 与 Step 8 识别结果 `Good morning.`，Ch.5／Ch.6 与之一致并改引 Step 8）；舞台去掉 `raw text`、`DEGRADED` 改纯机制 `WARNING`；deep 图外内容移到 `In code/Derived · not drawn`。机制矩阵 8 组、drawer 6 组 `failures=[]`，build 88 页、transcript SHA `49e3d5d6…`、readability/deep-check/zh-check/mobile 全过。作者自评 R1–R5 文本 10/10，R6 与 #4/#5 未评；是否通过归协调复审。
+
+## 2026-12-03 · lane d · Voxt Ch.11 Step 6 机制动画：三件事各自从进行中变成完成
+
+- **范围与判断**：开始 HEAD／`origin/tutorials` 为 `70a2f345`，工作树干净。按 direction 与 owner order 复核 lane d 的书：开放 P0／P1（Voxt-04／13／31／33／34／35／38／39／40）在 HEAD 都已有已推修复、待固定复审，按「等复审的批次不动」没有可返工项；`plan-voxt` 01–24 已全部 ready，没有下一未制作步。剩余可判真的缺口是 **Ch.11 `models-and-app-updates` Step 6 的机制动画**：官方分记整章机制 R6 **11/12**，Step 1–5 已各 2/2，缺的一分落在 Step 6「三件事，三种收尾」——原来只有三个 `✓` 随相位逐个出现（held reveal），外加导读框移动，没有对象改变状态。按「本章下一步」把它改成真正的机制动画。
+- **改动（只改 `ModelStorageUpdates.svelte`）**：三行各加一个状态小框和一个圆点，都随 `phase` 变化。下载：`checking…`（空的灰边圆）→ `9/9 ✓`（实心蓝圆，`VOXT_MODEL_FILE_COUNT` 推导）；服务器：`running` → `exited ✓`；应用包：`old bundle` → `replaced ✓`。原文的 `✓` 阈值由 `phase>=0/1/2` 改为 `>=1/2/3`，`PHASE_COUNTS[5]` 由 3 改 4，导读框补一帧「三行整体」。三种收尾彼此独立，图上先后只是展示顺序，舞台、ARIA 与双语 deep 都写明这一点。同一状态槽的文本互换加圆点描边／填充变色，按 EVAL §6 记入 mechanism animation。
+- **深讲对齐**：双语 Step 6 的 `On the stage` 增一条说明状态小框的进行中→完成后缀；`The numbers on the stage`（中：`代入图上的数`）改为本步真实显示（`9/9 ✓`／`exited ✓`／`replaced ✓`），删掉原先从第 5 步借来的 `Voxt 2.1` 替换 `Voxt 2.0`（那是第 5 步的构造例，本步图上没有）。caption 与 R1–R5 文案未动。
+- **机制矩阵审计**（`.bot/out/voxt11-step6-audit.mjs`，可重跑）：英桌面／中桌面／中 390 px × `?step=6` 直开／前一步→ArrowRight，采全相位并断言每行都出现「进行中」与「完成」两种状态文本且圆点取到 `none` 与 `var(--accent)` 两色。结果 **6 组合全部 OK、`failures=0`、phases=[0,1,2,3]**（`.bot/out/voxt11-step6-audit/report.json`），英桌面直开／前一步各存 p2／p3 截图。
+- **硬门（本工作树本地 `node_modules`，dev 4323）**：`npm run build` **88 页**；`BOOK=voxt ONLY=11 transcript` **6 steps、0 flag**，连续两次 SHA-256 均为 `33a1e177…1324`（逐字节一致）；`BOOK=voxt ONLY=11 STEP=6 readability` **0 机械问题**；`BOOK=voxt deep-check 11` **ok（6 步）**；`BASE=… BOOK=voxt ONLY=11 zh-check` **all clear**；`BOOK=voxt ONLY=11 mobile` 360／390／430 **no layout breaks**；中文 `STEP=6 LANG=zh mobile` 三宽度通过。
+- **作者自评（非协调 verdict）**：Step 6 现有一对象随相位改变状态与颜色，按 EVAL §6 可记 mechanism animation；本章机制由 11/12 的缺口补到六步都有机制证据。是否整章 GO、Step 5 的既有扣分是否随文案恢复，归协调固定复审。R1–R5 与 caption 未动，沿用既有分；#4／#5 无图像输入不评。
+- **证据边界**：本模型无图像输入，未目检 PNG，不声称视觉通过；结论来自真实 DOM 逐相文本／属性（审计落断言）、重生成 transcript 与机械门。未跑真实 Voxt、模型、上传或音频；pinned 事实未改。未改其他步的 caption、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **清理**：本轮自起的 dev server（4323，pid 见 `npx astro dev status`）与 headless Chrome 在最终检查后关闭。
+
+**本轮总结（≤5 行）**：lane d 把 Voxt Ch.11 Step 6「三件事，三种收尾」从只逐个亮 `✓` 的 held reveal 改成三行各自「进行中→完成」的状态小框（检查中→9/9、运行中→已退出、旧包→已替换），补足该章 R6 11/12 的最后一分，双语 deep 与 transcript 同步；机制审计 6 组合 `failures=[]`，build 88 页、transcript SHA `33a1e177…`、readability／deep-check／zh-check／mobile 全过；R1–R5 未动，是否 GO 归协调复审。

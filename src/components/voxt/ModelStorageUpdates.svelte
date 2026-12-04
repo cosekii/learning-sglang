@@ -57,8 +57,8 @@
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
   }, {
-    en: 'Three things finish in three ways. A download is done when every content check passes and the files sit in the library. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
-    zh: '三件事有三种收尾。下载在校验全部通过、文件进入模型库时完成。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
+    en: 'Three things finish in three ways. A download is done when every content check passes and the files sit in the library. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: the download goes from checking to all nine files, the server from running to exited, the app bundle from old to replaced. The three endings are independent; the order on the stage is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
+    zh: '三件事有三种收尾。下载在校验全部通过、文件进入模型库时完成。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：下载从校验中变成九个文件全过，服务器从运行中变成已退出，应用包从旧包变成已替换。三种收尾彼此独立，图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -77,7 +77,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [660, 610, 700, 820, 730, 640] : [470, 450, 460, 480, 480, 560])[step]);
 
-  const PHASE_COUNTS = [4, 4, 4, 4, 4, 3];
+  const PHASE_COUNTS = [4, 4, 4, 4, 4, 4];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -104,14 +104,14 @@
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
     [{ x: 15, y: 274, w: 270, h: 190 }, { x: 25, y: 382, w: 250, h: 50 }, { x: 25, y: 382, w: 250, h: 50 }, { x: 25, y: 382, w: 250, h: 50 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 26, y: 268, w: 248, h: 66 }, { x: 15, y: 576, w: 270, h: 46 }],
-    [{ x: 15, y: 64, w: 270, h: 92 }, { x: 15, y: 166, w: 270, h: 92 }, { x: 15, y: 268, w: 270, h: 92 }],
+    [{ x: 15, y: 64, w: 270, h: 296 }, { x: 15, y: 64, w: 270, h: 92 }, { x: 15, y: 166, w: 270, h: 92 }, { x: 15, y: 268, w: 270, h: 92 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
     [{ x: 356, y: 72, w: 346, h: 190 }, { x: 370, y: 184, w: 318, h: 50 }, { x: 370, y: 184, w: 318, h: 50 }, { x: 370, y: 184, w: 318, h: 50 }],
     [{ x: 20, y: 72, w: 330, h: 170 }, { x: 20, y: 72, w: 330, h: 170 }, { x: 386, y: 108, w: 298, h: 92 }, { x: 466, y: 340, w: 214, h: 54 }],
-    [{ x: 30, y: 110, w: 660, h: 60 }, { x: 30, y: 182, w: 660, h: 60 }, { x: 30, y: 254, w: 660, h: 60 }],
+    [{ x: 30, y: 110, w: 660, h: 204 }, { x: 30, y: 110, w: 660, h: 60 }, { x: 30, y: 182, w: 660, h: 60 }, { x: 30, y: 254, w: 660, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -490,21 +490,24 @@
           <text x="270" y="128" class="detail">{t('download', '下载')}</text>
           <text x="450" y="128" class="detail">{t('every content check passes;', '内容校验全部通过；')}</text>
           <text x="450" y="148" class="detail">{t('files sit in the library', '文件进入模型库')}</text>
-          <text x="690" y="148" text-anchor="end" class="label">{phase >= 0 ? '✓' : ''}</text>
+          <circle cx="604" cy="144" r="5" fill={phase >= 1 ? 'var(--accent)' : 'none'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="690" y="148" text-anchor="end" class="label">{phase >= 1 ? t(`${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} ✓`, `${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} ✓`) : t('checking…', '校验中…')}</text>
           <line x1="20" y1="168" x2="700" y2="168" stroke="var(--line)" />
 
           <text x="40" y="200" class="label amber">{t('speech server', '语音服务器')}</text>
           <text x="270" y="200" class="detail">{t('unload', '卸载')}</text>
           <text x="450" y="200" class="detail">{t('the process exits;', '进程退出；')}</text>
           <text x="450" y="220" class="detail">{t('memory is freed', '内存释放')}</text>
-          <text x="690" y="220" text-anchor="end" class="label">{phase >= 1 ? '✓' : ''}</text>
+          <circle cx="604" cy="216" r="5" fill={phase >= 2 ? 'var(--accent)' : 'none'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="690" y="220" text-anchor="end" class="label">{phase >= 2 ? t('exited ✓', '已退出 ✓') : t('running', '运行中')}</text>
           <line x1="20" y1="240" x2="700" y2="240" stroke="var(--line)" />
 
           <text x="40" y="272" class="label blue">{t('app bundle', '应用包')}</text>
           <text x="270" y="272" class="detail">{t('in-app update', '应用内更新')}</text>
           <text x="450" y="272" class="detail">{t('the bundle is replaced;', '应用包被替换；')}</text>
           <text x="450" y="292" class="detail">{t('the app restarts', '应用重启')}</text>
-          <text x="690" y="292" text-anchor="end" class="label">{phase >= 2 ? '✓' : ''}</text>
+          <circle cx="604" cy="288" r="5" fill={phase >= 3 ? 'var(--accent)' : 'none'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="690" y="292" text-anchor="end" class="label">{phase >= 3 ? t('replaced ✓', '已替换 ✓') : t('old bundle', '旧包')}</text>
           <line x1="20" y1="312" x2="700" y2="312" stroke="var(--line)" />
 
           <text x="28" y="346" class="pt">·</text>
@@ -521,21 +524,24 @@
         {:else}
           <rect x="15" y="64" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="88" class="label blue">{t('model files', '模型文件')}</text>
-          <text x="270" y="88" text-anchor="end" class="label">{phase >= 0 ? '✓' : ''}</text>
+          <circle cx="196" cy="84" r="5" fill={phase >= 1 ? 'var(--accent)' : 'none'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="270" y="88" text-anchor="end" class="label">{phase >= 1 ? t(`${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} ✓`, `${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} ✓`) : t('checking…', '校验中…')}</text>
           <text x="30" y="112" class="detail">{t('download', '下载')}</text>
           <text x="30" y="136" class="detail">{t('done: checks pass,', '完成：校验通过，')}</text>
           <text x="30" y="152" class="detail">{t('files in the library', '文件进了模型库')}</text>
 
           <rect x="15" y="166" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="190" class="label amber">{t('speech server', '语音服务器')}</text>
-          <text x="270" y="190" text-anchor="end" class="label">{phase >= 1 ? '✓' : ''}</text>
+          <circle cx="196" cy="186" r="5" fill={phase >= 2 ? 'var(--accent)' : 'none'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="270" y="190" text-anchor="end" class="label">{phase >= 2 ? t('exited ✓', '已退出 ✓') : t('running', '运行中')}</text>
           <text x="30" y="214" class="detail">{t('unload', '卸载')}</text>
           <text x="30" y="238" class="detail">{t('done: process exits,', '完成：进程退出，')}</text>
           <text x="30" y="254" class="detail">{t('memory freed', '内存释放')}</text>
 
           <rect x="15" y="268" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="292" class="label blue">{t('app bundle', '应用包')}</text>
-          <text x="270" y="292" text-anchor="end" class="label">{phase >= 2 ? '✓' : ''}</text>
+          <circle cx="196" cy="288" r="5" fill={phase >= 3 ? 'var(--accent)' : 'none'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--muted)'} />
+          <text x="270" y="292" text-anchor="end" class="label">{phase >= 3 ? t('replaced ✓', '已替换 ✓') : t('old bundle', '旧包')}</text>
           <text x="30" y="316" class="detail">{t('in-app update', '应用内更新')}</text>
           <text x="30" y="340" class="detail">{t('done: bundle replaced,', '完成：应用包替换，')}</text>
           <text x="30" y="356" class="detail">{t('app restarts', '应用重启')}</text>
