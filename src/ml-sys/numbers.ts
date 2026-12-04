@@ -1192,3 +1192,27 @@ if (DP_ATTENTION.validRows !== 6 || DP_ATTENTION.paddedRows !== 12 || DP_ATTENTI
 if (DP_ATTENTION.gatheredOrder.join(',') !== 'E1,E2,E3,F,G,H' || DP_ATTENTION.sliceStarts.join(',') !== '0,3,4,4' || DP_ATTENTION.sliceEnds.join(',') !== '3,4,4,6') {
   throw new Error('DP-attention gather order or local slices drifted');
 }
+
+// Chapter 28: constructed DP-attention request layouts over the pinned
+// round-robin controller and the same padded all-gather shape as Chapter 27.
+const DP_BALANCE_UNEVEN_ROWS = [6, 1, 1, 0];
+const DP_BALANCE_EVEN_ROWS = [2, 2, 2, 2];
+const DP_BALANCE_UNEVEN_MAX = Math.max(...DP_BALANCE_UNEVEN_ROWS);
+const DP_BALANCE_EVEN_MAX = Math.max(...DP_BALANCE_EVEN_ROWS);
+const DP_BALANCE_VALID_ROWS = DP_BALANCE_UNEVEN_ROWS.reduce((sum, count) => sum + count, 0);
+export const DP_BALANCE = {
+  worldSize: 4,
+  unevenRows: DP_BALANCE_UNEVEN_ROWS,
+  evenRows: DP_BALANCE_EVEN_ROWS,
+  requestRows: DP_BALANCE_UNEVEN_ROWS.slice(0, 3),
+  validRows: DP_BALANCE_VALID_ROWS,
+  unevenMax: DP_BALANCE_UNEVEN_MAX,
+  evenMax: DP_BALANCE_EVEN_MAX,
+  unevenBufferRows: DP_BALANCE_UNEVEN_MAX * DP_BALANCE_UNEVEN_ROWS.length,
+  evenBufferRows: DP_BALANCE_EVEN_MAX * DP_BALANCE_EVEN_ROWS.length,
+  unevenPaddingRows: DP_BALANCE_UNEVEN_MAX * DP_BALANCE_UNEVEN_ROWS.length - DP_BALANCE_VALID_ROWS,
+  evenPaddingRows: DP_BALANCE_EVEN_MAX * DP_BALANCE_EVEN_ROWS.length - DP_BALANCE_VALID_ROWS,
+};
+if (DP_BALANCE.validRows !== 8 || DP_BALANCE.unevenBufferRows !== 24 || DP_BALANCE.evenBufferRows !== 8 || DP_BALANCE.unevenPaddingRows !== 16 || DP_BALANCE.evenPaddingRows !== 0) {
+  throw new Error('DP-attention load-balancing arithmetic drifted');
+}

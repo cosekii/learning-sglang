@@ -98,6 +98,8 @@ try {
         check(state.minFont >= 10, `${name} p${wanted}: font ${state.minFont}`);
         check(state.overlap === 0 && state.outside === 0, `${name} p${wanted}: overlap=${state.overlap} outside=${state.outside}`);
         check(state.dpValue === `${wanted >= 1 ? 4 : 16} GB`, `${name} p${wanted}: DP value ${state.dpValue}`);
+        const expectedDpWidth = (combo.name === 'zh-390' ? 140 : 400) * (wanted >= 1 ? 4 : 16) / 16;
+        check(Math.abs(state.dpWidth - expectedDpWidth) < 0.01, `${name} p${wanted}: DP width ${state.dpWidth}, expected ${expectedDpWidth}`);
         check(state.savedVisible === (wanted >= 1), `${name} p${wanted}: saving visibility`);
         check(state.weights === (wanted >= 2 ? 4 : 0), `${name} p${wanted}: weight copies ${state.weights}`);
         check(state.gather === (wanted >= 4 ? 12 : wanted >= 3 ? 6 : 0), `${name} p${wanted}: gathered rows ${state.gather}`);

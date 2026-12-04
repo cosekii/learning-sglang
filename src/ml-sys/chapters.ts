@@ -13,6 +13,7 @@ export const mlSysParts: Part[] = [
   { id: 'overSampling', title: 'Rollout over-sampling', blurb: 'Stop at a target count, then account for cancelled work and the metric denominator.', titleZh: 'Rollout 超额采样', blurbZh: '达到目标数量就停止，再核对取消的工作和指标分母。' },
   { id: 'structuredOutputs', title: 'Structured outputs', blurb: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '结构化输出', blurbZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。' },
   { id: 'requestParallelism', title: 'Parallelism by request', blurb: 'Assign requests and their KV to different GPUs, then reconnect the layer.', titleZh: '按请求并行', blurbZh: '把请求与 KV 分到不同 GPU，再接回同一层。' },
+  { id: 'requestBalancing', title: 'Balance DP attention requests', blurb: 'Follow request dispatch, account for uneven batches, and check which configuration is implemented.', titleZh: '分配 DP Attention 请求', blurbZh: '跟随请求分配，算清不均匀批次的补格，再核对配置是否实现。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -43,6 +44,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'overSampling', slug: '25-over-sampling-rollout', title: 'An over-sampling rollout experiment', hook: 'Keep four results, cancel the rest, then count what the reward metric leaves out.', titleZh: '一次超额采样 rollout 实验', hookZh: '保留 4 份结果，取消其余请求，再看奖励指标漏掉了什么。', ready: true },
   { part: 'structuredOutputs', slug: '26-constraint-decoding', title: 'Constraint decoding and structured outputs', hook: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '约束解码与结构化输出', hookZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。', ready: true },
   { part: 'requestParallelism', slug: '27-dp-attention', title: 'DP attention and KV capacity', hook: 'Give each GPU different requests, gather activations for TP, then slice them back.', titleZh: 'DP Attention 与 KV 容量', hookZh: '让每卡处理不同请求，收集激活做 TP，再切回各自行。', ready: true },
+  { part: 'requestBalancing', slug: '28-dp-attention-load-balancing', title: 'DP attention request balancing', hook: 'Follow three requests through round robin, compare padding, and check why the other configuration fails.', titleZh: 'DP Attention 的请求分配', hookZh: '跟随三个请求轮流到卡，比较补格成本，再检查另一种配置为何报错。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 28-dp-attention-load-balancing
+---
+import DpAttentionLoadBalance from '../../../components/ml-sys/DpAttentionLoadBalance.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-28-dp-attention-load-balancing');
+
+<DpAttentionLoadBalance client:load {...mlSysNeighbors('28-dp-attention-load-balancing')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 constructs local row counts `[6,1,1,0]` over four DP workers. The pinned `scheduler.py:405-443` counts prefill positions, decode requests and zero for an idle worker. `deepseek_v2.py:535-563` pads every local tensor to the maximum count before all-gather. Thus `max(6,1,1,0)=6`, every GPU's gather buffer has `4 × 6 = 24` rows, and `24 − 8 = 16` rows are padding. These are buffer counts, not network-traffic or elapsed-time measurements.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步在四个 DP worker 上构造本地行数 `[6,1,1,0]`。固定的 `scheduler.py:405-443` 分别计算 prefill 位置数、decode 请求数和空闲 worker 的 0。`deepseek_v2.py:535-563` 在 all-gather 前把每份本地张量补到最大计数。因此 `max(6,1,1,0)=6`，每张 GPU 的收集缓冲区有 `4 × 6 = 24` 行，其中 `24 − 8 = 16` 行是补格。这些只是缓冲区计数，不是网络流量或耗时实测。
+
+</details>

@@ -22,6 +22,7 @@
 - `over-sampling`（第 25 章）：达到目标完成数后取消剩余请求，跟随真实结果、异常和 padding 的落点，再核对奖励指标排除了谁。
 - `structured-outputs`（第 26 章）：从 JSON 解析失败出发，先用词表 mask 排除不合法 token，再看缓存、父解析状态和 CPU／GPU overlap 各自减少哪种检查或等待。
 - `request-parallelism`（第 27 章）：把不同请求及其 KV 分给不同 GPU，再把当前激活聚到共享的 FFN，核清省下的 KV 与新增的通信。
+- `request-balancing`（第 28 章）：跟随 DP Attention controller 的请求分配，用同一批激活比较不均匀与均匀布局的补格成本，并核对两种配置在固定源码中的可用性。这里只讲 DP Attention 内部 dispatch，不重讲通用 router。
 
 ## 章节表
 
@@ -54,6 +55,7 @@
 | 25 | `over-sampling` | `over-sampling-rollout` | 一次超额采样 rollout 实验 | 达到 4 份结果就取消其余请求，再核对 padding 和奖励分母。 | 目标数量达到后，真实结果、异常、取消和奖励指标各自怎样落地？ | 第 6、17、21 章 | `Awesome/rlhf/verl/multi-turn/release_log/over_sample.md`；`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py` 与 `verl/trainer/ppo/metric_utils.py` | 本章闭环：说明实验控制流、失败计数和指标边界，不作性能或生产建议。 |
 | 26 | `structured-outputs` | `constraint-decoding` | 约束解码与结构化输出 | 先遮住不合法 token，再用缓存、父解析状态和 overlap 减少检查与等待。 | 怎样让模型输出程序能读的结构，又不必每个 token 都检查整个词表？ | 第 1 本 Ch. 1 Steps 2–7、Ch. 15 Steps 2–5；本书第 4、5 章 | `Awesome/sglang/constraint-decoding/readme.md`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`；`sgl-project/sglang@0dcc48f9fbba47e316cc5e78fe8847a039b87761` | 本章闭环：分清缓存、父状态与 overlap 的边界，不把构造毫秒写成实测收益。 |
 | 27 | `request-parallelism` | `dp-attention` | DP Attention 与 KV 容量 | 让每张 GPU 处理不同请求，再把激活聚到共享的 FFN。 | 按请求分开 attention 怎样减少 KV 副本，为什么整层仍需通信？ | 第 4 章；第 1 本 Ch. 3 Steps 1–10、Ch. 4 Steps 1–3、Ch. 14 Step 7 | `Awesome/sglang/dp-attention/readme.md`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`；zero-to-sglang Part III Chapter 4 | 本章闭环：对照 KV 容量、激活通信与集合等待，不把容量倍数当成吞吐倍数。 |
+| 28 | `request-balancing` | `dp-attention-load-balancing` | DP Attention 的请求分配 | 跟随三个请求轮流到卡，比较补格成本，再检查另一种配置为何报错。 | 新请求怎样分给 DP worker，不均匀批次增加多少补格，另一种负载均衡配置真的可用吗？ | 第 27 章；第 4 章 | `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `data_parallel_controller.py:35-177`、`scheduler.py:405-443`、`schedule_batch.py` 的 `prepare_for_idle`、`deepseek_v2.py:535-563`；`Awesome/sglang/dp-attention/readme.md:111-218,249-273,320-355` | 本章闭环：回答 round robin 怎样分配请求、最大本地行数怎样决定补格、为什么 shortest_queue 在固定源码中不能作为可用备选；不留下一章问题。 |
 
 ## 来源限制
 
