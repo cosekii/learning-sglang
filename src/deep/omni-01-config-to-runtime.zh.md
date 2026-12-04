@@ -404,9 +404,67 @@ $$11-3-3=5$$
 
 ### 接下来
 
-下一步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+下一步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
 
-## 第 10 步 · 第二关拒绝整数字段里的 float
+## 第 10 步 · 程序和文件共用一包 engine 设置
+
+> **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
+
+### 图上是什么
+
+- 橙色卡片是流水线作者的 `base_factory_kwargs`。它的 `server_args_overrides` 映射已有 `disable_cuda_graph: true`。橙色标记这个程序项和它的路线。
+- 蓝色 YAML 卡片写着 `thinker.engine.mem_fraction_static: 0.72`。前两关接受后，typed-kwargs 卡片把它装进唯一的外层名称 `server_args_overrides`。蓝色标记这个文件项和它的路线。
+- `server_args_overrides` 是一个映射，也就是一包按名字存放的 engine 设置，不是每项设置各用一个工厂参数。`base_factory_kwargs` 和 `typed_kwargs` 在 worker 合并前仍是两条独立输入。
+- 第三关接受外层工厂参数名。最后的工厂卡片先保留作者项，再加入文件项，得到「保留 1 项 + 加入 1 项 = 2 项」。
+- 六相依次显示两个来源、打包、分开交付、保留项、加入项和最终计数。本例没有重名设置。
+
+### 公式
+
+$$A\cap F=\varnothing$$
+
+$$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $A$ | 作者的 `server_args_overrides` 映射里的条目 | 流水线钩子中的 `disable_cuda_graph: true` |
+| $F$ | 从这份文件的 `engine.*` 设置打包的条目 | 改过 YAML 中的 `mem_fraction_static: 0.72` |
+| $M$ | 工厂最终映射里的条目 | 舞台上的合并卡片 |
+| $A\cap F$ | 两个输入映射共有的设置名 | 本构造例中为空 |
+
+### 代入图上的数
+
+| 输入 | 条目数 | 图上可见的值 |
+|---|---:|---|
+| 作者映射 $A$ | 1 | `disable_cuda_graph: true` |
+| 文件映射 $F$ | 1 | `mem_fraction_static: 0.72` |
+| 最终映射 $M$ | 2 | 上面两行都在 |
+
+输入没有重名，所以没有条目被替换。最终是 $1+1=2$ 个设置项，不是两个工厂参数：外层工厂参数仍只有一个 `server_args_overrides`。
+
+### 打包和合并怎样发生
+
+`EngineArgs.overrides()` 返回已设置的 engine 条目。`resolve_stage_typed_kwargs()` 把非空结果放进 `typed_kwargs` 的 `server_args_overrides`。父进程把这些 typed kwargs 与流水线作者的 `base_factory_kwargs` 分开保存。
+
+在 worker 里，`apply_typed_stage_kwargs()` 先把外层名称对照工厂签名。如果这个名字下的两个值都是映射，它复制作者映射，再用文件映射执行 `merged.update(value)`。这是按设置名进行的浅合并。重名时会采用文件值；重名、空映射、声明后为 `None` 的字段和不交给 server 的 engine 键**不在本图展开**。
+
+真实的 thinker 工厂声明了 `server_args_overrides`。第三关不会把里面的每个名字对照 SGLang `ServerArgs` 校验，本例也不证明下游 engine 会接受这些值或按它们运行。
+
+### 边界与出处
+
+这是公开测试中的构造转换，不是随书 Qwen YAML 的启动实录，本轮也没有运行端到端测试。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- `mem_fraction_static` 字段声明和 `EngineArgs.overrides()`：`sglang_omni/config/schema.py:153-170,209-229`。
+- 打包为一个 typed kwarg：`sglang_omni/config/runtime.py:64-90`。
+- 外层名称的签名检查和浅映射合并：`sglang_omni/config/runtime.py:103-146`，尤其是 `:117-145`。
+- 作者钩子，以及公开断言中同时保留的两项：`tests/unit_test/pipeline/test_runtime_adapter.py:44-53,111-121`。
+- worker 在 `_invoke()` 前合并：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1298-1339</code>。
+- thinker 工厂接受 `server_args_overrides`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>stages.py:1230-1242</code>。
+
+### 接下来
+
+第 11 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+
+## 第 11 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -462,9 +520,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 11 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 12 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 11 步 · 第三关在工厂运行前拒绝
+## 第 12 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

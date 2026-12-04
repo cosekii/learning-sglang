@@ -404,9 +404,67 @@ The error text on the stage is shortened: the full message names the config clas
 
 ### Next
 
-The next step isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+The next step follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
 
-## Step 10 · Gate 2 refuses a float on an integer field
+## Step 10 · Code and file share one engine-settings mapping
+
+> **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
+
+### On the stage
+
+- The orange card is the pipeline author's `base_factory_kwargs`. Its `server_args_overrides` mapping already contains `disable_cuda_graph: true`. Orange marks that code entry and its path.
+- The blue YAML card contains `thinker.engine.mem_fraction_static: 0.72`. After gates 1 and 2 accept it, the typed-kwargs card packs it under the single outer name `server_args_overrides`. Blue marks the file entry and its path.
+- `server_args_overrides` is one mapping: a bag of named engine settings, not one factory argument per setting. `base_factory_kwargs` and `typed_kwargs` remain separate until the worker combines them.
+- Gate 3 accepts the outer factory-kwarg name. The final factory card first retains the author's entry, then adds the file entry, ending with `1 kept + 1 added = 2 entries`.
+- The six phases reveal the sources, packing, separate delivery, retained entry, added entry and final count. This example has no duplicate key.
+
+### Formula
+
+$$A\cap F=\varnothing$$
+
+$$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $A$ | Entries in the author's `server_args_overrides` mapping | `disable_cuda_graph: true` in the pipeline hook |
+| $F$ | Entries packed from this file's `engine.*` settings | `mem_fraction_static: 0.72` in the edited YAML |
+| $M$ | Entries in the factory's final mapping | The merged card on the stage |
+| $A\cap F$ | Names present in both input mappings | Empty in this constructed example |
+
+### The numbers on the stage
+
+| Input | Entries | Visible values |
+|---|---:|---|
+| Author mapping $A$ | 1 | `disable_cuda_graph: true` |
+| File mapping $F$ | 1 | `mem_fraction_static: 0.72` |
+| Final mapping $M$ | 2 | Both rows above |
+
+The input names are disjoint, so no entry replaces another. The final count is $1+1=2$, not a count of two factory arguments: there is still one outer factory argument, `server_args_overrides`.
+
+### How packing and merging work
+
+`EngineArgs.overrides()` returns the set engine entries. `resolve_stage_typed_kwargs()` puts a non-empty result under `server_args_overrides` in `typed_kwargs`. The parent keeps these typed kwargs separate from the pipeline author's `base_factory_kwargs`.
+
+In the worker, `apply_typed_stage_kwargs()` first checks the outer name against the factory signature. When both values under that name are mappings, it copies the author's mapping and applies `merged.update(value)` with the file mapping. This is a shallow, per-key merge. A duplicate name would take the file value; duplicate names, empty mappings, declared `None` fields and non-server engine keys are **not expanded on this stage**.
+
+The real thinker factory declares `server_args_overrides`. Gate 3 does not validate each inner name against SGLang `ServerArgs`, and this example does not prove downstream engine acceptance or behavior.
+
+### Scope and sources
+
+This is the public test's constructed transformation, not a shipped Qwen YAML launch or an end-to-end test run. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Declared `mem_fraction_static` field and `EngineArgs.overrides()`: `sglang_omni/config/schema.py:153-170,209-229`.
+- Packing into one typed kwarg: `sglang_omni/config/runtime.py:64-90`.
+- Outer-name signature check and shallow mapping merge: `sglang_omni/config/runtime.py:103-146`, especially `:117-145`.
+- Author hook and the public assertion containing both entries: `tests/unit_test/pipeline/test_runtime_adapter.py:44-53,111-121`.
+- Worker merge before `_invoke()`: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1298-1339</code>.
+- Thinker factory accepts `server_args_overrides`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>stages.py:1230-1242</code>.
+
+### Next
+
+Step 11 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+
+## Step 11 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -462,9 +520,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 11 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 12 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 11 · Gate 3 rejects before the factory runs
+## Step 12 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 

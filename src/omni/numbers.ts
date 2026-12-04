@@ -101,6 +101,17 @@ export const TP_SIZE_FLOAT_TEXT = '32.0';
 export const TP_SIZE_INT_TEXT = '32';
 export const TP_SIZE_FLOAT_ERROR = `stages.thinker.tp_size expects an integer, got a float (${TP_SIZE_FLOAT_TEXT})`;
 
+// The public engine-overrides merge example in tests/unit_test/pipeline/test_runtime_adapter.py.
+export const ENGINE_AUTHOR_SERVER_ARGS = { disable_cuda_graph: true };
+export const ENGINE_FILE_SERVER_ARGS = { mem_fraction_static: 0.72 };
+export const ENGINE_MERGED_SERVER_ARGS = { ...ENGINE_AUTHOR_SERVER_ARGS, ...ENGINE_FILE_SERVER_ARGS };
+export const ENGINE_AUTHOR_SERVER_ARG_COUNT = Object.keys(ENGINE_AUTHOR_SERVER_ARGS).length;
+export const ENGINE_FILE_SERVER_ARG_COUNT = Object.keys(ENGINE_FILE_SERVER_ARGS).length;
+export const ENGINE_MERGED_SERVER_ARG_COUNT = Object.keys(ENGINE_MERGED_SERVER_ARGS).length;
+if (ENGINE_MERGED_SERVER_ARG_COUNT !== ENGINE_AUTHOR_SERVER_ARG_COUNT + ENGINE_FILE_SERVER_ARG_COUNT) {
+  throw new Error('Engine server-args example must retain one author entry and add one file entry');
+}
+
 // The public factory-signature refusal example in tests/unit_test/pipeline/test_runtime_adapter.py.
 export const UNKNOWN_FACTORY_KEY = 'lookahead';
 export const UNKNOWN_FACTORY_VALUE = 9;

@@ -21,11 +21,13 @@ Step 6 constructs a minimal weight-sharing start with two processes on one GPU. 
 
 Step 8 keeps text and sound output and the same deployment while changing only request inputs. Without an image, preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. Without audio input too, the corresponding three audio-encoder hand-offs disappear, giving `8 − 3 = 5`. The seven stages and six processes remain; only request-dependent edges are pruned.
 
-Step 10 isolates gate 2 with the public `tp_size: 32.0` coercion example. Gate 1 accepts the real integer field. Gate 2 then refuses the YAML float and returns no coerced patch, so gate 3 and the factory are not reached. Integer `32` passes gate 2 unchanged, while boolean `true` is refused on this integer field. The comparison does not run later validation or a model.
+Step 10 uses the public engine-overrides merge example. The pipeline author supplies `disable_cuda_graph: true`; `engine.mem_fraction_static: 0.72` travels from the file in typed kwargs. Gate 3 accepts the outer `server_args_overrides` name, then a shallow per-key merge retains the author entry and adds the file entry. The final mapping has two entries, not two outer factory arguments.
 
-Step 11 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+Step 11 isolates gate 2 with the public `tp_size: 32.0` coercion example. Gate 1 accepts the real integer field. Gate 2 then refuses the YAML float and returns no coerced patch, so gate 3 and the factory are not reached. Integer `32` passes gate 2 unchanged, while boolean `true` is refused on this integer field. The comparison does not run later validation or a model.
 
-Source revision for Steps 1–6 and Steps 9–11's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 7–8's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
+Step 12 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+
+Source revision for Steps 1–6 and Steps 9–12's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 7–8's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
 
 </details>
 
@@ -40,10 +42,12 @@ Source revision for Steps 1–6 and Steps 9–11's checks: `sglang-omni origin/m
 
 第 8 步保持文本和声音输出以及同一个部署，只改变请求输入。没有图像时，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。再去掉音频输入，对应 3 条 audio-encoder 交接也消失，得到 `8 − 3 = 5`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
 
-第 10 步用公开的 `tp_size: 32.0` 转换例单独看第二关。第一关接受真实存在的整数字段，第二关拒绝 YAML 的 float，不返回转换补丁，所以第三关和工厂都不会走到。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。这个对照不运行后续校验或模型。
+第 10 步使用公开的 engine-overrides 合并例。流水线作者提供 `disable_cuda_graph: true`，`engine.mem_fraction_static: 0.72` 则由文件经 typed kwargs 送入。第三关接受外层 `server_args_overrides` 名称，随后按设置名浅合并，保留作者项并加入文件项。最终映射有两项设置，外层工厂参数仍只有一个。
 
-第 11 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+第 11 步用公开的 `tp_size: 32.0` 转换例单独看第二关。第一关接受真实存在的整数字段，第二关拒绝 YAML 的 float，不返回转换补丁，所以第三关和工厂都不会走到。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。这个对照不运行后续校验或模型。
 
-第 1–6 步与第 9–11 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 7–8 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
+第 12 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+
+第 1–6 步与第 9–12 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 7–8 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
 
 </details>
