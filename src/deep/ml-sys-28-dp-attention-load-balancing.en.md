@@ -118,3 +118,40 @@ The even layout is a constructed comparison, not a controller migration or a cla
 Step 4 returns to the live counter and distinguishes a tokenized request, which goes to one worker, from other control messages, which the controller broadcasts to every worker.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:535-563`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:259-355`.
+
+## Step 4 · One request, or a broadcast
+
+**One sentence.** A tokenized request takes the dispatcher's single-worker path, while a non-tokenized control message is sent to every worker without advancing the request counter.
+
+### On the stage
+
+- The counter is 3 after A, B and C. D is a new `TokenizedGenerateReqInput` carrying two constructed prompt positions, not a migrated request.
+- D goes only to rank 3. Its local count becomes two, and the counter wraps to zero.
+- CTRL stands for an unnamed message outside `TokenizedGenerateReqInput` and `TokenizedEmbeddingReqInput`. It goes to ranks 0, 1, 2 and 3 and leaves the counter at zero.
+- Blue D and orange CTRL marks distinguish the two delivery paths.
+
+### Formula and symbols
+
+$$|\operatorname{dest}(D)|=1,\qquad |\operatorname{dest}(CTRL)|=G=4$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\operatorname{dest}(D)$ | Workers receiving tokenized request D | Round-robin branch: rank 3 only |
+| $\operatorname{dest}(CTRL)$ | Workers receiving the other control message | Broadcast branch: all four |
+| $G$ | Number of DP workers | Four |
+
+### The numbers on the stage
+
+$$r_D=3,\qquad c_{\mathrm{after\ D}}=(3+1)\bmod4=0$$
+
+D changes only rank 3's local count from 0 to 2. CTRL has four destinations and does not increment the request counter.
+
+### Scope
+
+The stage does not invent a concrete control-message type. It shows only the pinned `else` branch for messages outside the two tokenized request classes. It does not claim that CTRL carries work rows or changes scheduler state.
+
+### Next
+
+Step 5 selects the other named configuration, `SHORTEST_QUEUE`, and follows the first request into its pinned failure branch.
+
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`.

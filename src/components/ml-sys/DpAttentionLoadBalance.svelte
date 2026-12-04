@@ -36,6 +36,15 @@
     footZh: '构造的另一种布局 · 不迁移请求，也不测吞吐。',
     mobileFoot: 'Constructed alternative · no migration or speed claim.', mobileFootZh: '构造对照 · 不迁移，不断言速度。',
     phaseCount: 4, desktopH: 540, phoneH: 780,
+  }, {
+    caption: 'A tokenized request goes to one worker. Other control messages go to every worker.',
+    captionZh: 'tokenized 请求只进一个 worker。其他控制消息发给所有 worker。',
+    title: 'One request, or a broadcast', titleZh: '一个请求，或一次广播',
+    mobileTitle: 'One destination · all destinations', mobileTitleZh: '一个去处 · 全部去处',
+    foot: 'Control-message types are not named; only their pinned branch is shown.',
+    footZh: '不点名控制消息类型，只展示固定源码中的分支。',
+    mobileFoot: 'Unnamed control type · pinned branch only.', mobileFootZh: '不点名类型 · 只画固定分支。',
+    phaseCount: 4, desktopH: 600, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -87,6 +96,9 @@
   const comparePosition = (even: boolean) => phone
     ? { x: 18, y: even ? 440 : 140, w: 264, h: 260 }
     : { x: even ? 370 : 30, y: 140, w: 320, h: 300 };
+  const messageWorkerPosition = (rank: number) => phone
+    ? { x: 18 + (rank % 2) * 140, y: 490 + Math.floor(rank / 2) * 130, w: 124, h: 110 }
+    : { x: 25 + rank * 172, y: 360, w: 150, h: 120 };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -165,6 +177,30 @@
         {/each}
         <text x={W / 2} y={phone ? 736 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>24 − 8 = 16 {t('fewer buffered rows per GPU', '每卡少缓冲的行数')}</text>
       {/if}
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('After A, B and C · counter = 3 · D is a new request', 'A、B、C 之后 · counter = 3 · D 是新请求')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{t('D brings 2 prompt positions · no request migration', 'D 带来 2 个 prompt 位置 · 不迁移请求')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> D <tspan fill="var(--gen)">■</tspan> CTRL · {t('delivery destinations', '送达去处')}</text>
+        <text data-message-counter x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">counter = {phase >= 1 ? 0 : 3}</text>
+        <rect x={phone ? 18 : 40} y={phone ? 140 : 150} width={phone ? 264 : 300} height="120" rx="11" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 58} y={phone ? 168 : 178} class="small strong">D · TokenizedGenerateReqInput</text>
+        <text x={phone ? 34 : 58} y={phone ? 196 : 206} class="tiny">2 prompt positions</text>
+        <text data-request-destination x={phone ? 34 : 58} y={phone ? 230 : 240} class="tiny strong">{phase >= 1 ? t('→ rank 3 only · counter wraps to 0', '只到 rank 3 · counter 回绕到 0') : t('waiting to dispatch', '等待分配')}</text>
+        <rect x={phone ? 18 : 380} y={phone ? 290 : 150} width={phone ? 264 : 300} height="120" rx="11" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--line)'} />
+        <text x={phone ? 34 : 398} y={phone ? 318 : 178} class="small strong">CTRL · {t('other message type', '其他消息类型')}</text>
+        <text x={phone ? 34 : 398} y={phone ? 346 : 206} class="tiny">{t('not a tokenized request', '不是 tokenized 请求')}</text>
+        <text data-control-destination x={phone ? 34 : 398} y={phone ? 380 : 240} class="tiny strong">{phase >= 2 ? t('→ ranks 0, 1, 2, 3', '发到 rank 0、1、2、3') : t('waiting for its branch', '等待进入分支')}</text>
+        {#each D.unevenRows as count, rank}
+          {@const p = messageWorkerPosition(rank)}
+          {@const newCount = count + (rank === 3 && phase >= 1 ? 2 : 0)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--gen)' : phase >= 1 && rank === 3 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={p.x + 12} y={p.y + 26} class="small strong">rank {rank}</text>
+          <text data-message-worker={rank} x={p.x + 12} y={p.y + 52} class="tiny">{newCount} {newCount === 1 ? t('row', '行') : t('rows', '行')}</text>
+          {#if phase >= 1 && rank === 3}<text x={p.x + 12} y={p.y + 78} class="tiny" fill="var(--accent)">D ✓</text>{/if}
+          {#if phase >= 2}<text x={p.x + 12} y={p.y + 102} class="tiny" fill="var(--gen)">CTRL ✓</text>{/if}
+        {/each}
+        <text x={W / 2} y={phone ? 790 : 540} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('request: 1 destination · control: 4 destinations', '请求：1 个去处 · 控制消息：4 个去处')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -183,7 +219,8 @@
     .footnote { font-size: 12px; }
     figure[data-animation-step="0"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="1"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="2"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="3"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
