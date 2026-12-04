@@ -7625,3 +7625,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
 
 **本轮总结（≤5 行）**：lane d 按复审修正 Voxt 25：Step 4 不再说每个 zip 文件都有哈希（只有录音和 entries.jsonl 进 `files`），补上 `entries.jsonl` 的 app／标签／规则／模型／计时与 manifest 的**当前**设置快照、提示词、场景提示词和含应用信息的同意范围；Step 1 改为「录音打开保存录音才填上」，90 天改为默认自动清理并复用 `VOXT_HISTORY_KEEP_DAYS`；三处文案与 Step 2 ARIA 32,044 修正。审计扩到直开＋前一步两条入口、桌面与手机 drawer、Tab／Escape／焦点归还，**56 状态 `failures=[]`**、桌面最低 10.14 CSS px；build 91 页、transcript 两次 SHA `d45f5955…`、readability／deep-check／zh-check／mobile 全过。拆成 `54f2faf4`、`4ce7f4df` 与本提交三个 `[d]` 提交；#4/#5 与 R6 视觉仍 unrun，需有图像能力的复审者看过再定。
+
+## 2026-12-03 · lane d · 复审修正二：Voxt 25 录音范围、台上数字与完整评分
+
+- **触发与范围**：复审在 `54b493d7` 上指出六项，均已处理。开始 HEAD＝`origin/tutorials`＝`54b493d7`，工作树干净。为遵守「不做只有记录的提交」，每轮报告／评分更新都随教程提交走：`a8167baf`（录音范围）、`1669e347`（Step 4 规则与取消勾选结果）、本提交（完整评分、`ready:false`、构建与报告）。未改其他章、其他书或第 1 本受保护英文。
+- **① 不再提交只有记录的改动**：上一轮 `54b493d7` 只改报告与评分，违反硬规矩；本轮把报告／评分绑在改组件、deep、transcript、roster 的提交上。
+- **② 录音措辞的作用域**：pinned `internal/session/run.go:588-596` 的 `keepsRecording` 在 `Privacy.KeepAudio`、识别失败或取消时为真。Step 1 caption、Step 2 开关标签与三条脚注、双语 deep 与 MDX 都改成「**成功的、可导出的 Transcribe 条目**在打开保存录音后才留录音；失败或取消的条目在开关之前也可能留一段临时重试录音」。重生成 transcript。
+- **③ deep 到舞台的对应**：Step 1 的 `44 B` 从 `The numbers on the stage` 移除（Step 2 图上画了 `44 B header + 32,000 B PCM`）；Step 3 的 `final/salvaged` 与 `applied/failed/off/unknown` 移到标记的 `Derived · not drawn`／`推算 · 图上没画`；Step 4 图上补 `1–32 · A-Z a-z 0-9 - _` 与 `SHA-256: recordings + entries.jsonl`，手机用脚注补齐；中文 Step 4 的 `代码里` 补齐导出字段清单与当前设置快照，不再只指向脚本顶部。
+- **④ 取消勾选要有结果**：Step 4 第 2 条取消勾选后，该行副标题写 `left out · not packed`／`没选 · 不进 zip`，Pack 写 `Pack · 2 selected`／`打包 · 选 2 条`（手机 `Pack 2`）；审计末相断言 `left out`／`没选` 与 `2 selected`／`选 2`。
+- **⑤ 完整评分与就绪状态**：`memory/scores/inside-voxt/dictation-collection.md` 补上原 12 项的 #1–#3、#6–#12：四步均已判十项 **18/20**（#1 章级 1：Step 1 缺可核对代价；#2 各 1：`benchmark`／`manifest`／`SHA-256`／`alias`／`consent`／`SQLite` 未在图上用大白话解释；其余 2）。#4 图自己说话、#5 颜色一个意思与 R6 视觉判断仍 **unrun**，本模型无图像输入。`src/voxt/chapters.ts` 把 `dictation-collection` 改为 `ready: false`，与「草稿、待视觉复审」一致；有图像能力的复审者看完四步两个机制状态、补完冷读后才能改回 `true`。
+- **⑥ 真实构建命令**：把本工作树的 `node_modules` 从指向协调 checkout 的 symlink 换成工作树内的本地副本（只读目标未改），`npm run build` 现独立通过 **91 页**；隔离 cache 的 `npx astro build --config .bot/out/astro-d.mjs` 同样 91 页。
+- **验证（最终树）**：`npm run build` 91 页；`BOOK=voxt ONLY=25 transcript` 连续两次 SHA-256 均为 `d98b2ce75a75e95774f9403f7fcb1461f85a75b4221774c25c44e747f4688766`；`readability` 4 步 0 机械问题；`deep-check 24／25／26` ok；`zh-check 25` all clear；`mobile ONLY=25` 与中文 `STEP=1/2/3/4 LANG=zh`、`ONLY=24`、`ONLY=26` 在 360／390／430 px 均 no layout breaks；审计 **56 状态、`failures=[]`**，桌面最低 **10.14 CSS px**；`git diff --check` 干净。
+- **边界**：未跑真实 Voxt、模型、上传或音频；未跑全站回归、辅助技术或主人最终验收。视觉项未验证，因此本章仍按 `ready:false` 记为草稿，不称完成。
+- **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
+
+**本轮总结（≤5 行）**：lane d 修完第二轮六项：录音措辞收窄到成功的可导出条目并写明失败／取消的临时重试例外；Step 1 的 44 B 移到 Step 2、Step 3 状态移到标记的 `Derived · not drawn`、Step 4 图上补 alias 规则、SHA-256 与 `left out`／`2 selected`，中文 deep 补齐导出字段与设置快照；补全原 12 项 #1–#3、#6–#12 的评分并把本章标为 `ready: false` 等视觉复审；把 `node_modules` 换成本地副本后 `npm run build` 通过 91 页。提交 `a8167baf`、`1669e347` 与本提交；transcript 两次 SHA `d98b2ce7…`，审计 56 状态 `failures=[]`，桌面最低 10.14 CSS px。
