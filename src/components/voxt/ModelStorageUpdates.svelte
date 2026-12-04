@@ -57,8 +57,8 @@
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
   }, {
-    en: 'Three things finish in three ways. A download is done when every content check passes and the files sit in the library. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: the download goes from checking to all nine files, the server from running to exited, the app bundle from old to replaced. The three endings are independent; the order on the stage is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
-    zh: '三件事有三种收尾。下载在校验全部通过、文件进入模型库时完成。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：下载从校验中变成九个文件全过，服务器从运行中变成已退出，应用包从旧包变成已替换。三种收尾彼此独立，图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
+    en: 'Three things finish in three ways. A download is done when every content check passes and the files sit in the library. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: the download goes from checking to all nine files, the server from running to exited, the app bundle from old to restarted. The three endings are independent; the order on the stage is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
+    zh: '三件事有三种收尾。下载在校验全部通过、文件进入模型库时完成。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：下载从校验中变成九个文件全过，服务器从运行中变成已退出，应用包从旧包变成已重启。三种收尾彼此独立，图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -507,7 +507,7 @@
           <text x="450" y="272" class="detail">{t('the bundle is replaced;', '应用包被替换；')}</text>
           <text x="450" y="292" class="detail">{t('the app restarts', '应用重启')}</text>
           <circle cx="604" cy="288" r="5" fill={phase >= 3 ? 'var(--accent)' : 'none'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--muted)'} />
-          <text x="690" y="292" text-anchor="end" class="label">{phase >= 3 ? t('replaced ✓', '已替换 ✓') : t('old bundle', '旧包')}</text>
+          <text x="690" y="292" text-anchor="end" class="label">{phase >= 3 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
           <line x1="20" y1="312" x2="700" y2="312" stroke="var(--line)" />
 
           <text x="28" y="346" class="pt">·</text>
@@ -541,7 +541,7 @@
           <rect x="15" y="268" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="292" class="label blue">{t('app bundle', '应用包')}</text>
           <circle cx="196" cy="288" r="5" fill={phase >= 3 ? 'var(--accent)' : 'none'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--muted)'} />
-          <text x="270" y="292" text-anchor="end" class="label">{phase >= 3 ? t('replaced ✓', '已替换 ✓') : t('old bundle', '旧包')}</text>
+          <text x="270" y="292" text-anchor="end" class="label">{phase >= 3 ? t('restarted ✓', '已重启 ✓') : t('old bundle', '旧包')}</text>
           <text x="30" y="316" class="detail">{t('in-app update', '应用内更新')}</text>
           <text x="30" y="340" class="detail">{t('done: bundle replaced,', '完成：应用包替换，')}</text>
           <text x="30" y="356" class="detail">{t('app restarts', '应用重启')}</text>
