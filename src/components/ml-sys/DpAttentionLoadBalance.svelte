@@ -54,6 +54,15 @@
     footZh: '只依据固定源码 · 不推测 shortest-queue 行为。',
     mobileFoot: 'Pinned failure branch · no inferred queue behavior.', mobileFootZh: '固定失败分支 · 不推测队列行为。',
     phaseCount: 6, desktopH: 650, phoneH: 1020,
+  }, {
+    caption: 'Round robin is implemented; shortest-queue selection is not. Even placement removes sixteen padding rows here.',
+    captionZh: 'round robin 已实现，shortest-queue 未实现。均匀布局在本例少 16 行补格。',
+    title: 'Choose by implementation and batch shape', titleZh: '看实现状态，也看批次形状',
+    mobileTitle: 'Implementation · batch shape', mobileTitleZh: '实现状态 · 批次形状',
+    foot: 'Constructed summary · no throughput or production recommendation.',
+    footZh: '构造总结 · 不测吞吐，也不给生产配置建议。',
+    mobileFoot: 'Constructed summary · no speed or production claim.', mobileFootZh: '构造总结 · 不断言速度或生产建议。',
+    phaseCount: 6, desktopH: 650, phoneH: 1450,
   }];
   let step = $state(0);
   $effect(() => {
@@ -118,6 +127,18 @@
   const failureCardPosition = (i: number) => phone
     ? { x: 18, y: 130 + i * 120, w: 264, h: 100 }
     : { x: 35, y: 130 + i * 88, w: 440, h: 72 };
+  const closePosition = (panel: 'batch' | 'dispatch' | 'message') => {
+    if (phone) return {
+      batch: { x: 18, y: 120, w: 264, h: 400 },
+      dispatch: { x: 18, y: 540, w: 264, h: 400 },
+      message: { x: 18, y: 960, w: 264, h: 400 },
+    }[panel];
+    return {
+      batch: { x: 25, y: 130, w: 210, h: 400 },
+      dispatch: { x: 255, y: 130, w: 210, h: 400 },
+      message: { x: 485, y: 130, w: 210, h: 400 },
+    }[panel];
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -245,6 +266,62 @@
         {/each}
         <text x={W / 2} y={phone ? 970 : 600} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('request not sent · no queue-length choice happened', '请求未发送 · 没有发生队长选择')}</text>
       {/if}
+      {#if step === 5}
+        {@const batch = closePosition('batch')}
+        {@const dispatch = closePosition('dispatch')}
+        {@const message = closePosition('message')}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('Closing map · same requests and constructed layouts', '收尾地图 · 同一批请求与构造布局')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('real rows or implemented delivery', '真数据或已送达')} <tspan fill="var(--eos)">■</tspan> {t('error', '错误')}</text>
+
+        <rect x={batch.x} y={batch.y} width={batch.w} height={batch.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={batch.x + 18} y={batch.y + 28} class="small strong">{t('BUFFER PER GPU', '每卡缓冲区')}</text>
+        <g opacity={phase >= 0 ? 1 : 0}>
+          <text x={batch.x + 18} y={batch.y + 64} class="tiny">uneven · [6,1,1,0]</text>
+          <rect x={batch.x + 18} y={batch.y + 82} width={batch.w - 36} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
+          <rect data-close-uneven-valid x={batch.x + 18} y={batch.y + 82} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect data-close-uneven-pad x={batch.x + 18 + (batch.w - 36) * D.validRows / D.unevenBufferRows} y={batch.y + 82} width={(batch.w - 36) * D.unevenPaddingRows / D.unevenBufferRows} height="28" fill="var(--panel)" stroke="var(--muted)" />
+          <text x={batch.x + 18} y={batch.y + 140} class="result">24 rows · 16 pad</text>
+        </g>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text x={batch.x + 18} y={batch.y + 194} class="tiny">even · [2,2,2,2]</text>
+          <rect x={batch.x + 18} y={batch.y + 212} width={batch.w - 36} height="28" rx="5" fill="var(--panel)" stroke="var(--line)" />
+          <rect data-close-even-valid x={batch.x + 18} y={batch.y + 212} width={(batch.w - 36) * D.validRows / D.unevenBufferRows} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={batch.x + 18} y={batch.y + 270} class="result">8 rows · 0 pad</text>
+          <text x={batch.x + 18} y={batch.y + 312} class="tiny">max = 6 → 24 · max = 2 → 8</text>
+          <text x={batch.x + 18} y={batch.y + 342} class="tiny">24 − 8 = 16 {t('less padding', '少补格')}</text>
+        </g>
+
+        <rect x={dispatch.x} y={dispatch.y} width={dispatch.w} height={dispatch.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={dispatch.x + 18} y={dispatch.y + 28} class="small strong">DISPATCH</text>
+        <text x={dispatch.x + 18} y={dispatch.y + 64} class="tiny strong">ROUND_ROBIN</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={dispatch.x + 18} y={dispatch.y + 98} class="tiny">A → 0 · B → 1 · C → 2</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 128} class="tiny">counter = 3 · rank 3 idle</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 164} class="tiny" fill="var(--accent)">implemented ✓</text>
+        </g>
+        <text x={dispatch.x + 18} y={dispatch.y + 220} class="tiny strong">SHORTEST_QUEUE</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text data-close-shortest x={dispatch.x + 18} y={dispatch.y + 254} class="tiny" fill="var(--eos)">NotImplementedError</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 284} class="tiny">4 workers · 0 received</text>
+          <text x={dispatch.x + 18} y={dispatch.y + 314} class="tiny">no queue-length choice</text>
+        </g>
+
+        <rect x={message.x} y={message.y} width={message.w} height={message.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={message.x + 18} y={message.y + 28} class="small strong">{t('MESSAGE PATHS', '消息路径')}</text>
+        <text x={message.x + 18} y={message.y + 64} class="tiny strong">D · tokenized request</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={message.x + 18} y={message.y + 98} class="tiny">D → rank 3 only</text>
+          <text x={message.x + 18} y={message.y + 128} class="tiny">counter: 3 → 0</text>
+        </g>
+        <text x={message.x + 18} y={message.y + 184} class="tiny strong">CTRL · other type</text>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={message.x + 18} y={message.y + 218} class="tiny">CTRL → ranks 0,1,2,3</text>
+          <text x={message.x + 18} y={message.y + 248} class="tiny">counter stays 0</text>
+          <text x={message.x + 18} y={message.y + 306} class="result">1 vs 4</text>
+          <text x={message.x + 18} y={message.y + 336} class="tiny">{t('destinations', '个去处')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 1400 : 590} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('ROUND_ROBIN implemented · SHORTEST_QUEUE raises · speed unmeasured', 'round robin 已实现 · shortest-queue 报错 · 速度未测')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -265,7 +342,8 @@
     figure[data-animation-step="1"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="3"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="4"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="4"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="5"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

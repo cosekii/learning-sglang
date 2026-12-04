@@ -191,3 +191,40 @@ $$\operatorname{received}_r=0\quad(r=0,1,2,3)$$
 第 6 步把已实现的 round-robin 路径、补格算式与这个未实现选项放在同一张决策图上收尾。
 
 来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`，重点是 `shortest_queue_scheduler`、`event_loop` 和 `run_data_parallel_controller_process`。
+
+## 第 6 步 · 看实现状态，也看批次形状
+
+**一句话。** 已实现的 round robin 分配请求并广播控制消息，最大本地行数决定补格，具名 shortest-queue 选项则直接报错，不能分配请求。
+
+### 图上是什么
+
+- 缓冲区图重复同一条 24 行刻度：不均匀 `[6,1,1,0]` 每卡产生 24 行和 16 行补格，均匀 `[2,2,2,2]` 产生八行且不用补格。
+- dispatch 图显示 A→0、B→1、C→2，计数器为 3；随后 `SHORTEST_QUEUE` 抛出 `NotImplementedError`，没有请求送达。
+- 消息图显示 D 只到 rank 3，计数器回绕到 0；CTRL 到全部四个 worker，计数器不变。
+- 最后一行标明固定源码中 round robin 已实现，shortest-queue 会报错。速度仍未测量。
+
+### 公式与符号
+
+$$r_i=i\bmod4,\qquad B=4\max_r n_r,\qquad P=B-8$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r_i$ | 请求 $i$ 的 round-robin 去处 | 第 2 步 |
+| $B$ | 每张 GPU 的缓冲区行数 | 第 1、3 步 |
+| $P$ | 每张 GPU 的补格行数 | 不均匀为 16，均匀为 0 |
+
+### 代入图上的数
+
+$$r_A=0,\quad r_B=1,\quad r_C=2,\qquad B_u=24,\quad B_e=8$$
+
+D 有一个去处，CTRL 有四个去处。未实现选项成功送达数为 0。本步不推导耗时结果。
+
+### 范围
+
+这是固定初版 controller 的构造总结，不是生产配置建议。均匀布局仍是假设；本章不声称 round robin 会衡量请求成本或提高吞吐。
+
+### 接下来
+
+本章回答开头的问题：round robin 先发送再前进，最大本地行数决定补格，`SHORTEST_QUEUE` 在固定源码中只有名字而没有实现。不留下下一章问题。
+
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`、`python/sglang/srt/models/deepseek_v2.py:535-563`。

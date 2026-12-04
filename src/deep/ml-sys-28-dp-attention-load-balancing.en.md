@@ -191,3 +191,40 @@ The stage does not infer how shortest-queue routing might work. It also does not
 Step 6 closes by placing the implemented round-robin path, the padding arithmetic and this unimplemented alternative on one decision map.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, especially `shortest_queue_scheduler`, `event_loop` and `run_data_parallel_controller_process`.
+
+## Step 6 · Choose by implementation and batch shape
+
+**One sentence.** The implemented round-robin path assigns requests and broadcasts control messages, the maximum local row count sets padding, and the named shortest-queue alternative raises instead of routing.
+
+### On the stage
+
+- The buffer panel repeats the same 24-row scale: uneven `[6,1,1,0]` produces 24 rows and 16 padding rows per GPU, while even `[2,2,2,2]` produces eight rows and no padding.
+- The dispatch panel shows A→0, B→1, C→2 with counter 3, then `SHORTEST_QUEUE` raising `NotImplementedError` with zero deliveries.
+- The message panel shows D going only to rank 3 and wrapping the counter to zero, while CTRL goes to all four workers and leaves that counter unchanged.
+- The final line marks round robin implemented and shortest-queue failing in this pinned source. Speed remains unmeasured.
+
+### Formula and symbols
+
+$$r_i=i\bmod4,\qquad B=4\max_r n_r,\qquad P=B-8$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r_i$ | Round-robin destination for request $i$ | Step 2 |
+| $B$ | Buffer rows per GPU | Steps 1 and 3 |
+| $P$ | Padding rows per GPU | Uneven 16, even 0 |
+
+### The numbers on the stage
+
+$$r_A=0,\quad r_B=1,\quad r_C=2,\qquad B_u=24,\quad B_e=8$$
+
+The message destinations are one for D and four for CTRL. The unimplemented alternative has zero successful deliveries. No timing result is derived.
+
+### Scope
+
+This is a constructed summary of the pinned initial controller, not a production configuration recommendation. The even layout remains hypothetical, and the chapter does not claim that round robin balances request cost or improves throughput.
+
+### Next
+
+The chapter closes by answering its opening questions: round robin sends and advances, the maximum local row count determines padding, and `SHORTEST_QUEUE` is named but unimplemented in this source. No next-chapter question is left open.
+
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/models/deepseek_v2.py:535-563`.

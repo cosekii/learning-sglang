@@ -23,6 +23,8 @@ Step 4 follows the two branches in `data_parallel_controller.py:35-177`. A new `
 
 Step 5 selects `SHORTEST_QUEUE` in the same pinned controller. Initialization can bind `shortest_queue_scheduler`, but the first tokenized request reaches a function body containing only `raise NotImplementedError()`. No worker receives that request and no queue-length choice occurs. The outer runner catches `Exception`, calls `logger.error(msg)` and then `kill_parent_process()`; this chapter does not infer an exit code or an unimplemented queue policy.
 
+Step 6 closes on one map with the same objects: A→0, B→1, C→2 and counter 3; D→rank 3 and counter 0; CTRL→all ranks with the counter unchanged; uneven 24 rows versus even eight rows per GPU; and `SHORTEST_QUEUE` raising with zero deliveries. These facts answer the chapter's opening questions without a production recommendation or a throughput claim. No next-chapter question is left open.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +39,7 @@ Step 5 selects `SHORTEST_QUEUE` in the same pinned controller. Initialization ca
 第 4 步依据 `data_parallel_controller.py:35-177` 的两个分支。新的 `TokenizedGenerateReqInput` D 只进入 rank 3，计数器从 3 回绕到 0。另一种不点名的消息不属于 `TokenizedGenerateReqInput` 或 `TokenizedEmbeddingReqInput`，进入 `else` 分支并发给全部四个 worker，不让计数器前进。本步没有给控制消息构造工作行。
 
 第 5 步在同一固定 controller 中选择 `SHORTEST_QUEUE`。初始化可以绑定 `shortest_queue_scheduler`，但首个 tokenized 请求进入的函数体只有 `raise NotImplementedError()`。没有 worker 收到请求，也没有发生队长选择。外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，然后调用 `kill_parent_process()`；本章不推测退出码或未实现的队列策略。
+
+第 6 步用同一批对象收尾：A→0、B→1、C→2，计数器为 3；D→rank 3，计数器为 0；CTRL→所有 rank，计数器不变；不均匀每卡 24 行对照均匀八行；`SHORTEST_QUEUE` 报错且没有送达。这些事实回答本章开头的问题，不给生产建议或吞吐结论，也不留下下一章问题。
 
 </details>
