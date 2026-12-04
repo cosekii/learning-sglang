@@ -749,7 +749,7 @@ export const VOXT_ACTIVITY_DAYS = [
 export const VOXT_ACTIVITY_ONE_RESULT_CHARS = 14;
 export const VOXT_ACTIVITY_ONE_RESULT_AUDIO_MS = 5000;
 
-// Ch. 25, the settings page. A constructed page the user has built and the
+// Ch. 26, the settings page. A constructed page the user has built and the
 // fresh-install defaults, both shaped like internal/settings' Settings document
 // (privacy.keepHistory, privacy.keepAudio, appearance.*). The ranges are the
 // ones normalize() enforces at start (service.go): transparency 5-15, scale
@@ -856,8 +856,6 @@ export const VOXT_QUIET_HEARD_DB = 15; // soft speech over noise heard in 5 s
 export const VOXT_COLLECT_DEMO_SECONDS = 1;
 export const VOXT_COLLECT_DEMO_BYTES = VOXT_COLLECT_DEMO_SECONDS * VOXT_PCM_BYTES_PER_SECOND;
 export const VOXT_COLLECT_DEMO_WAV_BYTES = VOXT_COLLECT_DEMO_BYTES + VOXT_WAV_HEADER_BYTES;
-export const VOXT_COLLECT_RETENTION_DAYS = 90; // about 3 months, history default (Ch. 9)
-export const VOXT_COLLECT_RETENTION_MONTHS = 3;
 export const VOXT_COLLECT_SKIP_REASON_COUNT = 7;
 export const VOXT_COLLECT_ALIAS_MAX = 32;
 export const VOXT_COLLECT_DEMO_ALIAS = 'ljx';

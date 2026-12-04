@@ -1,6 +1,6 @@
 ## Step 1 · What the benchmark wants
 
-> **In one line:** One benchmark item is three parts that history already keeps: the recording, the recognised text and the delivered text. Nothing leaves the Mac until you pack a zip and hand it in.
+> **In one line:** One benchmark item is three parts that history has fields for: the recording, the recognised text and the delivered text; the recording fills only once Keep recordings is on. Nothing leaves the Mac until you pack a zip and hand it in.
 
 ### On the stage
 
@@ -21,7 +21,7 @@
 
 ### In code
 
-The benchmark wants each dictation as a recording, `raw_text` and `result`; the doc says history already holds all three (`Voxt/docs/dictation-collection.md`). The entry keeps `RawText`, `Result` and the recording's file name `Audio` (`Voxt/internal/store/store.go:69-138`). The session writes the recognised text and the delivered text into the same entry (`Voxt/internal/session/run.go:523`). The export is local: the page never uploads, and the person hands in the zip (`Voxt/scripts/collect-dictations.py:1-16`).
+The benchmark wants each dictation as a recording, `raw_text` and `result`; history has fields for all three, and the recording fills only after Keep recordings is on (`Voxt/docs/dictation-collection.md`, `Voxt/internal/session/run.go:561-596`). The entry keeps `RawText`, `Result` and the recording's file name `Audio` (`Voxt/internal/store/store.go:69-138`). The session writes the recognised text and the delivered text into the same entry (`Voxt/internal/session/run.go:523`). The export is local: the page never uploads, and the person hands in the zip (`Voxt/scripts/collect-dictations.py:1-16`).
 
 ### Next
 
@@ -29,13 +29,13 @@ The three parts only exist if recordings were kept. Step 2 turns them on and sho
 
 ## Step 2 · Turn on the recordings
 
-> **In one line:** History keeps the text of every dictation but no recordings by default; the Keep recordings switch saves them from that moment on, and an entry lives about 90 days.
+> **In one line:** History keeps the text of every dictation but no recordings by default; the Keep recordings switch saves them from that moment on, and default cleanup removes an entry after 90 days.
 
 ### On the stage
 
 - Settings → Privacy: the `Keep recordings` switch moves from off to on.
 - The history entry's audio slot changes from `—` to `32,044 bytes (WAV)`: 44 B header + 32,000 B PCM.
-- A retention bar fills from day 0 to a marker at 90 days.
+- A default-cleanup bar fills from day 0 to a marker at 90 days; a line says other Keep-days or count limits change it.
 - A closing line says only Transcribe is collected; Translate and Rewrite stay out.
 
 ### The numbers on the stage
@@ -43,12 +43,12 @@ The three parts only exist if recordings were kept. Step 2 turns them on and sho
 | Value | Meaning |
 |---|---|
 | 32,044 B | one constructed second as a WAV: 44 B header + 32,000 B PCM |
-| 90 days | the history default, about 3 months (Ch. 9 Step 2) |
+| 90 days | default automatic cleanup (`DefaultKeepDays`); other Keep-days or count limits change it |
 | 0 recordings | before the switch, and for entries imported from Voxt 1.x |
 
 ### In code
 
-`Privacy.KeepAudio` decides whether the recording goes with the entry; without it, a failed or cancelled recognition still keeps a temporary recording for Retry, and `AudioUntil` records when that copy expires (`Voxt/internal/session/run.go:561-596`, `Voxt/internal/store/store.go:131-138`). The recording is captured as 16 kHz mono 16-bit PCM, before the high-pass, gain and silence trimming applied to the model's copy (`Voxt/docs/dictation-collection.md`; `Voxt/internal/session/run_audio.go`). The approximate three-month life is the history default of 90 days (`VOXT_HISTORY_KEEP_DAYS`, Ch. 9 Step 2); export before an entry and its recording expire. Translate and Rewrite entries are left out of the benchmark (`Voxt/docs/dictation-collection.md`).
+`Privacy.KeepAudio` decides whether the recording goes with the entry; without it, a failed or cancelled recognition still keeps a temporary recording for Retry, and `AudioUntil` records when that copy expires (`Voxt/internal/session/run.go:561-596`, `Voxt/internal/store/store.go:131-138`). The recording is captured as 16 kHz mono 16-bit PCM, before the high-pass, gain and silence trimming applied to the model's copy (`Voxt/docs/dictation-collection.md`; `Voxt/internal/session/run_audio.go`). Automatic cleanup is on by default: it deletes entries older than `DefaultKeepDays` = 90 days and those past the newest `KeepCount` of their feature (`Voxt/internal/settings/history.go:6-37,41-52`); `CleanupOff` keeps everything, and `KeepDays` can be 365, 180, 90, 30 or 7. Export before an entry and its recording expire. Translate and Rewrite entries are left out of the benchmark (`Voxt/docs/dictation-collection.md`).
 
 ### Next
 

@@ -11,10 +11,9 @@
     VOXT_COLLECT_DEMO_BYTES,
     VOXT_COLLECT_DEMO_SECONDS,
     VOXT_COLLECT_DEMO_WAV_BYTES,
-    VOXT_COLLECT_RETENTION_DAYS,
-    VOXT_COLLECT_RETENTION_MONTHS,
     VOXT_COLLECT_SKIP_REASON_COUNT,
     VOXT_COLLECT_ZIP_FILE_COUNT,
+    VOXT_HISTORY_KEEP_DAYS,
     VOXT_PCM_BYTES_PER_SECOND,
     VOXT_WAV_HEADER_BYTES,
   } from '../../voxt/numbers';
@@ -22,11 +21,11 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The benchmark needs three parts: the recording, the recognised text, and the text Voxt delivered. History already keeps all three.',
-    captionZh: '评测要三样：录音、识别原文、和 Voxt 交付的文字。历史里三样都已经有了。',
+    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. History has fields for all three; recordings are kept only after you turn them on.',
+    captionZh: '评测要三样：录音、识别原文、交付文字。历史里三样的格子都有；录音要打开保存录音才留下。',
   }, {
-    caption: 'Turn on Keep recordings; from then on history also keeps each recording. Entries expire after about 90 days, so export before that.',
-    captionZh: '打开「保存录音」，从这以后历史才留下每段录音。记录大约 90 天后过期，要赶在那之前导出。',
+    caption: 'Turn on Keep recordings; from then on history also keeps each recording. By default, cleanup removes entries after 90 days, and other retention settings change that.',
+    captionZh: '打开「保存录音」，从这以后历史才留下每段录音。默认清理在 90 天后删掉条目，别的保留设置会改变它。',
   }, {
     caption: 'The export script reads the database without writing. It keeps finished Transcribe entries with text and a recording, and counts the rest.',
     captionZh: '导出脚本只读数据库，不写入。只留完成的识别条目：有文字、有录音；其他都计数。',
@@ -38,8 +37,8 @@
     en: 'The picture builds one benchmark item from three parts, each filling in place: the recording shows a waveform and 32,000 bytes, the recognised text fills, and the delivered text fills. A counter goes from zero to three parts, a bracket groups them into one item, and a dashed box marks that the item stays on this Mac until the person hands in a zip.',
     zh: '画面在原地把一份评测条目拼成三块：录音块画出波形和 32,000 字节，识别原文块填上文字，交付文字块再填上。计数从零走到三块，一个括号把三块并成一条，一个虚线框标出这条在送 zip 之前一直留在本机。',
   }, {
-    en: 'The picture builds in order: in Settings → Privacy the Keep recordings switch turns on; in the history entry the audio slot goes from empty to 32,000 bytes; a retention bar fills from day 0 to day 90 with a marker at 90 days; a line says only Transcribe is collected, Translate and Rewrite stay out.',
-    zh: '画面按顺序形成：设置 → 隐私里的「保存录音」开关打开；历史条目的录音格从空变成 32,000 字节；一条保留进度条从第 0 天走到第 90 天，在 90 天处有标记；一行说明只收 Transcribe，翻译和改写不算。',
+    en: 'The picture builds in order: in Settings → Privacy the Keep recordings switch turns on; in the history entry the audio slot goes from empty to 32,044 bytes; a default-cleanup bar fills from day 0 to a marker at 90 days; a line says only Transcribe is collected, Translate and Rewrite stay out, and another says other retention settings change this.',
+    zh: '画面按顺序形成：设置 → 隐私里的「保存录音」开关打开；历史条目的录音格从空变成 32,044 字节；一条默认清理进度条从第 0 天走到 90 天处的标记；一行说明只收 Transcribe，翻译和改写不算，另一行说别的保留设置会改变它。',
   }, {
     en: 'The picture builds in order: the database file with a read-only lock; rows queue up; each row moves to a verdict chip and a counter. One finished Transcribe row with text and a recording reads IN; four other rows read left out with reasons: not Transcribe, imported from Voxt 1.x, not done, and no saved recording. The counters show one in and four left out.',
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
@@ -223,13 +222,13 @@
           <text x="356" y="238" class="detail muted">{t('WAV header 44 B + 32,000 B PCM', 'WAV 头 44 字节 + PCM 32,000 字节')}</text>
 
           <rect x="20" y="290" width="680" height="120" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="36" y="314" class="label">{t(`KEPT UP TO ${VOXT_COLLECT_RETENTION_DAYS} DAYS (≈ ${VOXT_COLLECT_RETENTION_MONTHS} MONTHS)`, `最多留 ${VOXT_COLLECT_RETENTION_DAYS} 天（约 ${VOXT_COLLECT_RETENTION_MONTHS} 个月）`)}</text>
+          <text x="36" y="314" class="label">{t(`DEFAULT CLEANUP · ${VOXT_HISTORY_KEEP_DAYS} DAYS`, `默认清理 · ${VOXT_HISTORY_KEEP_DAYS} 天`)}</text>
           <rect x="36" y="330" width="632" height="16" rx="8" fill="var(--accent-soft)" stroke="var(--line)" />
           <rect x="36" y="330" width={Math.round(632 * Math.min(phase >= 3 ? (phase - 2) / 2 : 0, 1))} height="16" rx="8" fill="var(--accent)" />
           <line x1="668" y1="324" x2="668" y2="352" stroke="var(--gen)" stroke-width="2" />
-          <text x="668" y="372" text-anchor="end" class="detail amber">{VOXT_COLLECT_RETENTION_DAYS} {t('days', '天')}</text>
+          <text x="668" y="372" text-anchor="end" class="detail amber">{VOXT_HISTORY_KEEP_DAYS} {t('days', '天')}</text>
           <text x="36" y="372" class="detail">{t('day 0', '第 0 天')}</text>
-          <text x="36" y="396" class="detail">{t('export before the recording expires', '要在录音过期前导出')}</text>
+          <text x="36" y="396" class="detail">{t('export before it expires · other Keep-days or count limits change this', '过期前导出 · 别的保留天数或条数上限会改变它')}</text>
 
           {#if phase >= 5}
             <text x={W / 2} y="440" text-anchor="middle" class="cut">{t('ONLY TRANSCRIBE · TRANSLATE AND REWRITE STAY OUT', '只收 TRANSCRIBE · 翻译和改写不算')}</text>
@@ -254,12 +253,13 @@
           <text x="30" y="424" class="detail muted">{t('one entry per dictation', '每段听写一条')}</text>
 
           <rect x="15" y="466" width="270" height="170" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="490" class="label">{t(`KEPT ${VOXT_COLLECT_RETENTION_DAYS} DAYS`, `留 ${VOXT_COLLECT_RETENTION_DAYS} 天`)}</text>
+          <text x="30" y="490" class="label">{t(`DEFAULT CLEANUP · ${VOXT_HISTORY_KEEP_DAYS} DAYS`, `默认清理 · ${VOXT_HISTORY_KEEP_DAYS} 天`)}</text>
           <rect x="30" y="506" width="240" height="14" rx="7" fill="var(--accent-soft)" stroke="var(--line)" />
           <rect x="30" y="506" width={Math.round(240 * Math.min(phase >= 3 ? (phase - 2) / 2 : 0, 1))} height="14" rx="7" fill="var(--accent)" />
           <text x="30" y="546" class="detail">{t('day 0', '第 0 天')}</text>
-          <text x="270" y="546" text-anchor="end" class="detail amber">{VOXT_COLLECT_RETENTION_DAYS} {t('days', '天')}</text>
+          <text x="270" y="546" text-anchor="end" class="detail amber">{VOXT_HISTORY_KEEP_DAYS} {t('days', '天')}</text>
           <text x="30" y="576" class="detail">{t('export before it expires', '过期前导出')}</text>
+          <text x="30" y="602" class="detail muted">{t('other Keep-days or count limits change this', '别的保留天数或条数上限会改变它')}</text>
           {#if phase >= 5}
             <text x="150" y="670" text-anchor="middle" class="cut">{t('only Transcribe', '只收 Transcribe')}</text>
           {/if}

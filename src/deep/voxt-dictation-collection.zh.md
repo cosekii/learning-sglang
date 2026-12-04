@@ -1,6 +1,6 @@
 ## 第 1 步 · 评测要哪三样
 
-> **一句话：** 一份评测条目是历史里已经有的三样：录音、识别原文、交付文字。在你打包一个 zip 交出去之前，什么都不离开这台 Mac。
+> **一句话：** 一份评测条目是三样，历史里都有对应的格子：录音、识别原文、交付文字；录音要打开保存录音才填上。在你打包一个 zip 交出去之前，什么都不离开这台 Mac。
 
 ### 图上是什么
 
@@ -21,7 +21,7 @@
 
 ### 代码里
 
-评测要每段听写给出录音、`raw_text` 和 `result`，文档说这三样历史里都已经有（`Voxt/docs/dictation-collection.md`）。条目里存着 `RawText`、`Result` 和录音文件名 `Audio`（`Voxt/internal/store/store.go:69-138`）。会话把识别文字和交付文字写进同一条记录（`Voxt/internal/session/run.go:523`）。导出只在本机做：页面不上传，由人把 zip 交出去（`Voxt/scripts/collect-dictations.py:1-16`）。
+评测要每段听写给出录音、`raw_text` 和 `result`；三样历史里都有对应的格子，录音要打开保存录音才填上（`Voxt/docs/dictation-collection.md`、`Voxt/internal/session/run.go:561-596`）。条目里存着 `RawText`、`Result` 和录音文件名 `Audio`（`Voxt/internal/store/store.go:69-138`）。会话把识别文字和交付文字写进同一条记录（`Voxt/internal/session/run.go:523`）。导出只在本机做：页面不上传，由人把 zip 交出去（`Voxt/scripts/collect-dictations.py:1-16`）。
 
 ### 接下来
 
@@ -29,13 +29,13 @@
 
 ## 第 2 步 · 打开保存录音
 
-> **一句话：** 历史默认只留每段听写的文字、不留录音；打开「保存录音」后，从那一刻起才存录音，一条记录大约留 90 天。
+> **一句话：** 历史默认只留每段听写的文字、不留录音；打开「保存录音」后，从那一刻起才存录音，默认清理在 90 天后删掉一条记录。
 
 ### 图上是什么
 
 - 设置 → 隐私：`保存录音` 开关从关拨到开。
 - 历史条目的录音格从 `—` 变成 `32,044 字节（WAV）`：44 字节文件头 + 32,000 字节 PCM。
-- 一条保留进度条从第 0 天走到 90 天处的标记。
+- 一条默认清理进度条从第 0 天走到 90 天处的标记；一行说别的保留天数或条数上限会改变它。
 - 收尾一行说明只收 Transcribe；翻译和改写不算。
 
 ### 代入图上的数
@@ -43,12 +43,12 @@
 | 值 | 含义 |
 |---|---|
 | 32,044 字节 | 构造的一秒存成 WAV：44 字节头 + 32,000 字节 PCM |
-| 90 天 | 历史默认，约 3 个月（第 9 章第 2 步） |
+| 90 天 | 默认自动清理（`DefaultKeepDays`）；别的保留天数或条数上限会改变它 |
 | 0 段录音 | 开关打开之前，以及从 Voxt 1.x 导入的记录 |
 
 ### 代码里
 
-`Privacy.KeepAudio` 决定录音跟不跟记录一起存；没开时，识别失败或取消仍会留一段临时的录音给 Retry，`AudioUntil` 记下这份副本什么时候到期（`Voxt/internal/session/run.go:561-596`、`Voxt/internal/store/store.go:131-138`）。录音按 16 kHz 单声道 16 位 PCM 采集，是高通、增益和静音裁剪之前的麦克风信号；模型拿到的是处理后的那份（`Voxt/docs/dictation-collection.md`；`Voxt/internal/session/run_audio.go`）。大约三个月的寿命就是历史默认的 90 天（`VOXT_HISTORY_KEEP_DAYS`，第 9 章第 2 步）；要在记录和录音过期前导出。翻译和改写条目不进评测（`Voxt/docs/dictation-collection.md`）。
+`Privacy.KeepAudio` 决定录音跟不跟记录一起存；没开时，识别失败或取消仍会留一段临时的录音给 Retry，`AudioUntil` 记下这份副本什么时候到期（`Voxt/internal/session/run.go:561-596`、`Voxt/internal/store/store.go:131-138`）。录音按 16 kHz 单声道 16 位 PCM 采集，是高通、增益和静音裁剪之前的麦克风信号；模型拿到的是处理后的那份（`Voxt/docs/dictation-collection.md`；`Voxt/internal/session/run_audio.go`）。默认自动清理是开着的：删掉超过 `DefaultKeepDays` = 90 天的记录，以及每种功能超过最新 `KeepCount` 条的记录（`Voxt/internal/settings/history.go:6-37,41-52`）；`CleanupOff` 会全部保留，`KeepDays` 可选 365、180、90、30、7。要在记录和录音过期前导出。翻译和改写条目不进评测（`Voxt/docs/dictation-collection.md`）。
 
 ### 接下来
 
