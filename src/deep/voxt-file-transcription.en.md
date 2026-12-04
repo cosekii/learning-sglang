@@ -6,6 +6,7 @@
 
 - The left column is **dictation**: the microphone and helper send sound, one dictation session handles it, and the result appears at the cursor and may also be written to history.
 - The right column is **file**: a meeting you recorded, marked "1 hour of sound · on disk", goes through `Voxt transcribe` and becomes text in a file kept on disk; Step 8 shows that file's two formats, SRT and TXT.
+- An accent outline moves down the file column as the phase advances: first around the recorded file, then around the text-in-a-file box, so you can follow where the text goes. It marks the station the phase is talking about, not a second route.
 - The lines below say: a one-hour meeting is 3,600 s of sound already in a file; decoded — unpacked into raw sound — that is 115.2 MB before recognition, and Step 2 counts the bytes; both routes use Voxt and a speech model; the file route has no dictation session or history row.
 
 ### Why this needs its own route
@@ -52,6 +53,7 @@ The file first has to become sound the speech model can read. Step 2 covers deco
 - The orange box on the left is the input `talk.m4a`, marked 8 seconds.
 - The blue box in the middle is the Mac sound tool; the stage shows `16 kHz · mono · 16-bit`, and the exact command is below.
 - The blue box on the right is the temporary file `audio.wav`.
+- A thin bar under the Mac sound tool fills from half to full across the phases, showing the eight seconds being decoded before the temporary file is complete.
 - The byte arithmetic is below it; the 8-second lines compare 256 KB to "smaller than one phone photo", and the two lines after that compute the one-hour size.
 
 ### The decode command and the bytes
@@ -98,7 +100,7 @@ The PCM can go to the model now, but the model lives inside the running Voxt. St
 
 - The top row is the command, `transcribe.sock` and the running Voxt. The socket says "your account only".
 - The line above the dashed box is the default request: `{"op":"transcribe","bytes":256000}`.
-- The upper lane is PCM still moving right, marked 256,000 bytes; the lower lane is replies coming back from the right.
+- The upper lane is PCM moving right: a bar and a byte counter grow 64,000 → 128,000 → 192,000 → 256,000 as it uploads. The lower lane is replies coming back from the right; cue 1's reply arrives when 128,000 B have been sent — after two 64,000-byte reads — while later PCM is still uploading.
 - The line below the dashed box names the reply fields: `op` is the action, `segment` is one cue, and `done` plus `count` is the finished reply and how many cues it holds.
 
 ### Request and replies
@@ -199,6 +201,7 @@ The start of a cue has one more rule. Step 5 covers the 300 ms lead-in.
 ### On the stage
 
 - The waveform is the same as Step 4: cue 1 0.00–3.35 s and cue 2 3.40–7.85 s.
+- A thin playhead sweeps left to right across the waveform as the phases advance, so the 300 ms lead-in can be seen before the speech.
 - The small blue box at the start of cue 2 marks the 300 ms lead-in.
 - The two lines below say: speech starts at 3.70 s, the cue starts at 3.40 s, and that keeps the first consonant.
 
@@ -243,6 +246,7 @@ If someone keeps talking, the 450 ms rule never fires. Step 6 covers the 7-secon
 - The two blue rules are piece 1, 0–6.51 s, and piece 2, 6.51–9 s.
 - The waveform is blue except for a small grey stretch at 6.45–6.55 s: a constructed quiet window.
 - The orange box marks the 6.0–7.0 s search range, and the dashed line falls on the 6.51 s reported cut.
+- A small dot starts at the search window's left edge and moves to that 6.51 s cut as the phases advance, showing the search narrowing to the reported point.
 - The three lines below say: 7 s arrived without a pause, cut inside the quietest 100 ms, and the remaining 2.49 s becomes the next cue.
 
 ### Trigger and cut point
@@ -293,6 +297,7 @@ With the cues cut, the app sends each one to the model. Step 7 covers recognitio
 ### On the stage
 
 - The wide blue box on top is Transcribe's speech model, with a note that it is chosen in Settings → Speech models.
+- While the model works on a cue its outline turns amber and thicker; when the answer comes back it returns to blue. A counter under the box climbs 0 → 1 → 2 as the two answers arrive.
 - Two rows follow: the orange box on the left is a cue's time range, and the arrow points to the text in the neutral box on the right.
 - The line at the bottom says an empty answer is left out.
 
@@ -341,6 +346,7 @@ Each cue now has its text and times. The command turns them into a file. Step 8 
 
 - The blue box on the left is SRT: each cue has a number, an `HH:MM:SS,mmm` start and end, and its text.
 - The orange box on the right is TXT: only the text, one line per cue.
+- The two panels are **previews** of the same two cues in the two formats. The command writes only one chosen format per run (`FormatText` or `FormatSRT`), never both; Step 9 shows that single output write. A status line under the panels follows the preview from SRT cue 1 to SRT ready to TXT ready.
 
 ### The two formats
 
@@ -384,6 +390,7 @@ The cues now have a format. Step 9 covers when the output file is opened.
 - The red panel on the left is recognition failure: no output file opens, an old file stays as it was, and no new file appears.
 - The blue panel on the right is success: only then does the output open, and SRT or TXT is written once.
 - The dashed note says a disk-write failure can still truncate an old file or leave part of a new one.
+- A chip under the panels states the output for the phase: `output: none` when a cue fails, `output: written once` on success, then `output: a partial file is possible` for the non-atomic write.
 
 ### Why recognition failure creates or overwrites no output
 
@@ -421,6 +428,7 @@ The output is done. Step 10 looks at what this route leaves on the Mac.
 
 - The subtitle contrasts dictation, which may write history, with this route, which does not. The left panel "NOT WRITTEN" lists three things: a history row, a recording, and the text in the log.
 - The right panel "WRITTEN" is one log line: length and cue count, no text.
+- A chip under the panels counts what this route writes: `writes: nothing`, then `writes: 1 log line`, then `writes: 1 log line · length + cues`.
 
 ### How the code keeps it clean
 
@@ -457,6 +465,7 @@ Step 11 shows where the audio goes.
 ### On the stage
 
 - The decoded audio splits into two boxes: the on-device speech model on this Mac, and the remote speech service set for Transcribe.
+- An accent outline marks the destination chosen for Transcribe: the on-device model first, then the remote service. It is one or the other, never both at once.
 - The last line asks how these model files reach this Mac.
 
 ### The model

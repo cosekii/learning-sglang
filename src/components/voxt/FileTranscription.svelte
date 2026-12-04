@@ -93,8 +93,8 @@
     en: 'Voxt sends each cue to the speech model chosen for Transcribe. Cue one returns Good morning and cue two returns See you at noon. A cue whose text is empty is left out.',
     zh: 'Voxt 把每一句送给 Transcribe 选定的语音模型。第一句返回 Good morning，第二句返回 See you at noon。文字为空的句子会被丢掉。',
   }, {
-    en: 'The same two cues become files. SRT writes a number, the start and end times, and the text for each cue. TXT writes the text only, one line per cue.',
-    zh: '同样的两句可以写成文件。SRT 写编号、起止时间和每句文字；TXT 只写文字，每句一行。',
+    en: 'The same two cues shown in two formats as previews. SRT keeps a number, the start and end times, and the text of each cue. TXT keeps only the text, one line per cue. The command writes one chosen format per run, not both.',
+    zh: '同样的两句，用两种格式预览。SRT 保留编号、起止时间和每句文字；TXT 只保留文字，每句一行。命令每次运行只写其中一种格式，不会两个都写。',
   }, {
     en: 'Recognition finishes before the output file is opened. If any cue fails, the command creates or overwrites no file, so an old file stays as it was. After success it writes once; a disk-write failure can still truncate an old file or leave a partial new one.',
     zh: '识别全部完成后才打开输出文件。任何一句失败时，命令不创建也不覆盖文件，旧文件保持原样。成功后写一次盘；写盘失败仍可能截断旧文件或留下部分新文件。',
@@ -127,16 +127,33 @@
   // Mechanism values make an animated step change an object the reader can point
   // at, not just reveal new lines: the send bar fills, the answer count climbs, and
   // the write status advances. Each value is a pure function of the phase.
-  const sendFrac = $derived([0, 0, 0.2, 0.45, 0.7, 1][Math.min(phase, 5)]);
+  // 64,000-byte reads: cue 1's reply arrives after two reads (128,000 B) in Step 3,
+  // so the sent bar must be at 0.5 when the first reply appears.
+  const sendFrac = $derived([0, 0, 0.25, 0.5, 0.75, 1][Math.min(phase, 5)]);
   const sentBytes = $derived(Math.round(VOXT_TRANSCRIBE_PCM_BYTES * sendFrac));
   const answeredCues = $derived([0, 1, 1, 2, 2, 2][Math.min(phase, 5)]);
-  const writeStatus = $derived([
-    'writing SRT · cue 1', 'writing SRT · cue 2', 'SRT ready', 'writing TXT', 'TXT ready', 'TXT ready',
+  const decodeFrac = $derived([0, 0.5, 1, 1, 1, 1][Math.min(phase, 5)]);
+  // Step 8 shows two format *previews* of the same cues; the command writes one
+  // chosen format per run (Write selects FormatText or FormatSRT), not both.
+  const previewStatus = $derived([
+    'preview: SRT · cue 1', 'preview: SRT · cue 2', 'preview: SRT · ready', 'preview: TXT · one line a cue', 'preview: TXT · ready', 'preview: TXT · ready',
   ][Math.min(phase, 5)]);
-  const writeStatusZh = $derived([
-    '正在写 SRT · 第 1 句', '正在写 SRT · 第 2 句', 'SRT 写好', '正在写 TXT', 'TXT 写好', 'TXT 写好',
+  const previewStatusZh = $derived([
+    '预览 SRT · 第 1 句', '预览 SRT · 第 2 句', '预览 SRT · 好', '预览 TXT · 每句一行', '预览 TXT · 好', '预览 TXT · 好',
   ][Math.min(phase, 5)]);
   const workNow = $derived(phase === 0 || phase === 2);
+  const outputChip = $derived([
+    'output: none', 'output: written once', 'output: a partial file is possible', 'output: a partial file is possible', 'output: a partial file is possible', 'output: a partial file is possible',
+  ][Math.min(phase, 5)]);
+  const outputChipZh = $derived([
+    '输出：没有', '输出：写一次', '输出：可能留下半个文件', '输出：可能留下半个文件', '输出：可能留下半个文件', '输出：可能留下半个文件',
+  ][Math.min(phase, 5)]);
+  const logChip = $derived([
+    'writes: nothing', 'writes: 1 log line', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues',
+  ][Math.min(phase, 5)]);
+  const logChipZh = $derived([
+    '写下：没有', '写下：1 行日志', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数',
+  ][Math.min(phase, 5)]);
   // Steps 0–2 and 4–10 loop a phase build-up: Step 0 shows the two routes, then the file's input
   // and transcribe, then its output; Step 1 shows the file, then the converter, then the decoded
   // bytes, then the size comparison; Step 2 shows the socket route, then the request, then the PCM
@@ -266,6 +283,9 @@
             <text x="28" y="436" class="pt">·</text>
             <text x="38" y="436" class="detail">{t('the file route skips the session, cleanup and history row', '文件路线不经过 session、整理和历史记录')}</text>
           {/if}
+          {#if phase >= 1}
+            <rect x="392" y={phase >= 2 ? 283 : 107} width="286" height={phase >= 2 ? 58 : 56} rx="10" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+          {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Orange marks the route this chapter follows.', '橙色是本章要走的路线。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
@@ -308,6 +328,9 @@
             <text x="30" y="694" class="detail">{t('the file route skips the session,', '文件路线不经过 session、')}</text>
             <text x="30" y="716" class="detail">{t('cleanup and history row', '整理和历史记录')}</text>
           {/if}
+          {#if phase >= 1}
+            <rect x="27" y={phase >= 2 ? 517 : 365} width="246" height={phase >= 2 ? 51 : 47} rx="9" fill="none" stroke="var(--accent)" stroke-width="2.5" />
+          {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Orange marks the route this chapter follows.', '橙色是本章要走的路线。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
@@ -324,6 +347,8 @@
             <text x="333" y="94" text-anchor="middle" class="label">{t('Mac sound tool', 'Mac 声音工具')}</text>
             <text x="333" y="115" text-anchor="middle" class="detail">{t('macOS\'s own converter', 'Mac 自带的转换器')}</text>
             <text x="333" y="136" text-anchor="middle" class="mono">{t('16 kHz · mono · 16-bit', '16 kHz · 单声道 · 16 位')}</text>
+            <rect x="232" y="150" width="202" height="6" rx="3" fill="var(--line)" />
+            <rect x="232" y="150" width={Math.max(2, 202 * decodeFrac)} height="6" rx="3" fill="var(--accent)" />
           {/if}
           {#if phase >= 2}
             <line x1="450" y1="119" x2="490" y2="119" stroke="var(--muted)" stroke-width="2" marker-end="url(#ft-arrow)" />
@@ -352,6 +377,8 @@
             <text x="150" y="190" text-anchor="middle" class="label">{t('Mac sound tool', 'Mac 声音工具')}</text>
             <text x="150" y="211" text-anchor="middle" class="detail">{t('macOS\'s own converter', 'Mac 自带的转换器')}</text>
             <text x="150" y="232" text-anchor="middle" class="mono">{t('16 kHz · mono · 16-bit', '16 kHz · 单声道 · 16 位')}</text>
+            <rect x="44" y="240" width="212" height="6" rx="3" fill="var(--line)" />
+            <rect x="44" y="240" width={Math.max(2, 212 * decodeFrac)} height="6" rx="3" fill="var(--accent)" />
           {/if}
           {#if phase >= 2}
             <line x1="150" y1="258" x2="150" y2="284" stroke="var(--muted)" stroke-width="2" marker-end="url(#ft-arrow)" />
@@ -548,6 +575,8 @@
             <line x1={40 + i * 4} y1={150 - height / 2} x2={40 + i * 4} y2={150 + height / 2}
               stroke={speech ? 'var(--accent)' : 'var(--line)'} stroke-width="3" stroke-linecap="round" />
           {/each}
+          <line x1={40 + (Math.min(phase, 3) / 3) * 636} y1="116" x2={40 + (Math.min(phase, 3) / 3) * 636} y2="184" stroke="var(--fg)" stroke-width="2" />
+          <circle cx={40 + (Math.min(phase, 3) / 3) * 636} cy="112" r="4" fill="var(--fg)" />
           {#if phase >= 2}
             <rect x="312" y="182" width="24" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="368" y="214" text-anchor="middle" class="detail">{VOXT_CUTTER_PREROLL_MS} ms</text>
@@ -580,6 +609,8 @@
             <line x1={x} y1={150 - height / 2} x2={x} y2={150 + height / 2}
               stroke={speech ? 'var(--accent)' : 'var(--line)'} stroke-width="2.5" stroke-linecap="round" />
           {/each}
+          <line x1={20 + (Math.min(phase, 3) / 3) * 256} y1="126" x2={20 + (Math.min(phase, 3) / 3) * 256} y2="176" stroke="var(--fg)" stroke-width="2" />
+          <circle cx={20 + (Math.min(phase, 3) / 3) * 256} cy="122" r="3.5" fill="var(--fg)" />
           {#if phase >= 2}
             <rect x="131" y="182" width="10" height="12" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="216" text-anchor="middle" class="detail">{VOXT_CUTTER_PREROLL_MS} ms</text>
@@ -617,6 +648,9 @@
             {@const height = quiet ? 3 : 10 + (i * 11 % 42)}
             <line x1={40 + 640 * i / 180} y1={150 - height / 2} x2={40 + 640 * i / 180} y2={150 + height / 2} stroke={quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.5" stroke-linecap="round" />
           {/each}
+          {#if phase >= 1}
+            <circle cx={40 + 640 * (phase >= 2 ? VOXT_TRANSCRIBE_CUT_MS : searchStartMs) / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} cy="110" r="5" fill="var(--fg)" />
+          {/if}
           {#if phase >= 2}
             <line x1={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="116" x2={40 + 640 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="184" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
           {/if}
@@ -653,6 +687,9 @@
             {@const height = quiet ? 3 : 8 + (i * 11 % 30)}
             <line x1={20 + 260 * i / 90} y1={142 - height / 2} x2={20 + 260 * i / 90} y2={142 + height / 2} stroke={quiet ? 'var(--muted)' : 'var(--accent)'} stroke-width="2.2" stroke-linecap="round" />
           {/each}
+          {#if phase >= 1}
+            <circle cx={20 + 260 * (phase >= 2 ? VOXT_TRANSCRIBE_CUT_MS : searchStartMs) / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} cy="100" r="4.5" fill="var(--fg)" />
+          {/if}
           {#if phase >= 2}
             <line x1={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y1="106" x2={20 + 260 * VOXT_TRANSCRIBE_CUT_MS / (VOXT_TRANSCRIBE_LONG_SECONDS * 1000)} y2="174" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
           {/if}
@@ -750,7 +787,7 @@
             <text x="540" y="220" text-anchor="middle" class="detail">{t('no numbers, no times', '没有编号，没有时间')}</text>
             <text x="540" y="242" text-anchor="middle" class="detail">{t('easy to read or feed to a script', '方便阅读或交给脚本')}</text>
           {/if}
-          <text x={W / 2} y={H - 36} text-anchor="middle" class="detail amber">{t(writeStatus, writeStatusZh)}</text>
+          <text x={W / 2} y={H - 36} text-anchor="middle" class="detail amber">{t(previewStatus, previewStatusZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: fileasr.go Write.', '出处：fileasr.go 的 Write。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
@@ -782,7 +819,7 @@
             <text x="150" y="500" text-anchor="middle" class="detail">{t('easy to read or feed to a script', '方便阅读或交给脚本')}</text>
           {/if}
 
-          <text x={W / 2} y={H - 90} text-anchor="middle" class="detail amber">{t(writeStatus, writeStatusZh)}</text>
+          <text x={W / 2} y={H - 90} text-anchor="middle" class="detail amber">{t(previewStatus, previewStatusZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: fileasr.go Write.', '出处：fileasr.go 的 Write。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
@@ -809,6 +846,8 @@
             <text x="45" y="306" class="detail">{t('an old file can be truncated, or part of a new file left behind', '旧文件可能被截断，也可能留下部分新文件')}</text>
             <text x="45" y="328" class="detail">{t('recognition success does not make the write atomic', '识别成功不代表写盘是原子的')}</text>
           {/if}
+          <rect x="250" y="352" width="220" height="40" rx="8" fill={phase === 0 ? 'var(--eos-soft)' : phase === 1 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 0 ? 'var(--eos)' : phase === 1 ? 'var(--accent)' : 'var(--gen)'} />
+          <text x="360" y="377" text-anchor="middle" class="detail">{t(outputChip, outputChipZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_cli.go:73-100.', '出处：transcribe_cli.go:73-100。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
@@ -832,6 +871,8 @@
             <text x="30" y="436" class="detail">{t('or part of a new file left behind', '也可能留下部分新文件')}</text>
             <text x="30" y="460" class="detail">{t('the write is not atomic', '写盘不是原子的')}</text>
           {/if}
+          <rect x="20" y="500" width="260" height="40" rx="8" fill={phase === 0 ? 'var(--eos-soft)' : phase === 1 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={phase === 0 ? 'var(--eos)' : phase === 1 ? 'var(--accent)' : 'var(--gen)'} />
+          <text x="150" y="525" text-anchor="middle" class="detail">{t(outputChip, outputChipZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_cli.go:73-100.', '出处：transcribe_cli.go:73-100。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
@@ -857,6 +898,8 @@
           {#if phase >= 2}
             <text x="530" y="216" text-anchor="middle" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
           {/if}
+          <rect x="250" y="272" width="220" height="40" rx="8" fill={phase === 0 ? 'var(--bg)' : 'var(--gen-soft)'} stroke={phase === 0 ? 'var(--line)' : 'var(--gen)'} />
+          <text x="360" y="297" text-anchor="middle" class="detail">{t(logChip, logChipZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: Voxt/transcribe_socket.go.', '出处：Voxt/transcribe_socket.go。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
@@ -879,6 +922,8 @@
             <text x="150" y="424" text-anchor="middle" class="detail">{t('length and cue count only', '只有长度和句子数')}</text>
             <text x="150" y="446" text-anchor="middle" class="detail">{t('never the text', '没有文字')}</text>
           {/if}
+          <rect x="20" y="500" width="260" height="40" rx="8" fill={phase === 0 ? 'var(--bg)' : 'var(--gen-soft)'} stroke={phase === 0 ? 'var(--line)' : 'var(--gen)'} />
+          <text x="150" y="525" text-anchor="middle" class="detail">{t(logChip, logChipZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_socket.go, docs/transcribe.md.', '出处：transcribe_socket.go、docs/transcribe.md。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
@@ -901,6 +946,7 @@
             <rect x="395" y="170" width="270" height="74" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="530" y="198" text-anchor="middle" class="detail">{t('the remote speech service', '远端语音服务')}</text>
             <text x="530" y="222" text-anchor="middle" class="detail">{t('set for Transcribe', '按 Transcribe 的设置')}</text>
+            <rect x={phase >= 2 ? 392 : 52} y="167" width="276" height="80" rx="9" fill="none" stroke="var(--accent)" stroke-width="2" />
           {/if}
 
           {#if phase >= 2}
@@ -920,6 +966,7 @@
             <rect x="15" y="154" width="270" height="84" rx="9" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="182" text-anchor="middle" class="detail">{t('the on-device speech model', '本机语音模型')}</text>
             <text x="150" y="206" text-anchor="middle" class="detail">{t('runs on this Mac', '就在这台 Mac 上跑')}</text>
+            <rect x="12" y={phase >= 2 ? 283 : 151} width="276" height="90" rx="9" fill="none" stroke="var(--accent)" stroke-width="2" />
           {/if}
           {#if phase >= 2}
             <text x="150" y="266" text-anchor="middle" class="detail">{t('or', '或者')}</text>
