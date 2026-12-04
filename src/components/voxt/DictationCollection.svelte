@@ -20,8 +20,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. Cleanup deletes a successful entry\'s recording after 90 days, so export before that.',
-    captionZh: '评测要三样：录音、识别原文、交付文字。成功条目的录音 90 天后被清理，过期前要导出。',
+    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. Default cleanup deletes the entry and its recording after 90 days, or sooner by count.',
+    captionZh: '评测要三样：录音、识别原文、交付文字。默认清理 90 天后删记录和录音，按条数也可能更早。',
   }, {
     caption: 'Turn on Keep recordings; from then on history also keeps each recording. By default, cleanup removes entries after 90 days, and other retention settings change that.',
     captionZh: '打开「保存录音」，从这以后历史才留下每段录音。默认清理在 90 天后删掉条目，别的保留设置会改变它。',
@@ -33,8 +33,8 @@
     captionZh: '本机页面列出条目；不要分享的取消勾选。填代号、勾同意，再打成 zip。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds one benchmark item from three parts, each filling in place: the recording shows a waveform and 32,000 bytes, the recognised text fills, and the delivered text fills. A counter goes from zero to three parts, a bracket groups them into one item, and a dashed box marks that the item stays on this Mac until the person hands in a zip.',
-    zh: '画面在原地把一份评测条目拼成三块：录音块画出波形和 32,000 字节，识别原文块填上文字，交付文字块再填上。计数从零走到三块，一个括号把三块并成一条，一个虚线框标出这条在送 zip 之前一直留在本机。',
+    en: 'The picture builds one benchmark item from three parts, each filling in place: the recording shows a waveform and 32,000 bytes, the recognised text fills, and the delivered text fills. A counter goes from zero to three parts, the outer card groups them into one item, and a dashed box marks that the item stays on this Mac until the person hands in a zip.',
+    zh: '画面在原地把一份评测条目拼成三块：录音块画出波形和 32,000 字节，识别原文块填上文字，交付文字块再填上。计数从零走到三块，外面的大卡片把三块并成一条，一个虚线框标出这条在送 zip 之前一直留在本机。',
   }, {
     en: 'The picture builds in order: in Settings → Privacy the Keep recordings switch turns on; in the history entry the audio slot goes from empty to 32,044 bytes; a default-cleanup bar fills from day 0 to a marker at 90 days; a line says only Transcribe is collected, Translate and Rewrite stay out, and another says other retention settings change this.',
     zh: '画面按顺序形成：设置 → 隐私里的「保存录音」开关打开；历史条目的录音格从空变成 32,044 字节；一条默认清理进度条从第 0 天走到 90 天处的标记；一行说明只收 Transcribe，翻译和改写不算，另一行说别的保留设置会改变它。',
@@ -43,7 +43,7 @@
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
   }, {
     en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings; a last line lists what is never in the zip.',
-    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里依次出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置；最后一行列出 zip 里永远没有的东西。',
+    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置；最后一行列出 zip 里永远没有的东西。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -133,7 +133,7 @@
           <text x="356" y="150" text-anchor="middle" class="label">{t('RAW TEXT', '识别原文')}</text>
           {#if phase >= 2}
             <text x="356" y="184" text-anchor="middle" class="result">“Good morning”</text>
-            <text x="356" y="208" text-anchor="middle" class="detail">{t('last whole pass', '最后一次完整识别')}</text>
+            <text x="356" y="208" text-anchor="middle" class="detail">{t('final pass · this example', '本例：final 整段识别')}</text>
           {:else}
             <text x="356" y="182" text-anchor="middle" class="detail muted">—</text>
           {/if}
@@ -141,7 +141,7 @@
           <text x="576" y="150" text-anchor="middle" class="label">{t('DELIVERED TEXT', '交付文字')}</text>
           {#if phase >= 3}
             <text x="576" y="184" text-anchor="middle" class="result">“Good morning.”</text>
-            <text x="576" y="208" text-anchor="middle" class="detail">{t('after cleanup', '整理之后')}</text>
+            <text x="576" y="208" text-anchor="middle" class="detail">{t('applied · this example', '本例：applied 整理')}</text>
           {:else}
             <text x="576" y="182" text-anchor="middle" class="detail muted">—</text>
           {/if}
@@ -149,6 +149,7 @@
           {#if phase >= 4}
             <text x="36" y="296" class="cut">{t('one item = these three parts together', '一条 = 这三样合在一起')}</text>
           {/if}
+          <text x={W / 2} y="330" text-anchor="middle" class="detail">{t('cleanup: 90 days or by count; can be off', '清理：默认 90 天或按条数；可以关掉')}</text>
           {#if phase >= 5}
             <rect x="20" y="350" width="680" height="104" rx="12" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="36" y="374" class="label muted">{t('STAYS ON THIS MAC', '留在这台 Mac')}</text>
@@ -178,7 +179,7 @@
           <text x="150" y="240" text-anchor="middle" class="label">{t('RAW TEXT', '识别原文')}</text>
           {#if phase >= 2}
             <text x="150" y="270" text-anchor="middle" class="result">“Good morning”</text>
-            <text x="150" y="292" text-anchor="middle" class="detail">{t('last whole pass', '最后一次完整识别')}</text>
+            <text x="150" y="292" text-anchor="middle" class="detail">{t('final pass · this example', '本例：final 整段识别')}</text>
           {:else}
             <text x="150" y="270" text-anchor="middle" class="detail muted">—</text>
           {/if}
@@ -186,11 +187,12 @@
           <text x="150" y="340" text-anchor="middle" class="label">{t('DELIVERED TEXT', '交付文字')}</text>
           {#if phase >= 3}
             <text x="150" y="370" text-anchor="middle" class="result">“Good morning.”</text>
-            <text x="150" y="392" text-anchor="middle" class="detail">{t('after cleanup', '整理之后')}</text>
+            <text x="150" y="392" text-anchor="middle" class="detail">{t('applied · this example', '本例：applied 整理')}</text>
           {:else}
             <text x="150" y="370" text-anchor="middle" class="detail muted">—</text>
           {/if}
           <text x="28" y="426" class="detail">{t(`parts filled: ${Math.min(phase, 3)} / 3`, `已填：${Math.min(phase, 3)} / 3`)}</text>
+          <text x={W / 2} y="452" text-anchor="middle" class="detail">{t('cleanup: 90 days or by count; can be off', '清理：90 天或按条数；可以关掉')}</text>
           {#if phase >= 5}
             <rect x="15" y="470" width="270" height="150" rx="12" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="30" y="494" class="label muted">{t('STAYS ON THIS MAC', '留在这台 Mac')}</text>

@@ -6,9 +6,10 @@
 
 - 一张条目卡，三个格子在原地填上：`录音`、`识别原文`、`交付文字`。
 - 录音格画出波形和 `1 秒 = 32,000 字节`。
-- 识别原文格填上 `Good morning`；它是最后一次对整段录音的识别。
-- 交付文字格填上 `Good morning.`；这是 Voxt 整理之后送出去的文字。
-- 计数从 `0 / 3` 走到 `3 / 3`；一个括号把三样并成一条。
+- 识别原文格填上 `Good morning`；本例里它是 `final` 整段识别。
+- 交付文字格填上 `Good morning.`；本例里语言模型是 `applied`，所以是整理后的文字。
+- 计数从 `0 / 3` 走到 `3 / 3`；外面的大卡片把三样并成一条。
+- 卡片下面一行说清理默认 90 天或按条数，也可以关掉。
 - 一个虚线框标出这条留在本机；旁边一个小 zip 框说 zip 由你自己送。
 
 ### 代入图上的数
@@ -17,10 +18,11 @@
 |---|---|
 | 16 kHz、单声道、16 位 PCM | 录音格式，每秒 32,000 字节 |
 | 32,000 字节 | 构造的一秒：16,000 个采样 × 2 字节 |
+| 90 天 | 默认清理寿命；`KeepCount` 可能更早删，清理也可以关掉 |
 
 ### 代码里
 
-评测要每段听写给出录音、`raw_text` 和 `result`；三样历史里都有对应的格子。成功的条目要打开保存录音才填上录音；失败或取消的听写在开关之前也可能留一段临时重试录音（`run.go:588-596`：`keepsRecording` 在 `Privacy.KeepAudio`、识别失败或取消时为真）。条目里存着 `RawText`、`Result` 和录音文件名 `Audio`（`Voxt/internal/store/store.go:69-138`）。会话把识别文字和交付文字写进同一条记录（`Voxt/internal/session/run.go:523`）。导出只在本机做：页面不上传，由人把 zip 交出去（`Voxt/scripts/collect-dictations.py:1-16`）。
+评测要每段听写给出录音、`raw_text` 和 `result`；三样历史里都有对应的格子。成功的条目要打开保存录音才填上录音；失败或取消的听写在开关之前也可能留一段临时重试录音（`run.go:588-596`：`keepsRecording` 在 `Privacy.KeepAudio`、识别失败或取消时为真）。条目里存着 `RawText`、`Result` 和录音文件名 `Audio`（`Voxt/internal/store/store.go:69-138`）。会话把识别文字和交付文字写进同一条记录（`Voxt/internal/session/run.go:523`）。本例是 `final`／`applied`；`statuses` 还会在最后一次识别失败、留用录音时文字时给出 `salvaged`，在语言模型出错或没跑时给出 `failed`／`off`，所以交付文字不一定完整整理过（`collect-dictations.py:158-172`）。默认清理在 90 天后删掉记录和录音；`CleanupOff` 会关掉清理，`KeepCount` 也可能与年龄无关地删记录（`Voxt/internal/settings/history.go:6-37,41-52`）。导出只在本机做：页面不上传，由人把 zip 交出去（`Voxt/scripts/collect-dictations.py:1-16`）。
 
 ### 接下来
 
@@ -51,7 +53,7 @@
 
 ### 接下来
 
-录音打开后，导出脚本才能读到数据库。第 3 步看它读什么、把哪些行留下。
+存下的录音决定哪些行可以导出；数据库本身随时能读。第 3 步看它读什么、把哪些行留下。
 
 ## 第 3 步 · 脚本只读，再过滤
 
@@ -75,7 +77,7 @@
 
 ### 代码里
 
-`snapshot_db` 用只读方式打开数据库，再通过 SQLite 的备份 API 复制进内存；Voxt 开着时，WAL 通过它的 `-shm` 索引读取，Voxt 退出后数据库按 immutable 打开（`Voxt/scripts/collect-dictations.py:123-145`）。`load_entries` 从 `settings:app` 读录音目录，再按顺序对每条记录调用 `skip_reason`：不是 Transcribe、`legacy-` 编号、状态不是 `done`、`raw_text` 或 `result` 为空、没有音频、只有临时保留的 `audio_until`、录音文件找不到（`collect-dictations.py:216-290`）。`statuses` 把识别和语言模型的结果变成 `final`／`salvaged` 和 `applied`／`failed`／`off`／`unknown`（`collect-dictations.py:158-172`）。七种原因和各自的计数会打印在摘要里，没有一行会被悄悄丢掉（`collect-dictations.py:489`）。
+`snapshot_db` 用只读方式打开数据库，再通过 SQLite 的备份 API 复制进内存；Voxt 开着时，WAL 通过它的 `-shm` 索引读取，Voxt 退出后数据库按 immutable 打开（`Voxt/scripts/collect-dictations.py:123-145`）。`load_entries` 从 `settings:app` 读录音目录，再按顺序对每条记录调用 `skip_reason`：不是 Transcribe、`legacy-` 编号、状态不是 `done`、`raw_text` 或 `result` 为空、没有音频、只有临时保留的 `audio_until`、录音文件找不到（`collect-dictations.py:216-290`）。`statuses` 把识别和语言模型的结果变成 `final`／`salvaged` 和 `applied`／`failed`／`off`／`unknown`（`collect-dictations.py:158-172`）。摘要只打印计数不为零的原因，被跳过的每一行仍然计数，没有一行会被悄悄丢掉（`collect-dictations.py:487-491`）。
 
 ### 接下来
 
@@ -87,12 +89,9 @@
 
 ### 图上是什么
 
-- 本机页面列出三个条目，先都勾上；取消勾选其中一个。
-- 代号栏填上 `ljx`，同意框勾上；`Pack` 变成可点。
-- zip 里依次出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`；manifest 存的是录音和 `entries.jsonl` 的哈希，不是它自己的。
-- `entries.jsonl` 还带前台 app、它的标签域名、命中的规则、语音和语言模型的 id，以及各阶段计时。
-- `manifest.json` 带的是当前设置：Transcribe 的开关、自定义提示词、语言、词典开关、每个 provider id 背后的模型，以及命中组的场景提示词。
-- 同意框覆盖录音、识别原文、交付文字和应用信息。
+- 本机页面列出三个条目，先都勾上；取消勾选其中一个，这行的副标题写 `没选 · 不进 zip`。
+- 代号栏填上 `ljx`，同意框写 `我同意：录音 · 文字 · 应用信息`；Pack 按钮在取消前写 `打包 · 选 3 条`，取消后写 `打包 · 选 2 条`。
+- zip 里同时出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`；manifest 那行写 `授权 · 计数 · 设置`，哈希行写 `SHA-256：录音 + entries.jsonl`，entries 行写 `entries：app · 标签 · 规则 · 模型 · 计时`，设置行写 `设置：当前开关 · 自定义提示词`，最后一行写 `场景提示词 · 可能和旧条目不同`。
 - 最后一行列出 zip 里永远没有的东西：选中的文字、翻译/改写、备注、会议、词典词条、服务地址、API key、错误信息。
 
 ### 代入图上的数
@@ -106,8 +105,8 @@
 
 ### 代码里
 
-页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio`／`sent`／`asr`／`llm`／`total` 各段时间、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或设置，所以它可能和塑造旧条目的设置不同（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
+页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio_ms`、`sent_ms`、`asr_ms`、`llm_ms`、`total_ms`、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。`record()` 另外写 `created_at`（ISO 时间）、`delivery`、`audio` 里的归档路径和 `audio_sha256`（`collect-dictations.py:310-319`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或完整的整理设置快照，所以它可能和塑造旧条目的设置不同；历史本身仍保留 provider／模型 id、规则数据、`dsp` 和 `gain_db`（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明四样：录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
 
 ### 接下来
 
-zip 是按当前设置打的，不是按条目当时的设置。附录回到设置页，那些开关就在那里。
+manifest 里的设置快照是现在取的，可能和塑造旧条目的设置不同。附录回到设置页，那些开关就在那里。

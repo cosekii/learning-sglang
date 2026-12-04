@@ -7681,3 +7681,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
 
 **本轮总结（≤5 行）**：lane d 修完第三轮：Step 4 的 Pack 计数按相位从 3 变 2，审计同时断言 early 3／late 2；Step 2 的 `0 recordings` 改为 `0 permanent recordings` 并写明临时重试例外；Step 1 加 90 天清理动机与 `benchmark` 白话，Step 3 去掉 `SQLite`，Step 4 脚注解释 manifest／SHA-256／alias／consent，原 12 项已判十项 20/20；恢复 `ready: true` 后重跑 build 91 页、transcript 两次 SHA `44b2d250…`、readability／deep-check 24・25・26／zh-check／mobile 全过，审计 56 状态 `failures=[]`。视觉 #4／#5 与 R6 仍因本模型无图像输入而待有图像能力的复审者补完。
+
+## 2026-12-03 · lane d · 复审修正四：Voxt 25 的来源字段、舞台对齐与草稿状态
+
+- **触发与范围**：复审在 `69c67305` 上指出七项，均已处理。开始 HEAD＝`origin/tutorials`＝`69c67305`，工作树干净。评分／报告与组件、deep、MDX、transcript、roster、transcript 索引同批提交，不做只有记录的提交。
+- **① 就绪状态**：按复审要求，最终树把 `dictation-collection` 改回 **`ready: false`**。机械门与 DOM 审计是在临时 `ready: true` 树上跑的（内容与最终树逐字节一致，只差 roster 标志）；最终树 `ONLY=25` 选择器按设计报 `no ready chapters matched`。视觉项仍缺：本模型 `Read` PNG 返回 `this model does not support image input`，`pstack-reviewer` 模型配置不存在，`general` 子代理返回 `NO_IMAGE_INPUT`；每步 early/late 图在 `.bot/out/voxt25-audit/`，等有图像能力的复审。
+- **② Step 1 保留动机收窄**：caption 改为「默认清理 90 天后删记录和录音，按条数也可能更早」；舞台加一行「清理默认 90 天或按条数，可以关掉」；deep 补 `CleanupOff`／`KeepCount`，并在第一次出现时就解释 90 天，不再等 Step 2 deep。
+- **③ Step 1 构造例**：舞台把原文格标 `final pass · this example`、交付格标 `applied · this example`；deep 写明 `salvaged`（最后一次识别失败、留用录音时文字）与 `llm_status` 的 `failed`／`off`（交付文字不一定完整整理），与 Step 3 的状态表一致。
+- **④ `entries.jsonl` 清单**：时间字段改为 `audio_ms`／`sent_ms`／`asr_ms`／`llm_ms`／`total_ms`；补 `created_at`、`delivery`、`audio` 归档路径与 `audio_sha256`（`record()`）：双语 deep 与 MDX 的摘要同步。
+- **⑤ 设置声明收窄**：改为「Voxt 不按条存提示词或完整的整理设置快照」，并说明历史仍保留 provider／模型 id、规则数据、`dsp` 与 `gain`；`Next` 把「按当前设置打的」限定为 manifest 里的设置快照。
+- **⑥ 过滤与过渡措辞**：摘要改为只打印计数不为零的原因、被跳过的每一行仍计数（`collect-dictations.py:487-491`）；MDX 中文改为「被排除的记录」；Step 2 的 Next 改为「存下的录音决定哪些行可以导出，数据库本身随时能读」。
+- **⑦ 舞台与 ARIA 对齐**：删掉不存在的「括号」，改为外面的大卡片分组；中文 ARIA 的 zip 三件套改为「同时出现」；Step 4 的 `On the stage` 只写舞台实际标签（`授权 · 计数 · 设置`、`SHA-256：录音 + entries.jsonl`、`entries：app · 标签 · 规则 · 模型 · 计时`、`设置：当前开关 · 自定义提示词`、`场景提示词 · 可能和旧条目不同`），把 manifest 自哈希排除、语言／词典开关／provider 模型、四类同意移到 `In code`。
+- **评分**：原 12 项的 #1、#2 为 2；#10 修正为 2（字段与状态已对来源）；#12 下调为 1（`On the stage` 与舞台的逐句对齐仍缺一次冷读），已判十项 **19/20**；#4／#5 与 R6 视觉仍 unrun。
+- **验证（临时 ready:true 树）**：`npm run build` **91 页**；`BOOK=voxt ONLY=25 transcript` 连续两次 SHA-256 均为 `1aa3c6bdc0319b80af90f850b62fd7641638e1b0552f44be50e8bb32f7308cd9`；`readability` 4 步 0 机械问题；`deep-check 24／25／26` ok；`zh-check 25` all clear；`mobile ONLY=25` 与中文 `STEP=1/2/3/4 LANG=zh`、`ONLY=24`、`ONLY=26` 在 360／390／430 px 均 no layout breaks；审计 56 状态、`failures=[]`、桌面最低 10.14 CSS px。最终树只把 `ready` 改回 `false`。
+- **边界**：未跑真实 Voxt、模型、上传或音频；未跑全站回归、辅助技术或主人最终验收。视觉项未验证，章节按草稿保留。
+- **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
+
+**本轮总结（≤5 行）**：lane d 修完第四轮：Step 1 的保留说明改为默认 90 天或按条数且可关，构造例标 `final`／`applied` 并写明 `salvaged`／`failed`／`off`；`entries.jsonl` 时间字段改为 `*_ms` 并补 `created_at`／`delivery`／`audio` 路径／`audio_sha256`；设置声明收窄、摘要只打印非零原因、Step 2 Next 改为「录音决定导出、数据库随时能读」；`On the stage`／ARIA 与实际舞台对齐。临时 `ready:true` 树上 build 91 页、transcript 两次 SHA `1aa3c6bd…`、readability／deep-check 24・25・26／zh-check／mobile 全过，审计 56 状态 `failures=[]`；最终树按要求 `ready:false`，#4／#5 与 R6 视觉仍待有图像能力的复审。

@@ -6,9 +6,10 @@
 
 - One item card with three slots that fill in place: `RECORDING`, `RAW TEXT`, `DELIVERED TEXT`.
 - The recording slot shows a waveform and `1 s = 32,000 B`.
-- The raw text slot fills with `Good morning`; it is the last whole pass over the recording.
-- The delivered text slot fills with `Good morning.`; that is what Voxt sent after cleanup.
-- A counter goes `0 / 3` to `3 / 3`; a bracket calls the three parts one item.
+- The raw text slot fills with `Good morning`; in this constructed example it is the `final` pass over the whole recording.
+- The delivered text slot fills with `Good morning.`; in this example the language model is `applied`, so it is the cleaned text.
+- A counter goes `0 / 3` to `3 / 3`; the outer card groups the three parts into one item.
+- A line under the card says cleanup is 90 days by default or by count, and can be turned off.
 - A dashed box marks that the item stays on this Mac; a small zip box says you send it yourself.
 
 ### The numbers on the stage
@@ -17,10 +18,11 @@
 |---|---|
 | 16 kHz, mono, 16-bit PCM | the recording format, 32,000 bytes per second |
 | 32,000 B | one constructed second: 16,000 samples × 2 B |
+| 90 days | default cleanup age; `KeepCount` can remove entries sooner, and cleanup can be off |
 
 ### In code
 
-The benchmark wants each dictation as a recording, `raw_text` and `result`; history has fields for all three. A successful entry's recording fills only after Keep recordings is on; a failed or cancelled dictation may keep a temporary retry recording before that (`run.go:588-596`: `keepsRecording` is true for `Privacy.KeepAudio`, a recognition failure or a cancellation). The entry keeps `RawText`, `Result` and the recording's file name `Audio` (`Voxt/internal/store/store.go:69-138`). The session writes the recognised text and the delivered text into the same entry (`Voxt/internal/session/run.go:523`). The export is local: the page never uploads, and the person hands in the zip (`Voxt/scripts/collect-dictations.py:1-16`).
+The benchmark wants each dictation as a recording, `raw_text` and `result`; history has fields for all three. A successful entry's recording fills only after Keep recordings is on; a failed or cancelled dictation may keep a temporary retry recording before that (`run.go:588-596`: `keepsRecording` is true for `Privacy.KeepAudio`, a recognition failure or a cancellation). The entry keeps `RawText`, `Result` and the recording's file name `Audio` (`Voxt/internal/store/store.go:69-138`). The session writes the recognised text and the delivered text into the same entry (`Voxt/internal/session/run.go:523`). This example is `final`/`applied`; `statuses` also returns `salvaged` when the final pass failed and the recording-time text was kept, and `failed`/`off` when the language model errored or did not run, so the delivered text need not be fully cleaned (`collect-dictations.py:158-172`). Default cleanup deletes the entry with its recording after 90 days; `CleanupOff` disables it and `KeepCount` can remove entries independently of age (`Voxt/internal/settings/history.go:6-37,41-52`). The export is local: the page never uploads, and the person hands in the zip (`Voxt/scripts/collect-dictations.py:1-16`).
 
 ### Next
 
@@ -51,7 +53,7 @@ The three parts only exist if recordings were kept. Step 2 turns them on and sho
 
 ### Next
 
-With recordings on, the export script can read the database. Step 3 shows what it reads and which rows it leaves out.
+Saved recordings decide which rows are exportable; the script can read the database regardless. Step 3 shows what it reads and which rows it leaves out.
 
 ## Step 3 · The script reads, then filters
 
@@ -75,7 +77,7 @@ With recordings on, the export script can read the database. Step 3 shows what i
 
 ### In code
 
-`snapshot_db` opens the database read-only and copies it into memory through SQLite's backup API; while Voxt runs the WAL is read through its `-shm` index, and after Voxt quits the database is opened immutable (`Voxt/scripts/collect-dictations.py:123-145`). `load_entries` reads `settings:app` for the audio folder and asks `skip_reason` for each row in order: not Transcribe, a `legacy-` id, not `done`, empty `raw_text` or `result`, no audio, a retry-only `audio_until`, a missing audio file (`collect-dictations.py:216-290`). `statuses` turns the ASR and language-model outcome into `final`/`salvaged` and `applied`/`failed`/`off`/`unknown` (`collect-dictations.py:158-172`). The seven reasons and their counts print in the summary, so no row is silently dropped (`collect-dictations.py:489`).
+`snapshot_db` opens the database read-only and copies it into memory through SQLite's backup API; while Voxt runs the WAL is read through its `-shm` index, and after Voxt quits the database is opened immutable (`Voxt/scripts/collect-dictations.py:123-145`). `load_entries` reads `settings:app` for the audio folder and asks `skip_reason` for each row in order: not Transcribe, a `legacy-` id, not `done`, empty `raw_text` or `result`, no audio, a retry-only `audio_until`, a missing audio file (`collect-dictations.py:216-290`). `statuses` turns the ASR and language-model outcome into `final`/`salvaged` and `applied`/`failed`/`off`/`unknown` (`collect-dictations.py:158-172`). Only nonzero reasons print in the summary, and every skipped row is still counted, so no row is silently dropped (`collect-dictations.py:487-491`).
 
 ### Next
 
@@ -87,12 +89,9 @@ The kept rows are shown on a page you review. Step 4 covers that page and the zi
 
 ### On the stage
 
-- A local page with three entries, each ticked; one is unticked.
-- An alias field (`ljx`) and a consent box are filled; `Pack` turns enabled.
-- The zip fills with `audio/<id>.wav`, `entries.jsonl` and `manifest.json`; the manifest holds hashes for the recordings and `entries.jsonl`, not for itself.
-- `entries.jsonl` also carries the app in front, its tab host, the matched rule, the speech and language model ids, and the stage times.
-- `manifest.json` carries the settings as configured now: the transcribe switches, the custom prompt, the languages, the dictionary switches, the model behind each provider id, and the matched groups' scene prompts.
-- The consent box covers the recording, the recognised text, the delivered text and app information.
+- A local page with three entries, each ticked; one is unticked and its row reads `left out · not packed`.
+- An alias field (`ljx`) and a consent box (`I agree: recording · text · app info`) are filled; the Pack button reads `Pack · 3 selected` before the untick and `Pack · 2 selected` after it.
+- The zip shows `audio/<id>.wav`, `entries.jsonl` and `manifest.json`; the manifest line reads `consent · counts · settings`, the hash line `SHA-256: recordings + entries.jsonl`, the entries line `entries: app · tab · rule · models · timings`, the settings line `settings: current switches · custom prompt`, and the last settings line `scene prompts · may differ from an old entry`.
 - A last line lists what is never in the zip: selected text, Translate/Rewrite, notes, meetings, dictionary terms, provider addresses, API keys, errors.
 
 ### The numbers on the stage
@@ -106,8 +105,8 @@ The kept rows are shown on a page you review. Step 4 covers that page and the zi
 
 ### In code
 
-The review server binds `127.0.0.1` on a random port and only answers requests whose `Host` matches, so a DNS-rebound name cannot read it (`Voxt/scripts/collect-dictations.py:368-430,531-532`). `write_bundle` checks the alias with `[A-Za-z0-9_-]{1,32}`, writes each chosen recording as `audio/<id>.wav` (stored, not recompressed), and adds its SHA-256 to `files`; it writes `entries.jsonl` with the exported columns plus `asr_status`, `llm_status` and the audio hash, and adds that file's SHA-256 to `files` too. `manifest.json` carries the schema and collector versions, the Voxt version, the alias, the export time, the consent text, the counts, the `files` map and the settings snapshot; `manifest.json` itself is not in `files` and is not hashed (`collect-dictations.py:322-365`). The exported columns are `id`, `app_bundle`, `app_name`, `url_host`, `rule_id`, `rule_name`, `rule_source`, `raw_text`, `result`, the ASR and language-model provider and model ids, the `audio`/`sent`/`asr`/`llm`/`total` times, `dsp` and `gain_db` (`collect-dictations.py:71-100`). The settings snapshot is taken now, not from the entry: Voxt keeps no prompt or settings per entry, so it may differ from what shaped an old entry (`collect-dictations.py:175-215`). It holds the transcribe switches (including the custom prompt), the languages, the dictionary switches, the app-enhancement enabled flag, each provider's id and model, and the scene id, name and prompt of the matched groups; endpoints, dictionary terms and notes stay out (`collect-dictations.py:175-215`). The consent text names the recording, the recognised text, the delivered text and app information (`collect-dictations.py:33`). The doc lists what the zip never holds: selected text, Translate or Rewrite entries, entries imported from Voxt 1.x, notes, meetings, dictionary terms, provider addresses, API keys, error messages, and the app a result was pasted into (`Voxt/docs/dictation-collection.md`).
+The review server binds `127.0.0.1` on a random port and only answers requests whose `Host` matches, so a DNS-rebound name cannot read it (`Voxt/scripts/collect-dictations.py:368-430,531-532`). `write_bundle` checks the alias with `[A-Za-z0-9_-]{1,32}`, writes each chosen recording as `audio/<id>.wav` (stored, not recompressed), and adds its SHA-256 to `files`; it writes `entries.jsonl` with the exported columns plus `asr_status`, `llm_status` and the audio hash, and adds that file's SHA-256 to `files` too. `manifest.json` carries the schema and collector versions, the Voxt version, the alias, the export time, the consent text, the counts, the `files` map and the settings snapshot; `manifest.json` itself is not in `files` and is not hashed (`collect-dictations.py:322-365`). The exported columns are `id`, `app_bundle`, `app_name`, `url_host`, `rule_id`, `rule_name`, `rule_source`, `raw_text`, `result`, the ASR and language-model provider and model ids, `audio_ms`, `sent_ms`, `asr_ms`, `llm_ms`, `total_ms`, `dsp` and `gain_db` (`collect-dictations.py:71-100`). `record()` adds `created_at` as ISO time, `delivery`, the archive path in `audio`, and `audio_sha256` (`collect-dictations.py:310-319`). The settings snapshot is taken now, not from the entry: Voxt keeps no per-entry prompt or complete cleanup-settings snapshot, so the snapshot may differ from what shaped an old entry; history itself still keeps the provider/model ids, rule data, `dsp` and `gain_db` (`collect-dictations.py:175-215`). It holds the transcribe switches (including the custom prompt), the languages, the dictionary switches, the app-enhancement enabled flag, each provider's id and model, and the scene id, name and prompt of the matched groups; endpoints, dictionary terms and notes stay out (`collect-dictations.py:175-215`). The consent text names four things: the recording, the recognised text, the delivered text and app information (`collect-dictations.py:33`). The doc lists what the zip never holds: selected text, Translate or Rewrite entries, entries imported from Voxt 1.x, notes, meetings, dictionary terms, provider addresses, API keys, error messages, and the app a result was pasted into (`Voxt/docs/dictation-collection.md`).
 
 ### Next
 
-The zip is built from the current settings, not the entry's. The appendix returns to the settings page, where those switches live.
+The manifest's settings snapshot is taken now; it may differ from what shaped an old entry. The appendix returns to the settings page, where those switches live.
