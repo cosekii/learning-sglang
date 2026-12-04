@@ -82,7 +82,7 @@ Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4
 
 ### On the stage
 
-- A microbatch is a small group of different requests. A, B and C are three such groups.
+- A microbatch is a small unit of existing work. In this example, each unit is a group of different requests: A, B and C. Step 8 uses existing prompt chunks as another example.
 - Slot 1 computes A on stage 0 and leaves stage 1 idle. Slot 2 computes B on stage 0 and A on stage 1. Slot 3 computes C on stage 0 and B on stage 1.
 - Each phase reveals one slot. Blue cells show both GPUs computing in slots 2 and 3.
 - A's layer outputs cross the boundary as its activation. The grid does not assign that transfer a time cost.
@@ -105,7 +105,7 @@ For A on S1, $i=0,p=1$, so $s=1$: slot 2 in the one-based labels. For B on S0, $
 
 ### Background
 
-The hand-off does not wait for A to finish the whole model. Stage 0 can start B as soon as it has delivered A's boundary activation. The microbatches contain different requests; this step does not invent future tokens from one request.
+The hand-off does not wait for A to finish the whole model. Stage 0 can start B as soon as it has delivered A's boundary activation. In this example, the microbatches contain different requests; this step does not invent future tokens from one request.
 
 ### Next
 
@@ -158,7 +158,8 @@ Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4
 
 ### On the stage
 
-- The left and right grids use the same cell width and contain the same eight useful jobs. The serial schedule takes 8t; the pipeline takes 5t.
+- The left and right grids use the same cell width and contain the same eight useful jobs. Here t is one stage computation slot. The serial schedule takes 8t; the pipeline takes 5t.
+- Beside the pipeline, A finishes after 2t and B, C and D each add 1t. This derives the `(4 + 2 − 1)t` formula from the visible grid.
 - The first revealed line derives the eight useful jobs. The next lines derive the two durations and the ideal ratio 1.6.
 - The last line names the bubble denominator: two idle cells divided by ten total pipeline stage-slots gives 20%.
 - The footnote excludes a performance claim. The number 1.6 is arithmetic on this grid, not a measured speedup.
@@ -247,7 +248,7 @@ Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4
 
 ### On the stage
 
-- The top row has groups A, B, C and D. The second row splits each into two, giving A1, A2 through D1, D2. Both rows have the same total width, which represents the same total request work.
+- Blue boxes are request work, not individual compute cells in this step. The top row has groups A, B, C and D. The second row splits each into two, giving A1, A2 through D1, D2. Both rows have the same total width, which represents the same total request work.
 - One hand-off is one activation delivery across the S0→S1 boundary. Each group has one downward arrow, so four groups make four deliveries and eight groups make eight.
 - The count changes from four to eight hand-offs, while work per hand-off becomes one half.
 - Smaller compute jobs may use the GPU less efficiently. The added scheduling and communication waits are not timed.
@@ -289,7 +290,8 @@ Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4
 ### On the stage
 
 - The decode panel is a new constructed example with one request. Token t1 can advance through S0 and S1. Token t2 is still a question mark because it has not been generated, so it cannot become a microbatch.
-- The prefill panel is another new constructed example with one existing prompt. Its four chunks, p1 through p4, already exist and can follow the same five-slot schedule as Step 4.
+- The prefill panel is another new constructed example with one existing prompt. Each existing chunk is one microbatch. Its four chunks, p1 through p4, already exist and can follow the same five-slot schedule as Step 4.
+- Blue marks available work. A question mark marks the ungenerated future token; it is not a grey idle cell. Grey dots in the prefill grid are the fill and drain idle cells, which are the remaining bubbles.
 - The closing lines keep three facts together: PP splits layers, microbatches overlap existing work, and fill and drain bubbles remain.
 - This is the chapter's closing scope. It does not leave a follow-up question or claim lower latency for one request's decode token.
 

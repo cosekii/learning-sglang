@@ -28,8 +28,8 @@
     mobileFoot: 'Constructed baseline · one group at a time.', mobileFootZh: '构造基线 · 一次一组。',
     phaseCount: 10, desktopH: 600, phoneH: 700,
   }, {
-    caption: 'A microbatch is a small request group. After A leaves stage 0, B starts there.',
-    captionZh: 'microbatch 是一小组请求。A 离开 stage 0 后，B 就能开始。',
+    caption: 'A microbatch is a small unit of existing work. After A leaves stage 0, B starts there.',
+    captionZh: 'microbatch 是一小份已有工作。A 离开 stage 0 后，B 就能开始。',
     title: 'Start B while A uses the next stage', titleZh: 'A 去下一段时，B 开始',
     mobileTitle: 'A hands off · B starts', mobileTitleZh: 'A 交接 · B 开始',
     foot: 'Constructed microbatches · each contains different requests · communication excluded.',
@@ -71,7 +71,7 @@
     foot: 'Same total request work · one hand-off per group · no timing measured.',
     footZh: '请求总量相同 · 每组一次交接 · 不测耗时。',
     mobileFoot: 'Same requests · no timing measured.', mobileFootZh: '请求相同 · 不测耗时。',
-    phaseCount: 4, desktopH: 740, phoneH: 900,
+    phaseCount: 4, desktopH: 800, phoneH: 960,
   }, {
     caption: 'Decode cannot use future tokens as microbatches. Existing prompt chunks can flow through prefill.',
     captionZh: 'decode 不能用未来 token 凑组。已有 prompt 分块可走 prefill。',
@@ -234,7 +234,7 @@
       {/if}
 
       {#if step === 2}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('microbatch = a small request group', 'microbatch = 一小组请求') : t('microbatch = a small group of different requests', 'microbatch = 由不同请求组成的一小组')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('microbatch = small existing work unit', 'microbatch = 一小份已有工作') : t('microbatch = a small unit of existing work · here, different request groups', 'microbatch = 一小份已有工作 · 本例是不同请求组')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('A goes to S1 · B starts at S0', 'A 到 S1 · B 到 S0') : t('A’s boundary activation reaches S1 · B starts at S0', 'A 的边界激活到 S1 · B 开始到 S0')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
         {#each [0, 1] as stage}
@@ -280,7 +280,7 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t(`Same cells · same ${C.usefulJobs} jobs`, `相同格宽 · 同样 ${C.usefulJobs} 份工作`) : t('Same cell size and same eight useful jobs in both schedules', '两种日程用相同格宽，也都有八份有效工作')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t(`t = one stage slot · same ${C.usefulJobs} jobs`, `t = 每段一片 · 同样 ${C.usefulJobs} 份工作`) : t('t = one stage computation slot · same cell size and eight jobs in both schedules', 't = 每段计算一片 · 两种日程格宽相同，也都有八份工作')}</text>
         <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
         <text x={phone ? 34 : 46} y="160" class="small strong">WITHOUT OVERLAP</text>
         <text x={phone ? 34 : 416} y={phone ? 400 : 160} class="small strong">WITH MICROBATCHES</text>
@@ -290,7 +290,7 @@
           {#each serialSlotIds as slot}
             {@const state = serialFinalState(stage, slot)}
             {@const x = (phone ? 52 : 76) + slot * (phone ? 25 : 30)}
-            <rect data-compare-serial={`${stage}-${slot}`} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-compare-serial={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 10 : 13)} y={rowY + 77} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{serialFinalValue(stage, slot)}</text>
           {/each}
         {/each}
@@ -302,11 +302,12 @@
             {@const state = pipelineFinalState(stage, slot)}
             {@const group = slot - stage}
             {@const x = (phone ? 52 : 416) + slot * (phone ? 25 : 30)}
-            <rect data-compare-pipeline={`${stage}-${slot}`} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-compare-pipeline={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 10 : 13)} y={rowY + 77} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? D.microbatches[group] : '·'}</text>
           {/each}
         {/each}
         <text x={phone ? 34 : 416} y={phone ? 525 : 285} class="small strong">{C.pipelineSlots}t · {C.pipelineIdle} {t('idle cells', '格空闲')}</text>
+        <text x={phone ? 34 : 416} y={phone ? 555 : 315} class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('A finishes at 2t · B, C, D add 1t each', 'A 用 2t 走完 · B、C、D 各加 1t')}</text>
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
           <text data-compare-useful x={W / 2} y={phone ? 630 : 430} text-anchor="middle" class="result">{C.microbatches} {t('groups', '组')} × {D.stageCount} {t('stages', '段')} = {C.usefulJobs} {t('useful jobs', '份有效工作')}</text>
         </g>
@@ -333,7 +334,7 @@
           {#each equalSlotIds as slot}
             {@const state = equalState(stage, slot)}
             {@const x = (phone ? 64 : 80) + slot * (phone ? 40 : 50)}
-            <rect data-equal-cell={`${stage}-${slot}`} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-equal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{equalValue(stage, slot)}</text>
           {/each}
         {/each}
@@ -358,7 +359,8 @@
 
       {#if step === 6}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('1 hand-off = 1 boundary delivery', '一次交接 = 一次边界传送') : t('hand-off = one activation delivery across the S0 → S1 boundary', '交接 = 一次激活越过 S0 → S1 边界')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Same width = same work · ↓ = hand-off', '总宽相同 = 工作相同 · ↓ = 交接') : t('Equal row width = same total request work · ↓ = one hand-off', '行总宽相同 = 请求总量相同 · ↓ = 一次交接')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('request work', '请求工作')} · ↓ = {t('hand-off', '交接')}</text>
+        <text x={phone ? 18 : 30} y="112" class="tiny">{t('Same total row width = same total request work', '行总宽相同 = 请求总工作量相同')}</text>
         <text x={W / 2} y="140" text-anchor="middle" class="small strong">{K.originalGroups} {t('groups', '组')}</text>
         {#each D.microbatches as group, i}
           {@const cardW = phone ? 60 : 120}
@@ -382,20 +384,21 @@
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <text data-handoff-count x={W / 2} y={phone ? 690 : 630} text-anchor="middle" class="result">{K.originalDeliveries} → {K.smallerDeliveries} {t('hand-offs', '次交接')} · {t('work per hand-off', '每次交接工作量')} = 1/2</text>
         </g>
-        <text x={W / 2} y={phone ? 735 : 680} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('Smaller compute jobs may underuse the GPU; added waits are not timed', '计算份太小可能用不满 GPU；新增等待未计时')}</text>
-        <text x={W / 2} y={phone ? 800 : 710} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which existing work can become a microbatch?', '哪些已有工作能组成 microbatch？')}</text>
+        <text x={W / 2} y={phone ? 720 : 665} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('More hand-offs and scheduling can add waiting', '更多交接和调度会增加等待')}</text>
+        <text x={W / 2} y={phone ? 755 : 700} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('Smaller jobs may underuse the GPU · waits not timed', '较小计算份可能用不满 GPU · 等待未计时')}</text>
+        <text x={W / 2} y={phone ? 830 : 760} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which existing work can become a microbatch?', '哪些已有工作能组成 microbatch？')}</text>
       {/if}
 
       {#if step === 7}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('New examples · existing work only', '新构造例 · 只用已有工作') : t('Two new constructed examples · work must already exist', '两个新构造例 · 工作必须已经存在')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('available work', '已有工作')} <tspan fill="var(--muted)">■</tspan> {t('not generated yet', '尚未生成')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {phone ? t('available', '已有') : t('available work', '已有工作')} <tspan fill="var(--muted)">■</tspan> {phone ? t('idle', '空闲') : t('idle bubble', '空闲气泡')} · ? = {phone ? t('future', '未来') : t('future token', '未来 token')}</text>
         <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 320} height={phone ? 300 : 340} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 34 : 46} y="150" class="small strong">DECODE · {t('one request', '一个请求')}</text>
         <text x={phone ? 34 : 46} y="178" class="tiny">{t('the next token depends on the current one', '下一个 token 依赖当前 token')}</text>
         <rect data-decode-current x={phone ? 38 : 55} y="205" width="64" height="52" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
         <text x={phone ? 70 : 87} y="238" text-anchor="middle" class="result">t1</text>
-        <rect data-decode-future x={phone ? 122 : 145} y="205" width="64" height="52" rx="6" fill="var(--canvas)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--line)'} stroke-dasharray="4 3" />
-        <text x={phone ? 154 : 177} y="238" text-anchor="middle" class="result" fill="var(--muted)">{phase >= 2 ? '?' : 't2'}</text>
+        <rect data-decode-future x={phone ? 122 : 145} y="205" width="64" height="52" rx="6" fill="var(--canvas)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray="4 3" />
+        <text x={phone ? 154 : 177} y="238" text-anchor="middle" class="result" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? '?' : 't2'}</text>
         <text x={phone ? 38 : 55} y="292" class="tiny">S0 → S1</text>
         <text x={phone ? 38 : 55} y="322" class="small" opacity={phase >= 1 ? 1 : 0}>{t('t1 can advance', 't1 可以前进')}</text>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
@@ -404,7 +407,7 @@
         </g>
         <rect x={phone ? 18 : 370} y={phone ? 450 : 120} width={phone ? 264 : 320} height={phone ? 360 : 340} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 34 : 386} y={phone ? 480 : 150} class="small strong">PREFILL · {t('one existing prompt', '一个已有 prompt')}</text>
-        <text x={phone ? 34 : 386} y={phone ? 508 : 178} class="tiny">{t('new example · four existing chunks', '新构造例 · 四个已有分块')}</text>
+        <text x={phone ? 34 : 386} y={phone ? 508 : 178} class="tiny">{t('each existing chunk = one microbatch', '每个已有分块 = 一个 microbatch')}</text>
         {#each F as chunk, i}
           {@const x = (phone ? 34 : 386) + i * (phone ? 56 : 64)}
           <rect data-prefill-chunk={chunk} x={x} y={phone ? 535 : 205} width={phone ? 50 : 58} height="52" rx="5" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? undefined : '3 3'} />
@@ -417,7 +420,7 @@
               {@const group = slot - stage}
               {@const state = group >= 0 && group < F.length ? 'compute' : 'idle'}
               {@const x = (phone ? 64 : 416) + slot * (phone ? 40 : 48)}
-              <rect data-prefill-cell={`${stage}-${slot}`} x={x} y={(phone ? 615 : 285) + stage * 55} width={phone ? 35 : 42} height="38" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+              <rect data-prefill-cell={`${stage}-${slot}`} data-state={state} x={x} y={(phone ? 615 : 285) + stage * 55} width={phone ? 35 : 42} height="38" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
               <text x={x + (phone ? 17 : 21)} y={(phone ? 640 : 310) + stage * 55} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? F[group] : '·'}</text>
             {/each}
           {/each}
@@ -425,7 +428,7 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text data-chapter-close x={W / 2} y={phone ? 855 : 565} text-anchor="middle" class="small strong">{phone ? t('PP splits layers · overlap existing work', 'PP 按层拆分 · 重叠已有工作') : t('PP splits layers · microbatches overlap existing work', 'PP 按层拆分 · microbatch 重叠已有工作')}</text>
-          <text x={W / 2} y={phone ? 885 : 605} text-anchor="middle" class="small">{t('fill and drain bubbles remain', '填入和收尾气泡仍然存在')}</text>
+          <text x={W / 2} y={phone ? 885 : 605} text-anchor="middle" class="small">{t('remaining bubbles = fill and drain idle cells', '剩余气泡 = 填入和收尾的空闲格')}</text>
         </g>
       {/if}
 
