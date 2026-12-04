@@ -206,7 +206,7 @@ $$G_{\text{separate}}=\{0,1\}\to G_{\text{shared}}=\{0\}$$
 
 ### 图上是什么
 
-- 两边都用 $x=[1,2,3,4]$ 和 $w=[5,6,7,8]$ 计算同一层。权重是模型学好的数字。左图把四对输入和权重都放在一个进程里；右图把它们分给同一副本里的两个进程。
+- 两边都用 $x=[1,2,3,4]$ 和 $w=[5,6,7,8]$ 计算同一层。权重是模型学好的数字。左图把四对输入和权重都放在一个进程里；右图把它们分给同一副本里的两个进程。右图标题写明「2 个进程，同一请求」：这些 TP 进程一起处理一个请求，不像第 1 步的副本可以各自处理不同请求。
 - 蓝卡放输入和权重，橙卡放算出的结果。箭头和面板边框使用中性色。
 - 每个进程各算一部分答案。进程 0 拿到 $x_0=[1,2]$ 和 $w_0=[5,6]$，算出 $p_0=17$。进程 1 拿到 $x_1=[3,4]$ 和 $w_1=[7,8]$，算出 $p_1=53$。
 - `SUM all-reduce` 把两个局部结果相加，再让每个参与者都得到总和。最后一相显示 $17+53=70$，两个进程都显示 `y = 70`。左图的一个进程也得到同一个 $y$。
@@ -253,13 +253,13 @@ $$y_{(0)}=y_{(1)}=17+53=70$$
 
 这个 collective 调用 TP 组的 `all_reduce`。固定实现写明 `REDUCE_OP_SUM = int(torch.distributed.ReduceOp.SUM)`，所以本例是求和，不是求平均，也没有预缩放、后缩放或数据并行除数。输出只是局部矩阵乘积之和。
 
-本例固定普通归约路径，不使用 sequence-parallel `g-bar`、DP-attention reduction、量化通信、调用方提供的输出 tensor 或 `skip_all_reduce`。这些分支在本节**不展开**。Column-parallel layer 和 collective 的内部通信算法也不展开。
+本例固定普通归约路径，不使用 sequence-parallel `g-bar`、DP-attention reduction、量化通信、调用方提供的输出 tensor 或 `skip_all_reduce`。这些分支在本节**不展开**。第 5 步讲 column-parallel layer；collective 的内部通信算法在这两步都不展开。
 
 拓扑指南把互相协作的 TP rank 放在每个副本内部，TP collective 也留在该副本内。右图只画这样一组，不把第 1 步处理不同请求的独立副本放在一起求和。
 
 ### 边界与出处
 
-这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。下一步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 6 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -275,9 +275,81 @@ $$y_{(0)}=y_{(1)}=17+53=70$$
 
 ### 接下来
 
-两个进程现在都有这一层的完整结果。下一步把它们叫作 rank 0 和 rank 1，再展示请求 A 怎样经 leader 和内部工作队列到达两个 rank。
+两个进程现在都有这一层的完整结果。下一步改为保留完整输入，让每个进程各算一个输出答案，再收齐这些答案。
 
-## 第 5 步 · 一个 stage 用上两张 GPU
+## 第 5 步 · 共用输入，收齐不同答案
+
+> **一句话：** `ColumnParallelLinear` 给两个 TP 进程同样的输入和不同的输出权重；本例分别算出 17 和 23，all-gather 再让两个进程都得到完整的 `[17, 23]`。
+
+### 图上是什么
+
+- 两边都用 $x=[1,2]$ 计算同一层。左图把两行权重 $w_0=[5,6]$ 和 $w_1=[7,8]$ 放在一个进程里；右图把它们分给同一副本里的两个进程，每个进程一行。和第 4 步一样，标题写明「2 个进程，同一请求」，所以这些是协作的 TP 进程，不是各自处理请求的独立副本。
+- 蓝卡放输入和权重，橙卡放算出的答案。面板边框使用中性色。
+- 右图的每个进程都保留完整输入。进程 0 用 $w_0$ 算出 $y_0=17$，进程 1 用 $w_1$ 算出 $y_1=23$。它们没有拆分 $x$，也没有把 17 和 23 相加。
+- `all-gather` 收齐不同的局部答案，让每个参与者都得到完整答案。持有清单把数据日程画出来：局部计算后，进程 0 持有 `[17]`，进程 1 持有 `[23]`。随后进程 0 把答案 17 发给进程 1，进程 1 的持有清单变成 `[17, 23]`。进程 1 再把答案 23 发给进程 0，于是两边都持有 `[17, 23]`。
+- 最后一行说明进程 0 的答案在前，所以结果是 `y = [17, 23]`，不是 `[23, 17]`。左图的一个进程也算出同样两个答案。这些持有清单表示逻辑归属，不表示 collective 内部的实际连线算法。
+- 六个停驻相位依次显示共同输入和权重、一个进程的两个答案、进程 0、进程 1、答案 17 的传递和答案 23 的传递。这是同一构造层的教学状态，不是 Qwen3-Omni 的计时轨迹。
+
+### 公式
+
+$$y_k=\sum_{j=0}^{1}x_jw_{k,j},\qquad k\in\{0,1\}$$
+
+$$G([y_0],[y_1])=[y_0,y_1]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $x_j$ | 位置 $j$ 的输入值 | 每个进程都有的构造输入 $x=[1,2]$ |
+| $w_{k,j}$ | 第 $k$ 个输出答案在输入位置 $j$ 使用的权重 | $w_0=[5,6]$ 和 $w_1=[7,8]$ |
+| $j$ | 输入位置 | 本例有位置 0 和 1 |
+| $k$ | 输出答案的编号 | 本例有答案 0 和 1 |
+| $y_k$ | 用完整输入和第 $k$ 行权重算出的答案 | 第 $k$ 个答案的橙卡 |
+| $G$ | all-gather，收齐局部答案而不相加 | 两个进程最后的橙色框 |
+
+本例让进程 $r$ 计算 $y_r$。实现按输出位置分工，所以这里的进程编号刚好等于答案编号；packed 或 merged layer 不一定能这样对应。
+
+### 代入图上的数
+
+一个进程使用两行权重：
+
+$$y_0=1\times5+2\times6=5+12=17$$
+
+$$y_1=1\times7+2\times8=7+16=23$$
+
+两个 TP 进程保留同样的 $x=[1,2]$，各算一个答案。all-gather 返回：
+
+$$y_{(0)}=y_{(1)}=[17,23]$$
+
+这一层有四个权重，每个进程各留 $4\div2=2$ 个，但完整保留 $2$ 个输入值。第 4 步相反：每个进程各留两个输入值，再把部分答案相加。两个构造例都不能证明整个模型的显存或延迟减半。
+
+### 实现怎样计算
+
+`ColumnParallelLinear` 切分不同输出答案使用的权重。图上把每个答案的权重写成一行 $w_k$，不使用实现里的矩阵记号。这里 `output_size = 2`、`tp_size = 2`，所以 `output_size_per_partition = 1`。每个进程都保留完整输入，各自计算不带 bias 的局部矩阵乘积。
+
+本例设置 `gather_output = true`，让调用方在每个进程上都能拿到完整答案。普通 TP 路径调用 `tensor_model_parallel_all_gather(output_parallel)`，再由 TP 组以 `dim = -1` 执行 `all_gather`。TP 组使用 concat-style all-gather，并沿最后一维重排收集到的值。图上的清单按进程顺序排列，进程 0 的 17 在进程 1 的 23 前面。进程收齐不同答案，不求和、不求平均，也不做缩放。
+
+`gather_output = false` 时，每个进程只返回自己算出的答案。图中**没有画这条分支**。Sequence-parallel `g`、packed QKV layer、bias 处理和 collective 的内部算法也**不展开**。
+
+### 边界与出处
+
+这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。下一步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+
+以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
+
+- [`thinker` 接收并传递 `tp_size`：<code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237)；[固定的 `sglang==0.5.23`：<code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36)。
+- [每个副本内的协作 TP rank，以及 TP collective 留在副本内：<code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196)。
+
+以下来源位于 SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）：
+
+- [层的公式、输出维切分和 `gather_output` 约定：<code>python/sglang/srt/layers/<wbr>linear.py:394-412,452-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L394-L412)。
+- [局部矩阵乘法和输出 all-gather：<code>python/sglang/srt/layers/<wbr>linear.py:612-640</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L612-L640)。
+- [`tensor_model_parallel_all_gather` 调用 TP 组：<code>python/sglang/srt/distributed/<wbr>communication_op.py:80-84</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/communication_op.py#L80-L84)。
+- [concat-style all-gather 和最后一维的重排：<code>python/sglang/srt/distributed/<wbr>parallel_state.py:1374-1439</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/parallel_state.py#L1374-L1439)。
+
+### 接下来
+
+两个进程现在都有两个输出答案。下一步把它们叫作 rank 0 和 rank 1，再展示请求 A 怎样经 leader 和内部工作队列到达两个 rank。
+
+## 第 6 步 · 一个 stage 用上两张 GPU
 
 > **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
 
@@ -341,7 +413,7 @@ rank 0 得到 `role="leader"`、真正的 `recv_endpoint`，以及 `follower_wor
 - [TP 进程和 GPU 的展开：<code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461)；[leader、follower 的 endpoint 和队列：<code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530)；[每个 TP 进程启动独立 OS 进程：`stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477)。
 - [每个 TP 进程构造 stage：`stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) 和 [scheduler：同文件 `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052)；[只有 rank 0 对外交接并分发工作：<code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381)。
 - [`thinker` 接收并传递 `tp_size`：<code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237)；[固定的 `sglang==0.5.23`：`pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36)。
-- SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）的 [ColumnParallelLinear 按 `tp_size` 分权重：<code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499) 和 [RowParallelLinear 的局部计算与 all-reduce：同文件 `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811)。本步不展开各层具体切法。
+- SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）的 [ColumnParallelLinear 按 `tp_size` 分权重：<code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499) 和 [RowParallelLinear 的局部计算与 all-reduce：同文件 `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811)。第 4、5 步已经展开这两种切法。
 
 ### 接下来
 

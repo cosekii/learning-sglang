@@ -206,7 +206,7 @@ The next step shows how tensor parallelism lets one stage use multiple GPUs. Cha
 
 ### On the stage
 
-- Both panels compute the same layer with $x=[1,2,3,4]$ and $w=[5,6,7,8]$. A weight is one learned number. The left panel keeps all four pairs in one process. The right panel splits them between two processes in one replica.
+- Both panels compute the same layer with $x=[1,2,3,4]$ and $w=[5,6,7,8]$. A weight is one learned number. The left panel keeps all four pairs in one process. The right panel splits them between two processes in one replica. Its title says `2 processes, 1 request`: these TP processes cooperate on one request, unlike Step 1's independent request copies.
 - Blue cards hold inputs and weights. Orange cards hold computed results. The arrows and panel outlines are neutral.
 - Each process computes part of the answer. Process 0 receives $x_0=[1,2]$ and $w_0=[5,6]$, then computes $p_0=17$. Process 1 receives $x_1=[3,4]$ and $w_1=[7,8]$, then computes $p_1=53$.
 - `SUM all-reduce` adds the local results and gives every participant the total. The last phase shows $17+53=70$ and `y = 70` on both processes. The one-process panel produces the same $y$.
@@ -253,13 +253,13 @@ Each process holds $4\div2=2$ of this layer's four weights. This constructed vec
 
 The collective calls the TP group's `all_reduce`. The pinned implementation records `REDUCE_OP_SUM = int(torch.distributed.ReduceOp.SUM)`. This example therefore adds the local results; it does not average them, apply a pre-scaling or post-scaling factor, or divide by a data-parallel size. The output is only the sum of the local matrix products.
 
-The example fixes the ordinary reduction path: no sequence-parallel `g-bar`, DP-attention reduction, quantized communication, caller-owned output tensor, or `skip_all_reduce`. Those branches are **not expanded in this deep dive**. Column-parallel layers and the internal communication algorithm are also not expanded.
+The example fixes the ordinary reduction path: no sequence-parallel `g-bar`, DP-attention reduction, quantized communication, caller-owned output tensor, or `skip_all_reduce`. Those branches are **not expanded in this deep dive**. Step 5 covers a column-parallel layer; the internal communication algorithm stays outside both steps.
 
 The topology guide places cooperating TP ranks inside each replica and keeps TP collectives internal to that replica. The right panel draws one such group. It does not sum results across the independent request replicas from Step 1.
 
 ### Scope and sources
 
-The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. The next step covers request delivery to the ranks; this step does not draw that delivery.
+The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. Step 6 covers request delivery to the ranks; this step does not draw that delivery.
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
@@ -275,9 +275,81 @@ In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90<
 
 ### Next
 
-Both processes now have the same layer result. The next step names them rank 0 and rank 1, then shows how request A reaches both through the leader and its internal work queue.
+Both processes now have the same layer result. The next step keeps the input whole instead, gives each process a different output answer, and gathers those answers.
 
-## Step 5 · One stage uses two GPUs
+## Step 5 · Share the input, then gather different answers
+
+> **In one line:** `ColumnParallelLinear` gives both TP processes the same input but different output weights; here they compute 17 and 23, then all-gather gives both processes the complete `[17, 23]`.
+
+### On the stage
+
+- Both panels compute the same layer with $x=[1,2]$. The left panel keeps two weight rows, $w_0=[5,6]$ and $w_1=[7,8]$, in one process. The right panel gives one row to each of two processes in one replica. As in Step 4, its title says `2 processes, 1 request`, so these are cooperating TP processes rather than independent request copies.
+- Blue cards hold inputs and weights. Orange cards hold computed answers. Panel outlines are neutral.
+- Each process on the right keeps the complete input. Process 0 computes $y_0=17$ from $w_0$; process 1 computes $y_1=23$ from $w_1$. They do not split $x$ and do not add 17 to 23.
+- `all-gather` collects the different local answers and gives every participant the full list. The holder lines make the data schedule visible. After the local computations, process 0 holds `[17]` and process 1 holds `[23]`. Next, process 0 sends answer 17 to process 1, whose holder list becomes `[17, 23]`. Then process 1 sends answer 23 to process 0, so both hold `[17, 23]`.
+- The final line says that process 0's answer comes first, giving `y = [17, 23]` rather than `[23, 17]`. The one-process panel has the same two answers. These holder lists show logical ownership, not the collective's internal wire algorithm.
+- Six held phases reveal the shared input and weights, the one-process answers, process 0, process 1, the transfer of 17, and the transfer of 23. These are teaching states for one constructed layer, not a timed trace of Qwen3-Omni.
+
+### Formula
+
+$$y_k=\sum_{j=0}^{1}x_jw_{k,j},\qquad k\in\{0,1\}$$
+
+$$G([y_0],[y_1])=[y_0,y_1]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $x_j$ | Input value at position $j$ | The constructed $x=[1,2]$ on every process |
+| $w_{k,j}$ | Learned weight at input position $j$ for output answer $k$ | $w_0=[5,6]$ and $w_1=[7,8]$ |
+| $j$ | Input position | This example has positions 0 and 1 |
+| $k$ | Output-answer index | This example has answers 0 and 1 |
+| $y_k$ | Answer computed from the complete input and weight row $w_k$ | Orange card for answer $k$ |
+| $G$ | all-gather, which collects local answers without adding them | The final orange box on both processes |
+
+Process $r$ computes $y_r$ in this constructed example. The implementation partitions output positions, so process rank and output index coincide here; that is not a general rule for packed or merged layers.
+
+### The numbers on the stage
+
+One process uses both weight rows:
+
+$$y_0=1\times5+2\times6=5+12=17$$
+
+$$y_1=1\times7+2\times8=7+16=23$$
+
+The two TP processes keep the same $x=[1,2]$ and compute one answer each. all-gather returns:
+
+$$y_{(0)}=y_{(1)}=[17,23]$$
+
+Each process holds $4\div2=2$ of the layer's four weights but all $2$ input values. This contrasts with Step 4, where each process held two input values and the processes added partial answers. Neither constructed example proves that a whole model's memory or latency halves.
+
+### How the implementation computes it
+
+`ColumnParallelLinear` partitions the weights for different output answers. The slide writes each answer's weights as one row $w_k$ and does not use the implementation's matrix notation. Here `output_size = 2` and `tp_size = 2`, so `output_size_per_partition = 1`. The full input size stays on each process. Each process computes its local matrix product without bias.
+
+This example sets `gather_output = true`, so the caller receives the full output list on every process. The ordinary TP path calls `tensor_model_parallel_all_gather(output_parallel)`, which invokes the TP group's `all_gather` with `dim = -1`. The group uses concat-style all-gather and reshapes the gathered values along that last dimension. The teaching list follows process order: process 0's 17 comes before process 1's 23. The processes collect different output answers; they do not sum them, average them, or apply a scaling factor.
+
+With `gather_output = false`, each process would return only its local answer. That branch is **not drawn**. Sequence-parallel `g`, packed QKV layers, bias handling, and the collective's internal algorithm are also **not expanded in this deep dive**.
+
+### Scope and sources
+
+The numbers are constructed to make output partitioning and gathering visible. They are not a Qwen3-Omni measurement. The collective stays inside one TP replica, as in Step 4. The next step covers request delivery to the ranks; this step does not draw that delivery.
+
+Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
+
+- [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: <code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
+- [Cooperating TP ranks per replica and TP collectives staying inside each replica: <code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196).
+
+In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>):
+
+- [The layer equation, output-dimension partitioning, and `gather_output` contract: <code>python/sglang/srt/layers/<wbr>linear.py:394-412,452-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L394-L412).
+- [Local matrix multiplication and output all-gather: <code>python/sglang/srt/layers/<wbr>linear.py:612-640</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L612-L640).
+- [`tensor_model_parallel_all_gather` calls the TP group: <code>python/sglang/srt/distributed/<wbr>communication_op.py:80-84</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/communication_op.py#L80-L84).
+- [Concat-style all-gather and the last-dimension reshape: <code>python/sglang/srt/distributed/<wbr>parallel_state.py:1374-1439</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/distributed/parallel_state.py#L1374-L1439).
+
+### Next
+
+Both processes now hold both output answers. The next step names them rank 0 and rank 1, then shows how request A reaches both through the leader and its internal work queue.
+
+## Step 6 · One stage uses two GPUs
 
 > **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
 
@@ -341,7 +413,7 @@ The following sources use sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f
 - [TP process and GPU expansion: <code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461); [leader and follower endpoints and queues: <code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530); [an independent OS process starts per TP process: `stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477).
 - [Stage construction for each TP process: `stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) and [scheduler construction: `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052); [only rank 0 handles external hand-offs and distributes work: <code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381).
 - [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: `pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
-- In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). This step does not expand each layer's partitioning rule.
+- In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). Steps 4 and 5 expand those two partitioning rules.
 
 ### Next
 

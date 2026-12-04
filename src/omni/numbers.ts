@@ -174,6 +174,18 @@ export const TP_ROW_EXAMPLE_PARTITIONS = TP_EXAMPLE_GPU_IDS.map((rank) => {
   return { rank, inputs, weights, products, partial: products.reduce((sum, value) => sum + value, 0) };
 });
 
+// A constructed ColumnParallelLinear example: share the input, split two output answers, then gather them.
+export const TP_COLUMN_EXAMPLE_INPUT = [1, 2] as const;
+export const TP_COLUMN_EXAMPLE_WEIGHTS = [[5, 6], [7, 8]] as const;
+export const TP_COLUMN_EXAMPLE_OUTPUTS = TP_COLUMN_EXAMPLE_WEIGHTS.map((weights) =>
+  TP_COLUMN_EXAMPLE_INPUT.reduce((sum, value, index) => sum + value * weights[index], 0),
+);
+export const TP_COLUMN_EXAMPLE_PARTITIONS = TP_EXAMPLE_GPU_IDS.map((rank) => {
+  const weights = TP_COLUMN_EXAMPLE_WEIGHTS[rank];
+  const products = TP_COLUMN_EXAMPLE_INPUT.map((value, index) => value * weights[index]);
+  return { rank, weights, products, output: TP_COLUMN_EXAMPLE_OUTPUTS[rank] };
+});
+
 // A fresh round-robin counter and two talker_ar replicas; requests arrive in order.
 export const REQUEST_BINDING_PROCESS_NAME = 'talker_ar';
 export const REQUEST_BINDING_REPLICA_COUNT = 2;
