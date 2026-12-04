@@ -211,23 +211,23 @@
           <text x={phone ? 34 : 46} y={phone ? 240 : 272} class="code">false</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 260} y={phone ? 320 : 140} width={phone ? 260 : 200} height={phone ? 160 : 280} rx="11" fill="var(--bg)" stroke="var(--eos)" />
+          <rect x={phone ? 20 : 260} y={phone ? 320 : 140} width={phone ? 260 : 200} height={phone ? 200 : 280} rx="11" fill="var(--bg)" stroke="var(--eos)" />
           <text x={phone ? 34 : 276} y={phone ? 350 : 172} class="small strong">{t('REJECTED · cache', '不合法 · 缓存')}</text>
           <text x={phone ? 34 : 276} y={phone ? 388 : 222} class="code">tru</text>
           <text x={phone ? 34 : 276} y={phone ? 426 : 272} class="code">Paris</text>
           <text x={phone ? 34 : 276} y={phone ? 464 : 322} class="code">{'}'}</text>
+          <text x={phone ? 34 : 276} y={phone ? 502 : 372} class="code">{')'}</text>
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x={phone ? 20 : 490} y={phone ? 510 : 140} width={phone ? 260 : 200} height={phone ? 160 : 280} rx="11" fill="var(--panel)" stroke="var(--muted)" stroke-dasharray="5 3" />
-          <text x={phone ? 34 : 506} y={phone ? 540 : 172} class="small strong">{t('UNCERTAIN', '不确定')}</text>
-          <text x={phone ? 34 : 506} y={phone ? 578 : 222} class="code">true{'}'}</text>
-          <text x={phone ? 34 : 506} y={phone ? 616 : 272} class="code">{')'}</text>
-          <text x={phone ? 34 : 506} y={phone ? 652 : 352} class="tiny">{t('→ runtime matcher', '→ 运行时 matcher')}</text>
+          <rect x={phone ? 20 : 490} y={phone ? 550 : 140} width={phone ? 260 : 200} height={phone ? 130 : 280} rx="11" fill="var(--panel)" stroke="var(--muted)" stroke-dasharray="5 3" />
+          <text x={phone ? 34 : 506} y={phone ? 580 : 172} class="small strong">{t('UNCERTAIN', '不确定')}</text>
+          <text x={phone ? 34 : 506} y={phone ? 618 : 222} class="code">true{'}'}</text>
+          <text x={phone ? 34 : 506} y={phone ? 656 : 322} class="tiny">{t('→ runtime matcher', '→ 运行时 matcher')}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 724 : 492} text-anchor="middle" class="result">{t('5 cached + 2 uncertain = 7', '5 缓存 + 2 不确定 = 7')}</text>
-          <text x={W / 2} y={phone ? 760 : 526} text-anchor="middle" class="tiny">{t('2 accepted + 3 rejected + 2 uncertain', '2 合法 + 3 不合法 + 2 不确定')}</text>
-          <text x={W / 2} y={phone ? 830 : 578} text-anchor="middle" class="small strong">{t('Next: why can’t the cache decide ) alone?', '下一步：为什么缓存不能独自判断 )？')}</text>
+          <text x={W / 2} y={phone ? 724 : 492} text-anchor="middle" class="result">{t(`${T.cachedDecisions} cached + ${T.cacheUncertain} uncertain = ${T.cacheVocabulary}`, `${T.cachedDecisions} 缓存 + ${T.cacheUncertain} 不确定 = ${T.cacheVocabulary}`)}</text>
+          <text x={W / 2} y={phone ? 760 : 526} text-anchor="middle" class="tiny">{t(`${T.cacheAccepted} accepted + ${T.cacheRejected} rejected + ${T.cacheUncertain} uncertain`, `${T.cacheAccepted} 合法 + ${T.cacheRejected} 不合法 + ${T.cacheUncertain} 不确定`)}</text>
+          <text x={W / 2} y={phone ? 830 : 578} text-anchor="middle" class="small strong">{phone ? t('Next: a parentheses rule needs history.', '下一步：括号规则需要历史。') : t('Next: why does a separate parentheses rule make ) depend on history?', '下一步：为什么单独的括号规则让 ) 依赖历史？')}</text>
         </g>
       {/if}
       {#if step === 4}

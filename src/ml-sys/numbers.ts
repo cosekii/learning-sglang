@@ -1120,6 +1120,11 @@ export const CONSTRAINT_DECODING = {
   get naiveChecks() { return this.vocabSize * this.generatedTokens; },
   invalidExamples: 2,
   totalExamples: 3,
+  cacheAccepted: 2,
+  cacheRejected: 4,
+  cacheUncertain: 1,
+  get cachedDecisions() { return this.cacheAccepted + this.cacheRejected; },
+  get cacheVocabulary() { return this.cachedDecisions + this.cacheUncertain; },
   gpuMs: CONSTRAINT_GPU_MS,
   maskMs: CONSTRAINT_MASK_MS,
   longMaskMs: CONSTRAINT_LONG_MASK_MS,
@@ -1133,6 +1138,9 @@ export const CONSTRAINT_DECODING = {
 };
 if (CONSTRAINT_DECODING.naiveChecks !== 512_000 || CONSTRAINT_DECODING.serialMs !== 15 || CONSTRAINT_DECODING.overlapMs !== 10) {
   throw new Error('Constraint-decoding constructed arithmetic drifted');
+}
+if (CONSTRAINT_DECODING.cachedDecisions !== 6 || CONSTRAINT_DECODING.cacheVocabulary !== 7) {
+  throw new Error('Constraint-decoding cache classes must partition seven toy tokens');
 }
 if (CONSTRAINT_DECODING.longSerialMs !== 22 || CONSTRAINT_DECODING.longOverlapMs !== 14 || CONSTRAINT_DECODING.exposedMaskMs !== 4) {
   throw new Error('Constraint-decoding overlap boundary arithmetic drifted');

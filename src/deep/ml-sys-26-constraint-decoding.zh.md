@@ -133,13 +133,13 @@ $$\mathcal O=\{C,P,V\}$$
 ### 图上是什么
 
 - 这是 `ParserState = bool_value` 的新教学规则，不是第 2 步那张 6 行图。
-- 缓存接受 `true` 和 `false`，拒绝 `tru`、`Paris` 和 `}`。在这构造状态下，这 5 个判断不需要父历史。
-- `true}` 可能跨过布尔值与对象的边界，`)` 需要括号历史。两者都不确定，要交给运行时 matcher。
-- 动画依次出现 accepted、rejected、uncertain，再数出 5 个缓存判断和 2 个运行时检查。
+- 缓存接受 `true` 和 `false`，拒绝 `tru`、`Paris`、`}` 和 `)`。在这构造状态下，这 6 个判断不需要父历史。
+- `true}` 能先走完 `true`，再把 `}` 留给父规则，所以它不确定，要交给运行时 matcher。`)` 在 `bool_value` 中没有能接受的开头，所以当前状态直接拒绝它。
+- 动画依次出现 accepted、rejected、uncertain，再数出 6 个缓存判断和 1 个运行时检查。
 
 ### 公式与符号
 
-$$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
+$$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+4+1=7$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -153,10 +153,10 @@ $$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
 | 类别 | 教学项 | 在哪里判断 |
 |---|---|---|
 | Accepted | `true`、`false` | 缓存 |
-| Rejected | `tru`、`Paris`、`}` | 缓存 |
-| Uncertain | `true}`、`)` | 带父状态的运行时 matcher |
+| Rejected | `tru`、`Paris`、`}`、`)` | 缓存 |
+| Uncertain | `true}` | 带父状态的运行时 matcher |
 
-当前 XGrammar 分类的是完整 tokenizer token，不只是标准字符串。`CompiledGrammar` 按 parser state 持有缓存。accepted 项可以直接复制进结果 bitset；uncertain 项仍要经过匹配。
+当前 XGrammar 分类的是完整 tokenizer token，不只是标准字符串。uncertain token 先走过当前规则能接受的一段，到达规则末尾，再把后缀留给父规则。`true}` 符合这个边界，`)` 不符合。`CompiledGrammar` 按 parser state 持有缓存。accepted 项可以直接复制进结果 bitset；uncertain 项仍要经过匹配。
 
 ### 范围
 
@@ -164,9 +164,9 @@ $$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
 
 ### 接下来
 
-第 5 步打开 2 of 3：为什么没有父解析历史，就无法判断 `)`。
+第 5 步打开 2 of 3，换用单独的括号规则，看 `)` 怎样依赖父解析历史。
 
-来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47,146-162`、`cpp/grammar_compiler.cc:1263-1273,1285-1335`、`cpp/grammar_matcher.cc:1988-2005,2060-2075`。
+来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47,146-162`、`cpp/grammar_compiler.cc:1263-1273,1285-1335`、`cpp/grammar_matcher.cc:371-402,1988-2005,2060-2075`。
 
 ## 第 5 步 · 2 of 3：父状态决定 `)`
 

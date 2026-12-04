@@ -19,7 +19,7 @@ Step 2 uses six constructed vocabulary entries after `{"ok":`. Only `true` and `
 
 Step 3 maps the source article's cache, parser-state and overlap sections without treating them as alternative backends. `workflow_of_xgrammar.md:65-87` separates compilation from matching, and `engine_integration.md:28-50` separates CPU mask generation from GPU forward work. The following steps open one map entry at a time.
 
-Step 4 constructs a seven-entry `bool_value` example from the accepted/rejected/uncertain split in `compiled_grammar_impl.h:37-47,146-162`. Five entries have cached decisions; `true}` and `)` remain uncertain. `grammar_matcher.cc:1988-2005` copies accepted entries into the result, while `:2060-2075` performs runtime matching for uncertain entries. The eager-cache example does not claim that every grammar is fully compiled ahead of time; dynamic compilation at `grammar_compiler.cc:1263-1267` is deferred.
+Step 4 constructs a seven-entry `bool_value` example from the accepted/rejected/uncertain split in `compiled_grammar_impl.h:37-47,146-162`. Six entries have cached decisions. `true}` remains uncertain because it can finish `true` and leave `}` for a parent rule; `)` has no accepted prefix in `bool_value`, so it is rejected. `grammar_matcher.cc:371-402` defines this boundary, while `:1988-2005` copies accepted entries into the result and `:2060-2075` performs runtime matching for uncertain entries. The eager-cache example does not claim that every grammar is fully compiled ahead of time; dynamic compilation at `grammar_compiler.cc:1263-1267` is deferred.
 
 Step 5 uses a balanced-parentheses counter to explain why uncertain entries need parent state. `compiled_grammar_impl.h:37-47` requires parent information for those entries, and `earley_parser.h:177-217` retains rule-start history in parsing equality. The four prefix outcomes follow `test_grammar_matcher_ebnf.py:473-484`, which accepts nested balanced input and rejects unmatched closing braces. `grammar_matcher.cc:466-478` shows the current Earley-based matcher; the persistent-stack description at `:371-402` is explicitly old and is not presented as current.
 
@@ -38,7 +38,7 @@ Step 7 keeps the same integration dependencies from `engine_integration.md:44-67
 
 第 3 步把来源文章的缓存、解析状态和 overlap 各节画成互补机制，不把它们当成可互换 backend。`workflow_of_xgrammar.md:65-87` 分开编译与匹配，`engine_integration.md:28-50` 分开 CPU mask 生成与 GPU forward。后续每一步打开地图中的一项。
 
-第 4 步按 `compiled_grammar_impl.h:37-47,146-162` 的 accepted／rejected／uncertain 分类构造 7 项 `bool_value` 例子。5 项有缓存判断，`true}` 和 `)` 仍不确定。`grammar_matcher.cc:1988-2005` 把 accepted 项复制进结果，`:2060-2075` 对 uncertain 项执行运行时匹配。这个预先缓存例不声称所有文法都提前完整编译；`grammar_compiler.cc:1263-1267` 的动态编译留作范围边界。
+第 4 步按 `compiled_grammar_impl.h:37-47,146-162` 的 accepted／rejected／uncertain 分类构造 7 项 `bool_value` 例子。6 项有缓存判断。`true}` 能先走完 `true`，再把 `}` 留给父规则，所以仍不确定；`)` 在 `bool_value` 中没有能接受的开头，因此被拒绝。`grammar_matcher.cc:371-402` 定义这个边界，`:1988-2005` 把 accepted 项复制进结果，`:2060-2075` 对 uncertain 项执行运行时匹配。这个预先缓存例不声称所有文法都提前完整编译；`grammar_compiler.cc:1263-1267` 的动态编译留作范围边界。
 
 第 5 步用括号配对计数解释 uncertain 项为什么需要父状态。`compiled_grammar_impl.h:37-47` 要求这些项读取父信息，`earley_parser.h:177-217` 在解析相等性中保留 rule-start 历史。4 个前缀结果对应 `test_grammar_matcher_ebnf.py:473-484` 接受嵌套配对输入、拒绝未配对右括号的测试。`grammar_matcher.cc:466-478` 显示当前 Earley matcher；`:371-402` 的 persistent-stack 描述已明确标旧，不当作当前机制。
 

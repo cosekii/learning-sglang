@@ -133,13 +133,13 @@ Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sg
 ### On the stage
 
 - This is a new toy rule at `ParserState = bool_value`, not the same six-row picture as Step 2.
-- The cache accepts `true` and `false`, and rejects `tru`, `Paris` and `}`. Those five decisions need no parent history in this constructed state.
-- `true}` can cross the boolean/object boundary, and `)` needs delimiter history. Both are uncertain and go to the runtime matcher.
-- The phases reveal accepted, rejected and uncertain entries before counting five cached decisions and two runtime checks.
+- The cache accepts `true` and `false`, and rejects `tru`, `Paris`, `}` and `)`. Those six decisions need no parent history in this constructed state.
+- `true}` can finish `true` and leave `}` for a parent rule, so it is uncertain and goes to the runtime matcher. `)` has no accepted prefix in `bool_value`, so this state rejects it.
+- The phases reveal accepted, rejected and uncertain entries before counting six cached decisions and one runtime check.
 
 ### Formula and symbols
 
-$$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
+$$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+4+1=7$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -153,10 +153,10 @@ $$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
 | Class | Toy entries | Where the decision happens |
 |---|---|---|
 | Accepted | `true`, `false` | Cache |
-| Rejected | `tru`, `Paris`, `}` | Cache |
-| Uncertain | `true}`, `)` | Runtime matcher with parent state |
+| Rejected | `tru`, `Paris`, `}`, `)` | Cache |
+| Uncertain | `true}` | Runtime matcher with parent state |
 
-Current XGrammar classifies whole tokenizer tokens, not only canonical strings. `CompiledGrammar` owns the cache by parser state. Accepted entries can be copied directly into the result bitset; uncertain entries still go through matching.
+Current XGrammar classifies whole tokenizer tokens, not only canonical strings. An uncertain token has a non-rejected prefix that reaches the end of the current rule and leaves a suffix for a parent rule. `true}` fits that boundary; `)` does not. `CompiledGrammar` owns the cache by parser state. Accepted entries can be copied directly into the result bitset; uncertain entries still go through matching.
 
 ### Scope
 
@@ -164,9 +164,9 @@ The stage shows an eager-cache example. Dynamic compilation can construct masks 
 
 ### Next
 
-Step 5 opens 2 of 3: why `)` cannot be decided without the parent parsing history.
+Step 5 opens 2 of 3 with a separate parentheses rule, where `)` depends on the parent parsing history.
 
-Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47,146-162`, `cpp/grammar_compiler.cc:1263-1273,1285-1335`, `cpp/grammar_matcher.cc:1988-2005,2060-2075`.
+Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47,146-162`, `cpp/grammar_compiler.cc:1263-1273,1285-1335`, `cpp/grammar_matcher.cc:371-402,1988-2005,2060-2075`.
 
 ## Step 5 · 2 of 3: Parent state decides `)`
 
