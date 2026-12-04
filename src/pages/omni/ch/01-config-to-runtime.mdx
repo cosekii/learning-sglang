@@ -17,7 +17,9 @@ The five fractions come from `examples/configs/qwen3_omni_colocated_h100_bf16.ya
 
 Step 5 continues Step 4's constructed failed start without MPS. Six children spawned and `thinker` died, leaving five to reap. The runner closes the resources it created, then rethrows the original error. The stage assumes that every cleanup call returns normally and all five children exit; the deep dive lists the failure boundaries. The public cancellation test uses a different fixture and supports the no-MPS cleanup path, not this exact `thinker` example.
 
-Source revision for Steps 1–5 and Step 7's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Step 6's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
+Step 7 keeps text and sound output and the same deployment while changing only request inputs. Without an image, preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. Without audio input too, the corresponding three audio-encoder hand-offs disappear, giving `8 − 3 = 5`. The seven stages and six processes remain; only request-dependent edges are pruned.
+
+Source revision for Steps 1–5 and Step 8's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 6–7's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
 
 </details>
 
@@ -28,6 +30,8 @@ Source revision for Steps 1–5 and Step 7's checks: `sglang-omni origin/main@34
 
 第 5 步接着第 4 步构造的失败启动，不用 MPS。六个子进程已经启动，`thinker` 退出，还要清理另外五个。runner 关闭自己创建的资源，再抛出原报错。图中假设每次清理调用都正常返回、五个子进程都退出；失败边界写在深入讲解。公开取消测试使用另一个 fixture，证明的是不用 MPS 时的清理路径，不是这个 `thinker` 例子。
 
-第 1–5 步与第 7 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 6 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
+第 7 步保持文本和声音输出以及同一个部署，只改变请求输入。没有图像时，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。再去掉音频输入，对应 3 条 audio-encoder 交接也消失，得到 `8 − 3 = 5`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
+
+第 1–5 步与第 8 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 6–7 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
 
 </details>

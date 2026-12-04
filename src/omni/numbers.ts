@@ -86,6 +86,15 @@ export const COLOCATED_OMITTED_REQUEST_EDGE_COUNT = COLOCATED_REQUEST_EDGE_COUNT
 const processNameForStage = (stage: string) => COLOCATED_PROCESS_GROUPS.find((group) => (group.stages as readonly string[]).includes(stage))?.name;
 export const COLOCATED_INTERNAL_EDGE_COUNT = COLOCATED_REQUEST_EDGES.filter((edge) => processNameForStage(edge.from) === processNameForStage(edge.to)).length;
 export const COLOCATED_CROSS_PROCESS_EDGE_COUNT = COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_INTERNAL_EDGE_COUNT;
+export const COLOCATED_PRUNED_IMAGE_EDGE_COUNT = COLOCATED_REQUEST_EDGES.filter((edge) => edge.from === 'image_encoder' || edge.to === 'image_encoder').length;
+export const COLOCATED_PRUNED_AUDIO_EDGE_COUNT = COLOCATED_REQUEST_EDGES.filter((edge) => edge.from === 'audio_encoder' || edge.to === 'audio_encoder').length;
+export const COLOCATED_PRUNED_REQUEST_EDGES = COLOCATED_REQUEST_EDGES.filter((edge) => edge.from !== 'image_encoder' && edge.to !== 'image_encoder' && edge.from !== 'audio_encoder' && edge.to !== 'audio_encoder');
+export const COLOCATED_PRUNED_REQUEST_EDGE_COUNT = COLOCATED_PRUNED_REQUEST_EDGES.length;
+export const COLOCATED_PRUNED_REQUEST_EDGE_COUNTS = [
+  COLOCATED_REQUEST_EDGE_COUNT,
+  COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT,
+  COLOCATED_PRUNED_REQUEST_EDGE_COUNT,
+] as const;
 
 // Qwen3-Omni text-only and default-speech startup shapes.
 export const QWEN_TEXT_STAGES = ['preprocessing', 'image_encoder', 'audio_encoder', 'mm_aggregate', 'thinker', 'decode'] as const;

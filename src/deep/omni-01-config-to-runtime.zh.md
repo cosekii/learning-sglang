@@ -264,9 +264,67 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 ### 接下来
 
-下一步回到配置文件，看写错字段名为什么会在请求路线开放前阻止启动。
+下一步依次去掉图像输入和音频输入，其他条件不变。看看哪些交接消失，部署里的 stage 和进程为什么不变。
 
-## 第 7 步 · 一行配置生效前的三关
+## 第 7 步 · 请求裁掉用不到的交接
+
+> **一句话：** 输出仍是文本和声音。去掉图像输入少 3 次交接，再去掉音频输入又少 3 次，最后剩 5 次；部署里的 7 个 stage 和 6 个进程都不变。
+
+### 图上是什么
+
+- 每一相都沿用第 6 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
+- 第一相重复第 6 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
+- 第二相去掉图像输入。`preprocessing → image_encoder`、`image_encoder → thinker` 和 `image_encoder → talker_ar` 消失，得到 $11-3=8$。image-encoder 的 stage 和进程没有消失。
+- 第三相再去掉音频输入。`preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar` 消失，得到 $8-3=5$。
+- 最后一相明确写出 7 个 stage 和 6 个进程都不变。剩下的 5 次交接是 `preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar` 和 `talker_ar → code2wav`。
+- 箭头表示这个请求的数据依赖，不代表严格先后。消失的是请求路线里的边，不是配置里的 stage 或进程。
+
+### 公式
+
+$$E_0=11$$
+
+$$E_1=E_0-I=11-3=8$$
+
+$$E_2=E_1-A=8-3=5$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $E_0$ | 图像和音频输入都在时的交接数 | 第 6 步的完整请求 |
+| $I$ | 没有图像输入时消失的 3 条边 | `preprocessing → image_encoder`、`image_encoder → thinker`、`image_encoder → talker_ar` |
+| $E_1$ | 没有图像输入时的交接数 | 第二相可见的 8 条连接 |
+| $A$ | 没有音频输入时消失的 3 条边 | `preprocessing → audio_encoder`、`audio_encoder → thinker`、`audio_encoder → talker_ar` |
+| $E_2$ | 两种 encoder 输入都没有时的交接数 | 最后两相可见的 5 条连接 |
+
+### 代入图上的数
+
+图像分支有 3 次交接，音频分支也有 3 次，所以最后：
+
+$$11-3-3=5$$
+
+剩下的 5 条边仍产生文本和声音：preprocessing 交给 `thinker` 和 `talker_ar`，`thinker` 交给 `decode` 和 `talker_ar`，`talker_ar` 再交给 `code2wav`。部署计数始终是 7 个 stage 和 6 个进程。
+
+### 请求构造怎样裁剪路线
+
+`resolve_preprocessing_next_stages_speech` 先调用 `encoder_stages_with_model_inputs`，加入 `thinker`，需要声音时再加入 `talker_ar`。图像分支需要 `pixel_values` 或 `pixel_values_videos`，音频分支需要 `input_features`。缺少输入时，对应 encoder 不在启用名单中。显式 `_skip` 和 `_active` 标记也能改变名单，图中**没有展开**。
+
+每个启用的 encoder 在需要声音时由 `resolve_encoder_next_stages` 把结果交给 `thinker` 和 `talker_ar`。两个 encoder 都不启用时，这 6 条与 encoder 有关的交接都消失。本例的 `should_generate_audio_output` 仍为 true，所以 preprocessing 仍交给 `talker_ar`，`thinker` 仍流式交给 `talker_ar`，终点仍是 `decode` 和 `code2wav`。
+
+同一组条件也能裁剪等待来源，本步只数交接。输出模态的选择见第 13 章第 2 步，这里不重复。
+
+### 边界与出处
+
+这是在同一静态部署上构造的一组请求，来自源码推演，不是模型实测，也不表示程序修改了进程名单。以下来源位于 <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>：
+
+- 候选扇出和 stage 声明：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-99,157-188,218-253</code>。
+- preprocessing 按请求选择去向，以及 encoder 的去向：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:207-215,248-275</code>。
+- 启用 encoder 的条件和具体图像／音频输入检查：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:556-606</code>。
+- 音频输出选择及固定的语音输出分支：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:138-171,229-261,1162-1204</code>。
+
+### 接下来
+
+下一步回到配置文件，看写错字段名为什么会在任何请求路线开放前阻止启动。
+
+## 第 8 步 · 一行配置生效前的三关
 
 > **一句话：** 配置里的每一行生效前都要过三关：字段名必须存在，值必须无损装得进声明的类型，stage 工厂必须声明这个参数；任何一关不过，启动就带着报错停下。
 

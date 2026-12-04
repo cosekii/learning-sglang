@@ -1,3 +1,14 @@
+## 2026-12-03 18:55 PST · lane k1 · Omni-73 Chapter 1 Step 7 按请求裁剪输入边
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `cfb065b9`，工作树干净。按 direction 取最老且尚未上演的来源缺口：Chapter 1 Step 6 只画全模态请求，deep 另说没有图像或音频输入会省掉分支，却没有上演。新增 Step 7，原三关检查步机械顺延为 Step 8，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2、Omni-87、Chapter 3–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding，不打分。
+- **机制与来源**：同一部署仍输出文本和声音。全模态请求有 11 次交接；没有图像输入时，`preprocessing → image_encoder`、`image_encoder → thinker`、`image_encoder → talker_ar` 消失，得到 8；再去掉音频输入，对应 3 条 audio-encoder 边消失，得到 5。最后保留 `preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar`、`talker_ar → code2wav`。7 个 stage 和 6 个进程都保留，只有请求边被裁剪。数字由 `src/omni/numbers.ts` 从 `COLOCATED_REQUEST_EDGES` 过滤推导。
+- **pinned 证据**：`sglang-omni@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2` 的 `config.py:57-99,157-188,218-253` 给出候选扇出和 stage 声明；`request_builders.py:207-215,248-275` 给出 preprocessing 和 encoder 的请求去向；`:556-606` 要求图像输入为 `pixel_values` 或 `pixel_values_videos`、音频输入为 `input_features`；`:138-171,229-261,1162-1204` 保持本例的音频输出、终端 stage 和 talker 分支。`_skip`、`_active`、等待来源裁剪和输出模态选择留在边界，未冒充本图内容。
+- **独立冷读**：general reviewer 只读组件、双语 deep、MDX、transcript 和 pinned 路由声明，未评分、未看图，报告 must-fix 0。首轮审计把变暗 stage 错算成缺失，并把排序后的边按错误顺序比较；这是探针误报，修正后 **6 entries、24 舞台状态＋8 deep 状态＝32、18/18 机制转变、`failures=[]`、`negativeControlDetected=true`**，最低 **10.760323660714286 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部四相，逐相检查 11→8→5、剩余边、stage 数、输出范围、ARIA、文字重叠、SVG 出界、caption 和页面横溢；drawer 检查展开、焦点、Tab、KaTeX／表格／页面横溢、Escape 与焦点返回。复跑：`BASE=http://localhost:4733/learning-sglang OUT=.bot/out/omni73-request-pruning-audit node .bot/out/omni73-request-pruning-audit.mjs`。
+- **硬门**：`npm run build` **88 页**通过；Chapter 1 transcript 连续两次一致，**8 步、0 flags、1,517 词**，SHA-256 `f5ae3905562231e412b64ec6c6a32f19d321daf6547942f0b7d3b20af447872f`；全章 readability **8 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01`、正确 BASE 的 `zh-check`、全章英文和中文 Step 7 的 360／390／430 px mobile、`git diff --check` 全过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/omni73-request-pruning-audit/en-1440-direct-p0.png`、`en-1440-direct-p3.png`、`zh-390-direct-p3.png` 和 `deep-zh-360.png` 已生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4733** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4733`，打开 `http://localhost:4733/learning-sglang/omni/ch/01-config-to-runtime/?step=7`。提交 `[k1] Show request-dependent pruning in Omni runtime`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 18:39 PST · lane k1 · Omni 02 Step 5 复审三项跟进
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `43b4b1ea`，工作树干净。按复审只修 Step 5 的舞台条件、相位顺序和桌面间距，不改机制、数字、deep、MDX 或其他章；`.bot/memory/` 未动。Omni-73 和 Omni-87 的状态不变。

@@ -22,6 +22,10 @@
     COLOCATED_OMITTED_REQUEST_EDGE_COUNT,
     COLOCATED_CROSS_PROCESS_EDGE_COUNT,
     COLOCATED_INTERNAL_EDGE_COUNT,
+    COLOCATED_PRUNED_IMAGE_EDGE_COUNT,
+    COLOCATED_PRUNED_AUDIO_EDGE_COUNT,
+    COLOCATED_PRUNED_REQUEST_EDGE_COUNT,
+    COLOCATED_PRUNED_REQUEST_EDGE_COUNTS,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -42,8 +46,11 @@
     caption: `In this example, the failed runner stops five live children and closes its resources. The code that called start() then receives the original error.`,
     captionZh: `本例中，runner 清理五个存活的子进程和自己的资源。调用 start() 的程序随后收到原报错。`,
   }, {
-    caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. What stops a typo in that file?`,
-    captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。写错一个名字会怎样？`,
+    caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. Does every request use them all?`,
+    captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。每个请求都会全用吗？`,
+  }, {
+    caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} edges; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what stops a config typo?`,
+    captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 条边。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 条；写错配置名会怎样？`,
   }, {
     caption: `Three checks guard every line: the field exists, the value fits, the factory accepts it. What if talker_ar and code2wav first run separately, then get copies?`,
     captionZh: `每一行都要过三关：字段存在、值装得下、工厂接受。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
@@ -54,7 +61,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -84,7 +91,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 560 : step === 6 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 || step === 6 ? 560 : step === 7 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -172,11 +179,15 @@
     const bx = b.x, by = b.y + b.h / 2;
     return `M ${ax + 9} ${ay} C ${ax + 20} ${ay}, ${bx - 30} ${by}, ${bx - 24} ${by} L ${bx - 10} ${by}`;
   };
+  const prunedForRequest = (from: string, to: string, at: number) =>
+    (at >= 1 && (from === 'image_encoder' || to === 'image_encoder')) ||
+    (at >= 2 && (from === 'audio_encoder' || to === 'audio_encoder'));
+  const prunedEdgeCount = $derived(COLOCATED_PRUNED_REQUEST_EDGE_COUNTS[Math.min(phase, 2)]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 6 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -482,6 +493,55 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar: preprocessing, image_encoder, audio_encoder', '另外 3 条输入交接都到 talker_ar：preprocessing、image_encoder、audio_encoder')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show data flow, not strict timing.', '箭头表示数据流向，不代表严格先后。')}</text>
+      {:else if step === 6}
+      <defs>
+        <marker id="prune-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
+        </marker>
+        <marker id="prune-inside-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
+        </marker>
+      </defs>
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
+      <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t('Same deployment · output stays text + sound', '同一部署 · 仍输出文本和声音')}</text>
+      {#if phone}
+        <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('dimmed encoder = unused for this request', '变暗的 encoder = 本请求不用')}</text>
+        <text x={W / 2} y="58" text-anchor="middle" class="tag">{t('its stage and process stay', '它的 stage 和进程仍保留')}</text>
+      {:else}
+        <text x={W / 2} y="44" text-anchor="middle" class="tag">{t('dimmed encoder = unused for this request · its stage and process stay', '变暗的 encoder = 本请求不用 · 它的 stage 和进程仍保留')}</text>
+      {/if}
+      {#each COLOCATED_MAIN_REQUEST_EDGES as edge}
+        {@const pruned = prunedForRequest(edge.from, edge.to, phase)}
+        <path data-pruning-edge data-from={edge.from} data-to={edge.to} data-active={!pruned} d={routePath(edge.from, edge.to)} fill="none" stroke={edge.from === 'talker_ar' ? 'var(--gen)' : 'var(--muted)'} stroke-width={edge.from === 'talker_ar' ? 2 : 1.4} marker-end={edge.from === 'talker_ar' ? 'url(#prune-inside-arrow)' : 'url(#prune-arrow)'} opacity={pruned ? 0 : 1} style="transition: opacity 300ms" />
+      {/each}
+      {#each routeNodes.filter((node) => node.name !== 'talker_ar' && node.name !== 'code2wav') as node}
+        <rect x={node.x - 6} y={node.y - 20} width={node.w + 12} height={node.h + 28} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
+        {#if !phone}<text x={node.x + 2} y={node.y - 7} class="tag">{t('process', '进程')} · {node.device}</text>{/if}
+      {/each}
+      <rect x={sharedRouteBox.x} y={sharedRouteBox.y} width={sharedRouteBox.w} height={sharedRouteBox.h} rx="9" fill="none" stroke="var(--faint)" stroke-dasharray="4 3" />
+      {#if !phone}<text x={sharedRouteBox.x + 6} y={sharedRouteBox.y + 17} class="tag strong">{t('shared process', '共用进程')} · GPU 0</text>{/if}
+      {#each routeNodes as node}
+        {@const unused = (node.name === 'image_encoder' && phase >= 1) || (node.name === 'audio_encoder' && phase >= 2)}
+        <g data-pruning-node={node.name} data-unused={unused} opacity={unused ? 0.35 : 1} style="transition: opacity 300ms">
+          <rect x={node.x} y={node.y} width={node.w} height={node.h} rx="8" fill="white" stroke="var(--line)" />
+          <text x={node.x + node.w / 2} y={node.y + (phone ? 14 : 32)} text-anchor="middle" class="mono strong">{node.name}</text>
+          {#if phone}<text x={node.x + node.w / 2} y={node.y + 28} text-anchor="middle" class="tag">{node.device}</text>{/if}
+        </g>
+      {/each}
+      <text data-pruning="edge-count" x={W / 2} y={phone ? 398 : 282} text-anchor="middle" class="legend strong">{t(`request hand-offs = ${prunedEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`, `本请求交接 = ${prunedEdgeCount} / ${COLOCATED_REQUEST_EDGE_COUNT}`)}</text>
+      <text data-pruning="count-rule" x={W / 2} y={phone ? 424 : 306} text-anchor="middle" class="legend strong">{phase === 0 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} = 8 main + 3 below`, `${COLOCATED_REQUEST_EDGE_COUNT} = 主图 8 + 下列 3`) : phase === 1 ? t(`${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} image = ${prunedEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 条图像输入边 = ${prunedEdgeCount}`) : t(`${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} audio = ${prunedEdgeCount}`, `${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_IMAGE_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 条音频输入边 = ${prunedEdgeCount}`)}</text>
+      <text x={W / 2} y={phone ? 450 : 330} text-anchor="middle" class="legend">{t('input hand-offs to talker_ar:', '进入 talker_ar 的输入交接：')}</text>
+      {#each [
+        { name: 'preprocessing', removeAt: 99, x: phone ? 150 : 170, y: phone ? 474 : 354 },
+        { name: 'image_encoder', removeAt: 1, x: phone ? 150 : 360, y: phone ? 498 : 354 },
+        { name: 'audio_encoder', removeAt: 2, x: phone ? 150 : 550, y: phone ? 522 : 354 },
+      ] as input}
+        <text data-pruning-input={input.name} data-active={phase < input.removeAt} x={input.x} y={input.y} text-anchor="middle" class="tag" opacity={phase >= input.removeAt ? 0 : 1} style="transition: opacity 300ms">{input.name} → talker_ar</text>
+      {/each}
+      {#if phase >= 3}
+        <text data-pruning="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
+      {/if}
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show request dependencies, not strict timing.', '箭头表示本请求的数据依赖，不代表严格先后。')}</text>
       {:else}
       <defs>
         <marker id="check-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">

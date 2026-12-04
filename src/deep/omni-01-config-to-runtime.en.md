@@ -264,9 +264,67 @@ This step reads static configuration and request-building code; it does not run 
 
 ### Next
 
-The next step returns to the configuration file. It checks why a wrong field name stops the start before this route can open.
+The next step removes image input and then audio input from otherwise identical requests. It shows which hand-offs disappear while the deployment stays unchanged.
 
-## Step 7 · Three checks before a line takes effect
+## Step 7 · Requests prune unused hand-offs
+
+> **In one line:** With text and sound output unchanged, removing image input drops three hand-offs and removing audio input drops three more, leaving five request hand-offs while all seven stages and six processes stay deployed.
+
+### On the stage
+
+- Every phase uses Step 6's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
+- The first phase repeats the full example with image and audio input: eight main hand-offs plus three input hand-offs into `talker_ar`, giving 11.
+- The second phase removes image input. `preprocessing → image_encoder`, `image_encoder → thinker`, and `image_encoder → talker_ar` disappear, giving $11-3=8$. The image-encoder stage and process do not disappear.
+- The third phase removes audio input too. `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar` disappear, giving $8-3=5$.
+- The final phase states that all seven stages and six processes are unchanged. The five remaining hand-offs are `preprocessing → thinker`, `preprocessing → talker_ar`, `thinker → decode`, `thinker → talker_ar`, and `talker_ar → code2wav`.
+- Arrows show request dependencies, not strict timing. Their disappearance changes the request's route, not the configuration's process list.
+
+### Formula
+
+$$E_0=11$$
+
+$$E_1=E_0-I=11-3=8$$
+
+$$E_2=E_1-A=8-3=5$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $E_0$ | Hand-offs with image and audio input | Step 6's full request |
+| $I$ | Image-dependent hand-offs removed without image input | `preprocessing → image_encoder`, `image_encoder → thinker`, `image_encoder → talker_ar` |
+| $E_1$ | Hand-offs without image input | Eight visible connections in the second phase |
+| $A$ | Audio-dependent hand-offs removed without audio input | `preprocessing → audio_encoder`, `audio_encoder → thinker`, `audio_encoder → talker_ar` |
+| $E_2$ | Hand-offs without either encoder input | Five visible connections in the last two phases |
+
+### The numbers on the stage
+
+The image branch contributes three hand-offs, and the audio branch contributes another three. The last count is:
+
+$$11-3-3=5$$
+
+The five survivors produce text and sound: preprocessing feeds `thinker` and `talker_ar`; `thinker` feeds `decode` and `talker_ar`; `talker_ar` feeds `code2wav`. The deployment counters stay at seven stages and six processes throughout.
+
+### How request building prunes the route
+
+`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. Explicit `_skip` and `_active` markers can also change that list, but they are **not drawn**.
+
+Each active encoder's `resolve_encoder_next_stages` sends its output to both `thinker` and `talker_ar` when sound is requested. With neither encoder active, those six encoder-related hand-offs vanish. `should_generate_audio_output` remains true in this example, so preprocessing still feeds `talker_ar`, `thinker` still streams to `talker_ar`, and the terminal stages remain `decode` and `code2wav`.
+
+The same predicates can also prune wait sources. This slide counts hand-offs only. Output-modality selection belongs to Ch. 13 Step 2 and is not reopened here.
+
+### Scope and sources
+
+This is a source-derived set of constructed requests over one static deployment, not a model run or a claim that the process list is edited. Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>:
+
+- Candidate fan-out and stage declarations: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:57-99,157-188,218-253</code>.
+- Preprocessing's request-dependent targets and encoder destinations: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:207-215,248-275</code>.
+- Active-encoder predicates and exact image/audio input checks: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:556-606</code>.
+- Audio-output selection and the fixed speech-output branches: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:138-171,229-261,1162-1204</code>.
+
+### Next
+
+The next step returns to the configuration file. It checks why a wrong field name stops the start before any request route can open.
+
+## Step 8 · Three checks before a line takes effect
 
 > **In one sentence:** Each configuration line must pass three checks before it takes effect: the field name must exist, the value must fit its declared type without loss, and the stage factory must declare the parameter; a failed check stops the start with an error.
 
