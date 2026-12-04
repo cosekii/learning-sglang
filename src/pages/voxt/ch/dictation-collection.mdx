@@ -15,7 +15,7 @@ export const deep = await deepFor('voxt-dictation-collection');
 
 This chapter follows the public recipe for exporting dictations into the formalized-ASR benchmark, in `Voxt/docs/dictation-collection.md`, and the script it calls, `Voxt/scripts/collect-dictations.py`.
 
-Step 1 is the three parts of one item. The doc says the benchmark keeps the recording, `raw_text` and `result`; history has fields for all three, and the recording is filled after Keep recordings is on. The entry's fields are in `Voxt/internal/store/store.go:69-138` (`RawText`, `Result`, `Audio`), and the session fills them in `Voxt/internal/session/run.go:523`. The one-second recording, waveform and byte counts are constructed: 16 kHz mono 16-bit PCM gives 32,000 B/s, so one second is 32,000 B plus the 44 B WAV header.
+Step 1 is the three parts of one item. The doc says the benchmark keeps the recording, `raw_text` and `result`; history has fields for all three; a successful entry's recording is filled after Keep recordings is on, and a failed or cancelled dictation may keep a temporary retry recording before that (`run.go:588-596`). The entry's fields are in `Voxt/internal/store/store.go:69-138` (`RawText`, `Result`, `Audio`), and the session fills them in `Voxt/internal/session/run.go:523`. The one-second recording, waveform and byte counts are constructed: 16 kHz mono 16-bit PCM gives 32,000 B/s, so one second is 32,000 B plus the 44 B WAV header.
 
 Step 2 is turning on recordings and their lifetime. `Privacy.KeepAudio` decides whether the recording goes with the entry; without it a failed or cancelled recognition still keeps a temporary retry recording with an `AudioUntil` expiry (`Voxt/internal/session/run.go:561-596`, `Voxt/internal/store/store.go:131-138`). The recording format and the "before high-pass, gain and silence trimming" boundary are in the doc and `Voxt/internal/session/run_audio.go`. Automatic cleanup is on by default and deletes entries older than 90 days, with `CleanupOff` and other `KeepDays`/`KeepCount` choices changing that (`Voxt/internal/settings/history.go:6-37,41-52`; Ch. 9 Step 2). Translate and Rewrite are left out of the benchmark per the doc.
 
@@ -34,7 +34,7 @@ Source revision: `sglang-omni origin/main@150d01265e9ba1b2e2b39b748a2f77b86a2895
 
 本章跟着把听写导出成 formalized-ASR benchmark 的公开做法走，文档是 `Voxt/docs/dictation-collection.md`，脚本是它调用的 `Voxt/scripts/collect-dictations.py`。
 
-第 1 步是一份条目的三样。文档说评测留录音、`raw_text` 和 `result`；三样历史里都有对应的格子，录音要打开保存录音才填上。条目字段在 `Voxt/internal/store/store.go:69-138`（`RawText`、`Result`、`Audio`），会话在 `Voxt/internal/session/run.go:523` 写入。1 秒录音、波形和字节数是构造的：16 kHz 单声道 16 位 PCM 每秒 32,000 字节，所以 1 秒是 32,000 字节加 44 字节 WAV 头。
+第 1 步是一份条目的三样。文档说评测留录音、`raw_text` 和 `result`；三样历史里都有对应的格子；成功的条目要打开保存录音才填上录音，失败或取消的听写在开关之前也可能留一段临时重试录音（`run.go:588-596`）。条目字段在 `Voxt/internal/store/store.go:69-138`（`RawText`、`Result`、`Audio`），会话在 `Voxt/internal/session/run.go:523` 写入。1 秒录音、波形和字节数是构造的：16 kHz 单声道 16 位 PCM 每秒 32,000 字节，所以 1 秒是 32,000 字节加 44 字节 WAV 头。
 
 第 2 步是打开录音和它的寿命。`Privacy.KeepAudio` 决定录音跟不跟记录一起存；没开时，识别失败或取消仍会留一份临时重试录音，用 `AudioUntil` 记到期（`Voxt/internal/session/run.go:561-596`、`Voxt/internal/store/store.go:131-138`）。录音格式和「高通、增益、静音裁剪之前」这条边界在文档和 `Voxt/internal/session/run_audio.go` 里。默认自动清理是开着的，删掉超过 90 天的记录；`CleanupOff` 和别的 `KeepDays`／`KeepCount` 会改变它（`Voxt/internal/settings/history.go:6-37,41-52`；第 9 章第 2 步）。翻译和改写按文档不进评测。
 

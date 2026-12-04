@@ -1,6 +1,6 @@
 ## Step 1 · What the benchmark wants
 
-> **In one line:** One benchmark item is three parts that history has fields for: the recording, the recognised text and the delivered text; the recording fills only once Keep recordings is on. Nothing leaves the Mac until you pack a zip and hand it in.
+> **In one line:** One benchmark item is three parts that history has fields for: the recording, the recognised text and the delivered text; a successful entry's recording fills only once Keep recordings is on, and a failed or cancelled one may keep temporary retry audio before that. Nothing leaves the Mac until you pack a zip and hand it in.
 
 ### On the stage
 
@@ -21,7 +21,7 @@
 
 ### In code
 
-The benchmark wants each dictation as a recording, `raw_text` and `result`; history has fields for all three, and the recording fills only after Keep recordings is on (`Voxt/docs/dictation-collection.md`, `Voxt/internal/session/run.go:561-596`). The entry keeps `RawText`, `Result` and the recording's file name `Audio` (`Voxt/internal/store/store.go:69-138`). The session writes the recognised text and the delivered text into the same entry (`Voxt/internal/session/run.go:523`). The export is local: the page never uploads, and the person hands in the zip (`Voxt/scripts/collect-dictations.py:1-16`).
+The benchmark wants each dictation as a recording, `raw_text` and `result`; history has fields for all three. A successful entry's recording fills only after Keep recordings is on; a failed or cancelled dictation may keep a temporary retry recording before that (`run.go:588-596`: `keepsRecording` is true for `Privacy.KeepAudio`, a recognition failure or a cancellation). The entry keeps `RawText`, `Result` and the recording's file name `Audio` (`Voxt/internal/store/store.go:69-138`). The session writes the recognised text and the delivered text into the same entry (`Voxt/internal/session/run.go:523`). The export is local: the page never uploads, and the person hands in the zip (`Voxt/scripts/collect-dictations.py:1-16`).
 
 ### Next
 
@@ -29,7 +29,7 @@ The three parts only exist if recordings were kept. Step 2 turns them on and sho
 
 ## Step 2 · Turn on the recordings
 
-> **In one line:** History keeps the text of every dictation but no recordings by default; the Keep recordings switch saves them from that moment on, and default cleanup removes an entry after 90 days.
+> **In one line:** History keeps the text of every dictation but no recording of a successful one by default; the Keep recordings switch saves them from that moment on, while a failed or cancelled dictation may keep temporary retry audio even before. Default cleanup removes an entry after 90 days.
 
 ### On the stage
 

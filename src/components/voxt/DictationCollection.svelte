@@ -20,8 +20,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. History has fields for all three; recordings are kept only after you turn them on.',
-    captionZh: '评测要三样：录音、识别原文、交付文字。历史里三样的格子都有；录音要打开保存录音才留下。',
+    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. A successful entry keeps a recording only after you turn Keep recordings on.',
+    captionZh: '评测要三样：录音、识别原文、交付文字。只有成功的条目，才在打开「保存录音」后留下录音。',
   }, {
     caption: 'Turn on Keep recordings; from then on history also keeps each recording. By default, cleanup removes entries after 90 days, and other retention settings change that.',
     captionZh: '打开「保存录音」，从这以后历史才留下每段录音。默认清理在 90 天后删掉条目，别的保留设置会改变它。',
@@ -210,7 +210,7 @@
           <text x="36" y="150" class="detail">{t('Keep recordings', '保存录音')}</text>
           <rect x="236" y="136" width="52" height="26" rx="13" fill={phase >= 1 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <circle cx={phase >= 1 ? 273 : 249} cy="149" r="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} />
-          <text x="36" y="188" class="detail" class:muted={phase < 1}>{phase >= 1 ? t('ON · from this moment on', '开 · 从这一刻起') : t('OFF · text only', '关 · 只留文字')}</text>
+          <text x="36" y="188" class="detail" class:muted={phase < 1}>{phase >= 1 ? t('ON · from this moment on', '开 · 从这一刻起') : t('OFF · successful entries: text only', '关 · 成功条目只留文字')}</text>
           <text x="36" y="232" class="detail muted">{t('saved recordings start here', '录音从这里开始保存')}</text>
 
           <rect x="340" y="84" width="360" height="180" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -232,15 +232,16 @@
           {#if phase >= 5}
             <text x={W / 2} y="440" text-anchor="middle" class="cut">{t('ONLY TRANSCRIBE · TRANSLATE AND REWRITE STAY OUT', '只收 TRANSCRIBE · 翻译和改写不算')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Before the switch: text only. Records from Voxt 1.x have no recording either.', '开关之前只有文字。从旧版 Voxt 1.x 导入的记录也没有录音。')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: docs/dictation-collection.md; internal/store/store.go:69-138; internal/session/run.go:561-596.', '出处：docs/dictation-collection.md；internal/store/store.go:69-138；internal/session/run.go:561-596。')}</text>
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Before the switch: successful entries have text only.', '开关之前：成功的条目只留文字。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Failed or cancelled ones may keep temporary retry audio; Voxt 1.x records have none.', '失败或取消的条目可能留一段临时重试录音；旧版 Voxt 1.x 的记录没有录音。')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: docs/dictation-collection.md; internal/session/run.go:588-596.', '出处：docs/dictation-collection.md；internal/session/run.go:588-596。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="170" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="88" class="label">{t('SETTINGS → PRIVACY', '设置 → 隐私')}</text>
           <text x="30" y="124" class="detail">{t('Keep recordings', '保存录音')}</text>
           <rect x="214" y="110" width="50" height="24" rx="12" fill={phase >= 1 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <circle cx={phase >= 1 ? 249 : 227} cy="122" r="9" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} />
-          <text x="30" y="160" class="detail" class:muted={phase < 1}>{phase >= 1 ? t('ON · from this moment on', '开 · 从这一刻起') : t('OFF · text only', '关 · 只留文字')}</text>
+          <text x="30" y="160" class="detail" class:muted={phase < 1}>{phase >= 1 ? t('ON · from this moment on', '开 · 从这一刻起') : t('OFF · successful entries: text only', '关 · 成功条目只留文字')}</text>
           <text x="30" y="196" class="detail muted">{t('recordings start here', '录音从这里开始')}</text>
 
           <rect x="15" y="250" width="270" height="200" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -262,7 +263,8 @@
           {#if phase >= 5}
             <text x="150" y="670" text-anchor="middle" class="cut">{t('only Transcribe', '只收 Transcribe')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Before the switch: text only.', '开关之前只有文字。')}</text>
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('Before the switch: successful entries: text only.', '开关之前：成功的条目只留文字。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Failed or cancelled ones may keep retry audio.', '失败或取消的条目可能留重试录音。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: docs/dictation-collection.md.', '出处：docs/dictation-collection.md。')}</text>
         {/if}
       {:else if step === 2}
