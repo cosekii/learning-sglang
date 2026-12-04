@@ -18,6 +18,15 @@
     footZh: '构造的前向例 · 每段一格 · 不计通信。',
     mobileFoot: 'Constructed example · communication excluded.', mobileFootZh: '构造例 · 不计通信。',
     phaseCount: 4, desktopH: 600, phoneH: 760,
+  }, {
+    caption: `Four request groups take ${C.serialSlots} slots without overlap.`,
+    captionZh: `四组请求不重叠，要走 ${C.serialSlots} 个时间片。`,
+    title: 'Without overlap: eight slots', titleZh: '不重叠：八个时间片',
+    mobileTitle: 'No overlap · 8 slots', mobileTitleZh: '不重叠 · 8 片',
+    foot: 'Constructed baseline · one group finishes both stages before the next starts.',
+    footZh: '构造基线 · 一组走完两段，下一组才开始。',
+    mobileFoot: 'Constructed baseline · one group at a time.', mobileFootZh: '构造基线 · 一次一组。',
+    phaseCount: 10, desktopH: 600, phoneH: 700,
   }];
   let step = $state(0);
   $effect(() => {
@@ -40,7 +49,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0].includes(index);
+  const repeats = (index: number) => [0, 1].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -70,6 +79,9 @@
     return phase >= 2 ? 'A' : t('wait for A', '等待 A');
   };
   const singleState = (stage: number, slot: number) => singleCell(stage, slot) === 'A' ? 'compute' : singleCell(stage, slot) === '·' ? 'idle' : 'waiting';
+  const serialSlotIds = Array.from({ length: C.serialSlots }, (_, i) => i);
+  const serialState = (stage: number, slot: number) => phase <= slot ? 'waiting' : slot % 2 === stage ? 'compute' : 'idle';
+  const serialValue = (stage: number, slot: number) => phase <= slot ? '' : slot % 2 === stage ? D.microbatches[Math.floor(slot / 2)] : '·';
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -101,6 +113,29 @@
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <text data-single-count x={W / 2} y={phone ? 680 : 535} text-anchor="middle" class="result">{C.singleGroupJobs} {t('compute', '格计算')} + {C.singleGroupIdle} {t('idle', '格空闲')} = {C.singleGroupCapacity} {t('stage-slots', '个 stage 格')}</text>
           <text x={W / 2} y={phone ? 714 : 570} text-anchor="middle" class="small">{t('How can the other requests use the empty cells?', '其他请求怎样用上这些空格？')}</text>
+        </g>
+      {/if}
+
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Finish A everywhere before B starts', 'A 走完两段，B 才开始') : t('One group finishes both stages before the next group starts', '一组走完两个阶段，下一组才开始')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? 'A0 → A1 → B0 → B1 → C0 → C1 → D0 → D1' : 'A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1'}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        {#each [0, 1] as stage}
+          {@const rowY = phone ? 175 + stage * 180 : 165 + stage * 150}
+          <text x={phone ? 18 : 30} y={rowY + 44} class="small strong">GPU {stage}</text>
+          <text x={phone ? 18 : 30} y={rowY + 68} class="tiny">S{stage}</text>
+          {#each serialSlotIds as slot}
+            {@const state = serialState(stage, slot)}
+            {@const value = serialValue(stage, slot)}
+            {@const x = (phone ? 58 : 200) + slot * (phone ? 29 : 56)}
+            <text x={x + (phone ? 12 : 25)} y={rowY - 10} text-anchor="middle" class="tiny">{slot + 1}</text>
+            <rect data-serial-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 25 : 50} height={phone ? 82 : 90} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <text x={x + (phone ? 12 : 25)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+          {/each}
+        {/each}
+        <g opacity={phase >= 9 ? 1 : 0} class="reveal">
+          <text data-serial-count x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{C.usefulJobs} {t('compute', '格计算')} + {C.serialCapacity - C.usefulJobs} {t('idle', '格空闲')} = {C.serialCapacity} {t('stage-slots', '个 stage 格')}</text>
+          <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('Where could B start earlier?', 'B 可以提早从哪里开始？')}</text>
         </g>
       {/if}
 

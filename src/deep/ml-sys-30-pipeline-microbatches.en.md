@@ -36,3 +36,42 @@ Pipeline parallelism (PP) partitions a model's consecutive layers into stages. A
 Step 2 runs four request groups without overlap and counts the full baseline's compute and idle cells.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.1–5.2, `course-material/ch/part3/第4章_横向扩展.md:132-148`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`. The PP-stage boundary differs from the Omni-stage boundary defined in `src/components/viz/StagesSchedulers.svelte:24,165-227`.
+
+## Step 2 · Without overlap: eight slots
+
+**One sentence.** Four request groups take eight slots when only one group may occupy the pipeline.
+
+### On the stage
+
+- The order is `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`. S0 and S1 are the two PP stages from Step 1.
+- Each phase reveals one time slot. One cell turns blue with its group letter while the other stage's cell becomes grey.
+- The two rows have eight slots each, sixteen stage-slots in total. Eight cells compute and eight are idle.
+- This is a constructed no-overlap baseline. It is not a claim that SGLang's normal PP scheduler uses this schedule.
+
+### Formula and symbols
+
+$$T_{\mathrm{serial}}=M\times P,\qquad C_{\mathrm{serial}}=P\times T_{\mathrm{serial}},\qquad I_{\mathrm{serial}}=C_{\mathrm{serial}}-M\times P$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Request groups | Four: A, B, C and D |
+| $P$ | PP stages | Two from Step 1 |
+| $T_{\mathrm{serial}}$ | Slots with no overlap | $M\times P=8$ |
+| $C_{\mathrm{serial}}$ | Stage-slot capacity | Two rows times eight slots |
+| $I_{\mathrm{serial}}$ | Idle cells | Total capacity minus eight useful jobs |
+
+### The numbers on the stage
+
+$$T_{\mathrm{serial}}=4\times2=8,\qquad C_{\mathrm{serial}}=2\times8=16,\qquad I_{\mathrm{serial}}=16-8=8$$
+
+Every group still does the same two useful jobs as in Step 1. The four groups do eight useful jobs in total.
+
+### Background
+
+The baseline holds the next group until the current group finishes every stage. It makes the cost of having no overlap visible. The following steps change only when groups may start; they do not change the two stages or the one-slot computation assumption.
+
+### Next
+
+Step 3 names each small request group a microbatch and lets B enter stage 0 as A enters stage 1.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4章_横向扩展.md:142-150`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
