@@ -70,9 +70,9 @@
   <p class="caption"><span>{@html shown}</span></p>
   <div class="row">
     <div class="buttons">
-      <button class="icon" onclick={() => jump(0)} disabled={atStart} title={t('Reset', '重置')}>↺</button>
-      <button class="icon" onclick={() => go(-1)} disabled={atStart} title={t('Previous', '上一步')}>←</button>
-      <button class="icon" onclick={() => go(1)} disabled={atEnd} title={t('Next', '下一步')}>→</button>
+      {#if !atStart}<button class="icon" onclick={() => jump(0)} title={t('Reset', '重置')}>↺</button>{/if}
+      {#if !atStart}<button class="icon" onclick={() => go(-1)} title={t('Previous', '上一步')}>←</button>{/if}
+      {#if !atEnd}<button class="icon" onclick={() => go(1)} title={t('Next', '下一步')}>→</button>{/if}
       {#if shownDeep}
         <button class="deep" class:on={open} bind:this={launcher} onclick={() => toggle()} aria-expanded={open} aria-haspopup="dialog" aria-controls="deep-panel" title={t('Deep dive (D)', '深入讲解（D）')}>{t('Deep dive', '深入讲解')} <kbd>D</kbd></button>
       {/if}

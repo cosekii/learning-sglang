@@ -1145,3 +1145,49 @@ if (CONSTRAINT_DECODING.cachedDecisions !== 6 || CONSTRAINT_DECODING.cacheVocabu
 if (CONSTRAINT_DECODING.longSerialMs !== 22 || CONSTRAINT_DECODING.longOverlapMs !== 14 || CONSTRAINT_DECODING.exposedMaskMs !== 4) {
   throw new Error('Constraint-decoding overlap boundary arithmetic drifted');
 }
+
+// Chapter 27: constructed four-GPU DP-attention example from zero-to-sglang
+// Part III Chapter 4 §3 and the initial DP-attention implementation in PR #1970.
+const DP_LOCAL_ROWS = [3, 1, 0, 2];
+const DP_LOCAL_LABELS = [['A1', 'A2', 'A3'], ['B'], [], ['C', 'D']];
+const DP_MAX_LOCAL_ROWS = Math.max(...DP_LOCAL_ROWS);
+const DP_HIDDEN_SIZE = 2;
+const DP_BF16_BYTES = 2;
+const DP_ROW_BYTES = DP_HIDDEN_SIZE * DP_BF16_BYTES;
+const DP_SLICE_STARTS = DP_LOCAL_ROWS.map((_, rank) => DP_LOCAL_ROWS.slice(0, rank).reduce((sum, count) => sum + count, 0));
+export const DP_ATTENTION = {
+  worldSize: 4,
+  requests: ['A', 'B', 'C', 'D'],
+  requestKvGb: 1,
+  kvBudgetPerGpuGb: 4,
+  baselinePhysicalKvGb: 4 * 1 * 4,
+  dpPhysicalKvGb: 4 * 1,
+  savedPhysicalKvGb: 4 * 1 * 4 - 4 * 1,
+  savedPhysicalKvPercent: (4 * 1 * 4 - 4 * 1) / (4 * 1 * 4) * 100,
+  baselineUniqueRequests: 4,
+  dpUniqueRequests: 4 * 4,
+  localRows: DP_LOCAL_ROWS,
+  localLabels: DP_LOCAL_LABELS,
+  maxLocalRows: DP_MAX_LOCAL_ROWS,
+  hiddenSize: DP_HIDDEN_SIZE,
+  bf16Bytes: DP_BF16_BYTES,
+  rowBytes: DP_ROW_BYTES,
+  validRows: DP_LOCAL_ROWS.reduce((sum, count) => sum + count, 0),
+  paddedRowsPerRank: DP_LOCAL_ROWS.map((count) => DP_MAX_LOCAL_ROWS - count),
+  paddedRows: DP_MAX_LOCAL_ROWS * DP_LOCAL_ROWS.length,
+  paddingRows: DP_MAX_LOCAL_ROWS * DP_LOCAL_ROWS.length - DP_LOCAL_ROWS.reduce((sum, count) => sum + count, 0),
+  bufferBytesPerGpu: DP_MAX_LOCAL_ROWS * DP_LOCAL_ROWS.length * DP_ROW_BYTES,
+  validActivationBytes: DP_LOCAL_ROWS.reduce((sum, count) => sum + count, 0) * DP_ROW_BYTES,
+  gatheredOrder: DP_LOCAL_LABELS.flat(),
+  sliceStarts: DP_SLICE_STARTS,
+  sliceEnds: DP_LOCAL_ROWS.map((count, rank) => DP_SLICE_STARTS[rank] + count),
+};
+if (DP_ATTENTION.baselinePhysicalKvGb !== 16 || DP_ATTENTION.dpPhysicalKvGb !== 4 || DP_ATTENTION.savedPhysicalKvGb !== 12 || DP_ATTENTION.savedPhysicalKvPercent !== 75) {
+  throw new Error('DP-attention KV arithmetic drifted');
+}
+if (DP_ATTENTION.validRows !== 6 || DP_ATTENTION.paddedRows !== 12 || DP_ATTENTION.paddingRows !== 6 || DP_ATTENTION.bufferBytesPerGpu !== 48 || DP_ATTENTION.validActivationBytes !== 24) {
+  throw new Error('DP-attention gather-buffer arithmetic drifted');
+}
+if (DP_ATTENTION.gatheredOrder.join(',') !== 'A1,A2,A3,B,C,D' || DP_ATTENTION.sliceStarts.join(',') !== '0,3,4,4' || DP_ATTENTION.sliceEnds.join(',') !== '3,4,4,6') {
+  throw new Error('DP-attention gather order or local slices drifted');
+}

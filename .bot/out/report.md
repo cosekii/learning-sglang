@@ -1,3 +1,14 @@
+## 2026-12-03 18:20 PST · lane k2 · ML 27 Step 1 重复 KV 成本
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `5ff429fd`，工作树干净。direction 指定的 ML-78／79／80 已分别由 `f64a4cb9`、`dfb6a572`、`a09c4e10` 形成未审修复，本轮不返工、不重复评分、不自行关闭。按 owner order 续写 Learning ML Systems 第 27 章；本提交只含 Step 1 的完整单步课，章节标题与 hook 暂收窄为 TP 的 KV 复制，不承诺尚未制作的 DP attention 和 all-gather。改动限于本章、计划／z2s 对照、共享章界控件、生成 transcript 和本报告，未改其他章或 `.bot/memory/`。
+- **Step 1 机制**：同一请求 A–D 逐个出现在四张 GPU 上，实际 KV 逐相从 0 增至 16 GB，不同历史始终只有 4 GB。舞台用大白话解释 TP 和 KV cache，标明蓝色是 KV 副本；`4 × 1 GB × 4 = 16 GB` 由 `src/ml-sys/numbers.ts` 推导。来源为 zero-to-sglang Part III Chapter 4 §2.2／§3.1、`dp-attention/readme.md:26-50` 和 pinned `deepseek_v2.py:325-465`。
+- **独立冷读返工**：pstack-reviewer 因配置模型不存在而未运行，不计证据。general reviewer 首轮指出 5 项问题：不存在的 Step 2、未画出的逐相总数、台上术语过多且蓝色无标签、手机漏掉分片条件、章界 disabled 控件占宽。逐项修正后，reviewer 确认这些问题均解决，但要求单步章的标题与 hook 不得承诺未制作机制；本轮据此暂收窄章节范围。Step 1 作者定点为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、洞 **0**。R1：「四张 GPU 都把 A、B、C、D 存了一遍，所以同样的 4 GB 历史占了 16 GB。」
+- **硬门**：`npm run build` **88 页**通过；ML 27 transcript **1 步、0 flags**；readability、deep-check、正确 BASE 的 zh-check、英中三宽度 mobile、`git diff --check` 全过。共享 `StepControls` 只在 disabled 时移除 reset／方向按钮；360 px 中文首行 Deep dive＋上一章链接合计约 **314 px ≤336 px**，控制区高 **69.98 px**。另跑第 1 本 Ch.3 Step 10、Omni Ch.1 Step 1、Voxt Ch.8 Step 9 的中文三宽度 mobile，均无布局断裂。
+- **证据边界**：代表图 `.bot/out/ml27-s1-final-en/s1.png`、`.bot/out/ml27-s1-final-zh/s1.png` 与双语 deep 图已生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang、模型、GPU、CI、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接，已只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装；未改协调 checkout。
+- **环境与剩余**：自起 dev server 实际位于 **4734**。复看前运行 `npx astro dev --background --port 4734`，打开 `http://localhost:4734/learning-sglang/ml-sys/ch/27-dp-attention/?step=1`。下一步增加实际的 DP attention 请求分工，再恢复对应章节标题与 hook；ML-78／79／80 和其他 finding 保持原状态。
+
+---
+
 ## 2026-12-03 17:43 PST · lane k2 · ML 26 七步事实、可读性与桌面字号收尾
 
 - **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `1b9d47a4`，工作树干净。direction 指定的 ML-78／79／80 已有 queued 作者修复，本轮不返工、不重复验证、不自行关闭；按最新分支继续当前 ML 26 七步单元。只改本章组件、numbers、双语 MDX／deep、生成 transcript、本报告和本地审计；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。首次 push 遇远端新增 `b348936a`，按规则 rebase 后推送；最终教程 HEAD 为 `61c4a2dd`。

@@ -12,6 +12,7 @@ export const mlSysParts: Part[] = [
   { id: 'agentTokenization', title: 'Agent tokenization', blurb: 'Rebuild role-labelled training tokens with a fixed base, then check them against full tokenization.', titleZh: '智能体分词', blurbZh: '用固定基础对话还原带角色的训练 token，再与完整分词核对。' },
   { id: 'overSampling', title: 'Rollout over-sampling', blurb: 'Stop at a target count, then account for cancelled work and the metric denominator.', titleZh: 'Rollout 超额采样', blurbZh: '达到目标数量就停止，再核对取消的工作和指标分母。' },
   { id: 'structuredOutputs', title: 'Structured outputs', blurb: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '结构化输出', blurbZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。' },
+  { id: 'requestParallelism', title: 'Parallelism by request', blurb: 'Assign requests and their KV to different GPUs, then reconnect the layer.', titleZh: '按请求并行', blurbZh: '把请求与 KV 分到不同 GPU，再接回同一层。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -41,6 +42,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'agentTokenization', slug: '24-fixed-base-tokenization', title: 'Fixed-base tokenization for multi-turn RL', hook: 'Rebuild assistant and tool tokens with their roles, then check the joined IDs against full tokenization.', titleZh: '多轮 RL 的固定基础分词', hookZh: '跟着 assistant 和 tool 消息生成分段 token 与 loss mask，再核对完整分词。', ready: true },
   { part: 'overSampling', slug: '25-over-sampling-rollout', title: 'An over-sampling rollout experiment', hook: 'Keep four results, cancel the rest, then count what the reward metric leaves out.', titleZh: '一次超额采样 rollout 实验', hookZh: '保留 4 份结果，取消其余请求，再看奖励指标漏掉了什么。', ready: true },
   { part: 'structuredOutputs', slug: '26-constraint-decoding', title: 'Constraint decoding and structured outputs', hook: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '约束解码与结构化输出', hookZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。', ready: true },
+  { part: 'requestParallelism', slug: '27-dp-attention', title: 'KV duplication in tensor parallelism', hook: 'Count four physical copies of attention history for four requests.', titleZh: 'TP 中重复的 KV', hookZh: '数一数四个请求的历史怎样被保存四份。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

@@ -21,6 +21,7 @@
 - `agent-tokenization`（第 24 章）：从带角色的消息重新生成训练 token，比较分段分词、增量分词和固定基础对话，最后用完整分词检查结果。
 - `over-sampling`（第 25 章）：达到目标完成数后取消剩余请求，跟随真实结果、异常和 padding 的落点，再核对奖励指标排除了谁。
 - `structured-outputs`（第 26 章）：从 JSON 解析失败出发，先用词表 mask 排除不合法 token，再看缓存、父解析状态和 CPU／GPU overlap 各自减少哪种检查或等待。
+- `request-parallelism`（第 27 章）：把不同请求及其 KV 分给不同 GPU，再把当前激活聚到共享的 FFN，核清省下的 KV 与新增的通信。
 
 ## 章节表
 
@@ -52,6 +53,7 @@
 | 24 | `agent-tokenization` | `fixed-base-tokenization` | 多轮消息的固定基础分词 | 跟着 assistant 和 tool 消息生成分段 token 与 loss mask，再核对完整分词。 | 多条消息变成一串 token 后，怎样保留各自的角色，又不让旧 reasoning 被模板悄悄删掉？ | 第 13、21–23 章 | `Awesome/rlhf/verl/multi-turn/fast_tokenization/multiturn_tokenization_and_masking_ZH.md`；`verl-project/verl@16662ceff4c90c0893dd2d249965bed94f2a5e1a` 的 `verl/workers/rollout/schemas.py`、`docs/sglang_multiturn/multiturn.rst` 与 `verl/trainer/config/ppo_trainer.yaml` | 第 25 章回答：只要 4 份结果时，怎样停止其余请求，取消的工作又去哪了？ |
 | 25 | `over-sampling` | `over-sampling-rollout` | 一次超额采样 rollout 实验 | 达到 4 份结果就取消其余请求，再核对 padding 和奖励分母。 | 目标数量达到后，真实结果、异常、取消和奖励指标各自怎样落地？ | 第 6、17、21 章 | `Awesome/rlhf/verl/multi-turn/release_log/over_sample.md`；`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py` 与 `verl/trainer/ppo/metric_utils.py` | 本章闭环：说明实验控制流、失败计数和指标边界，不作性能或生产建议。 |
 | 26 | `structured-outputs` | `constraint-decoding` | 约束解码与结构化输出 | 先遮住不合法 token，再用缓存、父解析状态和 overlap 减少检查与等待。 | 怎样让模型输出程序能读的结构，又不必每个 token 都检查整个词表？ | 第 1 本 Ch. 1 Steps 2–7、Ch. 15 Steps 2–5；本书第 4、5 章 | `Awesome/sglang/constraint-decoding/readme.md`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`；`sgl-project/sglang@0dcc48f9fbba47e316cc5e78fe8847a039b87761` | 本章闭环：分清缓存、父状态与 overlap 的边界，不把构造毫秒写成实测收益。 |
+| 27 | `request-parallelism` | `dp-attention` | DP Attention 与 KV 容量 | 让每张 GPU 处理不同请求，再把激活聚到共享的 FFN。 | 按请求分开 attention 怎样减少 KV 副本，为什么整层仍需通信？ | 第 4 章；第 1 本 Ch. 3 Steps 1–10、Ch. 4 Steps 1–3、Ch. 14 Step 7 | `Awesome/sglang/dp-attention/readme.md`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`；zero-to-sglang Part III Chapter 4 | 本章闭环：对照 KV 容量、激活通信与集合等待，不把容量倍数当成吞吐倍数。 |
 
 ## 来源限制
 
@@ -62,4 +64,4 @@
 
 ## 制作顺序
 
-按 01 → 26 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 27 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
