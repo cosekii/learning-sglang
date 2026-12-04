@@ -404,9 +404,67 @@ $$11-3-3=5$$
 
 ### 接下来
 
-下一步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+下一步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 10 步 · 第三关在工厂运行前拒绝
+## 第 10 步 · 第二关拒绝整数字段里的 float
+
+> **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
+
+### 图上是什么
+
+- **YAML** 是配置文件的格式。**int** 是整数类型，**float** 是小数类型，**bool** 是真／假类型。`tp_size` 是真实存在的整数字段，所以第一关接受这个字段名并显示「声明为 int」，随后值走到第二关。
+- 第二关比较 `32.0 = float` 和 `tp_size = int`。32.0 在数学上等于整数 32，但它的 YAML 类型仍是 float。实现不会调用 `float.is_integer()`，也不会把它改成 `32`。
+- 红色面板显示 `ConfigPathError`、完整路径 `stages.thinker.tp_size` 和 `expects an integer, got a float (32.0)`。没有转换后的值返回，补丁不会生成，第三关和工厂都不会走到。
+- 最后的对照给同一个字段换两种 YAML 类型。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。整数通过只证明第二关接受，后面的配置和 placement 校验仍会执行。
+- 值卡片先出现在第一关，再走到第二关；第二关拒绝 float 后变红。蓝色表示接受，红色表示拒绝，灰色表示尚未走到。
+
+### 公式
+
+$$v=32.0,\qquad \operatorname{type}(v)=\mathrm{float}$$
+
+$$\operatorname{declared}(\texttt{tp\_size})=\mathrm{int}\neq\operatorname{type}(v)$$
+
+$$\text{返回的转换补丁数}=0$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $v$ | 本例的 YAML 值 | 改过文件里的 `tp_size: 32.0` |
+| $\operatorname{type}(v)$ | 这个值的 YAML 类型 | `float`，不是 `int` |
+| $\operatorname{declared}(\texttt{tp\_size})$ | 字段声明的类型 | `tp_size: int = Field(default=1, ge=1)` |
+
+### 代入图上的数
+
+| YAML 值 | YAML 类型 | 在 `tp_size` 上的第二关结果 |
+|---|---|---|
+| `32.0` | float | 拒绝，不会转换成 `32` |
+| `32` | int | 原样接受为 `32` |
+| `true` | bool | 作为布尔值拒绝 |
+
+float 和整数在数学上相等，但 YAML 类型不同，第二关的结果也不同。整数通过不代表整份部署配置有效。
+
+### 无损转换怎样拒绝 float
+
+`StageConfig` 把 `tp_size` 声明为最小值是 1 的 `int`。YAML 展开后生成 `ConfigPatch`；创建补丁时先编译路径、检查是否可写，再调用 `compiled.coerce(value)`。原生 YAML 值走非字符串分支，在返回前调用 `refuse_lossy_scalar`。
+
+在只接受 int 的路径上，float 会抛出 `ConfigPathError`，即使它是 `32.0` 也一样。不允许 bool 的数值字段会先检查布尔值，所以 `true` 有单独的拒绝原因。允许 bool 的字段会提前返回。其他字段可以接受整数转 float，或把 `0`、`1` 当布尔值；这些情况说明实现按方向允许转换，本图没有展开。
+
+**图外边界。** 本步不运行模型或完整的 YAML 启动，只演示第二关。后续配置校验、TP placement、第三关和工厂在本例中都不会运行。公开测试直接调用 `path.coerce(32.0)`，不是端到端文件加载测试。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- `tp_size` 的整数声明：<code>sglang_omni/<wbr>config/<wbr>schema.py:437</code>。
+- YAML 展开，以及旁边关于 `tp_size: 32.0` 拒绝的注释：<code>sglang_omni/<wbr>config/<wbr>sources.py:399-402</code>。
+- 路径编译、可写检查和转换调用：<code>sglang_omni/<wbr>config/<wbr>patch.py:153-160</code>。
+- 原生值处理和完整的 float-on-int 拒绝：<code>sglang_omni/<wbr>config/<wbr>path.py:375-391</code>、<code>sglang_omni/<wbr>config/<wbr>path.py:438-455</code>。
+- 公开的 `path.coerce(32.0)` 拒绝例：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:218-235</code>。相关布尔值和接受值边界：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:237-253</code>。
+
+### 接下来
+
+第 11 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+
+## 第 11 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

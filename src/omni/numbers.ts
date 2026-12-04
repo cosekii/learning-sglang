@@ -96,6 +96,11 @@ export const COLOCATED_PRUNED_REQUEST_EDGE_COUNTS = [
   COLOCATED_PRUNED_REQUEST_EDGE_COUNT,
 ] as const;
 
+// The public lossless-coercion example in tests/unit_test/config/test_config_path.py.
+export const TP_SIZE_FLOAT_TEXT = '32.0';
+export const TP_SIZE_INT_TEXT = '32';
+export const TP_SIZE_FLOAT_ERROR = `stages.thinker.tp_size expects an integer, got a float (${TP_SIZE_FLOAT_TEXT})`;
+
 // The public factory-signature refusal example in tests/unit_test/pipeline/test_runtime_adapter.py.
 export const UNKNOWN_FACTORY_KEY = 'lookahead';
 export const UNKNOWN_FACTORY_VALUE = 9;

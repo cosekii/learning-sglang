@@ -404,9 +404,67 @@ The error text on the stage is shortened: the full message names the config clas
 
 ### Next
 
-The next step follows `factory.lookahead: 9` through those same checks. It reaches gate 3, then fails before the factory body can run.
+The next step isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 10 · Gate 3 rejects before the factory runs
+## Step 10 · Gate 2 refuses a float on an integer field
+
+> **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
+
+### On the stage
+
+- `YAML` names the configuration file's format. **Int** is the whole-number type, **float** is the decimal type, and **bool** is the true/false type. `tp_size` is a real integer field, so gate 1 accepts the name and reports `declared int` before the value travels to gate 2.
+- Gate 2 compares `32.0 = float` with `tp_size = int`. The value is mathematically integral, but its YAML type is still float. The implementation does not call `float.is_integer()` or turn it into `32`.
+- The red panel shows `ConfigPathError`, the full path `stages.thinker.tp_size`, and `expects an integer, got a float (32.0)`. No coerced value returns and no patch forms. Gate 3 and the factory stay unreached.
+- The final comparison uses the same field with two other YAML types. Integer `32` passes gate 2 unchanged. Boolean `true` is refused on this integer field. The integer result proves gate 2 only; later configuration and placement validation still apply.
+- The value chip appears at gate 1, moves to gate 2, and turns red when gate 2 refuses the float. Blue marks an accepted value, red marks a refused value, and gray marks work not reached.
+
+### Formula
+
+$$v=32.0,\qquad \operatorname{type}(v)=\mathrm{float}$$
+
+$$\operatorname{declared}(\texttt{tp\_size})=\mathrm{int}\neq\operatorname{type}(v)$$
+
+$$\text{coerced patches returned}=0$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $v$ | The YAML scalar in this example | `tp_size: 32.0` in the edited file |
+| $\operatorname{type}(v)$ | The scalar's YAML type | `float`, not `int` |
+| $\operatorname{declared}(\texttt{tp\_size})$ | The field's declared type | `tp_size: int = Field(default=1, ge=1)` |
+
+### The numbers on the stage
+
+| YAML value | YAML type | Gate 2 result on `tp_size` |
+|---|---|---|
+| `32.0` | float | Refused; no conversion to `32` |
+| `32` | int | Accepted unchanged as `32` |
+| `true` | bool | Refused as a boolean |
+
+The float and the integer have the same mathematical value. They still have different YAML types and different gate-2 outcomes. A passing integer does not prove that the complete deployment is valid.
+
+### How lossless coercion rejects the float
+
+`StageConfig` declares `tp_size` as `int` with a minimum of 1. YAML flattening creates a `ConfigPatch`; patch creation compiles the path, checks writability, and calls `compiled.coerce(value)`. A native YAML scalar takes the non-string branch, which calls `refuse_lossy_scalar` before returning a value.
+
+On an int-only path, a float raises `ConfigPathError` even when it is `32.0`. The boolean check runs first on numeric fields that do not admit `bool`, so `true` has its own refusal. A field that admits `bool` returns early instead. Other fields can accept integer-to-float coercion or `0` and `1` as booleans; those cases explain the implementation's directional policy and are not drawn here.
+
+**Scope, not drawn.** This step does not run a model or a full YAML startup. It demonstrates gate 2 only. Later configuration validation, TP placement, gate 3 and the factory do not run in this example. The public test calls `path.coerce(32.0)` directly; it is not an end-to-end file-loading test.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Integer declaration for `tp_size`: <code>sglang_omni/<wbr>config/<wbr>schema.py:437</code>.
+- YAML flattening and the adjacent `tp_size: 32.0` refusal comment: <code>sglang_omni/<wbr>config/<wbr>sources.py:399-402</code>.
+- Path compilation, writability and the coercion call: <code>sglang_omni/<wbr>config/<wbr>patch.py:153-160</code>.
+- Native-scalar handling and the complete float-on-int raise: <code>sglang_omni/<wbr>config/<wbr>path.py:375-391</code>, <code>sglang_omni/<wbr>config/<wbr>path.py:438-455</code>.
+- Public `path.coerce(32.0)` rejection case: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:218-235</code>. Related boolean and accepted-value boundaries: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:237-253</code>.
+
+### Next
+
+Step 11 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+
+## Step 11 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 

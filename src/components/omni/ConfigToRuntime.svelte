@@ -28,6 +28,9 @@
     COLOCATED_PRUNED_REQUEST_EDGE_COUNTS,
     UNKNOWN_FACTORY_KEY,
     UNKNOWN_FACTORY_VALUE,
+    TP_SIZE_FLOAT_TEXT,
+    TP_SIZE_INT_TEXT,
+    TP_SIZE_FLOAT_ERROR,
     WEIGHT_SHARE_STARTUP_WAVES,
     WEIGHT_SHARE_STARTUP_WAVE_COUNT,
     WEIGHT_SHARE_STARTUP_PROCESS_COUNT,
@@ -60,8 +63,11 @@
     caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} hand-offs; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what stops a config typo?`,
     captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 次交接。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 次；写错配置名会怎样？`,
   }, {
-    caption: `The file gets two checks; factory kwargs get a third. What does the factory reject?`,
-    captionZh: `文件先过两关，factory kwargs 再过第三关。工厂会拒绝什么？`,
+    caption: `The file gets two checks; factory kwargs get a third. What if the value has the wrong type?`,
+    captionZh: `文件先过两关，factory kwargs 再过第三关。值的类型写错会怎样？`,
+  }, {
+    caption: `tp_size: ${TP_SIZE_FLOAT_TEXT} names a real field, but gate 2 refuses its float type. No patch forms; what does gate 3 refuse before the factory runs?`,
+    captionZh: `tp_size: ${TP_SIZE_FLOAT_TEXT} 字段存在，第二关却拒绝 float 类型。补丁不会生成；第三关会在工厂运行前拒绝什么？`,
   }, {
     caption: `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes two file checks; gate 3 rejects it before the factory runs. What if talker_ar and code2wav first run separately, then get copies?`,
     captionZh: `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 过了前两关，第三关却在工厂运行前拒绝。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
@@ -72,7 +78,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 5, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -102,7 +108,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 660 : step === 6 || step === 7 ? 560 : step >= 8 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 660 : step === 6 || step === 7 ? 560 : step === 9 ? 700 : step >= 8 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -206,7 +212,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 6 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 7 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 9 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 6 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 7 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 9 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 10 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -692,7 +698,79 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Explicit factory kwargs are checked by name.' : 'An explicit factory kwarg the factory does not declare is refused; placement values are injected only when declared.', phone ? '显式 factory kwargs 逐个查名字' : '显式 factory kwarg 若未声明会被拒绝；placement 值只在声明时注入。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
+      {:else if step === 9}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 2 · value type' : "Gate 2 checks the file's value type", phone ? '第二关 · 值类型' : '第二关检查文件里的值类型')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('int = whole numbers · float = decimals · bool = true/false', 'int = 整数 · float = 小数 · bool = 真／假')}</text>
+      <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height="112" rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('edited config file', '改过的配置文件')}</text>
+      <text x={phone ? 24 : 28} y={phone ? 98 : 106} class="mono">thinker:</text>
+      <text data-type-input x={phone ? 40 : 44} y={phone ? 130 : 130} class="mono strong">tp_size: {TP_SIZE_FLOAT_TEXT}</text>
+      {#if phase >= 1}
+        <text data-type-value x={phone ? 260 : 302} y={phone ? 198 : 119} text-anchor="middle" class="mono strong" fill={phase >= 3 ? 'var(--eos)' : 'var(--accent)'} style={`transform: translate(${!phone && phase >= 2 ? 160 : 0}px, ${phone && phase >= 2 ? 90 : 0}px); transition: transform 500ms;`}>{TP_SIZE_FLOAT_TEXT}</text>
+      {/if}
+      {#if !phone}
+        {#each [
+          { x: 232, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
+          { x: 392, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
+          { x: 552, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+        ] as gate}
+          <rect x={gate.x} y="62" width={gate.x === 552 ? 152 : 140} height="64" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={gate.x + (gate.x === 552 ? 76 : 70)} y="82" text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x={gate.x + (gate.x === 552 ? 76 : 70)} y="100" text-anchor="middle" class="tag">{gate.sub}</text>
+        {/each}
+        <line x1="374" y1="94" x2="390" y2="94" stroke="var(--muted)" stroke-width="1.4" />
+        <line x1="534" y1="94" x2="550" y2="94" stroke="var(--muted)" stroke-width="1.4" />
+        {#if phase >= 1}<text data-type-gate="gate1" x="302" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ tp_size exists · declared int', '✓ tp_size 存在 · 声明为 int')}</text>{/if}
+        {#if phase === 2}<text data-type-gate="gate2" x="462" y="158" text-anchor="middle" class="tag strong">{TP_SIZE_FLOAT_TEXT} = float · tp_size = int</text>{/if}
+        {#if phase >= 3}
+          <text data-type-gate="gate2-refused" x="462" y="158" text-anchor="middle" class="tag" style="fill: var(--eos)">{t('✗ float refused', '✗ 拒绝 float')}</text>
+          <text data-type-gate="gate3" x="628" y="158" text-anchor="middle" class="tag">{t('not reached', '尚未走到')}</text>
+          <rect data-type-refusal x="16" y="224" width="356" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="28" y="244" class="tag strong" style="fill: var(--eos)">ConfigPathError · {t('no patch returned', '没有补丁返回')}</text>
+          <text x="28" y="266" class="mono">stages.thinker.tp_size</text>
+          <text x="28" y="288" class="mono">expects an integer, got a float ({TP_SIZE_FLOAT_TEXT})</text>
+        {/if}
+        {#if phase >= 4}
+          <rect data-type-comparison x="392" y="224" width="312" height="88" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="404" y="244" class="tag strong">{t('Same field, different value types', '同一字段，不同的值类型')}</text>
+          <rect x="404" y="255" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text data-type-accepted x="420" y="265" class="tag">{TP_SIZE_INT_TEXT} · int → {t('accepted', '接受')}</text>
+          <rect x="404" y="277" width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text data-type-boolean-refused x="420" y="287" class="tag">true · bool → {t('rejected', '拒绝')}</text>
+        {/if}
       {:else}
+        {#each [
+          { y: 178, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
+          { y: 268, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
+          { y: 358, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+        ] as gate}
+          <rect x="12" y={gate.y} width="276" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y={gate.y + 20} text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x="150" y={gate.y + 38} text-anchor="middle" class="tag">{gate.sub}</text>
+        {/each}
+        {#if phase >= 1}<text data-type-gate="gate1" x="150" y="248" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ tp_size exists · declared int', '✓ tp_size 存在 · 声明为 int')}</text>{/if}
+        {#if phase === 2}<text data-type-gate="gate2" x="150" y="338" text-anchor="middle" class="tag strong">{TP_SIZE_FLOAT_TEXT} = float · tp_size = int</text>{/if}
+        {#if phase >= 3}
+          <text data-type-gate="gate2-refused" x="150" y="338" text-anchor="middle" class="tag" style="fill: var(--eos)">{t('✗ float refused', '✗ 拒绝 float')}</text>
+          <text data-type-gate="gate3" x="150" y="428" text-anchor="middle" class="tag">{t('not reached', '尚未走到')}</text>
+          <rect data-type-refusal x="12" y="440" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="24" y="458" class="tag strong" style="fill: var(--eos)">ConfigPathError · {t('no patch returned', '没有补丁返回')}</text>
+          <text x="24" y="480" class="mono">stages.thinker.tp_size</text>
+          <text x="24" y="502" class="mono">expects an integer, got a float ({TP_SIZE_FLOAT_TEXT})</text>
+        {/if}
+        {#if phase >= 4}
+          <rect data-type-comparison x="12" y="538" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="556" class="tag strong">{t('Same field, different value types', '同一字段，不同的值类型')}</text>
+          <rect x="24" y="568" width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text data-type-accepted x="40" y="578" class="tag">{TP_SIZE_INT_TEXT} · int → {t('accepted', '接受')}</text>
+          <rect x="24" y="600" width="10" height="10" rx="2" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <text data-type-boolean-refused x="40" y="610" class="tag">true · bool → {t('rejected', '拒绝')}</text>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Integer 32 passes gate 2 only; later validation still applies.', '整数 32 只通过第二关；后续校验仍会执行。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Bool is refused on this int field; bool-enabled fields differ.', '这个 int 字段拒绝 bool；允许 bool 的字段另算。')}</text>
+      {:else if step === 10}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('One set key reaches gate 3', '同一个设置键走到第三关')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('factory.* = values meant for the stage factory', 'factory.* = 准备交给 stage 工厂的值')}</text>
