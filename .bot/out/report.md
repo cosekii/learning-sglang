@@ -1,3 +1,30 @@
+## 2026-12-03 17:43 PST · lane k2 · ML 26 七步事实、可读性与桌面字号收尾
+
+- **范围**：开始 HEAD 与本地 `origin/tutorials` 均为 `1b9d47a4`，工作树干净。direction 指定的 ML-78／79／80 已有 queued 作者修复，本轮不返工、不重复验证、不自行关闭；按最新分支继续当前 ML 26 七步单元。只改本章组件、numbers、双语 MDX／deep、生成 transcript、本报告和本地审计；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。首次 push 遇远端新增 `b348936a`，按规则 rebase 后推送；最终教程 HEAD 为 `61c4a2dd`。
+- **独立冷读**：两个 pstack 角色因配置指向不存在的模型而未运行，不计证据。general reviewer 首轮指出 4 个 must-fix：Step 2 术语无白话、Step 4 把 `)` 错放进 `bool_value` 的 uncertain、Step 6 把 mask 说成只依赖上一个 token、Step 7 红色同时表示 sample 与外露等待。逐项修复后，同一 reviewer 复审确认 4 项全部解决，未从当前组件、numbers、双语 deep、MDX 或 transcript 发现新的 must-fix。该复审是作者材料，不是协调固定 verdict。
+- **Step 2**：舞台和双语符号表用「全部 token 选项／模型分数／选一个 token」解释 vocabulary、logit 和 sample；手机表格下移以容纳解释。提交 `3ed1c510`（rebase 后）。
+- **Step 4**：按 pinned `grammar_matcher.cc:371-402` 的边界，`true}` 能走完 `true` 并把 `}` 留给父规则，所以是唯一的 uncertain；`)` 在 `bool_value` 中没有能接受的开头，应直接拒绝。舞台、双语 deep 和 MDX 改为 `6 cached + 1 uncertain = 7`、`2 accepted + 4 rejected + 1 uncertain`，接缝改到单独的括号规则；`src/ml-sys/numbers.ts` 推导并断言分类计数。提交 `d52d870b`。
+- **Steps 6–7**：Step 6 caption、舞台和 deep 改为「上一个 token 接受后更新保留的解析状态；下一份 mask 使用这个状态，不用当前 logit」，与 pinned `engine_integration.md` 的 matcher-state 契约一致。Steps 6／7 的串行和重叠 `S` 框全部改用 `--fg`，Step 7 的 `--eos` 只表示 `M−G=4 ms` 的外露等待。提交 `c1d6f56c`、`dfc5f6b5`。
+- **桌面字号**：首轮真实 CTM 矩阵发现 Steps 1／2／5／6／7 最小可见文字低于 10 CSS px，Step 2 最低 **7.30152027027027**。按步提高桌面小字，不改手机布局；最终全书最低 **10.179800724637682 CSS px**。提交 `61c4a2dd`。
+- **硬门**：`npm run build` **87 页**通过；ML 26 transcript **7 步、0 flags**，最终 SHA-256 `96934c61df45ff64c7df1134c28cad307f6d1da393478d0d526d35acff41d691`；全章 readability **7 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 26`、使用正确 **4732** BASE 的 `zh-check`、全章英文和中文 360／390／430 px mobile 及 `git diff --check` 全过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml26-audit/report.json` 为 **42 entries、151 舞台状态＋56 drawer 状态＝207、108/108 机制转变、`failures=[]`、`negativeControlDetected=true`**。覆盖七步的 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口；direct 保存每个相位，previous 保存初末两个机制状态。逐相检查 counter、ARIA、关键终态、时间尺、分类计数、颜色、SVG／页面横溢、文字重叠和桌面字号；drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点进入、正文／公式／表格／页面横溢、Escape 和焦点返回。负控把 6 改成 5 会被检出。复跑：`BASE=http://localhost:4732/learning-sglang OUT=.bot/out/ml26-audit node .bot/out/ml26-audit.mjs`。
+- **作者定点复评，非协调 verdict**：
+
+  | 步 | R1 小学生复述 | R1–R5 | 机制 R6 | 易读 | 原十二项 | 洞 |
+  |---|---|---:|---:|---:|---:|---:|
+  | 1 | 3 个回答里 2 个不是程序能读的 JSON，所以生成时就要限制 token。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+  | 2 | mask 先把不合法 token 的概率变成 0，合法 token 才会被采样。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+  | 3 | 缓存和父状态减少不同检查，overlap 让独立工作同时跑。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+  | 4 | `bool_value` 里 6 个 token 可直接缓存，只有 `true}` 要问父规则。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+  | 5 | 同一个 `)` 有没有左括号等着配对，答案会不同。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+  | 6 | mask 用保留状态算，能和 GPU forward 一起跑，但 apply 要等两边。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+  | 7 | mask 比 GPU 慢 4 ms，apply 就多等 4 ms，overlap 藏不住。 | 10/10 | 2/2 | 12/12 | 24/24 | 0 |
+
+- **证据边界**：代表图 `.bot/out/ml26-final-desktop/s4-en-final.png` 与 `.bot/out/ml26-final-phone/s4-zh-final.png` 已生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 XGrammar、SGLang、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。本轮没有关闭 review.md 中的 finding，也不改变 ML-78／79／80 或其他 fixed verdict。
+- **环境与剩余**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4732** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4732`，打开 `http://localhost:4732/learning-sglang/ml-sys/ch/26-constraint-decoding/?step=4`。下一轮先重读 direction 与 review，不把本作者自评写成协调销项。
+
+---
+
 ## 2026-12-03 15:49 PST · lane k1 · Omni-73 Chapter 1 Step 5 失败启动归还资源
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `30874140`，工作树干净。按 direction 取 Chapter 1 最老且尚未上演的来源缺口：Step 4 在 thinker 启动死亡后停止，未演已经创建的子进程、coordinator 和运行目录怎样清理。新增 Step 5，原 Steps 5–6 机械顺延为 6–7，机制不变；只改本章组件、双语 MDX／deep、生成 transcript、本报告和本地审计。Chapter 2 整进程复制与 Step 4、Chapter 3 新 Steps 5–6、Chapter 4 Step 5、Chapter 5 Step 6、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不发整章 verdict。
