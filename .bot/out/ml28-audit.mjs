@@ -5,13 +5,15 @@ const base = process.env.BASE || 'http://localhost:4736/learning-sglang';
 const chapter = `${base}/ml-sys/ch/28-dp-attention-load-balancing/`;
 const out = process.env.OUT || '.bot/out/ml28-audit';
 const finalPhases = [5, 4, 3, 3, 5, 5];
+const mechanismSteps = new Set([2, 4]);
+const heldRevealSteps = new Set([1, 3, 5, 6]);
 const PHASE_MS = 1100, REST_MS = 2800;
 mkdirSync(out, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
 const states = [];
 const stageEntries = new Set();
-let mechanismTransitions = 0, mechanismChecks = 0;
+let mechanismTransitions = 0, mechanismChecks = 0, heldRevealTransitions = 0, heldRevealChecks = 0;
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
 const probe = `(() => {
@@ -82,7 +84,7 @@ function checkStage(state, step, wanted, combo, name) {
   check(!state.captionClipped && state.pageOverflow <= 1, `${name} p${wanted}: caption or page overflow`);
   check(state.minFont >= 10, `${name} p${wanted}: font ${state.minFont}`);
   check(state.overlap === 0 && state.outside === 0, `${name} p${wanted}: overlap=${state.overlap} outside=${state.outside}`);
-  check(state.loops === ![3, 5, 6].includes(step), `${name} p${wanted}: incorrect loops badge`);
+  check(state.loops === mechanismSteps.has(step), `${name} p${wanted}: incorrect loops badge`);
   if (step === 2) check(state.rrCounter === `counter = ${Math.min(wanted, 3)}`, `${name} p${wanted}: counter ${state.rrCounter}`);
   if (step === 4) check(state.messageCounter === `counter = ${wanted >= 1 ? 0 : 3}`, `${name} p${wanted}: counter ${state.messageCounter}`);
   if (step === 3) {
@@ -128,12 +130,15 @@ try {
           if (wanted === finalPhases[step - 1]) writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
         }
         for (let i = 1; i < signatures.length; i++) {
-          mechanismChecks++;
+          const mechanism = mechanismSteps.has(step);
+          if (mechanism) mechanismChecks++;
+          else heldRevealChecks++;
           const changed = signatures[i] !== signatures[i - 1];
-          check(changed, `${name}: no mechanism change before state ${i}`);
-          if (changed) mechanismTransitions++;
+          check(changed, `${name}: no ${mechanism ? 'mechanism' : 'held-reveal'} change before state ${i}`);
+          if (changed && mechanism) mechanismTransitions++;
+          if (changed && !mechanism) heldRevealTransitions++;
         }
-        if (entry === 'direct' && combo.name === 'en-desktop' && [3, 5, 6].includes(step)) {
+        if (entry === 'direct' && combo.name === 'en-desktop' && heldRevealSteps.has(step)) {
           await sleep(PHASE_MS + REST_MS + 500);
           const state = await page.evaluate(probe);
           const holdName = `hold-s${step}-en-desktop`;
@@ -234,7 +239,7 @@ const entries = stageEntries.size;
 const stageStates = states.filter((state) => state.step).length;
 const deepStates = states.filter((state) => state.name?.startsWith('deep-')).length;
 const holdStates = states.filter((state) => state.entry === 'hold').length;
-const summary = { failures, entries, stageStates, deepStates, holdStates, mechanismTransitions, mechanismChecks };
+const summary = { failures, entries, stageStates, deepStates, holdStates, mechanismTransitions, mechanismChecks, heldRevealTransitions, heldRevealChecks };
 writeFileSync(`${out}/report.json`, JSON.stringify({ ...summary, states }, null, 2));
 console.log(JSON.stringify(summary, null, 2));
 process.exit(failures.length ? 1 : 0);
