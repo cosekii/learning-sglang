@@ -7245,12 +7245,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **② 80% 分母**：`editRatio` 是改前／改后输入框的 Levenshtein 距离除以**整段粘贴结果**的字符数，不是被改单词（`propose.go:149-155`）。舞台由「changed 80% or less」改为「edits ≤ 80% of the paste」（双语，桌面＋手机），ARIA、双语 deep、双语 MDX 同步。deep 加算例：`please call Preeya about the design review`（42 字）改 `Preeya→Priya` 是 2 次编辑，`2 ÷ 42 ≈ 4.8%` 留下；反例：`Priya`（5 字）整个换成 `Kubernetes` 是 9 次编辑，`9 ÷ 5 = 1.8 > 0.8` 当重写丢掉。仍写明词条最多四词。
 - **③ 扫描动画**：Step 10 不再全部压在 `phase>=4`。五相逐步变化：p0 30 条没读、等扫描；p1 取 12 条；p2 模型「asks for names and terms」；p3 本地过滤「keeps 3 names」；p4 没读变 `30 − 12 = 18`、虚线标记从 278→442（桌面）／158→202（手机）右移、3 条建议出现。新增 `.bot/out/voxt08-learn-audit.mjs` 断言 p0=30、p2 有 12 条且仍非 18、p4=18 且标记右移、建议只在 p4 出现，覆盖语言／视口／入口矩阵。
 - **④ deep 与舞台一致**：舞台模型框改为「asks for names and terms」，并在模型框下加「the dictionary is not sent」，deep 的 On the stage 同步这两点；不再只在 deep 声称。
-- **⑤ 常量不再绕过**：显示的 30 s、0.9 s、1 s、300、80%、12、320、30、18、3、200、500、90 全部由 `VOXT_LEARN_*` 渲染，`30 − 12 = 18` 由 `SCAN_UNREAD − SCAN_BATCH` 推导；`VOXT_LEARN_SCAN_FOUND` 用于「keeps 3 names」。14 个常量全部被读取。
+- **⑤ 常量不再绕过（含复审第二轮补扫）**：显示的 30 s、0.9 s、1 s、300、80%、12、320、30、18、3、200、500、90 全部由 `VOXT_LEARN_*` 渲染，`30 − 12 = 18` 由 `SCAN_UNREAD − SCAN_BATCH` 推导。复审第二轮补扫后，Step 10 的两条 caption 也改用 `${VOXT_LEARN_SCAN_BATCH}`，Step 9／10 的 ARIA 数字改由常量插值，桌面「three names」改用 `${VOXT_LEARN_SCAN_FOUND}`；`VOXT_LEARN_SCAN_FOUND` 还用于「keeps 3 names」。14 个常量全部被读取。
 - **⑥ 评分与证据（作者自评，非协调 verdict；协调可另定）**：
   - **Step 9**：R1–R6 = 2/2/2/2/2/2 = **12/12**；十二项 **23/24**（扣第 2 项：台上「edits ≤ 80% of the paste」偏抽象，`2 ÷ 42` 算例在 deep）。R1 小学生复述：「你改对一个词，Voxt 记下来问你要不要加进词典。」冷读问题：30 秒后就不看了吗（deep 写明 watch 到时结束）、300 字是哪里（光标前后）、80% 是谁的（整段粘贴）——均在本步或 deep 有答案，**洞 0**。最差两条：第 2 项、第 4 项（算例不在台上）。
   - **Step 10**：R1–R6 = **12/12**；十二项 **23/24**（扣第 1 项：开场只写「只发没读过的」，没先给「重读全部历史」的代价）。R1 复述：「Voxt 每 12 条读一遍没读过的历史，把找到的名字列成建议。」冷读问题：12 条怎么选（最旧优先）、30−12=18（台上算式）、建议为什么不进词典（还要点添加）、词典会发吗（不发）、停了会丢吗（保留）——**洞 0**。最差两条：第 1 项、第 2 项。
-  - **机制动画矩阵**：2 语言（en／zh）× 2 视口（1440×900／390 手机）× 2 入口（`?step=N` 直开／上一步→本步）× 2 步，各自 p0 与末相，Step 10 另拍中间相 p2；**206 assertions、failures=0**。1440×900 逐可见 SVG `<text>` 按 CTM 实测最低 **10.390625 CSS px**（en Step 10），Step 9 为 **10.999997**；均 ≥10。
+  - **机制动画矩阵（复审第二轮修正后重跑）**：2 语言（en／zh）× 2 视口（1440×900／390 手机）× 2 入口 × 2 步，各自 p0 与末相，Step 10 另拍中间相 p2；**206 assertions、failures=0**。上一版 Step 10 的 `previous` 也重开 `?step=10`，已改为与 Step 9 同一模式：direct 重开，previous 从已载入的 Step 9 按 ArrowRight；p0／p2／p4 截图改为各自 `readStage` 后立即截取（旧版都在 p4 后截，已重生成）。1440×900 逐可见 SVG `<text>` 按 CTM 实测最低 **10.390625 CSS px**（en Step 10），Step 9 为 **10.999997**；均 ≥10。
   - **deep drawer**：Step 9／10 × en／zh × 360／390／430 = **12 个手机组合** + 2 个 1440×900 打开组合；`aria-expanded=true`、面板打开、焦点在面板内、`.deep-body` 与 document 横溢均 **0**、无 KaTeX error／raw `$$`。桌面打开时 caption **2.9996 行 ≤3**，舞台字号仍 ≥10。
   - 截图与 JSON：`.bot/out/voxt08-learn/`（`report.json`、各 p0／p2／p4 与 drawer 图）。
 - **硬门（本工作树 local node_modules，dev 4323；4321／4322 被其他线占用）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 transcript`（base 4323）**11 steps**、无 flag；`deep-check 8` ok（11 步）；`zh-check 8` all clear；`mobile ONLY=8` 360／390／430 no layout breaks；`STEP=9／10 LANG=zh mobile` 均过；`STEP=9／10 readability` 各 0 机械问题；`voxt08-focus-audit.mjs`（改指 `?step=11`）**49 assertions, failures=0**；`voxt08-learn-audit.mjs` **206 assertions, failures=0**。
 - **证据边界**：本模型无图像输入，未目检 PNG，未声称视觉通过；结论来自 pinned `3a31bd72` 与 `2748ec0b` 源码、重生成 transcript、真实 DOM 几何、机械门与上述审计。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。
+
+---
+
+## 2026-12-03 · lane d · 复审整改（第二轮）Voxt Ch.8 Steps 9／10：入口、截图、常量、deep 同步
+
+- **触发**：复审在 `7c7dce40` 上再指出 4 条。本轮只修这 4 条；开始 HEAD／`origin/tutorials` 为 `7c7dce40`，工作树干净。
+- **① previous 入口**：`.bot/out/voxt08-learn-audit.mjs` 原来 Step 10 一律 `open(page, lang, 10)`，于是 direct 与 previous 都重开 `?step=10`。现在与 Step 9 同模式：direct 重开 Step 10；previous 复用已载入的 Step 9 页面并按 ArrowRight 进入，`waitStepPhase(9, …)` 会验证确实到步。
+- **② 截图标错**：Step 9 原先把 p0／p4 两张都放在到达 p4 之后拍；Step 10 三张也都在 p4 后拍。现在每张在对应 `readStage` 之后、进入下一相之前立即截取，再重生成 `.bot/out/voxt08-learn/`；抽查 `en-desktop-direct-s9-p0` 与 `-p4`、`s10-p0/p2/p4` 五个文件哈希均不同。
+- **③ 常量补扫**：Step 10 两条 caption 的「12」改为 `${VOXT_LEARN_SCAN_BATCH}`；Step 9／10 ARIA 的 30／0.9／1／300／80／12／320／18／200／500／90 改由常量插值；桌面「three names／三个名字」改为 `${VOXT_LEARN_SCAN_FOUND}`。报告 ⑤ 的「全部由常量渲染」现在成立。
+- **④ deep 与舞台一致**：EN／ZH Step 10 的 `On the stage` 删去「历史说明写停止保留」这句，因为可见的历史说明只有 `30 − 12 = 18` 与标记右移；停止保留只在 `What one scan does` 里讲。
+- **硬门（dev 4322；4321 被其他线占用）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 transcript`（base 4322）**11 steps** 无 flag；`deep-check 8` ok（11 步）；`zh-check 8` all clear；`mobile ONLY=8` 三宽度 no layout breaks；`STEP=9／10 LANG=zh mobile` 均过；`STEP=9／10 readability` 各 0；`voxt08-focus-audit.mjs` **49 assertions, failures=0**；修正后 `voxt08-learn-audit.mjs` **206 assertions, failures=0**（含 direct／previous 两种入口）。
+- **证据边界**：本模型无图像输入，未目检 PNG；结论来自重生成 transcript、真实 DOM 文本／几何与上述审计。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。

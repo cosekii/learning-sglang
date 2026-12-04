@@ -57,8 +57,10 @@ for (const [lang, langName] of [['en', 'en'], ['zh', 'zh']]) {
         else { await open(page, lang, 8); await waitStepPhase(page, 7, 0); await page.press('ArrowRight'); }
         await waitStepPhase(page, 8, 0);
         const p0 = await readStage(page);
+        writeFileSync(join(out, `${langName}-${vp}-${entry}-s9-p0.png`), await page.screenshot());
         await waitStepPhase(page, 8, 4);
         const p4 = await readStage(page);
+        writeFileSync(join(out, `${langName}-${vp}-${entry}-s9-p4.png`), await page.screenshot());
         const tag = `${langName}-${vp}-${entry}-s9`;
         check(`${tag} p0 hides the fix`, !p0.texts.some((t) => t.includes('call Priya.')), p0.texts);
         const hasAdd = (r) => r.texts.some((t) => t === 'Add' || t === '添加');
@@ -68,16 +70,18 @@ for (const [lang, langName] of [['en', 'en'], ['zh', 'zh']]) {
         check(`${tag} p4 shows the suggestion`, p4.texts.some((t) => t === 'Priya') && hasHeard(p4) && hasAdd(p4), p4.texts);
         check(`${tag} mechanism changes`, p0.texts.join('|') !== p4.texts.join('|'), { p0: p0.texts.length, p4: p4.texts.length });
         check(`${tag} desktop font floor`, vp !== 'desktop' || (p4.fontMin !== null && p4.fontMin >= 10), p4.fontMin);
-        writeFileSync(join(out, `${tag}-p0.png`), await page.screenshot());
-        writeFileSync(join(out, `${tag}-p4.png`), await page.screenshot());
 
-        await open(page, lang, 10);
+        if (entry === 'direct') await open(page, lang, 10);
+        else await page.press('ArrowRight');
         await waitStepPhase(page, 9, 0);
         const q0 = await readStage(page);
+        writeFileSync(join(out, `${langName}-${vp}-${entry}-s10-p0.png`), await page.screenshot());
         await waitStepPhase(page, 9, 2);
         const q2 = await readStage(page);
+        writeFileSync(join(out, `${langName}-${vp}-${entry}-s10-p2.png`), await page.screenshot());
         await waitStepPhase(page, 9, 4);
         const q4 = await readStage(page);
+        writeFileSync(join(out, `${langName}-${vp}-${entry}-s10-p4.png`), await page.screenshot());
         const tag10 = `${langName}-${vp}-${entry}-s10`;
         const unread = (r, n) => r.texts.some((t) => t.includes(`${n} results not read yet`) || t.includes(`${n} 条结果没读`) || t.includes(`${n} not read`) || t.includes(`${n} 条没读`));
         check(`${tag10} p0 shows 30 unread`, unread(q0, 30), q0.texts);
@@ -93,9 +97,6 @@ for (const [lang, langName] of [['en', 'en'], ['zh', 'zh']]) {
         check(`${tag10} mark advances`, q0.mark !== null && q4.mark !== null && q4.mark > q0.mark, { from: q0.mark, to: q4.mark });
         check(`${tag10} mechanism changes`, q0.texts.join('|') !== q4.texts.join('|'), { p0: q0.texts.length, p4: q4.texts.length });
         check(`${tag10} desktop font floor`, vp !== 'desktop' || (q4.fontMin !== null && q4.fontMin >= 10), q4.fontMin);
-        writeFileSync(join(out, `${tag10}-p0.png`), await page.screenshot());
-        writeFileSync(join(out, `${tag10}-p2.png`), await page.screenshot());
-        writeFileSync(join(out, `${tag10}-p4.png`), await page.screenshot());
       } finally { await page.close(); }
     }
   }

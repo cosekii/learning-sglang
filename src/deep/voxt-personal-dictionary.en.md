@@ -457,7 +457,7 @@ The other road reads old transcriptions instead of the field. Step 10 follows on
 - The batch box takes 12 unread results, each cut to its first 320 characters. The line under the model box says the dictionary is not sent.
 - The model box is the language model Transcribe uses, asked by a fixed prompt for names and terms.
 - The filter box drops generic words, reference phrases, route and transport numbers, and names the model made up; it keeps 3 names.
-- The bottom box holds those 3 suggestions. The note under the history shows the post-batch count and the moved mark, and says stopping keeps what it found.
+- The bottom box holds those 3 suggestions. The note under the history shows the post-batch count and the moved mark.
 
 ### What one scan does
 
