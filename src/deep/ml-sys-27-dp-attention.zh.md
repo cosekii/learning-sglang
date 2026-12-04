@@ -117,6 +117,50 @@ TP 基线中每卡都重复 A–D，所以只有四个不同请求。DP 则能�
 
 ### 接下来
 
-本章在此分清请求容量与吞吐量，不声称已有性能实测结果。
+第 4 步构造一个混合批次，数出 prefill、decode 与空闲 worker 各自贡献的激活行数。
 
 来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:14-16,52`。
+
+## 第 4 步 · 各卡批次不同，激活行数也不同
+
+**一句话。** 四个 worker 分别贡献 3、1、0、2 行激活，因为 prefill 数 prompt 位置，decode 数请求，空闲没有本地请求。
+
+### 图上是什么
+
+- 这是独立于第 1–3 步的新构造例。舞台写明归属：E→rank 0，F→rank 1，G+H→rank 3，rank 2 空闲。
+- 一行激活保存一个 token 位置当前的数。历史 KV 仍留在请求的 attention worker 上。蓝色小格逐行表示激活，KV 工作另用文字表示，不共用一张蓝卡。
+- rank 是 GPU worker 编号。动画依次出现 prefill E、decode F、空闲和 decode G+H。prefill E 写入三份新历史，每个 decode 请求追加一份。
+- 空闲卡有 0 行，没有本地 KV 工作，但它的 0 仍属于共享计数列表。每相把一个 rank 的计数写进四份列表，包括 rank 2 的 0。完整列表为 `global_num_tokens = [3,1,0,2]`，合计六行。
+
+### 公式与符号
+
+$$n_r=\begin{cases}e_r,&\text{prefill}\\b_r,&\text{decode}\\0,&\text{idle 或无本地批次}\end{cases},\qquad N=\sum_{r=0}^{3}n_r$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r$ | GPU worker rank | 构造批次的 0–3 |
+| $e_r$ | 一个 prefill 批次的 prompt 位置数 | 请求 E 的三个位置 |
+| $b_r$ | 一个 decode 批次的请求数 | F 为 1，G+H 为 2 |
+| $n_r$ | rank $r$ 贡献的新激活行数 | scheduler 按模式计算的 token 数 |
+| $N$ | 补格前的有效行总数 | 四个计数之和 |
+
+### 代入图上的数
+
+| rank | 模式 | $n_r$ | 本地 KV 工作 |
+|---:|---|---:|---|
+| 0 | prefill E | $e_0=3$ | 写入三份新历史 |
+| 1 | decode F | $b_1=1$ | 读 F 并追加一份 |
+| 2 | 空闲 | 0 | 没有本地 KV 工作 |
+| 3 | decode G+H | $b_3=2$ | 读 G、H，各追加一份 |
+
+所以 $N=3+1+0+2=6$。没有本地批次时与图上的空闲行一样取 0。
+
+### 范围
+
+这是初版 scheduler 的非投机 decode 计数规则，不是实际时间安排，也不代表所有后续配置。舞台只讲 scheduler 的计数 all-gather，不展开激活补格，也不对全空轮次作结论。
+
+### 接下来
+
+本章在此明确六个有效行，并展示每卡都收到同一份计数列表，不展开激活缓冲区布局。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:196-257`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`。

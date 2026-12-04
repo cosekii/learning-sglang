@@ -117,6 +117,50 @@ This is a KV-only capacity account with equal-size requests and an even assignme
 
 ### Next
 
-This chapter closes by separating request capacity from throughput. It does not claim a measured performance result.
+Step 4 constructs a mixed local batch and counts the activation rows that prefill, decode and idle workers contribute.
 
 Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:14-16,52`.
+
+## Step 4 · Different local batches, different row counts
+
+**One sentence.** The four workers contribute 3, 1, 0 and 2 activation rows because prefill counts prompt positions, decode counts requests and idle has no local request.
+
+### On the stage
+
+- This is a new constructed example, independent of Steps 1–3. The stage names its ownership map: E→rank 0, F→rank 1, G+H→rank 3, and rank 2 idle.
+- An activation row holds the current numbers for one token position. Historical KV remains on the request's attention worker. Blue squares show individual activation rows; KV operations are separate text, not blue cards.
+- Rank is the GPU worker number. The phases reveal prefill E, decode F, idle and decode G+H. Prefill E writes three new histories; each decode request appends one.
+- Idle has zero rows and no local KV work, but its scalar still belongs in the shared count list. Each phase writes one rank's count into all four lists, including rank 2's zero. The completed list is `global_num_tokens = [3,1,0,2]`, totaling six rows.
+
+### Formula and symbols
+
+$$n_r=\begin{cases}e_r,&\text{prefill}\\b_r,&\text{decode}\\0,&\text{idle or no local batch}\end{cases},\qquad N=\sum_{r=0}^{3}n_r$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r$ | GPU worker rank | 0–3 in this constructed batch |
+| $e_r$ | Prompt positions in a prefill batch | Three for request E |
+| $b_r$ | Requests in a decode batch | F has 1; G+H has 2 |
+| $n_r$ | New activation rows contributed by rank $r$ | Scheduler's mode-specific token count |
+| $N$ | Total valid rows before padding | Sum of the four counts |
+
+### The numbers on the stage
+
+| Rank | Mode | $n_r$ | Local KV work |
+|---:|---|---:|---|
+| 0 | Prefill E | $e_0=3$ | Write three new histories |
+| 1 | Decode F | $b_1=1$ | Read F and append one |
+| 2 | Idle | 0 | No local KV work |
+| 3 | Decode G+H | $b_3=2$ | Read G and H; append one to each |
+
+Thus $N=3+1+0+2=6$. The empty local-batch case maps to the same zero as the visible idle row.
+
+### Scope
+
+This is the initial scheduler's non-speculative decode rule, not a wall-clock schedule or a universal rule for every later configuration. The stage covers only the scheduler's count all-gather. It does not describe activation padding or make a claim about an all-empty round.
+
+### Next
+
+This chapter closes by naming the six valid rows and showing that every rank receives the count list. It does not describe the activation buffer layout.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:196-257`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/scheduler.py:405-443`.

@@ -36,6 +36,15 @@
     footZh: '只算 KV · 请求等长 · 权重、缓冲区与负载不均另计。',
     mobileFoot: 'KV only · weights and buffers excluded.', mobileFootZh: '只算 KV · 权重与缓冲区另计。',
     phaseCount: 4, desktopH: 680, phoneH: 1010,
+  }, {
+    caption: 'One rank prefills E, two decode, one idles. Their activation rows are 3, 1, 0, and 2.',
+    captionZh: '一卡 prefill E，两卡 decode，一卡空闲。激活行数是 3、1、0、2。',
+    title: 'Different local batches, different row counts', titleZh: '各卡批次不同，激活行数也不同',
+    mobileTitle: 'Prefill · decode · idle', mobileTitleZh: 'prefill · decode · 空闲',
+    foot: 'New constructed example · initial scheduler · no wall-clock timing.',
+    footZh: '新构造例 · 初版 scheduler · 不表示实际耗时。',
+    mobileFoot: 'Constructed batch · no wall-clock timing.', mobileFootZh: '构造批次 · 不表示实际耗时。',
+    phaseCount: 6, desktopH: 680, phoneH: 940,
   }];
   let step = $state(0);
   $effect(() => {
@@ -87,6 +96,12 @@
     ? { x: 20, y: after ? 500 : 140, w: 260, h: 330 }
     : { x: after ? 380 : 40, y: 150, w: 300, h: 340 };
   const capacityBarMax = $derived(phone ? 220 : 260);
+  const localBatches = [
+    { mode: 'prefill E', work: '3 prompt positions', workZh: '3 个 prompt 位置', kv: 'write 3 new histories', kvZh: '写入 3 份新历史' },
+    { mode: 'decode F', work: '1 request × 1 position', workZh: '1 个请求 × 1 个位置', kv: 'read F · append 1', kvZh: '读 F · 追加 1' },
+    { mode: 'idle', work: 'no local request', workZh: '没有本地请求', kv: 'no local KV work', kvZh: '没有本地 KV 工作' },
+    { mode: 'decode G + H', work: '2 requests × 1 position', workZh: '2 个请求 × 各 1 个位置', kv: 'read G, H · append 1 each', kvZh: '读 G、H · 各追加 1' },
+  ];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -180,6 +195,34 @@
           <text x={W / 2} y={phone ? 950 : 624} text-anchor="middle" class="result">{t('capacity ×4 · throughput = ?', '容量 ×4 · 吞吐 = ?')}</text>
         </g>
       {/if}
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="54" class="label">{phone ? t('New example · activation = current numbers', '新构造例 · 激活 = 当前的数') : t('New constructed example · activation row = current numbers for one token position', '新构造例 · 激活行 = 一个 token 位置当前的数')}</text>
+        <text x={phone ? 18 : 30} y="82" class="small">E → 0 · F → 1 · G + H → 3 · rank 2 {t('idle', '空闲')}</text>
+        <text x={phone ? 18 : 30} y="110" class="small">{phone ? t('prefill = prompt · decode = 1 each · idle = none', 'prefill = 新位置 · decode = 每请求 1 · 空闲 = 无') : t('prefill = new prompt positions · decode = one per request · idle = no request', 'prefill = 新 prompt 位置 · decode = 每请求一个 · 空闲 = 没请求')}</text>
+        <text x={phone ? 18 : 30} y="138" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('new activation row · KV work is separate text', '新激活行 · KV 工作另用文字表示')}</text>
+        {#each localBatches as batch, rank}
+          {@const y = phone ? 166 + rank * 125 : 166 + rank * 82}
+          <g opacity={phase >= rank + 1 ? 1 : 0} class="reveal">
+            <rect data-local-batch={rank} x={phone ? 18 : 40} {y} width={phone ? 264 : 640} height={phone ? 108 : 66} rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x={phone ? 32 : 58} y={y + 25} class="small strong">rank {rank} · {batch.mode}</text>
+            <text x={phone ? 32 : 210} y={y + (phone ? 52 : 25)} class="tiny">{t(batch.work, batch.workZh)}</text>
+            <text x={phone ? 32 : 210} y={y + (phone ? 76 : 49)} class="tiny">{t(batch.kv, batch.kvZh)}</text>
+            <text data-local-rows={rank} x={phone ? 166 : 560} y={y + (phone ? 98 : 42)} text-anchor="end" class="small strong">{D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
+            {#each Array(D.localRows[rank]) as _, j}
+              <rect data-activation-row={`${rank}-${j}`} x={phone ? 180 + j * 22 : 580 + j * 22} y={y + (phone ? 82 : 28)} width="18" height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/each}
+          </g>
+        {/each}
+        <text x={W / 2} y={phone ? 690 : 510} text-anchor="middle" class="small strong">{phase === 0 ? phone ? t('count all-gather · every rank shares its count', '计数 all-gather · 每卡都共享计数') : t('count all-gather · each rank will send its count to every rank', '计数 all-gather · 每卡将把自己的计数发给所有卡') : t(`count all-gather · rank ${Math.min(phase - 1, 3)} sends ${D.localRows[Math.min(phase - 1, 3)]} to every rank`, `计数 all-gather · rank ${Math.min(phase - 1, 3)} 把 ${D.localRows[Math.min(phase - 1, 3)]} 发给所有卡`)}</text>
+        {#each D.localRows as _, rank}
+          <rect data-count-gather={rank} x={phone ? 18 + (rank % 2) * 140 : 40 + rank * 160} y={phone ? 720 + Math.floor(rank / 2) * 55 : 540} width={phone ? 124 : 150} height="42" rx="7" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 30 + (rank % 2) * 140 : 52 + rank * 160} y={phone ? 738 + Math.floor(rank / 2) * 55 : 566} class="tiny">rank {rank} · [{D.localRows.map((count, sender) => phase >= sender + 1 ? count : '?').join(',')}]</text>
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 850 : 620} text-anchor="middle" class="result">global_num_tokens = [{D.localRows.join(', ')}]</text>
+          <text x={W / 2} y={phone ? 892 : 652} text-anchor="middle" class="small strong">{D.validRows} {t('valid rows · every rank has the complete list', '个有效行 · 每卡都有完整列表')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -196,7 +239,8 @@
   .reveal { transition: opacity 400ms; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
-    figure[data-animation-step="2"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="3"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

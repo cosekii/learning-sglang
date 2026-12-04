@@ -1149,7 +1149,7 @@ if (CONSTRAINT_DECODING.longSerialMs !== 22 || CONSTRAINT_DECODING.longOverlapMs
 // Chapter 27: constructed four-GPU DP-attention example from zero-to-sglang
 // Part III Chapter 4 §3 and the initial DP-attention implementation in PR #1970.
 const DP_LOCAL_ROWS = [3, 1, 0, 2];
-const DP_LOCAL_LABELS = [['A1', 'A2', 'A3'], ['B'], [], ['C', 'D']];
+const DP_LOCAL_LABELS = [['E1', 'E2', 'E3'], ['F'], [], ['G', 'H']];
 const DP_MAX_LOCAL_ROWS = Math.max(...DP_LOCAL_ROWS);
 const DP_HIDDEN_SIZE = 2;
 const DP_BF16_BYTES = 2;
@@ -1188,6 +1188,6 @@ if (DP_ATTENTION.baselinePhysicalKvGb !== 16 || DP_ATTENTION.dpPhysicalKvGb !== 
 if (DP_ATTENTION.validRows !== 6 || DP_ATTENTION.paddedRows !== 12 || DP_ATTENTION.paddingRows !== 6 || DP_ATTENTION.bufferBytesPerGpu !== 48 || DP_ATTENTION.validActivationBytes !== 24) {
   throw new Error('DP-attention gather-buffer arithmetic drifted');
 }
-if (DP_ATTENTION.gatheredOrder.join(',') !== 'A1,A2,A3,B,C,D' || DP_ATTENTION.sliceStarts.join(',') !== '0,3,4,4' || DP_ATTENTION.sliceEnds.join(',') !== '3,4,4,6') {
+if (DP_ATTENTION.gatheredOrder.join(',') !== 'E1,E2,E3,F,G,H' || DP_ATTENTION.sliceStarts.join(',') !== '0,3,4,4' || DP_ATTENTION.sliceEnds.join(',') !== '3,4,4,6') {
   throw new Error('DP-attention gather order or local slices drifted');
 }
