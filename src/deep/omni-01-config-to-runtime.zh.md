@@ -451,7 +451,7 @@ $$g=\texttt{stage.gpu}=0$$
 
 公开拒绝 fixture 没有写 `process`，所以只删掉它的 factory 行，随后还会遇到 `Non-TP stages must declare process` 报错。本构造例在两个分支都补上 `process: pipeline`，删除 factory 行后配置校验才能通过。
 
-随后，`resolve_stage_factory_arg_defaults()` 从 stage 的 placement 推导 `gpu_id`，`resolve_factory_signature_args()` 在签名声明时注入。GPU 上的工厂若没有声明 `gpu_id`，实现会报错，不能把省略当成永远安全。另外两个保留名和缺少这个签名的失败**不在本图展开**。
+随后，`resolve_stage_factory_arg_defaults()` 从 stage 的 placement 推导 `gpu_id`，`resolve_factory_signature_args()` 在签名声明时注入。GPU 上的工厂若没有声明 `gpu_id`，实现会报错，不能把省略当成永远安全。另外两个保留名**不在本图展开**。下一步展示缺少这个签名时的失败和 CPU 对照。
 
 ### 边界与出处
 
@@ -465,9 +465,66 @@ $$g=\texttt{stage.gpu}=0$$
 
 ### 接下来
 
-第 11 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+第 11 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
 
-## 第 11 步 · 程序和文件共用一包 engine 设置
+## 第 11 步 · GPU placement 需要接收 `gpu_id` 的参数
+
+> **一句话：** 只声明 `model_path` 的工厂在 GPU placement 时因 `gpu_id` 无处交付而报错；同一个工厂在 CPU 上只解析出 `model_path`，不包含 `gpu_id` 键。
+
+### 图上是什么
+
+- 公开测试对照共用 `model_path: dummy-model`、`process: pipeline`、`terminal: true`，没有 `factory.*` 或 `engine.*` 条目。fixture 工厂是 `runtime_factory_without_gpu_id`，签名里只有 `model_path`。
+- 两个面板只改变 placement。左边 GPU 面板写着 `gpu = 1`，右边 CPU 面板写着 `gpu = None`。placement 在左边提供 `model_path + gpu_id = 1`，右边只提供 `model_path`。
+- 两个面板随后检查同一个签名：`model_path only`。GPU 侧的红色行写着「`gpu_id` 无处可去」。下一相显示 `ValueError · no gpu_id parameter` 和 `_invoke() not reached`。
+- CPU 侧则完成参数解析：`model_path = dummy-model`，并标明 `gpu_id ABSENT`。这个键不存在，不是值等于 `None`。
+- 红色表示 GPU 值无法交付，蓝色表示 CPU 参数解析完成。六相依次显示共用 fixture、两种 placement、提供的值、签名检查、GPU 拒绝和 CPU 解析。
+
+### 公式
+
+$$P=\{\texttt{model\_path}\}$$
+
+$$g=1,\quad \texttt{gpu\_id}\notin P\implies E=1$$
+
+$$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P$ | fixture 工厂声明的参数 | `runtime_factory_without_gpu_id` 只有 `model_path` |
+| $g$ | placement 选择的主 GPU | GPU 分支为 1，CPU 分支为 `None` |
+| $E$ | 签名解析报错数 | GPU 分支的一个 `ValueError` |
+| $A$ | CPU 分支最终返回的工厂参数 | 包含 `model_path`，不包含 `gpu_id` |
+
+### 代入图上的数
+
+| placement | 与这个签名相关的值 | 结果 |
+|---|---|---|
+| `gpu = 1` | `model_path` 和 `gpu_id = 1` | `ValueError`；`_invoke()` 不会走到 |
+| `gpu = None` | 只有 `model_path` | 参数包含 `model_path`；`gpu_id` 不存在 |
+
+这里只列与这个单参数签名相关的值，不是 resolver 全部默认值的数量。默认值里还有 `max_audio_clip_s`，这个工厂不接受它，图中**没有展开**。
+
+### 为什么 GPU 失败而 CPU 能解析
+
+`resolve_stage_factory_arg_defaults()` 先放入 `model_path`，解析主 GPU 编号，再把它存到 `gpu_id`。`resolve_factory_signature_args()` 在注入默认值前检查工厂签名。GPU 编号非空、签名却没有 `gpu_id` 参数时会抛出 `ValueError`，所以参数解析在 `_invoke()` 调用工厂前停止。
+
+当 `gpu = None` 时，不会执行这个 GPU 专用报错。签名接受 `model_path`，所以返回参数包含 `dummy-model`，不会添加 `gpu_id` 键。本例没有 `replica_devices`，针对那种配置的另一项检查不在图中。
+
+公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 10 步用户写出的 `factory.gpu_id` 保留名，也不同于第 14 步的未知 `lookahead` 键。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- 共用 fixture 字段：`tests/unit_test/pipeline/test_runtime_adapter.py:32-41`。GPU 拒绝和 CPU 通过断言：`:141-155`。
+- 只有一个参数的 fixture 工厂：`tests/unit_test/fixtures/pipeline_fakes.py:268-269`。
+- placement 默认值和签名检查：`sglang_omni/config/runtime.py:149-171,174-211`；参数解析和主 GPU 推导：`:229-275`。
+- worker 在 `_invoke()` 前解析签名参数：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1308-1333</code>。
+
+### 接下来
+
+第 12 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+
+## 第 12 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -523,9 +580,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 12 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 13 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 12 步 · 第二关拒绝整数字段里的 float
+## 第 13 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -581,9 +638,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 13 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 14 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 13 步 · 第三关在工厂运行前拒绝
+## 第 14 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

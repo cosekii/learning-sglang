@@ -451,7 +451,7 @@ The factory signature declares `gpu_id` in both branches. The refusal therefore 
 
 The public refusal fixture omits `process`, so deleting only its factory line would hit the later `Non-TP stages must declare process` error. This constructed example adds `process: pipeline` to both branches. Validation can then pass after the factory line is removed.
 
-After removal, `resolve_stage_factory_arg_defaults()` derives `gpu_id` from stage placement. `resolve_factory_signature_args()` injects it when the signature declares it. A GPU-placed factory that does not declare `gpu_id` raises instead; omission is not harmless here. The other two reserved names and that missing-signature failure are **not expanded on this stage**.
+After removal, `resolve_stage_factory_arg_defaults()` derives `gpu_id` from stage placement. `resolve_factory_signature_args()` injects it when the signature declares it. A GPU-placed factory that does not declare `gpu_id` raises instead; omission is not harmless here. The other two reserved names are **not expanded on this stage**. The next step shows the missing-signature failure and its CPU control.
 
 ### Scope and sources
 
@@ -465,9 +465,66 @@ The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflic
 
 ### Next
 
-Step 11 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+Step 11 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
 
-## Step 11 · Code and file share one engine-settings mapping
+## Step 11 · GPU placement needs a `gpu_id` destination
+
+> **In one line:** A factory that declares only `model_path` raises on GPU placement because `gpu_id` has no destination, while the same factory resolves on CPU with `model_path` alone and no `gpu_id` key.
+
+### On the stage
+
+- The public test pair shares `model_path: dummy-model`, `process: pipeline`, `terminal: true`, and no `factory.*` or `engine.*` entries. The fixture factory is `runtime_factory_without_gpu_id`, whose signature contains only `model_path`.
+- Two panels change only placement. The GPU panel has `gpu = 1`; the CPU panel has `gpu = None`. Placement offers `model_path + gpu_id = 1` on the left and `model_path` only on the right.
+- Both panels then inspect the same signature: `model_path only`. On GPU, the red line says `gpu_id has no destination`. The next phase shows `ValueError · no gpu_id parameter` and `_invoke() not reached`.
+- The CPU panel resolves arguments instead: `model_path = dummy-model`, with `gpu_id ABSENT`. The key is absent, not present with value `None`.
+- Red marks the impossible GPU delivery; blue marks the resolved CPU arguments. The six phases reveal the shared fixture, the two placements, offered values, signature inspection, GPU refusal and CPU resolution.
+
+### Formula
+
+$$P=\{\texttt{model\_path}\}$$
+
+$$g=1,\quad \texttt{gpu\_id}\notin P\implies E=1$$
+
+$$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P$ | Parameters declared by the fixture factory | Only `model_path` in `runtime_factory_without_gpu_id` |
+| $g$ | Primary GPU chosen by placement | 1 in the GPU branch, `None` in the CPU branch |
+| $E$ | Signature-resolution errors | One `ValueError` in the GPU branch |
+| $A$ | Final factory arguments returned by the CPU branch | Contains `model_path`, not `gpu_id` |
+
+### The numbers on the stage
+
+| Placement | Values relevant to this signature | Result |
+|---|---|---|
+| `gpu = 1` | `model_path` and `gpu_id = 1` | `ValueError`; `_invoke()` not reached |
+| `gpu = None` | `model_path` only | Arguments contain `model_path`; `gpu_id` absent |
+
+These are the values relevant to the one-parameter signature, not a count of every default in the resolver. `max_audio_clip_s` is also present in the defaults but is not accepted by this factory and is **not drawn**.
+
+### Why GPU fails but CPU resolves
+
+`resolve_stage_factory_arg_defaults()` starts with `model_path`, resolves the primary GPU id, and stores that id under `gpu_id`. `resolve_factory_signature_args()` inspects the factory signature before injecting defaults. A non-null GPU id with no `gpu_id` parameter raises `ValueError`, so argument resolution stops before `_invoke()` can call the factory.
+
+With `gpu = None`, that GPU-specific raise does not run. The signature accepts `model_path`, so the returned arguments contain `dummy-model`. No `gpu_id` key is added. This example has no `replica_devices`; the separate guard for that configuration is not drawn.
+
+The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 10's user-written `factory.gpu_id` reservation and Step 14's unknown `lookahead` key.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Common fixture fields: `tests/unit_test/pipeline/test_runtime_adapter.py:32-41`. GPU refusal and CPU success assertions: `:141-155`.
+- Exact one-parameter fixture factory: `tests/unit_test/fixtures/pipeline_fakes.py:268-269`.
+- Placement defaults and signature checks: `sglang_omni/config/runtime.py:149-171,174-211`; argument resolution and primary-GPU derivation: `:229-275`.
+- Worker resolves signature arguments before `_invoke()`: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1308-1333</code>.
+
+### Next
+
+Step 12 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+
+## Step 12 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -523,9 +580,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 12 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 13 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 12 · Gate 2 refuses a float on an integer field
+## Step 13 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -581,9 +638,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 13 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 14 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 13 · Gate 3 rejects before the factory runs
+## Step 14 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 

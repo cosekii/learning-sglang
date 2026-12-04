@@ -108,6 +108,10 @@ export const PLACEMENT_RESERVED_NAMES = ['gpu_id', 'total_gpu_memory_fraction', 
 export const PLACEMENT_CONFLICT_NAMES = PLACEMENT_RESERVED_NAMES.filter((name) => name === 'gpu_id');
 export const PLACEMENT_CONFLICT_COUNT = PLACEMENT_CONFLICT_NAMES.length;
 
+// The public GPU/CPU pair for a factory without gpu_id in tests/unit_test/pipeline/test_runtime_adapter.py.
+export const MISSING_GPU_ID_TEST_GPU_ID = 1;
+export const MISSING_GPU_ID_MODEL_PATH = 'dummy-model';
+
 // The public engine-overrides merge example in tests/unit_test/pipeline/test_runtime_adapter.py.
 export const ENGINE_AUTHOR_SERVER_ARGS = { disable_cuda_graph: true };
 export const ENGINE_FILE_SERVER_ARGS = { mem_fraction_static: 0.72 };
