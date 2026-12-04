@@ -7753,3 +7753,20 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与清理**：未跑真实 Voxt、模型、上传或音频；未跑全站回归、辅助技术或主人最终验收。#4／#5 与视觉 R6 未目检，视觉 GO 归协调固定复审。自起的 dev server 在 4742，收尾停止；审计脚本在 `finally` 关闭自起的 headless Chrome。提交 `[d] Add Voxt appendix on reading a browser's front tab`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane d 在看完本书与台账后，按「下一章」给 Inside Voxt 追加附录第 27 章「读浏览器前台标签」：地址藏在被要求才建的页面树里及其 CPU／内存代价、`AXManualAccessibility→AXEnhancedUserInterface` 的回退、ax-focus／ax-document／ax-weburl 三探针加 150 ms 重试、1／2／5 秒退避与离开名单关开关，源码 pinned `9c991bf8`。build 92 页、transcript 两次 SHA `ba7d9934…`、readability／deep-check 27／zh-check／mobile 全过；舞台审计 30 状态、drawer 32 状态均 `failures=[]`、桌面最低 10.613 CSS px。视觉 #4／#5 无图像能力，留协调复审。
+
+## 2026-12-03 · lane d · 复审修正：Voxt 27 附录的来源口径、同尺度时间线、接缝、证据与草稿状态
+
+- **触发与范围**：复审在 `f94c44d2` 指出七类问题，均已处理。开始 HEAD＝`origin/tutorials`＝`f94c44d2`。只改本章组件、`src/voxt/numbers.ts`、双语 deep、MDX、生成 transcript、`src/components/voxt/SettingsPage.svelte` 的末步接缝与 ARIA、其生成 transcript、`src/voxt/chapters.ts` 的 ready、`transcript/README.md`、评分卡、两个审计脚本和本报告；第 1 本受保护英文、其他书与 `.bot/memory/` 未动。
+- **① 来源口径**：地址有两个读者——应用增强规则比较 `host + path`（`Voxt/internal/appctx/url.go:11-20,152-164`），会议检查 `meetdetect.Web` 只比域名；删掉台上、ARIA、双语 deep、MDX 里「只用于匹配／只比域名」的绝对说法，改为分别写清两个读者，仍保留「不保留、从不发给模型」。
+- **② 统计口径**：把 CPU／RSS 从「p95」改成「三次采样的中位数」，p95 只用于每帧时间；「开着」一格改为 `On + URL retries`，并说明这一格包含读地址重试，不能再把差当成开关单独造成。`numbers.ts` 注释同步。
+- **③ 建树时间**：由「最多 2 秒」改为「大约 2 秒」的观察值，常量改名 `VOXT_BROWSER_TREE_BUILD_OBSERVED_MS`，deep／MDX 同步。
+- **④ 录音前提与每进程一次**：第 4 步 caption、舞台标题、ARIA、双语 deep 都写明「浏览器在录音、标签读不到或不是会议网页」；修正中文 deep 把条件说反的句子。每进程一次改为切前台一次、重试一次两次分开的认领（`Browser.swift:57-60`、`ManualAccessibility.swift:13-18,39-44`），MDX 与 deep 同步。
+- **⑤ 台上／图外对齐**：第 2 步的 0.3 秒、第 3 步的 0.3 秒与 2 秒从「代入图上的数」移进「推算 · 图上没画」。
+- **⑥ 同尺度时间线**：第 4 步改用累计 0／1／3／8／13 秒，桌面与手机的刻度线位置都按 1:2:5:5 画；审计按渲染后的文字中心算出间距并断言比例。
+- **⑦ 接缝**：`SettingsPage.svelte` 末步 caption、桌面／手机收尾、ARIA 与双语 deep `Next` 都指向浏览器前台标签；重生成设置页 transcript，逐字显示该问题。
+- **⑧ 证据**：`.bot/out/voxt27-audit.mjs` 扩为四步 × 英桌面／中桌面／中文 390 px × 直开与邻步两条入口 = **24 entries、48 状态**，补齐 ArrowRight／ArrowLeft，逐相断言第 1 步代价与两个读者、第 2 步拒绝与读地址、第 3 步恰好三个 miss 与 retried、第 4 步 +1／两个 +5／前台箭头／恢复面板与累计刻度，全部 `failures=[]`，桌面最低 10.613 CSS px。`.bot/out/voxt27-drawer.mjs` 为 **32 个 drawer 状态**：`:modal`、焦点进入、6 次 Tab 留在面板、`.deep-body`／页面 0 横溢、无 KaTeX error、打开态桌面字号 ≥10 与 caption 桌面 ≤3 行／手机 ≤5 行，**先截图再 Escape**，断言关闭并归还焦点，全部 `failures=[]`。
+- **⑨ 草稿状态**：`browser-front-tab` 设回 `ready: false`，与 Ch.25 一致；R6、#4、#5 标 unrun，不再用 DOM／几何当视觉通过。最终树 `ONLY=27` 的 roster 选择器按设计跳过本章。
+- **硬门（`ready: true` 临时树）**：`npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `88e88bcddd7b5b58325057b7e5eff8db52d5ceaf14af4cc8c8468dbdccb256c6`、4 步 0 flags；`readability` 27 四步 **0 机械问题**、26 七步 **0 机械问题**；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27`、`STEP=1/2/3/4 LANG=zh`、`ONLY=26`、`STEP=7 LANG=zh` 在 360／390／430 px 均 no layout breaks。已删除本轮生成的 `http:/localhost:4742/.../home-zh.png` 残留目录。
+- **边界与清理**：未跑真实 Voxt、模型、上传或音频；未跑全站回归、辅助技术或主人最终验收。视觉复审仍缺，本章保持草稿，不发 GO。自起 dev server 在 4743，收尾停止；审计脚本在 `finally` 关闭自起的 headless Chrome。
+
+**本轮总结（≤5 行）**：lane d 按复审修正 Voxt 27：地址改为两个读者（应用规则比域名+路径、会议只比域名），CPU／RSS 改为三次采样中位数、开着是 `On + URL retries`，建树改为「大约 2 秒」，第 4 步补录音前提与「切前台一次、重试一次」，0.3／2 秒移入图外，时间线改为累计 0/1/3/8/13 秒并按 1:2:5:5 验算，设置页末步接缝补齐；舞台矩阵 24 entries／48 状态、drawer 32 状态均 `failures=[]`，桌面最低 10.613 CSS px。build 92 页、transcript 两次 SHA `88e88bcd…`、readability／deep-check 27／zh-check／mobile 全过；本章保持 `ready:false`，R6／#4／#5 视觉仍 unrun。

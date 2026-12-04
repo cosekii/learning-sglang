@@ -38,7 +38,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'detection', slug: 'meeting-detection', title: 'Noticing a meeting', hook: 'Watch who uses the microphone, ask once, and tell when the room goes quiet.', titleZh: '发现会议', hookZh: '看谁在用麦克风，问一次，再察觉房间什么时候安静下来。', ready: true },
   { part: 'sharing', slug: 'dictation-collection', title: 'What leaves for the benchmark', hook: 'One item is a recording, the recognised text and the delivered text; pick entries and pack one zip.', titleZh: '为评测送出的那些话', hookZh: '一条条目是录音、识别原文和交付文字；挑一挑，打成一份 zip。', ready: false },
   { part: 'after', slug: 'settings-page', title: 'The page behind every switch', hook: 'Every switch is a slot on one typed page; one wrong type at start resets them all.', titleZh: '所有开关背后的那一页', hookZh: '每个开关都是同一张带类型的纸上的格子；启动时一个类型错了，全部回到默认。', ready: true },
-  { part: 'after', slug: 'browser-front-tab', title: "Reading a browser's front tab", hook: 'Read the front tab through Accessibility, then switch the extra work back off.', titleZh: '读浏览器前台标签', hookZh: '通过辅助功能读前台标签，再把多开的活关掉。', ready: true },
+  { part: 'after', slug: 'browser-front-tab', title: "Reading a browser's front tab", hook: 'Read the front tab through Accessibility, then switch the extra work back off.', titleZh: '读浏览器前台标签', hookZh: '通过辅助功能读前台标签，再把多开的活关掉。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

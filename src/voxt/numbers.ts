@@ -865,7 +865,8 @@ export const VOXT_COLLECT_ZIP_FILE_COUNT = 3; // audio/<id>.wav, entries.jsonl, 
 // Voxt/docs/helper-protocol.md §4, Voxt/docs/behavior.md §4.4/4.6/7.5,
 // helper/Sources/VoxtNewHelper/Browser.swift and FrontApps.swift; the cost
 // numbers come from Voxt/docs/chrome-accessibility-validation.md (Chrome
-// 158, a 10,000-row page, p95 of three samples, one core = 100%).
+// 158, a 10,000-row page; frame time is p95, CPU and RSS are the median of
+// three samples, one core = 100%; the "on" cell is "On + URL retries").
 export const VOXT_BROWSER_MAX_NODES = 400;
 export const VOXT_BROWSER_RETRY_MS = 150;
 export const VOXT_BROWSER_ELEMENT_TIMEOUT_MS = 300;
@@ -880,4 +881,4 @@ export const VOXT_BROWSER_COST_CPU_ON_PCT = 79;
 export const VOXT_BROWSER_COST_MEM_OFF_MIB = 1592;
 export const VOXT_BROWSER_COST_MEM_ON_MIB = 1599;
 export const VOXT_BROWSER_COST_FRAME_MS = 17.5;
-export const VOXT_BROWSER_TREE_BUILD_MAX_MS = 2000;
+export const VOXT_BROWSER_TREE_BUILD_OBSERVED_MS = 2000; // observed, not an upper bound
