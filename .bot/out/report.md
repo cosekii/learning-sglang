@@ -7454,3 +7454,21 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4323，pid 47500）与 headless Chrome 在最终检查后关闭。
 
 **本轮总结（≤5 行）**：lane d 给 Voxt Ch.11 Step 6 的三件事加了「进行中→完成」状态小框，并按复审改正两点：报告不再声称官方 R6 11/12 缺口或新得分（score 文件固定 12/12、Step 6 2/2，逐字节未变，本章仍 R1–R5 54/60 NO-GO），应用行末相改为 `restarted ✓`／`已重启 ✓` 以符合「替换且重启」的完成条件；双语 deep、ARIA、transcript、审计脚本同步；build 88 页、transcript SHA `43be4ecf…`、审计 6 组合 `failures=[]`、readability/deep-check/zh-check/mobile 全过；下一单元按 SOUL 第 4 条续写 Voxt 规划。
+
+## 2026-12-03 · lane d · 新章 Voxt 24「发现会议」：续写 `detection` 部分
+
+- **范围与判断**：开始 HEAD／`origin/tutorials` 为 `22af29ba`，工作树干净。按 `.bot/memory/direction.md` 与 `.bot/SOUL.md` 第 4 条复核 lane d 的书：开放 P0／P1 都已有已推修复、待固定复审，按「等复审的批次不动」没有可返工项；`plan-voxt` 01–23 已 ready，没有下一未制作步。于是按 SOUL 第 4 条**续写规划**：在 `docs/plan-voxt.md` 加新部分 `detection` 和第 24 章 `meeting-detection`「发现会议」，原设置页附录顺延为第 25 章（slug `settings-page` 不变，只改序号）。这一轮同时写出该章 4 步教程，改名／改号的只有未审的附录序号，未动已关闭 finding。
+- **新章内容（4 步，全部机制动画）**：
+  1. **谁在用麦克风**：五个进程逐个判定 `会问／不问`——带会议进程 `aomhost` 的 Zoom 会问，只有试麦克风的 Zoom 不问，Chrome 前台标签是会议网页才问，微信不算会议 app；图上不听声音、不要权限。
+  2. **卡片只问一次**：屏幕左边一张卡片，8 秒没鼠标缩成 40 px 一行，鼠标移上去再展开；菜单有 2 分钟后再问、自动开始、不再提醒、检测设置；小叉只关这一场。
+  3. **按 app 决定等多久**：Zoom 马上问；其他会议 app 等 `Hold` 1 秒；聊天 app（飞书、钉钉、企业微信、Slack、Discord）攒 `ChatHold` 2 分钟麦克风时间、离开 2 分钟重来，且从不自动开始。三条进度条以不同速度填充、计数变化。
+  4. **安静五分钟**：音量波形在房间底噪（最近 30 秒最低的 20%）和「底噪 + 8 dB」两条线下滚动；说话要高出 8 dB 持续 0.25 秒、停顿 ≤0.3 秒，单独尖峰不算；连续 5 分钟没声音，卡片问会议是否结束。附固定门槛为何不行（麦克风自身 −32～−42 dBFS）和回放数字（6 dB 每千分钟误报 352、8 dB 7、1200 段模拟无误报、15 dB 5 秒内听到）。
+- **来源（pinned `sglang-omni origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d`）**：`internal/meetdetect/meetdetect.go:21-118,152-200,222-321`；`meeting_detect.go:28-34,102-118,327-333`；`meeting_detect_end.go:16-18,46-62`；`meeting_ask_view.go:15-18`；`internal/meeting/quiet.go:21-79`；`docs/behavior.md` §9.27；`docs/helper-protocol.md` §4。数字进 `src/voxt/numbers.ts`（`VOXT_DETECT_*`、`VOXT_QUIET_*`），组件从它推导。
+- **改动文件**：新增 `src/components/voxt/MeetingDetection.svelte`、`src/pages/voxt/ch/meeting-detection.mdx`、`src/deep/voxt-meeting-detection.{en,zh}.md`、`transcript/voxt/meeting-detection.md`；改 `src/voxt/chapters.ts`（加 `detection` 部分与第 24 章）、`src/voxt/numbers.ts`、`docs/plan-voxt.md`、`transcript/README.md`、`transcript/voxt/settings-page.md`（序号 24→25）。未改第 1 本受保护英文、其他书或 `.bot/memory/`。
+- **硬门**：`npm run build` **89 页**；`BOOK=voxt ONLY=24 transcript` **4 steps、0 flag**，连续两次 SHA-256 均为 `5c65407f81b13c7f6dc1d77b58b40dcd359358225aeeb48c3373a446f88fc162`；`readability` 4 步 **0 机械问题**；`deep-check 24` **ok（4 步）**、`deep-check 25` **ok（7 步）**；`zh-check 24` **all clear**；`mobile ONLY=24` 360／390／430 **no layout breaks**，中文 `STEP=1/2/3/4 LANG=zh mobile` 三宽度全部通过。
+- **机制矩阵审计**（`.bot/out/voxt24-step-audit.mjs`，可重跑）：英桌面／中桌面／中 390 px × 直开／前一步 × 4 步，采全相位并断言每步有对象随相位改变：Step 1 判定从 `…` 到 `asks/no`（会问/不问）两类；Step 2 卡片在缩成一行与展开间切换；Step 3 三条计数取到 ≥3 个值（0/0.4/0.7/1 s、0/30/60/90/120 s）；Step 4 安静计数 0/1/3/5 分钟且末相出现「会议结束了？」卡片。结果 **24 组合全部 OK、`failures=0`**（`.bot/out/voxt24-step-audit/report.json`）。
+- **接缝与分数**：`detection` 是新 part，第 4 步 deep 的 `Next` 与 `neighbors()` 都指向设置页附录；设置页仍是最后一个 ready 章，其「全书结束」表述不变。作者自评：四步 caption 均为两句内、短句，R1–R6 与 #4/#5 需目视／协调复审，不在此记 GO 或分数。
+- **证据边界**：本模型无图像输入，未目检 PNG；结论来自真实 DOM 逐相文本（审计落断言）、重生成 transcript 与机械门。未跑真实 Voxt、Core Audio、模型或会议；pinned 事实未改。
+- **清理**：本轮自起的 dev server（4325，pid 68458）与 headless Chrome 在最终检查后关闭。
+
+**本轮总结（≤5 行）**：lane d 按 SOUL 第 4 条续写规划，新增 `detection` 部分和第 24 章「发现会议」，并写出 4 步教程（谁在用麦克风、卡片只问一次、各类 app 等多久、安静五分钟问结束），设置页附录顺延第 25 章；来源 pinned `sglang-omni@150d0126`，数字进 `voxt/numbers.ts`；build 89 页、transcript SHA `5c65407f…`、readability／deep-check 24・25／zh-check／mobile 全过，机制审计 24 组合 `failures=[]`；GO 与 R1–R6 归协调复审。

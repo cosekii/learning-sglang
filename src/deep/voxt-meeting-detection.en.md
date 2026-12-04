@@ -1,0 +1,118 @@
+## Step 1 · Who is on the microphone
+
+> **In one line:** Voxt asks which apps are recording from the microphone, keeps the meeting apps among them, and reads a browser's front tab; it does not read the sound and needs no permission.
+
+### On the stage
+
+- Five processes, each resolved one at a time with an `asks` or `no` chip.
+- `Zoom` with its meeting process `aomhost` running: **asks**.
+- `Zoom · mic test` with no meeting process: **no**.
+- `Chrome` whose front tab is `meet.google.com`: **asks**.
+- `Chrome` whose front tab is a document: **no**.
+- `WeChat`: **no**, it is not a meeting app.
+- The subtitle says the stage reads no sound and needs no permission.
+
+### In code
+
+Native meeting apps are matched by bundle id; the list includes Zoom, Teams, Tencent Meeting, Feishu, DingTalk, WeCom, Slack, Discord and Webex (`Voxt/internal/meetdetect/meetdetect.go:21-44`). A browser is a candidate only when its front-tab host is a meeting site, matched against `web` (`meetdetect.go:49-60,178-200`). Zoom records for a meeting only while one of its meeting processes (`aomhost`, `CptHost`) runs, which also rules out its settings microphone test (`meetdetect.go:62-89`). WeChat is left out of the native list on purpose, because it sends voice messages and each one would ask (`meetdetect.go:38-39`). The recording list comes from the helper's `mic.watch`; the app passes the names of the Zoom processes to look for (`Voxt/meeting_detect.go:102-118`). No audio is read, so no microphone or screen permission is involved.
+
+### Next
+
+Once a process is a meeting candidate, the card asks whether to start. Step 2 shows that card.
+
+## Step 2 · The card asks once
+
+> **In one line:** A card on the left asks once without taking focus, shrinks to one line after eight seconds, and uses a two-minute quiet gap before it can ask the same app again.
+
+### On the stage
+
+- The card appears inside the screen, on the left, without taking focus.
+- Expanded it names the app and offers `Start recording`; the menu lists ask again in 2 min, start automatically, do not ask again, and detection settings.
+- After 8 s with no pointer it becomes a single 40 px line naming the app; hovering expands it again.
+- The cross closes only this meeting.
+- A decided app is not asked again until it has been off the microphone for 2 min.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 8 s | `meetingAskRest`: time without the pointer before the card compacts |
+| 2 min | `meetingAskLater`: "Ask again in 2 minutes" |
+| 2 min | `Quiet`: time off the microphone before the same app can ask again |
+| 40 px | the compact row's height |
+
+### In code
+
+The card's times are `meetingAskRest` = 8 s and `meetingAskLater` = 2 min (`Voxt/meeting_detect.go:28-34`); `restMeetingAsk` makes it compact after the rest (`meeting_detect.go:327-333`). The compact height is 40 (`Voxt/meeting_ask_view.go:15-18`). `Detector.Settle` records that the user decided, and the app is a candidate again only after `Quiet` = 2 min off the microphone (`internal/meetdetect/meetdetect.go:99-101,312-321`). The menu items and the "close only this meeting" cross are described in `Voxt/docs/behavior.md` §9.27.
+
+### Next
+
+A meeting app or a browser is a candidate, but not every candidate asks at once. Step 3 shows the wait for each kind of app.
+
+## Step 3 · Waiting by app
+
+> **In one line:** Zoom with its meeting process asks at once, other meeting apps wait one second, and chat apps wait two minutes of microphone time.
+
+### On the stage
+
+- Three lanes fill at different rates.
+- `Zoom · meeting process`: asks at once, the bar is already full.
+- `Teams · Webex`: fills across one second.
+- `Feishu · Slack · Discord`: fills only while the app records; the counter runs 0, 30, 60, 90, 120 s.
+- The footer says chat apps reset after 2 min off the microphone and never start a meeting automatically.
+- A second line says the wait was 3 s until 11-25.
+
+### The numbers on the stage
+
+| Value | Meaning |
+|---|---|
+| 0 s | a confirmed Zoom meeting process skips the wait |
+| 1 s | `Hold`: how long another meeting app must record before it is a candidate |
+| 2 min | `ChatHold`: microphone time a chat app must accumulate |
+| 2 min | `Quiet`: time off the microphone that resets a chat app |
+
+### In code
+
+`Hold` is 1 s; the comment records that it was 3 s until 11-25 (`internal/meetdetect/meetdetect.go:105`). A confirmed meeting process clears the hold (`meetdetect.go:232,291-293`). For chat apps the hold is `ChatHold` = 2 min, counted from their own microphone time, and the detector keeps that time across mute gaps shorter than `Quiet` = 2 min (`meetdetect.go:111-118,222-306`). `IsChat` lists Feishu, DingTalk, WeCom, Slack and Discord (`meetdetect.go:114-118`). Chat apps never auto-start a meeting, so a long voice message cannot start one (`behavior.md` §9.27).
+
+### Next
+
+Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows the quiet measure.
+
+## Step 4 · Five quiet minutes
+
+> **In one line:** Five minutes with no speech asks whether the meeting ended; speech means a level 8 dB over the room's 30 s floor for 0.25 s.
+
+### On the stage
+
+- A volume trace scrolls under two lines: the room floor and `floor + 8 dB`.
+- The room floor is the level near the quietest part of the last 30 s (the low 20% mark), so a few louder moments do not lift it.
+- Bars over the line are speech; the quiet timer reads 0, 1, 3, 5 min.
+- A single spike over the line does not count.
+- At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
+- Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
+
+### Formula
+
+$$ \text{floor}(t) = \text{20th percentile of the levels in } [t-30\text{s}, t] $$
+$$ \text{speech}(t) \iff \text{level} \ge \text{floor} + 8\text{ dB for } 0.25\text{ s, through gaps} \le 0.3\text{ s} $$
+$$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
+
+### The numbers on the stage
+
+| Symbol | Value | Where it comes from |
+|---|---|---|
+| floor window | 30 s | `quietFloorWindow` |
+| floor percentile | 20th | `quietFloorPct` |
+| over floor | 8 dB | `SpeechOverFloorDB` |
+| speech hold | 250 ms | `speechHoldMin` |
+| gap allowed | 300 ms | `speechGapMax` |
+| quiet to ask | 5 min | `meetingQuietAsk` |
+
+### In code
+
+`followRecordedMeeting` asks when `meetSnap.Quiet` reaches `meetingQuietAsk` = 5 min (`Voxt/meeting_detect_end.go:16-18,46-62`). Without Silero, `roomFloor.heard` keeps the last 30 s of levels, takes their 20th percentile as the floor, and needs two levels over `floor + 8 dB` to start counting, adding time until it reaches 250 ms while gaps up to 300 ms do not reset it (`internal/meeting/quiet.go:26-79`). The 8 dB choice comes from replays on the helper's 50 ms levels: at 10 dB soft speech about 7 dB over −35 dBFS noise went unheard up to 8.5 s, and false detections were 352 per 1000 minutes at 6 dB and 7 at 8 dB (`quiet.go:21-25`). The 1200-run simulation and the 15 dB case are in `behavior.md` §9.27. When Silero runs, its live recognition decides instead of the room floor.
+
+### Next
+
+This part ends here. The appendix returns to the settings page, where the Detect meetings switch lives.

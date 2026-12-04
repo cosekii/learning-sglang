@@ -1,0 +1,45 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: meeting-detection
+---
+import MeetingDetection from '../../../components/voxt/MeetingDetection.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-meeting-detection');
+
+<MeetingDetection client:load {...voxtNeighbors('meeting-detection')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 is the process check. The helper's `mic.watch` names the processes recording from an input device (`Voxt/docs/helper-protocol.md` §4). `internal/meetdetect` turns that list into candidates: native meeting apps are matched by bundle id, a browser only counts when its front-tab host is a meeting site, and a Zoom recording only counts while one of its meeting processes (`aomhost`, `CptHost`) runs (`Voxt/internal/meetdetect/meetdetect.go:21-89,152-200`). WeChat is not in the native list because it sends voice messages, so each would ask (`meetdetect.go:38-39`). The chapter's five processes are constructed, but the app names, hosts and the Zoom meeting-process rule are real.
+
+Step 2 is the ask card. It appears on the left without taking focus; after `meetingAskRest` = 8 s without the pointer it compacts to a one-line 40 px row, and hovering expands it again (`Voxt/meeting_detect.go:28-34,327-333`, `Voxt/meeting_ask_view.go:15-18`). The menu holds "Ask again in 2 minutes" (`meetingAskLater`), start automatically, never ask, and detection settings (`behavior.md` §9.27). The cross closes only this meeting. A decided app is not asked again until it has been off the microphone for `Quiet` = 2 min (`meetdetect.go:99-101,312-321`).
+
+Step 3 is the waiting rule. A meeting app must record for `Hold` = 1 s before it is a candidate; it was 3 s until 11-25 (`meetdetect.go:99-110`). A confirmed Zoom meeting process skips the hold, so Zoom asks at once (`meetdetect.go:232,291-293`). Chat apps (Feishu, DingTalk, WeCom, Slack, Discord) wait `ChatHold` = 2 min of accumulated microphone time, count only while they record, and reset after `Quiet` = 2 min off the microphone (`meetdetect.go:111-118,222-306`). They never start a meeting automatically (`behavior.md` §9.27).
+
+Step 4 is the quiet end. While Voxt records a meeting, five minutes with no speech (`meetingQuietAsk`) asks whether the meeting ended (`Voxt/meeting_detect_end.go:16-18`). Without Silero, a track is speaking when its level stays `SpeechOverFloorDB` = 8 dB above the room floor for `speechHoldMin` = 250 ms, through dips of up to `speechGapMax` = 300 ms, and a single level over the floor does not count (`Voxt/internal/meeting/quiet.go:26-79`). The floor is the 20th percentile of the last 30 s of levels (`quiet.go:27-32,57-67`). The values and the replay results (352 false at 6 dB, 7 at 8 dB per 1000 minutes; 1200 simulated 5-minute runs with no false positive; speech 15 dB over noise heard within 5 s) are in `quiet.go:21-25` and `behavior.md` §9.27.
+
+Constructed parts: the five processes in Step 1, the card's app name and the lane counters in Step 3, and the volume trace in Step 4. Real: the classification rules, the durations and thresholds, the Zoom meeting-process rule, the card behavior, and the quiet-end measure. Not drawn: how the helper enumerates processes, and the Silero path that replaces the room-floor measure.
+
+Source revision: `sglang-omni origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d`. The deep dive lists exact files and lines.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步是进程检查。helper 的 `mic.watch` 给出正在用输入设备的进程（`Voxt/docs/helper-protocol.md` §4）。`internal/meetdetect` 把这份列表变成候选：原生会议 app 按 bundle id 匹配，浏览器只有前台标签的域名是会议网页时才算，Zoom 只有它的会议进程（`aomhost`、`CptHost`）在跑时才算（`Voxt/internal/meetdetect/meetdetect.go:21-89,152-200`）。微信不在原生列表里，因为它会发语音消息，每条都会问（`meetdetect.go:38-39`）。本章的五个进程是构造的，但 app 名、域名和 Zoom 会议进程规则是真的。
+
+第 2 步是询问卡片。它出现在屏幕左边，不抢焦点；`meetingAskRest` = 8 秒没鼠标就缩成 40 px 的一行，鼠标移上去又展开（`Voxt/meeting_detect.go:28-34,327-333`、`Voxt/meeting_ask_view.go:15-18`）。菜单里有「2 分钟后再问」（`meetingAskLater`）、自动开始、不再提醒和检测设置（`behavior.md` §9.27）。小叉只关掉这一场。已经决定过的 app，要离开麦克风 `Quiet` = 2 分钟以后才会再问（`meetdetect.go:99-101,312-321`）。
+
+第 3 步是等待规则。会议 app 要先用满 `Hold` = 1 秒才成为候选；11-25 之前是 3 秒（`meetdetect.go:99-110`）。确认的 Zoom 会议进程跳过等待，所以 Zoom 马上问（`meetdetect.go:232,291-293`）。聊天 app（飞书、钉钉、企业微信、Slack、Discord）要攒满 `ChatHold` = 2 分钟麦克风时间，只在录音时累加，离开麦克风 `Quiet` = 2 分钟就重来（`meetdetect.go:111-118,222-306`）。它们从不自动开始会议（`behavior.md` §9.27）。
+
+第 4 步是安静结束。Voxt 在记录会议时，连续五分钟没声音（`meetingQuietAsk`）就问会议是不是结束了（`Voxt/meeting_detect_end.go:16-18`）。没有 Silero 时，一条音轨的音量要高出房间底噪 `SpeechOverFloorDB` = 8 dB 并持续 `speechHoldMin` = 250 毫秒才算说话，期间可以停顿最多 `speechGapMax` = 300 毫秒；单独一条越过底噪不算（`Voxt/internal/meeting/quiet.go:26-79`）。底噪是最近 30 秒音量的第 20 百分位（`quiet.go:27-32,57-67`）。这些值和回放结果（每 1000 分钟 6 dB 误报 352 次、8 dB 误报 7 次；模拟 1200 段 5 分钟没有误报；高出噪声 15 dB 的话 5 秒内听到）在 `quiet.go:21-25` 和 `behavior.md` §9.27。
+
+构造的部分：第 1 步的五个进程、第 2 步的 app 名、第 3 步的计数、第 4 步的音量波形。真实的部分：分类规则、时长和阈值、Zoom 会议进程规则、卡片行为和安静结束的度量。图上没画：helper 怎样枚举进程，以及用 Silero 代替房间底噪的那条路。
+
+本章源码版本：`sglang-omni origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d`。精确文件和行号见深入讲解。
+
+</details>

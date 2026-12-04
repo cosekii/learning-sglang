@@ -1,4 +1,4 @@
-# 24 · The page behind every switch
+# 25 · The page behind every switch
 
 Every switch is a slot on one typed page; one wrong type at start resets them all.
 

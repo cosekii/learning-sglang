@@ -749,7 +749,7 @@ export const VOXT_ACTIVITY_DAYS = [
 export const VOXT_ACTIVITY_ONE_RESULT_CHARS = 14;
 export const VOXT_ACTIVITY_ONE_RESULT_AUDIO_MS = 5000;
 
-// Ch. 24, the settings page. A constructed page the user has built and the
+// Ch. 25, the settings page. A constructed page the user has built and the
 // fresh-install defaults, both shaped like internal/settings' Settings document
 // (privacy.keepHistory, privacy.keepAudio, appearance.*). The ranges are the
 // ones normalize() enforces at start (service.go): transparency 5-15, scale
@@ -824,3 +824,28 @@ export const VOXT_PILL_DEMO_LINES_GROW = 8;    // constructed: below the cap, 18
 export const VOXT_PILL_DEMO_LINES_TEN = 10;    // ten lines, the tallest, 220
 export const VOXT_PILL_DEMO_LINES_OVER = 12;   // constructed: two past the cap, still 220
 export const VOXT_PILL_DEMO_LINES_ONE_MORE = 13; // constructed: a new word while scrolled up
+
+// Ch. 24, noticing a meeting. Values are internal/meetdetect (Hold 1 s,
+// ChatHold 2 min, Quiet 2 min), package main (meetingAskRest 8 s,
+// meetingAskLater 2 min, meetingQuietAsk 5 min) and internal/meeting/quiet
+// (8 dB over a 20th-percentile 30 s floor, 0.25 s of speech, 0.3 s gaps).
+export const VOXT_DETECT_HOLD_SEC = 1;
+export const VOXT_DETECT_HOLD_WAS_SEC = 3; // before 11-25
+export const VOXT_DETECT_CHAT_HOLD_SEC = 120;
+export const VOXT_DETECT_QUIET_SEC = 120;
+export const VOXT_DETECT_ASK_REST_SEC = 8;
+export const VOXT_DETECT_ASK_LATER_SEC = 120;
+export const VOXT_DETECT_COMPACT_H = 40;
+export const VOXT_QUIET_ASK_SEC = 300;
+export const VOXT_QUIET_OVER_FLOOR_DB = 8;
+export const VOXT_QUIET_FLOOR_WINDOW_SEC = 30;
+export const VOXT_QUIET_SPEECH_HOLD_MS = 250;
+export const VOXT_QUIET_SPEECH_GAP_MS = 300;
+export const VOXT_QUIET_FLOOR_PCT = 0.2;
+export const VOXT_QUIET_NOISE_LOW_DBFS = -42;
+export const VOXT_QUIET_NOISE_HIGH_DBFS = -32;
+export const VOXT_QUIET_FALSE_6DB = 352; // per 1000 minutes, replayed
+export const VOXT_QUIET_FALSE_7DB = 47;
+export const VOXT_QUIET_FALSE_8DB = 7;
+export const VOXT_QUIET_SIM_RUNS = 1200; // 5-minute runs, no false positive
+export const VOXT_QUIET_HEARD_DB = 15; // soft speech over noise heard in 5 s
