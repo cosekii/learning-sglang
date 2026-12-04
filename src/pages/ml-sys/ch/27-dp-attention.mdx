@@ -21,6 +21,8 @@ Step 3 continues zero-to-sglang Part III Chapter 4 §3.2 with the same construct
 
 Step 4 starts a new constructed example with an explicit ownership map: E→rank 0, F→rank 1, G+H→rank 3, and rank 2 idle. `scheduler.py:405-443` counts prefill extend tokens, decode batch size and zero for a missing local batch, then gathers those counts. Prefill E has 3 prompt positions, decode F has 1 row, idle has 0 rows, and decode G+H has 2 rows. Every rank receives the same `[3,1,0,2]` count list. Historical KV stays with its owner. This non-speculative example covers only the count all-gather, not activation padding or an all-empty round.
 
+Step 5 reuses `[3,1,0,2]` and its E/F/G/H owners. `forward_batch_info.py:218-235` allocates `(max(global_num_tokens) × tp_size, hidden_size)` for the gathered buffer. `deepseek_v2.py:535-563` pads each local tensor to `max=3`, gathers every padded tensor on every GPU, concatenates only valid rows and computes local slice bounds. The stage uses hidden size 2 and BF16, so each row is 4 bytes: each padded buffer is `3 × 4 × 2 × 2 = 48 B`, while the six valid rows occupy 24 B. These are buffer sizes, not network-traffic or time measurements. An all-zero execution path is outside this example.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 starts a new constructed example with an explicit ownership map: E→rank
 第 3 步沿用 zero-to-sglang 第 3 部分第 4 章 §3.2 的构造数值。每卡有 4 GB KV 预算。TP 在每卡重复同样四个请求，整个服务只有四个不同请求；DP 则能容纳 `4 × (4 GB ÷ 1 GB) = 16` 个不同请求。两条轨道使用同一尺度，attention 权重副本、临时缓冲区和请求长度差异不在账内。`dp-attention/readme.md:14-16,52` 把报告收益限定在受 KV 容量限制的大批量场景，并提醒低延迟、小批量场景不宜直接采用。因此本步只写 `容量 ×4 · 吞吐仍需测量`，不声称性能结果。
 
 第 4 步另起一个有明确归属的新构造例：E→rank 0，F→rank 1，G+H→rank 3，rank 2 空闲。`scheduler.py:405-443` 分别计算 prefill 的 extend token 数、decode 的 batch size 和没有本地批次时的 0，再收集这些计数。prefill E 有 3 个 prompt 位置，decode F 有 1 行，空闲有 0 行，decode G+H 有 2 行。每卡都收到同一份 `[3,1,0,2]` 计数列表。历史 KV 留在各自 owner。这个非投机构造例只讲计数 all-gather，不展开激活补格或全空轮次。
+
+第 5 步沿用 `[3,1,0,2]` 和 E/F/G/H 的归属。`forward_batch_info.py:218-235` 按 `(max(global_num_tokens) × tp_size, hidden_size)` 分配收集缓冲区。`deepseek_v2.py:535-563` 把每份本地张量补到 `max=3`，让每张 GPU 收到所有补格张量，再只拼接有效行并计算本地切片边界。舞台取 hidden size 为 2、BF16，每行 4 字节，所以每卡补格缓冲区为 `3 × 4 × 2 × 2 = 48 B`，六个有效行占 24 B。这些是缓冲区大小，不是网络流量或耗时实测。全零执行路径不在本例展开。
 
 </details>

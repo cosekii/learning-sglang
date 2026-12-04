@@ -161,6 +161,50 @@ This is the initial scheduler's non-speculative decode rule, not a wall-clock sc
 
 ### Next
 
-This chapter closes by naming the six valid rows and showing that every rank receives the count list. It does not describe the activation buffer layout.
+Step 5 uses the same counts to pad four local tensors, gather them into four 12-row buffers and keep the six valid rows in rank order.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:196-257`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/scheduler.py:405-443`.
+
+## Step 5 · Pad, gather, then remove the padding
+
+**One sentence.** Every local tensor is padded to three rows, all four GPUs receive every padded tensor, and the six valid rows are compacted in rank order.
+
+### On the stage
+
+- The local cards reuse Step 4's `[3,1,0,2]` counts. `max(3,1,0,2)=3`, so each tensor needs three slots. The padding counts are 0, 2, 3 and 1.
+- Blue cells are real activation rows; grey cells are padding. Hidden size is 2 and each BF16 number takes 2 bytes, so one row occupies 4 bytes.
+- Each phase after padding names one sender and fills that sender's three cells in every GPU's `gathered_buffer`. Rank 2 contributes three grey cells.
+- The buffers have 12 rows each. Removing padding leaves `E1,E2,E3,F,G,H` in rank order: six real rows and six padding rows in the buffers.
+
+### Formula and symbols
+
+$$L=\max_r n_r,\qquad B_{buffer}=L\times G\times H\times b,\qquad B_{valid}=N\times H\times b$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $n_r$ | Valid rows from rank $r$ | Step 4: 3, 1, 0, 2 |
+| $L$ | Padded rows per local tensor | $\max(3,1,0,2)=3$ |
+| $G$ | Number of GPUs and padded tensors | Four |
+| $H$ | Numbers in each activation row | Constructed hidden size 2 |
+| $b$ | Bytes per BF16 number | 2 bytes |
+| $N$ | Valid rows across the batch | $3+1+0+2=6$ |
+| $B_{buffer}$ | Padded buffer bytes on each GPU | $L\times G\times H\times b$ |
+| $B_{valid}$ | Bytes after removing padding | $N\times H\times b$ |
+
+### The numbers on the stage
+
+$$B_{buffer}=3\times4\times2\times2\ \mathrm B=48\ \mathrm B$$
+
+$$B_{valid}=6\times2\times2\ \mathrm B=24\ \mathrm B$$
+
+There are $3\times4-6=6$ padding rows. The valid order is rank 0's E1–E3, rank 1's F and rank 3's G,H; rank 2 contributes no valid row.
+
+### Scope
+
+These are tensor and buffer sizes, not measured network traffic or elapsed time. The count list has four entries, including idle's zero, so `max` has a value. An all-zero list would have `max=0`; its execution path is outside this example.
+
+### Next
+
+This chapter closes by separating padded buffer occupancy from valid activation bytes. It does not yet show the following matrix computation or local slices.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:259-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/model_executor/forward_batch_info.py:218-235`, `python/sglang/srt/models/deepseek_v2.py:535-563`.

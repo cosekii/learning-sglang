@@ -161,6 +161,50 @@ $$n_r=\begin{cases}e_r,&\text{prefill}\\b_r,&\text{decode}\\0,&\text{idle 或无
 
 ### 接下来
 
-本章在此明确六个有效行，并展示每卡都收到同一份计数列表，不展开激活缓冲区布局。
+第 5 步沿用同一计数，把四份本地张量补格后收集到四个 12 行缓冲区，再按 rank 顺序留下六个有效行。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:196-257`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`。
+
+## 第 5 步 · 先补格，再收集，最后去掉补格
+
+**一句话。** 每份本地张量补到 3 行，四张 GPU 都收到这些张量，再按 rank 顺序留下六个有效行。
+
+### 图上是什么
+
+- 本地卡沿用第 4 步的 `[3,1,0,2]`。`max(3,1,0,2)=3`，所以每份张量需要 3 格，补格数分别是 0、2、3、1。
+- 蓝格是真激活行，灰格是补格。hidden size 为 2，每个 BF16 数占 2 字节，所以一行占 4 字节。
+- 补格后的每相点名一个 sender，并在每张 GPU 的 `gathered_buffer` 里填入它的 3 格。rank 2 贡献三格补格。
+- 每个缓冲区有 12 行。去掉补格后按 rank 顺序留下 `E1,E2,E3,F,G,H`，缓冲区则是六行真数据和六行补格。
+
+### 公式与符号
+
+$$L=\max_r n_r,\qquad B_{buffer}=L\times G\times H\times b,\qquad B_{valid}=N\times H\times b$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $n_r$ | rank $r$ 的有效行数 | 第 4 步的 3、1、0、2 |
+| $L$ | 每份本地张量补格后的行数 | $\max(3,1,0,2)=3$ |
+| $G$ | GPU 数和补格张量份数 | 四 |
+| $H$ | 每行激活包含的数的个数 | 构造 hidden size 为 2 |
+| $b$ | 每个 BF16 数的字节数 | 2 字节 |
+| $N$ | 整批有效行数 | $3+1+0+2=6$ |
+| $B_{buffer}$ | 每张 GPU 的补格缓冲区字节数 | $L\times G\times H\times b$ |
+| $B_{valid}$ | 去掉补格后的字节数 | $N\times H\times b$ |
+
+### 代入图上的数
+
+$$B_{buffer}=3\times4\times2\times2\ \mathrm B=48\ \mathrm B$$
+
+$$B_{valid}=6\times2\times2\ \mathrm B=24\ \mathrm B$$
+
+补格共有 $3\times4-6=6$ 行。有效顺序是 rank 0 的 E1–E3、rank 1 的 F 和 rank 3 的 G,H；rank 2 没有有效行。
+
+### 范围
+
+这些是张量和缓冲区大小，不是网络流量或耗时实测。计数列表有四项，包括空闲卡的 0，所以 `max` 有值。全零列表会得到 `max=0`，其执行路径不在本例展开。
+
+### 接下来
+
+本章在此分清补格缓冲区与有效激活的字节数，尚未展示后续矩阵计算和本地切片。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:259-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/model_executor/forward_batch_info.py:218-235`、`python/sglang/srt/models/deepseek_v2.py:535-563`。

@@ -45,6 +45,15 @@
     footZh: '新构造例 · 初版 scheduler · 不表示实际耗时。',
     mobileFoot: 'Constructed batch · no wall-clock timing.', mobileFootZh: '构造批次 · 不表示实际耗时。',
     phaseCount: 6, desktopH: 680, phoneH: 940,
+  }, {
+    caption: 'Padding makes every local tensor three rows. All-gather collects six real rows and six padding rows.',
+    captionZh: '每份本地张量都补到 3 行。all-gather 收到 6 行真数据和 6 行补格。',
+    title: 'Pad, gather, then remove the padding', titleZh: '先补格，再收集，最后去掉补格',
+    mobileTitle: 'Pad · gather · keep real rows', mobileTitleZh: '补格 · 收集 · 留下真数据',
+    foot: 'Buffer sizes only · not network traffic or time measurements.',
+    footZh: '只算缓冲区大小 · 不是网络流量或耗时实测。',
+    mobileFoot: 'Buffer bytes · traffic and time unmeasured.', mobileFootZh: '只算字节 · 流量与耗时不测。',
+    phaseCount: 7, desktopH: 780, phoneH: 1120,
   }];
   let step = $state(0);
   $effect(() => {
@@ -96,6 +105,12 @@
     ? { x: 20, y: after ? 500 : 140, w: 260, h: 330 }
     : { x: after ? 380 : 40, y: 150, w: 300, h: 340 };
   const capacityBarMax = $derived(phone ? 220 : 260);
+  const gatherLocalPosition = (rank: number) => phone
+    ? { x: 18 + (rank % 2) * 140, y: 140 + Math.floor(rank / 2) * 140, w: 124, h: 120 }
+    : { x: 25 + rank * 172, y: 140, w: 150, h: 130 };
+  const gatherBufferPosition = (rank: number) => phone
+    ? { x: 18 + (rank % 2) * 140, y: 480 + Math.floor(rank / 2) * 200, w: 124, h: 180 }
+    : { x: 25 + rank * 172, y: 340, w: 150, h: 180 };
   const localBatches = [
     { mode: 'prefill E', work: '3 prompt positions', workZh: '3 个 prompt 位置', kv: 'write 3 new histories', kvZh: '写入 3 份新历史' },
     { mode: 'decode F', work: '1 request × 1 position', workZh: '1 个请求 × 1 个位置', kv: 'read F · append 1', kvZh: '读 F · 追加 1' },
@@ -205,8 +220,8 @@
           <g opacity={phase >= rank + 1 ? 1 : 0} class="reveal">
             <rect data-local-batch={rank} x={phone ? 18 : 40} {y} width={phone ? 264 : 640} height={phone ? 108 : 66} rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x={phone ? 32 : 58} y={y + 25} class="small strong">rank {rank} · {batch.mode}</text>
-            <text x={phone ? 32 : 210} y={y + (phone ? 52 : 25)} class="tiny">{t(batch.work, batch.workZh)}</text>
-            <text x={phone ? 32 : 210} y={y + (phone ? 76 : 49)} class="tiny">{t(batch.kv, batch.kvZh)}</text>
+            <text x={phone ? 32 : 240} y={y + (phone ? 52 : 25)} class="tiny">{t(batch.work, batch.workZh)}</text>
+            <text x={phone ? 32 : 240} y={y + (phone ? 76 : 49)} class="tiny">{t(batch.kv, batch.kvZh)}</text>
             <text data-local-rows={rank} x={phone ? 166 : 560} y={y + (phone ? 98 : 42)} text-anchor="end" class="small strong">{D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
             {#each Array(D.localRows[rank]) as _, j}
               <rect data-activation-row={`${rank}-${j}`} x={phone ? 180 + j * 22 : 580 + j * 22} y={y + (phone ? 82 : 28)} width="18" height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -221,6 +236,47 @@
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 850 : 620} text-anchor="middle" class="result">global_num_tokens = [{D.localRows.join(', ')}]</text>
           <text x={W / 2} y={phone ? 892 : 652} text-anchor="middle" class="small strong">{D.validRows} {t('valid rows · every rank has the complete list', '个有效行 · 每卡都有完整列表')}</text>
+        </g>
+      {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y="54" class="label">{phone ? t('all-gather = every GPU receives every local tensor', 'all-gather = 每卡都收到每份本地张量') : t('all-gather = every GPU receives every padded local tensor', 'all-gather = 每张 GPU 都收到每份补格后的本地张量')}</text>
+        <text x={phone ? 18 : 30} y="82" class="small">hidden = {D.hiddenSize} · BF16 = {D.bf16Bytes} B · 1 {t('row', '行')} = {D.rowBytes} B</text>
+        <text x={phone ? 18 : 30} y="110" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('real activation', '真激活')} <tspan fill="var(--muted)">■</tspan> {t('padding', '补格')}</text>
+        {#each D.localRows as count, rank}
+          {@const p = gatherLocalPosition(rank)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={p.x + 12} y={p.y + 24} class="small strong">rank {rank} · {count} {count === 1 ? t('row', '行') : t('rows', '行')}</text>
+          {#each Array(D.maxLocalRows) as _, slot}
+            {@const real = slot < count}
+            <rect data-local-pad={`${rank}-${slot}`} x={p.x + 12 + slot * (phone ? 34 : 44)} y={p.y + 44} width={phone ? 28 : 36} height="30" rx="5" fill={real ? 'var(--accent-soft)' : phase >= 1 ? 'var(--panel)' : 'var(--bg)'} stroke={real ? 'var(--accent)' : 'var(--line)'} />
+            <text x={p.x + (phone ? 26 : 30) + slot * (phone ? 34 : 44)} y={p.y + 64} text-anchor="middle" class="tiny">{real ? D.localLabels[rank][slot] : phase >= 1 ? 'pad' : '·'}</text>
+          {/each}
+          <text x={p.x + 12} y={p.y + 105} class="tiny">{count} {t('real', '真')} + {phase >= 1 ? D.paddedRowsPerRank[rank] : 0} pad</text>
+        {/each}
+        <text x={W / 2} y={phone ? 440 : 310} text-anchor="middle" class="small strong">{phase === 0 ? t(`max(3,1,0,2) = ${D.maxLocalRows} · count local rows`, `max(3,1,0,2) = ${D.maxLocalRows} · 先数本地行`) : phase === 1 ? t('pad every local tensor to 3 rows', '每份本地张量都补到 3 行') : phase < 6 ? t(`rank ${phase - 2} sends ${D.maxLocalRows} padded rows to every GPU`, `rank ${phase - 2} 把 ${D.maxLocalRows} 行补格张量发给每卡`) : t('all four padded tensors received', '四份补格张量全部到齐')}</text>
+        <text x={W / 2} y={phone ? 466 : 330} text-anchor="middle" class="tiny">gathered_buffer · {t('one 12-row buffer on every GPU', '每张 GPU 一个 12 行缓冲区')}</text>
+        {#each D.localRows as _, receiver}
+          {@const p = gatherBufferPosition(receiver)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={p.x + 12} y={p.y + 24} class="tiny strong">GPU {receiver} · buffer</text>
+          {#each D.localRows as count, sender}
+            <text x={p.x + 10} y={p.y + 60 + sender * 30} class="tiny">r{sender}</text>
+            {#each Array(D.maxLocalRows) as _, slot}
+              {@const real = slot < count}
+              {@const arrived = phase >= sender + 2}
+              <rect data-gather-cell={`${receiver}-${sender}-${slot}`} x={p.x + (phone ? 32 : 38) + slot * (phone ? 29 : 32)} y={p.y + 42 + sender * 30} width={phone ? 24 : 26} height="22" rx="4" fill={arrived ? real ? 'var(--accent-soft)' : 'var(--panel)' : 'var(--bg)'} stroke={arrived && real ? 'var(--accent)' : 'var(--line)'} />
+            {/each}
+          {/each}
+        {/each}
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 920 : 560} text-anchor="middle" class="small strong">{t('valid rows in rank order', '按 rank 顺序留下有效行')}</text>
+          {#each D.gatheredOrder as label, i}
+            <rect data-valid-order={label} x={phone ? 20 + i * 43 : 200 + i * 60} y={phone ? 940 : 580} width={phone ? 36 : 48} height="32" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={phone ? 38 + i * 43 : 224 + i * 60} y={phone ? 961 : 602} text-anchor="middle" class="tiny">{label}</text>
+          {/each}
+          <text x={W / 2} y={phone ? 1010 : 650} text-anchor="middle" class="result">3 × 4 × 2 × 2 B = {D.bufferBytesPerGpu} B</text>
+          <text x={W / 2} y={phone ? 1048 : 686} text-anchor="middle" class="small">{t('padded buffer on each GPU', '每张 GPU 的补格缓冲区')}</text>
+          <text x={W / 2} y={phone ? 1084 : 724} text-anchor="middle" class="result">6 × 2 × 2 B = {D.validActivationBytes} B · 12 − 6 = 6 pad</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
@@ -240,7 +296,8 @@
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="3"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="3"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="4"] :is(.label, .tiny, .small, .footnote) { font-size: 15px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
