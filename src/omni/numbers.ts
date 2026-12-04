@@ -101,6 +101,13 @@ export const TP_SIZE_FLOAT_TEXT = '32.0';
 export const TP_SIZE_INT_TEXT = '32';
 export const TP_SIZE_FLOAT_ERROR = `stages.thinker.tp_size expects an integer, got a float (${TP_SIZE_FLOAT_TEXT})`;
 
+// The public placement-ownership refusal example in tests/unit_test/config/test_config_set.py.
+export const PLACEMENT_GPU_ID = 0;
+export const FACTORY_GPU_ID = 4;
+export const PLACEMENT_RESERVED_NAMES = ['gpu_id', 'total_gpu_memory_fraction', 'process_total_gpu_memory_fraction'] as const;
+export const PLACEMENT_CONFLICT_NAMES = PLACEMENT_RESERVED_NAMES.filter((name) => name === 'gpu_id');
+export const PLACEMENT_CONFLICT_COUNT = PLACEMENT_CONFLICT_NAMES.length;
+
 // The public engine-overrides merge example in tests/unit_test/pipeline/test_runtime_adapter.py.
 export const ENGINE_AUTHOR_SERVER_ARGS = { disable_cuda_graph: true };
 export const ENGINE_FILE_SERVER_ARGS = { mem_fraction_static: 0.72 };

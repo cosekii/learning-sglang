@@ -372,7 +372,7 @@ $$11-3-3=5$$
 
 ## 第 9 步 · 一行配置生效前的三关
 
-> **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 值只在工厂声明时注入。
+> **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
 
 ### 图上是什么
 
@@ -380,13 +380,13 @@ $$11-3-3=5$$
 - 三个关卡就是三关检查。第 1、2 关在读文件时运行；第 3 关在 stage worker 里、stage 启动前运行。
 - 写错的名字停在第 1 关。红色面板是启动中止时的报错，里面有建议的相近字段。
 - 错名被拒后，写对的 `0.78` 依次经过第 1、2、3 关。随后，蓝色面板把同一个值送入 `thinker` 的工厂调用，写成 `total_gpu_memory_fraction = 0.78`；工厂声明了这个参数，值才被注入。
-- 显式 factory kwarg 若工厂没有声明，会在第 3 关被拒。placement 默认值遵循另一条规则：只在工厂声明时注入，否则省略。舞台上只画了通过的情形。
+- 显式 factory kwarg 若工厂没有声明，会在第 3 关被拒。placement 可选默认值只在工厂声明时注入，否则省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。舞台上只画了 `total_gpu_memory_fraction` 通过的情形。
 
 ### 三关检查
 
 1. **字段存在（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）标为内部的路径（如 `stages.*.next`）也在这一关失败：面向用户的来源根本不能写它们。
 2. **值装得下（读文件时）。** patch 的值按字段声明的类型转换，只许无损：int 字段拒收 float（`tp_size: 32.0` 报 `expects an integer, got a float`），数值字段拒收布尔。`0.78` 符合 `float | None`，原样通过。
-3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。`gpu_id`、`total_gpu_memory_fraction` 这类 placement 持有的值只在工厂声明时才注入——`0.78` 正是这样进入调用的——而在 `factory.*` 下写这些名字会更早被拒，就在配置校验时。
+3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。placement 持有的值遵循另一条规则。`total_gpu_memory_fraction` 这类可选默认值只在工厂声明时注入，`0.78` 正是这样进入调用，未声明时省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。在 `factory.*` 下写这些持有名会更早被拒，就在配置校验时。
 
 ### 代入图上的数
 
@@ -404,9 +404,70 @@ $$11-3-3=5$$
 
 ### 接下来
 
-下一步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+下一步检验上面点名的 placement 持有规则。`factory.gpu_id: 4` 会通过前两关，随后在配置校验时被拒，worker 不会启动。
 
-## 第 10 步 · 程序和文件共用一包 engine 设置
+## 第 10 步 · `gpu_id` 由 placement 持有
+
+> **一句话：** `factory.gpu_id: 4` 通过前两关，却因 placement 持有这个名字而在配置校验时被拒；删掉该行后，placement 向工厂声明的参数注入 `gpu_id = 0`。
+
+### 图上是什么
+
+- 构造的 stage 写着 `model_path: dummy-model`、`gpu: 0` 和 `process: pipeline`；非 TP stage 必须声明进程，通过分支才能继续。`runtime_factory` 声明了 `gpu_id` 参数。**placement** 是给每个 stage 选 GPU 的程序。`factory.*` 是准备交给这个 stage 工厂的值。
+- 首先加入 `factory.gpu_id: 4`，它与 placement 选择的橙色 `gpu: 0` 冲突。橙色标记 placement 的值，蓝色标记通过的文件检查，红色标记拒绝。
+- 前两关通过：这个键是类型为 `Any` 的自由路径，整数 4 原样保留。这两项检查不判断名字归谁持有。
+- `PipelineConfig` 配置校验随后发现一个保留名 `gpu_id`，抛出 `ValueError: owned by placement`。worker 和工厂函数体都不会走到。
+- 下一相只删掉 `factory.gpu_id`。检查卡片改为「配置校验通过 · 0 个保留名」，签名卡片也从「worker 不会走到」改为「配置校验已通过」。
+- 左卡明确标出早先分支 `WITH factory.gpu_id · ValueError`，留在图上作对照。最后的右卡是 `WITHOUT factory.gpu_id · VALID`：工厂声明了这个参数，所以 placement 注入 `gpu_id = 0`。注入值只有一个，是 0，不是 4。
+
+### 公式
+
+$$K=\{\texttt{gpu\_id}\}$$
+
+$$K\cap R=\{\texttt{gpu\_id}\}\neq\varnothing\implies E=1$$
+
+$$K_{\mathrm{removed}}=\varnothing$$
+
+$$g=\texttt{stage.gpu}=0$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $K$ | 本例写进 `factory.*` 的名字 | 起初只有 `gpu_id`，删掉后为空 |
+| $R$ | 由 placement 持有的工厂参数名 | `gpu_id`、`total_gpu_memory_fraction`、`process_total_gpu_memory_fraction` |
+| $E$ | 拒绝分支中的配置校验报错数 | 舞台上的一个 `ValueError` |
+| $g$ | 注入工厂声明参数的 GPU 编号 | 通过分支中的 `stage.gpu = 0` |
+
+### 代入图上的数
+
+| 分支 | 校验与 worker | 注入的 `gpu_id` |
+|---|---|---:|
+| 写着 `factory.gpu_id = 4` | 1 个保留名；worker 不会走到 | 无 |
+| 删掉该行 | 0 个保留名；继续 | 0 |
+
+两个分支的工厂签名都声明了 `gpu_id`。因此，这次拒绝不是第三关发现未知参数，而是更早的配置校验发现名字归 placement 持有。
+
+### 为什么这些检查不同
+
+`FactoryArgs` 允许额外键，所以自由路径 `gpu_id` 通过字段检查，原生整数 4 在 `Any` 下原样通过转换。随后，`PipelineConfig.model_post_init()` 把写出的 factory 键与 `PLACEMENT_OWNED_FACTORY_KWARGS` 求交集。只要交集非空，就在 worker 启动前抛出 `ValueError`。
+
+公开拒绝 fixture 没有写 `process`，所以只删掉它的 factory 行，随后还会遇到 `Non-TP stages must declare process` 报错。本构造例在两个分支都补上 `process: pipeline`，删除 factory 行后配置校验才能通过。
+
+随后，`resolve_stage_factory_arg_defaults()` 从 stage 的 placement 推导 `gpu_id`，`resolve_factory_signature_args()` 在签名声明时注入。GPU 上的工厂若没有声明 `gpu_id`，实现会报错，不能把省略当成永远安全。另外两个保留名和缺少这个签名的失败**不在本图展开**。
+
+### 边界与出处
+
+拒绝分支沿用公开测试的 `gpu=0` 和 `factory={"gpu_id": 4}` 冲突。本例补上 `process: pipeline`，让同一个构造 stage 在删除 factory 行后也有能通过的正面对照。这个对照按源码推演，不是第二个公开测试，也不是模型启动实录。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- 保留名：`sglang_omni/config/schema.py:85-87`。自由 factory 键：`:250-260`。配置校验和持有关系报错：`:1154-1161`。
+- 自由路径，以及 `Any` 下原生值不变：`sglang_omni/config/path.py:375-391,549-558`。
+- placement 默认值与按签名注入：`sglang_omni/config/runtime.py:149-171,174-211`；缺少 `gpu_id` 时的失败在 `:196-201`。
+- 使用 `gpu=0` 和 `factory={"gpu_id": 4}` 的公开拒绝测试：`tests/unit_test/config/test_config_set.py:429-448`。后续的进程要求：`sglang_omni/config/schema.py:1267-1273`；完整 fixture 声明 `process: pipeline`：`tests/unit_test/pipeline/test_runtime_adapter.py:32-41`。
+- fixture 工厂声明 `gpu_id`：`tests/unit_test/fixtures/pipeline_fakes.py:234-243`。
+
+### 接下来
+
+第 11 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+
+## 第 11 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -462,9 +523,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 11 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 12 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 11 步 · 第二关拒绝整数字段里的 float
+## 第 12 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -520,9 +581,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 12 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 13 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 12 步 · 第三关在工厂运行前拒绝
+## 第 13 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

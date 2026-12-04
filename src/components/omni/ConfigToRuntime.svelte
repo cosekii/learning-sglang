@@ -31,6 +31,10 @@
     TP_SIZE_FLOAT_TEXT,
     TP_SIZE_INT_TEXT,
     TP_SIZE_FLOAT_ERROR,
+    PLACEMENT_GPU_ID,
+    FACTORY_GPU_ID,
+    PLACEMENT_CONFLICT_NAMES,
+    PLACEMENT_CONFLICT_COUNT,
     ENGINE_AUTHOR_SERVER_ARGS,
     ENGINE_FILE_SERVER_ARGS,
     ENGINE_AUTHOR_SERVER_ARG_COUNT,
@@ -68,8 +72,11 @@
     caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} hand-offs; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what stops a config typo?`,
     captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 次交接。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 次；写错配置名会怎样？`,
   }, {
-    caption: `The file gets two checks; factory kwargs get a third. How do other settings join this factory call?`,
-    captionZh: `文件先过两关，factory kwargs 再过第三关。其他设置怎样进入这次工厂调用？`,
+    caption: `The file gets two checks; factory kwargs get a third. What if a factory setting writes placement-owned gpu_id?`,
+    captionZh: `文件先过两关，factory kwargs 再过第三关。把 placement 持有的 gpu_id 写进 factory 设置会怎样？`,
+  }, {
+    caption: `factory.gpu_id: 4 passes two file checks; validation refuses it because placement owns that name. Without that line, placement supplies gpu_id = 0; how do engine settings join code?`,
+    captionZh: `factory.gpu_id: 4 过了两关，配置校验却拒绝它；placement 持有这个名字。删掉后，placement 注入 gpu_id = 0；engine 设置怎样并入程序？`,
   }, {
     caption: `Code and the file each add one row to the same engine-settings bag. What if a value has the wrong type?`,
     captionZh: `程序和文件各往同一包引擎设置里加一行。值类型写错会怎样？`,
@@ -86,7 +93,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 6, 5, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 6, 6, 5, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -116,7 +123,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 660 : step === 6 || step === 7 ? 560 : step === 10 ? 700 : step >= 8 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 660 : step === 6 || step === 7 ? 560 : step === 9 || step === 11 ? 700 : step >= 8 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -220,7 +227,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 6 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 7 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 9 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : step === 10 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 11 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 6 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 7 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 9 ? t(`factory.gpu_id: ${FACTORY_GPU_ID} passes two file checks, but configuration validation refuses the placement-owned name before the worker. Removing that line lets placement inject gpu_id = ${PLACEMENT_GPU_ID} into the declared factory parameter`, `factory.gpu_id: ${FACTORY_GPU_ID} 通过前两关，配置校验却在 worker 前拒绝这个 placement 持有的名字。删掉该行后，placement 向工厂声明的参数注入 gpu_id = ${PLACEMENT_GPU_ID}`) : step === 10 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : step === 11 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 12 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -704,9 +711,117 @@
           <text x="24" y="598" class="tag">{t('injected because the factory declares it', '工厂声明了这个参数，值才被注入')}</text>
         {/if}
       {/if}
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Explicit factory kwargs are checked by name.' : 'An explicit factory kwarg the factory does not declare is refused; placement values are injected only when declared.', phone ? '显式 factory kwargs 逐个查名字' : '显式 factory kwarg 若未声明会被拒绝；placement 值只在声明时注入。')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Optional placement defaults use the signature.' : 'An explicit factory kwarg the factory does not declare is refused; optional placement defaults are injected only when declared.', phone ? 'placement 可选默认值按签名处理' : '显式 factory kwarg 若未声明会被拒绝；placement 可选默认值只在声明时注入。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
       {:else if step === 9}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Who owns gpu_id?' : 'Placement owns the GPU number', phone ? 'gpu_id 归谁管？' : 'GPU 编号由 placement 持有')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'placement = picks the GPU · factory.* = factory values' : 'placement = chooses each stage’s GPU · factory.* = values for the stage factory', phone ? 'placement = 选 GPU · factory.* = 给工厂的值' : 'placement = 给每个 stage 选 GPU · factory.* = 交给 stage 工厂的值')}</text>
+      {#if !phone}
+        <g data-placement="stage">
+          <rect x="16" y="62" width="220" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="82" class="tag strong">{t('constructed stage', '构造的 stage')}</text>
+          <rect x="28" y="94" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="44" y="104" class="mono">gpu: {PLACEMENT_GPU_ID} · placement</text>
+          <text x="28" y="122" class="mono">model_path: dummy-model</text>
+          <text x="28" y="140" class="mono">process: pipeline</text>
+          <text x="28" y="158" class="mono">factory:</text>
+          {#if phase >= 1 && phase < 4}<text data-placement="factory-line" x="44" y="180" class="mono strong" style="fill: var(--eos)">gpu_id: {FACTORY_GPU_ID}</text>{/if}
+          {#if phase >= 4}<text data-placement="removed" x="28" y="200" class="tag strong">{t('factory.gpu_id removed', '已删掉 factory.gpu_id')}</text>{/if}
+        </g>
+        <g data-placement="checks-card">
+          <rect x="256" y="62" width="200" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="268" y="82" class="tag strong">{t('file checks + validation', '文件检查 + 配置校验')}</text>
+          {#if phase >= 2}
+            <text data-placement="checks" x="268" y="112" class="tag" style="fill: var(--accent)">✓ free-form path · Any</text>
+            <text x="268" y="138" class="tag" style="fill: var(--accent)">✓ int {FACTORY_GPU_ID} stays {FACTORY_GPU_ID}</text>
+          {/if}
+          {#if phase === 3}
+            <text x="268" y="170" class="tag strong" style="fill: var(--eos)">{t('validation refuses', '配置校验拒绝')}</text>
+            <text x="268" y="194" class="mono">{PLACEMENT_CONFLICT_NAMES.join(', ')} = reserved</text>
+          {/if}
+          {#if phase >= 4}
+            <text data-placement="validation-pass" x="268" y="170" class="tag strong" style="fill: var(--accent)">{t('✓ validation passes', '✓ 配置校验通过')}</text>
+            <text x="268" y="194" class="tag">0 {t('reserved names', '个保留名')}</text>
+          {/if}
+        </g>
+        <g data-placement="signature">
+          <rect x="496" y="62" width="208" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="508" y="82" class="tag strong">runtime_factory</text>
+          <text x="508" y="110" class="mono">gpu_id: DECLARED</text>
+          {#if phase === 3}<text data-placement="signature-status" x="508" y="148" class="tag strong" style="fill: var(--eos)">{t('worker not reached', 'worker 不会走到')}</text>{/if}
+          {#if phase === 4}<text data-placement="signature-status" x="508" y="148" class="tag strong" style="fill: var(--accent)">{t('validation passed', '配置校验已通过')}</text>{/if}
+          {#if phase >= 5}<text data-placement="signature-status" x="508" y="148" class="tag strong" style="fill: var(--gen)">gpu_id = {PLACEMENT_GPU_ID}</text>{/if}
+          {#if phase >= 5}<text x="508" y="176" class="tag">{t('injected by placement', '由 placement 注入')}</text>{/if}
+        </g>
+        {#if phase >= 3}
+          <g data-placement="refusal">
+            <rect x="16" y="240" width="336" height="120" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text data-placement="refusal-title" x="28" y="260" class="tag strong" style="fill: var(--eos)">WITH factory.gpu_id · ValueError</text>
+            <text x="28" y="286" class="mono">{PLACEMENT_CONFLICT_COUNT} reserved name: {PLACEMENT_CONFLICT_NAMES.join(', ')}</text>
+            <text x="28" y="312" class="mono">stage 's' sets ['gpu_id'] under factory.*</text>
+            <text x="28" y="338" class="tag">{t('worker starts = 0 · factory calls = 0', 'worker 启动 = 0 · 工厂调用 = 0')}</text>
+          </g>
+        {/if}
+        {#if phase >= 5}
+          <g data-placement="success">
+            <rect x="368" y="240" width="336" height="120" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+            <text data-placement="success-title" x="380" y="260" class="tag strong" style="fill: var(--gen)">{t('WITHOUT factory.gpu_id · VALID', '删掉 factory.gpu_id 后通过')}</text>
+            <text x="380" y="292" class="mono">stage.gpu = {PLACEMENT_GPU_ID} → gpu_id = {PLACEMENT_GPU_ID}</text>
+            <text x="380" y="318" class="tag">{t('the declared factory parameter receives it', '工厂声明的参数收到这个值')}</text>
+            <text x="380" y="340" class="tag">{t('injected values = 1 · gpu_id = 0, not 4', '注入值 = 1 个 · gpu_id 是 0，不是 4')}</text>
+          </g>
+        {/if}
+      {:else}
+        <g data-placement="stage">
+          <rect x="12" y="60" width="276" height="140" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="80" class="tag strong">{t('constructed stage', '构造的 stage')}</text>
+          <rect x="24" y="86" width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="40" y="96" class="mono">gpu: {PLACEMENT_GPU_ID} · placement</text>
+          <text x="24" y="114" class="mono">model_path: dummy-model</text>
+          <text x="24" y="132" class="mono">process: pipeline</text>
+          <text x="24" y="150" class="mono">factory:</text>
+          {#if phase >= 1 && phase < 4}<text data-placement="factory-line" x="40" y="172" class="mono strong" style="fill: var(--eos)">gpu_id: {FACTORY_GPU_ID}</text>{/if}
+          {#if phase >= 4}<text data-placement="removed" x="24" y="190" class="tag strong">{t('factory.gpu_id removed', '已删掉 factory.gpu_id')}</text>{/if}
+        </g>
+        <g data-placement="checks-card">
+          <rect x="12" y="216" width="276" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="236" class="tag strong">{t('file checks + validation', '文件检查 + 配置校验')}</text>
+          {#if phase >= 2}
+            <text data-placement="checks" x="24" y="262" class="tag" style="fill: var(--accent)">✓ free-form path · Any</text>
+            <text x="24" y="286" class="tag" style="fill: var(--accent)">✓ int {FACTORY_GPU_ID} stays {FACTORY_GPU_ID}</text>
+          {/if}
+          {#if phase === 3}<text x="24" y="312" class="tag strong" style="fill: var(--eos)">{t(`validation refuses · ${PLACEMENT_CONFLICT_NAMES.join(', ')} reserved`, `配置校验拒绝 · ${PLACEMENT_CONFLICT_NAMES.join(', ')} 为保留名`)}</text>{/if}
+          {#if phase >= 4}<text data-placement="validation-pass" x="24" y="312" class="tag strong" style="fill: var(--accent)">{t('✓ validation passes · 0 reserved', '✓ 配置校验通过 · 0 个保留名')}</text>{/if}
+        </g>
+        <g data-placement="signature">
+          <rect x="12" y="342" width="276" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="24" y="362" class="tag strong">runtime_factory</text>
+          <text x="24" y="388" class="mono">gpu_id: DECLARED</text>
+          {#if phase === 3}<text data-placement="signature-status" x="24" y="424" class="tag strong" style="fill: var(--eos)">{t('worker not reached', 'worker 不会走到')}</text>{/if}
+          {#if phase === 4}<text data-placement="signature-status" x="24" y="424" class="tag strong" style="fill: var(--accent)">{t('validation passed', '配置校验已通过')}</text>{/if}
+          {#if phase >= 5}<text data-placement="signature-status" x="24" y="424" class="tag strong" style="fill: var(--gen)">gpu_id = {PLACEMENT_GPU_ID} · {t('injected', '已注入')}</text>{/if}
+        </g>
+        {#if phase >= 3}
+          <g data-placement="refusal">
+            <rect x="12" y="458" width="276" height="96" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text data-placement="refusal-title" x="24" y="478" class="tag strong" style="fill: var(--eos)">WITH factory.gpu_id · ValueError</text>
+            <text x="24" y="502" class="mono">stage 's' sets ['gpu_id'] under factory.*</text>
+            <text x="24" y="530" class="tag">{t('worker starts = 0 · factory calls = 0', 'worker 启动 = 0 · 工厂调用 = 0')}</text>
+          </g>
+        {/if}
+        {#if phase >= 5}
+          <g data-placement="success">
+            <rect x="12" y="570" width="276" height="92" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+            <text data-placement="success-title" x="24" y="590" class="tag strong" style="fill: var(--gen)">{t('WITHOUT factory.gpu_id · VALID', '删掉 factory.gpu_id 后通过')}</text>
+            <text x="24" y="618" class="mono">stage.gpu = {PLACEMENT_GPU_ID} → gpu_id = {PLACEMENT_GPU_ID}</text>
+            <text x="24" y="646" class="tag">{t('injected values = 1 · gpu_id = 0, not 4', '注入值 = 1 个 · gpu_id 是 0，不是 4')}</text>
+          </g>
+        {/if}
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Other reserved names: see the deep dive.' : 'Only gpu_id is drawn; two other placement-owned names stay in the deep dive.', '图上只画 gpu_id；另外两个 placement 保留名写在深入讲解。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Positive control is source-derived; no launch.' : 'Public refusal test + source-derived positive control; no model launch.', '公开拒绝测试 + 源码推演的通过对照；没有启动模型。')}</text>
+      {:else if step === 10}
       <defs>
         <marker id="engine-author-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
@@ -816,7 +931,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Mappings merge by key; this example has no duplicate key.', '映射按设置名合并；本例没有重名设置。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed from the public unit test; no model launch.', '取自公开单元测试的构造例，没有启动模型。')}</text>
-      {:else if step === 10}
+      {:else if step === 11}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 2 · value type' : "Gate 2 checks the file's value type", phone ? '第二关 · 值类型' : '第二关检查文件里的值类型')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('int = whole numbers · float = decimals · bool = true/false', 'int = 整数 · float = 小数 · bool = 真／假')}</text>
@@ -888,7 +1003,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Integer 32 passes gate 2 only; later validation still applies.', '整数 32 只通过第二关；后续校验仍会执行。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Bool is refused on this int field; bool-enabled fields differ.', '这个 int 字段拒绝 bool；允许 bool 的字段另算。')}</text>
-      {:else if step === 11}
+      {:else if step === 12}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('One set key reaches gate 3', '同一个设置键走到第三关')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('factory.* = values meant for the stage factory', 'factory.* = 准备交给 stage 工厂的值')}</text>

@@ -372,7 +372,7 @@ The next step returns to the configuration file. It checks why a wrong field nam
 
 ## Step 9 · Three checks before a line takes effect
 
-> **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while placement values are injected only when the factory declares them.
+> **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
 
 ### On the stage
 
@@ -380,13 +380,13 @@ The next step returns to the configuration file. It checks why a wrong field nam
 - The three gates are the three checks. Gates 1 and 2 run when the file loads; gate 3 runs in the stage worker just before the stage starts.
 - The wrong name stops at gate 1. The red panel shows the error the start aborts with, including the suggested nearby field.
 - After the wrong name is refused, the correct `0.78` moves through gates 1, 2 and 3 in order. The blue panel then shows that same value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
-- An explicit factory kwarg the factory does not declare is refused at gate 3. Placement defaults follow a different rule: they are injected only when declared and otherwise omitted. The stage shows only the passing case.
+- An explicit factory kwarg the factory does not declare is refused at gate 3. Optional placement defaults are injected only when declared and otherwise omitted. A GPU-placed factory without a `gpu_id` parameter raises instead. The stage shows only the passing `total_gpu_memory_fraction` case.
 
 ### The three checks
 
 1. **Real field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Paths marked internal, such as `stages.*.next`, fail here too: user-facing sources may not write them at all.
 2. **Value fits, at file load.** The patch value is coerced to the field's declared type, losslessly only: a float is refused for an int field (`tp_size: 32.0` raises `expects an integer, got a float`), and a boolean is refused for a numeric field. `0.78` fits `float | None`, so it passes unchanged.
-3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values such as `gpu_id` and `total_gpu_memory_fraction` are injected only when the factory declares them — which is how `0.78` reaches the call — and writing them under `factory.*` is rejected earlier, at configuration validation.
+3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values follow a different rule. Optional defaults such as `total_gpu_memory_fraction` are injected only when declared, which is how `0.78` reaches the call, and are otherwise omitted. A GPU-placed factory without `gpu_id` raises instead. Writing any of these owned names under `factory.*` is rejected earlier, at configuration validation.
 
 ### The numbers on the stage
 
@@ -404,9 +404,70 @@ The error text on the stage is shortened: the full message names the config clas
 
 ### Next
 
-The next step follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+The next step tests the placement-ownership rule named above. `factory.gpu_id: 4` passes the two file checks, then configuration validation refuses it before the worker.
 
-## Step 10 · Code and file share one engine-settings mapping
+## Step 10 · Placement owns `gpu_id`
+
+> **In one line:** `factory.gpu_id: 4` passes two file checks but fails configuration validation because placement owns that name; after the line is removed, placement injects `gpu_id = 0` into the declared factory parameter.
+
+### On the stage
+
+- The constructed stage has `model_path: dummy-model`, `gpu: 0` and `process: pipeline`; a non-TP stage must declare a process before the valid branch can proceed. `runtime_factory` declares a `gpu_id` parameter. **Placement** is the code that chooses each stage's GPU. `factory.*` names values intended for that stage's factory.
+- The first added line is `factory.gpu_id: 4`. It conflicts with the orange `gpu: 0` chosen by placement. Orange marks placement's value, blue marks accepted file checks, and red marks refusal.
+- Gates 1 and 2 pass: the key is a free-form path with type `Any`, and integer 4 remains 4. These checks do not decide who owns the name.
+- `PipelineConfig` validation then finds one reserved name, `gpu_id`, and raises `ValueError: owned by placement`. The worker and factory body are not reached.
+- The next phase removes only `factory.gpu_id`. The checks card now reports `validation passes` with zero reserved names, and the signature card changes from `worker not reached` to `validation passed`.
+- The left card explicitly labels the earlier branch `WITH factory.gpu_id · ValueError` and stays onscreen for comparison. The final right card is `WITHOUT factory.gpu_id · VALID`: placement injects `gpu_id = 0` because the factory declares that parameter. The injected value count is one, and the value is 0, not 4.
+
+### Formula
+
+$$K=\{\texttt{gpu\_id}\}$$
+
+$$K\cap R=\{\texttt{gpu\_id}\}\neq\varnothing\implies E=1$$
+
+$$K_{\mathrm{removed}}=\varnothing$$
+
+$$g=\texttt{stage.gpu}=0$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $K$ | Names written under `factory.*` in this example | Initially only `gpu_id`; empty after removal |
+| $R$ | Placement-owned factory-kwarg names | `gpu_id`, `total_gpu_memory_fraction`, `process_total_gpu_memory_fraction` |
+| $E$ | Configuration-validation errors in the refusal branch | One `ValueError` on the stage |
+| $g$ | GPU id injected into the declared factory parameter | `stage.gpu = 0` in the constructed valid branch |
+
+### The numbers on the stage
+
+| Branch | Validation and worker | Injected `gpu_id` |
+|---|---|---:|
+| `factory.gpu_id = 4` present | 1 reserved name; worker not reached | None |
+| Line removed | 0 reserved names; continues | 0 |
+
+The factory signature declares `gpu_id` in both branches. The refusal therefore does not come from gate 3 rejecting an unknown parameter. It happens earlier, during configuration validation.
+
+### Why the checks differ
+
+`FactoryArgs` permits extra keys. The free-form `gpu_id` path therefore passes field lookup, and native integer 4 passes coercion unchanged under `Any`. A separate `PipelineConfig.model_post_init()` validation intersects the supplied factory keys with `PLACEMENT_OWNED_FACTORY_KWARGS`. Any non-empty intersection raises `ValueError` before a worker can start.
+
+The public refusal fixture omits `process`, so deleting only its factory line would hit the later `Non-TP stages must declare process` error. This constructed example adds `process: pipeline` to both branches. Validation can then pass after the factory line is removed.
+
+After removal, `resolve_stage_factory_arg_defaults()` derives `gpu_id` from stage placement. `resolve_factory_signature_args()` injects it when the signature declares it. A GPU-placed factory that does not declare `gpu_id` raises instead; omission is not harmless here. The other two reserved names and that missing-signature failure are **not expanded on this stage**.
+
+### Scope and sources
+
+The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflict. This example adds `process: pipeline` so the same constructed stage also has a valid positive control after removal. That control is source-derived, not a second public test or a model launch. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Reserved names: `sglang_omni/config/schema.py:85-87`. Free-form factory keys: `:250-260`. Validation and exact ownership error: `:1154-1161`.
+- Free-form path and unchanged native scalar under `Any`: `sglang_omni/config/path.py:375-391,549-558`.
+- Placement default and signature-based injection: `sglang_omni/config/runtime.py:149-171,174-211`, including the missing-`gpu_id` failure at `:196-201`.
+- Public refusal test with `gpu=0` and `factory={"gpu_id": 4}`: `tests/unit_test/config/test_config_set.py:429-448`. Later process requirement: `sglang_omni/config/schema.py:1267-1273`; a complete fixture declares `process: pipeline`: `tests/unit_test/pipeline/test_runtime_adapter.py:32-41`.
+- Fixture factory declares `gpu_id`: `tests/unit_test/fixtures/pipeline_fakes.py:234-243`.
+
+### Next
+
+Step 11 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+
+## Step 11 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -462,9 +523,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 11 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 12 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 11 · Gate 2 refuses a float on an integer field
+## Step 12 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -520,9 +581,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 12 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 13 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 12 · Gate 3 rejects before the factory runs
+## Step 13 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 
