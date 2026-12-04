@@ -34,21 +34,21 @@
     caption: 'To read the address, the helper tries three places in order. If all miss, it asks again, waits, and reads once more.',
     captionZh: '读地址时，helper 按顺序找三个地方。都没找到，就再请它建一次树，等一小会儿，再读一次。',
   }, {
-    caption: `A browser that records a non-meeting tab re-reads after ${VOXT_BROWSER_TAB_AGAIN_SEC} s, ${VOXT_BROWSER_TAB_SECOND_SEC} s, ${VOXT_BROWSER_TAB_STEADY_SEC} s. Coming to the front reads at once; leaving the list switches the extra work off.`,
-    captionZh: '录音时标签不是会议网页，就隔 1、2、5 秒重读。切回前台马上读；离开名单就把开关关掉。',
+    caption: `While recording, an unreadable or non-meeting tab re-reads at ${VOXT_BROWSER_TAB_AGAIN_SEC} s, ${VOXT_BROWSER_TAB_SECOND_SEC} s, ${VOXT_BROWSER_TAB_STEADY_SEC} s. Coming back reads at once; leaving restores the switch only if it was off.`,
+    captionZh: '录音时，读不到或非会议页就按 1、2、5 秒重读。切回前台马上读；离开名单只在之前关着时才恢复开关。',
   }];
   const ariaLabels = [{
     en: "The picture builds a browser window whose address bar fills with meet.google.com and a page whose tree is marked a map, built when asked. A card on the right says app rules compare host and path, while the meeting check compares the host alone; the address is not kept and never sent to a model. A cost panel compares the browser with the tree off and then on with URL retries: CPU on one core goes from 71 to 79 percent and memory from 1,592 to 1,599 mebibytes, while p95 frame time stays 17.5 milliseconds; CPU and memory are medians of three samples.",
     zh: '画面形成一个浏览器窗口：地址栏填上 meet.google.com，页面上标出树在被要求前是藏着的。右边一张卡片说应用规则比较域名和路径，会议检查只比域名；地址不留下来，也从不发给模型。下面一张代价表对照树关着和开着（开着时同时有地址重试）：一个核心的 CPU 从 71% 到 79%，内存从 1,592 到 1,599 MiB，而每帧时间仍是 17.5 毫秒。',
   }, {
-    en: 'The picture builds in order: the switch is off with no page tree; the helper asks for AXManualAccessibility; Chrome rejects it; the helper asks for AXEnhancedUserInterface; the tree is on. A side note says Electron apps accept the first ask, Chromium browsers need the second, and each process is asked once.',
-    zh: '画面按顺序形成：开关关着，没有页面树；helper 请求 AXManualAccessibility；Chrome 拒绝；helper 再请求 AXEnhancedUserInterface；树开了。旁边说明 Electron 应用接受第一种请求，Chromium 浏览器需要第二种，每个进程只问一次。',
+    en: 'The picture builds in order: the switch is off with no page tree; the helper asks for AXManualAccessibility; Chrome rejects it; the helper asks for AXEnhancedUserInterface; the tree is on. A side note says Electron apps accept the first ask, Chromium browsers need the second, and the helper activates once and retries once per process.',
+    zh: '画面按顺序形成：开关关着，没有页面树；helper 请求 AXManualAccessibility；Chrome 拒绝；helper 再请求 AXEnhancedUserInterface；树开了。旁边说明 Electron 应用接受第一种请求，Chromium 浏览器需要第二种，helper 每个进程切前台一次、重试一次。',
   }, {
     en: 'The picture lists three probes in order: the address on the focused page box (ax-focus), the focused window document (ax-document), and the first page box found breadth first up to 400 nodes (ax-weburl). For this tab all three miss; then the helper asks for the tree again, waits 150 milliseconds, and reads once more, marked retried.',
     zh: '画面按顺序列出三个探针：焦点所在页面框上的地址（ax-focus）、焦点窗口的文档（ax-document）、广度优先找到的第一个页面框，最多 400 个节点（ax-weburl）。这个标签三处都没找到；随后 helper 再请它建一次树，等 150 毫秒，再读一次，标上 retried。',
   }, {
-    en: 'The picture shows a retry timeline while the browser records a tab that is not a meeting page: one second, then two seconds, then every five seconds, on one cumulative scale of 0, 1, 3, 8 and 13 seconds. Bringing the browser back to the front jumps to a read at once and resets the spacing. A restore panel appears at the end and says that when the browser leaves the list, the enhanced attribute is set back to false only if it was read false before, and a crash cannot restore it. A closing line scopes the address: the meeting check compares the host only, app rules compare host and path, it is not kept and never sent to a model.',
-    zh: '画面画出一条重试时间线：不是会议网页的标签，先 1 秒、再 2 秒、之后每 5 秒读一次。把浏览器切回前台会马上读，并把间隔清零。恢复面板说：浏览器离开名单时，只有之前读到它是关的，才把增强开关设回 false；helper 崩溃则收不回来。收尾一行把地址说清楚：会议检查只比域名，应用规则比较域名和路径，不留、不发送。',
+    en: 'The picture shows a retry timeline while the browser records a tab that is unreadable or not a meeting page: one second, then two seconds, then every five seconds, on one cumulative scale of 0, 1, 3, 8 and 13 seconds. Bringing the browser back to the front jumps to a read at once and resets the spacing. A restore panel appears at the end and says that when the browser leaves the list, the enhanced attribute is set back to false only if it was read false before, and a crash cannot restore it. A closing line scopes the address: the meeting check compares the host only, app rules compare host and path, it is not kept and never sent to a model.',
+    zh: '画面画出一条重试时间线：浏览器在录音、标签读不到或不是会议网页时，先 1 秒、再 2 秒、之后每 5 秒读一次。把浏览器切回前台会马上读，并把间隔清零。恢复面板在最后出现：浏览器离开名单时，只有之前读到它是关的，才把增强开关设回 false；helper 崩溃则收不回来。收尾一行把地址说清楚：会议检查只比域名，应用规则比较域名和路径，不留、不发送。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -65,7 +65,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [820, 780, 760, 800] : [560, 520, 520, 540])[step]);
+  const H = $derived((phone ? [900, 780, 760, 800] : [560, 520, 520, 540])[step]);
 
   const PHASE_COUNTS = [5, 5, 5, 5];
   const PHASE_MS = 900;
@@ -101,7 +101,7 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}>
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE ADDRESS BEHIND THE TAB', '标签背后的地址')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t(`only the host · ${VOXT_BROWSER_DEMO_HOST}`, `只用域名 · ${VOXT_BROWSER_DEMO_HOST}`)}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('two readers · app rules, meetings', '两个读者 · 应用规则、会议')}</text>
         {#if !phone}
           <rect x="20" y="84" width="340" height="240" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="110" class="label">{t('BROWSER', '浏览器')}</text>
@@ -133,14 +133,16 @@
             <text x="36" y="368" class="label">{t('WHAT THE TREE COSTS · 10,000-row page', '建树的代价 · 一万行页面')}</text>
             <rect x="36" y="382" width="300" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="52" y="404" class="detail">{t('OFF', '关着')}</text>
-            <text x="52" y="430" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% · memory ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB`, `CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% · 内存 ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB`)}</text>
-            <text x="52" y="456" class="detail muted">{t(`frame ${VOXT_BROWSER_COST_FRAME_MS} ms`, `每帧 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
+            <text x="52" y="426" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}%，占一个核心`)}</text>
+            <text x="52" y="448" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
+            <text x="52" y="470" class="detail muted">{t(`frames ${VOXT_BROWSER_COST_FRAME_MS} ms`, `每帧 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
             <rect x="384" y="382" width="300" height="96" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="400" y="404" class="detail">{t('ON + URL RETRIES', '开着 + 地址重试')}</text>
-            <text x="400" y="430" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% · memory ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB`, `CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% · 内存 ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB`)}</text>
-            <text x="400" y="456" class="detail muted">{t(`frame ${VOXT_BROWSER_COST_FRAME_MS} ms · unchanged`, `每帧 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒 · 不变`)}</text>
+            <text x="400" y="426" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}%，占一个核心`)}</text>
+            <text x="400" y="448" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
+            <text x="400" y="470" class="detail muted">{t(`frames ${VOXT_BROWSER_COST_FRAME_MS} ms · unchanged`, `每帧 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒 · 不变`)}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Chrome 158 · 10,000-row page · frame p95 · CPU/memory median of 3 · one core = 100%.', 'Chrome 158 · 一万行页面 · 每帧 p95 · CPU/内存三次取中位 · 一个核心算 100%。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Chrome 158 · 10,000 rows · middle of three runs · one core = 100%.', 'Chrome 158 · 一万行 · 三次里取中间那次 · 一个核心算 100%。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: docs/chrome-accessibility-validation.md.', '出处：docs/chrome-accessibility-validation.md。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="200" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -150,7 +152,7 @@
           <text x="30" y="156" class="detail">{t('the page you are on', '你正打开的网页')}</text>
           {#if phase >= 2}
             <text x="30" y="184" class="detail accentText">{t('page tree: a map, built when asked', '页面树：一张地图，问了才建')}</text>
-            <text x="30" y="208" class="detail muted">{t(`may take about ${VOXT_BROWSER_TREE_BUILD_OBSERVED_MS / 1000} s`, `最多 ${VOXT_BROWSER_TREE_BUILD_OBSERVED_MS / 1000} 秒才建好`)}</text>
+            <text x="30" y="208" class="detail muted">{t(`may take about ${VOXT_BROWSER_TREE_BUILD_OBSERVED_MS / 1000} s`, `大约 ${VOXT_BROWSER_TREE_BUILD_OBSERVED_MS / 1000} 秒才建好`)}</text>
           {:else}
             <text x="30" y="184" class="detail muted">—</text>
           {/if}
@@ -165,15 +167,17 @@
           {#if phase >= 4}
             <rect x="15" y="438" width="270" height="250" rx="12" fill="var(--bg)" stroke="var(--line)" />
             <text x="30" y="462" class="label">{t('THE TREE COSTS', '建树的代价')}</text>
-            <text x="30" y="490" class="detail">{t('10,000-row page', '一万行页面')}</text>
-            <text x="30" y="518" class="detail">{t('OFF', '关着')}</text>
-            <text x="30" y="542" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% · ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB`, `CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% · ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB`)}</text>
-            <text x="30" y="572" class="detail accentText">{t('ON + URL RETRIES', '开着 + 地址重试')}</text>
-            <text x="30" y="596" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% · ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB`, `CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% · ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB`)}</text>
-            <text x="30" y="626" class="detail muted">{t(`frame p95 ${VOXT_BROWSER_COST_FRAME_MS} ms both`, `每帧 p95 都是 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
-            <text x="30" y="660" class="detail muted">{t('CPU/memory = median of 3', 'CPU/内存 = 三次取中位')}</text>
+            <text x="30" y="486" class="detail">{t('10,000-row page', '一万行页面')}</text>
+            <text x="30" y="512" class="detail">{t('OFF', '关着')}</text>
+            <text x="30" y="536" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}%，占一个核心`)}</text>
+            <text x="30" y="560" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
+            <text x="30" y="588" class="detail accentText">{t('ON + URL RETRIES', '开着 + 地址重试')}</text>
+            <text x="30" y="612" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}%，占一个核心`)}</text>
+            <text x="30" y="636" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
+            <text x="30" y="660" class="detail muted">{t(`frames ${VOXT_BROWSER_COST_FRAME_MS} ms both`, `每帧都是 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
+            <text x="30" y="684" class="detail muted">{t('middle of three runs · one core = 100%', '三次里取中间 · 一个核心算 100%')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Chrome 158 · 10k rows · p95 frame / median CPU', 'Chrome 158 · 一万行 · 帧 p95／CPU 取中位')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Chrome 158 · 10,000 rows · middle of 3 · one core = 100%', 'Chrome 158 · 一万行 · 三次取中间 · 一个核心 100%')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: chrome-accessibility-validation.md', '出处：chrome-accessibility-validation.md')}</text>
         {/if}
       {:else if step === 1}
@@ -272,7 +276,7 @@
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t(`while it records · ${VOXT_BROWSER_TAB_AGAIN_SEC} s → ${VOXT_BROWSER_TAB_SECOND_SEC} s → ${VOXT_BROWSER_TAB_STEADY_SEC} s`, `录音时 · ${VOXT_BROWSER_TAB_AGAIN_SEC} 秒 → ${VOXT_BROWSER_TAB_SECOND_SEC} 秒 → ${VOXT_BROWSER_TAB_STEADY_SEC} 秒`)}</text>
         {#if !phone}
           <rect x="20" y="90" width="420" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="36" y="116" class="label">{t('RETRY SPACING · RECORDING, NOT A MEETING', '重试间隔 · 录音中、非会议页')}</text>
+          <text x="36" y="116" class="label">{t('RETRY SPACING · RECORDING, UNREADABLE OR NON-MEETING', '重试间隔 · 录音中、读不到或非会议页')}</text>
           <line x1="50" y1="200" x2="410" y2="200" stroke="var(--line)" stroke-width="2" />
           <line x1="50" y1="184" x2="50" y2="216" stroke="var(--muted)" stroke-width="2" />
           <line x1="78" y1="184" x2="78" y2="216" stroke="var(--muted)" stroke-width="2" />
@@ -318,7 +322,7 @@
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meeting_detect.go:228-286; FrontApps.swift:100-113; helper-protocol.md §4.', '出处：meeting_detect.go:228-286；FrontApps.swift:100-113；helper-protocol.md §4。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="180" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="84" class="label">{t('RETRY SPACING · RECORDING', '重试间隔 · 录音中')}</text>
+          <text x="30" y="84" class="label">{t('RECORDING · UNREADABLE OR NOT A MEETING', '录音中 · 读不到或非会议页')}</text>
           <line x1="36" y1="152" x2="264" y2="152" stroke="var(--line)" stroke-width="2" />
           <line x1="36" y1="140" x2="36" y2="164" stroke="var(--muted)" stroke-width="2" />
           <line x1="54" y1="140" x2="54" y2="164" stroke="var(--muted)" stroke-width="2" />

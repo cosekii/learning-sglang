@@ -26,7 +26,7 @@
 | 3 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 | 4 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 
-- **#1 = 2**：第 1 步先给代价：一万行页面上，树关到「开 + 地址重试」，一个核心 CPU 71%→79%、内存 1,592→1,599 MiB（三次采样中位数），每帧 p95 17.5 毫秒不变。
+- **#1 = 2**：第 1 步先给代价：一万行页面上，树关到「开 + 地址重试」，一个核心 CPU 71%→79%、内存 1,592→1,599 MiB（并标「约 1.6 GB」给尺度），每帧 17.5 毫秒不变。台上不写 p95／中位数，脚注用「三次里取中间那次」说明；精确的 p95／中位数留在 deep。
 - **#2 = 2**：`AXManualAccessibility`／`AXEnhancedUserInterface` 作为「请求」的动作名出现，脚注说这是浏览器内部的隐藏开关；`ax-focus`／`ax-document`／`ax-weburl` 与 `AXWebArea`／`AXURL`／`AXDocument` 都在第 3 步脚注用大白话讲；应用规则与会议检查的区别在台上写明。
 - **#3 = 2**：400 节点、150 毫秒（台上），0.3 秒与 2 秒（第 2／3 步的「推算 · 图上没画」），1／2／5 秒与累计 0／1／3／8／13 秒（第 4 步台上），71→79%、1,592→1,599 MiB（第 1 步台上，标明中位数与 On + URL retries），都有出处或算式，deep 给 `文件:行号`。
 - **#6 = 2**：第 1 步把「树关着」和「开 + 地址重试」放在同一张代价表同尺度对照；第 4 步把 1／2／5 秒画在同一条累计时间刻度上（0、1、3、8、13 秒，间距按 1:2:5:5 验算）。
@@ -42,7 +42,7 @@
 
 - `.bot/out/voxt27-audit.mjs`：四步 × 英桌面 1440×900／中桌面 1440×900／中文 390 px × 直开 `?step=N` 与邻步两条入口 = **24 entries、48 状态**，每组合 early 与末相各采一次并保存 PNG。
 - 邻步入口：第 2–4 步从 `?step=N-1` 按 ArrowRight 进入，再按 ArrowLeft 回退、ArrowRight 回到目标步；第 1 步从 `?step=2` 按 ArrowLeft 进入。两条键都实际按过，并断言步号落到目标步。
-- 逐相断言：第 1 步早期没有 `79%`／`never sent to a model`，末相有 `79%`、`app rules: host + path`、`meeting check: host only`；第 2 步早期没有 `rejects this one` 与 `address can be read`，末相两者都在；第 3 步末相恰好三个 `miss` 且出现 `retried`，早期不超过一个 `miss` 且没有 `retried`；第 4 步早期没有 `+2`／`+5`／前台箭头／恢复面板文字，末相有 `+1`、两个 `+5`、前台箭头、恢复面板文字，并断言累计时间刻度为 0／1／3／8／13 秒、间距按 1:2:5:5；每相文字不出 SVG 边界、可见文字两两不重叠，桌面最低 **10.613 CSS px**。全部 `failures=[]`。
+- 逐相断言 aria-label 与可见文字：第 1 步 aria 必须有 `host and path`／`host alone`（中文 `域名和路径`／`只比域名`），可见文字不得再有 `only the host`／`只用域名`／`最多`／`p95`／`median of 3`／`三次取中位`；第 2 步 aria 必须有 activation＋retry（中文 `切前台`／`重试`），不得再有 `asked once`／`只问一次`；第 4 步 aria 必须有 `unreadable`＋`records`（中文 `读不到`／`录音`），可见文字不得再有 `switches the extra work off`／`离开名单就把开关关掉`。以下逐相断言：第 1 步早期没有 `79%`／`never sent to a model`，末相有 `79%`、`app rules: host + path`、`meeting check: host only`；第 2 步早期没有 `rejects this one` 与 `address can be read`，末相两者都在；第 3 步末相恰好三个 `miss` 且出现 `retried`，早期不超过一个 `miss` 且没有 `retried`；第 4 步早期没有 `+2`／`+5`／前台箭头／恢复面板文字，末相有 `+1`、两个 `+5`、前台箭头、恢复面板文字，并断言累计时间刻度为 0／1／3／8／13 秒、间距按 1:2:5:5；每相文字不出 SVG 边界、可见文字两两不重叠，桌面最低 **10.613 CSS px**。全部 `failures=[]`。
 
 ## deep drawer 矩阵
 
@@ -51,8 +51,8 @@
 
 ## 硬门（`ready: true` 的临时树）
 
-- `npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `88e88bcddd7b5b58325057b7e5eff8db52d5ceaf14af4cc8c8468dbdccb256c6`、**4 步 0 flags**；`readability` 4 步 **0 机械问题**；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27` 与 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 no layout breaks。
-- 第 26 章接缝：设置页末步 caption、舞台收尾、ARIA 与双语 deep `Next` 都指向浏览器前台标签；`BOOK=voxt ONLY=26 transcript` 重生成后显示该问题，`readability` 7 步 0 机械问题，`mobile ONLY=26` 与 `STEP=7 LANG=zh` 在 360／390／430 px 均通过。
+- `npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `e4a277532174c4d4bc6f54f56d84a16fc22988f2b246435197a729f809482a59`、**4 步 0 flags**；`readability` 4 步 **0 机械问题**；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27` 与 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 no layout breaks。
+- 第 26 章接缝：因为本章仍是 `ready:false`，设置页末步 caption、舞台收尾、ARIA 与双语 deep `Next` **保持闭卷**（「全书结束，没有下一章的问题」），不向读者介绍一个没有链接的草稿；`readability` 7 步 0 机械问题，`mobile ONLY=26` 与 `STEP=7 LANG=zh` 在 360／390／430 px 均通过。
 - 最终树把 `dictation-collection` 与本章都保持 `ready: false`；`ONLY=27` 的 roster 选择器在最终树会按设计跳过本章。
 
 ## 复审修正
@@ -64,7 +64,7 @@
 - **每进程一次**：改为切前台一次、重试一次两次分开的认领（`Browser.swift:57-60`、`ManualAccessibility.swift:13-18,39-44`）。
 - **台上／图外对齐**：第 2 步的 0.3 秒、第 3 步的 0.3 秒与 2 秒移进「推算 · 图上没画」。
 - **同尺度时间线**：第 4 步用累计 0／1／3／8／13 秒，间距按 1:2:5:5 画，桌面与手机共用同一刻度。
-- **接缝**：设置页末步与两处 deep `Next` 指向本章。
+- **接缝**：本章草稿期间把设置页末步与两处 deep `Next` 恢复为闭卷；只有本章 `ready:true` 时才接上。
 - **证据与诚实**：舞台矩阵扩到 24 entries／48 状态，补齐两条入口与 ArrowLeft，加强断言；drawer 矩阵补 6 次 Tab、modal、打开态字号与 caption、截图顺序；本章保持 `ready: false`，R6 与 #4／#5 标 unrun。
 
 ## 来源与边界

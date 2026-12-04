@@ -38,8 +38,8 @@
     caption: 'Keys stay in the Keychain, not on the page. Four values can follow a shared file until Voxt is told to use its own.',
     captionZh: '钥匙放在钥匙串里，不在设置纸上。四个值可以跟着共享文件，直到 Voxt 改用自己的。',
   }, {
-    caption: 'A backup restores the page; deleting the row runs the setup guide again. Then: how a browser tab is read.',
-    captionZh: '备份能恢复这张纸，删掉那一行设置向导会重跑。接下来：浏览器标签怎样读。',
+    caption: 'A backup restores the page; deleting the row runs the setup guide again. Either way the model setups are forgotten, and their keys stay in the Keychain.',
+    captionZh: '有备份就整张纸恢复；删掉那一行，设置向导会重跑。两条路都会忘掉模型设置，钥匙仍留在钥匙串里。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The point: every switch is a slot on this one page, not a key of its own.',
@@ -60,8 +60,8 @@
     en: 'The picture builds in order: the page of switches in the database. Then the Keychain, holding the keys under llm.<id> and asr.<id>, which are never on the page. Then the shared ActNow settings.json, whose four values, language, proxy, Hub endpoints and model folder, win while family.follow says follow. The page keeps its own value once Voxt stops following.',
     zh: '画面按顺序形成：数据库里那张装开关的纸。然后是钥匙串，钥匙存在 llm.<id> 和 asr.<id> 下，从不写在纸上。然后是共享的 ActNow settings.json，它的四个值（语言、代理、Hub 端点、模型目录）在 family.follow 说跟随时胜出。Voxt 不再跟随以后，纸上的值才作数。',
   }, {
-    en: 'The picture builds in order: three ways back. A backup copied over the database restores the page. Reset all settings returns the page to defaults. Deleting the settings:app row makes the setup guide run again. Every way forgets the language-model setups, and every way leaves their keys in the Keychain. Then the chapter points to the next appendix: how Voxt reads a browser front tab.',
-    zh: '画面按顺序形成：三条退路。把备份复制回数据库，整张纸恢复。恢复全部设置把纸变回默认。删掉 settings:app 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，每条路都把钥匙留在钥匙串。然后本章指向下一个附录：Voxt 怎样读浏览器的前台标签。',
+    en: 'The picture builds in order: three ways back. A backup copied over the database restores the page. Reset all settings returns the page to defaults. Deleting the settings:app row makes the setup guide run again. Every way forgets the language-model setups, and every way leaves their keys in the Keychain. The chapter closes on the one page behind every switch the book met.',
+    zh: '画面按顺序形成：三条退路。把备份复制回数据库，整张纸恢复。恢复全部设置把纸变回默认。删掉 settings:app 那一行，设置向导会重跑。每条路都会忘掉语言模型设置，每条路都把钥匙留在钥匙串。本章收尾：这本书见过的每个开关，背后都是这一张纸。',
   }];
 
   let step = $state(0);
@@ -538,7 +538,7 @@
             <text x="34" y="432" class="detail">{t('their keys stay in the Keychain', '它们的钥匙仍留在钥匙串')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="482" text-anchor="middle" class="detail">{t('One page behind every switch. Next: how a browser tab is read.', '每个开关背后都是这张纸。接下来：浏览器标签怎样读。')}</text>
+            <text x={W / 2} y="482" text-anchor="middle" class="detail">{t('That is the one page behind every switch this book met.', '这本书见过的每个开关，背后都是这一张纸。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md (Rolling back).', '出处：docs/settings.md（Rolling back）。')}</text>
         {:else}
@@ -567,7 +567,7 @@
             <text x="28" y="520" class="detail">{t('their keys stay in the Keychain', '钥匙仍留在钥匙串')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="582" class="detail">{t('One page holds every switch. Next: how a browser tab is read.', '这张纸装着所有开关。接下来：浏览器标签怎样读。')}</text>
+            <text x="28" y="582" class="detail">{t('One page holds every switch this book met.', '这本书的每个开关，都在这张纸上。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: docs/settings.md.', '出处：docs/settings.md。')}</text>
         {/if}

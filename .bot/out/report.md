@@ -7770,3 +7770,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界与清理**：未跑真实 Voxt、模型、上传或音频；未跑全站回归、辅助技术或主人最终验收。视觉复审仍缺，本章保持草稿，不发 GO。自起 dev server 在 4743，收尾停止；审计脚本在 `finally` 关闭自起的 headless Chrome。
 
 **本轮总结（≤5 行）**：lane d 按复审修正 Voxt 27：地址改为两个读者（应用规则比域名+路径、会议只比域名），CPU／RSS 改为三次采样中位数、开着是 `On + URL retries`，建树改为「大约 2 秒」，第 4 步补录音前提与「切前台一次、重试一次」，0.3／2 秒移入图外，时间线改为累计 0/1/3/8/13 秒并按 1:2:5:5 验算，设置页末步接缝补齐；舞台矩阵 24 entries／48 状态、drawer 32 状态均 `failures=[]`，桌面最低 10.613 CSS px。build 92 页、transcript 两次 SHA `88e88bcd…`、readability／deep-check 27／zh-check／mobile 全过；本章保持 `ready:false`，R6／#4／#5 视觉仍 unrun。
+
+## 2026-12-03 · lane d · 复审修正二：Voxt 27 的 Step 1 矛盾、Step 2／4 口径、引用、接缝与审计
+
+- **触发与范围**：复审在 `0bd0d1f6` 指出六项残留问题，均已处理。开始 HEAD＝`origin/tutorials`＝`0bd0d1f6`。只改本章组件、双语 deep、MDX、`docs/plan-voxt.md`、设置页组件与其双语 deep、生成 transcript、评分卡、舞台审计脚本和本报告；第 1 本受保护英文、其他书与 `.bot/memory/` 未动。
+- **① Step 1 矛盾**：桌面副标题不再写 `only the host`／`只用域名`，改为 `two readers · app rules, meetings`；手机中文建树时间由 `最多 2 秒` 改为 `大约 2 秒`；`docs/plan-voxt.md` 的本章行由 `地址只比域名` 改为「会议检查只比域名、应用规则比较域名和路径」。
+- **② Step 2／4 口径**：第 2 步 ARIA 由「每个进程只问一次」改为「切前台一次、重试一次」；第 4 步 caption 补上「读不到或非会议页」「离开名单只在之前关着时才恢复开关」，舞台标题同时写出 `unreadable`，中文 ARIA 补上录音前提与读不到分支。
+- **③ 引用**：MDX 与双语 deep 的全部 `helper-protocol.md §132` 改为 `helper-protocol.md:132`（该段落是 §4 里的第 132 行，没有 §132 小节）。
+- **④ 接缝**：因为本章仍是 `ready:false`，把 `SettingsPage.svelte` 末步 caption、桌面／手机收尾、ARIA 与双语 deep `Next` 全部恢复为闭卷（「全书结束，没有下一章的问题」）；只有本章 `ready:true` 时才接上。重生成设置页 transcript 为闭卷版本。
+- **⑤ 小学生尺度**：第 1 步代价面板不再出现 `p95`／`median of 3` 这类术语，改为 `CPU 71% of one core`、`memory 1,592 MiB · about 1.6 GB`、`frames 17.5 ms`，脚注用「三次里取中间那次」说明；精确的 p95 与中位数留在 deep。手机第 1 步高度相应加到 900，避免新面板与页脚相撞。评分卡同步改写。
+- **⑥ 审计加强**：`.bot/out/voxt27-audit.mjs` 的 readState 现在采 `aria-label`；新增断言：第 1 步 aria 必须有 `host and path`／`host alone`（中文 `域名和路径`／`只比域名`），可见文字不得再有 `only the host`／`只用域名`／`最多`／`p95`／`median of 3`／`三次取中位`；第 2 步 aria 必须有 activation＋retry，不得再有 `asked once`／`只问一次`；第 4 步 aria 必须有 `unreadable`＋`records`（中文 `读不到`／`录音`），可见文字不得再有 `switches the extra work off`／`离开名单就把开关关掉`。
+- **硬门（`ready: true` 临时树）**：`npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `e4a277532174c4d4bc6f54f56d84a16fc22988f2b246435197a729f809482a59`、4 步 0 flags；`readability` 27 四步与 26 七步均 0 机械问题；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27`、`STEP=1/2/3/4 LANG=zh`、`ONLY=26`、`STEP=7 LANG=zh` 在 360／390／430 px 均 no layout breaks。舞台审计 **24 entries／48 状态**、drawer **32 状态**，均 `failures=[]`，桌面最低 10.613 CSS px。
+- **最终树与边界**：已把 `browser-front-tab` 设回 `ready: false`，最终树 `npm run build` 仍 92 页；`ONLY=27` 的 roster 门在最终树按设计跳过本章，所以本章的 transcript／mobile／deep-check 只能在临时 `ready:true` 树上跑，评分卡已写明。视觉 R6／#4／#5 仍 unrun，等有图像能力的复审后才能改 ready。自起 dev server 在 4745，收尾停止；删除本轮生成的 `http:/` 残留。
+
+**本轮总结（≤5 行）**：lane d 修完第二轮回审：Step 1 去掉 `only the host`／`最多 2 秒` 与 plan 的旧口径，Step 2／4 的 ARIA 与 caption 补上 activation/retry、录音前提与 unreadable 分支，引用改为 `helper-protocol.md:132`，因本章仍草稿把 Ch.26 接缝恢复闭卷，第 1 步代价改用「of one core／about 1.6 GB／middle of three runs」。舞台审计扩到 aria 与禁用旧串后 24 entries／48 状态、drawer 32 状态均 `failures=[]`，桌面最低 10.613 CSS px；临时 `ready:true` 树 build 92 页、transcript `e4a27753…`、readability／deep-check 27／zh-check／mobile 全过。最终树保持 `ready:false`，视觉 R6／#4／#5 仍待有图像能力的复审。

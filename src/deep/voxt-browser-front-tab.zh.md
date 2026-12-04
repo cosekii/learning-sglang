@@ -20,7 +20,7 @@
 
 ### 代码里
 
-浏览器前台标签只用辅助功能读，不用 AppleScript，所以用户不必为每个浏览器开自动化授权（`Voxt/docs/helper-protocol.md` §4；决定记在 `Voxt/docs/behavior.md` §4.6）。地址有两个读者。应用增强规则比较 `域名 + 路径`：`Address` 同时保留两者，`MatchPattern` 对拼起来的字符串做通配匹配（`Voxt/internal/appctx/url.go:11-20,152-164`）。发现会议用 `meetdetect.Web`，只比较域名。地址不保留、从不发给模型（`helper-protocol.md` §4）。Chromium 只在被辅助功能客户端要求时才建页面的辅助功能树，Chrome 可能要花两秒（`helper-protocol.md` §132；`FrontApps.swift:12-15`）。代价测在 `Voxt/docs/chrome-accessibility-validation.md`：每个格子是「每帧 p95 毫秒 / 一个核心的 CPU% / RSS 总和 MiB」，取三次采样的中位数（第 19 行），开着那一列是 `On + URL retries`（第 21 行）。一万行页面上，Chrome 158 在树关着时用一个核心的 71.21%、RSS 总和 1,592.3 MiB，开着并读地址重试时 79.18% 和 1,598.7 MiB；p95 每帧时间都是 17.5 毫秒。一个核心算 100%，内存是会把共享页重复计算的 RSS 总和。这些是很短的合成采样，不是内存泄漏测试。
+浏览器前台标签只用辅助功能读，不用 AppleScript，所以用户不必为每个浏览器开自动化授权（`Voxt/docs/helper-protocol.md` §4；决定记在 `Voxt/docs/behavior.md` §4.6）。地址有两个读者。应用增强规则比较 `域名 + 路径`：`Address` 同时保留两者，`MatchPattern` 对拼起来的字符串做通配匹配（`Voxt/internal/appctx/url.go:11-20,152-164`）。发现会议用 `meetdetect.Web`，只比较域名。地址不保留、从不发给模型（`helper-protocol.md` §4）。Chromium 只在被辅助功能客户端要求时才建页面的辅助功能树，Chrome 可能要花两秒（`helper-protocol.md:132`；`FrontApps.swift:12-15`）。代价测在 `Voxt/docs/chrome-accessibility-validation.md`：每个格子是「每帧 p95 毫秒 / 一个核心的 CPU% / RSS 总和 MiB」，取三次采样的中位数（第 19 行），开着那一列是 `On + URL retries`（第 21 行）。一万行页面上，Chrome 158 在树关着时用一个核心的 71.21%、RSS 总和 1,592.3 MiB，开着并读地址重试时 79.18% 和 1,598.7 MiB；p95 每帧时间都是 17.5 毫秒。一个核心算 100%，内存是会把共享页重复计算的 RSS 总和。这些是很短的合成采样，不是内存泄漏测试。
 
 ### 接下来
 
@@ -107,4 +107,4 @@
 
 ### 代码里
 
-`readMeetingTabNow` 对在录音的浏览器发 `browser.url`，超时 2 秒。浏览器已经放开麦克风就删掉记录；否则标签读不到或不是会议网页时，记一个 `meetingTabRetry`，延迟先是 1 秒、再 2 秒、然后 5 秒，并安排下一次读（`Voxt/meeting_detect.go:228-251`）。这个浏览器切到前台时，`meetingTabFront` 清掉重试记录，绕过并清零退避（`meeting_detect.go:277-286`）。`releaseUnusedAccessibility` 对离开名单的 pid 把 `AXEnhancedUserInterface` 设成 false，但只有那些在 helper 打开之前读到是关的 pid 才会被记下来；本来就开或读不到的属性不动（`Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift:100-113`）。重试那一问是独立的 `.retry` 认领，和切前台的 `.activation` 分开（`Browser.swift:57-60`）。文档里的边界一样：恢复只能尽力而为，另一个辅助功能客户端可能也持有这棵树，崩溃则收不回来（`Voxt/docs/helper-protocol.md` §4）。地址用于应用规则（域名和路径）和会议检查（只比域名）；不保留，也不发给模型（`helper-protocol.md` §132）。
+`readMeetingTabNow` 对在录音的浏览器发 `browser.url`，超时 2 秒。浏览器已经放开麦克风就删掉记录；否则标签读不到或不是会议网页时，记一个 `meetingTabRetry`，延迟先是 1 秒、再 2 秒、然后 5 秒，并安排下一次读（`Voxt/meeting_detect.go:228-251`）。这个浏览器切到前台时，`meetingTabFront` 清掉重试记录，绕过并清零退避（`meeting_detect.go:277-286`）。`releaseUnusedAccessibility` 对离开名单的 pid 把 `AXEnhancedUserInterface` 设成 false，但只有那些在 helper 打开之前读到是关的 pid 才会被记下来；本来就开或读不到的属性不动（`Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift:100-113`）。重试那一问是独立的 `.retry` 认领，和切前台的 `.activation` 分开（`Browser.swift:57-60`）。文档里的边界一样：恢复只能尽力而为，另一个辅助功能客户端可能也持有这棵树，崩溃则收不回来（`Voxt/docs/helper-protocol.md` §4）。地址用于应用规则（域名和路径）和会议检查（只比域名）；不保留，也不发给模型（`helper-protocol.md:132`）。
