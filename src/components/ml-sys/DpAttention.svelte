@@ -54,6 +54,15 @@
     footZh: '只算缓冲区大小 · 不是网络流量或耗时实测。',
     mobileFoot: 'Buffer bytes · traffic and time unmeasured.', mobileFootZh: '只算字节 · 流量与耗时不测。',
     phaseCount: 7, desktopH: 780, phoneH: 1120,
+  }, {
+    caption: 'TP computes six rows, then each rank keeps its own slice. The idle rank keeps an empty slice.',
+    captionZh: 'TP 计算 6 行，再按原归属切回。空闲卡拿到空切片。',
+    title: 'Shared TP work, local slices', titleZh: '一起做 TP，再切回各自行',
+    mobileTitle: 'TP together · slice back', mobileTitleZh: '一起 TP · 切回本地',
+    foot: 'Toy scalar TP arithmetic · real FFN uses matrix shards.',
+    footZh: '教学标量 TP 算例 · 真实 FFN 使用矩阵分片。',
+    mobileFoot: 'Toy scalars · real FFN uses matrices.', mobileFootZh: '教学标量 · 真实 FFN 用矩阵。',
+    phaseCount: 5, desktopH: 700, phoneH: 1090,
   }];
   let step = $state(0);
   $effect(() => {
@@ -111,6 +120,13 @@
   const gatherBufferPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 480 + Math.floor(rank / 2) * 200, w: 124, h: 180 }
     : { x: 25 + rank * 172, y: 340, w: 150, h: 180 };
+  const tpPosition = (rank: number) => phone
+    ? { x: 18 + (rank % 2) * 140, y: 160 + Math.floor(rank / 2) * 390, w: 124, h: 370 }
+    : { x: 25 + rank * 172, y: 160, w: 150, h: 370 };
+  const tpInput = [1, 2, 3, 4, 5, 6];
+  const tpSliceStartText = ['0 = 0', '3 = 3', '3+1 = 4', '3+1+0 = 4'];
+  const tpOutput = tpInput.map((value) => 10 * value);
+  const tpSlices = D.localRows.map((_, rank) => tpOutput.slice(D.sliceStarts[rank], D.sliceEnds[rank]));
   const localBatches = [
     { mode: 'prefill E', work: '3 prompt positions', workZh: '3 个 prompt 位置', kv: 'write 3 new histories', kvZh: '写入 3 份新历史' },
     { mode: 'decode F', work: '1 request × 1 position', workZh: '1 个请求 × 1 个位置', kv: 'read F · append 1', kvZh: '读 F · 追加 1' },
@@ -279,6 +295,40 @@
           <text x={W / 2} y={phone ? 1084 : 724} text-anchor="middle" class="result">6 × 2 × 2 B = {D.validActivationBytes} B · 12 − 6 = 6 pad</text>
         </g>
       {/if}
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y="54" class="label">{t('FFN = the next matrix block after attention', 'FFN = attention 后的下一个矩阵块')}</text>
+        <text x={phone ? 18 : 30} y="82" class="small">{phone ? t('TP = split that block across the same 4 GPUs', 'TP = 同四卡分算这个矩阵块') : t('TP = split the matrix work in that block across the same four GPUs', 'TP = 用同样四张 GPU 分算这个矩阵块')}</text>
+        <text x={phone ? 18 : 30} y="110" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('current activations · w_r = toy weight shard', '当前激活 · w_r = 教学权重分片')}</text>
+        <text x={phone ? 18 : 30} y="136" class="tiny">{phone ? t('slice: start = earlier rows · end = start + own', '切片：起点 = 前面行数 · 终点 = 起点 + 本地') : t('slice: start = sum of earlier row counts · end = start + own row count', '切片：起点 = 前面行数之和 · 终点 = 起点 + 本地行数')}</text>
+        {#each D.localRows as _, rank}
+          {@const p = tpPosition(rank)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={p.x + 12} y={p.y + 25} class="small strong">rank {rank}</text>
+          <text x={p.x + 12} y={p.y + 55} class="tiny strong">{t('6 rows on this GPU', '此卡 6 行')}</text>
+          <text data-tp-input={rank} x={p.x + 12} y={p.y + 80} class="tiny" fill="var(--accent)">x = [{tpInput.join(',')}]</text>
+          <text x={p.x + 12} y={p.y + 104} class="tiny">= {D.gatheredOrder.join(',')}</text>
+          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <text x={p.x + 12} y={p.y + 140} class="tiny strong">TP FFN shard · w{rank}</text>
+            <text data-tp-partial={rank} x={p.x + 12} y={p.y + 166} class="tiny" fill="var(--accent)">partial = {rank + 1} × x</text>
+          </g>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <text x={p.x + 12} y={p.y + 205} class="tiny strong">reduce · Σw = 10</text>
+            <text data-tp-output={rank} x={p.x + 12} y={p.y + 231} class="tiny" fill="var(--accent)">y = [10,20,30,</text>
+            <text x={p.x + 12} y={p.y + 254} class="tiny" fill="var(--accent)">40,50,60]</text>
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+            <text x={p.x + 12} y={p.y + 290} class="tiny strong">local slice · [{D.sliceStarts[rank]},{D.sliceEnds[rank]})</text>
+            <text x={p.x + 12} y={p.y + 313} class="tiny">start: {tpSliceStartText[rank]}</text>
+            <text data-tp-slice={rank} x={p.x + 12} y={p.y + 336} class="tiny" fill="var(--accent)">{tpSlices[rank].length ? `[${tpSlices[rank].join(',')}]` : '[]'}</text>
+            <text x={p.x + 12} y={p.y + 355} class="tiny">{D.localRows[rank]} {D.localRows[rank] === 1 ? t('row', '行') : t('rows', '行')}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 960 : 570} text-anchor="middle" class="small strong">{t('next decoder layer · local slices feed attention', '下一个 decoder layer · 本地切片回到 attention')}</text>
+          <text x={W / 2} y={phone ? 1000 : 615} text-anchor="middle" class="tiny">{t('rank 2 still joined the TP reduction · its slice is empty', 'rank 2 仍参加 TP 归约 · 它的切片为空')}</text>
+          <text x={W / 2} y={phone ? 1040 : 655} text-anchor="middle" class="tiny">{t('historical KV stays with its owner', '历史 KV 留在各自 owner')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -292,12 +342,13 @@
   .tiny { font-size: 12px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; fill: var(--fg); }
-  .reveal { transition: opacity 400ms; }
+  .reveal { transition: none; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="3"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="4"] :is(.label, .tiny, .small, .footnote) { font-size: 15px; }
+    figure[data-animation-step="5"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

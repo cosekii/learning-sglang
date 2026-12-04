@@ -42,7 +42,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'agentTokenization', slug: '24-fixed-base-tokenization', title: 'Fixed-base tokenization for multi-turn RL', hook: 'Rebuild assistant and tool tokens with their roles, then check the joined IDs against full tokenization.', titleZh: '多轮 RL 的固定基础分词', hookZh: '跟着 assistant 和 tool 消息生成分段 token 与 loss mask，再核对完整分词。', ready: true },
   { part: 'overSampling', slug: '25-over-sampling-rollout', title: 'An over-sampling rollout experiment', hook: 'Keep four results, cancel the rest, then count what the reward metric leaves out.', titleZh: '一次超额采样 rollout 实验', hookZh: '保留 4 份结果，取消其余请求，再看奖励指标漏掉了什么。', ready: true },
   { part: 'structuredOutputs', slug: '26-constraint-decoding', title: 'Constraint decoding and structured outputs', hook: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '约束解码与结构化输出', hookZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。', ready: true },
-  { part: 'requestParallelism', slug: '27-dp-attention', title: 'DP attention and KV capacity', hook: 'Compare KV capacity, then pad and gather local activations.', titleZh: 'DP Attention 与 KV 容量', hookZh: '对照 KV 容量，再把本地激活补格并收集起来。', ready: true },
+  { part: 'requestParallelism', slug: '27-dp-attention', title: 'DP attention and KV capacity', hook: 'Give each GPU different requests, gather activations for TP, then slice them back.', titleZh: 'DP Attention 与 KV 容量', hookZh: '让每卡处理不同请求，收集激活做 TP，再切回各自行。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

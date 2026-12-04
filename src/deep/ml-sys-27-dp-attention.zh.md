@@ -205,6 +205,56 @@ $$B_{valid}=6\times2\times2\ \mathrm B=24\ \mathrm B$$
 
 ### 接下来
 
-本章在此分清补格缓冲区与有效激活的字节数，尚未展示后续矩阵计算和本地切片。
+第 6 步让六个有效行经过教学 TP 算例，再把输出切回请求 owner，包括 rank 2 的空切片。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:259-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/model_executor/forward_batch_info.py:218-235`、`python/sglang/srt/models/deepseek_v2.py:535-563`。
+
+## 第 6 步 · 一起做 TP，再切回各自行
+
+**一句话。** 四卡都用教学 TP 分片计算六个有效行，归约出相同结果，再各自留下自己请求的切片。
+
+### 图上是什么
+
+- FFN 是 attention 后的下一个矩阵块。TP 用同样四张 GPU 分算这个矩阵块。
+- 每卡从 `x=[1,2,3,4,5,6]` 开始，图上逐项对应第 5 步的 `E1,E2,E3,F,G,H`。rank $r$ 的教学标量权重为 $w_r=r+1$，计算 $(r+1)x$。
+- TP 归约把四份部分积相加：$1+2+3+4=10$，所以每卡得到 `y=[10,20,30,40,50,60]`。
+- 台上写明 `起点 = 前面行数之和`、`终点 = 起点 + 本地行数`，并在每卡算出起点。本地切片为 `[0,3)`、`[3,4)`、`[4,4)`、`[4,6)`，内容分别是 `[10,20,30]`、`[40]`、`[]`、`[50,60]`。rank 2 没有输出行，仍参加归约。
+- 末相文字把本地切片送回下一个 decoder layer 的 attention，历史 KV 留在各自 owner。
+
+### 公式与符号
+
+$$p_{r,j}=w_r x_j,\qquad y_j=\sum_{r=0}^{3}p_{r,j}=\left(\sum_{r=0}^{3}w_r\right)x_j$$
+
+$$s_r=\sum_{k<r}n_k,\qquad e_r=s_r+n_r$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $x_j$ | 第 $j$ 个有效行的教学标量 | 1、2、3、4、5、6 |
+| $w_r$ | rank $r$ 的教学标量分片 | 1、2、3、4 |
+| $p_{r,j}$ | rank $r$ 对第 $j$ 行的部分积 | $w_r x_j$ |
+| $y_j$ | 第 $j$ 行的归约输出 | 四份部分积之和 |
+| $n_r$ | rank $r$ 拥有的有效行数 | 第 4 步的 3、1、0、2 |
+| $s_r,e_r$ | 本地切片的起止索引 | 前缀和与 $s_r+n_r$ |
+
+### 代入图上的数
+
+$$y_j=(1+2+3+4)x_j=10x_j$$
+
+| rank | 切片 | 数值 | 行数 |
+|---:|---|---|---:|
+| 0 | $[0,3)$ | 10、20、30 | 3 |
+| 1 | $[3,4)$ | 40 | 1 |
+| 2 | $[4,4)$ | 空 | 0 |
+| 3 | $[4,6)$ | 50、60 | 2 |
+
+六个输出先产生，再做本地切片。rank 2 的起止索引相等，所以区间为空，不是缺少归约。
+
+### 范围
+
+这些标量只用于检查数据怎样移动，不是实际 FFN 的形状或权重。固定的 dense MLP 和 MoE 使用矩阵分片与 TP 归约，初版随后在本地切片，不做第二次 scatter 集合通信。Expert Parallelism 和历史 KV 迁移不展开。
+
+### 接下来
+
+本章在此展示共享计算的结果怎样回到请求 owner，不测量通信成本。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,320-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`。

@@ -205,6 +205,56 @@ These are tensor and buffer sizes, not measured network traffic or elapsed time.
 
 ### Next
 
-This chapter closes by separating padded buffer occupancy from valid activation bytes. It does not yet show the following matrix computation or local slices.
+Step 6 sends the six valid rows through toy TP arithmetic, then slices the outputs back to their request owners, including an empty slice for rank 2.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:259-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/model_executor/forward_batch_info.py:218-235`, `python/sglang/srt/models/deepseek_v2.py:535-563`.
+
+## Step 6 · Shared TP work, local slices
+
+**One sentence.** All ranks compute the six valid rows with toy TP shards, reduce the partial products to the same outputs and keep only their own slice.
+
+### On the stage
+
+- FFN is the next matrix block after attention. TP splits that block's work across the same four GPUs.
+- Every rank starts with `x=[1,2,3,4,5,6]`, explicitly mapped to Step 5's `E1,E2,E3,F,G,H`. Rank $r$ has toy scalar weight $w_r=r+1$ and computes $(r+1)x$.
+- TP reduction sums the four partial contributions: $1+2+3+4=10$, so every rank receives `y=[10,20,30,40,50,60]`.
+- The stage defines `start = sum of earlier row counts` and `end = start + own row count`, then shows the start arithmetic on each card. Local slices are `[0,3)`, `[3,4)`, `[4,4)` and `[4,6)`, containing `[10,20,30]`, `[40]`, `[]` and `[50,60]`. Rank 2 joined the reduction despite having no output row.
+- The final lines return each local slice to the next decoder layer's attention. Historical KV stays with its owner.
+
+### Formula and symbols
+
+$$p_{r,j}=w_r x_j,\qquad y_j=\sum_{r=0}^{3}p_{r,j}=\left(\sum_{r=0}^{3}w_r\right)x_j$$
+
+$$s_r=\sum_{k<r}n_k,\qquad e_r=s_r+n_r$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $x_j$ | Toy scalar in valid row $j$ | 1, 2, 3, 4, 5, 6 |
+| $w_r$ | Toy scalar shard on rank $r$ | 1, 2, 3, 4 |
+| $p_{r,j}$ | Rank $r$'s partial product for row $j$ | $w_r x_j$ |
+| $y_j$ | Reduced output for row $j$ | Sum of four partial products |
+| $n_r$ | Valid rows owned by rank $r$ | Step 4: 3, 1, 0, 2 |
+| $s_r,e_r$ | Start and end indices for the local slice | Prefix sum and $s_r+n_r$ |
+
+### The numbers on the stage
+
+$$y_j=(1+2+3+4)x_j=10x_j$$
+
+| Rank | Slice | Values | Rows |
+|---:|---|---|---:|
+| 0 | $[0,3)$ | 10, 20, 30 | 3 |
+| 1 | $[3,4)$ | 40 | 1 |
+| 2 | $[4,4)$ | Empty | 0 |
+| 3 | $[4,6)$ | 50, 60 | 2 |
+
+The six outputs are produced before any local slice. Rank 2's empty interval has equal start and end indices, not a missing reduction.
+
+### Scope
+
+These scalars make the data movement checkable; they are not the shape or weights of the real FFN. The pinned dense MLP and MoE use matrix shards and a TP reduction. The initial implementation then slices locally, not with a second scatter collective. Expert Parallelism and historical-KV migration are not expanded.
+
+### Next
+
+This chapter closes by showing that the shared computation returns each result to its request owner. It does not measure the communication cost.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,320-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`.

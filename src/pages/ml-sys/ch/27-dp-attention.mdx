@@ -23,6 +23,8 @@ Step 4 starts a new constructed example with an explicit ownership map: E→rank
 
 Step 5 reuses `[3,1,0,2]` and its E/F/G/H owners. `forward_batch_info.py:218-235` allocates `(max(global_num_tokens) × tp_size, hidden_size)` for the gathered buffer. `deepseek_v2.py:535-563` pads each local tensor to `max=3`, gathers every padded tensor on every GPU, concatenates only valid rows and computes local slice bounds. The stage uses hidden size 2 and BF16, so each row is 4 bytes: each padded buffer is `3 × 4 × 2 × 2 = 48 B`, while the six valid rows occupy 24 B. These are buffer sizes, not network-traffic or time measurements. An all-zero execution path is outside this example.
 
+Step 6 follows `deepseek_v2.py:57-88,91-158,668-674`: the initial dense MLP or MoE computes the gathered rows with TP shards and a TP reduction, then each rank slices locally. A toy scalar example makes the data path checkable: every rank has `x=[1,2,3,4,5,6]`, shard weights 1, 2, 3 and 4 produce `y=(1+2+3+4)x=10x`, and slices `[0,3)`, `[3,4)`, `[4,4)`, `[4,6)` return 3, 1, 0 and 2 rows. These scalars are not real FFN weights or shapes. The initial slice is local, not a second scatter, and historical KV stays with its owner.
+
 </details>
 
 <details class="i18n-zh">
@@ -37,5 +39,7 @@ Step 5 reuses `[3,1,0,2]` and its E/F/G/H owners. `forward_batch_info.py:218-235
 第 4 步另起一个有明确归属的新构造例：E→rank 0，F→rank 1，G+H→rank 3，rank 2 空闲。`scheduler.py:405-443` 分别计算 prefill 的 extend token 数、decode 的 batch size 和没有本地批次时的 0，再收集这些计数。prefill E 有 3 个 prompt 位置，decode F 有 1 行，空闲有 0 行，decode G+H 有 2 行。每卡都收到同一份 `[3,1,0,2]` 计数列表。历史 KV 留在各自 owner。这个非投机构造例只讲计数 all-gather，不展开激活补格或全空轮次。
 
 第 5 步沿用 `[3,1,0,2]` 和 E/F/G/H 的归属。`forward_batch_info.py:218-235` 按 `(max(global_num_tokens) × tp_size, hidden_size)` 分配收集缓冲区。`deepseek_v2.py:535-563` 把每份本地张量补到 `max=3`，让每张 GPU 收到所有补格张量，再只拼接有效行并计算本地切片边界。舞台取 hidden size 为 2、BF16，每行 4 字节，所以每卡补格缓冲区为 `3 × 4 × 2 × 2 = 48 B`，六个有效行占 24 B。这些是缓冲区大小，不是网络流量或耗时实测。全零执行路径不在本例展开。
+
+第 6 步依据 `deepseek_v2.py:57-88,91-158,668-674`：初版 dense MLP 或 MoE 用 TP 分片计算收集后的行并做 TP 归约，随后各卡在本地切片。教学标量例让数据路径可验算：每卡有 `x=[1,2,3,4,5,6]`，分片权重 1、2、3、4 产生 `y=(1+2+3+4)x=10x`，再用 `[0,3)`、`[3,4)`、`[4,4)`、`[4,6)` 切回 3、1、0、2 行。这些标量不是实际 FFN 的权重或形状。初版切片在本地完成，不是第二次 scatter，历史 KV 留在 owner。
 
 </details>
