@@ -7266,3 +7266,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **④ deep 与舞台一致**：EN／ZH Step 10 的 `On the stage` 删去「历史说明写停止保留」这句，因为可见的历史说明只有 `30 − 12 = 18` 与标记右移；停止保留只在 `What one scan does` 里讲。
 - **硬门（dev 4322；4321 被其他线占用）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 transcript`（base 4322）**11 steps** 无 flag；`deep-check 8` ok（11 步）；`zh-check 8` all clear；`mobile ONLY=8` 三宽度 no layout breaks；`STEP=9／10 LANG=zh mobile` 均过；`STEP=9／10 readability` 各 0；`voxt08-focus-audit.mjs` **49 assertions, failures=0**；修正后 `voxt08-learn-audit.mjs` **206 assertions, failures=0**（含 direct／previous 两种入口）。
 - **证据边界**：本模型无图像输入，未目检 PNG；结论来自重生成 transcript、真实 DOM 文本／几何与上述审计。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。
+
+---
+
+## 2026-12-03 · lane d · 复审整改（第三轮）Voxt Ch.8 Step 9：Editor 也是保存路径、整词条最多四词
+
+- **触发**：复审在 `e566ca09` 上要求两处必修。开始 HEAD／`origin/tutorials` 为 `e566ca09`，工作树干净。只改 Step 9 的 caption／ARIA／舞台注、双语 deep、双语 MDX，并补审计断言。
+- **① 保存不是只有 Add**：钉住实现里 `dictionary_suggest.go:63-67` 把 Edit 标成 `Edit %s first, then add it`；`dictionary_suggest_controller.go:50-58` 打开词条对话框；`dictionary_controller.go:306-307` 在提交时把改过的词条交给 `acceptSuggestion` → `Book.Accept` 存下。双语 caption 改为「不会自己保存：点『添加』原样存，点『编辑』改完再存」；舞台卡下注改为 `Add saves as is · Edit changes it first`／「『添加』原样存 ·『编辑』先改再存」；ARIA、双语 deep 的 In one line／On the stage／In code、双语 MDX 都写明「Add 原样存（不带别名），Edit 先改再存」并标三处出处。`voxt08-learn-audit.mjs` 新增负控：caption 不得再出现 `Nothing enters the dictionary until you click Add`／`你不点「添加」，词典什么都不变`／`until you click Add`，且必须同时出现 Add 与 Edit；舞台必须出现「先改再存／Edit changes it first」。
+- **② 一个整词 → 一个整词条、最多四词**：钉住 `propose.go` 的 `maxTermWords = 4`、`termLike` 接受最多四个词。舞台两版由 `one whole word`／`一个整词` 改为 `one whole term, up to 4 words`／`一个整词条，最多 4 个词`；ARIA 改为“one whole term of up to four words”“不是被改词条的长度”；双语 deep 的 On the stage 同步；MDX 同步。`Priya` 仍作单词构造例。审计新增断言：舞台不得再有精确文本 `one whole word`／`一个整词`，且必须出现「up to 4 words／最多 4 个词」。
+- **硬门（dev 4321）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 transcript`（base 4321）**11 steps** 无 flag；`deep-check 8` ok（11 步）；`zh-check 8` all clear；`mobile ONLY=8` 三宽度 no layout breaks；`STEP=9／10 LANG=zh mobile` 均过；`STEP=9／10 readability` 各 0；`voxt08-focus-audit.mjs` **49 assertions, failures=0**；补断言后的 `voxt08-learn-audit.mjs` **238 assertions, failures=0**。
+- **证据边界**：本模型无图像输入，未目检 PNG；结论来自 pinned `3a31bd72` 源码、重生成 transcript、真实 DOM 文本与上述审计。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。

@@ -53,8 +53,8 @@
     caption: 'Importing a file adds new terms and fills gaps in known ones. On Work, it never overwrites a note you already wrote.',
     captionZh: '导入文件会把新词加进来，并补上老词缺的别名或备注。在 Work 里，你写过的备注不会被覆盖。',
   }, {
-    caption: 'After you paste, Voxt can watch the field and suggest one word you fixed. Nothing enters the dictionary until you click Add.',
-    captionZh: '粘贴之后，Voxt 会看着输入框，把你改对的一个词变成建议。你不点「添加」，词典什么都不变。',
+    caption: 'After you paste, Voxt can suggest one word you fixed. Nothing saves by itself: Add saves it as is, Edit changes it first.',
+    captionZh: '粘贴之后，Voxt 会把你改对的一个词变成建议。它不会自己保存：点「添加」原样存，点「编辑」改完再存。',
   }, {
     caption: `Scan history sends ${VOXT_LEARN_SCAN_BATCH} unread results at a time to the model Transcribe uses. It suggests names; you still add each one.`,
     captionZh: `「扫描历史」每次把 ${VOXT_LEARN_SCAN_BATCH} 条没读的结果，发给听写用的模型。它只给建议，每个词还要你点「添加」。`,
@@ -87,8 +87,8 @@
     en: 'The active profile is Work. A file comes in with three rows: a known term with a new alias and a note, a new term, and a row whose term is empty. Import matches each row to the active profile by term, ignoring case. The known term only gains the alias it lacked; its existing note stays and the file’s note is ignored. The new term is added, the row with the empty term is skipped, and Sam, who is not in the file, stays unchanged.',
     zh: '当前档案是 Work。进来一个文件，三行：一个老词条带着新别名和一条备注，一个新词条，一个词条为空的记录。导入按词条把每行对进当前档案，不分大小写。老词条只补它缺的别名；它原来的备注留着，文件里的备注被忽略。新词条加进来，词条为空的那行跳过；Sam 不在文件里，保持不变。',
   }, {
-    en: `After a Transcribe result is pasted into another app, Voxt can watch that text field for up to ${VOXT_LEARN_WATCH_SECONDS} seconds: the first read comes after ${learnFirstReadSec} seconds, then one read every ${learnPollSec} second, taking ${VOXT_LEARN_READ_PAD} characters on each side of the insertion. A local rule compares the field before and after the fix: the edit distance must be at most ${VOXT_LEARN_MAX_EDIT_PERCENT} percent of the whole pasted result's length, not of the one word, and the changed word must be one whole word of up to four words, with numbers and times skipped. It then turns the fixed word into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore; Add saves the word alone, with no alias, and the dictionary does not change until a click.`,
-    zh: `一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 ${VOXT_LEARN_WATCH_SECONDS} 秒：头一次读取在 ${learnFirstReadSec} 秒后，之后每 ${learnPollSec} 秒读一次，取插入点前后各 ${VOXT_LEARN_READ_PAD} 个字符。一条本地规则比较改前和改后的输入框：改动的编辑距离不能超过整段粘贴文字长度的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%，不是那一个词的长度；改出来的词得是一个整词、最多四个词，数字和时间跳过。这样它才把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」；「添加」只把词加进词典、不带别名，你不点一下，词典什么都不变。`,
+    en: `After a Transcribe result is pasted into another app, Voxt can watch that text field for up to ${VOXT_LEARN_WATCH_SECONDS} seconds: the first read comes after ${learnFirstReadSec} seconds, then one read every ${learnPollSec} second, taking ${VOXT_LEARN_READ_PAD} characters on each side of the insertion. A local rule compares the field before and after the fix: the edit distance must be at most ${VOXT_LEARN_MAX_EDIT_PERCENT} percent of the whole pasted result's length, not of the changed term, and the changed piece must be one whole term of up to four words, with numbers and times skipped. It then turns the fixed term into a suggestion, Priya suggested after you replaced the heard Preeya. This road sends nothing to a language model and keeps the text in memory. The suggestion card offers Add, Edit and Ignore. Voxt saves nothing by itself: Add saves the suggestion as it stands, with no alias, while Edit opens the term dialog, lets you change it, and saves it through the same accept path.`,
+    zh: `一次识别结果粘贴进别的应用后，Voxt 可以看着那个输入框最多 ${VOXT_LEARN_WATCH_SECONDS} 秒：头一次读取在 ${learnFirstReadSec} 秒后，之后每 ${learnPollSec} 秒读一次，取插入点前后各 ${VOXT_LEARN_READ_PAD} 个字符。一条本地规则比较改前和改后的输入框：改动的编辑距离不能超过整段粘贴文字长度的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%，不是被改词条的长度；改出来的得是一个整词条、最多四个词，数字和时间跳过。这样它才把改对的词变成建议，比如把听错的 Preeya 换成 Priya 后建议 Priya。这条路不把文字发给语言模型，只在内存里放着。建议卡上有「添加」「编辑…」「忽略」。Voxt 不会自己保存：点「添加」原样存，不带别名；点「编辑」打开词条对话框，改完再走同一条接受路径保存。`,
   }, {
     en: `Scan history is the other road. Voxt takes the finished Transcribe results it has not read yet, oldest first, and sends them ${VOXT_LEARN_SCAN_BATCH} at a time to the language model that Transcribe uses, with a fixed prompt that asks for names and terms; each result is cut to its first ${VOXT_LEARN_SCAN_RECORD_CHARS} characters, and the dictionary is never sent. A local filter drops generic words, reference phrases, route and transport numbers, and names the model made up. The kept names become suggestions, not dictionary entries. After a successful batch of ${VOXT_LEARN_SCAN_BATCH}, its ${VOXT_LEARN_SCAN_UNREAD} unread results become ${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} and the mark moves so the next scan starts after them. Stopping keeps the suggestions already found; at most ${VOXT_LEARN_MAX_PENDING} wait, ${VOXT_LEARN_MAX_DISMISSED} ignored stay hidden for ${VOXT_LEARN_DISMISS_DAYS} days, and a word already in the dictionary as a term or alias is never suggested.`,
     zh: `扫描历史是另一条路。Voxt 取还没读过的识别结果，从最旧的开始，每 ${VOXT_LEARN_SCAN_BATCH} 条一批，发给听写用的那个语言模型，用固定的提示词要它找名字和术语；每条结果只留前 ${VOXT_LEARN_SCAN_RECORD_CHARS} 个字符，词典从不发出去。一条本地规则会丢掉通用词、指代短语、路线和车次航班号，以及模型自己编的名字。留下的名字变成建议，不直接进词典。一批 ${VOXT_LEARN_SCAN_BATCH} 条成功后，没读的 ${VOXT_LEARN_SCAN_UNREAD} 条变成 ${VOXT_LEARN_SCAN_UNREAD} − ${VOXT_LEARN_SCAN_BATCH} = ${scanUnreadAfter} 条，标记前移，下次扫描从它后面开始。中途停止会保留已经找到的建议；最多 ${VOXT_LEARN_MAX_PENDING} 条等待，${VOXT_LEARN_MAX_DISMISSED} 条忽略的记录保留 ${VOXT_LEARN_DISMISS_DAYS} 天，词典里已有的词条或别名不会再被建议。`,
@@ -719,7 +719,7 @@
           <text x="34" y="252" class="detail">{t(`then every ${learnPollSec} s · ±${VOXT_LEARN_READ_PAD} characters`, `之后每 ${learnPollSec} 秒一次 · 前后各 ${VOXT_LEARN_READ_PAD} 个字符`)}</text>
           <rect x="20" y="280" width="260" height="134" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="34" y="304" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
-          <text x="34" y="330" class="detail">{t('one whole word', '一个整词')}</text>
+          <text x="34" y="330" class="detail">{t('one whole term, up to 4 words', '一个整词条，最多 4 个词')}</text>
           <text x="34" y="352" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
           <text x="34" y="374" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
           <text x="34" y="396" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
@@ -740,7 +740,7 @@
             <rect x="194" y="548" width="70" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="229" y="567" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
           {/if}
-          <text x="34" y="606" class="detail">{t('nothing changes until you click', '你不点一下，什么都不变')}</text>
+          <text x="34" y="606" class="detail">{t('Add saves as is · Edit changes it first', '「添加」原样存 ·「编辑」先改再存')}</text>
         {:else}
           <text x="20" y="66" class="tag">{t('before you fix', '你改之前')}</text>
           <rect x="20" y="72" width="320" height="54" rx="8" fill="var(--faint)" />
@@ -758,7 +758,7 @@
           <text x="34" y="308" class="detail">{t(`reads ±${VOXT_LEARN_READ_PAD} characters around the cursor`, `读光标前后各 ${VOXT_LEARN_READ_PAD} 个字符`)}</text>
           <rect x="384" y="66" width="316" height="120" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x="398" y="92" class="rowlabel">{t('local rules, no model', '本地规则，不用模型')}</text>
-          <text x="398" y="118" class="detail">{t('one whole word', '一个整词')}</text>
+          <text x="398" y="118" class="detail">{t('one whole term, up to 4 words', '一个整词条，最多 4 个词')}</text>
           <text x="398" y="140" class="detail">{t(`edits ≤ ${VOXT_LEARN_MAX_EDIT_PERCENT}% of the paste`, `改动不超过这段话的 ${VOXT_LEARN_MAX_EDIT_PERCENT}%`)}</text>
           <text x="398" y="162" class="detail">{t('numbers and times skipped', '数字和时间跳过')}</text>
           <text x="398" y="184" class="detail">{t('text stays on this Mac', '文字不出这台 Mac')}</text>
@@ -779,7 +779,7 @@
             <rect x="582" y="326" width="104" height="28" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="634" y="345" text-anchor="middle" class="tag">{t('Ignore', '忽略')}</text>
           {/if}
-          <text x="398" y="392" class="detail">{t('nothing changes until you click', '你不点一下，什么都不变')}</text>
+          <text x="398" y="392" class="detail">{t('Add saves as is · Edit changes it first', '「添加」原样存 ·「编辑」先改再存')}</text>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Source: internal/learn/watch.go · Add saves the word alone', '出处：internal/learn/watch.go · 「添加」只加词') : t('Source: internal/learn/watch.go, propose.go, book.go · Add saves the term alone, no alias', '出处：internal/learn/watch.go、propose.go、book.go · 「添加」只加词条，不带别名')}</text>
 

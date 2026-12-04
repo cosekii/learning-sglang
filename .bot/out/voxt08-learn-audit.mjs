@@ -39,6 +39,7 @@ const readStage = (page) => page.evaluate(`(() => {
     mark: mark ? Number(mark.getAttribute('x1')) : null,
     fontMin: font.length ? Math.min(...font) : null,
     captionLines: cap && lh ? cap.getBoundingClientRect().height / lh : null,
+    caption: cap ? cap.textContent.trim() : '',
   };
 })()`);
 
@@ -70,6 +71,11 @@ for (const [lang, langName] of [['en', 'en'], ['zh', 'zh']]) {
         check(`${tag} p4 shows the suggestion`, p4.texts.some((t) => t === 'Priya') && hasHeard(p4) && hasAdd(p4), p4.texts);
         check(`${tag} mechanism changes`, p0.texts.join('|') !== p4.texts.join('|'), { p0: p0.texts.length, p4: p4.texts.length });
         check(`${tag} desktop font floor`, vp !== 'desktop' || (p4.fontMin !== null && p4.fontMin >= 10), p4.fontMin);
+        const addOnly = /Nothing enters the dictionary until you click Add|你不点「添加」，词典什么都不变|until you click Add/;
+        check(`${tag} caption rejects the Add-only absolute`, !addOnly.test(p4.caption) && /Edit|编辑/.test(p4.caption) && /Add|添加/.test(p4.caption), p4.caption);
+        check(`${tag} stage rejects the one-word rule`, !p4.texts.includes('one whole word') && !p4.texts.includes('一个整词'), p4.texts);
+        check(`${tag} stage says a term of up to four words`, p4.texts.some((t) => /up to 4 words|最多 4 个词/.test(t)), p4.texts);
+        check(`${tag} card says Edit changes it first`, p4.texts.some((t) => /Edit changes it first|先改再存/.test(t)), p4.texts);
 
         if (entry === 'direct') await open(page, lang, 10);
         else await page.press('ArrowRight');

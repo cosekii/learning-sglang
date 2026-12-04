@@ -408,14 +408,14 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ## 第 9 步 · 一个手动改对的词变成建议
 
-> **一句话：** 识别结果粘贴之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词变成建议；「添加」只把词加进词典，你不点一下，什么都不会变。
+> **一句话：** 识别结果粘贴之后，Voxt 最多看那个输入框 30 秒，把你改对的一个整词条变成建议；它不会自动保存，点「添加」原样存，点「编辑」可以先改再存。
 
 ### 图上是什么
 
 - 左边一列是那个 app 的输入框：改之前是 `call Preeya.`，改之后是 `call Priya.`（第 1 步的别名和词条）。
 - 中间是观察框：最多看 30 秒，头一次读取在粘贴后 0.9 秒，之后每秒读一次，取插入点前后各 300 个字符（`internal/learn/watch.go:15,21,24,28`）。
-- 右边列出本地规则：一个整词、改动不超过 80%、数字和时间跳过、文字不出这台 Mac。
-- 建议卡是新的：词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」。下面一行说你不点一下什么都不变。
+- 右边列出本地规则：一个整词条、最多四个词，改动不超过 80%、数字和时间跳过、文字不出这台 Mac。
+- 建议卡是新的：词条 `Priya`、`听成：Preeya`、`来自你的改正`，还有「添加」「编辑…」「忽略」。下面一行说「添加」原样存、「编辑」先改再存。
 - **建议**是这里的新词：Voxt 提出来的一个词，还不是词典里的词条。
 
 ### 这个词从哪来
@@ -431,7 +431,7 @@ $$\text{新增} = 1,\qquad \text{更新} = 1,\qquad \text{跳过} = 1$$
 
 ### 代码里
 
-`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。「添加」存 `Suggestion.AsTerm`，只有词条、启用、不带别名（`internal/learn/learn.go:34-35`）；「编辑…」打开词条对话框；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
+`learnFromSession` 只对确实插入、知道位置、没有自动按键的听写结果开始观察，而且 `Dictionary.Enabled` 和 `Dictionary.Learn` 都得开着（`learn_link.go:42-54`）。`Learn` 的默认值变过。本章钉住的 `3a31bd72`（设置版本 6）默认关（`internal/settings/settings.go:303-306`）；当前 `origin/main@2748ec0b`（版本 7）对全新安装默认开（`Defaults` 里 `Learn: true`，`settings.go:398`），而 `Migrate` 对版本 7 之前的旧文档保留它原来的值（`settings.go:435-445`）。所以现在全新安装默认会观察改正，升级上来的文档保持原来的开关。`Learner.Learn` 读那个输入框，`suggestionFromEdit` 做判断（`internal/learn/watch.go:134`）；读到的文字只在内存里，日志只写长度和结果（`watch.go:37-40`）。页面提示也是这么说的：读到的内容不保存、不发送（`dictionary_page.go:135`）。`Book.Propose` 存这条建议：词典里已有的词条或别名丢掉，90 天内忽略过的丢掉，同一个词再来就合并 `Heard` 并移到最前，最多 200 条等待（`internal/learn/book.go:19-22,123-153`）。点按钮之前什么都不存：「添加」存 `Suggestion.AsTerm`，只有词条、启用、不带别名（`internal/learn/learn.go:34-35`）；「编辑…」的标签是 `Edit %s first, then add it`（`dictionary_suggest.go:63-67`），点开词条对话框、把建议填进去（`dictionary_suggest_controller.go:50-58`），提交后经 `acceptSuggestion` → `Book.Accept` 把改过的词条存下（`dictionary_controller.go:306-307`）；「忽略」把折叠后的写法藏 90 天（`book.go:188-215`；`dictionary_suggest_controller.go:67,91`）。
 
 ### 接下来
 

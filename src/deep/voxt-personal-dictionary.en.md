@@ -418,14 +418,14 @@ The import is merged. The next step shows how one word you fix by hand turns int
 
 ## Step 9 · A word you fix by hand becomes a suggestion
 
-> **In one line:** After a result is pasted, Voxt can watch the field for up to 30 seconds and turn one whole word you fixed into a suggestion; Add saves the word alone, and nothing changes until you click.
+> **In one line:** After a result is pasted, Voxt can watch the field for up to 30 seconds and turn one whole term you fixed into a suggestion; nothing is saved automatically, Add saves it as is, and Edit can change it first.
 
 ### On the stage
 
 - The left column is the app's text field: before the fix it says `call Preeya.`, after the fix `call Priya.` (the alias and the term from Step 1).
 - The middle box is the watcher: it reads for up to 30 seconds, the first read 0.9 seconds after the paste, then one read every second, 300 characters each side of the insertion (`internal/learn/watch.go:15,21,24,28`).
-- The right box lists the local rules: one whole word, a change of 80% or less, numbers and times skipped, and the text never leaves this Mac.
-- The suggestion card is new: term `Priya`, `heard as: Preeya`, `from your correction`, with Add, Edit… and Ignore. The line under it says nothing changes until you click.
+- The right box lists the local rules: one whole term of up to four words, a change of 80% or less, numbers and times skipped, and the text never leaves this Mac.
+- The suggestion card is new: term `Priya`, `heard as: Preeya`, `from your correction`, with Add, Edit… and Ignore. The line under it says Add saves it as is and Edit changes it first.
 - **suggestion** is the new word here: a word Voxt offers, not a dictionary entry.
 
 ### Where the word comes from
@@ -441,7 +441,7 @@ Not expanded in this deep dive: how a multi-line field is cut to the line the in
 
 ### In code
 
-`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The default of `Learn` changed. At this chapter's pinned `3a31bd72` (settings Version 6) it was off by default (`internal/settings/settings.go:303-306`). The current `origin/main@2748ec0b` (Version 7) turns it on for a fresh install (`Defaults` sets `Learn: true`, `settings.go:398`) and `Migrate` keeps the saved value for a pre-version-7 document (`settings.go:435-445`). So a fresh install now watches corrections by default; an upgraded document keeps whatever switch it had. `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Add saves `Suggestion.AsTerm`, the term only and enabled, with no aliases (`internal/learn/learn.go:34-35`); Edit opens the term dialog; Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
+`learnFromSession` starts a watch only for a Transcribe result that landed at a known point with no automatic key press, and only when both `Dictionary.Enabled` and `Dictionary.Learn` are on (`learn_link.go:42-54`). The default of `Learn` changed. At this chapter's pinned `3a31bd72` (settings Version 6) it was off by default (`internal/settings/settings.go:303-306`). The current `origin/main@2748ec0b` (Version 7) turns it on for a fresh install (`Defaults` sets `Learn: true`, `settings.go:398`) and `Migrate` keeps the saved value for a pre-version-7 document (`settings.go:435-445`). So a fresh install now watches corrections by default; an upgraded document keeps whatever switch it had. `Learner.Learn` reads the field and `suggestionFromEdit` decides (`internal/learn/watch.go:134`); the text stays in memory, and the log keeps only lengths and outcomes (`watch.go:37-40`). The page's tooltip says the same: nothing it reads is saved or sent (`dictionary_page.go:135`). `Book.Propose` stores the suggestion: a term already in the dictionary as a term or an alias is dropped, one dismissed in the last 90 days is dropped, a repeat merges `Heard` and moves to the top, and at most 200 wait (`internal/learn/book.go:19-22,123-153`). Nothing is saved until a button: Add saves `Suggestion.AsTerm`, the term only and enabled, with no aliases (`internal/learn/learn.go:34-35`); Edit is labelled "Edit %s first, then add it" (`dictionary_suggest.go:63-67`), opens the term dialog with the suggestion filled (`dictionary_suggest_controller.go:50-58`), and submitting it saves the edited term through `acceptSuggestion` → `Book.Accept` (`dictionary_controller.go:306-307`). Ignore hides the folded spelling for 90 days (`book.go:188-215`; `dictionary_suggest_controller.go:67,91`).
 
 ### Next
 
