@@ -8,7 +8,7 @@ export const voxtParts: Part[] = [
   { id: 'surface', title: 'The floating surface', blurb: 'What the pill shows while you speak: its modes, size, pace, waits and warnings.', titleZh: '浮在屏幕上的小窗', blurbZh: '说话时头顶那块小浮窗：换模式、变大小、滚字、在等什么、快到上限时提醒。' },
   { id: 'detection', title: 'Noticing a meeting', blurb: 'Watch who uses the microphone, ask once, and tell when the room goes quiet.', titleZh: '发现会议', blurbZh: '看谁在用麦克风，问一次，再察觉房间什么时候安静下来。' },
   { id: 'sharing', title: 'Sharing for evidence', blurb: 'Pack chosen dictations into one zip for the ASR benchmark, and keep everything else local.', titleZh: '送去评测', blurbZh: '把挑好的听写打成一个 zip 交给评测，别的一概留在本机。' },
-  { id: 'after', title: 'Appendix', blurb: 'One page behind every switch: where settings live, and how one wrong type resets them.', titleZh: '附录', blurbZh: '每个开关背后的那一页：设置住在哪里，一个类型错怎样让它全回默认。' },
+  { id: 'after', title: 'Appendix', blurb: 'Two drawers behind the book: where every setting lives, and how one browser tab is read.', titleZh: '附录', blurbZh: '全书背后的两个抽屉：所有设置住在哪里，以及一个浏览器标签怎样被读懂。' },
 ];
 
 export const voxtChapters: Chapter[] = [
@@ -38,6 +38,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'detection', slug: 'meeting-detection', title: 'Noticing a meeting', hook: 'Watch who uses the microphone, ask once, and tell when the room goes quiet.', titleZh: '发现会议', hookZh: '看谁在用麦克风，问一次，再察觉房间什么时候安静下来。', ready: true },
   { part: 'sharing', slug: 'dictation-collection', title: 'What leaves for the benchmark', hook: 'One item is a recording, the recognised text and the delivered text; pick entries and pack one zip.', titleZh: '为评测送出的那些话', hookZh: '一条条目是录音、识别原文和交付文字；挑一挑，打成一份 zip。', ready: false },
   { part: 'after', slug: 'settings-page', title: 'The page behind every switch', hook: 'Every switch is a slot on one typed page; one wrong type at start resets them all.', titleZh: '所有开关背后的那一页', hookZh: '每个开关都是同一张带类型的纸上的格子；启动时一个类型错了，全部回到默认。', ready: true },
+  { part: 'after', slug: 'browser-front-tab', title: "Reading a browser's front tab", hook: 'Read the front tab through Accessibility, then switch the extra work back off.', titleZh: '读浏览器前台标签', hookZh: '通过辅助功能读前台标签，再把多开的活关掉。', ready: true },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

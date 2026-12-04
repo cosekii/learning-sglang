@@ -860,3 +860,24 @@ export const VOXT_COLLECT_SKIP_REASON_COUNT = 7;
 export const VOXT_COLLECT_ALIAS_MAX = 32;
 export const VOXT_COLLECT_DEMO_ALIAS = 'ljx';
 export const VOXT_COLLECT_ZIP_FILE_COUNT = 3; // audio/<id>.wav, entries.jsonl, manifest.json
+
+// Ch. 27 (appendix), how Voxt reads a browser's front tab. Sources:
+// Voxt/docs/helper-protocol.md §4, Voxt/docs/behavior.md §4.4/4.6/7.5,
+// helper/Sources/VoxtNewHelper/Browser.swift and FrontApps.swift; the cost
+// numbers come from Voxt/docs/chrome-accessibility-validation.md (Chrome
+// 158, a 10,000-row page, p95 of three samples, one core = 100%).
+export const VOXT_BROWSER_MAX_NODES = 400;
+export const VOXT_BROWSER_RETRY_MS = 150;
+export const VOXT_BROWSER_ELEMENT_TIMEOUT_MS = 300;
+export const VOXT_BROWSER_HOTKEY_READ_MS = 800;
+export const VOXT_BROWSER_DETECT_READ_MS = 2000;
+export const VOXT_BROWSER_TAB_AGAIN_SEC = 1;
+export const VOXT_BROWSER_TAB_SECOND_SEC = 2;
+export const VOXT_BROWSER_TAB_STEADY_SEC = 5;
+export const VOXT_BROWSER_DEMO_HOST = 'meet.google.com';
+export const VOXT_BROWSER_COST_CPU_OFF_PCT = 71;
+export const VOXT_BROWSER_COST_CPU_ON_PCT = 79;
+export const VOXT_BROWSER_COST_MEM_OFF_MIB = 1592;
+export const VOXT_BROWSER_COST_MEM_ON_MIB = 1599;
+export const VOXT_BROWSER_COST_FRAME_MS = 17.5;
+export const VOXT_BROWSER_TREE_BUILD_MAX_MS = 2000;

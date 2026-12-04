@@ -123,7 +123,7 @@ The page can be lost and restored. Step 7 shows the three ways back.
 - **Reset all settings** (Settings → Storage): the page becomes the defaults.
 - **Delete the `settings:app` row:** the setup guide runs again.
 - **Every way** forgets the language-model setups, and their keys stay in the Keychain.
-- The closing line says this is the one page behind every switch the book met. No question is left open for another chapter.
+- The closing line says this is the one page behind every switch the book met; the appendix goes on to one more behind-the-scenes read.
 
 ### In code
 
@@ -131,4 +131,4 @@ The rollback paths are in `Voxt/docs/settings.md:53-56`: copy the backup back (q
 
 ### Next
 
-The book ends here. This is the last ready chapter, so it leaves no question for another chapter.
+The book's main path ends here. The appendix continues with exactly how a browser's front tab is read, and what leaving that extra switch on costs.
