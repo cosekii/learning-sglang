@@ -27,6 +27,15 @@
     footZh: '已实现 round_robin_scheduler · 请求大小为构造值。',
     mobileFoot: 'Implemented round robin · constructed request sizes.', mobileFootZh: '已实现 round robin · 构造请求大小。',
     phaseCount: 5, desktopH: 600, phoneH: 850,
+  }, {
+    caption: 'The same eight real rows need no padding in an even layout. The uneven layout needs sixteen.',
+    captionZh: '同样 8 行真数据，均匀布局不用补格。不均匀布局要补 16 行。',
+    title: 'Same real rows, less padding', titleZh: '真数据相同，补格更少',
+    mobileTitle: 'Same rows · less padding', mobileTitleZh: '同行数 · 少补格',
+    foot: 'Constructed alternative · no request migration or throughput measurement.',
+    footZh: '构造的另一种布局 · 不迁移请求，也不测吞吐。',
+    mobileFoot: 'Constructed alternative · no migration or speed claim.', mobileFootZh: '构造对照 · 不迁移，不断言速度。',
+    phaseCount: 4, desktopH: 540, phoneH: 780,
   }];
   let step = $state(0);
   $effect(() => {
@@ -75,6 +84,9 @@
   const rrWorkerPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 500 + Math.floor(rank / 2) * 120, w: 124, h: 100 }
     : { x: 390, y: 150 + rank * 82, w: 290, h: 64 };
+  const comparePosition = (even: boolean) => phone
+    ? { x: 18, y: even ? 440 : 140, w: 264, h: 260 }
+    : { x: even ? 370 : 30, y: 140, w: 320, h: 300 };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -124,6 +136,35 @@
         {/each}
         <text x={W / 2} y={phone ? 790 : 550} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local rows = [6,1,1,0]</text>
       {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('Two constructed layouts · no request migration', '两种构造布局 · 不迁移请求')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{t('Same 8 real rows · same 24-row scale', '同样 8 行真数据 · 共用 24 行刻度')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('real rows', '真数据行')} <tspan fill="var(--muted)">■</tspan> {t('padding', '补格')}</text>
+        {#each [false, true] as even}
+          {@const p = comparePosition(even)}
+          {@const rows = even ? D.evenRows : D.unevenRows}
+          {@const maxRows = even ? D.evenMax : D.unevenMax}
+          {@const bufferRows = even ? D.evenBufferRows : D.unevenBufferRows}
+          {@const padRows = even ? D.evenPaddingRows : D.unevenPaddingRows}
+          {@const visible = phase >= (even ? 2 : 1)}
+          {@const barMax = phone ? 220 : 260}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x={p.x + 20} y={p.y + 28} class="small strong">{even ? t('EVEN ALTERNATIVE', '均匀对照') : t('UNEVEN · STEP 2', '不均匀 · 第 2 步')}</text>
+          <text x={p.x + 20} y={p.y + 56} class="tiny">local = [{rows.join(',')}] · max = {maxRows}</text>
+          <text x={p.x + 20} y={p.y + 84} class="tiny">{t('each local tensor pads to max', '每份本地张量补到最大值')}</text>
+          <rect x={p.x + 20} y={p.y + 120} width={barMax} height="34" rx="6" fill="var(--panel)" stroke="var(--line)" />
+          <g opacity={visible ? 1 : 0} class="reveal">
+            <rect data-compare-valid={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 120} width={barMax * D.validRows / D.unevenBufferRows} height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {#if padRows > 0}
+              <rect data-compare-padding={even ? 'even' : 'uneven'} x={p.x + 20 + barMax * D.validRows / D.unevenBufferRows} y={p.y + 120} width={barMax * padRows / D.unevenBufferRows} height="34" fill="var(--panel)" stroke="var(--muted)" />
+            {/if}
+            <text x={p.x + 20} y={p.y + 184} class="result">{bufferRows} {t('rows per GPU', '行 / 每卡')}</text>
+            <text data-compare-label={even ? 'even' : 'uneven'} x={p.x + 20} y={p.y + 216} class="tiny">8 real + {padRows} pad</text>
+            <text x={p.x + 20} y={p.y + 244} class="tiny">{t('same real length on both scales', '两图的真数据长度相同')}</text>
+          </g>
+        {/each}
+        <text x={W / 2} y={phone ? 736 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>24 − 8 = 16 {t('fewer buffered rows per GPU', '每卡少缓冲的行数')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -141,7 +182,8 @@
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step="0"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="1"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="1"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="2"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

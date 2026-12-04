@@ -77,3 +77,44 @@ This is the pinned `round_robin_scheduler` behavior with three constructed token
 Step 3 holds the eight real rows fixed and compares this uneven layout with a constructed even `[2,2,2,2]` layout.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/managers/scheduler.py:405-443`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:111-194,214-257`.
+
+## Step 3 · Same real rows, less padding
+
+**One sentence.** A constructed even layout holds the same eight real rows in eight buffer slots per GPU, removing the uneven layout's 16 padding rows.
+
+### On the stage
+
+- Both panels use one 24-row scale and the same eight real rows. No request is migrated.
+- The uneven panel reuses Step 2's `[6,1,1,0]`. Every local tensor pads to six rows, producing 24 buffer rows per GPU: eight real and 16 padding.
+- The even alternative uses `[2,2,2,2]`. Every local tensor already has two rows, producing eight buffer rows per GPU: eight real and zero padding.
+- Blue real segments have equal length on both scales. Only the grey padding segment changes.
+
+### Formula and symbols
+
+$$B_u=4\max(6,1,1,0)=24,\qquad B_e=4\max(2,2,2,2)=8$$
+
+$$\Delta B=B_u-B_e$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B_u$ | Buffer rows per GPU in the uneven layout | Step 1: 24 |
+| $B_e$ | Buffer rows per GPU in the even alternative | $4\times2=8$ |
+| $\Delta B$ | Buffer rows removed by the constructed alternative | $24-8=16$ |
+
+### The numbers on the stage
+
+$$B_u=24=8_{\mathrm{real}}+16_{\mathrm{pad}},\qquad B_e=8=8_{\mathrm{real}}+0_{\mathrm{pad}}$$
+
+$$\Delta B=24-8=16\ \text{rows per GPU}$$
+
+The padding removal equals the buffer reduction because the real row count stays at eight.
+
+### Scope
+
+The even layout is a constructed comparison, not a controller migration or a claim that round robin rebalances existing requests. Buffer rows are not network bytes or elapsed time. Throughput still requires a separate measurement.
+
+### Next
+
+Step 4 returns to the live counter and distinguishes a tokenized request, which goes to one worker, from other control messages, which the controller broadcasts to every worker.
+
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:535-563`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:259-355`.

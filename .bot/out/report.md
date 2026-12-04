@@ -3,10 +3,13 @@
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `485c1d64`，工作树干净。ML-68～80、ML-103 及后续候选均已有未审修复，本轮不返工。按 SOUL.md 在 27 章规划完成后续写新 part `request-balancing` 与 Ch.28 `dp-attention-load-balancing`，只讲 DP Attention 内部 dispatch，不进入通用 router／EP 保留主题。本提交新增规划、章目、组件、numbers、双语 MDX／deep 和 Step 1 生成 transcript；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。同批把 ML 27 报告的 build 数从 88 更正为 89，并给 ML 27 审计补上 DP 条宽正值断言。
 - **Step 1 机制与来源**：新构造例 `[6,1,1,0]` 逐相出现。最后每份本地张量补到 `max=6`，每卡收集缓冲区为 `4×6=24` 行，真数据八行，所以补格 `24−8=16` 行。数字由 `DP_BALANCE` 推导并带漂移断言；只算缓冲区，不写成网络流量或耗时。来源为 pinned `scheduler.py:405-443`、`deepseek_v2.py:535-563` 和 `dp-attention/readme.md:249-273,320-355`。
 - **Step 2 机制与来源**：pinned `round_robin_scheduler` 先发送，再按四取模前进。A／B／C 的 6／1／1 个 prompt 位置逐相进入 rank 0／1／2，counter 走到 3；没有第四个请求，所以 rank 3 空闲，形成同一 `[6,1,1,0]`。来源为 `data_parallel_controller.py:35-177` 与 `scheduler.py:405-443`。
+- **Step 3 机制与来源**：同样八行真数据共用 24 行刻度。不均匀 `[6,1,1,0]` 的每卡缓冲区为 `8 real + 16 pad = 24`；构造的均匀 `[2,2,2,2]` 为 `8 real + 0 pad = 8`。蓝段等长，只有灰段改变；不把对照画成 controller 迁移或吞吐结果。
 - **作者定点复评，非协调 verdict**：R1 为「最大的一组有 6 行，其他组也要补齐到 6 行，所以 8 行真数据旁多了 16 行补格。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。首轮 transcript 发现 idle 与 pad 重叠，已把 idle 并入零行计数后复跑通过。
 - **Step 2 作者定点复评，非协调 verdict**：R1 为「程序按顺序把 A、B、C 发给 0、1、2 号卡；没有第四个请求，3 号卡就空着。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。
+- **Step 3 作者定点复评，非协调 verdict**：R1 为「同样八行真数据，大家都有两行就不用补；有一张卡有六行，其他卡也得补到六行。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。中文 KaTeX 下标已从 `\mathrm` 改为 `\text`，build 警告消失。
 - **硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **1 步、0 flags**；Step 1 readability、deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 1 的 360／390／430 px mobile 全过。ML 27 强化审计仍为 **63 状态、48/48 机制转变、`failures=[]`**，桌面 DP 末相条宽断言为 100。代表图 `.bot/out/ml28-shots/s1-en-final.png` 与 `s1-zh-phone-final.png` 已生成；当前模型不支持 PNG 输入，未目检或声称视觉通过。未运行真实 SGLang、模型、GPU、CI、全站回归或主人最终视觉验收。
-- **Step 2 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **2 步、0 flags**；Step 2 readability、两步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 2 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s2-en-final.png` 与 `s2-zh-phone-final.png` 已生成，未目检。下一步在同样八行真数据下对照均匀布局。
+- **Step 2 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **2 步、0 flags**；Step 2 readability、两步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 2 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s2-en-final.png` 与 `s2-zh-phone-final.png` 已生成，未目检。
+- **Step 3 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **3 步、0 flags**；Step 3 readability、三步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 3 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s3-en-final.png` 与 `s3-zh-phone-final.png` 已生成，未目检。下一步区分单请求 dispatch 与控制消息 broadcast。
 
 ---
 

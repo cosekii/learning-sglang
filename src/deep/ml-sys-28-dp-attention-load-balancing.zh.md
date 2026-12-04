@@ -77,3 +77,44 @@ $$r_A=0,\qquad r_B=1,\qquad r_C=2,\qquad c_3=3$$
 第 3 步保持八行真数据不变，对照当前不均匀布局与构造的均匀 `[2,2,2,2]` 布局。
 
 来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`、`python/sglang/srt/managers/scheduler.py:405-443`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:111-194,214-257`。
+
+## 第 3 步 · 真数据相同，补格更少
+
+**一句话。** 构造的均匀布局把同样八行真数据装进每卡八个缓冲区格，删掉不均匀布局的 16 行补格。
+
+### 图上是什么
+
+- 两个 panel 共用一条 24 行刻度和同样八行真数据，不迁移请求。
+- 不均匀 panel 沿用第 2 步的 `[6,1,1,0]`。每份本地张量补到六行，每卡缓冲区有 24 行：八行真数据，16 行补格。
+- 均匀对照使用 `[2,2,2,2]`。每份本地张量本来就有两行，每卡缓冲区有八行：八行真数据，没有补格。
+- 两个蓝色真数据段一样长，只有灰色补格段改变。
+
+### 公式与符号
+
+$$B_u=4\max(6,1,1,0)=24,\qquad B_e=4\max(2,2,2,2)=8$$
+
+$$\Delta B=B_u-B_e$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $B_u$ | 不均匀布局中每卡的缓冲区行数 | 第 1 步：24 |
+| $B_e$ | 均匀对照中每卡的缓冲区行数 | $4\times2=8$ |
+| $\Delta B$ | 构造对照删除的缓冲区行数 | $24-8=16$ |
+
+### 代入图上的数
+
+$$B_u=24=8_{\text{真}}+16_{\text{补}},\qquad B_e=8=8_{\text{真}}+0_{\text{补}}$$
+
+$$\Delta B=24-8=16\ \text{行 / 每卡}$$
+
+真数据始终是八行，所以减少的缓冲区行数正好等于删除的补格。
+
+### 范围
+
+均匀布局只是构造对照，不表示 controller 会迁移请求，也不表示 round robin 会自动重整现有批次。缓冲区行数不是网络字节或耗时，吞吐仍需另测。
+
+### 接下来
+
+第 4 步回到当前计数器，区分只进入一个 worker 的 tokenized 请求与会广播到所有 worker 的其他控制消息。
+
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:535-563`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:259-355`。
