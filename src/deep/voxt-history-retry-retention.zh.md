@@ -429,9 +429,51 @@ Markdown 有意丢掉字段：它适合阅读和做笔记，不是完整备份�
 
 ### 接下来
 
-两种格式的命令都要访问开关。第 9 步看开关做什么、不保护什么。
+两种格式的命令都要访问开关。第 9 步先看清空历史对记录和文件做了什么；第 10 步再看开关做什么、不保护什么。
 
-## 第 9 步 · 开关不保护数据库
+## 第 9 步 · 清除历史：先删，再重写文件
+
+> **一句话：** 清除历史删掉每条记录和它的录音，然后重写数据库文件，让删掉的文字不再留在空闲页或预写日志里。
+
+### 图上是什么
+
+- 画面按顺序形成：先出现三条历史记录和一个「清除历史…」按钮；接着出现「清除历史？」的确认，带「取消」和「删除历史」；三条记录变成虚线空框并提示「已删除 3 条」；随后数据库文件依次执行 `optimize FTS`、`VACUUM` 和 `wal_checkpoint(TRUNCATE)`；三段 `audio.wav` 被划掉；最后出现失败边界那一行。
+- 确认要点第二下：只有点了「删除历史」才真的删。
+- 左边框是记录和它们的录音；右边框是那一个 `voxtnew.db` 文件。图上的三条记录和三段录音是构造的例子。
+
+### 清除做了什么
+
+按钮打开确认，「删除历史」调用 `clearHistory`，它在后台跑（<code>Voxt/<wbr>settings_privacy_controller.go:64-82</code>）。`DeleteAll(ctx, "")` 删掉所有功能的每一行，返回每行的 `audio` 路径，随后删掉这些文件（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go:216-238</code>；`store.go:185-187`）。录音文件不见了不算错误。
+
+删到非空时，`DeleteAll` 跑三条压缩语句：<code>INSERT <wbr>INTO <wbr>history_fts(history_fts) <wbr>VALUES('optimize')</code>、`VACUUM`、<code>PRAGMA <wbr>wal_checkpoint(TRUNCATE)</code>（`history.go:241-243`）。`DELETE` 只是把页空出来；在被重写之前，删掉的文字还可能留在文件和预写日志里，全文索引也要合并才会丢掉这些三元组。压缩就是让清空后那里没东西可读。某条压缩语句失败时，循环记下错误并停下；记录已经删掉，所以失败只记日志，不返回（`history.go:225-236`）。成功时控制器刷新历史页，并结束其他会话（<code>settings_privacy_controller.go:<wbr>69-80</code>；`session_keep.go:187-189`）。
+
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| `DeleteAll("")` | 删掉所有功能的每一行 | <code>history.go:216-222</code> |
+| `RETURNING audio` | 每条被删记录的录音路径 | <code>history.go:216-219</code> |
+| `optimize` | 合并全文索引 | <code>history.go:243</code> |
+| `VACUUM` | 重写文件，丢掉空闲页 | <code>history.go:243</code> |
+| `wal_checkpoint(TRUNCATE)` | 清空预写日志 | <code>history.go:243</code> |
+| 错误只记日志 | 压缩失败不会把删除退回去 | <code>history.go:225-236</code> |
+
+### 推算 · 图上没画
+
+| 数量 | 值 | 算式 |
+|---|---|---|
+| 删掉的记录 | 3 | 构造例，屏幕上每条一行 |
+| 删掉的录音 | 3 | 例子里每条记录一段 `audio.wav` |
+| 自动钟 vs 清空 | 不同 | 钟按年龄或条数删；清空按用户要求全删 |
+
+### 这一步不展开
+
+首页活动日历的每日计数存在另一处；删除历史和「清空历史」都不碰它，只有「全部抹掉」才会清掉（<code>Voxt/<wbr>docs/<wbr>architecture.md:199</code>；第 22 章）。这不在本步范围内。
+
+### 接下来
+
+记录和它们的录音都没了。第 10 步问：访问开关打开什么，又不保护什么。
+
+## 第 10 步 · 开关不保护数据库
 
 > **一句话：** 开关给其他程序开一条会记账的命令；以同一用户身份运行的程序仍能直接读数据库文件，开关开不开都一样。
 
@@ -474,10 +516,6 @@ $$ \text{answer} = \begin{cases} \text{logged read}, & \text{switch on} \\ \text
 ### 为什么它不保护数据库
 
 Voxt 没有沙箱，数据放在 `~/Library/Application Support/VoxtNew`。同一账户下任何没有沙箱的程序都能直接打开 `voxtnew.db`，这种读取不记账（`Voxt/docs/history-access.md`）。开关让有文档的那条路变成要你打开、而且看得见；它不保护历史不被已经以你身份运行的软件读取。日志里的程序名只是尽力而为，可以伪造。
-
-### 另一件清理（本章没有画）
-
-本章任何一步的舞台都没有画本节的对象，这里只作章级备注保留。「清空历史」删掉所有记录和录音，然后压缩数据库（`sqlitestore/history.go:216-243` 的 `DeleteAll`）。压缩是为了让删掉的文字不留在空闲页里；压缩失败只记日志，不返回错误。它和两个钟不是一回事，只在用户主动要求时跑。
 
 ### 接下来
 

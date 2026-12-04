@@ -79,7 +79,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 06 | [The text workshop](voxt/compose-and-cleanup.md) | 8 |
 | voxt | 07 | [Checks before text lands](voxt/deliver-text-safely.md) | 5 |
 | voxt | 08 | [Your small dictionary](voxt/personal-dictionary.md) | 11 |
-| voxt | 09 | [History and retry expiration](voxt/history-retry-retention.md) | 9 |
+| voxt | 09 | [History and retry expiration](voxt/history-retry-retention.md) | 10 |
 | voxt | 10 | [A separate file-transcription route](voxt/file-transcription.md) | 11 |
 | voxt | 11 | [Model storage and app updates](voxt/models-and-app-updates.md) | 6 |
 | voxt | 12 | [Three meeting capture modes](voxt/meeting-capture-modes.md) | 7 |
@@ -95,5 +95,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 22 | [What Home counted](voxt/what-home-counted.md) | 6 |
 | voxt | 23 | [The pill while you speak](voxt/floating-pill.md) | 7 |
 | voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 4 |
-| voxt | 25 | [What leaves for the benchmark](voxt/dictation-collection.md) (draft, pending visual review) | 4 |
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |

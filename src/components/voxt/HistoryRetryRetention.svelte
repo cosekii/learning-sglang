@@ -42,6 +42,9 @@
     caption: 'The Markdown export groups rows by day. Each line has time, app and text.',
     captionZh: 'Markdown 导出按天分组。每行只有时间、应用和文字。',
   }, {
+    caption: 'Clear history deletes every row and recording. It then rewrites the file so the deleted text is gone.',
+    captionZh: '清除历史删掉每条记录和录音。然后重写文件，让删掉的文字真的消失。',
+  }, {
     caption: 'The access switch opens one logged command. Programs running as you can still open the database directly.',
     captionZh: '访问开关只开一条会记账的命令。你账户里的程序仍能直接打开数据库。',
   }];
@@ -70,6 +73,9 @@
     en: 'The picture builds in order: an empty document box appears, then the day heading, then the first entry line grows in place from its time to its app to its full text, the other two lines arrive, and finally the lines listing what a Markdown file and both formats never write.',
     zh: '画面按顺序形成：先出现空的文档框，再出现日标题，第一行记录在原地从时间加起，再加应用，再到完整文字；另外两行随后到达；最后出现 Markdown 不写和两种格式都不写的几行。',
   }, {
+    en: 'The picture builds in order: three history rows and a Clear history button appear, a confirmation asks Clear history? with Cancel and Delete history, the three rows vanish and a note says three entries deleted, then the database file is rewritten through optimize, VACUUM and a WAL checkpoint so the deleted text no longer sits in free pages or the WAL, the three audio files are removed, and a line says a failed rewrite still leaves the rows deleted and the error is logged.',
+    zh: '画面按顺序形成：先出现三条历史记录和一个「清除历史」按钮，接着出现「清除历史？」的确认，带「取消」和「删除历史」；三条记录消失并提示删除了三条；随后数据库文件依次执行 optimize、VACUUM 和 WAL checkpoint，被删的文字不再留在空页或 WAL 里；三段录音被删掉；最后一行说明重写失败时记录仍然删掉，错误只写进日志。',
+  }, {
     en: 'The picture builds in order: the documented-way panel appears with its toggle off and a crossed-out socket, the toggle flips on and the socket opens, a read is logged with one audit line, the notice and no-text lines appear, then the same-account direct panel and its boundary lines, and finally the next-chapter box.',
     zh: '画面按顺序形成：先出现有文档的那条路的面板，开关关着、socket 被划掉；开关随后打开、socket 出现；一次读取被记下并出现一条审计记录；提醒和日志无文字的两行出现；再出现同一账户直接开的面板和边界行，最后出现下一章的框。',
   }];
@@ -88,7 +94,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [720, 700, 700, 700, 760, 720, 470, 450, 800] : [440, 440, 470, 510, 500, 460, 440, 360, 540])[step]);
+  const H = $derived((phone ? [720, 700, 700, 700, 760, 720, 470, 450, 780, 800] : [440, 440, 470, 510, 500, 460, 440, 360, 520, 540])[step]);
   // Every step builds its state instead of showing a finished frame:
   // Step 1: empty row box, then kind/app, then text, then the recording,
   //   then the row count and the no-clock box.
@@ -107,12 +113,15 @@
   //   summary lines.
   // Step 8: the empty document, the day heading, the three lines one at a
   //   time, then the never-written lines.
-  // Step 9: the toggle off with a crossed-out socket, the toggle on and the
+  // Step 9: three rows and a Clear history button, the confirmation, the
+  //   rows deleted, the database rewrite, the removed audio and the failure
+  //   boundary.
+  // Step 10: the toggle off with a crossed-out socket, the toggle on and the
   //   socket open, one audit line per read, then the direct panel and the
   //   boundary lines.
-  const PHASE_COUNTS = [6, 6, 6, 6, 6, 7, 6, 6, 7];
+  const PHASE_COUNTS = [6, 6, 6, 6, 6, 7, 6, 6, 5, 7];
   // Phone LoopProgress spots per step, kept clear of content and footnotes.
-  const LP_PHONE: [number, number][] = [[228, 660], [228, 646], [228, 646], [228, 640], [228, 700], [228, 660], [228, 432], [228, 404], [228, 736]];
+  const LP_PHONE: [number, number][] = [[228, 660], [228, 646], [228, 646], [228, 640], [228, 700], [228, 660], [228, 432], [228, 404], [228, 716], [228, 736]];
   const PHASE_MS = 900;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -856,6 +865,141 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('historyapi/render.go · markdown()', 'historyapi/render.go · markdown()') : t('Source: historyapi/render.go Renderer.markdown()', '出处：historyapi/render.go 的 Renderer.markdown()')}</text>
 
       {:else if step === 8}
+        <text x="20" y="22" class="tag strong">{t('CLEAR HISTORY · DELETE, THEN REWRITE', '清除历史 · 先删，再重写文件')}</text>
+        <text x="20" y="46" class="tag">{t('Two clicks delete every row and its recording.', '点两下，删掉每条记录和它的录音。')}</text>
+        {#if phone}
+          <g>
+            <rect x="20" y="64" width="260" height="170" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="90" class="rowlabel">{t('history rows', '历史记录')}</text>
+            {#if phase < 2}
+              <text x="34" y="120" class="mono" font-size="10">09:14 · Mail · send it to Priya.</text>
+              <text x="34" y="146" class="mono" font-size="10">09:20 · · no app name</text>
+              <text x="34" y="172" class="mono" font-size="10">09:31 · Notes · buy milk</text>
+              {#if phase === 0}
+                <rect x="34" y="196" width="150" height="28" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <text x="46" y="215" class="tag strong">{t('Clear history…', '清除历史…')}</text>
+              {/if}
+            {/if}
+            {#if phase >= 1 && phase < 2}
+              <g in:fly={{ y: 12, duration: 350 }}>
+                <rect x="30" y="112" width="240" height="112" rx="9" fill="var(--bg)" stroke="var(--eos)" stroke-width="2" />
+                <text x="44" y="140" class="tag strong">{t('Clear history?', '清除历史？')}</text>
+                <text x="44" y="164" class="tag">{t('Every row and recording goes.', '所有记录和录音都会删掉。')}</text>
+                <rect x="44" y="182" width="80" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
+                <text x="56" y="200" class="tag">{t('Cancel', '取消')}</text>
+                <rect x="136" y="182" width="126" height="26" rx="6" fill="var(--eos)" />
+                <text x="148" y="200" class="tag" fill="var(--bg)">{t('Delete history', '删除历史')}</text>
+              </g>
+            {/if}
+            {#if phase >= 2}
+              <g transition:fade>
+                <rect x="30" y="108" width="240" height="22" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+                <rect x="30" y="138" width="240" height="22" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+                <rect x="30" y="168" width="240" height="22" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+                <text x="34" y="214" class="tag strong">{t('Deleted 3 entries', '已删除 3 条')}</text>
+              </g>
+            {/if}
+          </g>
+          <g>
+            <rect x="20" y="250" width="260" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="276" class="rowlabel">{t('the one database file', '那一个数据库文件')}</text>
+            <text x="34" y="302" class="mono">voxtnew.db</text>
+            {#if phase < 3}
+              <text x="34" y="330" class="tag">{t('DELETE removes the rows.', 'DELETE 删掉这些行。')}</text>
+              <text x="34" y="352" class="tag">{t('The text can still sit in free pages.', '文字还可能留在空页里。')}</text>
+            {:else}
+              <g transition:fade>
+                <text x="34" y="330" class="tag strong">{t('then rewrite the file', '然后重写文件')}</text>
+                <text x="34" y="356" class="mono" font-size="10">1 · optimize FTS</text>
+                <text x="34" y="380" class="mono" font-size="10">2 · VACUUM</text>
+                <text x="34" y="404" class="mono" font-size="10">3 · wal_checkpoint(TRUNCATE)</text>
+                <text x="34" y="434" class="tag">{t('Deleted text no longer sits in', '删掉的文字不再留在')}</text>
+                <text x="34" y="456" class="tag">{t('free pages or the WAL.', '空页或 WAL 里。')}</text>
+                {#if phase >= 4}
+                  <g transition:fade>
+                    <rect x="34" y="470" width="120" height="20" rx="4" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="4 3" />
+                    <text x="42" y="484" class="mono" font-size="10">audio.wav ×3</text>
+                    <line x1="30" y1="480" x2="160" y2="480" stroke="var(--eos)" stroke-width="2" />
+                    <text x="166" y="484" class="tag">{t('removed', '已删')}</text>
+                  </g>
+                {/if}
+              </g>
+            {/if}
+          </g>
+          {#if phase >= 4}
+            <g transition:fade>
+              <text x="20" y="532" class="tag strong">{t('If a rewrite fails, the rows stay deleted.', '重写失败时，记录仍然删掉。')}</text>
+              <text x="20" y="554" class="tag">{t('The error is logged, not shown.', '错误只写进日志，不弹给你。')}</text>
+            </g>
+          {/if}
+        {:else}
+          <g>
+            <rect x="20" y="64" width="330" height="230" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="34" y="90" class="rowlabel">{t('history rows', '历史记录')}</text>
+            {#if phase < 2}
+              <text x="34" y="122" class="mono">09:14 · Mail · send it to Priya.</text>
+              <text x="34" y="150" class="mono">09:20 · · no app name</text>
+              <text x="34" y="178" class="mono">09:31 · Notes · buy milk</text>
+              {#if phase === 0}
+                <rect x="34" y="212" width="150" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+                <text x="48" y="232" class="tag strong">{t('Clear history…', '清除历史…')}</text>
+              {/if}
+            {/if}
+            {#if phase >= 1 && phase < 2}
+              <g in:fly={{ y: 12, duration: 350 }}>
+                <rect x="34" y="118" width="300" height="152" rx="10" fill="var(--bg)" stroke="var(--eos)" stroke-width="2" />
+                <text x="48" y="148" class="tag strong">{t('Clear history?', '清除历史？')}</text>
+                <text x="48" y="174" class="tag">{t('This deletes every row and recording.', '这会删掉所有记录和录音。')}</text>
+                <rect x="48" y="204" width="100" height="28" rx="7" fill="var(--bg)" stroke="var(--line)" />
+                <text x="62" y="223" class="tag">{t('Cancel', '取消')}</text>
+                <rect x="164" y="204" width="156" height="28" rx="7" fill="var(--eos)" />
+                <text x="178" y="223" class="tag" fill="var(--bg)">{t('Delete history', '删除历史')}</text>
+              </g>
+            {/if}
+            {#if phase >= 2}
+              <g transition:fade>
+                <rect x="30" y="108" width="300" height="24" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+                <rect x="30" y="140" width="300" height="24" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+                <rect x="30" y="172" width="300" height="24" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+                <text x="34" y="232" class="tag strong">{t('Deleted 3 entries', '已删除 3 条')}</text>
+              </g>
+            {/if}
+          </g>
+          <g>
+            <rect x="380" y="64" width="320" height="310" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <text x="394" y="90" class="rowlabel">{t('the one database file', '那一个数据库文件')}</text>
+            <text x="394" y="118" class="mono">voxtnew.db</text>
+            {#if phase < 3}
+              <text x="394" y="150" class="tag">{t('DELETE removes the rows.', 'DELETE 删掉这些行。')}</text>
+              <text x="394" y="172" class="tag">{t('The text can still sit in free pages.', '文字还可能留在空页里。')}</text>
+            {:else}
+              <g transition:fade>
+                <text x="394" y="150" class="tag strong">{t('then rewrite the file', '然后重写文件')}</text>
+                <text x="394" y="178" class="mono">1 · optimize FTS</text>
+                <text x="394" y="202" class="mono">2 · VACUUM</text>
+                <text x="394" y="226" class="mono">3 · wal_checkpoint(TRUNCATE)</text>
+                <text x="394" y="258" class="tag">{t('Deleted text no longer sits in', '删掉的文字不再留在')}</text>
+                <text x="394" y="280" class="tag">{t('free pages or the WAL.', '空页或 WAL 里。')}</text>
+                {#if phase >= 4}
+                  <g transition:fade>
+                    <rect x="394" y="302" width="140" height="24" rx="5" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="4 3" />
+                    <text x="404" y="318" class="mono">audio.wav ×3</text>
+                    <line x1="390" y1="314" x2="562" y2="314" stroke="var(--eos)" stroke-width="2" />
+                    <text x="570" y="318" class="tag">{t('removed', '已删')}</text>
+                  </g>
+                {/if}
+              </g>
+            {/if}
+          </g>
+          {#if phase >= 4}
+            <g transition:fade>
+              <text x="20" y="404" class="tag strong">{t('If a rewrite fails, the rows stay deleted. The error is logged, not shown.', '重写失败时，记录仍然删掉；错误只写进日志，不弹给你。')}</text>
+            </g>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('settings_privacy_controller.go · history.go DeleteAll', 'settings_privacy_controller.go · history.go 的 DeleteAll') : t('Source: settings_privacy_controller.go clearHistory · sqlitestore/history.go DeleteAll, compaction', '出处：settings_privacy_controller.go 的 clearHistory · sqlitestore/history.go 的 DeleteAll、compaction')}</text>
+
+      {:else if step === 9}
         <text x="20" y="22" class="tag strong">{t('THE ACCESS SWITCH', '访问开关')}</text>
         <text x="20" y="46" class="tag">{t('One logged command, only while the switch is on.', '一条会记账的命令，只在开关打开时。')}</text>
         {#if phone}

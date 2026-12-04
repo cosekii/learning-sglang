@@ -429,9 +429,51 @@ Markdown is lossy on purpose: it is for reading and notes, not for a complete co
 
 ### Next
 
-Both formats need the access switch for the command. Step 9 shows what the switch does and does not protect.
+Both formats need the access switch for the command. Step 9 first shows what Clear history does to the rows and the file; Step 10 then shows what the access switch does and does not protect.
 
-## Step 9 · The switch does not protect the database
+## Step 9 · Clear history: delete, then rewrite
+
+> **In one line:** Clear history deletes every row and its recording, then rewrites the database file so the deleted text does not stay in free pages or the write-ahead log.
+
+### On the stage
+
+- The picture builds in order: three history rows and a `Clear history…` button, a `Clear history?` confirmation with `Cancel` and `Delete history`, the rows replaced by dashed outlines and `Deleted 3 entries`, then the database file rewritten through `optimize FTS`, `VACUUM` and `wal_checkpoint(TRUNCATE)`, the three `audio.wav` files struck out, and the failure line.
+- The confirmation is a second click: the clear runs only after `Delete history`.
+- The left box is the rows and their recordings; the right box is the one `voxtnew.db` file. The stage uses three rows and three recordings as a constructed example.
+
+### What clear does
+
+The button opens the confirmation; `Delete history` calls `clearHistory`, which runs in the background (<code>Voxt/<wbr>settings_privacy_controller.go:64-82</code>). `DeleteAll(ctx, "")` deletes every row across every kind, returning each row's `audio` path, then removes those files (<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go:216-238</code>; `store.go:185-187`). A missing audio file is not an error.
+
+After a non-empty delete, `DeleteAll` runs three compaction statements: <code>INSERT <wbr>INTO <wbr>history_fts(history_fts) <wbr>VALUES('optimize')</code>, `VACUUM`, and <code>PRAGMA <wbr>wal_checkpoint(TRUNCATE)</code> (`history.go:241-243`). A `DELETE` only frees pages; the deleted text can stay in the file and the write-ahead log until they are rewritten, and the full-text index keeps its trigrams until it is merged. The compaction is why the clear leaves nothing to read there. If a compaction statement fails, the loop logs the error and stops; the rows are already gone, so the failure is logged, not returned (`history.go:225-236`). On success the controller refreshes the history page and ends the other sessions (<code>settings_privacy_controller.go:<wbr>69-80</code>; `session_keep.go:187-189`).
+
+
+| Symbol | What it is | Where it comes from |
+|---|---|---|
+| `DeleteAll("")` | delete every row, every kind | <code>history.go:216-222</code> |
+| `RETURNING audio` | each deleted row's recording path | <code>history.go:216-219</code> |
+| `optimize` | merge the full-text index | <code>history.go:243</code> |
+| `VACUUM` | rewrite the file, dropping free pages | <code>history.go:243</code> |
+| `wal_checkpoint(TRUNCATE)` | empty the write-ahead log | <code>history.go:243</code> |
+| error logged | a compaction failure does not undo the delete | <code>history.go:225-236</code> |
+
+### Worked numbers behind the stage
+
+| Quantity | Value | Arithmetic |
+|---|---|---|
+| rows deleted | 3 | constructed example, one per row on screen |
+| recordings removed | 3 | one `audio.wav` per row in the example |
+| automatic clocks vs clear | different | the clocks delete by age or count; clear deletes all on request |
+
+### Not expanded in this deep dive
+
+The activity calendar's per-day counts are a separate store; the history delete and Clear history leave them, and only Erase everything removes them (<code>Voxt/<wbr>docs/<wbr>architecture.md:199</code>; Ch. 22). That is outside this step.
+
+### Next
+
+The rows and their recordings are gone. Step 10 asks what the access switch opens, and what it does not protect.
+
+## Step 10 · The switch does not protect the database
 
 > **In one line:** The switch opens one logged command for other programs; a program running as the same user can still read the database file directly, whether the switch is on or off.
 
@@ -474,10 +516,6 @@ Source for each symbol:
 ### Why it does not protect the database
 
 Voxt is not sandboxed and keeps its data in `~/Library/Application Support/VoxtNew`. Any non-sandboxed program running under the same account can open `voxtnew.db` directly, and that read is not logged (`Voxt/docs/history-access.md`). The switch makes the documented way opt-in and visible; it does not protect the history from software already running as you. Program names in the log are best effort and can be forged.
-
-### Parallel cleanup — not drawn in this chapter
-
-No step's stage draws the objects in this section; it stays as a chapter-level note for completeness. Clear the history removes every row and its recording, then compacts the database (`sqlitestore/history.go:216-243`, `DeleteAll`). The compaction is there so the deleted text does not stay in free pages; a failed compaction is logged, not returned. That is a different action from the two clocks and runs only when the user asks.
 
 ### Next
 
