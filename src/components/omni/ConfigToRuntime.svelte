@@ -476,7 +476,7 @@
         <text data-weight-share="wave-count" x="20" y="82" class="tag strong">waves ready = {weightShareWaveReadyCount} / {WEIGHT_SHARE_STARTUP_WAVE_COUNT} · {WEIGHT_SHARE_STARTUP_WAVES.map((wave) => wave.processCount).join(' + ')} = {WEIGHT_SHARE_STARTUP_PROCESS_COUNT} {t('processes', '个进程')}</text>
       {/if}
       {#each weightShareWaves as wave, i}
-        {@const panel = phone ? { x: 8, y: 104 + i * 166, w: 284, h: 146 } : { x: 16 + i * 368, y: 96, w: 336, h: 142 }}
+        {@const panel = phone ? { x: 8, y: 104 + i * 166, w: 284, h: 146 } : { x: 16 + i * 352, y: 96, w: 336, h: 142 }}
         <g data-weight-share-wave={wave.role} data-state={wave.state}>
           <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="10" fill="var(--bg)" stroke={startupStroke(wave.state)} />
           <text x={panel.x + 12} y={panel.y + 22} class="rowlabel">WAVE {wave.wave} · {t(wave.role === 'leader' ? 'first process' : 'second process', wave.role === 'leader' ? '第一个进程' : '第二个进程')}</text>
