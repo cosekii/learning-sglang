@@ -27,6 +27,15 @@
     footZh: '初版 PR1970 构造例 · 请求留在自己的 attention worker。',
     mobileFoot: 'Initial example · no request migration.', mobileFootZh: '初版构造例 · 不迁移请求。',
     phaseCount: 5, desktopH: 650, phoneH: 1080,
+  }, {
+    caption: "Four 1 GB requests fill each GPU's 4 GB KV budget. Throughput still needs a separate measurement.",
+    captionZh: '每卡 4 GB 预算能装四个 1 GB 请求。容量可到 4 倍，吞吐仍需另测。',
+    title: 'Room for more requests, not a speed promise', titleZh: '能装更多请求，不代表更快',
+    mobileTitle: 'More room · speed still unknown', mobileTitleZh: '空间更多 · 速度未知',
+    foot: 'KV only · equal-size requests · weights, buffers and uneven load excluded.',
+    footZh: '只算 KV · 请求等长 · 权重、缓冲区与负载不均另计。',
+    mobileFoot: 'KV only · weights and buffers excluded.', mobileFootZh: '只算 KV · 权重与缓冲区另计。',
+    phaseCount: 4, desktopH: 680, phoneH: 1010,
   }];
   let step = $state(0);
   $effect(() => {
@@ -74,6 +83,10 @@
   const dpPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 148 + Math.floor(rank / 2) * 410, w: 124, h: 380 }
     : { x: 25 + rank * 172, y: 158, w: 150, h: 380 };
+  const capacityPosition = (after: boolean) => phone
+    ? { x: 20, y: after ? 500 : 140, w: 260, h: 330 }
+    : { x: after ? 380 : 40, y: 150, w: 300, h: 340 };
+  const capacityBarMax = $derived(phone ? 220 : 260);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -132,6 +145,41 @@
           <text x={W / 2} y={phone ? 1020 : 608} text-anchor="middle" class="small">{t('four requests × three extra copies removed', '四个请求 × 各删三份额外副本')}</text>
         </g>
       {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y={phone ? 54 : 58} class="label">{t('KV budget on each GPU = 4 GB · each request = 1 GB', '每张 GPU 的 KV 预算 = 4 GB · 每个请求 = 1 GB')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 82 : 86} class="small"><tspan fill="var(--accent)">■</tspan> {t('stored KV · empty track = unused budget', '保存的 KV · 空轨道 = 未用预算')}</text>
+        <text data-capacity-count x={phone ? 282 : 690} y={phone ? 110 : 114} text-anchor="end" class="tiny">{t('DP different requests', 'DP 不同请求')} = {D.baselineUniqueRequests + phase * D.worldSize}</text>
+        {#each [false, true] as after}
+          {@const p = capacityPosition(after)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x={p.x + 20} y={p.y + 30} class="small strong">{after ? t('DP · local requests', 'DP · 本地请求') : t('TP · replicated requests', 'TP · 重复请求')}</text>
+          <text x={p.x + 20} y={p.y + 60} class="tiny">{t('KV used on one GPU', '一张 GPU 已用 KV')}</text>
+          <rect x={p.x + 20} y={p.y + 78} width={capacityBarMax} height="34" rx="6" fill="var(--panel)" stroke="var(--line)" />
+          <rect data-capacity-bar={after ? 'dp' : 'tp'} x={p.x + 20} y={p.y + 78} width={after ? capacityBarMax * (phase + 1) / D.kvBudgetPerGpuGb : capacityBarMax} height="34" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={p.x + 30} y={p.y + 101} class="tiny strong">{after ? phase + 1 : D.kvBudgetPerGpuGb} GB / {D.kvBudgetPerGpuGb} GB</text>
+          <text x={p.x + 20} y={p.y + 145} class="tiny strong">{t('different requests across the service', '整个服务的不同请求')}</text>
+          {#if !after}
+            <text x={p.x + 20} y={p.y + 176} class="tiny">A · B · C · D</text>
+            <text x={p.x + 20} y={p.y + 208} class="tiny">{t('the same four on every GPU', '每张 GPU 都是同样四个')}</text>
+            <text x={p.x + 20} y={p.y + 250} class="result">4</text>
+          {:else}
+            {#each D.requests as _, rank}
+              <text x={p.x + 20} y={p.y + 177 + rank * 40} class="tiny">GPU {rank}</text>
+              {#each Array(4) as _, slot}
+                <g opacity={slot <= phase ? 1 : 0} class="reveal">
+                  <rect data-capacity-slot={`${rank}-${slot}`} x={p.x + (phone ? 70 : 80) + slot * (phone ? 40 : 45)} y={p.y + 158 + rank * 40} width={phone ? 30 : 36} height="28" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+                </g>
+              {/each}
+            {/each}
+            <text x={p.x + 20} y={p.y + (phone ? 315 : 325)} class="tiny">{D.baselineUniqueRequests + phase * D.worldSize} / {D.dpUniqueRequests}</text>
+          {/if}
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 870 : 538} text-anchor="middle" class="result">4 → {D.dpUniqueRequests} {t('different requests', '个不同请求')}</text>
+          <text x={W / 2} y={phone ? 906 : 578} text-anchor="middle" class="small">4 × (4 GB ÷ 1 GB) = {D.dpUniqueRequests}</text>
+          <text x={W / 2} y={phone ? 950 : 624} text-anchor="middle" class="result">{t('capacity ×4 · throughput = ?', '容量 ×4 · 吞吐 = ?')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -146,7 +194,10 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 400ms; }
-  @media (min-width: 601px) { .footnote { font-size: 12px; } }
+  @media (min-width: 601px) {
+    .footnote { font-size: 12px; }
+    figure[data-animation-step="2"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 11px; }

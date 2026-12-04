@@ -79,6 +79,44 @@ $$M_p=16-3p,\qquad M_{dp}=\sum_{r=0}^{3}K_r$$
 
 ### 接下来
 
-本章在此分清实际 KV 与不同历史，不选择部署方式，也不声称提速。
+第 3 步沿用 1 GB 请求和每卡 4 GB 的 KV 预算比较请求容量，不据此推断吞吐。
 
 来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:52-72`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:58-95,139-192`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`。
+
+## 第 3 步 · 能装更多请求，不代表更快
+
+**一句话。** 每张 GPU 只保存本地 KV 后，一卡能装四个本地请求，但这笔容量账不说明吞吐量。
+
+### 图上是什么
+
+- 两个 panel 用同一条 4 GB 轨道表示一卡的 KV 预算。TP 用满 4 GB。DP 从第 2 步每卡一个本地请求的 1 GB 开始。
+- TP panel 在每卡都保存 A、B、C、D，所以整个服务只有四个不同请求。
+- 每相给每张 GPU 增加一个不同本地请求。每卡 KV 从 1 增至 4 GB，服务请求数依次是 4、8、12、16。
+- 末相并列 `4 → 16 个不同请求` 与 `容量 ×4 · 吞吐 = ?`。
+
+### 公式与符号
+
+$$Q_{dp}=G\times\frac{B}{K}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $G$ | 持有本地请求集合的 GPU 数 | 本例四张 |
+| $B$ | 每张 GPU 的 KV 预算 | 本例构造为 4 GB |
+| $K$ | 一个请求需要的 KV | 本例构造为 1 GB |
+| $Q_{dp}$ | 在这些前提下服务能容纳的不同请求数 | $G\times B/K$ |
+
+### 代入图上的数
+
+$$Q_{dp}=4\times\frac{4\ \mathrm{GB}}{1\ \mathrm{GB}}=16$$
+
+TP 基线中每卡都重复 A–D，所以只有四个不同请求。DP 则能在四卡各放四个本地请求。预算可以整除，本例不需要取整规则。
+
+### 范围
+
+这是请求等长、分配均匀的 KV 容量账。attention 权重副本、临时缓冲区、请求长度差异、计算和通信会改变容量或时间。若基线本来就分片 KV 而非复制，也不能删除四倍副本。吞吐可能更低、不变、更高，甚至恰好是 4 倍；本步没有测量，不能区分这些结果。
+
+### 接下来
+
+本章在此分清请求容量与吞吐量，不声称已有性能实测结果。
+
+来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:14-16,52`。
