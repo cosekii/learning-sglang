@@ -96,6 +96,10 @@ export const COLOCATED_PRUNED_REQUEST_EDGE_COUNTS = [
   COLOCATED_PRUNED_REQUEST_EDGE_COUNT,
 ] as const;
 
+// The public factory-signature refusal example in tests/unit_test/pipeline/test_runtime_adapter.py.
+export const UNKNOWN_FACTORY_KEY = 'lookahead';
+export const UNKNOWN_FACTORY_VALUE = 9;
+
 // Qwen3-Omni text-only and default-speech startup shapes.
 export const QWEN_TEXT_STAGES = ['preprocessing', 'image_encoder', 'audio_encoder', 'mm_aggregate', 'thinker', 'decode'] as const;
 export const QWEN_TEXT_STAGE_COUNT = QWEN_TEXT_STAGES.length;

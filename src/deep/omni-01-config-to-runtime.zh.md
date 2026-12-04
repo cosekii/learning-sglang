@@ -326,7 +326,7 @@ $$11-3-3=5$$
 
 ## 第 8 步 · 一行配置生效前的三关
 
-> **一句话：** 配置里的每一行生效前都要过三关：字段名必须存在，值必须无损装得进声明的类型，stage 工厂必须声明这个参数；任何一关不过，启动就带着报错停下。
+> **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 值只在工厂声明时注入。
 
 ### 图上是什么
 
@@ -334,7 +334,7 @@ $$11-3-3=5$$
 - 三个关卡就是三关检查。第 1、2 关在读文件时运行；第 3 关在 stage worker 里、stage 启动前运行。
 - 写错的名字停在第 1 关。红色面板是启动中止时的报错，里面有建议的相近字段。
 - 错名被拒后，写对的 `0.78` 依次经过第 1、2、3 关。随后，蓝色面板把同一个值送入 `thinker` 的工厂调用，写成 `total_gpu_memory_fraction = 0.78`；工厂声明了这个参数，值才被注入。
-- 工厂没声明的名字同样会在第 3 关被拒；舞台上只画了通过的情形。
+- 显式 factory kwarg 若工厂没有声明，会在第 3 关被拒。placement 默认值遵循另一条规则：只在工厂声明时注入，否则省略。舞台上只画了通过的情形。
 
 ### 三关检查
 
@@ -344,7 +344,7 @@ $$11-3-3=5$$
 
 ### 代入图上的数
 
-`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 6 步相同；本步不给拓扑加任何新东西，只讲每次改动都要过的三关。
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 6 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
 
 ### 边界与出处
 
@@ -358,4 +358,57 @@ $$11-3-3=5$$
 
 ### 接下来
 
-第 2 章故意改这份文件：先把 `talker_ar` 和 `code2wav` 拆成两个进程，再各复制一份。每一次这样的改动，都要过了同样这三关才能生效。
+下一步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+
+## 第 9 步 · 第三关在工厂运行前拒绝
+
+> **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
+
+### 图上是什么
+
+- 改过的文件写着 `stages.thinker.factory.lookahead: 9`。这是公开测试里的未知键例子，不是 thinker 支持的设置。
+- 第一关通过：`FactoryArgs` 允许自由路径，并把它的类型标成 `Any`。第二关也通过：`ConfigPath.coerce` 在 `Any` 下原样返回整数 9。舞台上的标签是「自由路径 · Any」和「整数 9 原样保留」。
+- 第三关拒绝这个键。worker 检查 thinker 工厂签名，发现没有 `lookahead` 参数，也没有接收任意关键字参数的 `**kwargs`。红色面板显示 `ValueError` 和 `does not accept a 'lookahead' parameter`。
+- 最后一相写明「工厂函数体没有运行」：`_invoke() not reached`、`factory(**factory_args) not called`，stage 启动停止。9 没有送进工厂。
+- 五个停驻相位依次显示文件、第一关、第二关、拒绝和未到达的调用。这是源码推演的失败路径，不是模型实测，也不是另一个启动清理例子。
+
+### 公式
+
+$$\operatorname{reject}(n)\iff n\notin P\land\neg K$$
+
+$$P\not\ni\texttt{lookahead},\qquad K=\mathrm{false}\implies\operatorname{reject}(\texttt{lookahead})=\mathrm{true}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $n$ | 一个 typed factory-kwarg 的名字 | 本例是 `lookahead` |
+| $P$ | thinker 工厂声明的参数集合 | `stages.py` 的 `create_sglang_thinker_executor_from_config` |
+| $K$ | 工厂是否接收任意关键字参数 | 签名中没有 `**kwargs`，所以是 false |
+| $\operatorname{reject}(n)$ | 第三关在调用前拒绝这个名字 | `runtime.py` 的 `apply_typed_stage_kwargs` |
+
+### 代入图上的数
+
+本例只有一个未知键 `lookahead`，值是 9。前两关原样放行。第三关发现这个名字不在 $P$ 里，所以调用次数为 0：
+
+$$\text{工厂调用次数}=0$$
+
+公开测试也使用 `factory={"lookahead": 9}`，并预期出现包含 `does not accept a 'lookahead'` 的 `ValueError`。
+
+### 为什么前两关能通过
+
+`FactoryArgs` 设置 `extra="allow"`，所以这条自由路径合法，类型标为 `Any`。`ConfigPatch.create` 在读文件时调用 `ConfigPath.coerce`。YAML 值已经是整数 9，类型又是 `Any`，所以转换原样返回 9。校验后，这个键存入 `model_extra`。
+
+随后，worker 准备阶段由 `resolve_stage_typed_kwargs` 把 `model_extra` 合进 typed factory kwargs。这在读文件的检查之后，不是第二关本身。`apply_typed_stage_kwargs` 读取 `inspect.signature(factory).parameters`，再检查是否有 `inspect.Parameter.VAR_KEYWORD`。名字不在签名里、工厂又没有兜底参数时，它直接报错。`construct_scheduler` 在定义或进入 `_invoke()` 之前先做这项检查，所以两个 `factory(**factory_args)` 分支都运行不到。
+
+### 边界与出处
+
+舞台上的报错保留 stage、键名和缺参数的原因，文字有缩写。这里不声称 `lookahead` 对 Qwen 有意义，也不声称第三关拒绝所有自由键；工厂如果有同名参数或 `**kwargs`，就可能接受。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- 自由工厂键：`sglang_omni/config/schema.py:250-260`；读文件时的转换和 `Any` 的情况：`sglang_omni/config/patch.py:137-163`、`sglang_omni/config/path.py:375-391`；`model_extra` 随后变成 typed factory kwargs：`sglang_omni/config/runtime.py:64-90`。
+- 签名检查和拒绝原因：`sglang_omni/config/runtime.py:103-146`，尤其是 `:117-131`。
+- thinker 没有声明 `lookahead` 或 `**kwargs`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>stages.py:1230-1250</code>。
+- worker 在 `_invoke()` 和工厂调用之前检查：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1298-1339</code>。
+- 公开行为例子及预期拒绝：`tests/unit_test/pipeline/test_runtime_adapter.py:132-138`。
+
+### 接下来
+
+第 2 章故意改这份文件：先把 `talker_ar` 和 `code2wav` 拆成两个进程，再各复制一份。这些进程和副本改动有各自的读文件校验。显式 factory kwargs 还会做这次签名检查，placement 值只在工厂声明时注入。

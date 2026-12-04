@@ -326,7 +326,7 @@ The next step returns to the configuration file. It checks why a wrong field nam
 
 ## Step 8 · Three checks before a line takes effect
 
-> **In one sentence:** Each configuration line must pass three checks before it takes effect: the field name must exist, the value must fit its declared type without loss, and the stage factory must declare the parameter; a failed check stops the start with an error.
+> **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while placement values are injected only when the factory declares them.
 
 ### On the stage
 
@@ -334,7 +334,7 @@ The next step returns to the configuration file. It checks why a wrong field nam
 - The three gates are the three checks. Gates 1 and 2 run when the file loads; gate 3 runs in the stage worker just before the stage starts.
 - The wrong name stops at gate 1. The red panel shows the error the start aborts with, including the suggested nearby field.
 - After the wrong name is refused, the correct `0.78` moves through gates 1, 2 and 3 in order. The blue panel then shows that same value arriving in the `thinker` factory call as `total_gpu_memory_fraction = 0.78`, injected because the factory declares that parameter.
-- A name the factory does not declare is refused at gate 3 as well; the stage shows only the passing case there.
+- An explicit factory kwarg the factory does not declare is refused at gate 3. Placement defaults follow a different rule: they are injected only when declared and otherwise omitted. The stage shows only the passing case.
 
 ### The three checks
 
@@ -344,7 +344,7 @@ The next step returns to the configuration file. It checks why a wrong field nam
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4 and Step 6; this step adds nothing to the topology, only the checks every edit must pass.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4 and Step 6; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
 
 ### Scope and sources
 
@@ -358,4 +358,57 @@ The error text on the stage is shortened: the full message names the config clas
 
 ### Next
 
-Chapter 2 edits this file on purpose: it first gives `talker_ar` and `code2wav` separate processes, then adds one copy of each. Every such edit passes the same three checks before it can take effect.
+The next step follows `factory.lookahead: 9` through those same checks. It reaches gate 3, then fails before the factory body can run.
+
+## Step 9 · Gate 3 rejects before the factory runs
+
+> **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
+
+### On the stage
+
+- The edited file contains `stages.thinker.factory.lookahead: 9`. This is the public test's unknown-key example, not a supported thinker setting.
+- Gate 1 passes: `FactoryArgs` permits a free-form path and gives it the `Any` annotation. Gate 2 passes: `ConfigPath.coerce` returns integer 9 unchanged under `Any`. The stage labels these as `free-form path · Any` and `int 9 stays 9`.
+- Gate 3 rejects the key. The worker checks the thinker factory's signature and finds no `lookahead` parameter and no catch-all `**kwargs`. The red panel shows `ValueError` and `does not accept a 'lookahead' parameter`.
+- The last phase says `factory body NOT INVOKED`: `_invoke() not reached`, `factory(**factory_args) not called`, and the stage start stops. The factory never receives the 9.
+- Five held phases reveal the file, gate 1, gate 2, the refusal, and the unreached invocation. This is a source-derived failure path, not a model run or another startup-cleanup example.
+
+### Formula
+
+$$\operatorname{reject}(n)\iff n\notin P\land\neg K$$
+
+$$P\not\ni\texttt{lookahead},\qquad K=\mathrm{false}\implies\operatorname{reject}(\texttt{lookahead})=\mathrm{true}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $n$ | One typed factory-kwarg name | This example uses `lookahead` |
+| $P$ | Parameters declared by the thinker factory | `create_sglang_thinker_executor_from_config` in `stages.py` |
+| $K$ | Whether the factory accepts arbitrary keyword arguments | No `**kwargs` in that signature, so false |
+| $\operatorname{reject}(n)$ | Gate 3 refuses this name before invocation | `apply_typed_stage_kwargs` in `runtime.py` |
+
+### The numbers on the stage
+
+There is one unknown key, `lookahead`, with value 9. Gates 1 and 2 pass it forward unchanged. Gate 3 finds $9$'s name absent from $P$, so the call count is zero:
+
+$$\text{factory invocations}=0$$
+
+The public test uses the same `factory={"lookahead": 9}` and expects `ValueError` matching `does not accept a 'lookahead'`.
+
+### Why the first two checks pass
+
+`FactoryArgs` sets `extra="allow"`, so this free-form path is legal and receives the `Any` annotation. `ConfigPatch.create` calls `ConfigPath.coerce` at load. Because the YAML value is already integer 9 and its annotation is `Any`, coercion returns 9 unchanged. Validation then stores the key in `model_extra`.
+
+Later, while preparing the worker, `resolve_stage_typed_kwargs` merges `model_extra` into typed factory kwargs. This is after the file checks, not gate 2 itself. `apply_typed_stage_kwargs` reads `inspect.signature(factory).parameters` and checks for `inspect.Parameter.VAR_KEYWORD`. If the name is absent and the factory has no catch-all, it raises before returning merged arguments. `construct_scheduler` calls this check before defining or entering `_invoke()`, so neither `factory(**factory_args)` branch can run.
+
+### Scope and sources
+
+The stage shortens the error but preserves the stage, key and missing-parameter reason. It does not claim that `lookahead` is meaningful for Qwen or that gate 3 rejects every free-form key; a factory with a matching name or `**kwargs` could accept one. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Free-form factory keys: `sglang_omni/config/schema.py:250-260`; load-time coercion and the `Any` case: `sglang_omni/config/patch.py:137-163`, `sglang_omni/config/path.py:375-391`; `model_extra` later becomes typed factory kwargs: `sglang_omni/config/runtime.py:64-90`.
+- Signature check and exact refusal: `sglang_omni/config/runtime.py:103-146`, especially `:117-131`.
+- Thinker declares no `lookahead` or `**kwargs`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>stages.py:1230-1250</code>.
+- The worker check precedes `_invoke()` and factory invocation: <code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:1298-1339</code>.
+- Public behavioral example and expected refusal: `tests/unit_test/pipeline/test_runtime_adapter.py:132-138`.
+
+### Next
+
+Chapter 2 edits this file on purpose: it first gives `talker_ar` and `code2wav` separate processes, then adds one copy of each. Those process and replica edits have their own load-time validation. Explicit factory kwargs also get this signature check; placement values are injected only when the factory declares them.

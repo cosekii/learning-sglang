@@ -19,7 +19,9 @@ Step 5 continues Step 4's constructed failed start without MPS. Six children spa
 
 Step 7 keeps text and sound output and the same deployment while changing only request inputs. Without an image, preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. Without audio input too, the corresponding three audio-encoder hand-offs disappear, giving `8 − 3 = 5`. The seven stages and six processes remain; only request-dependent edges are pruned.
 
-Source revision for Steps 1–5 and Step 8's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 6–7's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
+Step 9 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+
+Source revision for Steps 1–5 and Steps 8–9's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 6–7's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
 
 </details>
 
@@ -32,6 +34,8 @@ Source revision for Steps 1–5 and Step 8's checks: `sglang-omni origin/main@34
 
 第 7 步保持文本和声音输出以及同一个部署，只改变请求输入。没有图像时，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。再去掉音频输入，对应 3 条 audio-encoder 交接也消失，得到 `8 − 3 = 5`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
 
-第 1–5 步与第 8 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 6–7 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
+第 9 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+
+第 1–5 步与第 8–9 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 6–7 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
 
 </details>

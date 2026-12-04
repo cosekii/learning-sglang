@@ -26,6 +26,8 @@
     COLOCATED_PRUNED_AUDIO_EDGE_COUNT,
     COLOCATED_PRUNED_REQUEST_EDGE_COUNT,
     COLOCATED_PRUNED_REQUEST_EDGE_COUNTS,
+    UNKNOWN_FACTORY_KEY,
+    UNKNOWN_FACTORY_VALUE,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -52,8 +54,11 @@
     caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} hand-offs; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what stops a config typo?`,
     captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 次交接。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 次；写错配置名会怎样？`,
   }, {
-    caption: `Three checks guard every line: the field exists, the value fits, the factory accepts it. What if talker_ar and code2wav first run separately, then get copies?`,
-    captionZh: `每一行都要过三关：字段存在、值装得下、工厂接受。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
+    caption: `The file gets two checks; factory kwargs get a third. What does the factory reject?`,
+    captionZh: `文件先过两关，factory kwargs 再过第三关。工厂会拒绝什么？`,
+  }, {
+    caption: `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes two file checks; gate 3 rejects it before the factory runs. What if talker_ar and code2wav first run separately, then get copies?`,
+    captionZh: `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 过了前两关，第三关却在工厂运行前拒绝。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
   }];
   let step = $state(0);
   $effect(() => {
@@ -61,7 +66,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -91,7 +96,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 || step === 6 ? 560 : step === 7 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 || step === 6 ? 560 : step >= 7 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -187,7 +192,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 6 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : 'Every config line passes three checks before it takes effect; a typo stops the start'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 6 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 8 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -542,14 +547,14 @@
         <text data-pruning="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show request dependencies, not strict timing.', '箭头表示本请求的数据依赖，不代表严格先后。')}</text>
-      {:else}
+      {:else if step === 7}
       <defs>
         <marker id="check-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
         </marker>
       </defs>
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
-      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('Before a line takes effect · three checks', '每行生效之前 · 三关检查')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('File checks + a factory-kwarg check', '文件检查 + factory-kwarg 检查')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'factory = builds a stage' : 'one correct line · one with a wrong name · factory = the function that builds a stage', phone ? 'factory = 搭 stage 的函数' : '一行写对 · 一行写错名字 · factory = 搭建一个 stage 的函数')}</text>
       <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
       <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('edited config file', '改过的配置文件')}</text>
@@ -626,8 +631,74 @@
           <text x="24" y="598" class="tag">{t('injected because the factory declares it', '工厂声明了这个参数，值才被注入')}</text>
         {/if}
       {/if}
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'A name the factory does not declare is refused too.' : 'A name the factory does not declare is refused too; no value is dropped quietly.', '工厂没声明的参数同样被拒绝，不会悄悄丢掉。')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Explicit factory kwargs are checked by name.' : 'An explicit factory kwarg the factory does not declare is refused; placement values are injected only when declared.', phone ? '显式 factory kwargs 逐个查名字' : '显式 factory kwarg 若未声明会被拒绝；placement 值只在声明时注入。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
+      {:else}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('One set key reaches gate 3', '同一个设置键走到第三关')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('factory.* = values meant for the stage factory', 'factory.* = 准备交给 stage 工厂的值')}</text>
+      <rect x={phone ? 12 : 16} y={phone ? 56 : 62} width={phone ? 276 : 196} height={phone ? 112 : 148} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 24 : 28} y={phone ? 76 : 82} class="tag">{t('edited config file', '改过的配置文件')}</text>
+      <text x={phone ? 24 : 28} y={phone ? 98 : 106} class="mono">stages:</text>
+      <text x={phone ? 40 : 44} y={phone ? 120 : 130} class="mono">thinker:</text>
+      <text x={phone ? 56 : 60} y={phone ? 142 : 154} class="mono">factory:</text>
+      <text data-factory-refusal="key" x={phone ? 72 : 76} y={phone ? 164 : 178} class="mono strong">{UNKNOWN_FACTORY_KEY}: {UNKNOWN_FACTORY_VALUE}</text>
+
+      {#if !phone}
+        {#each [
+          { x: 232, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
+          { x: 392, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
+          { x: 552, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+        ] as gate}
+          <rect x={gate.x} y="62" width={gate.x === 552 ? 152 : 140} height="64" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x={gate.x + (gate.x === 552 ? 76 : 70)} y="82" text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x={gate.x + (gate.x === 552 ? 76 : 70)} y="100" text-anchor="middle" class="tag">{gate.sub}</text>
+        {/each}
+        {#if phase >= 1}
+          <text data-factory-refusal="gate1" x="302" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ free-form path · Any', '✓ 自由路径 · Any')}</text>
+        {/if}
+        {#if phase >= 2}
+          <text data-factory-refusal="gate2" x="462" y="158" text-anchor="middle" class="tag" style="fill: var(--accent)">{t(`✓ int ${UNKNOWN_FACTORY_VALUE} stays ${UNKNOWN_FACTORY_VALUE}`, `✓ 整数 ${UNKNOWN_FACTORY_VALUE} 原样保留`)}</text>
+        {/if}
+        {#if phase >= 3}
+          <text data-factory-refusal="gate3" x="628" y="158" text-anchor="middle" class="tag" style="fill: var(--eos)">{t(`✗ no '${UNKNOWN_FACTORY_KEY}' parameter`, `✗ 没有 '${UNKNOWN_FACTORY_KEY}' 参数`)}</text>
+          <rect x="16" y="224" width="356" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="28" y="244" class="tag strong" style="fill: var(--eos)">ValueError · Stage 'thinker'</text>
+          <text x="28" y="266" class="mono">factory.{UNKNOWN_FACTORY_KEY}</text>
+          <text x="28" y="288" class="mono">does not accept a '{UNKNOWN_FACTORY_KEY}' parameter</text>
+        {/if}
+        {#if phase >= 4}
+          <rect data-factory-refusal="not-invoked" x="392" y="224" width="312" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="404" y="244" class="tag strong" style="fill: var(--eos)">{t('factory body NOT INVOKED', '工厂函数体没有运行')}</text>
+          <text x="404" y="268" class="mono">_invoke() not reached</text>
+          <text x="404" y="290" class="tag">{t('factory(**factory_args) not called · stage start stops', 'factory(**factory_args) 未调用 · stage 启动停止')}</text>
+        {/if}
+      {:else}
+        {#each [
+          { y: 178, title: t('1 · real field?', '1 · 字段存在吗'), sub: t('when the file loads', '读文件时') },
+          { y: 268, title: t('2 · value fits?', '2 · 值装得下吗'), sub: t('when the file loads', '读文件时') },
+          { y: 358, title: t('3 · factory takes it?', '3 · 工厂接受吗'), sub: t('before the stage starts', 'stage 启动前') },
+        ] as gate}
+          <rect x="12" y={gate.y} width="276" height="52" rx="9" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y={gate.y + 20} text-anchor="middle" class="tag strong">{gate.title}</text>
+          <text x="150" y={gate.y + 38} text-anchor="middle" class="tag">{gate.sub}</text>
+        {/each}
+        {#if phase >= 1}<text data-factory-refusal="gate1" x="150" y="248" text-anchor="middle" class="tag" style="fill: var(--accent)">{t('✓ free-form path · Any', '✓ 自由路径 · Any')}</text>{/if}
+        {#if phase >= 2}<text data-factory-refusal="gate2" x="150" y="338" text-anchor="middle" class="tag" style="fill: var(--accent)">{t(`✓ int ${UNKNOWN_FACTORY_VALUE} stays ${UNKNOWN_FACTORY_VALUE}`, `✓ 整数 ${UNKNOWN_FACTORY_VALUE} 原样保留`)}</text>{/if}
+        {#if phase >= 3}
+          <text data-factory-refusal="gate3" x="150" y="428" text-anchor="middle" class="tag" style="fill: var(--eos)">{t(`✗ no '${UNKNOWN_FACTORY_KEY}' parameter`, `✗ 没有 '${UNKNOWN_FACTORY_KEY}' 参数`)}</text>
+          <rect x="12" y="440" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="24" y="458" class="tag strong" style="fill: var(--eos)">ValueError · Stage 'thinker'</text>
+          <text x="24" y="480" class="mono">factory.{UNKNOWN_FACTORY_KEY}</text>
+          <text x="24" y="502" class="mono">does not accept a '{UNKNOWN_FACTORY_KEY}' parameter</text>
+        {/if}
+        {#if phase >= 4}
+          <rect data-factory-refusal="not-invoked" x="12" y="538" width="276" height="88" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+          <text x="24" y="556" class="tag strong" style="fill: var(--eos)">{t('factory body NOT INVOKED', '工厂函数体没有运行')}</text>
+          <text x="24" y="580" class="mono">_invoke() not reached</text>
+          <text x="24" y="604" class="tag">{t('factory(**factory_args) not called · stage start stops', 'factory(**factory_args) 未调用 · stage 启动停止')}</text>
+        {/if}
+      {/if}
       {/if}
     </svg>
   </div>

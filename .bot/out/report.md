@@ -1,3 +1,15 @@
+## 2026-12-03 19:23 PST · lane k1 · Omni-73 Chapter 1 Step 9 工厂签名拒绝
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `e4d60446`，工作树除复审留下的 untracked `http:/` 外无教程改动；该目录未动。按 direction 取 Chapter 1 最老且尚未上演的来源缺口：Step 8 的 deep 写了第三关拒绝，但舞台只演通过。新增 Step 9，原三关检查步保持为 Step 8；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2、Omni-87、Chapter 3–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding，不打分。
+- **机制与来源**：公开测试例 `factory.lookahead: 9` 先以自由路径通过：`FactoryArgs` 允许 extra key 并标为 `Any`，`ConfigPath.coerce` 原样返回整数 9。worker 准备时 typed kwargs 带上它，但 thinker 工厂没有 `lookahead` 或 `**kwargs`，第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不运行。Step 8 同时收窄为「文件两关 + 显式 factory kwargs 第三关」，placement 值只在工厂声明时注入，避免把所有配置字段误写成同一签名检查。
+- **pinned 证据**：`sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `schema.py:250-260` 允许自由工厂键；`patch.py:137-163` 和 `path.py:375-391` 证明 load-time coercion 与 `Any`；`runtime.py:64-146` 把 `model_extra` 合成 typed kwargs 并检查签名；`models/qwen3_omni/stages.py:1230-1250` 没有该参数；`pipeline/stage_workers.py:1298-1339` 在 `_invoke()` 前拒绝；`tests/unit_test/pipeline/test_runtime_adapter.py:132-138` 使用同一个 `lookahead: 9` 并预期拒绝。
+- **独立冷读返工**：general reviewer 首轮指出 `model_extra／typed kwargs` 被误当读文件检查，以及「每行／每次改动」越过 gate 3 范围。改为 `free-form path · Any` 和 `int 9 stays 9`，把 `resolve_stage_typed_kwargs` 放到 worker 准备阶段，并同步 Step 8 caption、ARIA、舞台脚注和双语 deep。复审又指出 Step 8 残留旧范围与 stale transcript，逐项修复并重生成。终审 **must-fix 0**，不评分。最终 readability 另抓到英文 17 词，缩短后 **9 步 0 机械问题**。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-factory-refusal-audit/report.json` 为 **6 entries、30 舞台状态＋8 deep 状态＝38、24/24 机制转变、`failures=[]`、`negativeControlDetected=true`**，最低 **10.760416666666666 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部五相，逐相检查文件、两关通过、ValueError、未到达的 `_invoke()`、ARIA、文字重叠、SVG 出界、caption 和页面横溢；drawer 检查展开、焦点、Tab、KaTeX／表格／页面横溢、Escape 与焦点返回。负控隐藏最终未调用面板会被检出。复跑：`BASE=http://localhost:4733/learning-sglang OUT=.bot/out/omni73-factory-refusal-audit node .bot/out/omni73-factory-refusal-audit.mjs`。
+- **硬门**：`npm run build` **88 页**通过；Chapter 1 transcript 重生成 **9 步、0 flags、1,710 词**，SHA-256 `e5f92ebacd6e889b911d550facf5472ea0a4b02c1d6efcdbcf515b1395c2f800`；全章 readability **9 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01`、正确 BASE 的 `zh-check`、全章及中文 Step 9 的 360／390／430 px mobile、`git diff --check` 全过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/omni73-factory-refusal-audit/en-1440-direct-p0.png`、`en-1440-direct-p4.png`、`zh-390-direct-p4.png` 和 `deep-zh-360.png` 已生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4733** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4733`，打开 `http://localhost:4733/learning-sglang/omni/ch/01-config-to-runtime/?step=9`。提交 `[k1] Show factory signature refusal before invocation`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 19:08 PST · lane k1 · Omni 01 Step 7 caption 与舞台统一叫 hand-offs
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `0ad2b882`，工作树除复审留下的 untracked `http:/` 外无教程改动；该目录未动。按复审只改 Step 7 的 caption，不继续返工其他未审内容。英文 `edges` 改为 `hand-offs`，中文「边」改为「交接」，与舞台 `request hand-offs` 一致；机制、数字、deep、MDX 和其他章未动，`.bot/memory/` 未动。
