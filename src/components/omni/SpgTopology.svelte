@@ -464,16 +464,16 @@
           <text x={cardX + 13} y={cardY + (phone ? 145 : 136)} class="tag strong">y{part.rank} = {part.products.join(' + ')} = {part.output}</text>
         </g>
       {/each}
-      <g data-column="all-gather" data-state={['waiting', 'waiting', 'holders-p0', 'holders-p1', 'receive-17', 'both-complete'][phase]} data-outputs={TP_COLUMN_EXAMPLE_OUTPUTS.join(',')} data-holder0={columnHolder(0, phase)} data-holder1={columnHolder(1, phase)} opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-        <rect x={rightInner} y={rightPanel.y + (phone ? 235 : 189)} width={rightPanel.w - 36} height={phone ? 110 : 96} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+      <g data-column="all-gather" data-state={['waiting', 'waiting', 'holders-p0', 'holders-p1', 'receive-17', 'both-complete'][phase]} data-outputs={TP_COLUMN_EXAMPLE_OUTPUTS.join(',')} data-holder0={columnHolder(0, phase)} data-holder1={columnHolder(1, phase)} opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+        <rect x={rightInner} y={rightPanel.y + (phone ? 235 : 189)} width={rightPanel.w - 36} height={phone ? 110 : 88} rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
         <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 253 : 206)} text-anchor="middle" class="tag strong">{phase < 4 ? t('holders before all-gather', 'all-gather 前的持有情况') : phase === 4 ? t('17 · sender process 0 → receiver process 1', '答案 17 · 发送进程 0 → 接收进程 1') : t('23 · sender process 1 → receiver process 0', '答案 23 · 发送进程 1 → 接收进程 0')}</text>
         <text data-column="holder0" x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 280 : 228)} text-anchor="middle" class="tag strong">process 0 {t('holds', '持有')} {columnHolder(0, phase)}</text>
         <text data-column="holder1" x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 310 : 252)} text-anchor="middle" class="tag strong">process 1 {t('holds', '持有')} {columnHolder(1, phase)}</text>
         {#if phase >= 5}
-          <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 335 : 274)} text-anchor="middle" class="tag strong">{t('process 0’s answer comes first', '进程 0 的答案在前')}: y = [{TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]</text>
+          <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + (phone ? 335 : 269)} text-anchor="middle" class="tag strong">{t('process 0’s answer comes first', '进程 0 的答案在前')}: y = [{TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]</text>
         {/if}
       </g>
-      <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + rightPanel.h - (phone ? 30 : 10)} text-anchor="middle" class="tag strong">1 + 1 = 2 {t('answers', '个答案')}</text>
+      <text x={rightPanel.x + rightPanel.w / 2} y={rightPanel.y + rightPanel.h - (phone ? 30 : 5)} text-anchor="middle" class="tag strong">1 + 1 = 2 {t('answers', '个答案')}</text>
       <text data-column="now" x={W / 2} y={phone ? 800 : 430} text-anchor="middle" class="tag strong">now: {[
         t('same input; two sets of weights', '同一输入 · 两组权重'),
         t(`one process computes both answers: ${TP_COLUMN_EXAMPLE_OUTPUTS.join(' and ')}`, `一个进程算出两个答案：${TP_COLUMN_EXAMPLE_OUTPUTS.join(' 和 ')}`),
@@ -482,7 +482,7 @@
         t(`process 0 sends ${TP_COLUMN_EXAMPLE_OUTPUTS[0]} to process 1`, `进程 0 把 ${TP_COLUMN_EXAMPLE_OUTPUTS[0]} 发给进程 1`),
         t(`process 1 sends ${TP_COLUMN_EXAMPLE_OUTPUTS[1]} to process 0; both hold [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]`, `进程 1 把 ${TP_COLUMN_EXAMPLE_OUTPUTS[1]} 发给进程 0；两边都有 [${TP_COLUMN_EXAMPLE_OUTPUTS.join(', ')}]`),
       ][phase]}</text>
-      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'One replica · constructed · full input' : 'One replica · constructed layer · every process keeps the full input', '一个副本 · 构造层 · 每个进程都保留完整输入')}</text>
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'constructed · gather_output = true' : 'constructed with gather_output = true · every process keeps the full input', phone ? '构造设置 gather_output = true' : '构造设置 gather_output = true · 每个进程都保留完整输入')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: how does request A reach both processes?', '下一步：请求 A 怎样到达两个进程？')}</text>
       {:else}
       <defs>

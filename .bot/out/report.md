@@ -1,3 +1,13 @@
+## 2026-12-03 18:39 PST · lane k1 · Omni 02 Step 5 复审三项跟进
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `43b4b1ea`，工作树干净。按复审只修 Step 5 的舞台条件、相位顺序和桌面间距，不改机制、数字、deep、MDX 或其他章；`.bot/memory/` 未动。Omni-73 和 Omni-87 的状态不变。
+- **三项修复**：舞台脚注改为 `constructed with gather_output = true`，避免把默认 `false` 的选项读成每层必然行为；holder box 改为 phase 3 与 process 1 卡片一起出现，phase 2 不再提前显示 `process 1 holds []`；桌面 gather box 高度从 96 收到 88，末行上移，`1 + 1 = 2 answers` 下移，保留实际间距。
+- **验证**：审计新增配置条件、holder opacity、提前持有者文字、盒内文字和 box→计数间距断言。`.bot/out/omni73-column-audit/report.json` 为 **6 entries、36 舞台＋8 deep 状态、30/30 机制转变、`failures=[]`、`negativeControlDetected=true`**，最低 **10.760294117647058 CSS px**。桌面英中间距分别 **9.26171875／9.7012939453125 CSS px**，手机 **30.160888671875 CSS px**，所有相位 `gatherTextOverflow=false`。general reviewer 只核事实、不评分，确认三项均满足，剩余 must-fix 0。
+- **硬门**：`npm run build` **88 页**通过；transcript 连续两次一致，SHA-256 `a208e27271ac921b764cc9913587a481f275b9241541790b61d757e718310be9`；全章及中文 Step 5 mobile、zh-check、deep-check、Step 5 readability、`git diff --check` 全过。代表图 `en-1440-direct-p5.png`、`zh-390-direct-p5.png` 和 deep 图已重新生成；当前模型不能读 PNG，本轮不宣称 R1／R5／R6 或视觉验收通过，最终目检留给主人。
+- **提交**：`[k1] Clarify Omni column gather configuration and spacing`，推 `origin/tutorials`。自起 **4733** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4733`，打开 `http://localhost:4733/learning-sglang/omni/ch/02-spg-topology/?step=5`。
+
+---
+
 ## 2026-12-03 18:37 PST · lane k2 · ML 27 Steps 1–3 KV 复制、分工与容量
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `5ff429fd`，工作树干净。direction 指定的 ML-78／79／80 已分别由 `f64a4cb9`、`dfb6a572`、`a09c4e10` 形成未审修复，本轮不返工、不重复评分、不自行关闭。按 owner order 续写 Learning ML Systems 第 27 章；Step 1 提交时把标题与 hook 收窄为完整单步课，Step 2 落地后才扩成按请求分工，不提前承诺 all-gather。改动限于本章、计划／z2s 对照、共享章界控件、生成 transcript 和本报告，未改其他章或 `.bot/memory/`。
