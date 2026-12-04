@@ -20,8 +20,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. A successful entry keeps a recording only after you turn Keep recordings on.',
-    captionZh: '评测要三样：录音、识别原文、交付文字。只有成功的条目，才在打开「保存录音」后留下录音。',
+    caption: 'The benchmark needs three parts: the recording, the recognised text, and the delivered text. Cleanup deletes a successful entry\'s recording after 90 days, so export before that.',
+    captionZh: '评测要三样：录音、识别原文、交付文字。成功条目的录音 90 天后被清理，过期前要导出。',
   }, {
     caption: 'Turn on Keep recordings; from then on history also keeps each recording. By default, cleanup removes entries after 90 days, and other retention settings change that.',
     captionZh: '打开「保存录音」，从这以后历史才留下每段录音。默认清理在 90 天后删掉条目，别的保留设置会改变它。',
@@ -90,10 +90,10 @@
     [{ x: 15, y: 64, w: 270, h: 80 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 244, w: 270, h: 84 }, { x: 15, y: 332, w: 270, h: 84 }, { x: 15, y: 504, w: 270, h: 84 }, { x: 15, y: 598, w: 270, h: 60 }],
     [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 240 }, { x: 15, y: 710, w: 270, h: 40 }],
   ] : [
-    [{ x: 20, y: 84, w: 680, h: 230 }, { x: 36, y: 130, w: 200, h: 96 }, { x: 256, y: 130, w: 200, h: 96 }, { x: 476, y: 130, w: 200, h: 96 }, { x: 20, y: 320, w: 680, h: 26 }, { x: 20, y: 350, w: 680, h: 120 }],
+    [{ x: 20, y: 84, w: 680, h: 230 }, { x: 36, y: 130, w: 200, h: 96 }, { x: 256, y: 130, w: 200, h: 96 }, { x: 476, y: 130, w: 200, h: 96 }, { x: 20, y: 320, w: 680, h: 26 }, { x: 20, y: 350, w: 680, h: 104 }],
     [{ x: 20, y: 84, w: 300, h: 180 }, { x: 20, y: 84, w: 300, h: 180 }, { x: 340, y: 84, w: 360, h: 180 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 424, w: 680, h: 28 }],
     [{ x: 20, y: 84, w: 190, h: 120 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 146, w: 300, h: 56 }, { x: 230, y: 208, w: 300, h: 56 }, { x: 230, y: 332, w: 300, h: 56 }, { x: 550, y: 84, w: 150, h: 150 }],
-    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 366, w: 380, h: 46 }, { x: 20, y: 400, w: 380, h: 60 }, { x: 420, y: 80, w: 280, h: 300 }, { x: 20, y: 476, w: 680, h: 46 }],
+    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 366, w: 380, h: 46 }, { x: 20, y: 400, w: 380, h: 60 }, { x: 420, y: 80, w: 280, h: 300 }, { x: 20, y: 456, w: 680, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -150,7 +150,7 @@
             <text x="36" y="296" class="cut">{t('one item = these three parts together', '一条 = 这三样合在一起')}</text>
           {/if}
           {#if phase >= 5}
-            <rect x="20" y="350" width="680" height="120" rx="12" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
+            <rect x="20" y="350" width="680" height="104" rx="12" fill="none" stroke="var(--muted)" stroke-dasharray="6 5" />
             <text x="36" y="374" class="label muted">{t('STAYS ON THIS MAC', '留在这台 Mac')}</text>
             <text x="36" y="400" class="detail">{t('the script reads history; nothing is uploaded', '脚本只读历史；不会上传')}</text>
             <text x="36" y="426" class="detail">{t('you pack a zip and hand it in yourself', '你自己打包一个 zip 再交出去')}</text>
@@ -158,6 +158,7 @@
             <text x="610" y="400" text-anchor="middle" class="label amber">{t('ONE ZIP', '一个 zip')}</text>
             <text x="610" y="426" text-anchor="middle" class="detail">{t('you send it', '由你送出')}</text>
           {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('benchmark = a shared test set of recordings with the text a person would send', 'benchmark = 一套共享的录音测试集，配一个人会发出的文字')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('16 kHz mono 16-bit PCM = 32,000 bytes per second', '16 kHz 单声道 16 位 PCM = 每秒 32,000 字节')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: docs/dictation-collection.md; scripts/collect-dictations.py.', '出处：docs/dictation-collection.md；scripts/collect-dictations.py。')}</text>
         {:else}
@@ -198,6 +199,7 @@
             <rect x="120" y="556" width="150" height="50" rx="9" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="195" y="586" text-anchor="middle" class="label amber">{t('ONE ZIP', '一个 zip')}</text>
           {/if}
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('benchmark = a shared test set', 'benchmark = 一套共享测试集')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('16 kHz mono 16-bit PCM = 32,000 B/s', '16 kHz 单声道 16 位 PCM = 每秒 32,000 字节')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: docs/dictation-collection.md.', '出处：docs/dictation-collection.md。')}</text>
         {/if}
@@ -274,7 +276,7 @@
           <rect x="20" y="84" width="190" height="120" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="36" y="112" class="label">voxtnew.db</text>
           <text x="36" y="140" class="detail">{t('read-only', '只读')}</text>
-          <text x="36" y="166" class="detail muted">{t('SQLite backup', 'SQLite 备份')}</text>
+          <text x="36" y="166" class="detail muted">{t('a copy in memory', '内存中的副本')}</text>
           <text x="36" y="190" class="detail muted">{t('Voxt may be running', 'Voxt 可以开着')}</text>
 
           {#each rows3 as r, i}
@@ -302,7 +304,7 @@
         {:else}
           <rect x="15" y="64" width="270" height="80" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="88" class="label">voxtnew.db</text>
-          <text x="30" y="112" class="detail">{t('read-only', '只读')} · {t('SQLite backup', 'SQLite 备份')}</text>
+          <text x="30" y="112" class="detail">{t('read-only', '只读')} · {t('a copy in memory', '内存中的副本')}</text>
           <text x="30" y="132" class="detail muted">{t('Voxt may be running', 'Voxt 可以开着')}</text>
 
           {#each rows3 as r, i}
@@ -346,7 +348,7 @@
           {#if phase >= 2}<text x="45" y="414" text-anchor="middle" class="tick">✓</text>{/if}
           <text x="64" y="414" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="36" y="430" width="150" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack · 2 selected', '打包 · 选 2 条')}</text>
+          <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{phase >= 1 ? t('Pack · 2 selected', '打包 · 选 2 条') : t('Pack · 3 selected', '打包 · 选 3 条')}</text>
 
           <rect x="420" y="80" width="280" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="436" y="106" class="label amber">{t('ZIP → ~/Downloads', 'ZIP → 下载')}</text>
@@ -369,10 +371,11 @@
           {/if}
 
           {#if phase >= 5}
-            <text x={W / 2} y="484" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
-            <text x={W / 2} y="506" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite · notes · meetings', '选中的文字 · 翻译/改写 · 备注 · 会议')}</text>
-            <text x={W / 2} y="526" text-anchor="middle" class="detail">{t('dictionary terms · provider addresses · API keys · errors', '词典词条 · 服务地址 · API key · 错误信息')}</text>
+            <text x={W / 2} y="466" text-anchor="middle" class="cut">{t('NEVER IN THE ZIP', 'ZIP 里永远没有')}</text>
+            <text x={W / 2} y="486" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite · notes · meetings', '选中的文字 · 翻译/改写 · 备注 · 会议')}</text>
+            <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('dictionary terms · provider addresses · API keys · errors', '词典词条 · 服务地址 · API key · 错误信息')}</text>
           {/if}
+          <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('manifest = contents list · SHA-256 = file fingerprint · alias = nickname · consent = agree to share', 'manifest = 清单 · SHA-256 = 文件指纹 · alias = 昵称 · consent = 同意分享')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: scripts/collect-dictations.py:322-532; docs/dictation-collection.md.', '出处：scripts/collect-dictations.py:322-532；docs/dictation-collection.md。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="380" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -392,12 +395,12 @@
           <text x="28" y="360" class="detail">{t('alias', '代号')}</text>
           <rect x="80" y="342" width="120" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
           <text x="90" y="360" class="mono">{phase >= 2 ? VOXT_COLLECT_DEMO_ALIAS : ''}</text>
-          <text x="210" y="360" class="detail muted">≤ {VOXT_COLLECT_ALIAS_MAX}</text>
+          <text x="210" y="360" class="detail muted">1–{VOXT_COLLECT_ALIAS_MAX}</text>
           <rect x="28" y="378" width="18" height="18" rx="4" fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           {#if phase >= 2}<text x="37" y="392" text-anchor="middle" class="tick">✓</text>{/if}
           <text x="56" y="392" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="28" y="408" width="130" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="93" y="428" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack 2', '打包 · 选 2 条')}</text>
+          <text x="93" y="428" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{phase >= 1 ? t('Pack 2', '打包 · 选 2 条') : t('Pack 3', '打包 · 选 3 条')}</text>
 
           <rect x="15" y="460" width="270" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="30" y="484" class="label amber">{t('ZIP → Downloads', 'ZIP → 下载')}</text>
@@ -423,7 +426,8 @@
             <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
             <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · terms · keys · errors', '备注 · 会议 · 词条 · 钥匙 · 错误')}</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('alias: 1–32 · A-Z a-z 0-9 - _', '代号：1–32 · A-Z a-z 0-9 - _')}</text>
+          <text x={W / 2} y={H - 40} text-anchor="middle" class="footnote">{t('manifest = zip contents · SHA-256 = fingerprint', 'manifest = zip 清单 · SHA-256 = 指纹')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('alias = 1–32 letters/digits/-_ · consent = agree', 'alias = 1–32 字母/数字/-_ · consent = 同意')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: collect-dictations.py:322-532.', '出处：collect-dictations.py:322-532。')}</text>
         {/if}
       {/if}

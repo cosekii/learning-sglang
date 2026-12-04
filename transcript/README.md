@@ -94,5 +94,5 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 22 | [What Home counted](voxt/what-home-counted.md) | 6 |
 | voxt | 23 | [The pill while you speak](voxt/floating-pill.md) | 7 |
 | voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 4 |
-| voxt | 25 | [What leaves for the benchmark](voxt/dictation-collection.md) (draft, pending visual review) | 4 |
+| voxt | 25 | [What leaves for the benchmark](voxt/dictation-collection.md) | 4 |
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |

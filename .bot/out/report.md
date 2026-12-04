@@ -7656,3 +7656,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 - **范围**：只改 transcript 索引与第 25 章评分卡，随 `transcript/README.md` 的教程材料一起提交，避免只有记录的提交。
 - **内容**：`transcript/README.md` 第 25 行标为 `(draft, pending visual review)`；评分卡澄清 roster 检查是在 `ready` 翻成 `false` 之前跑的，翻成 `false` 后 `ONLY=25` 选择器按设计报 `no ready chapters matched`，页面仍由 `npm run build`（91 页）与直链审计覆盖。本章仍按 `ready:false` 记为草稿，视觉项待有图像能力的复审者补完。
+
+## 2026-12-03 · lane d · 复审修正三：Voxt 25 的 Pack 计数、录音行、评分与 ready
+
+- **触发与范围**：复审在 `83d3245b` 上指出四项，均已处理。开始 HEAD＝`origin/tutorials`＝`83d3245b`，工作树干净。本轮把教程改动（组件、deep、transcript、roster、transcript 索引）与评分／报告放在同一提交，避免只有记录的提交。
+- **① Step 4 初始相谎报 2 条**：`Pack` 标签改为按相位推导，取消勾选前 `Pack · 3 selected`／`打包 · 选 3 条`，取消后 `Pack · 2 selected`／`打包 · 选 2 条`（手机 `Pack 3` → `Pack 2`）；审计对每个矩阵项同时断言 **early 是 3、不是 2；late 是 2**，并断言 `left out` 只在 late 出现。审计仍 **56 状态、`failures=[]`**。
+- **② `0 recordings` 与临时重试矛盾**：Step 2 的 `0 recordings` 改为 `0 permanent recordings`，写明开关之前成功的条目和 Voxt 1.x 导入都是 0，失败或取消的听写仍可能留临时重试录音；双语同步。
+- **③ 恢复 `ready: true` 并重跑**：`src/voxt/chapters.ts` 的 `dictation-collection` 改回 `ready: true`；Ch.24 Step 4 的 `Next` 链接因此可用（`StepControls` 不再隐藏）。当前树重跑：`npm run build` **91 页**；`BOOK=voxt ONLY=25 transcript` 连续两次 SHA-256 均为 `44b2d2509d2a5064a8ba21eae410aa65a7669a5104de62d3b308b618c06059f4`；`readability` 4 步 0 机械问题；`deep-check 24／25／26` ok；`zh-check 25` all clear；`mobile ONLY=25` 与中文 `STEP=1/2/3/4 LANG=zh`、`ONLY=24`、`ONLY=26` 在 360／390／430 px 均 no layout breaks；审计 56 状态、`failures=[]`、桌面最低 10.14 CSS px。
+- **④ 评分缺口**：Step 1 caption 加 90 天清理的可核对动机；Step 1 脚注加 `benchmark = 一套共享测试集`；Step 3 舞台去掉 `SQLite`，改「内存中的副本」；Step 4 脚注解释 `manifest = 清单`、`SHA-256 = 文件指纹`、`alias = 昵称／1–32 字母数字 -_`、`consent = 同意分享`。原 12 项 #1、#2 由 1 升为 2，已判十项 **20/20**；R1–R5 文本 10/10、R6 仅 DOM 2/2。两处脚注与图形相交（Step 1 虚线框、Step 4 焦点框）一并修掉。
+- **视觉复审仍缺**：本模型 `Read` PNG 返回 `this model does not support image input`；`pstack-reviewer` 的模型配置不存在（`qweneval/...#high`），`general` 子代理返回 `NO_IMAGE_INPUT`。每步 early/late 图已保存到 `.bot/out/voxt25-audit/`，必须有图像能力的复审者看过四步两相、补完 #4／#5 与 R6 视觉分，才能称视觉项通过；本轮不伪造该结论。
+- **证据边界**：未跑真实 Voxt、模型、上传或音频；未跑全站回归、辅助技术或主人最终验收。pinned 事实未改。
+- **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
+
+**本轮总结（≤5 行）**：lane d 修完第三轮：Step 4 的 Pack 计数按相位从 3 变 2，审计同时断言 early 3／late 2；Step 2 的 `0 recordings` 改为 `0 permanent recordings` 并写明临时重试例外；Step 1 加 90 天清理动机与 `benchmark` 白话，Step 3 去掉 `SQLite`，Step 4 脚注解释 manifest／SHA-256／alias／consent，原 12 项已判十项 20/20；恢复 `ready: true` 后重跑 build 91 页、transcript 两次 SHA `44b2d250…`、readability／deep-check 24・25・26／zh-check／mobile 全过，审计 56 状态 `failures=[]`。视觉 #4／#5 与 R6 仍因本模型无图像输入而待有图像能力的复审者补完。

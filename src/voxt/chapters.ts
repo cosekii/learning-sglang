@@ -36,7 +36,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'beyond', slug: 'what-home-counted', title: 'What Home counted', hook: 'One square a day: the tallies Looking back keeps, and what clears them.', titleZh: '首页数了什么', hookZh: '一天一个方格：首页回看留下的计数，以及谁来清掉它。', ready: true },
   { part: 'surface', slug: 'floating-pill', title: 'The pill while you speak', hook: 'One overlay window changes mode and size while you speak: the modes, the pill, the default multi-line face, the pace, waits and limits.', titleZh: '说话时头顶的小浮窗', hookZh: '说话时同一块浮窗换模式、变大小：五种模式、浮窗尺寸、默认多行面、出字速度、在等什么、快到上限时提醒。', ready: true },
   { part: 'detection', slug: 'meeting-detection', title: 'Noticing a meeting', hook: 'Watch who uses the microphone, ask once, and tell when the room goes quiet.', titleZh: '发现会议', hookZh: '看谁在用麦克风，问一次，再察觉房间什么时候安静下来。', ready: true },
-  { part: 'sharing', slug: 'dictation-collection', title: 'What leaves for the benchmark', hook: 'One item is a recording, the recognised text and the delivered text; pick entries and pack one zip.', titleZh: '为评测送出的那些话', hookZh: '一条条目是录音、识别原文和交付文字；挑一挑，打成一份 zip。', ready: false },
+  { part: 'sharing', slug: 'dictation-collection', title: 'What leaves for the benchmark', hook: 'One item is a recording, the recognised text and the delivered text; pick entries and pack one zip.', titleZh: '为评测送出的那些话', hookZh: '一条条目是录音、识别原文和交付文字；挑一挑，打成一份 zip。', ready: true },
   { part: 'after', slug: 'settings-page', title: 'The page behind every switch', hook: 'Every switch is a slot on one typed page; one wrong type at start resets them all.', titleZh: '所有开关背后的那一页', hookZh: '每个开关都是同一张带类型的纸上的格子；启动时一个类型错了，全部回到默认。', ready: true },
 ];
 

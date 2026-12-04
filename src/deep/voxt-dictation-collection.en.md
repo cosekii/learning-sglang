@@ -43,7 +43,7 @@ The three parts only exist if recordings were kept. Step 2 turns them on and sho
 |---|---|
 | 32,044 B | one constructed second as a WAV: 44 B header + 32,000 B PCM |
 | 90 days | default automatic cleanup (`DefaultKeepDays`); other Keep-days or count limits change it |
-| 0 recordings | before the switch, and for entries imported from Voxt 1.x |
+| 0 permanent recordings | before the switch, for successful entries and for Voxt 1.x imports; a failed or cancelled dictation may still keep temporary retry audio |
 
 ### In code
 
