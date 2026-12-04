@@ -83,3 +83,45 @@ $$C_{naive}=V\times T=128,000\times4=512,000$$
 第 3 步给出三种优化的地图：缓存局部判断、保留父解析状态、重叠独立的 CPU 和 GPU 工作。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/constraint-decoding/readme.md:12-22`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/start/constrained_decoding.md:5-9`、`python/xgrammar/kernels/apply_token_bitmask_inplace_torch.py:6-20`；`sgl-project/sglang@0dcc48f9fbba47e316cc5e78fe8847a039b87761` 的 `python/sglang/srt/layers/sampler.py:262-290`。
+
+## 第 3 步 · 三种优化地图
+
+**一句话。** 缓存、父状态匹配和 overlap 解决不同成本，本章把它们画成互补机制，不是可以互换的 backend。
+
+### 图上是什么
+
+- **缓存**提前算好不需要父上下文的 token 判断，把工作从解码时移到文法编译时。
+- **父状态**保留解析历史，用来判断 `)` 这类依赖前文的 token。
+- **overlap** 把独立的 CPU mask 生成放到 GPU forward 旁边执行。
+- 前两种机制分开处理不同 token 检查，第三种改变独立工作的执行时间。
+
+### 公式与符号
+
+$$\mathcal O=\{C,P,V\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $C$ | adaptive token-mask cache | 第 4 步与 XGrammar `CompiledGrammar` |
+| $P$ | 父解析状态 | 第 5 步与当前 Earley parser state |
+| $V$ | CPU／GPU overlap | 第 6 步与 XGrammar engine integration |
+| $\mathcal O$ | 本章讲的三种机制 | 图上的地图 |
+
+### 代入图上的数
+
+| 地图位置 | 机制 | 解决的成本 | 本章步骤 |
+|---|---|---|---|
+| 1 of 3 | 缓存 | 重复的局部 token 判断 | 第 4 步 |
+| 2 of 3 | 父状态 | 依赖上下文的合法性 | 第 5 步 |
+| 3 of 3 | overlap | 独立工作的外露等待 | 第 6 步 |
+
+这是一张机制地图，不是性能排名。有三个条目不代表任何数字提速。
+
+### 范围
+
+文法内联、等价状态合并、动态编译、历史 persistent stack 和 speculative rollback **不在本步展开**。第 5 步会明确区分当前 Earley matcher 与旧 persistent-stack 描述。
+
+### 接下来
+
+第 4 步打开 1 of 3：adaptive token-mask cache，以及它能复用的判断。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/constraint-decoding/readme.md:24-74`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/start/workflow_of_xgrammar.md:65-87`、`docs/using_xgrammar/engine_integration.md:28-50`。

@@ -83,3 +83,45 @@ The 512,000 count measures naive checks, not elapsed time or XGrammar's optimize
 Step 3 maps three optimizations: cache local decisions, retain parent parsing state, and overlap independent CPU and GPU work.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/constraint-decoding/readme.md:12-22`; `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/start/constrained_decoding.md:5-9`, `python/xgrammar/kernels/apply_token_bitmask_inplace_torch.py:6-20`; `sgl-project/sglang@0dcc48f9fbba47e316cc5e78fe8847a039b87761`, `python/sglang/srt/layers/sampler.py:262-290`.
+
+## Step 3 · A map of three optimizations
+
+**One sentence.** Caching, parent-state matching and overlap address different costs, so the chapter presents them as complementary mechanisms rather than interchangeable backends.
+
+### On the stage
+
+- **Cache** precomputes token decisions that do not need parent context, moving work from decode time to grammar compilation.
+- **Parent state** retains parsing history for tokens such as `)` whose validity depends on earlier input.
+- **Overlap** schedules independent CPU mask generation beside GPU forward work.
+- The first two mechanisms split kinds of token checks. The third changes when independent work runs.
+
+### Formula and symbols
+
+$$\mathcal O=\{C,P,V\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $C$ | Adaptive token-mask cache | Steps 4 and XGrammar `CompiledGrammar` |
+| $P$ | Parent parsing state | Step 5 and current Earley parser state |
+| $V$ | CPU/GPU overlap | Step 6 and XGrammar engine integration |
+| $\mathcal O$ | The three mechanisms covered in this chapter | The map on the stage |
+
+### The numbers on the stage
+
+| Place in map | Mechanism | Cost it addresses | Chapter step |
+|---|---|---|---|
+| 1 of 3 | Cache | Repeated local token decisions | Step 4 |
+| 2 of 3 | Parent state | Context-dependent validity | Step 5 |
+| 3 of 3 | Overlap | Exposed independent waiting | Step 6 |
+
+This is a mechanism map, not a performance ranking. No numeric speedup follows from having three entries.
+
+### Scope
+
+Grammar inlining, equivalent-state merging, dynamic compilation, persistent-stack history and speculative rollback are **not expanded in this deep dive**. Step 5 explicitly separates the current Earley-based matcher from the old persistent-stack description.
+
+### Next
+
+Step 4 opens 1 of 3: the adaptive token-mask cache and the decisions it can reuse.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/constraint-decoding/readme.md:24-74`; `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/start/workflow_of_xgrammar.md:65-87`, `docs/using_xgrammar/engine_integration.md:28-50`.

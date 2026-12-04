@@ -26,6 +26,14 @@
     foot: 'Six toy entries · 128,000-token source example · no runtime measured.', footZh: '6 个教学词表项 · 128,000 来自来源例 · 未测运行时间。',
     mobileFoot: 'Toy vocabulary · runtime not measured.', mobileFootZh: '教学词表 · 未测运行时间。',
     phaseCount: 5, desktopH: 740, phoneH: 850,
+  }, {
+    caption: 'Three optimizations attack different costs: cache local decisions, retain parent state, overlap independent work.',
+    captionZh: '三种优化各管一笔成本：缓存、父状态、重叠。',
+    title: 'A map of three optimizations', titleZh: '三种优化地图',
+    mobileTitle: '3 optimizations · one map', mobileTitleZh: '三种优化 · 一张地图',
+    foot: 'Cache and parent state split checks; overlap changes scheduling.', footZh: '缓存与父状态分开处理检查；overlap 改变调度。',
+    mobileFoot: 'Different costs · different mechanisms.', mobileFootZh: '成本不同 · 机制不同。',
+    phaseCount: 5, desktopH: 580, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -122,6 +130,29 @@
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 772 : 700} text-anchor="middle" class="small strong">{t('Next: which checks can be avoided?', '下一步：哪些检查可以不做？')}</text>
+        </g>
+      {/if}
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y={phone ? 52 : 58} class="label">{phone ? t('Complementary mechanisms', '互补机制') : t('Different mechanisms, not interchangeable backends', '互补机制，不是可互换的 backend')}</text>
+        {#each [
+          { name: 'CACHE', nameZh: '缓存', line1: 'decide local tokens early', line1Zh: '提前判断局部 token', line2: 'compile → reuse', line2Zh: '编译 → 复用' },
+          { name: 'PARENT STATE', nameZh: '父状态', line1: 'keep the parsing history', line1Zh: '保留解析历史', line2: 'context → matcher', line2Zh: '上下文 → matcher' },
+          { name: 'OVERLAP', nameZh: '重叠', line1: 'run independent work together', line1Zh: '独立工作一起跑', line2: 'CPU mask ∥ GPU forward', line2Zh: 'CPU mask ∥ GPU forward' },
+        ] as item, i}
+          {@const x = phone ? 20 : 30 + i * 230}
+          {@const y = phone ? 100 + i * 210 : 120}
+          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal">
+            <rect data-optimization-card={i} {x} {y} width={phone ? 260 : 210} height={phone ? 180 : 300} rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x={x + 16} y={y + 38} class="small strong">{i + 1} of 3 · {t(item.name, item.nameZh)}</text>
+            <text x={x + 16} y={y + (phone ? 76 : 90)} class="tiny">{t(item.line1, item.line1Zh)}</text>
+            <text x={x + 16} y={y + (phone ? 116 : 150)} class="tiny">{t(item.line2, item.line2Zh)}</text>
+            <text x={x + 16} y={y + (phone ? 150 : 220)} class="small">{i === 0 ? t('less repeated checking', '少做重复检查') : i === 1 ? t('validity needs history', '合法性需要历史') : t('less exposed waiting', '少等独立工作')}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 756 : 482} text-anchor="middle" class="small strong">{t('Cache and parent state split token checks.', '缓存与父状态分开处理 token 检查。')}</text>
+          <text x={W / 2} y={phone ? 786 : 514} text-anchor="middle" class="small strong">{t('Overlap changes when independent work runs.', 'overlap 改变独立工作的执行时间。')}</text>
+          <text x={W / 2} y={phone ? 824 : 552} text-anchor="middle" class="tiny">{t('Next: 1 of 3 · reuse local token decisions', '下一步：1 of 3 · 复用局部 token 判断')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
