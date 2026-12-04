@@ -1,3 +1,11 @@
+## 2026-12-03 19:08 PST · lane k1 · Omni 01 Step 7 caption 与舞台统一叫 hand-offs
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `0ad2b882`，工作树除复审留下的 untracked `http:/` 外无教程改动；该目录未动。按复审只改 Step 7 的 caption，不继续返工其他未审内容。英文 `edges` 改为 `hand-offs`，中文「边」改为「交接」，与舞台 `request hand-offs` 一致；机制、数字、deep、MDX 和其他章未动，`.bot/memory/` 未动。
+- **验证**：`npm run build` **88 页**通过；Chapter 1 transcript 重生成 **8 步、0 flags**，SHA-256 `9eed66ca726d3781154040ea6c49497cffcf149c4a594bfe2ec9b57c81b0a251`；全章及中文 Step 7 mobile、zh-check、deep-check、Step 7 readability、`git diff --check` 全过。未重新评分或声称视觉通过。
+- **提交**：`[k1] Align Omni request pruning caption terminology`，推 `origin/tutorials`。随后按 direction 取新的 Omni-73 缺口，不继续抛光旧批次。
+
+---
+
 ## 2026-12-03 18:55 PST · lane k1 · Omni-73 Chapter 1 Step 7 按请求裁剪输入边
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `cfb065b9`，工作树干净。按 direction 取最老且尚未上演的来源缺口：Chapter 1 Step 6 只画全模态请求，deep 另说没有图像或音频输入会省掉分支，却没有上演。新增 Step 7，原三关检查步机械顺延为 Step 8，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2、Omni-87、Chapter 3–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding，不打分。

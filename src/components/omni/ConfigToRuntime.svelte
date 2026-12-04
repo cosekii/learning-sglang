@@ -49,8 +49,8 @@
     caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. Does every request use them all?`,
     captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。每个请求都会全用吗？`,
   }, {
-    caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} edges; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what stops a config typo?`,
-    captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 条边。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 条；写错配置名会怎样？`,
+    caption: `Removing image input drops ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} hand-offs; removing audio input drops ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} more. ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} remain; what stops a config typo?`,
+    captionZh: `先去掉图像，少 ${COLOCATED_PRUNED_IMAGE_EDGE_COUNT} 次交接。再去掉音频，只剩 ${COLOCATED_PRUNED_REQUEST_EDGE_COUNT} 次；写错配置名会怎样？`,
   }, {
     caption: `Three checks guard every line: the field exists, the value fits, the factory accepts it. What if talker_ar and code2wav first run separately, then get copies?`,
     captionZh: `每一行都要过三关：字段存在、值装得下、工厂接受。先把 talker_ar 和 code2wav 拆开，再各复制一份，会怎样？`,
