@@ -42,6 +42,14 @@
     foot: 'Eager cache example · dynamic compilation deferred · no speed claim.', footZh: '预先构建缓存的示例 · 动态编译后移 · 不声称提速。',
     mobileFoot: 'Eager cache · dynamic compile deferred.', mobileFootZh: '预先缓存 · 动态编译后移。',
     phaseCount: 5, desktopH: 620, phoneH: 930,
+  }, {
+    caption: 'A closing parenthesis needs an unmatched opener. The parent parsing state carries that history.',
+    captionZh: '右括号要有还没配对的左括号。父解析状态保存这段历史。',
+    title: '2 of 3 · Parent state decides )', titleZh: '2 of 3 · 父状态决定 )',
+    mobileTitle: '2 of 3 · parent state', mobileTitleZh: '2 of 3 · 父状态',
+    foot: 'Current Earley matcher · old persistent stack is not presented as current.', footZh: '当前 Earley matcher · 旧 persistent stack 不当作当前机制。',
+    mobileFoot: 'Current Earley matcher · history noted.', mobileFootZh: '当前 Earley matcher · 另记历史边界。',
+    phaseCount: 6, desktopH: 690, phoneH: 820,
   }];
   let step = $state(0);
   $effect(() => {
@@ -195,6 +203,32 @@
           <text x={W / 2} y={phone ? 724 : 492} text-anchor="middle" class="result">{t('5 cached + 2 uncertain = 7', '5 缓存 + 2 不确定 = 7')}</text>
           <text x={W / 2} y={phone ? 760 : 526} text-anchor="middle" class="tiny">{t('2 accepted + 3 rejected + 2 uncertain', '2 合法 + 3 不合法 + 2 不确定')}</text>
           <text x={W / 2} y={phone ? 830 : 578} text-anchor="middle" class="small strong">{t('Next: why can’t the cache decide ) alone?', '下一步：为什么缓存不能独自判断 )？')}</text>
+        </g>
+      {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y={phone ? 50 : 58} class="label">{t('Rule: every ( must pair with a later )', '规则：每个 ( 都要与后面的 ) 配对')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 74 : 84} class="tiny">{t('u = unmatched openers still waiting to close', 'u = 仍在等待配对的左括号数')}</text>
+        <text x={phone ? 34 : 82} y="112" class="tiny strong">{t('accepted prefix', '已接受前缀')}</text>
+        <text x={phone ? 142 : 360} y="112" class="tiny strong">u</text>
+        <text x={phone ? 254 : 630} y="112" text-anchor="end" class="tiny strong">{t('next ) ?', '下一个 )？')}</text>
+        {#each [
+          { prefix: 'empty', prefixZh: '空', u: 0, ok: false },
+          { prefix: '(', prefixZh: '(', u: 1, ok: true },
+          { prefix: '()', prefixZh: '()', u: 0, ok: false },
+          { prefix: '((', prefixZh: '((', u: 2, ok: true },
+        ] as item, i}
+          {@const y = phone ? 128 + i * 112 : 128 + i * 88}
+          <g opacity={phase >= i + 1 ? 1 : 0} class="reveal">
+            <rect data-parent-state={i} x={phone ? 20 : 60} {y} width={phone ? 260 : 600} height={phone ? 88 : 68} rx="9" fill={item.ok ? 'var(--accent-soft)' : 'var(--bg)'} stroke={item.ok ? 'var(--accent)' : 'var(--eos)'} />
+            <text x={phone ? 34 : 82} y={y + 38} class="code">{t(item.prefix, item.prefixZh)}</text>
+            <text x={phone ? 142 : 360} y={y + 38} class="result">{item.u}</text>
+            <text x={phone ? 254 : 630} y={y + 38} text-anchor="end" class="small strong">{item.ok ? t('accept', '接受') : t('reject', '拒绝')}</text>
+            <text x={phone ? 34 : 82} y={y + (phone ? 70 : 56)} class="tiny">{item.u === 0 ? t('no opener waiting', '没有左括号等待配对') : item.u === 1 ? t('one opener can close', '一个左括号可以配对') : t('close the inner opener', '关闭内层左括号')}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 614 : 548} text-anchor="middle" class="result">{t('same token ) · different answers', '同一个 ) · 不同答案')}</text>
+          <text x={W / 2} y={phone ? 664 : 594} text-anchor="middle" class="small strong">{t('Next: can CPU mask work overlap GPU forward?', '下一步：CPU mask 能与 GPU forward 重叠吗？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

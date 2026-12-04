@@ -167,3 +167,47 @@ $$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
 第 5 步打开 2 of 3：为什么没有父解析历史，就无法判断 `)`。
 
 来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47,146-162`、`cpp/grammar_compiler.cc:1263-1273,1285-1335`、`cpp/grammar_matcher.cc:1988-2005,2060-2075`。
+
+## 第 5 步 · 2 of 3：父状态决定 `)`
+
+**一句话。** 只有保留的解析历史里还有未配对左括号时，右括号才合法。
+
+### 图上是什么
+
+- 教学规则要求括号配对。计数 $u$ 记录还有多少个 `(` 在等待配对。
+- 空输入有 $u=0$，所以 `)` 被拒绝。输入 `(` 后有 $u=1$，所以 `)` 被接受。输入 `()` 后又回到 $u=0$。输入 `((` 后有 $u=2$，所以 `)` 关闭内层左括号。
+- 同一个 `)` 在不同父状态下得到不同答案。
+- 动画逐个出现前缀，最后把 4 个状态放在一起比较。
+
+### 公式与符号
+
+$$u=\text{未配对 `(` 的数量},\qquad \operatorname{valid}())\iff u>0$$
+
+$$\text{接受 `(`}\implies u\leftarrow u+1,\qquad \text{接受 `)`}\implies u\leftarrow u-1$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $u$ | 未配对左括号数 | 父解析历史的构造视图 |
+| $\operatorname{valid}())$ | `)` 能否成为下一个 token | 父状态检查 |
+| `(`, `)` | 左右括号 token | 教学括号配对规则 |
+
+### 代入图上的数
+
+| 已接受前缀 | `)` 前的 $u$ | 下一个能是 `)` 吗 | 原因 |
+|---|---:|---|---|
+| 空 | 0 | 不能 | 没有未配对 `(` |
+| `(` | 1 | 能 | 关闭这个左括号 |
+| `()` | 0 | 不能 | 之前的左括号已配对 |
+| `((` | 2 | 能 | 关闭内层左括号 |
+
+接受 `)` 只表示它能成为下一个 token，不表示整个字符串已经完整。当前 XGrammar 的 uncertain 项需要父 `ParserState` 信息。adaptive cache 可以跨父上下文复用局部 mask 判断，但解析相等性仍保留 rule-start 历史。
+
+### 当前实现边界
+
+当前 matcher 基于 Earley。源码把 persistent-stack tree 标为旧描述，所以本章不把 `PersistentExecutionStack` 当成当前机制。rollback、fork 和 draft-tree traversal **不在本步展开**。
+
+### 接下来
+
+第 6 步打开 3 of 3：在 GPU forward 旁边生成下一份 CPU mask，然后在 apply 和采样前重新会合。
+
+来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47`、`cpp/earley_parser.h:177-217,310-349`、`cpp/grammar_matcher.cc:371-402,466-478`、`tests/python/test_grammar_matcher_ebnf.py:473-484`。

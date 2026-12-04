@@ -167,3 +167,47 @@ The stage shows an eager-cache example. Dynamic compilation can construct masks 
 Step 5 opens 2 of 3: why `)` cannot be decided without the parent parsing history.
 
 Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47,146-162`, `cpp/grammar_compiler.cc:1263-1273,1285-1335`, `cpp/grammar_matcher.cc:1988-2005,2060-2075`.
+
+## Step 5 · 2 of 3: Parent state decides `)`
+
+**One sentence.** A closing parenthesis is valid only when the retained parsing history contains an unmatched opener.
+
+### On the stage
+
+- The toy rule balances parentheses. The counter $u$ records how many `(` tokens are still waiting for a partner.
+- Empty input has $u=0$, so `)` is rejected. After `(`, $u=1$, so `)` is accepted. After `()`, $u=0$ again. After `((`, $u=2$, so `)` closes the inner opener.
+- The same `)` token therefore has different answers in different parent states.
+- The phases reveal one prefix at a time, then place the four states together.
+
+### Formula and symbols
+
+$$u=\text{number of unmatched `(`},\qquad \operatorname{valid}())\iff u>0$$
+
+$$\text{accept `(`}\implies u\leftarrow u+1,\qquad \text{accept `)`}\implies u\leftarrow u-1$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $u$ | Unmatched opening-parenthesis count | Constructed view of parent parsing history |
+| $\operatorname{valid}())$ | Whether `)` may be the next token | Parent-state check |
+| `(`, `)` | Opening and closing delimiter tokens | Toy balanced-parentheses rule |
+
+### The numbers on the stage
+
+| Accepted prefix | $u$ before `)` | May `)` be next? | Reason |
+|---|---:|---|---|
+| empty | 0 | No | No unmatched `(` |
+| `(` | 1 | Yes | Closes that opener |
+| `()` | 0 | No | Earlier opener already matched |
+| `((` | 2 | Yes | Closes the inner opener |
+
+Accepting `)` means it is legal as the next token, not that the whole string is complete. Current XGrammar's uncertain entries require parent `ParserState` information. Parsing equality retains rule-start history even though the adaptive cache key can reuse local mask decisions across parent contexts.
+
+### Current-implementation boundary
+
+The current matcher is Earley-based. The source file labels the persistent-stack tree as an old description, so this chapter does not present `PersistentExecutionStack` as the current mechanism. Rollback, fork and draft-tree traversal are **not expanded in this deep dive**.
+
+### Next
+
+Step 6 opens 3 of 3: generating the next CPU mask beside GPU forward work, then meeting again before apply and sampling.
+
+Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47`, `cpp/earley_parser.h:177-217,310-349`, `cpp/grammar_matcher.cc:371-402,466-478`, `tests/python/test_grammar_matcher_ebnf.py:473-484`.
