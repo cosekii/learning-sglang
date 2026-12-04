@@ -428,7 +428,7 @@ The output is done. Step 10 looks at what this route leaves on the Mac.
 
 - The subtitle contrasts dictation, which may write history, with this route, which does not. The left panel "NOT WRITTEN" lists three things: a history row, a recording, and the text in the log.
 - The right panel "WRITTEN" is one log line: length and cue count, no text.
-- A chip under the panels counts what this route writes: `writes: nothing`, then `writes: 1 log line`, then `writes: 1 log line · length + cues`.
+- A chip under the panels counts what this route writes: `writes: no history · no recording`, then `writes: 1 log line`, then `writes: 1 log line · length + cues`.
 
 ### How the code keeps it clean
 

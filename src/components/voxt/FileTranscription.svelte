@@ -149,10 +149,10 @@
     '输出：没有', '输出：写一次', '输出：可能留下半个文件', '输出：可能留下半个文件', '输出：可能留下半个文件', '输出：可能留下半个文件',
   ][Math.min(phase, 5)]);
   const logChip = $derived([
-    'writes: nothing', 'writes: 1 log line', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues',
+    'writes: no history · no recording', 'writes: 1 log line', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues', 'writes: 1 log line · length + cues',
   ][Math.min(phase, 5)]);
   const logChipZh = $derived([
-    '写下：没有', '写下：1 行日志', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数',
+    '写下：没有历史 · 没有录音', '写下：1 行日志', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数', '写下：1 行日志 · 长度和句子数',
   ][Math.min(phase, 5)]);
   // Steps 0–2 and 4–10 loop a phase build-up: Step 0 shows the two routes, then the file's input
   // and transcribe, then its output; Step 1 shows the file, then the converter, then the decoded
