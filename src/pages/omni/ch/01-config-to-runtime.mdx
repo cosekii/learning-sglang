@@ -15,23 +15,25 @@ export const deep = await deepFor('omni-01-config-to-runtime');
 
 The five fractions come from `examples/configs/qwen3_omni_colocated_h100_bf16.yaml` in SGLang-Omni. The model's colocated placement puts these five GPU stages on one card; `preprocessing` and `decode` are separate CPU stages and do not appear in this GPU budget. The 6% is the unassigned remainder, not a separate reserve field and not a measurement of live memory use.
 
-Step 5 continues Step 4's constructed failed start without MPS. Six children spawned and `thinker` died, leaving five to reap. The runner closes the resources it created, then rethrows the original error. The stage assumes that every cleanup call returns normally and all five children exit; the deep dive lists the failure boundaries. The public cancellation test uses a different fixture and supports the no-MPS cleanup path, not this exact `thinker` example.
+Step 5 uses the public ready-then-dead startup test with `weight_share="off"` and no reported failure. `gen@r0` enters `ready_groups`, then dies while `gen@r1` remains inside `wait_ready()`. `wait_wave_ready()` finds the dead ready group and raises before registration. Its `finally` block cancels and gathers the remaining wait before the error reaches `start()`; this does not terminate the second process. The stage derives the intermediate states from the implementation and does not run the public test or a model.
 
-Step 6 constructs a minimal weight-sharing start with two processes on one GPU. The first process loads the weights, and the second uses them. `spawn_waves()` puts the weight-loading leader in the first wave and the follower in the second. The runner waits for each wave before starting the next, then registers all stage addresses and sets `started = true`. This is source-derived code order, not a recorded model launch; MPS is off in this example.
+Step 6 continues Step 4's constructed failed start without MPS. Six children spawned and `thinker` died, leaving five to reap. The runner closes the resources it created, then rethrows the original error. The stage assumes that every cleanup call returns normally and all five children exit; the deep dive lists the failure boundaries. The public cancellation test uses a different fixture and supports the no-MPS cleanup path, not this exact `thinker` example.
 
-Step 8 keeps text and sound output and the same deployment while changing only request inputs. Without an image, preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. Without audio input too, the corresponding three audio-encoder hand-offs disappear, giving `8 − 3 = 5`. The seven stages and six processes remain; only request-dependent edges are pruned.
+Step 7 constructs a minimal weight-sharing start with two processes on one GPU. The first process loads the weights, and the second uses them. `spawn_waves()` puts the weight-loading leader in the first wave and the follower in the second. The runner waits for each wave before starting the next, then registers all stage addresses and sets `started = true`. This is source-derived code order, not a recorded model launch; MPS is off in this example.
 
-Step 10 reuses the public `factory.gpu_id: 4` conflict with `gpu: 0` and adds `process: pipeline` so a non-TP stage can proceed. The key passes free-form lookup and integer coercion, but configuration validation rejects it because `gpu_id` belongs to placement. After that line is removed, validation reports zero reserved names and placement injects `gpu_id = 0` into the factory's declared parameter. The valid branch is source-derived, not a second public test or a model launch.
+Step 9 keeps text and sound output and the same deployment while changing only request inputs. Without an image, preprocessing drops its image-encoder branch and the image encoder drops its `thinker` and `talker_ar` destinations, giving `11 − 3 = 8`. Without audio input too, the corresponding three audio-encoder hand-offs disappear, giving `8 − 3 = 5`. The seven stages and six processes remain; only request-dependent edges are pruned.
 
-Step 11 uses the public GPU/CPU pair with `runtime_factory_without_gpu_id`. With `gpu = 1`, placement has a `gpu_id` value but the signature has no destination, so argument resolution raises before `_invoke()`. With `gpu = None`, the same factory resolves with `model_path = dummy-model` and no `gpu_id` key. The public tests call `resolve_stage_factory_args()` directly; they do not invoke the factory or launch a model.
+Step 11 reuses the public `factory.gpu_id: 4` conflict with `gpu: 0` and adds `process: pipeline` so a non-TP stage can proceed. The key passes free-form lookup and integer coercion, but configuration validation rejects it because `gpu_id` belongs to placement. After that line is removed, validation reports zero reserved names and placement injects `gpu_id = 0` into the factory's declared parameter. The valid branch is source-derived, not a second public test or a model launch.
 
-Step 12 uses the public engine-overrides merge example. The pipeline author supplies `disable_cuda_graph: true`; `engine.mem_fraction_static: 0.72` travels from the file in typed kwargs. Gate 3 accepts the outer `server_args_overrides` name, then a shallow per-key merge retains the author entry and adds the file entry. The final mapping has two entries, not two outer factory arguments.
+Step 12 uses the public GPU/CPU pair with `runtime_factory_without_gpu_id`. With `gpu = 1`, placement has a `gpu_id` value but the signature has no destination, so argument resolution raises before `_invoke()`. With `gpu = None`, the same factory resolves with `model_path = dummy-model` and no `gpu_id` key. The public tests call `resolve_stage_factory_args()` directly; they do not invoke the factory or launch a model.
 
-Step 13 isolates gate 2 with the public `tp_size: 32.0` coercion example. Gate 1 accepts the real integer field. Gate 2 then refuses the YAML float and returns no coerced patch, so gate 3 and the factory are not reached. Integer `32` passes gate 2 unchanged, while boolean `true` is refused on this integer field. The comparison does not run later validation or a model.
+Step 13 uses the public engine-overrides merge example. The pipeline author supplies `disable_cuda_graph: true`; `engine.mem_fraction_static: 0.72` travels from the file in typed kwargs. Gate 3 accepts the outer `server_args_overrides` name, then a shallow per-key merge retains the author entry and adds the file entry. The final mapping has two entries, not two outer factory arguments.
 
-Step 14 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+Step 14 isolates gate 2 with the public `tp_size: 32.0` coercion example. Gate 1 accepts the real integer field. Gate 2 then refuses the YAML float and returns no coerced patch, so gate 3 and the factory are not reached. Integer `32` passes gate 2 unchanged, while boolean `true` is refused on this integer field. The comparison does not run later validation or a model.
 
-Source revision for Steps 1–6 and Steps 9–14's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 7–8's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
+Step 15 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+
+Source revision for Steps 1–7 and Steps 10–15's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 8–9's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
 
 </details>
 
@@ -40,22 +42,24 @@ Source revision for Steps 1–6 and Steps 9–14's checks: `sglang-omni origin/m
 
 五个比例来自 SGLang-Omni 的 `examples/configs/qwen3_omni_colocated_h100_bf16.yaml`。模型的 colocated placement 把这五个 GPU stage 放在同一张卡上；`preprocessing` 和 `decode` 是另外的 CPU stage，不占这份 GPU 预算。6% 是尚未分配的余额，不是单独的 reserve 字段，也不是运行时的实测显存占用。
 
-第 5 步接着第 4 步构造的失败启动，不用 MPS。六个子进程已经启动，`thinker` 退出，还要清理另外五个。runner 关闭自己创建的资源，再抛出原报错。图中假设每次清理调用都正常返回、五个子进程都退出；失败边界写在深入讲解。公开取消测试使用另一个 fixture，证明的是不用 MPS 时的清理路径，不是这个 `thinker` 例子。
+第 5 步使用公开的就绪后退出启动测试，设置 `weight_share="off"`，没有报告中的失败。`gen@r0` 进入 `ready_groups` 后退出，`gen@r1` 仍留在 `wait_ready()` 中。`wait_wave_ready()` 发现名单里的组已经退出，在注册前报错。`finally` 先取消并收回剩余等待，报错随后才到达 `start()`；这不会终止第二个进程。中间状态按实现推演，公开测试和模型都没有在本机运行。
 
-第 6 步构造最小的共享权重启动：同一块 GPU 上有两个进程，第一个加载权重，第二个使用这份权重。`spawn_waves()` 把加载权重的 leader 放在第一批，follower 放在第二批。runner 等每批就绪后才启动下一批，随后注册所有 stage 地址并设 `started = true`。这是按源码推演的代码顺序，不是模型启动实录；本例不用 MPS。
+第 6 步接着第 4 步构造的失败启动，不用 MPS。六个子进程已经启动，`thinker` 退出，还要清理另外五个。runner 关闭自己创建的资源，再抛出原报错。图中假设每次清理调用都正常返回、五个子进程都退出；失败边界写在深入讲解。公开取消测试使用另一个 fixture，证明的是不用 MPS 时的清理路径，不是这个 `thinker` 例子。
 
-第 8 步保持文本和声音输出以及同一个部署，只改变请求输入。没有图像时，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。再去掉音频输入，对应 3 条 audio-encoder 交接也消失，得到 `8 − 3 = 5`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
+第 7 步构造最小的共享权重启动：同一块 GPU 上有两个进程，第一个加载权重，第二个使用这份权重。`spawn_waves()` 把加载权重的 leader 放在第一批，follower 放在第二批。runner 等每批就绪后才启动下一批，随后注册所有 stage 地址并设 `started = true`。这是按源码推演的代码顺序，不是模型启动实录；本例不用 MPS。
 
-第 10 步沿用公开的 `factory.gpu_id: 4` 冲突和 `gpu: 0`，并补上 `process: pipeline`，让非 TP stage 能继续。这个键通过自由路径检查和整数转换，但配置校验发现 `gpu_id` 归 placement 持有后拒绝它。删掉该行后，配置校验显示 0 个保留名，placement 向工厂声明的参数注入 `gpu_id = 0`。通过分支按源码推演，不是第二个公开测试，也不是模型启动实录。
+第 9 步保持文本和声音输出以及同一个部署，只改变请求输入。没有图像时，preprocessing 去掉 image-encoder 分支，image encoder 去掉到 `thinker` 和 `talker_ar` 的两条去向，得到 `11 − 3 = 8`。再去掉音频输入，对应 3 条 audio-encoder 交接也消失，得到 `8 − 3 = 5`。7 个 stage 和 6 个进程都保留，裁剪的只是按请求选择的边。
 
-第 11 步使用 `runtime_factory_without_gpu_id` 的公开 GPU／CPU 对照。`gpu = 1` 时，placement 有 `gpu_id` 值，签名却没有接收它的参数，参数解析在 `_invoke()` 前报错。`gpu = None` 时，同一个工厂解析出 `model_path = dummy-model`，不包含 `gpu_id` 键。公开测试直接调用 `resolve_stage_factory_args()`，不调用工厂或启动模型。
+第 11 步沿用公开的 `factory.gpu_id: 4` 冲突和 `gpu: 0`，并补上 `process: pipeline`，让非 TP stage 能继续。这个键通过自由路径检查和整数转换，但配置校验发现 `gpu_id` 归 placement 持有后拒绝它。删掉该行后，配置校验显示 0 个保留名，placement 向工厂声明的参数注入 `gpu_id = 0`。通过分支按源码推演，不是第二个公开测试，也不是模型启动实录。
 
-第 12 步使用公开的 engine-overrides 合并例。流水线作者提供 `disable_cuda_graph: true`，`engine.mem_fraction_static: 0.72` 则由文件经 typed kwargs 送入。第三关接受外层 `server_args_overrides` 名称，随后按设置名浅合并，保留作者项并加入文件项。最终映射有两项设置，外层工厂参数仍只有一个。
+第 12 步使用 `runtime_factory_without_gpu_id` 的公开 GPU／CPU 对照。`gpu = 1` 时，placement 有 `gpu_id` 值，签名却没有接收它的参数，参数解析在 `_invoke()` 前报错。`gpu = None` 时，同一个工厂解析出 `model_path = dummy-model`，不包含 `gpu_id` 键。公开测试直接调用 `resolve_stage_factory_args()`，不调用工厂或启动模型。
 
-第 13 步用公开的 `tp_size: 32.0` 转换例单独看第二关。第一关接受真实存在的整数字段，第二关拒绝 YAML 的 float，不返回转换补丁，所以第三关和工厂都不会走到。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。这个对照不运行后续校验或模型。
+第 13 步使用公开的 engine-overrides 合并例。流水线作者提供 `disable_cuda_graph: true`，`engine.mem_fraction_static: 0.72` 则由文件经 typed kwargs 送入。第三关接受外层 `server_args_overrides` 名称，随后按设置名浅合并，保留作者项并加入文件项。最终映射有两项设置，外层工厂参数仍只有一个。
 
-第 14 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+第 14 步用公开的 `tp_size: 32.0` 转换例单独看第二关。第一关接受真实存在的整数字段，第二关拒绝 YAML 的 float，不返回转换补丁，所以第三关和工厂都不会走到。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。这个对照不运行后续校验或模型。
 
-第 1–6 步与第 9–14 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 7–8 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
+第 15 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+
+第 1–7 步与第 10–15 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 8–9 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
 
 </details>

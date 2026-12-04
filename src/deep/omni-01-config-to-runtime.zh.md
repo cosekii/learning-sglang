@@ -149,7 +149,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 启动期进程退出会抛出 `RuntimeError`。异常路径清理这次失败的启动并继续抛错，所以服务流程不会得到一个标记为 started 的 runner。coordinator 对象比子进程更早启动；图里的「阻止」表示没有成功启动的 runner 接收请求路线，不表示 coordinator 对象从未存在。
 
-**别处展开，本步不展开。** 第 6 步构造共享权重的两批启动。MPS 验证和 timeout 数值留在图外。第 5 步讲不用 MPS 时的失败清理。
+**别处展开，本步不展开。** 第 5 步展示已就绪进程组后来退出的情况。第 7 步构造共享权重的两批启动。MPS 验证和 timeout 数值留在图外。第 6 步讲不用 MPS 时的失败清理。
 
 ### 边界与出处
 
@@ -160,9 +160,54 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 ### 接下来
 
-第 5 步跟着失败启动进入 `cleanup_on_failure()`。第 6 步构造共享权重的两批启动，第 7 步再回到成功启动的请求路线。
+第 5 步演示对已就绪进程组的检查。第 6 步回到本步的失败启动，跟着它进入 `cleanup_on_failure()`。第 7 步构造共享权重的两批启动，第 8 步再回到成功启动的请求路线。
 
-## 第 5 步 · 失败启动归还已拿的资源
+## 第 5 步 · 已就绪的进程组仍要接受检查
+
+> **一句话：** `gen@r0` 先就绪，随后在 `gen@r1` 仍启动时退出；`wait_wave_ready()` 报错，它的 `finally` 取消剩余等待，这次失败启动不会执行注册。
+
+### 图上是什么
+
+- 本例使用公开测试构造的 `gen@r0` 和 `gen@r1`，设置 `weight_share="off"`，没有报告中的失败。每个测试进程组有一个进程，两组在同一个启动批次里。图上画的是这两个进程和它们的代码名。这是代码 fixture，不是模型启动实录。
+- **就绪名单**就是实现里的 `ready_groups`，记录哪些进程组的 `wait_ready()` 已经返回，不是存活进程计数。其他组还在启动时，runner 仍检查名单里的组。图上的 `wait_wave_ready()` 就是这项就绪检查。
+- `gen@r0` 先进入就绪名单。它后来退出也不会从名单消失，所以即使 `gen@r1` 尚未启动完成，runner 下一轮仍会通过 `gen@r0.any_dead()` 发现这次退出。因此名单仍有一条记录。
+- 随后 `wait_wave_ready()` 抛出 `RuntimeError`。卡片把它写成启动报错，并显示源码消息里的 `gen@r0 exited`。在 `finally` 中，runner 取消并收回 `gen@r1` 剩下的等待。`finally` 结束后，报错才到达 `start()`；后面的清理和向外重新抛出不在图中。
+- 橙色表示进程仍在启动，蓝色表示报告过就绪的进程，红色表示退出和启动报错，灰色表示不再活动或尚未执行的工作。第二个进程仍是橙色，因为它还在启动；只有它的等待在取消后变灰。取消等待不会终止这个进程。`started` 保持 false，请求路线始终未开放。
+
+### 代入图上的数
+
+就绪名单计数记录的是名单成员，不是仍存活的进程组数量：
+
+$$R=1,\quad G=2,\quad R<G$$
+
+| 符号 | 是什么 | 本图的值 |
+|---|---|---|
+| $R$ | 已进入 `ready_groups` 的进程组数 | 第 1 相后为 1，包括后来退出的 `gen@r0` |
+| $G$ | 这个启动 wave 的进程组数 | 2 |
+
+`gen@r0` 就绪时，计数从 `0 / 2` 变成 `1 / 2`。它退出后仍是 `1 / 2`，因为名单还留着这个组。一个组就绪、另一个组仍在启动，不等于整批就绪。每一相都没有走到注册，`started = false` 始终不变。
+
+### 检查怎样走到报错
+
+`wait_wave_ready()` 为每个进程组创建一个等待任务。任务完成后，对应进程组进入 `ready_groups`。每轮循环都会检查名单中的每个组有没有报告失败或进程退出。本例的 `gen@r0.any_dead()` 变为 true，实现因此抛出 `Stage process(es) died during startup: gen@r0 exited`。
+
+`finally` 会取消映射里剩下的等待任务，并用 `return_exceptions=True` 收回它们。这个块结束后，异常才会传到 `start()`。只有所有 wave 都完成等待并通过之后的死亡检查，才会注册。这个报错使注册和 `started = true` 都不会走到。
+
+**本步不展开。** 公开测试还覆盖共享权重和报告中的失败；本图选择 `weight_share="off"` 的进程退出分支。测试断言最后的 `RuntimeError`；上面的名单状态和剩余等待取消来自实现。子进程终止、通道关闭和 coordinator 清理都不在图中。公开测试只经过阅读，没有在本机运行。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- wave 启动、注册与 `started = true`：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:792-828</code>。
+- 等待任务创建、持续检查 `ready_groups`、源码报错和剩余等待取消：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:879-916</code>。
+- `StillStartingGroup` 和公开的就绪后退出测试：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>weight_<wbr>share_<wbr>runner_<wbr>wiring.py:235-255</code>、<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>weight_<wbr>share_<wbr>runner_<wbr>wiring.py:258-275</code>。
+
+### 接下来
+
+第 6 步回到第 4 步另一次 `thinker` 失败启动，清理那个 runner 的资源，不接着这个双进程组 fixture。第 7 步再构造共享权重的两批启动。
+
+## 第 6 步 · 失败启动归还已拿的资源
 
 > **一句话：** 本例中，另外五个子进程都退出，runner 关闭自己的资源后重新抛出原报错，请求路线始终不开放。
 
@@ -215,9 +260,9 @@ $$6 - 1 = 5$$
 
 ### 接下来
 
-第 6 步构造共享权重的两批启动。第 7 步再回到第 4 步另一次成功启动，画出这次失败启动从未开放的请求路线。
+第 7 步构造共享权重的两批启动。第 8 步再回到第 4 步另一次成功启动，画出这次失败启动从未开放的请求路线。
 
-## 第 6 步 · 两批都就绪，才注册 stage
+## 第 7 步 · 两批都就绪，才注册 stage
 
 > **一句话：** 这个共享权重的构造启动里，第一个进程这批先就绪，第二个进程再启动；两批都就绪后，runner 才注册 stage。
 
@@ -249,7 +294,7 @@ $$W=P_1+P_2=1+1=2\ \text{个进程}$$
 
 所有批次结束后，runner 会在配置了 MPS 时先做验证，再注册每个 stage 地址，最后设 `started = true`。本例不用 MPS，所以图中没有 MPS 卡。其他非 follower group 也会进入 leader 所在的第一批；这个最小例子没有其他 group。
 
-**本步不展开。** 权重句柄的发布和接入见第 7 章第 4 步。MPS 验证、启动 timeout、失败清理和反序关闭都留在图外。第 5 步讲的是另一条失败清理路径。
+**本步不展开。** 权重句柄的发布和接入见第 7 章第 4 步。MPS 验证、启动 timeout、失败清理和反序关闭都留在图外。第 6 步讲的是另一条失败清理路径。
 
 ### 边界与出处
 
@@ -261,15 +306,15 @@ $$W=P_1+P_2=1+1=2\ \text{个进程}$$
 
 ### 接下来
 
-第 7 步回到第 4 步另一次成功启动，画出 `started = true` 后开放的请求路线。
+第 8 步回到第 4 步另一次成功启动，画出 `started = true` 后开放的请求路线。
 
-## 第 7 步 · 11 次交接，只有 1 次留在同进程
+## 第 8 步 · 11 次交接，只有 1 次留在同进程
 
 > **一句话：** 一个同时输入图像和音频、输出文本和声音的请求有 11 次 stage 交接；它们经过六个进程，只有 `talker_ar → code2wav` 留在同一进程。
 
 ### 图上是什么
 
-- 第 6 步展示了另一个构造启动经过两批后达到 `started = true`。本图回到第 4 步另一次成功启动，同一个标记在这里开放请求路线。
+- 第 7 步展示了另一个构造启动经过两批后达到 `started = true`。本图回到第 4 步另一次成功启动，同一个标记在这里开放请求路线。
 - 本例同时有图像和音频输入，并要求输出声音，所以主图和下方列出的 11 条 stage 连接都会用到。
 - 实线框是 stage，虚线框是第 2 步的六个进程。`talker_ar` 共用进程里装着 `talker_ar` 和 `code2wav` 两个 stage。
 - 请求路线每一相形成一条箭头，计数从 0 增至主图的 8 次交接。下方再列进入 `talker_ar` 的 3 次输入交接，分别来自 `preprocessing`、`image_encoder` 和 `audio_encoder`。这里的形成顺序只用于讲图，不是运行顺序。
@@ -312,14 +357,14 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 下一步依次去掉图像输入和音频输入，其他条件不变。看看哪些交接消失，部署里的 stage 和进程为什么不变。
 
-## 第 8 步 · 请求裁掉用不到的交接
+## 第 9 步 · 请求裁掉用不到的交接
 
 > **一句话：** 输出仍是文本和声音。去掉图像输入少 3 次交接，再去掉音频输入又少 3 次，最后剩 5 次；部署里的 7 个 stage 和 6 个进程都不变。
 
 ### 图上是什么
 
-- 每一相都沿用第 7 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
-- 第一相重复第 7 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
+- 每一相都沿用第 8 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
+- 第一相重复第 8 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
 - 第二相去掉图像输入。`preprocessing → image_encoder`、`image_encoder → thinker` 和 `image_encoder → talker_ar` 消失，得到 $11-3=8$。image-encoder 的 stage 和进程没有消失。
 - 第三相再去掉音频输入。`preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar` 消失，得到 $8-3=5$。
 - 最后一相明确写出 7 个 stage 和 6 个进程都不变。剩下的 5 次交接是 `preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar` 和 `talker_ar → code2wav`。
@@ -335,7 +380,7 @@ $$E_2=E_1-A=8-3=5$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $E_0$ | 图像和音频输入都在时的交接数 | 第 7 步的完整请求 |
+| $E_0$ | 图像和音频输入都在时的交接数 | 第 8 步的完整请求 |
 | $I$ | 没有图像输入时消失的 3 条边 | `preprocessing → image_encoder`、`image_encoder → thinker`、`image_encoder → talker_ar` |
 | $E_1$ | 没有图像输入时的交接数 | 第二相可见的 8 条连接 |
 | $A$ | 没有音频输入时消失的 3 条边 | `preprocessing → audio_encoder`、`audio_encoder → thinker`、`audio_encoder → talker_ar` |
@@ -370,7 +415,7 @@ $$11-3-3=5$$
 
 下一步回到配置文件，看写错字段名为什么会在任何请求路线开放前阻止启动。
 
-## 第 9 步 · 一行配置生效前的三关
+## 第 10 步 · 一行配置生效前的三关
 
 > **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
 
@@ -390,7 +435,7 @@ $$11-3-3=5$$
 
 ### 代入图上的数
 
-`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 7 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 8 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
 
 ### 边界与出处
 
@@ -406,7 +451,7 @@ $$11-3-3=5$$
 
 下一步检验上面点名的 placement 持有规则。`factory.gpu_id: 4` 会通过前两关，随后在配置校验时被拒，worker 不会启动。
 
-## 第 10 步 · `gpu_id` 由 placement 持有
+## 第 11 步 · `gpu_id` 由 placement 持有
 
 > **一句话：** `factory.gpu_id: 4` 通过前两关，却因 placement 持有这个名字而在配置校验时被拒；删掉该行后，placement 向工厂声明的参数注入 `gpu_id = 0`。
 
@@ -465,9 +510,9 @@ $$g=\texttt{stage.gpu}=0$$
 
 ### 接下来
 
-第 11 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
+第 12 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
 
-## 第 11 步 · GPU placement 需要接收 `gpu_id` 的参数
+## 第 12 步 · GPU placement 需要接收 `gpu_id` 的参数
 
 > **一句话：** 只声明 `model_path` 的工厂在 GPU placement 时因 `gpu_id` 无处交付而报错；同一个工厂在 CPU 上只解析出 `model_path`，不包含 `gpu_id` 键。
 
@@ -509,7 +554,7 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 当 `gpu = None` 时，不会执行这个 GPU 专用报错。签名接受 `model_path`，所以返回参数包含 `dummy-model`，不会添加 `gpu_id` 键。本例没有 `replica_devices`，针对那种配置的另一项检查不在图中。
 
-公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 10 步用户写出的 `factory.gpu_id` 保留名，也不同于第 14 步的未知 `lookahead` 键。
+公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 11 步用户写出的 `factory.gpu_id` 保留名，也不同于第 15 步的未知 `lookahead` 键。
 
 ### 边界与出处
 
@@ -522,9 +567,9 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 ### 接下来
 
-第 12 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+第 13 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
 
-## 第 12 步 · 程序和文件共用一包 engine 设置
+## 第 13 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -580,9 +625,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 13 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 14 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 13 步 · 第二关拒绝整数字段里的 float
+## 第 14 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -638,9 +683,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 14 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 15 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 14 步 · 第三关在工厂运行前拒绝
+## 第 15 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 
