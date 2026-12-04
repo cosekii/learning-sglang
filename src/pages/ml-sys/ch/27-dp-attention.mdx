@@ -15,11 +15,15 @@ export const deep = await deepFor('ml-sys-27-dp-attention');
 
 Step 1 uses the constructed four-request example from zero-to-sglang Part III Chapter 4 §2.2 and §3.1. Each request has 1 GB of KV across the whole model. The initial replicated-cache arrangement stores A, B, C and D on every GPU, giving `4 requests × 1 GB × 4 copies = 16 GB` of physical KV for 4 GB of unique history. `Awesome-ML-SYS-Tutorial/sglang/dp-attention/readme.md:26-50` explains why a small KV-head count can prevent further TP sharding. In the pinned initial implementation, `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-465` keeps all attention heads per DP worker and sets `num_kv_heads=1` for MLA. Models with enough independent KV heads can shard instead; this chapter does not claim universal duplication.
 
+Step 2 follows zero-to-sglang Part III Chapter 4 §3.1 and `dp-attention/readme.md:58-95`: different requests need different histories, so each DP worker can run attention for its own requests. The initial controller at `data_parallel_controller.py:81-110,149-168` starts one GPU worker per DP rank and sets `tp_rank = dp_rank`; DP size equals TP size in this pinned example, so four ranks still mean four GPUs. Each assignment removes the three extra copies of one request, reducing physical KV from 16 GB to 4 GB without deleting unique history. Request migration and weight memory are outside this step.
+
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
 第 1 步采用 zero-to-sglang 第 3 部分第 4 章 §2.2、§3.1 的四请求构造例。每个请求在全模型共有 1 GB KV。初版的重复缓存安排让每张 GPU 都保存 A、B、C、D，所以实际 KV 是 `4 个请求 × 1 GB × 4 份 = 16 GB`，不同历史只有 4 GB。`Awesome-ML-SYS-Tutorial/sglang/dp-attention/readme.md:26-50` 说明 KV head 太少时为什么不能继续按 TP 分片。在固定的初版实现 `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 中，`python/sglang/srt/models/deepseek_v2.py:325-465` 让每个 DP worker 持有全部 attention head，并为 MLA 设置 `num_kv_heads=1`。KV head 足够的其他模型可以分片，本章不把复制说成所有模型的必然行为。
+
+第 2 步依据 zero-to-sglang 第 3 部分第 4 章 §3.1 和 `dp-attention/readme.md:58-95`：不同请求需要不同历史，因此每个 DP worker 可以处理自己请求的 attention。初版 controller 的 `data_parallel_controller.py:81-110,149-168` 为每个 DP rank 启动一个 GPU worker，并设置 `tp_rank = dp_rank`；固定例中 DP 数等于 TP 数，所以四个 rank 仍是四张 GPU。每次分配删除一个请求的三份额外副本，实际 KV 从 16 GB 减到 4 GB，不同历史没有减少。请求迁移和权重显存不在本步展开。
 
 </details>

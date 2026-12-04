@@ -33,4 +33,52 @@ $$M_{unique}=4\times1\ \mathrm{GB}=4\ \mathrm{GB}$$
 
 固定来源把这份共用压缩历史称为 MLA 的 latent entry。KV head 足够的模型可以分片保存这些 head，不必复制。16 GB 的账只针对这条初版 MLA 复制路径，不是所有模型或当前配置的通则。权重副本和临时缓冲区不在这笔只算 KV 的账里。
 
+### 接下来
+
+第 2 步给每张 GPU 分配一个不同请求，并删除这个请求在另外三卡上的副本。
+
 来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:36-80`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:26-58`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-465`。
+
+## 第 2 步 · 不同请求，分给不同 GPU
+
+**一句话。** DP attention 在本例给每张 GPU 分配一个请求，所以每卡只保留这个请求的 1 GB 历史。
+
+### 图上是什么
+
+- DP attention 表示每张 GPU 处理自己请求的 attention。本例仍使用同样四张 GPU。
+- 每张卡上半部保留第 1 步的四份重复历史，下半部每次改变一张 GPU。
+- GPU $r$ 接到请求后，另外三行变成「删除」，只有本地请求留蓝。
+- 总量从 16 GB 开始，每次分配减少 3 GB，末相为 4 GB。
+
+### 公式与符号
+
+$$M_p=16-3p,\qquad M_{dp}=\sum_{r=0}^{3}K_r$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $p$ | 已分配的请求数 | 图上的第 0–4 相 |
+| $M_p$ | 分配 $p$ 个请求后的实际 KV | $16-3p$ |
+| $K_r$ | 分配后 GPU $r$ 保留的 KV | 本地一个请求，1 GB |
+| $M_{dp}$ | 全部分配后的实际 KV 总量 | 四张 GPU 求和 |
+
+### 代入图上的数
+
+| 已分配请求 $p$ | 实际 KV $16-3p$ |
+|---:|---:|
+| 0 | 16 GB |
+| 1 | 13 GB |
+| 2 | 10 GB |
+| 3 | 7 GB |
+| 4 | 4 GB |
+
+最后 $M_{dp}=1+1+1+1=4$ GB。每次分配删掉一个 1 GB 请求的三份额外副本，不是删掉 3 GB 不同历史。
+
+### 范围
+
+这是初版 PR1970 中 DP 数等于 TP 数的安排。四个 worker 仍是同样四张 GPU，不是十六张。本例的请求留在自己的 attention worker，不展开请求迁移、共享前缀和 attention 权重显存。
+
+### 接下来
+
+本章在此分清实际 KV 与不同历史，不选择部署方式，也不声称提速。
+
+来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:52-72`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:58-95,139-192`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:81-110,149-168`。
