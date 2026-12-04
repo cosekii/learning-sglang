@@ -34,6 +34,14 @@
     foot: 'Cache and parent state split checks; overlap changes scheduling.', footZh: '缓存与父状态分开处理检查；overlap 改变调度。',
     mobileFoot: 'Different costs · different mechanisms.', mobileFootZh: '成本不同 · 机制不同。',
     phaseCount: 5, desktopH: 580, phoneH: 850,
+  }, {
+    caption: 'The cache stores accepted and rejected token decisions. Only uncertain tokens need runtime matching.',
+    captionZh: '缓存保存合法与不合法的 token 判断。只有不确定的 token 需要运行时匹配。',
+    title: '1 of 3 · Reuse local token decisions', titleZh: '1 of 3 · 复用局部 token 判断',
+    mobileTitle: '1 of 3 · cached decisions', mobileTitleZh: '1 of 3 · 缓存判断',
+    foot: 'Eager cache example · dynamic compilation deferred · no speed claim.', footZh: '预先构建缓存的示例 · 动态编译后移 · 不声称提速。',
+    mobileFoot: 'Eager cache · dynamic compile deferred.', mobileFootZh: '预先缓存 · 动态编译后移。',
+    phaseCount: 5, desktopH: 620, phoneH: 930,
   }];
   let step = $state(0);
   $effect(() => {
@@ -153,6 +161,40 @@
           <text x={W / 2} y={phone ? 756 : 482} text-anchor="middle" class="small strong">{t('Cache and parent state split token checks.', '缓存与父状态分开处理 token 检查。')}</text>
           <text x={W / 2} y={phone ? 786 : 514} text-anchor="middle" class="small strong">{t('Overlap changes when independent work runs.', 'overlap 改变独立工作的执行时间。')}</text>
           <text x={W / 2} y={phone ? 824 : 552} text-anchor="middle" class="tiny">{t('Next: 1 of 3 · reuse local token decisions', '下一步：1 of 3 · 复用局部 token 判断')}</text>
+        </g>
+      {/if}
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y={phone ? 50 : 58} class="label">{t('NEW TOY RULE · ParserState = bool_value', '新教学规则 · ParserState = bool_value')}</text>
+        {#if phone}
+          <text x="18" y="74" class="tiny">{t('Cache whole-token decisions', '不需要父历史时')}</text>
+          <text x="18" y="94" class="tiny">{t('when parent history is unnecessary.', '缓存完整 token 的判断。')}</text>
+        {:else}
+          <text x="30" y="84" class="tiny">{t('Cache whole-token decisions when parent history is unnecessary.', '不需要父历史时，缓存完整 token 的判断。')}</text>
+        {/if}
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 130 : 140} width={phone ? 260 : 200} height={phone ? 160 : 280} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 34 : 46} y={phone ? 160 : 172} class="small strong">{t('ACCEPTED · cache', '合法 · 缓存')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 200 : 222} class="code">true</text>
+          <text x={phone ? 34 : 46} y={phone ? 240 : 272} class="code">false</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 260} y={phone ? 320 : 140} width={phone ? 260 : 200} height={phone ? 160 : 280} rx="11" fill="var(--bg)" stroke="var(--eos)" />
+          <text x={phone ? 34 : 276} y={phone ? 350 : 172} class="small strong">{t('REJECTED · cache', '不合法 · 缓存')}</text>
+          <text x={phone ? 34 : 276} y={phone ? 388 : 222} class="code">tru</text>
+          <text x={phone ? 34 : 276} y={phone ? 426 : 272} class="code">Paris</text>
+          <text x={phone ? 34 : 276} y={phone ? 464 : 322} class="code">{'}'}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 490} y={phone ? 510 : 140} width={phone ? 260 : 200} height={phone ? 160 : 280} rx="11" fill="var(--panel)" stroke="var(--muted)" stroke-dasharray="5 3" />
+          <text x={phone ? 34 : 506} y={phone ? 540 : 172} class="small strong">{t('UNCERTAIN', '不确定')}</text>
+          <text x={phone ? 34 : 506} y={phone ? 578 : 222} class="code">true{'}'}</text>
+          <text x={phone ? 34 : 506} y={phone ? 616 : 272} class="code">{')'}</text>
+          <text x={phone ? 34 : 506} y={phone ? 652 : 352} class="tiny">{t('→ runtime matcher', '→ 运行时 matcher')}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 724 : 492} text-anchor="middle" class="result">{t('5 cached + 2 uncertain = 7', '5 缓存 + 2 不确定 = 7')}</text>
+          <text x={W / 2} y={phone ? 760 : 526} text-anchor="middle" class="tiny">{t('2 accepted + 3 rejected + 2 uncertain', '2 合法 + 3 不合法 + 2 不确定')}</text>
+          <text x={W / 2} y={phone ? 830 : 578} text-anchor="middle" class="small strong">{t('Next: why can’t the cache decide ) alone?', '下一步：为什么缓存不能独自判断 )？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

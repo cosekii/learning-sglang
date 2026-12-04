@@ -19,6 +19,8 @@ Step 2 uses six constructed vocabulary entries after `{"ok":`. Only `true` and `
 
 Step 3 maps the source article's cache, parser-state and overlap sections without treating them as alternative backends. `workflow_of_xgrammar.md:65-87` separates compilation from matching, and `engine_integration.md:28-50` separates CPU mask generation from GPU forward work. The following steps open one map entry at a time.
 
+Step 4 constructs a seven-entry `bool_value` example from the accepted/rejected/uncertain split in `compiled_grammar_impl.h:37-47,146-162`. Five entries have cached decisions; `true}` and `)` remain uncertain. `grammar_matcher.cc:1988-2005` copies accepted entries into the result, while `:2060-2075` performs runtime matching for uncertain entries. The eager-cache example does not claim that every grammar is fully compiled ahead of time; dynamic compilation at `grammar_compiler.cc:1263-1267` is deferred.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 maps the source article's cache, parser-state and overlap sections withou
 第 2 步在 `{"ok":` 后构造 6 个词表项，只有 `true` 和 `false` 合法。`apply_token_bitmask_inplace_torch.py:6-20` 把不合法 logit 设为 `-inf`，`sampler.py:262-290` 随后执行 softmax 和采样。因此两个合法零 logit 的概率各为 1/2。来源 `readme.md:22` 的 128,000-token 例给出朴素账 `128,000 × 4 = 512,000` 次检查；这只是算术，不是运行时间实测，也不代表 XGrammar 优化路径的工作量。
 
 第 3 步把来源文章的缓存、解析状态和 overlap 各节画成互补机制，不把它们当成可互换 backend。`workflow_of_xgrammar.md:65-87` 分开编译与匹配，`engine_integration.md:28-50` 分开 CPU mask 生成与 GPU forward。后续每一步打开地图中的一项。
+
+第 4 步按 `compiled_grammar_impl.h:37-47,146-162` 的 accepted／rejected／uncertain 分类构造 7 项 `bool_value` 例子。5 项有缓存判断，`true}` 和 `)` 仍不确定。`grammar_matcher.cc:1988-2005` 把 accepted 项复制进结果，`:2060-2075` 对 uncertain 项执行运行时匹配。这个预先缓存例不声称所有文法都提前完整编译；`grammar_compiler.cc:1263-1267` 的动态编译留作范围边界。
 
 </details>

@@ -125,3 +125,45 @@ Grammar inlining, equivalent-state merging, dynamic compilation, persistent-stac
 Step 4 opens 1 of 3: the adaptive token-mask cache and the decisions it can reuse.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/constraint-decoding/readme.md:24-74`; `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/start/workflow_of_xgrammar.md:65-87`, `docs/using_xgrammar/engine_integration.md:28-50`.
+
+## Step 4 · 1 of 3: Reuse local token decisions
+
+**One sentence.** The adaptive token-mask cache stores accepted and rejected entries for a parser state, leaving only uncertain entries for runtime matching.
+
+### On the stage
+
+- This is a new toy rule at `ParserState = bool_value`, not the same six-row picture as Step 2.
+- The cache accepts `true` and `false`, and rejects `tru`, `Paris` and `}`. Those five decisions need no parent history in this constructed state.
+- `true}` can cross the boolean/object boundary, and `)` needs delimiter history. Both are uncertain and go to the runtime matcher.
+- The phases reveal accepted, rejected and uncertain entries before counting five cached decisions and two runtime checks.
+
+### Formula and symbols
+
+$$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $A$ | Accepted tokenizer entries | `adaptive_token_mask_cache` |
+| $R$ | Rejected tokenizer entries | `adaptive_token_mask_cache` |
+| $U$ | Uncertain entries requiring parent information | Runtime matcher |
+| $V$ | This step's seven toy vocabulary entries | Constructed example |
+
+### The numbers on the stage
+
+| Class | Toy entries | Where the decision happens |
+|---|---|---|
+| Accepted | `true`, `false` | Cache |
+| Rejected | `tru`, `Paris`, `}` | Cache |
+| Uncertain | `true}`, `)` | Runtime matcher with parent state |
+
+Current XGrammar classifies whole tokenizer tokens, not only canonical strings. `CompiledGrammar` owns the cache by parser state. Accepted entries can be copied directly into the result bitset; uncertain entries still go through matching.
+
+### Scope
+
+The stage shows an eager-cache example. Dynamic compilation can construct masks on demand and is **not expanded in this deep dive**. Cache size, real tokenizer coverage and any speedup are not measured.
+
+### Next
+
+Step 5 opens 2 of 3: why `)` cannot be decided without the parent parsing history.
+
+Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `cpp/compiled_grammar_impl.h:37-47,146-162`, `cpp/grammar_compiler.cc:1263-1273,1285-1335`, `cpp/grammar_matcher.cc:1988-2005,2060-2075`.

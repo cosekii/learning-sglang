@@ -125,3 +125,45 @@ $$\mathcal O=\{C,P,V\}$$
 第 4 步打开 1 of 3：adaptive token-mask cache，以及它能复用的判断。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/constraint-decoding/readme.md:24-74`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/start/workflow_of_xgrammar.md:65-87`、`docs/using_xgrammar/engine_integration.md:28-50`。
+
+## 第 4 步 · 1 of 3：复用局部 token 判断
+
+**一句话。** adaptive token-mask cache 保存一个解析状态下合法与不合法的项，只有不确定项还要在运行时匹配。
+
+### 图上是什么
+
+- 这是 `ParserState = bool_value` 的新教学规则，不是第 2 步那张 6 行图。
+- 缓存接受 `true` 和 `false`，拒绝 `tru`、`Paris` 和 `}`。在这构造状态下，这 5 个判断不需要父历史。
+- `true}` 可能跨过布尔值与对象的边界，`)` 需要括号历史。两者都不确定，要交给运行时 matcher。
+- 动画依次出现 accepted、rejected、uncertain，再数出 5 个缓存判断和 2 个运行时检查。
+
+### 公式与符号
+
+$$V=A\cup R\cup U,\qquad |A|+|R|+|U|=2+3+2=7$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $A$ | 接受的 tokenizer 项 | `adaptive_token_mask_cache` |
+| $R$ | 拒绝的 tokenizer 项 | `adaptive_token_mask_cache` |
+| $U$ | 需要父信息的不确定项 | 运行时 matcher |
+| $V$ | 本步的 7 个教学词表项 | 构造例 |
+
+### 代入图上的数
+
+| 类别 | 教学项 | 在哪里判断 |
+|---|---|---|
+| Accepted | `true`、`false` | 缓存 |
+| Rejected | `tru`、`Paris`、`}` | 缓存 |
+| Uncertain | `true}`、`)` | 带父状态的运行时 matcher |
+
+当前 XGrammar 分类的是完整 tokenizer token，不只是标准字符串。`CompiledGrammar` 按 parser state 持有缓存。accepted 项可以直接复制进结果 bitset；uncertain 项仍要经过匹配。
+
+### 范围
+
+舞台展示预先构建缓存的例子。动态编译可以按需构造 mask，**不在本步展开**。缓存大小、真实 tokenizer 覆盖率和提速都未测量。
+
+### 接下来
+
+第 5 步打开 2 of 3：为什么没有父解析历史，就无法判断 `)`。
+
+来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `cpp/compiled_grammar_impl.h:37-47,146-162`、`cpp/grammar_compiler.cc:1263-1273,1285-1335`、`cpp/grammar_matcher.cc:1988-2005,2060-2075`。
