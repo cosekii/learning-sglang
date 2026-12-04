@@ -1250,3 +1250,58 @@ if (EP_COUNTS.tokens !== 4 || EP_COUNTS.assignments !== 8 || EP_COUNTS.remote !=
 if (EP_EXAMPLE.routes.some((route) => Math.abs(route.choices.reduce((sum, choice) => sum + choice.weight, 0) - 1) > 1e-9)) {
   throw new Error('Constructed expert weights must sum to one per token');
 }
+
+// Chapter 30: a forward-only constructed pipeline over two equal one-slot stages.
+export const PP_EXAMPLE = {
+  stageCount: 2,
+  layersPerStage: 4,
+  microbatches: ['A', 'B', 'C', 'D'],
+};
+const PP_MICROBATCH_COUNT = PP_EXAMPLE.microbatches.length;
+const PP_PIPELINE_SLOTS = PP_MICROBATCH_COUNT + PP_EXAMPLE.stageCount - 1;
+export const PP_COUNTS = {
+  microbatches: PP_MICROBATCH_COUNT,
+  layers: PP_EXAMPLE.stageCount * PP_EXAMPLE.layersPerStage,
+  singleGroupJobs: PP_EXAMPLE.stageCount,
+  singleGroupCapacity: PP_EXAMPLE.stageCount * PP_EXAMPLE.stageCount,
+  singleGroupIdle: PP_EXAMPLE.stageCount * (PP_EXAMPLE.stageCount - 1),
+  usefulJobs: PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount,
+  serialSlots: PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount,
+  serialCapacity: PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount * PP_EXAMPLE.stageCount,
+  pipelineSlots: PP_PIPELINE_SLOTS,
+  pipelineCapacity: PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount,
+  pipelineIdle: PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount,
+  idealTimeRatio: (PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / PP_PIPELINE_SLOTS,
+  bubbleRatio: (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount - PP_MICROBATCH_COUNT * PP_EXAMPLE.stageCount) / (PP_PIPELINE_SLOTS * PP_EXAMPLE.stageCount),
+};
+export const PP_IMBALANCE = {
+  groups: ['A', 'B'],
+  fastStageSlots: 1,
+  slowStageSlots: 2,
+  equalSlots: 3,
+  unequalSlots: 5,
+  equalUseful: 4,
+  unequalUseful: 6,
+  equalCapacity: 6,
+  unequalCapacity: 10,
+  equalIdle: 2,
+  unequalIdle: 4,
+};
+export const PP_HANDOFFS = {
+  originalGroups: PP_MICROBATCH_COUNT,
+  smallerGroups: PP_MICROBATCH_COUNT * 2,
+  originalDeliveries: PP_MICROBATCH_COUNT * (PP_EXAMPLE.stageCount - 1),
+  smallerDeliveries: PP_MICROBATCH_COUNT * 2 * (PP_EXAMPLE.stageCount - 1),
+};
+if (PP_COUNTS.layers !== 8 || PP_COUNTS.singleGroupJobs !== 2 || PP_COUNTS.singleGroupCapacity !== 4 || PP_COUNTS.singleGroupIdle !== 2) {
+  throw new Error('Single-group pipeline arithmetic drifted');
+}
+if (PP_COUNTS.usefulJobs !== 8 || PP_COUNTS.serialSlots !== 8 || PP_COUNTS.serialCapacity !== 16 || PP_COUNTS.pipelineSlots !== 5 || PP_COUNTS.pipelineCapacity !== 10 || PP_COUNTS.pipelineIdle !== 2 || PP_COUNTS.idealTimeRatio !== 1.6 || PP_COUNTS.bubbleRatio !== 0.2) {
+  throw new Error('Pipeline schedule arithmetic drifted');
+}
+if (PP_IMBALANCE.equalUseful + PP_IMBALANCE.equalIdle !== PP_IMBALANCE.equalCapacity || PP_IMBALANCE.unequalUseful + PP_IMBALANCE.unequalIdle !== PP_IMBALANCE.unequalCapacity) {
+  throw new Error('Pipeline imbalance accounting drifted');
+}
+if (PP_HANDOFFS.smallerDeliveries !== PP_HANDOFFS.originalDeliveries * 2) {
+  throw new Error('Pipeline hand-off count drifted');
+}

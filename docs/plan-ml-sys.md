@@ -24,6 +24,7 @@
 - `request-parallelism`（第 27 章）：把不同请求及其 KV 分给不同 GPU，再把当前激活聚到共享的 FFN，核清省下的 KV 与新增的通信。
 - `request-balancing`（第 28 章）：跟随 DP Attention controller 的请求分配，用两批各有八行的构造请求比较不均匀与均匀布局的补格成本，并核对两种配置在固定源码中的可用性。这里只讲 DP Attention 内部 dispatch，不重讲通用 router。
 - `expert-parallelism`（第 29 章）：用四个 token、四个专家和两张 GPU 跟踪 normal DeepEP 的 router、dispatch、专家计算和 combine。只讲 token 激活与专家结果的往返，不重讲服务 router，不把构造的均匀负载当成性能结果。
+- `pipeline-parallelism`（第 30 章）：把八层模型分到两段，用四个已有请求组的 forward-only microbatch 对照八格与五格日程，再验算 fill／drain 气泡、stage 不均衡和 hand-off 次数。只讲构造网格与当前实现的适用边界，不讲训练 1F1B、virtual pipeline 或组合部署性能。
 
 ## 章节表
 
@@ -58,6 +59,7 @@
 | 27 | `request-parallelism` | `dp-attention` | DP Attention 与 KV 容量 | 让每张 GPU 处理不同请求，再把激活聚到共享的 FFN。 | 按请求分开 attention 怎样减少 KV 副本，为什么整层仍需通信？ | 第 4 章；第 1 本 Ch. 3 Steps 1–10、Ch. 4 Steps 1–3、Ch. 14 Step 7 | `Awesome/sglang/dp-attention/readme.md`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`；zero-to-sglang Part III Chapter 4 | 本章闭环：对照 KV 容量、激活通信与集合等待，不把容量倍数当成吞吐倍数。 |
 | 28 | `request-balancing` | `dp-attention-load-balancing` | DP Attention 的请求分配 | 跟随三个请求轮流到卡，比较补格成本，再检查另一种配置为何报错。 | 新请求怎样分给 DP worker，不均匀批次增加多少补格，另一种负载均衡配置真的可用吗？ | 第 27 章；第 4 章 | `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `data_parallel_controller.py:35-177`、`scheduler.py:405-443`、`schedule_batch.py` 的 `prepare_for_idle`、`deepseek_v2.py:535-563`；`Awesome/sglang/dp-attention/readme.md:111-218,249-273,320-355` | 本章闭环：回答 round robin 怎样分配请求、最大本地行数怎样决定补格、为什么 shortest_queue 在固定源码中不能作为可用备选；不留下一章问题。 |
 | 29 | `expert-parallelism` | `expert-parallel-dispatch` | MoE 专家的 token 往返 | 四个 token 各选两个专家，激活跨卡计算，再加权回到原位置。 | router 怎样选择专家，激活怎样到卡，八份专家结果怎样还原成四个 token 输出？ | 第 27、28 章；第 4 章 | zero-to-sglang Part III Chapter 4 §4；`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `moe/topk.py`、`ep_moe/token_dispatcher.py`、`ep_moe/kernels.py` | 本章闭环：分清 router、dispatch、expert compute 与 combine，不留下一章问题。 |
+| 30 | `pipeline-parallelism` | `pipeline-microbatches` | 四个 microbatch 穿过两段流水线 | 八层模型分到两张 GPU，重叠四个前向 microbatch，再数剩下的两格空闲。 | microbatch 怎样减少轮流等待，为什么 fill／drain 气泡仍在？ | 第 4、27–29 章；第 1 本 Ch. 4 Steps 1–3 | zero-to-sglang Part III Chapter 4 §5；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826` 的 `scheduler_pp_mixin.py`、`pipeline_parallelism.mdx` | 本章闭环：分清构造收益、剩余气泡、额外等待和 decode／prefill 适用边界，不留下一章问题。 |
 
 ## 来源限制
 
@@ -68,4 +70,4 @@
 
 ## 制作顺序
 
-按 01 → 27 制作，每轮一步；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 30 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。

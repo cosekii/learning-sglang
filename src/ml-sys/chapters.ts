@@ -15,6 +15,7 @@ export const mlSysParts: Part[] = [
   { id: 'requestParallelism', title: 'Parallelism by request', blurb: 'Assign requests and their KV to different GPUs, then reconnect the layer.', titleZh: '按请求并行', blurbZh: '把请求与 KV 分到不同 GPU，再接回同一层。' },
   { id: 'requestBalancing', title: 'Balance DP attention requests', blurb: 'Follow request dispatch, account for uneven batches, and check which configuration is implemented.', titleZh: '分配 DP Attention 请求', blurbZh: '跟随请求分配，算清不均匀批次的补格，再核对配置是否实现。' },
   { id: 'expertParallelism', title: 'Route tokens to experts', blurb: 'Send activations to expert GPUs, then combine their weighted results at the original tokens.', titleZh: '把 token 交给专家', blurbZh: '把激活发给专家所在 GPU，再把加权结果合回原 token。' },
+  { id: 'pipelineParallelism', title: 'Pipeline microbatches', blurb: 'Split consecutive layers across GPUs, overlap existing work, and count fill and drain bubbles.', titleZh: '流水线微批次', blurbZh: '按层拆分模型，重叠已有工作，再数清头尾气泡。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -47,6 +48,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'requestParallelism', slug: '27-dp-attention', title: 'DP attention and KV capacity', hook: 'Give each GPU different requests, gather activations for TP, then slice them back.', titleZh: 'DP Attention 与 KV 容量', hookZh: '让每卡处理不同请求，收集激活做 TP，再切回各自行。', ready: true },
   { part: 'requestBalancing', slug: '28-dp-attention-load-balancing', title: 'DP attention request balancing', hook: 'Follow three requests through round robin, compare padding, and check why the other configuration fails.', titleZh: 'DP Attention 的请求分配', hookZh: '跟随三个请求轮流到卡，比较补格成本，再检查另一种配置为何报错。', ready: true },
   { part: 'expertParallelism', slug: '29-expert-parallel-dispatch', title: 'The token round trip through MoE experts', hook: 'Route four tokens to two experts each, dispatch their activations, then combine eight results back into four.', titleZh: 'MoE 专家的 token 往返', hookZh: '四个 token 各选两个专家，激活跨卡计算，再把八份结果合回四个。', ready: true },
+  { part: 'pipelineParallelism', slug: '30-pipeline-microbatches', title: 'Four microbatches through two pipeline stages', hook: 'Split eight layers across two GPUs, overlap four forward-only microbatches, and count the two remaining idle cells.', titleZh: '四个 microbatch 穿过两段流水线', hookZh: '八层模型分到两张 GPU，重叠四个前向 microbatch，再数剩下的两格空闲。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

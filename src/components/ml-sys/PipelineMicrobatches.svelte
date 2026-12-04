@@ -1,0 +1,131 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { PP_COUNTS as C, PP_EXAMPLE as D } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: `Request group A makes ${C.singleGroupJobs} compute cells and ${C.singleGroupIdle} idle cells.`,
+    captionZh: `请求组 A 有两格计算、两格空闲。`,
+    title: 'Two pipeline stages take turns', titleZh: '两段流水线轮流工作',
+    mobileTitle: 'Two stages take turns', mobileTitleZh: '两段轮流工作',
+    foot: 'Constructed forward-only example · equal one-slot stages · communication excluded.',
+    footZh: '构造的前向例 · 每段一格 · 不计通信。',
+    mobileFoot: 'Constructed example · communication excluded.', mobileFootZh: '构造例 · 不计通信。',
+    phaseCount: 4, desktopH: 600, phoneH: 760,
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1100, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  const repeats = (index: number) => [0].includes(index);
+  $effect(() => {
+    const count = steps[step].phaseCount;
+    const repeating = repeats(step);
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      if (repeating) {
+        const ms = count * PHASE_MS + REST_MS;
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const singleCell = (stage: number, slot: number) => {
+    if (stage === 0 && slot === 0) return phase >= 1 ? 'A' : t('queued', '等待开始');
+    if (stage === 0 && slot === 1) return phase >= 2 ? '·' : t('later', '之后');
+    if (stage === 1 && slot === 0) return '·';
+    return phase >= 2 ? 'A' : t('wait for A', '等待 A');
+  };
+  const singleState = (stage: number, slot: number) => singleCell(stage, slot) === 'A' ? 'compute' : singleCell(stage, slot) === '·' ? 'idle' : 'waiting';
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+
+      {#if step === 0}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('PP stage = consecutive model layers', 'PP stage = 连续几层模型') : t('Pipeline parallelism (PP) gives each stage consecutive layers of one model', 'Pipeline parallelism（PP）让每段负责模型的连续几层')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('A = request group · activation = layer output', 'A = 一组请求 · 激活 = 层输出') : t('A = one request group · activation = layer output passed onward', 'A = 一组请求 · 激活 = 传给下一段的层输出')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · no useful computation', '空闲 · 没有有效计算')}</text>
+        {#each [0, 1] as stage}
+          {@const y = phone ? 140 + stage * 250 : 150 + stage * 175}
+          <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 190 : 135} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 34 : 48} y={y + 30} class="small strong">GPU {stage} · PP stage {stage} · {t(`layers ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage}`, `第 ${stage * D.layersPerStage + 1}–${(stage + 1) * D.layersPerStage} 层`)}</text>
+          <text x={phone ? 34 : 48} y={y + 56} class="tiny">{t('weights and KV for these layers stay here', '这几层的权重和 KV 留在这里')}</text>
+          {#each [0, 1] as slot}
+            {@const value = singleCell(stage, slot)}
+            {@const state = singleState(stage, slot)}
+            {@const x = phone ? 34 + slot * 116 : 300 + slot * 185}
+            {@const cellY = y + (phone ? 78 : 72)}
+            <text x={x + (phone ? 52 : 80)} y={cellY - 8} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `时间片 ${slot + 1}`)}</text>
+            <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 104 : 160} height={phone ? 66 : 48} rx="7" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 52 : 80)} y={cellY + (phone ? 40 : 30)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+          {/each}
+        {/each}
+        <text x={W / 2} y={phone ? 365 : 305} text-anchor="middle" class="tiny">{t('boundary activation: A’s layer outputs →', '边界激活：A 的层输出 →')}</text>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text data-single-count x={W / 2} y={phone ? 680 : 535} text-anchor="middle" class="result">{C.singleGroupJobs} {t('compute', '格计算')} + {C.singleGroupIdle} {t('idle', '格空闲')} = {C.singleGroupCapacity} {t('stage-slots', '个 stage 格')}</text>
+          <text x={W / 2} y={phone ? 714 : 570} text-anchor="middle" class="small">{t('How can the other requests use the empty cells?', '其他请求怎样用上这些空格？')}</text>
+        </g>
+      {/if}
+
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 12px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 17px; font-weight: 650; }
+  .reveal { transition: none; }
+  @media (min-width: 601px) {
+    .footnote { font-size: 12px; }
+    figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
+  }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 11px; }
+    .tiny { font-size: 11px; }
+    .result { font-size: 13px; }
+  }
+</style>
