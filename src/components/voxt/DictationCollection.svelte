@@ -336,17 +336,17 @@
               <text x="59" y={154 + i * 78} text-anchor="middle" class="detail muted">×</text>
             {/if}
             <text x="80" y={146 + i * 78} class="detail">{t(`dictation ${i + 1} · Mail`, `听写 ${i + 1} · Mail`)}</text>
-            <text x="80" y={168 + i * 78} class="detail muted">{t('recording + raw text + result', '录音 + 识别原文 + 结果')}</text>
+            <text x="80" y={168 + i * 78} class="detail muted">{unticked ? t('left out · not packed', '没选 · 不进 zip') : t('recording + raw text + result', '录音 + 识别原文 + 结果')}</text>
           {/each}
           <text x="36" y="382" class="detail">{t('alias', '代号')}</text>
           <rect x="90" y="364" width="140" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
           <text x="100" y="382" class="mono">{phase >= 2 ? VOXT_COLLECT_DEMO_ALIAS : ''}</text>
-          <text x="250" y="382" class="detail muted">{t(`≤ ${VOXT_COLLECT_ALIAS_MAX} chars`, `≤ ${VOXT_COLLECT_ALIAS_MAX} 字`)}</text>
+          <text x="250" y="382" class="detail muted">{t(`1–${VOXT_COLLECT_ALIAS_MAX} · A-Z a-z 0-9 - _`, `1–${VOXT_COLLECT_ALIAS_MAX} · A-Z a-z 0-9 - _`)}</text>
           <rect x="36" y="400" width="18" height="18" rx="4" fill={phase >= 2 ? 'var(--accent)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--accent)' : 'var(--muted)'} />
           {#if phase >= 2}<text x="45" y="414" text-anchor="middle" class="tick">✓</text>{/if}
           <text x="64" y="414" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="36" y="430" width="150" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack', '打包')}</text>
+          <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack · 2 selected', '打包 · 选 2 条')}</text>
 
           <rect x="420" y="80" width="280" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="436" y="106" class="label amber">{t('ZIP → ~/Downloads', 'ZIP → 下载')}</text>
@@ -360,7 +360,7 @@
             <rect x="436" y="230" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="448" y="250" class="mono">manifest.json</text>
             <text x="448" y="268" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
-            <text x="436" y="300" class="detail">{t('manifest hashes: recordings + entries.jsonl', 'manifest 存录音 + entries.jsonl 的哈希')}</text>
+            <text x="436" y="300" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
             <text x="436" y="322" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
             <text x="436" y="348" class="detail">{t('settings: current switches · custom prompt', '设置：当前开关 · 自定义提示词')}</text>
             <text x="436" y="368" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
@@ -387,7 +387,7 @@
               <text x="49" y={134 + i * 78} text-anchor="middle" class="detail muted">×</text>
             {/if}
             <text x="68" y={126 + i * 78} class="detail">{t(`dictation ${i + 1} · Mail`, `听写 ${i + 1} · Mail`)}</text>
-            <text x="68" y={148 + i * 78} class="detail muted">{t('recording + text', '录音 + 文字')}</text>
+            <text x="68" y={148 + i * 78} class="detail muted">{unticked ? t('left out', '没选') : t('recording + text', '录音 + 文字')}</text>
           {/each}
           <text x="28" y="360" class="detail">{t('alias', '代号')}</text>
           <rect x="80" y="342" width="120" height="26" rx="6" fill="var(--bg)" stroke="var(--line)" />
@@ -397,7 +397,7 @@
           {#if phase >= 2}<text x="37" y="392" text-anchor="middle" class="tick">✓</text>{/if}
           <text x="56" y="392" class="detail">{t('I agree: recording · text · app info', '我同意：录音 · 文字 · 应用信息')}</text>
           <rect x="28" y="408" width="130" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="93" y="428" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack', '打包')}</text>
+          <text x="93" y="428" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{t('Pack 2', '打包 · 选 2 条')}</text>
 
           <rect x="15" y="460" width="270" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
           <text x="30" y="484" class="label amber">{t('ZIP → Downloads', 'ZIP → 下载')}</text>
@@ -411,7 +411,7 @@
             <rect x="30" y="592" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text x="42" y="610" class="mono">manifest.json</text>
             <text x="42" y="626" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
-            <text x="30" y="656" class="detail">{t('manifest hashes: recordings + entries.jsonl', 'manifest 存录音 + entries.jsonl 哈希')}</text>
+            <text x="30" y="656" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
             <text x="30" y="678" class="detail muted">{t('entries: app · tab · rule · models', 'entries：app · 标签 · 规则 · 模型')}</text>
             <text x="30" y="700" class="detail">{t('settings: current switches', '设置：当前开关')}</text>
             <text x="30" y="722" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
@@ -423,6 +423,7 @@
             <text x="150" y="812" text-anchor="middle" class="detail">{t('selected text · Translate/Rewrite', '选中的文字 · 翻译/改写')}</text>
             <text x="150" y="834" text-anchor="middle" class="detail">{t('notes · meetings · terms · keys · errors', '备注 · 会议 · 词条 · 钥匙 · 错误')}</text>
           {/if}
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('alias: 1–32 · A-Z a-z 0-9 - _', '代号：1–32 · A-Z a-z 0-9 - _')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: collect-dictations.py:322-532.', '出处：collect-dictations.py:322-532。')}</text>
         {/if}
       {/if}

@@ -17,7 +17,6 @@
 |---|---|
 | 16 kHz、单声道、16 位 PCM | 录音格式，每秒 32,000 字节 |
 | 32,000 字节 | 构造的一秒：16,000 个采样 × 2 字节 |
-| 44 字节 | 在 PCM 之上加的 WAV 文件头 |
 
 ### 代码里
 
@@ -69,8 +68,10 @@
 | 值 | 含义 |
 |---|---|
 | 7 | 跳过原因数，按测试顺序计数 |
-| final / salvaged | `asr_status`：最后一次识别，或那次失败后留下的录音时文字 |
-| applied / failed / off / unknown | `llm_status`：模型跑了、出错、没跑，或 ASR 的错误盖住了它 |
+
+### 推算 · 图上没画
+
+`asr_status` 和 `llm_status` 由 `statuses` 算出、写进 `entries.jsonl`；这一步不画它们。`asr_status` 是 `final` 或 `salvaged`；`llm_status` 是 `applied`、`failed`、`off` 或 `unknown`（`collect-dictations.py:158-172`）。
 
 ### 代码里
 
@@ -105,7 +106,7 @@
 
 ### 代码里
 
-页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。授权原文和导出字段声明在文件顶部（`collect-dictations.py:33,71-100`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
+页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio`／`sent`／`asr`／`llm`／`total` 各段时间、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或设置，所以它可能和塑造旧条目的设置不同（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
 
 ### 接下来
 

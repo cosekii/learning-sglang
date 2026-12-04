@@ -17,7 +17,6 @@
 |---|---|
 | 16 kHz, mono, 16-bit PCM | the recording format, 32,000 bytes per second |
 | 32,000 B | one constructed second: 16,000 samples × 2 B |
-| 44 B | the WAV header added on top of the PCM |
 
 ### In code
 
@@ -69,8 +68,10 @@ With recordings on, the export script can read the database. Step 3 shows what i
 | Value | Meaning |
 |---|---|
 | 7 | the skip reasons, counted in the order they are tested |
-| final / salvaged | `asr_status`: the last pass, or the recording-time text kept after a failed pass |
-| applied / failed / off / unknown | `llm_status`: the model ran, errored, never ran, or the ASR error hides it |
+
+### Derived · not drawn
+
+`asr_status` and `llm_status` are computed by `statuses` and written into `entries.jsonl`; this step does not draw them. `asr_status` is `final` or `salvaged`; `llm_status` is `applied`, `failed`, `off` or `unknown` (`collect-dictations.py:158-172`).
 
 ### In code
 
