@@ -276,7 +276,7 @@
           <text x={timeX + T.gpuMs * timeScale + 6} y={phone ? 200 : 170} class="tiny">M</text>
           <rect data-serial="A" x={timeX + (T.gpuMs + T.maskMs) * timeScale} y={phone ? 170 : 140} width={T.applyMs * timeScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
           <text x={timeX + (T.gpuMs + T.maskMs) * timeScale + 4} y={phone ? 200 : 170} class="tiny">A</text>
-          <rect data-serial="S" x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale} y={phone ? 170 : 140} width={T.sampleMs * timeScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" />
+          <rect data-serial="S" x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale} y={phone ? 170 : 140} width={T.sampleMs * timeScale} height="48" rx="3" fill="var(--bg)" stroke="var(--fg)" />
           <text x={timeX + (T.gpuMs + T.maskMs + T.applyMs) * timeScale + 4} y={phone ? 200 : 170} class="tiny">S</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
@@ -293,7 +293,7 @@
           <text x={timeX + T.gpuMs * timeScale - 8} y={phone ? 508 : 500} text-anchor="end" class="tiny">{t('both ready', '两者就绪')}</text>
           <rect data-overlap="A" x={timeX + T.gpuMs * timeScale} y={phone ? 520 : 480} width={T.applyMs * timeScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
           <text x={timeX + T.gpuMs * timeScale + 4} y={phone ? 550 : 510} class="tiny">A</text>
-          <rect data-overlap="S" x={timeX + (T.gpuMs + T.applyMs) * timeScale} y={phone ? 520 : 480} width={T.sampleMs * timeScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" />
+          <rect data-overlap="S" x={timeX + (T.gpuMs + T.applyMs) * timeScale} y={phone ? 520 : 480} width={T.sampleMs * timeScale} height="48" rx="3" fill="var(--bg)" stroke="var(--fg)" />
           <text x={timeX + (T.gpuMs + T.applyMs) * timeScale + 4} y={phone ? 550 : 510} class="tiny">S</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
@@ -321,7 +321,7 @@
           <text x={timeX + T.gpuMs * boundaryScale + 6} y={phone ? 200 : 170} class="tiny">M</text>
           <rect data-long-serial="A" x={timeX + (T.gpuMs + T.longMaskMs) * boundaryScale} y={phone ? 170 : 140} width={T.applyMs * boundaryScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
           <text x={timeX + (T.gpuMs + T.longMaskMs) * boundaryScale + 3} y={phone ? 200 : 170} class="tiny">A</text>
-          <rect data-long-serial="S" x={timeX + (T.gpuMs + T.longMaskMs + T.applyMs) * boundaryScale} y={phone ? 170 : 140} width={T.sampleMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" />
+          <rect data-long-serial="S" x={timeX + (T.gpuMs + T.longMaskMs + T.applyMs) * boundaryScale} y={phone ? 170 : 140} width={T.sampleMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--fg)" />
           <text x={timeX + (T.gpuMs + T.longMaskMs + T.applyMs) * boundaryScale + 3} y={phone ? 200 : 170} class="tiny">S</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
@@ -340,7 +340,7 @@
           <text x={timeX + T.longMaskMs * boundaryScale - 8} y={phone ? 508 : 500} text-anchor="end" class="tiny">{t('both ready', '两者就绪')}</text>
           <rect data-long-overlap="A" x={timeX + T.longMaskMs * boundaryScale} y={phone ? 520 : 480} width={T.applyMs * boundaryScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
           <text x={timeX + T.longMaskMs * boundaryScale + 3} y={phone ? 550 : 510} class="tiny">A</text>
-          <rect data-long-overlap="S" x={timeX + (T.longMaskMs + T.applyMs) * boundaryScale} y={phone ? 520 : 480} width={T.sampleMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" />
+          <rect data-long-overlap="S" x={timeX + (T.longMaskMs + T.applyMs) * boundaryScale} y={phone ? 520 : 480} width={T.sampleMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--fg)" />
           <text x={timeX + (T.longMaskMs + T.applyMs) * boundaryScale + 3} y={phone ? 550 : 510} class="tiny">S</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
