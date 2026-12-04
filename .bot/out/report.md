@@ -9,6 +9,17 @@
 
 ---
 
+## 2026-12-03 22:16 PST · lane k2 · ML 28 held reveal 单次播放与审计实测计数
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `ab60d518`，工作树干净。按复核只改 ML 28 组件、本章审计和本报告；双语 deep／MDX、transcript 内容、其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **动画修复**：`repeats()` 统一控制调度与徽标。第 3／5／6 步仍按相位完成 held reveal，但不再执行 `setTimeout(run, ms)` 或 `nextLap()`，到末相后保持；第 1／2／4 步继续循环并显示 `LoopProgress`，`prefers-reduced-motion` 仍直接到末相。审计新增三个 hold 状态，在末相后等待 4,400 ms，超过旧的 3,900 ms 重启间隔，再核对末相和签名不变。
+- **实测计数**：`entries` 改由实际进入的 `stageEntries.size` 计算；`mechanismTransitions` 与 `mechanismChecks` 在每次相邻状态签名比较时累加，只有签名变化才计一次转变，删除 `(31-6)*3+6*3` 和写死的 36。`.bot/out/ml28-audit/report.json` 实测为 **36 entries、132 舞台状态（含 3 个 hold）＋48 deep 状态＝180、93/93 机制转变、`failures=[]`**，最低 **11.0000586875 CSS px**。三个 hold 分别停在 Step 3 phase 3／3、Step 5 phase 5／5、Step 6 phase 5／5。
+- **独立复核**：general reviewer 确认两项修复无 must-fix，给 **scoped GO**；它只覆盖单次播放与实测计数，不是协调或视觉 verdict。复跑：`BASE=http://localhost:4736/learning-sglang OUT=.bot/out/ml28-audit node .bot/out/ml28-audit.mjs`。
+- **硬门**：`npm run build` **91 页**通过；ML 28 transcript 逐字一致，**6 步、0 flags**，SHA-256 仍为 `d2b7b2579646fc4b55da541964c73db098aa6ead2fd09b9ea55ecf8f4c209155`；全章 readability、deep-check、zh-check、英中三宽度 mobile 和 `git diff --check` 全过。未跑全站回归。
+- **边界与下一单元**：PNG 未目检，最终视觉验收继续开放；未运行真实 SGLang、模型、GPU、CI、辅助技术或主人最终视觉验收。自起 **4736** dev server 将于收尾停止。提交 `[k2] Fix ML 28 held reveals and audit counts`，推 `origin/tutorials`。下一轮先确认 review.md 中本书记为「有效」且确无未审修复的最老 P0／P1，重点核对 ML-68／69／70／71／72／73／74／77；不重做 ML-78／79／80，再继续 ML 28 打磨。
+
+---
+
 ## 2026-12-03 21:22 PST · lane k1 · Omni-73 Chapter 1 Step 10 engine 设置按名合并
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `f7d02d60`，工作树干净。按 direction 取 Chapter 1 最老且尚未上演的来源缺口：Step 9 的 deep 已写 `engine.*` 会合成一个 `server_args_overrides` 映射，舞台却没有这条转换。新增 Step 10，原 float 拒绝和 factory 签名拒绝机械顺延为 Steps 11／12，机制不变；Step 9 的收尾问题改指图上已有的工厂调用。只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding 或发整章 verdict。

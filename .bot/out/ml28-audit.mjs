@@ -5,10 +5,13 @@ const base = process.env.BASE || 'http://localhost:4736/learning-sglang';
 const chapter = `${base}/ml-sys/ch/28-dp-attention-load-balancing/`;
 const out = process.env.OUT || '.bot/out/ml28-audit';
 const finalPhases = [5, 4, 3, 3, 5, 5];
+const PHASE_MS = 1100, REST_MS = 2800;
 mkdirSync(out, { recursive: true });
 const browser = await launch({ port: 0 });
 const failures = [];
 const states = [];
+const stageEntries = new Set();
+let mechanismTransitions = 0, mechanismChecks = 0;
 const check = (condition, message) => { if (!condition) failures.push(message); };
 
 const probe = `(() => {
@@ -104,6 +107,7 @@ try {
       for (const entry of ['direct', 'previous']) {
         const page = await browser.tab(combo.tab);
         const name = `s${step}-${combo.name}-${entry}`;
+        stageEntries.add(name);
         await page.goto(base);
         await page.evaluate(`localStorage.setItem('lang', '${combo.lang}'); localStorage.setItem('deep', '0')`);
         const fromPreviousChapter = step === 1 && entry === 'previous';
@@ -123,7 +127,21 @@ try {
           signatures.push([state.texts, state.rrCounter, state.messageCounter].join('|'));
           if (wanted === finalPhases[step - 1]) writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
         }
-        for (let i = 1; i < signatures.length; i++) check(signatures[i] !== signatures[i - 1], `${name}: no mechanism change before state ${i}`);
+        for (let i = 1; i < signatures.length; i++) {
+          mechanismChecks++;
+          const changed = signatures[i] !== signatures[i - 1];
+          check(changed, `${name}: no mechanism change before state ${i}`);
+          if (changed) mechanismTransitions++;
+        }
+        if (entry === 'direct' && combo.name === 'en-desktop' && [3, 5, 6].includes(step)) {
+          await sleep(PHASE_MS + REST_MS + 500);
+          const state = await page.evaluate(probe);
+          const holdName = `hold-s${step}-en-desktop`;
+          states.push({ name: holdName, entry: 'hold', ...state });
+          checkStage(state, step, finalPhases[step - 1], combo, holdName);
+          const signature = [state.texts, state.rrCounter, state.messageCounter].join('|');
+          check(signature === signatures.at(-1), `${holdName}: held reveal restarted`);
+        }
         await page.close();
       }
     }
@@ -212,9 +230,11 @@ try {
   await browser.close();
 }
 
+const entries = stageEntries.size;
 const stageStates = states.filter((state) => state.step).length;
 const deepStates = states.filter((state) => state.name?.startsWith('deep-')).length;
-const mechanismTransitions = (31 - 6) * 3 + 6 * 3;
-writeFileSync(`${out}/report.json`, JSON.stringify({ failures, entries: 36, stageStates, deepStates, mechanismTransitions, states }, null, 2));
-console.log(JSON.stringify({ failures, entries: 36, stageStates, deepStates, mechanismTransitions }, null, 2));
+const holdStates = states.filter((state) => state.entry === 'hold').length;
+const summary = { failures, entries, stageStates, deepStates, holdStates, mechanismTransitions, mechanismChecks };
+writeFileSync(`${out}/report.json`, JSON.stringify({ ...summary, states }, null, 2));
+console.log(JSON.stringify(summary, null, 2));
 process.exit(failures.length ? 1 : 0);

@@ -85,8 +85,10 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  const repeats = (index: number) => ![2, 4, 5].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
+    const repeating = repeats(step);
     phase = 0;
     if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -94,9 +96,11 @@
       timers.length = 0;
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = count * PHASE_MS + REST_MS;
-      timers.push(setTimeout(run, ms));
-      nextLap(ms);
+      if (repeating) {
+        const ms = count * PHASE_MS + REST_MS;
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
     };
     run();
     return () => timers.forEach(clearTimeout);
@@ -144,7 +148,7 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion && ![2, 4, 5].includes(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
         <text x={phone ? 18 : 30} y="58" class="label">{t('New constructed example · four DP workers', '新构造例 · 四个 DP worker')}</text>
