@@ -58,6 +58,14 @@
     foot: 'XGrammar integration pattern · constructed ms · not an SGLang timing claim.', footZh: 'XGrammar 集成模式 · 构造毫秒 · 不声称 SGLang 实测时序。',
     mobileFoot: 'Integration pattern · constructed ms.', mobileFootZh: '集成模式 · 构造毫秒。',
     phaseCount: 5, desktopH: 730, phoneH: 900,
+  }, {
+    caption: 'When mask generation exceeds GPU forward, the excess stays visible. Overlap cannot remove that dependency.',
+    captionZh: 'mask 比 GPU forward 慢时，多出的时间仍会露出。overlap 不能删掉这段等待。',
+    title: 'Overlap cannot hide the excess', titleZh: 'overlap 藏不住多出的时间',
+    mobileTitle: 'The excess stays visible', mobileTitleZh: '多出的时间仍会露出',
+    foot: 'Constructed M = 12 > G = 8 · no benchmark or production claim.', footZh: '构造 M = 12 > G = 8 · 不作性能或生产建议。',
+    mobileFoot: 'Constructed M > G · no benchmark.', mobileFootZh: '构造 M > G · 不是实测。',
+    phaseCount: 5, desktopH: 730, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -101,6 +109,7 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const timeX = $derived(phone ? 65 : 170);
   const timeScale = $derived(phone ? 14 : 30);
+  const boundaryScale = $derived(phone ? 10 : 22);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -284,6 +293,54 @@
           <text x={W / 2} y={phone ? 650 : 620} text-anchor="middle" class="result">{t('serial', '串行')} = 8 + 5 + 1 + 1 = {T.serialMs} ms</text>
           <text x={W / 2} y={phone ? 690 : 656} text-anchor="middle" class="result">{t('overlap', '重叠')} = max(8, 5) + 1 + 1 = {T.overlapMs} ms</text>
           <text x={W / 2} y={phone ? 800 : 700} text-anchor="middle" class="small strong">{phone ? t('Next: what if M > G?', '下一步：M > G 会怎样？') : t('Next: what if mask generation takes longer than GPU forward?', '下一步：mask 生成比 GPU forward 更慢会怎样？')}</text>
+        </g>
+      {/if}
+      {#if step === 6}
+        {#if phone}
+          <text x="18" y="46" class="tiny">G = GPU forward · 8 ms</text>
+          <text x="18" y="68" class="tiny">M = CPU mask · 12 ms</text>
+          <text x="18" y="90" class="tiny">A = apply · 1 ms</text>
+          <text x="18" y="112" class="tiny">S = sample + accept · 1 ms</text>
+        {:else}
+          <text x="30" y="56" class="tiny">G = GPU forward · 8 ms · M = CPU mask · 12 ms</text>
+          <text x="30" y="80" class="tiny">A = apply · 1 ms · S = sample + accept · 1 ms</text>
+        {/if}
+        <text x={phone ? 266 : 660} y={phone ? 112 : 80} text-anchor="end" class="tiny">{boundaryScale} px/ms</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text x={phone ? 20 : 30} y={phone ? 150 : 122} class="small strong">{t('SERIAL', '串行')}</text>
+          <rect data-long-serial="G" x={timeX} y={phone ? 170 : 140} width={T.gpuMs * boundaryScale} height="48" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={timeX + 6} y={phone ? 200 : 170} class="tiny">G</text>
+          <rect data-long-serial="M" x={timeX + T.gpuMs * boundaryScale} y={phone ? 170 : 140} width={T.longMaskMs * boundaryScale} height="48" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={timeX + T.gpuMs * boundaryScale + 6} y={phone ? 200 : 170} class="tiny">M</text>
+          <rect data-long-serial="A" x={timeX + (T.gpuMs + T.longMaskMs) * boundaryScale} y={phone ? 170 : 140} width={T.applyMs * boundaryScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
+          <text x={timeX + (T.gpuMs + T.longMaskMs) * boundaryScale + 3} y={phone ? 200 : 170} class="tiny">A</text>
+          <rect data-long-serial="S" x={timeX + (T.gpuMs + T.longMaskMs + T.applyMs) * boundaryScale} y={phone ? 170 : 140} width={T.sampleMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" />
+          <text x={timeX + (T.gpuMs + T.longMaskMs + T.applyMs) * boundaryScale + 3} y={phone ? 200 : 170} class="tiny">S</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={phone ? 20 : 30} y={phone ? 300 : 302} class="small strong">{t('OVERLAP', '重叠')}</text>
+          <text x={phone ? 20 : 30} y={phone ? 360 : 362} class="tiny">GPU</text>
+          <rect data-long-overlap="G" x={timeX} y={phone ? 330 : 320} width={T.gpuMs * boundaryScale} height="48" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={timeX + 6} y={phone ? 360 : 350} class="tiny">G</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={phone ? 20 : 30} y={phone ? 450 : 442} class="tiny">CPU</text>
+          <rect data-long-overlap="M" x={timeX} y={phone ? 420 : 400} width={T.longMaskMs * boundaryScale} height="48" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x={timeX + 6} y={phone ? 450 : 430} class="tiny">M</text>
+          <rect data-exposed-mask x={timeX + T.gpuMs * boundaryScale} y={phone ? 420 : 400} width={T.exposedMaskMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="4 3" />
+          <text x={timeX + T.gpuMs * boundaryScale} y={phone ? 400 : 388} class="tiny">{t('M − G = 4 ms exposed', '露出 M − G = 4 ms')}</text>
+          <line x1={timeX + T.longMaskMs * boundaryScale} y1={phone ? 310 : 300} x2={timeX + T.longMaskMs * boundaryScale} y2={phone ? 588 : 570} stroke="var(--muted)" stroke-dasharray="4 3" />
+          <text x={timeX + T.longMaskMs * boundaryScale - 8} y={phone ? 508 : 500} text-anchor="end" class="tiny">{t('both ready', '两者就绪')}</text>
+          <rect data-long-overlap="A" x={timeX + T.longMaskMs * boundaryScale} y={phone ? 520 : 480} width={T.applyMs * boundaryScale} height="48" rx="3" fill="var(--panel)" stroke="var(--muted)" />
+          <text x={timeX + T.longMaskMs * boundaryScale + 3} y={phone ? 550 : 510} class="tiny">A</text>
+          <rect data-long-overlap="S" x={timeX + (T.longMaskMs + T.applyMs) * boundaryScale} y={phone ? 520 : 480} width={T.sampleMs * boundaryScale} height="48" rx="3" fill="var(--bg)" stroke="var(--eos)" />
+          <text x={timeX + (T.longMaskMs + T.applyMs) * boundaryScale + 3} y={phone ? 550 : 510} class="tiny">S</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 650 : 620} text-anchor="middle" class="result">{t('serial', '串行')} = 8 + 12 + 1 + 1 = {T.longSerialMs} ms</text>
+          <text x={W / 2} y={phone ? 690 : 656} text-anchor="middle" class="result">{t('overlap', '重叠')} = max(8, 12) + 1 + 1 = {T.longOverlapMs} ms</text>
+          <text x={W / 2} y={phone ? 740 : 682} text-anchor="middle" class="result">{t('exposed', '露出')} = 12 − 8 = {T.exposedMaskMs} ms</text>
+          <text x={W / 2} y={phone ? 800 : 708} text-anchor="middle" class="small strong">{t('Apply still waits for the mask endpoint.', 'apply 仍要等待 mask 终点。')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

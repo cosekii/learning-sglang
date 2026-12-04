@@ -254,3 +254,50 @@ $$T_{overlap}=\max(G,M)+A+S=\max(8,5)+1+1=10\ \mathrm{ms}$$
 第 7 步让 mask 时间超过 GPU forward，看看 overlap 仍留下哪段等待。
 
 来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/using_xgrammar/engine_integration.md:28-67`。
+
+## 第 7 步 · overlap 藏不住多出的时间
+
+**一句话。** CPU mask 生成比 GPU forward 更慢时，多出的 CPU 时间仍会留在 apply 开始前。
+
+### 图上是什么
+
+- 四个操作不变，但 $M$ 从 5 增加到 12 构造毫秒，$G=8$、$A=1$、$S=1$ 保持不变。
+- 串行总时长变为 $8+12+1+1=22$ ms，重叠总时长为 $\max(8,12)+1+1=14$ ms。
+- GPU forward 比 mask 早 4 毫秒结束。apply 在 mask 终点等待，$M-G=4$ ms 的区域仍然露出。
+- 动画先出现串行链，再出现两个独立起点，最后显示露出区域和总时长。
+
+### 公式与符号
+
+$$T_{serial}=8+12+1+1=22\ \mathrm{ms}$$
+
+$$T_{overlap}=\max(8,12)+1+1=14\ \mathrm{ms}$$
+
+$$T_{exposed}=M-G=12-8=4\ \mathrm{ms},\qquad M>G$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $M$ | 更长的 CPU mask 生成 | 本边界例构造为 12 ms |
+| $G$ | GPU forward | 沿用第 6 步的 8 ms |
+| $T_{exposed}$ | GPU 结束后仍未完成的 mask 时间 | $M>G$ 时为 $M-G$ |
+| $A,S$ | apply，再采样并接受 | 仍要等待 mask 终点 |
+
+### 代入图上的数
+
+| 数量 | 计算 | 结果 |
+|---|---|---:|
+| 串行总时长 | $8+12+1+1$ | 22 ms |
+| 重叠总时长 | $\max(8,12)+1+1$ | 14 ms |
+| 被重叠的 mask 工作 | $\min(8,12)$ | 8 ms |
+| 露出的 mask 工作 | $12-8$ | 4 ms |
+
+overlap 藏住 8 毫秒 mask 工作，不是全部 12 毫秒。apply 需要两个输入的依赖不变。$G$ 和 $M$ 改变时露出量也会改变，所以 14 ms 不是通用提速结论。
+
+### 范围
+
+这是构造边界例，不是基准结果或生产建议。编译队列、异步 GPU 时序和 speculative-verify 调度**不在本步展开**。
+
+### 接下来
+
+本章在依赖地图收尾：缓存局部判断、保留父状态、重叠独立工作，然后在 apply 前会合。这里不引出下一章问题。
+
+来源：`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/using_xgrammar/engine_integration.md:44-67`。

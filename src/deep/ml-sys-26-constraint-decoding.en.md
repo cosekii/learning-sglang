@@ -254,3 +254,50 @@ These are constructed durations using XGrammar's integration pattern, not measur
 Step 7 increases the mask duration beyond GPU forward to show which waiting overlap cannot remove.
 
 Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/using_xgrammar/engine_integration.md:28-67`.
+
+## Step 7 · Overlap cannot hide the excess
+
+**One sentence.** When CPU mask generation takes longer than GPU forward, the excess CPU time remains exposed before apply can start.
+
+### On the stage
+
+- The four operations stay in place, but $M$ increases from 5 to 12 constructed milliseconds while $G=8$, $A=1$ and $S=1$ stay fixed.
+- Serial time is now $8+12+1+1=22$ ms. Overlap time is $\max(8,12)+1+1=14$ ms.
+- GPU forward ends four milliseconds before the mask. Apply waits at the mask endpoint, and the $M-G=4$ ms region remains visible.
+- The phases reveal the serial chain, the two independent starts, then the exposed region and final totals.
+
+### Formula and symbols
+
+$$T_{serial}=8+12+1+1=22\ \mathrm{ms}$$
+
+$$T_{overlap}=\max(8,12)+1+1=14\ \mathrm{ms}$$
+
+$$T_{exposed}=M-G=12-8=4\ \mathrm{ms},\qquad M>G$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Longer CPU mask generation | Constructed as 12 ms for this boundary case |
+| $G$ | GPU forward | Held at 8 ms from Step 6 |
+| $T_{exposed}$ | Mask time left after GPU forward ends | $M-G$ when $M>G$ |
+| $A,S$ | Apply, then sample and accept | Still wait for the mask endpoint |
+
+### The numbers on the stage
+
+| Quantity | Computation | Result |
+|---|---|---:|
+| Serial total | $8+12+1+1$ | 22 ms |
+| Overlap total | $\max(8,12)+1+1$ | 14 ms |
+| Overlapped mask work | $\min(8,12)$ | 8 ms |
+| Exposed mask work | $12-8$ | 4 ms |
+
+Overlap hides eight milliseconds of mask work, not all twelve. It preserves the dependency that apply needs both inputs. Different $G$ and $M$ values change the exposed amount, so the 14 ms total is not a general speedup.
+
+### Scope
+
+This is a constructed boundary example, not a benchmark or production recommendation. Compilation queues, asynchronous GPU timing and speculative-verify scheduling are **not expanded in this deep dive**.
+
+### Next
+
+The chapter closes on the dependency map: cache local decisions, retain parent state, overlap independent work, and still wait at apply. No next chapter question is introduced.
+
+Sources: `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/using_xgrammar/engine_integration.md:44-67`.
