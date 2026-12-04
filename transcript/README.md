@@ -70,7 +70,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 26 | [Constraint decoding and structured outputs](ml-sys/26-constraint-decoding.md) | 7 |
 | ml-sys | 27 | [DP attention and KV capacity](ml-sys/27-dp-attention.md) | 7 |
 | ml-sys | 28 | [DP attention request balancing](ml-sys/28-dp-attention-load-balancing.md) | 6 |
-| ml-sys | 29 | [The token round trip through MoE experts](ml-sys/29-expert-parallel-dispatch.md) | 1 |
+| ml-sys | 29 | [The token round trip through MoE experts](ml-sys/29-expert-parallel-dispatch.md) | 6 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |
@@ -95,5 +95,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 22 | [What Home counted](voxt/what-home-counted.md) | 6 |
 | voxt | 23 | [The pill while you speak](voxt/floating-pill.md) | 7 |
 | voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 4 |
-| voxt | 25 | [What leaves for the benchmark](voxt/dictation-collection.md) (draft, pending visual review) | 4 |
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |

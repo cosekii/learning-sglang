@@ -10,14 +10,59 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Four tokens choose two experts each, making eight jobs. Those experts sit on two different GPUs.',
-    captionZh: '4 个 token 各选 2 个专家，共 8 份工作。专家分布在两张 GPU 上。',
+    caption: `${C.tokens} tokens choose ${D.topK} experts each, making ${C.assignments} jobs. Those experts sit on ${D.worldSize} different GPUs.`,
+    captionZh: `${C.tokens} 个 token 各选 ${D.topK} 个专家，共 ${C.assignments} 份工作。专家分布在 ${D.worldSize} 张 GPU 上。`,
     title: 'One token needs experts on two GPUs', titleZh: '一个 token 需要两张卡上的专家',
     mobileTitle: 'Experts on two GPUs', mobileTitleZh: '专家在两张卡上',
     foot: 'Constructed placement · expert weights stay on their assigned GPUs.',
     footZh: '构造布局 · 专家权重留在各自 GPU 上。',
     mobileFoot: 'Constructed placement · weights stay put.', mobileFootZh: '构造布局 · 权重不移动。',
     phaseCount: 6, desktopH: 600, phoneH: 900,
+  }, {
+    caption: `The router gives every token ${D.topK} experts and ${D.topK} weights. These constructed weights sum to one per token.`,
+    captionZh: `router 给每个 token 选 ${D.topK} 个专家并配权重。本例每个 token 的权重和为 1。`,
+    title: 'The router chooses experts and weights', titleZh: 'router 选出专家和权重',
+    mobileTitle: 'Experts + weights', mobileTitleZh: '专家与权重',
+    foot: 'Constructed top-2 output · renormalize enabled in this example.',
+    footZh: '构造的 top-2 输出 · 本例启用 renormalize。',
+    mobileFoot: 'Constructed output · weights renormalized.', mobileFootZh: '构造输出 · 权重已归一化。',
+    phaseCount: 6, desktopH: 600, phoneH: 700,
+  }, {
+    caption: `Dispatch copies each activation to its selected experts. ${C.remote} copies cross GPUs; ${C.local} stay local.`,
+    captionZh: `dispatch 把每份激活复制给选中的专家。${C.remote} 份跨卡，${C.local} 份留在本卡。`,
+    title: 'Dispatch delivers activations to expert GPUs', titleZh: 'dispatch 把激活送到专家所在卡',
+    mobileTitle: 'Activations to experts', mobileTitleZh: '激活发往专家',
+    foot: 'Normal DeepEP dispatch · constructed routes; no KV movement or timing measured.',
+    footZh: 'normal DeepEP dispatch · 构造路由 · 不搬 KV，也不测耗时。',
+    mobileFoot: 'Constructed dispatch · KV and time stay unmeasured.', mobileFootZh: '构造 dispatch · 不搬 KV，不测时。',
+    phaseCount: 6, desktopH: 630, phoneH: 1000,
+  }, {
+    caption: `Each selected expert computes one output per input row. ${C.assignments} rows produce ${C.assignments} expert outputs.`,
+    captionZh: `每个选中的专家为每行输入算一份输出。${C.assignments} 行输入得到 ${C.assignments} 份专家输出。`,
+    title: 'Each expert computes its assigned rows', titleZh: '每个专家计算分到的行',
+    mobileTitle: 'One output per row', mobileTitleZh: '每行一份输出',
+    foot: 'Constructed expert calls · internal expert math and timings are not expanded.',
+    footZh: '构造专家调用 · 不展开专家内部公式与耗时。',
+    mobileFoot: 'Constructed calls · expert internals not expanded.', mobileFootZh: '构造调用 · 不展开专家内部。',
+    phaseCount: 6, desktopH: 630, phoneH: 960,
+  }, {
+    caption: `Each GPU weights its expert outputs per token. ${C.remote} remote weighted parts return home.`,
+    captionZh: `每卡按 token 给专家输出乘权重。${C.remote} 份远端加权部分返回原卡。`,
+    title: 'Weight each GPU’s part before returning it', titleZh: '先算每卡的加权部分，再返回',
+    mobileTitle: 'Weight · return parts', mobileTitleZh: '加权 · 返回部分',
+    foot: 'Normal DeepEP combine · one selected expert per GPU per token in this example.',
+    footZh: 'normal DeepEP combine · 本例每 token 在每卡选一个专家。',
+    mobileFoot: 'Constructed combine · one choice per GPU.', mobileFootZh: '构造 combine · 每卡一个选择。',
+    phaseCount: 7, desktopH: 650, phoneH: 1000,
+  }, {
+    caption: `Each token adds its local and remote weighted parts. ${C.assignments} expert outputs become ${C.tokens} token outputs.`,
+    captionZh: `每个 token 相加本地与远端的加权部分。${C.assignments} 份专家输出合成 ${C.tokens} 份 token 输出。`,
+    title: 'Two weighted parts become one token output', titleZh: '两份加权部分合成一份 token 输出',
+    mobileTitle: 'Two parts → one output', mobileTitleZh: '两份部分 → 一份输出',
+    foot: 'Constructed summary · no load-balance or performance guarantee.',
+    footZh: '构造总结 · 不保证负载均衡或性能收益。',
+    mobileFoot: 'Constructed summary · no performance claim.', mobileFootZh: '构造总结 · 不断言性能。',
+    phaseCount: 6, desktopH: 630, phoneH: 800,
   }];
   let step = $state(0);
   $effect(() => {
@@ -40,8 +85,10 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  const repeats = (index: number) => [2, 4].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
+    const repeating = repeats(step);
     phase = 0;
     if (reduceMotion) { phase = count - 1; return; }
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -49,9 +96,11 @@
       timers.length = 0;
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      const ms = count * PHASE_MS + REST_MS;
-      timers.push(setTimeout(run, ms));
-      nextLap(ms);
+      if (repeating) {
+        const ms = count * PHASE_MS + REST_MS;
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
     };
     run();
     return () => timers.forEach(clearTimeout);
@@ -67,6 +116,9 @@
     return row;
   };
   const weight = (value: number) => value.toFixed(1);
+  const spotlight = D.routes[0];
+  const spotlightLocal = spotlight.choices.find((choice) => choice.gpu === spotlight.origin)!;
+  const spotlightRemote = spotlight.choices.find((choice) => choice.gpu !== spotlight.origin)!;
   const sceneGpu = (rank: number, y = 140, h = 330, gap = 30) => phone
     ? { x: 18, y: y + rank * (h + gap), w: 264, h }
     : { x: 25 + rank * 360, y, w: 320, h };
@@ -75,10 +127,10 @@
     const gpu = destination ? assignment.gpu : assignment.origin;
     const p = sceneGpu(gpu, 150, 340, 40);
     return {
-      x: p.x + 18,
+      x: p.x + (phone ? 128 : 150),
       y: destination
-        ? p.y + 104 + (assignment.expert % 2) * 105
-        : p.y + 230 + routeIndex * 45,
+        ? p.y + 62 + (assignment.expert % 2) * 105
+        : p.y + 208 + routeIndex * 45,
     };
   };
   const contributionPoint = (assignment: (typeof A)[number], destination: boolean) => {
@@ -86,10 +138,10 @@
     const gpu = destination ? assignment.origin : assignment.gpu;
     const p = sceneGpu(gpu, 150, 340, 40);
     return {
-      x: p.x + 18,
+      x: p.x + (phone ? 128 : 150),
       y: destination
-        ? p.y + 240 + routeIndex * 45
-        : p.y + 104 + (assignment.expert % 2) * 105,
+        ? p.y + 208 + routeIndex * 45
+        : p.y + 62 + (assignment.expert % 2) * 105,
     };
   };
 </script>
@@ -97,13 +149,13 @@
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
-      {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('EP = different experts on different GPUs', 'EP = 不同专家放在不同 GPU 上') : t('Expert parallelism (EP) = different expert networks on different GPUs', '专家并行（EP）= 把不同专家网络放在不同 GPU 上')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('4 tokens × 2 = 8 jobs · 2 GPUs', '4 个 token × 2 = 8 份工作 · 2 张卡') : t('4 tokens × 2 choices = 8 expert jobs · 2 GPUs × 2 experts', '4 个 token × 2 个选择 = 8 份专家工作 · 2 张卡 × 2 个专家')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('token activation', 'token 激活')} <tspan fill="var(--gen)">■</tspan> {t('expert weights', '专家权重')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('MoE = several experts · EP = different GPUs', 'MoE = 多套专家 · EP 分到不同卡') : t('Mixture of Experts (MoE) = several expert networks · EP puts them on different GPUs', 'Mixture of Experts（MoE）= 多套专家网络 · EP 把不同专家放到不同 GPU')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`${C.tokens} tokens × ${D.topK} = ${C.assignments} jobs · ${D.worldSize} GPUs`, `${C.tokens} 个 token × ${D.topK} = ${C.assignments} 份工作 · ${D.worldSize} 张卡`) : t(`${C.tokens} tokens × ${D.topK} choices = ${C.assignments} expert jobs · ${D.worldSize} GPUs × ${D.expertsPerGpu} experts`, `${C.tokens} 个 token × ${D.topK} 个选择 = ${C.assignments} 份专家工作 · ${D.worldSize} 张卡 × ${D.expertsPerGpu} 个专家`)}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {phone ? t('activation', '激活') : t('token activation', 'token 激活')} <tspan fill="var(--gen)">■</tspan> {phone ? t('expert parameters', '专家参数') : t('expert weights = network parameters', '专家权重 = 网络参数')}</text>
         {#each [0, 1] as gpu}
           {@const p = sceneGpu(gpu)}
           <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -121,14 +173,14 @@
           {/each}
         {/each}
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text x={W / 2} y={phone ? 842 : 520} text-anchor="middle" class="result">t0 → E0 · GPU 0 + E2 · GPU 1</text>
+          <text x={W / 2} y={phone ? 842 : 520} text-anchor="middle" class="result">{spotlight.token} → E{spotlightLocal.expert} · GPU {spotlightLocal.gpu} + E{spotlightRemote.expert} · GPU {spotlightRemote.gpu}</text>
           <text x={W / 2} y={phone ? 872 : 554} text-anchor="middle" class="small">{t('How do x0 and its expert result cross?', 'x0 和专家结果怎样跨卡往返？')}</text>
         </g>
       {/if}
 
       {#if step === 1}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('router = choose experts + weights', 'router = 选专家并配权重') : t('router = chooses experts and a weight for each choice', 'router = 给每个 token 选专家，并给每个选择配权重')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('top 2 · weights sum to 1', 'top 2 · 权重之和为 1') : t('Constructed top-2 output · each row’s weights sum to 1', '构造的 top-2 输出 · 每行权重之和为 1')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('routing weight = output share · not stored weights', '路由权重 = 输出占比 · 不是专家参数') : t('routing weight = an expert output’s share, not the expert’s stored weights', '路由权重 = 专家输出所占的份额，不是专家保存的权重参数')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`Constructed top ${D.topK} · these weights sum to 1`, `构造 top ${D.topK} · 本例权重和为 1`) : t(`Constructed top-${D.topK} output · each row’s weights sum to 1`, `构造的 top-${D.topK} 输出 · 每行权重之和为 1`)}</text>
         <text data-router-count x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">{Math.min(phase, 4) * 2} / {C.assignments} {t('assignments', '个选择')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('selected expert and weight', '选中的专家与权重')}</text>
         {#each D.routes as route, i}
@@ -139,15 +191,15 @@
             <text data-route-row={route.token} x={phone ? 32 : 170} y={y + (phone ? 55 : 27)} class="tiny">E{route.choices[0].expert} · {weight(route.choices[0].weight)} + E{route.choices[1].expert} · {weight(route.choices[1].weight)}</text>
             <text x={phone ? 32 : 170} y={y + (phone ? 80 : 53)} class="tiny">{weight(route.choices[0].weight)} + {weight(route.choices[1].weight)} = 1</text>
           {:else}
-            <text x={phone ? 32 : 170} y={y + 27} class="tiny">{t('waiting for two choices', '等待两个选择')}</text>
+            <text x={phone ? 32 : 170} y={y + (phone ? 55 : 53)} class="tiny">{t('waiting for two choices', '等待两个选择')}</text>
           {/if}
         {/each}
-        <text x={W / 2} y={phone ? 630 : 520} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>4 × 2 = {C.assignments} {t('expert assignments', '个专家选择')}</text>
+        <text x={W / 2} y={phone ? 630 : 520} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{C.tokens} × {D.topK} = {C.assignments} {t('expert assignments', '个专家选择')}</text>
       {/if}
 
       {#if step === 2}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('dispatch = activations go to expert GPUs', 'dispatch = 激活发往专家所在卡') : t('dispatch = move activations to the selected experts’ GPUs', 'dispatch = 把激活送到所选专家所在的 GPU')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('1 remote + 1 local choice per token', '每 token：1 个远端 + 1 个本地') : t('One remote choice per token · local choices do not cross', '每个 token 有一个远端选择 · 本地选择不跨卡')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`${C.remote / C.tokens} remote + ${C.local / C.tokens} local per token`, `每 token：${C.remote / C.tokens} 远端 + ${C.local / C.tokens} 本地`) : t('One remote choice per token · local choices do not cross', '每个 token 有一个远端选择 · 本地选择不跨卡')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('activation moving to an expert', '发往专家的激活')}</text>
         {#each [0, 1] as gpu}
           {@const p = sceneGpu(gpu, 150, 340, 40)}
@@ -161,25 +213,27 @@
             <text x={p.x + 18} y={p.y + 224 + i * 45} class="tiny">{route.token} · {route.activation}</text>
           {/each}
         {/each}
-        {#each A.filter((assignment) => assignment.remote) as assignment}
-          {@const start = remotePoint(assignment, false)}
-          {@const end = remotePoint(assignment, true)}
-          {@const arrived = phase >= (assignment.origin === 0 ? 1 : 2)}
-          {@const point = arrived ? end : start}
-          <g data-dispatch-token={assignment.token} transform={`translate(${point.x} ${point.y})`} class="moving">
-            <rect width={phone ? 116 : 132} height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="10" y="22" class="tiny strong">{assignment.activation} → E{assignment.expert}</text>
-          </g>
-        {/each}
-        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text data-dispatch-count x={W / 2} y={phone ? 900 : 565} text-anchor="middle" class="result">4 local + 4 cross = {C.assignments} {t('expert rows', '个专家输入行')}</text>
-          <text x={W / 2} y={phone ? 930 : 600} text-anchor="middle" class="small">{phone ? t('Activations cross · attention KV stays home', '激活跨卡 · attention KV 留原卡') : t('Only current activations cross; attention KV stays with its request.', '只有当前激活跨卡；attention KV 留在原请求所在卡。')}</text>
+        {#key lap}
+          {#each A.filter((assignment) => assignment.remote) as assignment, i}
+            {@const start = remotePoint(assignment, false)}
+            {@const end = remotePoint(assignment, true)}
+            {@const arrived = phase >= i + 1}
+            {@const point = arrived ? end : start}
+            <g data-dispatch-token={assignment.token} data-arrived={arrived} transform={`translate(${point.x} ${point.y})`} class="moving">
+              <rect width={phone ? 116 : 132} height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+              <text x="10" y="22" class="tiny strong">{assignment.activation} → E{assignment.expert}</text>
+            </g>
+          {/each}
+        {/key}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text data-dispatch-count x={W / 2} y={phone ? 905 : 550} text-anchor="middle" class="result">{C.local} local + {C.remote} cross = {C.assignments} {t('expert rows', '个专家输入行')}</text>
+          <text x={W / 2} y={phone ? 940 : 585} text-anchor="middle" class="small">{phone ? t('Activations + expert ids/weights move · KV stays', '激活 + 专家编号/权重移动 · KV 留原卡') : t('Dispatch carries activations and routing data; attention KV stays with its request.', 'dispatch 携带激活与路由数据；attention KV 留在原请求所在卡。')}</text>
         </g>
       {/if}
 
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Each expert writes 2 outputs', '每个专家写 2 份输出') : t('Each expert reads its assigned rows and writes one output per row', '每个专家读取分到的行，并为每行写一份输出')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('2 rows each · constructed, not guaranteed', '各 2 行 · 构造例，不作保证') : t('Constructed equal groups · 2 rows per expert, not a load guarantee', '构造的均匀分组 · 每专家 2 行，不是负载保证')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t(`f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert} output for ${spotlight.activation}`, `f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert} 对 ${spotlight.activation} 的输出`) : t(`f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert}’s output for input ${spotlight.activation} · one output per row`, `f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert} 对输入 ${spotlight.activation} 的输出 · 每行一份输出`)}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`${C.perExpert} rows each · constructed, not guaranteed`, `各 ${C.perExpert} 行 · 构造例，不作保证`) : t(`Constructed equal groups · ${C.perExpert} rows per expert, not a load guarantee`, `构造的均匀分组 · 每专家 ${C.perExpert} 行，不是负载保证`)}</text>
         <text data-expert-output-count x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">{Math.min(phase, 4) * 2} / {C.assignments} {t('outputs', '份输出')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('input row', '输入行')} <tspan fill="var(--gen)">■</tspan> {t('expert output', '专家输出')}</text>
         {#each [0, 1, 2, 3] as expert}
@@ -195,43 +249,45 @@
             <text x={p.x + 26} y={y + 84} class="tiny">{t('waiting to compute', '等待计算')}</text>
           {/if}
         {/each}
-        <text x={W / 2} y={phone ? 900 : 570} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>8 {t('rows in', '行输入')} → 8 {t('expert outputs', '份专家输出')}</text>
+        <text x={W / 2} y={phone ? 910 : 570} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{C.assignments} {t('rows in', '行输入')} → {C.assignments} {t('expert outputs', '份专家输出')}</text>
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Weight outputs · return them home', '输出乘权重 · 送回原卡') : t('Normal DeepEP weights local expert outputs before combine returns them', 'normal DeepEP 先给本地专家输出乘权重，再由 combine 送回')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Each result keeps its token id', '每份结果保留 token 身份') : t('Every contribution keeps its original token identity', '每份贡献都保留原 token 的身份')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {t('weighted contribution returning home', '加权贡献返回原卡')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Weight outputs · return remote parts', '输出乘权重 · 返回远端部分') : t('Weight expert outputs, then add rows belonging to the same token', '给专家输出乘权重，再相加属于同一 token 的行')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('One choice per GPU per token here', '本例每 token 在每卡选一个专家') : t('One selected expert per GPU per token here · each weighted part has one term', '本例每 token 在每卡选一个专家 · 每份加权部分只有一项')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {t('weighted per-GPU part returning home', '每卡加权部分返回原卡')}</text>
         {#each [0, 1] as gpu}
           {@const p = sceneGpu(gpu, 150, 340, 40)}
           <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
           <text x={p.x + 16} y={p.y + 30} class="small strong">GPU {gpu}</text>
           {#each gpuExperts(gpu) as expert}
-            <text x={p.x + 18} y={p.y + 82 + (expert % 2) * 105} class="tiny strong">E{expert} · {phase >= 1 ? `${weight(localRow(expert).weight)}·f${expert}(${localRow(expert).activation})` : t('weighted outputs', '加权输出')}</text>
+            <text x={p.x + 18} y={p.y + 82 + (expert % 2) * 105} class="tiny strong">E{expert} · {phase >= 1 ? `${weight(localRow(expert).weight)}·f${expert}(${localRow(expert).activation})` : t('waiting to weight', '等待乘权重')}</text>
           {/each}
           {#each D.routes.filter((route) => route.origin === gpu) as route, i}
             <text x={p.x + 18} y={p.y + 224 + i * 45} class="tiny">{route.token} · {t('original position', '原位置')}</text>
           {/each}
         {/each}
-        {#each A.filter((assignment) => assignment.remote) as assignment}
-          {@const start = contributionPoint(assignment, false)}
-          {@const end = contributionPoint(assignment, true)}
-          {@const arrived = phase >= (assignment.origin === 0 ? 2 : 3)}
-          {@const point = arrived ? end : start}
-          <g data-contribution={assignment.token} transform={`translate(${point.x} ${point.y})`} class="moving" opacity={phase >= 1 ? 1 : 0}>
-            <rect width={phone ? 138 : 152} height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="9" y="22" class="tiny strong">{weight(assignment.weight)}·f{assignment.expert}({assignment.activation})</text>
-          </g>
-        {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text data-return-count x={W / 2} y={phone ? 900 : 565} text-anchor="middle" class="result">4 {t('remote contributions returned', '份远端贡献已返回')}</text>
-          <text x={W / 2} y={phone ? 930 : 600} text-anchor="middle" class="small">0.4·f2(x0) → t0 · 0.5·f0(x2) → t2</text>
+        {#key lap}
+          {#each A.filter((assignment) => assignment.remote) as assignment, i}
+            {@const start = contributionPoint(assignment, false)}
+            {@const end = contributionPoint(assignment, true)}
+            {@const arrived = phase >= i + 2}
+            {@const point = arrived ? end : start}
+            <g data-contribution={assignment.token} data-returned={arrived} transform={`translate(${point.x} ${point.y})`} class="returning" opacity={phase >= 1 ? 1 : 0}>
+              <rect width={phone ? 124 : 152} height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+              <text x="9" y="22" class="tiny strong">{weight(assignment.weight)}·f{assignment.expert}({assignment.activation})</text>
+            </g>
+          {/each}
+        {/key}
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text data-return-count x={W / 2} y={phone ? 905 : 550} text-anchor="middle" class="result">{C.remote} {t('remote weighted parts returned', '份远端加权部分已返回')}</text>
+          <text x={W / 2} y={phone ? 940 : 590} text-anchor="middle" class="small">{spotlight.token} · GPU {spotlightRemote.gpu} {t('part', '部分')} = {weight(spotlightRemote.weight)}·f{spotlightRemote.expert}({spotlight.activation})</text>
         </g>
       {/if}
 
       {#if step === 5}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('combine = add contributions per token', 'combine = 按 token 把贡献相加') : t('combine = add weighted expert contributions at each original token', 'combine = 在原 token 位置把加权专家贡献相加')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Weights stay · activations + results cross', '权重不动 · 激活和结果跨卡') : t('Expert weights stayed put · only activations and results crossed', '专家权重未移动 · 只有激活和结果跨卡')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('combine = local part + remote part', 'combine = 本地部分 + 远端部分') : t('combine = add each token’s local and remote weighted parts', 'combine = 相加每个 token 的本地与远端加权部分')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Weights stay · activations, routes + results move', '权重不动 · 激活、路由数据与结果移动') : t('Expert weights stayed put · activations, routing data and results moved', '专家权重未移动 · 激活、路由数据与结果发生移动')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('final token output', '最终 token 输出')}</text>
         {#each D.routes as route, i}
           {@const y = phone ? 140 + i * 130 : 140 + i * 92}
@@ -239,15 +295,15 @@
           <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 108 : 74} rx="9" fill={visible ? 'var(--accent-soft)' : 'var(--bg)'} stroke={visible ? 'var(--accent)' : 'var(--line)'} />
           <text x={phone ? 32 : 48} y={y + 28} class="small strong">{route.token} · {t('original position', '原位置')}</text>
           {#if visible}
-            <text data-final-output={route.token} x={phone ? 32 : 160} y={y + (phone ? 57 : 28)} class="tiny strong">y{i} = {weight(route.choices[0].weight)}·f{route.choices[0].expert}({route.activation}) + {weight(route.choices[1].weight)}·f{route.choices[1].expert}({route.activation})</text>
-            <text x={phone ? 32 : 160} y={y + (phone ? 84 : 55)} class="tiny">2 {t('contributions', '份贡献')} → 1 {t('token output', '份 token 输出')}</text>
+            <text data-final-output={route.token} x={phone ? 32 : 220} y={y + (phone ? 57 : 28)} class="tiny strong">y{i} = {weight(route.choices[0].weight)}·f{route.choices[0].expert}({route.activation}) + {weight(route.choices[1].weight)}·f{route.choices[1].expert}({route.activation})</text>
+            <text x={phone ? 32 : 220} y={y + (phone ? 84 : 55)} class="tiny">GPU {route.choices[0].gpu} {t('part', '部分')} + GPU {route.choices[1].gpu} {t('part', '部分')} → 1 {t('token output', '份 token 输出')}</text>
           {:else}
-            <text x={phone ? 32 : 160} y={y + 28} class="tiny">{t('waiting for both contributions', '等待两份贡献')}</text>
+            <text x={phone ? 32 : 220} y={y + (phone ? 57 : 55)} class="tiny">{t('waiting for both weighted parts', '等待两份加权部分')}</text>
           {/if}
         {/each}
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text data-final-count x={W / 2} y={phone ? 690 : 540} text-anchor="middle" class="result">8 {t('expert outputs', '份专家输出')} → 4 {t('token outputs', '份 token 输出')}</text>
-          <text x={W / 2} y={phone ? 730 : 575} text-anchor="middle" class="small">{phone ? t('2 rows each here · other batches may differ', '本例各 2 行 · 其他批次可不同') : t('This example has 2 rows per expert; other batches can be uneven.', '本例每个专家 2 行；其他批次可以不均匀。')}</text>
+          <text data-final-count x={W / 2} y={phone ? 690 : 540} text-anchor="middle" class="result">{C.assignments} {t('expert outputs', '份专家输出')} → {C.tokens} {t('token outputs', '份 token 输出')}</text>
+          <text x={W / 2} y={phone ? 730 : 575} text-anchor="middle" class="small">{phone ? t(`${C.perExpert} rows each here · other batches may differ`, `本例各 ${C.perExpert} 行 · 其他批次可不同`) : t(`This example has ${C.perExpert} rows per expert; other batches can be uneven.`, `本例每个专家 ${C.perExpert} 行；其他批次可以不均匀。`)}</text>
         </g>
       {/if}
 
@@ -265,7 +321,8 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: none; }
-  .moving { transition: transform 650ms ease; }
+  .moving { transition: opacity 250ms ease; }
+  .returning { transition: opacity 250ms ease; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
@@ -276,5 +333,5 @@
     .tiny { font-size: 11px; }
     .result { font-size: 13px; }
   }
-  @media (prefers-reduced-motion: reduce) { .moving { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .moving, .returning { transition: none; } }
 </style>

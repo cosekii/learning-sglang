@@ -13,13 +13,37 @@ export const deep = await deepFor('ml-sys-29-expert-parallel-dispatch');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 constructs four token activations and four experts on two GPUs. GPU 0 holds E0 and E1 with tokens t0 and t1; GPU 1 holds E2 and E3 with tokens t2 and t3. Each token will select two experts, so the batch has `4 × 2 = 8` expert jobs. The expert weights remain on their assigned GPUs. This is the placement and motivating problem, not a memory or speed measurement.
+Step 1 constructs four token activations and four experts on two GPUs. Mixture of Experts (MoE) means that a layer contains several expert networks, and a router selects a few for each token. GPU 0 holds E0 and E1 with tokens t0 and t1; GPU 1 holds E2 and E3 with tokens t2 and t3. Each token will select two experts, so the batch has `4 × 2 = 8` expert jobs. The expert weights remain on their assigned GPUs. This is the placement and motivating problem, not a memory or speed measurement.
+
+Step 2 gives the constructed router output. The choices are t0: E0 0.6 and E2 0.4; t1: E1 0.7 and E3 0.3; t2: E0 0.5 and E2 0.5; t3: E1 0.2 and E3 0.8. These routing weights say how much each expert output contributes; they are not the expert networks' stored parameters. Each row sums to one because this example enables `renormalize`, which divides selected weights by their sum. Other router configurations need not normalize them. The example does not use measured logits or choose a model-specific router. Sources: `moe/topk.py:38-56,259-324` at `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`.
+
+Step 3 dispatches one local and one remote activation row per token. Four rows cross GPUs and four stay local, giving every expert two input rows. Normal DeepEP also carries `topk_idx` and `topk_weights`, so the stage calls out activations and routing data rather than claiming that only activations move. Attention KV remains with the request. Sources: `ep_moe/token_dispatcher.py:170-216,219-309` and `ep_moe/kernels.py:21-49`.
+
+Step 4 applies each selected expert network to its assigned rows. E0 and E2 both read x0 and x2; E1 and E3 both read x1 and x3. The eight outputs remain separate as `f_e(x_i)`, meaning expert `e`'s output for token `i`; for example, `f0(x0)` is E0's output for input x0. Two rows per expert is a deliberately balanced construction, not a guarantee about another batch. The chapter names the expert operation but does not expand its internal matrix math. Sources: zero-to-sglang Part III Chapter 4 §4.2–4.3 and the reordered normal-DeepEP rows in `ep_moe/token_dispatcher.py:184-216,272-309`.
+
+Step 5 follows normal `combine_a`. On each GPU, the post-reorder kernel multiplies selected outputs by their routing weights and sums rows belonging to the same source token. `combine_b` then calls `buffer.combine` with the saved dispatch handle. This example selects one expert per GPU per token, so each per-GPU weighted part has one term. Only the four remote parts travel in the arrows; the four local parts do not cross the network. Sources: `ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`.
+
+Step 6 adds the local and remote parts for each original token. For example, `y0 = 0.6·f0(x0) + 0.4·f2(x0)`. Four such additions use all eight expert outputs and restore four token outputs. The figure gives the mathematical parts without assigning DeepEP's internal network reduction to a particular GPU. The chapter closes without a follow-up question and does not compare EP backends, measure communication time or claim a speedup.
+
+Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步构造四个 token 激活和两张 GPU 上的四个专家。GPU 0 保存 E0、E1，持有 t0、t1；GPU 1 保存 E2、E3，持有 t2、t3。每个 token 将选择两个专家，因此这批有 `4 × 2 = 8` 份专家工作。专家权重留在各自 GPU 上。这一步只给布局与问题，不测量显存或速度。
+第 1 步构造四个 token 激活和两张 GPU 上的四个专家。Mixture of Experts（MoE）表示一层里有多套专家网络，router 为每个 token 选择其中几套。GPU 0 保存 E0、E1，持有 t0、t1；GPU 1 保存 E2、E3，持有 t2、t3。每个 token 将选择两个专家，因此这批有 `4 × 2 = 8` 份专家工作。专家权重留在各自 GPU 上。这一步只给布局与问题，不测量显存或速度。
+
+第 2 步给出构造的 router 输出。t0 选 E0 0.6、E2 0.4；t1 选 E1 0.7、E3 0.3；t2 选 E0 0.5、E2 0.5；t3 选 E1 0.2、E3 0.8。这些路由权重表示各专家输出占多大份额，不是专家网络保存的参数。本例启用 `renormalize`，把选中的权重除以它们的和，所以每行权重和为 1。其他 router 配置可以不归一化。本例不使用实测 logits，也不选择某个模型的专用 router。来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `moe/topk.py:38-56,259-324`。
+
+第 3 步为每个 token 分发一行本地激活和一行远端激活。四行跨卡，四行留在本卡，每个专家得到两行输入。normal DeepEP 还携带 `topk_idx` 与 `topk_weights`，所以图上明确写出激活与路由数据，不声称只有激活移动。attention KV 留在原请求所在卡。来源：`ep_moe/token_dispatcher.py:170-216,219-309` 和 `ep_moe/kernels.py:21-49`。
+
+第 4 步让每个选中的专家网络计算分到的行。E0、E2 都读取 x0、x2；E1、E3 都读取 x1、x3。八份输出分别保留为 `f_e(x_i)`，表示专家 `e` 对 token `i` 的输出，例如 `f0(x0)` 就是 E0 对输入 x0 的输出。每个专家两行是有意构造的均匀例子，不保证其他批次也均匀。本章只给专家操作的名字，不展开内部矩阵公式。来源：zero-to-sglang Part III Chapter 4 §4.2–4.3，以及 `ep_moe/token_dispatcher.py:184-216,272-309` 中按专家重排的 normal DeepEP 输入行。
+
+第 5 步跟随 normal `combine_a`。每张 GPU 的 post-reorder kernel 给选中的输出乘路由权重，再按原 token 求和。`combine_b` 随后带着保存的 dispatch handle 调用 `buffer.combine`。本例每个 token 在每张 GPU 选一个专家，所以每份每卡加权部分只有一项。箭头只让四份远端部分跨卡，四份本地部分不经过网络。来源：`ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`。
+
+第 6 步把每个原 token 的本地部分与远端部分相加。例如 `y0 = 0.6·f0(x0) + 0.4·f2(x0)`。四个这样的加法用完八份专家输出，恢复四份 token 输出。图上给出数学上的部分，不把 DeepEP 内部网络归约指定到某张 GPU。本章在这里收尾，不留下一章问题，也不比较 EP 后端、测量通信时间或声称加速。
+
+延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 
 </details>

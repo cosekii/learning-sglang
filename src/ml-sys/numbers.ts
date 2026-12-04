@@ -1242,8 +1242,9 @@ export const EP_COUNTS = {
   remote: EP_ASSIGNMENTS.filter((assignment) => assignment.remote).length,
   local: EP_ASSIGNMENTS.filter((assignment) => !assignment.remote).length,
   experts: EP_EXAMPLE.worldSize * EP_EXAMPLE.expertsPerGpu,
+  perExpert: EP_ASSIGNMENTS.length / (EP_EXAMPLE.worldSize * EP_EXAMPLE.expertsPerGpu),
 };
-if (EP_COUNTS.tokens !== 4 || EP_COUNTS.assignments !== 8 || EP_COUNTS.remote !== 4 || EP_COUNTS.local !== 4 || EP_COUNTS.experts !== 4) {
+if (EP_COUNTS.tokens !== 4 || EP_COUNTS.assignments !== 8 || EP_COUNTS.remote !== 4 || EP_COUNTS.local !== 4 || EP_COUNTS.experts !== 4 || EP_COUNTS.perExpert !== 2) {
   throw new Error('Expert-parallel route counts drifted');
 }
 if (EP_EXAMPLE.routes.some((route) => Math.abs(route.choices.reduce((sum, choice) => sum + choice.weight, 0) - 1) > 1e-9)) {
