@@ -1,0 +1,220 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { launch, sleep } from '../../scripts/lib/browser.mjs';
+
+const base = process.env.BASE || 'http://localhost:4736/learning-sglang';
+const chapter = `${base}/ml-sys/ch/28-dp-attention-load-balancing/`;
+const out = process.env.OUT || '.bot/out/ml28-audit';
+const finalPhases = [5, 4, 3, 3, 5, 5];
+mkdirSync(out, { recursive: true });
+const browser = await launch({ port: 0 });
+const failures = [];
+const states = [];
+const check = (condition, message) => { if (!condition) failures.push(message); };
+
+const probe = `(() => {
+  const fig = document.querySelector('figure.viz');
+  const svg = fig.querySelector('svg');
+  const visible = (el) => {
+    if (!el || !el.getBoundingClientRect().width) return false;
+    let opacity = 1;
+    for (let node = el; node && node !== svg; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.display === 'none' || style.visibility === 'hidden') return false;
+      opacity *= Number(style.opacity);
+    }
+    return opacity > 0.05;
+  };
+  const texts = [...svg.querySelectorAll('text')].filter(visible);
+  const svgRect = svg.getBoundingClientRect();
+  const scale = svgRect.width / svg.viewBox.baseVal.width;
+  const boxes = texts.map((el) => el.getBoundingClientRect());
+  let overlap = 0, outside = 0, minFont = Infinity;
+  texts.forEach((el, i) => {
+    minFont = Math.min(minFont, parseFloat(getComputedStyle(el).fontSize) * scale);
+    const a = boxes[i];
+    if (a.left < svgRect.left - 1 || a.right > svgRect.right + 1) outside++;
+    for (let j = i + 1; j < boxes.length; j++) {
+      const b = boxes[j];
+      if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap++;
+    }
+  });
+  const width = (selector) => Number(document.querySelector(selector)?.getAttribute('width'));
+  const caption = document.querySelector('.caption');
+  return {
+    step: Number(fig.dataset.animationStep) + 1,
+    phase: Number(fig.dataset.animationPhase),
+    finalPhase: Number(fig.dataset.animationFinalPhase),
+    counter: document.querySelector('.counter')?.textContent?.replaceAll(' ', ''),
+    aria: svg.getAttribute('aria-label'),
+    caption: caption?.textContent?.trim().split(String.fromCharCode(10)).map((line) => line.trim()).filter(Boolean).join(' '),
+    captionClipped: caption ? caption.scrollHeight > caption.clientHeight + 1 : true,
+    language: document.documentElement.dataset.lang,
+    loops: Boolean(svg.querySelector('text.loops')),
+    rrCounter: document.querySelector('[data-rr-counter]')?.textContent,
+    messageCounter: document.querySelector('[data-message-counter]')?.textContent,
+    unevenTrack: width('[data-compare-track="uneven"]'),
+    evenTrack: width('[data-compare-track="even"]'),
+    evenValid: width('[data-compare-valid="even"]'),
+    closeEvenTrack: width('[data-close-even-track]'),
+    closeEvenValid: width('[data-close-even-valid]'),
+    minFont, overlap, outside,
+    pageOverflow: document.documentElement.scrollWidth - innerWidth,
+    texts: texts.map((el) => el.textContent).join('|'),
+  };
+})()`;
+
+async function waitFor(page, expression, timeout = 18000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (await page.evaluate(expression)) return;
+    await sleep(80);
+  }
+  throw new Error(`Timed out: ${expression}`);
+}
+
+function checkStage(state, step, wanted, combo, name) {
+  check(state.step === step && state.counter === `${String(step).padStart(2, '0')}/06`, `${name} p${wanted}: wrong identity ${state.step} ${state.counter}`);
+  check(state.phase === wanted && state.finalPhase === finalPhases[step - 1], `${name}: wrong phase ${state.phase}/${state.finalPhase}`);
+  check(state.language === combo.lang && state.aria === state.caption, `${name} p${wanted}: language or ARIA mismatch`);
+  check(!state.captionClipped && state.pageOverflow <= 1, `${name} p${wanted}: caption or page overflow`);
+  check(state.minFont >= 10, `${name} p${wanted}: font ${state.minFont}`);
+  check(state.overlap === 0 && state.outside === 0, `${name} p${wanted}: overlap=${state.overlap} outside=${state.outside}`);
+  check(state.loops === ![3, 5, 6].includes(step), `${name} p${wanted}: incorrect loops badge`);
+  if (step === 2) check(state.rrCounter === `counter = ${Math.min(wanted, 3)}`, `${name} p${wanted}: counter ${state.rrCounter}`);
+  if (step === 4) check(state.messageCounter === `counter = ${wanted >= 1 ? 0 : 3}`, `${name} p${wanted}: counter ${state.messageCounter}`);
+  if (step === 3) {
+    check(Math.abs(state.evenTrack - state.evenValid) < 0.01, `${name} p${wanted}: even track ${state.evenTrack}, valid ${state.evenValid}`);
+    check(Math.abs(state.evenTrack - state.unevenTrack / 3) < 0.01, `${name} p${wanted}: scale ${state.evenTrack}/${state.unevenTrack}`);
+    if (wanted === 3) check(state.texts.includes(combo.lang === 'zh' ? 'A、B、C 不拆分' : 'A, B and C stay whole') && state.texts.includes(combo.lang === 'zh' ? '另一批四个 2 行请求' : 'four different 2-row requests'), `${name}: missing batch identity`);
+  }
+  if (step === 6) {
+    check(Math.abs(state.closeEvenTrack - state.closeEvenValid) < 0.01, `${name} p${wanted}: close track ${state.closeEvenTrack}, valid ${state.closeEvenValid}`);
+    if (wanted === 5) check(state.texts.includes(combo.lang === 'zh' ? '另一配置 · SHORTEST_QUEUE' : 'ALT · SHORTEST_QUEUE'), `${name}: missing alternative-config label`);
+    if (combo.lang === 'en' && wanted === 5) check(state.caption.includes('shortest-queue routing is not') && state.caption.includes('separate even batch'), `${name}: wrong closing caption`);
+  }
+}
+
+try {
+  for (let step = 1; step <= 6; step++) {
+    for (const combo of [
+      { name: 'en-desktop', lang: 'en', tab: {} },
+      { name: 'zh-desktop', lang: 'zh', tab: {} },
+      { name: 'zh-390', lang: 'zh', tab: { width: 390, height: 844, mobile: true } },
+    ]) {
+      for (const entry of ['direct', 'previous']) {
+        const page = await browser.tab(combo.tab);
+        const name = `s${step}-${combo.name}-${entry}`;
+        await page.goto(base);
+        await page.evaluate(`localStorage.setItem('lang', '${combo.lang}'); localStorage.setItem('deep', '0')`);
+        const fromPreviousChapter = step === 1 && entry === 'previous';
+        await page.goto(fromPreviousChapter ? `${base}/ml-sys/ch/27-dp-attention/?step=7` : `${chapter}?step=${entry === 'direct' ? step : step - 1}`);
+        await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${fromPreviousChapter ? 6 : entry === 'direct' ? step - 1 : step - 2}' && document.querySelector('.counter')`);
+        await sleep(150);
+        if (fromPreviousChapter) await page.evaluate(`document.querySelector('a.chapter.next').click()`);
+        else if (entry === 'previous') await page.press('ArrowRight');
+        await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationStep === '${step - 1}'`);
+        const wantedPhases = entry === 'direct' ? Array.from({ length: finalPhases[step - 1] + 1 }, (_, i) => i) : [0, finalPhases[step - 1]];
+        const signatures = [];
+        for (const wanted of wantedPhases) {
+          await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${wanted}'`);
+          const state = await page.evaluate(probe);
+          states.push({ name, entry, ...state });
+          checkStage(state, step, wanted, combo, name);
+          signatures.push([state.texts, state.rrCounter, state.messageCounter].join('|'));
+          if (wanted === finalPhases[step - 1]) writeFileSync(`${out}/${name}-final.png`, await page.screenshot());
+        }
+        for (let i = 1; i < signatures.length; i++) check(signatures[i] !== signatures[i - 1], `${name}: no mechanism change before state ${i}`);
+        await page.close();
+      }
+    }
+  }
+
+  for (const lang of ['en', 'zh']) {
+    for (const width of [1440, 360, 390, 430]) {
+      const page = await browser.tab({ width, height: width === 1440 ? 900 : 844, mobile: width < 600 });
+      for (let step = 1; step <= 6; step++) {
+        const name = `deep-s${step}-${lang}-${width}`;
+        await page.goto(base);
+        await page.evaluate(`localStorage.setItem('lang', '${lang}'); localStorage.setItem('deep', '0')`);
+        await page.goto(`${chapter}?step=${step}`);
+        await waitFor(page, `document.querySelector('figure.viz')?.dataset.animationPhase === '${finalPhases[step - 1]}'`);
+        await page.evaluate(`document.querySelector('button.deep').click()`);
+        await waitFor(page, `document.querySelector('#deep-panel')?.open === true`);
+        const state = await page.evaluate(`(() => {
+          const body = document.querySelector('.deep-body'), panel = document.querySelector('#deep-panel');
+          const svg = document.querySelector('figure.viz svg');
+          const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          const visible = (el) => {
+            let opacity = 1;
+            for (let node = el; node && node !== svg; node = node.parentElement) opacity *= Number(getComputedStyle(node).opacity);
+            return opacity > 0.05 && getComputedStyle(el).visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
+          };
+          const fonts = [...svg.querySelectorAll('text')].filter(visible).map((el) => parseFloat(getComputedStyle(el).fontSize) * scale);
+          const bodyRect = body.getBoundingClientRect();
+          const uncontained = [...body.querySelectorAll('.katex-display, table')].filter((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left < bodyRect.left - 1 || r.right > bodyRect.right + 1;
+          }).length;
+          return {
+            expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+            focusInside: panel.contains(document.activeElement),
+            bodyOverflow: body.scrollWidth - body.clientWidth,
+            pageOverflow: document.documentElement.scrollWidth - innerWidth,
+            katexErrors: body.querySelectorAll('.katex-error').length,
+            rawMath: body.textContent.includes('$$'),
+            uncontained,
+            minStageFont: Math.min(...fonts),
+            text: body.textContent,
+          };
+        })()`);
+        states.push({ name, ...state });
+        check(state.expanded === 'true' && state.focusInside, `${name}: expansion or focus`);
+        check(state.bodyOverflow <= 1 && state.pageOverflow <= 1 && state.uncontained === 0, `${name}: overflow ${state.bodyOverflow}/${state.pageOverflow}/${state.uncontained}`);
+        check(state.katexErrors === 0 && !state.rawMath, `${name}: math rendering`);
+        check(width < 600 || state.minStageFont >= 10, `${name}: stage font ${state.minStageFont}`);
+        check(state.text.includes(lang === 'zh' ? `第 ${step} 步` : `Step ${step}`), `${name}: wrong deep section`);
+        if (step === 3) check(state.text.includes(lang === 'zh' ? '另一批构造的四个 2 行请求' : 'separate constructed batch'), `${name}: missing separate-batch explanation`);
+        if (step === 6) {
+          check(state.text.includes(lang === 'zh' ? 'D 之前' : 'before D'), `${name}: missing time boundary`);
+          check(state.text.includes(lang === 'zh' ? '另一配置 SHORTEST_QUEUE' : 'alternative SHORTEST_QUEUE configuration'), `${name}: missing alternative-config scope`);
+        }
+        for (let i = 0; i < 6; i++) {
+          await page.press('Tab');
+          check(await page.evaluate(`document.querySelector('#deep-panel').contains(document.activeElement)`), `${name}: Tab escaped`);
+        }
+        if ((lang === 'en' && width === 1440) || (lang === 'zh' && width === 360)) writeFileSync(`${out}/${name}.png`, await page.screenshot());
+        await page.press('Escape');
+        await waitFor(page, `document.querySelector('#deep-panel')?.open === false`);
+        await waitFor(page, `document.activeElement === document.querySelector('button.deep')`, 2500);
+        check(await page.evaluate(`document.activeElement === document.querySelector('button.deep')`), `${name}: focus did not return`);
+      }
+      await page.close();
+    }
+  }
+
+  const audit = await browser.tab();
+  await audit.goto(`${chapter}?step=3`);
+  await waitFor(audit, `document.querySelector('figure.viz')?.dataset.animationPhase === '3'`);
+  const negativeControlDetected = await audit.evaluate(`(() => {
+    const even = document.querySelector('[data-compare-track="even"]');
+    const uneven = document.querySelector('[data-compare-track="uneven"]');
+    const original = even.getAttribute('width');
+    even.setAttribute('width', uneven.getAttribute('width'));
+    const valid = Number(document.querySelector('[data-compare-valid="even"]').getAttribute('width'));
+    const detected = !(Math.abs(Number(even.getAttribute('width')) - valid) < 0.01 && Math.abs(Number(even.getAttribute('width')) - Number(uneven.getAttribute('width')) / 3) < 0.01);
+    even.setAttribute('width', original);
+    return detected;
+  })()`);
+  check(negativeControlDetected, 'negative control did not break even-track geometry');
+  await audit.close();
+  states.push({ name: 'negative-control', negativeControlDetected });
+} finally {
+  await browser.close();
+}
+
+const stageStates = states.filter((state) => state.step).length;
+const deepStates = states.filter((state) => state.name?.startsWith('deep-')).length;
+const mechanismTransitions = (31 - 6) * 3 + 6 * 3;
+writeFileSync(`${out}/report.json`, JSON.stringify({ failures, entries: 36, stageStates, deepStates, mechanismTransitions, states }, null, 2));
+console.log(JSON.stringify({ failures, entries: 36, stageStates, deepStates, mechanismTransitions }, null, 2));
+process.exit(failures.length ? 1 : 0);

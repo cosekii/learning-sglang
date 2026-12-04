@@ -9,6 +9,18 @@
 
 ---
 
+## 2026-12-03 21:56 PST · lane k2 · ML 28 Steps 3／6 构造批次、颜色与配置分支修正
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `54b493d7`，工作树干净。direction 指定的 ML-78／79／80 已有 queued 作者修复，本轮不返工、不重复评分、不自行关闭。接续 ML 28 全章验收，只改本章组件、双语 deep、双语 MDX、生成 transcript、计划／z2s 对照、定向审计和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。原 `node_modules` 是指向协调 checkout 的符号链接，已只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，package 文件未变。
+- **独立冷读与修复**：general reviewer 首轮指出 4 项 must-fix：不拆分的 A(6)／B(1)／C(1) 不可能形成 `[2,2,2,2]`、均匀轨道残留 16 行灰色、closing caption 误写 selection 未实现、Steps 3／5／6 只有 held reveal 却带 `loops`。依次改为另一批四个 2 行请求、轨道与八行蓝段等宽、shortest-queue routing，以及摘掉三步徽标；双语 deep／MDX 同步说明两批只保持八行总数相同，不迁移或拆分 A／B／C。第二轮又发现收尾 prose 把 round robin 与 `SHORTEST_QUEUE` 写成一条不可能的时间线，已把台上标为 `ALT · SHORTEST_QUEUE`／「另一配置」，并把 A／B／C→D→CTRL 与另一配置的首次失败分开。终审确认五项全部解决、无新 must-fix，给本章 **scoped GO**，这只是作者材料，不是协调固定 verdict。
+- **作者定点复评，非协调 verdict**：Step 3 的 R1 为「A 有六行，不能拆成每卡两行；另用四个两行请求，每卡缓冲区才从 24 行降到八行。」Step 6 的 R1 为「round robin 继续把 D 送到 3 号卡；另一配置的首个请求报错，它们不是一条时间线。」两步均为 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。本轮没有关闭 review.md 中的 finding。
+- **机制与 drawer 矩阵**：`.bot/out/ml28-audit/report.json` 为 **36 entries、129 舞台状态＋48 deep 状态＝177、93/93 机制转变、`failures=[]`、`negativeControlDetected=true`**，最低 **11.0000586875 CSS px**。覆盖六步的 English desktop、中文 desktop、中文 390 px、direct／previous 两种入口；Step 1 的 previous 从 Chapter 27 Step 7 的实际下一章链接进入。逐相检查计数、可见文本、ARIA、补格轨道、配置分支、SVG／页面横溢、文字重叠和字号。drawer 覆盖六步 × 英中 × 1440／360／390／430 px，检查展开、焦点进入、Tab 圈定、正文／KaTeX／表格／页面横溢、drawer 打开后的舞台字号、Escape 与焦点返回。负控把均匀轨道拉满 24 行会被几何断言检出。复跑：`BASE=http://localhost:4736/learning-sglang OUT=.bot/out/ml28-audit node .bot/out/ml28-audit.mjs`。
+- **硬门**：`npm run build` **91 页**通过；ML 28 transcript 连续生成一致，**6 步、0 flags**，SHA-256 `d2b7b2579646fc4b55da541964c73db098aa6ead2fd09b9ea55ecf8f4c209155`；全章 readability **6 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 28`、正确 4736 地址的 zh-check、全章英文和中文 Steps 1–6 的 360／390／430 px mobile、`git diff --check` 全过。首轮全相审计抓到中文 390 px 的收尾长行出界，已拆成两行并复跑通过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/ml28-audit/s3-en-desktop-direct-final.png`、`.bot/out/ml28-audit/s6-zh-390-direct-final.png` 和 `.bot/out/ml28-audit/deep-s3-zh-360.png` 已生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自当前源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。ML-78／79／80 和其他 finding 保持原状态，下一轮先重读 direction 与 review。
+- **环境与提交**：自起 **4736** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4736`，打开 `http://localhost:4736/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=3`。提交 `[k2] Clarify ML 28 batch comparisons and configuration branches`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 20:42 PST · lane k1 · Omni-73 Chapter 1 Step 10 第二关拒绝 float
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `7122d994`，工作树干净。按 direction 取 Chapter 1 当前最老且尚未上演的来源缺口：Step 9 的 deep 写了 `tp_size: 32.0` 的无损转换拒绝，舞台却只有通过例。新增 Step 10，原 factory 签名拒绝步机械顺延为 Step 11，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding 或发整章 verdict。

@@ -17,13 +17,13 @@ Step 1 constructs local row counts `[6,1,1,0]` over four DP workers. The pinned 
 
 Step 2 follows `data_parallel_controller.py:35-177`: `round_robin_scheduler` sends to the current worker and then increments its counter modulo four. Constructed requests A, B and C carry 6, 1 and 1 prompt positions and go to ranks 0, 1 and 2. The counter ends at 3, and rank 3 remains idle because no fourth request arrives. The dispatcher does not inspect those prompt sizes.
 
-Step 3 keeps the same eight real rows and compares two constructed layouts. The uneven `[6,1,1,0]` needs 24 buffer rows per GPU, while the even `[2,2,2,2]` needs eight. Both bars use one 24-row scale, so the real segments have equal length and the padding reduction is `24 − 8 = 16` rows per GPU. The even layout is not a controller migration or a throughput result.
+Step 3 compares two constructed batches with eight real rows each. A, B and C stay whole in the uneven `[6,1,1,0]` batch, which needs 24 buffer rows per GPU. Unsplit A already gives one worker six rows, so those requests cannot form `[2,2,2,2]`. A separate batch of four two-row requests needs eight buffer rows per GPU. Both bars use one 24-row scale, so the real segments have equal length and the padding reduction is `24 − 8 = 16` rows per GPU. The even batch is not produced by controller migration or splitting, and it is not a throughput result.
 
 Step 4 follows the two branches in `data_parallel_controller.py:35-177`. A new `TokenizedGenerateReqInput` D goes only to rank 3, and the counter wraps from 3 to 0. An unnamed message outside `TokenizedGenerateReqInput` and `TokenizedEmbeddingReqInput` takes the `else` branch and is sent to all four workers without advancing that counter. The control message carries no constructed work rows in this step.
 
 Step 5 selects `SHORTEST_QUEUE` in the same pinned controller. Initialization can bind `shortest_queue_scheduler`, but the first tokenized request reaches a function body containing only `raise NotImplementedError()`. No worker receives that request and no queue-length choice occurs. The outer runner catches `Exception`, calls `logger.error(msg)` and then `kill_parent_process()`; this chapter does not infer an exit code or an unimplemented queue policy.
 
-Step 6 closes on one map with the same objects: A→0, B→1, C→2 and counter 3; D→rank 3 and counter 0; CTRL→all ranks with the counter unchanged; uneven 24 rows versus even eight rows per GPU; and `SHORTEST_QUEUE` raising with zero deliveries. These facts answer the chapter's opening questions without a production recommendation or a throughput claim. No next-chapter question is left open.
+Step 6 closes on one map with two constructed batches and separate branch scopes. The buffer panel covers Steps 1–3 before D: A, B and C need 24 rows per GPU, while a separate batch of four two-row requests needs eight. Along the round-robin path, A→0, B→1 and C→2 leave the counter at 3; D then goes to rank 3 and wraps it to zero; CTRL broadcasts without advancing it. In the alternative `SHORTEST_QUEUE` configuration, the first request raises with zero deliveries. These facts answer the chapter's opening questions without a production recommendation or a throughput claim. No next-chapter question is left open.
 
 </details>
 
@@ -34,12 +34,12 @@ Step 6 closes on one map with the same objects: A→0, B→1, C→2 and counter 
 
 第 2 步依据 `data_parallel_controller.py:35-177`：`round_robin_scheduler` 先发给当前 worker，再让计数器按四取模前进。构造请求 A、B、C 带有 6、1、1 个 prompt 位置，分别进入 rank 0、1、2。计数器末值为 3；没有第四个请求，所以 rank 3 空闲。分配器不会读取这些 prompt 大小。
 
-第 3 步保持同样八行真数据，对照两种构造布局。不均匀的 `[6,1,1,0]` 每卡需要 24 个缓冲区行，均匀的 `[2,2,2,2]` 只需要八行。两条柱共用 24 行刻度，真数据段等长，补格减少 `24 − 8 = 16` 行 / 每卡。均匀布局不是 controller 的迁移行为，也不是吞吐结果。
+第 3 步对照两批各有八行真数据的构造请求。A、B、C 在不均匀的 `[6,1,1,0]` 批次里保持完整，每卡需要 24 个缓冲区行。A 不拆分就已经给一个 worker 六行，所以这三个请求不能形成 `[2,2,2,2]`。另一批四个 2 行请求只需要每卡八行。两条柱共用 24 行刻度，真数据段等长，补格减少 `24 − 8 = 16` 行 / 每卡。均匀批次不是由 controller 迁移或拆分得到的，也不是吞吐结果。
 
 第 4 步依据 `data_parallel_controller.py:35-177` 的两个分支。新的 `TokenizedGenerateReqInput` D 只进入 rank 3，计数器从 3 回绕到 0。另一种不点名的消息不属于 `TokenizedGenerateReqInput` 或 `TokenizedEmbeddingReqInput`，进入 `else` 分支并发给全部四个 worker，不让计数器前进。本步没有给控制消息构造工作行。
 
 第 5 步在同一固定 controller 中选择 `SHORTEST_QUEUE`。初始化可以绑定 `shortest_queue_scheduler`，但首个 tokenized 请求进入的函数体只有 `raise NotImplementedError()`。没有 worker 收到请求，也没有发生队长选择。外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，然后调用 `kill_parent_process()`；本章不推测退出码或未实现的队列策略。
 
-第 6 步用同一批对象收尾：A→0、B→1、C→2，计数器为 3；D→rank 3，计数器为 0；CTRL→所有 rank，计数器不变；不均匀每卡 24 行对照均匀八行；`SHORTEST_QUEUE` 报错且没有送达。这些事实回答本章开头的问题，不给生产建议或吞吐结论，也不留下下一章问题。
+第 6 步用两批构造请求和分开的配置分支收尾。缓冲区图讲第 1–3 步、D 到来之前：A、B、C 每卡需要 24 行，另一批四个 2 行请求需要八行。在 round-robin 路径上，A→0、B→1、C→2 后计数器为 3；随后 D 到 rank 3，计数器回绕到 0；CTRL 再广播到所有 rank，计数器不变。另一配置 `SHORTEST_QUEUE` 的首个请求报错且没有送达。这些事实回答本章开头的问题，不给生产建议或吞吐结论，也不留下下一章问题。
 
 </details>

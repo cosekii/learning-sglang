@@ -22,7 +22,7 @@
 - `over-sampling`（第 25 章）：达到目标完成数后取消剩余请求，跟随真实结果、异常和 padding 的落点，再核对奖励指标排除了谁。
 - `structured-outputs`（第 26 章）：从 JSON 解析失败出发，先用词表 mask 排除不合法 token，再看缓存、父解析状态和 CPU／GPU overlap 各自减少哪种检查或等待。
 - `request-parallelism`（第 27 章）：把不同请求及其 KV 分给不同 GPU，再把当前激活聚到共享的 FFN，核清省下的 KV 与新增的通信。
-- `request-balancing`（第 28 章）：跟随 DP Attention controller 的请求分配，用同一批激活比较不均匀与均匀布局的补格成本，并核对两种配置在固定源码中的可用性。这里只讲 DP Attention 内部 dispatch，不重讲通用 router。
+- `request-balancing`（第 28 章）：跟随 DP Attention controller 的请求分配，用两批各有八行的构造请求比较不均匀与均匀布局的补格成本，并核对两种配置在固定源码中的可用性。这里只讲 DP Attention 内部 dispatch，不重讲通用 router。
 
 ## 章节表
 

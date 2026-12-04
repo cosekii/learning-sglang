@@ -74,20 +74,21 @@ This is the pinned `round_robin_scheduler` behavior with three constructed token
 
 ### Next
 
-Step 3 holds the eight real rows fixed and compares this uneven layout with a constructed even `[2,2,2,2]` layout.
+Step 3 keeps the eight-row total and compares this uneven batch with a separate constructed batch of four two-row requests. It does not move or split A, B or C.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/managers/scheduler.py:405-443`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:111-194,214-257`.
 
-## Step 3 · Same real rows, less padding
+## Step 3 · Same row total, less padding
 
-**One sentence.** A constructed even layout holds the same eight real rows in eight buffer slots per GPU, removing the uneven layout's 16 padding rows.
+**One sentence.** A separate constructed batch of four two-row requests holds eight real rows in eight buffer slots per GPU, removing the uneven batch's 16 padding rows.
 
 ### On the stage
 
-- Both panels use one 24-row scale and the same eight real rows. No request is migrated.
-- The uneven panel reuses Step 2's `[6,1,1,0]`. Every local tensor pads to six rows, producing 24 buffer rows per GPU: eight real and 16 padding.
-- The even alternative uses `[2,2,2,2]`. Every local tensor already has two rows, producing eight buffer rows per GPU: eight real and zero padding.
-- Blue real segments have equal length on both scales. Only the grey padding segment changes.
+- Two constructed batches each contain eight real rows. Both panels use one 24-row scale; no request is migrated or split.
+- The uneven panel reuses Step 2's A, B and C with local counts `[6,1,1,0]`. Every local tensor pads to six rows, producing 24 buffer rows per GPU: eight real and 16 padding.
+- Unsplit A already contributes six rows to one worker, so A, B and C cannot produce `[2,2,2,2]`. The separate even batch contains four different two-row requests instead.
+- In that even batch, every local tensor already has two rows, producing eight buffer rows per GPU: eight real and zero padding.
+- Blue real segments have equal length on the shared scale. The even track ends after eight rows; grey marks padding only in the uneven panel.
 
 ### Formula and symbols
 
@@ -97,9 +98,9 @@ $$\Delta B=B_u-B_e$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $B_u$ | Buffer rows per GPU in the uneven layout | Step 1: 24 |
-| $B_e$ | Buffer rows per GPU in the even alternative | $4\times2=8$ |
-| $\Delta B$ | Buffer rows removed by the constructed alternative | $24-8=16$ |
+| $B_u$ | Buffer rows per GPU in the uneven batch | Step 1: 24 |
+| $B_e$ | Buffer rows per GPU in the separate even batch | $4\times2=8$ |
+| $\Delta B$ | Buffer rows removed by the constructed comparison | $24-8=16$ |
 
 ### The numbers on the stage
 
@@ -107,11 +108,11 @@ $$B_u=24=8_{\mathrm{real}}+16_{\mathrm{pad}},\qquad B_e=8=8_{\mathrm{real}}+0_{\
 
 $$\Delta B=24-8=16\ \text{rows per GPU}$$
 
-The padding removal equals the buffer reduction because the real row count stays at eight.
+The padding removal equals the buffer reduction because each constructed batch has eight real rows.
 
 ### Scope
 
-The even layout is a constructed comparison, not a controller migration or a claim that round robin rebalances existing requests. Buffer rows are not network bytes or elapsed time. Throughput still requires a separate measurement.
+The even batch is a separate constructed comparison, not a layout produced from A, B and C. The controller neither migrates nor splits those requests, and this step does not claim that round robin rebalances an existing batch. Buffer rows are not network bytes or elapsed time. Throughput still requires a separate measurement.
 
 ### Next
 
@@ -198,10 +199,10 @@ Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/
 
 ### On the stage
 
-- The buffer panel repeats the same 24-row scale: uneven `[6,1,1,0]` produces 24 rows and 16 padding rows per GPU, while even `[2,2,2,2]` produces eight rows and no padding.
-- The dispatch panel shows A→0, B→1, C→2 with counter 3, then `SHORTEST_QUEUE` raising `NotImplementedError` with zero deliveries.
-- The message panel shows D going only to rank 3 and wrapping the counter to zero, while CTRL goes to all four workers and leaves that counter unchanged.
-- The final line marks round robin implemented and shortest-queue failing in this pinned source. Speed remains unmeasured.
+- The buffer panel is labelled `before D`. It repeats Steps 1–3 on one 24-row scale: A, B and C produce 24 rows and 16 padding rows per GPU, while a separate batch of four two-row requests produces eight rows and no padding. Each constructed batch has eight real rows.
+- The dispatch panel shows the round-robin deliveries A→0, B→1 and C→2 with counter 3. In the alternative `SHORTEST_QUEUE` configuration, the first request raises `NotImplementedError` with zero deliveries.
+- Returning to round robin, the message panel shows D going only to rank 3 and wrapping the counter to zero. CTRL then goes to all four workers and leaves that counter unchanged.
+- The final line marks round-robin delivery implemented and shortest-queue routing failing in this pinned source. Speed remains unmeasured.
 
 ### Formula and symbols
 
@@ -221,10 +222,10 @@ The message destinations are one for D and four for CTRL. The unimplemented alte
 
 ### Scope
 
-This is a constructed summary of the pinned initial controller, not a production configuration recommendation. The even layout remains hypothetical, and the chapter does not claim that round robin balances request cost or improves throughput.
+This is a constructed summary of the pinned initial controller, not a production configuration recommendation. The even batch is separate; it is not produced by splitting or migrating A, B and C. The chapter does not claim that round robin balances request cost or improves throughput.
 
 ### Next
 
-The chapter closes by answering its opening questions: round robin sends and advances, the maximum local row count determines padding, and `SHORTEST_QUEUE` is named but unimplemented in this source. No next-chapter question is left open.
+The chapter closes by answering its opening questions: round robin sends and advances, the maximum local row count determines padding, and `SHORTEST_QUEUE` selects a function whose routing body is unimplemented in this source. No next-chapter question is left open.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, `python/sglang/srt/models/deepseek_v2.py:535-563`.
