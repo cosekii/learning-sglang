@@ -433,45 +433,48 @@ Both formats need the access switch for the command. Step 9 first shows what Cle
 
 ## Step 9 · Clear history: delete, then rewrite
 
-> **In one line:** Clear history deletes every row and its recording, then rewrites the database file so the deleted text does not stay in free pages or the write-ahead log.
+> **In one line:** Clear history deletes every row first. Then it tries to rewrite the file and remove the recordings. Either step can fail and leave something behind.
 
 ### On the stage
 
-- The picture builds in order: three history rows and a `Clear history…` button, a `Clear history?` confirmation with `Cancel` and `Delete history`, the rows replaced by dashed outlines and `Deleted 3 entries`, then the database file rewritten through `optimize FTS`, `VACUUM` and `wal_checkpoint(TRUNCATE)`, the three `audio.wav` files struck out, and the failure line.
-- The confirmation is a second click: the clear runs only after `Delete history`.
-- The left box is the rows and their recordings; the right box is the one `voxtnew.db` file. The stage uses three rows and three recordings as a constructed example.
+- The picture builds in order: three history rows and a `Clear history…` button; a `Clear history?` confirmation with `Cancel` and `Delete history`; the rows become dashed outlines and `Deleted 3 entries`.
+- `voxtnew.db` is one file; the recordings are separate files in an audio folder, so the stage draws them apart. The recordings stay until after the rewrite.
+- The `DELETE` frees pages but leaves the deleted text in a freed page and in the change log (the write-ahead log). The stage shows `deleted text` inside both boxes.
+- Three actions then run: merge the search index, rewrite the file and drop empty pages, empty the change log. Both boxes become `empty`, so no deleted text is left in the file.
+- The failure branch shows the boundary: a failed rewrite leaves `deleted text` in the freed page or change log; a recording that cannot be removed stays, and a `Could not clear the history` toast appears. The stage uses three rows, three recordings and one failure as constructed examples.
 
 ### What clear does
 
-The button opens the confirmation; `Delete history` calls `clearHistory`, which runs in the background (<code>Voxt/<wbr>settings_privacy_controller.go:64-82</code>). `DeleteAll(ctx, "")` deletes every row across every kind, returning each row's `audio` path, then removes those files (<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go:216-238</code>; `store.go:185-187`). A missing audio file is not an error.
+The button opens the confirmation; `Delete history` calls `clearHistory`, which runs in the background (<code>Voxt/<wbr>settings_privacy_controller.go:64-82</code>). `DeleteAll(ctx, "")` first deletes every row across every kind with `DELETE … RETURNING audio` and collects each row's recording name (<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go:216-224</code>).
 
-After a non-empty delete, `DeleteAll` runs three compaction statements: <code>INSERT <wbr>INTO <wbr>history_fts(history_fts) <wbr>VALUES('optimize')</code>, `VACUUM`, and <code>PRAGMA <wbr>wal_checkpoint(TRUNCATE)</code> (`history.go:241-243`). A `DELETE` only frees pages; the deleted text can stay in the file and the write-ahead log until they are rewritten, and the full-text index keeps its trigrams until it is merged. The compaction is why the clear leaves nothing to read there. If a compaction statement fails, the loop logs the error and stops; the rows are already gone, so the failure is logged, not returned (`history.go:225-236`). On success the controller refreshes the history page and ends the other sessions (<code>settings_privacy_controller.go:<wbr>69-80</code>; `session_keep.go:187-189`).
+A `DELETE` only frees pages. The deleted text can stay in the file and in the write-ahead log until they are rewritten, and the full-text search index keeps its trigrams of it until it is merged (`history.go:225-236`). So after a non-empty delete, `DeleteAll` runs three compaction statements in order: `INSERT INTO history_fts(history_fts) VALUES('optimize')` merges the search index, `VACUUM` rewrites the file and drops the freed pages, and `PRAGMA wal_checkpoint(TRUNCATE)` empties the change log (<code>history.go:230-236,241-243</code>). These are the three actions on the stage.
 
+Compaction is best effort. If a statement fails, the loop logs the error and stops; the rows are already gone, so the failure is logged, not returned (`history.go:230-236`). A failed compaction can leave deleted text in the file or the WAL. It does not undo the row deletion.
 
-| Symbol | What it is | Where it comes from |
-|---|---|---|
-| `DeleteAll("")` | delete every row, every kind | <code>history.go:216-222</code> |
-| `RETURNING audio` | each deleted row's recording path | <code>history.go:216-219</code> |
-| `optimize` | merge the full-text index | <code>history.go:243</code> |
-| `VACUUM` | rewrite the file, dropping free pages | <code>history.go:243</code> |
-| `wal_checkpoint(TRUNCATE)` | empty the write-ahead log | <code>history.go:243</code> |
-| error logged | a compaction failure does not undo the delete | <code>history.go:225-236</code> |
+Only after the compaction loop does `DeleteAll` call `removeAudios(rows)` and return its first error (`history.go:238`). Recordings live in the audio folders, not inside `voxtnew.db` (<code>history_retention.go:43-52</code>). `removeAudio` tries the folder in use and the store's own folder; a missing file is fine, but any other removal error is returned (<code>history_retention.go:55-80</code>). The controller then shows `Could not clear the history: …` and does not end the other sessions; a successful run refreshes the history page, ends the other sessions and shows `Deleted N entries` (`settings_privacy_controller.go:69-80`; `session_keep.go:187-189`).
 
-### Worked numbers behind the stage
+| Case | What remains |
+|---|---|
+| compaction ok, removal ok | rows gone, file rewritten, recordings removed |
+| compaction fails | rows gone; deleted text can stay in the file or the WAL |
+| a recording cannot be removed | rows gone; that recording stays; an error toast appears |
+
+### The numbers on the stage
 
 | Quantity | Value | Arithmetic |
 |---|---|---|
-| rows deleted | 3 | constructed example, one per row on screen |
-| recordings removed | 3 | one `audio.wav` per row in the example |
-| automatic clocks vs clear | different | the clocks delete by age or count; clear deletes all on request |
+| rows deleted | 3 | one per dashed row on the stage |
+| recordings | 3 | three `clip-N.wav` in the separate folder |
+| text carriers | 2 | the freed page and the change log inside `voxtnew.db` |
+| failure example | 1 | one recording kept in the failure branch |
 
 ### Not expanded in this deep dive
 
-The activity calendar's per-day counts are a separate store; the history delete and Clear history leave them, and only Erase everything removes them (<code>Voxt/<wbr>docs/<wbr>architecture.md:199</code>; Ch. 22). That is outside this step.
+The activity calendar's per-day counts are a separate store; the history delete and Clear history leave them, and only Erase everything removes them (<code>Voxt/<wbr>docs/<wbr>architecture.md:199</code>; Ch. 22). Chapter 22 records the same boundary in its In code section: a file that will not delete stays, and a failed delete can leave some rows behind. That is outside this step.
 
 ### Next
 
-The rows and their recordings are gone. Step 10 asks what the access switch opens, and what it does not protect.
+The rows are gone and the file is as clean as the rewrite allows. Step 10 asks what the access switch opens, and what it does not protect.
 
 ## Step 10 · The switch does not protect the database
 
@@ -519,4 +522,4 @@ Voxt is not sandboxed and keeps its data in `~/Library/Application Support/VoxtN
 
 ### Next
 
-The row and its recording are gone after their clocks. The next chapter asks how an audio file you already have becomes SRT or TXT. Chapter 10's file transcription reuses the recognition route and writes a file instead of text at a cursor.
+The switch opens one logged command and does not stop a program running as you from reading the file. The next chapter asks how an audio file you already have becomes SRT or TXT. Chapter 10's file transcription reuses the recognition route and writes a file instead of text at a cursor.

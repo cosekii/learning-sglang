@@ -433,45 +433,48 @@ Markdown 有意丢掉字段：它适合阅读和做笔记，不是完整备份�
 
 ## 第 9 步 · 清除历史：先删，再重写文件
 
-> **一句话：** 清除历史删掉每条记录和它的录音，然后重写数据库文件，让删掉的文字不再留在空闲页或预写日志里。
+> **一句话：** 清除历史先删掉每一行。然后它试着重写文件、删掉录音；这两步都可能失败，留下东西。
 
 ### 图上是什么
 
-- 画面按顺序形成：先出现三条历史记录和一个「清除历史…」按钮；接着出现「清除历史？」的确认，带「取消」和「删除历史」；三条记录变成虚线空框并提示「已删除 3 条」；随后数据库文件依次执行 `optimize FTS`、`VACUUM` 和 `wal_checkpoint(TRUNCATE)`；三段 `audio.wav` 被划掉；最后出现失败边界那一行。
-- 确认要点第二下：只有点了「删除历史」才真的删。
-- 左边框是记录和它们的录音；右边框是那一个 `voxtnew.db` 文件。图上的三条记录和三段录音是构造的例子。
+- 画面按顺序形成：先出现三条历史记录和一个「清除历史…」按钮；「清除历史？」的确认带「取消」和「删除历史」；三条记录变成虚线空框并提示「已删除 3 条」。
+- `voxtnew.db` 是一个文件，录音是另一个文件夹里的独立文件，所以图上把它们分开画。录音要等重写之后才删。
+- `DELETE` 只是把页空出来，删掉的文字还会留在空出来的页和改动小本子（预写日志）里。图上两个框都显示「删掉的文字」。
+- 随后三步依次合并搜索索引、重写文件丢掉空页、清空改动小本子。两个框变成「空」，文件里不再留下删掉的文字。
+- 失败分支演边界：重写失败时，空页或小本子里仍留着「删掉的文字」；某段录音删不掉就留下，并弹出「无法清除历史」。图上的三条记录、三段录音和一次失败都是构造的例子。
 
 ### 清除做了什么
 
-按钮打开确认，「删除历史」调用 `clearHistory`，它在后台跑（<code>Voxt/<wbr>settings_privacy_controller.go:64-82</code>）。`DeleteAll(ctx, "")` 删掉所有功能的每一行，返回每行的 `audio` 路径，随后删掉这些文件（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go:216-238</code>；`store.go:185-187`）。录音文件不见了不算错误。
+按钮打开确认，「删除历史」调用 `clearHistory`，它在后台跑（<code>Voxt/<wbr>settings_privacy_controller.go:64-82</code>）。`DeleteAll(ctx, "")` 先用 `DELETE … RETURNING audio` 删掉所有功能的每一行，并收集每行的录音名（<code>Voxt/<wbr>internal/<wbr>store/<wbr>sqlitestore/<wbr>history.go:216-224</code>）。
 
-删到非空时，`DeleteAll` 跑三条压缩语句：<code>INSERT <wbr>INTO <wbr>history_fts(history_fts) <wbr>VALUES('optimize')</code>、`VACUUM`、<code>PRAGMA <wbr>wal_checkpoint(TRUNCATE)</code>（`history.go:241-243`）。`DELETE` 只是把页空出来；在被重写之前，删掉的文字还可能留在文件和预写日志里，全文索引也要合并才会丢掉这些三元组。压缩就是让清空后那里没东西可读。某条压缩语句失败时，循环记下错误并停下；记录已经删掉，所以失败只记日志，不返回（`history.go:225-236`）。成功时控制器刷新历史页，并结束其他会话（<code>settings_privacy_controller.go:<wbr>69-80</code>；`session_keep.go:187-189`）。
+`DELETE` 只是把页空出来。在被重写之前，删掉的文字还可能留在文件和预写日志里，全文搜索索引也要合并才会丢掉这些三元组（`history.go:225-236`）。所以删到非空时，`DeleteAll` 按顺序跑三条压缩语句：`INSERT INTO history_fts(history_fts) VALUES('optimize')` 合并搜索索引，`VACUUM` 重写文件并丢掉空页，`PRAGMA wal_checkpoint(TRUNCATE)` 清空改动小本子（<code>history.go:230-236,241-243</code>）。这就是台上的三步。
 
+压缩是尽力而为。某条语句失败时，循环记下错误并停下；记录已经删掉，所以失败只记日志、不返回（`history.go:230-236`）。压缩失败可能把删掉的文字留在文件或 WAL 里，但不会把删除退回去。
 
-| 符号 | 是什么 | 从哪来 |
-|---|---|---|
-| `DeleteAll("")` | 删掉所有功能的每一行 | <code>history.go:216-222</code> |
-| `RETURNING audio` | 每条被删记录的录音路径 | <code>history.go:216-219</code> |
-| `optimize` | 合并全文索引 | <code>history.go:243</code> |
-| `VACUUM` | 重写文件，丢掉空闲页 | <code>history.go:243</code> |
-| `wal_checkpoint(TRUNCATE)` | 清空预写日志 | <code>history.go:243</code> |
-| 错误只记日志 | 压缩失败不会把删除退回去 | <code>history.go:225-236</code> |
+只有压缩循环之后，`DeleteAll` 才调用 `removeAudios(rows)` 并返回它的第一个错误（`history.go:238`）。录音住在音频文件夹里，不在 `voxtnew.db` 里面（<code>history_retention.go:43-52</code>）。`removeAudio` 会试正在用的文件夹和 store 自己的文件夹；文件不见了不算错，别的删除错误会返回（<code>history_retention.go:55-80</code>）。控制器随后弹「无法清除历史：…」，也不结束其他会话；成功时刷新历史页、结束其他会话，并提示「已删除 N 条」（`settings_privacy_controller.go:69-80`；`session_keep.go:187-189`）。
 
-### 推算 · 图上没画
+| 情况 | 会留下什么 |
+|---|---|
+| 压缩成功、删除成功 | 记录没了，文件重写，录音删掉 |
+| 压缩失败 | 记录没了；删掉的文字可能留在文件或 WAL 里 |
+| 某段录音删不掉 | 记录没了；那段录音留下；弹出错误提示 |
+
+### 代入图上的数
 
 | 数量 | 值 | 算式 |
 |---|---|---|
-| 删掉的记录 | 3 | 构造例，屏幕上每条一行 |
-| 删掉的录音 | 3 | 例子里每条记录一段 `audio.wav` |
-| 自动钟 vs 清空 | 不同 | 钟按年龄或条数删；清空按用户要求全删 |
+| 删掉的记录 | 3 | 舞台上每条虚线一行 |
+| 录音 | 3 | 单独文件夹里的三段 `clip-N.wav` |
+| 文字载体 | 2 | `voxtnew.db` 里的空出来的页和改动小本子 |
+| 失败例子 | 1 | 失败分支里留下的一段录音 |
 
 ### 这一步不展开
 
-首页活动日历的每日计数存在另一处；删除历史和「清空历史」都不碰它，只有「全部抹掉」才会清掉（<code>Voxt/<wbr>docs/<wbr>architecture.md:199</code>；第 22 章）。这不在本步范围内。
+首页活动日历的每日计数存在另一处；删除历史和「清空历史」都不碰它，只有「全部抹掉」才会清掉（<code>Voxt/<wbr>docs/<wbr>architecture.md:199</code>；第 22 章）。第 22 章的舞台也记了同一条边界：删不掉的文件会留下，清除历史也可能报错。这不在本步范围内。
 
 ### 接下来
 
-记录和它们的录音都没了。第 10 步问：访问开关打开什么，又不保护什么。
+记录没了，文件也按重写能做到的程度清干净了。第 10 步问：访问开关打开什么，又不保护什么。
 
 ## 第 10 步 · 开关不保护数据库
 
@@ -519,4 +522,4 @@ Voxt 没有沙箱，数据放在 `~/Library/Application Support/VoxtNew`。同�
 
 ### 接下来
 
-记录和录音都到期以后就没了。下一章问：一个现成的音频文件怎样变成 SRT 或 TXT。第 10 章的文件转写复用识别路线，把结果写进文件，而不是写进光标。
+开关打开一条会记账的命令，却挡不住以你身份运行的程序读那个文件。下一章问：一个现成的音频文件怎样变成 SRT 或 TXT。第 10 章的文件转写复用识别路线，把结果写进文件，而不是写进光标。
