@@ -437,7 +437,7 @@ The five survivors produce text and sound: preprocessing feeds `thinker` and `ta
 
 ### How request building prunes the route
 
-`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. Explicit `_skip` and `_active` markers can also change that list, but they are **not drawn**.
+`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. An explicit `_skip` marker can also change that list, but it is **not drawn**. Step 11 draws the separate `_active = false` veto.
 
 Each active encoder's `resolve_encoder_next_stages` sends its output to both `thinker` and `talker_ar` when sound is requested. With neither encoder active, those six encoder-related hand-offs vanish. `should_generate_audio_output` remains true in this example, so preprocessing still feeds `talker_ar`, `thinker` still streams to `talker_ar`, and the terminal stages remain `decode` and `code2wav`.
 
@@ -454,9 +454,50 @@ This is a source-derived set of constructed requests over one static deployment,
 
 ### Next
 
-The next step returns to the configuration file. It checks why a wrong field name stops the start before any request route can open.
+Step 11 keeps `input_features` present but sets `audio_encoder._active = false`, isolating the explicit marker from Step 10's missing-input cases. Step 12 then returns to the configuration checks.
 
-## Step 11 · Three checks before a line takes effect
+## Step 11 · A false marker blocks a present input
+
+> **In one line:** `audio_encoder._active = false` removes the audio branch's three hand-offs even though `input_features` is present, leaving eight hand-offs while all seven stages and six processes stay deployed.
+
+### On the stage
+
+- This starts with Step 9's full image + audio + sound request, not Step 10's missing-input examples. Only the audio encoder's marker changes.
+- `_active = false` is an explicit off switch for this encoder branch. `input_features` is audio data stored in a tensor, a block of numbers. The tensor stays present in every phase.
+- The first phase has `_active = true` and all eleven hand-offs. The second changes only the marker to false. The third removes `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar`, giving $11-3=8$. The final phase repeats that all seven stages and six processes remain.
+- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `input_features = present` label prevents the picture from being read as another missing-input case.
+
+### The numbers on the stage
+
+$$E_1=E_0-A=11-3=8$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $E_0$ | Hand-offs in the full request | Step 9: $11$ |
+| $A$ | Audio-dependent hand-offs vetoed by `_active = false` | The three named edges |
+| $E_1$ | Hand-offs after the veto | $11-3=8$ |
+
+The eight survivors are `preprocessing → image_encoder`, `preprocessing → thinker`, `preprocessing → talker_ar`, `image_encoder → thinker`, `image_encoder → talker_ar`, `thinker → decode`, `thinker → talker_ar`, and `talker_ar → code2wav`.
+
+### Why the present tensor does not reopen the branch
+
+`has_encoder_model_input()` first refuses `_skip` and then returns false when `_active is False`. Only afterward would it test whether `input_features` is present. The explicit false marker therefore wins over the tensor. `encoder_stages_with_model_inputs()` excludes the audio encoder, so preprocessing loses its audio target and the encoder produces no destinations to `thinker` or `talker_ar`.
+
+The public test includes `_active: false` together with a real `input_features` tensor and expects the audio branch to be excluded. It proves that route exclusion. The $11\to8$ count is derived from this chapter's hand-off map, not asserted by that test. `_skip` and wait-source pruning are **not drawn**. The public test was read, not run locally.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>:
+
+- Preprocessing targets and encoder destinations: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:207-215,248-275</code>.
+- Active-encoder filtering and the `_active is False` check before `input_features`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:556-606</code>.
+- Public fixture with `_active: false` and `input_features`: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:963-970</code>; its route assertions: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:1002-1012</code>.
+
+### Next
+
+Step 12 returns to the configuration file and its three checks before a line can take effect.
+
+## Step 12 · Three checks before a line takes effect
 
 > **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
 
@@ -492,7 +533,7 @@ The error text on the stage is shortened: the full message names the config clas
 
 The next step tests the placement-ownership rule named above. `factory.gpu_id: 4` passes the two file checks, then configuration validation refuses it before the worker.
 
-## Step 12 · Placement owns `gpu_id`
+## Step 13 · Placement owns `gpu_id`
 
 > **In one line:** `factory.gpu_id: 4` passes two file checks but fails configuration validation because placement owns that name; after the line is removed, placement injects `gpu_id = 0` into the declared factory parameter.
 
@@ -551,9 +592,9 @@ The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflic
 
 ### Next
 
-Step 13 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
+Step 14 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
 
-## Step 13 · GPU placement needs a `gpu_id` destination
+## Step 14 · GPU placement needs a `gpu_id` destination
 
 > **In one line:** A factory that declares only `model_path` raises on GPU placement because `gpu_id` has no destination, while the same factory resolves on CPU with `model_path` alone and no `gpu_id` key.
 
@@ -595,7 +636,7 @@ These are the values relevant to the one-parameter signature, not a count of eve
 
 With `gpu = None`, that GPU-specific raise does not run. The signature accepts `model_path`, so the returned arguments contain `dummy-model`. No `gpu_id` key is added. This example has no `replica_devices`; the separate guard for that configuration is not drawn.
 
-The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 12's user-written `factory.gpu_id` reservation and Step 16's unknown `lookahead` key.
+The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 13's user-written `factory.gpu_id` reservation and Step 17's unknown `lookahead` key.
 
 ### Scope and sources
 
@@ -608,9 +649,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 14 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+Step 15 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
 
-## Step 14 · Code and file share one engine-settings mapping
+## Step 15 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -666,9 +707,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 15 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 16 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 15 · Gate 2 refuses a float on an integer field
+## Step 16 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -724,9 +765,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 16 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 17 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 16 · Gate 3 rejects before the factory runs
+## Step 17 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 
