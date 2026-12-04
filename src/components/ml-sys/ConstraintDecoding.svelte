@@ -365,7 +365,13 @@
   .code { font-family: var(--mono); font-size: 18px; font-weight: 650; fill: var(--fg); }
   .result { font-family: var(--mono); font-size: 16px; font-weight: 650; fill: var(--fg); }
   .reveal { transition: opacity 400ms; }
-  @media (min-width: 601px) { .footnote { font-size: 13px; } }
+  @media (min-width: 601px) {
+    .footnote { font-size: 13px; }
+    figure[data-animation-step="0"] .tiny, figure[data-animation-step="4"] .tiny { font-size: 13px; }
+    figure[data-animation-step="1"] :is(.mono, .tiny, .label, .small, .footnote),
+    figure[data-animation-step="5"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="6"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+  }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
     .label, .small { font-size: 12px; }
