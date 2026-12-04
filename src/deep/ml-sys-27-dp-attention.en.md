@@ -255,6 +255,51 @@ These scalars make the data movement checkable; they are not the shape or weight
 
 ### Next
 
-This chapter closes by showing that the shared computation returns each result to its request owner. It does not measure the communication cost.
+Step 7 places the 12 GB KV saving beside the remaining attention-weight copies, padded gather buffers and reduction dependency. It closes without inferring a speedup.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,320-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`.
+
+## Step 7 · Less KV, other costs remain
+
+**One sentence.** This constructed example removes 12 GB of replicated KV, while each rank still holds full attention weights, receives padding and waits for all four TP partial results.
+
+### On the stage
+
+- The first panel reuses Steps 1–2. TP and DP start at 16 GB on the same scale; DP then drops to 4 GB, leaving `16 − 4 = 12 GB saved`.
+- The attention-weight panel shows one full copy per DP rank. This refers to attention projections, not the FFN weights, which remain TP-sharded.
+- The gather panel reuses Steps 4–5. Six valid rows appear first, followed by six padding rows. Every GPU receives a 12-row buffer: 24 B of valid rows plus 24 B of padding, totalling 48 B.
+- The reduction panel reuses Step 6's toy arithmetic. Rank $r$ produces $p_r=(r+1)x$. The output stays `waiting` at one, two and three ready partials, then becomes $y=10x$ when all four are present. This dependency is the collective wait shown here.
+- The last line retains Step 3's boundary: request capacity rises fourfold in this account, but throughput still needs measurement.
+
+### Formula and symbols
+
+$$\Delta M=M_{tp}-M_{dp},\qquad B_{buffer}=B_{valid}+B_{padding}$$
+
+$$y_j=\sum_{r=0}^{3}p_{r,j},\qquad p_{r,j}=(r+1)x_j$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\Delta M$ | Physical KV removed by DP attention | Step 2's TP and DP totals |
+| $B_{valid}$ | Valid activation bytes in one received buffer | Step 5: six rows × 4 B |
+| $B_{padding}$ | Padding bytes in the same buffer | Step 5: six rows × 4 B |
+| $B_{buffer}$ | Padded bytes received by each GPU | $B_{valid}+B_{padding}$ |
+| $p_{r,j}$ | Rank $r$'s toy partial for row $j$ | Step 6: $(r+1)x_j$ |
+| $y_j$ | Reduced output for row $j$ | Sum of all four partials |
+
+### The numbers on the stage
+
+$$\Delta M=16\ \mathrm{GB}-4\ \mathrm{GB}=12\ \mathrm{GB}$$
+
+$$B_{buffer}=24\ \mathrm B+24\ \mathrm B=48\ \mathrm B\quad\text{per GPU}$$
+
+The ready count advances through $1/4$, $2/4$, $3/4$ and $4/4$. Only the last state produces $y=(1+2+3+4)x=10x$. No elapsed milliseconds are assigned to the wait.
+
+### Scope
+
+The pinned attention implementation uses `ReplicatedLinear` for its Q, KV and O projections. The figure does not assign bytes to those copies. Buffer size is not a network-traffic measurement, and the dependency diagram is not a latency measurement. Load imbalance, actual collective duration and throughput remain unmeasured.
+
+### Next
+
+This is the book's final ready chapter. The chapter closes by accounting for the KV benefit and the remaining costs; it does not open a new question.
+
+Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,275-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`.

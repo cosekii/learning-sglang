@@ -1178,6 +1178,7 @@ export const DP_ATTENTION = {
   paddingRows: DP_MAX_LOCAL_ROWS * DP_LOCAL_ROWS.length - DP_LOCAL_ROWS.reduce((sum, count) => sum + count, 0),
   bufferBytesPerGpu: DP_MAX_LOCAL_ROWS * DP_LOCAL_ROWS.length * DP_ROW_BYTES,
   validActivationBytes: DP_LOCAL_ROWS.reduce((sum, count) => sum + count, 0) * DP_ROW_BYTES,
+  paddingBufferBytesPerGpu: (DP_MAX_LOCAL_ROWS * DP_LOCAL_ROWS.length - DP_LOCAL_ROWS.reduce((sum, count) => sum + count, 0)) * DP_ROW_BYTES,
   gatheredOrder: DP_LOCAL_LABELS.flat(),
   sliceStarts: DP_SLICE_STARTS,
   sliceEnds: DP_LOCAL_ROWS.map((count, rank) => DP_SLICE_STARTS[rank] + count),
@@ -1185,7 +1186,7 @@ export const DP_ATTENTION = {
 if (DP_ATTENTION.baselinePhysicalKvGb !== 16 || DP_ATTENTION.dpPhysicalKvGb !== 4 || DP_ATTENTION.savedPhysicalKvGb !== 12 || DP_ATTENTION.savedPhysicalKvPercent !== 75) {
   throw new Error('DP-attention KV arithmetic drifted');
 }
-if (DP_ATTENTION.validRows !== 6 || DP_ATTENTION.paddedRows !== 12 || DP_ATTENTION.paddingRows !== 6 || DP_ATTENTION.bufferBytesPerGpu !== 48 || DP_ATTENTION.validActivationBytes !== 24) {
+if (DP_ATTENTION.validRows !== 6 || DP_ATTENTION.paddedRows !== 12 || DP_ATTENTION.paddingRows !== 6 || DP_ATTENTION.bufferBytesPerGpu !== 48 || DP_ATTENTION.validActivationBytes !== 24 || DP_ATTENTION.paddingBufferBytesPerGpu !== 24) {
   throw new Error('DP-attention gather-buffer arithmetic drifted');
 }
 if (DP_ATTENTION.gatheredOrder.join(',') !== 'E1,E2,E3,F,G,H' || DP_ATTENTION.sliceStarts.join(',') !== '0,3,4,4' || DP_ATTENTION.sliceEnds.join(',') !== '3,4,4,6') {

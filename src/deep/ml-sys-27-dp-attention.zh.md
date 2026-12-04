@@ -255,6 +255,51 @@ $$y_j=(1+2+3+4)x_j=10x_j$$
 
 ### 接下来
 
-本章在此展示共享计算的结果怎样回到请求 owner，不测量通信成本。
+第 7 步把省下的 12 GB KV 与仍存在的 attention 权重副本、补格缓冲区和归约依赖放在一起，收尾时不推断加速比。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,320-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:57-88,91-158,668-674`。
+
+## 第 7 步 · KV 少了，其他成本仍在
+
+**一句话。** 这个构造例删除 12 GB 重复 KV，但每卡仍保存完整 attention 权重、接收补格，并等齐四个 TP 部分结果。
+
+### 图上是什么
+
+- 第一块沿用第 1–2 步。TP 和 DP 起初都是 16 GB，共用一把尺；随后 DP 降到 4 GB，得到 `16 − 4 = 省下 12 GB`。
+- attention 权重图给每个 DP rank 画一份完整副本。这里只指 attention 投影，FFN 权重仍按 TP 分片。
+- 收集图沿用第 4–5 步。先出现六行真数据，再出现六行补格。每张 GPU 收到 12 行：真数据 24 B，补格 24 B，合计 48 B。
+- 归约图沿用第 6 步的教学算例。rank $r$ 产生 $p_r=(r+1)x$。一个、两个、三个部分结果就绪时，输出仍是「等待」；四个都到齐才得到 $y=10x$。图里的集合等待就是这个依赖。
+- 最后一行保留第 3 步的边界：本例请求容量变为四倍，吞吐仍需实测。
+
+### 公式与符号
+
+$$\Delta M=M_{tp}-M_{dp},\qquad B_{buffer}=B_{valid}+B_{padding}$$
+
+$$y_j=\sum_{r=0}^{3}p_{r,j},\qquad p_{r,j}=(r+1)x_j$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $\Delta M$ | DP attention 删除的实际 KV | 第 2 步的 TP 与 DP 总量 |
+| $B_{valid}$ | 一个接收缓冲区里的真激活字节数 | 第 5 步：六行 × 4 B |
+| $B_{padding}$ | 同一缓冲区里的补格字节数 | 第 5 步：六行 × 4 B |
+| $B_{buffer}$ | 每张 GPU 收到的补格后字节数 | $B_{valid}+B_{padding}$ |
+| $p_{r,j}$ | rank $r$ 对第 $j$ 行的教学部分结果 | 第 6 步：$(r+1)x_j$ |
+| $y_j$ | 第 $j$ 行的归约输出 | 四个部分结果之和 |
+
+### 代入图上的数
+
+$$\Delta M=16\ \mathrm{GB}-4\ \mathrm{GB}=12\ \mathrm{GB}$$
+
+$$B_{buffer}=24\ \mathrm B+24\ \mathrm B=48\ \mathrm B\quad\text{每张 GPU}$$
+
+就绪计数依次经过 $1/4$、$2/4$、$3/4$、$4/4$。只有最后才产生 $y=(1+2+3+4)x=10x$。图中没有给等待分配毫秒数。
+
+### 范围
+
+固定的 attention 实现对 Q、KV、O 投影使用 `ReplicatedLinear`。图中没有给这些副本估字节数。缓冲区大小不等于网络流量，依赖图也不等于延迟实测。负载不均、实际集合通信耗时和吞吐量都未测量。
+
+### 接下来
+
+这是本书最后一章 ready 章节。本章在此核对 KV 收益和剩余成本，不引出新的问题。
+
+来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,275-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`。

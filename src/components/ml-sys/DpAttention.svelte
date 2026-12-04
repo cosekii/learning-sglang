@@ -63,6 +63,15 @@
     footZh: '教学标量 TP 算例 · 真实 FFN 使用矩阵分片。',
     mobileFoot: 'Toy scalars · real FFN uses matrices.', mobileFootZh: '教学标量 · 真实 FFN 用矩阵。',
     phaseCount: 5, desktopH: 700, phoneH: 1090,
+  }, {
+    caption: 'This example saves 12 GB of KV. Attention weights, padding and collective waits remain.',
+    captionZh: '本例 KV 省 12 GB。attention 权重、补格和集合等待仍在。',
+    title: 'Less KV, other costs remain', titleZh: 'KV 少了，其他成本仍在',
+    mobileTitle: 'KV saved · costs remain', mobileTitleZh: 'KV 省下 · 成本仍在',
+    foot: 'Constructed account · attention-weight bytes, network traffic and elapsed time not measured.',
+    footZh: '构造账 · attention 权重字节、网络流量和耗时均未实测。',
+    mobileFoot: 'Constructed · weight bytes, traffic and time unmeasured.', mobileFootZh: '构造账 · 权重字节、流量和耗时不测。',
+    phaseCount: 9, desktopH: 680, phoneH: 1000,
   }];
   let step = $state(0);
   $effect(() => {
@@ -127,6 +136,21 @@
   const tpSliceStartText = ['0 = 0', '3 = 3', '3+1 = 4', '3+1+0 = 4'];
   const tpOutput = tpInput.map((value) => 10 * value);
   const tpSlices = D.localRows.map((_, rank) => tpOutput.slice(D.sliceStarts[rank], D.sliceEnds[rank]));
+  const summaryPanel = (panel: 'kv' | 'weights' | 'gather' | 'reduce') => {
+    if (phone) return {
+      kv: { x: 18, y: 88, w: 264, h: 170 },
+      weights: { x: 18, y: 276, w: 264, h: 154 },
+      gather: { x: 18, y: 448, w: 264, h: 250 },
+      reduce: { x: 18, y: 716, w: 264, h: 230 },
+    }[panel];
+    return {
+      kv: { x: 30, y: 88, w: 660, h: 150 },
+      weights: { x: 30, y: 256, w: 660, h: 96 },
+      gather: { x: 30, y: 372, w: 320, h: 220 },
+      reduce: { x: 370, y: 372, w: 320, h: 220 },
+    }[panel];
+  };
+  const summaryPartialsReady = $derived(Math.min(Math.max(phase - 4, 0), D.worldSize));
   const localBatches = [
     { mode: 'prefill E', work: '3 prompt positions', workZh: '3 个 prompt 位置', kv: 'write 3 new histories', kvZh: '写入 3 份新历史' },
     { mode: 'decode F', work: '1 request × 1 position', workZh: '1 个请求 × 1 个位置', kv: 'read F · append 1', kvZh: '读 F · 追加 1' },
@@ -329,6 +353,61 @@
           <text x={W / 2} y={phone ? 1040 : 655} text-anchor="middle" class="tiny">{t('historical KV stays with its owner', '历史 KV 留在各自 owner')}</text>
         </g>
       {/if}
+      {#if step === 6}
+        {@const kv = summaryPanel('kv')}
+        {@const weights = summaryPanel('weights')}
+        {@const gather = summaryPanel('gather')}
+        {@const reduce = summaryPanel('reduce')}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Closing account · same constructed examples', '收尾账本 · 同一构造例') : t('Closing account · the same constructed KV and activation examples', '收尾账本 · 沿用前面的 KV 与激活构造例')}</text>
+
+        <rect x={kv.x} y={kv.y} width={kv.w} height={kv.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={kv.x + 20} y={kv.y + 28} class="small strong">{t('KV storage · same 16 GB scale', 'KV 占用 · 共用 16 GB 刻度')}</text>
+        <text x={kv.x + 20} y={kv.y + 62} class="tiny">TP</text>
+        <rect x={kv.x + (phone ? 70 : 120)} y={kv.y + 47} width={phone ? 140 : 400} height="20" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={kv.x + kv.w - 16} y={kv.y + 62} text-anchor="end" class="tiny">16 GB</text>
+        <text x={kv.x + 20} y={kv.y + 96} class="tiny">DP</text>
+        <rect x={kv.x + (phone ? 70 : 120)} y={kv.y + 81} width={phone ? 140 : 400} height="20" rx="5" fill="var(--panel)" stroke="var(--line)" />
+        <rect data-summary-dp-kv x={kv.x + (phone ? 70 : 120)} y={kv.y + 81} width={(phone ? 140 : 400) * (phase >= 1 ? D.dpPhysicalKvGb : D.baselinePhysicalKvGb) / D.baselinePhysicalKvGb} height="20" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text data-summary-dp-value x={kv.x + kv.w - 16} y={kv.y + 96} text-anchor="end" class="tiny">{phase >= 1 ? D.dpPhysicalKvGb : D.baselinePhysicalKvGb} GB</text>
+        <text data-summary-kv-saved x={W / 2} y={kv.y + 132} text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>16 − 4 = {D.savedPhysicalKvGb} GB {t('saved', '省下')}</text>
+
+        <rect x={weights.x} y={weights.y} width={weights.w} height={weights.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={weights.x + 20} y={weights.y + 28} class="small strong">{t('Attention weights · one full copy per DP rank', 'attention 权重 · 每个 DP rank 一份完整副本')}</text>
+        {#each D.localRows as _, rank}
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect data-summary-weight={rank} x={weights.x + 20 + (phone ? (rank % 2) * 112 : rank * 155)} y={weights.y + (phone ? 54 + Math.floor(rank / 2) * 38 : 46)} width={phone ? 104 : 140} height="26" rx="5" fill="var(--panel)" stroke="var(--fg)" />
+            <text x={weights.x + 30 + (phone ? (rank % 2) * 112 : rank * 155)} y={weights.y + (phone ? 72 + Math.floor(rank / 2) * 38 : 64)} class="tiny">r{rank} · {t('full copy', '完整副本')}</text>
+          </g>
+        {/each}
+        <text x={weights.x + 20} y={weights.y + (phone ? 138 : 86)} class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('attention only · FFN weights stay TP-sharded', '只指 attention · FFN 权重仍按 TP 分片')}</text>
+
+        <rect x={gather.x} y={gather.y} width={gather.w} height={gather.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={gather.x + 20} y={gather.y + 28} class="small strong">{t('Padded all-gather · each GPU receives', '补格 all-gather · 每张 GPU 收到')}</text>
+        <text x={gather.x + 20} y={gather.y + 52} class="tiny">6 {t('real rows', '行真数据')} + 6 pad · 1 row = {D.rowBytes} B</text>
+        {#each Array(D.paddedRows) as _, i}
+          {@const real = i < D.validRows}
+          {@const visible = phase >= (real ? 3 : 4)}
+          {@const col = i % 6}
+          {@const row = Math.floor(i / 6)}
+          <rect data-summary-gather={i} x={gather.x + 20 + col * (phone ? 36 : 44)} y={gather.y + 70 + row * 40} width={phone ? 28 : 36} height="30" rx="5" fill={visible ? 'var(--panel)' : 'var(--bg)'} stroke={visible ? 'var(--fg)' : 'var(--line)'} stroke-dasharray={real ? undefined : '4 3'} />
+          <text x={gather.x + 20 + col * (phone ? 36 : 44) + (phone ? 14 : 18)} y={gather.y + 90 + row * 40} text-anchor="middle" class="tiny" opacity={visible ? 1 : 0.25}>{visible ? real ? D.gatheredOrder[i] : 'pad' : '·'}</text>
+        {/each}
+        <text data-summary-buffer x={gather.x + gather.w / 2} y={gather.y + 166} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>{D.validActivationBytes} B + {D.paddingBufferBytesPerGpu} B = {D.bufferBytesPerGpu} B</text>
+        <text x={gather.x + gather.w / 2} y={gather.y + 194} text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{t('real + padding · one buffer per GPU', '真数据 + 补格 · 每卡一个缓冲区')}</text>
+
+        <rect x={reduce.x} y={reduce.y} width={reduce.w} height={reduce.h} rx="11" fill="var(--bg)" stroke="var(--line)" />
+        <text x={reduce.x + 20} y={reduce.y + 28} class="small strong">{t('TP reduction · collective wait', 'TP 归约 · 集合等待')}</text>
+        <text x={reduce.x + 20} y={reduce.y + 52} class="tiny">{t('output waits for all four rank partials', '输出要等四个 rank 的部分结果')}</text>
+        {#each D.localRows as _, rank}
+          {@const ready = summaryPartialsReady > rank}
+          <rect data-summary-partial={rank} x={reduce.x + 20 + (rank % 2) * (phone ? 112 : 140)} y={reduce.y + 70 + Math.floor(rank / 2) * 40} width={phone ? 104 : 128} height="30" rx="5" fill={ready ? 'var(--panel)' : 'var(--bg)'} stroke={ready ? 'var(--fg)' : 'var(--line)'} />
+          <text x={reduce.x + 30 + (rank % 2) * (phone ? 112 : 140)} y={reduce.y + 90 + Math.floor(rank / 2) * 40} class="tiny">r{rank} · p{rank} = {ready ? `${rank + 1}x` : '?'}</text>
+        {/each}
+        <text data-summary-reduction x={reduce.x + reduce.w / 2} y={reduce.y + 166} text-anchor="middle" class="result">{summaryPartialsReady} / 4 · y = {summaryPartialsReady === 4 ? '10x' : t('waiting', '等待')}</text>
+        <text x={reduce.x + reduce.w / 2} y={reduce.y + 194} text-anchor="middle" class="tiny">{t('rank r produces p_r = (r + 1)x', 'rank r 产生 p_r = (r + 1)x')}</text>
+
+        <text x={W / 2} y={phone ? 972 : 628} text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0}>{t('capacity ×4 · throughput still needs measurement', '容量 ×4 · 吞吐仍需实测')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -348,7 +427,8 @@
     figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="3"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="4"] :is(.label, .tiny, .small, .footnote) { font-size: 15px; }
-    figure[data-animation-step="5"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="5"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="6"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

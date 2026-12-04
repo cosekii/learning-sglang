@@ -1,3 +1,15 @@
+## 2026-12-03 19:58 PST · lane k2 · ML 27 Step 7 KV 收益与剩余成本收尾
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `f9a2be48`，工作树干净。direction 指定的 ML-78／79／80 已分别由 `f64a4cb9`、`dfb6a572`、`a09c4e10` 形成未审修复，本轮不返工、不重复评分、不自行关闭。接续上一轮 ML 27 Step 6 留下的收尾单元，只改本章组件、numbers、双语 MDX／deep、生成 transcript、定向审计和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制与来源**：Step 7 用同一 16 GB 刻度比较 TP 与 DP，动画把 DP 从 16 降到 4 GB，得到 `16 − 4 = 12 GB`。随后逐相显示每个 DP rank 的一份完整 attention 权重副本、每卡接收的六行真数据与六行补格，以及归约的部分结果计数 `1/4 → 2/4 → 3/4 → 4/4`；只有最后才产生 `y=10x`。每卡缓冲区为 `24 B valid + 24 B padding = 48 B`，不写成网络流量。容量四倍仍不推出吞吐四倍。来源为 zero-to-sglang Part III Chapter 4 §3.2／§3.3／§6、`dp-attention/readme.md:73-95,275-355` 和 pinned `deepseek_v2.py:325-350,535-563,668-674`。
+- **独立冷读**：general reviewer 只读组件、numbers、双语 deep、MDX、transcript 与两份公开来源，并独立重跑 Step 7 readability 和全章 deep-check。终审 **scoped GO，must-fix 0**：R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、内容洞 **0**。R1 为「四张 GPU 少存了 12 GB 重复历史，但 attention 权重仍有四份，收集的数据里有补格，最后还要等四份计算结果全部到齐。」这是作者材料，不是协调固定 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/ml27-s7-audit/report.json` 为 **6 entries、54 舞台状态＋8 deep 状态＋1 负控＝63、48/48 机制转变、`failures=[]`、`negativeControlDetected=true`**。覆盖英中桌面、中文 390 px、direct／previous 两种入口及全部九相；逐相核对 counter、ARIA、DP 条宽和数值、四个权重副本、六行真数据、六行补格、四个部分结果、末相边界、SVG／页面横溢、文字重叠和字号。最低 **11.00009396875 CSS px**。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点进入、Tab 圈定、正文／KaTeX／表格／页面横溢、Escape 和焦点返回。负控把 DP 条宽改为 0 会被预期几何检出。复跑：`BASE=http://localhost:4734/learning-sglang OUT=.bot/out/ml27-s7-audit node .bot/out/ml27-s7-audit.mjs`。
+- **硬门**：`npm run build` **88 页**通过；ML 27 transcript 连续两次一致，**7 步、0 flags**，SHA-256 `ae46dbad1c97d6e56e4b1fce4de2e46a21b70a2ac18428ea4b1e0326c4276eed`；全章 readability **7 步 0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 27`、正确 BASE 的 zh-check、全章英文和中文 Step 7 的 360／390／430 px mobile 及 `git diff --check` 全过。首轮 mobile 抓到长标题出界，缩短手机标题后复测通过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/ml27-s7-audit/en-desktop-direct-final.png`、`zh-desktop-direct-final.png`、`zh-390-direct-final.png` 与 `deep-zh-360.png` 已生成。当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。ML 27 规划内七步已齐；ML-78／79／80 和其他 finding 保持原状态，下一轮先重读 direction 与 review。
+- **环境与提交**：原 `node_modules` 是指向协调 checkout 的符号链接；只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 在本目录安装，package 文件未变。自起 **4734** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4734`，打开 `http://localhost:4734/learning-sglang/ml-sys/ch/27-dp-attention/?step=7`。提交 `[k2] Close ML 27 with KV savings and remaining costs`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 19:23 PST · lane k1 · Omni-73 Chapter 1 Step 9 工厂签名拒绝
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `e4d60446`，工作树除复审留下的 untracked `http:/` 外无教程改动；该目录未动。按 direction 取 Chapter 1 最老且尚未上演的来源缺口：Step 8 的 deep 写了第三关拒绝，但舞台只演通过。新增 Step 9，原三关检查步保持为 Step 8；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2、Omni-87、Chapter 3–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding，不打分。

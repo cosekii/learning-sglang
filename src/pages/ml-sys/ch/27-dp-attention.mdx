@@ -25,6 +25,8 @@ Step 5 reuses `[3,1,0,2]` and its E/F/G/H owners. `forward_batch_info.py:218-235
 
 Step 6 follows `deepseek_v2.py:57-88,91-158,668-674`: the initial dense MLP or MoE computes the gathered rows with TP shards and a TP reduction, then each rank slices locally. A toy scalar example makes the data path checkable: every rank has `x=[1,2,3,4,5,6]`, shard weights 1, 2, 3 and 4 produce `y=(1+2+3+4)x=10x`, and slices `[0,3)`, `[3,4)`, `[4,4)`, `[4,6)` return 3, 1, 0 and 2 rows. These scalars are not real FFN weights or shapes. The initial slice is local, not a second scatter, and historical KV stays with its owner.
 
+Step 7 closes with zero-to-sglang Part III Chapter 4 §3.2, §3.3 and §6. The constructed KV comparison saves `16 − 4 = 12 GB`. The pinned `deepseek_v2.py:325-350` still uses `ReplicatedLinear` for attention projections, while FFN weights remain TP-sharded. Each GPU's received buffer contains 24 B of valid rows and 24 B of padding. Step 6's reduction produces `y=10x` only after all four partials arrive. These are storage and dependency accounts, not attention-weight byte, network-traffic, elapsed-time or throughput measurements.
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +43,7 @@ Step 6 follows `deepseek_v2.py:57-88,91-158,668-674`: the initial dense MLP or M
 第 5 步沿用 `[3,1,0,2]` 和 E/F/G/H 的归属。`forward_batch_info.py:218-235` 按 `(max(global_num_tokens) × tp_size, hidden_size)` 分配收集缓冲区。`deepseek_v2.py:535-563` 把每份本地张量补到 `max=3`，让每张 GPU 收到所有补格张量，再只拼接有效行并计算本地切片边界。舞台取 hidden size 为 2、BF16，每行 4 字节，所以每卡补格缓冲区为 `3 × 4 × 2 × 2 = 48 B`，六个有效行占 24 B。这些是缓冲区大小，不是网络流量或耗时实测。全零执行路径不在本例展开。
 
 第 6 步依据 `deepseek_v2.py:57-88,91-158,668-674`：初版 dense MLP 或 MoE 用 TP 分片计算收集后的行并做 TP 归约，随后各卡在本地切片。教学标量例让数据路径可验算：每卡有 `x=[1,2,3,4,5,6]`，分片权重 1、2、3、4 产生 `y=(1+2+3+4)x=10x`，再用 `[0,3)`、`[3,4)`、`[4,4)`、`[4,6)` 切回 3、1、0、2 行。这些标量不是实际 FFN 的权重或形状。初版切片在本地完成，不是第二次 scatter，历史 KV 留在 owner。
+
+第 7 步按 zero-to-sglang 第 3 部分第 4 章 §3.2、§3.3、§6 收尾。构造的 KV 对照省下 `16 − 4 = 12 GB`。固定的 `deepseek_v2.py:325-350` 仍对 attention 投影使用 `ReplicatedLinear`，FFN 权重则保持 TP 分片。每张 GPU 的接收缓冲区有 24 B 真数据和 24 B 补格。第 6 步的归约等四个部分结果全部到齐才产生 `y=10x`。这些只是存储与依赖账，不是 attention 权重字节、网络流量、耗时或吞吐量实测。
 
 </details>
