@@ -7610,3 +7610,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4321，pid 180）已 `astro dev stop`，端口无监听；审计脚本在 `finally` 中关闭自起的 headless Chrome。
 
 **本轮总结（≤5 行）**：lane d 按 SOUL 第 4 条续写规划，新增 `sharing` 部分和第 25 章「为评测送出的那些话」，讲清评测要的录音／识别原文／交付文字、打开保存录音与 90 天寿命、脚本只读数据库按七条规则过滤并计数、以及本机页面挑条目打 zip 的边界；设置页附录顺延第 26 章，Ch.24 末步 Next 改指本章。来源 pinned `sglang-omni@150d0126`，数字进 `voxt/numbers.ts`；build 91 页、transcript 两次 SHA 均为 `9d43025d…`、readability／deep-check 24・25・26／zh-check／mobile 全过，机制＋几何＋字号＋drawer 审计 36 状态 `failures=[]`、桌面最低 10.14 CSS px；#4/#5 与 R6 视觉仍 unrun，GO 归协调复审。
+
+## 2026-12-03 · lane d · 复审修正：Voxt 25 的 ZIP 内容、默认保留与验证矩阵
+
+- **触发与范围**：复审在 `f7d02d60` 上指出七类问题，均已修。开始 HEAD＝`origin/tutorials`＝`f7d02d60`，工作树干净。按「不重写已推历史」拆成三个 `[d]` 提交：`54f2faf4`（Steps 1–2 录音与默认保留）、`4ce7f4df`（Step 4 的 zip、导出字段、设置快照与同意）、本提交（扩大审计、评分卡与本报告）。只改第 25 章组件、双语 deep、MDX、numbers.ts、生成 transcript、评分卡与本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。
+- **① 哈希说法（Step 4）**：pinned `collect-dictations.py:322-365` 只把录音和 `entries.jsonl` 的 SHA-256 放进 `files`，`manifest.json` 自己不在 `files` 里、也没有哈希。舞台、ARIA、双语 deep 与 MDX 改为「manifest 存录音 + entries.jsonl 的哈希，不含它自己」。
+- **② 导出内容与设置快照（Step 4）**：`entries.jsonl` 还带 `app_bundle`、`app_name`、`url_host`、`rule_id`／`rule_name`／`rule_source`、`raw_text`、`result`、ASR／语言模型 provider 与 model id、`audio`／`sent`／`asr`／`llm`／`total` 计时、`dsp`、`gain_db`（`:71-100`）。`manifest.json` 带 **当前**设置快照（`:175-215`）：Transcribe 开关与自定义提示词、语言、词典开关、app 增强标记、每个 provider 的 id 与模型、命中组的场景提示词；服务地址、词条和备注不进。Voxt 不按条存设置或提示词，所以快照可能与塑造旧条目的设置不同。舞台、ARIA、双语 deep 与 MDX 都补了这些；同意框与文案写明录音、识别原文、交付文字和应用信息（`CONSENT`，`:33`）。
+- **③ Step 1 与 Step 2 的矛盾**：改为「历史有三样的格子，录音要打开保存录音才填上」，双语 caption、deep 与 MDX 同步，不再说默认已经三样都有。
+- **④ 90 天的作用域**：改为「默认自动清理在 90 天后删条目」；`internal/settings/history.go:6-37,41-52` 的 `CleanupOff` 可关，`KeepDays` 可选 365／180／90／30／7，`KeepCount` 可选 0／50／100／300／500／1000。舞台、caption、_ARIA_、双语 deep 与 MDX 写明「别的保留设置会改变它」。数字复用 `VOXT_HISTORY_KEEP_DAYS`，删除 `VOXT_COLLECT_RETENTION_DAYS`／`_MONTHS`；`numbers.ts` 的设置页注释由 Ch. 25 改为 Ch. 26。
+- **⑤ 文案与无障碍**：Step 4 英文 caption 改回「Untick what you do not want to share」；Step 3 中文副标题与 `deep` 由「留下的每一行」改为「被排除的每一行」；Step 2 ARIA 的录音格由 32,000 改为 32,044。
+- **⑥ 验证矩阵扩容**：`.bot/out/voxt25-audit.mjs` 改为英桌面／中桌面／中文 390 px × 四步 × **直开 `?step=N` 与「前一步→ArrowRight／ArrowLeft」两条入口**，共 **24 组运行、每组两个机制状态**；drawer 扩到英中 × 1440／360／390／430 × 四步 **32 状态**，桌面 drawer 打开时另测可见 SVG 文字 ≥10 CSS px 与 caption ≤3 行，每个状态按 6 次 Tab 留在面板内、Escape 关闭并把焦点还给 Deep dive 按钮。合计 **56 状态、`failures=[]`**，桌面可见 SVG 文字最低 **10.14 CSS px**。**视觉项仍无法验证**：本模型无图像输入，PNG 未目检，#4 图自己说话、#5 颜色一个意思与 R6 视觉判断保持 unrun；必须有图像能力的复审者看过四步并补完冷读分，本章才算完成，本报告不据此记 GO。
+- **硬门（最终树）**：`npx astro build --config .bot/out/astro-d.mjs` **91 页**；`BOOK=voxt ONLY=25 transcript` 4 步 0 flag，连续两次 SHA-256 均为 `d45f5955c9a10305e4c136e6c79612dc51a406b96c981c605a583da9b0b8a7e1`；`readability` 4 步 **0 机械问题**；`deep-check 24／25／26` 均 ok；`zh-check 25` all clear；`mobile ONLY=25` 与中文 `STEP=1/2/3/4 LANG=zh`、`ONLY=24`、`ONLY=26` 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 干净。
+- **证据边界**：结论来自真实 DOM 逐相文本／几何（审计落断言）、重生成 transcript 与机械门；未跑真实 Voxt、模型、上传或音频，pinned 事实未改；未跑全站回归、辅助技术或主人最终验收。
+- **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
+
+**本轮总结（≤5 行）**：lane d 按复审修正 Voxt 25：Step 4 不再说每个 zip 文件都有哈希（只有录音和 entries.jsonl 进 `files`），补上 `entries.jsonl` 的 app／标签／规则／模型／计时与 manifest 的**当前**设置快照、提示词、场景提示词和含应用信息的同意范围；Step 1 改为「录音打开保存录音才填上」，90 天改为默认自动清理并复用 `VOXT_HISTORY_KEEP_DAYS`；三处文案与 Step 2 ARIA 32,044 修正。审计扩到直开＋前一步两条入口、桌面与手机 drawer、Tab／Escape／焦点归还，**56 状态 `failures=[]`**、桌面最低 10.14 CSS px；build 91 页、transcript 两次 SHA `d45f5955…`、readability／deep-check／zh-check／mobile 全过。拆成 `54f2faf4`、`4ce7f4df` 与本提交三个 `[d]` 提交；#4/#5 与 R6 视觉仍 unrun，需有图像能力的复审者看过再定。
