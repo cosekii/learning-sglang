@@ -25,7 +25,9 @@ Step 5 follows the cancellation and exception handlers at `sglang_rollout.py:112
 
 Step 6 is a separate constructed failure case from the ordinary exception handler at `sglang_rollout.py:1146-1153`. While the count is below target, an exception increments `completed_count` and returns padding. A, B, C and D therefore produce four counted terminal events but only three real results: B is the exception. The monitor then cancels unfinished E and F, leaving three real and three padding rows. An exception after the target does not increment the counter.
 
-Step 7 returns to the failure-free run and follows `metric_utils.py:59-76,104-139`. `_compute_response_info` sums response attention for each row; `compute_data_metrics` selects rows whose sum is positive before calculating score and reward statistics. The constructed real rewards are 1, 0, 1 and 0, so `critic/rewards/mean` is `(1 + 0 + 1 + 0) / 4 = 0.5`. Padding rows E and F have no response tokens and do not enter that denominator. The alternative `2 / 6 ≈ 0.33` is explicitly a counterfactual with two zero-reward padding rows, not the implementation. The pinned code has no non-empty-set guard for these statistics.
+Step 7 returns to the failure-free run and follows `metric_utils.py:59-76,104-139`. `_compute_response_info` sums response attention for each row; `compute_data_metrics` selects rows whose sum is positive before calculating score and reward statistics. The constructed real rewards are 1, 0, 1 and 0, so `critic/rewards/mean` is `(1 + 0 + 1 + 0) / 4 = 0.5`. Padding rows E and F have no response tokens and do not enter that denominator. The alternative `2 / 6 ≈ 0.33` is explicitly a counterfactual with two zero-reward padding rows, not the implementation. The pinned code has no non-empty-set guard for these statistics. Step 8 separately examines the article's warning about interpreting the completed-only mean.
+
+Step 8 follows the source article's metric discussion item 3, with the filter at `metric_utils.py:124-139` as the implementation boundary. The article warns that aborted requests often have more turns and may be harder, so excluding them can inflate the training reward. The stage keeps the four known rewards and marks the cancelled rewards as unknown. Its all-six formula and zero-reward case are interpretation aids, not a second pinned metric and not measured E/F results. The article's validation-alignment statement has no reproducible measurement table here and is not treated as verified.
 
 </details>
 
@@ -44,6 +46,8 @@ Step 7 returns to the failure-free run and follows `metric_utils.py:59-76,104-13
 
 第 6 步是独立构造失败例，依据 `sglang_rollout.py:1146-1153` 的普通异常处理。计数低于目标时，异常会增加 `completed_count` 并返回 padding。A、B、C、D 因而产生 4 次计数结束，但只有 3 份真实结果：B 是异常。监控随后取消未完成的 E 和 F，留下 3 行真实结果和 3 行 padding。达到目标后的异常不会增加计数。
 
-第 7 步回到无失败主例，依据 `metric_utils.py:59-76,104-139`。`_compute_response_info` 对每行的 response attention 求和；`compute_data_metrics` 只选择之和大于 0 的行来计算 score 和 reward 统计。构造的真实奖励为 1、0、1、0，所以 `critic/rewards/mean` 是 `(1 + 0 + 1 + 0) / 4 = 0.5`。padding 行 E、F 没有 response token，不进入这个分母。另一种 `2 / 6 ≈ 0.33` 明确是让两行零奖励 padding 也进入分母的反事实，不是实现行为。固定代码没有为这些统计处理空集。
+第 7 步回到无失败主例，依据 `metric_utils.py:59-76,104-139`。`_compute_response_info` 对每行的 response attention 求和；`compute_data_metrics` 只选择之和大于 0 的行来计算 score 和 reward 统计。构造的真实奖励为 1、0、1、0，所以 `critic/rewards/mean` 是 `(1 + 0 + 1 + 0) / 4 = 0.5`。padding 行 E、F 没有 response token，不进入这个分母。另一种 `2 / 6 ≈ 0.33` 明确是让两行零奖励 padding 也进入分母的反事实，不是实现行为。固定代码没有为这些统计处理空集。第 8 步再单独讨论文章来源对完成行均值解释边界的提醒。
+
+第 8 步依据文章来源的指标讨论第 3 点，并以 `metric_utils.py:124-139` 的过滤规则作为实现边界。文章提醒，被 abort 的请求往往有更多轮，也可能更难，排除它们会让训练奖励虚高。舞台保留 4 份已知奖励，把取消奖励标为未知。全部 6 行公式和零奖励例只是解释工具，不是第二个固定指标，也不是 E/F 的实测结果。文章的 validation 对齐说法没有可复现测量表，本章不把它当成已验证结论。
 
 </details>

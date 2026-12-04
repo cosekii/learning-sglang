@@ -7276,3 +7276,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **② 一个整词 → 一个整词条、最多四词**：钉住 `propose.go` 的 `maxTermWords = 4`、`termLike` 接受最多四个词。舞台两版由 `one whole word`／`一个整词` 改为 `one whole term, up to 4 words`／`一个整词条，最多 4 个词`；ARIA 改为“one whole term of up to four words”“不是被改词条的长度”；双语 deep 的 On the stage 同步；MDX 同步。`Priya` 仍作单词构造例。审计新增断言：舞台不得再有精确文本 `one whole word`／`一个整词`，且必须出现「up to 4 words／最多 4 个词」。
 - **硬门（dev 4321）**：`npm run build` **86 页**；`BOOK=voxt ONLY=8 transcript`（base 4321）**11 steps** 无 flag；`deep-check 8` ok（11 步）；`zh-check 8` all clear；`mobile ONLY=8` 三宽度 no layout breaks；`STEP=9／10 LANG=zh mobile` 均过；`STEP=9／10 readability` 各 0；`voxt08-focus-audit.mjs` **49 assertions, failures=0**；补断言后的 `voxt08-learn-audit.mjs` **238 assertions, failures=0**。
 - **证据边界**：本模型无图像输入，未目检 PNG；结论来自 pinned `3a31bd72` 源码、重生成 transcript、真实 DOM 文本与上述审计。未跑真实 Voxt、模型、CI、GPU、全站回归或主人最终验收。
+
+---
+
+## 2026-12-03 · lane k2 · ML 25 Steps 7–8：奖励分母与选择偏差
+
+- **范围与提交**：开始 HEAD 为 `e566ca09`，工作树干净。按 direction 收尾 ML 25，只改本章组件、双语 deep、双语 MDX、生成 transcript 与本报告；未改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。Step 7 已推 `357dfcf9`；Step 8 与本报告随本轮提交。没有本轮新修的 review.md open finding，也不自行关闭 ML-78／79／80 或其他待审项。
+- **Step 7 · 实现的分母**：回到无失败主例并明标 B 恢复为真实结果。A–D 各有 4 个构造 response token，E／F 为 0；动画逐相显示 response 数、排除空行、奖励和 `1+0+1+0=2` 与实现均值 `2÷4=0.50`。另一张 `2÷6≈0.33` 卡明确是把两行 padding 当零奖励计入的反事实，不是 pinned metric。双语 deep 对齐 `metric_utils.py:59-76,104-139`，并写明空集顺序：第 134 行 `score_max = torch.max(non_aborted_sequence_score)` 先抛错，reward 归约不会执行，不虚构缺省结果。
+- **Step 8 · 解释边界**：完成奖励已知、取消奖励真实值未知；全部 6 行公式 `(2+rE+rF)÷6` 只作解释。构造零奖励例给出 `2÷6≈0.33<0.50`，并推导 `rE+rF<1` 等价于被排除两行的均值低于 `0.50`。来源文章的指标讨论第 3 点支持「被取消请求往往更多轮、可能更难，完成行训练奖励可能虚高」；validation 对齐没有可复现测量表，不写成已验证结论。Step 7 的 Next、双语 deep 与实际 Step 8 已接上，本章不作性能或生产建议。
+- **冷读与作者定点分（非协调 verdict）**：独立冷读首轮指出 Step 7 暗换例子、空集顺序不准和 `=`／`≈` 混用，均已修；随后指出选择偏差与分母算术应拆步，因此新增实际 Step 8。最终 Step 8 冷读 **must-fix 0、未答问题 0**，R1–R6 **12/12**、原十二项 **24/24**。R1：「0.50 只算 4 个完成请求；若两个取消请求表现更差，全部 6 个的均值就更低。」Step 7 采用同一标准，分母、空集、衔接和 deep 均已复核。PNG -only 视觉判断仍未验。
+- **浏览器证据**：Step 7 `.bot/out/ml25-step7/report.json` 与 Step 8 `.bot/out/ml25-step8/report.json` 均为 **12 舞台状态＋10 deep 状态、`failures=[]`**，覆盖英桌面、中文桌面、中文 390 px、direct／previous 与早晚两个机制状态；检查同一对象变化、ARIA、末相、SVG／页面溢出、文字重叠、drawer 焦点和公式／表格容纳。最低可见 SVG 字号 **11 CSS px**。代表图 `.bot/out/ml25-step8/en-desktop-direct-final.png`；本模型无图像输入，未目检或声称视觉通过。
+- **硬门（dev 4322）**：`npm run build` **86 页**；`BOOK=ml-sys ONLY=25 transcript` **8 steps、0 flag**，重生成 SHA-256 前后一致；`BOOK=ml-sys ONLY=25 mobile` 与 `STEP=7／8 LANG=zh mobile` 均为 360／390／430 `no layout breaks`；`deep-check 25` ok（8 步）；`zh-check 25` all clear；`STEP=7／8 readability` 各 0 机械问题。Step 8 初版手机标题出界 7–8 px，缩短后全章三宽度复测通过。
+- **环境与清理**：clone 原有 `node_modules` 指向协调 checkout 的符号链接导致 Astro 写共享 `.vite` EPERM；已只在本工作树移除符号链接并本地 `npm install`，未改协调 checkout。未跑全站回归、真实 verl、模型、训练、CI、GPU、辅助技术或主人最终验收。自起 4322 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看可运行 `npx astro dev --background --port 4322`，打开 `http://localhost:4322/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=8`。

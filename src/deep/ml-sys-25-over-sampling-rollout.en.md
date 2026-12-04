@@ -252,7 +252,7 @@ Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/w
 - The filter keeps a row when its `response_attention_mask` sum is positive. E and F change from padding to excluded; their rewards do not enter this mean.
 - The pinned metric sums the four real rewards, $1+0+1+0=2$, and divides by four non-empty rows to get $0.50$.
 - The separate $2\div6\approx0.33$ card is a counterfactual: it would apply only if the two padding rows contributed zero rewards to the same denominator. It is **not the pinned metric**.
-- The final line restates the boundary: this metric sees only non-empty responses.
+- The final question asks whether this completed-only mean can describe all six requests.
 
 ### Formula and symbols
 
@@ -285,6 +285,52 @@ Other metrics, validation behavior and loss aggregation are **not expanded in th
 
 ### Next
 
-The chapter closes on the implemented denominator: this reward mean sees only non-empty responses. It makes no performance or production recommendation.
+Step 8 asks what the completed-only mean can say about all six requests when the excluded requests may be harder.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/trainer/ppo/metric_utils.py:59-76,104-139`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/release_log/over_sample.md`, design section, metric discussion item 3.
+
+## Step 8 · What the completed mean leaves out
+
+**One sentence.** A completed-only mean can overstate all six requests when the excluded requests have lower rewards.
+
+### On the stage
+
+- The four completed rewards remain $1,0,1,0$, so the implemented metric remains $2\div4=0.50$.
+- E and F have no real results. Their true rewards are unknown; the pinned metric excludes them.
+- The all-six formula $(2+r_E+r_F)\div6$ is an interpretation aid, not a second implemented metric.
+- The constructed zero case sets $r_E=r_F=0$, producing $2\div6\approx0.33<0.50$. It demonstrates a possible direction, not a measured result.
+- If the excluded pair's mean is below $0.50$, the all-six mean is below $0.50$ too.
+
+### Formula and symbols
+
+$$\bar r_K=0.50,\qquad \bar r_6=\frac{2+r_E+r_F}{6}$$
+
+$$\bar r_6<0.50\iff r_E+r_F<1\iff\frac{r_E+r_F}{2}<0.50$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $\bar r_K$ | Mean over the four non-empty rows | Step 7's implemented metric |
+| $r_E,r_F$ | Unobserved real rewards for the cancelled requests | Unknown in this constructed run |
+| $\bar r_6$ | Counterfactual mean over all six real rewards | Interpretation aid, not the pinned metric |
+
+### The numbers on the stage
+
+| Case | Excluded rewards | Result |
+|---|---|---|
+| Pinned metric | Excluded | $2\div4=0.50$ |
+| All six, unknown | $r_E,r_F$ not observed | $(2+r_E+r_F)\div6$ is unknown |
+| Constructed zero case | $r_E=r_F=0$ | $2\div6\approx0.33<0.50$ |
+
+For the threshold, $(2+r_E+r_F)\div6<0.50$ is equivalent to $r_E+r_F<1$. Dividing that pair sum by two gives the equivalent condition that the excluded pair's mean is below $0.50$.
+
+### Interpretation boundary
+
+The source article says aborted requests often have more turns and may be harder, with lower rewards than completed requests. Dropping that non-random subset can make the training reward look too high. The zero case illustrates this direction; it does not assign real zero rewards to E and F or claim the pinned metric includes them.
+
+The article's claimed validation alignment has no reproducible measurement table here and is not presented as a verified result. Other selection mechanisms and validation behavior are **not expanded in this deep dive**.
+
+### Next
+
+The chapter closes on the distinction between an implemented completed-only metric and the unobserved all-six result. It makes no performance or production recommendation.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/release_log/over_sample.md`, design section, metric discussion item 3; `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/trainer/ppo/metric_utils.py:124-139`.

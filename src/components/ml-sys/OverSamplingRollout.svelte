@@ -66,6 +66,14 @@
     foot: 'Constructed rewards · all-empty batch returns no reward mean.', footZh: '构造奖励 · 全部为空时不返回奖励均值。',
     mobileFoot: 'Constructed rewards · all empty: no reward mean.', mobileFootZh: '构造奖励 · 全部为空：无奖励均值。',
     phaseCount: 5, desktopH: 660, phoneH: 1060,
+  }, {
+    caption: 'The completed mean describes four rows, not all six. Harder cancelled requests can make it look too high.',
+    captionZh: '0.50 只描述完成的 4 行，不代表全部 6 行。若取消的请求更难，这个均值可能偏高。',
+    title: 'What the completed mean leaves out', titleZh: '完成行均值漏掉了什么',
+    mobileTitle: 'Completed mean · excluded rows', mobileTitleZh: '完成行均值 · 被排除行',
+    foot: 'Interpretation only · E/F rewards unknown · zero case constructed.', footZh: '仅讨论指标解释 · E/F 真实奖励未知 · 零奖励为构造例。',
+    mobileFoot: 'E/F rewards unknown · zero case constructed.', mobileFootZh: 'E/F 奖励未知 · 零奖励为构造例。',
+    phaseCount: 5, desktopH: 660, phoneH: 950,
   }];
   let step = $state(0);
   $effect(() => {
@@ -325,7 +333,43 @@
           <text x={phone ? 34 : 391} y={phone ? 918 : 510} class="small strong">{t('NOT THIS METRIC · 6 rows', '不是该指标 · 6 行')}</text>
           <text data-zero-filled-mean x={phone ? 34 : 391} y={phone ? 952 : 552} class="result">{T.rewardSum} ÷ {T.requestIds.length} ≈ {T.zeroFilledRewardMean.toFixed(2)}</text>
           {#if !phone}<text x="391" y="580" class="tiny">{t('only if padding added zero rewards', '仅当 padding 以零奖励计入')}</text>{/if}
-          <text x={W / 2} y={phone ? 1010 : 630} text-anchor="middle" class="small strong">{t('This metric sees only non-empty responses.', '这个指标只计算非空 response。')}</text>
+          <text x={W / 2} y={phone ? 1010 : 630} text-anchor="middle" class="small strong">{t('Next: can 0.50 describe all six requests?', '下一步：0.50 能代表全部 6 个请求吗？')}</text>
+        </g>
+      {/if}
+      {#if step === 7}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('4 known · 2 unknown', '4 份已知 · 2 份未知') : t('The four completed rewards are known; the two cancelled rewards are not.', '4 份完成奖励已知，2 份取消奖励的真实值未知。')}</text>
+        <rect x={phone ? 20 : 30} y={phone ? 110 : 100} width={phone ? 260 : 315} height={phone ? 230 : 270} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y={phone ? 138 : 130} class="small strong">{t('COMPLETED · used by metric', '已完成 · 计入指标')}</text>
+        {#each T.rewards as reward, i}
+          <rect x={phone ? 34 : 46} y={phone ? 150 + i * 38 : 150 + i * 40} width={phone ? 232 : 283} height={phone ? 30 : 32} rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 46 : 58} y={phone ? 171 + i * 38 : 171 + i * 40} class="tiny">{T.requestIds[i]}</text>
+          <text x={phone ? 254 : 315} y={phone ? 171 + i * 38 : 171 + i * 40} text-anchor="end" class="tiny">reward {reward}</text>
+        {/each}
+        <text x={phone ? 34 : 46} y={phone ? 322 : 345} class="result">2 ÷ 4 = {T.completedRewardMean.toFixed(2)}</text>
+        <rect x={phone ? 20 : 375} y={phone ? 360 : 100} width={phone ? 260 : 315} height={phone ? 170 : 270} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 391} y={phone ? 388 : 130} class="small strong">{t('CANCELLED · excluded', '已取消 · 被排除')}</text>
+        {#each [4, 5] as i, row}
+          <rect x={phone ? 34 : 391} y={phone ? 405 + row * 55 : 150 + row * 60} width={phone ? 232 : 283} height={phone ? 42 : 46} rx="7" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="5 3" />
+          <text x={phone ? 46 : 403} y={phone ? 432 + row * 55 : 179 + row * 60} class="small strong">{T.requestIds[i]}</text>
+          <text data-unknown-reward={T.requestIds[i]} x={phone ? 254 : 660} y={phone ? 432 + row * 55 : 179 + row * 60} text-anchor="end" class="tiny">{phase >= 1 ? t('true reward ?', '真实奖励 ?') : t('no real result', '没有真实结果')}</text>
+        {/each}
+        <text x={phone ? 34 : 391} y={phone ? 510 : 330} class="tiny">{t('excluded from critic/rewards/mean', '不计入 critic/rewards/mean')}</text>
+        <rect x={phone ? 20 : 30} y={phone ? 560 : 420} width={phone ? 260 : 660} height={phone ? 280 : 150} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y={phone ? 590 : 450} class="small strong">{t('ALL SIX · interpretation, not the pinned metric', '全部 6 行 · 仅作解释，不是固定指标')}</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-all-six-mean x={phone ? 34 : 46} y={phone ? 640 : 495} class="result">(2 + rE + rF) ÷ 6 = ?</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={phone ? 34 : 46} y={phone ? 690 : 530} class="tiny">{t('CONSTRUCTED ZERO CASE · not measured', '构造零奖励例 · 不是实测')}</text>
+          <text data-selection-example x={phone ? 34 : 46} y={phone ? 730 : 556} class="result">(2 + 0 + 0) ÷ 6 ≈ {T.zeroFilledRewardMean.toFixed(2)} &lt; {T.completedRewardMean.toFixed(2)}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          {#if phone}
+            <text x={W / 2} y="880" text-anchor="middle" class="small strong">{t('If excluded mean < 0.50,', '若被排除行的均值 < 0.50，')}</text>
+            <text x={W / 2} y="910" text-anchor="middle" class="small strong">{t('the all-six mean is below 0.50.', '全部 6 行的均值就低于 0.50。')}</text>
+          {:else}
+            <text x={W / 2} y="610" text-anchor="middle" class="small strong">{t('If the excluded mean is below 0.50, the all-six mean is below 0.50 too.', '若被排除行的均值低于 0.50，全部 6 行的均值也低于 0.50。')}</text>
+          {/if}
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
