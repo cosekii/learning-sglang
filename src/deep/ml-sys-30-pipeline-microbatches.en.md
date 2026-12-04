@@ -240,3 +240,44 @@ The ideal formula in Step 5 assumes equal stage times. Unequal stages add waitin
 Step 7 repacks the same requests into twice as many groups and counts the boundary hand-offs.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 7 · More groups, more hand-offs
+
+**One sentence.** Splitting the same requests into eight groups doubles boundary deliveries and halves the work per delivery.
+
+### On the stage
+
+- The top row has groups A, B, C and D. The second row splits each into two, giving A1, A2 through D1, D2. Both rows have the same total width, which represents the same total request work.
+- One hand-off is one activation delivery across the S0→S1 boundary. Each group has one downward arrow, so four groups make four deliveries and eight groups make eight.
+- The count changes from four to eight hand-offs, while work per hand-off becomes one half.
+- Smaller compute jobs may use the GPU less efficiently. The added scheduling and communication waits are not timed.
+
+### Formula and symbols
+
+$$N=M(P-1),\qquad w=\frac{W}{M}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Microbatch count | Four, then eight |
+| $P$ | PP stages | Two, so there is one boundary |
+| $N$ | Boundary deliveries | One per microbatch per boundary |
+| $W$ | Total request work | Held fixed between the two rows |
+| $w$ | Request work per delivery | $W/M$ |
+
+### The numbers on the stage
+
+$$N_4=4(2-1)=4,\qquad N_8=8(2-1)=8$$
+
+$$w_4=\frac{W}{4},\qquad w_8=\frac{W}{8}=\frac{w_4}{2}$$
+
+The delivery count doubles, but the total request work does not change. The figure makes no claim about the size of an activation in bytes.
+
+### Background
+
+Microbatches are not automatically better when they are smaller. More groups create more scheduling and communication events, and each compute job may become too small to use the GPU well. The best group size depends on the model, hardware and workload; this chapter does not choose one.
+
+### Next
+
+Step 8 separates existing prefill chunks from future decode tokens and closes the chapter's scope.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.

@@ -25,6 +25,8 @@ Step 5 compares the two schedules with the same cell width. Both preserve `4 × 
 
 Step 6 changes only stage 1's constructed cost from one slot to two. With groups A and B, stage 0 computes in slots 1–2 and waits in slots 3–5; stage 1 computes A in slots 2–3 and B in slots 4–5. The unequal schedule has `2 × 1 + 2 × 2 = 6` useful cells and `2 × 5 − 6 = 4` idle cells. The equal schedule has four useful and two idle cells in six stage-slots. These are constructed runtimes, not a model benchmark or a recommended layer partition. Sources: course lines 159–165.
 
+Step 7 repacks the same request work. Four groups become eight smaller groups, with the same total row width in both panels. There is one S0→S1 boundary, so `4 × (2 − 1) = 4` hand-offs become `8 × (2 − 1) = 8`. Work per hand-off changes from `W ÷ 4` to `W ÷ 8`, one half. More scheduling and communication can add waiting, and smaller compute jobs can underuse the GPU; neither wait is timed here. Sources: course lines 159–165.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -43,6 +45,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 5 步用相同格宽比较两种日程。两边都保留 `4 × 2 = 8` 份有效工作。串行耗时是 `4 × 2t = 8t`，流水线耗时是 `(4 + 2 − 1)t = 5t`，构造比值是 `8t ÷ 5t = 1.6`。流水线有 `2 × 5 = 10` 个 stage 格，所以两格空闲占总容量的 `2 ÷ 10 = 20%`。另一种没有画出的口径用有效计算作分母，得到 25%；两种分母回答不同问题。1.6 不是实测加速比。来源：课程第 150–161 行。
 
 第 6 步只把 stage 1 的构造耗时从一片改成两片。对 A、B 两组，stage 0 在第 1–2 片计算，第 3–5 片等待；stage 1 在第 2–3 片计算 A，第 4–5 片计算 B。不均日程有 `2 × 1 + 2 × 2 = 6` 格有效工作和 `2 × 5 − 6 = 4` 格空闲。相等日程有六格，其中四格计算、两格空闲。这些是构造耗时，不是模型 benchmark 或切层建议。来源：课程第 159–165 行。
+
+第 7 步重新整理同样的请求工作量。四组拆成八个更小组，两幅图的总行宽相同。S0→S1 只有一个边界，所以 `4 × (2 − 1) = 4` 次交接变成 `8 × (2 − 1) = 8` 次。每次交接的工作量从 `W ÷ 4` 变成 `W ÷ 8`，即一半。更多调度和通信会增加等待，更小的计算份也可能用不满 GPU；这些等待都没有计时。来源：课程第 159–165 行。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_IMBALANCE as I } from '../../ml-sys/numbers';
+  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_IMBALANCE as I, PP_HANDOFFS as K } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -63,6 +63,15 @@
     footZh: '构造耗时 · 同一格宽 · 不计通信。',
     mobileFoot: 'Constructed times · same cell scale.', mobileFootZh: '构造耗时 · 同一格宽。',
     phaseCount: 4, desktopH: 650, phoneH: 850,
+  }, {
+    caption: `Splitting the same requests into ${K.smallerGroups} groups doubles hand-offs. Smaller jobs can use the GPU less well.`,
+    captionZh: `同样请求拆成 ${K.smallerGroups} 组，交接次数翻倍。每份太小，GPU 可能用不满。`,
+    title: 'More groups, more hand-offs', titleZh: '组更多，边界交接也更多',
+    mobileTitle: '4 → 8 hand-offs', mobileTitleZh: '4 → 8 次交接',
+    foot: 'Same total request work · one hand-off per group · no timing measured.',
+    footZh: '请求总量相同 · 每组一次交接 · 不测耗时。',
+    mobileFoot: 'Same requests · no timing measured.', mobileFootZh: '请求相同 · 不测耗时。',
+    phaseCount: 4, desktopH: 740, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -157,6 +166,7 @@
     if (slot === 0) return '·';
     return I.groups[Math.floor((slot - 1) / 2)];
   };
+  const smallerGroups = D.microbatches.flatMap((group) => [`${group}1`, `${group}2`]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -335,6 +345,36 @@
           <text x={W / 2} y={phone ? 780 : 510} text-anchor="middle" class="small">{t('S0 finishes B in slot 2, then waits in slots 3–5', 'S0 第 2 片算完 B，第 3–5 片等待')}</text>
         </g>
         <text x={W / 2} y={phone ? 815 : 570} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What changes when the same requests become smaller groups?', '同样请求拆成更小组，又会改变什么？')}</text>
+      {/if}
+
+      {#if step === 6}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('1 hand-off = 1 boundary delivery', '一次交接 = 一次边界传送') : t('hand-off = one activation delivery across the S0 → S1 boundary', '交接 = 一次激活越过 S0 → S1 边界')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Same width = same work · ↓ = hand-off', '总宽相同 = 工作相同 · ↓ = 交接') : t('Equal row width = same total request work · ↓ = one hand-off', '行总宽相同 = 请求总量相同 · ↓ = 一次交接')}</text>
+        <text x={W / 2} y="140" text-anchor="middle" class="small strong">{K.originalGroups} {t('groups', '组')}</text>
+        {#each D.microbatches as group, i}
+          {@const cardW = phone ? 60 : 120}
+          {@const x = (W - K.originalGroups * cardW) / 2 + i * cardW}
+          <rect data-original-group={group} x={x + 2} y="180" width={cardW - 4} height="70" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={x + cardW / 2} y="222" text-anchor="middle" class="result">{group}</text>
+          <text data-original-handoff={group} x={x + cardW / 2} y="290" text-anchor="middle" class="result">↓</text>
+        {/each}
+        <text x={W / 2} y="330" text-anchor="middle" class="small strong">S0 → S1 · {K.originalDeliveries} {t('boundary deliveries', '次边界交接')}</text>
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 430 : 390} text-anchor="middle" class="small strong">{K.smallerGroups} {t('smaller groups', '个更小组')}</text>
+          {#each smallerGroups as group, i}
+            {@const cardW = phone ? 30 : 60}
+            {@const x = (W - K.smallerGroups * cardW) / 2 + i * cardW}
+            <rect data-smaller-group={group} x={x + 2} y={phone ? 470 : 430} width={cardW - 4} height="70" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + cardW / 2} y={(phone ? 470 : 430) + 42} text-anchor="middle" class="result">{group}</text>
+            <text data-smaller-handoff={group} x={x + cardW / 2} y={phone ? 575 : 535} text-anchor="middle" class="result">↓</text>
+          {/each}
+          <text x={W / 2} y={phone ? 620 : 580} text-anchor="middle" class="small strong">S0 → S1 · {K.smallerDeliveries} {t('boundary deliveries', '次边界交接')}</text>
+        </g>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-handoff-count x={W / 2} y={phone ? 690 : 630} text-anchor="middle" class="result">{K.originalDeliveries} → {K.smallerDeliveries} {t('hand-offs', '次交接')} · {t('work per hand-off', '每次交接工作量')} = 1/2</text>
+        </g>
+        <text x={W / 2} y={phone ? 735 : 680} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('Smaller compute jobs may underuse the GPU; added waits are not timed', '计算份太小可能用不满 GPU；新增等待未计时')}</text>
+        <text x={W / 2} y={phone ? 800 : 710} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which existing work can become a microbatch?', '哪些已有工作能组成 microbatch？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
