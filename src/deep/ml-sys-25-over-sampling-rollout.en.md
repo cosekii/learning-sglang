@@ -199,3 +199,45 @@ This constructed run uses `calculate_log_probs=False`. Padding sets `output_toke
 Step 6 uses a separate failure example to show an ordinary exception incrementing the target counter before cancellation.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1364-1374,1402-1478`; Python 3.10 `asyncio.CancelledError` documentation.
+
+## Step 6 · Count 4, but only 3 real results
+
+**One sentence.** An ordinary exception counts as a completed task before the target, so four counted terminal events can contain only three real results.
+
+### On the stage
+
+- This is a separate constructed failure example. A succeeds, B raises an exception, C and D succeed, and the counter reaches 4.
+- B becomes padding and still increments the count from 1 to 2. The counter measures terminal events, not successful results.
+- E and F are cancelled after the target and become padding too. The final six rows contain three real results and three padding rows.
+- An exception after the target would not increment the counter; this example places B before it.
+
+### Formula and symbols
+
+$$c<T,\quad \text{success}\implies(c\leftarrow c+1,\ \text{real})$$
+
+$$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $c$ | Count before the terminal event | `completed_count` |
+| $T$ | Target count | Four from Step 2 |
+| success | `_async_rollout_a_request` returned a result | Real-result branch |
+| exception | Ordinary failure returned by the task | Exception handler |
+
+### The numbers on the stage
+
+| Terminal event | Count after | Real rows so far | Returned value |
+|---|---:|---:|---|
+| A succeeds | 1 | 1 | Real A |
+| B raises an exception | 2 | 1 | Padding |
+| C succeeds | 3 | 2 | Real C |
+| D succeeds | 4 | 3 | Real D |
+| E and F are cancelled | 4 | 3 | Two more padding rows |
+
+The final output is $3$ real $+3$ padding $=6$ rows. The target was 4 terminal events, not 4 real results. This is an implementation edge case, not evidence that the article intended failures to satisfy the target.
+
+### Next
+
+Step 7 returns to the failure-free run and calculates the implemented reward mean from the four non-empty responses.
+
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1146-1153`.

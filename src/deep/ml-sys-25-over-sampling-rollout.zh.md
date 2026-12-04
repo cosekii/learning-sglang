@@ -199,3 +199,45 @@ $$\mathbf{a}_{pad}=\mathbf{l}_{pad}=[0,0,0,0]$$
 第 6 步用独立失败例展示普通异常如何在取消前增加目标计数。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1127-1153,1182-1215,1279-1282,1364-1374,1402-1478`；Python 3.10 的 `asyncio.CancelledError` 文档。
+
+## 第 6 步 · 计数到 4，却只有 3 份真实结果
+
+**一句话。** 普通异常在达到目标前也算一个已结束的 task，所以 4 次计数结束可能只有 3 份真实结果。
+
+### 图上是什么
+
+- 这是独立的构造失败例。A 成功，B 抛出异常，C 和 D 成功，计数达到 4。
+- B 变成 padding，仍把计数从 1 增加到 2。这个计数量记录结束事件，不是成功结果数。
+- E 和 F 在达到目标后被取消，也变成 padding。最后 6 行有 3 行真实结果和 3 行 padding。
+- 达到目标后的异常不会增加计数；本例把 B 放在目标之前。
+
+### 公式与符号
+
+$$c<T,\quad \text{success}\implies(c\leftarrow c+1,\ \text{real})$$
+
+$$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $c$ | 结束事件前的计数 | `completed_count` |
+| $T$ | 目标数量 | 第 2 步算出的 4 |
+| success | `_async_rollout_a_request` 返回结果 | 真实结果分支 |
+| exception | task 返回的普通失败 | 异常处理分支 |
+
+### 代入图上的数
+
+| 结束事件 | 结束后计数 | 目前真实行数 | 返回值 |
+|---|---:|---:|---|
+| A 成功 | 1 | 1 | 真实 A |
+| B 抛出异常 | 2 | 1 | padding |
+| C 成功 | 3 | 2 | 真实 C |
+| D 成功 | 4 | 3 | 真实 D |
+| E 和 F 被取消 | 4 | 3 | 再增加 2 行 padding |
+
+最终输出是 $3$ 行真实结果 $+3$ 行 padding $=6$ 行。目标是 4 次结束事件，不是 4 份真实结果。这是实现里的边界情况，不证明来源文章希望失败也满足目标。
+
+### 接下来
+
+第 7 步回到无失败主例，用 4 个非空 response 计算实现中的奖励均值。
+
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1146-1153`。

@@ -50,6 +50,14 @@
     foot: 'calculate_log_probs=False · response_length=4 · loss aggregation not claimed.', footZh: 'calculate_log_probs=False · response_length=4 · 不声称 loss 聚合结果。',
     mobileFoot: 'log probs off · 4 pads · loss aggregation not claimed.', mobileFootZh: '关闭 log prob · 4 个 pad · 不声称聚合结果。',
     phaseCount: 5, desktopH: 700, phoneH: 970,
+  }, {
+    caption: 'An exception also increments the counter. The monitor can stop with fewer real results than requested.',
+    captionZh: '异常也会增加计数。监控可能在真实结果不足目标时停止。',
+    title: 'Count 4, but only 3 real results', titleZh: '计数到 4，却只有 3 份真实结果',
+    mobileTitle: '4 task ends · 3 real', mobileTitleZh: '4 次 task 结束 · 3 份真实',
+    foot: 'Separate failure example · exception increments only below target.', footZh: '独立失败例 · 只有计数低于目标时，异常才计数。',
+    mobileFoot: 'Separate failure · exception counts below target.', mobileFootZh: '独立失败例 · 异常在目标前计数。',
+    phaseCount: 8, desktopH: 700, phoneH: 820,
   }];
   let step = $state(0);
   $effect(() => {
@@ -94,6 +102,14 @@
   const barX = $derived(phone ? 55 : 110);
   const timeScale = $derived(phone ? 24 : 55);
   const resultKind = (i: number) => i < 4 ? (phase > i ? 'real' : 'running') : i === 4 && phase >= 5 ? 'padding' : 'running';
+  const failureKind = (i: number) => {
+    if (i === 0) return phase >= 1 ? 'real' : 'running';
+    if (i === 1) return phase >= 2 ? 'exception' : 'running';
+    if (i === 2) return phase >= 3 ? 'real' : 'running';
+    if (i === 3) return phase >= 4 ? 'real' : 'running';
+    if (phase >= 7) return 'padding';
+    return phase >= i + 1 ? 'cancelled' : 'running';
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -242,6 +258,29 @@
           <text x={W / 2} y={phone ? 920 : 636} text-anchor="middle" class="small strong">{t('Next: can an exception count like a success?', '下一步：异常也能像成功一样计数吗？')}</text>
         </g>
       {/if}
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y={phone ? 48 : 58} class="label">{phone ? t('NEW EXAMPLE · B fails first', '新构造例 · B 先失败') : t('B fails before target · exception = error, not a real result', 'B 在目标前失败 · exception = 错误，不是真实结果')}</text>
+        {#if phone}<text x="18" y="70" class="tiny">{t('exception = error, not a real result', 'exception = 错误，不是真实结果')}</text>{/if}
+        <rect x={phone ? 20 : 110} y={phone ? 84 : 84} width={phone ? 260 : 500} height="70" rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={W / 2} y={phone ? 114 : 114} text-anchor="middle" class="result">completed_count = {Math.min(phase, T.target)} / {T.target}</text>
+        <text x={W / 2} y={phone ? 140 : 140} text-anchor="middle" class="tiny">{t('success and exception both increment below target', '目标前，成功和异常都会增加计数')}</text>
+        {#each T.requestIds as id, i}
+          {@const kind = failureKind(i)}
+          {@const x = phone ? 20 : 30}
+          {@const y = phone ? 174 + i * 82 : 180 + i * 66}
+          <rect data-failure-row={id} {x} {y} width={phone ? 260 : 660} height={phone ? 64 : 52} rx="8" fill={kind === 'real' ? 'var(--accent-soft)' : kind === 'running' ? 'var(--panel)' : 'var(--bg)'} stroke={kind === 'real' ? 'var(--accent)' : kind === 'exception' || kind === 'cancelled' ? 'var(--eos)' : kind === 'padding' ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={kind === 'running' || kind === 'real' ? '0' : '5 3'} />
+          {#if i === 0}<rect x={x + 14} y={y + 12} width="13" height="13" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
+          {#if i === 1 && kind === 'exception'}<rect x={x + 14} y={y + 12} width="13" height="13" rx="3" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="3 2" />{/if}
+          <text x={x + (i === 0 || (i === 1 && kind === 'exception') ? 35 : 14)} y={y + 25} class="small strong">{id}</text>
+          <text data-failure-status={id} x={x + (phone ? 246 : 646)} y={y + 25} text-anchor="end" class="tiny">{kind === 'real' ? t('real result', '真实结果') : kind === 'exception' ? 'exception → padding' : kind === 'cancelled' ? t('cancelled', '已取消') : kind === 'padding' ? 'padding' : t('running', '运行中')}</text>
+          <text x={x + 14} y={y + (phone ? 50 : 44)} class="tiny">{kind === 'exception' ? t('error counted as second task end', '异常计为第 2 次 task 结束') : kind === 'real' ? t('kept', '保留') : kind === 'cancelled' ? 'task.cancel()' : kind === 'padding' ? t('cancelled → placeholder', '取消 → 占位') : t('not counted yet', '尚未计数')}</text>
+        {/each}
+        <g opacity={phase >= 7 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 696 : 596} text-anchor="middle" class="result">4 task ends = {T.failureRealRows} real + 1 exception</text>
+          <text x={W / 2} y={phone ? 728 : 626} text-anchor="middle" class="small">6 rows = {T.failureRealRows} real + {T.failurePaddingRows} padding</text>
+          <text x={W / 2} y={phone ? 770 : 662} text-anchor="middle" class="small strong">{t('Next: which rows enter the reward mean?', '下一步：哪些行进入奖励均值？')}</text>
+        </g>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -261,6 +300,7 @@
     .viz[data-animation-step="1"] .tiny { font-size: 13px; }
     .viz[data-animation-step="2"] .tiny { font-size: 14px; }
     .viz[data-animation-step="4"] .tiny, .viz[data-animation-step="4"] .mono { font-size: 14px; }
+    .viz[data-animation-step="5"] .tiny { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
