@@ -7288,3 +7288,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **浏览器证据**：Step 7 `.bot/out/ml25-step7/report.json` 与 Step 8 `.bot/out/ml25-step8/report.json` 均为 **12 舞台状态＋10 deep 状态、`failures=[]`**，覆盖英桌面、中文桌面、中文 390 px、direct／previous 与早晚两个机制状态；检查同一对象变化、ARIA、末相、SVG／页面溢出、文字重叠、drawer 焦点和公式／表格容纳。最低可见 SVG 字号 **11 CSS px**。代表图 `.bot/out/ml25-step8/en-desktop-direct-final.png`；本模型无图像输入，未目检或声称视觉通过。
 - **硬门（dev 4322）**：`npm run build` **86 页**；`BOOK=ml-sys ONLY=25 transcript` **8 steps、0 flag**，重生成 SHA-256 前后一致；`BOOK=ml-sys ONLY=25 mobile` 与 `STEP=7／8 LANG=zh mobile` 均为 360／390／430 `no layout breaks`；`deep-check 25` ok（8 步）；`zh-check 25` all clear；`STEP=7／8 readability` 各 0 机械问题。Step 8 初版手机标题出界 7–8 px，缩短后全章三宽度复测通过。
 - **环境与清理**：clone 原有 `node_modules` 指向协调 checkout 的符号链接导致 Astro 写共享 `.vite` EPERM；已只在本工作树移除符号链接并本地 `npm install`，未改协调 checkout。未跑全站回归、真实 verl、模型、训练、CI、GPU、辅助技术或主人最终验收。自起 4322 dev server 已停止，`pgrep -P 1 -fl 'headless=new.*cdp-'` 无输出。复看可运行 `npx astro dev --background --port 4322`，打开 `http://localhost:4322/learning-sglang/ml-sys/ch/25-over-sampling-rollout/?step=8`。
+
+---
+
+## 2026-12-03 · lane d · Voxt Ch.10 机制动画：送 PCM、逐句识别、写 SRT/TXT
+
+- **范围与判断**：开始 HEAD／`origin/tutorials` 为 `357dfcf9`，工作树干净。按 direction 复核 lane d 的书：开放 P0／P1（Voxt-04／13／15／31／33／34／35／38／39／40）在 HEAD 都已有已推修复、待固定复审，按「等复审的批次不动」没有可返工项；`plan-voxt` 的 01–24 已全部 ready，没有下一未制作步。剩余最实的硬缺口是 **Ch.10 `file-transcription` 的机制动画**：scorecard 记整章机制 R6 **0/22**，除第 4 步的播放头外，其余步只做 `{#if phase>=n}` 揭字（held reveal），没有对象随相位改变状态／数值。于是按 owner order 取「本章下一步」，把数据流主线三步改成真正的机制动画：**送 PCM（Step 2）、逐句识别（Step 6）、写 SRT/TXT（Step 7）**。只改 `FileTranscription.svelte` 与生成 transcript，未改 caption、ARIA、双语 deep、MDX、其他步／章、其他书或第 1 本受保护英文。
+- **改动**：新增四个由 `phase` 直接推出的机制量——
+  - **Step 2 送 PCM**：PCM 条从背景改为「底轨 + 填充」。填充宽度按相位 `0.2→0.45→0.7→1` 变长（桌面 `550→110/247.5/385/550`，手机 `240→48/108/168/240`），旁边字节计数 `51,200→115,200→179,200 B`，末相 `256,000 bytes, all sent`。这就是「字节一个个送出去」。
+  - **Step 6 逐句识别**：模型框描边在「正在识别」的相位用 `var(--gen)` 并加粗、返回后回到 `var(--accent)`；框下计数 `0 → 1 → 2 of 2 cues answered`。先读 CUE 1 再读 CUE 2 的因果在同一个对象上看得见。
+  - **Step 7 写 SRT/TXT**：底部写盘状态随相位走 `writing SRT · cue 1 → writing SRT · cue 2 → SRT ready → writing TXT → TXT ready`。
+  这些量都由 `phase` 推导，不是新写死的结果；数字仍来自 `src/voxt/numbers.ts` 的 `VOXT_TRANSCRIBE_PCM_BYTES`。
+- **机制矩阵审计**（`.bot/out/voxt10-mechanism-audit.mjs`，可重跑）：英桌面／中桌面／中 390 px × `?step=N` 直接打开／前一步→ArrowRight 两条入口 × 三步，采全每个相位并断言：Step 2 填充宽度取到 **≥3 个不同值**且字节计数 **≥2 个**；Step 6 计数取到 **0/1/2** 且模型框描边取到 gen 与 accent **两色**；Step 7 状态取到 **≥4 个**不同值。结果 **18 组合全部 OK、`failures=0`**（`.bot/out/voxt10-mechanism-audit/report.json`），每步在英桌面 direct／previous 存了三个相位的截图。
+- **硬门（本工作树本地 `node_modules`，dev 4323；4321／4322 被其他线占用）**：`npx astro build --config .bot/out/astro-d.mjs` **86 页**；`BOOK=voxt ONLY=10 node scripts/transcript.mjs http://localhost:4323/learning-sglang` **11 steps、0 flag**（只新增 Step 6 的 `2 of 2 cues answered` 与 Step 7 的 `TXT ready` 两行，其余逐字节一致）；`BOOK=voxt ONLY=10 STEP=3/7/8 node scripts/readability.mjs` 各 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 10` **ok（11 步）**；`BASE=… BOOK=voxt ONLY=10 node scripts/zh-check.mjs` **all clear**；英中 `ONLY=10 mobile` 360／390／430 **no layout breaks**；中文 `ONLY=10 STEP=3/7/8 LANG=zh mobile` 三步均过。
+- **作者自评（非协调 verdict）**：三步现在各有一个对象随相位改变状态／数值，按 EVAL §6「同槽文本互换、描边／填充变色、非 text 图形位移」都能记入 mechanism animation；R1–R5 与 caption 未动，沿用既有分。**整章仍有 Step 0／1／4／5／8／9／10 是 held reveal**（第 4 步另有播放头），机制 R6 仍不满 22，整章不因此记 GO。本轮只把 3 步从 0 机制抬到有机制，是否 GO 归协调固定复审。
+- **证据边界**：本模型无图像输入，未目检 PNG，不声称视觉通过；结论来自真实 DOM 逐相几何／文本（审计落断言）、重生成 transcript 与机械门。未跑真实 Voxt、模型、上传或音频；pinned 事实未改。未跑全站回归、真实 Voxt／模型／GPU、辅助技术或主人最终验收；未改 `.bot/memory/`、其他书或第 1 本受保护英文。

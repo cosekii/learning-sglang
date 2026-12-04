@@ -124,6 +124,19 @@
     return () => cancelAnimationFrame(raf);
   });
   const quietNow = $derived(clock >= 2900 && clock <= 3350);
+  // Mechanism values make an animated step change an object the reader can point
+  // at, not just reveal new lines: the send bar fills, the answer count climbs, and
+  // the write status advances. Each value is a pure function of the phase.
+  const sendFrac = $derived([0, 0, 0.2, 0.45, 0.7, 1][Math.min(phase, 5)]);
+  const sentBytes = $derived(Math.round(VOXT_TRANSCRIBE_PCM_BYTES * sendFrac));
+  const answeredCues = $derived([0, 1, 1, 2, 2, 2][Math.min(phase, 5)]);
+  const writeStatus = $derived([
+    'writing SRT · cue 1', 'writing SRT · cue 2', 'SRT ready', 'writing TXT', 'TXT ready', 'TXT ready',
+  ][Math.min(phase, 5)]);
+  const writeStatusZh = $derived([
+    '正在写 SRT · 第 1 句', '正在写 SRT · 第 2 句', 'SRT 写好', '正在写 TXT', 'TXT 写好', 'TXT 写好',
+  ][Math.min(phase, 5)]);
+  const workNow = $derived(phase === 0 || phase === 2);
   // Steps 0–2 and 4–10 loop a phase build-up: Step 0 shows the two routes, then the file's input
   // and transcribe, then its output; Step 1 shows the file, then the converter, then the decoded
   // bytes, then the size comparison; Step 2 shows the socket route, then the request, then the PCM
@@ -383,12 +396,13 @@
           {#if phase >= 2}
             <rect x="20" y="164" width="680" height="186" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
             <text x="36" y="194" class="label">{t('PCM →', 'PCM →')}</text>
-            <rect x="110" y="180" width="550" height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="110" y="180" width="550" height="20" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="110" y="180" width={Math.max(2, 550 * sendFrac)} height="20" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
             <line x1="660" y1="190" x2="676" y2="190" stroke="var(--accent)" stroke-width="2" marker-end="url(#ft-arrow-accent)" />
-            {#if phase >= 5}
+            {#if sendFrac >= 1}
               <text x="400" y="220" text-anchor="middle" class="detail">{t(`${pcm} bytes, all sent`, `${pcm} 字节，全部送完`)}</text>
             {:else}
-              <text x="400" y="220" text-anchor="middle" class="detail">{t(`${pcm} bytes, still being sent`, `${pcm} 字节，还在发送`)}</text>
+              <text x="400" y="220" text-anchor="middle" class="detail">{t(`${sentBytes.toLocaleString('en-US')} of ${pcm} B sent`, `${sentBytes.toLocaleString('en-US')} / ${pcm} 字节已送`)}</text>
             {/if}
           {/if}
           {#if phase >= 3}
@@ -425,12 +439,13 @@
           {#if phase >= 2}
             <rect x="15" y="348" width="270" height="290" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="5 4" />
             <text x="26" y="374" class="label">PCM →</text>
-            <rect x="30" y="384" width="240" height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <rect x="30" y="384" width="240" height="18" rx="4" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="30" y="384" width={Math.max(2, 240 * sendFrac)} height="18" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
             <line x1="270" y1="393" x2="282" y2="393" stroke="var(--accent)" stroke-width="2" marker-end="url(#ft-arrow-accent)" />
-            {#if phase >= 5}
+            {#if sendFrac >= 1}
               <text x="150" y="414" text-anchor="middle" class="detail">{t(`${pcm} bytes, all sent`, `${pcm} 字节，全部送完`)}</text>
             {:else}
-              <text x="150" y="414" text-anchor="middle" class="detail">{t(`${pcm} bytes, still being sent`, `${pcm} 字节，还在发送`)}</text>
+              <text x="150" y="414" text-anchor="middle" class="detail">{t(`${sentBytes.toLocaleString('en-US')} / ${pcm} B sent`, `${sentBytes.toLocaleString('en-US')} / ${pcm} 字节已送`)}</text>
             {/if}
           {/if}
           {#if phase >= 3}
@@ -661,9 +676,10 @@
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('ONE CUE AT A TIME', '一句一句识别')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('the model set for Transcribe does the work', '干活的是 Transcribe 选定的模型')}</text>
         {#if !phone}
-          <rect x="170" y="70" width="380" height="64" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="170" y="70" width="380" height="64" rx="10" fill="var(--accent-soft)" stroke={workNow ? 'var(--gen)' : 'var(--accent)'} stroke-width={workNow ? 3 : 1.5} />
           <text x="360" y="95" text-anchor="middle" class="label">{t('Transcribe\'s speech model', 'Transcribe 的语音模型')}</text>
           <text x="360" y="117" text-anchor="middle" class="detail">{t('chosen in Settings → Speech models', '在设置 → Speech models 里选')}</text>
+          <text x="360" y="150" text-anchor="middle" class="detail">{t(`${answeredCues} of 2 cues answered`, `已识别 ${answeredCues} / 2 句`)}</text>
           {#each [0, 1] as i}
             {@const y = 168 + i * 100}
             {#if phase >= i * 2}
@@ -682,9 +698,10 @@
           {/if}
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
-          <rect x="25" y="68" width="250" height="58" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <rect x="25" y="68" width="250" height="58" rx="10" fill="var(--accent-soft)" stroke={workNow ? 'var(--gen)' : 'var(--accent)'} stroke-width={workNow ? 3 : 1.5} />
           <text x="150" y="93" text-anchor="middle" class="label">{t('Transcribe\'s speech model', 'Transcribe 的语音模型')}</text>
           <text x="150" y="113" text-anchor="middle" class="detail">{t('Settings → Speech models', '设置 → Speech models')}</text>
+          <text x="150" y="140" text-anchor="middle" class="detail">{t(`${answeredCues} / 2 cues`, `已识别 ${answeredCues} / 2 句`)}</text>
           {#each [0, 1] as i}
             {@const y = 150 + i * 150}
             {#if phase >= i * 2}
@@ -733,6 +750,7 @@
             <text x="540" y="220" text-anchor="middle" class="detail">{t('no numbers, no times', '没有编号，没有时间')}</text>
             <text x="540" y="242" text-anchor="middle" class="detail">{t('easy to read or feed to a script', '方便阅读或交给脚本')}</text>
           {/if}
+          <text x={W / 2} y={H - 36} text-anchor="middle" class="detail amber">{t(writeStatus, writeStatusZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: fileasr.go Write.', '出处：fileasr.go 的 Write。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {:else}
@@ -764,6 +782,7 @@
             <text x="150" y="500" text-anchor="middle" class="detail">{t('easy to read or feed to a script', '方便阅读或交给脚本')}</text>
           {/if}
 
+          <text x={W / 2} y={H - 90} text-anchor="middle" class="detail amber">{t(writeStatus, writeStatusZh)}</text>
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: fileasr.go Write.', '出处：fileasr.go 的 Write。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {/if}
