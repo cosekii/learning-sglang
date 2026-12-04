@@ -151,3 +151,48 @@ At `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `event_loop_pp
 Step 5 draws the serial and pipelined schedules on the same scale and derives their ideal time ratio and bubble percentage.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4章_横向扩展.md:150-157`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`.
+
+## Step 5 · Same work, less ideal time
+
+**One sentence.** The ideal pipeline cuts the constructed schedule from eight slots to five while preserving all eight jobs.
+
+### On the stage
+
+- The left and right grids use the same cell width and contain the same eight useful jobs. The serial schedule takes 8t; the pipeline takes 5t.
+- The first revealed line derives the eight useful jobs. The next lines derive the two durations and the ideal ratio 1.6.
+- The last line names the bubble denominator: two idle cells divided by ten total pipeline stage-slots gives 20%.
+- The footnote excludes a performance claim. The number 1.6 is arithmetic on this grid, not a measured speedup.
+
+### Formula and symbols
+
+$$T_{\mathrm{serial}}=MPt,\qquad T_{\mathrm{pipe}}=(M+P-1)t,\qquad R=\frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}},\qquad B=\frac{I_{\mathrm{pipe}}}{C_{\mathrm{pipe}}}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Microbatches | Four |
+| $P$ | PP stages | Two |
+| $t$ | One stage computation for one group | One slot in the constructed assumptions |
+| $R$ | Serial time divided by pipeline time | Ideal time ratio, not a benchmark |
+| $B$ | Bubble share of total stage capacity | Idle cells divided by all stage-slots |
+
+### The numbers on the stage
+
+$$T_{\mathrm{serial}}=4\times2t=8t,\qquad T_{\mathrm{pipe}}=(4+2-1)t=5t$$
+
+$$R=\frac{8t}{5t}=1.6,\qquad B=\frac{10-8}{10}=\frac{2}{10}=20\%$$
+
+The two times cancel the common $t$. The bubble percentage does not divide by useful work; its denominator is all ten stage-slots.
+
+### Derived · not drawn
+
+Some pipeline texts divide idle stage time by useful computation time instead. With this grid, that different denominator gives $(P-1)/M=1/4=25\%$. It answers a different question and is not the 20% shown on this slide.
+
+### Background
+
+The comparison changes scheduling only. Weights, model layers, useful jobs and the one-slot stage cost stay fixed. Communication, CPU work, kernel efficiency and stage imbalance are excluded, so the ratio cannot predict a real serving speedup.
+
+### Next
+
+Step 6 lets stage 1 take two slots per group and shows the faster stage waiting again.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:150-161`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.

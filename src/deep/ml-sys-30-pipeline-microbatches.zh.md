@@ -151,3 +151,48 @@ $$T_{\mathrm{pipe}}=4+2-1=5,\qquad C_{\mathrm{pipe}}=2\times5=10,\qquad I_{\math
 第 5 步用同一尺度画出串行与流水线日程，推导理想耗时比和气泡百分比。
 
 出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2，`course-material/ch/part3/第4章_横向扩展.md:150-157`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`。
+
+## 第 5 步 · 工作相同，理想耗时更少
+
+**一句话。** 理想流水线把构造日程从八片缩到五片，八份工作一份不少。
+
+### 图上是什么
+
+- 左右网格用相同格宽，也都有八份有效工作。串行日程用 8t，流水线用 5t。
+- 第一条出现的算式推出八份有效工作，后面的算式推出两种耗时和理想比值 1.6。
+- 最后一行写清气泡分母：两格空闲除以流水线总共十个 stage 格，得到 20%。
+- 脚注排除了性能断言。1.6 是这张网格的算术结果，不是实测加速比。
+
+### 公式 + 符号表
+
+$$T_{\mathrm{serial}}=MPt,\qquad T_{\mathrm{pipe}}=(M+P-1)t,\qquad R=\frac{T_{\mathrm{serial}}}{T_{\mathrm{pipe}}},\qquad B=\frac{I_{\mathrm{pipe}}}{C_{\mathrm{pipe}}}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $M$ | microbatch 数 | 四组 |
+| $P$ | PP stage 数 | 两段 |
+| $t$ | 一段处理一组的时间 | 构造假设的一片 |
+| $R$ | 串行耗时除以流水线耗时 | 理想耗时比，不是 benchmark |
+| $B$ | 气泡占总 stage 容量的比例 | 空闲格除以全部 stage 格 |
+
+### 代入图上的数
+
+$$T_{\mathrm{serial}}=4\times2t=8t,\qquad T_{\mathrm{pipe}}=(4+2-1)t=5t$$
+
+$$R=\frac{8t}{5t}=1.6,\qquad B=\frac{10-8}{10}=\frac{2}{10}=20\%$$
+
+两种耗时约去共同的 $t$。气泡百分比的分母是全部十个 stage 格，不是有效工作格。
+
+### 图外推导
+
+有些流水线资料改用有效计算时间作分母。代入这张网格，会得到 $(P-1)/M=1/4=25\%$。它回答的是另一个问题，不是本页展示的 20%。
+
+### 说明
+
+这次比较只改日程。权重、模型层、有效工作和每段一片的成本不变。通信、CPU 工作、kernel 效率和 stage 不均衡都不在计算内，所以这个比值不能预测真实服务加速。
+
+### 接下来
+
+第 6 步让 stage 1 每组用两片，看较快的 stage 怎样再次等待。
+
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:150-161`。
