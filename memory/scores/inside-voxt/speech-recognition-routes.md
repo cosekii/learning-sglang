@@ -43,5 +43,6 @@
 - 机制动画矩阵（`.bot/out/voxt04-step7-audit.mjs`，可重跑）：英/中 × 桌面 1440×900／手机 390 px × `?step=7` 直开／前一步 ArrowRight，共 **8 组**；同一文字框标签 `RECORDING STOPPED · PREVIEW HELD`→`PREVIEW KEPT · FINAL FAILED`（中：`录音已停 · 预览还在`→`预览已留 · Final 失败`），末相出现 `WARNING` 徽标，保留文字 `Good morning` 全程不变；文字出界／重叠 **0**，`failures=[]`。这是 DOM/几何证据，R6 仍需目视。
 - 双语三宽度 drawer 矩阵：英中 × 360／390／430 px 共 **6 个** step 7 状态，`aria-expanded=true`，`.deep-body`／页面／KaTeX／表格横溢均为 **0**。
 - 桌面字号：英中新步可见 SVG 文字最低 **11.0 CSS px**。
-- 机械门：`npm run build` **87 页**；`transcript` 8 步、无 flag，连续两次 SHA-256 均为 `185ca9efc52d3acc99f9f87e015654a763b82dbdb145cc798a41cebabb099285`；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中全章 `mobile` 三宽度 no layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
+- 跨章链路：Ch.5／Ch.6 的引用已改为 **Ch.4 Step 8**（组件与双语 deep）；示例统一为预览 `Good morning`、Final 与 Step 8 识别结果 `Good morning.`，Ch.5／Ch.6 的 `Good morning.` 与之一致；重生成 Ch.5、Ch.6 transcript。
+- 机械门：`npm run build` **88 页**；`transcript` 8 步、无 flag，连续两次 SHA-256 均为 `49e3d5d6e3601fe47dfd0a3f7b92be11cb4548f0f791d9c0242c5e59a11f9eb7`；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中全章 `mobile` 三宽度 no layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
 - 证据边界：本模型无图像输入，未目视 PNG；R6 与 #4/#5 记 **未评**，不记完成。未跑真实 Voxt、模型或音频。

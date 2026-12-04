@@ -5,7 +5,7 @@
 ### On the stage
 
 - The picture builds in order: the empty service box appears first, then the three cards arrive one at a time, and the arrows and the `1 + 1 + 1` count appear last.
-- The blue card holds Chapter 4's raw text, “Good morning.” Blue means text content throughout this chapter.
+- The blue card holds Chapter 4 Step 8's raw text, “Good morning.” Blue means text content throughout this chapter.
 - The middle card holds `demo-model`, a constructed model ID. The model name selects a model at the service; Voxt does not upload model weights in this request.
 - The orange card holds a masked teaching API key. An API key is a secret that identifies or authorizes this client to the configured service. The real request uses the complete key, not the masked display.
 - The three arrows meet at one configured service. They are parts of one request, not three separate requests.

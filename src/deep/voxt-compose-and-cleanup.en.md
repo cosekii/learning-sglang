@@ -5,7 +5,7 @@
 ### On the stage
 
 - The stage builds in order: the recognition result appears first, the three task cards arrive one at a time, and the route count closes the step.
-- The blue card holds one recognition result from Ch. 4 Step 7. Each run selects one of three task routes rather than executing all three.
+- The blue card holds one recognition result from Ch. 4 Step 8. Each run selects one of three task routes rather than executing all three.
 - The `Transcribe` route treats words such as “Good morning.” as content to tidy. This chapter calls that job “tidy one dictation”.
 - The `Translate` route treats recognized words as content to translate.
 - The `Rewrite` route treats speech such as “Make it shorter.” as an instruction. Selected or typed text can supply the content to rewrite; writing from scratch has no such source text.
@@ -20,7 +20,7 @@ $$
 | Symbol | Meaning | Where it comes from |
 |---|---|---|
 | $C$ | Number of route choices for one recognition result | Calculated in this step |
-| $R$ | Number of results handed off by recognition | One result from Ch. 4 Step 7 |
+| $R$ | Number of results handed off by recognition | One result from Ch. 4 Step 8 |
 | $T$ | Number of task routes listed here | `Transcribe`, `Translate` and `Rewrite`: 3 |
 
 ### The numbers on the stage

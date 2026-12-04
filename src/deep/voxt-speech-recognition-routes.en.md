@@ -283,7 +283,7 @@ Public baseline: same as Step 1.
 - This step covers only local Omni from Step 1, using Qwen3-ASR's default `LiveResult: false` route. It does not apply these details to every ASR provider.
 - The first decode starts about 100 ms after audible sound, then updates about once per second. The starting point is detected audible sound, not the hotkey press.
 - This constructed recording again says “Good morning” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results. One text box holds them: each preview replaces the text in that same box.
-- At the three-second stop, orange Final recognises the complete recording and supplies the result in the same box. Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
+- At the three-second stop, orange Final recognises the complete recording and supplies the result in the same box, now the finished sentence “Good morning.” (the preview had no closing period). Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
 
 ### Formula
 
@@ -367,7 +367,7 @@ The chapter's other steps stay pinned at `sglang-omni@0e641996…`. On that revi
 
 ### Next
 
-However the Final ended, the next step hands the kept text onward and marks the chapter boundary.
+On this degraded path, the kept preview goes on to cleanup. The next step is the recognition result that cleanup receives.
 
 ### Sources
 
@@ -387,7 +387,7 @@ Pinned baseline `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`; re-verif
 
 ### On the stage
 
-- Orange contains one final recognition result, this example's “Good morning”. It is not three drafts added together or two file pieces left separate.
+- Orange contains the recognition result cleanup receives: the provider's Final text on a successful run (this example's “Good morning.”), or the kept preview on the degraded path from Step 7. It is not three drafts added together or two file pieces left separate.
 - “Raw text” means recognized wording before language-model cleanup. It does not mean raw PCM audio.
 - `Snapshot.Raw` is the session field that stores this text. The code also trims surrounding whitespace and removes a configured end word; this sentence has neither, so it remains unchanged.
 - The dashed blue box asks the next chapter's questions: what else the language model receives and where its API key lives. A language model organises the wording; this chapter has not performed that cleanup.
@@ -401,7 +401,7 @@ $$
 | Symbol | Meaning | Where it comes from |
 |---|---|---|
 | $R$ | Raw recognized text passed onward | `raw` in <code>run_<wbr>listen.go</code> |
-| $F$ | Provider's final text | This example's “Good morning” |
+| $F$ | Provider's final text on the successful path | This example's “Good morning.” |
 | $w$ | Configured end word | Session settings; absent in this example |
 | `trim` | Remove surrounding whitespace | <code>strings.<wbr>TrimSpace</code> |
 | <code>without<wbr>End<wbr>Word</code> | Remove the configured end word | The same call in <code>run_<wbr>listen.go</code> |
@@ -415,13 +415,13 @@ The actual code first applies `inScript` for text direction, then performs this 
 | Candidate routes in Step 1 | Local, system and configured API | 3 routes |
 | Active recognition route | Choose one per recording | 1 route |
 | Raw-text result | One result for this recognition | 1 result |
-| This example's raw text | $F$ has no extra whitespace and no $w$ | Good morning |
+| This example's raw text | $F$ has no extra whitespace and no $w$ | Good morning. |
 
 If processing leaves `raw` empty, the session does not pass blank text onward as valid speech; ordinary dictation ends with the no-speech problem. This example is non-empty, so it stores `Raw` and continues.
 
 ### Chapter boundary
 
-The chapter has now answered: choose one of three routes; file recognition waits for the whole recording while streaming supplies replaceable drafts; oversized files split at quiet places and join in order; default local Omni follows previews with a Final; a Final that fails after the stop keeps the preview text as degraded, while a break during recording still fails.
+The chapter has now answered: choose one of three routes; file recognition waits for the whole recording while streaming supplies replaceable drafts; oversized files split at quiet places and join in order; default local Omni follows previews with a Final; a Final that fails after the stop keeps the preview text as degraded when salvaged text is non-empty and the stream reader stops, while a break during recording still fails.
 
 It has not covered language-model requests, wording cleanup, API-key storage or insertion into another app. The last stage deliberately stops at visible raw text rather than claiming that cleanup has already happened.
 

@@ -74,8 +74,8 @@
     en: 'The same two pieces from the previous step carry over; piece one turns into its text Good, then piece two into morning., and those two texts move into one join bar where one space closes the gap into the joined text Good morning.',
     zh: '上一步的两块原样接过来；第 1 块变成文字 Good，第 2 块变成 morning.；两份文字进入同一个合并条，补上的一个空格合上缺口，变成合并后的 Good morning。',
   }, {
-    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the same box changes into the Final text and notes that it recognised the whole recording again.',
-    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，同一个框变成最终文字，并说明它重新识别了整段录音。',
+    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the same box changes into the Final result “Good morning.” and notes that it recognised the whole recording again.',
+    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，同一个框变成最终文字 “Good morning.”，并说明它重新识别了整段录音。',
   }, {
     en: 'The picture builds in order: the recording stops and the same live text box holds the preview Good morning; the Final starts and fails; the same box keeps that preview instead of dropping it and shows a warning; the kept text goes on to cleanup. A break during recording is different: it ends failed with nothing.',
     zh: '画面按顺序形成：录音停止，同一个实时文字框显示预览 Good morning；Final 开始后失败；同一个框没有丢字，保留这份预览并显示一个警告；留下的文字继续交给整理。录音途中出错则不同：直接以失败结束，不贴字。',
@@ -402,7 +402,7 @@
       <text x={W / 2} y={cardY + 26} text-anchor="middle" class={phase >= 5 ? 'label amber' : 'label'}>{phase >= 5 ? t('FINAL · ONE PASS OVER 3 s', '最终识别 · 重听完整 3 秒') : t('LIVE TEXT BOX · THE SAME BOX', '实时文字框 · 一直是同一个')}</text>
       <text x={W / 2} y={cardY + 52} text-anchor="middle" class="detail">{phase >= 5 ? t(`LiveResult off · stop at ${VOXT_ASR_FILE_SECONDS} s`, `LiveResult 关闭 · ${VOXT_ASR_FILE_SECONDS} 秒处停止`) : phase >= 4 ? t('about every 1 second · the draft can change', '约每 1 秒更新 · 草稿可以变化') : phase >= 3 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[2] / 1000} s · ${t('PREVIEW 3', '预览 3')}` : phase >= 2 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[1] / 1000} s · ${t('PREVIEW 2', '预览 2')}` : phase >= 1 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[0] / 1000} s · ${t('PREVIEW 1', '预览 1')}` : t(`first decode after about ${VOXT_OMNI_FIRST_DECODE_MS} ms`, `约 ${VOXT_OMNI_FIRST_DECODE_MS} ms 后开始第一次解码`)}</text>
       {#if phase >= 1}
-      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + (phone ? 130 : 120)} text-anchor="middle" class="result">“{shownText}”</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + (phone ? 130 : 120)} text-anchor="middle" class="result">“{phase >= 5 ? 'Good morning.' : shownText}”</text>
       {/if}
       <text x={W / 2} y={cardY + (phone ? 180 : 165)} text-anchor="middle" class="detail" class:muted={phase < 5}>{phase >= 5 ? t('the whole 3 seconds is recognised again', '重新识别完整 3 秒') : phase >= 1 ? t('each preview replaces the text in this box', '每份预览都在这个框里替换上一份') : t('waiting for the first preview', '等待第一份预览')}</text>
       {#if phase >= 5}
@@ -434,7 +434,7 @@
       <g in:fade={{ duration: 250 }}>
       <rect x={phone ? 35 : 55} y="90" width={phone ? 230 : 260} height="130" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
       <text x={phone ? 150 : 185} y="120" text-anchor="middle" class="label amber">{t('ONE RECOGNITION RESULT', '一份识别结果')}</text>
-      <text x={phone ? 150 : 185} y="158" text-anchor="middle" class="result">“Good morning”</text>
+      <text x={phone ? 150 : 185} y="158" text-anchor="middle" class="result">“Good morning.”</text>
       <text x={phone ? 150 : 185} y="190" text-anchor="middle" class="detail">{t('raw text · not polished here', '原话 · 本章尚未润色')}</text>
       </g>
       {#if phase >= 1}
