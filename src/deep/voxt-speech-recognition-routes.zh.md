@@ -282,7 +282,7 @@ $$
 
 - 本步只讲第 1 步的本机 Omni，使用 Qwen3-ASR 的默认 `LiveResult: false` 路线，不把规则套给所有 ASR。
 - 首个可闻声音后约 100 ms 开始第一次解码，随后约每秒更新一次预览。起点是检测到可闻声音，不是按快捷键的时刻。
-- 本例仍说 “Good morning.”，长 3 秒。按构造节拍，三份草稿出现在 0.1、1.1、2.1 秒；它们是预览，不是三份最终结果。这些预览都放在同一个文字框里，每份替换上一份。
+- 本例仍说 “Good morning”，长 3 秒。按构造节拍，三份草稿出现在 0.1、1.1、2.1 秒；它们是预览，不是三份最终结果。这些预览都放在同一个文字框里，每份替换上一份。
 - 3 秒停止后，橙色 Final 重新识别完整录音，并在同一个框里给出最后结果。第 3 步已经说过草稿可改，本步新增的是“默认本机路线最后再完整听一遍”。
 
 ### 公式
@@ -336,38 +336,50 @@ $$
 
 ## 第 7 步 · Final 失败时留住预览文字
 
-> **一句话：** 停止后，如果 Final 失败或超时、而实时会话已经有文字，session 会留住这份预览文字，把结果标成降级，并继续交给整理；录音途中出错仍然直接失败。
+> **一句话：** 还是那 3 秒录音，只是这次 Final 在停止后失败。session 留住最后一份预览，显示一个警告，把这段文字继续交给整理，而不是丢掉。
 
 ### 图上是什么
 
-- 录音已经停止，同一个实时文字框显示流式路线留下的预览 `Good mor`；和第 3 步一样，它是当前整份假设。
-- 停止后开始一次 Final，这次 Final 失败。session 没有丢掉预览：它用流能补回的文字，没有的话就用快照里最后的草稿，当作识别文字。
-- 留下的文字成为交给整理的原话，结果是以 `Done` 结束、带一个降级的 ASR 问题。公开测试 `TestASRFallback` 覆盖 Final 失败、超时，以及流自己补回片段这三种情况。
-- 本步不包含：录音还在进行时出错，会以 `Failed` 结束、一个字都不贴。公开测试 `TestFailures` 把「stream breaks while recording」钉成这条失败路径。
+- 录音已经停止，同一个实时文字框还留着第 6 步的最后一份预览 `Good morning`。
+- 停止后开始一次 Final，这次 Final 失败（`final error`）。session 没有清空这个框：预览还在，标签最后是 `PREVIEW KEPT · FINAL FAILED`。
+- 框留住预览并显示 `WARNING`；这段文字继续交给整理。什么都没丢，也没有把失败悄悄当成干净结果。
 
-### 代入图上的数
+### 代码里 · 图上没画
 
-| 要算的量 | 算式 | 结果 |
+- 留下来的文字，流能给出 `Salvage()` 就用它，否则用快照里最后的草稿（`salvage`，当前 `run_listen.go:556-565`）。
+- 留下来时以 `Done` 结束，带一个降级的 ASR 问题：`degraded` 是代码的说法，意思就是「Final 失败了，所以改用较早的预览，并带警告」（`asrDegraded`，当前 `run_listen.go:538-540`）。
+- 录音还在进行时出错是另一条路：以 `Failed` 结束、一个字都不贴（当前 `run_listen.go:270-275`；公开测试 `TestFailures` 的「stream breaks while recording」，当前 `session_test.go:387`）。
+
+### 推算 · 图上没画
+
+| 情况 | 算式 | 结果 |
 |---|---|---:|
-| 留下的文字 | 流能给出 `Salvage()` 就用它，否则用快照里最后的草稿 | `Good mor` |
-| 结果状态 | `Done` 加一个降级的 ASR 问题 | 降级，保留、整理并插入 |
+| 留下的文字 | 流能给出 `Salvage()` 就用它，否则用快照里最后的草稿 | `Good morning` |
+| 留下来的结果 | 文字非空，外加一个降级的 ASR 问题 | `Done`，带警告、整理并插入 |
 | 留下的文字为空 | `Salvage()` 和快照草稿都为空 | `Failed`，一个字不贴 |
+| 流读取器停不下来 | 补救之后 `stopStreamReader` 失败 | `Failed`（`ProblemInternal`），一个字不贴 |
 
-### 为什么录音途中的情况不同
+公开测试 `TestASRFallback` 覆盖 Final 失败、超时，以及流自己补回片段这三种情况（当前 `recovery_test.go:39-49`）。
 
-录音循环遇到流错误会立刻结束会话（`run_listen.go:235-240`），这就是 `TestFailures` 里的 `Failed` 路径。补回只在停止后的识别分支里跑：Final 返回错误时，session 调用 `r.salvage(stream)`（`run_listen.go:342-385`）。只有在文字非空时才形成降级结果；`Salvage()` 和快照草稿都为空时，走的是 `endFailed`（`run_listen.go:426-436`）。留下的文字不会再校验一遍：一句话可能停在半个词上，所以结果被标成降级，而不是当成干净的结果。
+### 固定基线与当前源码
+
+本章其他步仍固定在 `sglang-omni@0e641996…`。那个版本的行为相同：录音循环遇到流错误直接失败（`run_listen.go:235-240`），补救只在停止后跑（`run_listen.go:342-385`），只有留下的文字非空才形成降级结果（`run_listen.go:426-436`）。当前 `origin/main@150d01265e9b` 保留这条规则，并多一道失败边界：补救之后，流读取器停不下来也会在降级结果之前以 `Failed` 结束（`run_listen.go:482-485`）。
 
 ### 接下来
 
-无论 Final 怎样结束，下一步都把这份原话交出去，并标出本章的边界。
+无论 Final 怎样结束，下一步都把留下来的文字交出去，并标出本章的边界。
 
 ### 源码出处
 
-公开基线同第 1 步。
+固定基线 `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`；已对照当前 `origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d` 核对。
 
-- 录音途中出错直接失败：`Voxt/internal/session/run_listen.go:235-240`；公开测试「stream breaks while recording」：`Voxt/internal/session/session_test.go:350-419`（第 371 行）。
-- 停止后 Final 失败与超时的补回：`Voxt/internal/session/recovery_test.go:36-60`；补回调用 `Voxt/internal/session/run_listen.go:342-385,452-460`；只有留下的文字非空才降级 `Voxt/internal/session/run_listen.go:426-436`。
-- `Salvager` 接口：`Voxt/internal/asr/asr.go:154-159`。
+- 当前录音循环的失败：`Voxt/internal/session/run_listen.go:270-275`。
+- 当前补救调用与 `salvage`：`Voxt/internal/session/run_listen.go:479-480,556-565`。
+- 当前补救后流读取器失败：`Voxt/internal/session/run_listen.go:482-485`。
+- 当前降级或失败结果：`Voxt/internal/session/run_listen.go:533-540`。
+- 当前公开测试：`Voxt/internal/session/session_test.go:387`；`Voxt/internal/session/recovery_test.go:39-49`。
+- `Salvager` 接口：`Voxt/internal/asr/asr.go`。
+- 固定基线行号：`run_listen.go:235-240,342-385,426-436`。
 
 ## 第 8 步 · 识别交出原话，下一章再问语言模型
 
@@ -375,7 +387,7 @@ $$
 
 ### 图上是什么
 
-- 橙色框只有一份最终识别文字，本例是 “Good morning.”。它不是三份草稿相加，也不是分块后的两份文字。
+- 橙色框只有一份最终识别文字，本例是 “Good morning”。它不是三份草稿相加，也不是分块后的两份文字。
 - `raw text` 在这里指识别出来、尚未由语言模型整理的原话。它不是原始 PCM 音频。
 - `Snapshot.Raw` 是 session 保存这份原话的字段。代码还会去掉首尾空白，并按设置移除结束词；图中句子没有额外空白或结束词，所以文字不变。
 - 蓝色虚线框是下一章的问题：语言模型除了原话还收到什么，它的 API key 放在哪里。语言模型是负责整理文字的模型，本章没有执行这次整理。
@@ -389,7 +401,7 @@ $$
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $R$ | 交给后续流程的识别原话 | <code>run_<wbr>listen.go</code> 的 `raw` |
-| $F$ | provider 返回的最终文字 | 本例 “Good morning.” |
+| $F$ | provider 返回的最终文字 | 本例 “Good morning” |
 | $w$ | 设置的结束词 | session 配置；本例没有 |
 | `trim` | 去掉首尾空白 | <code>strings.<wbr>TrimSpace</code> |
 | <code>without<wbr>End<wbr>Word</code> | 按设置移除结束词 | <code>run_<wbr>listen.go</code> 同名调用 |
@@ -403,7 +415,7 @@ $$
 | 第 1 步候选路线 | 本机、系统、配置的 API | 3 条 |
 | 实际识别路线 | 一次只选一条 | 1 条 |
 | 原话结果 | 一次识别交付一份 | 1 份 |
-| 本例原话 | $F$ 无额外空白，$w$ 未出现 | Good morning. |
+| 本例原话 | $F$ 无额外空白，$w$ 未出现 | Good morning |
 
 若处理后 `raw` 为空，session 不会把空白当成有效原话继续；普通听写会以“没有听出语音”结束。本例非空，所以保存 `Raw` 并继续。
 

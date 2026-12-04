@@ -282,7 +282,7 @@ Public baseline: same as Step 1.
 
 - This step covers only local Omni from Step 1, using Qwen3-ASR's default `LiveResult: false` route. It does not apply these details to every ASR provider.
 - The first decode starts about 100 ms after audible sound, then updates about once per second. The starting point is detected audible sound, not the hotkey press.
-- This constructed recording again says “Good morning.” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results. One text box holds them: each preview replaces the text in that same box.
+- This constructed recording again says “Good morning” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results. One text box holds them: each preview replaces the text in that same box.
 - At the three-second stop, orange Final recognises the complete recording and supplies the result in the same box. Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
 
 ### Formula
@@ -336,38 +336,50 @@ The public segmented-recognition, prefill and reuse records, with their negative
 
 ## Step 7 · A failed Final keeps the preview text
 
-> **In one line:** After the stop, if the Final fails or times out while the live session already had text, the session keeps that preview text, marks the result degraded, and carries on to cleanup; a break during recording still ends failed.
+> **In one line:** The same 3-second recording, but its Final fails after the stop. The session keeps the last preview, shows a warning, and sends that text on to cleanup instead of dropping it.
 
 ### On the stage
 
-- The recording has stopped, and the same live text box holds the preview `Good mor` from the streaming route. It is the whole current hypothesis, as in Step 3.
-- The stop starts a Final pass, and that Final fails. The session does not drop the preview: it keeps the stream's salvaged text, or else the last snapshot partial, as the recognized text.
-- The kept text becomes the raw text handed to cleanup, and the result is `Done` with a degraded ASR problem. The public test `TestASRFallback` covers a failed Final, a timeout, and a stream that salvages its own pieces.
-- Not this step: a break while the recording is still running ends `Failed` with nothing pasted. The public test `TestFailures` pins that as "stream breaks while recording".
+- The recording has stopped, and the same live text box still holds its last preview, `Good morning`, from Step 6.
+- The stop starts a Final pass, and that Final fails (`final error`). The session does not clear the box: the preview stays, and its label ends at `PREVIEW KEPT · FINAL FAILED`.
+- The box keeps the preview and shows a `WARNING`; the text goes on to cleanup. Nothing is dropped and nothing is silently passed off as a clean result.
 
-### The numbers on the stage
+### In code · not drawn
 
-| Quantity | Calculation | Result |
+- The kept text is the stream's `Salvage()` when it reports one, else the last snapshot partial (`salvage`, current `run_listen.go:556-565`).
+- A kept result ends `Done` with a degraded ASR problem: `degraded` is the code's word for "the Final failed, so the older preview is used under a warning" (`asrDegraded`, current `run_listen.go:538-540`).
+- A break while the recording is still running is a different path: it ends `Failed` with nothing pasted (current `run_listen.go:270-275`; public test `TestFailures`, "stream breaks while recording", current `session_test.go:387`).
+
+### Derived · not drawn
+
+| Case | Calculation | Result |
 |---|---|---:|
-| Kept text | `Salvage()` if the stream reports it, else the last snapshot partial | `Good mor` |
-| Result state | `Done` plus a degraded ASR problem | degraded, kept, cleaned and inserted |
-| If the kept text is empty | `Salvage()` and the partial are both blank | `Failed`, nothing pasted |
+| Kept text | `Salvage()` if the stream reports it, else the last snapshot partial | `Good morning` |
+| Kept result | Non-empty kept text plus a degraded ASR problem | `Done`, warned, cleaned and inserted |
+| Empty kept text | `Salvage()` and the partial are both blank | `Failed`, nothing pasted |
+| Stream reader will not stop | `stopStreamReader` fails after salvage | `Failed` (`ProblemInternal`), nothing pasted |
 
-### Why the before-stop case differs
+The public test `TestASRFallback` covers a failed Final, a timeout, and a stream that salvages its own pieces (current `recovery_test.go:39-49`).
 
-The recording loop ends the session at once on a stream error (`run_listen.go:235-240`); that is the `Failed` path in `TestFailures`. The salvage runs only in the post-stop recognition branch: when the Final returns an error, the session calls `r.salvage(stream)` (`run_listen.go:342-385`). The degraded result forms only when that text is non-empty; when `Salvage()` and the snapshot partial are both empty, `endFailed` runs instead (`run_listen.go:426-436`). The kept text is not re-validated: a sentence can stop mid-word, which is why the result is flagged, not passed off as clean.
+### Pinned baseline and current source
+
+The chapter's other steps stay pinned at `sglang-omni@0e641996…`. On that revision the same behavior held: the recording loop ended failed on a stream error (`run_listen.go:235-240`), salvage ran only after the stop (`run_listen.go:342-385`), and the degraded result formed only when the kept text was non-empty (`run_listen.go:426-436`). Current `origin/main@150d01265e9b` keeps that rule and adds one more failure boundary: after salvage, a stream reader that will not stop also ends `Failed` before the degraded result (`run_listen.go:482-485`).
 
 ### Next
 
-However the Final ended, the next step hands the raw text onward and marks the chapter boundary.
+However the Final ended, the next step hands the kept text onward and marks the chapter boundary.
 
 ### Sources
 
-Public baseline: same as Step 1.
+Pinned baseline `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`; re-verified against current `origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d`.
 
-- Break during recording ends failed: `Voxt/internal/session/run_listen.go:235-240`; public test "stream breaks while recording": `Voxt/internal/session/session_test.go:350-419` (line 371).
-- Post-stop Final failure and timeout fallback: `Voxt/internal/session/recovery_test.go:36-60`; salvage call `Voxt/internal/session/run_listen.go:342-385,452-460`; degraded only when the kept text is non-empty `Voxt/internal/session/run_listen.go:426-436`.
-- `Salvager` interface: `Voxt/internal/asr/asr.go:154-159`.
+- Current recording-loop failure: `Voxt/internal/session/run_listen.go:270-275`.
+- Current salvage call and `salvage`: `Voxt/internal/session/run_listen.go:479-480,556-565`.
+- Current stream-reader failure after salvage: `Voxt/internal/session/run_listen.go:482-485`.
+- Current degraded-or-failed result: `Voxt/internal/session/run_listen.go:533-540`.
+- Current public tests: `Voxt/internal/session/session_test.go:387`; `Voxt/internal/session/recovery_test.go:39-49`.
+- `Salvager` interface: `Voxt/internal/asr/asr.go`.
+- Pinned baseline lines: `run_listen.go:235-240,342-385,426-436`.
 
 ## Step 8 · Recognition hands over raw text
 
@@ -375,7 +387,7 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- Orange contains one final recognition result, this example's “Good morning.” It is not three drafts added together or two file pieces left separate.
+- Orange contains one final recognition result, this example's “Good morning”. It is not three drafts added together or two file pieces left separate.
 - “Raw text” means recognized wording before language-model cleanup. It does not mean raw PCM audio.
 - `Snapshot.Raw` is the session field that stores this text. The code also trims surrounding whitespace and removes a configured end word; this sentence has neither, so it remains unchanged.
 - The dashed blue box asks the next chapter's questions: what else the language model receives and where its API key lives. A language model organises the wording; this chapter has not performed that cleanup.
@@ -389,7 +401,7 @@ $$
 | Symbol | Meaning | Where it comes from |
 |---|---|---|
 | $R$ | Raw recognized text passed onward | `raw` in <code>run_<wbr>listen.go</code> |
-| $F$ | Provider's final text | This example's “Good morning.” |
+| $F$ | Provider's final text | This example's “Good morning” |
 | $w$ | Configured end word | Session settings; absent in this example |
 | `trim` | Remove surrounding whitespace | <code>strings.<wbr>TrimSpace</code> |
 | <code>without<wbr>End<wbr>Word</code> | Remove the configured end word | The same call in <code>run_<wbr>listen.go</code> |
@@ -403,7 +415,7 @@ The actual code first applies `inScript` for text direction, then performs this 
 | Candidate routes in Step 1 | Local, system and configured API | 3 routes |
 | Active recognition route | Choose one per recording | 1 route |
 | Raw-text result | One result for this recognition | 1 result |
-| This example's raw text | $F$ has no extra whitespace and no $w$ | Good morning. |
+| This example's raw text | $F$ has no extra whitespace and no $w$ | Good morning |
 
 If processing leaves `raw` empty, the session does not pass blank text onward as valid speech; ordinary dictation ends with the no-speech problem. This example is non-empty, so it stores `Raw` and continues.
 

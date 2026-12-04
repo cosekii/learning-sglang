@@ -13,7 +13,7 @@
 | 6 | 12 | 本机 Omni 先约每秒改草稿，停止后把 3 秒录音完整再听一遍。 | 24 | 0 / 0 | 各项 2 | 2026-11-25 |
 | 7 | 12 | 识别完成只交出一份未润色的原话，下一章才问语言模型和钥匙。 | 24 | 0 / 0 | 各项 2 | 2026-11-25 |
 
-**当前平均：23.86 / 24；最低：23；总内容洞：0；最终显示洞：0；7/7 步易读满分。** 本章完成。
+**历史 7 步基线：平均 23.86 / 24、最低 23、内容洞 0。** 本章现为 **8 步**（新 Step 7 加入、原交出原话改为 Step 8）；新步的 R6 与 #4/#5 需要目视，本轮无图像输入，记未评，因此不记整章完成，待有图像输入的冷读。
 
 ## 冷读结论
 
@@ -32,16 +32,16 @@
 
 ## 2026-12-03 追加 · 新 Step 7「Final 失败时留住预览文字」；原交出原话改为 Step 8
 
-来源：pinned `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`。`run_listen.go:235-240` 是录音途中的流错误，直接 `endFailed` 返回（公开测试 `session_test.go:350-419` 的「stream breaks while recording」，第 371 行，判 `Failed`、不贴字）；补救只在停止后的识别分支，Final 出错时调 `r.salvage(stream)`（`run_listen.go:342-385,452-460`），只有补救文字非空才形成降级结果，否则 `endFailed`（`run_listen.go:426-436`）。公开测试 `recovery_test.go:36-60` 的 `TestASRFallback` 覆盖 Final 失败、超时与流自补救三种情况。
+来源与版本桥：本章其余步仍固定 `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`；新 Step 7 另对照当前 `origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d` 核对。固定基线下：录音途中出错 `endFailed`（`run_listen.go:235-240`），补救只在停止后（`:342-385`），只有补救文字非空才降级（`:426-436`）。当前 main：录音途中 `:270-275`；补救 `:479-480,556-565`；补救后 `stopStreamReader` 失败也会 `endFailed(ProblemInternal)`（`:482-485`）；空文字仍失败（`:533-540`）。公开测试：`session_test.go:387`（stream breaks while recording）、`recovery_test.go:39-49`（TestASRFallback）。
 
-| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 | 最差的两条 | 日期 |
-|---|---:|---|---:|---:|---|---|
-| 7（新） | 12（作者自评） | 停止后 Final 出错时，会话把已经显示出来的预览文字留下来当结果，标成降级继续整理；录音途中出错则直接失败、不贴字。 | 24（作者自评） | 0 / 0（DOM 几何；未目视 PNG） | 无；#4/#5 只按 DOM 与文字判，未目视 | 2026-12-03 |
-| 8（原 Step 7） | 12 | 识别路线交出一份未润色的原话，下一章再问语言模型和钥匙。 | 24 | 0 / 0 | 各项 2（沿用） | 2026-12-03 |
+| 步 | 易读（可判项 / 未评项） | R1 小学生复述 | 12 项（可判 / 未评） | 内容洞 / 显示洞 | 日期 |
+|---|---|---|---|---|---|
+| 7（新） | R1–R5 **10/10**（作者自评文本）；R6 **未评**（需目视） | 还是那 3 秒录音，这次 Final 在停止后失败；会话留住最后一份预览，显示一个警告，继续交给整理，而不是丢掉。 | 文本可判项作者自评通过；**#4 图自己说话、#5 颜色一个意思 未评**（无图像输入） | 文本洞 0；显示洞未评 | 2026-12-03 |
+| 8（原 Step 7） | R1–R5 **10/10**（作者自评文本）；R6 **未评** | 识别路线交出一份未润色的原话，下一章再问语言模型和钥匙。 | 文本可判项通过；#4/#5 未评 | 文本洞 0；显示洞未评 | 2026-12-03 |
 
-- 易读机械门：`readability` 8 步 **0 机械问题**；新 caption 英文 2 句（7、11 词）、中文 2 句（≤25 字）。
-- 机制动画矩阵（`.bot/out/voxt04-step7-audit.mjs`，可重跑）：英/中 × 桌面 1440×900／中文 390 px × `?step=7` 直开／前一步 ArrowRight，采首相与末相，共 **8 组**：同一文字框标签从 `RECORDING STOPPED · PREVIEW HELD`→`RAW TEXT · DEGRADED`（中：`录音已停 · 预览还在`→`原话 · 降级`），末相出现 `DEGRADED` 徽标，保留文字 `Good mor` 全程不变；文字出界与重叠均为 **0**。`failures=[]`（`report.json`）。
+- 机器可核（不是视觉验收）：`readability` 8 步 **0 机械问题**；新 caption 英文 2 句（7、11 词）、中文 2 句（≤25 字）。
+- 机制动画矩阵（`.bot/out/voxt04-step7-audit.mjs`，可重跑）：英/中 × 桌面 1440×900／手机 390 px × `?step=7` 直开／前一步 ArrowRight，共 **8 组**；同一文字框标签 `RECORDING STOPPED · PREVIEW HELD`→`PREVIEW KEPT · FINAL FAILED`（中：`录音已停 · 预览还在`→`预览已留 · Final 失败`），末相出现 `WARNING` 徽标，保留文字 `Good morning` 全程不变；文字出界／重叠 **0**，`failures=[]`。这是 DOM/几何证据，R6 仍需目视。
 - 双语三宽度 drawer 矩阵：英中 × 360／390／430 px 共 **6 个** step 7 状态，`aria-expanded=true`，`.deep-body`／页面／KaTeX／表格横溢均为 **0**。
 - 桌面字号：英中新步可见 SVG 文字最低 **11.0 CSS px**。
-- 机械门：`npm run build` **87 页**；`transcript` 8 步、无 flag，连续两次 SHA-256 均为 `696c86876ba9993f667fce661a1dd98553327c4cd1aaed05318a401c59605615`；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中全章 `mobile` 三宽度 no layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
-- 证据边界：本模型无图像输入，未目视 PNG；以上为真实 DOM／几何与文字证据，不是视觉通过。未跑真实 Voxt、模型或音频；未改其他步的 caption 与其余章。
+- 机械门：`npm run build` **87 页**；`transcript` 8 步、无 flag，连续两次 SHA-256 均为 `185ca9efc52d3acc99f9f87e015654a763b82dbdb145cc798a41cebabb099285`；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中全章 `mobile` 三宽度 no layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
+- 证据边界：本模型无图像输入，未目视 PNG；R6 与 #4/#5 记 **未评**，不记完成。未跑真实 Voxt、模型或音频。
