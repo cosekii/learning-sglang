@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 29-expert-parallel-dispatch
+---
+import ExpertParallelDispatch from '../../../components/ml-sys/ExpertParallelDispatch.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-29-expert-parallel-dispatch');
+
+<ExpertParallelDispatch client:load {...mlSysNeighbors('29-expert-parallel-dispatch')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 constructs four token activations and four experts on two GPUs. GPU 0 holds E0 and E1 with tokens t0 and t1; GPU 1 holds E2 and E3 with tokens t2 and t3. Each token will select two experts, so the batch has `4 × 2 = 8` expert jobs. The expert weights remain on their assigned GPUs. This is the placement and motivating problem, not a memory or speed measurement.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步构造四个 token 激活和两张 GPU 上的四个专家。GPU 0 保存 E0、E1，持有 t0、t1；GPU 1 保存 E2、E3，持有 t2、t3。每个 token 将选择两个专家，因此这批有 `4 × 2 = 8` 份专家工作。专家权重留在各自 GPU 上。这一步只给布局与问题，不测量显存或速度。
+
+</details>

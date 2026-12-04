@@ -14,6 +14,7 @@ export const mlSysParts: Part[] = [
   { id: 'structuredOutputs', title: 'Structured outputs', blurb: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '结构化输出', blurbZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。' },
   { id: 'requestParallelism', title: 'Parallelism by request', blurb: 'Assign requests and their KV to different GPUs, then reconnect the layer.', titleZh: '按请求并行', blurbZh: '把请求与 KV 分到不同 GPU，再接回同一层。' },
   { id: 'requestBalancing', title: 'Balance DP attention requests', blurb: 'Follow request dispatch, account for uneven batches, and check which configuration is implemented.', titleZh: '分配 DP Attention 请求', blurbZh: '跟随请求分配，算清不均匀批次的补格，再核对配置是否实现。' },
+  { id: 'expertParallelism', title: 'Route tokens to experts', blurb: 'Send activations to expert GPUs, then combine their weighted results at the original tokens.', titleZh: '把 token 交给专家', blurbZh: '把激活发给专家所在 GPU，再把加权结果合回原 token。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -45,6 +46,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'structuredOutputs', slug: '26-constraint-decoding', title: 'Constraint decoding and structured outputs', hook: 'Mask invalid tokens, cache local decisions, retain parent state, then overlap independent work.', titleZh: '约束解码与结构化输出', hookZh: '遮住不合法 token，缓存局部判断，保留父状态，再重叠独立工作。', ready: true },
   { part: 'requestParallelism', slug: '27-dp-attention', title: 'DP attention and KV capacity', hook: 'Give each GPU different requests, gather activations for TP, then slice them back.', titleZh: 'DP Attention 与 KV 容量', hookZh: '让每卡处理不同请求，收集激活做 TP，再切回各自行。', ready: true },
   { part: 'requestBalancing', slug: '28-dp-attention-load-balancing', title: 'DP attention request balancing', hook: 'Follow three requests through round robin, compare padding, and check why the other configuration fails.', titleZh: 'DP Attention 的请求分配', hookZh: '跟随三个请求轮流到卡，比较补格成本，再检查另一种配置为何报错。', ready: true },
+  { part: 'expertParallelism', slug: '29-expert-parallel-dispatch', title: 'The token round trip through MoE experts', hook: 'Route four tokens to two experts each, dispatch their activations, then combine eight results back into four.', titleZh: 'MoE 专家的 token 往返', hookZh: '四个 token 各选两个专家，激活跨卡计算，再把八份结果合回四个。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

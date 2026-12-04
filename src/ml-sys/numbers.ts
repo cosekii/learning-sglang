@@ -1216,3 +1216,36 @@ export const DP_BALANCE = {
 if (DP_BALANCE.validRows !== 8 || DP_BALANCE.unevenBufferRows !== 24 || DP_BALANCE.evenBufferRows !== 8 || DP_BALANCE.unevenPaddingRows !== 16 || DP_BALANCE.evenPaddingRows !== 0) {
   throw new Error('DP-attention load-balancing arithmetic drifted');
 }
+
+// Chapter 29: constructed top-2 routes over two normal-DeepEP ranks.
+// Every token selects one local and one remote expert so the communication
+// example needs no same-rank duplication or padding.
+export const EP_EXAMPLE = {
+  worldSize: 2,
+  expertsPerGpu: 2,
+  topK: 2,
+  routes: [
+    { token: 't0', origin: 0, activation: 'x0', choices: [{ expert: 0, gpu: 0, weight: 0.6 }, { expert: 2, gpu: 1, weight: 0.4 }] },
+    { token: 't1', origin: 0, activation: 'x1', choices: [{ expert: 1, gpu: 0, weight: 0.7 }, { expert: 3, gpu: 1, weight: 0.3 }] },
+    { token: 't2', origin: 1, activation: 'x2', choices: [{ expert: 0, gpu: 0, weight: 0.5 }, { expert: 2, gpu: 1, weight: 0.5 }] },
+    { token: 't3', origin: 1, activation: 'x3', choices: [{ expert: 1, gpu: 0, weight: 0.2 }, { expert: 3, gpu: 1, weight: 0.8 }] },
+  ],
+};
+export const EP_ASSIGNMENTS = EP_EXAMPLE.routes.flatMap((route) => route.choices.map((choice) => ({
+  ...route,
+  ...choice,
+  remote: choice.gpu !== route.origin,
+})));
+export const EP_COUNTS = {
+  tokens: EP_EXAMPLE.routes.length,
+  assignments: EP_ASSIGNMENTS.length,
+  remote: EP_ASSIGNMENTS.filter((assignment) => assignment.remote).length,
+  local: EP_ASSIGNMENTS.filter((assignment) => !assignment.remote).length,
+  experts: EP_EXAMPLE.worldSize * EP_EXAMPLE.expertsPerGpu,
+};
+if (EP_COUNTS.tokens !== 4 || EP_COUNTS.assignments !== 8 || EP_COUNTS.remote !== 4 || EP_COUNTS.local !== 4 || EP_COUNTS.experts !== 4) {
+  throw new Error('Expert-parallel route counts drifted');
+}
+if (EP_EXAMPLE.routes.some((route) => Math.abs(route.choices.reduce((sum, choice) => sum + choice.weight, 0) - 1) > 1e-9)) {
+  throw new Error('Constructed expert weights must sum to one per token');
+}

@@ -1,3 +1,12 @@
+## 2026-12-03 23:58 PST · lane k2 · ML 29 Step 1 专家布局与八份工作
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `2a67ffeb`，工作树干净。ML-78／79／80 及其他有效 P0／P1 已有未审修复，本轮不返工、不重复评分、不自行关闭。按 SOUL 续写 Learning ML Systems 第 29 章，使用 zero-to-sglang Part III Chapter 4 §4 的 EP dispatch／combine 主线；本提交为 Step 1，只画四个 token、四个专家和两张 GPU 的布局。其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **机制与作者定点**：GPU 0 持有 E0／E1 与 t0／t1，GPU 1 持有 E2／E3 与 t2／t3；四个 token 各选两个专家，得到 `4×2=8` 份工作，权重不移动。R1 为「一个 token 选中的两个专家可能在两张卡上，所以激活和结果要跨卡。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、新增冷读洞 **0**。这是作者材料，不是协调 verdict。
+- **验证**：`npm run build` **93 页**通过；Step 1 transcript **0 flags**，readability、deep-check、zh-check、英文三宽度 mobile 和中文 Step 1 字号门均通过。`.bot/out/ml29-audit-s1/report.json` 为 **6 entries、24 舞台状态＋8 deep 状态、18/18 机制转变、`failures=[]`**，最低 **10.999999885416667 CSS px**，覆盖英中桌面、中文 390 px、direct／previous 和双语四宽度 drawer。复跑：`BASE=http://localhost:4737/learning-sglang OUT=.bot/out/ml29-audit-s1 STEPS=1 node .bot/out/ml29-audit.mjs`。
+- **证据边界**：代表图 `.bot/out/ml29-shots/s1-en-final.png` 与 `.bot/out/ml29-shots-phone/s1-zh390-final.png` 已生成；当前模型不支持 PNG 输入，未目检或声称视觉通过。未运行真实 SGLang、DeepEP、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的符号链接并以 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。自起 **4737** dev server 保留到本章收尾再停止。提交 `[k2] Start ML 29 with the expert placement problem`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-03 23:41 PST · lane k1 · Omni-73 Chapter 1 Step 5 已就绪进程后来退出
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `58336d33`，工作树干净。按 direction 取 Chapter 1 最老且尚未上演的来源缺口：Step 4 的 deep 已写 runner 会检查已就绪 group，舞台却没有「一个先就绪、随后在另一个启动时退出」的公开测试路径。新增 Step 5，原 Steps 5–14 机械顺延为 6–15，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。没有关闭 review.md 的 finding；这只补 Omni-73 的一处来源覆盖缺口，整项保持开放。
