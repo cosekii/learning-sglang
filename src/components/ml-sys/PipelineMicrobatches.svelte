@@ -36,6 +36,15 @@
     footZh: '构造 microbatch · 各组装不同请求 · 不计通信。',
     mobileFoot: 'Different requests · communication excluded.', mobileFootZh: '不同请求 · 不计通信。',
     phaseCount: 5, desktopH: 600, phoneH: 700,
+  }, {
+    caption: `Four microbatches finish in ${C.pipelineSlots} slots. Start and finish leave ${C.pipelineIdle} idle cells.`,
+    captionZh: `四个 microbatch ${C.pipelineSlots} 片走完。开头和结尾留下 ${C.pipelineIdle} 格空闲。`,
+    title: 'Fill, overlap, drain: five slots', titleZh: '填入、重叠、收尾：五片',
+    mobileTitle: 'Full schedule · 5 slots', mobileTitleZh: '完整日程 · 5 片',
+    foot: 'Constructed forward-only grid · not a literal event_loop_pp trace.',
+    footZh: '构造的前向网格 · 不是 event_loop_pp 的逐格实录。',
+    mobileFoot: 'Constructed grid · not an SGLang trace.', mobileFootZh: '构造网格 · 不是 SGLang 实录。',
+    phaseCount: 7, desktopH: 600, phoneH: 700,
   }];
   let step = $state(0);
   $effect(() => {
@@ -58,7 +67,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -97,6 +106,17 @@
     if (phase <= slot) return '';
     if (stage === 1 && slot === 0) return '·';
     return D.microbatches[slot - stage];
+  };
+  const pipelineSlotIds = Array.from({ length: C.pipelineSlots }, (_, i) => i);
+  const pipelineState = (stage: number, slot: number) => {
+    if (phase <= slot) return 'waiting';
+    const group = slot - stage;
+    return group >= 0 && group < C.microbatches ? 'compute' : 'idle';
+  };
+  const pipelineValue = (stage: number, slot: number) => {
+    if (phase <= slot) return '';
+    const group = slot - stage;
+    return group >= 0 && group < C.microbatches ? D.microbatches[group] : '·';
   };
 </script>
 
@@ -175,6 +195,29 @@
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text data-preview-overlap x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{t('Slots 2 and 3 · both GPUs compute', '第 2、3 片 · 两张 GPU 同时计算')}</text>
           <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('What happens after D enters stage 0?', 'D 进入 stage 0 后会怎样？')}</text>
+        </g>
+      {/if}
+
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('fill → both work → drain', '填入 → 同时工作 → 收尾') : t('fill: S1 waits at start · drain: S0 waits at the end', '填入：开头 S1 等待 · 收尾：最后 S0 等待')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('1 column = 1 slot · 1 stage job = 1 slot', '一列 = 一片 · 每段每组 = 一片') : t('Each column is one slot · every stage still costs one slot per group', '每列是一格时间 · 每段处理每组仍用一格')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle · fill or drain', '空闲 · 填入或收尾')}</text>
+        {#each [0, 1] as stage}
+          {@const rowY = phone ? 175 + stage * 180 : 165 + stage * 150}
+          <text x={phone ? 18 : 30} y={rowY + 44} class="small strong">GPU {stage}</text>
+          <text x={phone ? 18 : 30} y={rowY + 68} class="tiny">S{stage}</text>
+          {#each pipelineSlotIds as slot}
+            {@const state = pipelineState(stage, slot)}
+            {@const value = pipelineValue(stage, slot)}
+            {@const x = (phone ? 58 : 205) + slot * (phone ? 46 : 86)}
+            <text x={x + (phone ? 20 : 39)} y={rowY - 10} text-anchor="middle" class="tiny">{slot + 1}</text>
+            <rect data-pipeline-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 40 : 78} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <text x={x + (phone ? 20 : 39)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+          {/each}
+        {/each}
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text data-pipeline-count x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{C.usefulJobs} {t('compute', '格计算')} + {C.pipelineIdle} {t('idle', '格空闲')} = {C.pipelineCapacity} {t('stage-slots', '个 stage 格')}</text>
+          <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('How do 8 slots and 5 slots compare on one scale?', '八片和五片怎样在同一尺度比较？')}</text>
         </g>
       {/if}
 

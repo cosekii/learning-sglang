@@ -112,3 +112,42 @@ The hand-off does not wait for A to finish the whole model. Stage 0 can start B 
 Step 4 adds D and follows the schedule through the last stage's final slot.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:148-150,163`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 4 · Fill, overlap, drain: five slots
+
+**One sentence.** Four microbatches finish in five slots, with one idle cell at each end of the pipeline.
+
+### On the stage
+
+- Stage 0 computes A, B, C and D in slots 1–4, then idles in slot 5. Stage 1 idles in slot 1, then computes A, B, C and D in slots 2–5.
+- Each phase adds one complete column. Slots 2–4 show both GPUs computing together.
+- Fill is the start, when stage 1 must wait for its first input. Drain is the end, when stage 0 has no more groups to send.
+- The final count is eight compute cells plus two idle cells, ten stage-slots in total.
+
+### Formula and symbols
+
+$$T_{\mathrm{pipe}}=M+P-1,\qquad C_{\mathrm{pipe}}=P\times T_{\mathrm{pipe}},\qquad I_{\mathrm{pipe}}=C_{\mathrm{pipe}}-M\times P$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Microbatches | Four: A through D |
+| $P$ | PP stages | Two |
+| $T_{\mathrm{pipe}}$ | Slots in the ideal pipeline | First group takes $P$ slots; each other group adds one |
+| $C_{\mathrm{pipe}}$ | Stage-slot capacity | Two rows times five slots |
+| $I_{\mathrm{pipe}}$ | Idle cells | Capacity minus eight useful jobs |
+
+### The numbers on the stage
+
+$$T_{\mathrm{pipe}}=4+2-1=5,\qquad C_{\mathrm{pipe}}=2\times5=10,\qquad I_{\mathrm{pipe}}=10-4\times2=2$$
+
+The two idle cells are stage 1 in slot 1 and stage 0 in slot 5. All eight useful jobs from Step 2 remain present.
+
+### Background
+
+At `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `event_loop_pp` rotates through microbatch slots, receives proxy tensors, launches batches, processes results and sends outputs onward. Its `pp_loop_size` is `pp_size + pp_async_batch_depth`. The implementation uses asynchronous sends and synchronous receives to preserve stage order. The stage grid here is a simplified forward-only teaching schedule, not a literal trace of that loop.
+
+### Next
+
+Step 5 draws the serial and pipelined schedules on the same scale and derives their ideal time ratio and bubble percentage.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4章_横向扩展.md:150-157`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`.

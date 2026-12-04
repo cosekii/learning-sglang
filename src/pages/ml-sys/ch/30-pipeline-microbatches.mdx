@@ -19,6 +19,8 @@ Step 2 runs all four groups without overlap. The order is `A@S0 → A@S1 → B@S
 
 Step 3 names each small request group a microbatch. Slot 1 computes A on S0. Slot 2 computes B on S0 and A on S1; slot 3 computes C on S0 and B on S1. Both GPUs work in slots 2 and 3. Each microbatch contains different requests, and boundary communication still costs nothing in the constructed grid. Sources: the same course section, lines 148–150 and 163.
 
+Step 4 completes the five-slot pipeline. Stage 0 computes A, B, C and D in slots 1–4; stage 1 computes them in slots 2–5. Both GPUs work in slots 2–4. Stage 1's first idle cell is the fill bubble, and stage 0's last idle cell is the drain bubble. Eight useful jobs and two idle cells fill ten stage-slots. The pinned SGLang `event_loop_pp` also rotates microbatch slots and relays proxy tensors, but this simplified grid is not its literal trace. Sources: course lines 150–157 and `scheduler_pp_mixin.py:160-278,703-715` at `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -31,6 +33,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 2 步让四组请求依次走完，不重叠计算。顺序是 `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`，所以要 `4 × 2 = 8` 片。两行共有 `2 × 8 = 16` 个 stage 格，其中八格有效工作、八格空闲。这条构造基线不是 SGLang 的正常 PP 日程。来源：同一课程小节的第 142–150 行。
 
 第 3 步把每一小组请求叫作 microbatch。第 1 片，S0 计算 A；第 2 片，S0 计算 B、S1 计算 A；第 3 片，S0 计算 C、S1 计算 B。第 2、3 片里两张 GPU 都在工作。每个 microbatch 装着不同请求，构造网格仍不计边界通信。来源：同一课程小节的第 148–150、163 行。
+
+第 4 步走完五片流水线。stage 0 在第 1–4 片计算 A、B、C、D，stage 1 在第 2–5 片计算它们。第 2–4 片里两张 GPU 都工作。stage 1 开头的空格是填入气泡，stage 0 末尾的空格是收尾气泡。八份有效工作和两格空闲填满十个 stage 格。固定源码的 SGLang `event_loop_pp` 也轮换 microbatch 槽位并传递 proxy tensor，但这张简化网格不是它的逐格实录。来源：课程第 150–157 行，以及 `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826` 的 `scheduler_pp_mixin.py:160-278,703-715`。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

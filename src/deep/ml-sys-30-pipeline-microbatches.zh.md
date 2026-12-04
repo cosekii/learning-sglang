@@ -112,3 +112,42 @@ stage 0 把 A 的边界激活交出去后，不用等 A 走完整个模型，就
 第 4 步加入 D，跟着这张日程走到最后一个 stage 的最后一片。
 
 出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:148-150,163`。
+
+## 第 4 步 · 填入、重叠、收尾：五片
+
+**一句话。** 四个 microbatch 五片走完，流水线开头和结尾各留一格空闲。
+
+### 图上是什么
+
+- stage 0 在第 1–4 片计算 A、B、C、D，第 5 片空闲。stage 1 第 1 片空闲，在第 2–5 片计算 A、B、C、D。
+- 每一相加入完整一列。第 2–4 片里，两张 GPU 同时计算。
+- 填入是开头，stage 1 要等第一份输入。收尾是末尾，stage 0 已没有下一组可送。
+- 最后数出八格计算、两格空闲，共十个 stage 格。
+
+### 公式 + 符号表
+
+$$T_{\mathrm{pipe}}=M+P-1,\qquad C_{\mathrm{pipe}}=P\times T_{\mathrm{pipe}},\qquad I_{\mathrm{pipe}}=C_{\mathrm{pipe}}-M\times P$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $M$ | microbatch 数 | 四组：A 到 D |
+| $P$ | PP stage 数 | 两段 |
+| $T_{\mathrm{pipe}}$ | 理想流水线的时间片 | 第一组用 $P$ 片，之后每组加一片 |
+| $C_{\mathrm{pipe}}$ | stage 格总数 | 两行乘五片 |
+| $I_{\mathrm{pipe}}$ | 空闲格 | 总格数减八份有效工作 |
+
+### 代入图上的数
+
+$$T_{\mathrm{pipe}}=4+2-1=5,\qquad C_{\mathrm{pipe}}=2\times5=10,\qquad I_{\mathrm{pipe}}=10-4\times2=2$$
+
+两格空闲是第 1 片的 stage 1 和第 5 片的 stage 0。第 2 步的八份有效工作都还在。
+
+### 说明
+
+在 `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`event_loop_pp` 轮换 microbatch 槽位，接收 proxy tensor，启动 batch，处理结果，再把输出交给下一段。它的 `pp_loop_size` 是 `pp_size + pp_async_batch_depth`。实现用异步发送和同步接收保持 stage 顺序。这里的格子是简化的前向教学日程，不是这条循环的逐格实录。
+
+### 接下来
+
+第 5 步用同一尺度画出串行与流水线日程，推导理想耗时比和气泡百分比。
+
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2，`course-material/ch/part3/第4章_横向扩展.md:150-157`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`python/sglang/srt/managers/scheduler_pp_mixin.py:160-278,703-715`。
