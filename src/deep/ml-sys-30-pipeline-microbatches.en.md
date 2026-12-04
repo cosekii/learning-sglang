@@ -196,3 +196,47 @@ The comparison changes scheduling only. Weights, model layers, useful jobs and t
 Step 6 lets stage 1 take two slots per group and shows the faster stage waiting again.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:150-161`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 6 · Unequal stages add waiting
+
+**One sentence.** When stage 1 takes two slots per group, stage 0 finishes early and waits for three slots.
+
+### On the stage
+
+- Both grids contain the same groups, A and B, and use the same cell width. The equal schedule gives each stage one slot per group; the unequal schedule gives stage 1 two.
+- The unequal grid appears in the second phase. Stage 0 computes A and B in slots 1–2, then idles in slots 3–5. Stage 1 computes A in slots 2–3 and B in slots 4–5.
+- The equal grid has four useful cells and two idle cells in six stage-slots. The unequal grid has six useful cells and four idle cells in ten stage-slots.
+- These runtimes are constructed. They are not measured model layers or a claim that real stages always differ by two times.
+
+### Formula and symbols
+
+$$U=Gf+Gs,\qquad C=P\times T,\qquad I=C-U$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $G$ | Groups | Two: A and B |
+| $f$ | Fast-stage slots per group | One for stage 0 |
+| $s$ | Slow-stage slots per group | Two for stage 1 in the unequal grid |
+| $U$ | Useful compute cells | Sum of both stages' work |
+| $T$ | Slots in the displayed schedule | Three when equal, five when unequal |
+| $I$ | Idle cells | Capacity minus useful work |
+
+### The numbers on the stage
+
+For the unequal grid, stage 0 finishes both groups after one slot each, and stage 1 then needs two two-slot computations on the critical path:
+
+$$T=1+2\times2=5,\qquad U=2\times1+2\times2=6$$
+
+$$C=2\times5=10,\qquad I=10-6=4$$
+
+Stage 0 contributes three of those idle cells; stage 1 contributes the initial fill cell.
+
+### Background
+
+The ideal formula in Step 5 assumes equal stage times. Unequal stages add waiting beyond that simple fill-and-drain model. Matching stage times can matter as much as adding more microbatches, but this chapter does not prescribe a layer partition or measure one.
+
+### Next
+
+Step 7 repacks the same requests into twice as many groups and counts the boundary hand-offs.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.

@@ -23,6 +23,8 @@ Step 4 completes the five-slot pipeline. Stage 0 computes A, B, C and D in slots
 
 Step 5 compares the two schedules with the same cell width. Both preserve `4 × 2 = 8` useful jobs. The serial time is `4 × 2t = 8t`, and the pipeline time is `(4 + 2 − 1)t = 5t`, giving the constructed ratio `8t ÷ 5t = 1.6`. The pipeline has `2 × 5 = 10` stage-slots, so its two idle cells are `2 ÷ 10 = 20%` of total capacity. A separate, undrawn convention divides idle time by useful computation and gets 25%; the denominators answer different questions. The 1.6 ratio is not a measured speedup. Sources: course lines 150–161.
 
+Step 6 changes only stage 1's constructed cost from one slot to two. With groups A and B, stage 0 computes in slots 1–2 and waits in slots 3–5; stage 1 computes A in slots 2–3 and B in slots 4–5. The unequal schedule has `2 × 1 + 2 × 2 = 6` useful cells and `2 × 5 − 6 = 4` idle cells. The equal schedule has four useful and two idle cells in six stage-slots. These are constructed runtimes, not a model benchmark or a recommended layer partition. Sources: course lines 159–165.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -39,6 +41,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 4 步走完五片流水线。stage 0 在第 1–4 片计算 A、B、C、D，stage 1 在第 2–5 片计算它们。第 2–4 片里两张 GPU 都工作。stage 1 开头的空格是填入气泡，stage 0 末尾的空格是收尾气泡。八份有效工作和两格空闲填满十个 stage 格。固定源码的 SGLang `event_loop_pp` 也轮换 microbatch 槽位并传递 proxy tensor，但这张简化网格不是它的逐格实录。来源：课程第 150–157 行，以及 `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826` 的 `scheduler_pp_mixin.py:160-278,703-715`。
 
 第 5 步用相同格宽比较两种日程。两边都保留 `4 × 2 = 8` 份有效工作。串行耗时是 `4 × 2t = 8t`，流水线耗时是 `(4 + 2 − 1)t = 5t`，构造比值是 `8t ÷ 5t = 1.6`。流水线有 `2 × 5 = 10` 个 stage 格，所以两格空闲占总容量的 `2 ÷ 10 = 20%`。另一种没有画出的口径用有效计算作分母，得到 25%；两种分母回答不同问题。1.6 不是实测加速比。来源：课程第 150–161 行。
+
+第 6 步只把 stage 1 的构造耗时从一片改成两片。对 A、B 两组，stage 0 在第 1–2 片计算，第 3–5 片等待；stage 1 在第 2–3 片计算 A，第 4–5 片计算 B。不均日程有 `2 × 1 + 2 × 2 = 6` 格有效工作和 `2 × 5 − 6 = 4` 格空闲。相等日程有六格，其中四格计算、两格空闲。这些是构造耗时，不是模型 benchmark 或切层建议。来源：课程第 159–165 行。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

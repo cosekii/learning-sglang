@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_COUNTS as C, PP_EXAMPLE as D } from '../../ml-sys/numbers';
+  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_IMBALANCE as I } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -54,6 +54,15 @@
     footZh: '理想网格推导 · 1.6 不是实测加速比。',
     mobileFoot: 'Constructed arithmetic · not measured.', mobileFootZh: '构造推导 · 不是实测。',
     phaseCount: 5, desktopH: 650, phoneH: 850,
+  }, {
+    caption: `When stage 1 takes ${I.slowStageSlots} slots, two groups need ${I.unequalSlots} slots. The faster stage waits again.`,
+    captionZh: `stage 1 每份 ${I.slowStageSlots} 片，两组就要 ${I.unequalSlots} 片。快的 stage 又等待。`,
+    title: 'Unequal stages add waiting', titleZh: '两段不一样快，又多出等待',
+    mobileTitle: 'Unequal stages · more waits', mobileTitleZh: '两段不均 · 等待更多',
+    foot: 'Constructed runtimes · same cell scale · communication excluded.',
+    footZh: '构造耗时 · 同一格宽 · 不计通信。',
+    mobileFoot: 'Constructed times · same cell scale.', mobileFootZh: '构造耗时 · 同一格宽。',
+    phaseCount: 4, desktopH: 650, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -132,6 +141,21 @@
   const pipelineFinalState = (stage: number, slot: number) => {
     const group = slot - stage;
     return group >= 0 && group < C.microbatches ? 'compute' : 'idle';
+  };
+  const equalSlotIds = Array.from({ length: I.equalSlots }, (_, i) => i);
+  const unequalSlotIds = Array.from({ length: I.unequalSlots }, (_, i) => i);
+  const equalState = (stage: number, slot: number) => stage === 0 ? (slot < 2 ? 'compute' : 'idle') : (slot === 0 ? 'idle' : 'compute');
+  const equalValue = (stage: number, slot: number) => stage === 0 ? (I.groups[slot] || '·') : (slot === 0 ? '·' : I.groups[slot - 1]);
+  const unequalState = (stage: number, slot: number) => {
+    if (phase < 1) return 'waiting';
+    if (stage === 0) return slot < 2 ? 'compute' : 'idle';
+    return slot === 0 ? 'idle' : 'compute';
+  };
+  const unequalValue = (stage: number, slot: number) => {
+    if (phase < 1) return '';
+    if (stage === 0) return I.groups[slot] || '·';
+    if (slot === 0) return '·';
+    return I.groups[Math.floor((slot - 1) / 2)];
   };
 </script>
 
@@ -277,6 +301,40 @@
           <text data-compare-bubble x={W / 2} y={phone ? 775 : 585} text-anchor="middle" class="result">{t('pipeline idle ÷ total', '流水线空闲 ÷ 总格数')} = {C.pipelineIdle} ÷ {C.pipelineCapacity} = 20%</text>
           <text x={W / 2} y={phone ? 807 : 615} text-anchor="middle" class="small">{t('total = 2 × 5 = 10 stage-slots', '总格数 = 2 × 5 = 10 个 stage 格')}</text>
         </g>
+      {/if}
+
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Same groups A, B · same cell width', '同样 A、B 两组 · 相同格宽') : t('Same groups A and B · stage 1 now takes two slots per group', '同样 A、B 两组 · 现在 stage 1 每组用两片')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        <text x={phone ? 34 : 46} y="140" class="small strong">{t('EQUAL · 1 slot each', '相等 · 每段一片')}</text>
+        <text x={phone ? 34 : 416} y={phone ? 450 : 140} class="small strong">{t('UNEQUAL · S1 = 2 slots', '不均 · S1 每份两片')}</text>
+        {#each [0, 1] as stage}
+          {@const rowY = 180 + stage * 80}
+          <text x={phone ? 34 : 46} y={rowY + 32} class="tiny">S{stage}</text>
+          {#each equalSlotIds as slot}
+            {@const state = equalState(stage, slot)}
+            {@const x = (phone ? 64 : 80) + slot * (phone ? 40 : 50)}
+            <rect data-equal-cell={`${stage}-${slot}`} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{equalValue(stage, slot)}</text>
+          {/each}
+        {/each}
+        <text data-equal-count x={phone ? 34 : 46} y="365" class="small strong" opacity={phase >= 2 ? 1 : 0}>{I.equalSlots} {t('slots', '片')} · {I.equalUseful} {t('compute', '计算')} + {I.equalIdle} {t('idle', '空闲')}</text>
+        {#each [0, 1] as stage}
+          {@const rowY = (phone ? 490 : 180) + stage * 80}
+          <text x={phone ? 34 : 416} y={rowY + 32} class="tiny">S{stage}</text>
+          {#each unequalSlotIds as slot}
+            {@const state = unequalState(stage, slot)}
+            {@const x = (phone ? 64 : 416) + slot * (phone ? 40 : 50)}
+            <rect data-unequal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{unequalValue(stage, slot)}</text>
+          {/each}
+        {/each}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-unequal-count x={phone ? 34 : 416} y={phone ? 675 : 365} class="small strong">{I.unequalSlots} {t('slots', '片')} · {I.unequalUseful} {t('compute', '计算')} + {I.unequalIdle} {t('idle', '空闲')}</text>
+          <text data-unequal-arithmetic x={W / 2} y={phone ? 745 : 470} text-anchor="middle" class="result">2 × 1 + 2 × 2 = {I.unequalUseful} · 2 × {I.unequalSlots} − {I.unequalUseful} = {I.unequalIdle}</text>
+          <text x={W / 2} y={phone ? 780 : 510} text-anchor="middle" class="small">{t('S0 finishes B in slot 2, then waits in slots 3–5', 'S0 第 2 片算完 B，第 3–5 片等待')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 815 : 570} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What changes when the same requests become smaller groups?', '同样请求拆成更小组，又会改变什么？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
