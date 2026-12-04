@@ -27,17 +27,19 @@ Step 10 keeps text and sound output and the same deployment while changing only 
 
 Step 11 uses the public `_active: false` fixture with real `input_features` audio data. The explicit false marker excludes the audio encoder before the tensor predicate, removing its three hand-offs and giving `11 − 3 = 8`. The tensor, all seven stages and all six processes remain. The test proves route exclusion; the hand-off count comes from the chapter's map. The public test was read, not run.
 
-Step 13 reuses the public `factory.gpu_id: 4` conflict with `gpu: 0` and adds `process: pipeline` so a non-TP stage can proceed. The key passes free-form lookup and integer coercion, but configuration validation rejects it because `gpu_id` belongs to placement. After that line is removed, validation reports zero reserved names and placement injects `gpu_id = 0` into the factory's declared parameter. The valid branch is source-derived, not a second public test or a model launch.
+Step 12 constructs a request with `_skip: true`, `_active: true` and present `input_features`. The `_skip` guard runs first, so the same three audio hand-offs disappear and `11 − 3 = 8` remain. The public `_skip` fixture proves route exclusion but does not contain this combined fixture; the precedence comes from the implementation's guard order. The seven stages and six processes remain. The public test was read, not run.
 
-Step 14 uses the public GPU/CPU pair with `runtime_factory_without_gpu_id`. With `gpu = 1`, placement has a `gpu_id` value but the signature has no destination, so argument resolution raises before `_invoke()`. With `gpu = None`, the same factory resolves with `model_path = dummy-model` and no `gpu_id` key. The public tests call `resolve_stage_factory_args()` directly; they do not invoke the factory or launch a model.
+Step 14 reuses the public `factory.gpu_id: 4` conflict with `gpu: 0` and adds `process: pipeline` so a non-TP stage can proceed. The key passes free-form lookup and integer coercion, but configuration validation rejects it because `gpu_id` belongs to placement. After that line is removed, validation reports zero reserved names and placement injects `gpu_id = 0` into the factory's declared parameter. The valid branch is source-derived, not a second public test or a model launch.
 
-Step 15 uses the public engine-overrides merge example. The pipeline author supplies `disable_cuda_graph: true`; `engine.mem_fraction_static: 0.72` travels from the file in typed kwargs. Gate 3 accepts the outer `server_args_overrides` name, then a shallow per-key merge retains the author entry and adds the file entry. The final mapping has two entries, not two outer factory arguments.
+Step 15 uses the public GPU/CPU pair with `runtime_factory_without_gpu_id`. With `gpu = 1`, placement has a `gpu_id` value but the signature has no destination, so argument resolution raises before `_invoke()`. With `gpu = None`, the same factory resolves with `model_path = dummy-model` and no `gpu_id` key. The public tests call `resolve_stage_factory_args()` directly; they do not invoke the factory or launch a model.
 
-Step 16 isolates gate 2 with the public `tp_size: 32.0` coercion example. Gate 1 accepts the real integer field. Gate 2 then refuses the YAML float and returns no coerced patch, so gate 3 and the factory are not reached. Integer `32` passes gate 2 unchanged, while boolean `true` is refused on this integer field. The comparison does not run later validation or a model.
+Step 16 uses the public engine-overrides merge example. The pipeline author supplies `disable_cuda_graph: true`; `engine.mem_fraction_static: 0.72` travels from the file in typed kwargs. Gate 3 accepts the outer `server_args_overrides` name, then a shallow per-key merge retains the author entry and adds the file entry. The final mapping has two entries, not two outer factory arguments.
 
-Step 17 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+Step 17 isolates gate 2 with the public `tp_size: 32.0` coercion example. Gate 1 accepts the real integer field. Gate 2 then refuses the YAML float and returns no coerced patch, so gate 3 and the factory are not reached. Integer `32` passes gate 2 unchanged, while boolean `true` is refused on this integer field. The comparison does not run later validation or a model.
 
-Source revision for Steps 1–8 and Steps 12–17's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 9–11's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
+Step 18 follows the public `factory.lookahead: 9` refusal example. `FactoryArgs` allows the free-form path with type `Any`, so integer 9 passes load-time coercion unchanged. Later, typed kwargs carry it to the worker, whose thinker factory declares neither `lookahead` nor `**kwargs`. Gate 3 raises `ValueError` before `_invoke()`, so the factory body is never called.
+
+Source revision for Steps 1–8 and Steps 13–18's checks: `sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`. Steps 9–12's request-route facts use `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`; each deep dive lists its own file and line sources.
 
 </details>
 
@@ -58,16 +60,18 @@ Source revision for Steps 1–8 and Steps 12–17's checks: `sglang-omni origin/
 
 第 11 步使用公开的 `_active: false` fixture，其中仍保留 `input_features` 音频数据。显式 false 标记在检查张量前排除音频 encoder，去掉它的 3 次交接，得到 `11 − 3 = 8`。张量、7 个 stage 和 6 个进程都保留。测试证明的是路线排除，交接数由本章地图推导。公开测试只经过阅读，没有在本机运行。
 
-第 13 步沿用公开的 `factory.gpu_id: 4` 冲突和 `gpu: 0`，并补上 `process: pipeline`，让非 TP stage 能继续。这个键通过自由路径检查和整数转换，但配置校验发现 `gpu_id` 归 placement 持有后拒绝它。删掉该行后，配置校验显示 0 个保留名，placement 向工厂声明的参数注入 `gpu_id = 0`。通过分支按源码推演，不是第二个公开测试，也不是模型启动实录。
+第 12 步构造一个同时带 `_skip: true`、`_active: true` 和 `input_features` 的请求。`_skip` 检查先执行，所以同样少了 3 次音频交接，得到 `11 − 3 = 8`。公开 `_skip` fixture 证明路线排除，但不包含这个组合；优先顺序来自实现里的检查顺序。7 个 stage 和 6 个进程都保留。公开测试只经过阅读，没有在本机运行。
 
-第 14 步使用 `runtime_factory_without_gpu_id` 的公开 GPU／CPU 对照。`gpu = 1` 时，placement 有 `gpu_id` 值，签名却没有接收它的参数，参数解析在 `_invoke()` 前报错。`gpu = None` 时，同一个工厂解析出 `model_path = dummy-model`，不包含 `gpu_id` 键。公开测试直接调用 `resolve_stage_factory_args()`，不调用工厂或启动模型。
+第 14 步沿用公开的 `factory.gpu_id: 4` 冲突和 `gpu: 0`，并补上 `process: pipeline`，让非 TP stage 能继续。这个键通过自由路径检查和整数转换，但配置校验发现 `gpu_id` 归 placement 持有后拒绝它。删掉该行后，配置校验显示 0 个保留名，placement 向工厂声明的参数注入 `gpu_id = 0`。通过分支按源码推演，不是第二个公开测试，也不是模型启动实录。
 
-第 15 步使用公开的 engine-overrides 合并例。流水线作者提供 `disable_cuda_graph: true`，`engine.mem_fraction_static: 0.72` 则由文件经 typed kwargs 送入。第三关接受外层 `server_args_overrides` 名称，随后按设置名浅合并，保留作者项并加入文件项。最终映射有两项设置，外层工厂参数仍只有一个。
+第 15 步使用 `runtime_factory_without_gpu_id` 的公开 GPU／CPU 对照。`gpu = 1` 时，placement 有 `gpu_id` 值，签名却没有接收它的参数，参数解析在 `_invoke()` 前报错。`gpu = None` 时，同一个工厂解析出 `model_path = dummy-model`，不包含 `gpu_id` 键。公开测试直接调用 `resolve_stage_factory_args()`，不调用工厂或启动模型。
 
-第 16 步用公开的 `tp_size: 32.0` 转换例单独看第二关。第一关接受真实存在的整数字段，第二关拒绝 YAML 的 float，不返回转换补丁，所以第三关和工厂都不会走到。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。这个对照不运行后续校验或模型。
+第 16 步使用公开的 engine-overrides 合并例。流水线作者提供 `disable_cuda_graph: true`，`engine.mem_fraction_static: 0.72` 则由文件经 typed kwargs 送入。第三关接受外层 `server_args_overrides` 名称，随后按设置名浅合并，保留作者项并加入文件项。最终映射有两项设置，外层工厂参数仍只有一个。
 
-第 17 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+第 17 步用公开的 `tp_size: 32.0` 转换例单独看第二关。第一关接受真实存在的整数字段，第二关拒绝 YAML 的 float，不返回转换补丁，所以第三关和工厂都不会走到。整数 `32` 原样通过第二关，布尔值 `true` 在这个整数字段上被拒绝。这个对照不运行后续校验或模型。
 
-第 1–8 步与第 12–17 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 9–11 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
+第 18 步跟随公开的 `factory.lookahead: 9` 拒绝例。`FactoryArgs` 允许这条自由路径并标为 `Any`，所以整数 9 在读文件时原样通过。随后 typed kwargs 把它带到 worker，但 thinker 工厂既没有 `lookahead` 参数，也没有 `**kwargs`。第三关在 `_invoke()` 前抛出 `ValueError`，工厂函数体不会运行。
+
+第 1–8 步与第 13–18 步三关检查的来源版本：`sglang-omni origin/main@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。第 9–12 步的请求路线使用 `sglang-omni origin/main@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2`；各步深入讲解分别列出文件和行号。
 
 </details>
