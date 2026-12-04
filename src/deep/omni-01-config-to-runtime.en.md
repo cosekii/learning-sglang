@@ -495,7 +495,7 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 12 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 13 returns to the configuration checks.
+Step 12 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 13 isolates the model-owned `next` path; Step 14 returns to the three configuration checks.
 
 ## Step 12 · `_skip` wins over active input
 
@@ -535,9 +535,58 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 13 returns to the configuration file and its three checks before a line can take effect.
+Step 13 isolates `next`, a real field that user-facing YAML still cannot write. Step 14 returns to the three configuration checks.
 
-## Step 13 · Three checks before a line takes effect
+## Step 13 · The model owns `next`
+
+> **In one line:** `next` exists, but the model's code owns the route; YAML cannot set it even to the existing value `decode`, so gate 1 refuses it and no patch forms.
+
+### On the stage
+
+- `next` names the stage a request goes to next. The model's configuration class already declares `thinker → decode`; **model-owned** means the route belongs to that code, not to user-facing YAML.
+- The first phase shows the existing route and the YAML line `next: decode`. The second finds the declared field type `str | list[str] | None`: one stage name, a list of names, or no route. The third refuses the path as internal. The fourth marks gates 2 and 3 not reached and shows zero patches.
+- The fifth phase changes only the spelling to `nexxt`. This unknown field also stops at gate 1, but with `no field 'nexxt'` and the suggestion `stages.thinker.next`, a different reason from the known-but-internal `next`.
+- The final phase uses the writable `gpu_memory_fraction: 0.78` control. Gates 1 and 2 pass and one patch forms. The next step takes a writable value through the remaining checks.
+
+### The numbers on the stage
+
+$$P_{\mathrm{internal}}=0$$
+
+$$P_{\mathrm{writable}}=1$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P_{\mathrm{internal}}$ | Patches returned for `next: decode` | Gate 1 raises before coercion or patch construction |
+| $P_{\mathrm{writable}}$ | Patches returned for `gpu_memory_fraction: 0.78` | Field lookup, writability and native-float coercion pass |
+
+A patch is one accepted `path = value` change returned by the loader. The zero does not mean that `decode` is wrong. It is already the model-owned route. The refusal records that a user-facing source cannot write this path, so no patch is returned.
+
+### Why a real field can still be unwritable
+
+`ConfigPath.parse` accepts `next` because `StageConfig.next` is declared as `str | list[str] | None`. A separate visibility rule marks `stages.*.next` internal. `require_writable()` runs before `compiled.coerce(value)`, so gate 1 raises before gate 2 can convert the value or return a patch:
+
+> `ConfigPathError: Config path 'stages.thinker.next' is internal and cannot be set directly: stage routing is part of the stage topology and is declared by the model's config class, not set from a user-facing source`
+
+There is no `did you mean:` suffix for this internal-path error. By contrast, `nexxt` fails field lookup with `EngineStageConfig has no field 'nexxt' at 'stages.thinker'`, followed by `did you mean: stages.thinker.next`.
+
+The nearest public visibility test writes `stages.thinker.name`, another internal path, not `next`. The `next` and `nexxt` examples on this slide are source-derived. The writable fraction appears in the shipped colocated config; its native-float patch formation has a public analogue. These tests were read, not run locally, and no model launch is claimed.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- YAML entries become patches: `sglang_omni/config/sources.py:398-402,543-560`.
+- Declared `StageConfig.next` type: `sglang_omni/config/schema.py:427-437`; the model-owned `thinker → decode` route: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:167-175</code>.
+- Internal visibility rule: `sglang_omni/config/path.py:112-117`; writability before coercion: `sglang_omni/config/patch.py:153-160` and `sglang_omni/config/path.py:359-369`; the error has no suggestion: `sglang_omni/config/path.py:200-218,365-369`.
+- Unknown-field lookup and suggestions: `sglang_omni/config/path.py:503-578`; thinker resolves to `EngineStageConfig`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:425-431</code>.
+- Public internal-path test using `stages.thinker.name`: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:99-116</code>. Public unknown-field suggestion analogue: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:75-81</code>.
+- Shipped writable fraction: `examples/configs/qwen3_omni_colocated_h100_bf16.yaml:12-13`; its declaration: `sglang_omni/config/schema.py:443-448`; native-float patch analogue: <code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>set.py:127-134</code>.
+
+### Next
+
+Step 14 returns to the configuration file and follows writable values through the three checks before they take effect.
+
+## Step 14 · Three checks before a line takes effect
 
 > **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
 
@@ -551,7 +600,7 @@ Step 13 returns to the configuration file and its three checks before a line can
 
 ### The three checks
 
-1. **Real field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Paths marked internal, such as `stages.*.next`, fail here too: user-facing sources may not write them at all.
+1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 13 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
 2. **Value fits, at file load.** The patch value is coerced to the field's declared type, losslessly only: a float is refused for an int field (`tp_size: 32.0` raises `expects an integer, got a float`), and a boolean is refused for a numeric field. `0.78` fits `float | None`, so it passes unchanged.
 3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values follow a different rule. Optional defaults such as `total_gpu_memory_fraction` are injected only when declared, which is how `0.78` reaches the call, and are otherwise omitted. A GPU-placed factory without `gpu_id` raises instead. Writing any of these owned names under `factory.*` is rejected earlier, at configuration validation.
 
@@ -573,7 +622,7 @@ The error text on the stage is shortened: the full message names the config clas
 
 The next step tests the placement-ownership rule named above. `factory.gpu_id: 4` passes the two file checks, then configuration validation refuses it before the worker.
 
-## Step 14 · Placement owns `gpu_id`
+## Step 15 · Placement owns `gpu_id`
 
 > **In one line:** `factory.gpu_id: 4` passes two file checks but fails configuration validation because placement owns that name; after the line is removed, placement injects `gpu_id = 0` into the declared factory parameter.
 
@@ -632,9 +681,9 @@ The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflic
 
 ### Next
 
-Step 15 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
+Step 16 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
 
-## Step 15 · GPU placement needs a `gpu_id` destination
+## Step 16 · GPU placement needs a `gpu_id` destination
 
 > **In one line:** A factory that declares only `model_path` raises on GPU placement because `gpu_id` has no destination, while the same factory resolves on CPU with `model_path` alone and no `gpu_id` key.
 
@@ -676,7 +725,7 @@ These are the values relevant to the one-parameter signature, not a count of eve
 
 With `gpu = None`, that GPU-specific raise does not run. The signature accepts `model_path`, so the returned arguments contain `dummy-model`. No `gpu_id` key is added. This example has no `replica_devices`; the separate guard for that configuration is not drawn.
 
-The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 14's user-written `factory.gpu_id` reservation and Step 18's unknown `lookahead` key.
+The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 15's user-written `factory.gpu_id` reservation and Step 19's unknown `lookahead` key.
 
 ### Scope and sources
 
@@ -689,9 +738,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 16 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+Step 17 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
 
-## Step 16 · Code and file share one engine-settings mapping
+## Step 17 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -747,9 +796,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 17 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 18 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 17 · Gate 2 refuses a float on an integer field
+## Step 18 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -805,9 +854,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 18 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 19 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 18 · Gate 3 rejects before the factory runs
+## Step 19 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 

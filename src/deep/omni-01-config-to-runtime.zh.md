@@ -495,7 +495,7 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 12 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 13 步回到配置检查。
+第 12 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 13 步单独看模型持有的 `next` 路径；第 14 步回到三关配置检查。
 
 ## 第 12 步 · `_skip` 否决仍在启用的输入
 
@@ -535,9 +535,58 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 13 步回到配置文件，看一行配置生效前的三关。
+第 13 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 14 步回到三关配置检查。
 
-## 第 13 步 · 一行配置生效前的三关
+## 第 13 步 · `next` 由模型持有
+
+> **一句话：** `next` 字段存在，但请求路线由模型代码持有；YAML 即使照抄现有值 `decode` 也会被第一关拒绝，补丁不会生成。
+
+### 图上是什么
+
+- `next` 是请求接下来要去的 stage。模型的配置类已经声明 `thinker → decode`；**模型持有**表示路线归这段代码管，不归用户 YAML 管。
+- 第一相显示现有路线和 YAML 行 `next: decode`。第二相找到字段声明 `str | list[str] | None`：一个 stage 名字、一份名字名单，或者没有路线。第三相以内部字段为由拒绝。第四相标出第二、三关都不会走到，补丁数为 0。
+- 第五相只把拼写改成 `nexxt`。这个未知字段同样停在第一关，但报的是 `no field 'nexxt'` 和建议 `stages.thinker.next`，与字段存在但属于内部路径的 `next` 原因不同。
+- 最后一相用可写的 `gpu_memory_fraction: 0.78` 作对照。第一、二关通过，生成 1 个补丁。下一步继续看可写的值怎样通过其余检查。
+
+### 代入图上的数
+
+$$P_{\mathrm{internal}}=0$$
+
+$$P_{\mathrm{writable}}=1$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P_{\mathrm{internal}}$ | `next: decode` 返回的补丁数 | 第一关在类型转换和补丁构造前报错 |
+| $P_{\mathrm{writable}}$ | `gpu_memory_fraction: 0.78` 返回的补丁数 | 字段查找、可写检查和原生 float 转换都通过 |
+
+patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` 写错了，它已经是模型持有的路线。拒绝表示用户来源不能写这条路径，所以没有补丁返回。
+
+### 为什么字段存在也不能写
+
+`ConfigPath.parse` 接受 `next`，因为 `StageConfig.next` 声明为 `str | list[str] | None`。另一条可见性规则把 `stages.*.next` 标为内部路径。`require_writable()` 在 `compiled.coerce(value)` 前运行，所以第一关在第二关转换值或返回补丁前报错：
+
+> `ConfigPathError: Config path 'stages.thinker.next' is internal and cannot be set directly: stage routing is part of the stage topology and is declared by the model's config class, not set from a user-facing source`
+
+内部路径报错没有 `did you mean:` 后缀。`nexxt` 则在字段查找时失败，报 `EngineStageConfig has no field 'nexxt' at 'stages.thinker'`，随后给出 `did you mean: stages.thinker.next`。
+
+最接近的公开可见性测试写的是另一个内部路径 `stages.thinker.name`，不是 `next`。本图的 `next` 和 `nexxt` 例子按源码构造。可写比例来自随附的 colocated 配置，原生 float 补丁构造有公开对照。公开测试只经过阅读，没有在本机运行，也不声称启动过模型。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- YAML 条目变成补丁：`sglang_omni/config/sources.py:398-402,543-560`。
+- `StageConfig.next` 的声明类型：`sglang_omni/config/schema.py:427-437`；模型持有的 `thinker → decode` 路线：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:167-175</code>。
+- 内部路径可见性规则：`sglang_omni/config/path.py:112-117`；可写检查先于类型转换：`sglang_omni/config/patch.py:153-160` 和 `sglang_omni/config/path.py:359-369`；报错不带建议：`sglang_omni/config/path.py:200-218,365-369`。
+- 未知字段查找和建议：`sglang_omni/config/path.py:503-578`；thinker 对应 `EngineStageConfig`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:425-431</code>。
+- 使用 `stages.thinker.name` 的公开内部路径测试：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:99-116</code>。公开未知字段建议对照：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>path.py:75-81</code>。
+- 随附的可写比例：`examples/configs/qwen3_omni_colocated_h100_bf16.yaml:12-13`；字段声明：`sglang_omni/config/schema.py:443-448`；原生 float 补丁对照：<code>tests/<wbr>unit_test/<wbr>config/<wbr>test_<wbr>config_<wbr>set.py:127-134</code>。
+
+### 接下来
+
+第 14 步回到配置文件，看可写的值怎样通过生效前的三关。
+
+## 第 14 步 · 一行配置生效前的三关
 
 > **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
 
@@ -551,7 +600,7 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 三关检查
 
-1. **字段存在（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）标为内部的路径（如 `stages.*.next`）也在这一关失败：面向用户的来源根本不能写它们。
+1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 13 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
 2. **值装得下（读文件时）。** patch 的值按字段声明的类型转换，只许无损：int 字段拒收 float（`tp_size: 32.0` 报 `expects an integer, got a float`），数值字段拒收布尔。`0.78` 符合 `float | None`，原样通过。
 3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。placement 持有的值遵循另一条规则。`total_gpu_memory_fraction` 这类可选默认值只在工厂声明时注入，`0.78` 正是这样进入调用，未声明时省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。在 `factory.*` 下写这些持有名会更早被拒，就在配置校验时。
 
@@ -573,7 +622,7 @@ $$E_1=E_0-A=11-3=8$$
 
 下一步检验上面点名的 placement 持有规则。`factory.gpu_id: 4` 会通过前两关，随后在配置校验时被拒，worker 不会启动。
 
-## 第 14 步 · `gpu_id` 由 placement 持有
+## 第 15 步 · `gpu_id` 由 placement 持有
 
 > **一句话：** `factory.gpu_id: 4` 通过前两关，却因 placement 持有这个名字而在配置校验时被拒；删掉该行后，placement 向工厂声明的参数注入 `gpu_id = 0`。
 
@@ -632,9 +681,9 @@ $$g=\texttt{stage.gpu}=0$$
 
 ### 接下来
 
-第 15 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
+第 16 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
 
-## 第 15 步 · GPU placement 需要接收 `gpu_id` 的参数
+## 第 16 步 · GPU placement 需要接收 `gpu_id` 的参数
 
 > **一句话：** 只声明 `model_path` 的工厂在 GPU placement 时因 `gpu_id` 无处交付而报错；同一个工厂在 CPU 上只解析出 `model_path`，不包含 `gpu_id` 键。
 
@@ -676,7 +725,7 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 当 `gpu = None` 时，不会执行这个 GPU 专用报错。签名接受 `model_path`，所以返回参数包含 `dummy-model`，不会添加 `gpu_id` 键。本例没有 `replica_devices`，针对那种配置的另一项检查不在图中。
 
-公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 14 步用户写出的 `factory.gpu_id` 保留名，也不同于第 18 步的未知 `lookahead` 键。
+公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 15 步用户写出的 `factory.gpu_id` 保留名，也不同于第 19 步的未知 `lookahead` 键。
 
 ### 边界与出处
 
@@ -689,9 +738,9 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 ### 接下来
 
-第 16 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+第 17 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
 
-## 第 16 步 · 程序和文件共用一包 engine 设置
+## 第 17 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -747,9 +796,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 17 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 18 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 17 步 · 第二关拒绝整数字段里的 float
+## 第 18 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -805,9 +854,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 18 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 19 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 18 步 · 第三关在工厂运行前拒绝
+## 第 19 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

@@ -101,6 +101,15 @@ export const TP_SIZE_FLOAT_TEXT = '32.0';
 export const TP_SIZE_INT_TEXT = '32';
 export const TP_SIZE_FLOAT_ERROR = `stages.thinker.tp_size expects an integer, got a float (${TP_SIZE_FLOAT_TEXT})`;
 
+// Source-derived next/nexxt examples; the nearest public visibility test uses stages.thinker.name.
+export const INTERNAL_NEXT_PATH = 'stages.thinker.next';
+export const INTERNAL_NEXT_VALUE = 'decode';
+export const INTERNAL_NEXT_ERROR = `Config path '${INTERNAL_NEXT_PATH}' is internal and cannot be set directly: stage routing is part of the stage topology and is declared by the model's config class, not set from a user-facing source`;
+export const INTERNAL_NEXT_PATCH_COUNT = 0;
+export const UNKNOWN_NEXT_FIELD = 'nexxt';
+export const UNKNOWN_NEXT_ERROR = `EngineStageConfig has no field '${UNKNOWN_NEXT_FIELD}' at 'stages.thinker'`;
+export const WRITABLE_CONTROL_PATCH_COUNT = 1;
+
 // The public placement-ownership refusal example in tests/unit_test/config/test_config_set.py.
 export const PLACEMENT_GPU_ID = 0;
 export const FACTORY_GPU_ID = 4;
