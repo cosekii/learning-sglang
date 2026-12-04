@@ -28,6 +28,9 @@
     COLOCATED_PRUNED_REQUEST_EDGE_COUNTS,
     UNKNOWN_FACTORY_KEY,
     UNKNOWN_FACTORY_VALUE,
+    WEIGHT_SHARE_STARTUP_WAVES,
+    WEIGHT_SHARE_STARTUP_WAVE_COUNT,
+    WEIGHT_SHARE_STARTUP_PROCESS_COUNT,
   } from '../../omni/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
@@ -48,6 +51,9 @@
     caption: `In this example, the failed runner stops five live children and closes its resources. The code that called start() then receives the original error.`,
     captionZh: `本例中，runner 清理五个存活的子进程和自己的资源。调用 start() 的程序随后收到原报错。`,
   }, {
+    caption: `Weight sharing starts the first process, then the second. Registration waits for both waves.`,
+    captionZh: `共享权重时，第一个进程先启动，第二个后启动。注册要等两批都就绪。`,
+  }, {
     caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. Does every request use them all?`,
     captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。每个请求都会全用吗？`,
   }, {
@@ -66,7 +72,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 8, 8, 7, 8, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 5];
+  const PHASE_COUNTS = [7, 8, 8, 7, 8, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 5, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -96,7 +102,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 || step === 6 ? 560 : step >= 7 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 || step === 2 ? 580 : step === 3 ? 692 : step === 4 ? 680 : step === 5 ? 660 : step === 6 || step === 7 ? 560 : step >= 8 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -188,11 +194,19 @@
     (at >= 1 && (from === 'image_encoder' || to === 'image_encoder')) ||
     (at >= 2 && (from === 'audio_encoder' || to === 'audio_encoder'));
   const prunedEdgeCount = $derived(COLOCATED_PRUNED_REQUEST_EDGE_COUNTS[Math.min(phase, 2)]);
+  const weightShareWaves = $derived(WEIGHT_SHARE_STARTUP_WAVES.map((wave, index) => ({
+    ...wave,
+    wave: index + 1,
+    action: wave.role === 'leader' ? t('loads the weights', '加载权重') : t("uses the first process's weights", '使用第一个进程的权重'),
+    state: phase >= (index + 1) * 2 ? 'done' : phase === index * 2 + 1 ? 'current' : 'pending',
+  })));
+  const weightShareWaveReadyCount = $derived(weightShareWaves.filter((wave) => wave.state === 'done').length);
+  const weightShareRegisterState = $derived(phase >= 5 ? 'done' : 'pending');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 6 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 8 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 2 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 3 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 4 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 5 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 6 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 7 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 9 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -449,8 +463,53 @@
         {/if}
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Rows group work by type; all five exit; calls return.' : 'Rows group work by resource type; all five children exit and every call returns.', '按资源类型分相；五个子进程都退出，调用都返回。')}</text>
-      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: the separate successful start opens its route.', '下一步：另一次成功启动开放请求路线。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Next: a shared-weight start uses two waves.', '下一步：共享权重的启动分两批。')}</text>
       {:else if step === 5}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <text x={phone ? 16 : 20} y="26" class="rowlabel">{t(phone ? 'One GPU · two waves' : 'Constructed · one GPU · two processes share weights', '同一块 GPU · 两批启动')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('weight sharing = processes use the same model weights', '共享权重 = 多个进程使用同一份模型权重')}</text>
+      {#if phone}
+        <text x="16" y="62" class="tag">{t('wave = processes spawned together', 'wave = 一起启动的进程')}</text>
+        <text data-weight-share="wave-count" x="16" y="84" class="tag strong">waves ready = {weightShareWaveReadyCount} / {WEIGHT_SHARE_STARTUP_WAVE_COUNT}</text>
+      {:else}
+        <text x="20" y="64" class="tag">{t('wave = processes spawned together · ready = finished starting', 'wave = 一起启动的进程 · ready = 启动完成')}</text>
+        <text data-weight-share="wave-count" x="20" y="82" class="tag strong">waves ready = {weightShareWaveReadyCount} / {WEIGHT_SHARE_STARTUP_WAVE_COUNT} · {WEIGHT_SHARE_STARTUP_WAVES.map((wave) => wave.processCount).join(' + ')} = {WEIGHT_SHARE_STARTUP_PROCESS_COUNT} {t('processes', '个进程')}</text>
+      {/if}
+      {#each weightShareWaves as wave, i}
+        {@const panel = phone ? { x: 8, y: 104 + i * 166, w: 284, h: 146 } : { x: 16 + i * 368, y: 96, w: 336, h: 142 }}
+        <g data-weight-share-wave={wave.role} data-state={wave.state}>
+          <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="10" fill="var(--bg)" stroke={startupStroke(wave.state)} />
+          <text x={panel.x + 12} y={panel.y + 22} class="rowlabel">WAVE {wave.wave} · {t(wave.role === 'leader' ? 'first process' : 'second process', wave.role === 'leader' ? '第一个进程' : '第二个进程')}</text>
+          <text x={panel.x + 12} y={panel.y + 42} class="tag">{wave.processCount} {t('process', '个进程')} · {wave.action}</text>
+          <rect x={panel.x + 10} y={panel.y + 54} width={panel.w - 20} height="56" rx="7" fill={startupFill(wave.state)} stroke={startupStroke(wave.state)} />
+          <text x={panel.x + 20} y={panel.y + 75} class="mono strong">{wave.state === 'pending' ? 'spawn: not reached' : wave.state === 'current' ? 'spawn → wait_wave_ready' : 'ready ✓'}</text>
+          <rect data-legend-swatch={wave.state} x={panel.x + 20} y={panel.y + 87} width="10" height="10" rx="2" fill={startupFill(wave.state)} stroke={startupStroke(wave.state)} />
+          <text x={panel.x + 36} y={panel.y + 97} class="tag">{wave.state === 'done' ? t('this wave finished', '这一批已就绪') : wave.state === 'current' ? t('starting…', '启动中…') : wave.role === 'leader' ? t('not started yet', '尚未启动') : t('waiting for the previous wave', '等待前一批')}</text>
+          <text x={panel.x + 12} y={panel.y + 130} class="tag strong">wave {wave.wave} / {WEIGHT_SHARE_STARTUP_WAVE_COUNT}</text>
+        </g>
+      {/each}
+      {@const registerPanel = phone ? { x: 8, y: 448, w: 284, h: 82 } : { x: 16, y: 258, w: 336, h: 108 }}
+      {@const startedPanel = phone ? { x: 8, y: 540, w: 284, h: 84 } : { x: 368, y: 258, w: 336, h: 108 }}
+      <g data-weight-share-registration data-state={weightShareRegisterState}>
+        <rect x={registerPanel.x} y={registerPanel.y} width={registerPanel.w} height={registerPanel.h} rx="10" fill="var(--bg)" stroke={startupStroke(weightShareRegisterState)} />
+        <text x={registerPanel.x + 12} y={registerPanel.y + 20} class="rowlabel">{t('AFTER BOTH WAVES', '两批都就绪以后')}</text>
+        <rect x={registerPanel.x + 10} y={registerPanel.y + 30} width={registerPanel.w - 20} height={phone ? 40 : 60} rx="7" fill={startupFill(weightShareRegisterState)} stroke={startupStroke(weightShareRegisterState)} />
+        <text x={registerPanel.x + 20} y={registerPanel.y + 47} class="mono strong">register_stage</text>
+        <rect data-legend-swatch={weightShareRegisterState} x={registerPanel.x + 20} y={registerPanel.y + 54} width="10" height="10" rx="2" fill={startupFill(weightShareRegisterState)} stroke={startupStroke(weightShareRegisterState)} />
+        <text x={registerPanel.x + 36} y={registerPanel.y + 64} class="tag">{phase >= 5 ? t('all stage addresses stored', '记下所有 stage 地址') : t('not reached', '尚未走到')}</text>
+        {#if !phone}<text x={registerPanel.x + 20} y={registerPanel.y + 82} class="tag">{WEIGHT_SHARE_STARTUP_WAVES.map((wave) => wave.processCount).join(' + ')} = {WEIGHT_SHARE_STARTUP_PROCESS_COUNT} {t('processes', '个进程')}</text>{/if}
+      </g>
+      <g data-weight-share-started data-state={phase >= 6 ? 'done' : 'pending'} data-request-route={phase >= 6 ? 'open' : 'closed'}>
+        <rect x={startedPanel.x} y={startedPanel.y} width={startedPanel.w} height={startedPanel.h} rx="10" fill="var(--bg)" stroke={startupStroke(phase >= 6 ? 'done' : 'pending')} />
+        <text x={startedPanel.x + 12} y={startedPanel.y + 20} class="rowlabel">{t('THEN THE RUNNER STARTS', '随后 runner 完成启动')}</text>
+        <rect x={startedPanel.x + 10} y={startedPanel.y + 30} width={startedPanel.w - 20} height={phone ? 40 : 60} rx="7" fill={startupFill(phase >= 6 ? 'done' : 'pending')} stroke={startupStroke(phase >= 6 ? 'done' : 'pending')} />
+        <text x={startedPanel.x + 20} y={startedPanel.y + 47} class="mono strong">started = {phase >= 6}</text>
+        <rect data-legend-swatch={phase >= 6 ? 'done' : 'pending'} x={startedPanel.x + 20} y={startedPanel.y + 54} width="10" height="10" rx="2" fill={startupFill(phase >= 6 ? 'done' : 'pending')} stroke={startupStroke(phase >= 6 ? 'done' : 'pending')} />
+        <text x={startedPanel.x + 36} y={startedPanel.y + 64} class="tag">{phase >= 6 ? t('request route: OPEN', '请求路线：开放') : t('request route: closed', '请求路线：关闭')}</text>
+        {#if !phone}<text x={startedPanel.x + 20} y={startedPanel.y + 82} class="tag">{phase >= 6 ? t('next: draw that route', '下一步：画出这条路线') : t('registration comes first', '先完成注册')}</text>{/if}
+      </g>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed example · code order, not a model launch.', '构造例 · 展示代码顺序，不是本机模型运行。')}</text>
+      {:else if step === 6}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -498,7 +557,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar: preprocessing, image_encoder, audio_encoder', '另外 3 条输入交接都到 talker_ar：preprocessing、image_encoder、audio_encoder')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show data flow, not strict timing.', '箭头表示数据流向，不代表严格先后。')}</text>
-      {:else if step === 6}
+      {:else if step === 7}
       <defs>
         <marker id="prune-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -547,7 +606,7 @@
         <text data-pruning="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show request dependencies, not strict timing.', '箭头表示本请求的数据依赖，不代表严格先后。')}</text>
-      {:else if step === 7}
+      {:else if step === 8}
       <defs>
         <marker id="check-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />

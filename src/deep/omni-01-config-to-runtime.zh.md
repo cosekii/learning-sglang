@@ -149,7 +149,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 启动期进程退出会抛出 `RuntimeError`。异常路径清理这次失败的启动并继续抛错，所以服务流程不会得到一个标记为 started 的 runner。coordinator 对象比子进程更早启动；图里的「阻止」表示没有成功启动的 runner 接收请求路线，不表示 coordinator 对象从未存在。
 
-**本步不展开。** weight sharing 可能产生多个 wave。MPS 验证和 timeout 数值留在图外。第 5 步讲不用 MPS 时的失败清理。
+**别处展开，本步不展开。** 第 6 步构造共享权重的两批启动。MPS 验证和 timeout 数值留在图外。第 5 步讲不用 MPS 时的失败清理。
 
 ### 边界与出处
 
@@ -160,7 +160,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 ### 接下来
 
-第 5 步跟着失败启动进入 `cleanup_on_failure()`。第 6 步再回到成功启动的请求路线。
+第 5 步跟着失败启动进入 `cleanup_on_failure()`。第 6 步构造共享权重的两批启动，第 7 步再回到成功启动的请求路线。
 
 ## 第 5 步 · 失败启动归还已拿的资源
 
@@ -215,15 +215,61 @@ $$6 - 1 = 5$$
 
 ### 接下来
 
-第 6 步回到第 4 步另一次成功启动，画出这次失败启动从未开放的请求路线。
+第 6 步构造共享权重的两批启动。第 7 步再回到第 4 步另一次成功启动，画出这次失败启动从未开放的请求路线。
 
-## 第 6 步 · 11 次交接，只有 1 次留在同进程
+## 第 6 步 · 两批都就绪，才注册 stage
+
+> **一句话：** 这个共享权重的构造启动里，第一个进程这批先就绪，第二个进程再启动；两批都就绪后，runner 才注册 stage。
+
+### 图上是什么
+
+- **共享权重**指多个进程使用同一份模型权重。第一个进程负责加载权重，第二个进程使用第一个进程的权重。本例在同一块 GPU 上各有一个，标题也标出了这块 GPU。
+- **wave** 和第 4 步一样，指一起启动的一组进程。第 1 批只有第一个进程。它的卡片从 `spawn → wait_wave_ready` 变成 `ready ✓`，计数变成 `waves ready = 1 / 2`。
+- 第 1 批就绪前，第 2 批不会启动。随后第二个进程走过同样的状态，计数变成 `2 / 2`。
+- 两批启动期间，`register_stage` 都没有走到。两批都就绪后，coordinator 记下所有 stage 地址。最后 `started = true`，请求路线开放。
+- 蓝色表示完成的批次或动作，橙色表示正在启动的批次，灰色表示尚未走到。卡片展示构造例的代码顺序，不是本机模型运行。
+
+### 代入图上的数
+
+计划里的第一批有一个进程，第二批也有一个进程：
+
+$$W=P_1+P_2=1+1=2\ \text{个进程}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $P_1$ | 第 1 批的进程数 | 构造的第一个进程 |
+| $P_2$ | 第 2 批的进程数 | 构造的第二个进程 |
+| $W$ | 启动进程总数 | $P_1+P_2$ |
+
+就绪批次计数从 `0 / 2` 变成 `1 / 2`，再变成 `2 / 2`。这些数字只描述这个最小例子，不表示每种共享权重部署都只有两个进程，也不表示每批必定只有一个进程。
+
+### `spawn_waves()` 怎样保证顺序
+
+关闭共享权重时，`spawn_waves()` 返回包含所有 group 的一批。开启后，它把 group 分成 `leaders_and_rest` 和 `followers`。实现把第一个加载权重的进程叫作 **leader**，把后续进程叫作 **follower**。`start()` 先等待第一批完成 `spawn` 和 `wait_wave_ready`，再启动第二批。这样 follower 不会抢在 leader 发布权重句柄前拿到启动锁。
+
+所有批次结束后，runner 会在配置了 MPS 时先做验证，再注册每个 stage 地址，最后设 `started = true`。本例不用 MPS，所以图中没有 MPS 卡。其他非 follower group 也会进入 leader 所在的第一批；这个最小例子没有其他 group。
+
+**本步不展开。** 权重句柄的发布和接入见第 7 章第 4 步。MPS 验证、启动 timeout、失败清理和反序关闭都留在图外。第 5 步讲的是另一条失败清理路径。
+
+### 边界与出处
+
+这是按源码构造的双进程例子，不是 MOSS 或 Qwen 的启动实录。以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- 每批的启动和就绪等待，之后的注册与 `started = true`：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:792-828</code>。
+- follower 的分类、`leaders_and_rest` 与 `followers` 的划分，以及 follower 启动锁的原因：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:871-877</code>、<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:918-933</code>。
+- 最低 replica 编号成为 leader，后续 replica 成为 follower：<code>sglang_omni/<wbr>pipeline/<wbr>weight_<wbr>share.py:112-133</code>。同卡副本分组和最低编号选择：<code>sglang_omni/<wbr>pipeline/<wbr>weight_<wbr>share.py:182-230</code>。
+
+### 接下来
+
+第 7 步回到第 4 步另一次成功启动，画出 `started = true` 后开放的请求路线。
+
+## 第 7 步 · 11 次交接，只有 1 次留在同进程
 
 > **一句话：** 一个同时输入图像和音频、输出文本和声音的请求有 11 次 stage 交接；它们经过六个进程，只有 `talker_ar → code2wav` 留在同一进程。
 
 ### 图上是什么
 
-- 第 5 步完成了失败启动的清理。本图回到第 4 步另一次成功启动，此时 `started = true`。
+- 第 6 步展示了另一个构造启动经过两批后达到 `started = true`。本图回到第 4 步另一次成功启动，同一个标记在这里开放请求路线。
 - 本例同时有图像和音频输入，并要求输出声音，所以主图和下方列出的 11 条 stage 连接都会用到。
 - 实线框是 stage，虚线框是第 2 步的六个进程。`talker_ar` 共用进程里装着 `talker_ar` 和 `code2wav` 两个 stage。
 - 请求路线每一相形成一条箭头，计数从 0 增至主图的 8 次交接。下方再列进入 `talker_ar` 的 3 次输入交接，分别来自 `preprocessing`、`image_encoder` 和 `audio_encoder`。这里的形成顺序只用于讲图，不是运行顺序。
@@ -266,14 +312,14 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 下一步依次去掉图像输入和音频输入，其他条件不变。看看哪些交接消失，部署里的 stage 和进程为什么不变。
 
-## 第 7 步 · 请求裁掉用不到的交接
+## 第 8 步 · 请求裁掉用不到的交接
 
 > **一句话：** 输出仍是文本和声音。去掉图像输入少 3 次交接，再去掉音频输入又少 3 次，最后剩 5 次；部署里的 7 个 stage 和 6 个进程都不变。
 
 ### 图上是什么
 
-- 每一相都沿用第 6 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
-- 第一相重复第 6 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
+- 每一相都沿用第 7 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
+- 第一相重复第 7 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
 - 第二相去掉图像输入。`preprocessing → image_encoder`、`image_encoder → thinker` 和 `image_encoder → talker_ar` 消失，得到 $11-3=8$。image-encoder 的 stage 和进程没有消失。
 - 第三相再去掉音频输入。`preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar` 消失，得到 $8-3=5$。
 - 最后一相明确写出 7 个 stage 和 6 个进程都不变。剩下的 5 次交接是 `preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar` 和 `talker_ar → code2wav`。
@@ -289,7 +335,7 @@ $$E_2=E_1-A=8-3=5$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $E_0$ | 图像和音频输入都在时的交接数 | 第 6 步的完整请求 |
+| $E_0$ | 图像和音频输入都在时的交接数 | 第 7 步的完整请求 |
 | $I$ | 没有图像输入时消失的 3 条边 | `preprocessing → image_encoder`、`image_encoder → thinker`、`image_encoder → talker_ar` |
 | $E_1$ | 没有图像输入时的交接数 | 第二相可见的 8 条连接 |
 | $A$ | 没有音频输入时消失的 3 条边 | `preprocessing → audio_encoder`、`audio_encoder → thinker`、`audio_encoder → talker_ar` |
@@ -324,7 +370,7 @@ $$11-3-3=5$$
 
 下一步回到配置文件，看写错字段名为什么会在任何请求路线开放前阻止启动。
 
-## 第 8 步 · 一行配置生效前的三关
+## 第 9 步 · 一行配置生效前的三关
 
 > **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 值只在工厂声明时注入。
 
@@ -344,7 +390,7 @@ $$11-3-3=5$$
 
 ### 代入图上的数
 
-`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 6 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 2–4 步及第 7 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
 
 ### 边界与出处
 
@@ -360,7 +406,7 @@ $$11-3-3=5$$
 
 下一步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 9 步 · 第三关在工厂运行前拒绝
+## 第 10 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

@@ -149,7 +149,7 @@ For each wave, `start()` calls `group.spawn(ctx)` and awaits `wait_wave_ready`. 
 
 A startup death raises `RuntimeError`. The exception path cleans up the failed start and rethrows, so the serving path never reaches a runner marked started. The coordinator object starts before the child processes; **blocked** here means that no successfully started runner accepts the request route, not that the coordinator object never existed.
 
-**Not expanded in this deep dive.** Weight-sharing can create more than one wave. MPS verification and the timeout value stay off the stage. Step 5 covers failure cleanup without MPS.
+**Elsewhere, not this step.** Step 6 constructs a two-wave weight-sharing start. MPS verification and the timeout value stay off the stage. Step 5 covers failure cleanup without MPS.
 
 ### Scope and sources
 
@@ -160,7 +160,7 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 5 follows the failed run into `cleanup_on_failure()`. Step 6 returns to the successful run's request route.
+Step 5 follows the failed run into `cleanup_on_failure()`. Step 6 constructs a two-wave weight-sharing start, and Step 7 returns to the successful run's request route.
 
 ## Step 5 · A failed start returns its resources
 
@@ -215,15 +215,61 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 6 returns to Step 4's separate successful start and draws the request route that this failed start never opened.
+Step 6 constructs a two-wave weight-sharing start. Step 7 then returns to Step 4's separate successful start and draws the request route that this failed start never opened.
 
-## Step 6 · Eleven hand-offs, one inside a shared process
+## Step 6 · Two startup waves before registration
+
+> **In one line:** In this constructed weight-sharing start, the first process finishes its wave before the second process starts, and the runner registers stages only after both waves are ready.
+
+### On the stage
+
+- **Weight sharing** means that processes use the same model weights. The first process loads those weights. The second process uses the first process's weights. This example has one process in each role on one GPU, which the heading names.
+- A **wave** is a set of processes spawned together, as in Step 4. Wave 1 contains only the first process. Its card moves from `spawn → wait_wave_ready` to `ready ✓`, and the counter becomes `waves ready = 1 / 2`.
+- Wave 2 cannot spawn before wave 1 is ready. The second process then repeats the same states, bringing the counter to `2 / 2`.
+- `register_stage` stays unreached through both startup waves. After both are ready, the coordinator stores all stage addresses. Only then does `started = true` open the request route.
+- Blue marks a finished wave or action, orange marks the wave currently starting, and gray marks work not reached. The cards show code order in a constructed example, not a model launch.
+
+### The numbers on the stage
+
+The plan has one first process and one second process:
+
+$$W=P_1+P_2=1+1=2\ \text{processes}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P_1$ | Processes in wave 1 | The constructed first process |
+| $P_2$ | Processes in wave 2 | The constructed second process |
+| $W$ | Total startup processes | $P_1+P_2$ |
+
+The wave-ready counter moves from `0 / 2` to `1 / 2` and then `2 / 2`. These counts describe this minimal example. They are not a rule that every weight-sharing deployment has two processes or one process per wave.
+
+### How `spawn_waves()` enforces the order
+
+With weight sharing off, `spawn_waves()` returns one wave containing every group. With sharing on, it partitions the groups into `leaders_and_rest` and `followers`. The implementation calls the first weight-loading process the **leader** and each later process a **follower**. `start()` awaits `spawn` and `wait_wave_ready` for the first partition before spawning the second. A follower therefore cannot win the startup lock before the leader publishes its weight handles.
+
+Only after every wave finishes does the runner verify MPS when configured, register every stage endpoint, and set `started = true`. This example leaves MPS off, so no MPS card appears. Other non-follower groups would join the leader's first wave; this minimal example has none.
+
+**Not expanded in this deep dive.** Weight-handle export and attachment appear in Ch. 7 Step 4. MPS verification, startup timeouts, failure cleanup and reverse-order shutdown stay off this stage. Step 5 covers the separate failure-cleanup path.
+
+### Scope and sources
+
+This is a source-derived two-process construction, not a recorded MOSS or Qwen startup trace. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Per-wave spawn and readiness, followed by registration and `started = true`: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:792-828</code>.
+- Follower classification, the `leaders_and_rest` then `followers` partitions, and the follower-lock reason: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:871-877</code>, <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:918-933</code>.
+- The lowest replica index becomes the leader and later replicas become followers: <code>sglang_omni/<wbr>pipeline/<wbr>weight_<wbr>share.py:112-133</code>. Same-GPU replica grouping and lowest-index selection: <code>sglang_omni/<wbr>pipeline/<wbr>weight_<wbr>share.py:182-230</code>.
+
+### Next
+
+Step 7 returns to Step 4's separate successful start and draws the request route that opens after `started = true`.
+
+## Step 7 · Eleven hand-offs, one inside a shared process
 
 > **In one line:** For a request with image and audio input and text and sound output, eleven stage hand-offs connect seven stages in six processes; only `talker_ar → code2wav` stays inside one process.
 
 ### On the stage
 
-- Step 5 finished the failed start's cleanup. This panel returns to Step 4's separate successful start, where `started = true`.
+- Step 6 showed another constructed start reaching `started = true` after two waves. This panel returns to Step 4's separate successful start, where the same flag opens the request route.
 - The example has both image and audio input and asks for sound output. That choice activates all eleven stage connections shown or listed here.
 - A solid box is a stage; a dashed box is one of Step 2's six processes. The shared `talker_ar` process contains both `talker_ar` and `code2wav`.
 - The request route forms one arrow at a time, and its counter rises from 0 to 8 main hand-offs. The footnote then adds three more input hand-offs into `talker_ar`: one each from `preprocessing`, `image_encoder` and `audio_encoder`. This formation order explains the diagram; it is not an execution order.
@@ -266,13 +312,13 @@ This step reads static configuration and request-building code; it does not run 
 
 The next step removes image input and then audio input from otherwise identical requests. It shows which hand-offs disappear while the deployment stays unchanged.
 
-## Step 7 · Requests prune unused hand-offs
+## Step 8 · Requests prune unused hand-offs
 
 > **In one line:** With text and sound output unchanged, removing image input drops three hand-offs and removing audio input drops three more, leaving five request hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- Every phase uses Step 6's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
+- Every phase uses Step 7's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
 - The first phase repeats the full example with image and audio input: eight main hand-offs plus three input hand-offs into `talker_ar`, giving 11.
 - The second phase removes image input. `preprocessing → image_encoder`, `image_encoder → thinker`, and `image_encoder → talker_ar` disappear, giving $11-3=8$. The image-encoder stage and process do not disappear.
 - The third phase removes audio input too. `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar` disappear, giving $8-3=5$.
@@ -289,7 +335,7 @@ $$E_2=E_1-A=8-3=5$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs with image and audio input | Step 6's full request |
+| $E_0$ | Hand-offs with image and audio input | Step 7's full request |
 | $I$ | Image-dependent hand-offs removed without image input | `preprocessing → image_encoder`, `image_encoder → thinker`, `image_encoder → talker_ar` |
 | $E_1$ | Hand-offs without image input | Eight visible connections in the second phase |
 | $A$ | Audio-dependent hand-offs removed without audio input | `preprocessing → audio_encoder`, `audio_encoder → thinker`, `audio_encoder → talker_ar` |
@@ -324,7 +370,7 @@ This is a source-derived set of constructed requests over one static deployment,
 
 The next step returns to the configuration file. It checks why a wrong field name stops the start before any request route can open.
 
-## Step 8 · Three checks before a line takes effect
+## Step 9 · Three checks before a line takes effect
 
 > **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while placement values are injected only when the factory declares them.
 
@@ -344,7 +390,7 @@ The next step returns to the configuration file. It checks why a wrong field nam
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4 and Step 6; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4 and Step 7; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
 
 ### Scope and sources
 
@@ -360,7 +406,7 @@ The error text on the stage is shortened: the full message names the config clas
 
 The next step follows `factory.lookahead: 9` through those same checks. It reaches gate 3, then fails before the factory body can run.
 
-## Step 9 · Gate 3 rejects before the factory runs
+## Step 10 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 
