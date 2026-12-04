@@ -1,0 +1,25 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 26-constraint-decoding
+---
+import ConstraintDecoding from '../../../components/ml-sys/ConstraintDecoding.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-26-constraint-decoding');
+
+<ConstraintDecoding client:load {...mlSysNeighbors('26-constraint-decoding')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses three constructed outputs, not model samples or a measured failure rate. The target is `{"ok":true}`; `{"ok":tru}` is malformed JSON, and `{"ok":true} sure!` adds non-JSON trailing text. Two of the three therefore fail a strict JSON parser. `Awesome-ML-SYS-Tutorial/sglang/constraint-decoding/readme.md:6-20` motivates structured output as text a later program can parse and introduces checking tokens during decoding. `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/start/constrained_decoding.md:5-9`, states the grammar-mask goal. This chapter has no direct zero-to-sglang counterpart.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用 3 个构造输出，不是模型采样结果或实测失败率。目标是 `{"ok":true}`；`{"ok":tru}` 不是合法 JSON，`{"ok":true} sure!` 又带了 JSON 之外的尾巴。严格 JSON parser 会拒绝其中 2 个。`Awesome-ML-SYS-Tutorial/sglang/constraint-decoding/readme.md:6-20` 用后续程序需要 parsing 说明结构化输出的目标，并引入解码时检查 token。`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/start/constrained_decoding.md:5-9` 说明 grammar mask 的目标。本章没有直接对应的 zero-to-sglang 章节。
+
+</details>

@@ -1107,3 +1107,33 @@ if (OVER_SAMPLE.realRows + OVER_SAMPLE.paddingRows !== OVER_SAMPLE.requestIds.le
 if (OVER_SAMPLE.completedRewardMean !== 0.5 || OVER_SAMPLE.rewardSum !== 2) {
   throw new Error('Over-sample completed-only reward mean must be 2 / 4');
 }
+
+// Chapter 26: constructed toy vocabulary and timing inputs. These are not benchmarks.
+const CONSTRAINT_GPU_MS = 8;
+const CONSTRAINT_MASK_MS = 5;
+const CONSTRAINT_LONG_MASK_MS = 12;
+const CONSTRAINT_APPLY_MS = 1;
+const CONSTRAINT_SAMPLE_MS = 1;
+export const CONSTRAINT_DECODING = {
+  vocabSize: 128_000,
+  generatedTokens: 4,
+  get naiveChecks() { return this.vocabSize * this.generatedTokens; },
+  invalidExamples: 2,
+  totalExamples: 3,
+  gpuMs: CONSTRAINT_GPU_MS,
+  maskMs: CONSTRAINT_MASK_MS,
+  longMaskMs: CONSTRAINT_LONG_MASK_MS,
+  applyMs: CONSTRAINT_APPLY_MS,
+  sampleMs: CONSTRAINT_SAMPLE_MS,
+  serialMs: CONSTRAINT_GPU_MS + CONSTRAINT_MASK_MS + CONSTRAINT_APPLY_MS + CONSTRAINT_SAMPLE_MS,
+  overlapMs: Math.max(CONSTRAINT_GPU_MS, CONSTRAINT_MASK_MS) + CONSTRAINT_APPLY_MS + CONSTRAINT_SAMPLE_MS,
+  longSerialMs: CONSTRAINT_GPU_MS + CONSTRAINT_LONG_MASK_MS + CONSTRAINT_APPLY_MS + CONSTRAINT_SAMPLE_MS,
+  longOverlapMs: Math.max(CONSTRAINT_GPU_MS, CONSTRAINT_LONG_MASK_MS) + CONSTRAINT_APPLY_MS + CONSTRAINT_SAMPLE_MS,
+  exposedMaskMs: CONSTRAINT_LONG_MASK_MS - CONSTRAINT_GPU_MS,
+};
+if (CONSTRAINT_DECODING.naiveChecks !== 512_000 || CONSTRAINT_DECODING.serialMs !== 15 || CONSTRAINT_DECODING.overlapMs !== 10) {
+  throw new Error('Constraint-decoding constructed arithmetic drifted');
+}
+if (CONSTRAINT_DECODING.longSerialMs !== 22 || CONSTRAINT_DECODING.longOverlapMs !== 14 || CONSTRAINT_DECODING.exposedMaskMs !== 4) {
+  throw new Error('Constraint-decoding overlap boundary arithmetic drifted');
+}
