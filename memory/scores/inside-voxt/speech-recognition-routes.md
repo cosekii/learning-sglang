@@ -29,3 +29,19 @@
 - 公开基线：`sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`。精确文件和行号见双语深入讲解；来源只用公开 `origin/main`，没有读取本机私有 Voxt 数据。
 - 构造数字与公开数字分开：1／3 秒录音、英文识别句、三次 Send 和预览时刻是教学例；32,000 bytes/s、44 字节 WAV 头、100 ms／1 秒本机节拍及第 4 步公开测试夹具均有来源。预览时刻是调度推导，不是实测延迟；未运行真实 ASR 服务、识别质量或性能测试。
 - 逐步提交并推送：第 1–7 步及最终手机标签修复分别提交。只跑本章检查，未跑全站回归或 Voxt 产品测试。
+
+## 2026-12-03 追加 · 新 Step 7「Final 失败时留住预览文字」；原交出原话改为 Step 8
+
+来源：pinned `sglang-omni@0e641996a0c269601d03f1cb29d3f46d7cb345a6`。`run_listen.go:235-240` 是录音途中的流错误，直接 `endFailed` 返回（公开测试 `session_test.go:350-419` 的「stream breaks while recording」，第 371 行，判 `Failed`、不贴字）；补救只在停止后的识别分支，Final 出错时调 `r.salvage(stream)`（`run_listen.go:342-385,452-460`），只有补救文字非空才形成降级结果，否则 `endFailed`（`run_listen.go:426-436`）。公开测试 `recovery_test.go:36-60` 的 `TestASRFallback` 覆盖 Final 失败、超时与流自补救三种情况。
+
+| 步 | 易读分 /12 | R1 小学生复述 | 分数 /24 | 内容洞 / 显示洞 | 最差的两条 | 日期 |
+|---|---:|---|---:|---:|---|---|
+| 7（新） | 12（作者自评） | 停止后 Final 出错时，会话把已经显示出来的预览文字留下来当结果，标成降级继续整理；录音途中出错则直接失败、不贴字。 | 24（作者自评） | 0 / 0（DOM 几何；未目视 PNG） | 无；#4/#5 只按 DOM 与文字判，未目视 | 2026-12-03 |
+| 8（原 Step 7） | 12 | 识别路线交出一份未润色的原话，下一章再问语言模型和钥匙。 | 24 | 0 / 0 | 各项 2（沿用） | 2026-12-03 |
+
+- 易读机械门：`readability` 8 步 **0 机械问题**；新 caption 英文 2 句（7、11 词）、中文 2 句（≤25 字）。
+- 机制动画矩阵（`.bot/out/voxt04-step7-audit.mjs`，可重跑）：英/中 × 桌面 1440×900／中文 390 px × `?step=7` 直开／前一步 ArrowRight，采首相与末相，共 **8 组**：同一文字框标签从 `RECORDING STOPPED · PREVIEW HELD`→`RAW TEXT · DEGRADED`（中：`录音已停 · 预览还在`→`原话 · 降级`），末相出现 `DEGRADED` 徽标，保留文字 `Good mor` 全程不变；文字出界与重叠均为 **0**。`failures=[]`（`report.json`）。
+- 双语三宽度 drawer 矩阵：英中 × 360／390／430 px 共 **6 个** step 7 状态，`aria-expanded=true`，`.deep-body`／页面／KaTeX／表格横溢均为 **0**。
+- 桌面字号：英中新步可见 SVG 文字最低 **11.0 CSS px**。
+- 机械门：`npm run build` **87 页**；`transcript` 8 步、无 flag，连续两次 SHA-256 均为 `696c86876ba9993f667fce661a1dd98553327c4cd1aaed05318a401c59605615`；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中全章 `mobile` 三宽度 no layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
+- 证据边界：本模型无图像输入，未目视 PNG；以上为真实 DOM／几何与文字证据，不是视觉通过。未跑真实 Voxt、模型或音频；未改其他步的 caption 与其余章。

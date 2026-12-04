@@ -320,7 +320,7 @@ Listening to the whole recording again is exactly the repeated work that chapter
 
 ### Next
 
-Whether recognition used a file, a stream or local Final, the route must eventually deliver recognized speech. The next step shows where that raw text stops and which questions belong to the next chapter.
+That Final can fail after the stop. The next step shows how the session keeps the preview it already had.
 
 ### Sources
 
@@ -334,7 +334,42 @@ Public baseline: same as Step 1.
 
 The public segmented-recognition, prefill and reuse records, with their negative results, sit in this page's “What this chapter leaves out, and why”; this step stays on preview and Final.
 
-## Step 7 · Recognition hands over raw text
+## Step 7 · A failed Final keeps the preview text
+
+> **In one line:** After the stop, if the Final fails or times out while the live session already had text, the session keeps that preview text, marks the result degraded, and carries on to cleanup; a break during recording still ends failed.
+
+### On the stage
+
+- The recording has stopped, and the same live text box holds the preview `Good mor` from the streaming route. It is the whole current hypothesis, as in Step 3.
+- The stop starts a Final pass, and that Final fails. The session does not drop the preview: it keeps the stream's salvaged text, or else the last snapshot partial, as the recognized text.
+- The kept text becomes the raw text handed to cleanup, and the result is `Done` with a degraded ASR problem. The public test `TestASRFallback` covers a failed Final, a timeout, and a stream that salvages its own pieces.
+- Not this step: a break while the recording is still running ends `Failed` with nothing pasted. The public test `TestFailures` pins that as "stream breaks while recording".
+
+### The numbers on the stage
+
+| Quantity | Calculation | Result |
+|---|---|---:|
+| Kept text | `Salvage()` if the stream reports it, else the last snapshot partial | `Good mor` |
+| Result state | `Done` plus a degraded ASR problem | degraded, kept, cleaned and inserted |
+| If the kept text is empty | `Salvage()` and the partial are both blank | `Failed`, nothing pasted |
+
+### Why the before-stop case differs
+
+The recording loop ends the session at once on a stream error (`run_listen.go:235-240`); that is the `Failed` path in `TestFailures`. The salvage runs only in the post-stop recognition branch: when the Final returns an error, the session calls `r.salvage(stream)` (`run_listen.go:342-385`). The degraded result forms only when that text is non-empty; when `Salvage()` and the snapshot partial are both empty, `endFailed` runs instead (`run_listen.go:426-436`). The kept text is not re-validated: a sentence can stop mid-word, which is why the result is flagged, not passed off as clean.
+
+### Next
+
+However the Final ended, the next step hands the raw text onward and marks the chapter boundary.
+
+### Sources
+
+Public baseline: same as Step 1.
+
+- Break during recording ends failed: `Voxt/internal/session/run_listen.go:235-240`; public test "stream breaks while recording": `Voxt/internal/session/session_test.go:350-419` (line 371).
+- Post-stop Final failure and timeout fallback: `Voxt/internal/session/recovery_test.go:36-60`; salvage call `Voxt/internal/session/run_listen.go:342-385,452-460`; degraded only when the kept text is non-empty `Voxt/internal/session/run_listen.go:426-436`.
+- `Salvager` interface: `Voxt/internal/asr/asr.go:154-159`.
+
+## Step 8 · Recognition hands over raw text
 
 > **In one line:** The selected ASR route returns one recognized result, which the session stores in `Snapshot.Raw`; language-model connection and credentials are questions for the next chapter.
 
@@ -374,7 +409,7 @@ If processing leaves `raw` empty, the session does not pass blank text onward as
 
 ### Chapter boundary
 
-The chapter has now answered: choose one of three routes; file recognition waits for the whole recording while streaming supplies replaceable drafts; oversized files split at quiet places and join in order; default local Omni follows previews with a Final.
+The chapter has now answered: choose one of three routes; file recognition waits for the whole recording while streaming supplies replaceable drafts; oversized files split at quiet places and join in order; default local Omni follows previews with a Final; a Final that fails after the stop keeps the preview text as degraded, while a break during recording still fails.
 
 It has not covered language-model requests, wording cleanup, API-key storage or insertion into another app. The last stage deliberately stops at visible raw text rather than claiming that cleanup has already happened.
 

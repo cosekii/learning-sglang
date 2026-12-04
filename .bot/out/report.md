@@ -7344,3 +7344,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **硬门（本工作树本地 `node_modules`，dev 4324）**：`npx astro build --config .bot/out/astro-d.mjs` **86 页**；`BOOK=voxt ONLY=10 transcript` **11 steps、0 flag**；`readability` 改动 10 步各 **0 机械问题**；`deep-check 10` **ok（11 步）**；`zh-check 10` **all clear**；英中 `ONLY=10 mobile` 360／390／430 **no layout breaks**；中文 `STEP=1／2／3／5／6／7／8／9／10／11 LANG=zh mobile` 逐步通过；桌面 1440×900 英中逐可见 SVG 字实测最低 **11 CSS px**（`.bot/out/voxt10-font-check.mjs`，20 个步×语言组合 0 失败）。
 - **作者自评（非协调 verdict）**：11 步现在各有随相位变化的对象，按 EVAL §6 的「同槽互换、描边／填充变色、非 text 位移」都能记入 mechanism animation；整章机制从 0/22 变为 11 步都有机制证据（第 4 步沿用时钟）。是否整章 GO、以及 R1–R5 的既有扣分是否随文案调整恢复，归协调固定复审；本轮不自行记 GO。
 - **证据边界**：本模型无图像输入，未目检 PNG，不声称视觉通过；结论来自真实 DOM 逐相几何／文本（审计与字体探针落断言）、重生成 transcript 与机械门。未跑真实 Voxt、模型、上传或音频；pinned 事实未改。未跑全站回归、真实 Voxt／模型／GPU、辅助技术或主人最终验收。
+
+## 2026-12-03 · lane d · 新 Step：Voxt Ch.4 Final 失败留住预览（原交出原话改为 Step 8）
+
+- **范围与判断**：开始 HEAD／`origin/tutorials` 均为 `dfc5f6b5`，工作树干净。开放 P0／P1（Voxt-04／13／15／31／33／34／35／38／39／40）在 HEAD 都有已推修复、待固定复审，无未审修复项；`plan-voxt` 01–24 已全部 ready。按 owner order 取「本章下一步」：Ch.4 `speech-recognition-routes` 只有 1,018 词、且没有画失败路径。新增 Step 7 讲停止后 Final 失败怎样留住预览，原「交出原话」顺延为 Step 8。只改本章组件、双语 deep、双语 MDX 与生成 transcript；其他步 caption、其他章、其他书、第 1 本受保护英文未动。
+- **事实（复审纠错后的口径）**：录音途中的流错误走 `run_listen.go:235-240` 的 `endFailed`，直接 `Failed`、不贴字，公开测试 `session_test.go:350-419`（第 371 行「stream breaks while recording」）钉住。补救只在停止后的识别分支：Final 出错时 `r.salvage(stream)`（`run_listen.go:342-385,452-460`），只有补救文字非空才形成降级 `Done`，否则 `endFailed`（`run_listen.go:426-436`）；公开测试 `recovery_test.go:36-60` 的 `TestASRFallback` 覆盖 Final 失败／超时／流自补救。舞台、ARIA、双语 deep、双语 MDX 与 transcript 全部改成「停止后 Final 失败」，并在 deep 与舞台脚注写明「录音途中出错仍直接失败」，citation 同时给源码分支和公开测试，避免回归。
+- **机制动画矩阵**（`.bot/out/voxt04-step7-audit.mjs`，可重跑）：英/中 × 桌面 1440×900／中文 390 px × `?step=7` 直开／前一步 ArrowRight，采首末两相，共 **8 组**；同一文字框标签由 `RECORDING STOPPED · PREVIEW HELD`→`RAW TEXT · DEGRADED`（中：`录音已停 · 预览还在`→`原话 · 降级`），末相出现 `DEGRADED` 徽标，`Good mor` 全程不变，出界／重叠 **0**，`failures=[]`。
+- **drawer 矩阵**：英中 × 360／390／430 px 共 **6 个** step 7 状态，`aria-expanded=true`，`.deep-body`／页面／KaTeX／表格横溢均为 **0**。
+- **字号**：新步桌面英中最可见 SVG 文字最低 **11.0 CSS px**。
+- **机械门**：`npm run build` **87 页**（本工作树已把 `node_modules` 从指向主 checkout 的符号链接换成本地安装，标准命令不再 EPERM）；`BOOK=voxt ONLY=4 transcript` 8 步 0 flag、连续两次 SHA-256 均为 `696c86876ba9993f667fce661a1dd98553327c4cd1aaed05318a401c59605615`；`readability` 8 步 0 机械问题；`deep-check 4` 8 步；`zh-check` 8 步 all clear；英中 `mobile` 360／390／430 无 layout breaks；中文 Step 7 字号门通过；`git diff --check` 干净。
+- **评分卡**：`memory/scores/inside-voxt/speech-recognition-routes.md` 新增本轮小节；新 Step 7 作者自评易读 **12/12**、原十二项 **24/24**、内容洞 0（#4/#5 只按 DOM 与文字判，未目视 PNG）。
+- **证据边界**：本模型无图像输入，未目视 PNG；结论来自真实 DOM／几何、相位属性与重生成 transcript。未跑真实 Voxt、ASR 服务、模型或音频；关闭判定归协调固定复审。
+- **清理**：删除误建的 `http:/` 截图目录；本轮自起的 dev server（4382）与 headless Chrome 在最终检查后关闭。
+
+**本轮总结（≤5 行）**：lane d 给 Voxt Ch.4 增加 Step 7「停止后 Final 失败留住预览、标成降级」，原交出原话改为 Step 8；纠正了初稿把「录音途中出错」也说成可补救的错误，改为引用 `run_listen.go:235-240` 与 `session_test.go:371` 的 `Failed` 分支。机制矩阵 8 组、drawer 矩阵 6 组均 `failures=[]`，build 87 页、transcript 8 步、readability/deep-check/zh-check/mobile 全过；作者自评新步易读 12/12、原十二项 24/24。证据在 `.bot/out/voxt04-step7-audit/`。是否通过归协调固定复审。

@@ -52,6 +52,9 @@
     caption: 'By default, local Omni updates drafts about every second. It recognises the whole recording again after the stop.',
     captionZh: '默认本机 Omni 约每秒更新草稿。停止后，它重新识别完整录音。',
   }, {
+    caption: 'The Final can fail after the stop. The session keeps its preview text and marks the result degraded.',
+    captionZh: 'Final 可能在停止后失败。会话留住已有的预览文字，把结果标成降级。',
+  }, {
     caption: 'The recognition route delivers raw text here. Next, see what else the language model receives.',
     captionZh: '识别路线到这里交出原话。下一章看语言模型还收到什么。',
   }];
@@ -74,6 +77,9 @@
     en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the same box changes into the Final text and notes that it recognised the whole recording again.',
     zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，同一个框变成最终文字，并说明它重新识别了整段录音。',
   }, {
+    en: 'The picture builds in order: the recording stops and the same live text box holds the preview Good mor; the Final starts and fails; the same box keeps that preview instead of dropping it and marks it degraded; the kept text becomes the raw text handed to cleanup. A break during recording is different: it ends failed with nothing.',
+    zh: '画面按顺序形成：录音停止，同一个实时文字框显示预览 Good mor；Final 开始后失败；同一个框没有丢字，保留这份预览并标成降级；留下的文字成为原话，交给整理。录音途中出错则不同：直接以失败结束，不贴字。',
+  }, {
     en: 'The picture builds in order: the recognition result appears first, then the arrow into the next chapter box, then its two questions, and last the closing line that recognition is done.',
     zh: '画面按顺序形成：先出现识别结果，再出现指向下一章框的箭头，随后出现两个问题，最后出现识别阶段完成的收尾行。',
   }];
@@ -92,17 +98,18 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [650, 570, 550, 600, 500, 570, 480] : [440, 410, 450, 480, 390, 440, 370])[step]);
+  const H = $derived((phone ? [650, 570, 550, 600, 500, 570, 560, 480] : [440, 410, 450, 480, 390, 440, 420, 370])[step]);
   const draftText = ['Good', 'Good mor', 'Good morning'];
   // Every step builds its mechanism as a looping process: Step 1 forms the
   // three routes then the selection; Step 2 draws speech up to the stop, then
   // the upload and the final text; Step 3 replaces each draft with the next;
   // Step 4 forms the limit, the search window, the pause and the cut; Step 5
   // recognises piece by piece; Step 6 plays preview drafts then the final
-  // pass; Step 7 hands the raw text over.
-  const PHASE_COUNTS = [5, 7, 5, 7, 5, 6, 4];
+  // pass; Step 7 keeps the preview when that Final fails; Step 8 hands the
+  // raw text over.
+  const PHASE_COUNTS = [5, 7, 5, 7, 5, 6, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
-  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 462], [225, 532], [225, 426]];
+  const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 462], [225, 532], [225, 518], [225, 426]];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -404,6 +411,24 @@
       {/if}
       <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Decode schedule, not a measured-latency promise.', '这是解码节拍，不是实测延迟承诺。')}</text>
       {:else if step === 6}
+      <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('FINAL FAILS · KEEP THE PREVIEW', 'Final 失败 · 留住预览')}</text>
+      <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('a failed Final keeps the preview it already had', 'Final 失败时，留住已有的预览')}</text>
+      <rect x={phone ? 25 : 120} y={phone ? 80 : 95} width={phone ? 250 : 480} height={phone ? 250 : 200} rx="12" fill="var(--bg)" stroke={phase >= 2 ? 'var(--fg)' : 'var(--line)'} stroke-width={phase >= 2 ? 2 : 1.5} />
+      <text x={W / 2} y={phone ? 110 : 126} text-anchor="middle" class={phase >= 2 ? 'label' : 'label muted'}>{phase >= 3 ? t('RAW TEXT · DEGRADED', '原话 · 降级') : phase >= 2 ? t('FINAL FAILED · KEEP THE PREVIEW', 'Final 失败 · 留住预览') : phase >= 1 ? t('FINAL PASS · ERROR', 'Final 这一步出错') : t('RECORDING STOPPED · PREVIEW HELD', '录音已停 · 预览还在')}</text>
+      <text x={W / 2} y={phone ? 168 : 180} text-anchor="middle" class="result">“Good mor”</text>
+      {#if phase >= 1}
+        <text in:fade={{ duration: 250 }} x={phone ? W / 2 : 590} y={phone ? 300 : 112} text-anchor={phone ? 'middle' : 'end'} class="detail">{t('final error', 'Final 出错')}</text>
+      {/if}
+      <text x={W / 2} y={phone ? 210 : 214} text-anchor="middle" class="detail">{phase >= 3 ? t('the kept text goes on to cleanup', '留下的文字继续交给整理') : phase >= 2 ? t('the preview is kept, not dropped', '预览被留下，没有丢') : phase >= 1 ? t('the stop started a Final pass', '停止后开始一次 Final') : t('the preview so far', '目前的预览')}</text>
+      {#if phase >= 2}
+        <rect in:fade={{ duration: 250 }} x={W / 2 - 52} y={phone ? 232 : 232} width="104" height="24" rx="12" fill="var(--bg)" stroke="var(--fg)" />
+        <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 249 : 249} text-anchor="middle" class="detail">{t('DEGRADED', '降级')}</text>
+      {/if}
+      {#if phase >= 3}
+        <text in:fade={{ duration: 250 }} x={W / 2} y={phone ? 380 : 340} text-anchor="middle" class="cut">{t('A DEGRADED RESULT · NOT A SILENT SUCCESS', '降级结果 · 不是悄悄成功')}</text>
+      {/if}
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('After the stop only; a break during recording still fails.', '只限停止后；录音途中出错仍直接失败。')}</text>
+      {:else if step === 7}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('THE ASR ROUTE HANDS OVER RAW TEXT', '识别路线交出原话')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('raw text = recognised words before cleanup', '原话 = 识别出来、尚未由语言模型整理的文字')}</text>
       <g in:fade={{ duration: 250 }}>
