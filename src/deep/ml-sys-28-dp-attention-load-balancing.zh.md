@@ -39,3 +39,41 @@ $$N=6+1+1+0=8,\qquad P=24-8=16$$
 第 2 步用已经实现的 round-robin 分配器，让三个新请求形成同样的 `[6,1,1,0]` 布局。
 
 来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/scheduler.py:405-443`、`python/sglang/srt/models/deepseek_v2.py:535-563`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:249-273,320-355`。
+
+## 第 2 步 · round robin 先发一个，再前进一格
+
+**一句话。** 已实现的分配器把 A、B、C 依次发给 rank 0、1、2；没有第四个请求时，rank 3 保持空闲。
+
+### 图上是什么
+
+- round robin 把请求发给当前 rank，然后让计数器前进；越过最后一个 rank 后回绕到 0。
+- A、B、C 分别带有构造的 6、1、1 个 prompt 位置。请求卡从「等待」依次变成 `→ rank 0`、`→ rank 1`、`→ rank 2`。
+- 三次发送后，计数器从 0 变为 1、2、3。没有第四个请求，所以 rank 3 空闲。
+- 最后的 worker 行数与第 1 步相同：`[6,1,1,0]`。
+
+### 公式与符号
+
+$$r_i=i\bmod G,\qquad c_{i+1}=(c_i+1)\bmod G$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $i$ | 从 0 开始的请求序号 | A 为 0，B 为 1，C 为 2 |
+| $G$ | DP worker 数 | 四 |
+| $r_i$ | 请求 $i$ 选择的 rank | $i\bmod4$ |
+| $c_i$ | 请求 $i$ 到来前的计数器 | 初始为 0，每次发送后加一 |
+
+### 代入图上的数
+
+$$r_A=0,\qquad r_B=1,\qquad r_C=2,\qquad c_3=3$$
+
+所以本地行数为 $[6,1,1,0]$。计数器在发送后前进，它不表示队列长度或请求成本。
+
+### 范围
+
+这是固定 `round_robin_scheduler` 对三个构造 tokenized 请求的行为。controller 选择 rank 时不读取这些 prompt 大小。本步不迁移请求，也不生成均匀布局。
+
+### 接下来
+
+第 3 步保持八行真数据不变，对照当前不均匀布局与构造的均匀 `[2,2,2,2]` 布局。
+
+来源：`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/managers/data_parallel_controller.py:35-177`、`python/sglang/srt/managers/scheduler.py:405-443`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:111-194,214-257`。

@@ -18,6 +18,15 @@
     footZh: '构造行数 · 只算缓冲区，不是网络流量或耗时。',
     mobileFoot: 'Constructed buffers · traffic and time unmeasured.', mobileFootZh: '构造缓冲区 · 流量与耗时不测。',
     phaseCount: 6, desktopH: 630, phoneH: 920,
+  }, {
+    caption: 'Round robin sends A, B and C to ranks 0, 1 and 2. Rank 3 receives no request.',
+    captionZh: 'round robin 把 A、B、C 分给 rank 0、1、2。rank 3 没收到请求。',
+    title: 'Round robin sends, then advances', titleZh: 'round robin 先发一个，再前进一格',
+    mobileTitle: 'Send · advance · wrap', mobileTitleZh: '发送 · 前进 · 回绕',
+    foot: 'Implemented round_robin_scheduler · request sizes are constructed.',
+    footZh: '已实现 round_robin_scheduler · 请求大小为构造值。',
+    mobileFoot: 'Implemented round robin · constructed request sizes.', mobileFootZh: '已实现 round robin · 构造请求大小。',
+    phaseCount: 5, desktopH: 600, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -62,6 +71,10 @@
   const rowPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 140 + Math.floor(rank / 2) * 320, w: 124, h: 280 }
     : { x: 25 + rank * 172, y: 140, w: 150, h: 310 };
+  const requestNames = ['A', 'B', 'C'];
+  const rrWorkerPosition = (rank: number) => phone
+    ? { x: 18 + (rank % 2) * 140, y: 500 + Math.floor(rank / 2) * 120, w: 124, h: 100 }
+    : { x: 390, y: 150 + rank * 82, w: 290, h: 64 };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -92,6 +105,25 @@
           <text data-padding-total x={W / 2} y={phone ? 872 : 580} text-anchor="middle" class="result">24 − 8 = {D.unevenPaddingRows} {t('padding rows', '行补格')}</text>
         </g>
       {/if}
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('round robin = send to the next rank, then wrap to 0', 'round robin = 发给下一个 rank，再回绕到 0')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{t('A, B and C bring 6, 1 and 1 prompt positions', 'A、B、C 分别带来 6、1、1 个 prompt 位置')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('assigned request and its local rows', '已分配请求及其本地行')}</text>
+        <text data-rr-counter x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">counter = {Math.min(phase, 3)}</text>
+        {#each D.requestRows as count, i}
+          {@const y = phone ? 140 + i * 100 : 150 + i * 100}
+          <rect x={phone ? 18 : 35} {y} width={phone ? 264 : 310} height={phone ? 82 : 76} rx="10" fill={phase > i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > i ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 32 : 52} y={y + 27} class="small strong">{requestNames[i]} · {count} {count === 1 ? t('row', '行') : t('rows', '行')}</text>
+          <text data-rr-request={i} x={phone ? 32 : 52} y={y + 55} class="tiny">{phase > i ? `→ rank ${i}` : t('waiting', '等待')}</text>
+        {/each}
+        {#each D.unevenRows as count, rank}
+          {@const p = rrWorkerPosition(rank)}
+          <rect x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill={phase > rank ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase > rank ? 'var(--accent)' : 'var(--line)'} />
+          <text x={p.x + 12} y={p.y + 26} class="small strong">rank {rank}</text>
+          <text data-rr-worker={rank} x={p.x + 12} y={p.y + (phone ? 60 : 45)} class="tiny">{phase > rank ? `${count} ${count === 1 ? t('row', '行') : t('rows', '行')}${count === 0 ? t(' · idle', ' · 空闲') : ''}` : t('no assignment yet', '尚未分配')}</text>
+        {/each}
+        <text x={W / 2} y={phone ? 790 : 550} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>local rows = [6,1,1,0]</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -108,7 +140,8 @@
   .reveal { transition: none; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
-    figure[data-animation-step="0"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="0"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="1"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
