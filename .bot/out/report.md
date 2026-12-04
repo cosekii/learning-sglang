@@ -7640,3 +7640,8 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4321）已 `astro dev stop`；审计脚本在 `finally` 中关闭自起的 headless Chrome。
 
 **本轮总结（≤5 行）**：lane d 修完第二轮六项：录音措辞收窄到成功的可导出条目并写明失败／取消的临时重试例外；Step 1 的 44 B 移到 Step 2、Step 3 状态移到标记的 `Derived · not drawn`、Step 4 图上补 alias 规则、SHA-256 与 `left out`／`2 selected`，中文 deep 补齐导出字段与设置快照；补全原 12 项 #1–#3、#6–#12 的评分并把本章标为 `ready: false` 等视觉复审；把 `node_modules` 换成本地副本后 `npm run build` 通过 91 页。提交 `a8167baf`、`1669e347` 与本提交；transcript 两次 SHA `d98b2ce7…`，审计 56 状态 `failures=[]`，桌面最低 10.14 CSS px。
+
+## 2026-12-03 · lane d · 标注 Voxt 25 的 transcript 为草稿并澄清验证状态
+
+- **范围**：只改 transcript 索引与第 25 章评分卡，随 `transcript/README.md` 的教程材料一起提交，避免只有记录的提交。
+- **内容**：`transcript/README.md` 第 25 行标为 `(draft, pending visual review)`；评分卡澄清 roster 检查是在 `ready` 翻成 `false` 之前跑的，翻成 `false` 后 `ONLY=25` 选择器按设计报 `no ready chapters matched`，页面仍由 `npm run build`（91 页）与直链审计覆盖。本章仍按 `ready:false` 记为草稿，视觉项待有图像能力的复审者补完。

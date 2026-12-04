@@ -49,7 +49,7 @@
 - `npx astro build --config .bot/out/astro-d.mjs` 同样 **91 页**（本地 vite cache）。
 - `BOOK=voxt ONLY=25 node scripts/transcript.mjs …` 4 步 0 flag；连续两次 SHA-256 均为 `d98b2ce75a75e95774f9403f7fcb1461f85a75b4221774c25c44e747f4688766`。
 - `readability` 4 步 **0 机械问题**；`deep-check 24／25／26` 均 ok；`zh-check 25` all clear。
-- `mobile ONLY=25` 与中文 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`ONLY=24`、`ONLY=26` 也通过。
+- `mobile ONLY=25` 与中文 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`ONLY=24`、`ONLY=26` 也通过。这些 roster 检查在 `ready` 翻成 `false` 之前跑；翻成 `false` 后，`ONLY=25` 选择器会按设计报 `no ready chapters matched`，页面本身仍由 `npm run build`（91 页）与直链审计覆盖。
 
 ## 复审修正
 
