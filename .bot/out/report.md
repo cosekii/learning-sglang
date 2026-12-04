@@ -7558,3 +7558,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮自起的 dev server（4321，pid 38848）与 headless Chrome 在最终检查后关闭。
 
 **本轮总结（≤5 行）**：lane d 把 Voxt 24 第 4 步换成 `roomFloor.heard` 的忠实逐样本移植并按游标前缀运行：唯一 index 7 为说话、`lastSpeech=7`、两根孤立尖峰与所有低样本都不是 speech，去掉尖峰后 flags 逐位不变，审计断言逐 index 结果并确认柱子随游标出现；权限文案在 caption 与双语 deep 补齐为「麦克风不听声音不要权限、浏览器标签用辅助功能」，动画措辞改为「随游标逐根出现」；build 89 页、transcript SHA `c3a4cdf8…`、readability/deep-check/zh-check/mobile 全过，字体最低 10.131 px、drawer 24 状态零横溢；#4/#5 与 R6 视觉仍 unrun，验收不完整。
+
+## 2026-12-03 · lane d · 复审补正三：Voxt 24 重算底噪、100 ms 账与中文 ARIA
+
+- **触发与范围**：复审在 `bb5574dd` 上指出 Step 4 的底噪被当成固定 0、审计重复同一假设，以及中文 ARIA 仍写「滚动」。开始 HEAD＝`origin/tutorials`＝`bb5574dd`，工作树干净。只改 `MeetingDetection.svelte`、双语 `voxt-meeting-detection` deep、生成的本章 transcript 和本报告；未动其他章、其他书或 `.bot/memory/`。
+- **① 完整移植 `roomFloor.heard`（含底噪重算）**：组件不再和常数 8 比较。`simulate` 维护 `recent`（最近 30 秒的音量），每个样本都取第 20 百分位作底噪，再判断 `db ≥ floor + 8`；第一根过线只把 `prevOver` 置真，低样本清零并返回 false，之后每根过线把 100 ms 加进 `over`，超过 300 ms 的停顿清零，`over ≥ 250 ms` 才算说话。复审判定的固定 0 底噪确实会错；现在底噪是算出来的。
+  - **声明的前置安静**：为让这段构造窗口真的产生说话，按复审允许的「explicit prior quiet history」，在窗口前补 **30 秒 0 dB**（100 ms × 300）作教学假设。这样底噪全程为 0 dB、线在 8 dB。Stage 第二条脚注写「prior 30 s assumed quiet (0 dB)；each bar 100 ms」，双语 deep 的 `On the stage`、公式符号表和 `In code` 都写明这是构造假设、底噪仍是重算的；helper 回放自身是 50 ms 音量（`quiet.go:21-25`）。
+  - **结果不变、机制变对**：同一 trace `[2,3,12,2,11,10,9,10,2,3,2,12,…]` 下，索引 2 的尖峰只预备、下一根低样本清零；索引 4–7 的 `11,10,9,10` 四根过线，索引 7 累计到 **300 ms** 才算说话；索引 11 安静段里的尖峰只预备。**唯一 index 7 为 speech，`lastSpeech=7`；低样本全部 false；两根尖峰都是 speech=0。**
+  - **审计独立覆盖**：`.bot/out/voxt24-step-audit.mjs` 自己实现完整底噪重算（不再复制固定地板），并对 DOM 断言逐 index flags 与 `lastSpeech=7`、低柱不是 speech、两根尖峰为 0、索引 7 柱顶越过门限、柱子随游标出现（bar 数 5／11／17／21／24）、安静 0→1→2→4→5、末相问结束卡片。另加两个控制：**去掉尖峰后 flags 逐位不变**；**不补前置安静（seed 0）时完整算法 `lastSpeech=-1`**，证明这份期望来自底噪重算而不是固定 0。结果 **24 组合全部 OK、`failures=[]`**。
+- **② 中文 ARIA 与断言**：Step 4 的中文 `aria-label` 由「一条音量波形……滚动」改为「一条构造的音量波形随游标前进逐根出现……」；审计在中文 Step 4 上断言 accessible name 含「逐根出现」且不含「滚动」，英文断言含「revealed as a cursor」。
+- **③ 暴露样本间隔与加法**：Stage 加一行 `bar 100 ms · arm once · +3 × 100 ms = 300 ms at bar 4`（中：`每根 100 毫秒 · 预备一次 · 加 3 次 100 = 300 毫秒（第 4 根）`）和第二条脚注；双语 deep 的 `On the stage` 写明每根 100 ms、第一根只预备、之后每根 +100 ms、第 4 根到 300 ms，公式里给 `3 × 100 ms = 300 ms ≥ 250 ms`，符号表加「样本间隔 100 ms」「前面的安静 30 秒 0 dB（构造假设）」两行。长公式在 360 px 曾让 deep body 横溢 192 px，已把它收短，drawer 矩阵恢复零横溢。
+- **验收记录（作者自评，非协调 verdict）**：R1 复述不变（Step4「五分钟没人说话，就问会议是不是结束了」）；R1–R5 文本各 2（`readability` 四步 0 机械问题），R6 记 **2（仅 DOM）**，文本冷读洞 0；**#4／#5 与 R6 的视觉判断 unrun**，验收仍不完整，不记整章 GO。
+- **硬门**：`npm run build` **89 页**；`BOOK=voxt ONLY=24 node scripts/transcript.mjs http://localhost:4321/learning-sglang` 4 步 0 flag，连续两次 SHA-256 均为 `cc4e4c7e30ac7b2a76a77d6857740ecca4f8395601879beed44fc4abecb3430c`；`readability 24` 0 机械问题；`deep-check 24`（4 步）、`25`（7 步）ok；`zh-check 24` all clear；`BOOK=voxt ONLY=24 npm run mobile -- http://localhost:4321/learning-sglang` 与中文 `STEP=1/2/3/4 LANG=zh` 三宽度均 no layout breaks；桌面字号最低 en Step1／4 = 10.131 px、zh Step1／4 = 10.851 px、其余 11.000 px；双语三宽度 drawer **24 状态、0 横溢**；厚度 **1,051 词 / 4 步 ≈ 263 词/步**。
+- **证据边界**：本模型无图像输入，PNG、#4／#5 与 R6 视觉 unrun；R6 只有 DOM。未跑真实 Voxt、Core Audio 或模型；未跑全站回归、辅助技术或主人最终验收。
+- **清理**：本轮自起的 dev server（4321，pid 71495）与 headless Chrome 在最终检查后关闭。
+
+**本轮总结（≤5 行）**：lane d 把 Voxt 24 第 4 步改成完整 `roomFloor.heard`：每个样本重算最近 30 秒的第 20 百分位作底噪，并声明窗口前补 30 秒 0 dB 的教学假设；同 trace 下仍只有 index 7 说话、`lastSpeech=7`，两根尖峰与所有低样本都不是 speech；审计独立重算底噪并加「去尖峰不变」和「无前置安静则 lastSpeech=-1」两个控制，还断言中文 ARIA 含「逐根出现」；stage／deep 暴露 100 ms 与 3×100=300 ms，收短长公式消除 drawer 192 px 横溢；build 89、transcript SHA `cc4e4c7e…`、readability/deep-check/zh-check/mobile/字体/24 drawer 全过，视觉项仍 unrun。

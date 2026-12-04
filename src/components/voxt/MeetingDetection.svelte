@@ -53,7 +53,7 @@
     zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天 app 只在用麦克风时累加，要攒够 2 分钟麦克风时间；离开麦克风满 2 分钟就重来。聊天这条道从不自动开始会议。',
   }, {
     en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. When five minutes pass with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
-    zh: '一条音量波形在房间底噪上方 8 dB 的线下面滚动；底噪是最近 30 秒音量的第 20 百分位。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
+    zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -121,21 +121,33 @@
     { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0.25, 0.5, 0.75, 1], count: ['0 s', '30 s', '60 s', '90 s', '120 s'] },
   ];
   // Constructed, 100 ms per sample, floor fixed at 0 dB (the reference line):
-  // one isolated 12 dB spike, then four consecutive loud samples (11,10,9,10)
-  // that the real roomFloor.heard reaches 250 ms on, a quiet stretch, and a
-  // lone 12 dB spike during the quiet that is not heard. The state machine is
-  // ported from internal/meeting/quiet.go:52-79 and run on the prefix the
+  // Port of the whole roomFloor.heard (internal/meeting/quiet.go:52-79): the
+  // floor is recomputed at every sample as the 20th percentile of the last
+  // 30 s. This constructed window assumes the 30 s before it were a quiet
+  // room at 0 dB (declared on the stage and in the deep dive), so the floor
+  // stays 0 dB and the line is 8 dB. Same 100 ms samples as the stage:
+  // [2,3,12,2,11,10,9,10,2,3,2,12,...], one leading spike, a four-sample run,
+  // then a second lone spike during the quiet. It runs on the prefix the
   // cursor has reached.
   const TRACE_DB = [2, 3, 12, 2, 11, 10, 9, 10, 2, 3, 2, 12, 2, 2, 3, 2, 2, 3, 2, 2, 3, 2, 2, 3];
   const TRACE_LAST = TRACE_DB.length - 1;
+  const SAMPLE_MS = 100;
+  const QUIET_SEED = Math.round((VOXT_QUIET_FLOOR_WINDOW_SEC * 1000) / SAMPLE_MS); // 30 s at 0 dB
   function simulate(trace: number[]) {
-    let prevAt = 0, prevOver = false, over = 0, overOnce = false, last = 0, lastSpeech = -1;
+    const recent: { at: number; db: number }[] = [];
+    for (let k = QUIET_SEED; k >= 1; k--) recent.push({ at: -k * SAMPLE_MS, db: 0 });
+    let prevAt = -SAMPLE_MS, prevOver = false, over = 0, overOnce = false, last = 0, lastSpeech = -1;
     const flags: boolean[] = [];
     for (let i = 0; i < trace.length; i++) {
-      const at = i * 100;
+      const at = i * SAMPLE_MS;
       const dt = Math.max(at - prevAt, 0);
       prevAt = at;
-      if (trace[i] < VOXT_QUIET_OVER_FLOOR_DB) { prevOver = false; flags.push(false); continue; }
+      const db = trace[i];
+      while (recent.length && at - recent[0].at > VOXT_QUIET_FLOOR_WINDOW_SEC * 1000) recent.shift();
+      recent.push({ at, db });
+      const levels = recent.map((r) => r.db).sort((a, b) => a - b);
+      const floor = levels[Math.floor(VOXT_QUIET_FLOOR_PCT * (levels.length - 1))];
+      if (db < floor + VOXT_QUIET_OVER_FLOOR_DB) { prevOver = false; flags.push(false); continue; }
       if (!prevOver) { prevOver = true; flags.push(false); continue; } // one level alone is a click
       if (!overOnce || at - dt - last > VOXT_QUIET_SPEECH_GAP_MS) over = 0;
       overOnce = true; over += dt; last = at;
@@ -296,6 +308,7 @@
           <line x1={44 + cursorIdx * (368 / TRACE_LAST)} y1="90" x2={44 + cursorIdx * (368 / TRACE_LAST)} y2="312" stroke="var(--fg)" stroke-width="1.5" />
           <text x="20" y="340" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
           <text x="20" y="362" class="detail">{t(`speech = ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `说话 = 高出 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
+          <text x="20" y="384" class="mono">{t(`bar ${SAMPLE_MS} ms · arm once · +3 × ${SAMPLE_MS} ms = 300 ms at bar 4`, `每根 ${SAMPLE_MS} 毫秒 · 预备一次 · 加 3 次 ${SAMPLE_MS} = 300 毫秒（第 4 根）`)}</text>
           {#if quietMin >= 5}
             <rect x="480" y="120" width="220" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="496" y="148" class="label">{t('The meeting ended?', '会议结束了？')}</text>
@@ -303,14 +316,15 @@
             <rect x="496" y="186" width="120" height="28" rx="7" fill="var(--accent)" />
             <text x="556" y="205" text-anchor="middle" class="cta">{t('Stop recording', '结束记录')}</text>
           {/if}
-          <text x="28" y="386" class="pt">·</text>
-          <text x="38" y="386" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
-          <text x="28" y="410" class="pt">·</text>
-          <text x="38" y="410" class="detail">{t('one spike over the line is not speech; the run that clears it is', '单独一根越过线不算说话；能连续越过的那串才算')}</text>
-          <text x="28" y="434" class="pt">·</text>
-          <text x="38" y="434" class="detail">{t(`false detections / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每 1000 分钟误报：6 dB 时 ${VOXT_QUIET_FALSE_6DB}，8 dB 时 ${VOXT_QUIET_FALSE_8DB}`)}</text>
-          <text x="28" y="458" class="pt">·</text>
-          <text x="38" y="458" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} × 5 min: no false positive; ${VOXT_QUIET_HEARD_DB} dB speech heard in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报；高出 ${VOXT_QUIET_HEARD_DB} dB 的话 5 秒内听到`)}</text>
+          <text x="28" y="408" class="pt">·</text>
+          <text x="38" y="408" class="detail">{t(`mic noise alone: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风自己的底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
+          <text x="28" y="432" class="pt">·</text>
+          <text x="38" y="432" class="detail">{t('one spike over the line is not speech; the run that clears it is', '单独一根越过线不算说话；能连续越过的那串才算')}</text>
+          <text x="28" y="456" class="pt">·</text>
+          <text x="38" y="456" class="detail">{t(`false detections / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每 1000 分钟误报：6 dB 时 ${VOXT_QUIET_FALSE_6DB}，8 dB 时 ${VOXT_QUIET_FALSE_8DB}`)}</text>
+          <text x="28" y="480" class="pt">·</text>
+          <text x="38" y="480" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} × 5 min: no false positive; ${VOXT_QUIET_HEARD_DB} dB speech heard in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段 5 分钟无误报；高出 ${VOXT_QUIET_HEARD_DB} dB 的话 5 秒内听到`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`prior ${VOXT_QUIET_FLOOR_WINDOW_SEC} s assumed quiet (0 dB); each bar ${SAMPLE_MS} ms`, `假设前面 ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒安静（0 dB）；每根 ${SAMPLE_MS} 毫秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meeting_detect_end.go:16-18; internal/meeting/quiet.go:26-79; behavior.md §9.27.', '出处：meeting_detect_end.go:16-18；internal/meeting/quiet.go:26-79；behavior.md §9.27。')}</text>
         {:else}
           <rect x="15" y="80" width="270" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -327,21 +341,23 @@
           <line x1={30 + cursorIdx * (240 / TRACE_LAST)} y1="84" x2={30 + cursorIdx * (240 / TRACE_LAST)} y2="276" stroke="var(--fg)" stroke-width="1.5" />
           <text x="15" y="300" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
           <text x="15" y="322" class="detail">{t(`${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `高出底噪 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
+          <text x="15" y="344" class="mono">{t(`bar ${SAMPLE_MS} ms · 4 bars → 300 ms`, `每根 ${SAMPLE_MS} 毫秒；4 根到 300 毫秒`)}</text>
           {#if quietMin >= 5}
-            <rect x="15" y="336" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="362" class="label">{t('The meeting ended?', '会议结束了？')}</text>
-            <text x="30" y="384" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no sound`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
-            <rect x="30" y="396" width="120" height="26" rx="7" fill="var(--accent)" />
-            <text x="90" y="414" text-anchor="middle" class="cta">{t('Stop', '结束')}</text>
+            <rect x="15" y="360" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="386" class="label">{t('The meeting ended?', '会议结束了？')}</text>
+            <text x="30" y="408" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no sound`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
+            <rect x="30" y="420" width="120" height="26" rx="7" fill="var(--accent)" />
+            <text x="90" y="438" text-anchor="middle" class="cta">{t('Stop', '结束')}</text>
           {/if}
-          <text x="20" y="454" class="pt">·</text>
-          <text x="30" y="454" class="detail">{t(`mic noise: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
-          <text x="20" y="482" class="pt">·</text>
-          <text x="30" y="482" class="detail">{t('one spike is not speech; a clear run is', '单独一根不算；连续越过才算')}</text>
-          <text x="20" y="510" class="pt">·</text>
-          <text x="30" y="510" class="detail">{t(`false / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每千分钟误报：6 dB ${VOXT_QUIET_FALSE_6DB}，8 dB ${VOXT_QUIET_FALSE_8DB}`)}</text>
-          <text x="20" y="538" class="pt">·</text>
-          <text x="30" y="538" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} runs: no false; ${VOXT_QUIET_HEARD_DB} dB in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段无误报；${VOXT_QUIET_HEARD_DB} dB 5 秒内听到`)}</text>
+          <text x="20" y="474" class="pt">·</text>
+          <text x="30" y="474" class="detail">{t(`mic noise: ${VOXT_QUIET_NOISE_LOW_DBFS} to ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`, `麦克风底噪：${VOXT_QUIET_NOISE_LOW_DBFS} 到 ${VOXT_QUIET_NOISE_HIGH_DBFS} dBFS`)}</text>
+          <text x="20" y="502" class="pt">·</text>
+          <text x="30" y="502" class="detail">{t('one spike is not speech; a clear run is', '单独一根不算；连续越过才算')}</text>
+          <text x="20" y="530" class="pt">·</text>
+          <text x="30" y="530" class="detail">{t(`false / 1000 min: ${VOXT_QUIET_FALSE_6DB} at 6 dB, ${VOXT_QUIET_FALSE_8DB} at 8 dB`, `每千分钟误报：6 dB ${VOXT_QUIET_FALSE_6DB}，8 dB ${VOXT_QUIET_FALSE_8DB}`)}</text>
+          <text x="20" y="558" class="pt">·</text>
+          <text x="30" y="558" class="detail">{t(`${VOXT_QUIET_SIM_RUNS} runs: no false; ${VOXT_QUIET_HEARD_DB} dB in 5 s`, `${VOXT_QUIET_SIM_RUNS} 段无误报；${VOXT_QUIET_HEARD_DB} dB 5 秒内听到`)}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`prior ${VOXT_QUIET_FLOOR_WINDOW_SEC} s quiet (0 dB); ${SAMPLE_MS} ms/bar`, `假设前面 ${VOXT_QUIET_FLOOR_WINDOW_SEC} 秒安静（0 dB）；每根 ${SAMPLE_MS} 毫秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: quiet.go:26-79; behavior.md §9.27.', '出处：quiet.go:26-79；behavior.md §9.27。')}</text>
         {/if}
       {/if}

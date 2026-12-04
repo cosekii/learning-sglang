@@ -86,9 +86,9 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 ### On the stage
 
 - A constructed volume trace is revealed as a cursor crosses it, under two lines: the room floor and `floor + 8 dB`.
-- The room floor is the level near the quietest part of the last 30 s (the low 20% mark), so a few louder moments do not lift it.
-- Bars over the line are loud levels; only a run that adds 0.25 s counts as speech. The quiet timer starts at 0 when that run ends and counts up to 5 min.
-- An isolated spike over the line (the first tall bar, and the one during the quiet) is not speech; only the run of four loud samples that reaches 0.25 s is, and a low sample never is.
+- The floor is recomputed at every sample as the 20th percentile of the last 30 s (the low 20% mark). This constructed window assumes the 30 s before it were a quiet room at 0 dB, so the floor is 0 dB and the line is 8 dB. Each bar is one 100 ms level.
+- The first over-line sample only arms the rule; the next three add 100 ms each, so the fourth reaches 300 ms at index 7 and is the only speech sample. The quiet timer starts at 0 there and counts up to 5 min. A low sample returns false and never is speech.
+- The isolated spike before the run, and the one during the quiet, are loud but not speech.
 - At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
 - Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
 
@@ -96,6 +96,7 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 $$ \text{floor}(t) = \text{20th percentile of the levels in } [t-30\text{s}, t] $$
 $$ \text{speech}(t) \iff \text{level} \ge \text{floor} + 8\text{ dB for } 0.25\text{ s, through gaps} \le 0.3\text{ s} $$
+$$ 3 \times 100\text{ ms} = 300\text{ ms} \ge 250\text{ ms} $$
 $$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
 
 ### The numbers on the stage
@@ -108,10 +109,12 @@ $$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
 | speech hold | 250 ms | `speechHoldMin` |
 | gap allowed | 300 ms | `speechGapMax` |
 | quiet to ask | 5 min | `meetingQuietAsk` |
+| sample spacing | 100 ms | constructed for this stage |
+| prior quiet | 30 s at 0 dB | constructed assumption; the floor is recomputed, not fixed |
 
 ### In code
 
-`followRecordedMeeting` asks when `meetSnap.Quiet` reaches `meetingQuietAsk` = 5 min (`Voxt/meeting_detect_end.go:16-18,46-62`). Without Silero, `roomFloor.heard` keeps the last 30 s of levels, takes their 20th percentile as the floor, and needs two levels over `floor + 8 dB` to start counting, adding time until it reaches 250 ms while gaps up to 300 ms do not reset it (`internal/meeting/quiet.go:26-79`). The 8 dB choice comes from replays on the helper's 50 ms levels: at 10 dB soft speech about 7 dB over −35 dBFS noise went unheard up to 8.5 s, and false detections were 352 per 1000 minutes at 6 dB and 7 at 8 dB (`quiet.go:21-25`). The 1200-run simulation and the 15 dB case are in `behavior.md` §9.27. When Silero runs, its live recognition decides instead of the room floor.
+`followRecordedMeeting` asks when `meetSnap.Quiet` reaches `meetingQuietAsk` = 5 min (`Voxt/meeting_detect_end.go:16-18,46-62`). Without Silero, `roomFloor.heard` keeps the last 30 s of levels and recomputes their 20th percentile as the floor at every sample; the first level over `floor + 8 dB` only arms it, later levels add their time until the total reaches 250 ms, and gaps up to 300 ms do not reset it (`internal/meeting/quiet.go:26-79`). The stage ports that whole call, including the floor recompute, and seeds 30 s of 0 dB before the window as a declared teaching assumption; the helper replays this at 50 ms levels (`quiet.go:21-25`). The 8 dB choice comes from replays on the helper's 50 ms levels: at 10 dB soft speech about 7 dB over −35 dBFS noise went unheard up to 8.5 s, and false detections were 352 per 1000 minutes at 6 dB and 7 at 8 dB (`quiet.go:21-25`). The 1200-run simulation and the 15 dB case are in `behavior.md` §9.27. When Silero runs, its live recognition decides instead of the room floor.
 
 ### Next
 
