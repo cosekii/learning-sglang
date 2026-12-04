@@ -849,3 +849,16 @@ export const VOXT_QUIET_FALSE_7DB = 47;
 export const VOXT_QUIET_FALSE_8DB = 7;
 export const VOXT_QUIET_SIM_RUNS = 1200; // 5-minute runs, no false positive
 export const VOXT_QUIET_HEARD_DB = 15; // soft speech over noise heard in 5 s
+
+// Ch. 25, exporting dictations for the ASR benchmark. Sources: Voxt/docs/
+// dictation-collection.md and Voxt/scripts/collect-dictations.py. The
+// one-second clip is constructed; 16 kHz mono 16-bit PCM gives 32,000 B/s.
+export const VOXT_COLLECT_DEMO_SECONDS = 1;
+export const VOXT_COLLECT_DEMO_BYTES = VOXT_COLLECT_DEMO_SECONDS * VOXT_PCM_BYTES_PER_SECOND;
+export const VOXT_COLLECT_DEMO_WAV_BYTES = VOXT_COLLECT_DEMO_BYTES + VOXT_WAV_HEADER_BYTES;
+export const VOXT_COLLECT_RETENTION_DAYS = 90; // about 3 months, history default (Ch. 9)
+export const VOXT_COLLECT_RETENTION_MONTHS = 3;
+export const VOXT_COLLECT_SKIP_REASON_COUNT = 7;
+export const VOXT_COLLECT_ALIAS_MAX = 32;
+export const VOXT_COLLECT_DEMO_ALIAS = 'ljx';
+export const VOXT_COLLECT_ZIP_FILE_COUNT = 3; // audio/<id>.wav, entries.jsonl, manifest.json

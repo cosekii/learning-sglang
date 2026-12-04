@@ -118,4 +118,4 @@ $$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
 
 ### Next
 
-This part ends here. The appendix returns to the settings page, where the Detect meetings switch lives.
+This part ends here. Next: what leaves the Mac for the benchmark, starting with the three parts one item needs.

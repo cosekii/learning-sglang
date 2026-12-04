@@ -15,7 +15,8 @@
 - `beyond`（第 17–22 章，2026-11-28 续写，2026-12-01 加第 21、22 章）：文字已经存在时 Voxt 拿它做什么：改写与翻译、片段、答案卡与会话、把资料库搬到另一台 Mac、把上一版 Voxt 的数据搬进来，最后数一数这些文字留下了什么。
 - `surface`（第 23 章，2026-12-03 续写）：说话时屏幕顶上那块小浮窗：一块窗口五种模式、单行最小面 148×48、默认多行面 500×76 再长高、答案流每秒 30–160 个字、头 0.4 秒的等待与麦克风／模型两种提示、时长和上传上限前的提醒（两个分开的构造例子）。
 - `detection`（第 24 章，2026-12-03 续写）：Voxt 怎么发现一场会议：只听哪些进程在用麦克风（话筒进程这一步不听声音、不要权限；浏览器前台标签用辅助功能读），把会议 app、会议网页里的浏览器和带会议进程的 Zoom 挑出来；左边一张卡片问一次、八秒缩成一行；各类 app 等多久（Zoom 马上、会议 app 1 秒、聊天 app 2 分钟麦克风时间）；录起来以后用房间底噪加 8 dB、持续 0.25 秒判断说话，连续 5 分钟没声音就问会议是否结束。
-- `after`（第 25 章，2026-12-03 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认。
+- `sharing`（第 25 章，2026-12-03 续写）：把听写导出给 formalized-ASR benchmark：一条条目是录音、识别原文和交付文字；打开保存录音，脚本只读数据库、按七条规则过滤并给每行计数，本机页面挑条目、填代号、勾同意，打成一个 zip 自己送出；选中的文字、翻译/改写、备注、会议、词条、地址、钥匙和错误都不进 zip。
+- `after`（第 26 章，2026-12-03 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认。
 
 ## 章节表
 
@@ -44,8 +45,9 @@
 | 21 | `beyond` | `bring-the-previous-voxt` | 把上一版 Voxt 搬过来 | 画从 Voxt 1.x 到 Voxt 2 的导入：两个 app 与两个家、一次文件夹同意的只读打开、`legacy-` 稳定编号、模型硬链接、钥匙与权限各自留下、回头路和词典 JSON。 | 旧数据怎样在不动它的情况下搬进新 app，哪些东西必须各 app 自己来？ | 第 5、9、11、20 章 | `Omni/Voxt/docs/voxt-migration.md`；`Omni/Voxt/legacy_import.go`；`Omni/Voxt/legacy_models.go`；`Omni/Voxt/legacy_import_meetings.go`；`Omni/Voxt/internal/dict/dict.go` | 搬完旧数据，这些话一共攒下了什么？ |
 | 22 | `beyond` | `what-home-counted` | 首页数了什么 | 画首页「回顾」的日历和它旁边的数：一天一个方格、四档深浅、今天／30 天／每分钟字数的算式，再把 `activity:days` 文档与历史分开，演示历史迁移时的一次回填和两个清除动作。 | 完成的结果怎样变成每天的计数，哪些动作清掉它、哪些留下？ | 第 9、16、20 章 | `Omni/Voxt/internal/activity/activity.go`；`Omni/Voxt/home_activity_controller.go`；`Omni/Voxt/home_activity_view_state.go`；`Omni/Voxt/settings_privacy_controller.go` | 下一页：说话时头顶的浮窗。 |
 | 23 | `surface` | `floating-pill` | 说话时头顶的小浮窗 | 同一块浮窗换五种模式、单行最小面和默认多行面的尺寸、答案流每秒 30–160 个字、头 0.4 秒的等待与两种提示、时长和上传上限前的提醒。 | 浮窗什么时候换样子、长多大，草稿按什么速度出，在等什么，快到上限时说什么？ | 第 4、19 章 | `Omni/Voxt/overlay.go`；`Omni/Voxt/internal/overlay/layout/layout.go`；`Omni/Voxt/overlay_size.go`；`Omni/Voxt/overlay_stream.go`；`Omni/Voxt/internal/session/wait.go`；`Omni/Voxt/internal/session/session.go`；`Omni/Voxt/session_overlay_state.go`；`Omni/Voxt/docs/behavior.md` §5.18 | 下一页：发现会议。 |
-| 24 | `detection` | `meeting-detection` | 发现会议 | 只听哪些进程在用麦克风，把会议 app、会议网页里的浏览器和带会议进程的 Zoom 挑出来；左边一张卡片问一次，八秒缩成一行；各类 app 等多久；录起来后用房间底噪加 8 dB、持续 0.25 秒判断说话，连续 5 分钟没声音就问结束。 | 谁是会议、什么时候问，为什么这次等待和这个安静门限是它？ | 第 12–14 章 | `Omni/Voxt/internal/meetdetect/meetdetect.go`；`Omni/Voxt/meeting_detect.go`；`Omni/Voxt/meeting_detect_end.go`；`Omni/Voxt/meeting_ask_view.go`；`Omni/Voxt/internal/meeting/quiet.go`；`Omni/Voxt/docs/behavior.md` §9.27；`Omni/Voxt/docs/helper-protocol.md` §4 | 下一页：设置页背后的那张纸。 |
-| 25 | `after` | `settings-page` | 所有开关背后的那一页 | 回看设置页背后的那一份文档：每个开关是一个格子，启动读一次、每次改整整张写回；再演一个类型错让整张回到默认，以及不认识／缺／拼错的名字、夹紧和取档、钥匙串与共享文件、三条退路。 | 设置存在哪里，一次改动写回什么，出错时怎样回到默认或找回？ | 第 5、7、9、11、21、24 章 | `Omni/Voxt/docs/settings.md`；`Omni/Voxt/internal/settings/service.go`；`Omni/Voxt/internal/settings/settings.go`；`Omni/Voxt/internal/settings/family.go`；`Omni/Voxt/internal/secrets/secrets.go` | 全书结束；不再留问题。 |
+| 24 | `detection` | `meeting-detection` | 发现会议 | 只听哪些进程在用麦克风，把会议 app、会议网页里的浏览器和带会议进程的 Zoom 挑出来；左边一张卡片问一次，八秒缩成一行；各类 app 等多久；录起来后用房间底噪加 8 dB、持续 0.25 秒判断说话，连续 5 分钟没声音就问结束。 | 谁是会议、什么时候问，为什么这次等待和这个安静门限是它？ | 第 12–14 章 | `Omni/Voxt/internal/meetdetect/meetdetect.go`；`Omni/Voxt/meeting_detect.go`；`Omni/Voxt/meeting_detect_end.go`；`Omni/Voxt/meeting_ask_view.go`；`Omni/Voxt/internal/meeting/quiet.go`；`Omni/Voxt/docs/behavior.md` §9.27；`Omni/Voxt/docs/helper-protocol.md` §4 | 下一页：为评测送出的那份 zip。 |
+| 25 | `sharing` | `dictation-collection` | 为评测送出的那些话 | 一份评测条目是录音、识别原文和交付文字；打开保存录音后，脚本只读数据库、按七条规则过滤并给每行计数，本机页面挑条目、填代号、勾同意，打成一个 zip 自己送出。 | 哪些听写进 zip、哪些被留下，什么永远不进去？ | 第 4、9 章 | `Omni/Voxt/docs/dictation-collection.md`；`Omni/Voxt/scripts/collect-dictations.py`；`Omni/Voxt/internal/store/store.go`；`Omni/Voxt/internal/session/run.go`；`Omni/Voxt/internal/session/run_audio.go` | 下一页：这些条目背后的设置页。 |
+| 26 | `after` | `settings-page` | 所有开关背后的那一页 | 回看设置页背后的那一份文档：每个开关是一个格子，启动读一次、每次改整整张写回；再演一个类型错让整张回到默认，以及不认识／缺／拼错的名字、夹紧和取档、钥匙串与共享文件、三条退路。 | 设置存在哪里，一次改动写回什么，出错时怎样回到默认或找回？ | 第 5、7、9、11、21、24 章 | `Omni/Voxt/docs/settings.md`；`Omni/Voxt/internal/settings/service.go`；`Omni/Voxt/internal/settings/settings.go`；`Omni/Voxt/internal/settings/family.go`；`Omni/Voxt/internal/secrets/secrets.go` | 全书结束；不再留问题。 |
 
 ## 来源限制
 
@@ -121,6 +123,6 @@ pinned 来源 2026-11-27T09:45–09:55Z 的读取为 **327 covered / 3,587 exclu
 
 ## 制作顺序
 
-按 01 → 16 制作，每轮一步；来源不足的章节跳过并后补。第 1 章建立全书共用的 session 路线，第 12 章再把一条音轨扩成两条。每一步先过易读性检查，再核对原 12 项评分和冷读洞。第 17–22 章（`beyond`）按 17 → 22 续作，同一标准。第 23 章（`surface`）是浮窗，第 24 章（`detection`）是发现会议，第 25 章（`after`）是设置页的附录，都按同一标准。
+按 01 → 16 制作，每轮一步；来源不足的章节跳过并后补。第 1 章建立全书共用的 session 路线，第 12 章再把一条音轨扩成两条。每一步先过易读性检查，再核对原 12 项评分和冷读洞。第 17–22 章（`beyond`）按 17 → 22 续作，同一标准。第 23 章（`surface`）是浮窗，第 24 章（`detection`）是发现会议，第 25 章（`sharing`）是给评测的导出，第 26 章（`after`）是设置页的附录，都按同一标准。
 
 性能谱系按上节六个主题做：先在第 04、06 章相关步补指向，再在各落点写全，评测口径随第 16 章完成；每条按模板写齐瓶颈、方案、PR、head 演变、数字边界、合入、发布、真机验收和未闭环项，并过本章 EVAL 硬门。

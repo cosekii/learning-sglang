@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: dictation-collection
+---
+import DictationCollection from '../../../components/voxt/DictationCollection.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-dictation-collection');
+
+<DictationCollection client:load {...voxtNeighbors('dictation-collection')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This chapter follows the public recipe for exporting dictations into the formalized-ASR benchmark, in `Voxt/docs/dictation-collection.md`, and the script it calls, `Voxt/scripts/collect-dictations.py`.
+
+Step 1 is the three parts of one item. The doc says the benchmark keeps the recording, `raw_text` and `result`, all of which Voxt 2.0 already keeps in history. The entry's fields are in `Voxt/internal/store/store.go:69-138` (`RawText`, `Result`, `Audio`), and the session fills them in `Voxt/internal/session/run.go:523`. The one-second recording, waveform and byte counts are constructed: 16 kHz mono 16-bit PCM gives 32,000 B/s, so one second is 32,000 B plus the 44 B WAV header.
+
+Step 2 is turning on recordings and their lifetime. `Privacy.KeepAudio` decides whether the recording goes with the entry; without it a failed or cancelled recognition still keeps a temporary retry recording with an `AudioUntil` expiry (`Voxt/internal/session/run.go:561-596`, `Voxt/internal/store/store.go:131-138`). The recording format and the "before high-pass, gain and silence trimming" boundary are in the doc and `Voxt/internal/session/run_audio.go`. The approx-three-month life is the history default of 90 days (`VOXT_HISTORY_KEEP_DAYS`, Ch. 9 Step 2). Translate and Rewrite are left out of the benchmark per the doc.
+
+Step 3 is reading and filtering. `snapshot_db` copies the database into memory read-only through SQLite's backup API, handling the WAL while Voxt runs and opening immutable once it has quit (`Voxt/scripts/collect-dictations.py:123-145`). `load_entries` and `skip_reason` apply the seven skip tests in order, and `statuses` derives `asr_status` and `llm_status` (`collect-dictations.py:158-290`). The summary counts every left-out row (`collect-dictations.py:489`). Step 3's five rows are constructed to show the rule; the real counts depend on the database.
+
+Step 4 is the page and the zip. The page binds `127.0.0.1` and checks the `Host` header against a DNS-rebound name (`collect-dictations.py:368-430,531-532`). `write_bundle` checks the alias with `[A-Za-z0-9_-]{1,32}`, writes `audio/<id>.wav`, `entries.jsonl` and `manifest.json` with per-file SHA-256 sums (`collect-dictations.py:322-365`). The consent text and exported columns are at the top of the script (`collect-dictations.py:33,71-100`). What the zip never holds is listed in the doc. The alias `ljx` and the three entries on the page are constructed.
+
+Constructed parts: the one-second recording, the three example entries and their ticks, the five filter rows and their counts, and the alias. Real: the three-part item, the switch and its lifetime, the read-only snapshot and the seven skip rules, the statuses, the page's binding and Host check, and the zip layout and boundaries. Not drawn: the review page's HTML, the SQLite WAL mechanics beyond "read-only copy", and how the maintainer stores the received zips.
+
+Source revision: `sglang-omni origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d`. Exact files and lines are in the deep dive.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+本章跟着把听写导出成 formalized-ASR benchmark 的公开做法走，文档是 `Voxt/docs/dictation-collection.md`，脚本是它调用的 `Voxt/scripts/collect-dictations.py`。
+
+第 1 步是一份条目的三样。文档说评测留录音、`raw_text` 和 `result`，这三样 Voxt 2.0 的历史里都已经有。条目字段在 `Voxt/internal/store/store.go:69-138`（`RawText`、`Result`、`Audio`），会话在 `Voxt/internal/session/run.go:523` 写入。1 秒录音、波形和字节数是构造的：16 kHz 单声道 16 位 PCM 每秒 32,000 字节，所以 1 秒是 32,000 字节加 44 字节 WAV 头。
+
+第 2 步是打开录音和它的寿命。`Privacy.KeepAudio` 决定录音跟不跟记录一起存；没开时，识别失败或取消仍会留一份临时重试录音，用 `AudioUntil` 记到期（`Voxt/internal/session/run.go:561-596`、`Voxt/internal/store/store.go:131-138`）。录音格式和「高通、增益、静音裁剪之前」这条边界在文档和 `Voxt/internal/session/run_audio.go` 里。约三个月就是历史默认的 90 天（`VOXT_HISTORY_KEEP_DAYS`，第 9 章第 2 步）。翻译和改写按文档不进评测。
+
+第 3 步是读取和过滤。`snapshot_db` 用只读方式把数据库通过 SQLite 备份 API 复制进内存，Voxt 开着时处理 WAL，退出后按 immutable 打开（`Voxt/scripts/collect-dictations.py:123-145`）。`load_entries` 和 `skip_reason` 按顺序套七条跳过测试，`statuses` 推出 `asr_status` 和 `llm_status`（`collect-dictations.py:158-290`）。摘要会给每一行留下的记录计数（`collect-dictations.py:489`）。第 3 步的五行是构造出来演示规则的；真实计数取决于数据库。
+
+第 4 步是页面和 zip。页面绑在 `127.0.0.1`，并拿 `Host` 头挡住被 DNS 重绑的名字（`collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，写出 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`，每个文件带 SHA-256（`collect-dictations.py:322-365`）。授权原文和导出字段在脚本顶部（`collect-dictations.py:33,71-100`）。zip 永远不放什么写在文档里。页面上的代号 `ljx` 和三个条目是构造的。
+
+构造的部分：1 秒录音、页面上的三个示例条目和勾选、五行过滤记录和计数、代号。真实的部分：三样条目、开关和寿命、只读快照和七条跳过规则、状态、页面绑定和 Host 检查、zip 的布局和边界。图上没画：页面本身的 HTML、超出「只读副本」之外的 SQLite WAL 细节，以及维护者收到 zip 后怎样存放。
+
+本章源码版本：`sglang-omni origin/main@150d01265e9ba1b2e2b39b748a2f77b86a28950d`。精确文件和行号见深入讲解。
+
+</details>

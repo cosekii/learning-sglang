@@ -1,0 +1,109 @@
+## 第 1 步 · 评测要哪三样
+
+> **一句话：** 一份评测条目是历史里已经有的三样：录音、识别原文、交付文字。在你打包一个 zip 交出去之前，什么都不离开这台 Mac。
+
+### 图上是什么
+
+- 一张条目卡，三个格子在原地填上：`录音`、`识别原文`、`交付文字`。
+- 录音格画出波形和 `1 秒 = 32,000 字节`。
+- 识别原文格填上 `Good morning`；它是最后一次对整段录音的识别。
+- 交付文字格填上 `Good morning.`；这是 Voxt 整理之后送出去的文字。
+- 计数从 `0 / 3` 走到 `3 / 3`；一个括号把三样并成一条。
+- 一个虚线框标出这条留在本机；旁边一个小 zip 框说 zip 由你自己送。
+
+### 代入图上的数
+
+| 值 | 含义 |
+|---|---|
+| 16 kHz、单声道、16 位 PCM | 录音格式，每秒 32,000 字节 |
+| 32,000 字节 | 构造的一秒：16,000 个采样 × 2 字节 |
+| 44 字节 | 在 PCM 之上加的 WAV 文件头 |
+
+### 代码里
+
+评测要每段听写给出录音、`raw_text` 和 `result`，文档说这三样历史里都已经有（`Voxt/docs/dictation-collection.md`）。条目里存着 `RawText`、`Result` 和录音文件名 `Audio`（`Voxt/internal/store/store.go:69-138`）。会话把识别文字和交付文字写进同一条记录（`Voxt/internal/session/run.go:523`）。导出只在本机做：页面不上传，由人把 zip 交出去（`Voxt/scripts/collect-dictations.py:1-16`）。
+
+### 接下来
+
+这三样只有在录音被保存时才齐全。第 2 步打开保存录音，并看一条记录能留多久。
+
+## 第 2 步 · 打开保存录音
+
+> **一句话：** 历史默认只留每段听写的文字、不留录音；打开「保存录音」后，从那一刻起才存录音，一条记录大约留 90 天。
+
+### 图上是什么
+
+- 设置 → 隐私：`保存录音` 开关从关拨到开。
+- 历史条目的录音格从 `—` 变成 `32,044 字节（WAV）`：44 字节文件头 + 32,000 字节 PCM。
+- 一条保留进度条从第 0 天走到 90 天处的标记。
+- 收尾一行说明只收 Transcribe；翻译和改写不算。
+
+### 代入图上的数
+
+| 值 | 含义 |
+|---|---|
+| 32,044 字节 | 构造的一秒存成 WAV：44 字节头 + 32,000 字节 PCM |
+| 90 天 | 历史默认，约 3 个月（第 9 章第 2 步） |
+| 0 段录音 | 开关打开之前，以及从 Voxt 1.x 导入的记录 |
+
+### 代码里
+
+`Privacy.KeepAudio` 决定录音跟不跟记录一起存；没开时，识别失败或取消仍会留一段临时的录音给 Retry，`AudioUntil` 记下这份副本什么时候到期（`Voxt/internal/session/run.go:561-596`、`Voxt/internal/store/store.go:131-138`）。录音按 16 kHz 单声道 16 位 PCM 采集，是高通、增益和静音裁剪之前的麦克风信号；模型拿到的是处理后的那份（`Voxt/docs/dictation-collection.md`；`Voxt/internal/session/run_audio.go`）。大约三个月的寿命就是历史默认的 90 天（`VOXT_HISTORY_KEEP_DAYS`，第 9 章第 2 步）；要在记录和录音过期前导出。翻译和改写条目不进评测（`Voxt/docs/dictation-collection.md`）。
+
+### 接下来
+
+录音打开后，导出脚本才能读到数据库。第 3 步看它读什么、把哪些行留下。
+
+## 第 3 步 · 脚本只读，再过滤
+
+> **一句话：** 脚本把数据库复制进内存、不写它，只留完成的 Transcribe 条目：有文字、也有存下的录音；留下的每一行都计数。
+
+### 图上是什么
+
+- 数据库 `voxtnew.db` 带一把只读锁；跑脚本时 Voxt 可以开着。
+- 五行记录排队，各自走到 `收` 或 `不收` 并给出原因：不是 Transcribe、从旧版 Voxt 1.x 导入、没完成、没存录音。
+- 计数显示 `收 · 1` 和 `不收 · 4`；底部说七种原因都会计数。
+
+### 代入图上的数
+
+| 值 | 含义 |
+|---|---|
+| 7 | 跳过原因数，按测试顺序计数 |
+| final / salvaged | `asr_status`：最后一次识别，或那次失败后留下的录音时文字 |
+| applied / failed / off / unknown | `llm_status`：模型跑了、出错、没跑，或 ASR 的错误盖住了它 |
+
+### 代码里
+
+`snapshot_db` 用只读方式打开数据库，再通过 SQLite 的备份 API 复制进内存；Voxt 开着时，WAL 通过它的 `-shm` 索引读取，Voxt 退出后数据库按 immutable 打开（`Voxt/scripts/collect-dictations.py:123-145`）。`load_entries` 从 `settings:app` 读录音目录，再按顺序对每条记录调用 `skip_reason`：不是 Transcribe、`legacy-` 编号、状态不是 `done`、`raw_text` 或 `result` 为空、没有音频、只有临时保留的 `audio_until`、录音文件找不到（`collect-dictations.py:216-290`）。`statuses` 把识别和语言模型的结果变成 `final`／`salvaged` 和 `applied`／`failed`／`off`／`unknown`（`collect-dictations.py:158-172`）。七种原因和各自的计数会打印在摘要里，没有一行会被悄悄丢掉（`collect-dictations.py:489`）。
+
+### 接下来
+
+留下来的行会出现在一个页面上给你过目。第 4 步讲这个页面和 zip。
+
+## 第 4 步 · 挑一挑，打包，送出
+
+> **一句话：** `127.0.0.1` 上的一个页面列出条目；不想分享的取消勾选，填个代号、勾同意、按 Pack，一个 zip 落进下载，由你送出去。
+
+### 图上是什么
+
+- 本机页面列出三个条目，先都勾上；取消勾选其中一个。
+- 代号栏填上 `ljx`，同意框勾上；`Pack` 变成可点。
+- zip 里依次出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`，每个都带哈希。
+- 最后一行列出 zip 里永远没有的东西：选中的文字、翻译/改写、备注、会议、词典词条、服务地址、API key、错误信息。
+
+### 代入图上的数
+
+| 值 | 含义 |
+|---|---|
+| 1 到 32 | 代号长度；只能是字母、数字、`-` 和 `_` |
+| 3 | zip 的三部分：录音、`entries.jsonl`、`manifest.json` |
+| SHA-256 | 每个文件一个摘要，写进 manifest |
+| 16 kHz 单声道 PCM | `audio/<id>.wav` 里的录音格式 |
+
+### 代码里
+
+页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，再把 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数和设置快照写进 `manifest.json`（`collect-dictations.py:322-365`）。授权原文和导出字段声明在文件顶部（`collect-dictations.py:33,71-100`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
+
+### 接下来
+
+zip 是按塑造这些条目的设置打出来的。附录回到设置页，那些开关就在那里。
