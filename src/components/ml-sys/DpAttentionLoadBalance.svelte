@@ -45,6 +45,15 @@
     footZh: '不点名控制消息类型，只展示固定源码中的分支。',
     mobileFoot: 'Unnamed control type · pinned branch only.', mobileFootZh: '不点名类型 · 只画固定分支。',
     phaseCount: 4, desktopH: 600, phoneH: 850,
+  }, {
+    caption: 'SHORTEST_QUEUE exists in the enum, but its first request raises NotImplementedError.',
+    captionZh: 'SHORTEST_QUEUE 虽在枚举里，首个请求就抛出 NotImplementedError。',
+    title: 'A named option that is not implemented', titleZh: '有名字，但没有实现的选项',
+    mobileTitle: 'Named · not implemented', mobileTitleZh: '有名字 · 未实现',
+    foot: 'Pinned source only · no shortest-queue behavior inferred.',
+    footZh: '只依据固定源码 · 不推测 shortest-queue 行为。',
+    mobileFoot: 'Pinned failure branch · no inferred queue behavior.', mobileFootZh: '固定失败分支 · 不推测队列行为。',
+    phaseCount: 6, desktopH: 650, phoneH: 1020,
   }];
   let step = $state(0);
   $effect(() => {
@@ -99,6 +108,16 @@
   const messageWorkerPosition = (rank: number) => phone
     ? { x: 18 + (rank % 2) * 140, y: 490 + Math.floor(rank / 2) * 130, w: 124, h: 110 }
     : { x: 25 + rank * 172, y: 360, w: 150, h: 120 };
+  const failureCards = [
+    { title: 'CONFIG', titleZh: '配置', body: 'load_balance_method', bodyZh: 'load_balance_method', body2: '= SHORTEST_QUEUE', body2Zh: '= SHORTEST_QUEUE' },
+    { title: 'METHOD LOOKUP', titleZh: '方法查找', body: 'dispatching =', bodyZh: 'dispatching =', body2: 'shortest_queue_scheduler', body2Zh: 'shortest_queue_scheduler' },
+    { title: 'FIRST REQUEST', titleZh: '首个请求', body: 'TokenizedGenerateReqInput', bodyZh: 'TokenizedGenerateReqInput', body2: 'arrives at event_loop', body2Zh: '到达 event_loop' },
+    { title: 'FUNCTION BODY', titleZh: '函数体', body: 'raise NotImplementedError()', bodyZh: 'raise NotImplementedError()', body2: 'no worker send', body2Zh: '没有发送给 worker' },
+    { title: 'RUNNER CATCH', titleZh: 'runner 捕获', body: 'except Exception', bodyZh: 'except Exception', body2: 'logger.error → kill_parent_process', body2Zh: 'logger.error → kill_parent_process' },
+  ];
+  const failureCardPosition = (i: number) => phone
+    ? { x: 18, y: 130 + i * 120, w: 264, h: 100 }
+    : { x: 35, y: 130 + i * 88, w: 440, h: 72 };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -201,6 +220,31 @@
         {/each}
         <text x={W / 2} y={phone ? 790 : 540} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{t('request: 1 destination · control: 4 destinations', '请求：1 个去处 · 控制消息：4 个去处')}</text>
       {/if}
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('SHORTEST_QUEUE is a name in LoadBalanceMethod', 'SHORTEST_QUEUE 是 LoadBalanceMethod 里的名字')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('enum + lookup only select the function', '枚举和查找只选函数') : t('enum + lookup select a function; they do not implement it', '枚举和查找只选择函数，并不实现函数')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--eos)">■</tspan> {t('error raised by the selected function', '选中函数抛出的错误')}</text>
+        {#each failureCards as card, i}
+          {@const p = failureCardPosition(i)}
+          <g opacity={phase >= i ? 1 : 0} class="reveal">
+            <rect data-failure-card={i} x={p.x} y={p.y} width={p.w} height={p.h} rx="10" fill={i === 3 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={i === 3 ? 'var(--eos)' : 'var(--line)'} />
+            <text x={p.x + 14} y={p.y + 25} class="small strong">{t(card.title, card.titleZh)}</text>
+            <text x={p.x + 14} y={p.y + (phone ? 52 : 47)} class="tiny">{t(card.body, card.bodyZh)}</text>
+            <text x={p.x + 14} y={p.y + (phone ? 78 : 65)} class="tiny">{t(card.body2, card.body2Zh)}</text>
+          </g>
+        {/each}
+        <text x={phone ? 18 : 510} y={phone ? 730 : 150} class="small strong" opacity={phase >= 5 ? 1 : 0}>{t('workers · requests received', 'worker · 已收到请求')}</text>
+        {#each D.unevenRows as _, rank}
+          {@const x = phone ? 18 + (rank % 2) * 140 : 510}
+          {@const y = phone ? 760 + Math.floor(rank / 2) * 100 : 180 + rank * 90}
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+            <rect data-shortest-worker={rank} {x} {y} width={phone ? 124 : 175} height={phone ? 80 : 70} rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x={x + 12} y={y + 28} class="small strong">rank {rank}</text>
+            <text x={x + 12} y={y + 54} class="tiny">0 {t('received', '已收到')}</text>
+          </g>
+        {/each}
+        <text x={W / 2} y={phone ? 970 : 600} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t('request not sent · no queue-length choice happened', '请求未发送 · 没有发生队长选择')}</text>
+      {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -220,7 +264,8 @@
     figure[data-animation-step="0"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="1"] :is(.tiny, .small, .footnote),
     figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="3"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="3"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="4"] :is(.tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

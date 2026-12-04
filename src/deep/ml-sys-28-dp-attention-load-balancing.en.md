@@ -155,3 +155,39 @@ The stage does not invent a concrete control-message type. It shows only the pin
 Step 5 selects the other named configuration, `SHORTEST_QUEUE`, and follows the first request into its pinned failure branch.
 
 Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`.
+
+## Step 5 · A named option that is not implemented
+
+**One sentence.** Selecting `SHORTEST_QUEUE` binds a function whose entire request-handling body raises `NotImplementedError`, so the first tokenized request is not sent to any worker.
+
+### On the stage
+
+- `LoadBalanceMethod` contains the name `SHORTEST_QUEUE`, and initialization selects `shortest_queue_scheduler` from the dispatch lookup. Those steps only choose a function.
+- The first `TokenizedGenerateReqInput` reaches `event_loop` and calls that selected function.
+- The function body is `raise NotImplementedError()`. All four workers remain at zero received requests; no queue-length comparison occurs.
+- The outer runner catches `Exception`, calls `logger.error(msg)` and then `kill_parent_process()`.
+
+### Formula and symbols
+
+$$\operatorname{shortest\_queue\_scheduler}(req)\rightarrow \operatorname{NotImplementedError}$$
+
+$$\operatorname{received}_r=0\quad(r=0,1,2,3)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $req$ | First tokenized generate request | Constructed trigger for the pinned branch |
+| $\operatorname{received}_r$ | Requests sent to rank $r$ by this call | Zero on every rank |
+
+### The numbers on the stage
+
+There is no queue-length arithmetic to evaluate. The implementation contains no queue measurement, comparison or worker send in this function. The meaningful count is four workers with zero deliveries.
+
+### Scope
+
+The stage does not infer how shortest-queue routing might work. It also does not assign an exit code or claim that the parent has already exited. It shows only the pinned calls to `logger.error` and `kill_parent_process` after the exception escapes `event_loop`.
+
+### Next
+
+Step 6 closes by placing the implemented round-robin path, the padding arithmetic and this unimplemented alternative on one decision map.
+
+Sources: `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/managers/data_parallel_controller.py:35-177`, especially `shortest_queue_scheduler`, `event_loop` and `run_data_parallel_controller_process`.

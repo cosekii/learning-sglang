@@ -21,6 +21,8 @@ Step 3 keeps the same eight real rows and compares two constructed layouts. The 
 
 Step 4 follows the two branches in `data_parallel_controller.py:35-177`. A new `TokenizedGenerateReqInput` D goes only to rank 3, and the counter wraps from 3 to 0. An unnamed message outside `TokenizedGenerateReqInput` and `TokenizedEmbeddingReqInput` takes the `else` branch and is sent to all four workers without advancing that counter. The control message carries no constructed work rows in this step.
 
+Step 5 selects `SHORTEST_QUEUE` in the same pinned controller. Initialization can bind `shortest_queue_scheduler`, but the first tokenized request reaches a function body containing only `raise NotImplementedError()`. No worker receives that request and no queue-length choice occurs. The outer runner catches `Exception`, calls `logger.error(msg)` and then `kill_parent_process()`; this chapter does not infer an exit code or an unimplemented queue policy.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 follows the two branches in `data_parallel_controller.py:35-177`. A new `
 第 3 步保持同样八行真数据，对照两种构造布局。不均匀的 `[6,1,1,0]` 每卡需要 24 个缓冲区行，均匀的 `[2,2,2,2]` 只需要八行。两条柱共用 24 行刻度，真数据段等长，补格减少 `24 − 8 = 16` 行 / 每卡。均匀布局不是 controller 的迁移行为，也不是吞吐结果。
 
 第 4 步依据 `data_parallel_controller.py:35-177` 的两个分支。新的 `TokenizedGenerateReqInput` D 只进入 rank 3，计数器从 3 回绕到 0。另一种不点名的消息不属于 `TokenizedGenerateReqInput` 或 `TokenizedEmbeddingReqInput`，进入 `else` 分支并发给全部四个 worker，不让计数器前进。本步没有给控制消息构造工作行。
+
+第 5 步在同一固定 controller 中选择 `SHORTEST_QUEUE`。初始化可以绑定 `shortest_queue_scheduler`，但首个 tokenized 请求进入的函数体只有 `raise NotImplementedError()`。没有 worker 收到请求，也没有发生队长选择。外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，然后调用 `kill_parent_process()`；本章不推测退出码或未实现的队列策略。
 
 </details>

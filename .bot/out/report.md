@@ -5,14 +5,17 @@
 - **Step 2 机制与来源**：pinned `round_robin_scheduler` 先发送，再按四取模前进。A／B／C 的 6／1／1 个 prompt 位置逐相进入 rank 0／1／2，counter 走到 3；没有第四个请求，所以 rank 3 空闲，形成同一 `[6,1,1,0]`。来源为 `data_parallel_controller.py:35-177` 与 `scheduler.py:405-443`。
 - **Step 3 机制与来源**：同样八行真数据共用 24 行刻度。不均匀 `[6,1,1,0]` 的每卡缓冲区为 `8 real + 16 pad = 24`；构造的均匀 `[2,2,2,2]` 为 `8 real + 0 pad = 8`。蓝段等长，只有灰段改变；不把对照画成 controller 迁移或吞吐结果。
 - **Step 4 机制与来源**：A／B／C 后 counter 为 3。新 `TokenizedGenerateReqInput` D 带两个 prompt 位置，只到 rank 3 并回绕 counter 到 0；不点名的非 tokenized CTRL 进入 `else`，广播到四卡且 counter 不动。来源为 `data_parallel_controller.py:35-177`，没有虚构控制消息类型或工作行。
+- **Step 5 机制与来源**：`LoadBalanceMethod` 和 dispatch lookup 能选中 `shortest_queue_scheduler`，但函数体只有 `raise NotImplementedError()`。首个 tokenized 请求没有送达任何 worker，也没有队长比较；外层 runner 捕获后调用 `logger.error` 和 `kill_parent_process`，不虚构退出码或队列策略。
 - **作者定点复评，非协调 verdict**：R1 为「最大的一组有 6 行，其他组也要补齐到 6 行，所以 8 行真数据旁多了 16 行补格。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。首轮 transcript 发现 idle 与 pad 重叠，已把 idle 并入零行计数后复跑通过。
 - **Step 2 作者定点复评，非协调 verdict**：R1 为「程序按顺序把 A、B、C 发给 0、1、2 号卡；没有第四个请求，3 号卡就空着。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。
 - **Step 3 作者定点复评，非协调 verdict**：R1 为「同样八行真数据，大家都有两行就不用补；有一张卡有六行，其他卡也得补到六行。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。中文 KaTeX 下标已从 `\mathrm` 改为 `\text`，build 警告消失。
 - **Step 4 作者定点复评，非协调 verdict**：R1 为「普通请求只去一张卡，另一种控制消息会发给四张卡。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。
+- **Step 5 作者定点复评，非协调 verdict**：R1 为「这个选项虽然有名字，但第一个请求一来就报错，所以四张卡都没收到。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**、冷读洞 **0**。首轮手机长副标题已缩短并复测通过。
 - **硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **1 步、0 flags**；Step 1 readability、deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 1 的 360／390／430 px mobile 全过。ML 27 强化审计仍为 **63 状态、48/48 机制转变、`failures=[]`**，桌面 DP 末相条宽断言为 100。代表图 `.bot/out/ml28-shots/s1-en-final.png` 与 `s1-zh-phone-final.png` 已生成；当前模型不支持 PNG 输入，未目检或声称视觉通过。未运行真实 SGLang、模型、GPU、CI、全站回归或主人最终视觉验收。
 - **Step 2 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **2 步、0 flags**；Step 2 readability、两步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 2 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s2-en-final.png` 与 `s2-zh-phone-final.png` 已生成，未目检。
 - **Step 3 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **3 步、0 flags**；Step 3 readability、三步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 3 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s3-en-final.png` 与 `s3-zh-phone-final.png` 已生成，未目检。
-- **Step 4 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **4 步、0 flags**；Step 4 readability、四步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 4 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s4-en-final.png` 与 `s4-zh-phone-final.png` 已生成，未目检。下一步上演 `SHORTEST_QUEUE` 的 pinned 失败分支。
+- **Step 4 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **4 步、0 flags**；Step 4 readability、四步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 4 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s4-en-final.png` 与 `s4-zh-phone-final.png` 已生成，未目检。
+- **Step 5 硬门与证据**：`npm run build` **90 页**通过；Ch.28 transcript **5 步、0 flags**；Step 5 readability、五步 deep-check、正确 BASE 的 zh-check、全章英文和中文 Step 5 的 360／390／430 px mobile 全过。代表图 `.bot/out/ml28-shots/s5-en-final.png` 与 `s5-zh-phone-final.png` 已生成，未目检。下一步用同一决策图闭环，不留待答问题。
 
 ---
 
