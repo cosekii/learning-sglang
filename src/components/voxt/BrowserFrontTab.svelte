@@ -38,8 +38,8 @@
     captionZh: '录音时，读不到或非会议页就按 1、2、5 秒重读。切回前台马上读；离开名单只在之前关着时才恢复开关。',
   }];
   const ariaLabels = [{
-    en: "The picture builds a browser window whose address bar fills with meet.google.com and a page whose tree is marked a map, built when asked. A card on the right says app rules compare host and path, while the meeting check compares the host alone; the address is not kept and never sent to a model. A cost panel compares the browser with the tree off and then on with URL retries: CPU on one core goes from 71 to 79 percent and memory from 1,592 to 1,599 mebibytes, while p95 frame time stays 17.5 milliseconds; CPU and memory are medians of three samples.",
-    zh: '画面形成一个浏览器窗口：地址栏填上 meet.google.com，页面上标出树在被要求前是藏着的。右边一张卡片说应用规则比较域名和路径，会议检查只比域名；地址不留下来，也从不发给模型。下面一张代价表对照树关着和开着（开着时同时有地址重试）：一个核心的 CPU 从 71% 到 79%，内存从 1,592 到 1,599 MiB，而每帧时间仍是 17.5 毫秒。',
+    en: "The picture builds a browser window whose address bar fills with meet.google.com and a page whose tree is marked a map, built when asked. A card on the right says app rules compare host and path, while the meeting check compares the host alone; the address is not kept and never sent to a model. A cost panel compares the browser with the tree off and then on with URL retries: CPU on one core goes from 71 to 79 percent and memory from 1,592 to 1,599 mebibytes, while 19 of 20 frames are at or under 17.5 milliseconds; CPU and memory are the middle of three runs.",
+    zh: '画面形成一个浏览器窗口：地址栏填上 meet.google.com，页面上标出树在被要求前是藏着的。右边一张卡片说应用规则比较域名和路径，会议检查只比域名；地址不留下来，也从不发给模型。下面一张代价表对照树关着和开着（开着时同时有地址重试）：一个核心的 CPU 从 71% 到 79%，内存从 1,592 到 1,599 MiB，而 20 帧里有 19 帧不超过 17.5 毫秒。',
   }, {
     en: 'The picture builds in order: the switch is off with no page tree; the helper asks for AXManualAccessibility; Chrome rejects it; the helper asks for AXEnhancedUserInterface; the tree is on. A side note says Electron apps accept the first ask, Chromium browsers need the second, and the helper activates once and retries once per process.',
     zh: '画面按顺序形成：开关关着，没有页面树；helper 请求 AXManualAccessibility；Chrome 拒绝；helper 再请求 AXEnhancedUserInterface；树开了。旁边说明 Electron 应用接受第一种请求，Chromium 浏览器需要第二种，helper 每个进程切前台一次、重试一次。',
@@ -129,18 +129,19 @@
           {/if}
 
           {#if phase >= 4}
-            <rect x="20" y="344" width="680" height="150" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x="36" y="368" class="label">{t('WHAT THE TREE COSTS · 10,000-row page', '建树的代价 · 一万行页面')}</text>
+            <rect x="20" y="344" width="680" height="170" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="36" y="368" class="label">{t('OFF vs ON + URL RETRIES · 10,000-row page', '关着 vs 开着+地址重试 · 一万行页面')}</text>
             <rect x="36" y="382" width="300" height="96" rx="9" fill="var(--bg)" stroke="var(--line)" />
             <text x="52" y="404" class="detail">{t('OFF', '关着')}</text>
             <text x="52" y="426" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}%，占一个核心`)}</text>
             <text x="52" y="448" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_OFF_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
-            <text x="52" y="470" class="detail muted">{t(`frames ${VOXT_BROWSER_COST_FRAME_MS} ms`, `每帧 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
+            <text x="52" y="470" class="detail muted">{t(`19 of 20 frames ≤ ${VOXT_BROWSER_COST_FRAME_MS} ms`, `20 帧里 19 帧 ≤ ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
             <rect x="384" y="382" width="300" height="96" rx="9" fill="var(--bg)" stroke="var(--accent)" />
             <text x="400" y="404" class="detail">{t('ON + URL RETRIES', '开着 + 地址重试')}</text>
             <text x="400" y="426" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}%，占一个核心`)}</text>
             <text x="400" y="448" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
-            <text x="400" y="470" class="detail muted">{t(`frames ${VOXT_BROWSER_COST_FRAME_MS} ms · unchanged`, `每帧 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒 · 不变`)}</text>
+            <text x="400" y="470" class="detail muted">{t(`19 of 20 frames ≤ ${VOXT_BROWSER_COST_FRAME_MS} ms · unchanged`, `20 帧里 19 帧 ≤ ${VOXT_BROWSER_COST_FRAME_MS} 毫秒 · 不变`)}</text>
+            <text x="36" y="500" class="detail muted">{t('the right column also reads the URL; the difference covers both', '右边一列还读了地址；差是两者一起')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Chrome 158 · 10,000 rows · middle of three runs · one core = 100%.', 'Chrome 158 · 一万行 · 三次里取中间那次 · 一个核心算 100%。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: docs/chrome-accessibility-validation.md.', '出处：docs/chrome-accessibility-validation.md。')}</text>
@@ -165,8 +166,8 @@
             <text x="30" y="402" class="mono">{VOXT_BROWSER_DEMO_HOST}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="15" y="438" width="270" height="250" rx="12" fill="var(--bg)" stroke="var(--line)" />
-            <text x="30" y="462" class="label">{t('THE TREE COSTS', '建树的代价')}</text>
+            <rect x="15" y="438" width="270" height="290" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x="30" y="462" class="label">{t('OFF vs ON + URL RETRIES', '关着 vs 开着+地址重试')}</text>
             <text x="30" y="486" class="detail">{t('10,000-row page', '一万行页面')}</text>
             <text x="30" y="512" class="detail">{t('OFF', '关着')}</text>
             <text x="30" y="536" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_OFF_PCT}%，占一个核心`)}</text>
@@ -174,8 +175,9 @@
             <text x="30" y="588" class="detail accentText">{t('ON + URL RETRIES', '开着 + 地址重试')}</text>
             <text x="30" y="612" class="detail">{t(`CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}% of one core`, `CPU ${VOXT_BROWSER_COST_CPU_ON_PCT}%，占一个核心`)}</text>
             <text x="30" y="636" class="detail">{t(`memory ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · about 1.6 GB`, `内存 ${VOXT_BROWSER_COST_MEM_ON_MIB.toLocaleString('en-US')} MiB · 约 1.6 GB`)}</text>
-            <text x="30" y="660" class="detail muted">{t(`frames ${VOXT_BROWSER_COST_FRAME_MS} ms both`, `每帧都是 ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
+            <text x="30" y="660" class="detail muted">{t(`19 of 20 frames ≤ ${VOXT_BROWSER_COST_FRAME_MS} ms`, `20 帧里 19 帧 ≤ ${VOXT_BROWSER_COST_FRAME_MS} 毫秒`)}</text>
             <text x="30" y="684" class="detail muted">{t('middle of three runs · one core = 100%', '三次里取中间 · 一个核心算 100%')}</text>
+            <text x="30" y="714" class="detail muted">{t('right column also reads the URL', '右边还读了地址')}</text>
           {/if}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Chrome 158 · 10,000 rows · middle of 3 · one core = 100%', 'Chrome 158 · 一万行 · 三次取中间 · 一个核心 100%')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: chrome-accessibility-validation.md', '出处：chrome-accessibility-validation.md')}</text>

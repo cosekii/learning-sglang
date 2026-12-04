@@ -26,8 +26,8 @@
 | 3 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 | 4 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 2 | 20/20 |
 
-- **#1 = 2**：第 1 步先给代价：一万行页面上，树关到「开 + 地址重试」，一个核心 CPU 71%→79%、内存 1,592→1,599 MiB（并标「约 1.6 GB」给尺度），每帧 17.5 毫秒不变。台上不写 p95／中位数，脚注用「三次里取中间那次」说明；精确的 p95／中位数留在 deep。
-- **#2 = 2**：`AXManualAccessibility`／`AXEnhancedUserInterface` 作为「请求」的动作名出现，脚注说这是浏览器内部的隐藏开关；`ax-focus`／`ax-document`／`ax-weburl` 与 `AXWebArea`／`AXURL`／`AXDocument` 都在第 3 步脚注用大白话讲；应用规则与会议检查的区别在台上写明。
+- **#1 = 2**：第 1 步先给代价：一万行页面上，`关着` 与 `开着 + 地址重试` 对比，一个核心 CPU 71%→79%、内存 1,592→1,599 MiB（并标「约 1.6 GB」给尺度），`20 帧里 19 帧 ≤ 17.5 毫秒` 不变。面板标题写明两列是 `OFF vs ON + URL RETRIES`，台上再写「右边一列还读了地址；差是两者一起」；p95 用「20 帧里 19 帧」说清，中位数用「三次里取中间那次」，精确统计留在 deep。
+- **#2 = 2**：`AXManualAccessibility`／`AXEnhancedUserInterface` 作为「请求」的动作名出现，脚注说这是浏览器内部的隐藏开关；`ax-focus`／`ax-document`／`ax-weburl` 与 `AXWebArea`／`AXURL`／`AXDocument` 都在第 3 步脚注用大白话讲；应用规则与会议检查的区别在台上写明；`p95`／`MiB`／`of one core` 都在台上用「20 帧里 19 帧」「约 1.6 GB」「一个核心」讲清。
 - **#3 = 2**：400 节点、150 毫秒（台上），0.3 秒与 2 秒（第 2／3 步的「推算 · 图上没画」），1／2／5 秒与累计 0／1／3／8／13 秒（第 4 步台上），71→79%、1,592→1,599 MiB（第 1 步台上，标明中位数与 On + URL retries），都有出处或算式，deep 给 `文件:行号`。
 - **#6 = 2**：第 1 步把「树关着」和「开 + 地址重试」放在同一张代价表同尺度对照；第 4 步把 1／2／5 秒画在同一条累计时间刻度上（0、1、3、8、13 秒，间距按 1:2:5:5 验算）。
 - **#7 = 2**：第 1 步问地址为什么难拿，第 2 步建树，第 3 步找地址，第 4 步收尾（录音中重试、关开关）；末步收尾回到地址的两个读者。
@@ -47,11 +47,11 @@
 ## deep drawer 矩阵
 
 - `.bot/out/voxt27-drawer.mjs`：四步 × 英中 × 1440／360／390／430 px = **32 个 drawer 状态**。
-- 每个状态：抽屉是 `:modal`、展开、焦点进入面板；按 **6 次 Tab** 都留在面板内；`.deep-body` 与页面横溢为 0；无 KaTeX error；桌面抽屉打开时可见 SVG 文字 ≥10 CSS px，caption 桌面 ≤3 行、手机 ≤5 行；**先在打开状态截图**，再按 Escape，断言关闭并把焦点还给 Deep dive 按钮。全部 `failures=[]`。
+- 每个状态：抽屉是 `:modal`、展开，**打开后未按 Tab 之前**就断言焦点已在面板内；再按 **6 次 Tab**，每次都留在面板内；`.deep-body` 与页面横溢为 0；无 KaTeX error；桌面抽屉打开时可见 SVG 文字 ≥10 CSS px，caption 桌面 ≤3 行、手机 ≤5 行；**先在打开状态截图**，再按 Escape，断言关闭并把焦点还给 Deep dive 按钮。全部 `failures=[]`。
 
 ## 硬门（`ready: true` 的临时树）
 
-- `npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `e4a277532174c4d4bc6f54f56d84a16fc22988f2b246435197a729f809482a59`、**4 步 0 flags**；`readability` 4 步 **0 机械问题**；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27` 与 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 no layout breaks。
+- `npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `62ecec00254a63e52dc01e857e82ce93a38262f9a8a16e34b0a38deb90787e63`、**4 步 0 flags**；`readability` 4 步 **0 机械问题**；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27` 与 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 no layout breaks。
 - 第 26 章接缝：因为本章仍是 `ready:false`，设置页末步 caption、舞台收尾、ARIA 与双语 deep `Next` **保持闭卷**（「全书结束，没有下一章的问题」），不向读者介绍一个没有链接的草稿；`readability` 7 步 0 机械问题，`mobile ONLY=26` 与 `STEP=7 LANG=zh` 在 360／390／430 px 均通过。
 - 最终树把 `dictation-collection` 与本章都保持 `ready: false`；`ONLY=27` 的 roster 选择器在最终树会按设计跳过本章。
 

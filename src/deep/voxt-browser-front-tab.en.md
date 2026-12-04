@@ -6,7 +6,7 @@
 
 - A browser window: its address bar fills with `meet.google.com`, and the page below is marked `page tree: a map, built when asked`; asking may take about 2 s, an observation, not a bound.
 - A card on the right: app rules compare host and path; the meeting check compares the host only; the address is not kept and never sent to a model.
-- A cost panel compares the browser with the tree off and then `ON + URL RETRIES`: CPU on one core `71% → 79%` and memory `1,592 → 1,599 MiB`, both the median of three samples; p95 frame time `17.5 ms` both.
+- A cost panel compares the browser with the tree off and then `ON + URL RETRIES`: CPU on one core `71% → 79%` and memory `1,592 → 1,599 MiB`, both the median of three samples; 19 of 20 frames at or under `17.5 ms`. The difference covers the tree and the URL reads together.
 
 ### The numbers on the stage
 
@@ -16,11 +16,11 @@
 | about 2 s | how long Chrome may take to build the page tree after being asked (observed, not a bound) |
 | 71% → 79% | CPU of one core, tree off → on + URL retries, median of three samples |
 | 1,592 → 1,599 MiB | Chrome's RSS sum, same two cells, median of three samples |
-| 17.5 ms | p95 frame time, unchanged |
+| 17.5 ms | p95 frame time: 19 of 20 frames at or under it, unchanged |
 
 ### In code
 
-A browser's front tab is read with Accessibility only, no AppleScript, so the user never grants per-browser Automation consent (`Voxt/docs/helper-protocol.md` §4; the decision is recorded in `Voxt/docs/behavior.md` §4.6). The address serves two readers. App-enhancement rules match `host + path`: `Address` keeps both and `MatchPattern` globs the joined string (`Voxt/internal/appctx/url.go:11-20,152-164`). Meeting detection uses `meetdetect.Web`, which compares the host alone. The address is not kept and never sent to a model (`helper-protocol.md` §4). Chromium builds a page's accessibility tree only when a client asks, and Chrome may take two seconds to build it (`helper-protocol.md:132`; `FrontApps.swift:12-15`). The cost is measured in `Voxt/docs/chrome-accessibility-validation.md`: each cell is p95 frame ms / CPU % of one core / RSS sum MiB, using the median of three samples (line 19), and the on column is `On + URL retries` (line 21). On a 10,000-row page, Chrome 158 read 71.21% of one core and a 1,592.3 MiB RSS sum with the tree off, and 79.18% and 1,598.7 MiB with it on plus URL retries; p95 frame time stayed 17.5 ms. One core is 100%, the memory is an RSS sum that counts shared pages more than once, and the samples are short and synthetic, not a leak test.
+A browser's front tab is read with Accessibility only, no AppleScript, so the user never grants per-browser Automation consent (`Voxt/docs/helper-protocol.md` §4; the decision is recorded in `Voxt/docs/behavior.md` §4.6). The address serves two readers. App-enhancement rules match `host + path`: `Address` keeps both and `MatchPattern` globs the joined string (`Voxt/internal/appctx/url.go:11-20,152-164`). Meeting detection uses `meetdetect.Web`, which compares the host alone. The address is not kept and never sent to a model (`helper-protocol.md` §4). Chromium builds a page's accessibility tree only when a client asks, and Chrome may take two seconds to build it (`helper-protocol.md:132`; `FrontApps.swift:12-15`). The cost is measured in `Voxt/docs/chrome-accessibility-validation.md`: each cell is p95 frame ms / CPU % of one core / RSS sum MiB, using the median of three samples (line 19), and the on column is `On + URL retries` (line 21). On a 10,000-row page, Chrome 158 read 71.21% of one core and a 1,592.3 MiB RSS sum with the tree off, and 79.18% and 1,598.7 MiB with it on plus URL retries; p95 frame time stayed 17.5 ms (19 of 20 frames at or under it). One core is 100%, the memory is an RSS sum that counts shared pages more than once, and the samples are short and synthetic, not a leak test.
 
 ### Next
 

@@ -7795,3 +7795,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **最终树与边界**：已把 `browser-front-tab` 设回 `ready: false`，最终树 `npm run build` 仍 92 页；`ONLY=27` 的 roster 门在最终树按设计跳过本章，所以本章的 transcript／mobile／deep-check 只能在临时 `ready:true` 树上跑，评分卡已写明。视觉 R6／#4／#5 仍 unrun，等有图像能力的复审后才能改 ready。自起 dev server 在 4745，收尾停止；删除本轮生成的 `http:/` 残留。
 
 **本轮总结（≤5 行）**：lane d 修完第二轮回审：Step 1 去掉 `only the host`／`最多 2 秒` 与 plan 的旧口径，Step 2／4 的 ARIA 与 caption 补上 activation/retry、录音前提与 unreadable 分支，引用改为 `helper-protocol.md:132`，因本章仍草稿把 Ch.26 接缝恢复闭卷，第 1 步代价改用「of one core／about 1.6 GB／middle of three runs」。舞台审计扩到 aria 与禁用旧串后 24 entries／48 状态、drawer 32 状态均 `failures=[]`，桌面最低 10.613 CSS px；临时 `ready:true` 树 build 92 页、transcript `e4a27753…`、readability／deep-check 27／zh-check／mobile 全过。最终树保持 `ready:false`，视觉 R6／#4／#5 仍待有图像能力的复审。
+
+## 2026-12-03 · lane d · 复审修正三：Voxt 27 的 README 草稿行、帧时间口径、代价面板边界与 drawer 焦点
+
+- **触发与范围**：复审在 `6e3f1272` 指出四项，均已处理。开始 HEAD＝`origin/tutorials`＝`6e3f1272`。只改本章组件、双语 deep、MDX、`transcript/README.md`、生成 transcript、评分卡、两个审计脚本和本报告；第 1 本受保护英文、其他书与 `.bot/memory/` 未动。按复审要求**继续本章**，不另开单元。
+- **① README 草稿行**：`transcript/README.md` 恢复第 25 章 `dictation-collection (draft, pending visual review)` 行，并保留第 27 章草稿行；25、26、27 三行现在都在。
+- **② 帧时间口径**：第 1 步可见文字由 `frames 17.5 ms`／`每帧 17.5 毫秒` 改为 `19 of 20 frames ≤ 17.5 ms`／`20 帧里 19 帧 ≤ 17.5 毫秒`，保留「三次里取中间那次」的三次采样范围；ARIA、transcript、MDX、双语 deep 与评分卡同步。deep 保留 p95 并注明「20 帧里 19 帧不超过它」。
+- **③ 代价面板**：标题由 `WHAT THE TREE COSTS`／`建树的代价` 改为 `OFF vs ON + URL RETRIES`／`关着 vs 开着+地址重试`，台上加一行「右边一列还读了地址；差是两者一起」／`right column also reads the URL`；桌面与手机面板加高容纳该行。
+- **④ drawer 焦点**：`.bot/out/voxt27-drawer.mjs` 在打开抽屉、按任何 Tab 之前先断言 `document.activeElement` 已在 `.deep-panel` 内，再按 6 次 Tab 断言仍在内；截图仍在打开态、Escape 关闭前拍。
+- **硬门（`ready: true` 临时树）**：`npm run build` **92 页**；`BOOK=voxt ONLY=27 transcript` 连续两次 SHA-256 均为 `62ecec00254a63e52dc01e857e82ce93a38262f9a8a16e34b0a38deb90787e63`、4 步 0 flags；`readability` 4 步 0 机械问题；`deep-check 27` ok；`zh-check 27` all clear；`mobile ONLY=27` 与 `STEP=1/2/3/4 LANG=zh` 在 360／390／430 px 均 no layout breaks。舞台审计 **24 entries／48 状态**、drawer **32 状态**，均 `failures=[]`，桌面最低 10.613 CSS px。
+- **视觉仍未完成**：本模型与子代理都拿不到图像输入，无法做复审要求的「四步 early／final 图像冷读」。因此本章保持 `ready:false`，R6／#4／#5 仍 unrun，不把 DOM／几何当视觉通过；只有有图像能力的复审完成四步冷读后才考虑 `ready:true`。最终树 build 仍 92 页；`ONLY=27` 的 roster 门在最终树按设计跳过本章，故 transcript／mobile／deep-check 的 27 只在临时 `ready:true` 树上跑。
+- **清理与复看**：自起 dev server 在 4746，收尾停止；审计脚本关闭自起的 headless Chrome；删除本轮生成的 `http:/` 残留。代表图：`.bot/out/voxt27-audit/s1-en-desktop-direct-final.png`、`s4-en-desktop-direct-final.png`、`s4-zh-390-direct-final.png`；本地地址：`http://localhost:4321/learning-sglang/voxt/ch/browser-front-tab/`。
+
+**本轮总结（≤5 行）**：lane d 继续 Voxt 27 草稿：README 恢复第 25 章草稿行并保留 27；帧时间改为「20 帧里 19 帧 ≤ 17.5 毫秒」并保留三次采样；代价面板改为 `OFF vs ON + URL RETRIES` 并写明差含读地址；drawer 审计在按 Tab 前先断言焦点已进入面板。临时 `ready:true` 树 build 92 页、transcript `62ecec00…`、readability／deep-check 27／zh-check／mobile 全过，舞台 24 entries／48 状态与 drawer 32 状态均 `failures=[]`。本章仍 `ready:false`，视觉 R6／#4／#5 待有图像能力的复审；截图 `.bot/out/voxt27-audit/s4-zh-390-direct-final.png`，本地 `http://localhost:4321/learning-sglang/voxt/ch/browser-front-tab/`。
