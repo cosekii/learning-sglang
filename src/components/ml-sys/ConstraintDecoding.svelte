@@ -340,7 +340,7 @@
           <text x={W / 2} y={phone ? 650 : 620} text-anchor="middle" class="result">{t('serial', '串行')} = 8 + 12 + 1 + 1 = {T.longSerialMs} ms</text>
           <text x={W / 2} y={phone ? 690 : 656} text-anchor="middle" class="result">{t('overlap', '重叠')} = max(8, 12) + 1 + 1 = {T.longOverlapMs} ms</text>
           <text x={W / 2} y={phone ? 740 : 682} text-anchor="middle" class="result">{t('exposed', '露出')} = 12 − 8 = {T.exposedMaskMs} ms</text>
-          <text x={W / 2} y={phone ? 800 : 708} text-anchor="middle" class="small strong">{t('Apply still waits for the mask endpoint.', 'apply 仍要等待 mask 终点。')}</text>
+          <text x={W / 2} y={phone ? 800 : 700} text-anchor="middle" class="small strong">{t('Apply still waits for the mask endpoint.', 'apply 仍要等待 mask 终点。')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
