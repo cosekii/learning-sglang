@@ -38,3 +38,48 @@ This step shows a parsing problem, not a semantic error. A valid JSON value can 
 Step 2 masks invalid vocabulary entries before the sampler chooses the next token, and counts the naive full-vocabulary work.
 
 Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/constraint-decoding/readme.md:6-20`; `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/start/constrained_decoding.md:5-9`.
+
+## Step 2 · Mask first, then sample
+
+**One sentence.** Setting invalid logits to $-\infty$ gives them zero probability after softmax, while the naive approach checks every vocabulary entry at every generated token.
+
+### On the stage
+
+- After the prefix `{"ok":`, the toy rule accepts `true` and `false`. The other four toy tokens are invalid.
+- The finite logits are constructed. Invalid entries change to $-\infty$ before sampling; their probability becomes zero.
+- The two valid logits are both zero, so each valid token has probability $1/2$ after masking.
+- The source article's Llama-3 example has 128,000 vocabulary entries. Four generated tokens require $4\times128,000=512,000$ naive checks.
+
+### Formula and symbols
+
+$$p_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\qquad z_i=-\infty\implies p_i=0$$
+
+$$C_{naive}=V\times T=128,000\times4=512,000$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $z_i$ | Logit for token $i$ after masking | Constructed toy values and `masked_fill_` |
+| $p_i$ | Probability after softmax | Sampling stage |
+| $V$ | Vocabulary size | Source article's 128,000-token example |
+| $T$ | Generated token count | Four for this cost example |
+| $C_{naive}$ | Full-vocabulary checks before optimization | $V\times T$ |
+
+### The numbers on the stage
+
+| Token | Logit before | Logit after | Probability after |
+|---|---:|---:|---:|
+| `true` | 0 | 0 | $1/2$ |
+| `false` | 0 | 0 | $1/2$ |
+| `tru`, `Paris`, `}`, `"` | 4, 3, 2, 1 | $-\infty$ | 0 |
+
+The implementation applies a bit mask to the full logits with `masked_fill_(bit_masks == 0, float("-inf"))`. It does not first create a short candidate list and then edit those probabilities. Softmax and sampling happen after the grammar mask.
+
+### Scope
+
+The 512,000 count measures naive checks, not elapsed time or XGrammar's optimized work. Tokenization of a real JSON string and partial-token cases are **not expanded in this deep dive**.
+
+### Next
+
+Step 3 maps three optimizations: cache local decisions, retain parent parsing state, and overlap independent CPU and GPU work.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/constraint-decoding/readme.md:12-22`; `mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97`, `docs/start/constrained_decoding.md:5-9`, `python/xgrammar/kernels/apply_token_bitmask_inplace_torch.py:6-20`; `sgl-project/sglang@0dcc48f9fbba47e316cc5e78fe8847a039b87761`, `python/sglang/srt/layers/sampler.py:262-290`.

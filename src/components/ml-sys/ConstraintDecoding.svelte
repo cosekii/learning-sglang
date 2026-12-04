@@ -18,6 +18,14 @@
     foot: 'Constructed outputs · not a model failure-rate measurement.', footZh: '构造输出 · 不是模型失败率实测。',
     mobileFoot: 'Constructed outputs · not a measured rate.', mobileFootZh: '构造输出 · 不是实测比率。',
     phaseCount: 5, desktopH: 660, phoneH: 820,
+  }, {
+    caption: 'A mask sets invalid logits to −∞ before sampling. Naive checking touches all 128,000 tokens each step.',
+    captionZh: 'mask 在采样前把不合法 logit 设为 −∞。朴素检查每步都要碰 128,000 个 token。',
+    title: 'Mask first, then sample', titleZh: '先遮住，再采样',
+    mobileTitle: 'Mask first · then sample', mobileTitleZh: '先遮住 · 再采样',
+    foot: 'Six toy entries · 128,000-token source example · no runtime measured.', footZh: '6 个教学词表项 · 128,000 来自来源例 · 未测运行时间。',
+    mobileFoot: 'Toy vocabulary · runtime not measured.', mobileFootZh: '教学词表 · 未测运行时间。',
+    phaseCount: 5, desktopH: 740, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -82,6 +90,38 @@
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 652 : 548} text-anchor="middle" class="result">{t(`${T.invalidExamples} of ${T.totalExamples} outputs fail the parser`, `3 个输出有 ${T.invalidExamples} 个被 parser 拒绝`)}</text>
           <text x={W / 2} y={phone ? 704 : 598} text-anchor="middle" class="small strong">{t('Next: how can decoding reject an invalid token first?', '下一步：怎样在解码时先拒绝不合法 token？')}</text>
+        </g>
+      {/if}
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y={phone ? 50 : 58} class="label">{phone ? t('6 toy entries · valid: true / false', '6 个教学项 · 合法：true / false') : t('6 toy entries from a 128,000-token vocabulary · prefix {"ok":', '128,000-token 词表中的 6 个教学项 · 前缀 {"ok":')}</text>
+        {#if phone}<text x="18" y="72" class="tiny">{t('after the prefix {"ok":', '在前缀 {"ok": 之后')}</text>{/if}
+        <text x={phone ? 30 : 60} y="100" class="tiny strong">token</text>
+        <text x={phone ? 120 : 280} y="100" class="tiny strong">logit</text>
+        <text x={phone ? 180 : 430} y="100" class="tiny strong">{phone ? t('after', '后') : t('masked', 'mask 后')}</text>
+        <text x={phone ? 252 : 640} y="100" text-anchor="end" class="tiny strong">{phone ? t('prob', '概率') : t('probability', '概率')}</text>
+        {#each [
+          { token: 'true', before: '0', after: '0', prob: '0.5', valid: true },
+          { token: 'false', before: '0', after: '0', prob: '0.5', valid: true },
+          { token: 'tru', before: '4', after: '−∞', prob: '0', valid: false },
+          { token: 'Paris', before: '3', after: '−∞', prob: '0', valid: false },
+          { token: '}', before: '2', after: '−∞', prob: '0', valid: false },
+          { token: '"', before: '1', after: '−∞', prob: '0', valid: false },
+        ] as item, i}
+          {@const y = phone ? 122 + i * 68 : 122 + i * 62}
+          <rect data-vocab-row={item.token} x={phone ? 20 : 40} {y} width={phone ? 260 : 640} height={phone ? 54 : 48} rx="7" fill={item.valid ? 'var(--accent-soft)' : phase >= 1 ? 'var(--bg)' : 'var(--panel)'} stroke={item.valid ? 'var(--accent)' : phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
+          <text x={phone ? 30 : 60} y={y + 30} class="mono">{item.token}</text>
+          <text x={phone ? 120 : 280} y={y + 30} class="mono">{item.before}</text>
+          <text data-masked-logit={item.token} x={phone ? 180 : 430} y={y + 30} class="mono">{phase >= 1 ? item.after : '?'}</text>
+          <text data-token-probability={item.token} x={phone ? 252 : 640} y={y + 30} text-anchor="end" class="mono">{phase >= 2 ? item.prob : '?'}</text>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 60} y={phone ? 570 : 540} width={phone ? 260 : 600} height="110" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 604 : 574} text-anchor="middle" class="small strong">{t('NAIVE FULL-VOCABULARY CHECKS', '朴素全词表检查')}</text>
+          <text x={W / 2} y={phone ? 644 : 620} text-anchor="middle" class="result">{T.vocabSize.toLocaleString('en-US')} × {T.generatedTokens} = {T.naiveChecks.toLocaleString('en-US')}</text>
+          <text x={W / 2} y={phone ? 670 : 650} text-anchor="middle" class="tiny">{t('checks per token × generated tokens', '每 token 检查数 × 生成 token 数')}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 772 : 700} text-anchor="middle" class="small strong">{t('Next: which checks can be avoided?', '下一步：哪些检查可以不做？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

@@ -38,3 +38,48 @@ $$N_{bad}=N_{malformed}+N_{trailing}=1+1=2$$
 第 2 步在 sampler 选择下一个 token 前遮住不合法词表项，并计算朴素全词表检查的工作量。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/constraint-decoding/readme.md:6-20`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/start/constrained_decoding.md:5-9`。
+
+## 第 2 步 · 先遮住，再采样
+
+**一句话。** 把不合法 logit 设为 $-\infty$ 后，softmax 给它们的概率是 0；朴素方法则每生成一个 token 都检查整个词表。
+
+### 图上是什么
+
+- 在前缀 `{"ok":` 后，教学规则接受 `true` 和 `false`，其余 4 个教学 token 不合法。
+- 有限 logit 都是构造值。不合法项在采样前变为 $-\infty$，概率变为 0。
+- 两个合法 logit 都是 0，所以遮住其他项后，它们的概率各为 $1/2$。
+- 来源文章的 Llama-3 例有 128,000 个词表项。生成 4 个 token 需要 $4\times128,000=512,000$ 次朴素检查。
+
+### 公式与符号
+
+$$p_i=\frac{e^{z_i}}{\sum_j e^{z_j}},\qquad z_i=-\infty\implies p_i=0$$
+
+$$C_{naive}=V\times T=128,000\times4=512,000$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $z_i$ | token $i$ 被 mask 后的 logit | 构造教学值与 `masked_fill_` |
+| $p_i$ | softmax 后的概率 | 采样阶段 |
+| $V$ | 词表大小 | 来源文章的 128,000-token 例 |
+| $T$ | 生成的 token 数 | 本成本例的 4 个 |
+| $C_{naive}$ | 优化前的全词表检查数 | $V\times T$ |
+
+### 代入图上的数
+
+| token | 原 logit | mask 后 logit | mask 后概率 |
+|---|---:|---:|---:|
+| `true` | 0 | 0 | $1/2$ |
+| `false` | 0 | 0 | $1/2$ |
+| `tru`、`Paris`、`}`、`"` | 4、3、2、1 | $-\infty$ | 0 |
+
+实现用 `masked_fill_(bit_masks == 0, float("-inf"))` 把 bit mask 应用到完整 logits，不是先列出短候选表再修改候选概率。softmax 和采样发生在 grammar mask 之后。
+
+### 范围
+
+512,000 是朴素检查次数，不是耗时，也不是 XGrammar 优化后的工作量。真实 JSON 字符串的分词和跨规则边界的部分 token **不在本步展开**。
+
+### 接下来
+
+第 3 步给出三种优化的地图：缓存局部判断、保留父解析状态、重叠独立的 CPU 和 GPU 工作。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/constraint-decoding/readme.md:12-22`；`mlc-ai/xgrammar@e8c7448bd3bec1286fce0a7085535f0e2d6c3e97` 的 `docs/start/constrained_decoding.md:5-9`、`python/xgrammar/kernels/apply_token_bitmask_inplace_torch.py:6-20`；`sgl-project/sglang@0dcc48f9fbba47e316cc5e78fe8847a039b87761` 的 `python/sglang/srt/layers/sampler.py:262-290`。
