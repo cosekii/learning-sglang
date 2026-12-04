@@ -27,6 +27,15 @@
     footZh: '构造基线 · 一组走完两段，下一组才开始。',
     mobileFoot: 'Constructed baseline · one group at a time.', mobileFootZh: '构造基线 · 一次一组。',
     phaseCount: 10, desktopH: 600, phoneH: 700,
+  }, {
+    caption: 'A microbatch is a small request group. After A leaves stage 0, B starts there.',
+    captionZh: 'microbatch 是一小组请求。A 离开 stage 0 后，B 就能开始。',
+    title: 'Start B while A uses the next stage', titleZh: 'A 去下一段时，B 开始',
+    mobileTitle: 'A hands off · B starts', mobileTitleZh: 'A 交接 · B 开始',
+    foot: 'Constructed microbatches · each contains different requests · communication excluded.',
+    footZh: '构造 microbatch · 各组装不同请求 · 不计通信。',
+    mobileFoot: 'Different requests · communication excluded.', mobileFootZh: '不同请求 · 不计通信。',
+    phaseCount: 5, desktopH: 600, phoneH: 700,
   }];
   let step = $state(0);
   $effect(() => {
@@ -49,7 +58,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1].includes(index);
+  const repeats = (index: number) => [0, 1, 2].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -82,6 +91,13 @@
   const serialSlotIds = Array.from({ length: C.serialSlots }, (_, i) => i);
   const serialState = (stage: number, slot: number) => phase <= slot ? 'waiting' : slot % 2 === stage ? 'compute' : 'idle';
   const serialValue = (stage: number, slot: number) => phase <= slot ? '' : slot % 2 === stage ? D.microbatches[Math.floor(slot / 2)] : '·';
+  const previewSlotIds = [0, 1, 2];
+  const previewState = (stage: number, slot: number) => phase <= slot ? 'waiting' : stage === 1 && slot === 0 ? 'idle' : 'compute';
+  const previewValue = (stage: number, slot: number) => {
+    if (phase <= slot) return '';
+    if (stage === 1 && slot === 0) return '·';
+    return D.microbatches[slot - stage];
+  };
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -136,6 +152,29 @@
         <g opacity={phase >= 9 ? 1 : 0} class="reveal">
           <text data-serial-count x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{C.usefulJobs} {t('compute', '格计算')} + {C.serialCapacity - C.usefulJobs} {t('idle', '格空闲')} = {C.serialCapacity} {t('stage-slots', '个 stage 格')}</text>
           <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('Where could B start earlier?', 'B 可以提早从哪里开始？')}</text>
+        </g>
+      {/if}
+
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('microbatch = a small request group', 'microbatch = 一小组请求') : t('microbatch = a small group of different requests', 'microbatch = 由不同请求组成的一小组')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('A goes to S1 · B starts at S0', 'A 到 S1 · B 到 S0') : t('A’s boundary activation reaches S1 · B starts at S0', 'A 的边界激活到 S1 · B 开始到 S0')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('compute', '计算')} <tspan fill="var(--muted)">■</tspan> {t('idle', '空闲')}</text>
+        {#each [0, 1] as stage}
+          {@const rowY = phone ? 175 + stage * 180 : 165 + stage * 150}
+          <text x={phone ? 18 : 30} y={rowY + 44} class="small strong">GPU {stage}</text>
+          <text x={phone ? 18 : 30} y={rowY + 68} class="tiny">S{stage}</text>
+          {#each previewSlotIds as slot}
+            {@const state = previewState(stage, slot)}
+            {@const value = previewValue(stage, slot)}
+            {@const x = (phone ? 66 : 225) + slot * (phone ? 76 : 140)}
+            <text x={x + (phone ? 32 : 62)} y={rowY - 10} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `片 ${slot + 1}`)}</text>
+            <rect data-preview-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 64 : 125} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <text x={x + (phone ? 32 : 62)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
+          {/each}
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text data-preview-overlap x={W / 2} y={phone ? 585 : 525} text-anchor="middle" class="result">{t('Slots 2 and 3 · both GPUs compute', '第 2、3 片 · 两张 GPU 同时计算')}</text>
+          <text x={W / 2} y={phone ? 625 : 560} text-anchor="middle" class="small">{t('What happens after D enters stage 0?', 'D 进入 stage 0 后会怎样？')}</text>
         </g>
       {/if}
 

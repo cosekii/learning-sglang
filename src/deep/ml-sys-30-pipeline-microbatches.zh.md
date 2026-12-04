@@ -75,3 +75,40 @@ $$T_{\mathrm{serial}}=4\times2=8,\qquad C_{\mathrm{serial}}=2\times8=16,\qquad I
 第 3 步把每一小组请求叫作 microbatch，让 A 进入 stage 1 时，B 进入 stage 0。
 
 出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2，`course-material/ch/part3/第4章_横向扩展.md:142-150`。
+
+## 第 3 步 · A 去下一段时，B 开始
+
+**一句话。** A 离开 stage 0 后，A 用 stage 1 时，B 可以同时用 stage 0。
+
+### 图上是什么
+
+- microbatch 是由不同请求组成的一小组。A、B、C 就是这样的三组。
+- 第 1 片，stage 0 计算 A，stage 1 空闲。第 2 片，stage 0 计算 B，stage 1 计算 A。第 3 片，stage 0 计算 C，stage 1 计算 B。
+- 每一相显示一片。第 2、3 片的蓝格说明两张 GPU 同时计算。
+- A 的层输出作为激活跨过边界。这张图不给传输另算时间。
+
+### 公式 + 符号表
+
+$$s=p+i$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $i$ | 从 0 开始的 microbatch 编号 | A 是 0，B 是 1，C 是 2 |
+| $p$ | 从 0 开始的 PP stage 编号 | S0 是 0，S1 是 1 |
+| $s$ | 这组到这片的从 0 开始时间片编号 | 由 $p+i$ 推出 |
+
+公式只用于本例已经画出的 stage 和时间片。
+
+### 代入图上的数
+
+A 到 S1 时，$i=0,p=1$，所以 $s=1$，对应图上从 1 数起的第 2 片。B 到 S0 时，$i=1,p=0$，也得到 $s=1$，所以两组在第 2 片同时计算。C 到 S0 时，$i=2,p=0$，所以 $s=2$；同一片 B 到 S1 也有 $i=1,p=1,s=2$。
+
+### 说明
+
+stage 0 把 A 的边界激活交出去后，不用等 A 走完整个模型，就能开始 B。这些 microbatch 装着不同请求，本步没有虚构同一请求未来的 token。
+
+### 接下来
+
+第 4 步加入 D，跟着这张日程走到最后一个 stage 的最后一片。
+
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.2–5.3，`course-material/ch/part3/第4章_横向扩展.md:148-150,163`。

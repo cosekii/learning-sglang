@@ -17,6 +17,8 @@ Step 1 constructs an eight-layer model on two GPUs. Pipeline parallelism (PP) as
 
 Step 2 runs all four groups without overlap. The order is `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`, so the schedule takes `4 × 2 = 8` slots. Its two rows contain `2 × 8 = 16` stage-slots: eight useful jobs and eight idle cells. This constructed baseline is not SGLang's normal PP schedule. Sources: the same course section, lines 142–150.
 
+Step 3 names each small request group a microbatch. Slot 1 computes A on S0. Slot 2 computes B on S0 and A on S1; slot 3 computes C on S0 and B on S1. Both GPUs work in slots 2 and 3. Each microbatch contains different requests, and boundary communication still costs nothing in the constructed grid. Sources: the same course section, lines 148–150 and 163.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -27,6 +29,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 1 步构造一个放在两张 GPU 上的八层模型。Pipeline parallelism（PP）把连续几层分给一个 stage：GPU 0 负责第 1–4 层，GPU 1 负责第 5–8 层。每段保存自己层的权重和 KV，并把边界激活传给下一段。请求组 A 在每段需要一格计算，所以 `2 × 2` 网格里有两格计算和两格空闲。每段计算都假设为一片，不计通信。这是只含前向的教学网格，不是 SGLang trace 或计时结果。来源：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §5.1–5.2，`course-material/ch/part3/第4章_横向扩展.md:132-148`。
 
 第 2 步让四组请求依次走完，不重叠计算。顺序是 `A@S0 → A@S1 → B@S0 → B@S1 → C@S0 → C@S1 → D@S0 → D@S1`，所以要 `4 × 2 = 8` 片。两行共有 `2 × 8 = 16` 个 stage 格，其中八格有效工作、八格空闲。这条构造基线不是 SGLang 的正常 PP 日程。来源：同一课程小节的第 142–150 行。
+
+第 3 步把每一小组请求叫作 microbatch。第 1 片，S0 计算 A；第 2 片，S0 计算 B、S1 计算 A；第 3 片，S0 计算 C、S1 计算 B。第 2、3 片里两张 GPU 都在工作。每个 microbatch 装着不同请求，构造网格仍不计边界通信。来源：同一课程小节的第 148–150、163 行。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

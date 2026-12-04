@@ -75,3 +75,40 @@ The baseline holds the next group until the current group finishes every stage. 
 Step 3 names each small request group a microbatch and lets B enter stage 0 as A enters stage 1.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.2, `course-material/ch/part3/第4章_横向扩展.md:142-150`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 3 · Start B while A uses the next stage
+
+**One sentence.** After A leaves stage 0, B can use stage 0 while A uses stage 1.
+
+### On the stage
+
+- A microbatch is a small group of different requests. A, B and C are three such groups.
+- Slot 1 computes A on stage 0 and leaves stage 1 idle. Slot 2 computes B on stage 0 and A on stage 1. Slot 3 computes C on stage 0 and B on stage 1.
+- Each phase reveals one slot. Blue cells show both GPUs computing in slots 2 and 3.
+- A's layer outputs cross the boundary as its activation. The grid does not assign that transfer a time cost.
+
+### Formula and symbols
+
+$$s=p+i$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $i$ | Zero-based microbatch index | A is 0, B is 1, C is 2 |
+| $p$ | Zero-based PP-stage index | S0 is 0, S1 is 1 |
+| $s$ | Zero-based slot where that group reaches that stage | Derived from $p+i$ |
+
+The formula applies while the group and stage are inside the displayed schedule.
+
+### The numbers on the stage
+
+For A on S1, $i=0,p=1$, so $s=1$: slot 2 in the one-based labels. For B on S0, $i=1,p=0$, so $s=1$ as well. They compute together in slot 2. For C on S0, $i=2,p=0$, so $s=2$: slot 3, where B on S1 has $i=1,p=1,s=2$.
+
+### Background
+
+The hand-off does not wait for A to finish the whole model. Stage 0 can start B as soon as it has delivered A's boundary activation. The microbatches contain different requests; this step does not invent future tokens from one request.
+
+### Next
+
+Step 4 adds D and follows the schedule through the last stage's final slot.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.2–5.3, `course-material/ch/part3/第4章_横向扩展.md:148-150,163`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
