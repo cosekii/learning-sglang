@@ -58,6 +58,14 @@
     foot: 'Separate failure example · exception increments only below target.', footZh: '独立失败例 · 只有计数低于目标时，异常才计数。',
     mobileFoot: 'Separate failure · exception counts below target.', mobileFootZh: '独立失败例 · 异常在目标前计数。',
     phaseCount: 8, desktopH: 700, phoneH: 820,
+  }, {
+    caption: 'The metric drops rows with no response tokens. Four real rewards sum to 2, so the mean is 2 ÷ 4 = 0.5.',
+    captionZh: '奖励均值不计没有 response token 的行。4 份真实奖励之和为 2，所以均值是 2 ÷ 4 = 0.5。',
+    title: 'Four rows enter the reward mean', titleZh: '4 行进入奖励均值',
+    mobileTitle: '4 rows enter the reward mean', mobileTitleZh: '4 行进入奖励均值',
+    foot: 'Constructed rewards · all-empty batch returns no reward mean.', footZh: '构造奖励 · 全部为空时不返回奖励均值。',
+    mobileFoot: 'Constructed rewards · all empty: no reward mean.', mobileFootZh: '构造奖励 · 全部为空：无奖励均值。',
+    phaseCount: 5, desktopH: 660, phoneH: 1060,
   }];
   let step = $state(0);
   $effect(() => {
@@ -279,6 +287,45 @@
           <text x={W / 2} y={phone ? 696 : 596} text-anchor="middle" class="result">4 task ends = {T.failureRealRows} real + 1 exception</text>
           <text x={W / 2} y={phone ? 728 : 626} text-anchor="middle" class="small">6 rows = {T.failureRealRows} real + {T.failurePaddingRows} padding</text>
           <text x={W / 2} y={phone ? 770 : 662} text-anchor="middle" class="small strong">{t('Next: which rows enter the reward mean?', '下一步：哪些行进入奖励均值？')}</text>
+        </g>
+      {/if}
+      {#if step === 6}
+        <text x={phone ? 18 : 30} y="48" class="label">{t('FAILURE-FREE RUN · B is real again', '无失败主例 · B 恢复为真实结果')}</text>
+        <text x={phone ? 18 : 30} y={phone ? 70 : 76} class="tiny">{phone ? t('response tokens > 0 → keep the row', '有 response token → 保留该行') : t('response_attention_mask sum > 0 → the row has response tokens', 'response_attention_mask 之和 > 0 → 该行有 response token')}</text>
+        {#if phone}<text x="18" y="90" class="tiny">{t('0 response tokens → leave it out of the mean', '没有 response token → 不计入均值')}</text>{/if}
+        {#each T.requestIds as id, i}
+          {@const real = i < T.realRows}
+          {@const excluded = !real && phase >= 2}
+          {@const x = phone ? 20 : 30}
+          {@const y = phone ? 110 + i * 68 : 100 + i * 62}
+          <rect data-reward-row={id} {x} {y} width={phone ? 260 : 400} height={phone ? 54 : 48} rx="8" fill={real ? 'var(--accent-soft)' : 'var(--bg)'} stroke={real ? 'var(--accent)' : excluded ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={real ? '0' : '5 3'} />
+          {#if i === 0}<rect x={x + 14} y={y + 11} width="13" height="13" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />{/if}
+          {#if i === 4}<rect x={x + 14} y={y + 11} width="13" height="13" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />{/if}
+          <text x={x + (i === 0 || i === 4 ? 35 : 14)} y={y + 24} class="small strong">{id}</text>
+          <text data-reward-filter={id} x={x + (phone ? 246 : 386)} y={y + 24} text-anchor="end" class="tiny">{real ? (phase >= 2 ? t('included', '计入') : t('real', '真实')) : excluded ? t('excluded', '排除') : 'padding'}</text>
+          <text x={x + 14} y={y + (phone ? 43 : 40)} class="tiny">{real ? `reward ${T.rewards[i]}` : t('reward not used', '奖励不参与')}</text>
+          <text data-response-tokens={id} x={x + (phone ? 246 : 386)} y={y + (phone ? 43 : 40)} text-anchor="end" class="tiny">{phase >= 1 ? `${real ? T.responseLength : 0} ${t('response tokens', 'response token')}` : t('response tokens ?', 'response token ?')}</text>
+        {/each}
+        <rect x={phone ? 20 : 470} y={phone ? 550 : 100} width={phone ? 260 : 220} height={phone ? 210 : 330} rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 34 : 484} y={phone ? 578 : 128} class="small strong">critic/rewards/mean</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={phone ? 34 : 484} y={phone ? 616 : 174} class="tiny">{t('non-empty rows', '非空行')} = {T.realRows}</text>
+          <text data-reward-sum x={phone ? 34 : 484} y={phone ? 654 : 224} class="tiny">reward sum = {T.rewards.join(' + ')} = {T.rewardSum}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text data-reward-mean x={phone ? 34 : 484} y={phone ? 700 : 286} class="result">{T.rewardSum} ÷ {T.realRows} = {T.completedRewardMean.toFixed(2)}</text>
+          <text x={phone ? 34 : 484} y={phone ? 736 : 330} class="tiny">{t('only these 4 rows enter', '只有这 4 行进入均值')}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <rect x={phone ? 20 : 30} y={phone ? 790 : 480} width={phone ? 260 : 315} height={phone ? 90 : 120} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 34 : 46} y={phone ? 818 : 510} class="small strong">{t('PINNED METRIC · 4 rows', '固定实现 · 4 行')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 852 : 552} class="result">{T.rewardSum} ÷ {T.realRows} = {T.completedRewardMean.toFixed(2)}</text>
+          {#if !phone}<text x="46" y="580" class="tiny">{t('empty responses excluded', '空 response 已排除')}</text>{/if}
+          <rect x={phone ? 20 : 375} y={phone ? 890 : 480} width={phone ? 260 : 315} height={phone ? 90 : 120} rx="10" fill="var(--panel)" stroke="var(--line)" />
+          <text x={phone ? 34 : 391} y={phone ? 918 : 510} class="small strong">{t('NOT THIS METRIC · 6 rows', '不是该指标 · 6 行')}</text>
+          <text data-zero-filled-mean x={phone ? 34 : 391} y={phone ? 952 : 552} class="result">{T.rewardSum} ÷ {T.requestIds.length} ≈ {T.zeroFilledRewardMean.toFixed(2)}</text>
+          {#if !phone}<text x="391" y="580" class="tiny">{t('only if padding added zero rewards', '仅当 padding 以零奖励计入')}</text>{/if}
+          <text x={W / 2} y={phone ? 1010 : 630} text-anchor="middle" class="small strong">{t('This metric sees only non-empty responses.', '这个指标只计算非空 response。')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

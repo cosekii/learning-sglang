@@ -241,3 +241,50 @@ The final output is $3$ real $+3$ padding $=6$ rows. The target was 4 terminal e
 Step 7 returns to the failure-free run and calculates the implemented reward mean from the four non-empty responses.
 
 Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1146-1153`.
+
+## Step 7 · Four rows enter the reward mean
+
+**One sentence.** The implemented training reward mean sums rewards only from rows with response tokens, so its denominator is four rather than six.
+
+### On the stage
+
+- This returns to the failure-free run: A, B, C and D have four constructed response tokens each, while padding rows E and F have none.
+- The filter keeps a row when its `response_attention_mask` sum is positive. E and F change from padding to excluded; their rewards do not enter this mean.
+- The pinned metric sums the four real rewards, $1+0+1+0=2$, and divides by four non-empty rows to get $0.50$.
+- The separate $2\div6\approx0.33$ card is a counterfactual: it would apply only if the two padding rows contributed zero rewards to the same denominator. It is **not the pinned metric**.
+- The final line restates the boundary: this metric sees only non-empty responses.
+
+### Formula and symbols
+
+$$\ell_i=\sum_j a_{ij},\qquad K=\{i:\ell_i>0\}$$
+
+$$\bar r_K=\frac{\sum_{i\in K}r_i}{|K|}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $a_{ij}$ | Response attention at token $j$ of row $i$ | `attention_mask`, sliced by `_compute_response_info` |
+| $\ell_i$ | Number of response tokens in row $i$ | Sum of that row's response attention |
+| $K$ | Rows included in the score and reward statistics | `non_aborted_mask` |
+| $r_i$ | Sum of `token_level_rewards` over row $i$ | `sequence_reward` |
+| $\bar r_K$ | Mean reward over non-empty rows | `critic/rewards/mean` |
+
+### The numbers on the stage
+
+| Case | Response tokens | Reward calculation |
+|---|---|---|
+| Pinned metric | A–D: 4 each; E–F: 0 and excluded | $(1+0+1+0)\div4=0.50$ |
+| Counterfactual | All six rows counted; E–F assigned zero reward | $(1+0+1+0+0+0)\div6\approx0.33$ |
+
+The implementation computes `sequence_reward` before selecting `non_aborted_sequence_reward`. It uses response attention to find empty responses; this filter is not a claim about every loss aggregator.
+
+### Empty-set and interpretation boundaries
+
+If $K=\varnothing$, the pinned code provides no default reward. It computes the score statistics first: `score_max = torch.max(non_aborted_sequence_score)` at line 134 raises on the empty selection before the reward reductions run. No `critic/rewards/mean` result is returned, so this chapter does not invent zero or another fallback. The stage keeps four non-empty rows.
+
+Other metrics, validation behavior and loss aggregation are **not expanded in this deep dive**.
+
+### Next
+
+The chapter closes on the implemented denominator: this reward mean sees only non-empty responses. It makes no performance or production recommendation.
+
+Sources: `zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0`, `verl/trainer/ppo/metric_utils.py:59-76,104-139`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `rlhf/verl/multi-turn/release_log/over_sample.md`, design section, metric discussion item 3.

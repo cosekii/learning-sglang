@@ -241,3 +241,50 @@ $$c<T,\quad \text{exception}\implies(c\leftarrow c+1,\ \text{padding})$$
 第 7 步回到无失败主例，用 4 个非空 response 计算实现中的奖励均值。
 
 来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/workers/rollout/sglang_rollout/sglang_rollout.py:1146-1153`。
+
+## 第 7 步 · 4 行进入奖励均值
+
+**一句话。** 实现中的训练奖励均值只累加有 response token 的行，所以分母是 4，不是 6。
+
+### 图上是什么
+
+- 本步回到无失败主例：A、B、C、D 各有 4 个构造的 response token，padding 行 E、F 一个也没有。
+- 过滤规则保留 `response_attention_mask` 之和大于 0 的行。E、F 从 padding 变为已排除，它们的奖励不进入这个均值。
+- 固定实现把 4 份真实奖励相加，$1+0+1+0=2$，再除以 4 个非空行，得到 $0.50$。
+- 单独的 $2\div6\approx0.33$ 卡片是反事实：只有让两行 padding 以零奖励进入同一个分母，才会这样算。它**不是固定实现的指标**。
+- 最后一行重申边界：这个指标只计算非空 response。
+
+### 公式与符号
+
+$$\ell_i=\sum_j a_{ij},\qquad K=\{i:\ell_i>0\}$$
+
+$$\bar r_K=\frac{\sum_{i\in K}r_i}{|K|}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $a_{ij}$ | 第 $i$ 行第 $j$ 个 token 的 response attention | `_compute_response_info` 切出的 `attention_mask` |
+| $\ell_i$ | 第 $i$ 行的 response token 数 | 该行 response attention 之和 |
+| $K$ | 进入 score 和 reward 统计的行 | `non_aborted_mask` |
+| $r_i$ | 第 $i$ 行 `token_level_rewards` 之和 | `sequence_reward` |
+| $\bar r_K$ | 非空行的平均奖励 | `critic/rewards/mean` |
+
+### 代入图上的数
+
+| 情况 | response token | 奖励计算 |
+|---|---|---|
+| 固定实现 | A–D：各 4 个；E–F：0 个并排除 | $(1+0+1+0)\div4=0.50$ |
+| 反事实 | 计算全部 6 行；E–F 奖励设为 0 | $(1+0+1+0+0+0)\div6\approx0.33$ |
+
+实现先计算 `sequence_reward`，再选出 `non_aborted_sequence_reward`。它用 response attention 找出空 response；这个过滤规则不代表每种 loss 聚合都采用相同规则。
+
+### 空集与解释边界
+
+如果 $K=\varnothing$，固定代码没有给出缺省奖励。它先计算 score 统计：第 134 行的 `score_max = torch.max(non_aborted_sequence_score)` 会在空选集上抛错，后面的 reward 归约不会执行。实现不会返回 `critic/rewards/mean`，所以本章不虚构 0 或其他兜底结果。舞台上的例子保留 4 个非空行。
+
+其他指标、validation 行为和 loss 聚合**不在本步展开**。
+
+### 接下来
+
+本章在实现的分母边界处收尾：这个奖励均值只计算非空 response。本章不作性能或生产建议。
+
+来源：`zhaochenyang20/verl@b979a73e358313afafab5db512cd5ae0009ccac0` 的 `verl/trainer/ppo/metric_utils.py:59-76,104-139`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `rlhf/verl/multi-turn/release_log/over_sample.md` 设计思路节，指标讨论第 3 点。

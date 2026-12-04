@@ -25,6 +25,8 @@ Step 5 follows the cancellation and exception handlers at `sglang_rollout.py:112
 
 Step 6 is a separate constructed failure case from the ordinary exception handler at `sglang_rollout.py:1146-1153`. While the count is below target, an exception increments `completed_count` and returns padding. A, B, C and D therefore produce four counted terminal events but only three real results: B is the exception. The monitor then cancels unfinished E and F, leaving three real and three padding rows. An exception after the target does not increment the counter.
 
+Step 7 returns to the failure-free run and follows `metric_utils.py:59-76,104-139`. `_compute_response_info` sums response attention for each row; `compute_data_metrics` selects rows whose sum is positive before calculating score and reward statistics. The constructed real rewards are 1, 0, 1 and 0, so `critic/rewards/mean` is `(1 + 0 + 1 + 0) / 4 = 0.5`. Padding rows E and F have no response tokens and do not enter that denominator. The alternative `2 / 6 ≈ 0.33` is explicitly a counterfactual with two zero-reward padding rows, not the implementation. The pinned code has no non-empty-set guard for these statistics.
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +43,7 @@ Step 6 is a separate constructed failure case from the ordinary exception handle
 第 5 步依据 `sglang_rollout.py:1127-1153` 的取消与异常处理、`:1182-1215` 的 `run_with_cancellation` 和 `:1402-1478` 的 `_create_padding_request`。每个取消或失败的 worker 返回自己的 padding 替代。`asyncio.gather` 保持输入 task 顺序，最终列表再按 `(batch_data_id, rollout_offset)` 排序。padding 含 4 个构造 pad ID，response attention 和 response loss mask 都为 0；批次保留 6 行。`:1203-1209` 的 `finally` 取消并等待监控。构造例设置 `calculate_log_probs=False`：padding 把 log-prob 字段设为 `None`，启用路径会在 `:1279-1282` 切取这些字段。mask 为 0 不能证明每种 loss 聚合都会丢弃整行。
 
 第 6 步是独立构造失败例，依据 `sglang_rollout.py:1146-1153` 的普通异常处理。计数低于目标时，异常会增加 `completed_count` 并返回 padding。A、B、C、D 因而产生 4 次计数结束，但只有 3 份真实结果：B 是异常。监控随后取消未完成的 E 和 F，留下 3 行真实结果和 3 行 padding。达到目标后的异常不会增加计数。
+
+第 7 步回到无失败主例，依据 `metric_utils.py:59-76,104-139`。`_compute_response_info` 对每行的 response attention 求和；`compute_data_metrics` 只选择之和大于 0 的行来计算 score 和 reward 统计。构造的真实奖励为 1、0、1、0，所以 `critic/rewards/mean` 是 `(1 + 0 + 1 + 0) / 4 = 0.5`。padding 行 E、F 没有 response token，不进入这个分母。另一种 `2 / 6 ≈ 0.33` 明确是让两行零奖励 padding 也进入分母的反事实，不是实现行为。固定代码没有为这些统计处理空集。
 
 </details>

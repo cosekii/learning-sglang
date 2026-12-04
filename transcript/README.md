@@ -66,7 +66,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 22 | [Parallel tool calls in AgentLoop](ml-sys/22-parallel-tool-calls.md) | 6 |
 | ml-sys | 23 | [A batch through AgentLoopWorker](ml-sys/23-agent-loop-batch.md) | 5 |
 | ml-sys | 24 | [Fixed-base tokenization for multi-turn RL](ml-sys/24-fixed-base-tokenization.md) | 7 |
-| ml-sys | 25 | [An over-sampling rollout experiment](ml-sys/25-over-sampling-rollout.md) | 6 |
+| ml-sys | 25 | [An over-sampling rollout experiment](ml-sys/25-over-sampling-rollout.md) | 7 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |
