@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_IMBALANCE as I, PP_HANDOFFS as K } from '../../ml-sys/numbers';
+  import { PP_COUNTS as C, PP_EXAMPLE as D, PP_IMBALANCE as I, PP_HANDOFFS as K, PP_PREFILL_CHUNKS as F } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -72,6 +72,15 @@
     footZh: '请求总量相同 · 每组一次交接 · 不测耗时。',
     mobileFoot: 'Same requests · no timing measured.', mobileFootZh: '请求相同 · 不测耗时。',
     phaseCount: 4, desktopH: 740, phoneH: 900,
+  }, {
+    caption: 'Decode cannot use future tokens as microbatches. Existing prompt chunks can flow through prefill.',
+    captionZh: 'decode 不能用未来 token 凑组。已有 prompt 分块可走 prefill。',
+    title: 'Use existing work, not future tokens', titleZh: '用已有工作，不用未来 token',
+    mobileTitle: 'Existing work only', mobileTitleZh: '只用已有工作',
+    foot: 'Forward-only scope · PP does not guarantee lower single-token latency.',
+    footZh: '只讲前向 · PP 不保证单 token 延迟更低。',
+    mobileFoot: 'PP does not guarantee lower token latency.', mobileFootZh: 'PP 不保证单 token 更快。',
+    phaseCount: 5, desktopH: 700, phoneH: 940,
   }];
   let step = $state(0);
   $effect(() => {
@@ -375,6 +384,49 @@
         </g>
         <text x={W / 2} y={phone ? 735 : 680} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('Smaller compute jobs may underuse the GPU; added waits are not timed', '计算份太小可能用不满 GPU；新增等待未计时')}</text>
         <text x={W / 2} y={phone ? 800 : 710} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which existing work can become a microbatch?', '哪些已有工作能组成 microbatch？')}</text>
+      {/if}
+
+      {#if step === 7}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('New examples · existing work only', '新构造例 · 只用已有工作') : t('Two new constructed examples · work must already exist', '两个新构造例 · 工作必须已经存在')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('available work', '已有工作')} <tspan fill="var(--muted)">■</tspan> {t('not generated yet', '尚未生成')}</text>
+        <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 320} height={phone ? 300 : 340} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y="150" class="small strong">DECODE · {t('one request', '一个请求')}</text>
+        <text x={phone ? 34 : 46} y="178" class="tiny">{t('the next token depends on the current one', '下一个 token 依赖当前 token')}</text>
+        <rect data-decode-current x={phone ? 38 : 55} y="205" width="64" height="52" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 70 : 87} y="238" text-anchor="middle" class="result">t1</text>
+        <rect data-decode-future x={phone ? 122 : 145} y="205" width="64" height="52" rx="6" fill="var(--canvas)" stroke={phase >= 2 ? 'var(--muted)' : 'var(--line)'} stroke-dasharray="4 3" />
+        <text x={phone ? 154 : 177} y="238" text-anchor="middle" class="result" fill="var(--muted)">{phase >= 2 ? '?' : 't2'}</text>
+        <text x={phone ? 38 : 55} y="292" class="tiny">S0 → S1</text>
+        <text x={phone ? 38 : 55} y="322" class="small" opacity={phase >= 1 ? 1 : 0}>{t('t1 can advance', 't1 可以前进')}</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-decode-blocked x={phone ? 38 : 55} y="352" class="small strong">{t('t2 = not generated', 't2 = 尚未生成')}</text>
+          <text x={phone ? 38 : 55} y="382" class="tiny">{t('no future-token microbatch', '未来 token 不能凑组')}</text>
+        </g>
+        <rect x={phone ? 18 : 370} y={phone ? 450 : 120} width={phone ? 264 : 320} height={phone ? 360 : 340} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 34 : 386} y={phone ? 480 : 150} class="small strong">PREFILL · {t('one existing prompt', '一个已有 prompt')}</text>
+        <text x={phone ? 34 : 386} y={phone ? 508 : 178} class="tiny">{t('new example · four existing chunks', '新构造例 · 四个已有分块')}</text>
+        {#each F as chunk, i}
+          {@const x = (phone ? 34 : 386) + i * (phone ? 56 : 64)}
+          <rect data-prefill-chunk={chunk} x={x} y={phone ? 535 : 205} width={phone ? 50 : 58} height="52" rx="5" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? undefined : '3 3'} />
+          <text x={x + (phone ? 25 : 29)} y={phone ? 568 : 238} text-anchor="middle" class="result">{phase >= 3 ? chunk : '·'}</text>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          {#each [0, 1] as stage}
+            <text x={phone ? 34 : 386} y={(phone ? 640 : 310) + stage * 55} class="tiny">S{stage}</text>
+            {#each pipelineSlotIds as slot}
+              {@const group = slot - stage}
+              {@const state = group >= 0 && group < F.length ? 'compute' : 'idle'}
+              {@const x = (phone ? 64 : 416) + slot * (phone ? 40 : 48)}
+              <rect data-prefill-cell={`${stage}-${slot}`} x={x} y={(phone ? 615 : 285) + stage * 55} width={phone ? 35 : 42} height="38" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+              <text x={x + (phone ? 17 : 21)} y={(phone ? 640 : 310) + stage * 55} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? F[group] : '·'}</text>
+            {/each}
+          {/each}
+          <text data-prefill-ready x={phone ? 34 : 386} y={phone ? 770 : 430} class="small">{t('existing chunks can flow', '已有分块可以流动')}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text data-chapter-close x={W / 2} y={phone ? 855 : 565} text-anchor="middle" class="small strong">{phone ? t('PP splits layers · overlap existing work', 'PP 按层拆分 · 重叠已有工作') : t('PP splits layers · microbatches overlap existing work', 'PP 按层拆分 · microbatch 重叠已有工作')}</text>
+          <text x={W / 2} y={phone ? 885 : 605} text-anchor="middle" class="small">{t('fill and drain bubbles remain', '填入和收尾气泡仍然存在')}</text>
+        </g>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

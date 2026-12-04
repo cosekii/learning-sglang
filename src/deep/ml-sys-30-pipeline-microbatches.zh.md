@@ -281,3 +281,41 @@ microbatch 不是越小越好。组越多，调度和通信事件越多，每份
 第 8 步分开已有的 prefill 分块和未来的 decode token，收束本章的适用范围。
 
 出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.3，`course-material/ch/part3/第4章_横向扩展.md:159-165`。
+
+## 第 8 步 · 用已有工作，不用未来 token
+
+**一句话。** 流水线 microbatch 可以装已有请求或已有 prompt 分块，不能装 decode 尚未生成的 token。
+
+### 图上是什么
+
+- decode 面板是一个新构造的单请求例。t1 可以经过 S0 和 S1。t2 还是问号，因为它尚未生成，不能组成 microbatch。
+- prefill 面板是另一个新构造例，输入是一个已有 prompt。p1 到 p4 四个分块都已存在，可以按第 4 步的五片日程前进。
+- 收尾保留三件事实：PP 按层拆分，microbatch 重叠已有工作，填入和收尾气泡仍在。
+- 本章在这里结束，不留下后续问题，也不声称一个请求的 decode token 会更快。
+
+### 公式 + 符号表
+
+$$W_{\mathrm{prefill}}=\{p_1,p_2,p_3,p_4\},\qquad t_2\notin W_{\mathrm{available}}$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $W_{\mathrm{prefill}}$ | 新 prefill 例里的已有工作 | 图上的四个分块 |
+| $p_i$ | 第 $i$ 个已有 prompt 分块 | 同一个 prompt 的构造分块 |
+| $W_{\mathrm{available}}$ | 现在可以调度的工作 | 不含尚未生成的 token |
+| $t_2$ | 下一个 decode token | 依赖 t1，尚未生成 |
+
+### 代入图上的数
+
+prefill 例有四个分块和两个 stage，沿用第 4 步的 $4+2-1=5$ 片。stage 0 在第 1–4 片计算 p1–p4，stage 1 在第 2–5 片计算它们。这里没有计时或测加速。
+
+### 说明
+
+自回归 decode 必须先生成当前 token，才能计算下一个。它可以重叠不同的已有请求，不能使用同一请求未来的 token。长 prefill 已有完整 prompt，所以 SGLang 能把它分块，让同一请求的不同分块在不同流水线节点上处理。
+
+在 `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，PP 文档描述了这种 chunked-prefill 情形，以及使用非阻塞 P2P 通信的 microbatch 事件循环。本章不展开动态分块大小预测、反向、1F1B、交错 virtual pipeline 或 TP/EP/PP 组合部署，也不复现文档 benchmark。
+
+### 接下来
+
+本章在这里收尾。构造调度收益已与填入和收尾气泡、stage 不均等待、额外交接和 decode/prefill 边界分开。
+
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`，zero-to-sglang 第 3 部分第 4 章 §5.3，`course-material/ch/part3/第4章_横向扩展.md:161-165`；`sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`，`docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`。

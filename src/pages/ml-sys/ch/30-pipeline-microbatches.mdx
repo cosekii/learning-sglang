@@ -27,6 +27,8 @@ Step 6 changes only stage 1's constructed cost from one slot to two. With groups
 
 Step 7 repacks the same request work. Four groups become eight smaller groups, with the same total row width in both panels. There is one S0→S1 boundary, so `4 × (2 − 1) = 4` hand-offs become `8 × (2 − 1) = 8`. Work per hand-off changes from `W ÷ 4` to `W ÷ 8`, one half. More scheduling and communication can add waiting, and smaller compute jobs can underuse the GPU; neither wait is timed here. Sources: course lines 159–165.
 
+Step 8 starts two new constructed examples. In decode, t1 can advance but t2 does not exist yet, so a future token cannot fill a microbatch. In prefill, one existing prompt already has four chunks, p1–p4, which can follow the same five-slot pipeline. The pinned SGLang documentation explicitly supports chunks of the same request on different pipeline nodes and describes non-blocking P2P communication. The chapter closes without a follow-up question. It does not cover dynamic chunk sizing, training schedules, virtual pipelines, combined deployment or benchmark reproduction, and PP does not guarantee lower single-token decode latency. Sources: course lines 161–165 and `docs/docs/advanced_features/pipeline_parallelism.mdx:12-20` at `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -47,6 +49,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 6 步只把 stage 1 的构造耗时从一片改成两片。对 A、B 两组，stage 0 在第 1–2 片计算，第 3–5 片等待；stage 1 在第 2–3 片计算 A，第 4–5 片计算 B。不均日程有 `2 × 1 + 2 × 2 = 6` 格有效工作和 `2 × 5 − 6 = 4` 格空闲。相等日程有六格，其中四格计算、两格空闲。这些是构造耗时，不是模型 benchmark 或切层建议。来源：课程第 159–165 行。
 
 第 7 步重新整理同样的请求工作量。四组拆成八个更小组，两幅图的总行宽相同。S0→S1 只有一个边界，所以 `4 × (2 − 1) = 4` 次交接变成 `8 × (2 − 1) = 8` 次。每次交接的工作量从 `W ÷ 4` 变成 `W ÷ 8`，即一半。更多调度和通信会增加等待，更小的计算份也可能用不满 GPU；这些等待都没有计时。来源：课程第 159–165 行。
+
+第 8 步另起两个构造例。decode 中，t1 可以前进，t2 还不存在，所以未来 token 不能组成 microbatch。prefill 中，一个已有 prompt 已经有 p1–p4 四个分块，可以沿用同样的五片流水线。固定 SGLang 文档明确支持同一请求的不同分块在不同流水线节点上处理，并描述了非阻塞 P2P 通信。本章在这里收尾，不留下后续问题，不展开动态分块大小、训练日程、virtual pipeline、组合部署或 benchmark 复现；PP 也不保证单 token decode 延迟更低。来源：课程第 161–165 行，以及 `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826` 的 `docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

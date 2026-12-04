@@ -281,3 +281,41 @@ Microbatches are not automatically better when they are smaller. More groups cre
 Step 8 separates existing prefill chunks from future decode tokens and closes the chapter's scope.
 
 Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:159-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 8 · Use existing work, not future tokens
+
+**One sentence.** Pipeline microbatches can contain existing requests or existing prompt chunks, not tokens that decode has not generated.
+
+### On the stage
+
+- The decode panel is a new constructed example with one request. Token t1 can advance through S0 and S1. Token t2 is still a question mark because it has not been generated, so it cannot become a microbatch.
+- The prefill panel is another new constructed example with one existing prompt. Its four chunks, p1 through p4, already exist and can follow the same five-slot schedule as Step 4.
+- The closing lines keep three facts together: PP splits layers, microbatches overlap existing work, and fill and drain bubbles remain.
+- This is the chapter's closing scope. It does not leave a follow-up question or claim lower latency for one request's decode token.
+
+### Formula and symbols
+
+$$W_{\mathrm{prefill}}=\{p_1,p_2,p_3,p_4\},\qquad t_2\notin W_{\mathrm{available}}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $W_{\mathrm{prefill}}$ | Existing work in the new prefill example | Four chunks shown on the stage |
+| $p_i$ | Existing prompt chunk $i$ | Constructed from one prompt |
+| $W_{\mathrm{available}}$ | Work that can be scheduled now | Excludes ungenerated tokens |
+| $t_2$ | The next decode token | Depends on t1 and is not generated yet |
+
+### The numbers on the stage
+
+The prefill example has four chunks and two stages. It reuses the derived schedule length $4+2-1=5$ slots. Stage 0 computes p1–p4 in slots 1–4, and stage 1 computes them in slots 2–5. No timing or speedup is measured.
+
+### Background
+
+Autoregressive decode must produce the current token before the next token can be computed. It can overlap independent existing requests, but not future tokens of one request. Long prefill already has the full prompt, so SGLang can split it into chunks and process different chunks of the same request on different pipeline nodes.
+
+At `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, the PP documentation describes this chunked-prefill case and a microbatching event loop with non-blocking P2P communication. This chapter does not expand dynamic-chunk size prediction, backward passes, 1F1B, interleaved virtual pipelines or combined TP/EP/PP deployment. It does not reproduce the documentation's benchmarks.
+
+### Next
+
+The chapter closes here. It has separated the constructed scheduling benefit from fill and drain bubbles, unequal-stage waiting, extra hand-offs and the decode/prefill boundary.
+
+Sources: zero-to-sglang Part III Chapter 4 §5.3, `course-material/ch/part3/第4章_横向扩展.md:161-165`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@9e29fd260f8b5ef8c5fca4d19b9599a46f1f4826`, `docs/docs/advanced_features/pipeline_parallelism.mdx:12-20`.

@@ -1287,6 +1287,7 @@ export const PP_IMBALANCE = {
   equalIdle: 2,
   unequalIdle: 4,
 };
+export const PP_PREFILL_CHUNKS = ['p1', 'p2', 'p3', 'p4'];
 export const PP_HANDOFFS = {
   originalGroups: PP_MICROBATCH_COUNT,
   smallerGroups: PP_MICROBATCH_COUNT * 2,
@@ -1304,4 +1305,7 @@ if (PP_IMBALANCE.equalUseful + PP_IMBALANCE.equalIdle !== PP_IMBALANCE.equalCapa
 }
 if (PP_HANDOFFS.smallerDeliveries !== PP_HANDOFFS.originalDeliveries * 2) {
   throw new Error('Pipeline hand-off count drifted');
+}
+if (PP_PREFILL_CHUNKS.length !== 4) {
+  throw new Error('Pipeline prefill example drifted');
 }
