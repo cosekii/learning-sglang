@@ -382,7 +382,7 @@
           <text x={W / 2} y={phone ? 620 : 580} text-anchor="middle" class="small strong">S0 → S1 · {K.smallerDeliveries} {t('boundary deliveries', '次边界交接')}</text>
         </g>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <text data-handoff-count x={W / 2} y={phone ? 690 : 630} text-anchor="middle" class="result">{K.originalDeliveries} → {K.smallerDeliveries} {t('hand-offs', '次交接')} · {t('work per hand-off', '每次交接工作量')} = 1/2</text>
+          <text data-handoff-count x={W / 2} y={phone ? 690 : 630} text-anchor="middle" class="result">{phone ? t(`${K.originalDeliveries} → ${K.smallerDeliveries} hand-offs · 1/2 work each`, `${K.originalDeliveries} → ${K.smallerDeliveries} 次交接 · 每次工作量减半`) : t(`${K.originalDeliveries} → ${K.smallerDeliveries} hand-offs · work per hand-off = 1/2`, `${K.originalDeliveries} → ${K.smallerDeliveries} 次交接 · 每次交接工作量 = 1/2`)}</text>
         </g>
         <text x={W / 2} y={phone ? 720 : 665} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('More hand-offs and scheduling can add waiting', '更多交接和调度会增加等待')}</text>
         <text x={W / 2} y={phone ? 755 : 700} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('Smaller jobs may underuse the GPU · waits not timed', '较小计算份可能用不满 GPU · 等待未计时')}</text>
@@ -449,6 +449,8 @@
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="6"] :is(.label, .tiny, .small, .footnote) { font-size: 18px; }
+    figure[data-animation-step="7"] :is(.label, .tiny, .small, .footnote) { font-size: 16px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
