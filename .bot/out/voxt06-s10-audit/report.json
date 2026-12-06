@@ -1,0 +1,2352 @@
+{
+  "generated": "2026-12-06T11:51:58.581Z",
+  "runs": [
+    {
+      "combo": "en-1440",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 492.67698669433594,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 583.6085815429688,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 803.1604919433594,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 996.840576171875,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1061.1278686523438,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
+            "TEXT READY · WHO RECEIVES THE INSERT?",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1061.1278686523438,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    },
+    {
+      "combo": "en-1440-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 492.67698669433594,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 580.2870178222656,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 778.6167602539062,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1006.2007446289062,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1061.1278686523438,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "the text",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
+            "TEXT READY · WHO RECEIVES THE INSERT?",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1061.1278686523438,
+            "y": 456.12925720214844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999995782670453,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    },
+    {
+      "combo": "zh-1440",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 465.28004455566406,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 561.4516296386719,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 763.99609375,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1007.68798828125,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1076.8330688476562,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "文字好了 · 谁来接收这次插入？",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1076.8330688476562,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    },
+    {
+      "combo": "zh-1440-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 465.28004455566406,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 563.1026306152344,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 772.9221496582031,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1026.6719665527344,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1076.8330688476562,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "文字",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "文字好了 · 谁来接收这次插入？",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 1076.8330688476562,
+            "y": 441.29652404785156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999994878196024,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    },
+    {
+      "combo": "en-390",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 367.32188415527344
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 418.29457092285156
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 510.6042022705078
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 638.5932006835938
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 654.2734985351562
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "loops",
+            "AFTER THE STOP · THREE WAITS",
+            "each wait starts after the one before",
+            "not yet",
+            "reached",
+            "WAIT 1 · FINAL",
+            "last words recognised",
+            "at the stop",
+            "WAIT 2 · CLEANUP",
+            "last piece cleaned",
+            "pieces joined in order",
+            "WAIT 3 · INSERT",
+            "text enters the app",
+            "where you are typing",
+            "STOP",
+            "text",
+            "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
+            "TEXT READY · WHO RECEIVES THE INSERT?",
+            "Constructed · cleanup off skips wait 2.",
+            "Step 9 left only the last piece."
+          ],
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 654.2734985351562
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    },
+    {
+      "combo": "zh-390",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 321.25938415527344
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 368.1749267578125
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 469.0253143310547
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 597.6526184082031
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 608.2109985351562
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "文字好了 · 谁来接收这次插入？",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 608.2109985351562
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    },
+    {
+      "combo": "zh-390-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 321.25938415527344
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 377.81626892089844
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 490.1694641113281
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 592.5158386230469
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 608.2109985351562
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "step": "9",
+          "texts": [
+            "循环",
+            "停止之后 · 三个等待",
+            "一个接一个 = 前一个等完，后一个才开始",
+            "还没到",
+            "已到达",
+            "等待 1 · 识别",
+            "最后几个字识别完",
+            "在停止那一刻",
+            "等待 2 · 整理",
+            "最后一片整理完",
+            "各片按顺序合回",
+            "等待 3 · 插入",
+            "文字放进 app",
+            "在正在输入的地方",
+            "STOP",
+            "文字",
+            "3 个等待 · 一个接一个 · 1 次插入",
+            "文字好了 · 谁来接收这次插入？",
+            "构造的图 · 关掉整理时跳过等待 2。",
+            "第 9 步之后只剩最后一片。"
+          ],
+          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
+          "counter": "10 / 10",
+          "gates": [
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            },
+            {
+              "reached": "yes",
+              "fill": "var(--accent-soft)",
+              "stroke": "var(--accent)"
+            }
+          ],
+          "token": {
+            "x": 312.6031188964844,
+            "y": 608.2109985351562
+          },
+          "pageOverflow": 0,
+          "minFontPx": 10.999996536562502,
+          "outOfBounds": [],
+          "overlap": null
+        }
+      },
+      "negativeControlDetected": true
+    }
+  ],
+  "drawers": [
+    {
+      "combo": "en-360",
+      "failures": []
+    },
+    {
+      "combo": "en-390",
+      "failures": []
+    },
+    {
+      "combo": "en-430",
+      "failures": []
+    },
+    {
+      "combo": "zh-360",
+      "failures": []
+    },
+    {
+      "combo": "zh-390",
+      "failures": []
+    },
+    {
+      "combo": "zh-430",
+      "failures": []
+    }
+  ],
+  "failures": []
+}

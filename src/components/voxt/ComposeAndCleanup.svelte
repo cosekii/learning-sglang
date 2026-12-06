@@ -37,6 +37,9 @@
   }, {
     caption: 'Long Transcribe cleans each finished piece while you speak. The stop waits for the last one.',
     captionZh: '长听写边说边整理，每说完一片就清理一片。按下停止时只剩最后一片。',
+  }, {
+    caption: 'After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.',
+    captionZh: '按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: one recognized result appears first, then the three task cards arrive one at a time. Transcribe treats words such as Good morning as text to tidy, Translate treats them as text to translate, and Rewrite treats words such as Make it shorter as an instruction. Finally the count one times three equals three route choices appears.',
@@ -65,11 +68,19 @@
   }, {
     en: 'The picture builds in order: two timelines with the same three speaking pieces. The first, before, waits for the stop and then cleans the three pieces one after another, so its text chip appears last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text chip appears sooner. Both end with the same cleaned text; the second is ready earlier. This is a constructed successful run for a long Transcribe of 60 seconds or more with the head start on; shorter recordings, or clean-after-stop, clean the whole text at Stop, and the Step 5 rules decide how many requests that whole-text cleanup uses.',
     zh: '画面按顺序形成：两条时间线都先出现同样的三段说话块。第一条「以前」等到停止后才把三片逐片整理，文字标记最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字标记更早出现。两条最后得到同一段清理后的文字，第二条更早准备好。这是为 60 秒以上、开了 head start 的长听写构造的成功示例；更短或「停止后整理」时，停止后整理整段文字，用几个请求由第 5 步的规则决定。',
+  }, {
+    en: 'The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.',
+    zh: '画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。',
   }];
   const tasks = [
     { name: 'TRANSCRIBE', nameZh: '整理听写', output: '“Good morning.”', note: 'words to tidy', noteZh: '要整理的文字' },
     { name: 'TRANSLATE', nameZh: '翻译', output: '“Good morning.”', note: 'words to translate', noteZh: '要翻译的文字' },
     { name: 'REWRITE', nameZh: '改写', output: '“Make it shorter.”', note: 'an instruction, not the result', noteZh: '这是指令，不是改写结果' },
+  ];
+  const stopWaits = [
+    { name: 'WAIT 1 · FINAL', nameZh: '等待 1 · 识别', a: 'last words recognised', aZh: '最后几个字识别完', b: 'at the stop', bZh: '在停止那一刻' },
+    { name: 'WAIT 2 · CLEANUP', nameZh: '等待 2 · 整理', a: 'last piece cleaned', aZh: '最后一片整理完', b: 'pieces joined in order', bZh: '各片按顺序合回' },
+    { name: 'WAIT 3 · INSERT', nameZh: '等待 3 · 插入', a: 'text enters the app', aZh: '文字放进 app', b: 'where you are typing', bZh: '在正在输入的地方' },
   ];
   let step = $state(0);
   $effect(() => {
@@ -86,7 +97,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [680, 620, 700, 660, 650, 650, 710, 610, 420] : [480, 410, 460, 420, 430, 430, 460, 440, 430])[step]);
+  const H = $derived((phone ? [680, 620, 700, 660, 650, 650, 710, 610, 420, 500] : [480, 410, 460, 420, 430, 430, 460, 440, 430, 440])[step]);
   const L = $derived(phone
     ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 92, inA: 106, hA: 114, cA: 142, labB: 206, inB: 220, hB: 228, cB: 256, close: 312, question: 338 }
     : { u: 70, sw: 64, x0: 40, stop: 250, labA: 100, inA: 114, hA: 122, cA: 150, labB: 214, inB: 228, hB: 236, cB: 264, close: 330, question: 358 });
@@ -108,7 +119,9 @@
   // Step 9: two same-scale timelines; before cleans all three after the stop,
   //   now cleans each finished piece while speaking, leaving one at the stop.
   //   The last cleaning, the stop and the output land in separate phases.
-  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5, 13];
+  // Step 10: after the stop, one text token passes three waits in a row:
+  //   recognition, cleanup, insert; each card turns blue only when reached.
+  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5, 13, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -439,7 +452,7 @@
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed response · no real model call.', '构造的翻译回答 · 没有调用真实模型。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('This is degraded Done, not Failed.', '这是降级的 Done，不是 Failed。')}</text>
-      {:else}
+      {:else if step === 8}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('WHERE THE CLEANUP RUNS', '整理在哪一段时间跑')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('piece = one finished stretch (constructed)', '分片 = 你说完的一小段（构造）')}</text>
         <g>
@@ -498,6 +511,58 @@
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Long Transcribe · 60 s+ · head start on', '长听写 · 60 秒以上 · head start 已开')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Shorter or clean-after-stop = whole text at Stop', '更短或停止后整理 = 停止时整理整段')}</text>
+      {:else}
+        {@const waits = stopWaits}
+        {@const rail = phone ? 250 : 270}
+        {@const gateBottom = phone ? 0 : 216}
+        {@const tokenX = phone ? 230 : [24, 108, 313, 518, 518, 518][phase]}
+        {@const tokenY = phone ? [91, 143, 239, 335, 335, 335][phase] : 260}
+        {@const tokenW = phone ? 40 : 44}
+        {@const tokenH = phone ? 18 : 20}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('AFTER THE STOP · THREE WAITS', '停止之后 · 三个等待')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('each wait starts after the one before', '一个接一个 = 前一个等完，后一个才开始')}</text>
+        <g>
+          <rect x={phone ? 20 : 30} y={phone ? 61 : 66} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 36 : 46} y={phone ? 69 : 74} class="detail">{t('not yet', '还没到')}</text>
+          <rect x={phone ? 104 : 120} y={phone ? 61 : 66} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 120 : 136} y={phone ? 69 : 74} class="detail">{t('reached', '已到达')}</text>
+          {#if !phone}
+            <rect x="205" y="66" width="18" height="10" rx="3" fill="var(--fg)" />
+            <text x="229" y="74" class="detail">{t('the text', '文字')}</text>
+          {/if}
+        </g>
+        {#each waits as wait, i}
+          {@const reached = phase >= i + 1}
+          {@const x = phone ? 14 : 45 + i * 205}
+          {@const y = phone ? 112 + i * 96 : 120}
+          {@const w = phone ? 196 : 170}
+          {@const h = phone ? 80 : 96}
+          {@const cx = x + w / 2}
+          <line x1={phone ? x + w : cx} y1={phone ? y + h / 2 : gateBottom} x2={phone ? rail : cx} y2={phone ? y + h / 2 : rail} stroke="var(--muted)" stroke-width="1.5" />
+          <rect data-chain="gate" data-gate={i} data-reached={reached ? 'yes' : 'no'} {x} {y} width={w} height={h} rx="10" fill={reached ? 'var(--accent-soft)' : 'var(--bg)'} stroke={reached ? 'var(--accent)' : 'var(--line)'} stroke-width={reached ? 2 : 1.5} />
+          <text x={cx} y={y + (phone ? 22 : 24)} text-anchor="middle" class="label" fill={reached ? 'var(--accent)' : 'var(--fg)'}>{t(wait.name, wait.nameZh)}</text>
+          <text x={cx} y={y + (phone ? 46 : 52)} text-anchor="middle" class="detail" fill={reached ? 'var(--accent)' : 'var(--muted)'}>{t(wait.a, wait.aZh)}</text>
+          <text x={cx} y={y + (phone ? 64 : 72)} text-anchor="middle" class="detail" fill={reached ? 'var(--accent)' : 'var(--muted)'}>{t(wait.b, wait.bZh)}</text>
+        {/each}
+        {#if phone}
+          <line x1={rail} y1="92" x2={rail} y2="360" stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" />
+          <text x={rail} y="88" text-anchor="middle" class="detail">STOP</text>
+        {:else}
+          <line x1="46" y1={rail} x2="660" y2={rail} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" />
+          <text x="46" y={rail + 22} text-anchor="middle" class="detail">STOP</text>
+        {/if}
+        <g data-chain="text" style="transform: translate({tokenX}px, {tokenY}px); transition: transform {instant ? 0 : 0.5}s ease;">
+          <rect width={tokenW} height={tokenH} rx="6" fill="var(--fg)" />
+          <text x={tokenW / 2} y={tokenH / 2 + 4} text-anchor="middle" class="mono" fill="var(--bg)">{t('text', '文字')}</text>
+        </g>
+        {#if phase >= 4}
+          <text x={W / 2} y={phone ? 396 : 326} text-anchor="middle" class="cut" transition:fade>{waits.length} {t('WAITS', '个等待')} · {t('ONE AFTER ANOTHER', '一个接一个')} · 1 {t('INSERT', '次插入')}</text>
+        {/if}
+        {#if phase >= 5}
+          <text x={W / 2} y={phone ? 424 : 354} text-anchor="middle" class="cut" transition:fade>{t('TEXT READY · WHO RECEIVES THE INSERT?', '文字好了 · 谁来接收这次插入？')}</text>
+        {/if}
+        <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed · cleanup off skips wait 2.', '构造的图 · 关掉整理时跳过等待 2。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Step 9 left only the last piece.', '第 9 步之后只剩最后一片。')}</text>
       {/if}
     </svg>
   </div>

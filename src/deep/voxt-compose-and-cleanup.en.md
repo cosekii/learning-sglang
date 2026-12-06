@@ -436,7 +436,7 @@ Cleaning used to start only after the user stopped, so a long recording piled al
 
 ### Next
 
-The cleaned text is ready earlier. Chapter 7 follows where it can land: the focused field's owner, a password check, paste confirmation and clipboard restoration.
+Step 10 follows what the stop still waits for before the cleaned text can land.
 
 ### Sources
 
@@ -448,3 +448,50 @@ Public baseline: same as Step 1.
 - Draft publication interval and the first-unfinished-piece rule: `Voxt/internal/session/write.go:17-18`; `Voxt/internal/session/cleanup_together.go:67-74`.
 - Up to four concurrent remote pieces: `Voxt/internal/session/cleanup_together.go:14-21,42-103`.
 - The public #4295 record: a long input is cleaned while recording; a 25.6 s input gets no early request, matching the 60 s gate. Its measurements stay in this page's “What this chapter leaves out, and why”.
+
+## Step 10 · Three waits in a row after the stop
+
+> **In one line:** The stop does not hand the text over at once: recognition, cleanup and insert happen one after another, and each starts only when the one before is done.
+
+### On the stage
+
+- The dark tick is the stop. Three cards sit to its right: `WAIT 1 · FINAL`, `WAIT 2 · CLEANUP`, `WAIT 3 · INSERT`. A card is grey until it is reached, then blue.
+- A small dark `text` token starts at the stop. It moves to FINAL and the first card turns blue, moves to CLEANUP and the first two cards are blue, moves to INSERT and all three cards are blue.
+- The last two phases print the count `3 waits · one after another · 1 insert` and the question of who receives the insert.
+- The rail shows order, not duration: the three cards are constructed (the stage's first footnote says so) and not to scale in time.
+
+### Formula
+
+$$ \text{FINAL} \to \text{CLEANUP} \to \text{INSERT} $$
+
+| Symbol | Meaning |
+|---|---|
+| FINAL | the last words are recognised; `listen` returns their text |
+| CLEANUP | the last piece is cleaned and the pieces are joined |
+| INSERT | the finished text is delivered where you are typing |
+
+### The numbers on the stage
+
+| Quantity | Arithmetic | Result |
+|---|---|---|
+| waits | the three cards, `stopWaits.length` | 3 |
+| cards reached by phase 1 / 2 / 3 | the token's station | 1 / 2 / 3 |
+| inserts | the final count | 1 |
+
+### Why it matters
+
+`main` gets the recognized text from `listen` (`run.go:291`), then waits for cleanup readiness and calls `transcribe` (`:305,312`), then `finish` (`:341`); each call's work has to finish before the next begins. `listen` returns the stream's Final text, or the early result when the head start carries one (`run_listen.go:469-476`); `transcribe` waits for the cleanup worker it started (`cleanup.go:87-180`), and `finish` calls `deliver.Insert` (`run.go:370-382`). So the stop's wait is three waits in series, not one worker. With cleanup off, `transcribeCleanup` is false and the middle wait is skipped (`cleanup.go:90-91`, `scene_cleanup.go:23`). After Step 9's early cleanup, a long Transcribe has only the last piece left in the FINAL and CLEANUP waits. This step follows the ordinary inserting run; a card, note or empty result can end without `deliver.Insert` (`run.go:346-356`). Not drawn: the dictionary, snippet and scene data that resolve between `listen` and `transcribe` (`run.go:298`).
+
+### Next
+
+The text is ready to enter the app, but the insert is not automatic in every field. Ch. 7 Step 1 shows which app's focus receives it; its later steps add the password check, the paste confirmation and the clipboard restore.
+
+### Sources
+
+Public baseline: same as Step 1.
+
+- The session's order: `listen` (`run.go:291`), cleanup readiness and `transcribe` (`:305,312`), then `finish` (`:341`).
+- The Final is awaited inside `listen`: `Voxt/internal/session/run_listen.go:469-476`.
+- Cleanup runs before delivery: `Voxt/internal/session/cleanup.go:87-180`.
+- Cleanup can be off: `Voxt/internal/session/cleanup.go:90-91`; `Voxt/internal/session/scene_cleanup.go:23`.
+- Delivery is `deliver.Insert`: `Voxt/internal/session/run.go:370-382`.
