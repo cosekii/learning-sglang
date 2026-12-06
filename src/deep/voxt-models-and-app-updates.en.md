@@ -129,9 +129,9 @@ Step 3 follows one download: what it carries, when it can stop, and what it chec
 
 - Top panel: a download bar with the part already here. The red line is the cancel point; the text says the next start continues from there. The total is 2.47 GB.
 - Under the formulas the stage reads this one job's chain: an earlier start canceled at 40%, the next start continues from 40% through 70%, then 11/11 checks pass. The 40% and 70% are teaching-example progress points on this bar, not measurements.
-- Three cards: **room** 2 GB must stay free; **check** every file, using SHA-256 for LFS and git blob IDs for the others, with an error on a mismatch; **needs** the 1.24 MB Silero VAD, a small model that finds speech, in the same job.
+- Three cards: **reserve** 2 GB of free space, a download budget rather than model bytes, and hfhub's own default when the setting is zero; **check** every file, using SHA-256 for LFS and git blob IDs for the others, with an error on a mismatch; **VAD** the 1.24 MB Silero voice detector, a second small model with its own two files that finds speech, in the same job.
 - Formula: 2,467,856,503 B + 1,238,323 B = 2,469,094,826 B; 1,238,323 ÷ 2,469,094,826 × 100 ≈ 0.05%.
-- **Needs** says the model requires the VAD; cancelling keeps the partial files.
+- **VAD** says the model requires this second small model; cancelling keeps the partial files.
 - On a fresh install the job is done only when all nine model files and the VAD's two files pass their checks: 9 + 2 = 11 files. Once the VAD is already on disk, a later job skips it and covers only the model's nine.
 
 ### Formula

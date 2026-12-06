@@ -9396,3 +9396,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：人眼视觉 GO、真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收仍未跑；4b 两位读者的洞未关闭；**Voxt-84 不自行关闭**，留给协调复审；后续 **Voxt-85→93** 与回程 **Voxt-80→83** 未动。收尾停止自起 4321 dev server，截图脚本的 headless Chrome 已由其自行关闭。
 
 **本轮整改总结（≤5 行）**：lane d 第五次修 **Voxt-84**：删除模型统一改成 `requests removal of its files; the 280 MB stays`，不再与 Step 4 的 ThisApp／BusyError 冲突；收集器改为等 `data-animation-phase`、counter 和语言 hydrate 后再采样，连续两次 **232/232 assertions、0 failures**。求和行逐步验算左右相加与 GB 四舍五入，比值行解析 `2,467,856,503 ÷ 280,000,000 ≈ 8.8×` 并验算；Step 1 补 `model.safetensors`、`1 MB = 1,000,000 B`、`280 MB = 280,000,000 B`。冷读重跑后 30b 两份干净，4b-en 仍有 4 个 NOT EXPLAINED、4b-zh 仍有一处删除错误复述；洞保留、不记满分、不宣布完成。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过；Voxt-84 保持开放。
+
+---
+
+## 2026-12-06 14:36 PST · lane d · Voxt-85：Chapter 11 Step 3 把 VAD 说成第二个小模型，把 2 GB 说成下载预算
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `acb9828c`，工作树干净。按 direction 只修 P1 **Voxt-85**，不提前做 Voxt-86～93，不返工已推 Voxt-84 材料，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Voxt-85 保持开放，等协调固定复审。
+- **来源与改法**：pinned `sglang-omni origin/main@c2fc0f102c61daee13c73ced280970a7d72ed12d` 里 `catalog.go:201` 把 Silero VAD 列进默认语音模型的 `Needs`，两个文件共 1,238,323 B；`manager.go:33-35` 的 `Options.ReserveBytes` 是下载要留的空位，零表示 hfhub 默认 2 GB，不是模型字节。舞台第 3 步把原来的 `ROOM`／`must stay free` 卡改成 `RESERVE · HUB DEFAULT`／`2 GB`／`free space, not model bytes`／`0 → hfhub's 2 GB`；把 `NEEDS` 卡改成 `VAD · SECOND MODEL · 2 FILES`，保留 1.24 MB 与 `finds speech`；副标题 `needs` 改为 `vad`；caption、双语 ARIA 和双语 deep 同批写清 VAD 是第二个小模型、自己的两个文件，2 GB 是下载预算。手机同样改成 `RESERVE · NOT MODEL BYTES`／`hfhub default` 与 `VAD · SECOND MODEL · 2 FILES`。
+- **硬门（最终树）**：`npm run build` **100 页**通过；Chapter 11 `BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**，生成器造成的 `transcript/README.md` 无关 churn 已还原；`BOOK=voxt ONLY=11 STEP=3 npm run readability` **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=11 npm run mobile` 与 `STEP=3 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。未跑全站回归。
+- **证据边界与剩余**：代表图 `/tmp/ls-s85/s3-en.png`、`/tmp/ls-s85/s3-zh.png`（1440×900，`?step=3`）。当前模型读取 PNG 返回无图像输入，未目检、不声称视觉通过；结论来自 pinned 公开源码、最终 transcript 的文字出界／重叠检查、真实 DOM 的 mobile 门和 readability。未运行真实 Voxt、模型、音频、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**Voxt-85 留待协调复审；下一单元按 direction 修 Voxt-86。**
+- **复看与提交**：自起 **4321** dev server 在收尾停止。复看前运行 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=3`，再打开深入讲解。组件、双语 deep、生成 transcript 和本报告同批提交 `[d] Name the VAD as a second model and the 2 GB as a download reserve (Voxt-85)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修复 Inside Voxt Chapter 11 Step 3 的 Voxt-85，把 VAD 画成第二个小模型（自己的两个文件），把 2 GB 标成 hfhub 默认的下载空位、不是模型字节。caption、双语 ARIA、双语 deep 与桌面／手机舞台同批改写；build 100 页、transcript 6 步 0 flags、readability／deep-check／zh-check／mobile 全过。PNG 无图像输入，视觉冷读未做；Voxt-85 不自行关闭，下一项 Voxt-86。
+
