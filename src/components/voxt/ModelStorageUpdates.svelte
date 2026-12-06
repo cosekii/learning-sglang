@@ -19,6 +19,7 @@
     VOXT_APP_MB,
     VOXT_DOWNLOAD_RESERVE_GB,
     VOXT_SERVER_IDLE_MINUTES,
+    VOXT_SERVER_START_TIMEOUT_S,
     VOXT_MODEL_COMMIT,
   } from '../../voxt/numbers';
 
@@ -369,6 +370,7 @@
           <text x="338" y="351" text-anchor="middle" class="label">{t('2 · request delete', '2 · 请求删除')}</text>
           <text x="448" y="342" class="detail">{t('no wait for the process;', '不等待进程退出；')}</text>
           <text x="448" y="362" class="detail">{t('a busy server exits after its uses', '忙碌的服务器等用完再退出')}</text>
+          <text x={W / 2} y="420" text-anchor="middle" class="detail warn">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s → start fails, the request errors`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪 → 启动失败，请求报错`)}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或一直留到退出应用。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/omni/runtime.go, internal/local/library.go.', '出处：internal/omni/runtime.go、internal/local/library.go。')}</text>
         {:else}
@@ -399,6 +401,7 @@
           <text x="30" y="614" class="detail">{t('no wait for the process', '不等待进程退出')}</text>
           <text x="30" y="644" class="detail">{t('idle → stop request', '空闲 → 请求停止')}</text>
           <text x="30" y="666" class="detail">{t('busy → stop after use', '忙碌 → 用完再停')}</text>
+          <text x={W / 2} y="716" text-anchor="middle" class="detail warn">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s → start fails`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪 → 启动失败`)}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或留到退出应用。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: omni/runtime.go, local/library.go.', '出处：omni/runtime.go、local/library.go。')}</text>
         {/if}
@@ -578,6 +581,7 @@
   .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
   .detail { font-size: 11px; fill: var(--fg); }
   .cut { font-size: 12px; font-weight: 650; fill: var(--accent); }
+  .warn { fill: var(--eos); }
   .formula { font-family: var(--mono); font-size: 12px; font-weight: 650; fill: var(--fg); }
   .result { font-size: 20px; font-weight: 650; fill: var(--fg); }
   .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }

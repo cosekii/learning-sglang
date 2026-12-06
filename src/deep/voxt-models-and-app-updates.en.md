@@ -192,6 +192,7 @@ Step 4 turns from the files to the process that reads them.
 - Right amber panel: **in memory**, `qwen3_asr_server`, loads one ASR model from the folder, and Silero VAD has its own small server. Automatic mode uses ten idle minutes; the next use restarts a stopped server.
 - The in-memory panel's last line is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. The cold and warm first-text times measured for this wait sit in the page's leaves-out record (#4497).
 - Lower panel: **delete model files** requests unload and then file removal. It does not wait for process exit. A busy server stops after its uses end.
+- One red line states the failure boundary: if the server has not said it is ready within 180 s, the start fails and the first request gets an error, not text.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.
 
@@ -215,9 +216,9 @@ Sources: <code>server.go:<wbr>60-64</code>, <code>215-229</code>; <code>settings
 | Settings | 5, 15, 30 or 60 min; keep until quit disables the idle timer |
 | Next use after a stop | start the server again |
 
-### Behind the stage · not drawn
+### The failure boundary
 
-The readiness timeout is not on the stage.
+The stage's red line shows the readiness timeout.
 
 $$ \text{unable to accept recognition after } 180\ \text{s} \Rightarrow \text{start fails and the process stops} $$
 
