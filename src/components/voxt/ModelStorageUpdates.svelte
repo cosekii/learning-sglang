@@ -75,7 +75,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [660, 610, 700, 820, 730, 640] : [470, 450, 460, 480, 480, 560])[step]);
+  const H = $derived((phone ? [660, 610, 700, 820, 730, 640] : [470, 450, 460, 480, 480, 525])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 4];
   const PHASE_MS = 900;
@@ -519,7 +519,7 @@
           <text x={W / 2} y="426" text-anchor="middle" class="label">{t('NEXT · ONE MEETING', '下一步 · 一场会议')}</text>
           <rect x="160" y="440" width="400" height="44" rx="8" fill="var(--bg)" stroke="var(--line)" />
           <text x={W / 2} y="467" text-anchor="middle" class="detail">{t('microphone ?  ·  app sounds ?', '麦克风？ · 其他应用的声音？')}</text>
-          <text x={W / 2} y="516" text-anchor="middle" class="cut">{t(phone ? 'APP READY: WHAT DOES A MEETING RECORD?' : 'WITH THE APP READY, WHAT DOES A MEETING RECORD?', '应用就绪后，会议要录下什么？')}</text>
+          <text x={W / 2} y="498" text-anchor="middle" class="cut">{t(phone ? 'APP READY: WHAT DOES A MEETING RECORD?' : 'WITH THE APP READY, WHAT DOES A MEETING RECORD?', '应用就绪后，会议要录下什么？')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: models, omni/runtime.go, updates.go.', '出处：models、omni/runtime.go、updates.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
