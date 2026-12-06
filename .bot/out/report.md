@@ -1,3 +1,19 @@
+## 2026-12-06 14:54 PST · lane k2 · ML-125：Chapter 32 Step 5 收窄 global EPLB 收尾
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `acb9828c`，工作树干净。按 direction 只修 P1 **ML-125**，不提前做 ML-126／127，不返工其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-125 保持开放，等协调固定复审。
+- **收窄而非虚构下一步**：采用 review 明确允许的收窄方案，不新增 global 摆放步。Step 5 收尾从「组数不能整除时会怎样」改为 `groups % nodes ≠ 0 → global · choose copies from all groups · placement not expanded`，手机拆成两行。双语 deep 的 `Next` 改为本章结束并接 Ch.33 block diffusion；规划同步限定为 hierarchical 的完整摆放、三个映射，以及 global 的分支条件和跨组选择副本范围。不存在的 Step 6 已全部删除。
+- **消歧与来源**：独立 reviewer 首轮指出 `copy all experts together` 可能误读为每个 expert 都复制一份。舞台、双语 deep 和 MDX 改为「从所有组里选择要复制的 expert」，并明确只增加到配置要求的副本总数，不是给每个 expert 都加一份。pinned `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d` 的 `README.md:30-34`、`eplb.py:51-76,148-156` 支撑分支条件、选择复制和全 GPU 装箱；本章明确不画 global 摆放。
+- **桌面字号根因修复**：首轮 DOM 审计发现英文桌面 `.label` 实际仅 **9.58866 CSS px**。它不是新收尾行造成的，而是桌面媒体规则把 `.tiny/.small/.footnote` 提到 14px 时漏了 `.label`；将 `.label` 纳入同一既有规则后，目标矩阵最低值升为 **10.32625 CSS px**。手机规则不变。
+- **独立复核与评分**：`pstack-reviewer` 因既有模型配置 `Model not found` 未运行；general reviewer 首轮 **NO-GO**，上述歧义修正后，同一 reviewer 终审 **GO、remaining must-fix 0、顺序文本冷读未答问题 0**。R1 复述为「三个列表告诉我每份副本在哪里，以及它属于哪个 expert。」R1–R6 **12/12**；不另记原十二项 24/24，不扩成整章或协调 verdict。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 32 transcript 连续两次均为 **5 步、0 flags**，SHA-256 均为 `1eb9e6a826eaa96c6c567a771cd877485fee89cb7dc6ec56985f3d5da3342c82`；生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。Step 5 readability **0 机械问题**；`deep-check 32`、正确 BASE 的 `zh-check 32`、英文章级和中文 Step 5 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：最终探针为 **12 舞台状态＋8 drawer 状态＝20、6 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.32625 CSS px**。舞台覆盖英中桌面、中文 390 px、direct／previous 两种入口，逐步确认 counter、ARIA、logcnt opacity `0→1`、global 收尾行隐藏→出现、无旧问题或歧义文案、文字与页面无出界。动画 census 为本步 **M=1、S=0、F=0、X=0**。drawer 覆盖英中 × 1440／360／390／430 px，检查展开与焦点进入、最终 Next、选择复制及非全量复制说明、来源、正文／KaTeX／表格／页面横溢、桌面打开后的舞台字号和 caption 行数、Escape 与焦点返回；均为 0 failures。探针的两次误报分别是 counter 正则和 Escape 后未等待 close event，修正探针后完整重跑通过，未为通过而改教程。
+- **证据边界与剩余**：代表图 `.bot/out/ml125-shots/s5-en-desktop-direct-final.png`、`s5-zh-phone390-direct-final.png` 及早晚相图已生成；双语 drawer 图在 `.bot/out/ml125-deep/`。当前模型与 reviewer 均无 PNG 图像输入，未目检，不声称视觉通过；视觉冷读和原十二项 #4／#5 仍未做。未运行真实 EPLB 部署、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-125 留待协调复审；下一单元按 direction 修 ML-126。**
+- **复看与提交**：自起 **4766** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4766 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4766/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=5`，再打开深入讲解。组件、双语 deep、双语 MDX、规划、生成 transcript 和本报告同批提交 `[k2] Clarify ML 32 global EPLB scope (ML-125)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 32 Step 5 的 ML-125，删除不存在的 Step 6 指引，收窄 global 范围并说明跨组选择副本不等于全量复制。独立 reviewer 在一轮消歧后 GO，易读 12/12、0 文本冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 20 状态、6 次机制转变、0 failures，最低 10.326 CSS px。截图在 `.bot/out/ml125-shots/`，视觉冷读未做；ML-125 不自行关闭，下一项 ML-126。
+
+---
+
 ## 2026-12-06 14:23 PST · lane k2 · ML-124：Chapter 22 Step 6 删除图外 closing contrast
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `327398b2e59e5c99882bc8832960c82200b6847a`，工作树干净。按本轮指示只修 P1 **ML-124**，不提前做 ML-125～127，不返工 ML-123 或其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-124 保持开放，等协调固定复审。

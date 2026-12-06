@@ -253,7 +253,12 @@
           <text data-log2phy={expert} x={phone ? 34 : 386} y={(phone ? 620 : 400) + i * 42} class="result" opacity={visible ? 1 : 0}>{expert} → [{slots.join(',')}]</text>
         {/each}
         <text x={phone ? 34 : 386} y={phone ? 780 : 552} class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('order = replica rank, not slot order', '顺序 = 副本序号，不是槽位顺序')}</text>
-        <text x={W / 2} y={phone ? 855 : 625} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What changes when groups do not divide nodes?', '组数不能被节点数整除时会怎样？')}</text>
+        {#if phone}
+          <text x={W / 2} y="845" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('groups % nodes ≠ 0 → global', '组数 % 节点数 ≠ 0 → global')}</text>
+          <text x={W / 2} y="875" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('choose copies from all groups · placement not expanded', '跨组选择要复制的 expert · 摆放不展开')}</text>
+        {:else}
+          <text x={W / 2} y="625" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('groups % nodes ≠ 0 → global · choose copies from all groups · placement not expanded', '组数 % 节点数 ≠ 0 → global · 跨组选择要复制的 expert · 摆放不展开')}</text>
+        {/if}
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
@@ -273,7 +278,7 @@
   rect[data-load-bar] { transition: width 500ms ease, fill 500ms ease; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
-    figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step] :is(.label, .tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

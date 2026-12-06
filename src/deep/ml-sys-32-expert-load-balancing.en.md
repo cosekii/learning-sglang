@@ -165,6 +165,7 @@ Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md
 - `logcnt[e]` counts how many physical replicas logical expert $e$ has. Only E1,E4,E5,E10 have two; the other eight have one.
 - `log2phy[e]` lists the physical slots for one logical expert. E10 → `[8,10]`, E5 → `[0,2]`, E1 → `[15,13]` and E4 → `[7,5]`.
 - The last two lists are not ascending. Their columns follow replica rank: the original replica first, then the redundant replica. Physical order is a different question.
+- The closing line names the other branch: `groups % nodes ≠ 0` selects global replication, which chooses which experts get copies from all groups. The chapter does not draw that placement.
 
 ### Formula and symbols
 
@@ -187,8 +188,10 @@ $$c=[1,2,1,1,2,2,1,1,1,1,2,1]$$
 
 The full `log2phy` tensor has `max(logcnt) = 2` columns. Experts with one replica use `-1` as padding in the unused second column. The stage omits those padding entries and shows only the four duplicated experts.
 
+When `num_groups % num_nodes != 0`, `rebalance_experts` takes the global branch. It chooses which experts to replicate from one pool containing all experts, then packs the replicas across all GPUs instead of keeping groups inside separate nodes. It adds only enough replicas to reach the configured total; it does not duplicate every expert. The closing line names this branch and its condition. The chapter does not draw a global placement.
+
 ### Next
 
-Step 6 changes the group count to three, triggering the global branch because three groups cannot divide evenly across two nodes.
+This is the final EPLB step. Chapter 33 starts block diffusion, a new topic.
 
-Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `eplb.py:127-129,157-162`.
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:30-34`, `eplb.py:51-76,127-129,148-162`.
