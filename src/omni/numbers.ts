@@ -77,6 +77,15 @@ export const QWEN_CONFIG_DEFAULT_PRESERVED = {
   codecProcess: COLOCATED_SPEECH_GROUP.name,
 } as const;
 
+// Public unknown-stage fixture in tests/unit_test/qwen3_omni/test_config_manager.py.
+export const QWEN_CLASS_STAGE_NAMES = COLOCATED_PROCESS_GROUPS.flatMap((group) => group.stages);
+export const QWEN_UNKNOWN_STAGE_NAME = 'missing_stage';
+export const QWEN_UNKNOWN_STAGE_MODEL_PATH = 'dummy';
+export const QWEN_UNKNOWN_STAGE_FRACTION = 0.05;
+export const QWEN_UNKNOWN_STAGE_MATCH_COUNT = QWEN_CLASS_STAGE_NAMES.filter((name) => name === QWEN_UNKNOWN_STAGE_NAME).length;
+export const QWEN_UNKNOWN_STAGE_PATCH_COUNT = QWEN_UNKNOWN_STAGE_MATCH_COUNT;
+export const QWEN_UNKNOWN_STAGE_ERROR = `stages.${QWEN_UNKNOWN_STAGE_NAME}: no stage named '${QWEN_UNKNOWN_STAGE_NAME}'`;
+
 // Public --model-path precedence fixture in tests/unit_test/config/test_cli_config.py.
 export const MODEL_PATH_PUBLIC_CONFIG_CLASS = 'MossTTSPipelineConfig';
 export const MODEL_PATH_PUBLIC_FILE_VALUE = 'dummy';
