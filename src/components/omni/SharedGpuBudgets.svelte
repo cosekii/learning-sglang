@@ -31,8 +31,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'An 80-GiB card holds 60 GiB of weights, leaving 20 GiB for KV. Their fractions are 75% and 25%.',
-    captionZh: '80 GiB 卡放进 60 GiB 权重，剩下 20 GiB 给 KV。两者分别占 75% 和 25%。',
+    caption: 'Placement rejects 90% plus 20 GiB on an 80-GiB card before spawn. A separate 80-GiB card holds 60-GiB weights, leaving 20 GiB for KV.',
+    captionZh: '90% 加 20 GiB 申报 92 GiB，启动前被拒。另一个 80 GiB 卡放进 60 GiB 权重，留下 20 GiB 给 KV。',
   }, {
     caption: 'A 50% fraction plus 20 GiB fits an 80-GiB card. Raising the fraction to 90% exceeds it by 12 GiB.',
     captionZh: '50% 比例加 20 GiB，能装进 80 GiB 卡。改成 90% 后超出 12 GiB。',
@@ -58,7 +58,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [4, 4, 4, 6, 7, 14, 4];
+  const PHASE_COUNTS = [6, 4, 4, 6, 7, 14, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -87,14 +87,26 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [480, 690, 730, 730, 710, 660, 620][step] : [440, 470, 460, 480, 480, 540, 560][step]);
+  const H = $derived(phone ? [274, 690, 730, 730, 710, 660, 620][step] : [540, 470, 460, 480, 480, 540, 560][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
   const budgetWeightWidth = $derived(budgetWidth * BUDGET_WEIGHT_GIB / BUDGET_CARD_GIB);
   const budgetKvWidth = $derived(budgetWidth - budgetWeightWidth);
+  const introBarX = $derived(phone ? 35 : 400);
+  const introBarWidth = $derived(phone ? 230 : 260);
+  const introLimitX = $derived(introBarX + introBarWidth * CAPACITY_CARD_GIB / CAPACITY_FAIL_DECLARED_GIB);
+  const introEndX = $derived(introBarX + introBarWidth);
+  const budgetY = $derived(phone ? 194 : 284);
+  const budgetBarHeight = $derived(phone ? 40 : 80);
+  const introNow = $derived([
+    phone ? t('add before workers start', '先相加，再启动') : t('add the declarations before any worker starts', '先把申报相加；此时还没有启动 worker'),
+    phone ? `${CAPACITY_FAIL_DECLARED_GIB} > ${CAPACITY_CARD_GIB} → ${t('reject', '拒绝')}` : t(`${CAPACITY_FAIL_DECLARED_GIB} > ${CAPACITY_CARD_GIB}, so placement rejects before spawn`, `${CAPACITY_FAIL_DECLARED_GIB} > ${CAPACITY_CARD_GIB}，placement 在启动前拒绝`),
+  ][Math.min(phase, 1)]);
   const budgetNow = $derived([
-    t(`start with the whole card: ${BUDGET_CARD_GIB} GiB`, `先看整张卡：${BUDGET_CARD_GIB} GiB`),
+    '',
+    '',
+    t(`return to one whole card: ${BUDGET_CARD_GIB} GiB`, `再看一张完整的卡：${BUDGET_CARD_GIB} GiB`),
     t(`weights take ${BUDGET_WEIGHT_GIB} GiB`, `权重占去 ${BUDGET_WEIGHT_GIB} GiB`),
     t(`the remaining ${BUDGET_KV_GIB} GiB is the KV budget`, `剩余 ${BUDGET_KV_GIB} GiB 是 KV 预算`),
     t('divide each part by the whole card', '分别除以整卡，得到比例'),
@@ -249,32 +261,65 @@
         </marker>
       </defs>
       {#if step === 0}
-        <text x="20" y="22" class="tag strong">{phone ? t('CONSTRUCTED · ONE GPU', '构造例 · 一张 GPU') : t('CONSTRUCTED EXAMPLE · ONE GPU', '构造例 · 一张 GPU')}</text>
-        <text x="20" y="46" class="tag">gpu_memory_fraction = {phone ? t('part bytes ÷ whole card', '部分字节 ÷ 整卡字节') : t('bytes for one purpose ÷ total card bytes', '一种用途的字节 ÷ 整卡字节')}</text>
-        <text x="20" y="68" class="tag">KV = {t('saved token keys and values', '保存已算 token 的 key 和 value')}</text>
+        <text x="20" y="22" class="tag strong">{phone ? t('placement · check before spawn', 'placement · 启动前检查') : t('placement · reject oversized declarations before spawn', 'placement · 启动前拒绝超额申报')}</text>
+        <text x="20" y="46" class="tag">{phone ? t('spawn = start workers · reserve = set-aside bytes', 'spawn = 启动 worker · reserve = 预留字节') : t('spawn = start worker processes · reserve = stage bytes set aside', 'spawn = 启动 worker 进程 · reserve = 为 stage 预留的字节')}</text>
+        <text x="20" y="68" class="tag">gpu_memory_fraction = {phone ? t('purpose bytes ÷ card bytes', '一种用途字节 ÷ 整卡字节') : t('bytes for one purpose ÷ total card bytes', '一种用途的字节 ÷ 整卡字节')}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
-        <text x={budgetX} y="102" class="rowlabel">{phone ? t('TOTAL', '总显存') : t('TOTAL MEMORY', '总显存')} · {BUDGET_CARD_GIB} GiB</text>
-        <rect data-budget="card" x={budgetX} y="116" width={budgetWidth} height="80" rx="8" fill="var(--bg)" />
-        <rect data-budget="weights" x={budgetX} y="116" width={phase >= 1 ? budgetWeightWidth : 0} height="80" fill="var(--accent)" style="transition: width 450ms" />
-        <rect data-budget="kv" x={budgetX + budgetWeightWidth} y="116" width={phase >= 2 ? budgetKvWidth : 0} height="80" fill="var(--gen)" style="transition: width 450ms" />
-        <rect x={budgetX} y="116" width={budgetWidth} height="80" rx="8" fill="none" stroke={phase === 0 ? 'var(--text)' : 'var(--line)'} stroke-width={phase === 0 ? 2 : 1} style="transition: stroke 250ms" />
+
+        {#if !phone || phase < 2}
+        <rect data-intro="panel" x={phone ? 15 : 20} y={phone ? 80 : 90} width={phone ? 270 : 680} height={phone ? 144 : 140} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 29 : 34} y={phone ? 98 : 114} class="rowlabel">{phone ? t('PRE-AGGREGATED UNIT FIXTURE · 2 stages', '预汇总单元 fixture · 两个 stage') : t('PRE-AGGREGATED UNIT FIXTURE · validate_gpu_capacity', '预汇总单元 fixture · validate_gpu_capacity')}</text>
+        <text x={phone ? 29 : 34} y={phone ? 120 : 140} class="tag">{CAPACITY_CARD_GIB}-GiB card · {fractionPct(CAPACITY_FAIL_FRACTION)}% + {CAPACITY_RESERVE_GIB} GiB {t('reserve', '预留')}</text>
+        <text data-intro="declaration" x={phone ? 29 : 34} y={phone ? 142 : 166} class="mono strong">{phase >= 1 ? `${CAPACITY_FAIL_FRACTION.toFixed(2)} × ${CAPACITY_CARD_GIB} + ${CAPACITY_RESERVE_GIB} = ${CAPACITY_FAIL_DECLARED_GIB} GiB` : t('declared = fraction × card + reserve', '申报 = 比例 × 整卡 + 预留')}</text>
+        <line data-intro="track" x1={introBarX} y1={phone ? 164 : 134} x2={introEndX} y2={phone ? 164 : 134} stroke="var(--faint)" stroke-width="3" />
+        <line data-intro="limit" x1={introLimitX} y1={phone ? 150 : 116} x2={introLimitX} y2={phone ? 184 : 154} stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3" />
+        <text x={introLimitX} y={phone ? 200 : 174} text-anchor="middle" class="tag">{CAPACITY_CARD_GIB} GiB</text>
+        <text x={introBarX} y={phone ? 200 : 174} text-anchor="middle" class="tag">0</text>
         <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-          <text x={budgetX + budgetWeightWidth / 2} y="150" text-anchor="middle" class="tag strong" fill="white">{t('WEIGHTS', '权重')}</text>
-          <text x={budgetX + budgetWeightWidth / 2} y="176" text-anchor="middle" class="mono strong" fill="white">{BUDGET_WEIGHT_GIB} GiB</text>
+          <line data-intro="total" x1={introBarX} y1={phone ? 164 : 134} x2={introEndX} y2={phone ? 164 : 134} stroke="var(--text)" stroke-width="3" />
+          <circle cx={introEndX} cy={phone ? 164 : 134} r="5" fill="var(--text)" />
+          <text x={introEndX} y={phone ? 152 : 120} text-anchor="end" class="mono strong">{CAPACITY_FAIL_DECLARED_GIB} GiB</text>
+          <text x={introEndX} y={phone ? 184 : 194} text-anchor="end" class="tag strong">{CAPACITY_FAIL_OVERFLOW_GIB} GiB {t('over', '超出')}</text>
         </g>
-        <g opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-          <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y="150" text-anchor="middle" class="tag strong" fill="white">{t('KV BUDGET', 'KV 预算')}</text>
-          <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y="176" text-anchor="middle" class="mono strong" fill="white">{BUDGET_KV_GIB} GiB</text>
-        </g>
-        <text x={W / 2} y="228" text-anchor="middle" class="tag strong">now: {budgetNow}</text>
-        {#if phase === 2}
-          <text x={W / 2} y="264" text-anchor="middle" class="mono strong">{BUDGET_CARD_GIB} − {BUDGET_WEIGHT_GIB} = {BUDGET_KV_GIB} GiB {t('KV budget', 'KV 预算')}</text>
-        {:else if phase >= 3}
-          <text x={W / 2} y="258" text-anchor="middle" class="mono strong">{t('weights', '权重')}: {BUDGET_WEIGHT_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_WEIGHT_PERCENT}%</text>
-          <text x={W / 2} y="288" text-anchor="middle" class="mono strong">KV: {BUDGET_KV_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_KV_PERCENT}%</text>
-          <text x={W / 2} y="318" text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_PERCENT}% + {BUDGET_KV_PERCENT}% = 100% {t('of the card', '整卡')}</text>
+        <text data-intro="verdict" x={phone ? 29 : 34} y={phone ? 216 : 210} class="tag strong">{phase >= 1 ? t(phone ? 'REJECT BEFORE SPAWN' : 'REJECT BEFORE SPAWN · no worker starts', '启动前拒绝') : t('CHECK BEFORE SPAWN', '启动前检查')}</text>
+        <text data-intro="now" x={phone ? 285 : 686} y={phone ? 216 : 210} text-anchor="end" class="tag">now: {introNow}</text>
+        {:else}
+        <rect data-intro="panel" x="15" y="80" width="270" height="74" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x="29" y="98" class="tag strong">{t('PRE-AGGREGATED UNIT FIXTURE · 2-stage totals', '预汇总单元 fixture · 两个 stage 合计')}</text>
+        <text data-intro="declaration" x="29" y="120" class="mono strong">{CAPACITY_FAIL_FRACTION.toFixed(2)} × {CAPACITY_CARD_GIB} + {CAPACITY_RESERVE_GIB} = {CAPACITY_FAIL_DECLARED_GIB} GiB</text>
+        <text data-intro="verdict" x="29" y="142" class="tag strong">{CAPACITY_FAIL_DECLARED_GIB} &gt; {CAPACITY_CARD_GIB} · {CAPACITY_FAIL_OVERFLOW_GIB} GiB {t('over', '超出')} · {t('REJECT BEFORE SPAWN', '启动前拒绝')}</text>
         {/if}
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Constructed values · next: check reserves', '构造数值 · 下一步：检查字节预留') : t('Constructed values, not measured memory · next: combine fractions with byte reserves', '构造数值，不是实测显存 · 下一步：比例与字节预留合并校验')}</text>
+
+        <g data-budget="split" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+          <text x="20" y={budgetY - (phone ? 28 : 40)} class="tag strong">{phone ? t('SEPARATE EXAMPLE · KV = saved keys + values', '另一个构造例 · KV = 保存已算的 key 和 value') : t('SEPARATE CONSTRUCTED EXAMPLE · KV = saved token keys and values', '另一个构造例 · KV = 保存已算 token 的 key 和 value')}</text>
+          <text x={budgetX} y={budgetY - (phone ? 10 : 14)} class="rowlabel">{phone ? t('TOTAL', '总显存') : t('TOTAL MEMORY', '总显存')} · {BUDGET_CARD_GIB} GiB</text>
+          <rect data-budget="card" x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="var(--bg)" />
+          <rect data-budget="weights" x={budgetX} y={budgetY} width={phase >= 3 ? budgetWeightWidth : 0} height={budgetBarHeight} fill="var(--accent)" style="transition: width 450ms" />
+          <rect data-budget="kv" x={budgetX + budgetWeightWidth} y={budgetY} width={phase >= 4 ? budgetKvWidth : 0} height={budgetBarHeight} fill="var(--gen)" style="transition: width 450ms" />
+          <rect x={budgetX} y={budgetY} width={budgetWidth} height={budgetBarHeight} rx="8" fill="none" stroke={phase === 2 ? 'var(--text)' : 'var(--line)'} stroke-width={phase === 2 ? 2 : 1} style="transition: stroke 250ms" />
+          <g opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">
+            <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 17 : 34)} text-anchor="middle" class="tag strong" fill="white">{t('WEIGHTS', '权重')}</text>
+            <text x={budgetX + budgetWeightWidth / 2} y={budgetY + (phone ? 32 : 60)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_WEIGHT_GIB} GiB</text>
+          </g>
+          <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+            <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y={budgetY + (phone ? 17 : 34)} text-anchor="middle" class="tag strong" fill="white">{t('KV BUDGET', 'KV 预算')}</text>
+            <text x={budgetX + budgetWeightWidth + budgetKvWidth / 2} y={budgetY + (phone ? 32 : 60)} text-anchor="middle" class="mono strong" fill="white">{BUDGET_KV_GIB} GiB</text>
+          </g>
+          {#if !phone || phase < 5}
+            <text data-budget="now" x={W / 2} y={budgetY + (phone ? 54 : 110)} text-anchor="middle" class="tag strong">now: {budgetNow}</text>
+          {/if}
+          {#if phase === 4}
+            <text x={W / 2} y={budgetY + (phone ? 76 : 144)} text-anchor="middle" class="mono strong">{BUDGET_CARD_GIB} − {BUDGET_WEIGHT_GIB} = {BUDGET_KV_GIB} GiB {t('KV budget', 'KV 预算')}</text>
+          {:else if phase >= 5 && phone}
+            <text x={W / 2} y={budgetY + 54} text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_WEIGHT_PERCENT}% · {BUDGET_KV_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_KV_PERCENT}%</text>
+            <text x={W / 2} y={budgetY + 76} text-anchor="middle" class="mono strong">{t('weights', '权重')} + KV = 100% {t('of the card', '整卡')}</text>
+          {:else if phase >= 5}
+            <text x={W / 2} y={budgetY + 140} text-anchor="middle" class="mono strong">{t('weights', '权重')}: {BUDGET_WEIGHT_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_WEIGHT_PERCENT}%</text>
+            <text x={W / 2} y={budgetY + 170} text-anchor="middle" class="mono strong">KV: {BUDGET_KV_GIB} ÷ {BUDGET_CARD_GIB} = {BUDGET_KV_PERCENT}%</text>
+            <text x={W / 2} y={budgetY + 200} text-anchor="middle" class="mono strong">{BUDGET_WEIGHT_PERCENT}% + {BUDGET_KV_PERCENT}% = 100% {t('of the card', '整卡')}</text>
+          {/if}
+        </g>
+        {#if !phone}<text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Unit-test rejection above; separate constructed split below · no runtime allocation measured', '上方是单元测试拒绝，下方是另一个构造例 · 未测运行时分配')}</text>{/if}
       {:else if step === 1}
         <text x="20" y="22" class="tag strong">{phone ? t('validate capacity · GiB', '容量校验 · GiB') : `validate_gpu_capacity · ${t('convert every declaration to GiB', '把所有申报换算成 GiB')}`}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />

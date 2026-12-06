@@ -1,17 +1,25 @@
-## 第 1 步 · 从一张卡算出显存比例
+## 第 1 步 · 先拒绝超额申报，再拆分显存预算
 
-> **一句话：** 构造的 80 GiB 卡放进 60 GiB 权重，剩下 20 GiB 给 KV，所以两者分别占 75% 和 25%。
+> **一句话：** placement 在启动前拒绝 92 GiB 申报，随后另一个构造例把 80 GiB 卡拆成 60 GiB 权重和 20 GiB KV。
 
 ### 图上是什么
 
-- 这是构造例，不是模型配置或显存实测。同一个描边长条始终表示这张 80 GiB 卡。
-- 第一相只显示 80 GiB 总显存。第二相把 60 GiB 蓝色权重填进去。第三相把剩余 20 GiB 填成橙色 KV 预算。最后一相用同一个总显存分别算出两项比例。
+- 上面板是 `test_placement.py` 的失败单元测试，下面长条是另一个独立构造例。它们不是同一份配置的前后两个时刻。上面板展示测试里 `preprocess` 和 `thinker` 两个 stage 汇总后的数值，没有逐个画出 stage 申报及求和过程。
+- 第一相给出单元测试输入：80 GiB 卡、0.90 比例和 20 GiB reserve。`spawn` 表示启动 worker 进程，reserve 表示为 stage 整体预留的字节。
+- 第二相在中性刻度尺上得到 $0.90\times80+20=92$ GiB。申报超过 80 GiB 上限 12 GiB，所以 `validate_gpu_capacity()` 在 spawn 前拒绝。这不是生产事故或运行时 OOM。手机上从第三相起把刻度尺收成一条小记录，保留同一算式、超出量和启动前拒绝，给下方构造例留出阅读空间。
+- 第三相引入另一个独立的 80 GiB 构造例。第四相填入 60 GiB 蓝色权重，第五相把剩余 20 GiB 填成橙色 KV 预算，最后一相用同一个总显存分别算出两项比例。
 - KV 保存已经算过的 token key 和 value。`gpu_memory_fraction` 表示一种用途的字节数除以整卡字节数。
-- 长条在原位逐段形成，不是 before／after 结果卡。蓝色始终表示权重，橙色始终表示 KV 预算。
+- 上方刻度尺和拒绝文字使用中性色。下方长条里，蓝色表示权重，橙色表示 KV 预算。长条在原位逐段形成，不是 before／after 结果卡。
 
 ### 代入图上的数
 
-设整卡容量为 $C=80\,\mathrm{GiB}$，权重占用为 $W=60\,\mathrm{GiB}$。剩余 KV 预算为：
+单元测试里，设整卡容量为 $C=80\,\mathrm{GiB}$，失败比例为 $f_f=0.90$，reserve 为 $R=20\,\mathrm{GiB}$。合并申报量和超出量为：
+
+$$D_f=f_fC+R=0.90\times80+20=92\,\mathrm{GiB}$$
+
+$$O=D_f-C=92-80=12\,\mathrm{GiB}$$
+
+另一个构造例里，设权重占用为 $W=60\,\mathrm{GiB}$。剩余 KV 预算为：
 
 $$K=C-W=80-60=20\,\mathrm{GiB}$$
 
@@ -27,31 +35,36 @@ $$f_W+f_K=75\%+25\%=100\%$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C$ | 教学卡的总显存 | 构造值：80 GiB |
-| $W$ | 模型权重占用的显存 | 构造值：60 GiB |
-| $K$ | 本例扣除权重后的 KV 预算 | 80 GiB 减 60 GiB |
+| $C$ | 每张教学卡的总显存 | 单元测试与另一个构造例均为 80 GiB |
+| $f_f$ | 单元测试的失败总比例 | 测试值：0.90 |
+| $R$ | 同卡 stage 的 <code>total_reserve_<wbr>bytes</code> | 测试值：20 GiB |
+| $D_f$ | 换算到字节域后的合并申报量 | $0.90\times80+20=92$ GiB |
+| $O$ | 申报超过物理上限的量 | 92 减 80 |
+| $W$ | 模型权重占用的显存 | 另一个构造例的 60 GiB |
+| $K$ | 扣除权重后的 KV 预算 | 80 GiB 减 60 GiB |
 | $f_W$ | 权重字节除以整卡字节 | 60 除以 80 |
 | $f_K$ | KV 预算字节除以整卡字节 | 20 除以 80 |
 
-这里的减法只有权重和 KV 两项，是教学简化。真实显卡还可能有 reserve 和其他占用，所以未分配字节不会自动成为某个 engine 的 KV 池。
+单元测试的 90% 不是另一个构造例的 75% 权重比例。这里的减法也只有权重和 KV 两项，是教学简化。真实显卡还可能有 reserve 和其他占用，所以未分配字节不会自动成为某个 engine 的 KV 池。
 
 ### 与 placement 的关系
 
-真实配置为 GPU 上的 stage 声明 `gpu_memory_fraction`。`StagePlacementPlanner` 收集每张 GPU 的 entry，`build_gpu_placement()` 把比例、KV 字节和 reserve 字节分别求和。本构造例只解释比例的含义，不声称 placement 会用 80 减 60 推导权重或 KV。
+`StagePlacementPlanner` 收集 GPU 上的 stage entry，`build_gpu_placement()` 把比例、KV 字节和 reserve 字节分别求和。`validate_gpu_capacity()` 把比例与 reserve 合并换算成字节；申报超过物理显存时，在 spawn 前抛错。
 
 ### 边界与出处
 
-80、60 和 20 GiB 都是为方便口算而构造的数值。本步没有测量 B200、模型 checkpoint、token 上限、`nvidia-smi` 读数或运行时 allocator，也暂未画出 reserve 和其他 GPU 占用；第 2 步会明确加入 reserve。
+上面板的 90%、20 GiB reserve 和 80 GiB 卡来自公开单元测试。下方的 60 GiB 权重和 20 GiB KV 是为方便口算而构造的数值。两幅图都没有测量 B200、模型 checkpoint、token 上限、`nvidia-smi` 读数或运行时 allocator。第 2 步直接比较这个单元测试的通过与失败比例。
 
+- <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>：80 GiB 卡、0.90 与 0.50 比例、20 GiB reserve 和 2 GiB KV。
 - `sglang_omni/config/placement.py:73-104`：逐 stage 建立 GPU entry 并构造 placement plan。
-- `sglang_omni/config/placement.py:111-119`：按配置上限拒绝比例超额的 GPU。
+- `sglang_omni/config/placement.py:124-174`：合并字节申报在 spawn 前的拒绝，以及 KV 独立下限检查。
 - `sglang_omni/config/placement.py:252-286`：同卡 entry 的比例、KV 字节和 reserve 字节分别求和。
 
 行号对应 <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6</code>。
 
 ### 接下来
 
-第 2 步加入 `total_reserve_bytes`。比例与字节要换算到同一个字节域后再检查，不能只让两项分别看起来没超。
+第 2 步用同一 reserve 和同一张卡比较 50% 与 90%，并分开合并申报检查和 KV 池检查。
 
 ## 第 2 步 · 比例和字节预留合并后才知是否超卡
 

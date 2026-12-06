@@ -1,17 +1,25 @@
-## Step 1 · Build memory fractions from one card
+## Step 1 · Reject an oversized declaration before splitting a budget
 
-> **In one sentence:** On a constructed 80-GiB card, 60 GiB of weights leave 20 GiB for KV, giving fractions of 75% and 25%.
+> **In one sentence:** Placement rejects a 92-GiB declaration before spawn, then a separate constructed example splits an 80-GiB card into 60 GiB of weights and 20 GiB for KV.
 
 ### What the picture shows
 
-- This is a constructed example, not a model configuration or a memory measurement. One outlined bar represents the same 80-GiB card throughout.
-- The first held phase shows only the 80-GiB total. The second fills 60 GiB with blue weights. The third fills the remaining 20 GiB with the orange KV budget. The last phase divides both parts by the same total.
+- The upper panel is the failing unit test in `test_placement.py`; the lower bar is a separate constructed example. They are not two moments in one configuration. The upper panel shows pre-aggregated totals from the test's `preprocess` and `thinker` stages. The individual stage declarations and their summation are not drawn.
+- The first held phase shows the unit test's inputs: an 80-GiB card, a 0.90 fraction and a 20-GiB reserve. `spawn` means starting worker processes. A reserve is the stage footprint set aside in bytes.
+- The second phase forms $0.90\times80+20=92$ GiB on the neutral ruler. The declaration exceeds the 80-GiB limit by 12 GiB, so `validate_gpu_capacity()` rejects it before spawn. This is not a production incident or a runtime OOM. From the third phase onward, phones collapse the ruler into a compact record with the same arithmetic, overflow and pre-spawn rejection.
+- The third phase introduces the separate 80-GiB card. The fourth fills 60 GiB with blue weights. The fifth fills the remaining 20 GiB with the orange KV budget. The last phase divides both parts by the same total.
 - KV stores previously computed token keys and values. `gpu_memory_fraction` means the bytes assigned to one purpose divided by total card bytes.
-- The bar grows in place; these are not before-and-after result cards. Blue always means weights and orange always means the KV budget.
+- The upper ruler and rejection text are neutral. In the lower bar, blue means weights and orange means the KV budget. The lower bar grows in place rather than comparing two result cards.
 
 ### Work through the numbers
 
-Let card capacity be $C=80\,\mathrm{GiB}$ and weights be $W=60\,\mathrm{GiB}$. The remaining KV budget is:
+For the unit test, let card capacity be $C=80\,\mathrm{GiB}$, the failing fraction be $f_f=0.90$, and reserve bytes be $R=20\,\mathrm{GiB}$. The combined declaration and overflow are:
+
+$$D_f=f_fC+R=0.90\times80+20=92\,\mathrm{GiB}$$
+
+$$O=D_f-C=92-80=12\,\mathrm{GiB}$$
+
+For the separate budget split, let weights be $W=60\,\mathrm{GiB}$. The remaining KV budget is:
 
 $$K=C-W=80-60=20\,\mathrm{GiB}$$
 
@@ -27,31 +35,36 @@ $$f_W+f_K=75\%+25\%=100\%$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C$ | Total memory on the teaching card | Constructed value: 80 GiB |
-| $W$ | Memory occupied by model weights | Constructed value: 60 GiB |
-| $K$ | KV budget left after weights in this example | 80 GiB minus 60 GiB |
+| $C$ | Total memory on each teaching card | Unit test and separate constructed example: 80 GiB |
+| $f_f$ | Failing total fraction in the unit test | Test value: 0.90 |
+| $R$ | Same-GPU <code>total_reserve_<wbr>bytes</code> | Test value: 20 GiB |
+| $D_f$ | Combined declaration in the byte domain | $0.90\times80+20=92$ GiB |
+| $O$ | Declaration beyond the physical limit | 92 minus 80 |
+| $W$ | Memory occupied by model weights | Separate constructed value: 60 GiB |
+| $K$ | KV budget left after weights | 80 GiB minus 60 GiB |
 | $f_W$ | Weight bytes divided by card bytes | 60 divided by 80 |
 | $f_K$ | KV-budget bytes divided by card bytes | 20 divided by 80 |
 
-The subtraction is a teaching simplification with only weights and KV. A real card can have reserves and other consumers, so its unallocated bytes are not automatically one engine's KV pool.
+The unit test's 90% is not the separate example's 75% weight fraction. The subtraction is also a teaching simplification with only weights and KV. A real card can have reserves and other consumers, so its unallocated bytes are not automatically one engine's KV pool.
 
 ### How this relates to placement
 
-A real configuration declares `gpu_memory_fraction` for GPU-resident stages. `StagePlacementPlanner` collects the entries for each GPU, and `build_gpu_placement()` sums their fractions separately from KV bytes and reserve bytes. This constructed example explains what a fraction means; it does not claim that placement derives weights or KV by subtracting 60 from 80.
+`StagePlacementPlanner` collects GPU-resident stage entries, and `build_gpu_placement()` sums their fractions separately from KV bytes and reserve bytes. `validate_gpu_capacity()` converts the combined fraction and reserve to bytes, then raises before spawn when that declaration exceeds physical memory.
 
 ### Boundaries and sources
 
-The 80, 60 and 20 GiB values are constructed for readable arithmetic. No B200, model checkpoint, token cap, `nvidia-smi` reading or runtime allocator is measured here. The example also leaves out reserves and other GPU consumers; Step 2 adds a reserve explicitly.
+The 90%, 20-GiB reserve and 80-GiB card in the upper panel come from a public unit test. The lower 60-GiB weight and 20-GiB KV values are constructed for readable arithmetic. Neither panel measures a B200, model checkpoint, token cap, `nvidia-smi` reading or runtime allocator. Step 2 compares the unit test's passing and failing fractions directly.
 
+- <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>: the 80-GiB card, 0.90 and 0.50 fractions, 20-GiB reserve and two-GiB KV pool.
 - `sglang_omni/config/placement.py:73-104`: per-stage GPU entries and plan construction.
-- `sglang_omni/config/placement.py:111-119`: the configured fraction-limit check.
+- `sglang_omni/config/placement.py:124-174`: combined-byte rejection before spawn and the independent KV lower-bound check.
 - `sglang_omni/config/placement.py:252-286`: separate same-GPU sums for fractions, KV bytes and reserves.
 
 Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6</code>.
 
 ### Next
 
-Step 2 adds `total_reserve_bytes`. Fractions and bytes must meet in the byte domain; separate sums can look safe while their combination exceeds the card.
+Step 2 compares 50% and 90% with the same reserve and card. It also separates the combined declaration check from the KV-pool check.
 
 ## Step 2 · Combine fractions and byte reserves before checking capacity
 
