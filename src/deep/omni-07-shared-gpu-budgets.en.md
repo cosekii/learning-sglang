@@ -158,15 +158,15 @@ Step 3 follows one KV byte declaration into the stage factory. Exactly one engin
 
 ## Step 3 · A KV byte budget has exactly one consumer
 
-> **In one sentence:** After a stage declares a two-GiB KV pool, zero or two consuming engines fail, while exactly one consumer honors the declaration.
+> **In one sentence:** A factory-built stage gives one SGLang engine its KV pool; zero consumers fail at scope exit, and a second consume call fails immediately.
 
 ### What the picture shows
 
-- The three panels are independent alternatives, not three moments in one run and not three engines sharing one scope. Each has its own scope with the same teaching declaration: `engine.kv_cache_bytes=2 GiB`. A KV cache stores previously computed token keys and values.
-- The first held phase shows `consumed=false` and dashed unconsumed boxes. The second phase lets the first engine in the one-engine and two-engine panels claim the blue two-GiB pool, changing their flags to `consumed=true`. The zero-engine panel stays unclaimed.
-- The third phase tests the two failure branches: the empty case reaches its cleanup check, and a second orange engine attempts to claim the same declaration in the two-engine panel. The last phase shows the zero-consumer error, the one-consumer startup and the second-consumer error.
-- The orange second card is marked `2nd try ×`: it is a rejected attempt, not another funded pool. In the two-engine panel, `consumed=true` records the first claim even though the second call raises.
-- This is startup configuration delivery, not request-time sharing of one KV pool among engines.
+- The top lines define the roles. A stage is a runtime unit, and its factory is the code that builds it. Its SGLang engine runs the model and allocates one KV pool. A KV cache stores previously computed token keys and values. The teaching declaration is `engine.kv_cache_bytes=2 GiB`.
+- The valid-startup panel follows one factory scope in order. The first held phase reads the declaration. The second builds the SGLang engine. During that construction, the third phase consumes the declaration once, sets `consumed=true` and delivers two GiB to the engine's KV pool. The fourth phase reaches scope exit and verifies `consumed=true`; the last phase starts.
+- The two lower panels are independent alternatives, not later moments in the valid run. In the no-engine case, the factory returns without an engine. Scope exit then reads `consumed=false` and raises the unconsumed-budget error. No engine starts.
+- In the second-engine case, engine 1 has already consumed the declaration and set the flag. When the factory constructs engine 2, its second `consume()` call raises at that call. The orange `no second KV pool` line is an explicit rejected outcome, not another allocated pool.
+- Blue marks the one successful consumption in the valid panel. Orange marks the two startup errors. The other lifecycle boxes stay neutral. Phones keep the same five events in compact rows and place the alternatives side by side; the second engine's construction and its failed consume call remain on separate final rows. This is startup configuration delivery, not request-time sharing of one KV pool among engines.
 
 ### Work through the numbers
 
@@ -197,9 +197,11 @@ Rejecting $n=2$ does not wait to compute $2B=4\,\mathrm{GiB}$ and compare it wit
 
 ### How the scoped handoff works
 
-`stage_kv_cache_budget()` stores a `StageKvBudget` in thread-local state around one stage-factory invocation. Its `finally` clears the active budget, then scope exit checks `consumed`; an unconsumed declaration raises.
+The stage worker calls its stage factory inside `stage_kv_cache_budget()`. That context stores a `StageKvBudget` in thread-local state for this one factory invocation. The factory constructs the stage's runtime objects; an SGLang engine is the object that runs inference and owns the KV pool.
 
-`consume_stage_kv_cache_bytes()` reads the budget at the SGLang infrastructure engine-construction choke point. The first call marks it consumed and returns the bytes; a second call raises. This avoids adding another keyword argument through every model factory.
+At the SGLang infrastructure engine-construction choke point, `consume_stage_kv_cache_bytes()` reads the active budget. The first call marks it consumed and returns the declared bytes to the engine configurator, which uses them for that engine's KV pool. A second call in the same scope raises immediately, before a second engine can size another full pool from the same declaration.
+
+When the factory invocation ends, the context's `finally` clears the active thread-local budget. Scope exit then checks the saved record's `consumed` flag. If no engine consumed the declaration, it raises instead of silently ignoring a configuration guarantee. The valid path has therefore completed read → build → consume once → scope-exit verification before startup continues.
 
 ### Boundaries and sources
 

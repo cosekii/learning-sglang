@@ -158,15 +158,15 @@ $$O_c=D_c-C=120-80=40\,\mathrm{GiB}$$
 
 ## 第 3 步 · 一份 KV 字节预算只能领取一次
 
-> **一句话：** stage 声明 2 GiB KV 池后，零个或两个 engine 消费都会报错，只有恰好一个消费才兑现这份预算。
+> **一句话：** stage 工厂构建一个 SGLang engine 来运行模型并分配 KV 池；零领取在作用域退出时报错，第二次领取在调用处报错。
 
 ### 图上是什么
 
-- 三幅面板是三种独立情况，不是同一次执行的三步，也不是共用一个作用域。每幅都有自己的作用域和同样的教学声明：`engine.kv_cache_bytes=2 GiB`。KV cache 是保存已算 token 的 key 和 value 的池。
-- 第一相显示 `consumed=false` 和虚线未领取框。第二相让一个-engine 和两个-engine 面板里的第一个 engine 领取蓝色 2 GiB 池，标记变为 `consumed=true`。零-engine 面板仍未领取。
-- 第三相检查两条失败分支：没有 engine 的情况走到清理检查，两个-engine 面板里的第二个橙色 engine 尝试领取同一份预算。最后一相显示零领取报错、一次领取启动和第二次领取报错。
-- 橙色第二张卡写明 `第二次试领 ×`：它是被拒绝的尝试，不是又一份真正分配的 KV 池。在两个-engine 面板里，`consumed=true` 记录第一次领取，第二次调用仍会报错。
-- 三幅图讲的是启动配置传递，不是请求运行时把同一份 KV 给多个 engine 共用。
+- 顶行先定义角色。stage 是运行单元，factory 是构建它的代码。SGLang engine 运行模型并分配一个 KV 池。KV cache 保存已经算过的 token key 和 value。教学申报为 `engine.kv_cache_bytes=2 GiB`。
+- 有效启动面板按顺序跟随一次工厂作用域。第一相读取申报，第二相构建 SGLang engine。第三相在 engine 构造过程中领取一次申报，把标记改为 `consumed=true`，并把 2 GiB 交给这个 engine 的 KV 池。第四相退出作用域并检查 `consumed=true`，最后一相启动。
+- 下面两幅面板是独立情况，不是有效启动之后的时刻。没有 engine 时，工厂结束也没有构建 engine。退出作用域读到 `consumed=false`，于是报未领取错误，不能启动。
+- 第二个 engine 的情况里，engine 1 已领取申报并设置标记。工厂构建 engine 2 后，第二次 `consume()` 在调用处立即报错。橙色「没有第二个 KV 池」是被拒绝后的结果，不是又分配了一个池。
+- 蓝色只标有效面板里的那一次成功领取，橙色只标两种启动错误，其余生命周期框保持中性。手机把同样五个事件压成紧凑行，并把两种情况并排；第二个 engine 的构建和领取失败在末相分行保留。三幅图讲启动配置传递，不是请求运行时把同一份 KV 给多个 engine 共用。
 
 ### 代入图上的数
 
@@ -197,9 +197,11 @@ $$n=2\Rightarrow\text{second consumption error}$$
 
 ### 作用域怎样传递预算
 
-`stage_kv_cache_budget()` 把 `StageKvBudget` 放进 thread-local，包住一次 stage 工厂调用。`finally` 清除当前预算，随后检查 consumed；没被消费就抛错。
+stage worker 在 `stage_kv_cache_budget()` 里调用 stage 工厂。这个上下文把一份 `StageKvBudget` 放进 thread-local，只包住这一次工厂调用。工厂构建 stage 的运行对象；其中 SGLang engine 负责运行模型并持有 KV 池。
 
-`consume_stage_kv_cache_bytes()` 在 SGLang infrastructure 的 engine 构造 choke point 读取预算。第一次调用把 consumed 设为真并返回字节数，第二次调用直接抛错。这个协议让各模型工厂不必新增一条逐层传递的关键字参数。
+在 SGLang infrastructure 的 engine 构造点，`consume_stage_kv_cache_bytes()` 读取当前预算。第一次调用把 consumed 设为真，把申报字节交给 engine 配置器，由它用于这个 engine 的 KV 池。同一作用域里的第二次调用立即抛错，不会等第二个 engine 用同一份申报再算出一份完整池。
+
+工厂调用结束时，上下文的 `finally` 清除 thread-local 里的当前预算。退出作用域时再检查保存记录里的 `consumed`。如果没有 engine 领取，就抛错，不能悄悄忽略这项配置保证。有效路径因此先完成读取 → 构建 → 领取一次 → 退出检查，再继续启动。
 
 ### 边界与出处
 

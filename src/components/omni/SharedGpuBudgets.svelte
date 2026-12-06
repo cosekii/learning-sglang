@@ -40,8 +40,8 @@
     caption: 'Placement sums stage fractions and reserves before checking the card. KV bytes get a separate sum and capacity check.',
     captionZh: '先汇总各 stage 的比例和 reserve，再检查整卡。KV 字节另求和、另检查。',
   }, {
-    caption: 'One stage declares a two-GiB KV pool. Zero or two consuming engines fail; exactly one succeeds.',
-    captionZh: '一个 stage 申报 2 GiB KV 池。零个或两个 engine 领取都报错，只能一个。',
+    caption: 'A factory-built stage gives one SGLang engine its KV pool. Zero consumers fail at scope exit; a second consume call fails immediately.',
+    captionZh: 'stage 工厂构建一个 SGLang engine，运行模型并分配 KV 池。零领取在退出时报错，第二次领取也报错。',
   }, {
     caption: 'Two replicas alias one checkpoint, but keep two private KV pools. Each pool has an explicit 30,000-token cap.',
     captionZh: '两个副本共用一份权重，各留一个 KV 池。每个池明确申报 30000 token 上限。',
@@ -61,7 +61,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 4, 6, 7, 14, 4];
+  const PHASE_COUNTS = [6, 5, 5, 6, 7, 14, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -90,7 +90,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [274, 396, 730, 730, 710, 660, 620][step] : [540, 560, 460, 480, 480, 540, 560][step]);
+  const H = $derived(phone ? [274, 396, 396, 730, 710, 660, 620][step] : [540, 560, 540, 480, 480, 540, 560][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -119,16 +119,19 @@
     { x: phone ? 15 : 375, y: phone ? 228 : 254, reveal: 3, fraction: CAPACITY_FAIL_FRACTION, fractionGib: CAPACITY_FAIL_FRACTION_GIB, declared: CAPACITY_FAIL_DECLARED_GIB, pass: false },
   ]);
   const capacityScale = $derived((phone ? 238 : 293) / CAPACITY_FAIL_DECLARED_GIB);
-  const kvPanels = $derived([
-    { x: phone ? 15 : 20, y: phone ? 90 : 104, engines: KV_SCOPE_ZERO_ENGINE_COUNT, title: t('NO ENGINE', '没有 ENGINE'), ok: false },
-    { x: phone ? 15 : 255, y: phone ? 265 : 104, engines: KV_SCOPE_REQUIRED_ENGINE_COUNT, title: t('ONE ENGINE', '一个 ENGINE'), ok: true },
-    { x: phone ? 15 : 490, y: phone ? 440 : 104, engines: KV_SCOPE_EXCESS_ENGINE_COUNT, title: t('TWO ENGINES', '两个 ENGINE'), ok: false },
+  const kvLifecycle = $derived([
+    { title: t('read declaration', '读取申报'), details: [`${KV_SCOPE_TEACHING_GIB} GiB`], reveal: 0 },
+    { title: t('factory builds engine', '工厂构建 engine'), details: ['SGLang'], reveal: 1 },
+    { title: t('consume once', '领取一次'), details: ['consumed=true', `KV ${KV_SCOPE_TEACHING_GIB} GiB`], reveal: 2 },
+    { title: t('scope exit verifies', '退出作用域时检查'), details: ['consumed=true'], reveal: 3 },
+    { title: t('start', '启动'), details: ['✓'], reveal: 4 },
   ]);
   const kvNow = $derived([
-    t('compare three separate cases, each with 2 GiB', '比较三种独立情况，各自有 2 GiB 预算'),
-    t('the first engine marks the declaration consumed', '第一个 engine 把这份预算标为已领取'),
-    t('check the empty case and the second consumer', '检查没有 engine 的情况和第二个领取者'),
-    t('only exactly one consumer can start', '只有恰好一个领取者才能启动'),
+    phone ? t('three scopes · same 2 GiB', '三个作用域 · 同为 2 GiB') : t('three independent scopes read the same declaration', '三个独立作用域读取同一份申报'),
+    phone ? t('build an engine, or build none', '构建 engine，或没有 engine') : t('the factory builds an engine, or returns without one', '工厂构建 engine，或者没有构建 engine'),
+    phone ? t('first consume · consumed=true', '首次领取 · consumed=true') : t('engine construction consumes the declaration once', 'engine 构造时领取一次申报'),
+    phone ? t('verify at scope exit · second call', '退出时检查 · 第二次调用') : t('scope exit verifies the flag; a second engine calls consume', '退出作用域时检查标记；第二个 engine 调用 consume'),
+    phone ? t('one starts · zero or two fail', '一个启动 · 零个或两个失败') : t('one engine starts; zero or two consumers fail', '一个 engine 启动；零个或两个领取者失败'),
   ][phase]);
   const weightPanels = $derived([
     { x: phone ? 15 : 20, y: phone ? 90 : 96, shared: false },
@@ -394,40 +397,72 @@
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Unit tests + constructed arithmetic · no memory measured', '单元测试 + 构造算式 · 未测显存') : t('Unit-test declarations and bars; reserve decomposition and the 120-GiB case are constructed', '申报和对照条来自单元测试；reserve 拆分与 120 GiB 例子是构造算式')}</text>
         {/if}
       {:else if step === 2}
-        <text x="20" y="22" class="tag strong">{phone ? t('KV budget · one consumer', 'KV 预算 · 一个领取者') : `stage_kv_cache_budget · ${t('one declaration, exactly one consumer', '一份申报，只能由一个 engine 领取')}`}</text>
+        <text x="20" y={phone ? 16 : 22} class="tag strong">{phone ? t('one stage · one KV consumer', '一个 stage · 一个 KV 领取者') : `stage_kv_cache_budget · ${t('one factory scope, one consumer', '一次工厂作用域，一个领取者')}`}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
-        <text x="20" y="46" class="tag">{phone ? t(`${KV_SCOPE_TEACHING_GIB} GiB · KV = saved token keys + values`, `${KV_SCOPE_TEACHING_GIB} GiB · KV = token 的 key + value`) : t(`engine.kv_cache_bytes = ${KV_SCOPE_TEACHING_GIB} GiB · KV = saved token keys and values`, `engine.kv_cache_bytes = ${KV_SCOPE_TEACHING_GIB} GiB · KV = 已算 token 的 key 和 value`)}</text>
-        <text x="20" y="68" class="tag">{phone ? t('Blue: claimed · orange: error · dashed: unclaimed', '蓝：已领取 · 橙：报错 · 虚线：未领取') : t('Blue: consumed budget · orange: startup error · dashed: unconsumed', '蓝色：预算已领取 · 橙色：启动报错 · 虚线：未领取')}</text>
-        {#each kvPanels as panel}
-          <rect data-kv="panel" data-case={panel.engines} x={panel.x} y={panel.y} width={phone ? 270 : 210} height="142" rx="10" fill={phase >= 3 ? (panel.ok ? 'var(--accent-soft)' : 'var(--gen-soft)') : 'var(--bg)'} stroke={phase >= 3 ? (panel.ok ? 'var(--accent)' : 'var(--gen)') : 'var(--line)'} stroke-width={phase >= 3 && panel.ok ? 2 : 1} style="transition: fill 300ms, stroke 300ms" />
-          <text x={panel.x + 13} y={panel.y + 25} class="rowlabel">{panel.title}</text>
-          <text data-kv="consumed" data-case={panel.engines} x={panel.x + 13} y={panel.y + 49} class="tag">stage → {panel.engines} × engine · consumed={panel.engines > 0 && phase >= 1}</text>
-          {#if panel.engines === 0 || phase === 0}
-            <g data-kv="waiting" data-case={panel.engines}>
-              <rect x={panel.x + 14} y={panel.y + 62} width={panel.engines === 0 ? (phone ? 238 : 180) : 82} height="34" rx="5" fill="white" stroke="var(--faint)" stroke-dasharray="4 3" />
-              <text x={panel.x + (panel.engines === 0 ? (phone ? 133 : 104) : 55)} y={panel.y + 84} text-anchor="middle" class="tag">{panel.engines === 0 ? t('nobody consumed it', '没人领取') : t('unconsumed', '未领取')}</text>
-            </g>
+        <text x="20" y={phone ? 34 : 46} class="tag">{t('stage = runtime unit · factory = code that builds it', 'stage = 运行单元 · factory = 构建它的代码')}</text>
+        <text x="20" y={phone ? 52 : 68} class="tag">{t('SGLang engine = runs the model and allocates one KV pool', 'SGLang engine = 运行模型并分配一个 KV 池')}</text>
+        <text x="20" y={phone ? 70 : 90} class="tag">{phone ? t('2 GiB · KV = saved token keys + values', '2 GiB · KV = 已算 token 的 key + value') : t(`engine.kv_cache_bytes = ${KV_SCOPE_TEACHING_GIB} GiB · KV = saved token keys and values`, `engine.kv_cache_bytes = ${KV_SCOPE_TEACHING_GIB} GiB · KV = 已算 token 的 key 和 value`)}</text>
+
+        <rect data-kv="success-panel" x={phone ? 15 : 20} y={phone ? 80 : 104} width={phone ? 270 : 680} height={phone ? 126 : 134} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 29 : 34} y={phone ? 100 : 126} class="rowlabel">{t('VALID STARTUP · ONE ENGINE', '有效启动 · 一个 ENGINE')}</text>
+        {#each kvLifecycle as event, i}
+          {@const eventX = phone ? 29 : 34 + i * 131}
+          {@const eventY = phone ? 114 + i * 18 : 140}
+          <g data-kv="lifecycle" data-event={i} opacity={phase >= event.reveal ? 1 : 0} style="transition: opacity 300ms">
+            <rect x={eventX} y={eventY} width={phone ? 242 : 116} height={phone ? 16 : 78} rx="6" fill={i === 2 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={i === 2 ? 'var(--accent)' : 'var(--line)'} />
+            {#if phone}
+              <text x={eventX + 8} y={eventY + 12} class="tag strong">{event.title} · {event.details.join(' · ')}</text>
+            {:else}
+              <text x={eventX + 58} y={eventY + 22} text-anchor="middle" class="tag strong">{event.title}</text>
+              {#each event.details as detail, j}
+                <text x={eventX + 58} y={eventY + 46 + j * 20} text-anchor="middle" class={j === 0 ? 'mono strong' : 'tag strong'}>{detail}</text>
+              {/each}
+            {/if}
+          </g>
+          {#if !phone && i > 0}
+            <path data-kv="lifecycle-arrow" d="M{eventX - 13} {eventY + 39} H{eventX - 4}" stroke="var(--accent)" stroke-width="2" marker-end="url(#budget-arrow)" opacity={phase >= event.reveal ? 1 : 0} style="transition: opacity 300ms" />
           {/if}
-          {#if panel.engines > 0}
-            <g data-kv="first" data-case={panel.engines} opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-              <rect x={panel.x + 14} y={panel.y + 62} width="82" height="34" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
-              <text x={panel.x + 55} y={panel.y + 84} text-anchor="middle" class="tag strong">KV {KV_SCOPE_TEACHING_GIB} GiB</text>
-            </g>
-          {/if}
-          {#if panel.engines === KV_SCOPE_EXCESS_ENGINE_COUNT}
-            <g data-kv="second" data-case={panel.engines} opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
-              <rect x={panel.x + 106} y={panel.y + 62} width="82" height="34" rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
-              <text data-kv="second-attempt" data-case={panel.engines} x={panel.x + 147} y={panel.y + 78} text-anchor="middle" class="tag strong">{t('2nd try ×', '第二次试领 ×')}</text>
-              <text x={panel.x + 147} y={panel.y + 92} text-anchor="middle" class="tag strong">KV {KV_SCOPE_TEACHING_GIB} GiB</text>
-            </g>
-          {/if}
-          <text data-kv="outcome" data-case={panel.engines} x={panel.x + 13} y={panel.y + 122} class="tag strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{panel.ok ? t('✓ consume once → start', '✓ 领取一次 → 启动') : panel.engines === 0 ? t('× unconsumed → error', '× 没领取 → 报错') : t('× second consume → error', '× 第二次领取 → 报错')}</text>
         {/each}
-        <text x={W / 2} y={phone ? 606 : 296} text-anchor="middle" class="tag strong">now: {kvNow}</text>
-        <text data-kv="total" x={W / 2} y={phone ? 638 : 330} text-anchor="middle" class="mono strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{KV_SCOPE_TEACHING_GIB} GiB × {KV_SCOPE_REQUIRED_ENGINE_COUNT} = {KV_SCOPE_TEACHING_GIB} GiB · {t('not', '不是')} {KV_SCOPE_TEACHING_GIB} × {KV_SCOPE_EXCESS_ENGINE_COUNT}</text>
-        <text x={W / 2} y={phone ? 666 : 364} text-anchor="middle" class="tag">{phone ? t('Cleanup checks the budget was claimed once.', '清理时检查预算是否被领取一次。') : t('After one stage build, cleanup checks that an engine claimed the budget.', '创建一个 stage 后，清理时检查有没有 engine 领取预算。')}</text>
-        <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{phone ? t('Teaching value · one declaration cannot fund two pools', '教学值 · 一份申报不能变成两份 KV 池') : t('Two GiB is a teaching value · one stage cannot silently fund two full pools', '2 GiB 是教学值 · 一份 stage 预算不能暗中变成两份完整 KV 池')}</text>
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: share weights, not KV', '下一步：共享权重，不共享 KV') : t('Next: replicas share weights, never this KV pool', '下一步：副本共享权重，但不共享这个 KV 池')}</text>
+
+        <g data-kv="zero-case">
+          <rect x={phone ? 15 : 20} y={phone ? 216 : 258} width={phone ? 130 : 325} height={phone ? 126 : 168} rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} style="transition: stroke 300ms" />
+          {#if phone}
+            <text x="25" y="234" class="rowlabel">{t('NO ENGINE', '没有 ENGINE')}</text>
+            <text data-kv="zero-declaration" x="25" y="254" class="tag">2 GiB · false</text>
+            <text data-kv="zero-build" x="25" y="272" class="tag" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{t('no engine built', '没有构建 engine')}</text>
+            <text data-kv="zero-exit" x="25" y="290" class="tag strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('exit reads false', '退出读到 false')}</text>
+            <text data-kv="zero-error" x="25" y="308" class="tag strong" fill="var(--gen)" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('× error · no start', '× 报错 · 不启动')}</text>
+          {:else}
+            <text x="34" y="282" class="rowlabel">{t('ALTERNATIVE · NO ENGINE', '另一种情况 · 没有 ENGINE')}</text>
+            <text data-kv="zero-declaration" x="34" y="310" class="tag">{t('read declaration', '读取申报')} · {KV_SCOPE_TEACHING_GIB} GiB · consumed=false</text>
+            <text data-kv="zero-build" x="34" y="338" class="tag" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{t('factory returns without an engine', '工厂结束，没有构建 engine')}</text>
+            <text data-kv="zero-exit" x="34" y="366" class="mono strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('scope exit reads', '退出作用域时读到')} consumed=false</text>
+            <text data-kv="zero-error" x="34" y="402" class="tag strong" fill="var(--gen)" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('× unconsumed → startup error', '× 没有领取 → 启动报错')}</text>
+          {/if}
+        </g>
+
+        <g data-kv="second-case">
+          <rect x={phone ? 155 : 375} y={phone ? 216 : 258} width={phone ? 130 : 325} height={phone ? 126 : 168} rx="10" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} style="transition: stroke 300ms" />
+          {#if phone}
+            <text x="165" y="234" class="rowlabel">{t('SECOND ENGINE', '第二个 ENGINE')}</text>
+            <text data-kv="second-declaration" x="165" y="254" class="tag">2 GiB</text>
+            <text data-kv="second-first" x="165" y="272" class="tag strong" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{t('engine 1 · consume ✓', 'engine 1 · 领取 ✓')}</text>
+            <text data-kv="second-build" x="165" y="290" class="tag" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('engine 2 built', '构建 engine 2')}</text>
+            <text data-kv="second-error" x="165" y="308" class="tag strong" fill="var(--gen)" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('engine 2 · consume ×', 'engine 2 · 领取 ×')}</text>
+            <text data-kv="second-no-pool" x="165" y="326" class="tag strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('no pool · no start', '没有池 · 不启动')}</text>
+          {:else}
+            <text x="389" y="282" class="rowlabel">{t('ALTERNATIVE · SECOND ENGINE', '另一种情况 · 第二个 ENGINE')}</text>
+            <text data-kv="second-declaration" x="389" y="310" class="tag">{t('read declaration', '读取申报')} · {KV_SCOPE_TEACHING_GIB} GiB</text>
+            <text data-kv="second-first" x="389" y="338" class="mono strong" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">engine 1 · consume() · consumed=true</text>
+            <text data-kv="second-build" x="389" y="366" class="tag" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{t('factory constructs engine 2', '工厂构建第二个 engine')}</text>
+            <text data-kv="second-error" x="389" y="394" class="tag strong" fill="var(--gen)" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('engine 2 · consume() again → error now', '第二个 engine · 再调 consume() → 立即报错')}</text>
+            <text data-kv="second-no-pool" x="389" y="416" class="tag strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{t('no second KV pool · no start', '没有第二个 KV 池 · 不启动')}</text>
+          {/if}
+        </g>
+
+        {#if !phone}<text data-kv="now" x={W / 2} y="456" text-anchor="middle" class="tag strong">now: {kvNow}</text>{/if}
+        <text data-kv="total" x={W / 2} y={phone ? 366 : 486} text-anchor="middle" class="mono strong" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">{KV_SCOPE_TEACHING_GIB} GiB × {KV_SCOPE_REQUIRED_ENGINE_COUNT} = {KV_SCOPE_TEACHING_GIB} GiB · {t('not', '不是')} {KV_SCOPE_TEACHING_GIB} × {KV_SCOPE_EXCESS_ENGINE_COUNT}</text>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Teaching declaration · next: share weights, not KV', '教学申报 · 下一步：共享权重，不共享 KV') : t('Two GiB is a teaching declaration · next: replicas share weights, not this KV pool', '2 GiB 是教学申报 · 下一步：副本共享权重，但不共享这个 KV 池')}</text>
       {:else if step === 3}
         <text x="20" y="22" class="tag strong">{phone ? `MOSS TTS · GPU 0 · ${WEIGHT_SHARE_REPLICA_COUNT} ${t('replicas', '个副本')}` : `MOSS TTS · GPU 0 · replica 0 = ${t('leader', 'leader')} · replica 1 = ${t('follower', 'follower')}`}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />

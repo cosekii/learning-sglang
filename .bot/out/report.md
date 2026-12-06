@@ -9,6 +9,22 @@
 - **复看与提交**：自起 **4762** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4762 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4762/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=2`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Show concrete Hermes parsing in ML 22 (ML-118)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Step 2 的 ML-118，用同一 Hermes 文本展示两个 `<tool_call>` → `[FunctionCall A, FunctionCall B]`，并标明 M1 三格只是符号格。独立 reviewer 在 JSON 白话与 `multiply` 修正后 GO，易读 12/12、0 冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 32 状态、18 次机制转变、0 failures，最低 10.760 CSS px。截图在 `.bot/out/ml118-audit/`，视觉冷读未做；ML-118 不自行关闭，下一项 ML-119。
+
+---
+
+## 2026-12-06 12:27 PST · lane k1 · Omni-103：Chapter 7 Step 3 连接 stage、engine 与领取生命周期
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `75e1466e`，工作树干净。按 direction 只修 P1 **Omni-103**，不返工 Omni-101／102，不提前做 Omni-104～110，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行布局行。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-103 保持开放，等协调固定复审。
+- **机制与来源**：Step 3 改为五相。顶行先定义 stage 是 factory 构建的运行单元，SGLang engine 运行模型并分配一个 KV 池。有效面板按 `read declaration → factory builds engine → consume once → scope exit verifies → start` 展开 2 GiB 教学申报；消费发生在 engine 构造过程中。两个独立失败例保留同一申报：没有 engine 时，scope exit 读到 `consumed=false` 并报错；第二个 engine 已构建后，第二次 `consume()` 在调用处立即报错，明确 `no second KV pool · no start`。pinned `sglang-omni@db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6` 的 `stage_kv_budget.py:20-88` 支撑角色、首次领取、第二次调用报错、finally 清理与 scope-exit 零消费检查。
+- **双语、桌面与手机**：组件、双语 deep、双语 MDX 与生成 transcript 同步。桌面用五格有效链和两张独立失败卡；手机压缩为五个有效行和两张并排卡，保留所有机制与末相因果链。手机 H 从 730 降为 396；中文 390×844 末相 controls `bottom=844.046875`，caption `bottom=767.671875`，核心图、caption 和控件处于同一阅读上下文。末相同时保留 `engine 2 built`、`engine 2 · consume ×` 与 `no pool · no start`，reduced-motion 直接到末相也不会丢掉第二个 engine 的构建事件。
+- **独立复审**：`pstack-reviewer` 因配置中的模型不存在而未运行；随后 general reviewer 做源码／文本／DOM 独立复审。首轮 **NO-GO**，指出手机末相隐藏 `engine 2 built`，导致 reduced-motion 用户丢失构建事件。已把构建、第二次调用失败和无第二池分成三行保留，并同步双语 deep 与审计断言。次轮 **GO，must-fix 0**；未把该结果写成协调 verdict，也未目检 PNG。
+- **作者评分与冷读**：范围为 `sequential: all previous ready chapters + current transcript`。R1 复述：「stage 的工厂构建一个运行模型的 engine；它领取一次 KV 申报就能启动，没人领取会在退出时报错，第二次领取马上报错。」Step 3 作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。文本冷读逐项核对 stage／factory／engine／KV、2 GiB 来源、零领取在哪里报错、第二次领取何时报错、为什么不产生第二个池、cleanup 检查什么；均可由本步或第 1 章已解释的 factory 回答，未发现新的必须修理解洞。未运行真实儿童冷读，旧章分不改。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k1.mjs` **100 页**通过。Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `52115f74673df7535c0a23c5d29dbad087c9278f7da6951b146620d053a7f802`。Step 3 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07`、正确 BASE 的 zh-check、英文章级 360／390／430 px mobile、中文 Step 3 三宽度字号门和 `git diff --check` 全过。生成器造成的 Voxt draft 索引 churn 已还原；`http:/` 是本轮误传 zh-check 参数产生的输出目录，已删除并用正确 BASE 重跑。最终只有本单元五个教程／transcript 文件和本报告进入提交，第 1 本受保护路径零 diff。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/omni103-step3-audit/report.json` 为 **30 舞台状态＋8 drawer 状态＝38、24 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.005787 CSS px**。覆盖英中桌面、中文 390 px、直接 URL／前一步入口和全部五相；逐相断言五个有效事件、零消费 scope-exit 报错、第二次调用报错、无第二池、counter、ARIA、文字出界／重叠、面板容纳和实际字号。中文 390 px 的 controls `bottom=844.046875`，审计阈值为视口高度＋20 px。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、双语机制文本、正文／KaTeX／表格／页面横溢、Escape 和焦点返回。复跑：`BASE=http://localhost:4764/learning-sglang node .bot/out/omni103-step3-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/omni103-final-desktop/s3-en.png`、`.bot/out/omni103-final-phone/s3-zh.png` 及逐相图 `.bot/out/omni103-step3-audit/` 已生成。当前模型无 PNG 图像输入，主线程与 reviewer 均未目检，也不声称视觉通过；结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4764** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4764 --config .bot/out/astro-k1.mjs`，打开 `http://localhost:4764/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=3`。下一单元按 review 修 **Omni-104**，其余 Omni-105～110 尚未开始。提交 `[k1] Trace the stage KV consumer lifecycle`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 3 的 Omni-103，先定义 stage／engine，再用五相连接申报、构建、一次领取、退出检查和启动；两种失败分别落在 scope exit 与第二次调用，明确没有第二个 KV 池。独立 reviewer 首轮指出手机末相缺构建事件，补齐后 GO、must-fix 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 38 状态、24 次机制转变、0 failures，最低 10.006 CSS px。PNG 无图像输入，视觉冷读留待有图像能力的复审者；Omni-103 不自行关闭，下一项是 Omni-104。
+
 ---
 
 ## 2026-12-06 11:45 PST · lane d · Voxt-77 二轮整改：删除措辞、屏幕坐标审计与冷读记录
