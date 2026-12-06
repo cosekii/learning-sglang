@@ -262,7 +262,7 @@ The public startup, readiness and UI records sit in this page's “What this cha
 - Left panel: the in-app route with the feed. Every phase keeps the line that names what a feed is: the signed list of new versions. The constructed example has `Voxt 2.0.0` running and `Voxt 2.1.0` on disk, and the updater replaces the bundle.
 - Right panel: a release build without a feed reads the newest release `voxt-v2.1.0`. An asset matches only when its name ends in `.dmg` and holds the new version string `2.1.0`, so `Voxt-2.1.0.dmg` matches and `Voxt-2.0.0.dmg` does not. A match downloads that DMG; only when none matches does it open the release page. The app does not replace itself. A development build has no updater.
 - Middle strip: **the model folder**, `SGLang Omni/models`, 2.47 GB, untouched by both update routes.
-- Bottom flow, **until restart**: the old version keeps running → the helper on disk is already the new one → the app's helper manager refuses it because its version does not match the running app.
+- Bottom flow, **until restart**, with version cards: the running app and the helper on disk both start at `2.0.0`, so the versions match and the helper runs. After the bundle swap the app is still `2.0.0` while the helper on disk is `2.1.0`. The app's helper manager compares the two versions, sees `2.0.0 \neq 2.1.0`, and refuses to start helper `2.1.0`. A restart puts app `2.1.0` in place, so app `2.1.0` and helper `2.1.0` match and the helper runs again. The helper is the companion program from Ch. 2 Step 1.
 
 ### Formula
 
@@ -309,7 +309,7 @@ $$
 
 ### Why the restart
 
-With a signed feed, the updater replaces files on disk, but the running process keeps the code it started with. The helper is a separate program on disk, and after the swap it belongs to the new version. The supervisor is the app-side manager that starts the helper. It compares the helper with the running app and refuses to start a mismatched one (`updates.go:12-16`). That is why transcription can stop working, or a card appears, until the app restarts.
+With a signed feed, the updater replaces files on disk, but the running process keeps the code it started with. The helper is a separate program on disk, the companion from Ch. 2 Step 1, and after the swap it belongs to the new version. The supervisor is the app-side manager that starts the helper. It compares the helper with the running app and refuses to start a mismatched one (`updates.go:12-16`). In the constructed example the running app is `2.0.0` and the helper on disk is `2.1.0`; `2.0.0 \neq 2.1.0`, so the supervisor does not start helper `2.1.0`. That is why transcription can stop working, or a card appears, until the app restarts as `2.1.0` and matches helper `2.1.0`.
 
 Only release builds have update support, so a development build does not replace itself. A feedless release uses the GitHub fallback and gives the user an external installer instead (`updates_github.go:3-18`). The beta channel is a switch in Settings, defaulting to on while the running version is itself a beta (`updates.go:18-24`, `187-203`). Release-built beta versions and stable versions can both use this channel logic.
 

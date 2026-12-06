@@ -9146,3 +9146,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：Voxt-78 保持开放待协调复审；Voxt-79→83 未动。收尾停止自起 4321 server，检查无自起 PPID-1 Chrome。
 
 **本轮总结（≤5 行）**：lane d 按复审修正 **Voxt-78** 的 `motionFrames` 索引：Step 5 手机焦点帧回到 index 4，Step 6 恢复原 recap 帧。新增逐相手机断言，48 态 0 failures，Step 5 拒绝卡与 Step 6 三个状态行都落在各自焦点框内。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过；无图像输入，未报视觉 GO。Voxt-78 仍开放，下一步 Voxt-79。
+
+## 2026-12-06 · lane d · Voxt-79：Ch.11 Step 5 版本卡演清 app／helper／管理器谁拒绝谁
+
+- **触发与范围**：按 direction 2026-12-06 12:04 接 **Voxt-78→83**；Voxt-78 的 `9b991b4a` 与修正 `8e03f265` 已在 origin，跳过不返工。本轮修尚无未审修复的最老一项 **Voxt-79（P1 · 11/5）**。开始 HEAD＝`origin/tutorials`＝`b62b9395`，工作树干净。只改 `src/components/voxt/ModelStorageUpdates.svelte` 的 Step 5 桌面／手机版本链与 ARIA、`src/deep/voxt-models-and-app-updates.{en,zh}.md` 的 Step 5、MDX 第 5 步出处，重生成 `transcript/voxt/models-and-app-updates.md`；生成器改写的 `transcript/README.md` 已还原。finding 留给协调复审，不自行关闭。
+- **Voxt-79 修法**：把「重启之前」原来一句 `helper on disk is already the new one → manager refuses it` 展开成两张版本卡加一个判定框，按同一对版本依次演：①`app 2.0.0 = helper 2.0.0`，版本相同、helper 运行；②清单列出 `2.1.0`；③`app 2.0.0 ≠ helper 2.1.0`，**应用的 helper 管理器（supervisor）不启动 helper 2.1.0**；④重启后 `app 2.1.0 = helper 2.1.0`、helper 再运行。helper 卡标 `HELPER · COMPANION`，与第 2 章「helper = 辅助程序」同一个定义。桌面三卡（应用／helper／判定）与手机三行版本链同屏；步内相位从 4 增加到 5，focus 依次左面板→右面板→底部版本链，重跑逐相焦点断言。
+- **因果与边界**：判定框写明拒绝者是 **app 的 helper 管理器**、被拒绝者是 **helper 2.1.0**，不再只说「manager refuses it」。左面板不再在换包相位写死「bundle replaced」，改为「清单里有 Voxt 2.1.0」，把换包后的 helper 新版本留到版本链相位出现，避免同一屏自相矛盾；`CARD: RESTART VOXT → APP 2.1.0 + HELPER 2.1.0` 保留卡片与目标版本。
+- **对齐**：双语 deep 第 5 步「图上是什么」改为版本卡链条并写明 helper 出自 Ch. 2 Step 1；「为什么要重启」补 `2.0.0 ≠ 2.1.0` 与「管理器不启动 helper 2.1.0」；MDX 第 5 步出处段同步同一对版本与拒绝关系。`2.0.0 → 2.1.0` 仍标为构造示例。
+- **逐相断言**：`/tmp/voxt79-focus.mjs` 在真实浏览器跑 Step 5 × 英中桌面 + 中文 360／390／430，每相核对 `data-animation-phase`，凡相对上一相新增或改变的文字，其 bbox 必须完全落在当相 `.motion-focus` 内；结果 **20 态、0 failures**。另跑边界／重叠探针：英中桌面与中文手机 **5 个相位均无出界、无文字重叠**。
+- **机械门（端口 4321）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**；`BOOK=voxt ONLY=11 STEP=5 npm run readability` **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=11 npm run mobile` 与 `STEP=5 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。
+- **作者评分（非协调 verdict）**：R1 复述「换包后新 helper 和还在跑的旧应用版本对不上，应用的管理器就先不启动它，重启后两边都是新版才又能用。」R1–R6 **12/12**；十二项非视觉 **20/20**；#4／#5 视觉两项本模型无图像输入，未评分、不写成 GO。未解决洞 0：`helper` 已在卡面用 `COMPANION` 与第 2 章定义，`2.0.0`／`2.1.0` 与三张卡逐字对应。
+- **未闭环**：人眼视觉 GO／独立冷读、真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收均未跑；**Voxt-79 不自行关闭**，后续 **Voxt-80→83** 未动。收尾停止自起 4321 dev server，截图与审计脚本自带的 headless Chrome 已由其关闭，无 PPID-1 残留。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-79**：Ch.11 Step 5 用两张版本卡演 `app 2.0.0 = helper 2.0.0` → 清单列出 2.1.0 → `app 2.0.0 ≠ helper 2.1.0`、**应用的 helper 管理器不启动 helper 2.1.0** → 重启后 `2.1.0 = 2.1.0`；helper 标 COMPANION 复用第 2 章定义。双语 deep、MDX、ARIA、transcript 同步，步内 5 相、逐相焦点 20 态 0 failures。build 100 页、transcript 6 步 0 flags、readability 0、deep-check／zh-check／mobile 全过；无图像输入未报视觉 GO，Voxt-79 保持开放，下一步 Voxt-80。
