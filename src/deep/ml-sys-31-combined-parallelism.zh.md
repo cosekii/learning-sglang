@@ -113,3 +113,44 @@ $$N_{\mathrm{original}}=32\times8=256$$
 第 4 步给每卡增加一个冗余 expert 位置，并用一个构造的热点 expert 演示副本怎样分担 token。
 
 出处：DeepSeek-V3 Technical Report v2 §3.4.1。编号范围和总数直接由 EP32 与每卡八个原有 expert 推导。
+
+## 第 4 步 · 给热点 expert 加副本
+
+**一句话。** 每张 prefill GPU 增加一个冗余 expert，总共增加 32 份用于分担负载。
+
+### 图上是什么
+
+- 左面板是构造负载例。g0 的原有 E7 起初有 12 个 token，g1 上还没有 E7 副本。
+- 随后 g1 出现冗余 E7′。构造的 12 个 token 变成每个副本各 6 个。
+- 蓝色表示原有 expert，橙色表示冗余副本。6 + 6 是本教学例选择的数字，不是报告测量，也不保证实际均分。
+- 右面板使用公开部署数量：32 张 GPU 各增加一个冗余 expert。256 份原有实例加 32 份冗余实例，总共 288 份。
+
+### 公式 + 符号表
+
+$$R=E\times r,\qquad N_{\mathrm{total}}=N_{\mathrm{original}}+R,\qquad L_0=L_1=L/2$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $R$ | 冗余 expert 实例数 | 每张 prefill GPU 一个 |
+| $r$ | 每卡冗余 expert 数 | 报告中的一个 |
+| $N_{\mathrm{total}}$ | 原有加冗余 expert 实例数 | 本步部署账 |
+| $L$ | 加副本前的构造 token 负载 | 12 个 token |
+| $L_0,L_1$ | 加副本后的构造负载 | 本例每份六个 |
+
+### 代入图上的数
+
+$$R=32\times1=32,\qquad N_{\mathrm{total}}=256+32=288$$
+
+$$L_0=L_1=12/2=6$$
+
+部署增加 expert 副本，不增加物理 GPU。构造均分说明副本为什么能分担热点负载，不说明在线算法怎样选择 expert，也不证明它总能均分。
+
+### 说明
+
+报告根据在线部署统计选择高负载 expert，并定期调整，举例周期为 10 分钟。报告还描述在节点内重排 expert，尽量均衡负载而不增加跨节点 all-to-all 流量。这个重排过程没有在图上展开。
+
+### 接下来
+
+第 5 步转到浅层 dense MLP，对照它的 TP1 通信边界与 attention、MoE 的分工。
+
+出处：DeepSeek-V3 Technical Report v2 §3.4.1。12-token 负载和均分都明确标为构造例。

@@ -1352,3 +1352,5 @@ if (COMBINE_COUNTS.prefillOriginalExpertInstances !== 256 || COMBINE_COUNTS.pref
 if (COMBINE_COUNTS.decodeGpus !== 320 || COMBINE_COUNTS.decodeAttentionGpus !== 320 || COMBINE_COUNTS.decodeNaiveProduct !== 102400) {
   throw new Error('Combined decode GPU arithmetic drifted');
 }
+export const COMBINE_LOAD_TOKENS = 12;
+export const COMBINE_LOAD_PER_COPY = COMBINE_LOAD_TOKENS / 2;

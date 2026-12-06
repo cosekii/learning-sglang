@@ -113,3 +113,44 @@ Ch. 29 Steps 2–6 followed activations through dispatch, selected expert comput
 Step 4 adds one redundant expert slot per GPU and follows a constructed busy expert as a copy shares its tokens.
 
 Sources: DeepSeek-V3 Technical Report v2 §3.4.1. The expert ranges and totals come directly from EP32 and eight original experts per GPU.
+
+## Step 4 · Add copies for busy experts
+
+**One sentence.** One redundant expert per prefill GPU adds 32 copies for load balancing.
+
+### On the stage
+
+- The left panel is a constructed load example. g0's original E7 begins with 12 tokens; g1 has no E7 copy yet.
+- A redundant E7′ then appears on g1. The constructed 12-token load becomes 6 tokens on each copy.
+- Blue marks the original expert, and orange marks the redundant copy. The 6 + 6 split is chosen for this teaching example, not measured or guaranteed by the report.
+- The right panel uses reported deployment counts: 32 GPUs each gain one redundant expert. The 256 original instances plus 32 redundant instances give 288 total instances.
+
+### Formula and symbols
+
+$$R=E\times r,\qquad N_{\mathrm{total}}=N_{\mathrm{original}}+R,\qquad L_0=L_1=L/2$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Redundant expert instances | One per prefill GPU |
+| $r$ | Redundant experts per GPU | One in the report |
+| $N_{\mathrm{total}}$ | Original plus redundant expert instances | This slide's deployment count |
+| $L$ | Constructed token load before copying | Twelve tokens |
+| $L_0,L_1$ | Constructed loads after copying | Six tokens each in this example |
+
+### The numbers on the stage
+
+$$R=32\times1=32,\qquad N_{\mathrm{total}}=256+32=288$$
+
+$$L_0=L_1=12/2=6$$
+
+The deployment adds expert copies without adding physical GPUs. The constructed split illustrates why a copy can reduce a busy expert's load; it does not establish how the online algorithm chooses or balances experts.
+
+### Background
+
+The report selects high-load experts from online deployment statistics and adjusts them periodically. It gives ten minutes as an example interval. It also describes rearranging experts within a node to balance load without increasing cross-node all-to-all traffic. That rearrangement is not drawn here.
+
+### Next
+
+Step 5 changes to shallow dense MLPs and contrasts their TP1 communication boundary with attention and MoE.
+
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1. The 12-token load and its even split are explicitly constructed.

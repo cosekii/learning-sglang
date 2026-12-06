@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { COMBINE_PREFILL as P, COMBINE_DECODE as D, COMBINE_COUNTS as C } from '../../ml-sys/numbers';
+  import { COMBINE_PREFILL as P, COMBINE_DECODE as D, COMBINE_COUNTS as C, COMBINE_LOAD_TOKENS as LOAD, COMBINE_LOAD_PER_COPY as SPLIT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -36,6 +36,15 @@
     footZh: 'EP32 · 只算原有 expert · 冗余副本在下一步加入。',
     mobileFoot: 'Original experts · copies come next.', mobileFootZh: '原有 expert · 下步加副本。',
     phaseCount: 4, desktopH: 710, phoneH: 900,
+  }, {
+    caption: `One redundant expert per GPU adds ${C.prefillRedundantInstances} copies, balancing busy experts.`,
+    captionZh: `每卡多放 ${P.redundantExpertsPerGpu} 个冗余 expert，新增 ${C.prefillRedundantInstances} 份，分担热点。`,
+    title: 'Add copies for busy experts', titleZh: '给热点 expert 加副本',
+    mobileTitle: '32 redundant copies', mobileTitleZh: '32 份冗余副本',
+    foot: 'Reported expert counts · 12-token load is constructed · adjustment example: every 10 min.',
+    footZh: 'expert 数量来自报告 · 12-token 负载是构造例 · 调整周期举例为 10 分钟。',
+    mobileFoot: 'Load is constructed · counts are reported.', mobileFootZh: '负载是构造例 · 数量来自报告。',
+    phaseCount: 4, desktopH: 700, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -58,7 +67,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -167,6 +176,30 @@
         {/each}
         <text data-original-expert-count x={W / 2} y={phone ? 810 : 630} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{P.ep} × {P.originalExpertsPerGpu} = {C.prefillOriginalExpertInstances} {t('original expert instances', '份原有 expert 实例')}</text>
         <text x={W / 2} y={phone ? 855 : 675} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What happens when one expert receives too many tokens?', '一个 expert 收到太多 token 时会怎样？')}</text>
+      {/if}
+
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('redundant expert = an extra copy', '冗余 expert = 额外副本') : t('redundant expert = an extra copy of a busy expert', '冗余 expert = 热点 expert 的额外副本')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('original', '原有')} <tspan fill="var(--gen)">■</tspan> {t('redundant copy', '冗余副本')}</text>
+        <rect x={phone ? 18 : 30} y="130" width={phone ? 264 : 320} height={phone ? 350 : 400} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y="160" class="small strong">{t('CONSTRUCTED LOAD', '构造负载')}</text>
+        <text x={phone ? 34 : 46} y="188" class="tiny">{t('One busy expert, then two copies', '先一个热点，再有两个副本')}</text>
+        <rect x={phone ? 34 : 46} y="215" width={phone ? 232 : 288} height={phone ? 85 : 100} rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 46 : 62} y={phone ? 245 : 250} class="small strong">g0 · E7 · {t('original', '原有')}</text>
+        <text data-original-load x={phone ? 46 : 62} y={phone ? 278 : 290} class="result">{phase >= 2 ? SPLIT : LOAD} {t('tokens', '个 token')}</text>
+        <text x={phone ? 150 : 190} y={phone ? 322 : 335} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{LOAD} → {SPLIT} + {SPLIT} {t('tokens', '个 token')}</text>
+        <rect data-redundant-copy x={phone ? 34 : 46} y={phone ? 335 : 355} width={phone ? 232 : 288} height={phone ? 85 : 100} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
+        <text x={phone ? 46 : 62} y={phone ? 365 : 390} class="small strong">g1 · E7′ · {t('redundant', '冗余')}</text>
+        <text data-copy-load x={phone ? 46 : 62} y={phone ? 398 : 430} class="result">{phase >= 2 ? `${SPLIT} ${t('tokens', '个 token')}` : phase >= 1 ? t('copy ready', '副本就绪') : t('not placed', '尚未放置')}</text>
+
+        <rect x={phone ? 18 : 370} y={phone ? 500 : 130} width={phone ? 264 : 320} height={phone ? 300 : 400} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 34 : 386} y={phone ? 530 : 160} class="small strong">{t('REPORTED DEPLOYMENT', '公开部署数量')}</text>
+        <text x={phone ? 34 : 386} y={phone ? 560 : 190} class="tiny">{t('One redundant expert per GPU', '每张 GPU 多一个冗余 expert')}</text>
+        <text data-redundant-count x={phone ? 150 : 530} y={phone ? 615 : 265} text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{P.ep} × {P.redundantExpertsPerGpu} = {C.prefillRedundantInstances}</text>
+        <text x={phone ? 150 : 530} y={phone ? 645 : 295} text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>{t('redundant copies', '份冗余副本')}</text>
+        <text x={phone ? 150 : 530} y={phone ? 700 : 365} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{C.prefillOriginalExpertInstances} {t('original', '原有')} + {C.prefillRedundantInstances} {t('redundant', '冗余')}</text>
+        <text data-expert-total x={phone ? 150 : 530} y={phone ? 755 : 440} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>= {C.prefillExpertInstances} {t('expert instances', '份 expert 实例')}</text>
+        <text x={W / 2} y={phone ? 850 : 600} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Do dense layers use this EP layout too?', 'dense layer 也使用这种 EP 布局吗？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
