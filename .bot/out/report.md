@@ -1,3 +1,17 @@
+## 2026-12-06 08:08 PST · lane k2 · ML-117：Chapter 21 Step 5 桌面补齐轮次计数
+
+- **范围与复现**：开始 HEAD 与 `origin/tutorials` 均为 `edc35f28`，工作树干净。按 direction 只修 P1 **ML-117**，不返工 ML-114／115／116，不改其他章、其他书或 `.bot/memory/`。上一轮报告预判「桌面已显示」有误：Step 4 的计数不能证明 Step 5；实际 Step 5 的计数卡仍包在 `{#if phone}` 中，桌面缺失，所以本项不是 stale。
+- **最小修复**：删除计数卡的 phone 条件分支，桌面和手机共用同一个 rect、计数文本和说明文本。两种视口都显示 `user_turns = 1 · assistant_turns = 2` 与 9 个真实 token 的说明，并给计数文本加 `data-turn-counters` 供 DOM 断言。手机的 x／y／宽／高和两行基线保持原值；双语 deep 无需改写，因为现在台上确实包含它描述的状态。transcript 的桌面 Step 5 新增这两项文本。
+- **几何与字号返工**：独立 reviewer 首轮 **NO-GO**，实测桌面计数卡与 Next 相交。桌面 stop-gate 间距由 68 调为 64，计数卡移到 `y=724..780`，为最后一道 gate 和 Next 留出间距；手机不变。同一 reviewer 终审 **GO，must-fix 0**，英中桌面 card／gate、card／Next、note／Next 的最小间隙分别为 **3.6445／7.0080／12.1907** 和 **3.8140／7.7986／12.4265 CSS px**。首轮另测得桌面最小字号 9.719，已把 Step 5 桌面文字由 16 提到 17 SVG px，复测为 **10.32625 CSS px**。
+- **独立评分**：Step 5 作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。R1 为「B 不再请求工具，所以 loop 停止，留下 9 个 token、1 次 user turn 和 2 次 assistant turn。」这是 ML-117 的作者修复材料，finding 保持开放等协调复审，不改旧分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过。Chapter 21 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `6406c9be8bfd040f2718ca21819a38f88ca965ad9987e1efdf70922303e0ae59`。Step 5 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 4754 地址的 zh-check、英文章级 360／390／430 px mobile、中文 Step 5 三宽度字号门和 `git diff --check` 全过。生成器删去的 Voxt 25／27／28／29 draft 行已还原，最终 `transcript/README.md` 无 diff。未跑全站回归。
+- **DOM 与 drawer 矩阵**：`.bot/out/ml117-audit/report.json` 为 **6 stage entries、36 舞台状态＋8 deep 状态＝44、30 次机制转变、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 和全部六相；计数卡只在相位 5 出现，**4 个桌面末相计数断言**和 **6 个末相几何断言**全过，drawer 打开时台上与 deep 也同时包含两项计数。检查 counter、ARIA、caption、页面横溢、文字出界／重叠、实际字号、card／final gate、card／Next 和 note／Next 间距。最低可见 SVG 字号 **10.32625 CSS px**。
+- **证据边界与剩余**：代表图 `.bot/out/ml117-audit/en-desktop-direct-final.png`、`.bot/out/ml117-audit/zh-390-previous-final.png` 和 `.bot/out/ml117-audit/deep-zh-390.png` 已生成。当前模型无 PNG 图像输入，主线程未目检，也不声称视觉通过；结论来自最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一单元按 SOUL 接 Learning ML Systems 的后续步／章，不返工 ML-114／115／116。自起 **4754** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4754 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4754/learning-sglang/ml-sys/ch/21-agent-loop/?step=5`。提交 `[k2] Show AgentLoop turn counters on desktop`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 21 Step 5 的 ML-117，桌面和手机现在共用同一轮次计数卡，手机布局不变。独立 reviewer 几何返工后 GO、must-fix 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 44 状态、30 次机制转变、4 个桌面计数断言、6 个几何断言、0 failures。截图在 `.bot/out/ml117-audit/`，PNG 未目检；下一轮按 SOUL 接本书后续步／章。
+
+---
+
 ## 2026-12-06 07:54 PST · lane k2 · ML-114：Chapter 21 Step 4 分开模型输入与 response 预算
 
 - **范围与旧项**：开始 HEAD 为 `2c1b6768`，工作树干净；lane d 的 `34eb2bf7` 先 fast-forward 入库，本轮实际基线与 `origin/tutorials` 均为 `34eb2bf7`。按 direction 只修 P1 **ML-114**，并按协调验收意见附带两处不重做整步的 ML-108 清理。不改 ML 34、其他章、其他书、第一本受保护英文或 `.bot/memory/`。ML-117 留到下一轮先复现，不提前销项。

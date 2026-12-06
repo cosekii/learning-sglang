@@ -424,7 +424,7 @@
         <text x={W / 2} y="253" text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>{t('assistant and user caps not reached', 'assistant 和 user 轮次都未到上限')}</text>
         <text x={W / 2} y={phone ? 290 : 283} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>B → tool_calls = [] → break</text>
         {#each stopGates as gate, i}
-          {@const y = phone ? 380 + i * 112 : 340 + i * 68}
+          {@const y = phone ? 380 + i * 112 : 340 + i * 64}
           <g opacity={phase >= gate.at ? 1 : 0} class="reveal" data-stop-gate={i + 1}>
             <rect x={phone ? 25 : 36} {y} width={phone ? 250 : 648} height={phone ? 96 : 58} rx="10" fill={gate.current ? 'var(--accent-soft)' : 'var(--bg)'} stroke={gate.current ? 'var(--accent)' : i === 4 ? 'var(--eos)' : 'var(--muted)'} stroke-dasharray={gate.current ? '0' : '5 3'} />
             <text x={phone ? 43 : 56} y={y + (phone ? 28 : 24)} class="small strong">{t(gate.title, gate.titleZh)}</text>
@@ -432,11 +432,9 @@
           </g>
         {/each}
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          {#if phone}
-            <rect x="25" y="1070" width="250" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
-            <text x="150" y="1100" text-anchor="middle" class="small strong">user_turns = 1 · assistant_turns = 2</text>
-            <text x="150" y="1127" text-anchor="middle" class="tiny">{t('nine real tokens leave the loop', 'loop 留下 9 个真实 token')}</text>
-          {/if}
+          <rect x={phone ? 25 : 180} y={phone ? 1070 : 724} width={phone ? 250 : 360} height={phone ? 72 : 56} rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text data-turn-counters x={phone ? 150 : 360} y={phone ? 1100 : 746} text-anchor="middle" class="small strong">user_turns = 1 · assistant_turns = 2</text>
+          <text x={phone ? 150 : 360} y={phone ? 1127 : 768} text-anchor="middle" class="tiny">{t('nine real tokens leave the loop', 'loop 留下 9 个真实 token')}</text>
           <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: how does the worker pad this output?', '下一步：worker 怎样补齐这个输出？')}</text>
         </g>
       {/if}
@@ -520,7 +518,7 @@
     .viz[data-animation-step="2"] .label, .viz[data-animation-step="2"] .small, .viz[data-animation-step="2"] .tiny,
     .viz[data-animation-step="3"] .label, .viz[data-animation-step="3"] .small, .viz[data-animation-step="3"] .tiny { font-size: 14px; }
     .viz[data-animation-step="4"] .label, .viz[data-animation-step="4"] .small, .viz[data-animation-step="4"] .tiny,
-    .viz[data-animation-step="4"] .mono, .viz[data-animation-step="4"] .result { font-size: 16px; }
+    .viz[data-animation-step="4"] .mono, .viz[data-animation-step="4"] .result { font-size: 17px; }
     .footnote, .mask-step .footnote { font-size: 16px; }
     .viz[data-animation-step="4"] .footnote { font-size: 24px; }
   }
