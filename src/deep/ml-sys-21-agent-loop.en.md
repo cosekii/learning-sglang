@@ -138,15 +138,22 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 
 ### On the stage
 
-- The successful tool response passes through the chat template. Removing the configured system-prompt prefix leaves $T=2$ tool-response token IDs.
+- The text layer shows the constructed full templated string `SYS · 391` and its system prompt `SYS · `. These are the same r1 tool result from Step 3, now wrapped in a small constructed template.
+- The token layer shows `full_ids = [SYS0, SYS1, T0, T1]` and `system_prompt_ids = [SYS0, SYS1]`. Thus `full_ids[len(system_prompt_ids):] = full_ids[2:] = [T0, T1]`.
+- This is token-ID prefix slicing. It is not character subtraction followed by re-encoding. The full string and both ID arrays are constructed; no tokenizer ran.
 - This step defines $L=\texttt{response\_length}=12$ before using it. The strict continuation check is $3+2=5<L$. T joins the response suffix with two mask-0 entries, and `user_turns` becomes 1.
 - The stage separates two layers. The training response suffix is $A+T+B$, while the model input is $P+\mathrm{suffix}$. The initial prompt P is not in the response budget or mask.
 - The blue cells and mask 1 belong to model-generated tokens; the orange cells and mask 0 belong to tool-response tokens.
 - The second generation sends `prompt_ids = P+A+T` with the same `u`. The existing `u → S1` entry is an assignment-map hit, so both server counts stay at 2 and no new assignment is made. The stage does not show a prefix/KV cache hit.
 - B contains four model token IDs. It joins with mask 1, bringing `assistant_turns` to 2. The suffix now has $3+2+4=9$ real tokens and $3+4=7$ model tokens.
 
+### Template boundary
+
+The implementation builds `self.system_prompt` with `apply_chat_template([{}], add_generation_prompt=False)`. It then applies the chat template to this iteration's gathered tool-response records with `add_generation_prompt=True` and slices at `len(self.system_prompt)`. The constructed `"SYS · "` and `SYS0/SYS1` stand for that fixed empty-message base. The message role is `tool`, and the space after `·` is part of the constructed prefix.
+
 ### Formula and symbols
 
+$$T_{\mathrm{ids}}=\mathrm{full\_ids}[\lvert\mathrm{system\_prompt\_ids}\rvert:]$$
 $$\text{continue}\iff |\mathrm{mask}|+|T|<L$$
 $$I_2=P+(A+T)=P+A+T$$
 $$S_{\mathrm{final}}=A+T+B$$
@@ -154,15 +161,24 @@ $$N_{\mathrm{real}}=|A|+|T|+|B|$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
+| `full_ids` | Token IDs for the whole constructed template | `[SYS0, SYS1, T0, T1]` |
+| `system_prompt_ids` | Prefix IDs for the constructed system prompt | `[SYS0, SYS1]`, length 2 |
 | $L$ | Configured `response_length`, defined on this step's stage | Constructed: 12 |
 | $P$ | Initial prompt IDs, outside the response suffix and mask | Step 2 |
 | $I_2$ | Second model input sent as `prompt_ids` | $P+(A+T)=P+A+T$ |
 | $S_{\mathrm{final}}$ | Training response suffix after B returns | $A+T+B$ |
-| $T$ | Tool-response IDs after templating and prefix removal | Constructed: 2 |
+| $T$ | Tool-response IDs after templating and token-ID prefix slicing | `full_ids[2:] = [T0, T1]` |
 | $B$ | Second model-generated span | Constructed: 4 |
 | $N_{\mathrm{real}}$ | Response tokens before worker padding | $3+2+4=9$ |
 
 ### The numbers on the stage
+
+| Layer | Constructed input | Slice and result |
+|---|---|---|
+| Text | `full text = "SYS · 391"`, `system prompt = "SYS · "` | The system prompt is a prefix of the full string |
+| Token IDs | `full_ids = [SYS0, SYS1, T0, T1]`, `system_prompt_ids = [SYS0, SYS1]` | `full_ids[2:] = [T0, T1]`, two IDs |
+
+The prefix length is 2 IDs. The implementation slices the existing token-ID array at that index; it does not subtract characters and tokenize the remainder again.
 
 $$L=12,\qquad 3+2=5<L,\qquad N_{\mathrm{real}}=3+2+4=9$$
 

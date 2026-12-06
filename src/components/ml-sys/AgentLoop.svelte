@@ -40,7 +40,7 @@
     mobileTitle: 'T fits · B reuses S1', mobileTitleZh: '加入 T · B 复用 S1',
     foot: 'Continuation needs used + tool < response_length; equality stops.', footZh: '只有 已用 + 工具 < response_length 才继续；相等也停止。',
     mobileFoot: 'Strict < · equality stops without appending T.', mobileFootZh: '严格小于 · 相等时不追加 T。',
-    phaseCount: 6, desktopH: 720, phoneH: 1050,
+    phaseCount: 7, desktopH: 720, phoneH: 1050,
   }, {
     caption: 'B has no tool call, so this request stops with nine real tokens. Other gates stop on limits, tool exceptions, or tool IDs that do not fit.',
     captionZh: 'B 没有工具调用，所以本请求留下 9 个真实 token 后停止。其他出口由长度、轮次、工具异常或工具 ID 放不下触发。',
@@ -116,9 +116,9 @@
   const instanceState = $derived(phase < 2 ? 'absent' : phase === 2 ? 'created' : phase === 3 ? 'executing' : 'released');
   const instanceStateZh = $derived(phase < 2 ? '不存在' : phase === 2 ? '已创建' : phase === 3 ? '执行中' : '已释放');
   const responseTape = [
-    ...N.AGENT_LOOP.A.map((id) => ({ id, kind: 'model', at: 0 })),
-    ...N.AGENT_LOOP.T.map((id) => ({ id, kind: 'tool', at: 1 })),
-    ...N.AGENT_LOOP.B.map((id) => ({ id, kind: 'model', at: 4 })),
+    ...N.AGENT_LOOP.A.map((id) => ({ id, kind: 'model', at: 1 })),
+    ...N.AGENT_LOOP.T.map((id) => ({ id, kind: 'tool', at: 2 })),
+    ...N.AGENT_LOOP.B.map((id) => ({ id, kind: 'model', at: 5 })),
   ];
   const maskCells = N.AGENT_LOOP.responseIds.map((id, i) => ({
     id,
@@ -414,49 +414,55 @@
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t(phone ? 'Next: how do T0 and T1 join A?' : 'Next: how do T0 and T1 join A with mask 0?', phone ? '下一步：T0、T1 怎样加入 A？' : '下一步：T0、T1 怎样以 mask 0 加入 A？')}</text>
       {/if}
       {#if step === 3}
-        <text x={phone ? 18 : 36} y="56" class="label">{t(phone ? 'T = templated response − system prefix' : 'chat template(tool response) − system prefix = T(2)', phone ? 'T = 模板化结果 − system 前缀' : 'chat 模板(工具结果) − system 前缀 = T(2)')}</text>
-        {#each N.AGENT_LOOP.T as id, i}
-          <rect x={phone ? 25 + i * 55 : 48 + i * 72} y="82" width={phone ? 48 : 62} height="48" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x={phone ? 49 + i * 55 : 79 + i * 72} y="112" text-anchor="middle" class="small strong">{id}</text>
-        {/each}
-        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={phone ? 215 : 525} y="96" text-anchor="middle" class={phone ? 'tiny' : 'result'}>L = response_length = {N.AGENT_LOOP.responseLength}</text>
-          <text x={phone ? 215 : 525} y="126" text-anchor="middle" class="small strong">3 + 2 = 5 &lt; L</text>
-          <text x={phone ? 215 : 525} y="153" text-anchor="middle" class="tiny">{t('fits, so T may append', '放得下，T 才能追加')}</text>
+        <text x={phone ? 18 : 36} y={phone ? 52 : 50} class={phone ? 'tiny' : 'label'}>T_ids = full_ids[len(system_prompt_ids):]</text>
+        {#if phone}<text x="18" y="74" class="tiny">{t('token-ID prefix slicing', 'token ID 前缀切片')}</text>{/if}
+        <text x={phone ? 18 : 36} y={phone ? 94 : 72} class={phone ? 'tiny' : 'label'}>{t(phone ? 'not character subtraction then re-encode' : 'token-ID prefix slicing · not character subtraction then re-encode', phone ? '不是字符相减后再 encode' : 'token ID 前缀切片，不是字符相减后再 encode')}</text>
+        <g data-prefix-slicing>
+          <rect x={phone ? 25 : 36} y={phone ? 104 : 82} width={phone ? 250 : 380} height="124" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text data-sliced-ids x={phone ? 40 : 48} y={phone ? 124 : 102} class="tiny strong">{ t('constructed r1', '构造 r1') } · full_ids[{N.AGENT_LOOP.prefixLength}:] = [{N.AGENT_LOOP.T.join(', ')}]</text>
+          <text data-full-text x={phone ? 40 : 48} y={phone ? 146 : 124} class="tiny">full text = "{N.AGENT_LOOP.fullTemplateText}"</text>
+          <text data-system-prompt x={phone ? 40 : 48} y={phone ? 168 : 146} class="tiny">system prompt = "{N.AGENT_LOOP.systemPromptText}"</text>
+          <text data-full-ids x={phone ? 40 : 48} y={phone ? 190 : 168} class="tiny">full_ids = [{N.AGENT_LOOP.fullIds.join(', ')}] · len = {N.AGENT_LOOP.fullIds.length}</text>
+          <text data-system-prompt-ids x={phone ? 40 : 48} y={phone ? 212 : 190} class="tiny">system_prompt_ids = [{N.AGENT_LOOP.systemPromptIds.join(', ')}] · len = {N.AGENT_LOOP.prefixLength}</text>
         </g>
-        <text x={phone ? 18 : 36} y={phone ? 180 : 196} class="small strong">{t('training response suffix = A + T + B', '训练 response 后缀 = A + T + B')}</text>
-        <text x={phone ? 18 : 420} y={phone ? 204 : 196} class="small strong">{t('model input = P + suffix', '模型输入 = P + suffix')}</text>
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text x={phone ? 150 : 525} y={phone ? 246 : 96} text-anchor="middle" class={phone ? 'tiny' : 'result'}>L = response_length = {N.AGENT_LOOP.responseLength}</text>
+          <text x={phone ? 150 : 525} y={phone ? 270 : 126} text-anchor="middle" class="small strong">3 + 2 = 5 &lt; L</text>
+          <text x={phone ? 150 : 525} y={phone ? 286 : 153} text-anchor="middle" class="tiny">{t('fits, so T may append', '放得下，T 才能追加')}</text>
+        </g>
+        <text x={phone ? 18 : 36} y={phone ? 310 : 216} class="small strong">{t('training response suffix = A + T + B', '训练 response 后缀 = A + T + B')}</text>
+        <text x={phone ? 18 : 420} y={phone ? 334 : 216} class="small strong">{t('model input = P + suffix', '模型输入 = P + suffix')}</text>
         {#each responseTape as cell, i}
           {@const x = phone ? 28 + i * 27 : 70 + i * 64}
           {@const cw = phone ? 23 : 56}
           <g opacity={phase >= cell.at ? 1 : 0} class="reveal">
-            <rect data-tape-cell={cell.id} {x} y="220" width={cw} height="52" rx="6" fill={cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={cell.kind === 'tool' ? 'var(--gen)' : 'var(--accent)'} />
-            <text x={x + cw / 2} y="252" text-anchor="middle" class={phone ? 'tiny strong' : 'small strong'}>{cell.id}</text>
-            <text x={x + cw / 2} y="292" text-anchor="middle" class="tiny">{cell.kind === 'tool' ? 0 : 1}</text>
+            <rect data-tape-cell={cell.id} {x} y={phone ? 360 : 240} width={cw} height="52" rx="6" fill={cell.kind === 'tool' ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={cell.kind === 'tool' ? 'var(--gen)' : 'var(--accent)'} />
+            <text x={x + cw / 2} y={phone ? 392 : 272} text-anchor="middle" class={phone ? 'tiny strong' : 'small strong'}>{cell.id}</text>
+            <text x={x + cw / 2} y={phone ? 432 : 312} text-anchor="middle" class="tiny">{cell.kind === 'tool' ? 0 : 1}</text>
           </g>
         {/each}
-        <text x={phone ? 18 : 36} y="322" class="tiny">{t(phone ? 'blue = model / 1 · orange = tool / 0' : 'blue = model token / mask 1 · orange = tool token / mask 0', phone ? '蓝 = 模型 / 1 · 橙 = 工具 / 0' : '蓝 = 模型 token / mask 1 · 橙 = 工具 token / mask 0')}</text>
-        <text x={phone ? 18 : 36} y="350" class="tiny">{t('P is not in the response budget or mask', 'P 不计入 response 预算或 mask')}</text>
-        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-          <rect x={phone ? 25 : 55} y="390" width={phone ? 250 : 280} height="100" rx="11" fill="var(--panel)" stroke="var(--accent)" />
-          <text x={phone ? 150 : 195} y="422" text-anchor="middle" class="small strong">request_id = u · prompt_ids = P+A+T</text>
-          <text x={phone ? 150 : 195} y="452" text-anchor="middle" class="tiny">{t('the second generation call', '第二次模型调用')}</text>
-        </g>
+        <text x={phone ? 18 : 36} y={phone ? 462 : 342} class="tiny">{t(phone ? 'blue = model / 1 · orange = tool / 0' : 'blue = model token / mask 1 · orange = tool token / mask 0', phone ? '蓝 = 模型 / 1 · 橙 = 工具 / 0' : '蓝 = 模型 token / mask 1 · 橙 = 工具 token / mask 0')}</text>
+        <text x={phone ? 18 : 36} y={phone ? 490 : 370} class="tiny">{t('P is not in the response budget or mask', 'P 不计入 response 预算或 mask')}</text>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-          <rect x={phone ? 25 : 370} y={phone ? 515 : 390} width={phone ? 250 : 295} height={phone ? 86 : 100} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 150 : 517} y={phone ? 540 : 416} text-anchor="middle" class="tiny strong">{t('assignment-map hit · existing u → same S1', '分配映射命中 · 已有 u → 同一个 S1')}</text>
-          <text x={phone ? 150 : 517} y={phone ? 566 : 442} text-anchor="middle" class="tiny">{t('prefix/KV cache not shown', '未展示 prefix/KV cache')}</text>
-          <text x={phone ? 150 : 517} y={phone ? 592 : 468} text-anchor="middle" class="tiny">S0 = 2 · S1 = 2 · {t('no new assignment', '没有新分配')}</text>
+          <rect x={phone ? 25 : 55} y={phone ? 550 : 390} width={phone ? 250 : 280} height="100" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+          <text x={phone ? 150 : 195} y={phone ? 582 : 422} text-anchor="middle" class="small strong">request_id = u · prompt_ids = P+A+T</text>
+          <text x={phone ? 150 : 195} y={phone ? 612 : 452} text-anchor="middle" class="tiny">{t('the second generation call', '第二次模型调用')}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-          <text x={phone ? 150 : 195} y={phone ? 640 : 525} text-anchor="middle" class="small strong">{t('B returns through the same S1', 'B 仍由同一个 S1 返回')}</text>
+          <rect x={phone ? 25 : 370} y={phone ? 650 : 390} width={phone ? 250 : 295} height={phone ? 86 : 100} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 150 : 517} y={phone ? 675 : 416} text-anchor="middle" class="tiny strong">{t('assignment-map hit · existing u → same S1', '分配映射命中 · 已有 u → 同一个 S1')}</text>
+          <text x={phone ? 150 : 517} y={phone ? 701 : 442} text-anchor="middle" class="tiny">{t('prefix/KV cache not shown', '未展示 prefix/KV cache')}</text>
+          <text x={phone ? 150 : 517} y={phone ? 727 : 468} text-anchor="middle" class="tiny">S0 = 2 · S1 = 2 · {t('no new assignment', '没有新分配')}</text>
         </g>
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <rect x={phone ? 25 : 110} y={phone ? 690 : 555} width={phone ? 250 : 500} height="86" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={W / 2} y={phone ? 723 : 585} text-anchor="middle" class="result">3 + 2 + 4 = 9 · 3 + 4 = 7 mask 1</text>
-          <text x={W / 2} y={phone ? 752 : 615} text-anchor="middle" class="small">assistant_turns = 2 · user_turns = 1</text>
+          <text x={phone ? 150 : 195} y={phone ? 780 : 525} text-anchor="middle" class="small strong">{t('B returns through the same S1', 'B 仍由同一个 S1 返回')}</text>
         </g>
-        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Next: where can this loop stop?', '下一步：这个 loop 能在哪里停止？')}</text>
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <rect x={phone ? 25 : 110} y={phone ? 860 : 555} width={phone ? 250 : 500} height="86" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x={W / 2} y={phone ? 893 : 585} text-anchor="middle" class="result">3 + 2 + 4 = 9 · 3 + 4 = 7 mask 1</text>
+          <text x={W / 2} y={phone ? 922 : 615} text-anchor="middle" class="small">assistant_turns = 2 · user_turns = 1</text>
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: where can this loop stop?', '下一步：这个 loop 能在哪里停止？')}</text>
       {/if}
       {#if step === 4}
         <text x={phone ? 18 : 36} y="58" class="label">response_length = 12 · {t('current path: 9 real tokens', '本请求：9 个真实 token')}</text>

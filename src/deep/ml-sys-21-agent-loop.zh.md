@@ -138,15 +138,22 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 
 ### 图上是什么
 
-- 成功的工具结果先经过 chat 模板。去掉配置的 system prompt 前缀后，得到 $T=2$ 个工具结果 token ID。
+- 文本层展示构造的完整模板字符串 `SYS · 391` 和 system prompt `SYS · `。这里仍是第 3 步同一个 r1 的工具结果，只是放进了小型构造模板。
+- token 层展示 `full_ids = [SYS0, SYS1, T0, T1]` 和 `system_prompt_ids = [SYS0, SYS1]`，所以 `full_ids[len(system_prompt_ids):] = full_ids[2:] = [T0, T1]`。
+- 这是 token ID 前缀切片，不是字符相减后再 encode。完整字符串和两组 ID 都是构造值，没有运行 tokenizer。
 - 本步先定义 $L=\texttt{response\_length}=12$，严格的继续条件是 $3+2=5<L$。T 以两个 mask 0 加入 response 后缀，`user_turns` 变为 1。
 - 图上分开两层：训练 response 后缀是 $A+T+B$，模型输入是 $P+\mathrm{suffix}$。初始 prompt P 不计入 response 预算或 mask。
 - 蓝格和 mask 1 属于模型生成的 token；橙格和 mask 0 属于工具结果 token。
 - 第二次生成用同一个 `u` 发送 `prompt_ids = P+A+T`。已有 `u → S1` 条目是分配映射命中，因此两个 server 的计数都保持 2，不发生新分配。台上没有展示 prefix/KV cache 命中。
 - B 有 4 个模型 token ID，以 mask 1 加入，`assistant_turns` 变为 2。后缀现在有 $3+2+4=9$ 个真实 token，其中 $3+4=7$ 个来自模型。
 
+### 模板边界
+
+实现通过 `apply_chat_template([{}], add_generation_prompt=False)` 得到 `self.system_prompt`。随后对本轮工具结果记录调用 `apply_chat_template(..., add_generation_prompt=True)`，再在 `len(self.system_prompt)` 处切片。构造的 `"SYS · "` 和 `SYS0/SYS1` 代表这个固定的空消息 base。消息角色是 `tool`，`·` 后面的空格也是构造前缀的一部分。
+
 ### 公式与符号
 
+$$T_{\mathrm{ids}}=\mathrm{full\_ids}[\lvert\mathrm{system\_prompt\_ids}\rvert:]$$
 $$\text{继续}\iff |\mathrm{mask}|+|T|<L$$
 $$I_2=P+(A+T)=P+A+T$$
 $$S_{\mathrm{final}}=A+T+B$$
@@ -154,15 +161,24 @@ $$N_{\mathrm{real}}=|A|+|T|+|B|$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
+| `full_ids` | 完整构造模板对应的 token ID | `[SYS0, SYS1, T0, T1]` |
+| `system_prompt_ids` | 构造 system prompt 的前缀 ID | `[SYS0, SYS1]`，长度为 2 |
 | $L$ | 配置的 `response_length`，本步台上先定义 | 本例构造：12 |
 | $P$ | 初始 prompt ID，不在 response 后缀和 mask 里 | 第 2 步 |
 | $I_2$ | 第二次作为 `prompt_ids` 发送的模型输入 | $P+(A+T)=P+A+T$ |
 | $S_{\mathrm{final}}$ | B 返回后的训练 response 后缀 | $A+T+B$ |
-| $T$ | 模板化并去掉前缀后的工具结果 ID | 本例构造：2 |
+| $T$ | 模板化并做 token ID 前缀切片后的工具结果 ID | `full_ids[2:] = [T0, T1]` |
 | $B$ | 第二段模型生成结果 | 本例构造：4 |
 | $N_{\mathrm{real}}$ | worker 补零前的 response token 数 | $3+2+4=9$ |
 
 ### 代入图上的数
+
+| 层 | 构造输入 | 切片与结果 |
+|---|---|---|
+| 文本 | `full text = "SYS · 391"`，`system prompt = "SYS · "` | system prompt 是完整字符串的前缀 |
+| token ID | `full_ids = [SYS0, SYS1, T0, T1]`，`system_prompt_ids = [SYS0, SYS1]` | `full_ids[2:] = [T0, T1]`，共 2 个 |
+
+前缀长度是 2 个 token ID。实现在这个下标处切开已有的 token ID 数组，不会先做字符减法，再把剩余文本 tokenize 一次。
 
 $$L=12,\qquad 3+2=5<L,\qquad N_{\mathrm{real}}=3+2+4=9$$
 
