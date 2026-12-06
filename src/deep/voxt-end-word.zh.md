@@ -3,12 +3,14 @@
 > **一句话：** 在转录页选一个词；把它说在最后再停一下，录音就像按了停止键一样结束，这个词不会留在文字里。
 
 - 「说结束词停止」这一行从「关」拨到 `over`。
-- 同一句录音 `hello world over` 有两种结尾：按停止键，结果留着 `hello world over`；把 `over` 说在最后再停一秒，录音自己停下，结果是 `hello world`。
+- 同一句录音 `hello world over` 有两种结尾：按停止键结束录音；把 `over` 说在最后再停一秒，录音自己结束。两条路的结果都是 `hello world`，因为不管是哪条停下，Final 都会去掉结束词。
 - 右面板下面那条进度条，就是这一秒的等待，`DefaultEndWordPause`。
 
 ### 这个词存在哪里
 
 设置在 `settings.Features.EndWord`：空字符串是关，其他值就是那个词（`Voxt/internal/settings/features.go:46-49`）。转录页给「关」、预设 `over`、`end`、`完毕`、`好了`，还有「自定义…」（`Voxt/feature_view_state.go:230-276`；这一行和它的说明在 `Voxt/feature_endword.go:25`）。自定义的词会先用 `strings.Fields` 规整空白，所以写 `that's  all` 存下来是 `that's all`（`normalizeFeatureEndWord`，`Voxt/feature_view_state.go:272-275`）。
+
+两条停法最后走同一处。`Manager.Stop` 调用 `r.stopRecording()`（`Voxt/internal/session/manager.go:278-284`），结束词计时也调用同一个方法（`Voxt/internal/session/run_listen.go:305-308`）。流式会话在开流时绑定 `word = r.endWord()`（`run_listen.go:104`），Final 总是带着这个词跑 `withoutEndWord`（`run_listen.go:542`）。所以对流式模型来说，按停止键并不会留住结束词；只有不流式的模型这里才是空词（`Voxt/internal/session/endword.go:14-21`），那种情况第 4 步画。
 
 只有给「转录」选的语音模型是流式的时候，这一行才显示。`buildFeatureEndWordViewState` 在 `input.Streaming` 为假时返回 nil，会话里的 `endWord()` 对不流式的模型返回 `""`（`Voxt/internal/session/endword.go:14-21`）。下一节会看到原因：这个词是从实时文字里听到的，而停止后才读整段的模型没有实时文字。
 

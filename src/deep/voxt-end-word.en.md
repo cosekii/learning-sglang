@@ -3,12 +3,14 @@
 > **In one line:** Choose a word on the Transcribe page; say it last and pause, and the recording stops as if you pressed Stop, with the word left out.
 
 - The row `End with a word` moves from `Off` to `over`.
-- The same recorded line, `hello world over`, has two endings. `PRESS STOP` keeps `hello world over` in the result. `SAY over, PAUSE 1 s` stops on its own and the result is `hello world`.
+- The same recorded line, `hello world over`, has two endings. `PRESS STOP` ends the recording; `SAY over, PAUSE 1 s` ends it on its own. Both leave `hello world`, because the Final strips the end word whichever path stopped the recording.
 - The bar under the right panel is the one-second pause, `DefaultEndWordPause`.
 
 ### What sets the word
 
 The setting is `settings.Features.EndWord`: an empty string is off, anything else is the word (`Voxt/internal/settings/features.go:46-49`). The Transcribe page offers `Off`, the presets `over`, `end`, `完毕`, `好了`, and `Custom…` (`Voxt/feature_view_state.go:230-276`; the row and its help text are in `Voxt/feature_endword.go:25`). A custom word is whitespace-normalized with `strings.Fields`, so `that's  all` is stored as `that's all` (`normalizeFeatureEndWord`, `Voxt/feature_view_state.go:272-275`).
+
+Both stops reach the same place. `Manager.Stop` calls `r.stopRecording()` (`Voxt/internal/session/manager.go:278-284`), and the end-word timer calls the same method (`Voxt/internal/session/run_listen.go:305-308`). The streaming session binds `word = r.endWord()` when the stream opens (`run_listen.go:104`), and the Final always runs `withoutEndWord` with that word (`run_listen.go:542`). So pressing Stop does not keep the end word for a streaming model; only a model that does not stream has an empty word there (`Voxt/internal/session/endword.go:14-21`), and Step 4 draws that case.
 
 The row is shown only when the speech model chosen for Transcribe streams. `buildFeatureEndWordViewState` returns nil when `input.Streaming` is false, and the session's `endWord()` returns `""` for a model that does not stream (`Voxt/internal/session/endword.go:14-21`). The next steps show why: the word is heard in the live text, and a model that reads only after the stop has none.
 

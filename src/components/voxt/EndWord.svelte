@@ -27,8 +27,8 @@
     captionZh: '结束词和它前面的标点会从结果和重试里去掉。只在停止后才读的模型根本看不到它。',
   }];
   const ariaLabels = [{
-    en: 'The picture sets the Transcribe shortcut row End with a word from Off to over. The same recorded line hello world over has two endings: pressing Stop keeps over in the result, while saying over last and pausing one second stops and leaves hello world.',
-    zh: '画面把转录快捷键里的「说结束词停止」从「关」设成 over。同一句 hello world over 有两种结束方式：按停止键会把 over 留在结果里；把 over 说在最后再停一秒，会停下来并只剩 hello world。',
+    en: 'The picture sets the Transcribe shortcut row End with a word from Off to over. The same recorded line hello world over has two endings: pressing Stop ends the recording, and saying over last then pausing one second also ends it. Both drop the end word, so both results are hello world; only the way you stop differs.',
+    zh: '画面把转录快捷键里的「说结束词停止」从「关」设成 over。同一句 hello world over 有两种结束方式：按停止键结束录音；把 over 说在最后再停一秒，也会结束。两条路都会去掉结束词，结果都是 hello world，区别只在怎么停。',
   }, {
     en: 'Five example lines move to a verdict: hello world over and Hello world, Over. stop, while pushover, over and out, and the Chinese line wo zhun bei hao le do not, because the word is inside another word, not last, or not separated.',
     zh: '五行例子依次得到判定：hello world over 和 Hello world, Over. 会停；pushover、over and out 和「我准备好了」都不停，因为词夹在更长的词里、不在最后，或者前面没有分开。',
@@ -115,21 +115,21 @@
           <text x="36" y="250" class="label">{t('PRESS STOP', '按停止键')}</text>
           <text x="36" y="284" class="detail">{t('you say', '你说')}</text>
           <text x="36" y="306" class="mono">{phase >= 2 ? 'hello world over' : '—'}</text>
-          <text x="36" y="342" class="detail">{t('the text keeps', '文字留下')}</text>
-          <text x="36" y="366" class="result">{phase >= 4 ? 'hello world over' : '—'}</text>
+          <text x="36" y="342" class="detail">{t('the result', '结果')}</text>
+          <text x="36" y="366" class="result">{phase >= 4 ? 'hello world' : '—'}</text>
 
           <rect x="370" y="224" width="330" height="230" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.2} />
           <text x="386" y="250" class="label">{t('SAY over, PAUSE 1 s', '说 over，停 1 秒')}</text>
           <text x="386" y="284" class="detail">{t('you say', '你说')}</text>
           <text x="386" y="306" class="mono">{phase >= 2 ? 'hello world over' : '—'}</text>
-          <text x="386" y="342" class="detail">{t('the word comes out', '把词去掉')}</text>
+          <text x="386" y="342" class="detail">{t('the result', '结果')}</text>
           <text x="386" y="366" class="result accentText">{phase >= 4 ? 'hello world' : '—'}</text>
           {#if phase >= 3}
             <rect x="386" y="386" width="200" height="8" rx="4" fill="var(--line)" />
             <rect x="386" y="386" width={phase >= 4 ? 200 : 100} height="8" rx="4" fill="var(--accent)" />
             <text x="596" y="394" class="detail muted">{VOXT_END_WORD_PAUSE_MS / 1000} s</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Both use the same recorded line; only the stop differs.', '两边用的是同一句录音，只有结束方式不同。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Both end with the same text; the difference is a key press.', '两条路最后的文字一样，区别只在要不要按键。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: feature_endword.go:25; settings/features.go:46-49.', '出处：feature_endword.go:25；settings/features.go:46-49。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="150" rx="12" fill="var(--bg)" stroke="var(--line)" />
@@ -143,22 +143,22 @@
           <rect x="15" y="230" width="270" height="220" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="254" class="label">{t('PRESS STOP', '按停止键')}</text>
           <text x="30" y="284" class="mono">{phase >= 2 ? 'hello world over' : '—'}</text>
-          <text x="30" y="312" class="detail">{t('keeps', '留下')}</text>
-          <text x="30" y="338" class="result">{phase >= 4 ? 'hello world over' : '—'}</text>
+          <text x="30" y="312" class="detail">{t('result', '结果')}</text>
+          <text x="30" y="338" class="result">{phase >= 4 ? 'hello world' : '—'}</text>
           <line x1="30" y1="356" x2="270" y2="356" stroke="var(--line)" />
           <text x="30" y="382" class="label accentText">{t('SAY over, PAUSE 1 s', '说 over，停 1 秒')}</text>
-          <text x="30" y="408" class="detail">{t('drops', '去掉')}</text>
+          <text x="30" y="408" class="detail">{t('result', '结果')}</text>
           <text x="30" y="432" class="result accentText">{phase >= 4 ? 'hello world' : '—'}</text>
 
           <rect x="15" y="466" width="270" height="180" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="490" class="label">{t('SAME LINE, TWO ENDINGS', '同一句，两种结尾')}</text>
-          <text x="30" y="516" class="detail">{t('press Stop: word stays', '按停止键：词留下')}</text>
-          <text x="30" y="540" class="detail">{t('say it last: word goes', '说在最后：词去掉')}</text>
-          <text x="30" y="572" class="detail muted">{t('both from one recording', '同一段录音')}</text>
+          <text x="30" y="490" class="label">{t('TWO WAYS TO STOP', '两种停法')}</text>
+          <text x="30" y="516" class="detail">{t('press Stop: a key', '按停止键：要按键')}</text>
+          <text x="30" y="540" class="detail">{t('say it last: no key', '说在最后：不用按键')}</text>
+          <text x="30" y="572" class="detail muted">{t('same line, same result', '同一句，结果一样')}</text>
           <rect x="30" y="590" width="180" height="8" rx="4" fill="var(--line)" />
           <rect x="30" y="590" width={phase >= 4 ? 180 : 90} height="8" rx="4" fill="var(--accent)" />
           <text x="220" y="598" class="detail muted">{VOXT_END_WORD_PAUSE_MS / 1000} s</text>
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Same line, new stop.', '同一句，两种结束。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Same line, same text.', '同一句，一样的文字。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: feature_endword.go:25.', '出处：feature_endword.go:25。')}</text>
         {/if}
       {:else if step === 1}
