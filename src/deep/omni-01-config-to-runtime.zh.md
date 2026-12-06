@@ -441,7 +441,7 @@ $$11-3-3=5$$
 
 每个启用的 encoder 在需要声音时由 `resolve_encoder_next_stages` 把结果交给 `thinker` 和 `talker_ar`。两个 encoder 都不启用时，这 6 条与 encoder 有关的交接都消失。本例的 `should_generate_audio_output` 仍为 true，所以 preprocessing 仍交给 `talker_ar`，`thinker` 仍流式交给 `talker_ar`，终点仍是 `decode` 和 `code2wav`。
 
-同一组条件也能裁剪等待来源，本步只数交接。输出模态的选择见第 13 章第 2 步，这里不重复。
+等待名单解析器会用相关的分支启用规则选择来源结果，第 13 步画出这份单独的名单；本步只数交接。输出模态的选择见第 13 章第 2 步，这里不重复。
 
 ### 边界与出处
 
@@ -483,7 +483,7 @@ $$E_1=E_0-A=11-3=8$$
 
 `has_encoder_model_input()` 先拒绝 `_skip`，随后在 `_active is False` 时直接返回 false，之后才会检查 `input_features` 是否存在。因此，显式 false 标记优先于张量。`encoder_stages_with_model_inputs()` 不再包含音频 encoder，preprocessing 失去音频去向，这个 encoder 也不再向 `thinker` 或 `talker_ar` 交接。
 
-公开测试同时给出 `_active: false` 和真实的 `input_features` 张量，并预期音频分支被排除。它证明的是路线排除；$11\to8$ 由本章的交接图推导，不是该测试断言的数字。第 12 步展示 `_skip`；等待来源裁剪**不在图中展开**。公开测试只经过阅读，没有在本机运行。
+公开测试同时给出 `_active: false` 和真实的 `input_features` 张量，并预期音频分支被排除。它证明的是路线排除；$11\to8$ 由本章的交接图推导，不是该测试断言的数字。第 12 步展示 `_skip`，第 13 步展示对应的公开等待名单例。公开测试只经过阅读，没有在本机运行。
 
 ### 边界与出处
 
@@ -495,7 +495,7 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 12 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 13 步单独看模型持有的 `next` 路径；第 14 步回到三关配置检查。
+第 12 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 13 步展示这些请求选择怎样改变等待名单。第 14 步单独看模型持有的 `next` 路径；第 15 步回到三关配置检查。
 
 ## 第 12 步 · `_skip` 否决仍在启用的输入
 
@@ -523,7 +523,7 @@ $$E_1=E_0-A=11-3=8$$
 
 `has_encoder_model_input()` 先检查 `_skip`，发现它已设置就返回 false，之后才会检查 `_active is False` 和 `input_features` 是否存在。因此，`_skip = true` 优先于 `_active = true` 和仍在的张量。`encoder_stages_with_model_inputs()` 不再包含音频 encoder，preprocessing 失去音频去向，这个 encoder 也不再向 `thinker` 或 `talker_ar` 交接。
 
-公开测试给两个 encoder 都设置 `_skip: true` 和 `_result: {}`，并预期两条分支都被排除。它证明 `_skip` 会排除路线，但没有同时给出本图的 `_active = true` 和 `input_features`。这个组合按源码里的检查顺序构造。$11\to8$ 由本章交接图推导。等待来源裁剪和 `_result` 的执行过程**不在图中展开**。公开测试只经过阅读，没有在本机运行。
+公开测试给两个 encoder 都设置 `_skip: true` 和 `_result: {}`，并预期两条分支都被排除。它证明 `_skip` 会排除路线，但没有同时给出本图的 `_active = true` 和 `input_features`。这个组合按源码里的检查顺序构造。$11\to8$ 由本章交接图推导。第 13 步展示等待名单的选择；`_result` 的执行过程**不在图中展开**。公开测试只经过阅读，没有在本机运行。
 
 ### 边界与出处
 
@@ -535,9 +535,66 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 13 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 14 步回到三关配置检查。
+第 13 步用四个公开例展示这些请求选择怎样改变 thinker 的等待名单。第 14 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 15 步回到三关配置检查。
 
-## 第 13 步 · `next` 由模型持有
+## 第 13 步 · thinker 的等待名单跟着请求变
+
+> **一句话：** 未设 `_active` 时，缺少音频输入会从 thinker 必须等待的来源里去掉 `audio_encoder`；`_active = false` 和 `_skip = true` 也都只留下 `preprocessing`。
+
+### 图上是什么
+
+- **等待名单**列出 thinker 合并并使用请求前必须收到的来源结果。本步只选择这份名单，不画结果到达或请求开始运行。
+- 四个独立公开例依次出现。每例都有自己的输入，不能把四个相位读成对同一个请求的连续四次修改。
+- 第一例只有音频输入、没有图像输入，名单有 `preprocessing` 和 `audio_encoder`，共 2 份必须收到的结果。另起一例不设置 `_active`，去掉音频输入后只剩 `preprocessing`，共 1 份。
+- 另起一例保留 `input_features`，但设置 `_active = false`，音频来源仍然离开名单。再另起一例把两个 encoder 都标成 `_skip = true`，名单同样只剩 `preprocessing`。
+- 蓝色行是为 thinker 返回的来源名字，名单变短就是本步的机制。它不是已到达结果的计数；两块面板之间的箭头表示由输入选出名单，不是数据交接。
+
+### 公式
+
+用 $p$ 表示 `preprocessing`，$a$ 表示 `audio_encoder`，$W$ 表示选出的等待名单：
+
+$$W_0=\{p,a\},\qquad |W_0|=2$$
+
+$$W_1=W_0\setminus\{a\}=\{p\},\qquad |W_1|=1$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $p$ | 这些例子始终需要的 preprocessing 来源 | 公开解析器返回名单的固定第一项 |
+| $a$ | 只在音频分支启用时出现的 audio-encoder 来源 | 请求输入和 `active_encoder_stages()` |
+| $W_0$ | 有音频输入、没有排除标记时的等待名单 | 只有音频输入的公开例 |
+| $W_1$ | 三种音频排除各自发生后的等待名单 | 缺输入、`_active = false` 和 `_skip = true` 三例 |
+
+### 代入图上的数
+
+- 只有音频输入：$W=\{\texttt{preprocessing},\texttt{audio\_encoder}\}$，所以 $|W|=2$。
+- 未设 `_active`，去掉音频输入：$W=\{\texttt{preprocessing}\}$，所以 $|W|=1$。
+- 另起一例，`_active = false` 且 `input_features` 保留：$W=\{\texttt{preprocessing}\}$，所以 $|W|=1$。
+- 再另起一例，两个 encoder 都是 `_skip = true`：$W=\{\texttt{preprocessing}\}$，所以 $|W|=1$。
+
+三个排除例的名单相同，输入并不相同。图上标明「另起一例」，避免把这些输入混为同一个请求。
+
+### 解析器怎样选择名单
+
+speech 的 thinker 配置提供 `wait_for` 和 `wait_for_fn`。载荷来自 `preprocessing` 时，`resolve_mm_aggregate_wait_sources()` 返回 `["preprocessing", *active_encoder_stages(...)]`。未设 `_active` 时，分支启用规则会拒绝缺失输入；它也会拒绝 `_skip` 和 `_active = false`。公开测试逐个核对这些输入的预期等待名单。从其他来源调用时返回 `None`，这条分支**不在图中展开**。
+
+**实现边界，不在图中展开。** 缺输入的例子没有设置 `_active`，所以判断会继续检查输入。未设 `_skip` 时，显式 `_active = true` 即使没有 `input_features` 也会选中这个分支；那是另一个例子，本图不画。
+
+公开的 `_skip` fixture 还给跳过的 encoder 保存 `_result: {}`。本图不画这个字段，因为这里只选择等待来源，不执行已经保存的结果。结果到达和 thinker 开始工作见第 4 章第 1 步，不在本步展开。公开测试只经过阅读，没有在本机运行。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>：
+
+- speech thinker 声明动态等待名单解析器：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:150-175</code>。
+- 载荷来自 preprocessing 时，解析器返回 `preprocessing` 和启用的 encoder：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:264-275</code>。
+- 分支启用规则和三种排除：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:556-606</code>。
+- 公开输入和逐一断言的等待名单：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:939-1029</code>。结果到达和开始工作另见第 4 章第 1 步。
+
+### 接下来
+
+第 14 步离开请求路线，单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 15 步回到三关配置检查。
+
+## 第 14 步 · `next` 由模型持有
 
 > **一句话：** `next` 字段存在，但请求路线由模型代码持有；YAML 即使照抄现有值 `decode` 也会被第一关拒绝，补丁不会生成。
 
@@ -584,9 +641,9 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 接下来
 
-第 14 步回到配置文件，看可写的值怎样通过生效前的三关。
+第 15 步回到配置文件，看可写的值怎样通过生效前的三关。
 
-## 第 14 步 · 一行配置生效前的三关
+## 第 15 步 · 一行配置生效前的三关
 
 > **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
 
@@ -600,7 +657,7 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 三关检查
 
-1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 13 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
+1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 14 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
 2. **值装得下（读文件时）。** patch 的值按字段声明的类型转换，只许无损：int 字段拒收 float（`tp_size: 32.0` 报 `expects an integer, got a float`），数值字段拒收布尔。`0.78` 符合 `float | None`，原样通过。
 3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。placement 持有的值遵循另一条规则。`total_gpu_memory_fraction` 这类可选默认值只在工厂声明时注入，`0.78` 正是这样进入调用，未声明时省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。在 `factory.*` 下写这些持有名会更早被拒，就在配置校验时。
 
@@ -622,7 +679,7 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 下一步检验上面点名的 placement 持有规则。`factory.gpu_id: 4` 会通过前两关，随后在配置校验时被拒，worker 不会启动。
 
-## 第 15 步 · `gpu_id` 由 placement 持有
+## 第 16 步 · `gpu_id` 由 placement 持有
 
 > **一句话：** `factory.gpu_id: 4` 通过前两关，却因 placement 持有这个名字而在配置校验时被拒；删掉该行后，placement 向工厂声明的参数注入 `gpu_id = 0`。
 
@@ -681,9 +738,9 @@ $$g=\texttt{stage.gpu}=0$$
 
 ### 接下来
 
-第 16 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
+第 17 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
 
-## 第 16 步 · GPU placement 需要接收 `gpu_id` 的参数
+## 第 17 步 · GPU placement 需要接收 `gpu_id` 的参数
 
 > **一句话：** 只声明 `model_path` 的工厂在 GPU placement 时因 `gpu_id` 无处交付而报错；同一个工厂在 CPU 上只解析出 `model_path`，不包含 `gpu_id` 键。
 
@@ -725,7 +782,7 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 当 `gpu = None` 时，不会执行这个 GPU 专用报错。签名接受 `model_path`，所以返回参数包含 `dummy-model`，不会添加 `gpu_id` 键。本例没有 `replica_devices`，针对那种配置的另一项检查不在图中。
 
-公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 15 步用户写出的 `factory.gpu_id` 保留名，也不同于第 19 步的未知 `lookahead` 键。
+公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 16 步用户写出的 `factory.gpu_id` 保留名，也不同于第 20 步的未知 `lookahead` 键。
 
 ### 边界与出处
 
@@ -738,9 +795,9 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 ### 接下来
 
-第 17 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+第 18 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
 
-## 第 17 步 · 程序和文件共用一包 engine 设置
+## 第 18 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -796,9 +853,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 18 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 19 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 18 步 · 第二关拒绝整数字段里的 float
+## 第 19 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -854,9 +911,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 19 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 20 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 19 步 · 第三关在工厂运行前拒绝
+## 第 20 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

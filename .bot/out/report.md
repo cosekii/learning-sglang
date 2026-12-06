@@ -27,6 +27,17 @@
 
 ---
 
+## 2026-12-05 18:47 PST · lane k1 · Omni-73 Chapter 1 Step 13 按请求裁剪 thinker 等待名单
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `d9282aca`，工作树干净。按 direction 取下一处最老来源缺口：Steps 10–12 已上演交接路线裁剪，deep 却明确把对应的 thinker 等待名单留在图外。新增 Step 13，原 Steps 13–19 机械顺延为 14–20，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding 或发整章 verdict。原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。
+- **机制与来源**：四个独立公开例依次显示输入 fixture、thinker 必须收到的来源和数量。只有音频输入时为 `preprocessing + audio_encoder = 2`；另起一例未设 `_active` 并缺音频输入，只剩 `preprocessing = 1`；另起一例 `_active = false` 且 `input_features` 保留，以及两个 encoder 都是 `_skip = true` 的例子，也都只剩 1 个来源。缺输入例在图上明确 `_active and _skip: not set`。pinned `sglang-omni@5b00b2968cfa19cbd04b7305d18f5bb8cc557de2` 的 `config.py:150-175`、`request_builders.py:264-275,556-606`、`test_pipeline.py:939-1029` 与这些名单一致。deep 另标明两个图外边界：非 preprocessing 调用返回 `None`；未设 `_skip` 时，显式 `_active = true` 即使没有 `input_features` 也会保留分支。公开测试只读未跑，不展示结果到达、开始工作或模型执行。
+- **独立冷读返工**：source reviewer 首轮 **NO-GO**，指出缺输入的绝对说法漏掉 `_active = true` 反例，以及 resolver「always」与非 preprocessing 返回 `None` 冲突。修正后第二轮又指出该反例必须再以 `_skip` 未设置为前提，并发现 transcript 尚未重生成；逐项修正、连续生成后终审 **GO，must-fix 0**。R1 为「thinker 列出谁必须送结果：有音频输入就加上 audio_encoder；三个独立排除例都只留下 preprocessing。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项中可判十项 **20/20**，#4／#5 **unrun**，不记 24/24 或零视觉洞。这是作者材料，不是协调 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-wait-source-audit/report.json` 为 **8 entries、32 舞台状态＋8 deep 状态＝40、24/24 机制转变、`failures=[]`**，`negativeControlDetected=true`。覆盖英中桌面、英中 390 px、direct／previous 和全部四相，逐相检查 case id、输入 fixture、来源名单与计数、ARIA、文字重叠、SVG 出界、caption 和页面横溢；drawer 覆盖英中 1440／360／390／430 px，检查展开、焦点进入、Tab 圈定、正文／KaTeX／表格／页面横溢、drawer 打开后的舞台字号、Escape 与焦点返回。舞台最低 **10.999995 CSS px**，含 drawer 的全体最低 **10.760324 CSS px**。复跑：`BASE=http://localhost:4321/learning-sglang OUT=.bot/out/omni73-wait-source-audit node .bot/out/omni73-wait-source-audit.mjs`。
+- **硬门**：`npm run build` **94 页**通过；Chapter 1 transcript 连续两次一致，**20 步、0 flags**，SHA-256 `5e16394f6d5e2c80f4117168bb00760fec471f75059611c7c920a15cc6382648`；全章 readability **20 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01`、正确 4321 地址的 zh-check、全章英文 mobile、中文 Step 13 三宽度字号门、`git diff --check` 全过。生成器删去的 Voxt 25 draft 行已在最后一次生成后还原，最终 README 只改变 Omni 01 的 19→20。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/omni73-wait-source-audit/en-1440-direct-p0.png` 至 `p3.png`、`zh-1440-direct-p0.png` 至 `p3.png`、`zh-390-direct-p0.png` 至 `p3.png` 和两张 deep 图共 **14 张**已生成。当前模型不支持 PNG 输入，主线程未目检或声称视觉通过；英文 OCR 复核了首相与末相的 fixture、来源、计数和 caption，中文内容由真实 DOM 与几何断言核对。结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4321** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4321`，打开 `http://localhost:4321/learning-sglang/omni/ch/01-config-to-runtime/?step=13`。下一单元继续 Omni-73 尚无未审修复的最老来源缺口。提交 `[k1] Show request-dependent thinker wait lists`，推 `origin/tutorials`。
+
+---
+
 ## 2026-12-04 04:56 PST · lane k1 · Omni-73 Chapter 1 Step 13 内部 `next` 在第一关被拒绝
 
 - **范围与上轮回访**：开始 HEAD 与 `origin/tutorials` 均为 `f53fb2db`，工作树干净。按 direction 取下一处最老来源缺口：原 Step 13 的 deep 已写 `stages.*.next` 是用户不可写的内部路径，舞台却只有未知字段 `gpu_memory_fractions`。新增 Step 13，原 Steps 13–18 机械顺延为 14–19，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动，也没有返工上一步 `_skip`。Omni-73 保持开放。

@@ -96,6 +96,16 @@ export const COLOCATED_PRUNED_REQUEST_EDGE_COUNTS = [
   COLOCATED_PRUNED_REQUEST_EDGE_COUNT,
 ] as const;
 
+// Public thinker wait-list cases in tests/unit_test/qwen3_omni/test_pipeline.py:939-1029.
+export const QWEN_THINKER_WAIT_SOURCE_CASES = [
+  { id: 'audio-input', waitSources: ['preprocessing', 'audio_encoder'] },
+  { id: 'missing-audio', waitSources: ['preprocessing'] },
+  { id: 'inactive-audio', waitSources: ['preprocessing'] },
+  { id: 'skipped-encoders', waitSources: ['preprocessing'] },
+] as const;
+export const QWEN_THINKER_WAIT_SOURCE_CASE_COUNT = QWEN_THINKER_WAIT_SOURCE_CASES.length;
+export const QWEN_THINKER_WAIT_SOURCE_COUNTS = QWEN_THINKER_WAIT_SOURCE_CASES.map((testCase) => testCase.waitSources.length);
+
 // The public lossless-coercion example in tests/unit_test/config/test_config_path.py.
 export const TP_SIZE_FLOAT_TEXT = '32.0';
 export const TP_SIZE_INT_TEXT = '32';
