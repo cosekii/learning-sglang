@@ -47,13 +47,22 @@
     mobileFoot: 'Constructed tokens · positions from 0.', mobileFootZh: '构造 token · position 从 0 开始。',
     phaseCount: 4, desktopH: 700, phoneH: 800,
   }, {
-    caption: 'RoPE rotates query and key vectors by position. A p4 key cannot serve a p2 query, so the cached pair needs recomputation.',
-    captionZh: 'RoPE 按位置旋转 query 和 key。p4 的 key 不能服务 p2 的 query，缓存的一对 K/V 要重算。',
+    caption: 'RoPE rotates query and key vectors by position. After tool moves to p2, its p4 K/V pair must be recomputed.',
+    captionZh: 'RoPE 按位置旋转 query 和 key。tool 移到 p2 后，p4 的这对 K/V 要重算。',
     title: 'A new position needs a new key', titleZh: '新位置需要新的 key',
     mobileTitle: 'New position · new key', mobileTitleZh: '新位置 · 新 key',
     foot: 'RoPE rotates Q/K, not V · a mismatched K prevents reuse of the cached pair.',
     footZh: 'RoPE 旋转 Q/K，不旋转 V · K 不匹配使这对缓存 K/V 不能复用。',
     mobileFoot: 'RoPE: Q/K, not V · recompute mismatched K.', mobileFootZh: 'RoPE 管 Q/K，不管 V · K 不匹配就重算。',
+    phaseCount: 4, desktopH: 700, phoneH: 800,
+  }, {
+    caption: `The ${fmt(PREFIX)}-token prefix stays cached; ${fmt(SHIFTED)} shifted tokens need new KV. Across ${ROUNDS} rounds, prefill averages ${fmt(AVERAGE)} tokens.`,
+    captionZh: `${fmt(PREFIX)} 个前缀 token 继续用缓存，${fmt(SHIFTED)} 个移动 token 重算 KV。${ROUNDS} 轮平均每轮 prefill ${fmt(AVERAGE)} 个。`,
+    title: 'Reuse 24,000, recompute 264,000', titleZh: '复用 24,000，重算 264,000',
+    mobileTitle: '24K reused · 264K recomputed', mobileTitleZh: '24K 复用 · 264K 重算',
+    foot: 'Chapter closes · constructed token account; other KV storage layouts and latency are not covered.',
+    footZh: '本章收尾 · 构造 token 账；不展开其他 KV 存储布局和耗时。',
+    mobileFoot: 'Chapter closes · no storage layouts or timing.', mobileFootZh: '本章收尾 · 不讲存储布局和耗时。',
     phaseCount: 4, desktopH: 700, phoneH: 800,
   }];
   let step = $state(0);
@@ -77,7 +86,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3, 4].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4, 5].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -113,6 +122,8 @@
   const tokenX = (index: number) => (phone ? 30 + index * 42 : 42 + index * 108);
   const tokenWidth = $derived(phone ? 36 : 96);
   const shiftedIndex = (index: number) => TOKENS.slice(0, index).filter((token) => !token.removed).length;
+  const summaryRetainedWidth = $derived(RETAINED * scale);
+  const prefixWidth = $derived(PREFIX * scale);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -122,7 +133,7 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{t('trim = drop old context when the window fills', 'trim = 上下文装满后，删掉旧内容')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{t('trim = drop old context when the prompt is full', 'trim = prompt 装满后，删掉旧内容')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('re-prefill = new KV · one token scale', 're-prefill = 重算 KV · 同一比例') : t('re-prefill = compute KV again · both bars use one token scale', 're-prefill = 重新计算 KV · 两条柱用同一 token 比例')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('new tokens', '新 token')} <tspan fill="var(--gen)">■</tspan> {t('shifted tokens re-prefilled', '位置移动后重算的 token')}</text>
         {#each [0, 1] as panel}
@@ -214,7 +225,7 @@
         <text x={phone ? 30 : 42} y="335" class="small strong">{t('AFTER · the same kept cards move left', '裁剪后 · 保留的卡向左移')}</text>
         {#each TOKENS as token, index}
           {@const movePhase = token.id === 'tool' ? 2 : token.id === 'answer' ? 3 : 0}
-          {@const afterIndex = phase >= movePhase ? shiftedIndex(index) : index}
+          {@const afterIndex = token.removed ? index : phase >= movePhase ? shiftedIndex(index) : index}
           {#if !token.removed || phase < 1}
             <g data-after-token={token.id} data-position={afterIndex}>
               <rect x={tokenX(afterIndex)} y="355" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--canvas)' : movePhase > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={token.removed ? 'var(--muted)' : movePhase > 0 ? 'var(--gen)' : 'var(--accent)'} />
@@ -234,8 +245,8 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('RoPE = position rotation for Q/K', 'RoPE = 按位置旋转 Q/K') : t('RoPE = position-dependent rotation for query and key vectors', 'RoPE = 按位置旋转 query 和 key 向量')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('K finds tokens · V carries content', 'K 找 token · V 装内容') : t('K helps attention find tokens · V carries their content', 'K 帮 attention 找 token · V 装着 token 的内容')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('RoPE = turn Q/K by position', 'RoPE = 按位置旋转 Q/K') : t('RoPE = turn Q/K by an angle chosen by the token position', 'RoPE = 按 token 位置旋转 Q/K')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('K finds · V carries · new angle, new K', 'K 找 token · V 装内容 · 新角度，新 K') : t('K finds tokens · V carries content · a different angle gives a different K', 'K 找 token · V 装内容 · 角度不同，K 不同')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached pair', '缓存的一对 K/V')} <tspan fill="var(--gen)">■</tspan> {t('recomputed pair', '重算的一对 K/V')}</text>
         <text data-tool-position x={W / 2} y="155" text-anchor="middle" class="result">tool · {phase >= 1 ? 'p2' : 'p4'}</text>
         {#each [0, 1] as panel}
@@ -247,13 +258,47 @@
             <text x={x + 20} y={y + 78} class="result">K_tool(p{panel === 0 ? '4' : '2'})</text>
             <text x={x + 20} y={y + 110} class="small">= RoPE(p{panel === 0 ? '4' : '2'}) · k_tool</text>
             <text x={x + 20} y={y + 150} class="tiny">{panel === 0 ? t('stored with V_tool', '和 V_tool 一起存着') : t('compute a new K/V pair', '重算一对 K/V')}</text>
-            <text x={x + 20} y={y + 182} class="tiny">{t('matches a p' + (panel === 0 ? '4' : '2') + ' query', '匹配 p' + (panel === 0 ? '4' : '2') + ' 的 query')}</text>
+            <text x={x + 20} y={y + 182} class="tiny">{panel === 0 ? t('computed for the token at p4', '为 p4 的 token 算出') : t('required for the token at p2', 'p2 的 token 需要新值')}</text>
           {/if}
         {/each}
         <text x={W / 2} y={phone ? 665 : 500} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>K_tool(p4) ≠ K_tool(p2)</text>
-        <text x={W / 2} y={phone ? 700 : 540} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('The cached pair cannot serve p2 attention.', '这对缓存 K/V 不能服务 p2 的 attention。')}</text>
-        <text x={W / 2} y={phone ? 735 : 580} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Unmoved SYS and A still match their cached keys.', '未移动的 SYS 和 A 仍能匹配缓存 key。')}</text>
+        <text x={W / 2} y={phone ? 700 : 540} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('The cached pair cannot be reused at p2.', '这对缓存 K/V 不能用于 p2。')}</text>
+        <text x={W / 2} y={phone ? 735 : 580} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Unmoved SYS and A keep valid cached keys.', '未移动的 SYS 和 A 的缓存 key 仍有效。')}</text>
         <text x={W / 2} y={phone ? 770 : 640} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('How many retained tokens need this recompute?', '有多少保留 token 需要这样重算？')}</text>
+      {/if}
+
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('cache = KV saved from earlier computation', 'cache = 先前计算后保存的 KV')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('reuse cached KV', '复用缓存 KV')} <tspan fill="var(--gen)">■</tspan> {t('prefill work', 'prefill 工作')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny">{t('Both bars use one token scale.', '两条柱用同一 token 比例。')}</text>
+        {#each [0, 1] as panel}
+          {@const x = phone ? 18 : 30 + panel * 345}
+          {@const y = phone ? 140 + panel * 300 : 150}
+          {@const barX = x + 20}
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('RETAINED AFTER TRIM', '裁剪后保留') : t('PREFILL OVER 32 ROUNDS', '32 轮的 PREFILL')}</text>
+          <text x={x + 20} y={y + 68} class="tiny">{panel === 0 ? t('which cache rule applies?', '各自怎样处理？') : t('which tokens are computed?', '要算哪些 token？')}</text>
+          <rect x={barX} y={y + 88} width={panel === 0 ? summaryRetainedWidth : barMax} height="38" rx="4" fill="var(--canvas)" stroke="var(--line)" />
+          {#if panel === 0}
+            <rect data-prefix-cache x={barX} y={y + 88} width={prefixWidth} height="38" rx="4" fill="var(--accent)" />
+            <rect data-retained-shift x={barX + prefixWidth} y={y + 88} width={shiftedWidth} height="38" fill="var(--gen)" />
+          {:else}
+            <rect data-summary-shift-work x={barX} y={y + 88} width={phase >= 1 ? shiftedWidth : 0} height="38" rx="4" fill="var(--gen)" stroke="var(--bg)" />
+            <rect data-summary-new-work x={barX + shiftedWidth} y={y + 88} width={phase >= 2 ? newWidth : 0} height="38" fill="var(--gen)" stroke="var(--bg)" />
+          {/if}
+          {#if panel === 0}
+            <text x={x + 20} y={y + 154} class="result">{fmt(RETAINED)} = {fmt(PREFIX)} + {fmt(SHIFTED)}</text>
+            <text x={x + 20} y={y + 194} class="small">{fmt(PREFIX)} · {t('reuse old KV', '复用旧 KV')}</text>
+            <text x={x + 20} y={y + 230} class="small">{fmt(SHIFTED)} · {t('recompute KV', '重算 KV')}</text>
+          {:else}
+            <text x={x + 20} y={y + 154} class="result">{fmt(SHIFTED)} + {fmt(NEW_PER_CYCLE)} = {fmt(WITH_SHIFT)}</text>
+            <text x={x + 20} y={y + 194} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(SHIFTED)} {t('shifted', '移动')} + {fmt(NEW_PER_CYCLE)} {t('new', '新增')}</text>
+            <text x={x + 20} y={y + 230} class="small" opacity={phase >= 3 ? 1 : 0}>{fmt(WITH_SHIFT)} ÷ {ROUNDS} = {fmt(AVERAGE)}</text>
+            <text data-final-ratio x={x + 20} y={y + 266} class="result" opacity={phase >= 3 ? 1 : 0}>{fmt(AVERAGE)} ÷ {fmt(NEW_PER_ROUND)} = {COST_RATIO}×</text>
+          {/if}
+        {/each}
+        <text x={W / 2} y={phone ? 735 : 550} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Chapter closes · retained tokens: only the shifted suffix needs new KV.', '本章收尾 · 保留 token 中，只有位置移动的后缀要重算 KV。')}</text>
+        <text x={W / 2} y={phone ? 765 : 590} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Moving KV to another storage place cannot fix a position mismatch.', '把 KV 搬到别处，也不能消除 position 不匹配。')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

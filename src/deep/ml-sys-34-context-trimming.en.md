@@ -4,27 +4,27 @@
 
 ### On the stage
 
-- A trim drops old context when the window fills. Re-prefill means computing KV again, not rereading a saved copy.
+- A trim drops old context when the prompt is full. Re-prefill means computing KV again, not rereading a saved copy.
 - Both panels cover the same 32 rounds and use the same bar length per token. Blue is 96,000 newly produced tokens. Orange is 264,000 retained tokens whose positions move.
 - Without a trim, prefill handles only the blue segment. With one trim, it handles blue plus orange.
 - The calculation below the orange bar keeps 75% of the 384,000-token window, then subtracts the unmoved 24,000-token prefix. The remaining 264,000 tokens move and need new KV.
 
 ### Formula and symbols
 
-$$T=Nn+R,\qquad \bar{T}=T/N,\qquad Q=\bar{T}/n$$
+$$T=Nn+S,\qquad \bar{T}=T/N,\qquad Q=\bar{T}/n$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $N$ | Rounds in one cycle | 32 in this constructed example |
 | $n$ | New tokens produced per round | 3,000 |
-| $R$ | Retained tokens that move and need new KV | 264,000 |
-| $T$ | Total tokens sent through prefill in the cycle | $Nn+R$ |
+| $S$ | Retained tokens that move and need new KV | 264,000 |
+| $T$ | Total tokens sent through prefill in the cycle | $Nn+S$ |
 | $\bar{T}$ | Average prefill tokens per round | $T/N$ |
 | $Q$ | Average cost relative to the no-trim path | $\bar{T}/n$ |
 
 ### The numbers on the stage
 
-$$R=384{,}000\times0.75-24{,}000=264{,}000$$
+$$S=384{,}000\times0.75-24{,}000=264{,}000$$
 $$T=32\times3{,}000+264{,}000=360{,}000$$
 $$\bar{T}=360{,}000/32=11{,}250,\qquad Q=11{,}250/3{,}000=3.75$$
 
@@ -49,19 +49,19 @@ Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sgl
 
 ### Formula and symbols
 
-$$L_n=P+na,\qquad W_n=a$$
+$$L_r=P+ra,\qquad W_r=a$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $P$ | Initial prompt prefix already cached | 24,000 tokens in this constructed example |
 | $a$ | New tokens appended per round | 3,000 |
-| $n$ | Number of appended rounds | 1 and 120 on the stage |
-| $L_n$ | Total prompt length after round $n$ | $P+na$ |
-| $W_n$ | New prefill work in round $n$ | The uncached suffix, $a$ |
+| $r$ | Number of appended rounds | 1 and 120 on the stage |
+| $L_r$ | Total prompt length after round $r$ | $P+ra$ |
+| $W_r$ | New prefill work in round $r$ | The uncached suffix, $a$ |
 
 ### The numbers on the stage
 
-For the nonzero-prefix check, $P>0$ and $n=1$ give $L_1=24{,}000+3{,}000=27{,}000$, not merely the 3,000-token suffix. Nevertheless, $W_1=3{,}000$ because the 24,000-token prefix is already cached.
+For the nonzero-prefix check, $P>0$ and $r=1$ give $L_1=24{,}000+3{,}000=27{,}000$, not merely the 3,000-token suffix. Nevertheless, $W_1=3{,}000$ because the 24,000-token prefix is already cached.
 
 At round 120, $L_{120}=24{,}000+120\times3{,}000=384{,}000$. Before that round's suffix, the cache holds $L_{119}=381{,}000$ tokens. One more round would request $387{,}000$, beyond the window.
 
@@ -139,20 +139,20 @@ In the large constructed trim, the same rule moves the retained suffix by 96,000
 
 ### Next
 
-Step 5 checks why KV written for the old position cannot serve the same token at its new position.
+Step 5 checks why KV written for the old position cannot be reused unchanged for the same token at its new position.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-139`. The six token cards are constructed.
 
 ## Step 5 · A new position needs a new key
 
-**One sentence.** RoPE gives the same token different rotated keys at p4 and p2, so the old cached pair cannot serve the new query position.
+**One sentence.** RoPE gives the same token different rotated keys at p4 and p2, so the old cached pair cannot be reused unchanged after the token moves.
 
 ### On the stage
 
-- RoPE is a position-dependent rotation applied to query and key vectors. K helps attention find tokens; V carries their content.
+- RoPE turns query and key vectors by an angle chosen by the token position. K helps attention find tokens; V carries their content. A different angle gives a different K.
 - The same `tool` card changes from p4 to p2. Its cached key is `K_tool(p4) = RoPE(p4) · k_tool`; the recomputed key is `K_tool(p2) = RoPE(p2) · k_tool`.
-- The cached K/V pair matches p4 attention, not p2 attention. A new pair must be computed for the shifted token.
-- `SYS` and `A` did not move, so their cached keys still match their positions.
+- The cached K was rotated for `tool`'s old p4 position. After `tool` moves to p2, the shifted sequence needs K for p2. The cached pair cannot be reused unchanged.
+- `SYS` and `A` did not move, so their cached keys remain valid at their unchanged positions.
 
 ### Formula and symbols
 
@@ -169,10 +169,50 @@ $$K(p)=\operatorname{RoPE}(p)\,k,\qquad K(4)\ne K(2)$$
 
 The only inputs are positions 4 and 2. The stage does not invent vector values. It compares the construction: p4 selects the fourth-position cosine/sine entries and p2 selects the second-position entries, so their rotated keys differ.
 
-RoPE rotates Q and K, not V. That does not rescue the cached pair: attention at p2 receives a key rotated for p4, so this K no longer matches the new query position. The pair must be recomputed even though the token ID is unchanged.
+RoPE rotates Q and K, not V. Query and key positions do not have to match: a query at p6 can attend to a key at p4. The problem here is that `tool` itself moved. Its cached K still encodes the old p4 position, so the cached K/V pair cannot be reused unchanged for that token's new p2 position.
 
 ### Next
 
 Step 6 applies this rule to the large example: 24,000 unmoved prefix tokens stay cached, while 264,000 shifted tokens need new KV.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/layers/rotary_embedding.py:206-254`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-139`.
+
+## Step 6 · Reuse 24,000, recompute 264,000
+
+**One sentence.** The final account reuses 24,000 unmoved prefix tokens, recomputes 264,000 shifted tokens and averages 11,250 prefill tokens per round.
+
+### On the stage
+
+- The retained bar splits 288,000 tokens into 24,000 unmoved prefix tokens and 264,000 shifted tokens. Blue means cache reuse; orange means prefill work.
+- The prefill bar contains the same 264,000 shifted tokens plus 96,000 new tokens from 32 rounds. Both bars use the same length per token.
+- The final calculations give 360,000 prefill tokens in the cycle, 11,250 per round and 3.75 times the no-trim path.
+- Among retained tokens, only the shifted suffix needs new KV. New tokens also need prefill, as the orange 96,000-token segment shows.
+
+### Formula and symbols
+
+$$R=U+S,\qquad T=S+Na,\qquad \bar{T}=T/N,\qquad Q=\bar{T}/a$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $R$ | Retained tokens after the trim | 288,000 from Step 3 |
+| $U$ | Unmoved prefix whose KV stays valid | 24,000 |
+| $S$ | Shifted suffix that needs new KV | 264,000 |
+| $N$ | Rounds in the next cycle | 32 |
+| $a$ | New tokens per round | 3,000 |
+| $T$ | Total prefill work in that cycle | $S+Na=360{,}000$ |
+| $\bar{T}$ | Average prefill tokens per round | $T/N=11{,}250$ |
+| $Q$ | Average cost relative to the no-trim path | $\bar{T}/a=3.75$ |
+
+### The numbers on the stage
+
+$$R=24{,}000+264{,}000=288{,}000$$
+$$T=264{,}000+32\times3{,}000=360{,}000$$
+$$\bar{T}=360{,}000/32=11{,}250,\qquad Q=11{,}250/3{,}000=3.75$$
+
+The source article discusses re-prefilling the whole retained context. This constructed example deliberately reuses the unmoved 24,000-token prefix, so it computes only the shifted suffix and does not reproduce the article's approximate 12,200-token or 4.1× figures.
+
+### Chapter close
+
+Append-only rounds reuse old KV. A middle trim preserves token IDs but changes positions, so the shifted suffix needs new KV. Moving KV to another storage place cannot repair that position mismatch. Other KV storage layouts, looking-forward compaction and latency prediction are **not expanded in this deep dive**.
+
+Sources: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-141`; `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/layers/rotary_embedding.py:206-254`.
