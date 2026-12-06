@@ -81,6 +81,48 @@ const COLLECT = `(() => {
   };
 })()`;
 
+
+const DRAWER_OPEN = `(() => {
+  const panel = document.querySelector('#deep-panel');
+  const btn = document.querySelector('button.deep');
+  const visible = (el) => {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) return false;
+    for (let n = el; n instanceof SVGElement; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+    }
+    return true;
+  };
+  const fontPx = [...document.querySelectorAll('.viz svg text')].filter(visible).map((e) => {
+    const s = getComputedStyle(e); const m = e.getScreenCTM();
+    return parseFloat(s.fontSize) * Math.hypot(m.b, m.d);
+  });
+  const cap = document.querySelector('.caption'); const span = cap?.querySelector('span');
+  const body = panel?.querySelector('.deep-body');
+  return {
+    open: !!panel?.open,
+    ariaExpanded: btn?.getAttribute('aria-expanded'),
+    focusInside: !!panel && panel.contains(document.activeElement),
+    active: document.activeElement?.className || document.activeElement?.tagName,
+    drawerOverflow: body ? body.scrollWidth - body.clientWidth : null,
+    drawerWidth: panel?.getBoundingClientRect().width ?? null,
+    captionHeight: span?.getBoundingClientRect().height ?? null,
+    captionBox: cap?.getBoundingClientRect().height ?? null,
+    minFontPx: fontPx.length ? Math.min(...fontPx) : null,
+  };
+})()`;
+const DRAWER_CLOSED = `(() => {
+  const panel = document.querySelector('#deep-panel');
+  const btn = document.querySelector('button.deep');
+  return {
+    open: !!panel?.open,
+    ariaExpanded: btn?.getAttribute('aria-expanded'),
+    focusBack: document.activeElement === btn,
+    active: document.activeElement?.className || document.activeElement?.tagName,
+  };
+})()`;
+
 const waitFor = async (page, expr, timeout = 9000) => {
   const t0 = Date.now();
   for (;;) {
@@ -187,6 +229,22 @@ for (const combo of combos) {
       if (ariaStep1 && a === ariaStep1) fail('aria-label did not change from Step 1');
       if (early.ariaLabel !== final.ariaLabel) fail('aria-label changed between states');
       run.aria = { step1: ariaStep1, step2: final.ariaLabel };
+
+      // Drawer presentation: open, focus enters the dialog, no horizontal overflow, stage text floor, Escape returns focus.
+      await page.evaluate(`(() => { const b = document.querySelector('button.deep'); b.focus(); b.click(); })()`);
+      await waitFor(page, `document.querySelector('#deep-panel')?.open && document.querySelector('button.deep')?.getAttribute('aria-expanded') === 'true'`, 4000);
+      const drawerOpen = await page.evaluate(DRAWER_OPEN);
+      await page.press('Escape');
+      await waitFor(page, `!document.querySelector('#deep-panel')?.open && document.querySelector('button.deep')?.getAttribute('aria-expanded') === 'false'`, 4000);
+      const drawerClosed = await page.evaluate(DRAWER_CLOSED);
+      run.drawer = { open: drawerOpen, closed: drawerClosed };
+      if (!drawerOpen.open || drawerOpen.ariaExpanded !== 'true') fail('drawer did not open');
+      if (!drawerOpen.focusInside) fail('drawer focus did not enter the panel');
+      if (drawerOpen.drawerOverflow === null || drawerOpen.drawerOverflow > 1) fail(`drawer horizontal overflow ${drawerOpen.drawerOverflow}`);
+      if (drawerOpen.captionHeight === null || drawerOpen.captionBox === null || drawerOpen.captionHeight > drawerOpen.captionBox + 1) fail('caption clipped while drawer open');
+      if (drawerOpen.minFontPx === null || drawerOpen.minFontPx < 10) fail(`drawer-open stage font ${drawerOpen.minFontPx}`);
+      if (drawerClosed.open || drawerClosed.ariaExpanded !== 'false') fail('drawer did not close');
+      if (!drawerClosed.focusBack) fail('focus did not return to Deep dive button');
 
       run.mechanism = {
         copyCard: `${early.copyCard?.visible ? 'visible' : 'absent'} → ${final.copyCard?.visible ? 'visible' : 'absent'}`,

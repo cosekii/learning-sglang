@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T10:04:35.803Z",
+  "generated": "2026-12-06T10:19:53.598Z",
   "runs": [
     {
       "combo": "en-desktop",
@@ -391,6 +391,25 @@
       "aria": {
         "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
         "step2": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection."
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "active": "close svelte-fsbqf0",
+          "drawerOverflow": 0,
+          "drawerWidth": 489.59375,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 10.130859375
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true,
+          "active": "deep svelte-fsbqf0"
+        }
       },
       "mechanism": {
         "copyCard": "absent → visible",
@@ -790,6 +809,25 @@
         "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
         "step2": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection."
       },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "active": "close svelte-fsbqf0",
+          "drawerOverflow": 0,
+          "drawerWidth": 489.59375,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 10.130859375
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true,
+          "active": "deep svelte-fsbqf0"
+        }
+      },
       "mechanism": {
         "copyCard": "absent → visible",
         "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
@@ -1187,6 +1225,25 @@
       "aria": {
         "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
         "step2": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "active": "close svelte-fsbqf0",
+          "drawerOverflow": 0,
+          "drawerWidth": 489.59375,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 10.85068359375
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true,
+          "active": "deep svelte-fsbqf0"
+        }
       },
       "mechanism": {
         "copyCard": "absent → visible",
@@ -1585,6 +1642,25 @@
       "aria": {
         "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
         "step2": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "active": "close svelte-fsbqf0",
+          "drawerOverflow": 0,
+          "drawerWidth": 489.59375,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 10.85068359375
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true,
+          "active": "deep svelte-fsbqf0"
+        }
       },
       "mechanism": {
         "copyCard": "absent → visible",
@@ -1982,6 +2058,25 @@
       "aria": {
         "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
         "step2": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "active": "close svelte-fsbqf0",
+          "drawerOverflow": 0,
+          "drawerWidth": 390,
+          "captionHeight": 48.6875,
+          "captionBox": 121.796875,
+          "minFontPx": 11.000002939827878
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true,
+          "active": "deep svelte-fsbqf0"
+        }
       },
       "mechanism": {
         "copyCard": "absent → visible",
@@ -2379,6 +2474,25 @@
       "aria": {
         "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
         "step2": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "active": "close svelte-fsbqf0",
+          "drawerOverflow": 0,
+          "drawerWidth": 390,
+          "captionHeight": 48.6875,
+          "captionBox": 121.796875,
+          "minFontPx": 11.000002939827878
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true,
+          "active": "deep svelte-fsbqf0"
+        }
       },
       "mechanism": {
         "copyCard": "absent → visible",
