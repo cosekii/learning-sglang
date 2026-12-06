@@ -8930,3 +8930,23 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：人眼视觉 GO／独立冷读、真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收均未跑；**Voxt-74／75 不自行关闭**，后续 **Voxt-76→83** 未动。收尾停止自起 4321 server，关闭矩阵 Chrome 并删除 cdp 目录，无 PPID-1 残留。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-74／75 的两处复审问题：caption／ARIA 改成「这三种操作的结果各不相同」，不再说每种只碰一样（删模型会先 unload 再删文件）；Step 1 的 2.47 GB 存活量只在 phase > 0 出现，phase 0 保持 0 B。补 12 组合 × 2 态的矩阵（英中桌面＋中文 390，direct 与 chapter／previous 入口），0 failures。本地图像复审 qwen2.5vl 读数与 DOM／OCR 矛盾，不作视觉 GO；作者评分 Step 1 23/24、Step 2 24/24，Voxt-74／75 保持开放，视觉 verdict 归协调人。
+
+## 2026-12-06 · lane d · Voxt Ch.11 复审修二：R2 单概念、中文矩阵与独立冷读
+
+- **触发**：协调复审 `3799f4e9` 指出两项阻塞：Steps 1／2 的 R2=1、11/12，未过 EVAL.md:7 的 12/12；矩阵里 4 个中文 phase-0 状态是英文 SSR 捕获，且只靠 focus 移动当机制证据；另外仍缺独立冷读。本轮只改本章组件 caption／ARIA／卡片文案、双语 deep Step 1／2、重生成 transcript、重写矩阵与冷读脚本、更新本报告；不关 finding，Voxt-74／75 仍留给协调人。
+- **R2 重做（Step 1）**：Step 1 不再引入三个新对象。模型服务器与模型文件在第 4、10 章已介绍；本步只用已见过的模型文件、本地模型服务器、应用，教一个概念「三者结果不同」。caption 改为 `The model is a separate download, about nine times the app. The model files, the model server and the app have different results.`／「模型是单独下载的，约是应用的 9 倍。模型文件、模型服务器和应用，结果各不相同。」；ARIA 明写「第 4、10 章已经介绍过服务器和文件；本步只加一个概念」。卡片 `APP BUNDLE`→`APP`、`SPEECH SERVER`→`MODEL SERVER`（本地服务器），去掉 `bundle` 这个新词。**R2=2**。
+- **R2 重做（Step 2）**：本步只教一个概念「固定快照」；caption 改为 `One pinned snapshot fixes the model's exact files.`／「一个固定快照固定了模型的确切文件。」；副标题 `pinned = saved version · fingerprint = ID from bytes`／「固定 = 保存的版本 · 指纹 = 按字节算的 ID」；正文把两种校验并成一句 `one byte ID per file: SHA-256 for the big file, git's ID for the others`，LFS 与 blob ID 是这条规则的对象名，不是第二个概念。双语 deep 的「Why a commit」明写「本步只加一个概念：这个固定的身份；下面的两种校验是它怎么被保住，不是第二个概念」。**R2=2**。
+- **矩阵修正**：`voxt11-s1s2-matrix.mjs` 先等 `documentElement.dataset.lang`、舞台文字和 `aria-label` 都是目标语言，再等 `.counter` 等于 `0N / 06`、`data-animation-final-phase=3` 和相位，才采样；中文捕获出现英文就失败。原来 4 个英文态（zh-desktop s1 direct／chapter-entry、zh-390 s1 direct／chapter-entry）现在 8 个中文态全部 `lang=zh` 且文字／ARIA 含中文。断言改为核模型值：Step 1 phase 0 有 `0 B`／`0 个文件` 且无 `2.47 GB 留着`，末相有 `2.47 GB` 和三条存活量、无 `0 B`；Step 2 phase 0 有两个文件名且无完成校验，末相有 `✓`、`7 个文件／7 more` 与两种校验。12 组合 × 2 态＝24 态，`failures=[]`。
+- **独立冷读**：用本地文字模型 `qwen3:30b-a3b-instruct-2507-q4_K_M` 与 `qwen3:4b-instruct-2507-q4_K_M`，只给 Step 1 或 Steps 1–2 的 caption＋舞台文字（不给 deep，不给源码脚注），让它列出「不认识的词／不能核对的数据／跟不上的机制／前后矛盾」。输出保存在 `.bot/out/voxt11-s1s2-coldread.json`；30b 仍问 `LFS file`、`git blob ID`、`fingerprint` 的含义，`10 min with no request` 的触发方式，以及 `server stop` 为什么不删文件；这些在双语 deep 的 Step 1 `Why they are separate`、Step 2 `Why a commit` 和各步 `On the stage` 有答案，源码脚注 `catalog.go`／`hub.go` 不属于机制。没有拿自己的 R1 句子冒充冷读。
+- **作者评分（非协调 verdict）**：
+
+| 步 | R1 小学生复述 | R1 | R2 | R3 | R4 | R5 | R6 | 十二项逐项 | 合计 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | EN: The model, its server and the app are three separate things; updating the app, stopping the server and deleting a model each leave a different thing behind. ZH: 模型、它的服务器和应用是三样东西；更新应用、停服务器、删模型，各自留下的东西不一样。 | 2 | 2 | 2 | 2 | 2 | 2 | 2,2,2,2,2,2,2,2,1,2,2,2 | **12/12 · 23/24** |
+| 2 | EN: The model is fixed to one saved version; every file is checked by an ID made from its bytes, so a changed file is caught. ZH: 模型固定在一个保存的版本上；每个文件都按内容算出的 ID 核对，文件变了就能查出来。 | 2 | 2 | 2 | 2 | 2 | 2 | 2,2,2,2,2,2,2,2,2,2,2,2 | **12/12 · 24/24** |
+
+  Step 1 第 9 项（深度说明）仍记 1：本步没有一句显式 `Not expanded`；R6 的 2 分依据是矩阵两组态与模型值变化，视觉节奏仍待协调人。冷读的疑问列在上一节，不写成零洞。
+- **机械门（端口 4321）**：build **100 页**；transcript **6 步、0 flags**；`STEP=1|2` readability 均 **0 机械问题**；deep-check **ok**；zh-check **all clear**；`ONLY=11` 与 `STEP=1|2 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；矩阵 **12 组合、24 态、0 failures**；冷读 **4 份输出、0 空响应**；生成器改动的 `transcript/README.md` 已还原；`git diff --check` 通过。
+- **未闭环**：人眼视觉 GO 仍没有图像能力的复审；`claude` 401、`codex` 401，本地 `qwen2.5vl:7b` 的读数与 DOM／OCR 矛盾，只保留为材料。真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收未跑。**Voxt-74／75 保持开放**，本轮不推进 **Voxt-76**。收尾停止自起 4321 server，关闭矩阵 Chrome 并删除 cdp 目录。
+
+**本轮总结（≤5 行）**：lane d 把 Voxt Ch.11 Steps 1／2 的 R2 重做成单概念：Step 1 用第 4、10 章已见过的模型文件、模型服务器和应用，只教「结果不同」；Step 2 只教「固定快照」，两种校验写成它的机制。矩阵改成先等中文 hydration、断言 counter／末相和模型值，24 态 0 failures，原先 4 个英文中文态已修。独立冷读用 qwen3:30b／4b 跑并留存；作者评分两步 12/12（23/24、24/24），Voxt-74／75 仍开放，视觉 verdict 归协调人。

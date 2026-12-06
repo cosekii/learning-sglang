@@ -26,11 +26,11 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The model arrives separately, about nine times the app. These three operations have different results.',
-    captionZh: '模型单独下载，约是应用的 9 倍。这三种操作的结果各不相同。',
+    caption: 'The model is a separate download, about nine times the app. The model files, the model server and the app have different results.',
+    captionZh: '模型是单独下载的，约是应用的 9 倍。模型文件、模型服务器和应用，结果各不相同。',
   }, {
-    caption: "One pinned snapshot names the model's exact files and their fingerprints.",
-    captionZh: '一个固定快照写清模型的文件和指纹。',
+    caption: "One pinned snapshot fixes the model's exact files.",
+    captionZh: '一个固定快照固定了模型的确切文件。',
   }, {
     caption: 'One download job has four parts: resume, room, checks, and needs.',
     captionZh: '一个下载任务有四部分：续传、空位、校验和所需模型。',
@@ -45,8 +45,8 @@
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
   }];
   const ariaLabels = [{
-    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, a speech-server program that starts on first use and runs in memory, and the app bundle on disk. These three operations have different results: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
-    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的语音服务器程序、磁盘上的应用包。这三种操作的结果各不相同：更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
+    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, the local model server that starts on first use and runs in memory, and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
+    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的本地模型服务器、磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
   }, {
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
@@ -55,7 +55,7 @@
     zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
   }, {
     en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Delete requests unloading and then file removal without waiting; a busy server exits after its uses end. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
-    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在空闲十分钟后请求语音服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
+    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
   }, {
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
@@ -151,23 +151,23 @@
         {#if !phone}
           <rect x="20" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--accent)" />
           <text x="126" y="98" text-anchor="middle" class="label blue">{t('MODEL FILES', '模型文件')}</text>
-          <text x="126" y="145" text-anchor="middle" class="result">{phase === 0 ? '0 B' : `${gb} GB`}</text>
+          <text x="126" y="145" text-anchor="middle" class="result">{phase === 0 ? '0 B' : `≈ ${gb} GB`}</text>
           <text x="126" y="178" text-anchor="middle" class="detail">{phase === 0 ? t('0 files · not yet downloaded', '0 个文件 · 还没下载') : t(`${VOXT_MODEL_FILE_COUNT} files in the model library`, `模型库里 ${VOXT_MODEL_FILE_COUNT} 个文件`)}</text>
-          <text x="126" y="200" text-anchor="middle" class="detail">{t('on disk, in Application Support', '在磁盘的 Application Support 里')}</text>
+          <text x="126" y="200" text-anchor="middle" class="detail">{t('on disk, in a Mac folder', '在磁盘的一个 Mac 文件夹里')}</text>
           <text x="126" y="222" text-anchor="middle" class="detail">{t('downloaded after install', '装好应用后再下载')}</text>
 
           <rect x="254" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="360" y="98" text-anchor="middle" class="label amber">{t('SPEECH SERVER', '语音服务器')}</text>
+          <text x="360" y="98" text-anchor="middle" class="label amber">{t('MODEL SERVER', '模型服务器')}</text>
           <text x="360" y="145" text-anchor="middle" class="result">{t('not started yet', '还没启动')}</text>
-          <text x="360" y="178" text-anchor="middle" class="detail">{t('a separate program', '另一个程序')}</text>
+          <text x="360" y="178" text-anchor="middle" class="detail">{t('the local server from Ch. 4', '第 4 章讲过的本地服务器')}</text>
           <text x="360" y="200" text-anchor="middle" class="detail">{t('starts on first use', '第一次用时启动')}</text>
-          <text x="360" y="222" text-anchor="middle" class="detail">{t('after use: idle 10 min → stop', '用完后：空闲 10 分钟 → 停')}</text>
+          <text x="360" y="222" text-anchor="middle" class="detail">{t('10 min with no request → stop', '10 分钟没有请求 → 停')}</text>
 
           <rect x="488" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="594" y="98" text-anchor="middle" class="label blue">{t('APP BUNDLE', '应用包')}</text>
+          <text x="594" y="98" text-anchor="middle" class="label blue">{t('APP', '应用')}</text>
           <text x="594" y="145" text-anchor="middle" class="result">{VOXT_APP_MB} MB</text>
-          <text x="594" y="178" text-anchor="middle" class="detail">{t('0.1.0-beta.1 bundle', '0.1.0-beta.1 程序包')}</text>
-          <text x="594" y="200" text-anchor="middle" class="detail">{t('the program you open', '你打开的程序')}</text>
+          <text x="594" y="178" text-anchor="middle" class="detail">{t('version 0.1.0-beta.1', '版本 0.1.0-beta.1')}</text>
+          <text x="594" y="200" text-anchor="middle" class="detail">{t('the app you opened', '你打开的应用')}</text>
           <text x="594" y="222" text-anchor="middle" class="detail">{t('installed separately', '单独安装')}</text>
 
           <rect x="150" y="316" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -186,20 +186,20 @@
         {:else}
           <rect x="15" y="64" width="270" height="112" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="150" y="86" text-anchor="middle" class="label blue">{t('MODEL FILES', '模型文件')}</text>
-          <text x="150" y="118" text-anchor="middle" class="result">{phase === 0 ? '0 B' : `${gb} GB`}</text>
+          <text x="150" y="118" text-anchor="middle" class="result">{phase === 0 ? '0 B' : `≈ ${gb} GB`}</text>
           <text x="150" y="142" text-anchor="middle" class="detail">{phase === 0 ? t('0 files · not yet downloaded', '0 个文件 · 还没下载') : t(`${VOXT_MODEL_FILE_COUNT} files · model library`, `${VOXT_MODEL_FILE_COUNT} 个文件 · 模型库`)}</text>
           <text x="150" y="162" text-anchor="middle" class="detail">{t('downloaded later', '后来才下载')}</text>
 
           <rect x="15" y="186" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="150" y="208" text-anchor="middle" class="label amber">{t('SPEECH SERVER', '语音服务器')}</text>
+          <text x="150" y="208" text-anchor="middle" class="label amber">{t('MODEL SERVER', '模型服务器')}</text>
           <text x="150" y="240" text-anchor="middle" class="result">{t('not started yet', '还没启动')}</text>
           <text x="150" y="262" text-anchor="middle" class="detail">{t('starts on first use', '第一次用时启动')}</text>
-          <text x="150" y="280" text-anchor="middle" class="detail">{t('after use: idle 10 min → stop', '用完后空闲 10 分钟停')}</text>
+          <text x="150" y="280" text-anchor="middle" class="detail">{t('10 min with no request → stop', '10 分钟没有请求 → 停')}</text>
 
           <rect x="15" y="296" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="150" y="318" text-anchor="middle" class="label blue">{t('APP BUNDLE', '应用包')}</text>
+          <text x="150" y="318" text-anchor="middle" class="label blue">{t('APP', '应用')}</text>
           <text x="150" y="350" text-anchor="middle" class="result">{VOXT_APP_MB} MB</text>
-          <text x="150" y="372" text-anchor="middle" class="detail">{t('0.1.0-beta.1 bundle', '0.1.0-beta.1 程序包')}</text>
+          <text x="150" y="372" text-anchor="middle" class="detail">{t('version 0.1.0-beta.1', '版本 0.1.0-beta.1')}</text>
           <text x="150" y="390" text-anchor="middle" class="detail">{t('not the model', '不是模型')}</text>
 
           <rect x="30" y="414" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -228,48 +228,48 @@
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('MODEL FILES · ONE PINNED SNAPSHOT', '模型文件 · 一个固定快照')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('pinned = exact version · fingerprint = byte ID', '固定 = 版本确定 · 指纹 = 字节标记')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('pinned = saved version · fingerprint = ID from bytes', '固定 = 保存的版本 · 指纹 = 按字节算的 ID')}</text>
         {#if !phone}
           <rect x="20" y="74" width="250" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="40" y="98" class="label">{t('REPO · ONLINE HOME', '仓库 · 网上地址')}</text>
           <text x="40" y="122" class="mono">mlx-community/</text>
           <text x="40" y="142" class="mono">Qwen3-ASR-1.7B-8bit</text>
-          <text x="40" y="168" class="label">{t('commit', '提交')} {commitShort} {t('= first 7 chars', '= 完整提交的前 7 位')}</text>
+          <text x="40" y="168" class="label">{t('commit', '提交')} {commitShort} {t('= one saved version', '= 一个保存的版本')}</text>
           <line x1="272" y1="129" x2="294" y2="129" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
           <rect x="300" y="74" width="400" height="190" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="316" y="98" class="label">{t(`${VOXT_MODEL_FILE_COUNT} FILES · STEP 1 TOTAL = ${gb} GB`, `${VOXT_MODEL_FILE_COUNT} 个文件 · 第 1 步总数 = ${gb} GB`)}</text>
+          <text x="316" y="98" class="label">{t(`9 FILES (STEP 1) · TOTAL ≈ ${gb} GB`, `第 1 步的 ${VOXT_MODEL_FILE_COUNT} 个文件 · 总 ≈ ${gb} GB`)}</text>
           <text x="316" y="124" class="mono">model.safetensors</text>
           <text x="684" y="124" text-anchor="end" class="mono">{weightsGb} GB</text>
-          <text x="316" y="142" class="mono small">{phase >= 1 ? '✓ ' : ''}{t('LFS file → SHA-256 bf304b…', 'LFS 文件 → SHA-256 bf304b…')}</text>
+          <text x="316" y="142" class="mono small">{phase >= 1 ? '✓ ' : ''}{t('LFS file (big) → SHA-256 bf304b…', 'LFS 文件（大）→ SHA-256 bf304b…')}</text>
           <text x="316" y="172" class="mono">vocab.json</text>
           <text x="684" y="172" text-anchor="end" class="mono">{vocabMb} MB</text>
-          <text x="316" y="190" class="mono small">{phase >= 2 ? '✓ ' : ''}{t('other file → git blob ID', '其他文件 → git blob ID')}</text>
+          <text x="316" y="190" class="mono small">{phase >= 2 ? '✓ ' : ''}{t('other file → git blob ID (byte ID)', '其他文件 → git blob ID（字节 ID）')}</text>
           <text x="316" y="208" class="mono small">{vocabBytes} B ≈ {vocabMb} MB</text>
-          <text x="316" y="230" class="detail">{phase >= 3 ? t("both check this commit's bytes: all pass", '两者都核对这个提交的字节：全过') : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
-          <text x="316" y="254" class="mono small">snapshots/{VOXT_MODEL_COMMIT}</text>
+          <text x="316" y="230" class="detail">{phase >= 3 ? t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files · all pass`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件 · 全过`) : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
+          <text x="316" y="254" class="mono small">{t("both check this commit's bytes", '两者都核对这个提交的字节')}</text>
           <text x="40" y="316" class="label">{t("ON DISK · THIS COMMIT'S FILES", '在磁盘上 · 这个提交的文件')}</text>
           <text x="40" y="340" class="mono small">models--mlx-community--Qwen3-ASR-1.7B-8bit</text>
           <text x="40" y="358" class="mono small">  snapshots/{VOXT_MODEL_COMMIT}</text>
           <text x="28" y="392" class="pt">·</text>
           <text x="38" y="392" class="detail">{t('a repo can change; the commit fixes the tested files', '仓库会变；提交固定了测试过的文件')}</text>
           <text x="28" y="416" class="pt">·</text>
-          <text x="38" y="416" class="detail">{t('LFS (big files) → SHA-256; other files → git blob ID (byte ID)', 'LFS（大文件）→ SHA-256；其他文件 → git blob ID（字节 ID）')}</text>
+          <text x="38" y="416" class="detail">{t("one byte ID per file: SHA-256 for the big file, git's ID for the others", '每个文件一个字节 ID：大文件用 SHA-256，其他用 git 的 ID')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/models/catalog.go, hub.go.', '出处：internal/models/catalog.go、hub.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="30" y="86" class="label">{t('REPO · ONLINE HOME', '仓库 · 网上地址')}</text>
           <text x="30" y="108" class="mono">mlx-community/</text>
           <text x="30" y="128" class="mono">Qwen3-ASR-1.7B-8bit</text>
-          <text x="30" y="154" class="label">{t('commit', '提交')} {commitShort} {t('= first 7 chars', '= 前 7 位')}</text>
+          <text x="30" y="154" class="label">{t('commit', '提交')} {commitShort} {t('= saved version', '= 保存的版本')}</text>
           <line x1="150" y1="176" x2="150" y2="196" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
           <rect x="15" y="202" width="270" height="240" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="226" class="label">{t(`${VOXT_MODEL_FILE_COUNT} FILES · STEP 1 TOTAL = ${gb} GB`, `${VOXT_MODEL_FILE_COUNT} 个文件 · 第 1 步总数 = ${gb} GB`)}</text>
+          <text x="30" y="226" class="label">{t(`9 FILES (STEP 1) · TOTAL ≈ ${gb} GB`, `第 1 步的 ${VOXT_MODEL_FILE_COUNT} 个文件 · 总 ≈ ${gb} GB`)}</text>
           <text x="30" y="254" class="mono">model.safetensors</text>
-          <text x="30" y="272" class="mono small">{phase >= 1 ? '✓ ' : ''}{weightsGb} GB · {t('LFS file → SHA-256', 'LFS 文件 → SHA-256')}</text>
+          <text x="30" y="272" class="mono small">{phase >= 1 ? '✓ ' : ''}{weightsGb} GB · {t('LFS (big) → SHA-256', 'LFS（大）→ SHA-256')}</text>
           <text x="30" y="300" class="mono">vocab.json</text>
-          <text x="30" y="318" class="mono small">{phase >= 2 ? '✓ ' : ''}{vocabMb} MB · {t('other file → git blob ID', '其他文件 → git blob ID')}</text>
+          <text x="30" y="318" class="mono small">{phase >= 2 ? '✓ ' : ''}{vocabMb} MB · {t('git blob ID (byte ID)', 'git blob ID（字节 ID）')}</text>
           <text x="30" y="336" class="mono small">{vocabBytes} B ≈ {vocabMb} MB</text>
-          <text x="30" y="364" class="detail">{phase >= 3 ? t("both check this commit's bytes: all pass", '两者都核对这个提交的字节：全过') : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
+          <text x="30" y="364" class="detail">{phase >= 3 ? t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files · both checks pass`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件 · 两种校验都过`) : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
           <text x="30" y="382" class="mono small">models--mlx-community--</text>
           <text x="30" y="402" class="mono small">Qwen3-ASR-1.7B-8bit/snapshots/</text>
           <text x="30" y="422" class="mono small">{VOXT_MODEL_COMMIT}</text>
@@ -277,8 +277,8 @@
           <text x="30" y="474" class="detail">{t('a repo can change; the commit', '仓库会变；提交')}</text>
           <text x="30" y="494" class="detail">{t('fixes the tested files', '固定了测试过的文件')}</text>
           <text x="20" y="520" class="pt">·</text>
-          <text x="30" y="520" class="detail">{t('LFS (big files) → SHA-256;', 'LFS（大文件）→ SHA-256；')}</text>
-          <text x="30" y="540" class="detail">{t('other files → git blob ID (byte ID)', '其他文件 → git blob ID（字节 ID）')}</text>
+          <text x="30" y="520" class="detail">{t('one byte ID per file:', '每个文件一个字节 ID：')}</text>
+          <text x="30" y="540" class="detail">{t("SHA-256 for big, git's ID for others", '大文件 SHA-256，其他 git ID')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/models/catalog.go.', '出处：internal/models/catalog.go。')}</text>
         {/if}
       {:else if step === 2}

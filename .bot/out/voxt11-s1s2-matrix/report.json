@@ -5,181 +5,193 @@
       "view": "en-desktop",
       "step": 1,
       "entry": "direct",
+      "lang": "en",
+      "counter": "01 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,68,220,233",
-        "hasZero": true
+        "text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in a Mac folder | downloaded after install | MODEL SERVER | not started yet | the local server from Ch. 4 | starts on first use | 10 min with no request → stop | APP | 280 MB | version 0.1.0-beta.1 | the app you opened | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops"
       },
       "final": {
-        "focus": "235,34,250,23"
-      },
-      "static": false,
-      "phase0Text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops",
-      "finalText": "THE MODEL IS ABOUT 9× THE APP | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | MODEL FILES | 2.47 GB | 9 files in the model library | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model; the 2.47 GB stays | · | a server stop deletes no file; the 2.47 GB stays | · | deleting a model updates no app; the 280 MB stays | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | Sources: catalog.go:205-213, docs/release.md. | loops"
+        "focus": "235,34,250,23",
+        "text": "THE MODEL IS ABOUT 9× THE APP | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | MODEL FILES | ≈ 2.47 GB | 9 files in the model library | on disk, in a Mac folder | downloaded after install | MODEL SERVER | not started yet | the local server from Ch. 4 | starts on first use | 10 min with no request → stop | APP | 280 MB | version 0.1.0-beta.1 | the app you opened | installed separately | a file on disk | a program | · | an app update downloads no model; the 2.47 GB stays | · | a server stop deletes no file; the 2.47 GB stays | · | deleting a model updates no app; the 280 MB stays | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | Sources: catalog.go:205-213, docs/release.md. | loops"
+      }
     },
     {
       "view": "en-desktop",
       "step": 1,
       "entry": "chapter-entry",
+      "lang": "en",
+      "counter": "01 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,68,220,233",
-        "hasZero": true
+        "text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in a Mac folder | downloaded after install | MODEL SERVER | not started yet | the local server from Ch. 4 | starts on first use | 10 min with no request → stop | APP | 280 MB | version 0.1.0-beta.1 | the app you opened | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops"
       },
       "final": {
-        "focus": "235,34,250,23"
-      },
-      "static": false,
-      "phase0Text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops",
-      "finalText": "THE MODEL IS ABOUT 9× THE APP | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | MODEL FILES | 2.47 GB | 9 files in the model library | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model; the 2.47 GB stays | · | a server stop deletes no file; the 2.47 GB stays | · | deleting a model updates no app; the 280 MB stays | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | Sources: catalog.go:205-213, docs/release.md. | loops"
+        "focus": "235,34,250,23",
+        "text": "THE MODEL IS ABOUT 9× THE APP | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | MODEL FILES | ≈ 2.47 GB | 9 files in the model library | on disk, in a Mac folder | downloaded after install | MODEL SERVER | not started yet | the local server from Ch. 4 | starts on first use | 10 min with no request → stop | APP | 280 MB | version 0.1.0-beta.1 | the app you opened | installed separately | a file on disk | a program | · | an app update downloads no model; the 2.47 GB stays | · | a server stop deletes no file; the 2.47 GB stays | · | deleting a model updates no app; the 280 MB stays | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | Sources: catalog.go:205-213, docs/release.md. | loops"
+      }
     },
     {
       "view": "en-desktop",
       "step": 2,
       "entry": "direct",
+      "lang": "en",
+      "counter": "02 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,70,258,198",
-        "hasZero": false
+        "text": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = saved version · fingerprint = ID from bytes | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = one saved version | 9 FILES (STEP 1) · TOTAL ≈ 2.47 GB | model.safetensors | 2.46 GB | LFS file (big) → SHA-256 bf304b… | vocab.json | 2.78 MB | other file → git blob ID (byte ID) | 2,776,833 B ≈ 2.78 MB | … and 7 more files | both check this commit's bytes | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | one byte ID per file: SHA-256 for the big file, git's ID for the others | Sources: internal/models/catalog.go, hub.go. | loops"
       },
       "final": {
-        "focus": "306,215,388,26"
-      },
-      "static": false,
-      "phase0Text": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = exact version · fingerprint = byte ID | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = first 7 chars | 9 FILES · STEP 1 TOTAL = 2.47 GB | model.safetensors | 2.46 GB | LFS file → SHA-256 bf304b… | vocab.json | 2.78 MB | other file → git blob ID | 2,776,833 B ≈ 2.78 MB | … and 7 more files | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | LFS (big files) → SHA-256; other files → git blob ID (byte ID) | Sources: internal/models/catalog.go, hub.go. | loops",
-      "finalText": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = exact version · fingerprint = byte ID | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = first 7 chars | 9 FILES · STEP 1 TOTAL = 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS file → SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ other file → git blob ID | 2,776,833 B ≈ 2.78 MB | both check this commit's bytes: all pass | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | LFS (big files) → SHA-256; other files → git blob ID (byte ID) | Sources: internal/models/catalog.go, hub.go. | loops"
+        "focus": "306,215,388,26",
+        "text": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = saved version · fingerprint = ID from bytes | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = one saved version | 9 FILES (STEP 1) · TOTAL ≈ 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS file (big) → SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ other file → git blob ID (byte ID) | 2,776,833 B ≈ 2.78 MB | … and 7 more files · all pass | both check this commit's bytes | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | one byte ID per file: SHA-256 for the big file, git's ID for the others | Sources: internal/models/catalog.go, hub.go. | loops"
+      }
     },
     {
       "view": "en-desktop",
       "step": 2,
       "entry": "previous",
+      "lang": "en",
+      "counter": "02 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,70,258,198",
-        "hasZero": false
+        "text": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = saved version · fingerprint = ID from bytes | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = one saved version | 9 FILES (STEP 1) · TOTAL ≈ 2.47 GB | model.safetensors | 2.46 GB | LFS file (big) → SHA-256 bf304b… | vocab.json | 2.78 MB | other file → git blob ID (byte ID) | 2,776,833 B ≈ 2.78 MB | … and 7 more files | both check this commit's bytes | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | one byte ID per file: SHA-256 for the big file, git's ID for the others | Sources: internal/models/catalog.go, hub.go. | loops"
       },
       "final": {
-        "focus": "306,215,388,26"
-      },
-      "static": false,
-      "phase0Text": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = exact version · fingerprint = byte ID | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = first 7 chars | 9 FILES · STEP 1 TOTAL = 2.47 GB | model.safetensors | 2.46 GB | LFS file → SHA-256 bf304b… | vocab.json | 2.78 MB | other file → git blob ID | 2,776,833 B ≈ 2.78 MB | … and 7 more files | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | LFS (big files) → SHA-256; other files → git blob ID (byte ID) | Sources: internal/models/catalog.go, hub.go. | loops",
-      "finalText": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = exact version · fingerprint = byte ID | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = first 7 chars | 9 FILES · STEP 1 TOTAL = 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS file → SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ other file → git blob ID | 2,776,833 B ≈ 2.78 MB | both check this commit's bytes: all pass | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | LFS (big files) → SHA-256; other files → git blob ID (byte ID) | Sources: internal/models/catalog.go, hub.go. | loops"
+        "focus": "306,215,388,26",
+        "text": "MODEL FILES · ONE PINNED SNAPSHOT | pinned = saved version · fingerprint = ID from bytes | REPO · ONLINE HOME | mlx-community/ | Qwen3-ASR-1.7B-8bit | commit a8379a2 = one saved version | 9 FILES (STEP 1) · TOTAL ≈ 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS file (big) → SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ other file → git blob ID (byte ID) | 2,776,833 B ≈ 2.78 MB | … and 7 more files · all pass | both check this commit's bytes | ON DISK · THIS COMMIT'S FILES | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | a repo can change; the commit fixes the tested files | · | one byte ID per file: SHA-256 for the big file, git's ID for the others | Sources: internal/models/catalog.go, hub.go. | loops"
+      }
     },
     {
       "view": "zh-desktop",
       "step": 1,
       "entry": "direct",
+      "lang": "zh",
+      "counter": "01 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,68,220,233",
-        "hasZero": true
+        "text": "模型约是应用的 9 倍 | 模型和应用分开下载 | 模型文件 | 0 B | 0 个文件 · 还没下载 | 在磁盘的一个 Mac 文件夹里 | 装好应用后再下载 | 模型服务器 | 还没启动 | 第 4 章讲过的本地服务器 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 你打开的应用 | 单独安装 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型 | · | 停服务器不删文件 | · | 删模型不更新应用 | 出处：catalog.go:205-213、docs/release.md。 | 循环"
       },
       "final": {
-        "focus": "235,34,250,23"
-      },
-      "static": false,
-      "phase0Text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops",
-      "finalText": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | 2.47 GB | 模型库里 9 个文件 | 在磁盘的 Application Support 里 | 装好应用后再下载 | 语音服务器 | 还没启动 | 另一个程序 | 第一次用时启动 | 用完后：空闲 10 分钟 → 停 | 应用包 | 280 MB | 0.1.0-beta.1 程序包 | 你打开的程序 | 单独安装 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型；2.47 GB 留着 | · | 停服务器不删文件；2.47 GB 留着 | · | 删模型不更新应用；280 MB 留着 | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+        "focus": "235,34,250,23",
+        "text": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | ≈ 2.47 GB | 模型库里 9 个文件 | 在磁盘的一个 Mac 文件夹里 | 装好应用后再下载 | 模型服务器 | 还没启动 | 第 4 章讲过的本地服务器 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 你打开的应用 | 单独安装 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型；2.47 GB 留着 | · | 停服务器不删文件；2.47 GB 留着 | · | 删模型不更新应用；280 MB 留着 | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+      }
     },
     {
       "view": "zh-desktop",
       "step": 1,
       "entry": "chapter-entry",
+      "lang": "zh",
+      "counter": "01 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,68,220,233",
-        "hasZero": true
+        "text": "模型约是应用的 9 倍 | 模型和应用分开下载 | 模型文件 | 0 B | 0 个文件 · 还没下载 | 在磁盘的一个 Mac 文件夹里 | 装好应用后再下载 | 模型服务器 | 还没启动 | 第 4 章讲过的本地服务器 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 你打开的应用 | 单独安装 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型 | · | 停服务器不删文件 | · | 删模型不更新应用 | 出处：catalog.go:205-213、docs/release.md。 | 循环"
       },
       "final": {
-        "focus": "235,34,250,23"
-      },
-      "static": false,
-      "phase0Text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops",
-      "finalText": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | 2.47 GB | 模型库里 9 个文件 | 在磁盘的 Application Support 里 | 装好应用后再下载 | 语音服务器 | 还没启动 | 另一个程序 | 第一次用时启动 | 用完后：空闲 10 分钟 → 停 | 应用包 | 280 MB | 0.1.0-beta.1 程序包 | 你打开的程序 | 单独安装 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型；2.47 GB 留着 | · | 停服务器不删文件；2.47 GB 留着 | · | 删模型不更新应用；280 MB 留着 | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+        "focus": "235,34,250,23",
+        "text": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | ≈ 2.47 GB | 模型库里 9 个文件 | 在磁盘的一个 Mac 文件夹里 | 装好应用后再下载 | 模型服务器 | 还没启动 | 第 4 章讲过的本地服务器 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 你打开的应用 | 单独安装 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型；2.47 GB 留着 | · | 停服务器不删文件；2.47 GB 留着 | · | 删模型不更新应用；280 MB 留着 | 2,463,307,541 B + 4,548,962 B = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+      }
     },
     {
       "view": "zh-desktop",
       "step": 2,
       "entry": "direct",
+      "lang": "zh",
+      "counter": "02 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,70,258,198",
-        "hasZero": false
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 一个保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | 2.46 GB | LFS 文件（大）→ SHA-256 bf304b… | vocab.json | 2.78 MB | 其他文件 → git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | 两者都核对这个提交的字节 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | 每个文件一个字节 ID：大文件用 SHA-256，其他用 git 的 ID | 出处：internal/models/catalog.go、hub.go。 | 循环"
       },
       "final": {
-        "focus": "306,215,388,26"
-      },
-      "static": false,
-      "phase0Text": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 完整提交的前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | 2.46 GB | LFS 文件 → SHA-256 bf304b… | vocab.json | 2.78 MB | 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | LFS（大文件）→ SHA-256；其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go、hub.go。 | 循环",
-      "finalText": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 完整提交的前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS 文件 → SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | 两者都核对这个提交的字节：全过 | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | LFS（大文件）→ SHA-256；其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go、hub.go。 | 循环"
+        "focus": "306,215,388,26",
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 一个保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS 文件（大）→ SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ 其他文件 → git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 · 全过 | 两者都核对这个提交的字节 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | 每个文件一个字节 ID：大文件用 SHA-256，其他用 git 的 ID | 出处：internal/models/catalog.go、hub.go。 | 循环"
+      }
     },
     {
       "view": "zh-desktop",
       "step": 2,
       "entry": "previous",
+      "lang": "zh",
+      "counter": "02 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "16,70,258,198",
-        "hasZero": false
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 一个保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | 2.46 GB | LFS 文件（大）→ SHA-256 bf304b… | vocab.json | 2.78 MB | 其他文件 → git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | 两者都核对这个提交的字节 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | 每个文件一个字节 ID：大文件用 SHA-256，其他用 git 的 ID | 出处：internal/models/catalog.go、hub.go。 | 循环"
       },
       "final": {
-        "focus": "306,215,388,26"
-      },
-      "static": false,
-      "phase0Text": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 完整提交的前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | 2.46 GB | LFS 文件 → SHA-256 bf304b… | vocab.json | 2.78 MB | 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | LFS（大文件）→ SHA-256；其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go、hub.go。 | 循环",
-      "finalText": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 完整提交的前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS 文件 → SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | 两者都核对这个提交的字节：全过 | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | LFS（大文件）→ SHA-256；其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go、hub.go。 | 循环"
+        "focus": "306,215,388,26",
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 一个保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | 2.46 GB | ✓ LFS 文件（大）→ SHA-256 bf304b… | vocab.json | 2.78 MB | ✓ 其他文件 → git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 · 全过 | 两者都核对这个提交的字节 | 在磁盘上 · 这个提交的文件 | models--mlx-community--Qwen3-ASR-1.7B-8bit | snapshots/a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交固定了测试过的文件 | · | 每个文件一个字节 ID：大文件用 SHA-256，其他用 git 的 ID | 出处：internal/models/catalog.go、hub.go。 | 循环"
+      }
     },
     {
       "view": "zh-390",
       "step": 1,
       "entry": "direct",
+      "lang": "zh",
+      "counter": "01 / 06",
+      "finalPhase": "3",
       "phase0": {
-        "focus": "16,68,220,233",
-        "hasZero": true
+        "focus": "11,60,278,120",
+        "text": "模型约是应用的 9 倍 | 模型和应用分开下载 | 模型文件 | 0 B | 0 个文件 · 还没下载 | 后来才下载 | 模型服务器 | 还没启动 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 不是模型 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型 | · | 停服务器不删文件 | · | 删模型不更新应用 | 出处：catalog.go:205-213、docs/release.md。 | 循环"
       },
       "final": {
-        "focus": "25,32,254,22"
-      },
-      "static": false,
-      "phase0Text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops",
-      "finalText": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | 2.47 GB | 9 个文件 · 模型库 | 后来才下载 | 语音服务器 | 还没启动 | 第一次用时启动 | 用完后空闲 10 分钟停 | 应用包 | 280 MB | 0.1.0-beta.1 程序包 | 不是模型 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型； | 2.47 GB 留着 | · | 停服务器不删文件； | 2.47 GB 留着 | · | 删模型不更新应用； | 280 MB 留着 | 2,463,307,541 B + 4,548,962 B | = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+        "focus": "25,32,254,22",
+        "text": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | ≈ 2.47 GB | 9 个文件 · 模型库 | 后来才下载 | 模型服务器 | 还没启动 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 不是模型 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型； | 2.47 GB 留着 | · | 停服务器不删文件； | 2.47 GB 留着 | · | 删模型不更新应用； | 280 MB 留着 | 2,463,307,541 B + 4,548,962 B | = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+      }
     },
     {
       "view": "zh-390",
       "step": 1,
       "entry": "chapter-entry",
+      "lang": "zh",
+      "counter": "01 / 06",
+      "finalPhase": "3",
       "phase0": {
-        "focus": "16,68,220,233",
-        "hasZero": true
+        "focus": "11,60,278,120",
+        "text": "模型约是应用的 9 倍 | 模型和应用分开下载 | 模型文件 | 0 B | 0 个文件 · 还没下载 | 后来才下载 | 模型服务器 | 还没启动 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 不是模型 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型 | · | 停服务器不删文件 | · | 删模型不更新应用 | 出处：catalog.go:205-213、docs/release.md。 | 循环"
       },
       "final": {
-        "focus": "25,32,254,22"
-      },
-      "static": false,
-      "phase0Text": "THE MODEL IS ABOUT 9× THE APP | the model arrives separately from the app | MODEL FILES | 0 B | 0 files · not yet downloaded | on disk, in Application Support | downloaded after install | SPEECH SERVER | not started yet | a separate program | starts on first use | after use: idle 10 min → stop | APP BUNDLE | 280 MB | 0.1.0-beta.1 bundle | the program you open | installed separately | a file on disk | a program | · | an app update downloads no model | · | a server stop deletes no file | · | deleting a model updates no app | Sources: catalog.go:205-213, docs/release.md. | loops",
-      "finalText": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | 2.47 GB | 9 个文件 · 模型库 | 后来才下载 | 语音服务器 | 还没启动 | 第一次用时启动 | 用完后空闲 10 分钟停 | 应用包 | 280 MB | 0.1.0-beta.1 程序包 | 不是模型 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型； | 2.47 GB 留着 | · | 停服务器不删文件； | 2.47 GB 留着 | · | 删模型不更新应用； | 280 MB 留着 | 2,463,307,541 B + 4,548,962 B | = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+        "focus": "25,32,254,22",
+        "text": "模型约是应用的 9 倍 | 2,467,856,503 ÷ 280,000,000 ≈ 8.8× | 模型文件 | ≈ 2.47 GB | 9 个文件 · 模型库 | 后来才下载 | 模型服务器 | 还没启动 | 第一次用时启动 | 10 分钟没有请求 → 停 | 应用 | 280 MB | 版本 0.1.0-beta.1 | 不是模型 | 磁盘上的文件 | 一个程序 | · | 更新应用不下载模型； | 2.47 GB 留着 | · | 停服务器不删文件； | 2.47 GB 留着 | · | 删模型不更新应用； | 280 MB 留着 | 2,463,307,541 B + 4,548,962 B | = 2,467,856,503 B | 出处：catalog.go:205-213、docs/release.md。 | 循环"
+      }
     },
     {
       "view": "zh-390",
       "step": 2,
       "entry": "direct",
+      "lang": "zh",
+      "counter": "02 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "11,60,278,118",
-        "hasZero": false
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | 2.46 GB · LFS（大）→ SHA-256 | vocab.json | 2.78 MB · git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | 每个文件一个字节 ID： | 大文件 SHA-256，其他 git ID | 出处：internal/models/catalog.go。 | 循环"
       },
       "final": {
-        "focus": "18,348,264,21"
-      },
-      "static": false,
-      "phase0Text": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | 2.46 GB · LFS 文件 → SHA-256 | vocab.json | 2.78 MB · 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | LFS（大文件）→ SHA-256； | 其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go。 | 循环",
-      "finalText": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | ✓ 2.46 GB · LFS 文件 → SHA-256 | vocab.json | ✓ 2.78 MB · 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | 两者都核对这个提交的字节：全过 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | LFS（大文件）→ SHA-256； | 其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go。 | 循环"
+        "focus": "18,348,264,21",
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | ✓ 2.46 GB · LFS（大）→ SHA-256 | vocab.json | ✓ 2.78 MB · git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 · 两种校验都过 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | 每个文件一个字节 ID： | 大文件 SHA-256，其他 git ID | 出处：internal/models/catalog.go。 | 循环"
+      }
     },
     {
       "view": "zh-390",
       "step": 2,
       "entry": "previous",
+      "lang": "zh",
+      "counter": "02 / 06",
+      "finalPhase": "3",
       "phase0": {
         "focus": "11,60,278,118",
-        "hasZero": false
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | 2.46 GB · LFS（大）→ SHA-256 | vocab.json | 2.78 MB · git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | 每个文件一个字节 ID： | 大文件 SHA-256，其他 git ID | 出处：internal/models/catalog.go。 | 循环"
       },
       "final": {
-        "focus": "18,348,264,21"
-      },
-      "static": false,
-      "phase0Text": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | 2.46 GB · LFS 文件 → SHA-256 | vocab.json | 2.78 MB · 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | LFS（大文件）→ SHA-256； | 其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go。 | 循环",
-      "finalText": "模型文件 · 一个固定快照 | 固定 = 版本确定 · 指纹 = 字节标记 | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 前 7 位 | 9 个文件 · 第 1 步总数 = 2.47 GB | model.safetensors | ✓ 2.46 GB · LFS 文件 → SHA-256 | vocab.json | ✓ 2.78 MB · 其他文件 → git blob ID | 2,776,833 B ≈ 2.78 MB | 两者都核对这个提交的字节：全过 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | LFS（大文件）→ SHA-256； | 其他文件 → git blob ID（字节 ID） | 出处：internal/models/catalog.go。 | 循环"
+        "focus": "18,348,264,21",
+        "text": "模型文件 · 一个固定快照 | 固定 = 保存的版本 · 指纹 = 按字节算的 ID | 仓库 · 网上地址 | mlx-community/ | Qwen3-ASR-1.7B-8bit | 提交 a8379a2 = 保存的版本 | 第 1 步的 9 个文件 · 总 ≈ 2.47 GB | model.safetensors | ✓ 2.46 GB · LFS（大）→ SHA-256 | vocab.json | ✓ 2.78 MB · git blob ID（字节 ID） | 2,776,833 B ≈ 2.78 MB | … 还有 7 个文件 · 两种校验都过 | models--mlx-community-- | Qwen3-ASR-1.7B-8bit/snapshots/ | a8379a2e2f9e313c9292cdf1af4055ab56d50d55 | · | 仓库会变；提交 | 固定了测试过的文件 | · | 每个文件一个字节 ID： | 大文件 SHA-256，其他 git ID | 出处：internal/models/catalog.go。 | 循环"
+      }
     }
   ]
 }

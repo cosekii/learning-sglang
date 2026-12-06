@@ -1,12 +1,12 @@
 ## Step 1 · Three things, not one
 
-> **In one line:** Model files live on disk, model processes run in memory, and the app bundle is the program itself; the model arrives after install and is about nine times the 0.1.0-beta.1 app.
+> **In one line:** Model files live on disk, the model server runs in memory, and the app is the program itself; the model arrives after install and is about nine times the 0.1.0-beta.1 app.
 
 ### On the stage
 
-- Left blue panel: **model files**, 2.47 GB, nine files in the model library, on disk under Application Support, downloaded after install.
-- Middle amber panel: **speech server**, not started yet; a separate program that starts on first use and, after use, idles ten minutes before a stop request. Step 4 shows it running and the Silero VAD server beside it.
-- Right blue panel: **app bundle**, 280 MB for the documented 0.1.0-beta.1 build, the program the user opens, installed separately from models.
+- Left blue panel: **model files**, 2.47 GB, nine files in the model library, on disk in a Mac folder, downloaded after install.
+- Middle amber panel: **model server**, not started yet; the local server from Chapter 4 that starts on first use and, after use, idles ten minutes before a stop request. Step 4 shows it running and the Silero VAD server beside it.
+- Right blue panel: **app**, 280 MB for the documented 0.1.0-beta.1 build, the app the user opened, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
 - The legend says blue = a file on disk, amber = a program (not a file).
 - Three consequence lines: an app update downloads no model; a server stop deletes no file; deleting a model updates no app. From the second phase the model card shows 2.47 GB and the lines add the surviving size: the 2.47 GB stays for the first two, the 280 MB app stays for the third. In the first phase the card reads 0 B and the lines omit those sizes.
@@ -27,7 +27,7 @@ $$
 | $f$ | one file of the default speech model | 9 files | `catalog.go:204-214` |
 | $\text{size}(f)$ | that file's size | bytes | the catalogue's `File.Size` |
 | model bytes | all nine files together | 2,467,856,503 B | this step's sum |
-| app bytes | the documented 0.1.0-beta.1 app bundle | 280 MB | `docs/release.md` |
+| app bytes | the documented 0.1.0-beta.1 app | 280 MB | `docs/release.md` |
 | ratio | the model against the app | 8.8 | this step |
 
 </div>
@@ -48,7 +48,7 @@ $$
 
 The app ships the code that runs a model: the Go app, the Swift helper and the omni runtime binaries (`docs/release.md`). The omni runtime runs a downloaded model as a separate local server, and Voxt talks to that server (`internal/omni/doc.go:1-5`, `31-35`). The app does not ship the model weights. When the user chooses a speech model, Voxt downloads it into the model library, which defaults to `~/Library/Application Support/SGLang Omni/models` (`hub.go:106-119`). Other ActNow apps can share that library. The 280 MB measurement belongs to the documented 0.1.0-beta.1 build, not to every release.
 
-That gives three different lifetimes. The files stay until someone deletes them. A server process outlives each use by its configured idle interval. An in-app update replaces the app bundle. Mixing them up leads to wrong expectations: "updating the app will download the new model", "stopping the server deletes its files", or "deleting a model uninstalls the app".
+That gives three different lifetimes. The files stay until someone deletes them. A server process outlives each use by its configured idle interval. An in-app update replaces the app. Chapters 4 and 10 already introduced the local model server and the model files; this step adds one idea, that their results differ. Mixing them up leads to wrong expectations: "updating the app will download the new model", "stopping the server deletes its files", or "deleting a model uninstalls the app".
 
 ### Next
 
@@ -56,12 +56,12 @@ Step 2 looks at what exactly is stored: one pinned commit and a file list with h
 
 ## Step 2 · A pinned snapshot
 
-> **In one line:** The catalogue names a repository, one commit and each file's size and fingerprint; LFS uses SHA-256, other files use git blob IDs, and the snapshot folder uses the full commit.
+> **In one line:** One new idea: a pinned snapshot. The catalogue names a repository, one commit and each file's size and ID; LFS uses SHA-256, other files use git blob IDs, and the folder uses the full commit.
 
 ### On the stage
 
-- Left blue card: the model's online home, repo `mlx-community/Qwen3-ASR-1.7B-8bit`, and the abbreviated commit label `a8379a2`. A pinned snapshot is one exact version.
-- Right file panel: nine files, with the 2.47 GB total summed in Step 1. `model.safetensors` is 2.46 GB; it is stored in git LFS, so it uses SHA-256 `bf304b…`. `vocab.json` is 2.78 MB; it is an ordinary git file, so it uses its git blob ID. Seven more files follow.
+- Left blue card: the model's online home, repo `mlx-community/Qwen3-ASR-1.7B-8bit`, and the commit label `a8379a2`, one saved version. A pinned snapshot is one exact version.
+- Right file panel: nine files, with the 2.47 GB total summed in Step 1. `model.safetensors` is 2.46 GB; it is the big LFS file, so it uses SHA-256 `bf304b…`. `vocab.json` is 2.78 MB; it is an ordinary git file, so it uses its git blob ID (a byte ID). Seven more files follow.
 - Below: the on-disk path <code>models--<wbr>mlx-community--<wbr>Qwen3-ASR-1.7B-8bit</code> / <code>snapshots/<wbr>a8379a2e2f9e313c9292<wbr>cdf1af4055ab56d50d55</code>. The folder uses the full commit, not the short label.
 - Two lines: a repo can change, so the commit fixes the tested files; LFS files use SHA-256, other files use git blob IDs, and both check this commit's bytes.
 
@@ -113,7 +113,7 @@ $$
 
 ### Why a commit, not a name
 
-A Hugging Face repo can gain files or change them after a tag moves. The catalogue stores the commit ID, so the app asks for exactly the files it was tested with (`internal/models/catalog.go:105-114`). `Accept` adds other commits the runtimes were checked with: one of them on disk is used instead of downloading the pinned one (`catalog.go:108-111`).
+A Hugging Face repo can gain files or change them after a tag moves. The catalogue stores the commit ID, so the app asks for exactly the files it was tested with (`internal/models/catalog.go:105-114`). `Accept` adds other commits the runtimes were checked with: one of them on disk is used instead of downloading the pinned one (`catalog.go:108-111`). The step's one new idea is this pinned identity; the two checks below are how it is held, not a second lesson.
 
 The integrity check is the second half. For a large weight file the Hub keeps the blob in Git Large File Storage (LFS), and its name is the SHA-256 (`catalog.go:84-94`). `Entry` copies the catalogue's SHA-256 only for an LFS file; the download checks that fingerprint, so a truncated or corrupted file produces an error instead of loading. Non-LFS files leave that SHA-256 field empty in the download entry and are checked by their git blob ID (`hub.go:28-44`, `internal/models/models_test.go:235-250`). A hash is only a content fingerprint: matching bytes produce the same ID.
 
