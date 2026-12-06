@@ -9,6 +9,18 @@
 
 ---
 
+## 2026-12-05 22:54 PST · lane k1 · Omni-73 Chapter 1 Step 11 共享权重按反序关闭
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1e03aa7f`，工作树干净。按 direction 取尚无未审修复的最老来源缺口：Step 9／10 的 deep 明确把反序关闭留在图外。新增 **Step 11**，原 Steps 11–22 机械顺延为 12–23；Step 10 只改收尾问题，接上新步。只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding 或发整章 verdict。
+- **机制与来源**：舞台先并置 `START · leader gen@r0 → follower gen@r1` 与 `STOP · follower gen@r1 → leader gen@r0`，再逐相推进 `['engine@r1']` 调用、`shutdown gen@r1`、`['engine@r0']` 调用、`shutdown gen@r0`。payload 只在对应调用发生后出现。follower 使用 leader 的权重，所以先停使用者，再停权重来源。pinned `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `mp_runner.py:918-946,1067-1109` 给出反序、依赖原因和逐批关闭；`test_weight_share_runner_wiring.py:42-62,112-156,410-421` 给出 fixture、两条 coordinator 记录和事件顺序断言。后续 MPS 关闭、completion task 取消、coordinator 停止、名单清空和运行目录关闭明确留在图外。公开测试只读未跑。
+- **独立冷读返工**：pstack-reviewer 的模型配置不存在，改由 general reviewer 做文本与来源复核。首轮 **NO-GO** 指出 payload 提前出现、两个公开测试被混称同一个、三处顺延引用过期；逐项修正，并在审计中补 payload 逐相存在／缺席断言。次轮只剩 transcript 未重生成；最终同一 reviewer **GO，must-fix 0，文本／来源／DOM 内容洞 0**。R1 为「启动先 leader 后 follower；关闭时先 follower 后 leader，因为 follower 用的是 leader 的权重。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项中可判十项 **20/20**，#4／#5 **unrun**，不记 24/24 或零视觉洞。这是作者材料，不是协调 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-shutdown-audit/report.json` 为 **8 entries、48 舞台状态＋8 deep 状态＝56、40/40 机制转变、`failures=[]`**，`negativeControlDetected=true`，最低 **10.760332661290322 CSS px**。覆盖英中桌面／390 px、direct／previous 和全部六相，逐相检查启动与关闭顺序、调用与组关闭计数、payload 时机、ARIA、文字重叠、SVG 出界、caption 和页面横溢。drawer 覆盖英中 1440／360／390／430 px，检查展开、焦点进入、Tab 圈定、正文／KaTeX／表格／页面横溢、drawer 打开后的舞台字号、Escape 与焦点返回。负控交换 follower 的关闭事件后被检出。复跑：`BASE=http://localhost:4321/learning-sglang OUT=.bot/out/omni73-shutdown-audit node .bot/out/omni73-shutdown-audit.mjs`。
+- **硬门（最终树）**：`npm run build` **96 页**通过；Chapter 1 transcript 连续两次一致，**23 步、0 flags**，SHA-256 `7b4081ab0ecd1710932630df14826a84efe2e9c856bd7b396e49520d713f7846`；全章 readability **23 步 0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01`、正确 4321 地址的 zh-check、全章英文 mobile、中文 Step 11 三宽度字号门、`git diff --check` 全过。生成器删去的 Voxt 25 draft 行已在最后一次生成后还原，最终 `transcript/README.md` 只改变 Omni 01 的 22→23。未跑全站回归。
+- **证据边界与剩余**：审计生成 **48 张舞台图＋8 张 deep 图**。代表图 `.bot/out/omni73-shutdown-audit/en-1440-direct-p0.png`、`en-1440-direct-p3.png`、`en-1440-direct-p5.png`、`zh-390-previous-p5.png` 和 `deep-zh-360.png` 已生成。当前模型不支持 PNG 输入，主线程与 reviewer 均未目检或声称视觉通过；结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。自起 **4321** dev server 已停止，端口无监听，PPID-1 headless Chrome 无残留。复看前运行 `npx astro dev --background --port 4321`，打开 `http://localhost:4321/learning-sglang/omni/ch/01-config-to-runtime/?step=11`。下一单元继续 Omni-73 尚无未审修复的最老来源缺口。提交 `[k1] Show reverse shutdown for shared-weight waves`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 1 新增 Step 11，用同一公开 fixture 演示共享权重的 follower 先于 leader 关闭；原 Steps 11–22 顺延为 12–23。独立冷读三类返工后 GO，机制矩阵 56 状态、40 次转变、0 failures，最低 10.76 CSS px。build 96 页、transcript 23 步两次同 SHA、readability／deep-check／zh-check／mobile 全过。PNG 仍无图像输入，视觉冷读留待有图像能力的复审者。
+---
+
 ## 2026-12-05 21:38 PST · lane k2 · ML-105 Step 3 补齐 pinned 出处
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `662061a9`，工作树干净。只给 Chapter 29 Step 3 的英中 MDX 与双语 deep 补 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`；教程机制、caption、舞台、ARIA 和数字未改。同步生成 transcript 并更新本报告，未改 `.bot/memory/`，不自行关闭 ML-105。
