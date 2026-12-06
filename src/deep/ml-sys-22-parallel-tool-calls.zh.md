@@ -128,7 +128,7 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 - 模板与 base：Hermes。`self.system_prompt` 来自工具响应前的 `apply_chat_template([{}])`。`[SYS0,SYS1]` 只是它的两格符号形式，未运行 tokenizer。
 - 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`。这里切的是 token ID，不是字符。
 - 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的 response mask 都是 0。
-- M1 已占 3 个 response 位置。工具块再加 4 个，$3+4=7<response\_length=12$，通过严格的容量检查。
+- M1 是 `[M10,M11,M12]`，共 3 个模型格。一个按调用顺序排列的工具块是 `[TA0,TA1] + [TB0,TB1]`，所以 $2+2=4$ 个工具 ID。`response_length = 12` 是配置的 response 预算，也是 worker 最终补齐的长度。只有 $3+(2+2)=7<12$ 严格成立才追加；等于或超过 12 都不追加。GEN 尾巴按上文说明不计入这个展示计数。
 - 整个 gather 工具块只让 `user_turns` 增加 1，不是每个工具各加 1。
 
 ### 公式与符号

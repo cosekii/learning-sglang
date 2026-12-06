@@ -1,3 +1,16 @@
+## 2026-12-06 13:30 PST · lane k2 · ML-121：Chapter 22 Step 4 同层交代 7<12 的三个输入
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `bb4d6647d0ef9f8a7da95d94530962ae2b473bc3`，除既有未跟踪 `http:/` 外工作树干净。按 direction 只修 P1 **ML-121**，不提前做 ML-122～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-121 保持开放，等协调固定复审。
+- **同层容量账**：桌面末相依次列出 `M1 = [M10,M11,M12] · 3 model cells`，按调用顺序的 `[TA0,TA1] + [TB0,TB1] · 2+2 = 4`，`response_length = 12 · configured response budget · worker pads to 12`，以及 `3+(2+2)=7<12 · strict <: append · ≥12: no append`。手机用同一记录拆行，保留 M1 三格、工具块四格、配置预算、worker 最终补到 12 和严格小于才追加。ML-120 的 GEN 省略说明保留，未把 GEN 偷算进 $3+4$；12 不再只存在于脚注。双语 deep 与 MDX 同步写明配置预算、最终补齐长度和等于或超过 12 不追加。
+- **独立冷读与评分**：general reviewer 首轮直接 **GO，must-fix 0**。顺序读者能回答 3、2+2、12 的来源、当前 7 格与最终补到 12 的区别、严格追加边界和 GEN 是否计入，文本范围内未答问题 **0**。R1 复述为「已有 3 格，工具再加 4 格，共 7 格；只有总格数严格小于 12 才追加，worker 最后再把 response 补到 12 格。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不改旧章分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 22 transcript 连续两次均为 **6 步、0 flags**，SHA-256 均为 `6e7210bf98fd183dc3ec6cf8bb086b509eae28e6d3f4449ab5adb0d23c895a73`；其他书 `transcript/README.md` roster churn 已还原，未提交。Step 4 readability **0 机械问题**；`deep-check 22`、正确 BASE 的 `zh-check 22`、英文章级和中文 Step 4 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml121-audit/report.json` 为 **36 舞台状态＋8 drawer 状态、30 次机制转变、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 和全部六相；逐相保留 ML-120 的响应、模板、GEN 与切片断言，末相新增 M1、两组工具 ID、预算、worker 补格和严格追加条件，另查 counter、ARIA、文字出界／重叠、caption 和实际字号。最低可见 SVG 字号 **10.179800724637682 CSS px**。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、双语容量来源、正文／KaTeX／表格／页面横溢、Escape 和焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**。复跑：`BASE=http://localhost:4762/learning-sglang node .bot/out/ml121-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/ml121-audit/s4-en-desktop-p5.png`、`s4-zh-phone390-p5.png` 及初相图已生成；当前模型无 PNG 图像输入，未目检，不声称视觉通过。结论来自公开 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、tokenizer、外部工具、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-121 留待协调复审；下一单元按 direction 修 ML-122。**
+- **复看与提交**：自起 **4762** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4762 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4762/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=4`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Ground ML 22 tool budget inputs (ML-121)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Step 4 的 ML-121，同层给出 M1 三格、工具块四格、配置预算 12、worker 补到 12 和严格 `<` 追加条件。独立 reviewer 直接 GO，易读 12/12、0 文本冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 44 状态、30 次机制转变、0 failures，最低 10.180 CSS px。截图在 `.bot/out/ml121-audit/`，视觉冷读未做；ML-121 不自行关闭，下一项 ML-122。
+---
+
 ## 2026-12-06 13:17 PST · lane k2 · ML-120 补充：GEN 省略边界与 Hermes base
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e5e1a16e82460883bf0204be8cc4873885574f0`，除既有未跟踪 `http:/` 外工作树干净。按协调复审只补 ML-120 的两个内容边界，不做 ML-121，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者补充修复材料**，关闭 finding **0**；ML-120 保持开放。

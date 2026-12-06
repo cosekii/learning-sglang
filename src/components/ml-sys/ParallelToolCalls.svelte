@@ -40,7 +40,7 @@
     mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
     foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
     mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
-    phaseCount: 6, desktopH: 646, phoneH: 890,
+    phaseCount: 6, desktopH: 690, phoneH: 950,
   }, {
     caption: 'A fails, but finally releases both created instances. The gathered tool block is not appended.',
     captionZh: 'A 失败，finally 仍释放两个已创建实例。整组工具结果都不追加。',
@@ -305,10 +305,12 @@
             <text data-tokenizer-note x="80" y="466" class="code">{t('GEN = generation prompt · tail omitted from full + 3+4 count · tokenizer not run', 'GEN = 生成提示 · 尾巴不纳入 full 和 3+4 计数 · 未运行 tokenizer')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="510" text-anchor="middle" class="small">M1 = {t('3 model tokens', '3 个模型 token')} · 3 + (2 + 2) = 7 &lt; 12</text>
-            <text x="360" y="532" text-anchor="middle" class="small strong">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
-            <text data-token-order x="360" y="556" text-anchor="middle" class="result">TA0, TA1, TB0, TB1 · mask 0, 0, 0, 0</text>
-            <text x={W / 2} y="580" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+            <text x="80" y="506" class="code">{t('M1 = [M10,M11,M12] · 3 model cells', 'M1 = [M10,M11,M12] · 3 个模型格')}</text>
+            <text x="80" y="528" class="code">{t('one tool block · call order = [TA0,TA1] + [TB0,TB1] · 2+2 = 4', '一个工具块 · 调用顺序 = [TA0,TA1] + [TB0,TB1] · 2+2 = 4')}</text>
+            <text x="80" y="550" class="code">{t('response_length = 12 · configured response budget · worker pads to 12', 'response_length = 12 · 配置 response 预算 · worker 最终补到 12')}</text>
+            <text data-fit-check x="80" y="572" class="code">{t('3+(2+2)=7<12 · strict <: append · ≥12: no append', '3+(2+2)=7<12 · 严格小于才追加 · ≥12 不追加')}</text>
+            <text data-token-order x="80" y="596" class="code">TA0, TA1, TB0, TB1 · mask 0, 0, 0, 0</text>
+            <text x="80" y="620" class="code">user_turns: 0 → 1</text>
           </g>
         {:else}
           <rect x="25" y="90" width="250" height="170" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -343,12 +345,15 @@
             <text x="27" y="652" class="code">{t('tokenizer not run', '未运行 tokenizer')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="696" text-anchor="middle" class="tiny">M1 = {t('3 model tokens', '3 个模型 token')}</text>
-            <text x={W / 2} y="718" text-anchor="middle" class="tiny">3 + (2 + 2) = 7 &lt; 12</text>
-            <text x="150" y="742" text-anchor="middle" class="tiny">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
-            <text data-token-order x="150" y="766" text-anchor="middle" class="mono">TA0,TA1,TB0,TB1</text>
-            <text x="150" y="790" text-anchor="middle" class="tiny">mask 0, 0, 0, 0</text>
-            <text x={W / 2} y="814" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+            <text x="27" y="696" class="code">{t('M1 = [M10,M11,M12] · 3 model cells', 'M1 = [M10,M11,M12] · 3 个模型格')}</text>
+            <text x="27" y="718" class="code">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
+            <text x="27" y="740" class="code">[TA0,TA1] + [TB0,TB1] · 2+2 = 4</text>
+            <text x="27" y="762" class="code">{t('response_length = 12 · configured', 'response_length = 12 · 配置预算')}</text>
+            <text x="27" y="784" class="code">{t('response budget · worker pads to 12', 'response 预算 · worker 最终补到 12')}</text>
+            <text data-fit-check x="27" y="806" class="code">{t('3+(2+2)=7<12 · strict <: append', '3+(2+2)=7<12 · 严格小于才追加')}</text>
+            <text data-token-order x="27" y="830" class="code">TA0,TA1,TB0,TB1</text>
+            <text x="27" y="854" class="code">mask 0, 0, 0, 0</text>
+            <text x="27" y="878" class="code">user_turns: 0 → 1</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
@@ -470,7 +475,7 @@
   @media (min-width: 601px) {
     .footnote { font-size: 14px; }
     .viz[data-animation-step="2"] .tiny, .viz[data-animation-step="2"] .code { font-size: 12px; }
-    .viz[data-animation-step="3"] .tiny, .viz[data-animation-step="3"] .code { font-size: 12px; }
+    .viz[data-animation-step="3"] .tiny, .viz[data-animation-step="3"] .code { font-size: 13px; }
     .viz[data-animation-step="4"] .tiny { font-size: 12px; }
   }
   @media (max-width: 600px) {

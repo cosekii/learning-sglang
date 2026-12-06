@@ -128,7 +128,7 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 - Template and base: Hermes. `self.system_prompt` comes from `apply_chat_template([{}])` before the tool responses. `[SYS0,SYS1]` is only its symbolic two-ID form; the tokenizer was not run.
 - The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`. This slices token IDs, not characters.
 - The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive response mask 0.
-- M1 already used three response positions. The tool block adds four, and $3+4=7<response\_length=12$, so the strict fit check passes.
+- M1 is `[M10,M11,M12]`, three model cells. One tool block in call order is `[TA0,TA1] + [TB0,TB1]`, so $2+2=4$ tool IDs. `response_length = 12` is the configured response budget and the worker's final padding length. The fit check appends only when $3+(2+2)=7<12$ is strictly true; at 12 or above it does not append. The GEN tail is deliberately outside this display count, as noted above.
 - The whole gathered tool block increments `user_turns` once, not once per tool call.
 
 ### Formula and symbols
