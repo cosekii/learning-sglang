@@ -35,3 +35,38 @@ The no-trim path sends $32\times3{,}000=96{,}000$ tokens through prefill, or 3,0
 Step 2 shows why an ordinary append-only round needs prefill for only its 3,000 new tokens.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:129-139`. The exact prefix, percentages and cycle are constructed for this chapter.
+
+## Step 2 · Append a tail, reuse the old KV
+
+**One sentence.** Before trimming, each round keeps the old prompt KV and prefills only its 3,000-token suffix.
+
+### On the stage
+
+- Prefix reuse reads the old KV rather than computing it again. Prefill computes KV for tokens that have no cache.
+- The blue bars are cached prompt KV and the narrow orange bars are the new 3,000-token tails. Every bar uses the same length per token.
+- Round 1 starts from a nonzero 24,000-token prefix. Round 120 reaches the 384,000-token window, with 381,000 tokens already cached before the new tail.
+- Both rounds prefill only 3,000 tokens, not the whole prompt.
+
+### Formula and symbols
+
+$$L_n=P+na,\qquad W_n=a$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $P$ | Initial prompt prefix already cached | 24,000 tokens in this constructed example |
+| $a$ | New tokens appended per round | 3,000 |
+| $n$ | Number of appended rounds | 1 and 120 on the stage |
+| $L_n$ | Total prompt length after round $n$ | $P+na$ |
+| $W_n$ | New prefill work in round $n$ | The uncached suffix, $a$ |
+
+### The numbers on the stage
+
+For the nonzero-prefix check, $P>0$ and $n=1$ give $L_1=24{,}000+3{,}000=27{,}000$, not merely the 3,000-token suffix. Nevertheless, $W_1=3{,}000$ because the 24,000-token prefix is already cached.
+
+At round 120, $L_{120}=24{,}000+120\times3{,}000=384{,}000$. Before that round's suffix, the cache holds $L_{119}=381{,}000$ tokens. One more round would request $387{,}000$, beyond the window.
+
+### Next
+
+Step 3 drops old reasoning, keeps 75% of the full window and opens room for the next 32 rounds.
+
+Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:135-139`; Chapter 8 Steps 1–5 for prefix reuse. The initial prefix and round counts are constructed.

@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO } from '../../ml-sys/numbers';
+  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -18,6 +18,15 @@
     foot: 'Constructed 32-round example · token counts, not latency or official harness behavior.',
     footZh: '32 轮构造例 · 只数 token，不代表耗时或官方 harness 行为。',
     mobileFoot: 'Constructed counts · not official harness behavior.', mobileFootZh: '构造计数 · 非官方 harness 行为。',
+    phaseCount: 4, desktopH: 620, phoneH: 800,
+  }, {
+    caption: `Before trimming, each round appends ${fmt(NEW_PER_ROUND)} tokens to the old prompt. Prefix reuse leaves only those ${fmt(NEW_PER_ROUND)} for prefill.`,
+    captionZh: `裁剪前，每轮在旧 prompt 后加 ${fmt(NEW_PER_ROUND)} 个 token。复用前缀后，只需 prefill 这些新 token。`,
+    title: 'Append a tail, reuse the old KV', titleZh: '接上尾部，复用旧 KV',
+    mobileTitle: 'Append 3,000 each round', mobileTitleZh: '每轮追加 3,000',
+    foot: 'Same constructed example · bar lengths show total prompt tokens on one scale.',
+    footZh: '同一构造例 · 各柱用同一比例表示 prompt 总 token 数。',
+    mobileFoot: 'One token scale · constructed example.', mobileFootZh: '同一 token 比例 · 构造例。',
     phaseCount: 4, desktopH: 620, phoneH: 800,
   }];
   let step = $state(0);
@@ -41,7 +50,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0].includes(index);
+  const repeats = (index: number) => [0, 1].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -68,6 +77,10 @@
   const scale = $derived(barMax / WITH_SHIFT);
   const newWidth = $derived(NEW_PER_CYCLE * scale);
   const shiftedWidth = $derived(SHIFTED * scale);
+  const promptScale = $derived(barMax / WINDOW);
+  const roundOneCachedWidth = $derived(PREFIX * promptScale);
+  const fullCachedWidth = $derived((WINDOW - NEW_PER_ROUND) * promptScale);
+  const newTokenWidth = $derived(NEW_PER_ROUND * promptScale);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -102,6 +115,36 @@
           {/if}
         {/each}
         <text x={W / 2} y={phone ? 755 : 555} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Why must retained tokens compute KV again?', '保留下来的 token 为什么还要重算 KV？')}</text>
+      {/if}
+
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('prefix reuse = read old KV', 'prefix reuse = 读旧 KV') : t('prefix reuse = read old KV instead of computing it again', 'prefix reuse = 直接读旧 KV，不再重算')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{t('prefill = compute KV for tokens that are not cached', 'prefill = 给没有缓存的 token 计算 KV')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--gen)">■</tspan> {t('new tail', '新尾部')}</text>
+        {#each [0, 1] as panel}
+          {@const x = phone ? 18 : 30 + panel * 345}
+          {@const y = phone ? 140 + panel * 300 : 150}
+          {@const barX = x + 20}
+          {@const cachedWidth = panel === 0 ? roundOneCachedWidth : fullCachedWidth}
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('ROUND 1 · NONZERO PREFIX', '第 1 轮 · 已有前缀') : t('ROUND 120 · WINDOW FULL', '第 120 轮 · 窗口装满')}</text>
+          <text x={x + 20} y={y + 68} class="tiny">{t('prompt length · one shared scale', 'prompt 长度 · 同一比例')}</text>
+          <rect x={barX} y={y + 88} width={panel === 0 ? cachedWidth + newTokenWidth : barMax} height="38" rx="4" fill="var(--canvas)" stroke="var(--line)" />
+          <rect data-cached-bar={panel} x={barX} y={y + 88} width={panel === 0 || phase >= 1 ? cachedWidth : 0} height="38" rx="4" fill="var(--accent)" />
+          {#if panel === 0 || phase >= 1}
+            <rect data-new-tail={panel} x={barX + cachedWidth} y={y + 88} width={newTokenWidth} height="38" fill="var(--gen)" />
+          {/if}
+          {#if panel === 0}
+            <text x={x + 20} y={y + 154} class="result">{fmt(PREFIX)} + {fmt(NEW_PER_ROUND)} = {fmt(PREFIX + NEW_PER_ROUND)}</text>
+            <text x={x + 20} y={y + 184} class="tiny">{fmt(PREFIX)} {t('cached', '已缓存')} + {fmt(NEW_PER_ROUND)} {t('new', '新增')}</text>
+          {:else}
+            <text x={x + 20} y={y + 154} class="result" opacity={phase >= 2 ? 1 : 0}>{fmt(PREFIX)} + {FIRST_FULL_ROUND} × {fmt(NEW_PER_ROUND)}</text>
+            <text x={x + 20} y={y + 184} class="result" opacity={phase >= 2 ? 1 : 0}>= {fmt(WINDOW)}</text>
+            <text x={x + 20} y={y + 214} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW - NEW_PER_ROUND)} {t('cached', '已缓存')} + {fmt(NEW_PER_ROUND)} {t('new', '新增')}</text>
+          {/if}
+          <text x={x + 20} y={y + 250} class="small strong" opacity={panel === 0 || phase >= 2 ? 1 : 0}>prefill = {fmt(NEW_PER_ROUND)} {t('new tokens only', '只算新 token')}</text>
+        {/each}
+        <text x={W / 2} y={phone ? 755 : 535} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('The next 3,000 would make 387,000. What gets dropped?', '再来 3,000 就变成 387,000。该删掉什么？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
