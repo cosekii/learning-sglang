@@ -505,6 +505,13 @@ export const READY_GROUP_STARTUP_GROUPS = ['gen@r0', 'gen@r1'] as const;
 export const READY_GROUP_STARTUP_GROUP_COUNT = READY_GROUP_STARTUP_GROUPS.length;
 export const READY_GROUP_STARTUP_READY_COUNT = 1;
 export const READY_GROUP_STARTUP_REPORTED_FAILURE_MESSAGE = 'gen@r0 failed';
+// Step 9's five remaining children, partitioned to show per-group cleanup order.
+export const FAILED_START_CLEANUP_CHILD_COUNT = COLOCATED_PROCESS_COUNT - 1;
+export const FAILED_START_CLEANUP_GROUPS = [
+  { id: 'group-0', childCount: 2 },
+  { id: 'group-1', childCount: FAILED_START_CLEANUP_CHILD_COUNT - 2 },
+] as const;
+export const FAILED_START_CLEANUP_GROUP_COUNT = FAILED_START_CLEANUP_GROUPS.length;
 // Failed-start child cleanup: source timeout arguments and one constructed stubborn child.
 export const FAILED_START_STUBBORN_CHILD_COUNT = 1;
 export const FAILED_START_FIRST_JOIN_TIMEOUT_S = 5;
