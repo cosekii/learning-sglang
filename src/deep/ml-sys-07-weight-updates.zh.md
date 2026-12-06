@@ -46,7 +46,7 @@ $$R=7.047\ \text{s}/0.000597\ \text{s}\approx11{,}800$$
 - 三张卡画出备选路线，每张都有 deployment 行。Co-locate 把训练和推理放进同一资源组，disaggregated 把它们分放不同资源组。
 - 磁盘卡支持两种部署。卡上的 `checkpoint` 是存好的权重，依次播放三个动作：保存 v1、读取 checkpoint、让每个 worker 装入自己那份。
 - 数值路线仅限 disaggregated。位置路线提醒：它的 co-locate 形式可能需要大幅修改 rollout。
-- `SPMD` 是 Single Program, Multiple Data，也就是每个 rank 都运行同一程序。原文说 tensor 路线的 co-locate 形式会为了严格 SPMD 而侵入 rollout，并没有说 tensor 路线仅限 disaggregated。
+- 图下这行解释 `SPMD`：每个 rank 都运行同一程序。原文说 tensor 路线的 co-locate 形式会为了严格 SPMD 而侵入 rollout，并没有说 tensor 路线仅限 disaggregated。
 - 第二张和第三张卡只标明传什么。第 3 步和第 4 步再命名并展开它们的机制。
 - 三张卡都是蓝色，因为它们都是权重交接路线。部署方式决定一次更新能选哪条。
 

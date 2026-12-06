@@ -56,13 +56,14 @@
     mobile: [
       { title: 'DISK · CHECKPOINT', titleZh: '磁盘 · CHECKPOINT', body: 'save → read → load own part', bodyZh: '保存 → 读取 → 装入自己那份', body2: 'deployment: co-locate + disaggregated', body2Zh: '部署：co-locate 或 disaggregated', tone: 'blue' },
       { title: '2 · SEND VALUES', titleZh: '2 · 传权重数值', body: 'weight values · Step 3 explains', bodyZh: '权重数值 · 第 3 步展开', body2: 'deployment: disaggregated only', body2Zh: '部署：仅限 disaggregated', tone: 'blue' },
-      { title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', body: 'weight locations · Step 4 explains', bodyZh: '权重位置 · 第 4 步展开', body2: 'co-locate: may change rollout', body2Zh: 'co-locate：可能要改 rollout', tone: 'blue' },
+      { title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', body: 'weight locations · Step 4 explains', bodyZh: '权重位置 · 第 4 步展开', body2: 'co-locate: SPMD may intrude', body2Zh: 'co-locate：SPMD 可能要改 rollout', tone: 'blue' },
     ],
     formulas: [
       { en: 'checkpoint = saved weights', zh: 'checkpoint = 存好的权重' },
       { en: 'save → read → load own part', zh: '保存 → 读取 → 装入自己那份' },
       { en: 'co-locate = same resource group', zh: 'co-locate = 同一资源组' },
       { en: 'disaggregated = separate resource groups', zh: 'disaggregated = 不同资源组' },
+      { en: 'SPMD = same program on every rank', zh: 'SPMD = 每个 rank 都运行同一程序' },
     ],
   }, {
     caption: 'Training rank 0 broadcasts each full weight tensor. Each inference rank keeps and loads its part.',
@@ -253,7 +254,7 @@
   const cur = $derived(steps[step]);
   const bucketState = $derived(BUCKET_STATES[Math.min(Math.max(phase - 1, 0), BUCKET_STATES.length - 1)]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [560, 500, 510, 620, 850, 640, 720, 640][step] : [440, 460, 460, 500, 660, 490, 650, 500][step]);
+  const H = $derived(phone ? [560, 500, 510, 620, 850, 640, 720, 640][step] : [440, 470, 460, 500, 660, 490, 650, 500][step]);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -354,7 +355,7 @@
         {#each [
           { x: 30, at: 0, title: '1 · DISK', titleZh: '1 · 磁盘', name: 'checkpoint', detail: 'saved weights', detailZh: '存好的整套权重', flow: 'save v1 checkpoint', flowZh: '保存 v1 checkpoint', end: 'read checkpoint', endZh: '读取 checkpoint', end2: 'load own part', end2Zh: '装入自己那份', deployment: 'co-locate + disaggregated', deploymentZh: 'co-locate 或 disaggregated' },
           { x: 265, at: 3, title: '2 · SEND VALUES', titleZh: '2 · 传权重数值', name: 'weight values', detail: 'Step 3 explains this route', detailZh: '第 3 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '', deployment: 'disaggregated only', deploymentZh: '仅限 disaggregated' },
-          { x: 500, at: 4, title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', name: 'weight locations', detail: 'Step 4 explains this route', detailZh: '第 4 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '', deployment: 'co-locate: may change rollout', deploymentZh: 'co-locate：可能要改 rollout' },
+          { x: 500, at: 4, title: '3 · SEND LOCATIONS', titleZh: '3 · 传权重位置', name: 'weight locations', detail: 'Step 4 explains this route', detailZh: '第 4 步命名并展开', flow: '', flowZh: '', end: '', endZh: '', end2: '', end2Zh: '', deployment: 'co-locate: SPMD may intrude', deploymentZh: 'co-locate：SPMD 可能要改 rollout' },
         ] as route, i}
           <g opacity={phase >= route.at ? 1 : 0}>
             <rect x={route.x} y="88" width="190" height="282" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -379,8 +380,9 @@
           </g>
         {/each}
         <g opacity={phase >= 5 ? 1 : 0}>
-          <text x="360" y="405" text-anchor="middle" class="small strong">{t("Disk: save checkpoint → read it → load each worker's own part", '磁盘：保存 checkpoint → 读取 → 各 worker 装入自己那份')}</text>
-          <text x="360" y="434" text-anchor="middle" class="small">{t('Blue = handoffs · co-locate = same group · disaggregated = separate groups', '蓝 = 权重交接 · co-locate = 同组 · disaggregated = 不同组')}</text>
+          <text x="360" y="395" text-anchor="middle" class="small strong">{t("Disk: save checkpoint → read it → load each worker's own part", '磁盘：保存 checkpoint → 读取 → 各 worker 装入自己那份')}</text>
+          <text x="360" y="420" text-anchor="middle" class="small">{t('Blue = handoffs · co-locate = same group · disaggregated = separate groups', '蓝 = 权重交接 · co-locate = 同组 · disaggregated = 不同组')}</text>
+          <text x="360" y="444" text-anchor="middle" class="small">{t('SPMD = every rank runs the same program', 'SPMD = 每个 rank 都运行同一程序')}</text>
         </g>
       {:else if step === 2}
         <rect x="35" y="86" width="310" height="235" rx="12" fill="var(--bg)" stroke="var(--line)" />

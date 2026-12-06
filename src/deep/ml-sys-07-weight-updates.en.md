@@ -46,7 +46,7 @@ Sources: `Awesome-ML-SYS-Tutorial/sglang/latency-accelerate-for-weight-updates/r
 - The three cards map alternative routes and each has a deployment row. Co-locate puts training and inference in one resource group; disaggregated places them in separate resource groups.
 - The disk card supports both deployments. It names a `checkpoint`, meaning saved weights, then plays three actions in order: save `v1`, read the checkpoint and load each worker's own part.
 - The values card is disaggregated only. The locations card warns that its co-located form can require intrusive rollout changes.
-- `SPMD` means Single Program, Multiple Data: every rank runs the same program. The source says the tensor route's co-located form can intrude on rollout to meet strict SPMD. It does not say the tensor route is disaggregated only.
+- The bottom line defines `SPMD`: every rank runs the same program. The source says the tensor route's co-located form can intrude on rollout to meet strict SPMD. It does not say the tensor route is disaggregated only.
 - The second and third cards identify what they carry. Steps 3 and 4 name and explain their mechanisms.
 - All three cards are blue because they are weight handoffs. Deployment limits which one an update can choose.
 

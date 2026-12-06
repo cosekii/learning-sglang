@@ -9,7 +9,18 @@
 - **硬门（最终树）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**；第 4 步 readability **0**；`deep-check 11`、`zh-check 11` 全过；英文章级、中文整章、中文第 4 步三宽度 `mobile` 均 no layout breaks；`git diff --check` 通过。复看：`npx astro dev --background`，`http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=4`。下一单元按 direction 接 **Voxt-78**。
 
 **本轮总结（≤5 行）**：lane d 把第 4 事件改成「请求删除／REQUEST DELETE」，桌面、手机、ARIA、双语 deep、MDX 与 transcript 同步，不再声称文件马上删掉。审计改用屏幕矩形对 SVG 与视口，并加 `1 · OFFSCREEN` 负控；16 runs、四相位、8 drawers、0 failures、exit 0。冷读记录 7 个问题；R1 重评为 2/2，R2 仍 1/2（本步仍合并服务器一生与删除链），合计 11/12。图片复核因无图像模型未做，仅 tesseract eng + DOM 几何；Voxt-77 保持开放，R2 的拆步建议留给协调人。
+---
 
+## 2026-12-06 11:51 PST · lane k2 · ML-78：Chapter 7 Steps 2–3 把 tensor 的 SPMD 约束放上舞台
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `e2733fcc44a66b3d022447e4c51bdd761fa174b3`，工作树干净。按 direction 只处理 P1 **ML-78**，不改 ML-79／80、ML-108～117、其他章、其他书、第 1 本受保护英文或 `.bot/memory/`，也不再改动 c472ac69／d560050b 所在的 ML-107 线。现有 `f64a4cb9` 已给三张卡加 deployment 行，Step 3 也已有 `disaggregated only`；本轮只补仍藏在 deep 与出处文字里的 **tensor co-locate SPMD 侵入性及同屏白话**，不重复重画已有路线。
+- **教程改动**：Step 2 的 tensor 卡在桌面与手机改为 `co-locate: SPMD may intrude`／「co-locate：SPMD 可能要改 rollout」。桌面末相新增 `SPMD = every rank runs the same program`，手机公式区新增同一含义的短句；双语 deep 同步说明这行就在图上。为放下桌面新增行，Step 2 H 从 460 调至 470，三条底部说明移到 y=395／420／444。Step 3 不改内容，保留并复验 `deployment: disaggregated only · separate training and inference resource groups`。没有新增性能数字、耗时或部署结论。
+- **定向证据**：`.bot/out/ml78-deployment-audit.mjs` 覆盖英中 × 1440 桌面／390 手机 × Steps 2／3，共 **8 个终态、`failures=[]`**；逐一断言 disk 的 `co-locate + disaggregated`、distributed 的 `disaggregated only`、tensor 的 SPMD 约束、SPMD 白话、counter 和 final phase。初次探针把浏览器字符串里的 `\s` 少转义一层，并混用了桌面与手机的不同 SPMD 短句，已修正采集器后重跑；这些探针误报没有驱动教程改动。复跑：`BASE=http://localhost:4761/learning-sglang node .bot/out/ml78-deployment-audit.mjs`。
+- **硬门（最终树）**：`npm run build` **100 页**通过。`BOOK=ml-sys ONLY=7 npm run transcript -- http://localhost:4761/learning-sglang` 连续两次均为 **8 步、0 flags**，生成 transcript 只新增 tensor 的 SPMD 行及其白话；`transcript/README.md` 的 generator churn 已还原。Steps 2／3 readability 各 **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 07` 为 **8 步 ok**；`BASE=http://localhost:4761/learning-sglang BOOK=ml-sys ONLY=7 node scripts/zh-check.mjs .bot/out/ml78-zh-check` 为 **all clear**。英文章级、中文 Step 2、中文 Step 3 的 360／390／430 px mobile 均为 **no layout breaks**。`git diff --check` 通过。
+- **证据边界与剩余**：代表图 `.bot/out/ml78-shots/step2.png`、`step3.png` 与 `.bot/out/ml78-phone/step2.png` 已生成。当前模型无 PNG 图像输入，未目检，不声称视觉通过；**视觉冷读、原十二项 #4／#5、真实儿童冷读和主人验收仍未做**，不记 24/24，不改历史分。未运行真实 SGLang、模型、GPU、benchmark、CI 或全站回归。**ML-78 保持开放，等协调固定复审，不自行关闭。**下一单元按次序核 ML-79。
+- **复看与提交**：自起 **4761** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4761`，打开 `http://localhost:4761/learning-sglang/ml-sys/ch/07-weight-updates/?step=2`，再看 Step 3。组件、双语 deep、生成 transcript、定向探针和本报告在同一提交 `[k2] Show SPMD limit on ML 7 tensor route (ML-78)` 中推往 `origin/tutorials`；提交 SHA 以本次 Git 元数据和本轮回复为准。
+
+**本轮总结（≤5 行）**：lane k2 处理 ML Systems Chapter 7 的 ML-78，Step 2 现在同屏给出 tensor 的 co-locate SPMD 约束及白话，Step 3 的 disaggregated-only 约束复验通过。英中桌面／手机 8 个终态 0 failures；build 100 页、transcript 两次 0 flags、readability／deep-check／zh-check／mobile／diff check 全过。组件、deep、transcript、探针和报告同批提交；视觉冷读未做，ML-78 不自行关闭，下一项核 ML-79。
 ---
 
 ## 2026-12-06 11:30 PST · lane d · Voxt-77 复核整改：手机纵向预算、颜色语义、ARIA 与审计矩阵
