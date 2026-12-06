@@ -135,6 +135,9 @@
     ['openingMillis', '2000'],
     ['mainLanguage', '""'],
   ];
+  const memoryPage = $derived(
+    pageLines.map(([k, v]) => [k, k === 'keepAudio' && phase >= 2 ? 'false' : v] as [string, string]),
+  );
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -217,8 +220,8 @@
           {#if phase >= 1}
             <rect x="300" y="70" width="404" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="316" y="94" class="label blue">{t('IN MEMORY · a copy of the page', '在内存里 · 整张纸的副本')}</text>
-            {#each pageLines as [k, v], i}
-              <text x="316" y={124 + i * 21} class="mono">{k}: {v}</text>
+            {#each memoryPage as [k, v], i}
+              <text x="316" y={124 + i * 21} class="mono" fill={phase >= 2 && k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
             {/each}
           {/if}
           {#if phase >= 2}
@@ -230,16 +233,16 @@
           {#if phase >= 3}
             <rect x="380" y="252" width="324" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="396" y="276" class="label blue">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
-            {#each defaults as [k], i}
-              <text x="396" y={304 + i * 20} class="mono" fill="var(--fg)">{k}</text>
+            {#each memoryPage as [k, v], i}
+              <text x="396" y={304 + i * 20} class="mono" fill={k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
             {/each}
             <line x1="316" y1="288" x2="372" y2="288" stroke="var(--muted)" stroke-width="2" marker-end="url(#sp-arrow)" />
           {/if}
           {#if phase >= 4}
             <rect x="16" y="420" width="688" height="92" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
             <text x="34" y="446" class="label">{t('EDIT THE DATABASE WHILE IT RUNS', '运行期间直接改数据库')}</text>
-            <text x="34" y="474" class="detail">{t('Voxt reads the page only at start, so it does not see the change.', 'Voxt 只在启动时读这张纸，所以看不到这个改动。')}</text>
-            <text x="34" y="496" class="detail">{t('The next change from the app writes the whole page and overwrites it.', '下一次从 app 改动会把整张纸写回，把它盖掉。')}</text>
+            <text x="34" y="472" class="mono" fill="var(--eos)">{t('someone edits it: mainLanguage "en"', '有人直接改：mainLanguage "en"')}</text>
+            <text x="34" y="496" class="detail">{t('Voxt read the page only at start, so it never sees this; the next save writes "zh" back.', 'Voxt 只在启动时读过这张纸，看不到这个改动；下一次保存会写回 "zh"。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/service.go (Open, Update).', '出处：settings/service.go（Open、Update）。')}</text>
         {:else}
@@ -249,8 +252,8 @@
           {#if phase >= 1}
             <rect x="12" y="144" width="276" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="28" y="168" class="label blue">{t('IN MEMORY · A COPY', '在内存里 · 副本')}</text>
-            {#each pageLines as [k, v], i}
-              <text x="28" y={196 + i * 22} class="mono">{k}: {v}</text>
+            {#each memoryPage as [k, v], i}
+              <text x="28" y={196 + i * 22} class="mono" fill={phase >= 2 && k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
             {/each}
           {/if}
           {#if phase >= 2}
@@ -261,13 +264,13 @@
           {#if phase >= 3}
             <rect x="12" y="412" width="276" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="28" y="436" class="label blue">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
-            {#each defaults as [k], i}
-              <text x="28" y={464 + i * 20} class="mono">{k}</text>
+            {#each memoryPage as [k, v], i}
+              <text x="28" y={464 + i * 20} class="mono" fill={k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
             {/each}
           {/if}
           {#if phase >= 4}
-            <text x="28" y="586" class="detail">{t('an edit made in the database meanwhile is not seen;', '运行期间直接改数据库不会被看到；')}</text>
-            <text x="28" y="606" class="detail">{t('the next change overwrites it', '下一次改动会把它盖掉')}</text>
+            <text x="28" y="586" class="mono" fill="var(--eos)">{t('someone edits it: mainLanguage "en"', '有人直接改：mainLanguage "en"')}</text>
+            <text x="28" y="606" class="detail">{t('Voxt never sees it; the next save writes "zh" back.', 'Voxt 看不到；下一次保存写回 "zh"。')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Open, Update.', '出处：Open、Update。')}</text>
         {/if}

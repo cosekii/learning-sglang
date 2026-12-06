@@ -8234,3 +8234,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：仍为 **Voxt-67（设置页对象不变值）**，一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 第四轮修 **Voxt-66**：caption／舞台／ARIA／deep／MDX 收窄到「正常日志行」，并补豆包异常文本帧路径（`stream.go:92-95` 前 200 字节 → `run.go:432-437` 警告行，`redact.Text` 不去普通文字），探针加源码级反例断言；issue 行改成「issue 里的诊断裁到 5000 字节」；矩阵按每 run 四状态改为 **24 状态**。build 97、transcript 0 flags、readability／deep-check 16／zh-check／mobile 全过，探针 `ALL PASS`。视觉 R6 与 #4／#5 仍 unrun，Voxt-66 不关闭；下一单元 Voxt-67。
+
+## 2026-12-06 · lane d · Voxt-67：设置页对象随 phase 迁移
+
+- **触发与范围**：复审 `Voxt-67`（P1 · 26/2）：`pageLines` 永远为 `keepAudio:true`，另一张说明卡才写 `true→false`，写回区又只列 key；要求引入随 phase 变化的同一页对象，先改内存值，再写回全部 `key:value`，最后展示外部编辑被覆盖。开始 HEAD＝`origin/tutorials`＝`4c16c687`，工作树干净。
+- **① 同一页对象随 phase 迁移**：在 `SettingsPage.svelte` 加 `memoryPage = $derived(pageLines.map(...))`：`keepAudio` 在 `phase >= 2` 时变为 `false`，其余值不变。Step 2（`step === 1`）的「IN MEMORY」副本和「WRITE BACK」区都改用 `memoryPage`；内存副本在拨开关的 phase 2 当场变 `keepAudio: false` 并标强调色，说明卡不再单独宣称迁移。
+- **② 写回显示全部 key:value**：写回区从只列 `defaults` 的 key 改为按 `memoryPage` 列 `key: value`，读者能看到整张纸（`keepHistory`/`keepAudio`/`scale`/`openingMillis`/`mainLanguage`）一起写回，`keepAudio` 标强调色。
+- **③ 外部编辑写具体反例**：phase 4 的虚线框不再只写泛泛一句，改为「someone edits it: mainLanguage "en"」→「Voxt read the page only at start, so it never sees this; the next save writes "zh" back.」桌面与手机同义。ARIA 与双语 deep 早已写「switch changes in memory、whole page written back」，文字不改；MDX 第 2 步说明也与舞台一致，不改。
+- **机械证据（positional URL）**：`npx astro build` **97 页**（本 lane 的 `node_modules` 是协调人受保护 checkout 的软链，Vite cache 写入被 EPERM 拒绝；用临时 `astro.buildcheck.mjs` 把 `cacheDir` 指到本工作树的 `.vite-buildcache` 后构建，构建完已删临时配置与缓存）；`BOOK=voxt ONLY=26 npm run transcript` 7 步 **0 flag**，Step 2 末相台上有 `keepAudio: false` 的内存副本与整页 `key: value` 写回；`readability` 7 步 0 问题；`deep-check 26` ok；`zh-check` all clear；`mobile` 360／390／430 px **no layout breaks**。截图 `.bot/out/d-voxt26-s2/`（desktop、midphase、phone）。
+- **边界与未闭环**：本模型无图像输入，**视觉 R6 与 #4／#5 仍 unrun**；需要可读图的复审或主人目检 `.bot/out/d-voxt26-s2/` 的 `s2-desktop.png`／`s2-midphase.png`／`s2-phone.png`。Voxt-67 不关闭。未跑全站回归、真实 Voxt、辅助技术或主人最终验收；自起 preview server 已关，自起 Chrome 已清。
+- **下一步**：**Voxt-68（17/2 成功读取后仍执行失败专用的复制 fallback）**，一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-67**：Step 2 用随 phase 变化的同一页对象，`keepAudio` 在拨开关时于内存副本里 `true→false`，写回区改为整页 `key: value`，并给出外部改 DB 被下一次保存覆盖的具体反例。build 97、transcript ONLY=26 0 flag、readability／deep-check／zh-check／mobile 全过。视觉 R6 与 #4／#5 仍 unrun，Voxt-67 不关闭；下一单元 Voxt-68。
