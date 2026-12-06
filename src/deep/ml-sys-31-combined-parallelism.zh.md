@@ -1,0 +1,41 @@
+## 第 1 步 · 32 张 GPU，不是 1,024 张
+
+**一句话。** DeepSeek-V3 的 prefill 让 attention 和 MoE 共用同 32 张物理 GPU。
+
+### 图上是什么
+
+- 左面板把 TP4、DP8 和 EP32 三个布局名字相乘，得到错误的硬件数 1,024。
+- 右面板从四个节点、每节点八张 GPU 开始。TP4 × DP8 形成 32 张 attention GPU；EP32 随后又让同 32 张卡承担 expert 工作。
+- 32 张小卡就是物理 GPU。布局标签改变时，小卡的位置不动。
+- 蓝色表示实际部署，红色表示错误的标签相乘。
+
+### 公式 + 符号表
+
+$$G=N\times8=T\times D=E,\qquad W=T\times D\times E$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $G$ | prefill 部署里的物理 GPU 数 | 报告中的四个节点 |
+| $N$ | 节点数 | 最小 prefill 单元为四个 |
+| $T$ | attention 的 tensor parallel 度 | TP4 |
+| $D$ | attention 的 data parallel 度 | DP8 |
+| $E$ | expert parallel 度 | EP32 |
+| $W$ | 把所有布局名字相乘的错误结果 | 只作为被否决的算式展示 |
+
+### 代入图上的数
+
+$$G=4\times8=32,\qquad T\times D=4\times8=32,\qquad E=32$$
+
+$$W=4\times8\times32=1{,}024,\qquad W/G=1{,}024/32=32$$
+
+朴素乘积多算出 32 倍的 GPU。它错在这些名字描述的是同一批硬件上不同模型部分的分工。
+
+### 说明
+
+Tensor Parallelism（TP）拆分一次 attention 计算，Data Parallelism（DP）把不同请求分给 attention 组，Expert Parallelism（EP）把 MoE expert 分到不同 GPU。本书第 27 章第 3–6 步已经展示 DP Attention 如何收集激活做共享计算，第 29 章第 2–6 步已经跟随 token 走完 EP。它们可以在同一批 GPU 上重叠。
+
+### 接下来
+
+第 2 步组成八个 attention 组，每组放四张物理 GPU。
+
+出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6，`course-material/ch/part3/第4章_横向扩展.md`。

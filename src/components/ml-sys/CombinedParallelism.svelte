@@ -1,0 +1,137 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { COMBINE_PREFILL as P, COMBINE_DECODE as D, COMBINE_COUNTS as C } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: `Prefill uses ${C.prefillGpus} GPUs, not ${C.prefillNaiveProduct.toLocaleString()}: attention and MoE share them.`,
+    captionZh: `prefill 用 ${C.prefillGpus} 张 GPU，不是 ${C.prefillNaiveProduct.toLocaleString()} 张。attention 和 MoE 共用它们。`,
+    title: 'Thirty-two GPUs, not 1,024', titleZh: '32 张 GPU，不是 1,024 张',
+    mobileTitle: '32 GPUs, not 1,024', mobileTitleZh: '32 张，不是 1,024 张',
+    foot: 'DeepSeek-V3 report §3.4.1 · deployment counts, not a benchmark.',
+    footZh: 'DeepSeek-V3 报告 §3.4.1 · 部署数量，不是性能测量。',
+    mobileFoot: 'Reported deployment · not a benchmark.', mobileFootZh: '公开部署 · 不是性能测量。',
+    phaseCount: 4, desktopH: 650, phoneH: 790,
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1250, REST_MS = 3000;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  const repeats = (index: number) => index === 0;
+  $effect(() => {
+    const count = steps[step].phaseCount;
+    const repeating = repeats(step);
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      if (repeating) {
+        const ms = count * PHASE_MS + REST_MS;
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const gpuIds = Array.from({ length: C.prefillGpus }, (_, i) => i);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+
+      {#if step === 0}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Prefill · attention + MoE', 'prefill · attention 和 MoE') : t('DeepSeek-V3 prefill · one deployment, two model parts', 'DeepSeek-V3 prefill · 一套部署，两个模型部分')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('physical deployment', '实际部署')} <tspan fill="var(--eos)">■</tspan> {t('rejected calculation', '被否决的计算')}</text>
+
+        <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 320} height={phone ? 250 : 430} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y="150" class="small strong">{t('NAIVE LABEL PRODUCT', '把布局名字直接相乘')}</text>
+        <text x={phone ? 34 : 46} y="182" class="tiny">{t('Different model parts, same hardware', '不同模型部分，同一批硬件')}</text>
+        <text data-naive-count x={phone ? 150 : 190} y={phone ? 245 : 275} text-anchor="middle" class="equation" fill="var(--eos)">TP{P.tp} × DP{P.dp} × EP{P.ep}</text>
+        <text x={phone ? 150 : 190} y={phone ? 285 : 325} text-anchor="middle" class="equation" fill="var(--eos)">= {C.prefillNaiveProduct.toLocaleString()} {t('GPUs', '张 GPU')}</text>
+        <text x={phone ? 150 : 190} y={phone ? 320 : 370} text-anchor="middle" class="small">{t('This counts labels, not physical cards.', '算到的是标签，不是物理卡。')}</text>
+        <g opacity={phase >= 3 ? 1 : 0}>
+          <line x1={phone ? 48 : 60} y1={phone ? 218 : 235} x2={phone ? 252 : 320} y2={phone ? 305 : 345} stroke="var(--eos)" stroke-width="4" />
+          <text x={phone ? 150 : 190} y={phone ? 350 : 425} text-anchor="middle" class="small strong" fill="var(--eos)">{t('REJECTED', '否决')}</text>
+        </g>
+
+        <rect x={phone ? 18 : 370} y={phone ? 395 : 120} width={phone ? 264 : 320} height={phone ? 330 : 430} rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 386} y={phone ? 425 : 150} class="small strong">{t('PHYSICAL DEPLOYMENT', '实际物理部署')}</text>
+        <text x={phone ? 34 : 386} y={phone ? 453 : 182} class="tiny">{P.nodes} {t('nodes', '个节点')} × {P.gpusPerNode} {t('GPUs per node', '张卡每节点')} = {C.prefillGpus}</text>
+        <g data-layout-role={phase >= 2 ? 'attention-and-moe' : phase >= 1 ? 'attention' : 'nodes'}>
+          {#each gpuIds as id}
+            {@const columns = phone ? 8 : 8}
+            {@const cellW = phone ? 27 : 31}
+            {@const cellH = phone ? 18 : 27}
+            {@const x = (phone ? 34 : 386) + (id % columns) * (phone ? 28 : 32)}
+            {@const y = (phone ? 475 : 215) + Math.floor(id / columns) * (phone ? 22 : 34)}
+            <rect data-prefill-gpu={id} x={x} {y} width={cellW} height={cellH} rx="3" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + cellW / 2} y={y + (phone ? 13 : 18)} text-anchor="middle" class="gpu">g{id}</text>
+          {/each}
+        </g>
+        <text x={phone ? 150 : 530} y={phone ? 680 : 385} text-anchor="middle" class="small strong" opacity={phase >= 1 ? 1 : 0}>attention · TP{P.tp} × DP{P.dp} = {C.prefillAttentionGpus}</text>
+        <text data-prefill-shared x={phone ? 150 : 530} y={phone ? 708 : 425} text-anchor="middle" class="small strong" opacity={phase >= 2 ? 1 : 0}>MoE · EP{P.ep} = {t('the same', '同样')} {C.prefillGpus}</text>
+        <text x={phone ? 150 : 530} y={phone ? 745 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{C.prefillGpus} {t('physical GPUs', '张物理 GPU')}</text>
+        <text x={W / 2} y={phone ? 765 : 580} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which four GPUs form one attention group?', '哪四张 GPU 组成一个 attention 组？')}</text>
+      {/if}
+
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 12px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 18px; font-weight: 650; fill: var(--fg); }
+  .equation { font-family: var(--mono); font-size: 21px; font-weight: 650; }
+  .gpu { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  @media (min-width: 601px) {
+    .footnote { font-size: 12px; }
+    figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    .gpu { font-size: 10px; }
+  }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 11px; }
+    .tiny { font-size: 11px; }
+    .result { font-size: 14px; }
+    .equation { font-size: 17px; }
+  }
+</style>

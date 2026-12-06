@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 31-combined-parallelism
+---
+import CombinedParallelism from '../../../components/ml-sys/CombinedParallelism.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-31-combined-parallelism');
+
+<CombinedParallelism client:load {...mlSysNeighbors('31-combined-parallelism')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses the minimum DeepSeek-V3 prefill deployment: four nodes with 32 GPUs. Attention uses TP4 with Sequence Parallelism and DP8; MoE uses EP32. Thus TP4 × DP8 counts the same 32 physical GPUs that EP32 uses. Multiplying all three names gives 1,024, which counts labels rather than hardware. The source is DeepSeek-V3 Technical Report v2 §3.4.1. The combination rule comes from zero-to-sglang Part III Chapter 4 §6, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用 DeepSeek-V3 的最小 prefill 部署：4 个节点，共 32 张 GPU。attention 使用带 Sequence Parallelism 的 TP4 和 DP8，MoE 使用 EP32。因此，TP4 × DP8 得到的 32 张物理 GPU，也正是 EP32 使用的 32 张。把三个名字全部相乘得到 1,024，算的是标签而不是硬件。来源为 DeepSeek-V3 Technical Report v2 §3.4.1。组合规则来自 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6。
+
+延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
+
+</details>

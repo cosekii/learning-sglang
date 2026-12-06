@@ -1309,3 +1309,46 @@ if (PP_HANDOFFS.smallerDeliveries !== PP_HANDOFFS.originalDeliveries * 2) {
 if (PP_PREFILL_CHUNKS.length !== 4) {
   throw new Error('Pipeline prefill example drifted');
 }
+
+// Chapter 31: DeepSeek-V3 Technical Report v2 §3.4 deployment units.
+export const COMBINE_PREFILL = {
+  nodes: 4,
+  gpusPerNode: 8,
+  tp: 4,
+  dp: 8,
+  ep: 32,
+  originalExpertsPerGpu: 8,
+  redundantExpertsPerGpu: 1,
+  redundantExperts: 32,
+  rebalanceMinutes: 10,
+  denseTp: 1,
+};
+export const COMBINE_DECODE = {
+  nodes: 40,
+  gpusPerNode: 8,
+  tp: 4,
+  dp: 80,
+  ep: 320,
+  expertsPerGpu: 1,
+  redundantOrSharedGpus: 64,
+};
+export const COMBINE_COUNTS = {
+  prefillGpus: COMBINE_PREFILL.nodes * COMBINE_PREFILL.gpusPerNode,
+  prefillAttentionGpus: COMBINE_PREFILL.tp * COMBINE_PREFILL.dp,
+  prefillNaiveProduct: COMBINE_PREFILL.tp * COMBINE_PREFILL.dp * COMBINE_PREFILL.ep,
+  prefillOriginalExpertInstances: COMBINE_PREFILL.ep * COMBINE_PREFILL.originalExpertsPerGpu,
+  prefillRedundantInstances: COMBINE_PREFILL.ep * COMBINE_PREFILL.redundantExpertsPerGpu,
+  prefillExpertInstances: COMBINE_PREFILL.ep * (COMBINE_PREFILL.originalExpertsPerGpu + COMBINE_PREFILL.redundantExpertsPerGpu),
+  decodeGpus: COMBINE_DECODE.nodes * COMBINE_DECODE.gpusPerNode,
+  decodeAttentionGpus: COMBINE_DECODE.tp * COMBINE_DECODE.dp,
+  decodeNaiveProduct: COMBINE_DECODE.tp * COMBINE_DECODE.dp * COMBINE_DECODE.ep,
+};
+if (COMBINE_COUNTS.prefillGpus !== 32 || COMBINE_COUNTS.prefillAttentionGpus !== 32 || COMBINE_COUNTS.prefillNaiveProduct !== 1024) {
+  throw new Error('Combined prefill GPU arithmetic drifted');
+}
+if (COMBINE_COUNTS.prefillOriginalExpertInstances !== 256 || COMBINE_COUNTS.prefillRedundantInstances !== 32 || COMBINE_COUNTS.prefillExpertInstances !== 288) {
+  throw new Error('Combined prefill expert arithmetic drifted');
+}
+if (COMBINE_COUNTS.decodeGpus !== 320 || COMBINE_COUNTS.decodeAttentionGpus !== 320 || COMBINE_COUNTS.decodeNaiveProduct !== 102400) {
+  throw new Error('Combined decode GPU arithmetic drifted');
+}
