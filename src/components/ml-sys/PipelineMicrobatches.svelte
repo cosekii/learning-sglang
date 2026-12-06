@@ -449,8 +449,9 @@
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
-    figure[data-animation-step="6"] :is(.label, .tiny, .small, .footnote) { font-size: 18px; }
-    figure[data-animation-step="7"] :is(.label, .tiny, .small, .footnote) { font-size: 16px; }
+    figure[data-animation-step="6"] :is(.label, .tiny, .small, .footnote, .result) { font-size: 18px; }
+    figure[data-animation-step="7"] :is(.label, .small, .footnote) { font-size: 17px; }
+    figure[data-animation-step="7"] .tiny { font-size: 16px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
