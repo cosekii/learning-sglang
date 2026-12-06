@@ -138,19 +138,20 @@ Step 7 draws that last layer: how far a change has travelled — merged code, a 
 
 ### On the stage
 
-- Four rungs appear one at a time, lowest first: **CODE MERGED** — a change lands in the source; **BETA** — a prerelease built from a merge and not tested like a stable release; **STABLE** — `voxt-v2.1.4`, published 2026-11-26; **YOUR MAC** — a person tries it with their own apps and microphone. The last rung is dashed: this book did not run it.
-- A line under the ladder says a lower rung proves nothing about the one above it.
-- The visible closing question, which Chapter 17 answers: what can Voxt do with text you already have?
+- Four rows appear one at a time, lowest first: **CODE MERGED** — example "a change lands", state "in source"; **BETA** — the tag `voxt-v2.1.5-beta.20261129.152`, state "in beta"; **STABLE** — `voxt-v2.1.4 · 2026-11-26`, state "released"; **YOUR MAC** — "your apps, your mic", a dashed row, state "not run". A label above the rows says they are separate examples, not one change's history.
+- A **PROOF RECORD** beside the rows is one object whose fields change as each row arrives: `in source`, `in a beta`, `in a release`, `on your Mac` each go from `—` to a value, and the `VERDICT` line moves from "nothing yet" to "still open · your Mac not run". Filling a lower field never fills a higher one.
+- A line under the records: a lower level proves nothing about a higher one.
+- The final lines recap the chapter as four rules — code tests 515 files on every station; samples 31 synthetic recordings and real voices score worse; the real-Mac manual is listed but not run; each release level needs its own proof — then ask the Chapter 17 question: what can Voxt do with text you already have?
 
 ### Why each rung is separate
 
 The versions are examples of each level, not the history of one change. The chapter's pinned release read (2026-11-30T00:56Z) recorded stable `voxt-v2.1.4` (2026-11-26, release run head `5e0a40ff4823`) and the then-latest prerelease `voxt-v2.1.5-beta.20261129.152`, built from the merge of #4819. That beta is newer than that stable, so the ladder orders kinds of evidence, not one change's steps.
 
-A stable release is a `voxt-vX.Y.Z` tag that the release workflow builds, signs and notarises and publishes to a GitHub Release (`Voxt/docs/release.md:3`). That Release is also the update feed (`Voxt/docs/release.md:47,136`), so publishing changes what the next update check can find: an app checks every 24 hours by default, and the user can turn checks off (`Voxt/updates.go:68-74,179-209`). Finding it is not installing it: installation is manual by default (`Voxt/updates.go:4-6,179-209`), and a restart finishes it (`Voxt/updates.go:245-253`).
+A stable release is a `voxt-vX.Y.Z` tag that the release workflow builds, signs and notarises and publishes to a GitHub Release (`Voxt/docs/release.md:3`). That Release is the update feed (`Voxt/docs/release.md:47,136`). Publishing changes what the next check can find; it does not install anything. The update plugin checks once a day in the background, installation is manual by default, and a restart finishes it (`Voxt/docs/release.md:404-410`); the app exposes these as `setAutoCheck`, `setAutoInstall` and `relaunch` (`Voxt/updates.go:218-224,252-256,290-300`).
 
-Merged code with no release is not in the stable update feed. It can still reach users through the beta channel: the beta workflow builds a prerelease from every merge to main (`Voxt/docs/release.md:123`), and an app with the beta switch on installs it the same way. So "merged" means "not in a stable release", not "in no user's hands".
+Merged code with no release is not in the stable update feed. It can still reach users through the beta channel: the beta workflow builds a prerelease from each main merge that changes Voxt, the MLX runtime, or the listed CI/workflow files (`Voxt/docs/release.md:123`), and an app with the beta switch on installs it under the same check, install and restart rules. So "merged" means "not in a stable release", not "no user can get it".
 
-The top rung is the manual's real-Mac checks (Step 4): a person on their own Mac, with their own apps, permission dialogs, key listener and microphone. This book lists that checklist but did not run it, so the rung is dashed, not solid.
+The top row is the manual's real-Mac checks (Step 4): a person on their own Mac, with their own apps, permission dialogs, key listener and microphone. This book lists that checklist but did not run it, so the row is dashed and its state stays "not run".
 
 Not on the stage: the release workflow's build and notarisation steps, the DMG and in-app-update artifacts, and the tag history between the examples. The ladder is a drawn order, not one measurement; every date and tag on it is real.
 
