@@ -87,8 +87,8 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 - A constructed volume trace is revealed as a cursor crosses it, under two lines: the room floor and `floor + 8 dB`.
 - The floor is recomputed at every sample as the 20th percentile of the last 30 s (the low 20% mark). This constructed window assumes the 30 s before it were a quiet room at 0 dB, so the floor is 0 dB and the line is 8 dB. Each bar is one 100 ms level.
-- The first over-line sample only arms the rule; the next three add 100 ms each, so the fourth bar passes the 250 ms hold with 300 ms of binned time at index 7 and is the only speech sample. A low sample returns false and never is speech.
-- The trace is 24 bars of 100 ms, so it covers 2.4 s. The last speech bar is 7, so when the cursor reaches the end the visible quiet is 16 bars × 100 ms = 1.6 s, shown as `quiet so far: 1.6 s`. The stage then makes an explicit time jump, not to scale, to the five-minute state.
+- The first over-line sample only arms the rule; the next three add 100 ms each, so the fourth bar passes the 250 ms hold with 300 ms of binned time at index 7 (the 8th bar) and is the only speech sample. A low sample returns false and never is speech.
+- The trace is 24 bars of 100 ms, so it covers 2.4 s. The last speech sample is index 7 (the 8th bar), so when the cursor reaches the end the visible quiet is 16 bars × 100 ms = 1.6 s, shown as `quiet so far: 1.6 s`. The stage then makes an explicit time jump, not to scale, to the five-minute state.
 - The isolated spike before the run, and the one during the quiet, are loud but not speech.
 - At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
 - Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
@@ -112,8 +112,8 @@ $$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
 | quiet to ask | 5 min | `meetingQuietAsk` |
 | sample spacing | 100 ms | constructed for this stage |
 | trace length | 24 × 100 ms = 2.4 s | constructed for this stage |
-| last speech bar | 7 | this trace |
-| visible quiet | 16 × 100 ms = 1.6 s | cursor end minus bar 7 |
+| last speech sample | index 7 (the 8th bar) | this trace |
+| visible quiet | 16 × 100 ms = 1.6 s | cursor end minus index 7 |
 | time jump | 1.6 s → 5 min, not to scale | drawn explicitly on the stage |
 | prior quiet | 30 s at 0 dB | constructed assumption; the floor is recomputed, not fixed |
 

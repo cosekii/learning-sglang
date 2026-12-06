@@ -8137,3 +8137,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：**Voxt-65（Ch.11 0 文件／1 进程与 9+2 完成条件）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-64**：Ch.24 Step 4 删掉按柱索引归一化的 `quietMin`，末相按真实采样显示「已安静 1.6 秒」，再用 phase 5 的「时间跳到 5 分钟后」和 phase 6 的结束卡片分开时间跳变，柱子的位置不再换算分钟；ARIA 与双语 deep 补 2.4 s 波形、索引 7、1.6 s 和跳变不按比例。build 97 页、transcript 末相三行正确、readability／deep-check 24／zh-check／mobile 全过。视觉 #4／#5 未复评；下一单元 Voxt-65。
+
+## 2026-12-05 · lane d · Voxt-64 收尾：七相高亮框、索引口径与评分
+
+- **触发与范围**：复审在 `eb396912` 指出两处：Step 4 有 7 个相位，但 `motionFrames` 仍只有 5 个，phase 4／5 被夹到未来的结束卡片框；中文把零基索引 7 写成「第 7 根」。开始 HEAD＝`origin/tutorials`＝`eb396912`，工作树干净。只改本章组件、双语 deep、生成 transcript 和本报告。
+- **① 七相高亮**：`motionFrames` 的 Step 4 改为 7 帧：phase 0–3 框住音量波形，phase 4 框住 `quiet so far: 1.6 s`／「已安静 1.6 秒」，phase 5 框住 `time jump → 5 min later`／「时间跳到 5 分钟后」，phase 6 框住 `The meeting ended?`／「会议结束了？」卡片（手机旧帧的 y 也改到卡片真实的 360，不再停在 306）。
+- **② 索引口径**：中英 ARIA 与双语 deep 统一写成 `index 7 (the 8th bar)`／「索引 7（第 8 根）」，表格的 `visible quiet`／「可见安静」来源改为「游标末尾减索引 7」，不再与 16 × 100 ms = 1.6 s 冲突。
+- **③ 焦点矩阵**：新写 `.bot/out/voxt64-focus.mjs`，覆盖 English desktop、中文 desktop、中文 390 × 直开与「前一步→ArrowRight」两入口 = **6 runs**，逐相检查 phase 4／5／6 的 `.motion-focus` 是否真的框住当时变化的文本（quiet 值、jump 标签、结束卡片），并在每相截图。结果 **18 张相位截图、`failures=[]`**，截图在 `.bot/out/voxt64-focus/`。这直接复现了复审指出的 phase 4／5 错框并证明已修。
+- **④ 评分与洞（文本层）**：Step 4 的 R1 是「开会时五分钟没人说话，Voxt 就问会议是不是结束了；图上先看到真实安静 1.6 秒，再跳到五分钟后的卡片。」R1–R5 文本分 **10 / 10**（R2 只引入「安静到五分钟就问」一个新点；R3 的 room floor＝30 秒第 20 百分位、8 dB、0.25 秒、时间跳变都写明；R4 caption 两句、英文每句 ≤15 词、中文 ≤25 字；R5 有 1.6 s 对 5 min、352 对 7 次/1000 分钟、1200 段）。`readability` 24 四步 **0 机械问题**；只读 transcript 的文本冷读 **0 洞**。R6 与 #4／#5 需要看相位截图，本模型无图像输入，**unrun**，不把 DOM／mobile 当视觉通过。
+- **机械证据（positional URL）**：`npm run build` **97 页**；`BOOK=voxt ONLY=24 node scripts/transcript.mjs http://localhost:4324/learning-sglang` 4 步 0 flag；`readability` 0 问题；`deep-check 24` ok；`zh-check 24` all clear；`mobile` 全章与 `STEP=4 LANG=zh` 在 360／390／430 px 均 no layout breaks。自起 dev server 已停止，并清掉 `http:/` 残留。
+- **边界**：视觉 #4／#5 与截图 R6 仍未由有图像能力的复审完成；本章不按视觉通过验收。未跑真实 Voxt、模型、音频、GPU、全站回归、辅助技术或主人最终验收。
+- **下一步**：**Voxt-65（Ch.11 0 文件／1 进程与 9+2 完成条件）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72。
+
+**本轮总结（≤5 行）**：lane d 收尾 **Voxt-64**：Step 4 从 5 帧补成 7 帧，phase 4 框住 1.6 s 安静值、phase 5 框住时间跳变、phase 6 才框结束卡片（手机卡片帧也改到 y=360）；中英统一「索引 7（第 8 根）」。焦点矩阵 6 runs、18 张相位截图、phase 4／5／6 断言 `failures=[]`；Step 4 R1–R5 文本 10/10、文本冷读 0 洞，R6 与 #4／#5 仍 unrun。build 97 页、transcript／readability／deep-check 24／zh-check／mobile 全过。下一单元 Voxt-65。
