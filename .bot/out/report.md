@@ -8198,3 +8198,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：**Voxt-67（设置页对象不变值）→ Voxt-68→69→70→71→72**，随后按 direction；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-66**：Ch.16 Step 5 把「钥匙和你说的话都进不去」拆成「钥匙始终打码、文字只在 `Privacy.LogText` 打开时进日志、`diagnostics.txt` 本身不含说话内容」，并在第 7 相画开关打开时诊断包可能带上你说的话的反例；caption／ARIA／双语 deep／MDX 与 transcript 同步。build 97、transcript 0 flags、readability／deep-check 16／zh-check／mobile 全过，6 runs／18 状态 DOM 矩阵 `ALL PASS`。视觉 R6 与 #4／#5 仍 unrun；下一单元 Voxt-67。
+
+## 2026-12-06 · lane d · Voxt-66 复审修正：settings.json 的关着反例与桌面 issue 行
+
+- **触发与范围**：复审在 `3b4b76e7` 指出两项内容缺陷和一处验收缺口：LogText 关闭仍被写成「zip 没有你说的话」，但 `settings_about_controller.go:174-216` 把整份设置序列化进 `settings.json`，而 `settings.go:291-301` 的 `Dictionary.SpeechContext`／`Dictionary.Notes` 与 `providers.go:32-38` 的 `RecognitionPrompt` 是用户写的自由文本；桌面 ARIA 仍描述只在手机出现的 5,000 字 issue 行；探针没测 deep drawer 的焦点、溢出和打开时舞台字号。开始 HEAD＝`origin/tutorials`＝`3b4b76e7`，工作树干净。只改本章组件、双语 deep、MDX、生成 transcript、`.bot/out/voxt66-check.mjs` 和本报告。
+- **① 去掉「关着就没字」的 zip 保证**：舞台 phase 5 现在写 `diagnostics.txt · no words you said`、`logs · text logging off: lengths`、`settings.json · may hold text you saved`；phase 6 只把 logs 行换成 `text logging ON: logs can hold your words`，`diagnostics.txt` 与 `settings.json` 两行保留。caption、ARIA、双语 deep（一句话／On the stage／代码里的日记）、MDX 中英都改成「`LogText` 只控制日志里的识别／生成文字；`settings.json` 是整份设置，可能独立存着用户写的语音上下文、词典备注或识别提示词，所以关着也可能带字」。源码口径：`settings_about_controller.go:174-216`（整份 settings 进 `settings.json`）、`settings.go:291-301`、`providers.go:32-38`。
+- **② 桌面 issue 行**：恢复桌面分支右对齐的 `prefilled issue cut to 5000 runes`／`预填 issue 裁到 5000 字`，与手机一致；为留出竖排空间，桌面 H[4] 540→520、zip 框 116→100，行距改为 420／440／462／484；ARIA 继续无条件描述该行（两个视口都渲染）。探针为每个 viewport 断言该行在 phase 5／6 可见。
+- **③ deep drawer 验收**：`.bot/out/voxt66-check.mjs` 新增 drawer 检查，覆盖 en-1440／zh-1440／zh-390：`aria-expanded=true`、焦点进入 drawer、`.deep-body` 无横向溢出（实测 0px）、打开时 caption 不被截、舞台可见 SVG 文字最低 **10.22／11.00／11.00 CSS px**、连按 8 次 Tab 焦点不出 drawer、Escape 关闭并清除 `aria-expanded`、焦点回到 Deep dive 按钮。矩阵仍为 6 runs／18 状态，并新增 phase 5 的 `settings.json` 关着反例与桌面 issue 行断言，`ALL PASS`。
+- **机械证据（positional URL）**：`npx astro build` **97 页**；`BOOK=voxt ONLY=16 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 6 步 0 flag；`readability` 6 步 0 问题；`deep-check 16` ok；`zh-check` all clear；`mobile` 全章与 `STEP=5 LANG=zh` 三宽度 no layout breaks，字号门通过。
+- **边界与未闭环**：本模型无图像输入，**视觉 R6 与 #4／#5 仍 unrun**；drawer 的 DOM／几何门不能替代截图冷读，需要可读图的复审或主人目检 `.bot/out/voxt66-matrix/` 的 p0／p5／p6 与 `drawer-*-open.png`。Voxt-66 不关闭。未跑真实 Voxt、模型、日志抓取、应用更新、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`，临时 `astro.config.laned.mjs` 已删，自起 Chrome 已清。
+- **下一步**：仍为 **Voxt-67（设置页对象不变值）**，一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 复审修正 **Voxt-66** 两项缺陷：去掉「LogText 关着 zip 就没字」的保证，写明 `LogText` 只管日志里的识别／生成文字、`settings.json` 可能独立存着用户写的上下文／备注／提示词，并补上关着时的设置反例；恢复桌面 5,000 字 issue 行与断言。探针扩到 6 runs／18 状态加 3 个视口的 drawer 焦点／溢出／打开时字号检查，`ALL PASS`，桌面舞台最低 **10.22 CSS px**。build 97、transcript 0 flags、readability／deep-check 16／zh-check／mobile 全过；视觉 R6 与 #4／#5 仍 unrun，Voxt-66 不关闭；下一单元 Voxt-67。

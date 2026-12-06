@@ -63,8 +63,8 @@
     en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear untried, then a green check lands on each in turn: real microphone, permission dialogs, the key listener, reading other apps. A line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
     zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡先以未试的状态出现，随后绿勾依次落在每张上：真麦克风、权限弹窗、按键监听、读别的 app。一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
   }, {
-    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and your words are written only when text logging is on, and a diagnostics bundle whose diagnostics.txt holds no words you said while the logs it also carries follow that switch. The last state flips text logging on to show the logs, and so the zip, can then hold your words. The prefilled issue text is cut to 5,000 runes.',
-    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志的规则，以及你说的话只在打开文字记录时才写进日志；诊断包里的 diagnostics.txt 不含你说的话，但它带上的日志跟着这个开关。最后一相打开文字记录，显示日志、也就是诊断包，可能带上你说的话。issue 正文裁到 5,000 字。',
+    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and recognized or generated text is written only when text logging is on, and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue text is cut to 5,000 runes.',
+    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、识别或生成的文字只在打开文字记录时才写进日志；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 裁到 5,000 字。',
   }, {
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, dark real-check tags land on you press, helper and you see text. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, the open parts stay on the map.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，深色真机标签落到你按一下、helper 和看到文字。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，空白留在图上。',
@@ -84,7 +84,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [700, 660, 640, 560, 700, 780] : [470, 460, 470, 430, 540, 530])[step]);
+  const H = $derived((phone ? [700, 660, 640, 560, 700, 780] : [470, 460, 470, 430, 520, 530])[step]);
   const LP_PHONE = [664, 624, 604, 528, 664, 744];
 
   const PHASE_COUNTS = [6, 6, 5, 6, 7, 6];
@@ -120,7 +120,7 @@
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
     [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 316, w: 680, h: 40 }, { x: 20, y: 366, w: 680, h: 32 }],
-    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 116 }, { x: 20, y: 394, w: 680, h: 116 }],
+    [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -399,17 +399,18 @@
           {/if}
         {/if}
         {#if phase >= 5}
-          <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 140 : 116} rx="10" fill={phase >= 6 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
+          <rect x={phone ? 13 : 20} y={phone ? 504 : 394} width={phone ? 274 : 680} height={phone ? 140 : 100} rx="10" fill={phase >= 6 ? 'var(--eos-soft)' : 'var(--bg)'} stroke={phase >= 6 ? 'var(--eos)' : 'var(--accent)'} stroke-width="1.5" style="transition: fill 0.3s, stroke 0.3s" />
           <text x={phone ? 30 : 40} y={phone ? 530 : 420} class="label blue">{t('REPORT A BUG → a diagnostics .zip', '报告问题 → 一个诊断 .zip')}</text>
           {#if phone}
             <text x="30" y="556" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
-            <text x="30" y="580" class="detail">{t('settings.json · logs/ · keys redacted', 'settings.json · 日志 · 钥匙已打码')}</text>
-            <text x="30" y="604" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: the zip can carry your words', '文字记录打开：诊断包可能带上你的话') : t('text logging off: lengths, not words', '文字记录关：只记长度不记文字')}</text>
+            <text x="30" y="580" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off: lengths, not words', '文字记录关：只记长度，不记文字')}</text>
+            <text x="30" y="604" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
             <text x="30" y="628" class="detail">{t(`prefilled issue cut to ${VOXT_ISSUE_BODY_MAX_RUNES} runes`, `预填 issue 裁到 ${VOXT_ISSUE_BODY_MAX_RUNES} 字`)}</text>
           {:else}
-            <text x="40" y="446" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
-            <text x="40" y="468" class="detail">{t('settings.json · logs/ · keys redacted', 'settings.json · 日志 · 钥匙已打码')}</text>
-            <text x="40" y="494" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: the zip can carry your words', '文字记录打开：诊断包可能带上你的话') : t('text logging off (default): logs keep lengths, not words', '文字记录关（默认）：日志只记长度，不记文字')}</text>
+            <text x="40" y="440" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
+            <text x="680" y="440" text-anchor="end" class="detail">{t(`prefilled issue cut to ${VOXT_ISSUE_BODY_MAX_RUNES} runes`, `预填 issue 裁到 ${VOXT_ISSUE_BODY_MAX_RUNES} 字`)}</text>
+            <text x="40" y="462" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off (default): logs keep lengths, not words', '文字记录关（默认）：日志只记长度，不记文字')}</text>
+            <text x="40" y="484" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: logs.go; settings_about_controller.go.', '出处：logs.go；settings_about_controller.go。')}</text>
