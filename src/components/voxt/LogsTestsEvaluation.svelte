@@ -49,10 +49,13 @@
   }, {
     caption: 'Every station has tests; samples cover recognition. The manual covers the human parts but was not run; the rest stays open.',
     captionZh: '每站都有测试，样本覆盖识别。手册覆盖人的部分，但没跑；其余仍是空白。',
+  }, {
+    caption: 'Code gets merged, shipped as a beta, released, then tried on your Mac. Each rung needs its own proof; this book stops before the last.',
+    captionZh: '代码可以合并、作为测试版放出、正式发布，最后在你的 Mac 上试。每一级都要各自证明；这本书停在最后一级之前。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s six steps.',
-    zh: '画面按顺序形成：第 15 章关于证据的问题，然后是本书从你按一下到保存文字的六站路线。三张标签卡逐个出现——代码测试，app 自己考自己；样本评测，固定录音打分；真机检查，人在真机上做——每出现一张，它的色点落到问题条上。最后一行列出本章六步。',
+    en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s seven steps.',
+    zh: '画面按顺序形成：第 15 章关于证据的问题，然后是本书从你按一下到保存文字的六站路线。三张标签卡逐个出现——代码测试，app 自己考自己；样本评测，固定录音打分；真机检查，人在真机上做——每出现一张，它的色点落到问题条上。最后一行列出本章七步。',
   }, {
     en: 'The picture builds in order: test files counted by home, root package 258, session 53, meeting 36, then asr 16, omni 13, llm 10, compose 8 and everywhere else 121. The sum panel adds the rows up — the formula lands first, the result 515 test files follows — then three pinned examples: the nine-second split fixture, a fake helper crashing on cue, and a test watching that keys never reach the log.',
     zh: '画面按顺序形成：按归属数出的测试文件，root 包 258、session 53、meeting 36，再是 asr 16、omni 13、llm 10、compose 8 和其余 121。合计面板把各行加起来——先落算式，再落结果 515 份测试——然后是三个钉住的例子：9 秒切分的测试夹具、一个按指令崩溃的假 helper，以及一个盯着钥匙不进日志的测试。',
@@ -68,6 +71,9 @@
   }, {
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, and dashed manual tags land on you press, helper and you see text. A solid tag is evidence shown here; a dashed tag is documented in the manual and not run. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, and the manual\'s human parts stay open because this book did not run them.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，虚线的「手册」标签落到你按一下、helper 和看到文字。实心标签是这里展示过的证据；虚线标签是手册有记录、但没跑。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，手册里人的部分因为本书没跑，仍留在空白里。',
+  }, {
+    en: 'The picture builds in order: four rungs of a staircase. Code merged lands first — a change is in the source. Then a beta — shipped early and not tested like a stable release; the pinned read named the prerelease voxt-v2.1.5-beta. Then stable — released to everyone as voxt-v2.1.4 on 2026-11-26. Then your Mac — a person tries it with their apps and microphone, which this book did not run. A dashed line says a lower rung proves nothing about the one above. The closing line asks what else Voxt can do with text you already have.',
+    zh: '画面按顺序形成：一段楼梯的四级。先落「代码合并」——改动进了源码。再是「测试版」——早点放出、没像正式版那样测；固定读取到的是预发布 voxt-v2.1.5-beta。然后是「正式版」——2026-11-26 作为 voxt-v2.1.4 发给所有人。最后是「你的 Mac」——一个人用自己的 app 和麦克风去试，本书没有跑。一条虚线说明：低一级证明不了高一级。收尾问 Voxt 还能对已经存在的文字做什么。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -84,10 +90,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [700, 660, 640, 560, 700, 780] : [470, 460, 470, 430, 520, 530])[step]);
-  const LP_PHONE = [664, 624, 604, 528, 664, 744];
+  const H = $derived((phone ? [700, 660, 640, 560, 700, 780, 730] : [470, 460, 470, 430, 520, 530, 520])[step]);
+  const LP_PHONE = [664, 624, 604, 528, 664, 744, 664];
 
-  const PHASE_COUNTS = [6, 6, 5, 8, 7, 6];
+  const PHASE_COUNTS = [6, 6, 5, 8, 7, 6, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -101,7 +107,7 @@
     const run = () => {
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      if (s === 3) return; // a documented list: one-shot reveal, not a mechanism loop
+      if (s === 3 || s === 6) return; // a documented list / a ladder: one-shot reveal, not a mechanism loop
       const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
@@ -116,6 +122,7 @@
     [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 54 }, { x: 13, y: 208, w: 274, h: 54 }, { x: 13, y: 270, w: 274, h: 54 }, { x: 13, y: 332, w: 274, h: 54 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }, { x: 13, y: 504, w: 274, h: 140 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
+    [{ x: 13, y: 60, w: 274, h: 34 }, { x: 13, y: 382, w: 274, h: 88 }, { x: 13, y: 276, w: 274, h: 88 }, { x: 13, y: 170, w: 274, h: 88 }, { x: 13, y: 64, w: 274, h: 88 }, { x: 13, y: 486, w: 274, h: 80 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
@@ -123,6 +130,7 @@
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 78 }, { x: 370, y: 136, w: 330, h: 78 }, { x: 20, y: 222, w: 330, h: 78 }, { x: 370, y: 222, w: 330, h: 78 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
+    [{ x: 20, y: 60, w: 680, h: 40 }, { x: 20, y: 330, w: 160, h: 64 }, { x: 190, y: 258, w: 160, h: 64 }, { x: 360, y: 186, w: 160, h: 64 }, { x: 530, y: 114, w: 170, h: 64 }, { x: 20, y: 420, w: 680, h: 70 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -152,6 +160,13 @@
     { name: 'compose', count: VOXT_TEST_COMPOSE_FILES, phase: 2 },
     { name: t('everywhere else', '其余各处'), count: VOXT_TEST_OTHER_FILES, phase: 2 },
   ]);
+  // Step 7: the release ladder — how far a change has travelled.
+  const releaseRungs = [
+    { name: 'CODE MERGED', nameZh: '代码合并', detail: 'a change lands', detailZh: '改动进了源码', color: 'var(--muted)', soft: 'var(--bg)' },
+    { name: 'BETA', nameZh: '测试版', detail: 'early, less tested', detailZh: '早点放出，没测全', color: 'var(--gen)', soft: 'var(--gen-soft)' },
+    { name: 'STABLE', nameZh: '正式版', detail: 'v2.1.4 · 2026-11-26', detailZh: 'v2.1.4 · 2026-11-26', color: 'var(--accent)', soft: 'var(--accent-soft)' },
+    { name: 'YOUR MAC', nameZh: '你的 Mac', detail: 'not run here', detailZh: '这里没跑', color: 'var(--eos)', soft: 'var(--bg)' },
+  ];
   // Step 6: which tags land on which station (0-based station index).
   const stationTags: Record<number, { test: number; sample: number; real: number }> = {
     0: { test: 1, sample: 0, real: 1 },
@@ -214,10 +229,10 @@
           {#if phone}
             <text x="20" y="632" class="pt">·</text>
             <text x="30" y="632" class="detail">{t('tests (2) · samples (3) · a real Mac (4)', '测试（2）· 样本（3）· 真机（4）')}</text>
-            <text x="30" y="652" class="detail">{t('the diary (5) · the whole map (6)', '日记（5）· 全图（6）')}</text>
+            <text x="30" y="652" class="detail">{t('the diary (5) · the map (6) · the ladder (7)', '日记（5）· 全图（6）· 楼梯（7）')}</text>
           {:else}
             <text x="28" y="392" class="pt">·</text>
-            <text x="38" y="392" class="detail">{t('this chapter: tests (2) · samples (3) · a real Mac (4) · the diary (5) · the whole map (6)', '本章：测试（2）· 样本（3）· 真机（4）· 日记（5）· 全图（6）')}</text>
+            <text x="38" y="392" class="detail">{t('this chapter: tests (2) · samples (3) · a real Mac (4) · the diary (5) · the map (6) · the ladder (7)', '本章：测试（2）· 样本（3）· 真机（4）· 日记（5）· 全图（6）· 楼梯（7）')}</text>
             <text x="28" y="416" class="pt">·</text>
             <text x="38" y="416" class="detail">{t('the station names are the ones from Ch. 1 Step 2', '站名沿用第 1 章第 2 步')}</text>
           {/if}
@@ -511,11 +526,38 @@
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: eval.md; MTDEvaluation; manual-test.md.', '出处：eval.md、MTDEvaluation、manual-test。')}</text>
+      {:else if step === 6}
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('MERGED IS NOT ENOUGH', '合并不等于能用')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('each rung needs its own proof', '每一级都要自己的证明')}</text>
+        {#each releaseRungs as rung, i}
+          {#if phase >= i + 1}
+            {@const x = phone ? 13 : 20 + i * 170}
+            {@const y = phone ? 382 - i * 106 : 330 - i * 72}
+            {@const w = phone ? 274 : i === 3 ? 170 : 160}
+            {@const h = phone ? 88 : 64}
+            {@const last = i === 3}
+            <rect {x} {y} {w} {h} rx="10" fill={rung.soft} stroke={last ? 'var(--eos)' : rung.color} stroke-width="1.5" stroke-dasharray={last ? '6 4' : undefined} data-rung={i} data-edge={last ? 'dashed' : 'solid'} />
+            <text x={x + 16} y={y + (phone ? 32 : 26)} class="label" fill={rung.color}>{i + 1} · {t(rung.name, rung.nameZh)}</text>
+            <text x={x + 16} y={y + (phone ? 58 : 48)} class="detail">{t(rung.detail, rung.detailZh)}</text>
+          {/if}
+        {/each}
+        {#if phase >= 5}
+          {#if phone}
+            <text x={W / 2} y="506" text-anchor="middle" class="detail" fill="var(--muted)">{t('a lower rung proves nothing', '低一级证明不了高一级')}</text>
+            <text x={W / 2} y="528" text-anchor="middle" class="detail" fill="var(--muted)">{t('about the one above it', '上面那一级')}</text>
+            <text x={W / 2} y="566" text-anchor="middle" class="cut">{t('Next: text you already have.', '下一步：你已经有的文字。')}</text>
+          {:else}
+            <line x1="30" y1="424" x2="690" y2="424" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x={W / 2} y="446" text-anchor="middle" class="detail" fill="var(--muted)">{t('a lower rung proves nothing about the one above it', '低一级证明不了高一级')}</text>
+            <text x={W / 2} y="474" text-anchor="middle" class="cut">{t('Next: text you already have.', '下一步：你已经有的文字。')}</text>
+          {/if}
+        {/if}
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Sources: release.md; the pinned release read.', '出处：release.md；固定的发布读取。') : t('Sources: release.md; the pinned release read (stable v2.1.4; beta tag).', '出处：release.md；固定读取的发布记录（稳定版 v2.1.4；beta tag）。')}</text>
       {/if}
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      {#if step !== 3}
+      {#if step !== 3 && step !== 6}
         <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
       {/if}
     </svg>

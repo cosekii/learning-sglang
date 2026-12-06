@@ -7,7 +7,7 @@
 - The question bar quotes Ch. 15 Step 6's closing question: which claims have tests or evaluation evidence?
 - The six-station route returns with the names from Ch. 1 Step 2: YOU PRESS → HELPER → SOUND → WORDS → TIDY WORDS → YOU SEE TEXT → SAVE TEXT.
 - Three tag cards appear one at a time, each with its colour and a one-line gloss: **CODE TEST** (blue) — the app checks itself and can re-run any time; **SAMPLE EVAL** (amber) — fixed recordings, scored, the same ones every run; **REAL CHECK** (dark) — a person on a real Mac, which cannot be faked. As each card appears, its coloured dot lands on the question bar.
-- The chapter map: tests (2), samples (3), a real Mac (4), the diary (5), the whole map (6).
+- The chapter map: tests (2), samples (3), a real Mac (4), the diary (5), the whole map (6), the release ladder (7).
 
 ### The map, in this book
 
@@ -126,6 +126,30 @@ The whole map: which stations carry which tags, and what stays open.
 
 A solid tag means this book showed pinned evidence at that station, not complete coverage; a dashed MANUAL tag means the manual documents the topic and this book did not run it. TEST sits on every station because each station's package holds test files at the pinned tree: hotkey (`internal/hotkey`), helper (`internal/helper`), recognition (`internal/asr`, `internal/omni`), tidy words (`internal/llm`, `internal/compose`), delivery (`internal/deliver`) and saving (`internal/store`, `internal/session`). SAMPLE sits on recognition: the ASR eval set (Step 3) and the multi-speaker samples (Ch. 14 Step 6) both score it; the tidy-words evaluations are the retired record from Step 3, so that station keeps no sample tag. MANUAL sits where the manual list is the only instrument: the key listener and permission dialogs (YOU PRESS, HELPER) and the real front window (YOU SEE TEXT). That list was not run for this book, so those tags stay dashed and the human parts stay in the open band.
 
-The open band quotes sources, not guesses: the eval doc's not-measured list names noise, real voices, accents, microphone recordings and sessions through the helper's real capture (`Voxt/docs/eval.md`, last section); the multi-speaker doc leaves more than 4 speakers, real meeting audio, live paths and long audio unproven (`Voxt/docs/MTDEvaluation.zh-CN.md`). One layer the stage does not draw: merge, beta and stable are release states, not evidence — a merged change still owes its real-app acceptance, which is why every performance number in this book carries its measurement status where it appears; the public stable and beta states live in this page's “What this chapter leaves out, and why”.
+The open band quotes sources, not guesses: the eval doc's not-measured list names noise, real voices, accents, microphone recordings and sessions through the helper's real capture (`Voxt/docs/eval.md`, last section); the multi-speaker doc leaves more than 4 speakers, real meeting audio, live paths and long audio unproven (`Voxt/docs/MTDEvaluation.zh-CN.md`). One layer the stage leaves for Step 7: merge, beta and stable are release states, not evidence — a merged change still owes its real-app acceptance, which is why every performance number in this book carries its measurement status where it appears; the public stable and beta states live in this page's “What this chapter leaves out, and why”.
 
-This is the book's last chapter; the map is the close.
+Step 7 draws that last layer: how far a change has travelled, from merged code to a real Mac.
+
+## Step 7 · The release ladder: merged is not enough
+
+> **In one line:** A change climbs four rungs — merged code, a beta, a stable release, then a real Mac — and a lower rung never proves a higher one.
+
+### On the stage
+
+- Four rungs appear one at a time, lowest first: **CODE MERGED** — a change lands in the source; **BETA** — shipped early and not tested like a stable release; **STABLE** — released to everyone as `voxt-v2.1.4` on 2026-11-26; **YOUR MAC** — a person tries it with their own apps and microphone. The last rung is dashed: this book did not run it.
+- A dashed line under the ladder says a lower rung proves nothing about the one above it.
+- The closing line leaves the evidence chapter and asks what else Voxt can do with text you already have.
+
+### Why each rung is separate
+
+`Voxt/docs/release.md` makes the rungs concrete. A stable release is a `voxt-vX.Y.Z` tag; the release workflow builds, signs and notarises it on macOS and publishes the dmg to the GitHub Release, and that release is also the update feed — pressing publish ships it to every user at once. Merged code that has not been tagged this way is in no user's hands.
+
+A beta is a prerelease built from a merge; it ships early and, by its own release body, is not tested like a stable release. The chapter's pinned release read (2026-11-30T00:56Z) recorded stable `voxt-v2.1.4` (2026-11-26, release run head `5e0a40ff4823`) and the latest prerelease `voxt-v2.1.5-beta.20261129.152`, built from the merge of #4819; a later beta is not in that read.
+
+The top rung is the manual's real-Mac checks (Step 4): a person on their own Mac, with their own apps, permission dialogs, key listener and microphone. This book lists that checklist but did not run it, so the rung is dashed, not solid.
+
+Not on the stage: the release workflow's build and notarisation steps, the DMG and in-app-update artifacts, and the tag history between 2.1.4 and the beta. The ladder is a drawn order, not one measurement; every date and tag on it is real.
+
+### Next
+
+The evidence part ends here. Next, Voxt turns to text that already exists: pointing at a selection and sending a request.
