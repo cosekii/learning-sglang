@@ -123,7 +123,7 @@ normal DeepEP 传递 `hidden_states`、`topk_idx` 和 `topk_weights`，接收路
 
 第 4 步让每个专家计算分到的两行输入，并分别保留八份输出。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` 和 `ep_moe/kernels.py:21-49`；zero-to-sglang Part III Chapter 4 §4.2，`course-material/ch/part3/第4章_横向扩展.md:100-122`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` 和 `ep_moe/kernels.py:21-49`；zero-to-sglang Part III Chapter 4 §4.2，`course-material/ch/part3/第4章_横向扩展.md:100-122`，固定于 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`。
 
 ## 第 4 步 · 每个专家计算分到的行
 

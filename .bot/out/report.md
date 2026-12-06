@@ -1,3 +1,11 @@
+## 2026-12-05 21:38 PST · lane k2 · ML-105 Step 3 补齐 pinned 出处
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `662061a9`，工作树干净。只给 Chapter 29 Step 3 的英中 MDX 与双语 deep 补 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`；教程机制、caption、舞台、ARIA 和数字未改。同步生成 transcript 并更新本报告，未改 `.bot/memory/`，不自行关闭 ML-105。
+- **硬门**：`npm run build` **96 页**通过；ML 29 transcript 连续两次一致，**6 步、0 flags**，SHA-256 `3b3ecceb6f881ba86bbd68cb4e08745853411fb53debc7b23f506ecee1224374`；全章 readability **6 步、0 机械问题**；deep-check、zh-check 和 `git diff --check` 全过。生成器删去的 Voxt 25 draft 行已还原。
+- **边界与下一步**：本次只改 provenance，未新增截图或重跑视觉验收；视觉 **#4／#5 仍 unrun**。主线程无法读取 PNG，不描述既有截图为视觉通过。未运行真实 SGLang、DeepEP、模型、GPU 或主人最终验收。自起 **4737** dev server 将于收尾停止。下一单元为 **ML-106（Steps 4／6 热点专家等待反例）**，随后 ML-107，再回 ML-78→ML-80。
+
+---
+
 ## 2026-12-05 21:29 PST · lane k2 · ML-105 Steps 3／5：dispatch／combine 对应 All-to-All
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3746a4f4`，工作树干净。按 direction 只修 ML-105 的 Chapter 29 Steps 3／5；ML-106、ML-107 和其他书留待后续。Step 3 已提交并推送 `ce399cef`，本提交补 Step 5 与最终报告。改动限于本章组件、双语 deep、双语 MDX、生成 transcript、定向审计和本报告；`.bot/memory/` 与第 1 本受保护英文未动。原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。

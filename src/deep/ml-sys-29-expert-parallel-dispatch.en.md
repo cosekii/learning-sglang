@@ -123,7 +123,7 @@ Normal DeepEP dispatches `hidden_states`, `topk_idx` and `topk_weights`, receive
 
 Step 4 runs each expert on its two assigned input rows and keeps the eight outputs separate.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` and `ep_moe/kernels.py:21-49`; zero-to-sglang Part III Chapter 4 §4.2, `course-material/ch/part3/第4章_横向扩展.md:100-122`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` and `ep_moe/kernels.py:21-49`; zero-to-sglang Part III Chapter 4 §4.2, `course-material/ch/part3/第4章_横向扩展.md:100-122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 4 · Each expert computes its assigned rows
 
