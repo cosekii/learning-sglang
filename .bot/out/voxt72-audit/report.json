@@ -1,0 +1,922 @@
+{
+  "generated": "2026-12-06T10:59:32.395Z",
+  "runs": [
+    {
+      "combo": "en-1440",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "documented · not run here: this book did not run the manual",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "documented · not run here: this book did not run the manual",
+            "a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "documented · not run here: this book did not run the manual",
+            "a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac",
+            "mac-e2e.sh and mac-regress.sh run parts of the list — still on a real Mac",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        }
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "minFontPx": 11.000004078488372
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 11.000004078488372
+    },
+    {
+      "combo": "en-1440-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "documented · not run here: this book did not run the manual",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "documented · not run here: this book did not run the manual",
+            "a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 4,
+          "texts": [
+            "REAL-MAC CHECKS · A PERSON'S LIST",
+            "checklist = things a person tries by hand",
+            "ONE PERSON · ONE REAL MAC",
+            "≈ 80 minutes",
+            "REAL MICROPHONE",
+            "IN THE MANUAL",
+            "your voice, your room",
+            "automation cannot fake it",
+            "PERMISSION DIALOGS",
+            "IN THE MANUAL",
+            "the Mac asks, you answer",
+            "automation cannot fake it",
+            "THE KEY LISTENER",
+            "IN THE MANUAL",
+            "a real finger presses",
+            "automation cannot fake it",
+            "READING OTHER APPS",
+            "IN THE MANUAL",
+            "the real front window",
+            "automation cannot fake it",
+            "documented · not run here: this book did not run the manual",
+            "a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac",
+            "mac-e2e.sh and mac-regress.sh run parts of the list — still on a real Mac",
+            "Source: Voxt/docs/manual-test.md at the pinned revision.",
+            "loops"
+          ],
+          "caption": "Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them."
+        }
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "minFontPx": 11.000004078488372
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 11.000004078488372
+    },
+    {
+      "combo": "zh-1440",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "写进文档 · 这里没跑：本书没有跑这份清单",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "写进文档 · 这里没跑：本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "写进文档 · 这里没跑：本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上",
+            "mac-e2e.sh 和 mac-regress.sh 跑清单的一部分 —— 仍在真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        }
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "minFontPx": 11.000000924055234
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 11.000000924055234
+    },
+    {
+      "combo": "zh-1440-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "写进文档 · 这里没跑：本书没有跑这份清单",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "写进文档 · 这里没跑：本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "自动化伪造不了",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "自动化伪造不了",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "自动化伪造不了",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "自动化伪造不了",
+            "写进文档 · 这里没跑：本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上",
+            "mac-e2e.sh 和 mac-regress.sh 跑清单的一部分 —— 仍在真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        }
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "minFontPx": 11.000000924055234
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 11.000000924055234
+    },
+    {
+      "combo": "zh-390",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "写进文档 · 这里没跑：",
+            "本书没有跑这份清单",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "写进文档 · 这里没跑：",
+            "本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；",
+            "真的按键只存在于真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "写进文档 · 这里没跑：",
+            "本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；",
+            "真的按键只存在于真 Mac 上",
+            "mac-e2e.sh 和 mac-regress.sh",
+            "跑清单的一部分 —— 仍在真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        }
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "minFontPx": 10.999995215401784
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 10.999995215401784
+    },
+    {
+      "combo": "zh-390-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "写进文档 · 这里没跑：",
+            "本书没有跑这份清单",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "写进文档 · 这里没跑：",
+            "本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；",
+            "真的按键只存在于真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 4,
+          "texts": [
+            "真机检查 · 人的清单",
+            "清单 = 人亲手试的项",
+            "一个人 · 一台真 Mac",
+            "≈ 80 分钟",
+            "真麦克风",
+            "写进手册",
+            "你的嗓音，你的房间",
+            "权限弹窗",
+            "写进手册",
+            "Mac 问，你来答",
+            "按键监听",
+            "写进手册",
+            "真的手指按下去",
+            "读别的 app",
+            "写进手册",
+            "真实的前台窗口",
+            "写进文档 · 这里没跑：",
+            "本书没有跑这份清单",
+            "假 helper 能按指令崩溃（第 2 步）；",
+            "真的按键只存在于真 Mac 上",
+            "mac-e2e.sh 和 mac-regress.sh",
+            "跑清单的一部分 —— 仍在真 Mac 上",
+            "出处：固定版本的 Voxt/docs/manual-test.md。",
+            "循环"
+          ],
+          "caption": "按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。"
+        }
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "minFontPx": 10.999995215401784
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 10.999995215401784
+    }
+  ],
+  "failures": []
+}

@@ -41,8 +41,8 @@
     caption: '31 fixed recordings get scored. The voices are synthetic, so real dictation scores worse.',
     captionZh: '31 段固定录音被打分。嗓音是合成的，真人说的话分数更差。',
   }, {
-    caption: 'A person spends about 80 minutes on a real Mac. Key presses and permission dialogs cannot be faked.',
-    captionZh: '人在真机上花约 80 分钟。按键和权限弹窗伪造不了。',
+    caption: 'Key presses and permission dialogs need a real Mac. The manual lists about 80 minutes of these checks; this book did not run them.',
+    captionZh: '按键和权限弹窗只能在真 Mac 上试。手册列了约 80 分钟的这些检查；本书没有跑。',
   }, {
     caption: 'The diary keeps keys out. Normal log lines take recognized text only if text logging is on.',
     captionZh: '日记不让钥匙进来。正常的日志行要打开文字记录才记识别文字。',
@@ -60,8 +60,8 @@
     en: 'The picture builds in order: 29 short clip tiles and 2 long bars, the sum 29 plus 2 equals 31 fixed recordings with a note that the voices are synthetic. A score card shows the dictionary test — 7 of 10 terms with the dictionary first, then 4 of 10 without lands under it, three fewer. Warnings follow: real dictation scores worse, the speaker 11 of 11 was the old scoring, and the cleanup evals no longer run.',
     zh: '画面按顺序形成：29 个短录音格和 2 条长录音，出现算式 29 加 2 等于 31 段固定录音，并注明嗓音是合成的。一张记分卡展示词典测试——先有词典 10 个词中 7 个，随后没有词典 4 个落在下面，少 3 个。随后是警示：真人听写分数更差，分人的 11/11 是旧口径，整理的评测不再跑了。',
   }, {
-    en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear untried, then a green check lands on each in turn: real microphone, permission dialogs, the key listener, reading other apps. A line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
-    zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡先以未试的状态出现，随后绿勾依次落在每张上：真麦克风、权限弹窗、按键监听、读别的 app。一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
+    en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear, each marked "in the manual": real microphone, permission dialogs, the key listener, reading other apps. A line says the manual documents these checks but this book did not run them, so nothing is ticked. A later line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
+    zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡出现，每张都标着「写进手册」：真麦克风、权限弹窗、按键监听、读别的 app。一行说明手册记录了这些检查，但本书没有跑，所以不打勾。随后一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
   }, {
     en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and normal result lines carry recognized or generated text only when text logging is on (a malformed text frame from a remote speech provider can still put up to 200 bytes of its text into a warning line, even with logging off), and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue cuts only the diagnostics to 5,000 bytes, then adds its headings and a code fence.',
     zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、正常的日志行只在打开文字记录时才带上识别或生成的文字（远端语音服务返回异常的文本帧时，就算文字记录关着，最多 200 字节的文字仍会作为警告进日志）；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 只把诊断裁到 5,000 字节，再加标题和代码围栏。',
@@ -87,7 +87,7 @@
   const H = $derived((phone ? [700, 660, 640, 560, 700, 780] : [470, 460, 470, 430, 520, 530])[step]);
   const LP_PHONE = [664, 624, 604, 528, 664, 744];
 
-  const PHASE_COUNTS = [6, 6, 5, 6, 7, 6];
+  const PHASE_COUNTS = [6, 6, 5, 5, 7, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -112,14 +112,14 @@
     [{ x: 13, y: 60, w: 274, h: 60 }, { x: 13, y: 140, w: 274, h: 150 }, { x: 13, y: 326, w: 274, h: 86 }, { x: 13, y: 428, w: 274, h: 86 }, { x: 13, y: 530, w: 274, h: 86 }, { x: 13, y: 612, w: 274, h: 50 }],
     [{ x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
     [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
-    [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 402, w: 274, h: 50 }, { x: 13, y: 470, w: 274, h: 50 }],
+    [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }, { x: 13, y: 504, w: 274, h: 140 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
     [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
-    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 316, w: 680, h: 40 }, { x: 20, y: 366, w: 680, h: 32 }],
+    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
   ])[s];
@@ -336,28 +336,36 @@
           ] as item, i}
             {@const x = phone ? 13 : 20 + (i % 2) * 350}
             {@const y = phone ? 146 + i * 62 : 136 + Math.floor(i / 2) * 86}
-            {@const ticked = phase >= 2 + Math.floor(i / 2)}
-            <rect {x} {y} width={phone ? 274 : 330} height={phone ? 54 : 78} rx="10" fill="var(--bg)" stroke={ticked ? 'var(--gen)' : 'var(--fg)'} style="transition: stroke 0.3s" />
+            <rect {x} {y} width={phone ? 274 : 330} height={phone ? 54 : 78} rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x={x + 16} y={y + 24} class="label">{t(item.name, item.nameZh)}</text>
-            <text x={x + (phone ? 252 : 300)} y={y + 26} class="label" fill={ticked ? 'var(--gen)' : 'var(--muted)'}>{ticked ? '✓' : '□'}</text>
+            <rect x={x + (phone ? 152 : 210)} y={y + 12} width="108" height="22" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={x + (phone ? 206 : 264)} y={y + 28} text-anchor="middle" class="tagpill" fill="var(--accent)">{t('IN THE MANUAL', '写进手册')}</text>
             <text x={x + 16} y={y + (phone ? 44 : 48)} class="detail">{t(item.note, item.noteZh)}</text>
             {#if !phone}<text x={x + 16} y={y + 66} class="detail">{t('automation cannot fake it', '自动化伪造不了')}</text>{/if}
           {/each}
         {/if}
-        {#if phase >= 4}
+        {#if phase >= 2}
           {#if phone}
-            <text x="30" y="422" class="detail">{t('a fake helper crashes on cue (Step 2);', '假 helper 能按指令崩溃（第 2 步）；')}</text>
-            <text x="30" y="442" class="detail">{t('a real key press exists only on a real Mac', '真的按键只存在于真 Mac 上')}</text>
+            <text x="30" y="408" class="detail" fill="var(--muted)">{t('documented · not run here:', '写进文档 · 这里没跑：')}</text>
+            <text x="30" y="428" class="detail" fill="var(--muted)">{t('this book did not run the manual', '本书没有跑这份清单')}</text>
           {:else}
-            <text x="38" y="340" class="detail">{t('a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac', '假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上')}</text>
+            <text x="40" y="326" class="detail" fill="var(--muted)">{t('documented · not run here: this book did not run the manual', '写进文档 · 这里没跑：本书没有跑这份清单')}</text>
           {/if}
         {/if}
-        {#if phase >= 5}
+        {#if phase >= 3}
           {#if phone}
-            <text x="30" y="490" class="detail">{t('mac-e2e.sh and mac-regress.sh run parts', 'mac-e2e.sh 和 mac-regress.sh')}</text>
-            <text x="30" y="510" class="detail">{t('of the list — still on a real Mac', '跑清单的一部分 —— 仍在真 Mac 上')}</text>
+            <text x="30" y="456" class="detail">{t('a fake helper crashes on cue (Step 2);', '假 helper 能按指令崩溃（第 2 步）；')}</text>
+            <text x="30" y="476" class="detail">{t('a real key press exists only on a real Mac', '真的按键只存在于真 Mac 上')}</text>
           {:else}
-            <text x="38" y="392" class="detail">{t('mac-e2e.sh and mac-regress.sh run parts of the list — still on a real Mac', 'mac-e2e.sh 和 mac-regress.sh 跑清单的一部分 —— 仍在真 Mac 上')}</text>
+            <text x="40" y="352" class="detail">{t('a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac', '假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上')}</text>
+          {/if}
+        {/if}
+        {#if phase >= 4}
+          {#if phone}
+            <text x="30" y="502" class="detail">{t('mac-e2e.sh and mac-regress.sh run parts', 'mac-e2e.sh 和 mac-regress.sh')}</text>
+            <text x="30" y="522" class="detail">{t('of the list — still on a real Mac', '跑清单的一部分 —— 仍在真 Mac 上')}</text>
+          {:else}
+            <text x="40" y="376" class="detail">{t('mac-e2e.sh and mac-regress.sh run parts of the list — still on a real Mac', 'mac-e2e.sh 和 mac-regress.sh 跑清单的一部分 —— 仍在真 Mac 上')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Voxt/docs/manual-test.md at the pinned revision.', '出处：固定版本的 Voxt/docs/manual-test.md。')}</text>
