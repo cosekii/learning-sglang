@@ -1,6 +1,7 @@
-// Two-state mechanism matrix for Voxt Ch.17 Step 2 (Voxt-68).
+// Two-state (plus phase 4-8) mechanism matrix for Voxt Ch.17 Step 2 (Voxt-68).
 // 3 language/viewport combos × 2 entries (direct ?step=2, previous step→Next) = 6 runs.
-// Each run reads an early phase (>=2) and the final phase (8) and records object-level changes.
+// Each run records phases 4,5,6,7,8 and checks the now/done/next sequence by data-state
+// and the actual amber accent colours, plus the SVG aria-label, with a negative control.
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
@@ -15,6 +16,34 @@ const combos = [
 ];
 const entries = ['direct', 'previous'];
 
+const EXPECT = {
+  4: ['now', 'next', 'next', 'next'],
+  5: ['done', 'now', 'next', 'next'],
+  6: ['done', 'done', 'now', 'next'],
+  7: ['done', 'done', 'done', 'now'],
+  8: ['done', 'done', 'done', 'done'],
+};
+const COLOR = {
+  done: { fill: 'rgb(253, 231, 194)', stroke: 'rgb(217, 119, 6)' }, // --gen-soft / --gen (amber)
+  now: { fill: 'rgb(227, 234, 255)', stroke: 'rgb(47, 91, 234)' }, // --accent-soft / --accent
+  next: { fill: 'rgb(227, 234, 255)', stroke: 'rgb(122, 119, 111)' }, // --accent-soft / --muted
+};
+
+// A beat set passes only when every beat has the expected state AND its fill/stroke.
+const beatFailures = (phase, beats) => {
+  const errs = [];
+  if (beats.length !== 4) return [`phase ${phase}: ${beats.length} beats`];
+  const exp = EXPECT[phase];
+  beats.forEach((b, i) => {
+    if (!b.visible) errs.push(`phase ${phase} beat ${i} not visible`);
+    if (b.state !== exp[i]) errs.push(`phase ${phase} beat ${i} state ${b.state} != ${exp[i]}`);
+    const c = COLOR[exp[i]];
+    if (b.fill !== c.fill) errs.push(`phase ${phase} beat ${i} fill ${b.fill} != ${c.fill}`);
+    if (b.stroke !== c.stroke) errs.push(`phase ${phase} beat ${i} stroke ${b.stroke} != ${c.stroke}`);
+  });
+  return errs;
+};
+
 const COLLECT = `(() => {
   const visible = (el) => {
     if (!el) return false;
@@ -23,27 +52,28 @@ const COLLECT = `(() => {
     const s = getComputedStyle(el);
     return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0;
   };
-  const el = (sel) => document.querySelector(sel);
   const one = (sel) => {
-    const e = el(sel);
+    const e = document.querySelector(sel);
     return e ? { text: e.textContent.trim(), visible: visible(e) } : null;
   };
   const beats = [0,1,2,3].map((i) => {
-    const e = el('[data-rt="beat-' + i + '"]');
+    const e = document.querySelector('[data-rt="beat-' + i + '"]');
     if (!e) return { i, visible: false };
     const s = getComputedStyle(e);
-    return { i, visible: visible(e), fill: s.fill, stroke: s.stroke, strokeWidth: s.strokeWidth };
+    return { i, visible: visible(e), state: e.dataset.state ?? null, fill: s.fill, stroke: s.stroke, strokeWidth: s.strokeWidth };
   });
-  const fig = el('.viz');
+  const fig = document.querySelector('.viz');
   return {
     step: Number(fig?.dataset.animationStep),
     phase: Number(fig?.dataset.animationPhase),
     finalPhase: Number(fig?.dataset.animationFinalPhase),
-    caption: el('.caption span')?.textContent.trim() ?? null,
+    ariaLabel: document.querySelector('.viz svg[role="img"]')?.getAttribute('aria-label') ?? null,
+    caption: document.querySelector('.caption span')?.textContent.trim() ?? null,
     caseAUse: one('[data-rt="caseA-use"]'),
     caseAClip: one('[data-rt="caseA-clip"]'),
     caseBSelection: one('[data-rt="caseB-selection"]'),
     caseBAllow: one('[data-rt="caseB-allow"]'),
+    caseBNone: one('[data-rt="caseB-none"]'),
     copyCard: one('[data-rt="copy-card"]'),
     clipboardLine: one('[data-rt="clipboard-line"]'),
     beats,
@@ -51,29 +81,46 @@ const COLLECT = `(() => {
   };
 })()`;
 
-const waitFor = async (page, expr, timeout = 8000) => {
+const waitFor = async (page, expr, timeout = 9000) => {
   const t0 = Date.now();
   for (;;) {
     const v = await page.evaluate(expr);
     if (v) return v;
     if (Date.now() - t0 > timeout) throw new Error('timeout: ' + expr);
-    await sleep(80);
+    await sleep(70);
   }
 };
 
-const browser = await launch({ port: 9800 });
+const slim = (s) => ({
+  phase: s.phase,
+  beats: s.beats,
+  caseAUse: s.caseAUse?.visible,
+  caseBNone: s.caseBNone?.visible,
+  copyCard: s.copyCard?.visible,
+  clipboardLine: s.clipboardLine?.text ?? null,
+});
+
+const browser = await launch({ port: 9801 });
 const report = [];
 for (const combo of combos) {
   for (const entry of entries) {
     const run = { combo: combo.name, lang: combo.lang, entry, failures: [], states: {} };
     const page = await browser.tab({ width: combo.width, height: combo.height, mobile: combo.mobile });
+    const fail = (m) => run.failures.push(m);
     try {
+      // Step 1 first, in the requested language: capture its aria-label for the step-follow check.
       await page.goto(base + '/voxt/ch/rewrite-and-translate/?step=1');
       await page.evaluate(`localStorage.setItem('lang', '${combo.lang}')`);
-      const target = entry === 'direct' ? 2 : 1;
-      await page.goto(`${base}/voxt/ch/rewrite-and-translate/?step=${target}`);
-      await waitFor(page, `document.querySelector('.viz')?.dataset.animationStep === '${target - 1}'`);
-      if (entry === 'previous') {
+      await page.goto(`${base}/voxt/ch/rewrite-and-translate/?step=1`);
+      await waitFor(page, `document.querySelector('.viz')?.dataset.animationStep === '0'`);
+      const ariaStep1 = await page.evaluate(`document.querySelector('.viz svg[role="img"]')?.getAttribute('aria-label') ?? null`);
+      if (!ariaStep1) fail('step 1 aria-label empty');
+
+      if (entry === 'direct') {
+        await page.goto(`${base}/voxt/ch/rewrite-and-translate/?step=2`);
+        await waitFor(page, `document.querySelector('.viz')?.dataset.animationStep === '1'`);
+      } else {
+        // Hydration has happened (step 1 counter is set); press Next, retry if a key lands before listeners attach.
         let atTwo = false;
         for (let i = 0; i < 20 && !atTwo; i++) {
           await page.press('ArrowRight');
@@ -84,38 +131,66 @@ for (const combo of combos) {
         }
         if (!atTwo) throw new Error('previous entry never reached Step 2');
       }
+
       await waitFor(page, `Number(document.querySelector('.viz')?.dataset.animationPhase) >= 2`);
       const early = await page.evaluate(COLLECT);
       run.states.early = early;
       writeFileSync(`${outDir}/${combo.name}-${entry}-early.png`, await page.screenshot());
-      await waitFor(page, `Number(document.querySelector('.viz')?.dataset.animationPhase) >= 8`, 12000);
-      const final = await page.evaluate(COLLECT);
-      run.states.final = final;
-      writeFileSync(`${outDir}/${combo.name}-${entry}-final.png`, await page.screenshot());
 
-      const fail = (m) => run.failures.push(m);
-      if (early.step + 1 !== 2 || final.step + 1 !== 2) fail(`step ${early.step + 1}/${final.step + 1} not 2`);
+      // Record every beat phase 4-8 and check the now/done/next sequence and amber colours.
+      run.states.phases = {};
+      for (let p = 4; p <= 8; p++) {
+        await waitFor(page, `Number(document.querySelector('.viz')?.dataset.animationPhase) === ${p}`, 12000);
+        const s = await page.evaluate(COLLECT);
+        if (s.phase !== p) fail(`phase ${p} captured as ${s.phase}`);
+        run.states.phases[p] = slim(s);
+        writeFileSync(`${outDir}/${combo.name}-${entry}-phase${p}.png`, await page.screenshot());
+        for (const e of beatFailures(p, s.beats)) fail(e);
+        if (p === 8) {
+          run.states.final = s;
+          writeFileSync(`${outDir}/${combo.name}-${entry}-final.png`, await page.screenshot());
+        }
+      }
+
+      // Negative controls: an all-pending set at phase 8 and an all-done set at phase 4 must both be rejected.
+      const all = (state, visible = true) => [0,1,2,3].map((i) => ({ i, visible, state, ...COLOR[state] }));
+      run.negativeControls = {
+        allPendingAt8Rejected: beatFailures(8, all('next')).length > 0,
+        allDoneAt4Rejected: beatFailures(4, all('done')).length > 0,
+        allPendingAt8Errors: beatFailures(8, all('next')).length,
+        allDoneAt4Errors: beatFailures(4, all('done')).length,
+      };
+      if (!run.negativeControls.allPendingAt8Rejected) fail('negative control not rejected: all pending at phase 8');
+      if (!run.negativeControls.allDoneAt4Rejected) fail('negative control not rejected: all done at phase 4');
+
+      const final = run.states.final;
+      if (early.step !== 1 || final.step !== 1) fail(`step ${early.step + 1}/${final.step + 1} not 2`);
       if (final.finalPhase !== 8) fail(`finalPhase ${final.finalPhase} not 8`);
       if (!(early.phase >= 2 && early.phase < 4)) fail(`early phase ${early.phase} not 2-3`);
       for (const [label, state] of [['early', early], ['final', final]]) {
-        for (const k of ['caseAUse', 'caseAClip', 'caseBSelection', 'caseBAllow']) {
+        for (const k of ['caseAUse', 'caseAClip', 'caseBSelection', 'caseBAllow', 'caseBNone']) {
           if (!state[k]?.visible) fail(`${label} ${k} not visible`);
         }
       }
+      if (!early.caseBNone?.text.includes('none')) fail('early caseB-none text lacks none');
       if (early.copyCard?.visible) fail('early copy card visible');
       if (early.clipboardLine?.visible) fail('early clipboard line visible');
       if (!final.copyCard?.visible) fail('final copy card not visible');
       if (!final.clipboardLine?.visible) fail('final clipboard line not visible');
-      const visBeats = final.beats.filter((b) => b.visible);
-      if (visBeats.length !== 4) fail(`final beats ${visBeats.length} not 4`);
-      if (new Set(visBeats.map((b) => b.stroke)).size !== 1) fail('final beats not all in one done state');
       if (!final.clipboardLine?.text.includes('✓')) fail('final clipboard line not restored with check');
-      if (early.copyCard?.visible === final.copyCard?.visible && early.beats.filter((b) => b.visible).length === visBeats.length)
-        fail('no copy-card mechanism change between states');
-      if ((early.visibleTexts?.length ?? 0) >= (final.visibleTexts?.length ?? 0)) fail('no text growth between states');
+
+      // Accessible name: non-empty, follows this step, differs from Step 1, same in both states.
+      const a = final.ariaLabel ?? '';
+      if (!a) fail('aria-label empty');
+      else if (combo.lang === 'en' && !(/Two independent examples/.test(a) && /command-C/.test(a) && /empty or unusable Accessibility read/.test(a))) fail('en aria-label does not describe Step 2');
+      else if (combo.lang === 'zh' && !(/两个独立的例子/.test(a) && /⌘C/.test(a) && /不能用/.test(a))) fail('zh aria-label does not describe Step 2');
+      if (ariaStep1 && a === ariaStep1) fail('aria-label did not change from Step 1');
+      if (early.ariaLabel !== final.ariaLabel) fail('aria-label changed between states');
+      run.aria = { step1: ariaStep1, step2: final.ariaLabel };
+
       run.mechanism = {
         copyCard: `${early.copyCard?.visible ? 'visible' : 'absent'} → ${final.copyCard?.visible ? 'visible' : 'absent'}`,
-        beatsVisible: `${early.beats.filter((b) => b.visible).length} → ${visBeats.length}`,
+        beats: '4..8 => ' + [4,5,6,7,8].map((p) => run.states.phases[p].beats.map((b) => b.state).join(',')).join(' | '),
         clipboardLine: `${early.clipboardLine?.text ?? 'absent'} → ${final.clipboardLine?.text ?? 'absent'}`,
         visibleTexts: `${early.visibleTexts?.length} → ${final.visibleTexts?.length}`,
       };
@@ -130,5 +205,5 @@ for (const combo of combos) {
 await browser.close();
 writeFileSync(`${outDir}/report.json`, JSON.stringify({ generated: new Date().toISOString(), runs: report, failures: report.flatMap((r) => r.failures.map((f) => `${r.combo}/${r.entry}: ${f}`)) }, null, 2));
 const total = report.flatMap((r) => r.failures);
-console.log(`\n${report.length} runs, ${total.length} failure(s), ${report.length * 2} states · ALL ${total.length ? 'FAIL' : 'PASS'}`);
+console.log(`\n${report.length} runs, ${report.length * 5} recorded beat phases, ${total.length} failure(s) · ALL ${total.length ? 'FAIL' : 'PASS'}`);
 process.exit(total.length ? 1 : 0);

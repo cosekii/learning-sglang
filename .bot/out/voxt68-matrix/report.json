@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T09:55:41.975Z",
+  "generated": "2026-12-06T10:04:35.803Z",
   "runs": [
     {
       "combo": "en-desktop",
@@ -11,7 +11,8 @@
           "step": 1,
           "phase": 2,
           "finalPhase": 8,
-          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "ariaLabel": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection.",
+          "caption": "If the Accessibility read returns usable text, Voxt uses it. An empty or unusable read is copied with ⌘C only when the app allows it.",
           "caseAUse": {
             "text": "✓ use it · no ⌘C",
             "visible": true
@@ -21,11 +22,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "a real selection · Accessibility blank",
+            "text": "blank, U+FFFC, or no text at all",
             "visible": true
           },
           "caseBAllow": {
-            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "text": "app allows ⌘C → copy",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "editable caret or copy off → none",
             "visible": true
           },
           "copyCard": null,
@@ -57,21 +62,229 @@
             "Accessibility returns it",
             "✓ use it · no ⌘C",
             "this read: no ⌘C, no clipboard change",
-            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "CASE B · EMPTY READ → COPY IF ALLOWED",
             "\"\" · \"   \" · U+FFFC",
-            "a real selection · Accessibility blank",
-            "blank or placeholder = nothing · app allows ⌘C",
+            "blank, U+FFFC, or no text at all",
             "U+FFFC = the marker for a picture",
-            "↓ ⌘C copy · a plain caret → no copy",
+            "app allows ⌘C → copy",
+            "editable caret or copy off → none",
             "Sources: internal/session/run_selection.go; docs/helper-protocol.md.",
             "loops"
           ]
+        },
+        "phases": {
+          "4": {
+            "phase": 4,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard now: \"Dear Ann,\""
+          },
+          "5": {
+            "phase": 5,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "snapshot taken: \"Dear Ann,\""
+          },
+          "6": {
+            "phase": 6,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard now: \"i might be able to come friday…\""
+          },
+          "7": {
+            "phase": 7,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard back: \"Dear Ann,\""
+          },
+          "8": {
+            "phase": 8,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard back: \"Dear Ann,\" ✓"
+          }
         },
         "final": {
           "step": 1,
           "phase": 8,
           "finalPhase": 8,
-          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "ariaLabel": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection.",
+          "caption": "If the Accessibility read returns usable text, Voxt uses it. An empty or unusable read is copied with ⌘C only when the app allows it.",
           "caseAUse": {
             "text": "✓ use it · no ⌘C",
             "visible": true
@@ -81,11 +294,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "a real selection · Accessibility blank",
+            "text": "blank, U+FFFC, or no text at all",
             "visible": true
           },
           "caseBAllow": {
-            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "text": "app allows ⌘C → copy",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "editable caret or copy off → none",
             "visible": true
           },
           "copyCard": {
@@ -100,6 +317,7 @@
             {
               "i": 0,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -107,6 +325,7 @@
             {
               "i": 1,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -114,6 +333,7 @@
             {
               "i": 2,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -121,6 +341,7 @@
             {
               "i": 3,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -135,12 +356,12 @@
             "Accessibility returns it",
             "✓ use it · no ⌘C",
             "this read: no ⌘C, no clipboard change",
-            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "CASE B · EMPTY READ → COPY IF ALLOWED",
             "\"\" · \"   \" · U+FFFC",
-            "a real selection · Accessibility blank",
-            "blank or placeholder = nothing · app allows ⌘C",
+            "blank, U+FFFC, or no text at all",
             "U+FFFC = the marker for a picture",
-            "↓ ⌘C copy · a plain caret → no copy",
+            "app allows ⌘C → copy",
+            "editable caret or copy off → none",
             "a fresh ⌘A selection can lag: wait 600 ms, checking every 60 ms",
             "Case B → the copy, four beats",
             "1 · held shortcut",
@@ -161,9 +382,19 @@
           ]
         }
       },
+      "negativeControls": {
+        "allPendingAt8Rejected": true,
+        "allDoneAt4Rejected": true,
+        "allPendingAt8Errors": 12,
+        "allDoneAt4Errors": 12
+      },
+      "aria": {
+        "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
+        "step2": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection."
+      },
       "mechanism": {
         "copyCard": "absent → visible",
-        "beatsVisible": "0 → 4",
+        "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
         "clipboardLine": "absent → clipboard back: \"Dear Ann,\" ✓",
         "visibleTexts": "16 → 31"
       }
@@ -178,7 +409,8 @@
           "step": 1,
           "phase": 2,
           "finalPhase": 8,
-          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "ariaLabel": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection.",
+          "caption": "If the Accessibility read returns usable text, Voxt uses it. An empty or unusable read is copied with ⌘C only when the app allows it.",
           "caseAUse": {
             "text": "✓ use it · no ⌘C",
             "visible": true
@@ -188,11 +420,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "a real selection · Accessibility blank",
+            "text": "blank, U+FFFC, or no text at all",
             "visible": true
           },
           "caseBAllow": {
-            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "text": "app allows ⌘C → copy",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "editable caret or copy off → none",
             "visible": true
           },
           "copyCard": null,
@@ -224,21 +460,229 @@
             "Accessibility returns it",
             "✓ use it · no ⌘C",
             "this read: no ⌘C, no clipboard change",
-            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "CASE B · EMPTY READ → COPY IF ALLOWED",
             "\"\" · \"   \" · U+FFFC",
-            "a real selection · Accessibility blank",
-            "blank or placeholder = nothing · app allows ⌘C",
+            "blank, U+FFFC, or no text at all",
             "U+FFFC = the marker for a picture",
-            "↓ ⌘C copy · a plain caret → no copy",
+            "app allows ⌘C → copy",
+            "editable caret or copy off → none",
             "Sources: internal/session/run_selection.go; docs/helper-protocol.md.",
             "loops"
           ]
+        },
+        "phases": {
+          "4": {
+            "phase": 4,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard now: \"Dear Ann,\""
+          },
+          "5": {
+            "phase": 5,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "snapshot taken: \"Dear Ann,\""
+          },
+          "6": {
+            "phase": 6,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard now: \"i might be able to come friday…\""
+          },
+          "7": {
+            "phase": 7,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard back: \"Dear Ann,\""
+          },
+          "8": {
+            "phase": 8,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "clipboard back: \"Dear Ann,\" ✓"
+          }
         },
         "final": {
           "step": 1,
           "phase": 8,
           "finalPhase": 8,
-          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "ariaLabel": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection.",
+          "caption": "If the Accessibility read returns usable text, Voxt uses it. An empty or unusable read is copied with ⌘C only when the app allows it.",
           "caseAUse": {
             "text": "✓ use it · no ⌘C",
             "visible": true
@@ -248,11 +692,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "a real selection · Accessibility blank",
+            "text": "blank, U+FFFC, or no text at all",
             "visible": true
           },
           "caseBAllow": {
-            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "text": "app allows ⌘C → copy",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "editable caret or copy off → none",
             "visible": true
           },
           "copyCard": {
@@ -267,6 +715,7 @@
             {
               "i": 0,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -274,6 +723,7 @@
             {
               "i": 1,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -281,6 +731,7 @@
             {
               "i": 2,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -288,6 +739,7 @@
             {
               "i": 3,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -302,12 +754,12 @@
             "Accessibility returns it",
             "✓ use it · no ⌘C",
             "this read: no ⌘C, no clipboard change",
-            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "CASE B · EMPTY READ → COPY IF ALLOWED",
             "\"\" · \"   \" · U+FFFC",
-            "a real selection · Accessibility blank",
-            "blank or placeholder = nothing · app allows ⌘C",
+            "blank, U+FFFC, or no text at all",
             "U+FFFC = the marker for a picture",
-            "↓ ⌘C copy · a plain caret → no copy",
+            "app allows ⌘C → copy",
+            "editable caret or copy off → none",
             "a fresh ⌘A selection can lag: wait 600 ms, checking every 60 ms",
             "Case B → the copy, four beats",
             "1 · held shortcut",
@@ -328,9 +780,19 @@
           ]
         }
       },
+      "negativeControls": {
+        "allPendingAt8Rejected": true,
+        "allDoneAt4Rejected": true,
+        "allPendingAt8Errors": 12,
+        "allDoneAt4Errors": 12
+      },
+      "aria": {
+        "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
+        "step2": "Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text; this selection read uses no command-C and changes nothing on the clipboard. Case B, an empty or unusable Accessibility read: blank, all spaces, one U+FFFC picture marker, or no text at all. When this app allows command-C, Case B copies; a genuine editable caret, or an app with copying off, returns none. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection."
+      },
       "mechanism": {
         "copyCard": "absent → visible",
-        "beatsVisible": "0 → 4",
+        "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
         "clipboardLine": "absent → clipboard back: \"Dear Ann,\" ✓",
         "visibleTexts": "16 → 31"
       }
@@ -345,7 +807,8 @@
           "step": 1,
           "phase": 2,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -355,11 +818,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": null,
@@ -391,21 +858,229 @@
             "辅助功能读回这句",
             "✓ 直接用它 · 不按 ⌘C",
             "这次读取：不按 ⌘C，不改剪贴板",
-            "情形 B · 空白选区 · 允许才复制",
+            "情形 B · 空读取 · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "出处：internal/session/run_selection.go；docs/helper-protocol.md。",
             "循环"
           ]
+        },
+        "phases": {
+          "4": {
+            "phase": 4,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"Dear Ann,\""
+          },
+          "5": {
+            "phase": 5,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "拍了照：\"Dear Ann,\""
+          },
+          "6": {
+            "phase": 6,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"i might be able to come friday…\""
+          },
+          "7": {
+            "phase": 7,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\""
+          },
+          "8": {
+            "phase": 8,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\" ✓"
+          }
         },
         "final": {
           "step": 1,
           "phase": 8,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -415,11 +1090,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": {
@@ -434,6 +1113,7 @@
             {
               "i": 0,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -441,6 +1121,7 @@
             {
               "i": 1,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -448,6 +1129,7 @@
             {
               "i": 2,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -455,6 +1137,7 @@
             {
               "i": 3,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -469,12 +1152,12 @@
             "辅助功能读回这句",
             "✓ 直接用它 · 不按 ⌘C",
             "这次读取：不按 ⌘C，不改剪贴板",
-            "情形 B · 空白选区 · 允许才复制",
+            "情形 B · 空读取 · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "刚按的 ⌘A 选区可能慢半拍：等 600 ms，每 60 ms 看一次",
             "例子 B → 复制四拍",
             "1 · 按着的快捷键",
@@ -495,9 +1178,19 @@
           ]
         }
       },
+      "negativeControls": {
+        "allPendingAt8Rejected": true,
+        "allDoneAt4Rejected": true,
+        "allPendingAt8Errors": 12,
+        "allDoneAt4Errors": 12
+      },
+      "aria": {
+        "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
+        "step2": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。"
+      },
       "mechanism": {
         "copyCard": "absent → visible",
-        "beatsVisible": "0 → 4",
+        "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
         "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
         "visibleTexts": "16 → 31"
       }
@@ -512,7 +1205,8 @@
           "step": 1,
           "phase": 2,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -522,11 +1216,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": null,
@@ -558,21 +1256,229 @@
             "辅助功能读回这句",
             "✓ 直接用它 · 不按 ⌘C",
             "这次读取：不按 ⌘C，不改剪贴板",
-            "情形 B · 空白选区 · 允许才复制",
+            "情形 B · 空读取 · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "出处：internal/session/run_selection.go；docs/helper-protocol.md。",
             "循环"
           ]
+        },
+        "phases": {
+          "4": {
+            "phase": 4,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"Dear Ann,\""
+          },
+          "5": {
+            "phase": 5,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "拍了照：\"Dear Ann,\""
+          },
+          "6": {
+            "phase": 6,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"i might be able to come friday…\""
+          },
+          "7": {
+            "phase": 7,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\""
+          },
+          "8": {
+            "phase": 8,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\" ✓"
+          }
         },
         "final": {
           "step": 1,
           "phase": 8,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -582,11 +1488,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": {
@@ -601,6 +1511,7 @@
             {
               "i": 0,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -608,6 +1519,7 @@
             {
               "i": 1,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -615,6 +1527,7 @@
             {
               "i": 2,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -622,6 +1535,7 @@
             {
               "i": 3,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -636,12 +1550,12 @@
             "辅助功能读回这句",
             "✓ 直接用它 · 不按 ⌘C",
             "这次读取：不按 ⌘C，不改剪贴板",
-            "情形 B · 空白选区 · 允许才复制",
+            "情形 B · 空读取 · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "刚按的 ⌘A 选区可能慢半拍：等 600 ms，每 60 ms 看一次",
             "例子 B → 复制四拍",
             "1 · 按着的快捷键",
@@ -662,9 +1576,19 @@
           ]
         }
       },
+      "negativeControls": {
+        "allPendingAt8Rejected": true,
+        "allDoneAt4Rejected": true,
+        "allPendingAt8Errors": 12,
+        "allDoneAt4Errors": 12
+      },
+      "aria": {
+        "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
+        "step2": "两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。"
+      },
       "mechanism": {
         "copyCard": "absent → visible",
-        "beatsVisible": "0 → 4",
+        "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
         "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
         "visibleTexts": "16 → 31"
       }
@@ -679,7 +1603,8 @@
           "step": 1,
           "phase": 2,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -689,11 +1614,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": null,
@@ -727,20 +1656,228 @@
             "这次读取：不按 ⌘C，不改剪贴板",
             "情形 B · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "出处：run_selection.go；",
             "docs/helper-protocol.md。",
             "循环"
           ]
         },
+        "phases": {
+          "4": {
+            "phase": 4,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"Dear Ann,\""
+          },
+          "5": {
+            "phase": 5,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "拍了照：\"Dear Ann,\""
+          },
+          "6": {
+            "phase": 6,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"i might be…\""
+          },
+          "7": {
+            "phase": 7,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\""
+          },
+          "8": {
+            "phase": 8,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\" ✓"
+          }
+        },
         "final": {
           "step": 1,
           "phase": 8,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -750,11 +1887,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": {
@@ -769,6 +1910,7 @@
             {
               "i": 0,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -776,6 +1918,7 @@
             {
               "i": 1,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -783,6 +1926,7 @@
             {
               "i": 2,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -790,6 +1934,7 @@
             {
               "i": 3,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -806,10 +1951,10 @@
             "这次读取：不按 ⌘C，不改剪贴板",
             "情形 B · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "刚按的 ⌘A 选区可能慢半拍",
             "等 600 ms · 每 60 ms 看一次",
             "例子 B → 复制四拍",
@@ -828,9 +1973,19 @@
           ]
         }
       },
+      "negativeControls": {
+        "allPendingAt8Rejected": true,
+        "allDoneAt4Rejected": true,
+        "allPendingAt8Errors": 12,
+        "allDoneAt4Errors": 12
+      },
+      "aria": {
+        "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
+        "step2": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。"
+      },
       "mechanism": {
         "copyCard": "absent → visible",
-        "beatsVisible": "0 → 4",
+        "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
         "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
         "visibleTexts": "17 → 29"
       }
@@ -845,7 +2000,8 @@
           "step": 1,
           "phase": 2,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -855,11 +2011,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": null,
@@ -893,20 +2053,228 @@
             "这次读取：不按 ⌘C，不改剪贴板",
             "情形 B · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "出处：run_selection.go；",
             "docs/helper-protocol.md。",
             "循环"
           ]
         },
+        "phases": {
+          "4": {
+            "phase": 4,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"Dear Ann,\""
+          },
+          "5": {
+            "phase": 5,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "拍了照：\"Dear Ann,\""
+          },
+          "6": {
+            "phase": 6,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "next",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(122, 119, 111)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板现在是：\"i might be…\""
+          },
+          "7": {
+            "phase": 7,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "now",
+                "fill": "rgb(227, 234, 255)",
+                "stroke": "rgb(47, 91, 234)",
+                "strokeWidth": "2.5px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\""
+          },
+          "8": {
+            "phase": 8,
+            "beats": [
+              {
+                "i": 0,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 1,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 2,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              },
+              {
+                "i": 3,
+                "visible": true,
+                "state": "done",
+                "fill": "rgb(253, 231, 194)",
+                "stroke": "rgb(217, 119, 6)",
+                "strokeWidth": "1px"
+              }
+            ],
+            "caseAUse": true,
+            "caseBNone": true,
+            "copyCard": true,
+            "clipboardLine": "剪贴板放回：\"Dear Ann,\" ✓"
+          }
+        },
         "final": {
           "step": 1,
           "phase": 8,
           "finalPhase": 8,
-          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "ariaLabel": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。",
+          "caption": "辅助功能读回能用的文字，就直接用它。读不到能用的文字时，只有 app 允许才用 ⌘C 复制。",
           "caseAUse": {
             "text": "✓ 直接用它 · 不按 ⌘C",
             "visible": true
@@ -916,11 +2284,15 @@
             "visible": true
           },
           "caseBSelection": {
-            "text": "真实选区 · 辅助功能读成空白",
+            "text": "全空白、U+FFFC，或者没有文字",
             "visible": true
           },
           "caseBAllow": {
-            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "text": "app 允许 ⌘C → 复制",
+            "visible": true
+          },
+          "caseBNone": {
+            "text": "可编辑光标或关掉复制 → none",
             "visible": true
           },
           "copyCard": {
@@ -935,6 +2307,7 @@
             {
               "i": 0,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -942,6 +2315,7 @@
             {
               "i": 1,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -949,6 +2323,7 @@
             {
               "i": 2,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -956,6 +2331,7 @@
             {
               "i": 3,
               "visible": true,
+              "state": "done",
               "fill": "rgb(253, 231, 194)",
               "stroke": "rgb(217, 119, 6)",
               "strokeWidth": "1px"
@@ -972,10 +2348,10 @@
             "这次读取：不按 ⌘C，不改剪贴板",
             "情形 B · 允许才复制",
             "\"\" · \"   \" · U+FFFC",
-            "真实选区 · 辅助功能读成空白",
-            "空白或占位符 = 没读到",
+            "全空白、U+FFFC，或者没有文字",
             "U+FFFC = 代表一张图的记号",
-            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "app 允许 ⌘C → 复制",
+            "可编辑光标或关掉复制 → none",
             "刚按的 ⌘A 选区可能慢半拍",
             "等 600 ms · 每 60 ms 看一次",
             "例子 B → 复制四拍",
@@ -994,9 +2370,19 @@
           ]
         }
       },
+      "negativeControls": {
+        "allPendingAt8Rejected": true,
+        "allDoneAt4Rejected": true,
+        "allPendingAt8Errors": 12,
+        "allDoneAt4Errors": 12
+      },
+      "aria": {
+        "step1": "The picture builds in order: a left panel sums up the Transcribe route, voice to text at the cursor. A right panel appears with the Rewrite and Translate route, selected text to an answer card and back into the app. A shared box below says both routes use one language-model connection, its line changing as it draws in to say both routes send here and then that Rewrite and Translate both use it, two pills say what Rewrite and Translate each do, and two lines list the chapter's six steps with the question how Voxt gets the text you point at.",
+        "step2": "两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字；这次读取不按 ⌘C，也不改剪贴板。例子 B，是一次空的或不能用的辅助功能读取：全空白、全空格、一个 U+FFFC 图片记号，或者干脆没有文字。app 允许 ⌘C 时例子 B 才复制；真正的可编辑光标、或 app 关掉复制时，直接返回 none。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。"
+      },
       "mechanism": {
         "copyCard": "absent → visible",
-        "beatsVisible": "0 → 4",
+        "beats": "4..8 => now,next,next,next | done,now,next,next | done,done,now,next | done,done,done,now | done,done,done,done",
         "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
         "visibleTexts": "17 → 29"
       }

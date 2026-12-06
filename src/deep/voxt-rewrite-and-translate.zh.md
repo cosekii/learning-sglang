@@ -20,19 +20,19 @@
 
 ## 第 2 步 · 读选区
 
-> **一句话：** Voxt 先向系统要选中的文字；选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制；只有光标或没有选区都返回 none。
+> **一句话：** Voxt 先向系统要选中的文字；空或不能用的辅助功能读取，在 app 允许时可以用 ⌘C 兜底；真正的可编辑光标和 `allowCopy=false` 会在复制前返回。
 
 ### 舞台上
 
 - 两个独立的例子。例子 A，一个 app 窗口里有选中的话（构造）：`i might be able to come friday, not sure yet`。**辅助功能读取**（第 2 章的权限）拿回这句，所以 Voxt 直接用这段文字。这次选区读取不按 ⌘C，也不改剪贴板；改写本身在 `Privacy.SendClipboardImage` 打开时仍会在读取前先拿剪贴板里的图（`run.go:275-285`）。
-- 例子 B 是一个真实的选区，但辅助功能读回来只有空白或一个占位符。这些等于没读到——`""`、`"   "` 或 `U+FFFC`，编辑器在选区里代表一张图的记号。只有光标、或者 app 的 `allowCopy` 关着，都返回 none（`TextIO.swift:165-170`）。
-- 只有这个空白选区、并且 app 允许 ⌘C 时，才继续 **用 ⌘C 复制**，共四拍：按着的快捷键先松开（最多 800 ms），给剪贴板拍照，⌘C 最多等 300 ms 的变化，读出文字并把照片放回去。四拍从左到右一拍一拍亮起：走过的一拍变绿，正在走的一拍换上蓝色边框，最后一相四拍全绿。四拍下面有一条剪贴板行，写出每一步它装的值：最初那段 `Dear Ann,`、复制下来的选区 `i might be able to come friday…`、再把最初那段放回去，放好了打勾。
+- 例子 B 是一次空或不能用的辅助功能读取：选中的文字全空白、一个 `U+FFFC` 占位符、一个空的不可编辑范围（PDF 视图），或者根本没有焦点元素。这些都算没有文字——`""`、`"   "` 或 `U+FFFC`，编辑器在选区里代表一张图的记号。真正的可编辑光标、以及 `allowCopy` 关着的 app 都在复制前返回 none（`TextIO.swift:165-170`）；否则 app 允许 ⌘C 时，例子 B 才复制。空 PDF 视图等满稳定期再复制的测试见 `CaretSettleTests.swift:92-117`，fixture c23（一个 range 为 nil 的 AXGroup）返回 `via:"copy"`（`Fixtures/textio.jsonl:11-12`）。
+- 只有这样的空读取、并且 app 允许 ⌘C 时，才继续 **用 ⌘C 复制**，共四拍：按着的快捷键先松开（最多 800 ms），给剪贴板拍照，⌘C 最多等 300 ms 的变化，读出文字并把照片放回去。四拍从左到右一拍一拍亮起：走过的一拍变琥珀色，正在走的一拍换上蓝色边框，最后一相四拍全琥珀色。四拍下面有一条剪贴板行，写出每一步它装的值：最初那段 `Dear Ann,`、复制下来的选区 `i might be able to come friday…`、再把最初那段放回去，放好了打勾。
 - 只有光标的读取要等一个稳定期——600 ms，每 60 ms 看一次——因为和快捷键同一个动作按下的 ⌘A，选区可能慢半拍。
 - 两行：快捷键的键还按着时 helper 跳过 ⌘C，Voxt 每 100 ms 重读一次，最后一次在录音结束时；长选区的复制有 1,500 ms。
 
 ### 代码里
 
-`readSelection` 读前台 app 的选中文字并写进会话快照，没有选区或读不到时返回 ""（<code>internal/<wbr>session/<wbr>run_selection.<wbr>go:<wbr>32-104</code>）。只有空白或占位符的选区才落到 helper 的 ⌘C 复制，而且只有 app 允许才行；读回了句子就停在这里，只有光标或 `allowCopy` 关着都返回 none（<code>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.<wbr>swift:<wbr>165-170</code>）。预算是常量：600 ms 稳定期、每 60 ms 轮询，800 ms 修饰键等待，300 ms 复制预算（`run_selection.go:15-27`）；改写把复制预算换成 1,500 ms 以容纳长选区（<code>internal/<wbr>session/<wbr>session.<wbr>go:<wbr>366-370</code>）。快捷键的键还按着时 helper 报告 `copy: skipped`，Voxt 每 100 ms 重读直到键松开，最后一次在录音结束时（`run_selection.go:47-66`、`run_selection.go:107-109`）。helper 那一侧——U+FFFC 与全空白守卫、剪贴板拍照与放回——是写进协议的（<code>docs/<wbr>helper-protocol.<wbr>md:<wbr>125</code>）和它的实现（<code>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>SelectionRead.<wbr>swift:<wbr>15-19</code>）。是否允许 ⌘C 由 app 决定（`AllowCopy`，`run_selection.go:41`；空选区会复制整行的 app 不允许）。改写本身在 `Privacy.SendClipboardImage` 打开时，还会在读取选区之前先读剪贴板里的图（<code>internal/<wbr>session/<wbr>run.<wbr>go:<wbr>275-285</code>；<code>internal/<wbr>session/<wbr>window.<wbr>go:<wbr>44-62</code>），所以例子 A 的「不碰剪贴板」说的是这次选区读取，不是整个改写流程。
+`readSelection` 读前台 app 的选中文字并写进会话快照，没有选区或读不到时返回 ""（<code>internal/<wbr>session/<wbr>run_selection.<wbr>go:<wbr>32-104</code>）。只有空或不能用的辅助功能读取才落到 helper 的 ⌘C 复制，而且只有 app 允许才行；读回了句子就停在这里，真正的可编辑光标或 `allowCopy` 关着都返回 none（<code>helper/<wbr>Sources/<wbr>VoxtNewHelper/<wbr>TextIO.<wbr>swift:<wbr>165-170</code>）。空的不可编辑范围（<code>emptyRead</code>，<code>TextIO.<wbr>swift:<wbr>141-147</code>）等满稳定期后也会走到这条复制路径，fixture c23 就是。预算是常量：600 ms 稳定期、每 60 ms 轮询，800 ms 修饰键等待，300 ms 复制预算（`run_selection.go:15-27`）；改写把复制预算换成 1,500 ms 以容纳长选区（<code>internal/<wbr>session/<wbr>session.<wbr>go:<wbr>366-370</code>）。快捷键的键还按着时 helper 报告 `copy: skipped`，Voxt 每 100 ms 重读直到键松开，最后一次在录音结束时（`run_selection.go:47-66`、`run_selection.go:107-109`）。helper 那一侧——U+FFFC 与全空白守卫、剪贴板拍照与放回——是写进协议的（<code>docs/<wbr>helper-protocol.<wbr>md:<wbr>125</code>）和它的实现（<code>helper/<wbr>Sources/<wbr>VoxtNewHelperKit/<wbr>SelectionRead.<wbr>swift:<wbr>15-19</code>）。是否允许 ⌘C 由 app 决定（`AllowCopy`，`run_selection.go:41`；空选区会复制整行的 app 不允许）。改写本身在 `Privacy.SendClipboardImage` 打开时，还会在读取选区之前先读剪贴板里的图（<code>internal/<wbr>session/<wbr>run.<wbr>go:<wbr>275-285</code>；<code>internal/<wbr>session/<wbr>window.<wbr>go:<wbr>44-62</code>），所以例子 A 的「不碰剪贴板」说的是这次选区读取，不是整个改写流程。
 
 ### 接下来
 
