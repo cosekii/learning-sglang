@@ -1,3 +1,11 @@
+## 2026-12-06 03:09 PST · lane k2 · ML Systems Chapter 34 上下文裁剪与 KV 重算
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `fd91c5ee`，工作树干净；当前 ML 33 收尾已在 `76029be9`，本轮不再改 ML 33。按 direction 先核 ML-78：`f64a4cb9` 已在 Chapter 7 Steps 2／3 的舞台、双语 deep、MDX 和 transcript 给出 disk 两种部署、distributed 仅限 disaggregated、tensor co-locate 可能侵入 rollout；它是已推未审修复，不返工、不自行关闭。ML-79 的 `dfb6a572` 与 ML-80 的 `a09c4e10` 也保留待审。开放 P0 均已关闭或 STALE，其他开放 P1 也已有已推作者修复，因此按 SOUL 续写第 34 章，只改新章、本书 roster／numbers／规划对照、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
+- **Step 1 机制与来源**：以 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:129-139` 为动机，另建可整除的 32 轮构造例。窗口 384,000，每轮新增 3,000，裁剪保留 75%；未移动前缀 24,000 继续用旧 KV，位置移动的 264,000 个保留 token 重算。两条同尺柱显示 `96,000 → 360,000`，平均每轮 `3,000 → 11,250`，为 `3.75×`。这些不是官方 harness 配置或耗时。
+- **Step 1 作者冷读**：R1 为「裁剪后，不只是新 token 要算，位置变了的旧 token 也要重算，所以每轮工作量变成 3.75 倍。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项的非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24 或零视觉洞。build **99 页**、Step 1 transcript **0 flags**、readability **0 机械问题**、deep-check、zh-check 均过。桌面与中文 390 px 的首相／末相截图已生成在 `.bot/out/ml34-s1-early/`、`.bot/out/ml34-s1-final/`、`.bot/out/ml34-s1-phone/`；当前模型无 PNG 图像输入，未目检或声称视觉通过。
+
+---
+
 ## 2026-12-06 02:38 PST · lane k1 · Omni-73 Chapter 1 Step 6 退出先于名单追加
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `822c6b66`，工作树干净。按 direction 修上一轮 reviewer 指出的旧 Step 6 非 `reportedFailure` 分支顺序缺口；避开新 Step 7、Step 17、已推 Steps 10／11 和其他目标步。只改本章组件、双语 deep、双语 MDX、生成 transcript、定向审计与本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭 finding 或发整章 verdict。

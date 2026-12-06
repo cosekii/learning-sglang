@@ -28,6 +28,7 @@
 - `combined-parallelism`（第 31 章）：用 DeepSeek-V3 的公开部署说明组合 TP、DP Attention、EP 与 dense MLP 的不同分工。prefill 的 32 张卡与 decode 的 320 张卡都在 attention 和 MoE 中复用，不能把并行度名称全部相乘。
 - `expert-load-balancing`（第 32 章）：用 DeepSeek EPLB 的公开 12-expert 例子跟随负载估计、分组、复制和摆放，分清 hierarchical 与 global 两条策略及三个输出映射。只讲位置规划，不展开负载预测或性能测量。
 - `diffusion-inference`（第 33 章）：用一个已有 prompt 前缀和四个 mask 位置跟随 LowConfidence 的块状扩散推理。对照块内双向 attention、逐位置置信度选择、原槽 KV 重写和块级提交；只讲固定实现与构造例，不展开 CAP、多请求合批或性能比较。
+- `long-context`（第 34 章）：用每轮 3,000 个新 token 的智能体构造例对照追加与裁剪。保留前缀可复用 KV，位置移动的后缀必须重算；只讲 token 账，不展开分层存储或耗时预测。
 
 ## 章节表
 
@@ -66,6 +67,7 @@
 | 31 | `combinedParallelism` | `combined-parallelism` | 一套部署，几种并行布局 | prefill 的 32 张卡和 decode 的 320 张卡同时服务 attention 与 MoE，不能把布局名字相乘。 | 同一批物理 GPU 怎样在 attention、MoE 和 dense MLP 中改变分工，部署数怎样验算？ | 第 27–30 章 | zero-to-sglang Part III Chapter 4 §6；DeepSeek-V3 Technical Report v2 §3.4 | 本章闭环：按物理部署组数卡，分清共享 GPU、expert 副本和各层通信边界，不留下一章问题。 |
 | 32 | `expertLoadBalancing` | `expert-load-balancing` | 热点 expert 的副本与位置 | 12 个 expert 的负载相差悬殊，EPLB 用四份额外副本重新摆放 16 份实例。 | EPLB 怎样选择副本、把副本装到 GPU，并用映射记录每个位置？ | 第 29、31 章；第 4 章 | `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d` 的 README 与 `eplb.py`；zero-to-sglang Part III Chapter 4 §4.3 | 本章闭环：分清 hierarchical 与 global 的适用条件、摆放结果和负载预测边界，不留下一章问题。 |
 | 33 | `diffusionInference` | `block-diffusion` | 一个扩散块走过 chunked prefill | 用五次前向揭开四个位置，原地更新同一组 KV，再提交整个块。 | SGLang 怎样让逐块修改 mask 的扩散模型复用自回归 prefill、KV cache 与输出路径？ | 第 1 本 Ch. 1–4、Ch. 6 Steps 6–8、Ch. 15 Steps 3／6 仅作对照 | `Awesome/sglang/diffusion-llm/readme-en.md`；`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `dllm/algorithm/low_confidence.py`、`schedule_batch.py`、`flashinfer_backend.py`、`llada2.py`、`scheduler_output_processor_mixin.py` | 本章闭环：分清选择前向、最终前向、块内双向 attention、块局部 positions、原槽 KV 重写和 EOS 截断；不留下一章问题。 |
+| 34 | `longContext` | `context-trimming` | 裁剪上下文后，KV 为何失效 | 每轮新增 3,000 个 token；中间裁剪后，264,000 个保留 token 要重算 KV。 | 追加时为什么只 prefill 新尾部，裁剪后又为什么必须重算位置移动的后缀？ | 第 1 本 Ch. 4 Steps 1–4、Ch. 8 Steps 1–5；本书第 13、17–18 章 | `Awesome/sglang/dots3-note/readme-en.md:129-141` | 本章闭环：分清未移动前缀、位置移动的后缀和重新 prefill 的 token 账；不展开分层 KV 或耗时预测。 |
 
 ## 来源限制
 
@@ -76,4 +78,4 @@
 
 ## 制作顺序
 
-按 01 → 32 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。
+按 01 → 34 制作，每轮一整章并逐步提交；来源闸门未解除的章节跳过并后补。第 1 章先建立全书共用的请求时间线，第 6 章再建立权重循环；后续章节都在这两张图上增加一条路径。每一步先过易读性检查，再核对原 12 项评分和冷读洞。

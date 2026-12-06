@@ -75,6 +75,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 31 | [One deployment, several parallel layouts](ml-sys/31-combined-parallelism.md) | 7 |
 | ml-sys | 32 | [Copies and places for busy experts](ml-sys/32-expert-load-balancing.md) | 5 |
 | ml-sys | 33 | [A diffusion block through chunked prefill](ml-sys/33-block-diffusion.md) | 7 |
+| ml-sys | 34 | [When trimming moves the KV prefix](ml-sys/34-context-trimming.md) | 1 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |

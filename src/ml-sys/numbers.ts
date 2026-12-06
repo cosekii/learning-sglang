@@ -1447,3 +1447,22 @@ const diffusionComputedOrder = DIFFUSION_FORWARD_VALUES.map(({ confidence }) =>
 if (diffusionComputedOrder.join(',') !== DIFFUSION_UNMASK_ORDER.join(',') || DIFFUSION_COUNTS.forwards !== 5 || DIFFUSION_COUNTS.skippedAfterEos !== 2) {
   throw new Error('Diffusion example arithmetic drifted');
 }
+
+// Chapter 34: an exact constructed trimming example, not the official dots3 harness or a timing run.
+export const TRIM_WINDOW_TOKENS = 384_000;
+export const TRIM_PREFIX_TOKENS = 24_000;
+export const TRIM_NEW_TOKENS_PER_ROUND = 3_000;
+export const TRIM_FIRST_FULL_ROUND = (TRIM_WINDOW_TOKENS - TRIM_PREFIX_TOKENS) / TRIM_NEW_TOKENS_PER_ROUND;
+export const TRIM_KEEP_RATE = 0.75;
+export const TRIM_RETAINED_TOKENS = TRIM_WINDOW_TOKENS * TRIM_KEEP_RATE;
+export const TRIM_CUT_TOKENS = TRIM_WINDOW_TOKENS - TRIM_RETAINED_TOKENS;
+export const TRIM_SHIFTED_TOKENS = TRIM_RETAINED_TOKENS - TRIM_PREFIX_TOKENS;
+export const TRIM_FREE_TOKENS = TRIM_WINDOW_TOKENS - TRIM_RETAINED_TOKENS;
+export const TRIM_ROUNDS_PER_CYCLE = TRIM_FREE_TOKENS / TRIM_NEW_TOKENS_PER_ROUND;
+export const TRIM_NEW_TOKENS_PER_CYCLE = TRIM_ROUNDS_PER_CYCLE * TRIM_NEW_TOKENS_PER_ROUND;
+export const TRIM_CYCLE_WITH_SHIFT = TRIM_NEW_TOKENS_PER_CYCLE + TRIM_SHIFTED_TOKENS;
+export const TRIM_AVERAGE_WITH_SHIFT = TRIM_CYCLE_WITH_SHIFT / TRIM_ROUNDS_PER_CYCLE;
+export const TRIM_COST_RATIO = TRIM_AVERAGE_WITH_SHIFT / TRIM_NEW_TOKENS_PER_ROUND;
+if (TRIM_FIRST_FULL_ROUND !== 120 || TRIM_RETAINED_TOKENS !== 288_000 || TRIM_SHIFTED_TOKENS !== 264_000 || TRIM_ROUNDS_PER_CYCLE !== 32 || TRIM_COST_RATIO !== 3.75) {
+  throw new Error('Trim example arithmetic drifted');
+}

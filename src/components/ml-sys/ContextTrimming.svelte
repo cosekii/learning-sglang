@@ -1,0 +1,130 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const fmt = (n: number) => n.toLocaleString('en-US');
+  const steps = [{
+    caption: `A trim turns ${fmt(NEW_PER_CYCLE)} new tokens into ${fmt(WITH_SHIFT)} prefill tokens in one cycle. The average rises to ${fmt(AVERAGE)} per round, ${COST_RATIO} times the no-trim path.`,
+    captionZh: `一个周期原本 prefill ${fmt(NEW_PER_CYCLE)} 个新 token，裁剪后变成 ${fmt(WITH_SHIFT)}。平均每轮 ${fmt(AVERAGE)}，是原来的 ${COST_RATIO} 倍。`,
+    title: 'The re-prefill bill after a trim', titleZh: '裁剪后的 re-prefill 账单',
+    mobileTitle: 'Trim cost: 3.75×', mobileTitleZh: '裁剪成本：3.75 倍',
+    foot: 'Constructed 32-round example · token counts, not latency or official harness behavior.',
+    footZh: '32 轮构造例 · 只数 token，不代表耗时或官方 harness 行为。',
+    mobileFoot: 'Constructed counts · not official harness behavior.', mobileFootZh: '构造计数 · 非官方 harness 行为。',
+    phaseCount: 4, desktopH: 620, phoneH: 800,
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1200, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  const repeats = (index: number) => [0].includes(index);
+  $effect(() => {
+    const count = steps[step].phaseCount;
+    const repeating = repeats(step);
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      if (repeating) {
+        const ms = count * PHASE_MS + REST_MS;
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const barMax = $derived(phone ? 220 : 250);
+  const scale = $derived(barMax / WITH_SHIFT);
+  const newWidth = $derived(NEW_PER_CYCLE * scale);
+  const shiftedWidth = $derived(SHIFTED * scale);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+
+      {#if step === 0}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('trim = drop old context when the window fills', 'trim = 上下文装满后，删掉旧内容')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('re-prefill = new KV · one token scale', 're-prefill = 重算 KV · 同一比例') : t('re-prefill = compute KV again · both bars use one token scale', 're-prefill = 重新计算 KV · 两条柱用同一 token 比例')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('new tokens', '新 token')} <tspan fill="var(--gen)">■</tspan> {t('shifted tokens re-prefilled', '位置移动后重算的 token')}</text>
+        {#each [0, 1] as panel}
+          {@const x = phone ? 18 : 30 + panel * 345}
+          {@const y = phone ? 140 + panel * 300 : 150}
+          {@const barX = x + 20}
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('WITHOUT TRIM · 32 ROUNDS', '不裁剪 · 32 轮') : t('WITH ONE TRIM · 32 ROUNDS', '裁剪一次 · 32 轮')}</text>
+          <text x={x + 20} y={y + 68} class="tiny">{t('tokens sent through prefill', '送入 prefill 的 token')}</text>
+          <rect x={barX} y={y + 88} width={barMax} height="38" rx="4" fill="var(--canvas)" stroke="var(--line)" />
+          <rect data-new-bar={panel} x={barX} y={y + 88} width={newWidth} height="38" rx="4" fill="var(--accent)" />
+          {#if panel === 1}
+            <rect data-shift-bar x={barX + newWidth} y={y + 88} width={phase >= 1 ? shiftedWidth : 0} height="38" fill="var(--gen)" />
+          {/if}
+          <text x={x + 20} y={y + 154} class="result">{panel === 0 ? `${ROUNDS} × ${fmt(NEW_PER_ROUND)} = ${fmt(NEW_PER_CYCLE)}` : `${fmt(NEW_PER_CYCLE)} + ${fmt(SHIFTED)} = ${fmt(WITH_SHIFT)}`}</text>
+          {#if panel === 1}
+            <text x={x + 20} y={y + 184} class="tiny" opacity={phase >= 2 ? 1 : 0}>{fmt(WINDOW)} × 75% − {fmt(PREFIX)} = {fmt(SHIFTED)} {t('shifted', '位置移动')}</text>
+          {/if}
+          <text x={x + 20} y={y + 220} class="small" opacity={panel === 0 || phase >= 2 ? 1 : 0}>{panel === 0 ? `${fmt(NEW_PER_CYCLE)} ÷ ${ROUNDS} = ${fmt(NEW_PER_ROUND)} / ${t('round', '轮')}` : `${fmt(WITH_SHIFT)} ÷ ${ROUNDS} = ${fmt(AVERAGE)} / ${t('round', '轮')}`}</text>
+          {#if panel === 1}
+            <text data-cost-ratio x={x + 20} y={y + 260} class="result" opacity={phase >= 3 ? 1 : 0}>{fmt(AVERAGE)} ÷ {fmt(NEW_PER_ROUND)} = {COST_RATIO}×</text>
+          {/if}
+        {/each}
+        <text x={W / 2} y={phone ? 755 : 555} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Why must retained tokens compute KV again?', '保留下来的 token 为什么还要重算 KV？')}</text>
+      {/if}
+
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 12px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 17px; font-weight: 650; fill: var(--fg); }
+  @media (min-width: 601px) {
+    .footnote { font-size: 12px; }
+    figure[data-animation-step] :is(.label, .tiny, .small, .footnote) { font-size: 14px; }
+  }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 11px; }
+    .tiny { font-size: 11px; }
+    .result { font-size: 13px; }
+  }
+</style>
