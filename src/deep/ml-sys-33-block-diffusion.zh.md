@@ -107,3 +107,42 @@ LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`。在 FlashInfer rag
 第 4 步把完整 logits 转成每个掩码位置的一个候选 token 和一份置信度。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/models/llada2.py:485-493`、`python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:81-95`。
+
+## 第 4 步 · 每个掩码都有候选和置信度
+
+**一句话。** 一次选择前向给每个掩码位置算出一个候选 token 和它的概率。
+
+### 图上是什么
+
+- 每一行都是第 2 步的一个掩码位置，问号表示动画尚未揭晓的值。
+- 蓝色值 `A`、`EOS`、`B`、`C` 是候选，由 `argmax` 从该位置的词表分数中选出。`EOS` 是结束回答的 token。
+- 橙色值是候选经过 `softmax` 后的概率。算法在掩码位置之间做选择时，把这个值叫作 `confidence`。
+- 四行数值都是为方便读代码而构造的，不是一次模型运行的输出。
+
+### 公式与符号
+
+$$x_i=\operatorname{argmax}(\mathrm{logits}_i),\qquad p_i=\operatorname{softmax}(\mathrm{logits}_i)[x_i]$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $i$ | 一个掩码位置 | 本例的位置 0 到 3 |
+| $\mathrm{logits}_i$ | 模型在位置 $i$ 对整个词表给出的分数 | 选择前向的 `full_logits` |
+| $x_i$ | 分数最高的候选 token | `LowConfidence` 的 `torch.argmax` |
+| $p_i$ | 模型分给 $x_i$ 的概率 | `softmax` 后取候选对应的值 |
+
+### 代入图上的数
+
+$$(x_0,p_0)=(A,0.72),\quad(x_1,p_1)=(EOS,0.91)$$
+$$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
+
+替换任何位置之前，每个掩码位置都有候选和概率。`LowConfidence` 把非掩码位置的置信度设为 $-\infty$，下一步就不会选中它们。
+
+### 背景
+
+`softmax` 把词表分数转成概率，`argmax` 选出分数最高的 token，`torch.gather` 再取这个候选的概率。两次操作都使用同一次前向的完整 logits。
+
+### 接下来
+
+第 5 步用 `topk(..., k=1)` 选出一个掩码位置，把它的候选写进 `forward_batch.input_ids`。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`。图上的候选和概率是构造例，不是实测模型输出。

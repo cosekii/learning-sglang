@@ -36,6 +36,15 @@
     footZh: 'FlashInfer ragged extend · 未展开非 ragged 配置。',
     mobileFoot: 'FlashInfer ragged path · current block only.', mobileFootZh: 'FlashInfer ragged 路径 · 只看当前块。',
     phaseCount: 6, desktopH: 720, phoneH: 900,
+  }, {
+    caption: `One forward gives every masked position a candidate and its probability. These four rows are constructed.`,
+    captionZh: `一次前向给每个掩码位置一个候选 token 和概率。这四行是构造值。`,
+    title: 'A candidate and confidence for every mask', titleZh: '每个掩码都有候选和置信度',
+    mobileTitle: 'Candidate + confidence', mobileTitleZh: '候选 + 置信度',
+    foot: 'Constructed candidates and probabilities · no model run.',
+    footZh: '构造的候选 token 与概率 · 没有运行模型。',
+    mobileFoot: 'Constructed values · not model output.', mobileFootZh: '构造值 · 不是模型输出。',
+    phaseCount: 5, desktopH: 700, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -58,7 +67,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -168,6 +177,32 @@
         </g>
       {/if}
 
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('full_logits = vocabulary scores', 'full_logits = 词表分数') : t('full_logits = every position’s scores for the vocabulary', 'full_logits = 每个位置对整个词表的分数')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('argmax picks · softmax scores it', 'argmax 选候选 · softmax 给概率') : t('argmax picks the highest-scoring token · softmax gives its probability', 'argmax 选出分数最高的 token · softmax 给出它的概率')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('candidate token', '候选 token')} <tspan fill="var(--gen)">■</tspan> {t('confidence = candidate probability', '置信度 = 候选概率')}</text>
+        <text x={phone ? 18 : 30} y="150" class="tiny strong">{t('MASKED POSITION', '掩码位置')}</text>
+        <text x={phone ? 130 : 290} y="150" class="tiny strong">{t('CANDIDATE', '候选')}</text>
+        <text x={phone ? 225 : 535} y="150" class="tiny strong">{t('CONFIDENCE', '置信度')}</text>
+        {#each D.positions as index}
+          {@const y = phone ? 175 + index * 130 : 175 + index * 92}
+          <g data-logits-row={index}>
+            <rect x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 105 : 76} rx="8" fill="var(--canvas)" stroke="var(--line)" />
+            <text x={phone ? 32 : 48} y={y + 45} class="small strong">p{index} · mask_id</text>
+            <text data-candidate={index} x={phone ? 130 : 290} y={y + 45} class="result candidate">{phase >= 1 ? D.candidateTokens[index] : '?'}</text>
+            <text data-confidence={index} x={phone ? 225 : 535} y={y + 45} class="result confidence">{phase >= 2 ? D.confidence[index].toFixed(2) : '?'}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 710 : 565} text-anchor="middle" class="small">xᵢ = argmax(logitsᵢ) · pᵢ = softmax(logitsᵢ)[xᵢ]</text>
+          <text x={W / 2} y={phone ? 748 : 600} text-anchor="middle" class="tiny">{t('One candidate and one probability per masked position.', '每个掩码位置都有一个候选和一份概率。')}</text>
+          <text x={W / 2} y={phone ? 785 : 625} text-anchor="middle" class="tiny">{t('EOS = a token that ends the response', 'EOS = 结束回答的 token')}</text>
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 835 : 650} text-anchor="middle" class="small strong">{t('NEXT · replace only one mask, not all four.', '接下来 · 只替换一个掩码，不是四个。')}</text>
+        </g>
+      {/if}
+
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -181,6 +216,8 @@
   .tiny { font-size: 12px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 17px; font-weight: 650; fill: var(--fg); }
+  .candidate { fill: var(--accent); }
+  .confidence { fill: var(--gen); }
   .reveal { transition: none; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }

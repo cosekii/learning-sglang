@@ -107,3 +107,42 @@ LLaDA2 registers attention as `AttentionType.ENCODER_ONLY`. On the FlashInfer ra
 Step 4 turns the full logits into one candidate token and one confidence value per masked position.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/models/llada2.py:485-493`, `python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:81-95`.
+
+## Step 4 · A candidate and confidence for every mask
+
+**One sentence.** One selection forward produces a candidate token and its probability at every masked position.
+
+### On the stage
+
+- Each row is one masked position from Step 2. The question marks separate values that the animation has not revealed yet.
+- Blue values are the candidates `A`, `EOS`, `B` and `C`, selected by `argmax` from that position's vocabulary scores. `EOS` is the token that ends the response.
+- Orange values are the candidates' probabilities after `softmax`. The algorithm calls this value `confidence` when it chooses among masked positions.
+- The four rows are constructed values for following the code. They are not output from a model run.
+
+### Formula and symbols
+
+$$x_i=\operatorname{argmax}(\mathrm{logits}_i),\qquad p_i=\operatorname{softmax}(\mathrm{logits}_i)[x_i]$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $i$ | One masked position | Positions 0 through 3 in this example |
+| $\mathrm{logits}_i$ | The model's vocabulary scores at position $i$ | `full_logits` from the selection forward |
+| $x_i$ | The highest-scoring candidate token | `torch.argmax` in `LowConfidence` |
+| $p_i$ | The probability assigned to $x_i$ | Gather the candidate's entry after `softmax` |
+
+### The numbers on the stage
+
+$$(x_0,p_0)=(A,0.72),\quad(x_1,p_1)=(EOS,0.91)$$
+$$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
+
+Every masked position has a candidate and a probability before any position is replaced. `LowConfidence` assigns $-\infty$ confidence to positions that are not masks, so they cannot enter the selection in the next step.
+
+### Background
+
+`softmax` converts vocabulary scores into probabilities. `argmax` chooses the token with the largest score, and `torch.gather` reads that chosen token's probability. The code performs both operations on the full logits of one forward.
+
+### Next
+
+Step 5 chooses one masked position with `topk(..., k=1)` and writes its candidate into `forward_batch.input_ids`.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`. The displayed candidates and probabilities are a constructed example, not measured model output.

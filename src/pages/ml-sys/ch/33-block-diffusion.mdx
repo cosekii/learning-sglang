@@ -19,6 +19,8 @@ Step 2 starts after the two-token prompt is cached, allowing one complete four-m
 
 Step 3 follows the FlashInfer ragged extend path. LLaDA2 registers `AttentionType.ENCODER_ONLY`, so each current query reads all four current-block positions in a full rectangle rather than a causal triangle. A separate paged-prefix read makes the two cached prompt tokens available as well. The diagram has `4 × (2 + 4) = 24` readable cells. Later-block queries and KV indices are not supplied, and the non-ragged configuration is not covered. Sources: `llada2.py:485-493` and `flashinfer_backend.py:458-498,694-799` at the same commit; `sglang/diffusion-llm/readme-en.md:81-95`.
 
+Step 4 uses one selection forward's full logits. `argmax` produces one candidate per position, and `softmax` plus `torch.gather` gives that candidate's probability. The candidates `A`, `EOS`, `B`, `C` and probabilities `0.72`, `0.91`, `0.63`, `0.84` are constructed values, not a model run. `EOS` is the token that ends the response. `LowConfidence` masks non-mask positions out of the later selection with negative-infinite confidence. Source: `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47` at the same commit.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 follows the FlashInfer ragged extend path. LLaDA2 registers `AttentionTyp
 第 2 步从两个 prompt token 已缓存之后开始，因此可以完整展示一个四掩码块。请求追加四个 `mask_id` 输入，scheduler 实际使用的 prefill 分块大小为 4。dLLM 的 position 覆盖值是 `range(0, 4)`，所以图上位置是 0、1、2、3，不是接在 prompt 后的绝对位置。首次未缓存请求可能切小初始掩码块，不在本例展开。来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `schedule_batch.py:688-691,764-812`、`scheduler.py:454-462` 和 `forward_batch_info.py:444-481`。
 
 第 3 步跟随 FlashInfer ragged extend 路径。LLaDA2 注册 `AttentionType.ENCODER_ONLY`，所以当前 query 能用完整矩形读取当前块的四个位置，而不是 causal 三角形。另一路 paged-prefix 读取让两个已缓存 prompt token 也可读。图上共有 `4 × (2 + 4) = 24` 个可读格。后续块的 query 和 KV 索引没有提供，非 ragged 配置不在本章展开。来源：同一 commit 的 `llada2.py:485-493`、`flashinfer_backend.py:458-498,694-799`；`sglang/diffusion-llm/readme-en.md:81-95`。
+
+第 4 步使用一次选择前向的完整 logits。`argmax` 给每个位置生成一个候选，`softmax` 和 `torch.gather` 再取候选的概率。候选 `A`、`EOS`、`B`、`C` 和概率 `0.72`、`0.91`、`0.63`、`0.84` 都是构造值，不是模型运行结果。`EOS` 是结束回答的 token。`LowConfidence` 用负无穷置信度排除非掩码位置，后续选择不会选中它们。来源：同一 commit 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`。
 
 </details>
