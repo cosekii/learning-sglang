@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:4321/learning-sglang",
-  "generatedAt": "2026-12-06T19:26:41.336Z",
+  "generatedAt": "2026-12-06T19:37:24.843Z",
   "summary": {
     "views": 8,
     "runs": 16,
@@ -30,25 +30,30 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": null,
       "phases": [
         {
           "phase": 0,
@@ -64,10 +69,10 @@
           "phase": 1,
           "status": "ready · idle 10/10 min",
           "focus": {
-            "x": 361.2806396484375,
-            "y": 121.81324005126953,
-            "w": 335.438720703125,
-            "h": 96.77667999267578
+            "x": 359.5897521972656,
+            "y": 113.14752197265625,
+            "w": 338.8204650878906,
+            "h": 105.65375518798828
           }
         },
         {
@@ -113,25 +118,30 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 266.0311279296875,
-          "bottom": 280.99224376678467
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 412.1600341796875,
+          "screenBottom": 427.1600646972656,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": null,
       "phases": [
         {
           "phase": 0,
@@ -147,10 +157,10 @@
           "phase": 1,
           "status": "ready · idle 10/10 min",
           "focus": {
-            "x": 361.2897644042969,
-            "y": 121.86011505126953,
-            "w": 335.4204406738281,
-            "h": 96.72866821289062
+            "x": 363.6346130371094,
+            "y": 133.87744140625,
+            "w": 330.7307434082031,
+            "h": 84.41822814941406
           }
         },
         {
@@ -196,25 +206,35 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 141.77699279785156,
-          "bottom": 154.78809070587158
+          "screenTop": 402.27142333984375,
+          "screenBottom": 416.27142333984375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 167.77700805664062,
-          "bottom": 180.78810596466064
+          "screenTop": 430.24755859375,
+          "screenBottom": 444.24755859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 193.77699279785156,
-          "bottom": 206.78809070587158
+          "screenTop": 458.2236633300781,
+          "screenBottom": 472.2236328125,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 219.77699279785156,
-          "bottom": 232.78809070587158
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 486.19976806640625,
+          "screenBottom": 500.19976806640625,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1072.002197265625,
+        "bottom": 1093.002197265625,
+        "svgBottom": 551
+      },
       "phases": [
         {
           "phase": 0,
@@ -230,10 +250,10 @@
           "phase": 1,
           "status": "ready · idle 10/10",
           "focus": {
-            "x": 156.30502319335938,
-            "y": 72.67766571044922,
-            "w": 135.3899383544922,
-            "h": 47.322330474853516
+            "x": 155.64784240722656,
+            "y": 69.06314086914062,
+            "w": 136.70431518554688,
+            "h": 50.93685531616211
           }
         },
         {
@@ -279,25 +299,35 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 141.77699279785156,
-          "bottom": 154.78809070587158
+          "screenTop": 402.27142333984375,
+          "screenBottom": 416.27142333984375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 167.77700805664062,
-          "bottom": 180.78810596466064
+          "screenTop": 430.24755859375,
+          "screenBottom": 444.24755859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 193.77699279785156,
-          "bottom": 206.78809070587158
+          "screenTop": 458.2236633300781,
+          "screenBottom": 472.2236328125,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 219.77699279785156,
-          "bottom": 232.78809070587158
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 486.19976806640625,
+          "screenBottom": 500.19976806640625,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1072.002197265625,
+        "bottom": 1093.002197265625,
+        "svgBottom": 551
+      },
       "phases": [
         {
           "phase": 0,
@@ -313,10 +343,10 @@
           "phase": 1,
           "status": "ready · idle 10/10",
           "focus": {
-            "x": 152.51417541503906,
-            "y": 51.827999114990234,
-            "w": 142.9716339111328,
-            "h": 68.1719970703125
+            "x": 157.2115936279297,
+            "y": 77.66378021240234,
+            "w": 133.57681274414062,
+            "h": 42.336219787597656
           }
         },
         {
@@ -362,25 +392,35 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 140.94561767578125,
-          "bottom": 154.55100917816162
+          "screenTop": 415.471435546875,
+          "screenBottom": 431.471435546875,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 166.94561767578125,
-          "bottom": 180.55100917816162
+          "screenTop": 446.04754638671875,
+          "screenBottom": 462.04754638671875,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 192.9456329345703,
-          "bottom": 206.55102443695068
+          "screenTop": 476.6236572265625,
+          "screenBottom": 492.6236572265625,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 218.9456329345703,
-          "bottom": 232.55102443695068
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 507.1997985839844,
+          "screenBottom": 523.1998291015625,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1149.002197265625,
+        "bottom": 1172.002197265625,
+        "svgBottom": 579
+      },
       "phases": [
         {
           "phase": 0,
@@ -396,10 +436,10 @@
           "phase": 1,
           "status": "ready · idle 10/10",
           "focus": {
-            "x": 157.2095947265625,
-            "y": 77.65275573730469,
-            "w": 133.580810546875,
-            "h": 42.34724426269531
+            "x": 156.30593872070312,
+            "y": 72.68265533447266,
+            "w": 135.38812255859375,
+            "h": 47.317344665527344
           }
         },
         {
@@ -445,25 +485,35 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 140.94561767578125,
-          "bottom": 154.55100917816162
+          "screenTop": 415.471435546875,
+          "screenBottom": 431.471435546875,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 166.94561767578125,
-          "bottom": 180.55100917816162
+          "screenTop": 446.04754638671875,
+          "screenBottom": 462.04754638671875,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 192.9456329345703,
-          "bottom": 206.55102443695068
+          "screenTop": 476.6236572265625,
+          "screenBottom": 492.6236572265625,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 218.9456329345703,
-          "bottom": 232.55102443695068
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 507.1997985839844,
+          "screenBottom": 523.1998291015625,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1149.002197265625,
+        "bottom": 1172.002197265625,
+        "svgBottom": 579
+      },
       "phases": [
         {
           "phase": 0,
@@ -479,10 +529,10 @@
           "phase": 1,
           "status": "ready · idle 10/10",
           "focus": {
-            "x": 152.51417541503906,
-            "y": 51.827999114990234,
-            "w": 142.9716339111328,
-            "h": 68.1719970703125
+            "x": 157.21090698242188,
+            "y": 77.65995788574219,
+            "w": 133.5782012939453,
+            "h": 42.34004211425781
           }
         },
         {
@@ -528,25 +578,35 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 141.30787658691406,
-          "bottom": 154.29117012023926
+          "screenTop": 434.7437438964844,
+          "screenBottom": 451.7437438964844,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 167.30787658691406,
-          "bottom": 180.29117012023926
+          "screenTop": 468.7875061035156,
+          "screenBottom": 485.7874755859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 193.30789184570312,
-          "bottom": 206.29118537902832
+          "screenTop": 502.8312683105469,
+          "screenBottom": 519.831298828125,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 219.30787658691406,
-          "bottom": 232.29117012023926
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 536.875,
+          "screenBottom": 553.875,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1251.03125,
+        "bottom": 1276.03125,
+        "svgBottom": 616.34375
+      },
       "phases": [
         {
           "phase": 0,
@@ -562,10 +622,10 @@
           "phase": 1,
           "status": "ready · idle 10/10",
           "focus": {
-            "x": 156.81822204589844,
-            "y": 75.500244140625,
-            "w": 134.36354064941406,
-            "h": 44.499755859375
+            "x": 156.8191375732422,
+            "y": 75.5052719116211,
+            "w": 134.36172485351562,
+            "h": 44.494728088378906
           }
         },
         {
@@ -611,25 +671,35 @@
       "events": [
         {
           "s": "1 · UNLOAD",
-          "top": 141.30787658691406,
-          "bottom": 154.29117012023926
+          "screenTop": 434.7437438964844,
+          "screenBottom": 451.7437438964844,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · STOP DOWNLOAD",
-          "top": 167.30787658691406,
-          "bottom": 180.29117012023926
+          "screenTop": 468.7875061035156,
+          "screenBottom": 485.7874755859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · DROP CLAIM",
-          "top": 193.30789184570312,
-          "bottom": 206.29118537902832
+          "screenTop": 502.8312683105469,
+          "screenBottom": 519.831298828125,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · REMOVE FILES",
-          "top": 219.30787658691406,
-          "bottom": 232.29117012023926
+          "s": "4 · REQUEST DELETE",
+          "screenTop": 536.875,
+          "screenBottom": 553.875,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1251.03125,
+        "bottom": 1276.03125,
+        "svgBottom": 616.34375
+      },
       "phases": [
         {
           "phase": 0,
@@ -645,10 +715,10 @@
           "phase": 1,
           "status": "ready · idle 10/10",
           "focus": {
-            "x": 157.2095489501953,
-            "y": 77.65253448486328,
-            "w": 133.58090209960938,
-            "h": 42.347469329833984
+            "x": 153.7456817626953,
+            "y": 58.60128402709961,
+            "w": 140.5086212158203,
+            "h": 61.39871597290039
           }
         },
         {
@@ -694,25 +764,30 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "s": "4 · 请求删除",
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": null,
       "phases": [
         {
           "phase": 0,
@@ -728,10 +803,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10 分钟",
           "focus": {
-            "x": 363.6347351074219,
-            "y": 133.87799072265625,
-            "w": 330.73052978515625,
-            "h": 84.41766357421875
+            "x": 363.6382751464844,
+            "y": 133.8961944580078,
+            "w": 330.72344970703125,
+            "h": 84.3990249633789
           }
         },
         {
@@ -777,25 +852,30 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 265.94757080078125,
-          "bottom": 280.7813386917114
+          "s": "4 · 请求删除",
+          "screenTop": 393.90325927734375,
+          "screenBottom": 409.90325927734375,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": null,
       "phases": [
         {
           "phase": 0,
@@ -811,10 +891,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10 分钟",
           "focus": {
-            "x": 363.6347351074219,
-            "y": 133.87799072265625,
-            "w": 330.73052978515625,
-            "h": 84.41766357421875
+            "x": 362.6163330078125,
+            "y": 128.65872192382812,
+            "w": 332.767333984375,
+            "h": 89.76422882080078
           }
         },
         {
@@ -860,25 +940,35 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 141.77734375,
-          "bottom": 154.787992477417
+          "screenTop": 389.7484130859375,
+          "screenBottom": 403.7484130859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 167.77734375,
-          "bottom": 180.787992477417
+          "screenTop": 417.72552490234375,
+          "screenBottom": 431.72552490234375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 193.77735900878906,
-          "bottom": 206.78800773620605
+          "screenTop": 445.70263671875,
+          "screenBottom": 459.70263671875,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 219.77734375,
-          "bottom": 232.787992477417
+          "s": "4 · 请求删除",
+          "screenTop": 473.6796875,
+          "screenBottom": 487.6796875,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1059.502685546875,
+        "bottom": 1080.502685546875,
+        "svgBottom": 549.65625
+      },
       "phases": [
         {
           "phase": 0,
@@ -894,10 +984,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10",
           "focus": {
-            "x": 153.7456817626953,
-            "y": 58.60128402709961,
-            "w": 140.5086212158203,
-            "h": 61.39871597290039
+            "x": 156.3046875,
+            "y": 72.67575073242188,
+            "w": 135.39064025878906,
+            "h": 47.324249267578125
           }
         },
         {
@@ -943,25 +1033,35 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 141.77734375,
-          "bottom": 154.787992477417
+          "screenTop": 389.7484130859375,
+          "screenBottom": 403.7484130859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 167.77734375,
-          "bottom": 180.787992477417
+          "screenTop": 417.72552490234375,
+          "screenBottom": 431.72552490234375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 193.77735900878906,
-          "bottom": 206.78800773620605
+          "screenTop": 445.70263671875,
+          "screenBottom": 459.70263671875,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 219.77734375,
-          "bottom": 232.787992477417
+          "s": "4 · 请求删除",
+          "screenTop": 473.6796875,
+          "screenBottom": 487.6796875,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1059.502685546875,
+        "bottom": 1080.502685546875,
+        "svgBottom": 549.65625
+      },
       "phases": [
         {
           "phase": 0,
@@ -977,10 +1077,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10",
           "focus": {
-            "x": 157.504638671875,
-            "y": 79.27555084228516,
-            "w": 132.99070739746094,
-            "h": 40.724449157714844
+            "x": 157.2102508544922,
+            "y": 77.65635681152344,
+            "w": 133.5795135498047,
+            "h": 42.34364318847656
           }
         },
         {
@@ -1026,25 +1126,35 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 140.9459686279297,
-          "bottom": 154.55092811584473
+          "screenTop": 381.94842529296875,
+          "screenBottom": 397.94842529296875,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 166.94598388671875,
-          "bottom": 180.5509433746338
+          "screenTop": 412.5255432128906,
+          "screenBottom": 428.5255432128906,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 192.9459686279297,
-          "bottom": 206.55092811584473
+          "screenTop": 443.10260009765625,
+          "screenBottom": 459.10260009765625,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 218.9459686279297,
-          "bottom": 232.55092811584473
+          "s": "4 · 请求删除",
+          "screenTop": 473.6796875,
+          "screenBottom": 489.6796875,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1115.502685546875,
+        "bottom": 1138.502685546875,
+        "svgBottom": 549.65625
+      },
       "phases": [
         {
           "phase": 0,
@@ -1060,10 +1170,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10",
           "focus": {
-            "x": 155.64337158203125,
-            "y": 69.03851318359375,
-            "w": 136.71327209472656,
-            "h": 50.961490631103516
+            "x": 156.30816650390625,
+            "y": 72.6949234008789,
+            "w": 135.3836669921875,
+            "h": 47.30507278442383
           }
         },
         {
@@ -1109,25 +1219,35 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 140.9459686279297,
-          "bottom": 154.55092811584473
+          "screenTop": 381.94842529296875,
+          "screenBottom": 397.94842529296875,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 166.94598388671875,
-          "bottom": 180.5509433746338
+          "screenTop": 412.5255432128906,
+          "screenBottom": 428.5255432128906,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 192.9459686279297,
-          "bottom": 206.55092811584473
+          "screenTop": 443.10260009765625,
+          "screenBottom": 459.10260009765625,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 218.9459686279297,
-          "bottom": 232.55092811584473
+          "s": "4 · 请求删除",
+          "screenTop": 473.6796875,
+          "screenBottom": 489.6796875,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1115.502685546875,
+        "bottom": 1138.502685546875,
+        "svgBottom": 549.65625
+      },
       "phases": [
         {
           "phase": 0,
@@ -1143,10 +1263,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10",
           "focus": {
-            "x": 156.3058624267578,
-            "y": 72.6822738647461,
-            "w": 135.3882598876953,
-            "h": 47.317726135253906
+            "x": 156.81822204589844,
+            "y": 75.500244140625,
+            "w": 134.36354064941406,
+            "h": 44.499755859375
           }
         },
         {
@@ -1192,25 +1312,35 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 141.30787658691406,
-          "bottom": 154.29117012023926
+          "screenTop": 388.6812438964844,
+          "screenBottom": 405.6812438964844,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 167.30787658691406,
-          "bottom": 180.29117012023926
+          "screenTop": 422.7250061035156,
+          "screenBottom": 439.7249755859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 193.30789184570312,
-          "bottom": 206.29118537902832
+          "screenTop": 456.7687683105469,
+          "screenBottom": 473.7687683105469,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 219.30787658691406,
-          "bottom": 232.29117012023926
+          "s": "4 · 请求删除",
+          "screenTop": 490.8125,
+          "screenBottom": 507.8125,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1204.96875,
+        "bottom": 1229.96875,
+        "svgBottom": 570.28125
+      },
       "phases": [
         {
           "phase": 0,
@@ -1226,10 +1356,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10",
           "focus": {
-            "x": 152.5167694091797,
-            "y": 51.842262268066406,
-            "w": 142.96644592285156,
-            "h": 68.1577377319336
+            "x": 155.64337158203125,
+            "y": 69.03851318359375,
+            "w": 136.71327209472656,
+            "h": 50.961490631103516
           }
         },
         {
@@ -1275,25 +1405,35 @@
       "events": [
         {
           "s": "1 · 卸载",
-          "top": 141.30787658691406,
-          "bottom": 154.29117012023926
+          "screenTop": 388.6812438964844,
+          "screenBottom": 405.6812438964844,
+          "insideSvgAndViewport": true
         },
         {
           "s": "2 · 停下载",
-          "top": 167.30787658691406,
-          "bottom": 180.29117012023926
+          "screenTop": 422.7250061035156,
+          "screenBottom": 439.7249755859375,
+          "insideSvgAndViewport": true
         },
         {
           "s": "3 · 去认领",
-          "top": 193.30789184570312,
-          "bottom": 206.29118537902832
+          "screenTop": 456.7687683105469,
+          "screenBottom": 473.7687683105469,
+          "insideSvgAndViewport": true
         },
         {
-          "s": "4 · 删文件",
-          "top": 219.30787658691406,
-          "bottom": 232.29117012023926
+          "s": "4 · 请求删除",
+          "screenTop": 490.8125,
+          "screenBottom": 507.8125,
+          "insideSvgAndViewport": true
         }
       ],
+      "negativeControl": {
+        "caught": true,
+        "top": 1204.96875,
+        "bottom": 1229.96875,
+        "svgBottom": 570.28125
+      },
       "phases": [
         {
           "phase": 0,
@@ -1309,10 +1449,10 @@
           "phase": 1,
           "status": "就绪 · 空闲 10/10",
           "focus": {
-            "x": 157.2109375,
-            "y": 77.6601791381836,
-            "w": 133.57810974121094,
-            "h": 42.33981704711914
+            "x": 156.3046875,
+            "y": 72.67575073242188,
+            "w": 135.39064025878906,
+            "h": 47.324249267578125
           }
         },
         {

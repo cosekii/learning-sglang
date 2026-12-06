@@ -42,8 +42,8 @@ const snapshot = `(() => {
   const ctr = document.querySelector('.controls')?.getBoundingClientRect();
   const shown = (el) => el && (() => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.visibility !== 'hidden' && Number(cs.opacity) >= 0.05; })();
   const texts = [...svg.querySelectorAll('text')].filter(t => shown(t) && t.getBBox().width > 0).map(t => {
-    const b = t.getBBox(); const ctm = t.getScreenCTM(); const scale = Math.hypot(ctm.a, ctm.b);
-    return { s: (t.textContent||'').trim(), x:b.x, y:b.y, w:b.width, h:b.height, cx:b.x+b.width/2, cy:b.y+b.height/2, fs: parseFloat(getComputedStyle(t).fontSize)*scale };
+    const b = t.getBBox(); const ctm = t.getScreenCTM(); const scale = Math.hypot(ctm.a, ctm.b); const r = t.getBoundingClientRect();
+    return { s: (t.textContent||'').trim(), x:b.x, y:b.y, w:b.width, h:b.height, cx:b.x+b.width/2, cy:b.y+b.height/2, fs: parseFloat(getComputedStyle(t).fontSize)*scale, screen: { top: r.top, bottom: r.bottom, left: r.left, right: r.right } };
   });
   const f = svg.querySelector('.motion-focus');
   let focus = null; if (f) { const b = f.getBBox(); focus = { x:b.x, y:b.y, w:b.width, h:b.height }; }
@@ -158,16 +158,28 @@ try {
           await waitStep(page, `${view.name}/${entry.key}`);
           const first = await page.evaluate(snapshot);
           const minFs = checkTexts(view, first, entry.key);
+          let negative = null;
           if (view.kind === 'phone') {
             const events = first.texts.filter(t => /^(1|2|3|4) ·/.test(t.s));
             if (first.controls.bottom > view.h) fail(`${view.name}/${entry.key}: controls bottom ${first.controls.bottom.toFixed(1)} > ${view.h}`);
-            for (const e of events) if (e.y + e.h > first.svg.bottom) fail(`${view.name}/${entry.key}: event below stage ${e.s}`);
+            for (const e of events) if (!(e.screen.top >= first.svg.top - 0.5 && e.screen.bottom <= Math.min(first.svg.bottom, view.h) + 0.5))
+              fail(`${view.name}/${entry.key}: event not inside svg+viewport: ${e.s} [${e.screen.top.toFixed(1)},${e.screen.bottom.toFixed(1)}] svg [${first.svg.top.toFixed(1)},${first.svg.bottom.toFixed(1)}] view ${view.h}`);
             if (events.length !== 4) fail(`${view.name}/${entry.key}: expected 4 event labels, got ${events.length}`);
+            negative = await page.evaluate(`(() => {
+              const svg = document.querySelector('.viz svg'); const sb = svg.getBoundingClientRect(); const vb = svg.viewBox.baseVal;
+              const visible = (r) => r.top >= sb.top - 0.5 && r.bottom <= Math.min(sb.bottom, ${view.h}) + 0.5;
+              const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+              t.textContent = '1 · OFFSCREEN'; t.setAttribute('x', '16'); t.setAttribute('y', String(vb.height + 500)); t.setAttribute('class', 'label');
+              svg.appendChild(t); const r = t.getBoundingClientRect(); const v = visible(r); t.remove();
+              return { caught: !v, top: r.top, bottom: r.bottom, svgBottom: sb.bottom };
+            })()`);
+            if (!negative.caught) fail(`${view.name}/${entry.key}: negative off-screen event not caught`);
           }
           const four = await phaseStates(page, view, entry.key);
           states.push({ name: `${view.name}/${entry.key}`, minFontCss: Number(minFs.toFixed(2)), svg: first.svg,
             caption: first.caption, controls: first.controls, documentHeight: first.doc, counter: first.counter,
-            events: first.texts.filter(t => /^(1|2|3|4) ·/.test(t.s)).map(t => ({ s: t.s, top: t.y, bottom: t.y + t.h })),
+            events: first.texts.filter(t => /^(1|2|3|4) ·/.test(t.s)).map(t => ({ s: t.s, screenTop: t.screen.top, screenBottom: t.screen.bottom, insideSvgAndViewport: t.screen.top >= first.svg.top - 0.5 && t.screen.bottom <= Math.min(first.svg.bottom, view.h) + 0.5 })),
+            negativeControl: negative ? { ...negative } : null,
             phases: four.map(s => ({ phase: s.phase, status: s.status, focus: s.focus })) });
         } finally { await page.close(); }
       }

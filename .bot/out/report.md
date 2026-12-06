@@ -1,3 +1,17 @@
+## 2026-12-06 11:45 PST · lane d · Voxt-77 二轮整改：删除措辞、屏幕坐标审计与冷读记录
+
+- **范围**：在 `2dafa620` 之上只修协调复审的三点；开始 HEAD 与 `origin/tutorials` 均为 `2dafa620`，工作树干净。仍只交付 **Voxt-77 作者修复材料**，finding 保持开放；不改其他章／书／第 1 本受保护英文。
+- **(2) 删除措辞与同步**：第 4 个事件由「删文件／REMOVE FILES」改为「请求删除／REQUEST DELETE」；桌面第二行写「now; no wait for server」＋「choice decides files」，手机第二行写「先请求；文件看选择」。双语 ARIA 改为「request file removal / 再请求删文件；删除请求马上发出」，双语 deep 改为「requests file removal / 请求删文件」，双语 MDX 写「按范围删文件」，transcript 重生成同步。这样不再说文件马上删掉，ThisApp 下共享文件保留的限定由桌面范围卡与手机 deep 承担。
+- **(3) 审计改为屏幕坐标 + 负控**：`.bot/out/voxt77-step4-audit.mjs` 现在为每个文字记录 `getBoundingClientRect()`，四个事件用屏幕矩形与 `svg.getBoundingClientRect()` 及视口高度 `view.h` 比较，不再拿 viewBox 坐标比 CSS 坐标；同一断言另建一个 `1 · OFFSCREEN` 负控（放到 viewBox 底部 +500），要求断言必须判它越界。`report.json` 写入每个事件的 `screenTop`／`screenBottom`／`insideSvgAndViewport` 与 `negativeControl.caught`。重跑 **16 runs（8 视口 × 2 入口）、每 run 四相位、8 drawers、failures=0、exit 0**；zh 390 的 controls bottom 仍为 **760.8 < 844**，四事件 `insideSvgAndViewport=true`，负控 `caught=true`。
+- **冷读记录（文本／DOM，不是图片冷读）**：按只读过本步和前面章节的五六年级读者列出问题并在本步核对——(a)「服务器是什么？」顶部 `qwen3_asr_server`，第 1 步与第 4 章已介绍；(b)「为什么删之前先让服务器停？」顶部 ON DISK → IN MEMORY 显示程序正从文件夹读模型，事件 1 写 idle 马上停／busy 用完停；(c)「认领是什么？」事件 3 写「Voxt 不再说留着它」，桌面 THIS APP 卡写 claim removed；(d)「删文件为什么不马上删？」事件 4 写「先请求；文件看选择」，两张范围卡给出 THIS APP／ALL APPS 结果；(e)「墓碑是什么？」ALL APPS 卡写「留个墓碑说文件没了」；(f)「另一个应用在下载为什么删不了？」BusyError 条写锁被占、立即失败、什么都没删；(g)「空闲十分钟谁定的？」脚注 Settings 5/15/30/60 分钟或留到退出。仍存的洞：手机舞台不画 180 秒与范围卡，只在 deep 说明（EVAL.md:165 的取舍）；`claim`（认领）在桌面范围卡仍以术语复现，靠事件 3 的白话支撑。
+- **R1／R2 重评（作者估计，不代替协调分）**：R1 由 **1→2**，复述改成「删模型时，Voxt 先让服务器停、停下自己的下载、不再说留着它，再请系统删文件；哪些文件删掉看选择」——不再依赖未解释的「认领」。R2 仍为 **1/2**：本步同时承载「服务器一生」的既有动画和「删除链」，新词不止一个。R1–R5 **9/10**、R6 **2/2**，合计 **11/12**，仍未达 EVAL 的 12/12。R2 的缺口与建议：把第 4 步拆成「服务器一生」和「删一个模型」两步（或把服务器一生并入第 1／6 步的舞台），是下一单元前的结构改动，需协调人排期；本轮不擅自改章结构。
+- **图片复核仍未做**：本 lane 没有可用的图像模型——`pstack-reviewer` 报 `Model not found: qweneval/qwen-latest-series-invite-1102#high`，`general` 明确返回 **NO IMAGE INPUT**。作为允许的替代，已用 `tesseract`（仅 eng）OCR 英文桌面图，读到 ON DISK／IN MEMORY／四事件／THIS APP／ALL APPS／ANOTHER APP IS DOWNLOADING IT 等可见文字；中文 PNG 无 `chi_sim`，只由 DOM 几何与 transcript 核对。**真实图片冷读与主人验收仍缺，Voxt-77 不自行关闭。**
+- **硬门（最终树）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**；第 4 步 readability **0**；`deep-check 11`、`zh-check 11` 全过；英文章级、中文整章、中文第 4 步三宽度 `mobile` 均 no layout breaks；`git diff --check` 通过。复看：`npx astro dev --background`，`http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=4`。下一单元按 direction 接 **Voxt-78**。
+
+**本轮总结（≤5 行）**：lane d 把第 4 事件改成「请求删除／REQUEST DELETE」，桌面、手机、ARIA、双语 deep、MDX 与 transcript 同步，不再声称文件马上删掉。审计改用屏幕矩形对 SVG 与视口，并加 `1 · OFFSCREEN` 负控；16 runs、四相位、8 drawers、0 failures、exit 0。冷读记录 7 个问题；R1 重评为 2/2，R2 仍 1/2（本步仍合并服务器一生与删除链），合计 11/12。图片复核因无图像模型未做，仅 tesseract eng + DOM 几何；Voxt-77 保持开放，R2 的拆步建议留给协调人。
+
+---
+
 ## 2026-12-06 11:30 PST · lane d · Voxt-77 复核整改：手机纵向预算、颜色语义、ARIA 与审计矩阵
 
 - **范围**：在 `548011c8` 之上只修复审指出的四点，不扩到 Voxt-78、不改其他章／书／第 1 本受保护英文。开始 HEAD 与 `origin/tutorials` 均为 `548011c8`，工作树干净。本轮仍交付 **Voxt-77 作者修复材料**，finding 保持开放等协调复审。
