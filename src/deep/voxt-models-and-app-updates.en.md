@@ -9,7 +9,7 @@
 - Right blue panel: **app bundle**, 280 MB for the documented 0.1.0-beta.1 build, the program the user opens, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
 - The legend says blue = a file on disk, amber = a program (not a file).
-- Three lines below: the model arrives later, Automatic asks an idle server to stop and its files stay, an app update replaces the bundle and not the model folder.
+- Three consequence lines: an app update downloads no model and the 2.47 GB stays; a server stop deletes no file and the 2.47 GB stays; deleting a model updates no app and the 280 MB stays.
 
 ### Formula
 
@@ -48,7 +48,7 @@ $$
 
 The app ships the code that runs a model: the Go app, the Swift helper and the omni runtime binaries (`docs/release.md`). The omni runtime runs a downloaded model as a separate local server, and Voxt talks to that server (`internal/omni/doc.go:1-5`, `31-35`). The app does not ship the model weights. When the user chooses a speech model, Voxt downloads it into the model library, which defaults to `~/Library/Application Support/SGLang Omni/models` (`hub.go:106-119`). Other ActNow apps can share that library. The 280 MB measurement belongs to the documented 0.1.0-beta.1 build, not to every release.
 
-That gives three different lifetimes. The files stay until someone deletes them. A server process outlives each use by its configured idle interval. An in-app update replaces the app bundle. Mixing them up leads to wrong expectations, such as "updating the app will download the new model" or "deleting a model uninstalls the app".
+That gives three different lifetimes. The files stay until someone deletes them. A server process outlives each use by its configured idle interval. An in-app update replaces the app bundle. Mixing them up leads to wrong expectations: "updating the app will download the new model", "stopping the server deletes its files", or "deleting a model uninstalls the app".
 
 ### Next
 
@@ -61,9 +61,9 @@ Step 2 looks at what exactly is stored: one pinned commit and a file list with h
 ### On the stage
 
 - Left blue card: the model's online home, repo `mlx-community/Qwen3-ASR-1.7B-8bit`, and the abbreviated commit label `a8379a2`. A pinned snapshot is one exact version.
-- Right file panel: nine files, with the 2.47 GB total summed in Step 1. `model.safetensors` is 2.46 GB, and SHA-256 `bf304b…` is a fingerprint made from its bytes; `vocab.json` is 2.78 MB, and its git blob ID is git's byte fingerprint; seven more files follow.
+- Right file panel: nine files, with the 2.47 GB total summed in Step 1. `model.safetensors` is 2.46 GB; it is stored in git LFS, so it uses SHA-256 `bf304b…`. `vocab.json` is 2.78 MB; it is an ordinary git file, so it uses its git blob ID. Seven more files follow.
 - Below: the on-disk path <code>models--<wbr>mlx-community--<wbr>Qwen3-ASR-1.7B-8bit</code> / <code>snapshots/<wbr>a8379a2e2f9e313c9292<wbr>cdf1af4055ab56d50d55</code>. The folder uses the full commit, not the short label.
-- Two lines: a repo can change, so the commit fixes the tested files; a fingerprint catches a changed or broken file.
+- Two lines: a repo can change, so the commit fixes the tested files; LFS files use SHA-256, other files use git blob IDs, and both check this commit's bytes.
 
 ### Formula
 

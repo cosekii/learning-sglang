@@ -26,8 +26,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The model arrives separately and is about nine times the app.',
-    captionZh: '模型单独下载，大小约是应用的 9 倍。',
+    caption: 'The model arrives separately, about nine times the app. Each of the three operations touches one thing, not the other two.',
+    captionZh: '模型单独下载，约是应用的 9 倍。三种操作各碰一样东西，不动另外两样。',
   }, {
     caption: "One pinned snapshot names the model's exact files and their fingerprints.",
     captionZh: '一个固定快照写清模型的文件和指纹。',
@@ -45,11 +45,11 @@
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
   }];
   const ariaLabels = [{
-    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, a speech-server program that starts on first use and runs in memory, and the app bundle on disk. Automatic mode asks an idle speech server to stop after ten minutes; its files stay. An app update replaces only the app bundle.',
-    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的语音服务器程序、磁盘上的应用包。自动模式在空闲十分钟后请求语音服务器停止，但文件留着。应用更新只换应用包。',
+    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, a speech-server program that starts on first use and runs in memory, and the app bundle on disk. Each operation touches one of them: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
+    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的语音服务器程序、磁盘上的应用包。三种操作各碰一样：更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
   }, {
-    en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. Large files use a SHA-256 fingerprint; other files use git\'s content ID, called a git blob ID. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
-    zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。大文件用 SHA-256 指纹，其他文件用 git 的内容标记 git blob ID。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
+    en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
+    zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
   }, {
     en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
     zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
@@ -176,11 +176,11 @@
           <text x="378" y="326" class="detail">{t('a program', '一个程序')}</text>
 
           <text x="28" y="352" class="pt">·</text>
-          <text x="38" y="352" class="detail">{t('the model arrives later, not inside the app', '模型是后来下载的，不在应用里面')}</text>
+          <text x="38" y="352" class="detail">{t(`an app update downloads no model; the ${gb} GB stays`, `更新应用不下载模型；${gb} GB 留着`)}</text>
           <text x="28" y="376" class="pt">·</text>
-          <text x="38" y="376" class="detail">{t('Automatic asks an idle server to stop; its files stay', '自动模式会请求空闲服务器停止，文件留着')}</text>
+          <text x="38" y="376" class="detail">{t(`a server stop deletes no file; the ${gb} GB stays`, `停服务器不删文件；${gb} GB 留着`)}</text>
           <text x="28" y="400" class="pt">·</text>
-          <text x="38" y="400" class="detail">{t('an app update replaces the bundle, not the model folder', '应用更新换的是应用，不是模型文件夹')}</text>
+          <text x="38" y="400" class="detail">{t(`deleting a model updates no app; the ${VOXT_APP_MB} MB stays`, `删模型不更新应用；${VOXT_APP_MB} MB 留着`)}</text>
           <text x={W / 2} y="430" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B = ${totalBytes} B`}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go:205-213, docs/release.md.', '出处：catalog.go:205-213、docs/release.md。')}</text>
         {:else}
@@ -208,14 +208,14 @@
           <text x="178" y="424" class="detail">{t('a program', '一个程序')}</text>
 
           <text x="20" y="458" class="pt">·</text>
-          <text x="30" y="458" class="detail">{t('the model arrives later,', '模型是后来下载的，')}</text>
-          <text x="30" y="478" class="detail">{t('not inside the app', '不在应用里面')}</text>
+          <text x="30" y="458" class="detail">{t('an app update downloads no model;', '更新应用不下载模型；')}</text>
+          <text x="30" y="478" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
           <text x="20" y="504" class="pt">·</text>
-          <text x="30" y="504" class="detail">{t('Automatic asks an idle server to stop;', '自动模式会请求空闲服务器停止，')}</text>
-          <text x="30" y="524" class="detail">{t('its files stay', '文件留着')}</text>
+          <text x="30" y="504" class="detail">{t('a server stop deletes no file;', '停服务器不删文件；')}</text>
+          <text x="30" y="524" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
           <text x="20" y="550" class="pt">·</text>
-          <text x="30" y="550" class="detail">{t('an app update replaces the app,', '应用更新换的是应用，')}</text>
-          <text x="30" y="570" class="detail">{t('not the model folder', '不是模型文件夹')}</text>
+          <text x="30" y="550" class="detail">{t('deleting a model updates no app;', '删模型不更新应用；')}</text>
+          <text x="30" y="570" class="detail">{t(`the ${VOXT_APP_MB} MB stays`, `${VOXT_APP_MB} MB 留着`)}</text>
           <text x={W / 2} y="600" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B`}</text>
           <text x={W / 2} y="622" text-anchor="middle" class="formula">{phase < 2 ? '' : `= ${totalBytes} B`}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go:205-213, docs/release.md.', '出处：catalog.go:205-213、docs/release.md。')}</text>
@@ -234,12 +234,12 @@
           <text x="316" y="98" class="label">{t(`${VOXT_MODEL_FILE_COUNT} FILES · STEP 1 TOTAL = ${gb} GB`, `${VOXT_MODEL_FILE_COUNT} 个文件 · 第 1 步总数 = ${gb} GB`)}</text>
           <text x="316" y="124" class="mono">model.safetensors</text>
           <text x="684" y="124" text-anchor="end" class="mono">{weightsGb} GB</text>
-          <text x="316" y="142" class="mono small">{phase >= 1 ? '✓ ' : ''}{t('SHA-256 bf304b… = fingerprint from bytes', 'SHA-256 bf304b… = 字节指纹')}</text>
+          <text x="316" y="142" class="mono small">{phase >= 1 ? '✓ ' : ''}{t('LFS file → SHA-256 bf304b…', 'LFS 文件 → SHA-256 bf304b…')}</text>
           <text x="316" y="172" class="mono">vocab.json</text>
           <text x="684" y="172" text-anchor="end" class="mono">{vocabMb} MB</text>
-          <text x="316" y="190" class="mono small">{phase >= 2 ? '✓ ' : ''}{t("git blob ID = git's byte fingerprint", 'git blob ID = git 的字节指纹')}</text>
+          <text x="316" y="190" class="mono small">{phase >= 2 ? '✓ ' : ''}{t('other file → git blob ID', '其他文件 → git blob ID')}</text>
           <text x="316" y="208" class="mono small">{vocabBytes} B ≈ {vocabMb} MB</text>
-          <text x="316" y="230" class="detail">{phase >= 3 ? t('all checks pass', '校验全部通过') : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
+          <text x="316" y="230" class="detail">{phase >= 3 ? t("both check this commit's bytes: all pass", '两者都核对这个提交的字节：全过') : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
           <text x="316" y="254" class="mono small">snapshots/{VOXT_MODEL_COMMIT}</text>
           <text x="40" y="316" class="label">{t("ON DISK · THIS COMMIT'S FILES", '在磁盘上 · 这个提交的文件')}</text>
           <text x="40" y="340" class="mono small">models--mlx-community--Qwen3-ASR-1.7B-8bit</text>
@@ -247,7 +247,7 @@
           <text x="28" y="392" class="pt">·</text>
           <text x="38" y="392" class="detail">{t('a repo can change; the commit fixes the tested files', '仓库会变；提交固定了测试过的文件')}</text>
           <text x="28" y="416" class="pt">·</text>
-          <text x="38" y="416" class="detail">{t('a fingerprint catches a changed or broken file', '指纹能发现文件变了或坏了')}</text>
+          <text x="38" y="416" class="detail">{t('LFS (big files) → SHA-256; other files → git blob ID', 'LFS（大文件）→ SHA-256；其他文件 → git blob ID')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/models/catalog.go, hub.go.', '出处：internal/models/catalog.go、hub.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -259,11 +259,11 @@
           <rect x="15" y="202" width="270" height="240" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="30" y="226" class="label">{t(`${VOXT_MODEL_FILE_COUNT} FILES · STEP 1 TOTAL = ${gb} GB`, `${VOXT_MODEL_FILE_COUNT} 个文件 · 第 1 步总数 = ${gb} GB`)}</text>
           <text x="30" y="254" class="mono">model.safetensors</text>
-          <text x="30" y="272" class="mono small">{phase >= 1 ? '✓ ' : ''}{weightsGb} GB · {t('SHA-256 = byte fingerprint', 'SHA-256 = 字节指纹')}</text>
+          <text x="30" y="272" class="mono small">{phase >= 1 ? '✓ ' : ''}{weightsGb} GB · {t('LFS file → SHA-256', 'LFS 文件 → SHA-256')}</text>
           <text x="30" y="300" class="mono">vocab.json</text>
-          <text x="30" y="318" class="mono small">{phase >= 2 ? '✓ ' : ''}{vocabMb} MB · {t('git blob ID = byte fingerprint', 'git blob ID = 字节指纹')}</text>
+          <text x="30" y="318" class="mono small">{phase >= 2 ? '✓ ' : ''}{vocabMb} MB · {t('other file → git blob ID', '其他文件 → git blob ID')}</text>
           <text x="30" y="336" class="mono small">{vocabBytes} B ≈ {vocabMb} MB</text>
-          <text x="30" y="364" class="detail">{phase >= 3 ? t('all checks pass', '校验全部通过') : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
+          <text x="30" y="364" class="detail">{phase >= 3 ? t("both check this commit's bytes: all pass", '两者都核对这个提交的字节：全过') : t(`… and ${VOXT_MODEL_FILE_COUNT - 2} more files`, `… 还有 ${VOXT_MODEL_FILE_COUNT - 2} 个文件`)}</text>
           <text x="30" y="382" class="mono small">models--mlx-community--</text>
           <text x="30" y="402" class="mono small">Qwen3-ASR-1.7B-8bit/snapshots/</text>
           <text x="30" y="422" class="mono small">{VOXT_MODEL_COMMIT}</text>
@@ -271,8 +271,8 @@
           <text x="30" y="474" class="detail">{t('a repo can change; the commit', '仓库会变；提交')}</text>
           <text x="30" y="494" class="detail">{t('fixes the tested files', '固定了测试过的文件')}</text>
           <text x="20" y="520" class="pt">·</text>
-          <text x="30" y="520" class="detail">{t('a fingerprint catches', '指纹能发现文件')}</text>
-          <text x="30" y="540" class="detail">{t('a changed or broken file', '变了或坏了')}</text>
+          <text x="30" y="520" class="detail">{t('LFS (big files) → SHA-256;', 'LFS（大文件）→ SHA-256；')}</text>
+          <text x="30" y="540" class="detail">{t('other files → git blob ID', '其他文件 → git blob ID')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/models/catalog.go.', '出处：internal/models/catalog.go。')}</text>
         {/if}
       {:else if step === 2}
