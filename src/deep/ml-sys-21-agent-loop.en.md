@@ -1,40 +1,45 @@
-## Step 1 · Select the interaction owner
+## Step 1 · One request: model → tool → model
 
-**One sentence.** This request needs two model calls around one tool call, and `agent_name = tool_agent` selects the loop that owns that interaction state.
+**One sentence.** Request `r1` builds an `A → T → B` record, and `agent_name = tool_agent` selects the loop that owns that record.
 
 ### On the stage
 
-- Request `r1` has three constructed spans: model call A, tool call T and model call B. The count is $2+1=3$ spans.
-- `AgentLoopWorker` reads the registry, a name-to-loop lookup. `tool_agent` selects `ToolAgentLoop`.
-- The BEFORE panel puts token generation and tool-call state inside `SGLangRollout`. The WITH AGENTLOOP panel gives tool state to `ToolAgentLoop` and leaves `SGLangRollout` with `prompt_ids → response_ids` on this path.
-- Interaction state includes the parser, tool calls, turn counters and the response mask. It tells the loop when to call the model or a tool.
+- The input is one constructed request: user text `What is 2 + 3?` plus `agent_name = tool_agent`. The same `r1` continues through this chapter.
+- The record appears in execution order. A is the model call `add(2, 3)`, T is the tool result `5`, and B is the model answer `2 + 3 = 5`. Blue marks model output; orange marks the tool result.
+- `AgentLoopWorker` reads the registry, a name-to-loop lookup. `tool_agent` selects `ToolAgentLoop`, which owns `r1`'s interaction record.
+- The responsibility panels divide the work on that same record. `ToolAgentLoop` parses A, runs the tool, appends T, and tracks turns and the response mask. `SGLangRollout` generates A and B through `prompt_ids → response_ids`.
 - The two final rules are alternatives. A missing `agent_name` field becomes `single_turn_agent`; an unregistered name fails an assert instead of silently using that default.
 
-### Formula and symbols
+### Record and symbols
 
-$$N_{\mathrm{spans}}=N_{\mathrm{model\ calls}}+N_{\mathrm{tool\ calls}}$$
+$$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N_{\mathrm{model\ calls}}$ | Model generations in this constructed request | 2, A and B |
-| $N_{\mathrm{tool\ calls}}$ | Tool executions between them | Constructed: 1 |
+| A | First model output: a request to call the tool | Constructed: `add(2, 3)` |
+| T | Tool result appended between the model calls | Constructed: `5` |
+| B | Second model output: the answer to the user | Constructed: `2 + 3 = 5` |
 | `agent_name` | Registry key supplied by the request | Constructed: `tool_agent` |
 
-### The numbers on the stage
+### The record on the stage
 
-$$N_{\mathrm{spans}}=2+1=3$$
+| Entry | Producer | Content | Next consumer |
+|---|---|---|---|
+| A | `SGLangRollout` | `add(2, 3)` | `ToolAgentLoop` parses it in Step 3 |
+| T | The constructed tool | `5` | `ToolAgentLoop` appends it in Step 4 |
+| B | `SGLangRollout` | `2 + 3 = 5` | The loop checks it for another tool call in Step 5 |
 
-The three spans are a teaching example, not a measured trajectory or a tokenizer run.
+The text record is a teaching example, not a measured trajectory or a tokenizer run. Later steps replace these three readable entries with their constructed token IDs while keeping the same A, T and B identities.
 
 ### Source boundary
 
-The ownership comparison describes the async AgentLoop path. It does not claim that the older multi-turn implementation inside `SGLangRollout` was deleted. AgentLoop creates one loop instance per sample; `AgentLoopWorker` and the rollout worker are different objects.
+This responsibility split describes the async AgentLoop path. It does not claim that the older multi-turn implementation inside `SGLangRollout` was deleted. AgentLoop creates one loop instance per sample; `AgentLoopWorker` and the rollout worker are different objects.
 
 ### Next
 
-The selected `ToolAgentLoop` needs its first model generation. The next step follows `request_id` and `prompt_ids` through the token-ID serving interface.
+The selected `ToolAgentLoop` needs A's token IDs. The next step follows `request_id` and `prompt_ids` through the token-ID serving interface.
 
-Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:184-200,237-321` and `tool_agent_loop.py:31-32`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:85-98,643-645`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:184-200,237-321` and `tool_agent_loop.py:31-32,59-133`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:85-98,643-645`, pinned at `d1f309b46f81a23e8b6ca0718c05bc897fafacf7`.
 
 ## Step 2 · Generate A through token IDs
 

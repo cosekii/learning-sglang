@@ -10,13 +10,13 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'This request needs two model calls around one tool call. agent_name = tool_agent selects ToolAgentLoop to own that state.',
-    captionZh: '这个请求要在工具调用前后各生成一次。agent_name = tool_agent 选中 ToolAgentLoop 管理交互状态。',
-    title: 'Select the interaction owner', titleZh: '选中交互状态的管理者',
-    mobileTitle: 'tool_agent owns the interaction', mobileTitleZh: 'tool_agent 管理交互',
-    foot: 'Constructed request; registry behavior follows pinned verl.', footZh: '构造请求；registry 行为依据固定 verl 源码。',
+    caption: 'Request r1 records A → T → B: model call, tool result, model answer. agent_name = tool_agent selects ToolAgentLoop to own that record.',
+    captionZh: 'r1 依次记录模型 A、工具 T、模型 B。agent_name = tool_agent 选中 ToolAgentLoop 管理这份记录。',
+    title: 'One request: model → tool → model', titleZh: '一个请求：模型 → 工具 → 模型',
+    mobileTitle: 'r1: model → tool → model', mobileTitleZh: 'r1：模型 → 工具 → 模型',
+    foot: 'Constructed request and record; registry behavior follows pinned verl.', footZh: '构造请求与记录；registry 行为依据固定 verl 源码。',
     mobileFoot: 'Constructed request · pinned registry rules.', mobileFootZh: '构造请求 · 固定 registry 规则。',
-    phaseCount: 4, desktopH: 650, phoneH: 960,
+    phaseCount: 7, desktopH: 700, phoneH: 960,
   }, {
     caption: 'New request_id u picks S1 because its assignment count is lower. The server returns A(3), which ToolAgentLoop appends with mask 1.',
     captionZh: '新 u 选择计数更小的 S1。ToolAgentLoop 收到 3 个 A token，追加后标 mask=1。',
@@ -98,6 +98,11 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const interactionRecord = [
+    { id: 'A', kind: 'model call', kindZh: '模型调用', text: 'add(2, 3)', note: 'asks the tool', noteZh: '请求工具计算' },
+    { id: 'T', kind: 'tool result', kindZh: '工具结果', text: '5', note: 'answers the tool call', noteZh: '返回计算结果' },
+    { id: 'B', kind: 'model answer', kindZh: '模型回答', text: '2 + 3 = 5', note: 'answers the user', noteZh: '回答用户' },
+  ];
   const responseTape = [
     ...N.AGENT_LOOP.A.map((id) => ({ id, kind: 'model', at: 0 })),
     ...N.AGENT_LOOP.T.map((id) => ({ id, kind: 'tool', at: 1 })),
@@ -130,91 +135,64 @@
       </defs>
       <text x={phone ? 18 : 36} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
       {#if step === 0}
-        <text x={phone ? 18 : 36} y="58" class="label">{N.AGENT_LOOP.assistantTurns} {t('model calls', '次模型调用')} + {N.AGENT_LOOP.userTurns} {t('tool call', '次工具调用')} = {N.AGENT_LOOP.assistantTurns + N.AGENT_LOOP.userTurns} {t('spans', '段')}</text>
-        {#if !phone}
-          <rect x="36" y="88" width="154" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x="52" y="116" class="small strong">request r1</text>
-          <text x="52" y="143" class="mono">agent_name</text>
-          <text x="52" y="160" class="tiny">= tool_agent</text>
-          <line x1="190" y1="124" x2="240" y2="124" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= 1 ? 1 : 0} />
-          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-            <rect x="245" y="88" width="208" height="72" rx="11" fill="var(--panel)" stroke="var(--accent)" />
-            <text x="349" y="116" text-anchor="middle" class="small strong">AgentLoopWorker</text>
-            <text x="349" y="142" text-anchor="middle" class="tiny">{t('registry: name → loop', 'registry：名字 → loop')}</text>
-            <line x1="453" y1="124" x2="503" y2="124" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
-            <rect data-owner="tool-agent" x="508" y="88" width="176" height="72" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="596" y="119" text-anchor="middle" class="small strong">ToolAgentLoop</text>
-            <text x="596" y="144" text-anchor="middle" class="tiny">{t('owns interaction state', '管理交互状态')}</text>
+        <text x={phone ? 18 : 36} y="58" class="label">request r1 · user: "What is 2 + 3?"</text>
+        <rect x={phone ? 25 : 36} y="82" width={phone ? 250 : 648} height="64" rx="11" fill="var(--panel)" stroke="var(--line)" />
+        <text x={phone ? 150 : 56} y="110" text-anchor={phone ? 'middle' : 'start'} class="small strong">request r1</text>
+        <text x={phone ? 150 : 56} y="135" text-anchor={phone ? 'middle' : 'start'} class="mono">agent_name = tool_agent</text>
+        <text x={phone ? 25 : 36} y={phone ? 160 : 169} class="tiny strong">{t('the record, in execution order', '按执行顺序排列的记录')}</text>
+        {#each interactionRecord as item, i}
+          {@const x = phone ? 45 : 36 + i * 232}
+          {@const y = phone ? 172 + i * 92 : 180}
+          <g data-record={item.id} opacity={phase >= i + 1 ? 1 : 0} class="reveal">
+            <rect {x} {y} width={phone ? 210 : 184} height={phone ? 68 : 96} rx="11" fill={item.id === 'T' ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={item.id === 'T' ? 'var(--gen)' : 'var(--accent)'} />
+            <text x={x + (phone ? 105 : 92)} y={y + (phone ? 21 : 25)} text-anchor="middle" class="small strong">{item.id} · {t(item.kind, item.kindZh)}</text>
+            <text x={x + (phone ? 105 : 92)} y={y + (phone ? 43 : 57)} text-anchor="middle" class="mono">{item.text}</text>
+            <text x={x + (phone ? 105 : 92)} y={y + (phone ? 60 : 82)} text-anchor="middle" class="tiny">{t(item.note, item.noteZh)}</text>
           </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <rect x="36" y="205" width="310" height="270" rx="13" fill="var(--bg)" stroke="var(--line)" />
-            <text x="56" y="235" class="tiny strong">{t('BEFORE · one owner', '之前 · 一个管理者')}</text>
-            <rect x="58" y="265" width="266" height="132" rx="11" fill="var(--panel)" stroke="var(--muted)" />
-            <text x="191" y="296" text-anchor="middle" class="small strong">SGLangRollout</text>
-            <text x="191" y="330" text-anchor="middle" class="small">{t('token generation', 'token 生成')}</text>
-            <text x="191" y="360" text-anchor="middle" class="small">{t('+ tool-call state', '+ 工具调用状态')}</text>
-            <text x="191" y="426" text-anchor="middle" class="tiny">{t('two jobs inside one box', '两件事都在同一个框里')}</text>
-
-            <rect x="374" y="205" width="310" height="270" rx="13" fill="var(--bg)" stroke="var(--line)" />
-            <text x="394" y="235" class="tiny strong">{t('WITH AGENTLOOP · split owners', '使用 AGENTLOOP · 分开管理')}</text>
-            <rect x="394" y="265" width="130" height="132" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="459" y="296" text-anchor="middle" class="tiny strong">ToolAgentLoop</text>
-            <text x="459" y="329" text-anchor="middle" class="tiny">{t('parser · tools', '解析 · 工具')}</text>
-            <text x="459" y="354" text-anchor="middle" class="tiny">{t('turns · mask', '轮次 · mask')}</text>
-            <line x1="524" y1="331" x2="548" y2="331" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
-            <rect x="553" y="265" width="111" height="132" rx="11" fill="var(--panel)" stroke="var(--muted)" />
-            <text x="608" y="296" text-anchor="middle" class="tiny strong">SGLang</text>
-            <text x="608" y="318" text-anchor="middle" class="tiny strong">Rollout</text>
-            <text x="608" y="352" text-anchor="middle" class="tiny">prompt_ids</text>
-            <text x="608" y="377" text-anchor="middle" class="tiny">→ response_ids</text>
-            <text x="529" y="426" text-anchor="middle" class="tiny">{t('tool state above token generation', '工具状态移到 token 生成之外')}</text>
-          </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <text x="36" y="525" class="small">·</text>
-            <text x="50" y="525" class="small">{t('missing agent_name field → single_turn_agent', '没有 agent_name 字段 → single_turn_agent')}</text>
-            <text x="36" y="555" class="small">·</text>
-            <text x="50" y="555" class="small">{t('unknown name → assert; no silent fallback', '未注册名字 → assert；不悄悄换 loop')}</text>
-          </g>
-        {:else}
-          <rect x="50" y="82" width="200" height="70" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x="150" y="110" text-anchor="middle" class="small strong">request r1</text>
-          <text x="150" y="137" text-anchor="middle" class="mono">agent_name = tool_agent</text>
-          <line x1="150" y1="152" x2="150" y2="178" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= 1 ? 1 : 0} />
-          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-            <rect x="40" y="183" width="220" height="68" rx="11" fill="var(--panel)" stroke="var(--accent)" />
-            <text x="150" y="211" text-anchor="middle" class="small strong">AgentLoopWorker</text>
-            <text x="150" y="236" text-anchor="middle" class="tiny">{t('registry: name → loop', 'registry：名字 → loop')}</text>
-            <line x1="150" y1="251" x2="150" y2="277" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
-            <rect data-owner="tool-agent" x="40" y="282" width="220" height="68" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="311" text-anchor="middle" class="small strong">ToolAgentLoop</text>
-            <text x="150" y="336" text-anchor="middle" class="tiny">{t('owns interaction state', '管理交互状态')}</text>
-          </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <rect x="25" y="385" width="250" height="178" rx="13" fill="var(--bg)" stroke="var(--line)" />
-            <text x="45" y="413" class="tiny strong">{t('BEFORE · one owner', '之前 · 一个管理者')}</text>
-            <rect x="45" y="435" width="210" height="90" rx="11" fill="var(--panel)" stroke="var(--muted)" />
-            <text x="150" y="464" text-anchor="middle" class="small strong">SGLangRollout</text>
-            <text x="150" y="491" text-anchor="middle" class="tiny">{t('token generation + tool state', 'token 生成 + 工具状态')}</text>
-            <text x="150" y="547" text-anchor="middle" class="tiny">{t('two jobs in one box', '两件事在同一个框里')}</text>
-
-            <rect x="25" y="585" width="250" height="245" rx="13" fill="var(--bg)" stroke="var(--line)" />
-            <text x="45" y="613" class="tiny strong">{t('WITH AGENTLOOP · split owners', '使用 AGENTLOOP · 分开管理')}</text>
-            <rect x="45" y="635" width="210" height="64" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="150" y="661" text-anchor="middle" class="small strong">ToolAgentLoop</text>
-            <text x="150" y="685" text-anchor="middle" class="tiny">{t('parser · tools · turns · mask', '解析 · 工具 · 轮次 · mask')}</text>
-            <line x1="150" y1="699" x2="150" y2="721" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
-            <rect x="45" y="726" width="210" height="64" rx="11" fill="var(--panel)" stroke="var(--muted)" />
-            <text x="150" y="752" text-anchor="middle" class="small strong">SGLangRollout</text>
-            <text x="150" y="777" text-anchor="middle" class="tiny">prompt_ids → response_ids</text>
-          </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <text x="25" y="858" class="small">·</text>
-            <text x="39" y="858" class="tiny">{t('missing field → single_turn_agent', '没有字段 → single_turn_agent')}</text>
-            <text x="25" y="886" class="small">·</text>
-            <text x="39" y="886" class="tiny">{t('unknown name → assert, not a fallback', '未注册名字 → assert，不换 loop')}</text>
-          </g>
-        {/if}
-        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Next: how does the first model call reach a server?', '下一步：第一次模型调用怎样到达 server？')}</text>
+          {#if i < interactionRecord.length - 1}
+            {#if phone}
+              <line x1="150" y1={y + 68} x2="150" y2={y + 86} stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= i + 2 ? 1 : 0} />
+            {:else}
+              <line x1={x + 184} y1="228" x2={x + 224} y2="228" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= i + 2 ? 1 : 0} />
+            {/if}
+          {/if}
+        {/each}
+        <text x={W / 2} y={phone ? 452 : 306} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>same r1 · A → T → B</text>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <rect x={phone ? 45 : 36} y={phone ? 480 : 336} width={phone ? 210 : 270} height={phone ? 60 : 70} rx="11" fill="var(--panel)" stroke="var(--accent)" />
+          <text x={phone ? 150 : 171} y={phone ? 505 : 364} text-anchor="middle" class="small strong">AgentLoopWorker</text>
+          <text x={phone ? 150 : 171} y={phone ? 529 : 390} text-anchor="middle" class="tiny">{t('registry: agent_name → loop', 'registry：agent_name → loop')}</text>
+          {#if phone}
+            <line x1="150" y1="540" x2="150" y2="556" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
+          {:else}
+            <line x1="306" y1="371" x2="406" y2="371" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
+          {/if}
+          <rect data-owner="tool-agent" x={phone ? 45 : 414} y={phone ? 562 : 336} width={phone ? 210 : 270} height={phone ? 60 : 70} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 150 : 549} y={phone ? 587 : 364} text-anchor="middle" class="small strong">ToolAgentLoop</text>
+          <text x={phone ? 150 : 549} y={phone ? 611 : 390} text-anchor="middle" class="tiny">{t('owns r1’s interaction record', '管理 r1 的交互记录')}</text>
+        </g>
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <rect x={phone ? 45 : 36} y={phone ? 650 : 440} width={phone ? 210 : 310} height={phone ? 80 : 110} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 150 : 191} y={phone ? 675 : 468} text-anchor="middle" class="tiny strong">ToolAgentLoop · {t('interaction owner', '交互管理者')}</text>
+          <text x={phone ? 150 : 191} y={phone ? 704 : 503} text-anchor="middle" class="tiny">{t('parse A · run tool · append T', '解析 A · 调用工具 · 加入 T')}</text>
+          <text x={phone ? 150 : 191} y={phone ? 725 : 530} text-anchor="middle" class="tiny">{t('turns + response mask', '轮次 + response mask')}</text>
+          {#if phone}
+            <line x1="150" y1="730" x2="150" y2="749" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
+          {:else}
+            <line x1="346" y1="495" x2="368" y2="495" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
+          {/if}
+          <rect x={phone ? 45 : 374} y={phone ? 755 : 440} width={phone ? 210 : 310} height={phone ? 80 : 110} rx="11" fill="var(--panel)" stroke="var(--muted)" />
+          <text x={phone ? 150 : 529} y={phone ? 780 : 468} text-anchor="middle" class="tiny strong">SGLangRollout · {t('token generator', 'token 生成器')}</text>
+          <text x={phone ? 150 : 529} y={phone ? 809 : 503} text-anchor="middle" class="tiny">{t('generate A · generate B', '生成 A · 生成 B')}</text>
+          <text x={phone ? 150 : 529} y={phone ? 830 : 530} text-anchor="middle" class="tiny">prompt_ids → response_ids</text>
+        </g>
+        <g opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <text x={phone ? 25 : 36} y={phone ? 870 : 590} class="small">·</text>
+          <text x={phone ? 39 : 50} y={phone ? 870 : 590} class={phone ? 'tiny' : 'small'}>{t('missing agent_name field → single_turn_agent', '没有 agent_name 字段 → single_turn_agent')}</text>
+          <text x={phone ? 25 : 36} y={phone ? 900 : 620} class="small">·</text>
+          <text x={phone ? 39 : 50} y={phone ? 900 : 620} class={phone ? 'tiny' : 'small'}>{t('unknown name → assert; no silent fallback', '未注册名字 → assert；不悄悄换 loop')}</text>
+        </g>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 6 ? 1 : 0}>{t('Next: how does the first model call reach a server?', '下一步：第一次模型调用怎样到达 server？')}</text>
       {/if}
       {#if step === 1}
         <text x={phone ? 18 : 36} y="58" class="label">request_id = u · {t('created once for this run', '本次运行只创建一次')}</text>
@@ -533,7 +511,8 @@
   .result { font-size: 15px; }
   .mask-step .label, .mask-step .small, .mask-step .tiny, .mask-step .footnote { font-size: 14px; }
   @media (min-width: 601px) {
-    .viz[data-animation-step="0"] .tiny { font-size: 13px; }
+    .viz[data-animation-step="0"] .label, .viz[data-animation-step="0"] .small, .viz[data-animation-step="0"] .tiny,
+    .viz[data-animation-step="0"] .mono { font-size: 14px; }
     .viz[data-animation-step="1"] .label, .viz[data-animation-step="1"] .small, .viz[data-animation-step="1"] .tiny,
     .viz[data-animation-step="2"] .label, .viz[data-animation-step="2"] .small, .viz[data-animation-step="2"] .tiny,
     .viz[data-animation-step="3"] .label, .viz[data-animation-step="3"] .small, .viz[data-animation-step="3"] .tiny { font-size: 14px; }

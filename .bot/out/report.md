@@ -1,3 +1,17 @@
+## 2026-12-06 07:34 PST · lane k2 · ML-108：Chapter 21 Step 1 先建立真实记录，再拆分职责
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `e8a40076`，工作树干净。按 direction 只修 P1 **ML-108**，不返工已推待审的 ML-115／116，不提前做 ML-114／117，不改 ML 34、其他章、其他书、第一本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行的布局行。
+- **主线与职责**：Step 1 删除未定义的 `2 model calls + 1 tool call = 3 spans` 和先于请求出现的 BEFORE／WITH 职责图。现在先给同一个 `r1` 的用户输入 `What is 2 + 3?`，再逐相形成 A（模型调用 `add(2, 3)`）→ T（工具结果 `5`）→ B（模型回答 `2 + 3 = 5`）。后续相位才让 registry 选中 `ToolAgentLoop`，并在同一份记录上分工：`ToolAgentLoop` 解析 A、执行工具、加入 T、记录轮次和 response mask；`SGLangRollout` 生成 A 和 B。桌面和手机都保留七个相位，手机 SVG 高度保持原来的 960。
+- **双语与来源**：双语 deep 用同一输入、记录、生产者和消费者表解释这张图，并说明后续 token ID 步骤保持 A／T／B 身份。双语 MDX 同步记录和职责来源。registry 行为依据 pinned `agent_loop.py:184-200,237-321` 与 `tool_agent_loop.py:31-32`，职责顺序依据 `tool_agent_loop.py:59-133`。请求、文本、工具结果和 token ID 都标为构造例，不声称运行过外部工具或 tokenizer。
+- **独立复核**：general reviewer 对实际 diff、transcript 和 pinned 源码给出 **GO，must-fix 0**。R1 复述为「模型请工具计算 2 + 3，工具返回 5，模型再用它回答。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。这是 ML-108 的作者修复材料，finding 保持开放等协调复审，不改旧分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **99 页**通过；默认配置曾因共享 `node_modules` 的 Vite cache 遇到 EPERM，最终检查统一使用本目录 cache 配置。Chapter 21 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `53966f758456d6ddb0d600f19d28cbfc21c6034b56ea3f89f5feab7cd66317aa`。Step 1 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 4754 地址的 zh-check、英文章级 360／390／430 px mobile、中文 Step 1 三宽度字号门和 `git diff --check` 全过。生成器删去的 Voxt 25／28 draft 行已还原，最终 `transcript/README.md` 无 diff。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml108-audit/report.json` 为 **3 stage entries、21 舞台状态＋8 deep 状态＝29、18 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.32625 CSS px**，负控能检出错误记录顺序。Step 1 没有章内前一步，因此覆盖英文桌面、中文桌面和中文 390 px 的直接入口，不伪造 previous 入口。逐相断言 A→T→B 的出现顺序、owner 与职责的出现时机、counter、ARIA、文字出界／重叠、caption、页面横溢和实际字号。drawer 覆盖英中 1440／360／390／430 px，检查展开、焦点进入、双语构造记录、正文／KaTeX／表格／页面横溢、Escape 关闭和焦点返回。首轮桌面审计发现最小字号 9.589，已把本步桌面文字提到 14px 后复跑至上述零失败结果。
+- **证据边界与剩余**：代表图 `.bot/out/ml108-audit/en-desktop-direct-final.png`、`.bot/out/ml108-audit/zh-390-direct-final.png` 和 `.bot/out/ml108-audit/zh-390-deep.png` 已生成。当前模型无 PNG 图像输入，主线程未目检，也不声称视觉通过；结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、外部工具、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一单元按 direction 修 **ML-114**，随后 **ML-117**。自起 **4754** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4754 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4754/learning-sglang/ml-sys/ch/21-agent-loop/?step=1`。提交 `[k2] Ground AgentLoop ownership in one request record`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 21 Step 1 的 ML-108，先用同一 `r1` 建立 A→T→B 记录，再展示 ToolAgentLoop／SGLangRollout 职责。独立 reviewer GO、must-fix 0；build 99 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 29 状态、18 次机制转变、0 failures，最低 10.326 CSS px。截图在 `.bot/out/ml108-audit/`，PNG 未目检；ML-108 留待协调复审，下一项是 ML-114。
+
+---
+
 ## 2026-12-06 07:03 PST · lane k2 · ML-116：Chapter 33 Steps 1／5 共用选择顺序
 
 - **范围与旧项**：本轮开始 HEAD 与 `origin/tutorials` 均为 `a5a6bdff`，工作树干净。上一轮 ML-115 的本地 `5009cf32` 在 push 被拒后 rebase 到 lane d 的 **`340e4f96`** 上，最终提交为 `a5a6bdff`；本轮不返工该提交，并补记上份报告未写明的 rebase base。按 direction 只修 P0 **ML-116**，不动 ML 34，不返工 ML-78／79／80，不提前做 ML-108→114→117，不碰其他书或第一本受保护英文。
