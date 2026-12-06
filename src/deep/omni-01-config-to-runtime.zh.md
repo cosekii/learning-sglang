@@ -206,7 +206,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 启动期进程退出会抛出 `RuntimeError`。异常路径清理这次失败的启动并继续抛错，所以服务流程不会得到一个标记为 started 的 runner。coordinator 对象比子进程更早启动；图里的「阻止」表示没有成功启动的 runner 接收请求路线，不表示 coordinator 对象从未存在。
 
-**别处展开，本步不展开。** 第 6 步展示已就绪进程组后来退出的情况。第 9 步构造共享权重的两批启动。MPS 验证和 timeout 数值留在图外。第 7 步讲不用 MPS 时的失败清理。
+**别处展开，本步不展开。** 第 6 步展示已就绪进程组后来退出的情况。第 9 步构造共享权重的两批启动，第 10 步核对每批收到的 timeout 参数。MPS 验证留在图外。第 7 步讲不用 MPS 时的失败清理。
 
 ### 边界与出处
 
@@ -217,7 +217,7 @@ $$4 + 2 = 6\ \text{个进程}$$
 
 ### 接下来
 
-第 6 步演示对已就绪进程组的检查。第 7 步回到本步的失败启动，跟着它进入 `cleanup_on_failure()`。第 9 步构造共享权重的两批启动，第 10 步再回到成功启动的请求路线。
+第 6 步演示对已就绪进程组的检查。第 7 步回到本步的失败启动，跟着它进入 `cleanup_on_failure()`。第 9 步构造共享权重的两批启动，第 11 步再回到成功启动的请求路线。
 
 ## 第 6 步 · 已就绪的进程组仍要接受检查
 
@@ -317,7 +317,7 @@ $$6 - 1 = 5$$
 
 ### 接下来
 
-第 8 步单独展开一个子进程在第一次计时等待后仍存活的分支。第 9 步再构造共享权重的两批启动，第 10 步回到第 5 步成功启动的请求路线。
+第 8 步单独展开一个子进程在第一次计时等待后仍存活的分支。第 9 步再构造共享权重的两批启动，第 11 步回到第 5 步成功启动的请求路线。
 
 ## 第 8 步 · 第一次等待后，子进程仍存活
 
@@ -358,7 +358,7 @@ $$T_1=5\ \text{秒},\qquad T_2=2\ \text{秒}$$
 
 ### 接下来
 
-第 9 步构造共享权重的两批启动。第 10 步再回到第 5 步另一次成功启动，画出它的请求路线。
+第 9 步构造共享权重的两批启动。
 
 ## 第 9 步 · 两批都就绪，才注册 stage
 
@@ -392,7 +392,7 @@ $$W=P_1+P_2=1+1=2\ \text{个进程}$$
 
 所有批次结束后，runner 会在配置了 MPS 时先做验证，再注册每个 stage 地址，最后设 `started = true`。本例不用 MPS，所以图中没有 MPS 卡。其他非 follower group 也会进入 leader 所在的第一批；这个最小例子没有其他 group。
 
-**本步不展开。** 权重句柄的发布和接入见第 7 章第 4 步。MPS 验证、启动 timeout、失败清理和反序关闭都留在图外。第 7 步讲的是另一条失败清理路径。
+**本步不展开。** 权重句柄的发布和接入见第 7 章第 4 步。第 10 步讲每批收到的启动 timeout 参数。MPS 验证、失败清理和反序关闭留在图外。第 7 步讲的是另一条失败清理路径。
 
 ### 边界与出处
 
@@ -404,9 +404,60 @@ $$W=P_1+P_2=1+1=2\ \text{个进程}$$
 
 ### 接下来
 
-第 10 步回到第 5 步另一次成功启动，画出 `started = true` 后开放的请求路线。
+第 10 步沿用同一个两批布局，核对每批收到的 timeout 参数。
 
-## 第 10 步 · 11 次交接，只有 1 次留在同进程
+## 第 10 步 · 每批都拿到完整的 timeout 参数
+
+> **一句话：** 公开测试向 `start()` 传入 `37.0`，leader 和 follower 的 `wait_ready()` 都收到 `37.0`，不是第一批用剩的值。
+
+### 图上是什么
+
+- 这个公开测试沿用第 9 步的两批布局：先启动加载权重的 leader，再启动 follower。**timeout** 是启动中的进程可以多久没有新进展的上限，不是整个启动的实测耗时。
+- 顶部卡片给出唯一输入 `runner.start(timeout=37.0)`。第 1 批先从 `spawn: not reached` 变成 `spawn → wait_ready`，它的等待收到 `timeout=37.0`。
+- leader 随后就绪，follower 仍显示 `spawn: not reached`。过了这个就绪点，第 2 批才启动，并同样调用 `wait_ready(timeout=37.0)`。
+- 测试里的假进程组把收到的参数记入 `ready_timeout`。末相在两个角色旁边各写 `37.0 s`，概括两项公开检查。测试里的原断言是 `leader.ready_timeout == 37.0` 和 `follower.ready_timeout == 37.0`。
+- 橙色表示正在启动的一批，蓝色表示已就绪并记录参数的一批，灰色表示尚未走到。等待调用和记录值逐相变化就是本步机制；每相 1.4 秒只是阅读节奏。
+
+### 代入图上的数
+
+用 $T_0$ 表示传给 `start()` 的参数，用 $T_1$、$T_2$ 表示两批各自收到的参数：
+
+$$T_0=37.0\ \text{秒}$$
+
+$$T_1=T_2=T_0=37.0\ \text{秒}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $T_0$ | 传给 `start()` 的 timeout 参数 | 公开测试调用 |
+| $T_1$ | leader 记录的 timeout 参数 | `leader.ready_timeout` |
+| $T_2$ | follower 记录的 timeout 参数 | `follower.ready_timeout` |
+
+这里比较的是参数，不是把两段实测耗时相加。两个值不能推出一次 74 秒的启动。第一批的等待时间没有进入第二次调用，所以第二批的参数没有扣减。
+
+### 参数怎样到达两批
+
+在 `start()` 里，每一批都调用 `wait_wave_ready(wave, ready_groups, timeout)`，使用同一个局部变量 `timeout`。随后，`wait_wave_ready()` 给这批的每个 group 调用 `group.wait_ready(timeout)`。前一批用了多久，不会进入这两个调用。
+
+真正的 `StageGroup.wait_ready()` 给每个 rank 分开记录进展截止点。新的启动进展会重置这个 rank 的 `last_progress`。超过设定的间隔仍没有进展时，实现抛出无进展 `TimeoutError`；进程退出有另一项检查，会抛出对应的 `RuntimeError`。测试里的 `FakeGroup.wait_ready()` 只记录参数并立即返回。因此，公开测试证明的是参数传递，不是实际经过的时间或模型启动。
+
+**本步不展开。** `37.0` 是这个测试选择的值，不表示随附默认值。第 6–9 步讲了启动失败和注册。本章不展开 MPS 验证和反序关闭。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>：
+
+- 同一块 GPU 上两个共享权重的副本 fixture：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>weight_<wbr>share_<wbr>runner_<wbr>wiring.py:42-62</code>。
+- `FakeGroup.wait_ready()` 记录 `ready_timeout`，以及公开 `start(timeout=37.0)` 调用和两条精确断言：<code>tests/<wbr>unit_test/<wbr>pipeline/<wbr>test_<wbr>weight_<wbr>share_<wbr>runner_<wbr>wiring.py:152-156,201-214</code>。
+- 同一个 `timeout` 参数进入每一批，再进入 `group.wait_ready(timeout)`：<code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:787-806,879-889</code>。
+- 每个 rank 的进展截止点和无进展 timeout：<code>sglang_omni/<wbr>pipeline/<wbr>stage_<wbr>workers.py:479-491,515-576</code>。
+
+公开测试只经过阅读，没有在本机运行。
+
+### 接下来
+
+第 11 步回到第 5 步另一次成功启动，画出 `started = true` 后开放的请求路线。
+
+## 第 11 步 · 11 次交接，只有 1 次留在同进程
 
 > **一句话：** 一个同时输入图像和音频、输出文本和声音的请求有 11 次 stage 交接；它们经过六个进程，只有 `talker_ar → code2wav` 留在同一进程。
 
@@ -455,14 +506,14 @@ $$10 + 1 = 11\ \text{次交接}$$
 
 下一步依次去掉图像输入和音频输入，其他条件不变。看看哪些交接消失，部署里的 stage 和进程为什么不变。
 
-## 第 11 步 · 请求裁掉用不到的交接
+## 第 12 步 · 请求裁掉用不到的交接
 
 > **一句话：** 输出仍是文本和声音。去掉图像输入少 3 次交接，再去掉音频输入又少 3 次，最后剩 5 次；部署里的 7 个 stage 和 6 个进程都不变。
 
 ### 图上是什么
 
-- 每一相都沿用第 10 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
-- 第一相重复第 10 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
+- 每一相都沿用第 11 步的部署，仍要求输出文本和声音。变暗的 encoder 表示这个请求用不到它；它的 stage 框和虚线进程框仍然保留。
+- 第一相重复第 11 步的完整例子：图像和音频都在，主图有 8 次交接，另有 3 次进入 `talker_ar` 的输入交接，共 11 次。
 - 第二相去掉图像输入。`preprocessing → image_encoder`、`image_encoder → thinker` 和 `image_encoder → talker_ar` 消失，得到 $11-3=8$。image-encoder 的 stage 和进程没有消失。
 - 第三相再去掉音频输入。`preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar` 消失，得到 $8-3=5$。
 - 最后一相明确写出 7 个 stage 和 6 个进程都不变。剩下的 5 次交接是 `preprocessing → thinker`、`preprocessing → talker_ar`、`thinker → decode`、`thinker → talker_ar` 和 `talker_ar → code2wav`。
@@ -478,7 +529,7 @@ $$E_2=E_1-A=8-3=5$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $E_0$ | 图像和音频输入都在时的交接数 | 第 10 步的完整请求 |
+| $E_0$ | 图像和音频输入都在时的交接数 | 第 11 步的完整请求 |
 | $I$ | 没有图像输入时消失的 3 条边 | `preprocessing → image_encoder`、`image_encoder → thinker`、`image_encoder → talker_ar` |
 | $E_1$ | 没有图像输入时的交接数 | 第二相可见的 8 条连接 |
 | $A$ | 没有音频输入时消失的 3 条边 | `preprocessing → audio_encoder`、`audio_encoder → thinker`、`audio_encoder → talker_ar` |
@@ -494,11 +545,11 @@ $$11-3-3=5$$
 
 ### 请求构造怎样裁剪路线
 
-`resolve_preprocessing_next_stages_speech` 先调用 `encoder_stages_with_model_inputs`，加入 `thinker`，需要声音时再加入 `talker_ar`。图像分支需要 `pixel_values` 或 `pixel_values_videos`，音频分支需要 `input_features`。缺少输入时，对应 encoder 不在启用名单中。第 12 步展示 `_active = false` 的否决作用，第 13 步展示 `_skip = true`。
+`resolve_preprocessing_next_stages_speech` 先调用 `encoder_stages_with_model_inputs`，加入 `thinker`，需要声音时再加入 `talker_ar`。图像分支需要 `pixel_values` 或 `pixel_values_videos`，音频分支需要 `input_features`。缺少输入时，对应 encoder 不在启用名单中。第 13 步展示 `_active = false` 的否决作用，第 14 步展示 `_skip = true`。
 
 每个启用的 encoder 在需要声音时由 `resolve_encoder_next_stages` 把结果交给 `thinker` 和 `talker_ar`。两个 encoder 都不启用时，这 6 条与 encoder 有关的交接都消失。本例的 `should_generate_audio_output` 仍为 true，所以 preprocessing 仍交给 `talker_ar`，`thinker` 仍流式交给 `talker_ar`，终点仍是 `decode` 和 `code2wav`。
 
-等待名单解析器会用相关的分支启用规则选择来源结果，第 14 步画出这份单独的名单；本步只数交接。输出模态的选择见第 13 章第 2 步，这里不重复。
+等待名单解析器会用相关的分支启用规则选择来源结果，第 15 步画出这份单独的名单；本步只数交接。输出模态的选择见第 13 章第 2 步，这里不重复。
 
 ### 边界与出处
 
@@ -511,15 +562,15 @@ $$11-3-3=5$$
 
 ### 接下来
 
-第 12 步保留 `input_features`，但设置 `audio_encoder._active = false`，把显式标记和第 11 步的输入缺失分开。第 13 步保留这份输入和 `_active = true`，再加入 `_skip = true`。
+第 13 步保留 `input_features`，但设置 `audio_encoder._active = false`，把显式标记和第 12 步的输入缺失分开。第 14 步保留这份输入和 `_active = true`，再加入 `_skip = true`。
 
-## 第 12 步 · 输入还在，false 标记仍关掉分支
+## 第 13 步 · 输入还在，false 标记仍关掉分支
 
 > **一句话：** `audio_encoder._active = false` 时，即使 `input_features` 还在，音频分支的 3 次交接也会消失，只剩 8 次；7 个 stage 和 6 个进程都不变。
 
 ### 图上是什么
 
-- 本图从第 10 步完整的图像＋音频＋声音请求开始，不沿用第 11 步的输入缺失例。只改音频 encoder 的标记。
+- 本图从第 11 步完整的图像＋音频＋声音请求开始，不沿用第 12 步的输入缺失例。只改音频 encoder 的标记。
 - `_active = false` 是显式关闭这个 encoder 分支的开关。`input_features` 是保存在张量里的音频数据；张量就是一组按位置排列的数。每一相都保留这份数据。
 - 第一相是 `_active = true`，共有 11 次交接。第二相只把标记改成 false。第三相去掉 `preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar`，得到 $11-3=8$。最后一相再次标明 7 个 stage 和 6 个进程都保留。
 - 音频 stage 框和虚线进程框不会消失或变暗，只有三条按请求选择的边消失。`input_features = 保留` 一直在图上，避免把本例误读成又一次输入缺失。
@@ -530,7 +581,7 @@ $$E_1=E_0-A=11-3=8$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $E_0$ | 完整请求的交接数 | 第 10 步：$11$ |
+| $E_0$ | 完整请求的交接数 | 第 11 步：$11$ |
 | $A$ | 被 `_active = false` 否决的音频交接 | 上面点名的 3 条边 |
 | $E_1$ | 否决后的交接数 | $11-3=8$ |
 
@@ -540,7 +591,7 @@ $$E_1=E_0-A=11-3=8$$
 
 `has_encoder_model_input()` 先拒绝 `_skip`，随后在 `_active is False` 时直接返回 false，之后才会检查 `input_features` 是否存在。因此，显式 false 标记优先于张量。`encoder_stages_with_model_inputs()` 不再包含音频 encoder，preprocessing 失去音频去向，这个 encoder 也不再向 `thinker` 或 `talker_ar` 交接。
 
-公开测试同时给出 `_active: false` 和真实的 `input_features` 张量，并预期音频分支被排除。它证明的是路线排除；$11\to8$ 由本章的交接图推导，不是该测试断言的数字。第 13 步展示 `_skip`，第 14 步展示对应的公开等待名单例。公开测试只经过阅读，没有在本机运行。
+公开测试同时给出 `_active: false` 和真实的 `input_features` 张量，并预期音频分支被排除。它证明的是路线排除；$11\to8$ 由本章的交接图推导，不是该测试断言的数字。第 14 步展示 `_skip`，第 15 步展示对应的公开等待名单例。公开测试只经过阅读，没有在本机运行。
 
 ### 边界与出处
 
@@ -552,17 +603,17 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 13 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 14 步展示这些请求选择怎样改变等待名单。第 15 步单独看模型持有的 `next` 路径；第 16 步回到三关配置检查。
+第 14 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 15 步展示这些请求选择怎样改变等待名单。第 16 步单独看模型持有的 `next` 路径；第 17 步回到三关配置检查。
 
-## 第 13 步 · `_skip` 否决仍在启用的输入
+## 第 14 步 · `_skip` 否决仍在启用的输入
 
 > **一句话：** `audio_encoder._skip = true` 时，即使 `_active = true`、`input_features` 还在，音频分支的 3 次交接也会消失，只剩 8 次；7 个 stage 和 6 个进程都不变。
 
 ### 图上是什么
 
-- 本图从第 10 步完整的图像＋音频＋声音请求开始，只改 `_skip`。音频数据和显式 `_active = true` 标记始终保留。
+- 本图从第 11 步完整的图像＋音频＋声音请求开始，只改 `_skip`。音频数据和显式 `_active = true` 标记始终保留。
 - encoder 把声音变成模型能读的数字。`_skip = true` 表示不运行这个 encoder。第一相是 `_skip = false`，共有 11 次交接。第二相只把这个标记改成 true。第三相去掉 `preprocessing → audio_encoder`、`audio_encoder → thinker` 和 `audio_encoder → talker_ar`，得到 $11-3=8$。最后一相再次标明 7 个 stage 和 6 个进程都保留。
-- 音频 stage 框和虚线进程框不会消失或变暗，只有三条按请求选择的边消失。图上的 `_active = true` 和 `input_features = 音频数据` 把这个例子与第 11、12 步分开。
+- 音频 stage 框和虚线进程框不会消失或变暗，只有三条按请求选择的边消失。图上的 `_active = true` 和 `input_features = 音频数据` 把这个例子与第 12、13 步分开。
 
 ### 代入图上的数
 
@@ -570,7 +621,7 @@ $$E_1=E_0-A=11-3=8$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $E_0$ | 完整请求的交接数 | 第 10 步：$11$ |
+| $E_0$ | 完整请求的交接数 | 第 11 步：$11$ |
 | $A$ | 被 `_skip = true` 拒绝的音频交接 | 上面点名的 3 条边 |
 | $E_1$ | 拒绝后的交接数 | $11-3=8$ |
 
@@ -580,7 +631,7 @@ $$E_1=E_0-A=11-3=8$$
 
 `has_encoder_model_input()` 先检查 `_skip`，发现它已设置就返回 false，之后才会检查 `_active is False` 和 `input_features` 是否存在。因此，`_skip = true` 优先于 `_active = true` 和仍在的张量。`encoder_stages_with_model_inputs()` 不再包含音频 encoder，preprocessing 失去音频去向，这个 encoder 也不再向 `thinker` 或 `talker_ar` 交接。
 
-公开测试给两个 encoder 都设置 `_skip: true` 和 `_result: {}`，并预期两条分支都被排除。它证明 `_skip` 会排除路线，但没有同时给出本图的 `_active = true` 和 `input_features`。这个组合按源码里的检查顺序构造。$11\to8$ 由本章交接图推导。第 14 步展示等待名单的选择；`_result` 的执行过程**不在图中展开**。公开测试只经过阅读，没有在本机运行。
+公开测试给两个 encoder 都设置 `_skip: true` 和 `_result: {}`，并预期两条分支都被排除。它证明 `_skip` 会排除路线，但没有同时给出本图的 `_active = true` 和 `input_features`。这个组合按源码里的检查顺序构造。$11\to8$ 由本章交接图推导。第 15 步展示等待名单的选择；`_result` 的执行过程**不在图中展开**。公开测试只经过阅读，没有在本机运行。
 
 ### 边界与出处
 
@@ -592,9 +643,9 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 14 步用四个公开例展示这些请求选择怎样改变 thinker 的等待名单。第 15 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 16 步回到三关配置检查。
+第 15 步用四个公开例展示这些请求选择怎样改变 thinker 的等待名单。第 16 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 17 步回到三关配置检查。
 
-## 第 14 步 · thinker 的等待名单跟着请求变
+## 第 15 步 · thinker 的等待名单跟着请求变
 
 > **一句话：** 未设 `_active` 时，缺少音频输入会从 thinker 必须等待的来源里去掉 `audio_encoder`；`_active = false` 和 `_skip = true` 也都只留下 `preprocessing`。
 
@@ -649,9 +700,9 @@ speech 的 thinker 配置提供 `wait_for` 和 `wait_for_fn`。载荷来自 `pre
 
 ### 接下来
 
-第 15 步离开请求路线，单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 16 步回到三关配置检查。
+第 16 步离开请求路线，单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 17 步回到三关配置检查。
 
-## 第 15 步 · `next` 由模型持有
+## 第 16 步 · `next` 由模型持有
 
 > **一句话：** `next` 字段存在，但请求路线由模型代码持有；YAML 即使照抄现有值 `decode` 也会被第一关拒绝，补丁不会生成。
 
@@ -698,9 +749,9 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 接下来
 
-第 16 步回到配置文件，看可写的值怎样通过生效前的三关。
+第 17 步回到配置文件，看可写的值怎样通过生效前的三关。
 
-## 第 16 步 · 一行配置生效前的三关
+## 第 17 步 · 一行配置生效前的三关
 
 > **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
 
@@ -714,13 +765,13 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 三关检查
 
-1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 15 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
+1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 16 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
 2. **值装得下（读文件时）。** patch 的值按字段声明的类型转换，只许无损：int 字段拒收 float（`tp_size: 32.0` 报 `expects an integer, got a float`），数值字段拒收布尔。`0.78` 符合 `float | None`，原样通过。
 3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。placement 持有的值遵循另一条规则。`total_gpu_memory_fraction` 这类可选默认值只在工厂声明时注入，`0.78` 正是这样进入调用，未声明时省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。在 `factory.*` 下写这些持有名会更早被拒，就在配置校验时。
 
 ### 代入图上的数
 
-`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 3–5 步及第 10 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
+`0.78` 就是第 1 步里 `thinker` 的份额（`78 ÷ 100`），本步拿它当旅行的值。stage 数、进程数和交接次数与第 3–5 步及第 11 步相同；本步不给拓扑加任何新东西，只讲读文件时的检查和单独的 factory-kwarg 检查。
 
 ### 边界与出处
 
@@ -736,7 +787,7 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 下一步检验上面点名的 placement 持有规则。`factory.gpu_id: 4` 会通过前两关，随后在配置校验时被拒，worker 不会启动。
 
-## 第 17 步 · `gpu_id` 由 placement 持有
+## 第 18 步 · `gpu_id` 由 placement 持有
 
 > **一句话：** `factory.gpu_id: 4` 通过前两关，却因 placement 持有这个名字而在配置校验时被拒；删掉该行后，placement 向工厂声明的参数注入 `gpu_id = 0`。
 
@@ -795,9 +846,9 @@ $$g=\texttt{stage.gpu}=0$$
 
 ### 接下来
 
-第 18 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
+第 19 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
 
-## 第 18 步 · GPU placement 需要接收 `gpu_id` 的参数
+## 第 19 步 · GPU placement 需要接收 `gpu_id` 的参数
 
 > **一句话：** 只声明 `model_path` 的工厂在 GPU placement 时因 `gpu_id` 无处交付而报错；同一个工厂在 CPU 上只解析出 `model_path`，不包含 `gpu_id` 键。
 
@@ -839,7 +890,7 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 当 `gpu = None` 时，不会执行这个 GPU 专用报错。签名接受 `model_path`，所以返回参数包含 `dummy-model`，不会添加 `gpu_id` 键。本例没有 `replica_devices`，针对那种配置的另一项检查不在图中。
 
-公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 17 步用户写出的 `factory.gpu_id` 保留名，也不同于第 21 步的未知 `lookahead` 键。
+公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 18 步用户写出的 `factory.gpu_id` 保留名，也不同于第 22 步的未知 `lookahead` 键。
 
 ### 边界与出处
 
@@ -852,9 +903,9 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 ### 接下来
 
-第 19 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+第 20 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
 
-## 第 19 步 · 程序和文件共用一包 engine 设置
+## 第 20 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -910,9 +961,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 20 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 21 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 20 步 · 第二关拒绝整数字段里的 float
+## 第 21 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -968,9 +1019,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 21 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 22 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 21 步 · 第三关在工厂运行前拒绝
+## 第 22 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 

@@ -58,6 +58,7 @@
     WEIGHT_SHARE_STARTUP_WAVES,
     WEIGHT_SHARE_STARTUP_WAVE_COUNT,
     WEIGHT_SHARE_STARTUP_PROCESS_COUNT,
+    WEIGHT_SHARE_STARTUP_TIMEOUT_S,
     READY_GROUP_STARTUP_GROUPS,
     READY_GROUP_STARTUP_GROUP_COUNT,
     READY_GROUP_STARTUP_READY_COUNT,
@@ -68,6 +69,7 @@
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const startupTimeoutText = WEIGHT_SHARE_STARTUP_TIMEOUT_S.toFixed(1);
   const steps = [{
     caption: `Five GPU stages put their memory budgets on one card. The budgets total ${COLOCATED_USED_PERCENT}%; ${COLOCATED_FREE_PERCENT}% is unassigned.`,
     captionZh: `五个 GPU stage 的显存预算放在同一张卡上。合计 ${COLOCATED_USED_PERCENT}%，还有 ${COLOCATED_FREE_PERCENT}% 未分配。`,
@@ -95,6 +97,9 @@
   }, {
     caption: `Weight sharing starts the first process, then the second. Registration waits for both waves.`,
     captionZh: `共享权重时，第一个进程先启动，第二个后启动。注册要等两批都就绪。`,
+  }, {
+    caption: `start(timeout=${startupTimeoutText}) reaches each wave unchanged. Both processes receive ${startupTimeoutText} seconds, with nothing subtracted; which route opens next?`,
+    captionZh: `start(timeout=${startupTimeoutText}) 原样交给每一批。两个进程都收到 ${startupTimeoutText} 秒，谁也不扣减；启动后开放哪条路线？`,
   }, {
     caption: `After started = true, one file supplies ${COLOCATED_REQUEST_EDGE_COUNT} hand-offs. Does every request use them all?`,
     captionZh: `started = true 后，这 ${COLOCATED_REQUEST_EDGE_COUNT} 次交接来自同一份文件。每个请求都会全用吗？`,
@@ -138,7 +143,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [7, 6, 8, 8, 7, 5, 8, 7, 7, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 4, 4, QWEN_THINKER_WAIT_SOURCE_CASE_COUNT, 6, 5, 6, 6, 6, 5, 5];
+  const PHASE_COUNTS = [7, 6, 8, 8, 7, 5, 8, 7, 7, 5, COLOCATED_MAIN_REQUEST_EDGE_COUNT + 2, 4, 4, 4, QWEN_THINKER_WAIT_SOURCE_CASE_COUNT, 6, 5, 6, 6, 6, 5, 5];
   const THINKER_FRACTION = COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100;
   const correctGate = $derived(phase >= 4 ? 3 : phase >= 3 ? 2 : phase >= 2 ? 1 : 0);
   const gateValueOffset = $derived([0, 160, 326][Math.max(0, correctGate - 1)]);
@@ -168,7 +173,7 @@
     query.addEventListener('change', update);
     return () => query.removeEventListener('change', update);
   });
-  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 ? 680 : step === 2 || step === 3 ? 580 : step === 4 ? 692 : step === 5 ? 660 : step === 6 || step === 7 ? 680 : step === 8 ? 660 : step >= 9 && step <= 13 ? 560 : step === 14 || step === 16 || step === 19 ? 700 : step === 17 ? 640 : step >= 15 ? 660 : 520) : 400);
+  const W = $derived(phone ? 300 : 720), H = $derived(phone ? (step === 1 ? 680 : step === 2 || step === 3 ? 580 : step === 4 ? 692 : step === 5 ? 660 : step === 6 || step === 7 ? 680 : step === 8 ? 660 : step === 9 ? 580 : step >= 10 && step <= 14 ? 560 : step === 15 || step === 17 || step === 20 ? 700 : step === 18 ? 640 : step >= 16 ? 660 : 520) : 400);
   const assignedCount = $derived(COLOCATED_STAGE_SHARES.slice(0, phase).reduce((sum, stage) => sum + stage.percent, 0));
   const cells = $derived(Array.from({ length: 100 }, (_, i) => ({ assigned: i < assignedCount })));
   const rowY = (i: number) => (phone ? 85 : 100) + i * (phone ? 32 : 36);
@@ -278,6 +283,25 @@
   })));
   const weightShareWaveReadyCount = $derived(weightShareWaves.filter((wave) => wave.state === 'done').length);
   const weightShareRegisterState = $derived(phase >= 5 ? 'done' : 'pending');
+  const startupTimeoutWaves = $derived(WEIGHT_SHARE_STARTUP_WAVES.map((wave, index) => {
+    const currentAt = index * 2 + 1;
+    const doneAt = (index + 1) * 2;
+    const state = phase >= doneAt ? 'done' : phase === currentAt ? 'current' : 'pending';
+    return {
+      ...wave,
+      wave: index + 1,
+      state,
+      waiting: phase >= currentAt,
+      recorded: phase >= doneAt,
+      spawnText: phase >= doneAt ? 'ready ✓' : phase === currentAt ? 'spawn → wait_ready' : 'spawn: not reached',
+      waitText: phase >= currentAt ? `wait_ready(timeout=${startupTimeoutText})` : 'wait_ready: not reached',
+      detail: phase >= doneAt
+        ? `ready_timeout = ${startupTimeoutText} s`
+        : phase >= currentAt
+          ? t('the full start() argument', '完整的 start() 参数')
+          : wave.role === 'leader' ? t('not started yet', '尚未启动') : t('previous wave not ready', '前一批尚未就绪'),
+    };
+  }));
   const readyGroupCount = $derived(phase >= 1 ? READY_GROUP_STARTUP_READY_COUNT : 0);
   const readyGroupRows = $derived(READY_GROUP_STARTUP_GROUPS.map((name, index) => ({
     name,
@@ -318,7 +342,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? t('config_cls selects the model class. Its defaults supply seven stages. One file change updates thinker memory from None (not set) to 0.78; rebuilding preserves next and process', 'config_cls 选择模型类，类的默认设置给出 7 个 stage。一项文件改动把 thinker 显存从 None（未设置）改成 0.78，重建保留 next 和 process') : step === 2 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 3 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 4 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 5 ? t('gen@r0 becomes ready, then dies while gen@r1 is still starting. wait_wave_ready() raises after checking the persistent ready list. Its finally block cancels the remaining wait without stopping the second process. Registration is not reached and started stays false', 'gen@r0 先就绪，随后在 gen@r1 仍启动时退出。wait_wave_ready() 检查一直保留的就绪名单后发现退出并报错。finally 取消剩余等待，但不停止第二个进程。不会执行注册，started 保持 false') : step === 6 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 7 ? t(`A separate failed start has one child alive after join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}). The runner calls kill(), waits with join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}), then closes the group's control channels. The second join can return without proving the child exited`, `另一次失败启动中，一个子进程在 join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) 后仍存活。runner 调用 kill()，再用 join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}) 等待，随后关闭这组控制通道。第二次 join 返回也不能证明子进程退出`) : step === 8 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 9 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 10 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 11 ? t(`audio_encoder keeps input_features but _active changes from true to false. Its three hand-offs disappear, leaving ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}. All ${COLOCATED_STAGE_COUNT} stages and ${COLOCATED_PROCESS_COUNT} processes stay deployed`, `audio_encoder 保留 input_features，但 _active 从 true 变为 false。它的 3 次交接消失，剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；${COLOCATED_STAGE_COUNT} 个 stage 和 ${COLOCATED_PROCESS_COUNT} 个进程都不变`) : step === 12 ? t(`audio_encoder keeps _active = true and input_features, but _skip changes from false to true. Its three hand-offs disappear, leaving ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}. All ${COLOCATED_STAGE_COUNT} stages and ${COLOCATED_PROCESS_COUNT} processes stay deployed`, `audio_encoder 保持 _active = true 和 input_features，但 _skip 从 false 变为 true。它的 3 次交接消失，剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；${COLOCATED_STAGE_COUNT} 个 stage 和 ${COLOCATED_PROCESS_COUNT} 个进程都不变`) : step === 13 ? t('Four independent public cases select thinker wait lists. Audio input requires preprocessing and audio_encoder. With _active unset, missing audio leaves preprocessing alone; _active = false and _skip = true do too', '四个独立公开例选择 thinker 的等待名单。有音频输入时需要 preprocessing 和 audio_encoder；未设 _active 时，缺音频只留下 preprocessing，_active = false 和 _skip = true 也一样') : step === 14 ? t(`The model owns thinker's route to ${INTERNAL_NEXT_VALUE}. YAML next: ${INTERNAL_NEXT_VALUE} names a real field, but gate 1 refuses it as internal. Gates 2 and 3 are not reached, so no patch forms`, `模型持有 thinker 到 ${INTERNAL_NEXT_VALUE} 的路线。YAML 的 next: ${INTERNAL_NEXT_VALUE} 字段存在，第一关却以内部字段为由拒绝。第二、三关不会走到，补丁不会生成`) : step === 15 ? t('The file gets load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared', '文件先做加载检查，显式 factory kwargs 再检查签名；placement 值只在声明时注入') : step === 16 ? t(`factory.gpu_id: ${FACTORY_GPU_ID} passes two file checks, but configuration validation refuses the placement-owned name before the worker. Removing that line lets placement inject gpu_id = ${PLACEMENT_GPU_ID} into the declared factory parameter`, `factory.gpu_id: ${FACTORY_GPU_ID} 通过前两关，配置校验却在 worker 前拒绝这个 placement 持有的名字。删掉该行后，placement 向工厂声明的参数注入 gpu_id = ${PLACEMENT_GPU_ID}`) : step === 17 ? t(`A factory accepting only model_path is refused with gpu = ${MISSING_GPU_ID_TEST_GPU_ID} because placement cannot deliver gpu_id. With gpu = None, argument resolution returns model_path = ${MISSING_GPU_ID_MODEL_PATH} and leaves gpu_id absent`, `只接受 model_path 的工厂在 gpu = ${MISSING_GPU_ID_TEST_GPU_ID} 时被拒，因为 placement 无法交付 gpu_id。gpu = None 时，参数解析返回 model_path = ${MISSING_GPU_ID_MODEL_PATH}，不包含 gpu_id`) : step === 18 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : step === 19 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 20 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={step === 0 ? "Five GPU stages declare 94 percent of one card's memory budget" : step === 1 ? t('config_cls selects the model class. Its defaults supply seven stages. One file change updates thinker memory from None (not set) to 0.78; rebuilding preserves next and process', 'config_cls 选择模型类，类的默认设置给出 7 个 stage。一项文件改动把 thinker 显存从 None（未设置）改成 0.78，重建保留 next 和 process') : step === 2 ? 'Seven stages run in six processes; talker_ar and code2wav share one' : step === 3 ? `${COLOCATED_GPU_PROCESS_COUNT} processes use GPU 0 and ${COLOCATED_CPU_PROCESS_COUNT} use only CPU` : step === 4 ? 'A successful start spawns, waits, registers and marks started; a separate thinker death blocks the request route' : step === 5 ? t('gen@r0 becomes ready, then dies while gen@r1 is still starting. wait_wave_ready() raises after checking the persistent ready list. Its finally block cancels the remaining wait without stopping the second process. Registration is not reached and started stays false', 'gen@r0 先就绪，随后在 gen@r1 仍启动时退出。wait_wave_ready() 检查一直保留的就绪名单后发现退出并报错。finally 取消剩余等待，但不停止第二个进程。不会执行注册，started 保持 false') : step === 6 ? 'A failed start reaps five children, closes control and parent resources, then rethrows the original error' : step === 7 ? t(`A separate failed start has one child alive after join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}). The runner calls kill(), waits with join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}), then closes the group's control channels. The second join can return without proving the child exited`, `另一次失败启动中，一个子进程在 join(timeout=${FAILED_START_FIRST_JOIN_TIMEOUT_S}) 后仍存活。runner 调用 kill()，再用 join(timeout=${FAILED_START_SECOND_JOIN_TIMEOUT_S}) 等待，随后关闭这组控制通道。第二次 join 返回也不能证明子进程退出`) : step === 8 ? t('Weight sharing starts the first process, then the second. Both waves finish before stage registration and started = true', '共享权重先启动第一个进程，再启动第二个。两批都就绪后才注册 stage 并设 started = true') : step === 9 ? t(`start(timeout=${startupTimeoutText}) passes ${startupTimeoutText} seconds to the leader's wait and the same ${startupTimeoutText} seconds to the follower's wait. The first wait does not reduce the second. These are test arguments, not measured durations`, `start(timeout=${startupTimeoutText}) 把 ${startupTimeoutText} 秒交给 leader 的等待，也把同样的 ${startupTimeoutText} 秒交给 follower 的等待。第一批不会扣减第二批。这些是测试参数，不是实测耗时`) : step === 10 ? `${COLOCATED_REQUEST_EDGE_COUNT} hand-offs connect ${COLOCATED_STAGE_COUNT} stages in ${COLOCATED_PROCESS_COUNT} processes after started becomes true` : step === 11 ? t('One deployment keeps seven stages and six processes. Removing image input prunes three request edges, then removing audio input prunes three more, leaving five. Text and sound output stay enabled', '部署仍有 7 个 stage 和 6 个进程。去掉图像输入少 3 条请求边，再去掉音频输入又少 3 条，最后剩 5 条；文本和声音输出不变') : step === 12 ? t(`audio_encoder keeps input_features but _active changes from true to false. Its three hand-offs disappear, leaving ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}. All ${COLOCATED_STAGE_COUNT} stages and ${COLOCATED_PROCESS_COUNT} processes stay deployed`, `audio_encoder 保留 input_features，但 _active 从 true 变为 false。它的 3 次交接消失，剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；${COLOCATED_STAGE_COUNT} 个 stage 和 ${COLOCATED_PROCESS_COUNT} 个进程都不变`) : step === 13 ? t(`audio_encoder keeps _active = true and input_features, but _skip changes from false to true. Its three hand-offs disappear, leaving ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}. All ${COLOCATED_STAGE_COUNT} stages and ${COLOCATED_PROCESS_COUNT} processes stay deployed`, `audio_encoder 保持 _active = true 和 input_features，但 _skip 从 false 变为 true。它的 3 次交接消失，剩 ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT} 次；${COLOCATED_STAGE_COUNT} 个 stage 和 ${COLOCATED_PROCESS_COUNT} 个进程都不变`) : step === 14 ? t('Four independent public cases select thinker wait lists. Audio input requires preprocessing and audio_encoder. With _active unset, missing audio leaves preprocessing alone; _active = false and _skip = true do too', '四个独立公开例选择 thinker 的等待名单。有音频输入时需要 preprocessing 和 audio_encoder；未设 _active 时，缺音频只留下 preprocessing，_active = false 和 _skip = true 也一样') : step === 15 ? t(`The model owns thinker's route to ${INTERNAL_NEXT_VALUE}. YAML next: ${INTERNAL_NEXT_VALUE} names a real field, but gate 1 refuses it as internal. Gates 2 and 3 are not reached, so no patch forms`, `模型持有 thinker 到 ${INTERNAL_NEXT_VALUE} 的路线。YAML 的 next: ${INTERNAL_NEXT_VALUE} 字段存在，第一关却以内部字段为由拒绝。第二、三关不会走到，补丁不会生成`) : step === 16 ? t('The file gets load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared', '文件先做加载检查，显式 factory kwargs 再检查签名；placement 值只在声明时注入') : step === 17 ? t(`factory.gpu_id: ${FACTORY_GPU_ID} passes two file checks, but configuration validation refuses the placement-owned name before the worker. Removing that line lets placement inject gpu_id = ${PLACEMENT_GPU_ID} into the declared factory parameter`, `factory.gpu_id: ${FACTORY_GPU_ID} 通过前两关，配置校验却在 worker 前拒绝这个 placement 持有的名字。删掉该行后，placement 向工厂声明的参数注入 gpu_id = ${PLACEMENT_GPU_ID}`) : step === 18 ? t(`A factory accepting only model_path is refused with gpu = ${MISSING_GPU_ID_TEST_GPU_ID} because placement cannot deliver gpu_id. With gpu = None, argument resolution returns model_path = ${MISSING_GPU_ID_MODEL_PATH} and leaves gpu_id absent`, `只接受 model_path 的工厂在 gpu = ${MISSING_GPU_ID_TEST_GPU_ID} 时被拒，因为 placement 无法交付 gpu_id。gpu = None 时，参数解析返回 model_path = ${MISSING_GPU_ID_MODEL_PATH}，不包含 gpu_id`) : step === 19 ? t('The author supplies disable_cuda_graph and the file adds mem_fraction_static. Gate 3 accepts the outer server_args_overrides name, then the factory receives both entries in one mapping', '作者提供 disable_cuda_graph，文件加入 mem_fraction_static。第三关接受外层 server_args_overrides 名称，工厂随后在同一映射里收到两项') : step === 20 ? t(`tp_size: ${TP_SIZE_FLOAT_TEXT} passes field lookup, but gate 2 rejects the file's float type. No coerced value returns, so gate 3 and the factory are not reached`, `tp_size: ${TP_SIZE_FLOAT_TEXT} 通过字段检查，第二关拒绝文件里的 float 类型。没有转换后的值返回，第三关和工厂都不会走到`) : step === 21 ? t(`factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} passes the file checks and reaches gate 3. The thinker factory rejects the unknown parameter before _invoke() can call it`, `factory.${UNKNOWN_FACTORY_KEY}: ${UNKNOWN_FACTORY_VALUE} 通过文件检查并到达第三关。thinker 工厂在 _invoke() 调用前拒绝这个未声明参数`) : 'The file passes load-time checks, then explicit factory kwargs get a signature check; placement values are injected only when declared'}>
       {#if step === 0}
       <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={phone ? 40 : 16} />
       <text x={phone ? 20 : 35} y="30" class="rowlabel">{t('Review · first book, Ch.19 Step 3', '复习 · 第 1 本 Ch.19 Step 3')}</text>
@@ -814,10 +838,42 @@
         <text x={startedPanel.x + 20} y={startedPanel.y + 47} class="mono strong">started = {phase >= 6}</text>
         <rect data-legend-swatch={phase >= 6 ? 'done' : 'pending'} x={startedPanel.x + 20} y={startedPanel.y + 54} width="10" height="10" rx="2" fill={startupFill(phase >= 6 ? 'done' : 'pending')} stroke={startupStroke(phase >= 6 ? 'done' : 'pending')} />
         <text x={startedPanel.x + 36} y={startedPanel.y + 64} class="tag">{phase >= 6 ? t('request route: OPEN', '请求路线：开放') : t('request route: closed', '请求路线：关闭')}</text>
-        {#if !phone}<text x={startedPanel.x + 20} y={startedPanel.y + 82} class="tag">{phase >= 6 ? t('next: draw that route', '下一步：画出这条路线') : t('registration comes first', '先完成注册')}</text>{/if}
+        {#if !phone}<text x={startedPanel.x + 20} y={startedPanel.y + 82} class="tag">{phase >= 6 ? t('next: check each wave’s timeout', '下一步：检查每批的 timeout') : t('registration comes first', '先完成注册')}</text>{/if}
       </g>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed example · code order, not a model launch.', '构造例 · 展示代码顺序，不是本机模型运行。')}</text>
       {:else if step === 9}
+      <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
+      <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Step 9 layout · public test' : 'Same two-wave layout as Step 9 · public test', phone ? '第 9 步布局 · 公开测试' : '沿用第 9 步的两批布局 · 公开测试')}</text>
+      <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'timeout = no-progress wait limit' : "timeout = each starting process's no-progress wait limit", phone ? 'timeout = 无进展等待上限' : 'timeout = 每个启动中进程的无进展等待上限')}</text>
+      {#if phone}<text x="16" y="62" class="tag">{t('for each starting process', '每个启动中的进程各自计算')}</text>{/if}
+      <rect x={phone ? 8 : 16} y={phone ? 78 : 66} width={phone ? 284 : 688} height={phone ? 58 : 52} rx="10" fill="var(--bg)" stroke="var(--line)" />
+      <text x={phone ? 20 : 28} y={phone ? 100 : 88} class="rowlabel">{t('ONE ARGUMENT ENTERS start()', '一个参数进入 start()')}</text>
+      <text data-startup-timeout="runner" x={phone ? 20 : 28} y={phone ? 124 : 108} class="mono strong">runner.start(timeout={startupTimeoutText})</text>
+      {#each startupTimeoutWaves as wave, i}
+        {@const panel = phone ? { x: 8, y: 154 + i * 148, w: 284, h: 134 } : { x: 16 + i * 352, y: 136, w: 336, h: 154 }}
+        <g data-startup-timeout-wave={wave.role} data-state={wave.state} data-waiting={wave.waiting} data-recorded={wave.recorded}>
+          <rect x={panel.x} y={panel.y} width={panel.w} height={panel.h} rx="10" fill="var(--bg)" stroke={startupStroke(wave.state)} />
+          <text x={panel.x + 12} y={panel.y + 20} class="rowlabel">WAVE {wave.wave} · {wave.role} = {t(wave.role === 'leader' ? 'first process' : 'second process', wave.role === 'leader' ? '第一个进程' : '第二个进程')}</text>
+          <text data-startup-timeout-spawn x={panel.x + 12} y={panel.y + 42} class="mono strong">{wave.spawnText}</text>
+          <text data-startup-timeout-wait x={panel.x + 12} y={panel.y + 66} class="mono">{wave.waitText}</text>
+          <rect x={panel.x + 10} y={panel.y + 78} width={panel.w - 20} height="42" rx="7" fill={startupFill(wave.state)} stroke={startupStroke(wave.state)} />
+          <rect data-legend-swatch={wave.state} x={panel.x + 20} y={panel.y + 88} width="10" height="10" rx="2" fill={startupFill(wave.state)} stroke={startupStroke(wave.state)} />
+          <text data-startup-timeout-detail x={panel.x + 38} y={panel.y + 98} class="tag strong">{wave.detail}</text>
+          <text x={panel.x + 38} y={panel.y + 114} class="tag">{wave.state === 'done' ? t('ready and recorded', '已就绪并记录') : wave.state === 'current' ? t('starting with this timeout', '用这个 timeout 启动') : t('waiting', '等待中')}</text>
+        </g>
+      {/each}
+      {#if phase >= 4}
+        {@const summary = phone ? { x: 8, y: 452, w: 284, h: 78 } : { x: 16, y: 306, w: 688, h: 52 }}
+        <g data-startup-timeout-summary data-state="done">
+          <rect x={summary.x} y={summary.y} width={summary.w} height={summary.h} rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={summary.x + 12} y={summary.y + 20} class="rowlabel">{t('PUBLIC TEST CHECKS · BOTH FULL ARGUMENTS', '公开测试检查 · 两次都是完整参数')}</text>
+          <text data-startup-timeout-assertions x={summary.x + 12} y={summary.y + 40} class="mono strong">leader: {startupTimeoutText} s · follower: {startupTimeoutText} s</text>
+          {#if phone}<text x={summary.x + 12} y={summary.y + 62} class="tag">{t('same argument · no subtraction', '同一个参数 · 没有扣减')}</text>{/if}
+        </g>
+      {/if}
+      <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Public test · arguments, not measured time.' : 'Public code test · timeout arguments, not measured durations.', '公开代码测试 · timeout 参数，不是实测耗时。')}</text>
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'No model launch · next: request route.' : 'No model launch · next: draw the request route.', '没有运行模型 · 下一步：画出请求路线。')}</text>
+      {:else if step === 10}
       <defs>
         <marker id="route-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -865,7 +921,7 @@
         <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('3 more input hand-offs to talker_ar: preprocessing, image_encoder, audio_encoder', '另外 3 条输入交接都到 talker_ar：preprocessing、image_encoder、audio_encoder')}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show data flow, not strict timing.', '箭头表示数据流向，不代表严格先后。')}</text>
-      {:else if step === 10}
+      {:else if step === 11}
       <defs>
         <marker id="prune-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -914,7 +970,7 @@
         <text data-pruning="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Arrows show request dependencies, not strict timing.', '箭头表示本请求的数据依赖，不代表严格先后。')}</text>
-      {:else if step === 11}
+      {:else if step === 12}
       <defs>
         <marker id="active-false-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -970,7 +1026,7 @@
         <text data-active-false="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`Public code test · the map gives ${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}.`, `公开代码测试 · 本图推出 ${COLOCATED_REQUEST_EDGE_COUNT} − ${COLOCATED_PRUNED_AUDIO_EDGE_COUNT} = ${COLOCATED_REQUEST_EDGE_COUNT - COLOCATED_PRUNED_AUDIO_EDGE_COUNT}。`)}</text>
-      {:else if step === 12}
+      {:else if step === 13}
       <defs>
         <marker id="skip-marker-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -980,7 +1036,7 @@
         </marker>
       </defs>
       <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? 76 : 16} />
-      <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'Step 10’s full request · only _skip changes' : 'Back to Step 10’s full request · only _skip changes', phone ? '回到第 10 步 · 只改 _skip' : '回到第 10 步的完整请求 · 只改 _skip 标记')}</text>
+      <text x={W / 2} y="24" text-anchor="middle" class="rowlabel">{t(phone ? 'Step 11’s full request · only _skip changes' : 'Back to Step 11’s full request · only _skip changes', phone ? '回到第 11 步 · 只改 _skip' : '回到第 11 步的完整请求 · 只改 _skip 标记')}</text>
       {#if phone}
         <text x={W / 2} y="40" text-anchor="middle" class="tag">{t('_skip = true · stop the audio-to-number encoder', '_skip = true · 停止把声音变成数字的 encoder')}</text>
         <text x={W / 2} y="58" text-anchor="middle" class="tag">{t('_active = true · input_features = audio data', '_active = true · input_features = 音频数据')}</text>
@@ -1026,7 +1082,7 @@
         <text data-skip-marker="deployment-summary" x={W / 2} y={H - 26} text-anchor="middle" class="legend strong">{t(`${COLOCATED_STAGE_COUNT} stages · ${COLOCATED_PROCESS_COUNT} processes · unchanged`, `${COLOCATED_STAGE_COUNT} 个 stage · ${COLOCATED_PROCESS_COUNT} 个进程 · 都不变`)}</text>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Public route test · precedence from source.' : 'Public _skip route test + source-derived precedence; no model run.', '公开路线测试 + 源码推演的优先顺序；没有运行模型。')}</text>
-      {:else if step === 13}
+      {:else if step === 14}
       <defs>
         <marker id="wait-source-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--muted)" />
@@ -1074,7 +1130,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Public test expectations · no model run.', '公开测试的预期名单；没有运行模型。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Selection only · arrivals and starting work: Ch. 4 Step 1.', '只讲名单选择；到达和开始工作见第 4 章第 1 步。')}</text>
-      {:else if step === 14}
+      {:else if step === 15}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 1 · owner check' : 'Gate 1 also checks who owns the field', phone ? '第一关 · 归谁管' : '第一关还检查字段归谁管')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'next = request destination · model-owned' : 'next = where a request goes next · the model owns this route', phone ? 'next = 请求去向 · 模型持有' : 'next = 请求接下来去哪里 · 路线由模型持有')}</text>
@@ -1183,7 +1239,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Constructed next/nexxt examples.' : 'Constructed next/nexxt examples from source; no model run.', 'next／nexxt 是按源码构造的例子；没有运行模型。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Public visibility test uses .name.' : 'The public internal-visibility test uses stages.thinker.name.', '公开内部字段可见性测试使用 stages.thinker.name。')}</text>
-      {:else if step === 15}
+      {:else if step === 16}
       <defs>
         <marker id="check-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--accent)" />
@@ -1269,7 +1325,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Optional placement defaults use the signature.' : 'An explicit factory kwarg the factory does not declare is refused; optional placement defaults are injected only when declared.', phone ? 'placement 可选默认值按签名处理' : '显式 factory kwarg 若未声明会被拒绝；placement 可选默认值只在声明时注入。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Checks run at load and before each stage starts.' : 'Checks run when the file loads and again before each stage starts.', '读文件时检查一遍，每个 stage 启动前再查一遍。')}</text>
-      {:else if step === 16}
+      {:else if step === 17}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Who owns gpu_id?' : 'Placement owns the GPU number', phone ? 'gpu_id 归谁管？' : 'GPU 编号由 placement 持有')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t(phone ? 'placement = picks the GPU · factory.* = factory values' : 'placement = chooses each stage’s GPU · factory.* = values for the stage factory', phone ? 'placement = 选 GPU · factory.* = 给工厂的值' : 'placement = 给每个 stage 选 GPU · factory.* = 交给 stage 工厂的值')}</text>
@@ -1377,7 +1433,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'Other reserved names: see the deep dive.' : 'Only gpu_id is drawn; two other placement-owned names stay in the deep dive.', '图上只画 gpu_id；另外两个 placement 保留名写在深入讲解。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Positive control is source-derived; no launch.' : 'Public refusal test + source-derived positive control; no model launch.', '公开拒绝测试 + 源码推演的通过对照；没有启动模型。')}</text>
-      {:else if step === 17}
+      {:else if step === 18}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'One signature, two placements' : 'GPU placement needs a gpu_id destination', phone ? '一个签名，两种摆放' : 'GPU placement 需要接收 gpu_id 的参数')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('The factory declares model_path, not gpu_id', '工厂声明了 model_path，没有 gpu_id')}</text>
@@ -1454,7 +1510,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(phone ? 'No replica_devices in this pair.' : 'No replica_devices in this pair; that separate guard is not drawn.', '本例没有 replica_devices；另一项检查不在图中。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(phone ? 'Argument resolution only; no factory invocation.' : 'Public argument-resolution tests; no factory invocation or model launch.', '只解析参数，不调用工厂或启动模型。')}</text>
-      {:else if step === 18}
+      {:else if step === 19}
       <defs>
         <marker id="engine-author-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
           <path d="M0,0 L7,3.5 L0,7 z" fill="var(--gen)" />
@@ -1564,7 +1620,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Mappings merge by key; this example has no duplicate key.', '映射按设置名合并；本例没有重名设置。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Constructed from the public unit test; no model launch.', '取自公开单元测试的构造例，没有启动模型。')}</text>
-      {:else if step === 19}
+      {:else if step === 20}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t(phone ? 'Gate 2 · value type' : "Gate 2 checks the file's value type", phone ? '第二关 · 值类型' : '第二关检查文件里的值类型')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('int = whole numbers · float = decimals · bool = true/false', 'int = 整数 · float = 小数 · bool = 真／假')}</text>
@@ -1636,7 +1692,7 @@
       {/if}
       <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Integer 32 passes gate 2 only; later validation still applies.', '整数 32 只通过第二关；后续校验仍会执行。')}</text>
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Bool is refused on this int field; bool-enabled fields differ.', '这个 int 字段拒绝 bool；允许 bool 的字段另算。')}</text>
-      {:else if step === 20}
+      {:else if step === 21}
       <LoopProgress ms={lapMs} {lap} x={phone ? 226 : 640} y={phone ? 14 : 16} />
       <text x={phone ? 16 : 20} y={phone ? 24 : 26} class="rowlabel">{t('One set key reaches gate 3', '同一个设置键走到第三关')}</text>
       <text x={phone ? 16 : 20} y={phone ? 44 : 46} class="tag">{t('factory.* = values meant for the stage factory', 'factory.* = 准备交给 stage 工厂的值')}</text>

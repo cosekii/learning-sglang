@@ -477,6 +477,8 @@ export const WEIGHT_SHARE_STARTUP_WAVES = [
 ] as const;
 export const WEIGHT_SHARE_STARTUP_WAVE_COUNT = WEIGHT_SHARE_STARTUP_WAVES.length;
 export const WEIGHT_SHARE_STARTUP_PROCESS_COUNT = WEIGHT_SHARE_STARTUP_WAVES.reduce((sum, wave) => sum + wave.processCount, 0);
+// Public test: start(timeout=37.0) reaches both waves unchanged.
+export const WEIGHT_SHARE_STARTUP_TIMEOUT_S = 37.0;
 // Public startup-supervision test: gen@r0 becomes ready, then dies while gen@r1 starts.
 export const READY_GROUP_STARTUP_GROUPS = ['gen@r0', 'gen@r1'] as const;
 export const READY_GROUP_STARTUP_GROUP_COUNT = READY_GROUP_STARTUP_GROUPS.length;
