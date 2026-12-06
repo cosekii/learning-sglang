@@ -230,14 +230,15 @@ normal `combine_a` 调用 post-reorder kernel，给本卡选中的专家输出�
 
 ## 第 6 步 · 两份加权部分合成一份 token 输出
 
-**一句话。** 相加本地与远端的每卡加权部分，把八份专家输出合成四个原 token 输出。
+**一句话。** 把本地与远端部分相加，恢复四份 token 输出；下一批仍要测通信耗时和各专家实际收到的行数，才能看出等待。
 
 ### 图上是什么
 
 - 四行依次显示最终算式。每式有两项加权输出，分别来自两张 GPU。
 - 算式下方标出 GPU 0 部分与 GPU 1 部分，再指向一份 token 输出。
 - 最终计数是八份专家输出合成四份 token 输出。专家权重始终留在各自 GPU。
-- 激活、路由数据和结果在往返中移动。末行再次说明，每专家两行只属于这个构造批次。
+- 最后一个面板列出下一批实际运行要测的两项：dispatch 与 combine 的耗时，以及每个专家实际收到的 token 行数。这个构造例没有实测耗时。
+- 面板复用第 4 步的下一批反例：E0 到 E3 分别收到 2、1、4、1 行。E2 是热门专家，GPU 0 算完 3 行后等待 2 格，GPU 1 则计算 5 行。
 
 ### 公式与符号
 
@@ -260,14 +261,18 @@ $$y_3=0.2f_1(x_3)+0.8f_3(x_3)$$
 
 每行有两份每卡加权部分，所以四行用完 $4\times2=8$ 份专家输出，得到四份最终输出。
 
+下一批反例仍有 $2+1+4+1=8$ 行 token。GPU 0 计算 $2+1=3$ 行，GPU 1 计算 $4+1=5$ 行。按第 4 步的等宽教学格，GPU 0 等待 $5-3=2$ 格。这些格子解释等待关系，不是实测耗时。
+
 ### 背景
 
 这是同一 normal DeepEP 路径的数学视图：`combine_a` 形成每卡加权部分，`buffer.combine` 使用保存的 handle 完成返回。固定的 SGLang 文件没有公开 DeepEP 内部网络归约，所以图里不把这项内部操作指定到某张 GPU。
 
-本章不比较 EP 后端，不展开专家内部公式，也不声称加速。通信计时和不均匀专家负载需要另行测量。
+实际部署除了看显存，还要看两项：dispatch 与 combine 花了多少时间，以及每个专家实际收到多少行 token。每张卡常驻同样多的专家，不代表工作量相同。面板给出这份检查清单和一个构造反例，不是 benchmark。
+
+本章不比较 EP 后端，不展开专家内部公式，也不声称加速。
 
 ### 接下来
 
-本章在完整往返处收尾：router 选择、dispatch、专家计算、每卡加权部分，以及恢复出的四个 token 输出。
+本章在完整往返和下一批检查清单处收尾：router 选择、dispatch、专家计算、每卡加权部分、恢复输出、通信耗时与各专家实际行数。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；zero-to-sglang Part III Chapter 4 §4.2–4.3，`course-material/ch/part3/第4章_横向扩展.md:100-128`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang Part III Chapter 4 §4.2–4.3，`course-material/ch/part3/第4章_横向扩展.md:100-130`。

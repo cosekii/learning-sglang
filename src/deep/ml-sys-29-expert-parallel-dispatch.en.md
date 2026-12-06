@@ -230,14 +230,15 @@ Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/
 
 ## Step 6 · Two weighted parts become one token output
 
-**One sentence.** Adding the local and remote per-GPU parts turns eight expert outputs into four original-token outputs.
+**One sentence.** Adding the local and remote per-GPU parts restores four token outputs, while the next batch still needs timing and per-expert row counts to reveal waiting.
 
 ### On the stage
 
 - Four rows reveal one final equation at a time. Each equation contains two weighted terms, one from each GPU.
 - The line beneath an equation names the GPU 0 part and GPU 1 part before the single token output.
 - The final count is eight expert outputs becoming four token outputs. Expert weights stayed on their assigned GPUs.
-- Activations, routing data and results moved during the round trip. The closing note repeats that two rows per expert is only this constructed batch.
+- The last panel lists two measurements for a real next batch: time dispatch and combine, then count the actual token rows received by each expert. No measured time appears in this constructed example.
+- The panel reuses Step 4's next-batch counterexample: E0 through E3 receive 2, 1, 4 and 1 rows. E2 is hot, so GPU 0 finishes 3 rows and waits 2 slots while GPU 1 computes 5.
 
 ### Formula and symbols
 
@@ -260,14 +261,18 @@ $$y_3=0.2f_1(x_3)+0.8f_3(x_3)$$
 
 Each row has two per-GPU parts, so four rows use all $4\times2=8$ expert outputs and produce four final outputs.
 
+The next-batch counterexample still has $2+1+4+1=8$ token rows. GPU 0 computes $2+1=3$ rows and GPU 1 computes $4+1=5$. With Step 4's equal teaching slots, GPU 0 waits $5-3=2$ slots. These slots explain the dependency; they are not timing measurements.
+
 ### Background
 
 This is the mathematical view of the same normal DeepEP path: `combine_a` forms weighted per-GPU parts, and `buffer.combine` completes the return using the saved handle. The pinned SGLang files do not expose DeepEP's internal network reduction, so the figure does not assign that internal operation to a particular GPU.
 
-The chapter does not compare EP backends, expand expert-internal math or claim a speedup. Measuring communication time and observing uneven expert loads remain separate performance tasks.
+A real deployment needs two observations alongside memory capacity: the time spent in dispatch and combine, and the actual number of token rows received by each expert. Equal numbers of resident experts do not prove equal work. The panel supplies that checklist and a constructed counterexample, not a benchmark.
+
+The chapter does not compare EP backends, expand expert-internal math or claim a speedup.
 
 ### Next
 
-The chapter closes with the full round trip: router choices, dispatch, expert computation, weighted per-GPU parts and four restored token outputs.
+The chapter closes with the full round trip and a checklist for the next batch: router choices, dispatch, expert computation, weighted parts, restored outputs, communication timing and actual per-expert rows.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-128`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-130`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.

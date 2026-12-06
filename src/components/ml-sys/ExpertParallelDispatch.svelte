@@ -56,14 +56,14 @@
     mobileFoot: 'Constructed combine · one choice per GPU.', mobileFootZh: '构造 combine · 每卡一个选择。',
     phaseCount: 7, desktopH: 650, phoneH: 1000,
   }, {
-    caption: `Each token adds its local and remote weighted parts. ${C.assignments} expert outputs become ${C.tokens} token outputs.`,
-    captionZh: `每个 token 相加本地与远端的加权部分。${C.assignments} 份专家输出合成 ${C.tokens} 份 token 输出。`,
+    caption: `Each token adds its local and remote weighted parts. For the next batch, time both exchanges and count each expert's rows.`,
+    captionZh: `每个 token 相加本地与远端的加权部分。下一批要测两次交换的耗时，并数每个专家实际收到的行。`,
     title: 'Two weighted parts become one token output', titleZh: '两份加权部分合成一份 token 输出',
     mobileTitle: 'Two parts → one output', mobileTitleZh: '两份部分 → 一份输出',
-    foot: 'Constructed summary · no load-balance or performance guarantee.',
-    footZh: '构造总结 · 不保证负载均衡或性能收益。',
-    mobileFoot: 'Constructed summary · no performance claim.', mobileFootZh: '构造总结 · 不断言性能。',
-    phaseCount: 6, desktopH: 630, phoneH: 800,
+    foot: 'Constructed summary and next-batch counterexample · no timing measured.',
+    footZh: '构造总结与下一批反例 · 未测真实耗时。',
+    mobileFoot: 'Constructed example · no timing measured.', mobileFootZh: '构造示例 · 未测真实耗时。',
+    phaseCount: 7, desktopH: 740, phoneH: 1100,
   }];
   let step = $state(0);
   $effect(() => {
@@ -350,9 +350,26 @@
             <text x={phone ? 32 : 220} y={y + (phone ? 57 : 55)} class="tiny">{t('waiting for both weighted parts', '等待两份加权部分')}</text>
           {/if}
         {/each}
-        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-          <text data-final-count x={W / 2} y={phone ? 690 : 540} text-anchor="middle" class="result">{C.assignments} {t('expert outputs', '份专家输出')} → {C.tokens} {t('token outputs', '份 token 输出')}</text>
-          <text x={W / 2} y={phone ? 730 : 575} text-anchor="middle" class="small">{phone ? t(`${C.perExpert} rows each here · other batches may differ`, `本例各 ${C.perExpert} 行 · 其他批次可不同`) : t(`This example has ${C.perExpert} rows per expert; other batches can be uneven.`, `本例每个专家 ${C.perExpert} 行；其他批次可以不均匀。`)}</text>
+        <text data-final-count x={W / 2} y={phone ? 690 : 530} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{C.assignments} {t('expert outputs', '份专家输出')} → {C.tokens} {t('token outputs', '份 token 输出')}</text>
+        <g data-load-check opacity={phase >= 6 ? 1 : 0} class="reveal">
+          <rect x={phone ? 18 : 30} y={phone ? 735 : 560} width={phone ? 264 : 660} height={phone ? 320 : 150} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 32 : 48} y={phone ? 762 : 587} class="small strong">{t('NEXT BATCH · WHAT TO MEASURE', '下一批 · 要测什么')}</text>
+          {#if phone}
+            <text data-time-check x="32" y="800" class="tiny strong">{t('1 · time dispatch + combine', '1 · 测量 dispatch + combine 耗时')}</text>
+            <text x="32" y="826" class="tiny">{t('the two All-to-All exchanges', '两次 All-to-All 交换')}</text>
+            <text x="32" y="862" class="tiny strong">{t('2 · count actual rows per expert', '2 · 数每个专家实际收到的行')}</text>
+            <text data-load-counts x="32" y="888" class="tiny">{hotCountLabel} = {hotTotal} {t('rows', '行')}</text>
+            <text x="32" y="928" class="tiny strong">E{hotExpert} {t('is hot', '是热门专家')}</text>
+            <text x="32" y="958" class="tiny">{t(`GPU 0: ${HOT.gpuRows[0]} work + ${HOT.waitSlots[0]} wait = ${HOT.slots} slots`, `GPU 0：${HOT.gpuRows[0]} 格计算 + ${HOT.waitSlots[0]} 格等待 = ${HOT.slots} 格`)}</text>
+            <text x="32" y="984" class="tiny">{t(`GPU 1: ${HOT.gpuRows[1]} work = ${HOT.slots} slots`, `GPU 1：${HOT.gpuRows[1]} 格计算 = ${HOT.slots} 格`)}</text>
+            <text data-load-wait x="32" y="1020" class="tiny strong">{t(`GPU 0 waits for GPU 1's last ${HOT.waitSlots[0]} rows`, `GPU 0 要等 GPU 1 再算 ${HOT.waitSlots[0]} 行`)}</text>
+          {:else}
+            <text data-time-check x="48" y="620" class="tiny strong">{t('1 · time dispatch + combine', '1 · 测量 dispatch + combine 耗时')}</text>
+            <text x="48" y="647" class="tiny">{t('the two All-to-All exchanges', '两次 All-to-All 交换')}</text>
+            <text x="380" y="620" class="tiny strong">{t('2 · count actual rows per expert', '2 · 数每个专家实际收到的行')}</text>
+            <text data-load-counts x="380" y="647" class="tiny">{hotCountLabel} = {hotTotal} {t('rows', '行')}</text>
+            <text data-load-wait x={W / 2} y="684" text-anchor="middle" class="small strong">{t(`E${hotExpert} hot · GPU 0: ${HOT.gpuRows[0]} work + ${HOT.waitSlots[0]} wait = ${HOT.slots} slots · GPU 1: ${HOT.gpuRows[1]} work`, `E${hotExpert} 热门 · GPU 0：${HOT.gpuRows[0]} 格计算 + ${HOT.waitSlots[0]} 格等待 = ${HOT.slots} 格 · GPU 1：${HOT.gpuRows[1]} 格计算`)}</text>
+          {/if}
         </g>
       {/if}
 
