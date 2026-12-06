@@ -8492,3 +8492,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理与下一单元**：自起 **4325** dev server 收尾停止；审计自起 Chrome 已关，无 PPID-1 残留。未跑真实 Voxt、模型、音频、CI、辅助技术或主人验收；不关闭任何 finding。
 
 **本轮总结（≤5 行）**：lane d 把 Voxt Ch.6 Step 10 从「三个等待串行」改成真实依赖：CLEANUP 在停止前就开跑，FINAL 从停止开始，INSERT 等两个都完才从较晚终点开始；caption／ARIA／双语 deep／MDX／transcript 同步，FINAL 不再写「停止时识别完」。审计改为逐相断言三柱的坐标／油漆／先后与 Stop 线不穿字，双向负控（几何／数据）均检出，drawer 补英中桌面共 8 状态并保存测量。42 settled 舞台＋8 drawer 状态 `failures=[]`，build／transcript／readability／deep-check／zh-check／mobile／diff-check 全过。视觉 #4/#5 与 R6 仍无图像复审，不按完成上报。
+
+## 2026-12-06 · lane d · Voxt Ch.6 Step 10 第四次整改：章级记录、绘制顺序、held reveal 与审计可见性
+
+- **触发**：复审指出 `27baa7aa` 仍有五处缺口：①章级记录（MDX 第 34／70 行）仍写「ASR Final, then cleanup, then delivery, in series」，且舞台覆盖只提 Step 9；②双语 deep 说「识别比整理晚结束」，与舞台几何（FINAL 500、CLEANUP 580；手机 225／260）相反，且「只有柱子逐相出现」漏掉第 4、5 相的文字；③Step 10 是 held reveal，却仍显示 `LoopProgress`；④审计在透明度未达标时仍返回状态、`READ` 把 0 透明度文字当可见、`data-both` 与 `GEO.maxX` 未校验；⑤视觉仍未验收。
+- **① 章级记录改成重叠**：英中两段都改为「停止后需要 ASR Final 和整理好的文字；识别和整理可以重叠，提前整理在说话时就开始了；投递要等两个都完」，并把舞台覆盖句补成「分片、合回、第 9 步整理何时跑、第 10 步投递前重叠的等待」。
+- **② deep 与图一致**：两处改为「本例整理比识别晚结束」（最后一块在 Stop 前后开始、拼尾巴更晚），并写明每相依次加入 CLEANUP、FINAL、INSERT、总计、收尾问题，不再说「只有柱子出现」。
+- **③ 摘掉 held reveal 的徽标**：`LoopProgress` 条件改为 `!reduced && step !== 9`，Step 10 不再显示 `loops`；审计不把徽标或其动画算作机制证据，transcript 的 Step 10 也不再出现 `loops`。
+- **④ 审计补可见性与 `data-both`**：`settle` 现在返回 `{ s, settled }`，12 次仍不到 `opacity≥0.99` 就记 `phase p did not settle`；采样后再断言所有 bar 与 `.cut` 的 `opacity`，`visible()` 把累计透明度 ≤0.01 的文字排除；`READ` 读取 `data-both`，谓词要求它存在、`x` 等于 `GEO.maxX` 且有纵向长度。负控扩到四个：改 insert 宽度（几何）、移除 cleanup 的 `data-lane`（数据）、把 cleanup 的 opacity 设为 0（不可见）、删掉 `data-both`（标记缺失），四个都调用真谓词并全部检出（`g1 d1 o1 b1`）。
+- **结果**：**7 entries × 6 settled 相位＝42 状态＋8 drawer 状态、`failures=[]`**，最低 **12.082 CSS px**；`npm run build` **99 页**；`ONLY=6` transcript **10 步、0 flags**；readability **0 机械问题**；deep-check 06 ok；zh-check all clear；`ONLY=6` 与 `STEP=10 LANG=zh` mobile 在 360／390／430 px 均 no layout breaks；`git diff --check` 通过。
+- **⑤ 视觉仍未结项**：第三次尝试 image-capable 复审：`pstack-reviewer` 与 `pstack-synthesizer` 均因模型名 `qweneval/qwen-latest-series-invite-1102#high` 不存在而无法启动；内建 `general` 对 PNG 返回 **NO_IMAGE_INPUT**。辅助 OCR 能在 1440／390 的 phase 3／4 认出标题、三条 lane、`started before Stop - Step 9`、`2 WAITS DONE - 1 INSERT`，但 OCR 不是冷读，不能替代 `.bot/EVAL.md:44-65`。**#4／#5 像素冷读与 R6 节奏仍 unrun，Step 10 继续标记未完成。** 需有图像能力的复审者看 `.bot/out/voxt06-s10-audit/` 的 `en-1440-phase0..4.png`、`en-390-phase4.png` 与桌面／手机 drawer 图。
+- **清理**：自起 **4325** dev server 收尾停止；审计 Chrome 已关，无 PPID-1 残留。未跑真实 Voxt、模型、音频、CI、辅助技术或主人验收；不关闭任何 finding。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt Ch.6 Step 10 的四处：章级记录和双语 deep 改成「识别与整理重叠、整理可比识别晚结束」，补第 4／5 相文字；Step 10 摘掉 `loops` 徽标；审计补 settle 失败、bar／cut 透明度、`data-both` 校验，并把负控扩到几何／数据／不可见／标记缺失四项（全检出）。42 settled 舞台＋8 drawer 状态 `failures=[]`，build／transcript／readability／deep-check／zh-check／mobile／diff-check 全过。视觉 #4/#5 与 R6 仍无图像复审，Step 10 不按完成上报。

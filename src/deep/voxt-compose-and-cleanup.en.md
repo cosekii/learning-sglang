@@ -456,8 +456,8 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - Three lanes sit beside a Stop line. FINAL starts at the stop. CLEANUP starts left of it, because Step 9 already cleans the last finished piece while you speak. INSERT starts at the later end of the two bars.
-- The phases reveal one bar at a time: CLEANUP first, then FINAL, then INSERT. A dashed line marks where both waits have ended.
-- The stops, labels and dashed line stay; only the bars arrive. The bar lengths are constructed, not measured. In this example recognition ends after cleanup; either wait may finish first.
+- The phases reveal one thing at a time: CLEANUP, then FINAL, then INSERT, then the count, then the closing question. A dashed line at the later end marks where both waits have ended.
+- The stop, labels and dashed line stay. The bar lengths are constructed, not measured. In this example cleanup ends after recognition; either wait may finish first.
 - The text is not a token that travels through gates: the two waits run beside each other, and the insert is the first thing that needs both.
 
 ### Formula

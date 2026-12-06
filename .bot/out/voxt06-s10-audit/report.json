@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-06T12:20:51.317Z",
-  "settled": "bars and cut text read after opacity reached 1 inside the phase",
+  "generated": "2026-12-06T12:31:12.167Z",
+  "settled": "phases captured only when every lane and cut opacity reached 1 inside the phase; failures recorded if not",
   "runs": [
     {
       "combo": "en-1440",
@@ -11,7 +11,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -29,19 +28,18 @@
           "caption": "After Stop, recognition and cleanup may run at the same time. Insert waits until both are done.",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -140,7 +138,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -166,21 +163,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -279,7 +275,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -312,22 +307,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -426,7 +420,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -466,23 +459,22 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
-            0.999833
+            1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -581,7 +573,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -622,6 +613,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -631,16 +628,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -746,7 +736,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -788,6 +777,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -798,16 +793,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -918,7 +906,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     },
     {
@@ -930,7 +920,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -948,19 +937,18 @@
           "caption": "After Stop, recognition and cleanup may run at the same time. Insert waits until both are done.",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -1059,7 +1047,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -1085,21 +1072,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
-            0.999902
+            1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -1198,7 +1184,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -1231,22 +1216,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
-            1,
+            0.999918,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -1345,7 +1329,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -1385,6 +1368,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -1392,16 +1381,9 @@
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -1500,7 +1482,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -1541,6 +1522,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -1550,16 +1537,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -1665,7 +1645,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -1707,6 +1686,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -1717,16 +1702,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999995782670453,
+          "minFontPx": 12.082457386363636,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 1140.888427734375,
-              "r": 1169.294677734375,
-              "top": 163.20526123046875,
-              "bottom": 177.20526123046875
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 647.609375,
@@ -1837,7 +1815,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     },
     {
@@ -1849,7 +1829,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -1867,19 +1846,18 @@
           "caption": "停止后，识别和整理可以同时跑。两个都做完，才开始插入。",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -1978,7 +1956,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2004,21 +1981,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -2117,7 +2093,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2150,22 +2125,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -2264,7 +2238,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2304,6 +2277,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -2311,16 +2290,9 @@
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -2419,7 +2391,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2460,6 +2431,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -2469,16 +2446,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -2584,7 +2554,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2626,6 +2595,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -2636,16 +2611,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -2756,7 +2724,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     },
     {
@@ -2768,7 +2738,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2786,19 +2755,18 @@
           "caption": "停止后，识别和整理可以同时跑。两个都做完，才开始插入。",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -2897,7 +2865,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -2923,21 +2890,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -3036,7 +3002,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -3069,22 +3034,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -3183,7 +3147,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -3223,6 +3186,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -3230,16 +3199,9 @@
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -3338,7 +3300,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -3379,6 +3340,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -3388,16 +3355,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -3503,7 +3463,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -3545,6 +3504,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 580,
+            "x2": 580,
+            "y1": 100,
+            "y2": 312
+          },
           "laneOpacity": [
             1,
             1,
@@ -3552,19 +3517,12 @@
           ],
           "cutOpacity": [
             1,
-            0.999973
+            1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999994878196024,
+          "minFontPx": 12.998597301136364,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 1171.2015380859375,
-              "r": 1193.201416015625,
-              "top": 126.99591827392578,
-              "bottom": 140.99591064453125
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 717.2265625,
@@ -3675,7 +3633,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     },
     {
@@ -3687,7 +3647,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -3705,19 +3664,18 @@
           "caption": "After Stop, recognition and cleanup may run at the same time. Insert waits until both are done.",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 251.2687530517578,
-              "r": 279.67498779296875,
-              "top": 315.1614685058594,
-              "bottom": 329.1614685058594
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 23.703155517578125,
@@ -3816,7 +3774,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -3842,21 +3799,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 251.2687530517578,
-              "r": 279.67498779296875,
-              "top": 315.1614685058594,
-              "bottom": 329.1614685058594
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 23.703155517578125,
@@ -3955,7 +3911,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -3988,22 +3943,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 251.2687530517578,
-              "r": 279.67498779296875,
-              "top": 315.1614685058594,
-              "bottom": 329.1614685058594
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 23.703155517578125,
@@ -4102,7 +4056,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -4142,6 +4095,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -4149,16 +4108,9 @@
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 251.2687530517578,
-              "r": 279.67498779296875,
-              "top": 315.1614685058594,
-              "bottom": 329.1614685058594
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 23.703155517578125,
@@ -4257,7 +4209,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -4298,6 +4249,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -4307,16 +4264,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 251.2687530517578,
-              "r": 279.67498779296875,
-              "top": 315.1614685058594,
-              "bottom": 329.1614685058594
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 23.703155517578125,
@@ -4422,7 +4372,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "loops",
             "AFTER THE STOP · TWO WAITS, THEN INSERT",
             "insert starts when both are done",
             "STOP",
@@ -4464,6 +4413,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -4474,16 +4429,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "loops",
-              "l": 251.2687530517578,
-              "r": 279.67498779296875,
-              "top": 315.1614685058594,
-              "bottom": 329.1614685058594
-            },
             {
               "t": "AFTER THE STOP · TWO WAITS, THEN INSERT",
               "l": 23.703155517578125,
@@ -4594,7 +4542,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     },
     {
@@ -4606,7 +4556,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -4624,19 +4573,18 @@
           "caption": "停止后，识别和整理可以同时跑。两个都做完，才开始插入。",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -4735,7 +4683,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -4761,21 +4708,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -4874,7 +4820,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -4907,22 +4852,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5021,7 +4965,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5061,23 +5004,22 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
-            1
+            0.999942
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5176,7 +5118,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5217,6 +5158,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -5226,16 +5173,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5341,7 +5281,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5383,6 +5322,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -5390,19 +5335,12 @@
           ],
           "cutOpacity": [
             1,
-            0.999918
+            1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5513,7 +5451,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     },
     {
@@ -5525,7 +5465,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5543,19 +5482,18 @@
           "caption": "停止后，识别和整理可以同时跑。两个都做完，才开始插入。",
           "counter": "10 / 10",
           "lanes": [],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5654,7 +5592,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5680,21 +5617,20 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5793,7 +5729,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5826,22 +5761,21 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
-            0.99992,
+            1,
             1
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -5940,7 +5874,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -5980,6 +5913,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -5987,16 +5926,9 @@
           ],
           "cutOpacity": [],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -6095,7 +6027,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -6136,6 +6067,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -6145,16 +6082,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -6260,7 +6190,6 @@
           "finalPhase": 5,
           "step": "9",
           "texts": [
-            "循环",
             "停止之后 · 两个等待，然后插入",
             "两个都做完，插入才开始",
             "STOP",
@@ -6302,6 +6231,12 @@
               "stroke": "var(--accent)"
             }
           ],
+          "both": {
+            "x1": 260,
+            "x2": 260,
+            "y1": 86,
+            "y2": 238
+          },
           "laneOpacity": [
             1,
             1,
@@ -6312,16 +6247,9 @@
             1
           ],
           "pageOverflow": 0,
-          "minFontPx": 10.999999885416667,
+          "minFontPx": 12.936458333333333,
           "outOfBounds": [],
           "textRects": [
-            {
-              "t": "循环",
-              "l": 257.67498779296875,
-              "r": 279.67498779296875,
-              "top": 269.0989685058594,
-              "bottom": 283.0989685058594
-            },
             {
               "t": "停止之后 · 两个等待，然后插入",
               "l": 89.45315551757812,
@@ -6432,7 +6360,9 @@
       },
       "negativeControls": {
         "geometry": true,
-        "dataset": true
+        "dataset": true,
+        "opacity": true,
+        "both": true
       }
     }
   ],
@@ -6448,7 +6378,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 1.9987151856763925,
-        "minFontPx": 10.999995782670453,
+        "minFontPx": 12.082457386363636,
         "focusBack": true
       }
     },
@@ -6463,7 +6393,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 0.9993575928381963,
-        "minFontPx": 10.999994878196024,
+        "minFontPx": 12.998597301136364,
         "focusBack": true
       }
     },
@@ -6478,7 +6408,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 2.9979987684729066,
-        "minFontPx": 11.000051145833332,
+        "minFontPx": 11.836458333333333,
         "focusBack": true
       }
     },
@@ -6493,7 +6423,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 1.9986658456486044,
-        "minFontPx": 10.999999885416667,
+        "minFontPx": 12.936458333333333,
         "focusBack": true
       }
     },
@@ -6508,7 +6438,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 1.9986658456486044,
-        "minFontPx": 10.99999390625,
+        "minFontPx": 14.403125,
         "focusBack": true
       }
     },
@@ -6523,7 +6453,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 1.9986658456486044,
-        "minFontPx": 11.000051145833332,
+        "minFontPx": 11.836458333333333,
         "focusBack": true
       }
     },
@@ -6538,7 +6468,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 1.9986658456486044,
-        "minFontPx": 10.999999885416667,
+        "minFontPx": 12.936458333333333,
         "focusBack": true
       }
     },
@@ -6553,7 +6483,7 @@
         "bodyOverflow": 0,
         "docOverflow": 0,
         "captionLines": 1.9986658456486044,
-        "minFontPx": 10.99999390625,
+        "minFontPx": 14.403125,
         "focusBack": true
       }
     }

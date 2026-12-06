@@ -31,7 +31,7 @@ Source revision: `sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be`. The dee
 <details class="i18n-en">
 <summary>What this chapter leaves out, and why</summary>
 
-The public performance record for long dictation is chapter-level evidence, not the one picture in Step 5: it spans several PRs and the whole stop-to-text chain. After the stop, the session waits for ASR Final, then cleanup, then delivery, in series. Cleanup once waited for the whole dictation, so a long recording piled all of it after the stop. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. The gains along the chain are not additive, and none of it comes from the pinned code baseline. The stage draws splitting, joining, and when the cleanup runs (Step 9); the entries below record what the measurements showed and what they left open. Which PRs land on this step and which stay off the stage is in the six-theme coverage matrix in Ch. 16's notes.
+The public performance record for long dictation is chapter-level evidence, not the one picture in Step 5: it spans several PRs and the whole stop-to-text chain. After the stop the session needs the ASR Final and the cleaned text. Recognition and cleanup can overlap: cleanup may already be running because early clean-up starts while you speak, and delivery waits for both. Cleanup once waited for the whole dictation, so a long recording piled all of it after the stop. Each entry keeps its PR, measurement setup and boundary; every comparison is bound to its own `VOXT_PERF_*` constant in `src/voxt/numbers.ts`, checked by `scripts/voxt-perf-check.mjs`. The gains along the chain are not additive, and none of it comes from the pinned code baseline. The stage draws splitting and joining, when the cleanup runs (Step 9), and the overlapping waits before delivery (Step 10); the entries below record what the measurements showed and what they left open. Which PRs land on this step and which stay off the stage is in the six-theme coverage matrix in Ch. 16's notes.
 
 **Performance record**
 
@@ -67,7 +67,7 @@ The public performance record for long dictation is chapter-level evidence, not 
 <details class="i18n-zh">
 <summary>本章少讲了什么，为什么</summary>
 
-长听写的公开性能记录是整章的证据，不是第 5 步那一张图：它跨多个 PR，覆盖整条停止到出字的链。按下停止后，会话依次等 ASR Final、整理和投递，再串行交付；整理曾经要等整段说完才开始，长录音的整理全部堆到停止之后。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。链上各环节的收益不能累加，它们也都不来自 pinned 代码基线。舞台画分片、合回，以及第 9 步整理什么时候跑；下面记录测量看到了什么、还有什么没闭环。哪些 PR 落在这一步、哪些不上舞台，见第 16 章说明里的六主题覆盖矩阵。
+长听写的公开性能记录是整章的证据，不是第 5 步那一张图：它跨多个 PR，覆盖整条停止到出字的链。按下停止后，会话需要 ASR Final 和整理好的文字。识别和整理可以重叠：整理可能已经在跑，因为提前整理在说话时就开始了；投递要等两个都完。整理曾经要等整段说完才开始，长录音的整理全堆在停止之后。每条保留 PR、测量 setup 与边界；每个对比绑定 `src/voxt/numbers.ts` 里各自的 `VOXT_PERF_*` 常量，由 `scripts/voxt-perf-check.mjs` 逐条核对。链上各环节的收益不能累加，它们也都不来自 pinned 代码基线。舞台画分片、合回、第 9 步整理什么时候跑，以及第 10 步投递前重叠的等待；下面记录测量看到了什么、还有什么没闭环。哪些 PR 落在这一步、哪些不上舞台，见第 16 章说明里的六主题覆盖矩阵。
 
 **性能记录**
 

@@ -157,7 +157,7 @@
           <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)" />
         </marker>
       </defs>
-      {#if !reduced}
+      {#if !reduced && step !== 9}
         {#if phone}<LoopProgress ms={lapMs} {lap} x={228} y={60} />{:else}<LoopProgress ms={lapMs} {lap} />{/if}
       {/if}
       {#if step === 0}

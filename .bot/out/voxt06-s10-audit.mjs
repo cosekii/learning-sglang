@@ -33,7 +33,7 @@ const GEO = {
 const READ = `(() => {
   const svg = document.querySelector('.viz svg');
   const sr = svg.getBoundingClientRect();
-  const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const visible = (el) => { const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; let o = 1; for (let n = el; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden') return false; o *= Number(st.opacity); } return o > 0.01; };
   const texts = [...document.querySelectorAll('.viz svg text')].filter(visible);
   const rects = texts.map((e) => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }));
   const fontPx = texts.map((e) => { const s = getComputedStyle(e); const m = e.getScreenCTM(); return parseFloat(s.fontSize) * Math.hypot(m.b, m.d); });
@@ -46,6 +46,7 @@ const READ = `(() => {
     caption: document.querySelector('.caption')?.textContent.trim() ?? '',
     counter: (document.querySelector('.counter')?.textContent || '').replace(/\\s+/g, ' ').trim(),
     lanes: [...document.querySelectorAll('.viz svg [data-lane]')].map((r) => ({ lane: r.dataset.lane, x: Number(r.getAttribute('x')), w: Number(r.getAttribute('width')), fill: r.getAttribute('fill'), stroke: r.getAttribute('stroke') })),
+    both: (() => { const e = document.querySelector('.viz svg [data-both]'); if (!e) return null; return { x1: Number(e.getAttribute('x1')), x2: Number(e.getAttribute('x2')), y1: Number(e.getAttribute('y1')), y2: Number(e.getAttribute('y2')) }; })(),
     laneOpacity: [...document.querySelectorAll('.viz svg [data-lane]')].map((r) => parseFloat(getComputedStyle(r).opacity)),
     cutOpacity: [...document.querySelectorAll('.viz svg text.cut')].map((e) => parseFloat(getComputedStyle(e).opacity)),
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -62,7 +63,7 @@ const DRAWER_OPEN = `(() => {
   const body = panel?.querySelector('.deep-body');
   const cap = document.querySelector('.caption span');
   const lineH = cap ? parseFloat(getComputedStyle(cap).lineHeight) || 18 : null;
-  const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
+  const visible = (el) => { const r = el.getBoundingClientRect(); if (!(r.width > 0 && r.height > 0)) return false; let o = 1; for (let n = el; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.display === 'none' || st.visibility === 'hidden') return false; o *= Number(st.opacity); } return o > 0.01; };
   const fontPx = [...document.querySelectorAll('.viz svg text')].filter(visible).map((e) => { const s = getComputedStyle(e); const m = e.getScreenCTM(); return parseFloat(s.fontSize) * Math.hypot(m.b, m.d); });
   let isModal = false; try { isModal = !!panel && panel.matches(':modal'); } catch (e) {}
   return {
@@ -79,17 +80,22 @@ const waitFor = async (page, expr, timeout = 12000) => {
   const t0 = Date.now();
   for (;;) { if (await page.evaluate(expr)) return; if (Date.now() - t0 > timeout) throw new Error('timeout: ' + expr); await sleep(60); }
 };
+const opacityOk = (s) => s.laneOpacity.every((o) => o >= 0.99) && s.cutOpacity.every((o) => o >= 0.99);
+const opacityFailures = (s) => {
+  const out = [];
+  if (!s.laneOpacity.every((o) => o >= 0.99)) out.push(`lane opacity ${s.laneOpacity.join(',')}`);
+  if (!s.cutOpacity.every((o) => o >= 0.99)) out.push(`cut opacity ${s.cutOpacity.join(',')}`);
+  return out;
+};
 const settle = async (page, p) => {
   let s = await page.evaluate(READ);
-  for (let i = 0; i < 10; i++) {
-    if (s.phase !== p) return s;
-    const bars = s.laneOpacity.every((o) => o >= 0.99);
-    const cuts = s.cutOpacity.every((o) => o >= 0.99);
-    if (bars && cuts) return s;
+  for (let i = 0; i < 12; i++) {
+    if (s.phase !== p) return { s, settled: false };
+    if (opacityOk(s)) return { s, settled: true };
     await sleep(60);
     s = await page.evaluate(READ);
   }
-  return s;
+  return { s, settled: false };
 };
 // The real predicate: presence per phase, exact bar start/end, paint, and the
 // insert-starts-at-the-later-end relation. Used by the assertions and by both
@@ -107,6 +113,11 @@ const laneFailures = (p, s, mobile) => {
     if (Math.abs(g.w - (G[key].x1 - G[key].x0)) > 2) out.push(`${key} width=${g.w}, want ${G[key].x1 - G[key].x0}`);
     if (g.fill !== 'var(--accent-soft)') out.push(`${key} fill=${g.fill}`);
     if (g.stroke !== 'var(--accent)') out.push(`${key} stroke=${g.stroke}`);
+  }
+  if (!s.both) out.push('both-done marker missing');
+  else {
+    if (Math.abs(s.both.x1 - G.maxX) > 2 || Math.abs(s.both.x2 - G.maxX) > 2) out.push(`both marker at ${s.both.x1}, want ${G.maxX}`);
+    if (!(s.both.y2 > s.both.y1)) out.push('both marker has no vertical extent');
   }
   if (want.cleanup && by.cleanup && by.cleanup.x >= G.stop) out.push(`cleanup starts at ${by.cleanup.x}, not left of Stop ${G.stop}`);
   if (s.stopRect && s.textRects) for (const t of s.textRects) if (t.r > s.stopRect.l + 2 && t.l < s.stopRect.r - 2 && t.bottom > s.stopRect.top + 2 && t.top < s.stopRect.bottom - 2) out.push(`text "${t.t}" crosses the Stop line`);
@@ -140,7 +151,9 @@ for (const c of combos) {
     await waitFor(page, `document.querySelector('.viz')?.dataset.animationStep === '9'`);
     for (let p = 0; p <= 5; p++) {
       await waitFor(page, `Number(document.querySelector('.viz')?.dataset.animationPhase) === ${p}`);
-      const s = await settle(page, p);
+      const settled = await settle(page, p);
+      const s = settled.s;
+      if (!settled.settled) run.failures.push(`phase ${p} did not settle (lane ${s.laneOpacity.join(',')} cut ${s.cutOpacity.join(',')})`);
       run.phases[p] = s;
       writeFileSync(`${out}/${c.name}-phase${p}.png`, await page.screenshot());
       const all = s.texts.join('\n');
@@ -149,6 +162,7 @@ for (const c of combos) {
       if (s.finalPhase !== 5) run.failures.push(`finalPhase ${s.finalPhase} not 5`);
       if (!/^10\s*\/\s*10$/.test(s.counter)) run.failures.push(`counter "${s.counter}" not 10 / 10`);
       run.failures.push(...laneFailures(p, s, c.mobile).map((f) => `phase ${p} ${f}`));
+      run.failures.push(...opacityFailures(s).map((f) => `phase ${p} ${f}`));
       if (/in a row|one after another|一个接一个|依次/.test(all)) run.failures.push(`phase ${p} still claims a strict serial order`);
       if (!/both are done|两个都做完|两个都完/.test(all)) run.failures.push(`phase ${p} missing the both-done claim`);
       if (!/before Stop|停止前/.test(all)) run.failures.push(`phase ${p} missing the cleanup-before-stop note`);
@@ -185,12 +199,30 @@ for (const c of combos) {
       r.setAttribute('data-lane', old); return lanes;
     })()`);
     run.negativeControls.dataset = laneFailures(5, { lanes: neg2 }, c.mobile).length > 0;
+    // Negative control 3: invisible bars (opacity 0) must fail the opacity check.
+    const opacityProbe = await page.evaluate(`(() => {
+      const r = document.querySelector('.viz svg [data-lane="cleanup"]');
+      const old = r.style.opacity; r.style.opacity = '0';
+      const laneOpacity = [...document.querySelectorAll('.viz svg [data-lane]')].map((x) => parseFloat(getComputedStyle(x).opacity));
+      const cutOpacity = [...document.querySelectorAll('.viz svg text.cut')].map((e) => parseFloat(getComputedStyle(e).opacity));
+      r.style.opacity = old; return { laneOpacity, cutOpacity };
+    })()`);
+    run.negativeControls.opacity = opacityFailures(opacityProbe).length > 0;
+    // Negative control 4: remove the both-done marker; the real predicate must fail.
+    const bothProbe = await page.evaluate(`(() => {
+      const e = document.querySelector('.viz svg [data-both]'); const old = e.getAttribute('data-both'); e.removeAttribute('data-both');
+      const lanes = [...document.querySelectorAll('.viz svg [data-lane]')].map((x) => ({ lane: x.dataset.lane, x: Number(x.getAttribute('x')), w: Number(x.getAttribute('width')), fill: x.getAttribute('fill'), stroke: x.getAttribute('stroke') }));
+      e.setAttribute('data-both', old); return { lanes, both: null };
+    })()`);
+    run.negativeControls.both = laneFailures(5, bothProbe, c.mobile).length > 0;
     if (!run.negativeControls.geometry) run.failures.push('geometry-only negative control not detected');
     if (!run.negativeControls.dataset) run.failures.push('dataset-only negative control not detected');
+    if (!run.negativeControls.opacity) run.failures.push('opacity negative control not detected');
+    if (!run.negativeControls.both) run.failures.push('both-marker negative control not detected');
   } catch (e) { run.failures.push('exception: ' + e.message); }
   await page.close();
   runs.push(run);
-  console.log(`${c.name}: ${run.failures.length ? 'FAIL ' + run.failures.join('; ') : 'ok'}${run.negativeControls ? ` · neg ${run.negativeControls.geometry}/${run.negativeControls.dataset}` : ''}`);
+  console.log(`${c.name}: ${run.failures.length ? 'FAIL ' + run.failures.join('; ') : 'ok'}${run.negativeControls ? ` · neg g${run.negativeControls.geometry?1:0} d${run.negativeControls.dataset?1:0} o${run.negativeControls.opacity?1:0} b${run.negativeControls.both?1:0}` : ''}`);
 }
 const drawers = [];
 for (const d of DRAWER) {
@@ -227,7 +259,7 @@ for (const d of DRAWER) {
 }
 await browser.close();
 const failures = [...runs.flatMap((r) => r.failures.map((f) => `${r.combo}: ${f}`)), ...drawers.flatMap((r) => r.failures.map((f) => `${r.combo}: ${f}`))];
-writeFileSync(`${out}/report.json`, JSON.stringify({ generated: new Date().toISOString(), settled: 'bars and cut text read after opacity reached 1 inside the phase', runs, drawers, failures }, null, 2));
+writeFileSync(`${out}/report.json`, JSON.stringify({ generated: new Date().toISOString(), settled: 'phases captured only when every lane and cut opacity reached 1 inside the phase; failures recorded if not', runs, drawers, failures }, null, 2));
 const fonts = runs.map((r) => r.phases[5]?.minFontPx).filter((n) => typeof n === 'number');
 console.log(`\n${runs.length} runs, ${runs.length * 6} settled phase states, ${drawers.length} drawer states, ${failures.length} failure(s) · min stage font ${Math.min(...fonts).toFixed(3)} CSS px · ALL ${failures.length ? 'FAIL' : 'PASS'}`);
 process.exit(failures.length ? 1 : 0);
