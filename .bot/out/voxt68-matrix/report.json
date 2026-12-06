@@ -1,0 +1,1006 @@
+{
+  "generated": "2026-12-06T09:55:41.975Z",
+  "runs": [
+    {
+      "combo": "en-desktop",
+      "lang": "en",
+      "entry": "direct",
+      "failures": [],
+      "states": {
+        "early": {
+          "step": 1,
+          "phase": 2,
+          "finalPhase": 8,
+          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "caseAUse": {
+            "text": "✓ use it · no ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "this read: no ⌘C, no clipboard change",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "a real selection · Accessibility blank",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "visible": true
+          },
+          "copyCard": null,
+          "clipboardLine": null,
+          "beats": [
+            {
+              "i": 0,
+              "visible": false
+            },
+            {
+              "i": 1,
+              "visible": false
+            },
+            {
+              "i": 2,
+              "visible": false
+            },
+            {
+              "i": 3,
+              "visible": false
+            }
+          ],
+          "visibleTexts": [
+            "READING THE SELECTION · TWO PATHS",
+            "the selection = the text you marked in another app",
+            "CASE A · READ SUCCEEDS",
+            "i might be able to come friday…",
+            "any app · you selected this",
+            "Accessibility returns it",
+            "✓ use it · no ⌘C",
+            "this read: no ⌘C, no clipboard change",
+            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "\"\" · \"   \" · U+FFFC",
+            "a real selection · Accessibility blank",
+            "blank or placeholder = nothing · app allows ⌘C",
+            "U+FFFC = the marker for a picture",
+            "↓ ⌘C copy · a plain caret → no copy",
+            "Sources: internal/session/run_selection.go; docs/helper-protocol.md.",
+            "loops"
+          ]
+        },
+        "final": {
+          "step": 1,
+          "phase": 8,
+          "finalPhase": 8,
+          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "caseAUse": {
+            "text": "✓ use it · no ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "this read: no ⌘C, no clipboard change",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "a real selection · Accessibility blank",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "visible": true
+          },
+          "copyCard": {
+            "text": "Case B → the copy, four beats",
+            "visible": true
+          },
+          "clipboardLine": {
+            "text": "clipboard back: \"Dear Ann,\" ✓",
+            "visible": true
+          },
+          "beats": [
+            {
+              "i": 0,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 1,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 2,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 3,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            }
+          ],
+          "visibleTexts": [
+            "READING THE SELECTION · TWO PATHS",
+            "the selection = the text you marked in another app",
+            "CASE A · READ SUCCEEDS",
+            "i might be able to come friday…",
+            "any app · you selected this",
+            "Accessibility returns it",
+            "✓ use it · no ⌘C",
+            "this read: no ⌘C, no clipboard change",
+            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "\"\" · \"   \" · U+FFFC",
+            "a real selection · Accessibility blank",
+            "blank or placeholder = nothing · app allows ⌘C",
+            "U+FFFC = the marker for a picture",
+            "↓ ⌘C copy · a plain caret → no copy",
+            "a fresh ⌘A selection can lag: wait 600 ms, checking every 60 ms",
+            "Case B → the copy, four beats",
+            "1 · held shortcut",
+            "keys lift · ≤ 800 ms",
+            "2 · snapshot",
+            "the clipboard",
+            "3 · ⌘C · wait for",
+            "a change · ≤ 300 ms",
+            "4 · read it · put the",
+            "snapshot back",
+            "clipboard back: \"Dear Ann,\" ✓",
+            "·",
+            "keys still down → the helper skips ⌘C and reads again every 100 ms (Rewrite reads while you speak)",
+            "·",
+            "the last read happens when the recording ends; a long selection's copy gets 1500 ms",
+            "Sources: internal/session/run_selection.go; docs/helper-protocol.md.",
+            "loops"
+          ]
+        }
+      },
+      "mechanism": {
+        "copyCard": "absent → visible",
+        "beatsVisible": "0 → 4",
+        "clipboardLine": "absent → clipboard back: \"Dear Ann,\" ✓",
+        "visibleTexts": "16 → 31"
+      }
+    },
+    {
+      "combo": "en-desktop",
+      "lang": "en",
+      "entry": "previous",
+      "failures": [],
+      "states": {
+        "early": {
+          "step": 1,
+          "phase": 2,
+          "finalPhase": 8,
+          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "caseAUse": {
+            "text": "✓ use it · no ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "this read: no ⌘C, no clipboard change",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "a real selection · Accessibility blank",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "visible": true
+          },
+          "copyCard": null,
+          "clipboardLine": null,
+          "beats": [
+            {
+              "i": 0,
+              "visible": false
+            },
+            {
+              "i": 1,
+              "visible": false
+            },
+            {
+              "i": 2,
+              "visible": false
+            },
+            {
+              "i": 3,
+              "visible": false
+            }
+          ],
+          "visibleTexts": [
+            "READING THE SELECTION · TWO PATHS",
+            "the selection = the text you marked in another app",
+            "CASE A · READ SUCCEEDS",
+            "i might be able to come friday…",
+            "any app · you selected this",
+            "Accessibility returns it",
+            "✓ use it · no ⌘C",
+            "this read: no ⌘C, no clipboard change",
+            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "\"\" · \"   \" · U+FFFC",
+            "a real selection · Accessibility blank",
+            "blank or placeholder = nothing · app allows ⌘C",
+            "U+FFFC = the marker for a picture",
+            "↓ ⌘C copy · a plain caret → no copy",
+            "Sources: internal/session/run_selection.go; docs/helper-protocol.md.",
+            "loops"
+          ]
+        },
+        "final": {
+          "step": 1,
+          "phase": 8,
+          "finalPhase": 8,
+          "caption": "If the Accessibility read returns text, Voxt uses it. A blank or placeholder selection is copied with ⌘C only if the app allows it.",
+          "caseAUse": {
+            "text": "✓ use it · no ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "this read: no ⌘C, no clipboard change",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "a real selection · Accessibility blank",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "blank or placeholder = nothing · app allows ⌘C",
+            "visible": true
+          },
+          "copyCard": {
+            "text": "Case B → the copy, four beats",
+            "visible": true
+          },
+          "clipboardLine": {
+            "text": "clipboard back: \"Dear Ann,\" ✓",
+            "visible": true
+          },
+          "beats": [
+            {
+              "i": 0,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 1,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 2,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 3,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            }
+          ],
+          "visibleTexts": [
+            "READING THE SELECTION · TWO PATHS",
+            "the selection = the text you marked in another app",
+            "CASE A · READ SUCCEEDS",
+            "i might be able to come friday…",
+            "any app · you selected this",
+            "Accessibility returns it",
+            "✓ use it · no ⌘C",
+            "this read: no ⌘C, no clipboard change",
+            "CASE B · BLANK SELECTION → COPY IF ALLOWED",
+            "\"\" · \"   \" · U+FFFC",
+            "a real selection · Accessibility blank",
+            "blank or placeholder = nothing · app allows ⌘C",
+            "U+FFFC = the marker for a picture",
+            "↓ ⌘C copy · a plain caret → no copy",
+            "a fresh ⌘A selection can lag: wait 600 ms, checking every 60 ms",
+            "Case B → the copy, four beats",
+            "1 · held shortcut",
+            "keys lift · ≤ 800 ms",
+            "2 · snapshot",
+            "the clipboard",
+            "3 · ⌘C · wait for",
+            "a change · ≤ 300 ms",
+            "4 · read it · put the",
+            "snapshot back",
+            "clipboard back: \"Dear Ann,\" ✓",
+            "·",
+            "keys still down → the helper skips ⌘C and reads again every 100 ms (Rewrite reads while you speak)",
+            "·",
+            "the last read happens when the recording ends; a long selection's copy gets 1500 ms",
+            "Sources: internal/session/run_selection.go; docs/helper-protocol.md.",
+            "loops"
+          ]
+        }
+      },
+      "mechanism": {
+        "copyCard": "absent → visible",
+        "beatsVisible": "0 → 4",
+        "clipboardLine": "absent → clipboard back: \"Dear Ann,\" ✓",
+        "visibleTexts": "16 → 31"
+      }
+    },
+    {
+      "combo": "zh-desktop",
+      "lang": "zh",
+      "entry": "direct",
+      "failures": [],
+      "states": {
+        "early": {
+          "step": 1,
+          "phase": 2,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "visible": true
+          },
+          "copyCard": null,
+          "clipboardLine": null,
+          "beats": [
+            {
+              "i": 0,
+              "visible": false
+            },
+            {
+              "i": 1,
+              "visible": false
+            },
+            {
+              "i": 2,
+              "visible": false
+            },
+            {
+              "i": 3,
+              "visible": false
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 空白选区 · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "U+FFFC = 代表一张图的记号",
+            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "出处：internal/session/run_selection.go；docs/helper-protocol.md。",
+            "循环"
+          ]
+        },
+        "final": {
+          "step": 1,
+          "phase": 8,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "visible": true
+          },
+          "copyCard": {
+            "text": "例子 B → 复制四拍",
+            "visible": true
+          },
+          "clipboardLine": {
+            "text": "剪贴板放回：\"Dear Ann,\" ✓",
+            "visible": true
+          },
+          "beats": [
+            {
+              "i": 0,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 1,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 2,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 3,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 空白选区 · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "U+FFFC = 代表一张图的记号",
+            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "刚按的 ⌘A 选区可能慢半拍：等 600 ms，每 60 ms 看一次",
+            "例子 B → 复制四拍",
+            "1 · 按着的快捷键",
+            "键松开 · ≤ 800 ms",
+            "2 · 给剪贴板",
+            "拍一张照",
+            "3 · ⌘C · 等变化",
+            "等变化 · ≤ 300 ms",
+            "4 · 读出来 · 把照片",
+            "放回去",
+            "剪贴板放回：\"Dear Ann,\" ✓",
+            "·",
+            "键还按着 → helper 跳过 ⌘C，每 100 ms 重读一次（改写时边说边读）",
+            "·",
+            "最后一次读取在录音结束时；长选区的复制给 1500 ms",
+            "出处：internal/session/run_selection.go；docs/helper-protocol.md。",
+            "循环"
+          ]
+        }
+      },
+      "mechanism": {
+        "copyCard": "absent → visible",
+        "beatsVisible": "0 → 4",
+        "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
+        "visibleTexts": "16 → 31"
+      }
+    },
+    {
+      "combo": "zh-desktop",
+      "lang": "zh",
+      "entry": "previous",
+      "failures": [],
+      "states": {
+        "early": {
+          "step": 1,
+          "phase": 2,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "visible": true
+          },
+          "copyCard": null,
+          "clipboardLine": null,
+          "beats": [
+            {
+              "i": 0,
+              "visible": false
+            },
+            {
+              "i": 1,
+              "visible": false
+            },
+            {
+              "i": 2,
+              "visible": false
+            },
+            {
+              "i": 3,
+              "visible": false
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 空白选区 · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "U+FFFC = 代表一张图的记号",
+            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "出处：internal/session/run_selection.go；docs/helper-protocol.md。",
+            "循环"
+          ]
+        },
+        "final": {
+          "step": 1,
+          "phase": 8,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "visible": true
+          },
+          "copyCard": {
+            "text": "例子 B → 复制四拍",
+            "visible": true
+          },
+          "clipboardLine": {
+            "text": "剪贴板放回：\"Dear Ann,\" ✓",
+            "visible": true
+          },
+          "beats": [
+            {
+              "i": 0,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 1,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 2,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 3,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 空白选区 · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到 · app 允许 ⌘C",
+            "U+FFFC = 代表一张图的记号",
+            "↓ ⌘C 复制 · 只有光标 → 不复制",
+            "刚按的 ⌘A 选区可能慢半拍：等 600 ms，每 60 ms 看一次",
+            "例子 B → 复制四拍",
+            "1 · 按着的快捷键",
+            "键松开 · ≤ 800 ms",
+            "2 · 给剪贴板",
+            "拍一张照",
+            "3 · ⌘C · 等变化",
+            "等变化 · ≤ 300 ms",
+            "4 · 读出来 · 把照片",
+            "放回去",
+            "剪贴板放回：\"Dear Ann,\" ✓",
+            "·",
+            "键还按着 → helper 跳过 ⌘C，每 100 ms 重读一次（改写时边说边读）",
+            "·",
+            "最后一次读取在录音结束时；长选区的复制给 1500 ms",
+            "出处：internal/session/run_selection.go；docs/helper-protocol.md。",
+            "循环"
+          ]
+        }
+      },
+      "mechanism": {
+        "copyCard": "absent → visible",
+        "beatsVisible": "0 → 4",
+        "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
+        "visibleTexts": "16 → 31"
+      }
+    },
+    {
+      "combo": "zh-390",
+      "lang": "zh",
+      "entry": "direct",
+      "failures": [],
+      "states": {
+        "early": {
+          "step": 1,
+          "phase": 2,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "visible": true
+          },
+          "copyCard": null,
+          "clipboardLine": null,
+          "beats": [
+            {
+              "i": 0,
+              "visible": false
+            },
+            {
+              "i": 1,
+              "visible": false
+            },
+            {
+              "i": 2,
+              "visible": false
+            },
+            {
+              "i": 3,
+              "visible": false
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到",
+            "U+FFFC = 代表一张图的记号",
+            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "出处：run_selection.go；",
+            "docs/helper-protocol.md。",
+            "循环"
+          ]
+        },
+        "final": {
+          "step": 1,
+          "phase": 8,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "visible": true
+          },
+          "copyCard": {
+            "text": "例子 B → 复制四拍",
+            "visible": true
+          },
+          "clipboardLine": {
+            "text": "剪贴板放回：\"Dear Ann,\" ✓",
+            "visible": true
+          },
+          "beats": [
+            {
+              "i": 0,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 1,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 2,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 3,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到",
+            "U+FFFC = 代表一张图的记号",
+            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "刚按的 ⌘A 选区可能慢半拍",
+            "等 600 ms · 每 60 ms 看一次",
+            "例子 B → 复制四拍",
+            "1 · 键松开 · ≤ 800 ms",
+            "2 · 给剪贴板拍照",
+            "3 · ⌘C · 等变化 · ≤ 300 ms",
+            "4 · 读出 · 把照片放回",
+            "剪贴板放回：\"Dear Ann,\" ✓",
+            "·",
+            "键还按着 → 跳过 ⌘C，每 100 ms 重读",
+            "·",
+            "最后读取在结束时 · 长选区复制 1500 ms",
+            "出处：run_selection.go；",
+            "docs/helper-protocol.md。",
+            "循环"
+          ]
+        }
+      },
+      "mechanism": {
+        "copyCard": "absent → visible",
+        "beatsVisible": "0 → 4",
+        "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
+        "visibleTexts": "17 → 29"
+      }
+    },
+    {
+      "combo": "zh-390",
+      "lang": "zh",
+      "entry": "previous",
+      "failures": [],
+      "states": {
+        "early": {
+          "step": 1,
+          "phase": 2,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "visible": true
+          },
+          "copyCard": null,
+          "clipboardLine": null,
+          "beats": [
+            {
+              "i": 0,
+              "visible": false
+            },
+            {
+              "i": 1,
+              "visible": false
+            },
+            {
+              "i": 2,
+              "visible": false
+            },
+            {
+              "i": 3,
+              "visible": false
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到",
+            "U+FFFC = 代表一张图的记号",
+            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "出处：run_selection.go；",
+            "docs/helper-protocol.md。",
+            "循环"
+          ]
+        },
+        "final": {
+          "step": 1,
+          "phase": 8,
+          "finalPhase": 8,
+          "caption": "辅助功能读回文字，就直接用它。选区读成空白或占位符时，只有 app 允许才用 ⌘C 复制。",
+          "caseAUse": {
+            "text": "✓ 直接用它 · 不按 ⌘C",
+            "visible": true
+          },
+          "caseAClip": {
+            "text": "这次读取：不按 ⌘C，不改剪贴板",
+            "visible": true
+          },
+          "caseBSelection": {
+            "text": "真实选区 · 辅助功能读成空白",
+            "visible": true
+          },
+          "caseBAllow": {
+            "text": "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "visible": true
+          },
+          "copyCard": {
+            "text": "例子 B → 复制四拍",
+            "visible": true
+          },
+          "clipboardLine": {
+            "text": "剪贴板放回：\"Dear Ann,\" ✓",
+            "visible": true
+          },
+          "beats": [
+            {
+              "i": 0,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 1,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 2,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            },
+            {
+              "i": 3,
+              "visible": true,
+              "fill": "rgb(253, 231, 194)",
+              "stroke": "rgb(217, 119, 6)",
+              "strokeWidth": "1px"
+            }
+          ],
+          "visibleTexts": [
+            "读选区 · 两条路",
+            "选区 = 你在别的 app 里选中的文字",
+            "情形 A · 读到了",
+            "i might be able to come friday…",
+            "任意 app · 你选中了这句",
+            "辅助功能读回这句",
+            "✓ 直接用它 · 不按 ⌘C",
+            "这次读取：不按 ⌘C，不改剪贴板",
+            "情形 B · 允许才复制",
+            "\"\" · \"   \" · U+FFFC",
+            "真实选区 · 辅助功能读成空白",
+            "空白或占位符 = 没读到",
+            "U+FFFC = 代表一张图的记号",
+            "↓ app 允许 ⌘C · 只有光标 → 不复制",
+            "刚按的 ⌘A 选区可能慢半拍",
+            "等 600 ms · 每 60 ms 看一次",
+            "例子 B → 复制四拍",
+            "1 · 键松开 · ≤ 800 ms",
+            "2 · 给剪贴板拍照",
+            "3 · ⌘C · 等变化 · ≤ 300 ms",
+            "4 · 读出 · 把照片放回",
+            "剪贴板放回：\"Dear Ann,\" ✓",
+            "·",
+            "键还按着 → 跳过 ⌘C，每 100 ms 重读",
+            "·",
+            "最后读取在结束时 · 长选区复制 1500 ms",
+            "出处：run_selection.go；",
+            "docs/helper-protocol.md。",
+            "循环"
+          ]
+        }
+      },
+      "mechanism": {
+        "copyCard": "absent → visible",
+        "beatsVisible": "0 → 4",
+        "clipboardLine": "absent → 剪贴板放回：\"Dear Ann,\" ✓",
+        "visibleTexts": "17 → 29"
+      }
+    }
+  ],
+  "failures": []
+}
