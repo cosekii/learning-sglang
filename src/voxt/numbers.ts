@@ -901,7 +901,7 @@ export const VOXT_END_WORD_DEMO = 'over';
 // Ch. 29 (appendix), the menu bar icon. Sources: Voxt/tray.go (the tray
 // items, the recording icon, the recent results, the microphone submenu,
 // windowClosing) and Voxt/internal/uitext/format.go (TrayRecentWidth,
-// TrayLabel). The icon is one template image at two states.
+// TrayLabel). The icon is two template PNGs: Idle and Recording.
 export const VOXT_TRAY_RECENT_N = 3;
 export const VOXT_TRAY_LABEL_WIDTH = 26; // uitext.TrayRecentWidth, display units
 export const VOXT_TRAY_TIP_CHARS = 400; // trayTipRunes

@@ -8,7 +8,7 @@
 
 ### Two images and two questions
 
-The package embeds two 36×36 template PNGs, `Idle` and `Recording`, and `trayicon.Icon` picks one (`Voxt/internal/trayicon/trayicon.go:34-47`; `Size` is at `:29-30`). MyGo shows the tray icon 18 points tall, so a Retina screen maps one image pixel to one device pixel. Both are template images; macOS tints them for the menu bar.
+The package embeds two 36×36 template PNGs, `Idle` and `Recording`, and `trayicon.Icon` picks one (`Voxt/internal/trayicon/trayicon.go:32-38`; `Size` is at `:29-30`). MyGo shows the tray icon 18 points tall, so a Retina screen maps one image pixel to one device pixel. Both are template images; macOS tints them for the menu bar.
 
 The dot state is `trayShowsRecording`, which returns `a.sess.State.Live() || a.meetingActive()` (`Voxt/tray.go:176-179`). The first menu item is chosen only from `a.sess.State.Live()` (`Voxt/tray.go:200-203`). A meeting alone therefore shows the `Recording` PNG and the dot while the item still reads `Start transcribing`; the stage draws that case beside the dictation case so the two inputs are not conflated.
 
@@ -16,9 +16,9 @@ The dot state is `trayShowsRecording`, which returns `a.sess.State.Live() || a.m
 
 | number | value | where it comes from |
 | --- | --- | --- |
-| image size | 36 × 36 px | `trayicon.Size`, `trayicon.go:29-30` |
-| shown height | 18 pt | MyGo's tray, `trayicon.go:3-8`, `tray.go:70` |
-| icon PNGs | 2 (`Idle`, `Recording`) | `trayicon.go:34-47` |
+| image size | 36 × 36 px | `trayicon.Size`, `trayicon.go:20-21` |
+| shown height | 18 pt | MyGo's tray, `trayicon.go:4-7`, `tray.go:70` |
+| icon PNGs | 2 (`Idle`, `Recording`) | `trayicon.go:32-38` |
 
 ### Not on the stage
 
@@ -38,9 +38,9 @@ The menu under the icon lists recent results and the microphones; Step 2 takes t
 
 ### Which entries, and the same result
 
-`RecentResults` walks the newest entries and keeps those with `StatusDone` and a non-empty `Result` (`Voxt/internal/uitext/history.go:156-170`). `trayItems` asks for `trayRecentN = 3` and labels each row `Copy: <TrayLabel(result)>` under the disabled `Recent results` heading (`Voxt/tray.go:46, 249-253`). The history panel and the menu therefore show one string, not two different sentences.
+`RecentResults` walks the newest entries and keeps those with `StatusDone` and a non-empty `Result` (`Voxt/internal/uitext/history.go:154-167`). `trayItems` asks for `trayRecentN = 3` and labels each row `Copy: <TrayLabel(result)>` under the disabled `Recent results` heading (`Voxt/tray.go:46, 249-253`). The history panel and the menu therefore show one string, not two different sentences.
 
-`TrayLabel` joins every run of whitespace into one space, cuts at `TrayRecentWidth = 26` display units, leaves room for the ellipsis, backs up to a space when the cut would fall inside a Latin word, trims trailing punctuation, and appends `…` (`Voxt/internal/uitext/format.go:121-160`). A CJK letter counts 2, every other rune 1 (`DisplayWidth`). `trayTip` cuts the tooltip at `trayTipRunes = 400` characters (`Voxt/tray.go:129-135`).
+`TrayLabel` joins every run of whitespace into one space, cuts at `TrayRecentWidth = 26` display units, leaves room for the ellipsis, backs up to a space when the cut would fall inside a Latin word, trims trailing punctuation, and appends `…` (`Voxt/internal/uitext/format.go:121-153`). A CJK letter counts 2, every other rune 1 (`DisplayWidth`). `trayTip` cuts the tooltip at `trayTipRunes = 400` characters (`Voxt/tray.go:129-135`).
 
 `copyRecent(text, true)` writes the whole text and, when the write succeeds, calls `a.toast(i18n.T("Copied"))` (`Voxt/tray.go:284-296`); `TestTrayRecent` expects two `Copied` toasts (`Voxt/tray_test.go:135`). A failed write calls `a.toast(i18n.T("Could not copy: %v", err))` and returns, so the success and failure toasts are separate branches.
 
@@ -50,7 +50,7 @@ The menu under the icon lists recent results and the microphones; Step 2 takes t
 | --- | --- | --- |
 | entries listed | 3 | `trayRecentN`, `tray.go:46` |
 | label width | 26 display units | `TrayRecentWidth`, `format.go:126` |
-| Han character | 2 units | `runeWidth`, `format.go:178-190` |
+| Han character | 2 units | `runeWidth`, `format.go:168-176` |
 | tooltip | 400 characters | `trayTipRunes`, `tray.go:47` |
 | success toast | `Copied` | `tray.go:294`, `tray_test.go:135` |
 
@@ -72,9 +72,9 @@ A second list in the same menu is the microphones; Step 3 separates its check fr
 
 ### The two lists
 
-`trayMicrophones` builds the submenu from `a.audio.devices`, the inputs the helper listed last (`Voxt/tray.go:267-284`). Every row is a radio item checked when its id equals `deviceInUse(...)`. The submenu iterates `a.audio.devices` in its existing order; it does not sort by the preference list.
+`trayMicrophones` builds the submenu from `a.audio.devices`, the inputs the helper listed last (`Voxt/tray.go:267-279`). Every row is a radio item checked when its id equals `deviceInUse(...)`. The submenu iterates `a.audio.devices` in its existing order; it does not sort by the preference list.
 
-The click calls `useDevice`, which rewrites `settings.Audio.Devices` with the chosen id first and keeps its name (`Voxt/tray.go:226`; `Voxt/settings_audio_controller.go:130-135`). The Settings page reads that preference list, so it reorders. `TestTrayMicrophone` expects the submenu to stay `[MacBook Air Microphone, AirPods Pro ✓]` after the click while the saved `Devices` becomes `[AirPodsPro:input, BuiltInMicrophoneDevice]` (`Voxt/tray_test.go:164-193`).
+The click calls `useDevice`, which rewrites `settings.Audio.Devices` with the chosen id first and keeps its name (`Voxt/tray.go:226`; `Voxt/settings_audio_controller.go:130-135`). The Settings page reads that preference list, so it reorders. `TestTrayMicrophone` expects the submenu to stay `[MacBook Air Microphone, AirPods Pro ✓]` after the click while the saved `Devices` becomes `[AirPodsPro:input, BuiltInMicrophoneDevice]` (`Voxt/tray_test.go:171-186`).
 
 With an empty `a.audio.devices`, the submenu is one disabled `No microphone available` row (`Voxt/tray.go:269-272`).
 
@@ -84,7 +84,7 @@ With an empty `a.audio.devices`, the submenu is one disabled `No microphone avai
 | --- | --- | --- |
 | devices drawn | 3 | constructed example |
 | disabled rows with no devices | 1 | `tray.go:269-272` |
-| submenu order | last helper read | `tray.go:267-284` |
+| submenu order | last helper read | `tray.go:267-279` |
 | Settings order | preference list, first first | `settings_audio_controller.go:130-135` |
 
 ### Not on the stage

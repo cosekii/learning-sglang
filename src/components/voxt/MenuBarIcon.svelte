@@ -17,11 +17,11 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'A session adds the Recording dot and turns Start into Stop. A meeting adds the dot, but Start stays.',
-    captionZh: '会话亮起录音圆点，并把「开始」变成「停止」。开会也亮圆点，但「开始」不变。',
+    caption: 'A session adds the Recording dot and turns Start into Stop. A meeting alone adds the dot but leaves Start unchanged.',
+    captionZh: '会话亮起录音圆点，并把「开始」变成「停止」。只有会议时也亮圆点，但「开始」不变。',
   }, {
-    caption: `The menu lists the last ${VOXT_TRAY_RECENT_N} finished results with text, cut to ${VOXT_TRAY_LABEL_WIDTH} display units. Clicking one copies the whole text and shows Copied.`,
-    captionZh: `菜单列出最近 ${VOXT_TRAY_RECENT_N} 条完成且有文字的结果，截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位。点一下复制整段，并显示「已复制」。`,
+    caption: `The menu lists the last ${VOXT_TRAY_RECENT_N} finished results with text, cut to ${VOXT_TRAY_LABEL_WIDTH} display units. Clicking one copies the whole text.`,
+    captionZh: `菜单列出最近 ${VOXT_TRAY_RECENT_N} 条完成且有文字的结果，截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位。点一下复制整段。`,
   }, {
     caption: 'The Microphone submenu checks the input a recording would use. Clicking one moves it to the front of the Settings preference list.',
     captionZh: '麦克风子菜单勾出这次录音会用的设备。点一个，就把它移到设置里首选项列表的最前面。',
@@ -30,17 +30,17 @@
     captionZh: '「关窗后继续运行」开着时，关闭只是隐藏，点「打开 Voxt」能回来。关掉它，关窗就退出。',
   }];
   const ariaLabels = [{
-    en: `A macOS menu bar holds one microphone. At rest it uses the Idle 36 pixel template PNG; while a session listens or works it swaps to the Recording PNG, the same microphone with a solid dot at its top right. The menu's first item reads Start transcribing while the session is not live, and Stop transcribing while it is. A meeting also shows the dot, but the label still reads Start transcribing: the dot asks whether a session is live or a meeting is active, the label asks only whether the session is live. macOS tints both template images.`,
-    zh: `macOS 菜单栏里放一只麦克风。静息时用 36 像素的 Idle 模板图；会话在听或在忙时换成 Recording 图，也就是同一只麦克风右上角多一个实心圆点。菜单第一项在会话没跑时写「开始转录」，在跑时写「停止转录」。开会也会亮圆点，但这一项仍写「开始转录」：圆点问的是「会话在跑或者会议在开」，这一项只问「会话在不在跑」。两张模板图都由 macOS 着色。`,
+    en: `A macOS menu bar holds one microphone. At rest it uses the Idle 36 pixel template PNG; while a session listens or works it swaps to the Recording PNG, the same microphone with a solid dot at its top right. The menu's first item reads Start transcribing while the session is not live, and Stop transcribing while it is. A meeting alone shows the dot while the label still reads Start transcribing: the dot asks whether a session is live or a meeting is active, the label asks only whether the session is live. macOS tints both template images.`,
+    zh: `macOS 菜单栏里放一只麦克风。静息时用 36 像素的 Idle 模板图；会话在听或在忙时换成 Recording 图，也就是同一只麦克风右上角多一个实心圆点。菜单第一项在会话没跑时写「开始转录」，在跑时写「停止转录」。只有开会时也亮圆点，但这一项仍写「开始转录」：圆点问的是「会话在跑或者会议在开」，这一项只问「会话在不在跑」。两张模板图都由 macOS 着色。`,
   }, {
-    en: `A history list has four entries: three are done and have text, one failed with no text. The menu's Recent results section lists only the three done ones, newest first, each the same entry's result. A label joins whitespace to one space and cuts at ${VOXT_TRAY_LABEL_WIDTH} display units, a Han character counting two, adding an ellipsis. The whole text goes in the tooltip, cut at ${VOXT_TRAY_TIP_CHARS} characters. Clicking a row copies the whole text and shows a Copied toast; if the write fails, a separate Could not copy toast appears instead.`,
-    zh: `历史列表有四条：三条完成且有文字，一条失败没有文字。菜单的「最近结果」只列那三条完成的，最新的在前，每条就是同一条记录的结果。标签先把空白合成一个空格，再截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位，一个汉字算两个，末尾加省略号。整段文字放进 tooltip，最多 ${VOXT_TRAY_TIP_CHARS} 个字符。点一行复制整段文字，并弹出「已复制」；写剪贴板失败时，换成另一条「无法复制」提示。`,
+    en: `A history list has four entries: three are done and have text, one failed with no text. The menu's Recent results section lists only the three done ones, newest first, each the same entry's result. A label joins whitespace to one space and cuts at ${VOXT_TRAY_LABEL_WIDTH} display units, a Han character counting two, adding an ellipsis. The whole text goes in the tooltip, cut at ${VOXT_TRAY_TIP_CHARS} characters. One click writes the whole text. Two separate write inputs show the outcomes: a successful write shows Copied, a failed write shows Could not copy; they are not played one after the other.`,
+    zh: `历史列表有四条：三条完成且有文字，一条失败没有文字。菜单的「最近结果」只列那三条完成的，最新的在前，每条就是同一条记录的结果。标签先把空白合成一个空格，再截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位，一个汉字算两个，末尾加省略号。整段文字放进 tooltip，最多 ${VOXT_TRAY_TIP_CHARS} 个字符。点一下写入整段文字。两种分开的写入输入各显示一个结果：写成功弹「已复制」，写失败弹「无法复制」；两条不按先后演。`,
   }, {
     en: 'Settings → Audio keeps an ordered preference list; the menu Microphone submenu lists the devices the helper read last, in that read order, and checks the one a recording would use. Clicking a device moves its check to that row without reordering the submenu, and moves it to the front of the Settings preference list, adding it if it was not there. With no devices, the submenu has one disabled row, No microphone available.',
     zh: '设置 → 音频里有一份有序的首选项列表；菜单的「麦克风」子菜单按 helper 上次读到的顺序列出设备，勾出这次录音会用的那个。点一个设备只把勾移到那一行，子菜单顺序不动；设置里的首选项列表把它移到最前，不在列表里就加进去。没有设备时，子菜单只有一行灰掉的「没有可用的麦克风」。',
   }, {
-    en: 'A window with a red close button sits beside two settings, Show in the menu bar and Keep running when the window closes, both on by default. Closing while Keep running is on hides the window; the menu bar icon stays, and the menu item Open Voxt calls showMainWindow to show it again. The Dock icon calls reopenWindow when the app is activated. Turning Keep running off makes the close quit the app instead, and no menu item keeps it alive. With the menu bar icon off, the Dock menu still lists the actions.',
-    zh: '一个带红色关闭按钮的窗口旁边有两个设置：「在菜单栏显示」和「关窗后继续运行」，默认都开着。继续运行开着时，关窗只是隐藏；菜单栏图标还在，菜单项「打开 Voxt」调用 showMainWindow 把窗口显示出来。点 Dock 图标时，应用被激活会调用 reopenWindow。把继续运行关掉，关窗就退出应用，没有任何菜单项能把它留住。菜单栏图标关掉时，Dock 菜单仍然列出这些操作。',
+    en: 'A window with a red close button sits beside two settings, Show in the menu bar and Keep running when the window closes, both on by default. Closing while Keep running is on hides the window; the menu bar icon stays, and the menu item Open Voxt calls showMainWindow to show it again. The Dock icon calls reopenWindow when the app is activated. Turning Keep running off makes the close quit the app instead, and no menu item keeps it alive. With the menu bar icon off, the Dock menu still lists the app\'s sessions and cards to reopen, not the tray actions.',
+    zh: '一个带红色关闭按钮的窗口旁边有两个设置：「在菜单栏显示」和「关窗后继续运行」，默认都开着。继续运行开着时，关窗只是隐藏；菜单栏图标还在，菜单项「打开 Voxt」调用 showMainWindow 把窗口显示出来。点 Dock 图标时，应用被激活会调用 reopenWindow。把继续运行关掉，关窗就退出应用，没有任何菜单项能把它留住。菜单栏图标关掉时，Dock 菜单仍然列出应用里的会话和可重开的卡片，不是这里的菜单操作。',
   }];
   let step = $state(0);
   let phone = $state(false);
@@ -55,7 +55,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [760, 740, 700, 780] : [600, 600, 540, 620])[step]);
+  const H = $derived((phone ? [760, 740, 700, 780] : [560, 560, 540, 560])[step]);
 
   const PHASE_COUNTS = [4, 5, 4, 5];
   const PHASE_MS = 900;
@@ -197,7 +197,7 @@
           <text x="320" y="418" class="detail">{t('Settings…', '设置…')}</text>
           <text x="520" y="418" class="detail">{t('Quit Voxt', '退出 Voxt')}</text>
           {#if phase >= 3}<text x="78" y="456" class="detail">{t('the dot asks session OR meeting; this label asks only the session', '圆点问的是「会话或会议」；这一项只问会话')}</text>{/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`Source: tray.go:69-77, 176-179, 200-203; trayicon.go:34-47 · two ${VOXT_TRAY_ICON_PX} px PNGs shown ${VOXT_TRAY_ICON_PT} pt tall`, `出处：tray.go:69-77、176-179、200-203；trayicon.go:34-47 · 两张 ${VOXT_TRAY_ICON_PX} 像素 PNG 显示成 ${VOXT_TRAY_ICON_PT} pt 高`)}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t(`Source: tray.go:69-77, 176-179, 200-203; trayicon.go:32-38 · two ${VOXT_TRAY_ICON_PX} px PNGs shown ${VOXT_TRAY_ICON_PT} pt tall`, `出处：tray.go:69-77、176-179、200-203；trayicon.go:32-38 · 两张 ${VOXT_TRAY_ICON_PX} 像素 PNG 显示成 ${VOXT_TRAY_ICON_PT} pt 高`)}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {/if}
       {:else if step === 1}
@@ -213,7 +213,7 @@
           <text x="28" y="194" class="detail muted">{t('4  failed · no text', '4  失败 · 没文字')}</text>
           {#if phase >= 1}<text x="28" y="224" class="detail">{t('the failed one is left out', '失败那条不列')}</text>{/if}
 
-          <rect x="15" y="268" width="270" height="230" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="15" y="268" width="270" height="280" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="28" y="292" class="label">{t('RECENT RESULTS', '最近结果')}</text>
           {#if phase >= 1}
             <text x="28" y="322" class="detail muted">{t('Copy: ', '复制：')}{demoLabel}</text>
@@ -221,17 +221,17 @@
             <text x="28" y="374" class="detail muted">{t('Copy: ship it', '复制：发出去')}</text>
           {/if}
           {#if phase >= 2}<text x="28" y="406" class="detail">{t(`cut at ${VOXT_TRAY_LABEL_WIDTH} units · ≈13 汉字`, `截到 ${VOXT_TRAY_LABEL_WIDTH} 单位 · 约 13 汉字`)}</text>{/if}
-          {#if phase >= 2}<text x="28" y="432" class="detail">{t('tooltip: the whole text ≤400', 'tooltip：整段文字 ≤400')}</text>{/if}
-          {#if phase >= 3}
-            <rect x="28" y="450" width="120" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="88" y="470" text-anchor="middle" class="detail">{t('Copied', '已复制')}</text>
-          {/if}
+          {#if phase >= 2}<text x="28" y="424" class="detail">{t('tooltip: the whole text ≤400', 'tooltip：整段文字 ≤400')}</text>{/if}
+          {#if phase >= 3 && phase < 4}<text x="28" y="446" class="detail">{t('click the first row', '点第一行')}</text>{/if}
           {#if phase >= 4}
-            <rect x="156" y="450" width="112" height="30" rx="8" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="212" y="470" text-anchor="middle" class="detail">{t('Could not copy', '无法复制')}</text>
-            <text x="28" y="492" class="detail muted">{t('a failed write shows this instead', '写失败时换成这条')}</text>
+            <text x="28" y="446" class="label">{t('TWO WRITE INPUTS', '两个写入输入')}</text>
+            <rect x="28" y="458" width="244" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="150" y="478" text-anchor="middle" class="detail">{t('WRITE OK → Copied', '写成功 → 已复制')}</text>
+            <rect x="28" y="496" width="244" height="30" rx="8" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="150" y="516" text-anchor="middle" class="detail">{t('WRITE FAILS → Could not copy', '写失败 → 无法复制')}</text>
+            <text x="28" y="540" class="detail muted">{t('separate inputs, not one after another', '两条分开的输入，不按先后')}</text>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:46-47; format.go:126-160.', '出处：tray.go:46-47；format.go:126-160。')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:46-47; format.go:121-153.', '出处：tray.go:46-47；format.go:121-153。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {:else}
           <rect x="50" y="84" width="300" height="290" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -257,16 +257,16 @@
           {#if phase >= 2}<text x="398" y="306" class="detail">{t('tooltip: the whole text, ≤400', 'tooltip：整段文字，≤400')}</text>{/if}
           {#if phase >= 2}<text x="398" y="330" class="detail">{t('click copies the whole text', '点一下复制整段')}</text>{/if}
 
-          {#if phase >= 3}
-            <rect x="398" y="388" width="120" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="458" y="408" text-anchor="middle" class="detail">{t('Copied', '已复制')}</text>
-          {/if}
+          {#if phase >= 3}<text x="398" y="356" class="detail">{t('click the first row', '点第一行')}</text>{/if}
           {#if phase >= 4}
-            <rect x="528" y="388" width="112" height="30" rx="8" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="584" y="408" text-anchor="middle" class="detail">{t('Could not copy', '无法复制')}</text>
-            <text x="398" y="446" class="detail muted">{t('a failed write shows this instead', '写失败时换成这条')}</text>
+            <text x="398" y="384" class="label">{t('TWO WRITE INPUTS', '两个写入输入')}</text>
+            <rect x="398" y="394" width="270" height="30" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="533" y="414" text-anchor="middle" class="detail">{t('WRITE OK → Copied', '写成功 → 已复制')}</text>
+            <rect x="398" y="432" width="270" height="30" rx="8" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="533" y="452" text-anchor="middle" class="detail">{t('WRITE FAILS → Could not copy', '写失败 → 无法复制')}</text>
+            <text x="398" y="486" class="detail muted">{t('separate inputs, not one after another', '两条分开的输入，不按先后')}</text>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:46-47, 121, 132-133, 250-253, 284-296; format.go:126-160.', '出处：tray.go:46-47、121、132-133、250-253、284-296；format.go:126-160。')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:46-47, 121, 132-133, 250-253, 284-296; format.go:121-153.', '出处：tray.go:46-47、121、132-133、250-253、284-296；format.go:121-153。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {/if}
       {:else if step === 2}
@@ -289,7 +289,7 @@
           {#if phase >= 1 && phase < 2}<text x="28" y="420" class="detail">{t('click AirPods Pro', '点 AirPods Pro')}</text>{/if}
           {#if phase >= 2}<text x="28" y="420" class="detail muted">{t('submenu order unchanged', '子菜单顺序不变')}</text>{/if}
           {#if phase >= 3}<text x="28" y="480" class="detail muted">{t('no devices → one disabled row', '没设备 → 只有一行灰的')}</text>{/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:226, 267-284; tray_test.go:164-193.', '出处：tray.go:226、267-284；tray_test.go:164-193。')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:226, 267-279; tray_test.go:171-186.', '出处：tray.go:226、267-279；tray_test.go:171-186。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
         {:else}
           <rect x="50" y="84" width="300" height="340" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -309,7 +309,7 @@
           {#if phase >= 1 && phase < 2}<text x="398" y="268" class="detail">{t('click AirPods Pro', '点 AirPods Pro')}</text>{/if}
           {#if phase >= 2}<text x="398" y="268" class="detail muted">{t('only the check moves here', '这里只移动勾')}</text>{/if}
           {#if phase >= 3}<text x="398" y="300" class="detail muted">{t('no devices → one disabled row', '没设备 → 只有一行灰的')}</text>{/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:226, 267-284; settings_audio_controller.go:130-135; tray_test.go:164-193.', '出处：tray.go:226、267-284；settings_audio_controller.go:130-135；tray_test.go:164-193。')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:226, 267-279; settings_audio_controller.go:130-135; tray_test.go:171-186.', '出处：tray.go:226、267-279；settings_audio_controller.go:130-135；tray_test.go:171-186。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
         {/if}
       {:else}
@@ -318,35 +318,36 @@
 
         {#if phone}
           {#if phase < 2 || phase >= 3}
-            <rect x="15" y="64" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="15" y="64" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <circle cx="35" cy="84" r="5" fill="var(--eos)" />
             <text x="48" y="89" class="detail">{t('Voxt window', 'Voxt 窗口')}</text>
-            <text x="28" y="120" class="detail">{t('☑ Keep running', '☑ 关窗后继续运行')}</text>
-            <text x="28" y="146" class="detail">{t('both on by default', '两个默认都开')}</text>
-            {#if phase >= 1}<text x="28" y="178" class="detail">{t('click the close button', '点关闭按钮')}</text>{/if}
+            <text x="28" y="116" class="detail">{t('☑ Show in the menu bar', '☑ 在菜单栏显示')}</text>
+            <text x="28" y="142" class="detail">{t('☑ Keep running', '☑ 关窗后继续运行')}</text>
+            <text x="28" y="168" class="detail">{t('both on by default', '两个默认都开')}</text>
+            {#if phase >= 1}<text x="28" y="198" class="detail">{t('click the close button', '点关闭按钮')}</text>{/if}
           {:else}
-            <rect x="15" y="64" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
-            <text x="150" y="128" text-anchor="middle" class="detail">{t('window hidden', '窗口藏起来')}</text>
-            <text x="150" y="154" text-anchor="middle" class="detail muted">{t('the app is still running', '应用还在跑')}</text>
+            <rect x="15" y="64" width="270" height="160" rx="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="6 4" />
+            <text x="150" y="132" text-anchor="middle" class="detail">{t('window hidden', '窗口藏起来')}</text>
+            <text x="150" y="158" text-anchor="middle" class="detail muted">{t('the app is still running', '应用还在跑')}</text>
           {/if}
 
-          <rect x="15" y="232" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="256" class="label">{t('CLOSE', '关闭')}</text>
-          {#if phase >= 2}<text x="28" y="284" class="detail">{t('the icon stays, app runs', '图标还在，应用继续跑')}</text>{/if}
-          {#if phase >= 2}<text x="28" y="310" class="detail">{t('shortcuts keep working', '快捷键还能用')}</text>{/if}
+          <rect x="15" y="240" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="264" class="label">{t('CLOSE', '关闭')}</text>
+          {#if phase >= 2}<text x="28" y="292" class="detail">{t('the icon stays, app runs', '图标还在，应用继续跑')}</text>{/if}
+          {#if phase >= 2}<text x="28" y="318" class="detail">{t('shortcuts keep working', '快捷键还能用')}</text>{/if}
 
-          <rect x="15" y="360" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="28" y="384" class="label">{t('OPEN VOX', '打开 VOX')}</text>
-          {#if phase >= 3}<text x="28" y="414" class="detail">{t('the window shows again', '窗口又显示出来')}</text>{/if}
-          {#if phase >= 4}<text x="28" y="444" class="detail muted">{t('menu off → Dock menu', '菜单栏关 → Dock 菜单')}</text>{/if}
+          <rect x="15" y="366" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="28" y="390" class="label">{t('OPEN VOXT', '打开 VOXT')}</text>
+          {#if phase >= 3}<text x="28" y="420" class="detail">{t('the window shows again', '窗口又显示出来')}</text>{/if}
+          {#if phase >= 4}<text x="28" y="450" class="detail muted">{t('menu off → Dock menu', '菜单栏关 → Dock 菜单')}</text>{/if}
 
           {#if phase >= 4}
-            <rect x="15" y="500" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="28" y="524" class="label">{t('KEEP RUNNING OFF', '关掉继续运行')}</text>
-            <text x="28" y="552" class="detail">{t('☐ Keep running', '☐ 关窗后继续运行')}</text>
-            <text x="28" y="578" class="detail">{t('close → the app quits', '关窗 → 应用退出')}</text>
-            <text x="28" y="604" class="detail">{t('no icon, no menu item', '没有图标，也没有菜单项')}</text>
-            <text x="28" y="630" class="detail muted">{t('showMainWindow is never reached', '走不到 showMainWindow')}</text>
+            <rect x="15" y="502" width="270" height="180" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="28" y="526" class="label">{t('KEEP RUNNING OFF', '关掉继续运行')}</text>
+            <text x="28" y="554" class="detail">{t('☐ Keep running', '☐ 关窗后继续运行')}</text>
+            <text x="28" y="580" class="detail">{t('close → the app quits', '关窗 → 应用退出')}</text>
+            <text x="28" y="606" class="detail">{t('no icon, no menu item', '没有图标，也没有菜单项')}</text>
+            <text x="28" y="632" class="detail muted">{t('showMainWindow is never reached', '走不到 showMainWindow')}</text>
           {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:337-359; settings.md:90-92.', '出处：tray.go:337-359；settings.md:90-92。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} x={236} y={H - 44} />{/if}
@@ -375,22 +376,22 @@
           {#if phase >= 3}<text x="398" y="168" class="detail">{t('showMainWindow, not a new app', '调用 showMainWindow，没有新开应用')}</text>{/if}
           {#if phase >= 2}<text x="398" y="206" class="detail">{t('shortcuts keep working', '快捷键还能用')}</text>{/if}
 
-          <rect x="40" y="322" width="640" height="80" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <ellipse cx="70" cy="362" rx="6" ry="10" fill="none" stroke="var(--fg)" stroke-width="2" />
-          <line x1="70" y1="372" x2="70" y2="380" stroke="var(--fg)" stroke-width="2" />
-          <line x1="63" y1="380" x2="77" y2="380" stroke="var(--fg)" stroke-width="2" />
-          {#if phase >= 2}<circle cx="79" cy="354" r="4.5" fill="var(--accent)" />{/if}
-          <text x="104" y="358" class="detail">{t('the menu bar icon stays', '菜单栏图标还在')}</text>
-          <text x="104" y="384" class="detail" fill={phase >= 3 ? 'var(--accent)' : 'var(--fg)'}>{t('Open Voxt  ›', '打开 Voxt  ›')}</text>
-          {#if phase >= 3}<text x="400" y="384" class="detail muted">{t('click to show the window again', '点一下窗口就回来')}</text>{/if}
+          <rect x="40" y="314" width="640" height="64" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <ellipse cx="70" cy="346" rx="6" ry="10" fill="none" stroke="var(--fg)" stroke-width="2" />
+          <line x1="70" y1="356" x2="70" y2="364" stroke="var(--fg)" stroke-width="2" />
+          <line x1="63" y1="364" x2="77" y2="364" stroke="var(--fg)" stroke-width="2" />
+
+          <text x="104" y="342" class="detail">{t('the menu bar icon stays', '菜单栏图标还在')}</text>
+          <text x="104" y="368" class="detail" fill={phase >= 3 ? 'var(--accent)' : 'var(--fg)'}>{t('Open Voxt  ›', '打开 Voxt  ›')}</text>
+          {#if phase >= 3}<text x="400" y="368" class="detail muted">{t('click to show the window again', '点一下窗口就回来')}</text>{/if}
 
           {#if phase >= 4}
-            <rect x="40" y="424" width="640" height="150" rx="10" fill="var(--bg)" stroke="var(--eos)" />
-            <text x="60" y="450" class="label">{t('KEEP RUNNING OFF · A SEPARATE INPUT', '关掉继续运行 · 另一个输入')}</text>
-            <text x="60" y="480" class="detail">{t('☐ Keep running when the window closes', '☐ 关窗后继续运行')}</text>
-            <text x="60" y="508" class="detail">{t('close → the app quits', '关窗 → 应用退出')}</text>
-            <text x="60" y="536" class="detail">{t('no icon, and Open Voxt is never reached', '没有图标，也走不到「打开 Voxt」')}</text>
-            <text x="60" y="562" class="detail muted">{t('windowClosing checks only the setting, the quit flag and the tray', 'windowClosing 只看设置、退出标志和托盘')}</text>
+            <rect x="40" y="392" width="640" height="140" rx="10" fill="var(--bg)" stroke="var(--eos)" />
+            <text x="60" y="416" class="label">{t('KEEP RUNNING OFF · A SEPARATE INPUT', '关掉继续运行 · 另一个输入')}</text>
+            <text x="60" y="444" class="detail">{t('☐ Keep running when the window closes', '☐ 关窗后继续运行')}</text>
+            <text x="60" y="470" class="detail">{t('close → the app quits', '关窗 → 应用退出')}</text>
+            <text x="60" y="496" class="detail">{t('no icon, and Open Voxt is never reached', '没有图标，也走不到「打开 Voxt」')}</text>
+            <text x="60" y="522" class="detail muted">{t('windowClosing checks only the setting, the quit flag and the tray', 'windowClosing 只看设置、退出标志和托盘')}</text>
           {/if}
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: tray.go:55-60, 296-304, 337-359; settings.md:90-92 (both defaults are true).', '出处：tray.go:55-60、296-304、337-359；settings.md:90-92（两个默认都是开）。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
