@@ -1,3 +1,18 @@
+## 2026-12-06 15:13 PST · lane k2 · ML-126：Chapter 27 Step 7 接入 Chapter 28
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `260742c2`，工作树干净。按本轮指示只修 P1 **ML-126**，不提前做 ML-127，不返工 ML-125 或其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-126 保持开放，等协调固定复审。
+- **实际下一步优先**：双语 deep 删除「本书最后一个 ready 章」。英文改为 `Chapter 28 starts with the padding cost of uneven DP work, then follows A, B and C through round-robin assignment and compares a separate even batch.`，中文保持同一顺序。它与 ready roster 和 Ch.28 transcript 一致：Step 1 先算 `8 real → 24 buffered → 16 padding`，Step 2 再把 A／B／C 分给 rank 0／1／2，Step 3 比较另一批均匀请求。组件的 Next href 也指向 `/ml-sys/ch/28-dp-attention-load-balancing/`。
+- **桌面呈现门**：首次 drawer 探针发现 Step 7 的 `.label` 仍为 13px，实际 **9.87068 CSS px**；全章终相扫查又发现 Steps 2–6 的既有小字。修复只改 `DpAttention.svelte` 的桌面规则：Steps 2–7 都纳入 `.label`，补 Step 2 的 14px 规则，Steps 3–4 用既有 15px，Steps 6–7 用既有 14px；Step 5 仅把 desktopH 从 780 降为 760，避免把 15px 再放大。未改 caption、舞台文字、数据、相位或机制。全章最终最低 **10.190378289473685 CSS px**，Step 7 为 **10.629963235294117**，文字出界均为 0。
+- **独立复核与评分**：general reviewer 直接 **GO、remaining must-fix 0、顺序文本冷读未答问题 0**，确认双语同序、Next 先落 Ch.28 Step 1、CSS 只改呈现。R1 复述为「每卡保留自己的请求，把重复历史从 16 GB 减到 4 GB；attention 权重、补格和等待四个部分结果的成本仍在。」R1–R6 **12/12**；不另记原十二项 24/24，不扩成整章或协调 verdict。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 27 transcript 连续两次均与本轮开始前逐字一致，**7 步、0 flags**，SHA-256 均为 `42c9b6214f85f46032a619e8ff0e9d4b2ffe4e4177fb9614cd87d3536d405493`；生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。Step 7 readability **0 机械问题**；`deep-check 27`、正确 BASE 的 `zh-check 27`、英文章级和中文 Step 7 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制、drawer 与接缝矩阵**：最终探针为 **8 舞台状态＋8 drawer 状态＋2 个 Ch.28 首步状态＋7 个桌面终相字号状态＝25、4 次机制转变、`failures=[]`**。舞台覆盖英文桌面、中文 390 px、direct／previous，逐步确认 `16→4 GB`、`0/4 waiting→4/4 y=10x`、counter、ARIA、Next href、文字与页面无出界；动画 census 为 Step 7 **M=1、S=0、F=0、X=0**。drawer 覆盖英中 × 1440／360／390／430 px，检查新 Next、旧 final-ready 文案消失、正文／KaTeX／表格／页面横溢、桌面字号与 caption、焦点进入及 Escape 返回。Ch.28 英中首步均在 hydration 后确认 caption 与 ARIA 一致；早先 SSR 英文误报通过等待中文 caption 消除，未改教程。
+- **证据边界与剩余**：代表图 `.bot/out/ml126-shots/s7-en-desktop-direct-final.png`、`s7-zh-phone390-direct-final.png` 及双语 drawer 图 `.bot/out/ml126-deep/` 已生成。当前模型与 reviewer 均无 PNG 图像输入，未目检，不声称视觉通过；视觉冷读和原十二项 #4／#5 仍未做。未运行真实 SGLang、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-126 留待协调复审；下一单元按 direction 修 ML-127。**
+- **复看与提交**：自起 server 实际落在 **4768**（请求 4767 时已占用），将在收尾停止。复看前运行 `npx astro dev --background --port 4768 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4768/learning-sglang/ml-sys/ch/27-dp-attention/?step=7`，再打开深入讲解。组件、双语 deep 和本报告同批提交 `[k2] Connect ML 27 to request balancing (ML-126)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 27 Step 7 的 ML-126，双语 Next 改接 Ch.28 的补格、round-robin 与均匀批次，并补齐全章桌面字号门。独立 reviewer 直接 GO，易读 12/12、0 文本冷读洞；build 100 页、transcript 两次同 SHA 且与改前一致、readability／deep-check／zh-check／mobile 全过。矩阵 25 状态、4 次机制转变、0 failures，全章最低 10.190 CSS px。截图在 `.bot/out/ml126-shots/`，视觉冷读未做；ML-126 不自行关闭，下一项 ML-127。
+
+---
+
 ## 2026-12-06 14:54 PST · lane k2 · ML-125：Chapter 32 Step 5 收窄 global EPLB 收尾
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `acb9828c`，工作树干净。按 direction 只修 P1 **ML-125**，不提前做 ML-126／127，不返工其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-125 保持开放，等协调固定复审。

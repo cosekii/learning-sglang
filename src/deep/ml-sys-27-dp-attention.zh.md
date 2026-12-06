@@ -300,6 +300,6 @@ $$B_{buffer}=24\ \mathrm B+24\ \mathrm B=48\ \mathrm B\quad\text{每张 GPU}$$
 
 ### 接下来
 
-这是本书最后一章 ready 章节。本章在此核对 KV 收益和剩余成本，不引出新的问题。
+第 28 章先计算 DP 工作不均造成的补格成本，再跟随 A、B、C 经过 round-robin 分配，并比较另一批均匀请求。
 
 来源：`zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dp-attention/readme.md:73-95,275-355`；`sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4` 的 `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`。

@@ -300,6 +300,6 @@ The pinned attention implementation uses `ReplicatedLinear` for its Q, KV and O 
 
 ### Next
 
-This is the book's final ready chapter. The chapter closes by accounting for the KV benefit and the remaining costs; it does not open a new question.
+Chapter 28 starts with the padding cost of uneven DP work, then follows A, B and C through round-robin assignment and compares a separate even batch.
 
 Sources: `zero-to-sglang/course-material/ch/part3/第4章_横向扩展.md:74-88,167-188`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dp-attention/readme.md:73-95,275-355`; `sgl-project/sglang@976bc302e52b12d1d2e581cc5d8a952ac1c6b0a4`, `python/sglang/srt/models/deepseek_v2.py:325-350,535-563,668-674`.

@@ -53,7 +53,7 @@
     foot: 'Buffer sizes only · not network traffic or time measurements.',
     footZh: '只算缓冲区大小 · 不是网络流量或耗时实测。',
     mobileFoot: 'Buffer bytes · traffic and time unmeasured.', mobileFootZh: '只算字节 · 流量与耗时不测。',
-    phaseCount: 7, desktopH: 780, phoneH: 1120,
+    phaseCount: 7, desktopH: 760, phoneH: 1120,
   }, {
     caption: 'TP computes six rows, then each rank keeps its own slice. The idle rank keeps an empty slice.',
     captionZh: 'TP 计算 6 行，再按原归属切回。空闲卡拿到空切片。',
@@ -424,11 +424,12 @@
   .reveal { transition: none; }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
-    figure[data-animation-step="2"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="3"] :is(.tiny, .small, .footnote),
+    figure[data-animation-step="1"] :is(.label, .tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="2"] :is(.label, .tiny, .small, .footnote),
+    figure[data-animation-step="3"] :is(.label, .tiny, .small, .footnote),
     figure[data-animation-step="4"] :is(.label, .tiny, .small, .footnote) { font-size: 15px; }
-    figure[data-animation-step="5"] :is(.tiny, .small, .footnote),
-    figure[data-animation-step="6"] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="5"] :is(.label, .tiny, .small, .footnote),
+    figure[data-animation-step="6"] :is(.label, .tiny, .small, .footnote) { font-size: 14px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
