@@ -25,6 +25,8 @@ Step 5 uses `topk(confidence, k=1)` to choose one current mask and writes only t
 
 Step 6 follows the CUDA plus bf16 KV path. `LowConfidence` reuses one `forward_batch`, and LLaDA2 gives the same `out_cache_loc` list to the fused rotary cache write. Four selection forwards plus the final forward make `5 × 4 = 20` K/V location updates per attention layer while reusing four locations in that layer's K/V buffers. Other cache types and write paths are not covered. Sources: `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`, `python/sglang/srt/models/llada2.py:519-546`, `python/sglang/srt/models/utils.py:29-56` and `python/sglang/srt/layers/rotary_embedding.py:317-339` at the same commit.
 
+Step 7 starts with six input IDs and four initial masks, so `start = 2` and the final forward returns `[A, EOS, B, C]`. With `ignore_eos = false`, output processing appends `A`, keeps the unfinished request's KV, then appends `EOS`. It releases KV and breaks before `B` and `C`, leaving `output_ids = [A, EOS]` with two returned IDs skipped. `stream_output` runs once after the loop. Sources: `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312` at the same commit; `sglang/diffusion-llm/readme-en.md:108`.
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +43,7 @@ Step 6 follows the CUDA plus bf16 KV path. `LowConfidence` reuses one `forward_b
 第 5 步用 `topk(confidence, k=1)` 选出一个当前掩码，只把该位置的候选写入 `forward_batch.input_ids`。构造的胜出顺序是 p1、p3、p0、p2，按位置排列的块变成 `[A, EOS, B, C]`。每次后续前向都重算 logits 和置信度，不是复用同一套固定排名。例如，仍被掩码的 p2 在四次构造前向中依次是 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。来源：同一 commit 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`。
 
 第 6 步跟随 CUDA 加 bf16 KV 的路径。`LowConfidence` 复用同一个 `forward_batch`，LLaDA2 把同一份 `out_cache_loc` 清单交给 fused rotary 缓存写入。四次选择前向加最终前向在每层 attention 中共有 `5 × 4 = 20` 次 K/V 位置更新，但这层自己的 K/V 缓冲区始终复用四个位置。其他缓存类型和写入路径不在本章展开。来源：同一 commit 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`、`python/sglang/srt/models/llada2.py:519-546`、`python/sglang/srt/models/utils.py:29-56` 和 `python/sglang/srt/layers/rotary_embedding.py:317-339`。
+
+第 7 步从六个输入 ID 和四个初始掩码开始，所以 `start = 2`，最终前向返回 `[A, EOS, B, C]`。在 `ignore_eos = false` 时，输出处理先加入 `A`，保留未完成请求的 KV，再加入 `EOS`。随后释放 KV 并在 `B` 和 `C` 之前跳出，留下 `output_ids = [A, EOS]`，两个返回 ID 被跳过。`stream_output` 在循环后运行一次。来源：同一 commit 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`sglang/diffusion-llm/readme-en.md:108`。
 
 </details>

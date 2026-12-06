@@ -227,3 +227,46 @@ $$U=5\times4=20,\qquad L=4$$
 第 7 步使用最终前向的 `next_token_ids = forward_batch.input_ids[start:]`，跟随整个块经过输出处理和 EOS 停止。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`、`python/sglang/srt/models/llada2.py:519-546`、`python/sglang/srt/models/utils.py:29-56` 和 `python/sglang/srt/layers/rotary_embedding.py:317-339`。
+
+## 第 7 步 · 提交整个块，直到 EOS
+
+**一句话。** 最终前向返回四个块内 ID，输出循环加入 `A` 和 `EOS` 后停止。
+
+### 图上是什么
+
+- `start = 6 − 4 = 2` 从六个初始输入 ID 中去掉两个已缓存 prompt 位置。按位置返回的块是 `[A, EOS, B, C]`。
+- 蓝色的 `A` 先加入。请求尚未完成，`cache_unfinished_req` 保留它的 KV。
+- 橙色的 `EOS` 随后加入。`check_finished` 发现停止条件，`release_kv_cache` 释放请求的 KV，`break` 跳过 `B` 和 `C`。
+- 最终记录是 `output_ids = [A, EOS]`。两个块内 ID 已提交，两个没有加入。`stream_output` 在循环后运行一次。
+- 构造请求的 `ignore_eos = false`。块位置 1 的 EOS 是第二个 token。
+
+### 公式与符号
+
+$$\mathrm{start}=N-M,\qquad \mathrm{next\_token\_ids}=\mathrm{input\_ids}[\mathrm{start}:]$$
+$$K=e+1,\qquad S=B-K$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $N$ | 初始输入 ID 数 | 两个已缓存 prompt token 加四个掩码 |
+| $M$ | 初始掩码数 | 新块中为四个 |
+| $\mathrm{start}$ | 输入中第一个块位置 | $6-4=2$ |
+| $e$ | EOS 在块内从零开始的位置 | 本构造例为 1 |
+| $B$ | 返回的块内 ID 数 | 四个 |
+| $K$ | 加入到 EOS 为止的 ID 数 | 两个：`A` 和 `EOS` |
+| $S$ | 跳出后跳过的返回 ID 数 | 两个：`B` 和 `C` |
+
+### 代入图上的数
+
+$$\mathrm{start}=6-4=2,\qquad K=1+1=2,\qquad S=4-2=2$$
+
+循环先加入 `A`，再加入 `EOS`。虽然最终前向返回了四个 ID，第 6 步也写了完整块的 KV，循环仍不会到达 `B` 或 `C`。
+
+### 图外推导
+
+如果没有 token 让请求完成，同一个循环会加入全部四个 ID，并在每次加入后调用 `cache_unfinished_req`。`stream_output` 仍在循环后运行一次。这条正常路径是按代码推导的反例，不是第二张渲染示例。
+
+### 背景
+
+`process_batch_result_dllm` 每次加入后都检查完成条件。发现完成时立即释放 KV 并跳出，不会为这个 token 再调用未完成请求的缓存操作。公开设计文章说流式输出一次给出一个块，实现仍会在块内逐条应用请求的停止规则。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` 和 `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:108`。

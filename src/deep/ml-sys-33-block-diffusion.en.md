@@ -227,3 +227,46 @@ The five calls make 20 location updates per attention layer, but each layer reus
 Step 7 uses the final forward's `next_token_ids = forward_batch.input_ids[start:]` and follows the block through output processing and the EOS stop.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`, `python/sglang/srt/models/llada2.py:519-546`, `python/sglang/srt/models/utils.py:29-56`, and `python/sglang/srt/layers/rotary_embedding.py:317-339`.
+
+## Step 7 · Commit the block until EOS
+
+**One sentence.** The final forward returns all four block IDs, and the output loop stops after appending `A` and `EOS`.
+
+### On the stage
+
+- `start = 6 − 4 = 2` removes the two cached prompt positions from the six initial input IDs. The returned block is `[A, EOS, B, C]` by position.
+- Blue `A` is appended first. The request is not finished, so `cache_unfinished_req` keeps its KV available.
+- Orange `EOS` is appended next. `check_finished` finds the stop, `release_kv_cache` releases the request's KV, and `break` skips `B` and `C`.
+- The final record is `output_ids = [A, EOS]`. Two block IDs were committed and two were not appended. `stream_output` runs once after the loop.
+- This constructed request has `ignore_eos = false`. EOS at block position 1 means the second token.
+
+### Formula and symbols
+
+$$\mathrm{start}=N-M,\qquad \mathrm{next\_token\_ids}=\mathrm{input\_ids}[\mathrm{start}:]$$
+$$K=e+1,\qquad S=B-K$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $N$ | Initial input-ID count | Two cached prompt tokens plus four masks |
+| $M$ | Initial mask count | Four in this fresh block |
+| $\mathrm{start}$ | First block position in the input | $6-4=2$ |
+| $e$ | Zero-based EOS position inside the block | One in this constructed example |
+| $B$ | Returned block IDs | Four |
+| $K$ | IDs appended through EOS | Two: `A` and `EOS` |
+| $S$ | Returned IDs skipped after the break | Two: `B` and `C` |
+
+### The numbers on the stage
+
+$$\mathrm{start}=6-4=2,\qquad K=1+1=2,\qquad S=4-2=2$$
+
+The loop appends `A`, then `EOS`. It never reaches `B` or `C`, even though the final forward returned all four IDs and Step 6 wrote the completed block's KV.
+
+### Derived · not drawn
+
+If no token finishes the request, the same loop appends all four IDs and calls `cache_unfinished_req` after each one. `stream_output` still runs once after the loop. This normal-path branch is a code-derived counterfactual, not a second rendered example.
+
+### Background
+
+`process_batch_result_dllm` checks completion after every append. On a finish it releases KV and breaks immediately; it does not cache the unfinished request for that token. The public design article describes streaming one block at a time, while the implementation still applies the request's stop rules inside that block.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56` and `python/sglang/srt/managers/scheduler_output_processor_mixin.py:284-312`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:108`.

@@ -63,6 +63,15 @@
     footZh: 'CUDA + bf16 KV · fused RoPE 写入；其他路径不展开。',
     mobileFoot: 'CUDA + bf16 KV · fused write path.', mobileFootZh: 'CUDA + bf16 KV · 融合写入路径。',
     phaseCount: 6, desktopH: 720, phoneH: 900,
+  }, {
+    caption: `The final forward returns the whole block. EOS stops the commit after two tokens.`,
+    captionZh: `最终前向返回整个块。EOS 让提交在两个 token 后停止。`,
+    title: 'Commit the block until EOS', titleZh: '提交整个块，直到 EOS',
+    mobileTitle: 'Commit until EOS', mobileTitleZh: '提交到 EOS',
+    foot: 'One request · EOS at block position 1 · ignore_eos is false.',
+    footZh: '单请求例 · EOS 位于块位置 1 · ignore_eos 为 false。',
+    mobileFoot: 'EOS at p1 · two tokens skipped.', mobileFootZh: 'EOS 在 p1 · 跳过两个 token。',
+    phaseCount: 6, desktopH: 720, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -85,7 +94,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3, 4, 5].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4, 5, 6].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -294,6 +303,66 @@
           <text x={W / 2} y={phone ? 700 : 525} text-anchor="middle" class="small">{t('Each layer still uses the same 4 locations.', '每层仍然使用同样 4 个位置。')}</text>
           <text x={W / 2} y={phone ? 790 : 610} text-anchor="middle" class="small strong">{t('NEXT · the final forward returns the block for commit.', '接下来 · 最终前向返回整个块，等待提交。')}</text>
         </g>
+      {/if}
+
+      {#if step === 6}
+        <text x={phone ? 18 : 30} y="58" class="label">start = {C.inputIds} input IDs − {D.blockSize} masks = {C.blockStart}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('commit = append IDs and check stop', '提交 = 加入 ID 并检查停止') : t('commit = append each ID to output_ids and check for a stop', '提交 = 把每个 ID 加入 output_ids，并检查是否停止')}</text>
+        {#if phase >= 1}
+          <text x={phone ? 18 : 30} y="114" class="tiny">
+            {#if phase >= 2}<tspan fill="var(--accent)">■</tspan> {phone ? t('kept', '已加入') : t('appended', '已加入')} {/if}
+            {#if phase >= 3}<tspan fill="var(--gen)">■</tspan> EOS {/if}
+            <tspan fill="var(--panel)" stroke="var(--muted)">■</tspan> {phase >= 4 ? t('not appended', '未加入') : t('waiting', '等待')}
+          </text>
+        {/if}
+        <text x={W / 2} y="155" text-anchor="middle" class="small strong">
+          {phase === 0 ? t('FINAL FORWARD · all masks are gone', '最终前向 · 所有掩码都已替换')
+            : phase === 1 ? t('SLICE · return the four block IDs', '切片 · 返回四个块内 ID')
+            : phase === 2 ? t('A · append and keep the unfinished KV', 'A · 加入并保留未完成请求的 KV')
+            : phase === 3 ? t('EOS · append and find the stop', 'EOS · 加入并发现停止条件')
+            : phase === 4 ? t('release KV and break the loop', '释放 KV 并跳出循环')
+            : t('stream the finished result once', '把完成结果发送一次')}
+        </text>
+        {#if phase === 0}
+          <rect x={phone ? 30 : 180} y={phone ? 200 : 220} width={phone ? 240 : 360} height={phone ? 170 : 110} rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={W / 2} y={phone ? 240 : 260} text-anchor="middle" class="small strong">{t('final forward', '最终前向')}</text>
+          {#if phone}
+            <text x={W / 2} y="285" text-anchor="middle" class="result">input_ids = [{D.promptTokens.join(', ')},</text>
+            <text x={W / 2} y="325" text-anchor="middle" class="result">{D.candidateTokens.join(', ')}]</text>
+          {:else}
+            <text x={W / 2} y="300" text-anchor="middle" class="result">input_ids = [{[...D.promptTokens, ...D.candidateTokens].join(', ')}]</text>
+          {/if}
+        {/if}
+        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 195 : 195} text-anchor="middle" class="small">next_token_ids = [{D.candidateTokens.join(', ')}]</text>
+          {#each D.positions as index}
+            {@const appended = index < D.eosIndex ? phase >= 2 + index : index === D.eosIndex && phase >= 3}
+            {@const skipped = index > D.eosIndex && phase >= 4}
+            {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
+            {@const y = phone ? 225 + Math.floor(index / 2) * 180 : 225}
+            <g data-commit-token={index}>
+              <rect {x} {y} width={phone ? 110 : 120} height="140" rx="8"
+                fill={appended ? index === D.eosIndex ? 'var(--gen-soft)' : 'var(--accent-soft)' : 'var(--panel)'}
+                stroke={appended ? index === D.eosIndex ? 'var(--gen)' : 'var(--accent)' : 'var(--line)'} />
+              <text x={x + (phone ? 55 : 60)} y={y + 35} text-anchor="middle" class="small strong">p{index}</text>
+              <text x={x + (phone ? 55 : 60)} y={y + 76} text-anchor="middle" class="result">{D.candidateTokens[index]}</text>
+              <text data-commit-state={index} x={x + (phone ? 55 : 60)} y={y + 112} text-anchor="middle" class="tiny">{appended ? t('appended', '已加入') : skipped ? t('not appended', '未加入') : t('waiting', '等待')}</text>
+              {#if skipped}<line x1={x + 12} y1={y + 70} x2={x + (phone ? 98 : 108)} y2={y + 70} stroke="var(--muted)" stroke-width="3" />{/if}
+            </g>
+          {/each}
+        </g>
+        {#if phase === 2}
+          <text x={W / 2} y={phone ? 625 : 450} text-anchor="middle" class="small">output_ids = [A] · {t('request not finished · KV kept', '请求未完成 · 保留 KV')}</text>
+        {:else if phase === 3}
+          <text x={W / 2} y={phone ? 625 : 450} text-anchor="middle" class="small">output_ids = [A, EOS] · check_finished = true</text>
+        {:else if phase === 4}
+          <text x={W / 2} y={phone ? 625 : 450} text-anchor="middle" class="small">release_kv_cache(req) · {t('break before B and C', '在 B 和 C 之前跳出')}</text>
+        {:else if phase >= 5}
+          <text x={W / 2} y={phone ? 625 : 450} text-anchor="middle" class="result">output_ids = [A, EOS]</text>
+          <text x={W / 2} y={phone ? 670 : 490} text-anchor="middle" class="result">{C.committedAfterEos} {t('committed', '个已提交')} · {C.skippedAfterEos} {t('skipped', '个跳过')}</text>
+          <text x={W / 2} y={phone ? 725 : 540} text-anchor="middle" class="small">stream_output × 1 · {phone ? t('B and C stay out', 'B 和 C 不加入') : t('B and C never enter output_ids', 'B 和 C 不进入 output_ids')}</text>
+          <text x={W / 2} y={phone ? 810 : 640} text-anchor="middle" class="small strong">{phone ? t('Chapter closes · EOS ends this commit early.', '本章收尾 · EOS 让本次提交提前结束。') : t('Chapter closes · EOS ends the block commit early.', '本章收尾 · EOS 让块提交提前结束。')}</text>
+        {/if}
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
