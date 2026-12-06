@@ -1,3 +1,16 @@
+## 2026-12-06 14:23 PST · lane k2 · ML-124：Chapter 22 Step 6 删除图外 closing contrast
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `327398b2e59e5c99882bc8832960c82200b6847a`，工作树干净。按本轮指示只修 P1 **ML-124**，不提前做 ML-125～127，不返工 ML-123 或其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-124 保持开放，等协调固定复审。
+- **最小修复**：采用 review 允许的删除方案，不新增舞台 recap。英文 deep 删除 `The closing line contrasts this success … with Step 5's failure …`，中文 deep 删除对应的「收尾行对照两条路径」。两句都曾把图外总结列为 `On the stage`／「图上是什么」，但 Step 6 transcript 只有 mask 计数、消费者和下一章问题。颜色图例及全部 mask、attention、loss 内容保留；组件、MDX 和 transcript 内容未改。
+- **独立复核与评分**：general reviewer 直接 **GO、must-fix 0、冷读洞 0**，确认双语仍一致、所需内容未删，ML-122／123 未受影响。本步动画与 caption 未改，作者定点易读维持 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不改旧章分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 22 transcript 连续两次均与本轮开始前逐字一致，**6 步、0 flags**，SHA-256 均为 `77cf4a7ae561579e33584381ee04598433d961175775f29151cc36e2c29a178f`；`transcript/README.md` 的无关 Voxt churn 已还原。Step 6 readability **0 机械问题**；`deep-check 22`、正确 BASE 的 `zh-check 22`、英文章级和中文 Step 6 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml124-audit/report.json` 为 **30 舞台状态＋8 drawer 状态＝38、24 次相位转变、`failures=[]`**，最低可见 SVG 字号 **10.50607638888889 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部五相，逐步确认既有 mask 机制与 ML-122 消费者未回归。drawer 覆盖英中 × 1440／360／390／430 px，额外断言 `closing line contrasts`／「收尾行对照」不再出现、颜色图例仍在，并检查展开、焦点、正文／KaTeX／表格／页面横溢、桌面打开后的舞台字号和 caption 行数、Escape 与焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**。复跑：`BASE=http://localhost:4763/learning-sglang AUDIT_NAME=ml124-audit ONLY_STEP=6 FINDING=ML124 node .bot/out/ml122-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/ml124-audit/s6-en-desktop-p4.png`、`s6-zh-phone390-p4.png` 及初相图已生成；当前模型无 PNG 图像输入，未目检，不声称视觉通过。手机纵向数值留在 `report.json`，本单元未把既有长页的首屏纵向预算列为通过项。未运行真实 verl、tokenizer、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-124 留待协调复审；下一单元按 direction 修 ML-125。**
+- **复看与提交**：自起 **4763** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4763 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4763/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=6`，再打开深入讲解。两份 deep 和本报告同批提交 `[k2] Remove unsupported ML 22 closing contrast (ML-124)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Step 6 的 ML-124，删除双语 deep 把图外成功／失败对照写成图上内容的两句，保留颜色图例与全部 mask 内容。独立 reviewer 直接 GO，0 必须修项、0 文本冷读洞；build 100 页、transcript 两次同 SHA 且与改前一致、readability／deep-check／zh-check／mobile 全过。矩阵 38 状态、24 次相位转变、0 failures，最低 10.506 CSS px。截图在 `.bot/out/ml124-audit/`，视觉冷读未做；ML-124 不自行关闭，下一项 ML-125。
+---
+
 ## 2026-12-06 14:16 PST · lane k2 · ML-123：Chapter 22 Step 4 定义 user_turns 的计数对象与读取时机
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `465717c4e12bbb6ad8f0728043d5d1508afa8e96`，工作树干净。按本轮指示只修 P1 **ML-123**，不提前做 ML-124～127，不返工 `465717c4` 或其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-123 保持开放，等协调固定复审。

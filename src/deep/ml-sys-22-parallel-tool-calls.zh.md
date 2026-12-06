@@ -213,7 +213,7 @@ $$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_bef
 - 桌面上的 attention 消费路径是 `response_attention_mask → attention_mask → 模型 → logits`，手机上省略中间的 `attention_mask`。worker 把 response attention 和 prompt attention 拼起来。logits 是模型给每个候选 token 的分数。
 - 7 个模型格保持 mask 1。4 个工具格的原始 mask 为 0、attention 为 1；补格的 attention 为 0，最终 mask 也为 0，即使 $p$ 本身不是 0。
 - loss 消费路径是 `最终 response_mask → 训练 loss`。mask 1 计入模型 token；mask 0 让工具和补格位置不参与汇总 policy loss。
-- 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。收尾行对照两条路径：成功例追加 4 个工具 ID，第 5 步失败例追加 0 个。
+- 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。
 
 ### 公式与符号
 

@@ -213,7 +213,7 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 - The attention consumer reads `response_attention_mask → attention_mask → model → logits` on desktop, and `response_attention_mask → model → logits` on the phone. The worker combines response attention with prompt attention. Logits are the model's scores for each candidate next token.
 - The seven model cells keep mask 1. The four tool cells already have raw mask 0 but attention 1; the padding cell has attention 0 and becomes final mask 0 even if $p$ is not 0.
 - The loss consumer reads `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool and padding positions from the aggregated policy loss.
-- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The closing line contrasts this success, which appends four tool IDs, with Step 5's failure, which appends none.
+- Blue marks model tokens, orange marks tool tokens and dashed grey marks padding.
 
 ### Formula and symbols
 
