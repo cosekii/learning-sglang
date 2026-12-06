@@ -29,7 +29,7 @@ The two rows exist. Step 2 presses Export…: how five things become one file wh
 - **1 · A consistent snapshot**: macOS's own sqlite3 `.backup` copies the database while Voxt keeps writing — you can keep dictating · a 5-minute budget.
 - **2 · Paths rewritten**: the database remembers where its files live; A's folder becomes the stand-in `/voxt-exported-library`, so the file works wherever it lands.
 - **3 · Checked, then copied**: the snapshot is opened and read through (integrity ok); the copy to your chosen place is checked byte for byte (SHA-256); a note says "Exported the library to Voxt-2026-11-28.voxtlibrary".
-- **The file**: one `.voxtlibrary` that fills in one line at a time — settings · history · meetings · dictionary · snippets, and the cards and sessions inside.
+- **The file**: one `.voxtlibrary` whose database arrives whole in the first snapshot — settings · history · meetings · dictionary · snippets, and the cards and sessions inside are all there from that point; the later steps only change the same file's state: snapshot → paths rewritten → verified export.
 
 ### In code
 

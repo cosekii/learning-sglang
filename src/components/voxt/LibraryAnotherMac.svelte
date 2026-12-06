@@ -32,8 +32,8 @@
     en: 'The picture builds in order: a question strip recalls chapter 19 — cards and sessions live on this Mac, so moving to another Mac, what travels and what stays. Two Macs appear: this Mac A holds your library, the new Mac B has nothing of yours yet. Inside A, one database voxtnew.db holds five things: settings, history, meetings, dictionary and snippets; cards and sessions ride inside it. A settings strip shows the two rows under Another Mac: Export library packs the five things into one file while recordings, models and API keys stay; Import library replaces this Mac\'s library with the file\'s, then restarts. A chapter map lists the five steps to come, and the first question asks how five things get into one file.',
     zh: '画面按顺序形成：一个问题条回顾第 19 章 —— 卡片和会话都在这台 Mac 上，换一台 Mac，什么跟着走、什么留下。两台 Mac 出现：这台 Mac A 装着你的资料库，新 Mac B 还没有你的东西。A 里面，一个数据库 voxtnew.db 装着五样东西：设置、历史、会议、词典和片段；卡片和会话也装在里面。一条设置带显示「换到另一台 Mac」下面的两行：导出资料库把五样装进一个文件，录音、模型和 API key 留下；导入资料库用文件里的替换这台 Mac 的，然后重启。一张本章地图列出后面五步，第一个问题问：五样东西怎么装进一个文件。',
   }, {
-    en: 'The picture builds in order: on Mac A, Export opens a save panel suggesting the name Voxt-2026-11-28.voxtlibrary. Step one: macOS\'s own sqlite3 backup copies a consistent snapshot of the database while Voxt keeps writing, with a five-minute budget. Step two: the paths the database remembers are rewritten to a stand-in root, so the file works wherever it lands. Step three: the snapshot is opened and read for integrity, the copy to the chosen place is checked byte for byte, and a toast confirms the export. The result is one file holding settings, history, meetings, dictionary and snippets. The closing question asks about everything beside the database.',
-    zh: '画面按顺序形成：在 Mac A 上，导出打开保存面板，建议文件名 Voxt-2026-11-28.voxtlibrary。第一步：macOS 自带的 sqlite3 备份在 Voxt 照常工作时复制一份一致的数据库快照，最多五分钟。第二步：数据库记住的路径被改写成一个替身根目录，文件落在哪里都能用。第三步：快照被打开通读检查完整性，复制到所选位置逐字节核对，提示导出完成。结果是一个文件，装着设置、历史、会议、词典和片段。收尾问题问：数据库旁边的东西呢。',
+    en: 'The picture builds in order: on Mac A, Export opens a save panel suggesting the name Voxt-2026-11-28.voxtlibrary. Step one: macOS\'s own sqlite3 backup copies a consistent snapshot of the database while Voxt keeps writing, with a five-minute budget. Step two: the paths the database remembers are rewritten to a stand-in root, so the file works wherever it lands. Step three: the snapshot is opened and read for integrity, the copy to the chosen place is checked byte for byte, and a toast confirms the export. The result is one file holding settings, history, meetings, dictionary and snippets, and it shows 5 of 5 from the first snapshot; the later steps change only the same file\'s state: snapshot, paths rewritten, verified export. The closing question asks about everything beside the database.',
+    zh: '画面按顺序形成：在 Mac A 上，导出打开保存面板，建议文件名 Voxt-2026-11-28.voxtlibrary。第一步：macOS 自带的 sqlite3 备份在 Voxt 照常工作时复制一份一致的数据库快照，最多五分钟。第二步：数据库记住的路径被改写成一个替身根目录，文件落在哪里都能用。第三步：快照被打开通读检查完整性，复制到所选位置逐字节核对，提示导出完成。结果是一个文件，装着设置、历史、会议、词典和片段，而且从第一次快照起就显示 5/5；后面的步骤只改变同一个文件的状态：快照、路径改写、已验证导出。收尾问题问：数据库旁边的东西呢。',
   }, {
     en: 'The picture builds in order: two panels side by side. Into the file: the database with settings, history, meetings, dictionary, snippets, and the cards and sessions riding inside. Stays on this Mac, one box at a time: recordings, audio files beside the database on two retention clocks; models in a separate folder, each Mac downloading its own; API keys in the Keychain, each Mac unlocking its own accounts. A rule strip explains the line: the file is one database, recordings and models are files, keys are in the Keychain. The closing question asks how the file gets swapped in on Mac B.',
     zh: '画面按顺序形成：左右两个面板。装进文件：数据库装着设置、历史、会议、词典、片段，卡片和会话也在里面。留在这台 Mac，一次出现一个框：录音，数据库旁边的音频文件，有两个保留时钟；模型在单独的文件夹，每台 Mac 自己下载；API key 在钥匙串里，每台 Mac 开自己的账户。一条规则说明分界：文件是一个数据库，录音和模型是文件，key 在钥匙串里。收尾问题问：文件到了 Mac B 怎么换进去。',
@@ -61,6 +61,16 @@
     return () => query.removeEventListener('change', update);
   });
   const cur = $derived(steps[step]);
+  const exportState = $derived([
+    t('live database', '正在使用的数据库'),
+    t('snapshot', '快照'),
+    t('paths rewritten', '路径已改写'),
+    t('verified export', '已验证导出'),
+    t('verified export', '已验证导出'),
+  ][Math.min(phase, 4)]);
+  const fileTitle = $derived(phase >= 1
+    ? t(`THE FILE · 5 of 5 · ${exportState}`, `这个文件 · 5/5 · ${exportState}`)
+    : t(`THE DATABASE · ${exportState}`, `数据库 · ${exportState}`));
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [806, 806, 820, 700, 780, 866] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE: [number, number][] = [[236, 750], [236, 766], [236, 770], [96, 656], [236, 736], [236, 824]];
@@ -230,12 +240,11 @@
             <text x="40" y="396" class="detail">{t('a note says: "Exported the library to Voxt-2026-11-28.voxtlibrary"', '提示：「资料库已导出到 Voxt-2026-11-28.voxtlibrary」')}</text>
           {/if}
           <rect x="20" y="408" width="680" height="102" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="40" y="428" class="label blue">{t(`THE FILE · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]} of 5${phase >= 4 ? ' · checked' : ''}`, `这个文件 · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]}/5${phase >= 4 ? ' · 已核对' : ''}`)}</text>
-          {#if phase >= 1}<text x="40" y="446" class="detail">{t('settings', '设置')}</text>{/if}
-          {#if phase >= 2}<text x="40" y="464" class="detail">{t('history · meetings', '历史 · 会议')}</text>{/if}
-          {#if phase >= 3}<text x="40" y="482" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>{/if}
+          <text x="40" y="428" class="label blue" data-la="file-title">{fileTitle}</text>
+          <text x="40" y="446" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
+          <text x="40" y="464" class="detail">{t('dictionary · snippets · cards & sessions', '词典 · 片段 · 卡片和会话')}</text>
+          {#if phase >= 1}<text x="40" y="482" class="detail">{t('copied whole · all 5 are there', '整份复制 · 五样一开始都在')}</text>{/if}
           {#if phase >= 4}
-            <text x="40" y="500" class="detail">{t('+ cards and sessions (Ch. 19)', '+ 卡片和会话（第 19 章）')}</text>
             <text x={W / 2} y="534" text-anchor="middle" class="cut">{t('the file is the database — what about everything beside it?', '文件装的是数据库 —— 旁边的东西呢？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/datadir/library.go (ExportLibrary); settings_storage_library.go.', '出处：internal/datadir/library.go（ExportLibrary）；settings_storage_library.go。')}</text>
@@ -270,12 +279,11 @@
             <text x="30" y="614" class="detail">{t('"Exported the library"', '「资料库已导出」')}</text>
           {/if}
           <rect x="15" y="642" width="270" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="30" y="664" class="label blue">{t(`THE FILE · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]} of 5`, `这个文件 · ${[0, 1, 3, 5, 5][Math.min(phase, 4)]}/5`)}</text>
-          {#if phase >= 1}<text x="30" y="684" class="detail">{t('settings', '设置')}</text>{/if}
-          {#if phase >= 2}<text x="30" y="702" class="detail">{t('history · meetings', '历史 · 会议')}</text>{/if}
-          {#if phase >= 3}<text x="30" y="720" class="detail">{t('dictionary · snippets', '词典 · 片段')}</text>{/if}
+          <text x="30" y="664" class="label blue" data-la="file-title">{fileTitle}</text>
+          <text x="30" y="684" class="detail">{t('settings · history · meetings', '设置 · 历史 · 会议')}</text>
+          <text x="30" y="702" class="detail">{t('dictionary · snippets · cards & sessions', '词典 · 片段 · 卡片和会话')}</text>
+          {#if phase >= 1}<text x="30" y="720" class="detail">{t('copied whole · all 5 are there', '整份复制 · 五样一开始都在')}</text>{/if}
           {#if phase >= 4}
-            <text x="30" y="738" class="detail">{t('+ cards and sessions', '+ 卡片和会话')}</text>
             <text x={W / 2} y="772" text-anchor="middle" class="cut">{t('what about everything beside it?', '旁边的东西呢？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: internal/datadir/library.go.', '出处：internal/datadir/library.go。')}</text>
