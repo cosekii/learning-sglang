@@ -39,6 +39,7 @@ const probe = () => {
     formulaRounded: formula.some((t) => t.includes('≈ 2.47 GB')) && formula.every((t) => !t.includes('2.47 GB') || t.includes('≈ 2.47 GB')),
     footnote: texts.find((t) => t.text.includes(isZh ? 'B = 字节' : 'B = bytes'))?.text ?? null,
     roundingNote: texts.find((t) => t.text.includes(isZh ? '四舍五入' : 'rounded'))?.text ?? null,
+    ratioLine: texts.find((t) => t.text.includes(isZh ? '模型大小 ÷ 应用大小' : 'model size ÷ app size'))?.text ?? null,
     server: texts.filter((t) => serverWords.some((w) => t.text.includes(w))).map((t) => t.text),
     phoneStart: find('starts on first use · 10 min no use → stop'),
     phoneStartZh: find('第一次用时启动 · 没人用 10 分钟 → 停'),
@@ -73,13 +74,15 @@ for (const c of combos) {
     await page.press('ArrowLeft');
   }
   await sleep(180);
-  const first = await page.evaluate(`(${probe.toString()})()`);
-  writeFileSync(`${OUT}/${c.name}-p0.png`, await page.screenshot());
-  await sleep(3100);
-  const second = await page.evaluate(`(${probe.toString()})()`);
-  writeFileSync(`${OUT}/${c.name}-p3.png`, await page.screenshot());
-  results.push({ name: c.name, entry: c.entry, lang: c.lang, viewport: `${c.width}x${c.height}`, first, second });
-  console.log(c.name, 'phase', first.phase, '->', second.phase, '| detail', JSON.stringify(first.modelDetail), '| server', first.server.length);
+  const states = [];
+  for (let p = 0; p < 4; p++) {
+    states.push(await page.evaluate(`(${probe.toString()})()`));
+    writeFileSync(`${OUT}/${c.name}-p${p}.png`, await page.screenshot());
+    if (p < 3) await sleep(900);
+  }
+  const first = states[0], second = states[3];
+  results.push({ name: c.name, entry: c.entry, lang: c.lang, viewport: `${c.width}x${c.height}`, states, first, second });
+  console.log(c.name, 'phases', states.map((st) => st.phase).join(' -> '), '| detail', JSON.stringify(first.modelDetail), '| server', first.server.length);
   await page.close();
 }
 browser.close();
@@ -89,6 +92,24 @@ for (const r of results) {
   const a = (ok, msg) => assertions.push({ combo: r.name, ok, msg });
   const zh = r.lang === 'zh';
   const hasText = (state, needle) => state.texts.some((t) => t.text.includes(needle));
+  const num = (s) => Number(s.replace(/,/g, ''));
+  const phases = r.states;
+  a(phases.map((st) => st.phase).join(',') === '0,1,2,3', `four phases sampled (got ${phases.map((st) => st.phase).join(',')})`);
+  a(phases[0].formula.length === 0 && phases[1].formula.length === 0, 'formula is empty in phases 0 and 1');
+  a(phases[1].modelResult === '≈ 2.47 GB', `phase 1 model result is 2.47 GB (got ${phases[1].modelResult})`);
+  a(phases[2].formula.length > 0 && phases[3].formula.length > 0, 'formula is visible in phases 2 and 3');
+  for (const p of [2, 3]) {
+    const f = phases[p].formula.join(' ');
+    const m = f.match(/([\d,]+) B \+ ([\d,]+) B = (?:total )?([\d,]+) B ≈ ([\d.]+) GB/);
+    a(!!m, `phase ${p} formula shape (got ${f})`);
+    if (m) {
+      const left = num(m[1]), right = num(m[2]), total = num(m[3]), gb = Number(m[4]);
+      a(left + right === total, `phase ${p} sum ${left} + ${right} = ${total}`);
+      a(Math.round(total / 1e9 * 100) / 100 === gb, `phase ${p} GB rounding ${total} / 1e9 -> ${gb}`);
+    }
+  }
+  a(!phases[2].ratioLine, `phase 2 ratio is not visible yet (got ${phases[2].ratioLine})`);
+  a(phases[3].ratioLine?.includes('≈ 8.8×'), `phase 3 ratio is visible and rounded (got ${phases[3].ratioLine})`);
   a(r.first.phase === '0', `first state phase 0 (got ${r.first.phase})`);
   a(r.second.phase === '3', `second state phase 3 (got ${r.second.phase})`);
   a(r.first.step === '0' && r.second.step === '0', 'data-animation-step is 0');

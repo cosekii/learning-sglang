@@ -9,7 +9,7 @@
 - Right blue panel: **app**, 280 MB for the documented 0.1.0-beta.1 build, the app the user opened, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
 - The legend says blue = a file on disk, amber = a program (not a file).
-- Three consequence lines: an app update downloads no model; a server stop deletes no file; deleting a model updates no app. From the second phase the model card shows 2.47 GB and the lines add the surviving size: the 2.47 GB stays for the first two, the 280 MB app stays for the third. In the first phase the card reads 0 B and the lines omit those sizes.
+- Three consequence lines: an app update downloads no model; a server stop deletes no file; deleting a model removes its files and updates no app. From the second phase the model card shows 2.47 GB and the lines add the surviving size: the 2.47 GB stays for the first two, the 280 MB app stays for the third. In the first phase the card reads 0 B and the lines omit those sizes.
 
 ### Formula
 
@@ -105,7 +105,7 @@ $$
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | files | the catalogue lists them | 9 |
-| weights | `model.safetensors` | 2,463,307,541 B = 2.46 GB |
+| weights | `model.safetensors` | 2,463,307,541 B ≈ 2.46 GB (rounded) |
 | `vocab.json` | 2,776,833 B ÷ 1,000,000 | 2.78 MB |
 | total | Step 1's nine-file sum | 2,467,856,503 B ≈ 2.47 GB |
 

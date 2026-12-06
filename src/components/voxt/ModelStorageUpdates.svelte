@@ -45,8 +45,8 @@
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
   }];
   const ariaLabels = [{
-    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk; the local model server, which turns recorded audio into text, starts on first use, runs in memory, and is asked to stop after ten minutes with no use; and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
-    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件；把录下的音频变成文字、第一次使用时启动、读进内存、十分钟没人用后被要求停止的本地模型服务器；磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
+    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk; the local model server, which turns recorded audio into text, starts on first use, runs in memory, and is asked to stop after ten minutes with no use; and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model removes its files and updates no app.',
+    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件；把录下的音频变成文字、第一次使用时启动、读进内存、十分钟没人用后被要求停止的本地模型服务器；磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型会删掉模型文件，不更新应用。',
   }, {
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
@@ -147,17 +147,17 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t(`THE MODEL IS ABOUT ${ratio}× THE APP`, `模型约是应用的 ${ratio} 倍`)}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phase < 3 ? t('the model arrives separately from the app', '模型和应用分开下载') : phone ? t(`model bytes ÷ app bytes ≈ ${ratioExact}×`, `模型字节 ÷ 应用字节 ≈ ${ratioExact}×`) : t(`model bytes ÷ app bytes = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`, `模型字节 ÷ 应用字节 = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`)}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phase < 3 ? t('the model arrives separately from the app', '模型和应用分开下载') : phone ? t(`model size ÷ app size ≈ ${ratioExact}×`, `模型大小 ÷ 应用大小 ≈ ${ratioExact}×`) : t(`model size ÷ app size = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`, `模型大小 ÷ 应用大小 = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`)}</text>
         {#if !phone}
           <rect x="20" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--accent)" />
           <text x="126" y="98" text-anchor="middle" class="label blue">{t('MODEL FILES', '模型文件')}</text>
           <text x="126" y="145" text-anchor="middle" class="result">{phase === 0 ? '0 B' : `≈ ${gb} GB`}</text>
           <text x="126" y="178" text-anchor="middle" class="detail">{phase === 0 ? t('0 files · not yet downloaded', '0 个文件 · 还没下载') : t(`the model's ${VOXT_MODEL_FILE_COUNT} files`, `模型的 ${VOXT_MODEL_FILE_COUNT} 个文件`)}</text>
-          <text x="126" y="200" text-anchor="middle" class="detail">{phase === 0 ? t('the model library is a Mac folder', '模型库就是一个 Mac 文件夹') : t('in a Mac folder = the model library', '在一个 Mac 文件夹里 = 模型库')}</text>
+          <text x="126" y="200" text-anchor="middle" class="detail">{phase === 0 ? t('the model library is a Mac folder', '模型库就是一个 Mac 文件夹') : t('the model library = a Mac folder', '模型库 = 一个 Mac 文件夹')}</text>
           <text x="126" y="222" text-anchor="middle" class="detail">{t('downloaded after install', '装好应用后再下载')}</text>
 
           <rect x="254" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="360" y="98" text-anchor="middle" class="label amber">{t('MODEL SERVER', '模型服务器')}</text>
+          <text x="360" y="98" text-anchor="middle" class="label amber">{t('MODEL SERVER · A PROGRAM', '模型服务器 · 一个程序')}</text>
           <text x="360" y="145" text-anchor="middle" class="result">{t('not started yet', '还没启动')}</text>
           <text x="360" y="178" text-anchor="middle" class="detail">{t('local server turns audio into text', '本地服务器把音频变成文字')}</text>
           <text x="360" y="200" text-anchor="middle" class="detail">{t('starts on first use', '第一次用时启动')}</text>
@@ -166,9 +166,8 @@
           <rect x="488" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--accent)" />
           <text x="594" y="98" text-anchor="middle" class="label blue">{t('APP', '应用')}</text>
           <text x="594" y="145" text-anchor="middle" class="result">{VOXT_APP_MB} MB</text>
-          <text x="594" y="178" text-anchor="middle" class="detail">{t('version 0.1.0-beta.1', '版本 0.1.0-beta.1')}</text>
-          <text x="594" y="200" text-anchor="middle" class="detail">{t('the app you opened', '你打开的应用')}</text>
-          <text x="594" y="222" text-anchor="middle" class="detail">{t('installed separately', '单独安装')}</text>
+          <text x="594" y="178" text-anchor="middle" class="detail">{t('the app you opened', '你打开的应用')}</text>
+          <text x="594" y="200" text-anchor="middle" class="detail">{t('installed separately', '单独安装')}</text>
 
           <rect x="150" y="316" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="168" y="326" class="detail">{t('a file on disk', '磁盘上的文件')}</text>
@@ -180,18 +179,18 @@
           <text x="28" y="376" class="pt">·</text>
           <text x="38" y="376" class="detail">{phase === 0 ? t('a server stop deletes no file', '停服务器不删文件') : t(`a server stop deletes no file; the ${gb} GB stays`, `停服务器不删文件；${gb} GB 留着`)}</text>
           <text x="28" y="400" class="pt">·</text>
-          <text x="38" y="400" class="detail">{phase === 0 ? t('deleting a model updates no app', '删模型不更新应用') : t(`deleting a model updates no app; the ${VOXT_APP_MB} MB stays`, `删模型不更新应用；${VOXT_APP_MB} MB 留着`)}</text>
-          <text x={W / 2} y="430" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B = ${totalBytes} B ≈ ${gb} GB`}</text>
+          <text x="38" y="400" class="detail">{phase === 0 ? t('deleting a model removes its files', '删模型会删掉模型文件') : t(`deleting a model removes its files; the ${VOXT_APP_MB} MB stays`, `删模型会删掉模型文件；${VOXT_APP_MB} MB 留着`)}</text>
+          <text x={W / 2} y="430" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B = total ${totalBytes} B ≈ ${gb} GB`}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go:205-213, docs/release.md. B = bytes; 1 GB = 1,000,000,000 B; 2.47 GB is rounded.', '出处：catalog.go:205-213、docs/release.md。B = 字节；1 GB = 1,000,000,000 B；2.47 GB 是四舍五入。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="112" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="150" y="86" text-anchor="middle" class="label blue">{t('MODEL FILES', '模型文件')}</text>
           <text x="150" y="118" text-anchor="middle" class="result">{phase === 0 ? '0 B' : `≈ ${gb} GB`}</text>
           <text x="150" y="142" text-anchor="middle" class="detail">{phase === 0 ? t('0 files · not yet downloaded', '0 个文件 · 还没下载') : t(`the model's ${VOXT_MODEL_FILE_COUNT} files`, `模型的 ${VOXT_MODEL_FILE_COUNT} 个文件`)}</text>
-          <text x="150" y="162" text-anchor="middle" class="detail">{phase === 0 ? t('the model library is a Mac folder', '模型库就是一个 Mac 文件夹') : t('a Mac folder = the library, downloaded later', '一个 Mac 文件夹 = 模型库，后来下载')}</text>
+          <text x="150" y="162" text-anchor="middle" class="detail">{phase === 0 ? t('the model library is a Mac folder', '模型库就是一个 Mac 文件夹') : t('model library = Mac folder, downloaded later', '模型库 = Mac 文件夹，后来下载')}</text>
 
           <rect x="15" y="186" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="150" y="208" text-anchor="middle" class="label amber">{t('MODEL SERVER', '模型服务器')}</text>
+          <text x="150" y="208" text-anchor="middle" class="label amber">{t('MODEL SERVER · A PROGRAM', '模型服务器 · 一个程序')}</text>
           <text x="150" y="240" text-anchor="middle" class="result">{t('not started yet', '还没启动')}</text>
           <text x="150" y="262" text-anchor="middle" class="detail">{t('local server turns audio into text', '本地服务器把音频变成文字')}</text>
           <text x="150" y="280" text-anchor="middle" class="detail">{t('starts on first use · 10 min no use → stop', '第一次用时启动 · 没人用 10 分钟 → 停')}</text>
@@ -199,8 +198,7 @@
           <rect x="15" y="296" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="150" y="318" text-anchor="middle" class="label blue">{t('APP', '应用')}</text>
           <text x="150" y="350" text-anchor="middle" class="result">{VOXT_APP_MB} MB</text>
-          <text x="150" y="372" text-anchor="middle" class="detail">{t('version 0.1.0-beta.1', '版本 0.1.0-beta.1')}</text>
-          <text x="150" y="390" text-anchor="middle" class="detail">{t('not the model', '不是模型')}</text>
+          <text x="150" y="372" text-anchor="middle" class="detail">{t('not the model', '不是模型')}</text>
 
           <rect x="30" y="414" width="12" height="12" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
           <text x="48" y="424" class="detail">{t('a file on disk', '磁盘上的文件')}</text>
@@ -218,12 +216,12 @@
             <text x="30" y="524" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
           {/if}
           <text x="20" y="550" class="pt">·</text>
-          <text x="30" y="550" class="detail">{phase === 0 ? t('deleting a model updates no app', '删模型不更新应用') : t('deleting a model updates no app;', '删模型不更新应用；')}</text>
+          <text x="30" y="550" class="detail">{phase === 0 ? t('deleting a model removes its files', '删模型会删掉模型文件') : t('deleting a model removes its files;', '删模型会删掉模型文件；')}</text>
           {#if phase > 0}
             <text x="30" y="570" class="detail">{t(`the ${VOXT_APP_MB} MB stays`, `${VOXT_APP_MB} MB 留着`)}</text>
           {/if}
           <text x={W / 2} y="590" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B`}</text>
-          <text x={W / 2} y="612" text-anchor="middle" class="formula">{phase < 2 ? '' : `= ${totalBytes} B ≈ ${gb} GB`}</text>
+          <text x={W / 2} y="612" text-anchor="middle" class="formula">{phase < 2 ? '' : `= total ${totalBytes} B ≈ ${gb} GB`}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('B = bytes; 1 GB = 1,000,000,000 B', 'B = 字节；1 GB = 1,000,000,000 B')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go, release.md. 2.47 GB is rounded.', '出处：catalog.go、release.md。2.47 GB 是四舍五入。')}</text>
         {/if}
