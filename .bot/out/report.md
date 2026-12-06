@@ -8162,3 +8162,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：**Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-65**：Ch.11 Step 1 把语音服务器先画成「还没启动／第一次用时启动」，去掉首相 `0 B / 0 files` 与 `1 ASR process` 的矛盾；下载任务完成条件改成 `model 9/9 + VAD 2/2 = job 11/11`，Step 6 状态框改为 `11/11 ✓`（新增 `VOXT_MODEL_VAD_FILE_COUNT`／`VOXT_MODEL_JOB_FILE_COUNT`）。ARIA、双语 deep、MDX 与 transcript 同步；DOM 断言 ALL PASS。build 97 页、transcript 0 flags、readability／deep-check 11／zh-check／mobile 全过；视觉 R6 与 #4／#5 未做。下一单元 Voxt-66。
+
+## 2026-12-06 · lane d · Voxt-65 复审修正：Step 1 图上文字、11 文件的新装范围与机制矩阵
+
+- **触发与范围**：复审在 `9db48641` 指出三项：双语 deep 的 Step 1「On the stage／图上是什么」仍写 `loads a model into memory`／`stays after use`，与现在只显示 `not started yet` 的舞台不符；11 文件的完成条件没有限定「全新安装」，同一 deep 又写了后来任务在 VAD 已存在时跳过它；证据只覆盖英文桌面直开与末相，未覆盖 EVAL 89–90 的两机制状态×语言×视口×入口矩阵。开始 HEAD＝`origin/tutorials`＝`9db48641`，工作树干净。只改本章组件、双语 deep、MDX、`src/voxt/numbers.ts`、生成 transcript、`.bot/out/voxt65-check.mjs` 和本报告。
+- **① Step 1 图上描述对齐**：英中 deep 的 Step 1「On the stage／图上是什么」删掉 `loads a model into memory`／`stays after use`（中文 `把模型读进内存`／`用完后还会留着`），改为舞台现有的「还没启动、第一次用时启动、用完后空闲十分钟再请求停止」；加载与常驻两条生命周期说明只留在「Why / 为什么分开」段落和第 4 步。探针断言 Step 1 的 On the stage 子节不再含这两句。
+- **② 11 文件限定全新安装**：`VOXT_MODEL_JOB_FILE_COUNT` 加注释说明只算全新安装（后来任务跳过 VAD）。Step 3 台上改 `Fresh install: model 9/9 + VAD 2/2; job 11/11 done`／`全新安装：…`；Step 6 行标题改 `model files · fresh install`／`模型文件 · 全新安装`；ARIA、MDX 双语正文与双语 deep 的 Step 3／6 表格都写明「全新安装＝11 个；VAD 已在磁盘上后，后来的任务只校验模型的九个」。探针新增四项文件断言，检查 stage／MDX／deep 都有全新安装范围与跳过 VAD 的反例，不再只接受 11/11 快乐路径。
+- **③ 机制矩阵**：`.bot/out/voxt65-check.mjs` 扩成 **18 runs、36 状态**：Steps 1／3／6 × English desktop／中文 desktop／中文 390 px × `?step=N` 直开与前一步进入（Step 1 无前一步，用章节根入口 `root`）。每 run 采 phase 0 与末相两个 DOM 状态并截图，断言两态不同、起始态与末相各自的数值、Step 1 两态都不出现运行中的 ASR 进程、Step 3／6 末相带全新安装范围。结果 `ALL PASS`，截图与 `report.json` 在 `.bot/out/voxt65-matrix/`。
+- **机械证据（positional URL）**：`npx astro build` **97 页**；`BOOK=voxt ONLY=11 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 6 步 0 flag；`readability` 6 步 0 问题；`BOOK=voxt deep-check 11` ok；`zh-check` all clear；`mobile` 全章与 Steps 1／3／6 的中文三宽度均 no layout breaks，选中步字号门通过。
+- **边界与未闭环**：Voxt-65 仍未关闭。**视觉 #4／#5 与截图 R6 仍 unrun**：本模型无图像输入，`.bot/out/voxt65-matrix/` 的 36 张截图只能生成、不能目检；DOM 矩阵与 mobile 通过不能替代视觉冷读，需要可读图的复审或主人确认后才能按完成验收。未跑真实 Voxt、模型下载、应用更新、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`，临时 `astro.config.laned.mjs` 已删。
+- **下一步**：**Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 复审修正 **Voxt-65** 三项：Step 1 双语 deep 的图上描述删掉已不在台上的加载／常驻句；11 文件完成条件限定为全新安装，并写明后来任务跳过 VAD、只校验模型九个；探针扩成 18 runs／36 状态的英中桌面与中文 390 × 直开与前一步矩阵，并新增全新安装范围断言，`ALL PASS`。build 97 页、transcript 0 flags、readability／deep-check 11／zh-check／mobile 全过。视觉 R6 与 #4／#5 仍 unrun，Voxt-65 不关闭；下一单元 Voxt-66。

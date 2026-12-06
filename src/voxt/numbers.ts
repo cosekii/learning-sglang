@@ -282,6 +282,7 @@ export const VOXT_MODEL_TOTAL_GB = VOXT_MODEL_TOTAL_BYTES / 1_000_000_000;
 export const VOXT_MODEL_VAD_BYTES = 1238323;
 export const VOXT_MODEL_JOB_BYTES = VOXT_MODEL_TOTAL_BYTES + VOXT_MODEL_VAD_BYTES;
 export const VOXT_MODEL_VAD_FILE_COUNT = 2;
+// Fresh install only: the job also carries the VAD's two files; a later job skips it.
 export const VOXT_MODEL_JOB_FILE_COUNT = VOXT_MODEL_FILE_COUNT + VOXT_MODEL_VAD_FILE_COUNT;
 
 // Public 0.1.0-beta.1 release sizes (Voxt/docs/release.md): app 280 MB, dmg 45 MB.

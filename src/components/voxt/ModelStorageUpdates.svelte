@@ -50,8 +50,8 @@
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. Large files use a SHA-256 fingerprint; other files use git\'s content ID, called a git blob ID. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。大文件用 SHA-256 指纹，其他文件用 git 的内容标记 git blob ID。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
   }, {
-    en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. The job is done only when all nine model files and the two VAD files pass their checks, eleven files in all. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
-    zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
+    en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
+    zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
   }, {
     en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Delete requests unloading and then file removal without waiting; a busy server exits after its uses end.',
     zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在空闲十分钟后请求语音服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。',
@@ -59,8 +59,8 @@
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
   }, {
-    en: 'Three things finish in three ways. A download is done when the nine model files and the two VAD files all pass their checks, eleven files in all, and the files sit in the library. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: the download goes from checking to 11/11, the server from running to exited, the app bundle from old to restarted. The three endings are independent; the order on the stage is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
-    zh: '三件事有三种收尾。九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，文件进入模型库，下载才算完成。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：下载从校验中变成 11/11，服务器从运行中变成已退出，应用包从旧包变成已重启。三种收尾彼此独立，图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
+    en: 'Three things finish in three ways. On this fresh-install job, a download is done when the nine model files and the two VAD files all pass their checks, eleven files in all, and the files sit in the library; a later job that already has the VAD checks only the model\'s nine. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: this download goes from checking to 11/11, the server from running to exited, the app bundle from old to restarted. The three endings are independent; the order on the stage is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
+    zh: '三件事有三种收尾。这次全新安装的下载，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，文件进入模型库，才算完成；VAD 已经在磁盘上后，后来的任务只校验模型的九个。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：这次下载从校验中变成 11/11，服务器从运行中变成已退出，应用包从旧包变成已重启。三种收尾彼此独立，图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -283,7 +283,7 @@
           <rect x="50" y="112" width="620" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
           <rect x="50" y="112" width={phase === 0 ? 248 : phase === 1 ? 434 : 620} height="26" rx="6" fill="var(--accent)" />
           <line x1="298" y1="106" x2="298" y2="144" stroke="var(--eos)" stroke-width="2" />
-          <text x="50" y="162" class="detail">{phase === 0 ? t('Cancel here; these bytes stay.', '在这里取消；这些字节留着。') : phase === 1 ? t('The next start continues from here.', '下次从这里接着下。') : phase === 2 ? t('The resumed download fills the bar.', '续传把进度条下满。') : t(`Checks: model ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT}; job ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT} done.`, `校验：主模型 ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT}；任务 ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT} 完成。`)}</text>
+          <text x="50" y="162" class="detail">{phase === 0 ? t('Cancel here; these bytes stay.', '在这里取消；这些字节留着。') : phase === 1 ? t('The next start continues from here.', '下次从这里接着下。') : phase === 2 ? t('The resumed download fills the bar.', '续传把进度条下满。') : t(`Fresh install: model ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT}; job ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT} done.`, `全新安装：主模型 ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT}；任务 ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT} 完成。`)}</text>
           <text x="670" y="162" text-anchor="end" class="mono">{gb} GB{phase === 3 ? ' ✓' : ''}</text>
 
           <rect x="30" y="212" width="200" height="116" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -314,7 +314,7 @@
           <rect x="30" y="102" width="240" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
           <rect x="30" y="102" width={phase === 0 ? 96 : phase === 1 ? 168 : 240} height="24" rx="6" fill="var(--accent)" />
           <line x1="126" y1="96" x2="126" y2="132" stroke="var(--eos)" stroke-width="2" />
-          <text x="30" y="148" class="detail">{phase === 0 ? t('cancel keeps the bytes', '取消后字节留着') : phase === 1 ? t('next start continues', '下次接着下') : phase === 2 ? t('the bar fills up', '下到满格') : t(`done: ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT} = ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT}`, `完成：${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT} = ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT}`)}</text>
+          <text x="30" y="148" class="detail">{phase === 0 ? t('cancel keeps the bytes', '取消后字节留着') : phase === 1 ? t('next start continues', '下次接着下') : phase === 2 ? t('the bar fills up', '下到满格') : t(`fresh install: ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT} = ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT}`, `全新安装：${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT} = ${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT}`)}</text>
           <text x="30" y="168" class="mono">{gb} GB{phase === 3 ? ' ✓' : ''}</text>
           <text x="270" y="168" text-anchor="end" class="detail">{t('total', '总共')}</text>
 
@@ -488,7 +488,7 @@
           <text x="450" y="84" class="label">{t('DONE WHEN', '算完成的条件')}</text>
           <line x1="20" y1="96" x2="700" y2="96" stroke="var(--line)" />
 
-          <text x="40" y="128" class="label blue">{t('model files', '模型文件')}</text>
+          <text x="40" y="128" class="label blue">{t('model files · fresh install', '模型文件 · 全新安装')}</text>
           <text x="270" y="128" class="detail">{t('download', '下载')}</text>
           <text x="450" y="128" class="detail">{t(`model ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT} pass;`, `主模型 ${VOXT_MODEL_FILE_COUNT}/${VOXT_MODEL_FILE_COUNT} + VAD ${VOXT_MODEL_VAD_FILE_COUNT}/${VOXT_MODEL_VAD_FILE_COUNT} 通过；`)}</text>
           <text x="450" y="148" class="detail">{t('files sit in the library', '文件进入模型库')}</text>
@@ -525,7 +525,7 @@
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: models, omni/runtime.go, updates.go.', '出处：models、omni/runtime.go、updates.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="92" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="88" class="label blue">{t('model files', '模型文件')}</text>
+          <text x="30" y="88" class="label blue">{t('model files · fresh install', '模型文件 · 全新安装')}</text>
           <circle cx="196" cy="84" r="5" fill={phase >= 1 ? 'var(--accent)' : 'none'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--muted)'} />
           <text x="270" y="88" text-anchor="end" class="label">{phase >= 1 ? t(`${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT} ✓`, `${VOXT_MODEL_JOB_FILE_COUNT}/${VOXT_MODEL_JOB_FILE_COUNT} ✓`) : t('checking…', '校验中…')}</text>
           <text x="30" y="112" class="detail">{t('download', '下载')}</text>
