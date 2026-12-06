@@ -82,11 +82,11 @@ $$|C|=|[FunctionCall\ A,FunctionCall\ B]|=2=max\_parallel\_calls$$
 
 ### 图上是什么
 
-- coroutine 是一段等待时可以暂停的工作。`asyncio.gather` 收到两个 coroutine 后，一个暂停等待时，另一个可以继续运行。
-- 两个调用分别进入 `tool.create()`，得到构造实例 ID $i_A$ 和 $i_B$。
-- 两条执行柱都从零时刻开始，沿用第 1 步的时间刻度：A 为 120 ms，B 为 80 ms。
-- B 先进入 `finally: tool.release(i_B)`，在 80 ms 产生 $R_B$。
-- A 在 120 ms 进入 `finally: tool.release(i_A)`，产生 $R_A$。到这里，整组 gather 才完成。
+- 行内伪代码是 `await asyncio.gather(_call_tool(A), _call_tool(B))`。coroutine 是一段等待时可以暂停的工作。`asyncio.gather` 收到两个 coroutine 后，一个暂停等待时，另一个可以继续运行。
+- 第二行 `_call_tool: i = create() → execute(i) → finally: release(i) → R` 给出每次调用的生命周期。图例把 $i$ 定义为实例 ID，把 $R$ 定义为工具响应。
+- $i_A$ 和 $i_B$ 都先显示 `created`，再显示 `executing`。两条执行柱都从零时刻开始，沿用第 1 步的时间刻度：A 为 120 ms，B 为 80 ms。
+- B 先显示 `released in finally`，在 80 ms 产生 $R_B$。
+- 同一个 $i_A$ 随后在 120 ms 从 `executing` 变为 `released in finally`。下一相才出现 $R_A$ 和 `gather done`，响应在释放之后产生。
 - 只要 tool 和已创建的实例 ID 都存在，无论执行成功还是抛出被捕获的异常，都会进入释放。
 
 ### 公式与符号
@@ -95,7 +95,7 @@ $$T_{gather}=max(T_A,T_B)=max(120,80)=120\ \mathrm{ms}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $i_A,i_B$ | 每个工具的 `create()` 返回的实例 | 构造 ID |
+| $i_A,i_B$ | 每个工具的 `create()` 返回的实例 ID | 构造 ID |
 | $R_A,R_B$ | 成功工具的响应 | 构造输出 |
 | $T_{gather}$ | 两个调用都完成的时刻 | 推导：120 ms |
 

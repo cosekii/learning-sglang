@@ -82,11 +82,11 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 
 ### On the stage
 
-- A coroutine is a piece of work that can pause while it waits. `asyncio.gather` receives two coroutines and lets one run while the other waits.
-- Both calls enter `tool.create()` and receive constructed instance IDs $i_A$ and $i_B$.
-- The two execution bars start at time zero. Their lengths use Step 1's same time scale: 120 ms for A and 80 ms for B.
-- B reaches `finally: tool.release(i_B)` first and produces $R_B$ at 80 ms.
-- A reaches `finally: tool.release(i_A)` at 120 ms and produces $R_A$. Only then does the gathered pair finish.
+- The inline pseudocode calls `await asyncio.gather(_call_tool(A), _call_tool(B))`. A coroutine is a piece of work that can pause while it waits. `asyncio.gather` receives two coroutines and lets one run while the other waits.
+- The second line, `_call_tool: i = create() → execute(i) → finally: release(i) → R`, gives each call's lifecycle. The legend defines $i$ as an instance ID and $R$ as a tool response.
+- Both $i_A$ and $i_B$ first read `created`, then `executing`. The two execution bars start at time zero and use Step 1's same time scale: 120 ms for A and 80 ms for B.
+- B reaches `released in finally` and produces $R_B$ at 80 ms.
+- The same $i_A$ then changes from `executing` to `released in finally` at 120 ms. The next phase reveals $R_A$ and `gather done`; the response appears only after that release.
 - Release runs after both successful execution and a caught execution exception, provided that the tool and created instance ID exist.
 
 ### Formula and symbols
@@ -95,7 +95,7 @@ $$T_{gather}=max(T_A,T_B)=max(120,80)=120\ \mathrm{ms}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $i_A,i_B$ | Instances returned by each tool's `create()` | Constructed IDs |
+| $i_A,i_B$ | Instance IDs returned by each tool's `create()` | Constructed IDs |
 | $R_A,R_B$ | Successful tool responses | Constructed outputs |
 | $T_{gather}$ | Time when both gathered calls have completed | Derived: 120 ms |
 

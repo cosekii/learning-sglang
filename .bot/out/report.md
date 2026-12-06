@@ -1,3 +1,16 @@
+## 2026-12-06 12:36 PST · lane k2 · ML-119：Chapter 22 Step 3 画清 gather 与实例生命周期
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `b62b9395249a0f7095b56277c5885eb1aea65570`，除既有未跟踪 `http:/` 外工作树干净。协调人已确认 ML-118 修复正确且轮次有效，本轮不返工它。按 direction 只修 P1 **ML-119**，不提前做 ML-120～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-119 保持开放，等协调固定复审。
+- **gather、图例与同一实例**：Step 3 新增持续可见的 `await asyncio.gather(_call_tool(A), _call_tool(B))` 和 `_call_tool: i = create() → execute(i) → finally: release(i) → R`，图例同屏定义 `i = instance ID · R = tool response`／「实例 ID／工具响应」。手机把同一调用与生命周期拆行，不删字段。相位由四相扩为五相：`iA/iB created` → `executing` → B 在 80 ms 释放并产生 `R_B` → 同一个 `iA` 在 120 ms `released in finally` → 下一相才出现 `R_A` 与 `gather done`。双语 deep 和 MDX 同步，deep 符号表明确 `create()` 返回实例 ID，不把 ID 写成实例本体。
+- **独立冷读与评分**：general reviewer 首轮 **NO-GO**，指出双语符号表把实例 ID 误写成实例。修正两个 meaning cells 后，同一 reviewer 终审 **GO，must-fix 0，顺序读者范围内未答问题 0**。R1 复述为「A 和 B 一起开始，B 的答案在 80 ms 就绪，A 的在 120 ms 就绪，两个都就绪后整组才完成。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不改旧章分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 22 transcript 连续两次均为 **6 步、0 flags**，SHA-256 均为 `c41c9c82beab69d75d158f001d6be780bc214b6a52f4a4f6c8cca3709ed0ce6e`；生成器造成的 `transcript/README.md` 无关 churn 已还原。Step 3 readability **0 机械问题**；`deep-check 22`、正确 BASE 的 `zh-check 22`、英文章级和中文 Step 3 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml119-audit/report.json` 为 **30 舞台状态＋8 drawer 状态、24 次机制转变、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 和全部五相；逐相断言 gather 调用、生命周期伪代码、i/R 图例、`iA/iB` 状态、执行柱、`R_B`、`R_A` 必须在释放后出现、`gather done`、counter、ARIA、文字出界／重叠、caption 和实际字号。最低可见 SVG 字号 **10.130859375 CSS px**。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、双语实例 ID 定义、正文／KaTeX／表格／页面横溢、打开后的舞台字号、Escape 和焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**。复跑：`BASE=http://localhost:4762/learning-sglang node .bot/out/ml119-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/ml119-audit/s3-en-desktop-p4.png`、`s3-zh-phone390-p4.png` 及初相图已生成；当前模型无 PNG 图像输入，未目检，不声称视觉通过。结论来自公开 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、外部工具、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-119 留待协调复审；下一单元按 direction 修 ML-120。**
+- **复看与提交**：自起 **4762** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4762 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4762/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=3`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Trace gather instance lifecycles in ML 22 (ML-119)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Step 3 的 ML-119，同屏展示 gather 调用、i/R 图例和 `iA created → executing → released → R_A` 五相链。独立 reviewer 在实例 ID 定义修正后 GO，易读 12/12、0 冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 38 状态、24 次机制转变、0 failures，最低 10.131 CSS px。截图在 `.bot/out/ml119-audit/`，视觉冷读未做；ML-119 不自行关闭，下一项 ML-120。
+---
+
 ## 2026-12-06 12:21 PST · lane k2 · ML-118：Chapter 22 Step 2 展开 Hermes 输入与 FunctionCall 输出
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `75e1466e95d9f263a64d132c4974d0eaa41c724b`，工作树干净。按 direction 只修 P1 **ML-118**，不提前做 ML-119～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。既有未跟踪 `http:/` 未纳入提交。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-118 保持开放，等协调固定复审。

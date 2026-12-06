@@ -32,7 +32,7 @@
     mobileTitle: 'B releases at 80 · A at 120 ms', mobileTitleZh: 'B 在 80 释放 · A 在 120 ms',
     foot: 'Durations include create → execute → release; overhead is zero.', footZh: '时长包含创建 → 执行 → 释放；额外开销为 0。',
     mobileFoot: 'Create → execute → release · zero overhead.', mobileFootZh: '创建 → 执行 → 释放 · 开销为 0。',
-    phaseCount: 4, desktopH: 560, phoneH: 620,
+    phaseCount: 5, desktopH: 640, phoneH: 700,
   }, {
     caption: 'B finishes first, but gather returns [R_A, R_B]. This fitting example appends one tool block in call order.',
     captionZh: 'B 先完成，但 gather 返回 [R_A, R_B]。本例容量足够，工具块按调用顺序一次追加。',
@@ -239,23 +239,36 @@
           <rect data-execute-b x={barX} y="232" width={N.PARALLEL_TOOLS.bMs * timeScale} height="30" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
         </g>
         {#if phase === 0}
-          <text data-a-status x={phone ? 18 : 36} y="176" class="tiny">create iA</text>
-          <text data-b-status x={phone ? 18 : 36} y="286" class="tiny">create iB</text>
+          <text data-a-status x={phone ? 18 : 36} y="176" class="tiny">iA · created</text>
+          <text data-b-status x={phone ? 18 : 36} y="286" class="tiny">iB · created</text>
         {:else}
-          <text data-a-status x={phone ? 18 : 36} y="176" class="tiny">{phase >= 3 ? 'finally: release(iA)' : 'executing A'}</text>
-          <text data-b-status x={phone ? 18 : 36} y="286" class="tiny">{phase >= 2 ? 'finally: release(iB)' : 'executing B'}</text>
+          <text data-a-status x={phone ? 18 : 36} y="176" class="tiny">{phase >= 3 ? 'iA · released in finally' : 'iA · executing'}</text>
+          <text data-b-status x={phone ? 18 : 36} y="286" class="tiny">{phase >= 2 ? 'iB · released in finally' : 'iB · executing'}</text>
         {/if}
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <line x1={barX + N.PARALLEL_TOOLS.bMs * timeScale} y1="216" x2={barX + N.PARALLEL_TOOLS.bMs * timeScale} y2="304" stroke="var(--gen)" stroke-width="2" />
           <text data-response-b x={W / 2} y="336" text-anchor="middle" class="small strong">R_B ready · 80 ms</text>
         </g>
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <line x1={barX + N.PARALLEL_TOOLS.aMs * timeScale} y1="112" x2={barX + N.PARALLEL_TOOLS.aMs * timeScale} y2="194" stroke="var(--accent)" stroke-width="2" />
           <text data-response-a x={W / 2} y="370" text-anchor="middle" class="small strong">R_A ready · 120 ms</text>
           <rect x={phone ? 45 : 210} y="400" width={phone ? 210 : 300} height="54" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x={W / 2} y="434" text-anchor="middle" class="result">gather done · 120 ms</text>
+          <text data-gather-done x={W / 2} y="434" text-anchor="middle" class="result">gather done · 120 ms</text>
           <text x={W / 2} y="486" text-anchor="middle" class="small">{t('completion order: B → A', '完成顺序：B → A')}</text>
         </g>
+        {#if !phone}
+          <rect x="60" y="496" width="600" height="88" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text data-gather-call x="80" y="520" class="code">await asyncio.gather(_call_tool(A), _call_tool(B))</text>
+          <text data-call-lifecycle x="80" y="544" class="code">_call_tool: i = create() → execute(i) → finally: release(i) → R</text>
+          <text data-ir-legend x="80" y="568" class="code">{t('i = instance ID · R = tool response', 'i = 实例 ID · R = 工具响应')}</text>
+        {:else}
+          <rect x="15" y="496" width="270" height="116" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text data-gather-call x="27" y="516" class="code">await asyncio.gather(</text>
+          <text x="27" y="536" class="code">_call_tool(A), _call_tool(B))</text>
+          <text data-call-lifecycle x="27" y="560" class="code">_call_tool: i = create() → execute(i)</text>
+          <text x="27" y="580" class="code">finally: release(i) → R</text>
+          <text data-ir-legend x="27" y="602" class="code">{t('i = instance ID · R = tool response', 'i = 实例 ID · R = 工具响应')}</text>
+        {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which response is written first?', '下一步：哪个响应先写入记录？')}</text>
       {/if}
       {#if step === 3}
@@ -433,6 +446,7 @@
   .reveal { transition: opacity 400ms; }
   @media (min-width: 601px) {
     .footnote { font-size: 14px; }
+    .viz[data-animation-step="2"] .tiny, .viz[data-animation-step="2"] .code { font-size: 12px; }
     .viz[data-animation-step="4"] .tiny { font-size: 12px; }
   }
   @media (max-width: 600px) {
