@@ -328,7 +328,7 @@ For each wave, `start()` calls `group.spawn(ctx)` and awaits `wait_wave_ready`. 
 
 A startup death raises `RuntimeError`. The exception path cleans up the failed start and rethrows, so the serving path never reaches a runner marked started. The coordinator object starts before the child processes; **blocked** here means that no successfully started runner accepts the request route, not that the coordinator object never existed.
 
-**Elsewhere, not this step.** Step 8 shows a ready group's later death. Step 14 constructs a two-wave weight-sharing start, Step 15 adds the MPS startup gate, and Step 16 checks the timeout argument each wave receives. This step's example leaves MPS off. Step 10 covers failure cleanup without MPS.
+**Elsewhere, not this step.** Step 8 shows a ready group's later death. Step 14 constructs a two-wave weight-sharing start, Step 15 adds the MPS startup gate, and Step 17 checks the timeout argument each wave receives. This step's example leaves MPS off. Step 10 covers failure cleanup without MPS.
 
 ### Scope and sources
 
@@ -339,7 +339,7 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 8 animates the ready-group check. Step 10 returns to this step's failed run and follows it into `cleanup_on_failure()`. Step 14 constructs a two-wave weight-sharing start, Step 15 adds its MPS startup gate, and Step 18 returns to the successful run's request route.
+Step 8 animates the ready-group check. Step 10 returns to this step's failed run and follows it into `cleanup_on_failure()`. Step 14 constructs a two-wave weight-sharing start, Step 15 adds its MPS startup gate, and Step 19 returns to the successful run's request route.
 
 ## Step 8 · A ready group still gets checked
 
@@ -486,7 +486,7 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 11 expands the same five children into the code's per-group order. Step 12 then isolates the branch where a child remains alive after the first timed join. Step 14 constructs a two-wave weight-sharing start, and Step 18 returns to Step 7's successful request route.
+Step 11 expands the same five children into the code's per-group order. Step 12 then isolates the branch where a child remains alive after the first timed join. Step 14 constructs a two-wave weight-sharing start, and Step 19 returns to Step 7's successful request route.
 
 ## Step 11 · Each group finishes before the next
 
@@ -653,7 +653,7 @@ With weight sharing off, `spawn_waves()` returns one wave containing every group
 
 Only after every wave finishes does the runner verify MPS when configured, register every stage endpoint, and set `started = true`. This example leaves MPS off, so no MPS card appears. Other non-follower groups would join the leader's first wave; this minimal example has none.
 
-**Not expanded in this deep dive.** Weight-handle export and attachment appear in Ch. 7 Step 5. Step 15 adds MPS verification in a separate constructed start, and Step 16 covers the per-wave startup-timeout argument. Failure cleanup and reverse-order shutdown stay off this stage. Step 10 covers the separate failure-cleanup path.
+**Not expanded in this deep dive.** Weight-handle export and attachment appear in Ch. 7 Step 5. Step 15 adds MPS verification in a separate constructed start, and Step 17 covers the per-wave startup-timeout argument. Failure cleanup and reverse-order shutdown stay off this stage. Step 10 covers the separate failure-cleanup path.
 
 ### Scope and sources
 
@@ -683,7 +683,7 @@ Step 15 keeps the same two processes and adds the MPS startup gate before regist
 - **Phase 5:** card 5, `5 · MPS CHECK`, shows `2 / 2 present` and `constructed success`.
 - **Phase 6:** card 6 shows `stage addresses` and `stored`. Registration follows the completed check.
 - **Phase 7:** card 7 shows `started = true` and `request route OPEN`.
-- The footnotes read `Runner code + public tests · 2 / 2 is an example.` and `No model or GPU run · next: each wave’s timeout.`
+- The footnotes read `Runner code + public tests · 2 / 2 is an example.` and `No model or GPU run · next: the real current snapshots.`
 
 ### The numbers on the stage
 
@@ -709,15 +709,13 @@ The MPS contact folder is how a process contacts the MPS service. `runtime.py:47
 
 The independent `test_mps_hooks_follow_resolved_spawn_lifecycle` asserts `acquire < spawn < ready < verify`, the spawn environment, `fake_mps.verified`, and the final registration mapping. It has no explicit `verify < register` event assertion. That ordering comes from `mp_runner.py:817-826`.
 
-**What the real manager checks.** The runtime creates one unique token per process. `manager.verify()` polls independent **CURRENT** snapshots until `verify_timeout`. On each poll, it compares the expected tokens against one current snapshot. `attachment_verified` succeeds only when a current snapshot contains every expected token:
+**What the real manager checks.** The runtime creates one unique token per process. Each CURRENT snapshot lists client IDs. The manager looks up each client's token, builds an `observed_tokens` set, subtracts it from the expected tokens, and converts any remainder to missing process names. Step 16 draws that client-ID → observed-token → missing-process chain with the public example and its formula. Snapshots do not accumulate.
 
-$$M_k=T_{\mathrm{expected}}\setminus S_k,\qquad \texttt{attachment\_verified}\iff M_k=\varnothing$$
+`manager.verify()` polls independent CURRENT snapshots until `verify_timeout`. `attachment_verified` succeeds only when one current snapshot contains every expected token. One incomplete snapshot does not immediately raise; the manager raises `MpsError` only if no current snapshot contains every expected token by the deadline. The public manager-level test sets `verify_timeout=0.02` and covers this current-snapshot failure; no runner-level public missing-client test is claimed.
 
-Here $S_k$ is one current snapshot and $M_k$ is its missing-token set. Snapshots do not accumulate. If snapshot 1 contains only token `a` and snapshot 2 contains only token `b`, token `a` is missing in snapshot 2, but this does not immediately raise. The manager keeps polling and raises `MpsError` only if no current snapshot contains every expected token by the deadline. The public manager-level test sets `verify_timeout=0.02` and covers this current-snapshot failure; no runner-level public missing-client test is claimed.
+**Derived · not drawn.** The shipped `MpsManager` default is `verify_timeout=30.0`. The public test's `0.02` shortens that deadline for the test. The polling deadline, rather than one incomplete snapshot, determines when the missing-client check raises. This manager timeout is separate from Step 17's public `start(timeout=37.0)` per-wave startup-timeout argument. These timeout arguments are not measured durations.
 
-**Derived · not drawn.** The shipped `MpsManager` default is `verify_timeout=30.0`. The public test's `0.02` shortens that deadline for the test. The polling deadline, rather than one incomplete snapshot, determines when the missing-client check raises. This manager timeout is separate from Step 16's public `start(timeout=37.0)` per-wave startup-timeout argument. These timeout arguments are not measured durations.
-
-**Not expanded on the stage.** The actual token matching and missing-client failure above stay in this deep dive. The stage shows only the constructed `2 / 2 present` success and does not claim either mechanism. The public tests were read, not run locally.
+**Next step.** Step 16 draws the client-ID-to-token lookup, current snapshots and missing-client failure. This step still shows only the constructed `2 / 2 present` success and does not claim either mechanism. The public tests were read, not run locally.
 
 ### Scope and sources
 
@@ -733,9 +731,68 @@ This step combines runner source order and public test doubles with a constructe
 
 ### Next
 
-Step 16 keeps the two-wave layout and checks the timeout argument each wave receives.
+Step 16 opens the real manager's current snapshots and its missing-client failure.
 
-## Step 16 · Each wave gets the whole timeout argument
+## Step 16 · One current snapshot must contain every token
+
+> **In one line:** The public manager test maps client `101` to `owner-a`, then client `202` to `owner-b`; those snapshots never combine, so the test deadline raises `MpsError` for process `a`.
+
+### On the stage
+
+- A **token** is the name tag the runtime gives one process. The expected list maps process `a` to `owner-a` and process `b` to `owner-b`.
+- A **CURRENT snapshot** lists the clients, meaning connected programs, right now. The **manager** maps each client ID to its token before comparing the observed tokens with the expected list.
+- **Phase 0:** the expected list is ready, but the manager has not read a snapshot.
+- **Phases 1–2:** snapshot 1 maps client `101` to `owner-a`, so process `a` is present and process `b` is missing. One incomplete snapshot does not raise yet; the manager keeps checking.
+- **Phases 3–4:** snapshot 2 replaces snapshot 1. It maps client `202` to `owner-b`; `owner-a` is gone, so process `a` is now missing.
+- **Phase 5:** the comparison shows `{owner-a} + {owner-b} ≠ success`. Later snapshots still contain only `owner-b`; two partial reads never merge into one complete snapshot.
+- **Phase 6:** the final comparison keeps `snapshot 1 {owner-a} → snapshot 2 {owner-b}` visible. `MpsError = verification failed · process a missing at deadline` reports the result without denying that `a` appeared in snapshot 1.
+- The public test calls `manager.verify()` directly. A separate result row says **Step 15 runner order: `start()` raises · no `register_stage`**. That runner consequence comes from Step 15's source order, not from this unit test calling `start()`.
+- Orange marks the current read, red marks the final verification failure, and blue marks the success rule. The client-to-token mapping, missing process and final error are the mechanism.
+
+### The numbers on the stage
+
+The public test expects two process-token pairs:
+
+$$T_{\mathrm{expected}}=\{\texttt{owner-a},\texttt{owner-b}\}$$
+
+$$C_1=\{101\mapsto\texttt{owner-a}\},\qquad C_2=\{202\mapsto\texttt{owner-b}\}$$
+
+$$S_1=\{\texttt{owner-a}\},\qquad S_2=\{\texttt{owner-b}\},\qquad M_1=\{b\},\qquad M_2=\{a\}$$
+
+| Symbol | Meaning | Value on this stage |
+|---|---|---|
+| $T_{\mathrm{expected}}$ | Tokens expected from processes `a` and `b` | `{owner-a, owner-b}` |
+| $C_k$ | One CURRENT snapshot of client-ID → token mappings | `{101 → owner-a}`, then `{202 → owner-b}` |
+| $S_k$ | Expected tokens observed after that snapshot's lookup | `{owner-a}`, then `{owner-b}` |
+| $M_k$ | Expected process names still missing | `{b}`, then `{a}` |
+
+Verification succeeds only when some current snapshot has $S_k=T_{\mathrm{expected}}$, leaving no missing process. Neither public snapshot satisfies that rule. Their union contains both tokens, but the manager never computes success from that union.
+
+### Why the error waits for the deadline
+
+`classify_clients()` calls `client_token(client.client_pid)` for each client. It adds a token to `observed_tokens` only when that token belongs to the expected set. `manager.verify()` subtracts the observed tokens from the expected tokens and converts the remainder to missing process names. The public fixture maps client `101` to `owner-a` and client `202` to `owner-b`; the numbers are client IDs, not the expected tokens.
+
+The manager sets `attachment_verified = true` only when one current snapshot contains every expected token. Otherwise it keeps checking until `verify_timeout`; only then does it raise `MpsError` naming the processes missing at that deadline. The public test uses `verify_timeout=0.02` and repeats the last `{202 → owner-b}` snapshot after its first two reads.
+
+**Derived · not drawn.** The shipped `MpsManager` default is `verify_timeout=30.0`; the public test shortens it to `0.02`. These are timeout arguments, not measured durations. This manager deadline differs from Step 17's public `start(timeout=37.0)` argument for each startup wave. A successful snapshot containing both tokens is not part of this failure test; Step 15 separately labels its `2 / 2` result as constructed.
+
+### Scope and sources
+
+This is the public manager-level missing-client test, not a model, GPU, `start()` or `register_stage` run. Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- Client-ID lookup and the `observed_tokens` set: <code>sglang_omni/<wbr>mps/<wbr>manager.py:784-802</code>.
+- Expected-token comparison against one current snapshot, polling, `attachment_verified`, and the missing-client `MpsError`: <code>sglang_omni/<wbr>mps/<wbr>manager.py:433-478</code>.
+- The shipped default `verify_timeout=30.0`: <code>sglang_omni/<wbr>mps/<wbr>manager.py:115-118</code>.
+- The test deadline `verify_timeout=0.02`: <code>tests/<wbr>unit_test/<wbr>mps/<wbr>test_<wbr>mps_<wbr>manager.py:140-150</code>.
+- The exact client `101 → owner-a` then client `202 → owner-b` snapshots, the repeated last snapshot, and the assertion that the error names process `a`: <code>tests/<wbr>unit_test/<wbr>mps/<wbr>test_<wbr>mps_<wbr>manager.py:364-381</code>.
+
+The public test was read, not run locally. No runner-level public missing-client test is claimed. Step 15 supplies the separate runner-order consequence shown on this stage.
+
+### Next
+
+Step 17 returns to the two-wave layout and checks the timeout argument each wave receives.
+
+## Step 17 · Each wave gets the whole timeout argument
 
 > **In one line:** The public test passes `37.0` to `start()`, and both the leader's and the follower's `wait_ready()` receive `37.0` rather than a remainder.
 
@@ -769,7 +826,7 @@ Inside `start()`, each iteration of the wave loop calls `wait_wave_ready(wave, r
 
 The concrete `StageGroup.wait_ready()` keeps a separate progress deadline for each rank. A new startup-progress signal resets that rank's `last_progress`. The no-progress `TimeoutError` fires after the configured interval without progress; a process death has a separate check and its own `RuntimeError`. The test's `FakeGroup.wait_ready()` instead records the argument and returns immediately. The public test therefore proves argument forwarding, not wall-clock behavior or a model launch.
 
-**Not expanded in this deep dive.** The `37.0` value belongs to this test and is not presented as a shipped default. Steps 8–14 cover startup failure and registration. Step 15 covers the MPS startup gate, while this step isolates timeout forwarding. Step 17 covers reverse-order shutdown.
+**Not expanded in this deep dive.** The `37.0` value belongs to this test and is not presented as a shipped default. Steps 8–14 cover startup failure and registration. Step 15 covers the MPS startup gate, while this step isolates timeout forwarding. Step 18 covers reverse-order shutdown.
 
 ### Scope and sources
 
@@ -784,9 +841,9 @@ The public test was read, not run locally.
 
 ### Next
 
-Step 17 keeps the same leader and follower, but plays the public shutdown test in reverse order.
+Step 18 keeps the same leader and follower, but plays the public shutdown test in reverse order.
 
-## Step 17 · Shutdown reverses the two waves
+## Step 18 · Shutdown reverses the two waves
 
 > **In one line:** The public test starts the leader before the follower, then shuts down the follower before the leader whose weights it uses.
 
@@ -836,9 +893,9 @@ The public test was read, not run locally.
 
 ### Next
 
-Step 18 returns to Step 7's separate successful start and draws the request route that opens after `started = true`.
+Step 19 returns to Step 7's separate successful start and draws the request route that opens after `started = true`.
 
-## Step 18 · Eleven hand-offs, one inside a shared process
+## Step 19 · Eleven hand-offs, one inside a shared process
 
 > **In one line:** For a request with image and audio input and text and sound output, eleven stage hand-offs connect seven stages in six processes; only `talker_ar → code2wav` stays inside one process.
 
@@ -887,13 +944,13 @@ This step reads static configuration and request-building code; it does not run 
 
 The next step removes image input and then audio input from otherwise identical requests. It shows which hand-offs disappear while the deployment stays unchanged.
 
-## Step 19 · Requests prune unused hand-offs
+## Step 20 · Requests prune unused hand-offs
 
 > **In one line:** With text and sound output unchanged, removing image input drops three hand-offs and removing audio input drops three more, leaving five request hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- Every phase uses Step 18's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
+- Every phase uses Step 19's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
 - The first phase repeats the full example with image and audio input: eight main hand-offs plus three input hand-offs into `talker_ar`, giving 11.
 - The second phase removes image input. `preprocessing → image_encoder`, `image_encoder → thinker`, and `image_encoder → talker_ar` disappear, giving $11-3=8$. The image-encoder stage and process do not disappear.
 - The third phase removes audio input too. `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar` disappear, giving $8-3=5$.
@@ -910,7 +967,7 @@ $$E_2=E_1-A=8-3=5$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs with image and audio input | Step 18's full request |
+| $E_0$ | Hand-offs with image and audio input | Step 19's full request |
 | $I$ | Image-dependent hand-offs removed without image input | `preprocessing → image_encoder`, `image_encoder → thinker`, `image_encoder → talker_ar` |
 | $E_1$ | Hand-offs without image input | Eight visible connections in the second phase |
 | $A$ | Audio-dependent hand-offs removed without audio input | `preprocessing → audio_encoder`, `audio_encoder → thinker`, `audio_encoder → talker_ar` |
@@ -926,11 +983,11 @@ The five survivors produce text and sound: preprocessing feeds `thinker` and `ta
 
 ### How request building prunes the route
 
-`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. Step 20 draws the separate `_active = false` veto, and Step 21 draws `_skip = true`.
+`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. Step 21 draws the separate `_active = false` veto, and Step 22 draws `_skip = true`.
 
 Each active encoder's `resolve_encoder_next_stages` sends its output to both `thinker` and `talker_ar` when sound is requested. With neither encoder active, those six encoder-related hand-offs vanish. `should_generate_audio_output` remains true in this example, so preprocessing still feeds `talker_ar`, `thinker` still streams to `talker_ar`, and the terminal stages remain `decode` and `code2wav`.
 
-The wait-list resolver applies the related active-branch rule to choose source results. Step 22 draws that separate list; this slide counts hand-offs only. Output-modality selection belongs to Ch. 13 Step 2 and is not reopened here.
+The wait-list resolver applies the related active-branch rule to choose source results. Step 23 draws that separate list; this slide counts hand-offs only. Output-modality selection belongs to Ch. 13 Step 2 and is not reopened here.
 
 ### Scope and sources
 
@@ -943,15 +1000,15 @@ This is a source-derived set of constructed requests over one static deployment,
 
 ### Next
 
-Step 20 keeps `input_features` present but sets `audio_encoder._active = false`, isolating the explicit marker from Step 19's missing-input cases. Step 21 keeps that input and `_active = true`, then adds `_skip = true`.
+Step 21 keeps `input_features` present but sets `audio_encoder._active = false`, isolating the explicit marker from Step 20's missing-input cases. Step 22 keeps that input and `_active = true`, then adds `_skip = true`.
 
-## Step 20 · A false marker blocks a present input
+## Step 21 · A false marker blocks a present input
 
 > **In one line:** `audio_encoder._active = false` removes the audio branch's three hand-offs even though `input_features` is present, leaving eight hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- This starts with Step 18's full image + audio + sound request, not Step 19's missing-input examples. Only the audio encoder's marker changes.
+- This starts with Step 19's full image + audio + sound request, not Step 20's missing-input examples. Only the audio encoder's marker changes.
 - `_active = false` is an explicit off switch for this encoder branch. `input_features` is audio data stored in a tensor, a block of numbers. The tensor stays present in every phase.
 - The first phase has `_active = true` and all eleven hand-offs. The second changes only the marker to false. The third removes `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar`, giving $11-3=8$. The final phase repeats that all seven stages and six processes remain.
 - The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `input_features = present` label prevents the picture from being read as another missing-input case.
@@ -962,7 +1019,7 @@ $$E_1=E_0-A=11-3=8$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs in the full request | Step 18: $11$ |
+| $E_0$ | Hand-offs in the full request | Step 19: $11$ |
 | $A$ | Audio-dependent hand-offs vetoed by `_active = false` | The three named edges |
 | $E_1$ | Hand-offs after the veto | $11-3=8$ |
 
@@ -972,7 +1029,7 @@ The eight survivors are `preprocessing → image_encoder`, `preprocessing → th
 
 `has_encoder_model_input()` first refuses `_skip` and then returns false when `_active is False`. Only afterward would it test whether `input_features` is present. The explicit false marker therefore wins over the tensor. `encoder_stages_with_model_inputs()` excludes the audio encoder, so preprocessing loses its audio target and the encoder produces no destinations to `thinker` or `talker_ar`.
 
-The public test includes `_active: false` together with a real `input_features` tensor and expects the audio branch to be excluded. It proves that route exclusion. The $11\to8$ count is derived from this chapter's hand-off map, not asserted by that test. Step 21 draws `_skip`, and Step 22 draws the corresponding public wait-list cases. The public test was read, not run locally.
+The public test includes `_active: false` together with a real `input_features` tensor and expects the audio branch to be excluded. It proves that route exclusion. The $11\to8$ count is derived from this chapter's hand-off map, not asserted by that test. Step 22 draws `_skip`, and Step 23 draws the corresponding public wait-list cases. The public test was read, not run locally.
 
 ### Scope and sources
 
@@ -984,17 +1041,17 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 21 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 22 draws the wait lists selected by these request choices. Step 23 executes a saved `_result` in a separate direct call. Step 24 isolates the model-owned `next` path; Step 25 returns to the three configuration checks.
+Step 22 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 23 draws the wait lists selected by these request choices. Step 24 executes a saved `_result` in a separate direct call. Step 25 isolates the model-owned `next` path; Step 26 returns to the three configuration checks.
 
-## Step 21 · `_skip` wins over active input
+## Step 22 · `_skip` wins over active input
 
 > **In one line:** `audio_encoder._skip = true` removes the audio branch's three hand-offs even with `_active = true` and `input_features` present, leaving eight hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- This starts with Step 18's full image + audio + sound request. Only `_skip` changes. The audio data and the explicit `_active = true` marker stay visible throughout.
+- This starts with Step 19's full image + audio + sound request. Only `_skip` changes. The audio data and the explicit `_active = true` marker stay visible throughout.
 - An encoder turns audio into numbers the model can read. `_skip = true` is a marker that says not to run this encoder. The first phase has `_skip = false` and all eleven hand-offs. The second changes only that marker to true. The third removes `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar`, giving $11-3=8$. The final phase repeats that all seven stages and six processes remain.
-- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `_active = true` and `input_features = audio data` labels distinguish this case from Steps 17 and 18.
+- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `_active = true` and `input_features = audio data` labels distinguish this case from Steps 20 and 21.
 
 ### The numbers on the stage
 
@@ -1002,7 +1059,7 @@ $$E_1=E_0-A=11-3=8$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs in the full request | Step 18: $11$ |
+| $E_0$ | Hand-offs in the full request | Step 19: $11$ |
 | $A$ | Audio-dependent hand-offs refused by `_skip = true` | The three named edges |
 | $E_1$ | Hand-offs after the refusal | $11-3=8$ |
 
@@ -1012,7 +1069,7 @@ The eight survivors are `preprocessing → image_encoder`, `preprocessing → th
 
 `has_encoder_model_input()` first tests `_skip` and returns false when it is set. Only afterward would it test `_active is False` and then whether `input_features` is present. `_skip = true` therefore wins over both `_active = true` and the present tensor. `encoder_stages_with_model_inputs()` excludes the audio encoder, so preprocessing loses its audio target and the encoder produces no destinations to `thinker` or `talker_ar`.
 
-The public test gives both encoders `_skip: true` with `_result: {}` and expects their branches to be excluded. It proves `_skip` route exclusion, but it does not contain this slide's combined `_active = true` and `input_features` fixture. That combination is source-derived from the guard order. The $11\to8$ count comes from this chapter's hand-off map. Step 22 draws wait-source selection. Step 23 draws `_result` execution in a separate direct-call example. The public test was read, not run locally.
+The public test gives both encoders `_skip: true` with `_result: {}` and expects their branches to be excluded. It proves `_skip` route exclusion, but it does not contain this slide's combined `_active = true` and `input_features` fixture. That combination is source-derived from the guard order. The $11\to8$ count comes from this chapter's hand-off map. Step 23 draws wait-source selection. Step 24 draws `_result` execution in a separate direct-call example. The public test was read, not run locally.
 
 ### Scope and sources
 
@@ -1024,9 +1081,9 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 22 uses four public cases to show how these request choices change thinker's wait list. Step 23 follows the fixture's `_result` through a separate direct encoder call. Step 24 isolates `next`, a real field that user-facing YAML still cannot write. Step 25 returns to the three configuration checks.
+Step 23 uses four public cases to show how these request choices change thinker's wait list. Step 24 follows the fixture's `_result` through a separate direct encoder call. Step 25 isolates `next`, a real field that user-facing YAML still cannot write. Step 26 returns to the three configuration checks.
 
-## Step 22 · Thinker's wait list follows the request
+## Step 23 · Thinker's wait list follows the request
 
 > **In one line:** With `_active` unset, missing audio input removes `audio_encoder` from thinker's required sources; `_active = false` and `_skip = true` also leave only `preprocessing`.
 
@@ -1068,7 +1125,7 @@ The speech `thinker` configuration supplies `wait_for` and `wait_for_fn`. When t
 
 **Implementation boundary, not drawn.** The missing-input fixture leaves `_active` unset, so evaluation reaches the input check. With `_skip` unset, explicit `_active = true` selects the branch even without `input_features`; that different fixture is not drawn.
 
-The public `_skip` fixture also stores `_result: {}` for the skipped encoders. This stage omits that field because it selects wait sources only. Step 23 executes the stored result in a separate direct-call example. Result arrivals and starting thinker's work belong to Ch. 4 Step 1, not this step. The tests were read, not run locally.
+The public `_skip` fixture also stores `_result: {}` for the skipped encoders. This stage omits that field because it selects wait sources only. Step 24 executes the stored result in a separate direct-call example. Result arrivals and starting thinker's work belong to Ch. 4 Step 1, not this step. The tests were read, not run locally.
 
 ### Scope and sources
 
@@ -1081,15 +1138,15 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 23 follows `_result` through a separate direct encoder call. Step 24 leaves request execution and isolates `next`, a real field that user-facing YAML still cannot write. Step 25 returns to the three configuration checks.
+Step 24 follows `_result` through a separate direct encoder call. Step 25 leaves request execution and isolates `next`, a real field that user-facing YAML still cannot write. Step 26 returns to the three configuration checks.
 
-## Step 23 · A skipped encoder can supply a saved result
+## Step 24 · A skipped encoder can supply a saved result
 
 > **In one line:** In a separate direct-payload example, `_skip: true` and `_result: {}` become `skip_result = {}`, so the function stores that saved result in `encoder_outs` and `engine_outputs` without a cache lookup or model call.
 
 ### On the stage
 
-- This is a fresh direct call to `run_single_encoder_payload()`, not another state of Step 21's pruned request route. The public fixture supplies `audio_encoder._skip = true` and `_result = {}`; the direct execution sequence comes from the implementation, not from that route test.
+- This is a fresh direct call to `run_single_encoder_payload()`, not another state of Step 22's pruned request route. The public fixture supplies `audio_encoder._skip = true` and `_result = {}`; the direct execution sequence comes from the implementation, not from that route test.
 - `_result` is a result saved in the request. Here it is `{}`, an empty dictionary with no entries. An empty dictionary is still a present value, so it is different from `None`.
 - The four panels reveal one operation each. The fixture becomes `model_inputs = {}`, the values the model would read, and `skip_result = {}`, the saved result to use. The function selects `result = skip_result`, leaving cache lookup and `model(...)` uncalled.
 - It then writes `[audio_encoder] = {}` under `encoder_outs`, the encoder results for thinker, and `engine_outputs`, results for a later stage. The final summary reports zero model calls and two result lists. It also marks `store_state`, which saves the updated request by writing its state back into the payload. Blue marks the saved-result path; gray marks work not called.
@@ -1136,9 +1193,9 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 24 leaves request execution and isolates `next`, a real field that user-facing YAML still cannot write. Step 25 returns to the three configuration checks.
+Step 25 leaves request execution and isolates `next`, a real field that user-facing YAML still cannot write. Step 26 returns to the three configuration checks.
 
-## Step 24 · The model owns `next`
+## Step 25 · The model owns `next`
 
 > **In one line:** `next` exists, but the model's code owns the route; YAML cannot set it even to the existing value `decode`, so gate 1 refuses it and no patch forms.
 
@@ -1185,9 +1242,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 25 returns to the configuration file and follows writable values through the three checks before they take effect.
+Step 26 returns to the configuration file and follows writable values through the three checks before they take effect.
 
-## Step 25 · Three checks before a line takes effect
+## Step 26 · Three checks before a line takes effect
 
 > **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
 
@@ -1201,13 +1258,13 @@ Step 25 returns to the configuration file and follows writable values through th
 
 ### The three checks
 
-1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 24 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
+1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 25 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
 2. **Value fits, at file load.** The patch value is coerced to the field's declared type, losslessly only: a float is refused for an int field (`tp_size: 32.0` raises `expects an integer, got a float`), and a boolean is refused for a numeric field. `0.78` fits `float | None`, so it passes unchanged.
 3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values follow a different rule. Optional defaults such as `total_gpu_memory_fraction` are injected only when declared, which is how `0.78` reaches the call, and are otherwise omitted. A GPU-placed factory without `gpu_id` raises instead. Writing any of these owned names under `factory.*` is rejected earlier, at configuration validation.
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 5–7 and Step 18; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 5–7 and Step 19; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
 
 ### Scope and sources
 
@@ -1223,7 +1280,7 @@ The error text on the stage is shortened: the full message names the config clas
 
 The next step tests the placement-ownership rule named above. `factory.gpu_id: 4` passes the two file checks, then configuration validation refuses it before the worker.
 
-## Step 26 · Placement owns `gpu_id`
+## Step 27 · Placement owns `gpu_id`
 
 > **In one line:** `factory.gpu_id: 4` passes two file checks but fails configuration validation because placement owns that name; after the line is removed, placement injects `gpu_id = 0` into the declared factory parameter.
 
@@ -1282,9 +1339,9 @@ The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflic
 
 ### Next
 
-Step 27 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
+Step 28 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
 
-## Step 27 · GPU placement needs a `gpu_id` destination
+## Step 28 · GPU placement needs a `gpu_id` destination
 
 > **In one line:** A factory that declares only `model_path` raises on GPU placement because `gpu_id` has no destination, while the same factory resolves on CPU with `model_path` alone and no `gpu_id` key.
 
@@ -1326,7 +1383,7 @@ These are the values relevant to the one-parameter signature, not a count of eve
 
 With `gpu = None`, that GPU-specific raise does not run. The signature accepts `model_path`, so the returned arguments contain `dummy-model`. No `gpu_id` key is added. This example has no `replica_devices`; the separate guard for that configuration is not drawn.
 
-The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 26's user-written `factory.gpu_id` reservation and Step 30's unknown `lookahead` key.
+The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 27's user-written `factory.gpu_id` reservation and Step 31's unknown `lookahead` key.
 
 ### Scope and sources
 
@@ -1339,9 +1396,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 28 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+Step 29 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
 
-## Step 28 · Code and file share one engine-settings mapping
+## Step 29 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -1397,9 +1454,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 29 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 30 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 29 · Gate 2 refuses a float on an integer field
+## Step 30 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -1455,9 +1512,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 30 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 31 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 30 · Gate 3 rejects before the factory runs
+## Step 31 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 

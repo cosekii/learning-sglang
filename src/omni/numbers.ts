@@ -503,6 +503,19 @@ export const WEIGHT_SHARE_STARTUP_WAVE_COUNT = WEIGHT_SHARE_STARTUP_WAVES.length
 export const WEIGHT_SHARE_STARTUP_PROCESS_COUNT = WEIGHT_SHARE_STARTUP_WAVES.reduce((sum, wave) => sum + wave.processCount, 0);
 // Public test: start(timeout=37.0) reaches both waves unchanged.
 export const WEIGHT_SHARE_STARTUP_TIMEOUT_S = 37.0;
+
+// Public current-snapshot verification example in tests/unit_test/mps/test_mps_manager.py.
+export const MPS_VERIFY_EXPECTED_PROCESSES = [
+  { process: 'a', token: 'owner-a' },
+  { process: 'b', token: 'owner-b' },
+] as const;
+export const MPS_VERIFY_SNAPSHOTS = [
+  [{ clientPid: 101, token: 'owner-a' }],
+  [{ clientPid: 202, token: 'owner-b' }],
+] as const;
+export const MPS_VERIFY_TEST_TIMEOUT_S = 0.02;
+export const MPS_VERIFY_DEFAULT_TIMEOUT_S = 30.0;
+export const MPS_VERIFY_MISSING_PROCESS = 'a';
 // Public test: shutdown_waves() retires the follower wave before the leader wave.
 export const WEIGHT_SHARE_SHUTDOWN_WAVES = [
   { role: 'follower', groupName: 'gen@r1', stageName: 'engine@r1' },

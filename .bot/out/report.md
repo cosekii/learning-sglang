@@ -28,6 +28,19 @@
 
 ---
 
+## 2026-12-06 09:24 PST · lane k1 · Omni-73 Chapter 1 Step 16 当前快照验证
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1dfc315a`，工作树干净。按 08:24 direction 取最老且尚无未审修复的来源缺口：Step 15 的 deep 已写真实 manager 的 client→token 查询、CURRENT 快照和缺 client 期限，但舞台只有构造的 `2 / 2` 成功。新增 **Step 16**，原 Steps 16–30 机械顺延为 17–31；避开未知 stage、逐组清理、MPS 启动顺序、CLI 优先级、保存结果和其他已推目标步。只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计与本报告；其他章、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。本轮覆盖 **1 个来源缺口**，关闭 finding **0**；Omni-73 保持开放，Omni-91→100 尚未开始。
+- **机制与来源**：公开 fixture 是进程 `a／b` 预期 `owner-a／owner-b`，client `101→owner-a`、client `202→owner-b`；数字是 client ID，不是 token。第 1 份快照只看到 `owner-a`，第 2 份只看到 `owner-b`，两次读取不合并。`classify_clients()` 先按 `client_pid` 查 token，再形成 `observed_tokens`，最后给出缺失进程；期限时缺 `a`，`verify()` 抛 `MpsError`。末相保留 `snapshot 1 → snapshot 2 → deadline` 的完整链，并把 `start()`／不注册的后果明确标为第 15 步 runner 顺序，不冒充公开单元测试调用了它们。pinned `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566` 的 `manager.py:433-478,784-802` 和 `test_mps_manager.py:140-150,364-381` 支撑这些事实；公开测试只读未跑。
+- **独立复审与评分**：general reviewer 首轮 **NO-GO**，指出 client ID 与 token 混淆、末相断链及公开测试越界、词汇与 caption、Step 15 旧 scope、中文回指和生成物六类问题；次轮又指出 Step 15／16 的 `$S_k$`、`$M_k$` 含义冲突和 Voxt 行待恢复。逐项修正并恢复生成器删去的 Voxt 25／27／28 行及 Voxt 29 draft 标记后，同一 reviewer 终审 **GO，must-fix 0**。Step 16 作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。R1 为「manager 每次只看当前这份名单；第一次看到 a、第二次看到 b 不能算两个都在，所以到期时报 a 缺失。」这是作者材料，不是协调 verdict。
+- **机制与 drawer 矩阵**：`.bot/out/omni73-mps-snapshot-audit/report.json` 为 **16 entries、56 舞台状态＋8 deep 状态＝64、32 次机制转变、`failures=[]`**，最低 **10.760332661290322 CSS px**。覆盖英中桌面、英中 390 px、direct／previous 和全部七相，逐相断言 client 101／202→owner-a／owner-b、缺失进程、快照顺序、期限、Step 15 runner 后果、counter、ARIA、caption、SVG／页面横溢、文字重叠和实际字号。drawer 覆盖英中 1440／360／390／430 px，检查展开、焦点进入、Tab 圈定、双语 deep、正文／KaTeX／表格／页面横溢、打开后的舞台字号、Escape 和焦点返回。预期名单、快照顺序、client 映射、缺失 token、提前报错和末相比较六个负控均被检出。复跑：`BASE=http://localhost:4757/learning-sglang OUT=.bot/out/omni73-mps-snapshot-audit node .bot/out/omni73-mps-snapshot-audit.mjs`。
+- **硬门（最终树）**：`npm run build` **100 页**通过；Chapter 1 transcript 连续两次成功且 SHA-256 均为 `668fe731413a173b05f19426094931ab7ffb542df1544a4c81b3779ab9ea88db`，**31 步、0 flags**；Step 16 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 01` **31 步**通过；正确 4757 地址的 zh-check **all clear**；全章英文 mobile 与中文 Step 16 三宽度字号门均通过；`git diff --check` 通过。最终 `transcript/README.md` 只改变 Omni 01 的 30→31。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/omni73-mps-snapshot-audit/s16-en-desktop-direct-p1.png`、`s16-en-desktop-direct-p3.png`、`s16-en-desktop-direct-p6.png`、`s16-zh-390-direct-p6.png` 和 `s16-deep-zh-390.png` 已生成。当前模型无 PNG 图像输入，主线程与 reviewer 均未目检，也不声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。原 `node_modules` 指向协调 checkout，只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。自起服务实际监听 **4757**（4756 已占用），将于收尾停止。复看前运行 `npx astro dev --background --port 4757`，打开 `http://localhost:4757/learning-sglang/omni/ch/01-config-to-runtime/?step=16`。下一单元继续 Omni-73 尚无未审修复的最老来源缺口，随后 Omni-91→100。提交 `[k1] Show MPS snapshot verification in Omni runtime`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 给 Omni Chapter 1 新增 Step 16，用 client 101／202→owner-a／owner-b 画清两份 CURRENT 快照不累加，期限时缺 a 并报错；原 Steps 16–30 顺延为 17–31。独立 reviewer 两轮返工后 GO、must-fix 0；build 100 页、transcript 31 步两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 64 状态、32 次转变、0 failures，最低 10.76 CSS px。PNG 无图像输入，视觉冷读留待有图像能力的复审者；Omni-73 不自行关闭。
+
+---
+
 ## 2026-12-06 08:21 PST · lane k2 · ML-109：Chapter 21 Step 2 对照新分配与既有复用
 
 - **范围与选项**：开始 HEAD 为 `ac6b798c`，工作树干净；lane k1 的 `9b7978b9` 先 fast-forward 入库，本轮实际基线与 `origin/tutorials` 均为 `9b7978b9`。ML-108／114／117 已完成，按 SOUL 的开放 P1 顺序取本书尚无未审修复的下一项 **ML-109**。不返工 ML-114／115／116，不改其他章、其他书或 `.bot/memory/`。

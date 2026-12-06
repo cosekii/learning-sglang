@@ -27,7 +27,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | sglang | 19 | [Sharing GPUs](19-sharing-gpus.md) | 6 |
 | sglang | 20 | [Streaming audio decode](20-streaming-audio.md) | 6 |
 | sglang | 21 | [Full duplex](21-full-duplex.md) | 8 |
-| omni | 01 | [From config to a runtime graph](omni/01-config-to-runtime.md) | 30 |
+| omni | 01 | [From config to a runtime graph](omni/01-config-to-runtime.md) | 31 |
 | omni | 02 | [Stage–Process–GPU layout](omni/02-spg-topology.md) | 6 |
 | omni | 03 | [Request binding and exit](omni/03-request-binding.md) | 9 |
 | omni | 04 | [Three waiting rules](omni/04-readiness-contracts.md) | 7 |
