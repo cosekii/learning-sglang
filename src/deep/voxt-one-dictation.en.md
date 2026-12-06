@@ -110,7 +110,7 @@ Public baseline: <code>sglang-omni@<wbr>14014b833299c6158a5d<wbr>aa88e1e0740cf7e
 
 - This is a new constructed example, not Step 2's Transcribe. A is a Rewrite or Translate answer still composing, so it may move to the background; B is a new dictation. Step 2's A already finished as a Transcribe, and `Manager.Background` accepts only Rewrite and Translate.
 - The picture builds in order: the setup (A steps back while composing; B starts later; A's result arrives late), late A's box, the same-session check showing only its question, the answer `A ≠ B` landing on it (no) and the block with A's own route, then B's result, the same check unanswered, the answer `B = B` landing (yes) and the write into B.
-- Time order: A steps back to the background while still composing, B starts later, and A's result arrives late.
+- Time order: A steps back to the background while still composing, B starts later, and A's result arrives late. The stage says the model was still writing A; the code calls this state `Composing`.
 - Amber marks the accepted result: session B's boxes turn amber when its check answers, together with `B = B` and the write into B. Blue only highlights the box that appears in the current phase.
 - First row: `A ≠ B`, so A does not write into B. A appears in its own result window and its saved results.
 - Second row: `B = B`, so B writes into its own result.

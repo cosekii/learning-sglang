@@ -51,3 +51,9 @@
 - 深入讲解具备一句话、图上内容、公式与符号来源、两种情况代入、接下来和源码出处；主线程核对为原第 10、12 项各 **2 / 2**。整理阶段取消时 `RawText` 可保留识别原话，没有把空 `Result` 错写成识别原话也为空。
 - 最终 `build`、Voxt `transcript`、第 4 步 `readability`、本章三种手机宽度、中文手机字号硬门、`deep-check 01`、`zh-check` 均通过。中英桌面、360 px 中文手机顶部和底部及中英深入讲解顶部、底部截图均已打开检查；本地目标页返回 HTTP 200，最终日志位于 `final-checks/`。
 - 未运行动画播放测试或 Voxt 产品测试；R6 按静态终态评价，行为依据公开源码和测试代码核对，网页硬门检查的是教程成品。
+
+## 2026-12-05 改版后的检查（Voxt-63 收尾）
+
+- 改版只改 Step 3 的例型与 Step 4 的新例标识；文本机械门与动画矩阵已重跑。视觉 #4／#5 与截图 R6 仍未复评（unrun），因为本轮模型与复审都收到 `NO_IMAGE_INPUT`，不把 DOM 或 mobile 当视觉通过。
+- `npm run build` **97 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4324/learning-sglang` 6 步 0 flag；`readability` 6 步 0 机械问题；`deep-check 1` ok；`zh-check 1` all clear；`mobile.mjs` 全章与 Steps 3／4 中文在 360／390／430 px 均 no layout breaks。
+- `.bot/out/voxt63-matrix.mjs`：English desktop、中文 desktop、中文 390 三视口 × Steps 3／4 × `?step=N` 直开与「前一步→ArrowRight」两入口 = **12 runs**；每组采 phase 0 与末相 7，可见文字不同。Step 3 末相含 `A ≠ B`／`B = B`／例型标签；Step 4 末相含 `A = CANCELLED`（中文 `A = 已取消`）、`SAVED RECORD`（`保存记录`）与 `New example`（`新例子`）；`failures=[]`。这是 DOM 状态证据，不替代视觉冷读。

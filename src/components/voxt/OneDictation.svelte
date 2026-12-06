@@ -257,7 +257,7 @@
           <text x="150" y="46" text-anchor="middle" class="title">{t('NOT B', '不写进 B')}</text>
         {/if}
         <text x={W / 2} y={phone ? 69 : 55} text-anchor="middle" class="route-detail">{t(phone ? 'new example: rewrite A, dictation B' : 'New example: A is a rewrite answer, B a new dictation', phone ? '新例子：A 改写答案，B 新听写' : '新例子：A 是一张改写答案，B 是一次新听写')}</text>
-        <text x={W / 2} y={phone ? 89 : 75} text-anchor="middle" class="route-detail">{t(phone ? 'A stepped back; result late' : 'A stepped back while composing; its result arrives late', phone ? 'A 让到后台，结果晚到' : 'A 在整理时让到后台，结果稍后才到')}</text>
+        <text x={W / 2} y={phone ? 89 : 75} text-anchor="middle" class="route-detail">{t(phone ? 'A stepped back; result late' : 'A stepped back while the model was writing it; its result arrives late', phone ? 'A 让到后台，结果晚到' : 'A 在模型还在写的时候让到后台，结果稍后才到')}</text>
         {#each gateRows as row, i}
           {@const base = i * 3 + 1}
           {#if !phone}
@@ -348,6 +348,7 @@
       {:else if step === 3}
         {#if !phone}
           <text x="360" y="28" text-anchor="middle" class="title">{t('CANCEL A · LATE RESULTS NOT DELIVERED', '取消 A · 晚到的结果不交付')}</text>
+          <text x="20" y="58" class="route-detail">{t('New example: A is a Transcribe', '新例子：A 是一次听写')}</text>
           <g in:fade={{ duration: 250 }}>
             <rect x="270" y="44" width="180" height="42" rx="12" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 0 ? 3 : 2} />
             <text x="360" y="65" text-anchor="middle" class="cancel-title">{t('YOU PRESS CANCEL', '你按取消键')}</text>
@@ -404,8 +405,8 @@
           <text x="360" y="364" text-anchor="middle" class="footnote">{t('Next: what name does the session have at each stop?', '接下来：session 在每一站叫什么？')}</text>
           <text x="360" y="380" text-anchor="middle" class="footnote">{t('This example has a saved record.', '本例有这条保存记录。')}</text>
         {:else}
-          <text x="150" y="24" text-anchor="middle" class="title">{t('CANCEL A', '取消 A')}</text>
-          <text x="150" y="44" text-anchor="middle" class="title">{t('LATE RESULTS NOT DELIVERED', '晚到的结果不交付')}</text>
+          <text x="150" y="24" text-anchor="middle" class="title">{t('NEW EXAMPLE: A IS A TRANSCRIBE', '新例子：A 是一次听写')}</text>
+          <text x="150" y="44" text-anchor="middle" class="title">{t('CANCEL A', '取消 A')}</text>
           <g in:fade={{ duration: 250 }}>
             <rect x="60" y="56" width="180" height="42" rx="12" fill="var(--bg)" stroke="var(--eos)" stroke-width={phase === 0 ? 3 : 2} />
             <text x="150" y="77" text-anchor="middle" class="cancel-title">{t('YOU PRESS CANCEL', '你按取消键')}</text>

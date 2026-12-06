@@ -8110,3 +8110,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：**Voxt-64（Ch.24 Step 4 1.6 s→5 min）**，随后 Voxt-65、Voxt-66，再 67→72；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 收尾 **Voxt-63**：Step 3 的 `Background` 类型门改引 `2659ce5b5f`／当前 `72b14280de` 并写旧规则→新规则版本桥，Step 4 明标「另一个新例子，A 是听写」，caption／ARIA／双语 deep／MDX／transcript 同步；Ch.1 评分卡把第 3、4 行改为旧文案历史并标当前视觉 #4／#5 与截图 R6 unrun，Ch.28 的 transcript 哈希更新为 `54e94c46…` 且两次复跑同值。build 97 页、Ch.1 transcript 0 flags、readability／deep-check 1／zh-check／mobile（Steps 3、4 中文号门）全过。未做图像冷读，下一单元 Voxt-64。
+
+## 2026-12-05 · lane d · Voxt-63 第三轮：舞台例型标识、术语与矩阵
+
+- **触发与范围**：复审在 `2b4c5d74` 指出四项：Step 4 舞台未显示新例型、中文 deep 把识别／整理说成听写独有、MDX 仍把 `run` 叫「一次听写」且把 `write(r,c)` 说成台上内容、Step 3 台上新术语 `composing` 未用大白话。开始 HEAD＝`origin/tutorials`＝`2b4c5d74`，工作树干净。
+- **① Step 4 舞台**：桌面在标题下左侧空白加 `New example: A is a Transcribe`／「新例子：A 是一次听写」；手机标题两行改为 `NEW EXAMPLE: A IS A TRANSCRIBE` + `CANCEL A`（中文「新例子：A 是一次听写」+「取消 A」）。caption、ARIA、双语 deep 与台上标识现在一致；重生成 transcript，Step 4 的 On stage 已含该行。
+- **② 中文 deep 去排他**：第 4 步的「听写才有这一步要取消的识别和整理两站」改为「本例的听写经过这一步要取消的识别和整理两站」，不再暗示改写没有识别和整理。
+- **③ MDX 术语与公式归属**：`run` 的定义由「一次听写的对象」改为「一次请求的对象」／`the object for one request`；公式句改为「舞台上的 `A ≠ B` 和深入讲解的 `write(r, c)`」，不再把 `write(r,c)` 说成台上已有。
+- **④ Step 3 的 `composing`**：桌面台上由 `A stepped back while composing` 改为 `A stepped back while the model was writing it`（中文「A 在模型还在写的时候让到后台」）；Step 3 deep 补一句「图上说模型还在写，代码把这个状态叫 `Composing`」。
+- **⑤ 动画矩阵与视觉边界**：新写 `.bot/out/voxt63-matrix.mjs`，覆盖 English desktop、中文 desktop、中文 390 × Steps 3／4 × `?step=N` 直开与「前一步→ArrowRight」两入口 = **12 runs**；每组采 phase 0 与末相 7，可见文字不同，Step 3 末相含 `A ≠ B`／`B = B`／例型标签，Step 4 末相含 `A = CANCELLED`／`A = 已取消`、`SAVED RECORD`／`保存记录` 与 `New example`／`新例子`，`failures=[]`。这是 DOM 状态证据，不替代视觉冷读；视觉 #4／#5 与截图 R6 仍 unrun，因为本轮模型与复审都收到 `NO_IMAGE_INPUT`。
+- **机械证据（positional URL）**：`npm run build` **97 页**；`BOOK=voxt ONLY=1 node scripts/transcript.mjs http://localhost:4324/learning-sglang` 6 步 0 flag；`readability` 6 步 0 问题；`deep-check 1` ok；`zh-check 1` all clear；`mobile.mjs` 全章与 `STEP=3／4 LANG=zh` 在 360／390／430 px 均 no layout breaks。清掉 mobile 生成的 `http:/localhost:4324/...` 残留；自起 dev server 已停止。
+- **边界**：本章不能按「已完成」验收，因为视觉 #4／#5 与截图 R6 仍未由有图像能力的复审完成；不把 DOM 矩阵或 mobile 当视觉通过。未跑真实 Voxt、模型、音频、GPU、全站回归、辅助技术或主人最终验收。
+- **下一步**：视觉门仍开；按 direction 下一可编辑单元仍是 **Voxt-64（Ch.24 Step 4 1.6 s→5 min）**，随后 Voxt-65、Voxt-66，再 67→72。
+
+**本轮总结（≤5 行）**：lane d 补 Voxt-63：Step 4 桌面／手机舞台加可见的「新例子：A 是一次听写」，中文 deep 去掉「只有听写有识别整理」的排他，MDX 把 `run` 改称一次请求并区分台上 `A ≠ B` 与 deep 的 `write(r,c)`，Step 3 台上改用「模型还在写」并在 deep 连到 `Composing`。新矩阵覆盖英中桌面与中文 390 × Steps 3／4 × 直开与前一步进入 = 12 runs、`failures=[]`；build 97 页、transcript 0 flags、readability／deep-check 1／zh-check／mobile 全过。视觉 #4／#5 与截图 R6 仍 unrun，本章未按完成验收；下一单元 Voxt-64。
