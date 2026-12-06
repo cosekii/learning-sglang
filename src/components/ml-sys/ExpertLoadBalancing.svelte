@@ -124,7 +124,7 @@
             {@const y = panelY + 54 + local * (phone ? 34 : 46)}
             {@const barW = (phone ? 82 : 140) * load / HOT}
             <text x={panelX + 16} y={y + 15} class="tiny">E{expert}</text>
-            <rect x={panelX + (phone ? 52 : 62)} {y} width={phone ? 82 : 140} height="20" rx="3" fill="var(--canvas)" stroke="var(--line)" />
+            <rect x={panelX + (phone ? 52 : 62)} {y} width={phone ? 82 : 140} height="20" rx="3" fill="var(--bg)" stroke="var(--line)" />
             <rect data-load-bar={expert} data-load={load} x={panelX + (phone ? 52 : 62)} {y} width={phase >= 1 ? barW : 0} height="20" rx="3" fill={phase >= 2 && expert === HOT_ID ? 'var(--eos)' : 'var(--accent)'} />
             <text x={panelX + (phone ? 230 : 282)} y={y + 15} text-anchor="end" class="tiny">{load}</text>
           {/each}

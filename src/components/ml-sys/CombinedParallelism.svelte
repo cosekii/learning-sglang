@@ -161,7 +161,7 @@
             {@const cellH = phone ? 18 : 27}
             {@const x = (phone ? 34 : 386) + (id % columns) * (phone ? 28 : 32)}
             {@const y = (phone ? 475 : 215) + Math.floor(id / columns) * (phone ? 22 : 34)}
-            <rect data-prefill-gpu={id} x={x} {y} width={cellW} height={cellH} rx="3" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-prefill-gpu={id} x={x} {y} width={cellW} height={cellH} rx="3" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + cellW / 2} y={y + (phone ? 13 : 18)} text-anchor="middle" class="gpu">g{id}</text>
           {/each}
         </g>
@@ -178,7 +178,7 @@
         {#each dpGroups as group}
           {@const cardX = (phone ? 18 : 38) + (group % (phone ? 2 : 4)) * (phone ? 138 : 167)}
           {@const cardY = (phone ? 140 : 150) + Math.floor(group / (phone ? 2 : 4)) * (phone ? 165 : 225)}
-          <rect data-attention-group={group} data-grouped={phase >= 1} x={cardX} y={cardY} width={phone ? 126 : 155} height={phone ? 150 : 200} rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
+          <rect data-attention-group={group} data-grouped={phase >= 1} x={cardX} y={cardY} width={phone ? 126 : 155} height={phone ? 150 : 200} rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
           <text x={cardX + 12} y={cardY + 25} class="small strong">{phase >= 1 ? `DP group ${group}` : t('4 GPUs', '4 张卡')}</text>
           {#each tpRanks as rank}
             {@const id = group * P.tp + rank}
@@ -207,7 +207,7 @@
           {@const cardH = phone ? 64 : 90}
           {@const x = (phone ? 18 : 25) + (id % columns) * (phone ? 66 : 85)}
           {@const y = (phone ? 140 : 150) + Math.floor(id / columns) * (phone ? 78 : 110)}
-          <rect data-expert-gpu={id} x={x} {y} width={cardW} height={cardH} rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <rect data-expert-gpu={id} x={x} {y} width={cardW} height={cardH} rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
           <text x={x + 8} y={y + (phone ? 19 : 23)} class="gpu">g{id}</text>
           <text data-expert-range={id} x={x + cardW / 2} y={y + (phone ? 45 : 58)} text-anchor="middle" class="expert" opacity={phase >= 1 ? 1 : 0}>E{id * P.originalExpertsPerGpu}–{id * P.originalExpertsPerGpu + P.originalExpertsPerGpu - 1}</text>
         {/each}
@@ -225,7 +225,7 @@
         <text x={phone ? 46 : 62} y={phone ? 245 : 250} class="small strong">g0 · E7 · {t('original', '原有')}</text>
         <text data-original-load x={phone ? 46 : 62} y={phone ? 278 : 290} class="result">{phase >= 2 ? SPLIT : LOAD} {t('tokens', '个 token')}</text>
         <text x={phone ? 150 : 190} y={phone ? 322 : 335} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{LOAD} → {SPLIT} + {SPLIT} {t('tokens', '个 token')}</text>
-        <rect data-redundant-copy x={phone ? 34 : 46} y={phone ? 335 : 355} width={phone ? 232 : 288} height={phone ? 85 : 100} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
+        <rect data-redundant-copy x={phone ? 34 : 46} y={phone ? 335 : 355} width={phone ? 232 : 288} height={phone ? 85 : 100} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
         <text x={phone ? 46 : 62} y={phone ? 365 : 390} class="small strong">g1 · E7′ · {t('redundant', '冗余')}</text>
         <text data-copy-load x={phone ? 46 : 62} y={phone ? 398 : 430} class="result">{phase >= 2 ? `${SPLIT} ${t('tokens', '个 token')}` : phase >= 1 ? t('copy ready', '副本就绪') : t('not placed', '尚未放置')}</text>
         <text x={phone ? 34 : 46} y={phone ? 458 : 485} class="tiny">g1 {t('keeps E8–E15 · E7′ = copy of E7', '保留 E8–E15 · E7′ = E7 的副本')}</text>

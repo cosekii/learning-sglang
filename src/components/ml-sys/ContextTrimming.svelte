@@ -143,7 +143,7 @@
           <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('WITHOUT TRIM · 32 ROUNDS', '不裁剪 · 32 轮') : t('WITH ONE TRIM · 32 ROUNDS', '裁剪一次 · 32 轮')}</text>
           <text x={x + 20} y={y + 68} class="tiny">{t('tokens sent through prefill', '送入 prefill 的 token')}</text>
-          <rect x={barX} y={y + 88} width={barMax} height="38" rx="4" fill="var(--canvas)" stroke="var(--line)" />
+          <rect x={barX} y={y + 88} width={barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
           <rect data-new-bar={panel} x={barX} y={y + 88} width={newWidth} height="38" rx="4" fill="var(--accent)" />
           {#if panel === 1}
             <rect data-shift-bar x={barX + newWidth} y={y + 88} width={phase >= 1 ? shiftedWidth : 0} height="38" fill="var(--gen)" />
@@ -172,7 +172,7 @@
           <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('ROUND 1 · NONZERO PREFIX', '第 1 轮 · 已有前缀') : t('ROUND 120 · WINDOW FULL', '第 120 轮 · 窗口装满')}</text>
           <text x={x + 20} y={y + 68} class="tiny">{t('prompt length · one shared scale', 'prompt 长度 · 同一比例')}</text>
-          <rect x={barX} y={y + 88} width={panel === 0 ? cachedWidth + newTokenWidth : barMax} height="38" rx="4" fill="var(--canvas)" stroke="var(--line)" />
+          <rect x={barX} y={y + 88} width={panel === 0 ? cachedWidth + newTokenWidth : barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
           <rect data-cached-bar={panel} x={barX} y={y + 88} width={panel === 0 || phase >= 1 ? cachedWidth : 0} height="38" rx="4" fill="var(--accent)" />
           {#if panel === 0 || phase >= 1}
             <rect data-new-tail={panel} x={barX + cachedWidth} y={y + 88} width={newTokenWidth} height="38" fill="var(--gen)" />
@@ -196,7 +196,7 @@
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('retained', '保留')} <tspan fill="var(--muted)">■</tspan> {t('dropped', '删除')} <tspan>□</tspan> {t('free', '空闲')}</text>
         <rect x={phone ? 18 : 30} y="150" width={phone ? 264 : 660} height={phone ? 440 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text x={W / 2} y="185" text-anchor="middle" class="small strong">{phase === 0 ? `${fmt(WINDOW)} / ${fmt(WINDOW)} · ${t('WINDOW FULL', '窗口装满')}` : `${fmt(RETAINED)} ${t('kept', '保留')} + ${fmt(FREE)} ${t('free', '空闲')}`}</text>
-        <rect x={W / 2 - barMax / 2} y="220" width={barMax} height="48" rx="5" fill="var(--canvas)" stroke="var(--line)" />
+        <rect x={W / 2 - barMax / 2} y="220" width={barMax} height="48" rx="5" fill="var(--bg)" stroke="var(--line)" />
         <rect data-retained-bar x={W / 2 - barMax / 2} y="220" width={retainedWidth} height="48" rx="5" fill="var(--accent)" />
         <rect data-cut-bar x={W / 2 - barMax / 2 + retainedWidth} y="220" width={phase === 0 ? cutWidth : 0} height="48" fill="var(--muted)" />
         {#if phase >= 1}
@@ -217,7 +217,7 @@
         <text x={phone ? 30 : 42} y="168" class="small strong">{t('BEFORE · positions 0–5', '裁剪前 · position 0–5')}</text>
         {#each TOKENS as token, index}
           <g data-before-token={token.id} opacity={phase >= 1 && token.removed ? 0.3 : 1}>
-            <rect x={tokenX(index)} y="185" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--canvas)' : token.id === 'SYS' || token.id === 'A' ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={token.removed ? 'var(--muted)' : token.id === 'SYS' || token.id === 'A' ? 'var(--accent)' : 'var(--gen)'} />
+            <rect x={tokenX(index)} y="185" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--bg)' : token.id === 'SYS' || token.id === 'A' ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={token.removed ? 'var(--muted)' : token.id === 'SYS' || token.id === 'A' ? 'var(--accent)' : 'var(--gen)'} />
             <text x={tokenX(index) + tokenWidth / 2} y="224" text-anchor="middle" class="tiny">{token.id}</text>
             <text x={tokenX(index) + tokenWidth / 2} y="278" text-anchor="middle" class="tiny">p{index}</text>
           </g>
@@ -228,7 +228,7 @@
           {@const afterIndex = token.removed ? index : phase >= movePhase ? shiftedIndex(index) : index}
           {#if !token.removed || phase < 1}
             <g data-after-token={token.id} data-position={afterIndex}>
-              <rect x={tokenX(afterIndex)} y="355" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--canvas)' : movePhase > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={token.removed ? 'var(--muted)' : movePhase > 0 ? 'var(--gen)' : 'var(--accent)'} />
+              <rect x={tokenX(afterIndex)} y="355" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--bg)' : movePhase > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={token.removed ? 'var(--muted)' : movePhase > 0 ? 'var(--gen)' : 'var(--accent)'} />
               <text x={tokenX(afterIndex) + tokenWidth / 2} y="394" text-anchor="middle" class="tiny">{token.id}</text>
               <text x={tokenX(afterIndex) + tokenWidth / 2} y="448" text-anchor="middle" class="tiny">p{afterIndex}</text>
             </g>
@@ -278,7 +278,7 @@
           <rect {x} {y} width={phone ? 264 : 315} height={phone ? 270 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x={x + (phone ? 132 : 157.5)} y={y + 32} text-anchor="middle" class="small strong">{panel === 0 ? t('RETAINED AFTER TRIM', '裁剪后保留') : t('PREFILL OVER 32 ROUNDS', '32 轮的 PREFILL')}</text>
           <text x={x + 20} y={y + 68} class="tiny">{panel === 0 ? t('which cache rule applies?', '各自怎样处理？') : t('which tokens are computed?', '要算哪些 token？')}</text>
-          <rect x={barX} y={y + 88} width={panel === 0 ? summaryRetainedWidth : barMax} height="38" rx="4" fill="var(--canvas)" stroke="var(--line)" />
+          <rect x={barX} y={y + 88} width={panel === 0 ? summaryRetainedWidth : barMax} height="38" rx="4" fill="var(--bg)" stroke="var(--line)" />
           {#if panel === 0}
             <rect data-prefix-cache x={barX} y={y + 88} width={prefixWidth} height="38" rx="4" fill="var(--accent)" />
             <rect data-retained-shift x={barX + prefixWidth} y={y + 88} width={shiftedWidth} height="38" fill="var(--gen)" />

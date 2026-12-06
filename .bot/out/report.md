@@ -1,3 +1,17 @@
+## 2026-12-06 15:36 PST · lane k2 · ML-127：四个组件的空态改用已定义底色
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `31d61c26`，工作树干净。最新提交已覆盖 ML-125／126，本轮按 direction 只修 P1 **ML-127**，不返工已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-127 保持开放，等协调固定复审。
+- **根因与最小修复**：`src/styles/global.css` 没有 `--canvas`，四个组件却用它给 idle、waiting、removed 或空轨道上底色，浏览器因而回退为黑色。将 `PipelineMicrobatches.svelte` 12 处、`CombinedParallelism.svelte` 4 处、`ContextTrimming.svelte` 6 处、`ExpertLoadBalancing.svelte` 1 处，共 **23 处** `var(--canvas)` 改为已有的 `var(--bg)`；该变量在 `global.css:2` 定义为 `#faf9f6`。没有新增全局变量，也没有改文字、数字、相位、ARIA、deep、MDX 或 transcript。
+- **前后探针**：`.bot/out/ml127-color-audit.mjs` 对 Ch.30 Step 5、Ch.31 Step 1、Ch.32 Step 1、Ch.34 Step 4 跑英文桌面、中文桌面、中文 390 px × direct／前步入口 × 初相／末相，前后各 **48 状态、16 张 PNG**。改前 `.bot/out/ml127-color-before/report.json` 的初相负控全部证明 `--canvas` 未定义且 idle／removed 计算为 `rgb(0, 0, 0)`；改后 `.bot/out/ml127-color-fixed/report.json` 为 `failures=[]`，所有 fill／stroke 引用均有定义，黑色回退为 **0**，负控均为 `var(--bg)` 与 `rgb(250, 249, 246)`。源码中 `var(--canvas)` 检索为 **0**。
+- **独立复核与评分**：`pstack-reviewer` 因既有模型配置 `Model not found` 未运行；general reviewer 终审 **GO、must-fix 0**，确认 23 处覆盖完整、顺序文本冷读无新增洞。由于本单元不改文字或动画，R1–R6 和原十二项不重打；文本冷读新增洞 **0**，#4 图自己说话与 #5 颜色视觉验收 **unrun**，不报 24/24，不扩成整章或协调 verdict。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留。Ch.30／31／32／34 transcript 分别为 **8／7／5／6 步、0 flags**，四份目标文件与改前逐字一致；生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。四个目标步 readability 各 **0 机械问题**；四章 `deep-check`、英文章级和中文目标步的 360／390／430 px mobile、四章 `zh-check` 均通过；`git diff --check` 通过。未跑全站回归。
+- **证据边界与剩余**：代表图 `.bot/out/ml127-color-fixed/pipeline-en-desktop-final.png`、`combined-en-desktop-initial.png`、`expert-zh-phone390-final.png`、`context-en-desktop-initial.png` 已生成；当前模型与 reviewer 均无 PNG 图像输入，未目检，不声称视觉通过。未运行真实 SGLang、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-127 留待协调复审；下一单元按 direction 回 ML-79→80 中尚无未审修复的最老一项。**
+- **复看与提交**：自起 **4771** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4771 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4771/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=5`。四个组件和本报告同批提交 `[k2] Restore neutral ML idle cell fills (ML-127)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML-127，把四个 ML Systems 组件的 23 处未定义 `var(--canvas)` 改为 `var(--bg)`，不改文字或机制。general reviewer GO，顺序文本冷读新增洞 0；build 100 页、四章 transcript／readability／deep-check／zh-check／mobile 全过。前后各 48 状态证明黑色回退从存在变为 0，空态计算色为 `rgb(250, 249, 246)`；截图在 `.bot/out/ml127-color-fixed/`，视觉冷读未做，ML-127 不自行关闭。
+
+---
+
 ## 2026-12-06 15:13 PST · lane k2 · ML-126：Chapter 27 Step 7 接入 Chapter 28
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `260742c2`，工作树干净。按本轮指示只修 P1 **ML-126**，不提前做 ML-127，不返工 ML-125 或其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-126 保持开放，等协调固定复审。

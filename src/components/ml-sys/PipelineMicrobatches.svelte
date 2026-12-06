@@ -199,7 +199,7 @@
             {@const x = phone ? 34 + slot * 116 : 300 + slot * 185}
             {@const cellY = y + (phone ? 78 : 72)}
             <text x={x + (phone ? 52 : 80)} y={cellY - 8} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `时间片 ${slot + 1}`)}</text>
-            <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 104 : 160} height={phone ? 66 : 48} rx="7" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-single-cell={`${stage}-${slot}`} data-state={state} x={x} y={cellY} width={phone ? 104 : 160} height={phone ? 66 : 48} rx="7" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 52 : 80)} y={cellY + (phone ? 40 : 30)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
@@ -223,7 +223,7 @@
             {@const value = serialValue(stage, slot)}
             {@const x = (phone ? 58 : 200) + slot * (phone ? 29 : 56)}
             <text x={x + (phone ? 12 : 25)} y={rowY - 10} text-anchor="middle" class="tiny">{slot + 1}</text>
-            <rect data-serial-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 25 : 50} height={phone ? 82 : 90} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <rect data-serial-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 25 : 50} height={phone ? 82 : 90} rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
             <text x={x + (phone ? 12 : 25)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
@@ -246,7 +246,7 @@
             {@const value = previewValue(stage, slot)}
             {@const x = (phone ? 66 : 225) + slot * (phone ? 76 : 140)}
             <text x={x + (phone ? 32 : 62)} y={rowY - 10} text-anchor="middle" class="tiny">{t(`slot ${slot + 1}`, `片 ${slot + 1}`)}</text>
-            <rect data-preview-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 64 : 125} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <rect data-preview-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 64 : 125} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
             <text x={x + (phone ? 32 : 62)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
@@ -269,7 +269,7 @@
             {@const value = pipelineValue(stage, slot)}
             {@const x = (phone ? 58 : 205) + slot * (phone ? 46 : 86)}
             <text x={x + (phone ? 20 : 39)} y={rowY - 10} text-anchor="middle" class="tiny">{slot + 1}</text>
-            <rect data-pipeline-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 40 : 78} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <rect data-pipeline-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 40 : 78} height={phone ? 82 : 90} rx="6" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
             <text x={x + (phone ? 20 : 39)} y={rowY + (phone ? 49 : 55)} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{value}</text>
           {/each}
         {/each}
@@ -290,7 +290,7 @@
           {#each serialSlotIds as slot}
             {@const state = serialFinalState(stage, slot)}
             {@const x = (phone ? 52 : 76) + slot * (phone ? 25 : 30)}
-            <rect data-compare-serial={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-compare-serial={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 10 : 13)} y={rowY + 77} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{serialFinalValue(stage, slot)}</text>
           {/each}
         {/each}
@@ -302,7 +302,7 @@
             {@const state = pipelineFinalState(stage, slot)}
             {@const group = slot - stage}
             {@const x = (phone ? 52 : 416) + slot * (phone ? 25 : 30)}
-            <rect data-compare-pipeline={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-compare-pipeline={`${stage}-${slot}`} data-state={state} x={x} y={rowY + 55} width={phone ? 21 : 26} height="32" rx="3" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 10 : 13)} y={rowY + 77} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? D.microbatches[group] : '·'}</text>
           {/each}
         {/each}
@@ -334,7 +334,7 @@
           {#each equalSlotIds as slot}
             {@const state = equalState(stage, slot)}
             {@const x = (phone ? 64 : 80) + slot * (phone ? 40 : 50)}
-            <rect data-equal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+            <rect data-equal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
             <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{equalValue(stage, slot)}</text>
           {/each}
         {/each}
@@ -345,7 +345,7 @@
           {#each unequalSlotIds as slot}
             {@const state = unequalState(stage, slot)}
             {@const x = (phone ? 64 : 416) + slot * (phone ? 40 : 50)}
-            <rect data-unequal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
+            <rect data-unequal-cell={`${stage}-${slot}`} data-state={state} x={x} y={rowY} width={phone ? 35 : 44} height="50" rx="5" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={state === 'waiting' ? '3 3' : undefined} />
             <text x={x + (phone ? 17 : 22)} y={rowY + 31} text-anchor="middle" class="result" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{unequalValue(stage, slot)}</text>
           {/each}
         {/each}
@@ -395,9 +395,9 @@
         <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 320} height={phone ? 300 : 340} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 34 : 46} y="150" class="small strong">DECODE · {t('one request', '一个请求')}</text>
         <text x={phone ? 34 : 46} y="178" class="tiny">{t('the next token depends on the current one', '下一个 token 依赖当前 token')}</text>
-        <rect data-decode-current x={phone ? 38 : 55} y="205" width="64" height="52" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <rect data-decode-current x={phone ? 38 : 55} y="205" width="64" height="52" rx="6" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
         <text x={phone ? 70 : 87} y="238" text-anchor="middle" class="result">t1</text>
-        <rect data-decode-future x={phone ? 122 : 145} y="205" width="64" height="52" rx="6" fill="var(--canvas)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray="4 3" />
+        <rect data-decode-future x={phone ? 122 : 145} y="205" width="64" height="52" rx="6" fill="var(--bg)" stroke={phase >= 2 ? 'var(--eos)' : 'var(--line)'} stroke-dasharray="4 3" />
         <text x={phone ? 154 : 177} y="238" text-anchor="middle" class="result" fill={phase >= 2 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 2 ? '?' : 't2'}</text>
         <text x={phone ? 38 : 55} y="292" class="tiny">S0 → S1</text>
         <text x={phone ? 38 : 55} y="322" class="small" opacity={phase >= 1 ? 1 : 0}>{t('t1 can advance', 't1 可以前进')}</text>
@@ -410,7 +410,7 @@
         <text x={phone ? 34 : 386} y={phone ? 508 : 178} class="tiny">{t('each existing chunk = one microbatch', '每个已有分块 = 一个 microbatch')}</text>
         {#each F as chunk, i}
           {@const x = (phone ? 34 : 386) + i * (phone ? 56 : 64)}
-          <rect data-prefill-chunk={chunk} x={x} y={phone ? 535 : 205} width={phone ? 50 : 58} height="52" rx="5" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? undefined : '3 3'} />
+          <rect data-prefill-chunk={chunk} x={x} y={phone ? 535 : 205} width={phone ? 50 : 58} height="52" rx="5" fill={phase >= 3 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 3 ? undefined : '3 3'} />
           <text x={x + (phone ? 25 : 29)} y={phone ? 568 : 238} text-anchor="middle" class="result">{phase >= 3 ? chunk : '·'}</text>
         {/each}
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
@@ -420,7 +420,7 @@
               {@const group = slot - stage}
               {@const state = group >= 0 && group < F.length ? 'compute' : 'idle'}
               {@const x = (phone ? 64 : 416) + slot * (phone ? 40 : 48)}
-              <rect data-prefill-cell={`${stage}-${slot}`} data-state={state} x={x} y={(phone ? 615 : 285) + stage * 55} width={phone ? 35 : 42} height="38" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
+              <rect data-prefill-cell={`${stage}-${slot}`} data-state={state} x={x} y={(phone ? 615 : 285) + stage * 55} width={phone ? 35 : 42} height="38" rx="4" fill={state === 'compute' ? 'var(--accent-soft)' : 'var(--bg)'} stroke={state === 'compute' ? 'var(--accent)' : 'var(--line)'} />
               <text x={x + (phone ? 17 : 21)} y={(phone ? 640 : 310) + stage * 55} text-anchor="middle" class="tiny" fill={state === 'idle' ? 'var(--muted)' : 'var(--fg)'}>{state === 'compute' ? F[group] : '·'}</text>
             {/each}
           {/each}
