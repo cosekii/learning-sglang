@@ -1,3 +1,16 @@
+## 2026-12-06 05:40 PST · lane k2 · ML Systems Chapter 1 补 Benchmark 课程延伸阅读
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `ffc1de52`，工作树干净；已先 fast-forward 到 lane d 的新提交。direction 没有晚于 04:52 的条目，也没有点名尚无未审修复的 P1。ML-78→80 与 ML-70／71／72／73／74／77 继续保留已推待审状态，不返工、不自行关闭。按一章一轮的课程链接规则，本轮只给 ready 的 Chapter 1 补链接，不给 ML 34 加步，不另开新章，不碰 ML-106／107。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
+- **修改**：英文和中文出处末尾分别加入 zero-to-sglang Part I Chapter 5「Introduction to Benchmark／Benchmark 入门」的延伸阅读链接。`docs/z2s-map.md` 的 P1.5 行明确对应 ML Sys 1 的 TTFT、ITL、TPOT、E2E、P50、P99、Throughput 和 Goodput。新增链接与原有内联出处同文同址，只把章末延伸阅读补齐。未改八个步骤、captions、舞台、动画、数字、deep、评分或章节导航。英文链接和中文链接均返回 HTTP **200**。
+- **独立复核**：general reviewer 对实际 diff、transcript、课程页面和对照表给出 **GO，must-fix 0**。链接位于 Course baseline／课程基线之后、对应 details 关闭前，没有扩大课程覆盖范围或实测声明。这是作者材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **99 页**通过。每次 transcript 都显式使用 `http://localhost:4750/learning-sglang`，stdout 均为 `01-measure-inference: 8 steps`；最后两次文件一致，**8 步、0 flags**，SHA-256 均为 `c8a52447f7bde95cfca7e353e5694698ad709d611805d733de1377a7da44e96a`。全章 readability **8 步、0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 01`、正确 4750 地址的 zh-check、英中全章 360／390／430 px mobile 和 `git diff --check` 全过。生成器只删去 Voxt 25／28 draft 行，已按要求还原 `transcript/README.md`，最终该文件无 diff。未跑全站回归。
+- **链接呈现检查**：真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，两例的最后一条课程链接均为目标 Benchmark 页面，counter 为 `08/08`、phase 为 `4/4`、链接可见、页面横溢为 0。代表图 `.bot/out/ml01-link-audit/source-en-1440.png` 和 `source-zh-390.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过。
+- **记录与边界**：本轮修复 review finding **0**、关闭 finding **0**，分数不变；ML-78／79／80 及其他待审项保持原状态。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4750** dev server 已停止，本轮浏览器已关闭；PPID-1 headless Chrome 无残留，其他 lane 的进程未动。复看前运行 `npx astro dev --background --port 4750 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4750/learning-sglang/ml-sys/ch/01-measure-inference/?step=8`，再展开出处面板。提交 `[k2] Link ML 1 to the benchmark course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 1 章补上英中「Benchmark 入门」延伸阅读，未改八步内容或评分。独立 reviewer GO、must-fix 0；build 99 页、transcript 正确地址重生成且两次同 SHA、readability／deep-check／zh-check／英中 mobile 全过。两个课程链接均 HTTP 200，英中出处面板的目标链接可见且页面横溢为 0。截图在 `.bot/out/ml01-link-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 05:30 PST · lane k2 · ML Systems Chapter 5 补 zero-to-sglang 延伸阅读
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `ad2ce0c4`，工作树干净。direction 没有晚于 04:52 的条目。ML-78→80 与 ML-70／71／72／73／74／77 已有指定的已推未审修复，提交均存在，不返工、不自行关闭。按一章一轮的课程链接规则，本轮只给 ready 的 Chapter 5 补链接，不给 ML 34 加步，不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。

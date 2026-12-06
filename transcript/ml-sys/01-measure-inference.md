@@ -236,3 +236,5 @@ The 250 ms value is a constructed example from [zero-to-sglang Part I Chapter 5:
 Scope: this chapter defines the core latency metrics, nearest-rank P50 and P99, request throughput and Goodput, then compares two constructed batches on shared scales. It leaves out workload selection, warm-up, token throughput and a general SLA framework. Step 8's deep dive explains why its single E2E target is constructed. Chapter 14 continues with controlled profiling rather than duplicating those topics here. Source-plan alignment: this chapter keeps its constructed batches with zero-to-sglang and *Inference Engineering*. `Awesome-ML-SYS-Tutorial/sglang/sglang-omni/batch.md` and `cpu-first-class-citizen-zh.md` instead supply Chapter 14 Step 7 deep's background on independent repeats, spread and CPU-contention controls.
 
 Course baseline: `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+Further reading: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html).
