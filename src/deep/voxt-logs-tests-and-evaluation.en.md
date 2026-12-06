@@ -88,21 +88,21 @@ Where the app writes down what it did — and what it never writes down.
 
 ## Step 5 · Logs: the app's diary
 
-> **In one line:** The app keeps the newest 2,000 lines of what it did, rotated into capped files — with keys, tokens and your words kept out — and a bug report packs a diagnostics zip that holds no words you said.
+> **In one line:** The app keeps the newest 2,000 lines of what it did, rotated into capped files; keys, tokens and passwords are always redacted, and your words enter only when text logging is on, so a diagnostics zip holds no words you said only while that switch is off.
 
 ### On the stage
 
 - Three diary lines arrive, newest first: a session saved, a slow helper answer, a session started (constructed; the format is the code's).
 - The newest 2,000 lines stay in memory; older ones roll off.
 - Three files — `voxtnew.log`, `.1`, `.2` — each capped at 5 MB, two old ones kept.
-- An Authorization line lands whole, and the strike then lands on it: keys, tokens and passwords never reach the diary; your words are off by default.
-- REPORT A BUG packs a diagnostics .zip: diagnostics.txt + settings + the logs, no words you said; the issue text is cut to 5,000 runes.
+- An Authorization line lands whole, and the strike then lands on it: keys, tokens and passwords never reach the diary; your words are written only when text logging is on.
+- REPORT A BUG packs a diagnostics .zip: diagnostics.txt (no words you said), settings.json and the logs (keys redacted). Text logging is off by default, so the logs keep lengths and timings; the last phase turns it on, and the zip's log files — and so the zip — can then carry your words.
 
 ### The diary, in code
 
-The log service is an in-memory ring of the newest 2,000 lines, written to `voxtnew.log` plus two rotated files by a dedicated goroutine so appending never blocks on the disk (`Voxt/internal/logs/logs.go:28-37,64-74`). Files rotate at 5 MB and two old ones are kept (`logs.go:32-33,67-70,224-230`); when the writer falls behind, lines miss the file but not the ring, and a later warning line says how many (`logs.go:85-88,200-201`). Every line passes a redaction filter before it reaches the panel, a file or a bundle — keys, tokens and proxy passwords never arrive (`logs.go:13,93-95`). Speech content is off by default; a privacy switch turns it on (`Voxt/docs/manual-test.md`). Levels are inferred from each line's text (`logs.go:267-276`), and the line format on the stage follows `logs.go:167`. Beside `voxtnew.log`, the same folder holds `helper.log` (the helper's side) and `crash.log` with Go panic stacks (manual-test.md, where-to-look table); the logs panel opens with ⇧⌘L.
+The log service is an in-memory ring of the newest 2,000 lines, written to `voxtnew.log` plus two rotated files by a dedicated goroutine so appending never blocks on the disk (`Voxt/internal/logs/logs.go:28-37,64-74`). Files rotate at 5 MB and two old ones are kept (`logs.go:32-33,67-70,224-230`); when the writer falls behind, lines miss the file but not the ring, and a later warning line says how many (`logs.go:85-88,200-201`). Every line passes a redaction filter before it reaches the panel, a file or a bundle — keys, tokens and proxy passwords never arrive (`logs.go:13,93-95`). Text is the switch's subject: `Privacy.LogText` (Settings' "Write text to the log", off by default) makes the session's `logText` helper return the quoted text; off, it logs only the character count (`Voxt/internal/settings/settings.go:107-110`, `Voxt/internal/session/run.go:170-176`). Levels are inferred from each line's text (`logs.go:267-276`), and the line format on the stage follows `logs.go:167`. Beside `voxtnew.log`, the same folder holds `helper.log` (the helper's side) and `crash.log` with Go panic stacks (manual-test.md, where-to-look table); the logs panel opens with ⇧⌘L.
 
-The bundle zips `diagnostics.txt` — version, helper state, machine, self-check results, with a comment noting it holds nothing the user said or wrote — plus `settings.json` and every log file (`Voxt/settings_about_controller.go:61-92,174-216`). Report bug opens a prefilled issue whose body truncates the diagnostics to 5,000 runes (`settings_about_controller.go:265-304`). The About page also runs self-checks — library, helper, data folder, models, microphone and Accessibility permissions (`settings_about_controller.go:109-171`).
+The bundle zips `diagnostics.txt` — version, helper state, machine, self-check results, with a comment noting it holds nothing the user said or wrote — plus `settings.json` and every log file (`Voxt/settings_about_controller.go:61-92,174-216`). So `diagnostics.txt` itself holds no speech; the log files inside the zip follow the text-logging switch: off, they carry lengths and timings; on, they can carry the user's words. Report bug opens a prefilled issue whose body truncates the diagnostics to 5,000 runes (`settings_about_controller.go:265-304`). The About page also runs self-checks — library, helper, data folder, models, microphone and Accessibility permissions (`settings_about_controller.go:109-171`).
 
 Not on the stage: the slow-call traces — the app logs helper calls slower than 500 ms, the helper its own slower than 250 ms, so two lines tell where a call waited (`Voxt/docs/helper-protocol.md`).
 

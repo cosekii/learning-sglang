@@ -8174,3 +8174,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：**Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 复审修正 **Voxt-65** 三项：Step 1 双语 deep 的图上描述删掉已不在台上的加载／常驻句；11 文件完成条件限定为全新安装，并写明后来任务跳过 VAD、只校验模型九个；探针扩成 18 runs／36 状态的英中桌面与中文 390 × 直开与前一步矩阵，并新增全新安装范围断言，`ALL PASS`。build 97 页、transcript 0 flags、readability／deep-check 11／zh-check／mobile 全过。视觉 R6 与 #4／#5 仍 unrun，Voxt-65 不关闭；下一单元 Voxt-66。
+
+## 2026-12-06 · lane d · 复审修正：Voxt-66（Ch.16 Step 5 诊断 zip 的「没有你说的话」被文字记录开关反驳）
+
+- **触发与范围**：quality `voxt-1205-2217` 的 **Voxt-66（P0）**：Ch.16 Step 5 的 caption 与 zip 写 `Keys and your words stay out`／`no words you said`，但 zip 包含全部日志，deep 同节又承认隐私开关可让语音内容进入日志。开始 HEAD＝`origin/tutorials`＝`26212612`，工作树干净。只改本章组件、双语 deep、MDX、生成 transcript 和本报告。
+- **① 事实与源码口径**：pinned `a6e2fc6d` 证明三件事：日志每行都过 `redact.Text`，钥匙、令牌、代理密码始终打码（`Voxt/internal/logs/logs.go:13,93-95`）；文字由 `Privacy.LogText` 决定（`Voxt/internal/settings/settings.go:107-110`），会话 `logText` 打开时返回带引号的原文、关着只记字符数（`Voxt/internal/session/run.go:170-176`）；诊断包 = `diagnostics.txt`（明确不含用户说过或写过的内容，`Voxt/settings_about_controller.go:60-61`）+ `settings.json` + 所有日志（`settings_about_controller.go:174-216`）。所以「没有你说的话」只对 `diagnostics.txt` 无条件成立，整个 zip 只在文字记录关着时成立。
+- **② 舞台**：Step 5 由 6 相扩到 7 相（`PHASE_COUNTS[4]` 6→7，桌面 H 500→540，`motionFrames` 第 6 相后补一帧同框）。phase 4 的钥匙行改「你说的话只在打开文字记录时才写进日志」；phase 5 的 zip 框写 `diagnostics.txt · no words you said`、`settings.json · logs/ · keys redacted`、`text logging off (default): logs keep lengths, not words`；phase 6 同一框变红、只把最后一行换成 `text logging ON: the zip can carry your words`，作为开关打开时的反例。桌面与手机同构。
+- **③ 同步材料**：caption 改「日记不让钥匙进来。你说的话要打开文字记录才出现。」；ARIA 与双语 deep 的 Step 5「一句话／On the stage／代码里的日记」写明 `LogText` 开关、`logText` 只记字符数、`diagnostics.txt` 本身不含说话内容、包里的日志跟着开关；MDX 中英第 5 步段落补 `privacy.logText` 与同一条 zip 反例。重生成 transcript。
+- **验证**：`npx astro build` **97 页**；`BOOK=voxt ONLY=16 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 6 步 0 flag；`readability` 6 步 0 问题；`BOOK=voxt deep-check 16` ok；`zh-check` all clear；`mobile` 全章与 `STEP=5 LANG=zh` 在 360／390／430 px 均 no layout breaks，字号门通过。新写 `.bot/out/voxt66-check.mjs`：Deep／MDX／舞台断言 `LogText` 与 zip 反例存在；DOM 矩阵覆盖 Step 5 × English desktop／中文 desktop／中文 390 × 直开与前一步 = **6 runs、18 状态**（phase 0／5／6），断言 phase 5 是默认关（`diagnostics.txt` 没词、钥匙打码），phase 6 是打开反例，`ALL PASS`；截图与 `report.json` 在 `.bot/out/voxt66-matrix/`。
+- **边界与未闭环**：本模型无图像输入，**视觉 R6 与 #4／#5 仍 unrun**，DOM 矩阵与 mobile 不能替代截图冷读；需要可读图的复审或主人目检 `.bot/out/voxt66-matrix/` 的 p0／p5／p6。未跑真实 Voxt、模型、日志抓取、应用更新、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`，临时 `astro.config.laned.mjs` 已删，自起 Chrome 已清。
+- **下一步**：**Voxt-67（设置页对象不变值）→ Voxt-68→69→70→71→72**，随后按 direction；一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-66**：Ch.16 Step 5 把「钥匙和你说的话都进不去」拆成「钥匙始终打码、文字只在 `Privacy.LogText` 打开时进日志、`diagnostics.txt` 本身不含说话内容」，并在第 7 相画开关打开时诊断包可能带上你说的话的反例；caption／ARIA／双语 deep／MDX 与 transcript 同步。build 97、transcript 0 flags、readability／deep-check 16／zh-check／mobile 全过，6 runs／18 状态 DOM 矩阵 `ALL PASS`。视觉 R6 与 #4／#5 仍 unrun；下一单元 Voxt-67。
