@@ -4,8 +4,8 @@
 
 ### On the stage
 
-- The input is one constructed request: user text `What is 2 + 3?` plus `agent_name = tool_agent`. The same `r1` continues through this chapter.
-- The record appears in execution order. A is the model call `add(2, 3)`, T is the tool result `5`, and B is the model answer `2 + 3 = 5`. Blue marks model output; orange marks the tool result.
+- The input is one constructed request: user text `What is 390 + 1?` plus `agent_name = tool_agent`. The same `r1` continues through this chapter.
+- The record appears in execution order. A is the model call `add(390, 1)`, T is the tool result `391`, and B is the model answer `390 + 1 = 391`. Blue marks model output; orange marks the tool result.
 - `AgentLoopWorker` reads the registry, a name-to-loop lookup. `tool_agent` selects `ToolAgentLoop`, which owns `r1`'s interaction record.
 - The responsibility panels divide the work on that same record. `ToolAgentLoop` parses A, runs the tool, appends T, and tracks turns and the response mask. `SGLangRollout` generates A and B through `prompt_ids → response_ids`.
 - The two final rules are alternatives. A missing `agent_name` field becomes `single_turn_agent`; an unregistered name fails an assert instead of silently using that default.
@@ -16,18 +16,18 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| A | First model output: a request to call the tool | Constructed: `add(2, 3)` |
-| T | Tool result appended between the model calls | Constructed: `5` |
-| B | Second model output: the answer to the user | Constructed: `2 + 3 = 5` |
+| A | First model output: a request to call the tool | Constructed: `add(390, 1)` |
+| T | Tool result appended between the model calls | Constructed: `391` |
+| B | Second model output: the answer to the user | Constructed: `390 + 1 = 391` |
 | `agent_name` | Registry key supplied by the request | Constructed: `tool_agent` |
 
 ### The record on the stage
 
 | Entry | Producer | Content | Next consumer |
 |---|---|---|---|
-| A | `SGLangRollout` | `add(2, 3)` | `ToolAgentLoop` parses it in Step 3 |
-| T | The constructed tool | `5` | `ToolAgentLoop` appends it in Step 4 |
-| B | `SGLangRollout` | `2 + 3 = 5` | The loop checks it for another tool call in Step 5 |
+| A | `SGLangRollout` | `add(390, 1)` | `ToolAgentLoop` parses it in Step 3 |
+| T | The constructed tool | `391` | `ToolAgentLoop` appends it in Step 4 |
+| B | `SGLangRollout` | `390 + 1 = 391` | The loop checks it for another tool call in Step 5 |
 
 The text record is a teaching example, not a measured trajectory or a tokenizer run. Later steps replace these three readable entries with their constructed token IDs while keeping the same A, T and B identities.
 
@@ -81,14 +81,16 @@ A contains one tool call. The next step creates and executes the tool instance, 
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:43-104` and `tool_agent_loop.py:59-78`; the loss consumer is in `verl/workers/actor/dp_actor.py:352-434` and `verl/trainer/ppo/core_algos.py:686-714,722-795`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`.
 
-## Step 3 · Execute, release, or stop
+## Step 3 · Parse add(390, 1), execute, release
 
-**One sentence.** A produces one tool call whose created instance is released in `finally`; a tool exception stops the loop before that iteration's tool responses are appended.
+**One sentence.** The parser turns A's text into a concrete calculator call, the constructed tool returns `"391"` and two symbolic T IDs, and the created instance is released in `finally`.
 
 ### On the stage
 
-- A is already appended with mask 1. The parser reads this model span and produces one `FunctionCall`.
-- The successful path is `tool.create()` → instance `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → a gathered tool response.
+- A is already appended with mask 1. The constructed parser input is the decoded text `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>`.
+- The parser produces `FunctionCall(name="add", arguments='{"a": 390, "b": 1}')`. `name` selects the calculator, and `arguments` is a JSON string, not a placeholder or an already parsed object.
+- The successful path is `tool.create()` → instance `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → `{ role: "tool", content: "391" }` gathered as this iteration's result.
+- The success card then shows `chat template → T0 T1`. These are two constructed symbolic IDs for the string `"391"`; no tokenizer ran. Step 4 expands the template and prefix slicing.
 - Release is conditional on having both a tool and a created instance ID. It is not general loop-exit cleanup.
 - The dashed branch is a separate alternative, not another event in the successful request. If `execute` throws, `finally` still releases the created `i`; `_call_tool` returns the exception, `asyncio.gather` collects it, and `run` breaks.
 - That exception branch does not tokenize or append this iteration's tool responses. A remains in the record.
@@ -103,8 +105,17 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{break before tool-
 | $i$ | Instance returned by `tool.create()` | Constructed instance |
 | $R$ | Results gathered from this iteration's tool calls | Pinned `asyncio.gather` |
 | A | Model span already in the record | Step 2: 3 IDs, mask 1 |
+| T | Tool-response IDs after the chat template | Constructed: `[T0, T1]` for `"391"` |
 
 ### The numbers on the stage
+
+| Stage of the same constructed r1 | Concrete value |
+|---|---|
+| Decoded A text | `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>` |
+| Parsed `FunctionCall` | `name="add"`, `arguments='{"a": 390, "b": 1}'` |
+| Calculator result | $390+1=391$ |
+| Returned record | `{ role: "tool", content: "391" }` |
+| Symbolic T IDs | `[T0, T1]`, two IDs |
 
 This example has one parsed call and one created instance. With parallel calls, any returned `Exception` prevents all of that iteration's tool responses from being appended, including successful sibling responses.
 
@@ -112,9 +123,9 @@ The displayed `finally` covers the success path and the caught-exception path af
 
 ### Next
 
-The successful tool response now needs token IDs. The next step checks the strict fit, appends T with mask 0, and reuses S1 for B.
+The next step takes these T0 and T1 IDs, expands their template and prefix slicing, checks the strict fit, appends T with mask 0, and reuses S1 for B.
 
-Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:92-106,136-166`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`.
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_parser.py:29-40,87-107` and `tool_agent_loop.py:92-121,136-166`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`.
 
 ## Step 4 · Append T, then reuse S1 for B
 

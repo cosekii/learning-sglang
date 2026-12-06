@@ -872,6 +872,9 @@ const AGENT_A = ['A0', 'A1', 'A2'];
 const AGENT_T = ['T0', 'T1'];
 const AGENT_B = ['B0', 'B1', 'B2', 'B3'];
 const AGENT_RESPONSE_LENGTH = 12;
+const AGENT_TOOL_LEFT = 390;
+const AGENT_TOOL_RIGHT = 1;
+const AGENT_TOOL_RESULT = AGENT_TOOL_LEFT + AGENT_TOOL_RIGHT;
 const AGENT_BATCH_SECOND_REAL_TOKENS = 6;
 const AGENT_BATCH_ROWS = 2;
 const AGENT_REAL_IDS = [...AGENT_A, ...AGENT_T, ...AGENT_B];
@@ -887,6 +890,7 @@ const AGENT_ATTENTION = [
 ];
 const AGENT_FINAL_MASK = AGENT_RAW_MASK.map((value, i) => AGENT_ATTENTION[i] ? value : 0);
 const AGENT_NUM_TURNS = 1 + 2 + 1;
+if (AGENT_TOOL_RESULT !== 391) throw new Error('AgentLoop calculator example must return 391');
 if (AGENT_REAL_IDS.length !== 9 || AGENT_FINAL_MASK.length !== AGENT_RESPONSE_LENGTH) {
   throw new Error('AgentLoop example must contain nine real tokens in twelve response cells');
 }
@@ -905,6 +909,9 @@ export const AGENT_LOOP = {
   T: AGENT_T,
   B: AGENT_B,
   responseLength: AGENT_RESPONSE_LENGTH,
+  leftOperand: AGENT_TOOL_LEFT,
+  rightOperand: AGENT_TOOL_RIGHT,
+  toolResult: AGENT_TOOL_RESULT,
   realIds: AGENT_REAL_IDS,
   responseIds: [...AGENT_REAL_IDS, ...Array(AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length).fill('pad')],
   rawMask: AGENT_RAW_MASK,

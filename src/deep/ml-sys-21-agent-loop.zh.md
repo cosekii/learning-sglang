@@ -4,8 +4,8 @@
 
 ### 图上是什么
 
-- 输入是一个构造请求：用户文本 `What is 2 + 3?` 和 `agent_name = tool_agent`。本章后续一直使用同一个 `r1`。
-- 记录按执行顺序出现。A 是模型发起的调用 `add(2, 3)`，T 是工具结果 `5`，B 是模型回答 `2 + 3 = 5`。蓝色表示模型输出，橙色表示工具结果。
+- 输入是一个构造请求：用户文本 `What is 390 + 1?` 和 `agent_name = tool_agent`。本章后续一直使用同一个 `r1`。
+- 记录按执行顺序出现。A 是模型发起的调用 `add(390, 1)`，T 是工具结果 `391`，B 是模型回答 `390 + 1 = 391`。蓝色表示模型输出，橙色表示工具结果。
 - `AgentLoopWorker` 查询 registry，也就是名字到 loop 的对照表。`tool_agent` 选中 `ToolAgentLoop`，由它管理 `r1` 的交互记录。
 - 职责面板处理同一份记录。`ToolAgentLoop` 解析 A、调用工具、加入 T，并记录轮次和 response mask。`SGLangRollout` 通过 `prompt_ids → response_ids` 生成 A 和 B。
 - 最后两条是不同输入的规则。没有 `agent_name` 字段时填入 `single_turn_agent`；名字未注册则触发 assert，不会悄悄套用默认值。
@@ -16,18 +16,18 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| A | 第一段模型输出：请求调用工具 | 本例构造：`add(2, 3)` |
-| T | 两次模型调用之间加入的工具结果 | 本例构造：`5` |
-| B | 第二段模型输出：给用户的回答 | 本例构造：`2 + 3 = 5` |
+| A | 第一段模型输出：请求调用工具 | 本例构造：`add(390, 1)` |
+| T | 两次模型调用之间加入的工具结果 | 本例构造：`391` |
+| B | 第二段模型输出：给用户的回答 | 本例构造：`390 + 1 = 391` |
 | `agent_name` | 请求提供的 registry 键 | 本例构造：`tool_agent` |
 
 ### 图上的记录
 
 | 条目 | 生产者 | 内容 | 下一个消费者 |
 |---|---|---|---|
-| A | `SGLangRollout` | `add(2, 3)` | 第 3 步由 `ToolAgentLoop` 解析 |
-| T | 构造的工具 | `5` | 第 4 步由 `ToolAgentLoop` 加入记录 |
-| B | `SGLangRollout` | `2 + 3 = 5` | 第 5 步由 loop 检查是否还有工具调用 |
+| A | `SGLangRollout` | `add(390, 1)` | 第 3 步由 `ToolAgentLoop` 解析 |
+| T | 构造的工具 | `391` | 第 4 步由 `ToolAgentLoop` 加入记录 |
+| B | `SGLangRollout` | `390 + 1 = 391` | 第 5 步由 loop 检查是否还有工具调用 |
 
 这份文字记录是教学构造例，不是实测 trajectory 或 tokenizer 的运行结果。后续步骤把三个可读条目换成构造的 token ID，但 A、T、B 的身份不变。
 
@@ -81,14 +81,16 @@ A 里有一个工具调用。下一步创建并执行工具实例，在 `finally
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:43-104` 和 `tool_agent_loop.py:59-78`；loss 消费者见 `verl/workers/actor/dp_actor.py:352-434` 和 `verl/trainer/ppo/core_algos.py:686-714,722-795`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`。
 
-## 第 3 步 · 执行、释放，或停止
+## 第 3 步 · 解析 add(390, 1)，执行并释放
 
-**一句话。** A 产生一个工具调用，已创建的实例在 `finally` 中释放；工具异常会在本轮工具结果追加前停止循环。
+**一句话。** parser 把 A 的文本变成具体的计算器调用，构造工具返回 `"391"` 和两个符号 T ID，已创建的实例在 `finally` 中释放。
 
 ### 图上是什么
 
-- A 已经以 mask 1 加入记录。解析器读取这段模型输出，得到一个 `FunctionCall`。
-- 成功路径是 `tool.create()` → 实例 `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → 汇总工具结果。
+- A 已经以 mask 1 加入记录。构造的 parser 输入是解码文本 `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>`。
+- parser 生成 `FunctionCall(name="add", arguments='{"a": 390, "b": 1}')`。`name` 选择计算器，`arguments` 是 JSON 字符串，不是占位符或已经解析好的对象。
+- 成功路径是 `tool.create()` → 实例 `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → 本轮汇总结果 `{ role: "tool", content: "391" }`。
+- 成功卡接着展示 `chat template → T0 T1`。这两个符号 ID 对应字符串 `"391"`，没有运行 tokenizer。第 4 步展开模板和前缀切片。
 - 只有 tool 和已创建的实例 ID 都存在时才释放。这不是整个 loop 结束时的统一清理。
 - 虚线分支是另一种情况，不是成功请求里的又一个事件。若 `execute` 抛出异常，`finally` 仍释放已创建的 `i`；`_call_tool` 返回异常，`asyncio.gather` 收集它，`run` 停止。
 - 异常分支不再编码或追加本轮工具结果，A 仍保留在记录里。
@@ -103,8 +105,17 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 | $i$ | `tool.create()` 返回的实例 | 本例构造的实例 |
 | $R$ | 本轮工具调用汇总的结果 | 固定实现的 `asyncio.gather` |
 | A | 已在记录里的模型片段 | 第 2 步：3 个 ID，mask 1 |
+| T | 经过 chat 模板后的工具结果 ID | 本例构造：`"391"` 对应 `[T0, T1]` |
 
 ### 代入图上的数
+
+| 同一个构造 r1 的阶段 | 具体值 |
+|---|---|
+| A 的解码文本 | `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>` |
+| 解析出的 `FunctionCall` | `name="add"`、`arguments='{"a": 390, "b": 1}'` |
+| 计算器结果 | $390+1=391$ |
+| 返回记录 | `{ role: "tool", content: "391" }` |
+| 符号 T ID | `[T0, T1]`，共 2 个 |
 
 本例解析出 1 个调用，创建 1 个实例。并行调用时，只要有一个结果是 `Exception`，本轮所有工具结果都不追加，包括其他成功调用的结果。
 
@@ -112,9 +123,9 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 
 ### 接下来
 
-成功的工具结果需要变成 token ID。下一步检查严格的容量条件，以 mask 0 加入 T，再复用 S1 生成 B。
+下一步使用这里的 T0、T1，展开模板和前缀切片，检查严格容量条件，以 mask 0 加入 T，再复用 S1 生成 B。
 
-来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:92-106,136-166`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`。
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_parser.py:29-40,87-107` 和 `tool_agent_loop.py:92-121,136-166`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:752-766,797-833`。
 
 ## 第 4 步 · 加入 T，再复用 S1 生成 B
 
