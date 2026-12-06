@@ -308,7 +308,7 @@
           <line x1={44 + cursorIdx * (368 / TRACE_LAST)} y1="90" x2={44 + cursorIdx * (368 / TRACE_LAST)} y2="312" stroke="var(--fg)" stroke-width="1.5" />
           <text x="20" y="340" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
           <text x="20" y="362" class="detail">{t(`speech = ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `说话 = 高出 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
-          <text x="20" y="384" class="mono">{t(`bar ${SAMPLE_MS} ms · arm once · +3 × ${SAMPLE_MS} ms = 300 ms at bar 4`, `每根 ${SAMPLE_MS} 毫秒 · 预备一次 · 加 3 次 ${SAMPLE_MS} = 300 毫秒（第 4 根）`)}</text>
+          <text x="20" y="384" class="mono">{t(`bar ${SAMPLE_MS} ms · first over bar arms · 3 more pass the ${VOXT_QUIET_SPEECH_HOLD_MS} ms hold (4th bar)`, `每根 ${SAMPLE_MS} 毫秒 · 第一根只预备 · 再过 3 根越过 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒（第 4 根）`)}</text>
           {#if quietMin >= 5}
             <rect x="480" y="120" width="220" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="496" y="148" class="label">{t('The meeting ended?', '会议结束了？')}</text>
@@ -341,7 +341,7 @@
           <line x1={30 + cursorIdx * (240 / TRACE_LAST)} y1="84" x2={30 + cursorIdx * (240 / TRACE_LAST)} y2="276" stroke="var(--fg)" stroke-width="1.5" />
           <text x="15" y="300" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
           <text x="15" y="322" class="detail">{t(`${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `高出底噪 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
-          <text x="15" y="344" class="mono">{t(`bar ${SAMPLE_MS} ms · 4 bars → 300 ms`, `每根 ${SAMPLE_MS} 毫秒；4 根到 300 毫秒`)}</text>
+          <text x="15" y="344" class="mono">{t(`bar ${SAMPLE_MS} ms · arm, then 3 bars ≥ ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `每根 ${SAMPLE_MS} 毫秒；先预备，再过 3 根到 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
           {#if quietMin >= 5}
             <rect x="15" y="360" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="386" class="label">{t('The meeting ended?', '会议结束了？')}</text>

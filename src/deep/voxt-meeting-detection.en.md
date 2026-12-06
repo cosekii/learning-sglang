@@ -87,7 +87,7 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 - A constructed volume trace is revealed as a cursor crosses it, under two lines: the room floor and `floor + 8 dB`.
 - The floor is recomputed at every sample as the 20th percentile of the last 30 s (the low 20% mark). This constructed window assumes the 30 s before it were a quiet room at 0 dB, so the floor is 0 dB and the line is 8 dB. Each bar is one 100 ms level.
-- The first over-line sample only arms the rule; the next three add 100 ms each, so the fourth reaches 300 ms at index 7 and is the only speech sample. The quiet timer starts at 0 there and counts up to 5 min. A low sample returns false and never is speech.
+- The first over-line sample only arms the rule; the next three add 100 ms each, so the fourth bar passes the 250 ms hold with 300 ms of binned time at index 7 and is the only speech sample. The quiet timer starts at 0 there and counts up to 5 min. A low sample returns false and never is speech.
 - The isolated spike before the run, and the one during the quiet, are loud but not speech.
 - At 5 minutes the card asks whether the meeting ended and offers `Stop recording`.
 - Three footnotes: the microphone alone sits at −32 to −42 dBFS; false detections per 1000 minutes are 352 at 6 dB and 7 at 8 dB; 1200 simulated 5-minute runs had no false positive and 15 dB speech was heard within 5 s.
@@ -96,7 +96,7 @@ Once a meeting is recording, Voxt also has to tell when it is over. Step 4 shows
 
 $$ \text{floor}(t) = \text{20th percentile of the levels in } [t-30\text{s}, t] $$
 $$ \text{speech}(t) \iff \text{level} \ge \text{floor} + 8\text{ dB for } 0.25\text{ s, through gaps} \le 0.3\text{ s} $$
-$$ 3 \times 100\text{ ms} = 300\text{ ms} \ge 250\text{ ms} $$
+$$ 3 \times 100\text{ ms} = 300\text{ ms (grid)} \ge 250\text{ ms (hold)} $$
 $$ \text{ask ended} \iff \text{no speech for } 300\text{ s} $$
 
 ### The numbers on the stage
