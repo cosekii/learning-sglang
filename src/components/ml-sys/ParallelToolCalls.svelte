@@ -40,7 +40,7 @@
     mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
     foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
     mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
-    phaseCount: 6, desktopH: 690, phoneH: 950,
+    phaseCount: 6, desktopH: 700, phoneH: 950,
   }, {
     caption: 'A fails, but finally releases both created instances. The gathered tool block is not appended.',
     captionZh: 'A 失败，finally 仍释放两个已创建实例。整组工具结果都不追加。',
@@ -309,8 +309,9 @@
             <text x="80" y="528" class="code">{t('one tool block · call order = [TA0,TA1] + [TB0,TB1] · 2+2 = 4', '一个工具块 · 调用顺序 = [TA0,TA1] + [TB0,TB1] · 2+2 = 4')}</text>
             <text x="80" y="550" class="code">{t('response_length = 12 · configured response budget · worker pads to 12', 'response_length = 12 · 配置 response 预算 · worker 最终补到 12')}</text>
             <text data-fit-check x="80" y="572" class="code">{t('3+(2+2)=7<12 · strict <: append · ≥12: no append', '3+(2+2)=7<12 · 严格小于才追加 · ≥12 不追加')}</text>
-            <text data-token-order x="80" y="596" class="code">TA0, TA1, TB0, TB1 · mask 0, 0, 0, 0</text>
-            <text x="80" y="620" class="code">user_turns: 0 → 1</text>
+            <text data-token-order x="80" y="592" class="code">TA0, TA1, TB0, TB1 · raw response_mask = [0,0,0,0]</text>
+            <text data-loss-consumer x="80" y="616" class="code">{t('raw response_mask → final response_mask → training loss · tool 0 = excluded', '原始 response_mask → 最终 response_mask → 训练 loss · 工具 0 不参与')}</text>
+            <text x="80" y="640" class="code">user_turns: 0 → 1</text>
           </g>
         {:else}
           <rect x="25" y="90" width="250" height="170" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -351,9 +352,9 @@
             <text x="27" y="762" class="code">{t('response_length = 12 · configured', 'response_length = 12 · 配置预算')}</text>
             <text x="27" y="784" class="code">{t('response budget · worker pads to 12', 'response 预算 · worker 最终补到 12')}</text>
             <text data-fit-check x="27" y="806" class="code">{t('3+(2+2)=7<12 · strict <: append', '3+(2+2)=7<12 · 严格小于才追加')}</text>
-            <text data-token-order x="27" y="830" class="code">TA0,TA1,TB0,TB1</text>
-            <text x="27" y="854" class="code">mask 0, 0, 0, 0</text>
-            <text x="27" y="878" class="code">user_turns: 0 → 1</text>
+            <text data-token-order x="27" y="830" class="code">TA0,TA1,TB0,TB1 · user_turns: 0→1</text>
+            <text x="27" y="854" class="code">raw response_mask = [0,0,0,0]</text>
+            <text data-loss-consumer x={W / 2} y="878" text-anchor="middle" class="tiny">{t('raw → final response_mask → training loss · tools excluded', '原始 → 最终 response_mask → 训练 loss · 工具不参与')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
@@ -419,7 +420,7 @@
             <rect {x} y="242" width={cw} height="42" rx="5" fill={cell.kind === 'pad' ? 'var(--bg)' : 'var(--panel)'} stroke={cell.kind === 'pad' ? 'var(--muted)' : 'var(--line)'} stroke-dasharray={cell.kind === 'pad' ? '4 3' : '0'} />
             <text data-attention-cell={i} x={x + cw / 2} y="269" text-anchor="middle" class="tiny">{cell.attention}</text>
           {/each}
-          <text x={phone ? 18 : 36} y="306" class="tiny">{t('1 = real response · 0 = padding', '1 = 真实 response · 0 = 补格')}</text>
+          <text x={phone ? 18 : 36} y="306" class="tiny">{t('tool: attention 1, raw mask 0 · pad: attention 0', '工具：attention 1、原始 mask 0 · 补格：attention 0')}</text>
           <text x={phone ? 18 : 36} y="326" class="small strong">padded response_mask</text>
           {#each maskCells as cell, i}
             {@const x = phone ? 12 + i * 23 : 48 + i * 52}
@@ -433,6 +434,8 @@
           {:else}
             <text x={W / 2} y="414" text-anchor="middle" class="small">final mask = padded raw mask × response_attention_mask</text>
           {/if}
+          <text data-attention-consumer x={W / 2} y={phone ? 456 : 438} text-anchor="middle" class="tiny">{t(phone ? 'response_attention_mask → model → logits' : 'response_attention_mask → attention_mask → model → logits', phone ? 'response_attention_mask → 模型 → logits' : 'response_attention_mask → attention_mask → 模型 → logits')}</text>
+          {#if !phone}<text x={W / 2} y="460" text-anchor="middle" class="tiny">logits = {t('scores for each candidate next token', '模型给每个候选 token 的分数')}</text>{/if}
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={phone ? 18 : 36} y="478" class="small strong">final response_mask</text>
@@ -452,7 +455,13 @@
             <rect x={item.x} y={phone ? 616 : 606} width="14" height="14" rx="3" fill={item.kind === 'model' ? 'var(--accent-soft)' : item.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={item.kind === 'model' ? 'var(--accent)' : item.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={item.kind === 'pad' ? '3 2' : '0'} />
             <text x={item.x + 22} y={phone ? 628 : 618} class="tiny">{item.label}</text>
           {/each}
-          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? 'Next: two requests · where do their pads go?' : 'Next: with two requests, where do prompt and response pads go?', phone ? '下一步：两个请求的 prompt 和 response 补格放在哪边？' : '下一步：两个请求合批时，prompt 和 response 的补格放在哪边？')}</text>
+          {#if phone}
+            <text data-loss-consumer x={W / 2} y="652" text-anchor="middle" class="tiny">final response_mask → {t('training loss', '训练 loss')}</text>
+            <text x={W / 2} y="676" text-anchor="middle" class="tiny">1 = {t('model', '模型格')} · 0 = {t('tool + pad excluded', '工具和补格不参与')}</text>
+          {:else}
+            <text data-loss-consumer x={W / 2} y="646" text-anchor="middle" class="tiny">final response_mask → {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')} · 0 = {t('tool + pad excluded', '工具和补格不参与')}</text>
+          {/if}
+          <text x={W / 2} y={H - 42} text-anchor="middle" class="small strong">{t(phone ? 'Next: two requests · where do their pads go?' : 'Next: with two requests, where do prompt and response pads go?', phone ? '下一步：两个请求的补格放在哪边？' : '下一步：两个请求合批时，prompt 和 response 的补格放在哪边？')}</text>
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

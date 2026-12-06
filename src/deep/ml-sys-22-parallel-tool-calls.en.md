@@ -127,7 +127,8 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 - `add_generation_prompt=True` also adds an assistant generation-prompt tail, labelled GEN. That tail belongs to the complete appended block, but this step deliberately omits it from the symbolic `full` and the $3+4$ display count. The four IDs are the tool-ID subset, not the complete appended block.
 - Template and base: Hermes. `self.system_prompt` comes from `apply_chat_template([{}])` before the tool responses. `[SYS0,SYS1]` is only its symbolic two-ID form; the tokenizer was not run.
 - The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`. This slices token IDs, not characters.
-- The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive response mask 0.
+- The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive raw response mask 0.
+- The consumer line reads `raw response_mask → final response_mask → training loss`. On the phone, `raw` abbreviates the raw response mask on the preceding line, and `tools excluded` gives the same loss role. Step 6's worker multiplication produces the final mask. Tool 0 excludes these positions from the training loss.
 - M1 is `[M10,M11,M12]`, three model cells. One tool block in call order is `[TA0,TA1] + [TB0,TB1]`, so $2+2=4$ tool IDs. `response_length = 12` is the configured response budget and the worker's final padding length. The fit check appends only when $3+(2+2)=7<12$ is strictly true; at 12 or above it does not append. The GEN tail is deliberately outside this display count, as noted above.
 - The whole gathered tool block increments `user_turns` once, not once per tool call.
 
@@ -163,7 +164,7 @@ Step 2's `add(2,3)` produces $2+3=5$, and `multiply(4,5)` produces $4\times5=20$
 
 The next step starts a separate failure example. One call raises an exception after its sibling succeeds.
 
-Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:99-121`; ML Systems Ch. 21 Step 4 for the strict fit boundary.
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:99-121`; ML Systems Ch. 21 Step 4 for the strict fit boundary. The response-mask loss path is in `verl/workers/actor/dp_actor.py:352-434` and `verl/trainer/ppo/core_algos.py:686-714,722-795`.
 
 ## Step 5 · One failed call discards the whole tool block
 
@@ -201,7 +202,7 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 
 ## Step 6 · Pad once, then finish the mask record
 
-**One sentence.** M2 has no tool call, so the successful request stops with eleven real tokens, and one right-padding cell completes the twelve-cell response with mask 0.
+**One sentence.** M2 has no tool call, so the successful request stops with eleven real tokens; one right-padding cell completes the response, attention feeds model logits, and the final response mask feeds the training loss.
 
 ### On the stage
 
@@ -209,7 +210,9 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 - M2 contains no tool call, so the loop stops with $3+(2+2)+4=11$ real response tokens.
 - The worker right-pads the response to `response_length = 12`, adding one cell after M2. The padded raw response mask writes that cell as $p$, the tokenizer's pad ID.
 - `response_attention_mask` is 1 for the eleven real cells and 0 for padding. The final row applies $final\ mask=padded\ raw\ mask\times response\_attention\_mask$.
-- The seven model cells keep mask 1. The four tool cells already have mask 0, and the padding cell becomes 0 even if $p$ is not 0.
+- The attention consumer reads `response_attention_mask → attention_mask → model → logits` on desktop, and `response_attention_mask → model → logits` on the phone. The worker combines response attention with prompt attention. Logits are the model's scores for each candidate next token.
+- The seven model cells keep mask 1. The four tool cells already have raw mask 0 but attention 1; the padding cell has attention 0 and becomes final mask 0 even if $p$ is not 0.
+- The loss consumer reads `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool and padding positions from the aggregated policy loss.
 - Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The closing line contrasts this success, which appends four tool IDs, with Step 5's failure, which appends none.
 
 ### Formula and symbols
@@ -233,7 +236,7 @@ $$m_i=r_i a_i$$
 | Tools A and B | 4 | 0 | 1 | 0 |
 | Right padding | 1 | $p$ | 0 | 0 |
 
-The response has $11+1=12$ positions. Its final mask contains seven 1s and five 0s. The five 0s comprise four tool positions and one padding position.
+The response has $11+1=12$ positions. Its final mask contains seven 1s and five 0s. The five 0s comprise four tool positions and one padding position. A tool cell computes $0\times1=0$: the model can attend to it, but its loss is excluded. A padding cell computes $p\times0=0$: attention removes it, and its loss is excluded too.
 
 ### Source boundary
 
@@ -243,4 +246,4 @@ The token IDs and lengths are constructed, not output from a real tokenizer. ML 
 
 ML Systems Ch. 23 Step 1 starts two requests in the same worker and counts the padding cells their rectangular batch needs. Steps 2 and 3 answer where the prompt and response pads go; Steps 4 and 5 join the rows and derive their position IDs.
 
-Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133` and `agent_loop.py:323-385`; ML Systems Ch. 21 Step 6 for the same worker padding mechanism.
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133` and `agent_loop.py:323-385`; ML Systems Ch. 21 Step 6 for the same worker padding mechanism. The attention consumer is in `verl/workers/actor/dp_actor.py:237-263`; the response-mask loss path is in the same file at lines 352-434 and in `verl/trainer/ppo/core_algos.py:686-714,722-795`.

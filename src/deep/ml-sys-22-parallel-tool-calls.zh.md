@@ -127,7 +127,8 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 - `add_generation_prompt=True` 还会加入 assistant 生成提示，记为 GEN。完整追加块包含这段尾巴；本步有意不把它画进符号化 `full` 和 $3+4$ 计数。四个 ID 只是工具 ID 子集，不是完整追加块。
 - 模板与 base：Hermes。`self.system_prompt` 来自工具响应前的 `apply_chat_template([{}])`。`[SYS0,SYS1]` 只是它的两格符号形式，未运行 tokenizer。
 - 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`。这里切的是 token ID，不是字符。
-- 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的 response mask 都是 0。
+- 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的原始 response mask 都是 0。
+- 消费路径写作 `原始 response_mask → 最终 response_mask → 训练 loss`。手机上的 `原始` 指上一行的原始 response mask，`工具不参与` 表示同一个 loss 作用。第 6 步由 worker 相乘得到最终 mask。工具格的 0 表示这些位置不参与训练 loss。
 - M1 是 `[M10,M11,M12]`，共 3 个模型格。一个按调用顺序排列的工具块是 `[TA0,TA1] + [TB0,TB1]`，所以 $2+2=4$ 个工具 ID。`response_length = 12` 是配置的 response 预算，也是 worker 最终补齐的长度。只有 $3+(2+2)=7<12$ 严格成立才追加；等于或超过 12 都不追加。GEN 尾巴按上文说明不计入这个展示计数。
 - 整个 gather 工具块只让 `user_turns` 增加 1，不是每个工具各加 1。
 
@@ -163,7 +164,7 @@ $$used+tool=3+(2+2)=7<12$$
 
 下一步另起一个失败例：一个调用在兄弟调用成功后抛出异常。
 
-来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:99-121`；严格容量边界见 ML Systems 第 21 章第 4 步。
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:99-121`；严格容量边界见 ML Systems 第 21 章第 4 步。response-mask 的 loss 路径见 `verl/workers/actor/dp_actor.py:352-434` 和 `verl/trainer/ppo/core_algos.py:686-714,722-795`。
 
 ## 第 5 步 · 一个失败调用丢弃整个工具块
 
@@ -201,7 +202,7 @@ $$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_bef
 
 ## 第 6 步 · 补一格，再完成 mask 记录
 
-**一句话。** M2 没有工具调用，成功请求留下 11 个真实 token 后停止；worker 在右侧补 1 格，凑成 12 格并给补格 mask 0。
+**一句话。** M2 没有工具调用，成功请求留下 11 个真实 token；worker 在右侧补 1 格，attention 送往模型 logits，最终 response mask 送往训练 loss。
 
 ### 图上是什么
 
@@ -209,7 +210,9 @@ $$\exists r\in[Exception_A,R_B]:Exception(r)\Rightarrow \operatorname{break\_bef
 - M2 没有工具调用，所以 loop 停止，留下 $3+(2+2)+4=11$ 个真实 response token。
 - worker 按 `response_length = 12` 向右补格，在 M2 后增加 1 格。补齐后的原始 response mask 把这格写成 $p$，也就是 tokenizer 的填充 ID。
 - `response_attention_mask` 在 11 个真实格上是 1，在补格上是 0。最终一行把补齐后的原始 response mask 与 `response_attention_mask` 相乘。
-- 7 个模型格保持 mask 1。4 个工具格已经是 mask 0；补格乘以 attention 0 后也为 0，即使 $p$ 本身不是 0。
+- 桌面上的 attention 消费路径是 `response_attention_mask → attention_mask → 模型 → logits`，手机上省略中间的 `attention_mask`。worker 把 response attention 和 prompt attention 拼起来。logits 是模型给每个候选 token 的分数。
+- 7 个模型格保持 mask 1。4 个工具格的原始 mask 为 0、attention 为 1；补格的 attention 为 0，最终 mask 也为 0，即使 $p$ 本身不是 0。
+- loss 消费路径是 `最终 response_mask → 训练 loss`。mask 1 计入模型 token；mask 0 让工具和补格位置不参与汇总 policy loss。
 - 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。收尾行对照两条路径：成功例追加 4 个工具 ID，第 5 步失败例追加 0 个。
 
 ### 公式与符号
@@ -233,7 +236,7 @@ $$m_i=r_i a_i$$
 | 工具 A 和 B | 4 | 0 | 1 | 0 |
 | 右侧补格 | 1 | $p$ | 0 | 0 |
 
-response 共有 $11+1=12$ 格。最终 mask 有 7 个 1 和 5 个 0；5 个 0 包括 4 个工具格和 1 个补格。
+response 共有 $11+1=12$ 格。最终 mask 有 7 个 1 和 5 个 0；5 个 0 包括 4 个工具格和 1 个补格。工具格计算 $0\times1=0$：模型可以关注它，但它不参与 loss。补格计算 $p\times0=0$：attention 去掉它，它也不参与 loss。
 
 ### 来源边界
 
@@ -243,4 +246,4 @@ token ID 和长度都是构造值，不是真实 tokenizer 的输出。ML System
 
 ML Systems 第 23 章第 1 步让两个请求进入同一个 worker，数清矩形 batch 需要多少补格。第 2、3 步回答 prompt 和 response 各从哪边补，第 4、5 步拼好每一行并重算 position ID。
 
-来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133` 和 `agent_loop.py:323-385`；同样的 worker 补格机制见 ML Systems 第 21 章第 6 步。
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133` 和 `agent_loop.py:323-385`；同样的 worker 补格机制见 ML Systems 第 21 章第 6 步。attention 消费者见 `verl/workers/actor/dp_actor.py:237-263`；response-mask 的 loss 路径见同文件 352–434 行和 `verl/trainer/ppo/core_algos.py:686-714,722-795`。
