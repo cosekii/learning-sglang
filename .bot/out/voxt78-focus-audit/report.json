@@ -1,0 +1,577 @@
+{
+  "base": "http://localhost:4321/learning-sglang",
+  "states": 48,
+  "failures": [],
+  "rows": [
+    {
+      "lang": "en",
+      "width": 360,
+      "step": 5,
+      "phase": 1,
+      "changed": [
+        "Voxt 2.1.0",
+        "on disk",
+        "lists 2.1.0 → bundle replaced",
+        "a card asks for restart"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 158
+      }
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "step": 5,
+      "phase": 2,
+      "changed": [
+        "✓ Voxt-2.1.0.dmg",
+        "✗ Voxt-2.0.0.dmg"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 222,
+        "w": 278,
+        "h": 228
+      }
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "step": 5,
+      "phase": 3,
+      "changed": [
+        "app's helper manager refuses it",
+        "version mismatch"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 528,
+        "w": 278,
+        "h": 150
+      }
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "step": 6,
+      "phase": 1,
+      "changed": [
+        "11/11 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "step": 6,
+      "phase": 2,
+      "changed": [
+        "exited ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 162,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 360,
+      "step": 6,
+      "phase": 3,
+      "changed": [
+        "restarted ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 264,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "step": 5,
+      "phase": 1,
+      "changed": [
+        "Voxt 2.1.0",
+        "on disk",
+        "lists 2.1.0 → bundle replaced",
+        "a card asks for restart"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 158
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "step": 5,
+      "phase": 2,
+      "changed": [
+        "✓ Voxt-2.1.0.dmg",
+        "✗ Voxt-2.0.0.dmg"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 222,
+        "w": 278,
+        "h": 228
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "step": 5,
+      "phase": 3,
+      "changed": [
+        "app's helper manager refuses it",
+        "version mismatch"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 528,
+        "w": 278,
+        "h": 150
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "step": 6,
+      "phase": 1,
+      "changed": [
+        "11/11 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "step": 6,
+      "phase": 2,
+      "changed": [
+        "exited ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 162,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 390,
+      "step": 6,
+      "phase": 3,
+      "changed": [
+        "restarted ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 264,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "step": 5,
+      "phase": 1,
+      "changed": [
+        "Voxt 2.1.0",
+        "on disk",
+        "lists 2.1.0 → bundle replaced",
+        "a card asks for restart"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 158
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "step": 5,
+      "phase": 2,
+      "changed": [
+        "✓ Voxt-2.1.0.dmg",
+        "✗ Voxt-2.0.0.dmg"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 222,
+        "w": 278,
+        "h": 228
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "step": 5,
+      "phase": 3,
+      "changed": [
+        "app's helper manager refuses it",
+        "version mismatch"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 528,
+        "w": 278,
+        "h": 150
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "step": 6,
+      "phase": 1,
+      "changed": [
+        "11/11 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "step": 6,
+      "phase": 2,
+      "changed": [
+        "exited ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 162,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "en",
+      "width": 430,
+      "step": 6,
+      "phase": 3,
+      "changed": [
+        "restarted ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 264,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "step": 5,
+      "phase": 1,
+      "changed": [
+        "Voxt 2.1.0",
+        "在磁盘",
+        "有 2.1.0 → 替换应用包",
+        "卡片请重启"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 158
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "step": 5,
+      "phase": 2,
+      "changed": [
+        "✓ Voxt-2.1.0.dmg",
+        "✗ Voxt-2.0.0.dmg"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 222,
+        "w": 278,
+        "h": 228
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "step": 5,
+      "phase": 3,
+      "changed": [
+        "应用的 helper 管理器不启动它",
+        "版本对不上"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 528,
+        "w": 278,
+        "h": 150
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "step": 6,
+      "phase": 1,
+      "changed": [
+        "11/11 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "step": 6,
+      "phase": 2,
+      "changed": [
+        "已退出 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 162,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 360,
+      "step": 6,
+      "phase": 3,
+      "changed": [
+        "已重启 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 264,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "step": 5,
+      "phase": 1,
+      "changed": [
+        "Voxt 2.1.0",
+        "在磁盘",
+        "有 2.1.0 → 替换应用包",
+        "卡片请重启"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 158
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "step": 5,
+      "phase": 2,
+      "changed": [
+        "✓ Voxt-2.1.0.dmg",
+        "✗ Voxt-2.0.0.dmg"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 222,
+        "w": 278,
+        "h": 228
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "step": 5,
+      "phase": 3,
+      "changed": [
+        "应用的 helper 管理器不启动它",
+        "版本对不上"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 528,
+        "w": 278,
+        "h": 150
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "step": 6,
+      "phase": 1,
+      "changed": [
+        "11/11 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "step": 6,
+      "phase": 2,
+      "changed": [
+        "已退出 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 162,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 390,
+      "step": 6,
+      "phase": 3,
+      "changed": [
+        "已重启 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 264,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "step": 5,
+      "phase": 1,
+      "changed": [
+        "Voxt 2.1.0",
+        "在磁盘",
+        "有 2.1.0 → 替换应用包",
+        "卡片请重启"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 158
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "step": 5,
+      "phase": 2,
+      "changed": [
+        "✓ Voxt-2.1.0.dmg",
+        "✗ Voxt-2.0.0.dmg"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 222,
+        "w": 278,
+        "h": 228
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "step": 5,
+      "phase": 3,
+      "changed": [
+        "应用的 helper 管理器不启动它",
+        "版本对不上"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 528,
+        "w": 278,
+        "h": 150
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "step": 6,
+      "phase": 1,
+      "changed": [
+        "11/11 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 60,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "step": 6,
+      "phase": 2,
+      "changed": [
+        "已退出 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 162,
+        "w": 278,
+        "h": 100
+      }
+    },
+    {
+      "lang": "zh",
+      "width": 430,
+      "step": 6,
+      "phase": 3,
+      "changed": [
+        "已重启 ✓"
+      ],
+      "focus": {
+        "x": 11,
+        "y": 264,
+        "w": 278,
+        "h": 100
+      }
+    }
+  ]
+}

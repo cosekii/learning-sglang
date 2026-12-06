@@ -9107,3 +9107,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：人眼视觉 GO／独立冷读、真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收均未跑；**Voxt-78 不自行关闭**，后续 **Voxt-79→83** 未动。收尾停止自起 4323 server，截图脚本自带 headless Chrome 由其关闭，无 PPID-1 残留。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-78**：Ch.11 Step 5 把「更新源 = 签名新版本清单」钉在四个相位，并按 pinned `updates_github.go:185-190` 演出 `Voxt-2.1.0.dmg`（`.dmg` 结尾 + 含 `2.1.0`）匹配、`Voxt-2.0.0.dmg` 不匹配、无匹配才开发布页；同屏写明 DMG 定义和开发版无更新器。双语 deep、MDX、transcript 同步，版本卡统一 `2.0.0 → 2.1.0`。build 100 页、transcript 6 步 0 flags、readability 0、deep-check／zh-check／mobile 全过，DOM 探针无出界重叠且相 0→3 有 8 项文本变化。截图已生成但本模型无图像输入，未报视觉通过；Voxt-78 保持开放，下一步 Voxt-79。
+
+## 2026-12-06 · lane d · Voxt-78 修正：motionFrames 索引与逐相焦点断言
+
+- **复审指出**：`9b991b4a` 把新的 Step 5 手机焦点帧写进了 index 5，而 index 4 才是人类第 5 步；Step 5 phase 3 的焦点框停在未变化的 helper 卡，Step 6 phase 2／3 也丢了状态行。本轮只修这个索引错误，不动内容与文案。
+- **修法**：手机数组 index 4 改为 `{15,64,270,150} ×2 → {15,226,270,220} → {15,532,270,142}`；index 5 恢复 commit 前的 recap 帧 `{15,64,270,296} → {15,64,270,92} → {15,166,270,92} → {15,268,270,92}`。桌面 index 4／5 已是正确顺序，未改。
+- **新增断言**：`.bot/out/voxt78-focus-audit.mjs` 在真实浏览器里跑 Step 5／6 × 英中 × 360／390／430，每相采样可见 text，凡相对上一相新增或改变的文字，其 bbox 必须完全落在当相 `.motion-focus` 内；相位采样会核对 `data-animation-phase`，避免读到下一相。结果 **48 态、0 failures**，报告在 `.bot/out/voxt78-focus-audit/report.json`。Step 5 三档手机 phase 3 焦点均为 `y=528..678`，拒绝卡文字 `y=650/668` 在框内；Step 6 phase 1／2／3 的 `11/11 ✓`、`exited ✓`、`restarted ✓` 分别在各自行框内。
+- **机械门（端口 4321）**：build **100 页**；`BOOK=voxt ONLY=11` transcript **6 步 0 flags**；Step 5／6 readability 均 **0**；deep-check **ok**；zh-check **all clear**；`ONLY=11` 与 `STEP=5|6 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过；`transcript/README.md` 已还原。本模型无图像输入，未报视觉通过。
+- **未闭环**：Voxt-78 保持开放待协调复审；Voxt-79→83 未动。收尾停止自起 4321 server，检查无自起 PPID-1 Chrome。
+
+**本轮总结（≤5 行）**：lane d 按复审修正 **Voxt-78** 的 `motionFrames` 索引：Step 5 手机焦点帧回到 index 4，Step 6 恢复原 recap 帧。新增逐相手机断言，48 态 0 failures，Step 5 拒绝卡与 Step 6 三个状态行都落在各自焦点框内。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过；无图像输入，未报视觉 GO。Voxt-78 仍开放，下一步 Voxt-79。
