@@ -1342,6 +1342,7 @@ export const COMBINE_COUNTS = {
   decodeGpus: COMBINE_DECODE.nodes * COMBINE_DECODE.gpusPerNode,
   decodeAttentionGpus: COMBINE_DECODE.tp * COMBINE_DECODE.dp,
   decodeNaiveProduct: COMBINE_DECODE.tp * COMBINE_DECODE.dp * COMBINE_DECODE.ep,
+  decodeRedundantOrSharedPercent: COMBINE_DECODE.redundantOrSharedGpus / (COMBINE_DECODE.nodes * COMBINE_DECODE.gpusPerNode) * 100,
 };
 if (COMBINE_COUNTS.prefillGpus !== 32 || COMBINE_COUNTS.prefillAttentionGpus !== 32 || COMBINE_COUNTS.prefillNaiveProduct !== 1024) {
   throw new Error('Combined prefill GPU arithmetic drifted');

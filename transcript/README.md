@@ -72,7 +72,7 @@ Read it to check wording and numbers across chapters without opening the compone
 | ml-sys | 28 | [DP attention request balancing](ml-sys/28-dp-attention-load-balancing.md) | 6 |
 | ml-sys | 29 | [The token round trip through MoE experts](ml-sys/29-expert-parallel-dispatch.md) | 6 |
 | ml-sys | 30 | [Four microbatches through two pipeline stages](ml-sys/30-pipeline-microbatches.md) | 8 |
-| ml-sys | 31 | [One deployment, several parallel layouts](ml-sys/31-combined-parallelism.md) | 5 |
+| ml-sys | 31 | [One deployment, several parallel layouts](ml-sys/31-combined-parallelism.md) | 6 |
 | voxt | 01 | [The journey of one sentence](voxt/one-dictation.md) | 6 |
 | voxt | 02 | [Hotkeys and permissions](voxt/helper-permissions-hotkeys.md) | 6 |
 | voxt | 03 | [From microphone to audio frames](voxt/microphone-to-voice-frames.md) | 8 |

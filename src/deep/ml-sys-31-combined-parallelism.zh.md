@@ -190,3 +190,46 @@ dense MLP 是没有路由 expert 的普通前馈块。报告在浅层 dense MLP 
 第 6 步把这套 prefill 部署与 decode 的 320 张 GPU 放在同一尺度，推导 decode 的数量。
 
 出处：DeepSeek-V3 Technical Report v2 §3.4.1。
+
+## 第 6 步 · decode 也复用同 320 张 GPU
+
+**一句话。** decode 的 TP4、DP80 和 EP320 都指同 320 张物理 GPU。
+
+### 图上是什么
+
+- prefill 和 decode 两柱共用一把尺。prefill 有 32 张 GPU，decode 有 320 张。
+- decode 有 40 个节点，每节点八张 GPU。attention 是带 Sequence Parallelism 的 TP4 加 DP80，MoE 是 EP320。
+- 表格保留 prefill 供对照。decode 每卡一个 expert，不再是 prefill 的八个原有一个冗余。
+- 320 张 decode GPU 中有 64 张负责冗余或 shared expert。它们属于这 320 张，不是新增硬件。
+- 被否决的乘积是 `4 × 80 × 320 = 102,400`。正确的物理数量是 `4 × 80 = 320 = EP320`。
+
+### 公式 + 符号表
+
+$$G_d=N_d\times8=T_d\times D_d=E_d,\qquad S=64/320$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $G_d$ | decode 物理 GPU 数 | 报告中的 40 个节点 |
+| $N_d$ | decode 节点数 | 40 |
+| $T_d$ | decode attention 的 tensor parallel 度 | 带 Sequence Parallelism 的 TP4 |
+| $D_d$ | decode attention 的 data parallel 度 | DP80 |
+| $E_d$ | decode expert parallel 度 | EP320 |
+| $S$ | 负责冗余或 shared expert 的 decode GPU 比例 | 320 中的 64 张 |
+
+### 代入图上的数
+
+$$G_d=40\times8=320,\qquad4\times80=320,\qquad E_d=320$$
+
+$$4\times80\times320=102{,}400,\qquad S=64/320=20\%$$
+
+20% 是硬件子集，不是性能测量。两柱表示 decode 的物理 GPU 数是 prefill 的十倍，不比较延迟或吞吐量。
+
+### 说明
+
+decode 把 shared expert 当作 routed expert。本章不展开这条路由规则、直接点对点 InfiniBand 传输、IBGDA、动态冗余或报告中的双 microbatch 探索。这些机制不改变本步的物理布局数量。
+
+### 接下来
+
+第 7 步用一张选择地图和一条计数规则收尾，让每种布局只对应自己负责的模型部分。
+
+出处：DeepSeek-V3 Technical Report v2 §3.4.2。

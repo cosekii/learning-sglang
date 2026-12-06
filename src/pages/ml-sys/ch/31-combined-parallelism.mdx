@@ -23,6 +23,8 @@ Step 4 adds redundant experts. A redundant expert is an extra copy of a busy exp
 
 Step 5 changes the layer type. A shallow dense MLP is an ordinary feed-forward block without routed experts. The report uses one-way Tensor Parallelism for these layers to save TP communication. On the stage, attention first shows its TP4 + DP8 group, MoE then shows EP32 dispatch and combine, and the dense MLP finally keeps its computation on one GPU with no TP link inside the MLP. This does not remove communication in surrounding layers. Source: DeepSeek-V3 Technical Report v2 §3.4.1.
 
+Step 6 compares separate prefill and decode deployment units. Decode uses 40 nodes with 320 GPUs. Attention uses TP4 with Sequence Parallelism and DP80, so `4 × 80 = 320`; MoE uses EP320 on those same 320 GPUs. Each decode GPU hosts one expert. The report also assigns 64 of the 320 GPUs to redundant and shared experts, which is a subset rather than 64 extra GPUs. The bars use one scale: 32 prefill GPUs against 320 decode GPUs. Multiplying TP4 × DP80 × EP320 would wrongly invent 102,400 GPUs. Source: DeepSeek-V3 Technical Report v2 §3.4.2.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -39,6 +41,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 4 步加入冗余 expert。冗余 expert 是热点 expert 的额外副本，不是新增 GPU。报告给每张 prefill GPU 多加一个 expert，因此有 `32 × 1 = 32` 份副本，总数为 `256 + 32 = 288` 份 expert 实例。报告根据在线统计选择热点 expert 并定期调整，举例周期为 10 分钟。台上的 12 个 token 分成 6 + 6 是构造的负载分摊例，不是报告测量，也不保证每次都能均分。来源为 DeepSeek-V3 Technical Report v2 §3.4.1。
 
 第 5 步换一种层类型。浅层 dense MLP 是没有路由 expert 的普通前馈块。报告对这些层使用 1 路 Tensor Parallelism，以省去 TP 通信。台上先显示 attention 的 TP4 + DP8 组，再显示 MoE 的 EP32 dispatch 和 combine，最后让 dense MLP 的计算留在一张 GPU 上，MLP 内没有 TP 连接。前后其他层仍可通信。来源为 DeepSeek-V3 Technical Report v2 §3.4.1。
+
+第 6 步对照分开的 prefill 和 decode 部署单元。decode 使用 40 个节点，共 320 张 GPU。attention 使用带 Sequence Parallelism 的 TP4 和 DP80，所以 `4 × 80 = 320`；MoE 在同 320 张 GPU 上使用 EP320，每卡放一个 expert。报告还让 320 张中的 64 张负责冗余和 shared expert，这 64 张是子集，不是额外 64 张。两柱共用一把尺：prefill 32 张，decode 320 张。把 TP4 × DP80 × EP320 全乘起来会错误地得到 102,400 张。来源为 DeepSeek-V3 Technical Report v2 §3.4.2。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

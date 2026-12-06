@@ -190,3 +190,46 @@ A dense MLP is an ordinary feed-forward block without routed experts. The report
 Step 6 compares this prefill deployment with decode's 320 GPUs and derives the decode counts on the same scale.
 
 Sources: DeepSeek-V3 Technical Report v2 §3.4.1.
+
+## Step 6 · Decode reuses 320 GPUs the same way
+
+**One sentence.** Decode's TP4, DP80 and EP320 layouts all refer to the same 320 physical GPUs.
+
+### On the stage
+
+- The prefill and decode bars share one scale. Prefill has 32 GPUs, and decode has 320.
+- Decode has 40 nodes of eight GPUs. Its attention layout is TP4 with Sequence Parallelism and DP80; its MoE layout is EP320.
+- The table keeps prefill visible for comparison. Decode has one expert per GPU instead of prefill's eight original plus one redundant expert.
+- Sixty-four of the 320 decode GPUs hold redundant or shared experts. They belong to the 320 and are not additional hardware.
+- The rejected product is `4 × 80 × 320 = 102,400`. The correct physical count is `4 × 80 = 320 = EP320`.
+
+### Formula and symbols
+
+$$G_d=N_d\times8=T_d\times D_d=E_d,\qquad S=64/320$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $G_d$ | Physical decode GPUs | Forty nodes in the report |
+| $N_d$ | Decode nodes | Forty |
+| $T_d$ | Decode attention tensor-parallel degree | TP4 with Sequence Parallelism |
+| $D_d$ | Decode attention data-parallel degree | DP80 |
+| $E_d$ | Decode expert-parallel degree | EP320 |
+| $S$ | Share of decode GPUs holding redundant or shared experts | Sixty-four of 320 |
+
+### The numbers on the stage
+
+$$G_d=40\times8=320,\qquad4\times80=320,\qquad E_d=320$$
+
+$$4\times80\times320=102{,}400,\qquad S=64/320=20\%$$
+
+The 20% is a hardware subset, not a performance measurement. The bars show ten times as many decode GPUs as prefill GPUs; they do not compare latency or throughput.
+
+### Background
+
+Decode treats the shared expert as a routed expert. This chapter does not expand that routing rule, direct point-to-point InfiniBand transfers, IBGDA, dynamic redundancy or the report's two-microbatch exploration. Those mechanisms do not change the physical layout counts shown here.
+
+### Next
+
+Step 7 closes with a selection map and a counting rule that keeps layouts attached to their model parts.
+
+Sources: DeepSeek-V3 Technical Report v2 §3.4.2.

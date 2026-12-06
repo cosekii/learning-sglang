@@ -54,6 +54,15 @@
     footZh: 'TP1 只讲浅层 dense MLP 内部 · 前后其他层仍可通信。',
     mobileFoot: 'No TP link inside this MLP.', mobileFootZh: '这个 MLP 内没有 TP 连接。',
     phaseCount: 4, desktopH: 680, phoneH: 850,
+  }, {
+    caption: `Decode reuses ${C.decodeGpus} GPUs across TP${D.tp}, DP${D.dp} and EP${D.ep}.`,
+    captionZh: `decode 的 ${C.decodeGpus} 张卡同时属于 TP${D.tp}、DP${D.dp} 和 EP${D.ep}。`,
+    title: 'Decode reuses 320 GPUs the same way', titleZh: 'decode 也复用同 320 张 GPU',
+    mobileTitle: 'Decode · 320 shared GPUs', mobileTitleZh: 'decode · 320 张共享 GPU',
+    foot: 'Separate reported prefill and decode units · bar length uses one GPU scale.',
+    footZh: '报告把 prefill 和 decode 分开部署 · 柱长共用一把 GPU 尺。',
+    mobileFoot: 'One GPU scale · no timing claim.', mobileFootZh: '共用 GPU 尺 · 不讲快慢。',
+    phaseCount: 5, desktopH: 700, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -76,7 +85,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3, 4].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4, 5].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -244,6 +253,40 @@
         <text data-dense-no-tp x={phone ? 34 : 430} y={phone ? 685 : 526} class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('no TP link inside', '内部没有 TP 连接')}</text>
         <text x={W / 2} y={phone ? 745 : 585} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Same GPUs · a different layout for each layer type', '同一批 GPU · 每种层各用一种布局')}</text>
         <text x={W / 2} y={phone ? 790 : 625} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('How does decode change these counts?', 'decode 会怎样改变这些数量？')}</text>
+      {/if}
+
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Prefill and decode deploy separately', 'prefill 和 decode 分开部署') : t('The report uses separate minimum deployment units for prefill and decode', '报告让 prefill 和 decode 使用分开的最小部署单元')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('physical GPUs · both bars use the same scale', '物理 GPU · 两柱同尺')}</text>
+        <text x={phone ? 18 : 30} y="140" class="small strong">prefill</text>
+        <rect data-prefill-bar x={phone ? 85 : 160} y="120" width={C.prefillGpus / C.decodeGpus * (phone ? 200 : 480)} height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+        <text x={phone ? 85 + C.prefillGpus / C.decodeGpus * 200 + 10 : 160 + C.prefillGpus / C.decodeGpus * 480 + 10} y="142" class="small">{C.prefillGpus}</text>
+        <g opacity={phase >= 1 ? 1 : 0}>
+          <text x={phone ? 18 : 30} y="190" class="small strong">decode</text>
+          <rect data-decode-bar x={phone ? 85 : 160} y="170" width={phone ? 200 : 480} height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 275 : 650} y="192" text-anchor={phone ? 'end' : undefined} class="small">{C.decodeGpus}</text>
+        </g>
+        <text x={phone ? 34 : 46} y="250" class="tiny">{D.nodes} {t('nodes', '个节点')} × {D.gpusPerNode} {t('GPUs per node', '张卡每节点')} = {C.decodeGpus}</text>
+
+        <text x={phone ? 34 : 46} y="300" class="tiny strong">{t('LAYOUT', '布局')}</text>
+        <text x={phone ? 155 : 360} y="300" class="tiny strong">prefill</text>
+        <text x={phone ? 230 : 550} y="300" class="tiny strong">decode</text>
+        <text x={phone ? 34 : 46} y="340" class="small">{t('physical GPUs', '物理 GPU')}</text>
+        <text x={phone ? 155 : 360} y="340" class="small" opacity={phase >= 1 ? 1 : 0}>{C.prefillGpus}</text>
+        <text data-decode-physical x={phone ? 230 : 550} y="340" class="small" opacity={phase >= 1 ? 1 : 0}>{C.decodeGpus}</text>
+        <text x={phone ? 34 : 46} y="390" class="small">attention</text>
+        <text x={phone ? 155 : 360} y="390" class="small" opacity={phase >= 2 ? 1 : 0}>TP{P.tp} + DP{P.dp}</text>
+        <text data-decode-attention x={phone ? 230 : 550} y="390" class="small" opacity={phase >= 2 ? 1 : 0}>TP{D.tp} + DP{D.dp}</text>
+        <text x={phone ? 34 : 46} y="440" class="small">MoE</text>
+        <text x={phone ? 155 : 360} y="440" class="small" opacity={phase >= 3 ? 1 : 0}>EP{P.ep}</text>
+        <text data-decode-moe x={phone ? 230 : 550} y="440" class="small" opacity={phase >= 3 ? 1 : 0}>EP{D.ep}</text>
+        <text x={phone ? 34 : 46} y="490" class="small">{t('experts / GPU', 'expert / 卡')}</text>
+        <text x={phone ? 155 : 360} y="490" class="small" opacity={phase >= 3 ? 1 : 0}>{P.originalExpertsPerGpu} + {P.redundantExpertsPerGpu}</text>
+        <text data-decode-experts x={phone ? 230 : 550} y="490" class="small" opacity={phase >= 3 ? 1 : 0}>{D.expertsPerGpu}</text>
+        <text data-decode-specialists x={W / 2} y={phone ? 550 : 535} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{phone ? `${D.redundantOrSharedGpus} / ${C.decodeGpus} = ${C.decodeRedundantOrSharedPercent}% · ${t('redundant + shared', '冗余或 shared')}` : `${t('decode:', 'decode：')} ${D.redundantOrSharedGpus} / ${C.decodeGpus} = ${C.decodeRedundantOrSharedPercent}% ${t('hold redundant or shared experts', '负责冗余或 shared expert')}`}</text>
+        <text data-decode-naive x={W / 2} y={phone ? 615 : 580} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>TP{D.tp} × DP{D.dp} × EP{D.ep} = {C.decodeNaiveProduct.toLocaleString()} ≠ {C.decodeGpus}</text>
+        <text data-decode-equality x={W / 2} y={phone ? 675 : 625} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>TP{D.tp} × DP{D.dp} = {C.decodeAttentionGpus} = EP{D.ep}</text>
+        <text x={W / 2} y={phone ? 755 : 665} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('How should you count a mixed deployment?', '组合部署应该怎样数 GPU？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
