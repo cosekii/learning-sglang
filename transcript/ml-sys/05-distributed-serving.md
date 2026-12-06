@@ -333,3 +333,5 @@ Step 9 reuses Chapter 1's constructed timestamps and formulas on the same stream
 Step 10 follows zero-to-sglang Part 0.2 and Part IV Chapter 1 §§4–5: record the configuration and hardware, inspect logs, keep warm-up consistent, count successful runs, keep per-run metrics and check the output. The chapter's stream and times are constructed, so those measurement and correctness fields stay blank rather than becoming fake results. One returned stream does not prove multi-node readiness, answer quality or speed. Chapter 16 Step 6's deep dive reuses this record as a service-change PR attachment. The closing question follows slime's generation, training and weight-update sequence at `Awesome-ML-SYS-Tutorial/rlhf/slime/code-walk-through/readme.md:71-81`.
 
 The command and log examples describe an old guide. This chapter keeps their version boundary and replaces machine-specific paths and addresses with placeholders rather than presenting them as reusable defaults.
+
+Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
