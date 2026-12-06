@@ -44,8 +44,8 @@
     caption: 'A person spends about 80 minutes on a real Mac. Key presses and permission dialogs cannot be faked.',
     captionZh: '人在真机上花约 80 分钟。按键和权限弹窗伪造不了。',
   }, {
-    caption: 'The diary keeps keys out. The logs take recognized or generated text only if text logging is on.',
-    captionZh: '日记不让钥匙进来。识别或生成的文字要打开文字记录才进日志。',
+    caption: 'The diary keeps keys out. Normal log lines take recognized text only if text logging is on.',
+    captionZh: '日记不让钥匙进来。正常的日志行要打开文字记录才记识别文字。',
   }, {
     caption: 'Every station has tests; samples cover recognition; a real Mac covers the human parts. The rest is still open.',
     captionZh: '每站都有测试，样本覆盖识别，真机覆盖人的部分。剩下的仍是空白。',
@@ -63,8 +63,8 @@
     en: 'The picture builds in order: a card saying one person, one real Mac, about 80 minutes. Four checklist cards appear untried, then a green check lands on each in turn: real microphone, permission dialogs, the key listener, reading other apps. A line explains a fake helper cannot press a real key, and a last line names the mac-e2e and mac-regress scripts.',
     zh: '画面按顺序形成：一张卡写着一个人、一台真 Mac、约 80 分钟。四张清单卡先以未试的状态出现，随后绿勾依次落在每张上：真麦克风、权限弹窗、按键监听、读别的 app。一行解释假 helper 按不了真的键，最后一行点名 mac-e2e 和 mac-regress 两个脚本。',
   }, {
-    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and recognized or generated text is written only when text logging is on, and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue text is cut to 5,000 bytes.',
-    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、识别或生成的文字只在打开文字记录时才写进日志；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 裁到 5,000 字节。',
+    en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and normal result lines carry recognized or generated text only when text logging is on (a malformed text frame from a remote speech provider can still put up to 200 bytes of its text into a warning line, even with logging off), and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue cuts only the diagnostics to 5,000 bytes, then adds its headings and a code fence.',
+    zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、正常的日志行只在打开文字记录时才带上识别或生成的文字（远端语音服务返回异常的文本帧时，就算文字记录关着，最多 200 字节的文字仍会作为警告进日志）；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 只把诊断裁到 5,000 字节，再加标题和代码围栏。',
   }, {
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, dark real-check tags land on you press, helper and you see text. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, the open parts stay on the map.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，深色真机标签落到你按一下、helper 和看到文字。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，空白留在图上。',
@@ -393,9 +393,9 @@
           {#if phone}
             <text x="30" y="424" class="detail" in:fade={{ duration: 250 }}>{t('keys, tokens and passwords', '钥匙、令牌和密码')}</text>
             <text x="30" y="444" class="detail" in:fade={{ duration: 250 }}>{t('never reach the diary', '永远进不了日记')}</text>
-            <text x="30" y="472" class="detail" in:fade={{ duration: 250 }}>{t('recognized text: logs only if text logging is on', '识别出的文字：打开文字记录才进日志')}</text>
+            <text x="30" y="472" class="detail" in:fade={{ duration: 250 }}>{t('normal lines: recognized text, logging on', '正常日志行：打开才记识别文字')}</text>
           {:else}
-            <text x="40" y="364" class="detail" in:fade={{ duration: 250 }}>{t('keys, tokens and passwords never reach the diary · recognized text enters the logs only if text logging is on', '钥匙、令牌和密码永远进不了日记 · 识别出的文字要打开文字记录才进日志')}</text>
+            <text x="40" y="364" class="detail" in:fade={{ duration: 250 }}>{t('keys, tokens and passwords never reach the diary · normal log lines take recognized text only if text logging is on', '钥匙、令牌和密码永远进不了日记 · 正常的日志行要打开文字记录才记识别文字')}</text>
           {/if}
         {/if}
         {#if phase >= 5}
@@ -405,10 +405,10 @@
             <text x="30" y="556" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
             <text x="30" y="580" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off: lengths, not words', '文字记录关：只记长度，不记文字')}</text>
             <text x="30" y="604" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
-            <text x="30" y="628" class="detail">{t(`prefilled issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `预填 issue 裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
+            <text x="30" y="628" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
           {:else}
             <text x="40" y="440" class="detail">{t('diagnostics.txt · no words you said', 'diagnostics.txt · 没有你说的话')}</text>
-            <text x="680" y="440" text-anchor="end" class="detail">{t(`prefilled issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `预填 issue 裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
+            <text x="680" y="440" text-anchor="end" class="detail">{t(`diagnostics in issue cut to ${VOXT_ISSUE_BODY_MAX_BYTES} bytes`, `issue 里的诊断裁到 ${VOXT_ISSUE_BODY_MAX_BYTES} 字节`)}</text>
             <text x="40" y="462" class="detail" fill={phase >= 6 ? 'var(--eos)' : 'var(--fg)'}>{phase >= 6 ? t('text logging ON: logs can hold your words', '文字记录打开：日志可能带上你的话') : t('text logging off (default): logs keep lengths, not words', '文字记录关（默认）：日志只记长度，不记文字')}</text>
             <text x="40" y="484" class="detail">{t('settings.json · may hold text you saved', 'settings.json · 可能存着你写过的文字')}</text>
           {/if}

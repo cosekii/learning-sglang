@@ -88,19 +88,19 @@ app 把自己做的事写在哪里——又永远不写什么。
 
 ## 第 5 步 · 日志：app 的日记
 
-> **一句话：** app 把自己做的事留下最新 2,000 行，轮转进有上限的文件；钥匙、令牌和密码始终打码，识别或生成的文字只在打开文字记录时才进日志。诊断包仍不是完全没字：里面的 settings.json 带着保存的设置，其中可能有用户写过的文字。
+> **一句话：** app 把自己做的事留下最新 2,000 行，轮转进有上限的文件；钥匙、令牌和密码始终打码，正常的日志行只在打开文字记录时才带上识别或生成的文字——但远端语音服务回一个异常文本帧时，就算关着，最多 200 字节仍会进日志。诊断包仍不是完全没字：里面的 settings.json 带着保存的设置，其中可能有用户写过的文字。
 
 ### 舞台上
 
 - 三行日记到达，新的在前：一次会话保存、一次慢的 helper 应答、一次会话开始（构造例，格式是代码的）。
 - 最新 2,000 行留在内存，更老的滚出去。
 - 三个文件——`voxtnew.log`、`.1`、`.2`——每个不超过 5 MB，留两个旧的。
-- 一条 Authorization 行先完整落下，随后删除线落在它上面：钥匙、令牌和密码永远进不了日记；识别或生成的文字只在打开文字记录时才写进日志。
+- 一条 Authorization 行先完整落下，随后删除线落在它上面：钥匙、令牌和密码永远进不了日记；正常的日志行只在打开文字记录时才带上识别或生成的文字。远端服务返回的异常文本帧仍可能让最多 200 字节进日志（见下）。
 - 报告问题打出一个诊断 .zip：diagnostics.txt（没有你说的话），加上 settings.json 和日志。文字记录关着时（默认），日志只留长度和时间；最后一相把它打开，日志就可能带上你说的话。settings.json 是另一条路：它把保存的设置写进去，其中可能有语音上下文、词典备注或识别提示词，所以就算文字记录关着，诊断包也可能带着用户写过的文字。
 
 ### 代码里的日记
 
-日志服务是内存里最新 2,000 行的环，由一个专门的 goroutine 写进 `voxtnew.log` 加两个轮转文件，追加永远不卡在磁盘上（`Voxt/internal/logs/logs.go:28-37,64-74`）。文件到 5 MB 轮转，留两个旧的（`logs.go:32-33,67-70,224-230`）；写入跟不上时，行会漏掉文件但不漏环，稍后一条警告行说出漏了多少（`logs.go:85-88,200-201`）。每一行在到达面板、文件或诊断包之前都过一道打码过滤——钥匙、令牌和代理密码永远到不了（`logs.go:13,93-95`）。文字由开关决定：`Privacy.LogText`（设置里的「把文字写进日志」，默认关）打开时，会话的 `logText` 帮助函数返回带引号的原文；关着时只记字符数（`Voxt/internal/settings/settings.go:107-110`、`Voxt/internal/session/run.go:170-176`）。级别从每行的文字推断（`logs.go:267-276`），舞台上的行格式照 `logs.go:167`。同一个文件夹里还有 `helper.log`（helper 那侧）和带 Go 崩溃堆栈的 `crash.log`（manual-test.md 的排查表）；日志面板按 ⇧⌘L 打开。
+日志服务是内存里最新 2,000 行的环，由一个专门的 goroutine 写进 `voxtnew.log` 加两个轮转文件，追加永远不卡在磁盘上（`Voxt/internal/logs/logs.go:28-37,64-74`）。文件到 5 MB 轮转，留两个旧的（`logs.go:32-33,67-70,224-230`）；写入跟不上时，行会漏掉文件但不漏环，稍后一条警告行说出漏了多少（`logs.go:85-88,200-201`）。每一行在到达面板、文件或诊断包之前都过一道打码过滤——钥匙、令牌和代理密码永远到不了（`logs.go:13,93-95`）。文字由开关决定：`Privacy.LogText`（设置里的「把文字写进日志」，默认关）打开时，会话的 `logText` 帮助函数返回带引号的原文；关着时只记字符数（`Voxt/internal/settings/settings.go:107-110`、`Voxt/internal/session/run.go:170-176`）。有一条路绕过开关：豆包的流解码器把任何非二进制帧的前 200 字节原样抄进 `unexpected text message`，不看 `Privacy.LogText`（`Voxt/internal/asr/doubao/stream.go:92-95`），`run.endFailed` 再把这条错误写进日志（`Voxt/internal/session/run.go:432-437`）；`redact.Text` 只去掉钥匙，不去这段文字，所以关着文字记录时，像 `{"result":{"text":"private words"}}` 这样的文本帧仍会把 `private words` 留在一条警告行里。级别从每行的文字推断（`logs.go:267-276`），舞台上的行格式照 `logs.go:167`。同一个文件夹里还有 `helper.log`（helper 那侧）和带 Go 崩溃堆栈的 `crash.log`（manual-test.md 的排查表）；日志面板按 ⇧⌘L 打开。
 
 诊断包打进 `diagnostics.txt`——版本、helper 状态、机器、自检结果，注释写明不含用户说过或写过的任何内容——加上 `settings.json` 和所有日志文件（`Voxt/settings_about_controller.go:61-92,174-216`）。所以 `diagnostics.txt` 本身不含说话内容，包里的日志文件跟着文字记录开关：关着只带长度和时间，打开就可能带上用户的文字。但 `settings.json` 是整份保存的设置：`Dictionary.SpeechContext` 和 `Dictionary.Notes` 是用户写的自由文本，某个服务的 `RecognitionPrompt` 是识别提示模板，所以就算文字记录关着，诊断包也可能带上用户写过的文字（`Voxt/internal/settings/settings.go:291-301`、`Voxt/internal/settings/providers.go:32-38`）。报告问题打开一个预填的 issue，正文把诊断裁到 5,000 字节（`settings_about_controller.go:265-304`）。「关于」页还跑自检——词库、helper、数据文件夹、模型、麦克风和辅助功能权限（`settings_about_controller.go:109-171`）。
 
