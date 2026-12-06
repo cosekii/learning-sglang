@@ -226,10 +226,10 @@ Step 6 animates the ready-group check. Step 8 returns to this step's failed run 
 ### On the stage
 
 - This uses the public test's two constructed groups, `gen@r0` and `gen@r1`, with `weight_share="off"` and no reported failure. Each test group holds one process, and both groups belong to one startup wave. The stage draws those two processes and their code names. This is a code fixture, not a model launch.
-- The **ready list** is the implementation's `ready_groups`: a memory of groups whose `wait_ready()` has returned, not a count of live processes. The runner keeps checking these groups while other groups start. `wait_wave_ready()` is the readiness check named on the stage.
-- First `gen@r0` enters the ready list. Its later death does not remove it, so the runner's next check finds `gen@r0.any_dead()` even though `gen@r1` has not finished starting. The counter therefore stays at one entry.
+- The **ready list** is the implementation's `ready_groups`. It contains a group only after `wait_ready()` has returned and the runner has appended the completed wait task. It is a memory, not a count of live processes. The runner keeps checking these groups while other groups start. `wait_wave_ready()` is the readiness check named on the stage.
+- First `gen@r0.wait_ready()` returns. Then `gen@r1.wait_ready()` marks `gen@r0` dead before the runner appends it to the ready list. Phase 1 therefore shows the exit with `0 / 2`; phase 2 shows `1 / 2` with the exit already set. The runner's next check finds `gen@r0.any_dead()` even though `gen@r1` has not finished starting.
 - `wait_wave_ready()` then raises `RuntimeError`. The card calls this a startup error and shows `gen@r0 exited` from the source message. In the `finally` block, the runner cancels and gathers the remaining wait for `gen@r1`. Only after that `finally` does the error reach `start()`; its cleanup and outward rethrow are not drawn.
-- Orange marks a process still starting, blue marks the process that reported ready, red marks the exit and startup error, and gray marks inactive or unreached work. The second process stays orange because it is still starting; only its wait turns gray when cancelled. The cancellation does not terminate that process. `started` stays false and the request route stays closed.
+- Orange marks a process still starting, red marks the ready group's exit and startup error, and gray marks inactive or unreached work. The second process stays orange because it is still starting; only its wait turns gray when cancelled. The cancellation does not terminate that process. `started` stays false and the request route stays closed.
 
 ### The numbers on the stage
 
@@ -239,14 +239,14 @@ $$R=1,\quad G=2,\quad R<G$$
 
 | Symbol | Meaning | Value on this stage |
 |---|---|---|
-| $R$ | Groups that entered `ready_groups` | 1 after phase 1, including the later dead `gen@r0` |
+| $R$ | Groups that entered `ready_groups` | 1 after phase 2, with `gen@r0` already marked dead |
 | $G$ | Groups in this startup wave | 2 |
 
-The sequence is `0 / 2 → 1 / 2` when `gen@r0` becomes ready. It stays `1 / 2` after the death because the list still contains that group. One ready group plus one group still starting is not a ready wave. Registration remains unreached in every phase; `started = false` never changes.
+The sequence is `0 / 2` through phase 1, then `1 / 2` at phase 2. The exit is already set when the runner appends the group, and the list retains that group. One listed group plus one group still starting is not a ready wave. Registration remains unreached in every phase; `started = false` never changes.
 
 ### How supervision reaches the error
 
-`wait_wave_ready()` creates one wait task per group. Completed tasks move their groups into `ready_groups`. Every loop then checks every listed group for a reported failure or a dead process. With this fixture, `gen@r0.any_dead()` becomes true, so the implementation raises `Stage process(es) died during startup: gen@r0 exited`.
+`wait_wave_ready()` creates one wait task per group. `gen@r0.wait_ready()` returns, then `gen@r1.wait_ready()` sets `gen@r0.dead = true` before waiting forever. When the runner handles the completed `gen@r0` task, it appends that group to `ready_groups` with the death already set. The next check finds `gen@r0.any_dead()` and raises `Stage process(es) died during startup: gen@r0 exited`.
 
 The `finally` block cancels all wait tasks still in the mapping and gathers them with `return_exceptions=True`. Only after this block finishes can the exception propagate to `start()`. Registration happens only after every wave returns from this wait and passes the later death check. The error therefore prevents both registration and `started = true`.
 
@@ -271,7 +271,7 @@ Step 7 keeps these two groups but selects the reported-failure branch instead of
 ### On the stage
 
 - This keeps Step 6's two public test groups and `weight_share="off"`, meaning that these test processes do not share model weights. It changes `reported_failure` to `true`. Each group holds one test process in the same startup wave. This is a code fixture, not a model launch.
-- The **ready list** still means the groups whose `wait_ready()` returned. `failure_summary()` is a group's own error message. A non-empty message means failure even when the separate exit check, `any_dead()`, is false.
+- The **ready list** still contains a group only after `wait_ready()` has returned and the runner has appended the completed wait task. `failure_summary()` is a group's own error message. A non-empty message means failure even when the separate exit check, `any_dead()`, is false.
 - First `gen@r0.wait_ready()` returns. Before the runner appends that group to the ready list, `gen@r1.wait_ready()` has already set its failure message to `gen@r0 failed` without setting the exit flag. Phase 1 therefore shows `ready ✓` with `0 / 2`; phase 2 shows `1 / 2` with the failure already present.
 - `wait_wave_ready()` reads that failure message and raises. Its `finally` cancels and gathers the remaining wait for `gen@r1`. Registration stays unreached, `started = false`, and the request route stays closed.
 - Blue marks the group that reported ready, orange marks a process still starting, and red marks the reported failure and startup error. Gray marks the cancelled wait and the inactive registration and runner-start panels. Red does not mean a process exited in this step. Cancelling the second wait does not terminate its process.
