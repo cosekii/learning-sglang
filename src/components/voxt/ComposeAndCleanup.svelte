@@ -69,8 +69,8 @@
     en: 'The picture builds in order: two timelines with the same three speaking pieces. The first, before, waits for the stop and then cleans the three pieces one after another, so its text chip appears last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text chip appears sooner. Both end with the same cleaned text; the second is ready earlier. This is a constructed successful run for a long Transcribe of 60 seconds or more with the head start on; shorter recordings, or clean-after-stop, clean the whole text at Stop, and the Step 5 rules decide how many requests that whole-text cleanup uses.',
     zh: '画面按顺序形成：两条时间线都先出现同样的三段说话块。第一条「以前」等到停止后才把三片逐片整理，文字标记最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字标记更早出现。两条最后得到同一段清理后的文字，第二条更早准备好。这是为 60 秒以上、开了 head start 的长听写构造的成功示例；更短或「停止后整理」时，停止后整理整段文字，用几个请求由第 5 步的规则决定。',
   }, {
-    en: 'The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.',
-    zh: '画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。',
+    en: 'The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.',
+    zh: '画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。',
   }];
   const tasks = [
     { name: 'TRANSCRIBE', nameZh: '整理听写', output: '“Good morning.”', note: 'words to tidy', noteZh: '要整理的文字' },
@@ -525,21 +525,21 @@
           <rect x={phone ? 20 : 30} y={phone ? 61 : 66} width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--line)" />
           <text x={phone ? 36 : 46} y={phone ? 69 : 74} class="detail">{t('not yet', '还没到')}</text>
           <rect x={phone ? 104 : 120} y={phone ? 61 : 66} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 120 : 136} y={phone ? 69 : 74} class="detail">{t('reached', '已到达')}</text>
+          <text x={phone ? 120 : 136} y={phone ? 69 : 74} class="detail">{t('done', '已完成')}</text>
           {#if !phone}
             <rect x="205" y="66" width="18" height="10" rx="3" fill="var(--fg)" />
             <text x="229" y="74" class="detail">{t('the text', '文字')}</text>
           {/if}
         </g>
         {#each waits as wait, i}
-          {@const reached = phase >= i + 1}
+          {@const reached = phase >= i + 2}
           {@const x = phone ? 14 : 45 + i * 205}
           {@const y = phone ? 112 + i * 96 : 120}
           {@const w = phone ? 196 : 170}
           {@const h = phone ? 80 : 96}
           {@const cx = x + w / 2}
           <line x1={phone ? x + w : cx} y1={phone ? y + h / 2 : gateBottom} x2={phone ? rail : cx} y2={phone ? y + h / 2 : rail} stroke="var(--muted)" stroke-width="1.5" />
-          <rect data-chain="gate" data-gate={i} data-reached={reached ? 'yes' : 'no'} {x} {y} width={w} height={h} rx="10" fill={reached ? 'var(--accent-soft)' : 'var(--bg)'} stroke={reached ? 'var(--accent)' : 'var(--line)'} stroke-width={reached ? 2 : 1.5} />
+          <rect data-chain="gate" data-gate={i} data-done={reached ? 'yes' : 'no'} {x} {y} width={w} height={h} rx="10" fill={reached ? 'var(--accent-soft)' : 'var(--bg)'} stroke={reached ? 'var(--accent)' : 'var(--line)'} stroke-width={reached ? 2 : 1.5} />
           <text x={cx} y={y + (phone ? 22 : 24)} text-anchor="middle" class="label" fill={reached ? 'var(--accent)' : 'var(--fg)'}>{t(wait.name, wait.nameZh)}</text>
           <text x={cx} y={y + (phone ? 46 : 52)} text-anchor="middle" class="detail" fill={reached ? 'var(--accent)' : 'var(--muted)'}>{t(wait.a, wait.aZh)}</text>
           <text x={cx} y={y + (phone ? 64 : 72)} text-anchor="middle" class="detail" fill={reached ? 'var(--accent)' : 'var(--muted)'}>{t(wait.b, wait.bZh)}</text>
@@ -551,7 +551,7 @@
           <line x1="46" y1={rail} x2="660" y2={rail} stroke="var(--muted)" stroke-width="2" marker-end="url(#compose-arrow)" />
           <text x="46" y={rail + 22} text-anchor="middle" class="detail">STOP</text>
         {/if}
-        <g data-chain="text" style="transform: translate({tokenX}px, {tokenY}px); transition: transform {instant ? 0 : 0.5}s ease;">
+        <g data-chain="text" style="transform: translate({tokenX}px, {tokenY}px); transition: transform {instant ? 0 : 0.3}s ease;">
           <rect width={tokenW} height={tokenH} rx="6" fill="var(--fg)" />
           <text x={tokenW / 2} y={tokenH / 2 + 4} text-anchor="middle" class="mono" fill="var(--bg)">{t('text', '文字')}</text>
         </g>
@@ -562,7 +562,7 @@
           <text x={W / 2} y={phone ? 424 : 354} text-anchor="middle" class="cut" transition:fade>{t('TEXT READY · WHO RECEIVES THE INSERT?', '文字好了 · 谁来接收这次插入？')}</text>
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed · cleanup off skips wait 2.', '构造的图 · 关掉整理时跳过等待 2。')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Step 9 left only the last piece.', '第 9 步之后只剩最后一片。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Step 9 leaves only the last cleanup piece.', '第 9 步只剩最后一片要整理。')}</text>
       {/if}
     </svg>
   </div>

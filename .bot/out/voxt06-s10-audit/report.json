@@ -1,5 +1,6 @@
 {
-  "generated": "2026-12-06T11:51:58.581Z",
+  "generated": "2026-12-06T12:07:06.395Z",
+  "settled": "phases captured after the token position stopped changing",
   "runs": [
     {
       "combo": "en-1440",
@@ -14,7 +15,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -28,31 +29,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 492.67698669433594,
-            "y": 456.12925720214844
+            "x": 46.0000114440918,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -68,7 +69,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -82,31 +83,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 583.6085815429688,
-            "y": 456.12925720214844
+            "x": 130.00001525878906,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -122,7 +123,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -136,31 +137,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 803.1604919433594,
-            "y": 456.12925720214844
+            "x": 334.6507263183594,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -176,7 +177,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -190,31 +191,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 996.840576171875,
-            "y": 456.12925720214844
+            "x": 540.0000610351562,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -230,7 +231,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -245,31 +246,31 @@
             "text",
             "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1061.1278686523438,
-            "y": 456.12925720214844
+            "x": 540.0000610351562,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -285,7 +286,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -301,31 +302,31 @@
             "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
             "TEXT READY · WHO RECEIVES THE INSERT?",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1061.1278686523438,
-            "y": 456.12925720214844
+            "x": 540.0000610351562,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -333,7 +334,10 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     },
     {
       "combo": "en-1440-prev",
@@ -348,7 +352,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -362,31 +366,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 492.67698669433594,
-            "y": 456.12925720214844
+            "x": 46.0000114440918,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -402,7 +406,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -416,31 +420,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 580.2870178222656,
-            "y": 456.12925720214844
+            "x": 130.00001525878906,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -456,7 +460,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -470,31 +474,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 778.6167602539062,
-            "y": 456.12925720214844
+            "x": 334.650390625,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -510,7 +514,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -524,31 +528,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 1006.2007446289062,
-            "y": 456.12925720214844
+            "x": 540.0000610351562,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -564,7 +568,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -579,31 +583,31 @@
             "text",
             "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1061.1278686523438,
-            "y": 456.12925720214844
+            "x": 540.0000610351562,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -619,7 +623,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "the text",
             "WAIT 1 · FINAL",
             "last words recognised",
@@ -635,31 +639,31 @@
             "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
             "TEXT READY · WHO RECEIVES THE INSERT?",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1061.1278686523438,
-            "y": 456.12925720214844
+            "x": 540.0000610351562,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999995782670453,
@@ -667,7 +671,10 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     },
     {
       "combo": "zh-1440",
@@ -682,7 +689,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -696,31 +703,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 465.28004455566406,
-            "y": 441.29652404785156
+            "x": 45.9999885559082,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -736,7 +743,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -750,31 +757,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 561.4516296386719,
-            "y": 441.29652404785156
+            "x": 129.4037628173828,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -790,7 +797,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -804,31 +811,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 763.99609375,
-            "y": 441.29652404785156
+            "x": 334.6494140625,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -844,7 +851,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -858,31 +865,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 1007.68798828125,
-            "y": 441.29652404785156
+            "x": 539.9999389648438,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -898,7 +905,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -913,31 +920,31 @@
             "文字",
             "3 个等待 · 一个接一个 · 1 次插入",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1076.8330688476562,
-            "y": 441.29652404785156
+            "x": 539.9999389648438,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -953,7 +960,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -969,31 +976,31 @@
             "3 个等待 · 一个接一个 · 1 次插入",
             "文字好了 · 谁来接收这次插入？",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1076.8330688476562,
-            "y": 441.29652404785156
+            "x": 539.9999389648438,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1001,7 +1008,10 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     },
     {
       "combo": "zh-1440-prev",
@@ -1016,7 +1026,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -1030,31 +1040,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 465.28004455566406,
-            "y": 441.29652404785156
+            "x": 45.9999885559082,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1070,7 +1080,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -1084,31 +1094,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 563.1026306152344,
-            "y": 441.29652404785156
+            "x": 129.40248107910156,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1124,7 +1134,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -1138,31 +1148,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 772.9221496582031,
-            "y": 441.29652404785156
+            "x": 334.6507568359375,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1178,7 +1188,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -1192,31 +1202,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 1026.6719665527344,
-            "y": 441.29652404785156
+            "x": 539.9999389648438,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1232,7 +1242,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -1247,31 +1257,31 @@
             "文字",
             "3 个等待 · 一个接一个 · 1 次插入",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1076.8330688476562,
-            "y": 441.29652404785156
+            "x": 539.9999389648438,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1287,7 +1297,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "文字",
             "等待 1 · 识别",
             "最后几个字识别完",
@@ -1303,31 +1313,31 @@
             "3 个等待 · 一个接一个 · 1 次插入",
             "文字好了 · 谁来接收这次插入？",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 1076.8330688476562,
-            "y": 441.29652404785156
+            "x": 539.9999389648438,
+            "y": 270
           },
           "pageOverflow": 0,
           "minFontPx": 10.999994878196024,
@@ -1335,7 +1345,10 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     },
     {
       "combo": "en-390",
@@ -1350,7 +1363,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "WAIT 1 · FINAL",
             "last words recognised",
             "at the stop",
@@ -1363,31 +1376,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 367.32188415527344
+            "x": 250,
+            "y": 100.0000228881836
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1403,7 +1416,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "WAIT 1 · FINAL",
             "last words recognised",
             "at the stop",
@@ -1416,31 +1429,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 418.29457092285156
+            "x": 250,
+            "y": 152.00001525878906
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1456,7 +1469,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "WAIT 1 · FINAL",
             "last words recognised",
             "at the stop",
@@ -1469,31 +1482,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 510.6042022705078
+            "x": 250,
+            "y": 248.00001525878906
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1509,7 +1522,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "WAIT 1 · FINAL",
             "last words recognised",
             "at the stop",
@@ -1522,31 +1535,31 @@
             "STOP",
             "text",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 638.5932006835938
+            "x": 250,
+            "y": 343.3223876953125
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1562,7 +1575,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "WAIT 1 · FINAL",
             "last words recognised",
             "at the stop",
@@ -1576,31 +1589,31 @@
             "text",
             "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 654.2734985351562
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1616,7 +1629,7 @@
             "AFTER THE STOP · THREE WAITS",
             "each wait starts after the one before",
             "not yet",
-            "reached",
+            "done",
             "WAIT 1 · FINAL",
             "last words recognised",
             "at the stop",
@@ -1631,31 +1644,31 @@
             "3 WAITS · ONE AFTER ANOTHER · 1 INSERT",
             "TEXT READY · WHO RECEIVES THE INSERT?",
             "Constructed · cleanup off skips wait 2.",
-            "Step 9 left only the last piece."
+            "Step 9 leaves only the last cleanup piece."
           ],
-          "aria": "The picture builds in order: three wait cards appear after a stop mark, all not yet reached. A small dark text token then moves from the stop to the recognition card and that card turns blue, then the token moves to the cleanup card and both the first and second cards are blue, then the token moves to the insert card and all three cards are blue. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert.",
+          "aria": "The picture builds in order: three wait cards appear after a stop mark, all grey. A small dark text token moves from the stop to the recognition card; the card turns blue only on the next phase, when that wait is done, and only then does the token move on to the cleanup card; the cleanup card turns blue on the next phase, then the token moves to the insert card; the insert card turns blue last. Finally the count three waits, one after another, before one insert appears, and the question of who receives that insert. This example has the recognition Final arrive after the stop; Step 9 leaves only the last cleanup piece.",
           "caption": "After Stop the text waits on recognition, then cleanup, then insert. Each wait starts only when the one before is done.",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 654.2734985351562
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1663,7 +1676,10 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     },
     {
       "combo": "zh-390",
@@ -1678,7 +1694,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -1691,31 +1707,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 321.25938415527344
+            "x": 250,
+            "y": 100.0000228881836
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1731,7 +1747,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -1744,31 +1760,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 368.1749267578125
+            "x": 250,
+            "y": 152.00001525878906
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1784,7 +1800,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -1797,31 +1813,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 469.0253143310547
+            "x": 250,
+            "y": 248.00001525878906
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1837,7 +1853,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -1850,31 +1866,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 597.6526184082031
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1890,7 +1906,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -1904,31 +1920,31 @@
             "文字",
             "3 个等待 · 一个接一个 · 1 次插入",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 608.2109985351562
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1944,7 +1960,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -1959,31 +1975,31 @@
             "3 个等待 · 一个接一个 · 1 次插入",
             "文字好了 · 谁来接收这次插入？",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 608.2109985351562
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -1991,7 +2007,10 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     },
     {
       "combo": "zh-390-prev",
@@ -2006,7 +2025,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -2019,31 +2038,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 321.25938415527344
+            "x": 250,
+            "y": 100.0000228881836
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -2059,7 +2078,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -2072,31 +2091,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
-            },
-            {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
+            },
+            {
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 377.81626892089844
+            "x": 250,
+            "y": 151.9110107421875
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -2112,7 +2131,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -2125,31 +2144,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             },
             {
-              "reached": "no",
+              "done": "no",
               "fill": "var(--bg)",
               "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 490.1694641113281
+            "x": 250,
+            "y": 247.32135009765625
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -2165,7 +2184,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -2178,31 +2197,31 @@
             "STOP",
             "文字",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
-              "fill": "var(--accent-soft)",
-              "stroke": "var(--accent)"
+              "done": "no",
+              "fill": "var(--bg)",
+              "stroke": "var(--line)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 592.5158386230469
+            "x": 250,
+            "y": 343.3239440917969
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -2218,7 +2237,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -2232,31 +2251,31 @@
             "文字",
             "3 个等待 · 一个接一个 · 1 次插入",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 608.2109985351562
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -2272,7 +2291,7 @@
             "停止之后 · 三个等待",
             "一个接一个 = 前一个等完，后一个才开始",
             "还没到",
-            "已到达",
+            "已完成",
             "等待 1 · 识别",
             "最后几个字识别完",
             "在停止那一刻",
@@ -2287,31 +2306,31 @@
             "3 个等待 · 一个接一个 · 1 次插入",
             "文字好了 · 谁来接收这次插入？",
             "构造的图 · 关掉整理时跳过等待 2。",
-            "第 9 步之后只剩最后一片。"
+            "第 9 步只剩最后一片要整理。"
           ],
-          "aria": "画面按顺序形成：停止标记后面先出现三张等待卡，都还没到达。一个写着「文字」的小深色块从停止标记移到识别卡，这张卡变蓝；再移到整理卡，第一、二张卡都变蓝；再移到插入卡，三张卡都变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。",
+          "aria": "画面按顺序形成：停止标记后面先出现三张灰色的等待卡。一个写着「文字」的小深色块从停止标记移到识别卡；到下一相、识别这一等待做完，这张卡才变蓝，文字块这时才移向整理卡；到再下一相整理做完，整理卡才变蓝，文字块再移向插入卡；插入卡最后变蓝。最后出现「三个等待、一个接一个，才等到一次插入」，再问这次插入由谁接收。本例的识别 Final 在停止之后才到；第 9 步只剩最后一片要整理。",
           "caption": "按下停止后，文字先等识别，再等整理，最后等插入。前一个等完，后一个才开始。",
           "counter": "10 / 10",
           "gates": [
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             },
             {
-              "reached": "yes",
+              "done": "yes",
               "fill": "var(--accent-soft)",
               "stroke": "var(--accent)"
             }
           ],
           "token": {
-            "x": 312.6031188964844,
-            "y": 608.2109985351562
+            "x": 250,
+            "y": 344
           },
           "pageOverflow": 0,
           "minFontPx": 10.999996536562502,
@@ -2319,33 +2338,102 @@
           "overlap": null
         }
       },
-      "negativeControlDetected": true
+      "negativeControls": {
+        "dataset": true,
+        "paint": true
+      }
     }
   ],
   "drawers": [
     {
       "combo": "en-360",
-      "failures": []
+      "failures": [],
+      "state": {
+        "open": true,
+        "ariaExpanded": "true",
+        "focusInside": true,
+        "isModal": true,
+        "bodyOverflow": 0,
+        "docOverflow": 0,
+        "captionLines": 2.9979987684729066,
+        "minFontPx": 11.000052262499999,
+        "focusBack": true
+      }
     },
     {
       "combo": "en-390",
-      "failures": []
+      "failures": [],
+      "state": {
+        "open": true,
+        "ariaExpanded": "true",
+        "focusInside": true,
+        "isModal": true,
+        "bodyOverflow": 0,
+        "docOverflow": 0,
+        "captionLines": 2.9979987684729066,
+        "minFontPx": 10.999996536562502,
+        "focusBack": true
+      }
     },
     {
       "combo": "en-430",
-      "failures": []
+      "failures": [],
+      "state": {
+        "open": true,
+        "ariaExpanded": "true",
+        "focusInside": true,
+        "isModal": true,
+        "bodyOverflow": 0,
+        "docOverflow": 0,
+        "captionLines": 2.9979987684729066,
+        "minFontPx": 10.99999390625,
+        "focusBack": true
+      }
     },
     {
       "combo": "zh-360",
-      "failures": []
+      "failures": [],
+      "state": {
+        "open": true,
+        "ariaExpanded": "true",
+        "focusInside": true,
+        "isModal": true,
+        "bodyOverflow": 0,
+        "docOverflow": 0,
+        "captionLines": 1.9986658456486044,
+        "minFontPx": 11.000052262499999,
+        "focusBack": true
+      }
     },
     {
       "combo": "zh-390",
-      "failures": []
+      "failures": [],
+      "state": {
+        "open": true,
+        "ariaExpanded": "true",
+        "focusInside": true,
+        "isModal": true,
+        "bodyOverflow": 0,
+        "docOverflow": 0,
+        "captionLines": 1.9986658456486044,
+        "minFontPx": 10.999996536562502,
+        "focusBack": true
+      }
     },
     {
       "combo": "zh-430",
-      "failures": []
+      "failures": [],
+      "state": {
+        "open": true,
+        "ariaExpanded": "true",
+        "focusInside": true,
+        "isModal": true,
+        "bodyOverflow": 0,
+        "docOverflow": 0,
+        "captionLines": 1.9986658456486044,
+        "minFontPx": 10.99999390625,
+        "focusBack": true
+      }
     }
   ],
   "failures": []

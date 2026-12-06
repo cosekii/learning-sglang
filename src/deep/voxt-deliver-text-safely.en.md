@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- The stage builds in order: the start app, the switch arrow, the focus owner with an empty focused field, then that same field filling in two beats to `send the deck to Priya`, then the two bottom lines.
+- The stage builds in order: the start app, the switch arrow, the focus owner with an empty focused field, then that same field filling in two beats to `send the deck to Priya`, then the two bottom lines. This is a new constructed example, not a continuation of Ch. 6 Step 9's `Good morning, all.`
 - Left box: the **start app**, the app in front when you pressed the shortcut. It is the request's target app.
 - Right box: the **focus owner**, the process that owns the focused element. That owner is the destination.
 - `focus` is the field where typing goes. A floating window can keep the focus while another app is in front.

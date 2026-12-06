@@ -455,8 +455,8 @@ Public baseline: same as Step 1.
 
 ### On the stage
 
-- The dark tick is the stop. Three cards sit to its right: `WAIT 1 · FINAL`, `WAIT 2 · CLEANUP`, `WAIT 3 · INSERT`. A card is grey until it is reached, then blue.
-- A small dark `text` token starts at the stop. It moves to FINAL and the first card turns blue, moves to CLEANUP and the first two cards are blue, moves to INSERT and all three cards are blue.
+- The dark tick is the stop. Three cards sit to its right: `WAIT 1 · FINAL`, `WAIT 2 · CLEANUP`, `WAIT 3 · INSERT`. A card is grey while its wait runs and turns blue only when that wait is done.
+- A small dark `text` token starts at the stop. It moves to FINAL in the first phase while FINAL stays grey. On the next phase FINAL turns blue, and only then does the token move to CLEANUP. CLEANUP turns blue on the phase after that, only then the token moves to INSERT, and INSERT turns blue last.
 - The last two phases print the count `3 waits · one after another · 1 insert` and the question of who receives the insert.
 - The rail shows order, not duration: the three cards are constructed (the stage's first footnote says so) and not to scale in time.
 
@@ -475,12 +475,12 @@ $$ \text{FINAL} \to \text{CLEANUP} \to \text{INSERT} $$
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | waits | the three cards, `stopWaits.length` | 3 |
-| cards reached by phase 1 / 2 / 3 | the token's station | 1 / 2 / 3 |
+| cards done by phase 2 / 3 / 4 | the token has arrived and the card turned blue | 1 / 2 / 3 |
 | inserts | the final count | 1 |
 
 ### Why it matters
 
-`main` gets the recognized text from `listen` (`run.go:291`), then waits for cleanup readiness and calls `transcribe` (`:305,312`), then `finish` (`:341`); each call's work has to finish before the next begins. `listen` returns the stream's Final text, or the early result when the head start carries one (`run_listen.go:469-476`); `transcribe` waits for the cleanup worker it started (`cleanup.go:87-180`), and `finish` calls `deliver.Insert` (`run.go:370-382`). So the stop's wait is three waits in series, not one worker. With cleanup off, `transcribeCleanup` is false and the middle wait is skipped (`cleanup.go:90-91`, `scene_cleanup.go:23`). After Step 9's early cleanup, a long Transcribe has only the last piece left in the FINAL and CLEANUP waits. This step follows the ordinary inserting run; a card, note or empty result can end without `deliver.Insert` (`run.go:346-356`). Not drawn: the dictionary, snippet and scene data that resolve between `listen` and `transcribe` (`run.go:298`).
+`main` gets the recognized text from `listen` (`run.go:291`), then waits for cleanup readiness and calls `transcribe` (`:305,312`), and `transcribe` ends by calling `finish` (`cleanup.go:224`); each call's work has to finish before the next begins. `listen` returns the stream's Final. If an ASR Final already arrived before the recording ended, `listen` reuses that result instead of waiting for another (`run_listen.go:269-275,469-476`); this example has the Final arrive after Stop. HeadStart cleanup is a separate mechanism and is not this wait. With cleanup off, `transcribeCleanup` is false and the middle wait is skipped (`cleanup.go:90-91`, `scene_cleanup.go:23`). After Step 9's early cleanup only the CLEANUP wait is shortened: the FINAL wait still returns the whole recognized text, and `cleanUpFirstContext` drains the cleaned stretches to compute the remaining tail (`cleanup.go:282-287`). This step follows the ordinary inserting run; a card, note or empty result can end without `deliver.Insert` (`cleanup.go:218`, `run.go:346-356`). Not drawn: the dictionary, snippet and scene data that resolve between `listen` and `transcribe` (`run.go:298`).
 
 ### Next
 
@@ -490,8 +490,8 @@ The text is ready to enter the app, but the insert is not automatic in every fie
 
 Public baseline: same as Step 1.
 
-- The session's order: `listen` (`run.go:291`), cleanup readiness and `transcribe` (`:305,312`), then `finish` (`:341`).
-- The Final is awaited inside `listen`: `Voxt/internal/session/run_listen.go:469-476`.
-- Cleanup runs before delivery: `Voxt/internal/session/cleanup.go:87-180`.
+- The session's order: `listen` (`run.go:291`), cleanup readiness (`:305`), `transcribe` (`:312`), and the ordinary `finish` call (`cleanup.go:224`).
+- The Final, and an ASR Final that already arrived before the recording ended: `Voxt/internal/session/run_listen.go:269-275,469-476`.
+- Cleanup runs before delivery, and the early stretches are drained to compute the tail: `Voxt/internal/session/cleanup.go:87-180,282-287`.
 - Cleanup can be off: `Voxt/internal/session/cleanup.go:90-91`; `Voxt/internal/session/scene_cleanup.go:23`.
-- Delivery is `deliver.Insert`: `Voxt/internal/session/run.go:370-382`.
+- Delivery is `deliver.Insert` (`run.go:370-371`); an empty result ends without it (`cleanup.go:218`).

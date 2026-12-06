@@ -205,6 +205,7 @@
           </g>
         {/if}
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('TextIO focus() · PasteCheck.targetReached', 'TextIO focus() · PasteCheck.targetReached') : t('Source: TextIO.swift focus() · PasteCheck.targetReached', '出处：TextIO.swift focus() · PasteCheck.targetReached')}</text>
+        <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('New constructed example · not Ch. 6\'s.', '新构造例 · 不是第 6 章那段。')}</text>
       {:else if step === 1}
         <text x="20" y="22" class="tag strong">{t('gate 1 · password field', '第一道门 · 密码框')}</text>
         <text x="20" y="46" class="tag">{phone ? t('Read the field before typing.', '动键盘前先读焦点。') : t('Read the focused field before typing anything.', '动键盘之前，先读焦点是什么。')}</text>

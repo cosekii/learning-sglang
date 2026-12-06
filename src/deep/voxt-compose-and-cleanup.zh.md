@@ -455,8 +455,8 @@ $$ 停止后还要整理的分片数 = P - k, \quad P = 3 $$
 
 ### 图上是什么
 
-- 深色竖线是停止。右边三张卡：`等待 1 · 识别`、`等待 2 · 整理`、`等待 3 · 插入`。卡片没到之前是灰的，到了变蓝。
-- 写着 `文字` 的小深色块从停止出发。它先移到识别，第一张卡变蓝；再移到整理，前两张卡变蓝；再移到插入，三张卡都变蓝。
+- 深色竖线是停止。右边三张卡：`等待 1 · 识别`、`等待 2 · 整理`、`等待 3 · 插入`。这一等待还在跑时卡是灰的，做完了才变蓝。
+- 写着 `文字` 的小深色块从停止出发。第一相它移到识别，识别卡还是灰的；到下一相识别做完、卡变蓝，文字块这时才移向整理。再下一相整理做完、卡变蓝，文字块再移向插入；插入卡最后变蓝。
 - 最后两相打出 `3 个等待 · 一个接一个 · 1 次插入`，再问这次插入由谁接收。
 - 这条线只表示顺序，不表示时间：三张卡是构造的（舞台第一条脚注已写明），长度不按真实耗时。
 
@@ -475,12 +475,12 @@ $$ \text{识别} \to \text{整理} \to \text{插入} $$
 | 量 | 算式 | 结果 |
 |---|---|---|
 | 等待 | 图上三张卡，`stopWaits.length` | 3 |
-| 第 1／2／3 相到达的卡 | 深色文字块停在哪 | 1／2／3 |
+| 第 2／3／4 相做完的卡 | 文字块已到、卡已变蓝 | 1／2／3 |
 | 插入 | 最后的计数 | 1 |
 
 ### 为什么要这样
 
-`main` 先从 `listen` 拿到识别文字（`run.go:291`），再等整理就绪、调 `transcribe`（`:305,312`），最后 `finish`（`:341`）；前一个调用里的活做完，后一个才开始。`listen` 返回流的 Final 文字；有 head start 的早期结果时返回那一段（`run_listen.go:469-476`），`transcribe` 要等它启动的整理工作结束（`cleanup.go:87-180`），`finish` 调 `deliver.Insert`（`run.go:370-382`）。所以停止后等的是串联的三个等待，不是同一个工作。关掉整理时 `transcribeCleanup` 为 false，中间的等待跳过（`cleanup.go:90-91`、`scene_cleanup.go:23`）。接过第 9 步的提前整理后，长听写在识别和整理这两个等待里都只剩最后一片。这一步走的是普通插入路线；失败卡片、备注或空结果可以不走 `deliver.Insert`（`run.go:346-356`）。图上没画：`listen` 和 `transcribe` 之间还要等词典、片段和场景数据就绪（`run.go:298`）。
+`main` 先从 `listen` 拿到识别文字（`run.go:291`），再等整理就绪、调 `transcribe`（`:305,312`），`transcribe` 最后调 `finish`（`cleanup.go:224`）；前一个调用里的活做完，后一个才开始。`listen` 返回流的 Final。如果录音还没结束时就有一个 ASR Final 到了，`listen` 直接复用它、不再等第二个（`run_listen.go:269-275,469-476`）；本例的 Final 在停止之后才到。head start 的提前整理是另一套机制，不是这个等待。关掉整理时 `transcribeCleanup` 为 false，中间的等待跳过（`cleanup.go:90-91`、`scene_cleanup.go:23`）。接过第 9 步的提前整理后，缩短的只有整理这个等待：识别这个等待仍要返回整段识别文字，`cleanUpFirstContext` 再把提前整理过的各段收拢、算出剩下的一段尾巴（`cleanup.go:282-287`）。这一步走的是普通插入路线；失败卡片、备注或空结果可以不走 `deliver.Insert`（`cleanup.go:218`、`run.go:346-356`）。图上没画：`listen` 和 `transcribe` 之间还要等词典、片段和场景数据就绪（`run.go:298`）。
 
 ### 接下来
 
@@ -490,8 +490,8 @@ $$ \text{识别} \to \text{整理} \to \text{插入} $$
 
 公开基线同第 1 步。
 
-- 会话顺序：`listen`（`run.go:291`）、整理就绪与 `transcribe`（`:305,312`）、`finish`（`:341`）。
-- Final 在 `listen` 里等待：`Voxt/internal/session/run_listen.go:469-476`。
-- 整理在交付之前跑：`Voxt/internal/session/cleanup.go:87-180`。
+- 会话顺序：`listen`（`run.go:291`）、整理就绪（`:305`）、`transcribe`（`:312`）、普通路线的 `finish` 调用（`cleanup.go:224`）。
+- Final，以及录音结束前就到的 ASR Final：`Voxt/internal/session/run_listen.go:269-275,469-476`。
+- 整理在交付之前跑，提前整理过的段会被收拢、算出尾巴：`Voxt/internal/session/cleanup.go:87-180,282-287`。
 - 整理可以关掉：`Voxt/internal/session/cleanup.go:90-91`；`Voxt/internal/session/scene_cleanup.go:23`。
-- 交付走 `deliver.Insert`：`Voxt/internal/session/run.go:370-382`。
+- 交付走 `deliver.Insert`（`run.go:370-371`）；空结果在 `cleanup.go:218` 结束、不走它。
