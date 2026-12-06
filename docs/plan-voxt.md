@@ -16,7 +16,7 @@
 - `surface`（第 23 章，2026-12-03 续写）：说话时屏幕顶上那块小浮窗：一块窗口五种模式、单行最小面 148×48、默认多行面 500×76 再长高、答案流每秒 30–160 个字、头 0.4 秒的等待与麦克风／模型两种提示、时长和上传上限前的提醒（两个分开的构造例子）。
 - `detection`（第 24 章，2026-12-03 续写）：Voxt 怎么发现一场会议：只听哪些进程在用麦克风（话筒进程这一步不听声音、不要权限；浏览器前台标签用辅助功能读），把会议 app、会议网页里的浏览器和带会议进程的 Zoom 挑出来；左边一张卡片问一次、八秒缩成一行；各类 app 等多久（Zoom 马上、会议 app 1 秒、聊天 app 2 分钟麦克风时间）；录起来以后用房间底噪加 8 dB、持续 0.25 秒判断说话，连续 5 分钟没声音就问会议是否结束。
 - `sharing`（第 25 章，2026-12-03 续写）：把听写导出给 formalized-ASR benchmark：一条条目是录音、识别原文和交付文字；打开保存录音，脚本只读数据库、按七条规则过滤并给每行计数，本机页面挑条目、填代号、勾同意，打成一个 zip 自己送出；选中的文字、翻译/改写、备注、会议、词条、地址、钥匙和错误都不进 zip。
-- `after`（第 26–28 章，2026-12-03／12-05 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认；再看浏览器前台标签怎样只用辅助功能读出来：页面树被要求才建、三个探针找地址、失败后 1／2／5 秒重读，离开名单再把增强开关关回去；最后看怎么说一个词就结束录音：只有实时文字的最后单独出现的词才算，停一秒不变才停，词和它前面的标点从结果和重试里去掉。
+- `after`（第 26–29 章，2026-12-03／12-05／12-06 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认；再看浏览器前台标签怎样只用辅助功能读出来：页面树被要求才建、三个探针找地址、失败后 1／2／5 秒重读，离开名单再把增强开关关回去；再看怎么说一个词就结束录音：只有实时文字的最后单独出现的词才算，停一秒不变才停，词和它前面的标点从结果和重试里去掉；最后看屏幕顶上的菜单栏图标：静息与录音圆点、最近三条结果、麦克风子菜单，以及关窗后应用为什么还在。
 
 ## 章节表
 
@@ -50,6 +50,7 @@
 | 26 | `after` | `settings-page` | 所有开关背后的那一页 | 回看设置页背后的那一份文档：每个开关是一个格子，启动读一次、每次改整整张写回；再演一个类型错让整张回到默认，以及不认识／缺／拼错的名字、夹紧和取档、钥匙串与共享文件、三条退路。 | 设置存在哪里，一次改动写回什么，出错时怎样回到默认或找回？ | 第 5、7、9、11、21、24 章 | `Omni/Voxt/docs/settings.md`；`Omni/Voxt/internal/settings/service.go`；`Omni/Voxt/internal/settings/settings.go`；`Omni/Voxt/internal/settings/family.go`；`Omni/Voxt/internal/secrets/secrets.go` | 下一页：浏览器前台标签怎样读出来。 |
 | 27 | `after` | `browser-front-tab` | 读浏览器前台标签 | 只通过辅助功能读浏览器前台标签：地址藏在页面树里，页面树被要求才建；先 AXManualAccessibility 再 AXEnhancedUserInterface 地请它建，用 ax-focus／ax-document／ax-weburl 三个探针找地址，失败后 1／2／5 秒重读，离开浏览器名单再把增强开关关回去；会议检查只比域名、应用规则比较域名和路径，不保留、不发给模型。 | 浏览器前台的地址藏在哪里，怎样读出来，读它要付出什么，读完怎样收拾干净？ | 第 1、5、24 章 | `Omni/Voxt/docs/helper-protocol.md` §4；`Omni/Voxt/docs/behavior.md` §4.4/4.6/7.5；`Omni/Voxt/docs/chrome-accessibility-validation.md`；`Omni/Voxt/helper/Sources/VoxtNewHelper/Browser.swift`；`Omni/Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift`；`Omni/Voxt/helper/Sources/VoxtNewHelperKit/ManualAccessibility.swift`；`Omni/Voxt/meeting_detect.go` | 下一页：说一个词就能停。 |
 | 28 | `after` | `end-word` | 说一句就停 | 把「说结束词停止」画成两种模型的不同结果：流式模型不管按停止键还是把词说在最后再停一秒，两条路都会去掉末尾的结束词和它前面的标点；只在停止后才读整段的模型看不到实时文字，设置不显示，所以结尾真实的词会留在文字里。 | 一个词怎样才算结束词，为什么还要停一秒，词又怎样从结果和重试里消失？ | 第 4、7、9 章 | `Omni/Voxt/internal/session/endword.go`；`Omni/Voxt/internal/session/run_listen.go`；`Omni/Voxt/internal/session/session.go`；`Omni/Voxt/internal/session/retry.go`；`Omni/Voxt/internal/session/headstart.go`；`Omni/Voxt/feature_endword.go`；`Omni/Voxt/feature_view_state.go`；`Omni/Voxt/internal/settings/features.go`；`Omni/Voxt/docs/behavior.md` §5.34 | 全书结束；不再留问题。 |
+| 29 | `after` | `menu-bar-icon` | 屏幕顶上的那个图标 | 画菜单栏里同一只麦克风的两个状态（静息和录音小圆点），再画菜单的三种常用入口：最近三条结果、麦克风子菜单、开始／停止与退出；最后画关窗后隐藏还是退出。 | 图标什么时候亮，菜单里点一下各做什么，关掉窗口后应用为什么还在？ | 第 1、2、7、23 章 | `Voxt/tray.go`；`Voxt/internal/trayicon/trayicon.go`；`Voxt/internal/uitext/format.go`；`Voxt/docs/behavior.md` §9.1／9.8／9.21；`Voxt/docs/settings.md` | 全书结束；不再留问题。 |
 
 ## 来源限制
 

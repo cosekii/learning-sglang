@@ -1,0 +1,49 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: menu-bar-icon
+---
+import MenuBarIcon from '../../../components/voxt/MenuBarIcon.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-menu-bar-icon');
+
+<MenuBarIcon client:load {...voxtNeighbors('menu-bar-icon')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the menu bar icon in `Voxt/tray.go`, the two icon images in `Voxt/internal/trayicon/trayicon.go`, and the short labels in `Voxt/internal/uitext/format.go`, with the behaviour notes in `Voxt/docs/behavior.md` §9.1 and §9.8 and the two defaults in `Voxt/docs/settings.md:90-92`.
+
+Step 1 is one image and its dot. `trayShowsRecording` is true while a session is live or a meeting is active (`tray.go:176-179`); the tray is made with `trayicon.Icon(live)` and `IconIsTemplate: true` (`tray.go:69-77`). `trayicon.Icon` returns `Idle` or `Recording` (`trayicon.go:34-47`), both 36×36 PNGs shown 18 pt tall. The first menu item is `Start transcribing`, replaced by `Stop transcribing` while `sess.State.Live()` (`tray.go:200-203`).
+
+Step 2 is the recent results. `RecentResults` keeps the newest `n` entries with `StatusDone` and a non-empty `Result` (`internal/uitext/history.go:156-170`), and `trayItems` lists them under `Recent results` with `n = trayRecentN = 3` (`tray.go:46, 249-253`). `TrayLabel` cuts a label at `TrayRecentWidth = 26` display units, counts a Han character as 2, adds `…`, and the tooltip is `trayTip`, cut at `trayTipRunes = 400` (`format.go:121-160`; `tray.go:47, 129-135`). `copyRecent(text, true)` toasts only on error (`tray.go:286-300`).
+
+Step 3 is the microphone submenu. `trayMicrophones` lists `a.audio.devices`, checks `deviceInUse`, and has one disabled `No microphone available` row when the list is empty (`tray.go:267-284`). `useDevice` moves the pick to the front of the preference list (`tray.go:226`; `behavior.md` §9.1).
+
+Step 4 is closing the window. Both defaults are true: `general.menuBar` and `general.closeToTray` (`settings.md:90-92`). `windowClosing` hides the window only when `CloseToTray` is on, the quit is not in progress, and the tray exists (`tray.go:337-344`). `reopenWindow` shows it again from the Dock icon or the menu (`tray.go:354-359`). With the menu bar icon off, `applyTray` still builds the Dock menu (`tray.go:55-60`).
+
+Constructed: the example results, device names and toasts. Real: the three-item limit, the 26-unit cut, the 400-character tooltip, the recording dot, the ordered microphone list and both defaults. Not drawn: the tooltip text itself, the Settings → Audio page, and the menu glyphs for hotkeys.
+
+Source revision: `sglang-omni origin/main@a1af4a2eaf0b`. Exact files and lines are in the deep dive.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这个附录跟着菜单栏上的那只麦克风走，来源是 `Voxt/tray.go`、两张图标图 `Voxt/internal/trayicon/trayicon.go`、短标签 `Voxt/internal/uitext/format.go`，以及 `Voxt/docs/behavior.md` §9.1／§9.8 和 `Voxt/docs/settings.md:90-92` 里的两个默认值。
+
+第 1 步是一张图和它的圆点。会话在跑或者会议在开时 `trayShowsRecording` 为真（`tray.go:176-179`）；托盘用 `trayicon.Icon(live)` 和 `IconIsTemplate: true` 建（`tray.go:69-77`）。`trayicon.Icon` 返回 `Idle` 或 `Recording`（`trayicon.go:34-47`），两张都是 36×36 的 PNG，显示成 18 pt 高。菜单第一项是「开始转录」，`sess.State.Live()` 时换成「停止转录」（`tray.go:200-203`）。
+
+第 2 步是最近结果。`RecentResults` 只留最新的 `n` 条 `StatusDone` 且 `Result` 非空的记录（`internal/uitext/history.go:156-170`），`trayItems` 把它们放在「最近结果」下面，`n = trayRecentN = 3`（`tray.go:46、249-253`）。`TrayLabel` 把标签截到 `TrayRecentWidth = 26` 个显示单位，一个汉字算 2，末尾加 `…`；tooltip 是 `trayTip`，最多 `trayTipRunes = 400`（`format.go:121-160`；`tray.go:47、129-135`）。`copyRecent(text, true)` 只在出错时弹提示（`tray.go:286-300`）。
+
+第 3 步是麦克风子菜单。`trayMicrophones` 列出 `a.audio.devices`，勾出 `deviceInUse`，列表为空时只有一行灰掉的「没有可用的麦克风」（`tray.go:267-284`）。`useDevice` 把点中的设备移到首选项列表最前（`tray.go:226`；`behavior.md` §9.1）。
+
+第 4 步是关窗。两个默认都是开：`general.menuBar` 和 `general.closeToTray`（`settings.md:90-92`）。只有 `CloseToTray` 开着、没有在退出、并且托盘存在时，`windowClosing` 才隐藏窗口（`tray.go:337-344`）。`reopenWindow` 从 Dock 图标或菜单把窗口再显示出来（`tray.go:354-359`）。菜单栏图标关掉时，`applyTray` 仍然建 Dock 菜单（`tray.go:55-60`）。
+
+构造的部分：示例结果、设备名和提示语。真实的部分：三条的上限、26 个显示单位的截断、400 字符的 tooltip、录音圆点、有序的麦克风列表和两个默认值。图上没画：tooltip 的全文、设置 → 音频页，以及菜单里的快捷键符号。
+
+本章源码版本：`sglang-omni origin/main@a1af4a2eaf0b`。精确文件和行号见深入讲解。
+
+</details>
