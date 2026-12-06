@@ -259,8 +259,8 @@ The public startup, readiness and UI records sit in this page's “What this cha
 
 ### On the stage
 
-- Left panel: the in-app route with an update list. The constructed example has `Voxt 2.0` running and `Voxt 2.1` on disk, and the updater replaces the bundle.
-- Right panel: a release build without a feed gets a matching disk image (DMG), or the release page when no DMG matches. The user downloads and installs it; the app does not replace itself. A development build has no update route.
+- Left panel: the in-app route with the feed. Every phase keeps the line that names what a feed is: the signed list of new versions. The constructed example has `Voxt 2.0.0` running and `Voxt 2.1.0` on disk, and the updater replaces the bundle.
+- Right panel: a release build without a feed reads the newest release `voxt-v2.1.0`. An asset matches only when its name ends in `.dmg` and holds the new version string `2.1.0`, so `Voxt-2.1.0.dmg` matches and `Voxt-2.0.0.dmg` does not. A match downloads that DMG; only when none matches does it open the release page. The app does not replace itself. A development build has no updater.
 - Middle strip: **the model folder**, `SGLang Omni/models`, 2.47 GB, untouched by both update routes.
 - Bottom flow, **until restart**: the old version keeps running → the helper on disk is already the new one → the app's helper manager refuses it because its version does not match the running app.
 
@@ -276,7 +276,7 @@ $$
 | Symbol | What it is | Where it comes from |
 |---|---|---|
 | in-app update done | the new version can take over | this step's completion condition |
-| bundle replaced | `Voxt 2.1` has replaced `Voxt 2.0` on disk | the constructed example on the stage |
+| bundle replaced | `Voxt 2.1.0` has replaced `Voxt 2.0.0` on disk | the constructed example on the stage |
 | app restarted | the new process has replaced the running old process | `updates.go:245-253` |
 
 ### The numbers on the stage
@@ -285,7 +285,7 @@ $$
 
 | Bundle replaced | App restarted | Result |
 |---|---|---|
-| Yes, `Voxt 2.1` is on disk | No, `Voxt 2.0` is still running | Not done; a card asks for a restart |
+| Yes, `Voxt 2.1.0` is on disk | No, `Voxt 2.0.0` is still running | Not done; a card asks for a restart |
 | Yes | Yes | The in-app update is done |
 
 </div>
@@ -299,7 +299,7 @@ $$
 | check | every 24 hours by default; the user can disable automatic checks | `Voxt/updates.go:68-74`, `179-209`; `updates_github.go:361-387` |
 | install | manual by default; optional automatic installation can install without asking | `updates.go:4-6`, `179-209`; `docs/release.md:406-410` |
 | replace with a feed | the updater replaces `Voxt.app` while the old version runs, using a delta when available | `updates.go:12-16` |
-| fallback without a feed | a release build cannot update itself; a matching disk image downloads, and the release page opens only when none matches | `updates_github.go:3-18`, `361-387` |
+| fallback without a feed | a release build cannot update itself; an asset matches when its name ends `.dmg` and holds the new version string (`Voxt-2.1.0.dmg` yes, `Voxt-2.0.0.dmg` no); a match downloads that DMG, and the release page opens only when none matches | `updates_github.go:3-18`, `185-190`, `361-387` |
 | mismatch | the helper on disk is the new version's; the supervisor does not start it | `updates.go:12-16` |
 | restart | a card offers Restart Voxt; a restart finishes an in-app update | `updates.go:245-253` |
 | watch | the running app looks for an installed update every minute | `updates.go:114-116`, `213-228` |
@@ -313,7 +313,7 @@ With a signed feed, the updater replaces files on disk, but the running process 
 
 Only release builds have update support, so a development build does not replace itself. A feedless release uses the GitHub fallback and gives the user an external installer instead (`updates_github.go:3-18`). The beta channel is a switch in Settings, defaulting to on while the running version is itself a beta (`updates.go:18-24`, `187-203`). Release-built beta versions and stable versions can both use this channel logic.
 
-The model folder plays no part here. An app update replaces or downloads `Voxt.app`; it does not download, delete or move the model files. The other direction is also true: deleting a model does not change the app. The `2.0 → 2.1` labels are a constructed example, not a measured release update.
+The model folder plays no part here. An app update replaces or downloads `Voxt.app`; it does not download, delete or move the model files. The other direction is also true: deleting a model does not change the app. The `2.0.0 → 2.1.0` labels are a constructed example, not a measured release update.
 
 ### Next
 

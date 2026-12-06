@@ -38,8 +38,8 @@
     caption: 'Using a model starts its server. Ten idle minutes request a stop; its files stay.',
     captionZh: '第一个请求等到语音服务器就绪，才拿到第一段文字。空闲 10 分钟后再请求停止，文件留着。',
   }, {
-    caption: 'A feed updates a release build; without one, a matching DMG, else the release page.',
-    captionZh: '有更新源时发布版在应用内更新。无源时，有匹配 DMG 就安装，没有才开发布页。',
+    caption: 'A feed is a signed list of new versions. Without one, a DMG whose name holds the new version.',
+    captionZh: '更新源是一份签名的新版本清单。没有它时，只有文件名带新版本的 DMG 才匹配。',
   }, {
     caption: 'Downloads, unloads, and in-app updates finish in three different ways.',
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
@@ -57,8 +57,8 @@
     en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Deleting one model runs four events in order: unload the speech server (idle stops now, busy after its use), stop Voxt\'s own download, drop Voxt\'s claim, then request file removal. The request runs now and does not wait for the server to exit. With scope This App, Voxt\'s claim is removed and the files are deleted only when no other app claims or loads them. With scope All Apps, the files are deleted even when other apps use them, and a tombstone tells those apps the files are gone. If another app is downloading the model and holds its lock, the delete fails at once with a BusyError that names that app, and nothing is removed. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
     zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除一个模型按顺序做四件事：卸载语音服务器（空闲马上停，忙碌等这次用完）、停下 Voxt 自己的下载、去掉 Voxt 的认领、再请求删文件。删除请求马上发出，不等服务器退出。选「只删本应用」时，认领去掉，只有当别的应用不再认领或加载时才删文件。选「所有应用一起删」时，别的应用还在用也删，并留一个墓碑告诉它们文件没了。别的应用正在下载它、占着锁时，删除马上失败，BusyError 报出那个应用，什么都没删。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
   }, {
-    en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
-    zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
+    en: "An app update has two routes, and the feed is the signed list of new versions the first route reads. A release build with that feed checks it every 24 hours; when it lists Voxt 2.1.0, the updater replaces the app bundle while Voxt 2.0.0 runs, then a card asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without a feed cannot replace itself: it reads GitHub's newest release, and an asset matches only when its name ends in .dmg and holds the new version string 2.1.0, so Voxt-2.1.0.dmg matches and Voxt-2.0.0.dmg does not; a match downloads that DMG, and only when none matches does it open the release page. A development build has no updater. Neither route touches the model folder.",
+    zh: '应用更新有两条路，更新源就是第一条路读的签名新版本清单。发布版有这个更新源时每 24 小时查一次；清单里列出 Voxt 2.1.0 时，更新器在 Voxt 2.0.0 运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有更新源时不能替换自己：它读 GitHub 上最新的发布，资源名以 .dmg 结尾、并且含新版本字符串 2.1.0 才算匹配，所以 Voxt-2.1.0.dmg 匹配，Voxt-2.0.0.dmg 不匹配；匹配就下载那个 DMG，只有都没有匹配时才打开发布页。开发版没有更新器。两条路都不动模型文件夹。',
   }, {
     en: 'Three things finish in three ways. On this fresh-install job, a download is done when the nine model files and the two VAD files all pass their checks, eleven files in all, and the files sit in the library; a later job that already has the VAD checks only the model\'s nine. An unload is done when the server process exits and frees memory. An in-app update is done after the app bundle is replaced and the app restarts. Each row shows a status chip that moves from in progress to done: this download goes from checking to 11/11, the server from running to exited, the app bundle from old to restarted. The three endings are independent; the order on the stage is only how they are shown. Updating the app downloads no model, stopping the server deletes no file, and deleting a model updates no app. The next panel asks which sounds Voxt records in a meeting: the microphone, other apps, or both.',
     zh: '三件事有三种收尾。这次全新安装的下载，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，文件进入模型库，才算完成；VAD 已经在磁盘上后，后来的任务只校验模型的九个。卸载在服务器进程退出、内存释放时完成。应用内更新在应用包被替换、应用重启后完成。每一行都有一个状态小框，从进行中变成完成：这次下载从校验中变成 11/11，服务器从运行中变成已退出，应用包从旧包变成已重启。三种收尾彼此独立，图上的先后只是展示顺序。更新应用不下载模型，停服务器不删文件，删模型不更新应用。下一幅图问会议会录下哪些声音：麦克风、其他应用，还是两者都录。',
@@ -78,7 +78,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [660, 610, 700, 280, 730, 640] : [470, 450, 460, 505, 480, 525])[step]);
+  const H = $derived((phone ? [660, 610, 700, 280, 720, 640] : [470, 450, 460, 505, 525, 525])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 4];
   const PHASE_MS = 900;
@@ -107,13 +107,13 @@
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
     [{ x: 154, y: 42, w: 140, h: 74 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 26, y: 268, w: 248, h: 66 }, { x: 15, y: 576, w: 270, h: 46 }],
-    [{ x: 15, y: 64, w: 270, h: 296 }, { x: 15, y: 64, w: 270, h: 92 }, { x: 15, y: 166, w: 270, h: 92 }, { x: 15, y: 268, w: 270, h: 92 }],
+    [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 226, w: 270, h: 220 }, { x: 15, y: 532, w: 270, h: 142 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
     [{ x: 354, y: 68, w: 350, h: 148 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }, { x: 370, y: 150, w: 318, h: 64 }],
-    [{ x: 20, y: 72, w: 330, h: 170 }, { x: 20, y: 72, w: 330, h: 170 }, { x: 386, y: 108, w: 298, h: 92 }, { x: 466, y: 340, w: 214, h: 54 }],
+    [{ x: 20, y: 72, w: 330, h: 190 }, { x: 20, y: 72, w: 330, h: 190 }, { x: 370, y: 72, w: 330, h: 190 }, { x: 466, y: 354, w: 214, h: 52 }],
     [{ x: 30, y: 110, w: 660, h: 204 }, { x: 30, y: 110, w: 660, h: 60 }, { x: 30, y: 182, w: 660, h: 60 }, { x: 30, y: 254, w: 660, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -430,80 +430,91 @@
         {/if}
       {:else if step === 4}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('ONE APP UPDATE · TWO ROUTES', '一次应用更新 · 两条路')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('feed → in-app · no feed: matching DMG, else page', '有源：应用内 · 无源：匹配 DMG，否则发布页')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('feed = signed list · no feed = matching DMG', '有源：签名清单 · 无源：匹配的 DMG')}</text>
         {#if !phone}
-          <rect x="20" y="72" width="330" height="170" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x="185" y="96" text-anchor="middle" class="label">{t('WITH UPDATE LIST · IN-APP', '有更新清单 · 应用内更新')}</text>
+          <rect x="20" y="72" width="330" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x="185" y="96" text-anchor="middle" class="label">{t('WITH FEED · RELEASE BUILD', '有更新源 · 发布版')}</text>
           <rect x="40" y="112" width="110" height="50" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="95" y="134" text-anchor="middle" class="detail">{t('Voxt 2.0', 'Voxt 2.0')}</text>
+          <text x="95" y="134" text-anchor="middle" class="detail">{t('Voxt 2.0.0', 'Voxt 2.0.0')}</text>
           <text x="95" y="151" text-anchor="middle" class="detail">{t('running now', '正在运行')}</text>
           <line x1="154" y1="137" x2="176" y2="137" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
           <rect x="182" y="112" width="148" height="50" rx="8" fill={phase === 0 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-dasharray={phase === 0 ? '6 4' : 'none'} />
-          <text x="256" y="134" text-anchor="middle" class="detail">{phase === 0 ? t('update list ?', '更新清单？') : t('Voxt 2.1', 'Voxt 2.1')}</text>
-          <text x="256" y="151" text-anchor="middle" class="detail">{phase === 0 ? t('the updater asks', '更新器在查询') : t('on disk', '在磁盘上')}</text>
-          <text x="185" y="192" text-anchor="middle" class="detail">{phase === 0 ? t('a signed list of new versions', '签名的新版本清单') : t('the updater replaces the bundle', '更新器替换整个应用包')}</text>
-          <text x="185" y="212" text-anchor="middle" class="detail">{phase === 0 ? '' : t('a card then asks for a restart', '然后卡片请用户重启')}</text>
+          <text x="256" y="134" text-anchor="middle" class="detail">{phase === 0 ? t('newer version ?', '更新的版本？') : t('Voxt 2.1.0', 'Voxt 2.1.0')}</text>
+          <text x="256" y="151" text-anchor="middle" class="detail">{phase === 0 ? t('the updater asks', '更新器在查') : t('on disk', '在磁盘上')}</text>
+          <text x="185" y="184" text-anchor="middle" class="label">{t('feed = signed list of new versions', '更新源 = 签名的新版本清单')}</text>
+          <text x="185" y="206" text-anchor="middle" class="detail">{phase === 0 ? t('checked every 24 hours', '每 24 小时查一次') : t('it lists Voxt 2.1.0 → bundle replaced', '清单里有 Voxt 2.1.0 → 替换应用包')}</text>
+          <text x="185" y="226" text-anchor="middle" class="detail">{phase === 0 ? '' : t('a card asks for a restart', '卡片请用户重启')}</text>
 
-          <rect x="370" y="72" width="330" height="170" rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <rect x="370" y="72" width="330" height="190" rx="12" fill="var(--bg)" stroke="var(--line)" />
           <text x="535" y="96" text-anchor="middle" class="label">{t('NO FEED · RELEASE BUILD', '没有更新源 · 发布版')}</text>
-          <rect x="390" y="112" width="290" height="60" rx="8" fill={phase < 2 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-dasharray={phase < 2 ? '6 4' : 'none'} />
-          <text x="535" y="138" text-anchor="middle" class="detail">{phase < 2 ? t('a DMG for this Mac?', '有匹配的 DMG 吗') : t('matching DMG', '匹配的 DMG')}</text>
-          <text x="535" y="158" text-anchor="middle" class="detail">{phase < 2 ? t('checked first', '先找它') : t('download and install', '下载安装')}</text>
-          <text x="535" y="196" text-anchor="middle" class="detail">{phase < 2 ? '' : t('no match → release page', '没有匹配 → 发布页')}</text>
-          <text x="535" y="220" text-anchor="middle" class="detail">{t('development builds have no update', '开发版没有更新')}</text>
+          <text x="390" y="118" class="mono small">voxt-v2.1.0</text>
+          <text x="390" y="138" class="label">{t('assets in that release', '那个发布里的文件')}</text>
+          <text x="390" y="158" class="mono small">{phase >= 2 ? '✓ ' : ''}Voxt-2.1.0.dmg</text>
+          <text x="684" y="158" text-anchor="end" class="detail">{t('ends .dmg + holds 2.1.0', '.dmg 结尾 + 含 2.1.0')}</text>
+          <text x="390" y="176" class="mono small">{phase >= 2 ? '✗ ' : ''}Voxt-2.0.0.dmg</text>
+          <text x="684" y="176" text-anchor="end" class="detail">{t('.dmg but holds 2.0.0', '.dmg 但含 2.0.0')}</text>
+          <text x="535" y="200" text-anchor="middle" class="detail">{t('a match downloads the DMG; no match opens the release page', '匹配就下载 DMG；没有匹配才开发布页')}</text>
+          <text x="535" y="218" text-anchor="middle" class="detail">{t('DMG = a Mac installer file', 'DMG = Mac 安装包')}</text>
+          <text x="535" y="244" text-anchor="middle" class="label">{t('development build · no updater', '开发版 · 没有更新器')}</text>
 
-          <rect x="20" y="256" width="680" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="40" y="283" class="label blue">{t('MODEL FOLDER', '模型文件夹')}</text>
-          <text x="190" y="283" class="mono">SGLang Omni/models · {gb} GB</text>
-          <text x="680" y="283" text-anchor="end" class="detail">{t('untouched by both routes', '两条路都不碰它')}</text>
+          <rect x="20" y="278" width="680" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="40" y="303" class="label blue">{t('MODEL FOLDER', '模型文件夹')}</text>
+          <text x="190" y="303" class="mono">SGLang Omni/models · {gb} GB</text>
+          <text x="680" y="303" text-anchor="end" class="detail">{t('untouched by both routes', '两条路都不碰它')}</text>
 
-          <text x="40" y="324" class="label">{t('UNTIL RESTART', '重启之前')}</text>
-          <rect x="40" y="340" width="150" height="54" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="115" y="364" text-anchor="middle" class="detail">{t('old version', '旧版本')}</text>
-          <text x="115" y="382" text-anchor="middle" class="detail">{t('keeps running', '照常运行')}</text>
-          <line x1="194" y1="367" x2="222" y2="367" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
-          <rect x="228" y="340" width="200" height="54" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="328" y="364" text-anchor="middle" class="detail">{t('helper on disk', '磁盘上的 helper')}</text>
-          <text x="328" y="382" text-anchor="middle" class="detail">{t('is already the new one', '已经是新的')}</text>
-          <line x1="432" y1="367" x2="460" y2="367" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
-          <rect x="466" y="340" width="214" height="54" rx="8" fill={phase < 3 ? 'var(--bg)' : 'var(--eos-soft)'} stroke="var(--eos)" stroke-dasharray={phase < 3 ? '6 4' : 'none'} />
-          <text x="573" y="364" text-anchor="middle" class="detail">{phase < 3 ? t('does the new helper start?', '新 helper 会启动吗') : t("app's helper manager refuses it", '应用的 helper 管理器不启动它')}</text>
-          <text x="573" y="382" text-anchor="middle" class="detail">{phase < 3 ? t('the app checks its version', '应用核对它的版本') : t('mismatch with the app', '和应用的版本对不上')}</text>
+          <text x="40" y="342" class="label">{t('UNTIL RESTART', '重启之前')}</text>
+          <rect x="40" y="354" width="150" height="52" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="115" y="376" text-anchor="middle" class="detail">{t('old version', '旧版本')}</text>
+          <text x="115" y="393" text-anchor="middle" class="detail">{t('keeps running', '照常运行')}</text>
+          <line x1="194" y1="380" x2="222" y2="380" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
+          <rect x="228" y="354" width="200" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="328" y="376" text-anchor="middle" class="detail">{t('helper on disk', '磁盘上的 helper')}</text>
+          <text x="328" y="393" text-anchor="middle" class="detail">{t('is already the new one', '已经是新的')}</text>
+          <line x1="432" y1="380" x2="460" y2="380" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
+          <rect x="466" y="354" width="214" height="52" rx="8" fill={phase < 3 ? 'var(--bg)' : 'var(--eos-soft)'} stroke="var(--eos)" stroke-dasharray={phase < 3 ? '6 4' : 'none'} />
+          <text x="573" y="376" text-anchor="middle" class="detail">{phase < 3 ? t('does the new helper start?', '新 helper 会启动吗') : t("app's helper manager refuses it", '应用的 helper 管理器不启动它')}</text>
+          <text x="573" y="393" text-anchor="middle" class="detail">{phase < 3 ? t('the app checks its version', '应用核对它的版本') : t('mismatch with the app', '和应用的版本对不上')}</text>
           <text x={W / 2} y="432" text-anchor="middle" class="cut">{t('RESTART VOXT → UPDATE DONE', '重启 Voxt → 更新完成')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: Voxt/updates.go, updates_github.go, docs/release.md.', '出处：Voxt/updates.go、updates_github.go、docs/release.md。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="88" text-anchor="middle" class="label">{t('WITH UPDATE LIST · IN-APP', '有更新清单 · 应用内更新')}</text>
-          <rect x="30" y="102" width="100" height="44" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="80" y="120" text-anchor="middle" class="detail">{t('Voxt 2.0', 'Voxt 2.0')}</text>
-          <text x="80" y="137" text-anchor="middle" class="detail">{t('running', '在运行')}</text>
-          <line x1="134" y1="124" x2="156" y2="124" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
-          <rect x="162" y="102" width="108" height="44" rx="8" fill={phase === 0 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-dasharray={phase === 0 ? '6 4' : 'none'} />
-          <text x="216" y="120" text-anchor="middle" class="detail">{phase === 0 ? t('update list ?', '更新清单？') : t('Voxt 2.1', 'Voxt 2.1')}</text>
-          <text x="216" y="137" text-anchor="middle" class="detail">{phase === 0 ? t('the updater asks', '更新器在查询') : t('on disk', '在磁盘上')}</text>
-          <text x="150" y="172" text-anchor="middle" class="detail">{phase === 0 ? t('a signed list of new versions', '签名的新版本清单') : t('the updater replaces the app', '更新器替换整个应用')}</text>
-          <text x="150" y="192" text-anchor="middle" class="detail">{phase === 0 ? '' : t('a card asks for a restart', '卡片请用户重启')}</text>
+          <text x="150" y="86" text-anchor="middle" class="label">{t('WITH FEED · RELEASE BUILD', '有更新源 · 发布版')}</text>
+          <rect x="30" y="98" width="100" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="80" y="116" text-anchor="middle" class="detail">{t('Voxt 2.0.0', 'Voxt 2.0.0')}</text>
+          <text x="80" y="132" text-anchor="middle" class="detail">{t('running', '在运行')}</text>
+          <line x1="134" y1="119" x2="156" y2="119" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
+          <rect x="162" y="98" width="108" height="42" rx="8" fill={phase === 0 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-dasharray={phase === 0 ? '6 4' : 'none'} />
+          <text x="216" y="116" text-anchor="middle" class="detail">{phase === 0 ? t('newer ?', '更新？') : t('Voxt 2.1.0', 'Voxt 2.1.0')}</text>
+          <text x="216" y="132" text-anchor="middle" class="detail">{phase === 0 ? t('asks', '在查') : t('on disk', '在磁盘')}</text>
+          <text x="150" y="162" text-anchor="middle" class="label">{t('feed = signed list of versions', '更新源 = 签名版本清单')}</text>
+          <text x="150" y="182" text-anchor="middle" class="detail">{phase === 0 ? t('checked every 24 hours', '每 24 小时查一次') : t('lists 2.1.0 → bundle replaced', '有 2.1.0 → 替换应用包')}</text>
+          <text x="150" y="202" text-anchor="middle" class="detail">{phase === 0 ? '' : t('a card asks for restart', '卡片请重启')}</text>
 
-          <rect x="15" y="234" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="258" text-anchor="middle" class="label">{t('NO FEED · RELEASE BUILD', '没有更新源 · 发布版')}</text>
-          <rect x="30" y="272" width="240" height="42" rx="8" fill={phase < 2 ? 'var(--bg)' : 'var(--accent-soft)'} stroke="var(--accent)" stroke-dasharray={phase < 2 ? '6 4' : 'none'} />
-          <text x="150" y="297" text-anchor="middle" class="detail">{phase < 2 ? t('a matching DMG?', '有匹配的 DMG 吗') : t('matching DMG · install', '匹配的 DMG · 安装')}</text>
-          <text x="150" y="334" text-anchor="middle" class="detail">{phase < 2 ? '' : t('no match → release page', '没有匹配 → 发布页')}</text>
-          <text x="150" y="354" text-anchor="middle" class="detail">{t('dev build: no update route', '开发版没有更新')}</text>
+          <rect x="15" y="226" width="270" height="220" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x="150" y="248" text-anchor="middle" class="label">{t('NO FEED · RELEASE BUILD', '没有更新源 · 发布版')}</text>
+          <text x="30" y="270" class="mono small">voxt-v2.1.0</text>
+          <text x="30" y="290" class="label">{t('assets in that release', '那个发布里的文件')}</text>
+          <text x="30" y="310" class="mono small">{phase >= 2 ? '✓ ' : ''}Voxt-2.1.0.dmg</text>
+          <text x="30" y="328" class="mono small">{phase >= 2 ? '✗ ' : ''}Voxt-2.0.0.dmg</text>
+          <text x="30" y="348" class="detail">{t('✓ ends .dmg + holds 2.1.0', '✓ .dmg 结尾 + 含 2.1.0')}</text>
+          <text x="30" y="366" class="detail">{t('✗ .dmg but holds 2.0.0', '✗ .dmg 但含 2.0.0')}</text>
+          <text x="30" y="386" class="detail">{t('match → DMG · no match → page', '匹配 → DMG；不匹配 → 发布页')}</text>
+          <text x="30" y="404" class="detail">{t('DMG = a Mac installer file', 'DMG = Mac 安装包')}</text>
+          <text x="30" y="430" class="label">{t('development build · no updater', '开发版 · 没有更新器')}</text>
 
-          <rect x="15" y="378" width="270" height="44" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="150" y="405" text-anchor="middle" class="detail">{t(`model folder · ${gb} GB · untouched`, `模型文件夹 · ${gb} GB · 两条路都不碰`)}</text>
+          <rect x="15" y="458" width="270" height="40" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="483" text-anchor="middle" class="detail">{t(`model folder · ${gb} GB · untouched`, `模型文件夹 · ${gb} GB · 两条路都不碰`)}</text>
 
-          <text x="30" y="446" class="label">{t('UNTIL RESTART', '重启之前')}</text>
-          <rect x="15" y="460" width="270" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="150" y="488" text-anchor="middle" class="detail">{t('old version keeps running', '旧版本照常运行')}</text>
-          <rect x="15" y="518" width="270" height="46" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="150" y="546" text-anchor="middle" class="detail">{t('helper on disk is new', '磁盘上的 helper 已是新的')}</text>
-          <rect x="15" y="576" width="270" height="46" rx="8" fill={phase < 3 ? 'var(--bg)' : 'var(--eos-soft)'} stroke="var(--eos)" stroke-dasharray={phase < 3 ? '6 4' : 'none'} />
-          <text x="150" y="596" text-anchor="middle" class="detail">{phase < 3 ? t('does the new helper start?', '新 helper 会启动吗') : t("app's helper manager refuses it", '应用的 helper 管理器不启动它')}</text>
-          <text x="150" y="616" text-anchor="middle" class="detail">{phase < 3 ? t('the app checks its version', '应用核对它的版本') : t('version does not match the app', '和应用的版本对不上')}</text>
-          <text x="150" y="652" text-anchor="middle" class="cut">{t('RESTART → UPDATE DONE', '重启 → 更新完成')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: updates.go, updates_github.go.', '出处：updates.go、updates_github.go。')}</text>
+          <text x="30" y="522" class="label">{t('UNTIL RESTART', '重启之前')}</text>
+          <rect x="15" y="532" width="270" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="150" y="558" text-anchor="middle" class="detail">{t('old version keeps running', '旧版本照常运行')}</text>
+          <rect x="15" y="580" width="270" height="42" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="150" y="606" text-anchor="middle" class="detail">{t('helper on disk is new', '磁盘上的 helper 已是新的')}</text>
+          <rect x="15" y="628" width="270" height="46" rx="8" fill={phase < 3 ? 'var(--bg)' : 'var(--eos-soft)'} stroke="var(--eos)" stroke-dasharray={phase < 3 ? '6 4' : 'none'} />
+          <text x="150" y="650" text-anchor="middle" class="detail">{phase < 3 ? t('does the new helper start?', '新 helper 会启动吗') : t("app's helper manager refuses it", '应用的 helper 管理器不启动它')}</text>
+          <text x="150" y="668" text-anchor="middle" class="detail">{phase < 3 ? t('checks its version', '核对它的版本') : t('version mismatch', '版本对不上')}</text>
+          <text x={W / 2} y="692" text-anchor="middle" class="cut">{t('RESTART → UPDATE DONE', '重启 → 更新完成')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: updates.go, updates_github.go.', '出处：updates.go、updates_github.go。')}</text>
         {/if}
       {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THREE THINGS, THREE ENDINGS', '三件事，三种收尾')}</text>
@@ -591,7 +602,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 94 : step === 3 ? 8 : H - 44) : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 94 : step === 3 ? 8 : step === 4 ? 502 : H - 44) : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
