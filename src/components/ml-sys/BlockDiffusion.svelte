@@ -18,6 +18,15 @@
     footZh: 'LowConfidence · 四个位置全是掩码的新块 · 不用 CAP 或 threshold decoder。',
     mobileFoot: 'Fresh 4-mask block · call count, not time.', mobileFootZh: '四掩码新块 · 调用数，不是耗时。',
     phaseCount: 7, desktopH: 650, phoneH: 820,
+  }, {
+    caption: `Four mask_id slots extend a cached prompt. This block's position override runs 0, 1, 2, 3.`,
+    captionZh: `4 个 mask_id 接在已缓存 prompt 后。这个块的 position 覆盖值是 0、1、2、3。`,
+    title: 'Append one masked block', titleZh: '接上一个掩码块',
+    mobileTitle: 'Append 4 masks', mobileTitleZh: '接上 4 个掩码',
+    foot: 'Cached-prefix example · uncached first-chunk splitting not expanded.',
+    footZh: '已缓存前缀例 · 未展开首次未缓存分块。',
+    mobileFoot: 'Cached prefix · block-local positions.', mobileFootZh: '已缓存前缀 · 块局部位置。',
+    phaseCount: 6, desktopH: 650, phoneH: 820,
   }];
   let step = $state(0);
   $effect(() => {
@@ -40,7 +49,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0].includes(index);
+  const repeats = (index: number) => [0, 1].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -92,6 +101,33 @@
           <text x={W / 2} y={phone ? 650 : 535} text-anchor="middle" class="small">{t('NEXT · masked input → attention → confidence', '接下来 · 掩码输入 → attention → 置信度')}</text>
           <text x={W / 2} y={phone ? 680 : 565} text-anchor="middle" class="small">{t('unmask → same KV slots → block commit', '揭开 → 同一组 KV 槽 → 提交整个块')}</text>
           <text x={W / 2} y={phone ? 730 : 605} text-anchor="middle" class="tiny">{t('First: put four masks after a cached prompt.', '先把四个掩码放到已缓存 prompt 后。')}</text>
+        </g>
+      {/if}
+
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('chunked_prefill_size = block_size = 4', 'chunked_prefill_size = block_size = 4')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('mask_id = an input placeholder', 'mask_id = 输入占位符') : t('mask_id = an input placeholder, not a grammar mask', 'mask_id = 输入占位符，不是语法掩码')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached prompt KV', '已缓存 prompt KV')} <tspan fill="var(--muted)">■</tspan> {t('new mask input', '新掩码输入')}</text>
+        <text x={phone ? 18 : 30} y="150" class="small strong">{t('CACHED PROMPT', '已缓存 PROMPT')}</text>
+        {#each D.promptTokens as token, index}
+          {@const x = phone ? 30 + index * 130 : 60 + index * 150}
+          <rect x={x} y="175" width={phone ? 110 : 120} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={x + (phone ? 55 : 60)} y="218" text-anchor="middle" class="result">{token}</text>
+        {/each}
+        <text x={phone ? 30 : 360} y={phone ? 285 : 290} class="small strong">{t('APPEND · 4 MASKS', '接上 · 4 个掩码')}</text>
+        {#each D.positions as index}
+          {@const visible = phase >= index + 1}
+          {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
+          {@const y = phone ? 320 + Math.floor(index / 2) * 130 : 330}
+          <g data-mask-input={index} opacity={visible ? 1 : 0} class="reveal">
+            <rect {x} {y} width={phone ? 110 : 120} height="82" rx="8" fill="var(--canvas)" stroke="var(--line)" stroke-dasharray="4 3" />
+            <text x={x + (phone ? 55 : 60)} y={y + 34} text-anchor="middle" class="result">mask_id</text>
+            <text data-block-position={index} x={x + (phone ? 55 : 60)} y={y + 62} text-anchor="middle" class="tiny">position = {index}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 625 : 500} text-anchor="middle" class="result">positions = range(0, 4) = [0, 1, 2, 3]</text>
+          <text x={W / 2} y={phone ? 660 : 540} text-anchor="middle" class="small">{t('The override is block-local, not prompt-length absolute.', '覆盖值是块局部编号，不是按 prompt 长度续排。')}</text>
         </g>
       {/if}
 

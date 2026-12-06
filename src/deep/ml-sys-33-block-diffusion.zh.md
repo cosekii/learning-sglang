@@ -33,3 +33,40 @@ $$F=4+1=5$$
 第 2 步把四个 mask 输入放到已缓存 prompt 后，展示块局部 position 覆盖规则。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:67-72`。
+
+## 第 2 步 · 接上一个掩码块
+
+**一句话。** 四个 mask 输入接在已缓存 prompt 后，扩散覆盖规则给当前块的位置是 0 到 3。
+
+### 图上是什么
+
+- 蓝卡 `p0`、`p1` 是已缓存的 prompt KV，已经算过，不是新的掩码位置。
+- 四张虚线卡依次出现。`mask_id` 是输入占位符，不是语法里的 bitmask。
+- scheduler 实际使用的 `chunked_prefill_size` 等于块大小 4，不会改写 server 参数本身。
+- 末行给出 `positions = range(0, 4) = [0,1,2,3]`。这是块局部覆盖值，不是从两个 prompt token 后继续编号的绝对位置。
+
+### 公式与符号
+
+$$\mathrm{positions}=\{o,o+1,\ldots,o+B-1\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $o$ | 当前块的 `dllm_block_offset` | 本构造的第一块为 0 |
+| $B$ | 块大小 | 四个位置 |
+| $\mathrm{positions}$ | 交给模型的 position 覆盖值 | `ForwardBatch` 的 `range(o,o+B)` |
+
+### 代入图上的数
+
+$$\mathrm{positions}=\{0,1,2,3\}$$
+
+本例从 prompt 已缓存之后开始，因此能完整展示一个四掩码块。首次未缓存请求还要在同一块里放 prompt token，可能把初始掩码块切小；这种情况**不在本深入讲解展开**。
+
+### 背景
+
+请求状态先追加 `block_size` 份 `mask_id`，scheduler 再把实际 prefill 分块大小设为同一个块大小。dLLM 的 position 覆盖值先于普通 extend 元数据生效，不会把 prompt 长度加到 `dllm_block_offset` 上。
+
+### 接下来
+
+第 3 步对照当前块内部的 attention 与已缓存前缀的 attention。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/managers/schedule_batch.py:688-691,764-812`、`python/sglang/srt/managers/scheduler.py:454-462` 和 `python/sglang/srt/model_executor/forward_batch_info.py:444-481`。
