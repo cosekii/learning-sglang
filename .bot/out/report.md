@@ -8980,3 +8980,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：人眼视觉 GO 仍没有图像能力的复审；`claude` 401、`codex` 401，本地 `qwen2.5vl:7b` 的读数与 DOM／OCR 矛盾，只保留为材料。真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收未跑。**Voxt-74／75 保持开放**，本轮不推进 **Voxt-76**。收尾停止自起 4321 server，关闭矩阵 Chrome 并删除 cdp 目录。
 
 **本轮总结（≤5 行）**：lane d 把 Voxt Ch.11 Steps 1／2 的 R2 重做成单概念：Step 1 用第 4、10 章已见过的模型文件、模型服务器和应用，只教「结果不同」；Step 2 只教「固定快照」，两种校验写成它的机制。矩阵改成先等中文 hydration、断言 counter／末相和模型值，24 态 0 failures，原先 4 个英文中文态已修。独立冷读用 qwen3:30b／4b 跑并留存；作者评分两步 12/12（23/24、24/24），Voxt-74／75 仍开放，视觉 verdict 归协调人。
+
+## 2026-12-06 · lane d · Voxt-76：Ch.11 Step 3 终态固定显示取消→续传→校验因果链
+
+- **触发与范围**：按 direction 2026-12-06 09:34 接 **Voxt-76→83**；先处理尚无未审修复的最老一项 **Voxt-76（P1 · 11/3）**。开始 HEAD＝`origin/tutorials`＝`0f63e306`，工作树干净。只改 `src/components/voxt/ModelStorageUpdates.svelte`（Step 3 的桌面／手机舞台、终态文案与 ARIA）、重生成 `transcript/voxt/models-and-app-updates.md`、更新本报告；双语 deep、MDX、第 1 本受保护英文、其他书和 `.bot/memory/` 未动。finding 留给协调复审，不自行关闭。
+- **Voxt-76 修法**：保留原有 4 相动画（phase 0 取消在 40%、phase 1 续到 70%、phase 2 下满、phase 3 校验 11/11）。phase 3 原来只剩静态 `CANCEL KEEPS THE PARTIAL FILES`，单看终态无法复原过程；现在终态固定显示 `cancel at 40%; the next start continues from 40%` + `through 70% to full → 11/11 checks pass`（中文 `40% 时取消；下次从 40% 接着下` + `经过 70% 到满 → 11/11 校验通过`）。桌面两行（y=404、424），手机三行（y=598、618、638）；phase 0–2 保持原静态行不变。ARIA（`ariaLabels[2]`）补上「图上例子在 40% 取消、下次经 70% 到满、十一个文件全部校验通过」，中英同步。
+- **生成物**：`BOOK=voxt ONLY=11` 重生成 transcript，Step 3 的终态行现为上述两行；生成器同时改写的 `transcript/README.md` 已按前几轮惯例还原，不把 ready:false 章节的旧 draft 行一起提交。
+- **机械门（端口 4322，4321 被占用）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 node scripts/transcript.mjs` **6 步、0 flags**；`BOOK=voxt ONLY=11 STEP=3 npm run readability` **0 机械问题**；`deep-check` **ok（6 步）**；`zh-check` **all clear（7 步）**；`BOOK=voxt ONLY=11 node scripts/mobile.mjs` 在 360／390／430 px **no layout breaks**；`git diff --check` 通过。截图（英中桌面、中文手机，phase 3）已生成但本模型无图像输入，未作视觉 GO。
+- **未闭环**：人眼视觉 GO／独立冷读、真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收均未跑；**Voxt-76 不自行关闭**，后续 **Voxt-77→83** 未动。收尾停止自起 4322 server，截图脚本自带的 headless Chrome 已由其关闭，无 PPID-1 残留。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-76**：Ch.11 Step 3 保留 4 相动画，phase 3 终态固定显示「40% 取消 → 下次从 40% 续、经 70% 到满 → 11/11 校验通过」，桌面两行、手机三行，phase 0–2 不变；ARIA 中英同步，transcript 重生成。build 100 页、transcript 6 步 0 flags、readability Step 3 0、deep-check／zh-check／mobile 全过，README 已还原。截图已生成但本模型无图像输入，未报视觉通过；Voxt-76 保持开放，视觉 verdict 归协调人。
