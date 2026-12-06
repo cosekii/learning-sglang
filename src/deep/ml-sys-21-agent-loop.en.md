@@ -48,8 +48,9 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 ### On the stage
 
 - `P` is the initial prompt's token IDs. `ToolAgentLoop.run` creates `request_id = u` once for this run.
-- S0 and S1 start with constructed assignment counts 2 and 1 from earlier new IDs. These counts are not active requests, GPU pressure or latency.
-- The first ID lookup misses, so the manager selects S1 with $min(2,1)$, increments S1 to 2 and stores `u → S1`.
+- S0 and S1 start with constructed assignment counts 2 and 1 from earlier new IDs. These are cumulative assigned-ID counts, not active requests, GPU pressure or latency.
+- The first ID lookup misses, so the manager selects S1 with $min(2,1)$, increments S1 to 2 and stores `u → S1`. A later lookup with that same u follows the stored mapping back to S1, and both assigned-ID counts stay at 2.
+- The comparison shows why sticky assignment matters: the same server can reuse prefix/KV state across turns. The stage does not show a prefix/KV cache hit or a permanent assignment.
 - S1 collapses the generation internals into one token-ID interface: `AsyncSGLangServer → rollout worker → engine`. It accepts `prompt_ids` and returns model token IDs, not tool decisions.
 - A contains three symbolic IDs, A0, A1 and A2. The loop appends them to the accumulated IDs and appends three mask-1 entries. `assistant_turns` becomes 1.
 
@@ -67,8 +68,9 @@ $$s^*=\arg\min_s c_s,\qquad c'_{s^*}=c_{s^*}+1$$
 ### The numbers on the stage
 
 $$min(2,1)=1\Rightarrow S1,\qquad 1+1=2$$
+$$\text{same u again: }2\rightarrow2$$
 
-The response mask gains $[1,1,1]$, one for each A token. The mapping is an LRU cache in the implementation; this example does not claim a permanent assignment or a measured prefix-cache hit.
+The response mask gains $[1,1,1]$, one for each A token. The mapping is an LRU cache in the implementation. Reusing it permits prefix/KV reuse but does not demonstrate a cache hit or a permanent assignment.
 
 ### Next
 

@@ -48,8 +48,9 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 ### 图上是什么
 
 - `P` 是初始 prompt 的 token ID。`ToolAgentLoop.run` 为这次运行只创建一次 `request_id = u`。
-- S0 和 S1 的构造分配计数分别为 2 和 1，来自更早的新 ID。它们不是活跃请求数、GPU 压力或延迟。
-- 第一次查不到这个 ID，因此 manager 按 $min(2,1)$ 选择 S1，把 S1 的计数加到 2，并记下 `u → S1`。
+- S0 和 S1 的构造分配计数分别为 2 和 1，来自更早的新 ID。它们是累计的分配 ID 数，不是活跃请求数、GPU 压力或延迟。
+- 第一次查不到这个 ID，因此 manager 按 $min(2,1)$ 选择 S1，把 S1 的计数加到 2，并记下 `u → S1`。同一个 u 再次查询时沿原映射回到 S1，两个分配 ID 计数都保持 2。
+- 这组对照说明 sticky assignment 的用途：同一个 server 可以跨轮复用 prefix/KV state。台上没有展示 prefix/KV cache 命中，也不表示永久绑定。
 - S1 把生成内部合成一个 token ID 接口：`AsyncSGLangServer → rollout worker → engine`。它接收 `prompt_ids`，返回模型 token ID，不决定工具调用。
 - A 有三个符号 ID：A0、A1、A2。loop 把它们加入累积 ID，同时追加三个 mask 1。`assistant_turns` 变为 1。
 
@@ -67,8 +68,9 @@ $$s^*=\arg\min_s c_s,\qquad c'_{s^*}=c_{s^*}+1$$
 ### 代入图上的数
 
 $$min(2,1)=1\Rightarrow S1,\qquad 1+1=2$$
+$$\text{same u again: }2\rightarrow2$$
 
-A 对应追加的 response mask 是 $[1,1,1]$。实现中的映射使用 LRU cache；本例不声称永久绑定，也不声称测到了 prefix cache 命中。
+A 对应追加的 response mask 是 $[1,1,1]$。实现中的映射使用 LRU cache；复用映射允许复用 prefix/KV state，但不证明缓存命中或永久绑定。
 
 ### 接下来
 

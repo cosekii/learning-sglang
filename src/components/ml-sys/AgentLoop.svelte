@@ -203,8 +203,9 @@
           <text x="121" y="146" text-anchor="middle" class="tiny">{t('P = initial prompt IDs', 'P = 初始 prompt ID')}</text>
           <line x1="206" y1="129" x2="254" y2="129" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= 2 ? 1 : 0} />
           <rect x="260" y="88" width="210" height="82" rx="11" fill="var(--panel)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="365" y="115" text-anchor="middle" class="tiny strong">AsyncLLMServerManager</text>
-          <text x="365" y="143" text-anchor="middle" class="tiny">{t('new ID → least assignment count', '新 ID → 最小分配计数')}</text>
+          <text x="365" y="109" text-anchor="middle" class="tiny strong">AsyncLLMServerManager</text>
+          <text x="365" y="133" text-anchor="middle" class="tiny">{t('new ID → least count', '新 ID → 最小分配计数')}</text>
+          <text x="365" y="157" text-anchor="middle" class="tiny">{t('existing ID → stored server', '已有 ID → 原 server')}</text>
           <rect x="500" y="82" width="80" height="66" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text x="540" y="110" text-anchor="middle" class="small strong">S0</text>
           <text x="540" y="134" text-anchor="middle" class="tiny">count = 2</text>
@@ -213,22 +214,24 @@
           <text x="640" y="134" text-anchor="middle" class="tiny">count = 1</text>
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
             <text x="592" y="184" text-anchor="middle" class="result">min(2, 1) → S1</text>
-            <text x="592" y="212" text-anchor="middle" class="small">S1: 1 + 1 = 2 · store u → S1</text>
+            <text x="360" y="212" text-anchor="middle" class="small">new u → S1 · assigned IDs: 1 + 1 = 2</text>
+            <text data-existing-assignment x="360" y="240" text-anchor="middle" class="small">{t('same u again → stored S1 · assigned IDs stay 2', '同一个 u 再次到来 → 原 S1 · 分配 ID 数保持 2')}</text>
             <line x1="470" y1="129" x2="588" y2="129" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" />
           </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal" transform="translate(0,20)">
             <rect x="120" y="245" width="480" height="72" rx="11" fill="var(--panel)" stroke="var(--accent)" />
             <text x="360" y="274" text-anchor="middle" class="small strong">S1 · token IDs in → token IDs out</text>
             <text x="360" y="300" text-anchor="middle" class="tiny">AsyncSGLangServer → rollout worker → engine</text>
+            <text data-sticky-purpose x="360" y="336" text-anchor="middle" class="small">{t('same S1 can reuse prefix/KV state · no cache hit shown', '同一个 S1 可复用 prefix/KV state · 未展示缓存命中')}</text>
           </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" transform="translate(0,30)">
             <text x="360" y="356" text-anchor="middle" class="small strong">{t('returned model span A', '返回的模型片段 A')}</text>
             {#each N.AGENT_LOOP.A as id, i}
               <rect x={270 + i * 64} y="378" width="58" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x={299 + i * 64} y="408" text-anchor="middle" class="small strong">{id}</text>
             {/each}
           </g>
-          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal" transform="translate(0,30)">
             <text x="70" y="485" class="small strong">{t('accumulated IDs', '累积的 ID')}</text>
             <rect x="70" y="505" width="80" height="52" rx="7" fill="var(--panel)" stroke="var(--line)" />
             <text x="110" y="537" text-anchor="middle" class="small strong">P</text>
@@ -247,8 +250,9 @@
           <text x="150" y="136" text-anchor="middle" class="tiny">{t('P = initial prompt IDs', 'P = 初始 prompt ID')}</text>
           <line x1="150" y1="150" x2="150" y2="176" stroke="var(--accent)" stroke-width="2.5" marker-end="url(#agent-arrow)" opacity={phase >= 2 ? 1 : 0} />
           <rect x="35" y="181" width="230" height="76" rx="11" fill="var(--panel)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-          <text x="150" y="209" text-anchor="middle" class="tiny strong">AsyncLLMServerManager</text>
-          <text x="150" y="235" text-anchor="middle" class="tiny">{t('new ID → least count', '新 ID → 最小分配计数')}</text>
+          <text x="150" y="202" text-anchor="middle" class="tiny strong">AsyncLLMServerManager</text>
+          <text x="150" y="226" text-anchor="middle" class="tiny">{t('new ID → least count', '新 ID → 最小分配计数')}</text>
+          <text x="150" y="249" text-anchor="middle" class="tiny">{t('existing ID → stored server', '已有 ID → 原 server')}</text>
           <rect x="35" y="279" width="105" height="62" rx="10" fill="var(--panel)" stroke="var(--line)" />
           <text x="87" y="306" text-anchor="middle" class="small strong">S0</text>
           <text x="87" y="329" text-anchor="middle" class="tiny">count = 2</text>
@@ -257,21 +261,23 @@
           <text x="212" y="329" text-anchor="middle" class="tiny">count = 1</text>
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
             <text x="150" y="377" text-anchor="middle" class="result">min(2, 1) → S1</text>
-            <text x="150" y="405" text-anchor="middle" class="tiny">S1: 1 + 1 = 2 · store u → S1</text>
+            <text x="150" y="405" text-anchor="middle" class="tiny">new u → S1 · assigned IDs: 1 + 1 = 2</text>
+            <text data-existing-assignment x="150" y="433" text-anchor="middle" class="tiny">{t('same u again → stored S1 · IDs stay 2', '同一个 u 再到原 S1 · 分配 ID 数保持 2')}</text>
           </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal" transform="translate(0,30)">
             <rect x="35" y="435" width="230" height="76" rx="11" fill="var(--panel)" stroke="var(--accent)" />
             <text x="150" y="463" text-anchor="middle" class="small strong">S1 · token IDs in → out</text>
             <text x="150" y="489" text-anchor="middle" class="tiny">server → worker → engine</text>
+            <text data-sticky-purpose x="150" y="536" text-anchor="middle" class="tiny">{t('same S1 · prefix/KV reuse possible, not proven', '同一个 S1 · 可复用 prefix/KV，未证明命中')}</text>
           </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" transform="translate(0,40)">
             <text x="150" y="550" text-anchor="middle" class="small strong">{t('returned A', '返回的 A')}</text>
             {#each N.AGENT_LOOP.A as id, i}
               <rect x={43 + i * 74} y="572" width="64" height="48" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
               <text x={75 + i * 74} y="602" text-anchor="middle" class="small strong">{id}</text>
             {/each}
           </g>
-          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal" transform="translate(0,40)">
             <text x="35" y="665" class="small strong">{t('accumulated IDs', '累积的 ID')}</text>
             <rect x="35" y="687" width="48" height="52" rx="7" fill="var(--panel)" stroke="var(--line)" />
             <text x="59" y="719" text-anchor="middle" class="small strong">P</text>

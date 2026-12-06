@@ -1,3 +1,17 @@
+## 2026-12-06 08:21 PST · lane k2 · ML-109：Chapter 21 Step 2 对照新分配与既有复用
+
+- **范围与选项**：开始 HEAD 为 `ac6b798c`，工作树干净；lane k1 的 `9b7978b9` 先 fast-forward 入库，本轮实际基线与 `origin/tutorials` 均为 `9b7978b9`。ML-108／114／117 已完成，按 SOUL 的开放 P1 顺序取本书尚无未审修复的下一项 **ML-109**。不返工 ML-114／115／116，不改其他章、其他书或 `.bot/memory/`。
+- **对照与用途**：Step 2 的 manager 现在分别写 `new ID → least count` 和 `existing ID → stored server`。新 u 按 `min(2,1)` 选择 S1，累计分配 ID 数由 1 加为 2；同一个 u 再次查询时沿原映射回到 S1，两个计数都保持 2。相位 2 明写同一个 S1 可复用 prefix/KV state，但未展示缓存命中。新增对照和用途各有 DOM 标记，后续生成、A 返回与累积 ID 的相位顺序不变，只用 SVG transform 给新行留出空间。
+- **双语与来源**：双语 deep 把计数定义为累计分配 ID 数，补 `same u again: 2→2`，说明 sticky assignment 允许跨轮复用 prefix/KV state，但不证明缓存命中或永久绑定。双语 MDX 同步。行为依据 pinned `agent_loop.py:69-104`：已有 ID 直接返回映射中的 server，新 ID 才增加计数并保存映射；与 Step 4 的 `assignment-map hit · existing u → same S1` 一致。
+- **独立复核**：general reviewer 给出 **GO，must-fix 0**。Step 2 作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。R1 为「新 u 因为 S1 的既有 ID 更少而选择它；以后同一个 u 还回 S1，让之前的工作有机会复用，同时 S1 返回 3 个模型 token。」这是 ML-109 的作者修复材料，finding 保持开放等协调复审，不改旧分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过。Chapter 21 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `612382eeab62617668816e6249692b50905e45dd2fffbb530e09a9c7ccec52cc`。Step 2 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 4754 地址的 zh-check、英文章级 360／390／430 px mobile、中文 Step 2 三宽度字号门和 `git diff --check` 全过。生成器删去的四个 Voxt draft 行已通过 `git checkout -- transcript/README.md` 还原，最终该文件无 diff。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml109-audit/report.json` 为 **6 stage entries、30 舞台状态＋8 deep 状态＝38、24 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.039409722222222 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部五相，逐相断言新／旧 ID 规则、累计计数、既有 ID 复用出现时机、prefix/KV 用途与未证明命中的边界、counter、ARIA、caption、文字出界／重叠、页面横溢和实际字号。**24 个既有分配断言、18 个用途断言**全过。drawer 覆盖英中 1440／360／390／430 px，检查展开、焦点、累计计数与用途说明、正文／KaTeX／表格／页面横溢、Escape 和焦点返回。
+- **证据边界与剩余**：代表图 `.bot/out/ml109-audit/en-desktop-direct-final.png`、`.bot/out/ml109-audit/zh-390-previous-final.png` 和 `.bot/out/ml109-audit/deep-zh-390.png` 已生成。当前模型无 PNG 图像输入，主线程未目检，也不声称视觉通过；结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一单元按同一顺序修 **ML-110**。自起 **4754** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4754 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4754/learning-sglang/ml-sys/ch/21-agent-loop/?step=2`。提交 `[k2] Show why AgentLoop reuses a server`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 21 Step 2 的 ML-109，用新 ID 建映射与既有 ID 复用同一 server 的对照说明 sticky assignment 的用途，并保留未证明缓存命中的边界。独立 reviewer GO、must-fix 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 38 状态、24 次机制转变、24 个既有分配断言、18 个用途断言、0 failures。截图在 `.bot/out/ml109-audit/`，PNG 未目检；下一项是 ML-110。
+
+---
+
 ## 2026-12-06 08:08 PST · lane k2 · ML-117：Chapter 21 Step 5 桌面补齐轮次计数
 
 - **范围与复现**：开始 HEAD 与 `origin/tutorials` 均为 `edc35f28`，工作树干净。按 direction 只修 P1 **ML-117**，不返工 ML-114／115／116，不改其他章、其他书或 `.bot/memory/`。上一轮报告预判「桌面已显示」有误：Step 4 的计数不能证明 Step 5；实际 Step 5 的计数卡仍包在 `{#if phone}` 中，桌面缺失，所以本项不是 stale。
