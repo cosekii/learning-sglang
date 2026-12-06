@@ -8,7 +8,7 @@
 
 ### 两张图和两个问题
 
-包里内嵌两张 36×36 的模板 PNG：`Idle` 和 `Recording`，`trayicon.Icon` 从中选一张（`Voxt/internal/trayicon/trayicon.go:32-38`；`Size` 在 `:29-30`）。MyGo 把托盘图标显示成 18 pt 高，所以 Retina 上一个图片像素对一个设备像素。两张都是模板图，macOS 按菜单栏深浅给它着色。
+包里内嵌两张 36×36 的模板 PNG：`Idle` 和 `Recording`，`trayicon.Icon` 从中选一张（`Voxt/internal/trayicon/trayicon.go:32-38`；`Size` 在 `:20-21`）。MyGo 把托盘图标显示成 18 pt 高，所以 Retina 上一个图片像素对一个设备像素。两张都是模板图，macOS 按菜单栏深浅给它着色。
 
 圆点状态是 `trayShowsRecording`，它返回 `a.sess.State.Live() || a.meetingActive()`（`Voxt/tray.go:176-179`）。菜单第一项只看 `a.sess.State.Live()`（`Voxt/tray.go:200-203`）。所以只开会时，图标换成 `Recording` 图、圆点亮着，而这一项仍写「开始转录」；舞台把它和听写并排画，两个输入不混在一起。
 
@@ -40,7 +40,7 @@
 
 `RecentResults` 从最新的记录往前走，只留 `StatusDone` 且 `Result` 非空的（`Voxt/internal/uitext/history.go:154-167`）。`trayItems` 要 `trayRecentN = 3` 条，每行标签写成 `Copy: <TrayLabel(result)>`，放在灰掉的「最近结果」标题下（`Voxt/tray.go:46、249-253`）。所以历史面板和菜单显示的是同一个字符串，不是两句不同的话。
 
-`TrayLabel` 先把连续空白合成一个空格，截到 `TrayRecentWidth = 26` 个显示单位，给省略号留一格；如果切点落在拉丁词中间就退回到空格，去掉末尾标点，再加 `…`（`Voxt/internal/uitext/format.go:121-153`）。中日韩字符算 2，其他字符算 1（`DisplayWidth`）。`trayTip` 把 tooltip 截到 `trayTipRunes = 400` 个字符（`Voxt/tray.go:129-135`）。
+`TrayLabel` 先把连续空白合成一个空格，截到 `TrayRecentWidth = 26` 个显示单位，给省略号留一格；如果切点落在拉丁词中间就退回到空格，去掉末尾标点，再加 `…`（`Voxt/internal/uitext/format.go:121-153`）。中日韩字符算 2，组合记号、U+200B 或 U+FE0F 算 0，其他字符算 1（`runeWidth`，`format.go:168-176`；`WideRune`，`format.go:188-193`）。`trayTip` 把 tooltip 截到 `trayTipRunes = 400` 个字符（`Voxt/tray.go:129-135`）。
 
 `copyRecent(text, true)` 把整段文字写进剪贴板，写成功时调用 `a.toast(i18n.T("Copied"))`（`Voxt/tray.go:284-296`）；`TestTrayRecent` 就期待两条 `Copied` 提示（`Voxt/tray_test.go:135`）。写失败时调用 `a.toast(i18n.T("Could not copy: %v", err))` 后返回，所以成功提示和失败提示是两条分开的分支。
 
@@ -51,6 +51,7 @@
 | 列出的条数 | 3 | `trayRecentN`，`tray.go:46` |
 | 标签宽度 | 26 个显示单位 | `TrayRecentWidth`，`format.go:126` |
 | 一个汉字 | 2 个单位 | `runeWidth`，`format.go:168-176` |
+| 组合记号、U+200B、U+FE0F | 0 个单位 | `runeWidth`，`format.go:168-176` |
 | tooltip | 400 个字符 | `trayTipRunes`，`tray.go:47` |
 | 成功提示 | `Copied` | `tray.go:294`、`tray_test.go:135` |
 

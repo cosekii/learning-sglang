@@ -8,7 +8,7 @@
 
 ### Two images and two questions
 
-The package embeds two 36×36 template PNGs, `Idle` and `Recording`, and `trayicon.Icon` picks one (`Voxt/internal/trayicon/trayicon.go:32-38`; `Size` is at `:29-30`). MyGo shows the tray icon 18 points tall, so a Retina screen maps one image pixel to one device pixel. Both are template images; macOS tints them for the menu bar.
+The package embeds two 36×36 template PNGs, `Idle` and `Recording`, and `trayicon.Icon` picks one (`Voxt/internal/trayicon/trayicon.go:32-38`; `Size` is at `:20-21`). MyGo shows the tray icon 18 points tall, so a Retina screen maps one image pixel to one device pixel. Both are template images; macOS tints them for the menu bar.
 
 The dot state is `trayShowsRecording`, which returns `a.sess.State.Live() || a.meetingActive()` (`Voxt/tray.go:176-179`). The first menu item is chosen only from `a.sess.State.Live()` (`Voxt/tray.go:200-203`). A meeting alone therefore shows the `Recording` PNG and the dot while the item still reads `Start transcribing`; the stage draws that case beside the dictation case so the two inputs are not conflated.
 
@@ -40,7 +40,7 @@ The menu under the icon lists recent results and the microphones; Step 2 takes t
 
 `RecentResults` walks the newest entries and keeps those with `StatusDone` and a non-empty `Result` (`Voxt/internal/uitext/history.go:154-167`). `trayItems` asks for `trayRecentN = 3` and labels each row `Copy: <TrayLabel(result)>` under the disabled `Recent results` heading (`Voxt/tray.go:46, 249-253`). The history panel and the menu therefore show one string, not two different sentences.
 
-`TrayLabel` joins every run of whitespace into one space, cuts at `TrayRecentWidth = 26` display units, leaves room for the ellipsis, backs up to a space when the cut would fall inside a Latin word, trims trailing punctuation, and appends `…` (`Voxt/internal/uitext/format.go:121-153`). A CJK letter counts 2, every other rune 1 (`DisplayWidth`). `trayTip` cuts the tooltip at `trayTipRunes = 400` characters (`Voxt/tray.go:129-135`).
+`TrayLabel` joins every run of whitespace into one space, cuts at `TrayRecentWidth = 26` display units, leaves room for the ellipsis, backs up to a space when the cut would fall inside a Latin word, trims trailing punctuation, and appends `…` (`Voxt/internal/uitext/format.go:121-153`). A CJK letter counts 2, a combining mark, U+200B or U+FE0F counts 0, and every other rune 1 (`runeWidth`, `format.go:168-176`; `WideRune`, `format.go:188-193`). `trayTip` cuts the tooltip at `trayTipRunes = 400` characters (`Voxt/tray.go:129-135`).
 
 `copyRecent(text, true)` writes the whole text and, when the write succeeds, calls `a.toast(i18n.T("Copied"))` (`Voxt/tray.go:284-296`); `TestTrayRecent` expects two `Copied` toasts (`Voxt/tray_test.go:135`). A failed write calls `a.toast(i18n.T("Could not copy: %v", err))` and returns, so the success and failure toasts are separate branches.
 
@@ -51,6 +51,7 @@ The menu under the icon lists recent results and the microphones; Step 2 takes t
 | entries listed | 3 | `trayRecentN`, `tray.go:46` |
 | label width | 26 display units | `TrayRecentWidth`, `format.go:126` |
 | Han character | 2 units | `runeWidth`, `format.go:168-176` |
+| combining mark, U+200B, U+FE0F | 0 units | `runeWidth`, `format.go:168-176` |
 | tooltip | 400 characters | `trayTipRunes`, `tray.go:47` |
 | success toast | `Copied` | `tray.go:294`, `tray_test.go:135` |
 

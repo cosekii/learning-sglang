@@ -13,6 +13,7 @@
     VOXT_TRAY_ICON_PT,
     VOXT_TRAY_DEMO_LABEL,
   } from '../../voxt/numbers';
+  import { trayLabel } from '../../voxt/traylabel';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -33,8 +34,8 @@
     en: `A macOS menu bar holds one microphone. At rest it uses the Idle 36 pixel template PNG; while a session listens or works it swaps to the Recording PNG, the same microphone with a solid dot at its top right. The menu's first item reads Start transcribing while the session is not live, and Stop transcribing while it is. A meeting alone shows the dot while the label still reads Start transcribing: the dot asks whether a session is live or a meeting is active, the label asks only whether the session is live. macOS tints both template images.`,
     zh: `macOS 菜单栏里放一只麦克风。静息时用 36 像素的 Idle 模板图；会话在听或在忙时换成 Recording 图，也就是同一只麦克风右上角多一个实心圆点。菜单第一项在会话没跑时写「开始转录」，在跑时写「停止转录」。只有开会时也亮圆点，但这一项仍写「开始转录」：圆点问的是「会话在跑或者会议在开」，这一项只问「会话在不在跑」。两张模板图都由 macOS 着色。`,
   }, {
-    en: `A history list has four entries: three are done and have text, one failed with no text. The menu's Recent results section lists only the three done ones, newest first, each the same entry's result. A label joins whitespace to one space and cuts at ${VOXT_TRAY_LABEL_WIDTH} display units, a Han character counting two, adding an ellipsis. The whole text goes in the tooltip, cut at ${VOXT_TRAY_TIP_CHARS} characters. One click writes the whole text. Two separate write inputs show the outcomes: a successful write shows Copied, a failed write shows Could not copy; they are not played one after the other.`,
-    zh: `历史列表有四条：三条完成且有文字，一条失败没有文字。菜单的「最近结果」只列那三条完成的，最新的在前，每条就是同一条记录的结果。标签先把空白合成一个空格，再截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位，一个汉字算两个，末尾加省略号。整段文字放进 tooltip，最多 ${VOXT_TRAY_TIP_CHARS} 个字符。点一下写入整段文字。两种分开的写入输入各显示一个结果：写成功弹「已复制」，写失败弹「无法复制」；两条不按先后演。`,
+    en: `A history list has four entries: three are done and have text, one failed with no text. The menu's Recent results section lists only the three done ones, newest first, each the same entry's result. A label joins whitespace to one space and cuts at ${VOXT_TRAY_LABEL_WIDTH} display units: a Han character counts two, a combining mark counts zero, and every other rune one, then an ellipsis is added. The whole text goes in the tooltip, cut at ${VOXT_TRAY_TIP_CHARS} characters. One click writes the whole text. Two separate write inputs show the outcomes: a successful write shows Copied, a failed write shows Could not copy; they are not played one after the other.`,
+    zh: `历史列表有四条：三条完成且有文字，一条失败没有文字。菜单的「最近结果」只列那三条完成的，最新的在前，每条就是同一条记录的结果。标签先把空白合成一个空格，再截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位：一个汉字算两个，一个组合记号算零，其他算一个，末尾加省略号。整段文字放进 tooltip，最多 ${VOXT_TRAY_TIP_CHARS} 个字符。点一下写入整段文字。两种分开的写入输入各显示一个结果：写成功弹「已复制」，写失败弹「无法复制」；两条不按先后演。`,
   }, {
     en: 'Settings → Audio keeps an ordered preference list; the menu Microphone submenu lists the devices the helper read last, in that read order, and checks the one a recording would use. Clicking a device moves its check to that row without reordering the submenu, and moves it to the front of the Settings preference list, adding it if it was not there. With no devices, the submenu has one disabled row, No microphone available.',
     zh: '设置 → 音频里有一份有序的首选项列表；菜单的「麦克风」子菜单按 helper 上次读到的顺序列出设备，勾出这次录音会用的那个。点一个设备只把勾移到那一行，子菜单顺序不动；设置里的首选项列表把它移到最前，不在列表里就加进去。没有设备时，子菜单只有一行灰掉的「没有可用的麦克风」。',
@@ -81,30 +82,8 @@
     return () => timers.forEach(clearTimeout);
   });
 
-  const runeWidth = (r: string) => {
-    const c = r.codePointAt(0) ?? 0;
-    return (c >= 0x2e80 && c <= 0x9fff) || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xff00 && c <= 0xffef) ? 2 : 1;
-  };
-  const trayLabel = (text: string) => {
-    const line = text.trim().replace(/\s+/g, ' ');
-    const width = [...line].reduce((w, r) => w + runeWidth(r), 0);
-    if (width <= VOXT_TRAY_LABEL_WIDTH) return line;
-    const room = VOXT_TRAY_LABEL_WIDTH - 1;
-    let w = 0, cut = line.length;
-    for (let i = 0; i < line.length; i++) {
-      w += runeWidth(line[i]);
-      if (w > room) { cut = i; break; }
-    }
-    const latin = (c: string) => /[A-Za-z0-9]/.test(c);
-    if (cut > 0 && cut < line.length && latin(line[cut - 1]) && latin(line[cut])) {
-      const sp = line.lastIndexOf(' ', cut - 1);
-      const gapWidth = sp > 0 ? [...line.slice(sp, cut)].reduce((n, r) => n + runeWidth(r), 0) : 0;
-      if (sp > 0 && gapWidth <= 10) cut = sp;
-    }
-    return line.slice(0, cut).replace(/[ ,.;:，。；：、]+$/, '') + '…';
-  };
-  const demoLabel = $derived(trayLabel(t(VOXT_TRAY_DEMO_LABEL, '打给 Priya 谈周四的计划')));
-  const demoFull = $derived(t(VOXT_TRAY_DEMO_LABEL, '打给 Priya 谈周四的计划'));
+  const demoLabel = $derived(trayLabel(t(VOXT_TRAY_DEMO_LABEL, '打给 Priya 谈周四的计划并确认时间')));
+  const demoFull = $derived(t(VOXT_TRAY_DEMO_LABEL, '打给 Priya 谈周四的计划并确认时间'));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -253,7 +232,7 @@
             <text x="398" y="214" class="detail muted">{t('Copy: ship it', '复制：发出去')}</text>
           {/if}
           {#if phase >= 2}<text x="398" y="258" class="detail">{t(`cut at ${VOXT_TRAY_LABEL_WIDTH} display units`, `截到 ${VOXT_TRAY_LABEL_WIDTH} 个显示单位`)}</text>{/if}
-          {#if phase >= 2}<text x="398" y="282" class="detail">{t('a Han character counts 2, others 1', '汉字算 2，其他算 1')}</text>{/if}
+          {#if phase >= 2}<text x="398" y="282" class="detail">{t('Han 2 · combining 0 · other 1', '汉字 2 · 组合记号 0 · 其他 1')}</text>{/if}
           {#if phase >= 2}<text x="398" y="306" class="detail">{t('tooltip: the whole text, ≤400', 'tooltip：整段文字，≤400')}</text>{/if}
           {#if phase >= 2}<text x="398" y="330" class="detail">{t('click copies the whole text', '点一下复制整段')}</text>{/if}
 
