@@ -115,7 +115,7 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 - 成功的工具结果先经过 chat 模板。去掉配置的 system prompt 前缀后，得到 $T=2$ 个工具结果 token ID。
 - 严格的继续条件是 $3+2=5<12$。T 以两个 mask 0 加入同一条 response 后缀，`user_turns` 变为 1。
 - 蓝格和 mask 1 属于模型生成的 token；橙格和 mask 0 属于工具结果 token。
-- 第二次生成用同一个 `u` 发送 `prompt_ids = P+A+T`。已有 `u → S1` 映射命中 cache，因此两个 server 的计数都保持 2，不发生新分配。
+- 第二次生成用同一个 `u` 发送 `prompt_ids = P+A+T`。已有 `u → S1` 条目是分配映射命中，因此两个 server 的计数都保持 2，不发生新分配。台上没有展示 prefix/KV cache 命中。
 - B 有 4 个模型 token ID，以 mask 1 加入，`assistant_turns` 变为 2。后缀现在有 $3+2+4=9$ 个真实 token，其中 $3+4=7$ 个来自模型。
 
 ### 公式与符号
@@ -136,7 +136,7 @@ $$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
 
 继续条件必须是严格 `<`。与 `response_length` 相等也会停止，不会追加或部分截断 T。`user_turns` 是追加工具结果后递增的实现计数，不会改变消息里的 `tool` 角色。
 
-第二次调用复用 LRU 映射。粘性路由允许复用 prefix cache，但不证明 cache 命中，也不证明永久绑定 server。
+第二次调用复用 LRU 分配映射。粘性路由允许复用 prefix/KV cache，但不证明 prefix/KV cache 命中，也不证明永久绑定 server。
 
 ### 接下来
 

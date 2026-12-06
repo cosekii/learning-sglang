@@ -415,8 +415,9 @@
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <rect x={phone ? 25 : 370} y={phone ? 515 : 390} width={phone ? 250 : 295} height={phone ? 86 : 100} rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x={phone ? 150 : 517} y={phone ? 545 : 422} text-anchor="middle" class="result">u → S1 · cache hit</text>
-          <text x={phone ? 150 : 517} y={phone ? 574 : 452} text-anchor="middle" class="tiny">S0 = 2 · S1 = 2 · {t('no new assignment', '没有新分配')}</text>
+          <text x={phone ? 150 : 517} y={phone ? 540 : 416} text-anchor="middle" class="tiny strong">{t('assignment-map hit · existing u → same S1', '分配映射命中 · 已有 u → 同一个 S1')}</text>
+          <text x={phone ? 150 : 517} y={phone ? 566 : 442} text-anchor="middle" class="tiny">{t('prefix/KV cache not shown', '未展示 prefix/KV cache')}</text>
+          <text x={phone ? 150 : 517} y={phone ? 592 : 468} text-anchor="middle" class="tiny">S0 = 2 · S1 = 2 · {t('no new assignment', '没有新分配')}</text>
         </g>
         <g opacity={phase >= 4 ? 1 : 0} class="reveal">
           <text x={phone ? 150 : 195} y={phone ? 640 : 525} text-anchor="middle" class="small strong">{t('B returns through the same S1', 'B 仍由同一个 S1 返回')}</text>

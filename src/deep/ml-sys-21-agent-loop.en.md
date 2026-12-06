@@ -115,7 +115,7 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 - The successful tool response passes through the chat template. Removing the configured system-prompt prefix leaves $T=2$ tool-response token IDs.
 - The strict continuation check is $3+2=5<12$. T joins the same response suffix with two mask-0 entries, and `user_turns` becomes 1.
 - The blue cells and mask 1 belong to model-generated tokens; the orange cells and mask 0 belong to tool-response tokens.
-- The second generation sends `prompt_ids = P+A+T` with the same `u`. The existing `u → S1` entry is a cache hit, so both server counts stay at 2 and no new assignment is made.
+- The second generation sends `prompt_ids = P+A+T` with the same `u`. The existing `u → S1` entry is an assignment-map hit, so both server counts stay at 2 and no new assignment is made. The stage does not show a prefix/KV cache hit.
 - B contains four model token IDs. It joins with mask 1, bringing `assistant_turns` to 2. The suffix now has $3+2+4=9$ real tokens and $3+4=7$ model tokens.
 
 ### Formula and symbols
@@ -136,7 +136,7 @@ $$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
 
 Continuation requires strict `<`. Equality with `response_length` also stops, without appending or partially truncating T. `user_turns` is the implementation counter incremented after a tool-response append; it does not rename the message role, which remains `tool`.
 
-The second call reuses the LRU mapping. Sticky routing permits prefix-cache reuse but does not demonstrate a cache hit or a permanent server assignment.
+The second call reuses the LRU assignment map. Sticky routing permits prefix/KV cache reuse but does not demonstrate a prefix/KV cache hit or a permanent server assignment.
 
 ### Next
 

@@ -1,3 +1,16 @@
+## 2026-12-06 06:36 PST · lane k2 · ML-115：Chapter 21 Step 4 分清分配映射与 prefix/KV cache
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `84e3e9b8`，工作树干净；最新回归只有已分诊的 CDP `(exit 13)`，没有可执行的布局行。按 direction 先修 P0 **ML-115**，不给 ML 34 加步，不另开新章，不提前做 ML-116 或 ML-108→114→117。改动限于本章组件、双语 deep、生成 transcript 和本报告；caption 与双语 MDX 已正确说明「同一个 request ID 复用 S1，不证明 prefix cache 命中」，无需改动。其他章、其他书与 `.bot/memory/` 未动。
+- **修改**：Step 4 的分配面板把 `u → S1 · cache hit` 改为英文 `assignment-map hit · existing u → same S1`、中文「分配映射命中 · 已有 u → 同一个 S1」，同面板增加英文 `prefix/KV cache not shown`、中文「未展示 prefix/KV cache」。保留 `S0 = 2 · S1 = 2 · no new assignment`，让读者直接看到复用旧映射不会增加分配计数。双语 deep 同步改成「LRU 分配映射命中」，明确这不证明 prefix/KV cache 命中或永久绑定 server。transcript 由浏览器重生成，旧标签消失，新标签和边界说明都在 Step 4。
+- **独立复核**：`pstack-synthesizer` 因模型配置不存在未运行，general reviewer 对实际 diff、transcript、audit 和 pinned 调用语义给出 **GO，must-fix 0**。R1 复述为「Two tool pieces fit after A. The same request goes back to S1, then four B pieces join.」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。这是 ML-115 的作者修复材料，finding 保持开放等协调复审，不改旧分，不扩成 Step 4 其他 finding 或整章 GO。
+- **硬门（最终树）**：`npm run build` **99 页**通过。Chapter 21 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `175843dde72aff56b7daa093f6daf8159525411fcefccb44993170a8582e263c`；生成器删去的 Voxt 25／28 draft 行已还原，最终 `transcript/README.md` 无 diff。Step 4 readability **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 4752 地址的 zh-check、英文章级 360／390／430 px mobile、中文 Step 4 三宽度字号门和 `git diff --check` 全过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml115-audit/report.json` 为 **6 entries、36 舞台状态＋8 deep 状态＝44、30 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.039409722222222 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部六相，逐相断言 Step 4 counter、ARIA、新标签在第 3 相出现、B 与合计随后出现、旧标签缺席、面板容纳、文字出界、caption、页面横溢和实际字号。drawer 覆盖英中 1440／360／390／430 px，检查双语新文案、旧文案缺席、展开、焦点进入、Escape 关闭与焦点返回、正文和页面横溢。首轮探针在相位切换的 400 ms 内取到透明中间态；每相增加 500 ms settle 后最终矩阵全过，未改教程动画。
+- **证据边界与剩余**：前后截图在 `.bot/out/ml115-before/` 和 `.bot/out/ml115-after/`；代表图 `.bot/out/ml115-after/en-desktop/direct-p3.png`、`.bot/out/ml115-after/zh-390/direct-final.png` 已生成。当前模型和 reviewer 均无 PNG 图像输入，未目检或声称视觉通过，#4／#5 保持 unrun；结论来自 pinned 语义、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 verl、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一单元按 direction 修 **ML-116**，随后 **ML-108→114→117**。自起 **4752** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4752`，打开 `http://localhost:4752/learning-sglang/ml-sys/ch/21-agent-loop/?step=4`。提交 `[k2] Distinguish assignment reuse from KV cache hits`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 21 Step 4 的 ML-115，把分配映射命中与 prefix/KV cache 命中分开，同步双语舞台、deep 和 transcript。独立 reviewer GO、must-fix 0；build 99 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 44 状态、30 次机制转变、0 failures，最低 10.039 CSS px。截图在 `.bot/out/ml115-after/`，PNG 未目检；ML-115 留待协调复审，下一项是 ML-116。
+
+---
+
 ## 2026-12-06 05:40 PST · lane k2 · ML Systems Chapter 1 补 Benchmark 课程延伸阅读
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `ffc1de52`，工作树干净；已先 fast-forward 到 lane d 的新提交。direction 没有晚于 04:52 的条目，也没有点名尚无未审修复的 P1。ML-78→80 与 ML-70／71／72／73／74／77 继续保留已推待审状态，不返工、不自行关闭。按一章一轮的课程链接规则，本轮只给 ready 的 Chapter 1 补链接，不给 ML 34 加步，不另开新章，不碰 ML-106／107。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
