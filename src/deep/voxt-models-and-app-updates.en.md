@@ -128,6 +128,7 @@ Step 3 follows one download: what it carries, when it can stop, and what it chec
 ### On the stage
 
 - Top panel: a download bar with the part already here. The red line is the cancel point; the text says the next start continues from there. The total is 2.47 GB.
+- Under the formulas the stage reads this one job's chain: an earlier start canceled at 40%, the next start continues from 40% through 70%, then 11/11 checks pass. The 40% and 70% are teaching-example progress points on this bar, not measurements.
 - Three cards: **room** 2 GB must stay free; **check** every file, using SHA-256 for LFS and git blob IDs for the others, with an error on a mismatch; **needs** the 1.24 MB Silero VAD, a small model that finds speech, in the same job.
 - Formula: 2,467,856,503 B + 1,238,323 B = 2,469,094,826 B; 1,238,323 ÷ 2,469,094,826 × 100 ≈ 0.05%.
 - **Needs** says the model requires the VAD; cancelling keeps the partial files.
@@ -172,7 +173,7 @@ $$
 
 ### What cancel keeps
 
-`Manager.Download` builds one job for the model and its missing needs, then starts that job on one goroutine. `run` fetches the models in sequence, not one goroutine per model (`manager.go:254-291`, `319-339`). `Cancel` stops the job while the bytes already written stay in the library (`manager.go:293-303`). A later download sees the partial blobs and continues instead of starting over (`internal/models/manager_test.go:458-482`). A stopped download's `Done` is what it kept (`manager.go:60-63`). A content mismatch is an error; the chapter does not claim an automatic second fetch.
+`Manager.Download` builds one job for the model and its missing needs, then starts that job on one goroutine. `run` fetches the models in sequence, not one goroutine per model (`manager.go:254-291`, `319-339`). `Cancel` stops the job while the bytes already written stay in the library (`manager.go:293-303`). A later download sees the partial blobs and continues instead of starting over (`internal/models/manager_test.go:458-482`). A stopped download's `Done` is what it kept (`manager.go:60-63`). A content mismatch is an error; the chapter does not claim an automatic second fetch. The stage's 40% and 70% are teaching-example progress points on that bar, not recorded measurements; the code fixes only that a cancel keeps what arrived and a later start continues.
 
 Before it starts, the job leaves free space. `Options.ReserveBytes` is that room; zero means hfhub's 2 GB (`manager.go:33-35`). A full disk fails the download before it fills the last bytes.
 

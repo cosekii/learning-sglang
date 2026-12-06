@@ -176,8 +176,11 @@ for (const view of views) {
   const [f0, f1, f2, f3] = fills;
   if (!(f0 < f1 && f1 < f2 && f2 === f3)) failures.push(`${view.name}: fill widths not resume-shaped ${fills}`);
   if (!rows.every((r) => r.markerPresent)) failures.push(`${view.name}: cancel marker missing in some phase`);
-  const statuses = rows.map((r) => r.status.join(' | '));
-  if (new Set(statuses).size !== 4) failures.push(`${view.name}: status line not distinct per phase ${JSON.stringify(statuses)}`);
+  // The status line is the element that changes; read it by its SVG slot instead of keywords.
+  const detailKey = view.vb === '0 0 300' ? '30|148' : '50|162';
+  const detailTexts = rows.map((r) => r.textBoxes.find((b) => b.key === detailKey)?.text ?? null);
+  if (detailTexts.some((t) => t === null)) failures.push(`${view.name}: status slot ${detailKey} missing`);
+  if (new Set(detailTexts).size !== 4) failures.push(`${view.name}: status line not distinct per phase ${JSON.stringify(detailTexts)}`);
   if (!/GB ✓/.test(rows[3].gbLine || '')) failures.push(`${view.name}: check ✓ missing at p3 (${rows[3].gbLine})`);
   if (/✓/.test(rows[0].gbLine || '') || /✓/.test(rows[1].gbLine || '') || /✓/.test(rows[2].gbLine || '')) failures.push(`${view.name}: ✓ too early`);
   for (const row of rows) {
@@ -200,13 +203,21 @@ for (const view of views) {
       continue;
     }
     const prevTexts = new Map(other.textBoxes.map((b) => [b.key, b.text]));
-    const changed = row.textBoxes.filter((b) => prevTexts.has(b.key) && prevTexts.get(b.key) !== b.text);
+    const changed = row.textBoxes.filter((b) => !prevTexts.has(b.key) || prevTexts.get(b.key) !== b.text);
     for (const b of changed) {
-      if (!inside(b.box, row.focusBox)) failures.push(`${view.name} p${tr.at}: changed text outside focus (${b.text})`);
+      if (!inside(b.box, row.focusBox)) failures.push(`${view.name} p${tr.at}: changed or new text outside focus (${b.text})`);
     }
     if (row.fillWidth !== other.fillWidth && !inside(row.fillBox, row.focusBox)) {
       failures.push(`${view.name} p${tr.at}: changed fill outside focus`);
     }
+  }
+  // The cancel → resume → 11/11 chain is a static teaching summary, not revealed
+  // outside the animation focus: identical text must be present in every phase.
+  const summaryOf = (row) => row.textBoxes.filter((b) => /(40%|70%)/.test(b.text)).map((b) => b.text);
+  const summaries = rows.map(summaryOf);
+  if (!summaries[0].length) failures.push(`${view.name}: cancel→resume summary missing`);
+  if (new Set(summaries.map((s) => JSON.stringify(s))).size !== 1) {
+    failures.push(`${view.name}: summary not static across phases ${JSON.stringify(summaries)}`);
   }
 }
 

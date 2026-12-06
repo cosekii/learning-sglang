@@ -51,8 +51,8 @@
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
   }, {
-    en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues; on the shown job the cancel lands at 40 percent and the next start carries it through 70 percent to full, then all eleven files pass their checks. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
-    zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下；图上的例子里，任务在 40% 时取消，下次从 40% 接着下，经过 70% 到满，最后十一个文件全部校验通过。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
+    en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues; on the shown job an earlier start cancels at 40 percent and the next start carries it through 70 percent to full, then all eleven files pass their checks. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
+    zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下；图上的例子里，前一次在 40% 取消，下次从 40% 接着下，经过 70% 到满，最后十一个文件全部校验通过。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
   }, {
     en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Delete requests unloading and then file removal without waiting; a busy server exits after its uses end. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
     zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
@@ -313,12 +313,8 @@
 
           <text x={W / 2} y="360" text-anchor="middle" class="formula">{totalBytes} B + {vadBytes} B = {jobBytes} B</text>
           <text x={W / 2} y="386" text-anchor="middle" class="formula">{vadBytes} ÷ {jobBytes} × 100 ≈ {vadShare}%</text>
-          {#if phase === 3}
-            <text x={W / 2} y="404" text-anchor="middle" class="detail">{t('cancel at 40%; the next start continues from 40%', '40% 时取消；下次从 40% 接着下')}</text>
-            <text x={W / 2} y="424" text-anchor="middle" class="cut">{t('through 70% to full → 11/11 checks pass', '经过 70% 到满 → 11/11 校验通过')}</text>
-          {:else}
-            <text x={W / 2} y="412" text-anchor="middle" class="cut">{t('CANCEL KEEPS THE PARTIAL FILES', '取消会保留已下载的文件')}</text>
-          {/if}
+          <text x={W / 2} y="404" text-anchor="middle" class="detail">{t('an earlier start canceled at 40%; the next start continues from 40%', '前一次在 40% 取消；下次从 40% 接着下')}</text>
+          <text x={W / 2} y="424" text-anchor="middle" class="cut">{t('through 70% to full → 11/11 checks pass', '经过 70% 到满 → 11/11 校验通过')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/models/manager.go, catalog.go.', '出处：internal/models/manager.go、catalog.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -349,13 +345,9 @@
           <text x={W / 2} y="522" text-anchor="middle" class="formula">+ {vadBytes} B = {jobBytes} B</text>
           <text x={W / 2} y="548" text-anchor="middle" class="formula">{vadBytes} ÷ {jobBytes}</text>
           <text x={W / 2} y="570" text-anchor="middle" class="formula">× 100 ≈ {vadShare}%</text>
-          {#if phase === 3}
-            <text x={W / 2} y="598" text-anchor="middle" class="detail">{t('cancel at 40%; the next start', '40% 时取消；下次')}</text>
-            <text x={W / 2} y="618" text-anchor="middle" class="detail">{t('continues from 40% through 70%', '从 40% 经过 70%')}</text>
-            <text x={W / 2} y="638" text-anchor="middle" class="cut">{t('to full → 11/11 checks pass', '到满 → 11/11 校验通过')}</text>
-          {:else}
-            <text x={W / 2} y="610" text-anchor="middle" class="cut">{t('CANCEL KEEPS THE PARTIAL FILES', '取消会保留已下载的文件')}</text>
-          {/if}
+          <text x={W / 2} y="598" text-anchor="middle" class="detail">{t('an earlier start canceled at 40%', '前一次在 40% 取消')}</text>
+          <text x={W / 2} y="618" text-anchor="middle" class="detail">{t('the next start continues from 40%', '下次从 40% 接着下')}</text>
+          <text x={W / 2} y="638" text-anchor="middle" class="cut">{t('through 70% to full → 11/11 checks pass', '经过 70% 到满 → 11/11 校验通过')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: models/manager.go, catalog.go.', '出处：models/manager.go、catalog.go。')}</text>
         {/if}
       {:else if step === 3}

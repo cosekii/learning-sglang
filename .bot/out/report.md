@@ -8990,3 +8990,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：人眼视觉 GO／独立冷读、真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收均未跑；**Voxt-76 不自行关闭**，后续 **Voxt-77→83** 未动。收尾停止自起 4322 server，截图脚本自带的 headless Chrome 已由其关闭，无 PPID-1 残留。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-76**：Ch.11 Step 3 保留 4 相动画，phase 3 终态固定显示「40% 取消 → 下次从 40% 续、经 70% 到满 → 11/11 校验通过」，桌面两行、手机三行，phase 0–2 不变；ARIA 中英同步，transcript 重生成。build 100 页、transcript 6 步 0 flags、readability Step 3 0、deep-check／zh-check／mobile 全过，README 已还原。截图已生成但本模型无图像输入，未报视觉通过；Voxt-76 保持开放，视觉 verdict 归协调人。
+
+## 2026-12-06 · lane d · Voxt-76 复审整改：静态总结、deep 对齐、冷读与逐相焦点断言
+
+- **触发**：复审 `91870698` 指出两项内容门失败并要补独立冷读。①phase 3 新总结落在 `.motion-focus` 外（桌面焦点 y=152–178，新行在 y=404／424；手机焦点 y=140–178，新行在 y=598／618／638），违反 R6 和本章「变化元素必须在框内」的不变量；②双语 deep 仍只泛泛写取消，没解释新出现的 40%／70% 序列；③上一轮报告明说没跑独立冷读。本轮只解决这三项，不推进 Voxt-77，不关 finding。
+- **① 焦点与总结**：采纳复审给出的「保持静态」方案。取消→续传→校验总结改为每个相位都显示（桌面 y=404／424，手机 y=598／618／638），不再在 phase 3 从焦点外新出现；相位 3 的焦点仍只框变化对象（状态行与 `✓`）。措辞改为 `an earlier start canceled at 40%; the next start continues from 40%`／`前一次在 40% 取消；下次从 40% 接着下`，把「已取消」和「当前已完成」分成前后两次开始，消除冷读提出的「done 又 canceled」冲突。
+- **逐相断言**：扩写 `.bot/out/voxt11-step3-audit.mjs`，把「新出现的文字」也计入变化元素（原来只比较同一 `x|y` 槽位的文字），并要求每个变化／新增元素的 bbox 完整落在当相 `.motion-focus` 内；另加静态总结断言：含 `40%`／`70%` 的两行必须在 4 个相位逐字相同。覆盖英中桌面 1440 与英中 360／390／430，共 **8 视图 × 4 相 = 32 个状态**，`failures=[]`，最低可见字 **11 CSS px**，无重叠、无 SVG 出界、焦点描边不压字。桌面和手机都含断言，且检查每个相位。
+- **② deep 对齐**：英中 `src/deep/voxt-models-and-app-updates.*.md` 的 Step 3「图上是什么」新增一条，写明舞台读出同一任务的链条：前一次在 40% 取消，下次从 40% 接着下，经过 70% 到满，再到 11/11 校验通过；并明说 **40% 和 70% 是教学示例在进度条上的位置，不是测量值**，代码只固定「取消保留已到的字节、下次接着下」。`取消后留下什么` 同步这句边界。EVAL §6 的动画／deep 同对象同数字与反推门由此对齐。
+- **③ 独立冷读与评分**：用本地文字模型 `qwen3:30b-a3b-instruct-2507-q4_K_M` 与 `qwen3:4b-instruct-2507-q4_K_M` 只读 Step 3 的 caption 与舞台文字（不给 deep、不给源码），先写一句小学生复述，再按四类列问题；输出在 `.bot/out/voxt11-s3-coldread.json`。30b 提出 8 问、4b 提出 12 问：VAD／Silero（舞台卡 `finds speech`）、SHA-256／git blob ID（第 2 步已讲）、字节算式（舞台加法式＋第 1 步九文件＋本步 deep「图上数字」的来源）、40%／70% 与续传机制（本步 deep）、done 与 canceled（相邻行已写清前一次取消、下次续到 11/11）。**未解决洞 0**；VAD 缩写的全称没有展开，但舞台用「finds speech」定义了它的作用，记录为可接受。
+  - R1 复述：`下载可以中途停，下次接着下；下满后 11 个文件都校验通过才算完成。`
+  - 作者评分（非协调 verdict）：R1–R5 **9/10**（R2=1：本步仍一次带进续传、空位、校验、所需模型四个部分，为历史基线扣分项，本轮未改）；R6 机制 **2/2**（4 相、每相一个变化对象且在框内，32 态 0 failures）；原十项非视觉 **20/20**；#4／#5 视觉两项本模型无图像输入，未评分，不写成 GO。
+- **机械门（端口 4322）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11` transcript **6 步、0 flags**；`BOOK=voxt ONLY=11 STEP=3 npm run readability` **0 机械问题**；`BOOK=voxt ONLY=11 node scripts/deep-check.mjs` **ok**；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`ONLY=11` 与 `STEP=3 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；逐相审计 **32 态 0 failures**；生成器改动的 `transcript/README.md` 已还原；`git diff --check` 通过。
+- **未闭环**：人眼视觉 GO、真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收未跑；**Voxt-76 不自行关闭**，后续 **Voxt-77→83** 未动。收尾停止自起 4322 server，无自起残留。
+
+**本轮总结（≤5 行）**：lane d 按复审整改 **Voxt-76**：总结改为四相静态显示，不再在 phase 3 焦点外新出现；审计加「新增文字在框内」与「总结逐相逐字相同」断言，8 视图 × 4 相 = 32 态 0 failures，最低字 11 px。英中 deep 补同一任务的 40% 取消→70%→满→11/11 链条并标明是教学示例进度点。独立冷读用 qwen3:30b／4b 跑并留存，未解决洞 0；作者评分 R1–R5 9/10、R6 2/2、非视觉 20/20，#4／#5 无图像输入未评。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过；Voxt-76 仍开放待审，下一步 Voxt-77。
