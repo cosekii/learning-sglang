@@ -8150,3 +8150,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：**Voxt-65（Ch.11 0 文件／1 进程与 9+2 完成条件）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72。
 
 **本轮总结（≤5 行）**：lane d 收尾 **Voxt-64**：Step 4 从 5 帧补成 7 帧，phase 4 框住 1.6 s 安静值、phase 5 框住时间跳变、phase 6 才框结束卡片（手机卡片帧也改到 y=360）；中英统一「索引 7（第 8 根）」。焦点矩阵 6 runs、18 张相位截图、phase 4／5／6 断言 `failures=[]`；Step 4 R1–R5 文本 10/10、文本冷读 0 洞，R6 与 #4／#5 仍 unrun。build 97 页、transcript／readability／deep-check 24／zh-check／mobile 全过。下一单元 Voxt-65。
+
+## 2026-12-06 · lane d · 复审修正：Voxt-65（Ch.11 0 文件／1 进程与 9+2 完成条件）
+
+- **触发与范围**：quality `voxt-1205-2217` 的 **Voxt-65（P0）**：Ch.11 Step 1 首相同时显示 `0 B / 0 files` 和 `1 ASR process`；同一个下载任务含主模型 9 个文件和 Silero VAD 2 个文件，却以 `all 9 files pass; the job is done` 和 `9/9 ✓` 宣布完成。开始 HEAD＝`origin/tutorials`＝`f33f63d7`，工作树干净。只改本章组件、双语 deep、MDX、`src/voxt/numbers.ts`、生成 transcript 和本报告；第 1 本受保护英文、其他书与 `.bot/memory/` 未动。
+- **① Step 1 去掉 0 文件＋运行进程的矛盾**：按复审给的「未启动」方案，语音服务器卡从 `1 ASR process`／`loads a model into memory`／`stays after use` 改成 `not started yet`／`a separate program`／`starts on first use`／`after use: idle 10 min → stop`（桌面与手机同构）。phase 0 现在是「0 个文件 + 还没启动」，phase 1 只把模型卡从 `0 B / 0 files` 填成 `2.47 GB / 9 files`，仍是一相只变一个对象；服务器的启动留给第 4 步。绿色图例由 `a running program` 改为 `a program`。ARIA 与双语 deep 同步成「第一次使用时启动」。
+- **② 9+2 完成条件**：`src/voxt/numbers.ts` 新增 `VOXT_MODEL_VAD_FILE_COUNT = 2` 与 `VOXT_MODEL_JOB_FILE_COUNT = VOXT_MODEL_FILE_COUNT + 2 = 11`（源自 pinned `catalog.go:201` 的 `Needs` 和 `catalog.go:352-354` 的两个 VAD 文件）。Step 3 末相由 `Checks: all 9 files pass; the job is done` 改为 `Checks: model 9/9 + VAD 2/2; job 11/11 done`；Step 6 的 `DONE WHEN` 改为 `model 9/9 + VAD 2/2 pass;`，状态小框由 `9/9 ✓` 改为 `11/11 ✓`（桌面与手机）。
+- **③ 同步材料**：双语 deep 的 Step 1「图上是什么」「图例」、Step 3 新增完成条件与 `job files = 11` 行、Step 6 的 `11/11 ✓`、完成公式的 `checks pass` 与 `The numbers on the stage` 全部同步；MDX 中英正文补「任务共 11 个文件，模型的九个加 VAD 的两个」和 Step 6 的完成条件；重生成 `transcript/voxt/models-and-app-updates.md`。
+- **机械证据（positional URL）**：`npx astro build` **97 页**；`BOOK=voxt ONLY=11 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 6 步 0 flag；`readability` 6 步 0 问题；`BOOK=voxt deep-check 11` ok；`zh-check` 6 步 all clear；`mobile` 全章与 Steps 1／3／6 的 `LANG=zh` 在 360／390／430 px 均 no layout breaks，且选中步字号门通过。DOM 断言 `.bot/out/voxt65-check.mjs`：Step 1 phase 0 含 `0 files`＋`not started yet`、无 `1 ASR process`；末相 `9 files`＋`not started yet`；Step 3 末相含 `job 11/11 done`；Step 6 末相含 `11/11 ✓`，结果 `ALL PASS`。
+- **边界**：本模型无图像输入，截图能生成但看不了；视觉 #4／#5 与截图 R6 仍 unrun，不把 DOM／mobile 当视觉通过。未跑真实 Voxt、模型下载、应用更新、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`，临时 `astro.config.laned.mjs` 已删。
+- **下一步**：**Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-65**：Ch.11 Step 1 把语音服务器先画成「还没启动／第一次用时启动」，去掉首相 `0 B / 0 files` 与 `1 ASR process` 的矛盾；下载任务完成条件改成 `model 9/9 + VAD 2/2 = job 11/11`，Step 6 状态框改为 `11/11 ✓`（新增 `VOXT_MODEL_VAD_FILE_COUNT`／`VOXT_MODEL_JOB_FILE_COUNT`）。ARIA、双语 deep、MDX 与 transcript 同步；DOM 断言 ALL PASS。build 97 页、transcript 0 flags、readability／deep-check 11／zh-check／mobile 全过；视觉 R6 与 #4／#5 未做。下一单元 Voxt-66。

@@ -5,10 +5,10 @@
 ### On the stage
 
 - Left blue panel: **model files**, 2.47 GB, nine files in the model library, on disk under Application Support, downloaded after install.
-- Middle amber panel: **speech server**, one ASR process, loads a model into memory, stays after use, and is asked to stop after ten idle minutes in Automatic mode. Step 4 shows the Silero VAD server beside it.
+- Middle amber panel: **speech server**, not started yet; it is a separate program that starts on first use, loads a model into memory, stays after use, and is asked to stop after ten idle minutes in Automatic mode. Step 4 shows it running and the Silero VAD server beside it.
 - Right blue panel: **app bundle**, 280 MB for the documented 0.1.0-beta.1 build, the program the user opens, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
-- The legend says blue = a file on disk, amber = a running program.
+- The legend says blue = a file on disk, amber = a program (not a file).
 - Three lines below: the model arrives later, Automatic asks an idle server to stop and its files stay, an app update replaces the bundle and not the model folder.
 
 ### Formula
@@ -131,6 +131,7 @@ Step 3 follows one download: what it carries, when it can stop, and what it chec
 - Three cards: **room** 2 GB must stay free; **check** every file, using SHA-256 for LFS and git blob IDs for the others, with an error on a mismatch; **needs** the 1.24 MB Silero VAD, a small model that finds speech, in the same job.
 - Formula: 2,467,856,503 B + 1,238,323 B = 2,469,094,826 B; 1,238,323 ÷ 2,469,094,826 × 100 ≈ 0.05%.
 - **Needs** says the model requires the VAD; cancelling keeps the partial files.
+- The job is done only when all nine model files and the VAD's two files pass their checks: 9 + 2 = 11 files.
 
 ### Formula
 
@@ -164,6 +165,7 @@ $$
 | model | nine files | 2,467,856,503 B |
 | VAD | $463 + 1{,}237{,}860$ | 1,238,323 B |
 | job | $2{,}467{,}856{,}503 + 1{,}238{,}323$ | 2,469,094,826 B = 2.47 GB |
+| job files | 9 model + 2 VAD | 11 files |
 | VAD share | $1{,}238{,}323 \div 2{,}469{,}094{,}826 \times 100$ | 0.050% |
 
 </div>
@@ -318,7 +320,7 @@ Step 6 puts the three mechanisms into one table.
 | speech server | unload | the process exits, memory is freed |
 | app bundle | in-app update | the bundle is replaced, the app restarts |
 
-- Each row has a status chip that moves from in progress to done: the download from `checking…` to `9/9 ✓`, the server from `running` to `exited ✓`, the app bundle from `old bundle` to `restarted ✓`. The three endings are independent; the order is only how the stage shows them.
+- Each row has a status chip that moves from in progress to done: the download from `checking…` to `11/11 ✓` (nine model files plus two VAD files), the server from `running` to `exited ✓`, the app bundle from `old bundle` to `restarted ✓`. The three endings are independent; the order is only how the stage shows them.
 - Three boundary lines: updating the app downloads no model; stopping the server deletes no file; deleting a model updates no app.
 - The closing panel shows a meeting with two candidate sound sources, the microphone and other apps, and asks which sounds Voxt records.
 
@@ -331,7 +333,7 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 | Symbol | What it is | Where it comes from |
 |---|---|---|
 | download done | the completion condition for usable model files | Step 3 |
-| checks pass | every file matches its content fingerprint | Steps 2 and 3 |
+| checks pass | the nine model files and the two VAD files match their fingerprints | Steps 2 and 3 |
 | files in library | the files are in the model library on disk | Steps 1 and 2 |
 | unload done | the completion condition for freeing the server's memory | Step 4 |
 | server process exited | the program running the model has stopped | Step 4 |
@@ -343,7 +345,7 @@ $$ \text{in-app update done} \iff \text{bundle replaced} \land \text{app restart
 
 | Action | What the stage shows when it is done |
 |---|---|
-| download | the chip reads `9/9 ✓`: the content checks pass and the files are in the library |
+| download | the chip reads `11/11 ✓`: the nine model files and the two VAD files pass their checks, and the files are in the library |
 | unload | the chip reads `exited ✓`: the server process exits and frees its memory |
 | in-app update | the chip reads `restarted ✓`: the bundle is replaced and the app has restarted |
 
