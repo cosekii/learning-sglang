@@ -5,9 +5,9 @@
 ### On the stage
 
 - The top panel is the **system track's final lines** from Ch. 13: `00:05 · let's review the budget`, `00:40 · sure, starting with March`, `01:59 · sounds right` — each with a dashed `?` where a name would go.
-- Three checks appear one at a time: **1 · a full meeting** (subtitles and recording modes get no tags), **2 · the name-tag model installed** (MOSS-Transcribe-Diarize, MTD), **3 · the meeting language is zh or en** (the two MTD knows).
-- The `?` marks become tags: `s1`, `s2`, `s2`. The **mic track** line `00:14 · sounds good` gets `me`.
-- The legend: blue `s1` one voice, amber `s2` another voice, grey `me` you, on the mic track.
+- Three checks appear one at a time: **1 · the mode is a full meeting** (subtitles and recording modes get no tags), **2 · the name-tag model installed** (MOSS-Transcribe-Diarize, MTD), **3 · the meeting language is zh or en** (the two MTD knows).
+- The `?` marks become tags: `s1`, `s2`, `s2`. The **mic track** line `00:14 · sounds good` gets `me`; the model never reads this track.
+- The legend: blue `s1` one voice, amber `s2` another voice, grey `me` you, a fixed label Voxt places without a model call.
 - Two lines: a failed check keeps Ch. 13's plain transcript; the chapter map — the gate (1), the hand-off (2), two-minute requests (3), the carry (4), the anchor (5), the evidence (6).
 
 ### Why three checks

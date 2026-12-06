@@ -25,8 +25,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'Which lines get a name tag? Only the system track, and only when three checks pass.',
-    captionZh: '哪些行贴姓名牌？只有系统音轨，还要过三道检查。',
+    caption: 'Only the system track gets a model name tag, and only when three checks pass. The mic track skips the model and stays me.',
+    captionZh: '只有系统音轨由模型贴姓名牌，还要过三道检查。麦克风音轨不走模型，直接标 me。',
   }, {
     caption: 'One speech model runs at a time. The first one clocks out before the name-tag model starts.',
     captionZh: '识别服务一次只开一个：旧的先下班，分人模型才上班。',
@@ -44,8 +44,8 @@
     captionZh: '公开样本 11 段全对，但那是干净合成嗓音的上限，不是保证。',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: the system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2, the mic line gets me, and two lines say a failed check keeps the plain transcript and list the chapter\'s six steps.',
-    zh: '画面按顺序形成：系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2，麦克风行得到 me，最后两行说明检查不过就保留无标签的终稿，并列出本章六步。',
+    en: 'The picture builds in order: the system track holds three final lines, each with a question mark for a name. Three checks appear one at a time: full meeting, the name-tag model installed, and a zh or en language. Then the question marks become tags s1, s2, s2. The mic track never calls the model; Voxt labels its line me directly. Two lines say a failed check keeps the plain transcript and list the chapter\'s six steps.',
+    zh: '画面按顺序形成：系统音轨有三行终稿，每行的名字都是问号。三道检查逐个出现：完整会议、分人模型已安装、语言是中文或英文。随后问号变成标签 s1、s2、s2。麦克风音轨不调用模型，由 Voxt 直接标 me。最后两行说明检查不过就保留无标签的终稿，并列出本章六步。',
   }, {
     en: 'The picture builds in order: the final pass reads mic.wav with the selected model Qwen3-ASR, whose server sits in the single speech-model slot under a hold. The mic track finishes, the hold releases and the slot empties, then MOSS-Transcribe-Diarize starts in the same slot and the system track enters it. Two lines explain: the name-tag model cannot start while the selected model lives, so the pass lets it go first.',
     zh: '画面按顺序形成：会后那一遍用选中的 Qwen3-ASR 读 mic.wav，它的服务在唯一的识别服务槽位里被占用着。麦克风音轨读完，占用释放，槽位空出来，MOSS-Transcribe-Diarize 在同一个槽位启动，系统音轨进入。两行解释：分人模型在选中模型开着时启动不了，所以先放掉它。',
@@ -163,7 +163,7 @@
           <rect x="20" y="240" width="680" height="110" rx="10" fill="var(--bg)" stroke="var(--line)" />
           <text x="40" y="264" class="label">{t('THREE CHECKS', '三道检查')}</text>
           {#if phase >= 1}
-            <text x="40" y="290" class="detail">{t('1 · a full meeting — subtitles and recording modes get no tags', '1 · 完整会议 —— subtitles 和 recording 模式不贴标签')}</text>
+            <text x="40" y="290" class="detail">{t('1 · the mode is a full meeting — subtitles and recording get no tags', '1 · 模式是完整会议 —— subtitles 和 recording 不贴标签')}</text>
           {/if}
           {#if phase >= 2}
             <text x="40" y="312" class="detail">{t('2 · the name-tag model installed — MOSS-Transcribe-Diarize (MTD)', '2 · 分人模型已安装 —— MOSS-Transcribe-Diarize（MTD）')}</text>
@@ -176,7 +176,7 @@
           {/if}
           {#if phase >= 4}
             <rect x="20" y="370" width="680" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="396" class="label">{t('MIC TRACK', '麦克风音轨')}</text>
+            <text x="40" y="396" class="label">{t('MIC TRACK · NO MODEL', '麦克风音轨 · 不走模型')}</text>
             <text x="40" y="422" class="mono">{micLine.span} · {micLine.text}</text>
             <rect x="560" y="408" width="40" height="20" rx="6" fill="var(--bg)" stroke="var(--muted)" />
             <text x="580" y="422" text-anchor="middle" class="tagpill" fill="var(--muted)">me</text>
@@ -185,7 +185,7 @@
             <rect x="150" y="452" width="12" height="12" rx="3" fill="var(--gen)" />
             <text x="168" y="462" class="detail">s2 · {t('another voice', '另一把嗓子')}</text>
             <rect x="280" y="452" width="12" height="12" rx="3" fill="var(--muted)" />
-            <text x="298" y="462" class="detail">me · {t('you, on the mic track', '你，在麦克风音轨')}</text>
+            <text x="298" y="462" class="detail">me · {t('you · fixed label, no model', '你 · 固定标签，不走模型')}</text>
           {/if}
           {#if phase >= 5}
             <text x="28" y="488" class="pt">·</text>
@@ -227,7 +227,7 @@
           {/if}
           {#if phase >= 4}
             <rect x="15" y="372" width="270" height="66" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="396" class="label">{t('MIC TRACK', '麦克风音轨')}</text>
+            <text x="30" y="396" class="label">{t('MIC TRACK · NO MODEL', '麦克风音轨 · 不走模型')}</text>
             <text x="30" y="420" class="mono">{micLine.span} · {micLine.text}</text>
             <rect x="232" y="406" width="38" height="20" rx="6" fill="var(--bg)" stroke="var(--muted)" />
             <text x="251" y="420" text-anchor="middle" class="tagpill" fill="var(--muted)">me</text>
@@ -236,7 +236,7 @@
             <rect x="150" y="450" width="12" height="12" rx="3" fill="var(--gen)" />
             <text x="167" y="460" class="detail">s2 · {t('another', '另一把')}</text>
             <rect x="30" y="470" width="12" height="12" rx="3" fill="var(--muted)" />
-            <text x="47" y="480" class="detail">me · {t('you, on the mic track', '你，在麦克风音轨')}</text>
+            <text x="47" y="480" class="detail">me · {t('you · fixed label, no model', '你 · 固定标签，不走模型')}</text>
           {/if}
           {#if phase >= 5}
             <text x="20" y="530" class="pt">·</text>
