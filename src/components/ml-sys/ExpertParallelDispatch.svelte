@@ -46,8 +46,8 @@
     mobileFoot: 'Constructed calls · expert internals not expanded.', mobileFootZh: '构造调用 · 不展开专家内部。',
     phaseCount: 6, desktopH: 630, phoneH: 960,
   }, {
-    caption: `Each GPU weights its expert outputs per token. ${C.remote} remote weighted parts return home.`,
-    captionZh: `每卡按 token 给专家输出乘权重。${C.remote} 份远端加权部分返回原卡。`,
+    caption: `Combine uses All-to-All again to return weighted parts. Each GPU first weights its expert outputs per token.`,
+    captionZh: `combine 再用 All-to-All 送回加权部分。每卡先按 token 给专家输出乘权重。`,
     title: 'Weight each GPU’s part before returning it', titleZh: '先算每卡的加权部分，再返回',
     mobileTitle: 'Weight · return parts', mobileTitleZh: '加权 · 返回部分',
     foot: 'Normal DeepEP combine · one selected expert per GPU per token in this example.',
@@ -253,7 +253,7 @@
       {/if}
 
       {#if step === 4}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Weight outputs · return remote parts', '输出乘权重 · 返回远端部分') : t('Weight expert outputs, then add rows belonging to the same token', '给专家输出乘权重，再相加属于同一 token 的行')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('combine = All-to-All · GPUs swap parts', 'combine = All-to-All · 各卡互发部分') : t('combine = All-to-All again · every GPU sends and receives weighted parts', 'combine = 再次 All-to-All · 每张 GPU 都发送并接收加权部分')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('One choice per GPU per token here', '本例每 token 在每卡选一个专家') : t('One selected expert per GPU per token here · each weighted part has one term', '本例每 token 在每卡选一个专家 · 每份加权部分只有一项')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {t('weighted per-GPU part returning home', '每卡加权部分返回原卡')}</text>
         {#each [0, 1] as gpu}

@@ -174,6 +174,7 @@ $f_e$ 表示整个选中的专家网络，所以 `f0(x0)` 读作「E0 对输入 
 
 ### 图上是什么
 
+- 顶行再次写出 **All-to-All**：每张 GPU 都发送并接收加权部分。这是接在第 3 步 dispatch 后的返回交换。
 - 第 1 相中，橙色标签给显示的专家输出乘路由权重。本地部分留在原卡。
 - 四份远端加权部分依次返回 `t0`、`t1`、`t2`、`t3`。图上没有让本地部分跨卡的箭头。
 - 本例每个 token 在每张 GPU 只选一个专家，所以每份每卡加权部分只有一项。其他批次的一部分可以有多项。
@@ -203,13 +204,13 @@ $$p_{i,g}=\sum_{e\in S_{i,g}}w_{i,e}f_e(x_i)$$
 
 ### 背景
 
-normal `combine_a` 调用 post-reorder kernel，给本卡选中的专家输出乘路由权重，再按原 token 求和。`combine_b` 随后带着 dispatch handle 调用 `buffer.combine`。图上画的是得到的每卡加权部分。本例始终有 $|S_{i,g}|=1$，所以每部分只有一项；其他批次仍需要这次求和。
+normal `combine_a` 调用 post-reorder kernel，给本卡选中的专家输出乘路由权重，再按原 token 求和。`combine_b` 随后带着 dispatch handle 调用 `buffer.combine`。图上画的是得到的每卡加权部分。典型 EP 在这次的返回交换和此前的 dispatch 中都使用 All-to-All 通信。本例始终有 $|S_{i,g}|=1$，所以每部分只有一项；其他批次仍需要这次求和。
 
 ### 接下来
 
 第 6 步把每个 token 的本地部分与远端部分相加，恢复原 token 的一份输出。
 
-来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`。
+来源：`sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b` 的 `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` 和 `ep_moe/kernels.py:52-83`；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang Part III Chapter 4 §4.2，`course-material/ch/part3/第4章_横向扩展.md:122`。
 
 ## 第 6 步 · 两份加权部分合成一份 token 输出
 

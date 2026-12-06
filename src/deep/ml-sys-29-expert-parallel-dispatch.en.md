@@ -174,6 +174,7 @@ Sources: zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part
 
 ### On the stage
 
+- The top line names **All-to-All** again: every GPU sends and receives weighted parts. This return exchange follows Step 3's dispatch.
 - At phase 1, orange labels multiply each displayed expert output by its routing weight. Local parts remain on their GPU.
 - Four remote weighted parts return one at a time: to `t0`, `t1`, `t2` and `t3`. No arrow claims that the local part crosses the network.
 - Every token has one selected expert per GPU in this example, so each per-GPU part contains one term. Other batches can have more terms in a part.
@@ -203,13 +204,13 @@ $$p_{i,g}=\sum_{e\in S_{i,g}}w_{i,e}f_e(x_i)$$
 
 ### Background
 
-Normal `combine_a` calls a post-reorder kernel that multiplies selected local expert outputs by their routing weights and sums rows belonging to the same source token. `combine_b` then calls `buffer.combine` with the dispatch handle. The figure shows the resulting per-GPU parts. Because $|S_{i,g}|=1$ throughout this construction, each part has one visible term; the sum still matters for other batches.
+Normal `combine_a` calls a post-reorder kernel that multiplies selected local expert outputs by their routing weights and sums rows belonging to the same source token. `combine_b` then calls `buffer.combine` with the dispatch handle. The figure shows the resulting per-GPU parts. Typical EP uses All-to-All communication for this return exchange as well as dispatch. Because $|S_{i,g}|=1$ throughout this construction, each part has one visible term; the sum still matters for other batches.
 
 ### Next
 
 Step 6 adds each token's local and remote parts to recover one output per original token.
 
-Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`.
+Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:311-359` and `ep_moe/kernels.py:52-83`; zero-to-sglang Part III Chapter 4 §4.2, `course-material/ch/part3/第4章_横向扩展.md:122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
 ## Step 6 · Two weighted parts become one token output
 
