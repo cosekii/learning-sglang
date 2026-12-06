@@ -1,3 +1,17 @@
+## 2026-12-05 20:25 PST · lane d · Voxt Ch.4 Step 6 画出预填复用：默认重听 → 复用预览 535→290 ms
+
+- **范围与选单元**：开始 HEAD 与 `origin/tutorials` 均为 `76a2522c`，工作树干净。按 direction 先复核本线开放 P0／P1：Voxt-04／13／15／31／33／34／35／38／39／40 在 HEAD 均已有已推、待固定复审的修复，不返工；`plan-voxt` 第 1–27 章均已成章（25／27 为待视觉复审草稿），没有下一未制作章。因此取 `plan-voxt` 主题 3「预填和复用」明确落点：Ch.16 覆盖矩阵仍写「落点第 4 章第 6 步，复用本身没有画」。本轮把该复用画进 Step 6。只改本章组件、双语 deep、Ch.4 与 Ch.16 的 MDX、生成 transcript 和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。未关闭任何 review finding。
+- **机制与来源**：Step 6 原有 5 相（三份预览 → 默认 Final 重听完整 3 秒），新增第 6 相「预览听过的 3 秒被留下（蓝色段）」和第 7 相「535 → 290 ms · 1.8× faster」。同一张 3 秒构造时间线先展示默认整段重算，再展示 `#4650`／`#4707` 的公开复用：预览的音频窗口、KV 与 verified guesses、encoder 与 KV caches 被留下，只解码新声音；本例 3 秒全被预览听过，所以新声音为 0。数字取自 `src/voxt/numbers.ts` 的 `VOXT_PERF_4589_FINAL_NONE_BEFORE_MS = 535`／`AFTER_MS = 290`，比值在组件里算成 1.8。deep 写清这是公开测量而非 pinned 默认：`#4589` 的 93 段平均、`#4593` 的 8 段长录音（1262 → 716、3618 → 879）、head 未单列且混合两轮、`#4650` 仍写 `Performance validation is pending`。公开谱系为 `#3780 → #4182 → #4589/#4593 → #4650/#4707`。
+- **范围声明同步**：Ch.4 的 leaves-out 由「舞台画预览与 Final」改为「舞台画预览、Final 的完整一遍、以及第 6 步的公开复用对比」。Ch.16 覆盖矩阵把 `#4650`／`#4707` 从 named only 移到 shown，`Prefill and reuse` 落点写明画出复用与 535 → 290 ms；总数由 **3 shown／95 named only／48 omitted／0 deferred** 改为 **5 shown／93 named only／48 omitted／0 deferred**（合计 146 不变），中英同步。
+- **动画与几何审计**：`.bot/out/voxt04-s6-reuse-audit.mjs` 覆盖英中 × 桌面 1440／390 px × direct（`?step=6`）／previous（step 5 后按右箭头）＝ **8 entries**，每条采集第 5、6、7 相，共 **24 个舞台状态**；逐相断言 counter `06 / 08`、`data-animation-phase`、`data-animation-final-phase=7`、默认重听／复用标题、535 → 290 文案，并测可见 SVG 文字出界、两两重叠、桌面渲染字号。结果 **failures=0**，最低渲染字号 **11.0 CSS px**，8 张第 7 相截图在 `.bot/out/voxt04-s6-reuse-audit/`（`en-desktop-direct-p7.png`、`zh-390-previous-p7.png` 等）。复跑：`BASE=http://localhost:4322/learning-sglang node .bot/out/voxt04-s6-reuse-audit.mjs`。
+- **硬门（最终树）**：`npm run build` **95 页**；`BOOK=voxt ONLY=4` transcript **8 步、0 flags**，`ONLY=16` **6 步、0 flags**（README 的 Voxt 25 draft 行被生成器删去后已手工补回）；`BOOK=voxt ONLY=4` 与 `ONLY=16` readability 均 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 04` **ok（8 步）**；`BASE=4322 BOOK=voxt ONLY=4` zh-check **all clear**；`BOOK=voxt ONLY=4` 与 `STEP=6 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；`node scripts/voxt-perf-check.mjs` **127 constants、0 failures**；`git diff --check` 通过。
+- **评分卡（作者自评，非协调 verdict）**：R1「停止后默认要把整段再听一遍；公开改动把预览听过的部分留下来，535 毫秒变成 290 毫秒。」R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项可判十项 **20/20**，**#4／#5 unrun**（本环境无 PNG 输入，`read` 与子代理都拿不到图像）。不记 24/24 或零视觉洞；视觉冷读交有图像能力的复审者。
+- **边界与清理**：未跑真实 Voxt、模型、上传、音频、CI、辅助技术或主人最终验收。`node_modules` 原为指向协调 checkout 的符号链接，只删除本工作树里的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。自起 **4322** dev server 收尾停止；审计脚本在 `finally` 关闭自起 headless Chrome；收尾核对无 PPID-1 残留。
+
+**本轮总结（≤5 行）**：lane d 按 `plan-voxt` 主题 3 把预填复用画进 Voxt Ch.4 Step 6：同一张 3 秒时间线先演默认 Final 重听整段，再演公开复用留下预览的 3 秒、只解码新声音，535→290 一类比值在组件里从 `VOXT_PERF_4589_*` 算出（本步 535→290，约 1.8×）；双语 deep 写清公开测量边界，Ch.4 leaves-out 与 Ch.16 覆盖矩阵同步把 `#4650`／`#4707` 移到 shown（3→5 shown，95→93 named）。审计 8 entries／24 状态 `failures=0`、最低 11 CSS px；build 95 页、transcript 8 步、readability／deep-check／zh-check／mobile／perf-check 全过。视觉冷读仍无图像输入，代表图待有图像能力的复审者。
+
+---
+
 ## 2026-12-05 18:50 PST · lane d · Voxt Ch.6 Step 9 第二次返工：整段整理、head start、Stop 无字态、具体输出、矩阵
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `b1ebc857`，工作树干净。按复审五点改第 6 章 Step 9 的组件、双语 deep／MDX、生成 transcript，并更新第 16 章覆盖矩阵的 MDX 与其 transcript；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。

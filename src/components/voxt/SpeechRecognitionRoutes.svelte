@@ -28,6 +28,8 @@
     VOXT_OMNI_FIRST_DECODE_MS,
     VOXT_OMNI_PREVIEW_TIMES_MS,
     VOXT_PCM_BYTES_PER_SECOND,
+    VOXT_PERF_4589_FINAL_NONE_AFTER_MS,
+    VOXT_PERF_4589_FINAL_NONE_BEFORE_MS,
     VOXT_WAV_HEADER_BYTES,
   } from '../../voxt/numbers';
 
@@ -49,8 +51,8 @@
     caption: 'Pieces are recognised in order. Adjacent English words are joined with one space.',
     captionZh: '各块按顺序识别。英文相邻文字之间补一个空格。',
   }, {
-    caption: 'By default, local Omni updates drafts about every second. It recognises the whole recording again after the stop.',
-    captionZh: '默认本机 Omni 约每秒更新草稿。停止后，它重新识别完整录音。',
+    caption: 'The default Final re-reads the whole recording. A public change reuses the preview: 535 to 290 ms.',
+    captionZh: '默认的 Final 会把整段录音再听一遍。一个公开改动复用预览，把 535 毫秒降到 290 毫秒。',
   }, {
     caption: 'The Final can fail after the stop. The session keeps its preview text and warns that the Final failed.',
     captionZh: 'Final 可能在停止后失败。会话留住已有的预览文字，并提示 Final 失败了。',
@@ -74,8 +76,8 @@
     en: 'The same two pieces from the previous step carry over; piece one turns into its text Good, then piece two into morning., and those two texts move into one join bar where one space closes the gap into the joined text Good morning.',
     zh: '上一步的两块原样接过来；第 1 块变成文字 Good，第 2 块变成 morning.；两份文字进入同一个合并条，补上的一个空格合上缺口，变成合并后的 Good morning。',
   }, {
-    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the same box changes into the Final result “Good morning.” and notes that it recognised the whole recording again.',
-    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，同一个框变成最终文字 “Good morning.”，并说明它重新识别了整段录音。',
+    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the same box shows the default Final rereading the whole recording, then a public reuse change marks the preview’s three seconds as kept and cuts the Final from 535 to 290 milliseconds.',
+    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，同一个框先显示默认 Final 重听整段录音，随后一个公开复用改动把预览听过的三秒标为保留，并把 Final 从 535 毫秒降到 290 毫秒。',
   }, {
     en: 'The picture builds in order: the recording stops and the same live text box holds the preview Good morning; the Final starts and fails; the same box keeps that preview instead of dropping it and shows a warning; the kept text goes on to cleanup. A break during recording is different: it ends failed with nothing.',
     zh: '画面按顺序形成：录音停止，同一个实时文字框显示预览 Good morning；Final 开始后失败；同一个框没有丢字，保留这份预览并显示一个警告；留下的文字继续交给整理。录音途中出错则不同：直接以失败结束，不贴字。',
@@ -107,7 +109,7 @@
   // recognises piece by piece; Step 6 plays preview drafts then the final
   // pass; Step 7 keeps the preview when that Final fails; Step 8 hands the
   // raw text over.
-  const PHASE_COUNTS = [5, 7, 5, 7, 5, 6, 4, 4];
+  const PHASE_COUNTS = [5, 7, 5, 7, 5, 8, 4, 4];
   // Phone LoopProgress spot per step, kept clear of rows, cards and footnotes.
   const LP_PHONE: [number, number][] = [[225, 608], [225, 528], [225, 514], [225, 566], [225, 462], [225, 532], [225, 518], [225, 426]];
   const PHASE_MS = 900;
@@ -386,6 +388,7 @@
       {@const cardH = phone ? 270 : 230}
       {@const dotT = phase >= 5 ? 3 : phase >= 3 ? 2.1 : phase >= 2 ? 1.1 : phase >= 1 ? 0.1 : 0}
       {@const shownText = phase >= 3 ? draftText[2] : phase >= 2 ? draftText[1] : phase >= 1 ? draftText[0] : ''}
+      {@const reuseRatio = Math.round((VOXT_PERF_4589_FINAL_NONE_BEFORE_MS / VOXT_PERF_4589_FINAL_NONE_AFTER_MS) * 10) / 10}
       <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LOCAL OMNI · PREVIEW, THEN FINAL', '本机 Omni · 先预览，再最终识别')}</text>
       <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('default Qwen3-ASR route · LiveResult off', '默认 Qwen3-ASR 路线 · LiveResult 关闭')}</text>
 
@@ -397,19 +400,23 @@
         <line x1={tlX0 + (tlX1 - tlX0) * tickTime / 3} y1={tlY - 6} x2={tlX0 + (tlX1 - tlX0) * tickTime / 3} y2={tlY + 6} stroke="var(--muted)" stroke-width="1.5" />
       {/each}
       <circle cx={tlX0 + (tlX1 - tlX0) * dotT / 3} cy={tlY} r="5" fill="var(--accent)" />
+      {#if phase >= 6}
+      <line in:fade={{ duration: 250 }} x1={tlX0} y1={tlY} x2={tlX1} y2={tlY} stroke="var(--accent)" stroke-width="4" />
+      <text in:fade={{ duration: 250 }} x={tlX0} y={tlY + 24} class="detail reuse">{t('preview’s 3 s kept', '预览听过的 3 秒留下')}</text>
+      {/if}
 
       <rect x={cardX} y={cardY} width={cardW} height={cardH} rx="12" fill="var(--bg)" stroke={phase >= 5 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 5 ? 2 : 1.5} />
-      <text x={W / 2} y={cardY + 26} text-anchor="middle" class={phase >= 5 ? 'label amber' : 'label'}>{phase >= 5 ? t('FINAL · ONE PASS OVER 3 s', '最终识别 · 重听完整 3 秒') : t('LIVE TEXT BOX · THE SAME BOX', '实时文字框 · 一直是同一个')}</text>
+      <text x={W / 2} y={cardY + 26} text-anchor="middle" class={phase >= 6 ? 'label reuse' : phase >= 5 ? 'label amber' : 'label'}>{phase >= 6 ? t('FINAL · REUSES THE PREVIEW', '最终识别 · 复用预览') : phase >= 5 ? t('FINAL · ONE PASS OVER 3 s', '最终识别 · 重听完整 3 秒') : t('LIVE TEXT BOX · THE SAME BOX', '实时文字框 · 一直是同一个')}</text>
       <text x={W / 2} y={cardY + 52} text-anchor="middle" class="detail">{phase >= 5 ? t(`LiveResult off · stop at ${VOXT_ASR_FILE_SECONDS} s`, `LiveResult 关闭 · ${VOXT_ASR_FILE_SECONDS} 秒处停止`) : phase >= 4 ? t('about every 1 second · the draft can change', '约每 1 秒更新 · 草稿可以变化') : phase >= 3 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[2] / 1000} s · ${t('PREVIEW 3', '预览 3')}` : phase >= 2 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[1] / 1000} s · ${t('PREVIEW 2', '预览 2')}` : phase >= 1 ? `+${VOXT_OMNI_PREVIEW_TIMES_MS[0] / 1000} s · ${t('PREVIEW 1', '预览 1')}` : t(`first decode after about ${VOXT_OMNI_FIRST_DECODE_MS} ms`, `约 ${VOXT_OMNI_FIRST_DECODE_MS} ms 后开始第一次解码`)}</text>
       {#if phase >= 1}
       <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + (phone ? 130 : 120)} text-anchor="middle" class="result">“{phase >= 5 ? 'Good morning.' : shownText}”</text>
       {/if}
-      <text x={W / 2} y={cardY + (phone ? 180 : 165)} text-anchor="middle" class="detail" class:muted={phase < 5}>{phase >= 5 ? t('the whole 3 seconds is recognised again', '重新识别完整 3 秒') : phase >= 1 ? t('each preview replaces the text in this box', '每份预览都在这个框里替换上一份') : t('waiting for the first preview', '等待第一份预览')}</text>
+      <text x={W / 2} y={cardY + (phone ? 180 : 165)} text-anchor="middle" class="detail" class:muted={phase < 5}>{phase >= 7 ? t('no new sound is decoded here', '这里没有新声音要解码') : phase >= 6 ? t('the preview’s 3 s is kept, not decoded again', '预览听过的 3 秒被留下，不再解码') : phase >= 5 ? t('the whole 3 seconds is recognised again', '重新识别完整 3 秒') : phase >= 1 ? t('each preview replaces the text in this box', '每份预览都在这个框里替换上一份') : t('waiting for the first preview', '等待第一份预览')}</text>
       {#if phase >= 5}
-      <line in:fade={{ duration: 250 }} x1={tlX0} y1={cardY + cardH + 16} x2={tlX1} y2={cardY + cardH + 16} stroke="var(--gen)" stroke-width="2" />
-      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + cardH + 34} text-anchor="middle" class="label amber">{t('ONE FINAL PASS · THE WHOLE 3 s', '一次最终识别 · 完整 3 秒')}</text>
+      <line in:fade={{ duration: 250 }} x1={tlX0} y1={cardY + cardH + 16} x2={tlX1} y2={cardY + cardH + 16} stroke={phase >= 6 ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
+      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + cardH + 34} text-anchor="middle" class={phase >= 6 ? 'label reuse' : 'label amber'}>{phase >= 7 ? t(`${VOXT_PERF_4589_FINAL_NONE_BEFORE_MS} → ${VOXT_PERF_4589_FINAL_NONE_AFTER_MS} ms · ${reuseRatio}× faster`, `${VOXT_PERF_4589_FINAL_NONE_BEFORE_MS}→${VOXT_PERF_4589_FINAL_NONE_AFTER_MS} 毫秒 · ${reuseRatio} 倍`) : phase >= 6 ? t('THE PREVIEW’S 3 s IS REUSED', '预览听过的 3 秒被复用') : t('ONE FINAL PASS · THE WHOLE 3 s', '一次最终识别 · 完整 3 秒')}</text>
       {/if}
-      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Decode schedule, not a measured-latency promise.', '这是解码节拍，不是实测延迟承诺。')}</text>
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('cadence · 535→290 ms = 93-clip mean #4589', '节拍 · 535→290 毫秒 = 93 段平均 #4589')}</text>
       {:else if step === 6}
       <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('FINAL FAILS · KEEP THE PREVIEW', 'Final 失败 · 留住预览')}</text>
       <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the same 3-second recording · this Final fails', '同一段 3 秒录音 · 这次 Final 失败')}</text>
@@ -471,6 +478,7 @@
   .result { font-size: 20px; font-weight: 650; fill: var(--fg); }
   .struck { fill: var(--muted); }
   .amber { fill: var(--gen); }
+  .reuse { fill: var(--accent); }
   .picked { fill: var(--accent); font-weight: 650; }
   .muted { fill: var(--muted); }
   .footnote { font-size: 10.5px; }
