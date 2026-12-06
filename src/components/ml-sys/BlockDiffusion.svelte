@@ -27,6 +27,15 @@
     footZh: '已缓存前缀例 · 未展开首次未缓存分块。',
     mobileFoot: 'Cached prefix · block-local positions.', mobileFootZh: '已缓存前缀 · 块局部位置。',
     phaseCount: 6, desktopH: 650, phoneH: 820,
+  }, {
+    caption: `Inside one block, every position reads every other position. Earlier prompt KV stays readable.`,
+    captionZh: `块内每个位置都能读其他位置。之前的 prompt KV 也能读取。`,
+    title: 'Bidirectional attention inside the block', titleZh: '块内双向 attention',
+    mobileTitle: 'Block attention', mobileTitleZh: '块内 attention',
+    foot: 'FlashInfer ragged extend · non-ragged configuration not expanded.',
+    footZh: 'FlashInfer ragged extend · 未展开非 ragged 配置。',
+    mobileFoot: 'FlashInfer ragged path · current block only.', mobileFootZh: 'FlashInfer ragged 路径 · 只看当前块。',
+    phaseCount: 6, desktopH: 720, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -49,7 +58,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1].includes(index);
+  const repeats = (index: number) => [0, 1, 2].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -128,6 +137,34 @@
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
           <text x={W / 2} y={phone ? 625 : 500} text-anchor="middle" class="result">positions = range(0, 4) = [0, 1, 2, 3]</text>
           <text x={W / 2} y={phone ? 660 : 540} text-anchor="middle" class="small">{t('The override is block-local, not prompt-length absolute.', '覆盖值是块局部编号，不是按 prompt 长度续排。')}</text>
+        </g>
+      {/if}
+
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('FlashInfer ragged · bidirectional block', 'FlashInfer ragged · 块内双向') : t('FlashInfer ragged extend · ENCODER_ONLY makes the current block bidirectional', 'FlashInfer ragged extend · ENCODER_ONLY 让当前块双向可见')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Cached prompt is read separately', '已缓存 prompt 分开读取') : t('Cached prompt is read separately · no later-block queries or KV indices', '已缓存 prompt 分开读取 · 没有后续块的 query 或 KV 索引')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('readable by the current query', '当前 query 可读')} <tspan fill="var(--muted)">■</tspan> {t('not supplied', '未提供')}</text>
+        <text x={phone ? 30 : 130} y="150" class="tiny strong">{t('CACHED KV', '缓存 KV')}</text>
+        <text x={phone ? 106 : 290} y="150" class="tiny strong">{t('CURRENT BLOCK', '当前块')}</text>
+        {#each [...D.promptTokens, ...D.positions.map((index) => `p${index}`)] as token, column}
+          {@const x = (phone ? 60 : 130) + column * (phone ? 38 : 80)}
+          <text x={x + (phone ? 17 : 35)} y="180" text-anchor="middle" class="tiny">{token}</text>
+        {/each}
+        {#each D.positions as row}
+          {@const visible = phase >= row + 1}
+          {@const y = (phone ? 205 : 205) + row * (phone ? 70 : 75)}
+          <g data-attention-row={row} opacity={visible ? 1 : 0} class="reveal">
+            <text x={phone ? 30 : 80} y={y + 35} class="tiny strong">q{row}</text>
+            {#each Array(6) as _, column}
+              {@const x = (phone ? 60 : 130) + column * (phone ? 38 : 80)}
+              <rect data-attention-cell={`${row}-${column}`} {x} {y} width={phone ? 34 : 72} height={phone ? 58 : 62} rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
+            {/each}
+          </g>
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 555 : 545} text-anchor="middle" class="result">4 × (2 + 4) = 24 {t('readable cells', '个可读格')}</text>
+          <text x={W / 2} y={phone ? 590 : 580} text-anchor="middle" class="small">{t('A full rectangle, not a left-to-right triangle.', '完整矩形，不是从左到右的三角形。')}</text>
+          <text x={W / 2} y={phone ? 640 : 630} text-anchor="middle" class="tiny">{t('Later blocks are not inputs to this forward.', '后续块不是这次前向的输入。')}</text>
         </g>
       {/if}
 

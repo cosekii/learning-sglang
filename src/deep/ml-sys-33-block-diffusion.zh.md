@@ -70,3 +70,40 @@ $$\mathrm{positions}=\{0,1,2,3\}$$
 第 3 步对照当前块内部的 attention 与已缓存前缀的 attention。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/managers/schedule_batch.py:688-691,764-812`、`python/sglang/srt/managers/scheduler.py:454-462` 和 `python/sglang/srt/model_executor/forward_batch_info.py:444-481`。
+
+## 第 3 步 · 块内双向 attention
+
+**一句话。** 在 FlashInfer ragged 路径上，当前块的每个 query 都能读取已缓存 prompt 和当前块的所有位置。
+
+### 图上是什么
+
+- 前两列是已缓存 prompt KV，后四列是当前块。`q0` 到 `q3` 是当前 query。
+- 每一行出现时，六列全是蓝色：当前 query 能读两个 prompt token 和当前块的四个位置。
+- 完整的 `4 × (2 + 4) = 24` 格矩形不同于从左到右 causal mask 形成的三角形。
+- 后续块的 query 和 KV 索引不进入这次前向。非 ragged 配置不在本例展开。
+
+### 公式与符号
+
+$$R=B(P+B)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $B$ | 当前块的位置数 | 四个 |
+| $P$ | 已缓存 prompt token 数 | 两个 |
+| $R$ | 构造 mask 图中的可读格数 | $B(P+B)=24$ |
+
+### 代入图上的数
+
+$$R=4(2+4)=24$$
+
+四个当前 query 都读取两个已缓存 token 和当前块的四个位置。两个区域分别计算，再合并输出。
+
+### 背景
+
+LLaDA2 把 attention 注册为 `AttentionType.ENCODER_ONLY`。在 FlashInfer ragged extend 路径上，当前 token 的 attention 因而是双向的。paged-prefix attention 也不设 causal，所以当前 query 可以读取较早的 prompt。后续块的 query 和 KV 索引没有提供给这次前向，因此块与块之间仍保持因果边界。
+
+### 接下来
+
+第 4 步把完整 logits 转成每个掩码位置的一个候选 token 和一份置信度。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/models/llada2.py:485-493`、`python/sglang/srt/layers/attention/flashinfer_backend.py:458-498,694-799`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:81-95`。
