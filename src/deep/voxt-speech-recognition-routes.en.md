@@ -276,7 +276,7 @@ Public baseline: same as Step 1.
 
 ## Step 6 · Local Omni follows drafts with a Final
 
-> **In one line:** Local Qwen3-ASR previews about every second; with `LiveResult` off, the stop runs a Final over the whole recording, and the public reuse change keeps that preview work to cut the Final from 535 to 290 ms.
+> **In one line:** Local Qwen3-ASR previews about every second; with `LiveResult` off, the stop runs a Final over the whole recording. A three-second clip completes no 8-second encoder window, so the Final still decodes its audio and only takes the preview text as a guess to check; on longer clips, the public run cut the Final mean from 535 to 290 ms.
 
 ### On the stage
 
@@ -284,7 +284,7 @@ Public baseline: same as Step 1.
 - The first decode starts about 100 ms after audible sound, then updates about once per second. The starting point is detected audible sound, not the hotkey press.
 - This constructed recording again says “Good morning” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results. One text box holds them: each preview replaces the text in that same box.
 - At the three-second stop, orange Final recognises the complete recording and supplies the result in the same box, now the finished sentence “Good morning.” (the preview had no closing period). Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
-- The last two phases contrast the two Final paths. Without reuse, the default re-reads all three seconds. With the public reuse change, the preview's three seconds are kept and only new sound would be decoded; in this three-second example there is none. The same box shows the public mean falling from 535 to 290 ms, about 1.8× faster.
+- The last two phases show what the preview can and cannot save. The default Final re-reads all three seconds. A three-second clip completes no 8-second encoder window, so no encoded audio or KV is reused: the Final decodes the audio again and only takes the preview text as a guess it checks token by token. The 535 to 290 ms pair is a separate public measurement on 93 clips of 2–38 s, not this three-second example.
 
 ### Formula
 
@@ -308,11 +308,11 @@ $$
 | Second draft | $0+0.1+1\times1$ | About 1.1 seconds |
 | Third draft | $0+0.1+2\times1$ | About 2.1 seconds |
 | Final input, no reuse | Stop time minus recording start | The whole 3 seconds |
-| Final mean, no dictionary | public #4589, 93 clips, mean | 535 ms |
-| Final mean with reuse | public #4589, 93 clips, mean | 290 ms |
+| Final mean, no dictionary | public #4589, 93 clips of 2–38 s, mean | 535 ms |
+| Final mean with reuse | public #4589, 93 clips of 2–38 s, mean | 290 ms |
 | Reuse speedup | $535\div290$ | about 1.8× |
 
-These times describe scheduling, not measured recognition latency. Audible-sound detection, server queues and model speed all affect when real drafts appear. The 535 and 290 ms rows are measured Final times from the public record, not this three-second example.
+These times describe scheduling, not measured recognition latency. Audible-sound detection, server queues and model speed all affect when real drafts appear. The 535 and 290 ms rows are the public mean over 93 clips of 2–38 s, not this three-second example.
 
 ### Why preview failure need not lose Final
 
@@ -324,9 +324,9 @@ Listening to the whole recording again is exactly the repeated work that chapter
 
 ### Why reuse removes that work
 
-The default Final re-decodes its whole input, so the preview's audio windows, KV and text are computed twice. The public change merged as #4650 and #4707 reuses those windows and verified guesses, then the encoder and KV caches during segment finalization. On the public #4589 run, Final 535 → 290 ms without a dictionary, 643 → 304 ms with 30 prompt terms, and 2769 → 382 ms with 463 terms. #4593 measured 8 long segments at 1262 → 716 ms (1.76×) without a dictionary and 3618 → 879 ms (4.12×) with 463 terms. On the stage, 535 and 290 ms are the no-dictionary row.
+Only a completed 8-second encoder window can be reused; a three-second clip completes none, so the Final re-decodes its audio. What a short clip still offers is the preview text as a guess the Final checks (#4650), not a saved encode. #4707 reuses encoder and KV caches only during realtime segment finalization; the default authoritative HTTP Final is unchanged. On the public #4589 run — an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 s, no dictionary — Final 535 → 290 ms without a dictionary, 643 → 304 ms with 30 prompt terms, and 2769 → 382 ms with 463 terms. #4593 measured 8 long segments at 1262 → 716 ms (1.76×) without a dictionary and 3618 → 879 ms (4.12×) with 463 terms. On the stage, 535 and 290 ms are the no-dictionary row.
 
-These are public measurements, not the pinned baseline. The measurement head is not listed separately and two rounds are mixed; a real long-recording app and repeated loudness changes were not tested; #4650 still says `Performance validation is pending`. The stage draws one three-second example and one no-dictionary row, not the whole record.
+These are public measurements, not the pinned baseline. #4589 measured 93 clips of 2–38 s on an M4 MacBook Air with Qwen3-ASR 1.7B 8-bit and DFlash, no dictionary; the measurement head is not listed separately and two rounds are mixed. A real long-recording app and repeated loudness changes were not tested; #4650 still says `Performance validation is pending`. The stage draws one three-second example and one no-dictionary mean, not the whole record.
 
 ### Next
 
@@ -339,12 +339,13 @@ Public baseline: same as Step 1.
 - 100 ms first decode and one-second interval: `Voxt/internal/omni/models.go:157-166`.
 - `Send` stores Final audio and queues the preview: `Voxt/internal/omni/live.go:221-265`.
 - Default `Finish` starts Final: `Voxt/internal/omni/live.go:368-393`.
-- Final tail, joining and final event: `Voxt/internal/omni/live_final.go:11-18,39-56,80-82`.
+- Final tail, joining, final event, and the preview text hint: `Voxt/internal/omni/live_final.go:11-18,39-56,80-82`.
 - `LiveResult` switch: `Voxt/internal/settings/settings.go:163-167`.
+- Reuse needs a complete encoder window and checks preview text as guesses: `sglang_omni_mlx/native/src/qwen3_asr/qwen3_asr_transcriber.cpp:335-468,534-629`; window size `sglang_omni_mlx/native/src/qwen3_asr/qwen3_asr_model.cpp:274-278` at 10 ms per frame (`sglang_omni_mlx/native/src/common/audio.h:15`).
 
 The public segmented-recognition, prefill and reuse records, with their negative results, sit in this page's “What this chapter leaves out, and why”; this step stays on preview and Final.
 
-Public reuse lineage and measurements: #3780 → #4182 (realtime refresh reuse) → #4589 and #4593 (Final reuse measurements) → #4650 and #4707 (verified guesses, encoder and KV reuse), with their kept open items in this page's “What this chapter leaves out, and why”.
+Public reuse lineage and measurements: #3780 → #4182 (realtime refresh reuse) → #4589 (Final reuse measurement) → #4650 (verified guesses) → #4707 (encoder and KV reuse in realtime segment finalization), with their kept open items in this page's “What this chapter leaves out, and why”.
 
 ## Step 7 · A failed Final keeps the preview text
 
