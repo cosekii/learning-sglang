@@ -34,6 +34,9 @@
   }, {
     caption: 'A cut-off Translate or Rewrite answer waits in the answer card. It never inserts unseen.',
     captionZh: '截断的翻译或改写回答留在答案卡。它不会在你没看到时插入。',
+  }, {
+    caption: 'Cleanup starts as each piece finishes. At the stop, only the last piece waits.',
+    captionZh: '每说完一片就开始整理。按下停止时，只剩最后一片要等。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: one recognized result appears first, then the three task cards arrive one at a time. Transcribe treats words such as Good morning as text to tidy, Translate treats them as text to translate, and Rewrite treats words such as Make it shorter as an instruction. Finally the count one times three equals three route choices appears.',
@@ -59,6 +62,9 @@
   }, {
     en: 'The picture builds in order: a model answer card appears, the incomplete text with finish reason length fills it, then the same answer text moves out of the model card into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
     zh: '画面按顺序形成：先出现模型回答卡，不完整的文字和 length 结束原因填入，随后同一段回答文字离开模型卡、移进一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
+  }, {
+    en: 'The picture builds in order: two timelines with the same four speaking pieces. The first, before, waits for the stop and then cleans all four pieces one after another, so its text comes last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text comes sooner. Both end with the same text; the second is ready earlier.',
+    zh: '画面按顺序形成：两条时间线都先出现同样的四段说话块。第一条「以前」等到停止后才把四片逐片整理，所以文字最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字更早出现。两条最后得到同一段文字，第二条更早准备好。',
   }];
   const tasks = [
     { name: 'TRANSCRIBE', nameZh: '整理听写', output: '“Good morning.”', note: 'words to tidy', noteZh: '要整理的文字' },
@@ -80,7 +86,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [680, 620, 700, 660, 650, 650, 710, 610] : [480, 410, 460, 420, 430, 430, 460, 440])[step]);
+  const H = $derived((phone ? [680, 620, 700, 660, 650, 650, 710, 610, 390] : [480, 410, 460, 420, 430, 430, 460, 440, 430])[step]);
+  const L = $derived(phone
+    ? { u: 32, sw: 28, x0: 20, stop: 148, labA: 100, hA: 112, cA: 138, labB: 224, hB: 236, cB: 262, close: 344 }
+    : { u: 74, sw: 66, x0: 60, stop: 356, labA: 106, hA: 118, cA: 150, labB: 250, hB: 262, cB: 294, close: 388 });
   // Every step builds its state instead of showing a finished picture:
   // Step 1: one result, then the three task cards one at a time, then the count.
   // Step 2: the system card, then the optional history card, then the user card.
@@ -96,7 +105,9 @@
   //   the failed exit, then the Rewrite failure and its failed exit.
   // Step 8: the answer card frame, the truncated answer, the move into the
   //   answer card, then Done and the zero unseen inserts.
-  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5];
+  // Step 9: two same-scale timelines; before cleans all four after the stop,
+  //   now cleans each piece while speaking, leaving one at the stop.
+  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5, 7];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -395,7 +406,7 @@
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed failures · no real model was called.', '构造的失败路径 · 没有调用真实模型。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Examples: selected Translate and spoken Rewrite.', '示例分别是选区翻译和口述改写。')}</text>
-      {:else}
+      {:else if step === 7}
         <text x={W / 2} y="27" text-anchor="middle" class="title">{t('LENGTH LIMIT · SHOW, DO NOT INSERT', '长度上限 · 先展示，不直接插入')}</text>
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('truncated = the model stopped at its length limit', '截断 = 模型在长度上限处停止')}</text>
         <rect x={phone ? 25 : 35} y={phone ? 70 : 105} width={phone ? 250 : 245} height={phone ? 145 : 175} rx="10" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="1.5" />
@@ -427,6 +438,49 @@
         {/if}
         <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed response · no real model call.', '构造的翻译回答 · 没有调用真实模型。')}</text>
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('This is degraded Done, not Failed.', '这是降级的 Done，不是 Failed。')}</text>
+      {:else}
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('WHERE THE CLEANUP RUNS', '整理在哪一段时间跑')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('piece = one finished part of what you say', '分片 = 你说完的一小段')}</text>
+        <g>
+          <rect x={phone ? 28 : 150} y={phone ? 58 : 68} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--muted)" />
+          <text x={phone ? 44 : 166} y={phone ? 67 : 77} class="detail">{t('speaking', '说话')}</text>
+          <rect x={phone ? 118 : 280} y={phone ? 58 : 68} width="10" height="10" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x={phone ? 134 : 296} y={phone ? 67 : 77} class="detail">{t('cleaning', '整理')}</text>
+          <line x1={phone ? 214 : 400} y1={phone ? 54 : 64} x2={phone ? 214 : 400} y2={phone ? 66 : 78} stroke="var(--fg)" stroke-width="2" />
+          <text x={phone ? 222 : 410} y={phone ? 67 : 77} class="detail">{t('stop', '停止')}</text>
+        </g>
+        {#if phase >= 1}
+          <text x={W / 2} y={L.labA} text-anchor="middle" class="label">{t('BEFORE · CLEAN AFTER THE STOP', '以前 · 停止后才整理')}</text>
+          {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
+            <rect x={L.x0 + i * L.u} y={L.hA} width={L.sw} height="20" rx="3" fill="var(--line)" stroke="var(--muted)" />
+          {/each}
+        {/if}
+        {#if phase >= 2}
+          <line x1={L.stop} y1={L.hA - 4} x2={L.stop} y2={L.cA + 22} stroke="var(--fg)" stroke-width="2" />
+          {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
+            <rect x={L.stop + 4 + i * L.u} y={L.cA} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          {/each}
+        {/if}
+        {#if phase >= 3}
+          <text x={W / 2} y={L.labB} text-anchor="middle" class="label">{t('NOW · CLEAN WHILE YOU SPEAK', '现在 · 边说边整理')}</text>
+          {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
+            <rect x={L.x0 + i * L.u} y={L.hB} width={L.sw} height="20" rx="3" fill="var(--line)" stroke="var(--muted)" />
+          {/each}
+        {/if}
+        {#if phase >= 4}
+          {#each [0, 1, 2] as i}
+            <rect x={L.x0 + i * L.u + L.sw + (phone ? 2 : 4)} y={L.cB} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          {/each}
+        {/if}
+        {#if phase >= 5}
+          <line x1={L.stop} y1={L.hB - 4} x2={L.stop} y2={L.cB + 22} stroke="var(--fg)" stroke-width="2" />
+          <rect x={L.x0 + 3 * L.u + L.sw + (phone ? 2 : 4)} y={L.cB} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+        {/if}
+        {#if phase >= 6}
+          <text x={W / 2} y={L.close} text-anchor="middle" class="cut">{t('AFTER THE STOP · BEFORE 4 PIECES · NOW 1', '停止之后 · 以前 4 片 · 现在 1 片')}</text>
+        {/if}
+        <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Constructed timeline · same scale for both.', '构造的时间线 · 两条同一比例。')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Real timing and concurrency are in the deep dive.', '真实时序和并行在深入讲解里。')}</text>
       {/if}
     </svg>
   </div>

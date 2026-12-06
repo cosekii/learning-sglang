@@ -235,7 +235,7 @@ Public baseline: same as Step 1.
 - Up to four concurrent remote pieces and ordered drafts: <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:14-21,<wbr>42-103</code>.
 - Streaming publication interval: <code>Voxt/<wbr>internal/<wbr>session/<wbr>write.go:17-18</code>; <code>Voxt/<wbr>internal/<wbr>session/<wbr>cleanup_together.go:67-74</code>.
 
-The public records for this wait, cleanup while speaking and piece splitting sit in this page's “What this chapter leaves out, and why”; this step stays on splitting and joining.
+The public records for this wait and piece splitting sit in this page's “What this chapter leaves out, and why”; this step stays on splitting and joining, and Step 9 draws when the cleanup runs.
 
 ## Step 6 · Keep recognized words when one piece fails
 
@@ -385,7 +385,7 @@ This rule lives in `write` and covers `Translate` and `Rewrite`. A disabled card
 
 ### Next
 
-The answer card blocks unseen delivery. Chapter 7 follows focus, password fields, paste confirmation and clipboard restoration to show when text can land safely.
+The answer card blocks unseen delivery. Step 9 zooms out to show when the cleanup runs, and chapter 7 then follows where the cleaned text lands.
 
 ### Sources
 
@@ -394,3 +394,53 @@ Public baseline: same as Step 1.
 - Meaning of `length` and the truncation check: `Voxt/internal/llm/llm.go:130-136`; `Voxt/internal/session/write.go:341-345,397-415`.
 - Forced answer card and `Done + ProblemTruncated + Degraded`: `Voxt/internal/session/write.go:276-286`; `Voxt/internal/session/session.go:119-122`.
 - Public tests confirm no insertion or replacement and answer-card delivery: `Voxt/internal/session/write_test.go:123-134`.
+
+## Step 9 · Cleanup starts before the stop
+
+> **In one line:** A finished Transcribe piece is cleaned while you keep speaking, so the stop waits only for the last piece instead of all of them.
+
+### On the stage
+
+- Two timelines share one scale. Grey blocks are speaking, blue blocks are cleaning, and the dark tick is the stop.
+- **BEFORE** row: four speaking pieces, then the stop, then four cleaning blocks one after another after the stop.
+- **NOW** row: the same four speaking pieces. Cleaning for each piece starts right after that piece finishes and runs while you speak the next one; at the stop only the fourth piece is still being cleaned.
+- The closing line counts the work left after the stop: four pieces before, one now. Both rows produce the same text.
+- The timeline is a constructed, simplified example. Real concurrency and the public measurements are in this page's “What this chapter leaves out, and why”.
+
+### Formula
+
+$$ \text{pieces cleaned after the stop} = P - k, \quad P = 4 $$
+
+| Symbol | Meaning |
+|---|---|
+| $P$ | speaking pieces in this constructed example: 4 |
+| $k$ | pieces already cleaned before the stop |
+| $P-k$ | pieces still cleaned after the stop |
+
+### The numbers on the stage
+
+| Quantity | Arithmetic | Result |
+|---|---|---|
+| pieces | the four grey blocks in each row | 4 |
+| before · cleaned after the stop | $P - 0$ | 4 |
+| now · cleaned before the stop | the first three pieces | 3 |
+| now · cleaned after the stop | $P - 3$ | 1 |
+
+### Why it matters
+
+The cleanup for a long dictation used to start only after the user stopped, so the whole cleanup piled up after the stop. Cleaning each finished piece while the user keeps speaking moves most of that work before the stop, and the stop waits for the last piece. The early-cleanup path shipped in release 2.1.2 from PR #4295 and PR #4324, and PR #4592 (merged `76822d084505` / `52aab78e85f1`) cleans Transcribe while the user speaks. Drafts publish only through the first unfinished piece, at most once every `40ms` (`write.go:17-18`, `cleanup_together.go:67-74`), and an eligible remote path runs at most four pieces at once (`cleanup_together.go:14-21,42-103`). This step draws one piece at a time so the timing contrast is visible; the concurrency is not drawn.
+
+Only the Transcribe path splits into pieces; Translate and Rewrite each send one request. Real-provider timing after PR #4592 is still open, and the local clean-while-speaking path in PR #4643 is open and off by default. The measured numbers stay in the chapter-level record, not on this stage.
+
+### Next
+
+The cleaned text is ready earlier. Chapter 7 follows where that text can land: the focused field, a password check, paste confirmation and clipboard restoration.
+
+### Sources
+
+Public baseline: same as Step 1.
+
+- Early cleanup while speaking, shipped in 2.1.2: PR #4295, PR #4324; PR #4592 merged `76822d084505` / `52aab78e85f1`.
+- Draft publication interval and the first-unfinished-piece rule: `Voxt/internal/session/write.go:17-18`; `Voxt/internal/session/cleanup_together.go:67-74`.
+- Up to four concurrent remote pieces: `Voxt/internal/session/cleanup_together.go:14-21,42-103`.
+- The public measurements for this wait are in this page's “What this chapter leaves out, and why”; they are not drawn.

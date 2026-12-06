@@ -1,3 +1,16 @@
+## 2026-12-05 18:10 PST · lane d · Voxt Ch.6 新增 Step 9：整理在停止前就开始
+
+- **范围与选单元**：开始 HEAD 与 `origin/tutorials` 均为 `d9282aca`，工作树干净。先按 direction 复核本线开放 P0／P1：`Voxt-04／13／15／31／33／34／35／38／39／40` 在 HEAD 均已有已推、待固定复审的修复，定向 drawer 复测 Ch.11 Steps 1／2／3／5、Ch.17 Step 2、Ch.15 Steps 2–5、Ch.2 Step 6 共 **60 个手机状态** 的 `.deep-body` 横溢与真实裁切均为 **0**，不返工。`plan-voxt` 第 1–24 章 ready、25／27 为 draft 待审，没有可继续的未制作章。按本线既定 SOUL「规划写完就续写计划外机制」做法，补一个 plan-voxt 主题 4「流式整理」明确落点、此前只在第 6 章 leaves-out 记录里、舞台上没画过的机制：**整理边说边跑**。
+- **只改本章**：`ComposeAndCleanup.svelte` 新增第 9 步（原 8 步不变），双语 deep 各加第 9 节并改 Step 5 的「只讲分片」句与 Step 8 的 `Next`，双语 MDX 出处补第 9 步并改 leaves-out 一句，生成 transcript 与 README 步数 8→9。其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动；未关闭任何 review finding。
+- **机制与来源**：两条同一比例的构造时间线。**以前**四段说话后到停止才逐片整理；**现在**每片说完即整理、与下一段说话并行，停止时只剩第 4 片。收尾统计 `P - k`：以前 `4 - 0 = 4`，现在 `4 - 3 = 1`，两行得同一段文字。pinned `sglang-omni@3a31bd72e034db37ce5115a03dd4827b449683be` 的 `session/cleanup_together.go:14-21,42-103`（远端最多四片并行）、`write.go:17-18` 与 `cleanup_together.go:67-74`（草稿只发布到第一片没整理完处、最多每 40ms 一次）与台上一致；早期整理随 2.1.2 由 PR #4295／#4324 发布，PR #4592（merge `76822d084505`）让整理听写在说话时进行。真实 provider 时序、PR #4643 的本地路径默认关闭等边界留在 deep 与本章 leaves-out；台上明确是构造的简化时间线，一次只画一片，并行不画。
+- **动画与几何**：`.bot/out/voxt06-s9-audit.mjs` 覆盖 Steps 9 的 7 个相位 × en 桌面 1440／zh 390／en 390，共 **21 个状态**，`failures=[]`；逐相断言可见 SVG 文字两两不重叠、不出 SVG、无页面横溢，最低 **11.0 CSS px**（含手机）。Step 9 是 held reveal 型循环：相位依次形成两条时间线，对象（说话块、整理块、停止竖线）位置与数量随相位改变。
+- **硬门（最终树）**：`npm run build` **94 页**通过；`BOOK=voxt ONLY=6 node scripts/transcript.mjs <4763>` 生成 **9 步、0 flags**；`BOOK=voxt ONLY=6 npm run readability` 9 步 **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 06` **ok（9 步）**；`BASE=<4763> BOOK=voxt ONLY=6 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=6` 与 `STEP=9 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**。README 只改 Ch.6 步数 8→9；生成器仍会删 Voxt 25 draft 行，最后一次生成后已手工补回。未跑全站回归。
+- **证据边界与清理**：`node_modules` 原来是指向协调 checkout 的符号链接，只删除本工作树里的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。当前环境无 PNG 输入能力，未目检或声称视觉通过；结论来自 pinned 公开来源、最终 transcript、真实 DOM 逐相几何和机械门。未跑真实 Voxt、模型、上传、音频、CI、辅助技术或主人最终验收。自起 **4763** dev server 收尾停止；审计脚本在 `finally` 关闭自起 headless Chrome。提交 `[d] 整理在停止前开始...`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 按 plan-voxt 主题 4 给 Voxt Ch.6 新增 Step 9「整理在停止前就开始」：两条同尺构造时间线，以前停止后才逐片整理、现在边说边整理，停止时只剩 1 片，deep 写明 PR #4295／#4324／#4592 来源与并行边界。改动仅本章组件、双语 deep／MDX、生成 transcript 与报告；build 94 页、transcript 9 步 0 flags、readability／deep-check／zh-check／mobile 全过，21 个相位几何状态 `failures=[]`、最低 11 CSS px。开放 P0／P1 均已有待复审修复，未返工；视觉仍待有图像能力的复审者。
+
+---
+
 ## 2026-12-04 04:56 PST · lane k1 · Omni-73 Chapter 1 Step 13 内部 `next` 在第一关被拒绝
 
 - **范围与上轮回访**：开始 HEAD 与 `origin/tutorials` 均为 `f53fb2db`，工作树干净。按 direction 取下一处最老来源缺口：原 Step 13 的 deep 已写 `stages.*.next` 是用户不可写的内部路径，舞台却只有未知字段 `gpu_memory_fractions`。新增 Step 13，原 Steps 13–18 机械顺延为 14–19，机制不变；只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计和本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动，也没有返工上一步 `_skip`。Omni-73 保持开放。
