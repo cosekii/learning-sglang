@@ -417,8 +417,9 @@ export const VOXT_LOG_MAX_FILE_BYTES = 5 << 20;
 export const VOXT_LOG_KEEP_FILES = 2;
 
 // Public diagnostics report (Voxt/settings_about_controller.go:265-271): the
-// prefilled bug issue carries the diagnostics text truncated to 5,000 runes.
-export const VOXT_ISSUE_BODY_MAX_RUNES = 5000;
+// prefilled bug issue carries the diagnostics text truncated to 5,000 bytes
+// (Go len/diag[:n] count bytes, so non-ASCII text can be cut mid-character).
+export const VOXT_ISSUE_BODY_MAX_BYTES = 5000;
 
 // Public eval set (Voxt/docs/eval.md:5-25 @ a6e2fc6d): 29 short clips
 // (169 s in all) and 2 long ones (95 s and 104 s), all synthetic Qwen3-TTS

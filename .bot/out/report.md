@@ -8210,3 +8210,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：仍为 **Voxt-67（设置页对象不变值）**，一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 复审修正 **Voxt-66** 两项缺陷：去掉「LogText 关着 zip 就没字」的保证，写明 `LogText` 只管日志里的识别／生成文字、`settings.json` 可能独立存着用户写的上下文／备注／提示词，并补上关着时的设置反例；恢复桌面 5,000 字 issue 行与断言。探针扩到 6 runs／18 状态加 3 个视口的 drawer 焦点／溢出／打开时字号检查，`ALL PASS`，桌面舞台最低 **10.22 CSS px**。build 97、transcript 0 flags、readability／deep-check 16／zh-check／mobile 全过；视觉 R6 与 #4／#5 仍 unrun，Voxt-66 不关闭；下一单元 Voxt-67。
+
+## 2026-12-06 · lane d · Voxt-66 第三轮：caption 范围、5000 字节与 drawer 截图
+
+- **触发与范围**：复审在 `e17d1508` 指出三项：caption 与 phase-4 文字仍是未限定的 `Your words appear only if text logging is on`／`你说的话：打开文字记录才记`，与同一步新证明的 settings.json 关着也可能有字冲突；issue 行写 `5000 runes`，但 pinned `settings_about_controller.go:265-271` 用的是 `len(diag)` 与 `diag[:5000]`，Go 按字节计数和切分；`drawer-*-open.png` 在 Escape 之后才截，图里没有打开的 drawer。开始 HEAD＝`origin/tutorials`＝`e17d1508`，工作树干净。
+- **① caption 与 phase-4 收窄到日志里的识别／生成文字**：caption 改 `The diary keeps keys out. The logs take recognized or generated text only if text logging is on.`／「日记不让钥匙进来。识别或生成的文字要打开文字记录才进日志。」；phase-4 的钥匙行改「… · recognized text enters the logs only if text logging is on」／「… · 识别出的文字要打开文字记录才进日志」，手机第三行同义。ARIA 与双语 deep、MDX 已经写「logs follow the switch；settings.json 另算」，无需再改；探针新增 caption 与 phase 4 的 DOM 断言，并断言不再出现 `your words`／`你说的话：`。
+- **② 5,000 runes → 5,000 bytes**：`VOXT_ISSUE_BODY_MAX_RUNES` 改名 `VOXT_ISSUE_BODY_MAX_BYTES`，注释写明 Go 的 `len`／切片按字节、非 ASCII 可能被切在字中间；组件手机与桌面标签、ARIA、双语 deep、MDX 全部改 `5000 bytes`／`5,000 bytes`／`5,000 字节`；探针从期待 `5000 runes` 改为 `5000 bytes`，并断言源码不再有 `MAX_RUNES`／`runes`。
+- **③ drawer 截图时机**：`drawer-*-open.png` 改在点击打开、确认 `aria-expanded=true` 与字号之后、按 Tab／Escape 之前截；三张图重生成（281–313 KB）。焦点、溢出 0、打开时舞台最低 **10.22／11.00／11.00 CSS px**、8 次 Tab 圈定、Escape 回焦点的断言不变。
+- **机械证据（positional URL）**：`npx astro build` **97 页**；`BOOK=voxt ONLY=16 node scripts/transcript.mjs http://localhost:4326/learning-sglang` 6 步 0 flag；`readability` 6 步 0 问题；`deep-check 16` ok；`zh-check` all clear；`mobile` 全章与 `STEP=5 LANG=zh` 三宽度 no layout breaks，字号门通过；`node .bot/out/voxt66-check.mjs` 输出 **matrix 6 runs／18 状态 + drawer 3 视口、`ALL PASS`**。
+- **边界与未闭环**：本模型无图像输入，**视觉 R6 与 #4／#5 仍 unrun**，drawer 的 DOM／几何门和截图不能替代截图冷读；需要可读图的复审或主人目检 `.bot/out/voxt66-matrix/` 的 p4／p5／p6 与 `drawer-*-open.png`。Voxt-66 不关闭。未跑真实 Voxt、模型、日志抓取、应用更新、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`，临时 `astro.config.laned.mjs` 已删，自起 Chrome 已清。
+- **下一步**：仍为 **Voxt-67（设置页对象不变值）**，一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 第三轮修 **Voxt-66**：caption 与 phase-4 收窄成「识别或生成的文字只看文字记录开关、且在日志里」，不再与 settings.json 的关着反例冲突；`5000 runes` 全改 **5000 bytes**（源码 `len`／`diag[:5000]` 按字节），常量与 ARIA／双语 deep／MDX／探针同步；`drawer-*-open.png` 改在 Escape 前截。探针 6 runs／18 状态 + 3 视口 drawer，`ALL PASS`；build 97、transcript 0 flags、readability／deep-check 16／zh-check／mobile 全过。视觉 R6 与 #4／#5 仍 unrun，Voxt-66 不关闭；下一单元 Voxt-67。
