@@ -11,6 +11,19 @@
 
 ---
 
+## 2026-12-06 04:56 PST · lane k2 · ML Systems Chapter 27 补 zero-to-sglang 延伸阅读
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `798bbf34`，工作树干净。先核 ML-78→80：`f64a4cb9`、`dfb6a572`、`a09c4e10` 已形成已推未审修复，均不返工、不自行关闭。逐项复核后，本书开放 P0／P1／P2 也已有已推未审修复或属于 direction 保护材料，没有可重写的合格缺口。按 SOUL 的已完成章课程链接补全规则，本轮只给 Chapter 27 补链接，不给 ML 34 加步，不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
+- **修改**：英文和中文出处末尾分别加入 zero-to-sglang Part III Chapter 4「Scaling Out／横向扩展」的延伸阅读链接。该课程章已是本章 Steps 1–7 和 `docs/z2s-map.md` 的对照来源。未改步骤、captions、舞台、动画、数字、deep、评分或章节导航。英文链接和中文链接均返回 HTTP **200**。
+- **独立复核**：`pstack-reviewer` 因既有模型配置不存在而未运行；general reviewer 对实际 diff、transcript、审计报告和链接目的地给出 **GO，must-fix 0**。链接文字与目的地一致，没有给舞台或 caption 增加新术语，小学生易读面不变。这是作者材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **99 页**通过；默认配置先因 `node_modules` 指向协调 checkout 而在 Vite cache 写入时遇到 EPERM，后续检查统一使用本目录 cache 配置。Chapter 27 transcript 连续两次一致，**7 步、0 flags**，SHA-256 均为 `42c9b6214f85f46032a619e8ff0e9d4b2ffe4e4177fb9614cd87d3536d405493`。全章 readability **7 步、0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 27`、正确 4748 地址的 zh-check、英中全章 360／390／430 px mobile 和 `git diff --check` 全过。生成器两次删去的 Voxt 25／28 draft 行均已还原，最终 `transcript/README.md` 无 diff。未跑全站回归。
+- **机制与链接矩阵**：`.bot/out/ml27-link-audit-final/report.json` 为 **63 状态、48 次机制转变、`failures=[]`**，覆盖 Step 7 的英中桌面、中文 390 px、direct／previous 和全部相位，以及八组 deep drawer 状态。另用真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，逐一确认目标 href 可见、counter 为 `07/07`、动画到 `8/8`、页面横溢为 0。代表图 `.bot/out/ml27-link-audit-final/prose-en-1440.png`、`prose-zh-390.png` 和 `en-desktop-direct-final.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过，#4／#5 未重新评分。
+- **记录与边界**：本轮修复 review finding **0**、关闭 finding **0**，分数不变；ML-78／79／80 及其他待审项保持原状态。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4748** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4748 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4748/learning-sglang/ml-sys/ch/27-dp-attention/?step=7`，再展开出处面板。提交 `[k2] Link ML 27 to the scaling-out course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 27 章补上英中 zero-to-sglang「横向扩展」延伸阅读，未改七步内容或评分。独立 reviewer GO、must-fix 0；build 99 页、transcript 两次同 SHA、readability／deep-check／zh-check／英中 mobile 全过。矩阵 63 状态、48 次机制转变、0 failures，两个课程链接均 HTTP 200。截图在 `.bot/out/ml27-link-audit-final/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 03:09 PST · lane k2 · ML Systems Chapter 34 上下文裁剪与 KV 重算
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `fd91c5ee`，工作树干净；当前 ML 33 收尾已在 `76029be9`，本轮不再改 ML 33。按 direction 先核 ML-78：`f64a4cb9` 已在 Chapter 7 Steps 2／3 的舞台、双语 deep、MDX 和 transcript 给出 disk 两种部署、distributed 仅限 disaggregated、tensor co-locate 可能侵入 rollout；它是已推未审修复，不返工、不自行关闭。ML-79 的 `dfb6a572` 与 ML-80 的 `a09c4e10` 也保留待审。开放 P0 均已关闭或 STALE，其他开放 P1 也已有已推作者修复，因此按 SOUL 续写第 34 章，只改新章、本书 roster／numbers／规划对照、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。

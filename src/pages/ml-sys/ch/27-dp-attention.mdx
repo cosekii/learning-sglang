@@ -27,6 +27,8 @@ Step 6 follows `deepseek_v2.py:57-88,91-158,668-674`: the initial dense MLP or M
 
 Step 7 closes with zero-to-sglang Part III Chapter 4 §3.2, §3.3 and §6. The constructed KV comparison saves `16 − 4 = 12 GB`. The pinned `deepseek_v2.py:325-350` still uses `ReplicatedLinear` for attention projections, while FFN weights remain TP-sharded. Each GPU's received buffer contains 24 B of valid rows and 24 B of padding. Step 6's reduction produces `y=10x` only after all four partials arrive. These are storage and dependency accounts, not attention-weight byte, network-traffic, elapsed-time or throughput measurements.
 
+Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
+
 </details>
 
 <details class="i18n-zh">
@@ -45,5 +47,7 @@ Step 7 closes with zero-to-sglang Part III Chapter 4 §3.2, §3.3 and §6. The c
 第 6 步依据 `deepseek_v2.py:57-88,91-158,668-674`：初版 dense MLP 或 MoE 用 TP 分片计算收集后的行并做 TP 归约，随后各卡在本地切片。教学标量例让数据路径可验算：每卡有 `x=[1,2,3,4,5,6]`，分片权重 1、2、3、4 产生 `y=(1+2+3+4)x=10x`，再用 `[0,3)`、`[3,4)`、`[4,4)`、`[4,6)` 切回 3、1、0、2 行。这些标量不是实际 FFN 的权重或形状。初版切片在本地完成，不是第二次 scatter，历史 KV 留在 owner。
 
 第 7 步按 zero-to-sglang 第 3 部分第 4 章 §3.2、§3.3、§6 收尾。构造的 KV 对照省下 `16 − 4 = 12 GB`。固定的 `deepseek_v2.py:325-350` 仍对 attention 投影使用 `ReplicatedLinear`，FFN 权重则保持 TP 分片。每张 GPU 的接收缓冲区有 24 B 真数据和 24 B 补格。第 6 步的归约等四个部分结果全部到齐才产生 `y=10x`。这些只是存储与依赖账，不是 attention 权重字节、网络流量、耗时或吞吐量实测。
+
+延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 
 </details>
