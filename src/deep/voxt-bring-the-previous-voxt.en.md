@@ -16,18 +16,18 @@ The bundle ids are `dev.hehehai.voxtnew` for Voxt 2 and `com.voxt.Voxt` for Voxt
 
 ### Next
 
-The old data is in a container macOS keeps closed to other apps. Step 2 shows the one click that opens it, read-only.
+The old data is in a container macOS keeps closed to other apps. Step 2 shows where the import reads it directly and where it needs one folder pick, read-only either way.
 
-## Step 2 · One click of consent, read-only
+## Step 2 · Read without asking, else one pick
 
-> **In one line:** One folder pick in an open panel is the consent macOS asks for; after it, Voxt 2 reads the old database read-only, with its `-wal` and `-shm`, so nothing in the old app changes.
+> **In one line:** A same-team build opens the old database without asking; any other build gets one folder pick as the consent macOS wants. Either way the database opens read-only with its `-wal` and `-shm`, so nothing in the old app changes.
 
 ### On the stage
 
 - **Setup guide · the card**: "The previous Voxt is on this Mac", with the button "Import from Voxt 1.x".
-- **1 · a folder panel, preset**: `…/Containers/com.voxt.Voxt/Data/Library`, already on the old container.
-- **2 · that pick is the consent**: macOS keeps other apps out of a container until the user picks it; a build signed by the same team reads without the panel, other builds get one.
-- **3 · read-only**: `voxt.sqlite` opens with its `-wal` and `-shm`, and nothing in the old app changes.
+- **Main path · same team**: `legacyReadable` opens `voxt.sqlite` and reads one byte; it comes back readable, so the import opens it read-only with no panel.
+- **Other signature / EPERM**: `legacyReadable` cannot read; macOS opens a folder panel already preset on the container's `Data/Library`, and that pick is the consent.
+- **Both end the same · read-only**: `voxt.sqlite` opens with its `-wal` and `-shm`, and nothing in the old app changes.
 - Closing question: what comes over, and under what names?
 
 ### In code

@@ -1,0 +1,514 @@
+{
+  "generated": "2026-12-06T10:37:38.152Z",
+  "runs": [
+    {
+      "combo": "en-1440",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "OTHER SIGNATURE / EPERM",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "OTHER SIGNATURE / EPERM",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "legacyReadable: cannot read it",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "legacyReadable: cannot read it",
+            "open panel, preset on Data/Library",
+            "that pick is the consent",
+            "then open read-only",
+            "BOTH END THE SAME · READ-ONLY",
+            "voxt.sqlite with its -wal and -shm · nothing in the old app changes",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "legacyReadable: cannot read it",
+            "open panel, preset on Data/Library",
+            "that pick is the consent",
+            "then open read-only",
+            "BOTH END THE SAME · READ-ONLY",
+            "voxt.sqlite with its -wal and -shm · nothing in the old app changes",
+            "what comes over, and under what names?",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        }
+      }
+    },
+    {
+      "combo": "zh-1440",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "打开面板，已经停在 Data/Library",
+            "这次选择就是同意",
+            "然后只读打开",
+            "两种结果相同 · 只读",
+            "voxt.sqlite 连同 -wal、-shm · 旧 app 里什么都不变",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "打开面板，已经停在 Data/Library",
+            "这次选择就是同意",
+            "然后只读打开",
+            "两种结果相同 · 只读",
+            "voxt.sqlite 连同 -wal、-shm · 旧 app 里什么都不变",
+            "什么搬过来，用什么名字？",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        }
+      }
+    },
+    {
+      "combo": "zh-390",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "面板停在 Data/Library",
+            "选择 = 同意",
+            "然后只读打开",
+            "两种都只读",
+            "voxt.sqlite、-wal、-shm",
+            "旧 app 不变",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "面板停在 Data/Library",
+            "选择 = 同意",
+            "然后只读打开",
+            "两种都只读",
+            "voxt.sqlite、-wal、-shm",
+            "旧 app 不变",
+            "什么搬过来，用什么名字？",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        }
+      }
+    },
+    {
+      "combo": "zh-390-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "面板停在 Data/Library",
+            "选择 = 同意",
+            "然后只读打开",
+            "两种都只读",
+            "voxt.sqlite、-wal、-shm",
+            "旧 app 不变",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 卡片",
+            "上一版 Voxt 在这台 Mac 上",
+            "按钮：从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：读 1 字节",
+            "读得到 → 不弹面板",
+            "只读打开",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "面板停在 Data/Library",
+            "选择 = 同意",
+            "然后只读打开",
+            "两种都只读",
+            "voxt.sqlite、-wal、-shm",
+            "旧 app 不变",
+            "什么搬过来，用什么名字？",
+            "出处：legacy_import.go；onboarding_steps.go。",
+            "循环"
+          ]
+        }
+      }
+    }
+  ],
+  "failures": []
+}

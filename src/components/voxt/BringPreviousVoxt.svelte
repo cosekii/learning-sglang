@@ -21,8 +21,8 @@
     caption: 'Voxt 2 is a different app from 1.x. Replacing the app in Applications leaves the old data where it was.',
     captionZh: 'Voxt 2 是和 1.x 不同的 app。在「应用程序」里换掉 app，旧数据还留在原地。',
   }, {
-    caption: 'One folder pick is macOS’s consent. After it, Voxt 2 reads the old database without writing to it.',
-    captionZh: '选一次文件夹就是 macOS 的同意。之后 Voxt 2 只读旧数据库，不写它。',
+    caption: 'A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.',
+    captionZh: '同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。',
   }, {
     caption: 'History and meetings get ids like legacy- plus the old id. A second import replaces history, merges dictionary terms by spelling, and leaves meetings alone.',
     captionZh: '历史和会议记录用 legacy- 加旧编号命名。再导一次：历史替换，词典按词条合并，会议不动。',
@@ -40,8 +40,8 @@
     en: 'The picture builds in order: Voxt 2 is a different app from Voxt 1.x, so Applications holds two bundles with different ids. Each app has its own home. Voxt 1.x keeps its data in its own macOS container as voxt.sqlite; Voxt 2 has its own data folder, empty until an import. Replacing the app in Applications swaps only the app: the old container is not touched. The closing question asks how Voxt 2 reads a folder macOS keeps closed.',
     zh: '画面按顺序形成：Voxt 2 是和 Voxt 1.x 不同的 app，所以「应用程序」里有两个不同编号的程序。每个 app 有自己的家。Voxt 1.x 的数据在它自己的 macOS 容器里，是一个 voxt.sqlite；Voxt 2 有自己的数据文件夹，导入之前是空的。在「应用程序」里换掉 app，只换 app：旧容器不动。收尾问题问：macOS 把文件夹关着，Voxt 2 怎么读。',
   }, {
-    en: 'The picture builds in order: the setup guide shows a card, The previous Voxt is on this Mac, with Import from Voxt 1.x. One click opens a macOS panel already on the old container. That pick is the consent macOS asks for, so no second prompt comes. Same-team builds can read the container without the panel; other builds get one. The old database opens read-only, with its -wal and -shm, so nothing in the old app changes. The closing question asks what comes over and under what names.',
-    zh: '画面按顺序形成：设置引导显示一张卡片，「上一版 Voxt 在这台 Mac 上」，带「从 Voxt 1.x 导入」按钮。点一下就打开 macOS 的选择面板，已经停在旧容器上。这一次选择就是 macOS 要的同意，后面不再弹第二次。同一个签名团队的版本不用面板也能读；别的版本会弹一次。旧数据库以只读方式打开，连同它的 -wal 和 -shm，旧 app 里什么都不变。收尾问题问：什么搬过来、用什么名字。',
+    en: 'The picture builds in order: the setup guide shows a card, The previous Voxt is on this Mac, with its Import from Voxt 1.x button. A same-team build opens the old database and reads a byte, so it needs no panel and opens it read-only. Any other build cannot read it, so macOS asks for one folder pick, already preset on the old container; that pick is the consent. Either way the database opens read-only with its -wal and -shm, so nothing in the old app changes. The closing question asks what comes over and under what names.',
+    zh: '画面按顺序形成：设置引导显示一张卡片，「上一版 Voxt 在这台 Mac 上」，带「从 Voxt 1.x 导入」按钮。同签名的版本直接打开旧数据库读一个字节，所以不用面板，只读打开。别的版本读不到，macOS 就要选一次文件夹，面板已经停在旧容器上；这一次选择就是同意。两种都只读打开 voxt.sqlite，连同它的 -wal 和 -shm，旧 app 里什么都不变。收尾问题问：什么搬过来、用什么名字。',
   }, {
     en: 'The picture builds in order: three shelves are read. Dictionary: each term keeps its replacement terms as aliases, up to ten; a term over 80 characters or empty is left out. History: normal, translation and rewrite entries become Transcribe, Translate and Rewrite, and each id becomes legacy- plus the old id. Meetings: sessions get the same legacy- ids; a meeting audio copies only when its archive file is still there, and file-import transcripts stay. On a second import each shelf behaves differently: a history entry is replaced, a dictionary term is merged by its spelling, and a meeting with the same id is left unchanged. The closing question asks what is not in these three shelves.',
     zh: '画面按顺序形成：读三个架子。词典：每个词条把它原来的替换词当作别名，最多十个；超过 80 个字符或空白的词条不要。历史：normal、translation、rewrite 分别成为 Transcribe、Translate、Rewrite，每个编号变成 legacy- 加上旧编号。会议：会话用同样的 legacy- 编号；会议录音只在归档文件还在时复制，文件导入的转写留下。再导一次时三个架子各不一样：历史替换、词典按词条合并、同编号的会议不动。收尾问题问：这三个架子之外的东西呢。',
@@ -73,7 +73,7 @@
   const H = $derived((phone ? [760, 780, 820, 780, 820, 800] : [560, 560, 560, 560, 560, 560])[step]);
   const LP_PHONE: [number, number][] = [[236, 34], [236, 34], [236, 34], [236, 34], [236, 34], [236, 34]];
 
-  const PHASE_COUNTS = [4, 5, 6, 5, 6, 4];
+  const PHASE_COUNTS = [4, 6, 6, 5, 6, 4];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -98,14 +98,14 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 11, y: 58, w: 278, h: 88 }, { x: 11, y: 162, w: 278, h: 118 }, { x: 11, y: 162, w: 278, h: 226 }, { x: 11, y: 414, w: 278, h: 156 }],
-    [{ x: 11, y: 58, w: 278, h: 96 }, { x: 11, y: 160, w: 278, h: 100 }, { x: 11, y: 270, w: 278, h: 130 }, { x: 11, y: 410, w: 278, h: 96 }, { x: 11, y: 516, w: 278, h: 96 }],
+    [{ x: 11, y: 54, w: 278, h: 92 }, { x: 11, y: 148, w: 278, h: 158 }, { x: 11, y: 148, w: 278, h: 158 }, { x: 11, y: 308, w: 278, h: 184 }, { x: 11, y: 308, w: 278, h: 184 }, { x: 11, y: 494, w: 278, h: 104 }],
     [{ x: 15, y: 60, w: 270, h: 38 }, { x: 15, y: 104, w: 270, h: 128 }, { x: 15, y: 242, w: 270, h: 120 }, { x: 15, y: 372, w: 270, h: 104 }, { x: 15, y: 486, w: 270, h: 112 }, { x: 15, y: 616, w: 270, h: 44 }],
     [{ x: 15, y: 58, w: 270, h: 94 }, { x: 11, y: 160, w: 278, h: 120 }, { x: 11, y: 290, w: 278, h: 110 }, { x: 11, y: 410, w: 278, h: 110 }, { x: 11, y: 530, w: 278, h: 130 }],
     [{ x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 58, w: 270, h: 110 }, { x: 15, y: 176, w: 270, h: 118 }, { x: 15, y: 298, w: 270, h: 104 }, { x: 15, y: 410, w: 270, h: 112 }, { x: 15, y: 530, w: 270, h: 152 }],
     [{ x: 15, y: 58, w: 270, h: 168 }, { x: 15, y: 58, w: 270, h: 168 }, { x: 15, y: 58, w: 270, h: 300 }, { x: 15, y: 398, w: 270, h: 84 }],
   ] : [
     [{ x: 16, y: 62, w: 688, h: 96 }, { x: 16, y: 172, w: 330, h: 180 }, { x: 16, y: 172, w: 688, h: 180 }, { x: 16, y: 368, w: 688, h: 70 }],
-    [{ x: 16, y: 62, w: 688, h: 86 }, { x: 16, y: 156, w: 688, h: 96 }, { x: 16, y: 262, w: 688, h: 100 }, { x: 16, y: 372, w: 688, h: 76 }, { x: 16, y: 458, w: 688, h: 60 }],
+    [{ x: 16, y: 62, w: 688, h: 72 }, { x: 16, y: 136, w: 338, h: 214 }, { x: 16, y: 136, w: 338, h: 214 }, { x: 366, y: 136, w: 338, h: 214 }, { x: 366, y: 136, w: 338, h: 214 }, { x: 16, y: 356, w: 688, h: 78 }],
     [{ x: 16, y: 62, w: 688, h: 50 }, { x: 16, y: 120, w: 330, h: 160 }, { x: 366, y: 120, w: 330, h: 160 }, { x: 16, y: 288, w: 330, h: 160 }, { x: 366, y: 288, w: 330, h: 120 }, { x: 16, y: 476, w: 688, h: 44 }],
     [{ x: 16, y: 62, w: 688, h: 80 }, { x: 16, y: 152, w: 330, h: 150 }, { x: 366, y: 152, w: 330, h: 150 }, { x: 16, y: 312, w: 688, h: 110 }, { x: 16, y: 432, w: 688, h: 70 }],
     [{ x: 16, y: 62, w: 688, h: 158 }, { x: 16, y: 62, w: 330, h: 158 }, { x: 366, y: 62, w: 330, h: 158 }, { x: 16, y: 230, w: 688, h: 88 }, { x: 16, y: 318, w: 688, h: 78 }, { x: 16, y: 398, w: 688, h: 128 }],
@@ -187,63 +187,72 @@
       {/if}
 
       {#if step === 1}
-        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('ONE CLICK OF CONSENT, READ-ONLY', '点一次同意，只读')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('macOS opens the folder; the old app is not changed', 'macOS 打开文件夹；旧 app 不变')}</text>
+        <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('READ WITHOUT ASKING, ELSE ONE PICK', '能直接读就直接读，否则选一次')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the panel appears only when this build cannot read', '只有这个版本读不了时才弹面板')}</text>
         {#if !phone}
-          <rect x="20" y="66" width="680" height="86" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <rect x="20" y="66" width="680" height="64" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="40" y="90" class="label">{t('SETUP GUIDE · THE CARD', '设置引导 · 那张卡片')}</text>
-          <text x="40" y="114" class="detail">{t('The previous Voxt is on this Mac', '上一版 Voxt 在这台 Mac 上')}</text>
-          <text x="40" y="138" class="detail">{t('button: Import from Voxt 1.x', '按钮：从 Voxt 1.x 导入')}</text>
+          <text x="40" y="114" class="detail">{t('The previous Voxt is on this Mac · Import from Voxt 1.x', '上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入')}</text>
+          <rect x="20" y="140" width="330" height="206" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="164" class="label">{t('MAIN PATH · SAME TEAM', '主路径 · 同签名')}</text>
           {#if phase >= 1}
-            <rect x="20" y="160" width="680" height="96" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="184" class="label">{t('1 · A FOLDER PANEL, PRESET', '1 · 选择面板，已经停好')}</text>
-            <text x="520" y="184" class="detail">{phase >= 2 ? t('opened by the pick', '选一次就打开') : t('closed to other apps', '对别的 app 关着')}</text>
-            <text x="40" y="208" class="mono">…/Containers/{VOXT_LEGACY_BUNDLE_ID}/Data/Library</text>
-            <text x="40" y="234" class="detail">{t('import opens it already here', '一打开就停在这里')}</text>
+            <text x="40" y="188" class="detail">{t('legacyReadable: open voxt.sqlite, read 1 byte', 'legacyReadable：打开 voxt.sqlite，读 1 个字节')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="20" y="264" width="680" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="288" class="label">{t('2 · THAT PICK IS THE CONSENT', '2 · 这次选择就是同意')}</text>
-            <text x="40" y="312" class="detail">{t('macOS keeps other apps out of a container until the user picks it', 'macOS 不让别的 app 进容器，直到用户亲手选它')}</text>
-            <text x="40" y="338" class="detail">{t('same signing team: read without the panel · other builds: one panel', '同签名团队：不用面板 · 别的版本：弹一次')}</text>
+            <text x="40" y="212" class="detail blue">{t('it reads without asking', '读得到，不用问')}</text>
+            <text x="40" y="236" class="detail">{t('open read-only · no panel', '只读打开 · 不弹面板')}</text>
           {/if}
+          <rect x="370" y="140" width="330" height="206" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+          <text x="390" y="164" class="label">{t('OTHER SIGNATURE / EPERM', '别的签名 / EPERM')}</text>
           {#if phase >= 3}
-            <rect x="20" y="372" width="680" height="76" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="40" y="396" class="label blue">{t('3 · READ-ONLY', '3 · 只读')}</text>
-            <text x="40" y="420" class="detail">{t('voxt.sqlite opens with its -wal and -shm · nothing in the old app changes', 'voxt.sqlite 连同 -wal、-shm 一起读 · 旧 app 里什么都不变')}</text>
+            <text x="390" y="188" class="detail">{t('legacyReadable: cannot read it', 'legacyReadable：读不到')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="484" text-anchor="middle" class="cut">{t('what comes over, and under what names?', '什么搬过来，用什么名字？')}</text>
+            <text x="390" y="212" class="detail">{t('open panel, preset on Data/Library', '打开面板，已经停在 Data/Library')}</text>
+            <text x="390" y="236" class="detail">{t('that pick is the consent', '这次选择就是同意')}</text>
+            <text x="390" y="260" class="detail">{t('then open read-only', '然后只读打开')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="20" y="360" width="680" height="70" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="40" y="384" class="label blue">{t('BOTH END THE SAME · READ-ONLY', '两种结果相同 · 只读')}</text>
+            <text x="40" y="410" class="detail">{t('voxt.sqlite with its -wal and -shm · nothing in the old app changes', 'voxt.sqlite 连同 -wal、-shm · 旧 app 里什么都不变')}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x={W / 2} y="470" text-anchor="middle" class="cut">{t('what comes over, and under what names?', '什么搬过来，用什么名字？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.', '出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。')}</text>
         {:else}
-          <rect x="15" y="58" width="270" height="96" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="80" class="label">{t('SETUP GUIDE · THE CARD', '设置引导 · 卡片')}</text>
-          <text x="30" y="104" class="detail">{t('The previous Voxt is on this Mac', '上一版 Voxt 在这台 Mac 上')}</text>
-          <text x="30" y="128" class="detail">{t('button: Import from Voxt 1.x', '按钮：从 Voxt 1.x 导入')}</text>
+          <rect x="15" y="58" width="270" height="84" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label">{t('SETUP GUIDE · THE CARD', '设置引导 · 卡片')}</text>
+          <text x="30" y="106" class="detail">{t('The previous Voxt is on this Mac', '上一版 Voxt 在这台 Mac 上')}</text>
+          <text x="30" y="130" class="detail">{t('button: Import from Voxt 1.x', '按钮：从 Voxt 1.x 导入')}</text>
+          <rect x="15" y="152" width="270" height="150" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="176" class="label">{t('MAIN PATH · SAME TEAM', '主路径 · 同签名')}</text>
           {#if phase >= 1}
-            <rect x="15" y="164" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="188" class="label">{t('1 · A PANEL, PRESET', '1 · 面板，已经停好')}</text>
-            <text x="210" y="188" class="detail">{phase >= 2 ? t('opened', '打开') : t('closed', '关着')}</text>
-            <text x="30" y="212" class="mono">Containers/{VOXT_LEGACY_BUNDLE_ID}</text>
-            <text x="30" y="236" class="detail">{t('/Data/Library · import opens here', '/Data/Library · 打开就停这里')}</text>
+            <text x="30" y="200" class="detail">{t('legacyReadable: read 1 byte', 'legacyReadable：读 1 字节')}</text>
           {/if}
           {#if phase >= 2}
-            <rect x="15" y="274" width="270" height="130" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="298" class="label">{t('2 · THE PICK IS CONSENT', '2 · 选择就是同意')}</text>
-            <text x="30" y="322" class="detail">{t('macOS keeps apps out of a', '别的 app 进不了容器，')}</text>
-            <text x="30" y="344" class="detail">{t('container until you pick it', '直到你亲手选它')}</text>
-            <text x="30" y="368" class="detail">{t('same team: no panel', '同团队：不弹面板')}</text>
-            <text x="30" y="388" class="detail">{t('other builds: one panel', '别版本：弹一次')}</text>
+            <text x="30" y="224" class="detail blue">{t('reads → no panel', '读得到 → 不弹面板')}</text>
+            <text x="30" y="248" class="detail">{t('open read-only', '只读打开')}</text>
           {/if}
+          <rect x="15" y="312" width="270" height="176" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
+          <text x="30" y="336" class="label">{t('OTHER SIGNATURE / EPERM', '别的签名 / EPERM')}</text>
           {#if phase >= 3}
-            <rect x="15" y="414" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="30" y="438" class="label blue">{t('3 · READ-ONLY', '3 · 只读')}</text>
-            <text x="30" y="462" class="detail">{t('voxt.sqlite with -wal, -shm', 'voxt.sqlite 连同 -wal、-shm')}</text>
-            <text x="30" y="484" class="detail">{t('nothing in the old app changes', '旧 app 里什么都不变')}</text>
+            <text x="30" y="360" class="detail">{t('legacyReadable: cannot read', 'legacyReadable：读不到')}</text>
           {/if}
           {#if phase >= 4}
-            <text x={W / 2} y="548" text-anchor="middle" class="cut">{t('what comes over, by name?', '什么搬过来，用什么名字？')}</text>
+            <text x="30" y="384" class="detail">{t('panel preset on Data/Library', '面板停在 Data/Library')}</text>
+            <text x="30" y="408" class="detail">{t('pick = consent', '选择 = 同意')}</text>
+            <text x="30" y="432" class="detail">{t('then open read-only', '然后只读打开')}</text>
+          {/if}
+          {#if phase >= 4}
+            <rect x="15" y="498" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="30" y="522" class="label blue">{t('BOTH: READ-ONLY', '两种都只读')}</text>
+            <text x="30" y="546" class="detail">{t('voxt.sqlite, -wal, -shm', 'voxt.sqlite、-wal、-shm')}</text>
+            <text x="30" y="570" class="detail">{t('the old app is unchanged', '旧 app 不变')}</text>
+          {/if}
+          {#if phase >= 5}
+            <text x={W / 2} y="640" text-anchor="middle" class="cut">{t('what comes over, by name?', '什么搬过来，用什么名字？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: legacy_import.go; onboarding_steps.go.', '出处：legacy_import.go；onboarding_steps.go。')}</text>
         {/if}
