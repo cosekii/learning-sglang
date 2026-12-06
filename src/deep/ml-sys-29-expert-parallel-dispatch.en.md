@@ -88,6 +88,7 @@ Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/
 
 ### On the stage
 
+- The top line names this exchange **All-to-All**: every GPU sends and receives activations. Dispatch delivers those activations to the selected experts' GPUs.
 - GPU 0 owns E0 and E1; GPU 1 owns E2 and E3. The static `local` labels identify one same-GPU choice per token.
 - Four blue packets move one at a time: `x0→E2`, `x1→E3`, `x2→E0` and `x3→E1`. Their token identities stay attached.
 - The final count is four local rows plus four cross-GPU rows, eight expert input rows in total.
@@ -116,7 +117,7 @@ $$L=4,\qquad R=4,\qquad J=4+4=8$$
 
 ### Background
 
-Normal DeepEP dispatches `hidden_states`, `topk_idx` and `topk_weights`, receives their routed copies, then reorders rows by expert. The figure calls `hidden_states` the token activations and calls the IDs and weights routing data. A local choice still needs an expert input row, but it does not need a cross-GPU arrow.
+Normal DeepEP dispatches `hidden_states`, `topk_idx` and `topk_weights`, receives their routed copies, then reorders rows by expert. The figure calls `hidden_states` the token activations and calls the IDs and weights routing data. A local choice still needs an expert input row, but it does not need a cross-GPU arrow. The course calls this many-to-many exchange All-to-All communication; typical EP uses it for both dispatch and combine.
 
 ### Next
 

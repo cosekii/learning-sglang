@@ -28,8 +28,8 @@
     mobileFoot: 'Constructed output · weights renormalized.', mobileFootZh: '构造输出 · 权重已归一化。',
     phaseCount: 6, desktopH: 600, phoneH: 700,
   }, {
-    caption: `Dispatch copies each activation to its selected experts. ${C.remote} copies cross GPUs; ${C.local} stay local.`,
-    captionZh: `dispatch 把每份激活复制给选中的专家。${C.remote} 份跨卡，${C.local} 份留在本卡。`,
+    caption: `Dispatch uses All-to-All to reach the selected experts. ${C.remote} copies cross GPUs; ${C.local} stay local.`,
+    captionZh: `dispatch 用 All-to-All 把激活送到选中的专家。${C.remote} 份跨卡，${C.local} 份留在本卡。`,
     title: 'Dispatch delivers activations to expert GPUs', titleZh: 'dispatch 把激活送到专家所在卡',
     mobileTitle: 'Activations to experts', mobileTitleZh: '激活发往专家',
     foot: 'Normal DeepEP dispatch · constructed routes; no KV movement or timing measured.',
@@ -198,7 +198,7 @@
       {/if}
 
       {#if step === 2}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('dispatch = activations go to expert GPUs', 'dispatch = 激活发往专家所在卡') : t('dispatch = move activations to the selected experts’ GPUs', 'dispatch = 把激活送到所选专家所在的 GPU')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('dispatch = All-to-All · GPUs swap activations', 'dispatch = All-to-All · 各卡互发激活') : t('dispatch = All-to-All · every GPU sends and receives activations', 'dispatch = All-to-All · 每张 GPU 都发送并接收激活')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`${C.remote / C.tokens} remote + ${C.local / C.tokens} local per token`, `每 token：${C.remote / C.tokens} 远端 + ${C.local / C.tokens} 本地`) : t('One remote choice per token · local choices do not cross', '每个 token 有一个远端选择 · 本地选择不跨卡')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('activation moving to an expert', '发往专家的激活')}</text>
         {#each [0, 1] as gpu}

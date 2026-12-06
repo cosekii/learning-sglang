@@ -1,3 +1,14 @@
+## 2026-12-05 21:21 PST · lane k2 · ML-105 Step 3：dispatch 对应 All-to-All
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3746a4f4`，工作树干净。按 direction 只修 ML-105 的 Chapter 29 Step 3；Step 5、ML-106、ML-107 和其他书留待后续。改动限于本章组件、双语 deep、双语 MDX、生成 transcript、定向审计和本报告；`.bot/memory/` 与第 1 本受保护英文未动。原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的符号链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装，未改协调 checkout。
+- **机制与来源**：caption 把 dispatch 与 All-to-All 对应；舞台顶行解释为「每张 GPU 都发送并接收激活」，手机写「各卡互发激活」。双语 deep 和 MDX 补充多对多交换及典型 EP 在 dispatch、combine 中使用这类通信。来源为 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 Part III Chapter 4 §4.2 第 122 行；没有新增性能数字。
+- **独立冷读**：general reviewer 终审 **GO，must-fix 0，content holes 0**。R1 为「每张卡把 token 数据发给另一张卡上的选中专家，也接收本卡专家需要的数据；同卡选择不跨卡。」文本／DOM 定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**、原十二项 **24/24**。这是作者材料，不是协调 verdict。
+- **动画与 drawer 矩阵**：`.bot/out/ml105-audit/report.json` 当前 Step 3 为 **8 entries、8/8 机制转变、8 deep 状态、`failures=[]`**，最低 **10.65406746031746 CSS px**。覆盖英中桌面／390 px、direct／previous，逐一验证四个数据包从未到达到已到达、caption／舞台／ARIA 的 All-to-All、文字重叠与出界、页面横溢、drawer 焦点／Tab／Escape 和 deep 内容。复跑：`BASE=http://localhost:4737/learning-sglang OUT=.bot/out/ml105-audit STEPS=3 node .bot/out/ml105-audit.mjs`。
+- **硬门**：`npm run build` **96 页**通过；ML 29 transcript 连续两次一致，**6 步、0 flags**，SHA-256 `d44381d9b8851a3b66651eb8e5c72db75c6f5ab2673672208ba8d4b448b4f1ce`；Step 3 readability **0 机械问题**；deep-check、zh-check、全章英文 mobile、中文 Step 3 三宽度字号门和 `git diff --check` 全过。生成器删去的 Voxt 25 draft 行已还原。
+- **视觉边界与剩余**：代表图 `.bot/out/ml105-audit/s3-en-desktop-direct-final.png`、`s3-zh-390-previous-final.png` 和 `deep-s3-zh-360.png` 已生成。主线程和 general reviewer 均为 **NO_IMAGE_INPUT**，未目检或声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang、DeepEP、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一提交补 Step 5 的 combine 对应；ML-105 是否关闭仍由协调固定复审决定。
+
+---
+
 ## 2026-12-05 20:25 PST · lane d · Voxt Ch.4 Step 6 画出预填复用：默认重听 → 复用预览 535→290 ms
 
 - **范围与选单元**：开始 HEAD 与 `origin/tutorials` 均为 `76a2522c`，工作树干净。按 direction 先复核本线开放 P0／P1：Voxt-04／13／15／31／33／34／35／38／39／40 在 HEAD 均已有已推、待固定复审的修复，不返工；`plan-voxt` 第 1–27 章均已成章（25／27 为待视觉复审草稿），没有下一未制作章。因此取 `plan-voxt` 主题 3「预填和复用」明确落点：Ch.16 覆盖矩阵仍写「落点第 4 章第 6 步，复用本身没有画」。本轮把该复用画进 Step 6。只改本章组件、双语 deep、Ch.4 与 Ch.16 的 MDX、生成 transcript 和本报告；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。未关闭任何 review finding。

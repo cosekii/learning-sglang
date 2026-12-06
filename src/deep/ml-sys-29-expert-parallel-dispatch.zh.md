@@ -88,6 +88,7 @@ $$w_{i,1}+w_{i,2}=1,\qquad J=T\times k$$
 
 ### 图上是什么
 
+- 顶行把这种交换叫作 **All-to-All**：每张 GPU 都发送并接收激活。dispatch 把激活送到所选专家所在的 GPU。
 - GPU 0 持有 E0、E1，GPU 1 持有 E2、E3。静态 `local` 标签标出每个 token 的同卡选择。
 - 四个蓝色数据包依次移动：`x0→E2`、`x1→E3`、`x2→E0`、`x3→E1`。原 token 身份随数据包保留。
 - 最后共有四行本地输入和四行跨卡输入，合计八行专家输入。
@@ -116,7 +117,7 @@ $$L=4,\qquad R=4,\qquad J=4+4=8$$
 
 ### 背景
 
-normal DeepEP 传递 `hidden_states`、`topk_idx` 和 `topk_weights`，接收路由后的副本，再按专家重排行。图上把 `hidden_states` 叫作 token 激活，把编号与权重叫作路由数据。本地选择也要形成专家输入行，但不需要跨卡箭头。
+normal DeepEP 传递 `hidden_states`、`topk_idx` 和 `topk_weights`，接收路由后的副本，再按专家重排行。图上把 `hidden_states` 叫作 token 激活，把编号与权重叫作路由数据。本地选择也要形成专家输入行，但不需要跨卡箭头。课程把这种多对多交换叫作 All-to-All 通信；典型 EP 在 dispatch 和 combine 中都使用这类通信。
 
 ### 接下来
 
