@@ -77,6 +77,14 @@ export const QWEN_CONFIG_DEFAULT_PRESERVED = {
   codecProcess: COLOCATED_SPEECH_GROUP.name,
 } as const;
 
+// Public --model-path precedence fixture in tests/unit_test/config/test_cli_config.py.
+export const MODEL_PATH_PUBLIC_CONFIG_CLASS = 'MossTTSPipelineConfig';
+export const MODEL_PATH_PUBLIC_FILE_VALUE = 'dummy';
+export const MODEL_PATH_PUBLIC_FLAG_VALUE = 'local/checkout';
+export const MODEL_PATH_RESOLVED_NAME = MODEL_PATH_PUBLIC_FLAG_VALUE;
+export const MODEL_PATH_YAML_LAYER = 10;
+export const MODEL_PATH_CLI_LAYER = 20;
+
 // Stage connections in models/qwen3_omni/config.py, pruned per request in request_builders.py.
 export const COLOCATED_REQUEST_EDGES = [
   { from: 'preprocessing', to: 'image_encoder' },
