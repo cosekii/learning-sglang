@@ -9425,3 +9425,25 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 **本轮总结（≤5 行）**：lane d 修复 Inside Voxt Chapter 11 Step 3 的 Voxt-85，把 VAD 画成第二个小模型（自己的两个文件），把 2 GB 标成 hfhub 默认的下载空位、不是模型字节。caption、双语 ARIA、双语 deep 与桌面／手机舞台同批改写；build 100 页、transcript 6 步 0 flags、readability／deep-check／zh-check／mobile 全过。PNG 无图像输入，视觉冷读未做；Voxt-85 不自行关闭，下一项 Voxt-86。
 
+---
+
+## 2026-12-06 14:56 PST · lane d · Voxt-85 跟进：补手机丢失的内容、依赖关系与 hfhub 定义
+
+- **范围**：在 `3a0d5c75` 之后新建跟进提交，不 amend、不 force-push。只修 `3a0d5c75` 的 Voxt-85 回归与缺记录，不提前做 Voxt-86～93，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。Voxt-85 仍开放，等协调固定复审。
+- **手机补齐**：`ModelStorageUpdates.svelte` 手机 VAD 卡恢复 `Silero VAD · 2 个文件`（英文 `Silero VAD · 2 files`），并把卡片加高到 100；手机空位卡恢复 `设 0 → hfhub 的 2 GB`（英文 `0 → hfhub's 2 GB`），加高到 84。桌面与手机都在卡上写 `主模型需要它 · 找出语音`（`needed by the model · finds speech`），保住「主模型需要这个第二个模型」的可见依赖关系，与双语 deep 的 `VAD` 说明一致。
+- **hfhub 一致与定义**：舞台标签统一用小写 `hfhub`（`RESERVE · hfhub DEFAULT`／`空位 · hfhub 默认`），不再混用大写 `HUB`；桌面脚注写 `hfhub = the download helper that fetches files; 0 → its 2 GB default`，手机拆成 `hfhub = 下载助手；设 0 → 它默认的 2 GB` 与出处两条脚注；双语 ARIA 与双语 deep 同样写 `hfhub, the download helper`／`hfhub（下载助手）`。
+- **deep 空位条件**：双语 deep 的空位段改为「`ReserveBytes` 为 0 表示 hfhub 的 2 GB，负值则关闭这个空位检查」，并把「磁盘满时提前失败」限定为「开启检查时」（pinned `manager.go:33-35`）。
+- **报告尾部空行**：删掉上一节末尾多出的空行，`git diff --check HEAD` 通过；旧提交 `3a0d5c75` 已有的空行缺陷无法在不 amend 的前提下回改，本轮只保证新提交范围干净。
+- **硬门（最终树）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**（已还原生成器的 `transcript/README.md` 无关 churn）；Step 3 readability **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=11 npm run mobile` 与 `STEP=3 LANG=zh` 在 360／390／430 px 均 **no layout breaks**。
+- **动画审计**：`BASE=http://localhost:4321/learning-sglang OUT=.bot/out/d-voxt85-followup-audit node .bot/out/voxt11-step3-audit.mjs` 复跑 **8 views × 4 phases＝32 状态、`failures=[]`、最低 11 CSS px**；手机 430 的状态里可见 `RESERVE · hfhub DEFAULT`、`Silero VAD · 2 files`、`needed by the model · finds speech`、`0 → hfhub's 2 GB`，`overlaps=0`、`overflow=0`。
+- **跨视口与入口矩阵**：`BASE=http://localhost:4321/learning-sglang node .bot/out/d-voxt85-check.mjs` **0 failures**。EN／ZH × 360／390／430 六个手机视口都有 Silero、needed-by、`0 →`；前步入口（`?step=4` 后按 ←）回到 step 2、counter `03 / 06`，三处文字都在；直接入口与前步入口的双语 ARIA 都提到 VAD／模型。
+- **deep drawer 矩阵**：EN／ZH × 360／390／430 共 **6 个 drawer 状态**，`dialog.open=true`、`aria-expanded=true`、焦点进入面板，`.deep-body` 与 page 的 `scrollWidth-clientWidth` 均为 **0**。
+- **手机纵向预算**（记录数值，不声称同屏对照）：中文 360／390／430 的 SVG 高 **753／823／917**，caption top **970／1040／1133**，controls top **963／1033／1127**，document 高 **1251／1321／1415**，视口高 **844**；首屏可见下载面板，caption 与 controls 在首屏之下，沿用本站在手机上自然流水的高度。
+- **M/S/F/X census**：**M=1、S=0、F=0、X=0**。机制证据是同一根下载进度条 `rect` 的 `fillWidth` 随相位 96→168→240 变化、状态行随相位换字；`motion-focus` 是导读框，不计入 F 或 M。
+- **新鲜冷读（范围 `newcomer: current transcript only`）**：两份 prompt 只给第 1–3 步文本与第 3 步中文舞台文字，不给后续步。英文读者复述「点一次下载，一起拿到大模型和小模型；40% 取消后从 40% 接着下；先空出 2 GB（不是模型本身大小）；每下一个文件检查一遍；VAD 只有 1.24 MB，帮大模型找出说话声」。中文读者复述「一次下大主模型和很小的第二个模型 VAD，VAD 帮主模型找出说话声；取消不丢已下部分，下次接着下，下满逐文件检查；2 GB 不是模型大小，是下载助手默认留的空位」。
+- **冷读洞（实际保留，不回收旧结论）**：两位读者都提出 `VAD` 三个字母没展开、`default` 是什么意思、`→` 是「等于」还是「导致」、`9/9 + VAD 2/2 = 11/11` 的斜杠写法没说明、`HFHUB` 与 `hfhub` 大小写不一致（本轮已统一为小写 `hfhub`）。读者还把 `字节`、`GB`、`模型`、`应用`、`SHA-256`、`snapshot`、`commit` 列为不懂，这些属于前 10 章范围，本轮 newcomer 范围未覆盖；未重跑 `sequential: all previous ready chapters + current transcript` 冷读，标为 **unrun**，不据此宣称这些是第 3 步缺陷。
+- **评分（只记实际）**：R1 复述 **2/2**（两语都正确说出下载、取消、2 GB 是空位、VAD 找语音）；R2 **1/2**（一步同屏引入了续传、空位、校验、VAD 四件事）；R3 **1/2**（hfhub 与 VAD 功能有白话，VAD 缩写字母、`default`、箭头未展开）；R4 **2/2**（readability 0 机械问题）；R5 **1/2**（2 GB 与 2.47 GB 的对比、0.05% 的含义只有公式，没有生活尺度）；R6 **2/2**（DOM 证明进度条随相位变宽，节奏未目检）。易读合计 **9/12**，不宣布完成。十二项评分卡里 #4 图自己说话、#5 颜色一义需要图像，标 **unrun**；其余非视觉项按 transcript／pinned 来源核对，未给整章分数，不写 20/20 或 24/24。
+- **证据边界**：PNG 仍无法由本模型目检，不声称视觉通过；真实 Voxt、模型、音频、CI、辅助技术、实际儿童冷读与主人验收未运行。**Voxt-85 留待协调复审；下一单元按 direction 修 Voxt-86。**
+- **复看与提交**：自起 **4321** dev server 在收尾停止。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=3`。组件、双语 deep、生成 transcript 与本报告同批提交 `[d] Restore phone VAD text and define hfhub on Voxt 11 Step 3 (Voxt-85)`，推 `origin/tutorials`。
+
+**本轮跟进总结（≤5 行）**：lane d 补回 `3a0d5c75` 在 Voxt 11 Step 3 丢掉的手机内容：Silero VAD 名称、`0 → hfhub 2 GB` 条件与可见的「主模型需要它」依赖；`hfhub` 统一小写并在桌面／手机脚注、ARIA、deep 里定义；deep 空位段补负值关闭检查。删掉报告尾部空行，`git diff --check` 通过；build 100 页、transcript 6 步 0 flags、readability／deep-check／zh-check／mobile 全过；32 态审计 0 failures、最低 11 CSS px，6 个 deep drawer 与前步入口 0 failures。新鲜 newcomer 冷读两语复述正确，仍留下 VAD 缩写、default 与箭头等洞，易读 9/12；#4／#5 与 sequential 冷读 unrun，Voxt-85 不自行关闭。

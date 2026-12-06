@@ -129,9 +129,9 @@ Step 3 follows one download: what it carries, when it can stop, and what it chec
 
 - Top panel: a download bar with the part already here. The red line is the cancel point; the text says the next start continues from there. The total is 2.47 GB.
 - Under the formulas the stage reads this one job's chain: an earlier start canceled at 40%, the next start continues from 40% through 70%, then 11/11 checks pass. The 40% and 70% are teaching-example progress points on this bar, not measurements.
-- Three cards: **reserve** 2 GB of free space, a download budget rather than model bytes, and hfhub's own default when the setting is zero; **check** every file, using SHA-256 for LFS and git blob IDs for the others, with an error on a mismatch; **VAD** the 1.24 MB Silero voice detector, a second small model with its own two files that finds speech, in the same job.
+- Three cards: **reserve** 2 GB of free space, a download budget rather than model bytes, and hfhub's own default when the setting is zero (hfhub is the download helper); **check** every file, using SHA-256 for LFS and git blob IDs for the others, with an error on a mismatch; **VAD** the 1.24 MB Silero voice detector, a second small model the main model needs; it has its own two files and finds speech, and it rides in the same job.
 - Formula: 2,467,856,503 B + 1,238,323 B = 2,469,094,826 B; 1,238,323 ÷ 2,469,094,826 × 100 ≈ 0.05%.
-- **VAD** says the model requires this second small model; cancelling keeps the partial files.
+- **VAD** says the main model requires this second small model; cancelling keeps the partial files.
 - On a fresh install the job is done only when all nine model files and the VAD's two files pass their checks: 9 + 2 = 11 files. Once the VAD is already on disk, a later job skips it and covers only the model's nine.
 
 ### Formula
@@ -175,7 +175,7 @@ $$
 
 `Manager.Download` builds one job for the model and its missing needs, then starts that job on one goroutine. `run` fetches the models in sequence, not one goroutine per model (`manager.go:254-291`, `319-339`). `Cancel` stops the job while the bytes already written stay in the library (`manager.go:293-303`). A later download sees the partial blobs and continues instead of starting over (`internal/models/manager_test.go:458-482`). A stopped download's `Done` is what it kept (`manager.go:60-63`). A content mismatch is an error; the chapter does not claim an automatic second fetch. The stage's 40% and 70% are teaching-example progress points on that bar, not recorded measurements; the code fixes only that a cancel keeps what arrived and a later start continues.
 
-Before it starts, the job leaves free space. `Options.ReserveBytes` is that room; zero means hfhub's 2 GB (`manager.go:33-35`). A full disk fails the download before it fills the last bytes.
+Before it starts, the job leaves free space. `Options.ReserveBytes` is that room; zero means hfhub's 2 GB, and a negative value turns the reserve check off (`manager.go:33-35`). With the check on, a full disk fails the download before it fills the last bytes.
 
 The job also carries the models the entry needs. The default speech model lists Silero VAD in `Needs`, so a fresh install downloads both (`catalog.go:201`, `manager.go:269-281`). After the first speech model, the VAD is already on disk and the next job skips it (`manager.go:270-272`). Silero is a small model that finds speech. It takes over the detection job from the energy detector in Ch. 3 Step 6, which found speech from loudness and remains the fallback (`internal/omni/doc.go:77-83`). Step 4 shows Silero's separate server.
 
