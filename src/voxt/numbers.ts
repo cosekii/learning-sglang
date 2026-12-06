@@ -907,4 +907,4 @@ export const VOXT_TRAY_LABEL_WIDTH = 26; // uitext.TrayRecentWidth, display unit
 export const VOXT_TRAY_TIP_CHARS = 400; // trayTipRunes
 export const VOXT_TRAY_ICON_PX = 36; // template PNG's pixels
 export const VOXT_TRAY_ICON_PT = 18; // shown height in points
-export const VOXT_TRAY_DEMO_LABEL = 'sounds right, ship the Thursday plan'; // constructed example
+export const VOXT_TRAY_DEMO_LABEL = 'call Priya about the Thursday plan'; // the same result in history and the menu

@@ -40,7 +40,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'settings-page', title: 'The page behind every switch', hook: 'Every switch is a slot on one typed page; one wrong type at start resets them all.', titleZh: '所有开关背后的那一页', hookZh: '每个开关都是同一张带类型的纸上的格子；启动时一个类型错了，全部回到默认。', ready: true },
   { part: 'after', slug: 'browser-front-tab', title: "Reading a browser's front tab", hook: 'Read the front tab through Accessibility, then switch the extra work back off.', titleZh: '读浏览器前台标签', hookZh: '通过辅助功能读前台标签，再把多开的活关掉。', ready: false },
   { part: 'after', slug: 'end-word', title: 'Stopping by saying a word', hook: 'Say the chosen word last and pause: the recording stops and the word is left out.', titleZh: '说一句就停', hookZh: '把选好的词说在最后，再停一下：录音停下，这个词不留在文字里。', ready: false },
-  { part: 'after', slug: 'menu-bar-icon', title: 'The icon at the top of the screen', hook: 'One microphone in the menu bar turns on a recording dot, lists the last three results and the microphones, and keeps the app running when its window closes.', titleZh: '屏幕顶上的那个图标', hookZh: '菜单栏里一只麦克风：录音时亮起小圆点，列出最近三条结果和麦克风，关掉窗口后应用还能继续跑。', ready: true },
+  { part: 'after', slug: 'menu-bar-icon', title: 'The icon at the top of the screen', hook: 'One microphone in the menu bar turns on a recording dot, lists the last three results and the microphones, and keeps the app running when its window closes.', titleZh: '屏幕顶上的那个图标', hookZh: '菜单栏里一只麦克风：录音时亮起小圆点，列出最近三条结果和麦克风，关掉窗口后应用还能继续跑。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
