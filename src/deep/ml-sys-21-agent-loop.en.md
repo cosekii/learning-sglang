@@ -118,7 +118,8 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 ### On the stage
 
 - The successful tool response passes through the chat template. Removing the configured system-prompt prefix leaves $T=2$ tool-response token IDs.
-- The strict continuation check is $3+2=5<12$. T joins the same response suffix with two mask-0 entries, and `user_turns` becomes 1.
+- This step defines $L=\texttt{response\_length}=12$ before using it. The strict continuation check is $3+2=5<L$. T joins the response suffix with two mask-0 entries, and `user_turns` becomes 1.
+- The stage separates two layers. The training response suffix is $A+T+B$, while the model input is $P+\mathrm{suffix}$. The initial prompt P is not in the response budget or mask.
 - The blue cells and mask 1 belong to model-generated tokens; the orange cells and mask 0 belong to tool-response tokens.
 - The second generation sends `prompt_ids = P+A+T` with the same `u`. The existing `u → S1` entry is an assignment-map hit, so both server counts stay at 2 and no new assignment is made. The stage does not show a prefix/KV cache hit.
 - B contains four model token IDs. It joins with mask 1, bringing `assistant_turns` to 2. The suffix now has $3+2+4=9$ real tokens and $3+4=7$ model tokens.
@@ -126,18 +127,23 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 ### Formula and symbols
 
 $$\text{continue}\iff |\mathrm{mask}|+|T|<L$$
+$$I_2=P+(A+T)=P+A+T$$
+$$S_{\mathrm{final}}=A+T+B$$
 $$N_{\mathrm{real}}=|A|+|T|+|B|$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $L$ | Configured `response_length` | Constructed: 12 |
+| $L$ | Configured `response_length`, defined on this step's stage | Constructed: 12 |
+| $P$ | Initial prompt IDs, outside the response suffix and mask | Step 2 |
+| $I_2$ | Second model input sent as `prompt_ids` | $P+(A+T)=P+A+T$ |
+| $S_{\mathrm{final}}$ | Training response suffix after B returns | $A+T+B$ |
 | $T$ | Tool-response IDs after templating and prefix removal | Constructed: 2 |
 | $B$ | Second model-generated span | Constructed: 4 |
 | $N_{\mathrm{real}}$ | Response tokens before worker padding | $3+2+4=9$ |
 
 ### The numbers on the stage
 
-$$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
+$$L=12,\qquad 3+2=5<L,\qquad N_{\mathrm{real}}=3+2+4=9$$
 
 Continuation requires strict `<`. Equality with `response_length` also stops, without appending or partially truncating T. `user_turns` is the implementation counter incremented after a tool-response append; it does not rename the message role, which remains `tool`.
 

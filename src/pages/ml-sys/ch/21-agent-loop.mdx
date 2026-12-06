@@ -19,7 +19,7 @@ Step 2 follows `AsyncLLMServerManager._choose_server` at `agent_loop.py:69-104` 
 
 Step 3 follows parsing, gathering and `_call_tool` at `tool_agent_loop.py:92-106,136-166`. Release is conditional on a tool and created instance ID. The successful call and the exception alternative are constructed separately. Any gathered exception prevents that iteration's tool responses from being appended; the chapter does not claim that `release` itself cannot fail.
 
-Step 4 follows tool-response templating and the strict fit check at `tool_agent_loop.py:106-121`, plus sticky routing at `agent_loop.py:69-78`. The lengths 3, 2 and 4 and `response_length = 12` are constructed. Equality stops without appending T. The second generation uses the same request ID, so the assignment counts stay unchanged; no prefix-cache hit is claimed.
+Step 4 follows tool-response templating and the strict fit check at `tool_agent_loop.py:106-121`, plus sticky routing at `agent_loop.py:69-78`. The stage defines `L = response_length = 12` here and separates `model input = P + suffix` from `training response suffix = A + T + B`. P is the initial prompt and is not in the response budget or mask. The lengths 3, 2 and 4 and L are constructed. Equality stops without appending T. The second generation uses the same request ID, so the assignment counts stay unchanged; no prefix-cache hit is claimed.
 
 Step 5 follows the six ordered `break` checks at `tool_agent_loop.py:76-133`. The current constructed path takes only the no-tool-call exit after B. Length and turn-limit, exception and fit exits are alternatives, not extra events in this request. Model IDs append before the checks; tool IDs append only after exception and fit checks pass.
 
@@ -36,7 +36,7 @@ Step 6 follows `AgentLoopWorker._postprocess` at `agent_loop.py:323-385` in the 
 
 第 3 步依据 `tool_agent_loop.py:92-106,136-166` 的解析、结果汇总和 `_call_tool`。只有 tool 和已创建的实例 ID 都存在时才释放。成功调用与异常分支分别构造。只要汇总结果中有异常，本轮工具结果就不追加；本章不声称 `release` 自身不会失败。
 
-第 4 步依据 `tool_agent_loop.py:106-121` 的工具结果模板化和严格容量检查，以及 `agent_loop.py:69-78` 的粘性路由。长度 3、2、4 和 `response_length = 12` 都是构造值。相等时停止，不追加 T。第二次生成使用同一个 request ID，因此分配计数不变；不声称 prefix cache 命中。
+第 4 步依据 `tool_agent_loop.py:106-121` 的工具结果模板化和严格容量检查，以及 `agent_loop.py:69-78` 的粘性路由。台上在这里定义 `L = response_length = 12`，并分开 `模型输入 = P + suffix` 与 `训练 response 后缀 = A + T + B`。P 是初始 prompt，不计入 response 预算或 mask。长度 3、2、4 和 L 都是构造值。相等时停止，不追加 T。第二次生成使用同一个 request ID，因此分配计数不变；不声称 prefix cache 命中。
 
 第 5 步依据 `tool_agent_loop.py:76-133` 的六个有序 `break` 检查。当前构造路径只在 B 后走没有工具调用的出口。长度与轮次上限、异常和容量出口都是其他情况，不是本请求的额外事件。模型 ID 在检查前追加；工具 ID 只在异常和容量检查通过后追加。
 

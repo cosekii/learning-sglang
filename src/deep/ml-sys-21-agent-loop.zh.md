@@ -118,7 +118,8 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 ### 图上是什么
 
 - 成功的工具结果先经过 chat 模板。去掉配置的 system prompt 前缀后，得到 $T=2$ 个工具结果 token ID。
-- 严格的继续条件是 $3+2=5<12$。T 以两个 mask 0 加入同一条 response 后缀，`user_turns` 变为 1。
+- 本步先定义 $L=\texttt{response\_length}=12$，严格的继续条件是 $3+2=5<L$。T 以两个 mask 0 加入 response 后缀，`user_turns` 变为 1。
+- 图上分开两层：训练 response 后缀是 $A+T+B$，模型输入是 $P+\mathrm{suffix}$。初始 prompt P 不计入 response 预算或 mask。
 - 蓝格和 mask 1 属于模型生成的 token；橙格和 mask 0 属于工具结果 token。
 - 第二次生成用同一个 `u` 发送 `prompt_ids = P+A+T`。已有 `u → S1` 条目是分配映射命中，因此两个 server 的计数都保持 2，不发生新分配。台上没有展示 prefix/KV cache 命中。
 - B 有 4 个模型 token ID，以 mask 1 加入，`assistant_turns` 变为 2。后缀现在有 $3+2+4=9$ 个真实 token，其中 $3+4=7$ 个来自模型。
@@ -126,18 +127,23 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 ### 公式与符号
 
 $$\text{继续}\iff |\mathrm{mask}|+|T|<L$$
+$$I_2=P+(A+T)=P+A+T$$
+$$S_{\mathrm{final}}=A+T+B$$
 $$N_{\mathrm{real}}=|A|+|T|+|B|$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $L$ | 配置的 `response_length` | 本例构造：12 |
+| $L$ | 配置的 `response_length`，本步台上先定义 | 本例构造：12 |
+| $P$ | 初始 prompt ID，不在 response 后缀和 mask 里 | 第 2 步 |
+| $I_2$ | 第二次作为 `prompt_ids` 发送的模型输入 | $P+(A+T)=P+A+T$ |
+| $S_{\mathrm{final}}$ | B 返回后的训练 response 后缀 | $A+T+B$ |
 | $T$ | 模板化并去掉前缀后的工具结果 ID | 本例构造：2 |
 | $B$ | 第二段模型生成结果 | 本例构造：4 |
 | $N_{\mathrm{real}}$ | worker 补零前的 response token 数 | $3+2+4=9$ |
 
 ### 代入图上的数
 
-$$3+2=5<12,\qquad N_{\mathrm{real}}=3+2+4=9$$
+$$L=12,\qquad 3+2=5<L,\qquad N_{\mathrm{real}}=3+2+4=9$$
 
 继续条件必须是严格 `<`。与 `response_length` 相等也会停止，不会追加或部分截断 T。`user_turns` 是追加工具结果后递增的实现计数，不会改变消息里的 `tool` 角色。
 

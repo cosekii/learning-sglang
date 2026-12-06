@@ -185,6 +185,7 @@
           <text x={phone ? 150 : 529} y={phone ? 780 : 468} text-anchor="middle" class="tiny strong">SGLangRollout · {t('token generator', 'token 生成器')}</text>
           <text x={phone ? 150 : 529} y={phone ? 809 : 503} text-anchor="middle" class="tiny">{t('generate A · generate B', '生成 A · 生成 B')}</text>
           <text x={phone ? 150 : 529} y={phone ? 830 : 530} text-anchor="middle" class="tiny">prompt_ids → response_ids</text>
+          <text x={W / 2} y={phone ? 852 : 572} text-anchor="middle" class="small">{t('both owners hand r1’s record back and forth', '两个管理者交接同一份 r1 记录')}</text>
         </g>
         <g opacity={phase >= 6 ? 1 : 0} class="reveal">
           <text x={phone ? 25 : 36} y={phone ? 870 : 590} class="small">·</text>
@@ -371,10 +372,12 @@
           <text x={phone ? 49 + i * 55 : 79 + i * 72} y="112" text-anchor="middle" class="small strong">{id}</text>
         {/each}
         <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-          <text x={phone ? 215 : 525} y="111" text-anchor="middle" class="result">3 + 2 = 5 &lt; 12</text>
-          <text x={phone ? 215 : 525} y="139" text-anchor="middle" class="tiny">{t('fits, so T may append', '放得下，T 才能追加')}</text>
+          <text x={phone ? 215 : 525} y="96" text-anchor="middle" class={phone ? 'tiny' : 'result'}>L = response_length = {N.AGENT_LOOP.responseLength}</text>
+          <text x={phone ? 215 : 525} y="126" text-anchor="middle" class="small strong">3 + 2 = 5 &lt; L</text>
+          <text x={phone ? 215 : 525} y="153" text-anchor="middle" class="tiny">{t('fits, so T may append', '放得下，T 才能追加')}</text>
         </g>
-        <text x={phone ? 18 : 36} y="196" class="small strong">{t('one accumulated response suffix', '同一条累积 response 后缀')}</text>
+        <text x={phone ? 18 : 36} y={phone ? 180 : 196} class="small strong">{t('training response suffix = A + T + B', '训练 response 后缀 = A + T + B')}</text>
+        <text x={phone ? 18 : 420} y={phone ? 204 : 196} class="small strong">{t('model input = P + suffix', '模型输入 = P + suffix')}</text>
         {#each responseTape as cell, i}
           {@const x = phone ? 28 + i * 27 : 70 + i * 64}
           {@const cw = phone ? 23 : 56}
@@ -385,7 +388,7 @@
           </g>
         {/each}
         <text x={phone ? 18 : 36} y="322" class="tiny">{t(phone ? 'blue = model / 1 · orange = tool / 0' : 'blue = model token / mask 1 · orange = tool token / mask 0', phone ? '蓝 = 模型 / 1 · 橙 = 工具 / 0' : '蓝 = 模型 token / mask 1 · 橙 = 工具 token / mask 0')}</text>
-        <text x={phone ? 18 : 36} y="350" class="tiny">{t('P stays before this response suffix', 'P 留在这段 response 后缀之前')}</text>
+        <text x={phone ? 18 : 36} y="350" class="tiny">{t('P is not in the response budget or mask', 'P 不计入 response 预算或 mask')}</text>
         <g opacity={phase >= 2 ? 1 : 0} class="reveal">
           <rect x={phone ? 25 : 55} y="390" width={phone ? 250 : 280} height="100" rx="11" fill="var(--panel)" stroke="var(--accent)" />
           <text x={phone ? 150 : 195} y="422" text-anchor="middle" class="small strong">request_id = u · prompt_ids = P+A+T</text>

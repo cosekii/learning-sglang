@@ -1,3 +1,17 @@
+## 2026-12-06 07:54 PST · lane k2 · ML-114：Chapter 21 Step 4 分开模型输入与 response 预算
+
+- **范围与旧项**：开始 HEAD 为 `2c1b6768`，工作树干净；lane d 的 `34eb2bf7` 先 fast-forward 入库，本轮实际基线与 `origin/tutorials` 均为 `34eb2bf7`。按 direction 只修 P1 **ML-114**，并按协调验收意见附带两处不重做整步的 ML-108 清理。不改 ML 34、其他章、其他书、第一本受保护英文或 `.bot/memory/`。ML-117 留到下一轮先复现，不提前销项。
+- **Step 4 分层**：相位 1 先显示 `L = response_length = 12`，再检查 `3 + 2 = 5 < L`。台上并列 `training response suffix = A + T + B` 和 `model input = P + suffix`，并明确 `P is not in the response budget or mask`／「P 不计入 response 预算或 mask」。第二次生成仍发送 `prompt_ids = P+A+T`，B 是这次调用的输出。双语 deep 用分开的 $I_2=P+(A+T)=P+A+T$ 和 $S_{\mathrm{final}}=A+T+B$ 公式及同名符号表说明时间边界，双语 MDX 同步。
+- **ML-108 小清理**：Step 1 只增加「两个管理者交接同一份 r1 记录」，说明职责拆分共享的对象，不重做已验收步骤。`.bot/out/ml108-audit.mjs` 的负控改成在真实页面相位 2 交换 A／T 的 `data-record`，让 phase checker 读到错误的 `T,A` 并确认它报错，再移除这条预期失败；不再比较两组硬编码数组。复跑 ML-108 矩阵为 **29 状态、18 次机制转变、`failures=[]`**，最低 **10.32625 CSS px**，`negativeControlDetected=true`，原报告中的负控声明现在有实测支持。
+- **独立复核**：general reviewer 首轮 **NO-GO**，指出手机 L 标签出界和 $I=P+S$ 会把 B 错放进第二次模型输入。手机标签改用 11px `tiny`，双语公式改成 $I_2$ 与 $S_{\mathrm{final}}$ 后，同一 reviewer 终审 **GO，must-fix 0**。Step 4 作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24。R1 为「3 个模型 token 和 2 个工具 token 能放进 12 格回答预算；模型读取初始问题和这些 token 再写 4 个，初始问题不占回答格或 mask。」这是 ML-114 的作者修复材料，finding 保持开放等协调复审，不改旧分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过。Chapter 21 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `78fcad08c84348e2fb6937c013465fd4fa4dbe6aed70db02bb0366cfdab2140b`。全章 readability **6 步、0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 21`、正确 4754 地址的 zh-check、英文章级 360／390／430 px mobile、中文 Steps 1／4 三宽度字号门和 `git diff --check` 全过。生成器删去的 Voxt 25／27／28 draft 行已还原，最终 `transcript/README.md` 无 diff。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml114-audit/report.json` 为 **6 stage entries、36 舞台状态＋8 deep 状态＝44、30 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.039409722222222 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部六相，逐相断言 L 的出现时机、两层名称、P 排除、第二次输入、A→A+T→A+T+B 的格数、counter、ARIA、文字出界／重叠、caption、页面横溢和实际字号。drawer 覆盖英中 1440／360／390／430 px，检查展开、焦点进入、$I_2$／$S_{\mathrm{final}}$ 与 P 排除、正文／KaTeX／表格／页面横溢、Tab 圈定、Escape 关闭和焦点返回。
+- **证据边界与剩余**：代表图 `.bot/out/ml114-audit/en-desktop-direct-final.png`、`.bot/out/ml114-audit/zh-390-previous-final.png` 和 `.bot/out/ml114-audit/deep-zh-390.png` 已生成。当前模型无 PNG 图像输入，主线程未目检，也不声称视觉通过；结论来自 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、外部工具、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一轮先复现 **ML-117**：当前桌面 Step 5 已显示 `assistant_turns = 2 · user_turns = 1`，若确认旧 finding 已失效，只记录证据，不返工。自起 **4754** dev server 将于收尾停止。复看前运行 `npx astro dev --background --port 4754 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4754/learning-sglang/ml-sys/ch/21-agent-loop/?step=4`。提交 `[k2] Separate AgentLoop input from response budget`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 21 Step 4 的 ML-114，在本步定义 L，并分开模型输入、训练 response 后缀和 P 的预算边界；附带补上 ML-108 的记录交接句与真实负控。独立 reviewer 两项返工后 GO、must-fix 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 44 状态、30 次机制转变、0 failures，最低 10.039 CSS px。截图在 `.bot/out/ml114-audit/`，PNG 未目检；下一轮先核 ML-117 是否已失效。
+
+---
+
 ## 2026-12-06 07:34 PST · lane k2 · ML-108：Chapter 21 Step 1 先建立真实记录，再拆分职责
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `e8a40076`，工作树干净。按 direction 只修 P1 **ML-108**，不返工已推待审的 ML-115／116，不提前做 ML-114／117，不改 ML 34、其他章、其他书、第一本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行的布局行。
