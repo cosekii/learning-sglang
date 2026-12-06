@@ -58,9 +58,9 @@ A meeting app or a browser is a candidate, but not every candidate asks at once.
 - Three lanes fill at different rates.
 - `Zoom · meeting process`: asks at once, the bar is already full.
 - `Teams · Webex`: fills across one second.
-- `Feishu · Slack · Discord`: fills only while the app records; the counter runs 0, 30, 60, 90, 120 s.
-- The footer says chat apps reset after 2 min off the microphone and never start a meeting automatically.
-- A second line says the wait was 3 s until 11-25.
+- `Feishu · Slack · Discord`: counts only while it is on the microphone. 30 s on fills a quarter; 45 s off holds it at 30 s; on again carries it to 120 s.
+- After 2 min or more off the microphone the chat count resets to 0 s; chat apps never start a meeting automatically.
+- The wait was 3 s until 11-25.
 
 ### The numbers on the stage
 
@@ -70,10 +70,13 @@ A meeting app or a browser is a candidate, but not every candidate asks at once.
 | 1 s | `Hold`: how long another meeting app must record before it is a candidate |
 | 2 min | `ChatHold`: microphone time a chat app must accumulate |
 | 2 min | `Quiet`: time off the microphone that resets a chat app |
+| 30 s | constructed: chat time on the microphone in the sample |
+| 45 s | constructed: shorter than `Quiet`, so the 30 s is held |
+| 120 s | constructed: chat time reaches `ChatHold` |
 
 ### In code
 
-`Hold` is 1 s; the comment records that it was 3 s until 11-25 (`internal/meetdetect/meetdetect.go:105`). A confirmed meeting process clears the hold (`meetdetect.go:232,291-293`). For chat apps the hold is `ChatHold` = 2 min, counted from their own microphone time, and the detector keeps that time across mute gaps shorter than `Quiet` = 2 min (`meetdetect.go:111-118,222-306`). `IsChat` lists Feishu, DingTalk, WeCom, Slack and Discord (`meetdetect.go:114-118`). Chat apps never auto-start a meeting, so a long voice message cannot start one (`behavior.md` §9.27).
+`Hold` is 1 s; the comment records that it was 3 s until 11-25 (`internal/meetdetect/meetdetect.go:105`). A confirmed meeting process clears the hold (`meetdetect.go:232,291-293`). For chat apps the hold is `ChatHold` = 2 min, counted from their own microphone time, and the detector keeps that time across mute gaps shorter than `Quiet` = 2 min; once a chat app has been away for `Quiet` or more, its used time is deleted and the count starts again at 0 (`meetdetect.go:111-118,222-306`). `IsChat` lists Feishu, DingTalk, WeCom, Slack and Discord (`meetdetect.go:114-118`). Chat apps never auto-start a meeting, so a long voice message cannot start one (`behavior.md` §9.27).
 
 ### Next
 

@@ -36,8 +36,8 @@
     caption: 'A card asks once on the left without taking focus. After eight seconds it shrinks to one line.',
     captionZh: '左边一张卡片问一次，不抢焦点。八秒后缩成一行。',
   }, {
-    caption: 'Zoom with its meeting process asks at once. Other meeting apps wait one second; chat apps wait two minutes of microphone time.',
-    captionZh: '带会议进程的 Zoom 马上问。其他会议 app 等 1 秒，聊天 app 等麦克风用满 2 分钟。',
+    caption: 'Zoom with its meeting process asks at once; other meeting apps wait one second. Chat apps count only microphone time, need two minutes, and forget after two minutes off.',
+    captionZh: '带会议进程的 Zoom 马上问，其他会议 app 等 1 秒。聊天 app 只累计麦克风时间，攒够 2 分钟，离开 2 分钟就清零。',
   }, {
     caption: "Five minutes quiet asks if the meeting ended. Speech means levels 8 dB over the room's 30 s floor for 0.25 s.",
     captionZh: '安静五分钟就问是不是结束了。说话是比 30 秒房间底噪高 8 dB、持续 0.25 秒。',
@@ -49,8 +49,8 @@
     en: 'The picture builds in order: a card appears on the left of the screen, without taking focus. A list shows its menu: start recording, ask again in two minutes, start automatically, never ask, detection settings. After eight seconds the card shrinks to a single line naming the app. Hovering expands it again. The small cross closes only this meeting, and the app is not asked again until it has been off the microphone for two minutes.',
     zh: '画面按顺序形成：屏幕左边出现一张卡片，不抢焦点。旁边列出它的菜单：开始记录、2 分钟后再问、自动开始、不再提醒、检测设置。八秒后卡片缩成只有一行，写着 app 名。鼠标移上去又展开。小叉只关掉这一场；等这个 app 离开麦克风满 2 分钟，下次才会再问。',
   }, {
-    en: 'Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. Chat apps fill only while they use the microphone and must reach two minutes of microphone time; two minutes off the microphone makes them forget. The chat lane never starts a meeting automatically.',
-    zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天 app 只在用麦克风时累加，要攒够 2 分钟麦克风时间；离开麦克风满 2 分钟就重来。聊天这条道从不自动开始会议。',
+    en: 'Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. The chat lane counts only time on the microphone: 30 seconds on, 45 seconds off holds at 30 seconds, on again to 120 seconds, and two minutes off resets it to 0 seconds. The chat lane never starts a meeting automatically.',
+    zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天这条道只累计用麦克风的时间：用 30 秒，停 45 秒仍停在 30 秒，再用到 120 秒；离开满 2 分钟就清零回 0 秒。聊天这条道从不自动开始会议。',
   }, {
     en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech sample is index 7 (the 8th bar), so the stage shows 1.6 s of quiet, then an explicit time jump, not to scale, to the five-minute state. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. At five minutes with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
     zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在索引 7（第 8 根），所以图上先显示已安静 1.6 秒，再明确跳一下时间（不按比例）到五分钟后的状态。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
@@ -72,7 +72,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [820, 700, 740, 800] : [560, 480, 480, 560])[step]);
 
-  const PHASE_COUNTS = [6, 4, 5, 7];
+  const PHASE_COUNTS = [6, 4, 7, 7];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -97,12 +97,12 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [0, 1, 2, 3, 4, 5].map((i) => i < 5 ? { x: 15, y: 92 + i * 84, w: 270, h: 72 } : { x: 15, y: 516, w: 270, h: 56 }),
     [{ x: 15, y: 160, w: 270, h: 124 }, { x: 15, y: 160, w: 270, h: 40 }, { x: 15, y: 160, w: 270, h: 124 }, { x: 15, y: 340, w: 270, h: 210 }],
-    [{ x: 15, y: 96, w: 270, h: 120 }, { x: 15, y: 226, w: 270, h: 120 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 356, w: 270, h: 120 }, { x: 15, y: 486, w: 270, h: 120 }],
+    [{ x: 15, y: 96, w: 270, h: 374 }, { x: 15, y: 96, w: 270, h: 114 }, { x: 15, y: 226, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }],
     [{ x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 284, w: 200, h: 24 }, { x: 138, y: 78, w: 140, h: 24 }, { x: 15, y: 360, w: 270, h: 96 }],
   ] : [
     [0, 1, 2, 3, 4, 5].map((i) => i < 5 ? { x: 20, y: 108 + i * 62, w: 680, h: 52 } : { x: 20, y: 420, w: 680, h: 60 }),
     [{ x: 20, y: 150, w: 260, h: 160 }, { x: 20, y: 152, w: 260, h: 62 }, { x: 20, y: 150, w: 260, h: 160 }, { x: 420, y: 100, w: 280, h: 300 }],
-    [{ x: 20, y: 100, w: 680, h: 74 }, { x: 20, y: 100, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }],
+    [{ x: 20, y: 100, w: 680, h: 254 }, { x: 20, y: 100, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }],
     [{ x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 326, w: 220, h: 24 }, { x: 300, y: 78, w: 150, h: 24 }, { x: 480, y: 120, w: 220, h: 120 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -116,10 +116,19 @@
     { name: 'WeChat', whyEn: 'not a meeting app', whyZh: '不是会议 app', ask: false },
   ];
   const lanes = [
-    { name: 'Zoom · meeting process', subEn: 'asks at once', subZh: '马上问', fill: [0, 1, 1, 1, 1], count: ['0 s', '0 s', '0 s', '0 s', '0 s'] },
-    { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0.4, 0.7, 1, 1], count: ['0 s', '0.4 s', '0.7 s', '1 s', '1 s'] },
-    { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0.25, 0.5, 0.75, 1], count: ['0 s', '30 s', '60 s', '90 s', '120 s'] },
+    { name: 'Zoom · meeting process', subEn: 'asks at once', subZh: '马上问', fill: [0, 1, 1, 1, 1, 1, 1], count: ['0 s', '0 s', '0 s', '0 s', '0 s', '0 s', '0 s'] },
+    { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0.4, 1, 1, 1, 1, 1], count: ['0 s', '0.4 s', '1 s', '1 s', '1 s', '1 s', '1 s'] },
+    { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0, 0, 0.25, 0.25, 1, 0], count: ['0 s', '0 s', '0 s', '30 s', '30 s', '120 s', '0 s'] },
   ];
+  // The chat lane's own sequence: 30 s on, 45 s off (held), on again to 120 s, then 2 min off resets it.
+  const CHAT_STEP = [
+    null, null, null,
+    { en: 'on the mic · counting', zh: '用麦克风 · 累计' },
+    { en: 'off 45 s · held at 30 s', zh: '停 45 秒 · 保持 30 秒' },
+    { en: 'on again → 120 s', zh: '再开 → 120 秒' },
+    { en: `off ≥ ${VOXT_DETECT_QUIET_SEC} s → reset 0 s`, zh: `离开 ≥${VOXT_DETECT_QUIET_SEC} 秒 → 清零` },
+  ];
+  const chatSub = $derived(CHAT_STEP[Math.min(phase, 6)]);
   // Constructed, 100 ms per sample, floor fixed at 0 dB (the reference line):
   // Port of the whole roomFloor.heard (internal/meeting/quiet.go:52-79): the
   // floor is recomputed at every sample as the 20th percentile of the last
@@ -261,13 +270,13 @@
           {#each lanes as lane, i}
             <rect x="20" y={100 + i * 90} width="680" height="74" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="36" y={124 + i * 90} class="label">{lane.name}</text>
-            <text x="684" y={124 + i * 90} text-anchor="end" class="detail">{t(lane.subEn, lane.subZh)}</text>
+            <text x="684" y={124 + i * 90} text-anchor="end" class="detail">{i === 2 && chatSub ? t(chatSub.en, chatSub.zh) : t(lane.subEn, lane.subZh)}</text>
             <rect x="36" y={138 + i * 90} width="560" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
-            <rect x="36" y={138 + i * 90} width={Math.round(560 * lane.fill[Math.min(phase, 4)])} height="12" rx="6" fill="var(--accent)" />
-            <text x="620" y={150 + i * 90} class="mono">{lane.count[Math.min(phase, 4)]}</text>
+            <rect x="36" y={138 + i * 90} width={Math.round(560 * lane.fill[Math.min(phase, 6)])} height="12" rx="6" fill="var(--accent)" />
+            <text x="620" y={150 + i * 90} class="mono">{lane.count[Math.min(phase, 6)]}</text>
           {/each}
           <text x="28" y="404" class="pt">·</text>
-          <text x="38" y="404" class="detail">{t(`chat apps reset after ${VOXT_DETECT_QUIET_SEC / 60} min off the mic, and never auto-start`, `聊天 app 离开麦克风 ${VOXT_DETECT_QUIET_SEC / 60} 分钟就重来，且从不自动开始`)}</text>
+          <text x="38" y="404" class="detail">{t(`chat apps: only mic time counts; ${VOXT_DETECT_QUIET_SEC / 60} min off resets; never auto-start`, `聊天 app：只算麦克风时间；离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟就清零；从不自动开始`)}</text>
           <text x="28" y="428" class="pt">·</text>
           <text x="38" y="428" class="detail">{t(`the wait was ${VOXT_DETECT_HOLD_WAS_SEC} s until 11-25`, `这个等待在 11-25 之前是 ${VOXT_DETECT_HOLD_WAS_SEC} 秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/meetdetect/meetdetect.go:99-118,222-306.', '出处：internal/meetdetect/meetdetect.go:99-118,222-306。')}</text>
@@ -275,14 +284,14 @@
           {#each lanes as lane, i}
             <rect x="15" y={96 + i * 130} width="270" height="114" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="30" y={120 + i * 130} class="label strong">{lane.name}</text>
-            <text x="30" y={140 + i * 130} class="detail">{t(lane.subEn, lane.subZh)}</text>
+            <text x="30" y={140 + i * 130} class="detail">{i === 2 && chatSub ? t(chatSub.en, chatSub.zh) : t(lane.subEn, lane.subZh)}</text>
             <rect x="30" y={154 + i * 130} width="240" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
-            <rect x="30" y={154 + i * 130} width={Math.round(240 * lane.fill[Math.min(phase, 4)])} height="12" rx="6" fill="var(--accent)" />
-            <text x="270" y={188 + i * 130} text-anchor="end" class="mono">{lane.count[Math.min(phase, 4)]}</text>
+            <rect x="30" y={154 + i * 130} width={Math.round(240 * lane.fill[Math.min(phase, 6)])} height="12" rx="6" fill="var(--accent)" />
+            <text x="270" y={188 + i * 130} text-anchor="end" class="mono">{lane.count[Math.min(phase, 6)]}</text>
           {/each}
           <text x="20" y="500" class="pt">·</text>
-          <text x="30" y="500" class="detail">{t(`chat apps reset after ${VOXT_DETECT_QUIET_SEC / 60} min off`, `聊天 app 离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟就重来`)}</text>
-          <text x="30" y="520" class="detail">{t('and never auto-start', '且从不自动开始')}</text>
+          <text x="30" y="500" class="detail">{t('chat apps: only mic time counts', '聊天 app：只算麦克风时间')}</text>
+          <text x="30" y="520" class="detail">{t(`${VOXT_DETECT_QUIET_SEC / 60} min off resets; never auto-start`, `离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟清零；从不自动开始`)}</text>
           <text x="20" y="550" class="pt">·</text>
           <text x="30" y="550" class="detail">{t(`the wait was ${VOXT_DETECT_HOLD_WAS_SEC} s until 11-25`, `等待在 11-25 前是 ${VOXT_DETECT_HOLD_WAS_SEC} 秒`)}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: meetdetect.go:99-118.', '出处：meetdetect.go:99-118。')}</text>
