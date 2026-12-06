@@ -220,17 +220,16 @@ stage worker 在 `stage_kv_cache_budget()` 里调用 stage 工厂。这个上下
 
 ## 第 4 步 · 共用权重不等于共用 KV 池
 
-> **一句话：** 两个同卡副本可以映射一份 checkpoint 权重，同时保留两个私有 KV 池，每池明确上限 30000 token。
+> **一句话：** 两个同卡副本通过逐 tensor 的 CUDA IPC handle 共用 CUDA 参数和缓冲区，同时保留两个私有的 30000-token KV 池。
 
 ### 图上是什么
 
-- 两个面板都画同样的两个 replica 和同样大小的符号方框。W 表示 checkpoint 里已保存的模型权重，KV 表示一个 replica 私有的 token 池。左侧 `weight_share=off` 始终保持两份 W、两个 KV，作为计数对照。
-- 右侧第一相指定 replica 0 为 leader、replica 1 为 follower。虚线槽表示两边都还没有加载 W。MOSS 示例配置用 `max_total_tokens=30000`，不用第 3 步的 `engine.kv_cache_bytes`，两种设置互斥。第一行 `now` 把 30000 与 30 份 1000-token prompt 作大小比较，不保证能同时放下 30 份 prompt。
-- 第二相在 leader 槽里放入一份蓝色 W。第三相画出蓝色 CUDA IPC 箭头：handle 让 follower 能打开 leader 的 GPU 存储。第四相把 follower 的虚线槽换成 `alias · follower`，表示同一个 W，不再复制。
-- 第五相只建立两个独立的橙色 KV 池，各写 30000，还不显示算式。两个 KV 池不做 alias。
-- 第六相只显示计数和算式：`1 W + 2 KV`、`2 W → 1 W` 和合计 60000 token 上限。
-- 蓝色色块表示权重及其 CUDA IPC 交接，橙色色块表示私有 KV，虚线槽表示这里还没有 W。CUDA Graph 和请求状态也保持私有，但只在脚注说明，没有另画成新的预算方块。
-- W 是符号，不对应某个声称的 GB 数。因此图只得出「少一份 checkpoint 副本」，不声称节省固定字节或百分比。
+- 两个面板都有同样两条请求路线：请求 A 进入 replica 0，请求 B 进入 replica 1。左侧 `weight_share=off` 保留两份教学 tensor P0、P1、B0 和两个私有 KV 池，作为计数对照。手机把左侧压成 `2 W + 2 KV`，共享面板仍保留每个机制行。
+- W 表示已保存的模型权重。P0、P1 是两个 parameter 的教学名字，B0 是一个 buffer。第一相显示请求和虚线存储槽：leader 尚未加载 tensor，follower 尚未 alias。MOSS 示例配置用 `max_total_tokens=30000`，不用第 3 步的 `engine.kv_cache_bytes`，两种设置互斥。
+- 第二相把 leader 的三个 tensor 框原位填蓝，这些存储留在 leader 旁的 GPU 上。第三相画出三个独立箭头，每个 tensor 一个。旁边明确写箭头是逐 tensor CUDA IPC handle 的符号，不是整个 checkpoint 只有一个 handle。handle 让 follower 打开 leader 为这个 tensor 保存的 GPU 存储。
+- 第四相把每个 follower 标签从 `follower` 改成 `alias`，并填满三个框。每个共享 CUDA parameter 或 buffer 都通过赋值指向同一份 leader 存储，不是复制 checkpoint。箭头与 `alias = 同一个 W` 说明一起保留。
+- 第五相建立两个独立的橙色 KV 池，各写 30000。两个池和两条请求状态都不做 alias。第六相显示 `1 W + 2 KV`、`2 W → 1 W` 和合计 60000 token 上限。
+- 蓝色色块表示权重及逐 tensor CUDA IPC handle，橙色色块表示私有 KV，虚线槽表示 tensor 尚未加载或 alias。手机末相仍保留 `leader GPU`、`per-tensor CUDA IPC` 和 handle 符号。W 是符号，不对应某个声称的 GB 数，所以图只得出「少一份 checkpoint 副本」，不声称节省固定字节或百分比。CUDA Graph 和 sampler state 也保持私有，但不另画成预算方块。
 
 ### 代入图上的数
 
@@ -261,7 +260,7 @@ $T_{all}=60000$ 是两个独立池上限的算术和，不是一个可让单请�
 
 规划器只把同一 logical Process、同一物理 GPU 上的多个 replica 组成 sharing group。最低 replica index 成为 leader，其余成为 follower；TP process 被跳过。这些规划规则没有画成额外对象。
 
-leader 发布每个 parameter 和 buffer 的 CUDA IPC handle。follower 通过赋值把这些 parameter 和 buffer 指向 leader 的存储，而不是复制一份。KV cache、CUDA Graph 和 sampler state 保持私有；按策略标记为 replica-private 的 tensor 也不能共享。图中用一份符号化 W 代表权重，没有逐个画出 tensor。
+三个教学 tensor 只是实现中共享 CUDA tensor 的代表。leader 实际发布每个共享 CUDA parameter 和 buffer 的 CUDA IPC handle，不只这三个。follower 通过赋值把这些共享 tensor 指向 leader 的存储，而不是复制一份。KV cache、CUDA Graph 和 sampler state 保持私有；replica-private tensor 和非 CUDA tensor 按值传递，所以 caption 和箭头没有声称 checkpoint 里的每个 tensor 都做 alias。
 
 follower 在附着前构造带 dummy 权重的同类 module tree，赋值时释放这些 dummy 存储。这两个操作没有画成额外对象或相位。
 

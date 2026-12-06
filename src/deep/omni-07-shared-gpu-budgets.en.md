@@ -220,17 +220,16 @@ Step 4 replicates a serving process on one GPU. Weights can be aliased through C
 
 ## Step 4 · Shared weights do not mean shared KV pools
 
-> **In one sentence:** Two same-GPU replicas can alias one checkpoint while retaining two private KV pools, each capped explicitly at 30,000 tokens.
+> **In one sentence:** Two same-GPU replicas alias shared CUDA parameters and buffers through per-tensor CUDA IPC handles while retaining two private 30,000-token KV pools.
 
 ### What the picture shows
 
-- Both panels show the same two replicas with identical symbolic boxes. W means saved model weights from one checkpoint; KV is one replica-private token pool. The left `weight_share=off` panel stays as the two-W, two-KV counting baseline.
-- On the right, the first held phase assigns replica 0 as leader and replica 1 as follower. Dashed slots mean that neither has loaded W yet. The shipped MOSS config uses `max_total_tokens=30000`, not Step 3's `engine.kv_cache_bytes`; the two settings are mutually exclusive. The first `now` line compares 30,000 with 30 × 1,000-token prompts only to give the number a size. It does not promise 30 concurrent prompts.
-- The second phase fills the leader's slot with one blue W. The third draws the blue CUDA IPC arrow: handles let the follower open the leader's GPU storage. The fourth replaces the follower's dashed slot with `alias · follower`, meaning the same W without a second copy.
-- The fifth phase builds two separate orange KV pools, each labeled 30,000. It does not reveal the arithmetic yet. These pools are not aliased.
-- The sixth phase only reveals the counts and arithmetic: `1 W + 2 KV`, `2 W → 1 W` and the combined 60,000-token cap.
-- The blue swatch means weights and their CUDA IPC handoff, the orange swatch means private KV, and a dashed slot means no W has appeared there yet. CUDA graphs and request state also remain private, but are named only in the footnote rather than drawn as extra budget boxes.
-- W is symbolic and has no claimed GB value. The figure therefore shows one fewer checkpoint copy, not a fixed byte or percentage saving.
+- Both panels carry the same two request paths: request A enters replica 0 and request B enters replica 1. The left `weight_share=off` panel keeps two copies of the three teaching tensors P0, P1 and B0 plus two private KV pools as the counting baseline. Phones compress that baseline to `2 W + 2 KV`; the shared panel keeps every mechanism row.
+- W means saved model weights. P0 and P1 are teaching names for two parameters, and B0 is a buffer. The first held phase shows the requests and dashed storage slots: the leader has not loaded the tensors and the follower has not aliased them. The shipped MOSS config uses `max_total_tokens=30000`, not Step 3's `engine.kv_cache_bytes`; the two settings are mutually exclusive.
+- The second phase fills the leader's three tensor boxes in place. Their storage stays on the GPU beside the leader. The third phase draws three separate arrows, one per tensor. The note says these arrows symbolize per-tensor CUDA IPC handles; they do not represent one checkpoint-wide handle. A handle lets the follower open the leader's GPU storage for that tensor.
+- The fourth phase changes every follower label from `follower` to `alias` and fills its three boxes. Each shared CUDA parameter or buffer now points to the same leader storage by assignment, not a copied checkpoint. The arrows remain visible with the explicit `alias = same W` note.
+- The fifth phase builds two separate orange KV pools, each labeled 30,000. These pools and the two request states are not aliased. The sixth phase reveals `1 W + 2 KV`, `2 W → 1 W` and the combined 60,000-token cap.
+- The blue swatch means weights and their per-tensor CUDA IPC handles, the orange swatch means private KV, and a dashed slot means a tensor has not been loaded or aliased yet. Final phone labels retain `leader GPU`, `per-tensor CUDA IPC` and the handle symbols. W is symbolic and has no claimed GB value, so the figure shows one fewer checkpoint copy, not a fixed byte or percentage saving. CUDA graphs and sampler state also remain private but are not extra budget boxes.
 
 ### Work through the numbers
 
@@ -261,7 +260,7 @@ The combined 60,000-token cap is arithmetic across independent pools, not one sh
 
 The planner groups replicas of one logical Process that resolve to one physical GPU. The lowest replica index leads, the others follow, and TP processes are skipped. These planning rules are not separate stage objects.
 
-The leader publishes CUDA IPC handles for every parameter and buffer. The follower aliases those parameters and buffers onto leader storage by assignment, not by copying them. KV caches, CUDA graphs and sampler state remain private. Tensors classified as replica-private are also excluded from aliasing. The figure uses one symbolic W instead of drawing individual tensors.
+The three teaching tensors are a representative subset of the implementation's shared CUDA tensors. The leader publishes CUDA IPC handles for every shared CUDA parameter and buffer, not only these three. The follower aliases those shared tensors onto leader storage by assignment, not by copying them. KV caches, CUDA graphs and sampler state remain private. Replica-private tensors and non-CUDA tensors travel by value instead, so the caption and arrows do not claim that every tensor in the checkpoint is aliased.
 
 The follower builds the same module tree with dummy weights before attachment, and assignment releases that dummy storage. These operations are not separate objects or phases on the stage.
 
