@@ -192,8 +192,10 @@ Step 4 turns from the files to the process that reads them.
 - Left blue panel: **on disk**, the snapshot folder `Qwen3-ASR-1.7B-8bit`, 2.47 GB, stays after the server exits.
 - Right amber panel: **in memory**, `qwen3_asr_server`, loads one ASR model from the folder, and Silero VAD has its own small server. Automatic mode uses ten idle minutes; the next use restarts a stopped server.
 - The in-memory panel's last line is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. The cold and warm first-text times measured for this wait sit in the page's leaves-out record (#4497).
-- Lower panel: **delete model files** requests unload and then file removal. It does not wait for process exit. A busy server stops after its uses end.
-- One warning line states the failure boundary: a start attempt that has not said it is ready within 180 s is killed, and if no attempt becomes ready the first request gets an error instead of text.
+- Lower map: **deleting one model** runs four events in order. `Unload` asks the speech server to stop (idle: stops now; busy: after its use), `Cancel` stops Voxt's own download, the delete drops Voxt's claim, then removes the files. The file removal runs now and does not wait for the server to exit; scope decides which files go.
+- Two scope cards: **This App** removes Voxt's claim and deletes the files only when no other app claims or loads them. **All Apps** deletes the files even when other apps use them and writes a tombstone that tells those apps the files are gone.
+- Failure strip: another app that is downloading the model holds its repo lock, so the delete fails at once with a `BusyError` that names that app; nothing is removed.
+- One warning line states the start failure boundary: a start attempt that has not said it is ready within 180 s is killed, and if no attempt becomes ready the first request gets an error instead of text.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.
 
@@ -232,13 +234,15 @@ $$ \text{no attempt becomes ready} \Rightarrow \text{the request errors} $$
 
 **Not on the stage:** a start that used a saved draft is retried once without the draft before the failure becomes final (`server.go:155-162`). The stage says “no attempt” to cover that retry without drawing it.
 
+**Delete failure:** a repo lock held by another app that is downloading the model makes the delete fail at once; nothing is removed, and `Busy` returns that app's bundle id (`internal/models/claims.go:36-38`, `328-336`).
+
 ### Why a process at all
 
 The runtime binaries live inside the app bundle, but a loaded model is not the app. `Runtime` starts a server when a model is acquired and supervises it (`runtime.go:122-143`, `191-228`). The server reads the model from its snapshot folder; that is why the files must stay while the process runs. Silero VAD has its own `silero_vad_server`, started on first use beside the ASR server (`internal/omni/models.go:60-63`, `internal/omni/vad.go:23-44`).
 
 Only one speech model runs at a time. Taking a speech model retires the other speech models' servers, and they stop once their uses end (`runtime.go:191-228`). Automatic leaves the runtime's ten-minute default. Settings passes `KeepLoaded` to `SetIdleTimeout`: 5, 15, 30 or 60 minutes, or a negative duration for keep until quit (`models_controller.go:280-306`, `settings/models.go:105-135`). The first load can compile Metal kernels; the 180-second timeout kills a start attempt that never becomes ready, and a draft-backed start is retried once without its draft before the error reaches the request (`runtime.go:29-30`, `44-46`, `server.go:155-162`).
 
-Deleting a model is not only a disk operation. `Library.Delete` calls `Unload`, then immediately requests `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:70-82`, `runtime.go:249-266`). `Unload` retires the server. An idle process stops asynchronously, while a busy process stops after its uses end (`server.go:215-229`, `253-287`). `unloadOmni` also retires a speech model whose draft is deleted (`models_omni.go:293-316`). The delete request then goes through external actnowkit; this chapter does not claim whether deletion of a busy model succeeds or leaves files behind (`internal/models/claims.go:40-54`).
+Deleting a model is not only a disk operation. `Library.Delete` calls `Unload`, then immediately calls `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:72-79`, `runtime.go:249-266`). `Unload` retires the server: an idle process stops at once, a busy process stops after its uses end (`server.go:215-229`, `253-287`). `Manager.Delete` clears the download, then asks actnowkit to delete the entry (`internal/models/claims.go:40-55`); a partial download goes the same way. With scope ThisApp, the call removes Voxt's claim and deletes the files only when no other app claims or loads them; with scope AllApps, it deletes the files even when other apps use them and writes a tombstone that the other apps apply when they next refresh (`internal/models/manager.go:188-201`). A repo lock held by another app that is downloading the model fails the call at once with a `*fammodels.BusyError`; `Busy` recovers that app's bundle id, and nothing is removed (`claims.go:36-38`, `328-336`).
 
 ### Next
 

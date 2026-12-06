@@ -1,3 +1,17 @@
+## 2026-12-06 11:15 PST · lane d · Voxt-77：Chapter 11 Step 4 画清删除的四件事、两种范围与 BusyError
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `6d61c5b7`，工作树干净。按 direction 只修 P1 **Voxt-77**，不返工已推的 Voxt-74／75／76（`79430291／3799f4e9／0f63e306／91870698／3af5d700`），不提前做 Voxt-78～83，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Voxt-77 保持开放，等协调固定复审。
+- **机制与来源**：第 4 步保留服务器一生的四相动画（启动→就绪→停止请求→进程退出），在下半张图按 pinned `Library.Delete` 与 `Manager.Delete` 画四个事件：`Unload` 停服务器（空闲马上停、忙碌等用完）、`Cancel` 停 Voxt 自己的下载、去掉 Voxt 的认领、再删文件且不等服务器退出。两张范围卡分开 `ThisApp`（认领去掉，只有别的应用不再认领或加载才删文件）与 `AllApps`（别的应用还在用也删，并留墓碑让它们下次刷新时应用）；失败条单独画另一个应用占着 repo 锁时 `client.Delete` 立即失败、`BusyError` 报出那个应用、文件和认领都不动。来源为 `sglang-omni@c2fc0f10` 的 `Voxt/internal/local/library.go:72-79`、`Voxt/internal/models/claims.go:33-55, 328-336`、`manager.go:188-201`、`omni/runtime.go:249-266`、`omni/server.go:215-229, 253-287`。
+- **双语与手机**：组件、双语 deep、双语 MDX 与生成 transcript 同步。桌面第 4 步压到 H=505，保留上两张卡并把删除图排在其下；手机 H=880，四个事件改 2×2、范围卡并排、失败条在底部，LoopProgress 移到右上以避开加高的底部。四个相位仍逐相改服务器状态行；焦点框跟随 `IN MEMORY` 卡和它的状态行。
+- **独立复审**：同一 general reviewer 首轮 **GO，must-fix 0**，并核对 pinned `decide.go`／`lock.go` 后确认四事件顺序、ThisApp／AllApps 的 claims／tombstone 结果、`BusyError` 立即失败与「文件和认领都不动」都成立。采纳其非阻断建议：把「停这个模型的下载」改成「停 Voxt 自己的下载」以别于失败条里另一个应用的下载；舞台把 `scope` 换成「choice decides」；MDX 的「四件事」补齐为卸载、停下载、去认领、删文件；deep 写明墓碑由别的应用下次刷新时应用，而非 Voxt 的 `Refresh`；还原 `transcript/README.md` 的生成器无关 churn。
+- **硬门（最终树）**：`npm run build` **100 页**通过。`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**。`BOOK=voxt ONLY=11 STEP=4 npm run readability` **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` 与正确 BASE 的 `BOOK=voxt ONLY=11 node scripts/zh-check.mjs` 全过。英文章级、中文整章、中文第 4 步三宽度 `mobile` 均 no layout breaks；`git diff --check` 通过；第 1 本受保护路径零 diff。
+- **几何与机制（作者证据）**：`.bot/out/voxt77-step4-geom.mjs` 在英中桌面 1440×900 与英中 390 px 检查 step 4 的 39 个可见 SVG 文本：无文字出界、无文字重叠、无文字越出所属卡片，最低可见字号桌面 **10.53 CSS px**、手机 **11.00 CSS px**。相位探针确认四个相位产生四种不同的服务器状态行（`starting… → ready`／`ready · idle 10/10 min`／`stop request sent`／`process exits → memory freed`），相位 1–3 的焦点框包住当相变化的状态行。
+- **证据边界与剩余**：当前模型无 PNG 图像输入，未目检截图，不声称视觉通过；结论来自 pinned 公开源码、最终 transcript、真实 DOM 几何、机械门和独立文本复核。未运行真实 Voxt、模型、GPU、benchmark、CI 或主人验收。复看前运行 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=4`。提交 `[d] Draw the model delete path in Voxt Ch.11 Step 4`，推 `origin/tutorials`。下一单元按 direction 接 **Voxt-78**。
+
+**本轮总结（≤5 行）**：lane d 修复 Voxt Chapter 11 Step 4 的 Voxt-77，按 pinned `Library.Delete`／`Manager.Delete` 画卸载→停下载→去认领→删文件四事件，分开 ThisApp／AllApps 的认领与墓碑结果，并单独画另一个应用占锁时的 BusyError。独立 reviewer 直接 GO、must-fix 0，五条非阻断建议已采纳。build 100 页、transcript 6 步 0 flags、readability／deep-check／zh-check／mobile 全过；桌面最低 10.53 CSS px、手机 11.00 CSS px，无出界与重叠。截图无图像输入，视觉冷读留待协调复审；Voxt-77 不自行关闭，下一项是 Voxt-78。
+
+---
+
 ## 2026-12-06 10:45 PST · lane k1 · Omni-101：Chapter 7 Step 1 先演启动前拒绝
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1723719a`，工作树干净。按 10:10 review 的最新 k1 顺序只修 P1 **Omni-101**，不提前做 Omni-102～110，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。最新回归只有已分诊的 CDP `(exit 13)`，没有可执行的布局行。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-101 保持开放，等协调固定复审。
