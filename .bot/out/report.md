@@ -8073,3 +8073,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：按 direction 依次修 **Voxt-63（Ch.1 Step 3 Transcribe Background 资格）→ Voxt-64（Ch.24 Step 4 1.6 s→5 min）→ Voxt-65（Ch.11 0 文件／1 进程与 9+2）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 按 fixed review 修 **Voxt-73**：源码里手动 `Manager.Stop` 与结束词计时共用 `stopRecording`，Final 无条件去词，所以 Ch.28 Step 1 不再写「按停止键留词」，桌面／手机舞台、ARIA、双语 deep、MDX、transcript 与评分卡都改成「两条路都去词」；复审收尾把桌面脚注改为「一条按键、一条等 1 秒」，并修掉 `docs/plan-voxt.md:52` 仍留的「按停止键留词」。临时 `ready:true` 树 build 97 页、transcript 0 flags、readability／deep-check 28／zh-check／mobile（含中文 Step 1 字号门）全过；最终树设回 `ready:false`。未做图像冷读，未跑真实 Voxt／全站回归；下一单元 Voxt-63→66，随后 67→72。
+
+## 2026-12-05 · lane d · 复审修正：Voxt-63（Ch.1 Step 3 成功听写被画成可转入 Background）
+
+- **触发与范围**：quality `voxt-1205-2217` 的 **Voxt-63（P0）**：Step 2 的 A 已作为听写成功整理并存历史，Step 3 却沿用该前提，让晚到 A 经 `Background` 回自己的窗口；Step 6 明确听写不能移回后台。开始 HEAD＝`origin/tutorials`＝`529fadc3`，工作树干净。只改本章组件、双语 deep、MDX、生成 transcript、评分卡和本报告；第 1 本受保护英文、其他书与 `.bot/memory/` 未动。
+- **源码核对**：pinned `sglang-omni` 的 `Manager.Background`（`Voxt/internal/session/manager.go:243-253`）只在 `Composing` 且 `req.Kind` 为 Rewrite 或 Translate 时接受，注释明写 `Transcribe cannot background: its cleanup and delivery still own the foreground session slot`。因此保留 Step 2 的已结束听写 A 再走 Background 是错的。
+- **① 重做 Step 3 例型**：不改为删除 Background，而是把 Step 3 明标为**新的构造例**：A 是一张还在 `Composing` 的改写答案（可让到后台），B 是一次新听写；晚到 A 回自己的结果小窗并保存，不写进 B。caption 中英、ARIA、桌面／手机舞台的例型行同步改写；标题与 `A ≠ B`／`B = B` 判定不变。
+- **② 双语 deep 与版本桥**：Step 3 的「一句话」「图上是什么」「符号表 $r$」「代入表注」都写明这是新例、A 是改写答案；源码段补 `Manager.Background` 只收 Rewrite／Translate 且需 `Composing`、听写不能移回后台，并说明不再沿用第 2 步已结束的听写。MDX 的「少讲了什么」同步改为只有改写／翻译答案能登记后台，听写不行（第 6 步，`manager.go:243-253`）。
+- **③ transcript 与评分卡**：`BOOK=voxt ONLY=1 npm run transcript` 重生成 `transcript/voxt/one-dictation.md`，Step 3 caption 与舞台例型行已更新；评分卡 Step 3 的 R1 与本步说明补上「A 是改写答案、B 是新听写，第 2 步的 A 不能移回后台」并注明按 Voxt-63 修正。
+- **机械证据**：`npm run build` **97 页**；`BOOK=voxt ONLY=1 npm run transcript` 6 步 0 layout flag；`readability` 6 步 0 机械问题；`deep-check 1` ok；`zh-check 1` all clear；`mobile ONLY=1` 与 `ONLY=1 STEP=3 LANG=zh` 在 360／390／430 px 均 no layout breaks。
+- **边界与清理**：本模型无图像输入，未做截图视觉冷读；R6、#4、#5 仍留给有图像能力的复审。未跑真实 Voxt、模型、音频、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`。
+- **下一步**：按 direction 依次修 **Voxt-64（Ch.24 Step 4 1.6 s→5 min）→ Voxt-65（Ch.11 0 文件／1 进程与 9+2）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-63**：`Manager.Background` 只收 `Composing` 的 Rewrite／Translate，听写不能移回后台，所以 Ch.1 Step 3 不再沿用第 2 步已结束的听写 A，改为「A 是一张让到后台的改写答案、B 是新听写」的新构造例，晚到 A 回自己的小窗并保存。caption／ARIA／桌面手机舞台／双语 deep／MDX／transcript／评分卡同步，补 `manager.go:243-253` 版本桥。build 97 页、transcript 0 flags、readability／deep-check 1／zh-check／mobile（含中文 Step 3 字号门）全过；未做图像冷读，下一单元 Voxt-64。

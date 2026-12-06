@@ -17,8 +17,8 @@
     caption: 'One key press starts session A. A travels with the sentence to text and history.',
     captionZh: '按一下键启动 session A。A 跟着这句话，一路到屏幕文字和保存记录。',
   }, {
-    caption: 'Same session? Late A: A ≠ B, no, keeps its own window; B: B = B, yes, written.',
-    captionZh: '同一个 session 吗？A ≠ B，不是，晚到的 A 回自己的小窗；B = B，是，写进 B。',
+    caption: 'A rewrite answer A stepped back; B is a new dictation. Late A keeps its own window, B is written.',
+    captionZh: '改写答案 A 让到后台，B 是新听写。晚到的 A 回自己的小窗，B 写进 B。',
   }, {
     caption: 'Cancel A: it is marked cancelled first. A late result — recognized or tidied — is checked and not delivered.',
     captionZh: '取消 A：先把 A 标成已取消。晚到的结果——识别的或整理的——都被检查，都不交付。',
@@ -36,8 +36,8 @@
     en: 'One key press starts session A, and the blue A tag walks the six stops in order: key press, helper, sound to words, tidy words, you see text, save text. Each stop, with its name and product, appears as the tag arrives and stays; no stop gets a new tag.',
     zh: '按一下键启动 session A，蓝色的 A 标签按顺序走过六站：按键、helper、声音变文字、整理文字、看到文字、保存文字。标签走到哪一站，哪一站才带着名字和产物出现并留下；没有一站换新标签。',
   }, {
-    en: 'A starts first and B later. Late A arrives at the same-session check, which first shows only its question; the answer A ≠ B then lands on it, and A is kept out of B, going to A’s own result window and saved results; B’s own result meets the same unanswered check, the answer B = B lands, and B is written into B.',
-    zh: 'A 先开始，B 后开始。晚到的 A 到达「同一个 session 吗？」的检查，检查先只有问题；随后答案 A ≠ B 落在它上面，A 被挡在 B 外，回到 A 自己的结果小窗和保存记录；B 自己的结果遇到同一条还没答案的检查，答案 B = B 落下，B 写进 B。',
+    en: 'This is a new constructed example, not Step 2: A is a rewrite answer that stepped back while still composing, and B is a new dictation. Late A arrives at the same-session check, which first shows only its question; the answer A ≠ B then lands on it, and A is kept out of B, going to A’s own result window and saved results; B’s own result meets the same unanswered check, the answer B = B lands, and B is written into B.',
+    zh: '这是一个新的构造例子，不是第 2 步：A 是一张还在整理时让到后台的改写答案，B 是一次新听写。晚到的 A 到达「同一个 session 吗？」的检查，检查先只有问题；随后答案 A ≠ B 落在它上面，A 被挡在 B 外，回到 A 自己的结果小窗和保存记录；B 自己的结果遇到同一条还没答案的检查，答案 B = B 落下，B 写进 B。',
   }, {
     en: 'You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
     zh: '你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
@@ -256,8 +256,8 @@
         {#if phone}
           <text x="150" y="46" text-anchor="middle" class="title">{t('NOT B', '不写进 B')}</text>
         {/if}
-        <text x={W / 2} y={phone ? 69 : 55} text-anchor="middle" class="route-detail">{t('A starts first → B starts later', 'A 先开始 → B 后开始')}</text>
-        <text x={W / 2} y={phone ? 89 : 75} text-anchor="middle" class="route-detail">{t('A is tidying text; its result arrives late', 'A 正在整理文字，结果稍后才到')}</text>
+        <text x={W / 2} y={phone ? 69 : 55} text-anchor="middle" class="route-detail">{t(phone ? 'new example: rewrite A, dictation B' : 'New example: A is a rewrite answer, B a new dictation', phone ? '新例子：A 改写答案，B 新听写' : '新例子：A 是一张改写答案，B 是一次新听写')}</text>
+        <text x={W / 2} y={phone ? 89 : 75} text-anchor="middle" class="route-detail">{t(phone ? 'A stepped back; result late' : 'A stepped back while composing; its result arrives late', phone ? 'A 让到后台，结果晚到' : 'A 在整理时让到后台，结果稍后才到')}</text>
         {#each gateRows as row, i}
           {@const base = i * 3 + 1}
           {#if !phone}

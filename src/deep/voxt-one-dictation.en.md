@@ -104,12 +104,13 @@ Public baseline: <code>sglang-omni@<wbr>14014b833299c6158a5d<wbr>aa88e1e0740cf7e
 
 ## Step 3 · Late A does not write into B
 
-> **In one line:** Late A appears in its own result window and is saved; it does not write into B's result.
+> **In one line:** Late A, a rewrite answer that stepped back while composing, appears in its own result window and is saved; it does not write into B's result.
 
 ### On the stage
 
-- The picture builds in order: the setup (A starts first, B later; A's result arrives late), late A's box, the same-session check showing only its question, the answer `A ≠ B` landing on it (no) and the block with A's own route, then B's result, the same check unanswered, the answer `B = B` landing (yes) and the write into B.
-- Time order: A starts first, B starts later; A is tidying text, and its result arrives late.
+- This is a new constructed example, not Step 2's Transcribe. A is a Rewrite or Translate answer still composing, so it may move to the background; B is a new dictation. Step 2's A already finished as a Transcribe, and `Manager.Background` accepts only Rewrite and Translate.
+- The picture builds in order: the setup (A steps back while composing; B starts later; A's result arrives late), late A's box, the same-session check showing only its question, the answer `A ≠ B` landing on it (no) and the block with A's own route, then B's result, the same check unanswered, the answer `B = B` landing (yes) and the write into B.
+- Time order: A steps back to the background while still composing, B starts later, and A's result arrives late.
 - Amber marks the accepted result: session B's boxes turn amber when its check answers, together with `B = B` and the write into B. Blue only highlights the box that appears in the current phase.
 - First row: `A ≠ B`, so A does not write into B. A appears in its own result window and its saved results.
 - Second row: `B = B`, so B writes into its own result.
@@ -124,7 +125,7 @@ $$
 
 | Symbol | Meaning | Where it comes from |
 |---|---|---|
-| $r$ | The `run` carrying this result, the object for one dictation | The result's session |
+| $r$ | The `run` carrying this result, the object for one request (here A's rewrite answer) | The result's session |
 | $c$ | The `run` that owns this dictation's result now | B in this step |
 | $\operatorname{ended}(r)$ | The result's `run` has already ended | The current path's completion check |
 | $\operatorname{write}(r,c)$ | Whether the result can update B's result | The current path's identity check |
@@ -138,13 +139,13 @@ Equality means the same `run`, not merely the same string attached to a result, 
 | A | B | No | Do not write A |
 | B | B | Yes | Write B |
 
-A and B remain teaching stand-ins. The picture has no timing or performance numbers; its arrows show only a constructed arrival order.
+A and B remain teaching stand-ins; here A is a rewrite answer and B a new dictation. The picture has no timing or performance numbers; its arrows show only a constructed arrival order.
 
 ### The check in the source
 
 “B's result” is the teaching name for the current session's result, represented by the foreground snapshot. `Manager.update` receives the result's `run`. The current path requires `m.cur == r` and an unfinished run before updating and publishing the foreground snapshot. Otherwise it returns `false` without changing B's result. `Manager.end` performs the corresponding current-or-background identity check.
 
-A can register through `Background` while it composes text. It then updates its own `r.own` and publishes through `backgroundPub`, not B's foreground snapshot. Its history also uses A's own run ID. This example keeps Step 2's premises: clean-up succeeds and history is on. Late A therefore appears in its own result window and is saved rather than discarded.
+Only a Rewrite or Translate answer can register through `Background`, and only while `Composing` (`Voxt/internal/session/manager.go:243-253`). A Transcribe cannot move back, because its clean-up and delivery still own the foreground slot. So Step 3 starts a new pair instead of reusing Step 2's finished Transcribe. A, the background rewrite answer, updates its own `r.own` and publishes through `backgroundPub`, not B's foreground snapshot. Its history also uses A's own run ID. This example assumes clean-up succeeds and history is on. Late A therefore appears in its own result window and is saved rather than discarded.
 
 ### Next
 
