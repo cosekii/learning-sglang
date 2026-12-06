@@ -32,7 +32,7 @@ $$W=4\times8\times32=1{,}024,\qquad W/G=1{,}024/32=32$$
 
 ### 说明
 
-Tensor Parallelism（TP）拆分一次 attention 计算，Data Parallelism（DP）把不同请求分给 attention 组，Expert Parallelism（EP）把 MoE expert 分到不同 GPU。本书第 27 章第 3–6 步已经展示 DP Attention 如何收集激活做共享计算，第 29 章第 2–6 步已经跟随 token 走完 EP。它们可以在同一批 GPU 上重叠。
+node 是一台装有 GPU 的电脑，deployment 是服务这个模型的一批 GPU。Tensor Parallelism（TP）拆分一次 attention 计算，Data Parallelism（DP）把不同请求分给 attention 组，所以 TP × DP 数的是 attention GPU。Expert Parallelism（EP）把 MoE expert 分到同一些 GPU 上，所以 EP 不再增加硬件乘数。本书第 27 章第 3–6 步已经展示 DP Attention 如何收集激活做共享计算，第 29 章第 2–6 步已经跟随 token 走完 EP。
 
 ### 接下来
 
@@ -59,7 +59,7 @@ $$G_{\mathrm{attention}}=D\times T$$
 |---|---|---|
 | $G_{\mathrm{attention}}$ | 做 attention 的物理 GPU 数 | 本步的卡 |
 | $D$ | DP 请求组数 | 报告中的 DP8 |
-| $T$ | 一组内分担 attention 的 GPU 数 | 带 Sequence Parallelism 的 TP4 |
+| $T$ | 一组内分担 attention 的 GPU 数 | TP4 |
 
 ### 代入图上的数
 
@@ -69,7 +69,7 @@ $$G_{\mathrm{attention}}=8\times4=32$$
 
 ### 说明
 
-DP Attention 把不同请求分给不同 attention 组。本书第 27 章第 1–2 步对照了复制的请求历史和每请求独立的所有者。DeepSeek-V3 报告指定带 Sequence Parallelism 的 TP4 和 DP8，但没有描述 TP4 组内的 KV 布局。本步因此只按组标注 KV，不虚构组内每卡怎样分片。
+DP Attention 把不同请求分给不同 attention 组。本书第 27 章第 1–2 步对照了复制的请求历史和每请求独立的所有者。DeepSeek-V3 报告指定TP4 和 DP8，但没有描述 TP4 组内的 KV 布局。本步因此只按组标注 KV，不虚构组内每卡怎样分片。
 
 ### 接下来
 
@@ -83,9 +83,10 @@ DP Attention 把不同请求分给不同 attention 组。本书第 27 章第 1�
 
 ### 图上是什么
 
-- GPU 编号 g0–g31 保持原样。卡片变蓝，并出现一个 expert 编号范围。
-- 每张卡有八份原有 expert 实例。第 $i$ 张 GPU 放 E$8i$ 到 E$8i+7$。
-- g0 放 E0–E7，g31 放 E248–E255。GPU 和 expert 范围都不跨卡。
+- GPU 编号 g0–g31 保持原样。卡片变蓝，并出现一个构造的 expert 编号范围。
+- expert 实例是一张 GPU 上存储的一份 expert 副本。「原有」指加入冗余副本前的初始集合。
+- 每张卡有八份原有 expert 实例。构造编号让第 $i$ 张 GPU 对应 E$8i$ 到 E$8i+7$，用来展示计数。
+- 报告给出 EP32 和每卡八个原有 expert，但没有给 expert 编号到 GPU 的映射。构造的 g0 E0–E7 和 g31 E248–E255 只演示总数，不声称这是报告中的实际摆放。
 - 最后的计数不包括第 4 步加入的冗余 expert 副本。
 
 ### 公式 + 符号表
@@ -102,7 +103,7 @@ $$N_{\mathrm{original}}=E\times n$$
 
 $$N_{\mathrm{original}}=32\times8=256$$
 
-从 0 开始给 GPU 编号，第 $i$ 张卡的首个 expert 编号是 $8i$，末尾是 $8i+7$。代入 $i=31$ 得 E248–E255。32 段范围恰好覆盖 256 个位置，没有重叠。
+在构造编号中，从 0 开始给 GPU 编号，第 $i$ 张卡的首个 expert 编号是 $8i$，末尾是 $8i+7$。代入 $i=31$ 得 E248–E255。32 段构造范围恰好覆盖 256 个位置，没有重叠；报告支持总数，不支持这个特定排列。
 
 ### 说明
 
@@ -112,7 +113,7 @@ $$N_{\mathrm{original}}=32\times8=256$$
 
 第 4 步给每卡增加一个冗余 expert 位置，并用一个构造的热点 expert 演示副本怎样分担 token。
 
-出处：DeepSeek-V3 Technical Report v2 §3.4.1。编号范围和总数直接由 EP32 与每卡八个原有 expert 推导。
+出处：DeepSeek-V3 Technical Report v2 §3.4.1 给出 EP32 和每卡八个原有 expert。expert 编号范围是用于验算总数的构造标签，不是报告中的实际摆放。
 
 ## 第 4 步 · 给热点 expert 加副本
 
@@ -121,7 +122,7 @@ $$N_{\mathrm{original}}=32\times8=256$$
 ### 图上是什么
 
 - 左面板是构造负载例。g0 的原有 E7 起初有 12 个 token，g1 上还没有 E7 副本。
-- 随后 g1 出现冗余 E7′。构造的 12 个 token 变成每个副本各 6 个。
+- 随后 g1 出现冗余 E7′。撇号表示 E7 的额外副本，g1 仍保留原有的 E8–E15。构造的 12 个 token 变成每个副本各 6 个。
 - 蓝色表示原有 expert，橙色表示冗余副本。6 + 6 是本教学例选择的数字，不是报告测量，也不保证实际均分。
 - 右面板使用公开部署数量：32 张 GPU 各增加一个冗余 expert。256 份原有实例加 32 份冗余实例，总共 288 份。
 
@@ -147,7 +148,7 @@ $$L_0=L_1=12/2=6$$
 
 ### 说明
 
-报告根据在线部署统计选择高负载 expert，并定期调整，举例周期为 10 分钟。报告还描述在节点内重排 expert，尽量均衡负载而不增加跨节点 all-to-all 流量。这个重排过程没有在图上展开。
+报告统计在线请求中每个 expert 的负载，选择高负载 expert，并定期检查哪些热点需要副本。10 分钟是报告举的检查周期，不是固定保证。报告还描述在节点内重排 expert，尽量均衡负载而不增加跨节点 all-to-all 流量。这个重排过程没有在图上展开。
 
 ### 接下来
 
@@ -183,7 +184,7 @@ $$T_{\mathrm{dense}}=1,\qquad L_{\mathrm{TP}}=1-1=0$$
 
 ### 说明
 
-dense MLP 是没有路由 expert 的普通前馈块。报告在浅层 dense MLP 上使用 1 路 Tensor Parallelism，以省去 TP 通信。attention 仍使用带 Sequence Parallelism 的 TP4 和 DP8，MoE 仍使用 EP32。
+dense MLP 是没有路由 expert 的普通前馈块。「浅层」指前部层，报告没有给出具体层号。报告选择 TP1 来省去这些层的 TP 通信，没有把 TP1 写成所有 dense MLP 的通用规则。attention 仍使用 TP4 和 DP8，MoE 仍使用 EP32。
 
 ### 接下来
 
@@ -197,36 +198,37 @@ dense MLP 是没有路由 expert 的普通前馈块。报告在浅层 dense MLP 
 
 ### 图上是什么
 
-- prefill 和 decode 两柱共用一把尺。prefill 有 32 张 GPU，decode 有 320 张。
-- decode 有 40 个节点，每节点八张 GPU。attention 是带 Sequence Parallelism 的 TP4 加 DP80，MoE 是 EP320。
-- 表格保留 prefill 供对照。decode 每卡一个 expert，不再是 prefill 的八个原有一个冗余。
-- 320 张 decode GPU 中有 64 张负责冗余或 shared expert。它们属于这 320 张，不是新增硬件。
+- prefill 和 decode 两柱共用一把尺。它们是独立 GPU 集，所以这次对照不把两套数量相加。
+- 最小部署单元是报告中该阶段的最小部署。decode 有 40 个节点，每节点八张 GPU；attention 使用 TP4 和 DP80，MoE 使用 EP320。
+- 表格保留 prefill 供对照。每张 decode GPU 存一个 expert，它可以是原有、冗余或 shared expert。
+- shared expert 是每个 token 都使用的 expert，redundant expert 是热点 expert 的额外副本。数量账为 `256 个原有 + 64 个冗余或 shared = 320`；64 属于同 320 张 GPU，不是新增硬件。
 - 被否决的乘积是 `4 × 80 × 320 = 102,400`。正确的物理数量是 `4 × 80 = 320 = EP320`。
 
 ### 公式 + 符号表
 
-$$G_d=N_d\times8=T_d\times D_d=E_d,\qquad S=64/320$$
+$$G_d=N_d\times8=T_d\times D_d=E_d,\qquad N_{\mathrm{original}}+N_{\mathrm{redundant/shared}}=320$$
 
 | 符号 | 含义 | 从哪来 |
 |---|---|---|
 | $G_d$ | decode 物理 GPU 数 | 报告中的 40 个节点 |
 | $N_d$ | decode 节点数 | 40 |
-| $T_d$ | decode attention 的 tensor parallel 度 | 带 Sequence Parallelism 的 TP4 |
+| $T_d$ | decode attention 的 tensor parallel 度 | TP4 |
 | $D_d$ | decode attention 的 data parallel 度 | DP80 |
 | $E_d$ | decode expert parallel 度 | EP320 |
-| $S$ | 负责冗余或 shared expert 的 decode GPU 比例 | 320 中的 64 张 |
+| $N_{\mathrm{original}}$ | 原有 expert 数 | 第 3 步同模型的 256 个 |
+| $N_{\mathrm{redundant/shared}}$ | 负责冗余或 shared expert 的 GPU 数 | 报告中的 64 张 |
 
 ### 代入图上的数
 
 $$G_d=40\times8=320,\qquad4\times80=320,\qquad E_d=320$$
 
-$$4\times80\times320=102{,}400,\qquad S=64/320=20\%$$
+$$256+64=320,\qquad4\times80\times320=102{,}400$$
 
-20% 是硬件子集，不是性能测量。两柱表示 decode 的物理 GPU 数是 prefill 的十倍，不比较延迟或吞吐量。
+64 已经包含在 320 内，不能再加一次。两柱表示 decode 的物理 GPU 数是 prefill 的十倍，不比较延迟或吞吐量。
 
 ### 说明
 
-decode 把 shared expert 当作 routed expert。本章不展开这条路由规则、直接点对点 InfiniBand 传输、IBGDA、动态冗余或报告中的双 microbatch 探索。这些机制不改变本步的物理布局数量。
+decode 把 shared expert 当作 routed expert，也就是每个 token 都会选择它。本章不展开直接点对点 InfiniBand 传输、IBGDA、动态冗余或报告中的双 microbatch 探索。这些机制不改变本步的物理布局数量。
 
 ### 接下来
 
@@ -240,15 +242,15 @@ decode 把 shared expert 当作 routed expert。本章不展开这条路由规�
 
 ### 图上是什么
 
-- TP 拆一层的权重和计算。单层需要更多容量或共同计算时使用它，代价是 TP 通信。
-- DP Attention 拆请求和它们的 KV。它处理 KV 重复，后续共享层仍要交换激活。
-- EP 拆 MoE expert。它分摊 expert 权重，需要 dispatch 和 combine。
-- PP 拆连续模型层。它有 stage 间传输、填入和收尾气泡。本书第 30 章讲过这个机制，报告 §3.4 的部署没有点名 PP。
+- 一层放不进一张 GPU 时，TP 拆它的权重和计算，代价是 TP 通信。
+- 多卡重复保存 KV 时，DP Attention 拆请求和它们的 KV，后续共享层仍要交换激活。
+- expert 权重放不进一张 GPU 时，EP 拆 MoE expert，需要 dispatch 和 combine。
+- 模型必须跨节点时，PP 拆连续模型层。它有 stage 间传输、填入和收尾气泡。本书第 30 章讲过这个机制，报告 §3.4 的部署没有点名 PP。
 - 每一相填好一行。最后一帧复算物理数量：prefill `4 × 8 = 32 = EP32`，decode `4 × 80 = 320 = EP320`。
 
 ### 公式 + 符号表
 
-$$G_{\mathrm{physical}}=\sum_{j}\lvert U_j\rvert,\qquad G_{\mathrm{physical}}\neq T\times D\times E$$
+$$G_{\mathrm{physical}}=\left\lvert\bigcup_j U_j\right\rvert,\qquad G_{\mathrm{physical}}\neq T\times D\times E$$
 
 | 符号 | 含义 | 从哪来 |
 |---|---|---|

@@ -23,27 +23,27 @@
     captionZh: `TP${P.tp} 每组 ${P.tp} 张卡，DP${P.dp} 分成 ${P.dp} 组。`,
     title: 'Eight attention groups of four GPUs', titleZh: '八个 attention 组，每组四张卡',
     mobileTitle: '8 groups × 4 GPUs', mobileTitleZh: '8 组 × 4 张卡',
-    foot: 'TP4 with Sequence Parallelism + DP8 · KV shown at group scope.',
-    footZh: 'TP4 带 Sequence Parallelism，再加 DP8 · KV 按组标注。',
-    mobileFoot: 'TP4 + DP8 · KV at group scope.', mobileFootZh: 'TP4 + DP8 · KV 按组标注。',
+    foot: 'TP4 + DP8 · KV owner is shown per group, not per GPU inside a group.',
+    footZh: 'TP4 + DP8 · 只标每组的 KV 所有者，不标组内每卡。',
+    mobileFoot: 'KV owner: group, not inner GPU.', mobileFootZh: 'KV 按组，不标组内卡。',
     phaseCount: 4, desktopH: 710, phoneH: 900,
   }, {
     caption: `The same ${C.prefillGpus} GPUs each hold eight original experts: ${C.prefillOriginalExpertInstances} in total.`,
     captionZh: `同 ${C.prefillGpus} 张卡各放 ${P.originalExpertsPerGpu} 个原有 expert，共 ${C.prefillOriginalExpertInstances} 份。`,
     title: 'The same GPUs now hold experts', titleZh: '同一批 GPU 改放 expert',
     mobileTitle: 'Same GPUs · 256 experts', mobileTitleZh: '同批 GPU · 256 份 expert',
-    foot: 'EP32 · original experts only · redundant copies come next.',
-    footZh: 'EP32 · 只算原有 expert · 冗余副本在下一步加入。',
-    mobileFoot: 'Original experts · copies come next.', mobileFootZh: '原有 expert · 下步加副本。',
+    foot: 'Constructed ID ranges · reported count: eight original experts per GPU.',
+    footZh: '编号范围是构造例 · 报告数量是每卡八个原有 expert。',
+    mobileFoot: 'IDs constructed · count reported.', mobileFootZh: '编号构造 · 数量来自报告。',
     phaseCount: 4, desktopH: 710, phoneH: 900,
   }, {
     caption: `One redundant expert per GPU adds ${C.prefillRedundantInstances} copies, balancing busy experts.`,
     captionZh: `每卡多放 ${P.redundantExpertsPerGpu} 个冗余 expert，新增 ${C.prefillRedundantInstances} 份，分担热点。`,
     title: 'Add copies for busy experts', titleZh: '给热点 expert 加副本',
     mobileTitle: '32 redundant copies', mobileTitleZh: '32 份冗余副本',
-    foot: 'Reported expert counts · 12-token load is constructed · adjustment example: every 10 min.',
-    footZh: 'expert 数量来自报告 · 12-token 负载是构造例 · 调整周期举例为 10 分钟。',
-    mobileFoot: 'Load is constructed · counts are reported.', mobileFootZh: '负载是构造例 · 数量来自报告。',
+    foot: 'Reported counts · constructed load · busy-expert review every 10 min is an example.',
+    footZh: '数量来自报告 · 负载是构造例 · 每 10 分钟检查热点是报告举例。',
+    mobileFoot: 'Load constructed · 10-min review is an example.', mobileFootZh: '负载构造 · 10 分钟检查是举例。',
     phaseCount: 4, desktopH: 700, phoneH: 900,
   }, {
     caption: `Shallow dense MLPs use TP${P.denseTp}, so they need no TP communication.`,
@@ -59,13 +59,13 @@
     captionZh: `decode 的 ${C.decodeGpus} 张卡同时属于 TP${D.tp}、DP${D.dp} 和 EP${D.ep}。`,
     title: 'Decode reuses 320 GPUs the same way', titleZh: 'decode 也复用同 320 张 GPU',
     mobileTitle: 'Decode · 320 shared GPUs', mobileTitleZh: 'decode · 320 张共享 GPU',
-    foot: 'Separate reported prefill and decode units · bar length uses one GPU scale.',
-    footZh: '报告把 prefill 和 decode 分开部署 · 柱长共用一把 GPU 尺。',
-    mobileFoot: 'One GPU scale · no timing claim.', mobileFootZh: '共用 GPU 尺 · 不讲快慢。',
+    foot: 'Minimum unit = smallest deployment for that phase · this comparison does not sum the units.',
+    footZh: '最小单元 = 该阶段最小部署 · 本次对照不把两套相加。',
+    mobileFoot: 'Two units · not summed here.', mobileFootZh: '两套部署 · 这里不相加。',
     phaseCount: 5, desktopH: 700, phoneH: 850,
   }, {
-    caption: 'Count physical GPUs by deployment groups, not by multiplying layout names.',
-    captionZh: '按实际部署组数 GPU，别把不同分工的名字相乘。',
+    caption: 'Count each physical GPU once: attention and MoE can share it.',
+    captionZh: '每张物理 GPU 只数一次：attention 和 MoE 可以共用。',
     title: 'Choose by the object that needs splitting', titleZh: '按需要拆分的对象选择布局',
     mobileTitle: 'Split objects · count hardware', mobileTitleZh: '拆分对象 · 数物理卡',
     foot: 'Selection map from zero-to-sglang §6 · PP comes from Ch. 30, not report §3.4.',
@@ -122,10 +122,10 @@
   const tpRanks = Array.from({ length: P.tp }, (_, i) => i);
   const layerActive = (index: number) => phase === index || (phase >= 3 && index === 2);
   const strategyRows = [
-    { id: 'TP', splits: 'one layer’s weights + compute', splitsZh: '一层的权重和计算', use: 'layer too large', useZh: '单层放不下', cost: 'TP communication', costZh: 'TP 通信' },
-    { id: 'DP Attention', splits: 'requests + their KV', splitsZh: '请求和它们的 KV', use: 'duplicated KV', useZh: 'KV 重复', cost: 'activation exchange', costZh: '激活交换' },
-    { id: 'EP', splits: 'MoE experts', splitsZh: 'MoE expert', use: 'expert weights', useZh: 'expert 权重', cost: 'dispatch + combine', costZh: 'dispatch + combine' },
-    { id: 'PP', splits: 'consecutive layers', splitsZh: '连续模型层', use: 'model across nodes', useZh: '模型跨节点', cost: 'fill + drain bubbles', costZh: '填入和收尾气泡' },
+    { id: 'TP', splits: 'one layer’s weights + compute', splitsZh: '一层的权重和计算', use: 'one layer does not fit on one GPU', useZh: '一层放不进一张 GPU', cost: 'TP communication', costZh: 'TP 通信' },
+    { id: 'DP Attention', splits: 'requests + their KV', splitsZh: '请求和它们的 KV', use: 'duplicate KV', useZh: 'KV 重复', cost: 'activation exchange', costZh: '激活交换' },
+    { id: 'EP', splits: 'MoE experts', splitsZh: 'MoE expert', use: 'expert weights do not fit on one GPU', useZh: 'expert 权重放不进一张 GPU', cost: 'dispatch + combine', costZh: 'dispatch + combine' },
+    { id: 'PP', splits: 'consecutive layers', splitsZh: '连续模型层', use: 'model must span nodes', useZh: '模型必须跨节点', cost: 'fill + drain bubbles', costZh: '填入和收尾气泡' },
   ];
 </script>
 
@@ -136,11 +136,12 @@
       <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
 
       {#if step === 0}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Prefill · attention + MoE', 'prefill · attention 和 MoE') : t('DeepSeek-V3 prefill · one deployment, two model parts', 'DeepSeek-V3 prefill · 一套部署，两个模型部分')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('physical deployment', '实际部署')} <tspan fill="var(--eos)">■</tspan> {t('rejected calculation', '被否决的计算')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('DeepSeek-V3 = model · node = computer', 'DeepSeek-V3 = 模型 · node = 一台电脑') : t('DeepSeek-V3 = the model being served · node = one computer with GPUs', 'DeepSeek-V3 = 正在服务的模型 · node = 一台装有 GPU 的电脑')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{t('deployment = the GPUs serving the model', 'deployment = 服务这个模型的 GPU')}</text>
+        <text x={phone ? 18 : 30} y="110" class="tiny">{phone ? 'TP attention · DP requests · EP experts' : `TP: ${t('split attention', '拆 attention')} · DP: ${t('split requests', '拆请求')} · EP: ${t('split experts', '拆 expert')}`}</text>
 
-        <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 320} height={phone ? 250 : 430} rx="10" fill="var(--bg)" stroke="var(--line)" />
-        <text x={phone ? 34 : 46} y="150" class="small strong">{t('NAIVE LABEL PRODUCT', '把布局名字直接相乘')}</text>
+        <rect x={phone ? 18 : 30} y="130" width={phone ? 264 : 320} height={phone ? 250 : 430} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 34 : 46} y="150" class="small strong" fill="var(--eos)">{t('NAIVE LABEL PRODUCT', '把布局名字直接相乘')}</text>
         <text x={phone ? 34 : 46} y="182" class="tiny">{t('Different model parts, same hardware', '不同模型部分，同一批硬件')}</text>
         <text data-naive-count x={phone ? 150 : 190} y={phone ? 245 : 275} text-anchor="middle" class="equation" fill="var(--eos)">TP{P.tp} × DP{P.dp} × EP{P.ep}</text>
         <text x={phone ? 150 : 190} y={phone ? 285 : 325} text-anchor="middle" class="equation" fill="var(--eos)">= {C.prefillNaiveProduct.toLocaleString()} {t('GPUs', '张 GPU')}</text>
@@ -150,8 +151,8 @@
           <text x={phone ? 150 : 190} y={phone ? 350 : 425} text-anchor="middle" class="small strong" fill="var(--eos)">{t('REJECTED', '否决')}</text>
         </g>
 
-        <rect x={phone ? 18 : 370} y={phone ? 395 : 120} width={phone ? 264 : 320} height={phone ? 330 : 430} rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
-        <text x={phone ? 34 : 386} y={phone ? 425 : 150} class="small strong">{t('PHYSICAL DEPLOYMENT', '实际物理部署')}</text>
+        <rect x={phone ? 18 : 370} y={phone ? 395 : 130} width={phone ? 264 : 320} height={phone ? 330 : 430} rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 386} y={phone ? 425 : 150} class="small strong" fill="var(--accent)">{t('PHYSICAL DEPLOYMENT', '实际物理部署')}</text>
         <text x={phone ? 34 : 386} y={phone ? 453 : 182} class="tiny">{P.nodes} {t('nodes', '个节点')} × {P.gpusPerNode} {t('GPUs per node', '张卡每节点')} = {C.prefillGpus}</text>
         <g data-layout-role={phase >= 2 ? 'attention-and-moe' : phase >= 1 ? 'attention' : 'nodes'}>
           {#each gpuIds as id}
@@ -173,6 +174,7 @@
       {#if step === 1}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('DP8 groups · TP4 GPUs per group', 'DP8 分组 · 每组 TP4 张卡') : t('DP8 separates requests · TP4 shares each group’s attention work', 'DP8 分开请求 · TP4 让每组四张卡分担 attention')}</text>
         <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('one attention group', '一个 attention 组')} · {t('dashed = not grouped yet', '虚线 = 尚未分组')}</text>
+        <text x={phone ? 18 : 30} y="110" class="tiny">{phone ? t('KV: group owner · inner GPU not shown', 'KV 按组 · 组内卡未画') : t('KV owner = DP group · placement among its four GPUs is not shown', 'KV 所有者 = DP 组 · 不展示组内四卡怎么放')}</text>
         {#each dpGroups as group}
           {@const cardX = (phone ? 18 : 38) + (group % (phone ? 2 : 4)) * (phone ? 138 : 167)}
           {@const cardY = (phone ? 140 : 150) + Math.floor(group / (phone ? 2 : 4)) * (phone ? 165 : 225)}
@@ -197,7 +199,8 @@
 
       {#if step === 2}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('EP32 · 8 original experts per GPU', 'EP32 · 每卡 8 个原有 expert') : t('EP32 distributes original experts over the same 32 physical GPUs', 'EP32 把原有 expert 分到同 32 张物理 GPU')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('original expert instances', '原有 expert 实例')} · {t('GPU IDs stay fixed', 'GPU 编号不变')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {phone ? t('instance = stored copy · original = before copies', '实例 = 存一份 · 原有 = 加副本前') : t('instance = one stored copy · original = before redundant copies', '实例 = 一份存储副本 · 原有 = 加冗余之前')}</text>
+        <text x={phone ? 18 : 30} y="110" class="tiny">{t('Constructed expert IDs · counts come from the report', 'expert 编号是构造例 · 数量来自报告')}</text>
         {#each gpuIds as id}
           {@const columns = phone ? 4 : 8}
           {@const cardW = phone ? 60 : 75}
@@ -225,6 +228,7 @@
         <rect data-redundant-copy x={phone ? 34 : 46} y={phone ? 335 : 355} width={phone ? 232 : 288} height={phone ? 85 : 100} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
         <text x={phone ? 46 : 62} y={phone ? 365 : 390} class="small strong">g1 · E7′ · {t('redundant', '冗余')}</text>
         <text data-copy-load x={phone ? 46 : 62} y={phone ? 398 : 430} class="result">{phase >= 2 ? `${SPLIT} ${t('tokens', '个 token')}` : phase >= 1 ? t('copy ready', '副本就绪') : t('not placed', '尚未放置')}</text>
+        <text x={phone ? 34 : 46} y={phone ? 458 : 485} class="tiny">g1 {t('keeps E8–E15 · E7′ = copy of E7', '保留 E8–E15 · E7′ = E7 的副本')}</text>
 
         <rect x={phone ? 18 : 370} y={phone ? 500 : 130} width={phone ? 264 : 320} height={phone ? 300 : 400} rx="10" fill="var(--bg)" stroke="var(--line)" />
         <text x={phone ? 34 : 386} y={phone ? 530 : 160} class="small strong">{t('REPORTED DEPLOYMENT', '公开部署数量')}</text>
@@ -238,7 +242,7 @@
 
       {#if step === 4}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('dense MLP = ordinary feed-forward block', 'dense MLP = 普通前馈块') : t('dense MLP = an ordinary feed-forward block, without routed experts', 'dense MLP = 普通前馈块，没有路由 expert')}</text>
-        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('layer being inspected', '正在查看的层')} · {t('same physical GPUs', '同一批物理 GPU')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {phone ? t('shallow = early layers · blue = current', 'shallow = 前部层 · 蓝色 = 当前') : t('shallow = early layers · indices not reported · blue = current row', 'shallow = 前部层 · 报告未给层号 · 蓝色 = 当前行')}</text>
         <rect data-layer-row="attention" x={phone ? 18 : 30} y="130" width={phone ? 264 : 660} height={phone ? 170 : 120} rx="9" fill={layerActive(0) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={layerActive(0) ? 'var(--accent)' : 'var(--line)'} />
         <text x={phone ? 34 : 46} y="160" class="small strong">ATTENTION</text>
         <text data-attention-layout x={phone ? 34 : 480} y="160" class="result">TP{P.tp} + DP{P.dp}</text>
@@ -271,7 +275,7 @@
       {/if}
 
       {#if step === 5}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Prefill and decode deploy separately', 'prefill 和 decode 分开部署') : t('The report uses separate minimum deployment units for prefill and decode', '报告让 prefill 和 decode 使用分开的最小部署单元')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Two separate units · not summed here', '两套独立部署 · 这里不相加') : t('Prefill and decode use separate GPU sets · this comparison does not sum them', 'prefill 和 decode 使用独立 GPU 集 · 本次对照不相加')}</text>
         <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('physical GPUs · both bars use the same scale', '物理 GPU · 两柱同尺')}</text>
         <text x={phone ? 18 : 30} y="140" class="small strong">prefill</text>
         <rect data-prefill-bar x={phone ? 85 : 160} y="120" width={C.prefillGpus / C.decodeGpus * (phone ? 200 : 480)} height="30" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -295,13 +299,15 @@
         <text x={phone ? 34 : 46} y="440" class="small">MoE</text>
         <text x={phone ? 155 : 360} y="440" class="small" opacity={phase >= 3 ? 1 : 0}>EP{P.ep}</text>
         <text data-decode-moe x={phone ? 230 : 550} y="440" class="small" opacity={phase >= 3 ? 1 : 0}>EP{D.ep}</text>
-        <text x={phone ? 34 : 46} y="490" class="small">{t('experts / GPU', 'expert / 卡')}</text>
+        <text x={phone ? 34 : 46} y="490" class="small">{t('stored experts / GPU', '存储 expert / 卡')}</text>
         <text x={phone ? 155 : 360} y="490" class="small" opacity={phase >= 3 ? 1 : 0}>{P.originalExpertsPerGpu} + {P.redundantExpertsPerGpu}</text>
         <text data-decode-experts x={phone ? 230 : 550} y="490" class="small" opacity={phase >= 3 ? 1 : 0}>{D.expertsPerGpu}</text>
-        <text data-decode-specialists x={W / 2} y={phone ? 550 : 535} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{phone ? `${D.redundantOrSharedGpus} / ${C.decodeGpus} = ${C.decodeRedundantOrSharedPercent}% · ${t('redundant + shared', '冗余或 shared')}` : `${t('decode:', 'decode：')} ${D.redundantOrSharedGpus} / ${C.decodeGpus} = ${C.decodeRedundantOrSharedPercent}% ${t('hold redundant or shared experts', '负责冗余或 shared expert')}`}</text>
+        <text x={W / 2} y="525" text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{phone ? t('shared = every token · redundant = extra copy', 'shared = 每 token 都用 · redundant = 额外副本') : t('shared = used by every token · redundant = extra busy-expert copy', 'shared = 每个 token 都用 · redundant = 热点额外副本')}</text>
+        <text data-decode-specialists x={W / 2} y={phone ? 555 : 555} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{phone ? `${C.prefillOriginalExpertInstances} original + ${D.redundantOrSharedGpus} redundant/shared = ${C.decodeGpus}` : `decode · ${C.prefillOriginalExpertInstances} original + ${D.redundantOrSharedGpus} redundant/shared = ${C.decodeGpus} · ${D.redundantOrSharedGpus} ${t('included, not extra', '包含在内，不是新增')}`}</text>
+        {#if phone}<text x={W / 2} y="580" text-anchor="middle" class="tiny" opacity={phase >= 4 ? 1 : 0}>{D.redundantOrSharedGpus} / {C.decodeGpus} · {t('included, not extra', '包含在内，不是新增')}</text>{/if}
         <text data-decode-naive x={W / 2} y={phone ? 615 : 580} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>TP{D.tp} × DP{D.dp} × EP{D.ep} = {C.decodeNaiveProduct.toLocaleString()} ≠ {C.decodeGpus}</text>
         <text data-decode-equality x={W / 2} y={phone ? 675 : 625} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>TP{D.tp} × DP{D.dp} = {C.decodeAttentionGpus} = EP{D.ep}</text>
-        <text x={W / 2} y={phone ? 755 : 665} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('How should you count a mixed deployment?', '组合部署应该怎样数 GPU？')}</text>
+        <text x={W / 2} y={phone ? 755 : 665} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('How do we choose layouts and count each GPU once?', '怎样选择布局，又让每张 GPU 只数一次？')}</text>
       {/if}
 
       {#if step === 6}
@@ -315,19 +321,21 @@
         {/if}
         {#each strategyRows as row, i}
           {@const y = (phone ? 150 : 150) + i * (phone ? 120 : 95)}
-          <rect data-strategy-row={row.id} x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 100 : 75} rx="8" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} />
+          <rect data-strategy-row={row.id} x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 110 : 75} rx="8" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} />
           <text x={phone ? 34 : 46} y={y + (phone ? 26 : 43)} class="small strong">{row.id}</text>
-          <text x={phone ? 34 : 170} y={y + (phone ? 52 : 43)} class="small" opacity={phase > i ? 1 : 0}>{t(row.splits, row.splitsZh)}</text>
+          <text x={phone ? 34 : 170} y={y + (phone ? 48 : 43)} class="small" opacity={phase > i ? 1 : 0}>{t(row.splits, row.splitsZh)}</text>
           {#if !phone}
-            <text x="400" y={y + 43} class="small" opacity={phase > i ? 1 : 0}>{t(row.use, row.useZh)}</text>
+            <text x="400" y={y + (['TP', 'EP'].includes(row.id) ? 32 : 43)} class="small" opacity={phase > i ? 1 : 0}>{row.id === 'TP' ? t('one layer', '一层') : row.id === 'EP' ? t('expert weights', 'expert 权重') : t(row.use, row.useZh)}</text>
+            {#if ['TP', 'EP'].includes(row.id)}<text x="400" y={y + 56} class="tiny" opacity={phase > i ? 1 : 0}>{row.id === 'TP' ? t('does not fit on one GPU', '放不进一张 GPU') : t('do not fit on one GPU', '放不进一张 GPU')}</text>{/if}
             <text x="560" y={y + 43} class="small" opacity={phase > i ? 1 : 0}>{t(row.cost, row.costZh)}</text>
           {:else}
-            <text x="34" y={y + 79} class="tiny" opacity={phase > i ? 1 : 0}>{t(row.use, row.useZh)} · {t(row.cost, row.costZh)}</text>
+            <text x="34" y={y + 72} class="tiny" opacity={phase > i ? 1 : 0}>{t(row.use, row.useZh)}</text>
+            <text x="34" y={y + 95} class="tiny" opacity={phase > i ? 1 : 0}>{t(row.cost, row.costZh)}</text>
           {/if}
         {/each}
         <text data-final-prefill x={W / 2} y={phone ? 660 : 580} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>prefill · TP{P.tp} × DP{P.dp} = {C.prefillAttentionGpus} = EP{P.ep}</text>
         <text data-final-decode x={W / 2} y={phone ? 710 : 630} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>decode · TP{D.tp} × DP{D.dp} = {C.decodeAttentionGpus} = EP{D.ep}</text>
-        <text x={W / 2} y={phone ? 760 : 680} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('Count physical deployment groups, not layout names.', '数实际部署组，不把布局名字相乘。')}</text>
+        <text x={W / 2} y={phone ? 760 : 680} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{phone ? t('One GPU set counted once · attention + MoE share it', '同一 GPU 集只数一次 · attention 和 MoE 同集') : t('Count each physical GPU set once · attention and MoE share a set here.', '每个物理 GPU 集只数一次 · 这里 attention 和 MoE 同集。')}</text>
         <text data-chapter-close x={W / 2} y={phone ? 810 : 730} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Different layers can reuse the same GPUs.', '不同层可以复用同一批 GPU。')}</text>
       {/if}
 

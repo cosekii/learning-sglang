@@ -32,7 +32,7 @@ The naive product invents 32 times as many GPUs. It is wrong because the labels 
 
 ### Background
 
-Tensor Parallelism (TP) splits computation inside an attention operation. Data Parallelism (DP) assigns different requests to attention groups. Expert Parallelism (EP) distributes MoE experts. Ch. 27 Steps 3–6 showed DP Attention gathering activations for shared computation; Ch. 29 Steps 2–6 followed tokens through EP. These layouts can overlap on one set of GPUs.
+A node is one computer with GPUs. A deployment is the set of GPUs serving the model. Tensor Parallelism (TP) splits computation inside an attention operation, and Data Parallelism (DP) assigns different requests to attention groups, so TP × DP counts attention GPUs. Expert Parallelism (EP) distributes MoE experts on those same GPUs, so EP does not add another hardware multiplier. Ch. 27 Steps 3–6 showed DP Attention gathering activations for shared computation; Ch. 29 Steps 2–6 followed tokens through EP.
 
 ### Next
 
@@ -59,7 +59,7 @@ $$G_{\mathrm{attention}}=D\times T$$
 |---|---|---|
 | $G_{\mathrm{attention}}$ | Physical GPUs doing attention | The cards on this slide |
 | $D$ | DP request groups | DP8 from the report |
-| $T$ | GPUs sharing attention within one group | TP4 with Sequence Parallelism |
+| $T$ | GPUs sharing attention within one group | TP4 |
 
 ### The numbers on the stage
 
@@ -69,7 +69,7 @@ Group $i$ owns IDs $4i$ through $4i+3$, using zero-based $i$. Group 0 therefore 
 
 ### Background
 
-DP Attention gives different requests to different attention groups. Ch. 27 Steps 1–2 contrasted replicated request histories with a separate owner for each request. The DeepSeek-V3 report specifies TP4 with Sequence Parallelism and DP8, but it does not describe the KV layout inside one TP4 group. This slide therefore keeps KV at group scope and does not invent per-GPU sharding.
+DP Attention gives different requests to different attention groups. Ch. 27 Steps 1–2 contrasted replicated request histories with a separate owner for each request. The DeepSeek-V3 report specifies TP4 and DP8, but it does not describe the KV layout inside one TP4 group. This slide therefore keeps KV at group scope and does not invent per-GPU sharding.
 
 ### Next
 
@@ -83,9 +83,10 @@ Sources: DeepSeek-V3 Technical Report v2 §3.4.1; zero-to-sglang Part III Chapte
 
 ### On the stage
 
-- The GPU IDs g0–g31 retain their identities. Their cards turn blue and gain an expert range.
-- Each card contains eight original expert instances. GPU $i$ holds E$8i$ through E$8i+7$.
-- g0 holds E0–E7, and g31 holds E248–E255. No GPU or expert range crosses into another card.
+- The GPU IDs g0–g31 retain their identities. Their cards turn blue and gain a constructed expert-ID range.
+- An expert instance is one stored copy of an expert on a GPU. "Original" means the initial set before redundant copies.
+- Each card contains eight original expert instances. The constructed IDs use E$8i$ through E$8i+7$ on GPU $i$ to make the arithmetic visible.
+- The report supplies EP32 and eight original experts per GPU, but no expert-ID-to-GPU mapping. The constructed g0 E0–E7 and g31 E248–E255 ranges illustrate the count without claiming a reported placement.
 - The final count excludes the redundant expert copies that Step 4 adds.
 
 ### Formula and symbols
@@ -102,7 +103,7 @@ $$N_{\mathrm{original}}=E\times n$$
 
 $$N_{\mathrm{original}}=32\times8=256$$
 
-For zero-based GPU $i$, the first expert index is $8i$ and the last is $8i+7$. Setting $i=31$ gives E248–E255. All 32 ranges cover 256 positions exactly once.
+For zero-based GPU $i$ in the constructed labeling, the first expert index is $8i$ and the last is $8i+7$. Setting $i=31$ gives E248–E255. The 32 constructed ranges cover 256 positions exactly once; the report supports the total, not this permutation.
 
 ### Background
 
@@ -112,7 +113,7 @@ Ch. 29 Steps 2–6 followed activations through dispatch, selected expert comput
 
 Step 4 adds one redundant expert slot per GPU and follows a constructed busy expert as a copy shares its tokens.
 
-Sources: DeepSeek-V3 Technical Report v2 §3.4.1. The expert ranges and totals come directly from EP32 and eight original experts per GPU.
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1 supplies EP32 and eight original experts per GPU. The expert-ID ranges are constructed labels for the resulting count, not a reported placement.
 
 ## Step 4 · Add copies for busy experts
 
@@ -121,7 +122,7 @@ Sources: DeepSeek-V3 Technical Report v2 §3.4.1. The expert ranges and totals c
 ### On the stage
 
 - The left panel is a constructed load example. g0's original E7 begins with 12 tokens; g1 has no E7 copy yet.
-- A redundant E7′ then appears on g1. The constructed 12-token load becomes 6 tokens on each copy.
+- A redundant E7′ then appears on g1. The prime means an extra copy of E7, and g1 keeps its original E8–E15. The constructed 12-token load becomes 6 tokens on each copy.
 - Blue marks the original expert, and orange marks the redundant copy. The 6 + 6 split is chosen for this teaching example, not measured or guaranteed by the report.
 - The right panel uses reported deployment counts: 32 GPUs each gain one redundant expert. The 256 original instances plus 32 redundant instances give 288 total instances.
 
@@ -147,7 +148,7 @@ The deployment adds expert copies without adding physical GPUs. The constructed 
 
 ### Background
 
-The report selects high-load experts from online deployment statistics and adjusts them periodically. It gives ten minutes as an example interval. It also describes rearranging experts within a node to balance load without increasing cross-node all-to-all traffic. That rearrangement is not drawn here.
+The report counts expert load from live requests, selects high-load experts and periodically reviews which busy experts receive copies. Ten minutes is its example review interval, not a guaranteed fixed period. It also describes rearranging experts within a node to balance load without increasing cross-node all-to-all traffic. That rearrangement is not drawn here.
 
 ### Next
 
@@ -183,7 +184,7 @@ The zero applies to TP communication inside the shallow dense MLP. It does not s
 
 ### Background
 
-A dense MLP is an ordinary feed-forward block without routed experts. The report chooses one-way Tensor Parallelism for shallow dense MLPs to save TP communication. Attention still uses TP4 with Sequence Parallelism and DP8, while MoE still uses EP32.
+A dense MLP is an ordinary feed-forward block without routed experts. "Shallow" means early layers; the report does not give exact layer indices. It chooses TP1 for these layers to save TP communication, rather than stating a general rule for every dense MLP. Attention still uses TP4 and DP8, while MoE still uses EP32.
 
 ### Next
 
@@ -197,36 +198,37 @@ Sources: DeepSeek-V3 Technical Report v2 §3.4.1.
 
 ### On the stage
 
-- The prefill and decode bars share one scale. Prefill has 32 GPUs, and decode has 320.
-- Decode has 40 nodes of eight GPUs. Its attention layout is TP4 with Sequence Parallelism and DP80; its MoE layout is EP320.
-- The table keeps prefill visible for comparison. Decode has one expert per GPU instead of prefill's eight original plus one redundant expert.
-- Sixty-four of the 320 decode GPUs hold redundant or shared experts. They belong to the 320 and are not additional hardware.
+- The prefill and decode bars share one scale. They are separate GPU sets, so the comparison does not add them.
+- A minimum deployment unit is the smallest reported deployment for that phase. Decode has 40 nodes of eight GPUs; attention uses TP4 and DP80, and MoE uses EP320.
+- The table keeps prefill visible for comparison. Each decode GPU stores one expert, whose kind can be original, redundant or shared.
+- A shared expert is used by every token. A redundant expert is an extra copy of a busy expert. The account is `256 original + 64 redundant/shared = 320`; the 64 belong to the same 320 GPUs and are not additional hardware.
 - The rejected product is `4 × 80 × 320 = 102,400`. The correct physical count is `4 × 80 = 320 = EP320`.
 
 ### Formula and symbols
 
-$$G_d=N_d\times8=T_d\times D_d=E_d,\qquad S=64/320$$
+$$G_d=N_d\times8=T_d\times D_d=E_d,\qquad N_{\mathrm{original}}+N_{\mathrm{redundant/shared}}=320$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $G_d$ | Physical decode GPUs | Forty nodes in the report |
 | $N_d$ | Decode nodes | Forty |
-| $T_d$ | Decode attention tensor-parallel degree | TP4 with Sequence Parallelism |
+| $T_d$ | Decode attention tensor-parallel degree | TP4 |
 | $D_d$ | Decode attention data-parallel degree | DP80 |
 | $E_d$ | Decode expert-parallel degree | EP320 |
-| $S$ | Share of decode GPUs holding redundant or shared experts | Sixty-four of 320 |
+| $N_{\mathrm{original}}$ | Original experts | Step 3's 256 for the same model |
+| $N_{\mathrm{redundant/shared}}$ | GPUs hosting redundant or shared experts | Sixty-four in the report |
 
 ### The numbers on the stage
 
 $$G_d=40\times8=320,\qquad4\times80=320,\qquad E_d=320$$
 
-$$4\times80\times320=102{,}400,\qquad S=64/320=20\%$$
+$$256+64=320,\qquad4\times80\times320=102{,}400$$
 
-The 20% is a hardware subset, not a performance measurement. The bars show ten times as many decode GPUs as prefill GPUs; they do not compare latency or throughput.
+The 64 are included in the 320, not added to it. The bars show ten times as many decode GPUs as prefill GPUs; they do not compare latency or throughput.
 
 ### Background
 
-Decode treats the shared expert as a routed expert. This chapter does not expand that routing rule, direct point-to-point InfiniBand transfers, IBGDA, dynamic redundancy or the report's two-microbatch exploration. Those mechanisms do not change the physical layout counts shown here.
+Decode treats the shared expert as a routed expert, which means every token selects it. This chapter does not expand direct point-to-point InfiniBand transfers, IBGDA, dynamic redundancy or the report's two-microbatch exploration. Those mechanisms do not change the physical layout counts shown here.
 
 ### Next
 
@@ -240,15 +242,15 @@ Sources: DeepSeek-V3 Technical Report v2 §3.4.2.
 
 ### On the stage
 
-- TP splits one layer's weights and computation. It fits a layer that needs more capacity or shared computation, at the cost of TP communication.
-- DP Attention splits requests and their KV. It addresses duplicated KV, while activations still need to move for shared layers.
-- EP splits MoE experts. It distributes expert weights and requires dispatch and combine.
-- PP splits consecutive layers. Its costs include stage transfers and fill and drain bubbles. Ch. 30 covered this mechanism; the report's deployment in §3.4 does not name PP.
+- TP splits one layer's weights and computation when one layer does not fit on one GPU, at the cost of TP communication.
+- DP Attention splits requests and their KV when the same KV repeats across GPUs, while activations still need to move for shared layers.
+- EP splits MoE experts when expert weights do not fit on one GPU and requires dispatch and combine.
+- PP splits consecutive layers when the model must span nodes. Its costs include stage transfers and fill and drain bubbles. Ch. 30 covered this mechanism; the report's deployment in §3.4 does not name PP.
 - Each phase fills one row. The last frame repeats the physical counts: prefill `4 × 8 = 32 = EP32`, decode `4 × 80 = 320 = EP320`.
 
 ### Formula and symbols
 
-$$G_{\mathrm{physical}}=\sum_{j}\lvert U_j\rvert,\qquad G_{\mathrm{physical}}\neq T\times D\times E$$
+$$G_{\mathrm{physical}}=\left\lvert\bigcup_j U_j\right\rvert,\qquad G_{\mathrm{physical}}\neq T\times D\times E$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
