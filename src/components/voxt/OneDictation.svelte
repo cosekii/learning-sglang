@@ -17,7 +17,7 @@
     caption: 'One key press starts session A. A travels with the sentence to text and history.',
     captionZh: '按一下键启动 session A。A 跟着这句话，一路到屏幕文字和保存记录。',
   }, {
-    caption: 'A rewrite answer A stepped back; B is a new dictation. Late A keeps its own window, B is written.',
+    caption: 'Rewrite answer A stepped back; B is a new dictation. Late A keeps its own window, B is written.',
     captionZh: '改写答案 A 让到后台，B 是新听写。晚到的 A 回自己的小窗，B 写进 B。',
   }, {
     caption: 'New example: A is a Transcribe again. Cancel it; a late result, recognized or tidied, is checked and not delivered.',

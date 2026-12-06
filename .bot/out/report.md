@@ -8124,3 +8124,4 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：视觉门仍开；按 direction 下一可编辑单元仍是 **Voxt-64（Ch.24 Step 4 1.6 s→5 min）**，随后 Voxt-65、Voxt-66，再 67→72。
 
 **本轮总结（≤5 行）**：lane d 补 Voxt-63：Step 4 桌面／手机舞台加可见的「新例子：A 是一次听写」，中文 deep 去掉「只有听写有识别整理」的排他，MDX 把 `run` 改称一次请求并区分台上 `A ≠ B` 与 deep 的 `write(r,c)`，Step 3 台上改用「模型还在写」并在 deep 连到 `Composing`。新矩阵覆盖英中桌面与中文 390 × Steps 3／4 × 直开与前一步进入 = 12 runs、`failures=[]`；build 97 页、transcript 0 flags、readability／deep-check 1／zh-check／mobile 全过。视觉 #4／#5 与截图 R6 仍 unrun，本章未按完成验收；下一单元 Voxt-64。
+- **2026-12-05 复审收尾**：Step 3 caption 的 `A rewrite answer A stepped back` 去重改为 `Rewrite answer A stepped back; B is a new dictation.`，重生成 Ch.1 transcript；build 97 页、readability 6 步 0 问题。视觉 #4／#5 与截图 R6 仍 unrun，Voxt-63 继续开放。
