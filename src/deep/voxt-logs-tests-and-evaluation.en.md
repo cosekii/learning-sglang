@@ -130,7 +130,7 @@ The open band quotes sources, not guesses: the eval doc's not-measured list name
 
 ### Next
 
-Step 7 draws that last layer: how far a change has travelled — merged code, a beta, a stable release, a real Mac.
+Step 7 shows four independent distribution states — merged code, a beta, a stable release, a real Mac — and what each proves and does not prove.
 
 ## Step 7 · The release ladder: merged is not enough
 
@@ -153,7 +153,7 @@ Merged code with no release is not in the stable update feed. It can still reach
 
 The top card is the manual's real-Mac checks (Step 4): a person on their own Mac, with their own apps, permission dialogs, key listener and microphone. This book lists that checklist but did not run it, so the card is dashed and its state stays "not run".
 
-Not on the stage: the release workflow's build and notarisation steps, the DMG and in-app-update artifacts, and the tag history between the examples. The ladder is a drawn order, not one measurement; every date and tag on it is real.
+Not on the stage: the release workflow's build and notarisation steps, the DMG and in-app-update artifacts, and the tag history between the examples. Also only in these notes, not on the slide: the pinned release read (2026-11-30T00:56Z, release run head `5e0a40ff4823`), the daily background check, the manual install and restart steps, and how a beta-enabled app installs a prerelease. The ladder is a drawn order, not one measurement; every date and tag on it is real.
 
 ### Next
 

@@ -8649,3 +8649,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：本模型无图像输入，只报 DOM／几何／字号，不写「已看图」。代表图按新舞台重拍：`.bot/out/voxt16-s7-shots/{en-1440,zh-1440,zh-390}.png`。自起 **4334** dev server 收尾停止；自起 Chrome 已关。未跑真实 Voxt、发布工作流、模型、音频、CI、辅助技术或主人验收。下一单元回 `plan-voxt` 下一未制作步或尚无未审修复的最老合格 P0／P1，不关闭任何 finding。
 
 **本轮总结（≤5 行）**：lane d 第四轮整改 Voxt Ch.16 Step 7：recap 改成「总共 515，覆盖每一站」；删掉累积证据记录，四张分发状态卡各自写 `proves`/`not`，结论行随相位变化；修掉卡片 0×0 的 `<rect>` bug，高亮覆盖当前卡与结论，Step 7 循环并显示 `LoopProgress`；四条回顾加 `.pt` 点。审计在确认 Step 7 身份后要求精确卡片序列与结论变化、逐相高亮覆盖、虚线正 dash/gap、recap 口径与点数，补静态／跳相／倒序与 `0px`／`1px,0px` 负控；机制 6＋drawer 8 `failures=[]`。build 99、transcript 7 步 0 flag、readability／deep-check／zh-check／mobile 全过；作者 R6 2/2 但 #4/#5 与独立 R6 未跑，#10 记 1，Step 7 保持未完成。
+
+## 2026-12-06 · lane d · Voxt Ch.16 Step 7 第五轮：高亮覆盖新文本、Next 口径、第四卡与图外说明
+
+- **触发与范围**：复审在 `65893d50` 上指出四项：phase 4 的教训行和 phase 5 的收尾问题落在高亮框外、Step 6 的 Next 仍写「一个改动走了多远」、第四卡 `proves: not run`/`not: anything yet` 不通顺、deep 里 daily check／手动安装／重启／beta 安装等图外机制没标。本轮只改 Ch.16 组件／双语 deep、审计与报告。未关闭任何 finding。
+- **① 高亮覆盖新文本**：desktop phase 4 框扩成 `{20,254,680,120}`、phase 5 扩成 `{20,320,680,130}`；phone phase 4 扩成 `{13,366,274,152}`、phase 5 扩成 `{13,456,274,200}`，覆盖 verdict、教训行、回顾和收尾问题。审计改成逐相比较前后两次采样，取本相新出现的每个可见文本（排除 `loops` 徽标），断言全部落在 `.motion-focus` 内，并单独断言 verdict；另加两个「旧几何」负控：把 phase 4 桌面框设回旧 `x16/y250/w688/h100`、phase 5 手机框设回 `x9/y512/w282/h98`，两处覆盖判定都必须失败。
+- **② Step 6 的 Next**：英中两处 `Next` 改成「第 7 步画出四个独立的分发状态——合入代码、测试版、正式版、真 Mac——以及每个证明了什么、没证明什么」，删掉「一个改动走了多远／how far a change has travelled」。
+- **③ 第四卡**：不再输出 `proves: not run`/`not: anything yet`，改成直接一句 `not run · proves nothing yet`／「没跑 · 什么都还没证明」。审计改成：前三卡要求 `proves`/`not` 两个字段，第四卡要求这句具体含义，不再只查前缀。
+- **④ 图外机制**：两语 deep 的 `Not on the stage` 补上「只在说明里、不在图上」的固定发布读取（2026-11-30T00:56Z、run head `5e0a40ff4823`）、每天后台检查、手动安装与重启、beta 客户端怎样装预发布，避免读者以为这些画在图上。
+- **审计与硬门（端口 4335）**：**机制 6 + drawer 8、`failures=[]`**；逐相新文本覆盖、第四卡具体含义、精确卡片序列、结论 5 次变化、教训行只在 phase≥4、虚线 `6px, 4px` 正 dash/gap、回顾点数与 515 总数口径都通过；负控静态／跳相／倒序、`0px`／`1px,0px`、删 `data-rung`、两处旧几何框全检出。`npm run build` 99；`ONLY=16` transcript 7 步 0 flags；`STEP=7` readability 0；`deep-check 16` ok；`ONLY=16` zh-check all clear；`ONLY=16` 与 `STEP=7 LANG=en|zh` mobile 在 360／390／430 均无断版；`git diff --check` 通过；README 25／28 draft 行已还原。
+- **评分与完成状态**：作者自评 R1–R5 **10/10**、机制 R6 **2/2**（本轮补了逐相新文本覆盖与旧几何负控）、易读 **12/12**、原十项非视觉 **19/20**（#10 仍记 1，等独立复读）。**#4／#5 像素冷读与独立 R6 仍未跑**；本模型无图像输入，本环境也拿不到可读图的复审，**Step 7 继续标记未完成**，不按完成上报。
+- **边界**：只报 DOM／几何／字号，不写「已看图」。代表图按最终舞台重拍：`.bot/out/voxt16-s7-shots/{en-1440,zh-1440,zh-390}.png`。自起 **4335** dev server 收尾停止；自起 Chrome 已关。未跑真实 Voxt、发布工作流、模型、音频、CI、辅助技术或主人验收。下一单元仍为 Step 7 的图像冷读与独立 R6；在此之前不关闭任何 finding。
+
+**本轮总结（≤5 行）**：lane d 第五轮整改 Voxt Ch.16 Step 7：高亮框扩到覆盖 verdict、教训行、回顾与收尾问题，审计逐相断言每个新文本被覆盖，并加两处旧几何负控；Step 6 的 Next 改成「四个独立分发状态」；第四卡改成「not run · proves nothing yet」并断言其确切含义；deep 的 `Not on the stage` 补上固定读取、每日检查、手动安装、重启与 beta 安装。机制 6＋drawer 8 `failures=[]`，build 99、transcript 7 步 0 flag、readability／deep-check／zh-check／mobile 全过。**#4/#5 与独立 R6 仍无图像复审，Step 7 保持未完成。**

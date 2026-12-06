@@ -122,7 +122,7 @@
     [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 54 }, { x: 13, y: 208, w: 274, h: 54 }, { x: 13, y: 270, w: 274, h: 54 }, { x: 13, y: 332, w: 274, h: 54 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }, { x: 13, y: 504, w: 274, h: 140 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
-    [{ x: 13, y: 450, w: 274, h: 40 }, { x: 13, y: 84, w: 274, h: 410 }, { x: 13, y: 178, w: 274, h: 316 }, { x: 13, y: 272, w: 274, h: 222 }, { x: 13, y: 366, w: 274, h: 128 }, { x: 13, y: 516, w: 274, h: 90 }],
+    [{ x: 13, y: 450, w: 274, h: 40 }, { x: 13, y: 84, w: 274, h: 410 }, { x: 13, y: 178, w: 274, h: 316 }, { x: 13, y: 272, w: 274, h: 222 }, { x: 13, y: 366, w: 274, h: 152 }, { x: 13, y: 456, w: 274, h: 200 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
@@ -130,7 +130,7 @@
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 78 }, { x: 370, y: 136, w: 330, h: 78 }, { x: 20, y: 222, w: 330, h: 78 }, { x: 370, y: 222, w: 330, h: 78 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
-    [{ x: 20, y: 320, w: 680, h: 30 }, { x: 20, y: 74, w: 680, h: 272 }, { x: 20, y: 134, w: 680, h: 212 }, { x: 20, y: 194, w: 680, h: 152 }, { x: 20, y: 254, w: 680, h: 92 }, { x: 20, y: 372, w: 680, h: 70 }],
+    [{ x: 20, y: 320, w: 680, h: 30 }, { x: 20, y: 74, w: 680, h: 272 }, { x: 20, y: 134, w: 680, h: 212 }, { x: 20, y: 194, w: 680, h: 152 }, { x: 20, y: 254, w: 680, h: 120 }, { x: 20, y: 320, w: 680, h: 130 }],
   ])[s];  const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
@@ -547,8 +547,12 @@
             <text x={x + 16} y={y + 18} class="label" fill={rung.color}>{i + 1} · {t(rung.name, rung.nameZh)}</text>
             <text x={x + w - 16} y={y + 18} text-anchor="end" class="label" fill={rung.color}>{t(rung.state, rung.stateZh)}</text>
             <text x={x + 16} y={y + (phone ? 38 : 38)} class="detail">{t(rung.example, rung.exampleZh)}</text>
-            <text x={phone ? x + 16 : 340} y={y + (phone ? 60 : 18)} class="detail">{t('proves: ', '证明：')}{t(rung.proves, rung.provesZh)}</text>
-            <text x={phone ? x + 16 : 340} y={y + (phone ? 80 : 38)} class="detail">{t('not: ', '不证明：')}{t(rung.not, rung.notZh)}</text>
+            {#if i === 3}
+              <text x={phone ? x + 16 : 340} y={y + (phone ? 60 : 18)} class="detail">{t('not run · proves nothing yet', '没跑 · 什么都还没证明')}</text>
+            {:else}
+              <text x={phone ? x + 16 : 340} y={y + (phone ? 60 : 18)} class="detail">{t('proves: ', '证明：')}{t(rung.proves, rung.provesZh)}</text>
+              <text x={phone ? x + 16 : 340} y={y + (phone ? 80 : 38)} class="detail">{t('not: ', '不证明：')}{t(rung.not, rung.notZh)}</text>
+            {/if}
           {/if}
         {/each}
         <text x={W / 2} y={phone ? 470 : 336} text-anchor="middle" class="subtitle" data-verdict={Math.min(phase, 4)}>{t(verdicts[Math.min(phase, 4)].en, verdicts[Math.min(phase, 4)].zh)}</text>
