@@ -276,7 +276,7 @@ Public baseline: same as Step 1.
 
 ## Step 6 · Local Omni follows drafts with a Final
 
-> **In one line:** Local Qwen3-ASR previews about every second; with `LiveResult` off, the stop runs a Final over the whole recording. A three-second clip completes no 8-second encoder window, so the Final still decodes its audio and only takes the preview text as a guess to check; on longer clips, the public run cut the Final mean from 535 to 290 ms.
+> **In one line:** Local Qwen3-ASR previews about every second; with `LiveResult` off, the stop runs a Final over the whole recording. A three-second clip completes no 8-second encoder window, so the Final still decodes its audio and only takes the preview text as a guess to check; on 93 clips of 2–38 s, guess plus window reuse cut the Final mean from 535 to 290 ms on an M4 with Qwen3-ASR 1.7B 8-bit and DFlash, no dictionary.
 
 ### On the stage
 
@@ -284,7 +284,7 @@ Public baseline: same as Step 1.
 - The first decode starts about 100 ms after audible sound, then updates about once per second. The starting point is detected audible sound, not the hotkey press.
 - This constructed recording again says “Good morning” for three seconds. Its three drafts appear at 0.1, 1.1 and 2.1 seconds; they are previews, not three final results. One text box holds them: each preview replaces the text in that same box.
 - At the three-second stop, orange Final recognises the complete recording and supplies the result in the same box, now the finished sentence “Good morning.” (the preview had no closing period). Step 3 established that drafts can change; the new fact here is the default local route's final full listen.
-- The last two phases show what the preview can and cannot save. The default Final re-reads all three seconds. A three-second clip completes no 8-second encoder window, so no encoded audio or KV is reused: the Final decodes the audio again and only takes the preview text as a guess it checks token by token. The 535 to 290 ms pair is a separate public measurement on 93 clips of 2–38 s, not this three-second example.
+- The last two phases show what the preview can and cannot save. The default Final re-reads all three seconds. A three-second clip completes no 8-second encoder window, so no encoded audio or KV is reused: the Final decodes the audio again and only takes the preview text as a guess it checks token by token. The 535 to 290 ms pair is a separate public measurement on an M4 MacBook Air with Qwen3-ASR 1.7B 8-bit and DFlash, 93 clips of 2–38 s, no dictionary; 290 ms is guess plus window reuse, not window reuse alone (guess only was 15% faster, window reuse only 30% faster).
 
 ### Formula
 
@@ -308,11 +308,13 @@ $$
 | Second draft | $0+0.1+1\times1$ | About 1.1 seconds |
 | Third draft | $0+0.1+2\times1$ | About 2.1 seconds |
 | Final input, no reuse | Stop time minus recording start | The whole 3 seconds |
-| Final mean, no dictionary | public #4589, 93 clips of 2–38 s, mean | 535 ms |
-| Final mean with reuse | public #4589, 93 clips of 2–38 s, mean | 290 ms |
-| Reuse speedup | $535\div290$ | about 1.8× |
+| Final mean, no dictionary, before | public #4589, 93 clips of 2–38 s, mean | 535 ms |
+| Guess only, no dictionary | $535 \times 0.85$, from the PR's guess-only 15% cut | about 455 ms |
+| Window reuse only, no dictionary | $535 \times 0.70$, from the PR's reuse-only 30% cut | about 375 ms |
+| Guess + window reuse, no dictionary | public #4589, 93 clips of 2–38 s, mean | 290 ms |
+| Guess + window reuse speedup | $535\div290$ | about 1.8× |
 
-These times describe scheduling, not measured recognition latency. Audible-sound detection, server queues and model speed all affect when real drafts appear. The 535 and 290 ms rows are the public mean over 93 clips of 2–38 s, not this three-second example.
+These times describe scheduling, not measured recognition latency. Audible-sound detection, server queues and model speed all affect when real drafts appear. The 535 and 290 ms rows are the public mean over 93 clips of 2–38 s on the same M4 setup, not this three-second example; 290 ms is the guess-plus-reuse row.
 
 ### Why preview failure need not lose Final
 
@@ -324,9 +326,9 @@ Listening to the whole recording again is exactly the repeated work that chapter
 
 ### Why reuse removes that work
 
-Only a completed 8-second encoder window can be reused; a three-second clip completes none, so the Final re-decodes its audio. What a short clip still offers is the preview text as a guess the Final checks (#4650), not a saved encode. #4707 reuses encoder and KV caches only during realtime segment finalization; the default authoritative HTTP Final is unchanged. On the public #4589 run — an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 s, no dictionary — Final 535 → 290 ms without a dictionary, 643 → 304 ms with 30 prompt terms, and 2769 → 382 ms with 463 terms. #4593 measured 8 long segments at 1262 → 716 ms (1.76×) without a dictionary and 3618 → 879 ms (4.12×) with 463 terms. On the stage, 535 and 290 ms are the no-dictionary row.
+Only a completed 8-second encoder window can be reused; a three-second clip completes none, so the Final re-decodes its audio. What a short clip still offers is the preview text as a guess the Final checks (#4650), not a saved encode. #4707 reuses encoder and KV caches only during realtime segment finalization; the default authoritative HTTP Final is unchanged. On the public #4589 run — an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 s, no dictionary — Final 535 → 290 ms without a dictionary is the guess-plus-window-reuse row; 643 → 304 ms with 30 prompt terms and 2769 → 382 ms with 463 terms are background-prefill-plus-guess rows. Guess alone cut 15% and window reuse alone cut 30%, so the 290 ms row needs both. #4593 measured 8 long segments at 1262 → 716 ms (1.76×) without a dictionary and 3618 → 879 ms (4.12×) with 463 terms. On the stage, 535 and 290 ms are the no-dictionary guess-plus-reuse row.
 
-These are public measurements, not the pinned baseline. #4589 measured 93 clips of 2–38 s on an M4 MacBook Air with Qwen3-ASR 1.7B 8-bit and DFlash, no dictionary; the measurement head is not listed separately and two rounds are mixed. A real long-recording app and repeated loudness changes were not tested; #4650 still says `Performance validation is pending`. The stage draws one three-second example and one no-dictionary mean, not the whole record.
+These are public measurements, not the pinned baseline. #4589's 290 ms row is guess plus window reuse over 93 clips of 2–38 s on an M4 MacBook Air with Qwen3-ASR 1.7B 8-bit and DFlash, no dictionary; the measurement head is not listed separately and two rounds are mixed. A real long-recording app and repeated loudness changes were not tested; #4650 still says `Performance validation is pending`. The stage draws one three-second example and one no-dictionary guess-plus-reuse row, not the whole record.
 
 ### Next
 

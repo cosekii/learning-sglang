@@ -51,8 +51,8 @@
     caption: 'Pieces are recognised in order. Adjacent English words are joined with one space.',
     captionZh: '各块按顺序识别。英文相邻文字之间补一个空格。',
   }, {
-    caption: 'The preview text is only a guess; the Final still decodes the 3-second audio. Reusing those encoder windows on longer clips cut the mean from 535 to 290 ms.',
-    captionZh: '预览文字只是一份猜测，Final 仍要重新听 3 秒声音。长片段复用这些编码窗口，平均从 535 降到 290 毫秒。',
+    caption: 'The preview text is a guess; the Final still decodes the 3 s audio. M4, Qwen3-ASR 1.7B 8-bit, no dictionary, guess plus reuse cut 535 to 290 ms.',
+    captionZh: '预览文字只是一份猜测，Final 仍要重新听 3 秒声音。M4 上 Qwen3-ASR 1.7B 8-bit、无词典，猜测加复用把 535 降到 290 毫秒。',
   }, {
     caption: 'The Final can fail after the stop. The session keeps its preview text and warns that the Final failed.',
     captionZh: 'Final 可能在停止后失败。会话留住已有的预览文字，并提示 Final 失败了。',
@@ -76,8 +76,8 @@
     en: 'The same two pieces from the previous step carry over; piece one turns into its text Good, then piece two into morning., and those two texts move into one join bar where one space closes the gap into the joined text Good morning.',
     zh: '上一步的两块原样接过来；第 1 块变成文字 Good，第 2 块变成 morning.；两份文字进入同一个合并条，补上的一个空格合上缺口，变成合并后的 Good morning。',
   }, {
-    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the default Final decodes the whole clip again, because three seconds is shorter than one eight-second window; the preview text is offered only as a guess the Final checks; last, a separate public measurement on 2–38 second clips shows the Final mean cut from 535 to 290 milliseconds.',
-    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，默认 Final 又把整段声音解码一遍，因为三秒短于一个八秒窗口；预览文字只作为待核对的猜测交给 Final；最后另起一行给出 2–38 秒片段的公开测量，Final 平均从 535 毫秒降到 290 毫秒。',
+    en: 'The picture builds in order: the same live text box waits, then shows draft one Good at 0.1 seconds, replaces it in place with Good mor at 1.1 seconds, then Good morning at 2.1 seconds; after the three-second stop the default Final decodes the whole clip again, because three seconds is shorter than one eight-second window; the preview text is offered only as a guess the Final checks; last, a separate public measurement on an M4 MacBook Air, Qwen3-ASR 1.7B 8-bit with DFlash, 93 clips of 2–38 seconds and no dictionary, shows guess plus window reuse cut the Final mean from 535 to 290 milliseconds; guess alone was 15% faster and window reuse alone 30% faster, so 290 milliseconds needs both.',
+    zh: '画面按顺序形成：同一个实时文字框先等待，在零点一秒显示草稿 Good，原地换成一点一秒的 Good mor，再换成二点一秒的 Good morning；三秒停止后，默认 Final 又把整段声音解码一遍，因为三秒短于一个八秒窗口；预览文字只作为待核对的猜测交给 Final；最后另起一行给出公开测量：M4 MacBook Air、Qwen3-ASR 1.7B 8-bit 加 DFlash、93 段 2–38 秒、无词典；猜测加窗口复用把 Final 平均从 535 毫秒降到 290 毫秒；只给猜测快 15%，只复用窗口快 30%，290 毫秒要两者一起。',
   }, {
     en: 'The picture builds in order: the recording stops and the same live text box holds the preview Good morning; the Final starts and fails; the same box keeps that preview instead of dropping it and shows a warning; the kept text goes on to cleanup. A break during recording is different: it ends failed with nothing.',
     zh: '画面按顺序形成：录音停止，同一个实时文字框显示预览 Good morning；Final 开始后失败；同一个框没有丢字，保留这份预览并显示一个警告；留下的文字继续交给整理。录音途中出错则不同：直接以失败结束，不贴字。',
@@ -416,9 +416,9 @@
       {/if}
       {#if phase >= 5}
       <line in:fade={{ duration: 250 }} x1={tlX0} y1={cardY + cardH + 16} x2={tlX1} y2={cardY + cardH + 16} stroke={phase >= 7 ? 'var(--accent)' : 'var(--gen)'} stroke-width="2" />
-      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + cardH + 34} text-anchor="middle" class={phase >= 7 ? 'label reuse' : 'label amber'}>{phase >= 7 ? t(`PUBLIC 2–38 s · ${VOXT_PERF_4589_FINAL_NONE_BEFORE_MS}→${VOXT_PERF_4589_FINAL_NONE_AFTER_MS} ms #4589`, `公开 2–38 秒 · ${VOXT_PERF_4589_FINAL_NONE_BEFORE_MS}→${VOXT_PERF_4589_FINAL_NONE_AFTER_MS} 毫秒 #4589`) : t('THIS 3 s CLIP · NO WINDOW TO REUSE', '这个 3 秒 · 没有整段可复用')}</text>
+      <text in:fade={{ duration: 250 }} x={W / 2} y={cardY + cardH + 34} text-anchor="middle" class={phase >= 7 ? 'label reuse' : 'label amber'}>{phase >= 7 ? t(`GUESS+REUSE 2–38 s · ${VOXT_PERF_4589_FINAL_NONE_BEFORE_MS}→${VOXT_PERF_4589_FINAL_NONE_AFTER_MS} ms #4589`, `猜测+复用 2–38 秒 · ${VOXT_PERF_4589_FINAL_NONE_BEFORE_MS}→${VOXT_PERF_4589_FINAL_NONE_AFTER_MS} 毫秒 #4589`) : t('THIS 3 s CLIP · NO WINDOW TO REUSE', '这个 3 秒 · 没有整段可复用')}</text>
       {/if}
-      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{phone ? t('#4589 · 2–38 s clips, not this 3 s', '公开 #4589：2–38 秒，不是这 3 秒') : t('public #4589 mean over 93 clips of 2–38 s, not this 3 s example', '公开 #4589：93 段 2–38 秒的 Final 平均，不是这个 3 秒例子')}</text>
+      <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{phone ? t('#4589 M4 1.7B 8b+DFlash, no dict, 93 clips', '公开 #4589 M4 1.7B 8b+DFlash、无词典、93 段') : t('#4589 · M4 MacBook Air, Qwen3-ASR 1.7B 8-bit + DFlash, 93 clips, no dictionary, guess+reuse', '公开 #4589：M4 MacBook Air、Qwen3-ASR 1.7B 8-bit + DFlash、93 段、无词典、猜测+复用')}</text>
       {:else if step === 6}
       <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('FINAL FAILS · KEEP THE PREVIEW', 'Final 失败 · 留住预览')}</text>
       <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the same 3-second recording · this Final fails', '同一段 3 秒录音 · 这次 Final 失败')}</text>
