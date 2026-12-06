@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_RETAINED_TOKENS as RETAINED, TRIM_CUT_TOKENS as CUT, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_FREE_TOKENS as FREE, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO } from '../../ml-sys/numbers';
+  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_RETAINED_TOKENS as RETAINED, TRIM_CUT_TOKENS as CUT, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_FREE_TOKENS as FREE, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO, TRIM_TOKEN_EXAMPLE as TOKENS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -37,6 +37,15 @@
     footZh: '构造裁剪 · 75% 不是 NL2repo 官方的消息保留规则。',
     mobileFoot: 'Constructed 75% trim · not official.', mobileFootZh: '构造 75% 裁剪 · 非官方规则。',
     phaseCount: 4, desktopH: 620, phoneH: 800,
+  }, {
+    caption: 'Removing a middle block moves every later token left. Their token IDs stay the same, but their positions change.',
+    captionZh: '删掉中间一段后，后面的 token 都向左移。token 本身没变，位置却变了。',
+    title: 'The tokens stay; their positions move', titleZh: 'token 没变，位置变了',
+    mobileTitle: 'Same IDs · new positions', mobileTitleZh: '同一 token · 新位置',
+    foot: 'Six constructed tokens illustrate the middle cut; positions are zero-based.',
+    footZh: '六个构造 token 展示中间裁剪；position 从 0 开始编号。',
+    mobileFoot: 'Constructed tokens · positions from 0.', mobileFootZh: '构造 token · position 从 0 开始。',
+    phaseCount: 4, desktopH: 700, phoneH: 800,
   }];
   let step = $state(0);
   $effect(() => {
@@ -59,7 +68,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -92,6 +101,9 @@
   const newTokenWidth = $derived(NEW_PER_ROUND * promptScale);
   const retainedWidth = $derived(RETAINED * promptScale);
   const cutWidth = $derived(CUT * promptScale);
+  const tokenX = (index: number) => (phone ? 30 + index * 42 : 42 + index * 108);
+  const tokenWidth = $derived(phone ? 36 : 96);
+  const shiftedIndex = (index: number) => TOKENS.slice(0, index).filter((token) => !token.removed).length;
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -175,6 +187,41 @@
         <text x={W / 2} y="390" text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('The same 96,000 slots are now free.', '同样的 96,000 个位置现在空出来了。')}</text>
         <text data-cycle-length x={W / 2} y="435" text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{fmt(FREE)} ÷ {fmt(NEW_PER_ROUND)} = {ROUNDS} {t('rounds', '轮')}</text>
         <text x={W / 2} y={phone ? 540 : 490} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Which tokens move when old reasoning leaves?', '旧推理被删掉后，哪些 token 会移动？')}</text>
+      {/if}
+
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('position = a token\'s numbered place in the prompt', 'position = token 在 prompt 里的位置编号')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('middle cut = new positions, same IDs', '中间裁剪 = 新位置，同一 token') : t('A middle cut changes positions; it does not change token IDs.', '中间裁剪会改变 position，不会改变 token 本身。')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('unmoved', '未移动')} <tspan fill="var(--gen)">■</tspan> {t('shifted', '位置移动')} <tspan fill="var(--muted)">■</tspan> {t('removed', '被删除')}</text>
+        <rect x={phone ? 18 : 30} y="140" width={phone ? 264 : 660} height={phone ? 560 : 480} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 30 : 42} y="168" class="small strong">{t('BEFORE · positions 0–5', '裁剪前 · position 0–5')}</text>
+        {#each TOKENS as token, index}
+          <g data-before-token={token.id} opacity={phase >= 1 && token.removed ? 0.3 : 1}>
+            <rect x={tokenX(index)} y="185" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--canvas)' : token.id === 'SYS' || token.id === 'A' ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={token.removed ? 'var(--muted)' : token.id === 'SYS' || token.id === 'A' ? 'var(--accent)' : 'var(--gen)'} />
+            <text x={tokenX(index) + tokenWidth / 2} y="224" text-anchor="middle" class="tiny">{token.id}</text>
+            <text x={tokenX(index) + tokenWidth / 2} y="278" text-anchor="middle" class="tiny">p{index}</text>
+          </g>
+        {/each}
+        <text x={phone ? 30 : 42} y="335" class="small strong">{t('AFTER · the same kept cards move left', '裁剪后 · 保留的卡向左移')}</text>
+        {#each TOKENS as token, index}
+          {@const movePhase = token.id === 'tool' ? 2 : token.id === 'answer' ? 3 : 0}
+          {@const afterIndex = phase >= movePhase ? shiftedIndex(index) : index}
+          {#if !token.removed || phase < 1}
+            <g data-after-token={token.id} data-position={afterIndex}>
+              <rect x={tokenX(afterIndex)} y="355" width={tokenWidth} height="70" rx="6" fill={token.removed ? 'var(--canvas)' : movePhase > 0 ? 'var(--gen-soft)' : 'var(--accent-soft)'} stroke={token.removed ? 'var(--muted)' : movePhase > 0 ? 'var(--gen)' : 'var(--accent)'} />
+              <text x={tokenX(afterIndex) + tokenWidth / 2} y="394" text-anchor="middle" class="tiny">{token.id}</text>
+              <text x={tokenX(afterIndex) + tokenWidth / 2} y="448" text-anchor="middle" class="tiny">p{afterIndex}</text>
+            </g>
+          {/if}
+        {/each}
+        {#if phase >= 3}
+          {#each [4, 5] as index}
+            <rect x={tokenX(index)} y="355" width={tokenWidth} height="70" rx="6" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+          {/each}
+        {/if}
+        <text x={W / 2} y="510" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>tool: p4 → p2 · answer: p5 → p3</text>
+        <text x={W / 2} y="550" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Same token IDs. Different positions.', 'token 相同，position 不同。')}</text>
+        <text x={W / 2} y={phone ? 650 : 590} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('KV for tool was written at p4. Does it fit p2?', 'tool 的旧 KV 写在 p4，还能用于 p2 吗？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

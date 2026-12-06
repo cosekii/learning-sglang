@@ -108,3 +108,37 @@ $$N=96{,}000/3{,}000=32$$
 第 4 步跟随具体 token 经过中间删除，看看哪些保留 token 的位置会改变。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:131-139`。NL2repo 官方配置见第 131–133 行；这里的 75% 精确裁剪为构造例。
+
+## 第 4 步 · token 没变，位置变了
+
+**一句话。** 删除中间两个 token 后，其他 token 本身不变，后面的 token 都向左移动两位。
+
+### 图上是什么
+
+- Position 是 token 在 prompt 里从 0 开始的位置编号。六张卡是 `SYS`、`A`、`old 1`、`old 2`、`tool` 和 `answer`。
+- 上排保留原来的 position 0 到 5。下排中，`old 1` 和 `old 2` 消失。
+- `tool` 先从一个相位里的 p4 移到 p2，`answer` 再在下一相位从 p5 移到 p3。它们的 token 本身没有改变。
+- 蓝色卡未移动，橙色卡位置移动，灰色卡被删除。小图只展示中间裁剪的机制，不替代第 3 步的大数账。
+
+### 公式与符号
+
+$$p'_i=p_i-c\ \text{for tokens after the cut},\qquad p'_i=p_i\ \text{for tokens before it}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $i$ | 裁剪点之后的一个保留 token | `tool` 或 `answer` |
+| $p_i$ | 它原来的零基 position | 上排 |
+| $c$ | 它前面删除的位置数 | 小图中为 2 |
+| $p'_i$ | 卡片左移后的新 position | 下排 |
+
+### 代入图上的数
+
+`tool` 的 $p'_{\text{tool}}=4-2=2$。`answer` 的 $p'_{\text{answer}}=5-2=3$。`SYS` 和 `A` 前面没有删除项，所以仍在 position 0 和 1。
+
+在大的构造裁剪中，同一规则让保留后缀移动 96,000 个位置。六卡小图只删除两个位置，方便看清移动。
+
+### 接下来
+
+第 5 步检查为什么旧 position 写入的 KV 不能用于同一个 token 的新 position。
+
+来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:137-139`。六张 token 卡为构造例。

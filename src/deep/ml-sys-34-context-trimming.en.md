@@ -108,3 +108,37 @@ The dropped 96,000 tokens and the free 96,000 slots are the same capacity shown 
 Step 4 follows concrete tokens around the removed middle block and shows which retained tokens change positions.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:131-139`. The official NL2repo configuration is described at lines 131–133; the exact 75% trim here is constructed.
+
+## Step 4 · The tokens stay; their positions move
+
+**One sentence.** Removing two middle tokens preserves every other token ID but moves the later tokens two places left.
+
+### On the stage
+
+- Position is a token's zero-based numbered place in the prompt. The six cards are `SYS`, `A`, `old 1`, `old 2`, `tool` and `answer`.
+- The top row keeps the original positions 0 through 5. In the bottom row, `old 1` and `old 2` disappear.
+- The `tool` card moves from p4 to p2 in one phase. The `answer` card moves from p5 to p3 in the next phase. Their IDs do not change.
+- Blue cards did not move, orange cards moved and grey cards were removed. This small map illustrates the middle cut; it does not replace Step 3's token counts.
+
+### Formula and symbols
+
+$$p'_i=p_i-c\ \text{for tokens after the cut},\qquad p'_i=p_i\ \text{for tokens before it}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $i$ | One retained token after the cut | `tool` or `answer` |
+| $p_i$ | Its original zero-based position | Top row |
+| $c$ | Number of removed positions before it | Two in the small map |
+| $p'_i$ | Its new position after the cards move left | Bottom row |
+
+### The numbers on the stage
+
+For `tool`, $p'_{\text{tool}}=4-2=2$. For `answer`, $p'_{\text{answer}}=5-2=3$. `SYS` and `A` stay at positions 0 and 1 because no removed token precedes them.
+
+In the large constructed trim, the same rule moves the retained suffix by 96,000 positions. The six-card map uses a cut of two only so the movement is visible.
+
+### Next
+
+Step 5 checks why KV written for the old position cannot serve the same token at its new position.
+
+Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-139`. The six token cards are constructed.

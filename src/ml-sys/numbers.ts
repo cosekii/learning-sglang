@@ -1463,6 +1463,14 @@ export const TRIM_NEW_TOKENS_PER_CYCLE = TRIM_ROUNDS_PER_CYCLE * TRIM_NEW_TOKENS
 export const TRIM_CYCLE_WITH_SHIFT = TRIM_NEW_TOKENS_PER_CYCLE + TRIM_SHIFTED_TOKENS;
 export const TRIM_AVERAGE_WITH_SHIFT = TRIM_CYCLE_WITH_SHIFT / TRIM_ROUNDS_PER_CYCLE;
 export const TRIM_COST_RATIO = TRIM_AVERAGE_WITH_SHIFT / TRIM_NEW_TOKENS_PER_ROUND;
+export const TRIM_TOKEN_EXAMPLE = [
+  { id: 'SYS', removed: false },
+  { id: 'A', removed: false },
+  { id: 'old 1', removed: true },
+  { id: 'old 2', removed: true },
+  { id: 'tool', removed: false },
+  { id: 'answer', removed: false },
+];
 if (TRIM_FIRST_FULL_ROUND !== 120 || TRIM_RETAINED_TOKENS !== 288_000 || TRIM_SHIFTED_TOKENS !== 264_000 || TRIM_ROUNDS_PER_CYCLE !== 32 || TRIM_COST_RATIO !== 3.75) {
   throw new Error('Trim example arithmetic drifted');
 }

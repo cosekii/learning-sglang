@@ -19,6 +19,8 @@ Step 2 uses the same example and Chapter 8's prefix-reuse mechanism. The total p
 
 Step 3 makes the trim exact: `384,000 × 75% = 288,000` retained tokens and `384,000 − 288,000 = 96,000` dropped tokens. The same 96,000 slots become free, so `96,000 ÷ 3,000 = 32` rounds fit before the window fills again. This percentage is a teaching construction, not NL2repo's official rule of retaining recent messages and complete tool-call pairs. Sources: `sglang/dots3-note/readme-en.md:131-139`.
 
+Step 4 uses six constructed cards to make the position shift visible. `old 1` and `old 2` leave the middle. `tool` moves from zero-based position 4 to 2, and `answer` moves from 5 to 3; their token IDs do not change. `SYS` and `A` do not move. In the large example, the retained suffix shifts by 96,000 positions. Source: `sglang/dots3-note/readme-en.md:137-139`.
+
 </details>
 
 <details class="i18n-zh">
@@ -29,5 +31,7 @@ Step 3 makes the trim exact: `384,000 × 75% = 288,000` retained tokens and `384
 第 2 步沿用同一构造例和第 8 章的 prefix reuse 机制。Prompt 总长度是 `24,000 + n × 3,000`，包含非零初始前缀：第 1 轮为 27,000，第 120 轮为 384,000。每轮 prefill 的仍只是未缓存的 3,000 个尾部 token。第 120 轮之前已有 381,000 个 token 被缓存；再加一轮会请求 387,000，超出窗口。来源：`sglang/dots3-note/readme-en.md:135-139`。
 
 第 3 步把裁剪写成整除算式：`384,000 × 75% = 288,000` 个保留 token，`384,000 − 288,000 = 96,000` 个删除 token。同样的 96,000 个位置变成空位，所以 `96,000 ÷ 3,000 = 32` 轮后再次装满。这个百分比是教学构造，不是 NL2repo 保留近期消息和完整工具调用对的官方规则。来源：`sglang/dots3-note/readme-en.md:131-139`。
+
+第 4 步用六张构造卡展示位置移动。`old 1` 和 `old 2` 从中间消失，`tool` 从零基 position 4 移到 2，`answer` 从 5 移到 3，token 本身不变。`SYS` 和 `A` 不移动。在大数例中，保留后缀移动 96,000 个位置。来源：`sglang/dots3-note/readme-en.md:137-139`。
 
 </details>
