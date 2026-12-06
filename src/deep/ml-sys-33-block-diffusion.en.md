@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- Four grey cards are the masked positions. Each orange outline marks one selection pass replacing one mask.
+- Four grey cards are the masked positions. Each orange outline marks one selection pass replacing one mask. The constructed pass order is p1 → p3 → p0 → p2, shared with Step 5; the cards stay in position order.
 - The completed-block card is the additional final forward. It runs after all four masks have been replaced.
 - The total is `4 + 1 = 5` forwards. These are model calls, not elapsed time.
 - The bottom map names the remaining objects: masked input, attention, confidence, unmasking, KV and commit. Later steps explain each one.
@@ -171,12 +171,10 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 
 ### The numbers on the stage
 
-| Selection pass | Constructed winner | Written token | Winner confidence |
-|---|---|---|---|
-| 1 | p1 | `EOS` | 0.91 |
-| 2 | p3 | `C` | 0.84 |
-| 3 | p0 | `A` | 0.72 |
-| 4 | p2 | `B` | 0.63 |
+- Pass 1 selects p1 and writes `EOS` with confidence 0.91.
+- Pass 2 selects p3 and writes `C` with confidence 0.84.
+- Pass 3 selects p0 and writes `A` with confidence 0.72.
+- Pass 4 selects p2 and writes `B` with confidence 0.63.
 
 The surviving p2 values change across the four constructed forwards: `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`. The implementation recomputes `full_logits`, candidates and confidence after every replacement; it does not sort Step 4's four probabilities once and walk that fixed order.
 

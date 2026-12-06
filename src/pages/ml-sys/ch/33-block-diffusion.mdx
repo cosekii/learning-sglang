@@ -13,7 +13,7 @@ export const deep = await deepFor('ml-sys-33-block-diffusion');
 <details class="i18n-en">
 <summary>Where this chapter's claims come from</summary>
 
-Step 1 starts a fresh four-mask block under the pinned `LowConfidence` algorithm. Each selection pass unmasks one position, so four positions need four selection passes. The algorithm then runs one more forward on the completed block. The total is `4 + 1 = 5` forwards, which is a call count rather than a timing measurement. Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:67-72`.
+Step 1 starts a fresh four-mask block under the pinned `LowConfidence` algorithm. Each selection pass unmasks one position, so four positions need four selection passes. The constructed pass order is p1, p3, p0, p2, shared with Step 5 rather than derived from position order. The algorithm then runs one more forward on the completed block. The total is `4 + 1 = 5` forwards, which is a call count rather than a timing measurement. Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/diffusion-llm/readme-en.md:67-72`.
 
 Step 2 starts after the two-token prompt is cached, allowing one complete four-mask block to remain visible. The request appends four `mask_id` inputs and the scheduler's effective prefill chunk size is four. The dLLM position override is `range(0, 4)`, so the displayed positions are 0, 1, 2 and 3 rather than absolute positions after the prompt. An uncached first request can split the initial mask block and is outside this example. Sources: `schedule_batch.py:688-691,764-812`, `scheduler.py:454-462` and `forward_batch_info.py:444-481` at `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`.
 
@@ -32,7 +32,7 @@ Step 7 starts with six input IDs and four initial masks, so `start = 2` and the 
 <details class="i18n-zh">
 <summary>本章说法的出处</summary>
 
-第 1 步从固定 `LowConfidence` 算法的一个四掩码新块开始。每次选择前向只揭开一个位置，所以四个位置需要四次选择前向。随后算法再对完整块做一次前向，总计 `4 + 1 = 5` 次。这里只数调用次数，不测耗时。来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:67-72`。
+第 1 步从固定 `LowConfidence` 算法的一个四掩码新块开始。每次选择前向只揭开一个位置，所以四个位置需要四次选择前向。构造的选择顺序是 p1、p3、p0、p2，与第 5 步共用，而不是按位置顺序推导。随后算法再对完整块做一次前向，总计 `4 + 1 = 5` 次。这里只数调用次数，不测耗时。来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:22-56`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/diffusion-llm/readme-en.md:67-72`。
 
 第 2 步从两个 prompt token 已缓存之后开始，因此可以完整展示一个四掩码块。请求追加四个 `mask_id` 输入，scheduler 实际使用的 prefill 分块大小为 4。dLLM 的 position 覆盖值是 `range(0, 4)`，所以图上位置是 0、1、2、3，不是接在 prompt 后的绝对位置。首次未缓存请求可能切小初始掩码块，不在本例展开。来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `schedule_batch.py:688-691,764-812`、`scheduler.py:454-462` 和 `forward_batch_info.py:444-481`。
 

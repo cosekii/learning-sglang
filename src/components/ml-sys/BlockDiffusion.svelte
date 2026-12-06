@@ -130,11 +130,12 @@
         <text x={phone ? 18 : 30} y="86" class="small">{t('One more forward runs after the block is complete', '整个块完成后，还要再跑一次前向')}</text>
         <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--muted)">■</tspan> {t('masked input', '掩码输入')} <tspan fill="var(--gen)">■</tspan> {t('selection pass', '选择前向')}</text>
         {#each D.positions as index}
+          {@const rank = U.indexOf(index)}
           {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
           {@const y = phone ? 150 + Math.floor(index / 2) * 130 : 160}
-          <rect data-mask-position={index} {x} {y} width={phone ? 110 : 120} height="86" rx="8" fill={phase >= index + 1 ? 'var(--gen-soft)' : 'var(--panel)'} stroke={phase >= index + 1 ? 'var(--gen)' : 'var(--line)'} />
+          <rect data-mask-position={index} {x} {y} width={phone ? 110 : 120} height="86" rx="8" fill={phase >= rank + 1 ? 'var(--gen-soft)' : 'var(--panel)'} stroke={phase >= rank + 1 ? 'var(--gen)' : 'var(--line)'} />
           <text x={x + (phone ? 55 : 60)} y={y + 35} text-anchor="middle" class="result">p{index}</text>
-          <text x={x + (phone ? 55 : 60)} y={y + 64} text-anchor="middle" class="tiny">{phase >= index + 1 ? t(`pass ${index + 1}`, `第 ${index + 1} 次`) : 'mask_id'}</text>
+          <text data-unmask-position={index} data-unmask-pass={rank + 1} x={x + (phone ? 55 : 60)} y={y + 64} text-anchor="middle" class="tiny">{phase >= rank + 1 ? t(`pass ${rank + 1}`, `第 ${rank + 1} 次`) : 'mask_id'}</text>
         {/each}
         <g opacity={phase >= 5 ? 1 : 0} class="reveal">
           <rect data-final-forward x={phone ? 30 : 180} y={phone ? 440 : 340} width={phone ? 240 : 360} height="72" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -207,7 +208,7 @@
       {#if step === 3}
         <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('full_logits = vocabulary scores', 'full_logits = 词表分数') : t('full_logits = every position’s scores for the vocabulary', 'full_logits = 每个位置对整个词表的分数')}</text>
         <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('argmax picks · softmax scores it', 'argmax 选候选 · softmax 给概率') : t('argmax picks the highest-scoring token · softmax gives its probability', 'argmax 选出分数最高的 token · softmax 给出它的概率')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('candidate token', '候选 token')} <tspan fill="var(--gen)">■</tspan> {t('confidence = candidate probability', '置信度 = 候选概率')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('candidate token', '候选 token')} <tspan fill="var(--gen)">■</tspan> {phone ? t('confidence = probability', '置信度 = 概率') : t('confidence = candidate probability', '置信度 = 候选概率')}</text>
         <text x={phone ? 18 : 30} y="150" class="tiny strong">{t('MASKED POSITION', '掩码位置')}</text>
         <text x={phone ? 130 : 290} y="150" class="tiny strong">{t('CANDIDATE', '候选')}</text>
         <text x={phone ? 225 : 535} y="150" class="tiny strong">{t('CONFIDENCE', '置信度')}</text>
@@ -259,7 +260,7 @@
             <text x={x + (phone ? 55 : 60)} y={y + 28} text-anchor="middle" class="small strong">p{index}</text>
             <text x={x + (phone ? 55 : 60)} y={y + 64} text-anchor="middle" class="result">{revealed ? D.candidateTokens[index] : 'mask_id'}</text>
             {#if revealed}
-              <text x={x + (phone ? 55 : 60)} y={y + 112} text-anchor="middle" class="tiny">pass {rank + 1}</text>
+              <text data-unmask-pass={rank + 1} x={x + (phone ? 55 : 60)} y={y + 112} text-anchor="middle" class="tiny">pass {rank + 1}</text>
             {:else}
               <text data-surviving-candidate={index} x={x + (phone ? 55 : 60)} y={y + 98} text-anchor="middle" class="tiny">candidate {values.candidateTokens[index]}</text>
               <text data-surviving-confidence={index} x={x + (phone ? 55 : 60)} y={y + 126} text-anchor="middle" class="tiny">{values.confidence[index].toFixed(2)}</text>
