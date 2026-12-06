@@ -10,7 +10,18 @@
 - **证据边界**：当前模型无 PNG 图像输入，未目检截图，视觉冷读与主人验收仍未做；结论来自 pinned 源码、最终 transcript、真实 DOM、审计矩阵和独立复审。未运行真实 Voxt、模型、GPU、CI。复看：`npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=4`。下一单元按 direction 接 **Voxt-78**。
 
 **本轮总结（≤5 行）**：lane d 按复审修 Voxt-77：手机第 4 步压到 H=280，删去 alternatives 让舞台／caption／控件同屏（zh 390 controls bottom 760.8 < 844），BusyError 改中性虚线让红色只表 focus，ARIA 改成「Voxt 自己的下载」。新增 16 次运行 × 四相位的语言／视口／入口矩阵与 8 次 drawer 审计，failures=0、非零失败即退出；report.json 记录各视口的 svg／caption／controls／document。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过。R1–R6 作者估计 R1–R5 8/10、R6 2/2；真实冷读与视觉验收仍未做，Voxt-77 不自行关闭，下一项 Voxt-78。
+---
 
+## 2026-12-06 11:31 PST · lane k2 · ML-107：Chapter 30 Steps 7／8 桌面字号与 drawer 复测
+
+- **范围与基线**：开始先 fast-forward 到 `origin/tutorials@548011c8`。按复核只处理 P2 **ML-107**，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。固定台账的 **8.390／9.589 CSS px** 来自旧快照 `b8283754`；起始树已有 `c472ac69` 的局部字号调整，基线实测 Steps 7／8 最低 **10.15583984375／10.923928571428572 CSS px**。本轮不伪称复现旧值，而是提高 Step 7 仍贴近下限的 `.result`，补齐带 **ML-107** 标记的修复与复审证据。修复提交为 **`d560050bfe714ab415474a50bea25360d96234a8`**（`[k2] Raise ML 30 closing-step desktop text (ML-107)`）。
+- **最小改动**：Step 7 的桌面 `.result` 从 17 提到 18 SVG px，与同类文字一致；Step 8 的 `.label／.small／.footnote` 从 16 提到 17，`.tiny` 保持 16。首次把 Step 8 `.tiny` 也提到 17 时，transcript 检出左右面板的 `the next token depends on the current one` 与 `each existing chunk = one microbatch` 相交；保留 `.tiny = 16` 后重跑为零 flags。captions、数字、相位、机制和手机规则均未改。
+- **桌面 CTM 与 drawer 证据**：复跑已入库的 `.bot/out/ml107-font-audit.mjs`，覆盖英中桌面 × direct／previous × Steps 7／8，共 **8 entries、26 舞台状态＋4 drawer 状态、18/18 held reveals**。全部可见 SVG 文字按 1440×900 的实际 CTM 验算，Steps 7／8 最低分别为 **10.7532421875／10.923928571428572 CSS px**；`failures=[]`、`negativeControlDetected=true`，drawer 展开、焦点、正文／KaTeX 容纳、Escape 和焦点返回均通过。另一组逐相矩阵覆盖 **22 个测量状态、608 次可见文字观测**，最小值同为 **10.7532421875 CSS px**，另有一次 1 px 负控被检出。命令：`BASE=http://localhost:4760/learning-sglang DESKTOP_ONLY=1 OUT=.bot/out/ml107-font-audit-after node .bot/out/ml107-font-audit.mjs`。首次遇到 CDP `unsettled top-level await`，不计通过；同命令顺序重跑得到上述成功结果。
+- **硬门（最终教程树）**：`npm run build` **100 页**通过。`BOOK=ml-sys ONLY=30 npm run transcript -- http://localhost:4760/learning-sglang` 连续两次均为 **8 步、0 flags**，生成 transcript 与 HEAD 无文本 diff；生成器造成的 `transcript/README.md` 无关 churn 已还原。Steps 7／8 readability 各 **0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 30` 为 **8 步 ok**，`BOOK=ml-sys ONLY=30 node scripts/zh-check.mjs http://localhost:4760/learning-sglang` 为 **all clear**。英文章级、中文 Step 7、中文 Step 8 的 360／390／430 px mobile 均为 **no layout breaks**。`git diff --check` 通过；无关未跟踪 `http:/` 未纳入提交。
+- **证据边界与剩余**：代表图 `.bot/out/ml107-font-audit-after/s7-en-desktop-direct-p3.png`、`s8-en-desktop-direct-p4.png` 与 `.bot/out/ml107-shots/step7.png`、`step8.png` 已生成。当前模型无 PNG 图像输入，未目检，不声称视觉通过；原十二项 **#4／#5 仍 unrun**，不记 24/24，不改 ML 30 的 **190/192** 历史分。未运行真实 SGLang、模型、GPU、benchmark、CI、全站回归、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-107 保持开放，等协调固定复审；本轮未验收 ML-103，也不引用局部字号为其销项。**
+- **复看**：自起 **4760** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4760`，打开 `http://localhost:4760/learning-sglang/ml-sys/ch/30-pipeline-microbatches/?step=7`，再检查 Step 8 与两步的 Deep dive。报告提交为 `[k2] Record ML-107 verification evidence`，与上述修复提交同批推往 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 完成 ML Systems Chapter 30 Steps 7／8 的 ML-107 作者修复，Step 7 最小桌面文字增至 **10.753 CSS px**，Step 8 为 **10.924 CSS px**，双语 drawer 同步通过。build 100 页、transcript 两次 0 flags、readability／deep-check／zh-check／mobile／diff check 全过；审计 **26 舞台＋4 drawer 状态、18/18 reveals、0 failures**。修复 SHA 为 `d560050b`；截图无图像输入，视觉冷读仍留待复审，finding 不自行关闭。
 ---
 
 ## 2026-12-06 11:15 PST · lane d · Voxt-77：Chapter 11 Step 4 画清删除的四件事、两种范围与 BusyError
