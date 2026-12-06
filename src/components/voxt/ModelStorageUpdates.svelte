@@ -45,8 +45,8 @@
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
   }];
   const ariaLabels = [{
-    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk; the local model server, which turns recorded audio into text, starts on first use, runs in memory, and is asked to stop after ten minutes with no use; and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model removes its files and updates no app.',
-    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件；把录下的音频变成文字、第一次使用时启动、读进内存、十分钟没人用后被要求停止的本地模型服务器；磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型会删掉模型文件，不更新应用。',
+    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk; the local model server, which turns recorded audio into text, starts on first use, runs in memory, and is asked to stop after ten minutes with no use; and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model requests removal of its files and updates no app.',
+    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件；把录下的音频变成文字、第一次使用时启动、读进内存、十分钟没人用后被要求停止的本地模型服务器；磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型会请求删除模型文件，不更新应用。',
   }, {
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
@@ -78,7 +78,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [660, 610, 700, 280, 720, 640] : [470, 450, 460, 505, 525, 525])[step]);
+  const H = $derived((phone ? [690, 610, 700, 280, 720, 640] : [470, 450, 460, 505, 525, 525])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 5, 4];
   const PHASE_MS = 900;
@@ -147,7 +147,7 @@
 
       {#if step === 0}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t(`THE MODEL IS ABOUT ${ratio}× THE APP`, `模型约是应用的 ${ratio} 倍`)}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phase < 3 ? t('the model arrives separately from the app', '模型和应用分开下载') : phone ? t(`model size ÷ app size ≈ ${ratioExact}×`, `模型大小 ÷ 应用大小 ≈ ${ratioExact}×`) : t(`model size ÷ app size = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`, `模型大小 ÷ 应用大小 = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`)}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phase < 3 ? t('the model arrives separately from the app', '模型和应用分开下载') : phone ? t(`${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`, `${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`) : t(`model size ÷ app size = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`, `模型大小 ÷ 应用大小 = ${totalBytes} ÷ ${appBytes} ≈ ${ratioExact}×`)}</text>
         {#if !phone}
           <rect x="20" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--accent)" />
           <text x="126" y="98" text-anchor="middle" class="label blue">{t('MODEL FILES', '模型文件')}</text>
@@ -179,9 +179,10 @@
           <text x="28" y="376" class="pt">·</text>
           <text x="38" y="376" class="detail">{phase === 0 ? t('a server stop deletes no file', '停服务器不删文件') : t(`a server stop deletes no file; the ${gb} GB stays`, `停服务器不删文件；${gb} GB 留着`)}</text>
           <text x="28" y="400" class="pt">·</text>
-          <text x="38" y="400" class="detail">{phase === 0 ? t('deleting a model removes its files', '删模型会删掉模型文件') : t(`deleting a model removes its files; the ${VOXT_APP_MB} MB stays`, `删模型会删掉模型文件；${VOXT_APP_MB} MB 留着`)}</text>
-          <text x={W / 2} y="430" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B = total ${totalBytes} B ≈ ${gb} GB`}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go:205-213, docs/release.md. B = bytes; 1 GB = 1,000,000,000 B; 2.47 GB is rounded.', '出处：catalog.go:205-213、docs/release.md。B = 字节；1 GB = 1,000,000,000 B；2.47 GB 是四舍五入。')}</text>
+          <text x="38" y="400" class="detail">{phase === 0 ? t('deleting a model requests removal of its files', '删模型会请求删除模型文件') : t(`deleting a model requests removal of its files; the ${VOXT_APP_MB} MB stays`, `删模型会请求删除模型文件；${VOXT_APP_MB} MB 留着`)}</text>
+          <text x={W / 2} y="424" text-anchor="middle" class="formula">{phase < 2 ? '' : `model.safetensors ${weightsBytes} B + other ${otherBytes} B = total ${totalBytes} B ≈ ${gb} GB`}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('B = bytes; 1 MB = 1,000,000 B; 1 GB = 1,000,000,000 B', 'B = 字节；1 MB = 1,000,000 B；1 GB = 1,000,000,000 B')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('280 MB = 280,000,000 B; 2.47 GB is rounded. Sources: catalog.go:205-213, docs/release.md.', '280 MB = 280,000,000 B；2.47 GB 是四舍五入。出处：catalog.go:205-213、docs/release.md。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="112" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="150" y="86" text-anchor="middle" class="label blue">{t('MODEL FILES', '模型文件')}</text>
@@ -216,14 +217,15 @@
             <text x="30" y="524" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
           {/if}
           <text x="20" y="550" class="pt">·</text>
-          <text x="30" y="550" class="detail">{phase === 0 ? t('deleting a model removes its files', '删模型会删掉模型文件') : t('deleting a model removes its files;', '删模型会删掉模型文件；')}</text>
+          <text x="30" y="550" class="detail">{phase === 0 ? t('deleting a model requests removal of its files', '删模型会请求删除模型文件') : t('deleting a model requests removal of its files;', '删模型会请求删除模型文件；')}</text>
           {#if phase > 0}
             <text x="30" y="570" class="detail">{t(`the ${VOXT_APP_MB} MB stays`, `${VOXT_APP_MB} MB 留着`)}</text>
           {/if}
-          <text x={W / 2} y="590" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B`}</text>
-          <text x={W / 2} y="612" text-anchor="middle" class="formula">{phase < 2 ? '' : `= total ${totalBytes} B ≈ ${gb} GB`}</text>
-          <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('B = bytes; 1 GB = 1,000,000,000 B', 'B = 字节；1 GB = 1,000,000,000 B')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go, release.md. 2.47 GB is rounded.', '出处：catalog.go、release.md。2.47 GB 是四舍五入。')}</text>
+          <text x={W / 2} y="590" text-anchor="middle" class="formula">{phase < 2 ? '' : `model.safetensors ${weightsBytes} B`}</text>
+          <text x={W / 2} y="610" text-anchor="middle" class="formula">{phase < 2 ? '' : `+ other ${otherBytes} B`}</text>
+          <text x={W / 2} y="630" text-anchor="middle" class="formula">{phase < 2 ? '' : `= total ${totalBytes} B ≈ ${gb} GB`}</text>
+          <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('B = bytes; 1 MB = 1,000,000 B; 1 GB = 1,000,000,000 B', 'B = 字节；1 MB = 1,000,000 B；1 GB = 1,000,000,000 B')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('280 MB = 280,000,000 B; 2.47 GB is rounded.', '280 MB = 280,000,000 B；2.47 GB 是四舍五入。')}</text>
         {/if}
       {:else if step === 1}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('MODEL FILES · ONE PINNED SNAPSHOT', '模型文件 · 一个固定快照')}</text>
