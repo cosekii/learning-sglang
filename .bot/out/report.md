@@ -1,3 +1,16 @@
+## 2026-12-06 05:13 PST · lane k2 · ML Systems Chapter 28 补 zero-to-sglang 延伸阅读
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `b008d589`，工作树干净。先核 ML-78→80：`f64a4cb9`、`dfb6a572`、`a09c4e10` 已形成已推未审修复，均不返工、不自行关闭。上一轮已给 Chapter 27 补课程链接；本轮只给 Chapter 28 补同一课程章的链接，不给 ML 34 加步，不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
+- **修改**：英文和中文出处末尾分别加入 zero-to-sglang Part III Chapter 4「Scaling Out／横向扩展」的延伸阅读链接。`docs/z2s-map.md` 的 P3.4 行已把本章的 round-robin、计数广播、补格和 shortest_queue 边界对照到该课程章。未改六个步骤、captions、舞台、动画、数字、deep、评分或章节导航。英文链接和中文链接均返回 HTTP **200**。
+- **独立复核**：`pstack-reviewer` 因既有模型配置不存在而未运行；general reviewer 对实际 diff、transcript 和课程对照给出 **GO，must-fix 0**。链接文字与目的地一致，没有给舞台或 caption 增加新术语，小学生易读面不变。这是作者材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **99 页**通过；默认配置先因共享 `node_modules` 的 Vite cache 写入遇到 EPERM，后续检查统一使用本目录 cache 配置。Chapter 28 transcript 连续两次一致，**6 步、0 flags**，SHA-256 均为 `b891d3246666ac1dc7cdeb0ededb248589ae2f9624fb61896c2b623a967fd301`。全章 readability **6 步、0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 28`、正确 4750 地址的 zh-check、英中全章 360／390／430 px mobile 和 `git diff --check` 全过。生成器删去的 Voxt 25／28 draft 行已还原，最终 `transcript/README.md` 无 diff。未跑全站回归。
+- **链接呈现检查**：真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，两例均为 counter `06/06`、phase `5/5`、目标 href 可见、页面横溢为 0。代表图 `.bot/out/ml28-link-audit/source-en-1440.png` 和 `source-zh-390.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过。另一次全章审计在 deep 采集处出现 `unsettled top-level await`，没有生成汇总报告，不计作教程通过或失败证据；上述独立硬门与定向链接检查均另行完成。
+- **记录与边界**：本轮修复 review finding **0**、关闭 finding **0**，分数不变；ML-78／79／80 及其他待审项保持原状态。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4750** dev server 已停止。复看前运行 `npx astro dev --background --port 4750 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4750/learning-sglang/ml-sys/ch/28-dp-attention-load-balancing/?step=6`，再展开出处面板。提交 `[k2] Link ML 28 to the scaling-out course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 28 章补上英中 zero-to-sglang「横向扩展」延伸阅读，未改六步内容或评分。独立 reviewer GO、must-fix 0；build 99 页、transcript 两次同 SHA、readability／deep-check／zh-check／英中 mobile 全过。两个课程链接均 HTTP 200，英中出处面板的 href 可见且页面横溢为 0。截图在 `.bot/out/ml28-link-audit/`，PNG 未目检；全章扩展审计因采集器 unsettled await 未形成通过证据。
+
+---
+
 ## 2026-12-06 04:44 PST · lane k1 · Omni-73 Chapter 1 Step 3 命令行模型路径优先
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `f4b7e048`，工作树干净。按 direction 取最老且尚无未审修复的来源缺口：Step 2 的 deep 明确把 CLI 合并留在图外。新增 **Step 3**，原 Steps 3–26 机械顺延为 4–27；组件用 `SCENE_ORDER` 保留旧场景内部编号，避免改写其机制。避开新 Step 7／10／17、Step 6 顺序修正、已推 Steps 10／11 和其他目标步。只改本章组件、Omni numbers、双语 MDX／deep、生成 transcript、定向审计与本报告。Chapter 2–5、其他书、第 1 本受保护英文和 `.bot/memory/` 未动。Omni-73 保持开放，不自行关闭协调 finding 或发整章 verdict。

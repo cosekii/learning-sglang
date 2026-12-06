@@ -25,6 +25,8 @@ Step 5 selects `SHORTEST_QUEUE` in the same pinned controller. Initialization ca
 
 Step 6 closes on one map with two constructed batches and separate branch scopes. The buffer panel covers Steps 1–3 before D: A, B and C need 24 rows per GPU, while a separate batch of four two-row requests needs eight. Along the round-robin path, A→0, B→1 and C→2 leave the counter at 3; D then goes to rank 3 and wraps it to zero; CTRL broadcasts without advancing it. In the alternative `SHORTEST_QUEUE` configuration, the first request raises with zero deliveries. These facts answer the chapter's opening questions without a production recommendation or a throughput claim. No next-chapter question is left open.
 
+Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
+
 </details>
 
 <details class="i18n-zh">
@@ -41,5 +43,7 @@ Step 6 closes on one map with two constructed batches and separate branch scopes
 第 5 步在同一固定 controller 中选择 `SHORTEST_QUEUE`。初始化可以绑定 `shortest_queue_scheduler`，但首个 tokenized 请求进入的函数体只有 `raise NotImplementedError()`。没有 worker 收到请求，也没有发生队长选择。外层 runner 捕获 `Exception`，调用 `logger.error(msg)`，然后调用 `kill_parent_process()`；本章不推测退出码或未实现的队列策略。
 
 第 6 步用两批构造请求和分开的配置分支收尾。缓冲区图讲第 1–3 步、D 到来之前：A、B、C 每卡需要 24 行，另一批四个 2 行请求需要八行。在 round-robin 路径上，A→0、B→1、C→2 后计数器为 3；随后 D 到 rank 3，计数器回绕到 0；CTRL 再广播到所有 rank，计数器不变。另一配置 `SHORTEST_QUEUE` 的首个请求报错且没有送达。这些事实回答本章开头的问题，不给生产建议或吞吐结论，也不留下下一章问题。
+
+延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 
 </details>
