@@ -66,63 +66,88 @@ $$f_W+f_K=75\%+25\%=100\%$$
 
 第 2 步用同一 reserve 和同一张卡比较 50% 与 90%，并分开合并申报检查和 KV 池检查。
 
-## 第 2 步 · 比例和字节预留合并后才知是否超卡
+## 第 2 步 · 先汇总 stage 申报，再做两道容量检查
 
-> **一句话：** 80 GiB 教学卡上，50% 加 20 GiB 能通过，90% 加同一预留却申报 92 GiB，超出 12 GiB。
+> **一句话：** placement 先汇总各 stage 的比例、reserve 和 KV 池，再分别检查合并申报量与 KV 总量是否装得下。
 
 ### 图上是什么
 
-- 两幅面板使用同一张教学卡、同一刻度、同一份 20 GiB `total_reserve_bytes`。这不是 B200 实测，而是源码单元测试里的配对数值。
-- 实线描边的中性长条覆盖 0–92 GiB，也就是较大的合并申报量，所以两幅面板共用一把尺。它只是比较空间，不是另一份显存占用。黑色虚线标出 80 GiB 物理上限。
-- 第一相显示比例和 reserve 输入、申报公式以及这条物理上限。第二相把比例换成蓝色字节段：40 和 72 GiB。第三相给两边加上同样的橙色 20 GiB reserve，得到 60 和 92 GiB。最后一相把两个总量与上限比较，再显示通过和拒绝。
-- 蓝条是 `total_gpu_memory_fraction × card_bytes`，橙条是 reserve。面板边框始终使用中性色，这两种数据颜色不再兼任通过和拒绝的颜色。最后一相只增加判定文字和算式。
-- 通过例还剩 $80-60=20$ GiB。拒绝例在启动前超过物理上限 $92-80=12$ GiB。
-- 测试里的 stage 同时声明 2 GiB KV 池和 20 GiB 整体 reserve。KV 已属于该 stage 的 footprint，不再与这份 reserve 重复相加；代码另做「所有 KV 池单独也必须装下」的检查。
+- 顶卡读取两个单元测试共用的两份申报。`preprocess` 在通过例中的比例是 0.50，在失败例中是 0.90，没有 reserve 或 KV。`thinker` 没有比例，有 20 GiB reserve 和 2 GiB KV 池。
+- $f$ 是一个 stage 的用途比例，$F$ 是同卡比例总和，$R$ 是 reserve 总和，$K$ 是 KV 总和。$C$ 是整卡字节，$D$ 是合并申报量。未申报比例在求 $F$ 时按 0 处理。只有这个构造拆分把 $K$ 放进 $R$；其他配置可以只有 KV、没有 reserve，所以校验器始终独立检查 $K$。
+- 第二相形成 $F=f+0$、$R=0+20$ 和 $K=0+2$，再给出一个构造的 reserve 拆分：18 GiB 非 KV 占用加 2 GiB KV，等于同一份 20 GiB reserve。非 KV 指 stage 的其他占用。测试给出 20 和 2，18 GiB 是推导出的教学算式，不是另一个源码字段。
+- 第三相形成通过例长条，第四相形成失败例长条。蓝色是 $fC$，橙色是 20 GiB reserve，虚线是 80 GiB 物理上限。两条中性轨道都覆盖 0–92 GiB。蓝色段分别标 40 和 72 GiB，橙色段标 20 GiB。
+- 两个测试都显示 $K=2\leq80$。这道独立的 KV 检查都通过，但不能抵消合并申报的失败。
+- 最后一相是另一个公式构造。stage A 和 B 各申报 50% 加 20 GiB。图中保留两份输入和求和过程，再得到 $D=120$ GiB。它演示一次合并 placement 检查，不是两次先后 admission。
 
 ### 代入图上的数
 
-设物理卡容量为 $C=80\,\mathrm{GiB}$。总 reserve 为 $R=20\,\mathrm{GiB}$。
+设物理卡容量为 $C=80\,\mathrm{GiB}$。每个单元测试都先汇总两份 stage 记录：
 
-合并申报量为：
+$$F=f+0=f$$
 
-$$D=fC+R$$
+$$R=0+20=20\,\mathrm{GiB}$$
 
-通过例使用 $f_p=0.50$：
+$$K=0+2=2\,\mathrm{GiB}$$
+
+构造的 reserve 拆分为：
+
+$$R=R_n+K=18+2=20\,\mathrm{GiB}$$
+
+合并申报只用 $F$ 和 $R$，不重复加入 $K$：
+
+$$D=FC+R$$
+
+当 $f=0.50$ 时：
 
 $$D_p=0.50\times80+20=40+20=60\,\mathrm{GiB}$$
 
 $$H=C-D_p=80-60=20\,\mathrm{GiB}$$
 
-拒绝例使用 $f_f=0.90$：
+当 $f=0.90$ 时：
 
 $$D_f=0.90\times80+20=72+20=92\,\mathrm{GiB}$$
 
 $$O=D_f-C=92-80=12\,\mathrm{GiB}$$
 
+独立的 KV 检查为：
+
+$$K=2\leq C=80\,\mathrm{GiB}$$
+
+另一个双 stage 构造例为：
+
+$$F_c=0.50+0.50=1.00=100\%$$
+
+$$R_c=20+20=40\,\mathrm{GiB}$$
+
+$$D_c=F_cC+R_c=1.00\times80+40=120\,\mathrm{GiB}$$
+
+$$O_c=D_c-C=120-80=40\,\mathrm{GiB}$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $C$ | 教学卡的物理容量 | 测试 monkeypatch 的 80 GiB |
-| $R$ | 同卡 stage 的 <code>total_reserve_<wbr>bytes</code> 之和 | 测试的 20 GiB |
-| $f_p,f_f$ | 通过例和拒绝例的总比例 | 测试的 0.50 和 0.90 |
-| $D$ | 换算到字节域后的总申报量 | 比例乘卡容量，再加 reserve |
-| $H$ | 通过例距物理上限的余量 | 80 减 60 |
-| $O$ | 拒绝例超过物理上限的量 | 92 减 80 |
-
-$R$ 是 stage 整体预留，不是「在权重和 KV 之外再加一份同名 KV」。测试里的 2 GiB KV 单独满足 $2\leq80$，但它不会抵消 $D_f>C$。
+| $f$ | 一个 `preprocess` 的用途比例 | 配对测试中的 0.50 或 0.90 |
+| $F$ | 同卡 stage 比例之和 | `build_gpu_placement()` 逐个加入已申报比例 |
+| $R$ | 同卡 <code>total_reserve_<wbr>bytes</code> 之和 | `preprocess` 的 0 加 `thinker` 的 20 GiB |
+| $K$ | 同卡 KV 字节之和 | `preprocess` 的 0 加 `thinker` 的 2 GiB |
+| $R_n$ | reserve 里的其他 stage 占用 | 构造算式：$20-2=18$ GiB |
+| $D$ | 换算到字节域后的合并申报量 | $FC+R$ |
+| $H,O$ | 通过例余量和失败例超出量 | 分别与 80 GiB 上限相减 |
+| $F_c$ | A/B 构造的比例总和；$R_c$、$D_c$、$O_c$ 是对应的 reserve、申报量和超出量 | 两个 stage 各申报 50% 加 20 GiB |
 
 ### 两道检查分别做什么
 
-`validate_gpu_capacity()` 在能取得设备物理字节数时，先计算 `declared = total_fraction × total_memory_bytes + total_reserve_bytes`。存在 reserve 且 `declared` 超卡就抛错。
+`build_gpu_placement()` 把比例、KV 字节和 reserve 字节分别汇总到三个字段。能取得设备物理字节数时，`validate_gpu_capacity()` 计算 `declared = total_fraction × total_memory_bytes + total_reserve_bytes`。存在 reserve 且合并申报超卡时，在 spawn 前抛错。
 
-随后代码检查 `total_kv_cache_bytes` 本身是否超过整卡。即使没有 stage 声明总 reserve，KV 池之和仍有这个下限检查。若设备元数据不可用，物理容量检查会跳过；它不伪称已知卡容量。
+随后代码检查 `total_kv_cache_bytes` 本身是否超过整卡。即使没有 stage 声明总 reserve，KV 池之和仍有这个下限检查。若设备元数据不可用，物理容量检查会跳过。
 
 ### 边界与出处
 
-本步只覆盖声明预算的启动前检查，不证明运行时 allocator 永不 OOM，也不测量 stream buffer 的实际峰值。`total_reserve_bytes` 需要部署者真实覆盖 stage footprint；图中没有展开 TP 每 rank 记账和 replica 展开的实现。
+申报及 60／92 GiB 对照来自公开单元测试。18 GiB reserve 拆分和 A/B 的 120 GiB 例子是构造算式，不表示生产事故、两次先后 admission 或运行时实测。TP 每 rank 记账和 replica 展开不在这张图里。
 
-- <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>：80 GiB 卡上 0.90 与 0.50 两例、20 GiB reserve 和 2 GiB KV。
+- <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>：两份 stage 申报、80 GiB 卡、0.90 与 0.50 比例、20 GiB reserve 和 2 GiB KV。
 - `sglang_omni/config/placement.py:124-174`：合并字节申报、物理超卡错误和 KV 独立下限检查。
-- `sglang_omni/config/placement.py:252-286`：同卡 reserve 与 KV 的求和。
+- `sglang_omni/config/placement.py:252-286`：逐 stage 遍历，以及同卡比例、KV 和 reserve 分别求和。
 - `docs/basic_usage/mps_dp.md:62-69`：字节预算在 spawn 前校验，以及 KV bytes 与 token 上限互斥。
 
 行号对应 <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6</code>。

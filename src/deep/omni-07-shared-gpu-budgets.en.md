@@ -66,63 +66,88 @@ Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5
 
 Step 2 compares 50% and 90% with the same reserve and card. It also separates the combined declaration check from the KV-pool check.
 
-## Step 2 · Combine fractions and byte reserves before checking capacity
+## Step 2 · Sum stage declarations, then run two capacity checks
 
-> **In one sentence:** On an 80-GiB teaching card, 50% plus 20 GiB fits, while 90% plus the same reserve declares 92 GiB and overflows by 12 GiB.
+> **In one sentence:** Placement sums per-stage fractions, reserves and KV pools before checking the combined declaration and the KV total against the card.
 
 ### What the picture shows
 
-- Both panels use the same teaching card, scale and 20-GiB `total_reserve_bytes`. These are paired unit-test values, not B200 measurements.
-- A neutral track with a solid outline spans 0–92 GiB, the larger combined declaration, so both panels share one scale. It is comparison space, not another memory allocation. The black dashed line marks the 80-GiB physical limit.
-- The first held phase shows the fraction and reserve inputs, the declaration formula and that physical limit. The second converts the fractions into blue byte segments: 40 and 72 GiB. The third adds the same orange 20-GiB reserve to each panel and forms totals of 60 and 92 GiB. The last compares those totals with the limit and reveals the pass and reject outcomes.
-- Blue is `total_gpu_memory_fraction × card_bytes`; orange is reserve. Panel borders stay neutral throughout, so these two data colors never double as pass and reject colors. The last phase adds only the verdict text and arithmetic.
-- The passing panel leaves $80-60=20$ GiB of headroom. The failing panel crosses the physical limit by $92-80=12$ GiB before startup.
-- The test stage also declares a two-GiB KV pool inside its 20-GiB whole-stage reserve. That pool is not added to its own reserve again. A separate check ensures that summed KV pools alone fit.
+- The top card reads the two declarations shared by the paired unit tests. `preprocess` has fraction 0.50 in the passing test or 0.90 in the failing test, with no reserve or KV. `thinker` has no fraction, a 20-GiB reserve and a two-GiB KV pool.
+- The symbol $f$ belongs to one stage's purpose fraction. $F$ is the same-GPU sum of those fractions, $R$ is the reserve sum and $K$ is the KV sum. $C$ is card bytes and $D$ is the combined declaration. A missing fraction contributes zero to $F$. The constructed decomposition has $K$ inside $R$; other configurations can have KV without a reserve, so the validator checks $K$ independently.
+- The second held phase forms $F=f+0$, $R=0+20$ and $K=0+2$. It also shows a constructed reserve decomposition: 18 GiB of non-KV stage bytes plus two GiB of KV makes the same 20-GiB reserve. Non-KV means the other stage bytes. The tests supply 20 and two; the 18-GiB split is derived teaching arithmetic, not another source field.
+- The third phase forms the passing bar and the fourth forms the failing bar. Blue is $fC$, orange is the 20-GiB reserve and the dashed line is the 80-GiB physical limit. Both neutral tracks span 0–92 GiB. The blue segments show 40 and 72 GiB, and the orange segments show 20 GiB.
+- Both tests also show $K=2\leq80$. This separate KV check passes in both cases. It cannot cancel the failing combined declaration.
+- The last phase is a separate formula construction. Stages A and B each declare 50% plus 20 GiB. Their inputs and sums remain visible beside $D=120$ GiB. This is one combined placement check, not two sequential admissions.
 
 ### Work through the numbers
 
-Let physical capacity be $C=80\,\mathrm{GiB}$. The total reserve is $R=20\,\mathrm{GiB}$.
+Let $C=80\,\mathrm{GiB}$ be physical capacity. For either unit test, the planner first sums the two stage records:
 
-Combined declared bytes are:
+$$F=f+0=f$$
 
-$$D=fC+R$$
+$$R=0+20=20\,\mathrm{GiB}$$
 
-For the passing fraction $f_p=0.50$:
+$$K=0+2=2\,\mathrm{GiB}$$
+
+The constructed reserve decomposition is:
+
+$$R=R_n+K=18+2=20\,\mathrm{GiB}$$
+
+The combined declaration uses $F$ and $R$, without adding $K$ again:
+
+$$D=FC+R$$
+
+For $f=0.50$:
 
 $$D_p=0.50\times80+20=40+20=60\,\mathrm{GiB}$$
 
 $$H=C-D_p=80-60=20\,\mathrm{GiB}$$
 
-For the failing fraction $f_f=0.90$:
+For $f=0.90$:
 
 $$D_f=0.90\times80+20=72+20=92\,\mathrm{GiB}$$
 
 $$O=D_f-C=92-80=12\,\mathrm{GiB}$$
 
+The independent KV check is:
+
+$$K=2\leq C=80\,\mathrm{GiB}$$
+
+For the separate two-stage construction:
+
+$$F_c=0.50+0.50=1.00=100\%$$
+
+$$R_c=20+20=40\,\mathrm{GiB}$$
+
+$$D_c=F_cC+R_c=1.00\times80+40=120\,\mathrm{GiB}$$
+
+$$O_c=D_c-C=120-80=40\,\mathrm{GiB}$$
+
 | Symbol | Meaning | Source |
 |---|---|---|
 | $C$ | Teaching card's physical capacity | Monkeypatched: 80 GiB |
-| $R$ | Sum of same-GPU <code>total_reserve_<wbr>bytes</code> | The test's 20 GiB |
-| $f_p,f_f$ | Passing and failing total fractions | 0.50 and 0.90 in the tests |
-| $D$ | Combined declaration in the byte domain | Fraction times card bytes, plus reserve |
-| $H$ | Passing example's headroom | 80 minus 60 |
-| $O$ | Failing example's overflow | 92 minus 80 |
-
-The reserve represents the stage's whole footprint, not another copy of its KV pool. The separate two-GiB KV check passes because $2\leq80$, but that cannot cancel $D_f>C$.
+| $f$ | One `preprocess` purpose fraction | 0.50 or 0.90 in the paired tests |
+| $F$ | Same-GPU sum of stage fractions | `build_gpu_placement()` adds each declared fraction |
+| $R$ | Same-GPU <code>total_reserve_<wbr>bytes</code> sum | Zero from `preprocess` plus 20 GiB from `thinker` |
+| $K$ | Same-GPU KV-byte sum | Zero from `preprocess` plus two GiB from `thinker` |
+| $R_n$ | Other stage bytes inside the reserve | Constructed: $20-2=18$ GiB |
+| $D$ | Combined declaration in the byte domain | $FC+R$ |
+| $H,O$ | Passing headroom and failing overflow | Subtraction against the 80-GiB limit |
+| $F_c$ | A/B constructed fraction total; $R_c$, $D_c$ and $O_c$ are the matching reserve, declaration and overflow | Two declarations of 50% plus 20 GiB each |
 
 ### What the two checks do
 
-When physical device bytes are available, `validate_gpu_capacity()` computes `declared = total_fraction × total_memory_bytes + total_reserve_bytes`. If a reserve exists and this sum exceeds the card, it raises before spawn.
+`build_gpu_placement()` sums fractions, KV bytes and reserve bytes in separate fields. When physical device bytes are available, `validate_gpu_capacity()` computes `declared = total_fraction × total_memory_bytes + total_reserve_bytes`. If a reserve exists and this sum exceeds the card, it raises before spawn.
 
-It then checks whether `total_kv_cache_bytes` alone exceeds physical memory. This lower-bound check applies even when no stage declares a total reserve. If device metadata is unavailable, physical-capacity validation is skipped rather than inventing a capacity.
+The validator then checks whether `total_kv_cache_bytes` alone exceeds physical memory. This lower-bound check applies even when no stage declares a total reserve. If device metadata is unavailable, physical-capacity validation is skipped.
 
 ### Boundaries and sources
 
-This step validates declared budgets before startup; it does not prove that runtime allocation can never OOM or measure a streaming buffer's peak. A useful `total_reserve_bytes` must cover the stage's real footprint. TP per-rank accounting and replica expansion are outside this figure.
+The declarations and 60/92-GiB comparisons come from public unit tests. The 18-GiB reserve decomposition and the A/B 120-GiB case are constructed arithmetic. Neither construction represents a production incident, sequential admissions or a runtime measurement. TP per-rank accounting and replica expansion stay outside this figure.
 
-- <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>: the 80-GiB card, fractions 0.90 and 0.50, 20-GiB reserve and two-GiB KV pool.
+- <code>tests/unit_test/<wbr>pipeline/<wbr>test_placement.py:125-177</code>: the two stage declarations, 80-GiB card, fractions 0.90 and 0.50, 20-GiB reserve and two-GiB KV pool.
 - `sglang_omni/config/placement.py:124-174`: combined-byte rejection and the independent KV lower-bound check.
-- `sglang_omni/config/placement.py:252-286`: same-GPU reserve and KV summation.
+- `sglang_omni/config/placement.py:252-286`: per-stage iteration and the separate same-GPU fraction, KV and reserve sums.
 - `docs/basic_usage/mps_dp.md:62-69`: pre-spawn byte validation and mutual exclusion of KV bytes and token caps.
 
 Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6</code>.

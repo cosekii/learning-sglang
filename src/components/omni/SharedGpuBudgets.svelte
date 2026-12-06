@@ -13,6 +13,9 @@
     CAPACITY_PASS_FRACTION_GIB, CAPACITY_FAIL_FRACTION_GIB,
     CAPACITY_PASS_DECLARED_GIB, CAPACITY_FAIL_DECLARED_GIB,
     CAPACITY_PASS_HEADROOM_GIB, CAPACITY_FAIL_OVERFLOW_GIB,
+    CAPACITY_NON_KV_RESERVE_GIB, CAPACITY_CONSTRUCTED_TOTAL_FRACTION,
+    CAPACITY_CONSTRUCTED_RESERVE_GIB, CAPACITY_CONSTRUCTED_DECLARED_GIB,
+    CAPACITY_CONSTRUCTED_OVERFLOW_GIB,
     KV_SCOPE_TEACHING_GIB, KV_SCOPE_REQUIRED_ENGINE_COUNT,
     KV_SCOPE_ZERO_ENGINE_COUNT, KV_SCOPE_EXCESS_ENGINE_COUNT,
     WEIGHT_SHARE_REPLICA_COUNT,
@@ -34,8 +37,8 @@
     caption: 'Placement rejects 90% plus 20 GiB on an 80-GiB card before spawn. A separate 80-GiB card holds 60-GiB weights, leaving 20 GiB for KV.',
     captionZh: '90% 加 20 GiB 申报 92 GiB，启动前被拒。另一个 80 GiB 卡放进 60 GiB 权重，留下 20 GiB 给 KV。',
   }, {
-    caption: 'A 50% fraction plus 20 GiB fits an 80-GiB card. Raising the fraction to 90% exceeds it by 12 GiB.',
-    captionZh: '50% 比例加 20 GiB，能装进 80 GiB 卡。改成 90% 后超出 12 GiB。',
+    caption: 'Placement sums stage fractions and reserves before checking the card. KV bytes get a separate sum and capacity check.',
+    captionZh: '先汇总各 stage 的比例和 reserve，再检查整卡。KV 字节另求和、另检查。',
   }, {
     caption: 'One stage declares a two-GiB KV pool. Zero or two consuming engines fail; exactly one succeeds.',
     captionZh: '一个 stage 申报 2 GiB KV 池。零个或两个 engine 领取都报错，只能一个。',
@@ -58,7 +61,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 4, 4, 6, 7, 14, 4];
+  const PHASE_COUNTS = [6, 5, 4, 6, 7, 14, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -87,7 +90,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [274, 690, 730, 730, 710, 660, 620][step] : [540, 470, 460, 480, 480, 540, 560][step]);
+  const H = $derived(phone ? [274, 396, 730, 730, 710, 660, 620][step] : [540, 560, 460, 480, 480, 540, 560][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -112,16 +115,10 @@
     t('divide each part by the whole card', '分别除以整卡，得到比例'),
   ][phase]);
   const capacityPanels = $derived([
-    { x: phone ? 15 : 20, y: phone ? 90 : 96, fraction: CAPACITY_PASS_FRACTION, fractionGib: CAPACITY_PASS_FRACTION_GIB, declared: CAPACITY_PASS_DECLARED_GIB, pass: true },
-    { x: phone ? 15 : 375, y: phone ? 350 : 96, fraction: CAPACITY_FAIL_FRACTION, fractionGib: CAPACITY_FAIL_FRACTION_GIB, declared: CAPACITY_FAIL_DECLARED_GIB, pass: false },
+    { x: phone ? 15 : 20, y: phone ? 172 : 254, reveal: 2, fraction: CAPACITY_PASS_FRACTION, fractionGib: CAPACITY_PASS_FRACTION_GIB, declared: CAPACITY_PASS_DECLARED_GIB, pass: true },
+    { x: phone ? 15 : 375, y: phone ? 228 : 254, reveal: 3, fraction: CAPACITY_FAIL_FRACTION, fractionGib: CAPACITY_FAIL_FRACTION_GIB, declared: CAPACITY_FAIL_DECLARED_GIB, pass: false },
   ]);
   const capacityScale = $derived((phone ? 238 : 293) / CAPACITY_FAIL_DECLARED_GIB);
-  const capacityNow = $derived([
-    t('two fractions of the same 80-GiB card', '先看同一张 80 GiB 卡上的两个比例'),
-    t('turn 50% and 90% into 40 and 72 GiB', '把 50% 和 90% 换成 40 和 72 GiB'),
-    t('add the same 20-GiB reserve to each', '两边都加上同样的 20 GiB reserve'),
-    t('compare 60 and 92 GiB with the 80-GiB limit', '拿 60 和 92 GiB 与 80 GiB 上限比较'),
-  ][phase]);
   const kvPanels = $derived([
     { x: phone ? 15 : 20, y: phone ? 90 : 104, engines: KV_SCOPE_ZERO_ENGINE_COUNT, title: t('NO ENGINE', '没有 ENGINE'), ok: false },
     { x: phone ? 15 : 255, y: phone ? 265 : 104, engines: KV_SCOPE_REQUIRED_ENGINE_COUNT, title: t('ONE ENGINE', '一个 ENGINE'), ok: true },
@@ -251,7 +248,7 @@
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
-    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(`Shared GPU budgets, Step ${step + 1}. ${cur.caption}`, `同卡显存预算，第 ${step + 1} 步。${cur.captionZh}`)}>
+    <svg class:capacity-step={step === 1} viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(`Shared GPU budgets, Step ${step + 1}. ${cur.caption}`, `同卡显存预算，第 ${step + 1} 步。${cur.captionZh}`)}>
       <defs>
         <marker id="budget-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
           <path d="M0,0 L8,4 L0,8 Z" fill="var(--accent)" />
@@ -321,30 +318,81 @@
         </g>
         {#if !phone}<text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Unit-test rejection above; separate constructed split below · no runtime allocation measured', '上方是单元测试拒绝，下方是另一个构造例 · 未测运行时分配')}</text>{/if}
       {:else if step === 1}
-        <text x="20" y="22" class="tag strong">{phone ? t('validate capacity · GiB', '容量校验 · GiB') : `validate_gpu_capacity · ${t('convert every declaration to GiB', '把所有申报换算成 GiB')}`}</text>
+        <text x="20" y={phone ? 16 : 22} class="tag strong">{phone ? t('validate capacity · sum first', '容量校验 · 先汇总') : `validate_gpu_capacity · ${t('sum stage declarations before checking the card', '先汇总 stage 申报，再检查整卡')}`}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
-        <text x="20" y="46" class="tag">{phone ? t('80-GiB teaching card · 20-GiB reserve includes 2-GiB KV', '80 GiB 教学卡 · 20 GiB reserve 含 2 GiB KV') : t('Teaching card: 80 GiB · reserve covers one stage footprint, including its 2-GiB KV pool', '教学卡：80 GiB · reserve 覆盖 stage 整体，包括其中 2 GiB KV 池')}</text>
-        <text x="20" y="68" class="tag">{phone ? t('Blue: fraction · orange: reserve · dashed: card limit', '蓝：比例 · 橙：reserve · 虚线：卡上限') : t('Blue: fraction bytes · orange: total_reserve_bytes · dashed: physical limit', '蓝色：比例字节 · 橙色：total_reserve_bytes · 虚线：物理上限')}</text>
-        {#each capacityPanels as panel}
-          <rect data-capacity="panel" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x} y={panel.y} width={phone ? 270 : 325} height="218" rx="12" fill="var(--bg)" stroke="var(--line)" />
-          <text x={panel.x + 14} y={panel.y + 26} class="rowlabel">{fractionPct(panel.fraction)}% + {CAPACITY_RESERVE_GIB} GiB{phase >= 3 ? ` · ${panel.pass ? t('PASS', '通过') : t('REJECT', '拒绝')}` : ''}</text>
-          <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
-            <text x={panel.x + 14} y={panel.y + 50} class="tag">{panel.fraction} × {CAPACITY_CARD_GIB} = {panel.fractionGib} GiB</text>
+        <text x="20" y={phone ? 36 : 46} class="tag">{phone ? t('f: stage → F: total · C: card bytes', 'f：stage 比例 → F：总比例 · C：卡字节') : t('f = one stage’s purpose fraction · F = same-GPU fraction total · C = card bytes', 'f = 一个 stage 的用途比例 · F = 同卡比例总和 · C = 整卡字节')}</text>
+        <text x="20" y={phone ? 56 : 68} class="tag">{phone ? t('R: reserve · K: KV · D: declaration · blue fC · orange R', 'R：reserve · K：KV · D：合并申报 · 蓝 fC · 橙 R') : t('R = reserve total · K = KV total · D = combined declaration · blue = fC · orange = R · dashed = card limit', 'R = reserve 总和 · K = KV 总和 · D = 合并申报量 · 蓝 = fC · 橙 = R · 虚线 = 卡上限')}</text>
+
+        {#if phone}
+          <rect data-capacity="sources" x="15" y="66" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text data-capacity="sources-title" x="29" y="82" class="rowlabel">{t('2 UNIT TESTS · same two stages', '两个单元测试 · 同样两个 stage')}</text>
+          <text data-capacity="preprocess" x="29" y="98" class="tag">preprocess · f={CAPACITY_PASS_FRACTION.toFixed(2)} {t('or', '或')} {CAPACITY_FAIL_FRACTION.toFixed(2)} · R=0 · K=0</text>
+          <text data-capacity="thinker" x="29" y="114" class="tag">thinker · {t('f: none', 'f：无')} · R=20 · K=2 GiB</text>
+          <g data-capacity="sums" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+            <text data-capacity="sum" x="29" y="130" class="mono strong">Σ · F=f+0 · R={CAPACITY_RESERVE_GIB} · K={CAPACITY_KV_GIB} GiB</text>
+            <text data-capacity="reserve-note" x="29" y="146" class="tag">{t('constructed · K inside this R · non-KV=other bytes', '构造 · 此 R 含 K · 非 KV=其他占用')}</text>
+            <text data-capacity="reserve-split" x="29" y="162" class="mono strong">R={CAPACITY_NON_KV_RESERVE_GIB} GiB non-KV+{CAPACITY_KV_GIB} GiB KV={CAPACITY_RESERVE_GIB} GiB</text>
           </g>
-          <rect data-capacity="track" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16} y={panel.y + 68} width={CAPACITY_FAIL_DECLARED_GIB * capacityScale} height="46" fill="var(--bg)" stroke="var(--faint)" />
-          <rect data-capacity="fraction" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16} y={panel.y + 68} width={phase >= 1 ? panel.fractionGib * capacityScale : 0} height="46" fill="var(--accent)" style="transition: width 450ms" />
-          <rect data-capacity="reserve" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16 + panel.fractionGib * capacityScale} y={panel.y + 68} width={phase >= 2 ? CAPACITY_RESERVE_GIB * capacityScale : 0} height="46" fill="var(--gen)" style="transition: width 450ms" />
-          <path data-capacity="limit" data-panel={panel.pass ? 'pass' : 'fail'} d="M{panel.x + 16 + CAPACITY_CARD_GIB * capacityScale} {panel.y + 60} V{panel.y + 125}" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3" />
-          <text x={panel.x + 16 + CAPACITY_CARD_GIB * capacityScale} y={panel.y + 140} text-anchor="middle" class="tag strong">80 GiB</text>
-          <text x={panel.x + 16 + panel.fractionGib * capacityScale / 2} y={panel.y + 97} text-anchor="middle" class="tag strong" fill="white" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{panel.fractionGib}</text>
-          <text x={panel.x + 16 + (panel.fractionGib + CAPACITY_RESERVE_GIB / 2) * capacityScale} y={panel.y + 97} text-anchor="middle" class="tag strong" fill="white" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">20</text>
-          <text data-capacity="declared" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16} y={panel.y + 169} class="mono strong" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{panel.fractionGib} + {CAPACITY_RESERVE_GIB} = {panel.declared} GiB</text>
-          <text data-capacity="verdict" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16} y={panel.y + 198} class="tag strong" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{panel.pass ? `${CAPACITY_CARD_GIB} − ${panel.declared} = ${CAPACITY_PASS_HEADROOM_GIB} GiB ${t('headroom', '余量')}` : `${panel.declared} − ${CAPACITY_CARD_GIB} = ${CAPACITY_FAIL_OVERFLOW_GIB} GiB ${t('too much', '超出')}`}</text>
+          {#each capacityPanels as panel}
+            <g data-capacity="case" data-panel={panel.pass ? 'pass' : 'fail'} opacity={phase >= panel.reveal ? 1 : 0} style="transition: opacity 300ms">
+              <rect data-capacity="panel" data-panel={panel.pass ? 'pass' : 'fail'} x="15" y={panel.y} width="270" height="50" rx="9" fill="var(--bg)" stroke="var(--line)" />
+              <text data-capacity="declared" data-panel={panel.pass ? 'pass' : 'fail'} x="29" y={panel.y + 18} class="mono strong">{fractionPct(panel.fraction)}% · D={panel.fraction.toFixed(2)}×{CAPACITY_CARD_GIB}+{CAPACITY_RESERVE_GIB}={panel.declared} GiB{panel.pass ? '≤' : '>'}{CAPACITY_CARD_GIB} {panel.pass ? '✓' : '×'}</text>
+              <rect data-capacity="track" data-panel={panel.pass ? 'pass' : 'fail'} x="31" y={panel.y + 26} width={CAPACITY_FAIL_DECLARED_GIB * capacityScale} height="8" fill="var(--bg)" stroke="var(--faint)" />
+              <rect data-capacity="fraction" data-panel={panel.pass ? 'pass' : 'fail'} x="31" y={panel.y + 26} width={phase >= panel.reveal ? panel.fractionGib * capacityScale : 0} height="8" fill="var(--accent)" style="transition: width 450ms" />
+              <rect data-capacity="reserve" data-panel={panel.pass ? 'pass' : 'fail'} x={31 + panel.fractionGib * capacityScale} y={panel.y + 26} width={phase >= panel.reveal ? CAPACITY_RESERVE_GIB * capacityScale : 0} height="8" fill="var(--gen)" style="transition: width 450ms" />
+              <path data-capacity="limit" data-panel={panel.pass ? 'pass' : 'fail'} d="M{31 + CAPACITY_CARD_GIB * capacityScale} {panel.y + 22} V{panel.y + 38}" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3" />
+              <text data-capacity="verdict" data-panel={panel.pass ? 'pass' : 'fail'} x="29" y={panel.y + 44} class="tag">{panel.fractionGib}+{CAPACITY_RESERVE_GIB}={panel.declared} · {panel.pass ? `${CAPACITY_PASS_HEADROOM_GIB} GiB ${t('headroom', '余量')}` : `${CAPACITY_FAIL_OVERFLOW_GIB} GiB ${t('over', '超出')}`} · K={CAPACITY_KV_GIB}≤{CAPACITY_CARD_GIB} ✓</text>
+            </g>
+          {/each}
+          <g data-capacity="constructed" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+            <rect x="15" y="284" width="270" height="88" rx="9" fill="var(--bg)" stroke="var(--line)" />
+            <text x="29" y="300" class="rowlabel">{t('FORMULA · not sequential admissions', '公式构造 · 非先后 admission')}</text>
+            <text data-capacity="constructed-inputs" x="29" y="316" class="tag">A:50%+20 GiB + B:50%+20 GiB</text>
+            <text data-capacity="constructed-sums" x="29" y="332" class="tag strong">F=.5+.5=1(100%) · R=20+20={CAPACITY_CONSTRUCTED_RESERVE_GIB}</text>
+            <text data-capacity="constructed-declared" x="29" y="348" class="mono strong">D={CAPACITY_CONSTRUCTED_TOTAL_FRACTION.toFixed(2)}×{CAPACITY_CARD_GIB}+{CAPACITY_CONSTRUCTED_RESERVE_GIB}={CAPACITY_CONSTRUCTED_DECLARED_GIB} GiB</text>
+            <text data-capacity="constructed-verdict" x="29" y="364" class="tag strong">{CAPACITY_CONSTRUCTED_DECLARED_GIB} &gt; {CAPACITY_CARD_GIB} → {t('REJECT', '拒绝')} · {CAPACITY_CONSTRUCTED_OVERFLOW_GIB} GiB {t('over', '超出')}</text>
+          </g>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Unit tests + constructed arithmetic · no memory measured', '单元测试 + 构造算式 · 未测显存')}</text>
+        {:else}
+        <rect data-capacity="sources" x={phone ? 15 : 20} y="90" width={phone ? 270 : 680} height={phone ? 176 : 146} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text data-capacity="sources-title" x={phone ? 29 : 34} y="112" class="rowlabel">{phone ? t('2 UNIT TESTS · same two stages', '两个单元测试 · 同样两个 stage') : t('UNIT-TEST DECLARATIONS · two stages on one 80-GiB card', '单元测试申报 · 两个 stage 在同一张 80 GiB 卡上')}</text>
+        <text data-capacity="preprocess" x={phone ? 29 : 34} y="138" class="tag">{phone ? `preprocess · f=${CAPACITY_PASS_FRACTION.toFixed(2)} ${t('or', '或')} ${CAPACITY_FAIL_FRACTION.toFixed(2)} · R=0 · K=0` : `preprocess · f = ${CAPACITY_PASS_FRACTION.toFixed(2)} ${t('or', '或')} ${CAPACITY_FAIL_FRACTION.toFixed(2)} · R = 0 GiB · K = 0 GiB`}</text>
+        <text data-capacity="thinker" x={phone ? 29 : 34} y="162" class="tag">{phone ? `thinker · ${t('f: none', 'f：无')} · R=20 · K=2 GiB` : `thinker · ${t('no fraction', '无比例')} · R = 20 GiB · K = 2 GiB`}</text>
+        <g data-capacity="sums" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+          <text data-capacity="sum" x={phone ? 29 : 34} y="188" class="mono strong">{phone ? `Σ · F=f+0 · R=${CAPACITY_RESERVE_GIB} · K=${CAPACITY_KV_GIB} GiB` : `Σ stage declarations · F = f + 0 · R = 0 + ${CAPACITY_RESERVE_GIB} = ${CAPACITY_RESERVE_GIB} GiB · K = 0 + ${CAPACITY_KV_GIB} = ${CAPACITY_KV_GIB} GiB`}</text>
+          {#if phone}
+            <text data-capacity="reserve-note" x="29" y="214" class="tag">{t('constructed split · non-KV = other stage bytes', '构造拆分 · 非 KV = 其他 stage 占用')}</text>
+            <text data-capacity="reserve-split" x="29" y="238" class="mono strong">R = {CAPACITY_NON_KV_RESERVE_GIB} GiB non-KV + {CAPACITY_KV_GIB} GiB KV = {CAPACITY_RESERVE_GIB} GiB</text>
+          {:else}
+            <text data-capacity="reserve-split" x="34" y="214" class="mono strong">{t('constructed split · K is inside this R', '构造拆分 · 此 R 含 K')} · R = {CAPACITY_NON_KV_RESERVE_GIB} GiB non-KV + {CAPACITY_KV_GIB} GiB KV = {CAPACITY_RESERVE_GIB} GiB</text>
+          {/if}
+        </g>
+
+        {#each capacityPanels as panel}
+          <g data-capacity="case" data-panel={panel.pass ? 'pass' : 'fail'} opacity={phase >= panel.reveal ? 1 : 0} style="transition: opacity 300ms">
+            <rect data-capacity="panel" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x} y={panel.y} width={phone ? 270 : 325} height="116" rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <text x={panel.x + 14} y={panel.y + 22} class="rowlabel">{fractionPct(panel.fraction)}% + {CAPACITY_RESERVE_GIB} GiB · {panel.pass ? t('PASS', '通过') : t('REJECT', '拒绝')}</text>
+            <text data-capacity="declared" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 14} y={panel.y + 44} class="mono strong">D = {panel.fraction.toFixed(2)} × {CAPACITY_CARD_GIB} + {CAPACITY_RESERVE_GIB} = {panel.declared} GiB</text>
+            <rect data-capacity="track" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16} y={panel.y + 56} width={CAPACITY_FAIL_DECLARED_GIB * capacityScale} height="20" fill="var(--bg)" stroke="var(--faint)" />
+            <rect data-capacity="fraction" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16} y={panel.y + 56} width={phase >= panel.reveal ? panel.fractionGib * capacityScale : 0} height="20" fill="var(--accent)" style="transition: width 450ms" />
+            <rect data-capacity="reserve" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 16 + panel.fractionGib * capacityScale} y={panel.y + 56} width={phase >= panel.reveal ? CAPACITY_RESERVE_GIB * capacityScale : 0} height="20" fill="var(--gen)" style="transition: width 450ms" />
+            <path data-capacity="limit" data-panel={panel.pass ? 'pass' : 'fail'} d="M{panel.x + 16 + CAPACITY_CARD_GIB * capacityScale} {panel.y + 50} V{panel.y + 82}" stroke="var(--text)" stroke-width="2" stroke-dasharray="4 3" />
+            <text x={panel.x + 16 + panel.fractionGib * capacityScale / 2} y={panel.y + 71} text-anchor="middle" class="tag strong" fill="white">{panel.fractionGib}</text>
+            <text x={panel.x + 16 + (panel.fractionGib + CAPACITY_RESERVE_GIB / 2) * capacityScale} y={panel.y + 71} text-anchor="middle" class="tag strong" fill="white">{CAPACITY_RESERVE_GIB}</text>
+            <text data-capacity="verdict" data-panel={panel.pass ? 'pass' : 'fail'} x={panel.x + 14} y={panel.y + 102} class="tag strong">{panel.pass ? (phone ? `${CAPACITY_PASS_HEADROOM_GIB} GiB ${t('headroom', '余量')} · K=${CAPACITY_KV_GIB}≤${CAPACITY_CARD_GIB} ✓` : `${CAPACITY_CARD_GIB} − ${panel.declared} = ${CAPACITY_PASS_HEADROOM_GIB} GiB ${t('headroom', '余量')} · K = ${CAPACITY_KV_GIB} ≤ ${CAPACITY_CARD_GIB} ✓`) : (phone ? `${CAPACITY_FAIL_OVERFLOW_GIB} GiB ${t('over', '超出')} · K=${CAPACITY_KV_GIB}≤${CAPACITY_CARD_GIB} ✓` : `${panel.declared} − ${CAPACITY_CARD_GIB} = ${CAPACITY_FAIL_OVERFLOW_GIB} GiB ${t('over', '超出')} · K = ${CAPACITY_KV_GIB} ≤ ${CAPACITY_CARD_GIB} ✓`)}</text>
+          </g>
         {/each}
-        <text x={W / 2} y={phone ? 596 : 350} text-anchor="middle" class="tag strong">now: {capacityNow}</text>
-        <text x={W / 2} y={phone ? 624 : 378} text-anchor="middle" class="mono strong">{phone ? 'declared = fraction × card + reserve' : 'declared = total_fraction × card_bytes + total_reserve_bytes'}</text>
-        <text x={W / 2} y={phone ? 652 : 406} text-anchor="middle" class="tag" opacity={phase >= 3 ? 1 : 0} style="transition: opacity 300ms">{CAPACITY_KV_GIB} GiB KV ≤ {CAPACITY_CARD_GIB} GiB · {phone ? t('separate check; already inside reserve', '单独检查；已含在 reserve 里') : t('checked separately; not added to its reserve again', '单独检查；不跟自己的 reserve 重复相加')}</text>
-        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Unit-test values · next: one KV consumer', '单元测试数值 · 下一步：一个 KV 领取者') : t('Unit-test values, not a B200 measurement · next: deliver a KV budget once', '数值来自单元测试，不是 B200 实测 · 下一步：KV 预算只能领取一次')}</text>
+
+        <g data-capacity="constructed" opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+          <rect x={phone ? 15 : 20} y={phone ? 542 : 388} width={phone ? 270 : 680} height={phone ? 126 : 140} rx="12" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 29 : 34} y={phone ? 562 : 410} class="rowlabel">{phone ? t('FORMULA CONSTRUCTION · not sequential admissions', '公式构造 · 不是两次先后 admission') : t('FORMULA CONSTRUCTION · two declarations, one combined check', '公式构造 · 两份申报合并成一次检查')}</text>
+          <text data-capacity="constructed-inputs" x={phone ? 29 : 34} y={phone ? 584 : 436} class="tag">A: 50% + 20 GiB &nbsp;+&nbsp; B: 50% + 20 GiB</text>
+          <text data-capacity="constructed-sums" x={phone ? 29 : 34} y={phone ? 606 : 462} class={phone ? 'tag strong' : 'mono strong'}>{phone ? `F=.5+.5=1(100%) · R=20+20=${CAPACITY_CONSTRUCTED_RESERVE_GIB}` : `F = 0.50 + 0.50 = ${CAPACITY_CONSTRUCTED_TOTAL_FRACTION.toFixed(2)} (100%) · R = 20 + 20 = ${CAPACITY_CONSTRUCTED_RESERVE_GIB} GiB`}</text>
+          <text data-capacity="constructed-declared" x={phone ? 29 : 34} y={phone ? 628 : 488} class="mono strong">D = {CAPACITY_CONSTRUCTED_TOTAL_FRACTION.toFixed(2)} × {CAPACITY_CARD_GIB} + {CAPACITY_CONSTRUCTED_RESERVE_GIB} = {CAPACITY_CONSTRUCTED_DECLARED_GIB} GiB</text>
+          <text data-capacity="constructed-verdict" x={phone ? 29 : 34} y={phone ? 650 : 514} class="tag strong">{CAPACITY_CONSTRUCTED_DECLARED_GIB} &gt; {CAPACITY_CARD_GIB} → {t('REJECT', '拒绝')} · {CAPACITY_CONSTRUCTED_OVERFLOW_GIB} GiB {t('over', '超出')}</text>
+        </g>
+        <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Unit tests + constructed arithmetic · no memory measured', '单元测试 + 构造算式 · 未测显存') : t('Unit-test declarations and bars; reserve decomposition and the 120-GiB case are constructed', '申报和对照条来自单元测试；reserve 拆分与 120 GiB 例子是构造算式')}</text>
+        {/if}
       {:else if step === 2}
         <text x="20" y="22" class="tag strong">{phone ? t('KV budget · one consumer', 'KV 预算 · 一个领取者') : `stage_kv_cache_budget · ${t('one declaration, exactly one consumer', '一份申报，只能由一个 engine 领取')}`}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
@@ -561,3 +609,9 @@
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
     deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
 </figure>
+
+<style>
+  @media (min-width: 901px) {
+    :global(.capacity-step text) { font-size: 11px; }
+  }
+</style>
