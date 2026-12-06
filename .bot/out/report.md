@@ -8409,3 +8409,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：Voxt-63～72 已各有一个可提交修复；下一步按协调 direction 处理新的最老来源缺口或下一章，不把上述 finding 标记关闭，等独立复审与视觉验收。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-72**：Ch.16 Step 4 四张人工清单卡改成固定 `IN THE MANUAL`／「写进手册」，新增「写进文档 · 这里没跑」，删掉 `✓／□` 与变绿，相位改 5 相；caption／ARIA／双语 deep／MDX／transcript 同步说明本书没有跑。相位矩阵 6 入口 × 5 相 = **30 状态**加 **12 drawer 状态**，断言无勾号，`failures=[]`，最低字 **11.000 CSS px**；build 98、transcript 0 flag、readability／deep-check／zh-check／mobile 全过。无图像输入，#4/#5 与 R6 仍 unrun，Voxt-72 不关闭。
+
+## 2026-12-06 · lane d · Voxt-71 复审整改：每条 lane 单独换相，矩阵补几何／ARIA／改字／三宽度 drawer
+
+- **触发与范围**：复审指出 Voxt-71 的两处阻塞：①phase 1 同时把 Zoom 0→1 和 Teams 0→0.4，焦点却只框 Zoom；②审计只查文字和计数，没有 bar 几何、ARIA、溢出、重叠与 `.counter`，12 个 drawer 状态也不是英中 × 360/390/430。另要求先修本地依赖：`node_modules` 原来是指向协调人 checkout 的软链，`npm run build` 因 Vite cache EPERM 失败。
+- **① 环境**：删除该软链，在本工作树执行 `npm ci` 安装 **339 个包**；`npm run build` 不再写协调人 checkout，98 页构建通过。缓存留在本工作树。
+- **② 每条 lane 单独换相**：Step 3 从 7 相扩到 **8 相**：phase 1 只 Zoom 0→1；phase 2 只 Teams 0→0.4；phase 3 只 Teams 0.4→1；phase 4 chat 30 s；phase 5 chat 停 45 s 保持 30 s；phase 6 chat 120 s；phase 7 清零。`data-focus-lane` 逐相为 `-1,0,1,1,2,2,2,2`，`FOCUS_LANE` 与 `motionFrames` 一致；bar 填充分别是 `[0,0,0]→[1,0,0]→[1,0.4,0]→[1,1,0]→…`。计数文字改 class `lane-count`（不再占用 StepControls 的 `.counter`），并加 `data-lane`；bar 也加 `data-lane`，figure 加 `data-bar-full`。
+- **③ 审计扩到几何／ARIA／溢出／重叠**：`.bot/out/voxt71-audit.mjs` 每相读取 3 条 bar 的屏幕宽度并按 `fraction × barFull × scale` 验算（容差 1.5 px）、3 个 `lane-count`、焦点 lane 与焦点框是否包住该 lane、`aria-label` 是否描述本步、页面与 SVG 文字是否出界、任意两条可见文字是否重叠、`.counter` 是否为 `03 / 04`；并断言每相最多一条 lane 的填充改变，保持相只有 chat 副标题改变。结果 **6 入口 × 8 相 = 48 相位状态，`failures=[]`**，最低字 **11.000 CSS px**。
+- **④ 三宽度双语 drawer 矩阵**：新增 en／zh × 360／390／430 共 **6 个 drawer run、12 个 open/close 状态**；断言 `:modal`、焦点进入、连续按 Tab 不离开面板、`.deep-body` 与 document 横向溢出 ≤1、caption 不截断且 ≤5 行、可见 SVG 字最低 11.000 CSS px，Escape 后焦点回到按钮。全部通过。
+- **机械证据（positional URL）**：`npm run build`（本地 `node_modules`）**98 页**；`BOOK=voxt ONLY=24` transcript **0 flag**；`STEP=3` readability **0 问题**；`deep-check 24` ok；`zh-check` all clear；整章 mobile 与 `STEP=3 LANG=en|zh` 在 360/390/430 **no layout breaks**。
+- **边界与未闭环**：本模型无图像输入，**#4／#5 像素冷读与 R6 节奏仍 unrun**；48 相位状态与 12 drawer 状态只证明 DOM、几何、字号与状态顺序。**Voxt-71 保持开放**，需 image-capable reviewer 看 `.bot/out/voxt71-audit/` 的 `en-1440-phase1/phase2/phase3/phase4/phase6/phase7.png`、`zh-1440-phase4.png`、`zh-390-phase7.png`。未跑真实 Voxt、全站回归、辅助技术或主人最终验收；自起 preview server 已 `astro preview stop`，自起 Chrome 已清。
+- **下一步**：本轮随后修 Voxt-72 的 Step 6 证据矛盾与 Step 4 held reveal，见下一节。
+
+**本轮总结（≤5 行）**：lane d 复审整改 **Voxt-71**：Step 3 扩到 8 相，Zoom、Teams 0→0.4、Teams→1、chat 四段各占一相，焦点逐相跟随；计数类改为 `lane-count`，保留 `.counter` 给步号。审计补 bar 宽度／计数／焦点框／ARIA／出界／重叠与 `.counter`，6 入口 × 8 相 = **48 状态**；drawer 补英中 ×360/390/430 共 **12 状态**（`:modal`、Tab 圈定、溢出、caption、字号），`failures=[]`，最低字 11.000 CSS px。环境改为本工作树 `npm ci`，`npm run build` 98 页；transcript／readability／deep-check／zh-check／mobile 全过。无图像输入，#4/#5 与 R6 仍 unrun，Voxt-71 不关闭。

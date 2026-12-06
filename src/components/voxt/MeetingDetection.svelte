@@ -72,7 +72,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [820, 700, 740, 800] : [560, 480, 480, 560])[step]);
 
-  const PHASE_COUNTS = [6, 4, 7, 7];
+  const PHASE_COUNTS = [6, 4, 8, 7];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -97,12 +97,12 @@
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [0, 1, 2, 3, 4, 5].map((i) => i < 5 ? { x: 15, y: 92 + i * 84, w: 270, h: 72 } : { x: 15, y: 516, w: 270, h: 56 }),
     [{ x: 15, y: 160, w: 270, h: 124 }, { x: 15, y: 160, w: 270, h: 40 }, { x: 15, y: 160, w: 270, h: 124 }, { x: 15, y: 340, w: 270, h: 210 }],
-    [{ x: 15, y: 96, w: 270, h: 374 }, { x: 15, y: 96, w: 270, h: 114 }, { x: 15, y: 226, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }],
+    [{ x: 15, y: 96, w: 270, h: 374 }, { x: 15, y: 96, w: 270, h: 114 }, { x: 15, y: 226, w: 270, h: 114 }, { x: 15, y: 226, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }, { x: 15, y: 356, w: 270, h: 114 }],
     [{ x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 88, w: 270, h: 210 }, { x: 15, y: 284, w: 200, h: 24 }, { x: 138, y: 78, w: 140, h: 24 }, { x: 15, y: 360, w: 270, h: 96 }],
   ] : [
     [0, 1, 2, 3, 4, 5].map((i) => i < 5 ? { x: 20, y: 108 + i * 62, w: 680, h: 52 } : { x: 20, y: 420, w: 680, h: 60 }),
     [{ x: 20, y: 150, w: 260, h: 160 }, { x: 20, y: 152, w: 260, h: 62 }, { x: 20, y: 150, w: 260, h: 160 }, { x: 420, y: 100, w: 280, h: 300 }],
-    [{ x: 20, y: 100, w: 680, h: 254 }, { x: 20, y: 100, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }],
+    [{ x: 20, y: 100, w: 680, h: 254 }, { x: 20, y: 100, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 190, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }, { x: 20, y: 280, w: 680, h: 74 }],
     [{ x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 90, w: 440, h: 240 }, { x: 20, y: 326, w: 220, h: 24 }, { x: 300, y: 78, w: 150, h: 24 }, { x: 480, y: 120, w: 220, h: 120 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
@@ -115,20 +115,22 @@
     { name: 'Chrome', whyEn: 'front tab is a document', whyZh: '前台标签是一份文档', ask: false },
     { name: 'WeChat', whyEn: 'not a meeting app', whyZh: '不是会议 app', ask: false },
   ];
+  // Each lane changes in its own focused phase; no phase changes two lanes at once.
   const lanes = [
-    { name: 'Zoom · meeting process', subEn: 'asks at once', subZh: '马上问', fill: [0, 1, 1, 1, 1, 1, 1], count: ['0 s', '0 s', '0 s', '0 s', '0 s', '0 s', '0 s'] },
-    { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0.4, 1, 1, 1, 1, 1], count: ['0 s', '0.4 s', '1 s', '1 s', '1 s', '1 s', '1 s'] },
-    { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0, 0, 0.25, 0.25, 1, 0], count: ['0 s', '0 s', '0 s', '30 s', '30 s', '120 s', '0 s'] },
+    { name: 'Zoom · meeting process', subEn: 'asks at once', subZh: '马上问', fill: [0, 1, 1, 1, 1, 1, 1, 1], count: ['0 s', '0 s', '0 s', '0 s', '0 s', '0 s', '0 s', '0 s'] },
+    { name: 'Teams · Webex', subEn: 'hold 1 s', subZh: '等 1 秒', fill: [0, 0, 0.4, 1, 1, 1, 1, 1], count: ['0 s', '0 s', '0.4 s', '1 s', '1 s', '1 s', '1 s', '1 s'] },
+    { name: 'Feishu · Slack · Discord', subEn: '2 min on the mic', subZh: '麦克风用满 2 分钟', fill: [0, 0, 0, 0, 0.25, 0.25, 1, 0], count: ['0 s', '0 s', '0 s', '0 s', '30 s', '30 s', '120 s', '0 s'] },
   ];
   // The chat lane's own sequence: 30 s on, 45 s off (held), on again to 120 s, then 2 min off resets it.
   const CHAT_STEP = [
-    null, null, null,
+    null, null, null, null,
     { en: 'on the mic · counting', zh: '用麦克风 · 累计' },
     { en: 'off 45 s · held at 30 s', zh: '停 45 秒 · 保持 30 秒' },
     { en: 'on again → 120 s', zh: '再开 → 120 秒' },
     { en: `off ≥ ${VOXT_DETECT_QUIET_SEC} s → reset 0 s`, zh: `离开 ≥${VOXT_DETECT_QUIET_SEC} 秒 → 清零` },
   ];
-  const chatSub = $derived(CHAT_STEP[Math.min(phase, 6)]);
+  const chatSub = $derived(CHAT_STEP[Math.min(phase, 7)]);
+  const FOCUS_LANE = [-1, 0, 1, 1, 2, 2, 2, 2];
   // Constructed, 100 ms per sample, floor fixed at 0 dB (the reference line):
   // Port of the whole roomFloor.heard (internal/meeting/quiet.go:52-79): the
   // floor is recomputed at every sample as the 20th percentile of the last
@@ -175,7 +177,7 @@
   const atFiveMin = $derived(phase >= 6);
 </script>
 
-<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1} data-focus-lane={step === 2 ? FOCUS_LANE[Math.min(phase, 7)] : ''} data-bar-full={step === 2 ? (phone ? 240 : 560) : ''}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)} data-threshold-y={phone ? 204 : 202} data-floor-y={phone ? 236 : 250} data-cursor-idx={cursorIdx.toFixed(2)} data-last-speech={sim.lastSpeech}>
       {#if step === 0}
@@ -272,8 +274,8 @@
             <text x="36" y={124 + i * 90} class="label">{lane.name}</text>
             <text x="684" y={124 + i * 90} text-anchor="end" class="detail">{i === 2 && chatSub ? t(chatSub.en, chatSub.zh) : t(lane.subEn, lane.subZh)}</text>
             <rect x="36" y={138 + i * 90} width="560" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
-            <rect x="36" y={138 + i * 90} width={Math.round(560 * lane.fill[Math.min(phase, 6)])} height="12" rx="6" fill="var(--accent)" />
-            <text x="620" y={150 + i * 90} class="mono">{lane.count[Math.min(phase, 6)]}</text>
+            <rect x="36" y={138 + i * 90} width={Math.round(560 * lane.fill[Math.min(phase, 7)])} height="12" rx="6" fill="var(--accent)" data-lane={i} />
+            <text x="620" y={150 + i * 90} class="mono lane-count" data-lane={i}>{lane.count[Math.min(phase, 7)]}</text>
           {/each}
           <text x="28" y="404" class="pt">·</text>
           <text x="38" y="404" class="detail">{t(`chat apps: only mic time counts; ${VOXT_DETECT_QUIET_SEC / 60} min off resets; never auto-start`, `聊天 app：只算麦克风时间；离开 ${VOXT_DETECT_QUIET_SEC / 60} 分钟就清零；从不自动开始`)}</text>
@@ -286,8 +288,8 @@
             <text x="30" y={120 + i * 130} class="label strong">{lane.name}</text>
             <text x="30" y={140 + i * 130} class="detail">{i === 2 && chatSub ? t(chatSub.en, chatSub.zh) : t(lane.subEn, lane.subZh)}</text>
             <rect x="30" y={154 + i * 130} width="240" height="12" rx="6" fill="var(--accent-soft)" stroke="var(--line)" />
-            <rect x="30" y={154 + i * 130} width={Math.round(240 * lane.fill[Math.min(phase, 6)])} height="12" rx="6" fill="var(--accent)" />
-            <text x="270" y={188 + i * 130} text-anchor="end" class="mono">{lane.count[Math.min(phase, 6)]}</text>
+            <rect x="30" y={154 + i * 130} width={Math.round(240 * lane.fill[Math.min(phase, 7)])} height="12" rx="6" fill="var(--accent)" data-lane={i} />
+            <text x="270" y={188 + i * 130} text-anchor="end" class="mono lane-count" data-lane={i}>{lane.count[Math.min(phase, 7)]}</text>
           {/each}
           <text x="20" y="500" class="pt">·</text>
           <text x="30" y="500" class="detail">{t('chat apps: only mic time counts', '聊天 app：只算麦克风时间')}</text>
