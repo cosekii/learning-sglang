@@ -1,8 +1,7 @@
-// Voxt Ch.6 Step 10: after the stop one text token passes three waits in a row.
-// A card turns blue only after the token has arrived and that wait is done;
-// only then does the token move on. 7 entries x settled phases 0-5, plus a
-// bilingual 360/390/430 drawer matrix. Two negative controls call the same
-// predicate the real assertions use (dataset-only and paint-only corruption).
+// Voxt Ch.6 Step 10: after the stop, recognition and cleanup are two lanes that
+// may overlap; cleanup can start before the stop (Step 9), and insert starts at
+// the later end. 7 entries x phases 0-5 (settled), two real negative controls,
+// and a bilingual desktop+phone drawer matrix.
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const base = process.env.BASE || 'http://localhost:4325/learning-sglang';
@@ -18,28 +17,26 @@ const combos = [
   { name: 'zh-390-prev', lang: 'zh', width: 390, height: 844, mobile: true, entry: 'previous' },
 ];
 const DRAWER = [
-  { name: 'en-360', lang: 'en', width: 360, height: 780 }, { name: 'en-390', lang: 'en', width: 390, height: 844 }, { name: 'en-430', lang: 'en', width: 430, height: 920 },
-  { name: 'zh-360', lang: 'zh', width: 360, height: 780 }, { name: 'zh-390', lang: 'zh', width: 390, height: 844 }, { name: 'zh-430', lang: 'zh', width: 430, height: 920 },
+  { name: 'en-1440', lang: 'en', width: 1440, height: 900, desktop: true },
+  { name: 'zh-1440', lang: 'zh', width: 1440, height: 900, desktop: true },
+  { name: 'en-360', lang: 'en', width: 360, height: 780, desktop: false },
+  { name: 'en-390', lang: 'en', width: 390, height: 844, desktop: false },
+  { name: 'en-430', lang: 'en', width: 430, height: 920, desktop: false },
+  { name: 'zh-360', lang: 'zh', width: 360, height: 780, desktop: false },
+  { name: 'zh-390', lang: 'zh', width: 390, height: 844, desktop: false },
+  { name: 'zh-430', lang: 'zh', width: 430, height: 920, desktop: false },
 ];
-const STATIONS = {
-  desktop: [[46, 270], [130, 270], [335, 270], [540, 270], [540, 270], [540, 270]],
-  phone: [[250, 100], [250, 152], [250, 248], [250, 344], [250, 344], [250, 344]],
+const GEO = {
+  desktop: { stop: 250, final: { x0: 250, x1: 500 }, cleanup: { x0: 150, x1: 580 }, insert: { x0: 580, x1: 690 }, maxX: 580 },
+  phone: { stop: 170, final: { x0: 170, x1: 225 }, cleanup: { x0: 100, x1: 260 }, insert: { x0: 260, x1: 292 }, maxX: 260 },
 };
 const READ = `(() => {
   const svg = document.querySelector('.viz svg');
   const sr = svg.getBoundingClientRect();
-  const inv = svg.getScreenCTM().inverse();
   const visible = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
   const texts = [...document.querySelectorAll('.viz svg text')].filter(visible);
   const rects = texts.map((e) => ({ t: e.textContent.trim(), r: e.getBoundingClientRect() }));
   const fontPx = texts.map((e) => { const s = getComputedStyle(e); const m = e.getScreenCTM(); return parseFloat(s.fontSize) * Math.hypot(m.b, m.d); });
-  const tok = document.querySelector('.viz svg [data-chain="text"]');
-  let token = null;
-  if (tok) {
-    const r = tok.getBoundingClientRect();
-    const p = svg.createSVGPoint(); p.x = r.left + r.width / 2; p.y = r.top + r.height / 2;
-    const u = p.matrixTransform(inv); token = { x: u.x, y: u.y };
-  }
   return {
     phase: Number(document.querySelector('.viz')?.dataset.animationPhase),
     finalPhase: Number(document.querySelector('.viz')?.dataset.animationFinalPhase),
@@ -48,11 +45,14 @@ const READ = `(() => {
     aria: svg.getAttribute('aria-label') || '',
     caption: document.querySelector('.caption')?.textContent.trim() ?? '',
     counter: (document.querySelector('.counter')?.textContent || '').replace(/\\s+/g, ' ').trim(),
-    gates: [...document.querySelectorAll('.viz svg [data-chain="gate"]')].map((g) => ({ done: g.dataset.done, fill: g.getAttribute('fill'), stroke: g.getAttribute('stroke') })),
-    token,
+    lanes: [...document.querySelectorAll('.viz svg [data-lane]')].map((r) => ({ lane: r.dataset.lane, x: Number(r.getAttribute('x')), w: Number(r.getAttribute('width')), fill: r.getAttribute('fill'), stroke: r.getAttribute('stroke') })),
+    laneOpacity: [...document.querySelectorAll('.viz svg [data-lane]')].map((r) => parseFloat(getComputedStyle(r).opacity)),
+    cutOpacity: [...document.querySelectorAll('.viz svg text.cut')].map((e) => parseFloat(getComputedStyle(e).opacity)),
     pageOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     minFontPx: fontPx.length ? Math.min(...fontPx) : null,
     outOfBounds: rects.filter((x) => x.r.left < sr.left - 1 || x.r.right > sr.right + 1 || x.r.top < sr.top - 1 || x.r.bottom > sr.bottom + 1).map((x) => x.t),
+    textRects: rects.map((x) => ({ t: x.t, l: x.r.left, r: x.r.right, top: x.r.top, bottom: x.r.bottom })),
+    stopRect: (() => { const e = document.querySelector('.viz svg [data-stop]'); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, top: r.top, bottom: r.bottom }; })(),
     overlap: (() => { for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const a = rects[i].r, b = rects[j].r; const ow = Math.min(a.right, b.right) - Math.max(a.left, b.left); const oh = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (ow > 1 && oh > 1) return [rects[i].t, rects[j].t]; } return null; })(),
   };
 })()`;
@@ -71,7 +71,6 @@ const DRAWER_OPEN = `(() => {
     bodyOverflow: body ? body.scrollWidth - body.clientWidth : null,
     docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     captionLines: cap && lineH ? cap.getBoundingClientRect().height / lineH : null,
-    captionH: cap ? cap.getBoundingClientRect().height : null, captionBox: cap?.parentElement ? cap.parentElement.getBoundingClientRect().height : null,
     minFontPx: fontPx.length ? Math.min(...fontPx) : null,
     bodyText: body?.textContent || '',
   };
@@ -80,36 +79,45 @@ const waitFor = async (page, expr, timeout = 12000) => {
   const t0 = Date.now();
   for (;;) { if (await page.evaluate(expr)) return; if (Date.now() - t0 > timeout) throw new Error('timeout: ' + expr); await sleep(60); }
 };
-// The real predicate. Same function for the assertions and the negative controls.
-const gateFailures = (p, s, mobile) => {
-  const out = [];
-  for (let i = 0; i < 3; i++) {
-    const done = p >= i + 2;
-    const g = s.gates[i];
-    if (!g) { out.push(`gate ${i + 1} missing`); continue; }
-    if (g.done !== (done ? 'yes' : 'no')) out.push(`gate ${i + 1} done=${g.done}, want ${done ? 'yes' : 'no'}`);
-    if (g.fill !== (done ? 'var(--accent-soft)' : 'var(--bg)')) out.push(`gate ${i + 1} fill=${g.fill}`);
-    if (g.stroke !== (done ? 'var(--accent)' : 'var(--line)')) out.push(`gate ${i + 1} stroke=${g.stroke}`);
-  }
-  if (!s.token) out.push('text token missing');
-  else {
-    const [x, y] = (mobile ? STATIONS.phone : STATIONS.desktop)[p];
-    if (Math.abs(s.token.x - x) > 2 || Math.abs(s.token.y - y) > 2) out.push(`token at ${s.token.x.toFixed(1)},${s.token.y.toFixed(1)}, want ${x},${y}`);
-  }
-  return out;
-};
-const settle = async (page, p, mobile) => {
-  const [ex, ey] = (mobile ? STATIONS.phone : STATIONS.desktop)[p];
+const settle = async (page, p) => {
   let s = await page.evaluate(READ);
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < 10; i++) {
     if (s.phase !== p) return s;
-    if (s.token && Math.abs(s.token.x - ex) <= 1 && Math.abs(s.token.y - ey) <= 1) return s;
+    const bars = s.laneOpacity.every((o) => o >= 0.99);
+    const cuts = s.cutOpacity.every((o) => o >= 0.99);
+    if (bars && cuts) return s;
     await sleep(60);
     s = await page.evaluate(READ);
   }
   return s;
 };
-const browser = await launch({ port: 9822 });
+// The real predicate: presence per phase, exact bar start/end, paint, and the
+// insert-starts-at-the-later-end relation. Used by the assertions and by both
+// negative controls.
+const laneFailures = (p, s, mobile) => {
+  const G = mobile ? GEO.phone : GEO.desktop;
+  const want = { final: p >= 2, cleanup: p >= 1, insert: p >= 3 };
+  const by = Object.fromEntries((s.lanes || []).map((l) => [l.lane, l]));
+  const out = [];
+  for (const key of ['final', 'cleanup', 'insert']) {
+    const g = by[key];
+    if (!want[key]) { if (g) out.push(`${key} bar present before its phase`); continue; }
+    if (!g) { out.push(`${key} bar missing`); continue; }
+    if (Math.abs(g.x - G[key].x0) > 2) out.push(`${key} x=${g.x}, want ${G[key].x0}`);
+    if (Math.abs(g.w - (G[key].x1 - G[key].x0)) > 2) out.push(`${key} width=${g.w}, want ${G[key].x1 - G[key].x0}`);
+    if (g.fill !== 'var(--accent-soft)') out.push(`${key} fill=${g.fill}`);
+    if (g.stroke !== 'var(--accent)') out.push(`${key} stroke=${g.stroke}`);
+  }
+  if (want.cleanup && by.cleanup && by.cleanup.x >= G.stop) out.push(`cleanup starts at ${by.cleanup.x}, not left of Stop ${G.stop}`);
+  if (s.stopRect && s.textRects) for (const t of s.textRects) if (t.r > s.stopRect.l + 2 && t.l < s.stopRect.r - 2 && t.bottom > s.stopRect.top + 2 && t.top < s.stopRect.bottom - 2) out.push(`text "${t.t}" crosses the Stop line`);
+  if (want.final && by.final && Math.abs(by.final.x - G.stop) > 2) out.push(`final starts at ${by.final.x}, not at Stop ${G.stop}`);
+  if (want.final && want.cleanup && want.insert && by.final && by.cleanup && by.insert) {
+    const both = Math.max(by.final.x + by.final.w, by.cleanup.x + by.cleanup.w);
+    if (Math.abs(by.insert.x - both) > 2) out.push(`insert starts at ${by.insert.x}, want later end ${both}`);
+  }
+  return out;
+};
+const browser = await launch({ port: 9823 });
 const runs = [];
 for (const c of combos) {
   const run = { combo: c.name, failures: [], phases: {} };
@@ -132,7 +140,7 @@ for (const c of combos) {
     await waitFor(page, `document.querySelector('.viz')?.dataset.animationStep === '9'`);
     for (let p = 0; p <= 5; p++) {
       await waitFor(page, `Number(document.querySelector('.viz')?.dataset.animationPhase) === ${p}`);
-      const s = await settle(page, p, c.mobile);
+      const s = await settle(page, p);
       run.phases[p] = s;
       writeFileSync(`${out}/${c.name}-phase${p}.png`, await page.screenshot());
       const all = s.texts.join('\n');
@@ -140,17 +148,18 @@ for (const c of combos) {
       if (s.step !== '9') run.failures.push(`step ${s.step} not 9`);
       if (s.finalPhase !== 5) run.failures.push(`finalPhase ${s.finalPhase} not 5`);
       if (!/^10\s*\/\s*10$/.test(s.counter)) run.failures.push(`counter "${s.counter}" not 10 / 10`);
-      run.failures.push(...gateFailures(p, s, c.mobile).map((f) => `phase ${p} ${f}`));
-      if (!/FINAL|识别/.test(all) || !/CLEANUP|整理/.test(all) || !/INSERT|插入/.test(all)) run.failures.push(`phase ${p} missing one of the three waits`);
-      if (!/done|已完成/.test(all)) run.failures.push(`phase ${p} missing the done legend`);
-      if (p >= 4 && !/3 WAITS|3 个等待/.test(all)) run.failures.push(`phase ${p} missing 3-waits count`);
-      if (p < 4 && /3 WAITS|3 个等待/.test(all)) run.failures.push(`phase ${p} shows the count too early`);
+      run.failures.push(...laneFailures(p, s, c.mobile).map((f) => `phase ${p} ${f}`));
+      if (/in a row|one after another|一个接一个|依次/.test(all)) run.failures.push(`phase ${p} still claims a strict serial order`);
+      if (!/both are done|两个都做完|两个都完/.test(all)) run.failures.push(`phase ${p} missing the both-done claim`);
+      if (!/before Stop|停止前/.test(all)) run.failures.push(`phase ${p} missing the cleanup-before-stop note`);
+      if (p >= 4 && !/2 WAITS DONE|2 个等待都完/.test(all)) run.failures.push(`phase ${p} missing 2-waits count`);
+      if (p < 4 && /2 WAITS DONE|2 个等待都完/.test(all)) run.failures.push(`phase ${p} shows the count too early`);
       if (p >= 5 && !/WHO RECEIVES|谁来接收/.test(all)) run.failures.push(`phase ${p} missing closing question`);
       if (p < 5 && /WHO RECEIVES|谁来接收/.test(all)) run.failures.push(`phase ${p} shows the question too early`);
-      if (c.lang === 'en' && !/three wait|text token/i.test(s.aria)) run.failures.push(`phase ${p} aria not about the wait chain`);
-      if (c.lang === 'zh' && !/三个等待|文字/.test(s.aria)) run.failures.push(`phase ${p} zh aria not about the wait chain`);
-      if (c.lang === 'en' && !/Final arrive after the stop|last cleanup piece/i.test(s.aria)) run.failures.push(`phase ${p} aria missing the Final/cleanup scope`);
-      if (c.lang === 'zh' && !/停止之后才到|最后一片要整理/.test(s.aria)) run.failures.push(`phase ${p} zh aria missing the scope`);
+      if (!/constructed|构造/.test(all)) run.failures.push(`phase ${p} missing the constructed label`);
+      if (!/overlap|same time|同时/.test(s.aria)) run.failures.push(`phase ${p} aria missing the overlap claim`);
+      if (!/both|两个都/.test(s.aria)) run.failures.push(`phase ${p} aria missing the both-done claim`);
+      if (/one after another|一个接一个/.test(s.aria)) run.failures.push(`phase ${p} aria still claims strict serial order`);
       if (s.pageOverflow > 1) run.failures.push(`phase ${p} page overflow ${s.pageOverflow}`);
       if (s.outOfBounds.length) run.failures.push(`phase ${p} SVG text out of bounds: ${s.outOfBounds.join(', ')}`);
       if (s.overlap) run.failures.push(`phase ${p} text overlap: ${s.overlap.join(' / ')}`);
@@ -158,38 +167,35 @@ for (const c of combos) {
     }
     const cap = run.phases[1].caption;
     if (c.lang === 'zh') {
-      if (!/识别/.test(cap) || !/整理/.test(cap) || !/插入/.test(cap)) run.failures.push('zh caption missing a wait: ' + cap);
-    } else if (!/recognition/.test(cap) || !/cleanup/.test(cap) || !/insert/.test(cap)) run.failures.push('en caption missing a wait: ' + cap);
-    // Negative control 1: dataset-only corruption (paint stays done). Must fail the predicate.
+      if (!/识别/.test(cap) || !/整理/.test(cap) || !/同时/.test(cap) || !/两个都/.test(cap)) run.failures.push('zh caption not the overlap claim: ' + cap);
+    } else if (!/recognition/.test(cap) || !/cleanup/.test(cap) || !/same time/.test(cap) || !/both/.test(cap)) run.failures.push('en caption not the overlap claim: ' + cap);
+    // Negative control 1: geometry-only corruption (insert width shrunk; dataset unchanged).
     const neg1 = await page.evaluate(`(() => {
-      const g = document.querySelectorAll('.viz svg [data-chain="gate"]')[0];
-      const old = g.dataset.done; g.dataset.done = 'no';
-      const read = [...document.querySelectorAll('.viz svg [data-chain="gate"]')].map((x) => ({ done: x.dataset.done, fill: x.getAttribute('fill'), stroke: x.getAttribute('stroke') }));
-      g.dataset.done = old;
-      return read;
+      const r = document.querySelector('.viz svg [data-lane="insert"]');
+      const old = r.getAttribute('width'); r.setAttribute('width', String(Number(old) - 30));
+      const lanes = [...document.querySelectorAll('.viz svg [data-lane]')].map((x) => ({ lane: x.dataset.lane, x: Number(x.getAttribute('x')), w: Number(x.getAttribute('width')), fill: x.getAttribute('fill'), stroke: x.getAttribute('stroke') }));
+      r.setAttribute('width', old); return lanes;
     })()`);
-    run.negativeControls = { dataset: gateFailures(5, { gates: neg1, token: run.phases[5].token }, c.mobile).length > 0 };
-    // Negative control 2: paint-only corruption (dataset stays done). Must fail too.
+    run.negativeControls = { geometry: laneFailures(5, { lanes: neg1 }, c.mobile).length > 0 };
+    // Negative control 2: dataset-only corruption (cleanup loses data-lane; paint/geometry unchanged).
     const neg2 = await page.evaluate(`(() => {
-      const g = document.querySelectorAll('.viz svg [data-chain="gate"]')[0];
-      const old = g.getAttribute('fill'); g.setAttribute('fill', 'var(--bg)');
-      document.querySelector('.viz svg').getBoundingClientRect();
-      const read = [...document.querySelectorAll('.viz svg [data-chain="gate"]')].map((x) => ({ done: x.dataset.done, fill: x.getAttribute('fill'), stroke: x.getAttribute('stroke') }));
-      g.setAttribute('fill', old);
-      return read;
+      const r = document.querySelector('.viz svg [data-lane="cleanup"]');
+      const old = r.getAttribute('data-lane'); r.removeAttribute('data-lane');
+      const lanes = [...document.querySelectorAll('.viz svg [data-lane]')].map((x) => ({ lane: x.dataset.lane, x: Number(x.getAttribute('x')), w: Number(x.getAttribute('width')), fill: x.getAttribute('fill'), stroke: x.getAttribute('stroke') }));
+      r.setAttribute('data-lane', old); return lanes;
     })()`);
-    run.negativeControls.paint = gateFailures(5, { gates: neg2, token: run.phases[5].token }, c.mobile).length > 0;
+    run.negativeControls.dataset = laneFailures(5, { lanes: neg2 }, c.mobile).length > 0;
+    if (!run.negativeControls.geometry) run.failures.push('geometry-only negative control not detected');
     if (!run.negativeControls.dataset) run.failures.push('dataset-only negative control not detected');
-    if (!run.negativeControls.paint) run.failures.push('paint-only negative control not detected');
   } catch (e) { run.failures.push('exception: ' + e.message); }
   await page.close();
   runs.push(run);
-  console.log(`${c.name}: ${run.failures.length ? 'FAIL ' + run.failures.join('; ') : 'ok'}${run.negativeControls ? ` · neg ${run.negativeControls.dataset}/${run.negativeControls.paint}` : ''}`);
+  console.log(`${c.name}: ${run.failures.length ? 'FAIL ' + run.failures.join('; ') : 'ok'}${run.negativeControls ? ` · neg ${run.negativeControls.geometry}/${run.negativeControls.dataset}` : ''}`);
 }
 const drawers = [];
 for (const d of DRAWER) {
   const run = { combo: d.name, failures: [] };
-  const page = await browser.tab({ width: d.width, height: d.height, mobile: true });
+  const page = await browser.tab({ width: d.width, height: d.height, mobile: !d.desktop });
   try {
     await page.goto(base + url);
     await page.evaluate(`localStorage.setItem('lang', '${d.lang}')`);
@@ -202,12 +208,12 @@ for (const d of DRAWER) {
     writeFileSync(`${out}/${d.name}-drawer.png`, await page.screenshot());
     if (!s.open || s.ariaExpanded !== 'true') run.failures.push('drawer did not open');
     if (!s.focusInside) run.failures.push('focus did not enter the drawer');
-    if (!s.isModal) run.failures.push('drawer is not modal on phone');
+    if (!d.desktop && !s.isModal) run.failures.push('phone drawer is not modal');
     if (s.bodyOverflow === null || s.bodyOverflow > 1) run.failures.push(`body overflow ${s.bodyOverflow}`);
     if (s.docOverflow > 1) run.failures.push(`doc overflow ${s.docOverflow}`);
     if (s.captionLines === null || s.captionLines > 3.1) run.failures.push(`caption ${s.captionLines} lines`);
     if (s.minFontPx === null || s.minFontPx < 10) run.failures.push(`drawer-open font ${s.minFontPx}`);
-    const heading = d.lang === 'zh' ? '第 10 步 · 停止之后三个等待' : 'Step 10 · Three waits in a row after the stop';
+    const heading = d.lang === 'zh' ? '第 10 步 · 插入要等识别和整理' : 'Step 10 · Insert waits for recognition and cleanup';
     if (!s.bodyText.includes(heading)) run.failures.push(`drawer missing heading "${heading}"`);
     if (!s.bodyText.includes('deliver.Insert')) run.failures.push('drawer missing deliver.Insert');
     await page.press('Escape');
@@ -221,7 +227,7 @@ for (const d of DRAWER) {
 }
 await browser.close();
 const failures = [...runs.flatMap((r) => r.failures.map((f) => `${r.combo}: ${f}`)), ...drawers.flatMap((r) => r.failures.map((f) => `${r.combo}: ${f}`))];
-writeFileSync(`${out}/report.json`, JSON.stringify({ generated: new Date().toISOString(), settled: 'phases captured after the token position stopped changing', runs, drawers, failures }, null, 2));
+writeFileSync(`${out}/report.json`, JSON.stringify({ generated: new Date().toISOString(), settled: 'bars and cut text read after opacity reached 1 inside the phase', runs, drawers, failures }, null, 2));
 const fonts = runs.map((r) => r.phases[5]?.minFontPx).filter((n) => typeof n === 'number');
 console.log(`\n${runs.length} runs, ${runs.length * 6} settled phase states, ${drawers.length} drawer states, ${failures.length} failure(s) · min stage font ${Math.min(...fonts).toFixed(3)} CSS px · ALL ${failures.length ? 'FAIL' : 'PASS'}`);
 process.exit(failures.length ? 1 : 0);

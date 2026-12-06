@@ -449,38 +449,39 @@ Public baseline: same as Step 1.
 - Up to four concurrent remote pieces: `Voxt/internal/session/cleanup_together.go:14-21,42-103`.
 - The public #4295 record: a long input is cleaned while recording; a 25.6 s input gets no early request, matching the 60 s gate. Its measurements stay in this page's “What this chapter leaves out, and why”.
 
-## Step 10 · Three waits in a row after the stop
+## Step 10 · Insert waits for recognition and cleanup
 
-> **In one line:** The stop does not hand the text over at once: recognition, cleanup and insert happen one after another, and each starts only when the one before is done.
+> **In one line:** Recognition and cleanup can overlap, and cleanup can start before the stop; the insert starts only after both are done.
 
 ### On the stage
 
-- The dark tick is the stop. Three cards sit to its right: `WAIT 1 · FINAL`, `WAIT 2 · CLEANUP`, `WAIT 3 · INSERT`. A card is grey while its wait runs and turns blue only when that wait is done.
-- A small dark `text` token starts at the stop. It moves to FINAL in the first phase while FINAL stays grey. On the next phase FINAL turns blue, and only then does the token move to CLEANUP. CLEANUP turns blue on the phase after that, only then the token moves to INSERT, and INSERT turns blue last.
-- The last two phases print the count `3 waits · one after another · 1 insert` and the question of who receives the insert.
-- The rail shows order, not duration: the three cards are constructed (the stage's first footnote says so) and not to scale in time.
+- Three lanes sit beside a Stop line. FINAL starts at the stop. CLEANUP starts left of it, because Step 9 already cleans the last finished piece while you speak. INSERT starts at the later end of the two bars.
+- The phases reveal one bar at a time: CLEANUP first, then FINAL, then INSERT. A dashed line marks where both waits have ended.
+- The stops, labels and dashed line stay; only the bars arrive. The bar lengths are constructed, not measured. In this example recognition ends after cleanup; either wait may finish first.
+- The text is not a token that travels through gates: the two waits run beside each other, and the insert is the first thing that needs both.
 
 ### Formula
 
-$$ \text{FINAL} \to \text{CLEANUP} \to \text{INSERT} $$
+$$ \text{insert start} = \max(\text{FINAL end},\ \text{CLEANUP end}) $$
 
 | Symbol | Meaning |
 |---|---|
-| FINAL | the last words are recognised; `listen` returns their text |
-| CLEANUP | the last piece is cleaned and the pieces are joined |
+| FINAL | the last words are recognised |
+| CLEANUP | the last piece is cleaned and the remaining tail is assembled |
 | INSERT | the finished text is delivered where you are typing |
 
 ### The numbers on the stage
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
-| waits | the three cards, `stopWaits.length` | 3 |
-| cards done by phase 2 / 3 / 4 | the token has arrived and the card turned blue | 1 / 2 / 3 |
+| waits before insert | FINAL and CLEANUP | 2 |
+| cleanup starts before Stop | the CLEANUP bar begins left of the Stop line | yes |
+| insert starts at | the later of the two bar ends | the max |
 | inserts | the final count | 1 |
 
 ### Why it matters
 
-`main` gets the recognized text from `listen` (`run.go:291`), then waits for cleanup readiness and calls `transcribe` (`:305,312`), and `transcribe` ends by calling `finish` (`cleanup.go:224`); each call's work has to finish before the next begins. `listen` returns the stream's Final. If an ASR Final already arrived before the recording ended, `listen` reuses that result instead of waiting for another (`run_listen.go:269-275,469-476`); this example has the Final arrive after Stop. HeadStart cleanup is a separate mechanism and is not this wait. With cleanup off, `transcribeCleanup` is false and the middle wait is skipped (`cleanup.go:90-91`, `scene_cleanup.go:23`). After Step 9's early cleanup only the CLEANUP wait is shortened: the FINAL wait still returns the whole recognized text, and `cleanUpFirstContext` drains the cleaned stretches to compute the remaining tail (`cleanup.go:282-287`). This step follows the ordinary inserting run; a card, note or empty result can end without `deliver.Insert` (`cleanup.go:218`, `run.go:346-356`). Not drawn: the dictionary, snippet and scene data that resolve between `listen` and `transcribe` (`run.go:298`).
+`main` gets the recognized text from `listen` (`run.go:291`), then calls `transcribe` (`:305,312`), and `transcribe` ends by calling `finish` (`cleanup.go:224`); the insert therefore waits for both. But cleanup is not gated by the Final. Step 9's early clean-up sends each finished stretch while the user speaks (`earlyclean.go`), so the last piece's cleaning can start before Stop. After `listen` returns, `cleanUpFirstContext` drains the cleaned stretches and assembles the remaining tail (`cleanup.go:282-287`). In this example the Final arrives after Stop; an ASR Final that already arrived before the recording ended would finish the FINAL wait earlier (`run_listen.go:269-275,469-476`). With cleanup off, the CLEANUP wait is skipped (`cleanup.go:90-91`, `scene_cleanup.go:23`). This step follows the head-start case of Step 9; with clean-after-stop, CLEANUP starts at Stop and the whole cleanup waits for the Final, a different setting. This step follows the ordinary inserting run; a card, note or empty result can end without `deliver.Insert` (`cleanup.go:218`, `run.go:346-356`). Not drawn: the dictionary, snippet and scene data that resolve between `listen` and `transcribe` (`run.go:298`).
 
 ### Next
 
@@ -491,7 +492,8 @@ The text is ready to enter the app, but the insert is not automatic in every fie
 Public baseline: same as Step 1.
 
 - The session's order: `listen` (`run.go:291`), cleanup readiness (`:305`), `transcribe` (`:312`), and the ordinary `finish` call (`cleanup.go:224`).
+- Early clean-up of finished stretches while recording: `Voxt/internal/session/earlyclean.go:121-155,177-247`.
+- The tail assembled after `listen` returns: `Voxt/internal/session/cleanup.go:282-287`.
 - The Final, and an ASR Final that already arrived before the recording ended: `Voxt/internal/session/run_listen.go:269-275,469-476`.
-- Cleanup runs before delivery, and the early stretches are drained to compute the tail: `Voxt/internal/session/cleanup.go:87-180,282-287`.
 - Cleanup can be off: `Voxt/internal/session/cleanup.go:90-91`; `Voxt/internal/session/scene_cleanup.go:23`.
 - Delivery is `deliver.Insert` (`run.go:370-371`); an empty result ends without it (`cleanup.go:218`).

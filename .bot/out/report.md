@@ -8481,3 +8481,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **边界**：未跑真实 Voxt、模型、音频、CI、辅助技术或主人最终验收；`node_modules` 为本工作树本地安装。自起 **4325** dev server 收尾停止；审计自起 Chrome 已关，无 PPID-1 残留。下一单元按 direction 继续，不把 Step 10 标记完成，等有图像能力的复审者。
 
 **本轮总结（≤5 行）**：lane d 按复审整改 Voxt Ch.6 Step 10：分开「停止前已到的 ASR Final」与 head start 提前整理，第 9 步只缩短 CLEANUP 等待，`finish` 改引 `cleanup.go:224`；动画改成卡片在文字到达后的下一相才变蓝，图例改 `done`。审计改为等 token 定居再采样，断言实际坐标与 `fill`／`stroke`，两条真实负控（数据／油漆）均被检出，drawer 断言精确标题与 `deliver.Insert` 并保存状态；Ch.7 Step 1 标明新构造例，transcript 重生成。42 舞台＋6 drawer 状态 `failures=[]`，build 99、两章 transcript／readability／deep-check／zh-check／mobile 全过；无图像输入，视觉 #4/#5 与 R6 仍 unrun，不按完成上报。
+
+## 2026-12-06 · lane d · Voxt Ch.6 Step 10 第三次整改：改成并行等待，撤掉串行主张
+
+- **触发**：复审指出 `b1735167` 仍把 Step 10 写成严格串行「前一个等完，后一个才开始」，与同章 Step 9 的提前整理和 pinned 实现矛盾；FINAL 卡「at the stop」与「Final 在停止后才到」冲突；审计 drawer 只有手机；视觉未验收。本轮只改 Ch.6 Step 10 的组件／双语 deep／MDX、Ch.16 覆盖矩阵一句、审计、生成 transcript 和本报告。
+- **机制改成真实依赖**：舞台改为三条并排的道：CLEANUP 从停止线**左边**开始（第 9 步在说话时就清理最后一片），FINAL 从停止线开始，INSERT 从两条中较晚的终点开始（`insert start = max(FINAL end, CLEANUP end)`）。一相只出现一条柱：p1 整理、p2 识别、p3 插入；p4 只淡入总计，p5 只淡入收尾问题；虚线「both done」和标签是静态的。caption／ARIA／双语 deep／MDX 全部改掉「一个接一个」：识别和整理可以同时跑，插入要等两个都完；clean-after-stop 只作为另一种设置的边界，不画成同一条链。FINAL 行改成 `last words`，不再说「停止时识别完」；深写「本例 Final 在 Stop 后到，录音结束前就到的 ASR Final 会更早完成」。
+- **审计重写**：`.bot/out/voxt06-s10-audit.mjs` 逐相断言三条柱的存在（p1 只有 cleanup，p2 final，p3 三条）、实际 `x`／`width`、`fill`／`stroke`、cleanup 起点在 Stop 左边、final 起点在 Stop、insert 起点等于两柱较晚终点，并检查任何舞台文字不穿过 Stop 竖线；等淡入完成再采样。两个负控都调用真谓词：只改 insert 宽度（几何坏、数据不动）与只移除 cleanup 的 `data-lane`（数据坏、油漆不动），均被检出。drawer 矩阵补 **En／Zh 桌面 1440** 与三宽度手机共 **8 个状态**，断言精确英中 Step 10 标题、`deliver.Insert`、焦点、溢出、caption 行数与字号，并把每个状态写进 `report.json`。
+- **结果**：**7 entries × 6 settled 相位＝42 状态＋8 drawer 状态、`failures=[]`**，最低 **11.000 CSS px**；负控 `geometry/dataset = true/true`。`npm run build` **99 页**；`ONLY=6` transcript **10 步、0 flags**；readability **0 机械问题**；deep-check 06 ok；zh-check all clear；`ONLY=6` 与 `STEP=10 LANG=zh` mobile 在 360／390／430 px 均 no layout breaks；`git diff --check` 通过。README 的 25／28 draft 行已还原。
+- **视觉仍不结项**：image-capable 复审仍不可得（`pstack-reviewer` 模型名不存在，`general` 对 PNG 返回 `NO_IMAGE_INPUT`）。#4／#5 像素冷读与 R6 节奏未跑；本轮只把「一相一件事」做成结构事实（每相只新增一条柱或一行文字），不替代看图。Step 10 不按完成上报；需要可读图的复审者看 `.bot/out/voxt06-s10-audit/` 的 `en-1440-phase1/phase2/phase3/phase4.png`、`zh-390-phase1/phase3.png` 与四个 drawer 图。
+- **清理与下一单元**：自起 **4325** dev server 收尾停止；审计自起 Chrome 已关，无 PPID-1 残留。未跑真实 Voxt、模型、音频、CI、辅助技术或主人验收；不关闭任何 finding。
+
+**本轮总结（≤5 行）**：lane d 把 Voxt Ch.6 Step 10 从「三个等待串行」改成真实依赖：CLEANUP 在停止前就开跑，FINAL 从停止开始，INSERT 等两个都完才从较晚终点开始；caption／ARIA／双语 deep／MDX／transcript 同步，FINAL 不再写「停止时识别完」。审计改为逐相断言三柱的坐标／油漆／先后与 Stop 线不穿字，双向负控（几何／数据）均检出，drawer 补英中桌面共 8 状态并保存测量。42 settled 舞台＋8 drawer 状态 `failures=[]`，build／transcript／readability／deep-check／zh-check／mobile／diff-check 全过。视觉 #4/#5 与 R6 仍无图像复审，不按完成上报。
