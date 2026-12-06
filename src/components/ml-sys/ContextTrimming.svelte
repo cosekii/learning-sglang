@@ -46,6 +46,15 @@
     footZh: '六个构造 token 展示中间裁剪；position 从 0 开始编号。',
     mobileFoot: 'Constructed tokens · positions from 0.', mobileFootZh: '构造 token · position 从 0 开始。',
     phaseCount: 4, desktopH: 700, phoneH: 800,
+  }, {
+    caption: 'RoPE rotates query and key vectors by position. A p4 key cannot serve a p2 query, so the cached pair needs recomputation.',
+    captionZh: 'RoPE 按位置旋转 query 和 key。p4 的 key 不能服务 p2 的 query，缓存的一对 K/V 要重算。',
+    title: 'A new position needs a new key', titleZh: '新位置需要新的 key',
+    mobileTitle: 'New position · new key', mobileTitleZh: '新位置 · 新 key',
+    foot: 'RoPE rotates Q/K, not V · a mismatched K prevents reuse of the cached pair.',
+    footZh: 'RoPE 旋转 Q/K，不旋转 V · K 不匹配使这对缓存 K/V 不能复用。',
+    mobileFoot: 'RoPE: Q/K, not V · recompute mismatched K.', mobileFootZh: 'RoPE 管 Q/K，不管 V · K 不匹配就重算。',
+    phaseCount: 4, desktopH: 700, phoneH: 800,
   }];
   let step = $state(0);
   $effect(() => {
@@ -68,7 +77,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -222,6 +231,29 @@
         <text x={W / 2} y="510" text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>tool: p4 → p2 · answer: p5 → p3</text>
         <text x={W / 2} y="550" text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Same token IDs. Different positions.', 'token 相同，position 不同。')}</text>
         <text x={W / 2} y={phone ? 650 : 590} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('KV for tool was written at p4. Does it fit p2?', 'tool 的旧 KV 写在 p4，还能用于 p2 吗？')}</text>
+      {/if}
+
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('RoPE = position rotation for Q/K', 'RoPE = 按位置旋转 Q/K') : t('RoPE = position-dependent rotation for query and key vectors', 'RoPE = 按位置旋转 query 和 key 向量')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('K finds tokens · V carries content', 'K 找 token · V 装内容') : t('K helps attention find tokens · V carries their content', 'K 帮 attention 找 token · V 装着 token 的内容')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('cached pair', '缓存的一对 K/V')} <tspan fill="var(--gen)">■</tspan> {t('recomputed pair', '重算的一对 K/V')}</text>
+        <text data-tool-position x={W / 2} y="155" text-anchor="middle" class="result">tool · {phase >= 1 ? 'p2' : 'p4'}</text>
+        {#each [0, 1] as panel}
+          {@const x = phone ? 18 : 30 + panel * 345}
+          {@const y = phone ? 190 + panel * 250 : 200}
+          <rect {x} {y} width={phone ? 264 : 315} height={phone ? 210 : 230} rx="10" fill={panel === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={panel === 0 ? 'var(--accent)' : 'var(--gen)'} opacity={panel === 0 || phase >= 2 ? 1 : 0} />
+          {#if panel === 0 || phase >= 2}
+            <text x={x + 20} y={y + 34} class="small strong">{panel === 0 ? t('CACHED · p4', '已缓存 · p4') : t('AFTER TRIM · p2', '裁剪后 · p2')}</text>
+            <text x={x + 20} y={y + 78} class="result">K_tool(p{panel === 0 ? '4' : '2'})</text>
+            <text x={x + 20} y={y + 110} class="small">= RoPE(p{panel === 0 ? '4' : '2'}) · k_tool</text>
+            <text x={x + 20} y={y + 150} class="tiny">{panel === 0 ? t('stored with V_tool', '和 V_tool 一起存着') : t('compute a new K/V pair', '重算一对 K/V')}</text>
+            <text x={x + 20} y={y + 182} class="tiny">{t('matches a p' + (panel === 0 ? '4' : '2') + ' query', '匹配 p' + (panel === 0 ? '4' : '2') + ' 的 query')}</text>
+          {/if}
+        {/each}
+        <text x={W / 2} y={phone ? 665 : 500} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>K_tool(p4) ≠ K_tool(p2)</text>
+        <text x={W / 2} y={phone ? 700 : 540} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('The cached pair cannot serve p2 attention.', '这对缓存 K/V 不能服务 p2 的 attention。')}</text>
+        <text x={W / 2} y={phone ? 735 : 580} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Unmoved SYS and A still match their cached keys.', '未移动的 SYS 和 A 仍能匹配缓存 key。')}</text>
+        <text x={W / 2} y={phone ? 770 : 640} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('How many retained tokens need this recompute?', '有多少保留 token 需要这样重算？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

@@ -142,3 +142,37 @@ $$p'_i=p_i-c\ \text{for tokens after the cut},\qquad p'_i=p_i\ \text{for tokens 
 第 5 步检查为什么旧 position 写入的 KV 不能用于同一个 token 的新 position。
 
 来源：`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:137-139`。六张 token 卡为构造例。
+
+## 第 5 步 · 新位置需要新的 key
+
+**一句话。** RoPE 让同一个 token 在 p4 和 p2 得到不同的旋转 key，所以旧缓存的一对 K/V 不能服务新的 query 位置。
+
+### 图上是什么
+
+- RoPE 是按位置旋转 query 和 key 向量的操作。K 帮 attention 找 token，V 装着 token 的内容。
+- 同一张 `tool` 卡从 p4 变成 p2。缓存 key 是 `K_tool(p4) = RoPE(p4) · k_tool`，重算 key 是 `K_tool(p2) = RoPE(p2) · k_tool`。
+- 缓存的一对 K/V 匹配 p4 的 attention，不匹配 p2 的 attention。位置移动的 token 必须重算这对 K/V。
+- `SYS` 和 `A` 没有移动，所以缓存 key 仍匹配它们的位置。
+
+### 公式与符号
+
+$$K(p)=\operatorname{RoPE}(p)\,k,\qquad K(4)\ne K(2)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $p$ | token 的 position | 裁剪前为 p4，裁剪后为 p2 |
+| $k$ | `tool` 在 RoPE 前的 key 投影 | 模型计算，本步不虚构向量数值 |
+| $\operatorname{RoPE}(p)$ | 按位置旋转的操作 | SGLang `RotaryEmbedding.forward_native` |
+| $K(p)$ | 为 position $p$ 缓存的旋转 key | 图上的新旧两张卡 |
+
+### 代入图上的数
+
+本步只代入 position 4 和 2，不编向量值。p4 读取第 4 个位置的 cosine/sine 项，p2 读取第 2 个位置的项，所以旋转后的 key 不同。
+
+RoPE 旋转 Q 和 K，不旋转 V。但这不能让旧配对继续用：p2 的 attention 收到的是为 p4 旋转的 K，K 与新 query 位置不匹配。token 没变，也必须重算这一对 K/V。
+
+### 接下来
+
+第 6 步把这条规则代回大数例：24,000 个未移动前缀 token 保留缓存，264,000 个位置移动的 token 重算 KV。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/layers/rotary_embedding.py:206-254`；`Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:137-139`。

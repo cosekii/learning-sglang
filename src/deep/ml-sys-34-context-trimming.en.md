@@ -142,3 +142,37 @@ In the large constructed trim, the same rule moves the retained suffix by 96,000
 Step 5 checks why KV written for the old position cannot serve the same token at its new position.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-139`. The six token cards are constructed.
+
+## Step 5 · A new position needs a new key
+
+**One sentence.** RoPE gives the same token different rotated keys at p4 and p2, so the old cached pair cannot serve the new query position.
+
+### On the stage
+
+- RoPE is a position-dependent rotation applied to query and key vectors. K helps attention find tokens; V carries their content.
+- The same `tool` card changes from p4 to p2. Its cached key is `K_tool(p4) = RoPE(p4) · k_tool`; the recomputed key is `K_tool(p2) = RoPE(p2) · k_tool`.
+- The cached K/V pair matches p4 attention, not p2 attention. A new pair must be computed for the shifted token.
+- `SYS` and `A` did not move, so their cached keys still match their positions.
+
+### Formula and symbols
+
+$$K(p)=\operatorname{RoPE}(p)\,k,\qquad K(4)\ne K(2)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $p$ | Token position | p4 before the cut and p2 after it |
+| $k$ | Key projection for `tool` before RoPE | Model computation, illustrated rather than numerically evaluated |
+| $\operatorname{RoPE}(p)$ | Position-dependent rotation | SGLang `RotaryEmbedding.forward_native` |
+| $K(p)$ | Rotated key cached for position $p$ | Old and new cards on the stage |
+
+### The numbers on the stage
+
+The only inputs are positions 4 and 2. The stage does not invent vector values. It compares the construction: p4 selects the fourth-position cosine/sine entries and p2 selects the second-position entries, so their rotated keys differ.
+
+RoPE rotates Q and K, not V. That does not rescue the cached pair: attention at p2 receives a key rotated for p4, so this K no longer matches the new query position. The pair must be recomputed even though the token ID is unchanged.
+
+### Next
+
+Step 6 applies this rule to the large example: 24,000 unmoved prefix tokens stay cached, while 264,000 shifted tokens need new KV.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/layers/rotary_embedding.py:206-254`; `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:137-139`.

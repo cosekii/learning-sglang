@@ -21,6 +21,8 @@ Step 3 makes the trim exact: `384,000 × 75% = 288,000` retained tokens and `384
 
 Step 4 uses six constructed cards to make the position shift visible. `old 1` and `old 2` leave the middle. `tool` moves from zero-based position 4 to 2, and `answer` moves from 5 to 3; their token IDs do not change. `SYS` and `A` do not move. In the large example, the retained suffix shifts by 96,000 positions. Source: `sglang/dots3-note/readme-en.md:137-139`.
 
+Step 5 checks the cached key rather than claiming every vector changes. `RotaryEmbedding.forward_native` takes positions and applies the corresponding rotation to query and key, not value. The same `tool` therefore has `K_tool(p4) ≠ K_tool(p2)`. Its cached K/V pair cannot serve a p2 query and must be recomputed. `SYS` and `A` did not move, so their cached keys still match. Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/layers/rotary_embedding.py:206-254`; `sglang/dots3-note/readme-en.md:137-139`.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 uses six constructed cards to make the position shift visible. `old 1` an
 第 3 步把裁剪写成整除算式：`384,000 × 75% = 288,000` 个保留 token，`384,000 − 288,000 = 96,000` 个删除 token。同样的 96,000 个位置变成空位，所以 `96,000 ÷ 3,000 = 32` 轮后再次装满。这个百分比是教学构造，不是 NL2repo 保留近期消息和完整工具调用对的官方规则。来源：`sglang/dots3-note/readme-en.md:131-139`。
 
 第 4 步用六张构造卡展示位置移动。`old 1` 和 `old 2` 从中间消失，`tool` 从零基 position 4 移到 2，`answer` 从 5 移到 3，token 本身不变。`SYS` 和 `A` 不移动。在大数例中，保留后缀移动 96,000 个位置。来源：`sglang/dots3-note/readme-en.md:137-139`。
+
+第 5 步检查缓存 key，不笼统声称每个向量都会变。`RotaryEmbedding.forward_native` 接收 position，对 query 和 key 施加对应旋转，不处理 value。因此同一个 `tool` 有 `K_tool(p4) ≠ K_tool(p2)`，旧的一对 K/V 不能服务 p2 query，必须重算。`SYS` 和 `A` 未移动，缓存 key 仍匹配。来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/layers/rotary_embedding.py:206-254`；`sglang/dots3-note/readme-en.md:137-139`。
 
 </details>
