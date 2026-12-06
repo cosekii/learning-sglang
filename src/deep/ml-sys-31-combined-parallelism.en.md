@@ -39,3 +39,40 @@ Tensor Parallelism (TP) splits computation inside an attention operation. Data P
 Step 2 forms the eight attention groups and puts four physical GPUs in each.
 
 Sources: DeepSeek-V3 Technical Report v2 §3.4.1; zero-to-sglang Part III Chapter 4 §6, `course-material/ch/part3/第4章_横向扩展.md`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 2 · Eight attention groups of four GPUs
+
+**One sentence.** DP8 forms eight request groups, with four TP GPUs in each group.
+
+### On the stage
+
+- Eight large cards form two rows on desktop and four rows on a phone. Each card contains four small GPU cards.
+- At first, the large cards have dashed borders. The borders turn blue when they become DP attention groups.
+- The physical IDs run from g0 through g31 without gaps. Group 0 contains g0–g3; group 7 contains g28–g31.
+- Request A and its KV appear on DP group 0. Request B and its KV appear on DP group 1. The KV labels span a whole group, not one GPU inside it.
+
+### Formula and symbols
+
+$$G_{\mathrm{attention}}=D\times T$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $G_{\mathrm{attention}}$ | Physical GPUs doing attention | The cards on this slide |
+| $D$ | DP request groups | DP8 from the report |
+| $T$ | GPUs sharing attention within one group | TP4 with Sequence Parallelism |
+
+### The numbers on the stage
+
+$$G_{\mathrm{attention}}=8\times4=32$$
+
+Group $i$ owns IDs $4i$ through $4i+3$, using zero-based $i$. Group 0 therefore starts at g0, and group 7 ends at g31.
+
+### Background
+
+DP Attention gives different requests to different attention groups. Ch. 27 Steps 1–2 contrasted replicated request histories with a separate owner for each request. The DeepSeek-V3 report specifies TP4 with Sequence Parallelism and DP8, but it does not describe the KV layout inside one TP4 group. This slide therefore keeps KV at group scope and does not invent per-GPU sharding.
+
+### Next
+
+Step 3 keeps every GPU card in place and changes their contents from attention roles to original expert instances.
+
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1; zero-to-sglang Part III Chapter 4 §3.1, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.

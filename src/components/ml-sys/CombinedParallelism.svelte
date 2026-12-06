@@ -18,6 +18,15 @@
     footZh: 'DeepSeek-V3 报告 §3.4.1 · 部署数量，不是性能测量。',
     mobileFoot: 'Reported deployment · not a benchmark.', mobileFootZh: '公开部署 · 不是性能测量。',
     phaseCount: 4, desktopH: 650, phoneH: 790,
+  }, {
+    caption: `TP${P.tp} puts four GPUs in one attention group; DP${P.dp} makes eight groups.`,
+    captionZh: `TP${P.tp} 每组 ${P.tp} 张卡，DP${P.dp} 分成 ${P.dp} 组。`,
+    title: 'Eight attention groups of four GPUs', titleZh: '八个 attention 组，每组四张卡',
+    mobileTitle: '8 groups × 4 GPUs', mobileTitleZh: '8 组 × 4 张卡',
+    foot: 'TP4 with Sequence Parallelism + DP8 · KV shown at group scope.',
+    footZh: 'TP4 带 Sequence Parallelism，再加 DP8 · KV 按组标注。',
+    mobileFoot: 'TP4 + DP8 · KV at group scope.', mobileFootZh: 'TP4 + DP8 · KV 按组标注。',
+    phaseCount: 4, desktopH: 710, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -40,7 +49,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => index === 0;
+  const repeats = (index: number) => [0, 1].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -64,6 +73,8 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const gpuIds = Array.from({ length: C.prefillGpus }, (_, i) => i);
+  const dpGroups = Array.from({ length: P.dp }, (_, i) => i);
+  const tpRanks = Array.from({ length: P.tp }, (_, i) => i);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -105,6 +116,31 @@
         <text data-prefill-shared x={phone ? 150 : 530} y={phone ? 708 : 425} text-anchor="middle" class="small strong" opacity={phase >= 2 ? 1 : 0}>MoE · EP{P.ep} = {t('the same', '同样')} {C.prefillGpus}</text>
         <text x={phone ? 150 : 530} y={phone ? 745 : 490} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{C.prefillGpus} {t('physical GPUs', '张物理 GPU')}</text>
         <text x={W / 2} y={phone ? 765 : 580} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which four GPUs form one attention group?', '哪四张 GPU 组成一个 attention 组？')}</text>
+      {/if}
+
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('DP8 groups · TP4 GPUs per group', 'DP8 分组 · 每组 TP4 张卡') : t('DP8 separates requests · TP4 shares each group’s attention work', 'DP8 分开请求 · TP4 让每组四张卡分担 attention')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('one attention group', '一个 attention 组')} · {t('dashed = not grouped yet', '虚线 = 尚未分组')}</text>
+        {#each dpGroups as group}
+          {@const cardX = (phone ? 18 : 38) + (group % (phone ? 2 : 4)) * (phone ? 138 : 167)}
+          {@const cardY = (phone ? 140 : 150) + Math.floor(group / (phone ? 2 : 4)) * (phone ? 165 : 225)}
+          <rect data-attention-group={group} data-grouped={phase >= 1} x={cardX} y={cardY} width={phone ? 126 : 155} height={phone ? 150 : 200} rx="9" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={phase >= 1 ? undefined : '5 4'} />
+          <text x={cardX + 12} y={cardY + 25} class="small strong">{phase >= 1 ? `DP group ${group}` : t('4 GPUs', '4 张卡')}</text>
+          {#each tpRanks as rank}
+            {@const id = group * P.tp + rank}
+            {@const cellW = phone ? 48 : 60}
+            {@const cellH = phone ? 32 : 48}
+            {@const x = cardX + (phone ? 10 : 12) + (rank % 2) * (phone ? 64 : 68)}
+            {@const y = cardY + (phone ? 48 : 56) + Math.floor(rank / 2) * (phone ? 40 : 56)}
+            <rect data-attention-gpu={id} x={x} {y} width={cellW} height={cellH} rx="5" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+            <text x={x + cellW / 2} y={y + (phone ? 22 : 31)} text-anchor="middle" class="result">g{id}</text>
+          {/each}
+          <text x={cardX + 12} y={cardY + (phone ? 139 : 182)} class="tiny" opacity={phase >= 2 ? 1 : 0}>
+            {group === 0 ? t('request A + its KV', '请求 A + 它的 KV') : group === 1 ? t('request B + its KV', '请求 B + 它的 KV') : t('another request group', '另一组请求')}
+          </text>
+        {/each}
+        <text data-attention-count x={W / 2} y={phone ? 830 : 630} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>{P.dp} {t('groups', '组')} × {P.tp} {t('GPUs', '张卡')} = {C.prefillAttentionGpus} {t('physical GPUs', '张物理 GPU')}</text>
+        <text x={W / 2} y={phone ? 870 : 675} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What do these same GPUs hold for MoE?', '同一些 GPU 为 MoE 保存什么？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

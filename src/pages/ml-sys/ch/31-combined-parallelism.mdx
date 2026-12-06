@@ -15,6 +15,8 @@ export const deep = await deepFor('ml-sys-31-combined-parallelism');
 
 Step 1 uses the minimum DeepSeek-V3 prefill deployment: four nodes with 32 GPUs. Attention uses TP4 with Sequence Parallelism and DP8; MoE uses EP32. Thus TP4 × DP8 counts the same 32 physical GPUs that EP32 uses. Multiplying all three names gives 1,024, which counts labels rather than hardware. The source is DeepSeek-V3 Technical Report v2 §3.4.1. The combination rule comes from zero-to-sglang Part III Chapter 4 §6, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
+Step 2 forms the attention layout. DP8 creates eight request groups, and TP4 places four GPUs in each. The 8 × 4 cards are the same 32 physical GPUs from Step 1. Request A and its KV belong to one DP group; request B and its KV belong to another. The report does not expand KV placement inside a TP4 group, so the figure keeps KV at group scope. Sources: DeepSeek-V3 Technical Report v2 §3.4.1 and zero-to-sglang Part III Chapter 4 §3.1. Ch. 27 Steps 1–2 introduced separate request histories.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -23,6 +25,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 <summary>本章说法的出处</summary>
 
 第 1 步使用 DeepSeek-V3 的最小 prefill 部署：4 个节点，共 32 张 GPU。attention 使用带 Sequence Parallelism 的 TP4 和 DP8，MoE 使用 EP32。因此，TP4 × DP8 得到的 32 张物理 GPU，也正是 EP32 使用的 32 张。把三个名字全部相乘得到 1,024，算的是标签而不是硬件。来源为 DeepSeek-V3 Technical Report v2 §3.4.1。组合规则来自 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6。
+
+第 2 步展开 attention 布局。DP8 形成八个请求组，TP4 在每组放四张 GPU。8 × 4 张卡仍是第 1 步的同 32 张物理 GPU。请求 A 和它的 KV 属于一个 DP 组，请求 B 和它的 KV 属于另一个 DP 组。报告没有展开 TP4 组内的 KV 布局，所以图只按组标注 KV。来源为 DeepSeek-V3 Technical Report v2 §3.4.1 和 zero-to-sglang 第 3 部分第 4 章 §3.1。本书第 27 章第 1–2 步已经介绍分开的请求历史。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

@@ -39,3 +39,40 @@ Tensor Parallelism（TP）拆分一次 attention 计算，Data Parallelism（DP�
 第 2 步组成八个 attention 组，每组放四张物理 GPU。
 
 出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6，`course-material/ch/part3/第4章_横向扩展.md`。
+
+## 第 2 步 · 八个 attention 组，每组四张卡
+
+**一句话。** DP8 组成八个请求组，每组有四张 TP GPU。
+
+### 图上是什么
+
+- 八张大卡在桌面排成两行，在手机排成四行。每张大卡里有四张 GPU 小卡。
+- 起初，大卡是虚线边框。它们成为 DP attention 组时，边框变蓝。
+- 物理编号从 g0 连续到 g31。第 0 组有 g0–g3，第 7 组有 g28–g31。
+- 请求 A 和它的 KV 出现在 DP 第 0 组，请求 B 和它的 KV 出现在 DP 第 1 组。KV 标签覆盖整个组，不指向组内某一张卡。
+
+### 公式 + 符号表
+
+$$G_{\mathrm{attention}}=D\times T$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $G_{\mathrm{attention}}$ | 做 attention 的物理 GPU 数 | 本步的卡 |
+| $D$ | DP 请求组数 | 报告中的 DP8 |
+| $T$ | 一组内分担 attention 的 GPU 数 | 带 Sequence Parallelism 的 TP4 |
+
+### 代入图上的数
+
+$$G_{\mathrm{attention}}=8\times4=32$$
+
+使用从 0 开始的组号 $i$，第 $i$ 组持有编号 $4i$ 到 $4i+3$。第 0 组因此从 g0 开始，第 7 组在 g31 结束。
+
+### 说明
+
+DP Attention 把不同请求分给不同 attention 组。本书第 27 章第 1–2 步对照了复制的请求历史和每请求独立的所有者。DeepSeek-V3 报告指定带 Sequence Parallelism 的 TP4 和 DP8，但没有描述 TP4 组内的 KV 布局。本步因此只按组标注 KV，不虚构组内每卡怎样分片。
+
+### 接下来
+
+第 3 步保持每张 GPU 卡的位置不变，把卡里的内容从 attention 分工换成原有 expert 实例。
+
+出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §3.1。
