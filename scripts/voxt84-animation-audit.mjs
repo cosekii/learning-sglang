@@ -33,10 +33,12 @@ const probe = () => {
     lang: document.documentElement.dataset.lang,
     width: document.documentElement.clientWidth,
     modelResult: texts.find((t) => t.text === '0 B' || t.text.startsWith('≈ 2.47 GB'))?.text ?? null,
-    modelDetail: texts.find((t) => t.text.includes(isZh ? '个文件' : 'files'))?.text ?? null,
+    modelDetail: texts.find((t) => t.text.includes(isZh ? '还没下载' : 'not yet downloaded') || t.text.includes(isZh ? '模型的' : "the model's"))?.text ?? null,
+    libraryLine: texts.find((t) => t.text.includes(isZh ? '模型库' : 'model library'))?.text ?? null,
     formula,
-    formulaHasGb: formula.some((t) => t.includes('2.47 GB')),
+    formulaRounded: formula.some((t) => t.includes('≈ 2.47 GB')) && formula.every((t) => !t.includes('2.47 GB') || t.includes('≈ 2.47 GB')),
     footnote: texts.find((t) => t.text.includes(isZh ? 'B = 字节' : 'B = bytes'))?.text ?? null,
+    roundingNote: texts.find((t) => t.text.includes(isZh ? '四舍五入' : 'rounded'))?.text ?? null,
     server: texts.filter((t) => serverWords.some((w) => t.text.includes(w))).map((t) => t.text),
     phoneStart: find('starts on first use · 10 min no use → stop'),
     phoneStartZh: find('第一次用时启动 · 没人用 10 分钟 → 停'),
@@ -93,12 +95,14 @@ for (const r of results) {
   a(r.first.modelResult === '0 B', `phase 0 model result is 0 B (got ${r.first.modelResult})`);
   a(r.second.modelResult === '≈ 2.47 GB', `phase 3 model result is 2.47 GB (got ${r.second.modelResult})`);
   a(r.first.modelDetail?.includes(zh ? '0 个文件 · 还没下载' : '0 files · not yet downloaded'), `phase 0 detail shows nothing downloaded (got ${r.first.modelDetail})`);
-  a(r.second.modelDetail?.includes(zh ? '9 个文件' : '9 files'), `phase 3 detail shows nine files (got ${r.second.modelDetail})`);
-  a(r.second.modelDetail?.includes(zh ? 'Mac 文件夹' : 'Mac folder'), `phase 3 detail defines the Mac folder (got ${r.second.modelDetail})`);
+  a(r.second.modelDetail?.includes(zh ? '模型的 9 个文件' : "the model's 9 files"), `phase 3 detail names the model's nine files (got ${r.second.modelDetail})`);
+  a(r.first.libraryLine?.includes(zh ? '模型库就是' : 'model library is a Mac folder'), `phase 0 defines the model library standalone (got ${r.first.libraryLine})`);
+  a(r.second.libraryLine?.includes(zh ? '模型库' : 'model library'), `phase 3 keeps the model library definition (got ${r.second.libraryLine})`);
   a(r.first.formula.length === 0, 'phase 0 formula is empty');
   a(r.second.formula.length > 0, 'phase 3 formula appears');
-  a(r.second.formulaHasGb === true, 'phase 3 formula converts bytes to 2.47 GB');
-  a(r.second.footnote?.includes(zh ? 'B = 字节' : 'B = bytes'), `footnote defines B as bytes (got ${r.second.footnote})`);
+  a(r.second.formulaRounded === true, 'phase 3 formula uses ≈ 2.47 GB, never = 2.47 GB');
+  a(r.second.footnote?.includes(zh ? 'B = 字节' : 'B = bytes') && r.second.footnote?.includes('1 GB = 1,000,000,000 B'), `footnote defines B and the decimal GB (got ${r.second.footnote})`);
+  a(r.second.roundingNote?.includes(zh ? '四舍五入' : 'rounded'), `stage says 2.47 GB is rounded (got ${r.second.roundingNote})`);
   a(r.first.server.length >= 3 && r.first.server.some((s) => s.includes(zh ? '本地服务器把音频变成文字' : 'local server turns audio into text')), `server card names the local audio-to-text consumer (got ${JSON.stringify(r.first.server)})`);
   a(r.first.server.some((s) => s.includes(zh ? '第一次用时启动' : 'starts on first use')), `server card keeps first-use startup (got ${JSON.stringify(r.first.server)})`);
   a(r.first.server.some((s) => (zh ? s.includes('没人用 10') : s.includes('10 min no use'))), `server card keeps ten-minute idle stop (got ${JSON.stringify(r.first.server)})`);

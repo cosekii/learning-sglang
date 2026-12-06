@@ -4,7 +4,7 @@
 
 ### On the stage
 
-- Left blue panel: **model files**, 2.47 GB, nine files in one Mac folder; that folder is the model library. The files are downloaded after install.
+- Left blue panel: **model files**, 2.47 GB, the model's nine files in a Mac folder; that folder is the model library. The files are downloaded after install.
 - Middle amber panel: **model server**, not started yet; the local model server from Ch. 4 Step 1 that turns recorded audio into text. It starts on first use and, after use, waits ten minutes with no use before a stop request. Step 4 shows it running and the Silero VAD server beside it.
 - Right blue panel: **app**, 280 MB for the documented 0.1.0-beta.1 build, the app the user opened, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
@@ -39,7 +39,7 @@ $$
 | Quantity | Arithmetic | Result |
 |---|---|---|
 | other eight files | $1{,}161 + 7{,}188 + 142 + 1{,}671{,}853 + 78{,}968 + 330 + 12{,}487 + 2{,}776{,}833$ | 4,548,962 B |
-| model bytes | $2{,}463{,}307{,}541 + 4{,}548{,}962$ | 2,467,856,503 B = 2.47 GB |
+| model bytes | $2{,}463{,}307{,}541 + 4{,}548{,}962$ | 2,467,856,503 B ≈ 2.47 GB |
 | ratio | $2{,}467{,}856{,}503 \div 280{,}000{,}000$ | 8.8, shown as 9× |
 
 </div>
@@ -107,7 +107,7 @@ $$
 | files | the catalogue lists them | 9 |
 | weights | `model.safetensors` | 2,463,307,541 B = 2.46 GB |
 | `vocab.json` | 2,776,833 B ÷ 1,000,000 | 2.78 MB |
-| total | Step 1's nine-file sum | 2,467,856,503 B = 2.47 GB |
+| total | Step 1's nine-file sum | 2,467,856,503 B ≈ 2.47 GB |
 
 </div>
 
@@ -165,7 +165,7 @@ $$
 |---|---|---|
 | model | nine files | 2,467,856,503 B |
 | VAD | $463 + 1{,}237{,}860$ | 1,238,323 B |
-| job (fresh install) | $2{,}467{,}856{,}503 + 1{,}238{,}323$ | 2,469,094,826 B = 2.47 GB |
+| job (fresh install) | $2{,}467{,}856{,}503 + 1{,}238{,}323$ | 2,469,094,826 B ≈ 2.47 GB |
 | job files (fresh install) | 9 model + 2 VAD | 11 files |
 | VAD share | $1{,}238{,}323 \div 2{,}469{,}094{,}826 \times 100$ | 0.050% |
 
