@@ -129,7 +129,7 @@
             <rect x="386" y="386" width={phase >= 4 ? 200 : 100} height="8" rx="4" fill="var(--accent)" />
             <text x="596" y="394" class="detail muted">{VOXT_END_WORD_PAUSE_MS / 1000} s</text>
           {/if}
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Both end with the same text; the difference is a key press.', '两条路最后的文字一样，区别只在要不要按键。')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('Both drop the word; one path uses a key, the other waits 1 s.', '两条路都去词；一条按一下键，另一条等 1 秒。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: feature_endword.go:25; settings/features.go:46-49.', '出处：feature_endword.go:25；settings/features.go:46-49。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="150" rx="12" fill="var(--bg)" stroke="var(--line)" />
