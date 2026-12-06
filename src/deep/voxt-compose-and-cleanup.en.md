@@ -397,23 +397,27 @@ Public baseline: same as Step 1.
 
 ## Step 9 · Cleanup starts before the stop
 
-> **In one line:** A finished Transcribe piece is cleaned while you keep speaking, so the stop waits only for the last piece instead of all of them.
+> **In one line:** For a long Transcribe with the head start on, each finished stretch is cleaned while you keep speaking, so the stop waits only for the last stretch.
 
 ### On the stage
 
 - Two timelines share one scale. Grey blocks are speaking, blue blocks are cleaning, and the dark tick is the stop.
-- **BEFORE** row: four speaking pieces, then the stop, then four cleaning blocks one after another after the stop.
-- **NOW** row: the same four speaking pieces. Cleaning for each piece starts right after that piece finishes and runs while you speak the next one; at the stop only the fourth piece is still being cleaned.
-- The closing line counts the work left after the stop: four pieces before, one now. Both rows produce the same text.
-- The timeline is a constructed, simplified example. Real concurrency and the public measurements are in this page's “What this chapter leaves out, and why”.
+- **BEFORE** row: three speaking pieces, then the stop, then the three cleaning blocks one after another after the stop, then a `text` chip.
+- **NOW** row: the same three speaking pieces. Cleaning for each piece starts right after that piece finishes and runs while you speak the next one; at the stop only the third piece is still being cleaned, then its `text` chip appears.
+- Both rows end with the same `text`; the NOW chip appears earlier on the shared timeline.
+- The timeline is constructed and simplified: three pieces are a teaching example, and the real timing and concurrency are in this page's “What this chapter leaves out, and why”.
+
+### Eligibility
+
+This is the early clean-up of a long dictation. `hearPiece` sends a finished stretch only when the request is Transcribe, the clean-up is on and not set to wait for Stop, a service is resolved, and the head start is enabled (a speculative live pass that has already heard the recording). A recording shorter than `earlyCleanAfter = 60 s` returns before any stretch is sent, so the whole text goes in one request and is cleaned at Stop (`earlyclean.go:121-143`). The stretch events also need the head start enabled with no fallback under it, LiveResult off, and glossary and hints within `GlossaryAllUpTo` (`earlyclean.go:149-155`). The public #4295 discussion records a 25.6 s input with no early request, which this gate explains. `livepolish.go` is a different mechanism: it re-asks a growing open block as sentences arrive, and this stage does not draw it.
 
 ### Formula
 
-$$ \text{pieces cleaned after the stop} = P - k, \quad P = 4 $$
+$$ \text{pieces cleaned after the stop} = P - k, \quad P = 3 $$
 
 | Symbol | Meaning |
 |---|---|
-| $P$ | speaking pieces in this constructed example: 4 |
+| $P$ | speaking pieces in this constructed example: 3 |
 | $k$ | pieces already cleaned before the stop |
 | $P-k$ | pieces still cleaned after the stop |
 
@@ -421,26 +425,26 @@ $$ \text{pieces cleaned after the stop} = P - k, \quad P = 4 $$
 
 | Quantity | Arithmetic | Result |
 |---|---|---|
-| pieces | the four grey blocks in each row | 4 |
-| before · cleaned after the stop | $P - 0$ | 4 |
-| now · cleaned before the stop | the first three pieces | 3 |
-| now · cleaned after the stop | $P - 3$ | 1 |
+| pieces | the three grey blocks in each row | 3 |
+| before · cleaned after the stop | $P - 0$ | 3 |
+| now · cleaned before the stop | the first two pieces | 2 |
+| now · cleaned after the stop | $P - 2$ | 1 |
 
 ### Why it matters
 
-The cleanup for a long dictation used to start only after the user stopped, so the whole cleanup piled up after the stop. Cleaning each finished piece while the user keeps speaking moves most of that work before the stop, and the stop waits for the last piece. The early-cleanup path shipped in release 2.1.2 from PR #4295 and PR #4324, and PR #4592 (merged `76822d084505` / `52aab78e85f1`) cleans Transcribe while the user speaks. Drafts publish only through the first unfinished piece, at most once every `40ms` (`write.go:17-18`, `cleanup_together.go:67-74`), and an eligible remote path runs at most four pieces at once (`cleanup_together.go:14-21,42-103`). This step draws one piece at a time so the timing contrast is visible; the concurrency is not drawn.
-
-Only the Transcribe path splits into pieces; Translate and Rewrite each send one request. Real-provider timing after PR #4592 is still open, and the local clean-while-speaking path in PR #4643 is open and off by default. The measured numbers stay in the chapter-level record, not on this stage.
+Cleaning used to start only after the user stopped, so a long recording piled all of it after the stop. Cleaning each finished stretch while the user keeps speaking moves most of that work before the stop, and the stop waits for the last piece. `earlyClean.add` queues each finished stretch and `earlyClean.work` cleans the queued stretches in order, one request at a time (`earlyclean.go:177-247`). Drafts publish only through the first unfinished piece, at most once every `40ms` (`write.go:17-18`, `cleanup_together.go:67-74`), and an eligible remote path runs at most four pieces at once (`cleanup_together.go:14-21,42-103`). This step draws one piece at a time so the timing contrast is visible; the concurrency is not drawn.
 
 ### Next
 
-The cleaned text is ready earlier. Chapter 7 follows where that text can land: the focused field, a password check, paste confirmation and clipboard restoration.
+The cleaned text is ready earlier. Chapter 7 follows where it can land: the focused field's owner, a password check, paste confirmation and clipboard restoration.
 
 ### Sources
 
 Public baseline: same as Step 1.
 
-- Early cleanup while speaking, shipped in 2.1.2: PR #4295, PR #4324; PR #4592 merged `76822d084505` / `52aab78e85f1`.
+- Early clean-up of finalised stretches, the 60 s gate and the enabled head start: `Voxt/internal/session/earlyclean.go:121-143`.
+- Stretch eligibility: head start with no fallback under it, LiveResult off, glossary and hints within `GlossaryAllUpTo`: `earlyclean.go:149-155`.
+- Queued stretches cleaned in order, one request at a time: `earlyclean.go:177-247`.
 - Draft publication interval and the first-unfinished-piece rule: `Voxt/internal/session/write.go:17-18`; `Voxt/internal/session/cleanup_together.go:67-74`.
 - Up to four concurrent remote pieces: `Voxt/internal/session/cleanup_together.go:14-21,42-103`.
-- The public measurements for this wait are in this page's “What this chapter leaves out, and why”; they are not drawn.
+- The public #4295 record: a long input is cleaned while recording; a 25.6 s input gets no early request, matching the 60 s gate. Its measurements stay in this page's “What this chapter leaves out, and why”.

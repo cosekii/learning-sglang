@@ -1,3 +1,19 @@
+## 2026-12-05 18:30 PST · lane d · Voxt Ch.6 Step 9 复审返工：三片、逐相揭示、资格与衔接
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `93fa8e9f`，工作树干净；按复审五点只改第 6 章 Step 9 的组件、双语 deep／MDX、生成 transcript 和本报告。其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **1 计数一致**：Step 9 改用 `VOXT_COMPOSE_PIECE_COUNT = 3`，不再手写 4。BEFORE 行 3 个灰说话块＋3 个蓝整理块＋`text` 标记；NOW 行 3 个灰说话块＋3 个蓝整理块＋`text` 标记；收尾为 `AFTER THE STOP · BEFORE 3 PIECES · NOW 1`。deep 的 `P = 3`、`P - 0 = 3`、`P - 2 = 1` 与台上一致，中文同步。
+- **2 逐相揭示与输出**：整理块按时间顺序一块一相出现（BEFORE 在 phase 2／3／4 依次加入并出 `text`；NOW 在 6／7／8 依次加入，phase 9 出 `text` 与停止竖线）。两条同一把尺上画出 `text` 标记，NOW 的标记更早出现；「两行同一段文字、NOW 更早」现在由图可见，不再是图外断言。ARIA 同步为三段、逐段揭示并点出较短录音走一个请求。
+- **3 资格范围**：舞台脚注和双语 deep 写明这是「60 秒以上、开启 head start 的整理听写」的提前整理；`hearPiece` 的 60 秒门限、服务解析、未设 CleanAfterStop 在 `earlyclean.go:121-143`，分片资格（head start 无回退、LiveResult 关、词典与提示不超过 `GlossaryAllUpTo`）在 `earlyclean.go:149-155`，排队按序一次一个请求在 `earlyclean.go:177-247`。head start 在 deep 用一句「一个提前跑起来的实时通道」解释。公开 #4295 的 25.6 秒无提前请求例子与 60 秒门限对齐；`livepolish.go` 明写为另一种（反复重问变长的开放块）且本步不画。不再把 #4295／#4592 混成“每片恰好清一次”的通用保证。
+- **4 章间衔接**：Step 9 末相新增可见问题 `CLEANED TEXT · WHERE DOES IT LAND?`，锚在两条时间线末端的 `text` 标记上；第 7 章 Step 1 正是回答哪个 app 的焦点接收文字。transcript 已重生成，`transcript/voxt/deliver-text-safely.md` 的相机衔接保持。
+- **5 验收矩阵**：`.bot/out/voxt06-s9-audit.mjs` 覆盖 **2 语言 × 4 视口（1440／360／390／430）× direct／previous＝16 组合**，逐组合采集全部 **11 相位**，共 **176 舞台状态**；逐相断言各角色块数（BEFORE speech／clean／text、NOW speech／clean／text）、收尾算术与问题文字，并测文字两两重叠、SVG 出界、页面横溢、可见字号。另对 **2 语言 × 4 视口** 打开 deep drawer，断言 `.deep-body` 与 document 横溢 ≤1 px、`aria-expanded=true`、标题为第 9 步、含 60 秒与 earlyclean 出处。结果 **failures=0、negativeControlDetected=true、最低 10.99999390625 CSS px**；代表图 en 桌面 p1／p4／p7／p10、zh 390 p1／p7／p10、en 390 p10、zh 桌面 p10 与 deep-zh-390 共 **10 张**在 `.bot/out/voxt06-s9-audit/`。复跑：`BASE=http://localhost:4771/learning-sglang node .bot/out/voxt06-s9-audit.mjs`。
+- **评分卡（作者自评，非协调 verdict）**：R1「你还没说完，前面说完的话已经在整理了，按停止时只要等最后一段」；R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项可判十项 **20/20**，**#4／#5 unrun**（无图像输入）。#4 的实图与小学生视觉冷读仍未完成：`read` 工具返回「模型不支持图像输入」，`general` 子代理返回 `NO_IMAGE_INPUT`，两条路径都无法看图；10 张代表图已交有图像能力的复审者，这是本步剩余的唯一验收洞。
+- **硬门（最终树）**：`npm run build` **94 页**；`BOOK=voxt ONLY=6` transcript 重生成后 **9 步、0 flags**（README 仍手工补回 Voxt 25 draft 行）；`BOOK=voxt ONLY=6 npm run readability` **9 步 0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 06` **ok（9 步）**；`BASE=<4771> BOOK=voxt ONLY=6 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=6` 与 `STEP=9 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。
+- **边界与清理**：未跑真实 Voxt、模型、音频、CI、辅助技术或主人最终验收。`node_modules` 已在本工作树本地安装（未改协调 checkout）。自起 **4771** dev server 收尾停止；审计脚本在 `finally` 关闭自起 headless Chrome，无 PPID-1 残留。提交 `[d] Fix Voxt Ch.6 Step 9 count, reveal order, scope and seam`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 按复审修 Voxt Ch.6 Step 9：统一为 3 片（用 `VOXT_COMPOSE_PIECE_COUNT`），整理块逐相按时间顺序揭示并在同尺上画出 `text` 输出，补「60 秒以上、head start 开启」资格与 `earlyclean.go`／`livepolish.go` 边界，末相加可见问题「整理好的文字落到哪里？」接第 7 章。审计扩到 2 语言 × 4 视口 × 直开／前步共 176 舞台状态加 8 个双语三宽度 drawer，**failures=0**、最低 11 CSS px、10 张代表图。build／transcript／readability／deep-check／zh-check／mobile 全过。视觉冷读仍无图像输入（`read` 与 `general` 均返回无法看图），代表图待有图像能力的复审者，这是唯一剩余验收洞。
+
+---
+
 ## 2026-12-05 18:10 PST · lane d · Voxt Ch.6 新增 Step 9：整理在停止前就开始
 
 - **范围与选单元**：开始 HEAD 与 `origin/tutorials` 均为 `d9282aca`，工作树干净。先按 direction 复核本线开放 P0／P1：`Voxt-04／13／15／31／33／34／35／38／39／40` 在 HEAD 均已有已推、待固定复审的修复，定向 drawer 复测 Ch.11 Steps 1／2／3／5、Ch.17 Step 2、Ch.15 Steps 2–5、Ch.2 Step 6 共 **60 个手机状态** 的 `.deep-body` 横溢与真实裁切均为 **0**，不返工。`plan-voxt` 第 1–24 章 ready、25／27 为 draft 待审，没有可继续的未制作章。按本线既定 SOUL「规划写完就续写计划外机制」做法，补一个 plan-voxt 主题 4「流式整理」明确落点、此前只在第 6 章 leaves-out 记录里、舞台上没画过的机制：**整理边说边跑**。
