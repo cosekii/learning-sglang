@@ -65,6 +65,18 @@ export const COLOCATED_SPEECH_SCHEDULER_COUNT = COLOCATED_SPEECH_STAGE_COUNT;
 export const COLOCATED_SPEECH_SEPARATE_PROCESS_COUNT = COLOCATED_SPEECH_STAGE_COUNT;
 export const COLOCATED_SPEECH_SHARED_PROCESS_COUNT = 1;
 
+// File resolution selects these model defaults before applying the traced YAML patch.
+export const QWEN_CONFIG_CLASS_NAME = 'Qwen3OmniSpeechColocatedPipelineConfig';
+export const QWEN_CONFIG_THINKER_PATCH = {
+  path: 'stages.thinker.gpu_memory_fraction',
+  before: null,
+  after: COLOCATED_STAGE_SHARES.find((stage) => stage.name === 'thinker')!.percent / 100,
+} as const;
+export const QWEN_CONFIG_DEFAULT_PRESERVED = {
+  thinkerNext: 'decode',
+  codecProcess: COLOCATED_SPEECH_GROUP.name,
+} as const;
+
 // Stage connections in models/qwen3_omni/config.py, pruned per request in request_builders.py.
 export const COLOCATED_REQUEST_EDGES = [
   { from: 'preprocessing', to: 'image_encoder' },

@@ -39,9 +39,66 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-The next steps connect more configuration fields to the stage, process, device, startup and request-route maps.
+The next step shows how the model class supplies a seven-stage baseline before the file changes one field.
 
-## Step 2 · Seven stages, six processes
+## Step 2 · Model defaults, then one file change
+
+> **In one line:** `config_cls` selects the model's seven-stage starting configuration; the resolver applies the file's thinker-budget patch and rebuilds without losing the route or process assignments.
+
+### On the stage
+
+- A **pipeline class** is the model's package of starting settings. `config_cls` names that package, and the registry is the code's list of class names.
+- Phase 0 reads `Qwen3OmniSpeechColocatedPipelineConfig` from the file. Phase 1 finds that class. Phase 2 constructs its defaults: seven stages, `thinker.next = decode`, `code2wav.process = talker_ar`, and no thinker memory fraction yet. `None` means that no fraction is set.
+- Phase 3 reads one file setting, `stages.thinker.gpu_memory_fraction: 0.78`. A **patch** is one `path = value` change from the file. This step traces that one patch; it does not claim that the file has no other patches.
+- Phase 4 applies the patch to a dump of the defaults. The resolved card keeps all seven stages and the two preserved fields while thinker's budget changes `None → 0.78`.
+- Phase 5 constructs the configuration class again and checks the result. The question on the stage hands those seven stages to Step 3, which groups them into six processes.
+- Blue marks the object changing in the current phase. The dashed gray card is the resolved configuration that has not formed yet.
+
+### Formula and symbols
+
+$$R = C(A(D, P))$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $D$ | The class defaults dumped to data | `ConfigResolver.base.model_dump()` |
+| $P$ | The ordered file patches | `sources_from_config_file()` |
+| $A$ | Apply each patch to that data | `apply()` in `resolver.py` |
+| $C$ | Construct and validate the configuration class again | `self.config_cls(**data)` |
+| $R$ | The resolved configuration handed to the runner | `ConfigManager.from_file()` |
+
+### The numbers on the stage
+
+The class default has seven names: `preprocessing`, `image_encoder`, `audio_encoder`, `thinker`, `decode`, `talker_ar`, and `code2wav`.
+
+| Field | Class default | After this traced patch |
+|---|---:|---:|
+| `stages.thinker.gpu_memory_fraction` | `None` | `0.78 = 78%` |
+| `thinker.next` | `decode` | `decode` |
+| `code2wav.process` | `talker_ar` | `talker_ar` |
+
+The `0.78` is Step 1's `78 ÷ 100`. The seven-stage count comes from the class default, not from counting entries in the YAML `stages:` mapping.
+
+### Implementation boundaries
+
+**Off-stage construction inputs and other patches.** The file also supplies the required `model_path` and other settings. Construction receives only required inputs before the resolver applies every file patch once. This step follows the thinker fraction and does not redraw those other values, CLI merging, or model loading.
+
+A YAML `stages:` key must name a stage already in the class default. The file can change settings on the topology, but it cannot add an unknown stage through this mapping. Rebuilding runs model validation; the three displayed fields resolve to the values shown here.
+
+### Sources
+
+Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
+
+- The shipped class name, model path and thinker patch: <code>examples/<wbr>configs/<wbr>qwen3_<wbr>omni_<wbr>colocated_<wbr>h100_<wbr>bf16.yaml:3-20</code>.
+- Required `config_cls`, registry selection, baseline construction and patch collection: <code>sglang_omni/<wbr>config/<wbr>sources.py:407-460</code>, <code>sglang_omni/<wbr>config/<wbr>sources.py:475-515</code>, <code>sglang_omni/<wbr>models/<wbr>registry.py:161-180</code>.
+- Existing-stage check and leaf patches: <code>sglang_omni/<wbr>config/<wbr>sources.py:341-404</code>.
+- The seven-stage class default and shared-process assignment: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:268-318</code>, <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>config.py:499-521</code>.
+- Dump, apply and rebuild: <code>sglang_omni/<wbr>config/<wbr>resolver.py:54-91</code>, <code>sglang_omni/<wbr>config/<wbr>resolver.py:99-111</code>. The file-loading path is <code>sglang_omni/<wbr>config/<wbr>manager.py:191-203</code>.
+
+### Next
+
+Step 3 takes this resolved seven-stage graph and explains why `talker_ar` and `code2wav` share one of its six processes.
+
+## Step 3 · Seven stages, six processes
 
 > **In one line:** This configuration places `talker_ar` and `code2wav` in one process, so seven stages start six stage processes.
 
@@ -78,16 +135,16 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-The next diagram groups Step 2's six processes into GPU and CPU-only groups. Step 4 then checks when those processes become a started runner.
+The next diagram groups Step 3's six processes into GPU and CPU-only groups. Step 5 then checks when those processes become a started runner.
 
-## Step 3 · Four processes use GPU, two use only CPU
+## Step 4 · Four processes use GPU, two use only CPU
 
-> **In one line:** Step 2's six processes split by device: four use GPU 0 and two use only CPU, still six in total.
+> **In one line:** Step 3's six processes split by device: four use GPU 0 and two use only CPU, still six in total.
 
 ### On the stage
 
-- Here, a device means a GPU or CPU; this step groups Step 2's six processes by that one distinction.
-- Each phase adds one of Step 2's process cards to its device group, and the group counters rise with the cards. The blue group ends with four processes using the same GPU 0 as Step 1. `GPU 0` identifies that one card; it does not mean four cards.
+- Here, a device means a GPU or CPU; this step groups Step 3's six processes by that one distinction.
+- Each phase adds one of Step 3's process cards to its device group, and the group counters rise with the cards. The blue group ends with four processes using the same GPU 0 as Step 1. `GPU 0` identifies that one card; it does not mean four cards.
 - `preprocessing` and `decode` in the gray group have no GPU setting and run only on CPU.
 - One box still represents one process. The `talker_ar` box lists both `talker_ar` and `code2wav`, but counts once.
 - Blue marks the group and processes using GPU 0; gray marks the CPU-only group and processes.
@@ -105,7 +162,7 @@ This counts processes, not stages. The four GPU processes hold five GPU stages b
 
 ### How the configuration chooses devices
 
-The colocated configuration sets both `thinker_gpu` and `talker_gpu` to 0. `image_encoder`, `audio_encoder`, `thinker` and `code2wav` use `thinker_gpu`; `talker_ar` uses `talker_gpu`. All five stages therefore land on GPU 0. The `preprocessing` and `decode` constructors have no `gpu` parameter. Topology then resolves a device for each process group from Step 2.
+The colocated configuration sets both `thinker_gpu` and `talker_gpu` to 0. `image_encoder`, `audio_encoder`, `thinker` and `code2wav` use `thinker_gpu`; `talker_ar` uses `talker_gpu`. All five stages therefore land on GPU 0. The `preprocessing` and `decode` constructors have no `gpu` parameter. Topology then resolves a device for each process group from Step 3.
 
 ### Scope and sources
 
@@ -120,20 +177,20 @@ This step reads one colocated configuration; it does not start the model locally
 
 The next step starts these processes. A request route opens only after the runner finishes its readiness checks.
 
-## Step 4 · Ready processes before a started runner
+## Step 5 · Ready processes before a started runner
 
 > **In one line:** The runner spawns six processes, waits for them to become ready, registers their stages and sets `started = true`; a process death during startup leaves the request route closed.
 
 ### On the stage
 
 - A **wave** is a set of processes spawned together. **Ready** means a process has finished starting.
-- The left panel follows the same `thinker` process as Step 3 through a successful start. `spawn` starts all six processes. `wait_wave_ready` finishes after all six report ready. `register_stage` gives the request coordinator their stage addresses. Only then does `started = true` open the request route.
+- The left panel follows the same `thinker` process as Step 4 through a successful start. `spawn` starts all six processes. `wait_wave_ready` finishes after all six report ready. `register_stage` gives the request coordinator their stage addresses. Only then does `started = true` open the request route.
 - The right panel is a separate start, not another state of the successful runner. This time `thinker` dies while the runner waits. `start()` raises an error, registration is not reached, `started` stays false and the request route stays blocked.
 - Blue marks finished actions, orange marks an action still running, red marks the failure and gray marks actions not reached. The two panels compare code order; neither panel is a local model launch.
 
 ### The numbers on the stage
 
-The six processes come from Step 2 and keep Step 3's device assignments. The figure uses one constructed startup wave containing those six processes.
+The six processes come from Step 3 and keep Step 4's device assignments. The figure uses one constructed startup wave containing those six processes.
 
 | Startup fact | Successful run | Separate failed run |
 |---|---|---|
@@ -149,7 +206,7 @@ For each wave, `start()` calls `group.spawn(ctx)` and awaits `wait_wave_ready`. 
 
 A startup death raises `RuntimeError`. The exception path cleans up the failed start and rethrows, so the serving path never reaches a runner marked started. The coordinator object starts before the child processes; **blocked** here means that no successfully started runner accepts the request route, not that the coordinator object never existed.
 
-**Elsewhere, not this step.** Step 5 shows a ready group's later death. Step 8 constructs a two-wave weight-sharing start. MPS verification and the timeout value stay off the stage. Step 6 covers failure cleanup without MPS.
+**Elsewhere, not this step.** Step 6 shows a ready group's later death. Step 9 constructs a two-wave weight-sharing start. MPS verification and the timeout value stay off the stage. Step 7 covers failure cleanup without MPS.
 
 ### Scope and sources
 
@@ -160,9 +217,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 5 animates the ready-group check. Step 6 returns to this step's failed run and follows it into `cleanup_on_failure()`. Step 8 constructs a two-wave weight-sharing start, and Step 9 returns to the successful run's request route.
+Step 6 animates the ready-group check. Step 7 returns to this step's failed run and follows it into `cleanup_on_failure()`. Step 9 constructs a two-wave weight-sharing start, and Step 10 returns to the successful run's request route.
 
-## Step 5 · A ready group still gets checked
+## Step 6 · A ready group still gets checked
 
 > **In one line:** `gen@r0` becomes ready and then dies while `gen@r1` is still starting; `wait_wave_ready()` raises, its `finally` cancels the remaining wait, and this failed start never reaches registration.
 
@@ -205,15 +262,15 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 6 returns to Step 4's separate `thinker` failure and cleans up that failed runner's resources; it does not continue this two-group fixture. Step 8 constructs a two-wave weight-sharing start.
+Step 7 returns to Step 5's separate `thinker` failure and cleans up that failed runner's resources; it does not continue this two-group fixture. Step 9 constructs a two-wave weight-sharing start.
 
-## Step 6 · A failed start returns its resources
+## Step 7 · A failed start returns its resources
 
 > **In one line:** In this constructed example, all five remaining children exit and the runner closes its parent resources before rethrowing the original error; no request route opens.
 
 ### On the stage
 
-- This continues Step 4's separate failed start. Six children spawned, but `thinker` is already dead, so five live children remain to reap.
+- This continues Step 5's separate failed start. Six children spawned, but `thinker` is already dead, so five live children remain to reap.
 - `cleanup_on_failure()` is the runner's failed-start cleanup routine. **Cleanup** means returning the resources that `start()` already created.
 - The phases group work by resource type and change one resource at a time. The runner terminates the five children and waits for them to exit, closes the control channels, empties the process list, cancels the completion task, stops the request coordinator and closes the runtime directory. In code, each group finishes its own child and channel cleanup before the next group; the stage does not show that per-group interleaving. The process list is `self.groups` in the implementation.
 - **Control channels** are the paths that carry process messages. The **completion task** is the background job that collects results. The **runtime directory** is the shared folder used for process communication.
@@ -222,7 +279,7 @@ Step 6 returns to Step 4's separate `thinker` failure and cleans up that failed 
 
 ### The numbers on the stage
 
-The process count comes from Step 2, and `thinker`'s death comes from Step 4:
+The process count comes from Step 3, and `thinker`'s death comes from Step 5:
 
 $$6 - 1 = 5$$
 
@@ -260,15 +317,15 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 7 isolates the branch where a child remains alive after the first timed join. Step 8 then constructs a two-wave weight-sharing start, and Step 9 returns to Step 4's successful request route.
+Step 8 isolates the branch where a child remains alive after the first timed join. Step 9 then constructs a two-wave weight-sharing start, and Step 10 returns to Step 5's successful request route.
 
-## Step 7 · A child still alive after the first wait
+## Step 8 · A child still alive after the first wait
 
 > **In one line:** In a separate source-derived failed start, one child is still alive after `join(timeout=5)`, so the runner calls `kill()`, waits again and then closes that group's control channels.
 
 ### On the stage
 
-- This is a new constructed run with one process group and one live child. It is not Step 6's run where all five children exited.
+- This is a new constructed run with one process group and one live child. It is not Step 7's run where all five children exited.
 - `terminate()` asks a child to exit. `kill()` forces it to stop. `join(timeout=N)` waits up to `N` seconds for an exit; the timeout does not prove that an exit happened.
 - The phases show one call or check at a time: `terminate()`, the first timed `join()`, the liveness check, `kill()`, the second timed `join()`'s return, then `close_control_channels()`.
 - The red state records the result of the check after the first join: the child was alive at that check. Orange marks work in progress: a running call or the child's stop after a signal. Blue means a call returned. Gray marks a call not reached. Each colored swatch sits beside the state it explains.
@@ -290,27 +347,27 @@ These are source timeout arguments and one constructed child count, not measured
 
 For each group, `cleanup_on_failure()` first calls `terminate()` on each live child. It then joins every child with `join(timeout=5)`. If `is_alive()` is still true, the implementation calls `kill()` and `join(timeout=2)`, then closes that group's control channels. It does not call `is_alive()` again after the second join.
 
-**Not expanded in this deep dive.** Step 6 covers the process list, completion task, coordinator, runtime directory and original-error rethrow. MPS client retirement and other groups stay off this stage. No public unit test specific to this escalation branch was found; the phases above derive from the pinned implementation, not a recorded process run.
+**Not expanded in this deep dive.** Step 7 covers the process list, completion task, coordinator, runtime directory and original-error rethrow. MPS client retirement and other groups stay off this stage. No public unit test specific to this escalation branch was found; the phases above derive from the pinned implementation, not a recorded process run.
 
 ### Scope and sources
 
 Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc<wbr>9d82fbd1<wbr>65eb8566</code>:
 
 - Live-child termination, the first timed join, the liveness check, `kill()`, the second timed join and channel closing: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:1120-1139</code>.
-- Failed-start cleanup followed by the original-error rethrow: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:841-862</code>. Step 6 draws that later parent-level sequence.
+- Failed-start cleanup followed by the original-error rethrow: <code>sglang_omni/<wbr>pipeline/<wbr>mp_<wbr>runner.py:841-862</code>. Step 7 draws that later parent-level sequence.
 
 ### Next
 
-Step 8 constructs a two-wave weight-sharing start. Step 9 then returns to Step 4's separate successful start and draws its request route.
+Step 9 constructs a two-wave weight-sharing start. Step 10 then returns to Step 5's separate successful start and draws its request route.
 
-## Step 8 · Two startup waves before registration
+## Step 9 · Two startup waves before registration
 
 > **In one line:** In this constructed weight-sharing start, the first process finishes its wave before the second process starts, and the runner registers stages only after both waves are ready.
 
 ### On the stage
 
 - **Weight sharing** means that processes use the same model weights. The first process loads those weights. The second process uses the first process's weights. This example has one process in each role on one GPU, which the heading names.
-- A **wave** is a set of processes spawned together, as in Step 4. Wave 1 contains only the first process. Its card moves from `spawn → wait_wave_ready` to `ready ✓`, and the counter becomes `waves ready = 1 / 2`.
+- A **wave** is a set of processes spawned together, as in Step 5. Wave 1 contains only the first process. Its card moves from `spawn → wait_wave_ready` to `ready ✓`, and the counter becomes `waves ready = 1 / 2`.
 - Wave 2 cannot spawn before wave 1 is ready. The second process then repeats the same states, bringing the counter to `2 / 2`.
 - `register_stage` stays unreached through both startup waves. After both are ready, the coordinator stores all stage addresses. Only then does `started = true` open the request route.
 - Blue marks a finished wave or action, orange marks the wave currently starting, and gray marks work not reached. The cards show code order in a constructed example, not a model launch.
@@ -335,7 +392,7 @@ With weight sharing off, `spawn_waves()` returns one wave containing every group
 
 Only after every wave finishes does the runner verify MPS when configured, register every stage endpoint, and set `started = true`. This example leaves MPS off, so no MPS card appears. Other non-follower groups would join the leader's first wave; this minimal example has none.
 
-**Not expanded in this deep dive.** Weight-handle export and attachment appear in Ch. 7 Step 4. MPS verification, startup timeouts, failure cleanup and reverse-order shutdown stay off this stage. Step 6 covers the separate failure-cleanup path.
+**Not expanded in this deep dive.** Weight-handle export and attachment appear in Ch. 7 Step 4. MPS verification, startup timeouts, failure cleanup and reverse-order shutdown stay off this stage. Step 7 covers the separate failure-cleanup path.
 
 ### Scope and sources
 
@@ -347,17 +404,17 @@ This is a source-derived two-process construction, not a recorded MOSS or Qwen s
 
 ### Next
 
-Step 9 returns to Step 4's separate successful start and draws the request route that opens after `started = true`.
+Step 10 returns to Step 5's separate successful start and draws the request route that opens after `started = true`.
 
-## Step 9 · Eleven hand-offs, one inside a shared process
+## Step 10 · Eleven hand-offs, one inside a shared process
 
 > **In one line:** For a request with image and audio input and text and sound output, eleven stage hand-offs connect seven stages in six processes; only `talker_ar → code2wav` stays inside one process.
 
 ### On the stage
 
-- Step 8 showed another constructed start reaching `started = true` after two waves. This panel returns to Step 4's separate successful start, where the same flag opens the request route.
+- Step 9 showed another constructed start reaching `started = true` after two waves. This panel returns to Step 5's separate successful start, where the same flag opens the request route.
 - The example has both image and audio input and asks for sound output. That choice activates all eleven stage connections shown or listed here.
-- A solid box is a stage; a dashed box is one of Step 2's six processes. The shared `talker_ar` process contains both `talker_ar` and `code2wav`.
+- A solid box is a stage; a dashed box is one of Step 3's six processes. The shared `talker_ar` process contains both `talker_ar` and `code2wav`.
 - The request route forms one arrow at a time, and its counter rises from 0 to 8 main hand-offs. The footnote then adds three more input hand-offs into `talker_ar`: one each from `preprocessing`, `image_encoder` and `audio_encoder`. This formation order explains the diagram; it is not an execution order.
 - Ten gray hand-offs cross a process boundary: seven in the main drawing and the three listed below it. The orange `talker_ar → code2wav` hand-off stays inside their shared process.
 - An arrow is a data dependency, not a promise about strict timing. One arrow can cover both final data and pieces sent while a stage is still generating; this step does not count messages.
@@ -398,13 +455,13 @@ This step reads static configuration and request-building code; it does not run 
 
 The next step removes image input and then audio input from otherwise identical requests. It shows which hand-offs disappear while the deployment stays unchanged.
 
-## Step 10 · Requests prune unused hand-offs
+## Step 11 · Requests prune unused hand-offs
 
 > **In one line:** With text and sound output unchanged, removing image input drops three hand-offs and removing audio input drops three more, leaving five request hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- Every phase uses Step 9's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
+- Every phase uses Step 10's deployment and keeps text and sound output enabled. A dimmed encoder is unused for this request; its stage box and dashed process outline remain visible.
 - The first phase repeats the full example with image and audio input: eight main hand-offs plus three input hand-offs into `talker_ar`, giving 11.
 - The second phase removes image input. `preprocessing → image_encoder`, `image_encoder → thinker`, and `image_encoder → talker_ar` disappear, giving $11-3=8$. The image-encoder stage and process do not disappear.
 - The third phase removes audio input too. `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar` disappear, giving $8-3=5$.
@@ -421,7 +478,7 @@ $$E_2=E_1-A=8-3=5$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs with image and audio input | Step 9's full request |
+| $E_0$ | Hand-offs with image and audio input | Step 10's full request |
 | $I$ | Image-dependent hand-offs removed without image input | `preprocessing → image_encoder`, `image_encoder → thinker`, `image_encoder → talker_ar` |
 | $E_1$ | Hand-offs without image input | Eight visible connections in the second phase |
 | $A$ | Audio-dependent hand-offs removed without audio input | `preprocessing → audio_encoder`, `audio_encoder → thinker`, `audio_encoder → talker_ar` |
@@ -437,11 +494,11 @@ The five survivors produce text and sound: preprocessing feeds `thinker` and `ta
 
 ### How request building prunes the route
 
-`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. Step 11 draws the separate `_active = false` veto, and Step 12 draws `_skip = true`.
+`resolve_preprocessing_next_stages_speech` calls `encoder_stages_with_model_inputs`, adds `thinker`, and appends `talker_ar` when audio output is requested. An image branch needs `pixel_values` or `pixel_values_videos`; an audio branch needs `input_features`. Missing inputs remove the corresponding encoder from the active list. Step 12 draws the separate `_active = false` veto, and Step 13 draws `_skip = true`.
 
 Each active encoder's `resolve_encoder_next_stages` sends its output to both `thinker` and `talker_ar` when sound is requested. With neither encoder active, those six encoder-related hand-offs vanish. `should_generate_audio_output` remains true in this example, so preprocessing still feeds `talker_ar`, `thinker` still streams to `talker_ar`, and the terminal stages remain `decode` and `code2wav`.
 
-The wait-list resolver applies the related active-branch rule to choose source results. Step 13 draws that separate list; this slide counts hand-offs only. Output-modality selection belongs to Ch. 13 Step 2 and is not reopened here.
+The wait-list resolver applies the related active-branch rule to choose source results. Step 14 draws that separate list; this slide counts hand-offs only. Output-modality selection belongs to Ch. 13 Step 2 and is not reopened here.
 
 ### Scope and sources
 
@@ -454,15 +511,15 @@ This is a source-derived set of constructed requests over one static deployment,
 
 ### Next
 
-Step 11 keeps `input_features` present but sets `audio_encoder._active = false`, isolating the explicit marker from Step 10's missing-input cases. Step 12 keeps that input and `_active = true`, then adds `_skip = true`.
+Step 12 keeps `input_features` present but sets `audio_encoder._active = false`, isolating the explicit marker from Step 11's missing-input cases. Step 13 keeps that input and `_active = true`, then adds `_skip = true`.
 
-## Step 11 · A false marker blocks a present input
+## Step 12 · A false marker blocks a present input
 
 > **In one line:** `audio_encoder._active = false` removes the audio branch's three hand-offs even though `input_features` is present, leaving eight hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- This starts with Step 9's full image + audio + sound request, not Step 10's missing-input examples. Only the audio encoder's marker changes.
+- This starts with Step 10's full image + audio + sound request, not Step 11's missing-input examples. Only the audio encoder's marker changes.
 - `_active = false` is an explicit off switch for this encoder branch. `input_features` is audio data stored in a tensor, a block of numbers. The tensor stays present in every phase.
 - The first phase has `_active = true` and all eleven hand-offs. The second changes only the marker to false. The third removes `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar`, giving $11-3=8$. The final phase repeats that all seven stages and six processes remain.
 - The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `input_features = present` label prevents the picture from being read as another missing-input case.
@@ -473,7 +530,7 @@ $$E_1=E_0-A=11-3=8$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs in the full request | Step 9: $11$ |
+| $E_0$ | Hand-offs in the full request | Step 10: $11$ |
 | $A$ | Audio-dependent hand-offs vetoed by `_active = false` | The three named edges |
 | $E_1$ | Hand-offs after the veto | $11-3=8$ |
 
@@ -483,7 +540,7 @@ The eight survivors are `preprocessing → image_encoder`, `preprocessing → th
 
 `has_encoder_model_input()` first refuses `_skip` and then returns false when `_active is False`. Only afterward would it test whether `input_features` is present. The explicit false marker therefore wins over the tensor. `encoder_stages_with_model_inputs()` excludes the audio encoder, so preprocessing loses its audio target and the encoder produces no destinations to `thinker` or `talker_ar`.
 
-The public test includes `_active: false` together with a real `input_features` tensor and expects the audio branch to be excluded. It proves that route exclusion. The $11\to8$ count is derived from this chapter's hand-off map, not asserted by that test. Step 12 draws `_skip`, and Step 13 draws the corresponding public wait-list cases. The public test was read, not run locally.
+The public test includes `_active: false` together with a real `input_features` tensor and expects the audio branch to be excluded. It proves that route exclusion. The $11\to8$ count is derived from this chapter's hand-off map, not asserted by that test. Step 13 draws `_skip`, and Step 14 draws the corresponding public wait-list cases. The public test was read, not run locally.
 
 ### Scope and sources
 
@@ -495,17 +552,17 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 12 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 13 draws the wait lists selected by these request choices. Step 14 isolates the model-owned `next` path; Step 15 returns to the three configuration checks.
+Step 13 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 14 draws the wait lists selected by these request choices. Step 15 isolates the model-owned `next` path; Step 16 returns to the three configuration checks.
 
-## Step 12 · `_skip` wins over active input
+## Step 13 · `_skip` wins over active input
 
 > **In one line:** `audio_encoder._skip = true` removes the audio branch's three hand-offs even with `_active = true` and `input_features` present, leaving eight hand-offs while all seven stages and six processes stay deployed.
 
 ### On the stage
 
-- This starts with Step 9's full image + audio + sound request. Only `_skip` changes. The audio data and the explicit `_active = true` marker stay visible throughout.
+- This starts with Step 10's full image + audio + sound request. Only `_skip` changes. The audio data and the explicit `_active = true` marker stay visible throughout.
 - An encoder turns audio into numbers the model can read. `_skip = true` is a marker that says not to run this encoder. The first phase has `_skip = false` and all eleven hand-offs. The second changes only that marker to true. The third removes `preprocessing → audio_encoder`, `audio_encoder → thinker`, and `audio_encoder → talker_ar`, giving $11-3=8$. The final phase repeats that all seven stages and six processes remain.
-- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `_active = true` and `input_features = audio data` labels distinguish this case from Steps 10 and 11.
+- The audio stage box and its dashed process outline do not disappear or dim. Only the three request-dependent edges disappear. The visible `_active = true` and `input_features = audio data` labels distinguish this case from Steps 11 and 12.
 
 ### The numbers on the stage
 
@@ -513,7 +570,7 @@ $$E_1=E_0-A=11-3=8$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $E_0$ | Hand-offs in the full request | Step 9: $11$ |
+| $E_0$ | Hand-offs in the full request | Step 10: $11$ |
 | $A$ | Audio-dependent hand-offs refused by `_skip = true` | The three named edges |
 | $E_1$ | Hand-offs after the refusal | $11-3=8$ |
 
@@ -523,7 +580,7 @@ The eight survivors are `preprocessing → image_encoder`, `preprocessing → th
 
 `has_encoder_model_input()` first tests `_skip` and returns false when it is set. Only afterward would it test `_active is False` and then whether `input_features` is present. `_skip = true` therefore wins over both `_active = true` and the present tensor. `encoder_stages_with_model_inputs()` excludes the audio encoder, so preprocessing loses its audio target and the encoder produces no destinations to `thinker` or `talker_ar`.
 
-The public test gives both encoders `_skip: true` with `_result: {}` and expects their branches to be excluded. It proves `_skip` route exclusion, but it does not contain this slide's combined `_active = true` and `input_features` fixture. That combination is source-derived from the guard order. The $11\to8$ count comes from this chapter's hand-off map. Step 13 draws wait-source selection; `_result` execution is **not drawn**. The public test was read, not run locally.
+The public test gives both encoders `_skip: true` with `_result: {}` and expects their branches to be excluded. It proves `_skip` route exclusion, but it does not contain this slide's combined `_active = true` and `input_features` fixture. That combination is source-derived from the guard order. The $11\to8$ count comes from this chapter's hand-off map. Step 14 draws wait-source selection; `_result` execution is **not drawn**. The public test was read, not run locally.
 
 ### Scope and sources
 
@@ -535,9 +592,9 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 13 uses four public cases to show how these request choices change thinker's wait list. Step 14 isolates `next`, a real field that user-facing YAML still cannot write. Step 15 returns to the three configuration checks.
+Step 14 uses four public cases to show how these request choices change thinker's wait list. Step 15 isolates `next`, a real field that user-facing YAML still cannot write. Step 16 returns to the three configuration checks.
 
-## Step 13 · Thinker's wait list follows the request
+## Step 14 · Thinker's wait list follows the request
 
 > **In one line:** With `_active` unset, missing audio input removes `audio_encoder` from thinker's required sources; `_active = false` and `_skip = true` also leave only `preprocessing`.
 
@@ -592,9 +649,9 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 14 leaves request routing and isolates `next`, a real field that user-facing YAML still cannot write. Step 15 returns to the three configuration checks.
+Step 15 leaves request routing and isolates `next`, a real field that user-facing YAML still cannot write. Step 16 returns to the three configuration checks.
 
-## Step 14 · The model owns `next`
+## Step 15 · The model owns `next`
 
 > **In one line:** `next` exists, but the model's code owns the route; YAML cannot set it even to the existing value `decode`, so gate 1 refuses it and no patch forms.
 
@@ -641,9 +698,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 15 returns to the configuration file and follows writable values through the three checks before they take effect.
+Step 16 returns to the configuration file and follows writable values through the three checks before they take effect.
 
-## Step 15 · Three checks before a line takes effect
+## Step 16 · Three checks before a line takes effect
 
 > **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
 
@@ -657,13 +714,13 @@ Step 15 returns to the configuration file and follows writable values through th
 
 ### The three checks
 
-1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 14 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
+1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 15 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
 2. **Value fits, at file load.** The patch value is coerced to the field's declared type, losslessly only: a float is refused for an int field (`tp_size: 32.0` raises `expects an integer, got a float`), and a boolean is refused for a numeric field. `0.78` fits `float | None`, so it passes unchanged.
 3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values follow a different rule. Optional defaults such as `total_gpu_memory_fraction` are injected only when declared, which is how `0.78` reaches the call, and are otherwise omitted. A GPU-placed factory without `gpu_id` raises instead. Writing any of these owned names under `factory.*` is rejected earlier, at configuration validation.
 
 ### The numbers on the stage
 
-`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 2–4 and Step 9; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
+`0.78` is the `thinker` share from Step 1 (`78 ÷ 100`), reused here as the travelling value. The stage, process and hand-off counts are unchanged from Steps 3–5 and Step 10; it adds nothing to the topology, only load-time checks and the separate factory-kwarg check.
 
 ### Scope and sources
 
@@ -679,7 +736,7 @@ The error text on the stage is shortened: the full message names the config clas
 
 The next step tests the placement-ownership rule named above. `factory.gpu_id: 4` passes the two file checks, then configuration validation refuses it before the worker.
 
-## Step 16 · Placement owns `gpu_id`
+## Step 17 · Placement owns `gpu_id`
 
 > **In one line:** `factory.gpu_id: 4` passes two file checks but fails configuration validation because placement owns that name; after the line is removed, placement injects `gpu_id = 0` into the declared factory parameter.
 
@@ -738,9 +795,9 @@ The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflic
 
 ### Next
 
-Step 17 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
+Step 18 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
 
-## Step 17 · GPU placement needs a `gpu_id` destination
+## Step 18 · GPU placement needs a `gpu_id` destination
 
 > **In one line:** A factory that declares only `model_path` raises on GPU placement because `gpu_id` has no destination, while the same factory resolves on CPU with `model_path` alone and no `gpu_id` key.
 
@@ -782,7 +839,7 @@ These are the values relevant to the one-parameter signature, not a count of eve
 
 With `gpu = None`, that GPU-specific raise does not run. The signature accepts `model_path`, so the returned arguments contain `dummy-model`. No `gpu_id` key is added. This example has no `replica_devices`; the separate guard for that configuration is not drawn.
 
-The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 16's user-written `factory.gpu_id` reservation and Step 20's unknown `lookahead` key.
+The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 17's user-written `factory.gpu_id` reservation and Step 21's unknown `lookahead` key.
 
 ### Scope and sources
 
@@ -795,9 +852,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 18 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+Step 19 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
 
-## Step 18 · Code and file share one engine-settings mapping
+## Step 19 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -853,9 +910,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 19 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 20 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 19 · Gate 2 refuses a float on an integer field
+## Step 20 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -911,9 +968,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 20 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 21 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 20 · Gate 3 rejects before the factory runs
+## Step 21 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 
