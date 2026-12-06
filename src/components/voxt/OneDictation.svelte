@@ -20,8 +20,8 @@
     caption: 'A rewrite answer A stepped back; B is a new dictation. Late A keeps its own window, B is written.',
     captionZh: '改写答案 A 让到后台，B 是新听写。晚到的 A 回自己的小窗，B 写进 B。',
   }, {
-    caption: 'Cancel A: it is marked cancelled first. A late result — recognized or tidied — is checked and not delivered.',
-    captionZh: '取消 A：先把 A 标成已取消。晚到的结果——识别的或整理的——都被检查，都不交付。',
+    caption: 'New example: A is a Transcribe again. Cancel it; a late result, recognized or tidied, is checked and not delivered.',
+    captionZh: '新的例子：A 又是一次听写。取消它；晚到的识别或整理结果会被检查，都不交付。',
   }, {
     caption: 'A session has a name for where it is. The six stops are six names; done, cancelled and failed end it.',
     captionZh: 'session 每站有一个名字。六站六个名字；done、cancelled、failed 都是结束。',
@@ -39,8 +39,8 @@
     en: 'This is a new constructed example, not Step 2: A is a rewrite answer that stepped back while still composing, and B is a new dictation. Late A arrives at the same-session check, which first shows only its question; the answer A ≠ B then lands on it, and A is kept out of B, going to A’s own result window and saved results; B’s own result meets the same unanswered check, the answer B = B lands, and B is written into B.',
     zh: '这是一个新的构造例子，不是第 2 步：A 是一张还在整理时让到后台的改写答案，B 是一次新听写。晚到的 A 到达「同一个 session 吗？」的检查，检查先只有问题；随后答案 A ≠ B 落在它上面，A 被挡在 B 外，回到 A 自己的结果小窗和保存记录；B 自己的结果遇到同一条还没答案的检查，答案 B = B 落下，B 写进 B。',
   }, {
-    en: 'You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
-    zh: '你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
+    en: 'This is another new constructed example: A is a Transcribe, not Step 3’s rewrite answer. You press cancel while A recognizes or tidies. A is marked cancelled first. Only one of the two late results arrives — the recognized words or the tidied words — and the two cases play in turn, then stay side by side: each result’s card arrives and travels on, then the cancelled mark lands on its path and it is not delivered, so the screen shows nothing; the saved record says cancelled with an empty result.',
+    zh: '这是另一个新的构造例子：A 是一次听写，不是第 3 步的改写答案。你在 A 识别或整理时按取消。A 先被标记为已取消。晚到的只是其中一种结果——识别出的文字或整理后的文字——两种情形依次上演、随后并列留下：各自的结果卡先到达并往前走，随后取消的标记落在它的路上，不交付，屏幕上什么都没有；保存记录写着已取消、结果为空。',
   }, {
     en: 'Six state boxes appear in order: idle with no session, recording while sound comes in, recognizing as sound becomes words, composing while words are tidied, delivering while text is put in place, and done after the session finishes. Then a cancelled box and a failed box appear below as the other two endings.',
     zh: '六个状态框按顺序出现：没有 session 的 idle、正在收音的 recording、声音变文字时的 recognizing、整理文字时的 composing、放置文字时的 delivering、session 结束后的 done。随后下方出现 cancelled 和 failed 两个框，作为另外两种结束。',

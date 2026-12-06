@@ -48,7 +48,7 @@
 ## 硬门（临时 `ready: true` 树）
 
 - `npm run build` **97 页**（新增 1 页）。
-- `BOOK=voxt ONLY=28 npm run transcript` 连续两次 SHA-256 均为 `4a976190b24652a007bfec3241e122f897e51f7d45d55b85c89e885372cf6f39`，4 步 0 layout flag。
+- `BOOK=voxt ONLY=28 npm run transcript` 连续两次 SHA-256 均为 `54e94c46ab3a94bc7e7f5edd298be8bda3dd8482e4707e0fa41c43893e69f061`，4 步 0 layout flag；2026-12-05 按 Voxt-73 修脚注后连续两次同值。
 - `BOOK=voxt ONLY=28 npm run readability` 4 步 **0 机械问题**。
 - `BOOK=voxt node scripts/deep-check.mjs 28` ok（中英各 4 节）。
 - `BASE=… BOOK=voxt ONLY=28 node scripts/zh-check.mjs`：`ok end-word (4 steps)`，`all clear`。

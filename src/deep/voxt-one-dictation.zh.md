@@ -35,7 +35,7 @@ $$
 - 录音 job 使用 session ID。
 - ASR（语音识别）和 LLM（语言模型）的流式回调绑定各自的 `run`，也就是一次听写的运行对象。`Manager.update` 再检查这个 `run` 是否仍是当前的、或已登记的后台运行，并且尚未结束；不是只比较结果上的一个字符串。
 
-正在整理文字的旧 session 可以登记为后台运行，继续写自己的卡片和历史，不写新 session 的当前卡片。因此，“旧结果一律丢弃”并不准确。后续步骤再画迟到结果的闸门，本步只建立“每次成功开始都换标签”这条规则。
+按当前规则，只有还在整理的改写或翻译答案可以登记为后台运行，继续写自己的卡片和历史；任意一个还在整理的旧 session 不行，听写也不能移回后台（第 3 步）。所以“旧结果一律丢弃”对那些答案仍不准确。后续步骤再画迟到结果的闸门，本步只建立“每次成功开始都换标签”这条规则。
 
 ### 接下来
 
@@ -145,28 +145,29 @@ A、B 仍是教学代称；这里 A 是改写答案，B 是新听写。图中没
 
 「B 这次的结果」是当前 session 结果的教学叫法，对应前台 snapshot。`Manager.update` 收到结果所属的 `run` 后，当前路径要求 `m.cur == r` 且这个 `run` 尚未结束，才更新并发布前台 snapshot；否则返回 `false`，不改 B 这次的结果。`Manager.end` 也做当前或后台身份检查。
 
-只有改写或翻译答案能在 `Composing` 时通过 `Background` 登记为后台运行（`Voxt/internal/session/manager.go:243-253`）。听写不能移回后台，因为它的整理和交付仍占着前台位置。所以第 3 步另起一对例子，不再沿用第 2 步那张已经结束的听写。A 作为后台改写答案，更新自己的 `r.own` 并走 `backgroundPub`，不是 B 的前台 snapshot；历史也使用 A 自己的 `run` ID。本图假设整理成功、历史开着，所以晚到的 A 显示在自己的结果小窗并保存下来，并非被丢弃。
+第 3 步的基线（`sglang-omni@72b14280de`）里，`Manager.Background` 只接受还在 `Composing` 的改写或翻译答案（`Voxt/internal/session/manager.go:247-262`）。这道门比第 4 步的基线新：在 `48ee40b2`，同一个方法只检查身份、`Composing` 和后台槽为空（`manager.go:244-253`），所以那时听写也能让到后台；提交 `2659ce5b5f` 才加上改写／翻译的类型检查（`manager.go:244-258`）。第 3 步按当前规则画，所以它的 A 是改写答案，第 2 步那张已结束的听写不能移回后台。A 更新自己的 `r.own` 并走 `backgroundPub`，不是 B 的前台 snapshot；历史也使用 A 自己的 `run` ID。本图假设整理成功、历史开着，所以晚到的 A 显示在自己的结果小窗并保存下来，并非被丢弃。
 
 ### 接下来
 
-把取消放进同一条路线：A 被取消后，迟到的识别或整理结果为什么都不交付？
+下一步是另一个新例子：A 又变回一次听写。如果你在识别或整理时取消它，会怎样？
 
 ### 源码出处
 
-公开基线：<code>sglang-omni@<wbr>48ee40b2563492de95ef<wbr>c952a0c7470db087d8a9</code>，路径均相对该仓库。
+公开基线：<code>sglang-omni@<wbr>72b14280de</code>，路径均相对该仓库。
 
-- 新 session 成为当前 `run`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:193-235</code>。
-- 当前与后台运行的登记：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:238-253</code>。
-- `Manager.update` 的身份、结束检查和两条发布路径：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:341-375</code>。
-- `Manager.end` 的同类检查：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:378-417</code>。
-- 历史使用本次 `run` 的 ID：<code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:446-460</code>。
+- 新 session 成为当前 `run`：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-250</code>。
+- 当前与后台运行的登记，含改写／翻译的类型门：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:247-262</code>。
+- `Manager.update` 的身份、结束检查和两条发布路径：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:371-415</code>。
+- `Manager.end` 的同类检查：<code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:420-457</code>。
+- 历史使用本次 `run` 的 ID：<code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:515-530</code>。
 
 ## 第 4 步 · 取消后，晚到的结果不交付
 
-> **一句话：** A 识别或整理时被取消，晚到的结果不会显示在打字位置或结果小窗；本例保存记录中的 A 是已取消，结果文字为空。
+> **一句话：** 这是另一个新例子，A 又变回一次听写。在识别或整理时取消它，晚到的结果不会显示在打字位置或结果小窗；保存记录中的 A 是已取消，结果文字为空。
 
 ### 图上是什么
 
+- 这是另一个新的构造例子：A 是一次听写，不是第 3 步那张改写答案。听写才有这一步要取消的识别和整理两站。
 - 画面按顺序形成：你按取消，A 先被标记为已取消；随后每个可能的晚到结果依次到达——先是识别出的文字，再是整理后的文字——结果卡先往前走，随后取消的标记落在它的路上，不交付；屏幕上什么都没有，保存记录写下已取消、结果为空。
 - 你取消 A：本步只讲识别或整理时的取消。
 - 两个晚到结果是二选一，不是同一次运行里先后发生两件事：图上说晚到的只是其中一种，两种情形依次上演、随后并列留在图上对照——先是识别结果晚到，再是整理结果晚到。各自遇到各自的检查——是两道检查，不是共用一道。

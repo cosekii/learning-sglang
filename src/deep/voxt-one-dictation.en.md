@@ -35,7 +35,7 @@ The teaching picture draws identity as a tag. The source uses two routing mechan
 - Recording jobs use the session ID.
 - ASR (speech recognition) and LLM (language model) streaming callbacks bind to their own `run`, the object for one dictation. `Manager.update` checks that this run is still current or registered in the background, and has not ended. It does not merely compare a string attached to a result.
 
-An old session that is composing can register in the background and keep writing its own card and history, not the new session's current card. “Every old result is discarded” would therefore be wrong. Later steps will draw the late-result gate; this step only establishes that each successful start gets a new tag.
+Under the current rule, only a Rewrite or Translate answer that is composing can register in the background and keep writing its own card and history; an arbitrary composing old session cannot, and a Transcribe cannot move back (Step 3). “Every old result is discarded” would therefore still be wrong for those answers. Later steps will draw the late-result gate; this step only establishes that each successful start gets a new tag.
 
 ### Next
 
@@ -145,28 +145,29 @@ A and B remain teaching stand-ins; here A is a rewrite answer and B a new dictat
 
 “B's result” is the teaching name for the current session's result, represented by the foreground snapshot. `Manager.update` receives the result's `run`. The current path requires `m.cur == r` and an unfinished run before updating and publishing the foreground snapshot. Otherwise it returns `false` without changing B's result. `Manager.end` performs the corresponding current-or-background identity check.
 
-Only a Rewrite or Translate answer can register through `Background`, and only while `Composing` (`Voxt/internal/session/manager.go:243-253`). A Transcribe cannot move back, because its clean-up and delivery still own the foreground slot. So Step 3 starts a new pair instead of reusing Step 2's finished Transcribe. A, the background rewrite answer, updates its own `r.own` and publishes through `backgroundPub`, not B's foreground snapshot. Its history also uses A's own run ID. This example assumes clean-up succeeds and history is on. Late A therefore appears in its own result window and is saved rather than discarded.
+At the Step 3 baseline (`sglang-omni@72b14280de`), `Manager.Background` accepts only a Rewrite or Translate answer in `Composing` (`Voxt/internal/session/manager.go:247-262`). This guard is newer than Step 4's baseline. At `48ee40b2`, the same method checked only identity, `Composing` and an empty background slot (`manager.go:244-253`), so a Transcribe could background then; commit `2659ce5b5f` added the Rewrite/Translate check (`manager.go:244-258`). Step 3 follows the current rule, so its A is a rewrite answer and Step 2's finished Transcribe cannot move back. A updates its own `r.own` and publishes through `backgroundPub`, not B's foreground snapshot. Its history also uses A's own run ID. This example assumes clean-up succeeds and history is on. Late A therefore appears in its own result window and is saved rather than discarded.
 
 ### Next
 
-Add cancellation to the same route: after A is cancelled, why are its late recognition or clean-up results not delivered?
+Next is another new example: A is a Transcribe again. What happens if you cancel it during recognition or clean-up?
 
 ### Source
 
-Public baseline: <code>sglang-omni@<wbr>48ee40b2563492de95ef<wbr>c952a0c7470db087d8a9</code>. Paths are relative to that repository.
+Public baseline: <code>sglang-omni@<wbr>72b14280de</code>. Paths are relative to that repository.
 
-- A new session becomes the current run: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:193-235</code>.
-- Registering current and background runs: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:238-253</code>.
-- `Manager.update` identity checks, completion checks and publication paths: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:341-375</code>.
-- The corresponding checks in `Manager.end`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:378-417</code>.
-- History uses this run's ID: <code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:446-460</code>.
+- A new session becomes the current run: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:202-250</code>.
+- Registering current and background runs, with the Rewrite/Translate guard: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:247-262</code>.
+- `Manager.update` identity checks, completion checks and publication paths: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:371-415</code>.
+- The corresponding checks in `Manager.end`: <code>Voxt/<wbr>internal/<wbr>session/<wbr>manager.go:420-457</code>.
+- History uses this run's ID: <code>Voxt/<wbr>internal/<wbr>session/<wbr>run.go:515-530</code>.
 
 ## Step 4 · Cancellation keeps late results undelivered
 
-> **In one line:** If you cancel A during recognition or clean-up, its late result does not appear where you type or in the result window. In this example, A's saved record says cancelled and its `Result` is empty.
+> **In one line:** In a new example, A is a Transcribe again. Cancel it during recognition or clean-up; its late result does not appear where you type or in the result window, and its saved record says cancelled with an empty `Result`.
 
 ### On the stage
 
+- This is another new constructed example: A is a Transcribe, not Step 3's rewrite answer. A Transcribe has the recognition and clean-up stops this step cancels.
 - The picture builds in order: you press cancel, A is marked cancelled, then each possible late result arrives in turn — the recognized words, then the cleaned words — its card travels on, the cancelled mark lands on its path, and it is not delivered; the screen shows nothing, and the saved record writes `cancelled` with an empty result.
 - You cancel A: this step covers cancellation only during recognition or clean-up.
 - The two late results are alternatives, not two events in one run: the stage says only one of the two arrives late, and the cases play in turn and then stay side by side for comparison — a late recognition result, then a late clean-up result. Each meets its own check — two separate checks, not one shared one.

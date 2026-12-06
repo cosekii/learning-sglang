@@ -8086,3 +8086,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **下一步**：按 direction 依次修 **Voxt-64（Ch.24 Step 4 1.6 s→5 min）→ Voxt-65（Ch.11 0 文件／1 进程与 9+2）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-63**：`Manager.Background` 只收 `Composing` 的 Rewrite／Translate，听写不能移回后台，所以 Ch.1 Step 3 不再沿用第 2 步已结束的听写 A，改为「A 是一张让到后台的改写答案、B 是新听写」的新构造例，晚到 A 回自己的小窗并保存。caption／ARIA／桌面手机舞台／双语 deep／MDX／transcript／评分卡同步，补 `manager.go:243-253` 版本桥。build 97 页、transcript 0 flags、readability／deep-check 1／zh-check／mobile（含中文 Step 3 字号门）全过；未做图像冷读，下一单元 Voxt-64。
+
+## 2026-12-05 · lane d · 复审收尾：Voxt-63 的 baseline、Step 4 例型与评分卡
+
+- **触发与范围**：复审在 `b03a2dff` 指出 Voxt-63 三项收尾：新类型门引用了错的 pinned 证据；Step 4 静默把 A 换回听写；评分卡仍保留改版前满分与旧 transcript 哈希。开始 HEAD＝`origin/tutorials`＝`b03a2dff`，工作树干净。只改 Ch.1 组件／双语 deep／MDX／生成 transcript、Ch.1 与 Ch.28 评分卡和本报告。
+- **① 类型门与版本桥**：核对 `Manager.Background`：`48ee40b2` 只查身份、`Composing`、后台槽为空（`manager.go:244-253`），没有 kind 门；`2659ce5b5f` 才加 Rewrite／Translate 检查（`manager.go:244-258`）；当前 `origin/main@72b14280de` 在 `manager.go:247-262`。Ch.1 Step 3 的 deep 源码基线改为 `72b14280de`，行号改为 Start `202-250`、Background `247-262`、update `371-415`、end `420-457`、history `run.go:515-530`，并写出旧规则／新规则版本桥；MDX 的中英来源基线同步拆成 Step 3 `72b14280de`、Step 4 `48ee40b2`。第 1 步的泛化句改成「当前规则只有正在整理的改写或翻译答案能登记后台；任意旧 session 不行，听写也不能移回后台」。
+- **② Step 4 例型**：Step 3 的 `Next` 明写下一步是另一个新例子、A 又变回听写；Step 4 caption 中英改为「新的例子：A 又是一次听写」；ARIA 中英开头加「这是另一个新的构造例子：A 是一次听写，不是第 3 步的改写答案」；双语 deep 的「一句话」「图上是什么」同步标明新例，并写听写才有识别与整理两站。重生成 `transcript/voxt/one-dictation.md`。
+- **③ 评分卡**：`memory/scores/inside-voxt/one-dictation.md` 把第 3、4 行标成「旧文案」历史分，摘要由「4/4」改为「本章现有六步，此表只覆盖第 1–4 步」，并写明 2026-12-05 改版后当前视觉 #4／#5 与截图 R6 未复评（unrun）；第 3 步的基线段改为 `72b14280de` 与新行号，旧截图记录标为 2026-11-24 历史。`memory/scores/inside-voxt/end-word.md` 的 transcript 哈希由 `4a976190…` 更新为 `54e94c46ab3a94bc7e7f5edd298be8bda3dd8482e4707e0fa41c43893e69f061`，并在临时 `ready:true` 树上连续两次复跑同值。
+- **机械证据**：`npm run build` **97 页**；`BOOK=voxt ONLY=1 npm run transcript` 6 步 0 layout flag；`readability` 6 步 0 机械问题；`deep-check 1` ok；`zh-check 1` all clear；`mobile ONLY=1`、`STEP=3 LANG=zh`、`STEP=4 LANG=zh` 在 360／390／430 px 均 no layout breaks。`BOOK=voxt ONLY=28 npm run transcript` 两次 SHA-256 均为 `54e94c46…`。
+- **边界与清理**：本模型与复审都收到 `NO_IMAGE_INPUT`，视觉 #4／#5 与截图 R6 未复评，不把 DOM／mobile 当视觉通过。未跑真实 Voxt、模型、音频、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`。
+- **下一步**：**Voxt-64（Ch.24 Step 4 1.6 s→5 min）**，随后 Voxt-65、Voxt-66，再 67→72；一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 收尾 **Voxt-63**：Step 3 的 `Background` 类型门改引 `2659ce5b5f`／当前 `72b14280de` 并写旧规则→新规则版本桥，Step 4 明标「另一个新例子，A 是听写」，caption／ARIA／双语 deep／MDX／transcript 同步；Ch.1 评分卡把第 3、4 行改为旧文案历史并标当前视觉 #4／#5 与截图 R6 unrun，Ch.28 的 transcript 哈希更新为 `54e94c46…` 且两次复跑同值。build 97 页、Ch.1 transcript 0 flags、readability／deep-check 1／zh-check／mobile（Steps 3、4 中文号门）全过。未做图像冷读，下一单元 Voxt-64。
