@@ -233,3 +233,41 @@ decode 把 shared expert 当作 routed expert。本章不展开这条路由规�
 第 7 步用一张选择地图和一条计数规则收尾，让每种布局只对应自己负责的模型部分。
 
 出处：DeepSeek-V3 Technical Report v2 §3.4.2。
+
+## 第 7 步 · 按需要拆分的对象选择布局
+
+**一句话。** 组合部署让物理 GPU 跨布局复用，所以硬件数量来自实际部署组，而不是名字相乘。
+
+### 图上是什么
+
+- TP 拆一层的权重和计算。单层需要更多容量或共同计算时使用它，代价是 TP 通信。
+- DP Attention 拆请求和它们的 KV。它处理 KV 重复，后续共享层仍要交换激活。
+- EP 拆 MoE expert。它分摊 expert 权重，需要 dispatch 和 combine。
+- PP 拆连续模型层。它有 stage 间传输、填入和收尾气泡。本书第 30 章讲过这个机制，报告 §3.4 的部署没有点名 PP。
+- 每一相填好一行。最后一帧复算物理数量：prefill `4 × 8 = 32 = EP32`，decode `4 × 80 = 320 = EP320`。
+
+### 公式 + 符号表
+
+$$G_{\mathrm{physical}}=\sum_{j}\lvert U_j\rvert,\qquad G_{\mathrm{physical}}\neq T\times D\times E$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $U_j$ | 部署中第 $j$ 个不同的物理 GPU 集合 | 部署指明的节点和组 |
+| $G_{\mathrm{physical}}$ | 不同物理 GPU 的总数 | 这些集合的并集，不是布局标签的乘积 |
+| $T,D,E$ | 某个模型部分的 TP、DP、EP 度 | 第 1、6 步 |
+
+### 代入图上的数
+
+prefill 只有一个共享集合：$G=4\times8=32=E$。decode 也只有一个共享集合：$G=4\times80=320=E$。
+
+这里不能采用朴素乘积，因为 attention 和 MoE 使用同一集合。如果另一套部署真的使用互不重叠的 GPU 集合，就把各集合的大小相加。
+
+### 说明
+
+选择地图来自 zero-to-sglang 第 3 部分第 4 章 §6。先找出需要拆分的对象，再计算通信和等待。本章不比较吞吐量，不复现 prefill/decode 传输协议，也不展开直接 InfiniBand 传输、IBGDA、动态冗余或双 microbatch 重叠。
+
+### 接下来
+
+本章在这里收尾。让每个布局名字只对应它负责的模型部分，每张物理 GPU 只数一次。
+
+出处：`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6；DeepSeek-V3 Technical Report v2 §3.4。

@@ -63,6 +63,15 @@
     footZh: '报告把 prefill 和 decode 分开部署 · 柱长共用一把 GPU 尺。',
     mobileFoot: 'One GPU scale · no timing claim.', mobileFootZh: '共用 GPU 尺 · 不讲快慢。',
     phaseCount: 5, desktopH: 700, phoneH: 850,
+  }, {
+    caption: 'Count physical GPUs by deployment groups, not by multiplying layout names.',
+    captionZh: '按实际部署组数 GPU，别把不同分工的名字相乘。',
+    title: 'Choose by the object that needs splitting', titleZh: '按需要拆分的对象选择布局',
+    mobileTitle: 'Split objects · count hardware', mobileTitleZh: '拆分对象 · 数物理卡',
+    foot: 'Selection map from zero-to-sglang §6 · PP comes from Ch. 30, not report §3.4.',
+    footZh: '选择地图来自 zero-to-sglang §6 · PP 来自第 30 章，不来自报告 §3.4。',
+    mobileFoot: 'PP: Ch. 30 · not in report §3.4.', mobileFootZh: 'PP：第 30 章 · 不在报告 §3.4。',
+    phaseCount: 5, desktopH: 780, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -112,6 +121,12 @@
   const dpGroups = Array.from({ length: P.dp }, (_, i) => i);
   const tpRanks = Array.from({ length: P.tp }, (_, i) => i);
   const layerActive = (index: number) => phase === index || (phase >= 3 && index === 2);
+  const strategyRows = [
+    { id: 'TP', splits: 'one layer’s weights + compute', splitsZh: '一层的权重和计算', use: 'layer too large', useZh: '单层放不下', cost: 'TP communication', costZh: 'TP 通信' },
+    { id: 'DP Attention', splits: 'requests + their KV', splitsZh: '请求和它们的 KV', use: 'duplicated KV', useZh: 'KV 重复', cost: 'activation exchange', costZh: '激活交换' },
+    { id: 'EP', splits: 'MoE experts', splitsZh: 'MoE expert', use: 'expert weights', useZh: 'expert 权重', cost: 'dispatch + combine', costZh: 'dispatch + combine' },
+    { id: 'PP', splits: 'consecutive layers', splitsZh: '连续模型层', use: 'model across nodes', useZh: '模型跨节点', cost: 'fill + drain bubbles', costZh: '填入和收尾气泡' },
+  ];
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -287,6 +302,33 @@
         <text data-decode-naive x={W / 2} y={phone ? 615 : 580} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>TP{D.tp} × DP{D.dp} × EP{D.ep} = {C.decodeNaiveProduct.toLocaleString()} ≠ {C.decodeGpus}</text>
         <text data-decode-equality x={W / 2} y={phone ? 675 : 625} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>TP{D.tp} × DP{D.dp} = {C.decodeAttentionGpus} = EP{D.ep}</text>
         <text x={W / 2} y={phone ? 755 : 665} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('How should you count a mixed deployment?', '组合部署应该怎样数 GPU？')}</text>
+      {/if}
+
+      {#if step === 6}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('Each strategy splits a different object', '每种布局拆不同对象') : t('Choose a layout by the object that needs splitting, then count its cost', '先看要拆什么，再数这种布局带来的成本')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('strategy being mapped', '正在对应的布局')}</text>
+        {#if !phone}
+          <text x="46" y="125" class="tiny strong">STRATEGY</text>
+          <text x="170" y="125" class="tiny strong">SPLITS</text>
+          <text x="400" y="125" class="tiny strong">USE WHEN</text>
+          <text x="560" y="125" class="tiny strong">COST</text>
+        {/if}
+        {#each strategyRows as row, i}
+          {@const y = (phone ? 150 : 150) + i * (phone ? 120 : 95)}
+          <rect data-strategy-row={row.id} x={phone ? 18 : 30} {y} width={phone ? 264 : 660} height={phone ? 100 : 75} rx="8" fill={phase === i ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase === i ? 'var(--accent)' : 'var(--line)'} />
+          <text x={phone ? 34 : 46} y={y + (phone ? 26 : 43)} class="small strong">{row.id}</text>
+          <text x={phone ? 34 : 170} y={y + (phone ? 52 : 43)} class="small" opacity={phase > i ? 1 : 0}>{t(row.splits, row.splitsZh)}</text>
+          {#if !phone}
+            <text x="400" y={y + 43} class="small" opacity={phase > i ? 1 : 0}>{t(row.use, row.useZh)}</text>
+            <text x="560" y={y + 43} class="small" opacity={phase > i ? 1 : 0}>{t(row.cost, row.costZh)}</text>
+          {:else}
+            <text x="34" y={y + 79} class="tiny" opacity={phase > i ? 1 : 0}>{t(row.use, row.useZh)} · {t(row.cost, row.costZh)}</text>
+          {/if}
+        {/each}
+        <text data-final-prefill x={W / 2} y={phone ? 660 : 580} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>prefill · TP{P.tp} × DP{P.dp} = {C.prefillAttentionGpus} = EP{P.ep}</text>
+        <text data-final-decode x={W / 2} y={phone ? 710 : 630} text-anchor="middle" class="result" opacity={phase >= 4 ? 1 : 0}>decode · TP{D.tp} × DP{D.dp} = {C.decodeAttentionGpus} = EP{D.ep}</text>
+        <text x={W / 2} y={phone ? 760 : 680} text-anchor="middle" class="small strong" opacity={phase >= 4 ? 1 : 0}>{t('Count physical deployment groups, not layout names.', '数实际部署组，不把布局名字相乘。')}</text>
+        <text data-chapter-close x={W / 2} y={phone ? 810 : 730} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Different layers can reuse the same GPUs.', '不同层可以复用同一批 GPU。')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

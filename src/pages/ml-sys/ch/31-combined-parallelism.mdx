@@ -25,6 +25,8 @@ Step 5 changes the layer type. A shallow dense MLP is an ordinary feed-forward b
 
 Step 6 compares separate prefill and decode deployment units. Decode uses 40 nodes with 320 GPUs. Attention uses TP4 with Sequence Parallelism and DP80, so `4 × 80 = 320`; MoE uses EP320 on those same 320 GPUs. Each decode GPU hosts one expert. The report also assigns 64 of the 320 GPUs to redundant and shared experts, which is a subset rather than 64 extra GPUs. The bars use one scale: 32 prefill GPUs against 320 decode GPUs. Multiplying TP4 × DP80 × EP320 would wrongly invent 102,400 GPUs. Source: DeepSeek-V3 Technical Report v2 §3.4.2.
 
+Step 7 closes with the course's selection map. TP splits a layer's weights and computation; DP Attention splits requests and their KV; EP splits MoE experts; PP splits consecutive layers. Their costs are TP communication, activation exchange, dispatch and combine, and fill and drain bubbles. PP comes from Ch. 30 and is not named in the DeepSeek-V3 deployment in §3.4. The final equations repeat `4 × 8 = 32 = EP32` and `4 × 80 = 320 = EP320`. The chapter does not cover the prefill/decode transfer protocol, direct InfiniBand transfers, IBGDA, dynamic redundancy, two-microbatch overlap or benchmark reproduction. Source: zero-to-sglang Part III Chapter 4 §6, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
 Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -43,6 +45,8 @@ Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-t
 第 5 步换一种层类型。浅层 dense MLP 是没有路由 expert 的普通前馈块。报告对这些层使用 1 路 Tensor Parallelism，以省去 TP 通信。台上先显示 attention 的 TP4 + DP8 组，再显示 MoE 的 EP32 dispatch 和 combine，最后让 dense MLP 的计算留在一张 GPU 上，MLP 内没有 TP 连接。前后其他层仍可通信。来源为 DeepSeek-V3 Technical Report v2 §3.4.1。
 
 第 6 步对照分开的 prefill 和 decode 部署单元。decode 使用 40 个节点，共 320 张 GPU。attention 使用带 Sequence Parallelism 的 TP4 和 DP80，所以 `4 × 80 = 320`；MoE 在同 320 张 GPU 上使用 EP320，每卡放一个 expert。报告还让 320 张中的 64 张负责冗余和 shared expert，这 64 张是子集，不是额外 64 张。两柱共用一把尺：prefill 32 张，decode 320 张。把 TP4 × DP80 × EP320 全乘起来会错误地得到 102,400 张。来源为 DeepSeek-V3 Technical Report v2 §3.4.2。
+
+第 7 步用课程的选择地图收尾。TP 拆一层的权重和计算，DP Attention 拆请求及其 KV，EP 拆 MoE expert，PP 拆连续模型层。各自的成本是 TP 通信、激活交换、dispatch 和 combine、填入和收尾气泡。PP 来自本书第 30 章，报告 §3.4 的 DeepSeek-V3 部署没有点名使用它。最后的等式复算 `4 × 8 = 32 = EP32` 和 `4 × 80 = 320 = EP320`。本章不展开 prefill/decode 传输协议、直接 InfiniBand 传输、IBGDA、动态冗余、双 microbatch 重叠或 benchmark 复现。来源为 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §6。
 
 延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

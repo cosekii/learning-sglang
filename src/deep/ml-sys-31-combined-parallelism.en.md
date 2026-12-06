@@ -233,3 +233,41 @@ Decode treats the shared expert as a routed expert. This chapter does not expand
 Step 7 closes with a selection map and a counting rule that keeps layouts attached to their model parts.
 
 Sources: DeepSeek-V3 Technical Report v2 §3.4.2.
+
+## Step 7 · Choose by the object that needs splitting
+
+**One sentence.** A combined deployment reuses physical GPUs across layouts, so its hardware count comes from deployment groups rather than a product of names.
+
+### On the stage
+
+- TP splits one layer's weights and computation. It fits a layer that needs more capacity or shared computation, at the cost of TP communication.
+- DP Attention splits requests and their KV. It addresses duplicated KV, while activations still need to move for shared layers.
+- EP splits MoE experts. It distributes expert weights and requires dispatch and combine.
+- PP splits consecutive layers. Its costs include stage transfers and fill and drain bubbles. Ch. 30 covered this mechanism; the report's deployment in §3.4 does not name PP.
+- Each phase fills one row. The last frame repeats the physical counts: prefill `4 × 8 = 32 = EP32`, decode `4 × 80 = 320 = EP320`.
+
+### Formula and symbols
+
+$$G_{\mathrm{physical}}=\sum_{j}\lvert U_j\rvert,\qquad G_{\mathrm{physical}}\neq T\times D\times E$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $U_j$ | The $j$th distinct physical GPU set in a deployment | Nodes and groups identified by the deployment |
+| $G_{\mathrm{physical}}$ | Total distinct physical GPUs | Union of those sets, not a product of layout labels |
+| $T,D,E$ | TP, DP and EP degrees for a model part | Steps 1 and 6 |
+
+### The numbers on the stage
+
+Prefill has one shared set: $G=4\times8=32=E$. Decode also has one shared set: $G=4\times80=320=E$.
+
+The inequality rejects the naive product because attention and MoE use the same set here. A deployment with genuinely disjoint GPU sets would add the sizes of those sets instead.
+
+### Background
+
+The selection map comes from zero-to-sglang Part III Chapter 4 §6. It tells the reader to identify the object that needs splitting, then account for communication and waiting. This chapter does not compare throughput, reproduce the prefill/decode transfer protocol or expand direct InfiniBand transfers, IBGDA, dynamic redundancy or two-microbatch overlap.
+
+### Next
+
+The chapter closes here. Keep layout names attached to their model parts, and count each physical GPU once.
+
+Sources: zero-to-sglang Part III Chapter 4 §6, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; DeepSeek-V3 Technical Report v2 §3.4.
