@@ -52,8 +52,8 @@
     en: 'Three lanes fill at different rates. Zoom has its meeting process running, so it skips the wait and asks at once. Other meeting apps fill a one-second bar. Chat apps fill only while they use the microphone and must reach two minutes of microphone time; two minutes off the microphone makes them forget. The chat lane never starts a meeting automatically.',
     zh: '三条道以不同速度填满。Zoom 的会议进程在跑，跳过等待，马上问。其他会议 app 填满 1 秒的条。聊天 app 只在用麦克风时累加，要攒够 2 分钟麦克风时间；离开麦克风满 2 分钟就重来。聊天这条道从不自动开始会议。',
   }, {
-    en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. When five minutes pass with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
-    zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。连续五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
+    en: 'A constructed volume trace is revealed as a cursor crosses it, under a line eight decibels above the room floor, which is the 20th-percentile level of the last thirty seconds. The trace has 24 bars of 100 ms, so it covers 2.4 s; the last speech bar is 7, so the stage shows 1.6 s of quiet, then an explicit time jump, not to scale, to the five-minute state. Levels count as speech only when they stay over the line and add to 0.25 seconds through dips of up to 0.3 seconds; a single spike does not count. At five minutes with no speech, the card asks whether the meeting ended. A fixed threshold fails because the microphone itself sits at minus 32 to minus 42 dBFS; the dictation energy detector never raises its floor. The 8 dB line was chosen from replays: 352 false detections per 1000 minutes at 6 dB, 7 at 8 dB, and 1200 simulated 5-minute runs with no false positive.',
+    zh: '一条构造的音量波形随游标前进逐根出现，画在房间底噪上方 8 dB 的线下面；底噪是最近 30 秒音量的第 20 百分位。波形有 24 根、每根 100 毫秒，共 2.4 秒；最后一根说话在第 7 根，所以图上先显示已安静 1.6 秒，再明确跳一下时间（不按比例）到五分钟后的状态。只有音量越过这条线、并且累计 0.25 秒才算说话，0.3 秒以内的停顿不打断，单独一下的尖峰不算。五分钟没有声音，卡片就问会议是不是结束了。固定音量门槛不行，因为麦克风自己就有 −32 到 −42 dBFS 的底噪；听写用的能量检测又从不抬高底噪。8 dB 这条线是回放定出来的：6 dB 时每 1000 分钟误报 352 次，8 dB 时 7 次；模拟 1200 段 5 分钟，没有一次误报。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -72,7 +72,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [820, 700, 740, 800] : [560, 480, 480, 560])[step]);
 
-  const PHASE_COUNTS = [6, 4, 5, 5];
+  const PHASE_COUNTS = [6, 4, 5, 7];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -157,16 +157,13 @@
     }
     return { flags, lastSpeech };
   }
-  const CURSOR_FRAC = [0.2, 0.45, 0.7, 0.9, 1];
+  const CURSOR_FRAC = [0.2, 0.45, 0.7, 0.9, 1, 1, 1];
   const cursorIdx = $derived(CURSOR_FRAC[Math.min(phase, CURSOR_FRAC.length - 1)] * TRACE_LAST);
   const visibleIdx = $derived(Math.min(TRACE_LAST, Math.floor(cursorIdx)));
   const sim = $derived(simulate(TRACE_DB.slice(0, visibleIdx + 1)));
-  const quietMin = $derived.by(() => {
-    if (sim.lastSpeech < 0) return 0;
-    const behind = cursorIdx - sim.lastSpeech;
-    if (behind <= 0) return 0;
-    return Math.min(5, Math.floor((behind / (TRACE_LAST - sim.lastSpeech)) * 5));
-  });
+  const quietSec = $derived(sim.lastSpeech < 0 ? 0 : Math.max(0, (visibleIdx - sim.lastSpeech) * (SAMPLE_MS / 1000)));
+  const jumped = $derived(phase >= 5);
+  const atFiveMin = $derived(phase >= 6);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -306,10 +303,13 @@
               data-db={db} data-speech={sim.flags[i] ? '1' : '0'} />
           {/each}
           <line x1={44 + cursorIdx * (368 / TRACE_LAST)} y1="90" x2={44 + cursorIdx * (368 / TRACE_LAST)} y2="312" stroke="var(--fg)" stroke-width="1.5" />
-          <text x="20" y="340" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
+          <text x="20" y="340" class="label">{t(`quiet so far: ${quietSec.toFixed(1)} s`, `已安静 ${quietSec.toFixed(1)} 秒`)}</text>
           <text x="20" y="362" class="detail">{t(`speech = ${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms; gaps ≤ ${VOXT_QUIET_SPEECH_GAP_MS} ms`, `说话 = 高出 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒；停顿 ≤ ${VOXT_QUIET_SPEECH_GAP_MS} 毫秒`)}</text>
           <text x="20" y="384" class="mono">{t(`bar ${SAMPLE_MS} ms · first over bar arms · 3 more pass the ${VOXT_QUIET_SPEECH_HOLD_MS} ms hold (4th bar)`, `每根 ${SAMPLE_MS} 毫秒 · 第一根只预备 · 再过 3 根越过 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒（第 4 根）`)}</text>
-          {#if quietMin >= 5}
+          {#if jumped}
+            <text x="440" y="94" text-anchor="end" class="detail accent">{t('time jump → 5 min later', '时间跳到 5 分钟后')}</text>
+          {/if}
+          {#if atFiveMin}
             <rect x="480" y="120" width="220" height="120" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="496" y="148" class="label">{t('The meeting ended?', '会议结束了？')}</text>
             <text x="496" y="170" class="detail">{t(`no sound for ${VOXT_QUIET_ASK_SEC / 60} min`, `已经 ${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>
@@ -339,10 +339,13 @@
               data-db={db} data-speech={sim.flags[i] ? '1' : '0'} />
           {/each}
           <line x1={30 + cursorIdx * (240 / TRACE_LAST)} y1="84" x2={30 + cursorIdx * (240 / TRACE_LAST)} y2="276" stroke="var(--fg)" stroke-width="1.5" />
-          <text x="15" y="300" class="label">{t(`quiet: ${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} min`, `安静：${quietMin} / ${VOXT_QUIET_ASK_SEC / 60} 分钟`)}</text>
+          <text x="15" y="300" class="label">{t(`quiet so far: ${quietSec.toFixed(1)} s`, `已安静 ${quietSec.toFixed(1)} 秒`)}</text>
           <text x="15" y="322" class="detail">{t(`${VOXT_QUIET_OVER_FLOOR_DB} dB over floor for ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `高出底噪 ${VOXT_QUIET_OVER_FLOOR_DB} dB、持续 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
           <text x="15" y="344" class="mono">{t(`bar ${SAMPLE_MS} ms · arm, then 3 bars ≥ ${VOXT_QUIET_SPEECH_HOLD_MS} ms`, `每根 ${SAMPLE_MS} 毫秒；先预备，再过 3 根到 ${VOXT_QUIET_SPEECH_HOLD_MS} 毫秒`)}</text>
-          {#if quietMin >= 5}
+          {#if jumped}
+            <text x="272" y="94" text-anchor="end" class="detail accent">{t('time jump → 5 min later', '时间跳到 5 分钟后')}</text>
+          {/if}
+          {#if atFiveMin}
             <rect x="15" y="360" width="270" height="96" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="30" y="386" class="label">{t('The meeting ended?', '会议结束了？')}</text>
             <text x="30" y="408" class="detail">{t(`${VOXT_QUIET_ASK_SEC / 60} min no sound`, `${VOXT_QUIET_ASK_SEC / 60} 分钟没声音`)}</text>

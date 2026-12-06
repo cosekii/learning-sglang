@@ -8125,3 +8125,15 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 
 **本轮总结（≤5 行）**：lane d 补 Voxt-63：Step 4 桌面／手机舞台加可见的「新例子：A 是一次听写」，中文 deep 去掉「只有听写有识别整理」的排他，MDX 把 `run` 改称一次请求并区分台上 `A ≠ B` 与 deep 的 `write(r,c)`，Step 3 台上改用「模型还在写」并在 deep 连到 `Composing`。新矩阵覆盖英中桌面与中文 390 × Steps 3／4 × 直开与前一步进入 = 12 runs、`failures=[]`；build 97 页、transcript 0 flags、readability／deep-check 1／zh-check／mobile 全过。视觉 #4／#5 与截图 R6 仍 unrun，本章未按完成验收；下一单元 Voxt-64。
 - **2026-12-05 复审收尾**：Step 3 caption 的 `A rewrite answer A stepped back` 去重改为 `Rewrite answer A stepped back; B is a new dictation.`，重生成 Ch.1 transcript；build 97 页、readability 6 步 0 问题。视觉 #4／#5 与截图 R6 仍 unrun，Voxt-63 继续开放。
+
+## 2026-12-05 · lane d · 复审修正：Voxt-64（Ch.24 Step 4 把 1.6 s 安静归一化成 5 min）
+
+- **触发与范围**：quality `voxt-1205-2217` 的 **Voxt-64（P0）**：Step 4 的 24 根 100 ms 柱只覆盖 2.4 s，最后说话在索引 7，末相在 23，实际相隔 **1.6 s**；旧 `quietMin` 却按 `(cursorIdx-lastSpeech)/(TRACE_LAST-lastSpeech)` 归一化成 **5/5 min**。开始 HEAD＝`origin/tutorials`＝`2d7eaed4`，工作树干净。只改本章组件、双语 deep、生成 transcript 和本报告。
+- **① 舞台去归一化**：删掉 `quietMin` 的柱索引换算，改成 `quietSec = (visibleIdx - lastSpeech) × 100 ms`；末相显示 `quiet so far: 1.6 s`／「已安静 1.6 秒」，不再写 `/ 5 min`。
+- **② 显式时间跳变**：`CURSOR_FRAC` 末尾补两个 1，`PHASE_COUNTS[3]` 由 5 改 7；phase 5 在波形空白处画 `time jump → 5 min later`／「时间跳到 5 分钟后」（桌面与手机各自位置），phase 6 才出现 `The meeting ended?` 卡片和 `5 min no sound`。柱子的位置不再决定分钟。
+- **③ ARIA 与双语 deep**：第 4 步 ARIA 补「24 根 × 100 ms = 2.4 s；最后说话在第 7 根；先显示 1.6 s，再明确跳变到五分钟状态」；deep 的「图上是什么」「代入图上的数」「代码里」补 trace 长度 2.4 s、最后说话索引 7、可见安静 1.6 s、时间跳变不按比例，并写明「图里不用柱子的位置换算分钟」。
+- **机械证据（positional URL）**：`npm run build` **97 页**；`BOOK=voxt ONLY=24 node scripts/transcript.mjs http://localhost:4323/learning-sglang` 4 步 0 flag，末相文本含 `quiet so far: 1.6 s`、`time jump → 5 min later`、`The meeting ended?`；`readability` 4 步 0 问题；`deep-check 24` ok；`zh-check 24` all clear；`mobile` 全章与 `STEP=4 LANG=zh` 在 360／390／430 px 均 no layout breaks。
+- **边界**：本章本模型无图像输入，视觉 #4／#5 与截图 R6 未复评，不把 DOM／mobile 当视觉通过。未跑真实 Voxt、模型、音频、GPU、全站回归、辅助技术或主人最终验收。自起 dev server 已 `astro dev stop`，并清掉 `http:/` 残留。
+- **下一步**：**Voxt-65（Ch.11 0 文件／1 进程与 9+2 完成条件）→ Voxt-66（Ch.16 Step 5 LogText 隐私反例）**，随后 67→72；一次一个可提交单元，不等审。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-64**：Ch.24 Step 4 删掉按柱索引归一化的 `quietMin`，末相按真实采样显示「已安静 1.6 秒」，再用 phase 5 的「时间跳到 5 分钟后」和 phase 6 的结束卡片分开时间跳变，柱子的位置不再换算分钟；ARIA 与双语 deep 补 2.4 s 波形、索引 7、1.6 s 和跳变不按比例。build 97 页、transcript 末相三行正确、readability／deep-check 24／zh-check／mobile 全过。视觉 #4／#5 未复评；下一单元 Voxt-65。
