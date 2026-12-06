@@ -63,8 +63,8 @@
     en: 'The picture builds in order: a model answer card appears, the incomplete text with finish reason length fills it, then the same answer text moves out of the model card into one answer card for review, the session ends Done with ProblemTruncated and Degraded true, and finally the count one partial answer, one answer card and zero unseen inserts appears.',
     zh: '画面按顺序形成：先出现模型回答卡，不完整的文字和 length 结束原因填入，随后同一段回答文字离开模型卡、移进一张答案卡供检查，会话以 Done、ProblemTruncated 和 Degraded 为 true 结束，最后出现 1 份不完整回答、1 张答案卡和 0 次未查看就插入。',
   }, {
-    en: 'The picture builds in order: two timelines with the same three speaking pieces. The first, before, waits for the stop and then cleans the three pieces one after another, so its text chip appears last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text chip appears sooner. Both end with the same text; the second is ready earlier. This is a constructed timeline for a long Transcribe of 60 seconds or more; shorter recordings use one request at the stop.',
-    zh: '画面按顺序形成：两条时间线都先出现同样的三段说话块。第一条「以前」等到停止后才把三片逐片整理，文字标记最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字标记更早出现。两条最后得到同一段文字，第二条更早准备好。这是为 60 秒以上长听写构造的时间线；更短的录音在停止时只发一个请求。',
+    en: 'The picture builds in order: two timelines with the same three speaking pieces. The first, before, waits for the stop and then cleans the three pieces one after another, so its text chip appears last. The second, now, cleans each piece as soon as it finishes while you keep speaking, so at the stop only the last piece is cleaned and its text chip appears sooner. Both end with the same cleaned text; the second is ready earlier. This is a constructed successful run for a long Transcribe of 60 seconds or more with the head start on; shorter recordings, or clean-after-stop, clean the whole text at Stop, and the Step 5 rules decide how many requests that whole-text cleanup uses.',
+    zh: '画面按顺序形成：两条时间线都先出现同样的三段说话块。第一条「以前」等到停止后才把三片逐片整理，文字标记最后才出现。第二条「现在」边说边整理，每片说完就清理，到停止时只剩最后一片要整理，文字标记更早出现。两条最后得到同一段清理后的文字，第二条更早准备好。这是为 60 秒以上、开了 head start 的长听写构造的成功示例；更短或「停止后整理」时，停止后整理整段文字，用几个请求由第 5 步的规则决定。',
   }];
   const tasks = [
     { name: 'TRANSCRIBE', nameZh: '整理听写', output: '“Good morning.”', note: 'words to tidy', noteZh: '要整理的文字' },
@@ -86,10 +86,10 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [680, 620, 700, 660, 650, 650, 710, 610, 400] : [480, 410, 460, 420, 430, 430, 460, 440, 430])[step]);
+  const H = $derived((phone ? [680, 620, 700, 660, 650, 650, 710, 610, 420] : [480, 410, 460, 420, 430, 430, 460, 440, 430])[step]);
   const L = $derived(phone
-    ? { u: 40, sw: 34, x0: 22, stop: 142, labA: 96, hA: 106, cA: 136, labB: 214, hB: 224, cB: 254, close: 306, question: 334 }
-    : { u: 84, sw: 72, x0: 70, stop: 322, labA: 106, hA: 116, cA: 146, labB: 226, hB: 236, cB: 266, close: 330, question: 360 });
+    ? { u: 28, sw: 24, x0: 12, stop: 96, labA: 92, inA: 106, hA: 114, cA: 142, labB: 206, inB: 220, hB: 228, cB: 256, close: 312, question: 338 }
+    : { u: 70, sw: 64, x0: 40, stop: 250, labA: 100, inA: 114, hA: 122, cA: 150, labB: 214, inB: 228, hB: 236, cB: 264, close: 330, question: 358 });
   // Every step builds its state instead of showing a finished picture:
   // Step 1: one result, then the three task cards one at a time, then the count.
   // Step 2: the system card, then the optional history card, then the user card.
@@ -107,7 +107,8 @@
   //   answer card, then Done and the zero unseen inserts.
   // Step 9: two same-scale timelines; before cleans all three after the stop,
   //   now cleans each finished piece while speaking, leaving one at the stop.
-  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5, 11];
+  //   The last cleaning, the stop and the output land in separate phases.
+  const PHASE_COUNTS = [5, 6, 7, 8, 9, 6, 8, 5, 13];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -440,7 +441,7 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('This is degraded Done, not Failed.', '这是降级的 Done，不是 Failed。')}</text>
       {:else}
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('WHERE THE CLEANUP RUNS', '整理在哪一段时间跑')}</text>
-        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('piece = one finished stretch while you speak', '分片 = 你说完的一小段')}</text>
+        <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('piece = one finished stretch (constructed)', '分片 = 你说完的一小段（构造）')}</text>
         <g>
           <rect x={phone ? 28 : 150} y={phone ? 58 : 68} width="10" height="10" rx="2" fill="var(--line)" stroke="var(--muted)" />
           <text x={phone ? 44 : 166} y={phone ? 67 : 77} class="detail">{t('speaking', '说话')}</text>
@@ -451,12 +452,13 @@
         </g>
         {#if phase >= 1}
           <text x={W / 2} y={L.labA} text-anchor="middle" class="label">{t('BEFORE · CLEAN AFTER THE STOP', '以前 · 停止后才整理')}</text>
+          <text data-step9="before-input" x={L.x0} y={L.inA} class="detail" fill="var(--muted)">{t('spoken: Good morning, all.', '说的是：Good morning, all.')}</text>
           {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
             <rect data-step9="before-speech" x={L.x0 + i * L.u} y={L.hA} width={L.sw} height="20" rx="3" fill="var(--line)" stroke="var(--muted)" />
           {/each}
         {/if}
         {#if phase >= 2}
-          <line x1={L.stop} y1={L.hA - 4} x2={L.stop} y2={L.cA + 22} stroke="var(--fg)" stroke-width="2" />
+          <line data-step9="before-stop" x1={L.stop} y1={L.hA - 4} x2={L.stop} y2={L.cA + 22} stroke="var(--fg)" stroke-width="2" />
           <rect data-step9="before-clean" x={L.stop + 4} y={L.cA} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
         {/if}
         {#if phase >= 3}
@@ -464,33 +466,38 @@
         {/if}
         {#if phase >= 4}
           <rect data-step9="before-clean" x={L.stop + 4 + 2 * L.u} y={L.cA} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text data-step9="before-text" x={L.stop + 8 + 2 * L.u + L.sw} y={L.cA + 15} class="label" fill="var(--accent)">text</text>
         {/if}
         {#if phase >= 5}
+          <text data-step9="before-text" x={L.stop + 8 + 2 * L.u + L.sw} y={L.cA + 15} class="label" fill="var(--accent)">{t('Good morning, all.', 'Good morning, all.')}</text>
+        {/if}
+        {#if phase >= 6}
           <text x={W / 2} y={L.labB} text-anchor="middle" class="label">{t('NOW · CLEAN WHILE YOU SPEAK', '现在 · 边说边整理')}</text>
+          <text data-step9="now-input" x={L.x0} y={L.inB} class="detail" fill="var(--muted)">{t('spoken: Good morning, all.', '说的是：Good morning, all.')}</text>
           {#each Array(VOXT_COMPOSE_PIECE_COUNT) as _, i}
             <rect data-step9="now-speech" x={L.x0 + i * L.u} y={L.hB} width={L.sw} height="20" rx="3" fill="var(--line)" stroke="var(--muted)" />
           {/each}
         {/if}
-        {#if phase >= 6}
+        {#if phase >= 7}
           <rect data-step9="now-clean" x={L.x0 + L.sw + (phone ? 2 : 4)} y={L.cB} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
         {/if}
-        {#if phase >= 7}
+        {#if phase >= 8}
           <rect data-step9="now-clean" x={L.x0 + L.u + L.sw + (phone ? 2 : 4)} y={L.cB} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
         {/if}
-        {#if phase >= 8}
+        {#if phase >= 9}
           <rect data-step9="now-clean" x={L.x0 + 2 * L.u + L.sw + (phone ? 2 : 4)} y={L.cB} width={L.sw} height="20" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
         {/if}
-        {#if phase >= 9}
-          <line x1={L.stop} y1={L.hB - 4} x2={L.stop} y2={L.cB + 22} stroke="var(--fg)" stroke-width="2" />
-          <text data-step9="now-text" x={L.x0 + 2 * L.u + 2 * L.sw + (phone ? 2 : 4) + 6} y={L.cB + 15} class="label" fill="var(--accent)">text</text>
-        {/if}
         {#if phase >= 10}
+          <line data-step9="now-stop" x1={L.stop} y1={L.hB - 4} x2={L.stop} y2={L.cB + 22} stroke="var(--fg)" stroke-width="2" />
+        {/if}
+        {#if phase >= 11}
+          <text data-step9="now-text" x={L.x0 + 2 * L.u + 2 * L.sw + 8} y={L.cB + 15} class="label" fill="var(--accent)">{t('Good morning, all.', 'Good morning, all.')}</text>
+        {/if}
+        {#if phase >= 12}
           <text x={W / 2} y={L.close} text-anchor="middle" class="cut">{t('AFTER THE STOP · BEFORE ' + VOXT_COMPOSE_PIECE_COUNT + ' PIECES · NOW 1', '停止之后 · 以前 ' + VOXT_COMPOSE_PIECE_COUNT + ' 片 · 现在 1 片')}</text>
           <text x={W / 2} y={L.question} text-anchor="middle" class="cut">{t('CLEANED TEXT · WHERE DOES IT LAND?', '整理好的文字 · 落到哪里？')}</text>
         {/if}
-        <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Long Transcribe · 60 s or more · constructed timeline', '长听写 · 60 秒以上 · 构造时间线')}</text>
-        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Shorter, or clean after stop = one request at the stop', '更短或「停止后整理」= 停止时一个请求')}</text>
+        <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Long Transcribe · 60 s+ · head start on', '长听写 · 60 秒以上 · head start 已开')}</text>
+        <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Shorter or clean-after-stop = whole text at Stop', '更短或停止后整理 = 停止时整理整段')}</text>
       {/if}
     </svg>
   </div>

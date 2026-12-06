@@ -1,3 +1,22 @@
+## 2026-12-05 18:50 PST · lane d · Voxt Ch.6 Step 9 第二次返工：整段整理、head start、Stop 无字态、具体输出、矩阵
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `b1ebc857`，工作树干净。按复审五点改第 6 章 Step 9 的组件、双语 deep／MDX、生成 transcript，并更新第 16 章覆盖矩阵的 MDX 与其 transcript；其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。
+- **1 「一个请求」错误**：把「更短 = 停止时一个请求」全部换成「停止时整理整段文字，用几个请求由第 5 步的规则决定」，覆盖组件 ARIA、两条脚注、双语 MDX 摘要和双语 deep 的 Eligibility 段。deep 第 5 步的过度概括「A short input fits one request」改为「短输入可以是一个请求，但不一定：一句话换语言可以在任意长度处分片」，中文同步。
+- **2 舞台补 head start**：两条脚注改为 `Long Transcribe · 60 s+ · head start on` 与 `Shorter or clean-after-stop = whole text at Stop`；ARIA 也写明「60 秒以上、开了 head start」，回退路径用整段整理而不是请求数。
+- **3 Stop 等待最后一片**：Step 9 拆成 **13 相位**。BEFORE 最后一块整理（p4）与输出（p5）分开；NOW 最后一块整理（p9）、Stop 出现（p10，仍无文字）、输出（p11）分开。新增 `data-step9` 的 stop／text 标记，审计逐相断言 p4 `beforeClean=3,beforeStop=1,beforeText=0`、p9 `nowClean=3,nowStop=0,nowText=0`、p10 `nowClean=3,nowStop=1,nowText=0`、p11 `nowText=1`。
+- **4 具体例子与同一输出**：两条时间线都写 `spoken: Good morning, all.`，三段灰块就是这一句，整理后两行都出 `Good morning, all.`。审计在末相断言 `beforeTextVal === nowTextVal === 'Good morning, all.'`，且两处输入都含同一句。
+- **5 第 16 章覆盖矩阵**：`Streaming cleanup` 落点改为 **Ch. 6 Steps 5 and 9**，写明第 9 步画出录音时间线、Stop 标记和停止前／后分界，backlog 与 tail drain 仍未画；`#4295` 与 `#4592` 从 named only 改为 shown。总数从 1 shown／97 named only 改为 **3 shown／95 named only／48 omitted／0 deferred**（合计 146，不变）。中英同步；第 16 章 transcript 已重生成（其正文段不含 leaves-out 细节，故生成文件无 diff，MDX 为改动源）。
+- **真实负控**：审计在末相注入一条重复的 `now-clean` 块作为已知坏 DOM，断言函数把它判成 4≠3；`negativeControlDetected=true` 来自这次真实探针，不是自己调用 `expected()`。
+- **drawer 矩阵**：2 语言 × 1440／360／390／430 共 **8 个 drawer**，断言 `.deep-body` 与 document 横溢 ≤1 px、`aria-expanded=true`、dialog 打开且焦点在面板、连续 3 次 Tab 焦点仍在面板、Escape 关闭并把焦点还给 Deep dive、drawer 打开时舞台最小字 ≥10 CSS px、KaTeX 与表格都在 body 右界内、正文含 60 秒与 `earlyclean.go:121-143`。8 个组合全过。
+- **机制矩阵**：`.bot/out/voxt06-s9-audit.mjs` 覆盖 2 语言 × 4 视口 × direct／previous＝16 组合、全部 13 相位，共 **208 舞台状态**；另 8 drawer。结果 **failures=0、negativeControlDetected=true、最低 10.99999390625 CSS px**。代表图 17 张在 `.bot/out/voxt06-s9-audit/`（含 en 桌面 p1／p4／p7／p9／p10／p12、zh 390 p1／p7／p9／p10／p12、zh 桌面 p10／p12、deep-zh-390）。复跑：`BASE=http://localhost:4782/learning-sglang node .bot/out/voxt06-s9-audit.mjs`。
+- **硬门**：`npm run build` **95 页**；`BOOK=voxt ONLY=6` 与 `ONLY=16` transcript 重生成、均无 flags（README 手工补回 Voxt 25 draft 行）；`ONLY=6`／`ONLY=16` readability **0 机械问题**；`deep-check 06`／`16` 均 ok；`zh-check` 两章 all clear；`ONLY=6`、`STEP=9 LANG=zh`、`ONLY=16` 三种 mobile 在 360／390／430 px 均 no layout breaks；`git diff --check` 通过。
+- **评分卡（作者自评）**：R1「你还没说完，前面说完的话已经在整理了，按停止时只要等最后一段」；R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项可判十项 **20/20**，#4／#5 **unrun**。视觉小学生冷读仍未完成：本环境与子代理都无图像输入（`read` 返回模型不支持、`general` 返回 `NO_IMAGE_INPUT`），17 张代表图交有图像能力的复审者，这是唯一剩余验收洞。
+- **边界与清理**：未跑真实 Voxt、模型、音频、CI、辅助技术或主人最终验收。自起 **4782** dev server 收尾停止；审计脚本 `finally` 关闭 Chrome；无 PPID-1 残留（另有 4 个 Chrome 属活跃进程，未动）。提交 `[d] Fix Voxt Ch.6 Step 9 whole-text scope, head start, stop state and outputs`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 再修 Voxt Ch.6 Step 9：把「一个请求」改成「停止时整理整段、请求数由第 5 步规则决定」，舞台脚注与 ARIA 补 head start，13 相位分开最后一块整理／Stop 无字态／输出，两行用具体 `Good morning, all.` 输入并输出同一句；第 16 章覆盖矩阵把 #4295／#4592 改 shown、落点改 Steps 5／9、总数改 3／95／48／0。审计扩到 208 舞台状态＋8 drawer（含真实负控、焦点／Tab／Escape），failures=0、最低 11 CSS px。build 95 页、transcript／readability／deep-check／zh-check／mobile 全过。视觉冷读仍无图像输入（`read` 与 `general` 均无法看图），代表图待图像复审者。
+
+---
+
 ## 2026-12-05 18:30 PST · lane d · Voxt Ch.6 Step 9 复审返工：三片、逐相揭示、资格与衔接
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `93fa8e9f`，工作树干净；按复审五点只改第 6 章 Step 9 的组件、双语 deep／MDX、生成 transcript 和本报告。其他章、其他书、第 1 本受保护英文与 `.bot/memory/` 未动。

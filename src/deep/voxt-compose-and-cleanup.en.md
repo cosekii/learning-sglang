@@ -173,7 +173,7 @@ Under the built-in contract, `Transcribe` extracts `<output>` and removes echoed
 
 ### Next
 
-A short input fits one request. A long dictation needs pieces, and their answers must return in the original speech order.
+A short input can fit one request, but it is not always one request: a language change can split a mixed-language sentence into pieces at any length. A long dictation needs pieces, and their answers must return in the original speech order.
 
 ### Sources
 
@@ -402,14 +402,14 @@ Public baseline: same as Step 1.
 ### On the stage
 
 - Two timelines share one scale. Grey blocks are speaking, blue blocks are cleaning, and the dark tick is the stop.
-- **BEFORE** row: three speaking pieces, then the stop, then the three cleaning blocks one after another after the stop, then a `text` chip.
-- **NOW** row: the same three speaking pieces. Cleaning for each piece starts right after that piece finishes and runs while you speak the next one; at the stop only the third piece is still being cleaned, then its `text` chip appears.
-- Both rows end with the same `text`; the NOW chip appears earlier on the shared timeline.
+- **BEFORE** row: the spoken words `Good morning, all.` across three pieces, then the stop, then the three cleaning blocks one after another after the stop, then a `Good morning, all.` chip.
+- **NOW** row: the same three speaking pieces. Cleaning for each piece starts right after that piece finishes and runs while you speak the next one. Its last cleaning block appears, then the stop appears while that block is still running with no text, then the `Good morning, all.` chip appears.
+- Both rows end with the same cleaned `Good morning, all.`; the NOW chip appears earlier on the shared timeline.
 - The timeline is constructed and simplified: three pieces are a teaching example, and the real timing and concurrency are in this page's “What this chapter leaves out, and why”.
 
 ### Eligibility
 
-This is the early clean-up of a long dictation. `hearPiece` sends a finished stretch only when the request is Transcribe, the clean-up is on and not set to wait for Stop, a service is resolved, and the head start is enabled (a speculative live pass that has already heard the recording). A recording shorter than `earlyCleanAfter = 60 s` returns before any stretch is sent, so the whole text goes in one request and is cleaned at Stop (`earlyclean.go:121-143`). The stretch events also need the head start enabled with no fallback under it, LiveResult off, and glossary and hints within `GlossaryAllUpTo` (`earlyclean.go:149-155`). The public #4295 discussion records a 25.6 s input with no early request, which this gate explains. `livepolish.go` is a different mechanism: it re-asks a growing open block as sentences arrive, and this stage does not draw it.
+This is the early clean-up of a long dictation. `hearPiece` sends a finished stretch only when the request is Transcribe, the clean-up is on and not set to wait for Stop, a service is resolved, and the head start is enabled (a speculative live pass that has already heard the recording). A recording shorter than `earlyCleanAfter = 60 s` returns before any stretch is sent, so that run cleans the whole text at Stop; Step 5's rules decide how many requests that whole-text cleanup uses (`earlyclean.go:121-143`). The stretch events also need the head start enabled with no fallback under it, LiveResult off, and glossary and hints within `GlossaryAllUpTo` (`earlyclean.go:149-155`). The public #4295 discussion records a 25.6 s input with no early request, which this gate explains. `livepolish.go` is a different mechanism: it re-asks a growing open block as sentences arrive, and this stage does not draw it.
 
 ### Formula
 
