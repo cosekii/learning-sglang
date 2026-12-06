@@ -1,0 +1,121 @@
+// Audits Voxt Ch.11 Step 1 in the six language/viewport/entry combinations:
+// English desktop, Chinese desktop and Chinese 390 px, each opened by ?step=1
+// and by ?step=2 -> ArrowLeft. Saves phase 0 / phase 3 DOM states and PNGs.
+// usage: node scripts/voxt84-animation-audit.mjs [outDir]
+// Needs a dev server on the usual base URL and Node 22+; finds Chrome itself.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { launch, sleep } from './lib/browser.mjs';
+
+const BASE = 'http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/';
+const OUT = process.argv[2] ?? '.bot/out/voxt84-evidence';
+mkdirSync(OUT, { recursive: true });
+
+const probe = () => {
+  const isZh = document.documentElement.dataset.lang === 'zh';
+  const texts = [...document.querySelectorAll('svg text')].map((el) => {
+    const r = el.getBoundingClientRect();
+    const s = getComputedStyle(el);
+    return {
+      text: el.textContent,
+      x: +r.x.toFixed(1), y: +r.y.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1),
+      fontSize: +parseFloat(s.fontSize).toFixed(2),
+      visible: s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) !== 0,
+    };
+  }).filter((t) => t.visible && t.text.trim());
+  const find = (needle) => texts.find((t) => t.text === needle)?.text ?? null;
+  const root = document.querySelector('figure.viz');
+  const serverWords = isZh ? ['本地服务器', '第一次用时启动', '没人用', '还没启动'] : ['local server', 'starts on first', '10 min', 'not started yet'];
+  const formula = texts.filter((t) => t.text.includes('2,463,307,541') || t.text.includes('2,467,856,503')).map((t) => t.text);
+  return {
+    step: root?.getAttribute('data-animation-step'),
+    phase: root?.getAttribute('data-animation-phase'),
+    finalPhase: root?.getAttribute('data-animation-final-phase'),
+    lang: document.documentElement.dataset.lang,
+    width: document.documentElement.clientWidth,
+    modelResult: texts.find((t) => t.text === '0 B' || t.text.startsWith('≈ 2.47 GB'))?.text ?? null,
+    modelDetail: texts.find((t) => t.text.includes(isZh ? '个文件' : 'files'))?.text ?? null,
+    formula,
+    formulaHasGb: formula.some((t) => t.includes('2.47 GB')),
+    footnote: texts.find((t) => t.text.includes(isZh ? 'B = 字节' : 'B = bytes'))?.text ?? null,
+    server: texts.filter((t) => serverWords.some((w) => t.text.includes(w))).map((t) => t.text),
+    phoneStart: find('starts on first use · 10 min no use → stop'),
+    phoneStartZh: find('第一次用时启动 · 没人用 10 分钟 → 停'),
+    badStart: find('starts on use · no use 10 min → stop'),
+    ariaLabel: document.querySelector('svg[role="img"]')?.getAttribute('aria-label') ?? null,
+    texts,
+  };
+};
+
+const browser = await launch({ port: 9377 });
+const results = [];
+const combos = [
+  { name: 'en-desktop-direct', lang: 'en', width: 1440, height: 900, entry: 'direct' },
+  { name: 'en-desktop-prev', lang: 'en', width: 1440, height: 900, entry: 'prev' },
+  { name: 'zh-desktop-direct', lang: 'zh', width: 1440, height: 900, entry: 'direct' },
+  { name: 'zh-desktop-prev', lang: 'zh', width: 1440, height: 900, entry: 'prev' },
+  { name: 'zh-phone-direct', lang: 'zh', width: 390, height: 844, mobile: true, entry: 'direct' },
+  { name: 'zh-phone-prev', lang: 'zh', width: 390, height: 844, mobile: true, entry: 'prev' },
+];
+
+for (const c of combos) {
+  const page = await browser.tab({ width: c.width, height: c.height, mobile: !!c.mobile });
+  if (c.lang === 'zh') {
+    await page.goto(BASE + '?step=1');
+    await page.evaluate("localStorage.setItem('lang', 'zh')");
+  }
+  if (c.entry === 'direct') {
+    await page.goto(BASE + '?step=1');
+  } else {
+    await page.goto(BASE + '?step=2');
+    await sleep(700);
+    await page.press('ArrowLeft');
+  }
+  await sleep(180);
+  const first = await page.evaluate(`(${probe.toString()})()`);
+  writeFileSync(`${OUT}/${c.name}-p0.png`, await page.screenshot());
+  await sleep(3100);
+  const second = await page.evaluate(`(${probe.toString()})()`);
+  writeFileSync(`${OUT}/${c.name}-p3.png`, await page.screenshot());
+  results.push({ name: c.name, entry: c.entry, lang: c.lang, viewport: `${c.width}x${c.height}`, first, second });
+  console.log(c.name, 'phase', first.phase, '->', second.phase, '| detail', JSON.stringify(first.modelDetail), '| server', first.server.length);
+  await page.close();
+}
+browser.close();
+
+const assertions = [];
+for (const r of results) {
+  const a = (ok, msg) => assertions.push({ combo: r.name, ok, msg });
+  const zh = r.lang === 'zh';
+  const hasText = (state, needle) => state.texts.some((t) => t.text.includes(needle));
+  a(r.first.phase === '0', `first state phase 0 (got ${r.first.phase})`);
+  a(r.second.phase === '3', `second state phase 3 (got ${r.second.phase})`);
+  a(r.first.step === '0' && r.second.step === '0', 'data-animation-step is 0');
+  a(r.first.modelResult === '0 B', `phase 0 model result is 0 B (got ${r.first.modelResult})`);
+  a(r.second.modelResult === '≈ 2.47 GB', `phase 3 model result is 2.47 GB (got ${r.second.modelResult})`);
+  a(r.first.modelDetail?.includes(zh ? '0 个文件 · 还没下载' : '0 files · not yet downloaded'), `phase 0 detail shows nothing downloaded (got ${r.first.modelDetail})`);
+  a(r.second.modelDetail?.includes(zh ? '9 个文件' : '9 files'), `phase 3 detail shows nine files (got ${r.second.modelDetail})`);
+  a(r.second.modelDetail?.includes(zh ? 'Mac 文件夹' : 'Mac folder'), `phase 3 detail defines the Mac folder (got ${r.second.modelDetail})`);
+  a(r.first.formula.length === 0, 'phase 0 formula is empty');
+  a(r.second.formula.length > 0, 'phase 3 formula appears');
+  a(r.second.formulaHasGb === true, 'phase 3 formula converts bytes to 2.47 GB');
+  a(r.second.footnote?.includes(zh ? 'B = 字节' : 'B = bytes'), `footnote defines B as bytes (got ${r.second.footnote})`);
+  a(r.first.server.length >= 3 && r.first.server.some((s) => s.includes(zh ? '本地服务器把音频变成文字' : 'local server turns audio into text')), `server card names the local audio-to-text consumer (got ${JSON.stringify(r.first.server)})`);
+  a(r.first.server.some((s) => s.includes(zh ? '第一次用时启动' : 'starts on first use')), `server card keeps first-use startup (got ${JSON.stringify(r.first.server)})`);
+  a(r.first.server.some((s) => (zh ? s.includes('没人用 10') : s.includes('10 min no use'))), `server card keeps ten-minute idle stop (got ${JSON.stringify(r.first.server)})`);
+  if (r.viewport === '390x844') {
+    a(!r.first.badStart, 'phone does not drop first from the startup condition');
+    a(!!(r.first.phoneStart || r.first.phoneStartZh), 'phone shows first use and idle stop on the same line');
+  }
+  a(r.first.lang === r.lang, `language is ${r.lang} (got ${r.first.lang})`);
+  a(r.first.ariaLabel?.includes(zh ? '把录下的音频变成文字' : 'turns recorded audio into text'), 'ARIA names the audio-to-text consumer');
+  a(r.first.ariaLabel?.includes(zh ? '第一次使用时启动' : 'starts on first use'), 'ARIA keeps first-use startup');
+  a(r.first.ariaLabel?.includes(zh ? '十分钟没人用后被要求停止' : 'ten minutes with no use'), 'ARIA keeps ten-minute idle stop');
+}
+
+const failures = assertions.filter((a) => !a.ok);
+writeFileSync(`${OUT}/matrix.json`, JSON.stringify({ results, assertions, failures }, null, 2));
+console.log(`assertions ${assertions.length - failures.length}/${assertions.length}, failures ${failures.length}`);
+if (failures.length) {
+  console.log(failures.map((f) => `${f.combo}: ${f.msg}`).join('\n'));
+  process.exit(1);
+}
