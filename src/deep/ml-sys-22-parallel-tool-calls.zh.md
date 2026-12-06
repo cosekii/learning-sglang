@@ -130,7 +130,7 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 - 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的原始 response mask 都是 0。
 - 消费路径写作 `原始 response_mask → 最终 response_mask → 训练 loss`。手机上的 `原始` 指上一行的原始 response mask，`工具不参与` 表示同一个 loss 作用。第 6 步由 worker 相乘得到最终 mask。工具格的 0 表示这些位置不参与训练 loss。
 - M1 是 `[M10,M11,M12]`，共 3 个模型格。一个按调用顺序排列的工具块是 `[TA0,TA1] + [TB0,TB1]`，所以 $2+2=4$ 个工具 ID。`response_length = 12` 是配置的 response 预算，也是 worker 最终补齐的长度。只有 $3+(2+2)=7<12$ 严格成立才追加；等于或超过 12 都不追加。GEN 尾巴按上文说明不计入这个展示计数。
-- 整个 gather 工具块只让 `user_turns` 增加 1，不是每个工具各加 1。
+- 一份成功追加的 gather 工具响应列表只让 `user_turns` 增加 1，不是每个工具各加 1。两条响应记录的 `role` 都是 `tool`。下一轮先追加模型片段和 mask 1，再检查 `max_user_turns`，然后才解析更多工具。桌面写 `下个模型片段追加后 → 轮次检查`；手机在下一步问题旁简写同一顺序。第 6 步回到这条成功路径。
 
 ### 公式与符号
 
@@ -144,7 +144,7 @@ $$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB
 | `system_prompt` | 来自 `apply_chat_template([{}])`、按 token ID 前缀切片去掉的两格前缀 | 构造：`[SYS0,SYS1]` |
 | $T_A,T_B$ | 每个工具响应的两个符号 token ID | 构造：$2+2=4$ 个 ID |
 | $M_{tools}$ | 工具块的 loss mask | 固定追加逻辑：4 个 0 |
-| `user_turns` | gather 工具消息块的轮数 | 固定递增：$0+1=1$ |
+| `user_turns` | 成功追加的 gather 工具响应列表数，每份计 1 次；role 仍是 `tool` | 固定递增：$0+1=1$；下一轮在模型片段追加后检查 |
 
 ### 代入图上的数
 
@@ -164,7 +164,7 @@ $$used+tool=3+(2+2)=7<12$$
 
 下一步另起一个失败例：一个调用在兄弟调用成功后抛出异常。
 
-来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:99-121`；严格容量边界见 ML Systems 第 21 章第 4 步。response-mask 的 loss 路径见 `verl/workers/actor/dp_actor.py:352-434` 和 `verl/trainer/ppo/core_algos.py:686-714,722-795`。
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133`，其中 99–121 行是追加，76–98 行是下一轮出口检查；严格容量边界与出口顺序见 ML Systems 第 21 章第 4、5 步。response-mask 的 loss 路径见 `verl/workers/actor/dp_actor.py:352-434` 和 `verl/trainer/ppo/core_algos.py:686-714,722-795`。
 
 ## 第 5 步 · 一个失败调用丢弃整个工具块
 

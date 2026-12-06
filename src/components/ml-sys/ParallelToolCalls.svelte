@@ -311,7 +311,8 @@
             <text data-fit-check x="80" y="572" class="code">{t('3+(2+2)=7<12 · strict <: append · ≥12: no append', '3+(2+2)=7<12 · 严格小于才追加 · ≥12 不追加')}</text>
             <text data-token-order x="80" y="592" class="code">TA0, TA1, TB0, TB1 · raw response_mask = [0,0,0,0]</text>
             <text data-loss-consumer x="80" y="616" class="code">{t('raw response_mask → final response_mask → training loss · tool 0 = excluded', '原始 response_mask → 最终 response_mask → 训练 loss · 工具 0 不参与')}</text>
-            <text x="80" y="640" class="code">user_turns: 0 → 1</text>
+            <text data-user-turn-count x="80" y="640" class="code">{t('user_turns: 0→1 · gathered tool list, once', 'user_turns: 0→1 · 一份 gather 工具列表，计 1 次')}</text>
+            <text data-user-turn-timing x="430" y="640" class="code">{t('next span appended → turn check', '下个模型片段追加后 → 轮次检查')}</text>
           </g>
         {:else}
           <rect x="25" y="90" width="250" height="170" rx="11" fill="var(--bg)" stroke="var(--line)" />
@@ -352,12 +353,17 @@
             <text x="27" y="762" class="code">{t('response_length = 12 · configured', 'response_length = 12 · 配置预算')}</text>
             <text x="27" y="784" class="code">{t('response budget · worker pads to 12', 'response 预算 · worker 最终补到 12')}</text>
             <text data-fit-check x="27" y="806" class="code">{t('3+(2+2)=7<12 · strict <: append', '3+(2+2)=7<12 · 严格小于才追加')}</text>
-            <text data-token-order x="27" y="830" class="code">TA0,TA1,TB0,TB1 · user_turns: 0→1</text>
+            <text data-token-order data-user-turn-count x={W / 2} y="830" text-anchor="middle" class="tiny">{t('TA0,TA1,TB0,TB1 · user_turns 0→1 · tool list, once', 'TA0,TA1,TB0,TB1 · user_turns 0→1 · 工具列表计 1 次')}</text>
             <text x="27" y="854" class="code">raw response_mask = [0,0,0,0]</text>
             <text data-loss-consumer x={W / 2} y="878" text-anchor="middle" class="tiny">{t('raw → final response_mask → training loss · tools excluded', '原始 → 最终 response_mask → 训练 loss · 工具不参与')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
+        {#if phone}
+          <text data-user-turn-timing x="18" y={H - 42} class="tiny">{t('next span appended → turn check', '随后模型片段追加 → 轮次检查')}</text>
+          <text x="190" y={H - 42} class="tiny">{t('Next: one fails?', '下一步：一个失败？')}</text>
+        {:else}
+          <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>
+        {/if}
       {/if}
       {#if step === 4}
         <text x={phone ? 18 : 36} y="58" class="label">{t(phone ? 'NEW EXAMPLE · A fails' : 'NEW CONSTRUCTED EXAMPLE · A fails', '新构造例 · A 失败')}</text>

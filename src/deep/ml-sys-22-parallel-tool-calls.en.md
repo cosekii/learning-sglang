@@ -130,7 +130,7 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 - The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive raw response mask 0.
 - The consumer line reads `raw response_mask → final response_mask → training loss`. On the phone, `raw` abbreviates the raw response mask on the preceding line, and `tools excluded` gives the same loss role. Step 6's worker multiplication produces the final mask. Tool 0 excludes these positions from the training loss.
 - M1 is `[M10,M11,M12]`, three model cells. One tool block in call order is `[TA0,TA1] + [TB0,TB1]`, so $2+2=4$ tool IDs. `response_length = 12` is the configured response budget and the worker's final padding length. The fit check appends only when $3+(2+2)=7<12$ is strictly true; at 12 or above it does not append. The GEN tail is deliberately outside this display count, as noted above.
-- The whole gathered tool block increments `user_turns` once, not once per tool call.
+- One successfully appended gathered list of tool responses increments `user_turns` once, not once per tool call. Both response records keep `role = "tool"`. On the next model round, the implementation appends the model span and mask 1 first, then evaluates the `max_user_turns` gate before parsing more tools. The timing label says `next span appended → turn check`, using the already-defined model-span term; the phone places it beside the Next question. Step 6 returns to this successful order.
 
 ### Formula and symbols
 
@@ -144,7 +144,7 @@ $$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB
 | `system_prompt` | Two-ID prefix from `apply_chat_template([{}])`, removed by token-ID slicing | Constructed: `[SYS0,SYS1]` |
 | $T_A,T_B$ | Two symbolic token IDs per tool response | Constructed: $2+2=4$ IDs |
 | $M_{tools}$ | Loss mask for the tool block | Pinned append: four zeros |
-| `user_turns` | Count of gathered tool-message blocks | Pinned increment: $0+1=1$ |
+| `user_turns` | Successfully appended gathered tool-response lists, one count per list; role remains `tool` | Pinned increment: $0+1=1$; next-round gate after the model-span append |
 
 ### The numbers on the stage
 
@@ -164,7 +164,7 @@ Step 2's `add(2,3)` produces $2+3=5$, and `multiply(4,5)` produces $4\times5=20$
 
 The next step starts a separate failure example. One call raises an exception after its sibling succeeds.
 
-Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:99-121`; ML Systems Ch. 21 Step 4 for the strict fit boundary. The response-mask loss path is in `verl/workers/actor/dp_actor.py:352-434` and `verl/trainer/ppo/core_algos.py:686-714,722-795`.
+Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133`, especially the append at lines 99-121 and the next-round gates at lines 76-98; ML Systems Ch. 21 Steps 4 and 5 for the strict fit boundary and gate order. The response-mask loss path is in `verl/workers/actor/dp_actor.py:352-434` and `verl/trainer/ppo/core_algos.py:686-714,722-795`.
 
 ## Step 5 · One failed call discards the whole tool block
 

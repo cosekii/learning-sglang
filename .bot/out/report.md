@@ -1,3 +1,17 @@
+## 2026-12-06 14:16 PST · lane k2 · ML-123：Chapter 22 Step 4 定义 user_turns 的计数对象与读取时机
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `465717c4e12bbb6ad8f0728043d5d1508afa8e96`，工作树干净。按本轮指示只修 P1 **ML-123**，不提前做 ML-124～127，不返工 `465717c4` 或其他已推修复，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-123 保持开放，等协调固定复审。
+- **计数对象与顺序**：Step 4 末相现在写明 `user_turns: 0→1 · gathered tool list, once`，一份成功追加的 gather 工具响应列表只计一次，不是两个工具各计一次；两条响应记录仍为 `role: "tool"`。同层标出 `next span appended → turn check`，对应 pinned 实现的下一轮顺序：先追加模型片段和 mask 1，再检查 `max_user_turns`，然后才解析更多工具。桌面用两栏放下计数和时机，手机在既有 Next 行旁显示同一顺序；desktop H 保持 **700**、phone H 保持 **950**。
+- **双语与来源**：双语 deep 和 MDX 同步计数对象、role 与下一轮读取顺序，来源扩为同一 pinned `tool_agent_loop.py:76-133`，其中 99–121 行是追加，76–98 行是下一轮出口检查；并回指 ML Systems Ch. 21 Steps 4／5 的严格容量边界与出口顺序。ML-122 的 mask 消费者和来源保留，Step 6 未改。
+- **独立冷读与评分**：范围为 `sequential: all previous ready chapters + current transcript`。general reviewer 首轮 **NO-GO**，指出英文 loss-path 引用重复和生成器造成的 Voxt transcript-index churn；两处清理后，同一 reviewer 终审 **GO、remaining must-fix 0**。顺序文本冷读未答问题 **0**。R1 复述为「B 先完成，但记录仍按 A、B 排列；整份工具响应列表只算一轮，下一个模型片段追加后才检查轮次。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不改旧章分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 22 transcript 连续两次均为 **6 步、0 flags**，SHA-256 均为 `77cf4a7ae561579e33584381ee04598433d961175775f29151cc36e2c29a178f`；`transcript/README.md` 的无关 Voxt churn 已还原。Step 4 readability **0 机械问题**；`deep-check 22`、正确 BASE 的 `zh-check 22`、英文章级和中文 Steps 4／6 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml123-audit/report.json` 为 **36 舞台状态＋8 drawer 状态＝44、30 次相位转变、`failures=[]`**，最低可见 SVG 字号 **10.034375 CSS px**。覆盖英中桌面、中文 390 px、direct／previous 和全部六相；逐相检查 counter、ARIA、计数对象、tool role、成功追加前提、下一轮时机、ML-122 回归、文字出界／重叠与实际字号。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点进入、`max_user_turns` 与来源、正文／KaTeX／表格／页面横溢、桌面打开后的舞台字号和 caption 行数、Escape 与焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**。复跑：`BASE=http://localhost:4763/learning-sglang node .bot/out/ml123-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/ml123-audit/s4-en-desktop-p5.png`、`s4-zh-phone390-p5.png` 及初相图已生成；当前模型无 PNG 图像输入，未目检，不声称视觉通过。手机纵向数值留在 `report.json`，本单元未把既有长页的首屏纵向预算列为通过项。结论来自 pinned 来源说明、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、tokenizer、外部工具、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-123 留待协调复审；下一单元按 direction 修 ML-124。**
+- **复看与提交**：自起 **4763** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4763 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4763/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=4`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Explain ML 22 user turn accounting (ML-123)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Step 4 的 ML-123，同层定义一份 gather 工具响应列表只计一轮，并展示下一模型片段追加后才检查轮次。独立 reviewer 在引用与索引清理后 GO，易读 12/12、0 文本冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 44 状态、30 次相位转变、0 failures，最低 10.034 CSS px。截图在 `.bot/out/ml123-audit/`，视觉冷读未做；ML-123 不自行关闭，下一项 ML-124。
+---
+
 ## 2026-12-06 14:00 PST · lane k2 · ML-122：Chapter 22 Steps 4／6 补齐 mask 消费者与两种 0
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `91a28a8c88af1e0538744ada3d96a71af1ad94c4`，工作树干净。按 direction 只修 P1 **ML-122**，不提前做 ML-123～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-122 保持开放，等协调固定复审。
