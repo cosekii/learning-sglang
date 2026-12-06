@@ -41,34 +41,34 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 
 ## Step 2 · Parse two calls and check the cap
 
-**One sentence.** The parser produces A and B in model output order, and both fit this example's `max_parallel_calls = 2` limit.
+**One sentence.** Two concrete Hermes `<tool_call>` strings become `FunctionCall` records A and B in text order, and both fit this example's `max_parallel_calls = 2` limit.
 
 ### On the stage
 
-- Model span M1 contains two tool-call objects. The Hermes parser reads valid calls in textual order and returns the list `[A,B]`.
-- `max_parallel_calls` limits how many parsed calls enter this iteration. This example configures 2.
-- The selected list stays `[A,B]`; selection does not sort by tool duration or completion time.
-- The stage stops after selection. Neither tool has executed yet.
+- The constructed M1 text contains `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>`, followed by `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`. Hermes is the text format used here: each `<tool_call>` wraps one JSON call. JSON is text with named fields. The stage breaks each string after a comma only to fit the panel.
+- The parsed list changes from `[]` to `[FunctionCall A]` and then `[FunctionCall A, FunctionCall B]`. A has `name = "add"` and `arguments = '{"a": 2, "b": 3}'`; B has `name = "multiply"` and `arguments = '{"a": 4, "b": 5}'`. A `FunctionCall` is the parser's record of one call, with its tool name and JSON arguments.
+- The later token layouts reuse M1 as three symbolic cells, `M10`, `M11` and `M12`. They keep the response layout readable; they are not tokenizer output and do not claim that the long Hermes text encodes as only three tokens.
+- `max_parallel_calls` limits how many parsed calls enter this iteration. This example configures 2, so the selected list is `[A,B]`. Selection does not sort by tool duration or completion time, and neither tool has executed yet.
 
 ### Formula and symbols
 
-$$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
+$$C=tool\_calls[:max\_parallel\_calls]=[FunctionCall\ A,FunctionCall\ B]$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $C$ | Selected calls for this iteration | Pinned list slice; constructed A and B |
+| $C$ | Selected `FunctionCall` records for this iteration | Pinned list slice; constructed A and B |
 | `max_parallel_calls` | Maximum selected calls in one iteration | Constructed configuration: 2 |
-| A, B | Parsed tool calls in model output order | Constructed M1 |
+| A, B | Parsed records for the `add` and `multiply` strings | Constructed M1 text on this step |
 
 ### The numbers on the stage
 
-$$|[A,B]|=2=max\_parallel\_calls$$
+$$|C|=|[FunctionCall\ A,FunctionCall\ B]|=2=max\_parallel\_calls$$
 
 Both calls fit exactly. The parser and cap do not execute either tool. Execution starts in the next step.
 
 ### Scope · not drawn
 
-The implementation slices `tool_calls[:max_parallel_calls]`. A third parsed call would be dropped rather than queued for a later iteration. This chapter draws only the two-call case that fits. Malformed-call handling is not expanded.
+The implementation slices `tool_calls[:max_parallel_calls]`. A third parsed call would be dropped rather than queued for a later iteration. This chapter draws only the two-call case that fits. Malformed-call handling and a real tokenization of M1 are not expanded.
 
 ### Next
 

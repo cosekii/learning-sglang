@@ -41,34 +41,34 @@ $$T_{saved}=200-120=80\ \mathrm{ms}$$
 
 ## 第 2 步 · 解析两个调用并检查上限
 
-**一句话。** 解析器按模型输出顺序得到 A 和 B，两者都在本例 `max_parallel_calls = 2` 的上限内。
+**一句话。** 两段具体的 Hermes `<tool_call>` 文本按顺序变成 `FunctionCall` 记录 A 和 B，两者都在本例 `max_parallel_calls = 2` 的上限内。
 
 ### 图上是什么
 
-- 模型片段 M1 含有两个工具调用对象。Hermes 解析器按文本顺序读出有效调用，得到列表 `[A,B]`。
-- `max_parallel_calls` 限制本轮选取多少个解析结果。本例配置为 2。
-- 选中的列表仍是 `[A,B]`；选择过程不按工具时长或完成先后排序。
-- 舞台在选中调用后停下，两个工具都还没有执行。
+- 构造的 M1 文本先包含 `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>`，再包含 `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`。Hermes 是这里使用的文本格式，每个 `<tool_call>` 包住一个 JSON 调用。JSON 是带命名字段的文本。舞台只在逗号后换行，让字符串放进面板。
+- 解析列表从 `[]` 变成 `[FunctionCall A]`，再变成 `[FunctionCall A, FunctionCall B]`。A 的 `name = "add"`、`arguments = '{"a": 2, "b": 3}'`；B 的 `name = "multiply"`、`arguments = '{"a": 4, "b": 5}'`。`FunctionCall` 是解析器为一次调用生成的记录，里面有工具名和 JSON 参数。
+- 后续 token 图把 M1 复用为 `M10`、`M11`、`M12` 三个符号格，让 response 排列保持可读。它们不是 tokenizer 输出，也不表示这段 Hermes 长文本只编码成 3 个 token。
+- `max_parallel_calls` 限制本轮选取多少个解析结果。本例配置为 2，所以选中 `[A,B]`。选择过程不按工具时长或完成先后排序，两个工具也都还没有执行。
 
 ### 公式与符号
 
-$$C=tool\_calls[:max\_parallel\_calls]=[A,B]$$
+$$C=tool\_calls[:max\_parallel\_calls]=[FunctionCall\ A,FunctionCall\ B]$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $C$ | 本轮选中的调用 | 固定列表切片；构造 A 和 B |
+| $C$ | 本轮选中的 `FunctionCall` 记录 | 固定列表切片；构造 A 和 B |
 | `max_parallel_calls` | 一轮最多选取的调用数 | 构造配置：2 |
-| A、B | 按模型输出顺序解析的工具调用 | 构造 M1 |
+| A、B | `add` 和 `multiply` 两段文本的解析记录 | 本步构造的 M1 文本 |
 
 ### 代入图上的数
 
-$$|[A,B]|=2=max\_parallel\_calls$$
+$$|C|=|[FunctionCall\ A,FunctionCall\ B]|=2=max\_parallel\_calls$$
 
 两个调用恰好都在上限内。解析和数量检查都不执行工具。下一步才开始执行。
 
 ### 范围 · 未画出
 
-实现使用 `tool_calls[:max_parallel_calls]` 切片。若有第三个解析结果，它会被丢弃，不会排进之后的迭代。本章只画两个都在上限内的调用，不展开格式错误的调用。
+实现使用 `tool_calls[:max_parallel_calls]` 切片。若有第三个解析结果，它会被丢弃，不会排进之后的迭代。本章只画两个都在上限内的调用，不展开格式错误的调用，也不真正运行 M1 的 tokenizer。
 
 ### 接下来
 

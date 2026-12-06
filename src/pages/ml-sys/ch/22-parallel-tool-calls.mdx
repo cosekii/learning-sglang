@@ -15,7 +15,7 @@ export const deep = await deepFor('ml-sys-22-parallel-tool-calls');
 
 Step 1 uses constructed durations of 120 ms and 80 ms. Independent means neither call needs the other's result. The serial 200 ms and ideally overlapped 120 ms comparisons assume cooperative tasks and zero scheduling overhead. They explain the cost shape; they are not measurements or a claim that verl contains a serial implementation. Implementation claims use `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`. This chapter has no direct zero-to-sglang counterpart.
 
-Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. The parser returns valid calls in textual order, and `tool_calls[:max_parallel_calls]` selects the calls for this iteration. The constructed A and B both fit the limit of two. Extra-call truncation and malformed calls are outside the drawn example.
+Step 2 follows `tool_parser.py:82-106` and `tool_agent_loop.py:92-102`. Its constructed Hermes input contains `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>` and then `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`. The parser turns them into `FunctionCall` records A and B in textual order, with the shown names and JSON argument strings. `tool_calls[:max_parallel_calls]` selects both for this iteration because the constructed limit is two. The later `M10`, `M11` and `M12` cells are symbolic layout cells, not a three-token encoding of this long text. Extra-call truncation, malformed calls and real M1 tokenization are outside the drawn example.
 
 Step 3 follows `tool_agent_loop.py:97-102,136-166` and `base_tool.py:46-58,86-92`. A coroutine is a piece of work that can pause while it waits, and `asyncio.gather` lets one coroutine run while the other waits. Each `_call_tool` creates and executes an instance, then releases it in `finally` when a tool and created instance ID exist. The 80 ms and 120 ms completion times are constructed and include create, execute and release; no real tools ran. These responses fit without truncation, so `max_tool_response_length` is outside the drawn example.
 
@@ -32,7 +32,7 @@ Step 6 returns to the successful request. It follows `tool_agent_loop.py:76-133`
 
 第 1 步构造 120 ms 和 80 ms 两个调用时长。独立是指两个调用都不需要对方的结果。串行 200 ms 与理想并行 120 ms 的对照假设任务会主动让出执行权，调度开销为 0。它们只解释成本形状，不是实测，也不表示 verl 里存在串行实现。实现结论固定到 `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`。本章没有直接对应的 zero-to-sglang 章节。
 
-第 2 步依据 `tool_parser.py:82-106` 和 `tool_agent_loop.py:92-102`。解析器按文本顺序返回有效调用，`tool_calls[:max_parallel_calls]` 选出本轮要执行的调用。构造的 A 和 B 都在上限 2 内；超额截断和格式错误的调用不在图例中。
+第 2 步依据 `tool_parser.py:82-106` 和 `tool_agent_loop.py:92-102`。构造的 Hermes 输入依次包含 `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>` 和 `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`。解析器按文本顺序把它们变成 `FunctionCall` 记录 A 和 B，工具名和 JSON 参数串如图所列。构造上限为 2，所以 `tool_calls[:max_parallel_calls]` 选中这两个调用。后续的 `M10`、`M11`、`M12` 只是符号格，不表示这段长文本只编码成 3 个 token。超额截断、格式错误的调用和真正的 M1 tokenizer 不在图例中。
 
 第 3 步依据 `tool_agent_loop.py:97-102,136-166` 和 `base_tool.py:46-58,86-92`。coroutine 是一段等待时可以暂停的工作，`asyncio.gather` 让一个 coroutine 在另一个等待时继续运行。每个 `_call_tool` 创建并执行一个实例；只要 tool 和已创建的实例 ID 都存在，就在 `finally` 中释放。80 ms 和 120 ms 的完成时刻都是构造值，包含创建、执行和释放；本轮未运行真实工具。这些响应无需截短，所以图中不展开 `max_tool_response_length`。
 

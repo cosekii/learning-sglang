@@ -1,3 +1,16 @@
+## 2026-12-06 12:21 PST · lane k2 · ML-118：Chapter 22 Step 2 展开 Hermes 输入与 FunctionCall 输出
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `75e1466e95d9f263a64d132c4974d0eaa41c724b`，工作树干净。按 direction 只修 P1 **ML-118**，不提前做 ML-119～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。既有未跟踪 `http:/` 未纳入提交。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-118 保持开放，等协调固定复审。
+- **同一构造输入与输出**：Step 2 的 M1 现在依次展示 `<tool_call>{"name":"add","arguments":{"a":2,"b":3}}</tool_call>` 和 `<tool_call>{"name":"multiply","arguments":{"a":4,"b":5}}</tool_call>`。解析列表逐相从 `[]` 变为 `[FunctionCall A]`、`[FunctionCall A, FunctionCall B]`，两张输出卡给出相同的 name 与 JSON arguments，最后才通过 `max_parallel_calls = 2` 选中 A、B。M10／M11／M12 同屏标为后续 token 图的符号格，并明确不是这段长文本的 3-token 编码。桌面和手机都定义 `JSON = named-field text`／「命名字段文本」；双语 deep 与 MDX 同步，未运行真实 tokenizer 或工具。
+- **独立冷读与评分**：`pstack-reviewer` 因模型配置 `Model not found` 未运行；general reviewer 首轮 **NO-GO**，指出小学生不知道 JSON 和 `mul`。补 JSON 白话并把 `mul` 改为 `multiply` 后，同一 reviewer 终审 **GO，must-fix 0，顺序读者范围内未答问题 0**。R1 复述为「解析器把两段带命名字段的文本按原顺序变成 A、B 两个调用，上限 2 把两个都选中。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不改旧章分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 22 transcript 连续两次均为 **6 步、0 flags**，SHA-256 均为 `b8411453f88baf27066f66555c3f4e5ae14ad3eea0439e019c3f253274d961ae`；生成器造成的 `transcript/README.md` 无关 churn 已还原。Step 2 readability **0 机械问题**；`deep-check 22`、正确 BASE 的 `zh-check 22`、英文章级和中文 Step 2 的 360／390／430 px mobile 均为通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/ml118-audit/report.json` 为 **24 舞台状态＋8 drawer 状态、18 次机制转变、`failures=[]`**。覆盖英中桌面、中文 390 px、direct／previous 和全部四相；逐相断言两段 Hermes 文本、JSON 白话、M1 符号边界、解析列表与 arguments、cap、counter、ARIA、文字出界／重叠、caption 和实际字号。最低可见 SVG 字号 **10.76025390625 CSS px**。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、双语内容、正文／KaTeX／表格／页面横溢、打开后的舞台字号、Escape 和焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**，依据是同一 parsed list 的字段随相位变化。复跑：`BASE=http://localhost:4762/learning-sglang node .bot/out/ml118-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/ml118-audit/s2-en-desktop-p3.png`、`s2-zh-phone390-p3.png` 及初相图已生成；当前模型明确无 PNG 图像输入，未目检，不声称视觉通过。结论来自公开 pinned 源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 verl、tokenizer、外部工具、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**ML-118 留待协调复审；下一单元按 direction 修 ML-119。**
+- **复看与提交**：自起 **4762** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4762 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4762/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=2`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Show concrete Hermes parsing in ML 22 (ML-118)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Step 2 的 ML-118，用同一 Hermes 文本展示两个 `<tool_call>` → `[FunctionCall A, FunctionCall B]`，并标明 M1 三格只是符号格。独立 reviewer 在 JSON 白话与 `multiply` 修正后 GO，易读 12/12、0 冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 32 状态、18 次机制转变、0 failures，最低 10.760 CSS px。截图在 `.bot/out/ml118-audit/`，视觉冷读未做；ML-118 不自行关闭，下一项 ML-119。
+---
+
 ## 2026-12-06 11:45 PST · lane d · Voxt-77 二轮整改：删除措辞、屏幕坐标审计与冷读记录
 
 - **范围**：在 `2dafa620` 之上只修协调复审的三点；开始 HEAD 与 `origin/tutorials` 均为 `2dafa620`，工作树干净。仍只交付 **Voxt-77 作者修复材料**，finding 保持开放；不改其他章／书／第 1 本受保护英文。

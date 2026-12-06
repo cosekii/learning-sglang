@@ -24,7 +24,7 @@
     mobileTitle: 'A and B fit the parallel-call cap', mobileTitleZh: 'A 和 B 都在并行上限内',
     foot: 'Both calls fit; cap truncation is not expanded.', footZh: '两个调用都在上限内；不展开超额截断。',
     mobileFoot: 'Two calls fit · truncation not expanded.', mobileFootZh: '两个均在上限内 · 不展开截断。',
-    phaseCount: 4, desktopH: 400, phoneH: 620,
+    phaseCount: 4, desktopH: 540, phoneH: 640,
   }, {
     caption: 'asyncio.gather starts A and B together. B finishes first at 80 ms; A finishes at 120 ms.',
     captionZh: 'asyncio.gather 让 A 和 B 一起开始。B 在 80 ms 先完成，A 在 120 ms 完成。',
@@ -58,6 +58,10 @@
     mobileFoot: 'Constructed · p = pad ID, not assumed 0.', mobileFootZh: '构造 ID · p 是填充 ID，不假设为 0。',
     phaseCount: 5, desktopH: 720, phoneH: 740,
   }];
+  const parserCalls = [
+    { id: 'A', name: 'add', args: '{"a":2,"b":3}', displayArgs: '{"a": 2, "b": 3}' },
+    { id: 'B', name: 'multiply', args: '{"a":4,"b":5}', displayArgs: '{"a": 4, "b": 5}' },
+  ];
   let step = $state(0);
   $effect(() => {
     const q = Number(new URLSearchParams(window.location.search).get('step'));
@@ -149,52 +153,73 @@
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which calls can run together?', '下一步：哪些调用可以一起运行？')}</text>
       {/if}
       {#if step === 1}
-        <text x={phone ? 18 : 36} y="58" class="label">{t('The parser keeps model output order.', '解析器保持模型输出顺序。')}</text>
         {#if !phone}
-          <rect x="36" y="110" width="170" height="100" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x="121" y="140" text-anchor="middle" class="small strong">model span M1</text>
-          <text x="121" y="174" text-anchor="middle" class="mono">… A … B …</text>
-          <text x="121" y="196" text-anchor="middle" class="tiny">{t('textual order', '文本顺序')}</text>
-          <line x1="206" y1="160" x2="258" y2="160" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" opacity={phase >= 1 ? 1 : 0} />
-          <rect x="270" y="95" width="180" height="180" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="360" y="125" text-anchor="middle" class="small strong">parsed calls</text>
-          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-            <rect x="295" y="145" width="130" height="38" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text data-parsed-a x="360" y="170" text-anchor="middle" class="small strong">0 → A</text>
-          </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <rect x="295" y="198" width="130" height="38" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text data-parsed-b x="360" y="223" text-anchor="middle" class="small strong">1 → B</text>
-          </g>
+          <text x="36" y="58" class="label">{t('constructed Hermes text · <tool_call> wraps JSON = named-field text', '构造 Hermes 文本 · <tool_call> 包住 JSON = 命名字段文本')}</text>
+          <rect x="36" y="88" width="300" height="300" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="186" y="118" text-anchor="middle" class="small strong">model span M1 · {t('text order', '文本顺序')}</text>
+          {#each parserCalls as call, i}
+            <g data-hermes-call={call.id}>
+              <text x="56" y={150 + i * 56} class="code">&lt;tool_call&gt;{`{"name":"${call.name}",`}</text>
+              <text x="56" y={172 + i * 56} class="code">{`"arguments":${call.args}}</tool_call>`}</text>
+            </g>
+          {/each}
+          <text x="186" y="260" text-anchor="middle" class="tiny">{t('M1 later · 3 symbolic layout cells', '后续图中的 M1 · 3 个符号格')}</text>
+          {#each N.PARALLEL_TOOLS.M1 as id, i}
+            <rect x={85 + i * 72} y="274" width="56" height="30" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={113 + i * 72} y="294" text-anchor="middle" class="tiny">{id}</text>
+          {/each}
+          <text x="186" y="334" text-anchor="middle" class="tiny">{t('not a 3-token encoding of this text', '不是这段文本的 3-token 编码')}</text>
+          <line x1="336" y1="238" x2="356" y2="238" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" opacity={phase >= 1 ? 1 : 0} />
+          <rect x="366" y="88" width="318" height="300" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text data-parsed-list x="525" y="118" text-anchor="middle" class="code">parsed = [{phase >= 2 ? 'FunctionCall A, FunctionCall B' : phase >= 1 ? 'FunctionCall A' : ''}]</text>
+          {#each parserCalls as call, i}
+            <g opacity={phase >= i + 1 ? 1 : 0} class="reveal">
+              <rect x="386" y={140 + i * 104} width="278" height="88" rx="7" fill={i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+              <text data-parsed-a={i === 0 ? '' : undefined} data-parsed-b={i === 1 ? '' : undefined} x="525" y={166 + i * 104} text-anchor="middle" class="small strong">{i} → {call.id}</text>
+              <text x="525" y={190 + i * 104} text-anchor="middle" class="code">FunctionCall · name = "{call.name}"</text>
+              <text x="525" y={214 + i * 104} text-anchor="middle" class="code">arguments = '{call.displayArgs}'</text>
+            </g>
+          {/each}
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <line x1="450" y1="160" x2="498" y2="160" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
-            <rect x="510" y="95" width="174" height="180" rx="11" fill="var(--panel)" stroke="var(--line)" />
-            <text x="597" y="126" text-anchor="middle" class="tiny">max_parallel_calls</text>
-            <text x="597" y="155" text-anchor="middle" class="result">= 2</text>
-            <text x="597" y="190" text-anchor="middle" class="small">2 calls ≤ 2</text>
-            <text data-selected-calls x="597" y="230" text-anchor="middle" class="small strong">selected [A, B]</text>
+            <line x1="525" y1="388" x2="525" y2="410" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
+            <rect x="180" y="416" width="360" height="64" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="360" y="442" text-anchor="middle" class="code">max_parallel_calls = {N.PARALLEL_TOOLS.maxParallelCalls} · {parserCalls.length} calls ≤ {N.PARALLEL_TOOLS.maxParallelCalls}</text>
+            <text data-selected-calls x="360" y="468" text-anchor="middle" class="small strong">selected [A, B]</text>
           </g>
         {:else}
-          <rect x="50" y="90" width="200" height="80" rx="11" fill="var(--panel)" stroke="var(--line)" />
-          <text x="150" y="120" text-anchor="middle" class="small strong">model span M1</text>
-          <text x="150" y="150" text-anchor="middle" class="mono">… A … B …</text>
-          <line x1="150" y1="170" x2="150" y2="198" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" opacity={phase >= 1 ? 1 : 0} />
-          <rect x="50" y="210" width="200" height="150" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="150" y="238" text-anchor="middle" class="small strong">parsed calls</text>
-          <g opacity={phase >= 1 ? 1 : 0} class="reveal">
-            <rect x="75" y="252" width="150" height="34" rx="7" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text data-parsed-a x="150" y="275" text-anchor="middle" class="small strong">0 → A</text>
-          </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <rect x="75" y="302" width="150" height="34" rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text data-parsed-b x="150" y="325" text-anchor="middle" class="small strong">1 → B</text>
-          </g>
+          <text x="18" y="56" class="label">{t('constructed Hermes · JSON = named-field text', '构造 Hermes · JSON = 命名字段文本')}</text>
+          <text x="18" y="76" class="tiny">{t('<tool_call> wraps one call', '<tool_call> 包住一个调用')}</text>
+          <rect x="20" y="96" width="260" height="200" rx="11" fill="var(--panel)" stroke="var(--line)" />
+          <text x="150" y="118" text-anchor="middle" class="tiny strong">model span M1 · {t('text order', '文本顺序')}</text>
+          {#each parserCalls as call, i}
+            <g data-hermes-call={call.id}>
+              <text x="30" y={144 + i * 46} class="code">&lt;tool_call&gt;{`{"name":"${call.name}",`}</text>
+              <text x="30" y={164 + i * 46} class="code">{`"arguments":${call.args}}</tool_call>`}</text>
+            </g>
+          {/each}
+          <text x="150" y="238" text-anchor="middle" class="tiny">{t('M1 later · 3 symbolic cells', '后续 M1 · 3 个符号格')}</text>
+          {#each N.PARALLEL_TOOLS.M1 as id, i}
+            <rect x={65 + i * 62} y="248" width="46" height="24" rx="5" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x={88 + i * 62} y="265" text-anchor="middle" class="code">{id}</text>
+          {/each}
+          <text x="150" y="288" text-anchor="middle" class="tiny">{t('not a 3-token encoding of this text', '不是这段文本的 3-token 编码')}</text>
+          <line x1="150" y1="296" x2="150" y2="312" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" opacity={phase >= 1 ? 1 : 0} />
+          <rect x="20" y="322" width="260" height="170" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text data-parsed-list x="150" y="342" text-anchor="middle" class="code">parsed = [{phase >= 2 ? 'FunctionCall A, FunctionCall B' : phase >= 1 ? 'FunctionCall A' : ''}]</text>
+          {#each parserCalls as call, i}
+            <g opacity={phase >= i + 1 ? 1 : 0} class="reveal">
+              <rect x="30" y={352 + i * 62} width="240" height="56" rx="7" fill={i === 0 ? 'var(--accent-soft)' : 'var(--gen-soft)'} stroke={i === 0 ? 'var(--accent)' : 'var(--gen)'} />
+              <text data-parsed-a={i === 0 ? '' : undefined} data-parsed-b={i === 1 ? '' : undefined} x="42" y={369 + i * 62} class="code strong">{i} → {call.id} · FunctionCall</text>
+              <text x="42" y={385 + i * 62} class="code">name = "{call.name}"</text>
+              <text x="42" y={401 + i * 62} class="code">arguments = '{call.displayArgs}'</text>
+            </g>
+          {/each}
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <line x1="150" y1="360" x2="150" y2="388" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
-            <rect x="50" y="400" width="200" height="130" rx="11" fill="var(--panel)" stroke="var(--line)" />
-            <text x="150" y="428" text-anchor="middle" class="tiny">max_parallel_calls = 2</text>
-            <text x="150" y="460" text-anchor="middle" class="small">2 calls ≤ 2</text>
-            <text data-selected-calls x="150" y="500" text-anchor="middle" class="small strong">selected [A, B]</text>
+            <line x1="150" y1="492" x2="150" y2="502" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#parallel-arrow-muted)" />
+            <rect x="20" y="506" width="260" height="72" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <text x="150" y="526" text-anchor="middle" class="code">max_parallel_calls = {N.PARALLEL_TOOLS.maxParallelCalls}</text>
+            <text x="150" y="548" text-anchor="middle" class="code">{parserCalls.length} calls ≤ {N.PARALLEL_TOOLS.maxParallelCalls}</text>
+            <text data-selected-calls x="150" y="570" text-anchor="middle" class="small strong">selected [A, B]</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: which line starts both calls?', '下一步：哪一行代码让两个调用一起开始？')}</text>
@@ -402,6 +427,7 @@
   .tiny { font-size: 11px; fill: var(--fg); }
   .strong { font-weight: 650; }
   .mono, .result { font-family: var(--mono); font-size: 13px; font-weight: 650; fill: var(--fg); }
+  .code { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
   .result { font-size: 15px; }
   .mask-step .label, .mask-step .small, .mask-step .tiny, .mask-step .footnote { font-size: 14px; }
   .reveal { transition: opacity 400ms; }
@@ -411,6 +437,7 @@
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
+    .code { font-size: 10px; }
     .label, .small { font-size: 12px; }
     .result { font-size: 13px; }
     .mask-step .label, .mask-step .small { font-size: 12px; }
