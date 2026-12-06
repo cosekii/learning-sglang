@@ -89,7 +89,7 @@ export async function launch({ port, width = 1440, height = 900 }) {
         return result.result.value;
       },
       async screenshot(clip) {
-        const { result: { data } } = await send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip } : {}) }, sessionId);
+        const { result: { data } } = await send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip, captureBeyondViewport: true } : {}) }, sessionId);
         return Buffer.from(data, 'base64');
       },
       close: () => send('Target.closeTarget', { targetId }),

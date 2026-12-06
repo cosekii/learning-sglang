@@ -54,8 +54,8 @@
     en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
     zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
   }, {
-    en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Delete requests unloading and then file removal without waiting; a busy server exits after its uses end.',
-    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在空闲十分钟后请求语音服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。',
+    en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Delete requests unloading and then file removal without waiting; a busy server exits after its uses end. A start attempt that is not ready within 180 seconds is killed; if the final attempt fails, the first request gets an error instead of text.',
+    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在空闲十分钟后请求语音服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除先请求卸载，再请求删文件，不等待进程退出；忙碌的服务器等这次用完再退出。一次启动 180 秒还没就绪就被终止；最后一次也失败，第一个请求拿到错误，不是文字。',
   }, {
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
@@ -105,14 +105,14 @@
     [{ x: 15, y: 64, w: 270, h: 112 }, { x: 15, y: 64, w: 270, h: 112 }, { x: 15, y: 583, w: 270, h: 44 }, { x: 29, y: 36, w: 246, h: 14 }],
     [{ x: 15, y: 64, w: 270, h: 110 }, { x: 22, y: 241, w: 256, h: 38 }, { x: 22, y: 287, w: 256, h: 56 }, { x: 22, y: 352, w: 256, h: 13 }],
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
-    [{ x: 15, y: 274, w: 270, h: 190 }, { x: 25, y: 382, w: 250, h: 50 }, { x: 25, y: 382, w: 250, h: 50 }, { x: 25, y: 382, w: 250, h: 50 }],
+    [{ x: 15, y: 274, w: 270, h: 190 }, { x: 25, y: 384, w: 250, h: 64 }, { x: 25, y: 384, w: 250, h: 64 }, { x: 25, y: 384, w: 250, h: 64 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 26, y: 268, w: 248, h: 66 }, { x: 15, y: 576, w: 270, h: 46 }],
     [{ x: 15, y: 64, w: 270, h: 296 }, { x: 15, y: 64, w: 270, h: 92 }, { x: 15, y: 166, w: 270, h: 92 }, { x: 15, y: 268, w: 270, h: 92 }],
   ] : [
     [{ x: 20, y: 72, w: 212, h: 225 }, { x: 20, y: 72, w: 212, h: 225 }, { x: 191, y: 413, w: 338, h: 28 }, { x: 239, y: 38, w: 242, h: 15 }],
     [{ x: 20, y: 74, w: 250, h: 190 }, { x: 310, y: 110, w: 380, h: 44 }, { x: 310, y: 158, w: 380, h: 56 }, { x: 310, y: 219, w: 380, h: 18 }],
     [{ x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 84, w: 632, h: 92 }, { x: 44, y: 152, w: 632, h: 26 }],
-    [{ x: 356, y: 72, w: 346, h: 190 }, { x: 370, y: 184, w: 318, h: 50 }, { x: 370, y: 184, w: 318, h: 50 }, { x: 370, y: 184, w: 318, h: 50 }],
+    [{ x: 356, y: 72, w: 346, h: 190 }, { x: 370, y: 180, w: 318, h: 74 }, { x: 370, y: 180, w: 318, h: 74 }, { x: 370, y: 180, w: 318, h: 74 }],
     [{ x: 20, y: 72, w: 330, h: 170 }, { x: 20, y: 72, w: 330, h: 170 }, { x: 386, y: 108, w: 298, h: 92 }, { x: 466, y: 340, w: 214, h: 54 }],
     [{ x: 30, y: 110, w: 660, h: 204 }, { x: 30, y: 110, w: 660, h: 60 }, { x: 30, y: 182, w: 660, h: 60 }, { x: 30, y: 254, w: 660, h: 60 }],
   ])[s];
@@ -370,7 +370,7 @@
           <text x="338" y="351" text-anchor="middle" class="label">{t('2 · request delete', '2 · 请求删除')}</text>
           <text x="448" y="342" class="detail">{t('no wait for the process;', '不等待进程退出；')}</text>
           <text x="448" y="362" class="detail">{t('a busy server exits after its uses', '忙碌的服务器等用完再退出')}</text>
-          <text x={W / 2} y="420" text-anchor="middle" class="detail warn">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s → start fails, the request errors`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪 → 启动失败，请求报错`)}</text>
+          <text x={W / 2} y="420" text-anchor="middle" class="detail warn">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s kills that attempt. A final failure errors the request.`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪，这次启动就被终止。最后一次也失败，请求才报错。`)}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或一直留到退出应用。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/omni/runtime.go, internal/local/library.go.', '出处：internal/omni/runtime.go、internal/local/library.go。')}</text>
         {:else}
@@ -401,7 +401,8 @@
           <text x="30" y="614" class="detail">{t('no wait for the process', '不等待进程退出')}</text>
           <text x="30" y="644" class="detail">{t('idle → stop request', '空闲 → 请求停止')}</text>
           <text x="30" y="666" class="detail">{t('busy → stop after use', '忙碌 → 用完再停')}</text>
-          <text x={W / 2} y="716" text-anchor="middle" class="detail warn">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s → start fails`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪 → 启动失败`)}</text>
+          <text x={W / 2} y="716" text-anchor="middle" class="detail warn">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s kills that attempt.`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪，这次启动就终止。`)}</text>
+          <text x={W / 2} y="736" text-anchor="middle" class="detail warn">{t('A final failure errors the request.', '最后一次也失败，请求才报错。')}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或留到退出应用。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: omni/runtime.go, local/library.go.', '出处：omni/runtime.go、local/library.go。')}</text>
         {/if}

@@ -148,6 +148,7 @@ for (const view of views) {
             .map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
           diskStay: all.some((s) => /stays after the server exits|服务器退出后还留着/.test(s)),
           gbOnDisk: all.some((s) => /^2\\.47 GB$/.test(s)),
+          warning: all.filter((s) => /No ready in|秒还没就绪|final failure|最后一次也失败/.test(s)),
           minFont: Math.round(smallest.size * 1000) / 1000,
           minFontText: smallest.text,
           overlaps,
@@ -161,8 +162,16 @@ for (const view of views) {
         const r = document.querySelector('.viz').getBoundingClientRect();
         return { x: Math.max(r.left, 0), y: Math.max(r.top, 0), width: r.width, height: r.height, scale: 2 };
       })()`);
-      const png = await page.screenshot(clip);
-      const pngMd5 = createHash('md5').update(png).digest('hex');
+      // A phone compositor can hand back a stale frame; force two frames, then
+      // recapture once if the PNG still matches an earlier phase.
+      await page.evaluate(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))))`);
+      let png = await page.screenshot(clip);
+      let pngMd5 = createHash('md5').update(png).digest('hex');
+      if (states.some((s) => s.view === view.name && s.pngMd5 === pngMd5)) {
+        await page.evaluate(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 500))))`);
+        png = await page.screenshot(clip);
+        pngMd5 = createHash('md5').update(png).digest('hex');
+      }
       if (states.some((s) => s.view === view.name && s.pngMd5 === pngMd5)) {
         failures.push(`${view.name} p${target}: PNG identical to an earlier phase (frozen capture)`);
       }
@@ -187,6 +196,14 @@ for (const view of views) {
   if (!/process exits|进程退出/.test(rows[3].status.join(' '))) failures.push(`${view.name}: p3 missing the exit state`);
   if (/stop request|停止请求/.test(rows[3].status.join(' '))) failures.push(`${view.name}: p3 still shows the request line`);
   if (!/idle|空闲/.test(rows[1].status.join(' '))) failures.push(`${view.name}: p1 missing the idle-limit state`);
+  // The failure boundary must reach both viewports: desktop one line, phone two wrapped lines.
+  const warning = rows[0].warning ?? [];
+  const hasAttempt = warning.some((s) => /kills that attempt|这次启动就被?终止/.test(s));
+  const hasFinal = warning.some((s) => /final failure|最后一次也失败/.test(s));
+  if (!hasAttempt) failures.push(`${view.name}: warning missing the per-attempt timeout ${JSON.stringify(warning)}`);
+  if (!hasFinal) failures.push(`${view.name}: warning missing the final-failure outcome ${JSON.stringify(warning)}`);
+  if (!view.mobile && warning.length !== 1) failures.push(`${view.name}: desktop warning should be one line, got ${warning.length}`);
+  if (view.mobile && warning.length < 2) failures.push(`${view.name}: phone warning should wrap to two lines, got ${warning.length}`);
   for (const row of rows) {
     if (!row.diskStay) failures.push(`${view.name} p${row.phase}: byte boundary 'stays after the server exits' missing`);
     if (!row.gbOnDisk) failures.push(`${view.name} p${row.phase}: 2.47 GB disk size missing`);

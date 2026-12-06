@@ -192,7 +192,7 @@ Step 4 turns from the files to the process that reads them.
 - Right amber panel: **in memory**, `qwen3_asr_server`, loads one ASR model from the folder, and Silero VAD has its own small server. Automatic mode uses ten idle minutes; the next use restarts a stopped server.
 - The in-memory panel's last line is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. The cold and warm first-text times measured for this wait sit in the page's leaves-out record (#4497).
 - Lower panel: **delete model files** requests unload and then file removal. It does not wait for process exit. A busy server stops after its uses end.
-- One red line states the failure boundary: if the server has not said it is ready within 180 s, the start fails and the first request gets an error, not text.
+- One red line states the failure boundary: a start attempt that has not said it is ready within 180 s is killed. A start that used a saved draft is retried once without it; only a failed final attempt makes the first request get an error instead of text.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.
 
@@ -218,20 +218,23 @@ Sources: <code>server.go:<wbr>60-64</code>, <code>215-229</code>; <code>settings
 
 ### The failure boundary
 
-The stage's red line shows the readiness timeout.
+The stage's red line shows the per-attempt readiness timeout.
 
-$$ \text{unable to accept recognition after } 180\ \text{s} \Rightarrow \text{start fails and the process stops} $$
+$$ \text{one start attempt not ready in } 180\ \text{s} \Rightarrow \text{that process is killed} $$
+$$ \text{the final attempt fails} \Rightarrow \text{the request errors} $$
 
 | Rule | What it is | Where it comes from |
 |---|---|---|
-| 180 s | the readiness timeout, not a promised loading time | <code>DefaultStartTimeout</code>, <code>runtime.go:<wbr>30</code>, <code>44-46</code> |
+| 180 s | the timeout for each start attempt, not a promised loading time | <code>DefaultStartTimeout</code>, <code>runtime.go:<wbr>30</code>, <code>44-46</code> |
+| draft retry | after a draft-backed attempt fails, one start without the draft | <code>server.go:<wbr>155-162</code> |
+| final failure | the last attempt's error reaches the caller | <code>server.go:<wbr>155-162</code>; <code>process.go:<wbr>140-164</code> |
 | 180 s = 3 min | the same timeout, converted | not drawn |
 
 ### Why a process at all
 
 The runtime binaries live inside the app bundle, but a loaded model is not the app. `Runtime` starts a server when a model is acquired and supervises it (`runtime.go:122-143`, `191-228`). The server reads the model from its snapshot folder; that is why the files must stay while the process runs. Silero VAD has its own `silero_vad_server`, started on first use beside the ASR server (`internal/omni/models.go:60-63`, `internal/omni/vad.go:23-44`).
 
-Only one speech model runs at a time. Taking a speech model retires the other speech models' servers, and they stop once their uses end (`runtime.go:191-228`). Automatic leaves the runtime's ten-minute default. Settings passes `KeepLoaded` to `SetIdleTimeout`: 5, 15, 30 or 60 minutes, or a negative duration for keep until quit (`models_controller.go:280-306`, `settings/models.go:105-135`). The first load can compile Metal kernels; the 180-second timeout kills a server that never becomes ready (`runtime.go:29-30`, `44-46`).
+Only one speech model runs at a time. Taking a speech model retires the other speech models' servers, and they stop once their uses end (`runtime.go:191-228`). Automatic leaves the runtime's ten-minute default. Settings passes `KeepLoaded` to `SetIdleTimeout`: 5, 15, 30 or 60 minutes, or a negative duration for keep until quit (`models_controller.go:280-306`, `settings/models.go:105-135`). The first load can compile Metal kernels; the 180-second timeout kills a start attempt that never becomes ready, and a draft-backed start is retried once without its draft before the error reaches the request (`runtime.go:29-30`, `44-46`, `server.go:155-162`).
 
 Deleting a model is not only a disk operation. `Library.Delete` calls `Unload`, then immediately requests `models.Manager.Delete`; it does not wait on the server's `stopped` channel (`internal/local/library.go:70-82`, `runtime.go:249-266`). `Unload` retires the server. An idle process stops asynchronously, while a busy process stops after its uses end (`server.go:215-229`, `253-287`). `unloadOmni` also retires a speech model whose draft is deleted (`models_omni.go:293-316`). The delete request then goes through external actnowkit; this chapter does not claim whether deletion of a busy model succeeds or leaves files behind (`internal/models/claims.go:40-54`).
 

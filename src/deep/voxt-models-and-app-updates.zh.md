@@ -193,7 +193,7 @@ $$
 - 右边橙色面板：**在内存里**，`qwen3_asr_server` 从文件夹读入一个 ASR 模型，Silero VAD 有自己的小服务器。自动模式用十分钟空闲时间；下次用会重启。
 - 内存面板最后一行是第一个请求：服务器启动时它等就绪，就绪后拿到第一段文字，之后又空闲。这次等待的冷、热首段文字时间写在本页的 leaves-out 记录里（#4497）。
 - 下面板：**删除模型文件**先请求卸载，再请求删文件，不等待进程退出。忙碌服务器等用完再停。
-- 一行红字说清失败的边界：服务器 180 秒内还没说就绪，启动就失败，第一个请求拿到错误、不是文字。
+- 一行红字说清失败的边界：一次启动 180 秒内还没说就绪就被终止。用过保存 draft 的启动会去掉 draft 再试一次；只有最后一次也失败，第一个请求才拿到错误、不是文字。
 - 空闲计时只发出停止请求（`server.go:241-251`）；进程退出时卸载才算完成（`process.go:188-205`）。
 - 脚注：设置可选 5、15、30 或 60 分钟，也可以一直留到退出应用。
 
@@ -219,20 +219,23 @@ $$ t_{\text{停止请求}} = t_{\text{最后使用}} + T_{\text{空闲}} \quad (
 
 ### 失败的边界
 
-图上那行红字就是就绪超时。
+图上那行红字就是每次启动尝试的就绪超时。
 
-$$ \text{启动 180 秒仍不能接受识别} \Rightarrow \text{启动失败并停止进程} $$
+$$ \text{一次启动 180 秒内还没就绪} \Rightarrow \text{那个进程被终止} $$
+$$ \text{最后一次尝试也失败} \Rightarrow \text{请求报错} $$
 
 | 规则 | 是什么 | 从哪来 |
 |---|---|---|
-| 180 秒 | 就绪超时，不是承诺的加载时间 | <code>DefaultStartTimeout</code>，<code>runtime.go:<wbr>30</code>、<code>44-46</code> |
+| 180 秒 | 每次启动尝试的超时，不是承诺的加载时间 | <code>DefaultStartTimeout</code>，<code>runtime.go:<wbr>30</code>、<code>44-46</code> |
+| draft 重试 | 带 draft 的尝试失败后，去掉 draft 再启动一次 | <code>server.go:<wbr>155-162</code> |
+| 最终失败 | 最后一次尝试的错误才交回调用方 | <code>server.go:<wbr>155-162</code>；<code>process.go:<wbr>140-164</code> |
 | 180 秒 = 3 分钟 | 同一个超时换算成分钟 | 未画出 |
 
 ### 为什么要有进程
 
 运行时二进制在应用包里，但读进内存的模型不是应用。`Runtime` 在获取模型时启动服务器并看着它（`runtime.go:122-143`、`191-228`）。服务器从快照文件夹读模型，所以进程跑着的时候文件必须留着。Silero VAD 有自己的 `silero_vad_server`，第一次使用时在 ASR 服务器旁边启动（`internal/omni/models.go:60-63`、`internal/omni/vad.go:23-44`）。
 
-一次只跑一个语音模型。切换到一个语音模型，其他语音模型的服务器就停止接收新任务，等当前使用结束后退出（`runtime.go:191-228`）。自动模式保留运行时的十分钟默认值。设置把 `KeepLoaded` 交给 `SetIdleTimeout`：5、15、30 或 60 分钟，或者用负数表示留到退出应用（`models_controller.go:280-306`、`settings/models.go:105-135`）。第一次加载可能编译 Metal kernel；180 秒超时会停止一直没有就绪的服务器（`runtime.go:29-30`、`44-46`）。
+一次只跑一个语音模型。切换到一个语音模型，其他语音模型的服务器就停止接收新任务，等当前使用结束后退出（`runtime.go:191-228`）。自动模式保留运行时的十分钟默认值。设置把 `KeepLoaded` 交给 `SetIdleTimeout`：5、15、30 或 60 分钟，或者用负数表示留到退出应用（`models_controller.go:280-306`、`settings/models.go:105-135`）。第一次加载可能编译 Metal kernel；180 秒超时会终止一次一直不就绪的启动，带 draft 的启动会先去 draft 重试一次，最后才把错误交回请求（`runtime.go:29-30`、`44-46`、`server.go:155-162`）。
 
 删模型不只是磁盘操作。`Library.Delete` 调用 `Unload` 后，立刻请求 `models.Manager.Delete`，不等待服务器的 `stopped` 通道（`internal/local/library.go:70-82`、`runtime.go:249-266`）。`Unload` 让服务器停止接收新任务。空闲进程异步停止，忙碌进程等使用结束后停止（`server.go:215-229`、`253-287`）。`unloadOmni` 也会让被删 draft 所属的语音模型停止接收新任务（`models_omni.go:293-316`）。删除请求经过外部 actnowkit；本章不声称忙碌模型会删除成功，也不声称文件一定保留（`internal/models/claims.go:40-54`）。
 
