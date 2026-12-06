@@ -1,3 +1,16 @@
+## 2026-12-06 05:21 PST · lane k2 · ML Systems Chapter 4 补 zero-to-sglang 延伸阅读
+
+- **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `15931c91`，工作树干净。direction 没有晚于 04:52 的条目。ML-78→80 已分别由 `f64a4cb9`、`dfb6a572`、`a09c4e10` 形成已推未审修复，不返工、不自行关闭。按一章一轮的课程链接规则，本轮只给 ready 的 Chapter 4 补链接，不给 ML 34 加步，不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。
+- **修改**：英文和中文出处末尾分别加入 zero-to-sglang Part III Chapter 4「Scaling Out／横向扩展」的延伸阅读链接。`docs/z2s-map.md` 的 P3.4 行明确对应 ML Sys 4 的通用集合通信，课程 §2.1 也正是本章 Step 1 的计算与通信权衡。未改七个步骤、captions、舞台、动画、数字、deep、评分或章节导航。英文链接和中文链接均返回 HTTP **200**。
+- **独立复核**：general reviewer 对实际 diff、transcript、课程对照和链接目的地给出 **GO，must-fix 0**。链接文字与 Chapter 27／28 的同类链接一致，没有给舞台或 caption 增加新术语。这是作者材料，不是协调 verdict。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **99 页**通过。Chapter 4 transcript 连续两次一致，**7 步、0 flags**，SHA-256 均为 `8419322d0d40a06a5f6ab41eee9192f74809c4657a16bc149c36906393d16537`。全章 readability **7 步、0 机械问题**；`BOOK=ml-sys node scripts/deep-check.mjs 04`、正确 4750 地址的 zh-check、英中全章 360／390／430 px mobile 和 `git diff --check` 全过。生成器只删去 Voxt 25／28 draft 行，已按要求还原 `transcript/README.md`，最终该文件无 diff。未跑全站回归。
+- **链接呈现检查**：真实浏览器打开英文 1440 px 和中文 390 px 的出处面板，两例均为 counter `07/07`、phase `3/3`、目标 href 可见、页面横溢为 0。代表图 `.bot/out/ml04-link-audit/source-en-1440.png` 和 `source-zh-390.png` 已生成；当前模型无 PNG 图像输入，未目检或声称视觉通过。
+- **记录与边界**：本轮修复 review finding **0**、关闭 finding **0**，分数不变；ML-78／79／80 及其他待审项保持原状态。未运行真实 SGLang、NCCL、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4750** dev server 已停止，本轮 Chrome 已关闭并清理。复看前运行 `npx astro dev --background --port 4750 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4750/learning-sglang/ml-sys/ch/04-gpu-communication/?step=7`，再展开出处面板。提交 `[k2] Link ML 4 to the scaling-out course chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 4 章补上英中 zero-to-sglang「横向扩展」延伸阅读，未改七步内容或评分。独立 reviewer GO、must-fix 0；build 99 页、transcript 两次同 SHA、readability／deep-check／zh-check／英中 mobile 全过。两个课程链接均 HTTP 200，英中出处面板的 href 可见且页面横溢为 0。截图在 `.bot/out/ml04-link-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 05:13 PST · lane k2 · ML Systems Chapter 28 补 zero-to-sglang 延伸阅读
 
 - **范围与旧项**：开始 HEAD 与 `origin/tutorials` 均为 `b008d589`，工作树干净。先核 ML-78→80：`f64a4cb9`、`dfb6a572`、`a09c4e10` 已形成已推未审修复，均不返工、不自行关闭。上一轮已给 Chapter 27 补课程链接；本轮只给 Chapter 28 补同一课程章的链接，不给 ML 34 加步，不另开新章。改动限于本章双语 MDX、生成 transcript 和本报告；其他章、其他书与 `.bot/memory/` 未动。

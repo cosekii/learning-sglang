@@ -27,6 +27,8 @@ Step 6 uses the chapter's constructed four-position tensors as four Ring chunks.
 
 Step 7 is a symbolic dependent-chain model, not a comparison of measured NVLink and SYS speeds. Two identical four-GPU Ring cards change only edge 1→2, the round-2 transfer. It reuses Step 6's schedule: chunk A moves from GPU 1 to GPU 2, where partial values 3 and 3 become 6. Its added delay `d` shifts later dependent work by `d`; real NCCL overlap and algorithm selection are deliberately not modeled. The closing request question is answered in Chapter 5 Step 1: its constructed `request → HTTP → ready worker` line assigns the service roles, while the public log supports only worker readiness preceding HTTP startup. No Dynamo request is claimed to travel through this chapter's teaching Ring.
 
+Further reading: [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
+
 </details>
 
 <details class="i18n-zh">
@@ -45,5 +47,7 @@ Step 7 is a symbolic dependent-chain model, not a comparison of measured NVLink 
 第 6 步把本章构造的四格张量分成四个 Ring 分块。每轮都写出分块、发送方、接收方、部分结果和持有者。Reduce-Scatter 让 GPU 0、1、2、3 分别留下 B、C、D、A，All-Gather 再转发这些归约块，不再相加。两个阶段和 `2(N−1)` 轮依据 `torch-distributed/readme.md:926-950` 及其 `complete-allreduce.svg`；每卡发送量按「每轮发送一块」的教学日程推导，不是硬件实测。
 
 第 7 步是符号化的相关链模型，不是 NVLink 与 SYS 的实测对比。两张相同的 4-GPU Ring 卡只改变第 2 轮的边 1→2。这里沿用第 6 步的日程：分块 A 从 GPU 1 发到 GPU 2，两个部分和 3 相加得到 6。这条边新增延迟 `d`，后续相关工作也推迟 `d`；真实 NCCL 的重叠和算法选择故意不在本式中展开。章末的请求问题由第 5 章第 1 步回答：构造的 `请求 → HTTP → 就绪 worker` 角色线分清服务角色，公开日志只证明 worker 先 ready、HTTP 后启动，并不表示 Dynamo 请求会经过本章的教学 Ring。
+
+延伸阅读：[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 
 </details>
