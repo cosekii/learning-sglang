@@ -54,8 +54,8 @@
     en: 'One download job brings the model and the small models it needs. A cancel keeps the bytes already here and the next start continues; on the shown job an earlier start cancels at 40 percent and the next start carries it through 70 percent to full, then all eleven files pass their checks. LFS files are checked with SHA-256 and other files with git blob IDs; a mismatch is an error. On a fresh install the job is done only when all nine model files and the two VAD files pass their checks, eleven files in all; once the VAD is already on disk, a later job skips it and covers only the model\'s nine. Two gigabytes must stay free. The 1.24 megabyte Silero voice detector finds speech and rides in the same job.',
     zh: '一个下载任务带来模型和它需要的小模型。取消后已经下到的字节留着，下次接着下；图上的例子里，前一次在 40% 取消，下次从 40% 接着下，经过 70% 到满，最后十一个文件全部校验通过。LFS 文件用 SHA-256 校验，其他文件用 git blob ID，不对就报错。全新安装时，九个模型文件和两个 VAD 文件全部校验通过，共十一个文件，任务才算完成；VAD 已经在磁盘上后，后来的任务就跳过它，只下模型的九个。磁盘上要留 2 GB 空位。1.24 MB 的 Silero 语音检测器负责找出语音，也在同一个任务里。',
   }, {
-    en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Deleting one model runs four events in order: unload the speech server (idle stops now, busy after its use), stop this model\'s download, drop Voxt\'s claim, then remove the files. The file removal runs now and does not wait for the server to exit. With scope This App, Voxt\'s claim is removed and the files are deleted only when no other app claims or loads them. With scope All Apps, the files are deleted even when other apps use them, and a tombstone tells those apps the files are gone. If another app is downloading the model and holds its lock, the delete fails at once with a BusyError that names that app, and nothing is removed. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
-    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除一个模型按顺序做四件事：卸载语音服务器（空闲马上停，忙碌等这次用完）、停下这个模型的下载、去掉 Voxt 的认领、再删文件。删文件马上做，不等服务器退出。选「只删本应用」时，认领去掉，只有当别的应用不再认领或加载时才删文件。选「所有应用一起删」时，别的应用还在用也删，并留一个墓碑告诉它们文件没了。别的应用正在下载它、占着锁时，删除马上失败，BusyError 报出那个应用，什么都没删。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
+    en: 'The model files stay on disk. Using a model starts the speech server, a separate program that loads the model into memory. The Silero voice detector has its own small server. Automatic mode asks the speech server to stop after ten idle minutes; the unload finishes when the process exits. Settings offers 5, 15, 30 or 60 minutes, or keep until quit. The next use starts it again. Deleting one model runs four events in order: unload the speech server (idle stops now, busy after its use), stop Voxt\'s own download, drop Voxt\'s claim, then remove the files. The file removal runs now and does not wait for the server to exit. With scope This App, Voxt\'s claim is removed and the files are deleted only when no other app claims or loads them. With scope All Apps, the files are deleted even when other apps use them, and a tombstone tells those apps the files are gone. If another app is downloading the model and holds its lock, the delete fails at once with a BusyError that names that app, and nothing is removed. A start attempt that is not ready within 180 seconds is killed; if no attempt becomes ready, the first request gets an error instead of text.',
+    zh: '模型文件留在磁盘上。用模型会启动语音服务器，它是把模型读进内存的另一个程序。Silero 语音检测器有自己的小服务器。自动模式在十分钟没有请求后请求服务器停止，卸载在进程退出时才算完成。第一个请求要等服务器就绪，才拿到第一段返回的文字；设置里可以选 5、15、30 或 60 分钟，也可以一直留到退出应用。下次用会再启动。删除一个模型按顺序做四件事：卸载语音服务器（空闲马上停，忙碌等这次用完）、停下 Voxt 自己的下载、去掉 Voxt 的认领、再删文件。删文件马上做，不等服务器退出。选「只删本应用」时，认领去掉，只有当别的应用不再认领或加载时才删文件。选「所有应用一起删」时，别的应用还在用也删，并留一个墓碑告诉它们文件没了。别的应用正在下载它、占着锁时，删除马上失败，BusyError 报出那个应用，什么都没删。一次启动 180 秒还没就绪就被终止；所有尝试都不就绪，第一个请求拿到错误，不是文字。',
   }, {
     en: "Voxt's update list is its signed list of new app versions. A release build with that list lets the updater replace the app bundle while the old version runs; a card then asks for a restart. Until the restart, the helper on disk is the new version, so the app's helper manager refuses to start it. A release build without the list offers a matching DMG or, when none matches, the release page. Development builds have no update route. Neither route touches the model folder.",
     zh: 'Voxt 的更新清单是它签名的新版本清单。发布版有这个清单时，更新器在旧版本运行时替换应用包，然后卡片请用户重启。重启之前，磁盘上的 helper 已经是新版本，应用的 helper 管理器就不启动它。发布版没有这个清单时，提供匹配的 DMG；没有匹配的 DMG 就提供发布页。开发版没有更新路线。两条路都不动模型文件夹。',
@@ -78,7 +78,7 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [660, 610, 700, 880, 730, 640] : [470, 450, 460, 505, 480, 525])[step]);
+  const H = $derived((phone ? [660, 610, 700, 280, 730, 640] : [470, 450, 460, 505, 480, 525])[step]);
 
   const PHASE_COUNTS = [4, 4, 4, 4, 4, 4];
   const PHASE_MS = 900;
@@ -105,7 +105,7 @@
     [{ x: 15, y: 64, w: 270, h: 112 }, { x: 15, y: 64, w: 270, h: 112 }, { x: 15, y: 583, w: 270, h: 44 }, { x: 29, y: 36, w: 246, h: 14 }],
     [{ x: 15, y: 64, w: 270, h: 110 }, { x: 22, y: 241, w: 256, h: 38 }, { x: 22, y: 287, w: 256, h: 56 }, { x: 22, y: 352, w: 256, h: 13 }],
     [{ x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 78, w: 252, h: 98 }, { x: 24, y: 140, w: 252, h: 38 }],
-    [{ x: 15, y: 274, w: 270, h: 190 }, { x: 25, y: 384, w: 250, h: 64 }, { x: 25, y: 384, w: 250, h: 64 }, { x: 25, y: 384, w: 250, h: 64 }],
+    [{ x: 154, y: 42, w: 140, h: 74 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }, { x: 162, y: 86, w: 124, h: 30 }],
     [{ x: 15, y: 64, w: 270, h: 150 }, { x: 15, y: 64, w: 270, h: 150 }, { x: 26, y: 268, w: 248, h: 66 }, { x: 15, y: 576, w: 270, h: 46 }],
     [{ x: 15, y: 64, w: 270, h: 296 }, { x: 15, y: 64, w: 270, h: 92 }, { x: 15, y: 166, w: 270, h: 92 }, { x: 15, y: 268, w: 270, h: 92 }],
   ] : [
@@ -351,8 +351,8 @@
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: models/manager.go, catalog.go.', '出处：models/manager.go、catalog.go。')}</text>
         {/if}
       {:else if step === 3}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t(phone ? 'SERVER LIFE' : "ONE SERVER'S LIFE", '服务器的一生')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('first use · idle wait · unload', '首次使用 · 空闲等待 · 卸载')}</text>
+        <text x={W / 2} y={phone ? 20 : 27} text-anchor="middle" class="title">{t(phone ? 'SERVER LIFE' : "ONE SERVER'S LIFE", '服务器的一生')}</text>
+        <text x={W / 2} y={phone ? 36 : 50} text-anchor="middle" class="subtitle">{t('first use · idle wait · unload', '首次使用 · 空闲等待 · 卸载')}</text>
         {#if !phone}
           <rect x="20" y="72" width="300" height="140" rx="12" fill="var(--bg)" stroke="var(--accent)" />
           <text x="170" y="92" text-anchor="middle" class="label blue">{t('ON DISK', '在磁盘上')}</text>
@@ -396,57 +396,35 @@
           <text x="390" y="350" class="label">{t('ALL APPS', '所有应用一起删')}</text>
           <text x="390" y="372" class="detail">{t('files removed even if other apps use them', '别的应用还在用也删')}</text>
           <text x="390" y="390" class="detail">{t('a tombstone says it is gone', '留个墓碑说文件没了')}</text>
-          <rect x="20" y="410" width="680" height="44" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
+          <rect x="20" y="410" width="680" height="44" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
           <text x="40" y="430" class="label">{t('ANOTHER APP IS DOWNLOADING IT', '别的应用正在下载它')}</text>
           <text x="40" y="448" class="detail">{t('its lock is held → the delete fails at once; BusyError names that app; nothing is removed', '锁被占着 → 删除马上失败；BusyError 报出那个应用；什么都没删')}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或一直留到退出应用。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/local/library.go:72-79, internal/models/claims.go:34-55.', '出处：internal/local/library.go:72-79、internal/models/claims.go:34-55。')}</text>
         {:else}
-          <rect x="15" y="64" width="270" height="170" rx="10" fill="var(--bg)" stroke="var(--accent)" />
-          <text x="150" y="88" text-anchor="middle" class="label blue">{t('ON DISK', '在磁盘上')}</text>
-          <text x="150" y="112" text-anchor="middle" class="detail">{t('the snapshot folder', '快照文件夹')}</text>
-          <text x="150" y="136" text-anchor="middle" class="mono">Qwen3-ASR-1.7B-8bit</text>
-          <text x="150" y="160" text-anchor="middle" class="label">{gb} GB</text>
-          <text x="150" y="186" text-anchor="middle" class="detail">{t('stays after the server exits', '服务器退出后还留着')}</text>
-          <line x1="150" y1="240" x2="150" y2="268" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
-          <rect x="15" y="274" width="270" height="190" rx="10" fill="var(--bg)" stroke="var(--gen)" />
-          <text x="150" y="298" text-anchor="middle" class="label amber">{t('IN MEMORY', '在内存里')}</text>
-          <text x="150" y="322" text-anchor="middle" class="mono">qwen3_asr_server</text>
-          <text x="150" y="346" text-anchor="middle" class="detail">{t('loads the model from the folder', '从文件夹读模型')}</text>
-          <text x="150" y="368" text-anchor="middle" class="detail">{t('VAD has its own small server', 'VAD 有自己的小服务器')}</text>
-          <text x="150" y="394" text-anchor="middle" class="label">{phase === 0 ? t('starting… → ready', '启动中… → 就绪') : phase === 1 ? t(`ready · idle ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} min`, `就绪 · 空闲 ${VOXT_SERVER_IDLE_MINUTES}/${VOXT_SERVER_IDLE_MINUTES} 分钟`) : phase === 2 ? t('stop request sent', '已发停止请求') : t('process exits → memory freed', '进程退出 → 内存释放')}</text>
-          <text x="150" y="420" text-anchor="middle" class="detail">{phase === 0 ? t('files stay on disk', '文件留在磁盘') : phase === 1 ? t('next use → restart', '下次用 → 再启动') : phase === 2 ? t('the process still runs', '进程还在运行') : t('files stay on disk', '文件留在磁盘')}</text>
-          <text x="150" y="444" text-anchor="middle" class={phase === 0 ? 'detail' : 'label amber'}>{phase === 0 ? t('first request · waits for ready', '第一个请求 · 等就绪') : phase === 1 ? t('ready → first text back', '就绪 → 返回第一段文字') : t('request done · idle again', '请求完成 · 又空闲')}</text>
-
-          <text x={W / 2} y="486" text-anchor="middle" class="detail">{t(`No ready in ${VOXT_SERVER_START_TIMEOUT_S} s kills that process.`, `${VOXT_SERVER_START_TIMEOUT_S} 秒还没就绪，那个进程被终止。`)}</text>
-          <text x={W / 2} y="504" text-anchor="middle" class="detail">{t('If no attempt becomes ready, the request errors.', '所有尝试都不就绪，请求才报错。')}</text>
-          <text x="15" y="526" class="label">{t('DELETE ONE MODEL · FOUR EVENTS', '删除一个模型 · 四件事')}</text>
-          <rect x="15" y="538" width="130" height="52" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-          <text x="80" y="558" text-anchor="middle" class="label">{t('1 · UNLOAD', '1 · 卸载')}</text>
-          <text x="80" y="576" text-anchor="middle" class="detail">{t('stop server · idle now', '停服务器 · 空闲马上停')}</text>
-          <rect x="155" y="538" width="130" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="220" y="558" text-anchor="middle" class="label">{t('2 · STOP DOWNLOAD', '2 · 停下载')}</text>
-          <text x="220" y="576" text-anchor="middle" class="detail">{t('Voxt download stops', '停 Voxt 的下载')}</text>
-          <rect x="15" y="598" width="130" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="80" y="618" text-anchor="middle" class="label">{t('3 · DROP CLAIM', '3 · 去认领')}</text>
-          <text x="80" y="636" text-anchor="middle" class="detail">{t('Voxt stops keeping it', 'Voxt 不再留着它')}</text>
-          <rect x="155" y="598" width="130" height="52" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="220" y="618" text-anchor="middle" class="label">{t('4 · REMOVE FILES', '4 · 删文件')}</text>
-          <text x="220" y="636" text-anchor="middle" class="detail">{t('no wait; choice decides', '不等；看选择')}</text>
-          <rect x="15" y="662" width="130" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="30" y="686" class="label blue">{t('THIS APP', '只删本应用')}</text>
-          <text x="30" y="710" class="detail">{t('claim removed', '认领去掉')}</text>
-          <text x="30" y="728" class="detail">{t('files stay if', '别的应用还在用')}</text>
-          <text x="30" y="746" class="detail">{t('another app uses', '文件就留着')}</text>
-          <rect x="155" y="662" width="130" height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
-          <text x="170" y="686" class="label">{t('ALL APPS', '所有应用一起删')}</text>
-          <text x="170" y="710" class="detail">{t('files removed', '别的应用在用')}</text>
-          <text x="170" y="728" class="detail">{t('even if others use', '也删；留个墓碑')}</text>
-          <text x="170" y="746" class="detail">{t('tombstone says gone', '说明文件没了')}</text>
-          <rect x="15" y="778" width="270" height="64" rx="8" fill="var(--eos-soft)" stroke="var(--eos)" />
-          <text x="30" y="800" class="label">{t('ANOTHER APP IS DOWNLOADING IT', '别的应用正在下载它')}</text>
-          <text x="30" y="820" class="detail">{t('its lock is held → delete fails at once', '锁被占着 → 删除马上失败')}</text>
-          <text x="30" y="836" class="detail">{t('nothing removed; BusyError names it', '什么都没删；BusyError 报它')}</text>
+          <rect x="10" y="46" width="132" height="66" rx="10" fill="var(--bg)" stroke="var(--accent)" />
+          <text x="76" y="62" text-anchor="middle" class="label blue">{t('ON DISK', '在磁盘上')}</text>
+          <text x="76" y="80" text-anchor="middle" class="label">{gb} GB</text>
+          <text x="76" y="98" text-anchor="middle" class="detail">{t('stays after exit', '退出后还留着')}</text>
+          <line x1="144" y1="82" x2="154" y2="82" stroke="var(--muted)" stroke-width="2" marker-end="url(#ms-arrow)" />
+          <rect x="158" y="46" width="132" height="66" rx="10" fill="var(--bg)" stroke="var(--gen)" />
+          <text x="224" y="62" text-anchor="middle" class="label amber">{t('IN MEMORY', '在内存里')}</text>
+          <text x="224" y="78" text-anchor="middle" class="mono small">qwen3_asr_server</text>
+          <text x="224" y="94" text-anchor="middle" class="label">{phase === 0 ? t('starting → ready', '启动 → 就绪') : phase === 1 ? t('ready · idle 10/10', '就绪 · 空闲 10/10') : phase === 2 ? t('stop requested', '已请求停止') : t('exits · freed', '退出 · 释放')}</text>
+          <text x="224" y="108" text-anchor="middle" class="detail">{phase === 0 ? t('1st request waits', '第一个请求等') : phase === 1 ? t('1st text back', '拿到第一段') : t('request done', '请求完成')}</text>
+          <text x="150" y="126" text-anchor="middle" class="label">{t('DELETE A MODEL · 4 EVENTS', '删除一个模型 · 4 件事')}</text>
+          <rect x="10" y="136" width="280" height="24" rx="6" fill="var(--gen-soft)" stroke="var(--gen)" />
+          <text x="16" y="152" class="label">{t('1 · UNLOAD', '1 · 卸载')}</text>
+          <text x="290" y="152" text-anchor="end" class="detail">{t('idle now, busy later', '空闲马上停，忙碌等')}</text>
+          <rect x="10" y="162" width="280" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="16" y="178" class="label">{t('2 · STOP DOWNLOAD', '2 · 停下载')}</text>
+          <text x="290" y="178" text-anchor="end" class="detail">{t("Voxt's own download", '停 Voxt 自己的下载')}</text>
+          <rect x="10" y="188" width="280" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="16" y="204" class="label">{t('3 · DROP CLAIM', '3 · 去认领')}</text>
+          <text x="290" y="204" text-anchor="end" class="detail">{t('Voxt stops keeping it', 'Voxt 不再留着它')}</text>
+          <rect x="10" y="214" width="280" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="16" y="230" class="label">{t('4 · REMOVE FILES', '4 · 删文件')}</text>
+          <text x="290" y="230" text-anchor="end" class="detail">{t('now; choice decides', '马上删；看选择')}</text>
           <text x={W / 2} y={H - 28} text-anchor="middle" class="footnote">{t('Settings: 5, 15, 30, 60 min, or keep until quit.', '设置：5、15、30 或 60 分钟，或留到退出应用。')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: local/library.go:72-79, models/claims.go:34-55.', '出处：local/library.go:72-79、models/claims.go:34-55。')}</text>
         {/if}
@@ -613,7 +591,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 94 : step === 3 ? 20 : H - 44) : 20} />
+      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 0 ? H - 94 : step === 3 ? 8 : H - 44) : 20} />
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}

@@ -196,6 +196,7 @@ Step 4 turns from the files to the process that reads them.
 - Two scope cards: **This App** removes Voxt's claim and deletes the files only when no other app claims or loads them. **All Apps** deletes the files even when other apps use them and writes a tombstone that tells those apps the files are gone.
 - Failure strip: another app that is downloading the model holds its repo lock, so the delete fails at once with a `BusyError` that names that app; nothing is removed.
 - One warning line states the start failure boundary: a start attempt that has not said it is ready within 180 s is killed, and if no attempt becomes ready the first request gets an error instead of text.
+- On a phone the stage keeps the two model boxes and the four events; the two scope cards, the BusyError strip and the 180 s start warning are in this deep dive instead, so the stage, caption and controls fit one screen.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.
 

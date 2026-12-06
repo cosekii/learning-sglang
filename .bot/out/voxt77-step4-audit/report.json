@@ -1,0 +1,1496 @@
+{
+  "base": "http://localhost:4321/learning-sglang",
+  "generatedAt": "2026-12-06T19:26:41.336Z",
+  "summary": {
+    "views": 8,
+    "runs": 16,
+    "deepDrawers": 8,
+    "phoneVertical": 12,
+    "failures": 0
+  },
+  "states": [
+    {
+      "name": "en-1440/direct",
+      "minFontCss": 10.53,
+      "svg": {
+        "top": 145.4375,
+        "bottom": 651.75,
+        "height": 506.3125
+      },
+      "caption": {
+        "top": 674.34375,
+        "bottom": 764.8125
+      },
+      "controls": {
+        "top": 664.75,
+        "bottom": 814.40625
+      },
+      "documentHeight": 900,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting… → ready",
+          "focus": {
+            "x": 350,
+            "y": 64,
+            "w": 358,
+            "h": 156
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10 min",
+          "focus": {
+            "x": 361.2806396484375,
+            "y": 121.81324005126953,
+            "w": 335.438720703125,
+            "h": 96.77667999267578
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop request sent",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        },
+        {
+          "phase": 3,
+          "status": "process exits → memory freed",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-1440/previous",
+      "minFontCss": 10.53,
+      "svg": {
+        "top": 145.4375,
+        "bottom": 651.75,
+        "height": 506.3125
+      },
+      "caption": {
+        "top": 674.34375,
+        "bottom": 764.8125
+      },
+      "controls": {
+        "top": 664.75,
+        "bottom": 814.40625
+      },
+      "documentHeight": 900,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 266.0311279296875,
+          "bottom": 280.99224376678467
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting… → ready",
+          "focus": {
+            "x": 350,
+            "y": 64,
+            "w": 358,
+            "h": 156
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10 min",
+          "focus": {
+            "x": 361.2897644042969,
+            "y": 121.86011505126953,
+            "w": 335.4204406738281,
+            "h": 96.72866821289062
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop request sent",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        },
+        {
+          "phase": 3,
+          "status": "process exits → memory freed",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-360/direct",
+      "minFontCss": 10.22,
+      "svg": {
+        "top": 249.71875,
+        "bottom": 551,
+        "height": 301.28125
+      },
+      "caption": {
+        "top": 563.984375,
+        "bottom": 685.78125
+      },
+      "controls": {
+        "top": 557.59375,
+        "bottom": 762.15625
+      },
+      "documentHeight": 845,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 141.77699279785156,
+          "bottom": 154.78809070587158
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 167.77700805664062,
+          "bottom": 180.78810596466064
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 193.77699279785156,
+          "bottom": 206.78809070587158
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 219.77699279785156,
+          "bottom": 232.78809070587158
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting → ready",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10",
+          "focus": {
+            "x": 156.30502319335938,
+            "y": 72.67766571044922,
+            "w": 135.3899383544922,
+            "h": 47.322330474853516
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop requested",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "exits · freed",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-360/previous",
+      "minFontCss": 10.22,
+      "svg": {
+        "top": 249.71875,
+        "bottom": 551,
+        "height": 301.28125
+      },
+      "caption": {
+        "top": 563.984375,
+        "bottom": 685.78125
+      },
+      "controls": {
+        "top": 557.59375,
+        "bottom": 762.15625
+      },
+      "documentHeight": 845,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 141.77699279785156,
+          "bottom": 154.78809070587158
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 167.77700805664062,
+          "bottom": 180.78810596466064
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 193.77699279785156,
+          "bottom": 206.78809070587158
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 219.77699279785156,
+          "bottom": 232.78809070587158
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting → ready",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10",
+          "focus": {
+            "x": 152.51417541503906,
+            "y": 51.827999114990234,
+            "w": 142.9716339111328,
+            "h": 68.1719970703125
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop requested",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "exits · freed",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-390/direct",
+      "minFontCss": 11,
+      "svg": {
+        "top": 249.71875,
+        "bottom": 579,
+        "height": 329.28125
+      },
+      "caption": {
+        "top": 591.984375,
+        "bottom": 713.78125
+      },
+      "controls": {
+        "top": 585.59375,
+        "bottom": 790.15625
+      },
+      "documentHeight": 873,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 140.94561767578125,
+          "bottom": 154.55100917816162
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 166.94561767578125,
+          "bottom": 180.55100917816162
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 192.9456329345703,
+          "bottom": 206.55102443695068
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 218.9456329345703,
+          "bottom": 232.55102443695068
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting → ready",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10",
+          "focus": {
+            "x": 157.2095947265625,
+            "y": 77.65275573730469,
+            "w": 133.580810546875,
+            "h": 42.34724426269531
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop requested",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "exits · freed",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-390/previous",
+      "minFontCss": 11,
+      "svg": {
+        "top": 249.71875,
+        "bottom": 579,
+        "height": 329.28125
+      },
+      "caption": {
+        "top": 591.984375,
+        "bottom": 713.78125
+      },
+      "controls": {
+        "top": 585.59375,
+        "bottom": 790.15625
+      },
+      "documentHeight": 873,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 140.94561767578125,
+          "bottom": 154.55100917816162
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 166.94561767578125,
+          "bottom": 180.55100917816162
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 192.9456329345703,
+          "bottom": 206.55102443695068
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 218.9456329345703,
+          "bottom": 232.55102443695068
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting → ready",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10",
+          "focus": {
+            "x": 152.51417541503906,
+            "y": 51.827999114990234,
+            "w": 142.9716339111328,
+            "h": 68.1719970703125
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop requested",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "exits · freed",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-430/direct",
+      "minFontCss": 11,
+      "svg": {
+        "top": 249.71875,
+        "bottom": 616.34375,
+        "height": 366.625
+      },
+      "caption": {
+        "top": 629.328125,
+        "bottom": 751.125
+      },
+      "controls": {
+        "top": 622.9375,
+        "bottom": 827.5
+      },
+      "documentHeight": 911,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 141.30787658691406,
+          "bottom": 154.29117012023926
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 167.30787658691406,
+          "bottom": 180.29117012023926
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 193.30789184570312,
+          "bottom": 206.29118537902832
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 219.30787658691406,
+          "bottom": 232.29117012023926
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting → ready",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10",
+          "focus": {
+            "x": 156.81822204589844,
+            "y": 75.500244140625,
+            "w": 134.36354064941406,
+            "h": 44.499755859375
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop requested",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "exits · freed",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "en-430/previous",
+      "minFontCss": 11,
+      "svg": {
+        "top": 249.71875,
+        "bottom": 616.34375,
+        "height": 366.625
+      },
+      "caption": {
+        "top": 629.328125,
+        "bottom": 751.125
+      },
+      "controls": {
+        "top": 622.9375,
+        "bottom": 827.5
+      },
+      "documentHeight": 911,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · UNLOAD",
+          "top": 141.30787658691406,
+          "bottom": 154.29117012023926
+        },
+        {
+          "s": "2 · STOP DOWNLOAD",
+          "top": 167.30787658691406,
+          "bottom": 180.29117012023926
+        },
+        {
+          "s": "3 · DROP CLAIM",
+          "top": 193.30789184570312,
+          "bottom": 206.29118537902832
+        },
+        {
+          "s": "4 · REMOVE FILES",
+          "top": 219.30787658691406,
+          "bottom": 232.29117012023926
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "starting → ready",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "ready · idle 10/10",
+          "focus": {
+            "x": 157.2095489501953,
+            "y": 77.65253448486328,
+            "w": 133.58090209960938,
+            "h": 42.347469329833984
+          }
+        },
+        {
+          "phase": 2,
+          "status": "stop requested",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "exits · freed",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-1440/direct",
+      "minFontCss": 11,
+      "svg": {
+        "top": 107.046875,
+        "bottom": 651.75,
+        "height": 544.703125
+      },
+      "caption": {
+        "top": 674.34375,
+        "bottom": 764.8125
+      },
+      "controls": {
+        "top": 664.75,
+        "bottom": 814.40625
+      },
+      "documentHeight": 900,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动中… → 就绪",
+          "focus": {
+            "x": 350,
+            "y": 64,
+            "w": 358,
+            "h": 156
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10 分钟",
+          "focus": {
+            "x": 363.6347351074219,
+            "y": 133.87799072265625,
+            "w": 330.73052978515625,
+            "h": 84.41766357421875
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已发停止请求",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        },
+        {
+          "phase": 3,
+          "status": "进程退出 → 内存释放",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-1440/previous",
+      "minFontCss": 11,
+      "svg": {
+        "top": 107.046875,
+        "bottom": 651.75,
+        "height": 544.703125
+      },
+      "caption": {
+        "top": 674.34375,
+        "bottom": 764.8125
+      },
+      "controls": {
+        "top": 664.75,
+        "bottom": 814.40625
+      },
+      "documentHeight": 900,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 265.94757080078125,
+          "bottom": 280.7813386917114
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动中… → 就绪",
+          "focus": {
+            "x": 350,
+            "y": 64,
+            "w": 358,
+            "h": 156
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10 分钟",
+          "focus": {
+            "x": 363.6347351074219,
+            "y": 133.87799072265625,
+            "w": 330.73052978515625,
+            "h": 84.41766357421875
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已发停止请求",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        },
+        {
+          "phase": 3,
+          "status": "进程退出 → 内存释放",
+          "focus": {
+            "x": 366,
+            "y": 146,
+            "w": 326,
+            "h": 72
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-360/direct",
+      "minFontCss": 10.22,
+      "svg": {
+        "top": 226.015625,
+        "bottom": 549.65625,
+        "height": 323.640625
+      },
+      "caption": {
+        "top": 562.640625,
+        "bottom": 684.4375
+      },
+      "controls": {
+        "top": 556.25,
+        "bottom": 760.8125
+      },
+      "documentHeight": 844,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 141.77734375,
+          "bottom": 154.787992477417
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 167.77734375,
+          "bottom": 180.787992477417
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 193.77735900878906,
+          "bottom": 206.78800773620605
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 219.77734375,
+          "bottom": 232.787992477417
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动 → 就绪",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10",
+          "focus": {
+            "x": 153.7456817626953,
+            "y": 58.60128402709961,
+            "w": 140.5086212158203,
+            "h": 61.39871597290039
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已请求停止",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "退出 · 释放",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-360/previous",
+      "minFontCss": 10.22,
+      "svg": {
+        "top": 226.015625,
+        "bottom": 549.65625,
+        "height": 323.640625
+      },
+      "caption": {
+        "top": 562.640625,
+        "bottom": 684.4375
+      },
+      "controls": {
+        "top": 556.25,
+        "bottom": 760.8125
+      },
+      "documentHeight": 844,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 141.77734375,
+          "bottom": 154.787992477417
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 167.77734375,
+          "bottom": 180.787992477417
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 193.77735900878906,
+          "bottom": 206.78800773620605
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 219.77734375,
+          "bottom": 232.787992477417
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动 → 就绪",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10",
+          "focus": {
+            "x": 157.504638671875,
+            "y": 79.27555084228516,
+            "w": 132.99070739746094,
+            "h": 40.724449157714844
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已请求停止",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "退出 · 释放",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-390/direct",
+      "minFontCss": 11,
+      "svg": {
+        "top": 212.015625,
+        "bottom": 549.65625,
+        "height": 337.640625
+      },
+      "caption": {
+        "top": 562.640625,
+        "bottom": 684.4375
+      },
+      "controls": {
+        "top": 556.25,
+        "bottom": 760.8125
+      },
+      "documentHeight": 844,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 140.9459686279297,
+          "bottom": 154.55092811584473
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 166.94598388671875,
+          "bottom": 180.5509433746338
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 192.9459686279297,
+          "bottom": 206.55092811584473
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 218.9459686279297,
+          "bottom": 232.55092811584473
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动 → 就绪",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10",
+          "focus": {
+            "x": 155.64337158203125,
+            "y": 69.03851318359375,
+            "w": 136.71327209472656,
+            "h": 50.961490631103516
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已请求停止",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "退出 · 释放",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-390/previous",
+      "minFontCss": 11,
+      "svg": {
+        "top": 212.015625,
+        "bottom": 549.65625,
+        "height": 337.640625
+      },
+      "caption": {
+        "top": 562.640625,
+        "bottom": 684.4375
+      },
+      "controls": {
+        "top": 556.25,
+        "bottom": 760.8125
+      },
+      "documentHeight": 844,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 140.9459686279297,
+          "bottom": 154.55092811584473
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 166.94598388671875,
+          "bottom": 180.5509433746338
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 192.9459686279297,
+          "bottom": 206.55092811584473
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 218.9459686279297,
+          "bottom": 232.55092811584473
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动 → 就绪",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10",
+          "focus": {
+            "x": 156.3058624267578,
+            "y": 72.6822738647461,
+            "w": 135.3882598876953,
+            "h": 47.317726135253906
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已请求停止",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "退出 · 释放",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-430/direct",
+      "minFontCss": 11,
+      "svg": {
+        "top": 203.65625,
+        "bottom": 570.28125,
+        "height": 366.625
+      },
+      "caption": {
+        "top": 583.265625,
+        "bottom": 705.0625
+      },
+      "controls": {
+        "top": 576.875,
+        "bottom": 781.4375
+      },
+      "documentHeight": 865,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 141.30787658691406,
+          "bottom": 154.29117012023926
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 167.30787658691406,
+          "bottom": 180.29117012023926
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 193.30789184570312,
+          "bottom": 206.29118537902832
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 219.30787658691406,
+          "bottom": 232.29117012023926
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动 → 就绪",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10",
+          "focus": {
+            "x": 152.5167694091797,
+            "y": 51.842262268066406,
+            "w": 142.96644592285156,
+            "h": 68.1577377319336
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已请求停止",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "退出 · 释放",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    },
+    {
+      "name": "zh-430/previous",
+      "minFontCss": 11,
+      "svg": {
+        "top": 203.65625,
+        "bottom": 570.28125,
+        "height": 366.625
+      },
+      "caption": {
+        "top": 583.265625,
+        "bottom": 705.0625
+      },
+      "controls": {
+        "top": 576.875,
+        "bottom": 781.4375
+      },
+      "documentHeight": 865,
+      "counter": "04 / 06",
+      "events": [
+        {
+          "s": "1 · 卸载",
+          "top": 141.30787658691406,
+          "bottom": 154.29117012023926
+        },
+        {
+          "s": "2 · 停下载",
+          "top": 167.30787658691406,
+          "bottom": 180.29117012023926
+        },
+        {
+          "s": "3 · 去认领",
+          "top": 193.30789184570312,
+          "bottom": 206.29118537902832
+        },
+        {
+          "s": "4 · 删文件",
+          "top": 219.30787658691406,
+          "bottom": 232.29117012023926
+        }
+      ],
+      "phases": [
+        {
+          "phase": 0,
+          "status": "启动 → 就绪",
+          "focus": {
+            "x": 150,
+            "y": 38,
+            "w": 148,
+            "h": 82
+          }
+        },
+        {
+          "phase": 1,
+          "status": "就绪 · 空闲 10/10",
+          "focus": {
+            "x": 157.2109375,
+            "y": 77.6601791381836,
+            "w": 133.57810974121094,
+            "h": 42.33981704711914
+          }
+        },
+        {
+          "phase": 2,
+          "status": "已请求停止",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        },
+        {
+          "phase": 3,
+          "status": "退出 · 释放",
+          "focus": {
+            "x": 158,
+            "y": 82,
+            "w": 132,
+            "h": 38
+          }
+        }
+      ]
+    }
+  ],
+  "deepStates": [
+    {
+      "name": "en-1440",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 789.25,
+      "captionLines": 3,
+      "minSvgFont": 10.527289603960396
+    },
+    {
+      "name": "en-360",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 394.640625,
+      "captionLines": 5,
+      "minSvgFont": 10.222042410714286
+    },
+    {
+      "name": "en-390",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 394.640625,
+      "captionLines": 5,
+      "minSvgFont": 11.000004717633928
+    },
+    {
+      "name": "en-430",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 394.640625,
+      "captionLines": 5,
+      "minSvgFont": 10.99999390625
+    },
+    {
+      "name": "zh-1440",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 789.25,
+      "captionLines": 3,
+      "minSvgFont": 10.999982988861387
+    },
+    {
+      "name": "zh-360",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 394.640625,
+      "captionLines": 5,
+      "minSvgFont": 10.222395833333332
+    },
+    {
+      "name": "zh-390",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 394.640625,
+      "captionLines": 5,
+      "minSvgFont": 10.999999885416667
+    },
+    {
+      "name": "zh-430",
+      "expanded": "true",
+      "open": true,
+      "focusIn": true,
+      "activeTag": "BUTTON",
+      "activeClass": "close svelte-fsbqf0",
+      "bodyOverflow": 0,
+      "docOverflow": 0,
+      "tableOverflow": [
+        0,
+        0,
+        0
+      ],
+      "katexOverflow": [],
+      "bodyHeight": 394.640625,
+      "captionLines": 5,
+      "minSvgFont": 10.99999390625
+    }
+  ],
+  "failures": []
+}

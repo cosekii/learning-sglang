@@ -1,3 +1,18 @@
+## 2026-12-06 11:30 PST · lane d · Voxt-77 复核整改：手机纵向预算、颜色语义、ARIA 与审计矩阵
+
+- **范围**：在 `548011c8` 之上只修复审指出的四点，不扩到 Voxt-78、不改其他章／书／第 1 本受保护英文。开始 HEAD 与 `origin/tutorials` 均为 `548011c8`，工作树干净。本轮仍交付 **Voxt-77 作者修复材料**，finding 保持开放等协调复审。
+- **(1) 手机纵向预算**：第 4 步手机 H 由 880 压到 **280**，顶部只留 ON DISK／IN MEMORY 两张小卡，删除图收成四行「事件名 + 一句结果」，把两张范围卡、BusyError 条和 180 秒启动提示移入 **deep**（双语 deep 已写明手机省略与替代入口），不再靠缩小字号压高。实测 zh 390×844：svg top **212.0**、height **337.6**、bottom **549.7**、caption top **562.6**、controls top **556.3**、controls bottom **760.8**、document height **844**；英中 360／390／430 的 controls bottom 全部 ≤ **828**，四个事件标签都在首屏内。EVAL.md:165 的「核心输入、当前路径、caption、controls 同一阅读上下文」成立。
+- **(2) 颜色一义**：BusyError 条从 `--eos-soft`／`--eos` 改为中性 `var(--bg)`＋`var(--muted)` 虚线，只表示「另一条失败支路」；本步的红色只剩 `motion-focus` 一处，表示「当前变化对象」，不再一色两义。
+- **(3) ARIA 对齐**：双语 aria 里的「stop this model's download」／「停下这个模型的下载」改为「stop Voxt's own download」／「停下 Voxt 自己的下载」，与舞台和 deep 的「Voxt 自己的下载」一致，不与 BusyError 里另一个应用的下载混淆。
+- **(4) 审计矩阵**：新 `.bot/out/voxt77-step4-audit.mjs` 覆盖 **8 个语言×视口组合（en／zh × 1440、360、390、430）× 2 个入口（`?step=4` 直达、`?step=3` 按 →）= 16 次运行**；每次等 hydration、核对 counter `04 / 06` 与 `data-animation-step=3`，采集 **四个不同相位** 的状态文字与 focus bbox，断言每相变化对象在 focus 内；检查文字出界、文字越出所属卡片、文字重叠、可见字号 ≥ **10 CSS px**。另对 8 个视口打开 deep：断言 `aria-expanded=true`、焦点进入面板、`.deep-body` 与 document 横溢 ≤1、表格／KaTeX 不撑宽，桌面另测 caption ≤3 行与可见 SVG 字号 ≥10；Escape 关闭并把焦点还给 Deep dive。**failures=0，进程以 0 退出**；`report.json` 含各组合的 svg／caption／controls／document 数值。
+- **R1–R6 作者评分卡（仅第 4 步，作者估计，不代替协调分）**：R1 复述「用模型会启动服务器，空闲十分钟请求停止；删一个模型先卸载、停下载、去掉认领，再按选择删文件。」— **1/2**（复述里「认领」仍是半术语）。R2 一步一件新事 **1/2**（服务器一生是上轮内容，本步新增删除链）。R3 新词大白话 **2/2**（claim／tombstone／lock／BusyError 在同屏或 deep 有白话；手机省略的范围卡在 deep 里解释）。R4 句子短 **2/2**。R5 数字有感觉 **2/2**（2.47 GB 对 280 MB 的 9 倍沿用第 1 步）。R6 动画跟得上 **2/2**（四个相位各改一次 IN MEMORY 状态文字，focus 跟随）。合计作者估计 **R1–R5 8/10、R6 2/2**；**未做真实小学生冷读，洞数未记**。
+- **硬门（最终树）**：`npm run build` **100 页**通过；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**；第 4 步 readability **0**；`deep-check 11`、`zh-check 11` 全过；英文章级、中文整章、中文第 4 步三宽度 `mobile` 均 no layout breaks；`git diff --check` 通过。
+- **证据边界**：当前模型无 PNG 图像输入，未目检截图，视觉冷读与主人验收仍未做；结论来自 pinned 源码、最终 transcript、真实 DOM、审计矩阵和独立复审。未运行真实 Voxt、模型、GPU、CI。复看：`npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=4`。下一单元按 direction 接 **Voxt-78**。
+
+**本轮总结（≤5 行）**：lane d 按复审修 Voxt-77：手机第 4 步压到 H=280，删去 alternatives 让舞台／caption／控件同屏（zh 390 controls bottom 760.8 < 844），BusyError 改中性虚线让红色只表 focus，ARIA 改成「Voxt 自己的下载」。新增 16 次运行 × 四相位的语言／视口／入口矩阵与 8 次 drawer 审计，failures=0、非零失败即退出；report.json 记录各视口的 svg／caption／controls／document。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过。R1–R6 作者估计 R1–R5 8/10、R6 2/2；真实冷读与视觉验收仍未做，Voxt-77 不自行关闭，下一项 Voxt-78。
+
+---
+
 ## 2026-12-06 11:15 PST · lane d · Voxt-77：Chapter 11 Step 4 画清删除的四件事、两种范围与 BusyError
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `6d61c5b7`，工作树干净。按 direction 只修 P1 **Voxt-77**，不返工已推的 Voxt-74／75／76（`79430291／3799f4e9／0f63e306／91870698／3af5d700`），不提前做 Voxt-78～83，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Voxt-77 保持开放，等协调固定复审。
