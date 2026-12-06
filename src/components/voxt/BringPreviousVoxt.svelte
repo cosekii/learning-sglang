@@ -37,8 +37,8 @@
     captionZh: '资料库和上一版 Voxt 的数据都能搬了。这些话一共攒下了什么？',
   }];
   const ariaLabels = [{
-    en: 'The picture builds in order: Voxt 2 is a different app from Voxt 1.x, so Applications holds two bundles with different ids. Each app has its own home. Voxt 1.x keeps its data in its own macOS container as voxt.sqlite; Voxt 2 has its own data folder, empty until an import. Replacing the app in Applications swaps only the app: the old container is not touched. The closing question asks how Voxt 2 reads a folder macOS keeps closed.',
-    zh: '画面按顺序形成：Voxt 2 是和 Voxt 1.x 不同的 app，所以「应用程序」里有两个不同编号的程序。每个 app 有自己的家。Voxt 1.x 的数据在它自己的 macOS 容器里，是一个 voxt.sqlite；Voxt 2 有自己的数据文件夹，导入之前是空的。在「应用程序」里换掉 app，只换 app：旧容器不动。收尾问题问：macOS 把文件夹关着，Voxt 2 怎么读。',
+    en: 'The picture builds in order: Voxt 2 is a different app from Voxt 1.x, so Applications holds two bundles with different ids. Each app has its own home. Voxt 1.x keeps its data in its own macOS container as voxt.sqlite; Voxt 2 has its own data folder, empty until an import. Replacing the app in Applications swaps only the app: the old container is not touched. That container is closed to other apps, but a same-team build reads it directly and other builds get one folder pick. The closing question asks whether Voxt 2 reads it directly or picks it once.',
+    zh: '画面按顺序形成：Voxt 2 是和 Voxt 1.x 不同的 app，所以「应用程序」里有两个不同编号的程序。每个 app 有自己的家。Voxt 1.x 的数据在它自己的 macOS 容器里，是一个 voxt.sqlite；Voxt 2 有自己的数据文件夹，导入之前是空的。在「应用程序」里换掉 app，只换 app：旧容器不动。这个容器对别的 app 关着，但同签名的版本能直接读，别的版本要点一次文件夹。收尾问题问：Voxt 2 是直接读，还是选一次。',
   }, {
     en: 'The picture builds in order: the setup guide shows a card, The previous Voxt is on this Mac, with its Import from Voxt 1.x button. A same-team build opens the old database and reads a byte, so it needs no panel and opens it read-only. Any other build cannot read it, so macOS asks for one folder pick, already preset on the old container; that pick is the consent. Either way the database opens read-only with its -wal and -shm, so nothing in the old app changes. The closing question asks what comes over and under what names.',
     zh: '画面按顺序形成：设置引导显示一张卡片，「上一版 Voxt 在这台 Mac 上」，带「从 Voxt 1.x 导入」按钮。同签名的版本直接打开旧数据库读一个字节，所以不用面板，只读打开。别的版本读不到，macOS 就要选一次文件夹，面板已经停在旧容器上；这一次选择就是同意。两种都只读打开 voxt.sqlite，连同它的 -wal 和 -shm，旧 app 里什么都不变。收尾问题问：什么搬过来、用什么名字。',
@@ -144,14 +144,14 @@
           <rect x="370" y="176" width="330" height="180" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
           <text x="390" y="200" class="label muted">{t('VOXT 2 · ITS OWN DATA FOLDER', 'VOXT 2 · 它自己的数据文件夹')}</text>
           <text x="390" y="226" class="detail">{t('empty until an import', '导入之前是空的')}</text>
-          <text x="390" y="252" class="detail">{t('no permission to the old one', '打不开旧的那个')}</text>
+          <text x="390" y="252" class="detail">{t('same team reads it · others pick once', '同签名能读 · 别的要点一次')}</text>
           {#if phase >= 2}
             <rect x="20" y="368" width="680" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="40" y="392" class="label">{t("WHAT REPLACE DOES", '「替换」做了什么')}</text>
             <text x="40" y="416" class="detail">{t('swaps the .app only — the old data is not moved, copied or written', '只换 .app —— 旧数据不搬、不复制、不写')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="478" text-anchor="middle" class="cut">{t('how does Voxt 2 read a folder macOS keeps closed?', 'macOS 把文件夹关着，Voxt 2 怎么读？')}</text>
+            <text x={W / 2} y="478" text-anchor="middle" class="cut">{t('how does Voxt 2 get in: directly, or one pick?', 'Voxt 2 怎么进去：直接读，还是选一次？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: docs/voxt-migration.md; legacy_import.go.', '出处：docs/voxt-migration.md；legacy_import.go。')}</text>
         {:else}
@@ -171,7 +171,7 @@
           <rect x="15" y="292" width="270" height="96" rx="10" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 5" />
           <text x="30" y="314" class="label muted">{t('VOXT 2 · ITS DATA FOLDER', 'VOXT 2 · 它的数据文件夹')}</text>
           <text x="30" y="338" class="detail">{t('empty until an import', '导入之前是空的')}</text>
-          <text x="30" y="362" class="detail">{t('no permission to the old one', '打不开旧的那个')}</text>
+          <text x="30" y="362" class="detail">{t('same team reads it · others pick', '同签名能读 · 别的要选')}</text>
           {#if phase >= 2}
             <rect x="15" y="414" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--fg)" />
             <text x="30" y="438" class="label">{t('WHAT REPLACE DOES', '「替换」做了什么')}</text>
@@ -180,7 +180,7 @@
             <text x="30" y="504" class="detail">{t('copied or written', '也不写')}</text>
           {/if}
           {#if phase >= 3}
-            <text x={W / 2} y="552" text-anchor="middle" class="cut">{t('how does it read a closed folder?', '关着的文件夹怎么读？')}</text>
+            <text x={W / 2} y="552" text-anchor="middle" class="cut">{t('directly, or one pick?', '直接读，还是选一次？')}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: docs/voxt-migration.md.', '出处：docs/voxt-migration.md。')}</text>
         {/if}

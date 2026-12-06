@@ -6,9 +6,9 @@
 
 - **In Applications** holds two bundles, `Voxt 1.x · com.voxt.Voxt` and `Voxt 2 · dev.hehehai.voxtnew`, signed by the same team.
 - **Voxt 1.x · its own container**: `…/Containers/com.voxt.Voxt`, with `voxt.sqlite`, the dictionary and history, and the recordings beside it. Once Replace is shown, it is marked "stays untouched".
-- **Voxt 2 · its own data folder**: empty until an import, and with no permission to the old one.
+- **Voxt 2 · its own data folder**: empty until an import. The old container is closed to other apps, but a same-team build reads it directly and other builds get one pick.
 - **What Replace does**: swaps the `.app` only — the old data is not moved, copied or written.
-- Closing question: how does Voxt 2 read a folder macOS keeps closed?
+- Closing question: does Voxt 2 read that folder directly, or pick it once?
 
 ### In code
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06T10:37:38.152Z",
+  "generated": "2026-12-06T10:46:36.742Z",
   "runs": [
     {
       "combo": "en-1440",
@@ -122,7 +122,218 @@
             "loops"
           ]
         }
-      }
+      },
+      "step1": {
+        "texts": [
+          "TWO APPS, TWO HOMES",
+          "replacing the app does not move the data",
+          "IN APPLICATIONS",
+          "Voxt 1.x · com.voxt.Voxt",
+          "Voxt 2 · dev.hehehai.voxtnew",
+          "two apps",
+          "same maker",
+          "app",
+          "VOXT 1.x · ITS OWN CONTAINER",
+          "…/Containers/com.voxt.Voxt",
+          "voxt.sqlite",
+          "dictionary · history",
+          "recordings beside it",
+          "stays untouched",
+          "VOXT 2 · ITS OWN DATA FOLDER",
+          "empty until an import",
+          "same team reads it · others pick once",
+          "WHAT REPLACE DOES",
+          "swaps the .app only — the old data is not moved, copied or written",
+          "how does Voxt 2 get in: directly, or one pick?",
+          "Sources: docs/voxt-migration.md; legacy_import.go.",
+          "loops"
+        ],
+        "caption": "Voxt 2 is a different app from 1.x. Replacing the app in Applications leaves the old data where it was."
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 10.141852678571428
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 10.141852678571428
+    },
+    {
+      "combo": "en-1440-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "OTHER SIGNATURE / EPERM",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "OTHER SIGNATURE / EPERM",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "legacyReadable: cannot read it",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "legacyReadable: cannot read it",
+            "open panel, preset on Data/Library",
+            "that pick is the consent",
+            "then open read-only",
+            "BOTH END THE SAME · READ-ONLY",
+            "voxt.sqlite with its -wal and -shm · nothing in the old app changes",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "caption": "A same-team build opens the old database without asking. Any other build gets one folder pick as consent; both read it read-only.",
+          "texts": [
+            "READ WITHOUT ASKING, ELSE ONE PICK",
+            "the panel appears only when this build cannot read",
+            "SETUP GUIDE · THE CARD",
+            "The previous Voxt is on this Mac · Import from Voxt 1.x",
+            "MAIN PATH · SAME TEAM",
+            "legacyReadable: open voxt.sqlite, read 1 byte",
+            "it reads without asking",
+            "open read-only · no panel",
+            "OTHER SIGNATURE / EPERM",
+            "legacyReadable: cannot read it",
+            "open panel, preset on Data/Library",
+            "that pick is the consent",
+            "then open read-only",
+            "BOTH END THE SAME · READ-ONLY",
+            "voxt.sqlite with its -wal and -shm · nothing in the old app changes",
+            "what comes over, and under what names?",
+            "Sources: legacy_import.go (legacyReadable, importLegacy); onboarding_steps.go.",
+            "loops"
+          ]
+        }
+      },
+      "step1": {
+        "texts": [
+          "TWO APPS, TWO HOMES",
+          "replacing the app does not move the data",
+          "IN APPLICATIONS",
+          "Voxt 1.x · com.voxt.Voxt",
+          "Voxt 2 · dev.hehehai.voxtnew",
+          "two apps",
+          "same maker",
+          "app",
+          "VOXT 1.x · ITS OWN CONTAINER",
+          "…/Containers/com.voxt.Voxt",
+          "voxt.sqlite",
+          "dictionary · history",
+          "recordings beside it",
+          "stays untouched",
+          "VOXT 2 · ITS OWN DATA FOLDER",
+          "empty until an import",
+          "same team reads it · others pick once",
+          "WHAT REPLACE DOES",
+          "swaps the .app only — the old data is not moved, copied or written",
+          "how does Voxt 2 get in: directly, or one pick?",
+          "Sources: docs/voxt-migration.md; legacy_import.go.",
+          "loops"
+        ],
+        "caption": "Voxt 2 is a different app from 1.x. Replacing the app in Applications leaves the old data where it was."
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 10.141852678571428
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 10.141852678571428
     },
     {
       "combo": "zh-1440",
@@ -245,7 +456,218 @@
             "循环"
           ]
         }
-      }
+      },
+      "step1": {
+        "texts": [
+          "两个 app，两个家",
+          "换掉 app，不会搬动数据",
+          "「应用程序」里",
+          "Voxt 1.x · com.voxt.Voxt",
+          "Voxt 2 · dev.hehehai.voxtnew",
+          "两个 app",
+          "同一个作者",
+          "app",
+          "VOXT 1.x · 它自己的容器",
+          "…/Containers/com.voxt.Voxt",
+          "voxt.sqlite",
+          "词典 · 历史",
+          "录音在旁边",
+          "原样不动",
+          "VOXT 2 · 它自己的数据文件夹",
+          "导入之前是空的",
+          "同签名能读 · 别的要点一次",
+          "「替换」做了什么",
+          "只换 .app —— 旧数据不搬、不复制、不写",
+          "Voxt 2 怎么进去：直接读，还是选一次？",
+          "出处：docs/voxt-migration.md；legacy_import.go。",
+          "循环"
+        ],
+        "caption": "Voxt 2 是和 1.x 不同的 app。在「应用程序」里换掉 app，旧数据还留在原地。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 11.000009667968751
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 11.000009667968751
+    },
+    {
+      "combo": "zh-1440-prev",
+      "failures": [],
+      "phases": {
+        "0": {
+          "phase": 0,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "1": {
+          "phase": 1,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "2": {
+          "phase": 2,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "3": {
+          "phase": 3,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "4": {
+          "phase": 4,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "打开面板，已经停在 Data/Library",
+            "这次选择就是同意",
+            "然后只读打开",
+            "两种结果相同 · 只读",
+            "voxt.sqlite 连同 -wal、-shm · 旧 app 里什么都不变",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        },
+        "5": {
+          "phase": 5,
+          "finalPhase": 5,
+          "caption": "同签名的版本不用问，直接打开旧数据库。别的版本要点一次文件夹作为同意；两种都只读打开。",
+          "texts": [
+            "能直接读就直接读，否则选一次",
+            "只有这个版本读不了时才弹面板",
+            "设置引导 · 那张卡片",
+            "上一版 Voxt 在这台 Mac 上 · 从 Voxt 1.x 导入",
+            "主路径 · 同签名",
+            "legacyReadable：打开 voxt.sqlite，读 1 个字节",
+            "读得到，不用问",
+            "只读打开 · 不弹面板",
+            "别的签名 / EPERM",
+            "legacyReadable：读不到",
+            "打开面板，已经停在 Data/Library",
+            "这次选择就是同意",
+            "然后只读打开",
+            "两种结果相同 · 只读",
+            "voxt.sqlite 连同 -wal、-shm · 旧 app 里什么都不变",
+            "什么搬过来，用什么名字？",
+            "出处：legacy_import.go（legacyReadable、importLegacy）；onboarding_steps.go。",
+            "循环"
+          ]
+        }
+      },
+      "step1": {
+        "texts": [
+          "两个 app，两个家",
+          "换掉 app，不会搬动数据",
+          "「应用程序」里",
+          "Voxt 1.x · com.voxt.Voxt",
+          "Voxt 2 · dev.hehehai.voxtnew",
+          "两个 app",
+          "同一个作者",
+          "app",
+          "VOXT 1.x · 它自己的容器",
+          "…/Containers/com.voxt.Voxt",
+          "voxt.sqlite",
+          "词典 · 历史",
+          "录音在旁边",
+          "原样不动",
+          "VOXT 2 · 它自己的数据文件夹",
+          "导入之前是空的",
+          "同签名能读 · 别的要点一次",
+          "「替换」做了什么",
+          "只换 .app —— 旧数据不搬、不复制、不写",
+          "Voxt 2 怎么进去：直接读，还是选一次？",
+          "出处：docs/voxt-migration.md；legacy_import.go。",
+          "循环"
+        ],
+        "caption": "Voxt 2 是和 1.x 不同的 app。在「应用程序」里换掉 app，旧数据还留在原地。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "captionHeight": 60.28125,
+          "captionBox": 90.46875,
+          "minFontPx": 11.000009667968751
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 11.000009667968751
     },
     {
       "combo": "zh-390",
@@ -376,7 +798,49 @@
             "循环"
           ]
         }
-      }
+      },
+      "step1": {
+        "texts": [
+          "两个 app，两个家",
+          "换掉 app，不会搬动数据",
+          "「应用程序」里",
+          "Voxt 1.x · com.voxt.Voxt",
+          "Voxt 2 · dev.hehehai.voxtnew",
+          "app",
+          "VOXT 1.x · 它的容器",
+          "Containers/com.voxt.Voxt",
+          "voxt.sqlite · 词典 · 历史",
+          "原样不动",
+          "VOXT 2 · 它的数据文件夹",
+          "导入之前是空的",
+          "同签名能读 · 别的要选",
+          "「替换」做了什么",
+          "只换 .app ——",
+          "旧数据不搬、不复制、",
+          "也不写",
+          "直接读，还是选一次？",
+          "出处：docs/voxt-migration.md。",
+          "循环"
+        ],
+        "caption": "Voxt 2 是和 1.x 不同的 app。在「应用程序」里换掉 app，旧数据还留在原地。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "captionHeight": 48.6875,
+          "captionBox": 121.796875,
+          "minFontPx": 10.999999885416667
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 10.999999885416667
     },
     {
       "combo": "zh-390-prev",
@@ -507,7 +971,49 @@
             "循环"
           ]
         }
-      }
+      },
+      "step1": {
+        "texts": [
+          "两个 app，两个家",
+          "换掉 app，不会搬动数据",
+          "「应用程序」里",
+          "Voxt 1.x · com.voxt.Voxt",
+          "Voxt 2 · dev.hehehai.voxtnew",
+          "app",
+          "VOXT 1.x · 它的容器",
+          "Containers/com.voxt.Voxt",
+          "voxt.sqlite · 词典 · 历史",
+          "原样不动",
+          "VOXT 2 · 它的数据文件夹",
+          "导入之前是空的",
+          "同签名能读 · 别的要选",
+          "「替换」做了什么",
+          "只换 .app ——",
+          "旧数据不搬、不复制、",
+          "也不写",
+          "直接读，还是选一次？",
+          "出处：docs/voxt-migration.md。",
+          "循环"
+        ],
+        "caption": "Voxt 2 是和 1.x 不同的 app。在「应用程序」里换掉 app，旧数据还留在原地。"
+      },
+      "drawer": {
+        "open": {
+          "open": true,
+          "ariaExpanded": "true",
+          "focusInside": true,
+          "drawerOverflow": 0,
+          "captionHeight": 48.6875,
+          "captionBox": 121.796875,
+          "minFontPx": 10.999999885416667
+        },
+        "closed": {
+          "open": false,
+          "ariaExpanded": "false",
+          "focusBack": true
+        }
+      },
+      "minFontPx": 10.999999885416667
     }
   ],
   "failures": []
