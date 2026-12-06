@@ -42,8 +42,8 @@
     caption: 'The Markdown export groups rows by day. Each line has time, app and text.',
     captionZh: 'Markdown 导出按天分组。每行只有时间、应用和文字。',
   }, {
-    caption: 'Clear history deletes every row. On success, it removes the recordings and rewrites the file so the text is gone.',
-    captionZh: '清除历史删掉每条记录。成功时，它删掉录音，并重写文件让文字消失。',
+    caption: 'Clear history deletes every row, then rewrites the file and removes the recordings. If a recording cannot be removed, it stays and the app shows an error.',
+    captionZh: '清除历史删掉每条记录，再重写文件、删掉录音。某段录音删不掉时，它留下，应用弹出错误。',
   }, {
     caption: 'The access switch opens one logged command. Programs running as you can still open the database directly.',
     captionZh: '访问开关只开一条会记账的命令。你账户里的程序仍能直接打开数据库。',
@@ -73,8 +73,8 @@
     en: 'The picture builds in order: an empty document box appears, then the day heading, then the first entry line grows in place from its time to its app to its full text, the other two lines arrive, and finally the lines listing what a Markdown file and both formats never write.',
     zh: '画面按顺序形成：先出现空的文档框，再出现日标题，第一行记录在原地从时间加起，再加应用，再到完整文字；另外两行随后到达；最后出现 Markdown 不写和两种格式都不写的几行。',
   }, {
-    en: 'The picture builds in order: three history rows and a Clear history button appear; a Clear history? confirmation offers Cancel and Delete history; the rows become dashed outlines and Deleted 3 entries; the freed page and change log inside voxtnew.db show deleted text, then three actions merge the search index, rewrite the file and empty the change log, leaving them empty; the separate recordings folder loses its three files; and a failure branch shows the freed page and change log still holding deleted text, one recording kept and a Could not clear the history toast.',
-    zh: '画面按顺序形成：先出现三条历史记录和一个「清除历史」按钮；「清除历史？」的确认带「取消」和「删除历史」；三条记录变成虚线空框并提示「已删除 3 条」；voxtnew.db 里的空出来的页和改动小本子先显示删掉的文字，随后三步合并搜索索引、重写文件、清空小本子，让它们变空；单独的录音文件夹里的三段录音被删；最后失败分支显示空页和小本子仍留着删掉的文字、一段录音留下，并弹出「无法清除历史」。',
+    en: 'The picture builds in order: three history rows and a Clear history button appear; a Clear history? confirmation offers Cancel and Delete history; the rows become dashed outlines; the freed page and change log inside voxtnew.db show deleted text, then three actions merge the search index, rewrite the file and empty the change log, leaving them empty; the recordings folder loses its three files and a Deleted 3 entries toast appears; then a separate failure shows the rows already gone and the file already empty, but one recording kept and a Could not clear the history toast instead. A failed rewrite is only logged, not shown as a toast.',
+    zh: '画面按顺序形成：先出现三条历史记录和一个「清除历史」按钮；「清除历史？」的确认带「取消」和「删除历史」；三条记录变成虚线空框；voxtnew.db 里的空出来的页和改动小本子先显示删掉的文字，随后三步合并搜索索引、重写文件、清空小本子，让它们变空；单独的录音文件夹里的三段录音被删，并弹出「已删除 3 条」；随后另起一个失败分支：记录已经删掉、文件也已经变空，但一段录音留下，弹出的改为「无法清除历史」。重写失败只记日志，不弹提示。',
   }, {
     en: 'The picture builds in order: the documented-way panel appears with its toggle off and a crossed-out socket, the toggle flips on and the socket opens, a read is logged with one audit line, the notice and no-text lines appear, then the same-account direct panel and its boundary lines, and finally the next-chapter box.',
     zh: '画面按顺序形成：先出现有文档的那条路的面板，开关关着、socket 被划掉；开关随后打开、socket 出现；一次读取被记下并出现一条审计记录；提醒和日志无文字的两行出现；再出现同一账户直接开的面板和边界行，最后出现下一章的框。',
@@ -115,8 +115,9 @@
   //   time, then the never-written lines.
   // Step 9: three rows and a Clear history button, the confirmation, the
   //   deleted rows, the freed page and change log holding deleted text, the
-  //   three rewrite actions emptying them, the separate recordings removed,
-  //   and a failure branch where text or a recording stays.
+  //   three rewrite actions emptying them, the separate recordings removed
+  //   with a success toast, then a recording that cannot be removed with an
+  //   error toast; a failed rewrite is only logged, never shown as a toast.
   // Step 10: the toggle off with a crossed-out socket, the toggle on and the
   //   socket open, one audit line per read, then the direct panel and the
   //   boundary lines.
@@ -893,7 +894,6 @@
                 <rect x="30" y="106" width="240" height="20" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
                 <rect x="30" y="134" width="240" height="20" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
                 <rect x="30" y="162" width="240" height="20" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
-                <text x="34" y="204" class="tag strong">{t('Deleted 3 entries', '已删除 3 条')}</text>
               </g>
             {/if}
           </g>
@@ -931,7 +931,7 @@
             <rect x="32" y="408" width="108" height="58" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="42" y="426" class="tag strong">{t('freed page', '空出来的页')}</text>
             <text x="42" y="442" class="tag">{t('an empty slot', '一个空位')}</text>
-            {#if phase === 2 || phase === 5}
+            {#if phase === 2}
               <text x="42" y="460" class="tag">{t('deleted text', '删掉的文字')}</text>
             {:else if phase >= 3}
               <text x="42" y="460" class="tag">{t('empty', '空')}</text>
@@ -939,7 +939,7 @@
             <rect x="152" y="408" width="108" height="58" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="162" y="426" class="tag strong">{t('change log', '改动小本子')}</text>
             <text x="162" y="442" class="tag">WAL</text>
-            {#if phase === 2 || phase === 5}
+            {#if phase === 2}
               <text x="162" y="460" class="tag">{t('deleted text', '删掉的文字')}</text>
             {:else if phase >= 3}
               <text x="162" y="460" class="tag">{t('empty', '空')}</text>
@@ -956,20 +956,15 @@
                 <text x="34" y="566" class="tag strong">{t('No deleted text is left in the file.', '文件里不再留下删掉的文字。')}</text>
               </g>
             {/if}
-            {#if phase === 5}
-              <g transition:fade>
-                <text x="34" y="566" class="tag strong">{t('If the rewrite fails,', '如果重写失败，')}</text>
-                <text x="34" y="588" class="tag strong">{t('deleted text can stay here.', '删掉的文字会留在这里。')}</text>
-              </g>
-            {/if}
+
           </g>
-          {#if phase === 5}
+          {#if phase >= 4}
             <g transition:fade>
-              <rect x="20" y="676" width="260" height="28" rx="7" fill="var(--eos-soft)" stroke="var(--eos)" />
-              <text x="30" y="695" class="tag">{t('Could not clear the history', '无法清除历史')}</text>
+              <rect x="20" y="676" width="260" height="28" rx="7" fill={phase === 5 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 5 ? 'var(--eos)' : 'var(--gen)'} />
+              <text x="30" y="695" class="tag">{phase === 5 ? t('Could not clear the history', '无法清除历史') : t('Deleted 3 entries', '已删除 3 条')}</text>
             </g>
           {/if}
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('WAL = write-ahead log · code names in the deep dive', 'WAL = 预写日志 · 代码名见深入讲解')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('WAL = write-ahead log · failed rewrite: logged only', 'WAL = 预写日志 · 重写失败只记日志')}</text>
         {:else}
           <g>
             <rect x="20" y="64" width="340" height="200" rx="10" fill="var(--bg)" stroke="var(--line)" />
@@ -995,7 +990,6 @@
                 <rect x="30" y="108" width="320" height="24" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
                 <rect x="30" y="140" width="320" height="24" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
                 <rect x="30" y="172" width="320" height="24" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
-                <text x="34" y="232" class="tag strong">{t('Deleted 3 entries', '已删除 3 条')}</text>
               </g>
             {/if}
           </g>
@@ -1025,17 +1019,21 @@
                 <text x="394" y="180" class="mono">clip-3.wav</text>
                 <text x="486" y="184" class="tag strong">{t('kept', '留下')}</text>
               </g>
-              <rect x="392" y="226" width="296" height="26" rx="6" fill="var(--eos-soft)" stroke="var(--eos)" />
-              <text x="402" y="244" class="tag">{t('Could not clear the history', '无法清除历史')}</text>
+            {/if}
+            {#if phase >= 4}
+              <g transition:fade>
+                <rect x="392" y="226" width="296" height="26" rx="6" fill={phase === 5 ? 'var(--eos-soft)' : 'var(--gen-soft)'} stroke={phase === 5 ? 'var(--eos)' : 'var(--gen)'} />
+                <text x="402" y="244" class="tag strong">{phase === 5 ? t('Could not clear the history', '无法清除历史') : t('Deleted 3 entries', '已删除 3 条')}</text>
+              </g>
             {/if}
           </g>
           <g>
-            <rect x="20" y="280" width="680" height="230" rx="10" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="20" y="280" width="680" height="215" rx="10" fill="var(--bg)" stroke="var(--line)" />
             <text x="34" y="306" class="rowlabel">{t('voxtnew.db · the one database file', 'voxtnew.db · 那一个数据库文件')}</text>
             <rect x="40" y="326" width="180" height="72" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="50" y="346" class="tag strong">{t('freed page', '空出来的页')}</text>
             <text x="50" y="362" class="tag">{t('an empty slot', '一个空位')}</text>
-            {#if phase === 2 || phase === 5}
+            {#if phase === 2}
               <text x="50" y="384" class="tag">{t('deleted text', '删掉的文字')}</text>
             {:else if phase >= 3}
               <text x="50" y="384" class="tag">{t('empty', '空')}</text>
@@ -1043,7 +1041,7 @@
             <rect x="240" y="326" width="180" height="72" rx="6" fill="var(--bg)" stroke="var(--line)" />
             <text x="250" y="346" class="tag strong">{t('change log', '改动小本子')}</text>
             <text x="250" y="362" class="tag">WAL</text>
-            {#if phase === 2 || phase === 5}
+            {#if phase === 2}
               <text x="250" y="384" class="tag">{t('deleted text', '删掉的文字')}</text>
             {:else if phase >= 3}
               <text x="250" y="384" class="tag">{t('empty', '空')}</text>
@@ -1060,13 +1058,9 @@
                 <text x="34" y="440" class="tag strong">{t('No deleted text is left in the file.', '文件里不再留下删掉的文字。')}</text>
               </g>
             {/if}
-            {#if phase === 5}
-              <g transition:fade>
-                <text x="34" y="440" class="tag strong">{t('If the rewrite fails, deleted text can stay here.', '如果重写失败，删掉的文字会留在这里。')}</text>
-              </g>
-            {/if}
+
           </g>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('WAL = write-ahead log · code: optimize FTS, VACUUM, wal_checkpoint', 'WAL = 预写日志 · 代码：optimize FTS、VACUUM、wal_checkpoint')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('WAL = write-ahead log · a failed rewrite is only logged', 'WAL = 预写日志 · 重写失败只记日志')}</text>
         {/if}
 
       {:else if step === 9}

@@ -433,15 +433,16 @@ Both formats need the access switch for the command. Step 9 first shows what Cle
 
 ## Step 9 · Clear history: delete, then rewrite
 
-> **In one line:** Clear history deletes every row first. Then it tries to rewrite the file and remove the recordings. Either step can fail and leave something behind.
+> **In one line:** Clear history deletes every row, then rewrites the file and removes the recordings. A failed rewrite is only logged; a recording that cannot be removed stays and shows the error toast.
 
 ### On the stage
 
-- The picture builds in order: three history rows and a `Clear history…` button; a `Clear history?` confirmation with `Cancel` and `Delete history`; the rows become dashed outlines and `Deleted 3 entries`.
+- The picture builds in order: three history rows and a `Clear history…` button; a `Clear history?` confirmation with `Cancel` and `Delete history`; the rows become dashed outlines.
 - `voxtnew.db` is one file; the recordings are separate files in an audio folder, so the stage draws them apart. The recordings stay until after the rewrite.
 - The `DELETE` frees pages but leaves the deleted text in a freed page and in the change log (the write-ahead log). The stage shows `deleted text` inside both boxes.
 - Three actions then run: merge the search index, rewrite the file and drop empty pages, empty the change log. Both boxes become `empty`, so no deleted text is left in the file.
-- The failure branch shows the boundary: a failed rewrite leaves `deleted text` in the freed page or change log; a recording that cannot be removed stays, and a `Could not clear the history` toast appears. The stage uses three rows, three recordings and one failure as constructed examples.
+- The success phase ends with all three recordings removed and a `Deleted 3 entries` toast.
+- The separate failure branch keeps the rows deleted and the file compacted, but one recording cannot be removed: it stays and the toast becomes `Could not clear the history: …`. A failed rewrite is only logged, not shown as a toast, so the picture does not attach it to this error. The stage uses three rows, three recordings and one failure as constructed examples.
 
 ### What clear does
 
