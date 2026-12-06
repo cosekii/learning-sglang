@@ -146,3 +146,42 @@ $$(x_2,p_2)=(B,0.63),\quad(x_3,p_3)=(C,0.84)$$
 第 5 步用 `topk(..., k=1)` 选出一个掩码位置，把它的候选写进 `forward_batch.input_ids`。
 
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`。图上的候选和概率是构造例，不是实测模型输出。
+
+## 第 5 步 · 揭开一个，再重算
+
+**一句话。** 每次选择前向只替换当前置信度最高的掩码，下一次前向再重算其余候选。
+
+### 图上是什么
+
+- 橙卡是本次胜出者，蓝卡已在之前前向中替换，灰卡仍是掩码。
+- 每次前向把一个候选写到自己的位置。构造顺序是 p1 写入 `EOS`、p3 写入 `C`、p0 写入 `A`、p2 写入 `B`。
+- 四个胜出概率分别属于四次构造前向，不是一次算好后反复使用的固定排名。
+- 选择顺序不同于位置顺序。四个位置都替换后，按位置排列的块是 `[A, EOS, B, C]`。
+
+### 公式与符号
+
+$$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_j,\qquad M\leftarrow M\setminus\{j\}$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $M$ | 仍含 `mask_id` 的位置 | 每次选择前从 `input_ids` 重新计算 |
+| $c_i$ | 位置 $i$ 的置信度 | 第 4 步；非掩码位置为 $-\infty$ |
+| $j$ | 本次选中的一个位置 | `torch.topk(confidence, k=1)` |
+| $x_j$ | 写入位置 $j$ 的候选 | 本次前向在第 4 步的 `argmax` 结果 |
+
+### 代入图上的数
+
+| 选择前向 | 构造胜出位置 | 写入 token | 胜出置信度 |
+|---|---|---|---|
+| 1 | p1 | `EOS` | 0.91 |
+| 2 | p3 | `C` | 0.84 |
+| 3 | p0 | `A` | 0.72 |
+| 4 | p2 | `B` | 0.63 |
+
+仍被掩码的 p2 在四次构造前向中依次变为 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。实现每次替换后都重算 `full_logits`、候选和置信度，不是把第 4 步的四个概率排序后按固定顺序走完。
+
+### 背景
+
+`transfer_index` 是只标一个位置的布尔掩码。`forward_batch.input_ids[transfer_index] = x[transfer_index]` 只改这个位置。循环随后重新计算 `mask_index`，没有掩码时停止。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`。逐次胜出位置与概率是本例的构造值。

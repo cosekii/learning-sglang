@@ -21,6 +21,8 @@ Step 3 follows the FlashInfer ragged extend path. LLaDA2 registers `AttentionTyp
 
 Step 4 uses one selection forward's full logits. `argmax` produces one candidate per position, and `softmax` plus `torch.gather` gives that candidate's probability. The candidates `A`, `EOS`, `B`, `C` and probabilities `0.72`, `0.91`, `0.63`, `0.84` are constructed values, not a model run. `EOS` is the token that ends the response. `LowConfidence` masks non-mask positions out of the later selection with negative-infinite confidence. Source: `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47` at the same commit.
 
+Step 5 uses `topk(confidence, k=1)` to choose one current mask and writes only that candidate into `forward_batch.input_ids`. The constructed winner sequence is p1, p3, p0, p2, while the block by position becomes `[A, EOS, B, C]`. Every later pass recomputes logits and confidence; the sequence does not reuse one frozen ranking. For example, the still-masked p2 changes `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63` across the four constructed forwards. Source: `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49` at the same commit.
+
 </details>
 
 <details class="i18n-zh">
@@ -33,5 +35,7 @@ Step 4 uses one selection forward's full logits. `argmax` produces one candidate
 第 3 步跟随 FlashInfer ragged extend 路径。LLaDA2 注册 `AttentionType.ENCODER_ONLY`，所以当前 query 能用完整矩形读取当前块的四个位置，而不是 causal 三角形。另一路 paged-prefix 读取让两个已缓存 prompt token 也可读。图上共有 `4 × (2 + 4) = 24` 个可读格。后续块的 query 和 KV 索引没有提供，非 ragged 配置不在本章展开。来源：同一 commit 的 `llada2.py:485-493`、`flashinfer_backend.py:458-498,694-799`；`sglang/diffusion-llm/readme-en.md:81-95`。
 
 第 4 步使用一次选择前向的完整 logits。`argmax` 给每个位置生成一个候选，`softmax` 和 `torch.gather` 再取候选的概率。候选 `A`、`EOS`、`B`、`C` 和概率 `0.72`、`0.91`、`0.63`、`0.84` 都是构造值，不是模型运行结果。`EOS` 是结束回答的 token。`LowConfidence` 用负无穷置信度排除非掩码位置，后续选择不会选中它们。来源：同一 commit 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`。
+
+第 5 步用 `topk(confidence, k=1)` 选出一个当前掩码，只把该位置的候选写入 `forward_batch.input_ids`。构造的胜出顺序是 p1、p3、p0、p2，按位置排列的块变成 `[A, EOS, B, C]`。每次后续前向都重算 logits 和置信度，不是复用同一套固定排名。例如，仍被掩码的 p2 在四次构造前向中依次是 `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`。来源：同一 commit 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`。
 
 </details>

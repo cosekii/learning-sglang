@@ -146,3 +146,42 @@ Every masked position has a candidate and a probability before any position is r
 Step 5 chooses one masked position with `topk(..., k=1)` and writes its candidate into `forward_batch.input_ids`.
 
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-47`. The displayed candidates and probabilities are a constructed example, not measured model output.
+
+## Step 5 · Unmask one, then recompute
+
+**One sentence.** Each selection pass replaces only the current highest-confidence mask, then the next forward recomputes the remaining candidates.
+
+### On the stage
+
+- The orange card is this pass's winner. Blue cards were replaced in earlier passes; grey cards are still masks.
+- Each pass writes one candidate into its own position. The constructed sequence is p1 with `EOS`, p3 with `C`, p0 with `A`, then p2 with `B`.
+- The four winner probabilities belong to four separate constructed forwards. They are not a frozen ranking computed once and reused.
+- Selection order differs from position order. After all four replacements, the block by position is `[A, EOS, B, C]`.
+
+### Formula and symbols
+
+$$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_j,\qquad M\leftarrow M\setminus\{j\}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $M$ | Positions that still contain `mask_id` | Recomputed from `input_ids` before each selection |
+| $c_i$ | Confidence at position $i$ | Step 4; non-mask positions receive $-\infty$ |
+| $j$ | The one selected position | `torch.topk(confidence, k=1)` |
+| $x_j$ | Candidate written into position $j$ | Step 4's `argmax` result for this forward |
+
+### The numbers on the stage
+
+| Selection pass | Constructed winner | Written token | Winner confidence |
+|---|---|---|---|
+| 1 | p1 | `EOS` | 0.91 |
+| 2 | p3 | `C` | 0.84 |
+| 3 | p0 | `A` | 0.72 |
+| 4 | p2 | `B` | 0.63 |
+
+The surviving p2 values change across the four constructed forwards: `B / 0.63 → D / 0.69 → B / 0.66 → B / 0.63`. The implementation recomputes `full_logits`, candidates and confidence after every replacement; it does not sort Step 4's four probabilities once and walk that fixed order.
+
+### Background
+
+`transfer_index` is a boolean mask with one selected position. The assignment `forward_batch.input_ids[transfer_index] = x[transfer_index]` changes only that position. The loop then computes `mask_index` again and stops when no masks remain.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`. The per-pass winners and probabilities are constructed for this example.

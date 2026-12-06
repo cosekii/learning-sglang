@@ -1424,16 +1424,22 @@ export const DIFFUSION_EXAMPLE = {
   confidence: [0.72, 0.91, 0.63, 0.84],
   eosIndex: 1,
 };
-export const DIFFUSION_UNMASK_ORDER = DIFFUSION_EXAMPLE.confidence
-  .map((confidence, index) => ({ confidence, index }))
-  .sort((a, b) => b.confidence - a.confidence)
-  .map((entry) => entry.index);
+export const DIFFUSION_UNMASK_ORDER = [1, 3, 0, 2];
+// Four separate constructed forwards. Surviving masks change candidates and confidence.
+export const DIFFUSION_FORWARD_VALUES = [
+  { candidateTokens: DIFFUSION_EXAMPLE.candidateTokens, confidence: DIFFUSION_EXAMPLE.confidence },
+  { candidateTokens: ['A', 'EOS', 'D', 'C'], confidence: [0.76, -Infinity, 0.69, 0.84] },
+  { candidateTokens: ['A', 'EOS', 'B', 'C'], confidence: [0.72, -Infinity, 0.66, -Infinity] },
+  { candidateTokens: ['A', 'EOS', 'B', 'C'], confidence: [-Infinity, -Infinity, 0.63, -Infinity] },
+];
 export const DIFFUSION_COUNTS = {
   selectionPasses: DIFFUSION_EXAMPLE.blockSize,
   finalPasses: 1,
   forwards: DIFFUSION_EXAMPLE.blockSize + 1,
   skippedAfterEos: DIFFUSION_EXAMPLE.blockSize - DIFFUSION_EXAMPLE.eosIndex - 1,
 };
-if (DIFFUSION_UNMASK_ORDER.join(',') !== '1,3,0,2' || DIFFUSION_COUNTS.forwards !== 5 || DIFFUSION_COUNTS.skippedAfterEos !== 2) {
+const diffusionComputedOrder = DIFFUSION_FORWARD_VALUES.map(({ confidence }) =>
+  confidence.reduce((best, value, index, values) => value > values[best] ? index : best, 0));
+if (diffusionComputedOrder.join(',') !== DIFFUSION_UNMASK_ORDER.join(',') || DIFFUSION_COUNTS.forwards !== 5 || DIFFUSION_COUNTS.skippedAfterEos !== 2) {
   throw new Error('Diffusion example arithmetic drifted');
 }
