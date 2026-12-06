@@ -9475,3 +9475,16 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **复看与提交**：自起 **4321** dev server 在收尾停止。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=3`。组件、双语 deep、生成 transcript 与本报告同批提交 `[d] Restore phone VAD text and define hfhub on Voxt 11 Step 3 (Voxt-85)`，推 `origin/tutorials`。
 
 **本轮跟进总结（≤5 行）**：lane d 补回 `3a0d5c75` 在 Voxt 11 Step 3 丢掉的手机内容：Silero VAD 名称、`0 → hfhub 2 GB` 条件与可见的「主模型需要它」依赖；`hfhub` 统一小写并在桌面／手机脚注、ARIA、deep 里定义；deep 空位段补负值关闭检查。删掉报告尾部空行，`git diff --check` 通过；build 100 页、transcript 6 步 0 flags、readability／deep-check／zh-check／mobile 全过；32 态审计 0 failures、最低 11 CSS px，6 个 deep drawer 与前步入口 0 failures。新鲜 newcomer 冷读两语复述正确，仍留下 VAD 缩写、default 与箭头等洞，易读 9/12；#4／#5 与 sequential 冷读 unrun，Voxt-85 不自行关闭。
+
+---
+
+## 2026-12-06 15:30 PST · lane d · Voxt-86：Chapter 11 Step 6 补回删除完成条件，三列写出显式字段名
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `31d61c26`，工作树干净；按 direction 只修 P1 **Voxt-86**，不提前做 Voxt-87～93，不返工已推 Voxt-84／85 材料，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Voxt-86 保持开放，等协调固定复审。
+- **来源与改法**：pinned `sglang-omni origin/main@c2fc0f102c61daee13c73ced280970a7d72ed12d` 里 `Library.Delete` 先 `Unload` 再调 `models.Manager.Delete`，不等服务器退出（`internal/local/library.go:72-79`）；`Manager.Delete` 停下载、去认领、按 scope 删文件，`ThisApp` 要等别的应用都不认领或不加载，`AllApps` 也删并留墓碑（`internal/models/claims.go:33-55`）。末步由「三件事三种收尾」改为 **四个动作四种收尾**：下载、删除、卸载、应用内更新，各给完成条件；删除行写明「请求马上返回、不等服务器退出」，完成条件是文件离开模型库。每一行改成 `thing:`／`action:`／`done when:` 三个显式字段名，线性 transcript 无需靠表头就能复述每个动作改变了什么。标题、副标题、caption、双语 ARIA、双语 deep（多一条删除公式、符号与代入行）、MDX 出处段和生成 transcript 同批更新；桌面新增一行动画相位，手机新增一张删除卡。
+- **硬门（最终树）**：`npm run build` **100 页**通过；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**，生成器的 `transcript/README.md` 无关 churn 已还原；`BOOK=voxt ONLY=11 STEP=6 npm run readability` **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`BASE=4322 BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`BOOK=voxt ONLY=11 npm run mobile` 与 `STEP=6 LANG=zh` 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。未跑全站回归。
+- **桌面几何**：1440×900 下实测 Step 6 共 36 个 `<text>`，`overlaps=0`、`outside=0`；最小计算字号 **10.5 CSS px**，按 1066×506 的 SVG 框与 720×525 的 viewBox 换算后约 **10.1 CSS px**，不低于 10。桌面 viewBox 保持 525，没有为了多一行而缩小整张图。
+- **证据边界与剩余**：代表图 `/tmp/ls86/en-p0.png`、`en-p4.png`、`zh-p2.png`、`zh-phone-p4.png`（1440×900 与 390×844，`?step=6`）。当前模型读取 PNG 返回无图像输入，未目检、不声称视觉通过；结论来自 pinned 公开源码、最终 transcript 的文字出界／重叠检查、真实 DOM 的几何与字号、mobile 门和 readability。未运行真实 Voxt、模型、更新、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**Voxt-86 留待协调复审；下一单元按 direction 修 Voxt-87。**
+- **复看与提交**：自起 **4322** dev server 在收尾停止（4321 属其他线，未动）。复看前 `npx astro dev --background`，打开 `http://localhost:4321/learning-sglang/voxt/ch/models-and-app-updates/?step=6`。组件、双语 deep、MDX、生成 transcript 与本报告同批提交 `[d] Add the delete completion rule and row fields to Voxt 11 Step 6 (Voxt-86)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane d 修复 Inside Voxt Chapter 11 Step 6 的 Voxt-86，把章末回收从三件事扩成下载、删除、卸载、应用内更新四个动作，补回删除的完成条件（认领去掉、文件按 scope 离开模型库；请求不等服务器退出），并给每行写出 `thing`／`action`／`done when` 三个字段名，线性 transcript 可逐行复述。build 100 页、transcript 6 步 0 flags、readability／deep-check／zh-check／mobile 全过；桌面 36 个文本 0 重叠 0 出界、最小约 10.1 CSS px。PNG 无图像输入，视觉冷读未做；Voxt-86 不自行关闭，下一项 Voxt-87。
