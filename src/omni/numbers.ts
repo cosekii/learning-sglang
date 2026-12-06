@@ -573,7 +573,10 @@ export const WEIGHT_SHARE_LOGICAL_KV_GIB_COMBINED = WEIGHT_SHARE_REPLICA_COUNT *
 export const MPS_TEACHING_CLIENT_COUNT = 2;
 export const MPS_AUTO_MIN_CLIENT_COUNT = 2;
 export const MPS_LEASE_COUNT_PER_GPU = 1;
-export const MPS_TEACHING_TP_CLIENT_COUNT = 0;
+// Two symbolic kernels per process: ordinary contexts take turns; MPS may overlap them.
+export const MPS_TEACHING_KERNEL_COUNT_PER_PROCESS = 2;
+export const MPS_TEACHING_ORDINARY_SLOTS = [[0, 2], [1, 3]] as const;
+export const MPS_TEACHING_OVERLAP_SLOTS = [[0, 2], [0, 2]] as const;
 
 // AuK serial offload: three components, one request owner and one resident component.
 export const AUK_OFFLOAD_COMPONENTS = ['conditioning', 'DiT', 'VAE'] as const;

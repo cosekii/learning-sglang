@@ -26,7 +26,9 @@
     MOSS_KV_KEY_VALUE_COUNT, MOSS_KV_BYTES_PER_ELEMENT, MOSS_KV_KIB_PER_TOKEN,
     WEIGHT_SHARE_LOGICAL_KV_GIB_PER_POOL, WEIGHT_SHARE_LOGICAL_KV_GIB_COMBINED,
     MPS_TEACHING_CLIENT_COUNT, MPS_AUTO_MIN_CLIENT_COUNT,
-    MPS_LEASE_COUNT_PER_GPU, MPS_TEACHING_TP_CLIENT_COUNT,
+    MPS_LEASE_COUNT_PER_GPU,
+    MPS_TEACHING_KERNEL_COUNT_PER_PROCESS,
+    MPS_TEACHING_ORDINARY_SLOTS, MPS_TEACHING_OVERLAP_SLOTS,
     AUK_OFFLOAD_COMPONENTS, AUK_OFFLOAD_COMPONENT_COUNT,
     AUK_OFFLOAD_RESIDENT_COUNT,
     AUK_OFFLOAD_MAX_BATCH_SIZE,
@@ -49,8 +51,8 @@
     caption: 'Two replicas need their own requests and KV pools, but not two checkpoints. How can they use the same weights?',
     captionZh: '两个副本各自接请求、各留 KV 池，但不需要两份 checkpoint。它们怎样共用权重？',
   }, {
-    caption: 'Two eligible processes join the MPS service; their pipeline holds one lease on this GPU. A tensor-parallel process does not join.',
-    captionZh: '两个合格进程加入 MPS 服务，pipeline 持有本卡一份租约。TP 进程不能加入。',
+    caption: 'Without MPS, processes take turns; MPS lets kernels overlap. Two eligible processes trigger auto and one pipeline lease.',
+    captionZh: '没有 MPS，进程轮流；有 MPS，kernel 可以重叠。两个合格进程触发 auto 和一份 pipeline 租约。',
   }, {
     caption: 'One request owns this AuK offload path while its components wake one at a time. Each old component sleeps before the next wakes.',
     captionZh: '一个请求持有 AuK offload 路线，组件一次只唤醒一件。旧组件先休眠，下一组件再唤醒。',
@@ -64,7 +66,7 @@
     if (q >= 1 && q <= steps.length) step = q - 1;
   });
   const cur = $derived(steps[step]);
-  const PHASE_COUNTS = [6, 5, 5, 6, 7, 14, 4];
+  const PHASE_COUNTS = [6, 5, 5, 6, 8, 14, 4];
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
@@ -150,14 +152,43 @@
     t('convert each private pool cap to logical K/V bytes, then add both', '把每个私有池的 token 上限换成逻辑 K/V 字节，再相加'),
   ][phase]);
   const mpsNow = $derived([
-    t('read each process’s GPU placement and TP setting', '读取每个进程的 GPU 放置和 TP 设置'),
-    t('keep GPU-placed, non-TP processes; remove TP', '保留有 GPU 放置的非 TP 进程，移除 TP'),
-    t('resolve physical GPU IDs; reject a multi-GPU process', '解析物理 GPU ID；拒绝跨多卡的进程'),
-    phone ? t('two processes on GPU-A meet the minimum', 'GPU-A 上两个进程达到下限') : t('group two processes on GPU-A; this example needs at least two', '把两个进程归入 GPU-A；本例至少需要两个'),
-    phone ? t('acquire one lease for checks and cleanup', '取得一份租约，用于检查和清理') : t('this pipeline acquires one lease for MPS checks and cleanup', '这个 pipeline 取得一份租约，用于 MPS 检查和清理'),
-    phone ? t('join with name tag t0 or t1', '带名牌 t0／t1 加入') : t('join with name tag t0 or t1; each tag is unique', '带着名牌 t0 或 t1 加入；每个名牌都唯一'),
-    phone ? t('match t0 and t1 to joined processes', '把 t0／t1 对到已加入的进程') : t('match name tags t0 and t1 to the two joined processes', '把名牌 t0 和 t1 对到两个已加入的进程'),
+    phone ? t('ordinary: take turns', '普通：轮流') : t('ordinary time slicing runs one kernel at a time', '普通时间片一次运行一个 kernel'),
+    phone ? t('MPS: kernels may overlap', 'MPS：kernel 可重叠') : t('MPS lets the same two processes overlap kernels; this is not a speed measurement', 'MPS 让同一对进程的 kernel 可以重叠；这不是速度测量'),
+    phone ? t('auto: one eligible → off', 'auto：一个合格 → 不启用') : t('auto alternative: one eligible process runs without MPS', 'auto 的另一种情况：一个合格进程不启用 MPS'),
+    phone ? t('exclude TP and multi-GPU', '排除 TP 和跨卡进程') : t('exclude TP candidates and reject a multi-GPU process', '排除 TP 候选并拒绝跨卡进程'),
+    phone ? t('resolve physical GPU-A', '解析物理 GPU-A') : t('resolve both eligible processes to physical GPU-A', '把两个合格进程解析到物理 GPU-A'),
+    phone ? t('2 ≥ 2 → one lease', '2 ≥ 2 → 一份租约') : t('two processes on GPU-A meet auto’s minimum; acquire one pipeline lease', 'GPU-A 上两个进程达到 auto 下限；取得一份 pipeline 租约'),
+    phone ? t('join t0 and t1', '加入 t0／t1') : t('join with name tag t0 or t1; each tag is unique', '带着名牌 t0 或 t1 加入；每个名牌都唯一'),
+    phone ? t('match tags · KV unchanged', '核对名牌 · KV 不变') : t('match name tags, then keep every identity and KV declaration unchanged', '核对名牌；所有身份和 KV 申报保持不变'),
   ][phase]);
+  const mpsProcessIndices = Array.from({ length: MPS_TEACHING_CLIENT_COUNT }, (_, i) => i);
+  const mpsKernelIndices = Array.from({ length: MPS_TEACHING_KERNEL_COUNT_PER_PROCESS }, (_, i) => i);
+  const mpsKernelWidth = $derived(phone ? 42 : 52);
+  const mpsKernelX = (slot: number) => (phone ? 65 : 68) + slot * (phone ? 46 : 56);
+  const mpsTimelinePanels = $derived([
+    {
+      id: 'ordinary', x: phone ? 25 : 30, y: phone ? 110 : 116,
+      width: phone ? 250 : 310, height: phone ? 72 : 102,
+      title: t('ORDINARY TIME SLICING', '普通时间片'),
+      subtitle: t('one kernel at a time', '一次一个 kernel'),
+      rows: phone ? [150, 166] : [160, 186], blockHeight: phone ? 14 : 20,
+      slots: MPS_TEACHING_ORDINARY_SLOTS,
+    },
+    {
+      id: 'mps', x: phone ? 25 : 30, y: phone ? 190 : 228,
+      width: phone ? 250 : 310, height: phone ? 72 : 116,
+      title: t('MPS OVERLAP', 'MPS 重叠'),
+      subtitle: t('the same kernels may run together', '相同 kernel 可以同时跑'),
+      rows: phone ? [230, 246] : [272, 298], blockHeight: phone ? 14 : 20,
+      slots: MPS_TEACHING_OVERLAP_SLOTS,
+    },
+  ]);
+  const mpsIdentityRows = $derived([
+    { label: t('process', '进程'), values: ['proc0', 'proc1'], reveal: 0 },
+    { label: 'CUDA ID', values: ['cuda:0', 'cuda:0'], reveal: 0 },
+    { label: t('physical GPU', '物理 GPU'), values: ['GPU-A', 'GPU-A'], reveal: 4 },
+    { label: t('pipeline lease', 'pipeline 租约'), values: [t('L-A · one for this pipeline', 'L-A · 此 pipeline 一份')], reveal: 5 },
+  ]);
   const aukOwner = $derived(['none', 'A', 'A', 'A', 'A', 'A', 'A', 'none', 'B', 'B', 'B', 'A', 'none', 'B'][phase]);
   const aukAState = $derived(phase === 0 ? t('asks', '请求开始')
     : phase < 7 ? t('running', '运行中')
@@ -544,55 +575,78 @@
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Logical main-model K/V only; page + local KV excluded · W symbolic · cannot combine max_total_tokens + kv_cache_bytes', '仅主模型逻辑 K/V，不含分页与局部 KV · W 是符号 · max_total_tokens 与 kv_cache_bytes 不能同时设置')}</text>
         {/if}
       {:else if step === 4}
-        <text x="20" y="22" class="tag strong">MPS · {t('one physical GPU', '一张物理 GPU')}</text>
+        <text x="20" y="22" class="tag strong">MPS · {phone ? t('one mechanism', '一个机制') : t('ONE MECHANISM · WHO RUNS TOGETHER', '一个机制 · 谁能同时运行')}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
-        <text x="20" y="46" class="tag">MPS = {phone ? t('shared GPU execution among processes', '多个进程共享 GPU 执行') : t('a service that shares GPU execution among processes', '让多个进程共享 GPU 执行的服务')}</text>
+        <text x="20" y="46" class="tag">MPS = {phone ? t('shared GPU execution', '多进程共享 GPU 执行') : t('a service that lets processes’ GPU kernels overlap', '让不同进程的 GPU kernel 可以重叠的服务')}</text>
         <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent)" />
-        <text x="36" y="68" class="tag">{t('pipeline MPS', 'pipeline 的 MPS')}</text>
-        <rect x={phone ? 130 : 180} y="58" width="10" height="10" rx="2" fill="var(--gen)" />
-        <text x={phone ? 146 : 196} y="68" class="tag">{t('excluded', '被排除')}</text>
-        <rect x={phone ? 225 : 285} y="58" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="2 2" />
-        <text x={phone ? 241 : 301} y="68" class="tag">{t('not yet', '尚未')}</text>
-        <rect data-mps="plan" x={phone ? 15 : 20} y="96" width={phone ? 270 : 445} height="260" rx="12" fill="var(--bg)" stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} stroke-width={phase >= 3 ? 2 : 1} style="transition: stroke 300ms" />
-        <text data-mps="uuid" x={phone ? 29 : 34} y="122" class="rowlabel">{phase >= 2 ? `GPU 0 → GPU-A · ${t('physical ID', '物理 ID')}` : `GPU 0 → ${t('physical ID ?', '物理 ID ?')}`}</text>
-        {#each Array(MPS_TEACHING_CLIENT_COUNT) as _, i}
-          <rect data-mps="process" data-client={i} x={phone ? 30 : 36} y={143 + i * 70} width={phone ? 160 : 230} height="52" rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={phase >= 1 ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-          <text x={phone ? 44 : 50} y={164 + i * 70} class="tag strong">process {i} · cuda:0{phone ? '' : ' · non-TP'}</text>
-          <text data-mps="client-state" data-client={i} x={phone ? 44 : 50} y={184 + i * 70} class="tag">{phase >= 6 ? (phone ? `non-TP · t${i} ✓` : `tag t${i} ✓ ${t('checked', '已核对')}`) : phase >= 5 ? (phone ? `non-TP · tag t${i}` : `${t('joined', '已加入')} · tag t${i}`) : (phone ? t('non-TP · not joined', '非 TP · 未加入') : t('not joined', '尚未加入'))}</text>
-          <path data-mps="attachment" data-client={i} d="M{phone ? 195 : 272} {169 + i * 70} H{phone ? 226 : 322}" stroke="var(--accent)" stroke-width="2" marker-end="url(#budget-arrow)" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms" />
+        <text x="36" y="68" class="tag">MPS</text>
+        <rect x={phone ? 80 : 100} y="58" width="10" height="10" rx="2" fill="var(--gen)" />
+        <text x={phone ? 96 : 116} y="68" class="tag">{t('excluded', '被排除')}</text>
+        <rect x={phone ? 180 : 205} y="58" width="10" height="10" rx="2" fill="var(--panel)" stroke="var(--faint)" />
+        <text x={phone ? 196 : 221} y="68" class="tag">{t('ordinary', '普通执行')}</text>
+
+        <rect data-mps="timeline" x={phone ? 15 : 20} y="86" width={phone ? 270 : 330} height={phone ? 194 : 272} rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 25 : 32} y={phone ? 100 : 104} class="rowlabel">{t('SAME TWO PROCESSES', '同一对进程')} · kernel = {t('one GPU job', '一次 GPU 工作')}</text>
+        {#each mpsTimelinePanels as panel}
+          <rect data-mps-panel={panel.id} x={panel.x} y={panel.y} width={panel.width} height={panel.height} rx="8" fill={panel.id === 'mps' && phase >= 1 ? 'var(--accent-soft)' : 'var(--panel)'} stroke={panel.id === 'mps' && phase >= 1 ? 'var(--accent)' : 'var(--faint)'} style="transition: fill 300ms, stroke 300ms" />
+          <text x={panel.x + 10} y={panel.y + 16} class="tag strong">{panel.title}</text>
+          <text x={panel.x + 10} y={panel.y + 33} class="tag">{panel.subtitle}</text>
+          {#each mpsProcessIndices as p}
+            <text x={phone ? 33 : 40} y={panel.rows[p] + panel.blockHeight - 3} class="tag strong">proc{p}</text>
+            {#each mpsKernelIndices as k}
+              {@const slot = panel.slots[p][k]}
+              <rect data-mps-kernel={panel.id} data-process={p} data-kernel={k} x={mpsKernelX(slot)} y={panel.rows[p]} width={mpsKernelWidth} height={panel.blockHeight} rx="3" fill="var(--bg)" stroke={panel.id === 'mps' ? 'var(--accent)' : 'var(--faint)'} opacity={panel.id === 'mps' && phase < 1 ? 0 : 1} style="transition: opacity 300ms" />
+              <text x={mpsKernelX(slot) + mpsKernelWidth / 2} y={panel.rows[p] + panel.blockHeight - 3} text-anchor="middle" class="tag" opacity={panel.id === 'mps' && phase < 1 ? 0 : 1} style="transition: opacity 300ms">k{k}</text>
+            {/each}
+          {/each}
         {/each}
-        <rect data-mps="service" x={phone ? 210 : 330} y="153" width={phone ? 60 : 110} height="120" rx="9" fill={phase >= 4 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 4 ? 'var(--accent)' : 'var(--faint)'} stroke-dasharray={phase >= 4 ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-        <text x={phone ? 240 : 385} y="178" text-anchor="middle" class="tag strong">MPS</text>
-        <text x={phone ? 240 : 385} y="199" text-anchor="middle" class="tag">{t('service', '服务')}</text>
-        <text data-mps="lease" x={phone ? 240 : 385} y="222" text-anchor="middle" class="tag strong">{phase >= 4 ? (phone ? `${MPS_LEASE_COUNT_PER_GPU} ${t('lease', '租约')}` : `${MPS_LEASE_COUNT_PER_GPU} ${t('pipeline lease', 'pipeline 租约')}`) : t('no lease', '无租约')}</text>
-        <text data-mps="client-count" x={phone ? 240 : 385} y="245" text-anchor="middle" class="tag">{phase >= 5 ? MPS_TEACHING_CLIENT_COUNT : 0} {t('processes', '进程')}</text>
-        <text data-mps="verified" x={phone ? 240 : 385} y="266" text-anchor="middle" class="tag strong" opacity={phase >= 6 ? 1 : 0} style="transition: opacity 300ms">t0 ✓ t1 ✓</text>
-        {#if phase >= 6}
-          <text data-mps="verify-0" x={phone ? 29 : 34} y="310" class="mono strong">t0 → process 0 ✓</text>
-        {:else}
-          <text data-mps="auto-rule" x={phone ? 29 : 34} y="310" class="mono strong">{phase >= 3 ? `${MPS_TEACHING_CLIENT_COUNT} ≥ ${MPS_AUTO_MIN_CLIENT_COUNT} → ${t('one GPU group', '一个 GPU 组')}` : t('this example needs 2 processes on one GPU', '本例需要同一物理 GPU 上有 2 个进程')}</text>
-        {/if}
-        <text data-mps="serve" x={phone ? 29 : 34} y="338" class={phase >= 6 ? 'mono strong' : 'tag'}>{phase >= 6 ? 't1 → process 1 ✓' : (phone ? t('check tags after joining', '加入后核对名牌') : t('check that each process has joined', '检查每个进程都已加入'))}</text>
-        <rect data-mps="tp-panel" x={phone ? 15 : 490} y={phone ? 382 : 96} width={phone ? 270 : 210} height={phone ? 190 : 260} rx="12" fill="var(--bg)" stroke="var(--line)" />
-        <rect data-mps="tp-excluded" x={phone ? 20 : 496} y={phone ? 394 : 108} width={phone ? 260 : 198} height={phone ? 86 : 90} rx="7" fill={phase >= 1 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 1 ? 'var(--gen)' : 'var(--faint)'} stroke-dasharray={phase >= 1 ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-        <rect data-mps="multi-excluded" x={phone ? 20 : 496} y={phone ? 484 : 202} width={phone ? 260 : 198} height={phone ? 56 : 58} rx="7" fill={phase >= 2 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase >= 2 ? 'var(--gen)' : 'var(--faint)'} stroke-dasharray={phase >= 2 ? 'none' : '4 3'} style="transition: fill 300ms, stroke 300ms" />
-        <text x={phone ? 29 : 504} y={phone ? 408 : 122} class="rowlabel">TP = {t('tensor parallel', '张量并行')}</text>
-        <text x={phone ? 29 : 504} y={phone ? 437 : 153} class="tag">tp_size &gt; 1</text>
-        <text data-mps="tp-result" x={phone ? 29 : 504} y={phone ? 465 : 183} class="tag" opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">{MPS_TEACHING_TP_CLIENT_COUNT} {t('eligible processes · no MPS', '合格进程 · 不接 MPS')}</text>
-        <text x={phone ? 29 : 504} y={phone ? 493 : 213} class="tag">process → GPU 0 + GPU 1</text>
-        <text data-mps="multi-result" x={phone ? 29 : 504} y={phone ? 521 : 239} class="tag" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">2 {t('physical IDs → reject before lease', '物理 ID → 租约前拒绝')}</text>
-        {#if !phone}
-          <text x="504" y="292" class="tag">{t('Excluded before any lease.', '都在租约之前排除。')}</text>
-        {/if}
-        <text data-mps="now" x={W / 2} y={phone ? 600 : 380} text-anchor="middle" class="tag strong">now: {mpsNow}</text>
+        <text data-mps="timeline-boundary" x={phone ? 150 : 185} y={phone ? 274 : 350} text-anchor="middle" class="tag">{t('order only · no speed test', '只示顺序 · 不测速度')}</text>
+
+        <g data-mps="setup" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">
+        <rect data-mps="candidates" x={phone ? 15 : 365} y={phone ? 288 : 86} width={phone ? 270 : 335} height="100" rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={phone ? 25 : 377} y={phone ? 304 : 104} class="rowlabel">mps=auto · {t('candidate rules', '候选规则')}</text>
+        <text x={phone ? 25 : 377} y={phone ? 323 : 123} class="tag">proc0 + proc1 · {t('worker-local', 'worker 本地')} cuda:0 · non-TP</text>
+        <text data-mps="single" x={phone ? 25 : 377} y={phone ? 342 : 142} class="tag" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{MPS_AUTO_MIN_CLIENT_COUNT - 1} {t('eligible process → no MPS', '个合格进程 → 不启用 MPS')}</text>
+        <text data-mps="tp-excluded" x={phone ? 25 : 377} y={phone ? 361 : 161} class="tag" style="fill:var(--gen);transition:opacity 300ms" opacity={phase >= 3 ? 1 : 0}>TP = {t('tensor parallel', '张量并行')} · {t('candidate excluded', '候选排除')}</text>
+        <text data-mps="excluded" x={phone ? 25 : 377} y={phone ? 380 : 180} class="tag" style="fill:var(--gen);transition:opacity 300ms" opacity={phase >= 3 ? 1 : 0}>{t('multi-GPU → reject before lease', '跨多卡 → 租约前拒绝')}</text>
+
+        <rect data-mps="lease-panel" x={phone ? 15 : 365} y={phone ? 398 : 196} width={phone ? 270 : 335} height={phone ? 60 : 70} rx="10" fill={phase >= 5 ? 'var(--accent-soft)' : 'var(--bg)'} stroke={phase >= 5 ? 'var(--accent)' : 'var(--line)'} style="transition: fill 300ms, stroke 300ms" />
+        <text data-mps="uuid" x={phone ? 25 : 377} y={phone ? 414 : 214} class="tag strong">{phase >= 4 ? `GPU-A · ${t('same physical GPU', '同一物理 GPU')}` : t('physical GPU ?', '物理 GPU？')}</text>
+        <text data-mps="auto-rule" x={phone ? 25 : 377} y={phone ? 435 : 236} class="mono strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">{MPS_TEACHING_CLIENT_COUNT} ≥ {MPS_AUTO_MIN_CLIENT_COUNT} → {MPS_LEASE_COUNT_PER_GPU} {t('pipeline lease', '份 pipeline 租约')}</text>
+        <text data-mps="verified" x={phone ? 25 : 377} y={phone ? 456 : 258} class="tag strong" opacity={phase >= 6 ? 1 : 0} style="transition: opacity 300ms">{phase >= 7 ? 't0→proc0 ✓ · t1→proc1 ✓' : `t0 + t1 · ${t('joined', '已加入')}`}</text>
+
+        <rect data-mps="identity-table" x={phone ? 15 : 365} y={phone ? 466 : 276} width={phone ? 270 : 335} height={phone ? 88 : 92} rx="8" fill="var(--bg)" stroke="var(--line)" />
+        <path d="M{phone ? 110 : 480} {phone ? 466 : 276} V{phone ? 540 : 352} M{phone ? 200 : 590} {phone ? 466 : 276} V{phone ? 540 : 352} M{phone ? 15 : 365} {phone ? 490 : 302} H{phone ? 285 : 700} M{phone ? 110 : 480} {phone ? 540 : 352} H{phone ? 285 : 700}" stroke="var(--line)" />
+        <text x={phone ? 25 : 377} y={phone ? 482 : 294} class="tag strong">{t('FIXED TABLE', '固定表')}</text>
+        <text x={phone ? 120 : 492} y={phone ? 482 : 294} class="tag strong">process 0</text>
+        <text x={phone ? 210 : 602} y={phone ? 482 : 294} class="tag strong">process 1</text>
+        {#each mpsIdentityRows as row, i}
+          <text x={phone ? 25 : 377} y={(phone ? 500 : 312) + i * 17} class="tag">{row.label}</text>
+          {#if i === 3}
+            <text data-mps-identity={i} data-process="shared" x={phone ? 198 : 590} y={(phone ? 500 : 312) + i * 17} text-anchor="middle" class="tag" opacity={phase >= row.reveal ? 1 : 0} style="transition: opacity 300ms">{row.values[0]}</text>
+          {:else}
+            {#each row.values as value, p}
+              <text data-mps-identity={i} data-process={p} x={p === 0 ? (phone ? 120 : 492) : (phone ? 210 : 602)} y={(phone ? 500 : 312) + i * 17} class="tag" opacity={phase >= row.reveal ? 1 : 0} style="transition: opacity 300ms">{value}</text>
+            {/each}
+          {/if}
+        {/each}
+        </g>
+
+        <text data-mps="now" x={W / 2} y={phone ? 580 : 390} text-anchor="middle" class="tag strong">now: {mpsNow}</text>
         {#if phone}
-          <text x={W / 2} y="626" text-anchor="middle" class="tag strong">{t('Lease = this pipeline’s key for MPS checks + cleanup', '租约 = 这个 pipeline 做 MPS 检查和清理的钥匙')}</text>
-          <text x={W / 2} y="652" text-anchor="middle" class="tag strong">{t('not GPU ownership or extra memory', '不表示独占 GPU，也不是额外显存')}</text>
-          <text data-mps="memory" x={W / 2} y="678" text-anchor="middle" class="tag">{phase >= 6 ? `process 0 KV: ${KV_SCOPE_TEACHING_GIB} GiB ${t('before →', '租约前 →')} ${KV_SCOPE_TEACHING_GIB} GiB ${t('after', '验证后')}` : phase >= 4 ? `process 0 KV = ${KV_SCOPE_TEACHING_GIB} GiB ${t('after the lease', '租约后')}` : `process 0 KV = ${KV_SCOPE_TEACHING_GIB} GiB ${t('before the lease', '租约前')}`}</text>
+          <text x={W / 2} y="600" text-anchor="middle" class="tag strong">pipeline = {t('this process group', '这组进程')}</text>
+          <text x={W / 2} y="625" text-anchor="middle" class="tag strong">{t('lease = its MPS key · not GPU ownership', '租约 = 它的 MPS 钥匙 · 不是整卡所有权')}</text>
         {:else}
-          <text x={W / 2} y="412" text-anchor="middle" class="tag strong">{t('Lease = this pipeline’s key for MPS checks and cleanup, not GPU-wide ownership or extra memory.', '租约 = 这个 pipeline 做 MPS 检查和清理的钥匙，不表示独占 GPU，也不是额外显存。')}</text>
-          <text data-mps="memory" x={W / 2} y="440" text-anchor="middle" class="tag">{phase >= 6 ? `process 0 KV: ${KV_SCOPE_TEACHING_GIB} GiB ${t('before lease →', '租约前 →')} ${KV_SCOPE_TEACHING_GIB} GiB ${t('after verification · MPS does not change it', '验证后 · MPS 不改变它')}` : phase >= 4 ? `process 0 KV = ${KV_SCOPE_TEACHING_GIB} GiB ${t('after the lease · MPS does not change it', '租约后 · MPS 不改变它')}` : `process 0 KV = ${KV_SCOPE_TEACHING_GIB} GiB ${t('before the lease', '租约前')}`}</text>
+          <text x={W / 2} y="420" text-anchor="middle" class="tag strong">{t('pipeline = this process group · lease = its MPS key, not GPU-wide ownership or extra memory.', 'pipeline = 这组进程 · 租约 = 它的 MPS 钥匙，不表示独占 GPU，也不是额外显存。')}</text>
         {/if}
+        <g data-mps="memory">
+          {#if phone}
+            <text x={W / 2} y="650" text-anchor="middle" class="tag">proc0 KV · {t('before lease', '租约前')}: {KV_SCOPE_TEACHING_GIB} GiB</text>
+            <text x={W / 2} y="675" text-anchor="middle" class="tag">{t('after verification', '验证后')}: {KV_SCOPE_TEACHING_GIB} GiB · {t('unchanged', '不变')}</text>
+          {:else}
+            <text x={W / 2} y="448" text-anchor="middle" class="tag">proc0 KV: {KV_SCOPE_TEACHING_GIB} GiB {t('before lease →', '租约前 →')} {KV_SCOPE_TEACHING_GIB} GiB {t('after verification', '验证后')}</text>
+          {/if}
+        </g>
         <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{phone ? t('Next: keep one AuK component resident', '下一步：只让一件 AuK 组件常驻') : t('Next: instead of more replicas, keep only one AuK component resident', '下一步：不增加副本，改为只让一件 AuK 组件常驻')}</text>
       {:else if step === 5}
         <text x="20" y="22" class="tag strong">AuK serial offload · {t('speech from text', '文字生成语音')}</text>

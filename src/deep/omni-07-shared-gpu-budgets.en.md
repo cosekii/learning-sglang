@@ -310,68 +310,67 @@ Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5
 
 Step 5 enables MPS. It manages process attachment for execution and leaves the earlier memory declarations unchanged.
 
-## Step 5 · MPS manages process execution, not memory arithmetic
+## Step 5 · MPS shares execution before client setup
 
-> **In one sentence:** Two eligible single-GPU, non-TP processes join the MPS service on one physical GPU; their pipeline holds one lease; a TP process does not join.
+> **In one sentence:** Ordinary time slicing gives two processes separate kernel slots, MPS lets their kernels overlap, and two eligible processes on one physical GPU trigger `mps=auto` and one pipeline lease.
 
 ### What the picture shows
 
-- MPS is a CUDA service that shares GPU execution among processes. The initial phase reads each process's GPU placement and TP setting. Two constructed processes use GPU 0, worker-local `cuda:0`, and no TP. The other two inputs are a TP process and a process placed on GPU 0 plus GPU 1.
-- The second phase keeps GPU-placed, non-TP candidates and removes the orange TP process, leaving zero eligible TP clients. TP means tensor parallel. Blue marks the objects in this pipeline's MPS path: eligible processes, their GPU group, the lease, and the joining arrows. Orange marks an excluded process, and a dashed outline means that an object or result has not arrived yet.
-- The third phase resolves physical GPU IDs. Both eligible processes resolve to `GPU-A`, a teaching label for one physical card. The code calls this physical ID a UUID. The multi-GPU input resolves to two physical IDs, so the stage rejects it before any lease. This is the same resolution order as the implementation.
-- The fourth phase groups the two eligible processes on `GPU-A`. The code calls this object a `PhysicalMpsPlan`. The visible `2 ≥ 2` check meets this example's two-process minimum.
-- The fifth phase creates one blue lease for this pipeline on `GPU-A`. The lease is this pipeline's key for later MPS checks and cleanup. It records this pipeline's ownership of its MPS runtime, not ownership of the whole GPU. It neither allocates memory nor creates one lease per client.
-- The sixth phase draws both joining arrows and reveals name tags `t0` and `t1`. The code calls these unique per-process values tokens. The service now has two joined processes, but startup has not checked them yet.
-- The seventh phase matches `t0 → process 0` and `t1 → process 1` on the stage. The runtime compares each expected process token with the daemon's current clients. Both matches must exist before attachment verification succeeds. This check prevents a process from silently falling back to ordinary time slicing.
-- The bottom line carries process 0's two-GiB KV declaration from Step 3 through the lease and the final check. The final `2 GiB before → 2 GiB after` uses the same declaration on both sides. MPS changes execution sharing, not that declaration. The two-GiB value remains a teaching value and is not added to a reserve again.
+This step teaches one mechanism: who can execute at the same time. The `mps=auto` mode name, candidate rules and identity table show how the runtime sets up that mechanism; they are not additional ideas.
+
+- A **kernel** is one GPU job. The left panels use the same two processes, proc0 and proc1, with two symbolic kernel blocks per process. Under **ordinary time slicing**, the four blocks occupy separate positions: proc0's k0, proc1's k0, proc0's k1, then proc1's k1. Only one kernel runs at a time in this mechanism schematic.
+- The next phase keeps the same blocks and block widths under **MPS overlap**. proc0 and proc1 now share the same positions for k0 and k1, so their kernels can run together when GPU resources permit. Horizontal position shows execution order only. The matching widths are not durations, and the panel makes no speed claim.
+- Only after that execution comparison does the `mps=auto` setup appear. Its candidate panel shows two single-GPU, non-TP processes using worker-local `cuda:0`. A separate one-eligible-process case does not enable MPS. TP is then removed during candidate collection, so no TP process enters this example's candidate set. This is the pipeline's candidate restriction, not a claim that CUDA MPS has a universal TP rule. A process resolving to two physical GPUs is rejected before any lease.
+- Both eligible processes resolve to `GPU-A`, a teaching label for one physical GPU. The visible `2 ≥ 2` check meets auto's minimum and creates one physical plan. The code calls this plan `PhysicalMpsPlan`.
+- The fixed table separates four identities. **Process** names the workers proc0 and proc1. **CUDA ID** is each worker's local device ordinal, `cuda:0`, not a physical-GPU UUID; the candidate row also labels it worker-local on the stage. **Physical GPU** is the shared card `GPU-A`. A **pipeline** is this group of processes launched together. **Pipeline lease** is `L-A · one for this pipeline`, drawn once across both process columns because the pipeline holds one lease on the card, not one per process and not ownership of the whole GPU.
+- The pipeline acquires its lease before the clients join. The next phase reveals unique per-process name tags `t0` and `t1`, called tokens in the code. Verification then matches `t0 → proc0` and `t1 → proc1` against the daemon's current clients. This prevents a process from silently falling back to ordinary time slicing.
+- Blue marks the MPS path, orange marks excluded candidates, and grey marks the ordinary comparison. The bottom line keeps proc0's two-GiB KV declaration from Step 3 unchanged before the lease and after verification. MPS changes execution sharing, not that declaration or its memory arithmetic.
 
 ### Work through the numbers
 
-This example uses `mps=auto`; that setting name stays off the stage. Let eligible clients on `GPU-A` be $N_c=2$, and auto's minimum be $N_{min}=2$:
+Each process has two symbolic kernel blocks in the constructed order diagram. The diagram assigns no timestamps or durations to them.
+
+Let eligible clients on `GPU-A` be $N_c=2$, and auto's minimum be $N_{min}=2$:
 
 $$N_c=2\geq N_{min}=2\Rightarrow\text{create one physical MPS plan}$$
 
-Each managed physical GPU has one lease for this pipeline:
+The separate auto alternative has $N_c=1<N_{min}=2$, so it creates no MPS plan. Each managed physical GPU has one lease for this pipeline:
 
 $$N_{lease}=1$$
 
-The eligible TP-client count in this example is:
-
-$$N_{TP}=0$$
-
-Process 0 keeps the same teaching KV declaration before and after MPS:
+proc0 keeps the same teaching KV declaration before the lease and after verification:
 
 $$K_{before}=K_{after}=2\ \mathrm{GiB}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $N_c$ | Eligible clients on this physical GPU | Two constructed processes |
+| $N_c$ | Eligible clients on this physical GPU | Two in the main construction, one in the auto alternative |
 | $N_{min}$ | Minimum clients for `mps=auto` | Two in the runtime |
 | $N_{lease}$ | This pipeline's leases on the card | One acquire per UUID |
-| $N_{TP}$ | Eligible TP clients in this example | TP is excluded during candidate collection |
-| $K_{before},K_{after}$ | Process 0's KV declaration before and after MPS | The same two-GiB teaching value as Step 3 |
+| $K_{before},K_{after}$ | proc0's KV declaration before the lease and after verification | The same two-GiB teaching value as Step 3 |
 
 One lease here does not mean only one pipeline can use the machine. Separate serve commands can join the same physical GPU's daemon with their own ownership records; the last owner leaving drains it. This figure shows one pipeline.
 
 ### Mode boundary · not drawn
 
-`auto` requires at least two eligible processes on a physical GPU; one client runs without MPS. `on` can enable a single eligible process, but no eligible physical plan, an unsupported platform, or incomplete physical mapping is a hard error. The stage plays only the two-process `auto` example and does not compare these modes visually.
+`on` can enable a single eligible process, but no eligible physical plan, an unsupported platform, or incomplete physical mapping is a hard error. The stage plays only `auto`, including its one-process alternative, and does not compare `on` visually.
 
 ### Implementation details · not drawn
 
-Startup acquires each GPU transactionally and rolls back earlier leases in reverse order after a failure. The figure plays the name-tag match inside `verify()`, but not its live-lease check, polling, or PID-level snapshot. It does not play rollback, shutdown draining, or daemon cleanup.
+Startup acquires each GPU transactionally and rolls back earlier leases in reverse order after a failure. The figure plays the name-tag match inside `verify()`, but not its live-lease check, polling, or PID-level snapshot. It does not play rollback, shutdown draining, or daemon cleanup. A nonzero explicit worker CUDA ordinal is also excluded by the implementation; this example uses only `cuda:0`.
 
 ### Boundaries and sources
 
-Whether MPS is faster depends on overlappable GPU work; no performance measurement is made here. Pipeline-edge transport does not participate in eligibility. Conflicting `CUDA_VISIBLE_DEVICES`, external MPS pipe, and manually supplied weight-share environment settings are not expanded.
+The pinned documentation says ordinary CUDA contexts mostly time-slice, while MPS lets kernels from different processes run concurrently when resources permit. Whether that overlap improves a workload requires measurement; this slide provides none. Pipeline-edge transport does not participate in eligibility. Conflicting `CUDA_VISIBLE_DEVICES`, external MPS pipe, and manually supplied weight-share environment settings are not expanded.
 
-- <code>docs/basic_usage/<wbr>mps_dp.md:11-49</code>: on/auto rules, one-physical-GPU restriction, and UUID-keyed daemon sharing.
-- <code>docs/basic_usage/<wbr>mps_dp.md:71-97</code>: client verification, watchdog, shutdown, and dirty-state behavior.
-- <code>sglang_omni/mps/<wbr>runtime.py:81-178</code>: TP exclusion, physical UUID resolution, and multi-GPU-process rejection.
-- <code>sglang_omni/mps/<wbr>runtime.py:182-279</code>: UUID grouping, auto's two-client minimum, and physical plans.
-- <code>sglang_omni/mps/<wbr>runtime.py:390-492</code>: transactional acquisition, rollback, client tokens, and verification inputs.
+- <code>docs/basic_usage/<wbr>mps_dp.md:21-49</code>: on/auto rules, one-physical-GPU restriction, worker-local CUDA IDs and UUID-keyed daemon sharing.
+- <code>docs/basic_usage/<wbr>mps_dp.md:71-97</code>: client verification, watchdog, shutdown and dirty-state behavior.
+- <code>docs/basic_usage/<wbr>mps_dp.md:322</code>: ordinary time slicing and concurrent MPS kernels when resources permit.
+- <code>sglang_omni/mps/<wbr>runtime.py:81-178</code>: TP exclusion, physical UUID resolution and multi-GPU-process rejection.
+- <code>sglang_omni/mps/<wbr>runtime.py:182-279</code>: UUID grouping, auto's two-client minimum and physical plans.
+- <code>sglang_omni/mps/<wbr>runtime.py:390-492</code>: transactional acquisition, rollback, client tokens and verification inputs.
 - <code>sglang_omni/mps/<wbr>manager.py:125-255</code>: daemon creation or joining and the pipeline's owner lease.
-- <code>sglang_omni/mps/<wbr>manager.py:440-478,784-802</code>: current-client snapshots, per-process token matching, and successful attachment verification.
+- <code>sglang_omni/mps/<wbr>manager.py:440-478,784-802</code>: current-client snapshots, per-process token matching and successful attachment verification.
 
 Line numbers refer to <code>origin/main@<wbr>db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6</code>.
 

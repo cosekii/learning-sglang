@@ -26,7 +26,20 @@
 - **复看与提交**：自起 **4766** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4766 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4766/learning-sglang/ml-sys/ch/32-expert-load-balancing/?step=5`，再打开深入讲解。组件、双语 deep、双语 MDX、规划、生成 transcript 和本报告同批提交 `[k2] Clarify ML 32 global EPLB scope (ML-125)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 32 Step 5 的 ML-125，删除不存在的 Step 6 指引，收窄 global 范围并说明跨组选择副本不等于全量复制。独立 reviewer 在一轮消歧后 GO，易读 12/12、0 文本冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 20 状态、6 次机制转变、0 failures，最低 10.326 CSS px。截图在 `.bot/out/ml125-shots/`，视觉冷读未做；ML-125 不自行关闭，下一项 ML-126。
+---
 
+## 2026-12-06 15:22 PST · lane k1 · Omni-106：Chapter 7 Step 5 先讲 MPS 执行共享，再讲接入
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `3a0d5c75`，工作树干净。按 direction 只修 P1 **Omni-106**，不返工 Omni-101～105，不提前做 Omni-107～110，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-106 保持开放，等协调固定复审。
+- **机制与来源**：pinned `sglang-omni@db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6` 的 `docs/basic_usage/mps_dp.md:21-49,71-97,322` 说明 auto 规则、普通时间片与资源允许时的 MPS kernel 并发。Step 5 先用 proc0／proc1 和每进程两个符号化 kernel 对比普通时间片与 MPS 重叠，相同块宽只示顺序、不承诺速度；再用八相依次展示接入设置、单进程 auto 不启用、TP 候选排除、跨卡拒绝、物理 GPU-A、`2≥2→1` 租约、加入和验证。
+- **身份与双语**：固定表区分 proc0／proc1、worker 本地 `cuda:0`、物理 GPU-A 和 pipeline 级租约 L-A。L-A 跨两个 process 列只画一次，舞台定义 pipeline 为这组进程，租约不是整卡所有权或额外显存。组件、numbers、双语 deep、双语 MDX 和 transcript 同步；Step 4 的 P0／P1 parameter 名称保持不变，KV 统一为「租约前 2 GiB → 验证后 2 GiB」。
+- **独立复核与评分**：专用 reviewer 因模型配置不可用未运行；general reviewer 首轮 **NO-GO**，指出设置先于时间线、worker-local／pipeline 未解释、P0 名称冲突、图外 TP 计数和 KV 锚点五项问题。全部修正后，同一 reviewer **GO、must-fix 0、顺序冷读洞 0**；再把「一个机制：谁能同时运行」写上台面后，R1–R6 **12/12**。R1 复述为「两个进程的 GPU 工作普通时轮流，MPS 下可以一起跑；auto 要同卡两个合格进程，这组进程持有一份 MPS 钥匙。」原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不转成协调 verdict。
+- **硬门（最终树）**：`npm run build` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `9c0753827668e675932a78ad53b943389d6c6ccc70bc439f7672a5ebe0f6769a`；生成器造成的 `transcript/README.md` 无关 churn 已还原。Step 5 readability **0 机械问题**；`deep-check 07`、zh-check、英文章级和中文 Step 5 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：最终报告为 **128 舞台状态＋8 drawer 状态＝136、112 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.760343309859156 CSS px**。覆盖英中桌面及英中 360／390／430 px、direct／previous 和全部八相；逐相断言时间线先后、普通块不重叠、MPS 同块同宽且跨进程重叠、auto 单进程反例、TP／跨卡限制、物理 GPU、合并租约、proc 命名、KV 锚点、文字出界／重叠与实际字号。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、双语内容、正文／KaTeX／表格／页面横溢、Escape 和焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**。复跑：`BASE=http://localhost:4767/learning-sglang node /var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-b_qyb702/opencode/omni106-audit.mjs`；数据在同目录 `report.json`。
+- **证据边界与剩余**：代表图 `omni106-audit/s5-en-desktop-direct-p7.png`、`s5-zh-phone390-direct-p7.png`、`s5-zh-phone390-deep.png` 及初相图均在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-b_qyb702/opencode/`。当前模型读取 PNG 时明确返回无图像输入，主线程与 reviewer 均未目检，也不声称视觉通过；结论来自 pinned 公开源码、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**Omni-106 留待协调复审；下一单元按 direction 修 Omni-107。**
+- **复看与提交**：自起 **4767** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4767`，打开 `http://localhost:4767/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=5`。组件、numbers、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k1] Explain MPS execution sharing (Omni-106)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 5 的 Omni-106，先用同一对 proc 对比普通时间片和 MPS 重叠，再演 auto、候选限制、物理 GPU 与一份 pipeline 租约，固定表分开四种身份。独立 reviewer 五项返工后 GO，易读 12/12、冷读洞 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 136 状态、112 次机制转变、0 failures，最低 10.760 CSS px。PNG 无图像输入，视觉冷读未做；Omni-106 不自行关闭，下一项 Omni-107。
 ---
 
 ## 2026-12-06 14:23 PST · lane k2 · ML-124：Chapter 22 Step 6 删除图外 closing contrast
