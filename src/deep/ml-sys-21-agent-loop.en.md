@@ -5,7 +5,7 @@
 ### On the stage
 
 - The input is one constructed request: user text `What is 390 + 1?` plus `agent_name = tool_agent`. The same `r1` continues through this chapter.
-- The record appears in execution order. A is the model call `add(390, 1)`, T is the tool result `391`, and B is the model answer `390 + 1 = 391`. Blue marks model output; orange marks the tool result.
+- The record appears in execution order. A is the readable model call `add(390, 1)`; Step 3 decodes that same A as a Hermes `<tool_call>` payload wrapping this call. T is the tool result `391`, and B is the model answer `390 + 1 = 391`. Blue marks model output; orange marks the tool result.
 - `AgentLoopWorker` reads the registry, a name-to-loop lookup. `tool_agent` selects `ToolAgentLoop`, which owns `r1`'s interaction record.
 - The responsibility panels divide the work on that same record. `ToolAgentLoop` parses A, runs the tool, appends T, and tracks turns and the response mask. `SGLangRollout` generates A and B through `prompt_ids → response_ids`.
 - The two final rules are alternatives. A missing `agent_name` field becomes `single_turn_agent`; an unregistered name fails an assert instead of silently using that default.
@@ -16,7 +16,7 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| A | First model output: a request to call the tool | Constructed: `add(390, 1)` |
+| A | First model output: a request to call the tool | Constructed readable call `add(390, 1)`, decoded as the Hermes payload in Step 3 |
 | T | Tool result appended between the model calls | Constructed: `391` |
 | B | Second model output: the answer to the user | Constructed: `390 + 1 = 391` |
 | `agent_name` | Registry key supplied by the request | Constructed: `tool_agent` |
@@ -25,7 +25,7 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | Entry | Producer | Content | Next consumer |
 |---|---|---|---|
-| A | `SGLangRollout` | `add(390, 1)` | `ToolAgentLoop` parses it in Step 3 |
+| A | `SGLangRollout` | Readable `add(390, 1)`, wrapped by the Hermes text in Step 3 | `ToolAgentLoop` decodes and parses that same A in Step 3 |
 | T | The constructed tool | `391` | `ToolAgentLoop` appends it in Step 4 |
 | B | `SGLangRollout` | `390 + 1 = 391` | The loop checks it for another tool call in Step 5 |
 
@@ -89,20 +89,23 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 
 - A is already appended with mask 1. The constructed parser input is the decoded text `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>`.
 - The parser produces `FunctionCall(name="add", arguments='{"a": 390, "b": 1}')`. `name` selects the calculator, and `arguments` is a JSON string, not a placeholder or an already parsed object.
-- The successful path is `tool.create()` → instance `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → `{ role: "tool", content: "391" }` gathered as this iteration's result.
+- Before creating the tool, `tool_args = json.loads(arguments)` parses the JSON string into the argument object. The successful path is `i = tool.create()` → `tool.execute(i, tool_args)` → `finally: tool.release(i)` → `{ role: "tool", content: "391" }`.
+- The status label follows that same successful `i` through `absent → created → executing → released`. The numbered lines put JSON parsing before creation, execution before release, and release before `asyncio.gather` collects this iteration's result.
 - The success card then shows `chat template → T0 T1`. These are two constructed symbolic IDs for the string `"391"`; no tokenizer ran. Step 4 expands the template and prefix slicing.
 - Release is conditional on having both a tool and a created instance ID. It is not general loop-exit cleanup.
-- The dashed branch is a separate alternative, not another event in the successful request. If `execute` throws, `finally` still releases the created `i`; `_call_tool` returns the exception, `asyncio.gather` collects it, and `run` breaks.
-- That exception branch does not tokenize or append this iteration's tool responses. A remains in the record.
+- The dashed branch is a separate alternative, not another event in the successful request. If `execute` throws, `finally` still releases the created `i`; `_call_tool` returns the exception, and `asyncio.gather` collects this iteration's result. `break` then exits the model/tool loop.
+- That exception branch does not tokenize or append this iteration's T IDs. A remains in the record.
 
 ### Formula and symbols
 
+$$i:\mathrm{absent}\rightarrow\mathrm{created}\rightarrow\mathrm{executing}\rightarrow\mathrm{released}$$
 $$\text{created}(i)\Rightarrow \text{finally: release}(i)$$
 $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{break before tool-token append}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $i$ | Instance returned by `tool.create()` | Constructed instance |
+| `tool_args` | Argument object parsed from the JSON string | `json.loads(tool_call.arguments)` |
 | $R$ | Results gathered from this iteration's tool calls | Pinned `asyncio.gather` |
 | A | Model span already in the record | Step 2: 3 IDs, mask 1 |
 | T | Tool-response IDs after the chat template | Constructed: `[T0, T1]` for `"391"` |
@@ -113,11 +116,13 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{break before tool-
 |---|---|
 | Decoded A text | `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>` |
 | Parsed `FunctionCall` | `name="add"`, `arguments='{"a": 390, "b": 1}'` |
+| Parsed argument object | `tool_args = json.loads(arguments)` gives `{"a": 390, "b": 1}` |
+| Successful instance | `absent → created → executing → released` |
 | Calculator result | $390+1=391$ |
-| Returned record | `{ role: "tool", content: "391" }` |
+| Returned record | `{ role: "tool", content: "391" }`, collected by `asyncio.gather` for this iteration |
 | Symbolic T IDs | `[T0, T1]`, two IDs |
 
-This example has one parsed call and one created instance. With parallel calls, any returned `Exception` prevents all of that iteration's tool responses from being appended, including successful sibling responses.
+This example has one parsed call and one created instance. With parallel calls, any returned `Exception` makes `break` exit the model/tool loop before any of that iteration's T IDs append, including IDs from successful sibling responses.
 
 The displayed `finally` covers the success path and the caught-exception path after creation. The chapter does not claim that `release` itself cannot fail. Malformed calls are not shown: the pinned TODO says they are not yet appended back to the prompt.
 

@@ -26,13 +26,13 @@
     mobileFoot: 'Constructed IDs · count ≠ active load.', mobileFootZh: '构造 ID · 计数 ≠ 当前负载。',
     phaseCount: 5, desktopH: 740, phoneH: 1100,
   }, {
-    caption: 'The parser makes add(390, 1); the tool returns 391 as T0 and T1. The instance is released in finally; any tool exception stops before tool responses append.',
-    captionZh: 'parser 把 A 变成 add(390, 1)，工具返回 391，再得到 T0、T1。实例在 finally 中释放；工具异常时，本轮工具结果不追加。',
+    caption: 'The parser makes add(390, 1); the tool returns 391 as T0 and T1. One instance goes created → executing → released; an exception exits the loop before T appends.',
+    captionZh: 'parser 把 A 变成 add(390, 1)，工具返回 391，再得到 T0、T1。同一实例经历 created→executing→released；异常退出 loop，本轮 T 不追加。',
     title: 'Parse add(390, 1), execute, release', titleZh: '解析 add(390, 1)，执行并释放',
     mobileTitle: 'parse → 391 → T IDs', mobileTitleZh: '解析 → 391 → T ID',
     foot: 'Constructed parser text, arguments, result and IDs; no external tool or tokenizer ran.', footZh: '构造 parser 文本、参数、结果和 ID；未运行外部工具或 tokenizer。',
     mobileFoot: 'Constructed text, result and IDs · no tool ran.', mobileFootZh: '构造文本、结果和 ID · 未运行工具。',
-    phaseCount: 5, desktopH: 760, phoneH: 1100,
+    phaseCount: 6, desktopH: 760, phoneH: 1100,
   }, {
     caption: 'T(2) fits after A(3), so it joins with mask 0. Same u sends P+A+T to S1; B(4) joins with mask 1.',
     captionZh: 'T 的 2 个 token 能放在 A 后，标 mask=0。同一个 u 把 P+A+T 送到 S1；返回的 4 个 B token 标 mask=1。',
@@ -113,6 +113,8 @@
     `"b":${N.AGENT_LOOP.rightOperand}}}</tool_call>`,
   ];
   const functionCallText = `name = "add" · arguments = '{"a": ${N.AGENT_LOOP.leftOperand}, "b": ${N.AGENT_LOOP.rightOperand}}'`;
+  const instanceState = $derived(phase < 2 ? 'absent' : phase === 2 ? 'created' : phase === 3 ? 'executing' : 'released');
+  const instanceStateZh = $derived(phase < 2 ? '不存在' : phase === 2 ? '已创建' : phase === 3 ? '执行中' : '已释放');
   const responseTape = [
     ...N.AGENT_LOOP.A.map((id) => ({ id, kind: 'model', at: 0 })),
     ...N.AGENT_LOOP.T.map((id) => ({ id, kind: 'tool', at: 1 })),
@@ -320,6 +322,7 @@
           <text x={phone ? 89 + i * 64 : 285 + i * 76} y="114" text-anchor="middle" class="small strong">{id}</text>
           <text x={phone ? 89 + i * 64 : 285 + i * 76} y="151" text-anchor="middle" class="tiny">mask=1</text>
         {/each}
+        <text data-instance-state={instanceState} x={phone ? 282 : 684} y={phone ? 76 : 58} text-anchor="end" class="tiny strong">{t(`success i: ${instanceState}`, `成功路径 i：${instanceStateZh}`)}</text>
         {#if !phone}
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
             <rect x="34" y="170" width="650" height="120" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
@@ -330,32 +333,36 @@
             </g>
             <text data-function-call data-function-arguments x="56" y="274" class="tiny strong">→ FunctionCall · {functionCallText}</text>
           </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
-            <rect x="187" y="310" width="126" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="250" y="340" text-anchor="middle" class="small strong">tool.create()</text>
-            <text x="250" y="367" text-anchor="middle" class="tiny">instance i</text>
-            <line x1="313" y1="351" x2="335" y2="351" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
-            <rect x="340" y="310" width="142" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="411" y="340" text-anchor="middle" class="small strong">tool.execute</text>
-            <text x="411" y="367" text-anchor="middle" class="tiny">(i, arguments)</text>
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal" data-instance-created>
+            <rect x="34" y="310" width="250" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text data-parsed-arguments x="159" y="328" text-anchor="middle" class="tiny">1 json.loads(arguments)</text>
+            <text x="159" y="350" text-anchor="middle" class="tiny">{t('JSON text → tool_args (object)', 'JSON 文本 → tool_args（对象）')}</text>
+            <text x="159" y="378" text-anchor="middle" class="small strong">2 i = tool.create()</text>
+            <line x1="284" y1="351" x2="296" y2="351" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-instance-executing>
+            <rect x="300" y="310" width="182" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="391" y="340" text-anchor="middle" class="small strong">3 tool.execute</text>
+            <text x="391" y="367" text-anchor="middle" class="tiny">(i, tool_args)</text>
             <line x1="482" y1="351" x2="504" y2="351" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
           </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
             <rect data-tool-release="i" x="509" y="310" width="176" height="82" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="597" y="340" text-anchor="middle" class="small strong">finally: release(i)</text>
-            <text x="597" y="367" text-anchor="middle" class="tiny">{t('created instance only', '仅限已创建实例')}</text>
+            <text x="597" y="334" text-anchor="middle" class="small strong">4 finally: release(i)</text>
+            <text x="597" y="358" text-anchor="middle" class="tiny">{t('after the tool attempt', '工具调用尝试之后')}</text>
+            <text x="597" y="380" text-anchor="middle" class="tiny">{t('created instance only', '仅限已创建实例')}</text>
             <rect x="190" y="420" width="340" height="100" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text data-tool-result x="360" y="450" text-anchor="middle" class="small strong">{`{ role: "tool", content: "${N.AGENT_LOOP.toolResult}" }`}</text>
-            <text x="360" y="476" text-anchor="middle" class="tiny">{t('gathered after release', '释放后汇总结果')}</text>
+            <text data-gather x="360" y="476" text-anchor="middle" class="tiny">5 {t('gather after release: collect this iteration', '释放后 gather：收集本轮结果')}</text>
             <text data-tool-ids x="360" y="502" text-anchor="middle" class="tiny">chat template → {N.AGENT_LOOP.T.join(' ')} · {t('constructed IDs', '构造 ID')}</text>
           </g>
-          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
             <rect x="36" y="545" width="648" height="150" rx="13" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="6 4" />
             <text x="58" y="570" class="tiny strong">{t('ALTERNATIVE · execute throws', '另一种情况 · 执行抛出异常')}</text>
             <text x="58" y="598" class="small">finally {t('still releases created i', '仍释放已创建的 i')}</text>
-            <text x="58" y="624" class="small">return Exception → gather → break</text>
-            <text x="58" y="650" class="small strong">{t('A stays · this iteration’s tool responses never append', 'A 保留 · 本轮工具结果不追加')}</text>
-            <text x="58" y="676" class="tiny">{t('no tool-response tokenization happens on this branch', '这个分支不再编码工具结果')}</text>
+            <text x="58" y="624" class="small">return Exception ({t('tool failure', '工具失败')}) → gather(this iteration)</text>
+            <text data-exception-break x="58" y="650" class="small strong">{t('break exits model/tool loop · this iteration’s T never appends', 'break 退出 model/tool loop · 本轮 T 不追加')}</text>
+            <text x="58" y="676" class="tiny">{t('A stays · no tool-response tokenization on this branch', 'A 保留 · 这个分支不再编码工具结果')}</text>
           </g>
         {:else}
           <g opacity={phase >= 1 ? 1 : 0} class="reveal">
@@ -369,38 +376,42 @@
             <text data-function-call x="40" y="296" class="tiny strong">→ FunctionCall · name="add"</text>
             <text data-function-arguments x="40" y="322" class="tiny">arguments={`'{"a":${N.AGENT_LOOP.leftOperand},"b":${N.AGENT_LOOP.rightOperand}}'`}</text>
           </g>
-          <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 2 ? 1 : 0} class="reveal" data-instance-created>
             <rect x="45" y="350" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="378" text-anchor="middle" class="small strong">tool.create() · i</text>
-            <text x="150" y="402" text-anchor="middle" class="tiny">{t('instance created', '实例已创建')}</text>
+            <text data-parsed-arguments x="150" y="368" text-anchor="middle" class="tiny">1 json.loads(arguments)</text>
+            <text x="150" y="388" text-anchor="middle" class="tiny">{t('JSON text → tool_args', 'JSON 文本 → tool_args')}</text>
+            <text x="150" y="408" text-anchor="middle" class="small strong">2 i = tool.create()</text>
             <line x1="150" y1="416" x2="150" y2="432" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
+          </g>
+          <g opacity={phase >= 3 ? 1 : 0} class="reveal" data-instance-executing>
             <rect x="45" y="436" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="464" text-anchor="middle" class="small strong">tool.execute</text>
-            <text x="150" y="488" text-anchor="middle" class="tiny">(i, arguments)</text>
+            <text x="150" y="464" text-anchor="middle" class="small strong">3 tool.execute</text>
+            <text x="150" y="488" text-anchor="middle" class="tiny">(i, tool_args)</text>
             <line x1="150" y1="502" x2="150" y2="518" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#agent-tool-arrow)" />
           </g>
-          <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
             <rect data-tool-release="i" x="45" y="522" width="210" height="66" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="150" y="550" text-anchor="middle" class="small strong">finally: release(i)</text>
-            <text x="150" y="574" text-anchor="middle" class="tiny">{t('created instance only', '仅限已创建实例')}</text>
+            <text x="150" y="544" text-anchor="middle" class="small strong">4 finally: release(i)</text>
+            <text x="150" y="566" text-anchor="middle" class="tiny">{t('after the tool attempt', '工具调用尝试之后')}</text>
+            <text x="150" y="584" text-anchor="middle" class="tiny">{t('created instance only', '仅限已创建实例')}</text>
             <rect x="45" y="608" width="210" height="110" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
             <text data-tool-result x="150" y="632" text-anchor="middle" class="tiny strong">{`{ role: "tool", content: "${N.AGENT_LOOP.toolResult}" }`}</text>
-            <text x="150" y="656" text-anchor="middle" class="tiny">{t('gathered after release', '释放后汇总结果')}</text>
+            <text data-gather x="150" y="656" text-anchor="middle" class="tiny">5 {t('gather = collect this iteration', 'gather = 收集本轮结果')}</text>
             <text x="150" y="680" text-anchor="middle" class="tiny">chat template</text>
             <text data-tool-ids x="150" y="704" text-anchor="middle" class="tiny">→ {N.AGENT_LOOP.T.join(' ')} · {t('constructed IDs', '构造 ID')}</text>
           </g>
-          <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <g opacity={phase >= 5 ? 1 : 0} class="reveal">
             <rect x="25" y="742" width="250" height="288" rx="13" fill="var(--bg)" stroke="var(--eos)" stroke-dasharray="6 4" />
             <text x="43" y="772" class="tiny strong">{t('ALTERNATIVE · execute throws', '另一种情况 · 执行异常')}</text>
             <text x="43" y="810" class="small">finally {t('still releases i', '仍释放 i')}</text>
-            <text x="43" y="847" class="small">return Exception</text>
-            <text x="43" y="882" class="small">gather → break</text>
-            <text x="43" y="917" class="small strong">{t('A stays · tool responses', 'A 保留 · 本轮工具结果')}</text>
-            <text x="43" y="945" class="small strong">{t('never append on this branch', '在这个分支不追加')}</text>
-            <text x="43" y="990" class="tiny">{t('no tool-response tokenization', '不再编码工具结果')}</text>
+            <text x="43" y="847" class="small">return Exception = {t('tool failure', '工具失败')}</text>
+            <text x="43" y="882" class="small">gather(this iteration)</text>
+            <text data-exception-break x="43" y="917" class="small strong">break model/tool loop</text>
+            <text x="43" y="945" class="small strong">{t('this iteration’s T never appends', '本轮 T 不追加')}</text>
+            <text x="43" y="990" class="tiny">{t('A stays · no tool-response tokenization', 'A 保留 · 不再编码工具结果')}</text>
           </g>
         {/if}
-        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t(phone ? 'Next: how do T0 and T1 join A?' : 'Next: how do T0 and T1 join A with mask 0?', phone ? '下一步：T0、T1 怎样加入 A？' : '下一步：T0、T1 怎样以 mask 0 加入 A？')}</text>
+        <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t(phone ? 'Next: how do T0 and T1 join A?' : 'Next: how do T0 and T1 join A with mask 0?', phone ? '下一步：T0、T1 怎样加入 A？' : '下一步：T0、T1 怎样以 mask 0 加入 A？')}</text>
       {/if}
       {#if step === 3}
         <text x={phone ? 18 : 36} y="56" class="label">{t(phone ? 'T = templated response − system prefix' : 'chat template(tool response) − system prefix = T(2)', phone ? 'T = 模板化结果 − system 前缀' : 'chat 模板(工具结果) − system 前缀 = T(2)')}</text>

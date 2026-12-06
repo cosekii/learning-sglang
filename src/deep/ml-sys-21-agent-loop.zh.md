@@ -5,7 +5,7 @@
 ### 图上是什么
 
 - 输入是一个构造请求：用户文本 `What is 390 + 1?` 和 `agent_name = tool_agent`。本章后续一直使用同一个 `r1`。
-- 记录按执行顺序出现。A 是模型发起的调用 `add(390, 1)`，T 是工具结果 `391`，B 是模型回答 `390 + 1 = 391`。蓝色表示模型输出，橙色表示工具结果。
+- 记录按执行顺序出现。A 是可读的模型调用 `add(390, 1)`；第 3 步把同一个 A 解码为包裹这次调用的 Hermes `<tool_call>` 文本。T 是工具结果 `391`，B 是模型回答 `390 + 1 = 391`。蓝色表示模型输出，橙色表示工具结果。
 - `AgentLoopWorker` 查询 registry，也就是名字到 loop 的对照表。`tool_agent` 选中 `ToolAgentLoop`，由它管理 `r1` 的交互记录。
 - 职责面板处理同一份记录。`ToolAgentLoop` 解析 A、调用工具、加入 T，并记录轮次和 response mask。`SGLangRollout` 通过 `prompt_ids → response_ids` 生成 A 和 B。
 - 最后两条是不同输入的规则。没有 `agent_name` 字段时填入 `single_turn_agent`；名字未注册则触发 assert，不会悄悄套用默认值。
@@ -16,7 +16,7 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| A | 第一段模型输出：请求调用工具 | 本例构造：`add(390, 1)` |
+| A | 第一段模型输出：请求调用工具 | 本例构造的可读调用 `add(390, 1)`，第 3 步解码为 Hermes 文本 |
 | T | 两次模型调用之间加入的工具结果 | 本例构造：`391` |
 | B | 第二段模型输出：给用户的回答 | 本例构造：`390 + 1 = 391` |
 | `agent_name` | 请求提供的 registry 键 | 本例构造：`tool_agent` |
@@ -25,7 +25,7 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 
 | 条目 | 生产者 | 内容 | 下一个消费者 |
 |---|---|---|---|
-| A | `SGLangRollout` | `add(390, 1)` | 第 3 步由 `ToolAgentLoop` 解析 |
+| A | `SGLangRollout` | 可读的 `add(390, 1)`，在第 3 步由 Hermes 文本包裹 | 第 3 步由 `ToolAgentLoop` 解码并解析同一个 A |
 | T | 构造的工具 | `391` | 第 4 步由 `ToolAgentLoop` 加入记录 |
 | B | `SGLangRollout` | `390 + 1 = 391` | 第 5 步由 loop 检查是否还有工具调用 |
 
@@ -89,20 +89,23 @@ A 里有一个工具调用。下一步创建并执行工具实例，在 `finally
 
 - A 已经以 mask 1 加入记录。构造的 parser 输入是解码文本 `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>`。
 - parser 生成 `FunctionCall(name="add", arguments='{"a": 390, "b": 1}')`。`name` 选择计算器，`arguments` 是 JSON 字符串，不是占位符或已经解析好的对象。
-- 成功路径是 `tool.create()` → 实例 `i` → `tool.execute(i, arguments)` → `finally: tool.release(i)` → 本轮汇总结果 `{ role: "tool", content: "391" }`。
+- 创建工具前，`tool_args = json.loads(arguments)` 把 JSON 字符串解析成参数对象。成功路径是 `i = tool.create()` → `tool.execute(i, tool_args)` → `finally: tool.release(i)` → `{ role: "tool", content: "391" }`。
+- 状态标签跟随同一个成功实例 `i`，依次显示 `不存在 → 已创建 → 执行中 → 已释放`。编号行保证先解析 JSON，再创建；先执行，再释放；释放后由 `asyncio.gather` 收集本轮结果。
 - 成功卡接着展示 `chat template → T0 T1`。这两个符号 ID 对应字符串 `"391"`，没有运行 tokenizer。第 4 步展开模板和前缀切片。
 - 只有 tool 和已创建的实例 ID 都存在时才释放。这不是整个 loop 结束时的统一清理。
-- 虚线分支是另一种情况，不是成功请求里的又一个事件。若 `execute` 抛出异常，`finally` 仍释放已创建的 `i`；`_call_tool` 返回异常，`asyncio.gather` 收集它，`run` 停止。
-- 异常分支不再编码或追加本轮工具结果，A 仍保留在记录里。
+- 虚线分支是另一种情况，不是成功请求里的又一个事件。若 `execute` 抛出异常，`finally` 仍释放已创建的 `i`；`_call_tool` 返回异常，`asyncio.gather` 收集本轮结果，随后 `break` 退出 model/tool loop。
+- 异常分支不再编码或追加本轮 T ID，A 仍保留在记录里。
 
 ### 公式与符号
 
+$$i:\mathrm{absent}\rightarrow\mathrm{created}\rightarrow\mathrm{executing}\rightarrow\mathrm{released}$$
 $$\text{created}(i)\Rightarrow \text{finally: release}(i)$$
 $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token 前停止}$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $i$ | `tool.create()` 返回的实例 | 本例构造的实例 |
+| `tool_args` | 从 JSON 字符串解析出的参数对象 | `json.loads(tool_call.arguments)` |
 | $R$ | 本轮工具调用汇总的结果 | 固定实现的 `asyncio.gather` |
 | A | 已在记录里的模型片段 | 第 2 步：3 个 ID，mask 1 |
 | T | 经过 chat 模板后的工具结果 ID | 本例构造：`"391"` 对应 `[T0, T1]` |
@@ -113,11 +116,13 @@ $$\exists r\in R:\operatorname{Exception}(r)\Rightarrow \text{追加工具 token
 |---|---|
 | A 的解码文本 | `<tool_call>{"name":"add","arguments":{"a":390,"b":1}}</tool_call>` |
 | 解析出的 `FunctionCall` | `name="add"`、`arguments='{"a": 390, "b": 1}'` |
+| 参数对象 | `tool_args = json.loads(arguments)` 得到 `{"a": 390, "b": 1}` |
+| 成功实例 | `不存在 → 已创建 → 执行中 → 已释放` |
 | 计算器结果 | $390+1=391$ |
-| 返回记录 | `{ role: "tool", content: "391" }` |
+| 返回记录 | `{ role: "tool", content: "391" }`，由 `asyncio.gather` 收集为本轮结果 |
 | 符号 T ID | `[T0, T1]`，共 2 个 |
 
-本例解析出 1 个调用，创建 1 个实例。并行调用时，只要有一个结果是 `Exception`，本轮所有工具结果都不追加，包括其他成功调用的结果。
+本例解析出 1 个调用，创建 1 个实例。并行调用时，只要有一个结果是 `Exception`，`break` 就退出 model/tool loop，本轮所有 T ID 都不追加，包括其他成功调用的 ID。
 
 图上的 `finally` 覆盖创建后的成功路径和捕获异常路径。本章不声称 `release` 自身不会失败。格式错误的调用不在图中：固定源码的 TODO 写明，它们还没有追加回 prompt。
 
