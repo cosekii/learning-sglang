@@ -492,10 +492,11 @@ export const WEIGHT_SHARE_SHUTDOWN_WAVES = [
   { role: 'leader', groupName: 'gen@r0', stageName: 'engine@r0' },
 ] as const;
 export const WEIGHT_SHARE_SHUTDOWN_WAVE_COUNT = WEIGHT_SHARE_SHUTDOWN_WAVES.length;
-// Public startup-supervision test: gen@r0 becomes ready, then dies while gen@r1 starts.
+// Public startup-supervision test: gen@r0 becomes ready, then dies or reports failure while gen@r1 starts.
 export const READY_GROUP_STARTUP_GROUPS = ['gen@r0', 'gen@r1'] as const;
 export const READY_GROUP_STARTUP_GROUP_COUNT = READY_GROUP_STARTUP_GROUPS.length;
 export const READY_GROUP_STARTUP_READY_COUNT = 1;
+export const READY_GROUP_STARTUP_REPORTED_FAILURE_MESSAGE = 'gen@r0 failed';
 // Failed-start child cleanup: source timeout arguments and one constructed stubborn child.
 export const FAILED_START_STUBBORN_CHILD_COUNT = 1;
 export const FAILED_START_FIRST_JOIN_TIMEOUT_S = 5;
