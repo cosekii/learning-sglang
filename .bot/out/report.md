@@ -7,6 +7,17 @@
 - **矩阵与证据边界**：`.bot/out/ml120-audit/report.json` 复跑为 **36 舞台＋8 drawer 状态、30 次机制转变、`failures=[]`**，最低 **10.036764705882353 CSS px**。新增逐视口断言 kwargs、GEN 定义与省略范围、token ID 切片、base 和双语 drawer 内容。未运行真实 verl、tokenizer、模型、GPU、CI、全站回归或实际儿童冷读；当前模型无 PNG 输入，未目检，不声称视觉通过。下一单元按 direction 修 **ML-121**。复看前运行 `npx astro dev --background --port 4762 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4762/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=4`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Label generation prompt tail in ML 22 (ML-120)`，推 `origin/tutorials`。
 
 **本轮总结（≤5 行）**：lane k2 补齐 ML-120 的 `add_generation_prompt=True` GEN 省略边界与 Hermes `apply_chat_template([{}])` base，手机也定义 GEN。reviewer 终审 GO；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过，矩阵 44 状态、30 转变、0 failures。视觉冷读未做，ML-120 不自行关闭；下一项 ML-121。
+
+---
+
+## 2026-12-06 13:27 PST · lane k1 · Omni-104 跟进：桌面 phase 0 补齐两种色块
+
+- **范围与修复**：开始 HEAD 与 `origin/tutorials` 均为 `123fedd0`，工作树干净。按主人仓库复核只修 Step 4 的 phase-0 色块门，不改机制、captions、数字、其他章或其他书。桌面 weight swatch 改为 `phase >= (phone ? 1 : 0)`，private-KV swatch 改为 `phase >= (phone ? 4 : 0)`；手机仍分别在 leader 和 KV 出现时显示色块。桌面 phase 0 的 `weights`／`权重` 标签不提前变成 CUDA IPC，phase 2 才追加逐 tensor handle 名称。另加 `data-weight="kv-legend"` 供直接元素断言，无可见文字变化。
+- **验证**：`npm run build -- --config .bot/out/astro-k1.mjs` **100 页**通过；`git diff --check` 通过。重跑 `.bot/out/omni104-step4-audit.mjs`，新增桌面 phase 0 两个色块必须各出现一次、手机 phase 0 不得出现无色对象色块的断言；最终 **48 舞台状态＋8 drawer、40 次机制转变、`failures=[]`**，最低 **10.005787 CSS px**。初次文本探针只按英文 `weights` 判断造成中文误报，改为直接读取两个 legend selector 后通过；没有为通过而改教程文字。
+- **截图与边界**：英中桌面 phase 0／1 已重拍为 `.bot/out/omni104-swatch/s4-en-p0.png`、`s4-en-p1.png`、`s4-zh-p0.png`、`s4-zh-p1.png`。当前模型无 PNG 图像输入，未目检，不声称视觉通过；Omni-104 保持开放，不自行关闭。自起 4764 server 将于收尾停止，浏览器脚本均关闭。提交 `[k1] Show phase-zero weight and KV swatches`，推 `origin/tutorials`；下一单元 Omni-105。
+
+**本轮总结（≤5 行）**：lane k1 按仓库复核补齐 Omni Chapter 7 Step 4 桌面 phase 0 的权重与私有 KV 色块，手机规则不变，phase 2 才命名 CUDA IPC。build 100 页；矩阵 56 状态、40 次转变、0 failures，最低 10.006 CSS px。英中 phase 0／1 图已重拍，PNG 视觉冷读未做；Omni-104 不自行关闭。
+
 ---
 
 ## 2026-12-06 12:57 PST · lane k2 · ML-120：Chapter 22 Step 4 展开响应列表到 tool ID 的切片

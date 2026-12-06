@@ -468,13 +468,13 @@
         <text x="20" y="22" class="tag strong">{phone ? `MOSS TTS · GPU 0 · ${WEIGHT_SHARE_REPLICA_COUNT} ${t('replicas', '个副本')}` : `MOSS TTS · GPU 0 · replica 0 = ${t('leader', 'leader')} · replica 1 = ${t('follower', 'follower')}`}</text>
         <LoopProgress ms={lapMs} {lap} x={phone ? 230 : 640} y={16} />
         <text x="20" y="46" class="tag">{t('W = shared saved weights · P = parameter · B = buffer', 'W = 共享的已存权重 · P = 参数 · B = 缓冲区')}</text>
-        <g opacity={phase >= 1 ? 1 : 0} style="transition: opacity 300ms">
+        <g opacity={phase >= (phone ? 1 : 0) ? 1 : 0} style="transition: opacity 300ms">
           <rect x="20" y="58" width="10" height="10" rx="2" fill="var(--accent)" />
           <text data-weight="weight-legend" x="36" y="68" class="tag">{phase >= 2 ? (phone ? t('W + per-tensor CUDA IPC', 'W + 逐 tensor CUDA IPC') : t('weights + per-tensor CUDA IPC handles', '权重 + 逐 tensor CUDA IPC handle')) : t('weights', '权重')}</text>
         </g>
-        <g opacity={phase >= 4 ? 1 : 0} style="transition: opacity 300ms">
+        <g opacity={phase >= (phone ? 4 : 0) ? 1 : 0} style="transition: opacity 300ms">
           <rect x={phone ? 190 : 290} y="58" width="10" height="10" rx="2" fill="var(--gen)" />
-          <text x={phone ? 206 : 306} y="68" class="tag">{t('private KV', '私有 KV')}</text>
+          <text data-weight="kv-legend" x={phone ? 206 : 306} y="68" class="tag">{t('private KV', '私有 KV')}</text>
         </g>
         {#if !phone && phase < 3}
           <rect x="405" y="58" width="10" height="10" rx="2" fill="var(--bg)" stroke="var(--faint)" stroke-dasharray="2 2" />
