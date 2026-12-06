@@ -17,6 +17,7 @@ export const mlSysParts: Part[] = [
   { id: 'expertParallelism', title: 'Route tokens to experts', blurb: 'Send activations to expert GPUs, then combine their weighted results at the original tokens.', titleZh: '把 token 交给专家', blurbZh: '把激活发给专家所在 GPU，再把加权结果合回原 token。' },
   { id: 'pipelineParallelism', title: 'Pipeline microbatches', blurb: 'Split consecutive layers across GPUs, overlap existing work, and count fill and drain bubbles.', titleZh: '流水线微批次', blurbZh: '按层拆分模型，重叠已有工作，再数清头尾气泡。' },
   { id: 'combinedParallelism', title: 'Combine parallel layouts', blurb: 'Reuse the same physical GPUs across attention, experts and dense layers.', titleZh: '组合并行布局', blurbZh: '让同一批物理 GPU 在 attention、expert 和 dense layer 中承担不同分工。' },
+  { id: 'expertLoadBalancing', title: 'Balance expert loads', blurb: 'Copy busy experts, pack their replicas and read the placement maps.', titleZh: '平衡 expert 负载', blurbZh: '复制热点 expert，摆放副本，再读出位置映射。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -51,6 +52,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'expertParallelism', slug: '29-expert-parallel-dispatch', title: 'The token round trip through MoE experts', hook: 'Route four tokens to two experts each, dispatch their activations, then combine eight results back into four.', titleZh: 'MoE 专家的 token 往返', hookZh: '四个 token 各选两个专家，激活跨卡计算，再把八份结果合回四个。', ready: true },
   { part: 'pipelineParallelism', slug: '30-pipeline-microbatches', title: 'Four microbatches through two pipeline stages', hook: 'Split eight layers across two GPUs, overlap four forward-only microbatches, and count the two remaining idle cells.', titleZh: '四个 microbatch 穿过两段流水线', hookZh: '八层模型分到两张 GPU，重叠四个前向 microbatch，再数剩下的两格空闲。', ready: true },
   { part: 'combinedParallelism', slug: '31-combined-parallelism', title: 'One deployment, several parallel layouts', hook: 'Reuse 32 prefill GPUs and 320 decode GPUs across attention and MoE instead of multiplying their layout names.', titleZh: '一套部署，几种并行布局', hookZh: 'prefill 的 32 张卡和 decode 的 320 张卡同时服务 attention 与 MoE，不能把布局名字相乘。', ready: true },
+  { part: 'expertLoadBalancing', slug: '32-expert-load-balancing', title: 'Copies and places for busy experts', hook: 'Turn twelve uneven expert loads into sixteen replicas on eight GPUs, then read the three placement maps.', titleZh: '热点 expert 的副本与位置', hookZh: '把 12 个 expert 的不均负载变成八张 GPU 上的 16 份副本，再读出三张位置映射。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

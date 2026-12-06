@@ -1,0 +1,29 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: ml-sys
+slug: 32-expert-load-balancing
+---
+import ExpertLoadBalancing from '../../../components/ml-sys/ExpertLoadBalancing.svelte';
+import { mlSysNeighbors } from '../../../ml-sys/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('ml-sys-32-expert-load-balancing');
+
+<ExpertLoadBalancing client:load {...mlSysNeighbors('32-expert-load-balancing')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+Step 1 uses layer 0 of the public EPLB example. Its twelve logical-expert load estimates are `90,132,40,61,104,165,39,4,73,56,183,86`, giving a total of 1,033 and an average of 86.1. E10 is hottest at 183, or 2.1 times that average. Eight GPUs would ideally carry `1,033 ÷ 8 = 129.125` each. These are input load units, not measured milliseconds. The example later creates 16 replicas for those eight GPUs. Source: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:35-60`.
+
+Further reading: [DeepSeek EPLB algorithm and example](https://github.com/deepseek-ai/EPLB/tree/d52c72d5b2f2fb4c41afbf8eb21366820239913d) and [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+第 1 步使用公开 EPLB 例子的第 0 层。12 个 logical expert 的负载估计为 `90,132,40,61,104,165,39,4,73,56,183,86`，总量为 1,033，平均值为 86.1。E10 最热，为 183，是平均值的 2.1 倍。八张 GPU 理想上各承担 `1,033 ÷ 8 = 129.125`。这些数是输入负载单位，不是实测毫秒。该例随后会为这八张 GPU 创建 16 份副本。来源：`deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d` 的 `README.md:35-60`。
+
+延伸阅读：[DeepSeek EPLB 算法与例子](https://github.com/deepseek-ai/EPLB/tree/d52c72d5b2f2fb4c41afbf8eb21366820239913d)；[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
+
+</details>

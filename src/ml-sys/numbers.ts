@@ -1354,3 +1354,45 @@ if (COMBINE_COUNTS.decodeGpus !== 320 || COMBINE_COUNTS.decodeAttentionGpus !== 
 }
 export const COMBINE_LOAD_TOKENS = 12;
 export const COMBINE_LOAD_PER_COPY = COMBINE_LOAD_TOKENS / 2;
+
+// Chapter 32: layer 0 of the public DeepSeek EPLB README example.
+export const EPLB_WEIGHT = [90, 132, 40, 61, 104, 165, 39, 4, 73, 56, 183, 86];
+export const EPLB_CONFIG = { replicas: 16, groups: 4, nodes: 2, gpus: 8 };
+export const EPLB_TOTAL_LOAD = EPLB_WEIGHT.reduce((sum, load) => sum + load, 0);
+export const EPLB_AVERAGE_LOAD = EPLB_TOTAL_LOAD / EPLB_WEIGHT.length;
+export const EPLB_IDEAL_GPU_LOAD = EPLB_TOTAL_LOAD / EPLB_CONFIG.gpus;
+export const EPLB_HOTTEST_LOAD = Math.max(...EPLB_WEIGHT);
+export const EPLB_HOTTEST_EXPERT = EPLB_WEIGHT.indexOf(EPLB_HOTTEST_LOAD);
+export const EPLB_HOTTEST_RATIO = EPLB_HOTTEST_LOAD / EPLB_AVERAGE_LOAD;
+export const EPLB_GROUP_EXPERTS = Array.from({ length: EPLB_CONFIG.groups }, (_, group) =>
+  EPLB_WEIGHT.map((_, expert) => expert).slice(group * 3, group * 3 + 3));
+export const EPLB_GROUP_LOADS = EPLB_GROUP_EXPERTS.map((experts) => experts.reduce((sum, expert) => sum + EPLB_WEIGHT[expert], 0));
+export const EPLB_GROUP_ORDER = [1, 3, 0, 2];
+export const EPLB_GROUP_NODE = [1, 0, 0, 1];
+export const EPLB_NODE_GROUPS = [[1, 2], [3, 0]];
+export const EPLB_NODE_EXPERTS = EPLB_NODE_GROUPS.map((groups) => groups.flatMap((group) => EPLB_GROUP_EXPERTS[group]));
+export const EPLB_NODE_LOADS = EPLB_NODE_GROUPS.map((groups) => groups.reduce((sum, group) => sum + EPLB_GROUP_LOADS[group], 0));
+export const EPLB_NODE_COPY_ROUNDS = [[5, 4], [10, 1]];
+export const EPLB_LOGCNT = [1, 2, 1, 1, 2, 2, 1, 1, 1, 1, 2, 1];
+export const EPLB_PHY2LOG = [5, 6, 5, 7, 8, 4, 3, 4, 10, 9, 10, 2, 0, 1, 11, 1];
+export const EPLB_LOG2PHY = { E10: [8, 10], E5: [0, 2], E1: [15, 13], E4: [7, 5] };
+export const EPLB_GPU_REPLICAS = Array.from({ length: EPLB_CONFIG.gpus }, (_, gpu) => {
+  const slots = [gpu * 2, gpu * 2 + 1];
+  const experts = slots.map((slot) => EPLB_PHY2LOG[slot]);
+  const loads = experts.map((expert) => EPLB_WEIGHT[expert] / EPLB_LOGCNT[expert]);
+  return { gpu, slots, experts, loads, total: loads.reduce((sum, load) => sum + load, 0) };
+});
+export const EPLB_GLOBAL_GROUPS = 3;
+export const EPLB_GLOBAL_REMAINDER = EPLB_GLOBAL_GROUPS % EPLB_CONFIG.nodes;
+if (EPLB_TOTAL_LOAD !== 1033 || EPLB_HOTTEST_EXPERT !== 10 || EPLB_GROUP_LOADS.join(',') !== '262,330,116,325') {
+  throw new Error('EPLB input or group arithmetic drifted');
+}
+if (EPLB_NODE_LOADS.join(',') !== '446,587' || EPLB_PHY2LOG.length !== EPLB_CONFIG.replicas) {
+  throw new Error('EPLB node packing drifted');
+}
+if (EPLB_GPU_REPLICAS.map((gpu) => Number(gpu.total.toFixed(1))).join(',') !== '121.5,86.5,125,113,147.5,131.5,156,152') {
+  throw new Error('EPLB GPU load arithmetic drifted');
+}
+if (EPLB_GPU_REPLICAS.reduce((sum, gpu) => sum + gpu.total, 0) !== EPLB_TOTAL_LOAD || EPLB_GLOBAL_REMAINDER !== 1) {
+  throw new Error('EPLB conservation or policy arithmetic drifted');
+}

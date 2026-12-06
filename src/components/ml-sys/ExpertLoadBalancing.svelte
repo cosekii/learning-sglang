@@ -1,0 +1,127 @@
+<script lang="ts">
+  import { onMount, untrack } from 'svelte';
+  import StepControls from '../StepControls.svelte';
+  import LoopProgress from '../LoopProgress.svelte';
+  import type { NavLink } from '../../chapters';
+  import { lang } from '../../i18n';
+  import type { Deep } from '../../deep';
+  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO } from '../../ml-sys/numbers';
+
+  let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
+  const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const steps = [{
+    caption: `E${HOT_ID} carries ${HOT} load units, ${HOT_RATIO.toFixed(1)} times the average. Eight GPUs would ideally carry ${IDEAL.toFixed(1)} each.`,
+    captionZh: `E${HOT_ID} 负载为 ${HOT}，是平均值的 ${HOT_RATIO.toFixed(1)} 倍。八张 GPU 理想上各承担 ${IDEAL.toFixed(1)}。`,
+    title: 'One expert carries twice the average', titleZh: '一个 expert 承担两倍平均负载',
+    mobileTitle: 'E10 = 2.1× average', mobileTitleZh: 'E10 = 平均值的 2.1 倍',
+    foot: 'Public EPLB layer-0 input · load units are estimates, not milliseconds.',
+    footZh: '公开 EPLB 第 0 层输入 · 负载单位是估计值，不是毫秒。',
+    mobileFoot: 'EPLB input · estimates, not milliseconds.', mobileFootZh: 'EPLB 输入 · 估计值，不是毫秒。',
+    phaseCount: 4, desktopH: 680, phoneH: 860,
+  }];
+  let step = $state(0);
+  $effect(() => {
+    const q = Number(new URLSearchParams(window.location.search).get('step'));
+    if (q >= 1 && q <= steps.length) step = q - 1;
+  });
+  let phone = $state(false);
+  let reduceMotion = $state(false);
+  onMount(() => {
+    const query = window.matchMedia('(max-width: 600px)');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => (phone = query.matches);
+    const updateMotion = () => (reduceMotion = motion.matches);
+    update(); updateMotion();
+    query.addEventListener('change', update);
+    motion.addEventListener('change', updateMotion);
+    return () => { query.removeEventListener('change', update); motion.removeEventListener('change', updateMotion); };
+  });
+  const PHASE_MS = 1200, REST_MS = 2800;
+  let phase = $state(0);
+  let lap = $state(0), lapMs = $state(0);
+  const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
+  const repeats = (index: number) => [0].includes(index);
+  $effect(() => {
+    const count = steps[step].phaseCount;
+    const repeating = repeats(step);
+    phase = 0;
+    if (reduceMotion) { phase = count - 1; return; }
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const run = () => {
+      timers.length = 0;
+      phase = 0;
+      for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      if (repeating) {
+        const ms = count * PHASE_MS + REST_MS;
+        timers.push(setTimeout(run, ms));
+        nextLap(ms);
+      }
+    };
+    run();
+    return () => timers.forEach(clearTimeout);
+  });
+  const cur = $derived(steps[step]);
+  const W = $derived(phone ? 300 : 720);
+  const H = $derived(phone ? cur.phoneH : cur.desktopH);
+</script>
+
+<figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
+  <div class="canvas">
+    <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
+      {#if !reduceMotion && repeats(step)}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
+      <text x={phone ? 18 : 30} y="30" class="title">{phone ? t(cur.mobileTitle, cur.mobileTitleZh) : t(cur.title, cur.titleZh)}</text>
+
+      {#if step === 0}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('estimated load = work score from traffic', '估计负载 = 先前流量的工作分数') : t('estimated load = a work score from earlier traffic, not elapsed time', '估计负载 = 先前流量形成的工作分数，不是耗时')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('logical expert = ID before copies · 12', 'logical expert = 复制前编号 · 12 个') : t('logical expert = an expert ID before copies · 12 IDs here', 'logical expert = 复制前的 expert 编号 · 本例有 12 个')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('estimated load', '估计负载')} <tspan fill="var(--eos)">■</tspan> {t('hottest expert', '最热 expert')}</text>
+        {#each [0, 1] as panel}
+          {@const panelY = phone ? 140 + panel * 305 : 140}
+          {@const panelX = phone ? 18 : 30 + panel * 340}
+          <rect x={panelX} y={panelY} width={phone ? 264 : 320} height={phone ? 270 : 350} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={panelX + 16} y={panelY + 28} class="small strong">{panel === 0 ? 'E0–E5' : 'E6–E11'}</text>
+          {#each LOADS.slice(panel * 6, panel * 6 + 6) as load, local}
+            {@const expert = panel * 6 + local}
+            {@const y = panelY + 54 + local * (phone ? 34 : 46)}
+            {@const barW = (phone ? 82 : 140) * load / HOT}
+            <text x={panelX + 16} y={y + 15} class="tiny">E{expert}</text>
+            <rect x={panelX + (phone ? 52 : 62)} {y} width={phone ? 82 : 140} height="20" rx="3" fill="var(--canvas)" stroke="var(--line)" />
+            <rect data-load-bar={expert} data-load={load} x={panelX + (phone ? 52 : 62)} {y} width={phase >= 1 ? barW : 0} height="20" rx="3" fill={phase >= 2 && expert === HOT_ID ? 'var(--eos)' : 'var(--accent)'} />
+            <text x={panelX + (phone ? 230 : 282)} y={y + 15} text-anchor="end" class="tiny">{load}</text>
+          {/each}
+        {/each}
+        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+          <text data-load-average x={W / 2} y={phone ? 770 : 550} text-anchor="middle" class="result">{TOTAL} ÷ 12 = {AVERAGE.toFixed(1)} · E{HOT_ID} = {HOT} = {HOT_RATIO.toFixed(1)} × {t('average', '平均值')}</text>
+        </g>
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+          <text data-ideal-load x={W / 2} y={phone ? 805 : 595} text-anchor="middle" class="small strong">{t('ideal per GPU', '每张 GPU 理想负载')} = {TOTAL} ÷ {C.gpus} = {IDEAL.toFixed(1)}</text>
+          <text x={W / 2} y={phone ? 835 : 635} text-anchor="middle" class="small">{t('Who should receive the four extra copies?', '四份额外副本应该给谁？')}</text>
+        </g>
+      {/if}
+
+      <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
+    </svg>
+  </div>
+  <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
+    deep={deep?.en[step]} deepZh={deep?.zh[step]} onchange={(s) => (step = s)} {prev} {next} />
+</figure>
+
+<style>
+  .title { font-size: 19px; font-weight: 650; fill: var(--fg); }
+  .label, .small { font-size: 13px; fill: var(--fg); }
+  .tiny { font-size: 12px; fill: var(--fg); }
+  .strong { font-weight: 650; }
+  .result { font-family: var(--mono); font-size: 16px; font-weight: 650; fill: var(--fg); }
+  .reveal { transition: none; }
+  rect[data-load-bar] { transition: width 500ms ease, fill 500ms ease; }
+  @media (min-width: 601px) {
+    .footnote { font-size: 12px; }
+    figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
+  }
+  @media (max-width: 600px) {
+    .title { font-size: 16px; }
+    .label, .small { font-size: 11px; }
+    .tiny { font-size: 11px; }
+    .result { font-size: 12px; }
+  }
+</style>
