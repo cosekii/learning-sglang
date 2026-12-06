@@ -5,7 +5,7 @@
 ### On the stage
 
 - Left blue panel: **model files**, 2.47 GB, nine files in the model library, on disk in a Mac folder, downloaded after install.
-- Middle amber panel: **model server**, not started yet; the local server from Chapter 4 that starts on first use and, after use, idles ten minutes before a stop request. Step 4 shows it running and the Silero VAD server beside it.
+- Middle amber panel: **model server**, not started yet; the local server from Chapter 4 that turns recorded audio into text. It starts on first use and, after use, idles ten minutes before a stop request. Step 4 shows it running and the Silero VAD server beside it.
 - Right blue panel: **app**, 280 MB for the documented 0.1.0-beta.1 build, the app the user opened, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
 - The legend says blue = a file on disk, amber = a program (not a file).

@@ -45,8 +45,8 @@
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
   }];
   const ariaLabels = [{
-    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, the local model server that starts on first use and runs in memory, and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
-    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的本地模型服务器、磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
+    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, the local model server that turns recorded audio into text, starts on first use and runs in memory, and the app on disk. Chapters 4 and 10 already introduced the server and the files; this step adds one idea, that their results differ: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
+    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、把录下的音频变成文字并在第一次使用时启动、读进内存的本地模型服务器、磁盘上的应用。第 4、10 章已经介绍过这个服务器和这些文件；本步只加一个概念：它们的结果各不相同。更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
   }, {
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
@@ -159,8 +159,8 @@
           <rect x="254" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--gen)" />
           <text x="360" y="98" text-anchor="middle" class="label amber">{t('MODEL SERVER', '模型服务器')}</text>
           <text x="360" y="145" text-anchor="middle" class="result">{t('not started yet', '还没启动')}</text>
-          <text x="360" y="178" text-anchor="middle" class="detail">{t('the local server from Ch. 4', '第 4 章讲过的本地服务器')}</text>
-          <text x="360" y="200" text-anchor="middle" class="detail">{t('starts on first use', '第一次用时启动')}</text>
+          <text x="360" y="178" text-anchor="middle" class="detail">{t('turns your audio into text', '把录下的音频变成文字')}</text>
+          <text x="360" y="200" text-anchor="middle" class="detail">{t('starts on first use (Ch. 4)', '第一次用时启动（第 4 章）')}</text>
           <text x="360" y="222" text-anchor="middle" class="detail">{t('10 min with no request → stop', '10 分钟没有请求 → 停')}</text>
 
           <rect x="488" y="72" width="212" height="225" rx="12" fill="var(--bg)" stroke="var(--accent)" />
@@ -193,8 +193,8 @@
           <rect x="15" y="186" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--gen)" />
           <text x="150" y="208" text-anchor="middle" class="label amber">{t('MODEL SERVER', '模型服务器')}</text>
           <text x="150" y="240" text-anchor="middle" class="result">{t('not started yet', '还没启动')}</text>
-          <text x="150" y="262" text-anchor="middle" class="detail">{t('starts on first use', '第一次用时启动')}</text>
-          <text x="150" y="280" text-anchor="middle" class="detail">{t('10 min with no request → stop', '10 分钟没有请求 → 停')}</text>
+          <text x="150" y="262" text-anchor="middle" class="detail">{t('turns audio into text', '把音频变成文字')}</text>
+          <text x="150" y="280" text-anchor="middle" class="detail">{t('starts on use · idle 10 min → stop', '用时启动 · 空闲 10 分 → 停')}</text>
 
           <rect x="15" y="296" width="270" height="100" rx="10" fill="var(--bg)" stroke="var(--accent)" />
           <text x="150" y="318" text-anchor="middle" class="label blue">{t('APP', '应用')}</text>

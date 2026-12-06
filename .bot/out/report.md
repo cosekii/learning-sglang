@@ -9261,3 +9261,13 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **未闭环**：人眼视觉 GO、真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收仍未跑；**Voxt-80 不自行关闭**，后续 **Voxt-81→83** 未动。收尾停止自起 4321 dev server。
 
 **本轮总结（≤5 行）**：lane d 修 **Voxt-80**：Ch.14 Step 1 把「系统音轨走模型、过三道检查」与「麦克风不走模型、直接标 me」拆成两句 caption，舞台麦克风面板标 `MIC TRACK · NO MODEL`、图例写 `me · you · fixed label, no model`，并把「完整会议」检查改成「模式是完整会议」消除歧义。3 视口 × 6 相位 DOM 审计无出界重叠，6 张 p3/p5 证据图；4b／30b 中英冷读已留存，mic `me` 不再被读成系统音轨。build 100 页、transcript 0 flags、readability／deep-check／zh-check／mobile 全过；无图像输入不报视觉 GO，Voxt-80 仍开放，下一步 Voxt-81。
+
+## 2026-12-06 · lane d · Voxt-84：Ch.11 Step 1 定义本地 ASR server 把音频变成文字
+
+- **触发与范围**：按 direction 2026-12-06 13:28 接 **Voxt-84→93**，再回 **Voxt-80→83**。本轮修 **Voxt-84（P1 · 11/1）**：服务器卡只写启动／停止，没有说明本地 ASR server 把音频变成文字。开始 HEAD＝`origin/tutorials`＝`bb4d6647`，工作树干净。只改 `src/components/voxt/ModelStorageUpdates.svelte` 的 Step 1 桌面／手机服务器卡与 ARIA、`src/deep/voxt-models-and-app-updates.{en,zh}.md` 的 Step 1「图上是什么」，重生成 `transcript/voxt/models-and-app-updates.md`；生成器改写的 `transcript/README.md` 已还原。finding 留给协调复审，不自行关闭。
+- **Voxt-84 修法**：服务器卡原来三行是「第 4 章讲过的本地服务器／第一次用时启动／10 分钟没有请求 → 停」，只有身份、启动与卸载，没有消费者定义。改成先一句 `turns your audio into text`／「把录下的音频变成文字」，再接 `starts on first use (Ch. 4)`／「第一次用时启动（第 4 章）」，最后 `10 min with no request → stop`／「10 分钟没有请求 → 停」。手机卡空间只有两行 detail，写成 `turns audio into text`／「把音频变成文字」与 `starts on use · idle 10 min → stop`／「用时启动 · 空闲 10 分 → 停」，同样保留定义→启动→卸载的顺序。ARIA 与双语 deep 同步补上「turns recorded audio into text」；没有重复展开 Voxt-74 的三种操作后果，三步后果行保持原样。
+- **自评（非协调 verdict）**：R1 复述可答「本地模型服务器把录下的音频变成文字，第一次用时启动，空闲十分钟后停」；R2 信息密度只加一行消费者定义、没有加新术语；R6 机制顺序为定义→启动→闲置卸载。数字、算式与三行操作后果未动。本模型无图像输入，#4／#5 视觉两项不评分、不报 GO。
+- **机械门（端口 4321）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**；`BOOK=voxt ONLY=11 STEP=1 npm run readability` **0 机械问题**；`BOOK=voxt node scripts/deep-check.mjs 11` **ok（6 步）**；`BOOK=voxt ONLY=11 node scripts/zh-check.mjs` **all clear**；`ONLY=11 STEP=1` 与 `STEP=1 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；`git diff --check` 通过。transcript Step 1 现按 `turns your audio into text` → `starts on first use (Ch. 4)` → `10 min with no request → stop` 读出。代表图在 `.bot/out/voxt84-shots/`：`en-desktop`、`en-phone`、`zh-desktop`、`zh-phone`。
+- **未闭环**：人眼视觉 GO、独立冷读、真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收均未跑；**Voxt-84 不自行关闭**，后续 **Voxt-85→93** 与回程 **Voxt-80→83** 未动。收尾停止自起 4321 dev server，截图脚本的 headless Chrome 已由其自行关闭。
+
+**本轮总结（≤5 行）**：lane d 修 **Voxt-84**：Ch.11 Step 1 服务器卡先写「本地模型服务器把录下的音频变成文字」，再接「第一次用时启动（第 4 章）」与「10 分钟没有请求 → 停」；手机卡同序压缩为两行。ARIA 与双语 deep 同步，transcript 重新生成；未重复 Voxt-74 的三种操作。build 100 页、transcript 6 步 0 flags、readability 0、deep-check／zh-check／mobile 全过；无图像输入不报视觉 GO，Voxt-84 仍开放，下一步 Voxt-85。
