@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO } from '../../ml-sys/numbers';
+  import { TRIM_WINDOW_TOKENS as WINDOW, TRIM_PREFIX_TOKENS as PREFIX, TRIM_NEW_TOKENS_PER_ROUND as NEW_PER_ROUND, TRIM_FIRST_FULL_ROUND as FIRST_FULL_ROUND, TRIM_RETAINED_TOKENS as RETAINED, TRIM_CUT_TOKENS as CUT, TRIM_SHIFTED_TOKENS as SHIFTED, TRIM_FREE_TOKENS as FREE, TRIM_ROUNDS_PER_CYCLE as ROUNDS, TRIM_NEW_TOKENS_PER_CYCLE as NEW_PER_CYCLE, TRIM_CYCLE_WITH_SHIFT as WITH_SHIFT, TRIM_AVERAGE_WITH_SHIFT as AVERAGE, TRIM_COST_RATIO as COST_RATIO } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -27,6 +27,15 @@
     foot: 'Same constructed example · bar lengths show total prompt tokens on one scale.',
     footZh: '同一构造例 · 各柱用同一比例表示 prompt 总 token 数。',
     mobileFoot: 'One token scale · constructed example.', mobileFootZh: '同一 token 比例 · 构造例。',
+    phaseCount: 4, desktopH: 620, phoneH: 800,
+  }, {
+    caption: `This trim keeps 75% of ${fmt(WINDOW)} tokens. The ${fmt(FREE)} free slots hold ${ROUNDS} rounds of ${fmt(NEW_PER_ROUND)} new tokens.`,
+    captionZh: `这次裁剪保留 ${fmt(WINDOW)} 的 75%。空出的 ${fmt(FREE)} 个位置，够 ${ROUNDS} 轮各加 ${fmt(NEW_PER_ROUND)} 个 token。`,
+    title: 'Keep 75%, open 32 rounds', titleZh: '保留 75%，腾出 32 轮空间',
+    mobileTitle: '75% kept · 32 rounds', mobileTitleZh: '保留 75% · 32 轮',
+    foot: 'Constructed trim · 75% is not the official NL2repo message-retention rule.',
+    footZh: '构造裁剪 · 75% 不是 NL2repo 官方的消息保留规则。',
+    mobileFoot: 'Constructed 75% trim · not official.', mobileFootZh: '构造 75% 裁剪 · 非官方规则。',
     phaseCount: 4, desktopH: 620, phoneH: 800,
   }];
   let step = $state(0);
@@ -50,7 +59,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1].includes(index);
+  const repeats = (index: number) => [0, 1, 2].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -81,6 +90,8 @@
   const roundOneCachedWidth = $derived(PREFIX * promptScale);
   const fullCachedWidth = $derived((WINDOW - NEW_PER_ROUND) * promptScale);
   const newTokenWidth = $derived(NEW_PER_ROUND * promptScale);
+  const retainedWidth = $derived(RETAINED * promptScale);
+  const cutWidth = $derived(CUT * promptScale);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -145,6 +156,25 @@
           <text x={x + 20} y={y + 250} class="small strong" opacity={panel === 0 || phase >= 2 ? 1 : 0}>prefill = {fmt(NEW_PER_ROUND)} {t('new tokens only', '只算新 token')}</text>
         {/each}
         <text x={W / 2} y={phone ? 755 : 535} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('The next 3,000 would make 387,000. What gets dropped?', '再来 3,000 就变成 387,000。该删掉什么？')}</text>
+      {/if}
+
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="58" class="label">{t('window = the most tokens one prompt can hold', 'window = 一个 prompt 最多能装的 token 数')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('retained = kept · free = room', 'retained = 保留 · free = 空位') : t('retained = kept after the trim · free = room for new tokens', 'retained = 裁剪后保留 · free = 留给新 token 的空间')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('retained', '保留')} <tspan fill="var(--muted)">■</tspan> {t('dropped', '删除')} <tspan>□</tspan> {t('free', '空闲')}</text>
+        <rect x={phone ? 18 : 30} y="150" width={phone ? 264 : 660} height={phone ? 440 : 320} rx="10" fill="var(--bg)" stroke="var(--line)" />
+        <text x={W / 2} y="185" text-anchor="middle" class="small strong">{phase === 0 ? `${fmt(WINDOW)} / ${fmt(WINDOW)} · ${t('WINDOW FULL', '窗口装满')}` : `${fmt(RETAINED)} ${t('kept', '保留')} + ${fmt(FREE)} ${t('free', '空闲')}`}</text>
+        <rect x={W / 2 - barMax / 2} y="220" width={barMax} height="48" rx="5" fill="var(--canvas)" stroke="var(--line)" />
+        <rect data-retained-bar x={W / 2 - barMax / 2} y="220" width={retainedWidth} height="48" rx="5" fill="var(--accent)" />
+        <rect data-cut-bar x={W / 2 - barMax / 2 + retainedWidth} y="220" width={phase === 0 ? cutWidth : 0} height="48" fill="var(--muted)" />
+        {#if phase >= 1}
+          <rect data-free-bar x={W / 2 - barMax / 2 + retainedWidth} y="220" width={cutWidth} height="48" fill="none" stroke="var(--line)" stroke-dasharray="5 4" />
+        {/if}
+        <text x={W / 2} y="305" text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{fmt(WINDOW)} × 75% = {fmt(RETAINED)} {t('kept', '保留')}</text>
+        <text x={W / 2} y="345" text-anchor="middle" class="result" opacity={phase >= 1 ? 1 : 0}>{fmt(WINDOW)} − {fmt(RETAINED)} = {fmt(CUT)} {t('dropped', '删除')}</text>
+        <text x={W / 2} y="390" text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{t('The same 96,000 slots are now free.', '同样的 96,000 个位置现在空出来了。')}</text>
+        <text data-cycle-length x={W / 2} y="435" text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{fmt(FREE)} ÷ {fmt(NEW_PER_ROUND)} = {ROUNDS} {t('rounds', '轮')}</text>
+        <text x={W / 2} y={phone ? 540 : 490} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Which tokens move when old reasoning leaves?', '旧推理被删掉后，哪些 token 会移动？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

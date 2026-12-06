@@ -70,3 +70,41 @@ At round 120, $L_{120}=24{,}000+120\times3{,}000=384{,}000$. Before that round's
 Step 3 drops old reasoning, keeps 75% of the full window and opens room for the next 32 rounds.
 
 Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:135-139`; Chapter 8 Steps 1–5 for prefix reuse. The initial prefix and round counts are constructed.
+
+## Step 3 · Keep 75%, open 32 rounds
+
+**One sentence.** The constructed trim drops 96,000 old tokens, retains 288,000 and leaves exactly 32 rounds of room.
+
+### On the stage
+
+- The window is the maximum number of tokens one prompt can hold. Retained tokens stay after the trim; free slots can hold future tokens.
+- The full bar starts at 384,000 tokens. The grey 96,000-token portion disappears, leaving 288,000 blue retained tokens and a dashed 96,000-token free region.
+- The arithmetic derives both the retained count and the cycle length: 96,000 free tokens divided by 3,000 new tokens per round is 32 rounds.
+- The 75% rule is a constructed exact example. It is not the official NL2repo rule, which retains recent messages and complete tool-call pairs rather than this fixed percentage.
+
+### Formula and symbols
+
+$$R=rW,\qquad F=W-R,\qquad N=F/a$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $W$ | Prompt window | 384,000 tokens |
+| $r$ | Retained fraction in this constructed trim | 0.75 |
+| $R$ | Retained tokens | $rW=288{,}000$ |
+| $F$ | Free slots after the trim | $W-R=96{,}000$ |
+| $a$ | New tokens per round | 3,000 from Step 2 |
+| $N$ | Rounds until the free space fills | $F/a=32$ |
+
+### The numbers on the stage
+
+$$R=384{,}000\times0.75=288{,}000$$
+$$F=384{,}000-288{,}000=96{,}000$$
+$$N=96{,}000/3{,}000=32$$
+
+The dropped 96,000 tokens and the free 96,000 slots are the same capacity shown in two states, not two different memory budgets.
+
+### Next
+
+Step 4 follows concrete tokens around the removed middle block and shows which retained tokens change positions.
+
+Source: `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7`, `sglang/dots3-note/readme-en.md:131-139`. The official NL2repo configuration is described at lines 131–133; the exact 75% trim here is constructed.

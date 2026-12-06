@@ -17,6 +17,8 @@ Step 1 adapts the trimming cost discussion in `Awesome-ML-SYS-Tutorial@d1f309b46
 
 Step 2 uses the same example and Chapter 8's prefix-reuse mechanism. The total prompt length is `24,000 + n × 3,000`, including the nonzero initial prefix: round 1 has 27,000 tokens and round 120 has 384,000. Each round's prefill work is still only the uncached 3,000-token suffix. Before round 120, 381,000 tokens are cached; another round would request 387,000 and exceed the window. Source: `sglang/dots3-note/readme-en.md:135-139`.
 
+Step 3 makes the trim exact: `384,000 × 75% = 288,000` retained tokens and `384,000 − 288,000 = 96,000` dropped tokens. The same 96,000 slots become free, so `96,000 ÷ 3,000 = 32` rounds fit before the window fills again. This percentage is a teaching construction, not NL2repo's official rule of retaining recent messages and complete tool-call pairs. Sources: `sglang/dots3-note/readme-en.md:131-139`.
+
 </details>
 
 <details class="i18n-zh">
@@ -25,5 +27,7 @@ Step 2 uses the same example and Chapter 8's prefix-reuse mechanism. The total p
 第 1 步把 `Awesome-ML-SYS-Tutorial@d1f309b46f81a23e8b6ca0718c05bc897fafacf7` 的 `sglang/dots3-note/readme-en.md:129-139` 改写成可整除的构造例。上下文窗口是 384,000 个 token，每轮新增 3,000 个。裁剪保留 75%，即 288,000 个。未移动的 24,000 个前缀 token 保留 KV，其余 264,000 个保留 token 位置移动，需要重算 KV。32 轮里，不裁剪只 prefill `32 × 3,000 = 96,000` 个新 token；裁剪后还要 prefill 264,000 个位置移动的 token，总计 360,000，平均每轮 11,250，是 `11,250 ÷ 3,000 = 3.75` 倍。这里只数 token，不测耗时。75% 和初始前缀长度都是教学构造，不是 dots3 或 NL2repo 的官方配置。
 
 第 2 步沿用同一构造例和第 8 章的 prefix reuse 机制。Prompt 总长度是 `24,000 + n × 3,000`，包含非零初始前缀：第 1 轮为 27,000，第 120 轮为 384,000。每轮 prefill 的仍只是未缓存的 3,000 个尾部 token。第 120 轮之前已有 381,000 个 token 被缓存；再加一轮会请求 387,000，超出窗口。来源：`sglang/dots3-note/readme-en.md:135-139`。
+
+第 3 步把裁剪写成整除算式：`384,000 × 75% = 288,000` 个保留 token，`384,000 − 288,000 = 96,000` 个删除 token。同样的 96,000 个位置变成空位，所以 `96,000 ÷ 3,000 = 32` 轮后再次装满。这个百分比是教学构造，不是 NL2repo 保留近期消息和完整工具调用对的官方规则。来源：`sglang/dots3-note/readme-en.md:131-139`。
 
 </details>
