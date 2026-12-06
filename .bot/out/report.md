@@ -8881,3 +8881,24 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **环境说明**：本线 `node_modules` 原是指向协调 checkout 的符号链接，Vite 写共享 `.vite` 缓存被沙箱拒绝；本轮改为在本线内用 APFS clone 复制同一份 194 MB `node_modules`（untracked、gitignored），只影响本线构建，不提交、不改仓库。上一轮的 4325 server 与浏览器已不在。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-74／75：Ch.11 首屏把更新应用／停服务器／删模型三条后果各写清不动哪样（2.47 GB 或 280 MB），caption、ARIA、双语 deep 同步；Step 2 把 `model.safetensors → LFS → SHA-256`、`vocab.json → other file → git blob ID` 接到文件上，并写明两者都核对 pinned 提交字节。build 100 页、transcript 6 步 0 flag、readability 两步 0、deep-check ok、zh-check all clear、mobile 全章与中文 Step 1／2 三宽度全过。两个 finding 未自行关闭；#4/#5 像素冷读与独立视觉 R6 无图像输入未跑，不报视觉通过。
+
+## 2026-12-06 · lane d · Voxt Ch.11 Voxt-74／75 复审修：caption、phase 0 与双态矩阵
+
+- **触发**：协调复审 `79430291` 指出三件事：caption／ARIA 的「每种操作只碰一样」对删模型不成立；Step 1 phase 0 的 `0 B` 与 `2.47 GB stays` 矛盾；上一节缺双态动画矩阵、冷读、逐项评分和图像复审。本轮只改本章组件 caption／ARIA／三条后果、双语 deep 的 Step 1、重生成 transcript、新增矩阵与图像证据、更新本报告；不关 finding，Voxt-74／75 仍留给协调人裁决。
+- **修正 1（caption／ARIA）**：EN 改为 `These three operations have different results.`，中文改为「这三种操作的结果各不相同。」；ARIA 同步为「这三种操作的结果各不相同：更新应用不下载模型，停服务器不删文件，删模型不更新应用」。理由来自 pinned 实现：删模型按 Step 4 的 `request unload → request delete`（组件 `ModelStorageUpdates.svelte:364-372`，MDX `:22` 同引）先碰服务器再碰文件，旧句「touches one thing, not the other two」为假。双语 deep 的 Step 1 三行后果同步修正。
+- **修正 2（phase 0）**：模型卡 phase 0 是 `0 B`／`0 files · not yet downloaded`；三条后果在 phase 0 只写定性结果，`phase > 0` 才补存活量（桌面 `phase === 0 ? … : …`，手机第二行用 `{#if phase > 0}` 条件渲染）。矩阵断言：phase 0 不含 `2.47 GB stays`／`2.47 GB 留着` 且含 `0 B`；末相含 `2.47 GB` 与三条后果。deep 的 `On the stage` 写明第一相 0 B、第二相起才出现数量。
+- **双态矩阵**：12 组合 ＝ 3 视图（英文桌面 1440×900、中文桌面、中文 390） × 2 步 × 2 入口（`?step=N` 直接进入；Step 1 无前步，用章首无参数入口，Step 2 用 `?step=1` 后按 ArrowRight）。每组合取 phase 0 与末相各一态，共 24 态；每组合可见文本和 `.motion-focus` 矩形都不同，`failures=[]`。脚本 `.bot/out/voxt11-s1s2-matrix.mjs`，数据 `.bot/out/voxt11-s1s2-matrix/report.json`，24 张 PNG 同目录。
+- **图像复审**：`claude` 返回 401（OAuth token 过期），`codex` 返回 401（无凭据），两者都没跑成；本地 `qwen2.5vl:7b` 对 8 张代表图各问一次，输出 `.bot/out/voxt11-s1s2-matrix/vlm.json`。它把末相读成 `0 B`、把中文行读错，与 DOM／OCR 矛盾，不能当视觉 GO。`tesseract` 在英文末相读出 `2.47 GB`、`280 MB` 和三条后果；transcript／mobile 显示 0 出界、0 重叠。以上是 DOM／OCR／像素级证据，不是人眼 verdict；视觉节奏和冷读 eye-check 仍归协调人。
+- **作者评分（非协调 verdict）**：
+
+| 步 | R1 小学生复述 | R1 | R2 | R3 | R4 | R5 | R6 | 十二项逐项 | 洞 | 合计 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | EN: The model, its server and the app are three separate things; updating the app, stopping the server and deleting a model each leave a different thing behind. ZH: 模型、它的服务器和应用是三样东西；更新应用、停服务器、删模型，各自留下的东西不一样。 | 2 | 1 | 2 | 2 | 2 | 2 | 2,2,2,2,2,2,2,2,1,2,2,2 | 0 | **23/24** |
+| 2 | EN: A model has one fixed commit and a list of files; each file has an ID made from its bytes, so a changed file is caught. ZH: 模型有一个固定的提交和一张文件清单；每个文件都有一张按内容算出的身份证，文件变了就能查出来。 | 2 | 1 | 2 | 2 | 2 | 2 | 2,2,2,2,2,2,2,2,2,2,2,2 | 0 | **24/24** |
+
+  两处 R2=1：Step 1 一步引入模型文件、语音服务器、应用包三个新对象；Step 2 一步引入固定快照、指纹、LFS、git blob ID。两项第 9 项（深度说明）Step 1 记 1：本步没有一句显式的 "Not expanded"；其余项 2。R6 的 2 分依据是矩阵两组态与 focus 变化，视觉节奏仍待协调人。
+- **进度**：Ch.11 Steps 1／2 的作者自评为 11/12、23/24 与 11/12、24/24；整章仍为协调 NO-GO，**Voxt-74／75 保持开放**，下一单元按 direction 接 **Voxt-76→83**。本轮不改 `memory/progress.md`（.bot/memory 只读），进度以本报告为准。
+- **机械门（端口 4321）**：`npm run build` **100 页**；`BOOK=voxt ONLY=11 npm run transcript` **6 步、0 flags**；`STEP=1|2` readability 均 **0 机械问题**；`deep-check 11` **ok**；`ONLY=11` zh-check **all clear**；`ONLY=11` 与 `STEP=1|2 LANG=zh` 的 mobile 在 360／390／430 px 均 **no layout breaks**；矩阵 **12 组合、24 态、0 failures**；生成器改动的 `transcript/README.md` 已还原；`git diff --check` 通过。
+- **未闭环**：人眼视觉 GO／独立冷读、真实 Voxt、模型、音频、CI、辅助技术、全站回归与主人验收均未跑；**Voxt-74／75 不自行关闭**，后续 **Voxt-76→83** 未动。收尾停止自起 4321 server，关闭矩阵 Chrome 并删除 cdp 目录，无 PPID-1 残留。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-74／75 的两处复审问题：caption／ARIA 改成「这三种操作的结果各不相同」，不再说每种只碰一样（删模型会先 unload 再删文件）；Step 1 的 2.47 GB 存活量只在 phase > 0 出现，phase 0 保持 0 B。补 12 组合 × 2 态的矩阵（英中桌面＋中文 390，direct 与 chapter／previous 入口），0 failures。本地图像复审 qwen2.5vl 读数与 DOM／OCR 矛盾，不作视觉 GO；作者评分 Step 1 23/24、Step 2 24/24，Voxt-74／75 保持开放，视觉 verdict 归协调人。

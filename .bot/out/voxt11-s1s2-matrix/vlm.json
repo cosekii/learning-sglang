@@ -1,0 +1,34 @@
+[
+  {
+    "image": "en-desktop-s1-direct-p0.png",
+    "response": "1. The picture shows a tutorial stage explaining model storage and app updates, with three main sections: Model Files, Speech Server, and App Bundle.\n2. No text is cut off at the left or right edge of the stage, and no text touches another text or a box border.\n3. The three lower statement lines do not name the same sizes as the three cards above them. The App Bundle card states \"280 MB,\" while the lower line states \"0.1.0-beta.1 bundle the program you open installed separately.\"\n4. No lower line still claims the 2.47 GB is staying. The lower line states \"0.1.0-beta.1 bundle the program you open installed separately.\"\n5. The stage looks legible at this width (desktop). The smallest text you can read is \"01 / 06.\""
+  },
+  {
+    "image": "en-desktop-s1-direct-p3.png",
+    "response": "1. The picture shows a tutorial stage detailing model storage and app updates, with a focus on file sizes and storage locations.\n2. No text is cut off at the left or right edge of the stage, and no text touches another text or a box border.\n3. The three lower statement lines do not name the same sizes as the three cards above them. The statement line reads \"2,463,307,541 B + 4,548,962 B = 2,467,856,503 B,\" which does not match the 2.47 GB and 280 MB sizes in the cards.\n4. No, the model card reads 0 B, and the lower line still claims the 2.47 GB is staying: \"an app update downloads no model; the 2.47 GB stays.\"\n5. The stage looks legible at this width (desktop). The smallest text you can read is \"01 / 06.\""
+  },
+  {
+    "image": "zh-desktop-s1-direct-p3.png",
+    "response": "1. The picture shows a tutorial stage with a sidebar and a main content area. The main content area includes three cards with text and numbers, and a paragraph below them.\n2. No text is cut off at the left or right edge of the stage, and no text touches another text or a box border.\n3. The three lower statement lines do not name the same sizes as the three cards above them. The paragraph below the cards states \"2,463,307,541 B + 4,548,962 B = 2,467,856,503 B,\" which does not match the sizes in the cards.\n4. No lower line still claims the 2.47 GB is staying. The paragraph below the cards states \"2,463,307,541 B + 4,548,962 B = 2,467,856,503 B,\" which does not match the sizes in the cards.\n5. The stage looks legible at this width. The smallest text you can read is \"B\" in the paragraph below the cards."
+  },
+  {
+    "image": "zh-390-s1-direct-p0.png",
+    "response": "1. The picture shows a tutorial stage explaining model and application updates in a system called \"Inside Voxt.\"\n\n2. Yes, the text \"文件转写的另一条传送带\" is cut off at the left edge, and \"会议的三种采集模式\" is cut off at the right edge.\n\n3. No, the three lower statement lines do not name the same sizes as the three cards above them. The card reads \"0 B,\" but the lower lines mention \"280 MB\" and \"0.1.0-beta.1 程序包,\" which do not match.\n\n4. No, the lower lines do not claim the 2.47 GB is staying. The relevant line reads \"不是模型,\" which translates to \"not a model.\"\n\n5. The stage looks legible at this width. The smallest text you can read is \"0 B.\""
+  },
+  {
+    "image": "zh-390-s1-direct-p3.png",
+    "response": "1. The picture shows a tutorial stage explaining model file sizes and usage.\n2. Yes, some text is cut off at the left edge, and some text touches a box border.\n3. No, the three lower statement lines do not name the same sizes as the three cards above them. The model card reads 2.47 GB, but the lower lines claim it is staying at 2.47 GB.\n4. Yes, the lower lines still claim the 2.47 GB is staying, even though the model card reads 0 B.\n5. The stage looks legible at this width. The smallest text you can read is \"GB\"."
+  },
+  {
+    "image": "en-desktop-s2-direct-p3.png",
+    "response": "1. The picture shows a detailed breakdown of model storage and app updates, including file sizes and commit details.\n2. No text is cut off at the left or right edge, and no text touches another text or a box border.\n3. The three lower statement lines do not name the same sizes as the three cards above them. The card reads \"2.78 MB,\" while the statement line reads \"2,776,833 B = 2.78 MB.\"\n4. No, the model card does not read 0 B. The statement line still claims the 2.47 GB is staying, reading \"both check this commit's bytes: all pass.\"\n5. The stage looks legible at this width. The smallest text you can read is \"02 / 06.\""
+  },
+  {
+    "image": "zh-desktop-s2-direct-p3.png",
+    "response": "1. The picture shows a detailed tutorial stage about model files and their checksums, with a focus on a specific model file and its associated checksums.\n2. No text is cut off at the left or right edge of the stage, and no text touches another text or a box border.\n3. The three lower statement lines do not name the same sizes as the three cards above them. The cards mention \"2.47 GB\" and \"2.78 MB,\" while the statements below them refer to \"0 B\" and \"2.47 GB.\"\n4. The model card reads \"0 B,\" but the statement below it still claims \"2.47 GB is staying,\" which is incorrect.\n5. The stage looks legible at this width. The smallest text you can read is \"2.47 GB.\""
+  },
+  {
+    "image": "zh-390-s2-direct-p3.png",
+    "response": "1. The picture shows a tutorial stage explaining model file management, including model versions, file sizes, and submission details.\n2. Yes, some text is cut off at the left edge, and some text touches the box border.\n3. No, the three lower statement lines do not name the same sizes as the three cards above them. The card reads \"2.47 GB\" while the lower lines mention \"2.46 GB\" and \"2.78 MB.\"\n4. Yes, the model card reads 0 B, but the lower line still claims \"2.47 GB\" is staying.\n5. The stage looks legible at this width. The smallest text you can read is \"a8379a2e2f9e313c9292cdf1af4055ab56d50d55.\""
+  }
+]

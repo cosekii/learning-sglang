@@ -9,7 +9,7 @@
 - Right blue panel: **app bundle**, 280 MB for the documented 0.1.0-beta.1 build, the program the user opens, installed separately from models.
 - The top arithmetic is 2,467,856,503 ÷ 280,000,000 ≈ 8.8, shown as about 9×. The bottom arithmetic adds the largest file and the other eight.
 - The legend says blue = a file on disk, amber = a program (not a file).
-- Three consequence lines: an app update downloads no model and the 2.47 GB stays; a server stop deletes no file and the 2.47 GB stays; deleting a model updates no app and the 280 MB stays.
+- Three consequence lines: an app update downloads no model; a server stop deletes no file; deleting a model updates no app. From the second phase the model card shows 2.47 GB and the lines add the surviving size: the 2.47 GB stays for the first two, the 280 MB app stays for the third. In the first phase the card reads 0 B and the lines omit those sizes.
 
 ### Formula
 

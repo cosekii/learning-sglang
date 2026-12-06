@@ -26,8 +26,8 @@
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
   const steps = [{
-    caption: 'The model arrives separately, about nine times the app. Each of the three operations touches one thing, not the other two.',
-    captionZh: '模型单独下载，约是应用的 9 倍。三种操作各碰一样东西，不动另外两样。',
+    caption: 'The model arrives separately, about nine times the app. These three operations have different results.',
+    captionZh: '模型单独下载，约是应用的 9 倍。这三种操作的结果各不相同。',
   }, {
     caption: "One pinned snapshot names the model's exact files and their fingerprints.",
     captionZh: '一个固定快照写清模型的文件和指纹。',
@@ -45,8 +45,8 @@
     captionZh: '下载、卸载和应用内更新，各有不同的完成条件。',
   }];
   const ariaLabels = [{
-    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, a speech-server program that starts on first use and runs in memory, and the app bundle on disk. Each operation touches one of them: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
-    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的语音服务器程序、磁盘上的应用包。三种操作各碰一样：更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
+    en: 'The 2.47 gigabyte model arrives separately and is about nine times the 280 megabyte app. The total is 2,467,856,503 bytes; divided by 280,000,000 app bytes, the ratio is about 8.8. Three things have different lifetimes: model files on disk, a speech-server program that starts on first use and runs in memory, and the app bundle on disk. These three operations have different results: an app update downloads no model, a server stop deletes no file, deleting a model updates no app.',
+    zh: '2.47 GB 模型单独下载，约是 280 MB 应用的 9 倍。模型共 2,467,856,503 字节，除以应用的字节数 280,000,000，约为 8.8 倍。三样东西有不同寿命：磁盘上的模型文件、第一次使用时启动并读进内存的语音服务器程序、磁盘上的应用包。这三种操作的结果各不相同：更新应用不下载模型，停服务器不删文件，删模型不更新应用。',
   }, {
     en: 'A pinned snapshot means one exact version. The commit fixes nine tested files. A fingerprint is an ID made from a file\'s bytes, so it catches a changed or broken file. The weights file is stored in git LFS (large-file storage) and uses a SHA-256 fingerprint; the other files use git\'s content ID, called a git blob ID. Both check this pinned commit\'s file bytes. The total is the nine-file sum from Step 1. The snapshot folder on disk uses the full forty-character commit.',
     zh: '固定快照就是一个确定的版本。提交固定了测试过的九个文件。指纹是根据文件字节算出的标记，能发现文件变了或坏了。权重文件存在 git LFS（大文件存储）里，用 SHA-256 指纹；其他文件用 git 的内容标记 git blob ID。两者都核对这个固定提交的文件字节。总数来自第 1 步的九文件求和。磁盘上的快照文件夹使用完整的 40 位提交。',
@@ -176,11 +176,11 @@
           <text x="378" y="326" class="detail">{t('a program', '一个程序')}</text>
 
           <text x="28" y="352" class="pt">·</text>
-          <text x="38" y="352" class="detail">{t(`an app update downloads no model; the ${gb} GB stays`, `更新应用不下载模型；${gb} GB 留着`)}</text>
+          <text x="38" y="352" class="detail">{phase === 0 ? t('an app update downloads no model', '更新应用不下载模型') : t(`an app update downloads no model; the ${gb} GB stays`, `更新应用不下载模型；${gb} GB 留着`)}</text>
           <text x="28" y="376" class="pt">·</text>
-          <text x="38" y="376" class="detail">{t(`a server stop deletes no file; the ${gb} GB stays`, `停服务器不删文件；${gb} GB 留着`)}</text>
+          <text x="38" y="376" class="detail">{phase === 0 ? t('a server stop deletes no file', '停服务器不删文件') : t(`a server stop deletes no file; the ${gb} GB stays`, `停服务器不删文件；${gb} GB 留着`)}</text>
           <text x="28" y="400" class="pt">·</text>
-          <text x="38" y="400" class="detail">{t(`deleting a model updates no app; the ${VOXT_APP_MB} MB stays`, `删模型不更新应用；${VOXT_APP_MB} MB 留着`)}</text>
+          <text x="38" y="400" class="detail">{phase === 0 ? t('deleting a model updates no app', '删模型不更新应用') : t(`deleting a model updates no app; the ${VOXT_APP_MB} MB stays`, `删模型不更新应用；${VOXT_APP_MB} MB 留着`)}</text>
           <text x={W / 2} y="430" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B = ${totalBytes} B`}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go:205-213, docs/release.md.', '出处：catalog.go:205-213、docs/release.md。')}</text>
         {:else}
@@ -208,14 +208,20 @@
           <text x="178" y="424" class="detail">{t('a program', '一个程序')}</text>
 
           <text x="20" y="458" class="pt">·</text>
-          <text x="30" y="458" class="detail">{t('an app update downloads no model;', '更新应用不下载模型；')}</text>
-          <text x="30" y="478" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
+          <text x="30" y="458" class="detail">{phase === 0 ? t('an app update downloads no model', '更新应用不下载模型') : t('an app update downloads no model;', '更新应用不下载模型；')}</text>
+          {#if phase > 0}
+            <text x="30" y="478" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
+          {/if}
           <text x="20" y="504" class="pt">·</text>
-          <text x="30" y="504" class="detail">{t('a server stop deletes no file;', '停服务器不删文件；')}</text>
-          <text x="30" y="524" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
+          <text x="30" y="504" class="detail">{phase === 0 ? t('a server stop deletes no file', '停服务器不删文件') : t('a server stop deletes no file;', '停服务器不删文件；')}</text>
+          {#if phase > 0}
+            <text x="30" y="524" class="detail">{t(`the ${gb} GB stays`, `${gb} GB 留着`)}</text>
+          {/if}
           <text x="20" y="550" class="pt">·</text>
-          <text x="30" y="550" class="detail">{t('deleting a model updates no app;', '删模型不更新应用；')}</text>
-          <text x="30" y="570" class="detail">{t(`the ${VOXT_APP_MB} MB stays`, `${VOXT_APP_MB} MB 留着`)}</text>
+          <text x="30" y="550" class="detail">{phase === 0 ? t('deleting a model updates no app', '删模型不更新应用') : t('deleting a model updates no app;', '删模型不更新应用；')}</text>
+          {#if phase > 0}
+            <text x="30" y="570" class="detail">{t(`the ${VOXT_APP_MB} MB stays`, `${VOXT_APP_MB} MB 留着`)}</text>
+          {/if}
           <text x={W / 2} y="600" text-anchor="middle" class="formula">{phase < 2 ? '' : `${weightsBytes} B + ${otherBytes} B`}</text>
           <text x={W / 2} y="622" text-anchor="middle" class="formula">{phase < 2 ? '' : `= ${totalBytes} B`}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: catalog.go:205-213, docs/release.md.', '出处：catalog.go:205-213、docs/release.md。')}</text>
@@ -247,7 +253,7 @@
           <text x="28" y="392" class="pt">·</text>
           <text x="38" y="392" class="detail">{t('a repo can change; the commit fixes the tested files', '仓库会变；提交固定了测试过的文件')}</text>
           <text x="28" y="416" class="pt">·</text>
-          <text x="38" y="416" class="detail">{t('LFS (big files) → SHA-256; other files → git blob ID', 'LFS（大文件）→ SHA-256；其他文件 → git blob ID')}</text>
+          <text x="38" y="416" class="detail">{t('LFS (big files) → SHA-256; other files → git blob ID (byte ID)', 'LFS（大文件）→ SHA-256；其他文件 → git blob ID（字节 ID）')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/models/catalog.go, hub.go.', '出处：internal/models/catalog.go、hub.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="110" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -272,7 +278,7 @@
           <text x="30" y="494" class="detail">{t('fixes the tested files', '固定了测试过的文件')}</text>
           <text x="20" y="520" class="pt">·</text>
           <text x="30" y="520" class="detail">{t('LFS (big files) → SHA-256;', 'LFS（大文件）→ SHA-256；')}</text>
-          <text x="30" y="540" class="detail">{t('other files → git blob ID', '其他文件 → git blob ID')}</text>
+          <text x="30" y="540" class="detail">{t('other files → git blob ID (byte ID)', '其他文件 → git blob ID（字节 ID）')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Source: internal/models/catalog.go.', '出处：internal/models/catalog.go。')}</text>
         {/if}
       {:else if step === 2}
