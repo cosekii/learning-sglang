@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS } from '../../ml-sys/numbers';
+  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -27,6 +27,15 @@
     footZh: 'hierarchical 策略 · 四组、两节点 · 同一公开输入。',
     mobileFoot: 'Hierarchical · 4 groups, 2 nodes.', mobileFootZh: 'hierarchical · 4 组、2 节点。',
     phaseCount: 6, desktopH: 700, phoneH: 900,
+  }, {
+    caption: 'E5,E4 and E10,E1 get copies, splitting their estimated loads.',
+    captionZh: 'N0 复制 E5、E4。N1 复制 E10、E1。',
+    title: 'Copy the hottest expert in each node', titleZh: '复制每个节点最热的 expert',
+    mobileTitle: 'Two copies per node', mobileTitleZh: '每节点新增两份',
+    foot: 'Node-local 6 → 8 replication · planning divides weight by logcnt.',
+    footZh: '节点内 6 → 8 复制 · 规划时用 weight ÷ logcnt 平分。',
+    mobileFoot: '6 → 8 per node · weight ÷ logcnt.', mobileFootZh: '每节点 6 → 8 · weight ÷ logcnt。',
+    phaseCount: 4, desktopH: 700, phoneH: 940,
   }];
   let step = $state(0);
   $effect(() => {
@@ -49,7 +58,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1].includes(index);
+  const repeats = (index: number) => [0, 1, 2].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -138,6 +147,38 @@
           <text data-group-count-note x={W / 2} y={phone ? 835 : 600} text-anchor="middle" class="small strong">2 {t('groups each', '组每节点')} · {NODE_LOADS[0]} ≠ {NODE_LOADS[1]} · {t('equal counts are not equal loads', '组数相同，负载不同')}</text>
         </g>
         <text x={W / 2} y={phone ? 870 : 645} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Which experts get copies inside each node?', '每个节点内，哪些 expert 获得副本？')}</text>
+      {/if}
+
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('logcnt = replica count · score = weight ÷ logcnt', 'logcnt = 副本数 · 分数 = weight ÷ logcnt') : t('logcnt = current replica count · selection score = weight ÷ logcnt', 'logcnt = 当前副本数 · 选择分数 = weight ÷ logcnt')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Each node: 6 logical + 2 copies = 8 physical', '每节点：6 原有 + 2 副本 = 8 份') : t('Each node turns six logical experts into eight physical replicas, two rounds per node', '每个节点把六个 logical expert 变成八份 physical replica，共两轮')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {phone ? t('new copy · load per replica = weight ÷ 2', '新副本 · 每份负载 = weight ÷ 2') : t('new redundant copy · its estimated load = weight ÷ 2', '新冗余副本 · 每份估计负载 = weight ÷ 2')}</text>
+        {#each [0, 1] as node}
+          {@const x = phone ? 18 : 30 + node * 340}
+          {@const y = phone ? 140 + node * 340 : 140}
+          {@const panelH = phone ? 320 : 405}
+          {@const first = NODE_COPY_ROUNDS[node][0]}
+          {@const second = NODE_COPY_ROUNDS[node][1]}
+          <rect {x} {y} width={phone ? 264 : 320} height={panelH} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + 16} y={y + 30} class="small strong">N{node} · {NODE_GROUPS[node].map((group) => `G${group}`).join('+')}</text>
+          <text x={x + 16} y={y + 58} class="tiny">{NODE_EXPERTS[node].map((expert) => `E${expert}`).join(' ')}</text>
+          <text x={x + 16} y={y + 82} class="tiny">{NODE_EXPERTS[node].map((expert) => LOADS[expert]).join(' ')}</text>
+          <g data-copy-round={`${node}-1`} opacity={phase >= 1 ? 1 : 0} class="reveal">
+            <rect x={x + 14} y={y + 105} width={phone ? 236 : 292} height={phone ? 82 : 105} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={x + 26} y={y + 132} class="small strong">1 · E{first} {t('gets a copy', '获得副本')}</text>
+            <text x={x + 26} y={y + 158} class="tiny">{LOADS[first]} ÷ 1 = max → logcnt 2</text>
+            <text x={x + 26} y={y + 184} class="result">{LOADS[first]} ÷ 2 = {LOADS[first] / 2}</text>
+          </g>
+          <g data-copy-round={`${node}-2`} opacity={phase >= 2 ? 1 : 0} class="reveal">
+            <rect x={x + 14} y={y + (phone ? 200 : 230)} width={phone ? 236 : 292} height={phone ? 82 : 105} rx="7" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x={x + 26} y={y + (phone ? 227 : 257)} class="small strong">2 · E{second} {t('gets a copy', '获得副本')}</text>
+            <text x={x + 26} y={y + (phone ? 253 : 283)} class="tiny">{LOADS[second]} &gt; {LOADS[first]} ÷ 2 = {LOADS[first] / 2}</text>
+            <text x={x + 26} y={y + (phone ? 279 : 309)} class="result">{LOADS[second]} ÷ 2 = {LOADS[second] / 2}</text>
+          </g>
+          <text data-node-replica-count={node} x={x + 16} y={y + panelH - 18} class="small strong" opacity={phase >= 3 ? 1 : 0}>6 logical + 2 copies = 8 physical</text>
+        {/each}
+        <text data-replica-total x={W / 2} y={phone ? 850 : 595} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>12 logical + 4 copies = 16 physical</text>
+        <text x={W / 2} y={phone ? 895 : 645} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which two replicas belong on each GPU?', '每张 GPU 应该放哪两份副本？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

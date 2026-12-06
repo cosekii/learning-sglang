@@ -74,3 +74,41 @@ The source uses group-limited expert routing: keeping a group on one node can re
 Step 3 stays inside each node and adds two replicas to its six logical experts.
 
 Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:15-31`, `eplb.py:14-48,89-108,148-156`.
+
+## Step 3 · Copy the hottest expert in each node
+
+**One sentence.** Node 0 copies E5 then E4; node 1 copies E10 then E1.
+
+### On the stage
+
+- N0 holds E3–E8 from G1+G2. N1 holds E9,E10,E11,E0,E1,E2 from G3+G0. Each starts with six logical experts and adds two physical replicas.
+- `logcnt` is the current number of replicas. Each round selects the largest `weight ÷ logcnt`, adds one copy, and increments that expert's count.
+- Round 1 selects E5 on N0 and E10 on N1. Their per-replica estimates become `165 ÷ 2 = 82.5` and `183 ÷ 2 = 91.5`.
+- Round 2 selects E4 on N0 because 104 exceeds 82.5. It selects E1 on N1 because 132 exceeds 91.5, E0's 90 and E11's 86. Their per-replica estimates become 52 and 66.
+- The final total is `12 logical + 4 extra = 16 physical replicas`. Dividing weight by `logcnt` is the planner's estimate, not a promise about how later token routing splits traffic.
+
+### Formula and symbols
+
+$$s_e=\frac{w_e}{c_e},\qquad (e^*,c_{e^*})\leftarrow(\arg\max_e s_e,\ c_{e^*}+1)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $w_e$ | Estimated load of expert $e$ | Step 1's input vector, restricted to this node |
+| $c_e$ | `logcnt` for expert $e$ | Starts at 1; increases after each copy |
+| $s_e$ | Selection score | Current weight per replica |
+| $e^*$ | Expert selected for the next copy | Maximum $s_e$ in this node and round |
+
+### The numbers on the stage
+
+$$N0:\ E5:\ 165/1\to165/2=82.5;\qquad E4:\ 104>82.5,\ 104/2=52$$
+$$N1:\ E10:\ 183/1\to183/2=91.5;\qquad E1:\ 132>91.5,\ 132/2=66$$
+
+### Background
+
+The hierarchical function calls `replicate_experts` independently for the two node-local weight rows. This is not one global twelve-to-sixteen replication call, although the final duplicated IDs coincide in this example.
+
+### Next
+
+Step 4 packs the resulting sixteen replicas, two per GPU, and recomputes each GPU's total estimated load.
+
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `eplb.py:51-76,110-118`.
