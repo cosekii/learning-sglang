@@ -45,8 +45,8 @@
     en: 'The picture builds in order: a Settings window with five switches and a Shortcuts row. A second panel shows the same five values as one page, settings:app, and a database row labelled documents points at that page. The point: every switch is a slot on this one page, not a key of its own.',
     zh: '画面按顺序形成：一个设置窗口，里面有五个开关和一行「快捷键」。第二块面板把同样的五个值画成一张纸 settings:app，一块数据库行「documents」指向这张纸。要点：每个开关都是这张纸上的格子，不是各自单独的键。',
   }, {
-    en: 'The picture builds in order: the database row is read once into a memory copy. A switch changes in memory, then the whole page and every field are written back, not one field. A dashed note says an edit made in the database while Voxt runs is not seen, and the next change overwrites it.',
-    zh: '画面按顺序形成：数据库那一行先被读一次，变成内存里的副本。一个开关在内存里改动，然后把整张纸、所有格子都写回去，不是只写一个。虚线说明：运行期间直接改数据库不会被看到，下一次改动会把它盖掉。',
+    en: 'The picture builds in order: the database page shows its five values and is read once into a memory copy. A switch changes in memory, then the whole page and every field are written back, not one field. Then someone edits the database mainLanguage to "en" while Voxt runs; Voxt does not see it, and the next save writes "zh" back over it.',
+    zh: '画面按顺序形成：数据库那张纸显示五个值，被读一次变成内存里的副本。一个开关在内存里改动，然后把整张纸、所有格子都写回去，不是只写一个。接着有人在运行期间把数据库的 mainLanguage 改成 "en"；Voxt 看不到这个改动，下一次保存把 "zh" 写回去盖掉它。',
   }, {
     en: 'The picture builds in order: one page with six typed slots, each named with its type. A decoder reads the whole page. One slot holds "false" as text where a switch needs true or false; it turns red, the whole decode fails, and a fresh page of defaults replaces it. The next save writes those defaults back. A note says the model setups and the finished setup guide are lost, while their keys stay in the Keychain.',
     zh: '画面按顺序形成：一张纸有六个带类型的格子，每个都标了类型。一个读取器把整张纸一起读。其中一个格子把「false」写成了文字，而开关要的是真或假；它变红，整张纸读取失败，换成一张全新的默认值。下一次保存把默认值写回去。说明：模型设置和做完的设置向导会丢，钥匙仍在钥匙串里。',
@@ -79,11 +79,11 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const HEIGHTS = [620, 660, 680, 660, 700, 680, 680];
+  const HEIGHTS = [620, 700, 680, 660, 700, 680, 680];
   const H = $derived(phone ? HEIGHTS[step] : 560);
   const LP_PHONE = HEIGHTS.map((h) => h - 44);
 
-  const PHASE_COUNTS = [4, 5, 6, 4, 5, 4, 5];
+  const PHASE_COUNTS = [4, 6, 6, 4, 5, 4, 5];
   const PHASE_MS = 900;
   const REST_MS = 2400;
   let phase = $state(0);
@@ -137,6 +137,15 @@
   ];
   const memoryPage = $derived(
     pageLines.map(([k, v]) => [k, k === 'keepAudio' && phase >= 2 ? 'false' : v] as [string, string]),
+  );
+  const dbPage = $derived(
+    pageLines.map(([k, v]) => {
+      let value = v;
+      if (k === 'keepAudio' && phase >= 3) value = 'false';
+      if (k === 'mainLanguage' && phase >= 4) value = '"en"';
+      if (k === 'mainLanguage' && phase >= 5) value = '"zh"';
+      return [k, value] as [string, string];
+    }),
   );
 </script>
 
@@ -210,67 +219,78 @@
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('READ ONCE · WRITE IT ALL', '读一次 · 整张写回')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('memory holds the page between changes', '两次改动之间，纸在内存里')}</text>
         {#if !phone}
-          <rect x="16" y="70" width="200" height="80" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="32" y="96" class="label">{t('DATABASE', '数据库')}</text>
-          <text x="32" y="124" class="mono">settings:app</text>
+          <rect x="16" y="66" width="300" height="160" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="32" y="90" class="label">{t('DATABASE · settings:app', '数据库 · settings:app')}</text>
+          {#each dbPage as [k, v], i}
+            <text x="32" y={118 + i * 20} class="mono" id={k === 'mainLanguage' ? 'sp-db-mainLanguage' : undefined} fill={k === 'mainLanguage' && phase === 4 ? 'var(--eos)' : k === 'mainLanguage' && phase >= 5 ? 'var(--accent)' : k === 'keepAudio' && phase >= 3 ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
+          {/each}
           {#if phase >= 0}
-            <line x1="216" y1="110" x2="286" y2="110" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
-            <text x="226" y="100" class="tag">{t('read once', '读一次')}</text>
+            <line x1="320" y1="106" x2="400" y2="106" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#sp-arrow)" />
+            <text x="360" y="94" text-anchor="middle" class="tag">{t('read once', '读一次')}</text>
           {/if}
           {#if phase >= 1}
-            <rect x="300" y="70" width="404" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="316" y="94" class="label blue">{t('IN MEMORY · a copy of the page', '在内存里 · 整张纸的副本')}</text>
+            <rect x="404" y="66" width="300" height="160" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="420" y="90" class="label blue">{t('IN MEMORY · a copy of the page', '在内存里 · 整张纸的副本')}</text>
             {#each memoryPage as [k, v], i}
-              <text x="316" y={124 + i * 21} class="mono" fill={phase >= 2 && k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
+              <text x="420" y={118 + i * 20} class="mono" id={k === 'keepAudio' ? 'sp-mem-keepAudio' : undefined} fill={phase >= 2 && k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
             {/each}
           {/if}
           {#if phase >= 2}
-            <rect x="16" y="252" width="330" height="72" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="32" y="278" class="label">{t('YOU FLIP A SWITCH', '你拨一个开关')}</text>
-            <text x="32" y="304" class="mono">keepAudio: true → false</text>
-            <text x="356" y="240" class="tag">{t('in memory', '在内存里')}</text>
+            <rect x="16" y="284" width="330" height="66" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="32" y="310" class="label">{t('YOU FLIP A SWITCH', '你拨一个开关')}</text>
+            <text x="330" y="310" text-anchor="end" class="tag">{t('in memory', '在内存里')}</text>
+            <text x="32" y="336" class="mono">keepAudio: true → false</text>
           {/if}
           {#if phase >= 3}
-            <rect x="380" y="252" width="324" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="396" y="276" class="label blue">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
-            {#each memoryPage as [k, v], i}
-              <text x="396" y={304 + i * 20} class="mono" fill={k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
-            {/each}
-            <line x1="316" y1="288" x2="372" y2="288" stroke="var(--muted)" stroke-width="2" marker-end="url(#sp-arrow)" />
+            <path d="M554,226 L554,246 L154,246 L154,228" fill="none" stroke="var(--muted)" stroke-width="2" marker-end="url(#sp-arrow)" />
+            <text x="360" y="272" text-anchor="middle" class="label">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
           {/if}
           {#if phase >= 4}
-            <rect x="16" y="420" width="688" height="92" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
-            <text x="34" y="446" class="label">{t('EDIT THE DATABASE WHILE IT RUNS', '运行期间直接改数据库')}</text>
-            <text x="34" y="472" class="mono" fill="var(--eos)">{t('someone edits it: mainLanguage "en"', '有人直接改：mainLanguage "en"')}</text>
-            <text x="34" y="496" class="detail">{t('Voxt read the page only at start, so it never sees this; the next save writes "zh" back.', 'Voxt 只在启动时读过这张纸，看不到这个改动；下一次保存会写回 "zh"。')}</text>
+            <rect x="16" y="372" width="688" height="104" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+            {#if phase < 5}
+              <text x="34" y="398" class="label">{t('EDIT THE DATABASE WHILE IT RUNS', '运行期间直接改数据库')}</text>
+              <text x="34" y="424" class="mono" fill="var(--eos)">{t('someone edits it: mainLanguage "en"', '有人直接改：mainLanguage "en"')}</text>
+              <text x="34" y="450" class="detail">{t('"en" is English; Voxt read the page only at start, so it never sees it.', '“en”是英语；Voxt 只在启动时读过这张纸，看不到这个改动。')}</text>
+            {:else}
+              <text x="34" y="398" class="label">{t('THE NEXT SAVE WRITES THE WHOLE PAGE', '下一次保存写回整张纸')}</text>
+              <text x="34" y="424" class="mono" fill="var(--accent)">{t('mainLanguage: "zh"', 'mainLanguage: "zh"')}</text>
+              <text x="34" y="450" class="detail">{t('The whole page is saved again, so the next save writes Chinese, "zh", back over it.', '整张纸再存一遍，下一次保存写回中文 “zh”，把 “en” 盖掉。')}</text>
+            {/if}
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings/service.go (Open, Update).', '出处：settings/service.go（Open、Update）。')}</text>
         {:else}
-          <rect x="12" y="58" width="276" height="70" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+          <rect x="12" y="58" width="276" height="170" rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="28" y="82" class="label">{t('DATABASE · settings:app', '数据库 · settings:app')}</text>
-          <text x="28" y="108" class="tag">{t('read once at start', '启动时读一次')}</text>
+          <text x="278" y="82" text-anchor="end" class="tag">{t('read once', '读一次')}</text>
+          {#each dbPage as [k, v], i}
+            <text x="28" y={112 + i * 22} class="mono" id={k === 'mainLanguage' ? 'sp-db-mainLanguage' : undefined} fill={k === 'mainLanguage' && phase === 4 ? 'var(--eos)' : k === 'mainLanguage' && phase >= 5 ? 'var(--accent)' : k === 'keepAudio' && phase >= 3 ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
+          {/each}
           {#if phase >= 1}
-            <rect x="12" y="144" width="276" height="170" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="168" class="label blue">{t('IN MEMORY · A COPY', '在内存里 · 副本')}</text>
+            <rect x="12" y="242" width="276" height="170" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="28" y="266" class="label blue">{t('IN MEMORY · A COPY', '在内存里 · 副本')}</text>
             {#each memoryPage as [k, v], i}
-              <text x="28" y={196 + i * 22} class="mono" fill={phase >= 2 && k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
+              <text x="28" y={296 + i * 22} class="mono" id={k === 'keepAudio' ? 'sp-mem-keepAudio' : undefined} fill={phase >= 2 && k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
             {/each}
           {/if}
           {#if phase >= 2}
-            <rect x="12" y="330" width="276" height="66" rx="8" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="28" y="354" class="label">{t('YOU FLIP A SWITCH', '你拨一个开关')}</text>
-            <text x="28" y="380" class="mono">keepAudio: true → false</text>
+            <text x="28" y="442" class="label">{t('YOU FLIP A SWITCH', '你拨一个开关')}</text>
+            <text x="278" y="442" text-anchor="end" class="tag">{t('in memory', '在内存里')}</text>
+            <text x="28" y="466" class="mono">keepAudio: true → false</text>
           {/if}
           {#if phase >= 3}
-            <rect x="12" y="412" width="276" height="150" rx="8" fill="var(--accent-soft)" stroke="var(--accent)" />
-            <text x="28" y="436" class="label blue">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
-            {#each memoryPage as [k, v], i}
-              <text x="28" y={464 + i * 20} class="mono" fill={k === 'keepAudio' ? 'var(--accent)' : 'var(--fg)'}>{k}: {v}</text>
-            {/each}
+            <text x="28" y="500" class="label">{t('WRITE BACK · ALL FIELDS', '写回去 · 所有格子')}</text>
           {/if}
           {#if phase >= 4}
-            <text x="28" y="586" class="mono" fill="var(--eos)">{t('someone edits it: mainLanguage "en"', '有人直接改：mainLanguage "en"')}</text>
-            <text x="28" y="606" class="detail">{t('Voxt never sees it; the next save writes "zh" back.', 'Voxt 看不到；下一次保存写回 "zh"。')}</text>
+            <rect x="12" y="516" width="276" height="110" rx="8" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="6 4" />
+            {#if phase < 5}
+              <text x="28" y="540" class="label">{t('EDIT THE DATABASE WHILE IT RUNS', '运行期间直接改数据库')}</text>
+              <text x="28" y="566" class="mono" fill="var(--eos)">{t('someone edits it: mainLanguage "en"', '有人直接改：mainLanguage "en"')}</text>
+              <text x="28" y="592" class="detail">{t('"en" is English; it never sees it.', '“en”是英语；它看不到这个改动。')}</text>
+            {:else}
+              <text x="28" y="540" class="label">{t('THE NEXT SAVE WRITES THE PAGE', '下一次保存写回整张纸')}</text>
+              <text x="28" y="566" class="mono" fill="var(--accent)">{t('mainLanguage: "zh"', 'mainLanguage: "zh"')}</text>
+              <text x="28" y="592" class="detail">{t('The save writes Chinese, "zh", back.', '保存写回中文 “zh”，盖掉它。')}</text>
+            {/if}
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: Open, Update.', '出处：Open、Update。')}</text>
         {/if}
@@ -590,7 +610,7 @@
   .label { font-size: 12px; font-weight: 700; fill: var(--fg); }
   .detail { font-size: 11px; fill: var(--fg); }
   .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
-  .tag { font-size: 10.5px; fill: var(--muted); }
+  .tag { font-size: 11px; fill: var(--muted); }
   .footnote { font-size: 11px; }
   .blue { fill: var(--accent); }
   .red { fill: var(--eos); }

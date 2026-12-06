@@ -23,10 +23,10 @@ If the page lives in the database, when does Voxt read it, and what does a chang
 
 ### On the stage
 
-- **The database row** `settings:app` is read once into a copy in memory.
+- **The database page** `settings:app` shows its five values and is read once into a copy in memory.
 - **A switch changes** in memory: `keepAudio: true → false`.
-- **The whole page** is written back, every field, not just the one that changed.
-- **A dashed note** says a change made directly in the database while Voxt runs is not seen, and the next change from the app overwrites it.
+- **The whole page** is written back, every field, not just the one that changed; the database's `keepAudio` turns `false` with the rest.
+- **An external edit** sets the database `mainLanguage` to `"en"` while Voxt runs. Voxt does not see it, and the next save writes `"zh"` back over it, so the database matches memory again.
 
 ### In code
 
