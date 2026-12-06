@@ -45,6 +45,15 @@
     footZh: 'expert 数量来自报告 · 12-token 负载是构造例 · 调整周期举例为 10 分钟。',
     mobileFoot: 'Load is constructed · counts are reported.', mobileFootZh: '负载是构造例 · 数量来自报告。',
     phaseCount: 4, desktopH: 700, phoneH: 900,
+  }, {
+    caption: `Shallow dense MLPs use TP${P.denseTp}, so they need no TP communication.`,
+    captionZh: `浅层 dense MLP 用 TP${P.denseTp}，不做 TP 通信。`,
+    title: 'Dense MLPs keep one GPU per computation', titleZh: 'dense MLP 每次计算留在一张卡',
+    mobileTitle: 'Dense MLP · TP1', mobileTitleZh: 'dense MLP · TP1',
+    foot: 'TP1 applies inside shallow dense MLPs · surrounding layers can still communicate.',
+    footZh: 'TP1 只讲浅层 dense MLP 内部 · 前后其他层仍可通信。',
+    mobileFoot: 'No TP link inside this MLP.', mobileFootZh: '这个 MLP 内没有 TP 连接。',
+    phaseCount: 4, desktopH: 680, phoneH: 850,
   }];
   let step = $state(0);
   $effect(() => {
@@ -67,7 +76,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -93,6 +102,7 @@
   const gpuIds = Array.from({ length: C.prefillGpus }, (_, i) => i);
   const dpGroups = Array.from({ length: P.dp }, (_, i) => i);
   const tpRanks = Array.from({ length: P.tp }, (_, i) => i);
+  const layerActive = (index: number) => phase === index || (phase >= 3 && index === 2);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -200,6 +210,40 @@
         <text x={phone ? 150 : 530} y={phone ? 700 : 365} text-anchor="middle" class="small" opacity={phase >= 2 ? 1 : 0}>{C.prefillOriginalExpertInstances} {t('original', '原有')} + {C.prefillRedundantInstances} {t('redundant', '冗余')}</text>
         <text data-expert-total x={phone ? 150 : 530} y={phone ? 755 : 440} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>= {C.prefillExpertInstances} {t('expert instances', '份 expert 实例')}</text>
         <text x={W / 2} y={phone ? 850 : 600} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Do dense layers use this EP layout too?', 'dense layer 也使用这种 EP 布局吗？')}</text>
+      {/if}
+
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('dense MLP = ordinary feed-forward block', 'dense MLP = 普通前馈块') : t('dense MLP = an ordinary feed-forward block, without routed experts', 'dense MLP = 普通前馈块，没有路由 expert')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('layer being inspected', '正在查看的层')} · {t('same physical GPUs', '同一批物理 GPU')}</text>
+        <rect data-layer-row="attention" x={phone ? 18 : 30} y="130" width={phone ? 264 : 660} height={phone ? 170 : 120} rx="9" fill={layerActive(0) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={layerActive(0) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 46} y="160" class="small strong">ATTENTION</text>
+        <text data-attention-layout x={phone ? 34 : 480} y="160" class="result">TP{P.tp} + DP{P.dp}</text>
+        <text x={phone ? 34 : 46} y={phone ? 190 : 190} class="tiny">{t('four GPUs share one request group', '四张卡分担一个请求组')}</text>
+        {#each tpRanks as rank}
+          <rect x={(phone ? 34 : 46) + rank * (phone ? 55 : 70)} y={phone ? 215 : 205} width={phone ? 48 : 60} height={phone ? 45 : 30} rx="4" fill="var(--bg)" stroke={layerActive(0) ? 'var(--accent)' : 'var(--line)'} />
+          <text x={(phone ? 34 : 46) + rank * (phone ? 55 : 70) + (phone ? 24 : 30)} y={phone ? 243 : 226} text-anchor="middle" class="gpu">g{rank}</text>
+        {/each}
+        <text x={phone ? 34 : 350} y={phone ? 282 : 226} class="tiny" opacity={phase >= 0 ? 1 : 0}>{t('TP communication inside the group', '组内有 TP 通信')}</text>
+
+        <rect data-layer-row="moe" x={phone ? 18 : 30} y={phone ? 330 : 280} width={phone ? 264 : 660} height={phone ? 170 : 120} rx="9" fill={layerActive(1) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={layerActive(1) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 46} y={phone ? 360 : 310} class="small strong">MoE</text>
+        <text data-moe-layout x={phone ? 34 : 480} y={phone ? 360 : 310} class="result">EP{P.ep}</text>
+        <text x={phone ? 34 : 46} y={phone ? 390 : 340} class="tiny">{t('tokens visit selected expert GPUs', 'token 去找选中的 expert GPU')}</text>
+        <rect x={phone ? 34 : 46} y={phone ? 415 : 355} width={phone ? 65 : 85} height={phone ? 45 : 30} rx="4" fill="var(--bg)" stroke={layerActive(1) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 66 : 88} y={phone ? 443 : 376} text-anchor="middle" class="gpu">g0</text>
+        <text data-moe-communication x={phone ? 150 : 220} y={phone ? 443 : 376} text-anchor="middle" class="small" opacity={phase >= 1 ? 1 : 0}>⇄ {t('dispatch + combine', 'dispatch + combine')}</text>
+        <rect x={phone ? 199 : 430} y={phone ? 415 : 355} width={phone ? 65 : 85} height={phone ? 45 : 30} rx="4" fill="var(--bg)" stroke={layerActive(1) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 231 : 472} y={phone ? 443 : 376} text-anchor="middle" class="gpu">g8</text>
+
+        <rect data-layer-row="dense" x={phone ? 18 : 30} y={phone ? 530 : 430} width={phone ? 264 : 660} height={phone ? 170 : 120} rx="9" fill={layerActive(2) ? 'var(--accent-soft)' : 'var(--bg)'} stroke={layerActive(2) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 46} y={phone ? 560 : 460} class="small strong">SHALLOW DENSE MLP</text>
+        <text data-dense-layout x={phone ? 34 : 480} y={phone ? 560 : 460} class="result">TP{P.denseTp}</text>
+        <text x={phone ? 34 : 46} y={phone ? 590 : 490} class="tiny">{t('one GPU computes the whole MLP', '一张 GPU 算完整个 MLP')}</text>
+        <rect x={phone ? 34 : 46} y={phone ? 615 : 505} width={phone ? 232 : 350} height={phone ? 45 : 30} rx="4" fill="var(--bg)" stroke={layerActive(2) ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 150 : 221} y={phone ? 643 : 526} text-anchor="middle" class="small">g0 · x → MLP → y</text>
+        <text data-dense-no-tp x={phone ? 34 : 430} y={phone ? 685 : 526} class="tiny" opacity={phase >= 2 ? 1 : 0}>{t('no TP link inside', '内部没有 TP 连接')}</text>
+        <text x={W / 2} y={phone ? 745 : 585} text-anchor="middle" class="small strong" opacity={phase >= 3 ? 1 : 0}>{t('Same GPUs · a different layout for each layer type', '同一批 GPU · 每种层各用一种布局')}</text>
+        <text x={W / 2} y={phone ? 790 : 625} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('How does decode change these counts?', 'decode 会怎样改变这些数量？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

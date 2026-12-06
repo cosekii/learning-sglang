@@ -154,3 +154,39 @@ $$L_0=L_1=12/2=6$$
 第 5 步转到浅层 dense MLP，对照它的 TP1 通信边界与 attention、MoE 的分工。
 
 出处：DeepSeek-V3 Technical Report v2 §3.4.1。12-token 负载和均分都明确标为构造例。
+
+## 第 5 步 · dense MLP 每次计算留在一张卡
+
+**一句话。** 浅层 dense MLP 使用 TP1，所以内部计算不需要 TP 通信。
+
+### 图上是什么
+
+- attention 行显示 TP4 + DP8 和四张卡的请求组，组内有 TP 通信。
+- MoE 行显示 EP32，以及 g0 和 g8 之间的一条 dispatch／combine 示例路径。这两张卡只用于说明路径，报告没有把某个 token 分给这两个编号。
+- 浅层 dense MLP 行把 `x → MLP → y` 留在 g0 上。TP1 表示一张 GPU 算完整个 MLP，所以这一行没有 TP 连接。
+- 蓝色每次高亮一行。最后一帧保留 dense 行高亮，并总结不同层类型在同一批 GPU 上使用不同布局。
+
+### 公式 + 符号表
+
+$$T_{\mathrm{dense}}=1,\qquad L_{\mathrm{TP}}=T_{\mathrm{dense}}-1=0$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $T_{\mathrm{dense}}$ | 浅层 dense MLP 内的 tensor parallel 度 | 报告中的 TP1 |
+| $L_{\mathrm{TP}}$ | 这个 MLP 内跨 GPU 的 TP 连接数 | 一张卡没有第二个 TP 对端 |
+
+### 代入图上的数
+
+$$T_{\mathrm{dense}}=1,\qquad L_{\mathrm{TP}}=1-1=0$$
+
+这个 0 只指浅层 dense MLP 内的 TP 通信，不把 attention、MoE 或前后其他层的通信次数变成 0。
+
+### 说明
+
+dense MLP 是没有路由 expert 的普通前馈块。报告在浅层 dense MLP 上使用 1 路 Tensor Parallelism，以省去 TP 通信。attention 仍使用带 Sequence Parallelism 的 TP4 和 DP8，MoE 仍使用 EP32。
+
+### 接下来
+
+第 6 步把这套 prefill 部署与 decode 的 320 张 GPU 放在同一尺度，推导 decode 的数量。
+
+出处：DeepSeek-V3 Technical Report v2 §3.4.1。

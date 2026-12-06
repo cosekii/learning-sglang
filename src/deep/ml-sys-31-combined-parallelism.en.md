@@ -154,3 +154,39 @@ The report selects high-load experts from online deployment statistics and adjus
 Step 5 changes to shallow dense MLPs and contrasts their TP1 communication boundary with attention and MoE.
 
 Sources: DeepSeek-V3 Technical Report v2 §3.4.1. The 12-token load and its even split are explicitly constructed.
+
+## Step 5 · Dense MLPs keep one GPU per computation
+
+**One sentence.** Shallow dense MLPs use TP1, so their internal computation needs no TP communication.
+
+### On the stage
+
+- The attention row shows TP4 + DP8 and a four-GPU request group. TP communication occurs inside that group.
+- The MoE row shows EP32 and an example dispatch/combine path between g0 and g8. These GPUs illustrate the path; the report does not assign a token to these IDs.
+- The shallow dense MLP row keeps `x → MLP → y` on g0. TP1 means one GPU computes the whole MLP, so no TP link crosses the row.
+- Blue highlights one row at a time. The last frame leaves the dense row highlighted and repeats that layer types use different layouts on the same GPUs.
+
+### Formula and symbols
+
+$$T_{\mathrm{dense}}=1,\qquad L_{\mathrm{TP}}=T_{\mathrm{dense}}-1=0$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $T_{\mathrm{dense}}$ | Tensor-parallel degree inside a shallow dense MLP | TP1 in the report |
+| $L_{\mathrm{TP}}$ | TP links between GPUs inside that MLP | One GPU leaves no second TP peer |
+
+### The numbers on the stage
+
+$$T_{\mathrm{dense}}=1,\qquad L_{\mathrm{TP}}=1-1=0$$
+
+The zero applies to TP communication inside the shallow dense MLP. It does not set the number of attention, MoE or surrounding-layer communication events to zero.
+
+### Background
+
+A dense MLP is an ordinary feed-forward block without routed experts. The report chooses one-way Tensor Parallelism for shallow dense MLPs to save TP communication. Attention still uses TP4 with Sequence Parallelism and DP8, while MoE still uses EP32.
+
+### Next
+
+Step 6 compares this prefill deployment with decode's 320 GPUs and derives the decode counts on the same scale.
+
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1.
