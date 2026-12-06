@@ -192,7 +192,7 @@ Step 4 turns from the files to the process that reads them.
 - Right amber panel: **in memory**, `qwen3_asr_server`, loads one ASR model from the folder, and Silero VAD has its own small server. Automatic mode uses ten idle minutes; the next use restarts a stopped server.
 - The in-memory panel's last line is the first request: while the server is starting it waits for ready, then its first text comes back, and after that it is idle again. The cold and warm first-text times measured for this wait sit in the page's leaves-out record (#4497).
 - Lower panel: **delete model files** requests unload and then file removal. It does not wait for process exit. A busy server stops after its uses end.
-- One red line states the failure boundary: a start attempt that has not said it is ready within 180 s is killed. A start that used a saved draft is retried once without it; only a failed final attempt makes the first request get an error instead of text.
+- One warning line states the failure boundary: a start attempt that has not said it is ready within 180 s is killed, and if no attempt becomes ready the first request gets an error instead of text.
 - The idle timer only sends a stop request (`server.go:241-251`); the unload completes when the process exits (`process.go:188-205`).
 - Footnote: Settings offers 5, 15, 30 or 60 minutes, or keep until quit.
 
@@ -218,17 +218,18 @@ Sources: <code>server.go:<wbr>60-64</code>, <code>215-229</code>; <code>settings
 
 ### The failure boundary
 
-The stage's red line shows the per-attempt readiness timeout.
+The stage's warning line shows the per-attempt readiness timeout and the error after the last attempt.
 
 $$ \text{one start attempt not ready in } 180\ \text{s} \Rightarrow \text{that process is killed} $$
-$$ \text{the final attempt fails} \Rightarrow \text{the request errors} $$
+$$ \text{no attempt becomes ready} \Rightarrow \text{the request errors} $$
 
 | Rule | What it is | Where it comes from |
 |---|---|---|
 | 180 s | the timeout for each start attempt, not a promised loading time | <code>DefaultStartTimeout</code>, <code>runtime.go:<wbr>30</code>, <code>44-46</code> |
-| draft retry | after a draft-backed attempt fails, one start without the draft | <code>server.go:<wbr>155-162</code> |
-| final failure | the last attempt's error reaches the caller | <code>server.go:<wbr>155-162</code>; <code>process.go:<wbr>140-164</code> |
+| final failure | when no attempt becomes ready, the last error reaches the caller | <code>server.go:<wbr>155-162</code>; <code>process.go:<wbr>140-164</code> |
 | 180 s = 3 min | the same timeout, converted | not drawn |
+
+**Not on the stage:** a start that used a saved draft is retried once without the draft before the failure becomes final (`server.go:155-162`). The stage says “no attempt” to cover that retry without drawing it.
 
 ### Why a process at all
 

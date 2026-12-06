@@ -148,7 +148,7 @@ for (const view of views) {
             .map((el) => el.textContent.trim().replace(/\\s+/g, ' ')),
           diskStay: all.some((s) => /stays after the server exits|服务器退出后还留着/.test(s)),
           gbOnDisk: all.some((s) => /^2\\.47 GB$/.test(s)),
-          warning: all.filter((s) => /No ready in|秒还没就绪|final failure|最后一次也失败/.test(s)),
+          warning: all.filter((s) => /No ready in|秒还没就绪|no attempt becomes ready|所有尝试都不就绪/.test(s)),
           minFont: Math.round(smallest.size * 1000) / 1000,
           minFontText: smallest.text,
           overlaps,
@@ -179,6 +179,51 @@ for (const view of views) {
       states.push({ view: view.name, phase: target, pngMd5, ...state });
       console.log(JSON.stringify({ view: view.name, phase: target, status: state.status, minFont: state.minFont, overlaps: state.overlaps.length, overflow: state.overflow.length, focusHits: state.focusHits.length }));
     }
+
+    // Previous-step entry: open Step 3, press ArrowRight, and require Step 4.
+    await page.goto(url.replace('?step=4', '?step=3'));
+    await sleep(1000);
+    await page.press('ArrowRight');
+    await sleep(900);
+    const entry = await page.evaluate(`(() => {
+      const root = document.querySelector('.viz');
+      return {
+        step: root ? root.getAttribute('data-animation-step') : null,
+        counter: document.querySelector('.counter')?.textContent.trim().replace(/\\s+/g, ' '),
+      };
+    })()`);
+    if (entry.step !== '3' || entry.counter !== '04 / 06') failures.push(`${view.name}: previous-entry ArrowRight gave step ${entry.step} counter ${entry.counter}`);
+
+    // Deep drawer: open, check focus/overflow, Escape, and focus return.
+    await page.evaluate(`document.querySelector('button.deep').click()`);
+    await sleep(300);
+    const drawer = await page.evaluate(`(() => {
+      const d = document.querySelector('dialog.deep-panel');
+      const body = d?.querySelector('.deep-body');
+      const active = document.activeElement;
+      return {
+        open: d?.open === true,
+        expanded: document.querySelector('button.deep')?.getAttribute('aria-expanded'),
+        focusInside: !!(active && d && d.contains(active)),
+        docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        bodyOverflow: body ? body.scrollWidth - body.clientWidth : null,
+      };
+    })()`);
+    if (!drawer.open) failures.push(`${view.name}: deep drawer did not open`);
+    if (drawer.expanded !== 'true') failures.push(`${view.name}: deep aria-expanded ${drawer.expanded}`);
+    if (!drawer.focusInside) failures.push(`${view.name}: deep focus did not enter the panel`);
+    if (drawer.docOverflow > 1) failures.push(`${view.name}: deep document overflow ${drawer.docOverflow}`);
+    if (drawer.bodyOverflow > 1) failures.push(`${view.name}: deep body overflow ${drawer.bodyOverflow}`);
+    await page.press('Escape');
+    await sleep(300);
+    const closed = await page.evaluate(`(() => ({
+      open: document.querySelector('dialog.deep-panel')?.open === true,
+      focusOnButton: document.activeElement === document.querySelector('button.deep'),
+    }))()`);
+    if (closed.open) failures.push(`${view.name}: Escape left the deep drawer open`);
+    if (!closed.focusOnButton) failures.push(`${view.name}: Escape did not return focus to the deep button`);
+    console.log(JSON.stringify({ view: view.name, entry, drawer, closed }));
+
     await page.close();
   } finally {
     browser.close();
@@ -198,12 +243,12 @@ for (const view of views) {
   if (!/idle|空闲/.test(rows[1].status.join(' '))) failures.push(`${view.name}: p1 missing the idle-limit state`);
   // The failure boundary must reach both viewports: desktop one line, phone two wrapped lines.
   const warning = rows[0].warning ?? [];
-  const hasAttempt = warning.some((s) => /kills that attempt|这次启动就被?终止/.test(s));
-  const hasFinal = warning.some((s) => /final failure|最后一次也失败/.test(s));
+  const hasAttempt = warning.some((s) => /kills that process|那个进程被终止/.test(s));
+  const hasFinal = warning.some((s) => /no attempt becomes ready|所有尝试都不就绪/.test(s));
   if (!hasAttempt) failures.push(`${view.name}: warning missing the per-attempt timeout ${JSON.stringify(warning)}`);
   if (!hasFinal) failures.push(`${view.name}: warning missing the final-failure outcome ${JSON.stringify(warning)}`);
   if (!view.mobile && warning.length !== 1) failures.push(`${view.name}: desktop warning should be one line, got ${warning.length}`);
-  if (view.mobile && warning.length < 2) failures.push(`${view.name}: phone warning should wrap to two lines, got ${warning.length}`);
+  if (view.mobile && warning.length !== 2) failures.push(`${view.name}: phone warning should wrap to exactly two lines, got ${warning.length}`);
   for (const row of rows) {
     if (!row.diskStay) failures.push(`${view.name} p${row.phase}: byte boundary 'stays after the server exits' missing`);
     if (!row.gbOnDisk) failures.push(`${view.name} p${row.phase}: 2.47 GB disk size missing`);
