@@ -655,7 +655,7 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 15 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 16 draws the wait lists selected by these request choices. Step 17 isolates the model-owned `next` path; Step 18 returns to the three configuration checks.
+Step 15 keeps `_active = true` and `input_features` present, then sets `_skip = true`. Step 16 draws the wait lists selected by these request choices. Step 17 executes a saved `_result` in a separate direct call. Step 18 isolates the model-owned `next` path; Step 19 returns to the three configuration checks.
 
 ## Step 15 · `_skip` wins over active input
 
@@ -683,7 +683,7 @@ The eight survivors are `preprocessing → image_encoder`, `preprocessing → th
 
 `has_encoder_model_input()` first tests `_skip` and returns false when it is set. Only afterward would it test `_active is False` and then whether `input_features` is present. `_skip = true` therefore wins over both `_active = true` and the present tensor. `encoder_stages_with_model_inputs()` excludes the audio encoder, so preprocessing loses its audio target and the encoder produces no destinations to `thinker` or `talker_ar`.
 
-The public test gives both encoders `_skip: true` with `_result: {}` and expects their branches to be excluded. It proves `_skip` route exclusion, but it does not contain this slide's combined `_active = true` and `input_features` fixture. That combination is source-derived from the guard order. The $11\to8$ count comes from this chapter's hand-off map. Step 16 draws wait-source selection; `_result` execution is **not drawn**. The public test was read, not run locally.
+The public test gives both encoders `_skip: true` with `_result: {}` and expects their branches to be excluded. It proves `_skip` route exclusion, but it does not contain this slide's combined `_active = true` and `input_features` fixture. That combination is source-derived from the guard order. The $11\to8$ count comes from this chapter's hand-off map. Step 16 draws wait-source selection. Step 17 draws `_result` execution in a separate direct-call example. The public test was read, not run locally.
 
 ### Scope and sources
 
@@ -695,7 +695,7 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 16 uses four public cases to show how these request choices change thinker's wait list. Step 17 isolates `next`, a real field that user-facing YAML still cannot write. Step 18 returns to the three configuration checks.
+Step 16 uses four public cases to show how these request choices change thinker's wait list. Step 17 follows the fixture's `_result` through a separate direct encoder call. Step 18 isolates `next`, a real field that user-facing YAML still cannot write. Step 19 returns to the three configuration checks.
 
 ## Step 16 · Thinker's wait list follows the request
 
@@ -739,7 +739,7 @@ The speech `thinker` configuration supplies `wait_for` and `wait_for_fn`. When t
 
 **Implementation boundary, not drawn.** The missing-input fixture leaves `_active` unset, so evaluation reaches the input check. With `_skip` unset, explicit `_active = true` selects the branch even without `input_features`; that different fixture is not drawn.
 
-The public `_skip` fixture also stores `_result: {}` for the skipped encoders. This stage omits that field because it selects wait sources only and does not execute a stored result. Result arrivals and starting thinker's work belong to Ch. 4 Step 1, not this step. The tests were read, not run locally.
+The public `_skip` fixture also stores `_result: {}` for the skipped encoders. This stage omits that field because it selects wait sources only. Step 17 executes the stored result in a separate direct-call example. Result arrivals and starting thinker's work belong to Ch. 4 Step 1, not this step. The tests were read, not run locally.
 
 ### Scope and sources
 
@@ -752,9 +752,64 @@ Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305
 
 ### Next
 
-Step 17 leaves request routing and isolates `next`, a real field that user-facing YAML still cannot write. Step 18 returns to the three configuration checks.
+Step 17 follows `_result` through a separate direct encoder call. Step 18 leaves request execution and isolates `next`, a real field that user-facing YAML still cannot write. Step 19 returns to the three configuration checks.
 
-## Step 17 · The model owns `next`
+## Step 17 · A skipped encoder can supply a saved result
+
+> **In one line:** In a separate direct-payload example, `_skip: true` and `_result: {}` become `skip_result = {}`, so the function stores that saved result in `encoder_outs` and `engine_outputs` without a cache lookup or model call.
+
+### On the stage
+
+- This is a fresh direct call to `run_single_encoder_payload()`, not another state of Step 15's pruned request route. The public fixture supplies `audio_encoder._skip = true` and `_result = {}`; the direct execution sequence comes from the implementation, not from that route test.
+- `_result` is a result saved in the request. Here it is `{}`, an empty dictionary with no entries. An empty dictionary is still a present value, so it is different from `None`.
+- The four panels reveal one operation each. The fixture becomes `model_inputs = {}`, the values the model would read, and `skip_result = {}`, the saved result to use. The function selects `result = skip_result`, leaving cache lookup and `model(...)` uncalled.
+- It then writes `[audio_encoder] = {}` under `encoder_outs`, the encoder results for thinker, and `engine_outputs`, results for a later stage. The final summary reports zero model calls and two result lists. It also marks `store_state`, which saves the updated request by writing its state back into the payload. Blue marks the saved-result path; gray marks work not called.
+
+### Formula and symbols
+
+$$r=\{\},\qquad M=\{\},\qquad N_{\mathrm{model}}=0$$
+
+$$E[a]=G[a]=r$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r$ | Saved result selected for this direct call | `_result = {}` in the public fixture |
+| $M$ | `model_inputs` constructed for the encoder | Empty because `_skip` is true |
+| $N_{\mathrm{model}}$ | Model invocations in this example | Zero; the `skip_result` branch wins |
+| $a$ | Encoder stage name | `audio_encoder` |
+| $E,G$ | `encoder_outs` and `engine_outputs` in the pipeline state | Each receives the same saved result under $a$ |
+
+### The numbers on the stage
+
+- Input: `_skip = true`, `_result = {}`.
+- Request: `model_inputs = {}`, `skip_result = {}`.
+- Branch: `result = {}`, cache lookup not called, model calls $N_{\mathrm{model}}=0$.
+- State: `encoder_outs[audio_encoder] = {}` and `engine_outputs[audio_encoder] = {}`, two output stores receiving one entry each.
+
+These counts describe this direct call, not a batch or a normal request route.
+
+### Why the saved result wins
+
+`build_encoder_request()` checks `_skip` before constructing ordinary model inputs. It returns an empty `model_inputs` dictionary and copies a dictionary `_result` into `skip_result`; a missing or non-dictionary result would also become `{}` on this branch.
+
+`run_single_encoder_payload()` then tests `request.skip_result is not None`. Because `{}` is not `None`, it assigns that object to `result`. The alternative branch, which looks in the cache and may call `model(**request.model_inputs)`, does not run.
+
+`apply_encoder_result()` writes the selected dictionary to both state mappings under the stage name. `store_state()` serializes the updated state into the payload. A non-empty saved result, cache hits and misses, and ordinary model execution are **not expanded on this stage**. The public route test was read, not run; it proves route exclusion, not this direct execution branch.
+
+### Scope and sources
+
+Sources on <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>:
+
+- `EncoderRequestData` and `_skip` becoming `model_inputs = {}` plus `skip_result`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:324-356</code>.
+- Writing the selected result into both output stores: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:359-371</code>.
+- Direct payload execution, the `skip_result is not None` branch, bypassed cache and model path, and `store_state`: <code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>stages.py:246-286</code>.
+- Public `_skip` and `_result` fixture: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:943-951</code>; its route-only assertions: <code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:1002-1012</code>.
+
+### Next
+
+Step 18 leaves request execution and isolates `next`, a real field that user-facing YAML still cannot write. Step 19 returns to the three configuration checks.
+
+## Step 18 · The model owns `next`
 
 > **In one line:** `next` exists, but the model's code owns the route; YAML cannot set it even to the existing value `decode`, so gate 1 refuses it and no patch forms.
 
@@ -801,9 +856,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 18 returns to the configuration file and follows writable values through the three checks before they take effect.
+Step 19 returns to the configuration file and follows writable values through the three checks before they take effect.
 
-## Step 18 · Three checks before a line takes effect
+## Step 19 · Three checks before a line takes effect
 
 > **In one sentence:** The file is validated and values are coerced at load; explicit factory kwargs then get a signature check, while optional placement defaults are injected only when declared.
 
@@ -817,7 +872,7 @@ Step 18 returns to the configuration file and follows writable values through th
 
 ### The three checks
 
-1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 17 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
+1. **Real and user-writable field, at file load.** Each YAML entry under `stages.<name>` becomes one `path = value` patch. The path compiles against the stage's config type; `StageConfig` forbids extra fields, so `stages.thinker.gpu_memory_fractions` raises `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`, followed by `did you mean:` suggestions from nearby legal fields. (`EngineStageConfig` is the thinker stage's config type.) Step 18 showed the separate internal-path refusal: user-facing sources may not write paths such as `stages.*.next` at all.
 2. **Value fits, at file load.** The patch value is coerced to the field's declared type, losslessly only: a float is refused for an int field (`tp_size: 32.0` raises `expects an integer, got a float`), and a boolean is refused for a numeric field. `0.78` fits `float | None`, so it passes unchanged.
 3. **Factory accepts, at stage start.** In the stage worker, `construct_scheduler` overlays the stage's typed `factory.*` values (and the set `engine.*` keys as one `server_args_overrides` mapping) onto the pipeline author's kwargs, checking each name against the factory's signature: a name the factory does not declare raises `ValueError` instead of being dropped. Placement-owned values follow a different rule. Optional defaults such as `total_gpu_memory_fraction` are injected only when declared, which is how `0.78` reaches the call, and are otherwise omitted. A GPU-placed factory without `gpu_id` raises instead. Writing any of these owned names under `factory.*` is rejected earlier, at configuration validation.
 
@@ -839,7 +894,7 @@ The error text on the stage is shortened: the full message names the config clas
 
 The next step tests the placement-ownership rule named above. `factory.gpu_id: 4` passes the two file checks, then configuration validation refuses it before the worker.
 
-## Step 19 · Placement owns `gpu_id`
+## Step 20 · Placement owns `gpu_id`
 
 > **In one line:** `factory.gpu_id: 4` passes two file checks but fails configuration validation because placement owns that name; after the line is removed, placement injects `gpu_id = 0` into the declared factory parameter.
 
@@ -898,9 +953,9 @@ The refusal reuses the public test's `gpu=0` and `factory={"gpu_id": 4}` conflic
 
 ### Next
 
-Step 20 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
+Step 21 uses the public GPU/CPU test pair with a factory that declares only `model_path`. GPU placement has a `gpu_id` it cannot deliver; CPU resolution leaves `gpu_id` absent.
 
-## Step 20 · GPU placement needs a `gpu_id` destination
+## Step 21 · GPU placement needs a `gpu_id` destination
 
 > **In one line:** A factory that declares only `model_path` raises on GPU placement because `gpu_id` has no destination, while the same factory resolves on CPU with `model_path` alone and no `gpu_id` key.
 
@@ -942,7 +997,7 @@ These are the values relevant to the one-parameter signature, not a count of eve
 
 With `gpu = None`, that GPU-specific raise does not run. The signature accepts `model_path`, so the returned arguments contain `dummy-model`. No `gpu_id` key is added. This example has no `replica_devices`; the separate guard for that configuration is not drawn.
 
-The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 19's user-written `factory.gpu_id` reservation and Step 23's unknown `lookahead` key.
+The public tests call `resolve_stage_factory_args()` directly. They do not invoke this factory, construct a scheduler, or launch a model. This is distinct from Step 20's user-written `factory.gpu_id` reservation and Step 24's unknown `lookahead` key.
 
 ### Scope and sources
 
@@ -955,9 +1010,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 21 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
+Step 22 follows one `engine.*` setting into `server_args_overrides` and shows how it joins the pipeline author's mapping.
 
-## Step 21 · Code and file share one engine-settings mapping
+## Step 22 · Code and file share one engine-settings mapping
 
 > **In one line:** The author supplies `disable_cuda_graph: true`, the file adds `mem_fraction_static: 0.72`, and the factory receives both entries in one `server_args_overrides` mapping.
 
@@ -1013,9 +1068,9 @@ This is the public test's constructed transformation, not a shipped Qwen YAML la
 
 ### Next
 
-Step 22 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
+Step 23 isolates gate 2 with `tp_size: 32.0`. The field exists, but its YAML float type prevents a patch from forming.
 
-## Step 22 · Gate 2 refuses a float on an integer field
+## Step 23 · Gate 2 refuses a float on an integer field
 
 > **In one line:** `tp_size: 32.0` passes field lookup, but gate 2 raises `ConfigPathError` because the YAML value is a float, so no coerced value reaches gate 3 or the factory.
 
@@ -1071,9 +1126,9 @@ Sources on <code>sglang-omni origin/main@<wbr>34961b7d<wbr>f8fbd050<wbr>d8e1e1bc
 
 ### Next
 
-Step 23 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
+Step 24 follows `factory.lookahead: 9` through the same gates. It reaches gate 3, then fails before the factory body can run.
 
-## Step 23 · Gate 3 rejects before the factory runs
+## Step 24 · Gate 3 rejects before the factory runs
 
 > **In one line:** `factory.lookahead: 9` passes the file-loading checks, but the thinker factory does not declare `lookahead`, so gate 3 raises `ValueError` before `_invoke()` can call the factory.
 

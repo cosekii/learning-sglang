@@ -118,6 +118,13 @@ export const QWEN_THINKER_WAIT_SOURCE_CASES = [
 export const QWEN_THINKER_WAIT_SOURCE_CASE_COUNT = QWEN_THINKER_WAIT_SOURCE_CASES.length;
 export const QWEN_THINKER_WAIT_SOURCE_COUNTS = QWEN_THINKER_WAIT_SOURCE_CASES.map((testCase) => testCase.waitSources.length);
 
+// Public _skip fixture in test_pipeline.py; direct-payload execution follows request_builders.py and stages.py.
+export const QWEN_SKIP_RESULT_STAGE = 'audio_encoder';
+export const QWEN_SKIP_RESULT_EMPTY_DICT = '{}';
+export const QWEN_SKIP_RESULT_OUTPUT_STORES = ['encoder_outs', 'engine_outputs'] as const;
+export const QWEN_SKIP_RESULT_OUTPUT_STORE_COUNT = QWEN_SKIP_RESULT_OUTPUT_STORES.length;
+export const QWEN_SKIP_RESULT_MODEL_CALL_COUNT = 0;
+
 // The public lossless-coercion example in tests/unit_test/config/test_config_path.py.
 export const TP_SIZE_FLOAT_TEXT = '32.0';
 export const TP_SIZE_INT_TEXT = '32';

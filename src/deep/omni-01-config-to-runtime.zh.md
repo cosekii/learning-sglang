@@ -655,7 +655,7 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 15 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 16 步展示这些请求选择怎样改变等待名单。第 17 步单独看模型持有的 `next` 路径；第 18 步回到三关配置检查。
+第 15 步保留 `_active = true` 和 `input_features`，再设置 `_skip = true`。第 16 步展示这些请求选择怎样改变等待名单。第 17 步另起直接调用执行保存的 `_result`。第 18 步单独看模型持有的 `next` 路径；第 19 步回到三关配置检查。
 
 ## 第 15 步 · `_skip` 否决仍在启用的输入
 
@@ -683,7 +683,7 @@ $$E_1=E_0-A=11-3=8$$
 
 `has_encoder_model_input()` 先检查 `_skip`，发现它已设置就返回 false，之后才会检查 `_active is False` 和 `input_features` 是否存在。因此，`_skip = true` 优先于 `_active = true` 和仍在的张量。`encoder_stages_with_model_inputs()` 不再包含音频 encoder，preprocessing 失去音频去向，这个 encoder 也不再向 `thinker` 或 `talker_ar` 交接。
 
-公开测试给两个 encoder 都设置 `_skip: true` 和 `_result: {}`，并预期两条分支都被排除。它证明 `_skip` 会排除路线，但没有同时给出本图的 `_active = true` 和 `input_features`。这个组合按源码里的检查顺序构造。$11\to8$ 由本章交接图推导。第 16 步展示等待名单的选择；`_result` 的执行过程**不在图中展开**。公开测试只经过阅读，没有在本机运行。
+公开测试给两个 encoder 都设置 `_skip: true` 和 `_result: {}`，并预期两条分支都被排除。它证明 `_skip` 会排除路线，但没有同时给出本图的 `_active = true` 和 `input_features`。这个组合按源码里的检查顺序构造。$11\to8$ 由本章交接图推导。第 16 步展示等待名单的选择，第 17 步另起直接调用展示 `_result` 的执行过程。公开测试只经过阅读，没有在本机运行。
 
 ### 边界与出处
 
@@ -695,7 +695,7 @@ $$E_1=E_0-A=11-3=8$$
 
 ### 接下来
 
-第 16 步用四个公开例展示这些请求选择怎样改变 thinker 的等待名单。第 17 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 18 步回到三关配置检查。
+第 16 步用四个公开例展示这些请求选择怎样改变 thinker 的等待名单。第 17 步另起直接 encoder 调用，跟着输入里的 `_result` 看执行过程。第 18 步单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 19 步回到三关配置检查。
 
 ## 第 16 步 · thinker 的等待名单跟着请求变
 
@@ -739,7 +739,7 @@ speech 的 thinker 配置提供 `wait_for` 和 `wait_for_fn`。载荷来自 `pre
 
 **实现边界，不在图中展开。** 缺输入的例子没有设置 `_active`，所以判断会继续检查输入。未设 `_skip` 时，显式 `_active = true` 即使没有 `input_features` 也会选中这个分支；那是另一个例子，本图不画。
 
-公开的 `_skip` fixture 还给跳过的 encoder 保存 `_result: {}`。本图不画这个字段，因为这里只选择等待来源，不执行已经保存的结果。结果到达和 thinker 开始工作见第 4 章第 1 步，不在本步展开。公开测试只经过阅读，没有在本机运行。
+公开的 `_skip` fixture 还给跳过的 encoder 保存 `_result: {}`。本图不画这个字段，因为这里只选择等待来源。第 17 步另起直接调用执行保存的结果。结果到达和 thinker 开始工作见第 4 章第 1 步，不在本步展开。公开测试只经过阅读，没有在本机运行。
 
 ### 边界与出处
 
@@ -752,9 +752,64 @@ speech 的 thinker 配置提供 `wait_for` 和 `wait_for_fn`。载荷来自 `pre
 
 ### 接下来
 
-第 17 步离开请求路线，单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 18 步回到三关配置检查。
+第 17 步另起直接 encoder 调用，跟着 `_result` 看执行过程。第 18 步离开请求执行，单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 19 步回到三关配置检查。
 
-## 第 17 步 · `next` 由模型持有
+## 第 17 步 · 跳过的 encoder 可以提供保存的结果
+
+> **一句话：** 另起一次直接 payload 调用，`_skip: true` 和 `_result: {}` 会变成 `skip_result = {}`。函数不查缓存、不调用模型，把这份保存的结果写进 `encoder_outs` 和 `engine_outputs`。
+
+### 图上是什么
+
+- 本图另起一次 `run_single_encoder_payload()` 直接调用，不是第 15 步裁剪后请求路线的下一个状态。公开输入给出 `audio_encoder._skip = true` 和 `_result = {}`；直接执行的顺序来自实现，不是那个路线测试断言的内容。
+- `_result` 是请求里保存的一份结果。本例的 `{}` 是空字典，里面没有任何条目。空字典仍然是存在的值，不等于 `None`。
+- 四块面板每次揭示一个操作。输入先变成 `model_inputs = {}`（模型本来要读的值）和 `skip_result = {}`（这里要用的保存结果）。函数选择 `result = skip_result`，缓存查询和 `model(...)` 都不调用。
+- 随后，`encoder_outs`（给 thinker 的 encoder 结果）和 `engine_outputs`（给后续 stage 的结果）都写入 `[audio_encoder] = {}`。最后一行给出模型调用 0 次、结果名单 2 份，并标出 `store_state`：它把更新后的请求状态写回 payload。蓝色表示保存结果的路，灰色表示没有调用的工作。
+
+### 公式和符号
+
+$$r=\{\},\qquad M=\{\},\qquad N_{\mathrm{model}}=0$$
+
+$$E[a]=G[a]=r$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r$ | 这次直接调用选中的保存结果 | 公开输入里的 `_result = {}` |
+| $M$ | 为 encoder 构造的 `model_inputs` | `_skip` 为 true，所以为空 |
+| $N_{\mathrm{model}}$ | 本例的模型调用次数 | 0；`skip_result` 分支优先 |
+| $a$ | encoder stage 的名字 | `audio_encoder` |
+| $E,G$ | pipeline 状态里的 `encoder_outs` 和 `engine_outputs` | 两者都在 $a$ 下收到同一份保存结果 |
+
+### 代入图上的数
+
+- 输入：`_skip = true`、`_result = {}`。
+- 请求：`model_inputs = {}`、`skip_result = {}`。
+- 分支：`result = {}`，缓存查询不调用，模型调用 $N_{\mathrm{model}}=0$ 次。
+- 状态：`encoder_outs[audio_encoder] = {}`、`engine_outputs[audio_encoder] = {}`，两份输出记录各收到一项。
+
+这些数量只描述这次直接调用，不是一个 batch，也不是正常请求路线的计数。
+
+### 为什么保存的结果优先
+
+`build_encoder_request()` 先检查 `_skip`，再构造普通模型输入。遇到这个标记时，它返回空的 `model_inputs`，并把字典形式的 `_result` 复制到 `skip_result`。在这条分支上，结果缺失或不是字典时也会变成 `{}`。
+
+`run_single_encoder_payload()` 随后检查 `request.skip_result is not None`。`{}` 不等于 `None`，所以它把这个对象赋给 `result`。另一条先查缓存、可能调用 `model(**request.model_inputs)` 的分支不会执行。
+
+`apply_encoder_result()` 把选中的字典按 stage 名字写入两份状态映射。`store_state()` 再把更新后的状态序列化回 payload。非空保存结果、缓存命中与未命中、普通模型执行都**不在本图展开**。公开路线测试只经过阅读，没有在本机运行；它证明路线排除，不证明这里的直接执行分支。
+
+### 边界与出处
+
+以下来源位于 <code>sglang-omni origin/main@<wbr>5b00b296<wbr>8cfa19cb<wbr>d04b7305<wbr>d18f5bb8<wbr>cc557de2</code>：
+
+- `EncoderRequestData`，以及 `_skip` 变成 `model_inputs = {}` 和 `skip_result`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:324-356</code>。
+- 把选中的结果写入两份输出记录：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>request_<wbr>builders.py:359-371</code>。
+- 直接 payload 执行、`skip_result is not None` 分支、绕过的缓存和模型路径，以及 `store_state`：<code>sglang_omni/<wbr>models/<wbr>qwen3_omni/<wbr>stages.py:246-286</code>。
+- 公开的 `_skip` 和 `_result` 输入：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:943-951</code>；只检查路线的断言：<code>tests/<wbr>unit_test/<wbr>qwen3_omni/<wbr>test_<wbr>pipeline.py:1002-1012</code>。
+
+### 接下来
+
+第 18 步离开请求执行，单独看 `next`：字段虽然存在，用户 YAML 仍不能写。第 19 步回到三关配置检查。
+
+## 第 18 步 · `next` 由模型持有
 
 > **一句话：** `next` 字段存在，但请求路线由模型代码持有；YAML 即使照抄现有值 `decode` 也会被第一关拒绝，补丁不会生成。
 
@@ -801,9 +856,9 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 接下来
 
-第 18 步回到配置文件，看可写的值怎样通过生效前的三关。
+第 19 步回到配置文件，看可写的值怎样通过生效前的三关。
 
-## 第 18 步 · 一行配置生效前的三关
+## 第 19 步 · 一行配置生效前的三关
 
 > **一句话：** 读文件时会校验路径并无损转换值；显式 factory kwargs 再检查工厂签名，placement 可选默认值只在工厂声明时注入。
 
@@ -817,7 +872,7 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 ### 三关检查
 
-1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 17 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
+1. **字段存在且可写（读文件时）。** `stages.<名字>` 下的每个 YAML 条目变成一个 `路径 = 值` 的 patch。路径对着这个 stage 的配置类型编译；`StageConfig` 禁止多余字段，所以 `stages.thinker.gpu_memory_fractions` 报 `ConfigPathError: EngineStageConfig has no field 'gpu_memory_fractions' at 'stages.thinker'`，后面跟着由相近合法字段给出的 `did you mean:` 建议。（`EngineStageConfig` 是 thinker 这个 stage 的配置类型。）第 18 步已经展示另一种内部路径拒绝：面向用户的来源不能写 `stages.*.next` 这样的路径。
 2. **值装得下（读文件时）。** patch 的值按字段声明的类型转换，只许无损：int 字段拒收 float（`tp_size: 32.0` 报 `expects an integer, got a float`），数值字段拒收布尔。`0.78` 符合 `float | None`，原样通过。
 3. **工厂接受（stage 启动前）。** 在 stage worker 里，`construct_scheduler` 把这个 stage 的 `factory.*` 设置值（以及合成一个 `server_args_overrides` 映射的 `engine.*` 设置键）叠加到流水线作者的 kwargs 上，逐个名字对照工厂签名：工厂没声明的名字直接报 `ValueError`，不会被悄悄丢掉。placement 持有的值遵循另一条规则。`total_gpu_memory_fraction` 这类可选默认值只在工厂声明时注入，`0.78` 正是这样进入调用，未声明时省略。GPU 上的工厂若没有 `gpu_id` 参数则会报错。在 `factory.*` 下写这些持有名会更早被拒，就在配置校验时。
 
@@ -839,7 +894,7 @@ patch 是加载器接受的一项 `路径 = 值` 改动。0 不表示 `decode` �
 
 下一步检验上面点名的 placement 持有规则。`factory.gpu_id: 4` 会通过前两关，随后在配置校验时被拒，worker 不会启动。
 
-## 第 19 步 · `gpu_id` 由 placement 持有
+## 第 20 步 · `gpu_id` 由 placement 持有
 
 > **一句话：** `factory.gpu_id: 4` 通过前两关，却因 placement 持有这个名字而在配置校验时被拒；删掉该行后，placement 向工厂声明的参数注入 `gpu_id = 0`。
 
@@ -898,9 +953,9 @@ $$g=\texttt{stage.gpu}=0$$
 
 ### 接下来
 
-第 20 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
+第 21 步使用公开的 GPU／CPU 测试对照：工厂只声明 `model_path`。GPU placement 有 `gpu_id` 却无处交付，CPU 解析则不包含 `gpu_id`。
 
-## 第 20 步 · GPU placement 需要接收 `gpu_id` 的参数
+## 第 21 步 · GPU placement 需要接收 `gpu_id` 的参数
 
 > **一句话：** 只声明 `model_path` 的工厂在 GPU placement 时因 `gpu_id` 无处交付而报错；同一个工厂在 CPU 上只解析出 `model_path`，不包含 `gpu_id` 键。
 
@@ -942,7 +997,7 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 当 `gpu = None` 时，不会执行这个 GPU 专用报错。签名接受 `model_path`，所以返回参数包含 `dummy-model`，不会添加 `gpu_id` 键。本例没有 `replica_devices`，针对那种配置的另一项检查不在图中。
 
-公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 19 步用户写出的 `factory.gpu_id` 保留名，也不同于第 23 步的未知 `lookahead` 键。
+公开测试直接调用 `resolve_stage_factory_args()`，不调用这个工厂、不构造 scheduler，也不启动模型。它不同于第 20 步用户写出的 `factory.gpu_id` 保留名，也不同于第 24 步的未知 `lookahead` 键。
 
 ### 边界与出处
 
@@ -955,9 +1010,9 @@ $$g=\mathrm{None}\implies \texttt{gpu\_id}\notin A$$
 
 ### 接下来
 
-第 21 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
+第 22 步跟着一个 `engine.*` 设置进入 `server_args_overrides`，看它怎样并入流水线作者的映射。
 
-## 第 21 步 · 程序和文件共用一包 engine 设置
+## 第 22 步 · 程序和文件共用一包 engine 设置
 
 > **一句话：** 作者提供 `disable_cuda_graph: true`，文件加入 `mem_fraction_static: 0.72`，工厂最后在一个 `server_args_overrides` 映射里收到这两项。
 
@@ -1013,9 +1068,9 @@ $$M=A\cup F,\qquad |M|=|A|+|F|=1+1=2$$
 
 ### 接下来
 
-第 22 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
+第 23 步用 `tp_size: 32.0` 单独看第二关。字段虽然存在，YAML 的 float 类型却让补丁无法生成。
 
-## 第 22 步 · 第二关拒绝整数字段里的 float
+## 第 23 步 · 第二关拒绝整数字段里的 float
 
 > **一句话：** `tp_size: 32.0` 能通过字段检查，但第二关发现 YAML 值是 float，抛出 `ConfigPathError`，转换后的值不会到达第三关或工厂。
 
@@ -1071,9 +1126,9 @@ float 和整数在数学上相等，但 YAML 类型不同，第二关的结果�
 
 ### 接下来
 
-第 23 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
+第 24 步跟着 `factory.lookahead: 9` 走同样的检查。它能到第三关，却在工厂函数体运行前失败。
 
-## 第 23 步 · 第三关在工厂运行前拒绝
+## 第 24 步 · 第三关在工厂运行前拒绝
 
 > **一句话：** `factory.lookahead: 9` 通过读文件的检查，但 thinker 工厂没有声明 `lookahead`，所以第三关抛出 `ValueError`，`_invoke()` 还没调用工厂就停止。
 
