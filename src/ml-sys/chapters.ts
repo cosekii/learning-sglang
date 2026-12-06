@@ -18,6 +18,7 @@ export const mlSysParts: Part[] = [
   { id: 'pipelineParallelism', title: 'Pipeline microbatches', blurb: 'Split consecutive layers across GPUs, overlap existing work, and count fill and drain bubbles.', titleZh: '流水线微批次', blurbZh: '按层拆分模型，重叠已有工作，再数清头尾气泡。' },
   { id: 'combinedParallelism', title: 'Combine parallel layouts', blurb: 'Reuse the same physical GPUs across attention, experts and dense layers.', titleZh: '组合并行布局', blurbZh: '让同一批物理 GPU 在 attention、expert 和 dense layer 中承担不同分工。' },
   { id: 'expertLoadBalancing', title: 'Balance expert loads', blurb: 'Copy busy experts, pack their replicas and read the placement maps.', titleZh: '平衡 expert 负载', blurbZh: '复制热点 expert，摆放副本，再读出位置映射。' },
+  { id: 'diffusionInference', title: 'Diffusion inference', blurb: 'Unmask a block, recompute its KV, then commit it.', titleZh: '扩散推理', blurbZh: '逐位置揭开一个块，重写 KV，再提交。' },
 ];
 
 export const mlSysChapters: Chapter[] = [
@@ -53,6 +54,7 @@ export const mlSysChapters: Chapter[] = [
   { part: 'pipelineParallelism', slug: '30-pipeline-microbatches', title: 'Four microbatches through two pipeline stages', hook: 'Split eight layers across two GPUs, overlap four forward-only microbatches, and count the two remaining idle cells.', titleZh: '四个 microbatch 穿过两段流水线', hookZh: '八层模型分到两张 GPU，重叠四个前向 microbatch，再数剩下的两格空闲。', ready: true },
   { part: 'combinedParallelism', slug: '31-combined-parallelism', title: 'One deployment, several parallel layouts', hook: 'Reuse 32 prefill GPUs and 320 decode GPUs across attention and MoE instead of multiplying their layout names.', titleZh: '一套部署，几种并行布局', hookZh: 'prefill 的 32 张卡和 decode 的 320 张卡同时服务 attention 与 MoE，不能把布局名字相乘。', ready: true },
   { part: 'expertLoadBalancing', slug: '32-expert-load-balancing', title: 'Copies and places for busy experts', hook: 'Turn twelve uneven expert loads into sixteen replicas on eight GPUs, then read the three placement maps.', titleZh: '热点 expert 的副本与位置', hookZh: '把 12 个 expert 的不均负载变成八张 GPU 上的 16 份副本，再读出三张位置映射。', ready: true },
+  { part: 'diffusionInference', slug: '33-block-diffusion', title: 'A diffusion block through chunked prefill', hook: 'Unmask four positions in five forward passes, replace the same KV slots, then commit the block.', titleZh: '一个扩散块走过 chunked prefill', hookZh: '用五次前向揭开四个位置，原地更新同一组 KV，再提交整个块。', ready: true },
 ];
 
 export const mlSysHrefOf = (slug: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}/ml-sys/ch/${slug}/`;

@@ -1414,3 +1414,26 @@ if (EPLB_GPU_REPLICAS.map((gpu) => Number(gpu.total.toFixed(1))).join(',') !== '
 if (EPLB_GPU_REPLICAS.reduce((sum, gpu) => sum + gpu.total, 0) !== EPLB_TOTAL_LOAD || EPLB_GLOBAL_REMAINDER !== 1) {
   throw new Error('EPLB conservation or policy arithmetic drifted');
 }
+
+// Chapter 33: one cached prompt and a fresh four-mask LowConfidence block.
+export const DIFFUSION_EXAMPLE = {
+  promptTokens: ['p0', 'p1'],
+  blockSize: 4,
+  positions: [0, 1, 2, 3],
+  candidateTokens: ['A', 'EOS', 'B', 'C'],
+  confidence: [0.72, 0.91, 0.63, 0.84],
+  eosIndex: 1,
+};
+export const DIFFUSION_UNMASK_ORDER = DIFFUSION_EXAMPLE.confidence
+  .map((confidence, index) => ({ confidence, index }))
+  .sort((a, b) => b.confidence - a.confidence)
+  .map((entry) => entry.index);
+export const DIFFUSION_COUNTS = {
+  selectionPasses: DIFFUSION_EXAMPLE.blockSize,
+  finalPasses: 1,
+  forwards: DIFFUSION_EXAMPLE.blockSize + 1,
+  skippedAfterEos: DIFFUSION_EXAMPLE.blockSize - DIFFUSION_EXAMPLE.eosIndex - 1,
+};
+if (DIFFUSION_UNMASK_ORDER.join(',') !== '1,3,0,2' || DIFFUSION_COUNTS.forwards !== 5 || DIFFUSION_COUNTS.skippedAfterEos !== 2) {
+  throw new Error('Diffusion example arithmetic drifted');
+}
