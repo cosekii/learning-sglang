@@ -18,13 +18,13 @@
     mobileFoot: 'Constructed request · pinned registry rules.', mobileFootZh: '构造请求 · 固定 registry 规则。',
     phaseCount: 7, desktopH: 700, phoneH: 960,
   }, {
-    caption: 'New request_id u picks S1 because its assignment count is lower. The server returns A(3), which ToolAgentLoop appends with mask 1.',
-    captionZh: '新 u 选择计数更小的 S1。ToolAgentLoop 收到 3 个 A token，追加后标 mask=1。',
+    caption: "New request_id u picks S1 because its assignment count is lower. ToolAgentLoop appends S1's A(3); mask 1 marks model tokens for the training loss.",
+    captionZh: '新 u 选择计数更小的 S1。ToolAgentLoop 追加 S1 的 3 个 A token；mask=1 把模型 token 选入训练 loss。',
     title: 'Generate A through token IDs', titleZh: '用 token ID 生成 A',
     mobileTitle: 'A: token IDs in and out', mobileTitleZh: 'A：token ID 进出',
     foot: 'Constructed IDs and counts; assignment count is not active load.', footZh: '构造 ID 和计数；分配计数不是当前负载。',
     mobileFoot: 'Constructed IDs · count ≠ active load.', mobileFootZh: '构造 ID · 计数 ≠ 当前负载。',
-    phaseCount: 5, desktopH: 720, phoneH: 1100,
+    phaseCount: 5, desktopH: 740, phoneH: 1100,
   }, {
     caption: "A yields one tool call, released in finally. Any tool exception stops before that iteration's tool responses are appended.",
     captionZh: 'A 产生一个工具调用，实例在 finally 中释放。任何工具异常都会在工具结果追加前停止循环。',
@@ -50,13 +50,13 @@
     mobileFoot: 'Alternative gates · not six events in this run.', mobileFootZh: '不同出口 · 本请求没有连续发生六件事。',
     phaseCount: 6, desktopH: 850, phoneH: 1250,
   }, {
-    caption: 'The worker right-pads nine response tokens to twelve. Padding gets mask 0; the seven model tokens keep mask 1.',
-    captionZh: 'worker 把 9 个 token 向右补到 12 格。3 个补格 mask=0；7 个模型 token 保持 mask=1。',
-    title: 'Right-pad, then clear the padding mask', titleZh: '右侧补格，再把补格 mask 清零',
-    mobileTitle: 'right-pad to 12', mobileTitleZh: '向右补到 12 格',
-    foot: "Constructed IDs; p is the tokenizer's pad ID, not assumed to be 0.", footZh: '构造 ID；p 是 tokenizer 的填充 ID，不假设为 0。',
-    mobileFoot: 'Constructed · p = pad ID, not assumed 0.', mobileFootZh: '构造 ID · p 是填充 ID，不假设为 0。',
-    phaseCount: 4, desktopH: 680, phoneH: 680,
+    caption: 'The worker right-pads nine response tokens to twelve, making equal-length batch rows. The model uses attention_mask for logits; loss uses response_mask for model tokens.',
+    captionZh: 'worker 把 9 个 token 补到 12 格，让每行等长。模型用 attention_mask 算 logits；loss 用 response_mask 选模型 token。',
+    title: 'Right-pad for a rectangular training batch', titleZh: '右侧补格，组成矩形训练 batch',
+    mobileTitle: 'pad to 12 → batch, model, loss', mobileTitleZh: '补到 12 格 → batch、模型、loss',
+    foot: "Constructed IDs and a new r2 row; p is the tokenizer's pad ID, not assumed to be 0.", footZh: '构造 ID 和新 r2 行；p 是 tokenizer 的填充 ID，不假设为 0。',
+    mobileFoot: 'Constructed IDs + new r2 · p = pad ID.', mobileFootZh: '构造 ID + 新 r2 · p = 填充 ID。',
+    phaseCount: 5, desktopH: 680, phoneH: 680,
   }];
   let step = $state(0);
   $effect(() => {
@@ -244,6 +244,11 @@
             <text x="580" y="520" text-anchor="middle" class="result">assistant_turns = 1</text>
             <text x="580" y="550" text-anchor="middle" class="tiny">{t('mask 1 = model token', 'mask 1 = 模型 token')}</text>
           </g>
+          <g data-mask-consumer="loss" opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect x="70" y="622" width="600" height="50" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="370" y="643" text-anchor="middle" class="small strong">response_mask → training loss · mask 1 = model tokens</text>
+            <text x="370" y="665" text-anchor="middle" class="tiny">{t('loss is the error used to update weights', 'loss 是用来更新模型权重的误差')}</text>
+          </g>
         {:else}
           <rect x="45" y="82" width="210" height="68" rx="11" fill="var(--panel)" stroke="var(--line)" />
           <text x="150" y="110" text-anchor="middle" class="small strong">prompt_ids = P</text>
@@ -289,6 +294,11 @@
             <rect x="35" y="820" width="230" height="86" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
             <text x="150" y="855" text-anchor="middle" class="result">assistant_turns = 1</text>
             <text x="150" y="884" text-anchor="middle" class="tiny">{t('mask 1 = model token', 'mask 1 = 模型 token')}</text>
+          </g>
+          <g data-mask-consumer="loss" opacity={phase >= 4 ? 1 : 0} class="reveal">
+            <rect x="25" y="972" width="250" height="58" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+            <text x="150" y="995" text-anchor="middle" class="small strong">response_mask → training loss</text>
+            <text x="150" y="1018" text-anchor="middle" class="tiny">{t('mask 1 = model tokens · loss updates weights', 'mask 1 = 模型 token · loss 更新权重')}</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small" opacity={phase >= 4 ? 1 : 0}>{t('Next: what happens when A contains a tool call?', '下一步：A 里有工具调用时会发生什么？')}</text>
@@ -455,11 +465,11 @@
             <text x={x + cw / 2} y="130" text-anchor="middle" class="tiny strong">{cell.id === 'pad' && phone ? '·' : cell.id}</text>
           </g>
         {/each}
-        <g opacity={phase >= 1 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 1 && phase < 4 ? 1 : 0} class="reveal">
           <text x={W / 2} y="176" text-anchor="middle" class="result">{N.AGENT_LOOP.realTokens} + {N.AGENT_LOOP.padTokens} = {N.AGENT_LOOP.responseLength}</text>
           <text x={W / 2} y="200" text-anchor="middle" class="tiny">{t(phone ? 'right pad = pad cells after the answer' : 'right padding = add pad cells after the real tokens', '右侧补格 = 把 pad 加在真实 token 后面')}</text>
         </g>
-        <g opacity={phase >= 2 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 2 && phase < 4 ? 1 : 0} class="reveal">
           <text x={phone ? 18 : 36} y="232" class="small strong">response_attention_mask</text>
           {#each maskCells as cell, i}
             {@const x = phone ? 14 + i * 23 : 48 + i * 52}
@@ -482,7 +492,7 @@
             <text x={W / 2} y="414" text-anchor="middle" class="small">final mask = padded raw mask × response_attention_mask</text>
           {/if}
         </g>
-        <g opacity={phase >= 3 ? 1 : 0} class="reveal">
+        <g opacity={phase >= 3 ? 1 : 0} class="reveal" style={`transform: translateY(${phase >= 4 ? -300 : 0}px); transition: opacity 400ms, transform 400ms;`}>
           <text x={phone ? 18 : 36} y="478" class="small strong">final response_mask</text>
           {#each maskCells as cell, i}
             {@const x = phone ? 14 + i * 23 : 48 + i * 52}
@@ -500,6 +510,54 @@
             <rect x={item.x} y={phone ? 616 : 606} width="14" height="14" rx="3" fill={item.kind === 'model' ? 'var(--accent-soft)' : item.kind === 'tool' ? 'var(--gen-soft)' : 'var(--bg)'} stroke={item.kind === 'model' ? 'var(--accent)' : item.kind === 'tool' ? 'var(--gen)' : 'var(--muted)'} stroke-dasharray={item.kind === 'pad' ? '3 2' : '0'} />
             <text x={item.x + 22} y={phone ? 628 : 618} class="tiny">{item.label}</text>
           {/each}
+        </g>
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          {#if !phone}
+            <text data-mask-summary x={W / 2} y="346" text-anchor="middle" class="tiny">{N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} · padded raw mask × response_attention_mask = final response_mask</text>
+            <g data-attention-consumer>
+              <rect x="36" y="380" width="310" height="96" rx="11" fill="var(--panel)" stroke="var(--line)" />
+              <text x="191" y="406" text-anchor="middle" class="small strong">response_attention_mask</text>
+              <text x="191" y="435" text-anchor="middle" class="tiny">→ attention_mask → {t('model', '模型')} → logits</text>
+              <text x="191" y="459" text-anchor="middle" class="tiny">logits = {t('scores for each candidate next token', '模型给每个候选 token 的分数')}</text>
+            </g>
+            <g data-loss-consumer>
+              <rect x="374" y="380" width="310" height="96" rx="11" fill="var(--panel)" stroke="var(--accent)" />
+              <text x="529" y="406" text-anchor="middle" class="small strong">final response_mask</text>
+              <text x="529" y="435" text-anchor="middle" class="tiny">→ {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')}</text>
+            </g>
+            <g data-fixed-batch>
+              <rect x="36" y="484" width="648" height="100" rx="11" fill="var(--panel)" stroke="var(--line)" />
+              <text x="360" y="508" text-anchor="middle" class="small strong">{t('r2 is a new constructed row · both rows have 12 columns', 'r2 是新构造行 · 两行都有 12 列')}</text>
+              <text x="56" y="536" class="tiny">r1: {N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} = {N.AGENT_LOOP.responseLength}</text>
+              <text x="56" y="564" class="tiny">r2: {N.AGENT_LOOP.secondRealTokens} {t('real', '真实')} + {N.AGENT_LOOP.secondPadTokens} {t('pad', '补格')} = {N.AGENT_LOOP.responseLength}</text>
+              <rect x="320" y="520" width={140 * N.AGENT_LOOP.realTokens / N.AGENT_LOOP.responseLength} height="18" rx="4" fill="var(--panel)" stroke="var(--line)" />
+              <rect x={320 + 140 * N.AGENT_LOOP.realTokens / N.AGENT_LOOP.responseLength} y="520" width={140 * N.AGENT_LOOP.padTokens / N.AGENT_LOOP.responseLength} height="18" rx="4" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+              <rect x="320" y="548" width={140 * N.AGENT_LOOP.secondRealTokens / N.AGENT_LOOP.responseLength} height="18" rx="4" fill="var(--panel)" stroke="var(--line)" />
+              <rect x={320 + 140 * N.AGENT_LOOP.secondRealTokens / N.AGENT_LOOP.responseLength} y="548" width={140 * N.AGENT_LOOP.secondPadTokens / N.AGENT_LOOP.responseLength} height="18" rx="4" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+              <text x="560" y="536" text-anchor="middle" class="result">[{N.AGENT_LOOP.batchRows}, {N.AGENT_LOOP.responseLength}]</text>
+              <text x="560" y="564" text-anchor="middle" class="tiny">{t('rectangular batch', '矩形 batch')}</text>
+            </g>
+          {:else}
+            <text data-mask-summary x={W / 2} y="354" text-anchor="middle" class="tiny">{N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} · raw mask × response_attention</text>
+            <text x={W / 2} y="376" text-anchor="middle" class="tiny">= final response_mask</text>
+            <rect x="25" y="402" width="250" height="144" rx="11" fill="var(--panel)" stroke="var(--line)" />
+            <g data-attention-consumer>
+              <text x="150" y="426" text-anchor="middle" class="small strong">response_attention_mask</text>
+              <text x="150" y="450" text-anchor="middle" class="tiny">→ attention_mask → {t('model', '模型')} → logits</text>
+              <text x="150" y="474" text-anchor="middle" class="tiny">logits = {t('scores for each candidate token', '模型给每个候选 token 的分数')}</text>
+            </g>
+            <g data-loss-consumer>
+              <text x="150" y="498" text-anchor="middle" class="small strong">final response_mask</text>
+              <text x="150" y="522" text-anchor="middle" class="tiny">→ {t('training loss', '训练 loss')} · 1 = {t('model tokens', '模型 token')}</text>
+            </g>
+            <g data-fixed-batch>
+              <rect x="25" y="560" width="250" height="90" rx="11" fill="var(--panel)" stroke="var(--line)" />
+              <text x="150" y="582" text-anchor="middle" class="small strong">[{N.AGENT_LOOP.batchRows}, {N.AGENT_LOOP.responseLength}] · {t('rectangular batch', '矩形 batch')}</text>
+              <text x="150" y="602" text-anchor="middle" class="tiny">{t('r2 new constructed · 12 columns each', 'r2 新构造 · 每行 12 列')}</text>
+              <text x="40" y="622" class="tiny">r1: {N.AGENT_LOOP.realTokens} {t('real', '真实')} + {N.AGENT_LOOP.padTokens} {t('pad', '补格')} = {N.AGENT_LOOP.responseLength}</text>
+              <text x="40" y="642" class="tiny">r2: {N.AGENT_LOOP.secondRealTokens} {t('real', '真实')} + {N.AGENT_LOOP.secondPadTokens} {t('pad', '补格')} = {N.AGENT_LOOP.responseLength}</text>
+            </g>
+          {/if}
         </g>
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
@@ -520,7 +578,7 @@
   @media (min-width: 601px) {
     .viz[data-animation-step="0"] .label, .viz[data-animation-step="0"] .small, .viz[data-animation-step="0"] .tiny,
     .viz[data-animation-step="0"] .mono { font-size: 14px; }
-    .viz[data-animation-step="1"] .label, .viz[data-animation-step="1"] .small, .viz[data-animation-step="1"] .tiny,
+    .viz[data-animation-step="1"] .label, .viz[data-animation-step="1"] .small, .viz[data-animation-step="1"] .tiny { font-size: 15px; }
     .viz[data-animation-step="2"] .label, .viz[data-animation-step="2"] .small, .viz[data-animation-step="2"] .tiny,
     .viz[data-animation-step="3"] .label, .viz[data-animation-step="3"] .small, .viz[data-animation-step="3"] .tiny { font-size: 14px; }
     .viz[data-animation-step="4"] .label, .viz[data-animation-step="4"] .small, .viz[data-animation-step="4"] .tiny,

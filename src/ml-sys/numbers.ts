@@ -872,6 +872,8 @@ const AGENT_A = ['A0', 'A1', 'A2'];
 const AGENT_T = ['T0', 'T1'];
 const AGENT_B = ['B0', 'B1', 'B2', 'B3'];
 const AGENT_RESPONSE_LENGTH = 12;
+const AGENT_BATCH_SECOND_REAL_TOKENS = 6;
+const AGENT_BATCH_ROWS = 2;
 const AGENT_REAL_IDS = [...AGENT_A, ...AGENT_T, ...AGENT_B];
 const AGENT_RAW_MASK = [
   ...AGENT_A.map(() => 1),
@@ -895,6 +897,9 @@ if (AGENT_FINAL_MASK.filter((value) => value === 1).length !== 7 || AGENT_FINAL_
 if (!(AGENT_A.length + AGENT_T.length < AGENT_RESPONSE_LENGTH)) {
   throw new Error('AgentLoop constructed tool response must fit');
 }
+if (AGENT_BATCH_SECOND_REAL_TOKENS <= 0 || AGENT_BATCH_SECOND_REAL_TOKENS >= AGENT_RESPONSE_LENGTH || AGENT_BATCH_ROWS !== 2) {
+  throw new Error('AgentLoop batch example must contain two padded rows');
+}
 export const AGENT_LOOP = {
   A: AGENT_A,
   T: AGENT_T,
@@ -909,6 +914,9 @@ export const AGENT_LOOP = {
   modelTokens: AGENT_A.length + AGENT_B.length,
   toolTokens: AGENT_T.length,
   padTokens: AGENT_RESPONSE_LENGTH - AGENT_REAL_IDS.length,
+  secondRealTokens: AGENT_BATCH_SECOND_REAL_TOKENS,
+  secondPadTokens: AGENT_RESPONSE_LENGTH - AGENT_BATCH_SECOND_REAL_TOKENS,
+  batchRows: AGENT_BATCH_ROWS,
   userTurns: 1,
   assistantTurns: 2,
   numTurns: AGENT_NUM_TURNS,

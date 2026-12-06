@@ -53,6 +53,7 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 - The comparison shows why sticky assignment matters: the same server can reuse prefix/KV state across turns. The stage does not show a prefix/KV cache hit or a permanent assignment.
 - S1 collapses the generation internals into one token-ID interface: `AsyncSGLangServer → rollout worker → engine`. It accepts `prompt_ids` and returns model token IDs, not tool decisions.
 - A contains three symbolic IDs, A0, A1 and A2. The loop appends them to the accumulated IDs and appends three mask-1 entries. `assistant_turns` becomes 1.
+- The last panel names the mask's consumer: `response_mask` feeds the training loss. Mask 1 includes model tokens in that loss, which supplies the error used to update model weights.
 
 ### Formula and symbols
 
@@ -72,11 +73,13 @@ $$\text{same u again: }2\rightarrow2$$
 
 The response mask gains $[1,1,1]$, one for each A token. The mapping is an LRU cache in the implementation. Reusing it permits prefix/KV reuse but does not demonstrate a cache hit or a permanent assignment.
 
+Downstream, `compute_policy_loss` receives this `response_mask` as its loss mask. Mask 0 excludes tool and padding positions; Step 6 constructs those final zeros before the actor computes the loss.
+
 ### Next
 
 A contains one tool call. The next step creates and executes the tool instance, releases it in `finally`, and shows the exception branch.
 
-Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:43-104` and `tool_agent_loop.py:59-78`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`.
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:43-104` and `tool_agent_loop.py:59-78`; the loss consumer is in `verl/workers/actor/dp_actor.py:352-434` and `verl/trainer/ppo/core_algos.py:686-714,722-795`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`.
 
 ## Step 3 · Execute, release, or stop
 
@@ -199,9 +202,9 @@ The loop has produced its output. The next step follows the worker's right paddi
 
 Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/tool_agent_loop.py:76-133`; `Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:731-793`.
 
-## Step 6 · Right-pad, then clear the padding mask
+## Step 6 · Right-pad for a rectangular training batch
 
-**One sentence.** The worker adds three padding cells after the nine real response tokens, then uses response attention to give each one a final mask of 0.
+**One sentence.** The worker right-pads each response to twelve cells, then sends response attention toward model logits and the final response mask toward the training loss.
 
 ### On the stage
 
@@ -210,10 +213,14 @@ Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experi
 - The separately padded raw `response_mask` keeps 1 for model tokens and 0 for tool tokens. Its three new entries are written `p`, the tokenizer's pad ID.
 - The final row applies `final mask = padded raw mask × response_attention_mask`. Model cells stay 1; tool cells stay 0; padding becomes 0 even if `p` is not 0.
 - Blue marks model tokens, orange marks tool tokens and dashed grey marks padding. The final counts are seven model cells, two tool cells and three padding cells.
+- The first consumer panel follows `response_attention_mask → attention_mask → model → logits`. The worker concatenates response attention with prompt attention, and the actor's model uses that combined mask when it computes logits. Logits are the model's scores for each candidate next token.
+- The second consumer panel follows `final response_mask → training loss`. Mask 1 includes model tokens; mask 0 excludes tool and padding positions from the aggregated policy loss.
+- The batch panel adds a new constructed r2 row with six real cells and six padding cells. R1 has $9+3=12$ cells and r2 has $6+6=12$, so the two rows form a $2\times12$ rectangle.
 
 ### Formula and symbols
 
 $$m_i=r_i a_i$$
+$$\operatorname{shape}(\mathrm{responses})=B\times L$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
@@ -221,6 +228,8 @@ $$m_i=r_i a_i$$
 | $a_i$ | Response attention at the same position | Real response 1, padding 0 |
 | $m_i$ | Final `response_mask` entry | Worker multiplication |
 | $p$ | Tokenizer pad ID used when the raw mask is padded | Not assumed to equal 0 |
+| $B$ | Number of request rows in the constructed batch | Two rows: r1 and the new r2 |
+| $L$ | Configured response width | `response_length = 12` from Step 4 |
 
 ### The numbers on the stage
 
@@ -230,14 +239,16 @@ $$m_i=r_i a_i$$
 | Tool T | 2 | 0 | 1 | 0 |
 | Right padding | 3 | $p$ | 0 | 0 |
 
-The response has $9+3=12$ positions. The final mask contains seven 1s and five 0s; the five 0s comprise two tool positions and three padding positions.
+The response has $9+3=12$ positions. The final mask contains seven 1s and five 0s; the five 0s comprise two tool positions and three padding positions. A zero final mask removes its position's per-token loss, while a one keeps the model token's loss.
+
+For the batch shape, r1 contributes $9+3=12$ cells and the new r2 contributes $6+6=12$. Thus $B\times L=2\times12$. Equal widths let the worker stack the rows into one rectangular tensor.
 
 ### Source boundary
 
-The token IDs and lengths are constructed, not output from a real tokenizer. This step covers only response padding and `response_mask`. Prompt left-padding, `input_ids`, `position_ids` and batching across multiple requests are **not expanded in this deep dive**.
+The token IDs, lengths and r2 row are constructed, not output from a real tokenizer or training run. This step motivates the rectangular batch shape only. Prompt left-padding, `input_ids`, `position_ids` and full multi-request assembly are **not expanded in this deep dive**; Chapter 23 covers that assembly.
 
 ### Next
 
-This closes the chapter. The constructed request now has twelve response positions, with model, tool and padding cells carrying the mask values shown on the stage.
+This closes the chapter. The model can use the combined attention mask to compute logits, the training loss can use the final response mask, and equal-width response rows can form a rectangular batch.
 
-Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:323-385`, especially response padding at lines 342-365 and the returned batch at lines 371-385.
+Source: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/experimental/agent_loop/agent_loop.py:323-385`, especially response padding at lines 342-365 and the returned batch at lines 371-385. The attention consumer is in `verl/workers/actor/dp_actor.py:237-263`; the response-mask loss path is in the same file at lines 352-434 and in `verl/trainer/ppo/core_algos.py:686-714,722-795`.

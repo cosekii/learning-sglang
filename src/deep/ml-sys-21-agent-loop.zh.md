@@ -53,6 +53,7 @@ $$r1.\mathrm{record}=A\rightarrow T\rightarrow B$$
 - 这组对照说明 sticky assignment 的用途：同一个 server 可以跨轮复用 prefix/KV state。台上没有展示 prefix/KV cache 命中，也不表示永久绑定。
 - S1 把生成内部合成一个 token ID 接口：`AsyncSGLangServer → rollout worker → engine`。它接收 `prompt_ids`，返回模型 token ID，不决定工具调用。
 - A 有三个符号 ID：A0、A1、A2。loop 把它们加入累积 ID，同时追加三个 mask 1。`assistant_turns` 变为 1。
+- 最后一个面板写出 mask 的消费者：`response_mask` 送入训练 loss。mask 1 把模型 token 计入 loss，这个误差用来更新模型权重。
 
 ### 公式与符号
 
@@ -72,11 +73,13 @@ $$\text{same u again: }2\rightarrow2$$
 
 A 对应追加的 response mask 是 $[1,1,1]$。实现中的映射使用 LRU cache；复用映射允许复用 prefix/KV state，但不证明缓存命中或永久绑定。
 
+下游的 `compute_policy_loss` 把这个 `response_mask` 作为 loss mask。mask 0 排除工具和补格位置；第 6 步先生成这些最终的 0，actor 再计算 loss。
+
 ### 接下来
 
 A 里有一个工具调用。下一步创建并执行工具实例，在 `finally` 中释放，并展示异常分支。
 
-来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:43-104` 和 `tool_agent_loop.py:59-78`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`。
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:43-104` 和 `tool_agent_loop.py:59-78`；loss 消费者见 `verl/workers/actor/dp_actor.py:352-434` 和 `verl/trainer/ppo/core_algos.py:686-714,722-795`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:316-392,719-738`。
 
 ## 第 3 步 · 执行、释放，或停止
 
@@ -199,9 +202,9 @@ loop 已经产生输出。下一步跟随 worker 的右侧补零、response atte
 
 来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/tool_agent_loop.py:76-133`；`Awesome-ML-SYS-Tutorial/rlhf/verl/multi-turn/code-walk-through/readme-6.md:731-793`。
 
-## 第 6 步 · 右侧补格，再把补格 mask 清零
+## 第 6 步 · 右侧补格，组成矩形训练 batch
 
-**一句话。** worker 在 9 个真实 response token 后补 3 格，再用 response attention 让每个补格的最终 mask 都变成 0。
+**一句话。** worker 把每个 response 向右补到 12 格，再把 response attention 送往模型 logits，把最终 response mask 送往训练 loss。
 
 ### 图上是什么
 
@@ -210,10 +213,14 @@ loop 已经产生输出。下一步跟随 worker 的右侧补零、response atte
 - 单独补齐的原始 `response_mask` 给模型 token 标 1，给工具 token 标 0。新补的 3 格写成 `p`，也就是 tokenizer 的填充 ID。
 - 最后一行计算 `最终 mask = 补好的原始 mask × response_attention_mask`。模型格保持 1，工具格保持 0；即使 `p` 不是 0，补格也会变成 0。
 - 蓝色表示模型 token，橙色表示工具 token，灰色虚线表示补格。最终有 7 个模型格、2 个工具格和 3 个补格。
+- 第一条消费路径是 `response_attention_mask → attention_mask → 模型 → logits`。worker 把 response attention 和 prompt attention 拼起来，actor 的模型用合并后的 mask 计算 logits。logits 是模型给每个候选 token 的分数。
+- 第二条消费路径是 `最终 response_mask → 训练 loss`。mask 1 计入模型 token；mask 0 让工具和补格位置不参与汇总 policy loss。
+- 合批面板新增一个构造的 r2 行，有 6 个真实格和 6 个补格。r1 是 $9+3=12$ 格，r2 是 $6+6=12$ 格，两行组成 $2\times12$ 的矩形。
 
 ### 公式与符号
 
 $$m_i=r_i a_i$$
+$$\operatorname{shape}(\mathrm{responses})=B\times L$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
@@ -221,6 +228,8 @@ $$m_i=r_i a_i$$
 | $a_i$ | 同一位置的 response attention | 真实 response 为 1，补格为 0 |
 | $m_i$ | 最终的 `response_mask` 值 | worker 做乘法 |
 | $p$ | 原始 mask 补格时使用的 tokenizer 填充 ID | 不假设它等于 0 |
+| $B$ | 构造 batch 的请求行数 | 两行：r1 和新的 r2 |
+| $L$ | 配置的 response 宽度 | 第 4 步的 `response_length = 12` |
 
 ### 代入图上的数
 
@@ -230,14 +239,16 @@ $$m_i=r_i a_i$$
 | 工具 T | 2 | 0 | 1 | 0 |
 | 右侧补格 | 3 | $p$ | 0 | 0 |
 
-response 共有 $9+3=12$ 个位置。最终 mask 有 7 个 1 和 5 个 0；5 个 0 分别是 2 个工具位置和 3 个补格。
+response 共有 $9+3=12$ 个位置。最终 mask 有 7 个 1 和 5 个 0；5 个 0 分别是 2 个工具位置和 3 个补格。最终 mask 为 0 时，这个位置的逐 token loss 也归零；为 1 时，保留模型 token 的 loss。
+
+batch 形状方面，r1 有 $9+3=12$ 格，新的 r2 有 $6+6=12$ 格，所以 $B\times L=2\times12$。相同的宽度让 worker 能把这些行堆叠成一个矩形 tensor。
 
 ### 来源边界
 
-token ID 和长度都是构造值，不是实际 tokenizer 的输出。本步只讲 response 补格和 `response_mask`。prompt 左侧补格、`input_ids`、`position_ids` 和多请求合批 **不在本深入讲解展开**。
+token ID、长度和 r2 行都是构造值，不是实际 tokenizer 或训练运行的输出。本步只说明矩形 batch 的动机。prompt 左侧补格、`input_ids`、`position_ids` 和完整的多请求拼接 **不在本深入讲解展开**；第 23 章讲完整拼接。
 
 ### 接下来
 
-本章到此闭环。这个构造请求现在有 12 个 response 位置，模型、工具和补格分别带着图上展示的 mask 值。
+本章到此闭环。模型可以用合并后的 attention mask 计算 logits，训练 loss 可以使用最终 response mask，等宽的 response 行可以组成矩形 batch。
 
-来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:323-385`，重点是 342–365 行的 response 补格和 371–385 行的返回批次。
+来源：`volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a` 的 `verl/experimental/agent_loop/agent_loop.py:323-385`，重点是 342–365 行的 response 补格和 371–385 行的返回批次。attention 消费者见 `verl/workers/actor/dp_actor.py:237-263`；response-mask 的 loss 路径见同文件 352–434 行和 `verl/trainer/ppo/core_algos.py:686-714,722-795`。
