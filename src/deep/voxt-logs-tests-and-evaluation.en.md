@@ -11,7 +11,7 @@
 
 ### The map, in this book
 
-Each kind gets one step, then the diary answers the chapter's other question — how logs help locate a problem — and the last step tags the route. The tags are this chapter's legend, not a coverage audit: a tag on a station means this book showed pinned evidence there, not that everything at that station is proven.
+Each kind gets one step, then the diary answers the chapter's other question — how logs help locate a problem — Step 6 tags the route, and Step 7 adds the release ladder. The tags are this chapter's legend, not a coverage audit: a tag on a station means this book showed pinned evidence there, not that everything at that station is proven.
 
 Not expanded in this deep dive: the perf lineage (which change made which station faster) — the book tracks it separately, and every performance number quoted in earlier chapters carries its own sample, machine and status where it appears; the caliber itself (how to measure, how the layers stack) lives in Step 3.
 
@@ -128,28 +128,32 @@ A solid tag means this book showed pinned evidence at that station, not complete
 
 The open band quotes sources, not guesses: the eval doc's not-measured list names noise, real voices, accents, microphone recordings and sessions through the helper's real capture (`Voxt/docs/eval.md`, last section); the multi-speaker doc leaves more than 4 speakers, real meeting audio, live paths and long audio unproven (`Voxt/docs/MTDEvaluation.zh-CN.md`). One layer the stage leaves for Step 7: merge, beta and stable are release states, not evidence — a merged change still owes its real-app acceptance, which is why every performance number in this book carries its measurement status where it appears; the public stable and beta states live in this page's “What this chapter leaves out, and why”.
 
-Step 7 draws that last layer: how far a change has travelled, from merged code to a real Mac.
+### Next
+
+Step 7 draws that last layer: how far a change has travelled — merged code, a beta, a stable release, a real Mac.
 
 ## Step 7 · The release ladder: merged is not enough
 
-> **In one line:** A change climbs four rungs — merged code, a beta, a stable release, then a real Mac — and a lower rung never proves a higher one.
+> **In one line:** A release sits at one of four evidence levels — merged code, a beta, a stable release, a real Mac — and the examples are separate releases, not one change's history; a lower level says nothing about a higher one.
 
 ### On the stage
 
-- Four rungs appear one at a time, lowest first: **CODE MERGED** — a change lands in the source; **BETA** — shipped early and not tested like a stable release; **STABLE** — released to everyone as `voxt-v2.1.4` on 2026-11-26; **YOUR MAC** — a person tries it with their own apps and microphone. The last rung is dashed: this book did not run it.
-- A dashed line under the ladder says a lower rung proves nothing about the one above it.
-- The closing line leaves the evidence chapter and asks what else Voxt can do with text you already have.
+- Four rungs appear one at a time, lowest first: **CODE MERGED** — a change lands in the source; **BETA** — a prerelease built from a merge and not tested like a stable release; **STABLE** — `voxt-v2.1.4`, published 2026-11-26; **YOUR MAC** — a person tries it with their own apps and microphone. The last rung is dashed: this book did not run it.
+- A line under the ladder says a lower rung proves nothing about the one above it.
+- The visible closing question, which Chapter 17 answers: what can Voxt do with text you already have?
 
 ### Why each rung is separate
 
-`Voxt/docs/release.md` makes the rungs concrete. A stable release is a `voxt-vX.Y.Z` tag; the release workflow builds, signs and notarises it on macOS and publishes the dmg to the GitHub Release, and that release is also the update feed — pressing publish ships it to every user at once. Merged code that has not been tagged this way is in no user's hands.
+The versions are examples of each level, not the history of one change. The chapter's pinned release read (2026-11-30T00:56Z) recorded stable `voxt-v2.1.4` (2026-11-26, release run head `5e0a40ff4823`) and the then-latest prerelease `voxt-v2.1.5-beta.20261129.152`, built from the merge of #4819. That beta is newer than that stable, so the ladder orders kinds of evidence, not one change's steps.
 
-A beta is a prerelease built from a merge; it ships early and, by its own release body, is not tested like a stable release. The chapter's pinned release read (2026-11-30T00:56Z) recorded stable `voxt-v2.1.4` (2026-11-26, release run head `5e0a40ff4823`) and the latest prerelease `voxt-v2.1.5-beta.20261129.152`, built from the merge of #4819; a later beta is not in that read.
+A stable release is a `voxt-vX.Y.Z` tag that the release workflow builds, signs and notarises and publishes to a GitHub Release (`Voxt/docs/release.md:3`). That Release is also the update feed (`Voxt/docs/release.md:47,136`), so publishing changes what the next update check can find: an app checks every 24 hours by default, and the user can turn checks off (`Voxt/updates.go:68-74,179-209`). Finding it is not installing it: installation is manual by default (`Voxt/updates.go:4-6,179-209`), and a restart finishes it (`Voxt/updates.go:245-253`).
+
+Merged code with no release is not in the stable update feed. It can still reach users through the beta channel: the beta workflow builds a prerelease from every merge to main (`Voxt/docs/release.md:123`), and an app with the beta switch on installs it the same way. So "merged" means "not in a stable release", not "in no user's hands".
 
 The top rung is the manual's real-Mac checks (Step 4): a person on their own Mac, with their own apps, permission dialogs, key listener and microphone. This book lists that checklist but did not run it, so the rung is dashed, not solid.
 
-Not on the stage: the release workflow's build and notarisation steps, the DMG and in-app-update artifacts, and the tag history between 2.1.4 and the beta. The ladder is a drawn order, not one measurement; every date and tag on it is real.
+Not on the stage: the release workflow's build and notarisation steps, the DMG and in-app-update artifacts, and the tag history between the examples. The ladder is a drawn order, not one measurement; every date and tag on it is real.
 
 ### Next
 
-The evidence part ends here. Next, Voxt turns to text that already exists: pointing at a selection and sending a request.
+Chapter 17 starts from the closing question: a selection already held in another app, sent as one request.

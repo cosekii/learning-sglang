@@ -50,8 +50,8 @@
     caption: 'Every station has tests; samples cover recognition. The manual covers the human parts but was not run; the rest stays open.',
     captionZh: '每站都有测试，样本覆盖识别。手册覆盖人的部分，但没跑；其余仍是空白。',
   }, {
-    caption: 'Code gets merged, shipped as a beta, released, then tried on your Mac. Each rung needs its own proof; this book stops before the last.',
-    captionZh: '代码可以合并、作为测试版放出、正式发布，最后在你的 Mac 上试。每一级都要各自证明；这本书停在最后一级之前。',
+    caption: 'Four levels: merged, beta, release, then tried on your Mac. Each level needs its own proof; the examples are separate releases.',
+    captionZh: '四个等级：合并、测试版、正式版，最后在你的 Mac 上试。每一级都要自己的证明；例子是分开的发布。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s seven steps.',
@@ -72,8 +72,8 @@
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, and dashed manual tags land on you press, helper and you see text. A solid tag is evidence shown here; a dashed tag is documented in the manual and not run. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, and the manual\'s human parts stay open because this book did not run them.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，虚线的「手册」标签落到你按一下、helper 和看到文字。实心标签是这里展示过的证据；虚线标签是手册有记录、但没跑。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，手册里人的部分因为本书没跑，仍留在空白里。',
   }, {
-    en: 'The picture builds in order: four rungs of a staircase. Code merged lands first — a change is in the source. Then a beta — shipped early and not tested like a stable release; the pinned read named the prerelease voxt-v2.1.5-beta. Then stable — released to everyone as voxt-v2.1.4 on 2026-11-26. Then your Mac — a person tries it with their apps and microphone, which this book did not run. A dashed line says a lower rung proves nothing about the one above. The closing line asks what else Voxt can do with text you already have.',
-    zh: '画面按顺序形成：一段楼梯的四级。先落「代码合并」——改动进了源码。再是「测试版」——早点放出、没像正式版那样测；固定读取到的是预发布 voxt-v2.1.5-beta。然后是「正式版」——2026-11-26 作为 voxt-v2.1.4 发给所有人。最后是「你的 Mac」——一个人用自己的 app 和麦克风去试，本书没有跑。一条虚线说明：低一级证明不了高一级。收尾问 Voxt 还能对已经存在的文字做什么。',
+    en: 'The picture builds in order: four rungs of a staircase, separate examples rather than one change\'s history. Code merged lands first — a change is in the source. Then a beta — a prerelease built from a merge, not tested like a stable release; the pinned read named voxt-v2.1.5-beta. Then stable — voxt-v2.1.4, published on 2026-11-26. Then your Mac — a person tries it with their apps and microphone, which this book did not run. A line says a lower rung proves nothing about the one above. The visible closing question, which Chapter 17 answers: what can Voxt do with text you already have?',
+    zh: '画面按顺序形成：一段楼梯的四级，是几个分开的例子，不是同一个改动的历史。先落「代码合并」——改动进了源码。再是「测试版」——从一次合并构建的预发布，没像正式版那样测；固定读取到的是 voxt-v2.1.5-beta。然后是「正式版」——2026-11-26 发布的 voxt-v2.1.4。最后是「你的 Mac」——一个人用自己的 app 和麦克风去试，本书没有跑。一行说明：低一级证明不了高一级。可见的收尾问题由第 17 章回答：Voxt 还能对已经存在的文字做什么？',
   }];
   let step = $state(0);
   $effect(() => {
@@ -543,13 +543,14 @@
         {/each}
         {#if phase >= 5}
           {#if phone}
-            <text x={W / 2} y="506" text-anchor="middle" class="detail" fill="var(--muted)">{t('a lower rung proves nothing', '低一级证明不了高一级')}</text>
-            <text x={W / 2} y="528" text-anchor="middle" class="detail" fill="var(--muted)">{t('about the one above it', '上面那一级')}</text>
-            <text x={W / 2} y="566" text-anchor="middle" class="cut">{t('Next: text you already have.', '下一步：你已经有的文字。')}</text>
+            <text x={W / 2} y="506" text-anchor="middle" class="detail">{t('a lower rung proves nothing', '低一级证明不了高一级')}</text>
+            <text x={W / 2} y="528" text-anchor="middle" class="detail">{t('about the one above it', '上面那一级')}</text>
+            <text x={W / 2} y="566" text-anchor="middle" class="cut">{t('What can Voxt do with text', 'Voxt 还能对已经')}</text>
+            <text x={W / 2} y="588" text-anchor="middle" class="cut">{t('you already have?', '存在的文字做什么？')}</text>
           {:else}
             <line x1="30" y1="424" x2="690" y2="424" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="6 4" />
-            <text x={W / 2} y="446" text-anchor="middle" class="detail" fill="var(--muted)">{t('a lower rung proves nothing about the one above it', '低一级证明不了高一级')}</text>
-            <text x={W / 2} y="474" text-anchor="middle" class="cut">{t('Next: text you already have.', '下一步：你已经有的文字。')}</text>
+            <text x={W / 2} y="446" text-anchor="middle" class="detail">{t('a lower rung proves nothing about the one above it', '低一级证明不了高一级')}</text>
+            <text x={W / 2} y="474" text-anchor="middle" class="cut">{t('What can Voxt do with text you already have?', 'Voxt 还能对已经存在的文字做什么？')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t('Sources: release.md; the pinned release read.', '出处：release.md；固定的发布读取。') : t('Sources: release.md; the pinned release read (stable v2.1.4; beta tag).', '出处：release.md；固定读取的发布记录（稳定版 v2.1.4；beta tag）。')}</text>
