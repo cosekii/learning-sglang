@@ -22,8 +22,8 @@
     caption: 'Rewrite and Translate start from text on the screen, not from your voice. Both use the model connection from Chapter 5.',
     captionZh: '改写和翻译从屏幕上的文字出发，不从你的声音出发。两者都用第 5 章的模型连接。',
   }, {
-    caption: 'Voxt reads the selection through Accessibility first. Blank reads count as nothing, so it copies with ⌘C and puts the clipboard back.',
-    captionZh: '先经辅助功能读选区。读到空白或占位符算没读到，就改用 ⌘C 复制，再把剪贴板放回。',
+    caption: 'If the Accessibility read returns text, Voxt uses it. A blank or one placeholder makes it copy with ⌘C, then put the clipboard back.',
+    captionZh: '辅助功能读回文字，就直接用它。空白或占位符算没读到，才改用 ⌘C 复制并放回剪贴板。',
   }, {
     caption: 'The shortcut starts the microphone and opens the card together. The selection lands as a block; type more, paste up to 4 pictures.',
     captionZh: '快捷键同时启动麦克风、打开卡片。选中的文字落成一个块；你可以再打字，最多再贴 4 张图。',
@@ -46,8 +46,12 @@
       zh: '画面按顺序形成：上方一个面板回顾 Transcribe 路线，从声音到光标处的文字。下方一个面板出现，是改写和翻译的路线：选中的文字到答案卡再回到 app。再下面一个共用的框说两条路用同一个语言模型连接，框里的字随箭头长起来，接着两个框分别说改写和翻译做什么，最后两行列出本章六步和 Voxt 怎样拿到你指着的文字这个问题。',
     },
   }, {
-    en: 'The picture builds in order: an app window with a selected sentence. Path 1 appears, an Accessibility read that returns the sentence. A guard strip says blanks or one placeholder count as nothing. A settle box says a fresh command-A selection can lag, waited out with 600 milliseconds, checking every 60. Path 2 appears as four beats: held shortcut keys lift within 800 milliseconds, snapshot the clipboard, command-C with 300 milliseconds for a change, read it and put the snapshot back; the beats light one at a time in that order, a finished beat turning green and the current one blue, and a clipboard line reports the value the clipboard holds: the old text, then the copied selection, then the old text put back, with a check when the restore is done. Two lines add Rewrite\'s retries while the keys stay down, say the last read happens when the recording ends, and give a long selection\'s copy 1,500 milliseconds.',
-    zh: '画面按顺序形成：一个 app 窗口里有一句选中的话。第一条路出现：辅助功能读取，拿回这句话。一条守卫带说全空白或一个占位符等于没读到。一个等候框说刚按下的 command-A 选区可能还没出现，等 600 毫秒、每 60 毫秒看一次。第二条路出现，共四拍：按着的快捷键在 800 毫秒内松开、给剪贴板拍照、按 command-C 等 300 毫秒的变化、读出来并把照片放回去。四拍按顺序一拍一拍亮起，走过的一拍变绿，正在走的一拍是蓝色；一条剪贴板行写出它当时装的值：先是最初那段文字，然后是被复制下来的选区，最后把最初那段放回去，恢复好了打勾。最后两行补充改写时键还按着会怎样重读、最后一次读取在录音结束时，以及长选区的复制给 1,500 毫秒。',
+    en: 'Two independent examples sit side by side. Case A, an app window holds a selected sentence and the Accessibility read returns it, so Voxt uses that text and never touches the clipboard. Case B, the same app returns a blank, all spaces, or one U+FFFC picture marker, which counts as nothing, so Case B copies with command-C. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports each value, ending with the old text restored with a check. A strip says a fresh command-A selection can lag, waited out with 600 milliseconds while checking every 60. Two lines add the retry every 100 milliseconds while the keys stay down and the 1,500-millisecond copy budget for a long selection.',
+    zh: '两个独立的例子左右并排。例子 A，一个 app 窗口里有一句选中的话，辅助功能读取拿回它，所以 Voxt 直接用这段文字、完全不动剪贴板。例子 B，同一个 app 读回来是全空白、全空格或一个 U+FFFC 图片记号，这些等于没读到，所以例子 B 才改用 ⌘C 复制。复制分四拍：按着的快捷键最多 800 毫秒内松开，给剪贴板拍照，⌘C 最多等 300 毫秒的变化，读出文字并把照片放回；一条剪贴板行写出每一拍装的值，最后把最初那段放回并打勾。一条带子说刚按的 ⌘A 选区可能慢半拍，等 600 毫秒、每 60 毫秒看一次。最后两行补充键还按着时每 100 毫秒重读，以及长选区 1,500 毫秒的复制预算。',
+    phone: {
+      en: 'Two independent examples stack. Case A, an app window with a selected sentence: the Accessibility read returns it, so Voxt uses that text and never touches the clipboard. Case B, the same app returns a blank, all spaces, or one U+FFFC picture marker, which counts as nothing, so Case B copies with command-C. The copy runs in four beats, held shortcut keys lift within 800 milliseconds, the clipboard is snapshotted, command-C waits 300 milliseconds for a change, the text is read and the snapshot put back; a clipboard line reports the value at each beat, ending with the old text restored. A strip adds the 600-millisecond settle, checking every 60, because a fresh command-A selection can lag. Two lines add the retry while the keys stay down and the long-selection copy budget.',
+      zh: '两个独立的例子上下排开。例子 A，app 窗口里有一句选中的话，辅助功能读回它，所以 Voxt 直接用这段文字、不动剪贴板。例子 B，同一个 app 读回来是全空白、全空格或一个 U+FFFC 图片记号，这些等于没读到，所以例子 B 才改用 ⌘C 复制。复制分四拍：键最多 800 毫秒内松开、给剪贴板拍照、⌘C 等 300 毫秒变化、读出并把照片放回；剪贴板行写出每一拍的值，最后把最初那段放回。一条带子补充 600 毫秒稳定期、每 60 毫秒看一次，因为刚按的 ⌘A 可能慢半拍。最后两行补充键还按着时的重读与长选区复制预算。',
+    },
   }, {
     en: 'The picture builds in order: a pill for the Rewrite shortcut, a box saying the microphone starts, and a card panel. The selection lands in the card as a block, a typed line grows from add to add the time and a row of up to four picture slots appears, a send strip says the shortcut again or Enter sends and Esc closes without sending, and a failure strip says a failed send comes back with everything kept and Enter sends again.',
     zh: '画面按顺序形成：一个改写快捷键的牌子、一个写着麦克风启动的框和一个卡片面板。选中的文字落成卡片里的一个块，补打的那行字从 add 长成 add the time，出现一排最多四张图的格子，发送条说再按快捷键或回车发送、Esc 不发送就关闭，失败条说发送失败会带着错误回来、所有内容保留、回车再发。',
@@ -111,14 +115,14 @@
   });
   const motionFrames = (isPhone: boolean, s: number): { x: number; y: number; w: number; h: number }[] => (isPhone ? [
     [{ x: 15, y: 60, w: 270, h: 170 }, { x: 15, y: 246, w: 270, h: 170 }, { x: 15, y: 432, w: 270, h: 52 }, { x: 15, y: 500, w: 270, h: 88 }, { x: 15, y: 500, w: 270, h: 88 }],
-    [{ x: 15, y: 58, w: 270, h: 74 }, { x: 15, y: 148, w: 270, h: 120 }, { x: 15, y: 410, w: 270, h: 110 }, { x: 15, y: 284, w: 270, h: 110 }, { x: 30, y: 576, w: 240, h: 32 }, { x: 30, y: 624, w: 240, h: 32 }, { x: 30, y: 672, w: 240, h: 32 }, { x: 30, y: 720, w: 240, h: 32 }, { x: 30, y: 720, w: 240, h: 32 }],
+    [{ x: 15, y: 58, w: 270, h: 364 }, { x: 15, y: 58, w: 270, h: 176 }, { x: 15, y: 246, w: 270, h: 176 }, { x: 15, y: 436, w: 270, h: 48 }, { x: 30, y: 534, w: 240, h: 40 }, { x: 30, y: 586, w: 240, h: 40 }, { x: 30, y: 638, w: 240, h: 40 }, { x: 30, y: 690, w: 240, h: 40 }, { x: 15, y: 782, w: 270, h: 40 }],
     [{ x: 15, y: 58, w: 270, h: 104 }, { x: 30, y: 204, w: 240, h: 60 }, { x: 30, y: 268, w: 240, h: 128 }, { x: 30, y: 408, w: 240, h: 88 }, { x: 15, y: 528, w: 270, h: 76 }],
     [{ x: 15, y: 58, w: 270, h: 204 }, { x: 15, y: 272, w: 270, h: 64 }, { x: 15, y: 392, w: 270, h: 64 }, { x: 15, y: 468, w: 270, h: 64 }, { x: 15, y: 548, w: 270, h: 64 }],
     [{ x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 218, w: 270, h: 150 }, { x: 15, y: 384, w: 270, h: 90 }, { x: 15, y: 58, w: 270, h: 150 }, { x: 15, y: 490, w: 270, h: 80 }],
     [{ x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 148, w: 270, h: 150 }, { x: 15, y: 572, w: 270, h: 64 }],
   ] : [
     [{ x: 20, y: 70, w: 320, h: 200 }, { x: 380, y: 70, w: 320, h: 200 }, { x: 160, y: 306, w: 400, h: 52 }, { x: 130, y: 384, w: 460, h: 46 }, { x: 20, y: 456, w: 680, h: 44 }],
-    [{ x: 20, y: 70, w: 680, h: 86 }, { x: 20, y: 166, w: 330, h: 118 }, { x: 20, y: 294, w: 680, h: 70 }, { x: 370, y: 166, w: 330, h: 118 }, { x: 36, y: 410, w: 152, h: 54 }, { x: 202, y: 410, w: 152, h: 54 }, { x: 368, y: 410, w: 152, h: 54 }, { x: 534, y: 410, w: 152, h: 54 }, { x: 534, y: 410, w: 152, h: 54 }],
+    [{ x: 20, y: 68, w: 680, h: 168 }, { x: 20, y: 68, w: 330, h: 168 }, { x: 370, y: 68, w: 330, h: 168 }, { x: 20, y: 248, w: 680, h: 40 }, { x: 36, y: 338, w: 152, h: 54 }, { x: 202, y: 338, w: 152, h: 54 }, { x: 368, y: 338, w: 152, h: 54 }, { x: 534, y: 338, w: 152, h: 54 }, { x: 20, y: 468, w: 680, h: 44 }],
     [{ x: 20, y: 110, w: 170, h: 164 }, { x: 250, y: 106, w: 430, h: 56 }, { x: 250, y: 172, w: 430, h: 120 }, { x: 250, y: 316, w: 430, h: 56 }, { x: 20, y: 462, w: 680, h: 56 }],
     [{ x: 20, y: 86, w: 300, h: 224 }, { x: 380, y: 150, w: 320, h: 120 }, { x: 20, y: 380, w: 680, h: 44 }, { x: 20, y: 436, w: 680, h: 44 }, { x: 20, y: 430, w: 680, h: 80 }],
     [{ x: 20, y: 70, w: 330, h: 190 }, { x: 370, y: 70, w: 330, h: 190 }, { x: 20, y: 280, w: 680, h: 60 }, { x: 20, y: 70, w: 330, h: 190 }, { x: 20, y: 356, w: 680, h: 60 }],
@@ -282,100 +286,107 @@
         <text x={W / 2} y={phone ? 24 : 27} text-anchor="middle" class="title">{t('READING THE SELECTION · TWO PATHS', '读选区 · 两条路')}</text>
         <text x={W / 2} y={phone ? 46 : 50} text-anchor="middle" class="subtitle">{t('the selection = the text you marked in another app', '选区 = 你在别的 app 里选中的文字')}</text>
         {#if !phone}
-          <rect x="20" y="70" width="680" height="86" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="40" y="96" class="label">{t('ANY APP', '任意一个 APP')}</text>
-          <rect x="40" y="108" width="352" height="26" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="52" y="126" class="mono">{selText}</text>
-          <text x="412" y="126" class="detail">{t('← you selected this', '← 你选中了这句')}</text>
+          <rect x="20" y="68" width="330" height="168" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="40" y="92" class="label blue">{t('CASE A · READ SUCCEEDS', '情形 A · 读到了')}</text>
+          <rect x="36" y="102" width="298" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="46" y="122" class="mono">{selShort}</text>
           {#if phase >= 1}
-            <rect x="20" y="166" width="330" height="118" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="192" class="label blue">{t('PATH 1 · Accessibility read', '第一条路 · 辅助功能读取')}</text>
-            <text x="40" y="218" class="detail">{t('the system lets apps share their text (Ch. 2)', '系统允许 app 分享自己的文字（第 2 章）')}</text>
-            <text x="40" y="256" class="mono">{t('✓ i might be able to come friday…', '✓ i might be able to come friday…')}</text>
+            <text x="40" y="152" class="detail">{t('any app · you selected this', '任意 app · 你选中了这句')}</text>
+            <text x="40" y="176" class="detail blue">{t('Accessibility returns it', '辅助功能读回这句')}</text>
+            <text x="40" y="200" class="detail ok">{t('✓ use it · no ⌘C', '✓ 直接用它 · 不按 ⌘C')}</text>
+            <text x="40" y="224" class="detail">{t('the clipboard is never touched', '完全不动剪贴板')}</text>
           {/if}
+
+          <rect x="370" y="68" width="330" height="168" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="390" y="92" class="label blue">{t('CASE B · READ FAILS → COPY', '情形 B · 没读到 → 复制')}</text>
+          <rect x="386" y="102" width="298" height="30" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+          <text x="396" y="122" class="mono">{t('"" · "   " · U+FFFC', '"" · "   " · U+FFFC')}</text>
           {#if phase >= 2}
-            <rect x="20" y="294" width="680" height="70" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="318" class="label">{t('a read of blanks or one placeholder counts as nothing', '读到全空白或一个占位符，等于没读到')}</text>
-            <text x="40" y="344" class="mono">{t('"" · "   " · U+FFFC = no reading', '"" · "   " · U+FFFC = 没读到')}</text>
-            <text x="360" y="344" class="detail">{t('U+FFFC = a marker editors put in for a picture', 'U+FFFC = 编辑器在选区里代表一张图的记号')}</text>
+            <text x="390" y="152" class="detail">{t('same app · the read comes back empty', '同一个 app · 读回来是空的')}</text>
+            <text x="390" y="176" class="detail">{t('blank or one placeholder = nothing', '全空白或一个占位符 = 没读到')}</text>
+            <text x="390" y="200" class="detail">{t('U+FFFC = the marker for a picture', 'U+FFFC = 代表一张图的记号')}</text>
+            <text x="390" y="224" class="detail">{t('↓ so copy with ⌘C', '↓ 才改用 ⌘C 复制')}</text>
           {/if}
+
           {#if phase >= 3}
-            <rect x="370" y="166" width="330" height="118" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="390" y="192" class="label">{t('⌘A in the same motion can lag', '同一个动作里的 ⌘A 可能慢半拍')}</text>
-            <text x="390" y="218" class="detail">{t('a selection you just made may not show yet', '刚选中的内容可能还没出现')}</text>
-            <text x="390" y="256" class="formula">{t(`wait out a settle: ${VOXT_SELECTION_SETTLE_MS} ms · every ${VOXT_SELECTION_POLL_MS} ms`, `等它稳定：${VOXT_SELECTION_SETTLE_MS} ms · 每 ${VOXT_SELECTION_POLL_MS} ms 看一次`)}</text>
+            <rect x="20" y="248" width="680" height="40" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="36" y="273" class="detail">{t(`a fresh ⌘A selection can lag: wait ${VOXT_SELECTION_SETTLE_MS} ms, checking every ${VOXT_SELECTION_POLL_MS} ms`, `刚按的 ⌘A 选区可能慢半拍：等 ${VOXT_SELECTION_SETTLE_MS} ms，每 ${VOXT_SELECTION_POLL_MS} ms 看一次`)}</text>
           {/if}
+
           {#if phase >= 4}
-            <rect x="20" y="372" width="680" height="119" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="40" y="396" class="label blue">{t('PATH 2 · copy with ⌘C (only in apps that allow it)', '第二条路 · 用 ⌘C 复制（只在允许的 app 里）')}</text>
-            <rect x="36" y="410" width="152" height="54" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
-            <text x="48" y="430" class="detail">{t('1 · held shortcut', '1 · 按着的快捷键')}</text>
-            <text x="48" y="450" class="detail">{t(`keys lift · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`, `键松开 · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`)}</text>
-            <line x1="190" y1="454" x2="198" y2="454" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="202" y="410" width="152" height="54" rx="8" fill={beatFill(1)} stroke={beatStroke(1)} stroke-width={beatState(1) === 'now' ? 2.5 : 1} />
-            <text x="214" y="430" class="detail">{t('2 · snapshot', '2 · 给剪贴板')}</text>
-            <text x="214" y="450" class="detail">{t('the clipboard', '拍一张照')}</text>
-            <line x1="356" y1="454" x2="364" y2="454" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="368" y="410" width="152" height="54" rx="8" fill={beatFill(2)} stroke={beatStroke(2)} stroke-width={beatState(2) === 'now' ? 2.5 : 1} />
-            <text x="380" y="430" class="detail">{t('3 · ⌘C · wait for', '3 · ⌘C · 等变化')}</text>
-            <text x="380" y="450" class="detail">{t(`a change · ≤ ${VOXT_SELECTION_COPY_MS} ms`, `等变化 · ≤ ${VOXT_SELECTION_COPY_MS} ms`)}</text>
-            <line x1="522" y1="454" x2="530" y2="454" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
-            <rect x="534" y="410" width="152" height="54" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
-            <text x="546" y="430" class="detail">{t('4 · read it · put the', '4 · 读出来 · 把照片')}</text>
-            <text x="546" y="450" class="detail">{t('snapshot back', '放回去')}</text>
-            <text x="40" y="486" class="mono">{clipboardLine}</text>
+            <rect x="20" y="300" width="680" height="152" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="40" y="324" class="label">{t('Case B → the copy, four beats', '例子 B → 复制四拍')}</text>
+            <rect x="36" y="338" width="152" height="54" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
+            <text x="48" y="358" class="detail">{t('1 · held shortcut', '1 · 按着的快捷键')}</text>
+            <text x="48" y="380" class="detail">{t(`keys lift · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`, `键松开 · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`)}</text>
+            <line x1="190" y1="365" x2="198" y2="365" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <rect x="202" y="338" width="152" height="54" rx="8" fill={beatFill(1)} stroke={beatStroke(1)} stroke-width={beatState(1) === 'now' ? 2.5 : 1} />
+            <text x="214" y="358" class="detail">{t('2 · snapshot', '2 · 给剪贴板')}</text>
+            <text x="214" y="380" class="detail">{t('the clipboard', '拍一张照')}</text>
+            <line x1="356" y1="365" x2="364" y2="365" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <rect x="368" y="338" width="152" height="54" rx="8" fill={beatFill(2)} stroke={beatStroke(2)} stroke-width={beatState(2) === 'now' ? 2.5 : 1} />
+            <text x="380" y="358" class="detail">{t('3 · ⌘C · wait for', '3 · ⌘C · 等变化')}</text>
+            <text x="380" y="380" class="detail">{t(`a change · ≤ ${VOXT_SELECTION_COPY_MS} ms`, `等变化 · ≤ ${VOXT_SELECTION_COPY_MS} ms`)}</text>
+            <line x1="522" y1="365" x2="530" y2="365" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#rt-arrow)" />
+            <rect x="534" y="338" width="152" height="54" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
+            <text x="546" y="358" class="detail">{t('4 · read it · put the', '4 · 读出来 · 把照片')}</text>
+            <text x="546" y="380" class="detail">{t('snapshot back', '放回去')}</text>
+            <text x="40" y="426" class="mono">{clipboardLine}</text>
           {/if}
           {#if phase >= 8}
-            <text x="28" y="508" class="pt">·</text>
-            <text x="38" y="508" class="detail">{t(`keys still down → the helper skips ⌘C and reads again every ${VOXT_SELECTION_RETRY_MS} ms (Rewrite reads while you speak)`, `键还按着 → helper 跳过 ⌘C，每 ${VOXT_SELECTION_RETRY_MS} ms 重读一次（改写时边说边读）`)}</text>
-            <text x="28" y="529" class="pt">·</text>
-            <text x="38" y="529" class="detail">{t(`the last read happens when the recording ends; a long selection's copy gets ${VOXT_REWRITE_COPY_MS} ms`, `最后一次读取在录音结束时；长选区的复制给 ${VOXT_REWRITE_COPY_MS} ms`)}</text>
+            <text x="28" y="474" class="pt">·</text>
+            <text x="38" y="474" class="detail">{t(`keys still down → the helper skips ⌘C and reads again every ${VOXT_SELECTION_RETRY_MS} ms (Rewrite reads while you speak)`, `键还按着 → helper 跳过 ⌘C，每 ${VOXT_SELECTION_RETRY_MS} ms 重读一次（改写时边说边读）`)}</text>
+            <text x="28" y="498" class="pt">·</text>
+            <text x="38" y="498" class="detail">{t(`the last read happens when the recording ends; a long selection's copy gets ${VOXT_REWRITE_COPY_MS} ms`, `最后一次读取在录音结束时；长选区的复制给 ${VOXT_REWRITE_COPY_MS} ms`)}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: internal/session/run_selection.go; docs/helper-protocol.md.', '出处：internal/session/run_selection.go；docs/helper-protocol.md。')}</text>
         {:else}
-          <rect x="15" y="58" width="270" height="74" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-          <text x="30" y="80" class="label">{t('ANY APP', '任意一个 APP')}</text>
-          <rect x="30" y="92" width="218" height="24" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
-          <text x="40" y="108" class="mono">{selShort}</text>
+          <rect x="15" y="58" width="270" height="176" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="82" class="label blue">{t('CASE A · READ SUCCEEDS', '情形 A · 读到了')}</text>
+          <rect x="30" y="92" width="240" height="30" rx="6" fill="var(--accent-soft)" stroke="var(--accent)" />
+          <text x="40" y="112" class="mono">{selShort}</text>
           {#if phase >= 1}
-            <rect x="15" y="148" width="270" height="120" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="172" class="label blue">{t('PATH 1 · Accessibility', '第一条路 · 辅助功能')}</text>
-            <text x="30" y="198" class="detail">{t('the system lets apps', '系统允许 app')}</text>
-            <text x="30" y="220" class="detail">{t('share their text (Ch. 2)', '分享文字（第 2 章）')}</text>
-            <text x="30" y="252" class="mono">{t('✓ the sentence', '✓ 拿到了这句话')}</text>
+            <text x="30" y="142" class="detail">{t('any app · you selected this', '任意 app · 你选中了这句')}</text>
+            <text x="30" y="166" class="detail blue">{t('Accessibility returns it', '辅助功能读回这句')}</text>
+            <text x="30" y="190" class="detail ok">{t('✓ use it · no ⌘C', '✓ 直接用它 · 不按 ⌘C')}</text>
+            <text x="30" y="214" class="detail">{t('clipboard never touched', '完全不动剪贴板')}</text>
           {/if}
+
+          <rect x="15" y="246" width="270" height="176" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+          <text x="30" y="270" class="label blue">{t('CASE B · READ FAILS → COPY', '情形 B · 没读到 → 复制')}</text>
+          <rect x="30" y="280" width="240" height="30" rx="6" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+          <text x="40" y="300" class="mono">{t('"" · "   " · U+FFFC', '"" · "   " · U+FFFC')}</text>
           {#if phase >= 2}
-            <rect x="15" y="410" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="434" class="label">{t('blanks or one placeholder', '全空白或一个占位符')}</text>
-            <text x="30" y="456" class="label">{t('count as nothing', '等于没读到')}</text>
-            <text x="30" y="482" class="mono">{t('"" · " " · U+FFFC', '"" · " " · U+FFFC')}</text>
-            <text x="30" y="506" class="detail">{t('U+FFFC = a picture marker', 'U+FFFC = 图片的记号')}</text>
+            <text x="30" y="330" class="detail">{t('same app · read comes back empty', '同一个 app · 读回来是空的')}</text>
+            <text x="30" y="354" class="detail">{t('blank or one placeholder = nothing', '全空白或一个占位符 = 没读到')}</text>
+            <text x="30" y="378" class="detail">{t('U+FFFC = the marker for a picture', 'U+FFFC = 代表一张图的记号')}</text>
+            <text x="30" y="402" class="detail">{t('↓ so copy with ⌘C', '↓ 才改用 ⌘C 复制')}</text>
           {/if}
+
           {#if phase >= 3}
-            <rect x="15" y="284" width="270" height="110" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="308" class="label">{t('⌘A can lag', '⌘A 可能慢半拍')}</text>
-            <text x="30" y="334" class="detail">{t('a fresh selection may', '刚选中的内容')}</text>
-            <text x="30" y="356" class="detail">{t('not show yet', '可能还没出现')}</text>
-            <text x="30" y="382" class="formula">{t(`${VOXT_SELECTION_SETTLE_MS} ms · every ${VOXT_SELECTION_POLL_MS} ms`, `等 ${VOXT_SELECTION_SETTLE_MS} ms · 每 ${VOXT_SELECTION_POLL_MS} ms 看一次`)}</text>
+            <rect x="15" y="436" width="270" height="48" rx="8" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="458" class="detail">{t('a fresh ⌘A selection can lag', '刚按的 ⌘A 选区可能慢半拍')}</text>
+            <text x="30" y="476" class="detail">{t(`wait ${VOXT_SELECTION_SETTLE_MS} ms · check every ${VOXT_SELECTION_POLL_MS} ms`, `等 ${VOXT_SELECTION_SETTLE_MS} ms · 每 ${VOXT_SELECTION_POLL_MS} ms 看一次`)}</text>
           {/if}
+
           {#if phase >= 4}
-            <rect x="15" y="536" width="270" height="240" rx="10" fill="var(--bg)" stroke="var(--fg)" />
-            <text x="30" y="560" class="label blue">{t('PATH 2 · ⌘C (if allowed)', '第二条路 · ⌘C（若允许）')}</text>
-            <rect x="30" y="576" width="240" height="40" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
-            <text x="42" y="600" class="detail">{t(`1 · held keys lift · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`, `1 · 键松开 · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`)}</text>
-            <rect x="30" y="624" width="240" height="40" rx="8" fill={beatFill(1)} stroke={beatStroke(1)} stroke-width={beatState(1) === 'now' ? 2.5 : 1} />
-            <text x="42" y="648" class="detail">{t('2 · snapshot the clipboard', '2 · 给剪贴板拍照')}</text>
-            <rect x="30" y="672" width="240" height="40" rx="8" fill={beatFill(2)} stroke={beatStroke(2)} stroke-width={beatState(2) === 'now' ? 2.5 : 1} />
-            <text x="42" y="696" class="detail">{t(`3 · ⌘C · wait · ≤ ${VOXT_SELECTION_COPY_MS} ms`, `3 · ⌘C · 等变化 · ≤ ${VOXT_SELECTION_COPY_MS} ms`)}</text>
-            <rect x="30" y="720" width="240" height="40" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
-            <text x="42" y="744" class="detail">{t('4 · read · put it back', '4 · 读出 · 把照片放回')}</text>
-            <text x="30" y="772" class="mono">{clipboardLine}</text>
+            <rect x="15" y="496" width="270" height="268" rx="10" fill="var(--bg)" stroke="var(--fg)" />
+            <text x="30" y="520" class="label">{t('Case B → the copy, four beats', '例子 B → 复制四拍')}</text>
+            <rect x="30" y="534" width="240" height="40" rx="8" fill={beatFill(0)} stroke={beatStroke(0)} stroke-width={beatState(0) === 'now' ? 2.5 : 1} />
+            <text x="42" y="559" class="detail">{t(`1 · held keys lift · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`, `1 · 键松开 · ≤ ${VOXT_SELECTION_MODIFIER_WAIT_MS} ms`)}</text>
+            <rect x="30" y="586" width="240" height="40" rx="8" fill={beatFill(1)} stroke={beatStroke(1)} stroke-width={beatState(1) === 'now' ? 2.5 : 1} />
+            <text x="42" y="611" class="detail">{t('2 · snapshot the clipboard', '2 · 给剪贴板拍照')}</text>
+            <rect x="30" y="638" width="240" height="40" rx="8" fill={beatFill(2)} stroke={beatStroke(2)} stroke-width={beatState(2) === 'now' ? 2.5 : 1} />
+            <text x="42" y="663" class="detail">{t(`3 · ⌘C · wait · ≤ ${VOXT_SELECTION_COPY_MS} ms`, `3 · ⌘C · 等变化 · ≤ ${VOXT_SELECTION_COPY_MS} ms`)}</text>
+            <rect x="30" y="690" width="240" height="40" rx="8" fill={beatFill(3)} stroke={beatStroke(3)} stroke-width={beatState(3) === 'now' ? 2.5 : 1} />
+            <text x="42" y="715" class="detail">{t('4 · read · put it back', '4 · 读出 · 把照片放回')}</text>
+            <text x="30" y="750" class="mono">{clipboardLine}</text>
           {/if}
           {#if phase >= 8}
-            <text x="22" y="806" class="pt">·</text>
-            <text x="32" y="806" class="detail">{t(`keys down → skip ⌘C, retry every ${VOXT_SELECTION_RETRY_MS} ms`, `键还按着 → 跳过 ⌘C，每 ${VOXT_SELECTION_RETRY_MS} ms 重读`)}</text>
-            <text x="22" y="828" class="pt">·</text>
-            <text x="32" y="828" class="detail">{t(`last read at stop · long copy ${VOXT_REWRITE_COPY_MS} ms`, `最后读取在结束时 · 长选区复制 ${VOXT_REWRITE_COPY_MS} ms`)}</text>
+            <text x="22" y="788" class="pt">·</text>
+            <text x="32" y="788" class="detail">{t(`keys down → skip ⌘C, retry every ${VOXT_SELECTION_RETRY_MS} ms`, `键还按着 → 跳过 ⌘C，每 ${VOXT_SELECTION_RETRY_MS} ms 重读`)}</text>
+            <text x="22" y="812" class="pt">·</text>
+            <text x="32" y="812" class="detail">{t(`last read at stop · long copy ${VOXT_REWRITE_COPY_MS} ms`, `最后读取在结束时 · 长选区复制 ${VOXT_REWRITE_COPY_MS} ms`)}</text>
           {/if}
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: run_selection.go;', '出处：run_selection.go；')}</text>
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('docs/helper-protocol.md.', 'docs/helper-protocol.md。')}</text>
@@ -699,6 +710,7 @@
   .formula { font-family: var(--mono); font-size: 12px; font-weight: 650; fill: var(--fg); }
   .mono { font-family: var(--mono); font-size: 11.5px; fill: var(--fg); }
   .blue { fill: var(--accent); }
+  .ok { fill: var(--gen); }
   .eos { fill: var(--eos); }
   .footnote { font-size: 10.5px; }
   .pt { font-size: 11px; fill: var(--muted); }
