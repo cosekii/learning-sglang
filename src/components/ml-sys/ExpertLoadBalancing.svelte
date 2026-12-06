@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT, EPLB_GPU_REPLICAS as GPU_REPLICAS } from '../../ml-sys/numbers';
+  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT, EPLB_GPU_REPLICAS as GPU_REPLICAS, EPLB_PHY2LOG as PHY2LOG, EPLB_LOG2PHY as LOG2PHY } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -45,6 +45,15 @@
     footZh: '贪心平衡装箱 · 副本数相同，负载和耗时不必相同。',
     mobileFoot: 'Greedy packing · counts, not timings.', mobileFootZh: '贪心装箱 · 数量，不是耗时。',
     phaseCount: 10, desktopH: 700, phoneH: 950,
+  }, {
+    caption: 'The output maps answer both where each copy sits and which expert it serves.',
+    captionZh: '映射记录副本位置。也记录它属于哪个 expert。',
+    title: 'Read the same placement in both directions', titleZh: '从两个方向读同一张布局',
+    mobileTitle: 'Three placement maps', mobileTitleZh: '三张位置映射',
+    foot: 'log2phy follows replica rank · E1=[15,13] and E4=[7,5] are not sorted.',
+    footZh: 'log2phy 按副本序号排列 · E1=[15,13]、E4=[7,5] 不是按槽位排序。',
+    mobileFoot: 'log2phy: replica rank, not sorted slots.', mobileFootZh: 'log2phy 按副本序号，不按槽位排序。',
+    phaseCount: 4, desktopH: 700, phoneH: 930,
   }];
   let step = $state(0);
   $effect(() => {
@@ -67,7 +76,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -92,6 +101,7 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const minGpuLoad = Math.min(...GPU_REPLICAS.map((gpu) => gpu.total));
   const maxGpuLoad = Math.max(...GPU_REPLICAS.map((gpu) => gpu.total));
+  const log2phyRows = Object.entries(LOG2PHY);
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -215,6 +225,35 @@
           <text data-gpu-range x={W / 2} y={phone ? 810 : 610} text-anchor="middle" class="small strong">{t('actual range', '实际范围')} = {minGpuLoad}–{maxGpuLoad} · {t('greedy, not optimal', '贪心结果，不保证最优')}</text>
           <text x={W / 2} y={phone ? 860 : 650} text-anchor="middle" class="small">{t('How does the code record this layout?', '代码怎样记录这张布局？')}</text>
         </g>
+      {/if}
+
+      {#if step === 4}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('physical = copy slot · logical = expert ID', '物理槽位 = 副本位置 · logical = expert 编号') : t('physical slot = where a copy sits · logical expert = which expert that copy serves', '物理槽位 = 副本的位置 · logical expert = 副本属于哪个 expert')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{t('Three outputs describe the same placement', '三个输出描述同一张布局')}</text>
+        <rect x={phone ? 18 : 30} y="120" width={phone ? 264 : 660} height={phone ? 200 : 180} rx="10" fill="var(--bg)" stroke="var(--accent)" />
+        <text x={phone ? 34 : 46} y="150" class="small strong">phy2log · physical slot → logical expert</text>
+        <text x={phone ? 34 : 46} y="190" class="tiny">N0 · p0–p7</text>
+        <text data-phy2log-node="0" x={phone ? 34 : 46} y="222" class="result">[{PHY2LOG.slice(0, 8).join(',')}]</text>
+        <text x={phone ? 34 : 46} y={phone ? 260 : 255} class="tiny">N1 · p8–p15</text>
+        <text data-phy2log-node="1" x={phone ? 34 : 46} y={phone ? 292 : 282} class="result">[{PHY2LOG.slice(8).join(',')}]</text>
+
+        <rect x={phone ? 18 : 30} y={phone ? 340 : 325} width={phone ? 264 : 320} height={phone ? 190 : 235} rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 46} y={phone ? 370 : 355} class="small strong">logcnt · copies per expert</text>
+        <g data-logcnt opacity={phase >= 1 ? 1 : 0} class="reveal">
+          <text x={phone ? 34 : 46} y={phone ? 410 : 400} class="tiny">E0 E1 E2 E3 E4 E5</text>
+          <text x={phone ? 34 : 46} y={phone ? 440 : 430} class="result">{LOGCNT.slice(0, 6).join(' ')}</text>
+          <text x={phone ? 34 : 46} y={phone ? 475 : 470} class="tiny">E6 E7 E8 E9 E10 E11</text>
+          <text x={phone ? 34 : 46} y={phone ? 505 : 505} class="result">{LOGCNT.slice(6).join(' ')}</text>
+        </g>
+
+        <rect x={phone ? 18 : 370} y={phone ? 550 : 325} width={phone ? 264 : 320} height={phone ? 250 : 235} rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
+        <text x={phone ? 34 : 386} y={phone ? 580 : 355} class="small strong">log2phy · expert → slots</text>
+        {#each log2phyRows as [expert, slots], i}
+          {@const visible = phase >= 3 || (phase >= 2 && i < 2)}
+          <text data-log2phy={expert} x={phone ? 34 : 386} y={(phone ? 620 : 400) + i * 42} class="result" opacity={visible ? 1 : 0}>{expert} → [{slots.join(',')}]</text>
+        {/each}
+        <text x={phone ? 34 : 386} y={phone ? 780 : 552} class="tiny" opacity={phase >= 3 ? 1 : 0}>{t('order = replica rank, not slot order', '顺序 = 副本序号，不是槽位顺序')}</text>
+        <text x={W / 2} y={phone ? 855 : 625} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What changes when groups do not divide nodes?', '组数不能被节点数整除时会怎样？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

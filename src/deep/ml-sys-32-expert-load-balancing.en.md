@@ -154,3 +154,41 @@ The code computes `tokens_per_phy = (tokens_per_mlog / mlogcnt).gather(-1, phy2m
 Step 5 reads `phy2log`, `log2phy` and `logcnt` as three descriptions of this same placement.
 
 Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:51-60`, `eplb.py:115-128`.
+
+## Step 5 · Read the same placement in both directions
+
+**One sentence.** `phy2log`, `log2phy` and `logcnt` describe physical slots, their logical experts and the replica counts.
+
+### On the stage
+
+- `phy2log[p]` names the logical expert in physical slot $p$. The two rows are the exact sixteen-entry layer-0 map.
+- `logcnt[e]` counts how many physical replicas logical expert $e$ has. Only E1,E4,E5,E10 have two; the other eight have one.
+- `log2phy[e]` lists the physical slots for one logical expert. E10 → `[8,10]`, E5 → `[0,2]`, E1 → `[15,13]` and E4 → `[7,5]`.
+- The last two lists are not ascending. Their columns follow replica rank: the original replica first, then the redundant replica. Physical order is a different question.
+
+### Formula and symbols
+
+$$\mathrm{phy2log}[p]=e,\qquad \mathrm{log2phy}[e,r]=p_r,\qquad c_e=|\{p:\mathrm{phy2log}[p]=e\}|$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $p$ | Physical slot | p0–p15 from Step 4 |
+| $e$ | Logical-expert ID | E0–E11 from Step 1 |
+| $r$ | Replica rank | 0 for the initial replica, 1 for its extra copy |
+| $p_r$ | Physical slot holding rank $r$ | The reverse placement map |
+
+### The numbers on the stage
+
+$$\mathrm{log2phy}[10]=[8,10],\quad \mathrm{log2phy}[5]=[0,2]$$
+$$\mathrm{log2phy}[1]=[15,13],\quad \mathrm{log2phy}[4]=[7,5]$$
+$$c=[1,2,1,1,2,2,1,1,1,1,2,1]$$
+
+### Not expanded in this deep dive
+
+The full `log2phy` tensor has `max(logcnt) = 2` columns. Experts with one replica use `-1` as padding in the unused second column. The stage omits those padding entries and shows only the four duplicated experts.
+
+### Next
+
+Step 6 changes the group count to three, triggering the global branch because three groups cannot divide evenly across two nodes.
+
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `eplb.py:127-129,157-162`.

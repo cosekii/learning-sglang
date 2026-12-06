@@ -154,3 +154,41 @@ $$121.5+86.5+125+113+147.5+131.5+156+152=1{,}033$$
 第 5 步用 `phy2log`、`log2phy` 和 `logcnt` 三种形式读取同一张布局。
 
 出处：`deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`，`README.md:51-60`，`eplb.py:115-128`。
+
+## 第 5 步 · 从两个方向读同一张布局
+
+**一句话。** `phy2log`、`log2phy` 和 `logcnt` 分别描述物理槽位、所属 logical expert 和副本数量。
+
+### 图上是什么
+
+- `phy2log[p]` 给出物理槽位 $p$ 中的 logical expert。两行合起来就是第 0 层的 16 项映射。
+- `logcnt[e]` 是 logical expert $e$ 的物理副本数。只有 E1、E4、E5、E10 有两份，其余八个都有一份。
+- `log2phy[e]` 列出一个 logical expert 所在的物理槽位。E10 → `[8,10]`，E5 → `[0,2]`，E1 → `[15,13]`，E4 → `[7,5]`。
+- 后两个列表没有递增，因为各列按副本序号排列：先是原有副本，再是冗余副本。物理槽位的大小顺序是另一个问题。
+
+### 公式 + 符号表
+
+$$\mathrm{phy2log}[p]=e,\qquad \mathrm{log2phy}[e,r]=p_r,\qquad c_e=|\{p:\mathrm{phy2log}[p]=e\}|$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $p$ | 物理槽位 | 第 4 步的 p0–p15 |
+| $e$ | logical expert 编号 | 第 1 步的 E0–E11 |
+| $r$ | 副本序号 | 0 是原有副本，1 是额外副本 |
+| $p_r$ | 保存序号 $r$ 的物理槽位 | 反向位置映射 |
+
+### 代入图上的数
+
+$$\mathrm{log2phy}[10]=[8,10],\quad \mathrm{log2phy}[5]=[0,2]$$
+$$\mathrm{log2phy}[1]=[15,13],\quad \mathrm{log2phy}[4]=[7,5]$$
+$$c=[1,2,1,1,2,2,1,1,1,1,2,1]$$
+
+### 本步不展开
+
+完整的 `log2phy` 张量有 `max(logcnt) = 2` 列。只有一份副本的 expert 在第二个位置用 `-1` 填充。台上省略这些填充项，只显示四个有副本的 expert。
+
+### 接下来
+
+第 6 步把组数改成三。三组不能均分到两个节点，因此会进入 global 分支。
+
+出处：`deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`，`eplb.py:127-129,157-162`。
