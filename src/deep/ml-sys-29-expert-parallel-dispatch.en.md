@@ -125,48 +125,64 @@ Step 4 runs each expert on its two assigned input rows and keeps the eight outpu
 
 Sources: `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:170-216,219-309` and `ep_moe/kernels.py:21-49`; zero-to-sglang Part III Chapter 4 §4.2, `course-material/ch/part3/第4章_横向扩展.md:100-122`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
 
-## Step 4 · Each expert computes its assigned rows
+## Step 4 · A hot expert makes the other GPU wait
 
-**One sentence.** Each selected expert applies its own network to every assigned row and writes one output per row.
+**One sentence.** Two constructed batches with the same eight token rows show why a hot expert leaves the other GPU waiting.
 
 ### On the stage
 
-- Each expert card lists two inputs. E0 reads `x0,x2`; E1 reads `x1,x3`; E2 reads `x0,x2`; E3 reads `x1,x3`.
-- Orange output text replaces `waiting to compute`, one expert at a time. The counter advances from 0 to 8 outputs.
-- The final line preserves the row count: eight input rows become eight expert outputs.
-- The two-rows-per-expert balance belongs to this construction. It is not a load guarantee.
+- Both batches use the same layout: one orange cell is one expert output for one token row, and one row takes one equal teaching slot. These slots are not measured time.
+- The original routes give each expert two inputs. E0 reads `x0,x2`; E1 reads `x1,x3`; E2 reads `x0,x2`; E3 reads `x1,x3`. Their output cells appear one expert at a time as `f0(x0)`, `f0(x2)` and so on.
+- The original summary shows 4 slots per GPU and no waiting.
+- The new routes keep eight token rows but change their counts: E0 gets 2, E1 gets 1, E2 gets 4 and E3 gets 1. E2 is the hot expert because it receives the most rows.
+- In the matching new-routes panel, GPU 0 fills 3 cells with E0 and E1 outputs, then shows 2 dashed waiting cells. GPU 1 fills all 5 cells with E2 and E3 outputs. The final line says that GPU 0 waits while GPU 1 computes 2 more rows.
+- The closing line holds the comparison fixed: both batches have 8 token rows; only their routes change.
 
 ### Formula and symbols
 
-$$o_{e,j}=f_e(x_{e,j}),\qquad n_e=\frac{J}{E}$$
+$$o_{e,j}=f_e(x_{e,j}),\qquad \bar n=\frac{J}{E}$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
 | $e$ | Expert ID | E0 through E3 |
-| $j$ | Input-row index within one expert | Two rows per expert here |
+| $j$ | Input-row index within one expert | Two rows per expert in the original batch |
 | $x_{e,j}$ | Activation row assigned to expert $e$ | Dispatched rows from Step 3 |
 | $f_e$ | The selected expert network | Expert weights placed in Step 1 |
 | $o_{e,j}$ | One output from that expert | Written as $f_e(x_{e,j})$ on the stage |
-| $n_e$ | Input rows per expert | $J/E=8/4=2$ in this example |
+| $J$ | Total token rows | Eight in either constructed batch |
+| $E$ | Routed experts | Four |
+| $\bar n$ | Mean rows per expert | $J/E=8/4=2$ |
+| $n_e$ | Actual token rows received by expert $e$ | Original: $(2,2,2,2)$; new batch: $(2,1,4,1)$ |
 
 ### The numbers on the stage
 
-| Expert | Inputs | Outputs |
+| Expert | Original inputs | Original outputs |
 |---|---|---|
 | E0 | `x0, x2` | `f0(x0), f0(x2)` |
 | E1 | `x1, x3` | `f1(x1), f1(x3)` |
 | E2 | `x0, x2` | `f2(x0), f2(x2)` |
 | E3 | `x1, x3` | `f3(x1), f3(x3)` |
 
+| Expert | New-batch token rows |
+|---|---|
+| E0 | 2 |
+| E1 | 1 |
+| E2 | 4 |
+| E3 | 1 |
+
+The new batch still has $2+1+4+1=8$ token rows. With one teaching slot per row, GPU 0 needs $2+1=3$ slots and GPU 1 needs $4+1=5$. GPU 0 therefore waits $5-3=2$ slots after finishing its own work.
+
 ### Background
 
 The symbol $f_e$ stands for the whole selected expert network, so `f0(x0)` reads as “E0's output for input x0.” Its internal matrix operations are **not expanded in this deep dive**. Normal DeepEP supplies reordered expert rows; the expert computation then produces the outputs consumed by combine.
+
+The course warns that equal numbers of resident experts do not imply equal work. A batch can select one expert more often, leaving other GPUs finished but waiting. The row counts and equal slots above are a constructed demonstration of that mechanism, not a timing measurement or a claim that every row costs the same in a real model.
 
 ### Next
 
 Step 5 multiplies every output by its routing weight and forms one weighted per-GPU part for each token.
 
-Sources: zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-128`; `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:184-216,272-309`.
+Sources: zero-to-sglang Part III Chapter 4 §4.2–4.3, `course-material/ch/part3/第4章_横向扩展.md:100-130`, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`; `sgl-project/sglang@3008db9c1a4c558c1aef6e1904a190f960c0343b`, `python/sglang/srt/layers/moe/ep_moe/token_dispatcher.py:184-216,272-309`.
 
 ## Step 5 · Weight each GPU's part before returning it
 

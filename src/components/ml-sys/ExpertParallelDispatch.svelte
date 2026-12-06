@@ -5,10 +5,11 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { EP_ASSIGNMENTS as A, EP_COUNTS as C, EP_EXAMPLE as D } from '../../ml-sys/numbers';
+  import { EP_ASSIGNMENTS as A, EP_COUNTS as C, EP_EXAMPLE as D, EP_HOTSPOT as HOT } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
+  const hotTotal = HOT.expertRows.reduce((sum, rows) => sum + rows, 0);
   const steps = [{
     caption: `${C.tokens} tokens choose ${D.topK} experts each, making ${C.assignments} jobs. Those experts sit on ${D.worldSize} different GPUs.`,
     captionZh: `${C.tokens} 个 token 各选 ${D.topK} 个专家，共 ${C.assignments} 份工作。专家分布在 ${D.worldSize} 张 GPU 上。`,
@@ -37,14 +38,14 @@
     mobileFoot: 'Constructed dispatch · KV and time stay unmeasured.', mobileFootZh: '构造 dispatch · 不搬 KV，不测时。',
     phaseCount: 6, desktopH: 630, phoneH: 1000,
   }, {
-    caption: `Each selected expert computes one output per input row. ${C.assignments} rows produce ${C.assignments} expert outputs.`,
-    captionZh: `每个选中的专家为每行输入算一份输出。${C.assignments} 行输入得到 ${C.assignments} 份专家输出。`,
-    title: 'Each expert computes its assigned rows', titleZh: '每个专家计算分到的行',
-    mobileTitle: 'One output per row', mobileTitleZh: '每行一份输出',
-    foot: 'Constructed expert calls · internal expert math and timings are not expanded.',
-    footZh: '构造专家调用 · 不展开专家内部公式与耗时。',
-    mobileFoot: 'Constructed calls · expert internals not expanded.', mobileFootZh: '构造调用 · 不展开专家内部。',
-    phaseCount: 6, desktopH: 630, phoneH: 960,
+    caption: `More token rows mean more expert work. GPU 0 finishes ${HOT.gpuRows[0]} rows, then waits for GPU 1's ${HOT.gpuRows[1]}.`,
+    captionZh: `token 行越多，专家计算越多。GPU 0 算完 ${HOT.gpuRows[0]} 行，再等 GPU 1 算完 ${HOT.gpuRows[1]} 行。`,
+    title: 'A hot expert makes the other GPU wait', titleZh: '热门专家让另一张卡等待',
+    mobileTitle: 'Hot expert · GPU 0 waits', mobileTitleZh: '热门专家 · GPU 0 等待',
+    foot: 'Constructed calls and slots · no internal math or real timing.',
+    footZh: '构造调用与教学格 · 不展开专家内部公式，也不测真实耗时。',
+    mobileFoot: 'Constructed calls and slots · no real timing.', mobileFootZh: '构造调用与教学格 · 不测真实耗时。',
+    phaseCount: 9, desktopH: 650, phoneH: 850,
   }, {
     caption: `Combine uses All-to-All again to return weighted parts. Each GPU first weights its expert outputs per token.`,
     captionZh: `combine 再用 All-to-All 送回加权部分。每卡先按 token 给专家输出乘权重。`,
@@ -85,7 +86,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [2, 4].includes(index);
+  const repeats = (index: number) => [2, 3, 4].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -110,6 +111,14 @@
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
   const gpuExperts = (gpu: number) => [gpu * 2, gpu * 2 + 1];
   const expertRows = (expert: number) => A.filter((assignment) => assignment.expert === expert);
+  const originalRows = (gpu: number) => gpuExperts(gpu).flatMap((expert) => expertRows(expert));
+  const hotspotRows = (gpu: number) => gpuExperts(gpu).flatMap((expert) => Array.from({ length: HOT.expertRows[expert] }, () => expert));
+  const outputLaneY = (gpu: number, hotspot: boolean) => phone
+    ? (hotspot ? 507 : 223) + gpu * (hotspot ? 93 : 65)
+    : (hotspot ? 415 : 205) + gpu * (hotspot ? 50 : 45);
+  const hotspotX = (slot: number) => (phone ? 30 : 140) + slot * ((phone ? 44 : 62) + (phone ? 6 : 8));
+  const hotExpert = HOT.expertRows.indexOf(Math.max(...HOT.expertRows));
+  const hotCountLabel = HOT.expertRows.map((rows, expert) => `E${expert}:${rows}`).join(' · ');
   const localRow = (expert: number) => {
     const row = expertRows(expert).find((assignment) => !assignment.remote);
     if (!row) throw new Error(`Expert ${expert} needs one local row in this constructed example`);
@@ -232,24 +241,64 @@
       {/if}
 
       {#if step === 3}
-        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t(`f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert} output for ${spotlight.activation}`, `f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert} 对 ${spotlight.activation} 的输出`) : t(`f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert}’s output for input ${spotlight.activation} · one output per row`, `f${spotlightLocal.expert}(${spotlight.activation}) = E${spotlightLocal.expert} 对输入 ${spotlight.activation} 的输出 · 每行一份输出`)}</text>
-        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`${C.perExpert} rows each · constructed, not guaranteed`, `各 ${C.perExpert} 行 · 构造例，不作保证`) : t(`Constructed equal groups · ${C.perExpert} rows per expert, not a load guarantee`, `构造的均匀分组 · 每专家 ${C.perExpert} 行，不是负载保证`)}</text>
-        <text data-expert-output-count x={phone ? 282 : 690} y="114" text-anchor="end" class="tiny strong">{Math.min(phase, 4) * 2} / {C.assignments} {t('outputs', '份输出')}</text>
-        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('input row', '输入行')} <tspan fill="var(--gen)">■</tspan> {t('expert output', '专家输出')}</text>
-        {#each [0, 1, 2, 3] as expert}
-          {@const gpu = Math.floor(expert / 2)}
-          {@const p = sceneGpu(gpu, 150, 340, 40)}
-          {@const y = p.y + 60 + (expert % 2) * 130}
-          <rect x={p.x + 14} {y} width={p.w - 28} height="112" rx="9" fill="var(--bg)" stroke={phase > expert ? 'var(--gen)' : 'var(--line)'} />
-          <text x={p.x + 26} y={y + 25} class="small strong">E{expert} · GPU {gpu}</text>
-          <text x={p.x + 26} y={y + 51} class="tiny">in: {expertRows(expert).map((row) => row.activation).join(', ')}</text>
-          {#if phase > expert}
-            <text data-expert-output={expert} x={p.x + 26} y={y + 84} class="tiny" fill="var(--gen)">out: {expertRows(expert).map((row) => `f${expert}(${row.activation})`).join(', ')}</text>
-          {:else}
-            <text x={p.x + 26} y={y + 84} class="tiny">{t('waiting to compute', '等待计算')}</text>
+        <text x={phone ? 18 : 30} y="58" class="label">{t('one cell = one expert output for one token row', '一格 = 一个专家为一行 token 算出的输出')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t(`hot expert = most rows · ${hotTotal} rows per batch`, `热门专家 = 收到最多行 · 每批 ${hotTotal} 行`) : t(`hot expert = receives the most token rows · both batches have ${hotTotal}`, `热门专家 = 收到最多 token 行的专家 · 两批各有 ${hotTotal} 行`)}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {t('expert output', '专家输出')} <tspan fill="var(--fg)">□</tspan> {t('waiting after own work', '自己算完后等待')}</text>
+        <g data-original-panel>
+          <rect x={phone ? 18 : 30} y="130" width={phone ? 264 : 660} height={phone ? 240 : 190} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 48} y="157" class="small strong">{phone ? t(`ORIGINAL · ${C.perExpert} rows each`, `原路由 · 各 ${C.perExpert} 行`) : t(`ORIGINAL ROUTES · ${C.perExpert} token rows per expert`, `原路由 · 每专家 ${C.perExpert} 行 token`)}</text>
+          <text x={phone ? 30 : 48} y="183" class="tiny">{phone ? t('1 row = 1 slot · equal, not timed', '1 行 = 1 格 · 等宽非实测') : t('1 row = 1 teaching slot · equal cells, not measured time', '1 行 token = 1 个教学格 · 等宽格不是实测时间')}</text>
+          {#each [0, 1] as gpu}
+            {@const laneY = outputLaneY(gpu, false)}
+            <text x={phone ? 30 : 48} y={phone ? laneY - 10 : laneY + 21} class="tiny strong">GPU {gpu}</text>
+            {#each originalRows(gpu) as row, slot}
+              {@const x = hotspotX(slot)}
+              <g data-original-work={gpu} opacity={phase > row.expert ? 1 : 0}>
+                <rect {x} y={laneY} width={phone ? 44 : 62} height={phone ? 26 : 30} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+                <text x={x + (phone ? 22 : 31)} y={laneY + (phone ? 18 : 21)} text-anchor="middle" class="tiny strong">f{row.expert}({row.activation})</text>
+              </g>
+            {/each}
+          {/each}
+          <text data-balanced-output-count x={W / 2} y={phone ? 350 : 300} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{t(`${originalRows(0).length} slots per GPU · no waiting`, `每卡 ${originalRows(0).length} 格 · 无需等待`)}</text>
+        </g>
+        <g data-hotspot-panel opacity={phase >= 6 ? 1 : 0}>
+          <rect x={phone ? 18 : 30} y={phone ? 390 : 340} width={phone ? 264 : 660} height={phone ? 330 : 230} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={phone ? 30 : 48} y={phone ? 417 : 367} class="small strong">{phone ? t(`NEW ROUTES · E${hotExpert} gets ${HOT.expertRows[hotExpert]} of ${hotTotal}`, `新路由 · E${hotExpert} 收到 ${hotTotal} 行中的 ${HOT.expertRows[hotExpert]} 行`) : t(`NEW ROUTES · E${hotExpert} gets ${HOT.expertRows[hotExpert]} of ${hotTotal} token rows`, `新路由 · E${hotExpert} 收到 ${hotTotal} 行 token 中的 ${HOT.expertRows[hotExpert]} 行`)}</text>
+          <text x={phone ? 30 : 48} y={phone ? 443 : 393} class="tiny">{hotCountLabel}</text>
+          <text x={phone ? 30 : 390} y={phone ? 467 : 393} class="tiny">{t('same teaching slots · not timed', '同一教学格 · 非实测')}</text>
+          {#each [0, 1] as gpu}
+            {@const laneY = outputLaneY(gpu, true)}
+            <text x={phone ? 30 : 48} y={phone ? laneY - 10 : laneY + 21} class="tiny strong">GPU {gpu}</text>
+            {#each Array(HOT.slots) as _, slot}
+              {@const expert = hotspotRows(gpu)[slot]}
+              {@const x = hotspotX(slot)}
+              {#if expert !== undefined}
+                <g data-hotspot-work={gpu} opacity={phase >= 7 ? 1 : 0}>
+                  <rect {x} y={laneY} width={phone ? 44 : 62} height={phone ? 26 : 30} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" />
+                  <text x={x + (phone ? 22 : 31)} y={laneY + (phone ? 18 : 21)} text-anchor="middle" class="tiny strong">f{expert}(x)</text>
+                </g>
+              {:else}
+                <g data-hotspot-wait={gpu} opacity={phase >= 8 ? 1 : 0}>
+                  <rect {x} y={laneY} width={phone ? 44 : 62} height={phone ? 26 : 30} rx="5" fill="var(--bg)" stroke="var(--fg)" stroke-dasharray="4 3" />
+                  <text x={x + (phone ? 22 : 31)} y={laneY + (phone ? 18 : 21)} text-anchor="middle" class="tiny">{t('wait', '等待')}</text>
+                </g>
+              {/if}
+            {/each}
+            {#if phone}
+              <text data-hotspot-gpu-summary={gpu} x="30" y={laneY + 51} class="tiny" opacity={phase >= 8 ? 1 : 0}>{t(`${HOT.gpuRows[gpu]} work + ${HOT.waitSlots[gpu]} wait = ${HOT.slots} slots`, `${HOT.gpuRows[gpu]} 格计算 + ${HOT.waitSlots[gpu]} 格等待 = ${HOT.slots} 格`)}</text>
+            {/if}
+          {/each}
+          {#if !phone}
+            <text data-hotspot-wait-summary x={W / 2} y="515" text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t(`GPU 0: ${HOT.gpuRows[0]} work + ${HOT.waitSlots[0]} wait = ${HOT.slots} slots · GPU 1: ${HOT.gpuRows[1]} work`, `GPU 0：${HOT.gpuRows[0]} 格计算 + ${HOT.waitSlots[0]} 格等待 = ${HOT.slots} 格 · GPU 1：${HOT.gpuRows[1]} 格计算`)}</text>
           {/if}
-        {/each}
-        <text x={W / 2} y={phone ? 910 : 570} text-anchor="middle" class="result" opacity={phase >= 5 ? 1 : 0}>{C.assignments} {t('rows in', '行输入')} → {C.assignments} {t('expert outputs', '份专家输出')}</text>
+          <text data-hotspot-wait-result x={W / 2} y={phone ? 695 : 550} text-anchor="middle" class="result" opacity={phase >= 8 ? 1 : 0}>{phone ? t(`GPU 0 waits for GPU 1's last ${HOT.waitSlots[0]} rows`, `GPU 0 要等 GPU 1 再算 ${HOT.waitSlots[0]} 行`) : t(`GPU 0 waits while GPU 1 computes ${HOT.waitSlots[0]} more rows`, `GPU 0 要等 GPU 1 再算 ${HOT.waitSlots[0]} 行`)}</text>
+        </g>
+        {#if phone}
+          <text x={W / 2} y="760" text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t(`Both batches have ${hotTotal} token rows;`, `两批都有 ${hotTotal} 行 token；`)}</text>
+          <text x={W / 2} y="785" text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t('only their routes change.', '只有路由改变。')}</text>
+        {:else}
+          <text x={W / 2} y="605" text-anchor="middle" class="small" opacity={phase >= 8 ? 1 : 0}>{t(`Both batches have ${hotTotal} token rows; only their routes change.`, `两批都有 ${hotTotal} 行 token；只有路由改变。`)}</text>
+        {/if}
       {/if}
 
       {#if step === 4}
@@ -326,6 +375,8 @@
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
+    figure[data-animation-step="3"] :is(.label, .tiny, .small, .footnote) { font-size: 18px; }
+    figure[data-animation-step="3"] .result { font-size: 19px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }

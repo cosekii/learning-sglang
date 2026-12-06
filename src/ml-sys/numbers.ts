@@ -1251,6 +1251,24 @@ if (EP_EXAMPLE.routes.some((route) => Math.abs(route.choices.reduce((sum, choice
   throw new Error('Constructed expert weights must sum to one per token');
 }
 
+const EP_HOTSPOT_EXPERT_ROWS = [2, 1, 4, 1];
+const EP_HOTSPOT_GPU_ROWS = [
+  EP_HOTSPOT_EXPERT_ROWS[0] + EP_HOTSPOT_EXPERT_ROWS[1],
+  EP_HOTSPOT_EXPERT_ROWS[2] + EP_HOTSPOT_EXPERT_ROWS[3],
+];
+const EP_HOTSPOT_SLOTS = Math.max(...EP_HOTSPOT_GPU_ROWS);
+export const EP_HOTSPOT = {
+  expertRows: EP_HOTSPOT_EXPERT_ROWS,
+  gpuRows: EP_HOTSPOT_GPU_ROWS,
+  slots: EP_HOTSPOT_SLOTS,
+  waitSlots: EP_HOTSPOT_GPU_ROWS.map((rows) => EP_HOTSPOT_SLOTS - rows),
+};
+if (EP_HOTSPOT.expertRows.reduce((sum, rows) => sum + rows, 0) !== EP_COUNTS.assignments
+  || EP_HOTSPOT.gpuRows[0] !== 3 || EP_HOTSPOT.gpuRows[1] !== 5
+  || EP_HOTSPOT.waitSlots[0] !== 2 || EP_HOTSPOT.waitSlots[1] !== 0) {
+  throw new Error('Expert-hotspot row counts drifted');
+}
+
 // Chapter 30: a forward-only constructed pipeline over two equal one-slot stages.
 export const PP_EXAMPLE = {
   stageCount: 2,

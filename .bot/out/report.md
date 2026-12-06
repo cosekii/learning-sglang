@@ -1,3 +1,14 @@
+## 2026-12-05 22:48 PST · lane k2 · ML-106 Step 4：同尺对照热点专家等待
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `1e03aa7f`，工作树干净。按 direction 只修 ML-106 的 Chapter 29 Step 4；Step 6 的 dispatch／combine 测量指引随后完成，ML-105、ML-107 和其他书未改。改动限于本章组件、ML numbers、双语 deep、双语 MDX、生成 transcript、定向审计与本报告；`.bot/memory/` 未动，不自行关闭 finding。原 `node_modules` 是指向协调 checkout 的符号链接，只删除当前目录的链接并用 `npm ci --cache .bot/out/npm-cache` 本地安装。
+- **机制与来源**：同一格表示一份专家输出，同一等宽教学格表示一行 token。原路由每专家两行，两张 GPU 各算 4 格；新路由仍有 8 行，但 E0–E3 分别为 2、1、4、1，GPU 0 算完 3 格后等待 2 格，GPU 1 算 5 格。两批同布局、同尺，只有路由改变。所有台上数量从 `EP_HOTSPOT` 推导；教学格不是实测时间，也不表示真实每行同价。来源为 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 Part III Chapter 4 §4.3 第 124–130 行。
+- **独立冷读**：general reviewer 首轮指出一图两课、中文未本地化和数字绕过 numbers；改为单一「热门专家导致等待」对照、补齐自然中文并全部推导后，又复核剩余 caption／收尾数字，终审 **GO，must-fix 0**。R1 为「E2 分到更多行时，GPU 0 算完自己的三行，还要等 GPU 1 算完五行。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项可判十项 **20/20**，#4／#5 **unrun**，不记 24/24。
+- **动画与 drawer 矩阵**：`.bot/out/ml106-audit/report.json` 为 **8 entries、32 舞台状态＋8 deep 状态、24 次机制转变、`failures=[]`**，最低 **10.99999390625 CSS px**。覆盖英中桌面／390 px、direct／previous，逐相验证原批 4＋4、热点面板、工作 3＋5、等待 2＋0、ARIA、文字出界／重叠、页面横溢、drawer 焦点／Tab／Escape 和 deep 内容。代表图 `.bot/out/ml106-audit/s4-en-desktop-direct-p5.png`、`s4-en-desktop-direct-p8.png`、`s4-zh-390-direct-p8.png` 与 `deep-s4-zh-390.png`。
+- **硬门**：`npm run build` **96 页**通过；ML 29 transcript 连续两次一致，**6 步、0 flags**，SHA-256 `553df7eb5d2a9302ea8ab97360ba1491cd06e64e865423a8762958b79c194b1b`；Step 4 readability、deep-check、zh-check、全章英文 mobile、中文 Step 4 三宽度字号门和 `git diff --check` 全过。生成器删去的 Voxt 25 draft 行已还原。
+- **边界与下一步**：当前模型不支持 PNG 输入，主线程和 reviewer 均未目检或声称视觉通过；结论来自 pinned 来源、最终 transcript、真实 DOM、逐相几何、机械门和独立文本冷读。未运行真实 SGLang、DeepEP、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。下一单元为 **ML-106 Step 6（dispatch／combine 耗时与各专家实际 token 数）**，随后 ML-107。
+
+---
+
 ## 2026-12-05 21:38 PST · lane k2 · ML-105 Step 3 补齐 pinned 出处
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `662061a9`，工作树干净。只给 Chapter 29 Step 3 的英中 MDX 与双语 deep 补 `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`；教程机制、caption、舞台、ARIA 和数字未改。同步生成 transcript 并更新本报告，未改 `.bot/memory/`，不自行关闭 ML-105。
