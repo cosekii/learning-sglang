@@ -36,3 +36,41 @@ Chapter 29 Steps 2–6 showed tokens travelling to experts and back. Chapter 31 
 Step 2 groups the twelve experts and packs whole groups onto two nodes before choosing any copies.
 
 Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:35-60`; zero-to-sglang Part III Chapter 4 §4.3 for the waiting caused by uneven expert loads.
+
+## Step 2 · Pack whole groups before making copies
+
+**One sentence.** The hierarchical policy packs G1 and G2 onto node 0, and G3 and G0 onto node 1.
+
+### On the stage
+
+- Each expert group contains three neighboring logical-expert IDs. The four group sums are G0 = 262, G1 = 330, G2 = 116 and G3 = 325.
+- `4 groups % 2 nodes = 0`, so EPLB selects hierarchical load balancing. Its order is group packing, node-local replication, then GPU packing.
+- The animation follows the greedy packing order: G1 → N0, G3 → N1, G0 → N1 and G2 → N0. Each choice puts the heaviest unassigned group on the lighter node that still has a group slot.
+- N0 finishes with G1+G2 and 446 load units. N1 finishes with G3+G0 and 587. Two groups per node does not mean equal node loads.
+
+### Formula and symbols
+
+$$W_g=\sum_{e\in g}w_e,\qquad N_g\equiv0\pmod{n}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $g$ | One expert group | Four groups of three neighboring IDs |
+| $W_g$ | Total estimated load in group $g$ | Sum of its three input weights |
+| $n$ | Nodes | Two computers in the public configuration |
+| $N_g$ | Number of groups | Four; divisible by two |
+
+### The numbers on the stage
+
+$$W_0=90+132+40=262,\quad W_1=61+104+165=330$$
+$$W_2=39+4+73=116,\quad W_3=56+183+86=325$$
+$$N0=W_1+W_2=330+116=446,\qquad N1=W_3+W_0=325+262=587$$
+
+### Background
+
+The source uses group-limited expert routing: keeping a group on one node can reduce inter-node traffic when the configuration allows it. `balanced_packing` sorts by weight and chooses the least-loaded pack with a free slot. It balances greedily; it does not solve for the optimal partition.
+
+### Next
+
+Step 3 stays inside each node and adds two replicas to its six logical experts.
+
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:15-31`, `eplb.py:14-48,89-108,148-156`.

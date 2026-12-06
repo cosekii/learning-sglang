@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO } from '../../ml-sys/numbers';
+  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -18,6 +18,15 @@
     footZh: '公开 EPLB 第 0 层输入 · 负载单位是估计值，不是毫秒。',
     mobileFoot: 'EPLB input · estimates, not milliseconds.', mobileFootZh: 'EPLB 输入 · 估计值，不是毫秒。',
     phaseCount: 4, desktopH: 680, phoneH: 860,
+  }, {
+    caption: 'Whole groups pack greedily: node 0 gets G1+G2; node 1 gets G3+G0.',
+    captionZh: '节点 0 放 G1+G2。节点 1 放 G3+G0。',
+    title: 'Pack whole groups before making copies', titleZh: '先装整组，再复制',
+    mobileTitle: 'Groups → two nodes', mobileTitleZh: '整组装到两节点',
+    foot: 'Hierarchical policy · four groups, two nodes · same public input.',
+    footZh: 'hierarchical 策略 · 四组、两节点 · 同一公开输入。',
+    mobileFoot: 'Hierarchical · 4 groups, 2 nodes.', mobileFootZh: 'hierarchical · 4 组、2 节点。',
+    phaseCount: 6, desktopH: 700, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -40,7 +49,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0].includes(index);
+  const repeats = (index: number) => [0, 1].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -95,8 +104,40 @@
         </g>
         <g opacity={phase >= 3 ? 1 : 0} class="reveal">
           <text data-ideal-load x={W / 2} y={phone ? 805 : 595} text-anchor="middle" class="small strong">{t('ideal per GPU', '每张 GPU 理想负载')} = {TOTAL} ÷ {C.gpus} = {IDEAL.toFixed(1)}</text>
-          <text x={W / 2} y={phone ? 835 : 635} text-anchor="middle" class="small">{t('Who should receive the four extra copies?', '四份额外副本应该给谁？')}</text>
+          <text x={W / 2} y={phone ? 835 : 635} text-anchor="middle" class="small">{t('How does EPLB start placing these experts?', 'EPLB 怎样开始摆放这些 expert？')}</text>
         </g>
+      {/if}
+
+      {#if step === 1}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('expert group = 3 neighboring IDs', 'expert group = 三个相邻编号') : t('expert group = three neighboring expert IDs kept together when possible', 'expert group = 三个相邻 expert 编号，尽量放在同一节点')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('hierarchical = groups → copies → GPUs', 'hierarchical = 装组 → 复制 → GPU') : t('hierarchical = pack groups → copy inside nodes → pack GPUs', 'hierarchical = 先装组 → 节点内复制 → 装到 GPU')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny">{phone ? t('4 % 2 = 0 → hierarchical · max → lighter open node', '4 % 2 = 0 → hierarchical · 最重组 → 较轻节点') : t('4 % 2 = 0 → hierarchical · heaviest unpacked group goes to the lighter open node', '4 % 2 = 0 → hierarchical · 最重未装组 → 较轻且有空位的节点')}</text>
+        {#each GROUP_EXPERTS as experts, group}
+          {@const x = (phone ? 18 : 30) + (group % (phone ? 2 : 4)) * (phone ? 138 : 170)}
+          {@const y = 140 + Math.floor(group / (phone ? 2 : 4)) * (phone ? 150 : 0)}
+          {@const assigned = phase > GROUP_ORDER.indexOf(group)}
+          <rect data-group={group} data-node={assigned ? GROUP_NODE[group] : -1} {x} {y} width={phone ? 126 : 155} height={phone ? 135 : 155} rx="8" fill={assigned ? 'var(--accent-soft)' : 'var(--bg)'} stroke={assigned ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={assigned ? undefined : '4 3'} />
+          <text x={x + 12} y={y + 28} class="small strong">G{group}</text>
+          <text x={x + 12} y={y + 55} class="tiny">{experts.map((expert) => `E${expert}`).join(',')}</text>
+          <text x={x + 12} y={y + 80} class="tiny">{experts.map((expert) => LOADS[expert]).join('+')}</text>
+          <text x={x + 12} y={y + 108} class="result">= {GROUP_LOADS[group]}</text>
+          <text x={x + 12} y={y + 128} class="tiny" opacity={assigned ? 1 : 0}>→ N{GROUP_NODE[group]}</text>
+        {/each}
+        {#each [0, 1] as node}
+          {@const x = phone ? 18 : 30 + node * 340}
+          {@const y = phone ? 480 + node * 175 : 350}
+          {@const assigned = GROUP_ORDER.slice(0, phase).filter((group) => GROUP_NODE[group] === node)}
+          {@const load = assigned.reduce((sum, group) => sum + GROUP_LOADS[group], 0)}
+          <rect data-node-panel={node} {x} {y} width={phone ? 264 : 320} height={phone ? 155 : 205} rx="10" fill="var(--bg)" stroke="var(--line)" />
+          <text x={x + 16} y={y + 30} class="small strong">N{node} · {t('two group slots', '两个组位')}</text>
+          <text data-node-groups={node} x={x + 16} y={y + 72} class="result">{assigned.length ? assigned.map((group) => `G${group}`).join(' + ') : t('waiting', '等待')}</text>
+          <text data-node-load={node} x={x + 16} y={y + 112} class="small">{t('current load', '当前负载')} = {load}</text>
+          {#if phase >= 4}<text x={x + 16} y={y + 142} class="tiny">{t('final', '最终')} = {NODE_LOADS[node]}</text>{/if}
+        {/each}
+        <g opacity={phase >= 4 ? 1 : 0} class="reveal">
+          <text data-group-count-note x={W / 2} y={phone ? 835 : 600} text-anchor="middle" class="small strong">2 {t('groups each', '组每节点')} · {NODE_LOADS[0]} ≠ {NODE_LOADS[1]} · {t('equal counts are not equal loads', '组数相同，负载不同')}</text>
+        </g>
+        <text x={W / 2} y={phone ? 870 : 645} text-anchor="middle" class="small" opacity={phase >= 5 ? 1 : 0}>{t('Which experts get copies inside each node?', '每个节点内，哪些 expert 获得副本？')}</text>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
