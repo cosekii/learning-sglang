@@ -50,8 +50,8 @@
     caption: 'Every station has tests; samples cover recognition. The manual covers the human parts but was not run; the rest stays open.',
     captionZh: '每站都有测试，样本覆盖识别。手册覆盖人的部分，但没跑；其余仍是空白。',
   }, {
-    caption: 'Merged, beta, release, your Mac: four evidence levels. The beta and stable tags are separate releases; the last level is not run.',
-    captionZh: '合并、测试版、正式版、你的 Mac：四个证据等级。测试版和正式版的 tag 是分开的发布；最后一级没跑。',
+    caption: 'Merged, beta, release, your Mac: four distribution states. The beta and stable tags are separate releases; the last state is not run.',
+    captionZh: '合并、测试版、正式版、你的 Mac：四个分发状态。测试版和正式版的 tag 是分开的发布；最后一个状态没跑。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s seven steps.',
@@ -72,8 +72,8 @@
     en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, and dashed manual tags land on you press, helper and you see text. A solid tag is evidence shown here; a dashed tag is documented in the manual and not run. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, and the manual\'s human parts stay open because this book did not run them.',
     zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，虚线的「手册」标签落到你按一下、helper 和看到文字。实心标签是这里展示过的证据；虚线标签是手册有记录、但没跑。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，手册里人的部分因为本书没跑，仍留在空白里。',
   }, {
-    en: 'The picture builds in order: four evidence rows, labelled separate examples, not one change\'s history. Code merged lands first with the example "a change lands" and state "in source". Then a beta row with the tag voxt-v2.1.5-beta.20261129.152 and state "in beta". Then a stable row with voxt-v2.1.4 on 2026-11-26 and state "released". Then a dashed your-Mac row with "your apps, your mic" and state "not run". Beside them a proof record fills one field per row — in source, in a beta, in a release, on your Mac — and its verdict changes from nothing yet to still open. A line says a lower level proves nothing about a higher one. The closing lines recap 515 test files on every station, 31 synthetic recordings, the unrun manual, and the release rule. The visible question, which Chapter 17 answers: what can Voxt do with text you already have?',
-    zh: '画面按顺序形成：四行证据，标着「分开的例子」，不是同一个改动的历史。先落「代码合并」，例子是「改动进了源码」，状态「在源码里」。再是「测试版」一行，tag 是 voxt-v2.1.5-beta.20261129.152，状态「在测试版」。然后是「正式版」一行，2026-11-26 的 voxt-v2.1.4，状态「已发布」。最后是虚线的「你的 Mac」一行，「你的 app、你的麦克风」，状态「没跑」。旁边一张证据记录每行填一个字段——在源码里、在测试版、在正式版、在你的 Mac——结论从「还什么都没有」变到「还没完」。一行说明低一级证明不了高一级。收尾几行回顾：每一站 515 份测试、31 段合成录音、没跑的手册、发布规则。可见的收尾问题由第 17 章回答：Voxt 还能对已经存在的文字做什么？',
+    en: 'The picture builds in order: four distribution states, labelled separate examples, not one change\'s history. Code merged lands first — example "a change lands", state "in source"; it proves the code is in the source, not that it runs. Then a beta with the tag voxt-v2.1.5-beta.20261129.152, state "in beta"; it proves a signed prerelease was built, not stable quality. Then stable with voxt-v2.1.4 on 2026-11-26, state "released"; it proves it was offered to every user, not that it works on your Mac. Then a dashed your-Mac row, "your apps, your mic", state "not run"; it proves nothing yet. A verdict line changes each phase from "nothing checked yet" to "the Mac check is not run — still open". A line says a lower state proves nothing about a higher one. The closing lines recap 515 test files in total covering every station, 31 synthetic recordings where real voices score worse, the unrun manual, and the release rule. The visible question, which Chapter 17 answers: what can Voxt do with text you already have?',
+    zh: '画面按顺序形成：四个分发状态，标着「分开的例子」，不是同一个改动的历史。先落「代码合并」，例子「改动进了源码」，状态「在源码里」；它证明代码在源码里，不证明它能跑。再是「测试版」，tag 是 voxt-v2.1.5-beta.20261129.152，状态「在测试版」；它证明构建了一个签名预发布，不证明稳定质量。然后是「正式版」，2026-11-26 的 voxt-v2.1.4，状态「已发布」；它证明发给了所有用户，不证明你的 Mac 能用。最后是虚线的「你的 Mac」一行，「你的 app、你的麦克风」，状态「没跑」；它什么都还没证明。一行结论随相位从「还什么都没查」变到「Mac 检查没跑 —— 还没完」。一行说明低一级证明不了高一级。收尾几行回顾：总共 515 份测试文件覆盖每一站、31 段合成录音（真人更差）、没跑的手册、发布规则。可见的收尾问题由第 17 章回答：Voxt 还能对已经存在的文字做什么？',
   }];
   let step = $state(0);
   $effect(() => {
@@ -90,8 +90,8 @@
   });
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
-  const H = $derived((phone ? [700, 660, 640, 560, 700, 780, 860] : [470, 460, 470, 430, 520, 530, 530])[step]);
-  const LP_PHONE = [664, 624, 604, 528, 664, 744, 794];
+  const H = $derived((phone ? [700, 660, 640, 560, 700, 780, 680] : [470, 460, 470, 430, 520, 530, 530])[step]);
+  const LP_PHONE = [664, 624, 604, 528, 664, 744, 20];
 
   const PHASE_COUNTS = [6, 6, 5, 8, 7, 6, 6];
   const PHASE_MS = 900;
@@ -107,7 +107,7 @@
     const run = () => {
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
-      if (s === 3 || s === 6) return; // a documented list / a ladder: one-shot reveal, not a mechanism loop
+      if (s === 3) return; // a documented list: one-shot reveal, not a mechanism loop
       const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
@@ -122,7 +122,7 @@
     [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 54 }, { x: 13, y: 208, w: 274, h: 54 }, { x: 13, y: 270, w: 274, h: 54 }, { x: 13, y: 332, w: 274, h: 54 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }, { x: 13, y: 504, w: 274, h: 140 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
-    [{ x: 13, y: 380, w: 274, h: 210 }, { x: 13, y: 88, w: 274, h: 64 }, { x: 13, y: 160, w: 274, h: 64 }, { x: 13, y: 232, w: 274, h: 64 }, { x: 13, y: 304, w: 274, h: 64 }, { x: 13, y: 654, w: 274, h: 70 }],
+    [{ x: 13, y: 450, w: 274, h: 40 }, { x: 13, y: 84, w: 274, h: 410 }, { x: 13, y: 178, w: 274, h: 316 }, { x: 13, y: 272, w: 274, h: 222 }, { x: 13, y: 366, w: 274, h: 128 }, { x: 13, y: 516, w: 274, h: 90 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
@@ -130,7 +130,7 @@
     [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 78 }, { x: 370, y: 136, w: 330, h: 78 }, { x: 20, y: 222, w: 330, h: 78 }, { x: 370, y: 222, w: 330, h: 78 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
-    [{ x: 372, y: 78, w: 328, h: 240 }, { x: 20, y: 78, w: 330, h: 52 }, { x: 20, y: 136, w: 330, h: 52 }, { x: 20, y: 194, w: 330, h: 52 }, { x: 20, y: 252, w: 330, h: 52 }, { x: 20, y: 360, w: 680, h: 70 }],
+    [{ x: 20, y: 320, w: 680, h: 30 }, { x: 20, y: 74, w: 680, h: 272 }, { x: 20, y: 134, w: 680, h: 212 }, { x: 20, y: 194, w: 680, h: 152 }, { x: 20, y: 254, w: 680, h: 92 }, { x: 20, y: 372, w: 680, h: 70 }],
   ])[s];  const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
 
@@ -159,25 +159,19 @@
     { name: 'compose', count: VOXT_TEST_COMPOSE_FILES, phase: 2 },
     { name: t('everywhere else', '其余各处'), count: VOXT_TEST_OTHER_FILES, phase: 2 },
   ]);
-  // Step 7: four evidence levels; the proof record's fields fill in as each level arrives.
+  // Step 7: four distribution states; each card shows what its own state proves and does not prove.
   const releaseRungs = [
-    { name: 'CODE MERGED', nameZh: '代码合并', example: 'a change lands', exampleZh: '改动进了源码', state: 'in source', stateZh: '在源码里', color: 'var(--muted)', soft: 'var(--bg)' },
-    { name: 'BETA', nameZh: '测试版', example: 'voxt-v2.1.5-beta.20261129.152', exampleZh: 'voxt-v2.1.5-beta.20261129.152', state: 'in beta', stateZh: '在测试版', color: 'var(--gen)', soft: 'var(--gen-soft)' },
-    { name: 'STABLE', nameZh: '正式版', example: 'voxt-v2.1.4 · 2026-11-26', exampleZh: 'voxt-v2.1.4 · 2026-11-26', state: 'released', stateZh: '已发布', color: 'var(--accent)', soft: 'var(--accent-soft)' },
-    { name: 'YOUR MAC', nameZh: '你的 Mac', example: 'your apps, your mic', exampleZh: '你的 app、你的麦克风', state: 'not run', stateZh: '没跑', color: 'var(--eos)', soft: 'var(--bg)' },
+    { name: 'CODE MERGED', nameZh: '代码合并', example: 'a change lands', exampleZh: '改动进了源码', state: 'in source', stateZh: '在源码里', proves: 'the code is in the source', provesZh: '代码在源码里', not: 'that it runs', notZh: '它能跑', color: 'var(--muted)', soft: 'var(--bg)' },
+    { name: 'BETA', nameZh: '测试版', example: 'voxt-v2.1.5-beta.20261129.152', exampleZh: 'voxt-v2.1.5-beta.20261129.152', state: 'in beta', stateZh: '在测试版', proves: 'a signed prerelease was built', provesZh: '构建了一个签名预发布', not: 'stable quality', notZh: '稳定质量', color: 'var(--gen)', soft: 'var(--gen-soft)' },
+    { name: 'STABLE', nameZh: '正式版', example: 'voxt-v2.1.4 · 2026-11-26', exampleZh: 'voxt-v2.1.4 · 2026-11-26', state: 'released', stateZh: '已发布', proves: 'it was offered to every user', provesZh: '发给了所有用户', not: 'works on your Mac', notZh: '你的 Mac 能用', color: 'var(--accent)', soft: 'var(--accent-soft)' },
+    { name: 'YOUR MAC', nameZh: '你的 Mac', example: 'your apps, your mic', exampleZh: '你的 app、你的麦克风', state: 'not run', stateZh: '没跑', proves: 'not run', provesZh: '没跑', not: 'anything yet', notZh: '什么都还没证明', color: 'var(--eos)', soft: 'var(--bg)' },
   ];
-  const recordFields = [
-    { key: 'source', en: 'in source', zh: '在源码里' },
-    { key: 'beta', en: 'in a beta', zh: '在测试版' },
-    { key: 'release', en: 'in a release', zh: '在正式版' },
-    { key: 'mac', en: 'on your Mac', zh: '在你的 Mac' },
-  ];
-  const recordVerdicts = [
-    { en: 'nothing yet', zh: '还什么都没有' },
-    { en: 'in the source only', zh: '只在源码里' },
-    { en: 'a beta only · not tested like stable', zh: '只有测试版 · 没像正式版那样测' },
-    { en: 'released · still not your Mac', zh: '已发布 · 还不是你的 Mac' },
-    { en: 'still open · your Mac not run', zh: '还没完 · 你的 Mac 没跑' },
+  const verdicts = [
+    { en: 'nothing checked yet', zh: '还什么都没查' },
+    { en: 'in the source does not mean it runs', zh: '在源码里不等于能跑' },
+    { en: 'a beta does not mean stable quality', zh: '有测试版不等于稳定' },
+    { en: 'released does not mean it works on your Mac', zh: '发布了不等于你的 Mac 能用' },
+    { en: 'the Mac check is not run — still open', zh: 'Mac 检查没跑 —— 还没完' },
   ];
   // Step 6: which tags land on which station (0-based station index).
   const stationTags: Record<number, { test: number; sample: number; real: number }> = {
@@ -540,52 +534,50 @@
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: eval.md; MTDEvaluation; manual-test.md.', '出处：eval.md、MTDEvaluation、manual-test。')}</text>
       {:else if step === 6}
         <text x={W / 2} y={phone ? 25 : 24} text-anchor="middle" class="title">{t('MERGED IS NOT ENOUGH', '合并不等于能用')}</text>
-        <text x={W / 2} y={phone ? 47 : 44} text-anchor="middle" class="subtitle">{t('four evidence levels · each needs its own proof', '四个证据等级 · 每个都要自己的证明')}</text>
+        <text x={W / 2} y={phone ? 47 : 44} text-anchor="middle" class="subtitle">{t('four distribution states · each proves only part', '四个分发状态 · 每个只证明一部分')}</text>
         <text x={W / 2} y={phone ? 70 : 64} text-anchor="middle" class="label" fill="var(--accent)">{t('SEPARATE EXAMPLES · not one change\'s history', '分开的例子 · 不是同一个改动的历史')}</text>
         {#each releaseRungs as rung, i}
           {#if phase >= i + 1}
             {@const x = phone ? 13 : 20}
-            {@const y = phone ? 88 + i * 72 : 78 + i * 58}
-            {@const w = phone ? 274 : 330}
-            {@const h = phone ? 64 : 52}
+            {@const y = phone ? 88 + i * 94 : 78 + i * 60}
+            {@const w = phone ? 274 : 680}
+            {@const h = phone ? 84 : 54}
             {@const last = i === 3}
-            <rect {x} {y} {w} {h} rx="10" fill={rung.soft} stroke={last ? 'var(--eos)' : rung.color} stroke-width="1.5" stroke-dasharray={last ? '6 4' : undefined} data-rung={i} data-edge={last ? 'dashed' : 'solid'} />
-            <text x={x + 14} y={y + (phone ? 24 : 20)} class="label" fill={rung.color}>{i + 1} · {t(rung.name, rung.nameZh)}</text>
-            <text x={x + w - 14} y={y + (phone ? 24 : 20)} text-anchor="end" class="label" fill={rung.color}>{t(rung.state, rung.stateZh)}</text>
-            <text x={x + 14} y={y + (phone ? 46 : 40)} class="detail">{t(rung.example, rung.exampleZh)}</text>
+            <rect {x} {y} width={w} height={h} rx="10" fill={rung.soft} stroke={last ? 'var(--eos)' : rung.color} stroke-width="1.5" stroke-dasharray={last ? '6 4' : undefined} data-rung={i} data-edge={last ? 'dashed' : 'solid'} />
+            <text x={x + 16} y={y + 18} class="label" fill={rung.color}>{i + 1} · {t(rung.name, rung.nameZh)}</text>
+            <text x={x + w - 16} y={y + 18} text-anchor="end" class="label" fill={rung.color}>{t(rung.state, rung.stateZh)}</text>
+            <text x={x + 16} y={y + (phone ? 38 : 38)} class="detail">{t(rung.example, rung.exampleZh)}</text>
+            <text x={phone ? x + 16 : 340} y={y + (phone ? 60 : 18)} class="detail">{t('proves: ', '证明：')}{t(rung.proves, rung.provesZh)}</text>
+            <text x={phone ? x + 16 : 340} y={y + (phone ? 80 : 38)} class="detail">{t('not: ', '不证明：')}{t(rung.not, rung.notZh)}</text>
           {/if}
         {/each}
-        <rect x={phone ? 13 : 372} y={phone ? 380 : 78} width={phone ? 274 : 328} height={phone ? 210 : 240} rx="10" fill="var(--bg)" stroke="var(--fg)" data-record />
-        <text x={phone ? 29 : 388} y={phone ? 402 : 100} class="label">{t('PROOF RECORD', '证据记录')}</text>
-        <text x={phone ? 29 : 388} y={phone ? 420 : 118} class="detail">{t('what each level has proven', '每一级证明了什么')}</text>
-        {#each recordFields as f, i}
-          {@const ry = (phone ? 446 : 144) + i * (phone ? 32 : 26)}
-          <text x={phone ? 29 : 388} y={ry} class="detail">{t(f.en, f.zh)}</text>
-          <text x={phone ? 271 : 684} y={ry} text-anchor="end" class="mono" data-field={f.key} data-filled={phase >= i + 1 ? '1' : '0'}>{phase >= i + 1 ? (i === 3 ? t('not run', '没跑') : t('yes', '有')) : '—'}</text>
-        {/each}
-        <line x1={phone ? 29 : 388} y1={phone ? 560 : 236} x2={phone ? 271 : 684} y2={phone ? 560 : 236} stroke="var(--line)" stroke-width="1" />
-        <text x={phone ? 29 : 388} y={phone ? 580 : 254} class="label">{t('VERDICT', '结论')}</text>
-        <text x={phone ? 29 : 388} y={phone ? 600 : 274} class="detail" data-verdict={Math.min(phase, 4)}>{t(recordVerdicts[Math.min(phase, 4)].en, recordVerdicts[Math.min(phase, 4)].zh)}</text>
+        <text x={W / 2} y={phone ? 470 : 336} text-anchor="middle" class="subtitle" data-verdict={Math.min(phase, 4)}>{t(verdicts[Math.min(phase, 4)].en, verdicts[Math.min(phase, 4)].zh)}</text>
         {#if phase >= 4}
           {#if phone}
-            <text x={W / 2} y="620" text-anchor="middle" class="detail">{t('a lower level proves nothing', '低一级证明不了高一级')}</text>
-            <text x={W / 2} y="640" text-anchor="middle" class="detail">{t('about a higher one', '上面那一级')}</text>
+            <text x={W / 2} y="492" text-anchor="middle" class="detail">{t('a lower state proves nothing', '低一级证明不了高一级')}</text>
+            <text x={W / 2} y="512" text-anchor="middle" class="detail">{t('about a higher one', '上面那一级')}</text>
           {:else}
-            <text x={W / 2} y="344" text-anchor="middle" class="detail">{t('a lower level proves nothing about a higher one', '低一级证明不了高一级')}</text>
+            <text x={W / 2} y="360" text-anchor="middle" class="detail">{t('a lower state proves nothing about a higher one', '低一级证明不了高一级')}</text>
           {/if}
         {/if}
         {#if phase >= 5}
           {#if phone}
-            <text x={W / 2} y="666" text-anchor="middle" class="detail">{t('code: 515 test files, every station', '代码：515 份测试，每一站')}</text>
-            <text x={W / 2} y="686" text-anchor="middle" class="detail">{t('samples: 31 synthetic; real voices score worse', '样本：31 段合成；真人更差')}</text>
-            <text x={W / 2} y="706" text-anchor="middle" class="detail">{t('manual: listed, not run', '手册：列了，没跑')}</text>
-            <text x={W / 2} y="726" text-anchor="middle" class="detail">{t('release: each level needs its own proof', '发布：每一级都要自己的证明')}</text>
-            <text x={W / 2} y="756" text-anchor="middle" class="cut">{t('What can Voxt do with text', 'Voxt 还能对已经')}</text>
-            <text x={W / 2} y="778" text-anchor="middle" class="cut">{t('you already have?', '存在的文字做什么？')}</text>
+            <text x="18" y="536" class="pt">·</text>
+            <text x="28" y="536" class="detail">{t('code: 515 files total, every station', '代码：总共 515 份，覆盖每一站')}</text>
+            <text x="18" y="556" class="pt">·</text>
+            <text x="28" y="556" class="detail">{t('samples: 31 synthetic; real voices score worse', '样本：31 段合成；真人更差')}</text>
+            <text x="18" y="576" class="pt">·</text>
+            <text x="28" y="576" class="detail">{t('manual: listed, not run', '手册：列了，没跑')}</text>
+            <text x="18" y="596" class="pt">·</text>
+            <text x="28" y="596" class="detail">{t('release: each state needs its own proof', '发布：每个状态都要自己的证明')}</text>
+            <text x={W / 2} y="624" text-anchor="middle" class="cut">{t('What can Voxt do with text', 'Voxt 还能对已经')}</text>
+            <text x={W / 2} y="646" text-anchor="middle" class="cut">{t('you already have?', '存在的文字做什么？')}</text>
           {:else}
-            <text x={W / 2} y="366" text-anchor="middle" class="detail">{t('code: 515 test files, every station · samples: 31 synthetic recordings; real voices score worse', '代码：515 份测试，每一站 · 样本：31 段合成录音；真人更差')}</text>
-            <text x={W / 2} y="386" text-anchor="middle" class="detail">{t('manual: listed, not run · release: each level needs its own proof, so low does not prove high', '手册：列了，没跑 · 发布：每一级都要自己的证明，所以低的不证明高的')}</text>
-            <text x={W / 2} y="414" text-anchor="middle" class="cut">{t('What can Voxt do with text you already have?', 'Voxt 还能对已经存在的文字做什么？')}</text>
+            <text x="18" y="386" class="pt">·</text>
+            <text x="28" y="386" class="detail">{t('code: 515 test files in total; tests cover every station · samples: 31 synthetic recordings; real voices score worse', '代码：总共 515 份测试文件，覆盖每一站 · 样本：31 段合成录音；真人更差')}</text>
+            <text x="18" y="406" class="pt">·</text>
+            <text x="28" y="406" class="detail">{t('manual: listed, not run · release: each distribution state needs its own proof, so low does not prove high', '手册：列了，没跑 · 发布：每个分发状态都要自己的证明，低的不证明高的')}</text>
+            <text x={W / 2} y="432" text-anchor="middle" class="cut">{t('What can Voxt do with text you already have?', 'Voxt 还能对已经存在的文字做什么？')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote" style="font-size: 11px">{phone ? t('Sources: release.md; the pinned release read.', '出处：release.md；固定的发布读取。') : t('Sources: release.md; the pinned release read (stable v2.1.4; beta tag).', '出处：release.md；固定读取的发布记录（稳定版 v2.1.4；beta tag）。')}</text>
@@ -593,7 +585,7 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      {#if step !== 3 && step !== 6}
+      {#if step !== 3}
         <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
       {/if}
     </svg>
