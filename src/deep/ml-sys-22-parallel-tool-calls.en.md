@@ -121,20 +121,24 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 
 ### On the stage
 
-- The completion list is B at 80 ms, then A at 120 ms.
-- `asyncio.gather` returns results in call order, the order it received the calls: `[R_A,R_B]`. This matches the selected `[A,B]` list.
-- The loop passes that ordered response list to `apply_chat_template`. It does not append each response as it finishes.
-- The constructed token block is `[T_A,T_B]`, with two symbolic IDs per response. All four tool IDs receive response mask 0.
+- The completion list is B at 80 ms, then A at 120 ms. `asyncio.gather` still returns `[R_A,R_B]` in call order, matching the selected `[A,B]` list.
+- The concrete records are `R_A = { role: "tool", content: "5" }` and `R_B = { role: "tool", content: "20" }`. Their values come from Step 2's `add(2,3)` and `multiply(4,5)`.
+- One `apply_chat_template([R_A,R_B])` call encodes the ordered list together. The stage does not call the template once per response or append each response as it finishes.
+- The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`. This slices token IDs, not characters. The tokenizer was not run.
+- The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive response mask 0.
 - M1 already used three response positions. The tool block adds four, and $3+4=7<response\_length=12$, so the strict fit check passes.
 - The whole gathered tool block increments `user_turns` once, not once per tool call.
 
 ### Formula and symbols
 
 $$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
+$$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB0},\mathrm{TB1}]$$
 
 | Symbol | Meaning | Source |
 |---|---|---|
-| $R_A,R_B$ | Tool responses in call order | Pinned `gather` contract |
+| $R_A,R_B$ | Tool responses in call order | Pinned `gather` contract; contents 5 and 20 |
+| `full` | Symbolic IDs returned by one template call | Constructed: six IDs |
+| `system_prompt` | Two-ID prefix removed by token-ID slicing | Constructed: `[SYS0,SYS1]` |
 | $T_A,T_B$ | Two symbolic token IDs per tool response | Constructed: $2+2=4$ IDs |
 | $M_{tools}$ | Loss mask for the tool block | Pinned append: four zeros |
 | `user_turns` | Count of gathered tool-message blocks | Pinned increment: $0+1=1$ |
@@ -143,9 +147,15 @@ $$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
 
 $$used+tool=3+(2+2)=7<12$$
 
+The prefix has `len(system_prompt) = 2`, so `full[len(system_prompt):] = full[2:] = [TA0,TA1,TB0,TB1]`. Every ID in this example is symbolic; no tokenizer ran.
+
 The block fits, so all four tool IDs join `prompt_ids` and `response_ids` with mask 0. Equality would stop without appending this block; that alternative was shown in ML Systems Ch. 21 Step 4 and is not replayed here.
 
 [Python's `asyncio.gather` contract](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather) specifies input order. The code does not sort responses by their completion timestamps.
+
+### Worked numbers behind the stage
+
+Step 2's `add(2,3)` produces $2+3=5$, and `multiply(4,5)` produces $4\times5=20$. Those input values appear on Step 2, not this slide. Only the response contents 5 and 20 carry into this step.
 
 ### Next
 

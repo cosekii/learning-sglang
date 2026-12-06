@@ -121,20 +121,24 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 
 ### 图上是什么
 
-- 完成列表是 80 ms 的 B，再到 120 ms 的 A。
-- `asyncio.gather` 按接收调用的顺序返回结果：`[A,B]` 对应 `[R_A,R_B]`，与选中的列表一致。
-- loop 把这个有序响应列表交给 `apply_chat_template`，不会在每个调用完成时分别追加。
-- 构造 token 块是 `[T_A,T_B]`，每个响应有两个符号 ID。4 个工具 ID 的 response mask 都是 0。
+- 完成列表是 80 ms 的 B，再到 120 ms 的 A。`asyncio.gather` 仍按调用顺序返回 `[R_A,R_B]`，与选中的 `[A,B]` 一致。
+- 具体记录是 `R_A = { role: "tool", content: "5" }` 和 `R_B = { role: "tool", content: "20" }`，数值来自第 2 步的 `add(2,3)` 和 `multiply(4,5)`。
+- 一次 `apply_chat_template([R_A,R_B])` 调用把有序列表一起编码。舞台不会对每个响应各调一次模板，也不会在每个调用完成时分别追加。
+- 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`。这里切的是 token ID，不是字符；未运行 tokenizer。
+- 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的 response mask 都是 0。
 - M1 已占 3 个 response 位置。工具块再加 4 个，$3+4=7<response\_length=12$，通过严格的容量检查。
 - 整个 gather 工具块只让 `user_turns` 增加 1，不是每个工具各加 1。
 
 ### 公式与符号
 
 $$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
+$$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB0},\mathrm{TB1}]$$
 
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
-| $R_A,R_B$ | 按调用顺序排列的工具响应 | 固定 `gather` 合约 |
+| $R_A,R_B$ | 按调用顺序排列的工具响应 | 固定 `gather` 合约；内容为 5 和 20 |
+| `full` | 一次模板调用返回的符号 ID 列表 | 构造：6 个 ID |
+| `system_prompt` | 按 token ID 前缀切片去掉的两格前缀 | 构造：`[SYS0,SYS1]` |
 | $T_A,T_B$ | 每个工具响应的两个符号 token ID | 构造：$2+2=4$ 个 ID |
 | $M_{tools}$ | 工具块的 loss mask | 固定追加逻辑：4 个 0 |
 | `user_turns` | gather 工具消息块的轮数 | 固定递增：$0+1=1$ |
@@ -143,9 +147,15 @@ $$gather(A,B)=[R_A,R_B],\qquad M_{tools}=[0,0,0,0]$$
 
 $$used+tool=3+(2+2)=7<12$$
 
+前缀长度 `len(system_prompt) = 2`，所以 `full[len(system_prompt):] = full[2:] = [TA0,TA1,TB0,TB1]`。本例所有 ID 都是符号，未运行 tokenizer。
+
 工具块放得下，所以 4 个工具 ID 都以 mask 0 加入 `prompt_ids` 和 `response_ids`。相等时会停止，不追加这个工具块；ML Systems 第 21 章第 4 步已经演示该分支，本章不重放。
 
 [Python 的 `asyncio.gather` 合约](https://docs.python.org/3/library/asyncio-task.html#asyncio.gather)规定了输入顺序。代码不会按完成时间给响应排序。
+
+### 图外推导 · 来自第 2 步
+
+第 2 步的 `add(2,3)` 得到 $2+3=5$，`multiply(4,5)` 得到 $4\times5=20$。这些输入值出现在第 2 步，不在本步舞台。只有响应内容 5 和 20 传入本步。
 
 ### 接下来
 
