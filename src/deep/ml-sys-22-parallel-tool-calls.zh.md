@@ -123,8 +123,10 @@ B 的响应先产生。下一步检查完成顺序和调用顺序，哪一个决
 
 - 完成列表是 80 ms 的 B，再到 120 ms 的 A。`asyncio.gather` 仍按调用顺序返回 `[R_A,R_B]`，与选中的 `[A,B]` 一致。
 - 具体记录是 `R_A = { role: "tool", content: "5" }` 和 `R_B = { role: "tool", content: "20" }`，数值来自第 2 步的 `add(2,3)` 和 `multiply(4,5)`。
-- 一次 `apply_chat_template([R_A,R_B])` 调用把有序列表一起编码。舞台不会对每个响应各调一次模板，也不会在每个调用完成时分别追加。
-- 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`。这里切的是 token ID，不是字符；未运行 tokenizer。
+- 一次 `apply_chat_template([R_A,R_B], add_generation_prompt=True)` 调用把有序列表一起编码。舞台不会对每个响应各调一次模板，也不会在每个调用完成时分别追加。
+- `add_generation_prompt=True` 还会加入 assistant 生成提示，记为 GEN。完整追加块包含这段尾巴；本步有意不把它画进符号化 `full` 和 $3+4$ 计数。四个 ID 只是工具 ID 子集，不是完整追加块。
+- 模板与 base：Hermes。`self.system_prompt` 来自工具响应前的 `apply_chat_template([{}])`。`[SYS0,SYS1]` 只是它的两格符号形式，未运行 tokenizer。
+- 符号化的 `full` ID 列表是 `[SYS0,SYS1,TA0,TA1,TB0,TB1]`，`system_prompt = [SYS0,SYS1]`。所以 `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`。这里切的是 token ID，不是字符。
 - 最终 token 块显示 `[TA0,TA1,TB0,TB1]`，每个响应有两个符号 ID：$T_A=[TA0,TA1]$、$T_B=[TB0,TB1]$。4 个工具 ID 的 response mask 都是 0。
 - M1 已占 3 个 response 位置。工具块再加 4 个，$3+4=7<response\_length=12$，通过严格的容量检查。
 - 整个 gather 工具块只让 `user_turns` 增加 1，不是每个工具各加 1。
@@ -137,8 +139,8 @@ $$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $R_A,R_B$ | 按调用顺序排列的工具响应 | 固定 `gather` 合约；内容为 5 和 20 |
-| `full` | 一次模板调用返回的符号 ID 列表 | 构造：6 个 ID |
-| `system_prompt` | 按 token ID 前缀切片去掉的两格前缀 | 构造：`[SYS0,SYS1]` |
+| `full` | 有意省略 GEN 尾巴的符号 ID 布局 | 构造：6 个 ID |
+| `system_prompt` | 来自 `apply_chat_template([{}])`、按 token ID 前缀切片去掉的两格前缀 | 构造：`[SYS0,SYS1]` |
 | $T_A,T_B$ | 每个工具响应的两个符号 token ID | 构造：$2+2=4$ 个 ID |
 | $M_{tools}$ | 工具块的 loss mask | 固定追加逻辑：4 个 0 |
 | `user_turns` | gather 工具消息块的轮数 | 固定递增：$0+1=1$ |

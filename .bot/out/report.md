@@ -1,3 +1,14 @@
+## 2026-12-06 13:17 PST · lane k2 · ML-120 补充：GEN 省略边界与 Hermes base
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9e5e1a16e82460883bf0204be8cc4873885574f0`，除既有未跟踪 `http:/` 外工作树干净。按协调复审只补 ML-120 的两个内容边界，不做 ML-121，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者补充修复材料**，关闭 finding **0**；ML-120 保持开放。
+- **GEN 不冒充完整追加块**：桌面模板调用改为 `apply_chat_template([R_A, R_B], add_generation_prompt=True) · one call`，同屏写明 `GEN = generation prompt · tail omitted from full + 3+4 count · tokenizer not run`。手机把调用拆行，并用三行定义 GEN、说明尾巴不纳入 `full + 3+4`、保留 token ID 前缀切片和未运行 tokenizer。双语 deep 与 MDX 明确完整追加块还包含 assistant generation-prompt tail，本步有意省略，所以四个 ID 只是工具 ID 子集；符号表也标明这一省略，不把 $3+4$ 当成完整追加块计数。
+- **模板与 base**：双语 deep 和 MDX 新增 `Template and base: Hermes`／「模板与 base：Hermes」，`self.system_prompt` 来自工具响应前的 `apply_chat_template([{}])`；`[SYS0,SYS1]` 只是两格符号形式，未运行 tokenizer。
+- **独立复核与硬门**：general reviewer 首轮确认两项协调意见已闭合，但指出手机只写 GEN tail、没有 GEN 定义；按其三行建议补齐后终审 **GO，must-fix 0，作者／subagent 易读估计 12/12、0 文本冷读洞**，不是图片冷读 verdict。最终 build **100 页**通过；transcript 连续两次 **6 步、0 flags**，SHA-256 均为 `0e2aba66f47c9988b468c0d2dd16b2547440b4723df76255381aed5ee0bec2be`；Step 4 readability、`deep-check 22`、`zh-check 22`、英文章级和中文 Step 4 三宽度 mobile、`git diff --check` 全过。`transcript/README.md` 的其他书 roster churn 已还原，未提交。
+- **矩阵与证据边界**：`.bot/out/ml120-audit/report.json` 复跑为 **36 舞台＋8 drawer 状态、30 次机制转变、`failures=[]`**，最低 **10.036764705882353 CSS px**。新增逐视口断言 kwargs、GEN 定义与省略范围、token ID 切片、base 和双语 drawer 内容。未运行真实 verl、tokenizer、模型、GPU、CI、全站回归或实际儿童冷读；当前模型无 PNG 输入，未目检，不声称视觉通过。下一单元按 direction 修 **ML-121**。复看前运行 `npx astro dev --background --port 4762 --config .bot/out/astro-k2.mjs`，打开 `http://localhost:4762/learning-sglang/ml-sys/ch/22-parallel-tool-calls/?step=4`。组件、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k2] Label generation prompt tail in ML 22 (ML-120)`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 补齐 ML-120 的 `add_generation_prompt=True` GEN 省略边界与 Hermes `apply_chat_template([{}])` base，手机也定义 GEN。reviewer 终审 GO；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过，矩阵 44 状态、30 转变、0 failures。视觉冷读未做，ML-120 不自行关闭；下一项 ML-121。
+---
+
 ## 2026-12-06 12:57 PST · lane k2 · ML-120：Chapter 22 Step 4 展开响应列表到 tool ID 的切片
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `22258e80e1c85d14576233b32b8d2f98d6cb545c`，除既有未跟踪 `http:/` 外工作树干净。协调人已确认 ML-119 正确且无需返工；其 iB／R_B 与 iA／R_A 节奏观察按用户要求不在本轮处理。按 direction 只修 P1 **ML-120**，不提前做 ML-121～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-120 保持开放，等协调固定复审。

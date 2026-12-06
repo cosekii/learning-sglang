@@ -40,7 +40,7 @@
     mobileTitle: 'Finish B first · record A then B', mobileTitleZh: 'B 先完成 · 记录仍先 A 后 B',
     foot: 'Constructed IDs · response_length = 12 · one user turn.', footZh: '构造 ID · response_length = 12 · 计一轮 user turn。',
     mobileFoot: 'Constructed IDs · 7 < 12 · one user turn.', mobileFootZh: '构造 ID · 7 < 12 · 一轮 user turn。',
-    phaseCount: 6, desktopH: 646, phoneH: 850,
+    phaseCount: 6, desktopH: 646, phoneH: 890,
   }, {
     caption: 'A fails, but finally releases both created instances. The gathered tool block is not appended.',
     captionZh: 'A 失败，finally 仍释放两个已创建实例。整组工具结果都不追加。',
@@ -298,11 +298,11 @@
             <text data-response-b-record x="80" y="356" class="code">{'R_B = { role: "tool", content: "20" }'}</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-            <text data-template-call x="80" y="378" class="code">apply_chat_template([R_A, R_B]) · one call</text>
+            <text data-template-call x="80" y="378" class="code">apply_chat_template([R_A, R_B], add_generation_prompt=True) · one call</text>
             <text data-full-ids x="80" y="400" class="code">full = [SYS0, SYS1, TA0, TA1, TB0, TB1]</text>
             <text data-system-prompt x="80" y="422" class="code">system_prompt = [SYS0, SYS1]</text>
-            <text data-prefix-slice x="80" y="444" class="code">full[len(system_prompt):] = [TA0, TA1, TB0, TB1]</text>
-            <text data-tokenizer-note x="80" y="466" class="code">{t('token-ID prefix slicing · tokenizer not run', 'token ID 前缀切片 · 未运行 tokenizer')}</text>
+            <text data-prefix-slice x="80" y="444" class="code">{t('full[len(system_prompt):] = [TA0, TA1, TB0, TB1] · token-ID slice', 'full[len(system_prompt):] = [TA0, TA1, TB0, TB1] · token ID 切片')}</text>
+            <text data-tokenizer-note x="80" y="466" class="code">{t('GEN = generation prompt · tail omitted from full + 3+4 count · tokenizer not run', 'GEN = 生成提示 · 尾巴不纳入 full 和 3+4 计数 · 未运行 tokenizer')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
             <text x={W / 2} y="510" text-anchor="middle" class="small">M1 = {t('3 model tokens', '3 个模型 token')} · 3 + (2 + 2) = 7 &lt; 12</text>
@@ -326,27 +326,29 @@
             <text data-gather-order x="150" y="363" text-anchor="middle" class="result">[R_A, R_B]</text>
           </g>
           <g opacity={phase >= 3 ? 1 : 0} class="reveal">
-            <rect x="15" y="410" width="270" height="220" rx="11" fill="var(--bg)" stroke="var(--line)" />
+            <rect x="15" y="410" width="270" height="260" rx="11" fill="var(--bg)" stroke="var(--line)" />
             <text data-response-a-record x="27" y="432" class="code">{'R_A = { role: "tool", content: "5" }'}</text>
             <text data-response-b-record x="27" y="452" class="code">{'R_B = { role: "tool", content: "20" }'}</text>
           </g>
           <g opacity={phase >= 4 ? 1 : 0} class="reveal">
-            <text data-template-call x="27" y="472" class="code">apply_chat_template([R_A,R_B]) · one call</text>
-            <text data-system-prompt x="27" y="492" class="code">system_prompt = [SYS0,SYS1]</text>
-            <text data-full-ids x="27" y="512" class="code">full = [SYS0,SYS1,</text>
-            <text x="27" y="532" class="code">TA0,TA1,TB0,TB1]</text>
-            <text data-prefix-slice x="27" y="552" class="code">full[len(system_prompt):]</text>
-            <text x="27" y="572" class="code">= [TA0,TA1,TB0,TB1]</text>
-            <text data-tokenizer-note x="27" y="592" class="code">{t('token-ID prefix slicing', 'token ID 前缀切片')}</text>
-            <text x="27" y="612" class="code">{t('tokenizer not run', '未运行 tokenizer')}</text>
+            <text data-template-call x="27" y="472" class="code">apply_chat_template([R_A,R_B],</text>
+            <text x="27" y="492" class="code">add_generation_prompt=True) · one call</text>
+            <text data-system-prompt x="27" y="512" class="code">system_prompt = [SYS0,SYS1]</text>
+            <text data-full-ids x="27" y="532" class="code">full = [SYS0,SYS1,</text>
+            <text x="27" y="552" class="code">TA0,TA1,TB0,TB1]</text>
+            <text data-prefix-slice x="27" y="572" class="code">full[len(system_prompt):]</text>
+            <text x="27" y="592" class="code">= [TA0,TA1,TB0,TB1]</text>
+            <text x="27" y="612" class="code">{t('GEN = generation prompt · tail omitted', 'GEN = 生成提示 · 尾巴不纳入')}</text>
+            <text data-tokenizer-note x="27" y="632" class="code">{t('from full + 3+4 · token-ID prefix slicing', 'full 和 3+4 · token ID 前缀切片')}</text>
+            <text x="27" y="652" class="code">{t('tokenizer not run', '未运行 tokenizer')}</text>
           </g>
           <g opacity={phase >= 5 ? 1 : 0} class="reveal">
-            <text x={W / 2} y="656" text-anchor="middle" class="tiny">M1 = {t('3 model tokens', '3 个模型 token')}</text>
-            <text x={W / 2} y="678" text-anchor="middle" class="tiny">3 + (2 + 2) = 7 &lt; 12</text>
-            <text x="150" y="702" text-anchor="middle" class="tiny">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
-            <text data-token-order x="150" y="726" text-anchor="middle" class="mono">TA0,TA1,TB0,TB1</text>
-            <text x="150" y="750" text-anchor="middle" class="tiny">mask 0, 0, 0, 0</text>
-            <text x={W / 2} y="774" text-anchor="middle" class="small">user_turns: 0 → 1</text>
+            <text x={W / 2} y="696" text-anchor="middle" class="tiny">M1 = {t('3 model tokens', '3 个模型 token')}</text>
+            <text x={W / 2} y="718" text-anchor="middle" class="tiny">3 + (2 + 2) = 7 &lt; 12</text>
+            <text x="150" y="742" text-anchor="middle" class="tiny">{t('one tool block · call order', '一个工具块 · 调用顺序')}</text>
+            <text data-token-order x="150" y="766" text-anchor="middle" class="mono">TA0,TA1,TB0,TB1</text>
+            <text x="150" y="790" text-anchor="middle" class="tiny">mask 0, 0, 0, 0</text>
+            <text x={W / 2} y="814" text-anchor="middle" class="small">user_turns: 0 → 1</text>
           </g>
         {/if}
         <text x={W / 2} y={H - 42} text-anchor="middle" class="small">{t('Next: what if only one call fails?', '下一步：只有一个调用失败会怎样？')}</text>

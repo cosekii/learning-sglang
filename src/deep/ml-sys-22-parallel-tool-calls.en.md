@@ -123,8 +123,10 @@ Sources: `volcengine/verl@c5b189a1af496d0bc68320cd1d5bd7a1f1e3638a`, `verl/exper
 
 - The completion list is B at 80 ms, then A at 120 ms. `asyncio.gather` still returns `[R_A,R_B]` in call order, matching the selected `[A,B]` list.
 - The concrete records are `R_A = { role: "tool", content: "5" }` and `R_B = { role: "tool", content: "20" }`. Their values come from Step 2's `add(2,3)` and `multiply(4,5)`.
-- One `apply_chat_template([R_A,R_B])` call encodes the ordered list together. The stage does not call the template once per response or append each response as it finishes.
-- The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`. This slices token IDs, not characters. The tokenizer was not run.
+- One `apply_chat_template([R_A,R_B], add_generation_prompt=True)` call encodes the ordered list together. The stage does not call the template once per response or append each response as it finishes.
+- `add_generation_prompt=True` also adds an assistant generation-prompt tail, labelled GEN. That tail belongs to the complete appended block, but this step deliberately omits it from the symbolic `full` and the $3+4$ display count. The four IDs are the tool-ID subset, not the complete appended block.
+- Template and base: Hermes. `self.system_prompt` comes from `apply_chat_template([{}])` before the tool responses. `[SYS0,SYS1]` is only its symbolic two-ID form; the tokenizer was not run.
+- The symbolic `full` ID list is `[SYS0,SYS1,TA0,TA1,TB0,TB1]`, and `system_prompt = [SYS0,SYS1]`. Therefore `full[len(system_prompt):] = [TA0,TA1,TB0,TB1]`. This slices token IDs, not characters.
 - The final token block shows `[TA0,TA1,TB0,TB1]`, with two symbolic IDs per response: $T_A=[TA0,TA1]$ and $T_B=[TB0,TB1]$. All four tool IDs receive response mask 0.
 - M1 already used three response positions. The tool block adds four, and $3+4=7<response\_length=12$, so the strict fit check passes.
 - The whole gathered tool block increments `user_turns` once, not once per tool call.
@@ -137,8 +139,8 @@ $$\text{full}[\text{len}(system\_prompt):]=[\mathrm{TA0},\mathrm{TA1},\mathrm{TB
 | Symbol | Meaning | Source |
 |---|---|---|
 | $R_A,R_B$ | Tool responses in call order | Pinned `gather` contract; contents 5 and 20 |
-| `full` | Symbolic IDs returned by one template call | Constructed: six IDs |
-| `system_prompt` | Two-ID prefix removed by token-ID slicing | Constructed: `[SYS0,SYS1]` |
+| `full` | Symbolic ID layout with the GEN tail deliberately omitted | Constructed: six IDs |
+| `system_prompt` | Two-ID prefix from `apply_chat_template([{}])`, removed by token-ID slicing | Constructed: `[SYS0,SYS1]` |
 | $T_A,T_B$ | Two symbolic token IDs per tool response | Constructed: $2+2=4$ IDs |
 | $M_{tools}$ | Loss mask for the tool block | Pinned append: four zeros |
 | `user_turns` | Count of gathered tool-message blocks | Pinned increment: $0+1=1$ |
