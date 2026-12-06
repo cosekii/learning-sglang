@@ -19,6 +19,8 @@ Step 2 uses four contiguous groups of three experts. Their sums are G0 = 262, G1
 
 Step 3 performs node-local replication, not a single global replication call. N0 copies E5 then E4; N1 copies E10 then E1. The selection score is `weight ÷ logcnt`, where `logcnt` starts at one and increases after each copy. E5 and E10 become `165 ÷ 2 = 82.5` and `183 ÷ 2 = 91.5` per replica. In round two, E4's 104 beats 82.5 on N0, and E1's 132 beats 91.5, 90 and 86 on N1. E4 and E1 become 52 and 66 per replica. The planner now has `12 + 4 = 16` physical replicas. This even division is an estimate used for placement, not a guarantee about later token routing. Source: `eplb.py:51-76,110-118` at the same pinned commit.
 
+Step 4 uses the exact layer-0 placement printed by the README: `5,6,5,7,8,4,3,4,10,9,10,2,0,1,11,1`. Two consecutive physical slots form one GPU. Their loads are `121.5,86.5,125,113,147.5,131.5,156,152`, still summing to 1,033. `balanced_packing` places the heaviest remaining replica on the lightest GPU with a free slot, and every GPU holds exactly two. The range 86.5–156 shows that equal replica counts do not imply equal estimated loads, let alone equal timings. Sources: `README.md:51-60` and `eplb.py:115-128` at the same pinned commit.
+
 Further reading: [DeepSeek EPLB algorithm and example](https://github.com/deepseek-ai/EPLB/tree/d52c72d5b2f2fb4c41afbf8eb21366820239913d) and [zero-to-sglang Part III Chapter 4: Scaling Out](https://zero-to-sglang.datawhale.cc/eng/part3/Chapter4_Scaling-Out.html).
 
 </details>
@@ -31,6 +33,8 @@ Further reading: [DeepSeek EPLB algorithm and example](https://github.com/deepse
 第 2 步使用四组连续的三个 expert。各组负载为 G0 = 262、G1 = 330、G2 = 116、G3 = 325。因为 `4 % 2 = 0`，EPLB 进入 hierarchical 分支。`balanced_packing` 每次把最重未装组放到较轻且有空位的节点：G1 → N0、G3 → N1、G0 → N1、G2 → N0。N0 得到 G1+G2 = 446；N1 得到 G3+G0 = 587。两节点的组数相同，负载不同。来源：同一固定仓库的 `README.md:15-31` 与 `eplb.py:14-48,89-108,148-156`。
 
 第 3 步在节点内分别复制，不是一次全局复制。N0 依次复制 E5、E4；N1 依次复制 E10、E1。选择分数是 `weight ÷ logcnt`，`logcnt` 从 1 开始，每复制一次加一。E5、E10 的每份负载分别变为 `165 ÷ 2 = 82.5` 和 `183 ÷ 2 = 91.5`。第二轮中，N0 上 E4 的 104 大于 82.5；N1 上 E1 的 132 大于 91.5、90 和 86。E4、E1 的每份负载分别为 52 和 66。规划器现在有 `12 + 4 = 16` 份物理副本。均分只是摆放时的估计，不保证后续 token 路由也均分。来源：同一固定提交的 `eplb.py:51-76,110-118`。
+
+第 4 步使用 README 输出的第 0 层布局：`5,6,5,7,8,4,3,4,10,9,10,2,0,1,11,1`。连续两个物理槽位组成一张 GPU。各卡负载为 `121.5,86.5,125,113,147.5,131.5,156,152`，总和仍为 1,033。`balanced_packing` 每次把最重剩余副本放到较轻且有空位的 GPU，每张恰好两份。86.5–156 的范围说明副本数相同不代表估计负载相同，更不代表耗时相同。来源：同一固定提交的 `README.md:51-60` 与 `eplb.py:115-128`。
 
 延伸阅读：[DeepSeek EPLB 算法与例子](https://github.com/deepseek-ai/EPLB/tree/d52c72d5b2f2fb4c41afbf8eb21366820239913d)；[zero-to-sglang 第 3 部分第 4 章：横向扩展](https://zero-to-sglang.datawhale.cc/ch/part3/%E7%AC%AC4%E7%AB%A0_%E6%A8%AA%E5%90%91%E6%89%A9%E5%B1%95.html)。
 

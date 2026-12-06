@@ -5,7 +5,7 @@
   import type { NavLink } from '../../chapters';
   import { lang } from '../../i18n';
   import type { Deep } from '../../deep';
-  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT } from '../../ml-sys/numbers';
+  import { EPLB_WEIGHT as LOADS, EPLB_CONFIG as C, EPLB_TOTAL_LOAD as TOTAL, EPLB_AVERAGE_LOAD as AVERAGE, EPLB_IDEAL_GPU_LOAD as IDEAL, EPLB_HOTTEST_LOAD as HOT, EPLB_HOTTEST_EXPERT as HOT_ID, EPLB_HOTTEST_RATIO as HOT_RATIO, EPLB_GROUP_EXPERTS as GROUP_EXPERTS, EPLB_GROUP_LOADS as GROUP_LOADS, EPLB_GROUP_ORDER as GROUP_ORDER, EPLB_GROUP_NODE as GROUP_NODE, EPLB_NODE_GROUPS as NODE_GROUPS, EPLB_NODE_LOADS as NODE_LOADS, EPLB_NODE_EXPERTS as NODE_EXPERTS, EPLB_NODE_COPY_ROUNDS as NODE_COPY_ROUNDS, EPLB_LOGCNT as LOGCNT, EPLB_GPU_REPLICAS as GPU_REPLICAS } from '../../ml-sys/numbers';
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -36,6 +36,15 @@
     footZh: '节点内 6 → 8 复制 · 规划时用 weight ÷ logcnt 平分。',
     mobileFoot: '6 → 8 per node · weight ÷ logcnt.', mobileFootZh: '每节点 6 → 8 · weight ÷ logcnt。',
     phaseCount: 4, desktopH: 700, phoneH: 940,
+  }, {
+    caption: 'Every GPU gets two replicas; their loads range from 86.5 to 156.',
+    captionZh: '每张 GPU 放两份。负载从 86.5 到 156。',
+    title: 'Pack two replicas onto each GPU', titleZh: '每张 GPU 装两份副本',
+    mobileTitle: 'Two replicas per GPU', mobileTitleZh: '每卡两份副本',
+    foot: 'Greedy balanced packing · equal replica counts, not equal loads or timings.',
+    footZh: '贪心平衡装箱 · 副本数相同，负载和耗时不必相同。',
+    mobileFoot: 'Greedy packing · counts, not timings.', mobileFootZh: '贪心装箱 · 数量，不是耗时。',
+    phaseCount: 10, desktopH: 700, phoneH: 950,
   }];
   let step = $state(0);
   $effect(() => {
@@ -58,7 +67,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -81,6 +90,8 @@
   const cur = $derived(steps[step]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.phoneH : cur.desktopH);
+  const minGpuLoad = Math.min(...GPU_REPLICAS.map((gpu) => gpu.total));
+  const maxGpuLoad = Math.max(...GPU_REPLICAS.map((gpu) => gpu.total));
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={cur.phaseCount - 1}>
@@ -179,6 +190,31 @@
         {/each}
         <text data-replica-total x={W / 2} y={phone ? 850 : 595} text-anchor="middle" class="result" opacity={phase >= 3 ? 1 : 0}>12 logical + 4 copies = 16 physical</text>
         <text x={W / 2} y={phone ? 895 : 645} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('Which two replicas belong on each GPU?', '每张 GPU 应该放哪两份副本？')}</text>
+      {/if}
+
+      {#if step === 3}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('replica load = weight ÷ logcnt · p = slot', '每份负载 = weight ÷ logcnt · p = 槽位') : t('replica load = weight ÷ logcnt · p = physical replica slot', '每份负载 = weight ÷ logcnt · p = 物理副本槽位')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('Heaviest next → lightest GPU with a free slot', '下份最重 → 有空位的最轻 GPU') : t('Greedy rule: heaviest remaining replica → lightest GPU with a free slot', '贪心规则：最重剩余副本 → 有空位的最轻 GPU')}</text>
+        <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {t('newly packed GPU · two replicas each', '新装好的 GPU · 每卡两份')}</text>
+        {#each GPU_REPLICAS as gpu}
+          {@const x = (phone ? 18 : 30) + (gpu.gpu % (phone ? 2 : 4)) * (phone ? 138 : 170)}
+          {@const y = 140 + Math.floor(gpu.gpu / (phone ? 2 : 4)) * (phone ? 145 : 185)}
+          {@const visible = phase > gpu.gpu}
+          <rect x={x} {y} width={phone ? 126 : 155} height={phone ? 130 : 165} rx="8" fill="var(--bg)" stroke={visible ? 'var(--accent)' : 'var(--line)'} stroke-dasharray={visible ? undefined : '4 3'} />
+          {#if !visible}<text x={x + 10} y={y + 26} class="tiny strong">GPU{gpu.gpu} · p{gpu.slots[0]},p{gpu.slots[1]}</text>{/if}
+          <g data-gpu-card={gpu.gpu} data-total={gpu.total} opacity={visible ? 1 : 0} class="reveal">
+            <rect x={x + 1} y={y + 1} width={phone ? 124 : 153} height={phone ? 128 : 163} rx="7" fill="var(--accent-soft)" />
+            <text x={x + 10} y={y + 26} class="tiny strong">GPU{gpu.gpu} · p{gpu.slots[0]},p{gpu.slots[1]}</text>
+            <text x={x + 10} y={y + (phone ? 54 : 64)} class="small strong">{gpu.experts.map((expert) => `E${expert}`).join(' + ')}</text>
+            <text x={x + 10} y={y + (phone ? 79 : 96)} class="tiny">{gpu.loads.map((load) => Number(load.toFixed(1))).join(' + ')}</text>
+            <text x={x + 10} y={y + (phone ? 108 : 137)} class="result">= {Number(gpu.total.toFixed(1))}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 9 ? 1 : 0} class="reveal">
+          <text data-gpu-total x={W / 2} y={phone ? 770 : 565} text-anchor="middle" class="result">Σ {t('GPU loads', 'GPU 负载')} = {TOTAL} · {t('ideal', '理想')} = {IDEAL.toFixed(1)}</text>
+          <text data-gpu-range x={W / 2} y={phone ? 810 : 610} text-anchor="middle" class="small strong">{t('actual range', '实际范围')} = {minGpuLoad}–{maxGpuLoad} · {t('greedy, not optimal', '贪心结果，不保证最优')}</text>
+          <text x={W / 2} y={phone ? 860 : 650} text-anchor="middle" class="small">{t('How does the code record this layout?', '代码怎样记录这张布局？')}</text>
+        </g>
       {/if}
 
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>

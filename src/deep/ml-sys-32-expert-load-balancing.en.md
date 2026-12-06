@@ -112,3 +112,45 @@ The hierarchical function calls `replicate_experts` independently for the two no
 Step 4 packs the resulting sixteen replicas, two per GPU, and recomputes each GPU's total estimated load.
 
 Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `eplb.py:51-76,110-118`.
+
+## Step 4 · Pack two replicas onto each GPU
+
+**One sentence.** The public placement puts two replicas on every GPU, with estimated loads from 86.5 to 156.
+
+### On the stage
+
+- Each `p` is a physical replica slot. Two consecutive slots form one GPU's card, so the sixteen slots become eight GPUs.
+- The packing rule sorts replicas by estimated load and places the heaviest remaining replica in the lightest GPU that still has a free slot. Every GPU receives exactly two.
+- The cards appear one by one. Each shows its two logical-expert IDs, their per-replica estimates and the sum.
+- The final range is 86.5–156 against the ideal equal share of 129.125. The eight sums still total 1,033. This greedy placement balances loads; it does not guarantee an optimal or equal result.
+
+### Formula and symbols
+
+$$L_g=\sum_{p\in g}\frac{w_{\mathrm{phy2log}[p]}}{c_{\mathrm{phy2log}[p]}}$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $p$ | Physical replica slot | p0–p15 after replication |
+| $g$ | One GPU | Two consecutive physical slots per GPU |
+| $\mathrm{phy2log}[p]$ | Logical-expert ID in slot $p$ | The public placement map |
+| $c_e$ | Replica count of logical expert $e$ | Step 3's `logcnt` |
+| $L_g$ | Estimated load on GPU $g$ | Sum of its two per-replica estimates |
+
+### The numbers on the stage
+
+- GPU0: E5+E6 = `82.5 + 39 = 121.5`; GPU1: E5+E7 = `82.5 + 4 = 86.5`.
+- GPU2: E8+E4 = `73 + 52 = 125`; GPU3: E3+E4 = `61 + 52 = 113`.
+- GPU4: E10+E9 = `91.5 + 56 = 147.5`; GPU5: E10+E2 = `91.5 + 40 = 131.5`.
+- GPU6: E0+E1 = `90 + 66 = 156`; GPU7: E11+E1 = `86 + 66 = 152`.
+
+$$121.5+86.5+125+113+147.5+131.5+156+152=1{,}033$$
+
+### Background
+
+The code computes `tokens_per_phy = (tokens_per_mlog / mlogcnt).gather(-1, phy2mlog)` and calls `balanced_packing` within each node. The map above is the exact layer-0 `phy2log` printed by the README, not a new placement invented for the tutorial.
+
+### Next
+
+Step 5 reads `phy2log`, `log2phy` and `logcnt` as three descriptions of this same placement.
+
+Sources: `deepseek-ai/EPLB@d52c72d5b2f2fb4c41afbf8eb21366820239913d`, `README.md:51-60`, `eplb.py:115-128`.
