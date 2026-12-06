@@ -111,19 +111,20 @@ Not on the stage: the slow-call traces — the app logs helper calls slower than
 
 The whole map: which stations carry which tags, and what stays open.
 
-## Step 6 · The whole book: what each proves
+## Step 6 · The whole book: what has evidence
 
-> **In one line:** Every station carries code tests, recognition carries the sample evaluations, the human parts carry the real-Mac checks — and the open band keeps what none of them proves on the map.
+> **In one line:** Every station carries code tests and recognition carries the sample evaluations; the manual documents the human parts but this book did not run them, and the open band keeps what none of these proves on the map.
 
 ### On the stage
 
-- The six-station route. Blue TEST tags land on every station; an amber SAMPLE tag lands on SOUND → WORDS; dark REAL tags land on YOU PRESS, HELPER and YOU SEE TEXT. The legend ties each colour to its step.
+- The six-station route. Blue TEST tags land on every station; an amber SAMPLE tag lands on SOUND → WORDS; dashed MANUAL tags land on YOU PRESS, HELPER and YOU SEE TEXT.
+- A solid tag is evidence shown in this book; a dashed MANUAL tag is documented in the manual and not run here, so it is not evidence of passed behavior.
 - The dashed STILL OPEN band: noisy rooms, real voices and accents (the eval doc's own not-measured list); meetings with more than 4 speakers (Ch. 14 Step 6); your Mac, your apps and your way of talking, together.
-- The closing lines: code says what it does; samples say how well on those recordings; real-Mac checks cover the human parts — the open parts stay on the map.
+- The closing lines: code says what it does; samples say how well on those recordings; the manual lists the human parts but this book did not run them, so they stay open.
 
 ### The tags, station by station
 
-A tag means this book showed pinned evidence at that station, not complete coverage. TEST sits on every station because each station's package holds test files at the pinned tree: hotkey (`internal/hotkey`), helper (`internal/helper`), recognition (`internal/asr`, `internal/omni`), tidy words (`internal/llm`, `internal/compose`), delivery (`internal/deliver`) and saving (`internal/store`, `internal/session`). SAMPLE sits on recognition: the ASR eval set (Step 3) and the multi-speaker samples (Ch. 14 Step 6) both score it; the tidy-words evaluations are the retired record from Step 3, so that station keeps no sample tag. REAL sits where the manual list is the only instrument: the key listener and permission dialogs (YOU PRESS, HELPER) and the real front window (YOU SEE TEXT).
+A solid tag means this book showed pinned evidence at that station, not complete coverage; a dashed MANUAL tag means the manual documents the topic and this book did not run it. TEST sits on every station because each station's package holds test files at the pinned tree: hotkey (`internal/hotkey`), helper (`internal/helper`), recognition (`internal/asr`, `internal/omni`), tidy words (`internal/llm`, `internal/compose`), delivery (`internal/deliver`) and saving (`internal/store`, `internal/session`). SAMPLE sits on recognition: the ASR eval set (Step 3) and the multi-speaker samples (Ch. 14 Step 6) both score it; the tidy-words evaluations are the retired record from Step 3, so that station keeps no sample tag. MANUAL sits where the manual list is the only instrument: the key listener and permission dialogs (YOU PRESS, HELPER) and the real front window (YOU SEE TEXT). That list was not run for this book, so those tags stay dashed and the human parts stay in the open band.
 
 The open band quotes sources, not guesses: the eval doc's not-measured list names noise, real voices, accents, microphone recordings and sessions through the helper's real capture (`Voxt/docs/eval.md`, last section); the multi-speaker doc leaves more than 4 speakers, real meeting audio, live paths and long audio unproven (`Voxt/docs/MTDEvaluation.zh-CN.md`). One layer the stage does not draw: merge, beta and stable are release states, not evidence — a merged change still owes its real-app acceptance, which is why every performance number in this book carries its measurement status where it appears; the public stable and beta states live in this page's “What this chapter leaves out, and why”.
 

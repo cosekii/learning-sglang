@@ -47,8 +47,8 @@
     caption: 'The diary keeps keys out. Normal log lines take recognized text only if text logging is on.',
     captionZh: '日记不让钥匙进来。正常的日志行要打开文字记录才记识别文字。',
   }, {
-    caption: 'Every station has tests; samples cover recognition; a real Mac covers the human parts. The rest is still open.',
-    captionZh: '每站都有测试，样本覆盖识别，真机覆盖人的部分。剩下的仍是空白。',
+    caption: 'Every station has tests; samples cover recognition. The manual covers the human parts but was not run; the rest stays open.',
+    captionZh: '每站都有测试，样本覆盖识别。手册覆盖人的部分，但没跑；其余仍是空白。',
   }];
   const ariaLabels = [{
     en: 'The picture builds in order: chapter 15\'s question about evidence, then the book\'s six-station route from you press to save text. Three tag cards appear one at a time — code test, the app checks itself; sample eval, fixed recordings scored; real check, a person on a real Mac — and as each card appears, its coloured dot lands on the question bar. A last line lists the chapter\'s six steps.',
@@ -66,8 +66,8 @@
     en: 'The picture builds in order: a log panel where three lines arrive, the rule that the newest 2,000 lines stay in memory, three log files each capped at 5 MB, an authorization line that lands whole and is then struck through as the redaction lands, the rule that keys and tokens never reach the log and normal result lines carry recognized or generated text only when text logging is on (a malformed text frame from a remote speech provider can still put up to 200 bytes of its text into a warning line, even with logging off), and a diagnostics bundle. Its diagnostics.txt holds no words you said; its logs follow the text-logging switch; its settings.json can independently hold text you saved, such as the speech context, dictionary notes or a recognition prompt, so the zip is not word-free even with logging off. The last state shows the logs carrying words when text logging is on. The prefilled issue cuts only the diagnostics to 5,000 bytes, then adds its headings and a code fence.',
     zh: '画面按顺序形成：一个日志面板到达三行，出现最新 2,000 行留在内存的规则，三个各不超过 5 MB 的日志文件，一条授权行先完整落下、随后删除线落在它上面，还有钥匙和令牌永远进不了日志、正常的日志行只在打开文字记录时才带上识别或生成的文字（远端语音服务返回异常的文本帧时，就算文字记录关着，最多 200 字节的文字仍会作为警告进日志）；然后是一个诊断包：diagnostics.txt 不含你说的话，日志跟着文字记录开关，settings.json 则可能独立存着你写过的文字，比如语音上下文、词典备注或识别提示词——所以就算文字记录关着，诊断包也不是完全没字。最后一相显示打开文字记录时日志带上你的话。预填 issue 只把诊断裁到 5,000 字节，再加标题和代码围栏。',
   }, {
-    en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, dark real-check tags land on you press, helper and you see text. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, the open parts stay on the map.',
-    zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，深色真机标签落到你按一下、helper 和看到文字。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，空白留在图上。',
+    en: 'The picture builds in order: the six-station route, then blue test tags land on every station, an amber sample tag lands on sound to words, and dashed manual tags land on you press, helper and you see text. A solid tag is evidence shown here; a dashed tag is documented in the manual and not run. A dashed band lists what stays open: noisy rooms and real voices, more than four speakers, your Mac with your apps. A closing line says code says what it does, samples say how well on those recordings, and the manual\'s human parts stay open because this book did not run them.',
+    zh: '画面按顺序形成：六站路线，蓝色测试标签落到每一站，琥珀色样本标签落到声音变文字，虚线的「手册」标签落到你按一下、helper 和看到文字。实心标签是这里展示过的证据；虚线标签是手册有记录、但没跑。一条虚线带列出仍空白的：噪声房间和真人嗓音、超过四人的会议、你的 Mac 和你的 app。收束行说：代码说清了做什么，样本说清了那些录音上的成绩，手册里人的部分因为本书没跑，仍留在空白里。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -87,7 +87,7 @@
   const H = $derived((phone ? [700, 660, 640, 560, 700, 780] : [470, 460, 470, 430, 520, 530])[step]);
   const LP_PHONE = [664, 624, 604, 528, 664, 744];
 
-  const PHASE_COUNTS = [6, 6, 5, 5, 7, 6];
+  const PHASE_COUNTS = [6, 6, 5, 8, 7, 6];
   const PHASE_MS = 900;
   const REST_MS = 2200;
   let phase = $state(0);
@@ -101,6 +101,7 @@
     const run = () => {
       phase = 0;
       for (let i = 1; i < count; i++) timers.push(setTimeout(() => (phase = i), i * PHASE_MS));
+      if (s === 3) return; // a documented list: one-shot reveal, not a mechanism loop
       const ms = count * PHASE_MS + REST_MS;
       timers.push(setTimeout(run, ms));
       nextLap(ms);
@@ -112,14 +113,14 @@
     [{ x: 13, y: 60, w: 274, h: 60 }, { x: 13, y: 140, w: 274, h: 150 }, { x: 13, y: 326, w: 274, h: 86 }, { x: 13, y: 428, w: 274, h: 86 }, { x: 13, y: 530, w: 274, h: 86 }, { x: 13, y: 612, w: 274, h: 50 }],
     [{ x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 60, w: 274, h: 330 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 406, w: 274, h: 90 }, { x: 13, y: 512, w: 274, h: 90 }],
     [{ x: 13, y: 60, w: 274, h: 190 }, { x: 13, y: 266, w: 274, h: 50 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 352, w: 274, h: 120 }, { x: 13, y: 490, w: 274, h: 90 }],
-    [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 240 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
+    [{ x: 13, y: 60, w: 274, h: 70 }, { x: 13, y: 146, w: 274, h: 54 }, { x: 13, y: 208, w: 274, h: 54 }, { x: 13, y: 270, w: 274, h: 54 }, { x: 13, y: 332, w: 274, h: 54 }, { x: 13, y: 398, w: 274, h: 44 }, { x: 13, y: 446, w: 274, h: 40 }, { x: 13, y: 492, w: 274, h: 40 }],
     [{ x: 13, y: 60, w: 274, h: 130 }, { x: 13, y: 206, w: 274, h: 40 }, { x: 13, y: 262, w: 274, h: 90 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 368, w: 274, h: 120 }, { x: 13, y: 504, w: 274, h: 140 }, { x: 13, y: 504, w: 274, h: 140 }],
     [{ x: 13, y: 60, w: 274, h: 340 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 60, w: 274, h: 400 }, { x: 13, y: 440, w: 274, h: 190 }, { x: 13, y: 646, w: 274, h: 80 }],
   ] : [
     [{ x: 20, y: 62, w: 680, h: 40 }, { x: 30, y: 116, w: 660, h: 70 }, { x: 20, y: 222, w: 213, h: 118 }, { x: 253, y: 222, w: 213, h: 118 }, { x: 487, y: 222, w: 213, h: 118 }, { x: 20, y: 366, w: 680, h: 60 }],
     [{ x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 20, y: 66, w: 350, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 390, y: 66, w: 310, h: 250 }, { x: 20, y: 336, w: 680, h: 96 }],
     [{ x: 20, y: 66, w: 680, h: 130 }, { x: 20, y: 212, w: 680, h: 56 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 284, w: 680, h: 108 }, { x: 20, y: 390, w: 680, h: 46 }],
-    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 680, h: 170 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
+    [{ x: 20, y: 66, w: 680, h: 54 }, { x: 20, y: 136, w: 330, h: 78 }, { x: 370, y: 136, w: 330, h: 78 }, { x: 20, y: 222, w: 330, h: 78 }, { x: 370, y: 222, w: 330, h: 78 }, { x: 20, y: 312, w: 680, h: 32 }, { x: 20, y: 338, w: 680, h: 32 }, { x: 20, y: 362, w: 680, h: 32 }],
     [{ x: 20, y: 66, w: 680, h: 104 }, { x: 20, y: 186, w: 680, h: 34 }, { x: 20, y: 230, w: 680, h: 70 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 312, w: 680, h: 66 }, { x: 20, y: 394, w: 680, h: 100 }, { x: 20, y: 394, w: 680, h: 100 }],
     [{ x: 30, y: 96, w: 660, h: 130 }, { x: 30, y: 96, w: 660, h: 160 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 30, y: 96, w: 660, h: 190 }, { x: 20, y: 296, w: 680, h: 110 }, { x: 20, y: 422, w: 680, h: 60 }],
   ])[s];
@@ -334,6 +335,7 @@
             { name: 'THE KEY LISTENER', nameZh: '按键监听', note: 'a real finger presses', noteZh: '真的手指按下去' },
             { name: 'READING OTHER APPS', nameZh: '读别的 app', note: 'the real front window', noteZh: '真实的前台窗口' },
           ] as item, i}
+            {#if phase >= i + 1}
             {@const x = phone ? 13 : 20 + (i % 2) * 350}
             {@const y = phone ? 146 + i * 62 : 136 + Math.floor(i / 2) * 86}
             <rect {x} {y} width={phone ? 274 : 330} height={phone ? 54 : 78} rx="10" fill="var(--bg)" stroke="var(--fg)" />
@@ -342,9 +344,10 @@
             <text x={x + (phone ? 206 : 264)} y={y + 28} text-anchor="middle" class="tagpill" fill="var(--accent)">{t('IN THE MANUAL', '写进手册')}</text>
             <text x={x + 16} y={y + (phone ? 44 : 48)} class="detail">{t(item.note, item.noteZh)}</text>
             {#if !phone}<text x={x + 16} y={y + 66} class="detail">{t('automation cannot fake it', '自动化伪造不了')}</text>{/if}
+            {/if}
           {/each}
         {/if}
-        {#if phase >= 2}
+        {#if phase >= 5}
           {#if phone}
             <text x="30" y="408" class="detail" fill="var(--muted)">{t('documented · not run here:', '写进文档 · 这里没跑：')}</text>
             <text x="30" y="428" class="detail" fill="var(--muted)">{t('this book did not run the manual', '本书没有跑这份清单')}</text>
@@ -352,7 +355,7 @@
             <text x="40" y="326" class="detail" fill="var(--muted)">{t('documented · not run here: this book did not run the manual', '写进文档 · 这里没跑：本书没有跑这份清单')}</text>
           {/if}
         {/if}
-        {#if phase >= 3}
+        {#if phase >= 6}
           {#if phone}
             <text x="30" y="456" class="detail">{t('a fake helper crashes on cue (Step 2);', '假 helper 能按指令崩溃（第 2 步）；')}</text>
             <text x="30" y="476" class="detail">{t('a real key press exists only on a real Mac', '真的按键只存在于真 Mac 上')}</text>
@@ -360,7 +363,7 @@
             <text x="40" y="352" class="detail">{t('a fake helper crashes on cue (Step 2); a real key press exists only on a real Mac', '假 helper 能按指令崩溃（第 2 步）；真的按键只存在于真 Mac 上')}</text>
           {/if}
         {/if}
-        {#if phase >= 4}
+        {#if phase >= 7}
           {#if phone}
             <text x="30" y="502" class="detail">{t('mac-e2e.sh and mac-regress.sh run parts', 'mac-e2e.sh 和 mac-regress.sh')}</text>
             <text x="30" y="522" class="detail">{t('of the list — still on a real Mac', '跑清单的一部分 —— 仍在真 Mac 上')}</text>
@@ -423,8 +426,8 @@
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: logs.go; settings_about_controller.go.', '出处：logs.go；settings_about_controller.go。')}</text>
       {:else if step === 5}
-        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE WHOLE BOOK · WHAT EACH PROVES', '整本书 · 各证各的')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('a tag means: this book showed pinned evidence there', '标签表示：本书在这里展示过钉住的证据')}</text>
+        <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('THE WHOLE BOOK · WHAT HAS EVIDENCE', '整本书 · 哪里有证据')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{phone ? t('solid = evidence; dashed = manual, not run', '实心 = 证据；虚线 = 手册，没跑') : t('solid = evidence shown here; dashed = in the manual, not run', '实心 = 这里展示过证据；虚线 = 手册有，没跑')}</text>
         {#if phone}
           {#each route as station, i}
             {@const y = 60 + i * 56}
@@ -439,8 +442,8 @@
               <text x="225" y={y + 28} text-anchor="middle" class="tagpill" fill="var(--gen)">SAMPLE</text>
             {/if}
             {#if phase >= 3 && stationTags[i].real}
-              <rect x="198" y={y + 13} width="44" height="22" rx="7" fill="var(--bg)" stroke="var(--fg)" />
-              <text x="220" y={y + 28} text-anchor="middle" class="tagpill" fill="var(--fg)">REAL</text>
+              <rect x="198" y={y + 13} width="52" height="22" rx="7" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+              <text x="224" y={y + 28} text-anchor="middle" class="tagpill" fill="var(--muted)">{t('MANUAL', '手册')}</text>
             {/if}
           {/each}
           {#if phase >= 1}
@@ -466,8 +469,8 @@
               <text x={x + 50} y="213" text-anchor="middle" class="tagpill" fill="var(--gen)">SAMPLE</text>
             {/if}
             {#if phase >= 3 && stationTags[i].real}
-              <rect x={x + 16} y={stationTags[i].sample ? 226 : 198} width="68" height="22" rx="7" fill="var(--bg)" stroke="var(--fg)" />
-              <text x={x + 50} y={stationTags[i].sample ? 241 : 213} text-anchor="middle" class="tagpill" fill="var(--fg)">REAL</text>
+              <rect x={x + 14} y={stationTags[i].sample ? 226 : 198} width="72" height="22" rx="7" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="4 3" />
+              <text x={x + 50} y={stationTags[i].sample ? 241 : 213} text-anchor="middle" class="tagpill" fill="var(--muted)">{t('MANUAL', '手册')}</text>
             {/if}
           {/each}
           {#if phase >= 1}
@@ -475,8 +478,8 @@
             <text x="48" y="273" class="detail">{t('CODE TEST · every station (Step 2)', '代码测试 · 每一站（第 2 步）')}</text>
             <rect x="270" y="262" width="12" height="12" rx="4" fill="var(--gen)" />
             <text x="288" y="273" class="detail">{t('SAMPLE EVAL · recognition (Step 3)', '样本评测 · 识别（第 3 步）')}</text>
-            <rect x="510" y="262" width="12" height="12" rx="4" fill="var(--fg)" />
-            <text x="528" y="273" class="detail">{t('REAL · the human parts (Step 4)', '真机 · 人的部分（第 4 步）')}</text>
+            <rect x="510" y="262" width="12" height="12" rx="4" fill="var(--bg)" stroke="var(--muted)" stroke-dasharray="3 2" />
+            <text x="528" y="273" class="detail">{t('MANUAL · not run (Step 4)', '手册 · 没跑（第 4 步）')}</text>
           {/if}
         {/if}
         {#if phase >= 4}
@@ -501,10 +504,10 @@
           {#if phone}
             <text x={W / 2} y="666" text-anchor="middle" class="cut">{t('code says what it does;', '代码说清了做什么；')}</text>
             <text x={W / 2} y="690" text-anchor="middle" class="cut">{t('samples say how well on them;', '样本说清了那些录音的成绩；')}</text>
-            <text x={W / 2} y="714" text-anchor="middle" class="cut">{t('the open parts stay on the map', '空白留在图上')}</text>
+            <text x={W / 2} y="714" text-anchor="middle" class="cut">{t('manual parts not run, still open', '手册部分没跑，仍是空白')}</text>
           {:else}
             <text x={W / 2} y="452" text-anchor="middle" class="cut">{t('code says what it does · samples say how well on those recordings', '代码说清了做什么 · 样本说清了那些录音上的成绩')}</text>
-            <text x={W / 2} y="478" text-anchor="middle" class="cut">{t('real-Mac checks cover the human parts — the open parts stay on the map', '真机检查覆盖人的部分 —— 空白留在图上')}</text>
+            <text x={W / 2} y="478" text-anchor="middle" class="cut">{t('the manual lists the human parts but did not run them — they stay open', '手册列了人的部分但没跑 —— 仍是空白')}</text>
           {/if}
         {/if}
         <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Sources: eval.md; MTDEvaluation; manual-test.md.', '出处：eval.md、MTDEvaluation、manual-test。')}</text>
@@ -512,7 +515,9 @@
       {#if focus}
         <rect class="motion-focus" x={focus.x - 4} y={focus.y - 4} width={focus.w + 8} height={focus.h + 8} rx="10" fill="none" stroke="var(--eos)" stroke-width="3" />
       {/if}
-      <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
+      {#if step !== 3}
+        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? LP_PHONE[step] : 20} />
+      {/if}
     </svg>
   </div>
   <StepControls {step} total={steps.length} caption={cur.caption} captionZh={cur.captionZh}
