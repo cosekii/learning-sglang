@@ -8012,3 +8012,17 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理与复看**：自起 dev server 在 4746，收尾停止；审计脚本关闭自起的 headless Chrome；删除本轮生成的 `http:/` 残留。代表图：`.bot/out/voxt27-audit/s1-en-desktop-direct-final.png`、`s4-en-desktop-direct-final.png`、`s4-zh-390-direct-final.png`；本地地址：`http://localhost:4321/learning-sglang/voxt/ch/browser-front-tab/`。
 
 **本轮总结（≤5 行）**：lane d 继续 Voxt 27 草稿：README 恢复第 25 章草稿行并保留 27；帧时间改为「20 帧里 19 帧 ≤ 17.5 毫秒」并保留三次采样；代价面板改为 `OFF vs ON + URL RETRIES` 并写明差含读地址；drawer 审计在按 Tab 前先断言焦点已进入面板。临时 `ready:true` 树 build 92 页、transcript `62ecec00…`、readability／deep-check 27／zh-check／mobile 全过，舞台 24 entries／48 状态与 drawer 32 状态均 `failures=[]`。本章仍 `ready:false`，视觉 R6／#4／#5 待有图像能力的复审；截图 `.bot/out/voxt27-audit/s4-zh-390-direct-final.png`，本地 `http://localhost:4321/learning-sglang/voxt/ch/browser-front-tab/`。
+
+
+## 2026-12-05 · lane d · Voxt 04／09／24／11 复审修正
+
+- **触发与范围**：按 direction.md 的 lane d 顺序，先修 **Voxt-61→62（04/6）**，再回 **Voxt-57→58（09/9）→Voxt-60（24/4）→Voxt-59（11/6）**。开始 HEAD＝`662061a9`，结束时 `origin/tutorials`＝`7427a8b7`，工作树干净。四个提交：`d24fb384`（04）、`d626594c`（09）、`396f2830`（24）、`7427a8b7`（11）。只改这四个 Voxt 章的目标组件、双语 deep、README 级 MDX 与生成 transcript；第 1 本受保护英文、其他书与 `.bot/memory/` 未动。复审 verdict 不由本线关闭，四周后等固定复审。
+- **Voxt-61／62（04/6）**：舞台不再写 `preview's 3 s kept`／「没有新声音要解码」。3 秒录音凑不满一个 8 秒编码窗口，Final 仍重新解码声音，只把预览文字当作待核对的猜测；`535→290 ms` 明确标成 #4589 的 93 段 2–38 秒无词典均值，不是这个 3 秒例子。caption／ARIA／双语 deep 同步；Ch.16 覆盖矩阵把 **#4589 与 #4650 放 shown、#4707 改 named only**（realtime 分段定稿，不是默认 Final），分类计数仍 5／93／48／0。deep 补 `qwen3_asr_transcriber.cpp:335-468,534-629`、`qwen3_asr_model.cpp:274-278`、`audio.h:15` 的 8 秒窗口与 guess 核对出处。
+- **Voxt-57／58（09/9）**：把成功与失败拆成两相。成功末相：三条记录虚线、db 动作完成、三段录音全删、`Deleted 3 entries` toast。随后另起失败分支：记录已删、db 已空，但一段录音删不掉，toast 改为 `Could not clear the history`；`If the rewrite fails…` 不再与成功清单或错误 toast 同屏。压缩失败只记日志，写进舞台脚注（`WAL = write-ahead log · a failed rewrite is only logged`）与 deep 的「In one line／On the stage」。db 框高 230→215，脚注不再压形状；重叠行删除后 1440×900 末相无文字互撞。
+- **Voxt-60（24/4）**：舞台把「首次越线只预备，之后 3 根越过 250 ms 门槛（第 4 根）」与 `gaps ≤ 300 ms` 分开写，不再用 `+3 × 100 = 300 ms` 充当 hold；deep 的 `3 × 100 ms` 标为「分格 300 ms ≥ 门槛 250 ms」。公开常量 250／300 未改。
+- **Voxt-59（11/6）**：桌面 `H` 560→525、收尾行 516→498，按高度缩放把最小可见文字从 **9.493** 提到 **10.126 CSS px**（中文 10.894）；1440×900 direct／previous 与 drawer-open 都过。其他步未改字体。
+- **机械证据**：`npm run build` **96 页**；`voxt-perf-check` 54 deep files、140 metric checks、**0 failures**。目标 transcript 全部重生成且 0 layout flags：04 八步、09 十步、24 四步、11 六步；11 的文本无变化，只改几何。`readability` 四步目标步 0 机械问题；`deep-check` 04／09／11／24 全 ok；`zh-check` 四章 all clear；`mobile ONLY=<ch> STEP=<step>` 英中在 360／390／430 px 均 no layout breaks，04/6 中文步字号门无失败。几何审计：04/6 与 09/9 的英中桌面／手机目标相无重叠、无 SVG 出界、`pageOverflow=0`；11/6 与 24/4 桌面最低 **10.126／10.131 CSS px**（中文 10.894／10.851）。
+- **边界**：本模型无图像输入，未做截图视觉冷读；R6、#4、#5 的视觉判断留给有图像能力的复审。未跑真实 Voxt、模型、上传、GPU、全站回归或主人最终验收。环境上共享 `node_modules` 的 `.vite` 在 lane 沙箱里不可写（EPERM），本轮用工作区内的 node_modules symlink 农场让 build 把缓存写回本目录；这是运行环境处理，未进提交。
+- **下一步**：不返工这四个已推批次；回 `plan-voxt` 的下一未制作步，或尚无未审修复的最老合格 P0／P1，不等审。Voxt-61／62／57／58／59／60 待协调方固定复审。
+
+**本轮总结（≤5 行）**：lane d 按 direction 修完 Voxt 04/6（3 秒示例改为预览文字猜测、Final 仍解码；535→290 标成 #4589 的 93 段 2–38 秒均值；Ch.16 改 #4589/#4650 shown、#4707 named only）、09/9（成功与录音删除失败拆相；压缩失败只记日志；脚注不再压形状）、24/4（hold 250 与 gap 300 分开）、11/6（桌面最小 9.493→10.126 CSS px）。build 96 页、perf 0 failures、四章 transcript／readability／deep-check／zh-check／mobile 全过，几何审计无重叠／出界。未做图像冷读，未跑真实 Voxt／全站回归；六项 finding 待固定复审，下一单元回 plan-voxt 或最老合格 P0/P1。
