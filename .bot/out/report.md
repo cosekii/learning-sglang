@@ -39,6 +39,21 @@
 **本轮总结（≤5 行）**：lane k2 修复 ML Systems Chapter 22 Steps 4／6 的 ML-122，同层连接 response attention→logits、最终 response mask→训练 loss，并区分工具 0 与补格 0。独立 reviewer 终审 GO，易读 12/12、0 文本冷读洞；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 82 状态、54 次相位转变、0 failures，最低 10.034 CSS px。截图在 `.bot/out/ml122-audit/`，视觉冷读未做；ML-122 不自行关闭，下一项 ML-123。
 ---
 
+## 2026-12-06 14:30 PST · lane k1 · Omni-105：Chapter 7 Step 4 把 token 上限换成逻辑 K/V GiB
+
+- **范围**：开始 HEAD 与 `origin/tutorials` 均为 `9d85865c`，工作树干净。按 direction 只修 P1 **Omni-105**，保留 `123fedd0` 与 `66c2f463` 的 CUDA IPC 和色块成果，不返工 Omni-101～104，不提前做 Omni-106～110，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；Omni-105 保持开放，等协调固定复审。
+- **来源与换算**：pinned `sglang-omni@db7cbf39ccffde7f95b81c2dcc7da1b52a5c0bb6` 的 `moss_local_h100_dp2.yaml` 给出每 replica `max_total_tokens=30000`，MOSS cookbook 给出 Qwen3-4B 的 36 层与 8 个 KV head，公开 checkpoint `language_config` 给出 `head_dim=128` 和 BF16。台上与双语 deep 同写 `36 × 8 × 128 × 2(K,V) × 2 B = 147456 B = 144 KiB/token`，所以每池 `30000 × 144 KiB = 4.119873… GiB ≈ 4.12 GiB`，两个独立池为 `8.239746… GiB ≈ 8.24 GiB`。60000 token 与 8.24 GiB 都只是两个私有池的算术和，不是单请求容量。数值全部由 `src/omni/numbers.ts` 推导。
+- **舞台与边界**：桌面末相直接列完整换算，手机保留 `2×30000=60000`、三个 CUDA IPC handle、alias、两个私有 KV 和分行算式。两种视口都解释主模型、每 head 的 128 个值、BF16 的 2 B，并写明 `max_total_tokens` 与 `kv_cache_bytes` 不能同时设置。4.12／8.24 GiB 只算主模型逻辑 K/V，不含分页对齐行、frame-local KV、graph 或请求状态；双语 deep 与 MDX 同步这些边界。手机 H 为 360，en 390 末相 controls `bottom=862.171875 < 864`。
+- **独立冷读与评分**：general reviewer 首轮 **NO-GO**，指出台上未解释 128／BF16／backbone、`≠` 未说明互斥，并发现水平 handle 未进入审计。补齐文案与探针后，次轮只指出 transcript 未重生成；两次重生成后终审 **GO，must-fix 0**，不转成协调 verdict。R1 复述为「两个副本各有 30000 个保存 key/value 的位置；每个位置占 144 KiB，所以一个池约 4.12 GiB，两池约 8.24 GiB。」作者定点 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；原十二项非视觉十项 **20/20**，#4／#5 **unrun**，不记 24/24，不改旧章分，不扩成整章 GO。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k1.mjs` **100 页**通过；既有其他章 KaTeX 中文警告保留，本步无新增警告。Chapter 7 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `3fa81aeafa99864643d22f1c5fcdfc1f8a788a697a0767caad5d341fcfdfec8a`；生成器造成的 `transcript/README.md` 无关 churn 已还原。Step 4 readability **0 机械问题**；`BOOK=omni node scripts/deep-check.mjs 07`、正确 BASE 的 zh-check、英文章级和中文 Step 4 的 360／390／430 px mobile 均通过；`git diff --check` 通过。未跑全站回归。
+- **机制与 drawer 矩阵**：`.bot/out/omni105-step4-audit/report.json` 为 **48 舞台状态＋8 drawer 状态＝56、40 次机制转变、`failures=[]`**，最低可见 SVG 字号 **10.999999885416667 CSS px**。覆盖英中桌面、英中 390 px、直接 URL／前一步入口和全部六相；逐相断言两条请求、leader 填色、三个 handle、alias、两个私有 KV、`2×30000=60000`、完整换算、互斥与作用域，另查 counter、ARIA、文字出界／重叠和实际字号。handle 从 0 变为 3 的记录已进入报告，不再漏掉零高度水平路径。drawer 覆盖英中 × 1440／360／390／430 px，检查展开、焦点、双语公式与出处、正文／KaTeX／表格／页面横溢、Escape 和焦点返回。动画 census 为本步 **M=1、S=0、F=0、X=0**。复跑：`BASE=http://localhost:4765/learning-sglang node .bot/out/omni105-step4-audit.mjs`。
+- **证据边界与剩余**：代表图 `.bot/out/omni105-step4-audit/s4-en-desktop-direct-p5.png`、`s4-zh-390-direct-p5.png`、`s4-en-390-direct-p0.png` 和 `s4-zh-390-deep.png` 已生成。当前模型读取 PNG 时明确返回无图像输入，主线程与 reviewer 均未目检，也不声称视觉通过；结论来自 pinned 公开源码、公开 checkpoint、最终 transcript、真实 DOM、逐相几何、机械门和独立文本复核。未运行真实 SGLang-Omni、公开单测、模型、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。**Omni-105 留待协调复审；下一单元按 direction 修 Omni-106，其余 Omni-107～110 尚未开始。**
+- **复看与提交**：自起 **4765** dev server 将在收尾停止。复看前运行 `npx astro dev --background --port 4765 --config .bot/out/astro-k1.mjs`，打开 `http://localhost:4765/learning-sglang/omni/ch/07-shared-gpu-budgets/?step=4`。组件、numbers、双语 deep、双语 MDX、生成 transcript 和本报告同批提交 `[k1] Convert MOSS token caps to logical KV GiB`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k1 修复 Omni Chapter 7 Step 4 的 Omni-105，用 MOSS 真实的 36 层、8 KV heads、128 和 BF16 得出 144 KiB/token，每池 4.12 GiB、两个独立池 8.24 GiB，并标明逻辑 K/V 边界。独立 reviewer 两轮返工后 GO、must-fix 0；build 100 页、transcript 两次同 SHA、readability／deep-check／zh-check／mobile 全过。矩阵 56 状态、40 次机制转变、0 failures，最低约 11 CSS px。PNG 无图像输入，视觉冷读未做；Omni-105 不自行关闭，下一项是 Omni-106。
+
+---
+
 ## 2026-12-06 13:30 PST · lane k2 · ML-121：Chapter 22 Step 4 同层交代 7<12 的三个输入
 
 - **范围**：开始 HEAD 与 `origin/tutorials` 均为 `bb4d6647d0ef9f8a7da95d94530962ae2b473bc3`，除既有未跟踪 `http:/` 外工作树干净。按 direction 只修 P1 **ML-121**，不提前做 ML-122～127，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本轮交付 **1 个作者修复材料**，关闭 finding **0**；ML-121 保持开放，等协调固定复审。

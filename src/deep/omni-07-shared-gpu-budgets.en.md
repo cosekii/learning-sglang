@@ -229,6 +229,7 @@ Step 4 replicates a serving process on one GPU. Weights can be aliased through C
 - The second phase fills the leader's three tensor boxes in place. Their storage stays on the GPU beside the leader. The third phase draws three separate arrows, one per tensor. The note says these arrows symbolize per-tensor CUDA IPC handles; they do not represent one checkpoint-wide handle. A handle lets the follower open the leader's GPU storage for that tensor.
 - The fourth phase changes every follower label from `follower` to `alias` and fills its three boxes. Each shared CUDA parameter or buffer now points to the same leader storage by assignment, not a copied checkpoint. The arrows remain visible with the explicit `alias = same W` note.
 - The fifth phase builds two separate orange KV pools, each labeled 30,000. These pools and the two request states are not aliased. The sixth phase reveals `1 W + 2 KV`, `2 W → 1 W` and the combined 60,000-token cap.
+- The same final phase converts those token caps into logical backbone K/V bytes. The main model, called the backbone, has 36 layers, eight KV heads and 128 stored values per head. Separate K and V tensors each use two bytes per value in this BF16 example, so one backbone token occupies 144 KiB. One 30,000-token pool holds 4.12 GiB, and two pools hold 8.24 GiB after rounding. These totals exclude page-alignment rows, the separate frame-local KV cache, graphs and request state.
 - The blue swatch means weights and their per-tensor CUDA IPC handles, the orange swatch means private KV, and a dashed slot means a tensor has not been loaded or aliased yet. Final phone labels retain `leader GPU`, `per-tensor CUDA IPC` and the handle symbols. W is symbolic and has no claimed GB value, so the figure shows one fewer checkpoint copy, not a fixed byte or percentage saving. CUDA graphs and sampler state also remain private but are not extra budget boxes.
 
 ### Work through the numbers
@@ -245,6 +246,18 @@ With $T=30000$ tokens per pool, the combined cap is:
 
 $$T_{all}=NT=2\times30000=60000\ \mathrm{tokens}$$
 
+For the logical backbone K/V payload, let $L=36$ be the layer count, $H_{KV}=8$ the KV-head count per layer, $d=128$ the stored values per head, and $s=2$ bytes per BF16 value. The factor two before $s$ counts K and V:
+
+$$b_{MOSS}=LH_{KV}d\times2\times s=36\times8\times128\times2\times2=147456\ \mathrm{B}=144\ \mathrm{KiB\ per\ token}$$
+
+One pool's usable token slots therefore hold:
+
+$$B_{pool}=Tb_{MOSS}=30000\times147456=4423680000\ \mathrm{B}=4.119873\ldots\ \mathrm{GiB}\approx4.12\ \mathrm{GiB}$$
+
+The two independent pools hold:
+
+$$B_{all}=NB_{pool}=2\times4423680000=8847360000\ \mathrm{B}=8.239746\ldots\ \mathrm{GiB}\approx8.24\ \mathrm{GiB}$$
+
 | Symbol | Meaning | Source |
 |---|---|---|
 | $N$ | Same-GPU serving replicas | DP2 in the MOSS example |
@@ -253,8 +266,12 @@ $$T_{all}=NT=2\times30000=60000\ \mathrm{tokens}$$
 | $S_W$ | Checkpoint copies removed | Two minus one |
 | $N_{KV}$ | Private KV pools | One for each replica |
 | $T,T_{all}$ | Per-pool and combined token caps | 30,000, and two times 30,000 |
+| $L,H_{KV},d$ | Backbone layers, KV heads per layer and values per head | Public checkpoint `language_config` |
+| $s$ | Bytes per stored K/V value | BF16 in this example: two bytes |
+| $b_{MOSS}$ | Logical backbone K/V bytes per token | $36\times8\times128\times2\times2=147456$ B |
+| $B_{pool},B_{all}$ | Logical K/V payload in one pool and across two pools | Token cap times $b_{MOSS}$ |
 
-The combined 60,000-token cap is arithmetic across independent pools, not one shared pool that gives a single request 60,000 consecutive tokens.
+The combined 60,000-token cap is arithmetic across independent pools, not one shared pool that gives a single request 60,000 consecutive tokens. The GiB totals have the same independence and count only the logical backbone K/V payload.
 
 ### Implementation details · not drawn
 
@@ -266,10 +283,19 @@ The follower builds the same module tree with dummy weights before attachment, a
 
 Weight sharing requires exactly one SGLang engine stage in the process and an explicit positive `max_total_tokens`. A follower frees dummy weights before KV profiling, so deriving its pool cap from available memory would be unstable. The planner rejects a missing cap before the leader loads a full checkpoint.
 
+The 4.12-GiB figure counts the 30,000 usable backbone slots, not every allocated byte. SGLang's K/V buffers carry one extra page of rows, and MOSS also allocates a separate frame-local KV cache whose size depends on request capacity and 13 local positions. Neither allocation is included in the stage's logical K/V conversion, so the figure does not claim a complete process-memory total.
+
 ### Boundaries and sources
 
 This step does not claim higher throughput or better scheduling; the documentation says weight sharing saves memory and does not itself improve scheduling. The leader must outlive its followers, and replicas should restart together. Architecture allowlists, private-tensor auditing, handle lifetime and graph-capture verification are outside the figure.
 
+- <code>examples/mps_dp/<wbr>configs/<wbr>moss_local_h100_dp2.yaml:5-14</code>: the MOSS Local model path and 30,000-token engine cap.
+- `docs/cookbook/moss_tts_local.md:7-14`: the Qwen3-4B backbone and its 36-layer, 32-query-head/eight-KV-head layout.
+- [Public MOSS-TTS-Local checkpoint `config.json`](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5/blob/main/config.json): `language_config.num_hidden_layers=36`, `num_key_value_heads=8`, `head_dim=128` and `dtype=bfloat16`.
+- <code>sglang_omni/models/<wbr>moss_tts_local/<wbr>sglang_model.py:47-64,101-112,155-196</code>: the runtime constructs the Qwen3 backbone from `language_config`.
+- <code>sglang_omni/scheduling/<wbr>sglang_backend/<wbr>server_args_builder.py:91-100</code>: one TP rank and one PP rank, so each replica holds all eight KV heads per layer.
+- <code>sglang_omni/scheduling/<wbr>sglang_backend/<wbr>history_cut.py:221-225</code>: the allocated K/V buffers include one extra page of rows.
+- <code>sglang_omni/models/<wbr>moss_tts_local/<wbr>local_transformer.py:132-153,169-205</code>: the separate frame-local K/V allocation and its shape.
 - <code>docs/basic_usage/<wbr>process_topology.md:234-276</code>: MOSS same-GPU DP2, the 30,000-token cap, `--weight-share on` and private follower state.
 - <code>sglang_omni/pipeline/<wbr>weight_share.py:93-133</code>: same-GPU groups and leader/follower assignment.
 - <code>sglang_omni/pipeline/<wbr>weight_share.py:182-230</code>: candidate-group collection and TP exclusion.

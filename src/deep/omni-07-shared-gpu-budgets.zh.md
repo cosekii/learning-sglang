@@ -229,6 +229,7 @@ stage worker 在 `stage_kv_cache_budget()` 里调用 stage 工厂。这个上下
 - 第二相把 leader 的三个 tensor 框原位填蓝，这些存储留在 leader 旁的 GPU 上。第三相画出三个独立箭头，每个 tensor 一个。旁边明确写箭头是逐 tensor CUDA IPC handle 的符号，不是整个 checkpoint 只有一个 handle。handle 让 follower 打开 leader 为这个 tensor 保存的 GPU 存储。
 - 第四相把每个 follower 标签从 `follower` 改成 `alias`，并填满三个框。每个共享 CUDA parameter 或 buffer 都通过赋值指向同一份 leader 存储，不是复制 checkpoint。箭头与 `alias = 同一个 W` 说明一起保留。
 - 第五相建立两个独立的橙色 KV 池，各写 30000。两个池和两条请求状态都不做 alias。第六相显示 `1 W + 2 KV`、`2 W → 1 W` 和合计 60000 token 上限。
+- 同一末相把 token 上限换成 backbone 的逻辑 K/V 字节。MOSS 主模型（叫 backbone）有 36 层，每层 8 个 KV head，每个 head 保存 128 个数。这个 BF16 例子里，K 和 V 两种 tensor 的每个数都占 2 B，所以一个 backbone token 占 144 KiB。一个 30000-token 池是 4.12 GiB，两个池四舍五入后是 8.24 GiB。这些合计不含分页对齐行、另一个 frame-local KV cache、graph 和请求状态。
 - 蓝色色块表示权重及逐 tensor CUDA IPC handle，橙色色块表示私有 KV，虚线槽表示 tensor 尚未加载或 alias。手机末相仍保留 `leader GPU`、`per-tensor CUDA IPC` 和 handle 符号。W 是符号，不对应某个声称的 GB 数，所以图只得出「少一份 checkpoint 副本」，不声称节省固定字节或百分比。CUDA Graph 和 sampler state 也保持私有，但不另画成预算方块。
 
 ### 代入图上的数
@@ -245,6 +246,18 @@ $$N_{KV}=N=2$$
 
 $$T_{all}=NT=2\times30000=60000\ \mathrm{tokens}$$
 
+计算 backbone 的逻辑 K/V 时，设层数 $L=36$，每层 KV head 数 $H_{KV}=8$，每个 head 保存 $d=128$ 个数，BF16 每个数占 $s=2$ B。$s$ 前面的 2 表示 K 和 V 两份 tensor：
+
+$$b_{MOSS}=LH_{KV}d\times2\times s=36\times8\times128\times2\times2=147456\ \mathrm{B}=144\ \mathrm{KiB\ per\ token}$$
+
+一个池的可用 token 槽位保存：
+
+$$B_{pool}=Tb_{MOSS}=30000\times147456=4423680000\ \mathrm{B}=4.119873\ldots\ \mathrm{GiB}\approx4.12\ \mathrm{GiB}$$
+
+两个独立池保存：
+
+$$B_{all}=NB_{pool}=2\times4423680000=8847360000\ \mathrm{B}=8.239746\ldots\ \mathrm{GiB}\approx8.24\ \mathrm{GiB}$$
+
 | 符号 | 是什么 | 从哪来 |
 |---|---|---|
 | $N$ | 同卡 serving replica 数 | MOSS 示例的 DP2 |
@@ -253,8 +266,12 @@ $$T_{all}=NT=2\times30000=60000\ \mathrm{tokens}$$
 | $S_W$ | 少掉的 checkpoint 副本数 | 2 减 1 |
 | $N_{KV}$ | 私有 KV 池数 | 两个 replica 各一个 |
 | $T,T_{all}$ | 每池与两池合计 token 上限 | 30000，以及 2 乘 30000 |
+| $L,H_{KV},d$ | backbone 层数、每层 KV head 数和每 head 数值个数 | 公开 checkpoint 的 `language_config` |
+| $s$ | 每个 K/V 数值的字节数 | 本例 BF16：2 B |
+| $b_{MOSS}$ | 每个 backbone token 的逻辑 K/V 字节 | $36\times8\times128\times2\times2=147456$ B |
+| $B_{pool},B_{all}$ | 每池与两池的逻辑 K/V 字节 | token 上限乘 $b_{MOSS}$ |
 
-$T_{all}=60000$ 是两个独立池上限的算术和，不是一个可让单请求连续使用 60000 token 的共享池。
+$T_{all}=60000$ 是两个独立池上限的算术和，不是一个可让单请求连续使用 60000 token 的共享池。GiB 合计也保持同样的独立性，而且只计算 backbone 的逻辑 K/V。
 
 ### 实现细节 · 未画出
 
@@ -266,10 +283,19 @@ follower 在附着前构造带 dummy 权重的同类 module tree，赋值时释�
 
 weight sharing 要求 process 中恰好一个 SGLang engine stage，并要求显式正整数 `max_total_tokens`。follower 在 KV profiling 前释放 dummy 权重，若再靠 profiler 推导 KV 上限，会把预算算得不稳定，所以启动前就拒绝缺少该上限的配置。
 
+4.12 GiB 只计算 30000 个可用 backbone 槽位，不是所有分配字节。SGLang 的 K/V buffer 还多带一页行；MOSS 另有一个 frame-local KV cache，其大小取决于请求容量和 13 个局部位置。这两部分都不在舞台的逻辑 K/V 换算里，所以本图不声称算出了完整的进程显存总账。
+
 ### 边界与出处
 
 本步不声称权重共享提高吞吐或改善调度；官方文档明确它节省显存，本身不改进调度。leader 必须比 follower 活得久，重启应成组进行。架构 allowlist、私有 tensor 审计、handle 生命周期和 graph capture 验证不在图中展开。
 
+- <code>examples/mps_dp/<wbr>configs/<wbr>moss_local_h100_dp2.yaml:5-14</code>：MOSS Local 模型路径和 engine 的 30000-token 上限。
+- `docs/cookbook/moss_tts_local.md:7-14`：Qwen3-4B backbone，以及 36 层、32 个 query head／8 个 KV head 的布局。
+- [公开 MOSS-TTS-Local checkpoint 的 `config.json`](https://huggingface.co/OpenMOSS-Team/MOSS-TTS-Local-Transformer-v1.5/blob/main/config.json)：`language_config.num_hidden_layers=36`、`num_key_value_heads=8`、`head_dim=128` 和 `dtype=bfloat16`。
+- <code>sglang_omni/models/<wbr>moss_tts_local/<wbr>sglang_model.py:47-64,101-112,155-196</code>：运行时用 `language_config` 构建 Qwen3 backbone。
+- <code>sglang_omni/scheduling/<wbr>sglang_backend/<wbr>server_args_builder.py:91-100</code>：TP 和 PP 都为 1，所以每个 replica 持有每层全部 8 个 KV head。
+- <code>sglang_omni/scheduling/<wbr>sglang_backend/<wbr>history_cut.py:221-225</code>：分配的 K/V buffer 多带一页行。
+- <code>sglang_omni/models/<wbr>moss_tts_local/<wbr>local_transformer.py:132-153,169-205</code>：独立的 frame-local K/V 分配及其形状。
 - <code>docs/basic_usage/<wbr>process_topology.md:234-276</code>：MOSS 同卡 DP2、30000 token、`--weight-share on` 和 leader/follower 的私有状态。
 - <code>sglang_omni/pipeline/<wbr>weight_share.py:93-133</code>：同卡组、最低 index leader 和 follower 角色分配。
 - <code>sglang_omni/pipeline/<wbr>weight_share.py:182-230</code>：candidate group 的收集与 TP 跳过。

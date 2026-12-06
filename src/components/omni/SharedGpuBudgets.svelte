@@ -22,6 +22,9 @@
     WEIGHT_SHARE_CHECKPOINT_COPY_COUNT, WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT,
     WEIGHT_SHARE_SAVED_CHECKPOINT_COPY_COUNT, WEIGHT_SHARE_PRIVATE_KV_POOL_COUNT,
     WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA, WEIGHT_SHARE_COMBINED_TOKEN_CAP,
+    MOSS_BACKBONE_LAYER_COUNT, MOSS_BACKBONE_KV_HEAD_COUNT, MOSS_BACKBONE_HEAD_DIM,
+    MOSS_KV_KEY_VALUE_COUNT, MOSS_KV_BYTES_PER_ELEMENT, MOSS_KV_KIB_PER_TOKEN,
+    WEIGHT_SHARE_LOGICAL_KV_GIB_PER_POOL, WEIGHT_SHARE_LOGICAL_KV_GIB_COMBINED,
     MPS_TEACHING_CLIENT_COUNT, MPS_AUTO_MIN_CLIENT_COUNT,
     MPS_LEASE_COUNT_PER_GPU, MPS_TEACHING_TP_CLIENT_COUNT,
     AUK_OFFLOAD_COMPONENTS, AUK_OFFLOAD_COMPONENT_COUNT,
@@ -90,7 +93,7 @@
     return () => query.removeEventListener('change', update);
   });
   const W = $derived(phone ? 300 : 720);
-  const H = $derived(phone ? [274, 396, 396, 350, 710, 660, 620][step] : [540, 560, 540, 540, 480, 540, 560][step]);
+  const H = $derived(phone ? [274, 396, 396, 360, 710, 660, 620][step] : [540, 560, 540, 540, 480, 540, 560][step]);
   const fractionPct = (value: number) => (value * 100).toFixed(2);
   const budgetX = $derived(phone ? 20 : 60);
   const budgetWidth = $derived(phone ? 260 : 600);
@@ -144,7 +147,7 @@
     t('one CUDA IPC handle per tensor opens that storage', '每个 tensor 各用一个 CUDA IPC handle 打开这份存储'),
     t('the follower aliases the same three tensors; no second W', 'follower 指向同样三个 tensor，没有第二份 W'),
     t('each replica builds its own KV pool', '两个副本各自建立一个 KV 池'),
-    t('count one W, then add the two private pool caps', '最后数一份 W，并加上两个私有池的上限'),
+    t('convert each private pool cap to logical K/V bytes, then add both', '把每个私有池的 token 上限换成逻辑 K/V 字节，再相加'),
   ][phase]);
   const mpsNow = $derived([
     t('read each process’s GPU placement and TP setting', '读取每个进程的 GPU 放置和 TP 设置'),
@@ -482,7 +485,7 @@
         {/if}
         {#each weightPanels as panel}
           <rect data-weight="panel" data-mode={panel.shared ? 'on' : 'off'} x={panel.x} y={panel.y} width={phone ? 270 : 325} height={phone ? (panel.shared ? 156 : 54) : 292} rx="12" fill="var(--bg)" stroke={panel.shared ? 'var(--accent)' : 'var(--line)'} stroke-width={panel.shared ? 2 : 1} />
-          <text x={panel.x + 14} y={panel.y + (phone ? (panel.shared ? 18 : 16) : 26)} class="rowlabel">weight_share = {panel.shared ? 'on' : 'off'}{panel.shared && phone ? ` · ${t('leader → follower', 'leader → follower')}` : ''}</text>
+          <text x={panel.x + 14} y={panel.y + (phone ? (panel.shared ? 18 : 16) : 26)} class={panel.shared && phone && phase >= 5 ? 'tag strong' : 'rowlabel'}>{#if panel.shared && phone && phase >= 5}weight_share=on · {WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT}→{WEIGHT_SHARE_CHECKPOINT_COPY_COUNT} W · {WEIGHT_SHARE_REPLICA_COUNT}×{WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA}={WEIGHT_SHARE_COMBINED_TOKEN_CAP} token{:else}weight_share = {panel.shared ? 'on' : 'off'}{panel.shared && phone ? ` · ${t('leader → follower', 'leader → follower')}` : ''}{/if}</text>
           <text data-weight="requests" data-mode={panel.shared ? 'on' : 'off'} x={panel.x + 14} y={panel.y + (phone ? (panel.shared ? 34 : 30) : 50)} class="tag">{phone ? t('req A → r0 · req B → r1', '请求 A → r0 · 请求 B → r1') : t('request A → replica 0 · request B → replica 1', '请求 A → replica 0 · 请求 B → replica 1')}</text>
           {#if phone && !panel.shared}
             <text data-weight="off-total" x={panel.x + 135} y={panel.y + 48} text-anchor="middle" class="mono strong">{WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT} W + {WEIGHT_SHARE_PRIVATE_KV_POOL_COUNT} KV</text>
@@ -509,7 +512,7 @@
               {/if}
             {/each}
             {#if panel.shared}
-              <text data-weight="handle-note" x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 110 : 184)} text-anchor="middle" class="tag strong" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{phase >= 3 ? t('alias = same W · arrows = handle symbols', 'alias = 同一个 W · 箭头是 handle 符号') : t('3 arrows = per-tensor CUDA IPC handles', '3 个箭头 = 逐 tensor CUDA IPC handle')}</text>
+              <text data-weight="handle-note" x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 110 : 184)} text-anchor="middle" class="tag strong" opacity={phase >= 2 ? 1 : 0} style="transition: opacity 300ms">{phone && phase >= 5 ? t('logical main-model K/V · page + local KV excluded', '仅主模型逻辑 K/V · 不含分页和局部 KV') : phase >= 3 ? t('alias = same W · arrows = handle symbols', 'alias = 同一个 W · 箭头是 handle 符号') : t('3 arrows = per-tensor CUDA IPC handles', '3 个箭头 = 逐 tensor CUDA IPC handle')}</text>
             {/if}
             {#each [0, 1] as replica}
               {@const kvX = panel.x + (replica === 0 ? (phone ? 14 : 16) : (phone ? 156 : 173))}
@@ -518,21 +521,27 @@
                 <text x={kvX + (phone ? 50 : 67.5)} y={panel.y + (phone ? 137 : 227)} text-anchor="middle" class="tag strong">KV {replica} · {WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA}</text>
               </g>
             {/each}
-            <text data-weight={panel.shared ? 'shared-total' : 'off-total'} x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 150 : 270)} text-anchor="middle" class="mono strong" opacity={panel.shared ? (phase >= 5 ? 1 : 0) : 1} style="transition: opacity 300ms">{panel.shared ? WEIGHT_SHARE_CHECKPOINT_COPY_COUNT : WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT} W + {WEIGHT_SHARE_PRIVATE_KV_POOL_COUNT} KV</text>
+            <text data-weight={panel.shared ? 'shared-total' : 'off-total'} x={panel.x + (phone ? 135 : 162)} y={panel.y + (phone ? 150 : 270)} text-anchor="middle" class={phone ? 'tag strong' : 'mono strong'} opacity={panel.shared ? (phase >= 5 ? 1 : 0) : 1} style="transition: opacity 300ms">{#if panel.shared && phone}<tspan data-weight="kv-layout-start">{t('main model', '主模型')}: {MOSS_BACKBONE_LAYER_COUNT} {t('layers', '层')} × {MOSS_BACKBONE_KV_HEAD_COUNT} KV heads × {MOSS_BACKBONE_HEAD_DIM} {t('values/head', '个值/head')}</tspan>{:else}{panel.shared ? WEIGHT_SHARE_CHECKPOINT_COPY_COUNT : WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT} W + {WEIGHT_SHARE_PRIVATE_KV_POOL_COUNT} KV{/if}</text>
           {/if}
         {/each}
         {#if phone}
-          <text data-weight="phone-equation" x={W / 2} y="320" text-anchor="middle" class="tag strong" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">{WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT} W → {WEIGHT_SHARE_CHECKPOINT_COPY_COUNT} W · {WEIGHT_SHARE_REPLICA_COUNT} × {WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA} = {WEIGHT_SHARE_COMBINED_TOKEN_CAP} {t('tokens', 'token')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('W symbolic · MOSS: max_total_tokens ≠ kv_cache_bytes', 'W 是符号 · MOSS：max_total_tokens ≠ kv_cache_bytes')}</text>
-        {:else}
-          <text data-weight="now" x={W / 2} y="406" text-anchor="middle" class="tag strong">now: {weightNow}</text>
           <g data-weight="equations" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+            <text data-weight="kv-layout" x={W / 2} y="316" text-anchor="middle" class="tag strong">× {MOSS_KV_KEY_VALUE_COUNT} (K,V) × {MOSS_KV_BYTES_PER_ELEMENT} B/{t('value', '个值')} (BF16) = {MOSS_KV_KIB_PER_TOKEN} KiB/token</text>
+            <text x={W / 2} y="336" text-anchor="middle" class="tag strong"><tspan data-weight="kv-pool-bytes">{WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA}×{MOSS_KV_KIB_PER_TOKEN} KiB={WEIGHT_SHARE_LOGICAL_KV_GIB_PER_POOL.toFixed(2)} GiB/{t('pool', '池')}</tspan><tspan data-weight="kv-combined-bytes"> · {WEIGHT_SHARE_REPLICA_COUNT} {t('pools', '池')}={WEIGHT_SHARE_LOGICAL_KV_GIB_COMBINED.toFixed(2)} GiB</tspan></text>
+          </g>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('cannot combine', '不能同时设置')} max_total_tokens + kv_cache_bytes</text>
+        {:else}
+          {#if phase < 5}
+            <text data-weight="now" x={W / 2} y="406" text-anchor="middle" class="tag strong">now: {weightNow}</text>
+          {/if}
+          <g data-weight="equations" opacity={phase >= 5 ? 1 : 0} style="transition: opacity 300ms">
+            <text data-weight="kv-layout" x={W / 2} y="406" text-anchor="middle" class="tag strong">{t('main model', '主模型')}: {MOSS_BACKBONE_LAYER_COUNT} {t('layers', '层')} × {MOSS_BACKBONE_KV_HEAD_COUNT} KV heads × {MOSS_BACKBONE_HEAD_DIM} {t('values/head', '个值/head')} × {MOSS_KV_KEY_VALUE_COUNT} (K,V) × {MOSS_KV_BYTES_PER_ELEMENT} B/{t('value', '个值')} (BF16) = {MOSS_KV_KIB_PER_TOKEN} KiB/token</text>
             <text x={W / 2} y="434" text-anchor="middle" class="mono strong">{WEIGHT_SHARE_INDEPENDENT_CHECKPOINT_COPY_COUNT} W → {WEIGHT_SHARE_CHECKPOINT_COPY_COUNT} W · {t('one fewer copy', '少一份权重')} = {WEIGHT_SHARE_SAVED_CHECKPOINT_COPY_COUNT}</text>
             <text x={W / 2} y="462" text-anchor="middle" class="mono strong">{WEIGHT_SHARE_REPLICA_COUNT} × {WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA} = {WEIGHT_SHARE_COMBINED_TOKEN_CAP} {t('token capacity across two private pools', '两个私有池的合计上限')}</text>
+            <text data-weight="kv-pool-bytes" x={W / 2} y="486" text-anchor="middle" class="mono strong">{WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA} × {MOSS_KV_KIB_PER_TOKEN} KiB = {WEIGHT_SHARE_LOGICAL_KV_GIB_PER_POOL.toFixed(2)} GiB {t('logical main-model K/V per pool', '每池主模型逻辑 K/V')}</text>
+            <text data-weight="kv-combined-bytes" x={W / 2} y="510" text-anchor="middle" class="mono strong">{WEIGHT_SHARE_REPLICA_COUNT} {t('pools', '池')} × {WEIGHT_SHARE_TOKEN_CAP_PER_REPLICA} × {MOSS_KV_KIB_PER_TOKEN} KiB = {WEIGHT_SHARE_LOGICAL_KV_GIB_COMBINED.toFixed(2)} GiB</text>
           </g>
-          <text x={W / 2} y="486" text-anchor="middle" class="tag strong">{t("MOSS config: max_total_tokens = 30000, not Step 3's kv_cache_bytes", 'MOSS 配置：max_total_tokens = 30000，不用第 3 步的 kv_cache_bytes')}</text>
-          <text x={W / 2} y={H - 30} text-anchor="middle" class="footnote">{t('W is symbolic: no byte saving is claimed · KV, graphs and request state stay private', 'W 只是符号，不声称省下多少字节 · KV、graph 和请求状态仍私有')}</text>
-          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Next: MPS manages execution, not these memory sums', '下一步：MPS 管执行，不改变这些显存加法')}</text>
+          <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Logical main-model K/V only; page + local KV excluded · W symbolic · cannot combine max_total_tokens + kv_cache_bytes', '仅主模型逻辑 K/V，不含分页与局部 KV · W 是符号 · max_total_tokens 与 kv_cache_bytes 不能同时设置')}</text>
         {/if}
       {:else if step === 4}
         <text x="20" y="22" class="tag strong">MPS · {t('one physical GPU', '一张物理 GPU')}</text>
