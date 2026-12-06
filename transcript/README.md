@@ -100,3 +100,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 24 | [Noticing a meeting](voxt/meeting-detection.md) | 4 |
 | voxt | 25 | [What leaves for the benchmark](voxt/dictation-collection.md) (draft, pending visual review) | 4 |
 | voxt | 26 | [The page behind every switch](voxt/settings-page.md) | 7 |
+| voxt | 28 | [Stopping by saying a word](voxt/end-word.md) (draft, pending visual review) | 4 |

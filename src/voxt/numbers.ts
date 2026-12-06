@@ -882,3 +882,14 @@ export const VOXT_BROWSER_COST_MEM_OFF_MIB = 1592;
 export const VOXT_BROWSER_COST_MEM_ON_MIB = 1599;
 export const VOXT_BROWSER_COST_FRAME_MS = 17.5;
 export const VOXT_BROWSER_TREE_BUILD_OBSERVED_MS = 2000; // observed, not an upper bound
+
+// Ch. 28 (appendix), stopping a recording by saying a word. Sources:
+// Voxt/internal/session/endword.go (withoutEndWord, isDelimiter),
+// Voxt/internal/session/run_listen.go:275-308 (the live-text watch and the
+// one-second timer), Voxt/internal/session/session.go:381
+// (DefaultEndWordPause = 1 s), Voxt/feature_view_state.go:230-276 (presets
+// and normalization) and Voxt/internal/settings/features.go:46-49. The
+// example lines are the public endword tests' own inputs.
+export const VOXT_END_WORD_PAUSE_MS = 1000; // session.DefaultEndWordPause
+export const VOXT_END_WORD_PRESETS = ['over', 'end', '完毕', '好了'];
+export const VOXT_END_WORD_DEMO = 'over';

@@ -1,0 +1,62 @@
+# 第 28 章评分卡 · Stopping by saying a word（说一句就停）
+
+日期：2026-12-05。评分办法：`.bot/EVAL.md` 第 0 节 R1–R6 与第 2 节原 12 项，每项 0 / 1 / 2。
+
+> **状态：`ready: false`（草稿）。** 本模型 `Read` PNG 返回 `this model does not support image input`，无法做 #4／#5 与视觉 R6 的截图冷读；本章在目录里按草稿登记，等有图像能力的复审者看过四步的 early／final 图后再决定是否 `ready`。下面的机械门、DOM 状态和几何结果是在临时 `ready: true` 树上跑的；最终树只把 roster 标志改回 `false`，组件、deep、MDX、transcript 与跑门时一致（transcript 在 `ready:true` 树上生成，内容不依赖该标志）。
+
+材料：`src/components/voxt/EndWord.svelte`、双语 `src/deep/voxt-end-word.{en,zh}.md`、`src/pages/voxt/ch/end-word.mdx`、`transcript/voxt/end-word.md`、审计 `.bot/out/end-word-audit/report.json`（28 组运行）。
+
+## 易读 R1–R6
+
+| 步 | R1 小学生复述 | R1–R5（文本） | R6（DOM 机制） | #4／#5 | 文本洞 | 日期 |
+|---|---|---|---|---|---|---|
+| 1 | 说一个选好的词在最后，再停一下，录音就自己停；按停止键会把词留下，这样说会把词去掉。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
+| 2 | 词要在最末尾、单独出现；夹在更长的词里，或者前面没有空格标点，就不算。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
+| 3 | 词到了末尾还要等一秒；这一秒里又说了新词就重新等，满一秒才停。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
+| 4 | 流式的模型会把结束词和前面的标点从结果和重试里去掉；停止后才读整段的模型看不到它，也不去词。 | 10/10 | 2/2 | unrun | 0 | 2026-12-05 |
+
+## 原 12 项（0 / 1 / 2）
+
+原 #4 与 #5 需要看图，标 **unrun**；其余十项按当前树给出作者分。
+
+| 步 | #1 | #2 | #3 | #4 | #5 | #6 | #7 | #8 | #9 | #10 | #11 | #12 | 已判十项 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 19/20 |
+| 2 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 19/20 |
+| 3 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 19/20 |
+| 4 | 2 | 2 | 2 | unrun | unrun | 2 | 2 | 2 | 2 | 2 | 2 | 1 | 19/20 |
+
+- **#1 = 2**：第一步就把「按停止键留下词」和「说在最后去掉词」放在同一句录音上对照，读者能看出它解决的是「手不方便按停止键、又不想把词留下」。数字有 `1 s`，但这一章的动机不是省时间或省内存，没有编造更大的代价。
+- **#2 = 2**：`over`、`equalFold` 的忽略大小写、分隔符（空格、标点、符号）都在第一次出现的行里解释；`DefaultEndWordPause` 在 Step 3 展开成「一秒」。
+- **#3 = 2**：1 秒来自 `DefaultEndWordPause`（`session.go:381`）；例子句子来自公开测试表；每个判定行下的原因就是规则本身。
+- **#10 = 2**：设置、匹配、计时、去词、只对实时模型生效都有 `文件:行号`；构造的字幕和真实的规则在 MDX 与 deep 里分开写。
+- **#12 = 1（先记）**：deep 的 `On the stage` 按实际舞台写了设置、两条停止路、五行判定、时间轴和两块模型面板；但仍缺一次独立的逐句冷读，冷读后再评 2。
+- **#3、#6–#9、#11 = 2**：Step 1 是同尺对照；Step 2 是规则枚举；Step 3 是同一对象的时间轴；Step 4 是流式／上传型的同输入对照；caption 无修辞；中文保留 `over`、`EqualFold`、`Retry` 等术语。
+- **#4／#5 unrun**：需要图像能力的复审看 early／final 图；DOM 状态不能代替。
+
+## 机制动画证据（EVAL §6）
+
+- `.bot/out/end-word-audit.mjs`：English 1440、中文 1440、中文 390、English 390 四种视口 × 四步 × **直开 `?step=N` 与「前一步→ArrowRight」两条入口**（第 1 步只有直开），共 **28 组运行**；每组采相 0 与末相两个状态，`failures=[]`。
+- 每步断言同一对象随相位变化：Step 1 设置 `Off→over`、右面板结果 `—→hello world`；Step 2 五行 `…→判定与结果`；Step 3 实时文字与 `…→STOP`，并经过 `cleared`；Step 4 流式结果／重试 `—→hello world`、上传型 `hidden` 与保留原文。全部有 late 文本证据。
+- 每组断言文字不出 SVG 左右上下边界、可见 `<text>` 两两不重叠（排除装饰 `loops`）：`failures=[]`。
+- 桌面 1440 英中逐可见 SVG 文字实际最低 **10.25 CSS px**。
+
+## deep drawer 矩阵
+
+- 英／中 × 1440／390 × 四步 × 两条入口，同一 28 组：`aria-expanded=true`、焦点进入面板、`.deep-body` 横溢为 **0**、无 KaTeX error；Escape 关闭并把焦点还给 Deep dive 按钮。`failures=[]`。
+
+## 硬门（临时 `ready: true` 树）
+
+- `npm run build` **97 页**（新增 1 页）。
+- `BOOK=voxt ONLY=28 npm run transcript` 连续两次 SHA-256 均为 `4a976190b24652a007bfec3241e122f897e51f7d45d55b85c89e885372cf6f39`，4 步 0 layout flag。
+- `BOOK=voxt ONLY=28 npm run readability` 4 步 **0 机械问题**。
+- `BOOK=voxt node scripts/deep-check.mjs 28` ok（中英各 4 节）。
+- `BASE=… BOOK=voxt ONLY=28 node scripts/zh-check.mjs`：`ok end-word (4 steps)`，`all clear`。
+- `BOOK=voxt ONLY=28 npm run mobile`：360／390／430 px **no layout breaks**。
+- 最终树 `ready: false` 后再跑 `npm run build`：**97 页**通过。`ONLY=28` 的 roster 选择器在最终树按设计跳过本章。
+
+## 来源与边界
+
+- 公开基线 `sglang-omni origin/main@4c76a6bc5ef46da95c424eb635dc947cdae4d6ab`：`Voxt/internal/session/endword.go:14-63`；`Voxt/internal/session/run_listen.go:275-308,542`；`Voxt/internal/session/retry.go:184`；`Voxt/internal/session/headstart.go:214`；`Voxt/internal/session/session.go:381`；`Voxt/internal/session/endword_test.go:17-152`；`Voxt/feature_endword.go:25`；`Voxt/feature_view_state.go:230-276`；`Voxt/internal/settings/features.go:46-49`；`Voxt/docs/behavior.md` §5.34。
+- 构造：例子句子、实时文字时间线的具体位置、两块模型面板。真实：设置与预设、忽略大小写的整词与分隔符规则、1 秒默认值、计时与清掉的行为、Final／重试／提前请求里的去词、只对实时模型生效。
+- 未跑真实 Voxt、模型或音频；未跑全站回归、辅助技术或主人最终验收；视觉 #4／#5 与 R6 的截图判断仍缺。

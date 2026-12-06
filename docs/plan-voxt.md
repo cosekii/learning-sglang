@@ -16,7 +16,7 @@
 - `surface`（第 23 章，2026-12-03 续写）：说话时屏幕顶上那块小浮窗：一块窗口五种模式、单行最小面 148×48、默认多行面 500×76 再长高、答案流每秒 30–160 个字、头 0.4 秒的等待与麦克风／模型两种提示、时长和上传上限前的提醒（两个分开的构造例子）。
 - `detection`（第 24 章，2026-12-03 续写）：Voxt 怎么发现一场会议：只听哪些进程在用麦克风（话筒进程这一步不听声音、不要权限；浏览器前台标签用辅助功能读），把会议 app、会议网页里的浏览器和带会议进程的 Zoom 挑出来；左边一张卡片问一次、八秒缩成一行；各类 app 等多久（Zoom 马上、会议 app 1 秒、聊天 app 2 分钟麦克风时间）；录起来以后用房间底噪加 8 dB、持续 0.25 秒判断说话，连续 5 分钟没声音就问会议是否结束。
 - `sharing`（第 25 章，2026-12-03 续写）：把听写导出给 formalized-ASR benchmark：一条条目是录音、识别原文和交付文字；打开保存录音，脚本只读数据库、按七条规则过滤并给每行计数，本机页面挑条目、填代号、勾同意，打成一个 zip 自己送出；选中的文字、翻译/改写、备注、会议、词条、地址、钥匙和错误都不进 zip。
-- `after`（第 26–27 章，2026-12-03 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认；再看浏览器前台标签怎样只用辅助功能读出来：页面树被要求才建、三个探针找地址、失败后 1／2／5 秒重读，离开名单再把增强开关关回去。
+- `after`（第 26–28 章，2026-12-03／12-05 续写的附录，不占正文四部分的编号）：路线走完以后，回看设置页背后那一张纸：所有开关存在同一份带类型的文档里，读一次、整张写回，一个类型错就全回默认；再看浏览器前台标签怎样只用辅助功能读出来：页面树被要求才建、三个探针找地址、失败后 1／2／5 秒重读，离开名单再把增强开关关回去；最后看怎么说一个词就结束录音：只有实时文字的最后单独出现的词才算，停一秒不变才停，词和它前面的标点从结果和重试里去掉。
 
 ## 章节表
 
@@ -48,7 +48,8 @@
 | 24 | `detection` | `meeting-detection` | 发现会议 | 只听哪些进程在用麦克风，把会议 app、会议网页里的浏览器和带会议进程的 Zoom 挑出来；左边一张卡片问一次，八秒缩成一行；各类 app 等多久；录起来后用房间底噪加 8 dB、持续 0.25 秒判断说话，连续 5 分钟没声音就问结束。 | 谁是会议、什么时候问，为什么这次等待和这个安静门限是它？ | 第 12–14 章 | `Omni/Voxt/internal/meetdetect/meetdetect.go`；`Omni/Voxt/meeting_detect.go`；`Omni/Voxt/meeting_detect_end.go`；`Omni/Voxt/meeting_ask_view.go`；`Omni/Voxt/internal/meeting/quiet.go`；`Omni/Voxt/docs/behavior.md` §9.27；`Omni/Voxt/docs/helper-protocol.md` §4 | 下一页：为评测送出的那份 zip。 |
 | 25 | `sharing` | `dictation-collection` | 为评测送出的那些话 | 一份评测条目是录音、识别原文和交付文字；打开保存录音后，脚本只读数据库、按七条规则过滤并给每行计数，本机页面挑条目、填代号、勾同意，打成一个 zip 自己送出。 | 哪些听写进 zip、哪些被留下，什么永远不进去？ | 第 4、9 章 | `Omni/Voxt/docs/dictation-collection.md`；`Omni/Voxt/scripts/collect-dictations.py`；`Omni/Voxt/internal/store/store.go`；`Omni/Voxt/internal/session/run.go`；`Omni/Voxt/internal/session/run_audio.go` | 下一页：这些条目背后的设置页。 |
 | 26 | `after` | `settings-page` | 所有开关背后的那一页 | 回看设置页背后的那一份文档：每个开关是一个格子，启动读一次、每次改整整张写回；再演一个类型错让整张回到默认，以及不认识／缺／拼错的名字、夹紧和取档、钥匙串与共享文件、三条退路。 | 设置存在哪里，一次改动写回什么，出错时怎样回到默认或找回？ | 第 5、7、9、11、21、24 章 | `Omni/Voxt/docs/settings.md`；`Omni/Voxt/internal/settings/service.go`；`Omni/Voxt/internal/settings/settings.go`；`Omni/Voxt/internal/settings/family.go`；`Omni/Voxt/internal/secrets/secrets.go` | 下一页：浏览器前台标签怎样读出来。 |
-| 27 | `after` | `browser-front-tab` | 读浏览器前台标签 | 只通过辅助功能读浏览器前台标签：地址藏在页面树里，页面树被要求才建；先 AXManualAccessibility 再 AXEnhancedUserInterface 地请它建，用 ax-focus／ax-document／ax-weburl 三个探针找地址，失败后 1／2／5 秒重读，离开浏览器名单再把增强开关关回去；会议检查只比域名、应用规则比较域名和路径，不保留、不发给模型。 | 浏览器前台的地址藏在哪里，怎样读出来，读它要付出什么，读完怎样收拾干净？ | 第 1、5、24 章 | `Omni/Voxt/docs/helper-protocol.md` §4；`Omni/Voxt/docs/behavior.md` §4.4/4.6/7.5；`Omni/Voxt/docs/chrome-accessibility-validation.md`；`Omni/Voxt/helper/Sources/VoxtNewHelper/Browser.swift`；`Omni/Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift`；`Omni/Voxt/helper/Sources/VoxtNewHelperKit/ManualAccessibility.swift`；`Omni/Voxt/meeting_detect.go` | 全书结束；不再留问题。 |
+| 27 | `after` | `browser-front-tab` | 读浏览器前台标签 | 只通过辅助功能读浏览器前台标签：地址藏在页面树里，页面树被要求才建；先 AXManualAccessibility 再 AXEnhancedUserInterface 地请它建，用 ax-focus／ax-document／ax-weburl 三个探针找地址，失败后 1／2／5 秒重读，离开浏览器名单再把增强开关关回去；会议检查只比域名、应用规则比较域名和路径，不保留、不发给模型。 | 浏览器前台的地址藏在哪里，怎样读出来，读它要付出什么，读完怎样收拾干净？ | 第 1、5、24 章 | `Omni/Voxt/docs/helper-protocol.md` §4；`Omni/Voxt/docs/behavior.md` §4.4/4.6/7.5；`Omni/Voxt/docs/chrome-accessibility-validation.md`；`Omni/Voxt/helper/Sources/VoxtNewHelper/Browser.swift`；`Omni/Voxt/helper/Sources/VoxtNewHelper/FrontApps.swift`；`Omni/Voxt/helper/Sources/VoxtNewHelperKit/ManualAccessibility.swift`；`Omni/Voxt/meeting_detect.go` | 下一页：说一个词就能停。 |
+| 28 | `after` | `end-word` | 说一句就停 | 把「说结束词停止」画成三种结果：按停止键会把词留在文字里；在最后单独说这个词、再停一秒，录音自己停下并把词和它前面的标点去掉；只在停止后才读整段的模型看不到实时文字，设置不显示，也不去词。 | 一个词怎样才算结束词，为什么还要停一秒，词又怎样从结果和重试里消失？ | 第 4、7、9 章 | `Omni/Voxt/internal/session/endword.go`；`Omni/Voxt/internal/session/run_listen.go`；`Omni/Voxt/internal/session/session.go`；`Omni/Voxt/internal/session/retry.go`；`Omni/Voxt/internal/session/headstart.go`；`Omni/Voxt/feature_endword.go`；`Omni/Voxt/feature_view_state.go`；`Omni/Voxt/internal/settings/features.go`；`Omni/Voxt/docs/behavior.md` §5.34 | 全书结束；不再留问题。 |
 
 ## 来源限制
 
@@ -124,6 +125,6 @@ pinned 来源 2026-11-27T09:45–09:55Z 的读取为 **327 covered / 3,587 exclu
 
 ## 制作顺序
 
-按 01 → 16 制作，每轮一步；来源不足的章节跳过并后补。第 1 章建立全书共用的 session 路线，第 12 章再把一条音轨扩成两条。每一步先过易读性检查，再核对原 12 项评分和冷读洞。第 17–22 章（`beyond`）按 17 → 22 续作，同一标准。第 23 章（`surface`）是浮窗，第 24 章（`detection`）是发现会议，第 25 章（`sharing`）是给评测的导出，第 26 章（`after`）是设置页的附录，第 27 章（`after`）是读浏览器前台标签的附录，都按同一标准。
+按 01 → 16 制作，每轮一步；来源不足的章节跳过并后补。第 1 章建立全书共用的 session 路线，第 12 章再把一条音轨扩成两条。每一步先过易读性检查，再核对原 12 项评分和冷读洞。第 17–22 章（`beyond`）按 17 → 22 续作，同一标准。第 23 章（`surface`）是浮窗，第 24 章（`detection`）是发现会议，第 25 章（`sharing`）是给评测的导出，第 26 章（`after`）是设置页的附录，第 27 章（`after`）是读浏览器前台标签的附录，第 28 章（`after`）是说结束词停下来的附录，都按同一标准。
 
 性能谱系按上节六个主题做：先在第 04、06 章相关步补指向，再在各落点写全，评测口径随第 16 章完成；每条按模板写齐瓶颈、方案、PR、head 演变、数字边界、合入、发布、真机验收和未闭环项，并过本章 EVAL 硬门。
