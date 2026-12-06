@@ -76,3 +76,40 @@ DP Attention 把不同请求分给不同 attention 组。本书第 27 章第 1�
 第 3 步保持每张 GPU 卡的位置不变，把卡里的内容从 attention 分工换成原有 expert 实例。
 
 出处：DeepSeek-V3 Technical Report v2 §3.4.1；`datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12` 的 zero-to-sglang 第 3 部分第 4 章 §3.1。
+
+## 第 3 步 · 同一批 GPU 改放 expert
+
+**一句话。** EP32 在同 32 张 GPU 上各放八个原有 expert。
+
+### 图上是什么
+
+- GPU 编号 g0–g31 保持原样。卡片变蓝，并出现一个 expert 编号范围。
+- 每张卡有八份原有 expert 实例。第 $i$ 张 GPU 放 E$8i$ 到 E$8i+7$。
+- g0 放 E0–E7，g31 放 E248–E255。GPU 和 expert 范围都不跨卡。
+- 最后的计数不包括第 4 步加入的冗余 expert 副本。
+
+### 公式 + 符号表
+
+$$N_{\mathrm{original}}=E\times n$$
+
+| 符号 | 含义 | 从哪来 |
+|---|---|---|
+| $N_{\mathrm{original}}$ | prefill 的原有 expert 实例数 | 32 张卡上的编号范围 |
+| $E$ | expert parallel 度，也是物理 GPU 数 | EP32 |
+| $n$ | 每卡原有 expert 数 | 报告中的八个 |
+
+### 代入图上的数
+
+$$N_{\mathrm{original}}=32\times8=256$$
+
+从 0 开始给 GPU 编号，第 $i$ 张卡的首个 expert 编号是 $8i$，末尾是 $8i+7$。代入 $i=31$ 得 E248–E255。32 段范围恰好覆盖 256 个位置，没有重叠。
+
+### 说明
+
+本书第 29 章第 2–6 步已经跟随激活走完 dispatch、选中的 expert 计算和 combine。本步不重放 token 路线，而是确定原有 expert 实例的位置。下一步再加入冗余副本，就不会把副本误算成新 GPU。
+
+### 接下来
+
+第 4 步给每卡增加一个冗余 expert 位置，并用一个构造的热点 expert 演示副本怎样分担 token。
+
+出处：DeepSeek-V3 Technical Report v2 §3.4.1。编号范围和总数直接由 EP32 与每卡八个原有 expert 推导。

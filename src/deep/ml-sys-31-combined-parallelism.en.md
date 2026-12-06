@@ -76,3 +76,40 @@ DP Attention gives different requests to different attention groups. Ch. 27 Step
 Step 3 keeps every GPU card in place and changes their contents from attention roles to original expert instances.
 
 Sources: DeepSeek-V3 Technical Report v2 §3.4.1; zero-to-sglang Part III Chapter 4 §3.1, pinned at `datawhalechina/zero-to-sglang@bcf0cd82b9d1a058e5211d56431f14efd99eaf12`.
+
+## Step 3 · The same GPUs now hold experts
+
+**One sentence.** EP32 places eight original experts on each of the same 32 GPUs.
+
+### On the stage
+
+- The GPU IDs g0–g31 retain their identities. Their cards turn blue and gain an expert range.
+- Each card contains eight original expert instances. GPU $i$ holds E$8i$ through E$8i+7$.
+- g0 holds E0–E7, and g31 holds E248–E255. No GPU or expert range crosses into another card.
+- The final count excludes the redundant expert copies that Step 4 adds.
+
+### Formula and symbols
+
+$$N_{\mathrm{original}}=E\times n$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $N_{\mathrm{original}}$ | Original expert instances in prefill | The ranges on the 32 cards |
+| $E$ | Expert-parallel degree and physical GPU count | EP32 |
+| $n$ | Original experts per GPU | Eight in the report |
+
+### The numbers on the stage
+
+$$N_{\mathrm{original}}=32\times8=256$$
+
+For zero-based GPU $i$, the first expert index is $8i$ and the last is $8i+7$. Setting $i=31$ gives E248–E255. All 32 ranges cover 256 positions exactly once.
+
+### Background
+
+Ch. 29 Steps 2–6 followed activations through dispatch, selected expert computation and combine. This slide does not replay that token route. It establishes where the original expert instances reside so that the next step can add redundant copies without counting them as new GPUs.
+
+### Next
+
+Step 4 adds one redundant expert slot per GPU and follows a constructed busy expert as a copy shares its tokens.
+
+Sources: DeepSeek-V3 Technical Report v2 §3.4.1. The expert ranges and totals come directly from EP32 and eight original experts per GPU.

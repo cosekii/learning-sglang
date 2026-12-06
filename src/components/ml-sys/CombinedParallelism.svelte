@@ -27,6 +27,15 @@
     footZh: 'TP4 带 Sequence Parallelism，再加 DP8 · KV 按组标注。',
     mobileFoot: 'TP4 + DP8 · KV at group scope.', mobileFootZh: 'TP4 + DP8 · KV 按组标注。',
     phaseCount: 4, desktopH: 710, phoneH: 900,
+  }, {
+    caption: `The same ${C.prefillGpus} GPUs each hold eight original experts: ${C.prefillOriginalExpertInstances} in total.`,
+    captionZh: `同 ${C.prefillGpus} 张卡各放 ${P.originalExpertsPerGpu} 个原有 expert，共 ${C.prefillOriginalExpertInstances} 份。`,
+    title: 'The same GPUs now hold experts', titleZh: '同一批 GPU 改放 expert',
+    mobileTitle: 'Same GPUs · 256 experts', mobileTitleZh: '同批 GPU · 256 份 expert',
+    foot: 'EP32 · original experts only · redundant copies come next.',
+    footZh: 'EP32 · 只算原有 expert · 冗余副本在下一步加入。',
+    mobileFoot: 'Original experts · copies come next.', mobileFootZh: '原有 expert · 下步加副本。',
+    phaseCount: 4, desktopH: 710, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -49,7 +58,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1].includes(index);
+  const repeats = (index: number) => [0, 1, 2].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -143,6 +152,23 @@
         <text x={W / 2} y={phone ? 870 : 675} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What do these same GPUs hold for MoE?', '同一些 GPU 为 MoE 保存什么？')}</text>
       {/if}
 
+      {#if step === 2}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('EP32 · 8 original experts per GPU', 'EP32 · 每卡 8 个原有 expert') : t('EP32 distributes original experts over the same 32 physical GPUs', 'EP32 把原有 expert 分到同 32 张物理 GPU')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small"><tspan fill="var(--accent)">■</tspan> {t('original expert instances', '原有 expert 实例')} · {t('GPU IDs stay fixed', 'GPU 编号不变')}</text>
+        {#each gpuIds as id}
+          {@const columns = phone ? 4 : 8}
+          {@const cardW = phone ? 60 : 75}
+          {@const cardH = phone ? 64 : 90}
+          {@const x = (phone ? 18 : 25) + (id % columns) * (phone ? 66 : 85)}
+          {@const y = (phone ? 140 : 150) + Math.floor(id / columns) * (phone ? 78 : 110)}
+          <rect data-expert-gpu={id} x={x} {y} width={cardW} height={cardH} rx="7" fill={phase >= 1 ? 'var(--accent-soft)' : 'var(--canvas)'} stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} />
+          <text x={x + 8} y={y + (phone ? 19 : 23)} class="gpu">g{id}</text>
+          <text data-expert-range={id} x={x + cardW / 2} y={y + (phone ? 45 : 58)} text-anchor="middle" class="expert" opacity={phase >= 1 ? 1 : 0}>E{id * P.originalExpertsPerGpu}–{id * P.originalExpertsPerGpu + P.originalExpertsPerGpu - 1}</text>
+        {/each}
+        <text data-original-expert-count x={W / 2} y={phone ? 810 : 630} text-anchor="middle" class="result" opacity={phase >= 2 ? 1 : 0}>{P.ep} × {P.originalExpertsPerGpu} = {C.prefillOriginalExpertInstances} {t('original expert instances', '份原有 expert 实例')}</text>
+        <text x={W / 2} y={phone ? 855 : 675} text-anchor="middle" class="small" opacity={phase >= 3 ? 1 : 0}>{t('What happens when one expert receives too many tokens?', '一个 expert 收到太多 token 时会怎样？')}</text>
+      {/if}
+
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
   </div>
@@ -157,7 +183,7 @@
   .strong { font-weight: 650; }
   .result { font-family: var(--mono); font-size: 18px; font-weight: 650; fill: var(--fg); }
   .equation { font-family: var(--mono); font-size: 21px; font-weight: 650; }
-  .gpu { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
+  .gpu, .expert { font-family: var(--mono); font-size: 11px; fill: var(--fg); }
   @media (min-width: 601px) {
     .footnote { font-size: 12px; }
     figure[data-animation-step] :is(.tiny, .small, .footnote) { font-size: 14px; }
