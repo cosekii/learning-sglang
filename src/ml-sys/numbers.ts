@@ -1436,6 +1436,7 @@ export const DIFFUSION_COUNTS = {
   selectionPasses: DIFFUSION_EXAMPLE.blockSize,
   finalPasses: 1,
   forwards: DIFFUSION_EXAMPLE.blockSize + 1,
+  kvSlotUpdates: (DIFFUSION_EXAMPLE.blockSize + 1) * DIFFUSION_EXAMPLE.blockSize,
   skippedAfterEos: DIFFUSION_EXAMPLE.blockSize - DIFFUSION_EXAMPLE.eosIndex - 1,
 };
 const diffusionComputedOrder = DIFFUSION_FORWARD_VALUES.map(({ confidence }) =>

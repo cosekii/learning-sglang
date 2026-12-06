@@ -54,6 +54,15 @@
     footZh: '构造的逐次胜出者 · 未展示的概率在每次前向后改变。',
     mobileFoot: 'Four separate forwards · values recomputed.', mobileFootZh: '四次独立前向 · 数值重算。',
     phaseCount: 9, desktopH: 720, phoneH: 900,
+  }, {
+    caption: `Every attention layer reuses the same four KV slots. New values replace the old ones.`,
+    captionZh: `每层 attention 都复用同样四个 KV 槽。新值覆盖旧值。`,
+    title: 'Rewrite the same KV slots', titleZh: '重写同一组 KV 槽',
+    mobileTitle: 'Same 4 KV slots', mobileTitleZh: '同样 4 个 KV 槽',
+    foot: 'CUDA + bf16 KV · fused RoPE writes; other paths not expanded.',
+    footZh: 'CUDA + bf16 KV · fused RoPE 写入；其他路径不展开。',
+    mobileFoot: 'CUDA + bf16 KV · fused write path.', mobileFootZh: 'CUDA + bf16 KV · 融合写入路径。',
+    phaseCount: 6, desktopH: 720, phoneH: 900,
   }];
   let step = $state(0);
   $effect(() => {
@@ -76,7 +85,7 @@
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
   const nextLap = (ms: number) => untrack(() => { lapMs = ms; lap++; });
-  const repeats = (index: number) => [0, 1, 2, 3, 4].includes(index);
+  const repeats = (index: number) => [0, 1, 2, 3, 4, 5].includes(index);
   $effect(() => {
     const count = steps[step].phaseCount;
     const repeating = repeats(step);
@@ -252,6 +261,38 @@
           <text x={W / 2} y={phone ? 610 : 430} text-anchor="middle" class="result">{t('selection order', '选择顺序')} · {U.map((index) => `p${index}`).join(' → ')}</text>
           <text x={W / 2} y={phone ? 655 : 480} text-anchor="middle" class="small">{t('Selection order is not left-to-right text order.', '选择顺序不是从左到右的文字顺序。')}</text>
           <text x={W / 2} y={phone ? 700 : 525} text-anchor="middle" class="small">{t('The block by position is A, EOS, B, C.', '按位置排列的块是 A、EOS、B、C。')}</text>
+          <text x={W / 2} y={phone ? 790 : 610} text-anchor="middle" class="small strong">{t('NEXT · every forward reuses the same KV slots.', '接下来 · 每次前向复用同一组 KV 槽。')}</text>
+        </g>
+      {/if}
+
+      {#if step === 5}
+        <text x={phone ? 18 : 30} y="58" class="label">{phone ? t('KV slots = cache locations for K and V', 'KV 槽 = 存放 K 和 V 的缓存位置') : t('KV slots = cache locations for the current block’s keys and values', 'KV 槽 = 存放当前块 key 和 value 的缓存位置')}</text>
+        <text x={phone ? 18 : 30} y="86" class="small">{phone ? t('out_cache_loc = [s0…s3] · unchanged', 'out_cache_loc = [s0…s3] · 不变') : t('out_cache_loc = [s0, s1, s2, s3] · same on every forward', 'out_cache_loc = [s0, s1, s2, s3] · 每次前向都相同')}</text>
+        {#if phase === 0}
+          <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--panel)" stroke="var(--muted)">■</tspan> {t('old value', '旧值')}</text>
+        {:else if phase < 5}
+          <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--gen)">■</tspan> {phone ? t('new value', '新值') : t('new value this selection forward', '本次选择前向的新值')}</text>
+        {:else}
+          <text x={phone ? 18 : 30} y="114" class="tiny"><tspan fill="var(--accent)">■</tspan> {phone ? t('final value', '最终值') : t('new value in the final forward', '最终前向的新值')}</text>
+        {/if}
+        <text x={W / 2} y="155" text-anchor="middle" class="small strong">{phase === 0 ? t('BEFORE THE LOOP · old block values', '循环前 · 旧的块值') : phase < 5 ? t(`FORWARD ${phase} · replace all four values`, `第 ${phase} 次前向 · 替换四个值`) : t('FINAL FORWARD · replace all four values', '最终前向 · 替换四个值')}</text>
+        {#each D.positions as index}
+          {@const x = phone ? 30 + (index % 2) * 130 : 60 + index * 150}
+          {@const y = phone ? 190 + Math.floor(index / 2) * 180 : 190}
+          <g data-kv-slot={index}>
+            <rect {x} {y} width={phone ? 110 : 120} height={phone ? 150 : 140} rx="8"
+              fill={phase === 0 ? 'var(--panel)' : phase === 5 ? 'var(--accent-soft)' : 'var(--gen-soft)'}
+              stroke={phase === 0 ? 'var(--line)' : phase === 5 ? 'var(--accent)' : 'var(--gen)'} />
+            <text x={x + (phone ? 55 : 60)} y={y + 34} text-anchor="middle" class="small strong">s{index} · p{index}</text>
+            <text data-kv-value={index} x={x + (phone ? 55 : 60)} y={y + 82} text-anchor="middle" class="result">{phase === 0 ? 'old' : `v${phase}`}</text>
+            <text x={x + (phone ? 55 : 60)} y={y + 116} text-anchor="middle" class="tiny">{t('K and V together', 'K 和 V 一起更新')}</text>
+          </g>
+        {/each}
+        <g opacity={phase >= 5 ? 1 : 0} class="reveal">
+          <text x={W / 2} y={phone ? 610 : 430} text-anchor="middle" class="result">{C.forwards} × {D.blockSize} = {C.kvSlotUpdates} {t('updates per layer', '每层更新')}</text>
+          <text x={W / 2} y={phone ? 655 : 480} text-anchor="middle" class="small">{t('Each attention layer has its own K/V buffers.', '每层 attention 都有自己的 K/V 缓冲区。')}</text>
+          <text x={W / 2} y={phone ? 700 : 525} text-anchor="middle" class="small">{t('Each layer still uses the same 4 locations.', '每层仍然使用同样 4 个位置。')}</text>
+          <text x={W / 2} y={phone ? 790 : 610} text-anchor="middle" class="small strong">{t('NEXT · the final forward returns the block for commit.', '接下来 · 最终前向返回整个块，等待提交。')}</text>
         </g>
       {/if}
 

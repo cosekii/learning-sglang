@@ -184,4 +184,46 @@ $$j=\operatorname{argmax}_{i\in M}c_i,\qquad \mathrm{input\_ids}[j]\leftarrow x_
 
 `transfer_index` 是只标一个位置的布尔掩码。`forward_batch.input_ids[transfer_index] = x[transfer_index]` 只改这个位置。循环随后重新计算 `mask_index`，没有掩码时停止。
 
+### 接下来
+
+第 6 步跟随重复前向进入 KV cache：同样四个 `out_cache_loc` 槽接收新值，不是每次前向再分配四个新槽。
+
 来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`。逐次胜出位置与概率是本例的构造值。
+
+## 第 6 步 · 重写同一组 KV 槽
+
+**一句话。** 在 CUDA 加 bf16 的 fused-RoPE 路径上，每层 attention 都在每次前向替换同样四个块位置里的 K 和 V。
+
+### 图上是什么
+
+- `s0` 到 `s3` 是一层 attention 中当前块的四个 `out_cache_loc` 条目。每个位置存放同编号 block position 的 key 和 value。每层 attention 都有自己的 K/V 缓冲区。
+- 灰色的旧值依次变成 `v1`、`v2`、`v3`、`v4`、`v5`。每个标签都表示该位置的 K 和 V 一起更新，不是两次独立分配。
+- 橙卡表示选择前向，蓝卡表示最终前向。位置清单不变，也不增长。
+- 本例是 CUDA 加 bf16 KV 的路径，把缓存写入与 rotary position encoding 融合。其他缓存类型和写入路径**不在本深入讲解展开**。
+
+### 公式与符号
+
+$$U=F\times B,\qquad L=B$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $F$ | 这个块的前向调用数 | 第 1 步：四次选择前向加一次最终前向 |
+| $B$ | 当前块的 K/V 位置数 | 四个 `out_cache_loc` 条目 |
+| $U$ | 每层 attention 的位置更新次数，K 和 V 合并计数 | 该层每次前向更新每个位置一次 |
+| $L$ | 每层 attention 在全部前向后使用的不同位置数 | 该层仍然只有同样四个条目 |
+
+### 代入图上的数
+
+$$U=5\times4=20,\qquad L=4$$
+
+五次调用在每层 attention 中更新位置 20 次，但这层在自己的 K/V 缓冲区中始终复用四个位置。循环不会为这个块追加第二、第三或第四行槽位。图上的 `v1` 到 `v5` 是连续数值的标签，不是张量测量值。
+
+### 背景
+
+`LowConfidence` 每次调用 `model_runner.forward` 都传入同一个 `forward_batch`。LLaDA2 把 `forward_batch.out_cache_loc` 交给 `FusedSetKVBufferArg`，CUDA rotary 操作接收同一个参数。每层 attention 按 `layer_id` 选中自己的 K/V 缓冲区，每次 input ID 替换后仍写入该层原来的四个索引。
+
+### 接下来
+
+第 7 步使用最终前向的 `next_token_ids = forward_batch.input_ids[start:]`，跟随整个块经过输出处理和 EOS 停止。
+
+来源：`sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18` 的 `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`、`python/sglang/srt/models/llada2.py:519-546`、`python/sglang/srt/models/utils.py:29-56` 和 `python/sglang/srt/layers/rotary_embedding.py:317-339`。

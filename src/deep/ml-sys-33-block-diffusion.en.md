@@ -184,4 +184,46 @@ The surviving p2 values change across the four constructed forwards: `B / 0.63 â
 
 `transfer_index` is a boolean mask with one selected position. The assignment `forward_batch.input_ids[transfer_index] = x[transfer_index]` changes only that position. The loop then computes `mask_index` again and stops when no masks remain.
 
+### Next
+
+Step 6 follows the repeated forwards into the KV cache: the same four `out_cache_loc` slots receive new values instead of four new allocations per pass.
+
 Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-49`. The per-pass winners and probabilities are constructed for this example.
+
+## Step 6 Â· Rewrite the same KV slots
+
+**One sentence.** On the CUDA plus bf16 fused-RoPE path, every attention layer replaces K and V at the same four block locations on every forward.
+
+### On the stage
+
+- The four cards `s0` through `s3` are the current block's `out_cache_loc` entries in one attention layer. Each location holds keys and values for the position with the same index. Every attention layer has its own K/V buffers.
+- The old grey values become `v1`, `v2`, `v3`, `v4` and `v5`. Every label means the K and V at that location together, not two separate allocations.
+- Orange cards mark selection forwards; the blue card marks the final forward. The location list does not change or grow.
+- This is the CUDA plus bf16 KV path that fuses the cache write with rotary position encoding. Other cache types and write paths are **not expanded in this deep dive**.
+
+### Formula and symbols
+
+$$U=F\times B,\qquad L=B$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $F$ | Forward calls in this block | Step 1: four selection calls plus one final call |
+| $B$ | Current-block K/V locations | Four `out_cache_loc` entries |
+| $U$ | Location updates per attention layer, counting K and V together | One update per location per forward in that layer |
+| $L$ | Distinct locations per attention layer after all forwards | Still the same four entries in that layer |
+
+### The numbers on the stage
+
+$$U=5\times4=20,\qquad L=4$$
+
+The five calls make 20 location updates per attention layer, but each layer reuses four locations in its own K/V buffers. No second, third or fourth row of block slots is allocated by this loop. The displayed `v1` through `v5` are labels for successive values, not tensor measurements.
+
+### Background
+
+`LowConfidence` passes the same `forward_batch` to every `model_runner.forward`. LLaDA2 supplies `forward_batch.out_cache_loc` to `FusedSetKVBufferArg`, and the CUDA rotary operation receives that argument. Each attention layer selects its own K/V buffers by `layer_id`, then targets the same four indices after each input-ID replacement.
+
+### Next
+
+Step 7 uses the final forward's `next_token_ids = forward_batch.input_ids[start:]` and follows the block through output processing and the EOS stop.
+
+Sources: `sgl-project/sglang@21b0582d4bb0cc082854410533dbc7489b3c8b18`, `python/sglang/srt/dllm/algorithm/low_confidence.py:25-55`, `python/sglang/srt/models/llada2.py:519-546`, `python/sglang/srt/models/utils.py:29-56`, and `python/sglang/srt/layers/rotary_embedding.py:317-339`.
