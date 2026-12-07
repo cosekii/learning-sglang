@@ -296,7 +296,8 @@
         <text x={W / 2} y="50" text-anchor="middle" class="subtitle">{t('it reserves a line before any word', '出字前先留一行')}</text>
         {#if !phone}
           {@const lines = phase <= 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 3 : VOXT_PILL_LINES_MAX}
-          {@const boxH = Math.max(VOXT_PILL_LIVE_H, VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + Math.max(lines * VOXT_PILL_LINE_H, VOXT_PILL_LINE_H) + 2 * VOXT_PILL_LIVE_PAD_Y)}
+          {@const lineTerm = Math.max(lines, 1)}
+          {@const boxH = Math.max(VOXT_PILL_LIVE_H, VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + lineTerm * VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y)}
           <rect x="110" y="86" width={VOXT_PILL_LINES_W} height={boxH} rx="12" fill="var(--bg)" stroke="var(--fg)" />
           <text x="360" y="108" text-anchor="middle" class="tag">{t('default multi-line face', '默认多行浮窗')}</text>
           {#if lines === 0}
@@ -306,13 +307,14 @@
               <line x1="130" y1={130 + i * VOXT_PILL_LINE_H} x2={130 + (VOXT_PILL_LINES_TEXT_W - 60)} y2={130 + i * VOXT_PILL_LINE_H} stroke="var(--line)" stroke-width="4" stroke-linecap="round" />
             {/each}
           {/if}
-          <text x={110 + VOXT_PILL_LINES_W / 2} y={86 + boxH + 24} text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_LIVE_GAP} + {lines} × {VOXT_PILL_LINE_H} + {VOXT_PILL_LIVE_PAD_Y} + {VOXT_PILL_LIVE_PAD_Y} = {phase <= 0 ? VOXT_PILL_LIVE_H : boxH}</text>
+          <text x={110 + VOXT_PILL_LINES_W / 2} y={86 + boxH + 24} text-anchor="middle" class="formula">{VOXT_PILL_ROW_H} + {VOXT_PILL_LIVE_GAP} + {lineTerm} × {VOXT_PILL_LINE_H} + {VOXT_PILL_LIVE_PAD_Y} + {VOXT_PILL_LIVE_PAD_Y} = {phase <= 0 ? VOXT_PILL_LIVE_H : boxH}</text>
           {#if phase >= 3}<text x={W / 2} y={86 + boxH + 50} text-anchor="middle" class="detail">{t('ten lines max · then it scrolls', '最多十行 · 再多就滚动')}</text>{/if}
           <text x={W / 2} y={H - 40} text-anchor="middle" class="detail">{t('single-line instead: width = max(row, text≤260) + 40; row adds title/time/scene', '单行时：宽 = max(一行, 文字≤260) + 40；一行还加标题／时间／现场')}</text>
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('Source: settings.go (LiveLines true); overlay_size.go; layout.go (LinesHeight, LiveWidth).', '出处：settings.go（LiveLines 默认开）；overlay_size.go；layout.go（LinesHeight、LiveWidth）。')}</text>
         {:else}
           {@const lines = phase <= 0 ? 0 : phase === 1 ? 1 : phase === 2 ? 3 : VOXT_PILL_LINES_MAX}
-          {@const boxH = Math.max(VOXT_PILL_LIVE_H, VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + Math.max(lines * VOXT_PILL_LINE_H, VOXT_PILL_LINE_H) + 2 * VOXT_PILL_LIVE_PAD_Y)}
+          {@const lineTerm = Math.max(lines, 1)}
+          {@const boxH = Math.max(VOXT_PILL_LIVE_H, VOXT_PILL_ROW_H + VOXT_PILL_LIVE_GAP + lineTerm * VOXT_PILL_LINE_H + 2 * VOXT_PILL_LIVE_PAD_Y)}
           <rect x="15" y="70" width="270" height={boxH} rx="10" fill="var(--bg)" stroke="var(--fg)" />
           <text x="150" y="92" text-anchor="middle" class="tag">{t('default multi-line', '默认多行')}</text>
           {#if lines === 0}

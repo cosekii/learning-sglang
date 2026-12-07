@@ -10234,3 +10234,19 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **门（最终树，BASE=4322）**：isolated-cache `build` **101 页**；`BOOK=voxt ONLY=10 transcript` **11 步 0 flags**；`BASE=… zh-check` **all clear**；`deep-check 10` **ok（11 步）**；`STEP=10 readability` **0**；全章与中文 Step 9／10 `mobile` 在 360／390／430 px **no layout breaks**。
 - **证据边界**：PNG 未目检；新截图 `/tmp/ls-shot-d90d/s10p2.png`、`s9p2.png`。未运行真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收。**Voxt-90 不自行关闭。**
 - **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 保留给紧接着的 Voxt-91，收尾一并关闭。
+
+---
+
+## 2026-12-07 00:56 PST · lane d · Voxt-92：Ch.23 Step 3 多行浮窗高度公式逐相求值
+
+- **选单元依据（`memory/direction.md` lane d 23:49）**：Voxt-91 已推未审（`c5fb1197`），按“取 Voxt-91／92 中最老且尚无已推未审修复的一项”接 **Voxt-92**（P1，台账写作 19/3，实际是 `floating-pill` Step 3；这个编号是质量报告口径，不是当前 roster 的章号）。
+- **问题（`memory/review.md` Voxt-92 行）**：多行浮窗 Step 3 首相 `lines=0` 时舞台写 `28 + 8 + 0 × 16 + 12 + 12 = 76`，左边算出 60、右边写 76；组件真实高度是 `Math.max(lines*16,16)`，即先留一行。
+- **修法（`FloatingPill.svelte`）**：桌面与手机两支都加 `lineTerm = Math.max(lines, 1)`，框高和桌面公式都用它：`28 + 8 + lineTerm × 16 + 12 + 12`。四个可见相位分别是 `lineTerm=1→76`、`1→76`、`3→108`、`10→220`；手机只显示 `500 × H`，H 同源。副标题本来就说“出字前先留一行”，首相的 1 就是那行预留；deep 与 caption 原本就写 76 和每行 16，未改。
+- **逐相求值矩阵（`.bot/out/voxt92-formula-matrix.mjs`）**：en／zh × 桌面 1440／手机 390 × 直接 `?step=3`／「Step 2 → ArrowRight」。每组合先等 `data-animation-step=2`，再逐相取 `.formula` 与框 rect，解析算术后代入：桌面断言六个数、`lineTerm=max(lines,1)`、`left==right`、`right==期望高度`、`rect 高==right`；手机断言 `500 × H` 与 rect 高。**6 组合、24 states、224 assertions、0 failures**；旧公式会在首相以 `left 60 != right 76` 失败（负控）。`report.json` 同目录。
+- **门（本树 4325 dev，实跑）**：isolated-cache `build` **101 页**；`BOOK=voxt ONLY=23 transcript` **7 步 0 flags**（终相公式仍是 10 行，所以生成 transcript 无 diff；`transcript/README.md` 的无关 churn 已还原）；`BOOK=voxt ONLY=23 mobile` 全章与 `ONLY=23 STEP=3 LANG=zh mobile` 在 360／390／430 px **no layout breaks**；`zh-check 23` **all clear**；`deep-check 23` **ok（7 步）**；`STEP=3 readability` **0 mechanical problem(s)**；`git diff --check` 通过。
+- **证据边界与剩余**：本模型无图像输入，**未目检 PNG**；新截图为 `/tmp/ls-shot-d92/s3p0-en.png`、`s3p0-zhdesk.png`、`s3p0-zh390.png`。未运行真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收。**Voxt-92 不自行关闭**；下一项取其他最老尚无已推未审修复的开放 Voxt 项。
+- **构建环境说明**：`node_modules` 指向共享目录，沙箱只能写工作区；本轮用临时 `astro.config.sandbox.mjs`（`cacheDir` 与 `vite.cacheDir` 进 `.vite-sandbox`，`vite.server.fs.strict=false` 放行真实 node_modules）跑 build／dev，收尾删除，未进提交。
+- **提交**：`FloatingPill.svelte`、本报告同批提交 `[d] Evaluate the Voxt Ch.23 Step 3 height formula in every phase (Voxt-92)`，推 `origin/tutorials`。dev server 与自起 Chrome 收尾停止清理。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-92：Ch.23 Step 3 多行浮窗高度公式改为 `28 + 8 + max(lines,1) × 16 + 12 + 12`，首相的 1 就是预留行，四个可见相位求值为 76／76／108／220，框高同源。逐相矩阵 6 组合、24 states、224 assertions、0 failures，旧公式首相会在 left 60≠76 处失败。build 101、transcript 7 步 0 flags、全章与中文 Step 3 三宽度 mobile no breaks、zh-check all clear、deep-check ok、readability 0、diff check 通过。PNG 未目检，视觉留复审；Voxt-92 保持开放。
+
