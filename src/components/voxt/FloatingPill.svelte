@@ -525,7 +525,7 @@
         {/if}
       {/if}
       {#if !reduced}
-        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? H - 44 : 20} />
+        <LoopProgress ms={lapMs} {lap} x={phone ? 236 : 640} y={phone ? (step === 2 ? H - 70 : H - 44) : 20} />
       {/if}
     </svg>
   </div>
