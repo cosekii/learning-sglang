@@ -1,0 +1,608 @@
+{
+ "failures": [],
+ "seenCount": 82,
+ "seen": [
+  {
+   "id": "en-desktop-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2264,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-s1-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "en-desktop-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-s2-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "en-desktop-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-s3-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "en-desktop-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-s4-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "en-desktop-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-s5-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "en-desktop-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10,
+   "out": 0
+  },
+  {
+   "id": "en-desktop-s6-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "en-desktop-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-s7-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-desktop-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2264,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-desktop-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-desktop-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-desktop-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-desktop-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-desktop-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10,
+   "out": 0
+  },
+  {
+   "id": "zh-desktop-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-360-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-360-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-360-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-360-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-360-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-360-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10.2227,
+   "out": 0
+  },
+  {
+   "id": "en-360-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-390-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-390-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-390-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-390-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-390-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-390-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10,
+   "out": 0
+  },
+  {
+   "id": "en-390-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-430-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-430-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-430-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-430-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-430-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-430-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10,
+   "out": 0
+  },
+  {
+   "id": "en-430-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-360-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-360-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-360-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-360-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-360-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-360-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10.2227,
+   "out": 0
+  },
+  {
+   "id": "zh-360-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10.2227,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s1-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-390-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s2-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-390-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s3-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-390-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s4-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-390-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s5-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-390-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10,
+   "out": 0
+  },
+  {
+   "id": "zh-390-s6-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-390-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-390-s7-deep",
+   "open": true,
+   "expanded": "true",
+   "bodyOverflow": 0,
+   "pageOverflow": 0
+  },
+  {
+   "id": "zh-430-s1",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-430-s2",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-430-s3",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-430-s4",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-430-s5",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "zh-430-s6",
+   "seq": "draft>public>checked>withdrawn",
+   "minFont": 10,
+   "out": 0
+  },
+  {
+   "id": "zh-430-s7",
+   "early": "0",
+   "late": "3",
+   "minFont": 10,
+   "out": 0,
+   "changed": true
+  },
+  {
+   "id": "en-desktop-prev-to-s2",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "en-desktop-prev-to-s3",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "en-desktop-prev-to-s4",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "en-desktop-prev-to-s5",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "en-desktop-prev-to-s6",
+   "phase": "3",
+   "state": "withdrawn",
+   "out": 0
+  },
+  {
+   "id": "en-desktop-prev-to-s7",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "zh-390-prev-to-s2",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "zh-390-prev-to-s3",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "zh-390-prev-to-s4",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "zh-390-prev-to-s5",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  },
+  {
+   "id": "zh-390-prev-to-s6",
+   "phase": "3",
+   "state": "withdrawn",
+   "out": 0
+  },
+  {
+   "id": "zh-390-prev-to-s7",
+   "phase": "3",
+   "state": "n/a",
+   "out": 0
+  }
+ ]
+}

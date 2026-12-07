@@ -1099,7 +1099,9 @@ export const VOXT_RELEASE_API_PER_HOUR = 60;
 export const VOXT_RELEASE_FEED_CACHE_S = 60;
 export const VOXT_RELEASE_FEED_WAIT_S = 75;
 export const VOXT_RELEASE_DAYS_KEPT = 14;
-// Constructed example: a stable release after 2.0.3, and its first beta.
-export const VOXT_RELEASE_DEMO_VERSION = '2.1.0';
-export const VOXT_RELEASE_DEMO_PREVIOUS = '2.0.3';
-export const VOXT_RELEASE_DEMO_BETA = '2.0.4-beta.1';
+// Constructed example: a stable release after 2.0.3, and a beta the workflow
+// could produce (patch bumped, UTC date, run number).
+export const VOXT_RELEASE_DEMO_VERSION = '2.1.3';
+export const VOXT_RELEASE_DEMO_PREVIOUS = '2.1.2';
+export const VOXT_RELEASE_DEMO_BETA = '2.1.4-beta.20261207.1';
+export const VOXT_RELEASE_DEMO_STUCK = '2.1.1 / 2.1.2';

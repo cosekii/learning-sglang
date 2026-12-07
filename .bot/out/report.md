@@ -10819,3 +10819,41 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：本轮 dev server（4322，`astro dev --config .bot/out/astro-d25.mjs`）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭，截图脚本 Chrome 已退出。
 
 **本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.35「每个应用自己的规则」：一份 `appctx:rules` 文档、九个字段、整份换副本；网址先剪成小写主机加路径、固定字符多者胜；无规则时按浏览器组→前台应用组→全局退让；命中只加一层场景，再改清理、范围与插入后按键。开放 Voxt finding 都已有已推修复，按方向取 fallback 的新 substantive 单元。build 107 页、transcript 5 步 0 flag、deep／zh／readability／mobile 全过；审计 30 组 120 状态、0 失败。`ready:false`，视觉与 #4／#5 留复审；未跑真实 Voxt／浏览器／模型／全站回归。
+
+## 2026-12-07 · lane d · 新附录 Ch.37：从一个 tag 到别人的 Mac
+
+- **选单元**：按 `memory/direction.md` lane d 13:07 先核「最老且无已推未审修复的开放 Voxt P0／P1」：书的开放项（04／13／31／33～40／57～77／79～82／84～85／87～88 与 96～111）逐项都能对到 `origin/tutorials` 上已推的修复；Ch.35／36 的 Voxt-100～111 按要求避开，Ch.4 Step 3／5、Ch.33 三轮、Ch.34 与等待复审的章不碰。无合格 finding，走方向里的 fallback「下一 substantive Voxt 单元」：新增附录第 37 章 `release-pipeline`，讲一次发布从一个 tag 到别人 Mac 的路。开始 HEAD＝`d0bdd6c4`，工作树干净。
+- **来源（只用公开材料）**：`sglang-omni origin/main@5caae00e2a` 的 `Voxt/docs/release.md`（tag 规则、包内容、280 MB／45 MB、签名与公证、草稿资产、发布即推送、撤回不降级、nightly／beta、更新源与 60 次／小时的限制）与 `.github/workflows/voxt-release.yaml`、`voxt-nightly.yaml`、`voxt-beta.yaml`、`voxt-update-feed-check.yaml`。真实：tag 规则、构建与签名顺序、draft 资产、更新源、频道规则；构造：版本 `2.1.0` / `2.0.4-beta.1`、`voxt-v2.1.0` tag 与 beta 例子。一个 tag 的版本写进 `mygo.json` 和两个 `Info.plist`；不写任何姓名、邮箱、Team ID、官网或内部机器。
+- **改动**：新增 `src/components/voxt/ReleasePipeline.svelte`（5 步逐相）、双语 `src/deep/voxt-release-pipeline.{en,zh}.md`、`src/pages/voxt/ch/release-pipeline.mdx`、`src/voxt/numbers.ts` 常量；`src/voxt/chapters.ts` 加章（`ready:false`）并更新附录 blurb；`docs/plan-voxt.md` 加行 37；`transcript/README.md` 加一行 draft 标记。未改任何已有章的正文、编号或结尾（Ch.36 仍收全书，按惯例等视觉复审再把引出改指本章）。
+- **评估（临时 `ready:true` 树）**：`npx astro build --config .bot/out/astro-d25.mjs` **109 页**（最终 `ready:false` 树同）；`BOOK=voxt ONLY=37 npm run transcript` 5 步无 caption／clipped／overlap／rule flag；`BOOK=voxt node scripts/deep-check.mjs 37` ok；`BOOK=voxt ONLY=37 node scripts/zh-check.mjs` all clear；五步 `readability` 0 mechanical problem；`mobile ONLY=37` 与 `STEP=2／5 LANG=zh` 三宽度全过。DOM 审计 `.bot/out/release-pipeline-audit.mjs`：英桌面＋中文 390 × 5 步，每步 phase 0→3 都推进、舞台可见文字随相位改变、无 SVG 出界；桌面可见 SVG 最低 **10 CSS px**（共享 `loops`，其余 11px 起）。
+- **评分边界**：R1–R5 与静态项按五步自评；机制 R6 只记 DOM 变化（每步两个相位），**视觉 R6、#4／#5 与“小学生冷读”仍 unrun**，本模型不能读图，不声称视觉通过。`ready:false`，留给能读图的复审。未跑真实发布、CI、签名、公证、安装或全站回归。
+- **清理**：本轮 dev server（4321，`astro dev --config .bot/out/astro-d25.mjs`）已停；审计浏览器在 `finally` 关闭，截图脚本 Chrome 已退出。
+
+**本轮总结（≤5 行）**：lane d 新增 Voxt 附录 Ch.37「从一个 tag 到别人的 Mac」：一个 `voxt-vX.Y.Z` tag 让 GitHub 的 Mac 构建 app（Go 应用、Swift helper、语音运行时，模型不装入），签名、公证并逐项检查；文件进草稿 Release，点发布就是推送，撤回退回上一个正式版且不降级；正式版、beta、nightly 只按版本号往上走。开放 Voxt finding 都有已推修复，按方向取 fallback 的新 substantive 单元。build 109 页、transcript 5 步 0 flag、deep／zh／readability／mobile 全过；DOM 审计 10 组合、相位 0→3、无出界、桌面最低 10 px。`ready:false`，视觉 R6 与冷读留复审；未跑真实发布或全站回归。
+
+## 2026-12-07 · lane d · Ch.37 返工：选单元更正、发布状态、nightly 手动路径、七步易读化与完整矩阵
+
+- **选单元更正**：上一节说「走 direction.md 里的 fallback」是错的，`direction.md` 没有这句；13:07 的 lane d 明确「P0 未清不开新章」。本轮不开新章，把 `a4e26ac8` 的 Ch.37 当**未完成单元**修；修完再回最老、且没有已推未审修复的 P0／P1。
+- **返工 1（发布顺序与状态）**：Step 6 改成**同一个 Release 对象** `草稿 → 公开 → 已检查 → 已撤回`。更新源检查放在**发布之后**（`.github/workflows/voxt-update-feed-check.yaml` 由 `release: published` 触发，`docs/release.md:47-48,156`）；撤回相显示更新源退回上一个正式版、已装的 `2.1.3` 留着，并注明 `2.1.1 / 2.1.2` 带旧地址看不到这个 Release。四个状态由 `data-release-state` 断言，不再只比早晚文字。
+- **返工 2（nightly 不属于自动更新）**：Step 7 拆成「两个自动，一个手动」：正式版和 beta 原地更新，nightly 是留 14 天的 dmg artifact，要自己下载安装，回正式版装正式版 dmg（`docs/release.md:65-77`）。删掉“三个频道都按版本号往上走”的说法；`chapters.ts` 的 hook 与 `plan-voxt.md` 第 37 行同步改成 stable／beta 自动、nightly 手动。发布相的“每个 app 都看得到”收窄成“带这个更新地址的 app”，并点名 `2.1.1 / 2.1.2` 的旧地址。
+- **返工 3（版本例子）**：正式 tag 的比较改成「比所有稳定的 `X.Y.Z` tag 都新」，beta tag 不参与、1.x 要算（`voxt-release.yaml:78-79,100-115`）；beta 例子改成工作流会产生的 `2.1.4-beta.20261207.1`，组件、`numbers.ts`、双语 deep、MDX、transcript 一致。
+- **返工 4（易读）**：重排成七步，第一步先用 `2.1.1 / 2.1.2` 的旧地址代价开场；第二步只讲一个 tag 和两个检查；第三步只讲 app 文件夹；第四步只讲“章、锁、时间戳”并给白话卡；第五步只讲公证、staple 和 Gatekeeper，`entitlement`／`manifest` 从台上移到 deep；第六步只讲一个 Release 的四个状态；第七步只讲两个自动频道和一个手动 artifact。`X.Y.Z`、`runtime`、`dmg` 第一次出现都在旁边给了白话。
+- **返工 5（可复现的评估）**：Ch.37 在 `chapters.ts` 里改为 `ready:true`（仍在等视觉复审），所以提交后的树能直接重跑 `BOOK=voxt ONLY=37 npm run transcript`、`mobile`、`deep-check`。上一节把临时 `ready:true` 树的数字当已提交状态的评估，撤回。
+- **矩阵与门**：`npx astro build --config .bot/out/astro-d25.mjs` **109 页**；transcript 7 步无 caption／clipped／overlap／rule flag；deep／zh／readability 全过；`mobile ONLY=37` 三宽度全过。`.bot/out/release-pipeline-audit.mjs` 扩到 **82 个状态**：英中桌面 1440、英中手机 360／390／430，逐步 direct 打开；英桌面和中文 390 另跑“前一步 → 本步”ArrowRight；每步两个相位、阶段文字确实变化、无 SVG 出界、桌面可见 SVG 最低 **10 CSS px**（共享 `loops`，其余 11 px 起）；14 个 deep 抽屉（英桌面、中文 390 逐步）打开后 `aria-expanded=true`，正文与页面横溢均为 0；Step 6 在每种组合都断言 `draft>public>checked>withdrawn`。
+- **逐步评分（R6／#4／#5 仍 unrun：本模型不能读图，不写视觉通过）**：
+
+| 步 | R1 小学生复述 | R1 | R2 | R3 | R4 | R5 | R1–R5 | 24 分（不含 #4/#5） | 洞 | 最弱项 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 1 | 一个版本同时送到很多 Mac；更新地址写错，装好的 app 就找不到下一个版本。 | 2 | 2 | 2 | 2 | 2 | 10 | 18/20 | 1 | #9 深度边界在图外 |
+| 2 | 一个 tag 是钉在一个提交上的名字；正式 tag 的 X.Y.Z 要比所有稳定的 X.Y.Z tag 新。 | 2 | 2 | 2 | 2 | 1 | 9 | 19/20 | 0 | R5 的 1.x 直觉弱 |
+| 3 | app 是一个文件夹，装着应用、helper 和跑模型的运行时；模型权重之后才下载。 | 2 | 2 | 2 | 2 | 2 | 10 | 18/20 | 1 | #1 的代价沿用第 1 步 |
+| 4 | 每个程序都有一个写制作者的章、一个时间戳和锁住的运行时，换过的文件装不进来。 | 2 | 1 | 2 | 2 | 1 | 8 | 17/20 | 1 | 同屏四个签名词 |
+| 5 | Apple 检查封好的 app 并发凭据，凭据贴回 app，macOS 的门见到才放行。 | 2 | 1 | 2 | 2 | 2 | 9 | 17/20 | 1 | 公证／staple／Gatekeeper 三词 |
+| 6 | 同一个 Release 先私有，发布后公开，发布后检查，撤回退回上一个正式版。 | 2 | 2 | 2 | 2 | 2 | 10 | 18/20 | 1 | 旧地址与“上一个正式版”易混 |
+| 7 | 正式版和 beta 自动原地更新，nightly 要自己下载；自动更新只往更高版本走。 | 2 | 1 | 2 | 2 | 2 | 9 | 18/20 | 0 | beta／nightly／dmg 同屏 |
+
+  R6 未跑，所以易读分最高 **10/12**；#4／#5 未跑，24 分只报其余十项。冷读自查的洞：第 1 步没在台上说“旧地址为什么改不回来”，第 4 步时间戳没有数量直觉，第 6 步旧地址与“上一个正式版”容易混；第 2、7 步的 R5／R2 已在台上补了 `X.Y.Z = 三个数字` 和 `dmg = 可安装的文件`。
+- **仍未闭环**：视觉 R6、#4／#5、真实小学生冷读、真实发布／CI／签名／公证／安装都未跑；Ch.37 仍等能读图的复审。
+- **下一单元**：按 13:07 的 lane d，先核开放 P0：Ch.4 的 Voxt-04 只剩 Step 1／2／4／7／8 不在已推的 Step 3／5（`d14042aa`、`04eaed06`）和 Step 6（`0bef4320`、`974eca19`）修复范围内；下一轮从这些步里选最老、机制仍只是揭示的一步修，若都不成立再取最老、无已推未审修复的 P1。不开新章，不动受保护的批次。
+
+**本轮总结（≤5 行）**：撤回“fallback 新章”的说法，把 `a4e26ac8` 的 Ch.37 当未完成单元返工：发布顺序改成草稿→公开→发布后检查→撤回，四个状态同对象可断言；nightly 移出自动更新，改成手动 dmg；正式 tag 的比较只算稳定的 X.Y.Z（beta 不参与），beta 例子改成 `2.1.4-beta.20261207.1`；重排成七步，先讲旧地址代价，再逐步讲 tag、包、章、凭据、Release 和两个自动频道。`ready:true` 让 `transcript`／`mobile`／`deep-check` 可直接复现；矩阵 82 状态、英中 8 组合、前步进入、14 个 deep 抽屉、Step 6 四状态全过，桌面最低 10 px。R6／#4／#5／冷读与真机发布仍未跑；下一轮回 Ch.4 的 Voxt-04 存活步，不开新章。

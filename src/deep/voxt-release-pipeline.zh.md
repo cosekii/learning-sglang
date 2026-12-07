@@ -1,31 +1,52 @@
-## Step 1 · 一个 tag 启动一次发布
+## Step 1 · 一个构建，很多 Mac
 
-> **一句话：** 一个 `voxt-vX.Y.Z` tag 启动构建，版本号必须是 X.Y.Z，而且比所有 `voxt-v` tag 都新。
+> **一句话：** 一个构建同时到达很多 Mac，而装好的 app 收不回来，所以风险就在更新这条路本身。
 
 ### 图上是什么
 
-- 先只有那颗 tag：`voxt-v2.1.0`，是构造的例子。后面没有 beta，因为正式 tag 只有 `X.Y.Z`（`docs/release.md:44`）。
-- 两项检查依次亮起。第一项看格式：正好三个数字，不带 `-beta`（`voxt-release.yaml:100-110`）。第二项看比较：版本号要比其他所有 `voxt-v` tag 都新，包括 Swift 1.x 的 tag（`docs/release.md:44`；`voxt-release.yaml:78-79,112-115`）。
-- 失败的 tag 可以删掉、再推同一个版本；所以检查的是「比所有 tag 新」，不是「和所有 tag 不同」（`docs/release.md:44`）。
-- 两项都过，GitHub 的 macOS runner 框才开始。一条命令构建 app，tag 的版本号被写进 `mygo.json` 和两个 `Info.plist`（`docs/release.md:43-45`）。构建只发 Apple 芯片，macOS 15 起（`docs/release.md:37`）。
+- 新构建 `Voxt 2.1.3` 是构造的。它只构建、封好一次，然后同一个 app 送到很多 Mac。
+- 每个 app 都在一个更新地址找新版本。这个地址写在 app 里，服务端以后改不了写错的地址（`docs/release.md:136-138,152`）。
+- 地址写错时，装好的 app 问错地方，下一个版本不会来。服务端收不回这些 app；只能让用户重新下载。
+- 页脚点名文档里的失败：`2.1.1` 和 `2.1.2` 带的是旧地址，所以那些 app 一直显示已是最新，用户只能手动装一个新版本（`docs/release.md:152`）。
+- 舞台最后落到本章的问题：一个 tag 怎样变成别人 Mac 上的安全新版本？
 
 ### 代码和文档里
 
-工作流由 `voxt-v*` tag 触发（`voxt-release.yaml:25`）。解析这一步去掉 `voxt-v`，拒绝不是 `X.Y.Z` 的版本，再用完整的 fetch 和所有 `voxt-v` tag 比较（`:78-79,100-115`）。只有 tag，或从 main 签名的 nightly／beta 运行，才进发布环境（`:57-66`）。tag 的版本号在构建前写进 app 的版本文件（`docs/release.md:45`）。发出去的 app 只有 arm64，最低 macOS 15.0（`docs/release.md:37,43`）。
+`docs/release.md:136-138` 说更新源就是 Release 自己的 `update-darwin-arm64.json`，app 的更新器通过 GitHub 找到它。`docs/release.md:152` 记录 `2.1.2` 及更早的版本写的是另一个已经失效的地址，所以它们看不到这些 Release。`docs/release.md:149` 说更新只往更高的版本走，所以撤回不会让已装的 app 降级。`2.1.3` 是构造的例子；卡住的 `2.1.1 / 2.1.2` 来自文档。
 
 ### 接下来
 
-tag 已经在云端的一台 Mac 上启动了构建。第 2 步打开它产出的那个包。
+第 2 步从开头讲起：一个 tag。
 
-## Step 2 · 包里装了什么
+## Step 2 · 一个 tag 启动构建
 
-> **一句话：** app 里装着 Go 应用、Swift helper 和语音运行时；模型权重之后才下载，不装进包。
+> **一句话：** tag 给一个提交起名字；正式 tag 的 `X.Y.Z` 版本要比所有稳定的 `X.Y.Z` tag 都新。
 
 ### 图上是什么
 
-- app 框按三行形成：Go + MyGo 的应用、Swift helper、语音运行时（`docs/release.md:29-35`）。
-- 运行时这一行里有两个服务器，一个做语音识别、一个做语音活动检测，还有它们的库和 `mlx.metallib`（`docs/release.md:35`）。Metal 文件不是代码，由 app 的签名当作资源封住（`docs/release.md:37`）。
-- 另起一张卡说明不在包里的东西：模型权重。app 第一次用到时才下载，放进模型库，别的应用也能共用（`docs/release.md:37`；第 11 章第 1 步）。
+- tag 是钉在一个提交上的名字。例子是 `voxt-v2.1.3`。
+- 检查 1：`voxt-v` 后面正好是 `X.Y.Z`，没有 `-beta`（`docs/release.md:44`；`voxt-release.yaml:100-110`）。
+- 检查 2：它比所有稳定的 `X.Y.Z` `voxt-v` tag 都新。beta tag 被过滤掉，不参与比较；Swift 1.x 的 tag 要算（`docs/release.md:44`；`voxt-release.yaml:78-79,112-115`）。
+- 失败的 tag 可以删掉、再推同一个版本；所以规则是「比所有 tag 新」，不是「和所有 tag 不同」（`docs/release.md:44`）。
+- 两项都过，GitHub 的 macOS runner 构建 app，把 tag 的版本写进 `mygo.json` 和两个 `Info.plist`（`docs/release.md:43-45`）。构建只发 Apple 芯片，macOS 15 起（`docs/release.md:37`）。
+
+### 代码和文档里
+
+工作流由 `voxt-v*` tag 触发（`voxt-release.yaml:25`）。解析这一步去掉 `voxt-v`，拒绝不是 `X.Y.Z` 的版本，再用完整的 fetch 和所有 `voxt-v` tag 比较，版本排序包括 1.x 的 tag（`:78-79,100-115`）。只有 tag，或从 main 签名的 nightly／beta 运行，才进发布环境（`:57-66`）。tag 的版本号在构建前写进 app 的版本文件（`docs/release.md:45`）。发出去的 app 只有 arm64，最低 macOS 15.0（`docs/release.md:37,43`）。
+
+### 接下来
+
+tag 已经在云端的一台 Mac 上启动了构建。第 3 步打开它产出的那个文件夹。
+
+## Step 3 · app 里装着什么
+
+> **一句话：** app 文件夹里装着 Go 应用、helper 和语音运行时；模型权重之后才下载，不装进包。
+
+### 图上是什么
+
+- app 文件夹按三行形成：Go + MyGo 的应用、Swift helper、语音运行时（`docs/release.md:29-35`）。
+- 运行时这一行里有两个语音服务器，一个做识别、一个做语音活动检测，还有它们的库和 `mlx.metallib`（`docs/release.md:35`）。Metal 文件由 app 的签名当作资源封住，不是代码（`docs/release.md:37`）。
+- 另起一张卡说明不在里面的东西：模型权重。app 第一次用到时才下载，放进模型库，别的应用也能共用（`docs/release.md:37`；第 11 章第 1 步）。
 - 大小来自文档里的 `0.1.0-beta.1` 构建：app 280 MB，dmg 45 MB（`docs/release.md:29`）。它们只属于那次构建，不是每个版本。
 
 ### 代码和文档里
@@ -34,61 +55,85 @@ tag 已经在云端的一台 Mac 上启动了构建。第 2 步打开它产出�
 
 ### 接下来
 
-包已经构建好。第 3 步看它要经过什么，才允许别人下载。
+文件夹构建好了。第 4 步给里面的每个程序盖一个章。
 
-## Step 3 · 签名、公证、检查
+## Step 4 · 把 app 封好
 
-> **一句话：** 每段可执行文件都签名，app 再拿去公证并 staple，最后有脚本逐项检查；不带 tag 的构建不签名。
-
-### 图上是什么
-
-- 第 1 个框是签名：每一段可执行文件都拿到 Developer ID 签名、hardened runtime 和时间戳（`docs/release.md:45,252`）。
-- 第 2 个框是公证：app 交给 Apple 的公证服务，再把凭据 staple 回 app（`docs/release.md:19,252`）。
-- 第 3 个框是检查：签名、entitlement、运行时能否从 app 里启动、hardened runtime、Team、公证后的 Gatekeeper、staple 和更新清单（`docs/release.md:20-21,252`）。这里失败就停在发布之前，什么都不发。
-- 页脚是另一条路：不带 tag 的运行照样构建，但用 `release-verify.sh ad-hoc`，不签名、不公证。它的 dmg 只能在 系统设置 → 隐私与安全性 → 仍要打开 里打开，产物留 14 天（`docs/release.md:63`）。
-
-### 代码和文档里
-
-`scripts/release.sh` 编译 helper 和 Omni 运行时，把它们放进 app，用 `go tool mygo build` 给每个嵌套的可执行文件、库和 framework 签名（hardened runtime、时间戳），做出 dmg；带 `--notarize` 时再公证并 staple（`docs/release.md:7,17-21`）。随后 `scripts/release-verify.sh` 检查签名、entitlement、运行时文件在不在、能不能从 app 里启动、hardened runtime、Team、公证后的 Gatekeeper、staple 和清单（`docs/release.md:20-21,252`）。工作流跑的是 `release.sh --notarize`，只有 `release-verify.sh developer-id` 全部通过才继续（`docs/release.md:45`）。不带 tag 的运行改用 `release-verify.sh ad-hoc`，dmg 作为 artifact 留 14 天（`docs/release.md:63`）。
-
-### 接下来
-
-包检查完了。第 4 步把它放进草稿，并看「发布」到底做了什么。
-
-## Step 4 · 先草稿，再发布
-
-> **一句话：** 文件先进草稿 Release；点发布就是推送，因为更新源就是这个 Release 本身。
+> **一句话：** 每个程序都拿到 Developer ID 的章、一个时间戳和锁住的运行时，换过的文件就冒充不了原件。
 
 ### 图上是什么
 
-- 草稿列出一次发布带的全部文件：dmg、给 1.x 更新器和 Homebrew 的 app ZIP、签名的 tar.gz、增量、更新清单和各个 `.sha256`（`docs/release.md:45`）。这时还没公开。
-- feed check 按 app 的规则读更新源，确认它解析到的就是刚发布的版本、清单是这个版本的签名清单、tar.gz 能下载（`docs/release.md:48`；`voxt-update-feed-check.yaml:25-45`）。
-- 点发布就是推送：更新源就是这个 GitHub Release 本身，没有第二步。装着这个更新源的 app，下次检查就看到新版本（`docs/release.md:47`）。
-- 撤回就是把 Release 改回草稿或删掉。更新源立刻退回上一个正式版；已经装上新版的 app 不会降级，要修就发一个更高的版本（`docs/release.md:49`）。
+- app 先列出三个程序。每个程序都盖一个章：Developer ID，Apple 发给开发者的名字（`docs/release.md:45,252`）。
+- 每个章带一个时间戳：这个程序是什么时候签的（`docs/release.md:45,252`）。
+- 运行时是锁住的：hardened runtime 拒绝没有用同一个身份签名的代码，换掉一个文件就会坏（`docs/release.md:252`）。
+- 白话卡把三样分开：章是 Developer ID，锁是 hardened runtime，时间是时间戳。它们都不是权限；权限下一步才讲。
 
 ### 代码和文档里
 
-草稿 Release 的文件是 `Voxt-X.Y.Z-arm64.dmg`、`Voxt-X.Y.Z-macOS.zip`、签名的 tar.gz、增量和 `update-darwin-arm64.json`，每个都有 `.sha256`（`docs/release.md:45`）。更新源检查是一个独立工作流，按 app 的规则解析更新源，装了新版的 app 看不到它就失败，要马上处理（`docs/release.md:48`；`voxt-update-feed-check.yaml:3-7,39-45`）。更新源是 Release 自己的 `update-darwin-arm64.json`，所以发布就是整个分发步骤（`docs/release.md:47,136-138`）。撤回和不降级写在 `docs/release.md:49`。发布时也会跑 feed check 和真实安装测试（`docs/release.md:48,156-159`）。
+`scripts/release.sh` 给每个嵌套的可执行文件、库和 framework 签名，带 Developer ID、hardened runtime 和时间戳（`docs/release.md:7,17-21,252`）。`release-verify.sh` 之后会核对同一个签名和 hardened runtime（`docs/release.md:20-21,252`）。章的身份就是 Developer ID 证书；运行时的锁是 hardened-runtime 标记；时间戳来自 Apple 的时间戳服务（`docs/release.md:252`）。app 和 helper 还带 `audio-input` entitlement，但那是权限，第 5 步再讲（`docs/release.md:29-35`）。
 
 ### 接下来
 
-发布已经公开。第 5 步看三个频道怎样决定谁收到哪个版本。
+app 封好了。第 5 步让 macOS 相信这个封好的 app。
 
-## Step 5 · 三个频道
+## Step 5 · Apple 的凭据
 
-> **一句话：** 正式版、beta 和 nightly 都取版本号最高的、绝不往下；只有打开 beta 的人收到 beta。
+> **一句话：** Apple 检查封好的 app 并发一张凭据，凭据被 staple 到 app 上，macOS 的门见到这张凭据才打开。
 
 ### 图上是什么
 
-- 正式版：来自 tag，构造例子里是 `2.1.0`，给所有人（`docs/release.md:41-47`）。
-- beta：每次改动 Voxt 或 MLX 的 main 合入构建一个。版本是 `mygo.json` 的补丁号加一，再加 `-beta.YYYYMMDD.N`，所以构造的 `2.0.4-beta.1` 比 `2.0.3` 新、比下一个正式版旧（`docs/release.md:123`）。只有打开 beta 开关的人收到；只留最新 5 个 prerelease，更早的删掉（`docs/release.md:123,145-146`）。
-- nightly：每天 12:34 UTC（北京 20:34），版本 `X.Y.Z-nightly.YYYYMMDD`，签名并公证但不建 Release，dmg 留 14 天（`docs/release.md:67-77`；`voxt-nightly.yaml:18`）。它像正式版一样签名、公证，但它是测试构建，不是公开版本。
-- 共同规则：取版本号最高，不看发布时间；绝不降级；未登录的检查每次一到两个 GitHub 请求，上限每个 IP 每小时 60 次；第一个正式版之前更新源是 404，app 显示已是最新（`docs/release.md:145-150`）。
+- 封好的 app 先交给 Apple 检查。这时它还没公开。
+- 检查回来一张凭据。这一步叫公证：Apple 看过封好的 app，没发现问题（`docs/release.md:19,252`）。
+- 凭据被 staple 到 app 上，所以离线时也跟着 app 走（`docs/release.md:252`）。
+- Gatekeeper 是 macOS 的门，app 打开前它先读这张凭据（`docs/release.md:252`）。
+- 脚本再核对签名、app 申请的权限（entitlement）、运行时能否从 app 里启动、hardened runtime、Team、公证后的 Gatekeeper、staple 和更新文件清单（manifest）（`docs/release.md:20-21,252`）。
+- 页脚是另一条路：不带 tag 的运行照样构建，但用 `release-verify.sh ad-hoc`，不签名、没有凭据，dmg 只能在 系统设置 → 隐私与安全性 → 仍要打开 里打开（`docs/release.md:63`）。
 
 ### 代码和文档里
 
-正式版和 beta 的对照表在 `docs/release.md:138-146`：版本号、更新源地址、谁会收到。beta 由 `voxt-beta.yaml` 在每次符合条件的合入时构建，补丁号加一、再拼上运行序号（`docs/release.md:123`）。nightly 是 `voxt-nightly.yaml`，定时 `34 12 * * *`，用清单里的版本加 `-nightly.YYYYMMDD`，产物留 14 天（`:18`；`docs/release.md:67-69`）。更新源通过 GitHub API 找版本号最高的 `voxt-v` Release，不看发布时间；未登录的调用每个 IP 每小时 60 次；缺少正式版更新源就是 `mygo.ErrNotPublished`，显示成已是最新（`docs/release.md:147-150`）。自测里等 75 秒，是因为 GitHub 会把未登录的 release 列表缓存最多 60 秒（`docs/release.md:159`）。
+`docs/release.md:19-21,252` 给出顺序：签名、公证并 staple、再检查。`release-verify.sh` 在 `developer-id` 模式下核对签名、entitlement、Omni 服务器能否从 app 里启动、hardened runtime、Team、Gatekeeper（`source=Notarized Developer ID`）、staple 和清单（`docs/release.md:252`）。不带 tag 的运行用 `ad-hoc` 模式，只打印 Gatekeeper 的结论、不要求通过，dmg 作为 artifact 留 14 天（`docs/release.md:63`）。
 
 ### 接下来
 
-整条路就是这样：一个 tag、一个包、一次签名、一份草稿、一次发布，再加上三个只往上走的频道。app 看到发布之后怎样更新，是第 11 章第 6 步。
+app 被信任了。第 6 步把文件放进一个 Release，看它经过哪些状态。
+
+## Step 6 · 草稿 → 公开 → 已检查 → 已撤回
+
+> **一句话：** 同一个 Release 对象先是私有草稿，点发布后公开，发布之后才检查，撤回则退回上一个正式版。
+
+### 图上是什么
+
+- 同一个 Release 对象按顺序换状态：私有草稿、点发布后公开、更新检查跑完、最后撤回。
+- 在草稿状态，什么都还没公开，没有 app 看得到。
+- 发布让它公开。只有带这个更新地址的 app 下次检查才看得到；带旧地址的 `2.1.1` 和 `2.1.2` 看不到（`docs/release.md:47,152`）。
+- 更新检查在发布之后跑，因为由已发布的 Release 触发（`docs/release.md:48`；`voxt-update-feed-check.yaml:25`）。它读到同一个版本和签名清单。
+- 撤回就是改回草稿或删掉：更新源退回上一个正式版。已装 `2.1.3` 的 app 留在 `2.1.3`；要修就发一个更高的版本（`docs/release.md:49`）。
+- 页脚再写一次范围：`2.1.1` 和 `2.1.2` 用旧地址，看不到这个 Release。
+
+### 代码和文档里
+
+草稿 Release 的文件是 `Voxt-X.Y.Z-arm64.dmg`、`Voxt-X.Y.Z-macOS.zip`、签名的 tar.gz、增量和 `update-darwin-arm64.json`，每个都有 `.sha256`（`docs/release.md:45`）。发布就是分发步骤，因为更新源就是这个 Release（`docs/release.md:47`）。更新源检查由 `release: types: [published]` 触发，解析不到刚发布的版本就失败（`voxt-update-feed-check.yaml:3-7,25,39-45`；`docs/release.md:48,156`）。撤回和不降级写在 `docs/release.md:49,149`。旧地址的限制在 `docs/release.md:152`。
+
+### 接下来
+
+Release 要么公开、要么撤回。第 7 步看谁收到哪个构建、怎么收。
+
+## Step 7 · 两个自动，一个手动
+
+> **一句话：** 正式版和 beta 原地更新，nightly 要手动下载；自动更新只往更高的版本走。
+
+### 图上是什么
+
+- 正式版：来自 tag，构造例子里是 `2.1.3`，给所有带这个地址的人原地更新（`docs/release.md:41-47`）。
+- beta：来自每次改动 Voxt 或 MLX 的 main 合入，只给打开 Beta 更新的人原地更新。版本是 `mygo.json` 的补丁号加一，再加 `-beta.YYYYMMDD.N`；构造的 `2.1.4-beta.20261207.1` 比 `2.1.3` 新、比下一个正式版旧（`docs/release.md:123,145-146`）。只留最新 5 个 prerelease（`docs/release.md:123`）。
+- nightly：不在更新源里。它是作为 artifact 留 14 天的 dmg 和 `.sha256`，要你自己下载、自己安装。回正式版就装正式版的 dmg（`docs/release.md:65-77`）。
+- 自动更新的规则：取版本号最高，不看发布时间，也绝不往下（`docs/release.md:147-149`）。
+- 页脚：未登录的 GitHub 检查每次一到两个请求，上限每个 IP 每小时 60 次；nightly 每天 12:34 UTC（北京 20:34）跑（`docs/release.md:67,148`）。
+
+### 代码和文档里
+
+正式版和 beta 的对照表在 `docs/release.md:138-146`：版本号、更新源地址、谁会收到。beta 由 `voxt-beta.yaml` 在每次符合条件的合入时构建，补丁号加一、再拼上运行序号，签名并公证（`docs/release.md:123`）。nightly 是 `voxt-nightly.yaml`，定时 `34 12 * * *`，版本 `X.Y.Z-nightly.YYYYMMDD`，签名并公证但不建 Release，dmg 作为 artifact 留 14 天（`:18`；`docs/release.md:67-69`）。更新源找版本号最高的 `voxt-v` Release，不看发布时间；未登录的调用每个 IP 每小时 60 次；第一个正式版之前更新源是 404，显示成已是最新（`docs/release.md:147-150`）。自测里等 75 秒，是因为 GitHub 会把未登录的 release 列表缓存最多 60 秒（`docs/release.md:159`）。
+
+### 接下来
+
+整条路就是这样：一个 tag、一个文件夹、一个章、一张凭据、一个 Release，再加上两个自动频道和一个手动产物。app 看到发布之后怎样更新，是第 11 章第 6 步。
