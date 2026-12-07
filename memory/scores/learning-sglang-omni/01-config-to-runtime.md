@@ -67,3 +67,12 @@
 - 教程提交为 `34c88e2`、`d32e843`、`b804dba`、`7af157a`、`3c5ef07`。五步 caption 未改，Step 4 增加路线计数，Step 5 增加移动的 `0.78`；transcript 为 **868 词**，SHA-256 `43849edfce2e7fae140ff7ec166e9dcc6595487c9be53f95e163630d28a97a43`。
 - `.bot/out/omni05-held-reveal-audit/report.json` 覆盖五步 × 英桌面／中桌面／中文 390 px × direct／前步入口（Step 1 只 direct），共 **27 个入口组合、207 个相位状态、54 张 PNG**。每一步的对象数量或字段逐相符合预期；Step 5 的 `gate = null,null,1,2,3`、错名删除线和工厂值顺序全过。最终文字重叠、SVG 出界、页面横溢均为 **0**，桌面最低 **14.806 CSS px**，中文 390 px 最低 **11.76 CSS px**。
 - `build`（73 页）、五步 `readability`、`deep-check 01`、`zh-check`、英中三宽度 `mobile` 与中文逐步字号门均通过，transcript 无布局告警。独立 reviewer 因配置模型不存在未启动，未计证据；主线程按源码、transcript、双语 deep 与相位 DOM 冷读，R1–R5 各 **10/10**、机制 R6 自评 **2/2**、新内容洞 **0**。当前模型不能读 PNG，未声称视觉通过；Omni-05 的关闭与整章 verdict 仍待协调固定复审。
+
+## 新 Step 16：就绪名单跨批次检查（2026-12-07，lane k1）
+
+- **范围**：本步来自 Omni-73 的一个未覆盖来源分支，选择公开测试的 `weight_share="on"`、`reported_failure=false`。第 1 批把 leader 加入 `ready_groups`，第 2 批在 leader 退出后继续检查同一条记录，随后报错、取消 follower 的等待，注册和 `started = true` 都不执行。原 Steps 16–34 顺延为 17–35。
+- **冷读与返工**：pstack-reviewer 因模型配置不存在未运行，general reviewer 首轮 **NO-GO**，指出 Step 15 的旧指向、手机缺分支与证据边界、Step 17 错接 ID、取消与未执行共用灰色，以及中文 ARIA 生硬。逐项修复并补三宽度手机相位证据后，终审 **GO、remaining must-fix 0**。作者参考值为 R1–R6 **12/12**、原十二项 **24/24**、内容洞／证据内显示洞 **0/0**；这不是协调 verdict，Omni-73 保持开放。
+- **R1 复述**：「第一个进程就绪后仍留在检查名单里。第二个进程还在启动时它退出，检查就报错并停止等待，请求进不来。」动画 census **M=1、S=0、F=0、X=0**。
+- **硬门**：`npm run build -- --config .bot/out/astro-k2.mjs` **107 页**；transcript 连续两次 SHA-256 均为 `c2f622a33d1cbbfeb865ecf1e7de8e3fcd8078372608ccde51d375e25385ee7c`，**35 步、0 flags**；Step 16 readability **0 机械问题**；`deep-check 01`、`zh-check`、英文章级与中文 Step 16 的 360／390／430 px mobile、`git diff --check` 全过。
+- **矩阵**：五个 fresh-browser 舞台报告覆盖英中桌面与中文 360／390／430 px × direct／前步入口，合计 **10 entries、60 舞台状态、50 次机制转变**；两个 deep 报告合计 **8 drawer 状态**。全部 `failures=[]`，最低可见 SVG 字号 **10.760 CSS px**，三宽度手机 controls 均在首屏内。取消等待用虚线灰框和 `cancelled wait` 标签，未执行用实心灰框。报告位于 `.bot/out/omni73-shared-ready-{en-desktop,zh-desktop,zh-360,zh-390,zh-430,deep-en,deep-zh}/report.json`。
+- **证据边界**：公开测试只读未跑；测试断言最终 `RuntimeError`，两批分配、中间名单状态和等待取消来自 `sglang-omni@34961b7df8fbd050d8e1e1bc9d82fbd165eb8566`。写作模型和 reviewer 均未读 PNG，不声称人类视觉通过；未运行真实模型、GPU、完整 startup、辅助技术、实际儿童冷读或主人最终视觉验收。
