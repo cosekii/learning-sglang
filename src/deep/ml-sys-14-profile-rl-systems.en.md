@@ -182,7 +182,7 @@ A trace is useful only when another reader can tell which setup and workload pro
 
 Sources: <code>cosekii/<wbr>Awesome-ML-SYS-Tutorial@<wbr>d1f309b46f81a23e8b6ca0718c05bc897fafacf7</code>, <code>sglang/<wbr>interactive-profiling/<wbr>Interactive_Profiling_cn.md:21-133,175-214</code>.
 
-Further reading: [zero-to-sglang Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html).
+Further reading: [zero-to-sglang Part I Chapter 5: Introduction to Benchmark](https://zero-to-sglang.datawhale.cc/eng/part1/Chapter5_Introduction_to_Benchmark.html) and [Part IV Chapter 2: Profiling and Trace Analysis](https://zero-to-sglang.datawhale.cc/eng/part4/Chapter2_Profiling-and-Trace-Analysis.html).
 
 ## Step 7 · Record what an exact rerun needs
 

@@ -10,6 +10,18 @@
 
 ---
 
+## 2026-12-06 20:55 PST · lane k2 · ML 14 双语 deep 与 MDX 课程链接对齐
+
+- **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `acea2c16`，工作树干净。最老开放候选 ML-32／36／54／57／58／64 已分别有 `d86db7de`、`17d1c416`、`7c6b8b10`、`9dd531c5`、`c0c5f90a`、`6e4b306e` 等已推材料，不返工；ML-68～127 按主人指示保留已推未审批次，ML-79／80 不重推，ML 35 保持 `ready:false`。既定 MDX 课程链接已覆盖；本轮按主人允许的后续统一项，只补 ML 14 双语 deep 的 P1.5 延伸阅读，使其与 `acea2c16` 的 MDX 一致。修复 review finding **0**、关闭 finding **0**。
+- **修改**：`src/deep/ml-sys-14-profile-rl-systems.en.md:185` 与 `.zh.md:185` 的 Further reading／延伸阅读分别加入 zero-to-sglang Part I Chapter 5「Introduction to Benchmark／Benchmark 入门」，保留 P4.2 链接，文字和 URL 与 MDX 相同。P1.5 承接 Step 6 对 benchmark、事件日志和 trace 的分工，并引向 Step 7 的 benchmark 记录。未改八个步骤、captions、舞台、动画、数字、MDX、评分或章节导航。两个 URL 均返回 HTTP **200**。
+- **独立复核**：general 只读 reviewer 给出 **scoped GO、must-fix 0**，确认 P1.5 放在 Step 6 合适，英中文字和 URL 与已接受的 MDX 一致，每章 Steps 6–8 各出现一次，没有同节重复；transcript 与 `transcript/README.md` 均为零 diff。该结论不是协调 verdict，不关闭任何 finding。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过。首次 transcript 遇到既有 `unsettled top-level await`，不计通过；随后连续两次成功，均为 **8 步、0 flags**，SHA-256 均为 `035048798f7b2e90da322a733947b2b5c44f47dc7cad560036ca7c6dd9707c37`，与入库文件一致。全章 readability **8 步、0 机械问题**；`deep-check 14`、正确 BASE 的 `zh-check 14`、英文章级和中文 Step 6 的 360／390／430 px mobile、`git diff --check` 全过。生成器造成的 `transcript/README.md` 无关 Voxt churn 已还原。未跑全站回归。
+- **deep 呈现**：真实浏览器覆盖英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，counter 均为 `06 / 08`，`aria-expanded=true`、面板打开且焦点进入；两条链接各出现一次并 DOM 可见，`.deep-body` 与页面横溢均为 0。Esc 关闭后焦点均回到 Deep dive 按钮。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-rml17l8m/opencode/ml14-deep-course-links/en-desktop.png` 和 `zh-phone390.png` 已生成；工具返回当前模型不支持图像输入，因此 PNG **未目检**，不声称视觉通过。
+- **环境与边界**：本目录使用既有本地 `node_modules`，未在协调 checkout 运行命令或写文件，package 文件未变。未运行真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收，分数不变。自起 **4785** dev server（PID `67393`）已停止，本轮浏览器均已关闭。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/14-profile-rl-systems/?step=6`，再按 D 展开深入讲解。提交 `[k2] Align ML 14 deep course links`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 给 Learning ML Systems 第 14 章双语 deep 的延伸阅读补上 P1.5「Benchmark 入门」，与已接受的 MDX 对齐，保留 P4.2，未改八步内容或评分。general reviewer scoped GO、must-fix 0；build 101 页、transcript 两次同 SHA 且零 diff、readability／deep-check／zh-check／定向 mobile 全过。8 个英中桌面／手机 drawer 状态的链接、焦点和横溢检查全过，两个 URL 均 HTTP 200。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-rml17l8m/opencode/ml14-deep-course-links/`，PNG 未目检。
+
+---
 
 ## 2026-12-06 20:41 PST · lane k2 · ML 14 英中「Benchmark 入门」课程链接
 
