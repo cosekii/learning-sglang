@@ -187,13 +187,13 @@ $$t_i=\min(w_i,2)$$
 | 1.2 | 1.2 |
 | 2.7 | 2.0 |
 
-台上只讲这一条修正规则。另外启用的规则和最终归一化放在下面的图外验算。
+台上只讲这一条修正规则。下一步画出 RS mask；最终归一化和其余配置留在下面的图外验算。
 
 ### 本步没有画的示例配置
 
-RS 是另一条 rejection-sampling 规则。它读取**原始** ratio，给 `[0.4, 1.2, 2.7]` 标出 loss mask `[0, 1, 0]`，因为只有 1.2 落在 `[0.5, 2]` 里。mask 改的是 loss mask，不是保存的原始 ratio。被 mask 的 token 梯度贡献为 0，也不参与 loss 平均值计算。
+下一步在同一组原始 ratio 上单独展示 rejection sampling（RS）。本节的其余配置仍留在当前图外。
 
-同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 `(0.4 + 1.2 + 2.0) / 3 = 1.2`。归一化后的 TIS 权重是 `[1/3, 1, 5/3]`。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值和 RS mask 都没有画在台上。
+同一个配置启用 batch normalize。它使用 TIS 权重和原始有效 token mask，所以这三个 token 的平均值是 `(0.4 + 1.2 + 2.0) / 3 = 1.2`。归一化后的 TIS 权重是 `[1/3, 1, 5/3]`。再应用独立的 RS mask，只剩中间 token，它的归一化 ratio 是 1.0。这些归一化数值没有画在本步；第 6 步画的是 RS mask 本身。
 
 配置还启用 veto：任一有效 token 的原始 ratio 小于 `0.0001`，helper 就把整条序列 mask 掉。token、sequence、geometric 聚合不在这个代入例展开。
 
@@ -207,9 +207,54 @@ rl-collapse 文章特别用高权重、分布外样本解释 mask：clip 仍会�
 
 ### 接下来
 
+下一步把 RS 用到同一组原始 ratio，看清哪个 token 保留梯度贡献。
+
+## 第 6 步 · 用 RS 移出被拒 token
+
+**一句话。** RS 把闭区间 `[0.5, 2.0]` 外的原始 ratio 移出 loss 和平均值计算，不改保存的 ratio。
+
+### 图上是什么
+
+- 原始卡和 TIS 卡重复第 5 步的构造值：`[0.4, 1.2, 2.7]` 和 `[0.4, 1.2, 2.0]`。
+- RS 卡从 `mask = ?` 变成 `[0, 1, 0]`。只有 1.2 落在闭区间 `[0.5, 2.0]` 内，所以只有中间的 token 保留梯度贡献。
+- loss 平均分母从 3 变成 1，原始 ratio 不变。TIS 截小权重；RS 去掉 token 的梯度贡献。
+
+### 公式与符号
+
+$$m_i=\mathbf{1}(0.5\leq w_i\leq2.0),\qquad D=\max\left(\sum_i m_i,1\right)$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $w_i$ | token $i$ 的原始训练概率与 rollout 概率之比 | 第 5 步 |
+| $m_i$ | 三个 token 原本都有效时，经过 RS 的 loss mask | `mis.py` |
+| $D$ | 这个单序列例子的 mask 后 loss 平均分母 | `loss.py` 和 `cp_utils.py` 的 `get_sum_of_sample_mean` |
+| $\mathbf{1}$ | 条件成立时为 1，否则为 0 | `mis.py` 的区间判断 |
+
+### 代入图上的数
+
+| 原始 $w_i$ | $m_i$ | 参与 loss 平均？ |
+|---:|---:|---|
+| 0.4 | 0 | 否：$0.4<0.5$ |
+| 1.2 | 1 | 是：$0.5\leq1.2\leq2.0$ |
+| 2.7 | 0 | 否：$2.7>2.0$ |
+
+$$D=\max(0+1+0,1)=1$$
+
+在 CP1、默认按序列求平均的单序列例子里，`get_sum_of_sample_mean` 使用修改后的 mask，并把分母下限钳到 1。
+
+这个配置同时启用两条规则：TIS 提供权重，RS 提供 mask。RS 读取原始 ratio，不是 TIS 截断后的值。helper 把原来的有效 token mask 乘上这个区间判断。被拒 token 的梯度贡献为 0，也不计入 loss 平均。这个例子不展示 batch normalize、veto、聚合、bypass 或 Decoupled PPO。
+
+### 图外推导
+
+配置把两个 RS 边界都留为 null，helper 因此复用 TIS 的 0.5 和 2.0，区间包含两个端点。如果三个 token 都被拒绝，分子和 mask 总和都为 0；`get_sum_of_sample_mean` 返回的归约把分母下限钳到 1，所以平均值是 0，不会除以 0。
+
+### 接下来
+
 最后一步按目标选对齐或修正，再回到 rollout 还要做的生成工作。
 
-## 第 6 步 · 按目标选办法
+来源：`THUDM/slime@9bbe3377` 的 <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>、`mis.py:98-112,199-216`、`slime/backends/megatron_utils/loss.py:480-488`、`cp_utils.py:59-64,85-92`，以及 helper README 的 rejection-sampling 配置。
+
+## 第 7 步 · 按目标选办法
 
 **一句话。** 对齐用于得到一致分数，修正用于保留快速 kernel，但它不会消除数值分数差。
 

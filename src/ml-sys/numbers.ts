@@ -558,10 +558,16 @@ export const TML_SHARED_TOKENS = 102;
 export const TML_DIVERGE_TOKEN = 103;
 
 // THUDM/slime@9bbe3377d640ff7026e301ccdbf77cbb333e5501 examples/train_infer_mismatch_helper/mis.yaml.
+export const MIS_TIS_LOWER = 0.5;
 export const MIS_TIS_UPPER = 2.0;
 // Constructed ratios before batch normalization; truncate caps only above 2.
 export const MIS_EXAMPLE_WEIGHTS = [0.4, 1.2, 2.7];
 export const MIS_EXAMPLE_TIS = MIS_EXAMPLE_WEIGHTS.map((weight) => Math.min(weight, MIS_TIS_UPPER));
+// mis.yaml leaves RS bounds null, so mis.py reuses the TIS bounds.
+export const MIS_RS_LOWER = MIS_TIS_LOWER;
+export const MIS_RS_UPPER = MIS_TIS_UPPER;
+export const MIS_EXAMPLE_RS_MASK = MIS_EXAMPLE_WEIGHTS.map((weight) => Number(weight >= MIS_RS_LOWER && weight <= MIS_RS_UPPER));
+export const MIS_RS_LOSS_DENOM = Math.max(MIS_EXAMPLE_RS_MASK.reduce((sum, mask) => sum + mask, 0), 1);
 
 // THUDM/slime@859938dcb2b0791dbae9084a4d9ae91a4f38f3b7 docs/en/advanced/reproducibility.md:
 // the six-layer GLM-5.2 single-node EP8 regression gate.

@@ -1,3 +1,23 @@
+## 2026-12-06 23:11 PST · lane k2 · ML 11 新增 Step 6：RS 把被拒 token 移出 loss
+
+- **开始范围**：HEAD 与 `origin/tutorials` 均为 `031dd738`，工作树干净。用户点名的 `.bot/memory/MEMORY.md` 不存在，实际读取 `.bot/MEMORY.md:4` 的总账 **189 开放（P0 11／P1 114／P2 64）**，并读取 `.bot/memory/review.md:1317-1376` 的当前 ML 表。以下 **34 个开放 ML P0/P1** 均用 `git merge-base --is-ancestor <sha> origin/tutorials` 验明已有已推修复，并逐条核对提交标题；没有最老无修复 P0/P1 可返工。ML-79／80 不重推，ML 35 保持 `ready:false`。
+- **P0/P1 逐项证据（1/5）**：ML-68 `79cab446`；ML-69 `c4e5e816`；ML-70 `aad375cb`；ML-71 `54b8b1c5`；ML-72 `d73cda97`；ML-73 `52f918f9`；ML-74 `b9c43baa`；ML-77 `b1c8c935`。
+- **P0/P1 逐项证据（2/5）**：ML-78 `75e1466e`；ML-79 `dfb6a572`；ML-80 `a09c4e10`；ML-103 `f9e97917`；ML-105 `ce399cef`；ML-106 `c51cc0ea`；ML-108 `2c1b6768`；ML-109 `9d6bc561`。
+- **P0/P1 逐项证据（3/5）**：ML-110 `148a8b63`；ML-111 `27421f63`；ML-112 `b921d8ae`；ML-113 `1723719a`；ML-114 `edc35f28`；ML-115 `a5a6bdff`；ML-116 `7d7c6a08`；ML-117 `ac6b798c`。
+- **P0/P1 逐项证据（4/5）**：ML-118 `b62b9395`；ML-119 `22258e80`；ML-120 `9e5e1a16`；ML-121 `0023ea88`；ML-122 `465717c4`；ML-123 `327398b2`；ML-124 `c3444198`；ML-125 `260742c2`。
+- **P0/P1 逐项证据（5/5）**：ML-126 `31d61c26`；ML-127 `3569bac1`。本轮不是 review finding 返工，修复 finding **0**、关闭 finding **0**；按用户要求改做实质 ML 新步，不再补课程链接。
+- **新步机制**：ML 11 在原 TIS Step 5 后新增 **Step 6 · Reject tokens with RS／用 RS 移出被拒 token**，原收束步顺延为 Step 7。沿用 `[0.4,1.2,2.7]`：TIS 得到 `[0.4,1.2,2.0]`，RS 读取**原始** ratio，按闭区间 `[0.5,2.0]` 得到 loss mask `[0,1,0]`。台上同屏说明这个配置使用 **TIS weights + RS mask**、原始 ratio 不变、loss 平均分母 `3→1`，并区分截小权重与去掉梯度。`src/ml-sys/numbers.ts` 从 TIS 上下限派生 RS 上下限、mask 和分母，没有手写结果。
+- **接线和出处**：组件加入四相动画（未知值→TIS→RS mask→完整公式），更新 Step 5→6→7 的 Next、旧收束步索引和 ARIA；双语 deep 与 MDX 同步为七步。pinned `THUDM/slime@9bbe3377` 的 `mis.py:98-112,199-216` 证明区间与原始 mask；`loss.py:480-488` 和 `cp_utils.py:59-64,85-92` 证明 `get_sum_of_sample_mean` 使用修改后的 mask 并给分母下限。空 mask 反例归入图外推导：分子为 0、分母钳到 1、平均为 0。
+- **独立复核**：general reviewer 首轮指出生成 transcript 与图外反例归类问题，次轮指出 Step 5 残留旧声明和归约出处错误；均已修复。终审 **scoped GO、must-fix 0、未答读者问题 0**。作者自评本步 R1–R5 **10/10**、机制 R6 **2/2**、易读 **12/12**；不重打既有章分，不把该 scoped GO 写成协调 verdict。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过；Chapter 11 transcript 连续两次均为 **7 步、0 flags**，SHA-256 均为 `07b4bbfc99f03948633e0092b817e732d01afd73e9ef20dd9871df72a6c6dc3d`。全章 readability **7 步、0 机械问题**；`deep-check 11`、正确 BASE 的 `zh-check 11`、英文章级和中文 Step 6 的 360／390／430 px mobile、`git diff --check` 全过。`transcript/README.md` 只保留 ML 11 的 6→7 变化，Voxt 生成器 churn 已还原。未跑全站回归。
+- **动画与颜色证据**：真实浏览器覆盖 English desktop、中文 desktop、中文 390 px × direct／前步入口共 **6 组合、12 个机制状态**。每组 phase 0 同时出现 `capped w = ?` 与 `mask = ?`，phase 3 出现 TIS `[0.4,1.2,2]`、RS `[0,1,0]`、raw／joint／分母规则及当前 RS ARIA；`failures=[]`。英文桌面最小可见 SVG 字号 **11.000006 CSS px**；使用的 `--line／--muted／--accent(-soft)／--gen(-soft)` 均已定义，未出现意外黑色填充。截图目录 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-ofh4qbjp/opencode/ml11-rs-stage/`。
+- **deep 呈现**：英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**全部通过：counter `06 / 07`，Step 6 标题、raw／joint 规则、空 mask 图外推导和 `get_sum_of_sample_mean` 均存在；面板与页面横溢为 0，焦点进入，Esc 返回。drawer 内 Next 均到 Step 7 的 `Pick by goal／按目标选办法`。代表图 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-ofh4qbjp/opencode/ml11-rs-deep/en-desktop.png` 与 `zh-phone390.png`。当前模型不支持图像输入，所有 PNG **未目检**，不声称视觉通过。
+- **环境与复看**：未运行真实 slime、模型、训练、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。自起 **4785** dev server（PID `73602`）已停止，本轮浏览器已关闭，无 PPID-1 headless Chrome；其他活跃进程未动。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/11-train-inference-mismatch/?step=6`。提交 `[k2] Show rejection sampling in ML 11`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 逐项列出 34 个开放 ML P0/P1 及已推修复提交后，给 ML 11 新增 Step 6：同一组原始 ratio 同时展示 TIS 截重与 RS mask，原收束步改到 Step 7。新步易读自评 12/12，general reviewer 终审 scoped GO、must-fix 0。build 101 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过；6 组舞台动画与 8 组 drawer 状态零失败。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-ofh4qbjp/opencode/ml11-rs-stage/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 22:21 PST · lane k2 · ML 9 Step 3 双语 deep 补量化课程链接
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `8962df92`，工作树干净。逐项复核当前 **34 个 P0／P1 开放 ML finding**，每项均已有进入 `origin/tutorials` 的未审修复；没有合格的最老缺口可返工。ML-79／80 不原样重推，ML 35 保持 `ready:false`。按 fallback 只补有直接用途的既定课程链接，修复 review finding **0**、关闭 finding **0**。

@@ -187,13 +187,13 @@ $$t_i=\min(w_i,2)$$
 | 1.2 | 1.2 |
 | 2.7 | 2.0 |
 
-This is one correction rule on the stage. The other enabled rules and the final normalization are worked below, outside the slide.
+This is one correction rule on this stage. The next step draws the RS mask; the final normalization and remaining configuration stay below.
 
 ### Example config outside this slide
 
-RS is a separate rejection-sampling rule. It reads the **raw** ratios and gives `[0.4, 1.2, 2.7]` the loss mask `[0, 1, 0]` because only 1.2 lies inside `[0.5, 2]`. Masking changes the loss mask, not the stored raw ratio. A masked token has zero gradient contribution and is excluded from the loss average.
+The next step isolates rejection sampling (RS) on the same raw ratios. This section keeps the remaining configuration outside the current slide.
 
-The same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean `(0.4 + 1.2 + 2.0) / 3 = 1.2`. The normalized TIS weights are `[1/3, 1, 5/3]`. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values and the RS mask are not drawn on the stage.
+The same config enables batch normalization. It uses the TIS weights and the original valid-token mask, so this three-token example has mean `(0.4 + 1.2 + 2.0) / 3 = 1.2`. The normalized TIS weights are `[1/3, 1, 5/3]`. Applying the separate RS mask leaves only the middle token, whose normalized ratio is 1.0. These normalized values are not drawn on this stage; Step 6 draws the RS mask itself.
 
 The config also enables a veto: if any valid token's raw ratio is below `0.0001`, the helper masks the whole sequence. Token, sequence and geometric aggregation stay outside this worked example.
 
@@ -207,9 +207,54 @@ Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper
 
 ### Next
 
+The next step applies RS to the same raw ratios and shows which token keeps its gradient contribution.
+
+## Step 6 · Reject tokens with RS
+
+**One sentence.** RS masks raw ratios outside `[0.5, 2.0]` out of the loss and its average without changing the stored ratios.
+
+### On the stage
+
+- The raw and TIS cards repeat Step 5's constructed values: `[0.4, 1.2, 2.7]` and `[0.4, 1.2, 2.0]`.
+- The RS card changes from `mask = ?` to `[0, 1, 0]`. Only 1.2 lies inside the inclusive interval `[0.5, 2.0]`, so only the middle token keeps its gradient contribution.
+- The loss-average denominator changes from 3 to 1. The raw ratios stay unchanged. TIS caps a weight; RS removes a token's gradient contribution.
+
+### Formula and symbols
+
+$$m_i=\mathbf{1}(0.5\leq w_i\leq2.0),\qquad D=\max\left(\sum_i m_i,1\right)$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $w_i$ | Raw training-to-rollout probability ratio for token $i$ | Step 5 |
+| $m_i$ | RS loss mask after starting with three valid tokens | `mis.py` |
+| $D$ | Denominator for this one-sequence masked loss average | `get_sum_of_sample_mean` in `loss.py` and `cp_utils.py` |
+| $\mathbf{1}$ | 1 when the condition is true, otherwise 0 | Interval test in `mis.py` |
+
+### The numbers on the stage
+
+| Raw $w_i$ | $m_i$ | In the loss average? |
+|---:|---:|---|
+| 0.4 | 0 | No: $0.4<0.5$ |
+| 1.2 | 1 | Yes: $0.5\leq1.2\leq2.0$ |
+| 2.7 | 0 | No: $2.7>2.0$ |
+
+$$D=\max(0+1+0,1)=1$$
+
+For one sequence under CP1 and the default per-sample reduction, `get_sum_of_sample_mean` applies the modified mask and clamps the denominator to at least 1.
+
+The shown configuration enables both rules: TIS supplies weights and RS supplies the mask. RS reads the raw ratios, not the TIS-capped values. The helper multiplies the original valid-token mask by this interval test. A rejected token has zero gradient contribution and does not count in the loss average. The example does not show batch normalization, veto, aggregation, bypass or Decoupled PPO.
+
+### Worked numbers behind the stage
+
+The config leaves both RS bounds null, so the helper reuses the TIS bounds 0.5 and 2.0. The interval includes both endpoints. If all three tokens were rejected, the numerator and mask sum would both be 0; the reduction returned by `get_sum_of_sample_mean` clamps the denominator to 1, giving an average of 0 rather than a division by zero.
+
+### Next
+
 The last step selects alignment or correction by goal, then returns to rollout's remaining work.
 
-## Step 6 · Pick by goal
+Sources: `THUDM/slime@9bbe3377`, <code>examples/<wbr>train_infer_mismatch_helper/<wbr>mis.yaml:2-39</code>, `mis.py:98-112,199-216`, `slime/backends/megatron_utils/loss.py:480-488`, `cp_utils.py:59-64,85-92`, and the helper README's rejection-sampling configuration.
+
+## Step 7 · Pick by goal
 
 **One sentence.** Alignment targets exact scores, while correction keeps fast kernels and leaves the numerical score gap in place.
 

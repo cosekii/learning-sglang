@@ -160,7 +160,7 @@
     formulas: [
       { en: 'TIS: 2.7 → 2.0 · 0.4 and 1.2 stay unchanged', zh: 'TIS：2.7 → 2.0 · 0.4 和 1.2 不变' },
       { en: 'these are TIS outputs, before later correction rules', zh: '这些只是 TIS 输出，后续规则还没执行' },
-      { en: 'Next: choose alignment or correction by goal', zh: '下一步：按目标选对齐或修正' },
+      { en: 'Next: mask rejected tokens with RS', zh: '下一步：用 RS 移出被拒 token' },
     ],
     mobile: {
       title: 'Correct the update', titleZh: '在更新里修正',
@@ -170,6 +170,40 @@
       formulas: [
         { en: 'TIS: 2.7 → 2.0', zh: 'TIS：2.7 → 2.0' },
         { en: 'Before later correction rules', zh: '后续规则还没执行' },
+        { en: 'Next: reject tokens with RS', zh: '下一步：用 RS 移出被拒 token' },
+      ],
+    },
+  }, {
+    caption: `RS rejects ratios outside [${N.MIS_RS_LOWER}, ${N.MIS_RS_UPPER}]. It removes their gradients instead of capping weights.`,
+    captionZh: 'RS 把超出范围的 ratio 移出 loss。它不改写原始权重。',
+    title: 'Mask a token out of the loss', titleZh: '把 token 移出 loss',
+    subtitle: `RS = rejection sampling · keep ${N.MIS_RS_LOWER} ≤ w ≤ ${N.MIS_RS_UPPER}, reject the rest`,
+    subtitleZh: `RS = rejection sampling · 保留 ${N.MIS_RS_LOWER} ≤ w ≤ ${N.MIS_RS_UPPER}，其余移出 loss`,
+    foot: 'Same constructed ratios as Step 5; endpoints are inclusive.', footZh: '沿用第 5 步的构造 ratio；边界值保留。',
+    legend: [{ tone: 'blue', en: 'raw input', zh: '原始输入' }, { tone: 'orange', en: 'corrected update', zh: '修正后的更新' }],
+    nodes: [
+      { title: 'RAW RATIOS', titleZh: '原始 RATIO', result: list(N.MIS_EXAMPLE_WEIGHTS), resultZh: list(N.MIS_EXAMPLE_WEIGHTS), body: 'same three tokens', bodyZh: '同样三个 token', tone: 'blue', compact: true },
+      { title: 'TIS · TRUNCATE', titleZh: 'TIS · 截断', result: list(N.MIS_EXAMPLE_TIS), resultZh: list(N.MIS_EXAMPLE_TIS), body: 'caps 2.7’s weight', bodyZh: '截小 2.7 的权重', tone: 'orange', compact: true },
+      { title: 'RS · LOSS MASK', titleZh: 'RS · LOSS MASK', result: list(N.MIS_EXAMPLE_RS_MASK), resultZh: list(N.MIS_EXAMPLE_RS_MASK), body: 'only middle token trains', bodyZh: '只有中间 token 训练', tone: 'orange', compact: true },
+    ],
+    formulas: [
+      { en: `RS reads raw w, not TIS output · range ${N.MIS_RS_LOWER} ≤ w ≤ ${N.MIS_RS_UPPER}`, zh: `RS 读原始 w，不读 TIS 输出 · 范围 ${N.MIS_RS_LOWER} ≤ w ≤ ${N.MIS_RS_UPPER}` },
+      { en: '0.4 and 2.7 fall outside → mask 0 · 1.2 stays → mask 1', zh: '0.4 和 2.7 超出范围 → mask 0 · 1.2 在范围内 → mask 1' },
+      { en: `this config: TIS weights + RS mask · loss denominator ${N.MIS_EXAMPLE_WEIGHTS.length} → ${N.MIS_RS_LOSS_DENOM}`, zh: `这个配置：TIS 权重 + RS mask · loss 平均分母 ${N.MIS_EXAMPLE_WEIGHTS.length} → ${N.MIS_RS_LOSS_DENOM}` },
+      { en: 'raw ratios stay unchanged · rejected gradients = 0', zh: '原始 ratio 不变 · 被拒 token 梯度 = 0' },
+      { en: 'Next: choose alignment or correction by goal', zh: '下一步：按目标选对齐或修正' },
+    ],
+    mobile: {
+      title: 'Mask a token out of loss', titleZh: '把 token 移出 loss',
+      subtitle: `RS keeps ${N.MIS_RS_LOWER} ≤ w ≤ ${N.MIS_RS_UPPER}`, subtitleZh: `RS 保留 ${N.MIS_RS_LOWER} ≤ w ≤ ${N.MIS_RS_UPPER}`,
+      foot: 'Step 5 ratios; endpoints stay.', footZh: '第 5 步 ratio；边界值保留。',
+      legend: [{ tone: 'blue', en: 'raw input', zh: '原始输入' }, { tone: 'orange', en: 'corrected update', zh: '修正后的更新' }],
+      formulas: [
+        { en: '0.4, 2.7 outside → mask 0', zh: '0.4、2.7 超出范围 → mask 0' },
+        { en: '1.2 inside → mask 1', zh: '1.2 在范围内 → mask 1' },
+        { en: `loss denominator ${N.MIS_EXAMPLE_WEIGHTS.length} → ${N.MIS_RS_LOSS_DENOM}`, zh: `loss 平均分母 ${N.MIS_EXAMPLE_WEIGHTS.length} → ${N.MIS_RS_LOSS_DENOM}` },
+        { en: 'RS reads raw w, not TIS output', zh: 'RS 读原始 w，不读 TIS 输出' },
+        { en: 'TIS weights + RS mask · raw w unchanged', zh: 'TIS 权重 + RS mask · 原始 w 不变' },
         { en: 'Next: pick by goal', zh: '下一步：按目标选择' },
       ],
     },
@@ -229,7 +263,7 @@
       motion.removeEventListener('change', updateMotion);
     };
   });
-  const PHASE_COUNTS = [4, 5, 3, 3, 2, 3];
+  const PHASE_COUNTS = [4, 5, 3, 3, 2, 4, 3];
   const PHASE_MS = 1100, REST_MS = 2800;
   let phase = $state(0);
   let lap = $state(0), lapMs = $state(0);
@@ -272,6 +306,10 @@
     if (step === 3 && i === 0) return phase >= 1 ? 'batch 32: split 1' : 'batch 1: split 4';
     if (step === 4 && i === 1 && phase < 1) return 'capped w = ?';
     if (step === 5) {
+      if (i === 1 && phase < 1) return 'capped w = ?';
+      if (i === 2 && phase < 2) return 'mask = ?';
+    }
+    if (step === 6) {
       if (i === 0) return phase === 0 ? t('exact scores', '分数一致') : t('fast kernels', '快速 kernel');
       if (i === 1) return phase === 0 ? t('selected', '选中') : t('exact scores', '分数一致');
       if (i === 2) return phase === 0 ? t('score gap remains', '分数差仍在') : t('selected', '选中');
@@ -291,17 +329,17 @@
     }
     if (step === 3 && i === 0 && phase >= 1) return t(`reported: ${N.TML_UNIQUE_DEFAULT} / ${N.TML_COMPLETIONS.toLocaleString('en-US')} answers`, `实测：${N.TML_COMPLETIONS.toLocaleString('en-US')} 条里 ${N.TML_UNIQUE_DEFAULT} 种`);
     if (step === 3 && i === 1 && phase >= 2) return t(`reported: ${N.TML_UNIQUE_ALIGNED} / ${N.TML_COMPLETIONS.toLocaleString('en-US')} answers`, `实测：${N.TML_COMPLETIONS.toLocaleString('en-US')} 条里 ${N.TML_UNIQUE_ALIGNED} 种`);
-    if (step === 5 && i === 2 && phase === 0) return t('fast kernels stay', '保留快速 kernel');
+    if (step === 6 && i === 2 && phase === 0) return t('fast kernels stay', '保留快速 kernel');
     return t(node.body, node.bodyZh);
   };
   const bodyLinesFor = (i: number) => {
     if (step === 1 && i === 1 && phase === 1) return [t('left pair =', '左边两个 ='), '0.30000000000000004'];
-    if (step === 5 && i === 0) return [t('exact → align', '一致 → 对齐'), t('fast → correct', '快速 → 修正')];
-    if (step === 5 && i === 3) return [t('Can a helper', 'helper 能一次'), t('guess several?', '猜几个吗？')];
+    if (step === 6 && i === 0) return [t('exact → align', '一致 → 对齐'), t('fast → correct', '快速 → 修正')];
+    if (step === 6 && i === 3) return [t('Can a helper', 'helper 能一次'), t('guess several?', '猜几个吗？')];
     return [bodyFor(i)];
   };
   const opacityFor = (i: number) => {
-    if (step !== 5) return 1;
+    if (step !== 6) return 1;
     if (i === 1) return phase === 0 ? 1 : 0.45;
     if (i === 2) return phase === 0 ? 0.45 : 1;
     if (i === 3) return phase >= 2 ? 1 : 0.45;
