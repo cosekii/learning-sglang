@@ -10187,3 +10187,18 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 关闭，临时 Vite 缓存与配置删除。
 
 **本轮总结（≤5 行）**：lane d 二次跟进 Voxt-90：警告行收窄为“Voxt 收下请求后的识别失败或数据流断开”，deep 补拨号失败反例（`socket.go:141-143`、`transcribe_cli.go:82-85`）；Step 9 改成同一文件的 A/B/C 三次独立运行，文件卡与记录卡都按 run 标注，deep 表名同步。矩阵加跑 phase 1、断言 96 B 成功文件与 92 B 真前缀、按 run 校验身份，并计入 mid 的重叠／出舞台检查：40 states、284 checks、0 failures。build 101、transcript 11 步 0 flags、zh-check all clear、deep-check ok、readability 0、全章与中文 Step 9/10 mobile no breaks。PNG 未目检，视觉留复审。
+
+---
+
+## 2026-12-07 00:12 PST · lane d · Voxt-91：Ch.12 Step 6 先跑 final pass，再定去留
+
+- **问题（`memory/review.md` Voxt-91 行）**：第 12 章 `meeting-capture-modes` Step 6 写“完整会议结束后马上删文件夹”，但同章 Step 7 与第 13 章都要求会后那一遍重读两个 WAV。先删就把重读的输入删了，教学顺序和 pinned 实现都不成立。
+- **源码顺序（pinned `3a31bd72`）**：`FinalizePass` 先重读两条音轨并替换直播段（`Voxt/internal/meeting/finalize.go:28-98`），成功后才调用 `applyAudioRetention`（`:100`）；保留音频关闭时它在 `:480-492` 删文件夹并清字段。失败的那一遍先走 `markFinalizeFailed`（`:96-98`），写入 7 天时钟（`:467-478`）。
+- **舞台改动**：Step 6 副标题改为 `final pass re-reads both WAVs, then keep or delete` / `会后那一遍先重读两个 WAV，再决定去留`；完整会议卡的删除行改为 `after that: folder deleted` / `之后：马上删除文件夹`；原来的“保留音频关闭”设置移到卡片下方最后一行，并保留“打开时也留下 WAV”。caption 改为两句话的顺序陈述；ARIA 同步。桌面和手机同一布局，没有新增相位。
+- **deep 与 MDX**：双语 deep Step 6 的“一句话”“图上是什么”和“写和留是两个决定”都改成先 final pass 后 retention，并补 `finalize.go:28-98`、`:100`、`:480-492`、`:96-98`、`:467-478` 的调用顺序；MDX Step 6 也写出同一顺序。
+- **门（本次实跑）**：isolated-cache `build` **101 页**；`BOOK=voxt ONLY=12 npm run transcript` **7 步 0 flags**（transcript 已重生成，Step 6 顺序行与 `after that` 都在）；`zh-check 12` **all clear**；`deep-check 12` **ok（7 步）**；`STEP=6 readability` **0**；全章 `mobile` 与中文 Step 6 `mobile` 在 360／390／430 px **no layout breaks**。
+- **顺序矩阵（`.bot/out/voxt91-retention-order-matrix.mjs`）**：en／zh × 桌面 1000×900／手机 390×844 × 直接 `?step=6`／「Step 5 → ArrowRight」× phase 0 与终相 4；断言顺序行存在且在 `after that` 之上（比较 SVG `getBBox().y`）、phase 0 不出现删除结果、终相有 `0 B kept`、设置行存在，并逐字检查两相的重叠与出舞台。**16 states、64 checks、0 failures**（`report.json` 同目录）。
+- **证据边界与剩余**：本模型无图像输入，**未目检 PNG**；截图为 `/tmp/ls-shot-d91/s6p0.png`、`s6p4.png`。未运行真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收。**Voxt-91 不自行关闭**；下一项 Voxt-92。
+- **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 关闭，临时 Vite 缓存与配置删除。
+
+**本轮总结（≤5 行）**：lane d 修 Voxt-91：Ch.12 Step 6 改成“会后那一遍先重读两个 WAV，再决定去留”，删除行改为 `after that: folder deleted`，设置行移到卡下；双语 deep 与 MDX 写清 pinned 调用顺序（`finalize.go:28-98` → `:100` → `:480-492`，失败走 `:96-98`）。顺序矩阵 16 states、64 checks、0 failures，断言顺序行在删除行之上。build 101、transcript 7 步 0 flags、zh-check all clear、deep-check ok、readability 0、全章与中文 Step 6 mobile no breaks。PNG 未目检，视觉留复审。

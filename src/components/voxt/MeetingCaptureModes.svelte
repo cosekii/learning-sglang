@@ -37,8 +37,8 @@
     caption: 'Switching modes never stops the shared tracks; new tracks start first.',
     captionZh: '切换模式时共用的音轨不停；新音轨先开始。',
   }, {
-    caption: 'Every meeting writes its WAVs first; keeping them is decided when it ends.',
-    captionZh: '录音总是先写好；留不留，结束时才决定。',
+    caption: 'After the meeting, the final pass re-reads both WAVs. Then keeping is decided.',
+    captionZh: '会议结束后，会后那一遍先重读两个 WAV。然后才决定留不留。',
   }, {
     caption: "Your track is already labeled me; only the Mac's track needs splitting. Live words come first; the final pass re-reads both WAVs.",
     captionZh: '你的音轨整条标 me，不用模型；要分的只有系统音轨。会后那一遍重读两个 WAV。',
@@ -59,8 +59,8 @@
     en: 'Switching capture mode mid-meeting. From full meeting to subtitles: the microphone track stops and leaves a gap; the system track never stops. Switching back: the microphone track starts again first, and only then the mode flips. New tracks start before old ones stop; a new track that cannot start leaves the meeting in its old mode.',
     zh: '会议中途切换采集模式。从完整会议切到字幕：麦克风音轨停下，留出一个空档；系统音轨从不停。切回来：麦克风音轨先重新开始，然后模式才翻过去。新音轨先开始，旧音轨再停；新音轨接不起来时，会议留在旧模式。',
   }, {
-    en: 'Writing and keeping are separate decisions. With keep audio off, a full meeting that ended normally deletes its folder right away. A recording-mode meeting always keeps its WAVs. A failed or interrupted meeting keeps its recording seven days, 168 hours, and then the hourly sweep from Chapter 9 Step 5 deletes it.',
-    zh: '写录音和留录音是两个决定。保留音频关闭时，正常结束的完整会议马上删掉文件夹。录音模式的会议总是留下 WAV。失败或中断的会议把录音留 7 天，168 小时，然后由第 9 章第 5 步的每小时清扫删掉。',
+    en: 'The order is fixed: the meeting ends, the final pass re-reads both WAVs and replaces the live words, and only then is keeping decided. With keep audio off, a full meeting that ended normally deletes its folder after that pass. A recording-mode meeting always keeps its WAVs. A failed or interrupted meeting keeps its recording seven days, 168 hours, and then the hourly sweep from Chapter 9 Step 5 deletes it.',
+    zh: '顺序是固定的：会议结束，会后那一遍重读两个 WAV、替换直播的字，然后才决定留不留。保留音频关闭时，正常结束的完整会议在这一遍之后删掉文件夹。录音模式的会议总是留下 WAV。失败或中断的会议把录音留 7 天，168 小时，然后由第 9 章第 5 步的每小时清扫删掉。',
   }, {
     en: 'The microphone track needs no speaker model: the whole track is you, so every line is labeled me. The system track mixes several voices, so each line keeps a question mark; who said it is only settled by the after-meeting pass, and Chapter 14 shows how. Only the full meeting has both tracks, so only it gets a labeled transcript. Both tracks are read again after the meeting: live words first, final words later.',
     zh: '麦克风音轨不需要分人模型：整条都是你，每行都标 me。系统音轨混了几个人的声音，每行先挂着问号；是谁说的要会后那遍才定，怎么定是第 14 章。只有完整会议两条音轨都有，所以只有它得到带标签的终稿。两条音轨会后都会再读一遍：先有直播的字，后有终稿。',
@@ -529,13 +529,13 @@
         {/if}
       {:else if step === 5}
         <text x={W / 2} y={phone ? 25 : 27} text-anchor="middle" class="title">{t('RECORD FIRST · DECIDE AT THE END', '先录下来 · 结束才决定去留')}</text>
-        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('setting here: keep audio off (the default)', '这里的设置：保留音频关闭（默认）')}</text>
+        <text x={W / 2} y={phone ? 47 : 50} text-anchor="middle" class="subtitle">{t('final pass re-reads both WAVs, then keep or delete', '会后那一遍先重读两个 WAV，再决定去留')}</text>
         {#if !phone}
           <rect x="20" y="76" width="680" height="110" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
           <text x="40" y="104" class="label">{t('FULL MEETING · ended normally', '完整会议 · 正常结束')}</text>
           <text x="40" y="126" class="detail">{t('two WAVs written', '两个 WAV 都写好了')}</text>
           {#if phase >= 1}
-            <text x="680" y="104" text-anchor="end" class="detail">{t('folder deleted right away', '文件夹马上删除')}</text>
+            <text x="680" y="104" text-anchor="end" class="detail">{t('after that: folder deleted', '之后：马上删除文件夹')}</text>
             <text x="680" y="130" text-anchor="end" class="label">{t('0 B kept', '留下 0 B')}</text>
           {/if}
           <rect x="20" y="202" width="680" height="110" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
@@ -556,14 +556,14 @@
             <text x="680" y="406" text-anchor="end" class="detail">{t("(Ch. 9 Step 5's sweep)", '（第 9 章第 5 步的清扫）')}</text>
           {/if}
           <text x={W / 2} y="472" text-anchor="middle" class="formula">{VOXT_MEETING_FAILED_KEEP_DAYS} {t('days', '天')} × 24 h = {VOXT_MEETING_FAILED_KEEP_HOURS} h · {t(`sweep every ${VOXT_MEETING_SWEEP_HOURS} h`, `每 ${VOXT_MEETING_SWEEP_HOURS} 小时清扫`)}</text>
-          <text x="38" y="510" class="detail">{t("with keep audio on, a finished meeting's WAVs stay too", '保留音频打开时，正常结束的会议也留下 WAV')}</text>
+          <text x="38" y="510" class="detail">{t("setting: keep audio off (the default); with it on, a finished meeting's WAVs stay too", '设置：保留音频关闭（默认）；打开它，正常结束的会议也留下 WAV')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: internal/meeting/finalize.go, Voxt/meeting_audio.go.', '出处：internal/meeting/finalize.go、Voxt/meeting_audio.go。')}</text>
         {:else}
           <rect x="15" y="64" width="270" height="108" rx="10" fill="var(--bg)" stroke={phase >= 1 ? 'var(--eos)' : 'var(--line)'} />
           <text x="30" y="90" class="label">{t('FULL MEETING · ended', '完整会议 · 正常结束')}</text>
           <text x="30" y="112" class="detail">{t('two WAVs written', '两个 WAV 都写好了')}</text>
           {#if phase >= 1}
-            <text x="30" y="140" class="detail">{t('folder deleted right away', '文件夹马上删除')}</text>
+            <text x="30" y="140" class="detail">{t('after that: folder deleted', '之后：马上删除文件夹')}</text>
             <text x="30" y="160" class="label">{t('0 B kept', '留下 0 B')}</text>
           {/if}
           <rect x="15" y="184" width="270" height="108" rx="10" fill="var(--bg)" stroke={phase >= 2 ? 'var(--accent)' : 'var(--line)'} />
@@ -584,8 +584,8 @@
           {/if}
           <text x={W / 2} y="452" text-anchor="middle" class="formula">{VOXT_MEETING_FAILED_KEEP_DAYS} × 24 h = {VOXT_MEETING_FAILED_KEEP_HOURS} h</text>
           <text x={W / 2} y="474" text-anchor="middle" class="formula">{t(`sweep every ${VOXT_MEETING_SWEEP_HOURS} h`, `每 ${VOXT_MEETING_SWEEP_HOURS} 小时清扫`)}</text>
-          <text x="30" y="516" class="detail">{t('with keep audio on, a finished', '保留音频打开时，正常结束的')}</text>
-          <text x="30" y="536" class="detail">{t("meeting's WAVs stay too", '会议也留下 WAV')}</text>
+          <text x="30" y="516" class="detail">{t('setting: keep audio off (the default)', '设置：保留音频关闭（默认）')}</text>
+          <text x="30" y="536" class="detail">{t('with it on, the WAVs stay too', '打开它，结束的会议也留 WAV')}</text>
           <text x={W / 2} y={H - 12} text-anchor="middle" class="footnote">{t('Sources: finalize.go, meeting_audio.go.', '出处：finalize.go、meeting_audio.go。')}</text>
         {/if}
       {:else if step === 6}

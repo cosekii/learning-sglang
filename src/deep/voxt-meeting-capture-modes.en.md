@@ -142,14 +142,14 @@ Whether the written WAVs stay, and for how long, is Step 6.
 
 ## Step 6 · Record first, decide at the end
 
-> **In one line:** The WAVs are always written first. A normally ended meeting with keep-audio off deletes them right away; recording mode always keeps them; a failed or interrupted meeting keeps them 7 days, and the hourly sweep deletes them then.
+> **In one line:** The WAVs are always written first; when the meeting ends, the final pass re-reads both WAVs, and only then does keep-or-delete decide. A normally ended meeting with keep-audio off deletes its folder after that pass; recording mode always keeps it; a failed or interrupted meeting keeps it 7 days, and the hourly sweep deletes it then.
 
 ### On the stage
 
-- The condition sits in the subtitle: here "keep audio" is off (the default).
-- Three cards: **FULL MEETING · ended normally** → the folder is deleted right away, 0 B kept; **RECORDING MODE · ended** → mic.wav is kept; **FAILED OR INTERRUPTED** → kept 7 days = 168 h, then the hourly sweep deletes it (the same sweep as Ch. 9 Step 5).
+- The subtitle fixes the order: the final pass re-reads both WAVs first, then keep or delete.
+- Three cards: **FULL MEETING · ended normally** → after that pass the folder is deleted, 0 B kept; **RECORDING MODE · ended** → mic.wav is kept; **FAILED OR INTERRUPTED** → kept 7 days = 168 h, then the hourly sweep deletes it (the same sweep as Ch. 9 Step 5).
 - The formula at the bottom: 7 days × 24 h = 168 h · sweep every 1 h.
-- One line: with keep audio on, a finished meeting's WAVs stay too.
+- The last line carries the setting: keep audio off (the default); with it on, a finished meeting's WAVs stay too.
 
 ### Formula
 
@@ -163,7 +163,7 @@ $$ \text{AudioUntil} = t_{\text{end}} + 7 \times 24\ \text{h} $$
 
 ### Writing and keeping are two decisions
 
-When a meeting finishes, its folder stays only if `Privacy.KeepAudio` is on or the mode itself keeps audio; otherwise it is deleted right away (`finalize.go:480-497`), and recording is the only mode that keeps audio (`mode.go:22-23`). A failed or interrupted meeting with keep-audio off gets `AudioUntil = now + 7 days` (`finalize.go:467-478`); the sweep runs once an hour, deletes every due meeting recording, and clears its fields (`meeting_audio.go:44-58`). That sweep is the same `recordingSweep = time.Hour` as Ch. 9 Step 5's retry recordings (`meeting_audio.go:17-19`, `history_retry.go:89`). Keep-audio defaults to off (`settings/settings.go:104-107`; Ch. 9's 7-day retry recordings come from the same default).
+The order is in the code, not just this chapter: `FinalizePass` re-reads both tracks and replaces the live segments first (`finalize.go:28-98`), and only then does it call `applyAudioRetention` (`finalize.go:100`). With keep-audio off that call removes the folder and clears its fields (`finalize.go:480-492`), so the delete waits for the pass that needs the WAVs. Recording is the only mode that keeps audio (`mode.go:22-23`). A failed pass returns through `markFinalizeFailed` before any retention (`finalize.go:96-98`) and sets `AudioUntil = now + 7 days` when keep-audio is off (`finalize.go:467-478`); the sweep runs once an hour, deletes every due meeting recording, and clears its fields (`meeting_audio.go:44-58`). That sweep is the same `recordingSweep = time.Hour` as Ch. 9 Step 5's retry recordings (`meeting_audio.go:17-19`, `history_retry.go:89`). Keep-audio defaults to off (`settings/settings.go:104-107`; Ch. 9's 7-day retry recordings come from the same default).
 
 ### Next
 
