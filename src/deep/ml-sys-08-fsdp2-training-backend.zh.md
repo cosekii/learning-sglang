@@ -281,7 +281,7 @@ $$M_{\text{state}}=W_i+G_i+O_i,\qquad M_{\text{peak}}>M_{\text{state}}$$
 - 导出只取权重分片，梯度和优化器状态表留在训练框。
 - `Replicate()` 把一个 DTensor 的各分片重建为完整逻辑权重张量，不会一次重建所有参数。
 - 完整张量加入一个桶。异步结果准备好后，按第 7 章第 5 步每次交接一桶。第 7 章第 6 步会等到完整版本更新完并拒绝旧 KV，所以 rollout 收到的是完整的 `v1`。
-- 结尾回到前面步骤的 16 位和 32 位保存表：分片改变的是副本数量，不是每个数占用的位数。
+- 结尾卡回顾 16 位和 32 位保存表，再问桶何时冲刷。下一步先跟随这次判断，再回到每个数占多少位的问题。
 
 ### 公式与符号
 
@@ -299,18 +299,51 @@ $$W_j=\mathcal{R}(D_j),\qquad B_k=\{W_j\mid j\in J_k\}$$
 
 保存的权重和梯度每个数占 $16/8=2$ 字节。优化器表每个数占 $32/8=4$ 字节，是 $4/2=2$ 倍。
 
-### 自带脚本的装桶阈值
+### 接下来
 
-自带 Qwen3-4B FSDP 脚本把 `update_weight_buffer_size` 设为 $536{,}870{,}912$ 字节：
+下一步跟随桶的 512 MiB 阈值、张量 C 前后的顺序，以及最后一个非空桶。
 
-$$536{,}870{,}912/(1024\times1024)=512\ \text{MiB}$$
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:134-140`；`THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7` 的 `slime/backends/fsdp_utils/update_weight_utils.py:45-74`；`docs/plan-ml-sys.md:28-29`。
 
-这是桶的冲刷阈值，不是严格显存上限。来源没有给出临时显存总量，所以图中不声称一个总量。
+## 第 8 步 · 先冲走 A+B，末尾再冲走 C+D
 
-更新器在重新分布前调用 `param.cuda()`。因此图中从本地或恢复的分片开始，不声称所有 FSDP2 部署都把整套训练权重先放在 CPU。调用 `update_bucket_weights` 前会等待异步张量。
+**一句话。** 张量 C 先触发阈值冲刷，让 A+B 离桶后才入桶；导出末尾再冲走 C+D，尽管它们合计 132 MiB，低于阈值。
+
+### 图上是什么
+
+- 舞台记录导出顺序和构造的完整张量大小：A 为 300 MiB，B 为 100，C 为 112，D 为 20。自带阈值是 512 MiB。冲刷会等待并发送当前桶，再从空桶开始。
+- 起初 A+B 占 400 MiB。检查即将到来的 C 时，得到 `400 + 112 = 512 >= 512`。更新器先冲走 A+B，C 仍在桶外，当前桶变空。
+- 这次冲刷完成后，C 才沿 `param.cuda() → Replicate() → append` 加入，形成 112 MiB 新桶。随后 D 加入，得到 132 MiB，不触发阈值冲刷。
+- D 之后没有更多参数。最后的 `if bucket` 冲走 132 MiB 的 C+D。结尾卡问哪些 16 位和 32 位保存表能用更少位。
+
+### 公式与符号
+
+$$b+x_j\ge T\ \Rightarrow\ \operatorname{flush}(B),\qquad B\leftarrow\varnothing$$
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $B$ | 当前非空的完整权重张量桶 | 第 7 步的更新器循环 |
+| $b$ | $B$ 中已有张量的大小之和 | 本步构造大小 |
+| $x_j$ | 即将到来的完整张量 $j$ 的大小 | 构造的 A、B、C、D |
+| $T$ | `update_weight_buffer_size` 阈值 | 自带脚本的 512 MiB |
+| $\operatorname{flush}(B)$ | 等待 B 的异步张量，更新 rollout，再清空 B | `wait_and_update_bucket_weights` |
+
+源码只在 $B$ 非空时检查这个条件，并在移动、重新分布张量 $j$ 之前完成冲刷。
+
+### 代入图上的数
+
+自带脚本设 $T=536{,}870{,}912$ 字节：
+
+$$T=536{,}870{,}912/(1024\times1024)=512\ \text{MiB}$$
+
+A 和 B 共占 $300+100=400$ MiB。加入 C 后会达到 $400+112=512$ MiB，所以 A+B 先离桶，桶回到 0。随后 C 入桶，占 112 MiB；D 加入后占 $112+20=132$ MiB。因为 $132<512$，只有导出末尾的 `if bucket` 会冲走 C+D。
+
+### 图外推导
+
+`bucket and ...` 会在空桶时跳过阈值检查。因此，单个超过 512 MiB 的张量仍能进入空桶，阈值不是严格显存上限。导出末尾如果没有剩余张量，`if bucket` 不执行更新。
 
 ### 接下来
 
-保存表中的数仍占 16 或 32 位。第 9 章看 rollout 和训练的哪些部分可以改用 FP8；本章不对 FP8 的精度或速度作结论。
+装桶顺序不改变保存表中每个数的位数。第 9 章看 rollout 和训练的哪些表可以改用 FP8；本章不对 FP8 的精度或速度作结论。
 
-来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:134-140`；`THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7` 的 `slime/backends/fsdp_utils/update_weight_utils.py:45-74` 和 `scripts/run-qwen3-4B-fsdp.sh:93-108`；`docs/plan-ml-sys.md:28-29`。
+来源：`Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:134-140`；`THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7` 的 `slime/backends/fsdp_utils/update_weight_utils.py:45-74` 和 `scripts/run-qwen3-4B-fsdp.sh:93-108`。

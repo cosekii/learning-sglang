@@ -289,6 +289,15 @@ export const FSDP_SHARD_CLUSTER_STATE_GB = FSDP_SHARD_STATE_PER_GPU_GB * FSDP_DP
 export const FSDP_SHARD_RATIO = FSDP_FULL_STATE_PER_GPU_GB / FSDP_SHARD_STATE_PER_GPU_GB;
 export const FSDP_UPDATE_BUFFER_BYTES = 536_870_912;
 export const FSDP_UPDATE_BUFFER_MIB = FSDP_UPDATE_BUFFER_BYTES / 1024 / 1024;
+// Constructed full-tensor sizes for the updater's flush order, not a memory measurement.
+export const FSDP_BUCKET_EXAMPLE_SIZES_MIB = [300, 100, 112, 20];
+export const FSDP_BUCKET_EXAMPLE_AB_MIB = FSDP_BUCKET_EXAMPLE_SIZES_MIB[0] + FSDP_BUCKET_EXAMPLE_SIZES_MIB[1];
+export const FSDP_BUCKET_EXAMPLE_CD_MIB = FSDP_BUCKET_EXAMPLE_SIZES_MIB[2] + FSDP_BUCKET_EXAMPLE_SIZES_MIB[3];
+if (FSDP_BUCKET_EXAMPLE_AB_MIB >= FSDP_UPDATE_BUFFER_MIB ||
+    FSDP_BUCKET_EXAMPLE_AB_MIB + FSDP_BUCKET_EXAMPLE_SIZES_MIB[2] < FSDP_UPDATE_BUFFER_MIB ||
+    FSDP_BUCKET_EXAMPLE_CD_MIB >= FSDP_UPDATE_BUFFER_MIB) {
+  throw new Error('FSDP bucket example must flush before C and retain C+D until export end');
+}
 
 // Constructed DP1/CP1 packing example for the pinned FSDP2 train path.
 // The shipped script uses 9,216 tokens per GPU; cap 4 belongs only to this example.

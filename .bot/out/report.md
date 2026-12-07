@@ -1,3 +1,24 @@
+## 2026-12-07 00:12 PST · lane k2 · ML 8 新增 Step 8：桶何时冲刷
+
+- **开始范围**：HEAD 与 `origin/tutorials` 均为 `91d85bbd`，工作树干净。按 direction 23:24 逐项核对当前 **34 个开放 ML P0/P1** 的已推修复，`git merge-base --is-ancestor <sha> origin/tutorials` 全部通过，没有最老无修复项。ML-79／80 不重推，ML 35 保持 `ready:false`，避开 queued 的 ML 11 Step 6 和 ML 9 课程链接。本轮修复 review finding **0**、关闭 finding **0**，改做下一 substantive ML 步。
+- **P0/P1 逐项证据（1/5）**：ML-68 `79cab446`；ML-69 `c4e5e816`；ML-70 `aad375cb`；ML-71 `54b8b1c5`；ML-72 `d73cda97`；ML-73 `52f918f9`；ML-74 `b9c43baa`；ML-77 `b1c8c935`。
+- **P0/P1 逐项证据（2/5）**：ML-78 `75e1466e`；ML-79 `dfb6a572`；ML-80 `a09c4e10`；ML-103 `f9e97917`；ML-105 `ce399cef`；ML-106 `c51cc0ea`；ML-108 `2c1b6768`；ML-109 `9d6bc561`。
+- **P0/P1 逐项证据（3/5）**：ML-110 `148a8b63`；ML-111 `27421f63`；ML-112 `b921d8ae`；ML-113 `1723719a`；ML-114 `edc35f28`；ML-115 `a5a6bdff`；ML-116 `7d7c6a08`；ML-117 `ac6b798c`。
+- **P0/P1 逐项证据（4/5）**：ML-118 `b62b9395`；ML-119 `22258e80`；ML-120 `9e5e1a16`；ML-121 `0023ea88`；ML-122 `465717c4`；ML-123 `327398b2`；ML-124 `c3444198`；ML-125 `260742c2`。
+- **P0/P1 逐项证据（5/5）**：ML-126 `31d61c26`；ML-127 `3569bac1`。上述 finding 均保持协调台账原状态，本轮新 Step 8 只算未审新内容。
+- **新步机制**：ML 8 在原 Step 7 后新增 **Step 8 · Flush before C, then flush the remainder／先冲走 A+B，末尾再冲走 C+D**，全章由 7 步变 8 步。构造完整张量 A=300、B=100、C=112、D=20 MiB：A+B 已占 400，C 使 `400+112=512>=512`，所以先冲走 A+B、桶清空，再执行 C 的 `param.cuda() → Replicate() → append`。D 加入后 C+D=132，不触发阈值，最后由导出末尾的 `if bucket` 冲走。Step 7 改问「桶何时冲刷」，Step 8 回答后接回 16／32 位表并引向 Chapter 9。
+- **派生与出处**：`src/ml-sys/numbers.ts` 从已有 `FSDP_UPDATE_BUFFER_BYTES` 派生 512 MiB 和两组构造合计，并用非空、阈值前、阈值后三个断言锁住算例。pinned `THUDM/slime@55e41ffe` 的 `update_weight_utils.py:45-74` 证明非空桶的 `>=` 检查先于 incoming tensor 的移动与重新分布，末尾 `if bucket` 冲刷剩余桶；`run-qwen3-4B-fsdp.sh:93-108` 给出 536,870,912 字节。双语 deep 另用图外反例说明空桶跳过检查，所以阈值不是严格显存上限。
+- **独立复核**：`pstack-reviewer` 因既有模型配置 `Model not found` 未运行，改用 general 只读 reviewer。首轮 **NO-GO** 指出手机缺 A、B 的输入值，双语 deep 又描述了桌面专有色卡；已让手机首卡显示 `A 300 + B 100 = 400 MiB`，deep 改为跨视口描述，并在审计中加入手机输入断言。次轮 **scoped GO、must-fix 0、未答儿童问题 0**。该结论不是协调 verdict。
+- **作者评分**：新步 R1–R5 **10/10**、机制 R6 **2/2**，易读 **12/12**；原十二项 **23/24**，其中「图自己说话」记 **1/2**，因为当前模型不能读取 PNG。内容冷读洞 **0**。R1 复述：「桶到 512 就先送走旧桶，C 才进来；最后剩下的 C+D 也会送走。」不重打既有七步分数。
+- **硬门（最终树）**：`npm run build -- --config .bot/out/astro-k2.mjs` **101 页**通过。Chapter 8 transcript 连续两次均为 **8 步、0 flags**，SHA-256 均为 `819504cfdc60cf774c504e80ecf8e3edc26a7c2e47e7f44645feb4852c59db78`。全章 readability **8 步、0 机械问题**；`deep-check 08`、正确 BASE 的 `zh-check 8`、英文章级和中文 Step 8 的 360／390／430 px mobile、`git diff --check` 全过。`transcript/README.md` 只保留 ML 8 的 7→8 变化，Voxt 生成器 churn 已还原。未跑全站回归。
+- **动画、deep 与颜色证据**：`.bot/out/ml08-bucket-flush-audit.mjs` 覆盖 English desktop、中文 desktop、中文 390 px × direct／前步入口 × 五相，共 **30 个舞台状态**，另覆盖英中 × 桌面／360／390／430 px 共 **8 个 drawer 状态**，最终 `failures=[]`。每组逐步核对 counter `08 / 08`、ARIA 与 caption、机制文本变化、文字重叠／出界、非黑色 computed blue fill；手机 phase 0 另断言 `A 300` 和 `B 100`。drawer 检查正文、KaTeX、表格、焦点和 Esc 返回。最低舞台与 drawer-open 字号均为 **10.427083 CSS px**。
+- **截图与边界**：代表图和 `report.json` 在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-w_u4wb7f/opencode/ml08-bucket-flush-audit/`。当前模型不支持图像输入，所有 PNG **未目检**，不声称视觉通过；`23/24` 保留这一项边界。未运行真实 slime、模型、训练、GPU、CI、辅助技术、实际儿童冷读或主人最终视觉验收。
+- **环境与复看**：自起 **4785** dev server（PID `5764`）已停止，本轮浏览器均已关闭，`pgrep -P 1` 无 PPID-1 headless Chrome，其他 lane 的进程未动。复看前运行 `npx astro dev --background --config .bot/out/astro-k2.mjs --port 4785`，打开 `http://localhost:4785/learning-sglang/ml-sys/ch/08-fsdp2-training-backend/?step=8`。提交 `[k2] Show when the FSDP2 weight buckets flush`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 核对 34 个开放 ML P0/P1 均已有已推修复后，给 ML 8 新增 Step 8：C 到达 512 MiB 时先冲走 A+B，C+D=132 则由导出末尾冲走。新步易读自评 12/12、原十二项 23/24，general reviewer 终审 scoped GO、must-fix 0。build 101 页、transcript 双跑同 SHA、readability／deep-check／zh-check／定向 mobile 全过；30 个舞台状态与 8 个 drawer 状态零失败。截图在 `/var/folders/f0/y3512xfn3vn334b7kcc6_hzw0000gn/T/hmz-fence-w_u4wb7f/opencode/ml08-bucket-flush-audit/`，PNG 未目检。
+
+---
+
 ## 2026-12-06 23:11 PST · lane k2 · ML 11 新增 Step 6：RS 把被拒 token 移出 loss
 
 - **开始范围**：HEAD 与 `origin/tutorials` 均为 `031dd738`，工作树干净。用户点名的 `.bot/memory/MEMORY.md` 不存在，实际读取 `.bot/MEMORY.md:4` 的总账 **189 开放（P0 11／P1 114／P2 64）**，并读取 `.bot/memory/review.md:1317-1376` 的当前 ML 表。以下 **34 个开放 ML P0/P1** 均用 `git merge-base --is-ancestor <sha> origin/tutorials` 验明已有已推修复，并逐条核对提交标题；没有最老无修复 P0/P1 可返工。ML-79／80 不重推，ML 35 保持 `ready:false`。

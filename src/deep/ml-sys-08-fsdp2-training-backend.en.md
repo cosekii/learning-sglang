@@ -281,7 +281,7 @@ Sources: `Awesome-ML-SYS-Tutorial/rlhf/sys-design/readme-2-en.md:31,93-107`; `Aw
 - The export starts with weight shards only. Gradients and optimizer-state tables remain in the training box.
 - `Replicate()` reconstructs one complete logical weight tensor from its DTensor shards. It does not reconstruct every parameter at once.
 - Full tensors join a bucket. After asynchronous results are ready, the bucket follows Ch. 7 Step 5's one-bucket-at-a-time handoff. Ch. 7 Step 6 then waits for one complete version and rejects old KV, so rollout receives `v1` as a complete version.
-- The closing question concerns the 16-bit and 32-bit saved tables from earlier steps: sharding changed their copies, not their bits per number.
+- The closing card recaps the 16-bit and 32-bit saved tables, then asks when a bucket flushes. The next step follows that decision before returning to the bits-per-number question.
 
 ### Formula and symbols
 
@@ -299,18 +299,51 @@ $$W_j=\mathcal{R}(D_j),\qquad B_k=\{W_j\mid j\in J_k\}$$
 
 The saved weight and gradient values use $16/8=2$ bytes each. Each optimizer-table value uses $32/8=4$ bytes, which is $4/2=2$ times as many bytes.
 
-### Bucket threshold from the shipped script
+### Next
 
-The shipped Qwen3-4B FSDP script sets `update_weight_buffer_size` to $536{,}870{,}912$ bytes:
+The next step follows the bucket's 512 MiB threshold, the order around tensor C and the final non-empty bucket.
 
-$$536{,}870{,}912/(1024\times1024)=512\ \text{MiB}$$
+Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:134-140`; `THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7`, `slime/backends/fsdp_utils/update_weight_utils.py:45-74`; `docs/plan-ml-sys.md:28-29`.
 
-This is a bucket-flushing threshold, not a hard memory cap. The source does not supply a total temporary-memory measurement, so the figure does not claim one.
+## Step 8 · Flush before C, then flush the remainder
 
-The updater calls `param.cuda()` before redistribution. The stage therefore starts with a local or restored shard and does not assert that every FSDP2 deployment begins with all training weights on CPU. Asynchronous tensors are waited on before `update_bucket_weights`.
+**One sentence.** Tensor C triggers a threshold flush of A+B before C enters the bucket, and the end of export flushes C+D even though their 132 MiB total is below the threshold.
+
+### On the stage
+
+- The stage records the export order and constructed full-tensor sizes: A is 300 MiB, B is 100, C is 112 and D is 20. The shipped threshold is 512 MiB. A flush waits for and sends the current bucket, then starts an empty bucket.
+- Initially A+B occupies 400 MiB. The check for incoming C computes `400 + 112 = 512 >= 512`. The updater flushes A+B and leaves C outside; the current bucket becomes empty.
+- Only after that flush does C follow `param.cuda() → Replicate() → append`. It starts a new 112 MiB bucket. D then joins it, giving 132 MiB, which does not trigger the threshold.
+- No parameters remain after D. The final `if bucket` flushes C+D at 132 MiB. The closing card asks which 16-bit and 32-bit saved tables can use fewer bits.
+
+### Formula and symbols
+
+$$b+x_j\ge T\ \Rightarrow\ \operatorname{flush}(B),\qquad B\leftarrow\varnothing$$
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $B$ | Current non-empty bucket of full weight tensors | Updater loop from Step 7 |
+| $b$ | Sum of tensor sizes currently in $B$ | Constructed sizes on this slide |
+| $x_j$ | Size of incoming full tensor $j$ | Constructed A, B, C and D |
+| $T$ | `update_weight_buffer_size` threshold | Shipped script: 512 MiB |
+| $\operatorname{flush}(B)$ | Wait for B's asynchronous tensors, update rollout, then clear B | `wait_and_update_bucket_weights` |
+
+The source tests this condition only when $B$ is non-empty. It performs the flush before moving and redistributing tensor $j$.
+
+### The numbers on the stage
+
+The script sets $T=536{,}870{,}912$ bytes:
+
+$$T=536{,}870{,}912/(1024\times1024)=512\ \text{MiB}$$
+
+A and B fill $300+100=400$ MiB. C would bring the total to $400+112=512$ MiB, so A+B flushes first and the bucket returns to 0. C then enters at 112 MiB, and D brings it to $112+20=132$ MiB. Since $132<512$, only the export-end `if bucket` flushes C+D.
+
+### Derived · not drawn
+
+The `bucket and ...` guard skips the threshold check for an empty bucket. A single tensor larger than 512 MiB can therefore enter an empty bucket, so the threshold is not a hard memory cap. At export end, `if bucket` does nothing when no tensors remain.
 
 ### Next
 
-The saved tables still use 16 or 32 bits per number. Chapter 9 examines which parts of rollout and training can use FP8 instead; this chapter makes no precision or speed claim for FP8.
+The bucket order does not change the bits in any saved table. Chapter 9 examines which rollout and training tables can use FP8; this chapter makes no FP8 accuracy or speed claim.
 
-Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:134-140`; `THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7`, `slime/backends/fsdp_utils/update_weight_utils.py:45-74` and `scripts/run-qwen3-4B-fsdp.sh:93-108`; `docs/plan-ml-sys.md:28-29`.
+Sources: `Awesome-ML-SYS-Tutorial/rlhf/slime/fsdp/readme.md:134-140`; `THUDM/slime@55e41ffef7193fdd4c8bc14720233e446446b1d7`, `slime/backends/fsdp_utils/update_weight_utils.py:45-74` and `scripts/run-qwen3-4B-fsdp.sh:93-108`.

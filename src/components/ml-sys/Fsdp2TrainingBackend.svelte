@@ -8,6 +8,7 @@
   import { HBM_GB } from '../../numbers';
   import { FSDP_EXAMPLE_PARAMS_B, FSDP_DP_SIZE, FSDP_FULL_WEIGHT_GB, FSDP_FULL_GRADIENT_GB, FSDP_FULL_OPTIMIZER_GB, FSDP_FULL_STATE_PER_GPU_GB, FSDP_FULL_CLUSTER_STATE_GB, FSDP_FULL_CARD_SHARE, FSDP_SHARD_WEIGHT_GB, FSDP_SHARD_GRADIENT_GB, FSDP_SHARD_OPTIMIZER_GB, FSDP_SHARD_STATE_PER_GPU_GB, FSDP_FORWARD_RESIDENT_GB, FSDP_SHARD_CLUSTER_STATE_GB } from '../../ml-sys/numbers';
   import { FSDP_PACK_TOKEN_CAP, FSDP_PRODUCTION_MAX_TOKENS_PER_GPU, FSDP_PACK_DP_SIZE, FSDP_PACK_CP_SIZE, FSDP_PACK_RECORDS, FSDP_PACK_MEMBERS, FSDP_ACTOR_EXAMPLE } from '../../ml-sys/numbers';
+  import { FSDP_UPDATE_BUFFER_BYTES, FSDP_UPDATE_BUFFER_MIB, FSDP_BUCKET_EXAMPLE_SIZES_MIB, FSDP_BUCKET_EXAMPLE_AB_MIB, FSDP_BUCKET_EXAMPLE_CD_MIB } from '../../ml-sys/numbers';
 
   type Tone = 'plain' | 'blue' | 'orange';
   type MobileItem = { title: string; titleZh: string; body: string; bodyZh: string; tone: Tone; phase?: number };
@@ -57,6 +58,14 @@
   const actor = FSDP_ACTOR_EXAMPLE;
   const ratioText = (ratio: number) => ratio.toFixed(2);
   const boundText = (bound: number) => bound.toFixed(2);
+  const bucketNames = ['A', 'B', 'C', 'D'];
+  const bucketStates = [
+    { members: [0, 1], label: 'A + B', total: FSDP_BUCKET_EXAMPLE_AB_MIB },
+    { members: [], label: 'empty', total: 0 },
+    { members: [2], label: 'C', total: FSDP_BUCKET_EXAMPLE_SIZES_MIB[2] },
+    { members: [2, 3], label: 'C + D', total: FSDP_BUCKET_EXAMPLE_CD_MIB },
+    { members: [], label: 'empty', total: 0 },
+  ];
 
   let { prev, next, deep }: { prev?: NavLink; next?: NavLink; deep?: Deep } = $props();
   const t = (en: string, zh: string) => ($lang === 'zh' ? zh : en);
@@ -238,7 +247,33 @@
     formulas: [
       { en: 'weights + gradients: 16 bits = 2 bytes', zh: '权重 + 梯度：16 位 = 2 字节' },
       { en: 'optimizer tables: 32 bits = 4 bytes · 2×', zh: '优化器表：32 位 = 4 字节 · 2 倍' },
-      { en: 'Next: fewer bits per number?', zh: '下一章：每个数用更少位？' },
+      { en: 'Next: when does a bucket flush?', zh: '下一步：桶何时冲刷？' },
+    ],
+  }, {
+    phases: 5, desktopH: 570, mobileH: 800,
+    caption: 'C flushes A + B first; export end flushes C + D at 132 MiB. Which tables can use fewer bits?',
+    captionZh: 'C 先冲走 A+B；导出末尾冲走 132 MiB 的 C+D。哪些表能用更少位？',
+    title: 'The threshold flushes before C enters', titleZh: '阈值先冲走 A+B，再让 C 入桶',
+    subtitle: 'flush = wait + send the current bucket, then start empty',
+    subtitleZh: '冲刷 = 等待并发送当前桶，再从空桶开始',
+    foot: `Constructed tensor sizes; shipped threshold ${FSDP_UPDATE_BUFFER_BYTES.toLocaleString('en-US')} bytes = ${FSDP_UPDATE_BUFFER_MIB} MiB; >= includes exactly ${FSDP_UPDATE_BUFFER_MIB}.`,
+    footZh: `张量大小为构造值；自带阈值 ${FSDP_UPDATE_BUFFER_BYTES.toLocaleString('en-US')} 字节 = ${FSDP_UPDATE_BUFFER_MIB} MiB；>= 包含恰好 ${FSDP_UPDATE_BUFFER_MIB}。`,
+    mobileTitle: 'Flush A+B before C; C+D at end', mobileTitleZh: '先冲走 A+B，末尾冲走 C+D',
+    mobileSubtitle: 'flush = wait + send, then start empty', mobileSubtitleZh: '冲刷 = 等待并发送，再从空桶开始',
+    mobileFoot: `Constructed sizes; shipped threshold ${FSDP_UPDATE_BUFFER_MIB} MiB.`, mobileFootZh: `构造大小；自带阈值 ${FSDP_UPDATE_BUFFER_MIB} MiB。`,
+    mobileLegend: 'Blue = full weights · orange = bucket flush', mobileLegendZh: '蓝 = 完整权重 · 橙 = 桶冲刷',
+    mobile: [
+      { title: `BUCKET · A ${FSDP_BUCKET_EXAMPLE_SIZES_MIB[0]} + B ${FSDP_BUCKET_EXAMPLE_SIZES_MIB[1]} = ${FSDP_BUCKET_EXAMPLE_AB_MIB} MiB`, titleZh: `桶 · A ${FSDP_BUCKET_EXAMPLE_SIZES_MIB[0]} + B ${FSDP_BUCKET_EXAMPLE_SIZES_MIB[1]} = ${FSDP_BUCKET_EXAMPLE_AB_MIB} MiB`, body: `C next: 400 + 112 = ${FSDP_UPDATE_BUFFER_MIB} >= ${FSDP_UPDATE_BUFFER_MIB}`, bodyZh: `下一个 C：400 + 112 = ${FSDP_UPDATE_BUFFER_MIB} >= ${FSDP_UPDATE_BUFFER_MIB}`, tone: 'blue', phase: 0 },
+      { title: `FLUSH 1 · A+B = ${FSDP_BUCKET_EXAMPLE_AB_MIB}`, titleZh: `第 1 次冲刷 · A+B = ${FSDP_BUCKET_EXAMPLE_AB_MIB}`, body: 'wait + update; bucket becomes 0', bodyZh: '等待并更新；桶清空为 0', tone: 'orange', phase: 1 },
+      { title: 'THEN C · cuda → Replicate()', titleZh: '随后 C · cuda → Replicate()', body: `C joins a new bucket: ${FSDP_BUCKET_EXAMPLE_SIZES_MIB[2]} MiB`, bodyZh: `C 加入新桶：${FSDP_BUCKET_EXAMPLE_SIZES_MIB[2]} MiB`, tone: 'blue', phase: 2 },
+      { title: `D JOINS · C+D = ${FSDP_BUCKET_EXAMPLE_CD_MIB}`, titleZh: `D 加入 · C+D = ${FSDP_BUCKET_EXAMPLE_CD_MIB}`, body: `132 < ${FSDP_UPDATE_BUFFER_MIB}; no threshold flush`, bodyZh: `132 < ${FSDP_UPDATE_BUFFER_MIB}；不触发阈值冲刷`, tone: 'blue', phase: 3 },
+      { title: 'EXPORT END · if bucket', titleZh: '导出末尾 · if bucket', body: `flush C+D = ${FSDP_BUCKET_EXAMPLE_CD_MIB} MiB`, bodyZh: `冲走 C+D = ${FSDP_BUCKET_EXAMPLE_CD_MIB} MiB`, tone: 'orange', phase: 4 },
+      { title: 'NEXT · 16/32-BIT TABLES', titleZh: '下一章 · 16/32 位表', body: 'Which tables can use fewer bits?', bodyZh: '哪些表能用更少位？', tone: 'plain', phase: 4 },
+    ],
+    formulas: [
+      { en: `400 + 112 >= ${FSDP_UPDATE_BUFFER_MIB} → flush A+B first`, zh: `400 + 112 >= ${FSDP_UPDATE_BUFFER_MIB} → 先冲走 A+B` },
+      { en: `112 + 20 = ${FSDP_BUCKET_EXAMPLE_CD_MIB} < ${FSDP_UPDATE_BUFFER_MIB} → flush at export end`, zh: `112 + 20 = ${FSDP_BUCKET_EXAMPLE_CD_MIB} < ${FSDP_UPDATE_BUFFER_MIB} → 导出末尾冲刷` },
+      { en: 'MiB = bytes ÷ 1,048,576', zh: 'MiB = 字节 ÷ 1,048,576' },
     ],
   }];
   let step = $state(0);
@@ -284,11 +319,12 @@
     return () => timers.forEach(clearTimeout);
   });
   const cur = $derived(steps[step]);
+  const bucket = $derived(bucketStates[Math.min(phase, bucketStates.length - 1)]);
   const W = $derived(phone ? 300 : 720);
   const H = $derived(phone ? cur.mobileH : cur.desktopH);
 </script>
 
-<figure class="viz" class:dtensor-step={step === 1} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
+<figure class="viz" class:dtensor-step={step === 1} class:bucket-step={step === 7} data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
   <div class="canvas">
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={$lang === 'zh' ? cur.captionZh : cur.caption}>
       {#if !reduceMotion}<LoopProgress ms={lapMs} {lap} x={phone ? 214 : 640} y={4} />{/if}
@@ -516,13 +552,94 @@
         <text x="187" y="362" text-anchor="middle" class="small">{t('gradients + optimizer state', '梯度 + 优化器状态')}</text>
         <g opacity={phase >= 3 ? 1 : 0}>
           <rect x="380" y="294" width="305" height="100" rx="11" fill="var(--bg)" stroke="var(--line)" />
-          <text x="532" y="316" text-anchor="middle" class="small strong">{t('NEXT · FEWER BITS', '下一章 · 更少位')}</text>
+          <text x="532" y="316" text-anchor="middle" class="small strong">{t('NEXT · BUCKET FLUSH', '下一步 · 桶冲刷')}</text>
           <text x="532" y="340" text-anchor="middle" class="small">{t('weights + gradients: 16 bits = 2 bytes', '权重 + 梯度：16 位 = 2 字节')}</text>
           <text x="532" y="363" text-anchor="middle" class="small">{t('optimizer tables: 32 bits = 4 bytes · 2×', '优化器表：32 位 = 4 字节 · 2 倍')}</text>
-          <text x="532" y="386" text-anchor="middle" class="small strong">{t('Which tables can use fewer bits?', '哪些表能用更少位？')}</text>
+          <text x="532" y="386" text-anchor="middle" class="small strong">{t('When does a bucket flush?', '桶何时冲刷？')}</text>
           <text x="360" y="441" text-anchor="middle" class="small">{t('Orange = training state · blue = temporary full weights for export', '橙 = 训练状态 · 蓝 = 导出的临时完整权重')}</text>
           <text x="360" y="478" text-anchor="middle" class="small">{t('Ch. 7 Step 5 shows one-bucket handoffs; Step 6 shows whole-version waits and old-KV rejection.', '第 7 章第 5 步讲按桶交接，第 6 步讲整版等待和旧 KV 失效。')}</text>
         </g>
+      {:else if step === 7}
+        <text x="36" y="82" class="small strong">{t('PARAMETERS IN EXPORT ORDER · constructed full-tensor sizes', '按导出顺序排列的参数 · 构造的完整张量大小')}</text>
+        {#each bucketNames as name, i}
+          <g>
+            <rect x={36 + i * 100} y="100" width="86" height="72" rx="10" fill="var(--accent-soft)" stroke={i === 2 && phase <= 1 ? 'var(--gen)' : 'var(--accent)'} />
+            <text x={79 + i * 100} y="128" text-anchor="middle" class="small strong">{name}</text>
+            <text x={79 + i * 100} y="154" text-anchor="middle" class="result">{FSDP_BUCKET_EXAMPLE_SIZES_MIB[i]} MiB</text>
+          </g>
+        {/each}
+        <rect x="445" y="90" width="240" height="86" rx="11" fill="var(--gen-soft)" stroke="var(--gen)" />
+        <text x="565" y="119" text-anchor="middle" class="small strong">{FSDP_UPDATE_BUFFER_MIB} MiB {t('THRESHOLD', '阈值')}</text>
+        <text x="565" y="145" text-anchor="middle" class="small">>= {t('flushes before append', '在加入前冲刷')}</text>
+        <text x="565" y="165" text-anchor="middle" class="small">{t('not a hard memory cap', '不是严格显存上限')}</text>
+
+        <rect x="35" y="205" width="320" height="175" rx="12" fill="var(--bg)" stroke="var(--line)" />
+        <text x="195" y="232" text-anchor="middle" class="small strong">{t('CURRENT BUCKET', '当前桶')} · {bucket.label}</text>
+        <rect x="60" y="251" width="256" height="36" rx="5" fill="var(--bg)" stroke="var(--line)" />
+        {#each bucket.members as member, i}
+          {@const before = bucket.members.slice(0, i).reduce((sum, id) => sum + FSDP_BUCKET_EXAMPLE_SIZES_MIB[id], 0)}
+          <rect x={60 + before * 0.5} y="251" width={FSDP_BUCKET_EXAMPLE_SIZES_MIB[member] * 0.5} height="36" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" />
+          {#if FSDP_BUCKET_EXAMPLE_SIZES_MIB[member] >= 50}
+            <text x={60 + before * 0.5 + FSDP_BUCKET_EXAMPLE_SIZES_MIB[member] * 0.25} y="275" text-anchor="middle" class="small strong">{bucketNames[member]}</text>
+          {/if}
+        {/each}
+        <line x1="316" y1="243" x2="316" y2="295" stroke="var(--gen)" stroke-width="2" stroke-dasharray="4 3" />
+        <text x="316" y="309" text-anchor="middle" class="small">{FSDP_UPDATE_BUFFER_MIB}</text>
+        <text x="60" y="331" class="result">total = {bucket.total} MiB</text>
+        <text x="60" y="357" class="small">members = {bucket.label}</text>
+
+        <rect x="390" y="205" width="295" height="175" rx="12" fill={phase === 1 || phase === 4 ? 'var(--gen-soft)' : 'var(--bg)'} stroke={phase === 1 || phase === 4 ? 'var(--gen)' : 'var(--line)'} />
+        {#if phase === 0}
+          <text x="537" y="238" text-anchor="middle" class="small strong">{t('CHECK BEFORE C', 'C 加入前先检查')}</text>
+          <text x="537" y="270" text-anchor="middle" class="result">400 + 112 = {FSDP_UPDATE_BUFFER_MIB}</text>
+          <text x="537" y="302" text-anchor="middle" class="small">{t('threshold reached', '达到阈值')}</text>
+          <text x="537" y="334" text-anchor="middle" class="small">{t('C not appended yet', 'C 尚未加入')}</text>
+        {:else if phase === 1}
+          <text x="537" y="238" text-anchor="middle" class="small strong">{t('FLUSH 1 · THRESHOLD', '第 1 次冲刷 · 阈值')}</text>
+          <text x="537" y="270" text-anchor="middle" class="result">A+B · {FSDP_BUCKET_EXAMPLE_AB_MIB} MiB</text>
+          <text x="537" y="302" text-anchor="middle" class="small">wait_and_update_bucket_weights</text>
+          <text x="537" y="334" text-anchor="middle" class="small">bucket = 0 {t('before C', '在 C 之前')}</text>
+        {:else if phase === 2}
+          <text x="537" y="238" text-anchor="middle" class="small strong">{t('FLUSH 1 DONE', '第 1 次冲刷完成')}</text>
+          <text x="537" y="270" text-anchor="middle" class="result">A+B = {FSDP_BUCKET_EXAMPLE_AB_MIB} {t('sent', '已发送')}</text>
+          <text x="537" y="302" text-anchor="middle" class="small">{t('then C: cuda → Replicate()', '随后 C：cuda → Replicate()')}</text>
+          <text x="537" y="334" text-anchor="middle" class="small">{t('C joins the empty bucket', 'C 加入空桶')}</text>
+        {:else if phase === 3}
+          <text x="537" y="238" text-anchor="middle" class="small strong">{t('C+D BELOW THRESHOLD', 'C+D 低于阈值')}</text>
+          <text x="537" y="270" text-anchor="middle" class="result">112 + 20 = {FSDP_BUCKET_EXAMPLE_CD_MIB} &lt; {FSDP_UPDATE_BUFFER_MIB}</text>
+          <text x="537" y="302" text-anchor="middle" class="small">{t('no threshold flush', '不触发阈值冲刷')}</text>
+          <text x="537" y="334" text-anchor="middle" class="small">{t('wait for more parameters', '等待后续参数')}</text>
+        {:else}
+          <text x="537" y="238" text-anchor="middle" class="small strong">{t('TWO FLUSHES', '两次冲刷')}</text>
+          <text x="537" y="270" text-anchor="middle" class="result">1 · A+B = {FSDP_BUCKET_EXAMPLE_AB_MIB}</text>
+          <text x="537" y="302" text-anchor="middle" class="result">2 · C+D = {FSDP_BUCKET_EXAMPLE_CD_MIB}</text>
+          <text x="537" y="334" text-anchor="middle" class="small">{t('second = export end · if bucket', '第 2 次 = 导出末尾 · if bucket')}</text>
+        {/if}
+        {#if phase === 1 || phase === 4}
+          <line x1="355" y1="290" x2="382" y2="290" stroke="var(--gen)" stroke-width="2.5" marker-end="url(#fsdp-arrow-orange)" />
+        {/if}
+
+        {#if phase === 0}
+          <text x="360" y="420" text-anchor="middle" class="result">400 + 112 = {FSDP_UPDATE_BUFFER_MIB} &gt;= {FSDP_UPDATE_BUFFER_MIB} → {t('flush before C', 'C 加入前先冲刷')}</text>
+          <text x="360" y="450" text-anchor="middle" class="small">{t('The incoming tensor has not joined yet.', '即将到来的张量还没有加入。')}</text>
+        {:else if phase === 1}
+          <text x="360" y="420" text-anchor="middle" class="result">A+B {t('leaves', '离开')} · bucket = 0 · C {t('still outside', '仍在外面')}</text>
+          <text x="360" y="450" text-anchor="middle" class="small">wait_and_update_bucket_weights {t('runs before C’s cuda().', '先于 C 的 cuda() 执行。')}</text>
+        {:else if phase === 2}
+          <text x="360" y="420" text-anchor="middle" class="result">C: param.cuda() → Replicate() → append · bucket = {FSDP_BUCKET_EXAMPLE_SIZES_MIB[2]}</text>
+          <text x="360" y="450" text-anchor="middle" class="small">{t('C entered only after A+B left.', 'A+B 离开后，C 才进入。')}</text>
+        {:else if phase === 3}
+          <text x="360" y="420" text-anchor="middle" class="result">112 + 20 = {FSDP_BUCKET_EXAMPLE_CD_MIB} &lt; {FSDP_UPDATE_BUFFER_MIB} → C+D {t('stays', '留下')}</text>
+          <text x="360" y="450" text-anchor="middle" class="small">{t('Export has no more parameters after D.', 'D 之后没有更多参数。')}</text>
+        {:else}
+          <text x="360" y="420" text-anchor="middle" class="result">{t('threshold', '阈值')}: A+B = {FSDP_BUCKET_EXAMPLE_AB_MIB} · {t('export end', '导出末尾')}: C+D = {FSDP_BUCKET_EXAMPLE_CD_MIB}</text>
+          <text x="360" y="450" text-anchor="middle" class="small">if bucket {t('flushes the remainder below the threshold.', '冲走低于阈值的剩余桶。')}</text>
+          <rect x="35" y="470" width="650" height="65" rx="11" fill="var(--bg)" stroke="var(--line)" />
+          <text x="195" y="495" text-anchor="middle" class="small strong">{t('NEXT · FEWER BITS', '下一章 · 更少位')}</text>
+          <text x="195" y="520" text-anchor="middle" class="small strong">{t('Which tables can use fewer bits?', '哪些表能用更少位？')}</text>
+          <text x="510" y="495" text-anchor="middle" class="small">{t('weights + gradients: 16 bits = 2 bytes', '权重 + 梯度：16 位 = 2 字节')}</text>
+          <text x="510" y="520" text-anchor="middle" class="small">{t('optimizer tables: 32 bits = 4 bytes · 2×', '优化器表：32 位 = 4 字节 · 2 倍')}</text>
+        {/if}
       {/if}
       <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{phone ? t(cur.mobileFoot, cur.mobileFootZh) : t(cur.foot, cur.footZh)}</text>
     </svg>
@@ -541,6 +658,7 @@
   .big { font-family: var(--mono); font-size: 25px; font-weight: 700; fill: var(--fg); }
   @media (min-width: 601px) {
     .dtensor-step :global(.tag), .dtensor-step :global(.footnote) { font-size: 13px; }
+    .bucket-step :global(.footnote) { font-size: 11px; }
   }
   @media (max-width: 600px) {
     .title { font-size: 16px; }
