@@ -43,13 +43,15 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"absent\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"kept\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"next\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}"
@@ -99,13 +101,15 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"none\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"stop\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"cancel\"}",
-        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}"
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"switch\"}"
       ]
     },
     {
@@ -151,13 +155,15 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"absent\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"kept\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"next\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}"
@@ -207,13 +213,15 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"none\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"stop\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"cancel\"}",
-        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}"
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"switch\"}"
       ]
     },
     {
@@ -259,13 +267,15 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"absent\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"kept\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"next\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}"
@@ -315,13 +325,15 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"none\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"stop\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"cancel\"}",
-        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}"
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"switch\"}"
       ]
     },
     {
@@ -367,13 +379,15 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"absent\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"kept\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"next\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}"
@@ -423,13 +437,15 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"none\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"stop\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"cancel\"}",
-        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}"
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"switch\"}"
       ]
     },
     {
@@ -475,13 +491,15 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"absent\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"kept\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"next\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}"
@@ -531,13 +549,15 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"none\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"stop\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"cancel\"}",
-        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}"
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"switch\"}"
       ]
     },
     {
@@ -583,13 +603,15 @@
         3,
         4,
         5,
-        6
+        6,
+        7
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"absent\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"written\",\"data-step2-actor\":\"helper\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"muted\",\"data-step2-file\":\"kept\",\"data-step2-actor\":\"none\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"unmuted\",\"data-step2-file\":\"deleted\",\"data-step2-actor\":\"next\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"n/a\"}"
@@ -639,13 +661,15 @@
         0,
         1,
         2,
-        3
+        3,
+        4
       ],
       "states": [
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"none\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"stop\"}",
         "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"cancel\"}",
-        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}"
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"fail\"}",
+        "{\"data-step0-waves\":\"n/a\",\"data-step0-muted\":\"n/a\",\"data-step1-mute\":\"n/a\",\"data-step1-unmute\":\"n/a\",\"data-step2-output\":\"n/a\",\"data-step2-file\":\"n/a\",\"data-step2-actor\":\"n/a\",\"data-step3-claim\":\"n/a\",\"data-step3-default\":\"n/a\",\"data-step4-case\":\"n/a\",\"data-step4-pill\":\"n/a\",\"data-step5-end\":\"switch\"}"
       ]
     }
   ],
@@ -1142,7 +1166,8 @@
   "negativeControls": {
     "appGoneStillMuted": true,
     "mutedBeforeWrite": true,
-    "muteMarkerLeft": true
+    "muteMarkerLeft": true,
+    "collapsedNewSession": true
   },
   "failures": [],
   "failCount": 0

@@ -14,13 +14,13 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.argv[2] ?? 'http://localhost:4833/learning-sglang').replace(/\/$/, '');
 const STEPS = 6;
-const PHASES = [3, 4, 7, 4, 5, 4];
+const PHASES = [3, 4, 8, 4, 5, 5];
 const EXPECT = {
   1: { 'data-step0-waves': ['off', 'on', 'on'], 'data-step0-muted': ['off', 'off', 'on'] },
   2: { 'data-step1-mute': ['off', 'on', 'on', 'on'], 'data-step1-unmute': ['n/a', 'n/a', 'n/a', 'yes'] },
-  3: { 'data-step2-output': ['unmuted', 'unmuted', 'muted', 'unmuted', 'muted', 'muted', 'unmuted'],
-       'data-step2-file': ['absent', 'written', 'written', 'deleted', 'written', 'kept', 'deleted'],
-       'data-step2-actor': ['none', 'helper', 'helper', 'helper', 'helper', 'none', 'next'] },
+  3: { 'data-step2-output': ['unmuted', 'unmuted', 'muted', 'unmuted', 'unmuted', 'muted', 'muted', 'unmuted'],
+       'data-step2-file': ['absent', 'written', 'written', 'deleted', 'written', 'written', 'kept', 'deleted'],
+       'data-step2-actor': ['none', 'helper', 'helper', 'helper', 'helper', 'helper', 'none', 'next'] },
   4: { 'data-step3-claim': ['A', 'B', 'yielded', 'none'] },
   5: { 'data-step4-case': ['none', 'old', 'pill', 'cleared', 'timeout'], 'data-step4-pill': ['off', 'off', 'on', 'gone', 'gone'] },
   6: { 'data-step5-end': ['none', 'stop', 'cancel', 'fail', 'switch'] },
@@ -58,12 +58,14 @@ const sample = `(() => {
   const defEl = svg.querySelector('[data-default-tag]');
   const noteEl = svg.querySelector('[data-pill-note]');
   const backEl = svg.querySelector('[data-pill-back]');
+  const endEl = svg.querySelector('[data-end-row="3"]');
   const dom = {
     marker: markerEl ? rel(markerEl) : null,
     cross: !!crossEl,
     default: defEl ? { label: defEl.getAttribute('data-default-tag'), ...rel(defEl) } : null,
     pillNote: !!noteEl,
     pillBack: backEl ? rel(backEl) : null,
+    endSwitch: endEl ? endEl.textContent.trim() : null,
   };
   return { step, phase, state, cues, out, overlaps, loops: !!svg.querySelector('.loops'), minFont: Math.min(...sizes), dom };
 })()`;
@@ -131,7 +133,7 @@ const failures = [];
 const rows = [];
 const layouts = [];
 const drawers = [];
-const negativeControls = { appGoneStillMuted: false, mutedBeforeWrite: false, muteMarkerLeft: false };
+const negativeControls = { appGoneStillMuted: false, mutedBeforeWrite: false, muteMarkerLeft: false, collapsedNewSession: false };
 
 try {
   const views = [
@@ -199,6 +201,17 @@ try {
         if (neg.get(3)?.state) neg.get(3).state['data-step2-output'] = 'muted';
         negativeControls.appGoneStillMuted = verify(3, neg).length > 0;
         if (!negativeControls.appGoneStillMuted) failures.push('negative control: step 3 accepted app-gone while still muted');
+        // Collapse the new session's write and mute into one phase (phase 4 muted) and reject it.
+        const neg2 = new Map();
+        for (const [p, v] of seen) neg2.set(p, { state: { ...v.state } });
+        if (neg2.get(4)?.state) neg2.get(4).state['data-step2-output'] = 'muted';
+        negativeControls.collapsedNewSession = verify(3, neg2).length > 0;
+        if (!negativeControls.collapsedNewSession) failures.push('negative control: step 3 accepted a collapsed new-session write+mute');
+      }
+      if (s === 6) {
+        const d = seen.get(PHASES[5] - 1)?.dom;
+        if (!d?.endSwitch || !/back|恢复/i.test(d.endSwitch))
+          failures.push(`${view.name}/${entry} step6 final: switch-off chip reads "${d?.endSwitch}", not output back`);
       }
       if (s === 3) {
         for (let p = 0; p < PHASES[2]; p++) {

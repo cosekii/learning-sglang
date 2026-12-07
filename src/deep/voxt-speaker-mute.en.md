@@ -27,7 +27,7 @@ If the sound must be heard at the start of the recording, when exactly does the 
 
 ## Step 2 · Sound first, then mute
 
-> **In one line:** The start sound plays first, the mute follows its audible part, and on stop the output comes back before the stop sound plays.
+> **In one line:** The start sound plays first, the mute follows its audible part, and on stop the output and a 300 ms timer race to play the stop sound.
 
 ### On the stage
 
@@ -117,12 +117,12 @@ Some failures leave the output alone, some show a note, and one leaves an uncert
 
 ## Step 5 · When it cannot mute
 
-> **In one line:** An old helper and a timed-out call leave the recording alone without a pill; only an output with no settable mute shows the 3 s note.
+> **In one line:** An old helper and a timed-out call leave the recording alone without a pill; a missing or refused mute, or a journal that cannot be written, shows the 3 s note.
 
 ### On the stage
 
 - Row 1, `OLD HELPER`: no output methods; the output is left alone, one log line is written, and no pill appears.
-- Row 2, `NO SETTABLE MUTE`: the recording continues and the pill shows `This output device cannot be muted. Recording continues.` for 3 s.
+- Row 2, `NO SETTABLE MUTE, REFUSED, OR NO JOURNAL`: the recording continues and the pill shows `This output device cannot be muted. Recording continues.` for 3 s.
 - After the 3 s the pill note is gone and the pill returns to its normal size; the recording still runs.
 - Row 3, `NO ANSWER`: the claim is marked uncertain, the release still goes at the end, and no pill appears.
 
@@ -132,11 +132,11 @@ Some failures leave the output alone, some show a note, and one leaves an uncert
 |---|---|
 | 3 s | how long the pill's note stays |
 | 2 s | the timeout on one helper call |
-| 3 cases | old helper, no settable mute, no answer |
+| 3 cases | old helper; missing, refused, or unjournalable mute; no answer |
 
 ### In code
 
-An old helper without `output.mute` is detected at `HelperReady`, where the controller sets `Supported` false and returns at once; it logs one line and never calls `OnUnmutable` (`Voxt/internal/outmute/outmute.go:188-197,328-333`). An output that has no readable or settable mute calls `unmutable` from `adopt` (`:350-364`); a refused mute (`CodeUnsupported` or `CodeInternal`) also calls it from `take` (`:384-391`). Those are the paths that show the note; it uses the exact translated text for `pillNoteTime` = 3 s, only while that session records, and a try page is skipped (`Voxt/mute_link.go:213-221,257-275`). A call with no answer keeps the claim but marks it `Uncertain` and does not call `OnUnmutable`; at release the helper undoes only a mute it made (`outmute.go:392-417`). A failed `Watch` at the start only logs (`:337-342`). The log line uses the device's numeric id because a Bluetooth name can contain a person's name (`outmute.go:61-62`; `mute_link.go:107-110`). Deliberately not expanded here: when another app is in a call, the same pill asks the user to switch to Meetings (`mute_link.go:231-255`); Chapter 12 shows how Meetings records the Mac's sound.
+An old helper without `output.mute` is detected at `HelperReady`, where the controller sets `Supported` false and returns at once; it logs one line and never calls `OnUnmutable` (`Voxt/internal/outmute/outmute.go:188-197,328-333`). An output that has no readable or settable mute calls `unmutable` from `adopt` (`:350-364`); a refused mute (`CodeUnsupported`) or a journal-write failure (`CodeInternal`) also calls it from `take` (`:384-391`). Those are the paths that show the note; it uses the exact translated text for `pillNoteTime` = 3 s, only while that session records, and a try page is skipped (`Voxt/mute_link.go:213-221,257-275`). A call with no answer keeps the claim but marks it `Uncertain` and does not call `OnUnmutable`; at release the helper undoes only a mute it made (`outmute.go:392-417`). A failed `Watch` at the start only logs (`:337-342`). The log line uses the device's numeric id because a Bluetooth name can contain a person's name (`outmute.go:61-62`; `mute_link.go:107-110`). Deliberately not expanded here: when another app is in a call, the same pill asks the user to switch to Meetings (`mute_link.go:231-255`); Chapter 12 shows how Meetings records the Mac's sound.
 
 ### Next
 

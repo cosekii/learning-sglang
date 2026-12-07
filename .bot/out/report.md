@@ -1,3 +1,16 @@
+## 2026-12-07 11:47 PST · lane d · Ch.36 复审第二轮四项内容修复与门记录更正
+
+- **范围**：开始 HEAD＝`origin/tutorials`＝`a4bca53a`，工作树干净。仍只改 Ch.36、本章 hook、评分卡与报告。`ready:false` 保持。
+- **Step 6 结束相（点 1）**：`PHASE_COUNTS[5]` 4→5，`switch` 末相可达；Step 6 每行芯片加 `data-end-row`／`data-end-state`，审计在末相读可见 DOM，断言 `SWITCH OFF` 芯片为 `output back`。直接探针确认 phase 4 = `switch`、四行芯片全 `output back`。
+- **Step 3 新会话写序（点 2）**：由 7 相扩为 8 相——应用没了之后先「新会话写 journal（仍未静音）」再「再静音」。序列 `output …unmuted→unmuted→muted`、`file …deleted→written→written→kept→deleted`、`actor …helper→helper`。新增**转移级负控**：把新会话写相（phase 4）改成 `muted`、压掉 `written+unmuted`，`verify` 必须报错，`negativeControls.collapsedNewSession=true`。直接探针 phase 4=`unmuted/written/helper`、phase 5=`muted/written/helper`。
+- **结束音两条竞速（点 3）**：caption、deep 一句话摘要、roster hook 改为「输出和 300 毫秒计时抢着播结束音，谁先到谁播」，不再说输出在 300 毫秒内一定回来；桌面 Step 2 舞台画出 `output back` 与独立 `300 ms timer` 两条路径同时指向 stop sound。
+- **Step 5 提示路径（点 4）**：双语 deep 的 `In one line`、`On the stage` 第 2 行、案例数、`In code`（补 `take` 的 `CodeInternal`＝journal 写不进去）与手机第 2 行标题都补上「被拒绝」「journal 写不了」，与 caption 及 pinned `outmute.go` 的 `adopt`／`take` 路径一致。
+- **门记录更正（点 5）**：`node_modules` 原是指向 `/Users/shuohuang/code/learning-sglang/node_modules` 的符号链接；已删链接并在本 lane 内 `npm ci` 本地安装，默认 `npm run build` 本地 **108 页**通过，不再写协调 checkout。`transcript`／`deep-check`／`zh-check`／`mobile` 走 ready-only roster，**本轮均临时把本章 `ready` 置 true 运行，随后恢复 `ready:false`**；审计与探针直接请求 URL，不依赖 roster。上一轮报告里未注明这一临时开关，本轮更正。
+- **硬门（临时 ready:true 时）**：`transcript` 6 步 0 flag；`deep-check 36` ok；`zh-check` all clear；`readability` 六步 0 机械问题；`mobile` 与中文 Step 2／3／5／6 的 360／390／430 px 全过；`git diff --check` 干净。审计 **36 组、174 阶段状态（3/4/8/4/5/5）、18 首屏、30 drawer、`failures=[]`**，四项负控全 true。
+- **边界与提交**：本会话不能读 PNG，只报 DOM／几何，不声称视觉通过；未跑真实 Voxt／helper／Core Audio／模型／儿童冷读。组件、双语 deep、生成 transcript、审计与报告、评分卡、roster hook 同批提交 `[d] Show the switch-off ending, the new-session write and both stop-cue paths`，推 `origin/tutorials`。下一单元等复审，仍不先开 Ch.35。
+
+**本轮总结（≤5 行）**：lane d 按第二轮复审修 Ch.36：Step 6 相数 4→5 并断言末相 `SWITCH OFF` 芯片 `output back`；Step 3 增「新会话先写 journal 再静音」的第 8 相并加转移级负控；结束音在 caption／deep／hook／舞台上改成「输出和 300 毫秒计时竞速」；Step 5 deep 与手机标题补全三条提示路径。`node_modules` 从协调 checkout 符号链接改为本 lane 本地安装，默认 build 本地 108 页；roster 门在临时 `ready:true` 下运行并已恢复 `ready:false`。审计 174 状态＋四项负控 0 失败，直接探针 `PROBE_OK=true`；PNG 未目检，仍 `ready:false`。
+
 ## 2026-12-07 11:18 PST · lane d · Ch.36 复审五项返工：先写 journal、结束音措辞、清除终态、提示路径、可见 DOM 断言
 
 - **范围与触发**：开始 HEAD＝`origin/tutorials`＝`06f30e3c`，工作树干净。协调复审对上一轮给出五项必须返工；只改 Ch.36、`src/voxt/chapters.ts` 的本章 hook 与评分卡／报告，不碰其他章或 `.bot/memory/`。`ready:false` 保持。
