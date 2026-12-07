@@ -1,0 +1,53 @@
+---
+layout: ../../../layouts/Chapter.astro
+book: voxt
+slug: helper-supervisor
+---
+import HelperSupervisor from '../../../components/voxt/HelperSupervisor.svelte';
+import { voxtNeighbors } from '../../../voxt/chapters';
+import { deepFor } from '../../../deep';
+export const deep = await deepFor('voxt-helper-supervisor');
+
+<HelperSupervisor client:load {...voxtNeighbors('helper-supervisor')} deep={deep} />
+
+<details class="i18n-en">
+<summary>Where this chapter's claims come from</summary>
+
+This appendix follows the small program that owns the microphone, the keyboard, permissions and text insertion: the Swift helper. The app starts it once and supervises it. Sources are `Voxt/internal/helper/supervise.go`, `supervise_proc.go`, `supervise_io.go`, `Voxt/internal/helper/helper.go`, `Voxt/internal/helper/proto/proto.go`, `Voxt/internal/helper/proto/methods.go` and `Voxt/docs/helper-protocol.md`.
+
+Step 1 is the wire. The app writes one JSON line per request to the helper's stdin; the helper writes responses and notifications on stdout (`proto.go:1-35`). An answer repeats the request's id; a notification has no id (`methods.go:16-18`, `supervise_io.go:47-75`). One line is capped at `MaxLine = 4 << 20` bytes (`proto.go:31-32`). Requests marked `job` are long-running and send notifications that name them (`methods.go:9-16`).
+
+Step 2 is the handshake. `handshake` sends `helper.hello` with `Protocol: 1` and waits under `HelloTimeout`, default 10 s (`supervise.go:23-24`; `supervise_proc.go:158-161`). A good answer carries the helper's protocol, build version, pid and method list (`methods.go:86-95`). A timeout kills the helper and marks it `FailHandshake` (`supervise_proc.go:182-184`); until hello is answered, every other request fails with `not_initialized` (`methods.go:77-79`).
+
+Step 3 is a crash. An unexpected exit fails every pending call with `ErrExited` and marks the helper `FailCrashed` (`supervise_proc.go:232-261`). Automatic restarts are bounded by `MaxRestarts = 3` inside `RestartWindow = 10 min`, and the wait is `min(1 s << n, 30 s)`, which is 1 s, 2 s, then 4 s (`supervise.go:26-30`; `supervise_proc.go:263-272`). A fourth crash inside the window stays failed until `Restart()` resets the budget (`supervise.go:157-181`).
+
+Step 4 is a deliberate stop. `Stop` marks the process `intentional`, sends `helper.shutdown` under a one-second context, closes stdin, then waits up to three seconds before killing it (`supervise.go:183-215`). An intentional exit returns from `exited` without failing or scheduling a restart (`supervise_proc.go:232-254`).
+
+Step 5 is an update. After the bundle is replaced the helper on disk is the new version's, and `stale()` returns true (`supervise_proc.go:44-55`; `helper.go:152-158`). A helper that answers another protocol is stopped with `FailUpdated` and no restart, with the message `Voxt was updated: restart it to finish the update`; without a stale bundle the same mismatch asks to rebuild the binary (`supervise_proc.go:191-228`).
+
+Constructed: the ids, pid, method list, process states and the exact example crash times. Real: protocol 1, the 4 MiB line cap, the 10 s hello timeout, the 3-in-10-min budget, the 1/2/4 s waits, the 1 s shutdown and 3 s exit waits, and the no-restart outcomes.
+
+Source revision: `sglang-omni origin/main@4c9e486a1d`. Exact files and lines are in the deep dive.
+
+</details>
+
+<details class="i18n-zh">
+<summary>本章说法的出处</summary>
+
+这个附录跟着那个管麦克风、键盘、权限和文字插入的小程序走：Swift 写的 helper。应用启动它一次，然后一直看着它。来源是 `Voxt/internal/helper/supervise.go`、`supervise_proc.go`、`supervise_io.go`、`Voxt/internal/helper/helper.go`、`Voxt/internal/helper/proto/proto.go`、`Voxt/internal/helper/proto/methods.go` 和 `Voxt/docs/helper-protocol.md`。
+
+第 1 步是那条线。应用每发一个请求，就往 helper 的标准输入写一行 JSON；helper 在标准输出写回答和通知（`proto.go:1-35`）。回答重复请求的编号；通知没有编号（`methods.go:16-18`、`supervise_io.go:47-75`）。一行最多 `MaxLine = 4 << 20` 字节（`proto.go:31-32`）。标成 `job` 的请求会跑很久，并用带它名字的通知回报（`methods.go:9-16`）。
+
+第 2 步是握手。`handshake` 发 `helper.hello`，带 `Protocol: 1`，在 `HelloTimeout` 下等待，默认 10 秒（`supervise.go:23-24`；`supervise_proc.go:158-161`）。正常的回答带 helper 的协议号、构建版本、pid 和方法清单（`methods.go:86-95`）。超时就把 helper 杀掉并标成 `FailHandshake`（`supervise_proc.go:182-184`）；hello 没回答之前，其他请求一律返回 `not_initialized`（`methods.go:77-79`）。
+
+第 3 步是崩溃。非预期退出会让每个还在等的请求返回 `ErrExited`，并把 helper 标成 `FailCrashed`（`supervise_proc.go:232-261`）。自动重启受 `MaxRestarts = 3` 和 `RestartWindow = 10 分钟` 限制，等待时间是 `min(1 秒 << n, 30 秒)`，也就是 1 秒、2 秒、4 秒（`supervise.go:26-30`；`supervise_proc.go:263-272`）。窗口内第四次崩溃就停在失败，直到手动 `Restart()` 重置预算（`supervise.go:157-181`）。
+
+第 4 步是故意停止。`Stop` 先把进程标成 `intentional`，在 1 秒的 context 下发 `helper.shutdown`，关掉标准输入，然后最多等 3 秒再杀掉（`supervise.go:183-215`）。故意退出时 `exited` 直接返回，不算失败，也不安排重启（`supervise_proc.go:232-254`）。
+
+第 5 步是更新。应用包被换掉后，磁盘上的 helper 就是新版本的，`stale()` 返回真（`supervise_proc.go:44-55`；`helper.go:152-158`）。如果 helper 报出别的协议号，应用用 `FailUpdated` 停掉它且不重启，消息是「Voxt 已更新：重启它来完成更新」；如果包没被换掉，同样不匹配就提示重新构建（`supervise_proc.go:191-228`）。
+
+构造的部分：编号、pid、方法清单、进程状态和示例里的崩溃时刻。真实的部分：协议 1、4 MiB 的行上限、10 秒 hello 超时、10 分钟 3 次的预算、1／2／4 秒的等待、1 秒 shutdown 和 3 秒退出等待，以及几种不重启的结局。
+
+本章源码版本：`sglang-omni origin/main@4c9e486a1d`。精确文件和行号见深入讲解。
+
+</details>

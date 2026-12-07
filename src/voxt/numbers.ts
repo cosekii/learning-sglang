@@ -922,3 +922,17 @@ export const VOXT_TRAY_TIP_CHARS = 400; // trayTipRunes
 export const VOXT_TRAY_ICON_PX = 36; // template PNG's pixels
 export const VOXT_TRAY_ICON_PT = 18; // shown height in points
 export const VOXT_TRAY_DEMO_LABEL = 'call Priya about the Thursday plan'; // the same result in history and the menu
+
+// Ch. 30 (appendix), the helper supervisor. Sources:
+// Voxt/internal/helper/supervise.go:23-40 (HelloTimeout 10 s, MaxRestarts 3,
+// RestartWindow 10 min, CancelGrace 3 s), :183-215 (Stop), supervise_proc.go
+// (spawn, handshake, exited; delay = min(1 s << n, 30 s)), and
+// proto/proto.go:28-32 (Version 1, MaxLine 4 MiB).
+export const VOXT_HELPER_PROTOCOL_VERSION = 1;
+export const VOXT_HELPER_MAX_LINE_MIB = 4;
+export const VOXT_HELPER_HELLO_TIMEOUT_S = 10;
+export const VOXT_HELPER_MAX_RESTARTS = 3;
+export const VOXT_HELPER_RESTART_WINDOW_MIN = 10;
+export const VOXT_HELPER_RESTART_DELAYS_S = [1, 2, 4]; // min(1 s << n, 30 s), n = 0, 1, 2
+export const VOXT_HELPER_SHUTDOWN_WAIT_S = 1; // the shutdown request's own timeout
+export const VOXT_HELPER_EXIT_WAIT_S = 3;     // then wait 3 s, then kill

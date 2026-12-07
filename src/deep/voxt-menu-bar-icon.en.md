@@ -127,4 +127,4 @@ The stage does not draw the Dock menu's session list or the update items. It sho
 
 ### Next
 
-The appendix ends here. Earlier chapters cover what the icon and menu operate: Ch. 1 the session, Ch. 9 the history the recent results come from, and Ch. 23 the pill that shows while you speak.
+The window can hide while the app keeps working. What runs behind it? The next appendix follows the helper process the app starts, greets with `helper.hello`, and restarts when it dies (Ch. 30).
