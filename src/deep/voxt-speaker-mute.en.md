@@ -33,8 +33,9 @@ If the sound must be heard at the start of the recording, when exactly does the 
 
 - The `start sound` bar is 400 ms of audible sound; a lighter bar adds the 150 ms margin, and the wait ends at 550 ms.
 - `output` turns blue (`MUTED`) at that point and stays blue through the recording.
-- At `unmute` the blue band ends, and only then does the `stop sound` bar appear, no more than 300 ms later.
-- A grey dashed cursor moves left to right: the cue, the wait, the recording, the stop.
+- At `unmute` the blue band ends, and the `stop sound` bar appears within 300 ms, even if the sound is slow to return; the stop sound plays anyway.
+- The microphone is already recording while the start cue plays; the cue is a short chime, not speech, so it writes no words.
+- On the desktop a grey dashed cursor moves left to right: the cue, the wait, the recording, the stop.
 - On the phone the same bars stack vertically, and all three use one scale: 400 ms is 120 units, 150 ms is 45, and 300 ms is 90.
 - The footnote: the start sound waits at most 1 s, and the microphone does not wait for it.
 
@@ -51,7 +52,7 @@ If the sound must be heard at the start of the recording, when exactly does the 
 
 ### In code
 
-A session's snapshots say when the recording starts and stops. Entering the recording starts the cue; the mute waits `min(audible part + 150 ms, 1 s)` (`Voxt/mute_link.go:66-76`, with the margin at `Voxt/settings_sounds_controller.go:152-154`). Leaving the recording releases the output at once and plays the stop cue after it, waiting at most 300 ms for the release (`Voxt/mute_link.go:54-64,154-163`). The tests pin the order: the recorded cue log is `pebble:audible, nib:audible`, so neither cue plays while the speakers are muted (`Voxt/mute_link_test.go:85-103`). The 400 ms cue and 550 ms wait are constructed; the 1 s and 300 ms limits are the code's. The desktop and phone bars each derive from one unit-per-ms scale, so their lengths stay in the same ratio as the times.
+A session's snapshots say when the recording starts and stops. Entering the recording starts the cue; the mute waits `min(audible part + 150 ms, 1 s)` (`Voxt/mute_link.go:66-76`, with the margin at `Voxt/settings_sounds_controller.go:152-154`). Leaving the recording releases the output and starts a 300 ms timer for the stop cue; the cue plays after the output is back, or when the timer fires if it is still late (`Voxt/mute_link.go:54-64,154-163`). The tests pin the order: the recorded cue log is `pebble:audible, nib:audible`, so neither cue plays while the speakers are muted (`Voxt/mute_link_test.go:85-103`). The start cue also reaches the microphone, because capture is already running: Voxt mixed the cue into 48 dictations (192 segments) at voice level and ran Whisper Turbo, and the recognized text matched the recordings without the cue, since a chime is not speech (`Voxt/docs/behavior.md` §9.2). The 400 ms cue and 550 ms wait are constructed; the 1 s and 300 ms limits are the code's. The desktop and phone bars each derive from one unit-per-ms scale, so their lengths stay in the same ratio as the times.
 
 ### Next
 
@@ -91,10 +92,10 @@ While one recording runs, the default output can change, the user can unmute, an
 
 ### On the stage
 
-- Output A holds the claim, marked as the default.
-- A new default moves the claim to output B and gives A back.
+- Output A holds the claim and carries the `default` marker.
+- A new default moves the claim to output B, gives A back, and the `default` marker moves to B.
 - When the user unmutes, the claim is marked `yours`: it is not muted again and no other device is taken.
-- Before sleep, all claims go back and the stage says `Mac asleep`.
+- Before sleep, both outputs show `back` and the stage says `Mac asleep: every claim given back`.
 - The footnote: devices are found by UID, not by a number that can be reused.
 
 ### The numbers on the stage
@@ -120,8 +121,8 @@ Some failures leave the output alone, some show a note, and one leaves an uncert
 
 - Row 1, `OLD HELPER`: no output methods; the output is left alone, one log line is written, and no pill appears.
 - Row 2, `NO SETTABLE MUTE`: the recording continues and the pill shows `This output device cannot be muted. Recording continues.` for 3 s.
+- After the 3 s the pill note is gone and the pill returns to its normal size; the recording still runs.
 - Row 3, `NO ANSWER`: the claim is marked uncertain, the release still goes at the end, and no pill appears.
-- In the last phase the note is grey and says `cleared`, but the recording still runs.
 
 ### The numbers on the stage
 

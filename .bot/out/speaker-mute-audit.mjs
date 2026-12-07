@@ -10,15 +10,15 @@ import { launch, sleep } from '../../scripts/lib/browser.mjs';
 
 const base = (process.argv[2] ?? 'http://localhost:4833/learning-sglang').replace(/\/$/, '');
 const STEPS = 6;
-const PHASES = [3, 4, 5, 4, 4, 4];
+const PHASES = [3, 4, 5, 4, 5, 4];
 const EXPECT = {
   1: { 'data-step0-waves': ['off', 'on', 'on'], 'data-step0-muted': ['off', 'off', 'on'] },
   2: { 'data-step1-mute': ['off', 'on', 'on', 'on'], 'data-step1-unmute': ['n/a', 'n/a', 'n/a', 'yes'] },
   3: { 'data-step2-output': ['muted', 'muted', 'unmuted', 'muted', 'unmuted'],
        'data-step2-file': ['absent', 'written', 'deleted', 'kept', 'deleted'],
        'data-step2-actor': ['none', 'helper', 'helper', 'none', 'next'] },
-  4: { 'data-step3-claim': ['A', 'B', 'yielded', 'none'] },
-  5: { 'data-step4-case': ['none', 'old', 'pill', 'timeout'], 'data-step4-pill': ['off', 'off', 'on', 'gone'] },
+  4: { 'data-step3-claim': ['A', 'B', 'yielded', 'none'], 'data-step3-default': ['A', 'B', 'B', 'B'] },
+  5: { 'data-step4-case': ['none', 'old', 'pill', 'cleared', 'timeout'], 'data-step4-pill': ['off', 'off', 'on', 'gone', 'off'] },
   6: { 'data-step5-end': ['none', 'stop', 'cancel', 'fail', 'switch'] },
 };
 
@@ -147,6 +147,14 @@ try {
       }
       if (seen.size !== PHASES[s - 1]) failures.push(`${view.name}/${entry} step ${s}: saw ${seen.size}/${PHASES[s - 1]} phases`);
       for (const e of verify(s, seen)) failures.push(`${view.name}/${entry} ${e}`);
+      if (s === 1) {
+        // The mute marker must sit on the SWITCH ON card (right panel; phone column), never on SWITCH OFF.
+        const want = (p) => (p >= 2 ? (view.mobile ? 'phone' : 'right') : 'none');
+        for (let p = 0; p < PHASES[0]; p++) {
+          const got = seen.get(p)?.state['data-step0-mute-side'];
+          if (got !== want(p)) failures.push(`${view.name}/${entry} step1 phase ${p}: mute-side=${got} expected ${want(p)}`);
+        }
+      }
       if (s === 3 && view.name === 'zh-desktop' && entry === 'direct') {
         // The checker must reject the broken phase the first draft shipped:
         // app gone but the output still muted.

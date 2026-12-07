@@ -43,10 +43,11 @@
 
 ## 机制与呈现证据（EVAL §6）
 
-- `.bot/out/speaker-mute-audit.mjs`：英桌面／中桌面／中文 390 × 六步 × direct／previous = **36 组、144 个阶段状态**（3/4/5/4/4/4 相）。
-  - 精确序列：Step 1 `waves off→on→on`、`muted off→off→on`；Step 2 `mute off→on→on→on`、`unmute n/a→…→yes`；Step 3 `output muted→muted→unmuted→muted→unmuted`、`file absent→written→deleted→kept→deleted`、`actor none→helper→helper→none→next`；Step 4 `claim A→B→yielded→none`；Step 5 `case none→old→pill→timeout`、`pill off→off→on→gone`；Step 6 `end none→stop→cancel→fail→switch`。
+- `.bot/out/speaker-mute-audit.mjs`：英桌面／中桌面／中文 390 × 六步 × direct／previous = **36 组、150 个阶段状态**（3/4/5/4/5/4 相）。
+  - 精确序列：Step 1 `waves off→on→on`、`muted off→off→on`、`mute-side none→none→right`（手机为 `phone`，反向断言不许落在 `SWITCH OFF`）；Step 2 `mute off→on→on→on`、`unmute n/a→…→yes`；Step 3 `output muted→muted→unmuted→muted→unmuted`、`file absent→written→deleted→kept→deleted`、`actor none→helper→helper→none→next`；Step 4 `claim A→B→yielded→none`、`default A→B→B→B`；Step 5 `case none→old→pill→cleared→timeout`、`pill off→off→on→gone→off`；Step 6 `end none→stop→cancel→fail→switch`。
   - 负控：把第 3 步 app-gone 相的 `output` 改回 `muted`，检查器必须报错；`negativeControls.appGoneStillMuted=true`。
   - Step 2 三条提示音条从同一把尺算：400／150／300 ms 的宽度比误差 < 0.02；本轮实测 0 failure。
+- **本轮复审返工**：Step 1 把 `muted` 与叉从 `SWITCH OFF` 左卡移到 `SWITCH ON` 右卡；Step 2 caption／deep 改为「恢复后最多等 300 ms，超时结束音也照播」，并补开始音也会进麦克风、乐音不是说话的证据（`docs/behavior.md` §9.2），删掉穿过文字的手机游标；Step 4 在设备卡上演 `default` 标记，睡眠相两台设备都标 `back` 并写 `Mac asleep: every claim given back`；Step 5 加一相 `cleared`，3 秒后移除提示、浮窗恢复原尺寸，不再只变灰写「已消失」。
 - **手机纵向预算**：中文 360／390／430 px × 六步共 **18 个首屏状态**，记录 SVG 顶/底、caption 顶/底、控件底边、文档高。最差 **430 px**：SVG 顶 247.8、底 635.4，caption 顶 648.4，控件底 **840.3 < 844**；360 px 控件底 **786.2**，390 px **800.9**。机制在首屏可见。
 - **drawer 矩阵**：英中 1440×900 ＋ 中文 360／390／430 × 六步 = **30 个 drawer 状态**；`aria-expanded=true`、焦点进入面板、`.deep-body` 与页面横溢 0；按 `getScreenCTM` 折算的最可见 SVG 字号最低 **11 CSS px**（共享 `loops`），其余 ≥12。
 - **图像冷读**：`qwen2.5vl:7b`（temperature 0）读 **32 张图**：六步末相 × 英桌面／中手机 × direct／previous，加第 3／5 步早相 × 两入口 × 两视口；0 张缺失。原始问答 `.bot/out/speaker-mute-coldread/coldread.json`。多数答案正确复述机制；中文第 4（说「所有输出都静音」）、第 5（把「开始音之后才静音」说反）、第 6（说末相仍静音）有误读，与 DOM 和台上文字冲突，**不记人类视觉通过**。

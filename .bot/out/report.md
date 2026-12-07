@@ -1,3 +1,16 @@
+## 2026-12-07 10:58 PST · lane d · 复审返工 Voxt Ch.36：错卡静音标记、开始时序、默认标记与提示清除
+
+- **范围与触发**：开始 HEAD＝`origin/tutorials`＝`7d38bd49`，工作树干净。按协调复审只修 Ch.36 剩余四项 **Voxt-105／106／108／109**（Voxt-107／110 已由 `df92edf9`／`7d38bd49` 处理并已推待审）；不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。`ready:false` 保持，等人工视觉复审。
+- **Voxt-105（静音标记落在错卡）**：Step 1 的 `muted` 文字与叉从 `SWITCH OFF` 左卡（x≈208，压在左卡波纹上）移到 `SWITCH ON` 右卡扬声器右侧（x≈552），与双语 deep「右边被划掉」一致。新增 `data-step0-mute-side`，桌面末相断言 `right`、手机断言 `phone`，反向断言禁止再落左卡。
+- **Voxt-106（开始音与时序）**：caption／aria／deep 改为「停止时恢复输出后最多等 300 ms，超时结束音也照播」，不再写无条件的「声音先回来才播」。补开始音也会进麦克风、但因是短促乐音而不被写成字的证据（`docs/behavior.md` §9.2：Voxt 把提示音按人声大小混进 48 段口述、192 段识别，结果一字不差）；删掉手机 Step 2 横穿 400 ms 与结束音文字的游标，保留桌面竖游标与三条共用一把尺的条。
+- **Voxt-108（默认标记与睡眠相）**：Step 4 在承载对象上显示 `default` 标记，A→B（`data-step3-default A→B→B→B`）；`default changes` 箭头只在变化发生后（phase≥1）出现；睡眠相不再只浮灰字，两台设备都标 `back` 并写 `Mac asleep: every claim given back`。桌面与手机同步。
+- **Voxt-109（提示清除终态）**：Step 5 由 4 相扩为 5 相 `none→old→pill→cleared→timeout`。`pill` 相显示完整提示与 `3 s`；新增 `cleared` 相移除提示文字、画回原尺寸小浮窗并写 `已消失`；`timeout` 相仍无提示。`data-step4-pill on→gone→off`。双语 deep、MDX 同步「3 秒后提示消失、浮窗恢复原尺寸」。
+- **硬门**：build **108 页**；`BOOK=voxt ONLY=36 transcript` 6 步 0 flag（`transcript/README.md` 由生成器改动的 25／27／28／31～35 行已还原，保持 draft 标记）；`BOOK=voxt deep-check 36` ok（6 节）；`zh-check ONLY=36` all clear；逐步 `readability` 六步 0 机械问题；`mobile ONLY=36` 与中文 Step 1／2／4／5 的 360／390／430 px 均 no layout breaks；`git diff --check` 干净。
+- **审计**：`.bot/out/speaker-mute-audit.mjs` 更新为 PHASES `3/4/5/4/5/4`、新增 Step 1 mute-side 反向断言与 Step 4 default 序列；实测 **36 组、150 舞台状态、18 首屏、30 drawer、`failures=[]`**，负控 `appGoneStillMuted=true`，Step 2 三条提示音宽度比误差 <0.02。手机纵向预算仍全过（最差 430 px 控件底 840.3 < 844）。
+- **边界与提交**：本会话不能读 PNG，故只报 DOM／几何与审计，不写「已看图」或人类视觉通过；未运行真实 Voxt、helper、Core Audio、模型或儿童冷读。组件、双语 deep／MDX、生成 transcript、审计脚本与报告、评分卡、本报告同批提交 `[d] Fix the speaker-mute step-1 marker, timing and cleared pill`，推 `origin/tutorials`。下一单元取最老尚无已推未审修复的开放 Voxt 项（Ch.35 Voxt-100→104 仍未修）。
+
+**本轮总结（≤5 行）**：lane d 修 Ch.36 剩余四项：Step 1 静音标记移到 `SWITCH ON` 并加反向断言；Step 2 补 300 ms 超时与开始音进麦克风的证据、去掉穿字手机游标；Step 4 演 `default` 与睡眠交回；Step 5 加 `cleared` 相移除提示并复原浮窗。build 108 页、transcript 0 flag、deep／zh／readability／mobile 全过；审计 36 组＋150 状态＋18 首屏＋30 drawer 0 失败。未跑真实 Voxt／儿童冷读；本会话不能读 PNG，仍 `ready:false` 等人工视觉复审。
+
 ## 2026-12-07 10:20 PST · lane d · 复审返工 Voxt Ch.36：恢复者、三类失败、结束路径与手机预算
 
 - **范围与触发**：开始 HEAD＝`origin/tutorials`＝`f3c17641`，工作树干净。按协调复审逐条返工 Ch.36，不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。协调 finding 新增／关闭 **0／0**；`ready:false` 保持，等人工视觉复审。

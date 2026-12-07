@@ -24,8 +24,8 @@
     caption: "Speakers play a video; the microphone hears it and the recognizer writes it down. One switch mutes the Mac's default output while you record.",
     captionZh: '扬声器放视频，麦克风也会听到，识别就把这些声音写成字。一个开关在录音时把 Mac 默认输出静音。',
   }, {
-    caption: 'The mute waits for the start sound, then mutes. On stop it unmutes first, then plays the stop sound.',
-    captionZh: '静音会等开始音先播出来。停止时先恢复声音，再播结束音。',
+    caption: 'The mute waits for the start sound, then mutes. On stop it unmutes and gives the sound 300 ms before the stop sound plays.',
+    captionZh: '静音会等开始音先播出来。停止时先恢复声音，给它 300 毫秒，再播结束音。',
   }, {
     caption: "Go decides; the helper writes the claim to a journal before it mutes. A live helper undoes its own claim; the next helper recovers a dead one's.",
     captionZh: 'Go 做决定，helper 动手，静音前先写一张认领条。helper 还活着就自己撤销；死了才由下一个 helper 恢复。',
@@ -44,8 +44,8 @@
     en: "Without the switch, the speakers' video reaches the microphone and the recognizer writes the video's words too. With the switch, Voxt mutes the Mac's default output while a recording runs, so the recognizer writes only the voice. Only the mute property of the default device changes; no sound is read, and no permission is needed.",
     zh: '不开开关时，扬声器里的视频会进到麦克风，识别把视频里的话也写下来。开了开关，Voxt 在录音时把 Mac 默认输出静音，识别只写人声。只改默认设备的静音属性，不读取任何声音，也不需要权限。',
   }, {
-    en: 'The start sound plays first so you can hear it. The mute waits for its audible part plus 150 milliseconds, at most one second, then mutes. When the recording stops, the output comes back first and the stop sound plays, waiting at most 300 milliseconds for the sound to return. Microphone capture does not wait for the cue.',
-    zh: '开始音先播出来，让你听得见。静音会等它的可听部分加上 150 毫秒再动手，最多等 1 秒。录音停止时先恢复声音，再播结束音，最多等 300 毫秒让声音回来。麦克风采集不等提示音。',
+    en: 'The start sound plays first so you can hear it. The mute waits for its audible part plus 150 milliseconds, at most one second, then mutes. The microphone is already recording while the cue plays; the cue is a short tone, not speech, so it is not written as words. When the recording stops, the output comes back and the stop sound plays within 300 milliseconds; if the sound is not back by then, the stop sound plays anyway.',
+    zh: '开始音先播出来，让你听得见。静音会等它的可听部分加上 150 毫秒再动手，最多等 1 秒。提示音播放期间麦克风已经在录音；它是短促的音，不是说话，所以不会被写成字。录音停止时恢复输出，结束音在 300 毫秒内播出；到那时声音还没回来，结束音也照播。',
   }, {
     en: 'Go decides when to mute; the helper does it. Before muting, the helper writes the claim to a journal file named after its process id. If the app goes away, the helper is still alive and unmutes its own claim, then deletes the file. If the helper dies, the file stays and the output stays muted; the next helper makes recovery its first job, unmutes the dead claim and deletes the file. A helper that is still running is left alone.',
     zh: 'Go 决定什么时候静音，helper 动手。静音之前，helper 先把认领条写进一个以进程号命名的 journal 文件。应用没了，helper 还活着，它自己撤销认领条并删掉文件。helper 死了，文件留着、输出也还静音；下一个 helper 第一件事就是恢复：取消这张死掉的认领条并删掉文件。仍在运行的 helper 不碰。',
@@ -77,7 +77,7 @@
   const W = $derived(phone ? 300 : 720);
   const H = $derived((phone ? [296, 296, 296, 296, 296, 296] : [360, 420, 440, 430, 360, 390])[step]);
 
-  const PHASE_COUNTS = [3, 4, 5, 4, 4, 4];
+  const PHASE_COUNTS = [3, 4, 5, 4, 5, 4];
   const PHASE_MS = 1500;
   const REST_MS = 2600;
   let phase = $state(0);
@@ -102,14 +102,14 @@
   const MS_DESKTOP = 0.1;   // user units per millisecond
   const MS_PHONE = 0.3;
   const cursorX = $derived([150, 205, 380, 560][phase] ?? 150);
-  const phoneCursorY = $derived([94, 132, 172, 210][phase] ?? 94);
   const claim = $derived(['A', 'B', 'yielded', 'none'][phase] ?? 'A');
+  const defaultDev = $derived(claim === 'A' ? 'A' : 'B');
   // Step 3: app loss -> the live helper undoes; helper loss -> file kept until next helper.
   const jState = $derived(['absent', 'written', 'deleted', 'kept', 'deleted'][phase] ?? 'absent');
   const jActor = $derived(['none', 'helper', 'helper', 'none', 'next'][phase] ?? 'none');
   const outMuted = $derived(step === 2 ? !(phase === 2 || phase === 4) : false);
-  // Step 5: none -> old helper -> pill -> no answer.
-  const fm = $derived(['none', 'old', 'pill', 'timeout'][phase] ?? 'none');
+  // Step 5: none -> old helper -> pill -> pill cleared -> no answer.
+  const fm = $derived(['none', 'old', 'pill', 'cleared', 'timeout'][phase] ?? 'none');
 </script>
 
 <figure class="viz" data-animation-step={step} data-animation-phase={phase} data-animation-final-phase={PHASE_COUNTS[step] - 1}>
@@ -117,14 +117,16 @@
     <svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t(ariaLabels[step].en, ariaLabels[step].zh)}
       data-step0-waves={step === 0 ? (phase >= 1 ? 'on' : 'off') : 'n/a'}
       data-step0-muted={step === 0 ? (phase >= 2 ? 'on' : 'off') : 'n/a'}
+      data-step0-mute-side={step === 0 ? (phase >= 2 ? (phone ? 'phone' : 'right') : 'none') : 'n/a'}
       data-step1-mute={step === 1 ? (phase >= 1 ? 'on' : 'off') : 'n/a'}
       data-step1-unmute={step === 1 && phase >= 3 ? 'yes' : 'n/a'}
       data-step2-output={step === 2 ? (outMuted ? 'muted' : 'unmuted') : 'n/a'}
       data-step2-file={step === 2 ? jState : 'n/a'}
       data-step2-actor={step === 2 ? jActor : 'n/a'}
       data-step3-claim={step === 3 ? claim : 'n/a'}
+      data-step3-default={step === 3 ? defaultDev : 'n/a'}
       data-step4-case={step === 4 ? fm : 'n/a'}
-      data-step4-pill={step === 4 ? (phase === 2 ? 'on' : phase >= 3 ? 'gone' : 'off') : 'n/a'}
+      data-step4-pill={step === 4 ? (phase === 2 ? 'on' : phase === 3 ? 'gone' : 'off') : 'n/a'}
       data-step5-end={step === 5 ? ['none', 'stop', 'cancel', 'fail', 'switch'][phase] : 'n/a'}>
       <defs>
         <marker id="smArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -169,9 +171,9 @@
           <text x="392" y="128" class="boxtitle">{t('SPEAKER', '扬声器')}</text>
           <text x="392" y="148" class="mono">{t('a video plays', '放着视频')}</text>
           {#if phase >= 2}
-            <text x="208" y="142" text-anchor="middle" class="mono" fill="var(--muted)">{t('muted', '静音')}</text>
-            <path d="M 200,122 L 216,138" stroke="var(--muted)" stroke-width="1.5" />
-            <path d="M 216,122 L 200,138" stroke="var(--muted)" stroke-width="1.5" />
+            <path d="M 544,122 L 560,138" stroke="var(--muted)" stroke-width="1.5" />
+            <path d="M 560,122 L 544,138" stroke="var(--muted)" stroke-width="1.5" />
+            <text x="552" y="152" text-anchor="middle" class="mono" fill="var(--muted)">{t('muted', '静音')}</text>
           {/if}
           <line x1="452" y1="160" x2="452" y2="176" stroke="var(--line)" stroke-width="1.5" marker-end="url(#smArrowLine)" />
           <rect x="382" y="176" width="140" height="50" rx="7" fill="var(--bg)" stroke="var(--line)" />
@@ -245,8 +247,9 @@
             <rect x="560" y="238" width={VOXT_MUTE_STOP_CUE_MAX_MS * MS_DESKTOP} height="20" rx="3" fill="var(--gen)" data-cue-ms={VOXT_MUTE_STOP_CUE_MAX_MS} />
             <text x="24" y="252" class="rowlabel">{t('stop sound', '结束音')}</text>
             <text x="560" y="276" class="detail">{t(`≤ ${VOXT_MUTE_STOP_CUE_MAX_MS} ms`, `≤ ${VOXT_MUTE_STOP_CUE_MAX_MS} 毫秒`)}</text>
-            <text x="24" y="312" class="detail">{t('the sound comes back before the stop sound plays', '声音先回来，才播结束音')}</text>
+            <text x="24" y="312" class="detail">{t('the stop sound plays within 300 ms, even if the sound is late', '结束音 300 毫秒内就播，声音回晚了也照播')}</text>
           {/if}
+          <text x="24" y="356" class="detail">{t('the mic records through the start cue; a short tone is not speech, so it writes no words', '开始音播放时麦克风已在录音；短音不是话，不会写成字')}</text>
           <line x1={cursorX} y1="100" x2={cursorX} y2="270" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3" />
           <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t(`at most ${VOXT_MUTE_START_CUE_MAX_MS / 1000} s for the start sound · the microphone does not wait`, `开始音最多等 ${VOXT_MUTE_START_CUE_MAX_MS / 1000} 秒 · 麦克风不等`)}</text>
         {:else}
@@ -269,9 +272,8 @@
             <rect x="16" y="198" width={VOXT_MUTE_STOP_CUE_MAX_MS * MS_PHONE} height="16" rx="3" fill="var(--gen)" data-cue-ms={VOXT_MUTE_STOP_CUE_MAX_MS} />
             <text x="112" y="211" class="detail">{t(`unmute first, ≤ ${VOXT_MUTE_STOP_CUE_MAX_MS} ms`, `先恢复，≤ ${VOXT_MUTE_STOP_CUE_MAX_MS} 毫秒`)}</text>
           {/if}
-          <line x1="12" y1={phoneCursorY} x2="288" y2={phoneCursorY} stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3" />
-          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`the mute waits at most ${VOXT_MUTE_START_CUE_MAX_MS / 1000} s`, `静音最多等 ${VOXT_MUTE_START_CUE_MAX_MS / 1000} 秒`)}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the microphone does not wait', '麦克风不等开始音')}</text>
+          <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t(`the mute waits at most ${VOXT_MUTE_START_CUE_MAX_MS / 1000} s; the microphone does not wait`, `静音最多等 ${VOXT_MUTE_START_CUE_MAX_MS / 1000} 秒；麦克风不等`)}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('the mic records through the cue; a tone, not words', '提示音期间已在录音；短音不是话')}</text>
         {/if}
       {/if}
 
@@ -383,11 +385,19 @@
           <rect x="32" y="110" width="220" height="64" rx="8" fill="var(--bg)" stroke={claim === 'A' ? 'var(--accent)' : 'var(--line)'} />
           <text x="48" y="134" class="boxtitle">{t('OUTPUT A', '输出 A')}</text>
           <text x="48" y="156" class="mono">{VOXT_MUTE_DEMO_DEVICE_A}</text>
+          {#if defaultDev === 'A'}
+            <text x="240" y="128" text-anchor="end" class="tag" fill="var(--accent)">{t('default', '默认')}</text>
+          {/if}
           <rect x="468" y="110" width="220" height="64" rx="8" fill="var(--bg)" stroke={claim === 'B' || claim === 'yielded' ? 'var(--accent)' : 'var(--line)'} />
           <text x="484" y="134" class="boxtitle">{t('OUTPUT B', '输出 B')}</text>
           <text x="484" y="156" class="mono">{VOXT_MUTE_DEMO_DEVICE_B}</text>
-          <line x1="252" y1="142" x2="468" y2="142" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end="url(#smArrow)" />
-          <text x="360" y="134" text-anchor="middle" class="detail">{t('default changes', '默认换了')}</text>
+          {#if defaultDev === 'B'}
+            <text x="676" y="128" text-anchor="end" class="tag" fill="var(--accent)">{t('default', '默认')}</text>
+          {/if}
+          {#if phase >= 1}
+            <line x1="252" y1="142" x2="468" y2="142" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#smArrow)" />
+            <text x="360" y="134" text-anchor="middle" class="detail">{t('default changes', '默认换了')}</text>
+          {/if}
 
           {#if claim === 'A' || claim === 'B'}
             <rect x={claim === 'A' ? 94 : 530} y="182" width="96" height="24" rx="12" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -396,7 +406,11 @@
             <rect x="530" y="182" width="96" height="24" rx="12" fill="var(--bg)" stroke="var(--eos)" />
             <text x="578" y="198" text-anchor="middle" class="detail" fill="var(--eos)">{t('yours', '归你')}</text>
           {:else}
-            <text x="360" y="198" text-anchor="middle" class="detail" fill="var(--muted)">{t('Mac asleep · sound back', 'Mac 睡了 · 声音都回来了')}</text>
+            <rect x="94" y="182" width="96" height="24" rx="12" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="142" y="198" text-anchor="middle" class="detail" fill="var(--muted)">{t('back', '已交回')}</text>
+            <rect x="530" y="182" width="96" height="24" rx="12" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="578" y="198" text-anchor="middle" class="detail" fill="var(--muted)">{t('back', '已交回')}</text>
+            <text x="360" y="228" text-anchor="middle" class="detail">{t('Mac asleep: every claim given back', 'Mac 睡了：认领条都交回')}</text>
           {/if}
 
           <text x="28" y="266" class="pt">·</text>
@@ -412,11 +426,19 @@
           <rect x="12" y="64" width="276" height="54" rx="8" fill="var(--bg)" stroke={claim === 'A' ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="82" class="boxtitle">{t('OUTPUT A', '输出 A')}</text>
           <text x="24" y="102" class="mono">{VOXT_MUTE_DEMO_DEVICE_A}</text>
+          {#if defaultDev === 'A'}
+            <text x="280" y="112" text-anchor="end" class="tag" fill="var(--accent)">{t('default', '默认')}</text>
+          {/if}
           <rect x="12" y="128" width="276" height="54" rx="8" fill="var(--bg)" stroke={claim === 'B' || claim === 'yielded' ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="146" class="boxtitle">{t('OUTPUT B', '输出 B')}</text>
           <text x="24" y="166" class="mono">{VOXT_MUTE_DEMO_DEVICE_B}</text>
-          <line x1="150" y1="118" x2="150" y2="128" stroke={phase >= 1 ? 'var(--accent)' : 'var(--line)'} stroke-width="1.5" marker-end="url(#smArrow)" />
-          <text x="160" y="124" class="tag">{t('default changes', '默认换了')}</text>
+          {#if defaultDev === 'B'}
+            <text x="280" y="176" text-anchor="end" class="tag" fill="var(--accent)">{t('default', '默认')}</text>
+          {/if}
+          {#if phase >= 1}
+            <line x1="150" y1="118" x2="150" y2="128" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#smArrow)" />
+            <text x="160" y="124" class="tag">{t('default changes', '默认换了')}</text>
+          {/if}
 
           {#if claim === 'A'}
             <rect x="176" y="80" width="100" height="22" rx="11" fill="var(--accent-soft)" stroke="var(--accent)" />
@@ -427,6 +449,11 @@
           {:else if claim === 'yielded'}
             <rect x="176" y="144" width="100" height="22" rx="11" fill="var(--bg)" stroke="var(--eos)" />
             <text x="226" y="159" text-anchor="middle" class="tag strong" fill="var(--eos)">{t('yours', '归你')}</text>
+          {:else}
+            <rect x="176" y="80" width="100" height="22" rx="11" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="226" y="95" text-anchor="middle" class="tag strong" fill="var(--muted)">{t('back', '已交回')}</text>
+            <rect x="176" y="144" width="100" height="22" rx="11" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="226" y="159" text-anchor="middle" class="tag strong" fill="var(--muted)">{t('back', '已交回')}</text>
           {/if}
           <text x="150" y="204" text-anchor="middle" class="detail" fill={phase === 3 ? 'var(--fg)' : 'var(--accent)'}>
             {phase === 0 ? t('claim on A', '认领 A') : phase === 1 ? t('old back, B taken', '交回 A，接管 B') : phase === 2 ? t('B stays yours', 'B 归你') : t('Mac asleep · sound back', 'Mac 睡了 · 声音都回来了')}
@@ -445,11 +472,16 @@
           <text x="40" y="114" class="boxtitle">{t('1 · OLD HELPER · NO OUTPUT METHODS', '1 · helper 太旧 · 没有这些方法')}</text>
           <text x="40" y="136" class="mono">{t('the output is left alone; one log line; no pill', '不动输出；只写一行日志；不显示浮窗')}</text>
 
-          <rect x="24" y="160" width="672" height="86" rx="8" fill="var(--bg)" stroke={fm === 'pill' ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="24" y="160" width="672" height="86" rx="8" fill="var(--bg)" stroke={fm === 'pill' || fm === 'cleared' ? 'var(--accent)' : 'var(--line)'} />
           <text x="40" y="182" class="boxtitle">{t('2 · NO SETTABLE MUTE, REFUSED, OR NO JOURNAL', '2 · 没有能设的静音、被拒绝，或 journal 写不了')}</text>
-          {#if phase >= 2}
-            <text x="40" y="204" class="detail" fill={phase === 2 ? 'var(--accent)' : 'var(--muted)'}>{t('Pill: this output device cannot be muted. Recording continues.', '浮窗：这个输出设备不能静音，录音照常继续。')}</text>
-            <text x="656" y="204" text-anchor="end" class="tag">{phase === 2 ? `${VOXT_MUTE_NOTE_MS / 1000} s` : t('cleared', '已消失')}</text>
+          {#if phase === 2}
+            <rect x="40" y="196" width="590" height="20" rx="10" fill="var(--accent-soft)" stroke="var(--accent)" />
+            <text x="50" y="211" class="detail" fill="var(--accent)">{t('Pill: this output device cannot be muted. Recording continues.', '浮窗：这个输出设备不能静音，录音照常继续。')}</text>
+            <text x="656" y="211" text-anchor="end" class="tag">{`${VOXT_MUTE_NOTE_MS / 1000} s`}</text>
+          {:else if phase === 3}
+            <rect x="40" y="198" width="120" height="16" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="100" y="210" text-anchor="middle" class="detail" fill="var(--muted)">{t('pill back', '浮窗复原')}</text>
+            <text x="656" y="210" text-anchor="end" class="tag">{t('cleared', '已消失')}</text>
           {/if}
           <text x="40" y="228" class="mono">{t('the recording goes on', '录音照常继续')}</text>
 
@@ -462,13 +494,17 @@
           <text x="24" y="80" class="boxtitle">{t('1 · OLD HELPER', '1 · helper 太旧')}</text>
           <text x="24" y="100" class="mono">{t('log only; no pill', '只写日志；不显示浮窗')}</text>
 
-          <rect x="12" y="120" width="276" height="82" rx="8" fill="var(--bg)" stroke={fm === 'pill' ? 'var(--accent)' : 'var(--line)'} />
+          <rect x="12" y="120" width="276" height="82" rx="8" fill="var(--bg)" stroke={fm === 'pill' || fm === 'cleared' ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="140" class="boxtitle">{t('2 · NO SETTABLE MUTE', '2 · 没有能设的静音')}</text>
-          {#if phase >= 2}
-            <text x="24" y="160" class="detail" fill={phase === 2 ? 'var(--accent)' : 'var(--muted)'}>{t('This output device', '这个输出设备')}</text>
-            <text x="24" y="178" class="detail" fill={phase === 2 ? 'var(--accent)' : 'var(--muted)'}>{t('cannot be muted. Recording continues.', '不能静音，录音照常继续。')}</text>
+          {#if phase === 2}
+            <text x="24" y="160" class="detail" fill="var(--accent)">{t('This output device', '这个输出设备')}</text>
+            <text x="24" y="178" class="detail" fill="var(--accent)">{t('cannot be muted. Recording continues.', '不能静音，录音照常继续。')}</text>
+          {:else if phase === 3}
+            <rect x="24" y="160" width="90" height="16" rx="8" fill="var(--bg)" stroke="var(--muted)" />
+            <text x="69" y="172" text-anchor="middle" class="detail" fill="var(--muted)">{t('pill back', '浮窗复原')}</text>
+            <text x="24" y="194" class="detail" fill="var(--muted)">{t('recording continues', '录音照常继续')}</text>
           {/if}
-          <text x="276" y="140" text-anchor="end" class="tag">{phase === 2 ? `${VOXT_MUTE_NOTE_MS / 1000} s` : ''}</text>
+          <text x="276" y="140" text-anchor="end" class="tag">{phase === 2 ? `${VOXT_MUTE_NOTE_MS / 1000} s` : phase === 3 ? t('cleared', '已消失') : ''}</text>
 
           <rect x="12" y="210" width="276" height="52" rx="8" fill="var(--bg)" stroke={fm === 'timeout' ? 'var(--accent)' : 'var(--line)'} />
           <text x="24" y="230" class="boxtitle">{t('3 · NO ANSWER', '3 · 没有回答')}</text>
