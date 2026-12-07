@@ -3,9 +3,11 @@
 // Optional: BASE=http://localhost:4790/learning-sglang OUT=.bot/out/voxt11-step6-focus-audit
 //
 // For every phase it reads the focus frame and the delete-failure dashed box in
-// viewBox units (getBBox) and fails when the two borders touch or cross. The
-// phone whole-panel phase wraps the dashed box on purpose; that counts as a
-// pass only when the frame fully contains it. Captures one PNG per phase.
+// viewBox units (getBBox) and fails when the two borders touch or cross. It also
+// fails when the focus border comes within 4 stroke-aware units of any horizontal
+// row separator the frame encloses. The phone whole-panel phase wraps the dashed
+// box on purpose; that counts as a pass only when the frame fully contains it.
+// Captures one PNG per phase.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { launch, sleep } from '../../scripts/lib/browser.mjs';
@@ -21,6 +23,7 @@ const views = [
 ];
 const PHASES = 5;
 const MIN_GAP = 4; // viewBox units between the focus border and the dashed box
+const MIN_SEP = 4; // stroke-aware units between the focus border and any row separator it encloses
 const failures = [];
 const states = [];
 mkdirSync(out, { recursive: true });
@@ -77,28 +80,54 @@ for (const view of views) {
         const d = dashedEl.getBBox();
         const focus = { x: f.x, y: f.y, w: f.width, h: f.height };
         const dashed = { x: d.x, y: d.y, w: d.width, h: d.height };
+        const fs = parseFloat(getComputedStyle(focusEl).strokeWidth) || 0;
+        const ds = parseFloat(getComputedStyle(dashedEl).strokeWidth) || 0;
         const contains = focus.x <= dashed.x && focus.y <= dashed.y &&
           focus.x + focus.w >= dashed.x + dashed.w && focus.y + focus.h >= dashed.y + dashed.h;
         const gapAbove = dashed.y - (focus.y + focus.h);
         const gapBelow = focus.y - (dashed.y + dashed.h);
+        const gapAboveStroke = (dashed.y - ds / 2) - (focus.y + focus.h + fs / 2);
+        const gapBelowStroke = (focus.y - fs / 2) - (dashed.y + dashed.h + ds / 2);
         const xOverlap = Math.min(focus.x + focus.w, dashed.x + dashed.w) - Math.max(focus.x, dashed.x);
         let relation;
         if (xOverlap <= 0) relation = 'disjoint-x';
         else if (contains) relation = 'contains';
-        else if (gapAbove >= ${MIN_GAP}) relation = 'above';
-        else if (gapBelow >= ${MIN_GAP}) relation = 'below';
+        else if (gapAboveStroke >= ${MIN_GAP}) relation = 'above';
+        else if (gapBelowStroke >= ${MIN_GAP}) relation = 'below';
         else relation = 'collision';
+        const sepGaps = [];
+        for (const line of svg.querySelectorAll('line')) {
+          const y1 = parseFloat(line.getAttribute('y1'));
+          const y2 = parseFloat(line.getAttribute('y2'));
+          if (!Number.isFinite(y1) || Math.abs(y1 - y2) > 0.01) continue;
+          const style = getComputedStyle(line);
+          if (style.stroke === 'none' || style.visibility === 'hidden') continue;
+          const ls = parseFloat(style.strokeWidth) || 0;
+          const x1 = parseFloat(line.getAttribute('x1'));
+          const x2 = parseFloat(line.getAttribute('x2'));
+          const sx1 = Math.min(x1, x2), sx2 = Math.max(x1, x2);
+          if (Math.min(focus.x + focus.w, sx2) - Math.max(focus.x, sx1) <= 0) continue;
+          if (!(y1 > focus.y + fs / 2 && y1 < focus.y + focus.h - fs / 2)) continue;
+          const distTop = (y1 - ls / 2) - (focus.y + fs / 2);
+          const distBottom = (focus.y + focus.h - fs / 2) - (y1 + ls / 2);
+          sepGaps.push({ y: y1, gap: Number(Math.min(distTop, distBottom).toFixed(2)) });
+        }
+        const sepMin = sepGaps.length ? Math.min(...sepGaps.map((s) => s.gap)) : null;
         return {
           phase: Number(root.getAttribute('data-animation-phase')),
-          focus, dashed, relation,
+          focus, dashed, relation, sepMin, sepGaps,
+          focusStroke: fs, dashedStroke: ds,
           gapAbove: Number(gapAbove.toFixed(2)),
           gapBelow: Number(gapBelow.toFixed(2)),
+          gapAboveStroke: Number(gapAboveStroke.toFixed(2)),
+          gapBelowStroke: Number(gapBelowStroke.toFixed(2)),
           dashedText: dashedEl.nextElementSibling?.textContent?.trim().slice(0, 90) || '',
         };
       })()`);
       if (state.missing) { failures.push(`${view.name} p${target}: focus or dashed rect missing`); continue; }
       if (!/BusyError|仓库锁/.test(state.dashedText)) failures.push(`${view.name} p${target}: dashed box text ${state.dashedText}`);
-      if (state.relation === 'collision') failures.push(`${view.name} p${target}: focus border collides with delete-failure box (gapAbove ${state.gapAbove}, gapBelow ${state.gapBelow})`);
+      if (state.relation === 'collision') failures.push(`${view.name} p${target}: focus border collides with delete-failure box (stroke gaps ${state.gapAboveStroke}/${state.gapBelowStroke})`);
+      if (state.sepMin !== null && state.sepMin < MIN_SEP - 1e-6) failures.push(`${view.name} p${target}: focus border touches a row separator (min stroke gap ${state.sepMin}, ${JSON.stringify(state.sepGaps)})`);
       states.push({ view: view.name, ...state });
       const png = await page.screenshot();
       writeFileSync(join(dir, `p${target}.png`), png);
