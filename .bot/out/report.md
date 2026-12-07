@@ -10223,3 +10223,14 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 关闭，临时 Vite 缓存与配置删除。
 
 **本轮总结（≤5 行）**：lane d 修 Voxt-91：Ch.12 Step 6 改成“会后那一遍先重读两个 WAV，再决定去留”，删除行改为 `after that: folder deleted`，设置行移到卡下；双语 deep 与 MDX 写清 pinned 调用顺序（`finalize.go:28-98` → `:100` → `:480-492`，失败走 `:96-98`）。顺序矩阵 16 states、64 checks、0 failures，断言顺序行在删除行之上。build 101、transcript 7 步 0 flags、zh-check all clear、deep-check ok、readability 0、全章与中文 Step 6 mobile no breaks。PNG 未目检，视觉留复审。
+
+---
+
+## 2026-12-07 00:32 PST · lane d · Voxt-90 三次复审：警告边界改为“处理返回的任何错误”
+
+- **问题**：上一轮把警告限定为“识别失败或数据流断开”，漏了 `fileRecognizer` 在 Transcribe 没装语音模型时的拒绝（`Voxt/transcribe_socket.go:74-76`、`:80-83`）。`Server.transcribe` 把错误交回 `handle`，`handle` 仍调用 `Done`（`Voxt/internal/fileasr/socket.go:98-101`），所以 `logFileTranscription` 会写警告，即使识别从未开始。同时“只写一行日志”的说法又与拨号失败例外冲突。
+- **改法**：舞台 Step 10 桌面／手机、ARIA、双语 deep、MDX 与 transcript 统一成实际边界：**能解析、到达转写处理器的请求，处理返回的任何错误都多一行警告**（没装语音模型、识别失败、上传提前结束）；格式不对的请求在 `Done` 之前返回（`socket.go:92-96`），拨号失败到不了处理器（`socket.go:140-143`），写盘错误在回调之后（`transcribe_cli.go:98-101`），三者都不改日志。caption 也从“只写一行日志”改成“应用收下的合法请求才写一行”。deep Step 10 补两个反例：Voxt 未运行时命令直接退出、没装语音模型时请求到达并写警告但识别未开始。
+- **矩阵**：`.bot/out/voxt90-file-record-matrix.mjs` 的 Step 10 期望串同步；本轮 **16 组合、40 states、284 checks、0 failures**（跑在本树 4322 dev server）。
+- **门（最终树，BASE=4322）**：isolated-cache `build` **101 页**；`BOOK=voxt ONLY=10 transcript` **11 步 0 flags**；`BASE=… zh-check` **all clear**；`deep-check 10` **ok（11 步）**；`STEP=10 readability` **0**；全章与中文 Step 9／10 `mobile` 在 360／390／430 px **no layout breaks**。
+- **证据边界**：PNG 未目检；新截图 `/tmp/ls-shot-d90d/s10p2.png`、`s9p2.png`。未运行真实 Voxt／模型／音频／CI／辅助技术／全站回归与主人验收。**Voxt-90 不自行关闭。**
+- **提交**：组件、双语 deep、MDX、重生成的 transcript、本报告随 `[d]` 提交推 `origin/tutorials`；矩阵脚本与 `report.json` 留在 `.bot/out`（不入库）。dev server 保留给紧接着的 Voxt-91，收尾一并关闭。

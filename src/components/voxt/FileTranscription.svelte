@@ -66,8 +66,8 @@
     caption: 'Three runs start from the same talk.srt. One fails recognition, one writes the new file, one fails the write.',
     captionZh: '三次运行都从同一个 talk.srt 开始。一次识别失败，一次写成新文件，一次写盘失败。',
   }, {
-    caption: 'The file route writes no history and keeps no recording. It writes one log line without the text.',
-    captionZh: '文件路线不写历史，也不留录音。只写一行不含文字的日志。',
+    caption: 'The file route writes no history and keeps no recording. A valid request that reaches the app writes one log line without the text.',
+    captionZh: '文件路线不写历史，也不留录音。应用收下的合法请求只写一行不含文字的日志。',
   }, {
     caption: 'Audio goes to Transcribe, local or remote. How do its model files reach this Mac?',
     captionZh: '音频交给 Transcribe 模型，本机或远程。模型文件怎么来到这台 Mac？',
@@ -100,8 +100,8 @@
     en: 'A constructed talk.srt from an earlier one-cue run sits on disk, and three separate runs start from it. Run A fails recognition at cue one; the command opens no file, so talk.srt keeps its old cue. Run B succeeds and replaces the whole file with the two new cues, 96 bytes. Run C writes once but the disk write fails partway, leaving a 92-byte prefix cut inside cue two. Each run has its own record: zero history rows and no recording kept; run A logs one warning line, runs B and C log the normal line. In this demo a cue line is `number`, the times, then the text.',
     zh: '磁盘上放着一段构造的 talk.srt，来自更早一次只有一句的运行，三次独立的运行都从它开始。运行 A 在第 1 句识别失败，命令不打开文件，所以 talk.srt 还是旧的那一句。运行 B 成功，用新的两句整份替换，96 字节。运行 C 写了一次盘，中途失败，只留下 92 字节，截在第 2 句里面。每次运行有各自的记录：0 条历史、不留录音；运行 A 的日志是一行警告，运行 B、C 是正常行。这个例子里每句一行是编号、时间、文字。',
   }, {
-    en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept. After Voxt accepts the request, a recognition failure or a broken stream only adds a warning line; a disk-write failure happens after this log line and changes neither. If Voxt is not running, the connection fails before the app sees a request, so no app log line is written either. It writes one log line with the audio length and the cue count, not the text.',
-    zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音。Voxt 收下请求后，识别失败或数据流断开才多一行警告；写盘失败发生在这行日志之后，两样都不改。Voxt 没在运行时，连接在应用收到请求之前就失败，也不写应用日志。它只写一行日志，记音频长度和句子数，不记文字。',
+    en: 'Dictation writes history only when history is enabled, which is the default. The file route writes no history row and keeps no recording; the record shows 0 history rows and no recording kept. A valid request that reaches the app writes one log line with the audio length and the cue count, never the text. Any error the transcription handler returns, such as no speech model installed for Transcribe, a recognition failure, or an upload that ends early, marks that line a warning. A dial failure or a malformed request returns before the handler logs anything, and a disk-write failure happens after the line is written, so neither changes it.',
+    zh: '听写只在历史开启时写历史，默认开启。文件路线不写历史记录，也不留录音；记录上是 0 条历史、不留录音。应用收下的合法请求写一行日志，记音频长度和句子数，不记文字。转写处理返回的任何错误——例如 Transcribe 没装语音模型、识别失败、上传提前结束——把这行记成警告。拨号失败或请求格式不对时，处理还没写日志就返回；写盘失败发生在这行之后，两者都不改它。',
   }, {
     en: 'The audio goes to the one model set for Transcribe: on this Mac or a configured remote service. A selector shows both choices, but only the chosen model receives each cue\'s audio and the other is marked not selected. The next chapter asks how the on-device model files reach this Mac.',
     zh: '声音送给 Transcribe 选定的那一个模型：本机或配置的远端服务。一个选择器列出两个选项，但每句声音只送给选中的那个，另一个标成未选中。下一章问本机模型的文件怎样到达这台 Mac。',
@@ -1018,7 +1018,7 @@
             <text x="26" y="280" class="pt">·</text>
             <text x="36" y="280" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
             <text x="26" y="308" class="pt">·</text>
-            <text x="36" y="308" class="detail">{t('after Voxt accepts the request, a recognition failure or broken stream adds a warning line; history stays 0', 'Voxt 收下请求后，识别失败或数据流断开才多一行警告，历史仍是 0')}</text>
+            <text x="36" y="308" class="detail">{t('after Voxt takes a valid request, any transcription error adds a warning line; history stays 0', 'Voxt 收下合法请求后，转写时的任何错误才多一行警告，历史仍是 0')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: Voxt/transcribe_socket.go.', '出处：Voxt/transcribe_socket.go。')}</text>
           {#if !reduced}<LoopProgress ms={lapMs} {lap} />{/if}
@@ -1045,8 +1045,8 @@
             <text x="16" y="500" class="pt">·</text>
             <text x="26" y="500" class="detail">{t('length and cue count, never the text', '只有长度和句子数，没有文字')}</text>
             <text x="16" y="522" class="pt">·</text>
-            <text x="26" y="522" class="detail">{t('after Voxt accepts the request,', 'Voxt 收下请求后，')}</text>
-            <text x="26" y="544" class="detail">{t('a recognition failure or broken stream', '识别失败或数据流断开')}</text>
+            <text x="26" y="522" class="detail">{t('after Voxt takes a valid request,', 'Voxt 收下合法请求后，')}</text>
+            <text x="26" y="544" class="detail">{t('any transcription error', '转写过程中的任何错误')}</text>
             <text x="26" y="566" class="detail">{t('adds a warning line', '才多一行警告')}</text>
           {/if}
           <text x={W / 2} y={H - 14} text-anchor="middle" class="footnote">{t('Source: transcribe_socket.go, docs/transcribe.md.', '出处：transcribe_socket.go、docs/transcribe.md。')}</text>

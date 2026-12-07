@@ -435,14 +435,14 @@ $$ \text{output} = \begin{cases} \text{none} & \text{任一句失败} \\ \text{�
 ### 图上是什么
 
 - 左边是这次运行的记录：`历史记录 0`、`留下的录音 没有`、`日志里的文字 没有`。听写可能写历史，这条路线不写。
-- 右边是它唯一写下的东西：一行日志，`transcribed a file for the command line: 8s of audio, 2 segments`。
-- 两句说明：日志只有长度和句子数，没有文字；只有 Voxt 收下请求后的识别失败或数据流断开才多一行警告，历史仍是 0；之后的写盘失败两样都不改。
+- 对应用收下的合法请求，右边是它唯一写下的东西：一行日志，`transcribed a file for the command line: 8s of audio, 2 segments`。
+- 两句说明：日志只有长度和句子数，没有文字；转写处理返回的任何错误才多一行警告，历史仍是 0；之后的写盘失败两样都不改。
 
 ### 代码怎么保证
 
-听写只在 `Privacy.KeepHistory` 开启时写历史，默认开启；关闭时不写（`Voxt/internal/session/run.go:572-576`、`Voxt/internal/settings/settings.go:373-380`）。文件路线的 `fileRecognizer` 直接调用 `asr.Recognize`（`transcribe_socket.go:84-87`），没有调用 `session` 的 `keep()`，所以不写历史记录，也不保留历史 WAV。命令解码时确实会写一个临时 `audio.wav`，返回时删掉临时目录（`transcribe_cli.go:111-139`）。完成回调只拼一条 `core.LogEntry`，消息是 `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)`（`transcribe_socket.go:90-98`）。这段消息里没有识别出的文字。这是应用自己的诊断日志，不是第 9 章的访问日志；一个 segment 就是一句。socket 请求以错误结束（识别失败或数据流断开）时，回调保留同样的长度和句数，但把这条记成警告并附上错误（`transcribe_socket.go:95-97`）；历史记录仍然不写，也不留录音。
+听写只在 `Privacy.KeepHistory` 开启时写历史，默认开启；关闭时不写（`Voxt/internal/session/run.go:572-576`、`Voxt/internal/settings/settings.go:373-380`）。文件路线的 `fileRecognizer` 直接调用 `asr.Recognize`（`transcribe_socket.go:84-87`），没有调用 `session` 的 `keep()`，所以不写历史记录，也不保留历史 WAV。命令解码时确实会写一个临时 `audio.wav`，返回时删掉临时目录（`transcribe_cli.go:111-139`）。对能解析的请求，完成回调拼一条 `core.LogEntry`，消息是 `fmt.Sprintf("transcribed a file for the command line: %s of audio, %d segments", ...)`（`transcribe_socket.go:90-98`）。这段消息里没有识别出的文字。这是应用自己的诊断日志，不是第 9 章的访问日志；一个 segment 就是一句。`Server.handle` 对每个能解析的请求都调用 `Done`（`Voxt/internal/fileasr/socket.go:92-101`），把处理返回的错误交给它。错误不只有识别失败：Transcribe 没装语音模型时 `fileRecognizer` 返回一个（`transcribe_socket.go:74-76`），它的 provider 起不来时也返回一个（`:80-83`）；上传提前结束时 `transcribe` 也返回一个（`fileasr/socket.go:120-122`）。这些都会把这行记成警告并附上错误（`transcribe_socket.go:95-97`）；历史记录仍然不写，也不留录音。有两种请求到不了 `Done`：格式不对的请求在 `fileasr/socket.go:92-96` 就返回；拨号失败在任何处理跑起来之前就被拒绝（`fileasr/socket.go:140-143`）。写盘错误发生在 `fileasr.Transcribe` 返回之后（`transcribe_cli.go:98-101`），改不了这行。
 
-拨号失败不属于这一种。Voxt 没在运行时，`net.Dial` 在任何服务端处理之前就失败（`Voxt/internal/fileasr/socket.go:141-143`），命令打印 `Voxt is not running. Open Voxt, then run the command again.` 后退出（`transcribe_cli.go:82-85`）。请求根本没到应用，所以没有应用日志行，警告也没有。这里的警告只说运行中的应用收下的请求。
+反例：Voxt 没在运行时，命令在发出任何请求之前就打印 `Voxt is not running. Open Voxt, then run the command again.` 并退出（`transcribe_cli.go:82-85`）。Transcribe 没装语音模型时，请求确实到了应用，警告行带上缺模型的错误，尽管识别根本没开始（`transcribe_socket.go:74-76`）。
 
 $$ \text{log} = \{\text{audio length},\ \text{segment count},\ \text{error?}\} $$
 
