@@ -43,7 +43,7 @@
 
 ## 机制与呈现证据（EVAL §6）
 
-- `.bot/out/speaker-mute-audit.mjs`：英桌面／中桌面／中文 390 × 六步 × direct／previous = **36 组、124 个阶段状态**（3/4/5/4/4/4 相）。
+- `.bot/out/speaker-mute-audit.mjs`：英桌面／中桌面／中文 390 × 六步 × direct／previous = **36 组、144 个阶段状态**（3/4/5/4/4/4 相）。
   - 精确序列：Step 1 `waves off→on→on`、`muted off→off→on`；Step 2 `mute off→on→on→on`、`unmute n/a→…→yes`；Step 3 `output muted→muted→unmuted→muted→unmuted`、`file absent→written→deleted→kept→deleted`、`actor none→helper→helper→none→next`；Step 4 `claim A→B→yielded→none`；Step 5 `case none→old→pill→timeout`、`pill off→off→on→gone`；Step 6 `end none→stop→cancel→fail→switch`。
   - 负控：把第 3 步 app-gone 相的 `output` 改回 `muted`，检查器必须报错；`negativeControls.appGoneStillMuted=true`。
   - Step 2 三条提示音条从同一把尺算：400／150／300 ms 的宽度比误差 < 0.02；本轮实测 0 failure。

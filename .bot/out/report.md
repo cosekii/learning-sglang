@@ -5,13 +5,13 @@
 - **三类失败（复审 2）**：Step 5 拆开三种情况：旧 helper 没有 `output.*` 时 `HelperReady` 直接把 `Supported` 置 false 并返回，只写日志、不显示浮窗（`outmute.go:188-197,328-333`）；没有可设静音／被拒绝／journal 写不了才调用 `OnUnmutable` 并显示 3 秒提示（`:350-364,384-391`）；调用无回答只把认领条标成 `Uncertain`，结束时照常释放、不显示提示（`:392-417`）。删掉「任何失败都弹提示」的旧说法，双 deep 与 MDX 同步。
 - **结束路径与计划覆盖（复审 5）**：新增 Step 6「录音怎样结束」，四行并排：停止、取消、出错、设置里关掉开关，都立即恢复；只有正常停止再播结束音。出处 `mute_link.go:147-164,194-202`、`outmute.go:420-431`、`mute_link_test.go:104-113`。plan 第 36 行承诺的四条结束路径现在都在台上和 deep 里。
 - **手机预算与时间尺（复审 3、4）**：手机六步全部压到 **H=296** 的紧凑版，同时保留同一批因果对象。中文 360／390／430 × 六步共 **18 个首屏状态**：430 px 最差 SVG 顶 247.8、底 635.4、caption 顶 648.4、控件底 **840.3 < 844**；390 px 控件底 800.9；360 px 786.2。Step 2 三条提示音条从同一把尺算：桌面 0.1、手机 0.3 单位/毫秒，`data-cue-ms` 实测宽度比误差 < 0.02，审计断言比例。
-- **审计加强（复审 7）**：`.bot/out/speaker-mute-audit.mjs` 现在对五组 `data-step*` 做**精确序列断言**，不再只数不同值；桌面改 1440×900，drawer 矩阵扩到英中桌面＋中文 360／390／430 共 **30 状态**，检查焦点进入、正文／页面横溢和 `getScreenCTM` 折算字号；新增手机纵向预算、提示音比例和 app-gone 负控。最终 **36 组、124 舞台状态、18 首屏、30 drawer、`failures=[]`**。
+- **审计加强（复审 7）**：`.bot/out/speaker-mute-audit.mjs` 现在对五组 `data-step*` 做**精确序列断言**，不再只数不同值；桌面改 1440×900，drawer 矩阵扩到英中桌面＋中文 360／390／430 共 **30 状态**，检查焦点进入、正文／页面横溢和 `getScreenCTM` 折算字号；新增手机纵向预算、提示音比例和 app-gone 负控。最终 **36 组、144 舞台状态、18 首屏、30 drawer、`failures=[]`**。
 - **图像冷读（复审 7）**：`qwen2.5vl:7b`（temperature 0）读 **32 张**：六步末相 × 英桌面／中手机 × direct／previous，加第 3／5 步早相 × 两入口 × 两视口；0 张缺失，原始问答 `.bot/out/speaker-mute-coldread/coldread.json`。多数答案复述正确；中文第 4／5／6 步末相有误读，与 DOM 和台上文字冲突，因此记作者证据、不记人类视觉通过。
 - **索引（复审 6）**：`transcript/README.md` 恢复 Ch.29 原有 `(draft, pending visual review)` 标记；其余 25／27／28／31～35 draft 行保留，36 行改为 6 步。
 - **硬门**：build **108 页**；`BOOK=voxt ONLY=36 transcript` 6 步 0 flag；`BOOK=voxt deep-check 36` ok（6 节）；`zh-check ONLY=36` all clear；`readability` 六步 ok；`mobile ONLY=36` 与 `STEP=1..6 LANG=zh` 三宽度均 no layout breaks；`git diff --check` 干净。未跑全站回归。
 - **边界与提交**：未运行真实 Voxt、helper、Core Audio 或模型；`ready:false` 保持，人工视觉复审仍未做。组件、numbers、双语 deep／MDX、生成 transcript、评分卡、审计、冷读脚本与图像、本报告同批提交 `[d] Fix the speaker-mute recovery, failures and endings`，推 `origin/tutorials`。下一单元仍取最老尚无已推未审修复的开放 Voxt 项；无合格项时做下一 substantive Voxt 单元。
 
-**本轮总结（≤5 行）**：lane d 按复审返工 Voxt Ch.36：Step 3 分清「活着的 helper 自己撤销」与「死了的等下一个 recover」并让输出/文件状态逐相自洽；Step 5 拆开旧 helper（无提示）、可设静音失败（3 秒提示）和超时（不确定认领、无提示）；新增 Step 6 覆盖停止／取消／出错／关开关四条结束路径。手机六步压到 H=296、18 个首屏状态最差控件底 840.3<844；审计加精确序列、负控、1440 桌面与手机 drawer，36 组＋124 状态 0 失败。图像模型 32 张冷读已存原始问答，中文末相有误读，故仍 `ready:false`、不记人类视觉通过。
+**本轮总结（≤5 行）**：lane d 按复审返工 Voxt Ch.36：Step 3 分清「活着的 helper 自己撤销」与「死了的等下一个 recover」并让输出/文件状态逐相自洽；Step 5 拆开旧 helper（无提示）、可设静音失败（3 秒提示）和超时（不确定认领、无提示）；新增 Step 6 覆盖停止／取消／出错／关开关四条结束路径。手机六步压到 H=296、18 个首屏状态最差控件底 840.3<844；审计加精确序列、负控、1440 桌面与手机 drawer，36 组＋144 状态 0 失败。图像模型 32 张冷读已存原始问答，中文末相有误读，故仍 `ready:false`、不记人类视觉通过。
 
 ---
 
