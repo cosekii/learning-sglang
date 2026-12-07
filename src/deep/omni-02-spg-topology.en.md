@@ -259,7 +259,7 @@ The topology guide places cooperating TP ranks inside each replica and keeps TP 
 
 ### Scope and sources
 
-The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. Step 6 covers request delivery to the ranks; this step does not draw that delivery.
+The numbers are constructed to make the partitioning and reduction visible. They are not a Qwen3-Omni measurement. Step 7 covers request delivery to the ranks; this step does not draw that delivery.
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
@@ -327,11 +327,11 @@ Each process holds $4\div2=2$ of the layer's four weights but all $2$ input valu
 
 This example sets `gather_output = true`, so the caller receives the full output list on every process. The ordinary TP path calls `tensor_model_parallel_all_gather(output_parallel)`, which invokes the TP group's `all_gather` with `dim = -1`. The group uses concat-style all-gather and reshapes the gathered values along that last dimension. The teaching list follows process order: process 0's 17 comes before process 1's 23. The processes collect different output answers; they do not sum them, average them, or apply a scaling factor.
 
-With `gather_output = false`, each process would return only its local answer. That branch is **not drawn**. Sequence-parallel `g`, packed QKV layers, bias handling, and the collective's internal algorithm are also **not expanded in this deep dive**.
+With `gather_output = false`, each process returns only its local answer. Step 6 draws that branch. Sequence-parallel `g`, packed QKV layers, bias handling, and the collective's internal algorithm are **not expanded in this deep dive**.
 
 ### Scope and sources
 
-The numbers are constructed to make output partitioning and gathering visible. They are not a Qwen3-Omni measurement. The collective stays inside one TP replica, as in Step 4. The next step covers request delivery to the ranks; this step does not draw that delivery.
+The numbers are constructed to make output partitioning and gathering visible. They are not a Qwen3-Omni measurement. The collective stays inside one TP replica, as in Step 4. Step 6 covers the false branch; Step 7 covers request delivery to the ranks. This step does not draw that delivery.
 
 Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
 
@@ -347,9 +347,76 @@ In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90<
 
 ### Next
 
-Both processes now hold both output answers. The next step names them rank 0 and rank 1, then shows how request A reaches both through the leader and its internal work queue.
+Both processes now hold both output answers. Step 6 changes only `gather_output` and compares that full list with each process returning only its own answer.
 
-## Step 6 · One stage uses two GPUs
+## Step 6 · Return only each process's own answer
+
+> **In one line:** With `gather_output = false`, process 0 returns `[17]` and process 1 returns `[23]`; no all-gather exchanges the answers.
+
+### On the stage
+
+- Both panels reuse Step 5's constructed input and weights. Process 0 uses $x=[1,2]$ and $w_0=[5,6]$ to compute $y_0=17$. Process 1 uses the same $x$ and $w_1=[7,8]$ to compute $y_1=23$. Only `gather_output` changes.
+- Blue cards hold inputs, weights and local calculations. Orange cards hold computed answers and the lists returned to the caller.
+- The true panel repeats Step 5's all-gather schedule. After the local calculations, process 0 holds `[17]` and process 1 holds `[23]`. Process 1 receives 17 first, then process 0 receives 23, so both end with `[17, 23]`.
+- The false panel has no all-gather. Its returned lists remain `[17]` on process 0 and `[23]` on process 1. The panel says `return own answer`; it does not draw an exchange or combine the values.
+- Five held phases reveal the shared inputs, process 0's answer, process 1's answer, the first true-panel transfer and the second true-panel transfer. The false panel's returned lists change only when its own local answers appear.
+
+### Formula
+
+$$o_r=[y_r]\qquad(\texttt{gather\_output}=\texttt{false})$$
+
+$$o_r=[y_0,y_1]\qquad(\texttt{gather\_output}=\texttt{true})$$
+
+Here $r\in\{0,1\}$.
+
+| Symbol | Meaning | Source |
+|---|---|---|
+| $r$ | TP process rank | Process 0 or process 1 in this constructed example |
+| $y_r$ | Answer computed by process $r$ from the full input and its own weight row | Step 5 and the orange calculation on process $r$ |
+| $o_r$ | Output list returned to the caller on process $r$ | Orange result box for that process |
+
+The implementation calls the local result `output_parallel`. This slide writes it as $y_r$; $o_r$ makes the return contract explicit. The false branch returns the local result directly. It does not sum, average or gather the two answers.
+
+### The numbers on the stage
+
+The local calculations do not change:
+
+$$y_0=1\times5+2\times6=5+12=17$$
+
+$$y_1=1\times7+2\times8=7+16=23$$
+
+| `gather_output` | Process 0 returns | Process 1 returns |
+|---|---|---|
+| `true` | `[17, 23]` after all-gather | `[17, 23]` after all-gather |
+| `false` | `[17]` | `[23]` |
+
+The true branch reproduces the one-process output list. The false branch returns two different partitions, one per process; it does not reproduce the full list on either process.
+
+### How the implementation computes it
+
+After the local matrix multiplication, the ordinary TP path checks `gather_output`. If it is true, the layer calls `tensor_model_parallel_all_gather(output_parallel)`. If it is false, the layer assigns `output = output_parallel` and returns without that collective.
+
+This flag changes the caller's output contract. A caller can use the false branch only when its next computation accepts the local output partition instead of the full output list. This step does not claim that every caller can change the flag, and it does not measure a speedup from skipping all-gather.
+
+The numbers are constructed to explain the return contract, not to measure Qwen3-Omni. Sequence-parallel `g`, packed QKV layers, bias handling and the collective's internal algorithm are **not expanded in this deep dive**.
+
+### Scope and sources
+
+Sources on sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>, plus its pinned SGLang version:
+
+- [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: <code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
+- [Cooperating TP ranks per replica and TP collectives staying inside each replica: <code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196).
+
+In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>):
+
+- [Output-dimension partitioning and the `gather_output` contract: <code>python/sglang/srt/layers/<wbr>linear.py:394-412,452-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L394-L412).
+- [Local matrix multiplication, the true branch's all-gather and the false branch's direct local return: <code>python/sglang/srt/layers/<wbr>linear.py:612-640</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L612-L640).
+
+### Next
+
+The next step names the two TP processes rank 0 and rank 1, then shows how request A reaches both through the leader and its internal work queue.
+
+## Step 7 · One stage uses two GPUs
 
 > **In one line:** `thinker` remains one logical stage. Rank 0 leads request A through an internal work queue to rank 1, both ranks compute on their own GPU, and only rank 0 talks to other stages.
 
@@ -413,7 +480,7 @@ The following sources use sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f
 - [TP process and GPU expansion: <code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461); [leader and follower endpoints and queues: <code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530); [an independent OS process starts per TP process: `stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477).
 - [Stage construction for each TP process: `stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) and [scheduler construction: `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052); [only rank 0 handles external hand-offs and distributes work: <code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381).
 - [`thinker` accepts and forwards `tp_size`: <code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237); [the `sglang==0.5.23` pin: `pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36).
-- In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). Steps 4 and 5 expand those two partitioning rules.
+- In SGLang `v0.5.23` (commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>), [ColumnParallelLinear divides weights by `tp_size`: <code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499), and [RowParallelLinear performs local computation and all-reduce: `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811). Steps 4–6 expand those partitioning and return rules.
 
 ### Next
 

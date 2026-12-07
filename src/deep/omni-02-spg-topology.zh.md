@@ -259,7 +259,7 @@ $$y_{(0)}=y_{(1)}=17+53=70$$
 
 ### 边界与出处
 
-这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 6 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清切分和归约而构造的，不是 Qwen3-Omni 实测。第 7 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -327,11 +327,11 @@ $$y_{(0)}=y_{(1)}=[17,23]$$
 
 本例设置 `gather_output = true`，让调用方在每个进程上都能拿到完整答案。普通 TP 路径调用 `tensor_model_parallel_all_gather(output_parallel)`，再由 TP 组以 `dim = -1` 执行 `all_gather`。TP 组使用 concat-style all-gather，并沿最后一维重排收集到的值。图上的清单按进程顺序排列，进程 0 的 17 在进程 1 的 23 前面。进程收齐不同答案，不求和、不求平均，也不做缩放。
 
-`gather_output = false` 时，每个进程只返回自己算出的答案。图中**没有画这条分支**。Sequence-parallel `g`、packed QKV layer、bias 处理和 collective 的内部算法也**不展开**。
+`gather_output = false` 时，每个进程只返回自己算出的答案。第 6 步画出这条分支。Sequence-parallel `g`、packed QKV layer、bias 处理和 collective 的内部算法**不展开**。
 
 ### 边界与出处
 
-这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。下一步才讲请求怎样送到各个 rank，本步不画这段投递过程。
+这些数字是为了看清输出切分和收集而构造的，不是 Qwen3-Omni 实测。collective 和第 4 步一样留在同一个 TP 副本内。第 6 步讲 false 分支，第 7 步才讲请求怎样送到各个 rank，本步不画这段投递过程。
 
 以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
 
@@ -347,9 +347,76 @@ $$y_{(0)}=y_{(1)}=[17,23]$$
 
 ### 接下来
 
-两个进程现在都有两个输出答案。下一步把它们叫作 rank 0 和 rank 1，再展示请求 A 怎样经 leader 和内部工作队列到达两个 rank。
+两个进程现在都有两个输出答案。第 6 步只改变 `gather_output`，比较这份完整清单和每个进程只返回自己的答案。
 
-## 第 6 步 · 一个 stage 用上两张 GPU
+## 第 6 步 · 每个进程只返回自己的答案
+
+> **一句话：** `gather_output = false` 时，进程 0 返回 `[17]`，进程 1 返回 `[23]`，没有 all-gather 交换答案。
+
+### 图上是什么
+
+- 两幅图沿用第 5 步的构造输入和权重。进程 0 用 $x=[1,2]$ 和 $w_0=[5,6]$ 算出 $y_0=17$。进程 1 用同一个 $x$ 和 $w_1=[7,8]$ 算出 $y_1=23$。只有 `gather_output` 不同。
+- 蓝卡放输入、权重和本地计算，橙卡放算出的答案和返回给调用方的清单。
+- true 图重复第 5 步的 all-gather 日程。本地计算后，进程 0 持有 `[17]`，进程 1 持有 `[23]`。进程 1 先收到 17，进程 0 再收到 23，所以两边最后都有 `[17, 23]`。
+- false 图没有 all-gather。返回清单始终是进程 0 的 `[17]` 和进程 1 的 `[23]`。图上写「返回自己的答案」，没有交换，也不把两个值合起来。
+- 五个停驻相位依次显示共同输入、进程 0 的答案、进程 1 的答案、true 图的第一次传递和第二次传递。false 图只在自己的本地答案出现时更新返回清单。
+
+### 公式
+
+$$o_r=[y_r]\qquad(\texttt{gather\_output}=\texttt{false})$$
+
+$$o_r=[y_0,y_1]\qquad(\texttt{gather\_output}=\texttt{true})$$
+
+这里 $r\in\{0,1\}$。
+
+| 符号 | 是什么 | 从哪来 |
+|---|---|---|
+| $r$ | TP 进程的 rank | 本例的进程 0 或进程 1 |
+| $y_r$ | 进程 $r$ 用完整输入和自己的权重行算出的答案 | 第 5 步和进程 $r$ 的橙色算式 |
+| $o_r$ | 进程 $r$ 返回给调用方的输出清单 | 该进程的橙色结果框 |
+
+实现把本地结果叫作 `output_parallel`，图上写成 $y_r$；$o_r$ 用来分清返回约定。false 分支直接返回本地结果，不把两个答案求和、求平均或收齐。
+
+### 代入图上的数
+
+本地计算不变：
+
+$$y_0=1\times5+2\times6=5+12=17$$
+
+$$y_1=1\times7+2\times8=7+16=23$$
+
+| `gather_output` | 进程 0 返回 | 进程 1 返回 |
+|---|---|---|
+| `true` | all-gather 后得到 `[17, 23]` | all-gather 后得到 `[17, 23]` |
+| `false` | `[17]` | `[23]` |
+
+true 分支还原一个进程的完整输出清单。false 分支在每个进程上只返回一份不同的局部输出，不能还原完整清单。
+
+### 实现怎样计算
+
+局部矩阵乘法结束后，普通 TP 路径检查 `gather_output`。若为 true，这一层调用 `tensor_model_parallel_all_gather(output_parallel)`；若为 false，这一层执行 `output = output_parallel`，不做这次 collective 就直接返回。
+
+这个开关改变调用方收到的输出约定。只有下一步计算能接受局部输出、不需要完整清单时，调用方才能使用 false 分支。本步不声称所有调用方都能改这个开关，也不测量省掉 all-gather 后的收益。
+
+这些数字只解释返回约定，不是 Qwen3-Omni 实测。Sequence-parallel `g`、packed QKV layer、bias 处理和 collective 的内部算法**不展开**。
+
+### 边界与出处
+
+以下来源位于 sglang-omni<br><code>origin/<wbr>main@<wbr>52aab78e85f15da0e<wbr>85d1dbdee3bfe6ffc7cbc84</code>，另有其固定的 SGLang 版本：
+
+- [`thinker` 接收并传递 `tp_size`：<code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237)；[固定的 `sglang==0.5.23`：<code>pyproject.toml:23-36</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36)。
+- [每个副本内的协作 TP rank，以及 TP collective 留在副本内：<code>Awesome-ML-SYS-Tutorial/sglang/sglang-omni/<wbr>spg-topology.md:98-116,181-196</code>](https://github.com/cosekii/Awesome-ML-SYS-Tutorial/blob/d1f309b46f81a23e8b6ca0718c05bc897fafacf7/sglang/sglang-omni/spg-topology.md#L181-L196)。
+
+以下来源位于 SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）：
+
+- [输出维切分和 `gather_output` 约定：<code>python/sglang/srt/layers/<wbr>linear.py:394-412,452-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L394-L412)。
+- [局部矩阵乘法、true 分支的 all-gather 和 false 分支直接返回本地结果：<code>python/sglang/srt/layers/<wbr>linear.py:612-640</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L612-L640)。
+
+### 接下来
+
+下一步把两个 TP 进程叫作 rank 0 和 rank 1，再展示请求 A 怎样经 leader 和内部工作队列到达两个 rank。
+
+## 第 7 步 · 一个 stage 用上两张 GPU
 
 > **一句话：** `thinker` 仍是一个逻辑 stage。rank 0 接收请求 A，经内部工作队列把活交给 rank 1；两个 rank 各用一张 GPU 一起算，只有 rank 0 和其他 stage 收发。
 
@@ -413,7 +480,7 @@ rank 0 得到 `role="leader"`、真正的 `recv_endpoint`，以及 `follower_wor
 - [TP 进程和 GPU 的展开：<code>sglang_omni/pipeline/<wbr>mp_runner.py:449-461</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L449-L461)；[leader、follower 的 endpoint 和队列：<code>mp_runner.py:<wbr>462-530</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/mp_runner.py#L462-L530)；[每个 TP 进程启动独立 OS 进程：`stage_workers.py:422-477`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L422-L477)。
 - [每个 TP 进程构造 stage：`stage_workers.py:886-903`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L886-L903) 和 [scheduler：同文件 `:1043-1052`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/pipeline/stage_workers.py#L1043-L1052)；[只有 rank 0 对外交接并分发工作：<code>docs/developer_reference/<wbr>config.md:369-381</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/docs/developer_reference/config.md#L369-L381)。
 - [`thinker` 接收并传递 `tp_size`：<code>sglang_omni/models/qwen3_omni/<wbr>stages.py:1230-1237,1287-1288</code>](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/sglang_omni/models/qwen3_omni/stages.py#L1230-L1237)；[固定的 `sglang==0.5.23`：`pyproject.toml:23-36`](https://github.com/sgl-project/sglang-omni/blob/52aab78e85f15da0e85d1dbdee3bfe6ffc7cbc84/pyproject.toml#L23-L36)。
-- SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）的 [ColumnParallelLinear 按 `tp_size` 分权重：<code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499) 和 [RowParallelLinear 的局部计算与 all-reduce：同文件 `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811)。第 4、5 步已经展开这两种切法。
+- SGLang `v0.5.23`（commit <code>297e54fd105e974cdf40<wbr>1e5b4d20253a22c16f90</code>）的 [ColumnParallelLinear 按 `tp_size` 分权重：<code>python/sglang/srt/layers/<wbr>linear.py:469-499</code>](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L469-L499) 和 [RowParallelLinear 的局部计算与 all-reduce：同文件 `:1751-1756,1784-1811`](https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/python/sglang/srt/layers/linear.py#L1751-L1811)。第 4–6 步已经展开这些切分和返回规则。
 
 ### 接下来
 
