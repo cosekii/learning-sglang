@@ -112,3 +112,4 @@ Read it to check wording and numbers across chapters without opening the compone
 | voxt | 34 | [Which microphone, and what if it goes away](voxt/microphone-inputs.md) (draft, pending visual review) | 4 |
 | voxt | 35 | [Rules for each app](voxt/app-enhancement.md) (draft, pending visual review) | 5 |
 | voxt | 36 | [Muting the speakers while you record](voxt/speaker-mute.md) (draft, pending visual review) | 6 |
+| voxt | 37 | [From a tag to another Mac](voxt/release-pipeline.md) (draft, pending visual review) | 5 |

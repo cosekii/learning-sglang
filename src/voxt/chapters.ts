@@ -8,7 +8,7 @@ export const voxtParts: Part[] = [
   { id: 'surface', title: 'The floating surface', blurb: 'What the pill shows while you speak: its modes, size, pace, waits and warnings.', titleZh: '浮在屏幕上的小窗', blurbZh: '说话时头顶那块小浮窗：换模式、变大小、滚字、在等什么、快到上限时提醒。' },
   { id: 'detection', title: 'Noticing a meeting', blurb: 'Watch who uses the microphone, ask once, and tell when the room goes quiet.', titleZh: '发现会议', blurbZh: '看谁在用麦克风，问一次，再察觉房间什么时候安静下来。' },
   { id: 'sharing', title: 'Sharing for evidence', blurb: 'Pack chosen dictations into one zip for the ASR benchmark, and keep everything else local.', titleZh: '送去评测', blurbZh: '把挑好的听写打成一个 zip 交给评测，别的一概留在本机。' },
-  { id: 'after', title: 'Appendix', blurb: 'Drawers behind the book: settings, the browser tab, the end word, the menu bar, the helper, the local model servers, the shared model library, the door a script uses to read the history, the microphone the helper picks, the rules each app gets, and the speakers muted while you record.', titleZh: '附录', blurbZh: '全书背后的抽屉：设置页、浏览器标签、结束词、菜单栏、helper、本机模型服务器、几个应用共用的模型库、脚本读历史的那道门、helper 挑哪个麦克风、每个应用自己的规则，以及录音时静音的扬声器。' },
+  { id: 'after', title: 'Appendix', blurb: 'Drawers behind the book: settings, the browser tab, the end word, the menu bar, the helper, the local model servers, the shared model library, the door a script uses to read the history, the microphone the helper picks, the rules each app gets, the speakers muted while you record, and how a release reaches other Macs.', titleZh: '附录', blurbZh: '全书背后的抽屉：设置页、浏览器标签、结束词、菜单栏、helper、本机模型服务器、几个应用共用的模型库、脚本读历史的那道门、helper 挑哪个麦克风、每个应用自己的规则、录音时静音的扬声器，以及一次发布怎样到达别人的 Mac。' },
 ];
 
 export const voxtChapters: Chapter[] = [
@@ -48,6 +48,7 @@ export const voxtChapters: Chapter[] = [
   { part: 'after', slug: 'microphone-inputs', title: 'Which microphone, and what if it goes away', hook: 'The helper tries your inputs in order, keeps a stopped engine ready, holds a Bluetooth input awake, and moves to the next device when one disappears.', titleZh: '用哪个麦克风，设备没了怎么办', hookZh: 'helper 按你的顺序试输入，停下的引擎留着复用，让蓝牙输入保持醒着，设备消失时换下一个。', ready: false },
   { part: 'after', slug: 'app-enhancement', title: 'Rules for each app', hook: 'One document holds groups of apps and website addresses, each with a scene prompt; a session falls into one group by its front app, its browser address and its feature.', titleZh: '每个应用自己的规则', hookZh: '一份文档装着若干应用和网址的分组，每组带一段场景提示词；一次会话按前台应用、浏览器地址和功能落进其中一组。', ready: false },
   { part: 'after', slug: 'speaker-mute', title: 'Muting the speakers while you record', hook: 'One switch mutes the default output while a recording runs: after the start sound, with the stop sound racing the output against a 300 ms timer, and a journal that puts the sound back after a crash.', titleZh: '录音时把扬声器静音', hookZh: '一个开关在录音时把 Mac 默认输出静音：开始音之后才静音，结束音在输出回来和 300 毫秒计时之间抢播，崩了还有一份 journal 把声音放回来。', ready: false },
+  { part: 'after', slug: 'release-pipeline', title: 'From a tag to another Mac', hook: 'One tag builds Voxt on a GitHub Mac, signs and notarizes the bundle, fills a draft release, and publishing it moves stable, beta and nightly users by version number only.', titleZh: '从一个 tag 到别人的 Mac', hookZh: '一个 tag 让 GitHub 的 Mac 构建 Voxt、签名并公证，再把文件放进草稿发布；点发布以后，正式版、beta 和 nightly 的用户只按版本号往上走。', ready: false },
 ];
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');

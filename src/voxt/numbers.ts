@@ -1074,3 +1074,32 @@ export const VOXT_MUTE_DEMO_WAIT_MS = 550;
 export const VOXT_MUTE_DEMO_DEVICE_A = 'MacBook Speakers';
 export const VOXT_MUTE_DEMO_DEVICE_B = 'AirPods';
 export const VOXT_MUTE_DEMO_PID = 4012;
+
+
+// Ch. 37 (appendix), one release from a tag to a published version. Source:
+// Voxt/docs/release.md:3 (a voxt-vX.Y.Z tag builds on a GitHub macOS runner
+// and lands in a draft Release), :29-37 (what the app carries; 0.1.0-beta.1
+// is 280 MB and its dmg 45 MB), :41-52 (tag rules, draft assets, publish is
+// the push, withdrawal and no downgrade), :63 (untagged runs build ad-hoc),
+// :67-77 (nightly at 12:34 UTC / 20:34 Beijing, version + -nightly.YYYYMMDD,
+// no Release, 14 days), :123-127 (beta on each merge, version patch+1 and
+// -beta.YYYYMMDD.N, signed and notarized, latest five prereleases), :136-159
+// (GitHub Release as the update source, stable and beta channels, highest
+// version not newest time, 60 unauthenticated requests per IP per hour, no
+// downgrade, 404 before the first stable, feed-check and the 75 s wait for the
+// 60 s GitHub API cache). The 6-minute beta package and the 15.0 minimum are
+// from release.md:123 and :43.
+export const VOXT_RELEASE_APP_MB = 280;
+export const VOXT_RELEASE_DMG_MB = 45;
+export const VOXT_RELEASE_MIN_MACOS = '15.0';
+export const VOXT_RELEASE_KEEP_PRERELEASES = 5;
+export const VOXT_RELEASE_NIGHTLY_UTC = '12:34';
+export const VOXT_RELEASE_NIGHTLY_BEIJING = '20:34';
+export const VOXT_RELEASE_API_PER_HOUR = 60;
+export const VOXT_RELEASE_FEED_CACHE_S = 60;
+export const VOXT_RELEASE_FEED_WAIT_S = 75;
+export const VOXT_RELEASE_DAYS_KEPT = 14;
+// Constructed example: a stable release after 2.0.3, and its first beta.
+export const VOXT_RELEASE_DEMO_VERSION = '2.1.0';
+export const VOXT_RELEASE_DEMO_PREVIOUS = '2.0.3';
+export const VOXT_RELEASE_DEMO_BETA = '2.0.4-beta.1';
