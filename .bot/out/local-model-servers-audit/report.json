@@ -1,0 +1,296 @@
+{
+  "runs": [
+    {
+      "view": "en-1440",
+      "entry": "direct",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "direct",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "direct",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "direct",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "previous",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "previous",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "en-1440",
+      "entry": "previous",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "direct",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "direct",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "direct",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "direct",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "previous",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "previous",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-1440",
+      "entry": "previous",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "direct",
+      "step": 1,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "direct",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "direct",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "direct",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "previous",
+      "step": 2,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "previous",
+      "step": 3,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    },
+    {
+      "view": "zh-390",
+      "entry": "previous",
+      "step": 4,
+      "phases": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "fails": []
+    }
+  ],
+  "failures": []
+}

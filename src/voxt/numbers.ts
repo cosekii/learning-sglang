@@ -936,3 +936,20 @@ export const VOXT_HELPER_RESTART_WINDOW_MIN = 10;
 export const VOXT_HELPER_RESTART_DELAYS_S = [1, 2, 4]; // min(1 s << n, 30 s), n = 0, 1, 2
 export const VOXT_HELPER_SHUTDOWN_WAIT_S = 1; // the shutdown request's own timeout
 export const VOXT_HELPER_EXIT_WAIT_S = 3;     // then wait 3 s, then kill
+
+// Ch. 31 (appendix), the local model servers. Sources:
+// Voxt/internal/omni/runtime.go:21-34 (EnvRuntime, ServerBinary, StartTimeout
+// 180 s, IdleTimeout 10 min, StallTimeout 15 s, shutdown 5 s, terminate 3 s),
+// :69-70 (BeforeLoad 5 s), :101-102 (one per model, one speech model at a
+// time, Silero beside), :196-230 (acquire/retire/drain), :252-269 (Unload),
+// :337-... (Warm); server.go:74-... (acquire), :232-... (idle), :267-...
+// (retire); process.go:57-... (spawn), :140-... (waitReady), :191-... (stop);
+// final.go:117-120,178-180 (250 ms heartbeat, 15 s stall).
+export const VOXT_OMNI_START_TIMEOUT_S = 180;
+export const VOXT_OMNI_IDLE_TIMEOUT_MIN = 10;
+export const VOXT_OMNI_STALL_TIMEOUT_S = 15;
+export const VOXT_OMNI_HEARTBEAT_MS = 250;
+export const VOXT_OMNI_BEFORE_LOAD_S = 5;
+export const VOXT_OMNI_SHUTDOWN_GRACE_S = 5;
+export const VOXT_OMNI_TERMINATE_GRACE_S = 3;
+export const VOXT_OMNI_DEMO_READY_S = 0.4; // constructed, like Ch. 30's handshake

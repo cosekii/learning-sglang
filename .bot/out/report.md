@@ -10400,3 +10400,12 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **清理**：删除只适用于那批改动的 `.bot/out/voxt25-audit.mjs` 与 `.bot/out/voxt25-audit/`（report.json 与 36 张截图）；这些证据若留在树里会继续描述已还原的 zip 文件夹和高亮帧。`ready:false` 保持不变，Ch.25 仍等视觉复审。
 - **流程**：在 `memory/review.md` 出现授权的 Ch.25 finding 之前，不再把 Ch.25／27／28 当 fallback 单元续写；上一节的“未返工任何等待复审的批次”以本节为准。
 - **下一个单元**：按 `direction.md:316` 的顺序，开放 Voxt 项均已有已推未审修复，故走 fallback 的下一 substantive Voxt 单元；本轮的教程改动是这次还原，下一轮从新的实质单元开始。
+
+## 2026-12-07 · lane d · 新附录 Ch.31：本机模型服务器
+
+- **选单元**：按 `direction.md:316`，开放 Voxt 项均已有已推未审修复，无合格 finding；fallback 是「下一 substantive Voxt 单元」。避开等待复审的 Ch.25／27／28，也不改它们的教程或评分卡，新增附录第 31 章 `local-model-servers`，讲应用里的 runtime 怎样把语音服务器当独立进程启动、租用、换、停、杀。
+- **来源**：`sglang-omni origin/main@4c9e486a1d` 的 `Voxt/internal/omni/{runtime,server,process,final}.go`。180 秒启动、5 秒 BeforeLoad、10 分钟空闲、250 毫秒心跳、15 秒卡住、5／3 秒停止阶梯都从源码行号来；进程号、0.4 秒 ready 回答、A／B 模型和时钟时刻是构造的。
+- **改动**：新增 `src/components/voxt/LocalModelServers.svelte`（4 步，逐相状态）、双语 `src/deep/voxt-local-model-servers.{en,zh}.md`、`src/pages/voxt/ch/local-model-servers.mdx`、`src/voxt/numbers.ts` 常量、`memory/scores/inside-voxt/local-model-servers.md`；`src/voxt/chapters.ts` 加章并更新附录 blurb；`docs/plan-voxt.md` 加行 31、把 Ch.30 的章末引出改指本章；`src/deep/voxt-helper-supervisor.{en,zh}.md` 的 `Next` 从「附录结束」改为指向本章；`transcript/README.md` 加 31 行并保留 25／27／28／29 的 draft 标记。
+- **评估**：`npx astro build --config .bot/out/astro-d25.mjs` **103 页**；`BOOK=voxt ONLY=31 transcript` 4 步 0 flag；`deep-check 31` ok；`zh-check ONLY=31` ok／all clear；`readability ONLY=31` 0 mechanical problem；`mobile ONLY=31` 与 `STEP=1..4 LANG=zh` 在 360／390／430 px 均 no layout breaks。审计 `.bot/out/local-model-servers-audit.mjs`：英中桌面＋中文 390 × 四步 × direct／previous（第 1 步只有直开）**21 组**，相 0 与末相、文字变化、边界与重叠全过，`failures=[]`。
+- **评分边界**：原 12 项已判十项四步均 **20/20**；#4／#5 与视觉 R6 仍 **unrun**，本章的 R6 只是 DOM 机制分，不声称看图通过。等有图像能力的复审补视觉项。
+- **清理**：dev server（4388）已 `astro dev stop`；审计 Chrome 在 `finally` 关闭；未跑真实 Voxt／模型／音频、全站回归或主人验收。
