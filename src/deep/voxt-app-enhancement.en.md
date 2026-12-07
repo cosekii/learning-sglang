@@ -28,14 +28,14 @@ All those groups have to live somewhere. Where are they kept, and who reads them
 
 ## Step 2 · One document, read whole
 
-> **In one line:** Every group sits in one document on disk; Voxt reads it once at startup into a running copy that sessions read, and a save writes the whole document back.
+> **In one line:** Every group sits in one document on disk; Voxt reads it once at startup into a running copy that sessions read, an edit swaps that copy at once, and a later save writes the whole document back.
 
 ### On the stage
 
 - `ON DISK: appctx:rules` shows `G-Mail`, a disabled `G-Code`, and a group with no id.
 - Opening `G-MAIL · FIELDS` lists the nine fields of one group.
 - The no-id group is struck through, then the stage explains `id = the group's unique key`, `no id → cannot tell it apart`, and `so it is dropped`; a second line says duplicates are removed too.
-- The last phase draws the three copies as boxes: `ON DISK`, the `RUNNING COPY` in the app's memory that sessions read, and a `SESSION` that asks it for a group. One arrow is `startup: read once` into the running copy; a reverse arrow is `save: whole doc` back to disk.
+- The last phase draws the lifecycle as boxes: `ON DISK`, the `RUNNING COPY` in the app's memory that sessions read, and a `SESSION` that asks it for a group. One arrow is `startup: read once` into the running copy; a reverse arrow is `save: whole doc` back to disk. The running copy itself says an edit swaps it whole.
 
 ### The numbers on the stage
 
@@ -43,11 +43,11 @@ All those groups have to live somewhere. Where are they kept, and who reads them
 |---|---|
 | version 1 | the document's `Version` |
 | 9 fields | id, name, enabled, prompt, apps, urls, autoKey, features, transcribeCleanup |
-| 1 startup read | the document is read once; every save writes the whole document again |
+| 1 startup read | the document is read once; an edit swaps the running copy, and a later save writes the whole document |
 
 ### In code
 
-The document is one store entry named `appctx:rules` (`Voxt/internal/appctx/appctx.go:33`), written at `Version` 1 (`:36`), with groups in the user's order (`:69-72`). A group carries the nine fields above (`:75-93`). `id` is the group's key: `Normalized` drops a group with an empty id and also drops a second group with an id it has already seen (`:160-200`), so without an id a group cannot be told apart. The same pass trims fields and removes duplicate apps and URL rules, comparing rules after canonicalization. The app reads the document once while it starts (`Voxt/appenhance.go:117-136`) into a `ruleBook` the sessions read. Each save marshals the newest whole document and writes it to the store (`:57-64`), then hands sessions a copy swapped whole (`:35-55`), so a session never sees half an edit.
+The document is one store entry named `appctx:rules` (`Voxt/internal/appctx/appctx.go:33`), written at `Version` 1 (`:36`), with groups in the user's order (`:69-72`). A group carries the nine fields above (`:75-93`). `id` is the group's key: `Normalized` drops a group with an empty id and also drops a second group with an id it has already seen (`:160-200`), so without an id a group cannot be told apart. The same pass trims fields and removes duplicate apps and URL rules, comparing rules after canonicalization. The app reads the document once while it starts (`Voxt/appenhance.go:117-136`) into a `ruleBook` the sessions read. `setRules` swaps that running copy at once with `a.aeBook.set(a.aeRules)` (`:138-164`, the set at `:141`), then schedules a save; `ruleBook.save` only marshals the newest whole document and writes it to the store (`:57-64`), with no swap. So sessions see the new copy before the disk write, and never see half an edit.
 
 ### Next
 
@@ -70,7 +70,7 @@ A group can list websites. How does a tab's address decide between two rules?
 |---|---|
 | 21 | fixed characters in `mail.google.com/mail/*` (everything but `*`) |
 | 16 | fixed characters in `mail.google.com/*` |
-| 2 rules | the two candidate rules on this host |
+| 2 rules | the two rules that compete on this host |
 
 ### In code
 
@@ -88,7 +88,7 @@ A page can match no rule. What happens to the browser, and to an app that is not
 
 - `MATCH ORDER` lists three stops: 1 a URL rule matches the tab, 2 the group the front app is in, 3 no group, global rules.
 - It also says a browser's own group is this same lookup, not a second row.
-- Four examples play in turn, and the `SESSION` box names each one `EXAMPLE 1 OF 4` through `EXAMPLE 4 OF 4`, so they are not one session changing apps.
+- Four examples play in turn, and the example box names each one `EXAMPLE 1 OF 4` through `EXAMPLE 4 OF 4`, so they are not one session changing apps.
 - Example 1: Chrome on `mail.google.com`; a URL rule matches, so stop 1 wins even though Chrome also sits in `G-Browse`.
 - Example 2: Chrome on `github.com`; no URL rule, so stop 2 takes the browser's own group, `G-Browse`.
 - Example 3: `Terminal`; not a browser, so the same stop 2 takes its own group, `G-Code`.

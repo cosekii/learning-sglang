@@ -1,9 +1,21 @@
+## 2026-12-07 12:52 PST · lane d · Ch.35 复审三项更正：保存顺序、候选术语、例子盒名字
+
+- **触发**：协调人复核 `5b81bf8f` 后确认 build／Voxt-104／Step 4 三层回退通过，但指出三处文本与源码或舞台不一致，并另要求下轮总结附截图路径。只改 Ch.35 的组件、双语 deep／MDX、生成 transcript 与本报告，`ready:false` 保持。
+- **Voxt-100（保存顺序反了）**：pinned `Voxt/appenhance.go:138-164` 的 `setRules` 先在 `:141` 用 `a.aeBook.set(a.aeRules)` 换运行副本，再安排异步保存；`ruleBook.save`（`:57-64`）只序列化并 `docs.Put`，不再换副本。caption、双语 ARIA、手机／桌面脚注、运行副本盒子、双语 deep 的 `In one line`／`On the stage`／`On the numbers`／`In code` 与双语 MDX 都改为「改一下立刻换运行副本，停一下后保存才把整份文档写回」；en deep 不再把 `SESSION` 称作第三份副本，改为它消费运行副本。
+- **Voxt-101（中文把候选说窄）**：中文 caption 由「只有管这台主机的规则才算候选」改为「才参与比较」，与 ARIA 和舞台标题「所有分组的规则都是候选」分开两个集合：全部规则受检查，只有命中主机的规则竞争胜出。en／zh deep 的 `2 rules`／`2 条` 行改成「the two rules that compete on this host」／「这台主机上参与比较的两条规则」。
+- **Step 4（deep 多写一个盒子名）**：舞台例子盒只写 `EXAMPLE k OF 4`，没有 `SESSION` 标签；en／zh deep 改称「example box／例子盒子」，12:35 节与本报告对应措辞同步修正。
+- **硬门与审计**：临时把本章 `ready` 置 true 跑 `transcript`（五步 0 flag）、`readability`（五步 0 机械问题）、`deep-check 35` ok、`zh-check 35` all clear、`mobile` 360／390／430 px no layout breaks，随后恢复 `ready:false` 并还原生成的 `transcript/README.md`；默认 build **108 页**。相位审计仍 **30 units × 4 相、`failures=[]`**（该脚本只查两态变化，不承担源码顺序／术语判断，缺陷由协调人实读发现）。
+- **截图与边界**：本轮生成 `.bot/out/ch35-verify/s2-en.png`、`s3-en.png`、`s4-en.png`、`s5-en.png`、`s2-zh390.png`、`s5-zh390.png`（EN 桌面 2600 ms 后末相、ZH 390 px 手机）；本会话不能读 PNG，只报 DOM／几何与路径，不声称视觉通过；未跑真实 Voxt／helper／Core Audio／模型／儿童冷读。
+- **提交**：组件、双语 deep／MDX、生成 transcript 与本报告同批提交 `[d] Fix the Ch.35 save order, candidate wording and example box name`，推 `origin/tutorials`。下一单元按 direction 取最老且无已推未审修复的开放 Voxt 项。
+
+**本轮总结（≤5 行）**：lane d 按复核更正 Ch.35 三处：Step 2 改为「改一下先换运行副本，稍后保存才整份写盘」（`appenhance.go:141` 先 `set`，`:57-64` 的 `save` 只写盘），Step 3 中文改「参与比较」并把候选与胜出分开，Step 4 deep 不再称例子盒为 `SESSION`。截图 `.bot/out/ch35-verify/s2-en.png`、`s2-zh390.png` 等已生成但未目检；build 108 页，transcript／readability／deep-check／zh-check／mobile 全过，相位审计 30 组×4 相 0 失败。仍 `ready:false`，下一单元取最老无已推未审修复的开放 Voxt 项。
+
 ## 2026-12-07 12:35 PST · lane d · Ch.35 复审五项：文档副本、候选规则、四例回退、缩写图例、徽标字号
 
 - **范围与选单**：开始 HEAD＝`origin/tutorials`＝`3189a431`，工作树干净。按 `direction.md` 只改 Inside Voxt Ch.35 `app-enhancement` 的 **Voxt-100→104**；避开 Ch.36 的 Voxt-105～109／111（`3189a431` 已含未审第二轮）。不碰其他章、其他书或 `.bot/memory/`，`ready:false` 保持。
-- **Voxt-100（35/2 文档与副本）**：Step 2 的 `THE DOCUMENT` 改为 `ON DISK: appctx:rules`；p2 台上用白话补 `id = the group's unique key`、`no id → cannot tell it apart`、`so it is dropped; duplicates removed`，并在代码里核到 `Normalized` 同时按空 id 和重复 id 丢弃。p3 换成三盒生命周期：`ON DISK → RUNNING COPY（会话读这份、保存整份换掉）→ SESSION`，两条箭头写 `read once` 与 `save: whole doc`；双语 deep／MDX 同步补磁盘文档、运行副本、会话副本三层。
+- **Voxt-100（35/2 文档与副本）**：Step 2 的 `THE DOCUMENT` 改为 `ON DISK: appctx:rules`；p2 台上用白话补 `id = the group's unique key`、`no id → cannot tell it apart`、`so it is dropped; duplicates removed`，并在代码里核到 `Normalized` 同时按空 id 和重复 id 丢弃。p3 换成三盒生命周期：`ON DISK → RUNNING COPY（会话读这份、改一下整份换掉）→ SESSION`，两条箭头写 `read once` 与 `save: whole doc`；双语 deep／MDX 同步补磁盘文档与运行副本两层。**12:5x 更正**：旧稿把顺序写成「保存先写回再换副本」，与 pinned `setRules`（`appenhance.go:141` 先 `set`，`:57-64` 的 `save` 只写盘）相反；现改为「改一下先换运行副本，稍后保存再写整份文档」，`SESSION` 也不再算第三份副本。
 - **Voxt-101（35/3 候选规则）**：`RULES THAT MATCH THE HOST` 改为 `CANDIDATE RULES (ALL GROUPS)` 两层——先写 `for mail.google.com:` 的两条邮件规则，再写 `other host, no match: *.notion.so`；脚注改成 `*.notion.so matches notion.so, not this host`。deep／MDX 核到 `MatchPattern` 比主机与路径（`url.go:97-141`），明确不命中规则为何在候选列表。
-- **Voxt-102（35/4 四例与回退）**：四相各标 `EXAMPLE k OF 4`，`SESSION` 盒子写 `front`／`group`／`hit by`，例子 1–4 分别为 URL 命中、Chrome 自己的分组、Terminal 前台应用、Notes 无分组，读者不会再以为同一会话连续换应用。回退阶梯按代码收敛为三层，并说明浏览器的分组和前台应用分组是同一次 `HasApp(ctx.App.BundleID)` 查找；包注释四行与代码的差异写进双语 deep／MDX，未把两层写成两次查找。
+- **Voxt-102（35/4 四例与回退）**：四相各标 `EXAMPLE k OF 4`，例子盒子写 `front`／`group`／`hit by`，例子 1–4 分别为 URL 命中、Chrome 自己的分组、Terminal 前台应用、Notes 无分组，读者不会再以为同一会话连续换应用。回退阶梯按代码收敛为三层，并说明浏览器的分组和前台应用分组是同一次 `HasApp(ctx.App.BundleID)` 查找；包注释四行与代码的差异写进双语 deep／MDX，未把两层写成两次查找。
 - **Voxt-103（35/5 缩写与范围）**：标题改为 `WHAT A GROUP CHANGES`，台上分三块 `1 · SCENE LAYER`、`2 · TRANSCRIBE CLEAN-UP`、`3 · FEATURES AND KEY`；第三块先给图例 `T=Transcribe Tr=Translate Rw=Rewrite`，再给 `T on · Tr off · Rw on` 与 `after insert: Return`。caption／deep／MDX 改成「改三件事：加场景、覆盖听写清理、定功能与按键」，不再与「只加 scene」并列混淆。
 - **Voxt-104（35/1–5 徽标字号）**：`LoopProgress` 新增可选 `minPx`，只在本章传 `10`，把计算字号下限抬到 10 SVG 用户单位；未改其他章的行为。1728 px 英文桌面、中文 390 px、drawer 开合五步实测计算字号 **10.000**、屏上 **11.734–13.587 CSS px**，不再出现复审所测 7.88–9.35。
 - **硬门**：默认 build **108 页**；`BOOK=voxt ONLY=35 transcript` 五步 0 flag；`readability` 五步 0 机械问题（caption 压到每句 ≤15 词／≤25 字）；`deep-check 35` ok；`zh-check 35` all clear；`mobile` 360／390／430 px no layout breaks；`git diff --check` 干净。`transcript`／`deep-check`／`zh-check`／`mobile` 走 ready-only roster，**临时把本章 `ready` 置 true 运行后已恢复 `ready:false`**；生成器改写的 `transcript/README.md` 已还原，不提交。
@@ -11,7 +23,7 @@
 - **环境**：本树 `node_modules` 仍是指向协调 checkout 的符号链接，其 `.vite` 不可写；已在本 lane 内用 `cp -a` 复制成本地目录（gitignored），未改协调 checkout。自起的 **4321** dev server 收尾停止。
 - **提交**：组件、`LoopProgress` 的 `minPx`、双语 deep／MDX、生成 transcript、审计脚本与报告同批提交 `[d] Explain the rules document, fallback order and group scope`，推 `origin/tutorials`。下一单元按 direction 取最老且无已推未审修复的开放 Voxt 项；P0 未清不开新章。
 
-**本轮总结（≤5 行）**：lane d 修 Ch.35 复审五项：Step 2 讲清 `id` 与磁盘／运行／会话三份副本，Step 3 把示例地址那台主机之外的 Notion 规则标成不命中的候选，Step 4 四例独立标号并把回退收敛为代码实际的三层，Step 5 补 `T/Tr/Rw` 图例与「改三件事」，循环徽标在本章抬到计算字号 ≥10。build 108 页，transcript／readability／deep-check／zh-check／mobile 全过，相位审计 30 组×4 相 0 失败。未目检 PNG、未跑真实 Voxt；仍 `ready:false`。
+**本轮总结（≤5 行）**：lane d 修 Ch.35 复审五项：Step 2 讲清 `id` 与磁盘文档、运行副本两层（改一下先换副本，稍后保存才写盘），Step 3 把示例地址那台主机之外的 Notion 规则标成不拼输赢的候选、并把中文改成「参与比较」，Step 4 四例独立标号并把回退收敛为代码实际的三层，Step 5 补 `T/Tr/Rw` 图例与「改三件事」，循环徽标在本章抬到计算字号 ≥10。build 108 页，transcript／readability／deep-check／zh-check／mobile 全过，相位审计 30 组×4 相 0 失败。未目检 PNG、未跑真实 Voxt；仍 `ready:false`。
 
 ## 2026-12-07 11:47 PST · lane d · Ch.36 复审第二轮四项内容修复与门记录更正
 

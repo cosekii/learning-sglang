@@ -24,11 +24,11 @@
     caption: 'One dictation lands in different apps. Voxt picks a group from the app in front, its browser tab and the feature.',
     captionZh: '同一次听写会落进不同应用。Voxt 用前台应用、它的浏览器标签和当前功能来挑一个分组。',
   }, {
-    caption: 'One document on disk holds every group; Voxt reads it once into a running copy. A save writes the whole document back and swaps that copy.',
-    captionZh: '所有分组都在磁盘上一份文档里；Voxt 启动时读一次，存成副本。保存时整份写回，再换上新副本。',
+    caption: 'One document on disk holds every group; Voxt reads it once into a running copy. An edit swaps that copy first, and a save later writes the whole document.',
+    captionZh: '所有分组都在磁盘上一份文档里；Voxt 启动时读一次，存成副本。改一下先换副本，稍后再把整份文档写回磁盘。',
   }, {
     caption: "A browser tab's address is cut to a host and path. Only rules for that host compete; the rule with the most fixed characters wins.",
-    captionZh: '浏览器标签的地址只留主机和路径。只有管这台主机的规则才算候选，固定字符最多的胜出。',
+    captionZh: '浏览器标签的地址只留主机和路径。只有管这台主机的规则才参与比较，固定字符最多的胜出。',
   }, {
     caption: 'Four separate examples: a URL rule wins first, then the front app\'s group, then none.',
     captionZh: '四个独立的例子。先看网址规则，再看前台应用的分组，最后可能没有。',
@@ -41,8 +41,8 @@
     en: 'A dictation starts in Chrome on a mail tab, for the Transcribe feature. The tab address is read in the background and arrives; the session then resolves to the mail group. A session waits at most 800 milliseconds for that address; if it never comes, the browser is matched as an app.',
     zh: '一次听写从 Chrome 的邮件标签开始，功能是听写整理。标签地址在后台读取并到达，会话随后匹配到邮件分组。一次会话最多等这个地址 800 毫秒；一直读不到，就把浏览器当成普通应用来匹配。',
   }, {
-    en: 'The rules are one document on disk named appctx:rules, version 1. Each group carries an id, its unique key: a group with no id cannot be told apart, so parsing drops it. The app reads the document once at startup into a running copy that sessions read; a save writes the whole document back to disk and swaps in a new copy.',
-    zh: '规则是磁盘上一份叫 appctx:rules 的文档，版本 1。每个分组都有一个 id，是它在文档里的唯一编号；没有 id 就没法区分，解析时会整组丢掉。应用在启动时读一次，放进一个会话要读的运行副本；保存时把整份文档写回磁盘，再换上新副本。',
+    en: 'The rules are one document on disk named appctx:rules, version 1. Each group carries an id, its unique key: a group with no id cannot be told apart, so parsing drops it. The app reads the document once at startup into a running copy that sessions read. An edit swaps that running copy at once; after a short pause a save writes the newest whole document to disk.',
+    zh: '规则是磁盘上一份叫 appctx:rules 的文档，版本 1。每个分组都有一个 id，是它在文档里的唯一编号；没有 id 就没法区分，解析时会整组丢掉。应用在启动时读一次，放进一个会话要读的运行副本。改一下立刻换运行副本；停一下之后，保存再把最新的整份文档写回磁盘。',
   }, {
     en: 'The tab address is canonicalized: the scheme, www., port, query and fragment are dropped and the rest is lower-cased, leaving mail.google.com/mail/u/0. Every group rule is a candidate, but only the rules for this host can match: mail.google.com/mail/* has 21 fixed characters and mail.google.com/* has 16. A rule for another host, *.notion.so, cannot match mail.google.com. The longer rule wins, and a rule without a path means the whole site.',
     zh: '标签地址先规范化：去掉协议、www.、端口、问号和片段，其余转小写，得到 mail.google.com/mail/u/0。所有分组的规则都是候选，但只有管这台主机的规则能命中：mail.google.com/mail/* 有 21 个固定字符，mail.google.com/* 有 16 个。另一台主机的规则 *.notion.so 不可能命中 mail.google.com。长的胜出，不带路径的规则等于整个站点。',
@@ -225,7 +225,7 @@
           <text x="24" y="220" class="boxtitle">{t('RUNNING COPY', '运行副本')}</text>
           <text x="24" y="244" class="detail">{t("in the app's memory", '在应用的内存里')}</text>
           <text x="24" y="266" class="detail">{t('sessions read this copy', '会话读这份副本')}</text>
-          <text x="24" y="288" class="detail">{t('a save swaps it whole', '保存时整份换掉')}</text>
+          <text x="24" y="288" class="detail">{t('an edit swaps it whole', '改一下整份换掉')}</text>
 
           <rect x="12" y="334" width="276" height="64" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="24" y="356" class="boxtitle">{t('SESSION', '会话')}</text>
@@ -248,7 +248,7 @@
           <text x="316" y="134" class="boxtitle">{t('RUNNING COPY', '运行副本')}</text>
           <text x="316" y="160" class="detail">{t("in the app's memory", '在应用的内存里')}</text>
           <text x="316" y="184" class="detail">{t('sessions read this', '会话读这份')}</text>
-          <text x="316" y="206" class="detail">{t('a save swaps it whole', '保存时整份换掉')}</text>
+          <text x="316" y="206" class="detail">{t('an edit swaps it whole', '改一下整份换掉')}</text>
 
           <rect x="574" y="110" width="120" height="118" rx="9" fill="var(--bg)" stroke="var(--line)" />
           <text x="590" y="134" class="boxtitle">{t('SESSION', '会话')}</text>
@@ -265,9 +265,9 @@
 
         {#if phone}
           <text x={W / 2} y={H - 26} text-anchor="middle" class="footnote">{t('read once at startup', '启动时读一次')}</text>
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('a save rewrites it all, then swaps', '保存时整份写回，再换上新副本')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('an edit swaps the copy; a save writes it', '改一下换副本，稍后整份写回')}</text>
         {:else}
-          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('read once at startup; a save writes the whole document and swaps the running copy', '启动时读一次；保存时把整份文档写回，再换掉运行副本')}</text>
+          <text x={W / 2} y={H - 10} text-anchor="middle" class="footnote">{t('read once at startup; an edit swaps the running copy, a save writes the whole document', '启动时读一次；改一下换运行副本，稍后保存把整份文档写回')}</text>
         {/if}
       {/if}
 
