@@ -64,7 +64,6 @@
 - 数据库 `voxtnew.db` 带一把只读锁；跑脚本时 Voxt 可以开着。
 - 五行记录排队，各自走到 `收` 或 `不收` 并给出原因：不是 Transcribe、从旧版 Voxt 1.x 导入、没完成、没存录音。
 - 计数显示 `收 · 1` 和 `不收 · 4`；底部说七种原因都会计数。
-- 记录下面两行说别的测试也计数（没文字、只临时保留的重试录音、录音文件找不到），并说数据库只复制进内存。
 
 ### 代入图上的数
 
@@ -92,7 +91,7 @@
 
 - 本机页面列出三个条目，先都勾上；取消勾选其中一个，这行的副标题写 `没选 · 不进 zip`。
 - 代号栏填上 `ljx`，同意框写 `我同意：录音 · 文字 · 应用信息`；Pack 按钮在取消前写 `打包 · 选 3 条`，取消后写 `打包 · 选 2 条`。
-- zip 里先出现一个文件夹 `voxt-history-<代号>-<时间>/`，里面同时有 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`；manifest 那行写 `授权 · 计数 · 设置`，哈希行写 `SHA-256：录音 + entries.jsonl`，entries 行写 `entries：app · 标签 · 规则 · 模型 · 计时`，设置行写 `设置：当前开关 · 自定义提示词`，最后一行写 `场景提示词 · 可能和旧条目不同`。
+- zip 里同时出现 `audio/<id>.wav`、`entries.jsonl` 和 `manifest.json`；manifest 那行写 `授权 · 计数 · 设置`，哈希行写 `SHA-256：录音 + entries.jsonl`，entries 行写 `entries：app · 标签 · 规则 · 模型 · 计时`，设置行写 `设置：当前开关 · 自定义提示词`，最后一行写 `场景提示词 · 可能和旧条目不同`。
 - 最后一行列出 zip 里永远没有的东西：选中的文字、翻译/改写、备注、会议、词典词条、服务地址、API key、错误信息。
 
 ### 代入图上的数
@@ -100,14 +99,13 @@
 | 值 | 含义 |
 |---|---|
 | 1 到 32 | 代号长度；只能是字母、数字、`-` 和 `_` |
-| 一个文件夹 | zip 里的东西都放在 `voxt-history-<代号>-<时间>/` 下 |
 | 3 | zip 的三部分：录音、`entries.jsonl`、`manifest.json` |
 | SHA-256 | 每条录音一个摘要，`entries.jsonl` 一个，写进 manifest |
 | 16 kHz 单声道 PCM | `audio/<id>.wav` 里的录音格式 |
 
 ### 代码里
 
-页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把所有文件写进一个文件夹 `voxt-history-<代号>-<时间>/`，选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio_ms`、`sent_ms`、`asr_ms`、`llm_ms`、`total_ms`、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。`record()` 另外写 `created_at`（ISO 时间）、`delivery`、`audio` 里的归档路径和 `audio_sha256`（`collect-dictations.py:310-319`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或完整的整理设置快照，所以它可能和塑造旧条目的设置不同；历史本身仍保留 provider／模型 id、规则数据、`dsp` 和 `gain_db`（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明四样：录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
+页面服务绑在 `127.0.0.1` 的随机端口上，只回应 `Host` 对得上的请求，所以被 DNS 重绑的名字读不到它（`Voxt/scripts/collect-dictations.py:368-430,531-532`）。`write_bundle` 用 `[A-Za-z0-9_-]{1,32}` 检查代号，把选中的录音写成 `audio/<id>.wav`（存储、不重新压缩），把它的 SHA-256 放进 `files`；把导出字段加上 `asr_status`、`llm_status` 和音频哈希写进 `entries.jsonl`，`entries.jsonl` 的 SHA-256 也放进 `files`。`manifest.json` 装 schema 和 collector 版本、Voxt 版本、代号、导出时间、授权原文、计数、`files` 映射和设置快照；`manifest.json` 自己不在 `files` 里，也没有哈希（`collect-dictations.py:322-365`）。导出字段是 `id`、`app_bundle`、`app_name`、`url_host`、`rule_id`、`rule_name`、`rule_source`、`raw_text`、`result`、语音和语言模型的 provider 与模型 id、`audio_ms`、`sent_ms`、`asr_ms`、`llm_ms`、`total_ms`、`dsp` 和 `gain_db`（`collect-dictations.py:71-100`）。`record()` 另外写 `created_at`（ISO 时间）、`delivery`、`audio` 里的归档路径和 `audio_sha256`（`collect-dictations.py:310-319`）。设置快照是现在取的，不是条目里的：Voxt 不按条存提示词或完整的整理设置快照，所以它可能和塑造旧条目的设置不同；历史本身仍保留 provider／模型 id、规则数据、`dsp` 和 `gain_db`（`collect-dictations.py:175-215`）。它装着 Transcribe 的开关（含自定义提示词）、语言、词典开关、app 增强的启用标记、每个 provider 的 id 和模型，以及命中组的场景 id、名字和提示词；服务地址、词典词条和备注不进（`collect-dictations.py:175-215`）。授权原文写明四样：录音、识别原文、交付文字和应用信息（`collect-dictations.py:33`）。文档列出 zip 永远不放的东西：选中的文字、翻译或改写条目、从 Voxt 1.x 导入的条目、备注、会议、词典词条、服务地址、API key、错误信息，以及结果被贴进去的那个 app（`Voxt/docs/dictation-collection.md`）。
 
 ### 接下来
 

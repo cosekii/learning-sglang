@@ -42,8 +42,8 @@
     en: 'The picture builds in order: the database file with a read-only lock; rows queue up; each row moves to a verdict chip and a counter. One finished Transcribe row with text and a recording reads IN; four other rows read left out with reasons: not Transcribe, imported from Voxt 1.x, not done, and no saved recording. The counters show one in and four left out.',
     zh: '画面按顺序形成：带只读锁的数据库文件；一行行记录进入队列；每行走到一个判定小框并更新计数。一行完成、有文字、有录音的 Transcribe 判为「收」；另外四行判为「不收」并给出原因：不是 Transcribe、从旧版 Voxt 导入、没完成、没存录音。计数显示收 1 条、不收 4 条。',
   }, {
-    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with one folder named voxt-history-<alias>-<time>, holding audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings; a last line lists what is never in the zip.',
-    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里先出现一个文件夹 voxt-history-<代号>-<时间>，里面同时有 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置；最后一行列出 zip 里永远没有的东西。',
+    en: 'The picture builds in order: the local page lists three entries, each ticked; one entry is unticked; an alias is typed and the consent box is ticked, covering the recording, text and app info; Pack becomes enabled; the zip fills with audio/<id>.wav, entries.jsonl and manifest.json. The manifest holds hashes for the recordings and entries.jsonl, and the current settings; a last line lists what is never in the zip.',
+    zh: '画面按顺序形成：本机页面列出三个条目，先都勾上；取消勾选其中一个；填上代号、勾选同意，授权范围是录音、文字和应用信息；Pack 变成可点；zip 里同时出现 audio/<id>.wav、entries.jsonl 和 manifest.json。manifest 存的是录音和 entries.jsonl 的哈希，以及当前设置；最后一行列出 zip 里永远没有的东西。',
   }];
   let step = $state(0);
   $effect(() => {
@@ -88,12 +88,12 @@
     [{ x: 15, y: 70, w: 270, h: 360 }, { x: 28, y: 110, w: 244, h: 100 }, { x: 28, y: 220, w: 244, h: 90 }, { x: 28, y: 320, w: 244, h: 90 }, { x: 15, y: 440, w: 270, h: 24 }, { x: 15, y: 470, w: 270, h: 150 }],
     [{ x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 64, w: 270, h: 170 }, { x: 15, y: 250, w: 270, h: 200 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 466, w: 270, h: 170 }, { x: 15, y: 640, w: 270, h: 40 }],
     [{ x: 15, y: 64, w: 270, h: 80 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 156, w: 270, h: 84 }, { x: 15, y: 244, w: 270, h: 84 }, { x: 15, y: 332, w: 270, h: 84 }, { x: 15, y: 504, w: 270, h: 84 }, { x: 15, y: 598, w: 270, h: 60 }],
-    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 174, w: 270, h: 78 }, { x: 15, y: 338, w: 270, h: 62 }, { x: 15, y: 404, w: 270, h: 38 }, { x: 15, y: 460, w: 270, h: 320 }, { x: 15, y: 774, w: 270, h: 64 }],
+    [{ x: 15, y: 64, w: 270, h: 380 }, { x: 15, y: 92, w: 270, h: 80 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 344, w: 270, h: 100 }, { x: 15, y: 460, w: 270, h: 240 }, { x: 15, y: 710, w: 270, h: 40 }],
   ] : [
     [{ x: 20, y: 84, w: 680, h: 230 }, { x: 36, y: 130, w: 200, h: 96 }, { x: 256, y: 130, w: 200, h: 96 }, { x: 476, y: 130, w: 200, h: 96 }, { x: 20, y: 320, w: 680, h: 26 }, { x: 20, y: 350, w: 680, h: 104 }],
     [{ x: 20, y: 84, w: 300, h: 180 }, { x: 20, y: 84, w: 300, h: 180 }, { x: 340, y: 84, w: 360, h: 180 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 290, w: 680, h: 120 }, { x: 20, y: 424, w: 680, h: 28 }],
     [{ x: 20, y: 84, w: 190, h: 120 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 84, w: 300, h: 56 }, { x: 230, y: 146, w: 300, h: 56 }, { x: 230, y: 208, w: 300, h: 56 }, { x: 230, y: 332, w: 300, h: 56 }, { x: 550, y: 84, w: 150, h: 150 }],
-    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 362, w: 380, h: 58 }, { x: 36, y: 426, w: 150, h: 38 }, { x: 420, y: 80, w: 280, h: 326 }, { x: 20, y: 452, w: 680, h: 62 }],
+    [{ x: 20, y: 80, w: 380, h: 380 }, { x: 36, y: 198, w: 348, h: 70 }, { x: 20, y: 366, w: 380, h: 46 }, { x: 20, y: 400, w: 380, h: 60 }, { x: 420, y: 80, w: 280, h: 300 }, { x: 20, y: 456, w: 680, h: 60 }],
   ])[s];
   const frames = $derived(motionFrames(phone, step));
   const focus = $derived(frames[Math.min(phase, frames.length - 1)]);
@@ -352,23 +352,22 @@
           <rect x="36" y="430" width="150" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="111" y="450" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{phase >= 1 ? t('Pack · 2 selected', '打包 · 选 2 条') : t('Pack · 3 selected', '打包 · 选 3 条')}</text>
 
-          <rect x="420" y="80" width="280" height="326" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
-          <text x="436" y="104" class="label amber">{t('ZIP → ~/Downloads', 'ZIP → 下载')}</text>
+          <rect x="420" y="80" width="280" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+          <text x="436" y="106" class="label amber">{t('ZIP → ~/Downloads', 'ZIP → 下载')}</text>
           {#if phase >= 4}
-            <text x="436" y="126" class="mono muted">{t('voxt-history-<alias>-<time>/', 'voxt-history-<代号>-<时间>/')}</text>
-            <rect x="436" y="136" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="448" y="156" class="mono">audio/&lt;id&gt;.wav</text>
-            <text x="448" y="174" class="detail muted">{t('16 kHz mono PCM', '16 kHz 单声道 PCM')}</text>
-            <rect x="436" y="188" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="448" y="208" class="mono">entries.jsonl</text>
-            <text x="448" y="226" class="detail muted">{t('one line per item', '每条一行')}</text>
-            <rect x="436" y="240" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="448" y="260" class="mono">manifest.json</text>
-            <text x="448" y="278" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
-            <text x="436" y="310" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
-            <text x="436" y="332" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
-            <text x="436" y="354" class="detail">{t('settings: current switches · custom prompt', '设置：当前开关 · 自定义提示词')}</text>
-            <text x="436" y="376" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
+            <rect x="436" y="122" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="448" y="142" class="mono">audio/&lt;id&gt;.wav</text>
+            <text x="448" y="160" class="detail muted">{t('16 kHz mono PCM', '16 kHz 单声道 PCM')}</text>
+            <rect x="436" y="176" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="448" y="196" class="mono">entries.jsonl</text>
+            <text x="448" y="214" class="detail muted">{t('one line per item', '每条一行')}</text>
+            <rect x="436" y="230" width="248" height="46" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="448" y="250" class="mono">manifest.json</text>
+            <text x="448" y="268" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
+            <text x="436" y="300" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
+            <text x="436" y="322" class="detail muted">{t('entries: app · tab · rule · models · timings', 'entries：app · 标签 · 规则 · 模型 · 计时')}</text>
+            <text x="436" y="348" class="detail">{t('settings: current switches · custom prompt', '设置：当前开关 · 自定义提示词')}</text>
+            <text x="436" y="368" class="detail muted">{t('scene prompts · may differ from an old entry', '场景提示词 · 可能和旧条目不同')}</text>
           {:else}
             <text x="436" y="150" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}
@@ -405,23 +404,22 @@
           <rect x="28" y="408" width="130" height="30" rx="8" fill={phase >= 3 ? 'var(--accent)' : 'var(--accent-soft)'} stroke={phase >= 3 ? 'var(--accent)' : 'var(--line)'} />
           <text x="93" y="428" text-anchor="middle" class={phase >= 3 ? 'cta' : 'detail muted'}>{phase >= 1 ? t('Pack 2', '打包 · 选 2 条') : t('Pack 3', '打包 · 选 3 条')}</text>
 
-          <rect x="15" y="460" width="270" height="320" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
-          <text x="30" y="482" class="label amber">{t('ZIP → Downloads', 'ZIP → 下载')}</text>
+          <rect x="15" y="460" width="270" height="300" rx="12" fill="var(--bg)" stroke={phase >= 4 ? 'var(--gen)' : 'var(--line)'} stroke-width={phase >= 4 ? 2 : 1.5} />
+          <text x="30" y="484" class="label amber">{t('ZIP → Downloads', 'ZIP → 下载')}</text>
           {#if phase >= 4}
-            <text x="30" y="504" class="mono muted">{t('voxt-history-<alias>-<time>/', 'voxt-history-<代号>-<时间>/')}</text>
-            <rect x="30" y="514" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="42" y="532" class="mono">audio/&lt;id&gt;.wav</text>
-            <text x="42" y="548" class="detail muted">{t('16 kHz mono PCM', '16 kHz 单声道 PCM')}</text>
-            <rect x="30" y="560" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="42" y="578" class="mono">entries.jsonl</text>
-            <text x="42" y="594" class="detail muted">{t('one line per item', '每条一行')}</text>
-            <rect x="30" y="606" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
-            <text x="42" y="624" class="mono">manifest.json</text>
-            <text x="42" y="640" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
-            <text x="30" y="668" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
-            <text x="30" y="690" class="detail muted">{t('entries: app · tab · rule · models', 'entries：app · 标签 · 规则 · 模型')}</text>
-            <text x="30" y="712" class="detail">{t('settings: current switches', '设置：当前开关')}</text>
-            <text x="30" y="734" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
+            <rect x="30" y="496" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="42" y="514" class="mono">audio/&lt;id&gt;.wav</text>
+            <text x="42" y="530" class="detail muted">{t('16 kHz mono PCM', '16 kHz 单声道 PCM')}</text>
+            <rect x="30" y="544" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="42" y="562" class="mono">entries.jsonl</text>
+            <text x="42" y="578" class="detail muted">{t('one line per item', '每条一行')}</text>
+            <rect x="30" y="592" width="240" height="42" rx="8" fill="var(--gen-soft)" stroke="var(--gen)" />
+            <text x="42" y="610" class="mono">manifest.json</text>
+            <text x="42" y="626" class="detail muted">{t('consent · counts · settings', '授权 · 计数 · 设置')}</text>
+            <text x="30" y="656" class="detail">{t('SHA-256: recordings + entries.jsonl', 'SHA-256：录音 + entries.jsonl')}</text>
+            <text x="30" y="678" class="detail muted">{t('entries: app · tab · rule · models', 'entries：app · 标签 · 规则 · 模型')}</text>
+            <text x="30" y="700" class="detail">{t('settings: current switches', '设置：当前开关')}</text>
+            <text x="30" y="722" class="detail muted">{t('scene prompts · may differ', '场景提示词 · 可能不同')}</text>
           {:else}
             <text x="30" y="520" class="detail muted">{t('nothing packed yet', '还没打包')}</text>
           {/if}

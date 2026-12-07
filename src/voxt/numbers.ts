@@ -877,7 +877,7 @@ export const VOXT_COLLECT_DEMO_WAV_BYTES = VOXT_COLLECT_DEMO_BYTES + VOXT_WAV_HE
 export const VOXT_COLLECT_SKIP_REASON_COUNT = 7;
 export const VOXT_COLLECT_ALIAS_MAX = 32;
 export const VOXT_COLLECT_DEMO_ALIAS = 'ljx';
-export const VOXT_COLLECT_ZIP_FILE_COUNT = 3; // audio/<id>.wav, entries.jsonl, manifest.json inside one voxt-history-<alias>-<time>/ folder
+export const VOXT_COLLECT_ZIP_FILE_COUNT = 3; // audio/<id>.wav, entries.jsonl, manifest.json
 
 // Ch. 27 (appendix), how Voxt reads a browser's front tab. Sources:
 // Voxt/docs/helper-protocol.md §4, Voxt/docs/behavior.md §4.4/4.6/7.5,

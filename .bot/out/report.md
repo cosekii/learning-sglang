@@ -10393,3 +10393,10 @@ dev server 自起在 4326（4321 被他线占用，各命令显式传 BASE），
 - **负控**：新增六项，均按预期报错——旧 zip 高度（桌面 308／手机 248）报 `focus != expected` 与 `focus bottom < zip bottom`；缺标题报 `title missing`；相 0 仍 `Pack · 2 selected` 报 `Pack · 3 selected missing`；相 0 提前出现文件夹报 `folder shown before phase 4`；人工两个相交文字框报 overlap；框外文字报 outside。
 - **重跑**：6 组（英中桌面＋中文 390 × direct／previous）× 6 相 = **36 个状态，`failures=[]`**；`report.json` 与 36 张 `*-p{0..5}.png` 重新生成。`ready:false` 不变；#4／#5 与视觉 R6 仍 **unrun**，本轮不声称视觉通过，也不改视觉分。
 - **边界**：最终树 `BOOK=voxt node scripts/deep-check.mjs 25` 仍按设计报 `no ready chapters matched`；build／transcript 的临时 `ready:true` 资格不变。没有改 `src/`、`transcript/` 或组件。
+
+## 2026-12-07 · lane d · 还原等待复审的 Voxt 25 草稿
+
+- **还原**：把 `3f9a9098` 与 `6cb0a726` 未经授权改动过的 Ch.25 教程与评分卡全部退回 `2427d01a`：`src/components/voxt/DictationCollection.svelte`、双语 `src/deep/voxt-dictation-collection.{en,zh}.md`、`src/pages/voxt/ch/dictation-collection.mdx`、`src/voxt/numbers.ts`、`transcript/voxt/dictation-collection.md`、`memory/scores/inside-voxt/dictation-collection.md`。`git diff 2427d01a -- src/ transcript/voxt/dictation-collection.md memory/scores/inside-voxt/dictation-collection.md` 为空。
+- **清理**：删除只适用于那批改动的 `.bot/out/voxt25-audit.mjs` 与 `.bot/out/voxt25-audit/`（report.json 与 36 张截图）；这些证据若留在树里会继续描述已还原的 zip 文件夹和高亮帧。`ready:false` 保持不变，Ch.25 仍等视觉复审。
+- **流程**：在 `memory/review.md` 出现授权的 Ch.25 finding 之前，不再把 Ch.25／27／28 当 fallback 单元续写；上一节的“未返工任何等待复审的批次”以本节为准。
+- **下一个单元**：按 `direction.md:316` 的顺序，开放 Voxt 项均已有已推未审修复，故走 fallback 的下一 substantive Voxt 单元；本轮的教程改动是这次还原，下一轮从新的实质单元开始。
