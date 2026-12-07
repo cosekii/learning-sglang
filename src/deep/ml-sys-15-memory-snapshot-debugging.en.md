@@ -210,12 +210,12 @@ This equality describes growth that extends the same free tail.
 |---|---|---|
 | $\lvert U\rvert$ | Continuous bytes required by the temporary full layer | The orange $U$; exact size not reported |
 | $H$ | Largest continuous free hole before the decision | The white holes |
-| $G$ | Bytes added to the existing segment | The orange dashed tail; exact size not reported |
+| $G$ | Bytes added to the existing segment | The white dashed tail; exact size not reported |
 | $H'$ | Continuous free bytes after extending that tail | The expandable panel |
 
 ### The numbers on the stage
 
-The article publishes no byte sizes for $U$, $H$ or $G$, so this step has no numeric memory substitution. The equal panel widths and the orange block widths are schematic geometry, not measurements. The visible comparison is qualitative: $|U|>H$ before growth, and $|U|\le H'$ after growth in this constructed layout. PR 3020 is a source identifier, not a performance result.
+The article publishes no byte sizes for $U$, $H$ or $G$, so this step has no numeric memory substitution. The equal panel widths and the U and tail widths are schematic geometry, not measurements. The visible comparison is qualitative: $|U|>H$ before growth, and $|U|\le H'$ after growth in this constructed layout. PR 3020 is a source identifier, not a performance result.
 
 ### Next
 

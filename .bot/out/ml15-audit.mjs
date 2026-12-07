@@ -75,6 +75,35 @@ const probe = `(() => {
       box: el.getBoundingClientRect().toJSON(),
     })),
     expandTails: svg.querySelectorAll('[data-expand-tail]').length,
+    expandTailBoxes: [...svg.querySelectorAll('[data-expand-tail]')].map((el) => ({
+      right: el.getBoundingClientRect().right,
+      box: el.getBoundingClientRect().toJSON(),
+    })),
+    expandPanelBoxes: [...svg.querySelectorAll('[data-expand-panel]')].map((el) => ({
+      kind: el.dataset.expandPanel,
+      right: el.getBoundingClientRect().right,
+      box: el.getBoundingClientRect().toJSON(),
+    })),
+    expandStyle: (() => {
+      const tail = svg.querySelector('[data-expand-tail]');
+      const hole = svg.querySelector('[data-expand-hole]');
+      const u = svg.querySelector('[data-expand-u="expandable"] rect');
+      const swatch = svg.querySelector('[data-u-swatch]');
+      return {
+        tailFill: tail ? getComputedStyle(tail).fill : null,
+        tailStroke: tail ? getComputedStyle(tail).stroke : null,
+        tailDash: tail ? getComputedStyle(tail).strokeDasharray : null,
+        holeFill: hole ? getComputedStyle(hole).fill : null,
+        holeStroke: hole ? getComputedStyle(hole).stroke : null,
+        holeDash: hole ? getComputedStyle(hole).strokeDasharray : null,
+        uFill: u ? getComputedStyle(u).fill : null,
+        uStroke: u ? getComputedStyle(u).stroke : null,
+        uDash: u ? getComputedStyle(u).strokeDasharray : null,
+        swatchFill: swatch ? getComputedStyle(swatch).fill : null,
+        swatchStroke: swatch ? getComputedStyle(swatch).stroke : null,
+        swatchDash: swatch ? getComputedStyle(swatch).strokeDasharray : null,
+      };
+    })(),
     aria: svg.getAttribute('aria-label'),
     timeline: (() => {
       const el = svg.querySelector('[data-timeline-inspection]');
@@ -178,7 +207,7 @@ for (const step of steps) {
           }
           if (phase > 0) {
             for (const segment of state.expandSegments) {
-              const baseWidth = vp.name === 'zh-390' ? 96 : 180;
+              const baseWidth = vp.name === 'zh-390' ? 88 : 180;
               const want = segment.kind === 'expandable' && phase >= 3 ? baseWidth + (vp.name === 'zh-390' ? 22 : 50) : baseWidth;
               if (segment.width !== want) failures.push(`${key}: phase ${phase} ${segment.kind} width ${segment.width}, want ${want}`);
             }
@@ -186,9 +215,22 @@ for (const step of steps) {
               const want = u.kind === 'default' ? (phase >= 2 ? 'oom' : 'waiting') : (phase >= 3 ? 'allocated' : 'waiting');
               if (u.state !== want) failures.push(`${key}: phase ${phase} ${u.kind} U ${u.state}, want ${want}`);
             }
+            const waiting = trace[1].expandStyle;
+            if (state.expandStyle.swatchFill !== waiting.uFill || state.expandStyle.swatchStroke !== waiting.uStroke || state.expandStyle.swatchDash !== waiting.uDash) {
+              failures.push(`${key}: phase ${phase} swatch/waiting-U style mismatch ${JSON.stringify({ swatch: state.expandStyle, waiting })}`);
+            }
           }
           const wantTails = phase >= 3 ? 1 : 0;
           if (state.expandTails !== wantTails) failures.push(`${key}: phase ${phase} tails ${state.expandTails}, want ${wantTails}`);
+          if (phase >= 3) {
+            const panel = state.expandPanelBoxes.find((item) => item.kind === 'expandable');
+            const tail = state.expandTailBoxes[0];
+            if (!panel || !tail) failures.push(`${key}: phase ${phase} missing panel or tail clearance objects`);
+            else if (tail.right > panel.right - 8) failures.push(`${key}: phase ${phase} tail clearance ${panel.right - tail.right}, want >= 8 CSS px`);
+            if (state.expandStyle.tailFill !== state.expandStyle.holeFill || state.expandStyle.tailStroke !== state.expandStyle.holeStroke || state.expandStyle.tailDash !== state.expandStyle.holeDash || state.expandStyle.tailFill === state.expandStyle.uFill) {
+              failures.push(`${key}: phase ${phase} tail/free-space style mismatch ${JSON.stringify(state.expandStyle)}`);
+            }
+          }
           if (state.overlap || state.out || state.minFont < 10) failures.push(`${key}: phase ${phase} geometry ${JSON.stringify({ overlap: state.overlap, overlapPairs: state.overlapPairs, out: state.out, minFont: state.minFont })}`);
         });
         const before = trace[1].expandUs.find((u) => u.kind === 'expandable')?.box;
@@ -196,10 +238,10 @@ for (const step of steps) {
         if (!before || !after || (before.x === after.x && before.y === after.y)) failures.push(`${key}: expandable U did not move into the grown segment`);
         if (after && before && (after.x <= before.x || after.y >= before.y)) failures.push(`${key}: unexpected U movement ${JSON.stringify({ before, after })}`);
         const required = vp.name === 'zh-390'
-          ? ['放不下 → 新段', '报告：OOM', '接长，U 放得下', '不申请新段', '空闲块 → 下一步清理', '布局为示意']
+          ? ['放不下 → 新段', '报告：OOM', '接长 = 新增空位', 'U 放得下 · 不申请新段', '空闲块 → 下一步清理', '布局为示意']
           : vp.name.startsWith('zh')
-            ? ['白洞都放不下 U', '报告的 FSDP2 案例：OOM', '已有段接长，U 放得下', '这条路径不申请新段', '空闲块仍要清理', '布局为示意']
-            : ['No hole fits U', 'reported FSDP2 case: OOM', 'the segment grows; U fits', 'no new segment in this path', 'Unused', 'Schematic'];
+            ? ['白洞都放不下 U', '报告的 FSDP2 案例：OOM', '接长 = 新增空位', 'U 放得下 · 这条路径不申请新段', '空闲块仍要清理', '布局为示意']
+            : ['No hole fits U', 'reported FSDP2 case: OOM', 'segment grows = added free space', 'U fits; no new segment in this path', 'Unused', 'Schematic'];
         for (const text of required) if (!final.texts.includes(text)) failures.push(`${key}: missing ${text}`);
         if (!final.texts.includes('expandable_segments:True')) failures.push(`${key}: allocator setting missing`);
         if (vp.name === 'zh-390' && (final.captionY === null || final.captionY > 844 || final.controlsBottom === null || final.controlsBottom > 844)) {
@@ -295,6 +337,16 @@ for (const step of steps) {
       if (!deep.text || deep.overflow > 1 || deep.pageOverflow || deep.captionClipped || deep.katexErrors || deep.rawMath) failures.push(`${key}: deep rendering failed ${JSON.stringify({ ...deep, text: undefined })}`);
       if (!deep.focusInside) failures.push(`${key}: focus did not enter the drawer`);
       if (stage.minFont < 10 || stage.overlap || stage.out) failures.push(`${key}: open-drawer stage geometry failed ${JSON.stringify({ minFont: stage.minFont, overlap: stage.overlap, overlapPairs: stage.overlapPairs, out: stage.out })}`);
+      if (step === 7) {
+        if (stage.expandTails !== 1) failures.push(`${key}: open-drawer tail count ${stage.expandTails}, want exactly 1`);
+        const panel = stage.expandPanelBoxes.find((item) => item.kind === 'expandable');
+        const tail = stage.expandTailBoxes[0];
+        if (!panel || !tail) failures.push(`${key}: missing open-drawer panel or tail clearance objects`);
+        else if (tail.right > panel.right - 8) failures.push(`${key}: open-drawer tail clearance ${panel.right - tail.right}, want >= 8 CSS px`);
+        if (stage.expandStyle.tailFill !== stage.expandStyle.holeFill || stage.expandStyle.tailStroke !== stage.expandStyle.holeStroke || stage.expandStyle.tailDash !== stage.expandStyle.holeDash || stage.expandStyle.tailFill === stage.expandStyle.uFill) {
+          failures.push(`${key}: open-drawer tail/free-space style mismatch ${JSON.stringify(stage.expandStyle)}`);
+        }
+      }
       const required = step === 1
         ? (lang === 'zh' ? ['没有记录进程被杀', '另一个 multi-turn 业务案例'] : ['records no process kill', 'separate multi-turn business case'])
         : step === 2
@@ -319,7 +371,7 @@ for (const step of steps) {
         focusReturned: document.activeElement === document.querySelector('button.deep'),
       }))()`);
       if (closed.expanded !== 'false' || !closed.focusReturned) failures.push(`${key}: Escape or focus return failed ${JSON.stringify(closed)}`);
-      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out }, closed });
+      deepReport.push({ key, ...deep, text: undefined, stage: { minFont: stage.minFont, overlap: stage.overlap, out: stage.out, expandPanelBoxes: stage.expandPanelBoxes, expandTailBoxes: stage.expandTailBoxes, expandStyle: stage.expandStyle, captionY: stage.captionY, controlsBottom: stage.controlsBottom }, closed });
       await page.close();
     }
   }

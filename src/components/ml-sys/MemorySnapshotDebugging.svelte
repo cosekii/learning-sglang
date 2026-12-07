@@ -113,7 +113,7 @@
   const expandPanels = $derived([0, 1].map((i) => {
     const x = phone ? 18 + i * 138 : 30 + i * 340;
     const y = phone ? 112 : 138;
-    const scale = phone ? 96 / 180 : 1;
+    const scale = phone ? 88 / 180 : 1;
     const segX = x + (phone ? 8 : 20);
     const segY = y + (phone ? 28 : 42);
     const uX = segX + 55 * scale;
@@ -121,7 +121,7 @@
     return {
       kind: i === 0 ? 'default' : 'expandable', x, y, scale, segX, segY, uX, uY,
       center: x + (phone ? 63 : 160),
-      segW: phone ? 96 : 180,
+      segW: phone ? 88 : 180,
       tailW: phone ? 22 : 50,
       uW: 70 * scale,
       uH: phone ? 22 : 34,
@@ -556,20 +556,20 @@
           <text x={phone ? 34 : 52} y={phone ? 105 : 109} class="tiny">{t(phone ? 'allocated' : 'allocated block', '已用块')}</text>
           <rect x={phone ? 94 : 180} y={phone ? 96 : 100} width="10" height="10" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
           <text x={phone ? 110 : 196} y={phone ? 105 : 109} class="tiny">{t(phone ? 'free' : 'free hole', '白洞')}</text>
-          <rect x={phone ? 170 : 294} y={phone ? 96 : 100} width="10" height="10" rx="2" fill="var(--gen)" />
+          <rect x={phone ? 170 : 294} y={phone ? 96 : 100} width="10" height="10" rx="2" fill="var(--gen-soft)" stroke="var(--gen)" stroke-width="2" stroke-dasharray="5 3" data-u-swatch />
           <text x={phone ? 186 : 310} y={phone ? 105 : 109} class="tiny">{t(phone ? 'U' : 'temporary U', '临时 U')}</text>
           {#each expandPanels as p}
-            <rect x={p.x} y={p.y} width={phone ? 126 : 320} height={phone ? 128 : 200} rx="12" fill="var(--bg)" stroke="var(--line)" />
+            <rect x={p.x} y={p.y} width={phone ? 126 : 320} height={phone ? 128 : 200} rx="12" fill="var(--bg)" stroke="var(--line)" data-expand-panel={p.kind} />
             <text x={p.center} y={p.y + (phone ? 16 : 22)} text-anchor="middle" class="small strong">{p.kind === 'default' ? t('DEFAULT', '默认') : (phone ? 'EXPANDABLE' : 'EXPANDABLE SEGMENTS')}</text>
             <rect x={p.segX} y={p.segY} width={p.kind === 'expandable' && phase >= 3 ? p.segW + p.tailW : p.segW} height={phone ? 36 : 54} rx="5" fill="var(--panel)" stroke="var(--line)" data-expand-segment={p.kind} data-width={p.kind === 'expandable' && phase >= 3 ? p.segW + p.tailW : p.segW} />
             {#each expandBlocks as b}
               <rect x={p.segX + b.x * p.scale} y={p.segY + (phone ? 4 : 5)} width={b.w * p.scale} height={phone ? 28 : 44} rx="3" fill="var(--accent)" opacity="0.78" />
             {/each}
             {#each expandHoles as h}
-              <rect x={p.segX + h.x * p.scale} y={p.segY + (phone ? 4 : 5)} width={h.w * p.scale} height={phone ? 28 : 44} fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" />
+              <rect x={p.segX + h.x * p.scale} y={p.segY + (phone ? 4 : 5)} width={h.w * p.scale} height={phone ? 28 : 44} fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" data-expand-hole />
             {/each}
             {#if p.kind === 'expandable' && phase >= 3}
-              <rect x={p.segX + p.segW} y={p.segY} width={p.tailW} height={phone ? 36 : 54} rx="5" fill="var(--gen-soft)" stroke="var(--gen)" stroke-dasharray="4 3" data-expand-tail />
+              <rect x={p.segX + p.segW} y={p.segY} width={p.tailW} height={phone ? 36 : 54} rx="5" fill="var(--bg)" stroke="var(--line)" stroke-dasharray="2 2" data-expand-tail />
             {/if}
             <g data-expand-u={p.kind} data-state={p.kind === 'default' ? (phase >= 2 ? 'oom' : 'waiting') : (phase >= 3 ? 'allocated' : 'waiting')}
               transform={`translate(${p.kind === 'expandable' && phase >= 3 ? p.uEndX - p.uX : 0} ${p.kind === 'expandable' && phase >= 3 ? p.uEndY - p.uY : 0})`} style="transition: transform 600ms">
@@ -580,8 +580,8 @@
               <text x={p.center} y={p.y + (phone ? 102 : 170)} text-anchor="middle" class="tiny">{t(phone ? 'no fit → new segment' : 'No hole fits U → request a new segment', phone ? '放不下 → 新段' : '白洞都放不下 U → 申请新段')}</text>
               <text x={p.center} y={p.y + (phone ? 120 : 190)} text-anchor="middle" class="tiny strong">{t(phone ? 'reported OOM' : 'reported FSDP2 case: OOM', phone ? '报告：OOM' : '报告的 FSDP2 案例：OOM')}</text>
             {:else if p.kind === 'expandable' && phase >= 3}
-              <text x={p.center} y={p.y + (phone ? 102 : 170)} text-anchor="middle" class="tiny">{t(phone ? 'grows → U fits' : 'the segment grows; U fits', phone ? '接长，U 放得下' : '已有段接长，U 放得下')}</text>
-              <text x={p.center} y={p.y + (phone ? 120 : 190)} text-anchor="middle" class="tiny">{t(phone ? 'no new segment' : 'no new segment in this path', phone ? '不申请新段' : '这条路径不申请新段')}</text>
+              <text x={p.center} y={p.y + (phone ? 102 : 170)} text-anchor="middle" class="tiny">{t(phone ? 'added free space' : 'segment grows = added free space', phone ? '接长 = 新增空位' : '接长 = 新增空位')}</text>
+              <text x={p.center} y={p.y + (phone ? 120 : 190)} text-anchor="middle" class="tiny">{t(phone ? 'U fits · no new segment' : 'U fits; no new segment in this path', phone ? 'U 放得下 · 不申请新段' : 'U 放得下 · 这条路径不申请新段')}</text>
             {/if}
           {/each}
         {/if}
