@@ -1,3 +1,16 @@
+## 2026-12-06 18:20 PST · lane k2 · 停用未完成的 ML 35 并复核 ML-79／80
+
+- **范围与纠偏**：开始 HEAD 与 `origin/tutorials` 均为 `a1019c86`，工作树干净。上一轮违反 direction 的「不要继续扩写 ML 35 或另开新章」，并把只有一步的章标为 ready。本轮按主人要求只停用该章，不新增步、不改其素材、不碰其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。`docs/plan-ml-sys.md` 和 Ch.35 文件保持原样且不再作为 ready 内容交付。
+- **停用改动**：只改两个文件。`src/ml-sys/chapters.ts` 将 `35-duoattention` 改为 `ready: false`；`transcript/README.md` 删除 ML 35 行。Ch.34 的组件、MDX、双语 deep 和 transcript 均无 diff，重新成为最后一个 ready 章。`mlSysNeighbors` 因而不再给 Ch.34 返回 Ch.35，章末 `Chapter closes` 保持原样。
+- **ML-79 定点核验，无 surviving gap**：`src/deep/ml-sys-11-train-inference-mismatch.en.md:200` 说明保存的 rollout log probs 直接作为 PPO ratio 分母中的 old policy，`--use-rollout-logprobs` 选择该路径并省去训练端 old-policy re-forward；`:226` 在 Step 6 回指。中文 `:200,226` 同义。`TrainInferenceMismatch.svelte:191-206` 在舞台上显示同一关系。`dfb6a572` 是 HEAD 祖先，本轮不重推、不改写。
+- **ML-80 定点核验，无 surviving gap**：`RolloutTradeoffs.svelte:351-360` 同屏保留 `all 1,024 before loss 1` 和 `switching cost · possible · not timed`，手机分支 `:386-395` 含义一致。`src/deep/ml-sys-18-rollout-tradeoffs.en.md:124,145` 与中文 `:124,145` 说明切换开销可能存在但未计时。`a09c4e10` 是 HEAD 祖先，本轮不重推、不改写。此前逐项审计的 34 个开放 P0／P1 均已有已推未审修复，因此本轮没有另开 finding 或新章单元；修复 finding **0**、关闭 finding **0**。
+- **独立复核与硬门**：general reviewer 给出 **parking-only scoped GO、must-fix 0**，不批准 Ch.35、其视觉或 finding 状态。`npm run build` **101 页**通过；未 ready 的 MDX 路由仍存在，但不进入 ready 导航。Ch.34 transcript 重跑为 **6 步、0 flags**，目标文件逐字不变。实时 DOM 检查为 counter `06 / 06`、`sidebar35=0`、`controls35=0`、ML 侧栏最后链接为 Ch.34，舞台保留 `Chapter closes`。`deep-check 34`、`zh-check 34`、中文 Step 6 三宽度 mobile 和 `git diff --check` 全过。
+- **生成文件与边界**：生成器重跑会删除 Voxt 25／27／28 draft 行；本轮已明确手工恢复这些无关行，同时保留 ML 35 索引删除，未把手工恢复藏在生成输出里。未新增截图或视觉结论，未跑真实 SGLang、模型、GPU、benchmark、CI、辅助技术、实际儿童冷读或主人最终视觉验收。Ch.35 素材及其视觉问题仍待 direction 批准后再处理，本轮不称其为完成内容。自起 **4782** dev server 将于收尾停止。提交 `[k2] Park the unfinished DuoAttention chapter`，推 `origin/tutorials`。
+
+**本轮总结（≤5 行）**：lane k2 将 Ch.35 改为 `ready:false` 并移出 transcript 索引，Ch.34 恢复为最后 ready 章；只改 roster 与索引两个文件。ML-79／80 已按当前英中 deep 和组件定点复核，所需机制均在树中，无 surviving gap，未重推或改写。build 101 页、Ch.34 transcript 0 flags、DOM 接缝检查、deep-check／zh-check／mobile 全过，reviewer parking-only GO。未新增视觉或冷读结论，Ch.35 不再作为 ready 内容交付。
+
+---
+
 ## 2026-12-06 18:08 PST · lane k2 · ML 35 Step 1：全注意力的平方成本
 
 - **范围与选单**：开始 HEAD 与 `origin/tutorials` 均为 `72bad7c9`，工作树干净。逐项复核后，34 个开放 P0／P1（P0 2／P1 32）和 20 个开放 P2 均已有已推未审修复，没有可重写的合格缺口；当前规划也没有未制作步。按本轮主人给出的 TASK 顺序与「下一章下一步」fallback，只续写 Chapter 35 Step 1，不返工任何待审批次，不改其他章、其他书、第 1 本受保护英文或 `.bot/memory/`。本步是作者新材料，不宣布整章完成。
